@@ -543,14 +543,13 @@ renderObjectBehaviors(root,o);
    const remove=document.createElement('button');remove.textContent='−';remove.disabled=state.playing;remove.onclick=()=>{inventoryRemove(o,entry.id,1);record('Inventaire : retirer');notify()};line.append(remove);body.append(line)}
   const equipped=document.createElement('small');equipped.textContent='Équipé : '+JSON.stringify(inv.equipment||{});body.append(equipped);
  });
- if(o.ai&&o.ai.enabled!==false){
-  component(root,'Enemy Intelligence · identité / factions',body=>{
-   o.threatIntel??={faction:'bandit',relation:'hostile',className:'Ennemi',level:1,weakness:'Non identifiée'};
+ if(o.ai&&o.ai.enabled!==false&&o.threatIntel){
+  component(root,'Identité NPC · fiche enregistrée',body=>{
    const intel=o.threatIntel;
    const editable=(key,label,kind='text')=>field(body,intel,key,label,kind);
    editable('className','Classe','text');
    selectField(body,intel,'faction','Faction',threatFactions);
-   selectField(body,intel,'relation','Relation',threatRelations);
+   selectField(body,intel,'relation','Relation historique',threatRelations);const note=document.createElement('small');note.textContent='Le réglage Relation du composant IA prime sur cette fiche.';body.append(note);
    editable('level','Niveau de danger');
    editable('weakness','Point faible','text');
    const p=state.entities.find(e=>e!==o&&(e.type==='player'||e.playable3d===true));
@@ -561,8 +560,11 @@ renderObjectBehaviors(root,o);
   });
  }
  if(o.ai)component(root,'IA · Perception et navigation',body=>{
-  const ai=o.ai;ai.fieldOfView??=360;ai.memoryDuration??=4;ai.searchDuration??=2;
-  selectField(body,ai,'state','État IA',['idle','patrol','chase','attack','investigate','search','return','dead']);
+  const ai=o.ai;
+  selectField(body,ai,'behavior','Comportement',[...(ai.behavior==null?[{value:'',label:'Historique · perception et poursuite'}]:[]),{value:'idle',label:'Repos'},{value:'patrol',label:'Patrouille'},{value:'follow',label:'Suivre une cible'},{value:'guard',label:'Garde'},{value:'autonomous',label:'Perception et poursuite'}]);
+  selectField(body,ai,'relation','Relation',[...(ai.relation==null?[{value:'',label:'Historique · identité / factions'}]:[]),{value:'neutral',label:'Neutre'},{value:'friendly',label:'Allié'},{value:'hostile',label:'Hostile'}]);
+  field(body,ai,'followTargetId','Objet à suivre (ID)');field(body,ai,'stoppingDistance','Distance d’arrêt (unités)');
+  const liveState=document.createElement('small');liveState.textContent='État courant : '+(ai.state||'idle');body.append(liveState);
   field(body,o,'aiFaction','Faction personnalisée (optionnel)','text');
   for(const [key,label] of [['detection','Rayon détection'],['fieldOfView','Champ de vision (°)'],['memoryDuration','Mémoire cible (s)'],['searchDuration','Recherche sur place (s)'],['attackRange','Portée attaque'],['attackDamage','Dégâts'],['attackCooldown','Cooldown'],['speed','Vitesse'],['patrolRadius','Rayon patrouille'],['pathCellSize','Taille cellule A*'],['repathInterval','Recalcul chemin (s)']])field(body,ai,key,label);
   const flag=document.createElement('label');const cb=document.createElement('input');cb.type='checkbox';cb.checked=ai.enabled!==false;cb.disabled=state.playing;cb.onchange=()=>{ai.enabled=cb.checked;record('IA activée');notify()};flag.append(cb,document.createTextNode(' IA activée'));body.append(flag);

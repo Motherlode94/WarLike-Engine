@@ -184,9 +184,11 @@ try{
  // The 3D authoring view must not show 2D Tilemap painting controls.
  await page.setViewportSize({width:1440,height:900});
  await page.locator('#workspace3d').click();
- await page.waitForFunction(()=>document.querySelector('#viewport .warlike-tilemap-toolbar')!==null);
- assert.equal(await page.locator('#viewport .warlike-tilemap-toolbar').isVisible(),false,
-  '2D Tilemap controls must not cover 3D Scene');
+ const tilePalette=page.locator('#tileMapContent .warlike-tilemap-toolbar');
+ await tilePalette.waitFor({state:'attached'});
+ assert.equal(await page.locator('#viewport .warlike-tilemap-toolbar').count(),0,
+  'Tile Palette belongs to its dock, not over Scene View');
+ assert.equal(await tilePalette.isVisible(),false,'2D Tilemap controls stay hidden in 3D');
  const createMenu=page.locator('#hierarchyPanel .unity-hierarchy-create>summary');
  await createMenu.click();
  await page.locator('#quickCreateObject').click();
@@ -341,6 +343,14 @@ try{
  console.log('PASS: E02 maximized redocking and custom workspace restore');
 
 
+ // New 2D/3D projects have a fixed dimension: verify the palette in a real 2D project.
+ await page.evaluate(async()=>{const {createProject}=await import('/js/core/project-hub.js');createProject('Tile Palette UI QA','2d')});
+ if(await page.locator('#hubOverlay').isVisible())await page.locator('#hubClose').click();
+ await page.locator('#tileMapTab').click();await tilePalette.waitFor({state:'visible'});
+ assert.equal(await page.locator('#viewport .warlike-tilemap-toolbar').count(),0,
+  'Opening the 2D palette must not add an overlay to Scene View');
+ await page.screenshot({path:path.join(out,'tile-palette-docked-2d.png')});
+ console.log('PASS: docked Tile Palette visible in a 2D project and absent from 3D Scene');
  console.log('PASS: Hub settings accessible and Unity-like dock geometry at 1440x900 + 1366x768');
 }finally{
  await browser.close();

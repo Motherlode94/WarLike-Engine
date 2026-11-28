@@ -128,25 +128,45 @@ try{
   state.entities.push(source,target);state.selected=[20];notify();
   const {createAnimatorControllerAsset}=await import('/js/core/animator-controller-assets.js');
   const asset=createAnimatorControllerAsset(gameProject,source);
-  const canvas=document.querySelector('#canvas'),r=canvas.getBoundingClientRect();
-  const drag=(x,y)=>{
-   const dt=new DataTransfer();dt.setData(animatorControllerDragType,asset.id);
-   const options={bubbles:true,cancelable:true,dataTransfer:dt,clientX:r.left+x,clientY:r.top+y};
-   canvas.dispatchEvent(new DragEvent('dragover',options));
-   canvas.dispatchEvent(new DragEvent('drop',options));
-  };
-  drag(900,500); // Empty space must not alter the current selection.
-  const noChange=target.animatorControllerId===undefined&&state.selected.at(-1)===20;
-  drag(250,80);
-  return {noChange,assigned:target.animatorControllerId===asset.id,
-    selected:state.selected.at(-1),sourceGraph:structuredClone(source.animatorGraph),
-    targetGraph:structuredClone(target.animatorGraph)};
+  const canvas=document.querySelector('#canvas'),camera=structuredClone(state.camera),uiZoom=document.body.style.zoom;
+  const cases=[];
+  try{
+   for(const scale of [.75,1.25])for(const zoom of [.65,1,1.4]){
+    document.body.style.zoom=String(scale);
+    const r=canvas.getBoundingClientRect(),width=canvas.clientWidth,height=canvas.clientHeight;
+    if(!r.width||!r.height||!width||!height)throw Error('Scene View 2D is not laid out');
+    // Pan the fixture into view; its world coordinates differ from client pixels.
+    // This also covers the translated default Camera 2D and editor CSS scaling.
+    const center={x:target.x+target.w/2,y:target.y+target.h/2};
+    Object.assign(state.camera,{x:width/2-center.x*zoom,y:height/2-center.y*zoom,zoom});
+    const client={x:r.left+(center.x*zoom+state.camera.x)*r.width/width,
+      y:r.top+(center.y*zoom+state.camera.y)*r.height/height};
+    const drag=(clientX,clientY)=>{
+     const dt=new DataTransfer();dt.setData(animatorControllerDragType,asset.id);
+     const options={bubbles:true,cancelable:true,dataTransfer:dt,clientX,clientY};
+     canvas.dispatchEvent(new DragEvent('dragover',options));
+     canvas.dispatchEvent(new DragEvent('drop',options));
+    };
+    delete target.animatorControllerId;delete target.animatorControllerRevision;
+    target.animatorGraph=defaultAnimatorGraph();state.selected=[source.id];
+    drag(r.left+r.width*.95,r.top+r.height*.95);
+    const noChange=target.animatorControllerId===undefined&&state.selected.at(-1)===source.id;
+    drag(client.x,client.y);
+    cases.push({scale,zoom,camera:structuredClone(state.camera),noChange,
+      assigned:target.animatorControllerId===asset.id,selected:state.selected.at(-1),
+      sourceGraph:structuredClone(source.animatorGraph),targetGraph:structuredClone(target.animatorGraph)});
+   }
+  }finally{Object.assign(state.camera,camera);document.body.style.zoom=uiZoom;notify()}
+  return cases;
  });
- assert(sceneDrop2d.noChange,'Dropping in empty 2D space must not affect selected GameObject');
- assert(sceneDrop2d.assigned,'Dropping on 2D target must attach the Controller');
- assert.equal(sceneDrop2d.selected,21);
- assert.deepEqual(sceneDrop2d.sourceGraph,sceneDrop2d.targetGraph);
- report.checks.push('Scene View 2D drop resolves the target position; empty space is ignored');
+ for(const result of sceneDrop2d){
+  const detail='CSS zoom '+result.scale+', scene zoom '+result.zoom;
+  assert(result.noChange,'Dropping in empty 2D space must not affect selected GameObject: '+detail);
+  assert(result.assigned,'Dropping on 2D target must attach the Controller: '+detail);
+  assert.equal(result.selected,21,detail);
+  assert.deepEqual(result.sourceGraph,result.targetGraph,detail);
+ }
+ report.checks.push('Scene View 2D drop resolves translated camera coordinates at six CSS/scene zoom combinations; empty space is ignored');
  // Real Hub persistence: legacy objects and incompatible library records must
  // survive repeated saves, reloads, workspace switches and export preparation.
  for(const mode of ['2d','3d']){

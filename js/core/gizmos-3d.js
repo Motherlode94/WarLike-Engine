@@ -25,6 +25,16 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
   const line=el('line',{'data-gizmo-axis':axis,'stroke-width':4,'stroke-linecap':'round'});
   line.style.pointerEvents='stroke';line.style.cursor='grab';layer.append(line);return line;
  });
+ // Unity Transform tool (Y): per-axis scale boxes on the arrows and rotation
+ // knobs beyond their tips, shown only for that tool.
+ const transformKnobs=['x','y','z'].flatMap(axis=>{
+  const scale=el('rect',{'data-gizmo-axis':axis,'data-gizmo-mode':'scale',width:11,height:11,stroke:'#14202a','stroke-width':1.5});
+  const rotate=el('circle',{'data-gizmo-axis':axis,'data-gizmo-mode':'rotate',r:7,stroke:'#14202a','stroke-width':1.5});
+  for(const node of [scale,rotate]){node.style.pointerEvents='all';node.style.cursor='grab';node.style.display='none';layer.append(node)}
+  scale.append(el('title',{}));rotate.append(el('title',{}));
+  scale.firstChild.textContent='Échelle '+axis.toUpperCase();rotate.firstChild.textContent='Rotation '+axis.toUpperCase();
+  return [{axis,kind:'scale',node:scale},{axis,kind:'rotate',node:rotate}];
+ });
  const frustum=el('g',{'data-scene-camera-frustum':'true','stroke':'#8bd8e6','stroke-width':1.7,'fill':'none','stroke-dasharray':'6 4'});layer.append(frustum);
  const hub=el('circle',{r:7,fill:'#ffe48b',stroke:'#14202a','stroke-width':2});layer.append(hub);
  host.append(layer);
@@ -467,6 +477,12 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
    line.style.display='block';
    const dx=end.x-p.x,dy=end.y-p.y,len=Math.hypot(dx,dy)||1;
    const scale=mode==='rotate'?1.2:1;
+   for(const knob of transformKnobs.filter(k=>k.axis===axis)){
+    knob.node.style.display=mode==='transform'?'block':'none';if(mode!=='transform')continue;
+    const at=knob.kind==='scale'?40:84,x=p.x+dx/len*at,y=p.y+dy/len*at;
+    knob.node.setAttribute('fill',colors[axis]);
+    if(knob.kind==='scale'){knob.node.setAttribute('x',x-5.5);knob.node.setAttribute('y',y-5.5)}else{knob.node.setAttribute('cx',x);knob.node.setAttribute('cy',y)}
+   }
    line.setAttribute('x1',p.x+dx/len*11);line.setAttribute('y1',p.y+dy/len*11);
    line.setAttribute('x2',p.x+dx/len*64*scale);line.setAttribute('y2',p.y+dy/len*64*scale);
    line.setAttribute('stroke',mode==='rotate'?'#f2c66b':mode==='scale'||mode==='rect'?'#f5d678':colors[axis]);
@@ -475,13 +491,15 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
  layer.addEventListener('pointerdown',event=>{
   const axis=event.target.getAttribute('data-gizmo-axis');
   if(drag||!axis||event.button!==0||event.altKey||state.playing)return;
+  // Transform tool: arrows move, boxes scale, knobs rotate.
+  const dragMode=lastTool==='transform'?(event.target.getAttribute('data-gizmo-mode')||'move'):lastTool;
   const selected=state.entities.filter(o=>state.selected.includes(o.id)&&!o.roadSpline);
   if(!selected.length)return;
   event.preventDefault();event.stopPropagation();
   const cam=getCamera(),rect=canvas.getBoundingClientRect(),pivot=center(),first=selected[0];
   const direction=axisVector(axis,first),pivotScreen=pivot&&project3d(pivot,cam,rect.width,rect.height);
   const endScreen=pivot&&project3d(pivot.map((v,i)=>v+direction[i]),cam,rect.width,rect.height);
-  drag={pointer:event.pointerId,axis,startX:event.clientX,startY:event.clientY,mode:lastTool,
+  drag={pointer:event.pointerId,axis,startX:event.clientX,startY:event.clientY,mode:dragMode,
    pivotScreen,endScreen,
    // Pointer position and view-facing sign are frozen for the entire drag.
    startPointer:{x:event.clientX-rect.left,y:event.clientY-rect.top},
@@ -491,7 +509,7 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
     return facing<0?-1:1;
    })(),
    rustStart:(()=>{
-    if(!pivot||lastTool!=='move')return null;
+    if(!pivot||dragMode!=='move')return null;
     const ray=gizmoPointerRay(event.clientX,event.clientY,rect,cam);
     return ray?axisRayParameter(ray.origin,ray.direction,pivot,direction):null;
    })(),

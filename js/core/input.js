@@ -40,7 +40,8 @@ export function attachInput(canvas,host){
   const current=state.entities.filter(o=>state.selected.includes(o.id));
   const handle=hitGizmo2d(w,current,toolsState.tool,state.camera.zoom);
   if(handle){
-   drag={mode:toolsState.tool==='rect'?'scale':toolsState.tool,axis:handle,pointer:e.pointerId,start:w,center:gizmoCenter(current),
+   const handleMode=toolsState.tool==='transform'?(handle==='rotate'?'rotate':handle==='uniform'?'scale':'move'):toolsState.tool==='rect'?'scale':toolsState.tool;
+   drag={mode:handleMode,axis:handle,pointer:e.pointerId,start:w,center:gizmoCenter(current),
     starting:current.map(o=>({id:o.id,x:o.x,y:o.y,w:o.w,h:o.h,rotation:o.rotation||0})),moved:false};
    canvas.setPointerCapture(e.pointerId);e.preventDefault();return;
   }

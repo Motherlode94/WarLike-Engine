@@ -93,6 +93,14 @@ const gamepadSessions=new WeakMap();
 export function resetGamepadInput(input){
  const session=gamepadSessions.get(input);if(session)for(const token of session.owned){input.keys?.delete(token);input.keyPresses?.delete(token);}gamepadSessions.delete(input);
 }
+// Blur can stop the render loop before another poll. Keep this latch until
+// the first resumed device sample, including buttons pressed while hidden.
+export function suspendGamepadInput(input){
+ if(!(input?.keys instanceof Set)||!(input.keyPresses instanceof Set))return;
+ const session=gamepadSessions.get(input)||{held:new Set(),owned:new Set(),muted:new Set()};
+ for(const token of session.owned){input.keys.delete(token);input.keyPresses.delete(token)}
+ session.held=new Set();session.resumeNeutral=true;gamepadSessions.set(input,session);
+}
 export function pollGamepadInput(input,{enabled=true,pads=null,deadZone=.25}={}){
  if(!(input?.keys instanceof Set)||!(input.keyPresses instanceof Set))return {connected:0,available:false};
  const session=gamepadSessions.get(input)||{held:new Set(),owned:new Set(),muted:new Set()};gamepadSessions.set(input,session);
@@ -104,8 +112,9 @@ export function pollGamepadInput(input,{enabled=true,pads=null,deadZone=.25}={})
   for(let i=0;i<Math.min(17,pad.buttons?.length||0);i++){const b=pad.buttons[i];if(b?.pressed===true||Number.isFinite(b?.value)&&b.value>=.5)next.add('gamepad'+pad.index+':button'+i);}
   for(let i=0;i<Math.min(4,pad.axes?.length||0);i++){const value=pad.axes[i];if(Number.isFinite(value)&&Math.abs(value)>Math.max(.05,Math.min(.9,Number.isFinite(deadZone)?deadZone:.25)))next.add('gamepad'+pad.index+':axis'+i+(value<0?'negative':'positive'));}
  }
- const active=enabled&&globalThis.document?.hidden!==true;
- if(!active)for(const token of next)session.muted.add(token);
+ const active=enabled&&globalThis.document?.hidden!==true&&globalThis.document?.hasFocus?.()!==false;
+ if(!active||session.resumeNeutral)for(const token of next)session.muted.add(token);
+ if(active)session.resumeNeutral=false;
  for(const token of [...session.muted])if(!next.has(token))session.muted.delete(token);
  const held=new Set([...next].filter(token=>active&&!session.muted.has(token)));
  for(const token of session.owned)if(!held.has(token)){input.keys.delete(token);if(!active||!connected.has(Number(token[7])))input.keyPresses.delete(token);}

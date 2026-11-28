@@ -1,3 +1,4 @@
+import {suspendGamepadInput} from './input-actions.js';
 import {isTypingTarget} from './editor-clipboard.js';
 import {toolsState} from './view-options.js';
 import {hitGizmo2d,gizmoCenter} from './gizmos-2d.js';
@@ -130,5 +131,6 @@ export function attachInput(canvas,host){
   if(key.startsWith('arrow'))e.preventDefault();
  });
  window.addEventListener('keyup',e=>{state.keys.delete(e.key.toLowerCase());if(e.code==='Space')space=false});
- window.addEventListener('blur',()=>{state.keys.clear();state.keyPresses?.clear();space=false;drag=null;clearBox()});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){suspendGamepadInput(state);state.keys.clear();state.keyPresses?.clear()}});
+ window.addEventListener('blur',()=>{suspendGamepadInput(state);state.keys.clear();state.keyPresses?.clear();space=false;drag=null;clearBox()});
 }

@@ -1,6 +1,7 @@
 // Native game UI overlay: UI components are Engine scene data, not Editor windows.
 // No HTML markup from projects is interpreted, and buttons emit signals only.
 import {uiLayoutTree} from './ui-canvas-layout.js';
+import {scenePlayer} from './scene-progress.js';
 
 const color=(v,fallback)=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)?v:fallback;
 const safeSignal=/^[a-zA-Z][a-zA-Z0-9_.:-]{0,95}$/;
@@ -10,7 +11,7 @@ export function gameUiSignal(node){
 }
 export function gameUiElements(entities,width,height){
  return uiLayoutTree(entities,width,height)
-  .filter(node=>['panel','text','button'].includes(node.element?.kind)&&node.rect.width>0&&node.rect.height>0);
+  .filter(node=>['panel','text','button','progress'].includes(node.element?.kind)&&node.rect.width>0&&node.rect.height>0);
 }
 export function createGameUiOverlay(host,{onSignal=()=>{}}={}){
  if(!host?.append||!globalThis.document)throw Error('Viewport DOM nécessaire pour Game UI');
@@ -25,7 +26,7 @@ export function createGameUiOverlay(host,{onSignal=()=>{}}={}){
   let entry=elements.get(item.id),kind=item.element.kind;
   if(entry?.kind!==kind){
    entry?.element.remove();
-   const element=document.createElement(kind==='button'?'button':'div');
+   const element=document.createElement(kind==='button'?'button':kind==='progress'?'progress':'div');
    element.dataset.gameUiId=String(item.id);
    element.style.cssText='position:absolute;box-sizing:border-box;overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center;font:600 15px system-ui,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere';
    if(kind==='button'){
@@ -60,7 +61,8 @@ export function createGameUiOverlay(host,{onSignal=()=>{}}={}){
    element.style.transform=rect.rotation?'rotate('+rect.rotation+'deg)':'';
    element.style.background= item.element.kind==='text'?'transparent':color(e.color,'#283e50');
    element.style.color=color(e.textColor,'#ffffff');
-   const content=String(e.text||'').slice(0,1024);
+   const bound=gameUiBinding(e,entities),content=bound?String(e.text||'{value}').replaceAll('{value}',bound.text).slice(0,1024):String(e.text||'').slice(0,1024);
+   if(e.kind==='progress'){element.max=bound?.max||1;element.value=bound?.value||0;element.setAttribute('aria-label',content||'Progression');element.style.accentColor=color(e.color,'#48cba9');}
    if(element.textContent!==content)element.textContent=content;
    if(item.element.kind==='button'){
     element.disabled=e.interactable===false;
@@ -77,7 +79,15 @@ export function createGameUiOverlay(host,{onSignal=()=>{}}={}){
 }
 
 export function gameUiHealthText(actor){
- const health=actor?.stats?.health,max=actor?.stats?.maxHealth;
+ const health=actor?.stats?.health??actor?.hp,max=actor?.stats?.maxHealth??(Number.isFinite(health)?Math.max(100,health):null);
  if(!Number.isFinite(health)||!Number.isFinite(max)||max<=0)return '';
  return Math.round(Math.max(0,Math.min(health,max)))+' / '+Math.round(max);
+}
+export function gameUiBinding(element,entities){
+ if(!['health','stamina'].includes(element.dataBinding))return null;
+ const actor=element.healthTargetId?entities.find(o=>o.id===element.healthTargetId&&o.enabled!==false&&!o._sequenceDestroyed):scenePlayer(entities.filter(o=>o.enabled!==false&&!o._sequenceDestroyed));
+ const health=element.dataBinding==='health',value=health?(actor?.stats?.health??actor?.hp):actor?.stats?.stamina;
+ const max=health?(actor?.stats?.maxHealth??(Number.isFinite(value)?Math.max(100,value):null)):actor?.stats?.maxStamina;
+ if(!Number.isFinite(value)||!Number.isFinite(max)||max<=0)return {value:0,max:1,text:'—'};
+ const bounded=Math.max(0,Math.min(value,max));return {value:bounded,max,text:health?gameUiHealthText(actor):Math.round(bounded)+' / '+Math.round(max)};
 }

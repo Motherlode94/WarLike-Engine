@@ -16,6 +16,7 @@ import {heroCenter} from './hero-movement.js';
 import {interactSimulationNode,damageSimulationNode} from './simulation-nodes.js';
 import {orderRtsMove,orderRtsGroup} from './rts-orders.js';
 import {gameProject,safeKey} from './game-project.js';
+import {resolveInputKeys} from './input-actions.js';
 import {gameSession,resetGameSession,openGameDialogue,chooseGameDialogue,gameIsRunning,setGamePhase,setObjective,advanceObjective,completeObjective,startTimer,tickGameSession,saveGameSlot,queueLoadGame,hasGameSlot,captureGameSave,queueCheckpointRestore,queueScene,applySessionChange} from './game-session.js';
 import {vehicleComponents,repairVehicle,refuelVehicle,setVehicleEngine,canDriveVehicle,setVehicleGear} from './vehicle-components.js';
 import {fireVehicleWeapon} from './vehicle-weapons-3d.js';
@@ -351,11 +352,15 @@ export function updateSequences(dt,ctx){
   const isInside=!!player&&distance(o,player)<=Math.max(0,number(s.radius,96));
   const wasInside=rt.inside.has(sequenceKey);if(isInside)rt.inside.add(sequenceKey);else rt.inside.delete(sequenceKey);
   if(!running&&!s.runWhenPaused)continue;
-  const k=String(s.key||'e').toLowerCase();const newKey=ctx.pressedKeys?.has(k)||(keys.has(k)&&!rt.pressed.has(k));
+  const k=String(s.key||'e').toLowerCase();let newKey=ctx.pressedKeys?.has(k)||(keys.has(k)&&!rt.pressed.has(k));
+  if(s.event==='interact'&&k==='e'){
+   const current=resolveInputKeys(player,keys),previous=resolveInputKeys(player,rt.pressed),pressed=resolveInputKeys(player,ctx.pressedKeys||new Set());
+   newKey=pressed.has('e')||(current.has('e')&&!previous.has('e'));
+  }
   let trigger=false,eventPlayer=player;
   switch(s.event){
   case 'start':trigger=!rt.cooldowns.has('start:'+sequenceKey);rt.cooldowns.set('start:'+sequenceKey,Infinity);break;
-  case 'interact':if(o.adventureInteractable){if(gameSession.dialogue)break;const request=interactions.find(r=>r.targetId===o.id);eventPlayer=request?objects.find(p=>p.id===request.actorId):player;trigger=!!(request||newKey)&&adventureTarget(eventPlayer,objects,{mode:ctx.mode||'2d'})===o}else trigger=isInside&&newKey&&!ctx.player?._vehicleInputConsumed;break;
+  case 'interact':if(o.adventureInteractable){if(gameSession.dialogue)break;const request=interactions.find(r=>r.targetId===o.id);eventPlayer=request?objects.find(p=>p.id===request.actorId):player;trigger=!!(request||newKey&&!player?._vehicleInputConsumed)&&adventureTarget(eventPlayer,objects,{mode:ctx.mode||'2d'})===o}else trigger=isInside&&newKey&&!ctx.player?._vehicleInputConsumed;break;
   case 'keyDown':trigger=newKey;break;
   case 'actionDown':case 'actionHeld':case 'actionUp':{
    const name=String(s.key||''),held=inputActionPressed(o,name,keys),before=inputActionPressed(o,name,rt.pressed),edge=inputActionPressed(o,name,ctx.pressedKeys);

@@ -108,6 +108,10 @@ window.addEventListener('warlike:hdri-ready',event=>{if(hdriStatus)hdriStatus.te
 window.addEventListener('warlike:hdri-cleared',()=>{if(hdriStatus)hdriStatus.textContent='Environnement procédural actif'});
 window.addEventListener('warlike:hdri-error',event=>{if(hdriStatus)hdriStatus.textContent='Erreur HDRI : '+event.detail.message});
 document.getElementById('render3dHdriClear')?.addEventListener('click',()=>{window.dispatchEvent(new Event('warlike:hdri-clear'));if(hdriStatus)hdriStatus.textContent='Environnement procédural rétabli';if(hdriInput)hdriInput.value=''});
+const level3d=document.getElementById('render3dLevel');
+if(level3d){level3d.value=renderQuality.graphics3d;level3d.addEventListener('change',()=>{const before=renderQuality.graphics3d;setRenderQuality({graphics3d:level3d.value});saveRenderQuality();
+ // Shadow-map resolution is allocated with the GL context: note that a reload applies it.
+ if(before!==renderQuality.graphics3d){let t=document.querySelector('.studio-toast');if(!t){t=document.createElement('div');t.className='studio-toast';t.setAttribute('role','status');document.body.append(t)}t.textContent='Qualité 3D : '+level3d.selectedOptions[0].textContent+'. Tonemapping et post-traitement immédiats ; résolution des ombres au prochain chargement.';t.hidden=false;setTimeout(()=>t.hidden=true,3200);}});}
 const shadows3dToggle=document.getElementById('render3dShadows');
 if(shadows3dToggle){shadows3dToggle.checked=renderQuality.shadows3d;shadows3dToggle.addEventListener('change',()=>{setRenderQuality({shadows3d:shadows3dToggle.checked});saveRenderQuality()})}
 const horrorToggle=document.getElementById('horrorSurvivalToggle');

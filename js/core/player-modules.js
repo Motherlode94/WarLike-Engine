@@ -141,6 +141,7 @@ export const playerModules=[
   "js/core/player-controller.js",
   "js/core/player-look-rotation.js",
   "js/core/portable-models.js",
+  "js/core/post-process-3d.js",
   "js/core/project-hdri-assets.js",
   "js/core/quest-inventory.js",
   "js/core/rapier-physics-3d.js",

@@ -19,9 +19,10 @@ export function supportBody3d(o,entities,tolerance=2.3){
  const box=collisionBox3d(o);return entities.filter(e=>e!==o&&solidBody3d(e)&&!e.terrainHeightfield).find(e=>{const b=collisionBox3d(e);return overlapAxis(box,b,'x','w')&&overlapAxis(box,b,'y','d')&&Math.abs(box.z-b.z-b.h)<=tolerance})||null;
 }
 // Axis sweeps prevent tunnelling independently of frame time or obstacle thickness.
-export function moveBody3d(body,dx,dy,dz,entities,{recover=true,ignore=null}={}){
+export function moveBody3d(body,dx,dy,dz,entities,{recover=true,ignore=null,preview=false}={}){
  const backend=collisionBackend3d();
- if(backend?.owns(body)&&entities.includes(body))return backend.move(body,dx,dy,dz,{ignore,entities});
+ if(backend?.owns(body)&&entities.includes(body))return backend.move(body,dx,dy,dz,{ignore,entities,preview});
+ if(preview){const probe={...body};const result=moveBody3d(probe,dx,dy,dz,entities.filter(o=>o!==body),{recover,ignore});return {...result,movement:{x:probe.x-n(body.x),y:probe.y-n(body.y),z:(n(probe.elevation3d)-n(body.elevation3d))*64}};}
  const result={blockedX:false,blockedY:false,blockedZ:false,grounded:false,ceiling:false,hits:[]};
  if(body.enabled===false)return result;
  const solids=body.collision3d===false?[]:entities.filter(o=>o!==body&&o!==ignore&&solidBody3d(o));

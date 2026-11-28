@@ -8,7 +8,7 @@ import {defaultRpgProgression} from './rpg-progression.js';
 import {defaultFxEmitter} from './fx-runtime.js';
 import {defaultSimulationNode} from './simulation-nodes.js';
 import {defaultTacticalUnit} from './rts-orders.js';
-import {defaultCollider2d,defaultRigidbody2d,defaultController2d} from './physics-2d.js';
+import {defaultPlatformMotion,defaultCollider2d,defaultRigidbody2d,defaultController2d} from './physics-2d.js';
 import {defaultJoint2d,defaultEffector2d} from './physics-tools-2d.js';
 import {defaultCameraRig} from './play-camera.js';
 import {defaultSpriteAnimation2d} from './sprite-animation-2d.js';
@@ -50,6 +50,7 @@ export const webComponentDefinitions=[
  {id:'spriteAnimation2d',name:'Sprite Animation 2D',category:'Animation',description:'Animation d’une Sprite Sheet horizontale PNG, configurable dans Inspector.',modes:['2d'],create:defaultSpriteAnimation2d},
  {id:'spriteRenderer2d',name:'Sprite Renderer 2D',category:'Rendering',description:'Ordre de dessin et opacité du sprite/rectangle de l’objet 2D.',modes:['2d'],create:()=>({enabled:true,sortingOrder:0,opacity:1})},
  {id:'collider2d',name:'Collider 2D',category:'Physique',description:'Rectangle, cercle ou capsule ; collision solide ou trigger, dimensions et décalage.',modes:['2d'],create:defaultCollider2d},
+ {id:'platformMotion',name:'Plateforme mobile · Aller-retour',category:'Mouvement',description:'Support rectangulaire en translation, collisions et transport du personnage. Courses au sol en unités scène ; hauteur en mètres en 3D.',fieldLabels:{enabled:'Actif',offsetX:'Course X · unités scène',offsetY:'Course Y / Z au sol · unités scène',offsetElevation:'Course verticale · mètres (3D)',duration:'Durée aller · secondes'},create:defaultPlatformMotion},
  {id:'rigidbody2d',name:'Rigidbody 2D',category:'Physique',description:'Gravité, vitesse, rebond et friction.',modes:['2d'],create:defaultRigidbody2d},
  {id:'joint2d',name:'Articulation 2D',category:'Physique',description:'Distance fixe ou ressort vers une ancre ou un objet cible.',modes:['2d'],create:defaultJoint2d},
  {id:'effector2d',name:'Zone de forces 2D',category:'Physique',description:'Force directionnelle et amortissement dans un volume Trigger.',modes:['2d'],create:defaultEffector2d},
@@ -109,7 +110,7 @@ export function addObjectComponent(object,id,mode){
  const definition=componentChoices(mode).find(d=>d.id===id);if(!definition)return false;
  if(id==='sequence'&&object.sequence){object.sequences??=[];if(object.sequences.length>=32)return false;object.sequences.push(definition.create());return true}
  if(hasObjectComponent(object,id))return false;
- object[id]=definition.create();if(id==='collider2d')object.collision2d=true;if(id==='superhero'){object.rpgProgression??=defaultRpgProgression();object.animatorGraph??=defaultAnimatorGraph();object.stats??=defaultStats()}if(id==='survival'){object.stats??=defaultStats();object.inventory??={capacity:24,items:[],equipment:{weapon:null,armor:null}}}if(id==='controller3d'){object.collider3d??={...defaultCollider3d(),shape:'capsule'};object.collision3d=true;}if(['rigidbody3d','joint3d'].includes(id)){object.collider3d??=defaultCollider3d();object.collision3d=true;if(id==='joint3d')object.rigidbody3d??={...defaultRigidbody3d(),lockRotations:false}}if(id==='aircraftLandingGear'){
+ object[id]=definition.create();if(id==='platformMotion'){if(mode==='3d'){object.collider3d??=defaultCollider3d();object.rigidbody3d={...defaultRigidbody3d(),...object.rigidbody3d,enabled:true,kinematic:true};object.collision3d=true;}else{object.collider2d??=defaultCollider2d();object.rigidbody2d={...defaultRigidbody2d(),...object.rigidbody2d,enabled:true,bodyType:'kinematic',vx:0,vy:0};object.collision2d=true;}}if(id==='collider2d')object.collision2d=true;if(id==='superhero'){object.rpgProgression??=defaultRpgProgression();object.animatorGraph??=defaultAnimatorGraph();object.stats??=defaultStats()}if(id==='survival'){object.stats??=defaultStats();object.inventory??={capacity:24,items:[],equipment:{weapon:null,armor:null}}}if(id==='controller3d'){object.collider3d??={...defaultCollider3d(),shape:'capsule'};object.collision3d=true;}if(['rigidbody3d','joint3d'].includes(id)){object.collider3d??=defaultCollider3d();object.collision3d=true;if(id==='joint3d')object.rigidbody3d??={...defaultRigidbody3d(),lockRotations:false}}if(id==='aircraftLandingGear'){
   object.aircraftPhysics??={...defaultAirplanePhysics(),enabled:true};
   object.aircraftSystems??=defaultAircraftSystems();
   object.collider3d??=defaultCollider3d();object.collider3d.enabled=true;object.collision3d=true;

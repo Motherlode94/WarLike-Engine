@@ -37,7 +37,7 @@ export function renderGenericComponents(root,entity){
    const value=inspectValue(entity[definition.id],path);
    if(!['boolean','string','number'].includes(typeof value))continue;
    const row=document.createElement('div');row.className='property-row';
-   const name=text('label',path.join(' · '));
+   const name=text('label',definition.fieldLabels?.[path.join('.')]||path.join(' · '));
    const cameraMode=['sceneCamera3d','camera2d'].includes(definition.id)&&path.length===1&&path[0]==='mode';
    const input=document.createElement(cameraMode?'select':'input');
    if(cameraMode){

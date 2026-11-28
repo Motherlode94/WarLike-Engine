@@ -1,8 +1,8 @@
 # Survival : Première aube · solo et coop LAN
 
-Dans le Hub, choisir **Survival · Survie** en 2D ou 3D. Dans un projet existant, **Game → Survival · Scène de survie** installe la clairière ; Annuler restaure la scène précédente.
+Créer un projet vierge, puis ajouter explicitement les composants de besoins vitaux, ressources, fabrication et monde aux objets de l’auteur. Les contrôleurs, interactions et objectifs sont à construire par composants, scripts ou Blueprints ; le Hub et Game ne proposent plus de clairière préconstruite.
 
-Le template contient un survivant, des arbres, de la pierre, des fibres, des baies, une source d’eau et des rôdeurs. Le scénario **Première aube** demande un feu alimenté, un abri, un repas cuisiné et une nuit survécue. Après l’aube, rejoindre le feu et l’abri termine l’expédition par une victoire. Ces objectifs sont communs à l’équipe et leurs conditions Blueprint sont modifiables. La défaite survient lorsque tous les survivants actifs sont à terre.
+La scène historique de certification contient un survivant, des arbres, de la pierre, des fibres, des baies, une source d’eau et des rôdeurs. Le scénario **Première aube** demande un feu alimenté, un abri, un repas cuisiné et une nuit survécue. Après l’aube, rejoindre le feu et l’abri termine l’expédition par une victoire. Ces objectifs sont communs à l’équipe et leurs conditions Blueprint sont modifiables. La défaite survient lorsque tous les survivants actifs sont à terre.
 
 ## Boucle jouable
 

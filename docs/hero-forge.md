@@ -4,7 +4,7 @@ Hero Forge ajoute une base de jeu de super-héros à WarLike, utilisable en 2D e
 
 ## Lancer la mission
 
-Dans **Hub → Nouveau projet**, choisir le genre **Hero Forge · Super-héros**, puis 2D ou 3D. Dans un projet ouvert, **Game → Hero Forge · Scène super-héros** remplace la scène avec une étape d’historique annulable. Enregistrer le projet précédent si nécessaire.
+Créer un projet vierge et ajouter explicitement les composants de pouvoirs, progression, statistiques et commandes aux objets choisis. Les graphes et scripts peuvent aussi piloter ces mécanismes. Les scènes Hero Forge déjà enregistrées restent lisibles ; aucun personnage ou mission n’est installé par un menu de template.
 
 La mission utilise les ressources locales Kenney et Quaternius : un héros, deux agents alliés, trois monstres, des décors destructibles, un générateur endommagé, une station et un civil. Les objectifs Blueprint demandent de secourir le civil, rétablir l’alimentation et neutraliser les trois menaces. La mort du héros déclenche la défaite.
 

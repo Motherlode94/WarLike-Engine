@@ -47,12 +47,9 @@ test('CHAMBRE 07 has three accessible memory interactions and a gated branching 
  assert.ok(exit.sequence.branches.every(branch=>branch.instructions.some(a=>a.type==='winGame')));
  assert.equal(player.adventure.demo.steps.length,5);
 });
-test('CHAMBRE 07 is loaded through the native scene loader and demo menu',()=>{
+test('saved CHAMBRE 07 scenes retain the native compatibility loader',()=>{
  const scene=readFileSync(new URL('../js/core/scene.js',import.meta.url),'utf8');
- const browser=readFileSync(new URL('../js/ui/demo-browser.js',import.meta.url),'utf8');
  assert.match(scene,/chambre07native:createChambre07Scene/);
- assert.match(browser,/id:'chambre07native'/);
- assert.doesNotMatch(browser,/id:'chambre07',/); // Historical raycast prototype is not an Engine demo.
 });
 test('CHAMBRE 07 rejects 2D authoring to prevent silent conversion',()=>{
  assert.throws(()=>createChambre07Scene('2d'),/projet 3D/);

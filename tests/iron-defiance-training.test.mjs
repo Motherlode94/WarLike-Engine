@@ -46,10 +46,8 @@ test('WarScript Academy sample compiles against the real WarScript interpreter',
  assert.equal(result.ok,true,JSON.stringify(result.diagnostics));
  // The interpreter validates WarScript without compiling .NET code.
 });
-test('training scene is reachable from the engine demo browser',()=>{
+test('saved training scenes retain their native compatibility loader',()=>{
  const sceneSource=readFileSync(new URL('../js/core/scene.js',import.meta.url),'utf8');
- const browser=readFileSync(new URL('../js/ui/demo-browser.js',import.meta.url),'utf8');
  assert.match(sceneSource,/irondefiancetraining:createIronDefianceTrainingScene/);
- assert.match(browser,/id:'irondefiancetraining'/);
 });
 test('academy refuses 2D mode',()=>assert.throws(()=>createIronDefianceTrainingScene('2d'),/projet 3D/));

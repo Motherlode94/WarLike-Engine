@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {nativeFixture,runNativeAcceptance} from './native-gameplay-browser.mjs';
-const behaviorKeys=['playable3d','controller2d','controller3d','vehicleConfig','vehicleController','groundVehiclePhysics','aircraftPhysics','stats','inventory','ai','weaponSystem','weaponDamage','elementEnabled','buildState','houseDoorOpen','hp','behavior'];
+const behaviorKeys=['team','aiFaction','threatIntel','playable3d','controller2d','controller3d','vehicleConfig','vehicleController','groundVehiclePhysics','aircraftPhysics','stats','inventory','ai','weaponSystem','weaponDamage','elementEnabled','buildState','houseDoorOpen','hp','behavior'];
 const verify=async(page,mode)=>{
  const snapshot=()=>page.evaluate(keys=>window.__nativeState.entities.filter(o=>o.name.startsWith('Raw ')).map(o=>({id:o.id,x:o.x,y:o.y,elevation3d:o.elevation3d,rotation:o.rotation,behavior:Object.fromEntries(keys.filter(k=>Object.hasOwn(o,k)).map(k=>[k,o[k]]))})),behaviorKeys);
  const before=await snapshot();assert(before.length>=5);for(const model of before)assert.deepEqual(model.behavior,{});

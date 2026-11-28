@@ -1,4 +1,4 @@
-import {defaultCollider2d,defaultController2d,actor2d,solidCollider2d,controllerMode2d} from '../core/physics-2d.js';
+import {defaultCollider2d,actor2d,solidCollider2d,controllerMode2d} from '../core/physics-2d.js';
 import {physicsDiagnostics2d,jointAnchor2d} from '../core/physics-tools-2d.js';
 import {colliderShape2d} from '../core/collider-shapes-2d.js';
 import {state,notify} from '../core/state.js';
@@ -7,7 +7,7 @@ export function renderPhysics2d(root,o,{component,field,selectField}){
  if(o.lightType||o.audioEnabled)return;
  const flag=(parent,data,key,label,attach)=>{const row=document.createElement('label'),input=document.createElement('input');row.className='logic-flag';input.type='checkbox';input.checked=!!data[key];input.disabled=state.playing;input.onchange=()=>{attach?.();data[key]=input.checked;record('Physique 2D : '+label);notify()};row.append(input,document.createTextNode(label));parent.append(row)};
  const numbers=(parent,data,fields,attach)=>{for(const [key,label] of fields){field(parent,data,key,label);parent.lastElementChild.querySelector('input')?.addEventListener('change',()=>attach?.(),{capture:true})}};
- component(root,'Collider 2D',body=>{
+ if(o.collider2d||solidCollider2d(o))component(root,'Collider 2D',body=>{
   const c={...defaultCollider2d(),...(o.collider2d||{enabled:solidCollider2d(o)||actor2d(o)&&o.collision3d!==false})},attach=()=>o.collider2d=c;
   selectField(body,c,'shape','Forme',[{value:'box',label:'Rectangle'},{value:'circle',label:'Cercle'},{value:'capsule',label:'Capsule'}]);body.lastElementChild.querySelector('select')?.addEventListener('change',attach,{capture:true});
   flag(body,c,'enabled','Collider actif',attach);flag(body,c,'isTrigger','Trigger · laisser traverser',attach);
@@ -38,8 +38,8 @@ export function renderPhysics2d(root,o,{component,field,selectField}){
   if(anchor){const shape=colliderShape2d(o),error=document.createElement('p');error.textContent='Écart à la distance cible : '+(Math.hypot(shape.cx+(Number(o.joint2d.offsetX)||0)-anchor.x,shape.cy+(Number(o.joint2d.offsetY)||0)-anchor.y)-(Number(o.joint2d.distance)||0)).toFixed(2)+' px';body.append(error)}
   for(const warning of report.warnings){const note=document.createElement('p');note.textContent=warning;body.append(note)}
  });
- if(actor2d(o)||o.controller2d)component(root,'Contrôleur de personnage 2D',body=>{
-  const cfg=o.controller2d||defaultController2d(),attach=()=>o.controller2d=cfg;
+ if(o.controller2d)component(root,'Contrôleur de personnage 2D',body=>{
+  const cfg=o.controller2d,attach=()=>o.controller2d=cfg;
   selectField(body,cfg,'mode','Déplacement',[{value:'auto',label:'Automatique'},{value:'topDown',label:'Vue du dessus'},{value:'platformer',label:'Plateforme · gravité et saut'}]);body.lastElementChild.querySelector('select')?.addEventListener('change',attach,{capture:true});
   numbers(body,cfg,[['walkSpeed','Marche · px/s'],['sprintSpeed','Sprint · px/s'],['jumpSpeed','Saut · px/s']],attach);
   const note=document.createElement('small');note.textContent='Mode actuel : '+(controllerMode2d(o,state.entities)==='platformer'?'plateforme · espace / Z / W / ↑ pour sauter.':'vue du dessus · mouvement sur les deux axes.')+' Automatique reconnaît les personnages et terrains Kenney Platformer.';body.append(note);

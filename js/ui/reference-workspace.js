@@ -16,7 +16,7 @@ export function initReferenceWorkspace(){
  for(const id of ['warlikeToolLibrary','undo','redo']){const node=$(id);if(node)secondary.prepend(node);}
  const fileMenu=[...menus.children].find(n=>n.querySelector('summary')?.textContent==='Fichier')?.querySelector('.studio-dropdown');
  const gameMenu=[...menus.children].find(n=>n.querySelector('summary')?.textContent==='Game')?.querySelector('.studio-dropdown');
- if(fileMenu&&$('exportGame'))fileMenu.append($('exportGame'));if(gameMenu&&$('loadAssetTest3d'))gameMenu.prepend($('loadAssetTest3d'));
+ if(fileMenu&&$('exportGame'))fileMenu.append($('exportGame'));
  const tools=document.querySelector('.scene-tools'),header=document.querySelector('.scene-header'),center=document.querySelector('.center-stack');
 // Unity 2023 Hierarchy: create through a single + dropdown; keep the original
 // GameObject/character buttons and their existing event listeners.

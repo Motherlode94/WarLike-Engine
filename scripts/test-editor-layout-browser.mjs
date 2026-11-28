@@ -62,6 +62,8 @@ try{
   await page.locator('button:visible:has-text("Blueprint")').first().click();await page.waitForTimeout(1200);
   await page.getByText('Nouveau déclencheur').click();await page.waitForTimeout(600);
   await page.locator('button:visible:has-text("Condition")').first().click();await page.waitForTimeout(600);
+  // Build the third node explicitly: a new behavior no longer installs a message action.
+  await page.getByRole('button',{name:'＋ Action',exact:true}).click();await page.waitForTimeout(600);
   const nodes=await page.evaluate(()=>[...document.querySelectorAll('.bp-node-v2')].map(n=>{const r=n.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom};}));
   let worst=0;for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++)worst=Math.max(worst,overlap(nodes[i],nodes[j]));
   check(mode+': blueprint nodes do not overlap',nodes.length>=3&&worst<1,nodes.length+' nodes, overlap '+worst.toFixed(0)+' px²');

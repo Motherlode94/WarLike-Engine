@@ -11,8 +11,6 @@ import {healthOf} from '../../core/ai-perception.js';
 import {ensureSurvival,survivalAction,survivalRecipes,survivalResources,survivalMilestones,survivalHarvestTarget} from '../../core/survival-runtime.js';
 import {survivalPlacement as placement,clearSurvivalPlacement,inspectSurvivalPlacement,survivalCenter} from '../../core/survival-building.js';
 import {isLanGuest,lanCommands} from '../../core/lan-state.js';
-import {editorServices} from '../../core/editor-services.js';
-const loadSurvivalScene=(...args)=>editorServices.loadSurvivalScene(...args);
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n};
 const editable=target=>/INPUT|TEXTAREA|SELECT/.test(target?.tagName)||target?.isContentEditable;
 export function initSurvivalUi(){
@@ -89,7 +87,6 @@ export function initSurvivalUi(){
   event.preventDefault();event.stopImmediatePropagation();
   if(event.key==='Escape')clearSurvivalPlacement();else if(event.key==='Enter')commit();else placement.rotation=(placement.rotation+90)%360;
  },{capture:true});
- if(!globalThis.__WARLIKE_BUILD__){const menu=[...document.querySelectorAll('#studioMenus>details')].find(d=>d.querySelector('summary')?.textContent.trim()==='Game')?.querySelector('.studio-dropdown');if(menu){const b=el('button','','Survival · Scène de survie');b.id='loadSurvivalScene';b.type='button';b.onclick=()=>{b.closest('details').open=false;loadSurvivalScene()};menu.append(b)}}
  window.addEventListener('keydown',event=>{if(event.key.toLowerCase()!=='e'||event.repeat||isLanGuest()||!state.playing||placement.active||editable(event.target))return;run('gather')});
  // I belongs to Survival while playing a survivor, rather than opening the
  // legacy RPG inventory (which blocks movement behind this panel).

@@ -52,11 +52,9 @@ test('every squad has a Blueprint-controlled terminal that broadcasts matching t
   }
  }
 });
-test('company scene registration keeps the lightweight Academy and all seven alternatives',()=>{
+test('saved company scenes keep the native Academy loader',()=>{
  const loader=readFileSync(new URL('../js/core/scene.js',import.meta.url),'utf8');
- const browser=readFileSync(new URL('../js/ui/demo-browser.js',import.meta.url),'utf8');
  assert.match(loader,/irondefiancetraining:createIronDefianceTrainingScene/);
- for(const faction of Object.keys(FACTIONS))assert.ok(browser.includes("id:'ironcompany-"+faction+"'"));
 });
 test('company builder rejects unsupported mode and faction',()=>{
  assert.throws(()=>createIronDefianceCompanyScene('2d','rdc'),/projet 3D/);

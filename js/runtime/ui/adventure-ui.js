@@ -6,8 +6,6 @@ import {questItemCount} from '../../core/quest-inventory.js';
 import {gameSession,gameIsRunning} from '../../core/game-session.js';
 import {sequenceRuntime,queueSequenceInteraction} from '../../core/logic-sequences.js';
 import {isLanGuest,lanCommands,lanState} from '../../core/lan-state.js';
-import {editorServices} from '../../core/editor-services.js';
-const loadAdventureCampaign=(...args)=>editorServices.loadAdventureCampaign(...args);
 import {healthOf} from '../../core/ai-perception.js';
 import {demoGuidance} from '../../core/demo-guidance.js';
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n};
@@ -24,7 +22,6 @@ export function initAdventureUi(){
   else if(event.key==='Escape'&&adventureView.journalOpen){event.preventDefault();event.stopImmediatePropagation();close.click()}
  },{capture:true});
  document.addEventListener('warlike:project',()=>adventureView.journalOpen=false);
- if(!globalThis.__WARLIKE_BUILD__){const menu=[...document.querySelectorAll('#studioMenus>details')].find(d=>d.querySelector('summary')?.textContent.trim()==='Game')?.querySelector('.studio-dropdown');if(menu){const b=el('button','','Aventure · Le phare et la vallée');b.id='loadAdventureScene';b.type='button';b.onclick=()=>{b.closest('details').open=false;loadAdventureCampaign()};menu.append(b)}}
  let previous=0,signature='';
  const frame=now=>{
   requestAnimationFrame(frame);if(now-previous<100)return;previous=now;

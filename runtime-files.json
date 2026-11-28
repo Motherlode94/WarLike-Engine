@@ -9123,7 +9123,6 @@
     "js/ui/csharp-inspector.js",
     "js/ui/csharp-runtime.js",
     "js/ui/cursor-settings.js",
-    "js/ui/demo-browser.js",
     "js/ui/desktop-interactions.js",
     "js/ui/docking.js",
     "js/ui/editor-appearance.js",

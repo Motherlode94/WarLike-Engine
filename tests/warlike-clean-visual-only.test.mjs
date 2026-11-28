@@ -7,7 +7,7 @@ test('Clean theme links after latest editor CSS and never restores demo UI',()=>
  assert.match(index,/clean-editor-no-demos\.css[^"]*"\s*><link rel="stylesheet" href="\.\/design-system\/warlike-clean\.css/);
  assert.doesNotMatch(index,/id="horror3dDemo"|id="rpgDemo"|id="warlikeDemoTools"|id="fpsScene"/);
  assert.match(index,/id="menuAddComponent"/);
- assert.match(index,/id="gameModeSelect"/);
+ assert.doesNotMatch(index,/id="gameModeSelect"/);
 });
 test('Clean theme affects decorations, never editor geometry or rendering',()=>{
  const css=read('design-system/warlike-clean.css');

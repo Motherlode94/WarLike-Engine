@@ -47,12 +47,13 @@ test('reject executable code, unsupported operations, unsafe schema and large ma
  ];
  for(const pack of invalid)assert.throws(()=>validateCommunityPack(pack));
 });
-test('community extension appears in Inspector without loading arbitrary scripts',()=>{
+test('community manager remains available without Inspector gameplay recipes',()=>{
  const inspector=readFileSync(new URL('../js/ui/inspector.js',import.meta.url),'utf8');
  const editor=readFileSync(new URL('../js/editor.js',import.meta.url),'utf8');
  const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
- assert.match(inspector,/communityRecipes\(workspace\.mode\)/);
- assert.match(inspector,/applyCommunityRecipe/);
+ assert.doesNotMatch(inspector,/communityRecipes\(workspace\.mode\)/);
+ assert.doesNotMatch(inspector,/applyCommunityRecipe/);
+ assert.match(inspector,/renderObjectBehaviors/);
  assert.match(editor,/initCommunityManager\(\)/);
  assert.match(html,/id="warlikeOpenCommunity"/);
 });

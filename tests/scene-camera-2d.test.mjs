@@ -26,7 +26,7 @@ test('Camera2D fixed uses scene position and smooth follow interpolates',()=>{
  const smooth=cameraView2d(cam,[cam,player],{width:800,height:600},.016,{previous:{x:0,y:0,zoom:1}});
  assert.ok(smooth.x>0&&smooth.x<400-116);
 });
-test('2D menu exposes native camera, player, sprite, collider and trigger choices',()=>{
+test('2D menu exposes native camera, sprite, collider and trigger choices',()=>{
  const catalog=readFileSync(new URL('../js/core/editor-create-catalog.js',import.meta.url),'utf8');
- for(const key of ['camera-2d','player-2d','sprite-2d','platform-2d','trigger-2d','physics-2d'])assert.ok(catalog.includes("['"+key+"',"),key);
+ for(const key of ['camera-2d','sprite-2d','platform-2d','trigger-2d','physics-2d'])assert.ok(catalog.includes("['"+key+"',"),key);
 });

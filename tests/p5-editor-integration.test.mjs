@@ -9,13 +9,11 @@ import {prepareGameDefinition} from '../js/core/game-build.js';
 
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 
-test('P5 FPS/TPS are registered as native, editable Engine demo scenes',()=>{
- const scene=read('js/core/scene.js'),browser=read('js/ui/demo-browser.js');
+test('P5 FPS/TPS retain native internal certification loaders',()=>{
+ const scene=read('js/core/scene.js');
  assert.match(scene,/import \{p5CertificationScene\} from '\.\/p5-certification-scene\.js'/);
  for(const [id,mode] of [['p5fps','firstPerson'],['p5tps','thirdPerson']]){
   assert.ok(scene.includes("p5CertificationScene('"+mode+"')"));
-  assert.ok(browser.includes("id:'"+id+"'"));
-  assert.ok(browser.includes("mode:'3d'"));
  }
  assert.match(scene,/record\('Avant changement de scène démo'\)/);
  assert.match(scene,/Object\.assign\(state,\{entities:demo\.entities,selected:demo\.selected,nextId:demo\.nextId,demoGuide:demo\.guide\}\)/);

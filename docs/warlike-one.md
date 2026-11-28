@@ -12,10 +12,11 @@ La vue 3D se cadre sur le joueur, au début de l’entraînement. **Tester** lan
 
 Le constructeur `createWarlikeOneScene` (`js/core/warlike-one-scene.js`) est aussi enregistré dans `loadAuthoredDemo` sous l’identifiant `warlikeone`. Le fichier JSON est régénéré par `node scripts/build-warlike-one-scene.mjs` (`--check` pour vérifier qu’il est à jour).
 
-## Contenu (260 objets)
+## Contenu (272 objets)
 
 - **Entraînement** (plateforme suspendue au sud) : balise d’arrivée → caisse du blaster (E) → trois cibles → arène avec abris, deux drones et un marcheur → trousse de soin → gardien de la porte → porte WARLIKE ONE (E) qui téléporte le joueur dans le hub. Quatre barrières d’énergie et une barrière rouge s’ouvrent par signaux (`one:gate1` à `one:gate4`, `one:portal`).
 - **Hub** (au nord, 80 × 80 m) : place centrale, fontaine et hologramme qui cite les sagas, bancs, routes, jardins, rambardes, six districts (ENGINE, MODELISER, LIBRARY, HEART NEXUS, STUDIO, BUSINESS) avec tours, bandeaux néon, antennes, entrées interactives, lampadaires, skyline Kenney City Kit.
+- **Véhicules** : six voitures garées le long des routes, un bus à l’arrêt sud, quatre voitures « Circulation » (dans WARLIKE ONE elles roulent sur la boucle de routes, freinent et klaxonnent devant le joueur) et la navette de largage de l’entraînement (Quaternius Cars, Public Transport, Kenney Space Kit).
 - **Personnages** : les 17 personnages WarLike devant leur district (modèles Quaternius Ultimate Animated Character) et Monsieur Carlin.
 - **Découvertes** : cinq fragments, caisses, note de Nalia, plan de WARLIKE ONE, scène de concert SEVEN.
 

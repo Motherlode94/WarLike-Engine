@@ -92,6 +92,7 @@ export function createWarlikeOneScene(mode='3d'){
  const targetWatch=put('primitive-cube','Contrôle · cibles',TUTX(0),TUTZ(-20),[.2,.2,.2],{visible:false,collision3d:false,solid3d:false,hierarchyGroup:G+' / Logique'});
  targetWatch.sequence={enabled:true,event:'interval',interval:.5,once:true,conditions:[gte('oneTargets',3)],instructions:[done('one:aim'),goal('one:fight','Élimine les drones et le marcheur',3),emit('one:gate2'),say('Bien visé ! L’arène est ouverte.')]};
  // 4. Se défendre : arène, abris WarLike, deux drones et un marcheur
+ put('free-space-kit-craft-cargoa','Navette de largage',TUTX(5.6),TUTZ(1.8),[3.6,2,5],{rotation:-15,collision3d:true,solid3d:true,hierarchyGroup:G+' / 1 · Se déplacer',tags:['warlike-one-vehicle']});
  for(const [x,z] of [[-4.5,-35],[4.5,-38],[0,-41.5]])cube('Abri · bloc de béton',TUTX(x),TUTZ(z),2.6,.9,1,'#6d7080',{hierarchyGroup:G+' / 4 · Arène'});
  put(Q+'sign-corner-hazard','Panneau · danger',TUTX(7.6),TUTZ(-28),[1,2,.3],{rotation:-90,hierarchyGroup:G+' / 4 · Arène'});
  const arena=put('primitive-cube','Déclencheur · arène',TUTX(0),TUTZ(-30.5),[.2,.2,.2],{visible:false,collision3d:false,solid3d:false,hierarchyGroup:G+' / Logique'});
@@ -169,6 +170,13 @@ export function createWarlikeOneScene(mode='3d'){
  original('radar-station','Station radar du Nexus',HUBX(D('heart').x+4.2),HUBZ(D('heart').z-4.2),[2.4,3,2.4],{elevation3d:24,collision3d:false,solid3d:false});
  for(const [x,z] of [[-43,-43],[43,-43],[-43,43],[43,43]])original('guard-tower','Tour de garde',HUBX(x),HUBZ(z),[3,9,3],{rotation:Math.round(Math.atan2(-x,-z)*180/Math.PI)});
  for(const x of [-3,0,3])original('concrete-road-block','Bloc de béton',HUBX(x),HUBZ(38.4),[1.8,.9,.8],{collision3d:false,solid3d:false});
+ // Véhicules : voitures garées le long des routes, circulation sur la boucle (pilotée par le jeu), bus à l'arrêt sud.
+ // Les voitures « Circulation » partent de leur position et suivent la boucle de routes (x = ±12, z = -21 → 25) dans WARLIKE ONE.
+ const VG=H+' / Véhicules',car=(asset,name,x,z,rot,props={})=>put(asset,name,HUBX(x),HUBZ(z),asset.includes('bus')?[9,3.1,2.6]:[2,1.6,4.3],{rotation:rot,collision3d:true,solid3d:true,hierarchyGroup:VG,tags:['warlike-one-vehicle'],...props});
+ const CARS='quaternius-cars-',parked=[['normalcar1',-14.8,-17],['taxi',-14.8,-3],['suv',-14.8,10.5],['sportscar',14.8,-15],['normalcar2',14.8,-2],['cop',14.8,10]];
+ for(const [m,x,z] of parked)car(CARS+m,'Voiture garée',x,z,0);
+ car('quaternius-publictransport-bus','Bus · arrêt WARLIKE ONE',-6,27.3,0,{tags:['warlike-one-vehicle','warlike-one-bus']});
+ for(const [m,x,z,rot] of [['sportscar2',-12,6,180],['taxi',12,-8,0],['normalcar1',4,-21,-90],['suv',-4,25,90]])car(CARS+m,'Circulation · '+m,x,z,rot,{collision3d:false,solid3d:false,tags:['warlike-one-traffic']});
  // Lampadaires, arbres et skyline
  for(const z of [-10,6,14,24])for(const x of [-16,16])put(Q+'light-street-'+(x<0?1:2),'Lampadaire',HUBX(x),HUBZ(z),[1,4.4,1],{rotation:x<0?90:-90,hierarchyGroup:H+' / Rue'});
  for(const x of [-8,0,8])for(const z of [-25,29])put(Q+'light-street-1','Lampadaire',HUBX(x),HUBZ(z),[1,4.4,1],{hierarchyGroup:H+' / Rue'});

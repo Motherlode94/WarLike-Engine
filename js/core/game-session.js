@@ -2,7 +2,7 @@ import {annotationState} from './annotations.js';
 import {blueprintDebugger} from './blueprint-debugger.js';
 import {makeGameDialogue,validGameDialogue} from './game-dialogue.js';
 import {gameProject,safeKey,validEntities,sceneDefinition} from './game-project.js';
-import {savedSceneEntities,carrySceneParty} from './scene-progress.js';
+import {savedSceneEntities,carrySceneParty,resolveSceneSpawn,applySceneEntry} from './scene-progress.js';
 const clone=value=>structuredClone(value);
 const finite=(v,d=0)=>Number.isFinite(Number(v))?Number(v):d;
 const ended=phase=>phase==='won'||phase==='lost';
@@ -90,17 +90,21 @@ export function readGameSlot(ctx,slot='quick'){
 }
 export function hasGameSlot(ctx,slot='quick'){try{readGameSlot(ctx,slot);return true}catch{return false}}
 export function queueLoadGame(ctx,slot='quick'){gameSession.pending={kind:'restore',data:readGameSlot(ctx,slot)};return true}
-export function queueScene(id,{preserveProgress=false,entryX,entryY}={}){if(!sceneDefinition(id))throw Error('Scène introuvable : '+id);gameSession.pending={kind:'scene',id,preserveProgress:preserveProgress===true,entryX,entryY};return true}
+export function queueScene(id,{preserveProgress=false,entryX,entryY,entryElevation,spawnId=0}={}){if(!sceneDefinition(id))throw Error('Scène introuvable : '+id);if(!Number.isSafeInteger(spawnId)||spawnId<0)throw Error('ID du point d’entrée invalide.');gameSession.pending={kind:'scene',id,preserveProgress:preserveProgress===true,entryX,entryY,entryElevation,spawnId};return true}
 export function applySessionChange(ctx){
  const pending=gameSession.pending;if(!pending)return null;gameSession.pending=null;
  if(pending.kind==='scene'){
   const scene=sceneDefinition(pending.id);if(!scene)throw Error('La scène demandée a disparu.');
   const remembered=pending.preserveProgress?(scene.id===gameSession.currentSceneId?{entities:savedSceneEntities(ctx.entities.filter(o=>!o._netRemote)),fired:[...(ctx.fired||[])]}:Object.hasOwn(gameSession.sceneProgress,scene.id)?gameSession.sceneProgress[scene.id]:null):null;
   let entities=clone(remembered?.entities||scene.entities);
+  const marker=pending.spawnId?resolveSceneSpawn(entities,pending.spawnId):null;
+  if(pending.spawnId&&!marker)throw Error('Point d’entrée absent ou désactivé : '+pending.spawnId);
+  const entry=marker?{entryX:marker.x,entryY:marker.y,entryElevation:marker.elevation3d,entryRotation:marker.rotation}:pending;
   if(pending.preserveProgress){
-   entities=carrySceneParty(entities,ctx.entities,pending);
+   entities=carrySceneParty(entities,ctx.entities,entry);
    gameSession.sceneProgress[gameSession.currentSceneId]={entities:savedSceneEntities(ctx.entities.filter(o=>!o._netRemote)),fired:[...(ctx.fired||[])]};
   }
+  applySceneEntry(entities,entry);
   ctx.entities.splice(0,ctx.entities.length,...entities);gameSession.currentSceneId=scene.id;
   gameSession.phase='playing';gameSession.dialogue=null;gameSession.notice='';gameSession.revision++;return {kind:'scene',camera:clone(scene.camera),fired:remembered?.fired||[]};
  }

@@ -1,4 +1,5 @@
 import {nativeCameraFrustumSettings} from '../core/editor-camera-frustum-3d.js';
+import {cameraLens3d,cameraLensLimits3d} from '../core/scene-camera-3d.js';
 import {sceneCameraTargets3d} from '../core/camera-transition-3d.js';
 import {state,notify} from '../core/state.js';
 import {record} from '../core/history.js';
@@ -34,7 +35,7 @@ export function renderEditorCameraInspector(parent,object){
   const caption=document.createElement('span');caption.textContent=label;
   const select=document.createElement('select');select.disabled=state.playing;select.setAttribute('aria-label','Camera · '+label);
   for(const [value,text] of options){const option=document.createElement('option');option.value=value;option.textContent=text;select.append(option)}
-  select.value=camera[key]==='follow'?'thirdPerson':camera[key]||options[0][0];
+  select.value=camera[key]==='follow'?'thirdPerson':options.some(o=>o[0]===camera[key])?camera[key]:options[0][0];
   select.onchange=()=>commit(key,select.value);row.append(caption,select);fields.append(row);
  };
  const toggle=(key,label,defaultValue=true)=>{
@@ -42,8 +43,20 @@ export function renderEditorCameraInspector(parent,object){
   const box=document.createElement('input');box.type='checkbox';box.checked=camera[key]===undefined?defaultValue:camera[key]!==false;box.disabled=state.playing;
   box.onchange=()=>commit(key,box.checked);row.append(box,document.createTextNode(label));fields.append(row);
  };
- choice('mode','Mode',[['fixed','Fixed'],['thirdPerson','Third Person · souris'],['firstPerson','First Person · souris']]);
- field('priority','Priorité',-100,100,1);
+ const section=(label,note)=>{const h=document.createElement('h4');h.className='editor-camera-section';h.textContent=label;fields.append(h);if(note){const p=document.createElement('p');p.className='editor-camera-hint';p.textContent=note;fields.append(p)}};
+ const L=cameraLensLimits3d,lens=cameraLens3d(camera);
+ // Unity Camera: lens and output of the image.
+ section('Camera','Comme le composant Camera de Unity : objectif et sortie de l’image.');
+ choice('projection','Projection',[['perspective','Perspective'],['orthographic','Orthographic']]);
+ if(lens.projection==='orthographic')field('orthographicSize','Size · demi-hauteur (m)',L.orthographicSize[0],L.orthographicSize[1],.1);
+ else field('fieldOfView','Field of View · vertical (°)',L.fieldOfView[0],L.fieldOfView[1],1);
+ field('nearClip','Clipping Near (m)',L.nearClip[0],L.nearClip[1],.01);
+ field('farClip','Clipping Far (m)',L.farClip[0],L.farClip[1],1);
+ toggle('enabled','Camera active');
+ // Cinemachine-like controller: which camera is live and how it moves.
+ section('Contrôleur virtuel','Comme une Cinemachine Camera : la priorité la plus haute pilote l’image.');
+ choice('mode','Mode',[['fixed','Fixed · Transform'],['thirdPerson','Third Person · souris'],['firstPerson','First Person · souris']]);
+ field('priority','Priority',-100,100,1);
  const targets=sceneCameraTargets3d(state.entities,object);
  const targetRow=document.createElement('label');targetRow.className='editor-camera-property';
  const targetLabel=document.createElement('span');targetLabel.textContent='Cible suivie';
@@ -54,17 +67,14 @@ export function renderEditorCameraInspector(parent,object){
  targetSelect.value=String(saved);
  targetSelect.onchange=()=>commit('targetId',Number(targetSelect.value));
  targetRow.append(targetLabel,targetSelect);fields.append(targetRow);
-
- field('transitionDuration','Transition caméra (s)',0,5,.1);
- field('fieldOfView','Field of View (°)',20,120,1);
- field('nearClip','Clipping Near (m)',.01,10,.01);
- field('farClip','Clipping Far (m)',20,10000,1);
+ field('transitionDuration','Blend · transition (s)',0,5,.1);
  if(['thirdPerson','follow'].includes(camera.mode)){
   field('distance','Distance (m)',.3,40,.1);field('height','Hauteur (m)',-5,12,.1);
   field('shoulderOffset','Épaule (m)',-3,3,.1);
  }
- toggle('enabled','Camera active');
+ section('Scene View');
  toggle('showFrustum','Afficher le frustum dans Scene');
  toggle('showPreview','Afficher l’aperçu du cadrage dans Scene');
+ if(camera.orientation!=='unity'){const p=document.createElement('p');p.className='editor-camera-hint';p.textContent='Rotation au format ancien : elle sera convertie (même cadrage) à la prochaine ouverture du projet.';fields.append(p)}
  card.append(title,fields);parent.append(card);
 }

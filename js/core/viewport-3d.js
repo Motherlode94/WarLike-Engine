@@ -110,16 +110,39 @@ export const sceneCamera3d=(target,yaw,pitch,radius)=>{
  const forward=V.norm(V.sub(target,eye)),right=V.norm(V.cross(forward,[0,1,0])),up=V.norm(V.cross(right,forward));
  return {eye,forward,right,up};
 };
+// Lens uniforms shared by every pass: perspective FOV or orthographic Size.
+function setProjectionUniforms(gl,u,cam){
+ gl.uniform1f(u.projectionFactor,1/Math.tan((cam.fieldOfView||60)*Math.PI/360));
+ gl.uniform1f(u.nearClip,cam.nearClip||.1);gl.uniform1f(u.farClip,cam.farClip||300);
+ if(u.orthographic)gl.uniform1i(u.orthographic,cam.projection==='orthographic'?1:0);
+ if(u.orthoSize)gl.uniform1f(u.orthoSize,Math.max(.01,Number(cam.orthographicSize)||5));
+}
+const isOrtho=cam=>cam?.projection==='orthographic';
+// Screen point to world ray for both projections (picking, ground hits).
+export function cameraRay3d(sx,sy,cam,width,height){
+ const nx=(sx-width/2)*2/height,ny=(height/2-sy)*2/height;
+ if(isOrtho(cam)){
+  const size=Math.max(.01,Number(cam.orthographicSize)||5);
+  return {origin:V.add(cam.eye,V.add(V.mul(cam.right,nx*size),V.mul(cam.up,ny*size))),direction:V.norm(cam.forward)};
+ }
+ const f=1/Math.tan((cam.fieldOfView||60)*Math.PI/360);
+ return {origin:[...cam.eye],direction:V.norm(V.add(cam.forward,V.add(V.mul(cam.right,nx/f),V.mul(cam.up,ny/f))))};
+}
 export const project3d=(p,cam,width,height)=>{
+ if(isOrtho(cam)){
+  const rel=V.sub(p,cam.eye),d=V.dot(rel,cam.forward);if(d<=0)return null;
+  const k=height/(2*Math.max(.01,Number(cam.orthographicSize)||5));
+  return {x:width/2+V.dot(rel,cam.right)*k,y:height/2-V.dot(rel,cam.up)*k,depth:d};
+ }
  const rel=V.sub(p,cam.eye),d=V.dot(rel,cam.forward);
  if(d<=.1)return null;
  const f=1/Math.tan((cam.fieldOfView||60)*Math.PI/360);
  return {x:width/2+V.dot(rel,cam.right)*f*height/(2*d),y:height/2-V.dot(rel,cam.up)*f*height/(2*d),depth:d};
 };
 export const groundHit3d=(sx,sy,cam,width,height)=>{
- const f=1/Math.tan((cam.fieldOfView||60)*Math.PI/360),r=V.norm(V.add(cam.forward,V.add(V.mul(cam.right,(sx-width/2)*2/(height*f)),V.mul(cam.up,(height/2-sy)*2/(height*f)))));
+ const {origin,direction:r}=cameraRay3d(sx,sy,cam,width,height);
  if(Math.abs(r[1])<1e-5)return null;
- const t=-cam.eye[1]/r[1];return t>0?V.add(cam.eye,V.mul(r,t)):null;
+ const t=-origin[1]/r[1];return t>0?V.add(origin,V.mul(r,t)):null;
 };
 // Triangle-accurate raycasting against the same normalized vertex positions the
 // WebGL renderer draws. Double-sided Moller-Trumbore; nearest positive hit.
@@ -151,15 +174,11 @@ export function raycastPlacementBox3d(origin,direction,box,q,{maxDistance=1e4}={
  const normal=[0,0,0];normal[enter>1e-6?axis:exitAxis]=enter>1e-6?sign:exitSign;
  return {distance,point:origin.map((v,i)=>v+direction[i]*distance),normal:rotate(normal,q)};
 }
-export function sceneRay3d(x,y,cam,width,height){
- const f=1/Math.tan((cam.fieldOfView||60)*Math.PI/360);
- const direction=V.norm(V.add(cam.forward,V.add(V.mul(cam.right,(x-width/2)*2/(height*f)),V.mul(cam.up,(height/2-y)*2/(height*f)))));
- return {origin:[...cam.eye],direction};
-}
+export function sceneRay3d(x,y,cam,width,height){return cameraRay3d(x,y,cam,width,height)}
 // Ray against oriented scene boxes. Thin ground tiles cannot swallow actor clicks.
 export function pickEntity3d(entities,point,cam,{playing=false}={}){
- const f=1/Math.tan((cam.fieldOfView||60)*Math.PI/360),direction=V.norm(V.add(cam.forward,V.add(V.mul(cam.right,(point.x-point.w/2)*2/(point.h*f)),V.mul(cam.up,(point.h/2-point.y)*2/(point.h*f)))));let selected=null,distance=300;
- for(const o of entities){if(!playing&&o.editorHidden||playing&&(o.enabled===false||o.visible===false||o.sequenceEnabled===false||o._hiddenInVehicle||o._sequenceDestroyed))continue;const b=objectBounds3d(o),angle=(Number(o.rotation)||0)*Math.PI/180,cs=Math.cos(angle),sn=Math.sin(angle),dx=cam.eye[0]-b.x,dy=cam.eye[1]-b.y,dz=cam.eye[2]-b.z;
+ const ray=cameraRay3d(point.x,point.y,cam,point.w,point.h),direction=ray.direction,eye=ray.origin;let selected=null,distance=300;
+ for(const o of entities){if(!playing&&o.editorHidden||playing&&(o.enabled===false||o.visible===false||o.sequenceEnabled===false||o._hiddenInVehicle||o._sequenceDestroyed))continue;const b=objectBounds3d(o),angle=(Number(o.rotation)||0)*Math.PI/180,cs=Math.cos(angle),sn=Math.sin(angle),dx=eye[0]-b.x,dy=eye[1]-b.y,dz=eye[2]-b.z;
   const origin=[dx*cs+dz*sn,dy,-dx*sn+dz*cs],ray=[direction[0]*cs+direction[2]*sn,direction[1],-direction[0]*sn+direction[2]*cs],extents=[b.w/2,b.h/2,b.d/2];let near=0,far=distance,hit=true;
   for(let a=0;a<3;a++){if(Math.abs(ray[a])<1e-8){if(Math.abs(origin[a])>extents[a]){hit=false;break}}else{const t1=(-extents[a]-origin[a])/ray[a],t2=(extents[a]-origin[a])/ray[a];near=Math.max(near,Math.min(t1,t2));far=Math.min(far,Math.max(t1,t2));if(near>far){hit=false;break}}}
   if(hit&&far>0&&near<distance){distance=near;selected=o}
@@ -175,7 +194,7 @@ export const program3d=gl=>{
  attribute vec3 aPosition;attribute vec3 aNormal;attribute vec2 aTexcoord;varying vec2 vTexcoord;attribute vec4 aVertexColor;varying vec4 vVertexColor;
  attribute vec4 aMaterialUV0,aMaterialUV1;varying vec4 vMaterialUV0,vMaterialUV1;
  uniform vec3 uEye,uRight,uUp,uForward,uPosition,uScale;
- uniform vec4 uRotation;uniform float uAspect,uProjectionFactor,uNearClip,uFarClip;uniform bool uViewModel,uUseAffine;uniform mat3 uViewBasis,uAffineNormal;uniform mat4 uAffineMatrix;
+ uniform vec4 uRotation;uniform float uAspect,uProjectionFactor,uNearClip,uFarClip,uOrthoSize;uniform bool uOrthographic;uniform bool uViewModel,uUseAffine;uniform mat3 uViewBasis,uAffineNormal;uniform mat4 uAffineMatrix;
  uniform bool uShadowPass;uniform vec3 uShadowEye,uShadowRight,uShadowUp,uShadowForward;uniform float uShadowExtent,uShadowNear,uShadowFar;
  vec3 rotateQ(vec3 v){return v+2.0*cross(uRotation.xyz,cross(uRotation.xyz,v)+uRotation.w*v);}
  varying vec3 vNormal,vWorld;
@@ -186,10 +205,16 @@ export const program3d=gl=>{
  if(uUseAffine)worldPosition=(uAffineMatrix*vec4(worldPosition,1.0)).xyz;
  vec3 rel=worldPosition-uEye;
  vWorld=worldPosition;if(uShadowPass){vec3 ray=worldPosition-uShadowEye;float d=dot(ray,uShadowForward);gl_Position=vec4(dot(ray,uShadowRight)/uShadowExtent,dot(ray,uShadowUp)/uShadowExtent,2.*(d-uShadowNear)/(uShadowFar-uShadowNear)-1.,1.);return;}vec3 scaledNormal=aNormal/max(abs(uScale),vec3(.0001));vec3 worldNormal=uViewModel?uViewBasis*scaledNormal:rotateQ(scaledNormal);vNormal=normalize(uUseAffine?uAffineNormal*worldNormal:worldNormal);
+ if(uOrthographic){
+  // Orthographic Camera (Unity): half height = Size, linear depth near to far.
+  float od=dot(rel,uForward);
+  gl_Position=vec4(dot(rel,uRight)/(uOrthoSize*uAspect),dot(rel,uUp)/uOrthoSize,2.0*(od-uNearClip)/(uFarClip-uNearClip)-1.0,1.0);
+ }else{
  float d=max(0.01,dot(rel,uForward));
  float f=uProjectionFactor;
  float clipZ=d*(uFarClip+uNearClip)/(uFarClip-uNearClip)-2.0*uFarClip*uNearClip/(uFarClip-uNearClip);
  gl_Position=vec4(dot(rel,uRight)*f/uAspect,dot(rel,uUp)*f,clipZ,d);
+ }
 
  }`;
  const fs=`${explicitLod?"#extension GL_EXT_shader_texture_lod : enable\n":""}${derivatives?"#extension GL_OES_standard_derivatives : enable\n":""}precision highp float;
@@ -420,7 +445,7 @@ export function init3d(canvas,host,buttons){
  let program;
  try{program=program3d(gl)}catch(err){renderFailure('Compilation shader : '+String(err.message||err));return {setEnabled:()=>false,focus:()=>{},syncToWorkspace:()=>renderFailure(view3d.error)}}
  const loc=n=>gl.getUniformLocation(program,n);
- const u={eye:loc('uEye'),right:loc('uRight'),up:loc('uUp'),forward:loc('uForward'),pos:loc('uPosition'),scale:loc('uScale'),rotation:loc('uRotation'),aspect:loc('uAspect'),projectionFactor:loc('uProjectionFactor'),nearClip:loc('uNearClip'),farClip:loc('uFarClip'),color:loc('uColor'),roughness:loc('uRoughness'),metallic:loc('uMetallic'),exposure:loc('uExposure'),fogDensity:loc('uFogDensity'),flashPos:loc('uFlashPos'),flashDir:loc('uFlashDir'),flashPower:loc('uFlashPower'),sunDir:loc('uSunDir'),sunColor:loc('uSunColor'),sunIntensity:loc('uSunIntensity'),ambient:loc('uAmbient'),lightCount:loc('uLightCount'),lightPos:loc('uLightPos[0]'),lightColor:loc('uLightColor[0]'),lightDir:loc('uLightDir[0]'),lightPower:loc('uLightPower[0]'),lightRange:loc('uLightRange[0]'),lightCone:loc('uLightCone[0]'),lightSpot:loc('uLightSpot[0]'),shadowPass:loc('uShadowPass'),shadowEnabled:loc('uShadowsEnabled'),shadowMap:loc('uShadowMap'),shadowTexel:loc('uShadowTexelSize'),shadowBias:loc('uShadowBias'),shadowEye:loc('uShadowEye'),shadowRight:loc('uShadowRight'),shadowUp:loc('uShadowUp'),shadowForward:loc('uShadowForward'),shadowExtent:loc('uShadowExtent'),shadowNear:loc('uShadowNear'),shadowFar:loc('uShadowFar'),environmentMaxLod:loc('uEnvironmentMaxLod'),environmentEnabled:loc('uEnvironmentEnabled'),environmentSharp:loc('uEnvironmentSharp'),environmentDiffuse:loc('uEnvironmentDiffuse'),probeCount:loc('uProbeCount'),probePositions:loc('uProbePositions[0]'),probeTints:loc('uProbeTints[0]'),probeRadius:loc('uProbeRadius[0]'),probeStrength:loc('uProbeStrength[0]')};
+ const u={eye:loc('uEye'),right:loc('uRight'),up:loc('uUp'),forward:loc('uForward'),pos:loc('uPosition'),scale:loc('uScale'),rotation:loc('uRotation'),aspect:loc('uAspect'),projectionFactor:loc('uProjectionFactor'),nearClip:loc('uNearClip'),farClip:loc('uFarClip'),orthographic:loc('uOrthographic'),orthoSize:loc('uOrthoSize'),color:loc('uColor'),roughness:loc('uRoughness'),metallic:loc('uMetallic'),exposure:loc('uExposure'),fogDensity:loc('uFogDensity'),flashPos:loc('uFlashPos'),flashDir:loc('uFlashDir'),flashPower:loc('uFlashPower'),sunDir:loc('uSunDir'),sunColor:loc('uSunColor'),sunIntensity:loc('uSunIntensity'),ambient:loc('uAmbient'),lightCount:loc('uLightCount'),lightPos:loc('uLightPos[0]'),lightColor:loc('uLightColor[0]'),lightDir:loc('uLightDir[0]'),lightPower:loc('uLightPower[0]'),lightRange:loc('uLightRange[0]'),lightCone:loc('uLightCone[0]'),lightSpot:loc('uLightSpot[0]'),shadowPass:loc('uShadowPass'),shadowEnabled:loc('uShadowsEnabled'),shadowMap:loc('uShadowMap'),shadowTexel:loc('uShadowTexelSize'),shadowBias:loc('uShadowBias'),shadowEye:loc('uShadowEye'),shadowRight:loc('uShadowRight'),shadowUp:loc('uShadowUp'),shadowForward:loc('uShadowForward'),shadowExtent:loc('uShadowExtent'),shadowNear:loc('uShadowNear'),shadowFar:loc('uShadowFar'),environmentMaxLod:loc('uEnvironmentMaxLod'),environmentEnabled:loc('uEnvironmentEnabled'),environmentSharp:loc('uEnvironmentSharp'),environmentDiffuse:loc('uEnvironmentDiffuse'),probeCount:loc('uProbeCount'),probePositions:loc('uProbePositions[0]'),probeTints:loc('uProbeTints[0]'),probeRadius:loc('uProbeRadius[0]'),probeStrength:loc('uProbeStrength[0]')};
  let environmentIbl=null,lastIblSignature='',importedHdr=null;
  let hdrOperation=0;
  const announceHdri=(event,detail)=>globalThis.window?.dispatchEvent(new CustomEvent(event,{detail}));
@@ -1034,9 +1059,7 @@ export function init3d(canvas,host,buttons){
   gl.uniform3fv(u.flashPos,cam.eye);gl.uniform3fv(u.flashDir,cam.forward);
   gl.uniform1f(u.flashPower,state.playing&&horror.enabled&&horror.flashlight&&horror.battery>0?3.1:0);
   gl.uniform3fv(u.eye,cam.eye);gl.uniform3fv(u.forward,cam.forward);gl.uniform3fv(u.right,cam.right);gl.uniform3fv(u.up,cam.up);gl.uniform1f(u.aspect,w/h);
-  gl.uniform1f(u.projectionFactor,1/Math.tan((cam.fieldOfView||60)*Math.PI/360));
-  gl.uniform1f(u.nearClip,cam.nearClip||.1);
-  gl.uniform1f(u.farClip,cam.farClip||300);
+  setProjectionUniforms(gl,u,cam);
   gl.uniform3fv(u.sunDir,solar.direction);gl.uniform3fv(u.sunColor,solar.color);
   gl.uniform1f(u.exposure,renderQuality.exposure3d);gl.uniform1f(u.fogDensity,renderQuality.fog3d);
   gl.uniform1f(u.sunIntensity,solar.intensity);gl.uniform1f(u.ambient,solar.ambient);
@@ -1464,9 +1487,7 @@ export function init3d(canvas,host,buttons){
       gl.uniform3fv(u.right,cam.right);
       gl.uniform3fv(u.up,cam.up);
       gl.uniform1f(u.aspect,pw/ph);
-      gl.uniform1f(u.projectionFactor,1/Math.tan((cam.fieldOfView||60)*Math.PI/360));
-      gl.uniform1f(u.nearClip,cam.nearClip||.1);
-      gl.uniform1f(u.farClip,cam.farClip||300);
+      setProjectionUniforms(gl,u,cam);
       gl.uniform3fv(u.flashPos,cam.eye);gl.uniform3fv(u.flashDir,cam.forward);
       // The draw closures contain GLB geometry, texture bindings, PBR settings
       // and the active material shaders. Keep the existing shadow/IBL uniforms.
@@ -1493,8 +1514,7 @@ export function init3d(canvas,host,buttons){
       gl.uniform3fv(u.eye,cam.eye);gl.uniform3fv(u.forward,cam.forward);
       gl.uniform3fv(u.right,cam.right);gl.uniform3fv(u.up,cam.up);
       gl.uniform1f(u.aspect,w/h);
-      gl.uniform1f(u.projectionFactor,1/Math.tan((cam.fieldOfView||60)*Math.PI/360));
-      gl.uniform1f(u.nearClip,cam.nearClip||.1);gl.uniform1f(u.farClip,cam.farClip||300);
+      setProjectionUniforms(gl,u,cam);
       gl.uniform3fv(u.flashPos,cam.eye);gl.uniform3fv(u.flashDir,cam.forward);
      }catch(error){
       cam=camera();

@@ -1,6 +1,7 @@
 // WarLike Editor project documents. Authoring assets are versioned project-local
 // JSON documents; no implied runtime support until an importer consumes the type.
 import {gameProject} from '../core/game-project.js';
+import {mountEditorBehaviorAssets} from './editor-behavior-drag-drop.js';
 import {mountAnimatorControllerProjectAssets,createNativeAnimatorControllerFromSelection} from './project-animator-assets.js';
 const types={
  folder:{label:'Dossier',data:{children:[]}},
@@ -91,6 +92,7 @@ export function mountProjectCreateBrowser(){
  // Keep the draggable project-owned Controllers in the always-visible Project dock.
  // Import/library panels can overflow the inner Project content area.
  mountAnimatorControllerProjectAssets(toolbar);
+ mountEditorBehaviorAssets(toolbar);
  function draw(){
   const assets=listProjectDocuments();panel.hidden=!assets.length;list.replaceChildren();
   for(const asset of assets){

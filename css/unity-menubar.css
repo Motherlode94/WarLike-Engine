@@ -1,0 +1,63 @@
+/* Unity-style menu bar dropdowns (js/ui/unity-menubar.js).
+   Dark flat rows, check column, right-aligned shortcuts, separators and
+   cascading submenus. Colours follow the editor palette when one is set. */
+.unity-menubar{
+ --unity-menu-bg:var(--warlike-palette-menu,#2a2a2a);
+ --unity-menu-border:#161616;
+ --unity-menu-text:var(--warlike-palette-text,#d4d4d4);
+ --unity-menu-muted:color-mix(in srgb,var(--unity-menu-text) 52%,transparent);
+ --unity-menu-hover:#2c5d87;
+ --unity-menu-hover-text:#fff;
+ --unity-menu-rule:color-mix(in srgb,var(--unity-menu-text) 14%,transparent);
+}
+html[data-warlike-contrast="light"] .unity-menubar{--unity-menu-bg:#f0f0f0;--unity-menu-border:#9a9a9a;--unity-menu-text:#1e1e1e;--unity-menu-hover:#3a72b0}
+
+/* The original dropdown stays in the DOM (IDs and listeners preserved). */
+#studioMenus>details.unity-menu-host>.unity-menu-legacy,details.unity-hierarchy-create.unity-menu-host>.unity-menu-legacy{display:none}
+.unity-hierarchy-create.unity-menu-host{position:relative}
+.unity-hierarchy-create>.unity-menu-root{z-index:1200}
+
+.unity-menubar .unity-menu-scope .unity-menu{
+ position:absolute;z-index:1010;min-width:220px;width:max-content;max-width:min(460px,calc(100vw - 16px));padding:4px 0;margin:0;
+ background:var(--unity-menu-bg);color:var(--unity-menu-text);
+ border:1px solid var(--unity-menu-border);border-radius:0 0 3px 3px;
+ box-shadow:0 6px 18px rgb(0 0 0 / .45),0 1px 2px rgb(0 0 0 / .35);
+ font:12px/1 var(--warlike-palette-font,Inter,"Segoe UI",system-ui,sans-serif);
+ text-align:left;letter-spacing:0;text-transform:none;
+}
+.unity-menubar .unity-menu-scope .unity-menu-root{top:100%;left:0}
+.unity-menubar .unity-menu-scope details:not([open])>.unity-menu,.unity-menubar details.unity-menu-scope:not([open])>.unity-menu{display:none}
+
+.unity-menubar .unity-menu-scope .unity-menu-item{
+ display:grid;grid-template-columns:22px minmax(0,1fr) auto 18px;align-items:center;
+ min-height:22px;padding:0 6px 0 4px;color:inherit;cursor:default;white-space:nowrap;
+ background:none;border:0;border-radius:0;outline:0;user-select:none;
+}
+.unity-menubar .unity-menu-scope .unity-menu-check{text-align:center;font-size:11px}
+.unity-menubar .unity-menu-scope .unity-menu-label{padding-right:24px}
+.unity-menubar .unity-menu-scope .unity-menu-key{color:var(--unity-menu-muted);font-size:11px}
+.unity-menubar .unity-menu-scope .unity-menu-external{grid-column:4;text-align:center;color:var(--unity-menu-muted);font-size:10px}
+.unity-menubar .unity-menu-scope .unity-menu-arrow{grid-column:4;justify-self:center;width:0;height:0;border-block:4px solid transparent;border-left:5px solid currentColor;opacity:.75}
+
+.unity-menubar .unity-menu-scope .unity-menu-item:is(:hover,:focus-visible,:focus),
+.unity-menubar .unity-menu-scope .unity-menu-branch.is-open>.unity-menu-item{background:var(--unity-menu-hover);color:var(--unity-menu-hover-text)}
+.unity-menubar .unity-menu-scope .unity-menu-item:is(:hover,:focus,:focus-visible) .unity-menu-key,
+.unity-menubar .unity-menu-scope .unity-menu-branch.is-open>.unity-menu-item .unity-menu-key{color:inherit;opacity:.8}
+.unity-menubar .unity-menu-scope .unity-menu-item.is-disabled{color:var(--unity-menu-muted)}
+.unity-menubar .unity-menu-scope .unity-menu-item.is-disabled:is(:hover,:focus,:focus-visible){background:color-mix(in srgb,var(--unity-menu-text) 8%,transparent);color:var(--unity-menu-muted)}
+
+.unity-menubar .unity-menu-scope .unity-menu-separator{height:1px;margin:4px 6px 4px 26px;background:var(--unity-menu-rule)}
+
+.unity-menubar .unity-menu-scope .unity-menu-branch{position:relative}
+.unity-menubar .unity-menu-scope .unity-submenu{top:-5px;left:calc(100% - 2px);border-radius:3px;display:none}
+.unity-menubar .unity-menu-scope .unity-menu-branch.is-open>.unity-submenu{display:block}
+.unity-menubar .unity-menu-scope .unity-submenu.flip-left{left:auto;right:calc(100% - 2px)}
+
+/* Title row: Unity highlights the open menu title the same way as a row. */
+body.unity-menubar:not(.hub-open) #studioMenus>details.unity-menu-host[open]>summary{background:var(--unity-menu-hover);color:var(--unity-menu-hover-text)}
+
+@media (prefers-reduced-motion:no-preference){
+ .unity-menubar .unity-menu-scope .unity-menu-root{animation:unity-menu-open .08s ease-out}
+ @keyframes unity-menu-open{from{opacity:0;transform:translateY(-2px)}}
+}
+@media (pointer:coarse){.unity-menubar .unity-menu-scope .unity-menu-item{min-height:34px}}

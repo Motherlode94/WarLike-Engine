@@ -71,7 +71,7 @@ export function installMcpBridge(){
  const close=document.createElement('button');close.type='button';close.textContent='Fermer';close.onclick=()=>{panel.hidden=true};
  const controls=document.createElement('div');controls.style.cssText='display:flex;gap:8px;flex-wrap:wrap';controls.append(connect,disconnect,close);
  panel.append(heading,note,token,permission,controls,status,sessionDisplay,copySession);document.body.append(panel);
- const trigger=document.createElement('button');trigger.type='button';trigger.textContent='⬡ MCP';
+ const trigger=document.createElement('button');trigger.type='button';trigger.id='openMcpBridge';trigger.textContent='⬡ MCP';
  trigger.title='Connecter WarLike Engine au WarLike Server (autorisation explicite)';
  trigger.onclick=()=>{panel.hidden=!panel.hidden};
  const menu=document.querySelector('#openAnimationStudio')?.parentElement||document.querySelector('.top-menu')||document.querySelector('nav')||document.body;

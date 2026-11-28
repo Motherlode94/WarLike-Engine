@@ -1,0 +1,44 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+
+const root=new URL('../',import.meta.url);
+const read=file=>readFileSync(new URL(file,root),'utf8');
+const html=read('index.html'),js=read('js/ui/unity-menubar.js'),css=read('css/unity-menubar.css');
+
+test('Unity menu bar is loaded after the existing menu modules and themes',()=>{
+ assert.ok(html.indexOf('js/ui/unity-menubar.js')>html.indexOf('js/ui/focus-menu.js'));
+ assert.ok(html.indexOf('css/unity-menubar.css')>html.indexOf('css/focus-menu.css'));
+});
+
+test('menus follow Unity order and cover its standard entries',()=>{
+ assert.match(js,/MENU_ORDER=\['Fichier','Édition','Assets','GameObject','Component','Game','Outils','Window','Aide'\]/);
+ for(const entry of ['3D Object','2D Object','Effects','Light','Audio','Video','UI','Caméra','Créer un objet vide enfant','Rendre parent','Retirer le parent','Tout sélectionner','Cadrer la sélection','Pause','Step','General','Dispositions','Importer un package','Build · Exporter le jeu Web…'])
+  assert.ok(js.includes("'"+entry+"'"),entry);
+ for(const key of ['Ctrl+Shift+N','Alt+Shift+N','Ctrl+Shift+A','Ctrl+A','Ctrl+P','Ctrl+B'])assert.ok(js.includes("'"+key+"'"),key);
+});
+
+test('menu entries reuse existing commands instead of duplicating features',()=>{
+ assert.match(js,/createSceneItem/);
+ assert.match(js,/addObjectComponent\(owner,option\.id,workspace\.mode\)/);
+ assert.match(js,/record\('Ajouter '\+option\.name\)/);
+ assert.match(js,/reparentSelected/);
+ // Original controls stay in the DOM so their IDs and listeners survive.
+ assert.match(js,/classList\.add\('unity-menu-legacy'\)/);
+ assert.doesNotMatch(js,/\.remove\(\)\s*;?\s*\/\/\s*legacy/);
+ assert.match(css,/\.unity-menu-legacy\{display:none\}/);
+ // Unclaimed plugin entries are still reachable.
+ assert.match(js,/function unclaimedLegacy/);
+});
+
+test('menu is presentation only: no project data or storage is touched',()=>{
+ assert.doesNotMatch(js,/localStorage/);
+ assert.doesNotMatch(js,/warlike\.hub\.project/);
+ assert.doesNotMatch(js,/state\.entities\s*=/);
+});
+
+test('ordering observer cannot loop and the CSS adds no !important',()=>{
+ assert.match(js,/if\(wanted\.every\(\(d,i\)=>d===known\[i\]\)\)return;/);
+ assert.doesNotMatch(css,/!\s*important/);
+ assert.match(css,/prefers-reduced-motion/);
+});

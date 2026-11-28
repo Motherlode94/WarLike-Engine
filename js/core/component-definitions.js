@@ -33,6 +33,7 @@ import {defaultAircraftLandingGear} from './aircraft-landing-gear.js';
 import {registeredComponentChoices,registerComponentManifest} from './component-registry.js';
 // The component browser adds the same data that the existing Web runtime reads.
 export const webComponentDefinitions=[
+ {id:'spawnPoint',name:'Point d’apparition',category:'Scènes',description:'Point d’entrée natif 2D/3D : utiliser cet ID dans Changer de scène. Position, hauteur et orientation viennent du Transform.',create:()=>({enabled:true})},
  {id:'webScripts',name:'JavaScript / TypeScript',category:'Scripts',description:'Modules JS natifs ou TS compilés, exécutés dans Play et l’export Web.',create:()=>[{scriptId:newId(),name:'script.js',source:templates.javascript,language:'javascript',enabled:true,values:{}}]},
  {id:'warScripts',name:'WarScript · C# simplifié',category:'Scripts',description:'Comportement .wls exécuté dans Play Web et le jeu exporté.',create:()=>[{scriptId:newId(),name:'Rotation.wls',source:templates.warscript,enabled:true,values:{}}]},
  {id:'adventure',name:'Aventure · Journal et quête',category:'Aventure',description:'Journal, indices révélés et objets de quête communs à l’équipe.',create:()=>({combatEnabled:false,title:'Mon aventure',items:[],notes:[]})},

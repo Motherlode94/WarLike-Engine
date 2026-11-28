@@ -36,12 +36,23 @@ try{
    const visible=e=>e&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().height>0;
    const components=[...document.querySelectorAll('#properties > .inspector-component')].map(e=>({name:e.querySelector('summary')?.textContent.trim().slice(0,30),height:e.getBoundingClientRect().height,summary:e.querySelector('summary')?.getBoundingClientRect().height||0}));
    const preview=document.querySelector('.warlike-camera-frame-preview'),options=[...document.querySelectorAll('#viewport > div')].find(d=>/Aligner X/.test(d.textContent));
-   return {components,preview:visible(preview),options:visible(options),notice:rect(document.querySelector('.warlike-update-notice')),inspector:rect(document.getElementById('properties'))};
+   const props=document.getElementById('properties'),transform=props?.querySelector(':scope>.inspector-component>summary'),title=document.querySelector('#hierarchyPanel .panel-title'),tilemap=document.querySelector('.warlike-tilemap-toolbar'),viewport=document.getElementById('viewport');
+   return {components,preview:visible(preview),options:visible(options),notice:rect(document.querySelector('.warlike-update-notice')),inspector:rect(props),
+    transform:rect(transform),header:rect(props?.querySelector('.inspector-object')),titleOverflow:title?title.scrollWidth-title.clientWidth:0,
+    pager:rect(document.querySelector('.free-asset-pager')),footer:rect(document.querySelector('.warlike-status-footer')),workspace:rect(document.querySelector('.workspace')),
+    tilemap:visible(tilemap)?rect(tilemap):null,viewport:rect(viewport),orientation:visible(document.getElementById('sceneOrientationGizmo')),step:!!document.getElementById('editorStep')};
   });
   check(mode+': Inspector lists components',layout.components.length>0,JSON.stringify(layout.components.length));
   for(const c of layout.components)check(mode+': component "'+c.name+'" not crushed',c.height>=Math.max(24,c.summary-1),'height '+c.height.toFixed(1)+', header '+c.summary.toFixed(1));
   if(mode==='2d'){check('2d: no 3D camera preview over the scene',!layout.preview);check('2d: no 3D option bar over the scene',!layout.options);}
   else check('3d: camera preview shown for the selected camera',layout.preview);
+  check(mode+': Transform visible without scrolling (Unity-density header)',layout.transform&&layout.transform.bottom<=layout.inspector.bottom&&layout.header.height<=260,'header '+layout.header?.height.toFixed(0)+' px, Transform at '+layout.transform?.top.toFixed(0));
+  check(mode+': Hierarchy title not clipped',layout.titleOverflow<=0,'overflow '+layout.titleOverflow+' px');
+  check(mode+': status bar does not overlap the workspace',layout.footer.top>=layout.workspace.bottom-1,'footer '+layout.footer.top.toFixed(0)+' < workspace '+layout.workspace.bottom.toFixed(0));
+  check(mode+': Project pager fully visible',!layout.pager||layout.pager.bottom<=layout.footer.top+1,'pager bottom '+layout.pager?.bottom.toFixed(0));
+  check(mode+': no Tilemap bar over the Scene view',!layout.tilemap||overlap(layout.tilemap,layout.viewport)<1);
+  check(mode+': Step button present',layout.step);
+  check(mode+': orientation gizmo only in 3D',layout.orientation===(mode==='3d'));
   check(mode+': update notice does not cover the Inspector',overlap(layout.notice,layout.inspector)<1,'overlap '+overlap(layout.notice,layout.inspector).toFixed(0)+' px²');
   await page.screenshot({path:path.join(output,'editor-'+mode+'.png')});
   // Blueprint: a new node never lands on an existing one.

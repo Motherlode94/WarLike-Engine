@@ -52,7 +52,7 @@ test('corrupt floating panel layouts are discarded before rendering',()=>{
 });
 
 test('advanced UI stays available but collapses by default',()=>{
- assert.match(html,/<details class="hierarchy-history"><summary>↶ History<\/summary><div id="history"><\/div><\/details>/);
+ assert.match(html,/<details class="hierarchy-history"><summary title="Historique des actions[^"]*" aria-label="Historique des actions">↶<\/summary><div id="history"><\/div><\/details>/);
  assert.match(html,/class="toolbar-group toolbar-storage-actions"/);
  assert.match(workspace,/createElement\('details'\);prefabTools\.className='asset-folder-import prefab-tools-collapsible'/);
  assert.match(css,/\.prefab-tools-collapsible:not\(\[open\]\)>:not\(summary\)/);

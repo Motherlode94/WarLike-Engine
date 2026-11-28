@@ -9152,6 +9152,7 @@
     "js/ui/resizable-window.js",
     "js/ui/responsive-editor.js",
     "js/ui/scene-overlay-2d.js",
+    "js/ui/scene-view-toolbar.js",
     "js/ui/script-studio.js",
     "js/ui/simple-hub.js",
     "js/ui/skeletal-studio.js",

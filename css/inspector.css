@@ -10,11 +10,11 @@ body:not(.hub-open) #properties .inspector-object{gap:8px;margin:0!important;pad
 #properties .inspector-object :is(button,input,select){margin:0!important}
 #properties .inspector-object>small{margin:0!important;padding:0!important}
 #properties .inspector-object-actions{position:static!important;display:flex;flex-wrap:wrap;gap:5px;width:100%}
-#properties .inspector-object-actions button{flex:1;min-height:26px!important;font-size:10px!important;padding:3px 7px!important}
+#properties .inspector-object-actions button{flex:1;min-height:22px!important;font-size:11px!important;padding:2px 7px!important}
 #properties .inspector-details-tools{margin-top:0;padding-top:8px;display:grid;gap:6px;min-width:0}
 #properties .inspector-details-tools>input{width:100%;min-width:0;height:27px!important;font-size:11px!important;font-weight:400}
 #properties .inspector-details-tabs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.85fr);gap:5px;margin:0;min-width:0}
-#properties .inspector-details-tabs select{width:100%;min-width:0;min-height:26px!important;padding:3px!important;font-size:10px!important}
+#properties .inspector-details-tabs select{width:100%;min-width:0;min-height:22px!important;padding:1px 4px!important;font-size:11px!important}
 #properties .unity-object-labels{padding-left:0;gap:8px;flex-wrap:wrap}
 #properties .unity-object-labels label{flex:1 1 110px}
 #properties .inspector-component>summary{position:relative;display:flex;align-items:center;min-width:0;overflow-wrap:anywhere;padding-right:5px!important}
@@ -125,3 +125,33 @@ body.reference-engine:not(.hub-open) #properties .inspector-component-actions{
    component below it became unreadable). Presentation only: no component,
    field or project data is touched (WL-COMPAT-001). */
 .inspector #properties>*{flex-shrink:0!important}
+
+/* Unity-density Inspector header and Transform (2026-11-28). No important flags: #properties + class
+   outranks the generic "#properties label" / "#properties input" rules it replaces. */
+#properties .inspector-object{display:flex;flex-direction:column;gap:4px;padding-bottom:6px}
+#properties .unity-object-identity{display:flex;align-items:center;gap:6px;min-width:0}
+#properties .unity-object-identity .inspector-object-name{flex:1 1 auto;min-width:0}
+#properties .unity-object-identity input[type=checkbox]{flex:0 0 auto;min-height:0;width:14px;height:14px;margin:0}
+#properties .unity-object-labels{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 8px}
+#properties .unity-object-labels label{display:flex;align-items:center;gap:6px;margin:0;min-width:0}
+#properties .unity-object-labels label>span{flex:0 0 auto;min-width:38px;color:#9aa8b9}
+#properties .unity-object-labels label>input[type=text]{flex:1 1 auto;min-width:0}
+#properties .unity-object-labels .unity-object-static-field{justify-content:flex-start}
+#properties .unity-object-labels .unity-object-static-field input{width:14px;height:14px;min-height:0;margin:0}
+#properties .inspector-object>small{display:flex;align-items:center;gap:6px;font-size:11px;color:#8d9aab}
+#properties .inspector-object-actions{display:flex;gap:4px}
+#properties .inspector-details-tools{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+#properties .inspector-details-tabs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px}
+#properties .inspector-vector-row{gap:4px;margin:2px 0}
+#properties .inspector-axis{display:flex;align-items:center;gap:3px;margin:0}
+#properties .inspector-axis>span{flex:0 0 auto;width:10px;font-size:11px;color:#9aa8b9;text-align:center}
+#properties .inspector-axis>input{padding:1px 4px}
+#properties .inspector-vector-row>strong{font-size:12px;font-weight:500;color:#c7d0dc}
+
+/* Scene View: Unity-style orientation gizmo and toggles (2026-11-28). */
+.scene-orientation-gizmo{position:absolute;right:14px;top:52px;z-index:14;width:72px;height:72px;border-radius:50%;background:#1b212bb3;user-select:none}
+.scene-orientation-gizmo[hidden]{display:none}
+.scene-orientation-gizmo svg{display:block}
+.scene-view-toggle{min-height:22px;padding:2px 8px;font-size:11px;border:1px solid #455363;border-radius:4px;background:#2a313b;color:#c9d2de;cursor:pointer}
+.scene-view-toggle[aria-pressed=true]{background:#3a4a5c;color:#fff;border-color:#6d87a3}
+body.scene-gizmos-hidden [data-scene-camera-frustum]{display:none}

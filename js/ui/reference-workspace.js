@@ -1,5 +1,5 @@
 import {state} from '../core/state.js';
-import {gameSession,setGamePhase} from '../core/game-session.js';
+import {gameSession,setGamePhase,requestGameStep} from '../core/game-session.js';
 // Presentation only: move original controls; do not migrate or rewrite projects.
 export function initReferenceWorkspace(){
  if(globalThis.__WARLIKE_BUILD__||document.body.classList.contains('reference-engine'))return;
@@ -42,7 +42,8 @@ if(hierarchyCreate&&!hierarchyCreate.querySelector('.unity-hierarchy-create')){
  const compact=matchMedia('(max-width:1100px)');const arrange=()=>{if(compact.matches)center.insertBefore(tools,header);else toolHost.append(tools);window.dispatchEvent(new Event('resize'));};compact.addEventListener('change',arrange);arrange();
  const blueprint=$('openBlueprint');if(blueprint){blueprint.textContent='⬡ Blueprint';document.querySelector('.studio-project-name').prepend(blueprint);}
  const pause=document.createElement('button');pause.id='editorPause';pause.type='button';pause.textContent='Ⅱ';pause.setAttribute('aria-label','Pause de la simulation');pause.onclick=()=>{if(state.playing&&['playing','paused'].includes(gameSession.phase)){setGamePhase(gameSession.phase==='paused'?'playing':'paused');sync();}};
- primary.replaceChildren($('play'),pause);const sync=()=>{pause.disabled=!state.playing||!['playing','paused'].includes(gameSession.phase);pause.setAttribute('aria-pressed',String(state.playing&&gameSession.phase==='paused'));};document.addEventListener('warlike:change',sync);sync();
+ const step=document.createElement('button');step.id='editorStep';step.type='button';step.textContent='▷|';step.title='Avancer d’une image (en pause)';step.setAttribute('aria-label','Avancer d’une image');step.onclick=()=>{if(state.playing)requestGameStep()};
+ primary.replaceChildren($('play'),pause,step);const sync=()=>{pause.disabled=!state.playing||!['playing','paused'].includes(gameSession.phase);step.disabled=!state.playing||gameSession.phase!=='paused';pause.setAttribute('aria-pressed',String(state.playing&&gameSession.phase==='paused'));};document.addEventListener('warlike:change',sync);sync();
  for(const menu of [sceneMenu]){document.addEventListener('pointerdown',e=>{if(!menu.contains(e.target))menu.open=false;});document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.open=false;});}
  // Project browser: a single search row, compact assets and a bottom pager.
  const assets=$('warlikeVisualPacks'),assetToolbar=assets?.querySelector('.free-asset-toolbar'),results=assets?.querySelector('.visual-pack-results');

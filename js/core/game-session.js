@@ -12,7 +12,17 @@ function validateSequenceSignals(value){
 export const freshSession=()=>({phase:'playing',elapsed:0,currentSceneId:gameProject.activeSceneId,sceneProgress:{},objectives:{},timers:{},dialogue:null,checkpoint:null,pending:null,notice:'',revision:0});
 export const gameSession=freshSession();
 export function resetGameSession(){Object.assign(gameSession,freshSession())}
-export const gameIsRunning=()=>gameSession.phase==='playing'&&!blueprintDebugger.paused&&!annotationState.open;
+let stepping=false;
+/** Unity "Step": while paused, let exactly the next frame run, then pause again. */
+export function requestGameStep(){
+ if(gameSession.phase!=='paused'||stepping)return false;
+ stepping=true;
+ // The game loop's own callback is already queued for the next frame; this one runs after it.
+ const end=()=>{stepping=false};
+ if(typeof requestAnimationFrame==='function')requestAnimationFrame(end);else setTimeout(end,16);
+ return true;
+}
+export const gameIsRunning=()=>(gameSession.phase==='playing'||stepping&&gameSession.phase==='paused')&&!blueprintDebugger.paused&&!annotationState.open;
 export function setGamePhase(phase,message=''){
  if(!['playing','paused','won','lost'].includes(phase))return false;
  gameSession.phase=phase;gameSession.notice=String(message).slice(0,240);gameSession.revision++;return true;

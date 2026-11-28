@@ -230,3 +230,9 @@ body.reference-engine #blueprintDialog .bp-wire:is(.data-vector2,.data-vector3){
 body.reference-engine #blueprintDialog .bp-wire.data-object{stroke:#1ea7f2}
 body.reference-engine #blueprintDialog .bp-wire.is-true{stroke:#eef1f4}
 body.reference-engine #blueprintDialog .bp-wire.is-false{stroke:#eef1f4}
+/* Unity's Hierarchy title carries no scene label (the scene is the root row); "Scene 1" wrapped onto two lines. */
+body.reference-engine:not(.hub-open) #hierarchyPanel .dock-title-actions>small{display:none}
+body.reference-engine:not(.hub-open) #hierarchyPanel .dock-title-actions>.hierarchy-history>summary{white-space:nowrap}
+body.reference-engine:not(.hub-open) #hierarchyPanel .panel-title .dock-title-actions{gap:3px}
+body.reference-engine:not(.hub-open) #hierarchyPanel .panel-title .dock-title-actions>button{min-width:22px;width:22px;padding:0}
+body.reference-engine:not(.hub-open) #hierarchyPanel .panel-title .dock-title-actions>.hierarchy-history>summary{padding:2px 5px}

@@ -7,6 +7,7 @@ import {loadAdventureCampaign} from './core/adventure-campaign.js';
 import {loadSurvivalScene} from './core/survival-scene.js';
 import {createHeroForgeScene} from './core/hero-forge-scene.js';
 import {initReferenceWorkspace} from './ui/reference-workspace.js';
+import {initSceneViewToolbar} from './ui/scene-view-toolbar.js';
 import {restoreLocalModels} from './core/local-asset-library.js';
 import {initSkeletalStudio} from './ui/skeletal-studio.js';
 import {initScriptStudio} from './ui/script-studio.js';
@@ -257,7 +258,6 @@ $('#zoomIn').onclick=()=>zoomAt(1.25,{x:host.clientWidth/2,y:host.clientHeight/2
 $('#zoomOut').onclick=()=>zoomAt(.8,{x:host.clientWidth/2,y:host.clientHeight/2});
 $('#resetView').onclick=resetCamera;
 attachInput(canvas,host);
-initTilemapEditor2d(canvas);
 bindGameInput(canvas);
 initializeRpgUi();
 bindModeInput();
@@ -268,6 +268,8 @@ beginAutoSave();
 $('#cloudConnect').onclick=connectCloud;
 // Populate the 2D/3D asset browser before starting either graphics renderer.
 initWorkspace();
+// After initWorkspace: it creates the TileMap / TileSet tabs the Tile Palette docks into (Unity-style window, not a bar over the scene).
+initTilemapEditor2d(canvas);
 renderUI();
 startRenderer(canvas,host);
 startGameSimulation();
@@ -461,6 +463,6 @@ initCreativeStudios();initSkeletalStudio();initCreativeRuntime();initSurvivalUi(
 
 document.addEventListener('warlike:script-log',event=>log(event.detail.message,event.detail.level));
 
-initReferenceWorkspace();
+initReferenceWorkspace();initSceneViewToolbar();
 
 initRuntimeProfilerUi();

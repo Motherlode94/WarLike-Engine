@@ -416,7 +416,7 @@ staticToggle.checked=o.isStatic===true;staticToggle.disabled=state.playing;
 staticToggle.setAttribute('aria-label','Marquer comme statique dans la Hierarchy');
 staticToggle.title='Marqueur d’organisation dans l’éditeur ; ne remplace pas le type du Rigidbody';
 staticToggle.onchange=()=>{o.isStatic=staticToggle.checked;record('Marquer objet statique : '+o.name);notify()};
-staticField.append(staticToggle,document.createTextNode('Static · éditeur'));labels.append(staticField);
+staticField.append(staticToggle,document.createTextNode('Statique'));labels.append(staticField);
 header.append(identity,labels,meta);root.append(header);renderInspectorPrefab(root,o);
 component(root,'Transform',body=>{
  const vector=(title,axes)=>{

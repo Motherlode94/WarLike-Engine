@@ -1,3 +1,4 @@
+import {installPrefabDrops} from './prefab-drag-drop.js';
 // WarLike Editor project documents. Authoring assets are versioned project-local
 // JSON documents; no implied runtime support until an importer consumes the type.
 import {gameProject} from '../core/game-project.js';
@@ -93,6 +94,7 @@ export function mountProjectCreateBrowser(){
  // Import/library panels can overflow the inner Project content area.
  mountAnimatorControllerProjectAssets(toolbar);
  mountEditorBehaviorAssets(toolbar);
+ installPrefabDrops();
  function draw(){
   const assets=listProjectDocuments();panel.hidden=!assets.length;list.replaceChildren();
   for(const asset of assets){

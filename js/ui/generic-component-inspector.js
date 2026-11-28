@@ -1,3 +1,4 @@
+import {bindObjectReferenceDrop,objectReferenceKeys} from './object-reference-drag-drop.js';
 import {inspectCombat,inspectCombatDefense,defaultCombat} from '../core/combat-runtime.js';
 import {defaultInputActions,inspectInputActions,inputActionDefaults} from '../core/input-actions.js';
 // Fallback Inspector for registered data-driven Web components without a
@@ -77,8 +78,13 @@ export function renderGenericComponents(root,entity){
    const fieldOptions=definition.fieldOptions?.[path.join('.')];
    const choices=definition.fieldChoices?.[path.join('.')];
    const cameraMode=Array.isArray(fieldOptions)||['sceneCamera3d','camera2d'].includes(definition.id)&&path.length===1&&path[0]==='mode';
-   const input=document.createElement(cameraMode||choices?'select':'input');
-   if(cameraMode){
+   const reference=objectReferenceKeys.includes(path.at(-1))&&typeof value==='number';
+   const input=document.createElement(cameraMode||choices||reference?'select':'input');
+   if(reference){
+    const objects=[{id:0,name:'Aucun'},...state.entities];if(value&&!objects.some(o=>o.id===value))objects.push({id:value,name:'Référence manquante'});
+    for(const object of objects){const option=document.createElement('option');option.value=String(object.id);option.textContent=object.name+' · #'+object.id;input.append(option)}
+    bindObjectReferenceDrop(input);
+   }else if(cameraMode){
     const modes=Array.isArray(fieldOptions)?fieldOptions:definition.id==='camera2d'?[['fixed','Fixed · position dans la scène'],['follow','Follow · suivre la cible']]:[['fixed','Fixed · caméra libre'],['thirdPerson','Third Person · orbite / souris'],['follow','Follow (ancien mode)'],['firstPerson','First Person · joueur']];
     for(const [kind,label] of modes){
      const option=document.createElement('option');option.value=kind;option.textContent=label;input.append(option);

@@ -1,3 +1,4 @@
+import {bindObjectReferenceDrop} from './object-reference-drag-drop.js';
 import {state,notify} from '../core/state.js';
 import {workspace} from '../core/workspaces.js';
 import {componentChoices,addObjectComponent,resetObjectComponent,removeObjectComponent} from '../core/component-definitions.js';
@@ -31,7 +32,7 @@ function multiField(parent,objects,path,{label=fieldLabels[path.at(-1)]||path.sl
  else {input.type='text';if(typeof value==='number')input.inputMode='decimal';input.value=mixed?'':String(typeof value==='number'?Number((value/divisor).toFixed(4)):value);if(mixed)input.placeholder='— Valeurs différentes'}
  if(mixed)row.classList.add('inspector-mixed');
  input.onchange=()=>{try{const next=typeof value==='boolean'?input.checked:typeof value==='number'?inspectorNumber(input.value)*divisor:input.value;if(positive&&next<=0)throw Error('La dimension doit être positive.');if(choices&&!choices.includes(next))throw Error('Choisis une valeur dans la liste.');if(!apply(next))throw Error('Propriété incompatible avec la sélection.');record('Inspector multiple : '+label);notify()}catch(error){input.setCustomValidity(error.message);input.reportValidity()}};
- input.oninput=()=>input.setCustomValidity('');
+ input.oninput=()=>input.setCustomValidity('');if(reference)bindObjectReferenceDrop(input);
  const values=make('select','inspector-value-source');values.setAttribute('aria-label','Utiliser la valeur de : '+label);values.disabled=state.playing;
  const placeholder=make('option','','Valeur de…');placeholder.value='';values.append(placeholder);
  for(const object of objects){const option=make('option','',object.name);option.value=String(object.id);values.append(option)}

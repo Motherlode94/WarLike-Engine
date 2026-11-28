@@ -131,7 +131,7 @@ export function renderSceneHierarchy(){
   button.ondblclick=()=>{state.selected=[object.id];notify();document.dispatchEvent(new CustomEvent('warlike:frame-selection'))};
   button.onkeydown=event=>{if(event.key==='F2'){event.preventDefault();const field=document.querySelector('.inspector-object-name');field?.focus();field?.select()}};
   button.draggable=!state.playing;
-  button.addEventListener('dragstart',event=>{if(state.playing){event.preventDefault();return}const ids=state.selected.includes(object.id)?[...state.selected]:[object.id];event.dataTransfer.setData('application/x-warlike-object',JSON.stringify({ids,context:dragContext()}));event.dataTransfer.effectAllowed='move'});
+  button.addEventListener('dragstart',event=>{if(state.playing){event.preventDefault();return}const ids=state.selected.includes(object.id)?[...state.selected]:[object.id];event.dataTransfer.setData('application/x-warlike-object',JSON.stringify({ids,context:dragContext()}));event.dataTransfer.effectAllowed='copyMove'});
   const branch=el('span','hierarchy-tree-spacer');branch.setAttribute('aria-hidden','true');row.append(eye,branch,button);
   const meta=hierarchyRowMetadata(object),markers=el('span','hierarchy-row-metadata');
   if(meta.scripts){const mark=el('span','hierarchy-script-icon','⌗');mark.title=meta.scripts+' script(s)';markers.append(mark)}

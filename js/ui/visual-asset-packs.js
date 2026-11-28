@@ -1,3 +1,4 @@
+import {bindPrefabDrag} from './prefab-drag-drop.js';
 import {bindBehaviorDrag} from './editor-behavior-drag-drop.js';
 import {listProjectDocuments,projectCreateTypes} from './project-create-browser.js';
 import {kaykitModels3d} from '../assets/kaykit-game-assets.js';
@@ -125,7 +126,8 @@ export function initVisualAssetPacks(){
     if(pack.type==='animation'){image.dataset.glbId=universal().id;image.className='free-model-image';image.alt='Mannequin Universal Animation Library'}
     if(asset.pixelArt)image.classList.add('pixel-art');preview.append(image);
    }
-   if(pack.type==='script'&&asset.scriptId)bindBehaviorDrag(preview,{kind:'script',id:asset.scriptId});
+   if(pack.type==='prefab')bindPrefabDrag(preview,asset.id);
+   else if(pack.type==='script'&&asset.scriptId)bindBehaviorDrag(preview,{kind:'script',id:asset.scriptId});
    else if(pack.type==='blueprint')bindBehaviorDrag(preview,{kind:'blueprint',ownerId:asset.ownerId,index:asset.sequenceIndex});
    else if(['2d','3d'].includes(pack.type)){
     preview.draggable=!state.playing;

@@ -76,17 +76,14 @@ try{
  await page.evaluate(async()=>{const {openProject}=await import('/js/core/project-hub.js');openProject('tree-legacy')});assert.deepEqual(await data(),fixture.workspaces['2d'].entities);
  await page.evaluate(async id=>{const {openProject}=await import('/js/core/project-hub.js');openProject(id)},current.id);assert.deepEqual(await data(),current.entities);
  report.checks.push('Save/reload/reopen/export, switch 3D→2D and old/new project round trip preserve entities exactly');
- // Build a real player through the existing Blueprint UI, link its game camera,
+ // Configure each real player component explicitly, link its game camera,
  // then exercise native Play and Stop; no transient Horror checkbox is involved.
  await page.evaluate(async()=>{
   const [{createProject},{state,notify},{prefab3d}]=await Promise.all([import('/js/core/project-hub.js'),import('/js/core/state.js'),import('/js/assets/catalog-3d.js')]);
   createProject('Kits de construction','3d');const {createCleanStarterScene3d}=await import('/js/core/clean-starter-scene.js');state.entities=createCleanStarterScene3d();state.nextId=4;const actor=prefab3d('free-space-kit-astronautb',state.nextId++,0,0);actor.name='Joueur Horror';state.entities.push(actor);state.selected=[actor.id];notify();
  });
- await page.locator('#openBlueprint').click();await page.locator('.bp-tab').filter({hasText:'Bibliothèque'}).click();
- const horrorCard=page.locator('.bp-template-card').filter({has:page.getByRole('heading',{name:'BP_Horror_Player',exact:true})});
- await horrorCard.getByRole('button',{name:'＋ Configurer l’objet sélectionné',exact:true}).click();
- await horrorCard.getByRole('button',{name:'Relier la caméra de jeu',exact:true}).click();
- await page.screenshot({path:path.join(out,'game-kits-blueprint.png')});await page.locator('#blueprintClose').click();
+ await page.evaluate(async()=>{const {state,notify}=await import('/js/core/state.js');const {addObjectComponent}=await import('/js/core/component-definitions.js');const {linkActorSceneCamera}=await import('/js/core/scene-camera-3d.js');const actor=state.entities.find(o=>o.name==='Joueur Horror');for(const id of ['controller3d','stats','inventory','adventure','cameraRig','animatorGraph','horrorSettings','inputActions'])addObjectComponent(actor,id,'3d');actor.cameraRig.mode='firstPerson';linkActorSceneCamera(state.entities,actor);notify()});
+ await page.locator('#openBlueprint').click();await page.locator('.bp-tab').filter({hasText:'Mes comportements'}).click();assert.equal(await page.locator('.bp-template-card').count(),0);await page.screenshot({path:path.join(out,'manual-blueprint.png')});await page.locator('#blueprintClose').click();
  const authored=await data();const horrorPlayer=authored.find(o=>o.name==='Joueur Horror');assert(horrorPlayer.horrorSettings.enabled&&horrorPlayer.inputActions.enabled);assert.equal(authored.find(o=>o.sceneCamera3d)?.sceneCamera3d.mode,'firstPerson');
  await page.locator('#play').click();
  await waitForBrowserCondition(page,async()=>{const {state}=await import('/js/core/state.js');const {horror}=await import('/js/core/horror-survival.js');return state.playing&&horror.enabled});
@@ -96,7 +93,7 @@ try{
  await waitForBrowserCondition(page,async initial=>{const p=(await import('/js/core/state.js')).state.entities.find(o=>o.name==='Joueur Horror');return Math.hypot(p.x-initial.x,p.y-initial.y)>5},horrorPlayer);await page.keyboard.up('w');
  await page.locator('#play').click();await waitForBrowserCondition(page,async()=>!(await import('/js/core/state.js')).state.playing);
  assert.deepEqual(await data(),authored,'Stop restores every authored component after actual movement');assert.equal(await page.evaluate(async()=>(await import('/js/core/horror-survival.js')).horror.enabled),false);
- report.checks.push('Blueprint UI applies Horror player kit, links Main Camera, starts native Horror, moves with W, toggles lamp with L, and restores the authored scene on Stop');
+ report.checks.push('Manual components link Main Camera, start native Horror, move with W, toggle lamp with L, and restore the authored scene on Stop');
  // The shared target selector must run from the actual native Play loop, in both workspaces.
  for(const combatMode of ['2d','3d']){
   await page.evaluate(async mode=>{

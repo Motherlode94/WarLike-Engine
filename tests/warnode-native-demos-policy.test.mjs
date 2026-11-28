@@ -33,22 +33,10 @@ test('valid native WarNode graphs still compile to their executable sequence',()
  applyGraph(sequence);assert.equal(sequence.instructions[0].value,'ok');
  assert.equal(summarizeWarNodeGraph(sequence.graph).disconnected,0);
 });
-test('Engine official demos are backed by native scene loaders, not iframe prototypes',()=>{
- const browser=source('js/ui/demo-browser.js'),menu=source('index.html'),scene=source('js/core/scene.js');
- assert.doesNotMatch(browser,/externalUrl:/);
- assert.doesNotMatch(browser,/iframe\.src/);
- assert.doesNotMatch(browser,/warlikeStandaloneGame/);
- assert.doesNotMatch(browser,/id:'worldforge'/);
- assert.doesNotMatch(browser,/id:'chambre07',/);
+test('historical scenes keep native compatibility loaders without iframe game links',()=>{
+ const menu=source('index.html'),scene=source('js/core/scene.js');
  assert.doesNotMatch(menu,/href="\.\/examples\/(?:iron-defiance|worldforge|chambre-07)\/index\.html"/);
- assert.match(browser,/loadAuthoredDemo\(scene.id\)/);
- const registered=new Set(['p5fps','p5tps','productionlab','lastlightnative','chambre07native','irondefiancetraining','animation','town','nature','garage','platformer']);
  const company=/\.\.\.Object\.fromEntries\(\['rdc','china','russia','usa','france','ukraine','japan'\]/.test(scene);
  assert.equal(company,true,'All faction scenes must be registered through the native builder');
- const catalog=browser.slice(browser.indexOf('const scenes=['),browser.indexOf('];',browser.indexOf('const scenes=[')));
- const listed=[...catalog.matchAll(/\{id:'([^']+)'/g)].map(m=>m[1]);
- assert.ok(listed.length>=10,'Native demo catalog unexpectedly empty');
- for(const id of listed)assert.ok(registered.has(id)||/^ironcompany-(rdc|china|russia|usa|france|ukraine|japan)$/.test(id),'Missing native builder for '+id);
-
  for(const id of ['productionlab','irondefiancetraining','chambre07native','lastlightnative'])assert.ok(scene.includes(id+':'),id);
 });

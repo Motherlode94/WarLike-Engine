@@ -28,7 +28,7 @@ test('new projects cannot install demo games or default actors',()=>{
  assert.doesNotMatch(hub,/slots\[mode\]=selected==='sandbox'/);
  assert.doesNotMatch(hub,/createGenreScene\(selected,mode\)/);
 });
-test('the native creative systems and the requested three-object 3D starter remain',()=>{
+test('native creative systems and legacy test fixtures remain available',()=>{
  const start=read('js/core/clean-starter-scene.js');
  assert.match(start,/name:'Main Camera'/);
  assert.match(start,/name:'Terrain'/);

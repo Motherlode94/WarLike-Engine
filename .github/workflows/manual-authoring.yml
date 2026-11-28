@@ -1,0 +1,24 @@
+name: Manual authoring without bundled game templates
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  acceptance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build:runtime
+      - run: node --test tests/manual-authoring-policy.test.mjs tests/no-bundled-game-demos.test.mjs
+      - run: node scripts/test-manual-authoring-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: manual-authoring
+          path: .validation-tools/native-manual-authoring/

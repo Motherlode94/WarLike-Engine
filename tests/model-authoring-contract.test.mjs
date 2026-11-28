@@ -6,7 +6,7 @@ import {state} from '../js/core/state.js';
 import {findPlayerActor} from '../js/core/gameplay-components.js';
 import {isDriveable3d} from '../js/core/vehicle-3d.js';
 import {addObjectComponent} from '../js/core/component-definitions.js';
-const behaviorKeys=['playable3d','controller2d','controller3d','vehicleConfig','vehicleController','groundVehiclePhysics','aircraftPhysics','stats','inventory','ai','weaponSystem','weaponDamage','elementEnabled','buildState','houseDoorOpen','hp','behavior'];
+const behaviorKeys=['team','aiFaction','threatIntel','playable3d','controller2d','controller3d','vehicleConfig','vehicleController','groundVehiclePhysics','aircraftPhysics','stats','inventory','ai','weaponSystem','weaponDamage','elementEnabled','buildState','houseDoorOpen','hp','behavior'];
 test('every 3D catalog family creates appearance and optional collision without gameplay behavior',()=>{
  const categories=new Set();
  for(const asset of assets3d){if(categories.has(asset.category))continue;categories.add(asset.category);const model=prefab3d(asset.id,10);assert(model,asset.id);for(const key of behaviorKeys)assert.equal(model[key],undefined,asset.id+' '+key);assert.equal(findPlayerActor([model]),null);assert.equal(isDriveable3d(model),false);assert.equal(model.animationAuto,false)}

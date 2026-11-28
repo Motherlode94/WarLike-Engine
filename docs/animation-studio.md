@@ -124,7 +124,7 @@ Le processus .NET exécute le script et renvoie ses commandes dans l’image nat
 
 ## Démo intégrée
 
-Dans le projet 3D, ouvre **Scènes démo → Atelier du mouvement**. Le personnage utilise les vraies animations Kenney : ZQSD/flèches, Maj pour courir, Espace pour sauter et F pour déclencher l’attaque par WarScript. Trois stations expliquent les poses/courbes, la main et le regard IK sur un mannequin Quaternius et un acteur déplacé par son os root. Les composants et les scripts restent modifiables et l’ensemble est exportable.
+L’Atelier du mouvement est une fixture interne de certification ; il n’est plus proposé dans le menu Game. Dans un projet vierge, importe un personnage puis configure ses composants d’animation. Le personnage utilise les vraies animations Kenney : ZQSD/flèches, Maj pour courir, Espace pour sauter et F pour déclencher l’attaque par WarScript. Trois stations expliquent les poses/courbes, la main et le regard IK sur un mannequin Quaternius et un acteur déplacé par son os root. Les composants et les scripts restent modifiables et l’ensemble est exportable.
 
 Les limites indiquées plus haut remplacent l’ancienne liste de fonctions non disponibles : édition des os, courbes, mélange 2D, IK, transfert et root motion de translation sont maintenant intégrés. L’IK de corps entier, la reconnaissance automatique d’avatars et l’import de contrôleurs Unity restent hors du modèle proposé.
 

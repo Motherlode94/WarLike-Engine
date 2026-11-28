@@ -3,9 +3,6 @@ import {installEditorServices} from './core/editor-services.js';
 import {drawOverlay2d} from './ui/scene-overlay-2d.js';
 import {initSceneGizmo3d} from './core/gizmos-3d.js';
 import {makeWindowResizable} from './ui/resizable-window.js';
-import {loadAdventureCampaign} from './core/adventure-campaign.js';
-import {loadSurvivalScene} from './core/survival-scene.js';
-import {createHeroForgeScene} from './core/hero-forge-scene.js';
 import {initReferenceWorkspace} from './ui/reference-workspace.js';
 import {initSceneViewToolbar} from './ui/scene-view-toolbar.js';
 import {restoreLocalModels} from './core/local-asset-library.js';
@@ -78,7 +75,7 @@ import {attachInput} from './core/input.js';
 import {startRenderer} from './core/renderer.js';
 import {createGameUiOverlay} from './core/ui-game-overlay.js';
 import {emitSequenceSignal} from './core/logic-sequences.js';
-installEditorServices({record,renderHistory,drawOverlay2d,initSceneGizmo3d,makeWindowResizable,loadAdventureCampaign,loadSurvivalScene,createHeroForgeScene});
+installEditorServices({record,renderHistory,drawOverlay2d,initSceneGizmo3d,makeWindowResizable});
 const $=s=>document.querySelector(s),canvas=$('#canvas'),host=$('#viewport');
 // One gameplay overlay serves both 2D Canvas and 3D WebGL views.
 const gameUiOverlay=createGameUiOverlay(host,{onSignal:signal=>emitSequenceSignal(signal)});
@@ -447,7 +444,6 @@ initAnnotationEditor();
 initResponsiveEditor();
 for(const event of ['warlike:annotation-open','warlike:annotation-close'])document.addEventListener(event,()=>{state.keys.clear();state.keyPresses?.clear()});
 
-document.addEventListener('warlike:load-asset-test',()=>document.dispatchEvent(new Event('warlike:demo-browser-open')));
 
 initSimpleHub();
 

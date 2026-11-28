@@ -216,18 +216,18 @@ Dans **Window → Script Studio**, le bouton « Scripts Library » permet de cho
 
 WarLike réunit un Hub de projets, une scène, une hiérarchie d’objets, un Inspecteur de composants, Blueprint Studio et un export de jeu Web. Le Hub et l’espace de travail reprennent l’organisation visuelle d’Unity, avec des thèmes personnalisables : graphite, clair, science-fiction, fantastique, nature et six autres palettes.
 
-Le Hub propose aussi cartes de projets, tri, favoris, duplication et modèles de départ. **Mon Blueprint** regroupe événements, fonctions et variables ; le panneau **Détails** règle la sélection. Les variables typées exposées possèdent une valeur par défaut et un remplacement propre à l’objet dans l’Inspecteur. **Compiler** affiche les diagnostics avant Play. [Guide Hub, Blueprint et valeurs d’instance](docs/blueprint-inspector.md).
+Le Hub propose aussi cartes de projets, tri, favoris et duplication des projets de l’auteur. **Mon Blueprint** regroupe événements, fonctions et variables ; le panneau **Détails** règle la sélection. Les variables typées exposées possèdent une valeur par défaut et un remplacement propre à l’objet dans l’Inspecteur. **Compiler** affiche les diagnostics avant Play. [Guide Hub, Blueprint et valeurs d’instance](docs/blueprint-inspector.md).
 
 ## Commencer un jeu
 
-1. Dans le Hub, cliquer sur **Nouveau projet**, choisir 2D ou 3D, puis un **type de jeu compatible**. La fiche précise les systèmes présents et si la scène est jouable ou constitue une base à compléter. **Plateforme** est disponible en 2D.
-2. Parcourir **Project / Assets** : dossiers Scènes, Scripts, Prefabs et Imports, puis ressources classées par auteur et par pack. Les modèles et leurs aperçus sont livrés dans le dépôt.
-3. Cliquer sur une ressource ou la glisser dans la scène. Sélectionner l’objet dans la Hiérarchie, puis régler ses composants dans l’Inspecteur. **Ajouter un composant** se trouve en bas ; le menu `⋮` de chaque composant propose ses commandes.
-4. **Scènes démo** ouvre quatre parcours : **Quartier du Canal** (mission et relais), **Première aube** (survie et camp), **Piste d’essais** (conduite et checkpoints) et **Courrier des toits** (plateforme 2D). Les trois premiers existent en 2D et 3D. Le chargement reste annulable avec Ctrl+Z ; leurs comportements se modifient dans Inspector et Blueprint. [Guide des scènes démo](docs/scenes-demo.md).
-5. Ouvrir **Blueprint Studio** pour construire les événements, conditions, dialogues, inventaires, objectifs, checkpoints et changements de scène. **Projet & export** permet de créer un exemple de jeu complet.
-6. Tester avec **Play**, puis **Exporter le jeu**. Décompresser le ZIP et le servir en HTTP. Sauvegarder aussi le projet en JSON : le Hub conserve ses projets dans le navigateur utilisé.
+1. Dans le Hub, créer un **projet vierge** en 2D ou en 3D. Il ne contient aucun joueur, caméra, terrain ou lumière.
+2. Parcourir **Project / Assets**, puis déposer les ressources visuelles souhaitées dans la scène.
+3. Régler les Transform et ajouter explicitement les Colliders nécessaires.
+4. Construire les comportements par **composants**, **scripts** ou **Blueprints**. Le modèle n’acquiert pas automatiquement de rôle joueur, ennemi ou NPC.
+5. Dans **Blueprint Studio**, créer des événements vides et composer les conditions et actions. **Mes comportements** importe et exporte les graphes de l’auteur ; **Projet & export** règle le projet et ses scènes.
+6. Tester avec **Play**, enregistrer le projet et **Exporter le jeu**. Les scènes existantes restent prises en charge.
 
-Le type de jeu est conservé dans le projet et l’export Web. Dans la liste des projets, **⋮ → Type de jeu** change son classement et son HUD en conservant ses scènes. [Types compatibles, fonctionnalités et limites](docs/genre-templates.md).
+Les menus de scènes démo, kits et jeux préconstruits ont été retirés. [Construction manuelle et compatibilité des projets](docs/manual-authoring.md).
 
 Les fenêtres flottantes se déplacent par leur en-tête et se redimensionnent par leurs huit bords et coins. Les dimensions sont mémorisées. Les panneaux conservent leur défilement, même à 140 % de zoom.
 
@@ -237,13 +237,13 @@ Le bouton **✎ Annoter** fige une capture de l’éditeur : entourer une zone, 
 
 ## Liens de vie : simulation et relations
 
-[Jouer directement à Liens de vie](https://warlike-engine.pages.dev/liens-de-vie.html) · **Hub → Nouveau projet → 2D → Liens de vie · Simulation → Play.** Un personnage personnalisable explore le quartier des Tilleuls : cinq besoins, repas, repos, douche, missions rémunérées et jardin. Quatre voisins adultes ont leurs goûts, leurs habitudes et leurs réponses ; les échanges font évoluer amitié, confiance et affection. Une déclaration peut être acceptée ou refusée.
+Les composants de simulation de vie se configurent explicitement sur les objets du projet. Les scènes historiques « Liens de vie » restent documentées à titre de référence ; aucun quartier n’est installé par le Hub. Un personnage personnalisable explore le quartier des Tilleuls : cinq besoins, repas, repos, douche, missions rémunérées et jardin. Quatre voisins adultes ont leurs goûts, leurs habitudes et leurs réponses ; les échanges font évoluer amitié, confiance et affection. Une déclaration peut être acceptée ou refusée.
 
 Clic au sol ou ZQSD / WASD pour marcher, carnet **Relations / Activités / Journal / Moi**, pause et vitesse réglable. La sauvegarde garde la progression ; les 132 tuiles Kenney Tiny Town sont livrées dans la bibliothèque 2D, avec crédits et licence CC0. [Guide, contrôles, sources et limites du prototype solo](docs/liens-de-vie.md).
 
 ## Hero Forge : super-héros, action, RPG, simulation et RTS
 
-Dans le Hub, choisir le template **Hero Forge · Super-héros** en 2D ou 3D. Dans un projet existant, **Game → Hero Forge · Scène super-héros** installe une mission avec modèles et sprites Kenney / Quaternius déjà intégrés ; Annuler restaure la scène précédente.
+Ajouter explicitement les composants de pouvoirs, progression, statistiques et commandes aux objets choisis. Les missions et personnages restent à construire avec les composants, scripts ou Blueprints. Les scènes Hero Forge déjà enregistrées sont conservées ; aucun template n’est proposé dans le Hub ou Game.
 
 Les six pouvoirs sont réellement jouables : **1** trait d’énergie, **2** onde de choc, **3** ruée, **4** bouclier, **5** vol, **6** ralliement. Ils utilisent énergie et temps de recharge. Les quatre archétypes — Gardien, Vélociste, Arcaniste et Technologue — se règlent dans l’Inspecteur. **E** secourt un civil ou répare un équipement proche ; **U** dépense un point dans la spécialité RPG choisie.
 
@@ -437,7 +437,7 @@ Validation : `node --test tests/company.test.mjs`.
 
 [Clips de transformation, timeline, transitions, paramètres et API Animator](docs/animation-studio.md).
 
-Le projet 3D propose **Atelier du mouvement** dans Scènes démo : personnage contrôlable et stations de poses/courbes, IK et root motion. Le studio Squelette est accessible dans Window et l’Animator. [Fonctionnement et limites de l’animation avancée](docs/animation-studio.md).
+L’Atelier du mouvement reste une fixture interne de certification. Dans un projet vierge, importer son personnage puis configurer explicitement ses composants et animations. Le studio Squelette est accessible dans Window et l’Animator. [Fonctionnement et limites de l’animation avancée](docs/animation-studio.md).
 
 ## WarLike Asset Store — catalogue intégré
 

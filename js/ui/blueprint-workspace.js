@@ -1,18 +1,12 @@
-import {activeSceneCamera,linkActorSceneCamera} from '../core/scene-camera-3d.js';
 import {inspectRuntimeCompatibility} from '../core/runtime-capabilities.js';
 import {validateFunctionDefinitions} from '../core/blueprint-data.js';
 import {objectBlueprintVariables,addBlueprintVariable} from '../core/blueprint-variables.js';
 import {renderBlueprintVariableDetails,blueprintTypeLabels} from './blueprint-variable-details.js';
 import {blueprintDebugger,pauseBlueprint,resumeBlueprint,stepBlueprint} from '../core/blueprint-debugger.js';
 import {workspace} from '../core/workspaces.js';
-import {createGameInputProfile,inspectInputActions} from '../core/input-actions.js';
-import {applyAdventureActorKit,addObjectComponent,hasObjectComponent} from '../core/component-definitions.js';
-import {INFECTION_VARIANTS,infectedVariantPreset} from '../core/horror-infection-variants.js';
-import {presetsForWorkspace,createBlueprintPreset} from '../core/blueprint-presets.js';
 import {active,state,notify} from '../core/state.js';
 import {sequenceEntries,newSequence,sequenceRuntime} from '../core/logic-sequences.js';
 import {gameProject,captureGameScene,sceneDefinition} from '../core/game-project.js';
-import {createBlueprintGameStarter} from '../core/blueprint-game-starter.js';
 import {inspectBlueprintGame} from '../core/blueprint-validation.js';
 import {createGraph,applyGraph,inspectGraphDetailed,variableTypes,coerceVariable} from '../core/blueprint-graph.js';
 import {labelFor} from '../core/blueprint-catalog.js';
@@ -50,7 +44,7 @@ export function initBlueprintWorkspace(){
    const memberSearch=element('input','bp-member-search');memberSearch.type='search';memberSearch.placeholder='Rechercher dans Mon Blueprint…';memberSearch.value=ui.memberSearch;memberSearch.setAttribute('aria-label','Rechercher dans Mon Blueprint');memberSearch.oninput=()=>{ui.memberSearch=memberSearch.value;for(const row of sidebar.querySelectorAll('.bp-member-row,.bp-behavior-row'))row.hidden=!row.textContent.toLocaleLowerCase('fr').includes(ui.memberSearch.toLocaleLowerCase('fr'))};sidebar.append(element('h2','bp-my-title','Mon Blueprint'),memberSearch,element('div','bp-sidebar-title bp-behavior-title','GRAPHES D’ÉVÉNEMENTS'));
    for(const item of sequenceEntries(owner)){const s=item.sequence,b=button(sidebar,(s.enabled===false?'○ ':'● ')+(s.name||labelFor(s.event,'event')),()=>{ui.sequenceKey=item.key;ui.nodeId=null;ui.tab='graph';render()},'bp-behavior-row');b.disabled=false;b.classList.toggle('is-active',item.key===entry?.key);b.append(element('small','',labelFor(s.event,'event')))}
    if(!sequence)sidebar.append(element('p','bp-hint','Ajoute un premier comportement ou choisis un modèle dans la bibliothèque.'));
-   button(sidebar,'＋ Nouveau déclencheur',()=>{addSequence(owner,{...newSequence(),name:'Nouveau comportement'});ui.tab='graph';change('Ajouter un comportement')},'bp-secondary');
+   button(sidebar,'＋ Nouveau déclencheur',()=>{addSequence(owner,{...newSequence(),name:'Nouveau comportement',instructions:[]});ui.tab='graph';change('Ajouter un comportement')},'bp-secondary');
   }
   sidebar.append(element('div','bp-sidebar-title','FONCTIONS DU PROJET'));
   for(const f of gameProject.functions||[]){const b=button(sidebar,'ƒ '+(f.name||f.id),()=>{ui.functionId=f.id;ui.nodeId=null;ui.tab='functions';render()},'bp-member-row');b.disabled=false;b.classList.toggle('is-active',ui.tab==='functions'&&ui.functionId===f.id)}
@@ -62,12 +56,12 @@ export function initBlueprintWorkspace(){
   for(const v of gameProject.variables){const b=button(sidebar,'◈ '+v.name,()=>{ui.tab='project';render();content.querySelector('.bp-project-variable')?.scrollIntoView({block:'nearest'})},'bp-member-row');b.disabled=false;b.dataset.variableType=v.type}
   for(const row of sidebar.querySelectorAll('.bp-member-row,.bp-behavior-row'))row.hidden=!row.textContent.toLocaleLowerCase('fr').includes(ui.memberSearch.toLocaleLowerCase('fr'));
   const tabs=element('nav','bp-tabs');tabs.setAttribute('aria-label','Espaces Blueprint');
-  for(const [id,label] of [['graph','⬡ Graphe'],['instructions','☷ Instructions'],['functions','ƒ Fonctions'],['variables','◉ Variables'],['library','▦ Bibliothèque'],['project','◇ Projet & export'],['debug','⌁ Débogage']]){const b=button(tabs,label,()=>{ui.tab=id;render()},'bp-tab');b.disabled=false;b.classList.toggle('is-active',ui.tab===id);b.setAttribute('aria-current',ui.tab===id?'page':'false')}
+  for(const [id,label] of [['graph','⬡ Graphe'],['instructions','☷ Instructions'],['functions','ƒ Fonctions'],['variables','◉ Variables'],['library','↔ Mes comportements'],['project','◇ Projet & export'],['debug','⌁ Débogage']]){const b=button(tabs,label,()=>{ui.tab=id;render()},'bp-tab');b.disabled=false;b.classList.toggle('is-active',ui.tab===id);b.setAttribute('aria-current',ui.tab===id?'page':'false')}
   const workbar=element('div','bp-workspace-toolbar');const identity=element('div','bp-workspace-identity');identity.append(element('strong','','⬡ '+(owner?.name||'Projet')),element('small','',ui.tab==='functions'?'Fonction du projet':ui.tab==='variables'?'Définition et valeurs par défaut':'Event Graph · '+(sequence?.name||'Événements')));workbar.append(identity);const simulate=button(workbar,state.playing?'■ Arrêter':'▶ Simuler',()=>{document.getElementById('play')?.click();document.exitPointerLock?.();},'bp-run-button');simulate.disabled=false;simulate.setAttribute('aria-pressed',String(state.playing));button(workbar,ui.compiled?'✓ Compilé':'⚙ Compiler',compileCurrent,'bp-compile-button');const save=button(workbar,'Enregistrer',()=>{ui.compileMessages=[saveProject()?'Projet enregistré.':'Crée un projet nommé dans le Hub pour l’enregistrer.'];render()},'bp-text-button');save.disabled=state.playing;button(workbar,'Valeurs par défaut',()=>{ui.tab='variables';render()},'bp-text-button').disabled=false;main.append(workbar);
   const debugBar=element('div','bp-debug-controls');for(const [label,fn] of [['Ⅱ Pause',pauseBlueprint],['▷ Pas à pas',stepBlueprint],['▶ Continuer',resumeBlueprint]]){const b=button(debugBar,label,()=>{state.keys.clear();state.keyPresses?.clear();document.exitPointerLock?.();fn();updateDebug()},'bp-secondary');b.disabled=!state.playing;b.dataset.debugAction=label}const status=element('span','bp-debug-status');status.id='bpDebugStatus';debugBar.append(status);debugBar.hidden=!state.playing;main.append(debugBar);
   const page=element('div','bp-tab-content');main.append(tabs,page);content.append(sidebar,main);if(ui.compileMessages.length){const results=element('details','bp-compiler-results');results.open=true;results.append(element('summary','','Résultats du compilateur · '+ui.compileMessages.length));for(const message of ui.compileMessages)results.append(element('p','',message));main.append(results)}
   if(['graph','instructions'].includes(ui.tab)){
-   if(!owner||!sequence){const empty=element('div','bp-empty-state');empty.append(element('span','bp-empty-icon','⬡'),element('h2','',owner?'Ton objet attend son premier comportement':'Choisis un objet pour commencer'),element('p','',owner?'Ajoute un déclencheur ou pars d’un modèle prêt à configurer.':'Les objets de ta scène apparaissent à gauche. Chaque objet peut porter plusieurs événements et actions.'));button(empty,'Explorer les modèles',()=>{ui.tab='library';render()},'bp-primary');page.append(empty);return}
+   if(!owner||!sequence){const empty=element('div','bp-empty-state');empty.append(element('span','bp-empty-icon','⬡'),element('h2','',owner?'Ton objet attend son premier comportement':'Choisis un objet pour commencer'),element('p','',owner?'Ajoute un événement, puis construis ses conditions et ses actions.':'Les objets de ta scène apparaissent à gauche. Chaque objet peut porter plusieurs événements et actions.'));button(empty,'＋ Ajouter un événement',()=>{if(!owner||state.playing)return;addSequence(owner,{...newSequence(),name:'Nouveau comportement',instructions:[]});ui.tab='graph';change('Créer un événement vide')},'bp-primary').disabled=!owner||state.playing;page.append(empty);return}
    if(workspaceBrand==='warnode'){
     const bar=element('div','bp-warnode-toolbar');
     bar.append(element('strong','','WarNode · '+(sequence.name||'Graphe visuel')));
@@ -121,206 +115,8 @@ export function initBlueprintWorkspace(){
   else{const actions=element('section','bp-project-card');editActions(actions,f.instructions,()=>change('Instructions de fonction'),0,{parameters:f.parameters,returnType:f.returnType});button(actions,'⬡ Ouvrir en graphe',()=>{f.graph=createGraph({event:'start',instructions:f.instructions});change('Graphe de fonction')},'bp-secondary');page.append(actions)}
  }
  function renderLibrary(page,owner,sequence){
-  const heading=element('div','bp-page-heading');heading.append(element('span','bp-eyebrow','COMPOSER SANS CODER'),element('h2','','WarLike · Game Blueprint Kits'),element('p','','Choisis un Blueprint du nouveau kit, ajoute-le à un objet, puis règle ses paramètres dans le graphe. Les anciens comportements de tes scènes restent intacts.'));page.append(heading);
-  if(workspace.mode==='3d'){
-   const kits=element('div','bp-template-grid');
-   for(const [id,title,description] of [
-    ['slime','BP_Slime_Player','Contrôleur 3D, capsule, santé, inventaire, RPG, caméra, Animator et commandes.'],
-    ['driver','BP_Racing_Driver','Joueur conducteur : déplacement à pied, interaction E avec le véhicule et touches configurables.'],
-    ['horror','BP_Horror_Player','Joueur FPS, santé, inventaire, interactions, lampe et touches configurables.'],
-    ['racing','BP_Racing_Vehicle','Physique automobile Rapier, Rigidbody, commandes et caméra. Ajoute un joueur conducteur, puis E pour entrer.']
-   ]){
-    const card=element('article','bp-template-card');
-    card.append(element('span','bp-template-category','Kit de composants natifs'),element('h3','',title),element('p','',description));
-    const apply=button(card,'＋ Configurer l’objet sélectionné',()=>{
-     if(!owner||state.playing||active()!==owner)return;
-     if(!applyAdventureActorKit(owner,id,workspace.mode)){alert('Kit indisponible pour cet objet.');return}
-     change('Appliquer '+title);
-     render();
-    },'bp-secondary');
-    apply.disabled=!owner||state.playing;
-    const link=button(card,'Relier la caméra de jeu',()=>{
-     if(!owner||state.playing||active()!==owner)return;
-     const camera=linkActorSceneCamera(state.entities,owner);if(camera){change('Relier '+camera.name+' à '+owner.name);render()}
-    },'bp-text-button');
-    link.disabled=!owner?.cameraRig||state.playing||!activeSceneCamera(state.entities);
-    link.title='La caméra de scène suivra cet objet ; ses paramètres optiques sont conservés.';
-    kits.append(card);
-   }
-   const horrorCard=element('article','bp-template-card');
-   horrorCard.append(element('span','bp-template-category','Survival Horror'),element('h3','','BP_Horror_Infected'),element('p','','Applique un profil natif de créature à un modèle sélectionné.'));
-   let variant='ordinary';
-   select(horrorCard,'Variante',variant,Object.entries(INFECTION_VARIANTS).map(([value,v])=>({value,label:v.name})),v=>{variant=v});
-   button(horrorCard,'＋ Configurer l’infecté',()=>{
-    if(!owner||state.playing||active()!==owner)return;
-    const preset=infectedVariantPreset(variant);
-    if(owner.horrorCreature?.assets)preset.horrorCreature.assets=structuredClone(owner.horrorCreature.assets);
-    Object.assign(owner,preset);
-    if(!hasObjectComponent(owner,'stats'))addObjectComponent(owner,'stats',workspace.mode);
-    owner.behavior='patrol';
-    change('Configurer infecté '+variant);render();
-   },'bp-secondary').disabled=!owner||state.playing;
-   kits.append(horrorCard);
-   for(const [id,title,description] of [['horrorHideConfig','BP_Horror_HidingSpot','Cachette native : réduit la détection du joueur accroupi.'],['horrorFearConfig','BP_Horror_FearZone','Zone de peur native : rayon et intensité réglables.']]){
-    const card=element('article','bp-template-card');
-    card.append(element('span','bp-template-category','Survival Horror'),element('h3','',title),element('p','',description));
-    button(card,'＋ Ajouter le composant',()=>{if(!owner||state.playing||active()!==owner)return;if(addObjectComponent(owner,id,workspace.mode)){change('Ajouter '+title);render()}},'bp-secondary').disabled=!owner||state.playing||hasObjectComponent(owner||{},id);
-    kits.append(card);
-   }
-   page.append(kits);
-  }
-  const inputCard=element('section','bp-project-card');
-  inputCard.append(element('h3','','Configuration des touches'),element('p','bp-hint','Profil par objet · déplacement, sprint, saut, esquive, interaction et frein à main. Les touches de scripts et actions spéciales restent configurées dans leurs comportements.'));
-  let game='slime',layout='azerty';
-  select(inputCard,'Jeu',game,[{value:'slime',label:'Slime Adventure'},{value:'racing',label:'Racing'},{value:'horror',label:'Horror'}],v=>{game=v});
-  select(inputCard,'Commandes',layout,[{value:'azerty',label:'AZERTY'},{value:'qwerty',label:'QWERTY'},{value:'gamepad',label:'Clavier + manette'}],v=>{layout=v});
-  button(inputCard,'Appliquer le profil',()=>{
-   if(!owner||state.playing||active()!==owner)return;
-   if(owner.inputActions&&!confirm('Remplacer les commandes de cet objet ?'))return;
-   owner.inputActions=createGameInputProfile(game,layout);change('Profil de touches '+game+' '+layout);render();
-  },'bp-secondary').disabled=!owner||state.playing;
-  if(owner?.inputActions){
-   for(const action of ['forward','backward','left','right','sprint','jump','dodge','interact','handbrake']){
-    const fieldRow=element('label','bp-field'),input=element('input');input.type='text';input.value=owner.inputActions[action]??'';input.disabled=state.playing;input.setAttribute('aria-label',action);
-    input.onchange=()=>{if(state.playing||active()!==owner)return;const next={...owner.inputActions,[action]:input.value};const errors=inspectInputActions(next);if(errors.length){alert(errors[0]);input.value=owner.inputActions[action]??'';return}owner.inputActions=next;change('Modifier touche '+action)};
-    fieldRow.append(element('span','',action),input);inputCard.append(fieldRow);
-   }
-  }
-  page.append(inputCard);
-  const controls=element('div','bp-library-controls'),search=element('input');search.type='search';search.placeholder='Rechercher une mécanique, un objectif, une IA…';search.value=ui.search;search.setAttribute('aria-label','Rechercher un modèle');controls.append(search);
-  const available=presetsForWorkspace(workspace.mode);const category=select(controls,'Catégorie',ui.category,['Toutes',...new Set(available.map(p=>p.category))],v=>{ui.category=v;draw()});
-  const grid=element('div','bp-template-grid');
-  function draw(){grid.replaceChildren();const results=available.filter(p=>(ui.category==='Toutes'||p.category===ui.category)&&[p.label,p.description,p.category].join(' ').toLowerCase().includes(ui.search.toLowerCase()));
-   for(const preset of results){const card=element('article','bp-template-card');card.append(element('span','bp-template-category',preset.category),element('h3','',preset.label),element('p','',preset.description));const add=button(card,'＋ Ajouter à cet objet',()=>{if(!owner)return;const s=createBlueprintPreset(preset.id,workspace.mode);s.name=preset.label;addSequence(owner,s);ui.tab='graph';change('Ajouter '+preset.label)},'bp-secondary');add.disabled=state.playing||!owner;grid.append(card)}
-   if(!results.length)grid.append(element('p','bp-hint','Aucun modèle ne correspond à cette recherche.'));
-  }
-  search.oninput=()=>{ui.search=search.value;draw()};page.append(controls,grid);draw();
-  // Explicit imports only: never attach or execute scripts on download.
-  const examples=element('section','bp-project-card');
-  examples.append(element('h3','','Exemples de gameplay · WarScript / C# / Blueprint / WarNode'),element('p','bp-hint','Exemples de mécanismes voisins, pas quatre implémentations strictement équivalentes. C# requiert le pont natif. Les graphes Blueprint et WarNode partagent le même runtime.'));
-  const definitions=[
- {
-  "game": "Slime",
-  "id": "SlimeRegeneration",
-  "label": "Régénération",
-  "war": "public float rate = 5;\nvoid Update() { SetHealth(health + rate * Time.deltaTime); }",
-  "cs": "using WarLike.Runtime;\npublic sealed class SlimeRegeneration : MonoBehaviour {\n public float rate = 5f;\n void Update() { Actor.Health = System.Math.Min(Actor.MaxHealth, Actor.Health + rate * Time.deltaTime); }\n}\n",
-  "event": "interval",
-  "instructions": [
-   {
-    "type": "healObject",
-    "value": 5
-   }
-  ],
-  "extra": {
-   "interval": 1
-  }
- },
- {
-  "game": "Slime",
-  "id": "SlimePickupSpin",
-  "label": "Rotation de collectible",
-  "war": "public float speed = 60;\nvoid Update() { Rotate(0, speed * Time.deltaTime, 0); }",
-  "cs": "using WarLike.Runtime;\npublic sealed class SlimePickupSpin : MonoBehaviour {\n public float speed = 60f;\n void Update() { transform.Rotate(0, speed * Time.deltaTime, 0); }\n}\n",
-  "event": "interval",
-  "instructions": [
-   {
-    "type": "setRotation",
-    "value": 90
-   }
-  ],
-  "extra": {
-   "interval": 1
-  }
- },
- {
-  "game": "Racing",
-  "id": "RaceClock",
-  "label": "Chronomètre local",
-  "war": "public float elapsed = 0;\nvoid Update() { elapsed += Time.deltaTime; }",
-  "cs": "using WarLike.Runtime;\npublic sealed class RaceClock : MonoBehaviour {\n public float elapsed = 0f;\n void Update() { elapsed += Time.deltaTime; }\n}\n",
-  "event": "start",
-  "instructions": [
-   {
-    "type": "startTimer",
-    "key": "race-clock",
-    "value": 120
-   }
-  ],
-  "extra": {
-   "once": true
-  }
- },
- {
-  "game": "Racing",
-  "id": "RaceVehicleTuning",
-  "label": "Réglage du contrôleur arcade",
-  "war": "public float speed = 300;\nvoid Start() { vehicle.maxSpeed = speed; }",
-  "cs": "using WarLike.Runtime;\npublic sealed class RaceVehicleTuning : MonoBehaviour {\n public float speed = 300f;\n void Start() { var v = GetComponent<VehicleControllerComponent>(); if (v != null) v.MaxSpeed = speed; }\n}\n",
-  "event": "interact",
-  "instructions": [
-   {
-    "type": "setVehicleEngine",
-    "value": true
-   }
-  ],
-  "extra": {}
- },
- {
-  "game": "Horror",
-  "id": "HorrorDamage",
-  "label": "Dégâts périodiques sur objet porteur",
-  "war": "public float rate = 4;\nvoid Update() { SetHealth(health - rate * Time.deltaTime); }",
-  "cs": "using WarLike.Runtime;\npublic sealed class HorrorDamage : MonoBehaviour {\n public float rate = 4f;\n void Update() { Actor.Health = System.Math.Max(0, Actor.Health - rate * Time.deltaTime); }\n}\n",
-  "event": "interval",
-  "instructions": [
-   {
-    "type": "damageObject",
-    "value": 4
-   }
-  ],
-  "extra": {
-   "interval": 1
-  }
- },
- {
-  "game": "Horror",
-  "id": "HorrorDoor",
-  "label": "Ouverture par touche sur objet porteur",
-  "war": "void Update() { if (Input.GetKeyDown(\"e\")) { gameObject.SetActive(false); } }",
-  "cs": "using WarLike.Runtime;\npublic sealed class HorrorDoor : MonoBehaviour {\n void Update() { if (Input.GetKeyDown(\"e\")) { gameObject.SetActive(false); } }\n}\n",
-  "event": "interact",
-  "instructions": [
-   {
-    "type": "setCollision",
-    "value": false
-   },
-   {
-    "type": "setVisibility",
-    "value": false
-   }
-  ],
-  "extra": {
-   "once": true
-  }
- }
-];
-  for(const d of definitions){
-   const item=element('div','bp-template-card');
-   item.append(element('strong','',d.game+' · '+d.label));
-   for(const [ext,source] of [['wls',d.war],['cs',d.cs]]){
-    button(item,'↓ '+ext,()=>download(new Blob([source],{type:'text/plain'}),d.id+'.'+ext),'bp-text-button');
-   }
-   const sequence={...newSequence(),name:d.id,event:d.event,instructions:structuredClone(d.instructions),...structuredClone(d.extra)};
-   for(const graph of [false,true]){
-    button(item,graph?'↓ WarNode JSON':'↓ Blueprint JSON',()=>{
-     const copy=structuredClone(sequence);if(graph)copy.graph=createGraph(copy);
-     download(new Blob([JSON.stringify({format:'warlike.blueprint.v1',sequence:copy,functions:[]},null,2)],{type:'application/json'}),d.id+(graph?'.warnode':'.blueprint')+'.json');
-    },'bp-text-button');
-   }
-  examples.append(item);
-  }
-  page.append(examples);
+  const heading=element('div','bp-page-heading');heading.append(element('h2','','Mes comportements'),element('p','','Importe et exporte les Blueprints que tu construis. Ajoute les événements, conditions et actions dans le graphe.'));page.append(heading);
+  button(page,'＋ Nouveau comportement vide',()=>{if(!owner||state.playing)return;addSequence(owner,{...newSequence(),name:'Nouveau comportement',instructions:[]});ui.tab='graph';change('Créer un comportement vide')},'bp-primary').disabled=!owner||state.playing;
   const files=element('div','bp-transfer-bar');
   button(files,'↓ Exporter le comportement',()=>{if(!sequence)return;const blob=new Blob([JSON.stringify({format:'warlike.blueprint.v1',sequence,functions:gameProject.functions||[]},null,2)],{type:'application/json'});download(blob,'warlike-blueprint.json')},'bp-text-button').disabled=!sequence;
   const input=element('input');input.type='file';input.accept='.json';input.hidden=true;input.onchange=async()=>{try{const file=input.files[0];if(!file)return;if(file.size>512*1024)throw Error('512 Ko maximum.');const data=JSON.parse(await file.text());if(data.format!=='warlike.blueprint.v1'||!data.sequence||typeof data.sequence!=='object'||Array.isArray(data.sequence))throw Error('Blueprint invalide.');if(data.sequence.graph)applyGraph(data.sequence);const imported=data.functions||[],errors=validateFunctionDefinitions(imported);if(errors.length)throw Error(errors[0]);for(const f of imported){const existing=gameProject.functions?.find(other=>other.id===f.id);if(existing&&JSON.stringify(existing)!==JSON.stringify(f))throw Error('Une fonction différente possède déjà cet identifiant : '+f.id)}const merged=[...(gameProject.functions||[]),...imported.filter(f=>!gameProject.functions?.some(other=>other.id===f.id))];if(merged.length>64)throw Error('64 fonctions maximum.');addSequence(owner,data.sequence);gameProject.functions=merged;ui.tab='instructions';change('Importer un comportement')}catch(e){alert(e.message)}finally{input.value=''}};
@@ -336,11 +132,7 @@ export function initBlueprintWorkspace(){
   settings.append(element('p','bp-hint','Le même état de scène est utilisé par les composants et les blueprints. Le mode C# nécessite le pont .NET 8 local à jour ; les scripts libres doivent être compilés et enregistrés.'));
   select(settings,'Scène de démarrage',gameProject.startupSceneId,sceneChoices,v=>{gameProject.startupSceneId=v;change('Scène de démarrage')});
   if(workspace.mode==='3d'){select(settings,'Moteur physique 3D',gameProject.physics3d||'rapier',[{value:'rapier',label:'Rapier · capsules, pentes, articulations'},{value:'builtin',label:'Interne · collisions simples'}],value=>{gameProject.physics3d=value;change('Moteur physique')});settings.append(element('p','bp-hint','Rapier est chargé au démarrage de Play. Ce choix est conservé dans le projet et dans le jeu exporté.'))}
-  settings.append(element('p','bp-hint','L’exemple crée une nouvelle scène de mission. Ta scène actuelle est conservée dans le projet.'));
-  button(settings,'Créer un exemple de jeu complet',()=>{
-   captureGameScene(state.entities,state.camera);const sample=createBlueprintGameStarter(workspace.mode),id='mission-'+Date.now().toString(36);
-   Object.assign(state,sample);captureGameScene(state.entities,state.camera,{id,name:'Mission · Trois lanternes'});gameProject.startupSceneId=id;ui.tab='graph';ui.sequenceKey=null;change('Créer la mission jouable');document.dispatchEvent(new Event('warlike:project'));
-  },'bp-primary');grid.append(settings);
+  grid.append(settings);
   const scenes=element('section','bp-project-card');scenes.append(element('h3','','02 · Scènes du projet'));
   button(scenes,'Capturer la scène actuelle',()=>{captureGameScene(state.entities,state.camera);change('Capturer la scène')},'bp-secondary');
   for(const scene of gameProject.scenes){const row=element('div','bp-scene-row');row.append(element('strong','',scene.name),element('code','',scene.id));button(row,scene.id===gameProject.activeSceneId?'Active':'Ouvrir',()=>{captureGameScene(state.entities,state.camera);state.entities=structuredClone(scene.entities);state.camera=structuredClone(scene.camera);state.selected=scene.entities[0]?[scene.entities[0].id]:[];state.nextId=Math.max(0,...state.entities.map(o=>o.id))+1;gameProject.activeSceneId=scene.id;ui.sequenceKey=null;change('Ouvrir la scène');document.dispatchEvent(new Event('warlike:project'))},'bp-text-button').disabled=state.playing||scene.id===gameProject.activeSceneId;scenes.append(row)}
@@ -377,7 +169,7 @@ export function initBlueprintWorkspace(){
   if(event.detail?.ownerId){const target=state.entities.find(o=>o.id===event.detail.ownerId);if(target)state.selected=[target.id]}
   ui.sequenceKey=null;show();
  });document.getElementById('blueprintClose').addEventListener('click',hide);
- document.getElementById('blueprintAdd').addEventListener('click',()=>{const owner=active();if(owner&&!state.playing){addSequence(owner,{...newSequence(),name:'Nouveau comportement'});ui.tab='graph';change('Ajouter comportement')}});
+ document.getElementById('blueprintAdd').addEventListener('click',()=>{const owner=active();if(owner&&!state.playing){addSequence(owner,{...newSequence(),name:'Nouveau comportement',instructions:[]});ui.tab='graph';change('Ajouter comportement')}});
  document.addEventListener('warlike:change',()=>{if(!dialog.hidden)render()});document.addEventListener('warlike:workspace',()=>{if(!dialog.hidden)render()});
  dialog.addEventListener('keydown',event=>{event.stopPropagation();if(state.playing&&['F6','F8','F10'].includes(event.key)){event.preventDefault();state.keys.clear();state.keyPresses?.clear();if(event.key==='F10')stepBlueprint();else if(event.key==='F6')resumeBlueprint();else pauseBlueprint();updateDebug();return}if(event.key==='Escape'){event.preventDefault();hide();return}if(event.key==='Tab'){const controls=[...dialog.querySelectorAll('button,input,select,textarea,a[href]')].filter(el=>!el.disabled&&el.getClientRects().length);if(!controls.length){event.preventDefault();dialog.focus();return}const first=controls[0],last=controls.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}}});
  let lastPauseRevision=0;setInterval(()=>{const d=blueprintDebugger;if(state.playing&&d.paused&&d.reason==='Point d’arrêt'&&d.revision!==lastPauseRevision){lastPauseRevision=d.revision;if(dialog.hidden){ui.tab='debug';show()}}if(!dialog.hidden)updateDebug()},250);

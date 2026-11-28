@@ -6,20 +6,12 @@ en utilisant le runtime JavaScript de WarLike, en 2D ou en 3D. Il réunit des
 
 ## Commencer avec une boucle jouable
 
-1. Créer un projet dans le Hub, puis ouvrir **Exporter le jeu** ou
-   **Blueprint Studio → Projet & export**.
-2. Choisir **Créer un exemple de jeu complet**. La scène actuelle est conservée ;
-   une nouvelle scène contient la mission **Trois lanternes**.
-3. Cliquer **Tester**. Lire le dialogue et récupérer les lanternes avec **E**.
-   L’objectif et le temps restant s’affichent à l’écran. Rejoindre le terminal
-   d’extraction après la troisième collecte pour terminer la mission.
-4. **Échap** ouvre la pause. Dans cet exemple, **F5** sauvegarde et **F9** recharge
-   la partie. Les menus permettent de recommencer ou de revenir à l’éditeur.
+1. Créer un projet vierge et ses objets dans la scène.
+2. Sélectionner un objet, ouvrir Blueprint Studio et ajouter un comportement vide.
+3. Choisir l’événement, puis construire les conditions et actions dans le graphe ou la liste. Aucun message ou mécanisme n’est installé par défaut.
+4. Compiler, tester avec Play, puis régler **Projet & export** et exporter le jeu. **Mes comportements** permet de conserver et réutiliser les graphes créés par l’auteur.
 
-L’exemple 2D utilise les personnages et accessoires du catalogue existant.
-L’exemple 3D référence des modèles GLB réels : Cesium Man, Lantern et BoomBox.
-Ces modèles distants demandent une connexion Internet et conservent leurs
-licences propres.
+La mission historique « Trois lanternes » reste utilisée par les tests internes de compatibilité. Elle n’est plus proposée comme générateur de nouveau jeu.
 
 ## Composer les comportements
 

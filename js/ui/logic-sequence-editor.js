@@ -10,7 +10,7 @@ export function renderSequenceEditor(root,owner,options={}){
  details.append(element('summary','','⚡ Logic Sequences · événements & actions'));
  const body=element('div','component-content bp-instructions');details.append(body);root.append(details);
  const save=label=>{if(options.onChange)options.onChange(o.sequence,label);else{record('Blueprint : '+label);notify()}};
- if(!o.sequence){button(body,'＋ Ajouter un comportement',()=>{o.sequence=newSequence();save('Ajouter')},'bp-primary');return}
+ if(!o.sequence){button(body,'＋ Ajouter un comportement',()=>{o.sequence={...newSequence(),instructions:[]};save('Ajouter')},'bp-primary');return}
  const s=o.sequence;
  if(s.graph){body.append(element('p','bp-info-banner','Ce comportement utilise un graphe. Ses instructions sont générées à partir des connexions.'));
   button(body,'Convertir en liste modifiable',()=>{delete s.graph;save('Convertir le graphe en liste')},'bp-secondary');

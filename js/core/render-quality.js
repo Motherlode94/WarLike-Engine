@@ -1,6 +1,6 @@
 // WarLike rendering controls shared by the existing 2D/3D workspaces.
 const KEY='warlike.render.quality.v1';
-const defaults={lighting2d:true,ambient2d:.72,lightRadius2d:210,shadows2d:true,shadows3d:true,exposure3d:1.15,fog3d:.01,graphics3d:'high'};
+const defaults={lighting2d:true,ambient2d:.72,lightRadius2d:210,shadows2d:true,shadows3d:true,exposure3d:1.15,fog3d:.01,graphics3d:'auto'};
 // 3D graphics levels (like Unity Quality Settings). A per-browser display preference:
 // it never touches project or save data. 'legacy' reproduces the previous renderer exactly.
 export const GRAPHICS_LEVELS_3D=Object.freeze({
@@ -8,7 +8,13 @@ export const GRAPHICS_LEVELS_3D=Object.freeze({
  high:{label:'Élevé',toneMapping:1,softShadows:true,shadowSize:2048,post:{enabled:true,fxaa:true,bloom:true,bloomIntensity:.45,vignette:.18}},
  ultra:{label:'Ultra',toneMapping:1,softShadows:true,shadowSize:4096,post:{enabled:true,fxaa:true,bloom:true,bloomIntensity:.6,bloomScatter:.7,vignette:.24,contrast:1.06,saturation:1.08}}
 });
-export function graphicsProfile3d(level=renderQuality.graphics3d){return GRAPHICS_LEVELS_3D[level]||GRAPHICS_LEVELS_3D.high;}
+// 'auto' (default): 'high' on a GPU, 'legacy' on a software rasteriser (SwiftShader, llvmpipe…)
+// where bloom passes and 12-tap PCF would cut the frame rate and with it gameplay timing.
+let softwareRenderer3d=false;
+export const isSoftwareRendererName=name=>/swiftshader|llvmpipe|softpipe|software|basic render driver/i.test(String(name||''));
+export function setSoftwareRenderer3d(flag){softwareRenderer3d=!!flag;return softwareRenderer3d;}
+export function resolvedGraphicsLevel3d(level=renderQuality.graphics3d){return level==='auto'||!Object.hasOwn(GRAPHICS_LEVELS_3D,level)?(softwareRenderer3d?'legacy':'high'):level;}
+export function graphicsProfile3d(level=renderQuality.graphics3d){return GRAPHICS_LEVELS_3D[resolvedGraphicsLevel3d(level)];}
 const clamp=(v,a,b,d)=>Number.isFinite(Number(v))?Math.min(b,Math.max(a,Number(v))):d;
 export const renderQuality={...defaults};
 // Keep the 3D drawing buffer bounded on high-DPI and large screens while preserving aspect ratio.
@@ -30,7 +36,7 @@ export function setRenderQuality(next){
  if('lightRadius2d'in next)renderQuality.lightRadius2d=clamp(next.lightRadius2d,60,600,210);
  if('exposure3d'in next)renderQuality.exposure3d=clamp(next.exposure3d,.4,2.5,1.15);
  if('fog3d'in next)renderQuality.fog3d=clamp(next.fog3d,0,.045,.01);
- if('graphics3d'in next&&Object.hasOwn(GRAPHICS_LEVELS_3D,next.graphics3d))renderQuality.graphics3d=next.graphics3d;
+ if('graphics3d'in next&&(next.graphics3d==='auto'||Object.hasOwn(GRAPHICS_LEVELS_3D,next.graphics3d)))renderQuality.graphics3d=next.graphics3d;
  return renderQuality;
 }
 export function loadRenderQuality(storage=globalThis.localStorage){

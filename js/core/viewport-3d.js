@@ -49,7 +49,7 @@ import {updateGenreHud} from '../runtime/ui/genre-hud.js';
 import {updateOpenWorld} from './open-world-systems.js';
 import {sequenceRuntime} from './logic-sequences.js';
 import {updateHorror,updateHorrorPerception,horror} from './horror-survival.js';
-import {renderQuality,viewportPixelSize,graphicsProfile3d} from './render-quality.js';
+import {renderQuality,viewportPixelSize,graphicsProfile3d,setSoftwareRenderer3d,isSoftwareRendererName} from './render-quality.js';
 import {createPostStack3d} from './post-process-3d.js';
 import {createControlGroups,assignGroup,recallGroup,FORMATIONS,createFog,applyFogOfWar} from './rts-command.js';
 import {updateFpsHud} from '../runtime/ui/fps-hud.js';
@@ -529,6 +529,7 @@ export function init3d(canvas,host,buttons){
  catch(error){console.warn('[WarLike IBL]',error)}
  let shadowMap=null;
  // Shadow resolution follows the 3D graphics level (fallback to 1024 if the GPU refuses).
+ try{const info=gl.getExtension('WEBGL_debug_renderer_info');setSoftwareRenderer3d(isSoftwareRendererName(info?gl.getParameter(info.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)));}catch{}
  try{shadowMap=createSunShadowMap3d(gl,{size:graphicsProfile3d().shadowSize});}catch{try{shadowMap=createSunShadowMap3d(gl,{size:1024});}catch{}}
  let postStack=null;try{postStack=createPostStack3d(gl);}catch(error){console.warn('Post-processing 3D indisponible :',error.message);}
  const viewModelUniform=loc('uViewModel'),viewBasisUniform=loc('uViewBasis');

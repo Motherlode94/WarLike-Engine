@@ -103,3 +103,14 @@ test('automatic cadence holds when one frame spans several shot intervals',()=>{
  // 1 s at 900 RPM = 15 shots; at 4 FPS the per-frame cap (4) is the limit, never 1 per frame.
  assert.ok(shots>=13&&shots<=17,'shots='+shots+' interval='+interval);
 });
+
+test('3D quality auto: high on GPU, legacy on software rasteriser, explicit choice wins',async()=>{
+ const rq=await import('../js/core/render-quality.js');
+ assert.equal(rq.isSoftwareRendererName('ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)), SwiftShader driver)'),true);
+ assert.equal(rq.isSoftwareRendererName('llvmpipe (LLVM 15.0.7, 256 bits)'),true);
+ assert.equal(rq.isSoftwareRendererName('ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Direct3D11 vs_5_0 ps_5_0)'),false);
+ rq.setSoftwareRenderer3d(false);assert.equal(rq.resolvedGraphicsLevel3d('auto'),'high');
+ rq.setSoftwareRenderer3d(true);assert.equal(rq.resolvedGraphicsLevel3d('auto'),'legacy');assert.equal(rq.graphicsProfile3d('auto').post.enabled,false);
+ assert.equal(rq.resolvedGraphicsLevel3d('ultra'),'ultra');assert.equal(rq.resolvedGraphicsLevel3d('bogus'),'legacy');
+ rq.setSoftwareRenderer3d(false);
+});

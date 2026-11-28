@@ -1,3 +1,4 @@
+import {pollGamepadInput,resetGamepadInput} from './input-actions.js';
 import {updateMovingPlatforms} from './physics-2d.js';
 import {beginHorrorSession,resetHorror} from './horror-survival.js';
 import {profileScope} from './runtime-profiler.js';
@@ -50,6 +51,7 @@ export function stopRuntimeSession(){
   ()=>{if(stopNative)Promise.resolve(requestNative('/stop',{revision:stoppedRevision})).catch(()=>{})},
   ()=>warScriptRuntime.stop(),resetComponentRuntime,resetHorror,announce
  ]);
+ resetGamepadInput(state);
  if(errors.length)throw new AggregateError(errors,'Nettoyage du runtime incomplet');
 }
 // A frame has one writer. Native callbacks finish before browser components,
@@ -76,6 +78,7 @@ function finishBrowserFrame(dt,update,run,isolated=false){if(run){if(!isLanGuest
  if(run&&!isLanGuest()){profileScope('animation',()=>stepEntityAnimations(state.entities,dt,{mode:workspace.mode,onEvent:animationEvent}));profileScope('warscript',()=>warScriptRuntime.late());if(!isolated)webScriptRuntime.late();}captureWebComponents(state.entities,sequenceRuntime.globals)}
 export function runRuntimeFrame(dt,{update,canRun=gameIsRunning}={}){
  if(!state.playing||runtimeSession.phase==='error')return false;
+ pollGamepadInput(state,{enabled:gameIsRunning()&&!gameplayInputBlocked()});
  if(runtimeSession.phase==='stopped'){update?.(dt);return true} // standalone tools/tests
  if((!sameWebScene(state.entities)||webScriptRuntime.needsPrepare(scriptContext()))&&!isLanGuest()){
   if(webLoading||runtimeSession.busy)return false;webScene=[...state.entities];

@@ -1,3 +1,4 @@
+import {authoredAiDefaults} from './ai-authoring.js';
 import {defaultCombat,combatFieldLabels,combatModes,defaultCombatDefense} from './combat-runtime.js';
 import {newId,templates} from '../../script-editor/core.js';
 import {defaultCollider3d,defaultJoint3d} from './collider-3d.js';
@@ -83,7 +84,7 @@ export const webComponentDefinitions=[
  {id:'combatDefense',name:'Combat · Résistances',category:'Gameplay',description:'Réduction des dégâts physiques et magiques (0–100 %).',create:defaultCombatDefense,fieldLabels:{enabled:'Résistances activées',physicalResistance:'Résistance physique · %',magicResistance:'Résistance magique · %'}},
  {id:'stats',name:'Stats · Santé et endurance',category:'Personnage',description:'Santé, endurance et régénération.',create:defaultStats},
  {id:'inventory',name:'Inventaire',category:'Personnage',description:'Objets, capacité et équipement.',create:defaultInventory},
- {id:'ai',name:'IA · Perception et navigation',category:'Intelligence artificielle',description:'Vision, mémoire, patrouille, poursuite et combat.',create:defaultAi},
+ {id:'ai',name:'IA · Perception et navigation',category:'Intelligence artificielle',description:'NPC neutre au repos. Choisir explicitement comportement, relation, perception et combat.',create:authoredAiDefaults},
  {id:'controller3d',name:'Contrôleur de personnage 3D',category:'Personnage',description:'Marche, sprint, saut et gravité.',modes:['3d'],create:defaultController},
  {id:'collider3d',name:'Collider 3D',category:'Physique',description:'Boîte orientée, capsule ou sphère, dimensions et décalage en mètres.',modes:['3d'],create:defaultCollider3d},
  {id:'joint3d',name:'Articulation 3D',category:'Physique',description:'Charnière, rotule ou liaison fixe entre deux corps Rapier.',modes:['3d'],create:defaultJoint3d},

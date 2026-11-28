@@ -155,3 +155,41 @@ export function tickCombat(entities,player,dt,context={}){
   }
  }
 }
+
+// Host-side script capability. JS/TS workers queue these commands in order;
+// WarScript calls it directly. Both reach the same validated attack functions.
+export function readCombatScript(actor,key){
+ const p=actor.combatScriptProfiles?.[actor.combatScriptMode]||actor.combat||defaultCombat(),s=actor.combatState||{};
+ const values={ammo:s.ammo??p.initialAmmo??12,reserve:s.reserve??p.initialReserve??48,mana:s.mana??p.initialMana??100,cooldown:s.cooldown??0,reloadRemaining:s.reloadRemaining??0,lastDamage:s.lastDamage??0,lastHitId:s.lastHitId??0,accepted:s.lastAccepted===true?1:0};
+ if(!Object.hasOwn(values,key))throw Error('Combat.Get : état inconnu.');return values[key];
+}
+export function callCombatScript(actor,ctx,method,args){
+ if(method==='Get'){if(args.length!==1||typeof args[0]!=='string')throw Error('Combat.Get attend un nom.');return readCombatScript(actor,args[0]);}
+ if(ctx.playing===false)return null;
+ claimCombatActor(actor);
+ if(method==='AimAt'){
+  if(args.length!==1||!Number.isSafeInteger(args[0])||args[0]<0)throw Error('Combat.AimAt attend un ID positif, ou 0 pour l’orientation.');
+  actor.combatScriptAimId=args[0];return null;
+ }
+ if(method==='Set'){
+  const [mode,key,value]=args;
+  if(args.length!==3||!combatModes.includes(mode)||typeof key!=='string'||!Object.hasOwn(defaultCombat(mode),key)||['mode','inputEnabled','attackKey','attackAction','reloadKey','reloadAction','automatic'].includes(key))throw Error('Combat.Set attend un mode, un réglage et une valeur.');
+  const p={...defaultCombat(mode),...actor.combatScriptProfiles?.[mode],[key]:value};if(inspectCombat(p).length)throw Error('Réglage Combat invalide.');
+  actor.combatScriptProfiles??={};actor.combatScriptProfiles[mode]=p;actor.combatScriptMode=mode;return null;
+ }
+ const mode=method==='Melee'?'melee':method==='Fire'?'firearm':method==='Cast'?'magic':method==='Reload'?'firearm':null;
+ if(!mode)throw Error('Méthode Combat inconnue.');
+ if(method==='Reload'){
+  if(args.length)throw Error('Combat.Reload ne prend pas d’argument.');
+  const result=combatReload(actor,ctx,actor.combatScriptProfiles?.firearm||actor.combatState?.profile||defaultCombat('firearm'));if(actor.combatState)actor.combatState.lastAccepted=result.ok;return null;
+ }
+ const p={...defaultCombat(mode),...actor.combatScriptProfiles?.[mode]};
+ if(method==='Cast'){if(args.length>3||typeof args[0]!=='string'||!['bolt','nova'].includes(args[0]))throw Error('Combat.Cast attend bolt ou nova, puis dégâts et portée facultatifs.');p.spell=args[0];}
+ const numbers=method==='Cast'?args.slice(1):args;if(numbers.length>2||numbers.some(n=>typeof n!=='number'||!Number.isFinite(n)))throw Error('Dégâts et portée doivent être des nombres finis.');
+ if(numbers.length)p.damage=numbers[0];if(numbers.length>1)p.range=numbers[1];
+ if(inspectCombat(p).length)throw Error('Profil Combat invalide.');
+ const target=actor.combatScriptAimId?ctx.entities.find(e=>e.id===actor.combatScriptAimId):null;
+ if(actor.combatScriptAimId&&!target){combatState(actor,p).lastAccepted=false;return null;}
+ const result=combatAttack(actor,{...ctx,aim:target?heroCenter(target,ctx.mode):null,targetId:target?.id},p);
+ if(actor.combatState)actor.combatState.lastAccepted=result.ok;return null;
+}

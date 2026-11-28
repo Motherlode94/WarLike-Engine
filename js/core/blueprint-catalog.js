@@ -20,7 +20,7 @@ const groups={
  'Personnage & inventaire':['setHealth','addHealth','damageObject','healObject','consumeHealingItem','transferItem','giveItem','removeItem','equipItem','setAnimation','setBehavior','setSpeed','addSpeed','setStamina','addStamina'],
  'Score & équipe':['setScore','addScore','setTeam'],
  'Survie & horreur':['setHunger','addHunger','setThirst','addThirst','setFear','setThreat'],
- 'Intelligence artificielle':['setAiState','setAiFaction','setAiTarget','clearAiTarget','setAiEnabled','setAiDetection','setAiAttackRange','setAiPatrolPoint','setAiLineOfSight','setAiFieldOfView','setAiMemory','setAiSearchDuration']
+ 'Intelligence artificielle':['setAiBehavior','setAiRelation','setAiSpeed','followAiTarget','stopAi','setAiState','setAiFaction','setAiTarget','clearAiTarget','setAiEnabled','setAiDetection','setAiAttackRange','setAiPatrolPoint','setAiLineOfSight','setAiFieldOfView','setAiMemory','setAiSearchDuration']
 };
 export const instructionLabels={
  lookAtObject:'Regarder un objet · Look At',rotateBy:'Tourner de… · Rotate',translateBy:'Déplacer en local · Translate',toggleVisibility:'Basculer la visibilité',toggleActive:'Basculer actif / inactif',
@@ -38,7 +38,7 @@ export const instructionLabels={
  message:'Afficher un message',showDialogue:'Afficher un dialogue',closeDialogue:'Fermer le dialogue',
  spawnObject:'Créer une instance d’objet',destroyObject:'Détruire un objet',moveObject:'Déplacer un objet',teleportObject:'Téléporter un objet',setPosition:'Définir la position',setRotation:'Définir la rotation',setScale:'Définir l’échelle',setColor:'Changer la couleur',setVisibility:'Afficher / masquer',setCollision:'Activer la collision',setTag:'Ajouter un tag',removeTag:'Retirer un tag',
  setHealth:'Définir la santé',addHealth:'Modifier la santé',damageObject:'Infliger des dégâts',healObject:'Soigner',consumeHealingItem:'Consommer un objet de soin',transferItem:'Transférer un objet',giveItem:'Donner un objet',removeItem:'Retirer un objet',equipItem:'Équiper un objet',setAnimation:'Jouer une animation',setBehavior:'Définir le comportement',setSpeed:'Définir la vitesse',addSpeed:'Modifier la vitesse',
- setAiState:'Définir l’état IA',setAiFaction:'Définir la faction',setAiTarget:'Désigner une cible IA',clearAiTarget:'Oublier la cible IA',setAiEnabled:'Activer l’IA',setAiDetection:'Régler la détection',setAiAttackRange:'Régler la portée d’attaque',setAiPatrolPoint:'Définir le point de patrouille',setAiLineOfSight:'Exiger une ligne de vue',setAiFieldOfView:'Régler le champ de vision',setAiMemory:'Régler la mémoire IA',setAiSearchDuration:'Régler la durée de recherche',
+ setAiBehavior:'Choisir le comportement IA',setAiRelation:'Choisir la relation IA',setAiSpeed:'Régler la vitesse IA',followAiTarget:'Suivre un objet',stopAi:'Arrêter le comportement IA',setAiState:'Définir l’état IA',setAiFaction:'Définir la faction',setAiTarget:'Désigner une cible IA',clearAiTarget:'Oublier la cible IA',setAiEnabled:'Activer l’IA',setAiDetection:'Régler la détection',setAiAttackRange:'Régler la portée d’attaque',setAiPatrolPoint:'Définir le point de patrouille',setAiLineOfSight:'Exiger une ligne de vue',setAiFieldOfView:'Régler le champ de vision',setAiMemory:'Régler la mémoire IA',setAiSearchDuration:'Régler la durée de recherche',
  reloadWeapon:'Recharger l’arme',setWeaponAmmo:'Définir les munitions',addWeaponAmmo:'Ajouter des munitions',setWeaponDamage:'Définir les dégâts de l’arme',repairVehicle:'Réparer le véhicule',refuelVehicle:'Ravitailler le véhicule',setVehicleEngine:'Allumer le moteur',fireVehicleWeapon:'Tirer avec le véhicule',setVehicleGear:'Changer de rapport',setVehicleWeapon:'Armer le véhicule',
  setScore:'Définir le score',addScore:'Modifier le score',setTeam:'Changer d’équipe',setFuel:'Définir le carburant',addFuel:'Modifier le carburant',setHunger:'Définir la faim',addHunger:'Modifier la faim',setThirst:'Définir la soif',addThirst:'Modifier la soif',setStamina:'Définir l’endurance',addStamina:'Modifier l’endurance',setFear:'Définir la peur',setThreat:'Définir le niveau de menace',setLight:'Allumer / éteindre la lumière',setAudio:'Activer / couper le son',setVehicleState:'Définir l’état du véhicule'
 };
@@ -63,6 +63,11 @@ export function actionFields(type){
  if(type==='debugLog')return [{key:'value',label:'Message',type:'text',default:'Blueprint exécuté'}];
  if(type==='waitRandom')return [{key:'min',label:'Minimum · s',type:'number',default:.5},{key:'max',label:'Maximum · s',type:'number',default:2}];
  if(type==='playDirector')return [{key:'value',label:'Reprendre depuis le début',type:'boolean',default:false}];
+ if(type==='setAiBehavior')return [{key:'value',label:'Comportement',type:'select',choices:['idle','patrol','follow','guard','autonomous']}];
+ if(type==='setAiRelation')return [{key:'value',label:'Relation',type:'select',choices:['neutral','friendly','hostile']}];
+ if(type==='followAiTarget')return [{key:'value',label:'ID de l’objet à suivre',type:'number'},{key:'stoppingDistance',label:'Distance d’arrêt (unités)',type:'number',default:48}];
+ if(type==='stopAi')return [];
+ if(type==='setAiPatrolPoint')return [{key:'x',label:'Centre X',type:'number'},{key:'y',label:'Centre Y / Z au sol',type:'number'},{key:'radius',label:'Rayon de patrouille',type:'number',default:130}];
  if(['combatMelee','combatFire','combatCast','combatReload'].includes(type)){
   if(type==='combatReload')return [{key:'resultVariable',label:'Variable : action acceptée · facultatif',type:'text'}];
   const mode=type==='combatMelee'?'melee':type==='combatFire'?'firearm':'magic',p=defaultCombat(mode),keys=['damage','range','cooldown',...(mode==='firearm'?['magazineSize','initialAmmo','initialReserve','reloadDuration']:mode==='magic'?['windup','maxMana','initialMana','manaCost','manaRegen','projectileSpeed','blastRadius']:['windup','arc','staminaCost'])];

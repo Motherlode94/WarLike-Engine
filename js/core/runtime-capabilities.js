@@ -1,3 +1,4 @@
+import {inspectAi} from './ai-authoring.js';
 import {inspectCombat,inspectCombatDefense} from './combat-runtime.js';
 import {inspectPlatformMotion} from './physics-2d.js';
 import {inspectAnimationRig} from './skeletal-animation.js';
@@ -21,6 +22,7 @@ export function inspectRuntimeCompatibility(entities,{target='web',backend='web'
  const issues=[],add=(message,entityId=null)=>issues.push({severity:'error',message,entityId,target});
  if(target==='web'&&backend==='native')add('Ce projet utilise le runtime C# local. Choisis Play Web et remplace les composants natifs avant l’export Web.');
  for(const e of entities||[]){
+  if(e.ai&&e.ai.enabled!==false)for(const error of inspectAi(e.ai))add((e.name||'#'+e.id)+' · '+error,e.id);
   if(e.platformMotion&&e.platformMotion.enabled!==false)for(const error of inspectPlatformMotion(e.platformMotion,e,{mode:e.depth3d!=null||e.type==='mesh3d'?'3d':'2d'}))add((e.name||'#'+e.id)+' · '+error,e.id);
   // Extension manifests currently provide editable data, not a verified runtime adapter.
   // Fail explicitly rather than shipping apparently functional components with no behavior.

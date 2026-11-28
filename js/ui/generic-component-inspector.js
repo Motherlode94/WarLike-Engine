@@ -1,4 +1,4 @@
-import {inspectCombat,inspectCombatDefense} from '../core/combat-runtime.js';
+import {inspectCombat,inspectCombatDefense,defaultCombat} from '../core/combat-runtime.js';
 import {defaultInputActions,inspectInputActions,inputActionDefaults} from '../core/input-actions.js';
 // Fallback Inspector for registered data-driven Web components without a
 // dedicated editor. Never replace a custom inspector and never mutate in Play.
@@ -68,6 +68,7 @@ export function renderGenericComponents(root,entity){
   const fields=commonInspectorFields([view]);
   for(const path of fields){
    if(definition.id==='inputActions'&&path[0]==='customActions')continue;
+   if(definition.id==='combat'){const shared=['enabled','mode','inputEnabled','attackKey','attackAction','damage','range','cooldown'],specific=entity.combat.mode==='firearm'?['automatic','magazineSize','initialAmmo','initialReserve','reloadDuration','reloadKey','reloadAction']:entity.combat.mode==='magic'?['windup','spell','maxMana','initialMana','manaCost','manaRegen','projectileSpeed','blastRadius']:['windup','arc','staminaCost'];if(Object.hasOwn(defaultCombat(),path[0])&&![...shared,...specific].includes(path[0]))continue;}
    const value=inspectValue(view,path),missing=path.length===1&&!Object.hasOwn(data,path[0]);
    if(!['boolean','string','number'].includes(typeof value))continue;
    const row=document.createElement('div');row.className='property-row';

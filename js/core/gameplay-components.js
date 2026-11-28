@@ -1,4 +1,4 @@
-import {combatAttack,combatReload} from './combat-runtime.js';
+import {combatAttack,combatReload,usesCombatRuntime} from './combat-runtime.js';
 import {heroCenter} from './hero-movement.js';
 import {noteAnimatorAction} from './animator-graph.js';
 import {navBlockers,navLinks,routeThroughLinks} from './unity-misc-components.js';
@@ -51,10 +51,11 @@ export function updateAi(entities,player,dt,{mode}={}){
   if(rapier)e._aiVerticalVelocity3d=n(e._aiVerticalVelocity3d)-Math.max(0,n(ai.gravity,15))*frame;
   // A Blueprint target is authoritative; a missing/dead target must never
   // silently redirect attacks to the player. Null restores automatic targeting.
+  const behavior=ai.behavior||'autonomous',passive=['idle','patrol','follow'].includes(behavior)||ai.relation==='neutral';
   const explicit=e.aiTargetId!=null&&n(e.aiTargetId)>0;
   const valid=target=>target!==e&&activeBody3d(target)&&healthOf(target)>0&&isHostileTo(e,target,player);
   const previousTarget=entities.find(target=>target.id===ai._candidateId);
-  const candidate=explicit?entities.find(target=>target.id===n(e.aiTargetId)):
+  const candidate=passive?null:explicit?entities.find(target=>target.id===n(e.aiTargetId)):
    selectHostileTarget(e,entities,player,{mode,preferredId:ai.targetId})||
    (valid(previousTarget)&&(n(ai.memoryRemaining)>0||n(ai.searchRemaining)>0)?previousTarget:null);
   const target=valid(candidate)?candidate:null;
@@ -91,11 +92,20 @@ export function updateAi(entities,player,dt,{mode}={}){
   }
   ai.targetId=ai.detected||n(ai.memoryRemaining)>0||n(ai.searchRemaining)>0?target?.id??null:null;
   if(ai.state==='return'){tx=ai.homeX;ty=ai.homeY}
+  let followRemaining=Infinity;
+  if(behavior==='idle'){ai.state='idle';ai.targetId=null;tx=null;ty=null;}
+  if(behavior==='follow'){
+   const followed=entities.find(o=>o.id===ai.followTargetId&&o!==e&&activeBody3d(o)&&healthOf(o)>0);
+   followRemaining=followed?Math.max(0,Math.hypot(followed.x-e.x,followed.y-e.y)-Math.max(0,n(ai.stoppingDistance,48))):0;
+   const moving=followed&&followRemaining>0;
+   ai.state=moving?'follow':'idle';ai.targetId=null;tx=moving?followed.x:null;ty=moving?followed.y:null;
+  }
+  if(behavior==='guard'&&ai.state==='patrol'){ai.state='idle';tx=null;ty=null;}
   if(ai.state==='patrol'){
    const radius=Math.max(0,n(ai.patrolRadius,130)),phase=ai.clock*.65+n(e.id);
    tx=ai.homeX+Math.sin(phase)*radius;ty=ai.homeY+Math.cos(phase)*radius;
   }
-  const step=Math.min(2000,Math.max(0,n(ai.speed,75)))*frame;
+  const step=Math.min(Math.min(2000,Math.max(0,n(ai.speed,75)))*frame,followRemaining);
   if(tx!=null&&ty!=null&&ai.state!=='attack'){
    const obstacles=entities.filter(other=>isAiObstacle(other,e,target));
    if(ai.pathfinding!==false&&ai.state!=='patrol'){
@@ -138,7 +148,7 @@ export function updateAi(entities,player,dt,{mode}={}){
    if(contact.grounded||contact.ceiling)e._aiVerticalVelocity3d=0;
   }
   if(ai.state==='attack'&&target&&ai.cooldown===0&&activeBody3d(target)&&hasLineOfSight(e,target,entities,{mode})){
-   if(e.combat){const result=combatAttack(e,{entities,mode:mode||'3d',targetId:target.id,aim:heroCenter(target,mode||'3d')});if(!result.ok&&result.reason==='empty')combatReload(e,{entities,mode:mode||'3d'});}else{damage(target,n(ai.attackDamage,8));noteAnimatorAction(e,'attack',.4);ai.cooldown=Math.max(.1,n(ai.attackCooldown,1.2));}
+   if(e.combat){const result=combatAttack(e,{entities,mode:mode||'3d',targetId:target.id,aim:heroCenter(target,mode||'3d')});if(!result.ok&&result.reason==='empty')combatReload(e,{entities,mode:mode||'3d'});}else if(!usesCombatRuntime(e)){damage(target,n(ai.attackDamage,8));noteAnimatorAction(e,'attack',.4);ai.cooldown=Math.max(.1,n(ai.attackCooldown,1.2));}
   }
  }
 }

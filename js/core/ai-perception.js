@@ -12,7 +12,7 @@ const hasFaction=entity=>!!entity?.aiFaction||entity?.team!=null||!!entity?.thre
 export function sameFaction(a,b){return !!a&&!!b&&hasFaction(a)&&hasFaction(b)&&factionOf(a)===factionOf(b)}
 export function isHostileTo(actor,target,player=target){
  if(!actor||!target||actor===target||sameFaction(actor,target))return false;
- const relation=actor.threatIntel?.relation;
+ const relation=actor.ai?.relation??actor.threatIntel?.relation;
  if(target===player&&relation)return relation==='hostile'||relation==='suspicious';
  // Legacy enemies remain hostile to the player. NPC-vs-NPC combat requires
  // explicit factions or a Blueprint target and still protects same-faction actors.

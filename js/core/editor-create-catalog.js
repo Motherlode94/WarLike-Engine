@@ -13,7 +13,7 @@ import {defaultCollider2d,defaultRigidbody2d,defaultController2d} from './physic
 
 export const sceneCreateItems=[
  {group:'Essentiels',items:[['empty','GameObject vide'],['character','Personnage'],['main-camera','Main Camera'],['camera','Rig de caméra (pour joueur)']]},
- {group:'Objets 2D',items:[['camera-2d','Main Camera 2D'],['player-2d','Joueur 2D'],['sprite-2d','Sprite / Rectangle'],['platform-2d','Plateforme solide'],['trigger-2d','Zone Trigger 2D'],['physics-2d','Corps physique 2D'],['tilemap-2d','Tilemap 2D']]},
+ {group:'Objets 2D',items:[['camera-2d','Main Camera 2D'],['sprite-2d','Sprite / Rectangle'],['platform-2d','Plateforme solide'],['trigger-2d','Zone Trigger 2D'],['physics-2d','Corps physique 2D'],['tilemap-2d','Tilemap 2D']]},
  {group:'Objets 3D',items:[['cube','Cube'],['sphere','Sphère'],['cylinder','Cylindre'],['cone','Cône'],['plane','Plan / Sol'],['ramp','Rampe']]},
  {group:'Éclairage et audio',items:[['point-light','Point Light'],['spot-light','Spot Light'],['audio-source','Audio Source']]},
  {group:'Interface du jeu (uGUI)',items:[['canvas','Canvas'],['ui-panel','Panel'],['ui-text','Text'],['ui-button','Button']]},

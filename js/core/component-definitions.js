@@ -31,6 +31,7 @@ import {defaultAirplanePhysics,defaultHelicopterPhysics} from './aircraft-flight
 import {defaultAircraftSystems} from './aircraft-systems.js';
 import {defaultAircraftLandingGear} from './aircraft-landing-gear.js';
 import {registeredComponentChoices,registerComponentManifest} from './component-registry.js';
+import {standardComponentLabels as unityLabels,defaultPositionConstraint,defaultRotationConstraint,defaultScaleConstraint,defaultLookAtConstraint,defaultParentConstraint,defaultConstantForce,defaultConstantForce2d,defaultPlayableDirector} from './unity-standard-components.js';
 // The component browser adds the same data that the existing Web runtime reads.
 export const webComponentDefinitions=[
  {id:'spawnPoint',name:'Point d’apparition',category:'Scènes',description:'Point d’entrée natif 2D/3D : utiliser cet ID dans Changer de scène. Position, hauteur et orientation viennent du Transform.',create:()=>({enabled:true})},
@@ -80,6 +81,14 @@ export const webComponentDefinitions=[
  {id:'environmentProbe3d',name:'Zone de réflexion HDR 3D',category:'Rendu',description:'Zone locale de teinte et intensité du HDRI global (pas encore une capture de cubemap locale).',modes:['3d'],create:defaultEnvironmentProbe3d},
  {id:'grab3d',name:'Objet saisissable 3D',category:'Interactions',description:'G saisir/déposer, T lancer. Nécessite Rigidbody3D et Collider3D ; portée, distance tenue et vitesse du lancer.',modes:['3d'],create:defaultGrab3d},
  {id:'sequence',name:'Déclencheur · Blueprint',category:'Comportements',description:'Événement → conditions → instructions. Ouvrir le graphe dans Blueprint.',multiple:true,create:newSequence},
+ {id:'positionConstraint',name:'Position Constraint',category:'Constraints',description:'Unity · Constraints : suit la position d’une source (objet ou joueur) avec poids, décalage et axes contraints.',fieldLabels:unityLabels.positionConstraint,create:defaultPositionConstraint},
+ {id:'rotationConstraint',name:'Rotation Constraint',category:'Constraints',description:'Unity · Constraints : copie la rotation d’une source avec poids et décalage.',fieldLabels:unityLabels.rotationConstraint,create:defaultRotationConstraint},
+ {id:'scaleConstraint',name:'Scale Constraint',category:'Constraints',description:'Unity · Constraints : reproduit les changements de taille d’une source, centre conservé.',fieldLabels:unityLabels.scaleConstraint,create:defaultScaleConstraint},
+ {id:'lookAtConstraint',name:'Look At Constraint',category:'Constraints',description:'Unity · Constraints : oriente l’objet vers une cible (tourelle, caméra, PNJ), vitesse de rotation limitable.',fieldLabels:unityLabels.lookAtConstraint,create:defaultLookAtConstraint},
+ {id:'parentConstraint',name:'Parent Constraint',category:'Constraints',description:'Unity · Constraints : se déplace et tourne comme un enfant de la source, sans modifier la hiérarchie.',fieldLabels:unityLabels.parentConstraint,create:defaultParentConstraint},
+ {id:'constantForce',name:'Constant Force',category:'Physique',description:'Unity · Physics : force continue (monde et relative) appliquée au Rigidbody 3D dynamique à chaque frame.',modes:['3d'],fieldLabels:unityLabels.constantForce,create:defaultConstantForce},
+ {id:'constantForce2d',name:'Constant Force 2D',category:'Physique',description:'Unity · Physics 2D : force continue appliquée au Rigidbody 2D dynamique ; Y positif pousse vers le haut.',modes:['2d'],fieldLabels:unityLabels.constantForce2d,create:defaultConstantForce2d},
+ {id:'playableDirector',name:'Playable Director · Timeline',category:'Playables',description:'Unity · Playables : timeline avec piste de signaux (déclenche les Blueprints « À la réception d’un signal ») et piste d’activation d’objets.',fieldLabels:unityLabels.playableDirector,fieldOptions:{wrapMode:[['hold','Hold · reste sur la dernière image'],['loop','Loop · boucle'],['none','None · revient au début']]},create:defaultPlayableDirector},
  {id:'horrorSettings',name:'Survival Horror · Joueur',category:'Survie',description:'Activation persistante du mode horreur, lampe et batterie initiale. Même exécution en Play et dans le jeu Web.',create:defaultHorrorSettings},
  {id:'horrorAiConfig',name:'IA · Survival Horror',category:'Intelligence artificielle',description:'Vision, audition, poursuite et recherche.',create:()=>({enabled:true,visionRange:230,hearingRange:220,chaseSpeed:75,searchSpeed:33,memorySeconds:5})},
  {id:'horrorHideConfig',name:'Cachette',category:'Interactions',description:'Cachette utilisable par le joueur.',create:()=>({enabled:true,radius:90})},
@@ -95,12 +104,12 @@ export function inspectorComponentGroup(id){return inspectorCoreComponentIds.has
 export const componentDependencies=Object.freeze({
  // Rigidbody 2D may legitimately run without a Collider 2D.
  collider2d:['joint2d','effector2d'],
- rigidbody2d:['joint2d'],
+ rigidbody2d:['joint2d','constantForce2d'],
  collider3d:['rigidbody3d','joint3d','controller3d','groundVehiclePhysics','aircraftPhysics'],
  aircraftPhysics:['aircraftSystems','aircraftLandingGear'],
  aircraftSystems:['aircraftLandingGear'],
  vehicleController:['groundVehiclePhysics'],
- rigidbody3d:['joint3d','groundVehiclePhysics','aircraftPhysics']
+ rigidbody3d:['joint3d','groundVehiclePhysics','aircraftPhysics','constantForce']
 });
 export function componentRemovalBlockers(object,id){
  return (Object.hasOwn(componentDependencies,id)?componentDependencies[id]:[]).filter(dependent=>object?.[dependent]!=null);
@@ -141,6 +150,7 @@ export function addObjectComponent(object,id,mode){
   object.rigidbody3d.mass=object.groundVehiclePhysics.mass;
   object.vehicleController??=defaultVehicleController();
  }
+ if(id==='constantForce'){object.collider3d??=defaultCollider3d();object.collision3d=true;object.rigidbody3d??={...defaultRigidbody3d(),lockRotations:false}}if(id==='constantForce2d'){object.collider2d??=defaultCollider2d();object.collision2d=true;object.rigidbody2d??=defaultRigidbody2d()}
  if(id==='collider3d')object.collision3d=true;if(['rigidbody2d','joint2d'].includes(id)){object.collider2d??=defaultCollider2d();object.collision2d=true;}if(id==='joint2d')object.rigidbody2d??=defaultRigidbody2d();if(id==='effector2d'){object.collider2d??={...defaultCollider2d(),isTrigger:true};object.collision2d=true;}return true;
 }
 // Reusable authoring kits assemble native components; existing settings are retained.

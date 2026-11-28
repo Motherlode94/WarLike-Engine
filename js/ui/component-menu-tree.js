@@ -19,6 +19,7 @@ const overrides={
  animatorGraph:['Animation','Animator'],spriteAnimation2d:['Animation','2D'],
  audio:['Audio','Sources'],
  joint3d:['Physics','Joints'],joint2d:['Physics 2D','Joints'],
+ constantForce:['Physics','Forces'],constantForce2d:['Physics 2D','Forces'],
  effector2d:['Physics 2D','Effectors'],collider2d:['Physics 2D','Colliders'],
  rigidbody2d:['Physics 2D','Rigidbodies'],
  collider3d:['Physics','Colliders'],rigidbody3d:['Physics','Rigidbodies'],

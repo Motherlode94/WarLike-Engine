@@ -9053,6 +9053,7 @@
     "js/core/tilemap-2d.js",
     "js/core/ui-canvas-layout.js",
     "js/core/ui-game-overlay.js",
+    "js/core/unity-standard-components.js",
     "js/core/unitypackage.js",
     "js/core/vehicle-3d.js",
     "js/core/vehicle-articulation.js",

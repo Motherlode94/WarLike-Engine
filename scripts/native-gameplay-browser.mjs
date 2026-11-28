@@ -15,6 +15,13 @@ export function nativeFixture(mode){
  return {entities:[...(mode==='3d'?createCleanStarterScene3d():[]),p,{id:9000,name:'HUD',type:'object',x:0,y:0,w:1,h:1,visible:false,collision3d:false,uiCanvas:defaultUiCanvas()}],camera:{x:0,y:0,zoom:1},mode,project:{...freshGameProject(),id:'native-acceptance-'+mode}};
 }
 export function uiNode(id,text,signal='',y=70){return {id,name:text,type:'object',x:0,y:0,w:1,h:1,parentId:9000,visible:false,collision3d:false,uiRect:{...defaultUiRect(),anchorMin:[0,1],anchorMax:[0,1],pivot:[0,1],anchoredPosition:[20,-y],sizeDelta:[250,55]},uiElement:{...defaultUiElement(),kind:signal?'button':'text',text,eventName:signal}};}
+async function waitNativeStartup(page){
+ for(let attempt=0;attempt<6;attempt++){
+  await page.waitForFunction(()=>{const state=window.__nativeState;if(!state)return false;const scripts=state.entities.filter(e=>e.enabled!==false).flatMap(e=>[...(e.warScripts||[]),...(e.webScripts||[])]).filter(c=>c.enabled!==false);return state.playing&&scripts.every(c=>c.runtime?.started)||document.querySelector('#scriptTrustAllow')?.getClientRects().length;});
+  if(await page.locator('#scriptTrustAllow').isVisible()){await page.locator('#scriptTrustAllow').click();continue;}return;
+ }
+ throw Error('Le démarrage des scripts n’a pas abouti après autorisation.');
+}
 export async function runNativeAcceptance(name,makeFixture,verify){
  const root=path.resolve(import.meta.dirname,'..'),out=path.join(root,'.validation-tools','native-'+name);await mkdir(out,{recursive:true});
  const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.wasm':'application/wasm','.svg':'image/svg+xml','.glb':'model/gltf-binary','.png':'image/png','.webp':'image/webp'};
@@ -27,8 +34,8 @@ export async function runNativeAcceptance(name,makeFixture,verify){
    const fixture=makeFixture(mode),origin=await serve(root);page=await browser.newPage({viewport:{width:1440,height:900}});page.setDefaultTimeout(20000);page.on('pageerror',e=>report.errors.push(e.message));
    await page.goto(origin);await page.locator('#hubOverlay').waitFor({state:'visible'});
    await page.evaluate(async fixture=>{const [{createProject},{state,notify},{gameProject}]=await Promise.all([import('/js/core/project-hub.js'),import('/js/core/state.js'),import('/js/core/game-project.js')]);createProject('Acceptation native',fixture.mode);state.entities=structuredClone(fixture.entities);state.nextId=10000;state.selected=[];Object.assign(gameProject,fixture.project);window.__nativeState=state;notify()},fixture);
-   await page.locator('#hubClose').click();const before=await page.evaluate(()=>JSON.parse(JSON.stringify(window.__nativeState.entities)));
-   await page.locator('#play').click();await page.waitForFunction(()=>window.__nativeState.playing);
+   await page.locator('#hubClose').click();await verify.beforePlay?.(page,mode,false);const before=await page.evaluate(()=>JSON.parse(JSON.stringify(window.__nativeState.entities)));fixture.entities=structuredClone(before);
+   await page.locator('#play').click();await waitNativeStartup(page);
    await verify(page,mode,false);await page.screenshot({path:path.join(out,mode+'-play.png')});
    await page.locator('#play').click();await page.waitForFunction(()=>!window.__nativeState.playing);assert.deepEqual(await page.evaluate(()=>JSON.parse(JSON.stringify(window.__nativeState.entities))),before,'Stop restores authored data');
    await page.evaluate(async()=>{const {saveProject}=await import('/js/core/project-hub.js');if(!saveProject())throw Error('Save failed')});
@@ -39,11 +46,11 @@ export async function runNativeAcceptance(name,makeFixture,verify){
    while(view.getUint32(at,true)===0x04034b50){const size=view.getUint32(at+18,true),len=view.getUint16(at+26,true),extra=view.getUint16(at+28,true),file=new TextDecoder().decode(new Uint8Array(data,at+30,len)),start=at+30+len+extra;assert(!file.includes('..'));const target=path.join(base,file);await mkdir(path.dirname(target),{recursive:true});await writeFile(target,new Uint8Array(data,start,size));at=start+size;}
    const exportedOrigin=await serve(base);page=await browser.newPage({viewport:{width:1280,height:800}});page.setDefaultTimeout(20000);page.on('pageerror',e=>report.errors.push(e.message));
    await page.route('**/*',route=>{const url=new URL(route.request().url());return url.origin===exportedOrigin||['data:','blob:'].includes(url.protocol)?route.continue():route.abort()});
-   await page.goto(exportedOrigin);await page.getByRole('button',{name:'Jouer',exact:true}).click();
-   await page.evaluate(async()=>window.__nativeState=(await import('/js/core/state.js')).state);await page.waitForFunction(()=>window.__nativeState.playing);
+   await page.goto(exportedOrigin);await verify.beforePlay?.(page,mode,true);await page.getByRole('button',{name:'Jouer',exact:true}).click();
+   await page.evaluate(async()=>window.__nativeState=(await import('/js/core/state.js')).state);await waitNativeStartup(page);
    await verify(page,mode,true);await page.screenshot({path:path.join(out,mode+'-export.png')});report.checks.push(mode+': isolated Web export without external requests');await page.close();await closeServer();
   }
   assert.deepEqual(report.errors,[]);report.status='PASS';console.log(JSON.stringify(report,null,2));
- }catch(error){report.error=error.message;await page?.screenshot({path:path.join(out,'failure.png')}).catch(()=>{});throw error}
+ }catch(error){report.error=error.message;report.debug=await page?.evaluate(async()=>({keys:[...((await import('/js/core/state.js')).state.keys)],pressed:[...((await import('/js/core/state.js')).state.keyPresses)],globals:(await import('/js/core/logic-sequences.js')).sequenceRuntime.globals,runtime:(await import('/js/core/runtime-session.js')).runtimeSession,scripts:(await import('/js/core/state.js')).state.entities.flatMap(e=>[...(e.warScripts||[]),...(e.webScripts||[])].map(s=>({id:s.scriptId,runtime:s.runtime})))})).catch(()=>null);console.error(JSON.stringify(report.debug));await page?.screenshot({path:path.join(out,'failure.png')}).catch(()=>{});throw error}
  finally{await writeFile(path.join(out,'report.json'),JSON.stringify(report,null,2));await browser?.close();if(server?.listening)await closeServer()}
 }

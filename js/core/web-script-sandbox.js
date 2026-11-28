@@ -1,6 +1,6 @@
 import {scriptWorkerMain} from './web-script-worker.js';
 import {authorizeScripts} from './script-trust.js';
-import {createScriptApi} from './war-script-runtime.js';
+import {createScriptApi,scriptActionStates} from './war-script-runtime.js';
 
 const scalars=['x','y','elevation3d','rotation','rotationX3d','rotationY3d','rotationZ3d','hp','lightIntensity','enabled','visible','lightEnabled'];
 const forbidden=new Set(['__proto__','constructor','prototype']);
@@ -70,7 +70,7 @@ export class IsolatedWebScripts{
   this.iframe.onload=()=>this.iframe?.contentWindow.postMessage('('+scriptWorkerMain.toString()+')()','*',[channel.port2]);document.body.append(this.iframe);
   try{await ready;if(generation!==this.generation)return;const payload=this.snapshot();payload.scripts=entries.map((e,index)=>({index,entityIndex:e.entityIndex,source:e.source,enabled:e.component.enabled!==false,values:e.component.values||{},fields:e.component.runtime?.fields||{},started:e.component.runtime?.started===true,awakened:e.component.runtime?.awakened===true}));const result=await this.request('prepare',payload,5000);if(generation===this.generation){this.apply(result);this.active=true}}catch(error){this.stop();throw error}
  }
- snapshot(dt=0){return {mode:this.ctx.mode,dt,entities:this.ctx.entities.map(entitySnapshot),globals:structuredClone(boundedScriptData(this.ctx.globals||{},16384)),keys:[...(this.ctx.keys||[])],pressedKeys:[...(this.ctx.pressedKeys||[])],enabled:this.entries.map(e=>this.ctx.entities.includes(e.entity)&&e.entity.webScripts?.includes(e.component)?{enabled:e.component.enabled!==false}:null)}}
+ snapshot(dt=0){return {actionStates:boundedScriptData(Object.fromEntries(this.entries.map(e=>[e.entity.id,scriptActionStates(e.entity,this.ctx)]))),mode:this.ctx.mode,dt,entities:this.ctx.entities.map(entitySnapshot),globals:structuredClone(boundedScriptData(this.ctx.globals||{},16384)),keys:[...(this.ctx.keys||[])],pressedKeys:[...(this.ctx.pressedKeys||[])],enabled:this.entries.map(e=>this.ctx.entities.includes(e.entity)&&e.entity.webScripts?.includes(e.component)?{enabled:e.component.enabled!==false}:null)}}
  request(type,payload,timeout=2000){if(this.pending)return Promise.reject(Error('Une image JS/TS est déjà en cours.'));return new Promise((resolve,reject)=>{const id=++this.sequence,timer=setTimeout(()=>{this.pending=null;reject(Error('Délai JS/TS dépassé : Worker arrêté.'))},timeout);this.pending={id,resolve,reject,timer};this.port.postMessage({id,type,payload})})}
  apply(reply){
   validateScriptReply(reply,this.entries);
@@ -81,7 +81,7 @@ export class IsolatedWebScripts{
   if(!this.active)return null;this.ctx=ctx;
   if(this.held){if(!canApply())return null;const ready=this.held;this.held=null;this.dt=ready.dt;this.apply(ready.reply);if(ready.type===type)return {dt:ready.dt,reused:true}}
   this.dt=Math.min(.1,Math.max(0,Number(dt)||0));const generation=this.generation;
-  try{const reply=await this.request(type,this.snapshot(this.dt));if(generation!==this.generation)return null;validateScriptReply(reply,this.entries);if(!canApply()){this.held={type,dt:this.dt,reply};return null}this.apply(reply);return {dt:this.dt,reused:false}}
+  try{const reply=await this.request(type,this.snapshot(this.dt));if(generation!==this.generation)return null;validateScriptReply(reply,this.entries);if(!canApply()){this.held={type,dt:this.dt,reply,input:{keys:new Set(this.ctx.keys||[]),pressedKeys:new Set(this.ctx.pressedKeys||[]),previousKeys:new Set(this.ctx.previousKeys||[])}};return null}this.apply(reply);return {dt:this.dt,reused:false}}
   catch(error){if(generation===this.generation){this.fail(error);throw error}if(this.failure)throw this.failure;return null}
  }
 

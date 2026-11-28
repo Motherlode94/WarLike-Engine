@@ -35,8 +35,9 @@ const canExitAt=(entities,car,player,pose)=>{
 };
 export function updateDriving3d(entities,player,keys,dt,{pressedKeys=new Set()}={}){
  const inputVehicle=currentVehicle3d(entities);
- keys=resolveInputKeys(inputVehicle||player,keys,{context:inputVehicle?'vehicle':'player'});
- pressedKeys=resolveInputKeys(inputVehicle||player,pressedKeys,{context:inputVehicle?'vehicle':'player'});
+ const inputOwner=inputVehicle?.inputActions?inputVehicle:player;
+ keys=resolveInputKeys(inputOwner,keys,{context:inputVehicle?'vehicle':'player'});
+ pressedKeys=resolveInputKeys(inputOwner,pressedKeys,{context:inputVehicle?'vehicle':'player'});
  const step=Math.min(.1,Math.max(0,Number(dt)||0));
  driving3d.impact=Math.max(0,driving3d.impact-step);
  const enter=keys.has('e')||pressedKeys.has('e');

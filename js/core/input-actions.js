@@ -61,6 +61,21 @@ export function inputActionState(owner,action,current,previous){
  return {held,pressed:held&&!wasHeld,released:!held&&wasHeld};
 }
 
+// Authored actions take priority over legacy global I/J menu shortcuts.
+export function authoredInputKey(owner,key){
+ const config=owner?.inputActions;if(!config||config.enabled===false||inspectInputActions(config).length)return false;
+ return [...Object.keys(inputActionDefaults),...Object.keys(config.customActions||{})].some(name=>inputActionPressed(owner,name,[String(key).toLowerCase()]));
+}
+export function inputActionHint(owner,action){
+ const config=owner?.inputActions,valid=config&&config.enabled!==false&&!inspectInputActions(config).length;
+ const key=parseKeys(valid?bindingFor(config,action):inputActionDefaults[action])[0];
+ if(!key)return '—';
+ const labels={space:'Espace',shift:'Maj',control:'Ctrl',alt:'Alt',enter:'Entrée',escape:'Échap',arrowup:'↑',arrowdown:'↓',arrowleft:'←',arrowright:'→'};
+ const pad=key.match(/^gamepad([0-3]):(button([0-9]+)|axis([0-3])(negative|positive))$/);
+ if(pad)return 'Manette '+(Number(pad[1])+1)+' · '+(pad[3]!=null?'bouton '+(Number(pad[3])+1):'axe '+(Number(pad[4])+1)+(pad[5]==='negative'?'−':'+'));
+ return labels[key]||key.toUpperCase();
+}
+
 // Presets are ordinary Input Actions components: editable and serialized with actors.
 export const gameInputProfiles=Object.freeze({
  azerty:Object.freeze({forward:'z,arrowup',backward:'s,arrowdown',left:'q,arrowleft',right:'d,arrowright'}),

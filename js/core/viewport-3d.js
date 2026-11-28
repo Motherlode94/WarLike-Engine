@@ -1,3 +1,4 @@
+import {inputActionHint} from './input-actions.js';
 import {runtimeProfiler,profileStart,profileScope,profileDraw,createGpuProfiler} from './runtime-profiler.js';
 import {createEditorPlayCamera} from './editor-play-camera.js';
 import {cacheAnimationGeometry,skeletalClips,sampleEntityRigPose,hasSkeletalPreview,skeletalFrame} from './skeletal-animation.js';
@@ -1015,8 +1016,8 @@ export function init3d(canvas,host,buttons){
    const player=playableActor(state.entities);
    const nearby=!car&&player?state.entities.filter(isDriveable3d).map(o=>({o,d:Math.hypot((o.x+(o.w||32)/2)-(player.x+(player.w||32)/2),(o.y+(o.depth3d||o.h||32)/2)-(player.y+(player.depth3d||player.h||32)/2))})).sort((a,b)=>a.d-b.d)[0]:null;
    vehicleHud.hidden=!state.playing||(!car&&!(nearby&&nearby.d<Math.max(150,(nearby.o.w||64)*.85)));
-   if(car)vehicleHud.textContent=car.aircraftPhysics?.enabled?car.name+' · W/Z gaz ou collectif · S réduire · Flèches/IJKL tangage/roulis · A/D lacet · V caméra · E sortie au sol':car.name+' · '+Math.round(Math.abs(driving3d.speed)*.36)+' km/h · Rapport '+(car.vehicleSystems?.transmission?.gear??1)+' · ZQSD conduire · E sortir · Espace frein à main'+(car.vehicleWeapon?.enabled?' · F tirer':'');
-   else if(nearby)vehicleHud.textContent='E — Entrer dans '+nearby.o.name;
+   if(car)vehicleHud.textContent=car.aircraftPhysics?.enabled?car.name+' · W/Z gaz ou collectif · S réduire · Flèches/IJKL tangage/roulis · A/D lacet · V caméra · E sortie au sol':car.name+' · '+Math.round(Math.abs(driving3d.speed)*.36)+' km/h · Rapport '+(car.vehicleSystems?.transmission?.gear??1)+' · '+inputActionHint(car.inputActions?car:player,'forward')+'/'+inputActionHint(car.inputActions?car:player,'backward')+' conduire · '+inputActionHint(car.inputActions?car:player,'interact')+' sortir · '+inputActionHint(car.inputActions?car:player,'handbrake')+' frein à main'+(car.vehicleWeapon?.enabled?' · F tirer':'');
+   else if(nearby)vehicleHud.textContent=inputActionHint(player,'interact')+' — Entrer dans '+nearby.o.name;
   }
   // No intrusive fixed center reticle; weapon aim is controlled by the camera.
   const horrorHud=document.getElementById('horror3dHud');

@@ -40,7 +40,8 @@ try{
    return {components,preview:visible(preview),options:visible(options),notice:rect(document.querySelector('.warlike-update-notice')),inspector:rect(props),
     transform:rect(transform),header:rect(props?.querySelector('.inspector-object')),titleOverflow:title?title.scrollWidth-title.clientWidth:0,
     pager:rect(document.querySelector('.free-asset-pager')),footer:rect(document.querySelector('.warlike-status-footer')),workspace:rect(document.querySelector('.workspace')),
-    tilemap:visible(tilemap)?rect(tilemap):null,viewport:rect(viewport),orientation:visible(document.getElementById('sceneOrientationGizmo')),step:!!document.getElementById('editorStep')};
+    tilemap:visible(tilemap)?rect(tilemap):null,viewport:rect(viewport),orientation:visible(document.getElementById('sceneOrientationGizmo')),step:!!document.getElementById('editorStep'),
+    toggles:['sceneGizmosToggle','sceneGridToggle'].every(id=>visible(document.getElementById(id))),rows:[...(props?.querySelectorAll('.inspector-vector-row')||[])].map(r=>Math.round(r.getBoundingClientRect().height))};
   });
   check(mode+': Inspector lists components',layout.components.length>0,JSON.stringify(layout.components.length));
   for(const c of layout.components)check(mode+': component "'+c.name+'" not crushed',c.height>=Math.max(24,c.summary-1),'height '+c.height.toFixed(1)+', header '+c.summary.toFixed(1));
@@ -53,6 +54,8 @@ try{
   check(mode+': no Tilemap bar over the Scene view',!layout.tilemap||overlap(layout.tilemap,layout.viewport)<1);
   check(mode+': Step button present',layout.step);
   check(mode+': orientation gizmo only in 3D',layout.orientation===(mode==='3d'));
+  check(mode+': Gizmos and Grille toggles available',layout.toggles);
+  check(mode+': Transform rows share one height (Unity row layout)',layout.rows.length>=3&&Math.max(...layout.rows)-Math.min(...layout.rows)<=2,'rows '+layout.rows.join(','));
   check(mode+': update notice does not cover the Inspector',overlap(layout.notice,layout.inspector)<1,'overlap '+overlap(layout.notice,layout.inspector).toFixed(0)+' px²');
   await page.screenshot({path:path.join(output,'editor-'+mode+'.png')});
   // Blueprint: a new node never lands on an existing one.

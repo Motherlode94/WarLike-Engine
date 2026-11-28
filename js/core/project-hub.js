@@ -34,7 +34,9 @@ export function setHubAccent(value,{persist=true}={}){
 
 const defaults2d=()=>[{id:1,name:'Main Camera 2D',type:'object',x:0,y:0,w:32,h:32,visible:false,collision3d:false,camera2d:{enabled:true,priority:0,mode:'free',targetId:0,zoom:1,followSharpness:9,offsetX:0,offsetY:0,pixelPerfect:false}}];
 const defaults3d=()=>createCleanStarterScene3d();
-const entry=entities=>({entities,selected:entities.length===3&&entities[0]?.name==='Main Camera'?[]:entities.length?[entities[0].id]:[],nextId:Math.max(1,...entities.map(e=>e.id+1)),camera:{x:0,y:0,zoom:1}});
+// New projects only: like Unity, the 2D view opens with the scene origin (Main Camera 2D) near its centre
+// instead of at the top-left corner. Existing projects keep their saved editor view.
+const entry=entities=>({entities,selected:entities.length===3&&entities[0]?.name==='Main Camera'?[]:entities.length?[entities[0].id]:[],nextId:Math.max(1,...entities.map(e=>e.id+1)),camera:entities.some(e=>e.camera2d)?{x:440,y:280,zoom:1}:{x:0,y:0,zoom:1}});
 const safeRead=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}};
 const indexed=()=>safeRead(INDEX,[]).filter(p=>p&&typeof p.id==='string');
 const uniqueId=()=>Date.now().toString(36)+'-'+Math.floor(Math.random()*1e8).toString(36);

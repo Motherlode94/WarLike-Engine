@@ -3,6 +3,7 @@
 import {view3d} from '../core/viewport-3d.js';
 import {workspace} from '../core/workspaces.js';
 import {state} from '../core/state.js';
+import {toolsState} from '../core/view-options.js';
 
 const PREF_GIZMOS='warlike.sceneView.gizmos.v1',PREF_GRID='warlike.sceneView.grid.v1';
 const readPref=(key,fallback)=>{try{const v=localStorage.getItem(key);return v===null?fallback:v==='true'}catch{return fallback}};
@@ -35,8 +36,11 @@ export function initSceneViewToolbar(){
   let on=readPref(key,true);const sync=()=>{button.setAttribute('aria-pressed',String(on));apply(on)};
   button.onclick=()=>{on=!on;writePref(key,on);sync()};sync();return button;
  };
- const gizmos=toggle('sceneGizmosToggle','Gizmos','Afficher les icônes, le cadre et l’aperçu des caméras dans la vue Scène (les poignées de transformation restent)',PREF_GIZMOS,on=>document.body.classList.toggle('scene-gizmos-hidden',!on));
- const grid=toggle('sceneGridToggle','Grille','Afficher la grille de la vue Scène 3D',PREF_GRID,on=>{view3d.showGrid=on});
+ const gizmos=toggle('sceneGizmosToggle','Gizmos','Afficher les icônes et le cadre des caméras dans la vue Scène (les poignées de transformation restent)',PREF_GIZMOS,on=>{document.body.classList.toggle('scene-gizmos-hidden',!on);toolsState.gizmos=on});
+ const gridBox=document.getElementById('gridEnabled');
+ const grid=toggle('sceneGridToggle','Grille','Afficher la grille de la vue Scène',PREF_GRID,on=>{view3d.showGrid=on;toolsState.grid=on;if(gridBox)gridBox.checked=on});
+ // The older checkbox in the Affichage menu stays in sync with the button.
+ gridBox?.addEventListener('change',()=>{if(grid.getAttribute('aria-pressed')!==String(gridBox.checked))grid.click()});
  const menu=actions.querySelector('.reference-scene-menu');actions.insertBefore(gizmos,menu||null);actions.insertBefore(grid,menu||null);
 
  // Orientation gizmo, top right under the Placement menu.
@@ -55,8 +59,6 @@ export function initSceneViewToolbar(){
  let last='';
  const frame=()=>{
   const visible=workspace.mode==='3d'&&!state.playing;host.hidden=!visible;
-  // Gizmos / Grille act on the 3D Scene view only.
-  gizmos.hidden=grid.hidden=workspace.mode!=='3d';
   if(visible){
    const key=view3d.yaw.toFixed(3)+','+view3d.pitch.toFixed(3);
    if(key!==last){

@@ -433,7 +433,11 @@ component(root,'Transform',body=>{
   row.append(group);body.append(row);
  };
  vector('Position',workspace.mode==='3d'?[['X','x'],['Y','elevation3d'],['Z','y']]:[['X','x'],['Y','y']]);
- if(workspace.mode==='3d')vector('Rotation',[['X','rotationX3d'],['Y','rotation'],['Z','rotationZ3d']]);else field(body,o,'rotation','Rotation (°)');
+ if(workspace.mode==='3d')vector('Rotation',[['X','rotationX3d'],['Y','rotation'],['Z','rotationZ3d']]);else{
+  // 2D: Unity shows the rotation around Z on the same row layout as Position.
+  vector('Rotation',[['Z','rotation']]);const row=body.lastElementChild;
+  if(animationFields.includes('rotation')){const k=document.createElement('button');k.type='button';k.className='inspector-key-button';k.textContent='◆';k.title='Insérer une image clé dans le clip actif';k.setAttribute('aria-label','Image clé Rotation');k.disabled=state.playing;k.onclick=()=>insertInspectorAnimationKey(o,'rotation');row.querySelector('.inspector-vector-fields').append(k)}
+ }
  vector('Dimensions',workspace.mode==='3d'?[['X','w'],['Y','h'],['Z','depth3d']]:[['X','w'],['Y','h']]);
 });
 // Unity-style Inspector: component properties first, optional gameplay templates in one closed drawer.

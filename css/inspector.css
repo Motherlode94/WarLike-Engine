@@ -155,3 +155,4 @@ body.reference-engine:not(.hub-open) #properties .inspector-component-actions{
 .scene-view-toggle{min-height:22px;padding:2px 8px;font-size:11px;border:1px solid #455363;border-radius:4px;background:#2a313b;color:#c9d2de;cursor:pointer}
 .scene-view-toggle[aria-pressed=true]{background:#3a4a5c;color:#fff;border-color:#6d87a3}
 body.scene-gizmos-hidden [data-scene-camera-frustum]{display:none}
+#properties .inspector-vector-fields>.inspector-key-button{flex:0 0 24px;min-height:22px;padding:0;margin:0;align-self:center}

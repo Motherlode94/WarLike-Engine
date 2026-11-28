@@ -124,3 +124,13 @@ test('Hub recovers an earlier valid scene when the latest project snapshot is co
  assert.match(state.demoGuide,/sauvegarde de secours/i);
  assert.equal(elements.get(key),'{malformed','Recovery must not overwrite the evidence');
 });
+
+test('a new 2D project opens with the scene origin near the view centre; saved views are kept',async()=>{
+ const {createProject,openProject}=await import('../js/core/project-hub.js');state.playing=false;
+ const id=createProject('Vue 2D centrée','2d');if(workspace.mode!=='2d')switchWorkspace('2d');
+ assert.ok(state.camera.x>0&&state.camera.y>0,'origin moved away from the top-left corner: '+JSON.stringify(state.camera));
+ // An older project keeps exactly the editor view it was saved with.
+ state.camera={x:0,y:0,zoom:1.5};const {saveProject}=await import('../js/core/project-hub.js');saveProject?.();
+ openProject(id);if(workspace.mode!=='2d')switchWorkspace('2d');
+ assert.deepEqual(state.camera,{x:0,y:0,zoom:1.5});
+});

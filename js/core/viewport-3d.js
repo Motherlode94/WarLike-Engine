@@ -34,6 +34,8 @@ import {tickFxRuntime,emitFx} from './fx-runtime.js';
 import {isTypingTarget} from './editor-clipboard.js';
 import {sampleRigPose,deformGlbParts,animationClipForState} from './gltf-animation.js';
 import {cameraObstacleForEntity,cameraRigFor,cameraTargetFor,resolveCameraBoom,cameraPose,cameraDamping,cameraHandoffStep} from './play-camera.js';
+import {createEffectRenderer3d} from './effect-renderers.js';
+import {lodCulled,billboardRotation} from './unity-misc-components.js';
 import {activeSceneCamera,sceneCameraView,cameraMovementYaw,renderingCameras3d,viewportPixels3d,isFullViewport3d,subtractRect} from './scene-camera-3d.js';
 import {CameraTransition3d} from './camera-transition-3d.js';
 import {gameIsRunning,gameSession,setGamePhase} from './game-session.js';
@@ -627,6 +629,8 @@ export function init3d(canvas,host,buttons){
  document.addEventListener('warlike:change',syncProjectView);
  syncProjectView();
  const fxRenderer=createFxRenderer3d(gl);view3d.fxStats=fxRenderer.stats;
+ // Line / Trail Renderer ribbons and Lens Flares (Unity Effects).
+ const effectRenderer=createEffectRenderer3d(gl);
  const cameraTransition=new CameraTransition3d();
  let transitionPose=null;
  const currentSceneCameraPose=()=>transitionPose||sceneCameraView(activeSceneCamera(state.entities),state.entities,{yaw:view3d.yaw,pitch:view3d.pitch});
@@ -1077,7 +1081,7 @@ export function init3d(canvas,host,buttons){
   if(liveOutput&&!isFullViewport3d(liveOutput.rect)){gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)}
   clearCameraAreaWith(gl,liveOutput,mainRect,mainRect,solar,true);if(!liveOutput||isFullViewport3d(liveOutput.rect))gl.disable(gl.SCISSOR_TEST);
   if(state.playing&&!activeSceneCamera(state.entities)&&!isFps()&&!companyController(state.entities)){const actor=currentVehicle3d(state.entities)||playableActor(state.entities),rig=cameraRigFor(actor,!!currentVehicle3d(state.entities)),desired=sceneCamera3d(view3d.target,view3d.yaw,view3d.pitch,view3d.radius);boomDistance=rig.collision?resolveCameraBoom(view3d.target,desired.eye,state.entities.filter(o=>o!==actor&&solidBody3d(o)).map(cameraObstacleForEntity),{previousDistance:boomDistance,dt:cameraFrame}).distance:view3d.radius}
-  gl.useProgram(program);gl.uniform1i(u.shadowPass,0);gl.uniform1i(u.shadowEnabled,0);let cam=camera();updateBattlefieldHud(state,{camera:cam,width:w,height:h,project:project3d});updateCompanyMarkers({camera:cam,width:w,height:h,project:project3d});
+  gl.useProgram(program);gl.uniform1i(u.shadowPass,0);gl.uniform1i(u.shadowEnabled,0);let cam=camera();view3d.lastCamera=cam;view3d.lastViewport={width:w,height:h};updateBattlefieldHud(state,{camera:cam,width:w,height:h,project:project3d});updateCompanyMarkers({camera:cam,width:w,height:h,project:project3d});
   gl.uniform3fv(u.flashPos,cam.eye);gl.uniform3fv(u.flashDir,cam.forward);
   gl.uniform1f(u.flashPower,state.playing&&horror.enabled&&horror.flashlight&&horror.battery>0?3.1:0);
   gl.uniform3fv(u.eye,cam.eye);gl.uniform3fv(u.forward,cam.forward);gl.uniform3fv(u.right,cam.right);gl.uniform3fv(u.up,cam.up);gl.uniform1f(u.aspect,mainRect.width/Math.max(1,mainRect.height));
@@ -1136,6 +1140,9 @@ export function init3d(canvas,host,buttons){
   };
   bind(cubes);
   for(const o of objects){
+   // Unity LOD Group (culled below its screen height) and Billboard (faces the camera) in Play.
+   if(state.playing&&o.lodGroup&&lodCulled(o,cam,h))continue;
+   if(state.playing&&o.billboard&&o.billboard.enabled!==false)o.rotation=billboardRotation(o,cam);
    const b=o.roadSpline?{x:0,y:0,z:0,w:1,h:1,d:1}:objectBounds3d(o),color=assetColor(o),asset=getAsset(o.assetId),category=asset?.category;
    const angle=(o.rotation||0)*Math.PI/180;
    if(o.roadJunction3d&&validRoadJunction(o.roadJunction3d)){
@@ -1459,6 +1466,7 @@ export function init3d(canvas,host,buttons){
   gl.depthMask(true);gl.disable(gl.BLEND);
   if(!state.playing)tickFxRuntime(state.entities.filter(o=>o.fxEmitter?.preview),dt,'3d');
   fxRenderer.draw(cam,w,h,state.playing?state.entities:[],[mainRect.width,mainRect.height]);
+  effectRenderer.draw(cam,state.entities,[mainRect.width,mainRect.height],{dt,project:project3d});
   if(!state.playing){gl.useProgram(program);bind(outline);for(const o of objects.filter(o=>state.selected.includes(o.id))){const b=objectBounds3d(o);model([b.x,b.y,b.z],[b.w*1.03,b.h*1.03,b.d*1.03],[.32,1,.8,1],(o.rotation||0)*Math.PI/180,o);profileDraw(outline.count,'lines');gl.drawArrays(gl.LINES,0,outline.count)}}
   if(isFps()&&gameIsRunning()&&healthOf(playableActor(state.entities))>0){
    const actor=playableActor(state.entities),id=actor.weaponSystem?.model3dId;

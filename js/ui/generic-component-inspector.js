@@ -62,11 +62,15 @@ export function renderGenericComponents(root,entity){
   card.dataset.componentTitle=definition.name;
   const summary=text('summary',definition.name);
   const body=document.createElement('div');body.className='component-content';
-  const fields=commonInspectorFields([entity[definition.id]]);
+  // Fields added to a component later appear on older data too; nothing is
+  // written until the user edits one (WL-COMPAT-001).
+  let defaults={};try{defaults=definition.create?.()||{}}catch{}
+  const data=entity[definition.id],view=defaults&&typeof defaults==='object'&&!Array.isArray(defaults)?{...defaults,...data}:data;
+  const fields=commonInspectorFields([view]);
   for(const path of fields){
    if(definition.id==='inputActions'&&path[0]==='customActions')continue;
    if(definition.id==='combat'){const shared=['enabled','mode','inputEnabled','attackKey','attackAction','damage','range','cooldown'],specific=entity.combat.mode==='firearm'?['automatic','magazineSize','initialAmmo','initialReserve','reloadDuration','reloadKey','reloadAction']:entity.combat.mode==='magic'?['windup','spell','maxMana','initialMana','manaCost','manaRegen','projectileSpeed','blastRadius']:['windup','arc','staminaCost'];if(Object.hasOwn(defaultCombat(),path[0])&&![...shared,...specific].includes(path[0]))continue;}
-   const value=inspectValue(entity[definition.id],path);
+   const value=inspectValue(view,path),missing=path.length===1&&!Object.hasOwn(data,path[0]);
    if(!['boolean','string','number'].includes(typeof value))continue;
    const row=document.createElement('div');row.className='property-row';
    const name=text('label',definition.fieldLabels?.[path.join('.')]||(definition.id==='inputActions'?inputLabels[path[0]]:null)||path.join(' · '));
@@ -79,7 +83,7 @@ export function renderGenericComponents(root,entity){
     for(const [kind,label] of modes){
      const option=document.createElement('option');option.value=kind;option.textContent=label;input.append(option);
     }
-   }else if(choices){for(const choice of choices){const option=document.createElement('option');option.value=choice;option.textContent=choice;input.append(option)}}else input.type=typeof value==='boolean'?'checkbox':'text';
+   }else if(choices){for(const choice of choices){const option=document.createElement('option');option.value=choice;option.textContent=choice;input.append(option)}}else input.type=typeof value==='boolean'?'checkbox':typeof value==='string'&&/^#[0-9a-f]{6}$/i.test(value)?'color':'text';
    if(!cameraMode&&typeof value==='number')input.inputMode='decimal';
    if(typeof value==='boolean')input.checked=value;else input.value=String(value);
    input.setAttribute('aria-label',name.textContent);input.disabled=state.playing;if(definition.id==='inputActions')input.setAttribute('aria-label',inputLabels[path[0]]||path.join(' · '));
@@ -89,7 +93,8 @@ export function renderGenericComponents(root,entity){
        typeof value==='number'?inspectorNumber(input.value):input.value;
      if(definition.id==='combat'){const candidate=structuredClone(entity.combat);setInspectorValue([candidate],path,next);const errors=inspectCombat(candidate);if(errors.length)throw Error(errors.join(' '));}
      if(definition.id==='combatDefense'){const candidate=structuredClone(entity.combatDefense);setInspectorValue([candidate],path,next);const errors=inspectCombatDefense(candidate);if(errors.length)throw Error(errors.join(' '));}
-     if(!setInspectorValue([entity[definition.id]],path,next))throw Error('Propriété non modifiable');
+     if(missing&&typeof next===typeof value)entity[definition.id][path[0]]=next;
+     else if(!setInspectorValue([entity[definition.id]],path,next))throw Error('Propriété non modifiable');
      record('Inspector : '+definition.name+' · '+path.join('.'));notify();
     }catch(error){if(input.setCustomValidity){input.setCustomValidity(error.message);input.reportValidity?.()}}
    };

@@ -1,3 +1,4 @@
+import {applyAspectRatioFitter,applyContentSizeFitter,groupContentSize,layoutChildren,layoutGroupOf,layoutParticipant,preferredSize,inheritGroup,intersectRect,maskRectFor,scrollOffsetFor,uiControlKinds} from './ui-layout-components.js';
 // WarLike UI v0.1 — deterministic, dependency-free layout model inspired by
 // Unity uGUI RectTransform + Canvas Scaler. No arbitrary HTML or script execution.
 const number=(v,fallback)=>Number.isFinite(v)?v:fallback;
@@ -55,22 +56,51 @@ export function resolveUiRect(rect,parent){
 }
 export function uiLayoutTree(entities,viewportWidth,viewportHeight,{maxNodes=1024}={}){
  if(!Array.isArray(entities))throw Error('Entités UI invalides');
- const result=[],byId=new Map(entities.map(e=>[e.id,e])),visiting=new Set();
+ const result=[],visiting=new Set();
  const canvasNodes=entities.filter(e=>e.uiCanvas?.enabled!==false&&e.uiCanvas);
- const render=(entity,canvas,parentRect,depth)=>{
+ const childrenOf=id=>entities.filter(e=>e.parentId===id&&!e.uiCanvas&&e.uiRect?.enabled!==false);
+ // Unity layout pass: Aspect Ratio Fitter, Content Size Fitter, Layout Groups,
+ // Canvas Group (alpha / interactable / raycasts), Mask / Rect Mask 2D, Scroll Rect.
+ const render=(entity,canvas,parentRect,depth,inherited,override=null)=>{
   if(depth>32||result.length>=maxNodes||visiting.has(entity.id))return;
   if(entity.uiRect?.enabled===false)return;
   visiting.add(entity.id);
-  const rect=resolveUiRect(entity.uiRect||{},parentRect);
-  if(entity.uiElement?.kind&&entity.uiElement.kind!=='none')result.push({id:entity.id,canvasId:canvas.id,parentId:entity.parentId??null,rect,element:entity.uiElement,sortOrder:validateUiCanvas(canvas.uiCanvas).sortOrder,depth});
-  for(const child of entities.filter(e=>e.parentId===entity.id))if(!child.uiCanvas)render(child,canvas,rect,depth+1);
+  const ownRect=validateUiRect(entity.uiRect||{});
+  let rect=override||resolveUiRect(entity.uiRect||{},parentRect);
+  rect=applyAspectRatioFitter(entity,rect,parentRect);
+  const children=childrenOf(entity.id),group=layoutGroupOf(entity);
+  const sized=child=>{const r=resolveUiRect(child.uiRect||{},rect);return {id:child.id,entity:child,rectSize:{width:r.width,height:r.height},preferred:preferredSize(child,r)}};
+  let participants=group?children.filter(layoutParticipant).map(sized):[];
+  if(entity.contentSizeFitter&&entity.contentSizeFitter.enabled!==false){
+   const content=group?groupContentSize(group,participants):preferredSize(entity,rect);
+   rect=applyContentSizeFitter(entity,rect,content,ownRect.pivot);
+   if(group)participants=children.filter(layoutParticipant).map(sized);
+  }
+  const state=inheritGroup(inherited,entity);
+  const control=Object.entries(uiControlKinds).find(([key])=>entity[key]&&entity[key].enabled!==false);
+  const element=control?{...(entity.uiElement||{}),kind:control[1],control:entity[control[0]],componentKey:control[0]}:entity.uiElement;
+  if(element?.kind&&element.kind!=='none')result.push({id:entity.id,canvasId:canvas.id,parentId:entity.parentId??null,rect,element,sortOrder:validateUiCanvas(canvas.uiCanvas).sortOrder,depth,alpha:state.alpha,interactable:state.interactable,blocksRaycasts:state.blocksRaycasts,clip:inherited.clip||null,
+   ...(entity.uiMask&&entity.uiMask.enabled!==false&&entity.uiMask.showMaskGraphic===false?{hiddenGraphic:true}:{})});
+  const placed=new Map(group?layoutChildren(group,rect,participants).map(r=>[r.id,r.rect]):[]);
+  const childRects=children.map(child=>({child,rect:placed.get(child.id)||resolveUiRect(child.uiRect||{},rect)}));
+  let clip=intersectRect(inherited.clip,maskRectFor(entity,rect));
+  if(entity.uiScrollRect&&entity.uiScrollRect.enabled!==false){
+   const right=Math.max(rect.x+rect.width,...childRects.map(c=>c.rect.x+c.rect.width)),bottom=Math.max(rect.y+rect.height,...childRects.map(c=>c.rect.y+c.rect.height));
+   const content={x:0,y:0,width:right-rect.x,height:bottom-rect.y},offset=scrollOffsetFor(entity);
+   const item=result.find(r=>r.id===entity.id);if(item){item.scrollContent=content;item.scrollViewport={x:0,y:0,width:rect.width,height:rect.height}}
+   for(const c of childRects){c.rect={...c.rect,x:c.rect.x-offset.x,y:c.rect.y-offset.y}}
+  }
+  for(const {child,rect:childRect} of childRects)render(child,canvas,rect,depth+1,{...state,clip},childRect);
   visiting.delete(entity.id);
  };
  for(const canvas of canvasNodes){
   const settings=validateUiCanvas(canvas.uiCanvas),scale=uiCanvasScale(settings,viewportWidth,viewportHeight);
   const root={x:0,y:0,width:viewportWidth/scale,height:viewportHeight/scale};
-  for(const child of entities.filter(e=>e.parentId===canvas.id&&!e.uiCanvas))render(child,canvas,root,0);
-  for(const item of result.filter(e=>e.canvasId===canvas.id)){item.rect={x:item.rect.x*scale,y:item.rect.y*scale,width:item.rect.width*scale,height:item.rect.height*scale,rotation:item.rect.rotation}}
+  const base=inheritGroup({alpha:1,interactable:true,blocksRaycasts:true},canvas);
+  for(const child of childrenOf(canvas.id))render(child,canvas,root,0,{...base,clip:null});
+  const sc=r=>r&&{x:r.x*scale,y:r.y*scale,width:r.width*scale,height:r.height*scale};
+  for(const item of result.filter(e=>e.canvasId===canvas.id&&!e._scaled)){item.rect={...sc(item.rect),rotation:item.rect.rotation};item.clip=sc(item.clip);if(item.scrollContent){item.scrollContent=sc(item.scrollContent);item.scrollViewport=sc(item.scrollViewport)}item._scaled=true}
  }
+ for(const item of result)delete item._scaled;
  return result.sort((a,b)=>a.sortOrder-b.sortOrder);
 }

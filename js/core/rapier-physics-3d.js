@@ -1,4 +1,5 @@
 import {solidBody3d,activeBody3d,supportBody3d} from './collision-3d.js';
+import {configurableJointKind} from './unity-misc-components.js';
 import {applyGroundVehicleForces,signedGroundVehicleSpeed} from './ground-vehicle-rapier.js';
 import {planGaiaPedestrianSidewalkStep,planGaiaPedestrianCrossingStep} from './gaia-pedestrian-sidewalk-ai.js';
 import {gaiaTrafficSignalSeconds} from './gaia-traffic-ai.js';
@@ -25,7 +26,7 @@ const n=(v,d=0)=>Number.isFinite(Number(v))?Number(v):d;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,n(v)));
 const included=o=>(o.roadSpline||o.roadJunction3d)?o.enabled!==false&&o.collision3d!==false:activeBody3d(o)&&o.collision3d!==false&&o.collider3d?.enabled!==false&&(solidBody3d(o)||characterBody3d(o));
 const dynamic=o=>!!o.rigidbody3d?.enabled&&!o.rigidbody3d.kinematic&&!characterBody3d(o)&&!o.ai?.enabled;
-const bodyConfig=o=>JSON.stringify([dynamic(o),characterBody3d(o),o.rigidbody3d,o.collider3d,o.controller3d,o.joint3d,!!o.ai?.enabled,o.terrainHeightfield?o.terrainRevision3d||0:null,o.roadSpline?o.roadSpline:null,o.roadJunction3d?o.roadJunction3d:null,o.roadStreetscape3d||null].map((v,i)=>i===2&&v?Object.fromEntries(Object.entries(v).filter(([k])=>!['vx','vy','vz'].includes(k))):v));
+const bodyConfig=o=>JSON.stringify([dynamic(o),characterBody3d(o),o.rigidbody3d,o.collider3d,o.controller3d,o.joint3d??o.characterJoint3d??o.configurableJoint3d,!!o.ai?.enabled,o.terrainHeightfield?o.terrainRevision3d||0:null,o.roadSpline?o.roadSpline:null,o.roadJunction3d?o.roadJunction3d:null,o.roadStreetscape3d||null].map((v,i)=>i===2&&v?Object.fromEntries(Object.entries(v).filter(([k])=>!['vx','vy','vz'].includes(k))):v));
 const scenePosition=o=>({x:n(o.x),y:n(o.y),z:n(o.elevation3d)});
 const terrainPose=o=>(o.roadSpline||o.roadJunction3d)?{x:0,y:0,z:0}:o.terrainHeightfield&&validTerrainHeightfield(o.terrainHeightfield)?{x:o.terrainHeightfield.offsetX,y:n(o.elevation3d),z:o.terrainHeightfield.offsetZ}:colliderPosition3d(o);
 const velocity=o=>({x:n(o.rigidbody3d?.vx),y:n(o.rigidbody3d?.vy),z:n(o.rigidbody3d?.vz)});
@@ -137,6 +138,23 @@ export function createRapierScene(RAPIER,entities,gravity=15){
    const joint=world.createImpulseJoint(desc,a.body,b.body,true);joint.setContactsEnabled?.(false);
    if(j.kind==='hinge'&&j.limitsEnabled)joint.setLimits(Math.min(n(j.minAngle,-90),n(j.maxAngle,90))*Math.PI/180,Math.max(n(j.minAngle,-90),n(j.maxAngle,90))*Math.PI/180);joints.set(o.id,joint);
   }catch(error){errors.push(o.name+' : '+error.message)}
+ }
+ // Unity Character Joint (ball) and Configurable Joint (locked axes → Rapier joint).
+ for(const o of entities){
+  for(const key of ['characterJoint3d','configurableJoint3d']){
+   const j=o[key];if(!j||j.enabled===false)continue;const a=actors.get(o.id),b=actors.get(Number(j.connectedId));
+   if(!a||!b||a===b){errors.push(o.name+' : Connected Body invalide ('+key+').');continue}
+   try{
+    const anchor={x:n(j.anchorX),y:n(j.anchorY),z:n(j.anchorZ)},target={x:n(j.targetAnchorX),y:n(j.targetAnchorY),z:n(j.targetAnchorZ)},q={x:0,y:0,z:0,w:1};
+    const mapped=key==='characterJoint3d'?{kind:'ball'}:configurableJointKind(j);let desc;
+    if(mapped.kind==='fixed')desc=RAPIER.JointData.fixed(anchor,q,target,q);
+    else if(mapped.kind==='ball')desc=RAPIER.JointData.spherical(anchor,target);
+    else if(mapped.kind==='hinge')desc=RAPIER.JointData.revolute(anchor,target,{x:mapped.axis[0],y:mapped.axis[1],z:mapped.axis[2]});
+    else if(mapped.kind==='prismatic')desc=RAPIER.JointData.prismatic(anchor,target,{x:mapped.axis[0],y:mapped.axis[1],z:mapped.axis[2]});
+    else throw Error('combinaison d’axes non prise en charge (Locked/Free) : fixe, rotule, charnière 1 axe ou glissière 1 axe.');
+    const joint=world.createImpulseJoint(desc,a.body,b.body,true);joint.setContactsEnabled?.(false);joints.set(o.id+':'+key,joint);
+   }catch(error){errors.push(o.name+' : '+error.message)}
+  }
  }
  world.propagateModifiedBodyPositionsToColliders?.();
  activeScene={world,actors,joints,skipped,errors,api:RAPIER,entityCount:entities.length,entities:new Set(entities),colliderEntities:new Map([...actors.values()].filter(r=>r.collider).map(r=>[r.collider.handle,r.entity]))};return activeScene;

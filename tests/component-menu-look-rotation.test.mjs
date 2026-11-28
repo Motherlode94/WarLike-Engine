@@ -1,3 +1,4 @@
+import {playerModules} from '../js/core/player-modules.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {componentChoices} from '../js/core/component-definitions.js';
@@ -24,7 +25,8 @@ test('real 2D and 3D components use nested Unity-like folders but are not fabric
  assert.deepEqual(componentMenuPath(d3.find(x=>x.id==='animatorGraph'),'Animation'),['Animation','Animator']);
  const entries=componentMenuChildren(d2,'Physics 2D',o=>componentMenuPath(o,unityComponentCategory(o)));
  assert(entries.groups.includes('Colliders')&&entries.groups.includes('Joints'));
- assert(!d2.some(x=>x.id==='videoPlayer'),'An unsupported Unity Video Player is not represented as functional');
+ // Video Player now has a real runtime (unity-media-events.js, shipped in the player).
+ assert(d2.some(x=>x.id==='videoPlayer')&&playerModules.includes('js/core/unity-media-events.js'),'Video Player is listed only with its runtime');
 });
 
 test('player look follows camera by default and can turn toward actual motion',()=>{

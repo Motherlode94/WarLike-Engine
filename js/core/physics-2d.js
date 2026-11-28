@@ -1,4 +1,5 @@
 import {moveBody3d,solidBody3d,supportBody3d,activeBody3d} from './collision-3d.js';
+import {primeUnityJoints2d,isOneWay2d,oneWayBlocks2d,resolveSegments2d,applyEffectors2d,surfaceCarry2d,solveUnityJoints2d} from './physics-2d-unity.js';
 import {colliderShape2d,colliderDepenetration2d,colliderSweep2d} from './collider-shapes-2d.js';
 import {applyPhysicsTools2d,solveJoint2d} from './physics-tools-2d.js';
 export {colliderShape2d} from './collider-shapes-2d.js';
@@ -26,6 +27,8 @@ export function collisionLayersAllow2d(a,b){
 export function solidCollider2d(o){
  if(!o||o.enabled===false||o._sequenceDestroyed||o.sequenceEnabled===false||o.lightType||o.audioEnabled)return false;
  if(o.tilemap2d)return false; // Solid cells are individual collision rectangles.
+ // Edge / Polygon Collider 2D only: collide through their segments, not a box.
+ if(!o.collider2d&&(o.edgeCollider2d||o.polygonCollider2d))return false;
  if(o.collision2d===false)return false; // Explicit 2D opt-out, independent of 3D collision flags.
  if(o.collider2d)return o.collider2d.enabled!==false&&!o.collider2d.isTrigger;
  if(o.collision3d===false)return false;
@@ -41,9 +44,11 @@ export function moveBody2d(body,dx,dy,entities,{preview=false}={}){
  if(body.enabled===false)return result;
  if(body.collider2d?.enabled===false||!body.collider2d&&(body.collision2d===false||body.collision3d===false)||body.collider2d?.isTrigger){body.x+=n(dx);body.y+=n(dy);body.grounded2d=false;return result}
  const obstacles=[...entities.filter(o=>o!==body&&solidCollider2d(o)&&collisionLayersAllow2d(body,o)),...tilemapColliders2d(entities.filter(o=>o!==body)).filter(o=>collisionLayersAllow2d(body,o))];
+ // Platform Effector 2D (one way) never pushes a body out sideways or from below.
+ const solid=obstacles.filter(o=>!isOneWay2d(o));
  for(let iteration=0;iteration<8;iteration++){
   const shape=colliderShape2d(body);let correction=null,hit=null;
-  for(const obstacle of obstacles){correction=colliderDepenetration2d(shape,colliderShape2d(obstacle));if(correction){hit=obstacle;break}}
+  for(const obstacle of solid){correction=colliderDepenetration2d(shape,colliderShape2d(obstacle));if(correction){hit=obstacle;break}}
   if(!correction)break;
   body.x+=correction.x;body.y+=correction.y;result.hits.push(hit.id);
   if(Math.abs(correction.x)>1e-7)result.blockedX=true;
@@ -51,10 +56,11 @@ export function moveBody2d(body,dx,dy,entities,{preview=false}={}){
  }
  for(const [axis,desired] of [['x',n(dx)],['y',n(dy)]]){
   if(!desired)continue;const shape=colliderShape2d(body);let delta=desired,hit=null;
-  for(const obstacle of obstacles){const allowed=colliderSweep2d(shape,colliderShape2d(obstacle),axis,desired);if(Math.abs(allowed)<Math.abs(delta)){delta=allowed;hit=obstacle}}
+  for(const obstacle of obstacles){if(isOneWay2d(obstacle)&&(axis==='x'||!oneWayBlocks2d(body,obstacle,desired)))continue;const allowed=colliderSweep2d(shape,colliderShape2d(obstacle),axis,desired);if(Math.abs(allowed)<Math.abs(delta)){delta=allowed;hit=obstacle}}
   body[axis]+=delta;if(hit){result[axis==='x'?'blockedX':'blockedY']=true;result.hits.push(hit.id);if(axis==='y'){result.grounded=desired>0;result.ceiling=desired<0}}
  }
- if(!result.grounded){const shape=colliderShape2d(body);result.grounded=obstacles.some(o=>colliderSweep2d(shape,colliderShape2d(o),'y',.05)<.05-1e-7)}
+ resolveSegments2d(body,entities,result);
+ if(!result.grounded){const shape=colliderShape2d(body);result.grounded=obstacles.some(o=>(!isOneWay2d(o)||oneWayBlocks2d(body,o,.05))&&colliderSweep2d(shape,colliderShape2d(o),'y',.05)<.05-1e-7)}
  body.grounded2d=result.grounded;return result;
 }
 export function stepPhysics2d(entities,dt,{exclude=null,only=null}={}){
@@ -63,11 +69,12 @@ export function stepPhysics2d(entities,dt,{exclude=null,only=null}={}){
  for(let i=0;i<count;i++)for(const o of entities){
   const rb=o.rigidbody2d;if(o.enabled===false||o._sequenceDestroyed||o.platformMotion?.enabled===true||o===exclude||o._netRemote&&!only||only&&o!==only||!rb?.enabled||rb.bodyType==='static')continue;
   rb.vx=clamp(n(rb.vx),-100000,100000);rb.vy=clamp(n(rb.vy),-100000,100000);
-  applyPhysicsTools2d(o,entities,step);
+  primeUnityJoints2d(o,entities);applyPhysicsTools2d(o,entities,step);applyEffectors2d(o,entities,step);
   if(rb.bodyType!=='kinematic')rb.vy+=clamp(n(rb.gravity,980),-10000,10000)*clamp(n(rb.gravityScale,1),-10,10)*step;
   const result=moveBody2d(o,rb.vx*step,rb.vy*step,entities),bounce=clamp(n(rb.restitution),0,1);
   if(result.blockedX)rb.vx=-rb.vx*bounce;if(result.blockedY)rb.vy=Math.abs(rb.vy)<20?0:-rb.vy*bounce;
-  solveJoint2d(o,entities,moveBody2d);
+  solveJoint2d(o,entities,moveBody2d);solveUnityJoints2d(o,entities,step,moveBody2d);
+  const carry=surfaceCarry2d(o,entities,step);if(carry)moveBody2d(o,carry,0,entities);
   if(result.grounded&&rb.bodyType!=='kinematic'){rb.vx*=Math.pow(1-clamp(n(rb.friction,.8),0,1),step*10);if(Math.abs(rb.vx)<.01)rb.vx=0}
  }
 }

@@ -16,6 +16,7 @@ import {unlockAudio} from '../core/audio.js';
 import {unlockHorrorAudio} from '../core/horror-audio.js';
 import {createGameUiOverlay} from '../core/ui-game-overlay.js';
 import {emitSequenceSignal} from '../core/logic-sequences.js';
+import {createUnityMediaRuntime} from '../core/unity-media-events.js';
 import {initCreativeRuntime} from '../core/creative-runtime.js';
 import {bindPlayerInput} from './input.js';
 import {initGameFlowUi} from './ui/game-flow-ui.js';
@@ -36,11 +37,12 @@ export function startPlayer(data){
  const host=document.getElementById('viewport'),canvas=document.getElementById('canvas');if(!host||!canvas)throw Error('Document du lecteur incomplet.');
  started=true;initRuntimeProfilerUi();loadRenderQuality();initializeNative3d();bindPlayerInput();bindGameInput(canvas);bindModeInput();initializeRpgUi();
  const overlay=createGameUiOverlay(host,{onSignal:signal=>emitSequenceSignal(signal)});
+ const unityMedia=createUnityMediaRuntime(host,{emit:(signal,actorId)=>emitSequenceSignal(signal,actorId)});
  document.addEventListener('pointerdown',()=>{unlockAudio();unlockHorrorAudio()},{capture:true});
  startRenderer(canvas,host);startGameSimulation();
  // Camera widgets are detached runtime adapters, never Editor DOM or services.
  init3d(document.getElementById('canvas3d'),host,{toggle:document.createElement('button'),focus:document.createElement('button'),status:document.getElementById('view3dStatus')});
  initGameFlowUi();initLifeUi();initCompanyUi();initHeroForgeUi();initSurvivalUi();initAdventureUi();initLanPanel();initCreativeRuntime();
- let wasPlaying=false;const frame=now=>{requestAnimationFrame(frame);if(wasPlaying&&!state.playing)stopSources();wasPlaying=state.playing;updateAudioSources(now/1000);overlay.update(state.entities,{playing:state.playing,width:host.clientWidth,height:host.clientHeight})};requestAnimationFrame(frame);
+ let wasPlaying=false;const frame=now=>{requestAnimationFrame(frame);if(wasPlaying&&!state.playing)stopSources();wasPlaying=state.playing;updateAudioSources(now/1000);overlay.update(state.entities,{playing:state.playing,width:host.clientWidth,height:host.clientHeight});unityMedia.update(state.entities,{playing:state.playing})};requestAnimationFrame(frame);
  document.dispatchEvent(new Event('warlike:project'));notify();
 }

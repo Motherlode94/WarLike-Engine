@@ -1,6 +1,7 @@
 import {combatAttack,combatReload,usesCombatRuntime} from './combat-runtime.js';
 import {heroCenter} from './hero-movement.js';
 import {noteAnimatorAction} from './animator-graph.js';
+import {navBlockers,navLinks,routeThroughLinks} from './unity-misc-components.js';
 import {resolveInputKeys} from './input-actions.js';
 import {targetInFacingArc3d} from './look-direction.js';
 import {moveBody3d,solidBody3d,supportBody3d,activeBody3d} from './collision-3d.js';
@@ -111,8 +112,11 @@ export function updateAi(entities,player,dt,{mode}={}){
     ai.repathTimer=n(ai.repathTimer)-frame;
     if(ai.repathTimer<=0||!Array.isArray(ai.path)||previous!==ai.state){
      // Navigation takes body origins; perception uses ground footprints.
-     ai.path=findPath({x:e.x,y:e.y},{x:tx,y:ty},obstacles.map(o=>({...o,h:o.depth3d??o.h})),
-      {cellSize:Math.max(24,n(ai.pathCellSize,48)),padding:Math.max(n(e.w),n(e.depth3d,e.h))*.35,maxNodes:1200});
+     // Unity Nav Mesh Obstacle (carve) / Surface bounds join the static obstacles;
+     // Nav Mesh Link is used when no ground route exists.
+     const navRects=[...obstacles.map(o=>({...o,h:o.depth3d??o.h})),...navBlockers(entities)],navOptions={cellSize:Math.max(24,n(ai.pathCellSize,48)),padding:Math.max(n(e.w),n(e.depth3d,e.h))*.35,maxNodes:1200};
+     ai.path=findPath({x:e.x,y:e.y},{x:tx,y:ty},navRects,navOptions);
+     if(!ai.path?.length&&Math.hypot(tx-e.x,ty-e.y)>8){const links=navLinks(entities);if(links.length)ai.path=routeThroughLinks({x:e.x,y:e.y},{x:tx,y:ty},links,(a,b)=>findPath(a,b,navRects,navOptions))||ai.path}
      ai.repathTimer=Math.max(.2,n(ai.repathInterval,.75));
     }
     while(ai.path?.length&&Math.hypot(ai.path[0].x-e.x,ai.path[0].y-e.y)<Math.max(8,step*1.5))ai.path.shift();

@@ -17,9 +17,14 @@ export const componentMenuRoots=Object.freeze([
 ]);
 const overrides={
  animatorGraph:['Animation','Animator'],spriteAnimation2d:['Animation','2D'],
- audio:['Audio','Sources'],
- joint3d:['Physics','Joints'],joint2d:['Physics 2D','Joints'],
+ audio:['Audio','Sources'],audioListener:['Audio','Sources'],audioReverbZone:['Audio','Zones'],
+ audioLowPassFilter:['Audio','Filters'],audioHighPassFilter:['Audio','Filters'],audioEchoFilter:['Audio','Filters'],audioDistortionFilter:['Audio','Filters'],audioReverbFilter:['Audio','Filters'],audioChorusFilter:['Audio','Filters'],
+ joint3d:['Physics','Joints'],springJoint3d:['Physics','Joints'],characterJoint3d:['Physics','Joints'],configurableJoint3d:['Physics','Joints'],joint2d:['Physics 2D','Joints'],
+ constantForce:['Physics','Forces'],constantForce2d:['Physics 2D','Forces'],
  effector2d:['Physics 2D','Effectors'],collider2d:['Physics 2D','Colliders'],
+ edgeCollider2d:['Physics 2D','Colliders'],polygonCollider2d:['Physics 2D','Colliders'],platformEffector2d:['Physics 2D','Effectors'],surfaceEffector2d:['Physics 2D','Effectors'],pointEffector2d:['Physics 2D','Effectors'],buoyancyEffector2d:['Physics 2D','Effectors'],
+ fixedJoint2d:['Physics 2D','Joints'],hingeJoint2d:['Physics 2D','Joints'],sliderJoint2d:['Physics 2D','Joints'],targetJoint2d:['Physics 2D','Joints'],frictionJoint2d:['Physics 2D','Joints'],relativeJoint2d:['Physics 2D','Joints'],wheelJoint2d:['Physics 2D','Joints'],
+ sortingGroup:['Rendering','Sorting'],spriteMask:['Rendering','Sprites'],
  rigidbody2d:['Physics 2D','Rigidbodies'],
  collider3d:['Physics','Colliders'],rigidbody3d:['Physics','Rigidbodies'],
  grab3d:['Physics','Interactions'],'data-Rigidbody':['Physics','Rigidbodies'],

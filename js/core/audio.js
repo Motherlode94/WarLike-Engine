@@ -44,7 +44,7 @@ export async function playRecordedSound(name,options={}){
  unlockAudio();if(!audio.enabled||!audio.context)return false;const buffer=await loadRecordedSound(name);if(!audio.enabled)return false;
  const source=audio.context.createBufferSource(),gain=audio.context.createGain();source.buffer=buffer;gain.gain.value=clamp(options.gain??.65,0,1);source.connect(gain);
  const pan=Number.isFinite(options.pan)&&audio.context.createStereoPanner?audio.context.createStereoPanner():null;
- if(pan){pan.pan.value=clamp(options.pan,-1,1);gain.connect(pan);pan.connect(audio.master)}else gain.connect(audio.master);
+ const out=options.destination||audio.master;if(pan){pan.pan.value=clamp(options.pan,-1,1);gain.connect(pan);pan.connect(out)}else gain.connect(out);
  source.onended=()=>{source.disconnect();gain.disconnect();pan?.disconnect()};source.start();return true;
 }
 export function playSound(name,options={}){
@@ -62,7 +62,7 @@ export function playSound(name,options={}){
   gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
   osc.connect(gain);
   const stereo=Number.isFinite(options.pan)&&audio.context.createStereoPanner?audio.context.createStereoPanner():null;
-  if(stereo){stereo.pan.value=clamp(options.pan,-1,1);gain.connect(stereo);stereo.connect(audio.master)}else gain.connect(audio.master);
+  const out=options.destination||audio.master;if(stereo){stereo.pan.value=clamp(options.pan,-1,1);gain.connect(stereo);stereo.connect(out)}else gain.connect(out);
   osc.start(now);osc.stop(now+duration+.01);
   osc.onended=()=>{osc.disconnect();gain.disconnect();stereo?.disconnect()};
   return true;

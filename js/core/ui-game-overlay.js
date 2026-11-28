@@ -5,6 +5,7 @@ import {scenePlayer} from './scene-progress.js';
 import {gameSession} from './game-session.js';
 import {sequenceRuntime} from './logic-sequences.js';
 import {safeKey} from './game-project.js';
+import {controlValue,parseDropdownOptions,scrollBy} from './ui-layout-components.js';
 
 const color=(v,fallback)=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)?v:fallback;
 const safeSignal=/^[a-zA-Z][a-zA-Z0-9_.:-]{0,95}$/;
@@ -14,7 +15,7 @@ export function gameUiSignal(node){
 }
 export function gameUiElements(entities,width,height){
  return uiLayoutTree(entities,width,height)
-  .filter(node=>['panel','text','button','progress'].includes(node.element?.kind)&&node.rect.width>0&&node.rect.height>0);
+  .filter(node=>['panel','text','button','progress','toggle','slider','dropdown','inputField','scrollRect'].includes(node.element?.kind)&&node.rect.width>0&&node.rect.height>0);
 }
 export function createGameUiOverlay(host,{onSignal=()=>{}}={}){
  if(!host?.append||!globalThis.document)throw Error('Viewport DOM nécessaire pour Game UI');
@@ -23,15 +24,35 @@ export function createGameUiOverlay(host,{onSignal=()=>{}}={}){
  root.setAttribute('aria-label','Interface du jeu WarLike');
  root.style.cssText='position:absolute;inset:0;z-index:18;pointer-events:none;overflow:hidden';
  root.hidden=true;host.append(root);
- const elements=new Map();
+ const elements=new Map();let entitiesRef=[];
+ // Scroll Rect: the wheel scrolls the top-most Scroll Rect under the pointer,
+ // also over its child items (Unity bubbles scroll events to the Scroll Rect).
+ root.addEventListener('wheel',event=>{
+  const box=root.getBoundingClientRect(),x=event.clientX-box.left,y=event.clientY-box.top;
+  const hit=[...elements.values()].map(e=>e.item).filter(item=>item.element.kind==='scrollRect'&&x>=item.rect.x&&x<=item.rect.x+item.rect.width&&y>=item.rect.y&&y<=item.rect.y+item.rect.height).at(-1);
+  if(!hit)return;const entity=entitiesRef.find(e=>e.id===hit.id);if(!entity)return;
+  const scale=hit.rect.width/Math.max(1e-6,hit.scrollViewport?.width||hit.rect.width);
+  event.preventDefault();event.stopPropagation();scrollBy(entity,event.deltaX/scale,event.deltaY/scale,{width:hit.scrollContent.width/scale,height:hit.scrollContent.height/scale},{width:hit.scrollViewport.width/scale,height:hit.scrollViewport.height/scale});
+ },{passive:false});
+ // Unity UI controls: value written to the component, to a Blueprint variable
+ // and announced with a signal (On Value Changed).
+ const commitControl=(item,raw)=>{
+  const c=item.element.control;if(!c||item.interactable===false||c.interactable===false)return;
+  const value=controlValue(item.element.kind,c,raw);
+  if(item.element.kind==='toggle')c.isOn=value;else if(item.element.kind==='inputField')c.text=value;else c.value=value;
+  if(safeKey(String(c.variable||'')))sequenceRuntime.globals[c.variable]=value;
+  const signal=String(c.eventName||'').trim();if(safeSignal.test(signal))onSignal(signal,item.id);
+ };
  let lastOrder='';
  const ensure=(item)=>{
   let entry=elements.get(item.id),kind=item.element.kind;
   if(entry?.kind!==kind){
    entry?.element.remove();
-   const element=document.createElement(kind==='button'?'button':kind==='progress'?'progress':'div');
+   const element=controlKinds.has(kind)?createControl(kind,item,(value)=>{const current=elements.get(item.id)?.item;if(current)commitControl(current,value)}):document.createElement(kind==='button'?'button':kind==='progress'?'progress':'div');
    element.dataset.gameUiId=String(item.id);
    element.style.cssText='position:absolute;box-sizing:border-box;overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center;font:600 15px system-ui,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere';
+   // Controls receive the pointer (the base style above resets it).
+   if(controlKinds.has(kind)){element.style.pointerEvents='auto';if(kind!=='scrollRect'){element.style.padding='0 10px';element.style.justifyContent=kind==='toggle'?'flex-start':'center'}}
    if(kind==='button'){
     element.type='button';element.style.cursor='pointer';element.style.pointerEvents='auto';
     element.addEventListener('click',event=>{
@@ -52,7 +73,7 @@ export function createGameUiOverlay(host,{onSignal=()=>{}}={}){
   if(!playing||!Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0){
    root.hidden=true;return [];
   }
-  let items;
+  let items;entitiesRef=entities;
   try{items=gameUiElements(entities,width,height)}catch(error){console.warn('[WarLike UI] Invalid Canvas:',error);root.hidden=true;return [];}
   root.hidden=items.length===0;
   const active=new Set(items.map(x=>x.id));
@@ -66,13 +87,22 @@ export function createGameUiOverlay(host,{onSignal=()=>{}}={}){
    element.style.color=color(e.textColor,'#ffffff');
    const bound=gameUiBinding(e,entities),content=bound?String(e.text||'{value}').replaceAll('{value}',bound.text).slice(0,1024):String(e.text||'').slice(0,1024);
    if(e.kind==='progress'){element.max=bound?.max||1;element.value=bound?.value||0;element.setAttribute('aria-label',content||'Progression');element.style.accentColor=color(e.color,'#48cba9');}
-   if(element.textContent!==content)element.textContent=content;
+   if(!controlKinds.has(e.kind)&&element.textContent!==content)element.textContent=content;
    if(item.element.kind==='button'){
     element.disabled=e.interactable===false;
     element.style.opacity=e.interactable===false?'.55':'1';
     element.setAttribute('aria-label',content||'Bouton');
    }
    if(item.element.kind==='panel')element.style.pointerEvents='none';
+   if(controlKinds.has(item.element.kind))syncControl(element,item);
+   // Canvas Group and masks (Mask / Rect Mask 2D / Scroll Rect viewport).
+   element.style.opacity=String((e.interactable===false&&item.element.kind==='button'?.55:1)*(Number.isFinite(item.alpha)?item.alpha:1));
+   if(item.hiddenGraphic){element.style.background='transparent';element.style.color='transparent'}
+   if(item.blocksRaycasts===false)element.style.pointerEvents='none';
+   if(item.interactable===false&&'disabled' in element)element.disabled=true;
+   const clip=item.clip;
+   element.style.clipPath=clip?`inset(${Math.max(0,clip.y-rect.y)}px ${Math.max(0,rect.x+rect.width-clip.x-clip.width)}px ${Math.max(0,rect.y+rect.height-clip.y-clip.height)}px ${Math.max(0,clip.x-rect.x)}px)`:'';
+   if(clip&&(clip.width<=0||clip.height<=0))element.style.visibility='hidden';else element.style.visibility='';
   }
   const next=items.map(x=>String(x.id)).join('|');
   if(next!==lastOrder){for(const item of items)root.append(elements.get(item.id).element);lastOrder=next;}
@@ -113,4 +143,24 @@ export function gameUiBinding(element,entities){
  const max=health?(actor?.stats?.maxHealth??(Number.isFinite(value)?Math.max(100,value):null)):actor?.stats?.maxStamina;
  if(!Number.isFinite(value)||!Number.isFinite(max)||max<=0)return {value:0,max:1,text:'—'};
  const bounded=Math.max(0,Math.min(value,max));return {value:bounded,max,text:health?gameUiHealthText(actor):Math.round(bounded)+' / '+Math.round(max)};
+}
+
+const controlKinds=new Set(['toggle','slider','dropdown','inputField','scrollRect']);
+function createControl(kind,item,onValue){
+ const root=document.createElement(kind==='toggle'?'label':'div');
+ if(kind==='toggle'){const box=document.createElement('input');box.type='checkbox';const text=document.createElement('span');root.append(box,text);root.style.gap='8px';box.addEventListener('change',()=>onValue(box.checked));}
+ else if(kind==='slider'){const range=document.createElement('input');range.type='range';range.style.width='100%';root.append(range);range.addEventListener('input',()=>onValue(Number(range.value)));}
+ else if(kind==='dropdown'){const select=document.createElement('select');select.style.cssText='width:100%;height:100%;font:inherit;background:inherit;color:inherit;border:0';root.append(select);select.addEventListener('change',()=>onValue(Number(select.value)));}
+ else if(kind==='inputField'){const input=document.createElement('input');input.style.cssText='width:100%;height:100%;box-sizing:border-box;font:inherit;background:transparent;color:inherit;border:0;padding:0 8px';root.append(input);input.addEventListener('input',()=>{const v=controlValue('inputField',item.element.control,input.value);if(v!==input.value)input.value=v;onValue(v)});}
+ for(const type of ['pointerdown','keydown','click'])root.addEventListener(type,event=>{if(!(type==='keydown'&&event.key==='Escape'))event.stopPropagation()});
+ if(kind!=='scrollRect')root.style.pointerEvents='auto';
+ return root;
+}
+function syncControl(element,item){
+ const c=item.element.control||{},kind=item.element.kind,disabled=item.interactable===false||c.interactable===false;
+ if(kind==='toggle'){const [box,text]=element.children;box.checked=c.isOn===true;box.disabled=disabled;box.style.accentColor=color(c.checkColor,'#48cba9');const label=String(c.label??'').slice(0,256);if(text.textContent!==label)text.textContent=label}
+ else if(kind==='slider'){const range=element.firstChild,min=Number(c.minValue)||0,max=Math.max(min,Number(c.maxValue)||1);range.min=String(min);range.max=String(max);range.step=c.wholeNumbers?'1':'any';if(document.activeElement!==range)range.value=String(c.value??min);range.disabled=disabled;range.style.accentColor=color(c.fillColor,'#48cba9');
+  const vertical=c.direction==='bottomToTop'||c.direction==='topToBottom';range.style.writingMode=vertical?'vertical-lr':'';range.style.direction=c.direction==='rightToLeft'||c.direction==='bottomToTop'?'rtl':'ltr';range.style.height=vertical?'100%':''}
+ else if(kind==='dropdown'){const select=element.firstChild,options=parseDropdownOptions(c.options),key=options.join('\u0000');if(select.dataset.key!==key){select.replaceChildren(...options.map((label,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=label;return o}));select.dataset.key=key}select.value=String(Math.max(0,Math.min(options.length-1,Math.trunc(Number(c.value)||0))));select.disabled=disabled}
+ else if(kind==='inputField'){const input=element.firstChild;input.type=c.contentType==='password'?'password':'text';input.placeholder=String(c.placeholder??'').slice(0,256);if(document.activeElement!==input)input.value=String(c.text??'');input.disabled=disabled;const limit=Math.max(0,Math.trunc(Number(c.characterLimit)||0));if(limit)input.maxLength=limit;else input.removeAttribute('maxlength')}
 }

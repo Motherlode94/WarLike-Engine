@@ -75,10 +75,13 @@ import {attachInput} from './core/input.js';
 import {startRenderer} from './core/renderer.js';
 import {createGameUiOverlay} from './core/ui-game-overlay.js';
 import {emitSequenceSignal} from './core/logic-sequences.js';
+import {createUnityMediaRuntime} from './core/unity-media-events.js';
 installEditorServices({record,renderHistory,drawOverlay2d,initSceneGizmo3d,makeWindowResizable});
 const $=s=>document.querySelector(s),canvas=$('#canvas'),host=$('#viewport');
 // One gameplay overlay serves both 2D Canvas and 3D WebGL views.
 const gameUiOverlay=createGameUiOverlay(host,{onSignal:signal=>emitSequenceSignal(signal)});
+// Unity Video Player, Event Trigger and Physics Raycaster (Play only).
+const unityMedia=createUnityMediaRuntime(host,{emit:(signal,actorId)=>emitSequenceSignal(signal,actorId)});
 // Make the project chooser visible before initializing optional editor systems.
 loadRenderQuality();
 for(const [id,key,scale] of [['render2dAmbient','ambient2d',100],['render2dRadius','lightRadius2d',1],['render3dExposure','exposure3d',100],['render3dFog','fog3d',1000]]){
@@ -148,6 +151,7 @@ function audioFrame(timestamp){
  wasPlaying=state.playing;
  updateAudioSources(timestamp/1000);
  gameUiOverlay.update(state.entities,{playing:state.playing,width:host.clientWidth,height:host.clientHeight});
+ unityMedia.update(state.entities,{playing:state.playing});
  if(timestamp-lastClock>300){clockText();lastClock=timestamp}
 }
 requestAnimationFrame(audioFrame);

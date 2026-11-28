@@ -1,3 +1,4 @@
+import {setCombatAim,setCombatPointer,combatAttack} from './combat-runtime.js';
 import {profileScope} from './runtime-profiler.js';
 import {updateRtsOrders} from './rts-orders.js';
 import {runRuntimeFrame} from './runtime-session.js';
@@ -70,7 +71,7 @@ const equip=k.has('g');if(equip&&!game.equipHeld&&!currentVehicle()){
 }
 game.equipHeld=equip;
 const equipped=state.entities.find(e=>e.id===game.equippedWeaponId&&getAsset(e.assetId)?.category==='Weapons');
-const aim=game.mouse.moved?game.mouse:null;
+const aim=game.mouse.moved?game.mouse:null;setCombatAim(p,{aim});setCombatPointer(p,game.mouse.down);
 if(!p.combat&&(p.weaponSystem||equipped)&&p.adventure?.combatEnabled!==false&&!currentVehicle()&&(!gameplayInputBlocked()&&game.mouse.down||k.has('f')||!gameplayInputBlocked()&&state.keyPresses?.has('f')||k.has(' ')&&controllerMode2d(p,state.entities)!=='platformer')&&game.fireTimer===0){if(!equipped||equipped.weaponClass==='melee'||consumeAmmo())shoot(p,aim,equipped);game.fireTimer=Math.max(.06,Number(equipped?.weaponInterval)||.16)}if(k.has('h')&&game.fireTimer===0&&consumeMedkit(game))game.fireTimer=.4;
 for(const e of state.entities.filter(enemy)){if(e.ai)continue;if(currentMode()&&['teamDeathmatch','frontline'].includes(currentMode().kind)&&e.team===p.team)continue;e._cooldown=Math.max(0,(e._cooldown||0)-dt);e._hit=Math.max(0,(e._hit||0)-dt);const a=center(e),b=center(p),dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;if(e.assetId==='zombie-runner'&&d<600)e.animation='run_zombie';else if(e.assetId==='zombie-crawler')e.animation='crawl';else if(e.assetId==='zombie-brute'&&d<80)e.animation='mutant_smash';else if(e.assetId?.startsWith('zombie')&&d<650)e.animation='walk_zombie';const mode=e.horrorAiConfig?.enabled&&horror.enabled?'none':e.behavior||'none',range=Math.max(70,Number(e.detectionRadius)||650),speed=Math.max(0,Number(e.aiSpeed)||65);
 if(mode==='chase'&&d<range&&d>38)move(e,dx/d*speed*dt,dy/d*speed*dt);
@@ -102,4 +103,4 @@ export function startGameSimulation(){
  }
  requestAnimationFrame(frame);
 }
-export function bindGameInput(canvas){canvas.addEventListener('pointermove',e=>{const rect=canvas.getBoundingClientRect(),c=state.camera;game.mouse.x=((e.clientX-rect.left)*canvas.clientWidth/rect.width-c.x)/c.zoom;game.mouse.y=((e.clientY-rect.top)*canvas.clientHeight/rect.height-c.y)/c.zoom;if(state.playing)game.mouse.moved=true;});canvas.addEventListener('pointerdown',e=>{if(state.playing&&e.button===0&&!e.defaultPrevented)game.mouse.down=true});window.addEventListener('pointerup',()=>game.mouse.down=false);window.addEventListener('blur',()=>game.mouse.down=false)}
+export function bindGameInput(canvas){canvas.addEventListener('pointermove',e=>{const rect=canvas.getBoundingClientRect(),c=state.camera;game.mouse.x=((e.clientX-rect.left)*canvas.clientWidth/rect.width-c.x)/c.zoom;game.mouse.y=((e.clientY-rect.top)*canvas.clientHeight/rect.height-c.y)/c.zoom;if(state.playing)game.mouse.moved=true;});canvas.addEventListener('pointerdown',e=>{if(state.playing&&e.button===0&&!e.defaultPrevented){game.mouse.down=true;const p=playerEntity();if(p?.combat){setCombatPointer(p,true);combatAttack(p,{entities:state.entities,mode:'2d',playing:gameIsRunning(),blocked:gameplayInputBlocked(),aim:game.mouse.moved?game.mouse:null})}}});const release=()=>{game.mouse.down=false;setCombatPointer(playerEntity(),false)};window.addEventListener('pointerup',release);window.addEventListener('blur',release)}

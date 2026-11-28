@@ -2,6 +2,9 @@
 // No HTML markup from projects is interpreted, and buttons emit signals only.
 import {uiLayoutTree} from './ui-canvas-layout.js';
 import {scenePlayer} from './scene-progress.js';
+import {gameSession} from './game-session.js';
+import {sequenceRuntime} from './logic-sequences.js';
+import {safeKey} from './game-project.js';
 
 const color=(v,fallback)=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)?v:fallback;
 const safeSignal=/^[a-zA-Z][a-zA-Z0-9_.:-]{0,95}$/;
@@ -38,7 +41,7 @@ export function createGameUiOverlay(host,{onSignal=()=>{}}={}){
      if(current)onSignal(gameUiSignal(current),current.id);
     });
     element.addEventListener('pointerdown',event=>event.stopPropagation());
-    element.addEventListener('keydown',event=>event.stopPropagation());
+    element.addEventListener('keydown',event=>{if(event.key!=='Escape')event.stopPropagation()});
    }
    elements.set(item.id,entry={element,kind,item});
   }
@@ -84,6 +87,26 @@ export function gameUiHealthText(actor){
  return Math.round(Math.max(0,Math.min(health,max)))+' / '+Math.round(max);
 }
 export function gameUiBinding(element,entities){
+ if(['objective','timer','variable'].includes(element.dataBinding)){
+  const key=element.dataKey,empty={value:0,max:1,text:'—'};
+  if(!safeKey(key))return empty;
+  const max=Number.isFinite(element.dataMax)&&element.dataMax>0?element.dataMax:1;
+  if(element.dataBinding==='objective'){
+   const o=Object.hasOwn(gameSession.objectives,key)?gameSession.objectives[key]:null;
+   if(!o||!Number.isFinite(o.current)||!Number.isFinite(o.total)||o.total<=0)return empty;
+   const value=Math.max(0,Math.min(o.current,o.total));return {value,max:o.total,text:value+' / '+o.total};
+  }
+  if(element.dataBinding==='timer'){
+   const t=Object.hasOwn(gameSession.timers,key)?gameSession.timers[key]:null;
+   if(!t||!Number.isFinite(t.remaining))return empty;
+   const remaining=Math.max(0,t.remaining),seconds=Math.ceil(remaining);
+   return {value:Math.min(remaining,max),max,text:Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')};
+  }
+  const value=Object.hasOwn(sequenceRuntime.globals,key)?sequenceRuntime.globals[key]:null;
+  if(!['number','string','boolean'].includes(typeof value)||typeof value==='number'&&!Number.isFinite(value))return empty;
+  return {value:typeof value==='number'?Math.max(0,Math.min(value,max)):0,max,text:String(value).slice(0,1024)};
+ }
+
  if(!['health','stamina'].includes(element.dataBinding))return null;
  const actor=element.healthTargetId?entities.find(o=>o.id===element.healthTargetId&&o.enabled!==false&&!o._sequenceDestroyed):scenePlayer(entities.filter(o=>o.enabled!==false&&!o._sequenceDestroyed));
  const health=element.dataBinding==='health',value=health?(actor?.stats?.health??actor?.hp):actor?.stats?.stamina;

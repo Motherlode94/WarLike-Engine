@@ -203,6 +203,7 @@ export function updateController3d(p,keys,dt,yaw,entities,{pressedKeys=new Set()
 // Recover through the native health contract, respecting max health.
 export function healPlayer(actor,amount){
  if(!actor||!Number.isFinite(amount)||amount<=0)return false;
- const stats=ensureStats(actor);if(stats.health<=0)return false;
- const before=stats.health;return setHealth(actor,before+amount)>before;
+ const before=healthOf(actor),maximum=Math.max(1,n(actor.stats?.maxHealth,Math.max(100,before)));
+ if(before<=0||before>=maximum)return false;
+ return setHealth(actor,before+amount)>before;
 }

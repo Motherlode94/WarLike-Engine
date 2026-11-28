@@ -1,0 +1,26 @@
+name: Native care and inventory
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  acceptance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build:runtime
+      - run: node --test tests/native-care-inventory.test.mjs
+      - run: node scripts/test-native-care-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-care
+          path: |
+            .validation-tools/native-care/*.png
+            .validation-tools/native-care/report.json

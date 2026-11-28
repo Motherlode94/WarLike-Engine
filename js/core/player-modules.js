@@ -57,6 +57,7 @@ export const playerModules=[
   "js/core/collider-shapes-2d.js",
   "js/core/collision-3d.js",
   "js/core/collision-backend-3d.js",
+  "js/core/combat-runtime.js",
   "js/core/company-camera.js",
   "js/core/company-runtime.js",
   "js/core/company-units.js",

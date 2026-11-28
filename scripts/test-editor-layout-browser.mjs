@@ -44,15 +44,15 @@ try{
   else check('3d: camera preview shown for the selected camera',layout.preview);
   check(mode+': update notice does not cover the Inspector',overlap(layout.notice,layout.inspector)<1,'overlap '+overlap(layout.notice,layout.inspector).toFixed(0)+' px²');
   await page.screenshot({path:path.join(output,'editor-'+mode+'.png')});
+  // Blueprint: a new node never lands on an existing one.
+  await page.locator('button:visible:has-text("Blueprint")').first().click();await page.waitForTimeout(1200);
+  await page.getByText('Nouveau déclencheur').click();await page.waitForTimeout(600);
+  await page.locator('button:visible:has-text("Condition")').first().click();await page.waitForTimeout(600);
+  const nodes=await page.evaluate(()=>[...document.querySelectorAll('.bp-node-v2')].map(n=>{const r=n.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom};}));
+  let worst=0;for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++)worst=Math.max(worst,overlap(nodes[i],nodes[j]));
+  check(mode+': blueprint nodes do not overlap',nodes.length>=3&&worst<1,nodes.length+' nodes, overlap '+worst.toFixed(0)+' px²');
+  await page.screenshot({path:path.join(output,'blueprint-'+mode+'.png')});
  }
- // Blueprint: a new node never lands on an existing one.
- await page.locator('button:visible:has-text("Blueprint")').first().click();await page.waitForTimeout(1200);
- await page.getByText('Nouveau déclencheur').click();await page.waitForTimeout(600);
- await page.locator('button:visible:has-text("Condition")').first().click();await page.waitForTimeout(600);
- const nodes=await page.evaluate(()=>[...document.querySelectorAll('.bp-node-v2')].map(n=>{const r=n.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom};}));
- let worst=0;for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++)worst=Math.max(worst,overlap(nodes[i],nodes[j]));
- check('blueprint: nodes do not overlap',nodes.length>=3&&worst<1,nodes.length+' nodes, overlap '+worst.toFixed(0)+' px²');
- await page.screenshot({path:path.join(output,'blueprint.png')});
  check('no page errors',report.errors.length===0,report.errors.join(' | '));
  report.status='PASS';
 }finally{

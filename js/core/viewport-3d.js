@@ -33,7 +33,7 @@ import {tickFxRuntime,emitFx} from './fx-runtime.js';
 import {isTypingTarget} from './editor-clipboard.js';
 import {sampleRigPose,deformGlbParts,animationClipForState} from './gltf-animation.js';
 import {cameraObstacleForEntity,cameraRigFor,cameraTargetFor,resolveCameraBoom,cameraPose,cameraDamping,cameraHandoffStep} from './play-camera.js';
-import {activeSceneCamera,sceneCameraView,cameraMovementYaw} from './scene-camera-3d.js';
+import {activeSceneCamera,sceneCameraView,cameraMovementYaw,renderingCameras3d,viewportPixels3d,isFullViewport3d,subtractRect} from './scene-camera-3d.js';
 import {CameraTransition3d} from './camera-transition-3d.js';
 import {gameIsRunning,gameSession,setGamePhase} from './game-session.js';
 import {updateHorrorAudio} from './horror-audio.js';
@@ -118,6 +118,16 @@ function setProjectionUniforms(gl,u,cam){
  if(u.orthoSize)gl.uniform1f(u.orthoSize,Math.max(.01,Number(cam.orthographicSize)||5));
 }
 const isOrtho=cam=>cam?.projection==='orthographic';
+// Viewport + scissor + Clear Flags of one camera. 'bottom' = first camera drawn:
+// Depth Only / Don't Clear have nothing beneath it, so it starts from black.
+function clearCameraAreaWith(gl,output,rect,band,solar,bottom){
+ gl.viewport(rect.x,rect.y,rect.width,rect.height);
+ gl.enable(gl.SCISSOR_TEST);gl.scissor(band.x,band.y,band.width,band.height);
+ const flags=output?.clearFlags||'skybox';gl.depthMask(true);
+ if(flags==='skybox'){gl.clearColor(...solar.sky,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)}
+ else if(flags==='solidColor'){gl.clearColor(...output.background,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)}
+ else if(flags==='depthOnly'||bottom){if(bottom){gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)}else gl.clear(gl.DEPTH_BUFFER_BIT)}
+}
 // Screen point to world ray for both projections (picking, ground hits).
 export function cameraRay3d(sx,sy,cam,width,height){
  const nx=(sx-width/2)*2/height,ny=(height/2-sy)*2/height;
@@ -1053,12 +1063,19 @@ export function init3d(canvas,host,buttons){
   if(state.playing&&sequenceRuntime.messages.length){const latest=sequenceRuntime.messages.at(-1);buttons.status.textContent='3D PLAY • '+latest.text}else if(state.playing){buttons.status.textContent=companyController(state.entities)?'RTS · clic : escouade · clic droit : ordre · flèches : caméra':'3D PLAY • Souris : regarder • Clic gauche : attaquer • Clic droit : viser • ZQSD/WASD : bouger'}else{buttons.status.textContent='SCÈNE 3D • Alt+gauche : orbite • Molette centrale : déplacer • Clic droit + ZQSD : naviguer • F : cadrer'}if(state.playing&&!companyController(state.entities))buttons.status.textContent+=grabSession.heldId!=null?' · G déposer · T lancer':' · G saisir objet physique';
   if(state.playing)buttons.status.textContent+=companyController(state.entities)?' · Navigation A* et collisions internes':' · Physique : '+(physicsSession?'Rapier'+(physicsSession.skipped?.size?' · '+physicsSession.skipped.size+' collider(s) incompatible(s)':''):gameProject.physics3d==='builtin'?'interne':rapierStatus().error?'interne (Rapier indisponible)':'chargement Rapier');
   resize();const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
-  const solar=sunAt(undefined,state.entities);gl.clearColor(...solar.sky,1);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  const solar=sunAt(undefined,state.entities);
+  // Unity camera output: Viewport Rect, Clear Flags, Background, Depth order.
+  const cameraStack=state.playing?renderingCameras3d(state.entities):[];
+  const liveOutput=cameraStack.find(c=>c.live)||null;
+  const mainRect=liveOutput?viewportPixels3d(liveOutput.rect,canvas.width,canvas.height):{x:0,y:0,width:canvas.width,height:canvas.height};
+  gl.disable(gl.SCISSOR_TEST);gl.depthMask(true);
+  if(liveOutput&&!isFullViewport3d(liveOutput.rect)){gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)}
+  clearCameraAreaWith(gl,liveOutput,mainRect,mainRect,solar,true);if(!liveOutput||isFullViewport3d(liveOutput.rect))gl.disable(gl.SCISSOR_TEST);
   if(state.playing&&!activeSceneCamera(state.entities)&&!isFps()&&!companyController(state.entities)){const actor=currentVehicle3d(state.entities)||playableActor(state.entities),rig=cameraRigFor(actor,!!currentVehicle3d(state.entities)),desired=sceneCamera3d(view3d.target,view3d.yaw,view3d.pitch,view3d.radius);boomDistance=rig.collision?resolveCameraBoom(view3d.target,desired.eye,state.entities.filter(o=>o!==actor&&solidBody3d(o)).map(cameraObstacleForEntity),{previousDistance:boomDistance,dt:cameraFrame}).distance:view3d.radius}
   gl.useProgram(program);gl.uniform1i(u.shadowPass,0);gl.uniform1i(u.shadowEnabled,0);let cam=camera();updateBattlefieldHud(state,{camera:cam,width:w,height:h,project:project3d});updateCompanyMarkers({camera:cam,width:w,height:h,project:project3d});
   gl.uniform3fv(u.flashPos,cam.eye);gl.uniform3fv(u.flashDir,cam.forward);
   gl.uniform1f(u.flashPower,state.playing&&horror.enabled&&horror.flashlight&&horror.battery>0?3.1:0);
-  gl.uniform3fv(u.eye,cam.eye);gl.uniform3fv(u.forward,cam.forward);gl.uniform3fv(u.right,cam.right);gl.uniform3fv(u.up,cam.up);gl.uniform1f(u.aspect,w/h);
+  gl.uniform3fv(u.eye,cam.eye);gl.uniform3fv(u.forward,cam.forward);gl.uniform3fv(u.right,cam.right);gl.uniform3fv(u.up,cam.up);gl.uniform1f(u.aspect,mainRect.width/Math.max(1,mainRect.height));
   setProjectionUniforms(gl,u,cam);
   gl.uniform3fv(u.sunDir,solar.direction);gl.uniform3fv(u.sunColor,solar.color);
   gl.uniform1f(u.exposure,renderQuality.exposure3d);gl.uniform1f(u.fogDensity,renderQuality.fog3d);
@@ -1109,7 +1126,7 @@ export function init3d(canvas,host,buttons){
     // Use the same affine correction as the vertex shader for parented meshes.
     let world=position;
     try{const m=object&&affineCorrection3d(object);if(m)world=[0,1,2].map(i=>m[i]*position[0]+m[i+4]*position[1]+m[i+8]*position[2]+m[i+12])}catch{}
-    transparentDraws.push({depth:V.dot(V.sub(world,cam.eye),cam.forward),draw});
+    transparentDraws.push({depth:V.dot(V.sub(world,cam.eye),cam.forward),world,draw});
    }else opaqueDraws.push({draw,object});
   };
   bind(cubes);
@@ -1405,6 +1422,7 @@ export function init3d(canvas,host,buttons){
    // Detach the previous frame's sampling binding before writing to this texture.
    gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,null);gl.activeTexture(gl.TEXTURE0);
    gl.bindFramebuffer(gl.FRAMEBUFFER,shadowMap.framebuffer);
+   gl.disable(gl.SCISSOR_TEST);
    gl.viewport(0,0,shadowMap.size,shadowMap.size);
    gl.depthMask(true);gl.disable(gl.BLEND);
    gl.clearColor(1,1,1,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
@@ -1418,7 +1436,9 @@ export function init3d(canvas,host,buttons){
    gl.uniform1f(u.shadowFar,lightFrame.far);
    for(const entry of opaqueDraws)if(entry.object?.castShadows!==false)entry.draw();
    gl.bindFramebuffer(gl.FRAMEBUFFER,null);
-   gl.viewport(0,0,canvas.width,canvas.height);
+   // Back to the live camera's Viewport Rect.
+   gl.viewport(mainRect.x,mainRect.y,mainRect.width,mainRect.height);
+   if(liveOutput&&!isFullViewport3d(liveOutput.rect)){gl.enable(gl.SCISSOR_TEST);gl.scissor(mainRect.x,mainRect.y,mainRect.width,mainRect.height)}
    gl.depthMask(true);gl.disable(gl.BLEND);
    gl.uniform1i(u.shadowPass,0);
    gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,shadowMap.texture);
@@ -1433,7 +1453,7 @@ export function init3d(canvas,host,buttons){
   for(const entry of transparentDraws)entry.draw();
   gl.depthMask(true);gl.disable(gl.BLEND);
   if(!state.playing)tickFxRuntime(state.entities.filter(o=>o.fxEmitter?.preview),dt,'3d');
-  fxRenderer.draw(cam,w,h,state.playing?state.entities:[]);
+  fxRenderer.draw(cam,w,h,state.playing?state.entities:[],[mainRect.width,mainRect.height]);
   if(!state.playing){gl.useProgram(program);bind(outline);for(const o of objects.filter(o=>state.selected.includes(o.id))){const b=objectBounds3d(o);model([b.x,b.y,b.z],[b.w*1.03,b.h*1.03,b.d*1.03],[.32,1,.8,1],(o.rotation||0)*Math.PI/180,o);profileDraw(outline.count,'lines');gl.drawArrays(gl.LINES,0,outline.count)}}
   if(isFps()&&gameIsRunning()&&healthOf(playableActor(state.entities))>0){
    const actor=playableActor(state.entities),id=actor.weaponSystem?.model3dId;
@@ -1445,6 +1465,35 @@ export function init3d(canvas,host,buttons){
     gl.uniform1i(viewModelUniform,0);
    }}
   }
+  // Additional Unity cameras (independent), drawn in Depth order over the live
+  // camera. Lower-Depth cameras only show where the live camera does not draw.
+  if(cameraStack.length>1){
+   const liveIndex=cameraStack.findIndex(c=>c.live),mainCam=cam;
+   cameraStack.forEach((output,index)=>{
+    if(output.live)return;
+    const pose=sceneCameraView(output.entity,state.entities,{yaw:view3d.yaw,pitch:view3d.pitch});if(!pose)return;
+    const rect=viewportPixels3d(output.rect,canvas.width,canvas.height);if(!rect.width||!rect.height)return;
+    const below=liveIndex>=0&&index<liveIndex&&['skybox','solidColor'].includes(liveOutput.clearFlags);
+    const bands=below?subtractRect(rect,mainRect):[rect];
+    for(const band of bands){
+     clearCameraAreaWith(gl,output,rect,band,solar,false);
+     gl.useProgram(program);gl.uniform1i(u.shadowPass,0);
+     gl.uniform3fv(u.eye,pose.eye);gl.uniform3fv(u.forward,pose.forward);gl.uniform3fv(u.right,pose.right);gl.uniform3fv(u.up,pose.up);
+     gl.uniform1f(u.aspect,rect.width/rect.height);setProjectionUniforms(gl,u,pose);
+     gl.uniform3fv(u.flashPos,pose.eye);gl.uniform3fv(u.flashDir,pose.forward);
+     for(const entry of opaqueDraws)entry.draw();
+     const sorted=transparentDraws.map(entry=>({entry,d:V.dot(V.sub(entry.world,pose.eye),pose.forward)})).sort((a,b)=>b.d-a.d);
+     for(const {entry} of sorted)entry.draw();
+     gl.depthMask(true);gl.disable(gl.BLEND);
+     fxRenderer.draw(pose,w,h,state.entities,[rect.width,rect.height]);
+     gl.depthMask(true);gl.disable(gl.BLEND);
+    }
+   });
+   gl.disable(gl.SCISSOR_TEST);gl.viewport(0,0,canvas.width,canvas.height);
+   gl.useProgram(program);cam=mainCam;
+   gl.uniform3fv(u.eye,cam.eye);gl.uniform3fv(u.forward,cam.forward);gl.uniform3fv(u.right,cam.right);gl.uniform3fv(u.up,cam.up);
+   gl.uniform1f(u.aspect,w/h);setProjectionUniforms(gl,u,cam);gl.uniform3fv(u.flashPos,cam.eye);gl.uniform3fv(u.flashDir,cam.forward);
+  }else if(liveOutput&&!isFullViewport3d(liveOutput.rect)){gl.disable(gl.SCISSOR_TEST);gl.viewport(0,0,canvas.width,canvas.height)}
   // Render the selected Main Camera through the SAME WebGL material pipeline.
   // This is a 320x180 offscreen pass: no duplicate renderer, no editor layout change.
   // Throttled so large authored scenes remain responsive.
@@ -1475,6 +1524,7 @@ export function init3d(canvas,host,buttons){
        target=view3d._previewTarget={framebuffer,color,depth,width:pw,height:ph};
       }
       gl.bindFramebuffer(gl.FRAMEBUFFER,target.framebuffer);
+      gl.disable(gl.SCISSOR_TEST);
       gl.viewport(0,0,pw,ph);
       gl.depthMask(true);gl.disable(gl.BLEND);
       gl.clearColor(...solar.sky,1);

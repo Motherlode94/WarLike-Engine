@@ -8,7 +8,11 @@ export const defaultSceneCamera=()=>({
  enabled:true,priority:0,mode:'thirdPerson',targetId:0,
  distance:4.8,height:1.5,shoulderOffset:0,
  fieldOfView:60,nearClip:.3,farClip:1000,
- clearFlags:'skybox',depth:0,
+ clearFlags:'skybox',depth:0,backgroundColor:'#314d79',
+ viewportRect:{x:0,y:0,w:1,h:1},
+ // false: Cinemachine-like virtual camera (highest priority drives the view).
+ // true: independent Unity Camera rendered in addition, ordered by Depth.
+ independent:false,
  // Transform rotation follows Unity: same Y as a GameObject = same facing,
  // +Y turns right, +X looks down, Z rolls. Absent = legacy mirrored yaw.
  orientation:'unity'
@@ -24,6 +28,42 @@ export function cameraLens3d(settings={}){
  const farClip=Math.max(nearClip+.01,pick('farClip',1000,'far'));
  return {projection:src.projection==='orthographic'?'orthographic':'perspective',
   fieldOfView:pick('fieldOfView',60),orthographicSize:pick('orthographicSize',5),nearClip,farClip};
+}
+export const clearFlagModes3d=Object.freeze(['skybox','solidColor','depthOnly','dontClear']);
+const hexColor=value=>{const m=/^#([0-9a-f]{6})$/i.exec(String(value||''));const v=m?m[1]:'314d79';return [0,2,4].map(i=>parseInt(v.slice(i,i+2),16)/255)};
+// Output of a Unity Camera: normalized Viewport Rect (origin bottom-left, like
+// Unity and WebGL), Clear Flags, Background colour and Depth (draw order).
+export function cameraOutput3d(camera){
+ const s=camera?.sceneCamera3d||{},r=s.viewportRect&&typeof s.viewportRect==='object'?s.viewportRect:{};
+ const x0=clamp(finite(r.x,0),0,1),y0=clamp(finite(r.y,0),0,1);
+ const x1=clamp(x0+Math.max(0,finite(r.w,1)),0,1),y1=clamp(y0+Math.max(0,finite(r.h,1)),0,1);
+ return {rect:{x:x0,y:y0,w:x1-x0,h:y1-y0},clearFlags:clearFlagModes3d.includes(s.clearFlags)?s.clearFlags:'skybox',
+  background:hexColor(s.backgroundColor),depth:finite(s.depth,0),independent:s.independent===true};
+}
+export const isFullViewport3d=rect=>rect.x<=1e-6&&rect.y<=1e-6&&rect.w>=1-1e-6&&rect.h>=1-1e-6;
+// Pixel rectangle in a drawing buffer (WebGL convention: origin bottom-left).
+export function viewportPixels3d(rect,width,height){
+ const x=Math.round(rect.x*width),y=Math.round(rect.y*height);
+ return {x,y,width:Math.max(0,Math.round((rect.x+rect.w)*width)-x),height:Math.max(0,Math.round((rect.y+rect.h)*height)-y)};
+}
+// Every camera that renders this frame, in Unity order (low Depth first):
+// the live virtual camera plus enabled independent cameras.
+export function renderingCameras3d(entities,live=activeSceneCamera(entities)){
+ const list=(entities||[]).filter(e=>e?.sceneCamera3d&&e.enabled!==false&&e.sceneCamera3d.enabled!==false&&(e===live||e.sceneCamera3d.independent===true));
+ return list.map(entity=>({entity,live:entity===live,...cameraOutput3d(entity)}))
+  .sort((a,b)=>a.depth-b.depth||(a.live?-1:b.live?1:0)||a.entity.id-b.entity.id)
+  .filter(c=>c.rect.w>0&&c.rect.h>0);
+}
+// Parts of rectangle a not covered by b (up to four bands), in pixels.
+export function subtractRect(a,b){
+ const ax1=a.x+a.width,ay1=a.y+a.height,bx1=b.x+b.width,by1=b.y+b.height;
+ if(b.x>=ax1||bx1<=a.x||b.y>=ay1||by1<=a.y)return [a];
+ const out=[],ix0=Math.max(a.x,b.x),ix1=Math.min(ax1,bx1),iy0=Math.max(a.y,b.y),iy1=Math.min(ay1,by1);
+ if(iy0>a.y)out.push({x:a.x,y:a.y,width:a.width,height:iy0-a.y});
+ if(iy1<ay1)out.push({x:a.x,y:iy1,width:a.width,height:ay1-iy1});
+ if(ix0>a.x)out.push({x:a.x,y:iy0,width:ix0-a.x,height:iy1-iy0});
+ if(ix1<ax1)out.push({x:ix1,y:iy0,width:ax1-ix1,height:iy1-iy0});
+ return out.filter(r=>r.width>0&&r.height>0);
 }
 export const cameraUsesUnityOrientation=camera=>camera?.sceneCamera3d?.orientation==='unity';
 // Legacy cameras looked along (-sin r, -cos r): the mirror of a GameObject.
@@ -63,7 +103,7 @@ const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
 const rad=Math.PI/180;
 export function activeSceneCamera(entities){
  return (entities||[])
-  .filter(e=>e?.sceneCamera3d?.enabled!==false&&e?.sceneCamera3d&&e.enabled!==false)
+  .filter(e=>e?.sceneCamera3d?.enabled!==false&&e?.sceneCamera3d&&e.enabled!==false&&e.sceneCamera3d.independent!==true)
   .sort((a,b)=>(finite(b.sceneCamera3d.priority,0)-finite(a.sceneCamera3d.priority,0))||a.id-b.id)[0]||null;
 }
 // Explicit authoring action: link the existing active camera without touching its

@@ -10,9 +10,9 @@ export function createFxRenderer3d(gl){
  const buffer=gl.createBuffer(),attributes=['aPosition','aSize','aColor'].map(name=>gl.getAttribLocation(program,name)),u=Object.fromEntries(['Eye','Right','Up','Forward','Viewport','MaxPoint','Projection','Near','Far','Ortho','OrthoSize'].map(k=>[k,gl.getUniformLocation(program,'u'+k)])),maxPoint=Math.max(1,gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE)[1]);
  let storage=new Float32Array(8*4096);const stats={particles:0,drawCalls:0};const colors=new Map();
  const rgb=color=>{const key=fxColor(color);if(!colors.has(key)){if(colors.size>128)colors.clear();colors.set(key,[1,3,5].map(i=>parseInt(key.slice(i,i+2),16)/255))}return colors.get(key)};
- function draw(camera,width,height,entities=[]){
+ function draw(camera,width,height,entities=[],viewportSize=null){
   stats.particles=0;stats.drawCalls=0;if(!fxRuntime.particles.length&&!fxRuntime.rings.length&&!entities.some(o=>o.heroState?.shield>0))return;
-  gl.useProgram(program);gl.uniform3fv(u.Eye,camera.eye);gl.uniform3fv(u.Right,camera.right);gl.uniform3fv(u.Up,camera.up);gl.uniform3fv(u.Forward,camera.forward);gl.uniform2f(u.Viewport,gl.drawingBufferWidth||width,gl.drawingBufferHeight||height);gl.uniform1f(u.MaxPoint,Math.min(128,maxPoint));
+  gl.useProgram(program);gl.uniform3fv(u.Eye,camera.eye);gl.uniform3fv(u.Right,camera.right);gl.uniform3fv(u.Up,camera.up);gl.uniform3fv(u.Forward,camera.forward);gl.uniform2f(u.Viewport,viewportSize?.[0]||gl.drawingBufferWidth||width,viewportSize?.[1]||gl.drawingBufferHeight||height);gl.uniform1f(u.MaxPoint,Math.min(128,maxPoint));
   // Same lens as the scene (was hard-coded to 60° / 0.1–300).
   gl.uniform1f(u.Projection,1/Math.tan((camera.fieldOfView||60)*Math.PI/360));gl.uniform1f(u.Near,camera.nearClip||.1);gl.uniform1f(u.Far,camera.farClip||300);gl.uniform1i(u.Ortho,camera.projection==='orthographic'?1:0);gl.uniform1f(u.OrthoSize,Math.max(.01,Number(camera.orthographicSize)||5));gl.enable(gl.BLEND);gl.enable(gl.DEPTH_TEST);gl.depthMask(false);
   for(const smoke of [false,true]){let cursor=0;

@@ -43,6 +43,19 @@ export function renderEditorCameraInspector(parent,object){
   const box=document.createElement('input');box.type='checkbox';box.checked=camera[key]===undefined?defaultValue:camera[key]!==false;box.disabled=state.playing;
   box.onchange=()=>commit(key,box.checked);row.append(box,document.createTextNode(label));fields.append(row);
  };
+ // Viewport Rect: X, Y, W, H normalized like Unity (origin bottom-left).
+ const viewportRectEditor=()=>{
+  const rect={x:0,y:0,w:1,h:1,...(camera.viewportRect&&typeof camera.viewportRect==='object'?camera.viewportRect:{})};
+  const row=document.createElement('div');row.className='editor-camera-property editor-camera-rect';
+  const caption=document.createElement('span');caption.textContent='Viewport Rect';row.append(caption);
+  const box=document.createElement('div');box.className='editor-camera-rect-fields';
+  for(const key of ['x','y','w','h']){
+   const input=document.createElement('input');input.type='number';input.step='0.05';input.min='0';input.max='1';input.value=String(rect[key]);input.disabled=state.playing;input.setAttribute('aria-label','Viewport Rect '+key.toUpperCase());input.title=key.toUpperCase();
+   input.onchange=()=>{const v=Number(input.value);if(!input.value.trim()||!Number.isFinite(v)||v<0||v>1){input.setCustomValidity('Valeur entre 0 et 1.');input.reportValidity();return}input.setCustomValidity('');commit('viewportRect',{...rect,[key]:v})};
+   box.append(input);
+  }
+  row.append(box);fields.append(row);
+ };
  const section=(label,note)=>{const h=document.createElement('h4');h.className='editor-camera-section';h.textContent=label;fields.append(h);if(note){const p=document.createElement('p');p.className='editor-camera-hint';p.textContent=note;fields.append(p)}};
  const L=cameraLensLimits3d,lens=cameraLens3d(camera);
  // Unity Camera: lens and output of the image.
@@ -52,6 +65,16 @@ export function renderEditorCameraInspector(parent,object){
  else field('fieldOfView','Field of View · vertical (°)',L.fieldOfView[0],L.fieldOfView[1],1);
  field('nearClip','Clipping Near (m)',L.nearClip[0],L.nearClip[1],.01);
  field('farClip','Clipping Far (m)',L.farClip[0],L.farClip[1],1);
+ choice('clearFlags','Clear Flags',[['skybox','Skybox · ciel'],['solidColor','Solid Color'],['depthOnly','Depth Only · superposer'],['dontClear','Don’t Clear']]);
+ if(camera.clearFlags==='solidColor'){
+  const row=document.createElement('label');row.className='editor-camera-property';
+  const caption=document.createElement('span');caption.textContent='Background';
+  const input=document.createElement('input');input.type='color';input.value=/^#[0-9a-f]{6}$/i.test(camera.backgroundColor||'')?camera.backgroundColor:'#314d79';input.disabled=state.playing;input.setAttribute('aria-label','Camera · Background');
+  input.onchange=()=>commit('backgroundColor',input.value);row.append(caption,input);fields.append(row);
+ }
+ field('depth','Depth · ordre de dessin',-100,100,1);
+ viewportRectEditor();
+ toggle('independent','Caméra indépendante · rendue en plus (split-screen, overlay)',false);
  toggle('enabled','Camera active');
  // Cinemachine-like controller: which camera is live and how it moves.
  section('Contrôleur virtuel','Comme une Cinemachine Camera : la priorité la plus haute pilote l’image.');

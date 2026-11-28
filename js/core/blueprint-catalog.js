@@ -8,6 +8,7 @@ const groups={
  'Transform':['lookAtObject','rotateBy','translateBy'],
  'Physique':['addForce','setVelocity'],
  'Timeline':['playDirector','pauseDirector','stopDirector'],
+ 'Vidéo':['playVideo','pauseVideo','stopVideo'],
  'Débogage':['debugLog'],
  'Variables':['setVariable','addVariable','setLocal','addLocal'],
  'Partie & sauvegarde':['winGame','loseGame','pauseGame','resumeGame','saveGame','loadGame','setCheckpoint','restoreCheckpoint','loadScene'],
@@ -22,7 +23,7 @@ const groups={
 export const instructionLabels={
  lookAtObject:'Regarder un objet · Look At',rotateBy:'Tourner de… · Rotate',translateBy:'Déplacer en local · Translate',toggleVisibility:'Basculer la visibilité',toggleActive:'Basculer actif / inactif',
  addForce:'Ajouter une force · Add Force',setVelocity:'Définir la vélocité · Change Velocity',debugLog:'Journal de débogage · Debug Log',waitRandom:'Attendre un délai aléatoire',
- restartSequence:'Redémarrer les instructions',stopSequence:'Arrêter les instructions',playDirector:'Timeline · Lire',pauseDirector:'Timeline · Pause',stopDirector:'Timeline · Arrêter',
+ playVideo:'Vidéo · Lire',pauseVideo:'Vidéo · Pause',stopVideo:'Vidéo · Arrêter',restartSequence:'Redémarrer les instructions',stopSequence:'Arrêter les instructions',playDirector:'Timeline · Lire',pauseDirector:'Timeline · Pause',stopDirector:'Timeline · Arrêter',
  callFunction:'Appeler une fonction',returnFunction:'Retourner de la fonction',
  consumeQuestItem:'Consommer un objet de quête partagé',repairSurvivalTool:'Réparer un outil de survie',survivalInteract:'Récolter une ressource de survie',craftSurvivalItem:'Fabriquer un objet de survie',consumeSurvivalItem:'Utiliser une provision ou un campement',
  playAnimatorState:'Activer un état Animator',setAnimatorParameter:'Définir un paramètre Animator',emitOwnedFx:'Déclencher le FX de l’objet',
@@ -54,7 +55,7 @@ export function actionFields(type){
  if(type==='lookAtObject')return [{key:'otherId',label:'ID de l’objet à regarder · 0 = joueur',type:'number',default:0},{key:'value',label:'Décalage · degrés',type:'number',default:0}];
  if(type==='rotateBy')return [{key:'value',label:'Angle · degrés (sens horaire)',type:'number',default:90}];
  if(type==='translateBy')return [{key:'x',label:'Vers la droite (local)',type:'number',default:0},{key:'y',label:'Vers l’avant (local)',type:'number',default:32}];
- if(['toggleVisibility','toggleActive','restartSequence','stopSequence','pauseDirector','stopDirector'].includes(type))return [];
+ if(['toggleVisibility','toggleActive','restartSequence','stopSequence','pauseDirector','stopDirector','playVideo','pauseVideo','stopVideo'].includes(type))return [];
  if(type==='addForce'||type==='setVelocity')return [{key:'x',label:type==='addForce'?'X · 2D px/s, 3D m/s':'Vélocité X',type:'number',default:0},{key:'y',label:'Y / Z au sol',type:'number',default:0},{key:'up',label:'Vers le haut · 3D, m/s',type:'number',default:type==='addForce'?5:0},...(type==='addForce'?[{key:'forceMode',label:'Mode',type:'select',choices:['impulse','velocityChange']}]:[])];
  if(type==='debugLog')return [{key:'value',label:'Message',type:'text',default:'Blueprint exécuté'}];
  if(type==='waitRandom')return [{key:'min',label:'Minimum · s',type:'number',default:.5},{key:'max',label:'Maximum · s',type:'number',default:2}];

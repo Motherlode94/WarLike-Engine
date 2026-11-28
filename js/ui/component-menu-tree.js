@@ -19,7 +19,7 @@ const overrides={
  animatorGraph:['Animation','Animator'],spriteAnimation2d:['Animation','2D'],
  audio:['Audio','Sources'],audioListener:['Audio','Sources'],audioReverbZone:['Audio','Zones'],
  audioLowPassFilter:['Audio','Filters'],audioHighPassFilter:['Audio','Filters'],audioEchoFilter:['Audio','Filters'],audioDistortionFilter:['Audio','Filters'],audioReverbFilter:['Audio','Filters'],audioChorusFilter:['Audio','Filters'],
- joint3d:['Physics','Joints'],joint2d:['Physics 2D','Joints'],
+ joint3d:['Physics','Joints'],springJoint3d:['Physics','Joints'],characterJoint3d:['Physics','Joints'],configurableJoint3d:['Physics','Joints'],joint2d:['Physics 2D','Joints'],
  constantForce:['Physics','Forces'],constantForce2d:['Physics 2D','Forces'],
  effector2d:['Physics 2D','Effectors'],collider2d:['Physics 2D','Colliders'],
  edgeCollider2d:['Physics 2D','Colliders'],polygonCollider2d:['Physics 2D','Colliders'],platformEffector2d:['Physics 2D','Effectors'],surfaceEffector2d:['Physics 2D','Effectors'],pointEffector2d:['Physics 2D','Effectors'],buoyancyEffector2d:['Physics 2D','Effectors'],

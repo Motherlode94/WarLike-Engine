@@ -1,4 +1,5 @@
 import {solidBody3d,collisionBox3d,segmentBox3d} from './collision-3d.js';
+import {applyWindZones} from './unity-misc-components.js';
 import {applyParticleForceFields} from './effect-renderers.js';
 import {solidCollider2d,colliderRect2d} from './physics-2d.js';
 // Bounded scene-space FX shared by Canvas 2D and the batched WebGL particle renderer.
@@ -21,7 +22,7 @@ export function emitFx(kind,position,{color,scale=1,count=18,lifetime=.65,speed,
 export function tickFxRuntime(entities,dt,mode='2d'){
  const frame=clamp(n(dt),0,.1);if(!frame)return;fxRuntime.clock+=frame;fxRuntime.shake=Math.max(0,fxRuntime.shake-frame*2.8);
  const solids=entities.filter(o=>mode==='3d'?solidBody3d(o):solidCollider2d(o));
- applyParticleForceFields(fxRuntime.particles,entities,frame,mode);
+ applyParticleForceFields(fxRuntime.particles,entities,frame,mode);applyWindZones(fxRuntime.particles,entities,frame,mode);
  for(const p of fxRuntime.particles){const previous={x:p.x,y:p.y,z:p.z};p.age+=frame;const drag=Math.exp(-n(p.drag)*frame);p.vx*=drag;p.vy*=drag;p.vz*=drag;p.vz-=p.mode==='3d'?p.gravity*frame:0;p.vy+=p.mode==='2d'?p.gravity*frame:0;p.x+=p.vx*frame;p.y+=p.vy*frame;p.z=Math.max(0,p.z+p.vz*frame);
   if(p.collision&&solids.some(o=>{if(o.id===p.ownerId)return false;const b=p.mode==='3d'?collisionBox3d(o):{...colliderRect2d(o),d:colliderRect2d(o).h,z:-100000,h:200000};return segmentBox3d(previous,{x:p.x,y:p.y,z:p.z},b)!==null}))p.age=p.life;
   if(p.trail){p.trail.push(previous);if(p.trail.length>10)p.trail.shift()}

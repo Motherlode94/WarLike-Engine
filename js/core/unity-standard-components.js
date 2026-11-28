@@ -1,3 +1,4 @@
+import {applySpringJoints3d,resetUnityMisc} from './unity-misc-components.js';
 // Unity standard components with a real WarLike runtime (Play Web and export).
 // Constraints · Position / Rotation / Scale / Look At / Parent
 // Physics     · Constant Force (3D) and Constant Force 2D
@@ -37,7 +38,7 @@ export const standardComponentLabels=Object.freeze({
 // captured offsets and director clocks are recomputed from the scene.
 let state=new WeakMap();
 const stateOf=(entity,id)=>{let all=state.get(entity);if(!all){all={};state.set(entity,all)}return all[id]??={}};
-export function resetStandardComponents(){state=new WeakMap()}
+export function resetStandardComponents(){state=new WeakMap();resetUnityMisc()}
 
 const modeOf=(entity,ctx)=>ctx?.mode==='3d'||entity?.type==='mesh3d'?'3d':'2d';
 // Ground centre: X and Y (Y is the ground Z axis in 3D). Elevation is metres.
@@ -190,6 +191,7 @@ export function updateStandardComponents(dt,ctx,{emitSignal=()=>{}}={}){
  if(!ctx?.playing)return;
  const entities=Array.isArray(ctx.entities)?ctx.entities:[];
  dt=Math.min(.1,Math.max(0,n(dt)));
+ applySpringJoints3d(entities,dt);
  for(const o of entities){
   if(!o||typeof o!=='object'||o.enabled===false||o._sequenceDestroyed)continue;
   if(dt>0&&o.constantForce?.enabled!==false&&o.constantForce)constantForce3d(o,o.constantForce,dt);

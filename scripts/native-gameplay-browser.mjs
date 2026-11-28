@@ -1,3 +1,4 @@
+import {captureBrowserFrame} from './capture-browser-frame.mjs';
 // Shared real-editor / isolated-export acceptance harness. Predicates use live synchronous state.
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
@@ -36,7 +37,7 @@ export async function runNativeAcceptance(name,makeFixture,verify){
    await page.evaluate(async fixture=>{const [{createProject},{state,notify},{gameProject}]=await Promise.all([import('/js/core/project-hub.js'),import('/js/core/state.js'),import('/js/core/game-project.js')]);createProject('Acceptation native',fixture.mode);state.entities=structuredClone(fixture.entities);state.nextId=10000;state.selected=[];Object.assign(gameProject,fixture.project);window.__nativeState=state;notify()},fixture);
    await page.locator('#hubClose').click();await verify.beforePlay?.(page,mode,false);const before=await page.evaluate(()=>JSON.parse(JSON.stringify(window.__nativeState.entities)));fixture.entities=structuredClone(before);
    await page.locator('#play').click();await waitNativeStartup(page);
-   await verify(page,mode,false);await page.screenshot({path:path.join(out,mode+'-play.png')});
+   await verify(page,mode,false);await captureBrowserFrame(page,path.join(out,mode+'-play.png'));
    await page.locator('#play').click();await page.waitForFunction(()=>!window.__nativeState.playing);assert.deepEqual(await page.evaluate(()=>JSON.parse(JSON.stringify(window.__nativeState.entities))),before,'Stop restores authored data');
    await page.evaluate(async()=>{const {saveProject}=await import('/js/core/project-hub.js');if(!saveProject())throw Error('Save failed')});
    await page.reload();await page.getByRole('button',{name:'Acceptation native',exact:true}).click();assert.deepEqual(await page.evaluate(async()=>JSON.parse(JSON.stringify((await import('/js/core/state.js')).state.entities))),before,'Saved project reopens without losing IDs, unknown components or settings');
@@ -48,9 +49,9 @@ export async function runNativeAcceptance(name,makeFixture,verify){
    await page.route('**/*',route=>{const url=new URL(route.request().url());return url.origin===exportedOrigin||['data:','blob:'].includes(url.protocol)?route.continue():route.abort()});
    await page.goto(exportedOrigin);await verify.beforePlay?.(page,mode,true);await page.getByRole('button',{name:'Jouer',exact:true}).click();
    await page.evaluate(async()=>window.__nativeState=(await import('/js/core/state.js')).state);await waitNativeStartup(page);
-   await verify(page,mode,true);await page.screenshot({path:path.join(out,mode+'-export.png')});report.checks.push(mode+': isolated Web export without external requests');await page.close();await closeServer();
+   await verify(page,mode,true);await captureBrowserFrame(page,path.join(out,mode+'-export.png'));report.checks.push(mode+': isolated Web export without external requests');await page.close();await closeServer();
   }
   assert.deepEqual(report.errors,[]);report.status='PASS';console.log(JSON.stringify(report,null,2));
- }catch(error){report.error=error.message;report.debug=await page?.evaluate(async()=>({keys:[...((await import('/js/core/state.js')).state.keys)],pressed:[...((await import('/js/core/state.js')).state.keyPresses)],globals:(await import('/js/core/logic-sequences.js')).sequenceRuntime.globals,runtime:(await import('/js/core/runtime-session.js')).runtimeSession,scripts:(await import('/js/core/state.js')).state.entities.flatMap(e=>[...(e.warScripts||[]),...(e.webScripts||[])].map(s=>({id:s.scriptId,runtime:s.runtime})))})).catch(()=>null);console.error(JSON.stringify(report.debug));await page?.screenshot({path:path.join(out,'failure.png')}).catch(()=>{});throw error}
+ }catch(error){report.error=error.message;report.debug=await page?.evaluate(async()=>({keys:[...((await import('/js/core/state.js')).state.keys)],pressed:[...((await import('/js/core/state.js')).state.keyPresses)],globals:(await import('/js/core/logic-sequences.js')).sequenceRuntime.globals,runtime:(await import('/js/core/runtime-session.js')).runtimeSession,scripts:(await import('/js/core/state.js')).state.entities.flatMap(e=>[...(e.warScripts||[]),...(e.webScripts||[])].map(s=>({id:s.scriptId,runtime:s.runtime})))})).catch(()=>null);console.error(JSON.stringify(report.debug));if(page)await captureBrowserFrame(page,path.join(out,'failure.png')).catch(()=>{});throw error}
  finally{await writeFile(path.join(out,'report.json'),JSON.stringify(report,null,2));await browser?.close();if(server?.listening)await closeServer()}
 }

@@ -1,3 +1,4 @@
+import {captureBrowserFrame} from './capture-browser-frame.mjs';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import {nativeFixture,uiNode,runNativeAcceptance} from './native-gameplay-browser.mjs';
@@ -33,7 +34,7 @@ await runNativeAcceptance('checkpoint',mode=>{
  await page.getByRole('button',{name:'Marquer le checkpoint',exact:true}).click();await page.waitForFunction(()=>!!window.__checkpointSession.checkpoint);
  const saved=await page.evaluate(()=>window.__checkpointSession.checkpoint.entities.find(o=>o.id===10));
  await die();await resume.waitFor();
- await page.screenshot({path:path.resolve(import.meta.dirname,'../.validation-tools/native-checkpoint',mode+(exported?'-export':'-editor')+'-defeat.png')});
+ await captureBrowserFrame(page,path.resolve(import.meta.dirname,'../.validation-tools/native-checkpoint',mode+(exported?'-export':'-editor')+'-defeat.png'));
  await resume.click();await page.waitForFunction(()=>window.__nativeState.entities.find(o=>o.id===10).stats.health===40);
  const restored=await page.evaluate(()=>window.__nativeState.entities.find(o=>o.id===10));assert(Math.abs(restored.x-saved.x)<1);assert.equal(restored.inventory.items.find(i=>i.id==='key').count,2);assert.equal(restored.unknownLegacyComponent.keep,42);
  await page.evaluate(()=>document.activeElement?.blur());await page.keyboard.press('Escape');await resume.click();await page.getByRole('button',{name:'Marquer le checkpoint',exact:true}).waitFor();

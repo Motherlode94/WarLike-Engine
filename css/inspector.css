@@ -156,3 +156,14 @@ body.reference-engine:not(.hub-open) #properties .inspector-component-actions{
 .scene-view-toggle[aria-pressed=true]{background:#3a4a5c;color:#fff;border-color:#6d87a3}
 body.scene-gizmos-hidden [data-scene-camera-frustum]{display:none}
 #properties .inspector-vector-fields>.inspector-key-button{flex:0 0 24px;min-height:22px;padding:0;margin:0;align-self:center}
+
+/* Add Component rows always sit on the popup surface. Global theme rules give
+   every <button> the palette's button colour (light on some palettes) while the
+   popup keeps light text: rows became unreadable. Rows stay transparent and
+   inherit the popup text; hover/focus use a fixed readable highlight. */
+html[data-warlike-app] body>.unity-component-popup :is(.component-browser-folder,.component-browser-option,.component-browser-back),
+body>.unity-component-popup :is(.component-browser-folder,.component-browser-option,.component-browser-back){background:transparent!important;background-color:transparent!important;color:#f1f3f4!important;border-color:transparent!important;box-shadow:none!important}
+html[data-warlike-app] body>.unity-component-popup :is(.component-browser-folder,.component-browser-option):is(:hover,:focus-visible):not(:disabled),
+body>.unity-component-popup :is(.component-browser-folder,.component-browser-option):is(:hover,:focus-visible):not(:disabled){background-color:#385477!important;color:#ffffff!important}
+html[data-warlike-app] body>.unity-component-popup .component-browser-back:not(:disabled):is(:hover,:focus-visible){background-color:#3a3f45!important}
+html[data-warlike-app] body>.unity-component-popup :is(.component-browser-option small,.component-browser-chevron){color:#b9c2cc!important}

@@ -8,7 +8,6 @@ await runNativeAcceptance('script-actions',mode=>{
  const source=code('t').replace('Update(ctx)','Update(ctx:any)');f.project.scripts=[{id:'input-ts',name:'Input.ts',language:'typescript',revision:1,source,compiledFrom:source,compiledSource:ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText}];
  p.webScripts=[{scriptId:'input-js',name:'Input.js',language:'javascript',source:code('j'),enabled:true},{scriptId:'input-ts',enabled:true}];return f;
 },async page=>{
- page.setDefaultTimeout(5000);
  await page.evaluate(async()=>window.__actionGlobals=(await import('/js/core/logic-sequences.js')).sequenceRuntime.globals);
  await page.locator('[id^="canvas"]').first().focus();await page.keyboard.down('v');await page.waitForFunction(()=>window.__actionGlobals.wDown===1&&window.__actionGlobals.jDown===1&&window.__actionGlobals.tDown===1&&window.__actionGlobals.wLate===1);
  const ticks=await page.evaluate(()=>window.__actionGlobals.ticks);await page.waitForFunction(t=>window.__actionGlobals.ticks>t+4,ticks);assert.equal(await page.evaluate(()=>window.__actionGlobals.wDown),1);

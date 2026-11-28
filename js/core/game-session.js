@@ -89,6 +89,11 @@ export function readGameSlot(ctx,slot='quick'){
  return validateGameSave(JSON.parse(json));
 }
 export function hasGameSlot(ctx,slot='quick'){try{readGameSlot(ctx,slot);return true}catch{return false}}
+export function queueCheckpointRestore(){
+ if(!gameSession.checkpoint)throw Error('Aucun checkpoint actif.');
+ const data=clone(validateGameSave(gameSession.checkpoint,{checkpoint:true}));
+ gameSession.pending={kind:'restore',data};return true;
+}
 export function queueLoadGame(ctx,slot='quick'){gameSession.pending={kind:'restore',data:readGameSlot(ctx,slot)};return true}
 export function queueScene(id,{preserveProgress=false,entryX,entryY,entryElevation,spawnId=0}={}){if(!sceneDefinition(id))throw Error('Scène introuvable : '+id);if(!Number.isSafeInteger(spawnId)||spawnId<0)throw Error('ID du point d’entrée invalide.');gameSession.pending={kind:'scene',id,preserveProgress:preserveProgress===true,entryX,entryY,entryElevation,spawnId};return true}
 export function applySessionChange(ctx){

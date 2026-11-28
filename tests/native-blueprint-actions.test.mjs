@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {resetSequences,updateSequences,sequenceRuntime,sequenceEvents} from '../js/core/logic-sequences.js';
+import {eventFields,eventLabels} from '../js/core/blueprint-catalog.js';
+import {createGraph,applyGraph} from '../js/core/blueprint-graph.js';
+const p=()=>({id:10,type:'player',x:0,y:0,w:24,h:64,inputActions:{enabled:true,customActions:{use:'v,k'}},sequences:['actionDown','actionHeld','actionUp'].map(event=>({enabled:true,event,key:'use',instructions:[{type:'addVariable',key:event,value:1}]}))});
+const tick=(o,keys=[],pressed=[])=>updateSequences(.02,{playing:true,entities:[o],player:o,keys:new Set(keys),pressedKeys:new Set(pressed)});
+test('named Blueprint actions share alias transitions without repeat or a false release',()=>{resetSequences();const o=p();tick(o,['v'],['v']);tick(o,['v']);tick(o,['k'],['k']);assert.equal(sequenceRuntime.globals.actionDown,1);assert.equal(sequenceRuntime.globals.actionHeld,3);assert.equal(sequenceRuntime.globals.actionUp,undefined);tick(o);assert.equal(sequenceRuntime.globals.actionUp,1)});
+test('a tap between frames reaches down and up once, disabled actions remain silent',()=>{resetSequences();const o=p();tick(o,[],['v']);tick(o);assert.equal(sequenceRuntime.globals.actionDown,1);assert.equal(sequenceRuntime.globals.actionUp,1);o.inputActions.enabled=false;tick(o,['k'],['k']);assert.equal(sequenceRuntime.globals.actionDown,1)});
+test('events read bindings from their owning GameObject and preserve legacy raw-key behavior',()=>{resetSequences();const o=p();o.sequences.push({event:'keyDown',key:'r',instructions:[{type:'addVariable',key:'legacy',value:1}]});tick(o,['r'],['r']);assert.equal(sequenceRuntime.globals.legacy,1);delete o.inputActions.customActions.use;tick(o,['v'],['v']);assert.equal(sequenceRuntime.globals.actionDown,undefined)});
+test('WarNode and Inspector expose action names and compiled graph events run natively',()=>{resetSequences();const o=p(),s=o.sequences[0];s.graph=createGraph(s);applyGraph(s,s.graph);tick(o,['v'],['v']);assert.equal(sequenceRuntime.globals.actionDown,1);for(const name of ['actionDown','actionHeld','actionUp']){assert(sequenceEvents.includes(name));assert(eventLabels[name]);assert.equal(eventFields(name)[0].key,'key')}});

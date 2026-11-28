@@ -1,0 +1,26 @@
+name: Named Blueprint input actions
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  acceptance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build:runtime
+      - run: node --test tests/native-blueprint-actions.test.mjs
+      - run: node scripts/test-native-blueprint-actions-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-blueprint-actions
+          path: |
+            .validation-tools/native-blueprint-actions/*.png
+            .validation-tools/native-blueprint-actions/report.json

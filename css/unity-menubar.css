@@ -14,6 +14,8 @@ html[data-warlike-contrast="light"] .unity-menubar{--unity-menu-bg:#f0f0f0;--uni
 
 /* The original dropdown stays in the DOM (IDs and listeners preserved). */
 #studioMenus>details.unity-menu-host>.unity-menu-legacy,details.unity-hierarchy-create.unity-menu-host>.unity-menu-legacy{display:none}
+/* Override the older Hierarchy layout rule without exposing a second menu. */
+body.reference-engine:not(.hub-open) #hierarchyPanel details.unity-hierarchy-create.unity-menu-host>.unity-menu-legacy{display:none}
 .unity-hierarchy-create.unity-menu-host{position:relative}
 .unity-hierarchy-create>.unity-menu-root{z-index:1200}
 

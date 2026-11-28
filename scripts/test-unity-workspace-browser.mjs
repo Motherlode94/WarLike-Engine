@@ -175,11 +175,18 @@ try{
 
  // Unity 2023 editor hierarchy: a single + dropdown, preserving real actions.
  await page.setViewportSize({width:1440,height:900});
- await page.locator('#hierarchyPanel .unity-hierarchy-create>summary').click();
- assert.equal(await page.locator('#quickCreateObject').isVisible(),true,'GameObject command available from Hierarchy +');
- assert.equal(await page.locator('#quickCreateCharacter').isVisible(),true,'Character command available from Hierarchy +');
+ const createMenu=page.locator('#hierarchyPanel .unity-hierarchy-create>summary');
+ const gameObjectMenu=page.getByRole('menu',{name:'GameObject',exact:true});
+ const createEmpty=gameObjectMenu.getByRole('menuitem').filter({has:page.locator('.unity-menu-label').filter({hasText:/^Créer un objet vide$/})});
+ await createMenu.click();
+ await gameObjectMenu.waitFor({state:'visible'});
+ assert.equal(await page.locator('#quickCreateObject').isVisible(),false,'Legacy GameObject control stays hidden beneath the replacement menu');
+ assert.equal(await page.locator('#quickCreateCharacter').isVisible(),false,'Legacy Character control does not duplicate the replacement menu');
+ assert.equal(await createEmpty.isVisible(),true,'GameObject command available from Hierarchy +');
+ assert.equal(await gameObjectMenu.getByRole('menuitem',{name:'Personnage',exact:true}).isVisible(),true,'Character command available from Hierarchy +');
  await page.screenshot({path:path.join(out,'unity-2023-hierarchy-create.png')});
- await page.locator('#hierarchyPanel .unity-hierarchy-create>summary').click();
+ await page.keyboard.press('Escape');
+ await gameObjectMenu.waitFor({state:'hidden'});
  assert.equal(await page.locator('#view3dStatus').isVisible(),false,'no permanent tutorial overlay in 3D Scene');
  // The 3D authoring view must not show 2D Tilemap painting controls.
  await page.setViewportSize({width:1440,height:900});
@@ -189,9 +196,10 @@ try{
  assert.equal(await page.locator('#viewport .warlike-tilemap-toolbar').count(),0,
   'Tile Palette belongs to its dock, not over Scene View');
  assert.equal(await tilePalette.isVisible(),false,'2D Tilemap controls stay hidden in 3D');
- const createMenu=page.locator('#hierarchyPanel .unity-hierarchy-create>summary');
  await createMenu.click();
- await page.locator('#quickCreateObject').click();
+ await createEmpty.click();
+ await gameObjectMenu.waitFor({state:'hidden'});
+ assert.equal(await page.evaluate(async()=>{const {state}=await import('/js/core/state.js');return state.entities.length}),1,'One menu action creates exactly one authored object');
  await page.waitForFunction(()=>!!document.querySelector('#hierarchyPanel .hierarchy-object-name'));
  const labels=await page.locator('#hierarchyPanel .hierarchy-object-name').allTextContents();
  assert(labels.some(name=>name.trim().length>0),'Hierarchy must show real GameObject names');

@@ -1,3 +1,4 @@
+import {suspendGamepadInput} from '../core/input-actions.js';
 import {state} from '../core/state.js';
 import {isTypingTarget} from '../core/editor-clipboard.js';
 // Gameplay input only: no selection, authoring shortcuts, clipboard or history.
@@ -8,5 +9,6 @@ export function bindPlayerInput(){
   state.keys.add(key);if(!event.repeat)state.keyPresses.add(key);
  });
  window.addEventListener('keyup',event=>state.keys.delete(event.key.toLowerCase()));
- window.addEventListener('blur',()=>{state.keys.clear();state.keyPresses.clear()});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){suspendGamepadInput(state);state.keys.clear();state.keyPresses.clear()}});
+ window.addEventListener('blur',()=>{suspendGamepadInput(state);state.keys.clear();state.keyPresses.clear()});
 }

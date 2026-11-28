@@ -1,0 +1,8 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {suspendGamepadInput,pollGamepadInput,resetGamepadInput} from '../js/core/input-actions.js';
+const input=()=>({keys:new Set(['k']),keyPresses:new Set()});
+const pad=pressed=>({index:0,connected:true,axes:[0,0],buttons:[{pressed,value:Number(pressed)}]});
+test('first device sample after suspension must go neutral, including buttons pressed while hidden',()=>{const i=input();pollGamepadInput(i,{pads:[pad(false)]});suspendGamepadInput(i);pollGamepadInput(i,{pads:[pad(true)]});assert(!i.keys.has('gamepad0:button0'));assert(i.keys.has('k'));assert.equal(i.keyPresses.size,0);pollGamepadInput(i,{pads:[pad(false)]});pollGamepadInput(i,{pads:[pad(true)]});assert(i.keyPresses.has('gamepad0:button0'))});
+test('suspension immediately releases owned tokens and reset keeps keyboard data',()=>{const i=input();pollGamepadInput(i,{pads:[pad(true)]});suspendGamepadInput(i);assert.deepEqual([...i.keys],['k']);assert.equal(i.keyPresses.size,0);resetGamepadInput(i);assert(i.keys.has('k'))});
+test('an unfocused visible document cannot drive or rearm a held device',()=>{const previous=Object.getOwnPropertyDescriptor(globalThis,'document'),i=input();let focused=false;Object.defineProperty(globalThis,'document',{configurable:true,value:{hidden:false,hasFocus:()=>focused}});try{pollGamepadInput(i,{pads:[pad(true)]});assert(!i.keys.has('gamepad0:button0'));focused=true;pollGamepadInput(i,{pads:[pad(true)]});assert(!i.keys.has('gamepad0:button0'));pollGamepadInput(i,{pads:[pad(false)]});pollGamepadInput(i,{pads:[pad(true)]});assert(i.keys.has('gamepad0:button0'))}finally{if(previous)Object.defineProperty(globalThis,'document',previous);else delete globalThis.document}});

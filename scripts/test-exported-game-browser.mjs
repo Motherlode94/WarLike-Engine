@@ -93,6 +93,32 @@ try{
  assert.equal(loaded.hero.assetId,initial.hero.assetId);assert.equal(loaded.glError,0);
  await page.screenshot({path:path.join(output,'restored.png'),timeout:20000});
  assert.deepEqual(errors,[]);assert.deepEqual(failed,[]);assert.deepEqual(external,[]);
+ // Exercise the shipped Horror modules from the isolated export, without CDN/editor imports.
+ const horrorChecks=await page.evaluate(async()=>{
+  const {horror,resetHorror,updateHorrorPerception}=await import('/js/core/horror-survival.js');
+  const {creaturePreset}=await import('/js/core/horror-creatures.js');
+  const {defaultStats}=await import('/js/core/gameplay-components.js');
+  const original={...horror},results={};
+  try{
+   for(const scenario of ['same-floor','other-floor','disabled','zero-range','extended-range','elevated-cover']){
+    resetHorror();horror.enabled=true;
+    const player={id:91001,type:'player',x:scenario==='extended-range'||scenario==='elevated-cover'?100:20,y:0,w:32,h:64,depth3d:32,elevation3d:scenario==='other-floor'?100:0,stats:defaultStats()};
+    const enemy={id:91002,type:'mesh3d',x:0,y:0,w:32,h:64,depth3d:32,elevation3d:0,stats:defaultStats(),...creaturePreset('walker',{chaseSpeed:0,searchSpeed:0})};
+    if(scenario==='disabled')enemy.enabled=false;
+    if(scenario==='zero-range')enemy.horrorCombat.attackRange=0;
+    if(scenario==='extended-range')enemy.horrorCombat.attackRange=200;
+    const entities=[player,enemy];
+    if(scenario==='elevated-cover')entities.push({id:91003,type:'mesh3d',x:50,y:-10,w:12,h:64,depth3d:60,elevation3d:100});
+    for(let i=0;i<30;i++)updateHorrorPerception(.1,player,entities,new Set(scenario==='elevated-cover'?['control']:[]),{mode:'3d'});
+    results[scenario]={health:player.stats.health,awareness:enemy.horrorAI.awareness};
+   }
+   return results;
+  }finally{Object.assign(horror,original)}
+ });
+ assert.equal(horrorChecks['same-floor'].health,92);
+ for(const scenario of ['other-floor','disabled','zero-range'])assert.equal(horrorChecks[scenario].health,100,scenario);
+ assert.equal(horrorChecks['extended-range'].health,92,'Configured extended range works in the exported runtime');
+ assert(horrorChecks['elevated-cover'].awareness>0,'Elevated cover cannot hide a player on the floor');
  // Verify IndexedDB conservation and project JSON on a fresh editor startup.
  await page.close();page=await open(origin+'/editor/');
  const persisted=await page.evaluate(async()=>{
@@ -103,5 +129,5 @@ try{
  await page.close();page=await open(origin+'/editor/');
  await page.waitForFunction(async id=>{const {importedModels3d}=await import('/editor/js/assets/real-models-3d.js');return importedModels3d.has(id);},persisted);
  assert.deepEqual(errors,[]);
- console.log(JSON.stringify({result:'passed',files:build.files,bytes:build.blob.size,checks:['imported GLB','offline Rapier','keyboard movement and collision','WarScript and JavaScript','root motion turn','save and reopen','IndexedDB restore'],initial,moved,loaded,output},null,2));
+ console.log(JSON.stringify({result:'passed',files:build.files,bytes:build.blob.size,checks:['imported GLB','offline Rapier','keyboard movement and collision','WarScript and JavaScript','root motion turn','save and reopen','IndexedDB restore','exported Horror: altitude, active bodies, zero range and elevated cover'],horrorChecks,initial,moved,loaded,output},null,2));
 }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}

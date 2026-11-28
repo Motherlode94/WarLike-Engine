@@ -27,16 +27,17 @@ export function creaturePreset(kind='walker',overrides={}){
 }
 // Pure decision calculation, without moving through walls or applying damage.
 // The existing collision/navigation and combat systems own actual physical actions.
-export function decideCreatureAction(profile,observation={},state={}){
+export function decideCreatureAction(profile,observation={},state={},combat={}){
  const kind=profile?.kind||'walker',base=horrorCreatureProfiles[kind];
  if(!base)throw Error('Profil de créature inconnu');
+ const attackRange=clamp(combat.attackRange??base.attackRange,0,10000);
  const current=state.state||'patrol',visible=Boolean(observation.visible),heard=Boolean(observation.heard);
  const distance=clamp(observation.distance??Infinity,0,Infinity);
  const awareness=clamp(state.awareness??0,0,1),memory=clamp(state.searchTimer??0,0,3600);
  const cooldown=clamp(state.cooldownRemaining??0,0,3600),attackTimer=clamp(state.attackTimer??0,0,3600);
  if(state.dead)return {state:'dead',intent:'none',animation:'Death'};
  if(attackTimer>0)return {state:'attack',intent:'hold',animation:kind==='brute'?'Windup':kind==='crawler'?'Pounce':'Attack'};
- if(visible&&distance<=base.attackRange&&cooldown<=0&&awareness>.5)
+ if(visible&&attackRange>0&&distance<=attackRange&&cooldown<=0&&awareness>.5)
   return {state:'attack',intent:'attack',animation:kind==='brute'?'Windup':kind==='crawler'?'Pounce':'Attack'};
  if(visible&&awareness>.65)return {state:'chase',intent:'approach',animation:kind==='crawler'?'Sprint':kind==='brute'?'Charge':'Run'};
  if(heard||memory>0)return {state:'search',intent:'investigate',animation:kind==='crawler'?'Crawl':'Investigate'};

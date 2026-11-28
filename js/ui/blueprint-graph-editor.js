@@ -40,7 +40,7 @@ export function renderBlueprintGraph(host,sequence,save,options={}){
   options.onSelect?.(id);selected=id;update('Ajouter un nœud');
  };
  button(toolbar,'＋ Donnée',()=>{const anchor=node(selected)||graph.nodes[0],id='data-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,6);graph.version=3;graph.nodes.push({id,kind:'data',op:'constant',valueType:'number',value:0,...freeSpot(anchor.x,anchor.y+260),inputs:{}});selected=id;options.onSelect?.(id);update('Ajouter un nœud de données')},'bp-secondary');
- const palette=installBlueprintGraphMenu(board,(type,position)=>{if(!state.playing)add('action',type,position)},{getZoom:()=>zoom});button(toolbar,'＋ Ajouter un nœud',()=>palette.show(),'bp-secondary');button(toolbar,'＋ Action',()=>add('action'),'bp-text-button');button(toolbar,'◇ Condition',()=>add('condition'),'bp-secondary');
+ const palette=installBlueprintGraphMenu(board,(type,position)=>{if(!state.playing)add('action',type,position)},{getZoom:()=>zoom,onCancel:()=>{pending=null;validation.textContent='Connexion annulée.'}});button(toolbar,'＋ Ajouter un nœud',()=>palette.show(),'bp-secondary');button(toolbar,'＋ Action',()=>add('action'),'bp-text-button');button(toolbar,'◇ Condition',()=>add('condition'),'bp-secondary');
  const duplicateSelected=()=>{
   if(state.playing)return;
   const result=duplicateWarNode(graph,selected);

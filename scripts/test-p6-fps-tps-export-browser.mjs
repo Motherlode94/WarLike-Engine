@@ -1,3 +1,4 @@
+import {waitForBrowserCondition} from './browser-condition.mjs';
 // P6: exercise the real Engine-built, self-contained FPS and TPS exports in Chromium.
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
@@ -191,12 +192,12 @@ try{
    await page.mouse.move(cx,cy);
    const yawBefore=(await snap()).yaw;
    await page.mouse.move(cx+160,cy,{steps:12});
-   await page.waitForFunction(async prior=>{
+   await waitForBrowserCondition(page,async prior=>{
     const {view3d}=await import('./js/core/viewport-3d.js');
     return Math.abs(view3d.yaw-prior)>.04;
    },yawBefore);
    // Camera yaw must also rotate the actor, not just the picture.
-   await page.waitForFunction(async()=>{
+   await waitForBrowserCondition(page,async()=>{
     const [{state},{view3d}]=await Promise.all([
       import('./js/core/state.js'),import('./js/core/viewport-3d.js')
     ]);
@@ -229,14 +230,12 @@ try{
    await page.mouse.down({button:'left'});
    let fired;
    try {
-    const shotHandle=await page.waitForFunction(async()=>{
+    const shot=await waitForBrowserCondition(page,async()=>{
       const {state}=await import('./js/core/state.js');
       const p=state.entities.find(e=>e.playable3d);
       const cooldown=p._attackCooldown||0;
       return cooldown>0?{cooldown,animation:p.animation||null}:false;
     },null,{timeout:5000});
-    const shot=await shotHandle.jsonValue();
-    await shotHandle.dispose();
     fired={...await snap(),shot};
    } finally {await page.mouse.up({button:'left'})}
    assert(fired.shot.cooldown>0,

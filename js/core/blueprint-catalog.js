@@ -9,7 +9,8 @@ const groups={
  'Logique':['branch','wait','waitRandom','restartSequence','stopSequence','emitSignal','enableObject','toggleActive'],
  'Transform':['lookAtObject','rotateBy','translateBy'],
  'Physique':['addForce','setVelocity'],
- 'Timeline':['playDirector','pauseDirector','stopDirector'],
+ 'Timeline':['playDirector','pauseDirector','stopDirector','skipDirector'],
+ 'Véhicule · Cinématique':['enterVehicle','exitVehicle'],
  'Vidéo':['playVideo','pauseVideo','stopVideo'],
  'Débogage':['debugLog'],
  'Variables':['setVariable','addVariable','setLocal','addLocal'],
@@ -25,7 +26,7 @@ const groups={
 export const instructionLabels={
  lookAtObject:'Regarder un objet · Look At',rotateBy:'Tourner de… · Rotate',translateBy:'Déplacer en local · Translate',toggleVisibility:'Basculer la visibilité',toggleActive:'Basculer actif / inactif',
  addForce:'Ajouter une force · Add Force',setVelocity:'Définir la vélocité · Change Velocity',debugLog:'Journal de débogage · Debug Log',waitRandom:'Attendre un délai aléatoire',
- playVideo:'Vidéo · Lire',pauseVideo:'Vidéo · Pause',stopVideo:'Vidéo · Arrêter',restartSequence:'Redémarrer les instructions',stopSequence:'Arrêter les instructions',playDirector:'Timeline · Lire',pauseDirector:'Timeline · Pause',stopDirector:'Timeline · Arrêter',
+ playVideo:'Vidéo · Lire',pauseVideo:'Vidéo · Pause',stopVideo:'Vidéo · Arrêter',restartSequence:'Redémarrer les instructions',stopSequence:'Arrêter les instructions',playDirector:'Timeline · Lire',skipDirector:'Timeline · Passer la cinématique',enterVehicle:'Mettre le joueur au volant',exitVehicle:'Faire descendre le joueur du véhicule',pauseDirector:'Timeline · Pause',stopDirector:'Timeline · Arrêter',
  combatMelee:'Combat · Attaquer en mêlée',combatFire:'Combat · Tirer avec une arme',combatCast:'Combat · Lancer un sort',combatReload:'Combat · Recharger le chargeur',
  callFunction:'Appeler une fonction',returnFunction:'Retourner de la fonction',
  consumeQuestItem:'Consommer un objet de quête partagé',repairSurvivalTool:'Réparer un outil de survie',survivalInteract:'Récolter une ressource de survie',craftSurvivalItem:'Fabriquer un objet de survie',consumeSurvivalItem:'Utiliser une provision ou un campement',
@@ -53,7 +54,7 @@ const keyConditions=new Set(['variable','localVariable','inventoryHas','inventor
 const bools=new Set(['enableObject','setVisibility','setCollision','setLight','setAudio','setVehicleEngine','setVehicleWeapon','setAiEnabled','setAiLineOfSight']);
 const texts=new Set(['message','showDialogue','setVariable','setLocal','setAnimation','setBehavior','emitSignal','setTag','removeTag','setObjective','setAiState','setAiFaction','loadScene','winGame','loseGame','setVehicleState']);
 const noValue=new Set(['branch','destroyObject','equipItem','completeObjective','setCheckpoint','restoreCheckpoint','stopTimer','saveGame','loadGame','pauseGame','resumeGame','closeDialogue','clearAiTarget','reloadWeapon','fireVehicleWeapon']);
-export const targetable=type=>!['debugLog','waitRandom','restartSequence','stopSequence','callFunction','returnFunction','consumeQuestItem','branch','wait','message','emitSignal','setVariable','addVariable','setLocal','addLocal','setObjective','completeObjective','addObjectiveProgress','startTimer','stopTimer','saveGame','loadGame','restoreCheckpoint','loadScene','winGame','loseGame','pauseGame','resumeGame','showDialogue','closeDialogue','spawnObject'].includes(type);
+export const targetable=type=>!['enterVehicle','exitVehicle','debugLog','waitRandom','restartSequence','stopSequence','callFunction','returnFunction','consumeQuestItem','branch','wait','message','emitSignal','setVariable','addVariable','setLocal','addLocal','setObjective','completeObjective','addObjectiveProgress','startTimer','stopTimer','saveGame','loadGame','restoreCheckpoint','loadScene','winGame','loseGame','pauseGame','resumeGame','showDialogue','closeDialogue','spawnObject'].includes(type);
 export function actionFields(type){
  if(type==='lookAtObject')return [{key:'otherId',label:'ID de l’objet à regarder · 0 = joueur',type:'number',default:0},{key:'value',label:'Décalage · degrés',type:'number',default:0}];
  if(type==='rotateBy')return [{key:'value',label:'Angle · degrés (sens horaire)',type:'number',default:90}];
@@ -63,6 +64,8 @@ export function actionFields(type){
  if(type==='debugLog')return [{key:'value',label:'Message',type:'text',default:'Blueprint exécuté'}];
  if(type==='waitRandom')return [{key:'min',label:'Minimum · s',type:'number',default:.5},{key:'max',label:'Maximum · s',type:'number',default:2}];
  if(type==='playDirector')return [{key:'value',label:'Reprendre depuis le début',type:'boolean',default:false}];
+ if(type==='enterVehicle')return [{key:'value',label:'Véhicule · ID objet',type:'number',default:0},{key:'speed',label:'Vitesse de départ · m/s',type:'number',default:0}];
+ if(type==='exitVehicle'||type==='skipDirector')return [];
  if(type==='setAiBehavior')return [{key:'value',label:'Comportement',type:'select',choices:['idle','patrol','follow','guard','autonomous']}];
  if(type==='setAiRelation')return [{key:'value',label:'Relation',type:'select',choices:['neutral','friendly','hostile']}];
  if(type==='followAiTarget')return [{key:'value',label:'ID de l’objet à suivre',type:'number'},{key:'stoppingDistance',label:'Distance d’arrêt (unités)',type:'number',default:48}];

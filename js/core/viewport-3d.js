@@ -36,6 +36,7 @@ import {sampleRigPose,deformGlbParts,animationClipForState} from './gltf-animati
 import {cameraObstacleForEntity,cameraRigFor,cameraTargetFor,resolveCameraBoom,cameraPose,cameraDamping,cameraHandoffStep} from './play-camera.js';
 import {createEffectRenderer3d} from './effect-renderers.js';
 import {lodCulled,billboardRotation} from './unity-misc-components.js';
+import {cinematic} from './cinematics.js';
 import {activeSceneCamera,sceneCameraView,cameraMovementYaw,renderingCameras3d,viewportPixels3d,isFullViewport3d,subtractRect} from './scene-camera-3d.js';
 import {CameraTransition3d} from './camera-transition-3d.js';
 import {gameIsRunning,gameSession,setGamePhase} from './game-session.js';
@@ -792,7 +793,7 @@ export function init3d(canvas,host,buttons){
  const releasePlayMouse=e=>{if(!e||e.button===0){fpsFiring=false;setCombatPointer(playableActor(state.entities),false)}if(!e||e.button===2)fpsAiming=false;};canvas.addEventListener('pointerup',releasePlayMouse);canvas.addEventListener('pointercancel',()=>releasePlayMouse());window.addEventListener('pointerup',releasePlayMouse);window.addEventListener('blur',()=>releasePlayMouse());
  const playerTarget=()=>{const vehicle=currentVehicle3d(state.entities),p=vehicle||playableActor(state.entities);return p?cameraTargetFor(objectBounds3d(p),cameraRigFor(p,!!vehicle)):null};
 
- let physicsSession=null,physicsGeneration=0,physicsAccumulator=0;
+ let physicsSession=null,physicsGeneration=0,physicsAccumulator=0,lastFollowScene=null;
  const stopRapier=()=>{physicsGeneration++;disposeRapierScene(physicsSession);physicsSession=null;physicsAccumulator=0;};
  const enterPlay=()=>{
   resetBattlefield(state.entities);fpsAiming=false;fpsFiring=false;
@@ -1068,7 +1069,9 @@ export function init3d(canvas,host,buttons){
  canvas.addEventListener('pointerup',stop);canvas.addEventListener('pointercancel',stop);canvas.addEventListener('lostpointercapture',stop);
  canvas.addEventListener('wheel',e=>{if(!view3d.enabled||e.defaultPrevented)return;e.preventDefault();if(state.playing&&(isFps()||!gameIsRunning()))return;view3d.radius=clamp(view3d.radius*Math.exp(e.deltaY*.001),state.playing?(companyController(state.entities)?12:1.2):3,state.playing?(companyController(state.entities)?70:16):150)},{passive:false});
 
- document.addEventListener('warlike:company-focus',event=>{if(!state.playing||!companyController(state.entities)||![event.detail?.x,event.detail?.y].every(Number.isFinite))return;view3d.target=[event.detail.x/64,0,event.detail.y/64]});
+ // Third-person yaw looks along -Z at 0, like a vehicle at rotation 0: yaw = -rotation.
+document.addEventListener('warlike:align-play-camera',event=>{const r=Number(event.detail?.rotation);if(Number.isFinite(r))view3d.yaw=-r*Math.PI/180});
+document.addEventListener('warlike:company-focus',event=>{if(!state.playing||!companyController(state.entities)||![event.detail?.x,event.detail?.y].every(Number.isFinite))return;view3d.target=[event.detail.x/64,0,event.detail.y/64]});
  let captureFrame=null;document.addEventListener('warlike:capture-frame',event=>{captureFrame=event.detail?.resolve});
  const gpuProfiler=createGpuProfiler(gl);let previousTime=performance.now();
  function draw(now=performance.now()){
@@ -1083,6 +1086,13 @@ export function init3d(canvas,host,buttons){
   updateLighting(dt,state.playing&&workspace.mode==='3d');
   syncPlayCamera(state.playing&&workspace.mode==='3d');
   if(state.playing&&workspace.mode==='3d'&&!isLanGuest()){runRuntimeFrame(dt,{update(dt){update3dPlay(dt);const defeated=update3dGameFlow(dt,{mode:'3d',yaw:view3d.yaw,playing:true,entities:state.entities,keys:gameplayKeys(state.keys),pressedKeys:gameplayInputBlocked()?new Set():state.keyPresses,player:playableActor(state.entities),allocateId(){state.nextId=Math.max(state.nextId,...state.entities.map(o=>o.id+1));return state.nextId++},onSceneChange(){state.nextId=Math.max(0,...state.entities.map(o=>o.id))+1}});if(defeated)releasePlayMouse();}});}
+  // A scene loaded during Play may or may not have its own Camera: decide again
+  // whether the legacy follow rig drives the view (it was only decided at enterPlay).
+  if(state.playing&&workspace.mode==='3d'&&lastFollowScene!==gameSession.currentSceneId){
+   if(lastFollowScene!==null){const p=playableActor(state.entities);view3d.followPlayer=!!playerTarget()&&!activeSceneCamera(state.entities);if(view3d.followPlayer&&p)view3d.yaw=Math.PI-(Number(p.rotation)||0)*Math.PI/180}
+   lastFollowScene=gameSession.currentSceneId;
+  }
+  if(!state.playing)lastFollowScene=null;
   if(state.playing&&gameIsRunning()&&view3d.followPlayer){
    const vehicle=currentVehicle3d(state.entities);
    const actor=vehicle||playableActor(state.entities),pt=playerTarget();
@@ -1133,7 +1143,7 @@ export function init3d(canvas,host,buttons){
    const car=currentVehicle3d(state.entities);
    const player=playableActor(state.entities);
    const nearby=!car&&player?state.entities.filter(isDriveable3d).map(o=>({o,d:Math.hypot((o.x+(o.w||32)/2)-(player.x+(player.w||32)/2),(o.y+(o.depth3d||o.h||32)/2)-(player.y+(player.depth3d||player.h||32)/2))})).sort((a,b)=>a.d-b.d)[0]:null;
-   vehicleHud.hidden=!state.playing||(!car&&!(nearby&&nearby.d<Math.max(150,(nearby.o.w||64)*.85)));
+   vehicleHud.hidden=!state.playing||cinematic.active||(!car&&!(nearby&&nearby.d<Math.max(150,(nearby.o.w||64)*.85)));
    if(car)vehicleHud.textContent=car.aircraftPhysics?.enabled?car.name+' · W/Z gaz ou collectif · S réduire · Flèches/IJKL tangage/roulis · A/D lacet · V caméra · E sortie au sol':car.name+' · '+Math.round(Math.abs(driving3d.speed)*.36)+' km/h · Rapport '+(car.vehicleSystems?.transmission?.gear??1)+' · '+inputActionHint(car.inputActions?car:player,'forward')+'/'+inputActionHint(car.inputActions?car:player,'backward')+' conduire · '+inputActionHint(car.inputActions?car:player,'interact')+' sortir · '+inputActionHint(car.inputActions?car:player,'handbrake')+' frein à main'+(car.vehicleWeapon?.enabled?' · F tirer':'');
    else if(nearby)vehicleHud.textContent=inputActionHint(player,'interact')+' — Entrer dans '+nearby.o.name;
   }
@@ -1453,20 +1463,43 @@ export function init3d(canvas,host,buttons){
      }
     }else if(['car','truck','tank','bike'].includes(shape)){
      cube([b.x,b.y,b.z],[b.w,b.h*.58,b.d],color);
-     cube([b.x,b.y+b.h*.36,b.z-b.d*.09],[b.w*.58,b.h*.40,b.d*.75],[.26,.40,.50,1]);
-     cube([b.x,b.y+b.h*.36,b.z+b.d*.29],[b.w*.48,b.h*.25,b.d*.035],[.55,.74,.79,1]);
+     cube([b.x,b.y+b.h*.36,b.z+b.d*.09],[b.w*.58,b.h*.40,b.d*.75],[.26,.40,.50,1]);
+     cube([b.x,b.y+b.h*.36,b.z-b.d*.29],[b.w*.48,b.h*.25,b.d*.035],[.55,.74,.79,1]);
      for(const x of [-.37,.37])for(const z of [-.46,.46]){
       cyl([b.x+b.w*x,b.y-b.h*.37,b.z+b.d*z],[b.w*.20,b.h*.30,b.d*.22],[.13,.16,.19,1]);
       cyl([b.x+b.w*x,b.y-b.h*.37,b.z+b.d*z],[b.w*.11,b.h*.31,b.d*.115],[.46,.49,.51,1]);
      }
+     // Vehicles drive towards -Z at rotation 0 (arcade and Rapier drivers):
+     // headlights and windscreen face -Z, tail lights +Z.
      for(const side of [-.33,.33]){
-      cube([b.x+b.w*side,b.y-b.h*.06,b.z+b.d*.506],[b.w*.18,b.h*.12,.035],[.85,.83,.69,1]);
-      cube([b.x+b.w*side,b.y-b.h*.10,b.z-b.d*.506],[b.w*.2,b.h*.09,.035],[.78,.14,.11,1]);
+      cube([b.x+b.w*side,b.y-b.h*.06,b.z-b.d*.506],[b.w*.18,b.h*.12,.035],[.85,.83,.69,1]);
+      cube([b.x+b.w*side,b.y-b.h*.10,b.z+b.d*.506],[b.w*.2,b.h*.09,.035],[.78,.14,.11,1]);
      }
      if(shape==='tank'){
       cube([b.x,b.y+b.h*.62,b.z],[b.w*.58,b.h*.19,b.d*.55],[.27,.35,.30,1]);
-      cyl([b.x,b.y+b.h*.67,b.z+b.d*.54],[b.w*.15,b.h*.14,b.d*.90],[.25,.31,.29,1]);
+      cyl([b.x,b.y+b.h*.67,b.z-b.d*.54],[b.w*.15,b.h*.14,b.d*.90],[.25,.31,.29,1]);
      }
+    }else if(shape==='airplane'){
+     // Procedural aircraft, nose towards -Z like the vehicles (rotation 0).
+     round([b.x,b.y,b.z],[b.w*.15,b.h*.42,b.d],color);
+     round([b.x,b.y+b.h*.14,b.z-b.d*.27],[b.w*.10,b.h*.24,b.d*.22],[.32,.52,.66,1]);
+     cube([b.x,b.y-b.h*.02,b.z+b.d*.02],[b.w,b.h*.06,b.d*.17],color);
+     cube([b.x,b.y+b.h*.05,b.z+b.d*.43],[b.w*.38,b.h*.05,b.d*.10],color);
+     cube([b.x,b.y+b.h*.27,b.z+b.d*.43],[b.w*.03,b.h*.46,b.d*.13],color);
+     for(const side of [-.27,.27]){round([b.x+b.w*side,b.y-b.h*.14,b.z-b.d*.03],[b.w*.07,b.h*.18,b.d*.20],[.28,.31,.34,1]);cube([b.x+b.w*side*1.75,b.y,b.z+b.d*.06],[b.w*.025,b.h*.035,b.d*.05],[.86,.14,.12,1])}
+     cube([b.x,b.y+b.h*.06,b.z-b.d*.505],[b.w*.18,b.h*.03,.04],[.16,.17,.18,1]);
+    }else if(shape==='helicopter'){
+     // Main rotor spins in Play (blades alternate quarter turns, plus a blur disc).
+     const spin=state.playing&&o.enabled!==false?Math.floor(now*.024)%2:0;
+     round([b.x,b.y-b.h*.08,b.z-b.d*.08],[b.w*.42,b.h*.55,b.d*.46],color);
+     round([b.x,b.y-b.h*.02,b.z-b.d*.27],[b.w*.34,b.h*.36,b.d*.20],[.33,.53,.66,1]);
+     cube([b.x,b.y,b.z+b.d*.30],[b.w*.08,b.h*.10,b.d*.50],color);
+     cube([b.x,b.y+b.h*.12,b.z+b.d*.53],[b.w*.025,b.h*.32,b.d*.10],color);
+     cube([b.x+b.w*.05,b.y+b.h*.12,b.z+b.d*.54],[b.w*.02,b.h*.30,b.d*.03],[.16,.17,.18,1]);
+     cube([b.x,b.y+b.h*.27,b.z-b.d*.08],[b.w*.06,b.h*.14,b.d*.06],[.22,.24,.26,1]);
+     cube([b.x,b.y+b.h*.36,b.z-b.d*.08],spin?[b.w*1.45,b.h*.02,b.d*.05]:[b.w*.05,b.h*.02,b.d*1.25],[.13,.14,.15,1]);
+     cube([b.x,b.y+b.h*.36,b.z-b.d*.08],spin?[b.w*.05,b.h*.02,b.d*1.25]:[b.w*1.45,b.h*.02,b.d*.05],[.13,.14,.15,1]);
+     for(const side of [-.23,.23]){cube([b.x+b.w*side,b.y-b.h*.46,b.z-b.d*.08],[b.w*.035,b.h*.04,b.d*.62],[.18,.19,.2,1]);cube([b.x+b.w*side,b.y-b.h*.38,b.z-b.d*.08],[b.w*.025,b.h*.14,b.d*.03],[.18,.19,.2,1])}
     }else if(['house','hangar','tower','garage'].includes(shape)){
      cube([b.x,b.y,b.z],[b.w,b.h,b.d],color);
      cube([b.x,b.y+b.h*.52,b.z],[b.w*1.13,b.h*.14,b.d*1.13],[.30,.35,.40,1]);

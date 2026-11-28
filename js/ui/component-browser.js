@@ -19,10 +19,10 @@ const nativeCategories=Object.freeze({
  Roleplay:'Gameplay',RacingRules:'Gameplay',SimulationEconomy:'Gameplay',RpgProgression:'Gameplay',FourXEmpire:'Gameplay'
 });
 const unityCategories=Object.freeze({
- Animation:['animatorGraph','spriteAnimation2d'],
+ Animation:['animatorGraph','spriteAnimation2d','splineAnimate'],
  Audio:['audio','audioListener','audioReverbZone','audioLowPassFilter','audioHighPassFilter','audioEchoFilter','audioDistortionFilter','audioReverbFilter','audioChorusFilter'],
  Constraints:['positionConstraint','rotationConstraint','scaleConstraint','lookAtConstraint','parentConstraint'],
- Playables:['playableDirector'],
+ Playables:['playableDirector','timelineTrigger'],
  Effects:['fxEmitter','lineRenderer','trailRenderer','particleSystemForceField','lensFlare'],
  Event:['sequence','adventureInteractable','eventTrigger','physicsRaycaster'],
  Input:['cameraRig','inputActions'],

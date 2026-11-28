@@ -207,6 +207,7 @@ function menuSpec(){
   'Fichier':[
    studio('Nouvelle scène','new',{key:'Ctrl+N'}),
    studio('Ouvrir une scène…','open'),
+   action('Ouvrir la démo WARLIKE ONE (trailer)',()=>{import('./warlike-one-demo.js').then(m=>m.openWarlikeOneTrailer()).catch(error=>notice('Démo indisponible : '+error.message))},editing,{title:'Crée un nouveau projet 3D avec la cinématique de poursuite, la conduite et l’arrivée sur la base'}),
    studio('Récupérer la scène précédente','recoverBackup'),
    sep,
    proxy('Enregistrer le projet','#hubSave',{key:'Ctrl+S'}),

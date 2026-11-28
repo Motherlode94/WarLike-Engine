@@ -1,0 +1,31 @@
+# WARLIKE ONE — cinématique du trailer
+
+Ouvrir : **Fichier ▸ Ouvrir la démo WARLIKE ONE (trailer)**. La démo est créée dans un **nouveau projet 3D** ; le projet en cours est enregistré et n'est pas modifié. Les nouveaux projets restent vides.
+
+## Déroulé (Play)
+1. **La poursuite** (Timeline « La poursuite », 12,8 s) : l'Intercepteur file sur la route, poursuivi par deux véhicules, escorté par l'hélicoptère Viper. Trois plans : bord de route, hélico latéral, caméra embarquée. Bandes noires, commandes bloquées, **Espace** pour passer.
+2. **La conduite** : à la fin de la Timeline, le joueur prend le volant (caméra replacée derrière la voiture). Objectif : rejoindre la balise de la base avancée, en évitant barrages, caisses, fûts et camions abandonnés.
+3. **L'arrivée** : la **Timeline Trigger** de la balise lance la Timeline « L'arrivée » (10,5 s) : plan grue, atterrissage du transport Atlas, passage du Titan, plan sur la portière.
+4. **Le débarquement** : Kade descend de la voiture ; nouvel objectif « Traverse la base jusqu'à la porte WARLIKE ONE », gardes hostiles.
+5. **La porte** : la Timeline Trigger de la porte lance une courte Timeline (2,6 s) dont le signal charge la scène **WARLIKE ONE** (Blueprint « Charger la scène »). Arrêter le Play ramène à la scène du trailer.
+
+Carte ouverte de 500 × 500 m : route, désert, forêts et rochers, deux chasseurs et un hélicoptère d'assaut en patrouille.
+
+## Composants du moteur utilisés (réutilisables dans tout projet)
+| Composant | Rôle |
+|---|---|
+| **Playable Director** | Signaux, **piste caméra** (Cinemachine Track : « début-fin:ID caméra »), options **Cinématique** : bandes noires, blocage des commandes, passable |
+| **Spline Animate** (Animation) | Déplace un objet sur un chemin « x,z[,hauteur] ; … » en mètres : voitures, avions, hélicoptères, caméras sur rail ; démarrage au signal, signal d'arrivée, inclinaison en virage |
+| **Timeline Trigger** (Playables) | Lance un Director quand le joueur (à pied ou au volant) entre dans la zone |
+| **Look At Constraint** | Vise la cible (une caméra 3D vise en lacet et tangage) |
+| Blueprints | « Mettre le joueur au volant », « Faire descendre le joueur du véhicule », « Timeline · Passer la cinématique », objectifs, messages (sous-titres pendant une cinématique) |
+
+## Modèles
+Bibliothèque intégrée (GLB) : SWAT et soldats Quaternius, voitures, cônes, débris Kenney Car Kit, hangars Space Kit, bâtiment City Kit, arbres et rochers Nature Kit. Les avions et hélicoptères sont des formes procédurales (aucun GLB d'aéronef dans la bibliothèque pour l'instant).
+
+## Corrections moteur faites en construisant la démo
+- Les véhicules procéduraux roulaient de côté / en marche arrière : longueur sur Z et phares vers -Z, comme le sens de conduite.
+- Un personnage IA de la bibliothèque sans collider tombait sans fin sous la gravité Rapier.
+- Les commandes du joueur, le HUD et le menu du jeu sont neutralisés pendant une cinématique.
+- Après un changement de scène en Play, la caméra 3D suit à nouveau le joueur de la nouvelle scène (elle restait sur l'ancienne cible).
+- Le transport en atterrissage piquait du nez (dépassement de la courbe) : tangage limité à ±15°, segments verticaux gardent le cap.

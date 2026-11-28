@@ -102,6 +102,8 @@ const finite=(value,fallback)=>Number.isFinite(Number(value))?Number(value):fall
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
 const rad=Math.PI/180;
 export function activeSceneCamera(entities){
+ // A Timeline camera shot (Cinemachine Track) is live while its clip plays.
+ const shot=(entities||[]).find(e=>e?._timelineShot&&e.sceneCamera3d&&e.enabled!==false);if(shot)return shot;
  return (entities||[])
   .filter(e=>e?.sceneCamera3d?.enabled!==false&&e?.sceneCamera3d&&e.enabled!==false&&e.sceneCamera3d.independent!==true)
   .sort((a,b)=>(finite(b.sceneCamera3d.priority,0)-finite(a.sceneCamera3d.priority,0))||a.id-b.id)[0]||null;

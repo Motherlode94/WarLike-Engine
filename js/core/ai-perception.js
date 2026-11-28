@@ -1,10 +1,11 @@
 import {collisionBox3d,segmentBox3d,activeBody3d,raycastScene3d} from './collision-3d.js';
 import {collisionBackend3d} from './collision-backend-3d.js';
 import {traceNativeSegments3d} from './native-3d.js';
-// Shared ground-plane perception for AI, combat and Blueprint conditions.
+// Shared 2D/3D perception for AI, combat and Blueprint conditions.
 const finite=(value,fallback=0)=>Number.isFinite(Number(value))?Number(value):fallback;
 export const spatialActor3d=o=>o?.type==='mesh3d'||o?.playable3d===true||Number.isFinite(o?.depth3d);
-export const actorDistance=(a,b)=>Math.hypot(finite(a?.x)-finite(b?.x),finite(a?.y)-finite(b?.y),spatialActor3d(a)||spatialActor3d(b)?(finite(a?.elevation3d)-finite(b?.elevation3d))*64:0);
+const in3d=(a,b,mode)=>mode==='3d'||mode!=='2d'&&(spatialActor3d(a)||spatialActor3d(b));
+export const actorDistance=(a,b,{mode}={})=>Math.hypot(finite(a?.x)-finite(b?.x),finite(a?.y)-finite(b?.y),in3d(a,b,mode)?(finite(a?.elevation3d)-finite(b?.elevation3d))*64:0);
 export const healthOf=entity=>finite(entity?.stats?.health??entity?.hp,100);
 export const factionOf=entity=>String(entity?.aiFaction||(entity?.team??entity?.threatIntel?.faction??'neutral'));
 const hasFaction=entity=>!!entity?.aiFaction||entity?.team!=null||!!entity?.threatIntel?.faction;
@@ -24,9 +25,9 @@ export function isAiObstacle(entity,actor,target){
   !entity.lightType&&!entity.audioEnabled&&!entity.ai&&!entity.playable3d&&entity.type!=='player'&&entity.type!=='character'&&
   (entity.solid3d===true||entity.type==='object'||entity.type==='mesh3d');
 }
-export function hasLineOfSight(actor,target,entities){
+export function hasLineOfSight(actor,target,entities,{mode}={}){
  if(!actor||!target)return false;
- if(spatialActor3d(actor)||spatialActor3d(target)){
+ if(in3d(actor,target,mode)){
   const center=o=>{const b=collisionBox3d(o);return {x:b.x+b.w/2,y:b.y+b.d/2,z:b.z+b.h*.6}},from=center(actor),to=center(target);
   if(collisionBackend3d()?.owns(actor)){
    const origin=[from.x/64,from.z/64,from.y/64],direction=[(to.x-from.x)/64,(to.z-from.z)/64,(to.y-from.y)/64];

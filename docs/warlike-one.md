@@ -24,7 +24,7 @@ Modèles : Quaternius Cyberpunk Game Kit et Ultimate Animated Character, Kenney 
 
 ## Éditer le jeu depuis l’Engine
 
-Comme UEFN pour Fortnite : la scène de l’Engine est le monde du jeu. WARLIKE ONE lit `assets/scene/warlike-one.scene.json` (copie de ce fichier) : tout objet déplacé, ajouté ou supprimé ici apparaît, bouge ou disparaît dans le jeu, collisions comprises. Pour tester une modification sans publier : **Exporter** la scène, puis dans le jeu Carte (M) → **Importer une scène (.json)**.
+Comme UEFN pour Fortnite : la scène de l’Engine est le monde du jeu, et le jeu dépend de l’Engine. Au lancement, WARLIKE ONE lit `examples/warlike-one/warlike-one.scene.json` directement sur https://warlike-engine.pages.dev (CORS ouvert par `_headers` sur `/examples/*` et `/js/*`). Les modèles sont résolus par le champ `models` de la scène (généré par le script) ou, pour un modèle ajouté dans l’éditeur, par `js/assets/real-models-3d.js` de l’Engine. Pousser une modification de ce fichier sur `main` la publie dans le jeu, sans toucher au dépôt du jeu : tout objet déplacé, ajouté ou supprimé ici apparaît, bouge ou disparaît dans le jeu, collisions comprises. Pour tester une modification sans publier : **Exporter** la scène, puis dans le jeu Carte (M) → **Importer une scène (.json)**.
 
 Les **WarLike Originals** (habitat martien, entrepôt, station radar, tours de garde, blocs de béton) ne sont pas encore dans le catalogue de l’Engine : ils sont représentés par des boîtes violettes étiquetées `wlo:<id>` (groupe *Hub / WarLike Originals*). Le jeu y affiche le vrai modèle.
 

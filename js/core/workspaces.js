@@ -1,6 +1,7 @@
 import {stopAnimationEditorPreviews} from './animation-clips.js';
 import {genreForMode} from './game-genres.js';
 import {gameProject,restoreGameProject} from './game-project.js';
+import {migrateSceneCameras3d} from './scene-camera-3d.js';
 // Independent 2D/3D workspaces. Each keeps its own scene, selection and camera.
 // Switching cannot happen during Play; callers stop simulation before switching.
 import {state,notify} from './state.js';
@@ -46,7 +47,10 @@ export function restoreWorkspaces(data,retainCurrent=false){
    const nextId=Math.max(1,...slot.entities.map(e=>e.id+1));
    const camera=slot.camera||{x:0,y:0,zoom:1};
    if(!['x','y','zoom'].every(k=>Number.isFinite(camera[k]))||camera.zoom<=0)return false;
-   next[key]={entities:clone(slot.entities),selected:clone(selected),nextId:Math.max(nextId,Number.isSafeInteger(slot.nextId)?slot.nextId:1),camera:clone(camera),game:clone(slot.game||null)};
+   const entities=clone(slot.entities);
+   // Camera rotation convention v2 (Unity): idempotent, view-preserving.
+   migrateSceneCameras3d(entities);
+   next[key]={entities,selected:clone(selected),nextId:Math.max(nextId,Number.isSafeInteger(slot.nextId)?slot.nextId:1),camera:clone(camera),game:clone(slot.game||null)};
   }
  }catch{return false}
  const mode=retainCurrent?workspace.mode:(data.workspaceMode==='3d'?'3d':'2d');

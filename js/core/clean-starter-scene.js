@@ -5,7 +5,7 @@ import {prefab3d} from '../assets/catalog-3d.js';
 export function createCleanStarterScene3d(){
  const camera={
   id:1,name:'Main Camera',type:'object',x:0,y:1024,w:32,h:32,depth3d:32,
-  elevation3d:9,rotation:0,rotationX3d:30,color:'#8db4ce',visible:false,collision3d:false,
+  elevation3d:9,rotation:180,rotationX3d:30,color:'#8db4ce',visible:false,collision3d:false,
   sceneCamera3d:{...defaultSceneCamera(),mode:'free',targetId:0}
  };
  const ground=prefab3d('primitive-platform',2,0,0);

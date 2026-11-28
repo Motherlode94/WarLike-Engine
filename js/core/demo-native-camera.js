@@ -23,7 +23,8 @@ export function ensureDemoGameCamera(scene,mode,{genre=scene?.genre}={}){
   id,name:'Main Camera 2D · '+(genre||'Démo'),type:'object',x:actor.x,y:actor.y,w:32,h:24,
   color:'#8cc8ed',visible:false,solid2d:false,collision3d:false,
   hierarchyGroup:'Caméras',
-  camera2d:{...defaultSceneCamera2d(),mode:'follow',targetId:actor.id,
+  // Authored demos keep their legacy zoom framing.
+  camera2d:{...defaultSceneCamera2d(),sizeMode:'legacyZoom',mode:'follow',targetId:actor.id,
    zoom:Number.isFinite(scene.camera?.zoom)?scene.camera.zoom:1}
  };
  scene.entities.push(camera);

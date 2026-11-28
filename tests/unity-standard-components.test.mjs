@@ -6,6 +6,7 @@ import {componentMenuPath} from '../js/ui/component-menu-tree.js';
 import {updateStandardComponents,resetStandardComponents,parseDirectorSignals,parseDirectorActivation,inspectPlayableDirector,defaultPlayableDirector} from '../js/core/unity-standard-components.js';
 import {resetSequences,updateSequences,sequenceRuntime,sequenceEvents,sequenceConditions,sequenceInstructions,conditionPass} from '../js/core/logic-sequences.js';
 import {actionFields,conditionFields,eventFields,labelFor} from '../js/core/blueprint-catalog.js';
+import {cameraBasis3d,defaultSceneCamera} from '../js/core/scene-camera-3d.js';
 
 const box=(id,x,y,extra={})=>({id,name:'#'+id,x,y,w:20,h:20,...extra});
 const frame=(entities,player=null,mode='2d',dt=.1)=>updateStandardComponents(dt,{playing:true,mode,entities,player});
@@ -45,6 +46,19 @@ test('Look At Constraint faces the target with the engine rotation convention',(
  assert.equal(Math.round(turret.rotation),0);
  turret.lookAtConstraint.maxDegreesPerSecond=90;target.y=100;for(let i=0;i<5;i++)frame([turret,target]);
  assert.equal(Math.round(Math.abs(turret.rotation)),45,'speed limited');
+});
+
+test('Look At Constraint aims a Unity-oriented 3D camera at its target (yaw and pitch)',()=>{
+ resetStandardComponents();
+ const camera=box(1,0,0,{w:20,h:20,depth3d:20,elevation3d:3,rotation:0,rotationX3d:0,sceneCamera3d:defaultSceneCamera(),lookAtConstraint:{enabled:true,sourceId:2,weight:1,rotationOffset:0,maxDegreesPerSecond:0}});
+ assert.equal(camera.sceneCamera3d.orientation,'unity');
+ for(const [x,y,elevation] of [[640,0,3],[0,640,0],[-320,-320,1],[200,640,6]]){
+  const target=box(2,x,y,{w:20,h:20,depth3d:20,elevation3d:elevation});
+  frame([camera,target],null,'3d');
+  const f=cameraBasis3d(camera).forward,d=[(target.x-camera.x)/64,target.elevation3d-camera.elevation3d,(target.y-camera.y)/64],len=Math.hypot(...d);
+  const dot=f[0]*d[0]/len+f[1]*d[1]/len+f[2]*d[2]/len;
+  assert.ok(dot>.999,`camera forward ${f.map(v=>v.toFixed(2))} must point at ${d}`);
+ }
 });
 
 test('Position and Parent Constraints keep the captured offset and follow rotation',()=>{

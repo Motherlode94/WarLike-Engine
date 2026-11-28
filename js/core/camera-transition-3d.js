@@ -8,11 +8,15 @@ export const blendCameraPose3d=(from,to,ratio)=>{
  const t=clamp(Number.isFinite(ratio)?ratio:1,0,1);
  const eye=vec(from.eye,to.eye,t);
  const forward=norm(vec(from.forward,to.forward,t));
- let right=norm(cross(forward,[0,1,0]));
- if(Math.hypot(...cross(forward,[0,1,0]))<1e-6)right=norm(vec(from.right,to.right,t));
+ // Blend the up vector too so rolled cameras (Transform Z) transition smoothly.
+ const upHint=from.up&&to.up?norm(vec(from.up,to.up,t)):[0,1,0];
+ let right=norm(cross(forward,upHint));
+ if(Math.hypot(...cross(forward,upHint))<1e-6)right=norm(vec(from.right,to.right,t));
  const up=norm(cross(right,forward));
  return {eye,forward,right,up,
   fieldOfView:(from.fieldOfView||60)+((to.fieldOfView||60)-(from.fieldOfView||60))*t,
+  projection:t<.5?from.projection:to.projection,
+  orthographicSize:(from.orthographicSize||5)+((to.orthographicSize||5)-(from.orthographicSize||5))*t,
   nearClip:(from.nearClip||.1)+((to.nearClip||.1)-(from.nearClip||.1))*t,
   farClip:(from.farClip||1000)+((to.farClip||1000)-(from.farClip||1000))*t};
 };

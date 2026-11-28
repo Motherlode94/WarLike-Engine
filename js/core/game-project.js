@@ -5,6 +5,7 @@ import {resolveGameGenre} from './game-genres.js';
 import {restoreAnimatorControllerAssets} from './animator-controller-assets.js';
 import {validRoadSpline} from './gaia-road-spline.js';
 import {validTerrainHeightfield} from './gaia-terrain-physics.js';
+import {migrateSceneCameras3d} from './scene-camera-3d.js';
 // Serializable game configuration, shared by the Hub, Blueprint and exported builds.
 export const freshGameProject=()=>({version:1,id:'untitled',title:'Mon jeu',genre:'sandbox',activeSceneId:'main',startupSceneId:'main',scenes:[],animatorControllers:[],variables:[],functions:[],scripts:[],runtimeBackend:'web',physics3d:'rapier',uiSkin:'kenney-blue'});
 export const gameProject=freshGameProject();
@@ -24,7 +25,7 @@ export function restoreGameProject(value,{entities=null,genre=null}={}){
   for(const key of ['id','activeSceneId','startupSceneId'])if(safeKey(value[key]))next[key]=value[key];
   if(['classic','kenney-blue','kenney-grey'].includes(value.uiSkin))next.uiSkin=value.uiSkin;
   if(typeof value.title==='string')next.title=value.title.slice(0,120);
-  if(Array.isArray(value.scenes))next.scenes=value.scenes.filter(s=>s&&safeKey(s.id)&&validEntities(s.entities)).slice(0,40).map(s=>({id:s.id,name:String(s.name||s.id).slice(0,80),entities:clone(s.entities),camera:clone(s.camera||{x:0,y:0,zoom:1})}));
+  if(Array.isArray(value.scenes))next.scenes=value.scenes.filter(s=>s&&safeKey(s.id)&&validEntities(s.entities)).slice(0,40).map(s=>{const entities=clone(s.entities);migrateSceneCameras3d(entities);return {id:s.id,name:String(s.name||s.id).slice(0,80),entities,camera:clone(s.camera||{x:0,y:0,zoom:1})}});
   next.scenes=next.scenes.filter((s,i,a)=>a.findIndex(other=>other.id===s.id)===i);
   next.animatorControllers=restoreAnimatorControllerAssets(value.animatorControllers);
   if(Array.isArray(value.scripts))next.scripts=value.scripts.slice(0,64).flatMap(s=>{try{return [validateScript(s)]}catch{return []}}).filter((s,i,a)=>a.findIndex(x=>x.id===s.id)===i);

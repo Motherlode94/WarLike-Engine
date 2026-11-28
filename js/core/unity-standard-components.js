@@ -87,10 +87,18 @@ function lookAtConstraint(o,c,source,mode,dt){
  const s=stateOf(o,'lookAtConstraint'),from=centerOf(o,mode),to=centerOf(source,mode),dx=to.x-from.x,dy=to.y-from.y;
  if(Math.hypot(dx,dy)<1e-6)return;
  if(s.rest==null)s.rest=n(o.rotation);
- const goal=lerpAngle(s.rest,Math.atan2(dx,-dy)/RAD+n(c.rotationOffset),clamp(c.weight,0,1));
- const limit=Math.max(0,n(c.maxDegreesPerSecond));
- const delta=wrapAngle(goal-n(o.rotation));
- o.rotation=limit>0?n(o.rotation)+Math.sign(delta)*Math.min(Math.abs(delta),limit*dt):goal;
+ const weight=clamp(c.weight,0,1),limit=Math.max(0,n(c.maxDegreesPerSecond));
+ const step=(current,goal)=>{const delta=wrapAngle(goal-current);return limit>0?current+Math.sign(delta)*Math.min(Math.abs(delta),limit*dt):goal};
+ // A 3D Camera uses Unity's orientation (local +Z forward, positive pitch looks
+ // down): aim yaw and pitch so the view centres on the target.
+ if(mode==='3d'&&o.sceneCamera3d){
+  if(s.restPitch==null)s.restPitch=n(o.rotationX3d);
+  const yaw=Math.atan2(-dx,dy)/RAD+n(c.rotationOffset),pitch=Math.atan2(-(to.z-from.z)*64,Math.hypot(dx,dy))/RAD;
+  o.rotation=step(n(o.rotation),lerpAngle(s.rest,yaw,weight));
+  o.rotationX3d=step(n(o.rotationX3d),lerpAngle(s.restPitch,pitch,weight));
+  return;
+ }
+ o.rotation=step(n(o.rotation),lerpAngle(s.rest,Math.atan2(dx,-dy)/RAD+n(c.rotationOffset),weight));
 }
 function parentConstraint(o,c,source,mode){
  const s=stateOf(o,'parentConstraint'),src=centerOf(source,mode),self=centerOf(o,mode),srcRot=n(source.rotation);

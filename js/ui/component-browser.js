@@ -34,7 +34,7 @@ const unityCategories=Object.freeze({
  Navigation:['ai','navigationAgent','tacticalUnit','data-FollowActor','data-TacticalSquad','navMeshObstacle','navMeshSurface','navMeshLink'],
  'Physics 2D':['collider2d','rigidbody2d','joint2d','effector2d','constantForce2d','edgeCollider2d','polygonCollider2d','platformEffector2d','surfaceEffector2d','pointEffector2d','buoyancyEffector2d','fixedJoint2d','hingeJoint2d','sliderJoint2d','targetJoint2d','frictionJoint2d','relativeJoint2d','wheelJoint2d'],
  Physics:['collider3d','rigidbody3d','joint3d','grab3d','constantForce','springJoint3d','characterJoint3d','configurableJoint3d','data-Rigidbody'],
- Rendering:['light','sceneCamera3d','camera2d','environmentProbe3d','spriteRenderer2d','sortingGroup','spriteMask','lodGroup','billboard'],
+ Rendering:['light','sceneCamera3d','camera2d','pixelPerfectCamera2d','environmentProbe3d','spriteRenderer2d','sortingGroup','spriteMask','lodGroup','billboard'],
  Miscellaneous:['windZone'],
  Video:['videoPlayer'],
  Vehicles:['data-VehicleController','vehicleController','groundVehiclePhysics','aircraftPhysics','aircraftSystems','aircraftLandingGear'],

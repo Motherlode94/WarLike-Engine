@@ -9,6 +9,7 @@ import {record} from '../core/history.js';
 import {workspace} from '../core/workspaces.js';
 import {defaultGroundVehiclePhysics,validateGroundVehiclePhysics} from '../core/ground-vehicle-rapier.js';
 import {defaultAirplanePhysics,defaultHelicopterPhysics} from '../core/aircraft-flight-physics.js';
+import {orthographicSizeForLegacyZoom} from '../core/scene-camera-2d.js';
 
 export function editCustomInputAction(config,name,binding,previous=null){
  if(!config||typeof config!=='object'||config.customActions!=null&&(typeof config.customActions!=='object'||Array.isArray(config.customActions)))return {ok:false,error:'Le registre existant doit être conservé et corrigé avant édition.'};
@@ -102,6 +103,19 @@ export function renderGenericComponents(root,entity){
   }
   if(definition.id==='combat'){body.append(text('p','Portée en unités de scène (64 = 1 m en 3D). Commandes automatiques : désactive-les si un script ou Blueprint déclenche les attaques.'));const errors=inspectCombat(entity.combat);if(errors.length)body.append(text('p',errors.join(' ')));}
   if(definition.id==='inputActions')customInputEditor(body,entity.inputActions);
+  if(definition.id==='camera2d'&&entity.camera2d.sizeMode!=='orthographic'){
+   // Explicit, reversible conversion: same framing as now, then fixed like Unity.
+   const section=document.createElement('section');section.className='camera2d-size-migration';
+   section.append(text('p','Zoom ancien : la zone visible dépend de la taille de la fenêtre. Unity garde une hauteur fixe (Orthographic Size).'));
+   const button=document.createElement('button');button.type='button';button.textContent='Passer en Orthographic Size (cadrage actuel)';button.disabled=state.playing;
+   button.onclick=()=>{
+    if(state.playing)return;
+    const height=document.getElementById('canvas')?.clientHeight||720;
+    entity.camera2d.orthographicSize=orthographicSizeForLegacyZoom(entity.camera2d.zoom,height);
+    entity.camera2d.sizeMode='orthographic';record('Camera 2D : Orthographic Size');notify();
+   };
+   section.append(button);body.append(section);
+  }
   if(definition.id==='aircraftPhysics'){
    const section=document.createElement('section');section.className='aircraft-physics-inspector';
    const heading=text('h4','Aircraft Physics · Rapier 3D');section.append(heading);

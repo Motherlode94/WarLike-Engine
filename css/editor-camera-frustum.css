@@ -26,3 +26,9 @@ body:not(.hub-open) #viewport .warlike-gizmo-3d [data-scene-camera-frustum]{poin
 #viewport .scene-camera-marker:focus-visible{outline:2px solid var(--editor-accent,#48cba9)}
 
 #viewport:not(.view-3d-active) :is(.scene-placement-options,.warlike-camera-frame-preview,.warlike-scene-camera-markers,.warlike-gizmo-3d){display:none!important}
+
+/* Camera / controller sections (Unity Camera + Cinemachine-style controller). */
+.editor-camera-fields .editor-camera-section{margin:10px 0 2px;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;opacity:.78}
+.editor-camera-fields .editor-camera-section:first-of-type{margin-top:4px}
+.editor-camera-fields .editor-camera-rect-fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.editor-camera-fields .editor-camera-rect-fields input{min-width:0;width:100%}

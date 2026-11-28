@@ -1,3 +1,4 @@
+import {ENGINE_VERSION} from './engine-version.js';
 import {createCleanStarterScene3d} from './clean-starter-scene.js';
 import {portableModelArchive} from './portable-models.js';
 import {stopAnimationEditorPreviews,hasAnimationEditorPreviews} from './animation-clips.js';
@@ -69,7 +70,7 @@ export function saveProject(){
  if(!hub.projectId||state.playing)return false;stopAnimationEditorPreviews();
  hub.type=workspace.mode;gameProject.genre=genreForMode(gameProject.genre,workspace.mode);
  const data={version:5,...workspacePayload(),entities:state.entities,camera:state.camera,name:hub.projectName,type:hub.type,accent:hub.accent,assetPack:hub.assetPack,genre:hub.genre};
- return saveProjectSafely(localStorage,PREFIX+hub.projectId,data,()=>saveMeta({id:hub.projectId,name:hub.projectName,type:hub.type,accent:hub.accent,assetPack:hub.assetPack,genre:hub.genre,updated:Date.now()}));
+ return saveProjectSafely(localStorage,PREFIX+hub.projectId,data,()=>saveMeta({id:hub.projectId,name:hub.projectName,type:hub.type,accent:hub.accent,assetPack:hub.assetPack,genre:hub.genre,updated:Date.now(),editorVersion:ENGINE_VERSION}));
 }
 export function createProject(name,type,assetPack='starter',genre='sandbox'){
  if(state.playing)throw Error('Arrête Play avant de créer un projet.');

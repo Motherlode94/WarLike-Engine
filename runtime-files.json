@@ -8839,6 +8839,7 @@
     "js/core/annotations.js",
     "js/core/arcade-driving.js",
     "js/core/asset-browser.js",
+    "js/core/audio-filters.js",
     "js/core/audio-sources.js",
     "js/core/audio.js",
     "js/core/authored-demo-scenes.js",

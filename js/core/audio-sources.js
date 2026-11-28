@@ -3,6 +3,22 @@ import {freeAudioAssets} from '../assets/free-game-assets.js';
 import {audio,initAudio,unlockAudio,playSound,recordedSoundAsset,recordedSoundBuffer,loadRecordedSound} from './audio.js';
 import {state} from './state.js';
 import {getAsset} from '../assets/catalog.js';
+import {activeAudioFilters,createFilterChain,audioListenerEntity,reverbZoneMix,reverbImpulse} from './audio-filters.js';
+const chains=new Map(); // entity id → filter chain (Unity Audio Filters)
+let zone=null; // Audio Reverb Zone send on the master bus
+function chainFor(o){
+ const signature=activeAudioFilters(o).join(',');const existing=chains.get(o.id);
+ if(!signature){if(existing){existing.disconnect();chains.delete(o.id)}return null}
+ if(existing&&existing.signature===signature){existing.update(o);return existing}
+ existing?.disconnect();const chain=createFilterChain(audio.context,o,audio.master);chains.set(o.id,chain);return chain;
+}
+function updateReverbZone(listener){
+ const mix=reverbZoneMix(state.entities,listener);
+ if(!zone&&mix.mix<=0)return;
+ if(!zone){const conv=audio.context.createConvolver(),wet=audio.context.createGain();wet.gain.value=0;audio.master.connect(conv);conv.connect(wet);wet.connect(audio.context.destination);zone={conv,wet,decay:-1}}
+ if(mix.decay!==zone.decay){zone.conv.buffer=reverbImpulse(audio.context,mix.decay);zone.decay=mix.decay}
+ zone.wet.gain.setTargetAtTime(mix.mix,audio.context.currentTime,.08);
+}
 export const audioClips=new Map(); // Runtime only: blobs are intentionally not serialized in JSON.
 const active=new Map();
 const last=new Map();
@@ -19,13 +35,14 @@ export async function importSoundFile(file,o){
  return file.name;
 }
 export const listenerPoint=()=>{
+ const ear=audioListenerEntity(state.entities);if(ear)return [ear.x+ear.w/2,ear.y+ear.h/2];
  const player=state.entities.find(e=>e.playable3d===true||e.type==='player'||e.type==='character'||e.type==='prefab'&&getAsset(e.assetId)?.category==='Characters');
  return player?[player.x+player.w/2,player.y+player.h/2]:[0,0];
 };
-export function stopSources(){for(const [id,a] of active){try{a.source.stop()}catch{}try{a.source.disconnect();a.gain.disconnect();a.panner?.disconnect()}catch{}}active.clear();last.clear()}
+export function stopSources(){for(const [id,a] of active){try{a.source.stop()}catch{}try{a.source.disconnect();a.gain.disconnect();a.panner?.disconnect()}catch{}}active.clear();last.clear();for(const chain of chains.values())chain.disconnect();chains.clear();if(zone)zone.wet.gain.value=0}
 export function updateAudioSources(now=performance.now()/1000){
  if(!state.playing||!audio.enabled||!audio.context||audio.context.state!=='running'){if(active.size)stopSources();return}
- const listener=listenerPoint(),liveIds=new Set();
+ const listener=listenerPoint(),liveIds=new Set();updateReverbZone(listener);
  for(const o of state.entities){
   if(o.enabled===false||!o.audioEnabled||o.audioClip==='none')continue;
   liveIds.add(o.id);
@@ -34,7 +51,10 @@ export function updateAudioSources(now=performance.now()/1000){
   const spatial=o.audioSpatial!==false;
   const factor=spatial?distanceGain(dist,radius):1;
   let clip=audioClips.get(o.id);const recorded=recordedSoundAsset(o.audioClip);if(recorded){const buffer=recordedSoundBuffer(o.audioClip);if(buffer)clip={buffer};else{loadRecordedSound(o.audioClip).catch(error=>console.warn('[WarLike Audio Source]',error.message));continue}}
+  const chain=chainFor(o),out=chain?.input||audio.master;
   const existing=active.get(o.id);
+  // Adding or removing a filter rebuilds the route on the next frame.
+  if(existing&&existing.out!==out){try{existing.source.stop()}catch{}active.delete(o.id);last.delete(o.id);continue}
   if(existing){
    existing.gain.gain.setTargetAtTime(level*factor,audio.context.currentTime,.035);
    if(existing.panner)existing.panner.pan.setTargetAtTime(Math.max(-1,Math.min(1,(x-listener[0])/(radius*64))),audio.context.currentTime,.04);
@@ -46,16 +66,17 @@ export function updateAudioSources(now=performance.now()/1000){
    source.buffer=clip.buffer;source.loop=o.audioLoop!==false;gain.gain.value=level*factor;
    let panner=null;
    if(spatial&&audio.context.createStereoPanner){panner=audio.context.createStereoPanner();panner.pan.value=Math.max(-1,Math.min(1,(x-listener[0])/(radius*64)))}
-   source.connect(gain);if(panner){gain.connect(panner);panner.connect(audio.master)}else gain.connect(audio.master);
-   active.set(o.id,{source,gain,panner});last.set(o.id,now);
+   source.connect(gain);if(panner){gain.connect(panner);panner.connect(out)}else gain.connect(out);
+   active.set(o.id,{source,gain,panner,out});last.set(o.id,now);
    source.onended=()=>{if(active.get(o.id)?.source===source)active.delete(o.id);source.disconnect();gain.disconnect();panner?.disconnect()};
    source.start();
   }else if(o.audioClip!=='imported'&&factor>.03){
    const interval=o.audioLoop===false?Infinity:Math.max(.8,Number(o.audioInterval)||3);
-   if(!last.has(o.id)||now-last.get(o.id)>=interval){playSound(o.audioClip||'vehicle',{gain:level*factor,pan:spatial?Math.max(-1,Math.min(1,(x-listener[0])/(radius*64))):0,cooldown:0});last.set(o.id,now)}
+   if(!last.has(o.id)||now-last.get(o.id)>=interval){playSound(o.audioClip||'vehicle',{gain:level*factor,pan:spatial?Math.max(-1,Math.min(1,(x-listener[0])/(radius*64))):0,cooldown:0,destination:out});last.set(o.id,now)}
   }
  }
  for(const [id,a] of active){if(!liveIds.has(id)){try{a.source.stop()}catch{}active.delete(id)}}
+ for(const [id,chain] of chains){if(!liveIds.has(id)){chain.disconnect();chains.delete(id)}}
 }
 export function previewSound(o){unlockAudio();if(o?.audioClip==='imported'){const clip=audioClips.get(o.id);if(!clip)return false;
  const s=audio.context.createBufferSource();s.buffer=clip.buffer;s.connect(audio.master);s.start();return true}

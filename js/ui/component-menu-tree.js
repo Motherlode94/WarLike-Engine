@@ -17,7 +17,8 @@ export const componentMenuRoots=Object.freeze([
 ]);
 const overrides={
  animatorGraph:['Animation','Animator'],spriteAnimation2d:['Animation','2D'],
- audio:['Audio','Sources'],
+ audio:['Audio','Sources'],audioListener:['Audio','Sources'],audioReverbZone:['Audio','Zones'],
+ audioLowPassFilter:['Audio','Filters'],audioHighPassFilter:['Audio','Filters'],audioEchoFilter:['Audio','Filters'],audioDistortionFilter:['Audio','Filters'],audioReverbFilter:['Audio','Filters'],audioChorusFilter:['Audio','Filters'],
  joint3d:['Physics','Joints'],joint2d:['Physics 2D','Joints'],
  constantForce:['Physics','Forces'],constantForce2d:['Physics 2D','Forces'],
  effector2d:['Physics 2D','Effectors'],collider2d:['Physics 2D','Colliders'],

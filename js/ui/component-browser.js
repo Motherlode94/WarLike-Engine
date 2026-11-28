@@ -20,7 +20,7 @@ const nativeCategories=Object.freeze({
 });
 const unityCategories=Object.freeze({
  Animation:['animatorGraph','spriteAnimation2d'],
- Audio:['audio'],
+ Audio:['audio','audioListener','audioReverbZone','audioLowPassFilter','audioHighPassFilter','audioEchoFilter','audioDistortionFilter','audioReverbFilter','audioChorusFilter'],
  Constraints:['positionConstraint','rotationConstraint','scaleConstraint','lookAtConstraint','parentConstraint'],
  Playables:['playableDirector'],
  Effects:['fxEmitter'],

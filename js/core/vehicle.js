@@ -1,6 +1,6 @@
 import {recordEngineEvent} from './engine-diagnostics.js';
 import {vehicleTuning} from './vehicle-controller.js';
-import {resolveInputKeys} from './input-actions.js';
+import {resolveInputKeys,inputActionHint} from './input-actions.js';
 import {stepArcadeVehicle,moveVehicleWithCollision} from './arcade-driving.js';
 import {playSound} from './audio.js';
 import {housingActive,housing} from './housing.js';
@@ -25,7 +25,9 @@ const overlapCircleRect=collisionCircleRect;
 export function updateVehicles(dt,player,keys=state.keys){
  driving.collisionFlash=Math.max(0,driving.collisionFlash-dt);
  const controlled=currentVehicle();
- const k=resolveInputKeys(controlled||player,keys,{context:controlled?'vehicle':'player'}),pressed=(k.has('e')||state.keyPresses?.has('e'))&&!housingActive()&&housing.transition===0;
+ const inputOwner=controlled?.inputActions?controlled:player,context=controlled?'vehicle':'player';
+ const k=resolveInputKeys(inputOwner,keys,{context}),edges=resolveInputKeys(inputOwner,state.keyPresses||new Set(),{context});
+ const pressed=(k.has('e')||edges.has('e'))&&!housingActive()&&housing.transition===0;
  if(driving.transition){const action=driving.transition;action.remaining-=dt;if(action.remaining<=0){if(action.type==='enter'){playSound('vehicle');recordEngineEvent('vehicle-enter',String(action.carId));driving.vehicleId=action.carId;driving.speed=0;driving.steer=0;player._hiddenInVehicle=true;player.animation='drive';}else{playSound('door');player.x=action.x;player.y=action.y;recordEngineEvent('vehicle-exit',String(driving.vehicleId));player._hiddenInVehicle=false;driving.vehicleId=null;driving.speed=0;driving.steer=0;player.animation='exit_vehicle';player._actionAnimationUntil=performance.now()/1000+.45}driving.transition=null;player._vehicleTransition=false}else{player._vehicleTransition=true;player.animation=action.type==='enter'?'enter_vehicle':'exit_vehicle';driving.enterHeld=pressed;return}}
 
  if(pressed&&!driving.enterHeld&&player){
@@ -56,18 +58,18 @@ export function updateVehicles(dt,player,keys=state.keys){
  player.x=car.x+(car.w-player.w)/2;player.y=car.y+(car.h-player.h)/2;player._hiddenInVehicle=true;player.animation='drive';
 }
 export function drawDrivingHud(ctx,w,h,player){
- if(!state.playing||!player)return;const car=currentVehicle();
+ if(!state.playing||!player)return;const car=currentVehicle(),inputOwner=car?.inputActions?car:player;
  ctx.save();ctx.font='12px system-ui';ctx.fillStyle='#ddf3fb';
  if(car){
   ctx.fillStyle='#101b28e9';ctx.fillRect(w-200,16,184,99);
   ctx.fillStyle='#61e3c3';ctx.font='bold 13px system-ui';ctx.fillText('VEHICLE CONTROLLER',w-190,36);
   ctx.font='12px system-ui';ctx.fillStyle='#dce9f4';ctx.fillText(car.name,w-190,55);
   ctx.font='bold 20px system-ui';ctx.fillText(Math.round(Math.abs(driving.speed)*.36)+' km/h',w-190,83);
-  ctx.font='10px system-ui';ctx.fillText('ZQSD tourner · E sortir · Espace frein',w-190,103);
+  ctx.font='10px system-ui';ctx.fillText(inputActionHint(inputOwner,'forward')+'/'+inputActionHint(inputOwner,'backward')+' conduire · '+inputActionHint(inputOwner,'interact')+' sortir · '+inputActionHint(inputOwner,'handbrake')+' frein',w-190,103);
   if(driving.collisionFlash>0){ctx.strokeStyle='#ef7d5c';ctx.lineWidth=3;ctx.strokeRect(w-200,16,184,99)}
  }else{
   const pc=center(player),nearest=state.entities.filter(vehicle).map(o=>({o,d:Math.hypot(center(o).x-pc.x,center(o).y-pc.y)})).sort((a,b)=>a.d-b.d)[0];
-  if(nearest&&nearest.d<Math.max(115,(nearest.o.w+player.w)*.7)){ctx.fillStyle='#172d37e8';ctx.fillRect(w/2-115,h-88,230,28);ctx.fillStyle='#acfce0';ctx.textAlign='center';ctx.fillText('E — Entrer dans '+nearest.o.name,w/2,h-69)}
+  if(nearest&&nearest.d<Math.max(115,(nearest.o.w+player.w)*.7)){ctx.fillStyle='#172d37e8';ctx.fillRect(w/2-115,h-88,230,28);ctx.fillStyle='#acfce0';ctx.textAlign='center';ctx.fillText(inputActionHint(player,'interact')+' — Entrer dans '+nearest.o.name,w/2,h-69)}
  }
  ctx.restore();
 }

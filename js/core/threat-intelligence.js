@@ -8,7 +8,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function threatProfile(entity,player){
  if(!entity||entity===player||!entity.ai?.enabled)return null;
  const intelligence=entity.threatIntel||{};
- const relation=sameFaction(entity,player)?'friendly':threatRelations.includes(intelligence.relation)?intelligence.relation:isHostileTo(entity,player,player)?'hostile':'neutral';
+ const relation=sameFaction(entity,player)?'friendly':threatRelations.includes(entity.ai.relation??intelligence.relation)?(entity.ai.relation??intelligence.relation):isHostileTo(entity,player,player)?'hostile':'neutral';
  const faction=factionOf(entity);
  const hp=finite(entity.stats?.health??entity.hp,100);
  const maximum=Math.max(1,finite(entity.stats?.maxHealth,100));

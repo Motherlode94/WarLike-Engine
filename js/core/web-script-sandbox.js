@@ -1,3 +1,4 @@
+import {aiReadableKeys,readAi,authoredAiDefaults} from './ai-authoring.js';
 import {scriptWorkerMain} from './web-script-worker.js';
 import {authorizeScripts} from './script-trust.js';
 import {createScriptApi,scriptActionStates} from './war-script-runtime.js';
@@ -10,12 +11,12 @@ export function boundedScriptData(value,limit=65536){
  visit(value,0);if(JSON.stringify(value).length>limit)throw Error('Données JS/TS trop volumineuses.');return value;
 }
 // Deliberately excludes asset blobs, project settings, credentials and source records.
-function entitySnapshot(e){const value={id:e.id,name:String(e.name||'').slice(0,200),type:String(e.type||'').slice(0,80)};for(const k of scalars)if(e[k]!==undefined)value[k]=e[k];for(const k of ['w','h','stats','controller2d','rigidbody3d'])if(e[k]!==undefined)try{value[k]=structuredClone(boundedScriptData(e[k],8192))}catch{}return value}
+function entitySnapshot(e){const value={id:e.id,name:String(e.name||'').slice(0,200),type:String(e.type||'').slice(0,80)};for(const k of scalars)if(e[k]!==undefined)value[k]=e[k];for(const k of ['w','h','stats','controller2d','rigidbody3d','combat','combatState','combatScriptProfiles','combatScriptMode','combatScriptAimId'])if(e[k]!==undefined)try{value[k]=structuredClone(boundedScriptData(e[k],8192))}catch{}if(e.ai)value.ai=Object.fromEntries(aiReadableKeys.map(key=>[key,readAi(e,key)]));return value}
 export function validateScriptReply(reply,entries){
  if(!reply||!Array.isArray(reply.commands)||reply.commands.length>1024||!Array.isArray(reply.states)||reply.states.length>entries.length)throw Error('Réponse du sandbox invalide.');
  boundedScriptData(reply,256*1024);const seen=new Set();
  for(const s of reply.states){if(!Number.isInteger(s.index)||!entries[s.index]||seen.has(s.index)||typeof s.error!=='string'||typeof s.started!=='boolean'||typeof s.awakened!=='boolean')throw Error('État du sandbox invalide.');seen.add(s.index);boundedScriptData(s.fields,16384)}
- const calls=new Set(['Move','Rotate','Log','Get','Set','Signal','gameObject.SetActive','Animator.Play','Animator.SetFloat','Animator.SetInteger','Animator.SetBool','Animator.SetTrigger','Animator.ResetTrigger']);
+ const calls=new Set(['AI.Set','AI.Faction','AI.Target','AI.Follow','AI.Patrol','AI.Stop','Combat.Set','Combat.AimAt','Combat.Melee','Combat.Fire','Combat.Cast','Combat.Reload','Move','Rotate','Log','Get','Set','Signal','gameObject.SetActive','Animator.Play','Animator.SetFloat','Animator.SetInteger','Animator.SetBool','Animator.SetTrigger','Animator.ResetTrigger']);
  for(const c of reply.commands){if(!Number.isInteger(c.index)||!entries[c.index]||!Array.isArray(c.args)||c.args.length>3)throw Error('Commande JS/TS invalide.');if(c.op==='entity'){if(!scalars.includes(c.name)||c.args.length!==1)throw Error('Propriété JS/TS interdite : '+c.name);const value=c.args[0];if(['enabled','visible','lightEnabled'].includes(c.name)?typeof value!=='boolean':typeof value!=='number'||!Number.isFinite(value)||Math.abs(value)>1e8)throw Error('Valeur JS/TS invalide.');}else if(c.op==='write'){if(!['enabled','transform.position'].includes(c.name)||c.args.length!==1)throw Error('Écriture JS/TS interdite.');}else if(c.op!=='call'||!calls.has(c.name))throw Error('Capacité JS/TS interdite.');}
  return reply;
 }
@@ -70,7 +71,7 @@ export class IsolatedWebScripts{
   this.iframe.onload=()=>this.iframe?.contentWindow.postMessage('('+scriptWorkerMain.toString()+')()','*',[channel.port2]);document.body.append(this.iframe);
   try{await ready;if(generation!==this.generation)return;const payload=this.snapshot();payload.scripts=entries.map((e,index)=>({index,entityIndex:e.entityIndex,source:e.source,enabled:e.component.enabled!==false,values:e.component.values||{},fields:e.component.runtime?.fields||{},started:e.component.runtime?.started===true,awakened:e.component.runtime?.awakened===true}));const result=await this.request('prepare',payload,5000);if(generation===this.generation){this.apply(result);this.active=true}}catch(error){this.stop();throw error}
  }
- snapshot(dt=0){return {actionStates:boundedScriptData(Object.fromEntries(this.entries.map(e=>[e.entity.id,scriptActionStates(e.entity,this.ctx)]))),mode:this.ctx.mode,dt,entities:this.ctx.entities.map(entitySnapshot),globals:structuredClone(boundedScriptData(this.ctx.globals||{},16384)),keys:[...(this.ctx.keys||[])],pressedKeys:[...(this.ctx.pressedKeys||[])],enabled:this.entries.map(e=>this.ctx.entities.includes(e.entity)&&e.entity.webScripts?.includes(e.component)?{enabled:e.component.enabled!==false}:null)}}
+ snapshot(dt=0){return {aiReadableKeys,aiDefaults:authoredAiDefaults(),actionStates:boundedScriptData(Object.fromEntries(this.entries.map(e=>[e.entity.id,scriptActionStates(e.entity,this.ctx)]))),mode:this.ctx.mode,dt,entities:this.ctx.entities.map(entitySnapshot),globals:structuredClone(boundedScriptData(this.ctx.globals||{},16384)),keys:[...(this.ctx.keys||[])],pressedKeys:[...(this.ctx.pressedKeys||[])],enabled:this.entries.map(e=>this.ctx.entities.includes(e.entity)&&e.entity.webScripts?.includes(e.component)?{enabled:e.component.enabled!==false}:null)}}
  request(type,payload,timeout=2000){if(this.pending)return Promise.reject(Error('Une image JS/TS est déjà en cours.'));return new Promise((resolve,reject)=>{const id=++this.sequence,timer=setTimeout(()=>{this.pending=null;reject(Error('Délai JS/TS dépassé : Worker arrêté.'))},timeout);this.pending={id,resolve,reject,timer};this.port.postMessage({id,type,payload})})}
  apply(reply){
   validateScriptReply(reply,this.entries);

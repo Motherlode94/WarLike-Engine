@@ -8815,6 +8815,7 @@
     "js/core/adventure-campaign.js",
     "js/core/adventure-runtime.js",
     "js/core/adventure-scene.js",
+    "js/core/ai-authoring.js",
     "js/core/ai-perception.js",
     "js/core/aircraft-camera.js",
     "js/core/aircraft-certification-scene.js",

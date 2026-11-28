@@ -13,25 +13,32 @@ import {damageSimulationNode} from './simulation-nodes.js';
 import {emitFx} from './fx-runtime.js';
 const finite=(value,fallback=0)=>Number.isFinite(value)?value:fallback;
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
-export const combatModes=['melee'];
-export const defaultCombat=()=>({enabled:true,mode:'melee',inputEnabled:true,attackKey:'f',attackAction:'attack',damage:25,range:110,cooldown:.45,windup:.15,arc:100,staminaCost:10});
+export const combatModes=['melee','firearm'];
+export const defaultCombat=(mode='melee')=>({enabled:true,mode,inputEnabled:true,attackKey:'f',attackAction:'attack',damage:25,range:mode==='firearm'?900:110,cooldown:mode==='firearm'?.18:.45,windup:mode==='firearm'?0:.15,arc:100,staminaCost:mode==='firearm'?0:10,automatic:false,magazineSize:12,initialAmmo:12,initialReserve:48,reloadDuration:1.2,reloadKey:'r',reloadAction:'reload'});
 export const combatFieldLabels={enabled:'Combat activé',mode:'Type d’attaque',inputEnabled:'Commandes automatiques',attackKey:'Touche d’attaque',attackAction:'Action Input · attaque',damage:'Dégâts',range:'Portée · unités de scène',cooldown:'Récupération · s',windup:'Préparation · s',arc:'Angle de mêlée · degrés',staminaCost:'Coût en endurance'};
 const bounds={damage:[0,100000],range:[0,10000],cooldown:[.01,60],windup:[0,10],arc:[0,360],staminaCost:[0,100000]};
+Object.assign(bounds,{magazineSize:[1,1000],initialAmmo:[0,1000],initialReserve:[0,100000],reloadDuration:[.01,60]});
+Object.assign(combatFieldLabels,{automatic:'Tir automatique',magazineSize:'Capacité du chargeur',initialAmmo:'Munitions initiales',initialReserve:'Réserve initiale',reloadDuration:'Rechargement · s',reloadKey:'Touche de rechargement',reloadAction:'Action Input · recharger'});
 export function inspectCombat(profile){
  if(!profile||typeof profile!=='object'||Array.isArray(profile))return ['Combat : configuration invalide.'];
  const p={...defaultCombat(),...profile},errors=[];
  if(!combatModes.includes(p.mode))errors.push('Combat : type d’attaque inconnu.');
- for(const key of ['enabled','inputEnabled'])if(typeof p[key]!=='boolean')errors.push('Combat : '+key+' doit être booléen.');
+ for(const key of ['enabled','inputEnabled','automatic'])if(typeof p[key]!=='boolean')errors.push('Combat : '+key+' doit être booléen.');
  for(const [key,[min,max]] of Object.entries(bounds))if(!Number.isFinite(p[key])||p[key]<min||p[key]>max)errors.push('Combat : '+key+' hors limites.');
  if(typeof p.attackKey!=='string'||!/^[a-z0-9]$/.test(p.attackKey)||typeof p.attackAction!=='string'||!/^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(p.attackAction))errors.push('Combat : commande invalide.');
+ if(p.initialAmmo>p.magazineSize||['magazineSize','initialAmmo','initialReserve'].some(key=>!Number.isInteger(p[key])))errors.push('Combat : chargeur ou réserve invalides.');
+ if(typeof p.reloadKey!=='string'||!/^[a-z0-9]$/.test(p.reloadKey)||typeof p.reloadAction!=='string'||!/^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(p.reloadAction))errors.push('Combat : commande de rechargement invalide.');
  return errors;
 }
-export function combatState(actor){
+export function combatState(actor,profile=actor.combat){
  const state=actor.combatState??={version:1,cooldown:0,lastAttack:'',lastHitId:0,lastDamage:0};
+ const p={...defaultCombat(),...profile};state.ammo=clamp(finite(state.ammo,p.initialAmmo),0,p.magazineSize);state.reserve=clamp(finite(state.reserve,p.initialReserve),0,100000);state.reloadRemaining=Math.max(0,finite(state.reloadRemaining));
  state.cooldown=Math.max(0,finite(state.cooldown));return state;
 }
-let pending=new WeakMap(),previousInput=new WeakMap();
-export function resetCombatRuntime(){pending=new WeakMap();previousInput=new WeakMap()}
+let pending=new WeakMap(),previousInput=new WeakMap(),aims=new WeakMap(),pointers=new WeakMap();
+export function setCombatPointer(actor,down){if(actor)pointers.set(actor,!!down)}
+export function setCombatAim(actor,aim){if(actor)aims.set(actor,aim)}
+export function resetCombatRuntime(){pending=new WeakMap();previousInput=new WeakMap();aims=new WeakMap();pointers=new WeakMap()}
 const alive=actor=>activeBody3d(actor)&&healthOf(actor)>0&&actor.adventure?.combatEnabled!==false;
 export const combatTarget=actor=>activeBody3d(actor)&&(actor.simulationNode?.enabled&&actor.simulationNode.kind==='destructible'?finite(actor.simulationNode.health,100)>0:healthOf(actor)>0&&(actor.stats||Number.isFinite(actor.hp)||actor.ai?.enabled||actor.tags?.includes('enemy')));
 export function combatTrace(from,to,entities,{mode='2d',source=null}={}){
@@ -64,18 +71,32 @@ function applyHit(source,target,amount,ctx){
  if(!eligible(source,target)||!alive(source))return 0;
  const before=target.simulationNode?.kind==='destructible'?finite(target.simulationNode.health,100):healthOf(target);
  if(target.simulationNode?.kind==='destructible')damageSimulationNode(target,amount,source,ctx);else damage(target,amount);
- const after=target.simulationNode?.kind==='destructible'?finite(target.simulationNode.health):healthOf(target),dealt=Math.max(0,before-after),s=combatState(source);
+ const after=target.simulationNode?.kind==='destructible'?finite(target.simulationNode.health):healthOf(target),dealt=Math.max(0,before-after),s=source.combatState||combatState(source);
  s.lastHitId=target.id;s.lastDamage=dealt;
  if(dealt){target.animation=after>0?'hurt':'death';emitFx('electric',heroCenter(target,ctx.mode),{mode:ctx.mode,color:'#ffd899',count:10,lifetime:.25});}
  return dealt;
+}
+export function combatReload(source,context={},profile=source?.combat){
+ const p={...defaultCombat(),...profile};
+ if(!source||!profile||inspectCombat(profile).length||!p.enabled||p.mode!=='firearm'||!alive(source)||context.playing===false||context.blocked)return {ok:false,reason:'unavailable'};
+ const s=combatState(source,p);if(s.reloadRemaining>0||s.ammo>=p.magazineSize||s.reserve<=0)return {ok:false,reason:'reload-unavailable'};
+ s.reloadRemaining=p.reloadDuration;s.reloadCapacity=p.magazineSize;s.reloadComponent=profile===source.combat;return {ok:true};
 }
 export function combatAttack(source,context={},profile=source?.combat){
  const ctx={entities:[],mode:'2d',...context},p={...defaultCombat(),...profile};
  if(!source||!profile||inspectCombat(profile).length)return {ok:false,reason:'invalid-profile'};
  if(!p.enabled||!alive(source)||ctx.playing===false||ctx.blocked)return {ok:false,reason:'unavailable'};
- const s=combatState(source);if(s.cooldown>0)return {ok:false,reason:'cooldown'};
+ const s=combatState(source,p);if(s.cooldown>0)return {ok:false,reason:'cooldown'};
+ if(s.reloadRemaining>0)return {ok:false,reason:'reloading'};
+ if(p.mode==='firearm'&&s.ammo<=0)return {ok:false,reason:'empty'};
  const stats=ensureStats(source);if(stats.stamina<p.staminaCost)return {ok:false,reason:'stamina'};
- stats.stamina-=p.staminaCost;s.cooldown=p.windup+p.cooldown;s.lastAttack=p.mode;s.lastHitId=0;s.lastDamage=0;
+ stats.stamina-=p.staminaCost;s.cooldown=(p.mode==='melee'?p.windup:0)+p.cooldown;s.lastAttack=p.mode;s.lastHitId=0;s.lastDamage=0;
+ if(p.mode==='firearm'){
+  s.ammo--;const from=heroCenter(source,ctx.mode),forward=direction(source,ctx),to={x:from.x+forward.x*p.range,y:from.y+forward.y*p.range,z:from.z+forward.z*p.range},hit=combatTrace(from,to,ctx.entities,{mode:ctx.mode,source});
+  noteAnimatorAction(source,'attack',Math.max(.15,p.cooldown));
+  emitFx('electric',hit?.point||to,{mode:ctx.mode,color:'#ffe58d',count:6,lifetime:.2});
+  if(hit)applyHit(source,hit.entity,p.damage,ctx);return {ok:true,hit:s.lastDamage>0,targetId:s.lastHitId};
+ }
  const target=meleeTarget(source,ctx.entities,p,ctx),job={profile:structuredClone(p),mode:ctx.mode,targetId:target?.id??0,remaining:p.windup,aim:ctx.aim,component:profile===source.combat};
  noteAnimatorAction(source,'attack',Math.max(.2,p.windup+p.cooldown));
  if(p.windup>0)pending.set(source,job);else if(target)applyHit(source,target,p.damage,ctx);
@@ -85,6 +106,8 @@ export function tickCombat(entities,player,dt,context={}){
  const ctx={mode:'2d',keys:new Set(),pressedKeys:new Set(),...context,entities},frame=clamp(finite(dt),0,.1);if(!frame||ctx.playing===false)return;
  for(const actor of entities){
   if(actor.combatState)actor.combatState.cooldown=Math.max(0,finite(actor.combatState.cooldown)-frame);
+  const state=actor.combatState;
+  if(state?.reloadRemaining>0){if(!alive(actor)||state.reloadComponent&&actor.combat?.enabled===false)state.reloadRemaining=0;else if((state.reloadRemaining=Math.max(0,state.reloadRemaining-frame))===0){const count=Math.max(0,Math.min(finite(state.reloadCapacity,12)-finite(state.ammo),finite(state.reserve)));state.ammo+=count;state.reserve-=count;}}
   const job=pending.get(actor);
   if(job){
    if(!alive(actor)||job.component&&actor.combat?.enabled===false)pending.delete(actor);
@@ -92,8 +115,12 @@ export function tickCombat(entities,player,dt,context={}){
   }
  }
  for(const player of entities.filter(actor=>actor.combat)){
-  const p={...defaultCombat(),...player.combat},named=Object.hasOwn(player.inputActions?.customActions||{},p.attackAction),held=named?inputActionPressed(player,p.attackAction,ctx.keys):ctx.keys.has(p.attackKey),edge=named?inputActionPressed(player,p.attackAction,ctx.pressedKeys):ctx.pressedKeys.has(p.attackKey),was=previousInput.get(player)||false;
+  const p={...defaultCombat(),...player.combat},named=Object.hasOwn(player.inputActions?.customActions||{},p.attackAction),held=(named?inputActionPressed(player,p.attackAction,ctx.keys):ctx.keys.has(p.attackKey))||pointers.get(player)===true,edge=named?inputActionPressed(player,p.attackAction,ctx.pressedKeys):ctx.pressedKeys.has(p.attackKey),was=previousInput.get(player)||false;
   previousInput.set(player,held);
-  if(p.inputEnabled&&!ctx.blocked&&(edge||held&&!was))combatAttack(player,ctx);
+  if(p.inputEnabled&&!ctx.blocked){
+   const namedReload=Object.hasOwn(player.inputActions?.customActions||{},p.reloadAction),reload=namedReload?inputActionPressed(player,p.reloadAction,ctx.pressedKeys):ctx.pressedKeys.has(p.reloadKey);
+   if(reload)combatReload(player,ctx);
+   if(edge||held&&(!was||p.automatic&&p.mode==='firearm'))combatAttack(player,p.mode==='melee'?ctx:{...ctx,...aims.get(player)});
+  }
  }
 }

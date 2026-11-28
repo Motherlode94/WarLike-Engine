@@ -65,7 +65,7 @@ export function initGameFlowUi(){
   if(event.key==='Escape'&&!isLanGuest()&&['playing','paused'].includes(gameSession.phase)){event.preventDefault();document.exitPointerLock?.();setGamePhase(gameSession.phase==='paused'?'playing':'paused');state.keys.clear();signature=''}
  });
  const frame=now=>{requestAnimationFrame(frame);if(now-last<100)return;last=now;
-  const next=JSON.stringify([state.playing,gameSession.phase,!!gameSession.checkpoint,pendingDialogue,lanState.peerId,gameSession.notice,gameSession.dialogue,gameSession.objectives,Object.entries(gameSession.timers).map(([id,t])=>[id,Math.ceil(t.remaining)]),gameProject.title,gameProject.uiSkin]);if(next!==signature){signature=next;draw()}
+  const next=JSON.stringify([state.playing,gameSession.phase,!!gameSession.editorPause,!!gameSession.checkpoint,pendingDialogue,lanState.peerId,gameSession.notice,gameSession.dialogue,gameSession.objectives,Object.entries(gameSession.timers).map(([id,t])=>[id,Math.ceil(t.remaining)]),gameProject.title,gameProject.uiSkin]);if(next!==signature){signature=next;draw()}
  };
  requestAnimationFrame(frame);
 }

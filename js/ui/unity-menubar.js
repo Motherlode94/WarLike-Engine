@@ -5,7 +5,7 @@
 import {state,notify} from '../core/state.js';
 import {record} from '../core/history.js';
 import {workspace} from '../core/workspaces.js';
-import {reparentSelected} from '../core/scene.js';
+import {reparentSelected,deleteSelected} from '../core/scene.js';
 import {createSceneItem} from '../core/editor-create-catalog.js';
 import {componentChoices,addObjectComponent,hasObjectComponent} from '../core/component-definitions.js';
 import {componentMenuPath} from './component-menu-tree.js';
@@ -136,6 +136,7 @@ function menuSpec(){
    proxy('Annuler','#undo',{key:'Ctrl+Z',claims:['#undo','[data-studio-action="undo"]']}),
    proxy('Rétablir','#redo',{key:'Ctrl+Y',claims:['#redo','[data-studio-action="redo"]']}),
    sep,
+   action('Couper',()=>cutSelected(),hasSelection,{key:'Ctrl+X'}),
    action('Copier',copySelectedObjects,hasSelection,{key:'Ctrl+C'}),
    action('Coller',pasteObjectsFromClipboard,editing,{key:'Ctrl+V'}),
    studio('Dupliquer','duplicate',{key:'Ctrl+D',enabled:hasSelection}),
@@ -261,8 +262,8 @@ function menuSpec(){
     proxy('TileMap','#tileMapTab')
    ]),
    sub('Scene View',[
-    proxy('Gizmos','#sceneGizmosToggle'),
-    studio('Grille','grid'),
+    proxy('Gizmos','#sceneGizmosToggle',{checked:()=>byId('sceneGizmosToggle')?.getAttribute('aria-pressed')==='true'}),
+    byId('sceneGridToggle')?proxy('Grille','#sceneGridToggle',{checked:()=>byId('sceneGridToggle')?.getAttribute('aria-pressed')==='true',claims:['#sceneGridToggle','[data-studio-action="grid"]']}):studio('Grille','grid'),
     studio('Recentrer la caméra','frame')
    ]),
    sub('Dispositions',[
@@ -375,7 +376,7 @@ function showSub(branch,focusFirst=false){
  if(focusFirst)child.querySelector('.unity-menu-item')?.focus({preventScroll:true});
  openSub=branch;
 }
-function closeAll(){for(const d of hosts())d.open=false}
+function closeAll(){for(const d of hosts())d.open=false;closeContextMenu()}
 const hosts=()=>[...document.querySelectorAll('#studioMenus>details.unity-menu-host,details.unity-hierarchy-create.unity-menu-host')];
 const barHosts=()=>[...document.querySelectorAll('#studioMenus>details.unity-menu-host')];
 const hostLabel=host=>host.dataset.unityMenu||host.querySelector(':scope>summary')?.textContent.trim();
@@ -403,23 +404,93 @@ function adopt(host){
  for(const node of host.querySelectorAll(':scope>.studio-dropdown,:scope>.studio-more-popover'))node.classList.add('unity-menu-legacy');
 }
 
+
+// ---- Context menus (Unity Hierarchy right-click) --------------------------
+let contextHost=null;
+export function closeContextMenu(){if(contextHost){contextHost.remove();contextHost=null}}
+export function openUnityContextMenu(x,y,items,label='Menu contextuel'){
+ closeContextMenu();
+ contextHost=document.createElement('div');contextHost.className='unity-menu-scope unity-context-host';
+ const panel=document.createElement('div');panel.className='unity-menu unity-menu-root';panel.setAttribute('role','menu');panel.setAttribute('aria-label',label);
+ contextHost.append(panel);document.body.append(contextHost);
+ renderItems(panel,items);
+ const zoom=Number.parseFloat(getComputedStyle(document.body).zoom)||1,r=panel.getBoundingClientRect();
+ const left=Math.max(4,Math.min(x,innerWidth-r.width-4)),top=Math.max(4,Math.min(y,innerHeight-r.height-4));
+ Object.assign(panel.style,{position:'fixed',left:left/zoom+'px',top:top/zoom+'px'});
+ panel.querySelector('.unity-menu-item:not(.is-disabled)')?.focus({preventScroll:true});
+ return panel;
+}
+async function cutSelected(){if(!hasSelection())return;await copySelectedObjects();deleteSelected()}
+async function pasteAsChild(){
+ const parent=selection()[0];if(!parent)return;
+ await pasteObjectsFromClipboard();
+ const pasted=state.entities.filter(o=>state.selected.includes(o.id)&&o.id!==parent.id);
+ try{for(const o of pasted)if(o.parentId==null||!pasted.some(p=>p.id===o.parentId))reparentSelected(o.id,parent.id);notify()}catch(error){notice(error.message)}
+}
+function selectChildren(){
+ const ids=new Set(state.selected);let grew=true;
+ while(grew){grew=false;for(const o of state.entities)if(o.parentId!=null&&ids.has(o.parentId)&&!ids.has(o.id)){ids.add(o.id);grew=true}}
+ state.selected=state.entities.filter(o=>ids.has(o.id)).map(o=>o.id);notify();
+}
+const hasChildren=()=>hasSelection()&&state.entities.some(o=>o.parentId!=null&&state.selected.includes(o.parentId));
+function hierarchyContextItems(){
+ const create=menuSpec().GameObject;
+ const pickCreate=labels=>labels.map(l=>create.find(i=>i.label===l)).filter(Boolean);
+ return [
+  action('Couper',cutSelected,hasSelection,{key:'Ctrl+X'}),
+  action('Copier',copySelectedObjects,hasSelection,{key:'Ctrl+C'}),
+  action('Coller',pasteObjectsFromClipboard,editing,{key:'Ctrl+V'}),
+  action('Coller comme enfant',pasteAsChild,()=>hasSelection()&&state.selected.length===1),
+  sep,
+  action('Renommer',renameSelected,()=>hasSelection()&&state.selected.length===1,{key:'F2'}),
+  studio('Dupliquer','duplicate',{key:'Ctrl+D',enabled:hasSelection}),
+  studio('Supprimer','delete',{key:'Suppr',enabled:hasSelection}),
+  sep,
+  action('Sélectionner les enfants',selectChildren,hasChildren),
+  action('Cadrer la sélection',frameEditorSelection,hasSelection,{key:'F'}),
+  sep,
+  ...pickCreate(['Créer un objet vide','Créer un objet vide enfant']),
+  sep,
+  ...pickCreate(['3D Object','2D Object','Effects','Light','Audio','Video','UI','Caméra']),
+  sep,
+  action('Ajouter un composant…',()=>openComponentBrowser(),()=>hasSelection()&&state.selected.length===1&&!!document.querySelector('#objectComponentBrowser>summary')),
+  action('Rendre parent',makeParent,()=>hasSelection()&&state.selected.length>1),
+  action('Retirer le parent',clearParent,canClearParent)
+ ];
+}
+function installHierarchyContextMenu(){
+ window.addEventListener('contextmenu',event=>{
+  const tree=event.target.closest?.('#objects');
+  if(!tree||state.playing||document.body.classList.contains('hub-open'))return;
+  if(event.target.closest('input,textarea,select,[contenteditable="true"]'))return;
+  event.preventDefault();event.stopImmediatePropagation();
+  const row=event.target.closest('[data-object-id]'),id=row?Number(row.dataset.objectId):null;
+  if(id!=null&&!state.selected.includes(id)){state.selected=[id];notify()}
+  if(id==null&&state.selected.length){state.selected=[];notify()}
+  openUnityContextMenu(event.clientX,event.clientY,hierarchyContextItems(),'Hiérarchie');
+ },true);
+ document.addEventListener('pointerdown',event=>{if(contextHost&&!contextHost.contains(event.target))closeContextMenu()},true);
+ for(const type of ['blur','resize'])window.addEventListener(type,closeContextMenu);
+ document.addEventListener('wheel',event=>{if(contextHost&&!contextHost.contains(event.target))closeContextMenu()},{capture:true,passive:true});
+}
+
 function keyboard(event){
- const host=hosts().find(d=>d.open);if(!host)return;
+ const host=contextHost||hosts().find(d=>d.open);if(!host)return;
  const active=document.activeElement;
- const panel=active?.closest?.('.unity-menu')||host.querySelector(':scope>.unity-menu');
+ const panel=(host.contains(active)&&active.closest('.unity-menu'))||host.querySelector(':scope>.unity-menu');
  if(active?.tagName==='SUMMARY'&&!['ArrowDown','ArrowUp','ArrowLeft','ArrowRight','Escape'].includes(event.key))return;
  if(!panel)return;
  const rows=[...panel.querySelectorAll(':scope>.unity-menu-item,:scope>.unity-menu-branch>.unity-menu-item')];
  const index=rows.indexOf(active);
  const move=step=>{if(!rows.length)return;const next=index<0?rows[step<0?rows.length-1:0]:rows[(index+step+rows.length)%rows.length];hideSubsIn(panel);next.focus({preventScroll:true})};
- const top=barHosts(),position=top.indexOf(host);
+ const top=barHosts(),position=host===contextHost?-1:top.indexOf(host);
  const switchTop=step=>{const next=top[(position+step+top.length)%top.length];host.open=false;next.open=true;requestAnimationFrame(()=>next.querySelector(':scope>.unity-menu .unity-menu-item')?.focus({preventScroll:true}))};
  switch(event.key){
   case 'ArrowDown':event.preventDefault();move(1);break;
   case 'ArrowUp':event.preventDefault();move(-1);break;
   case 'ArrowRight':event.preventDefault();if(active?.classList.contains('has-submenu'))showSub(active.parentElement,true);else if(position>=0)switchTop(1);break;
   case 'ArrowLeft':event.preventDefault();if(panel.classList.contains('unity-submenu')){const branch=panel.parentElement;hideSubsIn(branch.parentElement);branch.firstElementChild.focus({preventScroll:true})}else if(position>=0)switchTop(-1);break;
-  case 'Escape':event.preventDefault();event.stopPropagation();host.open=false;host.querySelector('summary')?.focus();break;
+  case 'Escape':event.preventDefault();event.stopPropagation();if(host===contextHost){closeContextMenu();break}host.open=false;host.querySelector('summary')?.focus();break;
   case 'Enter':case ' ':if(active?.classList.contains('unity-menu-item')){event.preventDefault();active.click()}break;
   case 'Home':case 'End':event.preventDefault();rows[event.key==='Home'?0:rows.length-1]?.focus({preventScroll:true});break;
   default:return;
@@ -475,6 +546,7 @@ export function initUnityMenubar(){
   if(!host.open&&barHosts().some(d=>d.open))host.open=true;
  });
  document.addEventListener('keydown',keyboard,true);
+ installHierarchyContextMenu();
  document.addEventListener('keydown',shortcuts);
 }
 

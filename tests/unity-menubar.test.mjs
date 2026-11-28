@@ -42,3 +42,12 @@ test('ordering observer cannot loop and the CSS adds no !important',()=>{
  assert.doesNotMatch(css,/!\s*important/);
  assert.match(css,/prefers-reduced-motion/);
 });
+
+test('Hierarchy right-click opens the Unity context menu with real commands',()=>{
+ assert.match(js,/export function openUnityContextMenu/);
+ assert.match(js,/closest\?\.\('#objects'\)/);
+ for(const entry of ['Couper','Coller comme enfant','Sélectionner les enfants','Renommer'])assert.ok(js.includes("'"+entry+"'"),entry);
+ assert.match(js,/deleteSelected\(\)/);
+ // Only the Hierarchy is taken over; the Scene view keeps its placement menu.
+ assert.doesNotMatch(js,/closest\?\.\('#viewport'\)/);
+});

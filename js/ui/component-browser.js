@@ -32,9 +32,9 @@ const unityCategories=Object.freeze({
  Mesh:[],
  Tilemap:['tilemap2d'],
  Navigation:['ai','navigationAgent','tacticalUnit','data-FollowActor','data-TacticalSquad'],
- 'Physics 2D':['collider2d','rigidbody2d','joint2d','effector2d','constantForce2d'],
+ 'Physics 2D':['collider2d','rigidbody2d','joint2d','effector2d','constantForce2d','edgeCollider2d','polygonCollider2d','platformEffector2d','surfaceEffector2d','pointEffector2d','buoyancyEffector2d','fixedJoint2d','hingeJoint2d','sliderJoint2d','targetJoint2d','frictionJoint2d','relativeJoint2d','wheelJoint2d'],
  Physics:['collider3d','rigidbody3d','joint3d','grab3d','constantForce','data-Rigidbody'],
- Rendering:['light','sceneCamera3d','camera2d','environmentProbe3d','spriteRenderer2d'],
+ Rendering:['light','sceneCamera3d','camera2d','environmentProbe3d','spriteRenderer2d','sortingGroup','spriteMask'],
  Vehicles:['data-VehicleController','vehicleController','groundVehiclePhysics','aircraftPhysics','aircraftSystems','aircraftLandingGear'],
  Scripts:['webScripts','warScripts'],
  Gameplay:['animalController','stats','inventory','adventureInteractable','superhero','rpgProgression','horrorHideConfig','horrorFearConfig','data-Weapon','data-Damageable','data-Health','data-Projectile','data-Team','data-Score','data-Respawn','data-DeathmatchRules','data-SpawnPoint','data-AmmoPickup','data-HealthPickup','data-KillZone','data-ObjectiveZone','data-Roleplay','data-RacingRules','data-SimulationEconomy','data-RpgProgression','data-FourXEmpire']

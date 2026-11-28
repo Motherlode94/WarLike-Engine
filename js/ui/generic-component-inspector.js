@@ -60,10 +60,14 @@ export function renderGenericComponents(root,entity){
   card.dataset.componentTitle=definition.name;
   const summary=text('summary',definition.name);
   const body=document.createElement('div');body.className='component-content';
-  const fields=commonInspectorFields([entity[definition.id]]);
+  // Fields added to a component later appear on older data too; nothing is
+  // written until the user edits one (WL-COMPAT-001).
+  let defaults={};try{defaults=definition.create?.()||{}}catch{}
+  const data=entity[definition.id],view=defaults&&typeof defaults==='object'&&!Array.isArray(defaults)?{...defaults,...data}:data;
+  const fields=commonInspectorFields([view]);
   for(const path of fields){
    if(definition.id==='inputActions'&&path[0]==='customActions')continue;
-   const value=inspectValue(entity[definition.id],path);
+   const value=inspectValue(view,path),missing=path.length===1&&!Object.hasOwn(data,path[0]);
    if(!['boolean','string','number'].includes(typeof value))continue;
    const row=document.createElement('div');row.className='property-row';
    const name=text('label',definition.fieldLabels?.[path.join('.')]||(definition.id==='inputActions'?inputLabels[path[0]]:null)||path.join(' · '));
@@ -83,7 +87,8 @@ export function renderGenericComponents(root,entity){
     try{
      const next=typeof value==='boolean'?input.checked:
        typeof value==='number'?inspectorNumber(input.value):input.value;
-     if(!setInspectorValue([entity[definition.id]],path,next))throw Error('Propriété non modifiable');
+     if(missing&&typeof next===typeof value)entity[definition.id][path[0]]=next;
+     else if(!setInspectorValue([entity[definition.id]],path,next))throw Error('Propriété non modifiable');
      record('Inspector : '+definition.name+' · '+path.join('.'));notify();
     }catch(error){if(input.setCustomValidity){input.setCustomValidity(error.message);input.reportValidity?.()}}
    };

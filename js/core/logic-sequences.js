@@ -15,7 +15,7 @@ import {heroCenter} from './hero-movement.js';
 import {interactSimulationNode,damageSimulationNode} from './simulation-nodes.js';
 import {orderRtsMove,orderRtsGroup} from './rts-orders.js';
 import {gameProject,safeKey} from './game-project.js';
-import {gameSession,resetGameSession,openGameDialogue,chooseGameDialogue,gameIsRunning,setGamePhase,setObjective,advanceObjective,completeObjective,startTimer,tickGameSession,saveGameSlot,queueLoadGame,hasGameSlot,captureGameSave,queueScene,applySessionChange} from './game-session.js';
+import {gameSession,resetGameSession,openGameDialogue,chooseGameDialogue,gameIsRunning,setGamePhase,setObjective,advanceObjective,completeObjective,startTimer,tickGameSession,saveGameSlot,queueLoadGame,hasGameSlot,captureGameSave,queueCheckpointRestore,queueScene,applySessionChange} from './game-session.js';
 import {vehicleComponents,repairVehicle,refuelVehicle,setVehicleEngine,canDriveVehicle,setVehicleGear} from './vehicle-components.js';
 import {fireVehicleWeapon} from './vehicle-weapons-3d.js';
 import {recordEngineEvent} from './engine-diagnostics.js';
@@ -278,7 +278,7 @@ function execute(job,ctx,actionsLeft){
   case 'stopTimer':delete gameSession.timers[key];break;
   case 'saveGame':saveGameSlot({...ctx,globals:rt.globals,fired:rt.fired},a.key?key:'quick');emitSequenceSignal('game:saved');break;
   case 'loadGame':queueLoadGame(ctx,a.key?key:'quick');return count;
-  case 'restoreCheckpoint':if(!gameSession.checkpoint)throw Error('Aucun checkpoint actif');gameSession.pending={kind:'restore',data:structuredClone(gameSession.checkpoint)};return count;
+  case 'restoreCheckpoint':queueCheckpointRestore();return count;
   case 'loadScene':queueScene(String(val||key),a);return count;
   case 'winGame':setGamePhase('won',String(val||'Victoire !'));return count;
   case 'loseGame':setGamePhase('lost',String(val||'Partie terminée'));return count;

@@ -3,7 +3,7 @@ import {lanState,lanCommands,isLanGuest} from '../../core/lan-state.js';
 import {playSound,unlockAudio} from '../../core/audio.js';
 import {state} from '../../core/state.js';
 import {gameProject} from '../../core/game-project.js';
-import {gameSession,gameIsRunning,setGamePhase,saveGameSlot,queueLoadGame,hasGameSlot} from '../../core/game-session.js';
+import {gameSession,gameIsRunning,setGamePhase,saveGameSlot,queueLoadGame,queueCheckpointRestore,hasGameSlot} from '../../core/game-session.js';
 import {sequenceRuntime,chooseSequenceDialogue} from '../../core/logic-sequences.js';
 import {togglePlay} from '../../core/play-session.js';
 import {element} from '../dom.js';
@@ -42,6 +42,7 @@ export function initGameFlowUi(){
    if(isLanGuest()){menu.append(element('p','','La pause et la fin de partie sont gérées par l’hôte.'));action(menu,'Quitter le salon',()=>document.dispatchEvent(new Event('warlike:lan-leave')),'bp-primary')}
    else if(phase==='paused'){action(menu,'Reprendre la partie',()=>setGamePhase('playing'),'bp-primary');action(menu,'Sauvegarder',()=>saveGameSlot(context(),isLife?'life':'quick'),'bp-secondary')}
    else action(menu,phase==='menu'?'Jouer':'Recommencer',start,'bp-primary');
+   if(active&&!isLanGuest()&&['paused','lost'].includes(phase)&&gameSession.checkpoint)action(menu,'Reprendre au checkpoint',()=>{queueCheckpointRestore();state.keys.clear();state.keyPresses?.clear();setGamePhase('playing')},'bp-secondary');
    if(!isLanGuest()){const load=action(menu,'Continuer la sauvegarde',()=>{if(!state.playing)start();queueLoadGame(context(),isLife?'life':'quick');setGamePhase('playing')},'bp-secondary');load.disabled=!hasGameSlot(context(),isLife?'life':'quick');}
    if(!active&&build&&!isLife)action(menu,'Coop locale · Héberger / Rejoindre',()=>document.dispatchEvent(new Event('warlike:lan-open')),'bp-secondary');
    if(active&&!isLanGuest())action(menu,build?'Retour au menu':'Retour à l’éditeur',()=>togglePlay(),'bp-text-button');
@@ -63,7 +64,7 @@ export function initGameFlowUi(){
   if(event.key==='Escape'&&!isLanGuest()&&['playing','paused'].includes(gameSession.phase)){event.preventDefault();document.exitPointerLock?.();setGamePhase(gameSession.phase==='paused'?'playing':'paused');state.keys.clear();signature=''}
  });
  const frame=now=>{requestAnimationFrame(frame);if(now-last<100)return;last=now;
-  const next=JSON.stringify([state.playing,gameSession.phase,pendingDialogue,lanState.peerId,gameSession.notice,gameSession.dialogue,gameSession.objectives,Object.entries(gameSession.timers).map(([id,t])=>[id,Math.ceil(t.remaining)]),gameProject.title,gameProject.uiSkin]);if(next!==signature){signature=next;draw()}
+  const next=JSON.stringify([state.playing,gameSession.phase,!!gameSession.checkpoint,pendingDialogue,lanState.peerId,gameSession.notice,gameSession.dialogue,gameSession.objectives,Object.entries(gameSession.timers).map(([id,t])=>[id,Math.ceil(t.remaining)]),gameProject.title,gameProject.uiSkin]);if(next!==signature){signature=next;draw()}
  };
  requestAnimationFrame(frame);
 }

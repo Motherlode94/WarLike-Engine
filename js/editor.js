@@ -368,7 +368,7 @@ document.addEventListener('pointerdown',event=>{if(quickCreate?.open&&!quickCrea
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&quickCreate?.open)quickCreate.open=false});
 document.getElementById('quickCreateObject')?.addEventListener('click',()=>addEntity('object'));
 document.getElementById('quickCreateCharacter')?.addEventListener('click',()=>addEntity('character'));
-window.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='d'&&!isTypingTarget(document.activeElement)){e.preventDefault();duplicateSelected()}});
+window.addEventListener('keydown',e=>{if(!e.defaultPrevented&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='d'&&!isTypingTarget(document.activeElement)){e.preventDefault();duplicateSelected()}});
 
 document.getElementById('menuOpenBlueprint')?.addEventListener('click',()=>{
  document.getElementById('openBlueprint')?.click();

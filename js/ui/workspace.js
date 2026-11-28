@@ -27,7 +27,7 @@ import {placeEntityOnSurface3d} from '../core/scene-graph-v2.js';
 import {toolsState} from '../core/view-options.js';
 export {toolsState};
 const $=s=>document.querySelector(s);
-export function setTool(id){if(!['hand','move','rotate','scale','rect'].includes(id))return;toolsState.tool=id;document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===id));$('#toolStatus').textContent=id[0].toUpperCase()+id.slice(1)+' tool';log('Outil : '+id)}
+export function setTool(id){if(!['hand','move','rotate','scale','rect','transform'].includes(id))return;toolsState.tool=id;document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===id));$('#toolStatus').textContent=id[0].toUpperCase()+id.slice(1)+' tool';log('Outil : '+id)}
 let lines=[];
 export function log(message,level='info'){lines.push({message,time:new Date().toLocaleTimeString(),level});if(lines.length>160)lines.shift();drawLogs()}
 function drawLogs(){const root=$('#consoleEntries');if(!root)return;root.replaceChildren();const filters={info:$('#showInfo')?.checked,warn:$('#showWarn')?.checked,error:$('#showError')?.checked};for(const entry of lines.filter(x=>filters[x.level])){const div=document.createElement('div');div.className='console-line '+entry.level;div.textContent='['+entry.time+'] '+entry.message;root.append(div)}$('#consoleCount').textContent=lines.filter(x=>x.level==='error').length||lines.length}
@@ -452,5 +452,5 @@ canvas3d.addEventListener('drop',async e=>{
   log('Prefab 3D déposé : '+id);
  }catch(error){if(epoch===pendingAssetDrop){if(status)status.textContent='Placement refusé : '+error.message;log('Placement impossible : '+error.message,'error')}}
 });
-window.addEventListener('keydown',e=>{if(e.defaultPrevented||view3d.drag?.nav==='look')return;if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)||e.ctrlKey||e.metaKey||state.playing)return;const map={q:'hand',w:'move',e:'rotate',r:'scale',t:'rect'};if(map[e.key.toLowerCase()])setTool(map[e.key.toLowerCase()])});
+window.addEventListener('keydown',e=>{if(e.defaultPrevented||view3d.drag?.nav==='look')return;if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)||e.ctrlKey||e.metaKey||state.playing)return;const map={q:'hand',w:'move',e:'rotate',r:'scale',t:'rect',y:'transform'};if(map[e.key.toLowerCase()])setTool(map[e.key.toLowerCase()])});
 log('WarLike Engine editor démarré');}

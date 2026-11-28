@@ -107,7 +107,8 @@ export async function importScene(file){if(state.playing)throw Error('Arrêter P
 
 export function duplicateSelected(){
  if(state.playing||!state.selected.length)return;
- const result=duplicateEntitySubtrees(state.entities,state.selected,state.nextId);
+ // Unity duplicates in place; the copy is selected so it can be moved.
+ const result=duplicateEntitySubtrees(state.entities,state.selected,state.nextId,{offset:0});
  if(!result.selected.length)return;
  state.entities=result.entities;state.selected=result.selected;state.nextId=result.nextId;
  record('Dupliquer '+result.selected.length+' objet(s) avec leurs enfants');

@@ -178,16 +178,24 @@ export function deleteEntitySubtrees(entities,ids){
  for(const id of ids)for(const child of descendants(entities,id))removed.add(child);
  return {entities:entities.filter(o=>!removed.has(o.id)),removed};
 }
+// Unity naming for duplicates: "Cube" -> "Cube (1)", "Cube (1)" -> "Cube (2)",
+// always the next number not already used by an object of the same base name.
+export function unityDuplicateName(name,taken){
+ const base=String(name??'GameObject').replace(/\s\(\d+\)$/,'');
+ let n=1;while(taken.has(base+' ('+n+')'))n++;
+ return base+' ('+n+')';
+}
 export function duplicateEntitySubtrees(entities,ids,nextId,{offset=24}={}){
  const byId=new Map(entities.map(o=>[o.id,o]));
  const roots=ids.filter(id=>byId.has(id)&&!ids.some(parent=>parent!==id&&descendants(entities,parent).has(id)));
  const all=new Set();for(const id of roots)for(const child of descendants(entities,id))all.add(child);
- const idMap=new Map();let serial=nextId;
+ const idMap=new Map();let serial=nextId;const taken=new Set(entities.map(o=>o.name));
  for(const o of entities)if(all.has(o.id))idMap.set(o.id,serial++);
  const copies=entities.filter(o=>all.has(o.id)).map(o=>{
   const clone=structuredClone(o);
   clone.id=idMap.get(o.id);
-  clone.name=o.name+' Copy';
+  // Roots get Unity's numbered name; children keep their names, like Unity.
+  if(roots.includes(o.id)){clone.name=unityDuplicateName(o.name,taken);taken.add(clone.name)}
   clone.parentId=idMap.get(o.parentId)??(o.parentId??null);
   if(roots.includes(o.id)){if(Number.isFinite(clone.x))clone.x+=offset;if(Number.isFinite(clone.y))clone.y+=offset;}
   return clone;

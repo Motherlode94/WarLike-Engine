@@ -2,6 +2,7 @@
 // All scene objects use the existing serialized entity format and Undo/Redo.
 import {state,notify} from './state.js';
 import {record} from './history.js';
+import {unityDuplicateName} from './scene-graph-v2.js';
 import {workspace} from './workspaces.js';
 import {prefab3d} from '../assets/catalog-3d.js';
 import {defaultUiCanvas,defaultUiRect,defaultUiElement} from './ui-canvas-layout.js';
@@ -21,8 +22,20 @@ export const sceneCreateItems=[
  {group:'Outils',items:[['blueprint','Ouvrir WarNode / Blueprint']]}
 ];
 // Default names for new objects, as Unity names them (existing objects untouched).
-const displayNames={cube:'Cube',sphere:'Sphere',cylinder:'Cylinder',cone:'Cone',ramp:'Ramp','ui-panel':'Panel','ui-text':'Text','ui-button':'Button',trigger:'Trigger'};
+const displayNames={plane:'Plane',cube:'Cube',sphere:'Sphere',cylinder:'Cylinder',cone:'Cone',ramp:'Ramp','ui-panel':'Panel','ui-text':'Text','ui-button':'Button',trigger:'Trigger'};
 const primitiveIds={cube:'primitive-cube',sphere:'primitive-sphere',cylinder:'primitive-cylinder',cone:'primitive-cone',plane:'primitive-platform',ramp:'primitive-ramp'};
+// Unity creates new GameObjects at the Scene view pivot. The editor UI
+// registers how to read it (3D orbit target or 2D view centre); without a
+// provider (tests, exported games) the historical positions are kept.
+let creationPivot=null;
+export function setCreationPivot(provider){creationPivot=typeof provider==='function'?provider:null}
+const pivotKinds=new Set(['plane','empty','character','cube','sphere','cylinder','cone','ramp','rigidbody-cube','trigger','point-light','spot-light','audio-source','sprite-2d','platform-2d','trigger-2d','physics-2d','canvas','camera']);
+export function placeAtCreationPivot(o){
+ let p=null;try{p=creationPivot?.()}catch{p=null}
+ if(!p||!Number.isFinite(p.x)||!Number.isFinite(p.y)||!o)return false;
+ const depth=workspace.mode==='3d'?(o.depth3d||o.h||0):(o.h||0);
+ o.x=Math.round(p.x-(o.w||0)/2);o.y=Math.round(p.y-depth/2);return true;
+}
 export function createSceneItem(kind,{openBlueprint=()=>{}}={}){
  if(kind==='blueprint'){openBlueprint();return true;}
  if(state.playing)return false;
@@ -33,7 +46,7 @@ export function createSceneItem(kind,{openBlueprint=()=>{}}={}){
  if(primitiveIds[kind]){
   o=prefab3d(primitiveIds[kind],id,120+(id%10)*25,120+(id%7)*25);
   if(!o){state.nextId--;return false;}
-  Object.assign(o,{name:kind==='plane'?'Sol '+id:(displayNames[kind]||kind)+' '+id,w:kind==='plane'?640:64,h:kind==='plane'?16:64,depth3d:kind==='plane'?640:64,collision3d:true,solid3d:true});
+  Object.assign(o,{name:(displayNames[kind]||kind)+' '+id,w:kind==='plane'?640:64,h:kind==='plane'?16:64,depth3d:kind==='plane'?640:64,collision3d:true,solid3d:true});
  }else{
   o={id,name:kind+' '+id,type:'object',x:120+(id%10)*25,y:120+(id%7)*25,w:64,h:64,depth3d:64,elevation3d:0,color:'#8195ef',visible:true};
   if(kind==='tilemap-2d'){const tilemap2d=defaultTilemap2d();Object.assign(o,{name:'Tilemap 2D '+id,type:'tilemap',x:0,y:0,w:tilemap2d.columns*tilemap2d.tileSize,h:tilemap2d.rows*tilemap2d.tileSize,solid2d:false,collision3d:false,tilemap2d})}
@@ -62,5 +75,12 @@ export function createSceneItem(kind,{openBlueprint=()=>{}}={}){
   if(p)o={...p,name:'Rigidbody Cube '+id,w:64,h:64,depth3d:64,collision3d:true,solid3d:true,rigidbody3d:{enabled:true,mass:1,gravityScale:1}};
   else Object.assign(o,{name:'Rigidbody Object '+id,rigidbody2d:{enabled:true}});
  }
+ if(pivotKinds.has(kind))placeAtCreationPivot(o);
+ // Unity: the plane primitive is 10 m wide at Scale 1.
+ if(kind==='plane')o.scaleBase={w:o.w,h:o.h,depth3d:o.depth3d};
+ // Unity names new objects without an index ("Cube"), then "Cube (1)", "Cube (2)"…
+ const plain=String(o.name).replace(new RegExp(' '+id+'$'),'');
+ const taken=new Set(state.entities.map(e=>e.name));
+ o.name=taken.has(plain)?unityDuplicateName(plain,taken):plain;
  state.entities.push(o);state.selected=[id];record('Créer '+o.name);notify();return true;
 }

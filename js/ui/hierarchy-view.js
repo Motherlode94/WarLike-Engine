@@ -100,7 +100,8 @@ export function renderSceneHierarchy(){
   button.type='button';button.title=object.name;button.append(objectIcon(object),el('span','hierarchy-object-name',object.name));
   button.onclick=event=>{state.selected=event.shiftKey||event.ctrlKey||event.metaKey?(state.selected.includes(object.id)?state.selected.filter(id=>id!==object.id):[...state.selected,object.id]):[object.id];notify()};
   button.setAttribute('aria-label','Sélectionner '+object.name);
-  button.ondblclick=()=>{if(workspace.mode==='3d')document.getElementById('view3dFocus')?.click();else document.getElementById('resetView')?.click()};
+  // Unity: double-click frames the object in the Scene view (2D and 3D).
+  button.ondblclick=()=>{state.selected=[object.id];notify();document.dispatchEvent(new CustomEvent('warlike:frame-selection'))};
   button.onkeydown=event=>{if(event.key==='F2'){event.preventDefault();const field=document.querySelector('.inspector-object-name');field?.focus();field?.select()}};
   button.draggable=!state.playing;
   button.addEventListener('dragstart',event=>{event.dataTransfer.setData('application/x-warlike-object',String(object.id));event.dataTransfer.effectAllowed='move'});

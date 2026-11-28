@@ -17,6 +17,7 @@ export function frameEditorSelection(){
 }
 export function initDesktopInteractions(){
  if(globalThis.__WARLIKE_BUILD__||document.body.dataset.desktopInteractions)return;document.body.dataset.desktopInteractions='true';document.body.classList.add('warlike-desktop');
+ document.addEventListener('warlike:frame-selection',()=>frameEditorSelection());
  for(const id of ['canvas','canvas3d']){const c=document.getElementById(id);c.tabIndex=0;c.setAttribute('aria-keyshortcuts','F Q W E R T');c.addEventListener('pointerdown',()=>c.focus({preventScroll:true}))}
  const menu=document.createElement('div');menu.id='warlikeDesktopMenu';menu.className='desktop-context-menu';menu.hidden=true;menu.setAttribute('role','menu');document.body.append(menu);
  let anchor=null,right=null,lastRight=null,pan=null;
@@ -60,7 +61,7 @@ export function initDesktopInteractions(){
   if(document.body.classList.contains('hub-open')||document.querySelector('#blueprintDialog:not([hidden])'))return;
   const key=event.key.toLowerCase();if((event.ctrlKey||event.metaKey)&&key==='s'){event.preventDefault();if(state.playing)return;if(document.activeElement?.id==='csharpScriptSource')document.getElementById('csharpScriptSave')?.click();else document.activeElement?.blur();document.getElementById(event.shiftKey?'save':'hubSave')?.click();return}
   if(isTypingTarget(event.target)||isTypingTarget(document.activeElement))return;
-  if((event.ctrlKey||event.metaKey)&&key==='p'){event.preventDefault();document.getElementById('play').click();return}
+  if((event.ctrlKey||event.metaKey)&&!event.shiftKey&&!event.altKey&&key==='p'){event.preventDefault();document.getElementById('play').click();return}
   if(key==='f'&&!event.ctrlKey&&!event.metaKey&&!event.altKey&&!state.playing&&!view3d.drag){event.preventDefault();frameEditorSelection()}
  });
  document.addEventListener('wheel',event=>{if(event.ctrlKey){event.preventDefault();event.stopPropagation();if(document.body.classList.contains('hub-open'))return;const scale=document.getElementById('editorScale');scale.value=String(Math.max(75,Math.min(140,Number(scale.value)+(event.deltaY<0?5:-5))));scale.dispatchEvent(new Event('input'))}},{capture:true,passive:false});

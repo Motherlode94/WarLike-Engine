@@ -6,7 +6,8 @@ import {state,notify} from '../core/state.js';
 import {record} from '../core/history.js';
 import {workspace} from '../core/workspaces.js';
 import {reparentSelected,deleteSelected} from '../core/scene.js';
-import {createSceneItem} from '../core/editor-create-catalog.js';
+import {createSceneItem,setCreationPivot,placeAtCreationPivot} from '../core/editor-create-catalog.js';
+import {view3d} from '../core/viewport-3d.js';
 import {componentChoices,addObjectComponent,hasObjectComponent} from '../core/component-definitions.js';
 import {componentMenuPath} from './component-menu-tree.js';
 import {unityComponentCategory,unityComponentCategories,openComponentBrowser} from './component-browser.js';
@@ -51,11 +52,14 @@ function componentObject(label,componentId,name){
  }};
 }
 
+const depthOf=o=>workspace.mode==='3d'?(o.depth3d||o.h||0):(o.h||0);
+// Unity places a new child at its parent's position (local origin).
+function centerOn(o,parent){o.x=parent.x+(parent.w||0)/2-(o.w||0)/2;o.y=parent.y+depthOf(parent)/2-depthOf(o)/2;if(workspace.mode==='3d'&&Number.isFinite(parent.elevation3d))o.elevation3d=parent.elevation3d}
 function createEmptyChild(){
  const parent=selection()[0];
  if(!createSceneItem('empty'))return;
  const child=state.entities.at(-1);
- if(parent&&child){try{reparentSelected(child.id,parent.id);state.selected=[child.id];notify()}catch(error){notice(error.message)}}
+ if(parent&&child){try{centerOn(child,parent);reparentSelected(child.id,parent.id);state.selected=[child.id];notify()}catch(error){notice(error.message)}}
 }
 function makeParent(){
  const [parent,...children]=selection();
@@ -66,6 +70,12 @@ function clearParent(){
  try{for(const object of selection())if(object.parentId!=null)reparentSelected(object.id,null);notify()}catch(error){notice(error.message)}
 }
 const canClearParent=()=>hasSelection()&&selection().some(o=>o.parentId!=null);
+// Scene view pivot in entity pixels: 3D orbit target, or the 2D view centre.
+function sceneViewPivot(){
+ if(workspace.mode==='3d'){const t=view3d?.target;return Array.isArray(t)&&t.every(Number.isFinite)?{x:t[0]*64,y:t[2]*64}:null}
+ const canvas=byId('canvas'),c=state.camera;if(!canvas||!c?.zoom)return null;
+ return {x:(canvas.clientWidth/2-c.x)/c.zoom,y:(canvas.clientHeight/2-c.y)/c.zoom};
+}
 function selectAll(){if(state.playing)return;state.selected=state.entities.map(o=>o.id);notify()}
 function deselectAll(){state.selected=[];notify()}
 function renameSelected(){
@@ -148,8 +158,8 @@ function menuSpec(){
    action('Désélectionner tout',deselectAll,()=>state.selected.length>0),
    sep,
    proxy('Play','#play',{key:'Ctrl+P',checked:()=>state.playing}),
-   proxy('Pause','#editorPause'),
-   proxy('Step','#editorStep'),
+   proxy('Pause','#editorPause',{key:'Ctrl+Shift+P',checked:()=>byId('editorPause')?.getAttribute('aria-pressed')==='true'}),
+   proxy('Step','#editorStep',{key:'Ctrl+Alt+P'}),
    sep,
    action('Préférences…',()=>{const a=byId('editorAppearance');if(a){a.open=true;a.querySelector('summary')?.focus()}},()=>!!byId('editorAppearance'))
   ],
@@ -178,7 +188,7 @@ function menuSpec(){
    {...createItem('Créer un objet vide','empty'),key:'Ctrl+Shift+N',claims:['[data-studio-action="object"]','#quickCreateObject']},
    action('Créer un objet vide enfant',createEmptyChild,hasSelection,{key:'Alt+Shift+N'}),
    {...createItem('Personnage','character'),claims:['[data-studio-action="character"]','#quickCreateCharacter']},
-   studio('Hotspot interactif','hotspot',{enabled:editing}),
+   studio('Hotspot interactif','hotspot',{enabled:editing,run:()=>{const before=state.nextId;document.querySelector('[data-studio-action="hotspot"]')?.click();const o=state.entities.find(e=>e.id>=before&&state.selected.includes(e.id));if(o&&placeAtCreationPivot(o)){record('Placer '+o.name);notify()}}}),
    sep,
    sub('3D Object',[
     createItem('Cube','cube','3d'),createItem('Sphère','sphere','3d'),createItem('Cylindre','cylinder','3d'),
@@ -226,8 +236,8 @@ function menuSpec(){
   'Component':componentMenuItems(),
   'Game':[
    proxy('Play / Stop','#play',{key:'Ctrl+P',checked:()=>state.playing,claims:['#play','[data-studio-action="play"]']}),
-   proxy('Pause','#editorPause'),
-   proxy('Step','#editorStep'),
+   proxy('Pause','#editorPause',{key:'Ctrl+Shift+P',checked:()=>byId('editorPause')?.getAttribute('aria-pressed')==='true'}),
+   proxy('Step','#editorStep',{key:'Ctrl+Alt+P'}),
    sep,
    proxy('Vue Jeu','#gameTab'),
    proxy('Multijoueur local · Coop privée','#openLanPanel'),
@@ -434,8 +444,21 @@ function selectChildren(){
 }
 const hasChildren=()=>hasSelection()&&state.entities.some(o=>o.parentId!=null&&state.selected.includes(o.parentId));
 function hierarchyContextItems(){
- const create=menuSpec().GameObject;
- const pickCreate=labels=>labels.map(l=>create.find(i=>i.label===l)).filter(Boolean);
+ const create=menuSpec().GameObject,parent=state.selected.length===1?selection()[0]:null;
+ // Unity: creating from a GameObject's context menu makes the new object its
+ // child, placed at the parent's position.
+ const asChild=item=>{
+  if(!parent||item.separator)return item;
+  if(item.items)return {...item,items:item.items.map(asChild)};
+  if(!item.run)return item;
+  return {...item,run:()=>{
+   const before=new Set(state.entities.map(o=>o.id));item.run();
+   const made=state.entities.filter(o=>!before.has(o.id)&&o.parentId==null);
+   if(!made.length||!state.entities.includes(parent))return;
+   try{for(const o of made){centerOn(o,parent);reparentSelected(o.id,parent.id)}state.selected=made.map(o=>o.id);notify()}catch(error){notice(error.message)}
+  }};
+ };
+ const pickCreate=labels=>labels.map(l=>create.find(i=>i.label===l)).filter(Boolean).map(asChild);
  return [
   action('Couper',cutSelected,hasSelection,{key:'Ctrl+X'}),
   action('Copier',copySelectedObjects,hasSelection,{key:'Ctrl+C'}),
@@ -542,7 +565,10 @@ function keyboard(event){
 function shortcuts(event){
  const typing=event.target.closest?.('input,textarea,select,[contenteditable="true"]');
  if(typing||document.body.classList.contains('hub-open')||document.querySelector('#blueprintDialog:not([hidden])'))return;
+ if(event.defaultPrevented)return;
  const ctrl=event.ctrlKey||event.metaKey,key=event.key.toLowerCase();
+ // Unity: Ctrl+Shift+P pause, Ctrl+Alt+P step (Play stays Ctrl+P).
+ if(ctrl&&key==='p'&&(event.shiftKey||event.altKey)){event.preventDefault();byId(event.altKey?'editorStep':'editorPause')?.click();return}
  if(ctrl&&event.shiftKey&&key==='n'){event.preventDefault();if(editing())createSceneItem('empty');return}
  if(event.altKey&&event.shiftKey&&!ctrl&&key==='n'){event.preventDefault();if(hasSelection())createEmptyChild();return}
  if(ctrl&&!event.shiftKey&&key==='a'){event.preventDefault();selectAll();return}
@@ -553,7 +579,8 @@ function shortcuts(event){
 export function initUnityMenubar(){
  const bar=byId('studioMenus');
  if(!bar||bar.dataset.unityMenubar)return;
- bar.dataset.unityMenubar='true';document.body.classList.add('unity-menubar');bar.classList.add('unity-menu-scope');
+ bar.dataset.unityMenubar='true';
+ setCreationPivot(sceneViewPivot);document.body.classList.add('unity-menubar');bar.classList.add('unity-menu-scope');
  // Unity's Hierarchy "+" opens the same GameObject creation menu.
  const adoptHierarchy=()=>{
   const create=document.querySelector('details.unity-hierarchy-create:not(.unity-menu-host)');if(!create)return;

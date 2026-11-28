@@ -1,3 +1,4 @@
+import {defaultsForVehicle} from '../assets/catalog-3d.js';
 import {prefab3d,get3dAsset} from '../assets/catalog-3d.js';
 import {defaultStats,defaultAi} from './gameplay-components.js';
 import {defaultTacticalUnit} from './rts-orders.js';
@@ -24,6 +25,7 @@ export const starterSprites={
 };
 export function starterModel(id,entityId,x,y){
  const modelId=starterModels[id]||id,asset=get3dAsset(modelId),o=prefab3d(modelId,entityId,x,y);
+ if(asset?.category==='Vehicles')Object.assign(o,defaultsForVehicle(id));
  if(asset?.shape==='glb'){
   const size=id.startsWith('character-')?100:id.startsWith('vehicle-')?150:id.startsWith('building-')?170:id.includes('tree-')?180:55;
   const scale=size/Math.max(...asset.normalizedSize);

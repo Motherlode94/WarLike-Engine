@@ -64,7 +64,7 @@ test('selection helper rejects inactive actors and targets',()=>{
 test('player identity survives NPC-first ordering, death and entering a vehicle',()=>{
  const s=scene(),entities=[s.guard,s.foe,s.p];
  assert.equal(findPlayerActor(entities),s.p);s.p.stats.health=0;assert.equal(findPlayerActor(entities),s.p);
- s.p._hiddenInVehicle=true;assert.equal(findPlayerActor(entities),s.p);
+ s.p._hiddenInVehicle=true;assert.equal(findPlayerActor(entities),s.p);s.p._modeEliminated=true;assert.equal(findPlayerActor(entities),s.p);
  s.p.enabled=false;assert.notEqual(findPlayerActor(entities),s.p);
 });
 test('NPC-only factions can fight without promoting an AI actor to player',()=>{
@@ -72,7 +72,7 @@ test('NPC-only factions can fight without promoting an AI actor to player',()=>{
  assert.equal(findPlayerActor(entities),null);updateAi(entities,null,.1,{mode:'3d'});
  assert.equal(s.guard.ai.targetId,s.foe.id);assert(s.foe.stats.health<100);
 });
-test('legacy standalone characters and 2D controllers retain their player fallback',()=>{
+test('plain character models stay inert while authored 2D controllers grant player input',()=>{
  const npc={type:'character',ai:defaultAi()},legacy={type:'character'},controlled={type:'object',controller2d:{}};
- assert.equal(findPlayerActor([npc,legacy]),legacy);assert.equal(findPlayerActor([npc,legacy,controlled],{mode:'2d'}),controlled);
+ assert.equal(findPlayerActor([npc,legacy]),null);assert.equal(findPlayerActor([npc,legacy,controlled],{mode:'2d'}),controlled);
 });

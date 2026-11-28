@@ -2,7 +2,7 @@
 import {state} from './state.js';
 import {getAsset} from '../assets/catalog.js';
 import {defaults} from '../assets/buildings.js';
-export const isBuilding=o=>o?.type==='prefab'&&getAsset(o.assetId)?.category==='Buildings';
+export const isBuilding=o=>o?.type==='prefab'&&getAsset(o.assetId)?.category==='Buildings'&&o.buildState!==undefined;
 export const isBuildingSolid=o=>isBuilding(o)&&o.buildCollision!==false&&o.buildState!=='destroyed'&&o.buildState!=='construction';
 export function updateBuildings(dt){
  if(!state.playing)return;

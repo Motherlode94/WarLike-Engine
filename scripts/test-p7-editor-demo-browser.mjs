@@ -1,3 +1,5 @@
+import {captureBrowserFrame} from './capture-browser-frame.mjs';
+import {waitForBrowserCondition} from './browser-condition.mjs';
 // P7 — Verify that the native FPS/TPS scenes are actually loadable from the real
 // Engine UI and preserve editable GameObjects through Play/Stop and project save.
 import assert from 'node:assert/strict';
@@ -43,8 +45,8 @@ try{
     const {state}=await import('/js/core/state.js');
     return state.entities.map(entity=>entity.name);
    });
-   assert.deepEqual(cleanStart,['Main Camera','Terrain','Directional Light'],
-     'New Engine project must start with exactly three native objects');
+   assert.deepEqual(cleanStart,[],
+     'New Engine project must contain no GameObjects');
    assert.equal(await page.locator('#demoSceneBrowser').count(),0,
      'The obsolete demonstration browser must not be mounted');
    // Keep the P5 certification fixtures internal. Production UI no longer
@@ -65,7 +67,7 @@ try{
    assert.equal(actor.cameraRig.mode,mode);
    assert.equal(new Set(original.map(o=>o.id)).size,original.length);
    await page.getByRole('button',{name:'Sélectionner '+actor.name,exact:true}).waitFor();
-   await page.screenshot({path:path.join(output,id+'-editor.png')});
+   await captureBrowserFrame(page,path.join(output,id+'-editor.png'));
    // Actually use Inspector, never replace the authored scene with a fixture.
    await page.getByRole('button',{name:'Sélectionner '+actor.name,exact:true}).click();
    await page.getByRole('textbox',{name:'Nom du GameObject',exact:true}).fill('P7 '+mode+' joueur certifié');
@@ -75,11 +77,11 @@ try{
    assert.equal(edited.find(o=>o.id===actor.id).cameraRig.mode,mode);
    // Play and Stop must not mutate the authored definition.
    await page.locator('#play').click();
-   await page.waitForFunction(async()=>{
+   await waitForBrowserCondition(page,async()=>{
     const {runtimeSession}=await import('/js/core/runtime-session.js');
     return runtimeSession.phase==='ready';
    },null,{timeout:60000});
-   await page.screenshot({path:path.join(output,id+'-play.png')});
+   await captureBrowserFrame(page,path.join(output,id+'-play.png'));
    await page.locator('#play').click();
    assert.deepEqual(await snapshot(),edited,'P7 Play/Stop mutated the authored scene');
    await page.locator('#hubSave').click();
@@ -108,7 +110,7 @@ try{
    report.modes[id]={mode,objects:edited.length,selected:actor.id,editedName:'P7 '+mode+' joueur certifié',saved:true,reopened:true,playStop:true,exportParity:true};
   }catch(error){
    report.errors.push({id,message:error.message,stack:error.stack,errors});
-   await page.screenshot({path:path.join(output,id+'-failure.png')}).catch(()=>{});
+   await captureBrowserFrame(page,path.join(output,id+'-failure.png')).catch(()=>{});
    throw error;
   }finally{await context.close()}
  }

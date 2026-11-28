@@ -16,13 +16,12 @@ export const defaultStats=()=>({maxHealth:100,health:100,maxStamina:100,stamina:
 export const defaultInventory=()=>({capacity:16,items:[],equipment:{weapon:null,armor:null}});
 export const defaultAi=()=>({enabled:true,state:'idle',detection:450,attackRange:65,attackDamage:8,attackCooldown:1.2,speed:75,homeX:null,homeY:null,patrolRadius:130,pathfinding:true,requireLineOfSight:false,fieldOfView:360,memoryDuration:4,searchDuration:2,pathCellSize:48,repathInterval:.75});
 export const defaultController=()=>({walkSpeed:4.2,sprintSpeed:7,jumpForce:5.6,gravity:15,dodgeDistance:1.8,dodgeCooldown:.8,staminaCost:20,stepHeight:.28,coyoteTime:.1,jumpBuffer:.12,slopeLimit:45,slideAngle:50,facingMode:'camera',turnSpeed:0,snapToGround:.2,stepMinWidth:.12,skinWidth:.01,mass:70,pushBodies:true});
-// Explicit player roles outrank legacy character fallbacks regardless of Hierarchy order.
+// Only an authored player role or controller grants player input. A model is appearance.
 // Keep a dead or vehicle-hidden player selected so death/driving cannot transfer control to an NPC.
 export function findPlayerActor(entities,{mode='3d',isCharacter=()=>false}={}){
- const available=entities.filter(o=>o&&o.enabled!==false&&o.sequenceEnabled!==false&&!o._sequenceDestroyed&&!o._modeEliminated);
+ const available=entities.filter(o=>o&&o.enabled!==false&&o.sequenceEnabled!==false&&!o._sequenceDestroyed);
  return available.find(o=>o.playable3d===true)||available.find(o=>o.type==='player')||
-  available.find(o=>!o.ai?.enabled&&(mode==='2d'?o.controller2d:o.controller3d))||
-  available.find(o=>!o.ai?.enabled&&(o.type==='character'||isCharacter(o)))||null;
+  available.find(o=>!o.ai?.enabled&&(mode==='2d'?o.controller2d&&o.controller2d.enabled!==false:o.controller3d&&o.controller3d.enabled!==false))||null;
 }
 export function ensureStats(o){o.stats??={...defaultStats(),maxHealth:Math.max(100,healthOf(o)),health:Math.max(0,healthOf(o))};return o.stats}
 export function ensureAi(o){o.ai={...defaultAi(),...o.ai};return o.ai}

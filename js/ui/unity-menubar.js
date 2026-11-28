@@ -474,6 +474,48 @@ function installHierarchyContextMenu(){
  document.addEventListener('wheel',event=>{if(contextHost&&!contextHost.contains(event.target))closeContextMenu()},{capture:true,passive:true});
 }
 
+// ---- Inspector component menu (Unity "⋮" / right-click on a component) ----
+// Reuses the card's own action buttons in Unity's order.
+const componentOrder=[/^Réinitialiser/,/^Supprimer le composant|^Dépendances/,/^Monter/,/^Descendre/,null,/^Copier/,/^Coller/];
+function componentCardItems(card){
+ const actions=card.querySelector('.unity-component-menu');if(!actions)return [];
+ const buttons=[...actions.querySelectorAll('button')];
+ const used=new Set(),items=[];
+ const toItem=b=>({label:b.textContent.trim(),title:b.title||'',enabled:()=>!b.disabled,run:()=>b.click()});
+ for(const pattern of componentOrder){
+  if(!pattern){items.push(sep);continue}
+  for(const b of buttons)if(!used.has(b)&&pattern.test(b.textContent.trim())){used.add(b);items.push(toItem(b))}
+ }
+ const rest=buttons.filter(b=>!used.has(b)&&b.textContent.trim());
+ if(rest.length)items.push(sep,...rest.map(toItem));
+ return items;
+}
+function openComponentMenu(card,x,y){
+ // Let the card refresh Move Up/Down states, then hide its inline list.
+ const toggle=card.querySelector(':scope>summary .component-menu-toggle'),actions=card.querySelector('.unity-component-menu');
+ if(toggle&&actions?.hidden){toggle.dispatchEvent(new MouseEvent('click',{bubbles:false,cancelable:true}))}
+ if(actions){actions.hidden=true;toggle?.setAttribute('aria-expanded','false');card.classList.remove('component-menu-open')}
+ const items=componentCardItems(card);if(!items.length)return false;
+ openUnityContextMenu(x,y,items,'Composant '+(card.dataset.componentTitle||''));return true;
+}
+function installComponentMenus(){
+ window.addEventListener('click',event=>{
+  const toggle=event.target.closest?.('.inspector-component>summary .component-menu-toggle');if(!toggle||contextLock)return;
+  const card=toggle.closest('.inspector-component');
+  event.preventDefault();event.stopImmediatePropagation();
+  const r=toggle.getBoundingClientRect();
+  contextLock=true;try{openComponentMenu(card,r.left,r.bottom)}finally{contextLock=false}
+ },true);
+ window.addEventListener('contextmenu',event=>{
+  const summary=event.target.closest?.('.inspector-component>summary');
+  if(!summary||document.body.classList.contains('hub-open')||event.target.closest('input,textarea,select'))return;
+  const card=summary.closest('.inspector-component');
+  event.preventDefault();event.stopImmediatePropagation();
+  contextLock=true;try{openComponentMenu(card,event.clientX,event.clientY)}finally{contextLock=false}
+ },true);
+}
+let contextLock=false;
+
 function keyboard(event){
  const host=contextHost||hosts().find(d=>d.open);if(!host)return;
  const active=document.activeElement;
@@ -547,6 +589,7 @@ export function initUnityMenubar(){
  });
  document.addEventListener('keydown',keyboard,true);
  installHierarchyContextMenu();
+ installComponentMenus();
  document.addEventListener('keydown',shortcuts);
 }
 

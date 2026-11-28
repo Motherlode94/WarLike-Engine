@@ -51,3 +51,10 @@ test('Hierarchy right-click opens the Unity context menu with real commands',()=
  // Only the Hierarchy is taken over; the Scene view keeps its placement menu.
  assert.doesNotMatch(js,/closest\?\.\('#viewport'\)/);
 });
+
+test('component ⋮ and right-click menus reuse the card actions in Unity order',()=>{
+ assert.match(js,/function componentCardItems\(card\)/);
+ assert.match(js,/componentOrder=\[\/\^Réinitialiser\//);
+ assert.match(js,/run:\(\)=>b\.click\(\)/);
+ assert.match(js,/\.inspector-component>summary \.component-menu-toggle/);
+});

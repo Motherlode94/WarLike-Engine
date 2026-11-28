@@ -161,6 +161,14 @@ export function createWarlikeOneScene(mode='3d'){
  put(Q+'tv-1','Écran 3D',...beside(D('modeliser'),-7.2),[1.8,1.8,.4],{hierarchyGroup:H+' / Districts / MODELISER'});
  put(Q+'tv-2','Écran de scène',...beside(D('studio'),7.2),[1.8,1.8,.4],{hierarchyGroup:H+' / Districts / STUDIO'});
  for(const k of [0,1])put('prop-crate','Caisse de ravitaillement',...beside(D('business'),7.2+k),[1,1,1],{hierarchyGroup:H+' / Districts / BUSINESS'});
+ // WarLike Originals : modèles propres à WarLike (pas encore dans le catalogue de l'Engine).
+ // L'Engine affiche une boîte nommée et étiquetée wlo:<id> ; le jeu WARLIKE ONE y affiche le vrai modèle.
+ const original=(id,name,cx,cz,size,props={})=>cube(name,cx,cz,...size,'#6d5fa8',{tags:['wlo:'+id,'warlike-original'],hierarchyGroup:H+' / WarLike Originals',...props});
+ original('mars-habitat','Habitat martien',HUBX(-33),HUBZ(-33),[6.4,4,6.4],{rotation:-135});
+ original('industrial-warehouse','Entrepôt industriel',HUBX(33),HUBZ(-33),[7.2,5,7.2],{rotation:135});
+ original('radar-station','Station radar du Nexus',HUBX(D('heart').x+4.2),HUBZ(D('heart').z-4.2),[2.4,3,2.4],{elevation3d:24,collision3d:false,solid3d:false});
+ for(const [x,z] of [[-43,-43],[43,-43],[-43,43],[43,43]])original('guard-tower','Tour de garde',HUBX(x),HUBZ(z),[3,9,3],{rotation:Math.round(Math.atan2(-x,-z)*180/Math.PI)});
+ for(const x of [-3,0,3])original('concrete-road-block','Bloc de béton',HUBX(x),HUBZ(38.4),[1.8,.9,.8],{collision3d:false,solid3d:false});
  // Lampadaires, arbres et skyline
  for(const z of [-10,6,14,24])for(const x of [-16,16])put(Q+'light-street-'+(x<0?1:2),'Lampadaire',HUBX(x),HUBZ(z),[1,4.4,1],{rotation:x<0?90:-90,hierarchyGroup:H+' / Rue'});
  for(const x of [-8,0,8])for(const z of [-25,29])put(Q+'light-street-1','Lampadaire',HUBX(x),HUBZ(z),[1,4.4,1],{hierarchyGroup:H+' / Rue'});

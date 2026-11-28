@@ -10,7 +10,7 @@ La scène du jeu [WARLIKE ONE](https://github.com/Motherlode94/WARLIKE-ONE) reco
 
 Le constructeur `createWarlikeOneScene` (`js/core/warlike-one-scene.js`) est aussi enregistré dans `loadAuthoredDemo` sous l’identifiant `warlikeone`. Le fichier JSON est régénéré par `node scripts/build-warlike-one-scene.mjs` (`--check` pour vérifier qu’il est à jour).
 
-## Contenu (250 objets)
+## Contenu (260 objets)
 
 - **Entraînement** (plateforme suspendue au sud) : balise d’arrivée → caisse du blaster (E) → trois cibles → arène avec abris, deux drones et un marcheur → trousse de soin → gardien de la porte → porte WARLIKE ONE (E) qui téléporte le joueur dans le hub. Quatre barrières d’énergie et une barrière rouge s’ouvrent par signaux (`one:gate1` à `one:gate4`, `one:portal`).
 - **Hub** (au nord, 80 × 80 m) : place centrale, fontaine et hologramme qui cite les sagas, bancs, routes, jardins, rambardes, six districts (ENGINE, MODELISER, LIBRARY, HEART NEXUS, STUDIO, BUSINESS) avec tours, bandeaux néon, antennes, entrées interactives, lampadaires, skyline Kenney City Kit.
@@ -18,6 +18,12 @@ Le constructeur `createWarlikeOneScene` (`js/core/warlike-one-scene.js`) est aus
 - **Découvertes** : cinq fragments, caisses, note de Nalia, plan de WARLIKE ONE, scène de concert SEVEN.
 
 Modèles : Quaternius Cyberpunk Game Kit et Ultimate Animated Character, Kenney Blaster Kit et City Kit Commercial, primitives du catalogue — tous déjà inclus dans l’Engine (CC0).
+
+## Éditer le jeu depuis l’Engine
+
+Comme UEFN pour Fortnite : la scène de l’Engine est le monde du jeu. WARLIKE ONE lit `assets/scene/warlike-one.scene.json` (copie de ce fichier) : tout objet déplacé, ajouté ou supprimé ici apparaît, bouge ou disparaît dans le jeu, collisions comprises. Pour tester une modification sans publier : **Exporter** la scène, puis dans le jeu Carte (M) → **Importer une scène (.json)**.
+
+Les **WarLike Originals** (habitat martien, entrepôt, station radar, tours de garde, blocs de béton) ne sont pas encore dans le catalogue de l’Engine : ils sont représentés par des boîtes violettes étiquetées `wlo:<id>` (groupe *Hub / WarLike Originals*). Le jeu y affiche le vrai modèle.
 
 ## Différences avec la version Web de WARLIKE ONE
 

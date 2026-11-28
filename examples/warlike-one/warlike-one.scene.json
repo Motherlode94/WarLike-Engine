@@ -7049,18 +7049,18 @@
   },
   {
    "id": 168,
-   "name": "Lampadaire",
+   "name": "Habitat martien",
    "type": "mesh3d",
-   "assetId": "quaternius-cyberpunkgamekit-light-street-1",
-   "x": 1504,
-   "y": 1888,
-   "w": 64,
-   "h": 282,
-   "depth3d": 64,
-   "meshShape": "glb",
+   "assetId": "primitive-cube",
+   "x": 243,
+   "y": 243,
+   "w": 410,
+   "h": 256,
+   "depth3d": 410,
+   "meshShape": "cube",
    "elevation3d": 0,
-   "color": "#ffffff",
-   "rotation": 90,
+   "color": "#6d5fa8",
+   "rotation": -135,
    "animationAuto": false,
    "animationPreview": false,
    "collision3d": true,
@@ -7075,25 +7075,32 @@
     "offsetY": 0,
     "offsetZ": 0
    },
-   "model3dId": "quaternius-cyberpunkgamekit-light-street-1",
    "hideLabelInPlay": true,
    "playable3d": false,
-   "hierarchyGroup": "Hub / Rue"
+   "colorCustomized": true,
+   "materialRoughness": 0.8,
+   "materialMetallic": 0,
+   "solid3d": true,
+   "tags": [
+    "wlo:mars-habitat",
+    "warlike-original"
+   ],
+   "hierarchyGroup": "Hub / WarLike Originals"
   },
   {
    "id": 169,
-   "name": "Lampadaire",
+   "name": "Entrepôt industriel",
    "type": "mesh3d",
-   "assetId": "quaternius-cyberpunkgamekit-light-street-2",
-   "x": 3552,
-   "y": 1888,
-   "w": 64,
-   "h": 282,
-   "depth3d": 64,
-   "meshShape": "glb",
+   "assetId": "primitive-cube",
+   "x": 4442,
+   "y": 218,
+   "w": 461,
+   "h": 320,
+   "depth3d": 461,
+   "meshShape": "cube",
    "elevation3d": 0,
-   "color": "#ffffff",
-   "rotation": -90,
+   "color": "#6d5fa8",
+   "rotation": 135,
    "animationAuto": false,
    "animationPreview": false,
    "collision3d": true,
@@ -7108,28 +7115,35 @@
     "offsetY": 0,
     "offsetZ": 0
    },
-   "model3dId": "quaternius-cyberpunkgamekit-light-street-2",
    "hideLabelInPlay": true,
    "playable3d": false,
-   "hierarchyGroup": "Hub / Rue"
+   "colorCustomized": true,
+   "materialRoughness": 0.8,
+   "materialMetallic": 0,
+   "solid3d": true,
+   "tags": [
+    "wlo:industrial-warehouse",
+    "warlike-original"
+   ],
+   "hierarchyGroup": "Hub / WarLike Originals"
   },
   {
    "id": 170,
-   "name": "Lampadaire",
+   "name": "Station radar du Nexus",
    "type": "mesh3d",
-   "assetId": "quaternius-cyberpunkgamekit-light-street-1",
-   "x": 1504,
-   "y": 2912,
-   "w": 64,
-   "h": 282,
-   "depth3d": 64,
-   "meshShape": "glb",
-   "elevation3d": 0,
-   "color": "#ffffff",
-   "rotation": 90,
+   "assetId": "primitive-cube",
+   "x": 2752,
+   "y": 422,
+   "w": 154,
+   "h": 192,
+   "depth3d": 154,
+   "meshShape": "cube",
+   "elevation3d": 24,
+   "color": "#6d5fa8",
+   "rotation": 0,
    "animationAuto": false,
    "animationPreview": false,
-   "collision3d": true,
+   "collision3d": false,
    "collider3d": {
     "enabled": true,
     "shape": "box",
@@ -7141,25 +7155,32 @@
     "offsetY": 0,
     "offsetZ": 0
    },
-   "model3dId": "quaternius-cyberpunkgamekit-light-street-1",
    "hideLabelInPlay": true,
    "playable3d": false,
-   "hierarchyGroup": "Hub / Rue"
+   "colorCustomized": true,
+   "materialRoughness": 0.8,
+   "materialMetallic": 0,
+   "solid3d": false,
+   "tags": [
+    "wlo:radar-station",
+    "warlike-original"
+   ],
+   "hierarchyGroup": "Hub / WarLike Originals"
   },
   {
    "id": 171,
-   "name": "Lampadaire",
+   "name": "Tour de garde",
    "type": "mesh3d",
-   "assetId": "quaternius-cyberpunkgamekit-light-street-2",
-   "x": 3552,
-   "y": 2912,
-   "w": 64,
-   "h": 282,
-   "depth3d": 64,
-   "meshShape": "glb",
+   "assetId": "primitive-cube",
+   "x": -288,
+   "y": -288,
+   "w": 192,
+   "h": 576,
+   "depth3d": 192,
+   "meshShape": "cube",
    "elevation3d": 0,
-   "color": "#ffffff",
-   "rotation": -90,
+   "color": "#6d5fa8",
+   "rotation": 45,
    "animationAuto": false,
    "animationPreview": false,
    "collision3d": true,
@@ -7174,25 +7195,32 @@
     "offsetY": 0,
     "offsetZ": 0
    },
-   "model3dId": "quaternius-cyberpunkgamekit-light-street-2",
    "hideLabelInPlay": true,
    "playable3d": false,
-   "hierarchyGroup": "Hub / Rue"
+   "colorCustomized": true,
+   "materialRoughness": 0.8,
+   "materialMetallic": 0,
+   "solid3d": true,
+   "tags": [
+    "wlo:guard-tower",
+    "warlike-original"
+   ],
+   "hierarchyGroup": "Hub / WarLike Originals"
   },
   {
    "id": 172,
-   "name": "Lampadaire",
+   "name": "Tour de garde",
    "type": "mesh3d",
-   "assetId": "quaternius-cyberpunkgamekit-light-street-1",
-   "x": 1504,
-   "y": 3424,
-   "w": 64,
-   "h": 282,
-   "depth3d": 64,
-   "meshShape": "glb",
+   "assetId": "primitive-cube",
+   "x": 5216,
+   "y": -288,
+   "w": 192,
+   "h": 576,
+   "depth3d": 192,
+   "meshShape": "cube",
    "elevation3d": 0,
-   "color": "#ffffff",
-   "rotation": 90,
+   "color": "#6d5fa8",
+   "rotation": -45,
    "animationAuto": false,
    "animationPreview": false,
    "collision3d": true,
@@ -7207,25 +7235,32 @@
     "offsetY": 0,
     "offsetZ": 0
    },
-   "model3dId": "quaternius-cyberpunkgamekit-light-street-1",
    "hideLabelInPlay": true,
    "playable3d": false,
-   "hierarchyGroup": "Hub / Rue"
+   "colorCustomized": true,
+   "materialRoughness": 0.8,
+   "materialMetallic": 0,
+   "solid3d": true,
+   "tags": [
+    "wlo:guard-tower",
+    "warlike-original"
+   ],
+   "hierarchyGroup": "Hub / WarLike Originals"
   },
   {
    "id": 173,
-   "name": "Lampadaire",
+   "name": "Tour de garde",
    "type": "mesh3d",
-   "assetId": "quaternius-cyberpunkgamekit-light-street-2",
-   "x": 3552,
-   "y": 3424,
-   "w": 64,
-   "h": 282,
-   "depth3d": 64,
-   "meshShape": "glb",
+   "assetId": "primitive-cube",
+   "x": -288,
+   "y": 5216,
+   "w": 192,
+   "h": 576,
+   "depth3d": 192,
+   "meshShape": "cube",
    "elevation3d": 0,
-   "color": "#ffffff",
-   "rotation": -90,
+   "color": "#6d5fa8",
+   "rotation": 135,
    "animationAuto": false,
    "animationPreview": false,
    "collision3d": true,
@@ -7240,25 +7275,32 @@
     "offsetY": 0,
     "offsetZ": 0
    },
-   "model3dId": "quaternius-cyberpunkgamekit-light-street-2",
    "hideLabelInPlay": true,
    "playable3d": false,
-   "hierarchyGroup": "Hub / Rue"
+   "colorCustomized": true,
+   "materialRoughness": 0.8,
+   "materialMetallic": 0,
+   "solid3d": true,
+   "tags": [
+    "wlo:guard-tower",
+    "warlike-original"
+   ],
+   "hierarchyGroup": "Hub / WarLike Originals"
   },
   {
    "id": 174,
-   "name": "Lampadaire",
+   "name": "Tour de garde",
    "type": "mesh3d",
-   "assetId": "quaternius-cyberpunkgamekit-light-street-1",
-   "x": 1504,
-   "y": 4064,
-   "w": 64,
-   "h": 282,
-   "depth3d": 64,
-   "meshShape": "glb",
+   "assetId": "primitive-cube",
+   "x": 5216,
+   "y": 5216,
+   "w": 192,
+   "h": 576,
+   "depth3d": 192,
+   "meshShape": "cube",
    "elevation3d": 0,
-   "color": "#ffffff",
-   "rotation": 90,
+   "color": "#6d5fa8",
+   "rotation": -135,
    "animationAuto": false,
    "animationPreview": false,
    "collision3d": true,
@@ -7273,28 +7315,35 @@
     "offsetY": 0,
     "offsetZ": 0
    },
-   "model3dId": "quaternius-cyberpunkgamekit-light-street-1",
    "hideLabelInPlay": true,
    "playable3d": false,
-   "hierarchyGroup": "Hub / Rue"
+   "colorCustomized": true,
+   "materialRoughness": 0.8,
+   "materialMetallic": 0,
+   "solid3d": true,
+   "tags": [
+    "wlo:guard-tower",
+    "warlike-original"
+   ],
+   "hierarchyGroup": "Hub / WarLike Originals"
   },
   {
    "id": 175,
-   "name": "Lampadaire",
+   "name": "Bloc de béton",
    "type": "mesh3d",
-   "assetId": "quaternius-cyberpunkgamekit-light-street-2",
-   "x": 3552,
-   "y": 4064,
-   "w": 64,
-   "h": 282,
-   "depth3d": 64,
-   "meshShape": "glb",
+   "assetId": "primitive-cube",
+   "x": 2310,
+   "y": 4992,
+   "w": 115,
+   "h": 58,
+   "depth3d": 51,
+   "meshShape": "cube",
    "elevation3d": 0,
-   "color": "#ffffff",
-   "rotation": -90,
+   "color": "#6d5fa8",
+   "rotation": 0,
    "animationAuto": false,
    "animationPreview": false,
-   "collision3d": true,
+   "collision3d": false,
    "collider3d": {
     "enabled": true,
     "shape": "box",
@@ -7306,28 +7355,35 @@
     "offsetY": 0,
     "offsetZ": 0
    },
-   "model3dId": "quaternius-cyberpunkgamekit-light-street-2",
    "hideLabelInPlay": true,
    "playable3d": false,
-   "hierarchyGroup": "Hub / Rue"
+   "colorCustomized": true,
+   "materialRoughness": 0.8,
+   "materialMetallic": 0,
+   "solid3d": false,
+   "tags": [
+    "wlo:concrete-road-block",
+    "warlike-original"
+   ],
+   "hierarchyGroup": "Hub / WarLike Originals"
   },
   {
    "id": 176,
-   "name": "Lampadaire",
+   "name": "Bloc de béton",
    "type": "mesh3d",
-   "assetId": "quaternius-cyberpunkgamekit-light-street-1",
-   "x": 2016,
-   "y": 928,
-   "w": 64,
-   "h": 282,
-   "depth3d": 64,
-   "meshShape": "glb",
+   "assetId": "primitive-cube",
+   "x": 2502,
+   "y": 4992,
+   "w": 115,
+   "h": 58,
+   "depth3d": 51,
+   "meshShape": "cube",
    "elevation3d": 0,
-   "color": "#ffffff",
+   "color": "#6d5fa8",
    "rotation": 0,
    "animationAuto": false,
    "animationPreview": false,
-   "collision3d": true,
+   "collision3d": false,
    "collider3d": {
     "enabled": true,
     "shape": "box",
@@ -7339,28 +7395,35 @@
     "offsetY": 0,
     "offsetZ": 0
    },
-   "model3dId": "quaternius-cyberpunkgamekit-light-street-1",
    "hideLabelInPlay": true,
    "playable3d": false,
-   "hierarchyGroup": "Hub / Rue"
+   "colorCustomized": true,
+   "materialRoughness": 0.8,
+   "materialMetallic": 0,
+   "solid3d": false,
+   "tags": [
+    "wlo:concrete-road-block",
+    "warlike-original"
+   ],
+   "hierarchyGroup": "Hub / WarLike Originals"
   },
   {
    "id": 177,
-   "name": "Lampadaire",
+   "name": "Bloc de béton",
    "type": "mesh3d",
-   "assetId": "quaternius-cyberpunkgamekit-light-street-1",
-   "x": 2016,
-   "y": 4384,
-   "w": 64,
-   "h": 282,
-   "depth3d": 64,
-   "meshShape": "glb",
+   "assetId": "primitive-cube",
+   "x": 2694,
+   "y": 4992,
+   "w": 115,
+   "h": 58,
+   "depth3d": 51,
+   "meshShape": "cube",
    "elevation3d": 0,
-   "color": "#ffffff",
+   "color": "#6d5fa8",
    "rotation": 0,
    "animationAuto": false,
    "animationPreview": false,
-   "collision3d": true,
+   "collision3d": false,
    "collider3d": {
     "enabled": true,
     "shape": "box",
@@ -7372,25 +7435,32 @@
     "offsetY": 0,
     "offsetZ": 0
    },
-   "model3dId": "quaternius-cyberpunkgamekit-light-street-1",
    "hideLabelInPlay": true,
    "playable3d": false,
-   "hierarchyGroup": "Hub / Rue"
+   "colorCustomized": true,
+   "materialRoughness": 0.8,
+   "materialMetallic": 0,
+   "solid3d": false,
+   "tags": [
+    "wlo:concrete-road-block",
+    "warlike-original"
+   ],
+   "hierarchyGroup": "Hub / WarLike Originals"
   },
   {
    "id": 178,
    "name": "Lampadaire",
    "type": "mesh3d",
    "assetId": "quaternius-cyberpunkgamekit-light-street-1",
-   "x": 2528,
-   "y": 928,
+   "x": 1504,
+   "y": 1888,
    "w": 64,
    "h": 282,
    "depth3d": 64,
    "meshShape": "glb",
    "elevation3d": 0,
    "color": "#ffffff",
-   "rotation": 0,
+   "rotation": 90,
    "animationAuto": false,
    "animationPreview": false,
    "collision3d": true,
@@ -7414,6 +7484,336 @@
    "id": 179,
    "name": "Lampadaire",
    "type": "mesh3d",
+   "assetId": "quaternius-cyberpunkgamekit-light-street-2",
+   "x": 3552,
+   "y": 1888,
+   "w": 64,
+   "h": 282,
+   "depth3d": 64,
+   "meshShape": "glb",
+   "elevation3d": 0,
+   "color": "#ffffff",
+   "rotation": -90,
+   "animationAuto": false,
+   "animationPreview": false,
+   "collision3d": true,
+   "collider3d": {
+    "enabled": true,
+    "shape": "box",
+    "width": 0,
+    "height": 0,
+    "depth": 0,
+    "radius": 0,
+    "offsetX": 0,
+    "offsetY": 0,
+    "offsetZ": 0
+   },
+   "model3dId": "quaternius-cyberpunkgamekit-light-street-2",
+   "hideLabelInPlay": true,
+   "playable3d": false,
+   "hierarchyGroup": "Hub / Rue"
+  },
+  {
+   "id": 180,
+   "name": "Lampadaire",
+   "type": "mesh3d",
+   "assetId": "quaternius-cyberpunkgamekit-light-street-1",
+   "x": 1504,
+   "y": 2912,
+   "w": 64,
+   "h": 282,
+   "depth3d": 64,
+   "meshShape": "glb",
+   "elevation3d": 0,
+   "color": "#ffffff",
+   "rotation": 90,
+   "animationAuto": false,
+   "animationPreview": false,
+   "collision3d": true,
+   "collider3d": {
+    "enabled": true,
+    "shape": "box",
+    "width": 0,
+    "height": 0,
+    "depth": 0,
+    "radius": 0,
+    "offsetX": 0,
+    "offsetY": 0,
+    "offsetZ": 0
+   },
+   "model3dId": "quaternius-cyberpunkgamekit-light-street-1",
+   "hideLabelInPlay": true,
+   "playable3d": false,
+   "hierarchyGroup": "Hub / Rue"
+  },
+  {
+   "id": 181,
+   "name": "Lampadaire",
+   "type": "mesh3d",
+   "assetId": "quaternius-cyberpunkgamekit-light-street-2",
+   "x": 3552,
+   "y": 2912,
+   "w": 64,
+   "h": 282,
+   "depth3d": 64,
+   "meshShape": "glb",
+   "elevation3d": 0,
+   "color": "#ffffff",
+   "rotation": -90,
+   "animationAuto": false,
+   "animationPreview": false,
+   "collision3d": true,
+   "collider3d": {
+    "enabled": true,
+    "shape": "box",
+    "width": 0,
+    "height": 0,
+    "depth": 0,
+    "radius": 0,
+    "offsetX": 0,
+    "offsetY": 0,
+    "offsetZ": 0
+   },
+   "model3dId": "quaternius-cyberpunkgamekit-light-street-2",
+   "hideLabelInPlay": true,
+   "playable3d": false,
+   "hierarchyGroup": "Hub / Rue"
+  },
+  {
+   "id": 182,
+   "name": "Lampadaire",
+   "type": "mesh3d",
+   "assetId": "quaternius-cyberpunkgamekit-light-street-1",
+   "x": 1504,
+   "y": 3424,
+   "w": 64,
+   "h": 282,
+   "depth3d": 64,
+   "meshShape": "glb",
+   "elevation3d": 0,
+   "color": "#ffffff",
+   "rotation": 90,
+   "animationAuto": false,
+   "animationPreview": false,
+   "collision3d": true,
+   "collider3d": {
+    "enabled": true,
+    "shape": "box",
+    "width": 0,
+    "height": 0,
+    "depth": 0,
+    "radius": 0,
+    "offsetX": 0,
+    "offsetY": 0,
+    "offsetZ": 0
+   },
+   "model3dId": "quaternius-cyberpunkgamekit-light-street-1",
+   "hideLabelInPlay": true,
+   "playable3d": false,
+   "hierarchyGroup": "Hub / Rue"
+  },
+  {
+   "id": 183,
+   "name": "Lampadaire",
+   "type": "mesh3d",
+   "assetId": "quaternius-cyberpunkgamekit-light-street-2",
+   "x": 3552,
+   "y": 3424,
+   "w": 64,
+   "h": 282,
+   "depth3d": 64,
+   "meshShape": "glb",
+   "elevation3d": 0,
+   "color": "#ffffff",
+   "rotation": -90,
+   "animationAuto": false,
+   "animationPreview": false,
+   "collision3d": true,
+   "collider3d": {
+    "enabled": true,
+    "shape": "box",
+    "width": 0,
+    "height": 0,
+    "depth": 0,
+    "radius": 0,
+    "offsetX": 0,
+    "offsetY": 0,
+    "offsetZ": 0
+   },
+   "model3dId": "quaternius-cyberpunkgamekit-light-street-2",
+   "hideLabelInPlay": true,
+   "playable3d": false,
+   "hierarchyGroup": "Hub / Rue"
+  },
+  {
+   "id": 184,
+   "name": "Lampadaire",
+   "type": "mesh3d",
+   "assetId": "quaternius-cyberpunkgamekit-light-street-1",
+   "x": 1504,
+   "y": 4064,
+   "w": 64,
+   "h": 282,
+   "depth3d": 64,
+   "meshShape": "glb",
+   "elevation3d": 0,
+   "color": "#ffffff",
+   "rotation": 90,
+   "animationAuto": false,
+   "animationPreview": false,
+   "collision3d": true,
+   "collider3d": {
+    "enabled": true,
+    "shape": "box",
+    "width": 0,
+    "height": 0,
+    "depth": 0,
+    "radius": 0,
+    "offsetX": 0,
+    "offsetY": 0,
+    "offsetZ": 0
+   },
+   "model3dId": "quaternius-cyberpunkgamekit-light-street-1",
+   "hideLabelInPlay": true,
+   "playable3d": false,
+   "hierarchyGroup": "Hub / Rue"
+  },
+  {
+   "id": 185,
+   "name": "Lampadaire",
+   "type": "mesh3d",
+   "assetId": "quaternius-cyberpunkgamekit-light-street-2",
+   "x": 3552,
+   "y": 4064,
+   "w": 64,
+   "h": 282,
+   "depth3d": 64,
+   "meshShape": "glb",
+   "elevation3d": 0,
+   "color": "#ffffff",
+   "rotation": -90,
+   "animationAuto": false,
+   "animationPreview": false,
+   "collision3d": true,
+   "collider3d": {
+    "enabled": true,
+    "shape": "box",
+    "width": 0,
+    "height": 0,
+    "depth": 0,
+    "radius": 0,
+    "offsetX": 0,
+    "offsetY": 0,
+    "offsetZ": 0
+   },
+   "model3dId": "quaternius-cyberpunkgamekit-light-street-2",
+   "hideLabelInPlay": true,
+   "playable3d": false,
+   "hierarchyGroup": "Hub / Rue"
+  },
+  {
+   "id": 186,
+   "name": "Lampadaire",
+   "type": "mesh3d",
+   "assetId": "quaternius-cyberpunkgamekit-light-street-1",
+   "x": 2016,
+   "y": 928,
+   "w": 64,
+   "h": 282,
+   "depth3d": 64,
+   "meshShape": "glb",
+   "elevation3d": 0,
+   "color": "#ffffff",
+   "rotation": 0,
+   "animationAuto": false,
+   "animationPreview": false,
+   "collision3d": true,
+   "collider3d": {
+    "enabled": true,
+    "shape": "box",
+    "width": 0,
+    "height": 0,
+    "depth": 0,
+    "radius": 0,
+    "offsetX": 0,
+    "offsetY": 0,
+    "offsetZ": 0
+   },
+   "model3dId": "quaternius-cyberpunkgamekit-light-street-1",
+   "hideLabelInPlay": true,
+   "playable3d": false,
+   "hierarchyGroup": "Hub / Rue"
+  },
+  {
+   "id": 187,
+   "name": "Lampadaire",
+   "type": "mesh3d",
+   "assetId": "quaternius-cyberpunkgamekit-light-street-1",
+   "x": 2016,
+   "y": 4384,
+   "w": 64,
+   "h": 282,
+   "depth3d": 64,
+   "meshShape": "glb",
+   "elevation3d": 0,
+   "color": "#ffffff",
+   "rotation": 0,
+   "animationAuto": false,
+   "animationPreview": false,
+   "collision3d": true,
+   "collider3d": {
+    "enabled": true,
+    "shape": "box",
+    "width": 0,
+    "height": 0,
+    "depth": 0,
+    "radius": 0,
+    "offsetX": 0,
+    "offsetY": 0,
+    "offsetZ": 0
+   },
+   "model3dId": "quaternius-cyberpunkgamekit-light-street-1",
+   "hideLabelInPlay": true,
+   "playable3d": false,
+   "hierarchyGroup": "Hub / Rue"
+  },
+  {
+   "id": 188,
+   "name": "Lampadaire",
+   "type": "mesh3d",
+   "assetId": "quaternius-cyberpunkgamekit-light-street-1",
+   "x": 2528,
+   "y": 928,
+   "w": 64,
+   "h": 282,
+   "depth3d": 64,
+   "meshShape": "glb",
+   "elevation3d": 0,
+   "color": "#ffffff",
+   "rotation": 0,
+   "animationAuto": false,
+   "animationPreview": false,
+   "collision3d": true,
+   "collider3d": {
+    "enabled": true,
+    "shape": "box",
+    "width": 0,
+    "height": 0,
+    "depth": 0,
+    "radius": 0,
+    "offsetX": 0,
+    "offsetY": 0,
+    "offsetZ": 0
+   },
+   "model3dId": "quaternius-cyberpunkgamekit-light-street-1",
+   "hideLabelInPlay": true,
+   "playable3d": false,
+   "hierarchyGroup": "Hub / Rue"
+  },
+  {
+   "id": 189,
+   "name": "Lampadaire",
+   "type": "mesh3d",
    "assetId": "quaternius-cyberpunkgamekit-light-street-1",
    "x": 2528,
    "y": 4384,
@@ -7444,7 +7844,7 @@
    "hierarchyGroup": "Hub / Rue"
   },
   {
-   "id": 180,
+   "id": 190,
    "name": "Lampadaire",
    "type": "mesh3d",
    "assetId": "quaternius-cyberpunkgamekit-light-street-1",
@@ -7477,7 +7877,7 @@
    "hierarchyGroup": "Hub / Rue"
   },
   {
-   "id": 181,
+   "id": 191,
    "name": "Lampadaire",
    "type": "mesh3d",
    "assetId": "quaternius-cyberpunkgamekit-light-street-1",
@@ -7510,7 +7910,7 @@
    "hierarchyGroup": "Hub / Rue"
   },
   {
-   "id": 182,
+   "id": 192,
    "name": "Arbre",
    "type": "mesh3d",
    "assetId": "nature-pine",
@@ -7542,7 +7942,7 @@
    "hierarchyGroup": "Hub / Jardins"
   },
   {
-   "id": 183,
+   "id": 193,
    "name": "Arbre",
    "type": "mesh3d",
    "assetId": "nature-oak",
@@ -7574,7 +7974,7 @@
    "hierarchyGroup": "Hub / Jardins"
   },
   {
-   "id": 184,
+   "id": 194,
    "name": "Arbre",
    "type": "mesh3d",
    "assetId": "nature-pine",
@@ -7606,7 +8006,7 @@
    "hierarchyGroup": "Hub / Jardins"
   },
   {
-   "id": 185,
+   "id": 195,
    "name": "Arbre",
    "type": "mesh3d",
    "assetId": "nature-oak",
@@ -7638,7 +8038,7 @@
    "hierarchyGroup": "Hub / Jardins"
   },
   {
-   "id": 186,
+   "id": 196,
    "name": "Arbre",
    "type": "mesh3d",
    "assetId": "nature-pine",
@@ -7670,7 +8070,7 @@
    "hierarchyGroup": "Hub / Jardins"
   },
   {
-   "id": 187,
+   "id": 197,
    "name": "Arbre",
    "type": "mesh3d",
    "assetId": "nature-oak",
@@ -7702,7 +8102,7 @@
    "hierarchyGroup": "Hub / Jardins"
   },
   {
-   "id": 188,
+   "id": 198,
    "name": "Arbre",
    "type": "mesh3d",
    "assetId": "nature-pine",
@@ -7734,7 +8134,7 @@
    "hierarchyGroup": "Hub / Jardins"
   },
   {
-   "id": 189,
+   "id": 199,
    "name": "Arbre",
    "type": "mesh3d",
    "assetId": "nature-oak",
@@ -7766,7 +8166,7 @@
    "hierarchyGroup": "Hub / Jardins"
   },
   {
-   "id": 190,
+   "id": 200,
    "name": "Arbre",
    "type": "mesh3d",
    "assetId": "nature-pine",
@@ -7798,7 +8198,7 @@
    "hierarchyGroup": "Hub / Jardins"
   },
   {
-   "id": 191,
+   "id": 201,
    "name": "Arbre",
    "type": "mesh3d",
    "assetId": "nature-oak",
@@ -7830,7 +8230,7 @@
    "hierarchyGroup": "Hub / Jardins"
   },
   {
-   "id": 192,
+   "id": 202,
    "name": "Arbre",
    "type": "mesh3d",
    "assetId": "nature-pine",
@@ -7862,7 +8262,7 @@
    "hierarchyGroup": "Hub / Jardins"
   },
   {
-   "id": 193,
+   "id": 203,
    "name": "Arbre",
    "type": "mesh3d",
    "assetId": "nature-oak",
@@ -7894,7 +8294,7 @@
    "hierarchyGroup": "Hub / Jardins"
   },
   {
-   "id": 194,
+   "id": 204,
    "name": "Arbre",
    "type": "mesh3d",
    "assetId": "nature-pine",
@@ -7926,7 +8326,7 @@
    "hierarchyGroup": "Hub / Jardins"
   },
   {
-   "id": 195,
+   "id": 205,
    "name": "Arbre",
    "type": "mesh3d",
    "assetId": "nature-oak",
@@ -7958,7 +8358,7 @@
    "hierarchyGroup": "Hub / Jardins"
   },
   {
-   "id": 196,
+   "id": 206,
    "name": "Arbre",
    "type": "mesh3d",
    "assetId": "nature-pine",
@@ -7990,7 +8390,7 @@
    "hierarchyGroup": "Hub / Jardins"
   },
   {
-   "id": 197,
+   "id": 207,
    "name": "Arbre",
    "type": "mesh3d",
    "assetId": "nature-oak",
@@ -8022,7 +8422,7 @@
    "hierarchyGroup": "Hub / Jardins"
   },
   {
-   "id": 198,
+   "id": 208,
    "name": "Arbre",
    "type": "mesh3d",
    "assetId": "nature-pine",
@@ -8054,7 +8454,7 @@
    "hierarchyGroup": "Hub / Jardins"
   },
   {
-   "id": 199,
+   "id": 209,
    "name": "Arbre",
    "type": "mesh3d",
    "assetId": "nature-oak",
@@ -8086,7 +8486,7 @@
    "hierarchyGroup": "Hub / Jardins"
   },
   {
-   "id": 200,
+   "id": 210,
    "name": "Arbre",
    "type": "mesh3d",
    "assetId": "nature-pine",
@@ -8118,7 +8518,7 @@
    "hierarchyGroup": "Hub / Jardins"
   },
   {
-   "id": 201,
+   "id": 211,
    "name": "Arbre",
    "type": "mesh3d",
    "assetId": "nature-oak",
@@ -8150,7 +8550,7 @@
    "hierarchyGroup": "Hub / Jardins"
   },
   {
-   "id": 202,
+   "id": 212,
    "name": "Immeuble",
    "type": "mesh3d",
    "assetId": "free-city-kit-commercial-building-skyscraper-a",
@@ -8183,7 +8583,7 @@
    "hierarchyGroup": "Hub / Skyline"
   },
   {
-   "id": 203,
+   "id": 213,
    "name": "Immeuble",
    "type": "mesh3d",
    "assetId": "free-city-kit-commercial-building-skyscraper-b",
@@ -8216,7 +8616,7 @@
    "hierarchyGroup": "Hub / Skyline"
   },
   {
-   "id": 204,
+   "id": 214,
    "name": "Immeuble",
    "type": "mesh3d",
    "assetId": "free-city-kit-commercial-low-detail-building-e",
@@ -8249,7 +8649,7 @@
    "hierarchyGroup": "Hub / Skyline"
   },
   {
-   "id": 205,
+   "id": 215,
    "name": "Immeuble",
    "type": "mesh3d",
    "assetId": "free-city-kit-commercial-building-skyscraper-d",
@@ -8282,7 +8682,7 @@
    "hierarchyGroup": "Hub / Skyline"
   },
   {
-   "id": 206,
+   "id": 216,
    "name": "Immeuble",
    "type": "mesh3d",
    "assetId": "free-city-kit-commercial-building-skyscraper-e",
@@ -8315,7 +8715,7 @@
    "hierarchyGroup": "Hub / Skyline"
   },
   {
-   "id": 207,
+   "id": 217,
    "name": "Immeuble",
    "type": "mesh3d",
    "assetId": "free-city-kit-commercial-low-detail-building-a",
@@ -8348,7 +8748,7 @@
    "hierarchyGroup": "Hub / Skyline"
   },
   {
-   "id": 208,
+   "id": 218,
    "name": "Immeuble",
    "type": "mesh3d",
    "assetId": "free-city-kit-commercial-building-skyscraper-b",
@@ -8381,7 +8781,7 @@
    "hierarchyGroup": "Hub / Skyline"
   },
   {
-   "id": 209,
+   "id": 219,
    "name": "Immeuble",
    "type": "mesh3d",
    "assetId": "free-city-kit-commercial-building-skyscraper-c",
@@ -8414,7 +8814,7 @@
    "hierarchyGroup": "Hub / Skyline"
   },
   {
-   "id": 210,
+   "id": 220,
    "name": "Immeuble",
    "type": "mesh3d",
    "assetId": "free-city-kit-commercial-low-detail-building-g",
@@ -8447,7 +8847,7 @@
    "hierarchyGroup": "Hub / Skyline"
   },
   {
-   "id": 211,
+   "id": 221,
    "name": "Immeuble",
    "type": "mesh3d",
    "assetId": "free-city-kit-commercial-building-skyscraper-e",
@@ -8480,7 +8880,7 @@
    "hierarchyGroup": "Hub / Skyline"
   },
   {
-   "id": 212,
+   "id": 222,
    "name": "Immeuble",
    "type": "mesh3d",
    "assetId": "free-city-kit-commercial-building-skyscraper-a",
@@ -8513,7 +8913,7 @@
    "hierarchyGroup": "Hub / Skyline"
   },
   {
-   "id": 213,
+   "id": 223,
    "name": "Immeuble",
    "type": "mesh3d",
    "assetId": "free-city-kit-commercial-low-detail-building-c",
@@ -8546,7 +8946,7 @@
    "hierarchyGroup": "Hub / Skyline"
   },
   {
-   "id": 214,
+   "id": 224,
    "name": "Immeuble",
    "type": "mesh3d",
    "assetId": "free-city-kit-commercial-building-skyscraper-c",
@@ -8579,7 +8979,7 @@
    "hierarchyGroup": "Hub / Skyline"
   },
   {
-   "id": 215,
+   "id": 225,
    "name": "Immeuble",
    "type": "mesh3d",
    "assetId": "free-city-kit-commercial-building-skyscraper-d",
@@ -8612,7 +9012,7 @@
    "hierarchyGroup": "Hub / Skyline"
   },
   {
-   "id": 216,
+   "id": 226,
    "name": "Immeuble",
    "type": "mesh3d",
    "assetId": "free-city-kit-commercial-low-detail-building-wide-a",
@@ -8645,7 +9045,7 @@
    "hierarchyGroup": "Hub / Skyline"
   },
   {
-   "id": 217,
+   "id": 227,
    "name": "Immeuble",
    "type": "mesh3d",
    "assetId": "free-city-kit-commercial-building-skyscraper-a",
@@ -8678,7 +9078,7 @@
    "hierarchyGroup": "Hub / Skyline"
   },
   {
-   "id": 218,
+   "id": 228,
    "name": "Immeuble",
    "type": "mesh3d",
    "assetId": "free-city-kit-commercial-building-skyscraper-b",
@@ -8711,7 +9111,7 @@
    "hierarchyGroup": "Hub / Skyline"
   },
   {
-   "id": 219,
+   "id": 229,
    "name": "Immeuble",
    "type": "mesh3d",
    "assetId": "free-city-kit-commercial-low-detail-building-e",
@@ -8744,7 +9144,7 @@
    "hierarchyGroup": "Hub / Skyline"
   },
   {
-   "id": 220,
+   "id": 230,
    "name": "Immeuble",
    "type": "mesh3d",
    "assetId": "free-city-kit-commercial-building-skyscraper-d",
@@ -8777,7 +9177,7 @@
    "hierarchyGroup": "Hub / Skyline"
   },
   {
-   "id": 221,
+   "id": 231,
    "name": "Immeuble",
    "type": "mesh3d",
    "assetId": "free-city-kit-commercial-building-skyscraper-e",
@@ -8810,7 +9210,7 @@
    "hierarchyGroup": "Hub / Skyline"
   },
   {
-   "id": 222,
+   "id": 232,
    "name": "Immeuble",
    "type": "mesh3d",
    "assetId": "free-city-kit-commercial-low-detail-building-a",
@@ -8843,7 +9243,7 @@
    "hierarchyGroup": "Hub / Skyline"
   },
   {
-   "id": 223,
+   "id": 233,
    "name": "Immeuble",
    "type": "mesh3d",
    "assetId": "free-city-kit-commercial-building-skyscraper-b",
@@ -8876,7 +9276,7 @@
    "hierarchyGroup": "Hub / Skyline"
   },
   {
-   "id": 224,
+   "id": 234,
    "name": "Immeuble",
    "type": "mesh3d",
    "assetId": "free-city-kit-commercial-building-skyscraper-c",
@@ -8909,7 +9309,7 @@
    "hierarchyGroup": "Hub / Skyline"
   },
   {
-   "id": 225,
+   "id": 235,
    "name": "Immeuble",
    "type": "mesh3d",
    "assetId": "free-city-kit-commercial-low-detail-building-g",
@@ -8942,7 +9342,7 @@
    "hierarchyGroup": "Hub / Skyline"
   },
   {
-   "id": 226,
+   "id": 236,
    "name": "Elias Mavoko",
    "type": "mesh3d",
    "assetId": "quaternius-ultimatedanimatedcharacter-soldier-male",
@@ -8986,7 +9386,7 @@
    }
   },
   {
-   "id": 227,
+   "id": 237,
    "name": "Malik",
    "type": "mesh3d",
    "assetId": "quaternius-ultimatedanimatedcharacter-casual2-male",
@@ -9030,7 +9430,7 @@
    }
   },
   {
-   "id": 228,
+   "id": 238,
    "name": "Kaïn",
    "type": "mesh3d",
    "assetId": "quaternius-ultimatedanimatedcharacter-ninja-male-hair",
@@ -9074,7 +9474,7 @@
    }
   },
   {
-   "id": 229,
+   "id": 239,
    "name": "Éline Varo",
    "type": "mesh3d",
    "assetId": "quaternius-ultimatedanimatedcharacter-casual-female",
@@ -9118,7 +9518,7 @@
    }
   },
   {
-   "id": 230,
+   "id": 240,
    "name": "Arodan",
    "type": "mesh3d",
    "assetId": "quaternius-ultimatedanimatedcharacter-viking-male",
@@ -9162,7 +9562,7 @@
    }
   },
   {
-   "id": 231,
+   "id": 241,
    "name": "Sanaa",
    "type": "mesh3d",
    "assetId": "quaternius-ultimatedanimatedcharacter-casual3-female",
@@ -9206,7 +9606,7 @@
    }
   },
   {
-   "id": 232,
+   "id": 242,
    "name": "AERYN",
    "type": "mesh3d",
    "assetId": "quaternius-ultimatedanimatedcharacter-casual2-female",
@@ -9250,7 +9650,7 @@
    }
   },
   {
-   "id": 233,
+   "id": 243,
    "name": "SEO-YUN",
    "type": "mesh3d",
    "assetId": "quaternius-ultimatedanimatedcharacter-kimono-female",
@@ -9294,7 +9694,7 @@
    }
   },
   {
-   "id": 234,
+   "id": 244,
    "name": "ZAHRA",
    "type": "mesh3d",
    "assetId": "quaternius-ultimatedanimatedcharacter-suit-female",
@@ -9338,7 +9738,7 @@
    }
   },
   {
-   "id": 235,
+   "id": 245,
    "name": "ISABELLA",
    "type": "mesh3d",
    "assetId": "quaternius-ultimatedanimatedcharacter-casual-female",
@@ -9382,7 +9782,7 @@
    }
   },
   {
-   "id": 236,
+   "id": 246,
    "name": "NOA",
    "type": "mesh3d",
    "assetId": "quaternius-ultimatedanimatedcharacter-casual3-female",
@@ -9426,7 +9826,7 @@
    }
   },
   {
-   "id": 237,
+   "id": 247,
    "name": "JASLEEN",
    "type": "mesh3d",
    "assetId": "quaternius-ultimatedanimatedcharacter-ninja-female",
@@ -9470,7 +9870,7 @@
    }
   },
   {
-   "id": 238,
+   "id": 248,
    "name": "HIKARI",
    "type": "mesh3d",
    "assetId": "quaternius-ultimatedanimatedcharacter-casual2-female",
@@ -9514,7 +9914,7 @@
    }
   },
   {
-   "id": 239,
+   "id": 249,
    "name": "Bâtisseuse",
    "type": "mesh3d",
    "assetId": "quaternius-ultimatedanimatedcharacter-worker-female",
@@ -9558,7 +9958,7 @@
    }
   },
   {
-   "id": 240,
+   "id": 250,
    "name": "Modeleur",
    "type": "mesh3d",
    "assetId": "quaternius-ultimatedanimatedcharacter-casual-male",
@@ -9602,7 +10002,7 @@
    }
   },
   {
-   "id": 241,
+   "id": 251,
    "name": "Gardien du Nexus",
    "type": "mesh3d",
    "assetId": "quaternius-ultimatedanimatedcharacter-wizard",
@@ -9646,7 +10046,7 @@
    }
   },
   {
-   "id": 242,
+   "id": 252,
    "name": "Négociant",
    "type": "mesh3d",
    "assetId": "quaternius-ultimatedanimatedcharacter-suit-male",
@@ -9690,7 +10090,7 @@
    }
   },
   {
-   "id": 243,
+   "id": 253,
    "name": "Monsieur Carlin",
    "type": "mesh3d",
    "assetId": "quaternius-ultimatedanimatedcharacter-pug",
@@ -9739,7 +10139,7 @@
    }
   },
   {
-   "id": 244,
+   "id": 254,
    "name": "Fragment du Nexus",
    "type": "mesh3d",
    "assetId": "quaternius-cyberpunkgamekit-collectible-gear",
@@ -9803,7 +10203,7 @@
    }
   },
   {
-   "id": 245,
+   "id": 255,
    "name": "Fragment du moteur",
    "type": "mesh3d",
    "assetId": "quaternius-cyberpunkgamekit-collectible-gear",
@@ -9867,7 +10267,7 @@
    }
   },
   {
-   "id": 246,
+   "id": 256,
    "name": "Fragment du jardin",
    "type": "mesh3d",
    "assetId": "quaternius-cyberpunkgamekit-collectible-gear",
@@ -9931,7 +10331,7 @@
    }
   },
   {
-   "id": 247,
+   "id": 257,
    "name": "Fragment martien",
    "type": "mesh3d",
    "assetId": "quaternius-cyberpunkgamekit-collectible-gear",
@@ -9995,7 +10395,7 @@
    }
   },
   {
-   "id": 248,
+   "id": 258,
    "name": "Fragment de l’entrepôt",
    "type": "mesh3d",
    "assetId": "quaternius-cyberpunkgamekit-collectible-gear",
@@ -10059,7 +10459,7 @@
    }
   },
   {
-   "id": 249,
+   "id": 259,
    "name": "Scène · concert SEVEN",
    "type": "mesh3d",
    "assetId": "primitive-cylinder",
@@ -10116,7 +10516,7 @@
    }
   },
   {
-   "id": 250,
+   "id": 260,
    "name": "Caisse · BUSINESS",
    "type": "mesh3d",
    "assetId": "prop-crate",

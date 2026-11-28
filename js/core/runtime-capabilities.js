@@ -1,4 +1,4 @@
-import {inspectCombat} from './combat-runtime.js';
+import {inspectCombat,inspectCombatDefense} from './combat-runtime.js';
 import {inspectPlatformMotion} from './physics-2d.js';
 import {inspectAnimationRig} from './skeletal-animation.js';
 import {inspectInputActions} from './input-actions.js';
@@ -59,6 +59,7 @@ export function inspectRuntimeCompatibility(entities,{target='web',backend='web'
   if(e.csharpScript?.enabled!==false&&e.csharpScript?.source?.trim()&&target!=='native')add((e.name||'#'+e.id)+' · script '+e.csharpScript.name+' : ce script doit être compilé par Play C# local (.NET 8) ; utilise WarScript pour l’export Web.',e.id);
  }
  for(const e of entities)if(e.combat)for(const message of inspectCombat(e.combat))issues.push({severity:'error',entityId:e.id,message});
+ for(const e of entities)if(e.combatDefense)for(const message of inspectCombatDefense(e.combatDefense))issues.push({severity:'error',entityId:e.id,message});
  return [...issues,...inspectWarScripts(entities,project),...inspectWebScripts(entities,project)];
 }
 export function nativePlayEntities(entities){

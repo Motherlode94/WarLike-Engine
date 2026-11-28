@@ -1,4 +1,4 @@
-import {inspectCombat} from '../core/combat-runtime.js';
+import {inspectCombat,inspectCombatDefense} from '../core/combat-runtime.js';
 import {defaultInputActions,inspectInputActions,inputActionDefaults} from '../core/input-actions.js';
 // Fallback Inspector for registered data-driven Web components without a
 // dedicated editor. Never replace a custom inspector and never mutate in Play.
@@ -85,6 +85,7 @@ export function renderGenericComponents(root,entity){
      const next=typeof value==='boolean'?input.checked:
        typeof value==='number'?inspectorNumber(input.value):input.value;
      if(definition.id==='combat'){const candidate=structuredClone(entity.combat);setInspectorValue([candidate],path,next);const errors=inspectCombat(candidate);if(errors.length)throw Error(errors.join(' '));}
+     if(definition.id==='combatDefense'){const candidate=structuredClone(entity.combatDefense);setInspectorValue([candidate],path,next);const errors=inspectCombatDefense(candidate);if(errors.length)throw Error(errors.join(' '));}
      if(!setInspectorValue([entity[definition.id]],path,next))throw Error('Propriété non modifiable');
      record('Inspector : '+definition.name+' · '+path.join('.'));notify();
     }catch(error){if(input.setCustomValidity){input.setCustomValidity(error.message);input.reportValidity?.()}}

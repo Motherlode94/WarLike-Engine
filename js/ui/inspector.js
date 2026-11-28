@@ -1,3 +1,4 @@
+import {bindObjectReferenceDrop,objectReferenceKeys} from './object-reference-drag-drop.js';
 import {insertInspectorAnimationKey} from '../core/animation-studio.js';
 import {animationFields} from '../core/animation-clips.js';
 import {createCSharpWebCopy} from '../core/csharp-web-copy.js';
@@ -71,7 +72,7 @@ function colorPalette(parent,o,key,label='Couleur'){
  for(const color of colorsPreset){const btn=document.createElement('button');btn.type='button';btn.className='warlike-color-swatch';btn.style.backgroundColor=color;btn.style.setProperty('--swatch-color',color);btn.title=color;btn.setAttribute('aria-label','Appliquer '+color);btn.disabled=state.playing;btn.onclick=()=>apply(color);palette.append(btn)}
  root.append(palette);parent.append(root);
 }
-function selectField(parent,o,key,label,opts){const line=document.createElement('div');line.className='property-row';const title=document.createElement('label');title.textContent=label;const select=document.createElement('select');select.id='inspector-select-'+(++inspectorFieldSerial);title.htmlFor=select.id;select.disabled=state.playing;for(const value of opts){const option=document.createElement('option');option.value=typeof value==='object'?value.value:value;option.textContent=typeof value==='object'?value.label:value;select.append(option)}select.value=o[key]||(typeof opts[0]==='object'?opts[0].value:opts[0]);select.onchange=()=>{o[key]=typeof o[key]==='number'?Number(select.value):select.value;record('Inspector : '+label);notify()};line.append(title,select);parent.append(line)}
+function selectField(parent,o,key,label,opts){const line=document.createElement('div');line.className='property-row';const title=document.createElement('label');title.textContent=label;const select=document.createElement('select');select.id='inspector-select-'+(++inspectorFieldSerial);title.htmlFor=select.id;select.disabled=state.playing;for(const value of opts){const option=document.createElement('option');option.value=typeof value==='object'?value.value:value;option.textContent=typeof value==='object'?value.label:value;select.append(option)}select.value=o[key]||(typeof opts[0]==='object'?opts[0].value:opts[0]);select.onchange=()=>{o[key]=typeof o[key]==='number'?Number(select.value):select.value;record('Inspector : '+label);notify()};if(objectReferenceKeys.includes(key))bindObjectReferenceDrop(select);line.append(title,select);parent.append(line)}
 function component(parent,title,build){
  const details=document.createElement('details');details.className='inspector-component';details.dataset.componentTitle=title;
  details.open=title==='Transform';
@@ -102,7 +103,7 @@ function renderNativeComponents(root,o){
  const label=document.createElement('span');label.textContent=labels[key]||key;row.append(label);
  const value=definition[key]??defaults[definition.kind]?.[key];
  const reference=['targetId','ownerId','actorId','entityId'].includes(key),input=document.createElement(reference?'select':'input');input.disabled=state.playing;input.setAttribute('aria-label',labels[key]||key);
- if(reference){const objects=[{id:0,name:'Aucun'},...state.entities];if(value&&!objects.some(object=>object.id===value))objects.push({id:value,name:'Référence manquante'});for(const object of objects){const option=document.createElement('option');option.value=String(object.id);option.textContent=object.name+' · #'+object.id;input.append(option)}input.value=String(value||0);input.onchange=()=>{definition[key]=Number(input.value);record('Référence '+definition.kind+' : '+key);notify()}}
+ if(reference){bindObjectReferenceDrop(input);const objects=[{id:0,name:'Aucun'},...state.entities];if(value&&!objects.some(object=>object.id===value))objects.push({id:value,name:'Référence manquante'});for(const object of objects){const option=document.createElement('option');option.value=String(object.id);option.textContent=object.name+' · #'+object.id;input.append(option)}input.value=String(value||0);input.onchange=()=>{definition[key]=Number(input.value);record('Référence '+definition.kind+' : '+key);notify()}}
  else if(typeof value==='boolean'){input.type='checkbox';input.checked=value;input.onchange=()=>{definition[key]=input.checked;record('Composant '+definition.kind+' : '+key);notify()}}
  else if(Array.isArray(value)){input.type='text';input.value=value.join(', ');input.placeholder='ID séparés par des virgules';input.onchange=()=>{const ids=input.value.trim()?input.value.trim().split(/[\s,;]+/).map(Number):[];if(ids.length>64||ids.some(id=>!Number.isSafeInteger(id)||id<=0)||new Set(ids).size!==ids.length){input.value=(definition[key]??value).join(', ');return}definition[key]=ids;record('Composant '+definition.kind+' : '+key);notify()}}
  else if(typeof value==='number'){input.type='number';input.step='any';input.value=String(value);input.onchange=()=>{if(!input.value.trim()||!Number.isFinite(Number(input.value))){input.value=String(definition[key]??value);return}definition[key]=Number(input.value);record('Composant '+definition.kind+' : '+key);notify()}}
@@ -209,7 +210,7 @@ function renderBoneSocketInspector(root,object){
  const source=document.createElement('select');source.disabled=state.playing;source.setAttribute('aria-label','GameObject parent du socket');
  const no=document.createElement('option');no.value='';no.textContent='Choisir un personnage riggé';source.append(no);
  for(const e of state.entities.filter(e=>e.id!==object.id&&(e.model3dId||e.assetId))){const opt=document.createElement('option');opt.value=String(e.id);opt.textContent=e.name;source.append(opt)}
- source.value=socket.targetId===null?'':String(socket.targetId);
+ source.value=socket.targetId===null?'':String(socket.targetId);bindObjectReferenceDrop(source);
  const bone=document.createElement('select');bone.disabled=state.playing;bone.setAttribute('aria-label','Os du squelette pour le socket');
  const label=document.createElement('label');label.textContent='GameObject animé';label.append(source);details.append(label);
  const boneLabel=document.createElement('label');boneLabel.textContent='Os de fixation';boneLabel.append(bone);details.append(boneLabel);

@@ -31,7 +31,8 @@ test('FBX conversion retains every dinosaur take and fixes fully transparent leg
 test('models across every requested family are included with source previews',()=>{
  const all=[...freeModels3d,...quaterniusModels3d];assert.equal(new Set(all.map(a=>a.id)).size,all.length);
  for(const category of ['Characters','Weapons','Vehicles','Monsters','Animals','Buildings','Nature','Props','Food'])assert.ok(all.filter(a=>a.category===category).length>=10,category);
- for(const asset of all)assert.ok(existsSync(new URL(asset.thumbnailUrl,root)),asset.id);
+ // Thumbnails are packed in per-pack sheets (scripts/assets/build-thumbnail-atlases.py); the URL must resolve to an entry.
+ const atlases=new Map();for(const asset of all){const at=asset.thumbnailUrl.lastIndexOf('/')+1,dir=asset.thumbnailUrl.slice(0,at);if(!atlases.has(dir))atlases.set(dir,JSON.parse(read(dir.replace(/^\.\//,'')+'atlas.json')));const item=atlases.get(dir).items[asset.thumbnailUrl.slice(at)];assert.ok(item,asset.id);assert.ok(existsSync(new URL(dir+atlases.get(dir).sheets[item[0]],root)),asset.id)}
  for(const texture of JSON.parse(read('assets/free/textures.json')))assert.equal(createHash('sha256').update(read(texture.url)).digest('hex'),texture.sha256,texture.url);
 });
 test('game export includes models referenced in any scene or Blueprint and their shared textures only',()=>{

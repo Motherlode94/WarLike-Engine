@@ -20,6 +20,7 @@ export const playerModules=[
   "js/assets/quaternius-game-assets.js",
   "js/assets/real-models-3d.js",
   "js/assets/survival-sprites-2d.js",
+  "js/assets/thumbnail-atlas.js",
   "js/core/adventure-runtime.js",
   "js/core/ai-perception.js",
   "js/core/aircraft-camera.js",

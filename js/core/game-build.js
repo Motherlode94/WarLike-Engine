@@ -79,14 +79,16 @@ export function gameRuntimeModels(data){
  return [...models.values()];
 }
 export function gameRuntimeFiles(files,data){
- const usedModels=new Set(),toolPreviews=new Set(),toolIds=new Set(Object.values(survivalTools).map(tool=>tool.modelId));
- for(const asset of gameRuntimeModels(data)){if(toolIds.has(asset.id)&&asset.thumbnailUrl?.startsWith('./assets/free/'))toolPreviews.add(asset.thumbnailUrl.slice(2));if(asset.url?.startsWith('./assets/free/'))usedModels.add(asset.url.slice(2));for(const texture of asset.textureFiles||[])usedModels.add(texture.replace(/^\.\//,''))}
+ const usedModels=new Set(),toolPreviews=new Set(),toolPreviewDirs=new Set(),toolIds=new Set(Object.values(survivalTools).map(tool=>tool.modelId));
+ for(const asset of gameRuntimeModels(data)){if(toolIds.has(asset.id)&&asset.thumbnailUrl?.startsWith('./assets/free/')){const preview=asset.thumbnailUrl.slice(2);toolPreviews.add(preview);toolPreviewDirs.add(preview.slice(0,preview.lastIndexOf('/')+1))}if(asset.url?.startsWith('./assets/free/'))usedModels.add(asset.url.slice(2));for(const texture of asset.textureFiles||[])usedModels.add(texture.replace(/^\.\//,''))}
  const modules=new Set(playerModules),styles=new Set(['style','studio-polish','blueprint-hub','adventure','survival','project-genres','company','life','creative-studios','runtime-player','runtime-profiler'].map(n=>'css/'+n+'.css'));
  return files.filter(name=>{
   if(/\.m?js$/.test(name)&&!modules.has(name))return false;
   if(name.endsWith('.html')&&name!=='index.html')return false;
   if(name.startsWith('css/')&&!styles.has(name))return false;
-  return toolPreviews.has(name)||!name.startsWith('assets/free/')||!name.includes('/previews/')&&!/\/(models|textures)\.json$/.test(name)&&(!(name.endsWith('.glb')||name.startsWith('assets/free/textures/'))||usedModels.has(name));
+  // Packed thumbnails (previews/atlas.json + atlas-N.webp) of survival tools shown in the game HUD.
+  const packedPreview=/\/previews\/atlas(?:-\d+\.webp|\.json)$/.test(name)&&toolPreviewDirs.has(name.slice(0,name.lastIndexOf('/')+1));
+  return packedPreview||toolPreviews.has(name)||!name.startsWith('assets/free/')||!name.includes('/previews/')&&!/\/(models|textures)\.json$/.test(name)&&(!(name.endsWith('.glb')||name.startsWith('assets/free/textures/'))||usedModels.has(name));
  });
 }
 export function gameBuildModelCatalog(name,source,data){

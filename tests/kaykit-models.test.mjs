@@ -20,7 +20,9 @@ test('all 151 official KayKit meshes decode with original embedded textures, UVs
   for(const part of g.parts){assert.ok(part.texture?.bytes?.length>8,a.id);assert.ok(part.texcoords?.length>0);assert.ok(part.vertices.every(Number.isFinite))}
   for(let i=0;i<3;i++)assert.ok(Math.abs(g.normalizedSize[i]-a.normalizedSize[i])<1e-5,a.id);
   assert.equal(get3dAsset(a.id)?.url,a.url);
-  const png=read(a.thumbnailUrl);assert.equal(png.subarray(1,4).toString(),'PNG');previews.add(createHash('sha256').update(png).digest('hex'));
+  // Thumbnails live in the pack's sheet (previews/atlas.json); each model keeps its own cell.
+  const at=a.thumbnailUrl.lastIndexOf('/')+1,atlas=JSON.parse(read(a.thumbnailUrl.slice(0,at)+'atlas.json')),cell=atlas.items[a.thumbnailUrl.slice(at)];
+  assert.ok(cell,a.id);assert.equal(read(a.thumbnailUrl.slice(0,at)+atlas.sheets[cell[0]]).subarray(8,12).toString(),'WEBP');previews.add(a.thumbnailUrl.slice(0,at)+cell.join(','));
   const store=toStoreAsset(a,'KayKit');assert.equal(store.bundled,true);assert.equal(prefabFromBundledAsset({...store,url:new URL(a.url,'https://warlike-engine.pages.dev/').href}).components.model3dId,a.id);
  }
  assert.ok(previews.size>140);

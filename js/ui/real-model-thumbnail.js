@@ -1,6 +1,7 @@
 import {renderGlbPreview} from './glb-preview.js';
 import {model3dById} from '../assets/real-models-3d.js';
 import {getModelGeometry} from '../assets/real-models-3d.js';
+import {resolveThumbnailUrl} from '../assets/thumbnail-atlas.js';
 // Thumbnail is rendered from the real mesh triangles, not a generic prefab symbol.
 // Simple software raster preview (no additional WebGL contexts).
 const thumbCache=new Map();
@@ -63,7 +64,10 @@ export function assignModelThumbnail(image,id){
   };
   image.src=url;
  };
- if(entry?.thumbnailUrl){
+ if(entry?.thumbnailUrl)resolveThumbnailUrl(entry.thumbnailUrl).then(src=>{
+  // Resolved asynchronously from the pack sheet: attach handlers only now, so the placeholder's
+  // own load event cannot be mistaken for the thumbnail's.
+  if(!current())return;
   image.onload=()=>{
    if(!current())return;
    image.onload=null;image.onerror=null;
@@ -72,6 +76,6 @@ export function assignModelThumbnail(image,id){
    image.title='Vignette du modèle réel — source Polygonal Mind';
   };
   image.onerror=()=>{image.onload=null;renderGeometry()};
-  image.src=entry.thumbnailUrl;
- }else tryScreenshot();
+  image.src=src;
+ });else tryScreenshot();
 }

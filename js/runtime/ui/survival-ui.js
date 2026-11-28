@@ -1,4 +1,5 @@
 import {get3dAsset} from '../../assets/catalog-3d.js';
+import {setThumbnailSrc} from '../../assets/thumbnail-atlas.js';
 import {survivalTools,survivalToolStatus} from '../../core/survival-tools.js';
 import {state} from '../../core/state.js';
 import {workspace} from '../../core/workspaces.js';
@@ -123,7 +124,7 @@ export function initSurvivalUi(){
   buttons.drink.disabled||=inventoryCount(p,'water')<=0;buttons.eat.disabled||=inventoryCount(p,'berries')<=0;buttons.refuel.disabled||=inventoryCount(p,'wood')<=0;buttons.rest.disabled||=s.restCooldown>0;buttons.revive.disabled||=inventoryCount(p,'fiber')<2;
   pause.hidden=isLanGuest();pause.disabled=!gameIsRunning();
   for(const [id,b] of Object.entries(craftButtons))b.disabled=disabled||Object.entries(survivalRecipes[id].cost).some(([item,count])=>inventoryCount(p,item)<count);
-  for(const [id,row] of Object.entries(toolRows)){const tool=survivalToolStatus(p,id),asset=get3dAsset(tool.modelId);if(asset?.thumbnailUrl&&!row.img.getAttribute('src'))row.img.src=asset.thumbnailUrl;row.img.hidden=!asset?.thumbnailUrl;row.meter.max=tool.maxDurability;row.meter.value=tool.durability;row.card.classList.toggle('broken',tool.owned&&!tool.usable);row.text.textContent=tool.owned?tool.name+' · '+tool.durability+'/'+tool.maxDurability+' utilisations'+(tool.usable?'':' · cassée'):tool.name+' à fabriquer · +'+tool.bonus+' '+survivalResources[tool.resource]+' / récolte';row.repair.disabled=disabled||!tool.owned||tool.durability===tool.maxDurability||Object.entries(tool.repair).some(([id,count])=>inventoryCount(p,id)<count);craftButtons[id].disabled||=tool.owned}
+  for(const [id,row] of Object.entries(toolRows)){const tool=survivalToolStatus(p,id),asset=get3dAsset(tool.modelId);if(asset?.thumbnailUrl&&row.img.dataset.thumbnailFor!==String(asset.thumbnailUrl))setThumbnailSrc(row.img,asset.thumbnailUrl);row.img.hidden=!asset?.thumbnailUrl;row.meter.max=tool.maxDurability;row.meter.value=tool.durability;row.card.classList.toggle('broken',tool.owned&&!tool.usable);row.text.textContent=tool.owned?tool.name+' · '+tool.durability+'/'+tool.maxDurability+' utilisations'+(tool.usable?'':' · cassée'):tool.name+' à fabriquer · +'+tool.bonus+' '+survivalResources[tool.resource]+' / récolte';row.repair.disabled=disabled||!tool.owned||tool.durability===tool.maxDurability||Object.entries(tool.repair).some(([id,count])=>inventoryCount(p,id)<count);craftButtons[id].disabled||=tool.owned}
   const ownedTools=Object.keys(survivalTools).map(id=>survivalToolStatus(p,id)).filter(tool=>tool.owned);toolSummary.textContent=ownedTools.length?'Outils · '+ownedTools.map(tool=>tool.name+' '+tool.durability+'/'+tool.maxDurability).join(' · '):'Outils · fabriquer et réparer';
   const progress=survivalMilestones(state.entities,{mode:workspace.mode});
   const nextGoal=Object.entries(goals).find(([key])=>!progress[key]);if(nextGoal)glance.textContent+=' · Objectif : '+nextGoal[1].label;

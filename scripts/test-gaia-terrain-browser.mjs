@@ -22,7 +22,7 @@ try{
  page.on('pageerror',e=>report.errors.push(e.message));
  await page.goto('http://127.0.0.1:'+server.address().port,{waitUntil:'load'});
  await page.locator('body.reference-engine').waitFor();
- await page.evaluate(async()=>{const {createProject}=await import('/js/core/project-hub.js');createProject('Gaia brush P1','3d')});
+ await page.evaluate(async()=>{const {createProject}=await import('/js/core/project-hub.js');createProject('Gaia brush P1','3d');const {state,notify}=await import('/js/core/state.js');const {createCleanStarterScene3d}=await import('/js/core/clean-starter-scene.js');state.entities=createCleanStarterScene3d();state.nextId=4;notify();});
  await page.locator('#hubClose').click();
  await page.locator('#hubOverlay').waitFor({state:'hidden'});
  await page.getByRole('button',{name:'Sélectionner Terrain',exact:true}).click();

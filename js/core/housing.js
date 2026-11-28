@@ -3,7 +3,7 @@ import {playSound} from './audio.js';
 import {state} from './state.js';
 import {getAsset} from '../assets/catalog.js';
 export const homeIds=new Set(['city-house','city-apartments','survival-safehouse','survival-cabin','fantasy-inn']);
-export const isHome=o=>o?.type==='prefab'&&homeIds.has(o.assetId);
+export const isHome=o=>o?.type==='prefab'&&homeIds.has(o.assetId)&&o.houseDoorOpen!==undefined;
 export const housing={inside:null,doorHeld:false,lightHeld:false,progress:0,lightOn:true,x:0,y:0,transition:0};
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
 const nearest=(p)=>state.entities.filter(isHome).map(h=>({h,d:Math.hypot(p.x+p.w/2-(h.x+h.w/2),p.y+p.h/2-(h.y+h.h+12))})).sort((a,b)=>a.d-b.d)[0];

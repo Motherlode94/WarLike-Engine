@@ -4,7 +4,7 @@ import {state} from './state.js';
 import {getAsset} from '../assets/catalog.js';
 import {giveItem,hasItem,notice} from './rpg-systems.js';
 import {currentVehicle,driving} from './vehicle.js';
-export const isElement=o=>o?.type==='prefab'&&getAsset(o.assetId)?.category==='Elements';
+export const isElement=o=>o?.type==='prefab'&&getAsset(o.assetId)?.category==='Elements'&&o.elementEnabled===true;
 export const elementDefaults=()=>({elementEnabled:true,elementValue:1,elementDamage:10,elementRadius:52,elementTargetX:600,elementTargetY:350,elementKey:'keycard',elementCooldown:0,elementUsed:false});
 export const elementsRuntime={checkpoint:null,coins:0,finished:false,interactionHeld:false,boostTime:0,damageCooldown:0,notifications:[]};
 const center=o=>({x:o.x+o.w/2,y:o.y+o.h/2});

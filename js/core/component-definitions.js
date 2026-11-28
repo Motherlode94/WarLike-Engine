@@ -1,3 +1,4 @@
+import {defaultCombat,combatFieldLabels,combatModes,defaultCombatDefense} from './combat-runtime.js';
 import {newId,templates} from '../../script-editor/core.js';
 import {defaultCollider3d,defaultJoint3d} from './collider-3d.js';
 import {defaultSurvival,defaultSurvivalNode,defaultSurvivalWorld} from './survival-runtime.js';
@@ -77,6 +78,8 @@ export const webComponentDefinitions=[
  {id:'aircraftLandingGear',name:'Aircraft Landing Gear · Suspension Rapier',category:'Véhicule',modes:['3d'],description:'Roues, contacts au sol, amortisseurs et freinage sur piste avec Rapier. Repli contrôlé par Aircraft Systems.',create:()=>defaultAircraftLandingGear('airplane')},
  {id:'aircraftSystems',name:'Aircraft Systems · Train, volets, aérofreins et rotors',category:'Véhicule',modes:['3d'],description:'États aérodynamiques du train, des volets et aérofreins, angles de rotation des hélices/rotors; requiert Aircraft Physics.',create:defaultAircraftSystems}, {id:'navigationAgent',name:'Navigation Agent · Points de passage',category:'Navigation',description:'Déplacement 2D/3D sur points/cible via collisions. Navigation locale sans NavMesh.',create:defaultNavigationAgent},
  {id:'animalController',name:'Animal Controller · Comportement',category:'Personnage',description:'Locomotion de faune 2D/3D : errance et fuite, avec collisions et paramètres Animator. À utiliser sans IA combat active.',create:defaultAnimalController},
+ {id:'combat',name:'Combat · Mêlée / Tir / Magie',category:'Gameplay',description:'Attaque directionnelle, préparation, récupération, endurance et obstacles. F ou action personnalisée ; méthodes Blueprint et scripts indépendantes.',create:defaultCombat,fieldLabels:combatFieldLabels,fieldChoices:{mode:combatModes,spell:['bolt','nova']}},
+ {id:'combatDefense',name:'Combat · Résistances',category:'Gameplay',description:'Réduction des dégâts physiques et magiques (0–100 %).',create:defaultCombatDefense,fieldLabels:{enabled:'Résistances activées',physicalResistance:'Résistance physique · %',magicResistance:'Résistance magique · %'}},
  {id:'stats',name:'Stats · Santé et endurance',category:'Personnage',description:'Santé, endurance et régénération.',create:defaultStats},
  {id:'inventory',name:'Inventaire',category:'Personnage',description:'Objets, capacité et équipement.',create:defaultInventory},
  {id:'ai',name:'IA · Perception et navigation',category:'Intelligence artificielle',description:'Vision, mémoire, patrouille, poursuite et combat.',create:defaultAi},

@@ -24,7 +24,7 @@ test('new projects cannot install demo games or default actors',()=>{
  const hub=read('js/core/project-hub.js');
  assert.match(hub,/const chosenGenre='sandbox'/);
  assert.match(hub,/slots\[mode\]=entry\(mode==='2d'\?defaults2d\(\):defaults3d\(\)\)/);
- assert.match(hub,/name:'Main Camera 2D'/);
+ assert.match(hub,/defaults2d=\(\)=>\[\]/);
  assert.doesNotMatch(hub,/slots\[mode\]=selected==='sandbox'/);
  assert.doesNotMatch(hub,/createGenreScene\(selected,mode\)/);
 });

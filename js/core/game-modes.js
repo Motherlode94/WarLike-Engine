@@ -1,3 +1,4 @@
+import {findPlayerActor} from './gameplay-components.js';
 // WarLike Studio modular single-player game rules.
 // Multiplayer networking, matchmaking and authoritative servers are NOT implemented.
 import {state} from './state.js';
@@ -16,7 +17,7 @@ const runtime={elapsed:0,teamScores:{1:0,2:0},kills:0,deaths:0,alive:0,won:false
 export const modeRuntime=runtime;
 const center=o=>({x:o.x+o.w/2,y:o.y+o.h/2});
 const participant=e=>e?.isCompetitor===true||e?.type==='player'||e?.type==='character'||e?.type==='prefab'&&['Characters','Monsters'].includes(getAsset(e.assetId)?.category);
-const getPlayer=()=>state.entities.find(e=>e.type==='player'||e.type==='character'||e.type==='prefab'&&getAsset(e.assetId)?.category==='Characters');
+const getPlayer=()=>findPlayerActor(state.entities,{mode:'2d'});
 const push=(message)=>{runtime.events.push({message,until:runtime.elapsed+4});if(runtime.events.length>5)runtime.events.shift()};
 export function resetGameMode(){const m=currentMode();Object.assign(runtime,{elapsed:0,teamScores:{1:0,2:0},kills:0,deaths:0,alive:0,won:false,winner:'',roundOver:false,botTimers:new Map(),
  role:m?.role||'Civilian',money:m?.startingMoney||0,payTimer:0,zoneRadius:m?.zoneRadius||650,capture:0,captureOwner:0,captureScoring:0,events:[],playerRespawn:0,playerOut:false,leaderboard:{},assists:0});

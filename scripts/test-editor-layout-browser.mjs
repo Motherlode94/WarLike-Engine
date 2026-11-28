@@ -27,7 +27,7 @@ try{
   page=await (await browser.newContext({viewport:{width:1440,height:900}})).newPage();
   page.on('pageerror',error=>report.errors.push(mode+': '+error.message));
   await page.goto(origin,{waitUntil:'load'});await page.locator('body.reference-engine').waitFor();
-  await page.evaluate(async mode=>{const {createProject}=await import('/js/core/project-hub.js');createProject('Layout '+mode,mode);},mode);
+  await page.evaluate(async mode=>{const {createProject}=await import('/js/core/project-hub.js');createProject('Layout '+mode,mode);const {state,notify}=await import('/js/core/state.js');if(state.entities.length)throw Error('New project must be empty');if(mode==='3d'){const {createCleanStarterScene3d}=await import('/js/core/clean-starter-scene.js');state.entities=createCleanStarterScene3d();}else{const {defaultSceneCamera2d}=await import('/js/core/scene-camera-2d.js');state.entities=[{id:1,name:'Main Camera 2D',type:'object',x:0,y:0,w:32,h:32,color:'#8db4ce',camera2d:defaultSceneCamera2d()}];}state.nextId=Math.max(...state.entities.map(o=>o.id))+1;notify();},mode);
   await page.locator('#hubClose').click();await page.waitForTimeout(2500);
   // Select the camera so the Inspector shows Transform and its components.
   await page.locator('aside, .hierarchy').getByText(mode==='2d'?'Main Camera 2D':'Main Camera',{exact:true}).first().click();await page.waitForTimeout(800);

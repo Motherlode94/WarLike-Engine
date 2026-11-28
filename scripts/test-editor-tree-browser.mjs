@@ -80,7 +80,7 @@ try{
  // then exercise native Play and Stop; no transient Horror checkbox is involved.
  await page.evaluate(async()=>{
   const [{createProject},{state,notify},{prefab3d}]=await Promise.all([import('/js/core/project-hub.js'),import('/js/core/state.js'),import('/js/assets/catalog-3d.js')]);
-  createProject('Kits de construction','3d');const actor=prefab3d('free-space-kit-astronautb',state.nextId++,0,0);actor.name='Joueur Horror';state.entities.push(actor);state.selected=[actor.id];notify();
+  createProject('Kits de construction','3d');const {createCleanStarterScene3d}=await import('/js/core/clean-starter-scene.js');state.entities=createCleanStarterScene3d();state.nextId=4;const actor=prefab3d('free-space-kit-astronautb',state.nextId++,0,0);actor.name='Joueur Horror';state.entities.push(actor);state.selected=[actor.id];notify();
  });
  await page.locator('#openBlueprint').click();await page.locator('.bp-tab').filter({hasText:'Bibliothèque'}).click();
  const horrorCard=page.locator('.bp-template-card').filter({has:page.getByRole('heading',{name:'BP_Horror_Player',exact:true})});

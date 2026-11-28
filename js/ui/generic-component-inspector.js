@@ -1,3 +1,4 @@
+import {defaultInputActions,inspectInputActions,inputActionDefaults} from '../core/input-actions.js';
 // Fallback Inspector for registered data-driven Web components without a
 // dedicated editor. Never replace a custom inspector and never mutate in Play.
 import {componentChoices,resetObjectComponent,removeObjectComponent,componentRemovalBlockers} from '../core/component-definitions.js';
@@ -8,6 +9,33 @@ import {workspace} from '../core/workspaces.js';
 import {defaultGroundVehiclePhysics,validateGroundVehiclePhysics} from '../core/ground-vehicle-rapier.js';
 import {defaultAirplanePhysics,defaultHelicopterPhysics} from '../core/aircraft-flight-physics.js';
 
+export function editCustomInputAction(config,name,binding,previous=null){
+ if(!config||typeof config!=='object'||config.customActions!=null&&(typeof config.customActions!=='object'||Array.isArray(config.customActions)))return {ok:false,error:'Le registre existant doit être conservé et corrigé avant édition.'};
+ const actions=config.customActions||{};
+ if(typeof name!=='string'||!/^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(name)||['constructor','prototype','__proto__'].includes(name))return {ok:false,error:'Nom : lettre initiale, puis lettres, chiffres, _ ou - (64 caractères).'};
+ if(name!==previous&&(Object.hasOwn(inputActionDefaults,name)||Object.hasOwn(actions,name)))return {ok:false,error:'Ce nom est déjà utilisé ou réservé à une commande native.'};
+ if(previous!=null&&!Object.hasOwn(actions,previous))return {ok:false,error:'Action d’origine introuvable.'};
+ if(previous==null&&Object.keys(actions).length>=64)return {ok:false,error:'64 actions personnalisées maximum dans cet éditeur.'};
+ if(typeof binding!=='string'||inspectInputActions({...defaultInputActions(),forward:binding}).length)return {ok:false,error:'Entre une à huit touches ou commandes de manette valides, séparées par des virgules.'};
+ const next={...actions};if(previous!=null&&previous!==name)delete next[previous];Object.defineProperty(next,name,{value:binding.trim(),enumerable:true,writable:true,configurable:true});config.customActions=next;return {ok:true};
+}
+export function removeCustomInputAction(config,name){if(!config?.customActions||Array.isArray(config.customActions)||!Object.hasOwn(config.customActions,name))return false;delete config.customActions[name];return true;}
+const inputLabels={enabled:'Commandes activées',replaceDefaults:'Remplacer les touches par défaut',forward:'Avancer',backward:'Reculer',left:'Gauche',right:'Droite',sprint:'Courir',jump:'Sauter',dodge:'Esquiver',interact:'Interagir',handbrake:'Frein à main',crouch:'S’accroupir',flashlight:'Lampe'};
+function customInputEditor(body,config){
+ const section=document.createElement('section');section.className='custom-input-actions';section.append(text('h4','Actions personnalisées'));
+ const actions=config.customActions;
+ if(actions!=null&&(typeof actions!=='object'||Array.isArray(actions))){section.append(text('p','Le registre existant est conservé ; son format ne permet pas cette édition.'));body.append(section);return;}
+ const row=(name='',binding='',fresh=false)=>{
+  const line=document.createElement('div');line.className='custom-input-action-row';line.dataset.actionName=name;
+  const key=document.createElement('input'),value=document.createElement('input'),save=document.createElement('button'),error=document.createElement('p');key.value=name;value.value=String(binding);key.maxLength=64;value.maxLength=256;
+  key.setAttribute('aria-label',fresh?'Nouvelle action':'Nom de l’action '+name);value.setAttribute('aria-label',fresh?'Touches de la nouvelle action':'Touches de l’action '+name);key.placeholder='ex. utiliser';value.placeholder='ex. v, gamepad0:button2';save.type='button';save.textContent=fresh?'Ajouter l’action':'Enregistrer '+name;error.setAttribute('role','alert');
+  key.disabled=value.disabled=save.disabled=state.playing;
+  save.onclick=()=>{if(state.playing)return;const result=editCustomInputAction(config,key.value.trim(),value.value,fresh?null:name);if(!result.ok){error.textContent=result.error;return;}record('Input : '+(fresh?'ajouter':'modifier')+' une action');notify();};line.append(key,value,save);
+  if(!fresh){const remove=document.createElement('button');remove.type='button';remove.textContent='Supprimer '+name;remove.disabled=state.playing;remove.onclick=()=>{if(!state.playing&&removeCustomInputAction(config,name)){record('Input : supprimer une action');notify()}};line.append(remove);}
+  line.append(error);section.append(line);
+ };
+ for(const [name,binding] of Object.entries(actions||{}))row(name,binding);row('','',true);body.append(section);
+}
 const dedicated=new Set([
  'webScripts','warScripts','sequence','animatorGraph',
  'collider2d','rigidbody2d','joint2d','effector2d','controller2d','collider3d','rigidbody3d','joint3d',
@@ -34,10 +62,11 @@ export function renderGenericComponents(root,entity){
   const body=document.createElement('div');body.className='component-content';
   const fields=commonInspectorFields([entity[definition.id]]);
   for(const path of fields){
+   if(definition.id==='inputActions'&&path[0]==='customActions')continue;
    const value=inspectValue(entity[definition.id],path);
    if(!['boolean','string','number'].includes(typeof value))continue;
    const row=document.createElement('div');row.className='property-row';
-   const name=text('label',definition.fieldLabels?.[path.join('.')]||path.join(' · '));
+   const name=text('label',definition.fieldLabels?.[path.join('.')]||(definition.id==='inputActions'?inputLabels[path[0]]:null)||path.join(' · '));
    const cameraMode=['sceneCamera3d','camera2d'].includes(definition.id)&&path.length===1&&path[0]==='mode';
    const input=document.createElement(cameraMode?'select':'input');
    if(cameraMode){
@@ -48,7 +77,7 @@ export function renderGenericComponents(root,entity){
    }else input.type=typeof value==='boolean'?'checkbox':'text';
    if(!cameraMode&&typeof value==='number')input.inputMode='decimal';
    if(typeof value==='boolean')input.checked=value;else input.value=String(value);
-   input.disabled=state.playing;
+   input.disabled=state.playing;if(definition.id==='inputActions')input.setAttribute('aria-label',inputLabels[path[0]]||path.join(' · '));
    input.onchange=()=>{
     try{
      const next=typeof value==='boolean'?input.checked:
@@ -60,6 +89,7 @@ export function renderGenericComponents(root,entity){
    input.oninput=()=>input.setCustomValidity?.('');
    row.append(name,input);body.append(row);
   }
+  if(definition.id==='inputActions')customInputEditor(body,entity.inputActions);
   if(definition.id==='aircraftPhysics'){
    const section=document.createElement('section');section.className='aircraft-physics-inspector';
    const heading=text('h4','Aircraft Physics · Rapier 3D');section.append(heading);

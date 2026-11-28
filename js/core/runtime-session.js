@@ -60,7 +60,7 @@ export function stopRuntimeSession(){
 // A frame has one writer. Native callbacks finish before browser components,
 // gameplay and Blueprint actions run against the same state.entities objects.
 // Late responses are never applied after Stop, scene replacement or reconnect.
-const scriptContext=()=>({entities:state.entities,project:gameProject,mode:workspace.mode,globals:sequenceRuntime.globals,keys:scriptFrameInput?.keys??new Set(gameplayKeys(state.keys)),pressedKeys:scriptFrameInput?.pressedKeys??new Set(gameplayInputBlocked()?[]:state.keyPresses),previousKeys:scriptFrameInput?.previousKeys??scriptPreviousKeys,signal:emitSequenceSignal,log:(message,level,entity)=>globalThis.document?.dispatchEvent(new CustomEvent('warlike:script-log',{detail:{message:(entity.name||'GameObject')+' · '+message,level}}))});
+const scriptContext=()=>({canCombat:()=>state.playing&&gameIsRunning()&&runtimeSession.phase!=='stopped',entities:state.entities,project:gameProject,mode:workspace.mode,globals:sequenceRuntime.globals,keys:scriptFrameInput?.keys??new Set(gameplayKeys(state.keys)),pressedKeys:scriptFrameInput?.pressedKeys??new Set(gameplayInputBlocked()?[]:state.keyPresses),previousKeys:scriptFrameInput?.previousKeys??scriptPreviousKeys,signal:emitSequenceSignal,log:(message,level,entity)=>globalThis.document?.dispatchEvent(new CustomEvent('warlike:script-log',{detail:{message:(entity.name||'GameObject')+' · '+message,level}}))});
 const animationEvent=(event,owner)=>{if(event.type==='signal')emitSequenceSignal(String(event.value||'animation:event').slice(0,100),owner.id);else if(event.type==='fx')emitFx(event.value||'energy',heroCenter(owner,workspace.mode),{...event.options,color:event.color||event.options?.color,mode:workspace.mode,ownerId:owner.id});else if(event.type==='sound')playSound(String(event.value||'impact'),{gain:.5,cooldown:.08});};
 function browserFrame(dt,update,run,canRun=gameIsRunning){if(run)scriptFrameInput=webScriptRuntime.sandbox?.held?.type==='update'&&webScriptRuntime.sandbox.held.input||{keys:new Set(gameplayKeys(state.keys)),pressedKeys:new Set(gameplayInputBlocked()?[]:state.keyPresses),previousKeys:new Set(scriptPreviousKeys)};if(run&&!isLanGuest()&&webScriptRuntime.isolated)return isolatedBrowserFrame(dt,update,canRun);return finishBrowserFrame(dt,update,run)}
 async function isolatedBrowserFrame(dt,update,canRun){
@@ -71,7 +71,17 @@ async function isolatedBrowserFrame(dt,update,canRun){
  finishBrowserFrame(ready.dt,update,true,true);if(generation===runtimeSession.generation)await webScriptRuntime.late({canApply});
 }
 
-function finishBrowserFrame(dt,update,run,isolated=false){if(run&&!isLanGuest())prepareCombatBlueprints(scriptContext());if(run){if(!isLanGuest()){if(!isolated)profileScope('javascript',()=>webScriptRuntime.update(dt,scriptContext()));profileScope('warscript',()=>warScriptRuntime.update(dt,scriptContext()));}profileScope('components',()=>updateComponentRuntime(dt))}if(run&&!isLanGuest()){profileScope('moving-platforms',()=>updateMovingPlatforms(state.entities,dt,{mode:workspace.mode}));profileScope('navigation',()=>stepNavigationAgents(state.entities,dt,{mode:workspace.mode}));profileScope('animals',()=>stepAnimalControllers(state.entities,dt,{mode:workspace.mode}))}profileScope('gameplay',()=>update?.(dt));
+// Scripts and gameplay consume the same accepted input sample. Keys arriving
+// while the Worker is busy remain in the live buffer for the next frame.
+function finishBrowserFrame(dt,update,run,isolated=false){
+ if(!run||!scriptFrameInput)return finishSampledBrowserFrame(dt,update,run,isolated);
+ const liveKeys=state.keys,livePresses=state.keyPresses,actor=findPlayerActor(state.entities,{mode:workspace.mode});
+ for(const key of scriptFrameInput.pressedKeys)livePresses.delete(key);
+ state.keys=new Set(scriptFrameInput.keys);state.keyPresses=new Set(scriptFrameInput.pressedKeys);
+ try{return finishSampledBrowserFrame(dt,update,run,isolated)}
+ finally{state.keys=liveKeys;state.keyPresses=livePresses;if(!state.playing||!gameIsRunning()||gameplayInputBlocked()||actor&&!state.entities.includes(actor)){liveKeys.clear();livePresses.clear();}}
+}
+function finishSampledBrowserFrame(dt,update,run,isolated=false){if(run&&!isLanGuest())prepareCombatBlueprints(scriptContext());if(run){if(!isLanGuest()){if(!isolated)profileScope('javascript',()=>webScriptRuntime.update(dt,scriptContext()));profileScope('warscript',()=>warScriptRuntime.update(dt,scriptContext()));}profileScope('components',()=>updateComponentRuntime(dt))}if(run&&!isLanGuest()){profileScope('moving-platforms',()=>updateMovingPlatforms(state.entities,dt,{mode:workspace.mode}));profileScope('navigation',()=>stepNavigationAgents(state.entities,dt,{mode:workspace.mode}));profileScope('animals',()=>stepAnimalControllers(state.entities,dt,{mode:workspace.mode}))}profileScope('gameplay',()=>update?.(dt));
  if(run&&!isLanGuest()&&gameIsRunning())tickCombat(state.entities,findPlayerActor(state.entities,{mode:workspace.mode}),dt,{...scriptContext(),playing:true,blocked:gameplayInputBlocked()});
  if(run&&!isLanGuest()&&workspace.mode==='2d'&&gameIsRunning()){
   for(const event of physicsContactEvents2d.update(state.entities)){

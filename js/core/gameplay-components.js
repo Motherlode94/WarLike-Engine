@@ -1,4 +1,4 @@
-import {combatAttack,combatReload} from './combat-runtime.js';
+import {combatAttack,combatReload,usesCombatRuntime} from './combat-runtime.js';
 import {heroCenter} from './hero-movement.js';
 import {noteAnimatorAction} from './animator-graph.js';
 import {resolveInputKeys} from './input-actions.js';
@@ -134,7 +134,7 @@ export function updateAi(entities,player,dt,{mode}={}){
    if(contact.grounded||contact.ceiling)e._aiVerticalVelocity3d=0;
   }
   if(ai.state==='attack'&&target&&ai.cooldown===0&&activeBody3d(target)&&hasLineOfSight(e,target,entities,{mode})){
-   if(e.combat){const result=combatAttack(e,{entities,mode:mode||'3d',targetId:target.id,aim:heroCenter(target,mode||'3d')});if(!result.ok&&result.reason==='empty')combatReload(e,{entities,mode:mode||'3d'});}else{damage(target,n(ai.attackDamage,8));noteAnimatorAction(e,'attack',.4);ai.cooldown=Math.max(.1,n(ai.attackCooldown,1.2));}
+   if(e.combat){const result=combatAttack(e,{entities,mode:mode||'3d',targetId:target.id,aim:heroCenter(target,mode||'3d')});if(!result.ok&&result.reason==='empty')combatReload(e,{entities,mode:mode||'3d'});}else if(!usesCombatRuntime(e)){damage(target,n(ai.attackDamage,8));noteAnimatorAction(e,'attack',.4);ai.cooldown=Math.max(.1,n(ai.attackCooldown,1.2));}
   }
  }
 }

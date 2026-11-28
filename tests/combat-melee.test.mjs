@@ -10,5 +10,4 @@ for(const mode of ['2d','3d']){
 }
 test('invalid profiles fail without changing authored data; explicit execution needs no Combat component',()=>{const {a,b,ctx,profile}=scene('2d');assert(inspectCombat({...profile,damage:NaN}).length);assert(inspectCombat({...profile,arc:-1}).length);const before=structuredClone(profile);assert.equal(combatAttack(a,ctx,profile).ok,true);assert.equal(a.combat,undefined);assert.deepEqual(profile,before)});
 
-
 test('an explicitly added Combat component accepts input on its own object without a movement controller or player role',()=>{const {a,b,ctx,profile}=scene('2d');a.type='object';a.combat={...profile,windup:0};tickCombat(ctx.entities,null,.02,{...ctx,keys:new Set(['f']),pressedKeys:new Set(['f'])});assert.equal(b.stats.health,75);assert.equal(a.controller2d,undefined)});

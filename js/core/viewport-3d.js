@@ -1,5 +1,5 @@
 import {inputActionHint} from './input-actions.js';
-import {setCombatAim,setCombatPointer,combatAttack} from './combat-runtime.js';
+import {setCombatAim,setCombatPointer,combatAttack,usesCombatRuntime} from './combat-runtime.js';
 import {runtimeProfiler,profileStart,profileScope,profileDraw,createGpuProfiler} from './runtime-profiler.js';
 import {createEditorPlayCamera} from './editor-play-camera.js';
 import {cacheAnimationGeometry,skeletalClips,sampleEntityRigPose,hasSkeletalPreview,skeletalFrame} from './skeletal-animation.js';
@@ -640,7 +640,7 @@ export function init3d(canvas,host,buttons){
   updateAi(state.entities,p,dt,{mode:'3d'});
   p._attackCooldown=Math.max(0,(p._attackCooldown||0)-dt);
   // Mouse left fires, mouse right aims. F remains an optional legacy attack binding.
-  if(!p.combat&&(p.weaponSystem||p.inventory?.equipment?.weapon||p.battlefield?.enabled)&&p.adventure?.combatEnabled!==false&&!inVehicle&&healthOf(p)>0&&(!gameplayInputBlocked()&&fpsFiring||input.has('f')||!gameplayInputBlocked()&&state.keyPresses?.has('f'))&&p._attackCooldown===0){if(isFps()){shootFps();return;}const weapon=p.inventory?.equipment?.weapon;const hit=attack3d(p,state.entities,{range:weapon?180:110,damageAmount:weapon?35:15});p._attackCooldown=.45;if(hit){p.animation='attack';emitFx('electric',heroCenter(hit,'3d'),{mode:'3d',color:'#ffd899',count:16,ring:true,lifetime:.3,scale:.7})}}
+  if(!usesCombatRuntime(p)&&(p.weaponSystem||p.inventory?.equipment?.weapon||p.battlefield?.enabled)&&p.adventure?.combatEnabled!==false&&!inVehicle&&healthOf(p)>0&&(!gameplayInputBlocked()&&fpsFiring||input.has('f')||!gameplayInputBlocked()&&state.keyPresses?.has('f'))&&p._attackCooldown===0){if(isFps()){shootFps();return;}const weapon=p.inventory?.equipment?.weapon;const hit=attack3d(p,state.entities,{range:weapon?180:110,damageAmount:weapon?35:15});p._attackCooldown=.45;if(hit){p.animation='attack';emitFx('electric',heroCenter(hit,'3d'),{mode:'3d',color:'#ffd899',count:16,ring:true,lifetime:.3,scale:.7})}}
  };
  const isFps=()=>state.playing&&workspace.mode==='3d'&&!currentVehicle3d(state.entities)&&(activeSceneCamera(state.entities)?.sceneCamera3d?.mode==='firstPerson'||!activeSceneCamera(state.entities)&&cameraRigFor(playableActor(state.entities)).mode==='firstPerson');
  let boomDistance=null,cameraFrame=1/60,lastCameraActor=null,lastCameraScene=null,cameraHandoffRemaining=0;
@@ -670,7 +670,7 @@ export function init3d(canvas,host,buttons){
  let fpsAiming=false,fpsFiring=false;
  const shootFps=()=>{
   if(!isFps()||!gameIsRunning()||gameplayInputBlocked())return false;
-  const player=playableActor(state.entities),cam=camera();if(player.combat)return combatAttack(player,{...combatAimContext(),entities:state.entities,mode:'3d',playing:gameIsRunning(),blocked:gameplayInputBlocked()}).ok;if(!(player.weaponSystem||player.inventory?.equipment?.weapon||player.battlefield?.enabled)||player.adventure?.combatEnabled===false)return false;if(healthOf(player)<=0||(player._attackCooldown||0)>0)return false;
+  const player=playableActor(state.entities),cam=camera();if(player.combat)return combatAttack(player,{...combatAimContext(),entities:state.entities,mode:'3d',playing:gameIsRunning(),blocked:gameplayInputBlocked()}).ok;if(usesCombatRuntime(player)||!(player.weaponSystem||player.inventory?.equipment?.weapon||player.battlefield?.enabled)||player.adventure?.combatEnabled===false)return false;if(healthOf(player)<=0||(player._attackCooldown||0)>0)return false;
   if(!consumeBattlefieldShot(player))return false;
   player._attackCooldown=.23;noteAnimatorAction(player,'attack',.35);
   const damageable=o=>healthOf(o)>0&&!sameFaction(o,player)&&(isBattlefieldSoldier(o)||o.vehicleConfig?.driveable&&o.stats||o.assetId?.includes('character-')||o.ai?.enabled||o.simulationNode?.kind==='destructible'&&o.simulationNode.health>0);
@@ -686,7 +686,7 @@ export function init3d(canvas,host,buttons){
   // A short click must fire immediately, even if no rendering frame occurs
   // between pointerdown/pointerup; held fire still uses the frame cooldown.
   const player=playableActor(state.entities);
-  if(!player||player.combat||!(player.weaponSystem||player.inventory?.equipment?.weapon)||isFps()||!gameIsRunning()||gameplayInputBlocked()||
+  if(!player||usesCombatRuntime(player)||!(player.weaponSystem||player.inventory?.equipment?.weapon)||isFps()||!gameIsRunning()||gameplayInputBlocked()||
      currentVehicle3d(state.entities)||player.adventure?.combatEnabled===false||
      healthOf(player)<=0||(player._attackCooldown||0)>0)return false;
   const weapon=player.inventory?.equipment?.weapon;

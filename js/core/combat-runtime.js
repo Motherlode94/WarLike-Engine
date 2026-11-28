@@ -41,11 +41,13 @@ export function combatState(actor,profile=actor.combat){
  state.maxMana=p.maxMana;state.manaRegen=p.manaRegen;state.mana=clamp(finite(state.mana,p.initialMana),0,p.maxMana);
  state.cooldown=Math.max(0,finite(state.cooldown));return state;
 }
-let pending=new WeakMap(),previousInput=new WeakMap(),aims=new WeakMap(),pointers=new WeakMap();
+let pending=new WeakMap(),previousInput=new WeakMap(),aims=new WeakMap(),pointers=new WeakMap(),authored=new WeakSet();
+export function claimCombatActor(actor){if(actor)authored.add(actor)}
+export const usesCombatRuntime=actor=>!!actor&&(actor.combat!=null||authored.has(actor));
 export const combatProjectiles=[];
 export function setCombatPointer(actor,down){if(actor)pointers.set(actor,!!down)}
 export function setCombatAim(actor,aim){if(actor)aims.set(actor,aim)}
-export function resetCombatRuntime(){pending=new WeakMap();previousInput=new WeakMap();aims=new WeakMap();pointers=new WeakMap();combatProjectiles.length=0}
+export function resetCombatRuntime(){pending=new WeakMap();previousInput=new WeakMap();aims=new WeakMap();pointers=new WeakMap();authored=new WeakSet();combatProjectiles.length=0}
 const alive=actor=>activeBody3d(actor)&&healthOf(actor)>0&&actor.adventure?.combatEnabled!==false;
 export const combatTarget=actor=>activeBody3d(actor)&&(actor.simulationNode?.enabled&&actor.simulationNode.kind==='destructible'?finite(actor.simulationNode.health,100)>0:healthOf(actor)>0&&(actor.stats||Number.isFinite(actor.hp)||actor.ai?.enabled||actor.tags?.includes('enemy')));
 export function combatTrace(from,to,entities,{mode='2d',source=null}={}){
@@ -94,22 +96,24 @@ function castMagic(source,p,ctx){
   emitFx('energy',from,{mode:ctx.mode,color:'#c396ff',count:8,lifetime:.2});
  }
 }
-export function combatReload(source,context={},profile=source?.combat){
+export function combatReload(source,context={},profile=source?.combatState?.profile||source?.combat){
  const p={...defaultCombat(),...profile};
  if(!source||!profile||inspectCombat(profile).length||!p.enabled||p.mode!=='firearm'||!alive(source)||context.playing===false||context.blocked)return {ok:false,reason:'unavailable'};
+ claimCombatActor(source);
  const s=combatState(source,p);if(s.reloadRemaining>0||s.ammo>=p.magazineSize||s.reserve<=0)return {ok:false,reason:'reload-unavailable'};
  s.reloadRemaining=p.reloadDuration;s.reloadCapacity=p.magazineSize;s.reloadComponent=profile===source.combat;return {ok:true};
 }
 export function combatAttack(source,context={},profile=source?.combat){
  const ctx={entities:[],mode:'2d',...context},p={...defaultCombat(),...profile};
  if(!source||!profile||inspectCombat(profile).length)return {ok:false,reason:'invalid-profile'};
+ claimCombatActor(source);
  if(!p.enabled||!alive(source)||ctx.playing===false||ctx.blocked)return {ok:false,reason:'unavailable'};
- const s=combatState(source,p);if(s.cooldown>0)return {ok:false,reason:'cooldown'};
+ const s=combatState(source,p);s.profile=structuredClone(p);if(s.cooldown>0)return {ok:false,reason:'cooldown'};
  if(s.reloadRemaining>0)return {ok:false,reason:'reloading'};
  if(p.mode==='firearm'&&s.ammo<=0)return {ok:false,reason:'empty'};
  if(p.mode==='magic'&&s.mana<p.manaCost)return {ok:false,reason:'mana'};
  const stats=ensureStats(source);if(stats.stamina<p.staminaCost)return {ok:false,reason:'stamina'};
- stats.stamina-=p.staminaCost;if(p.mode==='magic')s.mana-=p.manaCost;s.cooldown=(p.mode!=='firearm'?p.windup:0)+p.cooldown;s.lastAttack=p.mode;s.attackRemaining=Math.max(.2,p.windup+p.cooldown);source.animation='attack';s.lastHitId=0;s.lastDamage=0;
+ s.profile=structuredClone(p);stats.stamina-=p.staminaCost;if(p.mode==='magic')s.mana-=p.manaCost;s.cooldown=(p.mode!=='firearm'?p.windup:0)+p.cooldown;s.lastAttack=p.mode;s.attackRemaining=Math.max(.2,p.windup+p.cooldown);source.animation='attack';s.lastHitId=0;s.lastDamage=0;
  if(p.mode==='firearm'){
   s.ammo--;const from=heroCenter(source,ctx.mode),forward=direction(source,ctx),to={x:from.x+forward.x*p.range,y:from.y+forward.y*p.range,z:from.z+forward.z*p.range},hit=combatTrace(from,to,ctx.entities,{mode:ctx.mode,source});
   noteAnimatorAction(source,'attack',Math.max(.15,p.cooldown));

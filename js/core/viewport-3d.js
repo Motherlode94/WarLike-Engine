@@ -607,7 +607,7 @@ export function init3d(canvas,host,buttons){
   }else profileScope('physics3d',()=>stepPhysics3d(state.entities,dt));
   if(!p)releaseGrab3d(grabSession,state.entities);
   if(!p)return;
-  updateHorror(dt,p,state.entities,input);updateHorrorPerception(dt,p,state.entities,input);updateHorrorAudio(dt,p,state.entities,input,horror);horror.jumpscare=Math.max(0,horror.jumpscare-dt);
+  updateHorror(dt,p,state.entities,input,{mode:'3d'});updateHorrorPerception(dt,p,state.entities,input,{mode:'3d'});updateHorrorAudio(dt,p,state.entities,input,horror);horror.jumpscare=Math.max(0,horror.jumpscare-dt);
   const inVehicle=updateDriving3d(state.entities,p,input,dt,{pressedKeys:gameplayInputBlocked()?new Set():state.keyPresses});
   if(!inVehicle)updateController3d(p,input,dt,(cameraMovementYaw(currentSceneCameraPose())??view3d.yaw),state.entities,{pressedKeys:gameplayInputBlocked()?new Set():state.keyPresses,moveCharacter:physicsSession?.actors.get(p.id)?.controller?(actor,dx,dy,dz,options)=>moveRapierCharacter3d(physicsSession,actor,dx,dy,dz,options):null});
   // Physics pickup shares the same 3D actor, colliders and camera yaw as gameplay.

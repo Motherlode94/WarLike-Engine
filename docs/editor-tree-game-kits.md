@@ -36,3 +36,13 @@ Le mode Horror est initialisé par les composants sauvegardés, dans la session 
 - Captures et rapports : artefacts `editor-tree`, `unity-workspace` et `camera-live-preview` de la CI.
 
 Cette validation porte sur les composants et les parcours indiqués. Elle ne constitue pas une certification commerciale des trois jeux complets, de tous les anciens formats ni de toutes les plateformes. L’exécution native libre de C# n’a pas été certifiée de bout en bout dans cette vérification navigateur.
+
+
+## Correctifs de l’audit du 28 novembre 2026
+
+- Horror transmet explicitement le mode 2D/3D aux distances et aux requêtes de visibilité partagées. En 3D, l’altitude intervient aussi dans l’audition, les cachettes et les sources de peur. Un mur situé sur un autre étage ne masque plus le joueur au sol.
+- Les entités désactivées, détruites, cachées ou éliminées sont exclues ; la désactivation d’un infecté annule une frappe en préparation. La portée du composant Combat sert au déclenchement et à l’impact, y compris zéro, et la couverture est revérifiée à l’impact.
+- Le déplacement Horror 3D passe par les collisions existantes : Rapier dans une session active, balayage 3D partagé dans les contextes sans monde Rapier. Les règles 2D restent explicitement sélectionnées ; aucune migration de scène n’est ajoutée.
+- Fermer la palette Blueprint par Échap, la croix, un clic extérieur ou une annulation de pointeur oublie le câble en attente. Un nœud placé librement ensuite reste indépendant ; la sélection volontaire depuis un câble conserve son branchement.
+
+Validation exécutée : 1 746 tests Node, TypeScript, navigateur Project/Hierarchy et gestes Blueprint réussis. Les neuf régressions Horror incluent de vrais colliders Rapier, un obstacle mince, un obstacle surélevé, une désactivation pendant la préparation et une modification de portée avant l’impact. L’archive Web isolée (695 fichiers) est lancée dans Chromium avec les requêtes externes bloquées : déplacement, collisions, sauvegarde/rechargement, scripts et régressions Horror réussis. Le test Blueprint est ajouté à la CI ; les régressions Horror exportées sont ajoutées au test d’export déjà exécuté en CI.

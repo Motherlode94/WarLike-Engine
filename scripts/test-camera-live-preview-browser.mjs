@@ -25,7 +25,7 @@ try{
  await page.locator('body.reference-engine').waitFor();
  await page.evaluate(async()=>{
   const {createProject}=await import('/js/core/project-hub.js');
-  createProject('Camera Preview P1','3d');
+  createProject('Camera Preview P1','3d');const {state,notify}=await import('/js/core/state.js');const {createCleanStarterScene3d}=await import('/js/core/clean-starter-scene.js');state.entities=createCleanStarterScene3d();state.nextId=4;notify();
  });
  await page.locator('#hubClose').click();
  await page.locator('#hubOverlay').waitFor({state:'hidden'});

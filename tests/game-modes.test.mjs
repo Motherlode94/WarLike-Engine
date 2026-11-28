@@ -4,7 +4,7 @@ import {state} from '../js/core/state.js';
 import {modeDefaults,currentMode,resetGameMode,registerElimination,updateGameMode,modeRuntime} from '../js/core/game-modes.js';
 
 function setup(kind){
- const player={id:1,name:'Player',type:'character',x:100,y:100,w:40,h:64,team:1,hp:100,gameMode:{...modeDefaults(),kind}};
+ const player={id:1,name:'Player',type:'player',x:100,y:100,w:40,h:64,team:1,hp:100,gameMode:{...modeDefaults(),kind}};
  const enemy={id:2,name:'Enemy',type:'prefab',assetId:'zombie',x:125,y:120,w:48,h:70,team:2,hp:100};
  state.entities=[player,enemy];state.playing=true;state.nextId=3;resetGameMode();
  return {player,enemy,game:{life:100,over:false}};

@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 
-test('default 3D project starts with the clean editable camera terrain and light',()=>{
+test('default 3D project starts with no GameObjects',()=>{
  const hub=read('js/core/project-hub.js');
- assert.match(hub,/defaults3d=\(\)=>createCleanStarterScene3d\(\)/);
+ assert.match(hub,/defaults3d=\(\)=>\[\]/);
 });
 test('Hub project changes update both the canvas and 3D state before Play',()=>{
  const source=read('js/core/viewport-3d.js');

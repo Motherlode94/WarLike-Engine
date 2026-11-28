@@ -24,7 +24,7 @@ const damageable=(o,source)=>enemy(o,source)||o.simulationNode?.enabled&&o.simul
 function hit(source,target,amount,ctx){
  if(!target||sameFaction(source,target))return false;const before=healthOf(target);
  if(target.simulationNode?.kind==='destructible')damageSimulationNode(target,amount,source,ctx);else if(enemy(target,source)){
-  damage(target,amount);target.animation=healthOf(target)>0?'hurt':'death';
+  damage(target,amount,{kind:'magic'});target.animation=healthOf(target)>0?'hurt':'death';
   if(before>0&&healthOf(target)<=0&&!target._heroRewarded){awardExperience(source,50);target._heroRewarded=true;source.heroState.energy=Math.min(n(source.superhero.maxEnergy,100),source.heroState.energy+8)}
  }else return false;
  const s=ensureHeroState(source);s.combo=Math.min(5,s.combo+1);s.comboTime=2.5;emitFx('electric',heroCenter(target,ctx.mode),{mode:ctx.mode,color:source.superhero.color,count:15,scale:.8,ring:true,lifetime:.3,shake:.08});return true;

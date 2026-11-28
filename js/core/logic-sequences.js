@@ -1,4 +1,5 @@
 import {inputActionPressed} from './input-actions.js';
+import {combatAttack,combatReload,defaultCombat,claimCombatActor} from './combat-runtime.js';
 import {resolveObjectReference} from './blueprint-ports.js';
 import {compileGraph} from './blueprint-graph.js';
 import {initializeBlueprintVariables} from './blueprint-variables.js';
@@ -35,10 +36,10 @@ export const sequenceEvents=['start','interact','enter','exit','keyDown','action
 sequenceEvents.push("damageReceived","healthRestored","revived");
 // Game Creator–style triggers: On Update, On Key Up, On Become Visible / Invisible, On Director Stopped.
 sequenceEvents.push("update","keyUp","becameVisible","becameInvisible","directorStopped");
-export const sequenceConditions=['dataBoolean','inventoryHasRoom','questItemAtLeast','survivalToolUsable','survivalToolDurabilityBelow','survivalMilestone','survivalPartyDefeated','survivalNeedBelow','survivalBuilt','survivalNightsAtLeast','animatorStateIs','heroEnergyAbove','heroPowerReady','heroFlightActive','rpgLevelAtLeast','heroReputationAtLeast','simulationPowered','simulationRescued','always','variable','localVariable','distanceLess','distanceGreater','objectEnabled','healthBelow','healthAbove','hasTag','playerInVehicle','playerOnFoot','randomChance','inventoryHas','inventoryMissing','tagMissing','speedAbove','speedBelow','distanceToPointLess','distanceToPointGreater','horrorThreatAbove','horrorFearAbove','gameTimeAbove','objectType','entityExists','aiStateIs','aiAwarenessAbove','aiCanSeeTarget','aiHasTarget','sameFaction','isHostile','weaponAmmoAbove','weaponReady','vehicleDriveable','vehicleFuelBelow','vehicleHealthBelow','vehicleHasDriver','objectiveActive','objectiveComplete','timerRunning','timerExpired','gamePhaseIs','saveExists'];
+export const sequenceConditions=['combatReady','combatAmmoAbove','combatManaAbove','dataBoolean','inventoryHasRoom','questItemAtLeast','survivalToolUsable','survivalToolDurabilityBelow','survivalMilestone','survivalPartyDefeated','survivalNeedBelow','survivalBuilt','survivalNightsAtLeast','animatorStateIs','heroEnergyAbove','heroPowerReady','heroFlightActive','rpgLevelAtLeast','heroReputationAtLeast','simulationPowered','simulationRescued','always','variable','localVariable','distanceLess','distanceGreater','objectEnabled','healthBelow','healthAbove','hasTag','playerInVehicle','playerOnFoot','randomChance','inventoryHas','inventoryMissing','tagMissing','speedAbove','speedBelow','distanceToPointLess','distanceToPointGreater','horrorThreatAbove','horrorFearAbove','gameTimeAbove','objectType','entityExists','aiStateIs','aiAwarenessAbove','aiCanSeeTarget','aiHasTarget','sameFaction','isHostile','weaponAmmoAbove','weaponReady','vehicleDriveable','vehicleFuelBelow','vehicleHealthBelow','vehicleHasDriver','objectiveActive','objectiveComplete','timerRunning','timerExpired','gamePhaseIs','saveExists'];
 // Game Creator–style conditions (Has Component, Is Player, Is Key Pressed, Compare Distance…).
 sequenceConditions.push('hasComponent','isVisible','isPlayer','keyHeld','distanceToObjectLess','distanceToObjectGreater','directorPlaying','aboveElevation');
-export const sequenceInstructions=['callFunction','returnFunction','consumeQuestItem','repairSurvivalTool','survivalInteract','craftSurvivalItem','consumeSurvivalItem','playAnimatorState','setAnimatorParameter','emitOwnedFx','castHeroPower','restoreHeroEnergy','giveExperience','upgradeHeroSkill','emitFx','repairSimulationNode','rtsOrder','message','setVariable','addVariable','setLocal','addLocal','wait','moveObject','teleportObject','setColor','enableObject','setHealth','addHealth','setAnimation','setBehavior','emitSignal','destroyObject','giveItem','removeItem','equipItem','consumeHealingItem','transferItem','damageObject','healObject','setTag','removeTag','setSpeed','addSpeed','setPosition','setRotation','setScale','setVisibility','setCollision','setObjective','completeObjective','setCheckpoint','setTeam','setScore','addScore','setFuel','addFuel','setHunger','addHunger','setThirst','addThirst','setStamina','addStamina','setFear','setThreat','setLight','setAudio','setVehicleState','setAiState','setAiFaction','setAiTarget','setAiDetection','setAiAttackRange','setAiPatrolPoint','setWeaponAmmo','addWeaponAmmo','reloadWeapon','setWeaponDamage','fireVehicleWeapon','repairVehicle','refuelVehicle','setVehicleEngine','setVehicleGear','setVehicleWeapon','clearAiTarget','setAiEnabled','setAiLineOfSight','setAiFieldOfView','setAiMemory','setAiSearchDuration','branch','addObjectiveProgress','startTimer','stopTimer','saveGame','loadGame','restoreCheckpoint','loadScene','winGame','loseGame','pauseGame','resumeGame','showDialogue','closeDialogue','spawnObject'];
+export const sequenceInstructions=['combatMelee','combatFire','combatCast','combatReload','callFunction','returnFunction','consumeQuestItem','repairSurvivalTool','survivalInteract','craftSurvivalItem','consumeSurvivalItem','playAnimatorState','setAnimatorParameter','emitOwnedFx','castHeroPower','restoreHeroEnergy','giveExperience','upgradeHeroSkill','emitFx','repairSimulationNode','rtsOrder','message','setVariable','addVariable','setLocal','addLocal','wait','moveObject','teleportObject','setColor','enableObject','setHealth','addHealth','setAnimation','setBehavior','emitSignal','destroyObject','giveItem','removeItem','equipItem','consumeHealingItem','transferItem','damageObject','healObject','setTag','removeTag','setSpeed','addSpeed','setPosition','setRotation','setScale','setVisibility','setCollision','setObjective','completeObjective','setCheckpoint','setTeam','setScore','addScore','setFuel','addFuel','setHunger','addHunger','setThirst','addThirst','setStamina','addStamina','setFear','setThreat','setLight','setAudio','setVehicleState','setAiState','setAiFaction','setAiTarget','setAiDetection','setAiAttackRange','setAiPatrolPoint','setWeaponAmmo','addWeaponAmmo','reloadWeapon','setWeaponDamage','fireVehicleWeapon','repairVehicle','refuelVehicle','setVehicleEngine','setVehicleGear','setVehicleWeapon','clearAiTarget','setAiEnabled','setAiLineOfSight','setAiFieldOfView','setAiMemory','setAiSearchDuration','branch','addObjectiveProgress','startTimer','stopTimer','saveGame','loadGame','restoreCheckpoint','loadScene','winGame','loseGame','pauseGame','resumeGame','showDialogue','closeDialogue','spawnObject'];
 // Game Creator–style instructions (Transform, Physics, Debug, Flow) and Timeline control.
 sequenceInstructions.push('playVideo','pauseVideo','stopVideo','lookAtObject','rotateBy','translateBy','toggleVisibility','toggleActive','addForce','setVelocity','debugLog','waitRandom','restartSequence','stopSequence','playDirector','pauseDirector','stopDirector');
 export const newSequence=()=>({enabled:true,event:'interact',key:'e',radius:96,interval:2,signal:'',once:false,conditions:[],instructions:[{type:'message',value:'Bienvenue !'}]});
@@ -87,6 +88,9 @@ export function conditionPass(c,o,ctx){
  const compare=(a,b,op)=>op==='>'?number(a)>number(b):op==='<'?number(a)<number(b):op==='>='?number(a)>=number(b):op==='<='?number(a)<=number(b):op==='!='?String(a)!==String(b):String(a)===String(b);
  let pass=false;
  switch(c.type){
+ case 'combatReady':pass=!!target&&healthOf(target)>0&&target.enabled!==false&&!(target.combatState?.cooldown>0)&&!(target.combatState?.reloadRemaining>0);break;
+ case 'combatAmmoAbove':pass=!!target&&number(target?.combatState?.ammo,target?.combat?.initialAmmo??12)>number(c.value,0);break;
+ case 'combatManaAbove':pass=!!target&&number(target?.combatState?.mana,target?.combat?.initialMana??100)>number(c.value,0);break;
  case 'dataBoolean':pass=typedValue('boolean',c.value);break;
  case 'questItemAtLeast':pass=questItemCount(ctx.entities||[],String(c.key||''))>=Math.max(1,number(c.value,1));break;
  case 'survivalToolUsable':pass=survivalToolStatus(target,c.key)?.usable===true;break;
@@ -195,6 +199,13 @@ function execute(job,ctx,actionsLeft){
   if(!targetObject){traceAction(job,a,'error','Objet cible introuvable');continue}
   traceAction(job,a);
   try{switch(a.type){
+  case 'combatMelee':case 'combatFire':case 'combatCast':case 'combatReload':{
+   const mode=ctx.mode||'2d',aim=number(a.aimId,0)>0?ctx.entities.find(o=>o.id===number(a.aimId)):null,context={...ctx,mode,playing:ctx.playing&&gameIsRunning(),aim:aim?heroCenter(aim,mode):null,targetId:aim?.id};
+   const kind=a.type==='combatFire'?'firearm':a.type==='combatCast'?'magic':'melee',profile={...defaultCombat(kind),...Object.fromEntries(Object.keys(defaultCombat(kind)).filter(k=>a[k]!==undefined).map(k=>[k,a[k]])),mode:kind};
+   const result=a.type==='combatReload'?combatReload(targetObject,context):combatAttack(targetObject,context,profile);
+   if(a.resultVariable){if(!safeKey(a.resultVariable))throw Error('Variable résultat Combat invalide');rt.globals[a.resultVariable]=result.ok;}
+   if(!result.ok&&result.reason==='invalid-profile')throw Error('Configuration de combat invalide');break;
+  }
   case 'callFunction':{
    const f=gameProject.functions?.find(f=>f.id===a.functionId);if(!f)throw Error('Fonction introuvable : '+String(a.functionId));
    job.frames??=[];if(job.frames.length>=16)throw Error('16 appels imbriqués maximum.');
@@ -466,4 +477,16 @@ export function drawSequenceMessages(ctx,width,height){
  const visible=lines.slice(0,3),boxHeight=visible.length*17+16,x=(width-boxWidth)/2,y=height-boxHeight-12;
  ctx.fillStyle='#162c3bf2';ctx.fillRect(x,y,boxWidth,boxHeight);ctx.fillStyle='#e0ffef';visible.forEach((text,i)=>ctx.fillText(text,x+12,y+20+i*17));
  ctx.restore();
+}
+
+export function prepareCombatBlueprints(ctx){
+ const types=new Set(['combatMelee','combatFire','combatCast','combatReload']);
+ for(const owner of ctx.entities||[]){if(owner.enabled===false||owner.sequenceEnabled===false||owner._sequenceDestroyed)continue;
+  const walk=(value,seen=new Set(),depth=0)=>{if(!value||typeof value!=='object'||depth>24)return;
+   if(types.has(value.type)){claimCombatActor(resolveSequenceTarget(value,owner,ctx));return;}
+   if(value.type==='callFunction'&&!seen.has(value.functionId)){const next=new Set(seen);next.add(value.functionId);walk(gameProject.functions?.find(f=>f.id===value.functionId),next,depth+1);}
+   for(const child of Object.values(value))if(child&&typeof child==='object')walk(child,seen,depth+1);
+  };
+  for(const {sequence} of sequenceEntries(owner))if(sequence.enabled!==false)walk(sequence);
+ }
 }

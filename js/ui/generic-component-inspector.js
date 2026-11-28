@@ -1,3 +1,4 @@
+import {inspectCombat,inspectCombatDefense} from '../core/combat-runtime.js';
 import {defaultInputActions,inspectInputActions,inputActionDefaults} from '../core/input-actions.js';
 // Fallback Inspector for registered data-driven Web components without a
 // dedicated editor. Never replace a custom inspector and never mutate in Play.
@@ -72,21 +73,24 @@ export function renderGenericComponents(root,entity){
    const row=document.createElement('div');row.className='property-row';
    const name=text('label',definition.fieldLabels?.[path.join('.')]||(definition.id==='inputActions'?inputLabels[path[0]]:null)||path.join(' · '));
    const fieldOptions=definition.fieldOptions?.[path.join('.')];
+   const choices=definition.fieldChoices?.[path.join('.')];
    const cameraMode=Array.isArray(fieldOptions)||['sceneCamera3d','camera2d'].includes(definition.id)&&path.length===1&&path[0]==='mode';
-   const input=document.createElement(cameraMode?'select':'input');
+   const input=document.createElement(cameraMode||choices?'select':'input');
    if(cameraMode){
     const modes=Array.isArray(fieldOptions)?fieldOptions:definition.id==='camera2d'?[['fixed','Fixed · position dans la scène'],['follow','Follow · suivre la cible']]:[['fixed','Fixed · caméra libre'],['thirdPerson','Third Person · orbite / souris'],['follow','Follow (ancien mode)'],['firstPerson','First Person · joueur']];
     for(const [kind,label] of modes){
      const option=document.createElement('option');option.value=kind;option.textContent=label;input.append(option);
     }
-   }else input.type=typeof value==='boolean'?'checkbox':typeof value==='string'&&/^#[0-9a-f]{6}$/i.test(value)?'color':'text';
+   }else if(choices){for(const choice of choices){const option=document.createElement('option');option.value=choice;option.textContent=choice;input.append(option)}}else input.type=typeof value==='boolean'?'checkbox':typeof value==='string'&&/^#[0-9a-f]{6}$/i.test(value)?'color':'text';
    if(!cameraMode&&typeof value==='number')input.inputMode='decimal';
    if(typeof value==='boolean')input.checked=value;else input.value=String(value);
-   input.disabled=state.playing;if(definition.id==='inputActions')input.setAttribute('aria-label',inputLabels[path[0]]||path.join(' · '));
+   input.setAttribute('aria-label',name.textContent);input.disabled=state.playing;if(definition.id==='inputActions')input.setAttribute('aria-label',inputLabels[path[0]]||path.join(' · '));
    input.onchange=()=>{
     try{
      const next=typeof value==='boolean'?input.checked:
        typeof value==='number'?inspectorNumber(input.value):input.value;
+     if(definition.id==='combat'){const candidate=structuredClone(entity.combat);setInspectorValue([candidate],path,next);const errors=inspectCombat(candidate);if(errors.length)throw Error(errors.join(' '));}
+     if(definition.id==='combatDefense'){const candidate=structuredClone(entity.combatDefense);setInspectorValue([candidate],path,next);const errors=inspectCombatDefense(candidate);if(errors.length)throw Error(errors.join(' '));}
      if(missing&&typeof next===typeof value)entity[definition.id][path[0]]=next;
      else if(!setInspectorValue([entity[definition.id]],path,next))throw Error('Propriété non modifiable');
      record('Inspector : '+definition.name+' · '+path.join('.'));notify();
@@ -95,6 +99,7 @@ export function renderGenericComponents(root,entity){
    input.oninput=()=>input.setCustomValidity?.('');
    row.append(name,input);body.append(row);
   }
+  if(definition.id==='combat'){body.append(text('p','Portée en unités de scène (64 = 1 m en 3D). Commandes automatiques : désactive-les si un script ou Blueprint déclenche les attaques.'));const errors=inspectCombat(entity.combat);if(errors.length)body.append(text('p',errors.join(' ')));}
   if(definition.id==='inputActions')customInputEditor(body,entity.inputActions);
   if(definition.id==='aircraftPhysics'){
    const section=document.createElement('section');section.className='aircraft-physics-inspector';

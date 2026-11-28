@@ -1,4 +1,5 @@
 import {inputActionHint} from './input-actions.js';
+import {setCombatAim,setCombatPointer,combatAttack,usesCombatRuntime} from './combat-runtime.js';
 import {runtimeProfiler,profileStart,profileScope,profileDraw,createGpuProfiler} from './runtime-profiler.js';
 import {createEditorPlayCamera} from './editor-play-camera.js';
 import {cacheAnimationGeometry,skeletalClips,sampleEntityRigPose,hasSkeletalPreview,skeletalFrame} from './skeletal-animation.js';
@@ -630,7 +631,8 @@ export function init3d(canvas,host,buttons){
   if(!p){updateAi(state.entities,null,dt,{mode:'3d'});return;}
   updateHorror(dt,p,state.entities,input,{mode:'3d',pressedKeys:gameplayInputBlocked()?new Set():state.keyPresses});updateHorrorPerception(dt,p,state.entities,input,{mode:'3d'});updateHorrorAudio(dt,p,state.entities,input,horror);horror.jumpscare=Math.max(0,horror.jumpscare-dt);
   const inVehicle=updateDriving3d(state.entities,p,input,dt,{pressedKeys:gameplayInputBlocked()?new Set():state.keyPresses});
-  if(!inVehicle)updateController3d(p,input,dt,(cameraMovementYaw(currentSceneCameraPose())??view3d.yaw),state.entities,{pressedKeys:gameplayInputBlocked()?new Set():state.keyPresses,moveCharacter:physicsSession?.actors.get(p.id)?.controller?(actor,dx,dy,dz,options)=>moveRapierCharacter3d(physicsSession,actor,dx,dy,dz,options):null});
+  if(!inVehicle&&p.controller3d)updateController3d(p,input,dt,(cameraMovementYaw(currentSceneCameraPose())??view3d.yaw),state.entities,{pressedKeys:gameplayInputBlocked()?new Set():state.keyPresses,moveCharacter:physicsSession?.actors.get(p.id)?.controller?(actor,dx,dy,dz,options)=>moveRapierCharacter3d(physicsSession,actor,dx,dy,dz,options):null});
+  if(p.combat){setCombatAim(p,combatAimContext());setCombatPointer(p,fpsFiring)}
   // Physics pickup shares the same 3D actor, colliders and camera yaw as gameplay.
   // G = take/drop; T = throw. Never allow picking while driving or UI blocks input.
   const aim=[-Math.sin(view3d.yaw)*Math.cos(view3d.pitch),-Math.sin(view3d.pitch),-Math.cos(view3d.yaw)*Math.cos(view3d.pitch)];
@@ -642,7 +644,7 @@ export function init3d(canvas,host,buttons){
   updateAi(state.entities,p,dt,{mode:'3d'});
   p._attackCooldown=Math.max(0,(p._attackCooldown||0)-dt);
   // Mouse left fires, mouse right aims. F remains an optional legacy attack binding.
-  if(p.adventure?.combatEnabled!==false&&!inVehicle&&healthOf(p)>0&&(!gameplayInputBlocked()&&fpsFiring||input.has('f')||!gameplayInputBlocked()&&state.keyPresses?.has('f'))&&p._attackCooldown===0){if(isFps()){shootFps();return;}const weapon=p.inventory?.equipment?.weapon;const hit=attack3d(p,state.entities,{range:weapon?180:110,damageAmount:weapon?35:15});p._attackCooldown=.45;if(hit){p.animation='attack';emitFx('electric',heroCenter(hit,'3d'),{mode:'3d',color:'#ffd899',count:16,ring:true,lifetime:.3,scale:.7})}}
+  if(!usesCombatRuntime(p)&&(p.weaponSystem||p.inventory?.equipment?.weapon||p.battlefield?.enabled)&&p.adventure?.combatEnabled!==false&&!inVehicle&&healthOf(p)>0&&(!gameplayInputBlocked()&&fpsFiring||input.has('f')||!gameplayInputBlocked()&&state.keyPresses?.has('f'))&&p._attackCooldown===0){if(isFps()){shootFps();return;}const weapon=p.inventory?.equipment?.weapon;const hit=attack3d(p,state.entities,{range:weapon?180:110,damageAmount:weapon?35:15});p._attackCooldown=.45;if(hit){p.animation='attack';emitFx('electric',heroCenter(hit,'3d'),{mode:'3d',color:'#ffd899',count:16,ring:true,lifetime:.3,scale:.7})}}
  };
  const isFps=()=>state.playing&&workspace.mode==='3d'&&!currentVehicle3d(state.entities)&&(activeSceneCamera(state.entities)?.sceneCamera3d?.mode==='firstPerson'||!activeSceneCamera(state.entities)&&cameraRigFor(playableActor(state.entities)).mode==='firstPerson');
  let boomDistance=null,cameraFrame=1/60,lastCameraActor=null,lastCameraScene=null,cameraHandoffRemaining=0;
@@ -672,7 +674,7 @@ export function init3d(canvas,host,buttons){
  let fpsAiming=false,fpsFiring=false;
  const shootFps=()=>{
   if(!isFps()||!gameIsRunning()||gameplayInputBlocked())return false;
-  const player=playableActor(state.entities),cam=camera();if(player.adventure?.combatEnabled===false)return false;if(healthOf(player)<=0||(player._attackCooldown||0)>0)return false;
+  const player=playableActor(state.entities),cam=camera();if(player.combat)return combatAttack(player,{...combatAimContext(),entities:state.entities,mode:'3d',playing:gameIsRunning(),blocked:gameplayInputBlocked()}).ok;if(usesCombatRuntime(player)||!(player.weaponSystem||player.inventory?.equipment?.weapon||player.battlefield?.enabled)||player.adventure?.combatEnabled===false)return false;if(healthOf(player)<=0||(player._attackCooldown||0)>0)return false;
   if(!consumeBattlefieldShot(player))return false;
   player._attackCooldown=.23;noteAnimatorAction(player,'attack',.35);
   const damageable=o=>healthOf(o)>0&&!sameFaction(o,player)&&(isBattlefieldSoldier(o)||o.vehicleConfig?.driveable&&o.stats||o.assetId?.includes('character-')||o.ai?.enabled||o.simulationNode?.kind==='destructible'&&o.simulationNode.health>0);
@@ -681,11 +683,14 @@ export function init3d(canvas,host,buttons){
   if(best){const amount=25*progressionDamageScale(player),before=best.stats?.health??best.hp??100;if(best.simulationNode?.kind==='destructible')damageSimulationNode(best,amount,player,{mode:'3d'});else{best._battlefieldThreat=player.id;damage(best,amount);if(before>0&&(best.stats?.health??best.hp)<=0)awardExperience(player,40)}best.animation='hurt';emitFx('electric',heroCenter(best,'3d'),{mode:'3d',color:'#ffd899',count:12,lifetime:.25})}
   return !!best;
  };
+ const combatAimContext=()=>{const pose=camera();return {aim:{x:pose.eye[0]*64+pose.forward[0]*10000,y:pose.eye[2]*64+pose.forward[2]*10000,z:pose.eye[1]*64+pose.forward[1]*10000}}};
  const fireThirdPerson=()=>{
+  const actor=playableActor(state.entities);
+  if(actor?.combat){setCombatPointer(actor,true);return combatAttack(actor,{...combatAimContext(),entities:state.entities,mode:'3d',playing:gameIsRunning(),blocked:gameplayInputBlocked()}).ok;}
   // A short click must fire immediately, even if no rendering frame occurs
   // between pointerdown/pointerup; held fire still uses the frame cooldown.
   const player=playableActor(state.entities);
-  if(!player||isFps()||!gameIsRunning()||gameplayInputBlocked()||
+  if(!player||usesCombatRuntime(player)||!(player.weaponSystem||player.inventory?.equipment?.weapon)||isFps()||!gameIsRunning()||gameplayInputBlocked()||
      currentVehicle3d(state.entities)||player.adventure?.combatEnabled===false||
      healthOf(player)<=0||(player._attackCooldown||0)>0)return false;
   const weapon=player.inventory?.equipment?.weapon;
@@ -694,7 +699,7 @@ export function init3d(canvas,host,buttons){
   if(hit){player.animation='attack';emitFx('electric',heroCenter(hit,'3d'),{mode:'3d',color:'#ffd899',count:16,ring:true,lifetime:.3,scale:.7})}
   return true;
  };
- const releasePlayMouse=e=>{if(!e||e.button===0)fpsFiring=false;if(!e||e.button===2)fpsAiming=false;};canvas.addEventListener('pointerup',releasePlayMouse);canvas.addEventListener('pointercancel',()=>releasePlayMouse());window.addEventListener('pointerup',releasePlayMouse);window.addEventListener('blur',()=>releasePlayMouse());
+ const releasePlayMouse=e=>{if(!e||e.button===0){fpsFiring=false;setCombatPointer(playableActor(state.entities),false)}if(!e||e.button===2)fpsAiming=false;};canvas.addEventListener('pointerup',releasePlayMouse);canvas.addEventListener('pointercancel',()=>releasePlayMouse());window.addEventListener('pointerup',releasePlayMouse);window.addEventListener('blur',()=>releasePlayMouse());
  const playerTarget=()=>{const vehicle=currentVehicle3d(state.entities),p=vehicle||playableActor(state.entities);return p?cameraTargetFor(objectBounds3d(p),cameraRigFor(p,!!vehicle)):null};
 
  let physicsSession=null,physicsGeneration=0,physicsAccumulator=0;

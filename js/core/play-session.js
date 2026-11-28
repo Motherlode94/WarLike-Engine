@@ -12,7 +12,6 @@ import {resetHeroRuntime} from './superhero-runtime.js';
 import {resetEngineDiagnostics,stopEngineDiagnostics} from './engine-diagnostics.js';
 import {startRuntimeSession,stopRuntimeSession} from './runtime-session.js';
 import {resetGame} from './gameplay.js';
-import {getAsset} from '../assets/catalog.js';
 import {editorServices} from './editor-services.js';
 const renderHistory=()=>editorServices.renderHistory();
 // Keep editor state independent from mutable Play objects. All authoring data
@@ -63,11 +62,7 @@ export function togglePlay(){
   state.entities=JSON.parse(backup);
   for(const o of state.entities)for(const {sequence} of sequenceEntries(o))if(sequence.enabled!==false&&sequence.graph)applyGraph(sequence);
   state.playing=true;
-  const playable=state.entities.some(o=>o.playable3d===true||o.type==='player'||o.type==='character'||o.type==='prefab'&&getAsset(o.assetId)?.category==='Characters');
-  if(!playable){
-   const id=state.nextId++;
-   state.entities.unshift({id,name:workspace.mode==='3d'?'3D Test Player':'2D Test Player',type:'character',skin:'scout',animation:'idle',x:100,y:100,w:45,h:78,color:'#41cdb5',elevation3d:0});
-  }
+  // Scene ownership is explicit: Play never invents a temporary character.
   resetHeroRuntime();resetGame();resetSequences();resetEngineDiagnostics(workspace.mode);startProfiler();startRuntimeSession();
   if(btn){btn.textContent='■ Stop';btn.classList.add('active');btn.setAttribute('aria-pressed','true')}
   document.querySelector('#status')?.replaceChildren(document.createTextNode('Play mode'));

@@ -1,3 +1,4 @@
+import {defaultCollider3d} from '../core/collider-3d.js';
 import {realModels3d,importedModels3d,model3dById} from './real-models-3d.js';
 // Native WarLike 3D Beta library: procedural mesh kits, not 2D sprites.
 export const assets3d=[
@@ -70,7 +71,7 @@ const vehicleTunings={
  bulldozer:[70,55,51],excavator:[60,48,48],garbage:[120,80,73],snowmobile:[170,165,149]
 };
 const armedKinds={apc:[18,.3],ifv:[34,.6],artillery:[72,2],aa:[16,.15],recon:[16,.35],'military-jeep':[15,.4]};
-function defaultsForVehicle(id){
+export function defaultsForVehicle(id){
  const short=id.replace(/^vehicle-/,'');
  const tune=vehicleTunings[short];
  if(!tune)return {};
@@ -121,9 +122,10 @@ export const defaultRealModelFor=id=>{
 };
 export function prefab3d(id,nextId=1,x=120,y=120){
  const a=get3dAsset(id);if(!a)return null;
+ const collision=!['Characters','Monsters','Weapons','VFX'].includes(a.category)&&!['water','ground','road','lamp','bush'].includes(a.shape);
  const size=dimensions3d(a),realId=defaultRealModelFor(a.id),real=realId&&model3dById(realId);return {id:nextId,name:a.name+' '+nextId,type:'mesh3d',assetId:a.id,
- x,y,w:size.w,h:size.h,depth3d:size.d,meshShape:real?'glb':a.shape,elevation3d:0,color:a.color||'#ffffff',rotation:0,
- collision3d:!['water','ground','road','lamp','bush'].includes(a.shape),...(real?{model3dId:realId}:a.shape==='glb'?{model3dId:a.id}:{}),...(a.category==='Vehicles'?defaultsForVehicle(a.id):{}),...(a.category==='Characters'?{playable3d:true}:{})};
+ x,y,w:size.w,h:size.h,depth3d:size.d,meshShape:real?'glb':a.shape,elevation3d:0,color:a.color||'#ffffff',rotation:0,animationAuto:false,animationPreview:false,
+ collision3d:collision,...(collision?{collider3d:defaultCollider3d()}:{}),...(real?{model3dId:realId}:a.shape==='glb'?{model3dId:a.id}:{})};
 }
 export function thumbnail3d(asset){
  const a=typeof asset==='string'?get3dAsset(asset):asset;if(!a)return '';

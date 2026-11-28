@@ -90,3 +90,7 @@ test('Stop restores authored state after script teardown fails, across two sessi
   undo();assert.equal(state.entities[0].x,40);redo();assert.equal(state.entities[0].x,80);
  }finally{webScriptRuntime.stop=originalStop;console.error=originalError}
 });
+
+for(const mode of ['2d','3d'])test(mode+' Play never injects a player into an empty or scenery-only authored scene',()=>{
+ for(const empty of [true,false]){setup(mode);state.entities=empty?[]:[{id:41,type:'object',name:'Camera et décor',x:0,y:0,w:32,h:32,collision3d:false,legacyCustom:{keep:42}}];state.nextId=42;state.selected=empty?[]:[41];const before=structuredClone(state.entities);togglePlay();assert.deepEqual(state.entities.map(e=>e.id),before.map(e=>e.id));assert.equal(state.nextId,42);assert(!state.entities.some(e=>/Test Player/.test(e.name)));togglePlay();assert.deepEqual(state.entities,before);assert.equal(state.nextId,42);}
+});

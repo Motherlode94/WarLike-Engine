@@ -37,7 +37,7 @@ try{
    file('assets/free/quaternius/universalanimationlibrary2/ual2-standard.glb','ual2-standard.glb')
   ]);
   const a=registerLocalModel(source),b=registerLocalModel(target);
-  const id=createProject('Certification GLB réel','3d');
+  const id=createProject('Certification GLB réel','3d');if(state.entities.length)throw Error('New project must be empty');const {createCleanStarterScene3d}=await import('/js/core/clean-starter-scene.js');state.entities=createCleanStarterScene3d();
   const actor={id:4,name:'Personnage GLB créé par auteur',type:'mesh3d',shape:'glb',
    model3dId:b.id,x:-64,y:-64,elevation3d:0,w:128,h:192,depth3d:128,
    color:'#ffffff',visible:true,playable3d:true};

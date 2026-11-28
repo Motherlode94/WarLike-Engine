@@ -1,3 +1,4 @@
+import {timelinePreview} from './timeline-preview.js';
 import {inputActionHint} from './input-actions.js';
 import {setCombatAim,setCombatPointer,combatAttack,usesCombatRuntime} from './combat-runtime.js';
 import {runtimeProfiler,profileStart,profileScope,profileDraw,createGpuProfiler} from './runtime-profiler.js';
@@ -1621,7 +1622,7 @@ document.addEventListener('warlike:company-focus',event=>{if(!state.playing||!co
   // This is a 320x180 offscreen pass: no duplicate renderer, no editor layout change.
   // Throttled so large authored scenes remain responsive.
   if(!state.playing&&now-(view3d._cameraPreviewAt||0)>300){
-   const selectedCamera=state.entities.find(o=>state.selected.includes(o.id)&&o.sceneCamera3d);
+   const selectedCamera=(timelinePreview.cameraId&&state.entities.find(o=>o.id===timelinePreview.cameraId&&o.sceneCamera3d))||state.entities.find(o=>state.selected.includes(o.id)&&o.sceneCamera3d);
    const preview=document.querySelector('.warlike-camera-frame-preview');
    if(preview&&!preview.hidden&&selectedCamera?.sceneCamera3d?.showPreview!==false){
     const previewCam=sceneCameraView(selectedCamera,state.entities,{yaw:view3d.yaw,pitch:view3d.pitch});

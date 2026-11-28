@@ -101,6 +101,17 @@ function lookAtConstraint(o,c,source,mode,dt){
  }
  o.rotation=step(n(o.rotation),lerpAngle(s.rest,Math.atan2(dx,-dy)/RAD+n(c.rotationOffset),weight));
 }
+// Stateless Look At pose (Timeline preview in Edit mode): rest = current pose.
+export function lookAtPose(o,c,source,{mode='3d'}={}){
+ const from=centerOf(o,mode),to=centerOf(source,mode),dx=to.x-from.x,dy=to.y-from.y;
+ if(Math.hypot(dx,dy)<1e-6)return null;
+ const weight=clamp(c?.weight??1,0,1);
+ if(mode==='3d'&&o.sceneCamera3d){
+  const yaw=Math.atan2(-dx,dy)/RAD+n(c?.rotationOffset),pitch=Math.atan2(-(to.z-from.z)*64,Math.hypot(dx,dy))/RAD;
+  return {rotation:lerpAngle(n(o.rotation),yaw,weight),rotationX3d:lerpAngle(n(o.rotationX3d),pitch,weight)};
+ }
+ return {rotation:lerpAngle(n(o.rotation),Math.atan2(dx,-dy)/RAD+n(c?.rotationOffset),weight)};
+}
 function parentConstraint(o,c,source,mode){
  const s=stateOf(o,'parentConstraint'),src=centerOf(source,mode),self=centerOf(o,mode),srcRot=n(source.rotation);
  if(!s.rest){

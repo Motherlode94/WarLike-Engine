@@ -177,6 +177,7 @@ export const playerModules=[
   "js/core/survival-tools.js",
   "js/core/threat-intelligence.js",
   "js/core/tilemap-2d.js",
+  "js/core/timeline-preview.js",
   "js/core/ui-canvas-layout.js",
   "js/core/ui-game-overlay.js",
   "js/core/ui-layout-components.js",

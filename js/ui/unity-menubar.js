@@ -354,6 +354,9 @@ function menuSpec(){
     proxy('TileSet','#tileSetTab'),
     proxy('TileMap','#tileMapTab')
    ]),
+   sub('Sequencing',[
+    proxy('Timeline','#timelineDockTab')
+   ]),
    sub('Scene View',[
     proxy('Gizmos','#sceneGizmosToggle',{checked:()=>byId('sceneGizmosToggle')?.getAttribute('aria-pressed')==='true'}),
     byId('sceneGridToggle')?proxy('Grille','#sceneGridToggle',{checked:()=>byId('sceneGridToggle')?.getAttribute('aria-pressed')==='true',claims:['#sceneGridToggle','[data-studio-action="grid"]']}):studio('Grille','grid'),

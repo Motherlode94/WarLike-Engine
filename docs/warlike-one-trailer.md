@@ -20,6 +20,14 @@ Carte ouverte de 500 × 500 m : route, désert, forêts et rochers, deux chasseu
 | **Look At Constraint** | Vise la cible (une caméra 3D vise en lacet et tangage) |
 | Blueprints | « Mettre le joueur au volant », « Faire descendre le joueur du véhicule », « Timeline · Passer la cinématique », objectifs, messages (sous-titres pendant une cinématique) |
 
+## Fenêtre Timeline
+**Window › Sequencing › Timeline** (onglet « Timeline » à côté de Project / Console / Animation) édite le Playable Director sélectionné, comme la fenêtre Timeline de Unity :
+- pistes **Signaux**, **Cinemachine** (plans caméra), **Activation**, et une piste par objet **Spline Animate** démarré par un signal du Director (lecture seule) ;
+- glisser un signal ou un clip pour le déplacer, ses bords pour le redimensionner (magnétisme 0,05 s, **Maj** pour le désactiver) ; double-clic sur une piste pour ajouter, **Suppr** ou clic droit pour supprimer ; chaque modification s'annule avec Ctrl+Z ;
+- cliquer sur la règle ou **▶** prévisualise la cinématique dans la Scene : véhicules et aéronefs sur leurs chemins, objets activés, et le plan caméra actif dans l'aperçu Camera ;
+- l'aperçu ne modifie pas le projet : la scène est rétablie dès qu'on agit ailleurs (Hierarchy, Inspector, Scene, sauvegarde, Play) et la sauvegarde automatique est suspendue pendant l'aperçu ;
+- en Play, la tête de lecture suit le Director.
+
 ## Modèles
 Bibliothèque intégrée (GLB) : SWAT et soldats Quaternius, voitures, cônes, débris Kenney Car Kit, hangars Space Kit, bâtiment City Kit, arbres et rochers Nature Kit. Les avions et hélicoptères sont des formes procédurales (aucun GLB d'aéronef dans la bibliothèque pour l'instant).
 

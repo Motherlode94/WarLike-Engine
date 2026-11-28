@@ -70,9 +70,13 @@ export class AnimationPreview {
 }
 export const animationEditorPreview=new AnimationPreview({editor:true});
 export const hasAnimationEditorPreviews=()=>editorPreviews.size>0;
+// Other Edit-mode previews (Timeline) join the same registry: autosave pauses and
+// every Stop/Save/Play path restores the scene through stopAnimationEditorPreviews.
+export function registerEditorPreview(preview){if(preview&&typeof preview.stop==='function')editorPreviews.add(preview)}
+export function unregisterEditorPreview(preview){editorPreviews.delete(preview)}
 export function stopAnimationEditorPreviews(entities=null){
  const owners=entities==null?null:new Set(entities);
- for(const preview of [...editorPreviews])if(!owners||owners.has(preview.owner))preview.stop();
+ for(const preview of [...editorPreviews])if(!owners||owners.has(preview.owner)||preview.owners?.some?.(o=>owners.has(o)))preview.stop();
 }
 let tracks=new WeakMap();
 export function resetAnimationClips(){tracks=new WeakMap()}

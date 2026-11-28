@@ -123,6 +123,18 @@ function place(o,c,s,dt,previous=s.distance){
  }
 }
 
+// Edit-mode pose at a given distance along the path (Timeline scrubbing):
+// no runtime state is read or written.
+export function splinePathLength(config){const path=samplePath(parseSplinePoints(config?.points),config?.smooth!==false,config?.loopMode==='loop');return path?path.total:0}
+export function poseSplineAt(o,config,distance){
+ const path=samplePath(parseSplinePoints(config?.points),config?.smooth!==false,config?.loopMode==='loop');if(!path||path.total<=0)return false;
+ let d=n(distance),direction=1;const total=path.total;
+ if(config.loopMode==='loop')d=((d%total)+total)%total;
+ else if(config.loopMode==='pingPong'){const k=((d%(2*total))+2*total)%(2*total);if(k>total){d=2*total-k;direction=-1}else d=k}
+ else d=clamp(d,0,total);
+ place(o,config,{path,distance:d,direction,bank:0},10);return true;
+}
+
 // Skipping a cinematic jumps one-shot paths to their end pose, like scrubbing a
 // Timeline to its last frame; their arrival signals still fire.
 export function completeSplines(entities,emit=()=>{}){

@@ -28,6 +28,7 @@ import {applyCsharpFrame} from './csharp-frame.js';
 import {nativePlayEntities,initializeWebComponents,captureWebComponents} from './runtime-capabilities.js';
 
 export const runtimeSession={generation:0,phase:'stopped',backend:'web',frame:0,error:'',busy:false};
+let scriptPreviousKeys=new Set(),scriptFrameInput=null;
 let requestNative=nativeBridgeRequest,revision=null,initializedScene=null,pending=null,elapsed=0,nativeCanStop=false,webScene=null,webLoading=false,webElapsed=0;
 const defaultRequest=nativeBridgeRequest;
 export function setRuntimeTransport(transport=defaultRequest){requestNative=transport}
@@ -44,7 +45,7 @@ export function stopRuntimeSession(){
  // Invalidate pending responses before any script OnDestroy/cleanup can throw.
  runtimeSession.generation++;runtimeSession.phase='stopped';runtimeSession.busy=false;
  revision=null;initializedScene=null;pending=null;elapsed=0;nativeCanStop=false;
- webScene=null;webLoading=false;webElapsed=0;
+ webScene=null;webLoading=false;webElapsed=0;scriptPreviousKeys=new Set();scriptFrameInput=null;
  const errors=cleanupPlay([
   ()=>physicsContactEvents2d.reset(),resetAnimationRuntime,()=>webScriptRuntime.stop(),
   ()=>{if(stopNative)Promise.resolve(requestNative('/stop',{revision:stoppedRevision})).catch(()=>{})},
@@ -55,9 +56,9 @@ export function stopRuntimeSession(){
 // A frame has one writer. Native callbacks finish before browser components,
 // gameplay and Blueprint actions run against the same state.entities objects.
 // Late responses are never applied after Stop, scene replacement or reconnect.
-const scriptContext=()=>({entities:state.entities,project:gameProject,mode:workspace.mode,globals:sequenceRuntime.globals,keys:gameplayKeys(state.keys),pressedKeys:gameplayInputBlocked()?new Set():state.keyPresses,signal:emitSequenceSignal,log:(message,level,entity)=>globalThis.document?.dispatchEvent(new CustomEvent('warlike:script-log',{detail:{message:(entity.name||'GameObject')+' · '+message,level}}))});
+const scriptContext=()=>({entities:state.entities,project:gameProject,mode:workspace.mode,globals:sequenceRuntime.globals,keys:scriptFrameInput?.keys??new Set(gameplayKeys(state.keys)),pressedKeys:scriptFrameInput?.pressedKeys??new Set(gameplayInputBlocked()?[]:state.keyPresses),previousKeys:scriptFrameInput?.previousKeys??scriptPreviousKeys,signal:emitSequenceSignal,log:(message,level,entity)=>globalThis.document?.dispatchEvent(new CustomEvent('warlike:script-log',{detail:{message:(entity.name||'GameObject')+' · '+message,level}}))});
 const animationEvent=(event,owner)=>{if(event.type==='signal')emitSequenceSignal(String(event.value||'animation:event').slice(0,100),owner.id);else if(event.type==='fx')emitFx(event.value||'energy',heroCenter(owner,workspace.mode),{...event.options,color:event.color||event.options?.color,mode:workspace.mode,ownerId:owner.id});else if(event.type==='sound')playSound(String(event.value||'impact'),{gain:.5,cooldown:.08});};
-function browserFrame(dt,update,run,canRun=gameIsRunning){if(run&&!isLanGuest()&&webScriptRuntime.isolated)return isolatedBrowserFrame(dt,update,canRun);return finishBrowserFrame(dt,update,run)}
+function browserFrame(dt,update,run,canRun=gameIsRunning){if(run)scriptFrameInput=webScriptRuntime.sandbox?.held?.type==='update'&&webScriptRuntime.sandbox.held.input||{keys:new Set(gameplayKeys(state.keys)),pressedKeys:new Set(gameplayInputBlocked()?[]:state.keyPresses),previousKeys:new Set(scriptPreviousKeys)};if(run&&!isLanGuest()&&webScriptRuntime.isolated)return isolatedBrowserFrame(dt,update,canRun);return finishBrowserFrame(dt,update,run)}
 async function isolatedBrowserFrame(dt,update,canRun){
  const generation=runtimeSession.generation,entities=state.entities;
  const canApply=()=>generation===runtimeSession.generation&&state.entities===entities&&canRun();
@@ -73,7 +74,7 @@ function finishBrowserFrame(dt,update,run,isolated=false){if(run){if(!isLanGuest
    emitSequenceSignal('physics2d:'+event.kind+':'+event.stage+':'+event.ownerId,event.otherId);
   }
  }
- if(run&&!isLanGuest()){profileScope('animation',()=>stepEntityAnimations(state.entities,dt,{mode:workspace.mode,onEvent:animationEvent}));profileScope('warscript',()=>warScriptRuntime.late());if(!isolated)webScriptRuntime.late();}captureWebComponents(state.entities,sequenceRuntime.globals)}
+ if(run&&!isLanGuest()){profileScope('animation',()=>stepEntityAnimations(state.entities,dt,{mode:workspace.mode,onEvent:animationEvent}));profileScope('warscript',()=>warScriptRuntime.late());if(!isolated)webScriptRuntime.late();}captureWebComponents(state.entities,sequenceRuntime.globals);if(run&&scriptFrameInput){scriptPreviousKeys=new Set(scriptFrameInput.keys);}}
 export function runRuntimeFrame(dt,{update,canRun=gameIsRunning}={}){
  if(!state.playing||runtimeSession.phase==='error')return false;
  if(runtimeSession.phase==='stopped'){update?.(dt);return true} // standalone tools/tests

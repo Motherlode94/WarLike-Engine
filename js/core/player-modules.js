@@ -172,6 +172,7 @@ export const playerModules=[
   "js/core/tilemap-2d.js",
   "js/core/ui-canvas-layout.js",
   "js/core/ui-game-overlay.js",
+  "js/core/ui-layout-components.js",
   "js/core/unity-standard-components.js",
   "js/core/vehicle-3d.js",
   "js/core/vehicle-articulation.js",

@@ -1,6 +1,6 @@
 import {resolveInputKeys} from './input-actions.js';
 import {decideCreatureAction,horrorCreatureProfiles} from './horror-creatures.js';
-import {damage} from './gameplay-components.js';
+import {damage,findPlayerActor} from './gameplay-components.js';
 import {healthOf,actorDistance,hasLineOfSight,spatialActor3d,isAiObstacle} from './ai-perception.js';
 import {activeBody3d,moveBody3d} from './collision-3d.js';
 // Shared optional survival-horror state for both original WarLike workspaces.
@@ -9,7 +9,7 @@ const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
 export function resetHorror(){Object.assign(horror,{enabled:false,flashlight:true,battery:100,fear:0,threat:0,toggleHeld:false,noise:0,alerts:[],jumpscare:0})}
 // Authored components are the source of truth in Editor Play and the exported player.
 export const defaultHorrorSettings=()=>({enabled:true,flashlightOn:true,battery:100});
-export const horrorPlayerFor=(entities=[])=>entities.find(e=>e?.enabled!==false&&(e.playable3d||e.type==='player'||e.type==='character'))||entities.find(e=>e?.enabled!==false&&e.horrorSettings)||null;
+export const horrorPlayerFor=(entities=[])=>findPlayerActor(entities)||entities.find(e=>e?.enabled!==false&&e.horrorSettings)||null;
 export function horrorEnabledForScene(entities=[],{genre='sandbox'}={}){
  const player=horrorPlayerFor(entities);
  if(player?.horrorSettings?.enabled===false)return false;
@@ -27,7 +27,8 @@ export function updateHorror(dt,player,entities,keys=new Set(),options={}){
  if(!horror.enabled||!activeBody3d(player))return horror;
  keys=resolveInputKeys(player,keys);
  dt=clamp(Number.isFinite(dt)?dt:0,0,.1);
- const toggle=keys.has('l');if(toggle&&!horror.toggleHeld&&horror.battery>0)horror.flashlight=!horror.flashlight;
+ const toggle=keys.has('l'),pressed=options.pressedKeys&&resolveInputKeys(player,options.pressedKeys).has('l');
+ if((pressed||toggle&&!horror.toggleHeld)&&horror.battery>0)horror.flashlight=!horror.flashlight;
  horror.toggleHeld=toggle;
  if(horror.flashlight){horror.battery=clamp(horror.battery-dt*1.8,0,100);if(horror.battery<=0)horror.flashlight=false}
  else horror.battery=clamp(horror.battery+dt*.35,0,100);

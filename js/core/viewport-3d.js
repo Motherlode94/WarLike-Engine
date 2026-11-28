@@ -55,7 +55,7 @@ import {gameProject} from './game-project.js';
 import {storeProjectHdri,loadProjectHdri,deleteProjectHdri} from './project-hdri-assets.js';
 import {stepPhysics3d} from './physics-3d.js';
 import {rapierStatus,loadRapier3d,createRapierScene,activateRapierQueries3d,moveRapierCharacter3d,stepRapierScene,synchronizeRapierScene,disposeRapierScene} from './rapier-physics-3d.js';
-import {updateController3d,updateAi,updateStats,attack3d,damage} from './gameplay-components.js';
+import {updateController3d,updateAi,updateStats,attack3d,damage,findPlayerActor} from './gameplay-components.js';
 import {getModelGeometry,getTextureImage,model3dById} from '../assets/real-models-3d.js';
 import {updateSequences,emitSequenceSignal} from './logic-sequences.js';
 import {createGrabSession3d,discardGrabSession3d,tickGrab3d,releaseGrab3d} from './grab-physics-3d.js';
@@ -74,7 +74,7 @@ import {glbVisualPlacement3d} from './glb-visual-transform-3d.js';
 import {orderRtsMove,orderRtsGroup,isRtsUnit,updateRtsOrders} from './rts-orders.js';
 
 export const view3d={enabled:false,yaw:-.68,pitch:.62,radius:25,target:[9,0,6],drag:null,gl:null,error:null,followPlayer:true};
-export const playableActor=entities=>lanActor(entities,entities.find(o=>o.playable3d===true||o.type==='player'||o.type==='character'||o.type==='prefab'&&getAsset(o.assetId)?.category==='Characters')||null);
+export const playableActor=entities=>lanActor(entities,findPlayerActor(entities,{mode:'3d',isCharacter:o=>o.type==='prefab'&&getAsset(o.assetId)?.category==='Characters'}));
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const V={
  add:(a,b)=>a.map((x,i)=>x+b[i]),sub:(a,b)=>a.map((x,i)=>x-b[i]),
@@ -606,8 +606,8 @@ export function init3d(canvas,host,buttons){
    while(physicsAccumulator>=fixed&&steps++<6){profileScope('physics3d',()=>stepRapierScene(physicsSession,fixed));physicsAccumulator-=fixed}
   }else profileScope('physics3d',()=>stepPhysics3d(state.entities,dt));
   if(!p)releaseGrab3d(grabSession,state.entities);
-  if(!p)return;
-  updateHorror(dt,p,state.entities,input,{mode:'3d'});updateHorrorPerception(dt,p,state.entities,input,{mode:'3d'});updateHorrorAudio(dt,p,state.entities,input,horror);horror.jumpscare=Math.max(0,horror.jumpscare-dt);
+  if(!p){updateAi(state.entities,null,dt,{mode:'3d'});return;}
+  updateHorror(dt,p,state.entities,input,{mode:'3d',pressedKeys:gameplayInputBlocked()?new Set():state.keyPresses});updateHorrorPerception(dt,p,state.entities,input,{mode:'3d'});updateHorrorAudio(dt,p,state.entities,input,horror);horror.jumpscare=Math.max(0,horror.jumpscare-dt);
   const inVehicle=updateDriving3d(state.entities,p,input,dt,{pressedKeys:gameplayInputBlocked()?new Set():state.keyPresses});
   if(!inVehicle)updateController3d(p,input,dt,(cameraMovementYaw(currentSceneCameraPose())??view3d.yaw),state.entities,{pressedKeys:gameplayInputBlocked()?new Set():state.keyPresses,moveCharacter:physicsSession?.actors.get(p.id)?.controller?(actor,dx,dy,dz,options)=>moveRapierCharacter3d(physicsSession,actor,dx,dy,dz,options):null});
   // Physics pickup shares the same 3D actor, colliders and camera yaw as gameplay.
@@ -618,7 +618,7 @@ export function init3d(canvas,host,buttons){
    pressedKeys:gameplayInputBlocked()?new Set():state.keyPresses,blocked:gameplayInputBlocked(),dt,
    onEvent:(action,target)=>emitSequenceSignal('grab3d:'+action+':'+target.id)});
 
-  updateAi(state.entities,p,dt);
+  updateAi(state.entities,p,dt,{mode:'3d'});
   p._attackCooldown=Math.max(0,(p._attackCooldown||0)-dt);
   // Mouse left fires, mouse right aims. F remains an optional legacy attack binding.
   if(p.adventure?.combatEnabled!==false&&!inVehicle&&healthOf(p)>0&&(!gameplayInputBlocked()&&fpsFiring||input.has('f')||!gameplayInputBlocked()&&state.keyPresses?.has('f'))&&p._attackCooldown===0){if(isFps()){shootFps();return;}const weapon=p.inventory?.equipment?.weapon;const hit=attack3d(p,state.entities,{range:weapon?180:110,damageAmount:weapon?35:15});p._attackCooldown=.45;if(hit){p.animation='attack';emitFx('electric',heroCenter(hit,'3d'),{mode:'3d',color:'#ffd899',count:16,ring:true,lifetime:.3,scale:.7})}}

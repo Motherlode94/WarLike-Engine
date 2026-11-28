@@ -1,3 +1,4 @@
+import {waitForBrowserCondition} from './browser-condition.mjs';
 // Real pointer/keyboard acceptance for Project folders, Hierarchy and Scene overlays.
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
@@ -29,7 +30,7 @@ try{
  const folder=id=>page.locator('#visualPackFolders [data-folder-id="'+id+'"]');
  await folder('category-Characters').click();
  await page.locator('#visualPackSearch').fill('astronaut');
- await page.waitForFunction(()=>document.querySelectorAll('#visualPackItems .free-asset-card').length===6);
+ await waitForBrowserCondition(page,()=>document.querySelectorAll('#visualPackItems .free-asset-card').length===6);
  assert.match(await page.locator('.project-browser-path').textContent(),/Personnages/);
  await page.locator('#visualPackItems .free-asset-preview').first().click();
  assert.deepEqual(await data(),fixture.workspaces['3d'].entities,'Asset single click inspects without adding');
@@ -54,7 +55,7 @@ try{
  await parent.locator('.hierarchy-object-label').click();await parent.locator('.hierarchy-object-label').focus();await page.keyboard.press('ArrowDown');assert.equal(await child.getAttribute('aria-selected'),'true');
  const rowStyle=await parent.locator('.hierarchy-object-label').evaluate(node=>({background:getComputedStyle(node).backgroundColor,border:getComputedStyle(node).borderTopWidth}));assert.equal(rowStyle.background,'rgba(0, 0, 0, 0)');assert.equal(rowStyle.border,'0px');
  await parent.locator('.hierarchy-object-label').dblclick();
- await page.waitForFunction(async()=>{const {view3d}=await import('/js/core/viewport-3d.js');return view3d.enabled});
+ await waitForBrowserCondition(page,async()=>{const {view3d}=await import('/js/core/viewport-3d.js');return view3d.enabled});
  const preview=page.locator('.warlike-camera-frame-preview');assert.equal(await preview.isVisible(),false,'No blank camera preview without a camera selection');
  await page.locator('#hierarchyPanel .hierarchy-object-label').filter({hasText:'Main Camera'}).click();await preview.waitFor({state:'visible'});
  await parent.locator('.hierarchy-object-label').click();await preview.waitFor({state:'hidden'});
@@ -88,13 +89,44 @@ try{
  await page.screenshot({path:path.join(out,'game-kits-blueprint.png')});await page.locator('#blueprintClose').click();
  const authored=await data();const horrorPlayer=authored.find(o=>o.name==='Joueur Horror');assert(horrorPlayer.horrorSettings.enabled&&horrorPlayer.inputActions.enabled);assert.equal(authored.find(o=>o.sceneCamera3d)?.sceneCamera3d.mode,'firstPerson');
  await page.locator('#play').click();
- await page.waitForFunction(async()=>{const {state}=await import('/js/core/state.js');const {horror}=await import('/js/core/horror-survival.js');return state.playing&&horror.enabled});
+ await waitForBrowserCondition(page,async()=>{const {state}=await import('/js/core/state.js');const {horror}=await import('/js/core/horror-survival.js');return state.playing&&horror.enabled});
  await page.locator('#canvas3d').focus();await page.keyboard.press('l');
- await page.waitForFunction(async()=>!(await import('/js/core/horror-survival.js')).horror.flashlight);
+ await waitForBrowserCondition(page,async()=>!(await import('/js/core/horror-survival.js')).horror.flashlight);
  await page.keyboard.down('w');
- await page.waitForFunction(async initial=>{const p=(await import('/js/core/state.js')).state.entities.find(o=>o.name==='Joueur Horror');return Math.hypot(p.x-initial.x,p.y-initial.y)>5},horrorPlayer);await page.keyboard.up('w');
- await page.locator('#play').click();await page.waitForFunction(async()=>!(await import('/js/core/state.js')).state.playing);
+ await waitForBrowserCondition(page,async initial=>{const p=(await import('/js/core/state.js')).state.entities.find(o=>o.name==='Joueur Horror');return Math.hypot(p.x-initial.x,p.y-initial.y)>5},horrorPlayer);await page.keyboard.up('w');
+ await page.locator('#play').click();await waitForBrowserCondition(page,async()=>!(await import('/js/core/state.js')).state.playing);
  assert.deepEqual(await data(),authored,'Stop restores every authored component after actual movement');assert.equal(await page.evaluate(async()=>(await import('/js/core/horror-survival.js')).horror.enabled),false);
  report.checks.push('Blueprint UI applies Horror player kit, links Main Camera, starts native Horror, moves with W, toggles lamp with L, and restores the authored scene on Stop');
+ // The shared target selector must run from the actual native Play loop, in both workspaces.
+ for(const combatMode of ['2d','3d']){
+  await page.evaluate(async mode=>{
+   const [{createProject},{state,notify},{hostileCombatActors},{defaultController,defaultStats}]=await Promise.all([import('/js/core/project-hub.js'),import('/js/core/state.js'),import('/scripts/fixtures/hostile-combat.mjs'),import('/js/core/gameplay-components.js')]);
+   createProject('Combat natif '+mode,mode);
+   if(mode==='2d')state.entities=[];
+   const player={id:4,name:'Joueur témoin',type:'player',playable3d:mode==='3d',x:0,y:0,w:24,h:64,depth3d:24,elevation3d:.25,stats:defaultStats(),team:'blue',collision3d:true};
+   if(mode==='3d')player.controller3d=defaultController();
+   state.entities.push(...hostileCombatActors({elevation:mode==='3d'?.25:0}),player);state.nextId=8005;state.selected=[8001];notify();
+  },combatMode);
+  const beforeCombat=await data();await page.locator('#play').click();
+  await waitForBrowserCondition(page,async()=>{const {state}=await import('/js/core/state.js');return state.playing&&state.entities.find(o=>o.id===8002)?.stats.health<100});
+  const combat=await page.evaluate(async()=>{const {state}=await import('/js/core/state.js');return state.entities.filter(o=>[4,8001,8002,8003,8004].includes(o.id)).map(o=>({id:o.id,health:o.stats.health,target:o.ai?.targetId}))});
+  assert.equal(combat.find(o=>o.id===8001).target,8002,JSON.stringify(combat));assert.equal(combat.find(o=>o.id===8003).health,100);assert.equal(combat.find(o=>o.id===8004).health,100);assert.equal(combat.find(o=>o.id===4).health,100);
+  await page.screenshot({path:path.join(out,'hostile-combat-'+combatMode+'.png')});
+  await page.locator('#play').click();await waitForBrowserCondition(page,async()=>!(await import('/js/core/state.js')).state.playing);
+  assert.deepEqual(await data(),beforeCombat,'Stop restores authored NPC health, targets and components');
+  report.checks.push(combatMode+': real Play loop attacks a hostile NPC, protects ally/player/inactive target and restores the scene on Stop');
+ }
+ // Physics and faction AI also advance when every character is an NPC.
+ await page.evaluate(async()=>{
+  const [{createProject},{state,notify},{hostileCombatActors},{defaultAi},{defaultRigidbody3d}]=await Promise.all([import('/js/core/project-hub.js'),import('/js/core/state.js'),import('/scripts/fixtures/hostile-combat.mjs'),import('/js/core/gameplay-components.js'),import('/js/core/physics-3d.js')]);
+  createProject('Combat sans joueur','3d');const actors=hostileCombatActors({elevation:.25});
+  actors.find(o=>o.id===8002).ai={...defaultAi(),speed:0,patrolRadius:0};actors.find(o=>o.id===8003).ai={...defaultAi(),detection:0,speed:0,patrolRadius:0};
+  state.entities.push(...actors,{id:8005,name:'Physique sans joueur',type:'mesh3d',x:-100,y:-100,w:24,h:24,depth3d:24,elevation3d:2,collision3d:true,rigidbody3d:defaultRigidbody3d()});state.nextId=8006;state.selected=[];notify();
+ });
+ const noPlayerBefore=await data();await page.locator('#play').click();
+ await waitForBrowserCondition(page,async()=>{const {state}=await import('/js/core/state.js');return state.entities.find(o=>o.id===8002)?.stats.health<100&&state.entities.find(o=>o.id===8005)?.elevation3d<1.8});
+ assert.equal(await page.evaluate(async()=>{const {state}=await import('/js/core/state.js'),{playableActor}=await import('/js/core/viewport-3d.js');return playableActor(state.entities)}),null);
+ await page.locator('#play').click();await waitForBrowserCondition(page,async()=>!(await import('/js/core/state.js')).state.playing);assert.deepEqual(await data(),noPlayerBefore);
+ report.checks.push('NPC-only 3D scene: no AI is promoted to player, real NPC damage and falling Rigidbody advance, Stop restores authored scene');
  assert.deepEqual(report.errors,[],'No browser JavaScript errors');report.status='PASS';console.log(JSON.stringify(report,null,2));
 }catch(error){report.failure=error.message;report.css=await page?.evaluate(()=>{const node=document.querySelector('.unity-hierarchy-row[data-object-id="4"] .hierarchy-object-label'),found=[];const scan=rules=>{for(const rule of rules){if(rule.selectorText&&node?.matches(rule.selectorText)&&(rule.style?.background||rule.style?.backgroundColor))found.push({selector:rule.selectorText,background:rule.style.background||rule.style.backgroundColor});if(rule.cssRules)scan(rule.cssRules)}};for(const sheet of document.styleSheets)try{scan(sheet.cssRules)}catch{};return found}).catch(()=>[]);report.debug=await page?.evaluate(()=>({clicks:window.__treeClicks,query:document.getElementById('hierarchySearch')?.value,folds:localStorage.getItem('warlike.hierarchy.folds.v1'),parent:document.querySelector('.unity-hierarchy-row[data-object-id="4"]')?.outerHTML})).catch(()=>null);await page?.screenshot({path:path.join(out,'failure.png')}).catch(()=>{});throw error}finally{await writeFile(path.join(out,'report.json'),JSON.stringify(report,null,2));await browser?.close();server.closeAllConnections();await new Promise(resolve=>server.close(resolve))}

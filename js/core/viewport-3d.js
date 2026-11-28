@@ -34,7 +34,7 @@ import {sampleRigPose,deformGlbParts,animationClipForState} from './gltf-animati
 import {cameraObstacleForEntity,cameraRigFor,cameraTargetFor,resolveCameraBoom,cameraPose,cameraDamping,cameraHandoffStep} from './play-camera.js';
 import {activeSceneCamera,sceneCameraView,cameraMovementYaw} from './scene-camera-3d.js';
 import {CameraTransition3d} from './camera-transition-3d.js';
-import {gameIsRunning,gameSession} from './game-session.js';
+import {gameIsRunning,gameSession,setGamePhase} from './game-session.js';
 import {updateHorrorAudio} from './horror-audio.js';
 import {tickEngineDiagnostics} from './engine-diagnostics.js';
 import {updateDriving3d,currentVehicle3d,isDriveable3d,driving3d,resetDriving3d} from './vehicle-3d.js';
@@ -57,7 +57,7 @@ import {stepPhysics3d} from './physics-3d.js';
 import {rapierStatus,loadRapier3d,createRapierScene,activateRapierQueries3d,moveRapierCharacter3d,stepRapierScene,synchronizeRapierScene,disposeRapierScene} from './rapier-physics-3d.js';
 import {updateController3d,updateAi,updateStats,attack3d,damage,findPlayerActor} from './gameplay-components.js';
 import {getModelGeometry,getTextureImage,model3dById} from '../assets/real-models-3d.js';
-import {updateSequences,emitSequenceSignal} from './logic-sequences.js';
+import {updateSequences,emitSequenceSignal,sequenceEntries} from './logic-sequences.js';
 import {createGrabSession3d,discardGrabSession3d,tickGrab3d,releaseGrab3d} from './grab-physics-3d.js';
 import {get3dAsset} from '../assets/catalog-3d.js';
 import {workspace,switchWorkspace} from './workspaces.js';
@@ -75,6 +75,22 @@ import {orderRtsMove,orderRtsGroup,isRtsUnit,updateRtsOrders} from './rts-orders
 
 export const view3d={enabled:false,yaw:-.68,pitch:.62,radius:25,target:[9,0,6],drag:null,gl:null,error:null,followPlayer:true};
 export const playableActor=entities=>lanActor(entities,findPlayerActor(entities,{mode:'3d',isCharacter:o=>o.type==='prefab'&&getAsset(o.assetId)?.category==='Characters'}));
+// Let death Blueprints observe the transition before supplying the default
+// outcome. A death caused inside a Blueprint is reconciled on the next frame;
+// healing, scene loads and explicit outcomes keep their authored behavior.
+export function update3dGameFlow(dt,ctx){
+ if(!ctx?.playing||isLanGuest())return false;
+ const player=playableActor(ctx.entities),dead=player&&healthOf(player)<=0;
+ updateSequences(dt,ctx);
+ if(!dead||player!==playableActor(ctx.entities)||healthOf(player)>0||
+    gameSession.phase!=='playing'||!gameIsRunning()||gameSession.pending||battlefieldMatch.active||companyController(ctx.entities))return false;
+ const deathSequences=new Set(sequenceEntries(player).filter(entry=>entry.sequence.enabled!==false&&entry.sequence.event==='death').map(entry=>entry.key));
+ if(sequenceRuntime.jobs.some(job=>job.objectId===player.id&&deathSequences.has(job.sequenceKey??player.id)))return false;
+ setGamePhase('lost','Ton personnage est tombé. Recommence ou reprends un checkpoint ou une sauvegarde.');
+ state.keys.clear();state.keyPresses?.clear();
+ if(globalThis.document?.pointerLockElement)globalThis.document.exitPointerLock?.();
+ return true;
+}
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const V={
  add:(a,b)=>a.map((x,i)=>x+b[i]),sub:(a,b)=>a.map((x,i)=>x-b[i]),
@@ -855,8 +871,13 @@ export function init3d(canvas,host,buttons){
    // Free look starts on pointer movement, without holding a button.
    // The first aim/fire click may capture the cursor for continuous rotation
    // at screen edges. Pointer Lock can be denied; never block gameplay for it.
-   if((e.button===0||e.button===2)&&shouldMouseLook()&&document.pointerLockElement!==canvas&&typeof canvas.requestPointerLock==='function'){
-    try{const pending=canvas.requestPointerLock();pending?.catch?.(()=>{});}catch{/* Browser denied capture; keep free-look. */}
+   if((e.button===0||e.button===2)&&shouldMouseLook()){
+    // Re-enter the game after a HUD click: key events must leave the button.
+    if(!canvas.hasAttribute('tabindex'))canvas.tabIndex=0;
+    canvas.focus({preventScroll:true});
+    if(document.pointerLockElement!==canvas&&typeof canvas.requestPointerLock==='function'){
+     try{const pending=canvas.requestPointerLock();pending?.catch?.(()=>{});}catch{/* Browser denied capture; keep free-look. */}
+    }
    }
    if(isFps()){if(e.button===0){e.preventDefault();fpsFiring=true;shootFps()}else if(e.button===2){e.preventDefault();fpsAiming=true}return}
    if(e.button===0){e.preventDefault();fpsFiring=true;fireThirdPerson();return}if(e.button===2){e.preventDefault();fpsAiming=true;return}
@@ -942,7 +963,7 @@ export function init3d(canvas,host,buttons){
   const company=state.playing&&workspace.mode==='3d'?companyController(state.entities):null;if(company&&!gameplayInputBlocked()){view3d.target=moveCompanyCamera(view3d.target,view3d.yaw,gameplayKeys(state.keys),dt,company.company.bounds)}
   updateLighting(dt,state.playing&&workspace.mode==='3d');
   syncPlayCamera(state.playing&&workspace.mode==='3d');
-  if(state.playing&&workspace.mode==='3d'&&!isLanGuest()){runRuntimeFrame(dt,{update(dt){update3dPlay(dt);updateSequences(dt,{mode:'3d',yaw:view3d.yaw,playing:true,entities:state.entities,keys:gameplayKeys(state.keys),pressedKeys:gameplayInputBlocked()?new Set():state.keyPresses,player:playableActor(state.entities),allocateId(){state.nextId=Math.max(state.nextId,...state.entities.map(o=>o.id+1));return state.nextId++},onSceneChange(){state.nextId=Math.max(0,...state.entities.map(o=>o.id))+1}});}});}
+  if(state.playing&&workspace.mode==='3d'&&!isLanGuest()){runRuntimeFrame(dt,{update(dt){update3dPlay(dt);const defeated=update3dGameFlow(dt,{mode:'3d',yaw:view3d.yaw,playing:true,entities:state.entities,keys:gameplayKeys(state.keys),pressedKeys:gameplayInputBlocked()?new Set():state.keyPresses,player:playableActor(state.entities),allocateId(){state.nextId=Math.max(state.nextId,...state.entities.map(o=>o.id+1));return state.nextId++},onSceneChange(){state.nextId=Math.max(0,...state.entities.map(o=>o.id))+1}});if(defeated)releasePlayMouse();}});}
   if(state.playing&&gameIsRunning()&&view3d.followPlayer){
    const vehicle=currentVehicle3d(state.entities);
    const actor=vehicle||playableActor(state.entities),pt=playerTarget();

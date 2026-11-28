@@ -56,21 +56,26 @@ export function hasLineOfSight(actor,target,entities,{mode}={}){
   return near<1&&far>0;
  });
 }
-export function perceiveTarget(actor,target,entities){
+export function perceiveTarget(actor,target,entities,{mode}={}){
  const ai=actor.ai||{},dx=finite(target?.x)-finite(actor.x),dy=finite(target?.y)-finite(actor.y);
- const distance=actorDistance(actor,target),inRange=!!target&&distance<=Math.max(0,finite(ai.detection,450));
+ const distance=actorDistance(actor,target,{mode}),inRange=activeBody3d(target)&&distance<=Math.max(0,finite(ai.detection,450));
  const fov=Math.max(0,Math.min(360,finite(ai.fieldOfView,360)));
  // 0 degrees faces +X, 90 degrees faces +Y (ground Z in the 3D workspace).
  const facing=finite(actor.rotation)*Math.PI/180;
  const inView=distance<.001||fov>=360||(dx*Math.cos(facing)+dy*Math.sin(facing))/(Math.hypot(dx,dy)||1)>=Math.cos(fov*Math.PI/360);
- const lineOfSight=inRange&&hasLineOfSight(actor,target,entities);
+ const lineOfSight=inRange&&hasLineOfSight(actor,target,entities,{mode});
  return {distance,visible:inRange&&inView&&lineOfSight,
   detected:inRange&&inView&&(ai.requireLineOfSight!==true||lineOfSight)};
 }
 
-export function selectHostileTarget(actor,entities,player){
- if(!actor||healthOf(actor)<=0)return null;
- return entities.filter(target=>target&&target!==actor&&healthOf(target)>0&&isHostileTo(actor,target,player))
- .filter(target=>perceiveTarget(actor,target,entities).detected)
- .sort((a,b)=>actorDistance(actor,a)-actorDistance(actor,b))[0]??null;
+export function selectHostileTarget(actor,entities,player,{mode,preferredId=null}={}){
+ if(!activeBody3d(actor)||healthOf(actor)<=0)return null;
+ const eligible=target=>target!==actor&&activeBody3d(target)&&healthOf(target)>0&&isHostileTo(actor,target,player);
+ // Retaining an acquired target avoids a full perception scan on every combat frame.
+ const preferred=preferredId!=null?entities.find(target=>target.id===preferredId):null;
+ if(eligible(preferred)&&perceiveTarget(actor,preferred,entities,{mode}).detected)return preferred;
+ const range=Math.max(0,finite(actor.ai?.detection,450));
+ const candidates=entities.filter(eligible).map(target=>({target,distance:actorDistance(actor,target,{mode})}))
+  .filter(candidate=>candidate.distance<=range).sort((a,b)=>a.distance-b.distance);
+ return candidates.find(({target})=>perceiveTarget(actor,target,entities,{mode}).detected)?.target??null;
 }

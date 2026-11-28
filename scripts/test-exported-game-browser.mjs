@@ -1,3 +1,4 @@
+import {waitForBrowserCondition} from './browser-condition.mjs';
 // Real ZIP + isolated browser test. Run `npm run test:export:browser` after installing Chromium.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
@@ -10,6 +11,7 @@ import {exportGamePackage} from '../js/core/game-build.js';
 import {freshGameProject} from '../js/core/game-project.js';
 import {registerLocalModel} from '../js/assets/real-models-3d.js';
 import {prefab3d} from '../js/assets/catalog-3d.js';
+import {hostileCombatActors} from './fixtures/hostile-combat.mjs';
 const root=path.resolve(import.meta.dirname,'..');
 const output=process.env.WARLIKE_EXPORT_BROWSER_OUTPUT_DIR?path.resolve(process.env.WARLIKE_EXPORT_BROWSER_OUTPUT_DIR):await mkdtemp(path.join(tmpdir(),'warlike-export-'));await mkdir(output,{recursive:true});
 const playwright=await import(process.env.WARLIKE_PLAYWRIGHT_MODULE||'playwright');
@@ -24,6 +26,7 @@ hero.assetId=hero.model3dId=asset.id;
 hero.webScripts=[{scriptId:'export-smoke-js',name:'export-smoke.js',language:'javascript',source:'export function Update(ctx){ctx.Set("jsFrames",ctx.Get("jsFrames")+1);}',values:{}}];
 const barrier=prefab3d('free-survival-kit-box-open',Math.max(...demo.entities.map(o=>o.id))+1,550,850);
 Object.assign(barrier,{name:'Collision verification',w:128,h:96,depth3d:128,collision3d:true});demo.entities.push(barrier);
+demo.entities.unshift(...hostileCombatActors({x:40,y:900}));
 const fetcher=async url=>{
  const filename=decodeURIComponent(url.pathname);
  try{const data=await readFile(filename);return {ok:true,json:async()=>JSON.parse(data),text:async()=>data.toString(),arrayBuffer:async()=>data.buffer.slice(data.byteOffset,data.byteOffset+data.length)};}catch{return {ok:false};}
@@ -60,7 +63,11 @@ try{
  await page.getByRole('button',{name:'Jouer',exact:true}).waitFor();
  await page.screenshot({path:path.join(output,'menu.png'),timeout:20000});
  await page.getByRole('button',{name:'Jouer',exact:true}).click();await page.locator('#scriptTrustAllow').click();
- await page.waitForFunction(async()=>{const {runtimeSession}=await import('/js/core/runtime-session.js');return runtimeSession.phase==='ready';});
+ await waitForBrowserCondition(page,async()=>{const {runtimeSession}=await import('/js/core/runtime-session.js');return runtimeSession.phase==='ready';});
+ await waitForBrowserCondition(page,async()=>{const {state}=await import('/js/core/state.js');return state.entities.find(o=>o.id===8002)?.stats.health<100;});
+ const npcCombat=await page.evaluate(async()=>{const {state}=await import('/js/core/state.js');return state.entities.filter(o=>o.id>=8001&&o.id<=8004).map(o=>({id:o.id,health:o.stats.health,target:o.ai?.targetId}));});
+ assert.equal(npcCombat.find(o=>o.id===8001).target,8002,JSON.stringify(npcCombat));
+ assert.equal(npcCombat.find(o=>o.id===8003).health,100);assert.equal(npcCombat.find(o=>o.id===8004).health,100);
  await page.waitForTimeout(300);const initial=await snapshot();assert(initial.playing);assert(initial.rapier.ready);assert.equal(initial.glError,0);
  await page.keyboard.down('w');await page.waitForTimeout(1400);await page.keyboard.up('w');
  const moved=await snapshot();assert(Math.hypot(moved.hero.x-initial.hero.x,moved.hero.y-initial.hero.y)>1);
@@ -83,12 +90,12 @@ try{
   },{once:true});
  });
  await page.getByRole('button',{name:'Continuer la sauvegarde',exact:true}).click();await page.locator('#scriptTrustAllow').click();
- await page.waitForFunction(()=>window.__warlikeRestoredHero!==undefined);
+ await waitForBrowserCondition(page,()=>window.__warlikeRestoredHero!==undefined);
  const restored=await page.evaluate(()=>window.__warlikeRestoredHero);
  assert(restored,'Restored scene must contain a playable character');
  assert(Math.hypot(restored.x-savedHero.x,restored.y-savedHero.y)<.1,JSON.stringify({saved:{x:savedHero.x,y:savedHero.y},restored}));
  assert.equal(restored.assetId,initial.hero.assetId);
- await page.waitForFunction(async()=>{const {state}=await import('/js/core/state.js'),{runtimeSession}=await import('/js/core/runtime-session.js');return state.playing&&runtimeSession.phase==='ready';});
+ await waitForBrowserCondition(page,async()=>{const {state}=await import('/js/core/state.js'),{runtimeSession}=await import('/js/core/runtime-session.js');return state.playing&&runtimeSession.phase==='ready';});
  await page.keyboard.press('Escape');const loaded=await snapshot();
  assert.equal(loaded.hero.assetId,initial.hero.assetId);assert.equal(loaded.glError,0);
  await page.screenshot({path:path.join(output,'restored.png'),timeout:20000});
@@ -127,7 +134,7 @@ try{
   const asset=registerLocalModel(new File([await response.arrayBuffer()],'durable.glb'));await persistLocalModel(asset);return asset.id;
  });
  await page.close();page=await open(origin+'/editor/');
- await page.waitForFunction(async id=>{const {importedModels3d}=await import('/editor/js/assets/real-models-3d.js');return importedModels3d.has(id);},persisted);
+ await waitForBrowserCondition(page,async id=>{const {importedModels3d}=await import('/editor/js/assets/real-models-3d.js');return importedModels3d.has(id);},persisted);
  assert.deepEqual(errors,[]);
- console.log(JSON.stringify({result:'passed',files:build.files,bytes:build.blob.size,checks:['imported GLB','offline Rapier','keyboard movement and collision','WarScript and JavaScript','root motion turn','save and reopen','IndexedDB restore','exported Horror: altitude, active bodies, zero range and elevated cover'],horrorChecks,initial,moved,loaded,output},null,2));
+ console.log(JSON.stringify({result:'passed',files:build.files,bytes:build.blob.size,checks:['imported GLB','offline Rapier','keyboard movement and collision','WarScript and JavaScript','root motion turn','save and reopen','IndexedDB restore','exported Horror: altitude, active bodies, zero range and elevated cover','native NPC faction combat with ally and disabled-target protection'],npcCombat,horrorChecks,initial,moved,loaded,output},null,2));
 }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}

@@ -1,13 +1,13 @@
 import {noteAnimatorAction} from './animator-graph.js';
 import {resolveInputKeys} from './input-actions.js';
 import {targetInFacingArc3d} from './look-direction.js';
-import {moveBody3d,solidBody3d,supportBody3d} from './collision-3d.js';
+import {moveBody3d,solidBody3d,supportBody3d,activeBody3d} from './collision-3d.js';
 import {damageSimulationNode} from './simulation-nodes.js';
 import {skillRank,progressionDamageScale,awardExperience} from './rpg-progression.js';
 import {stepHeroFlight} from './hero-movement.js';
 import {playerFacing3d} from './player-look-rotation.js';
 import {findEnginePath as findPath} from './native-3d.js';
-import {healthOf,actorDistance,isHostileTo,isAiObstacle,hasLineOfSight,perceiveTarget} from './ai-perception.js';
+import {healthOf,actorDistance,isHostileTo,isAiObstacle,hasLineOfSight,perceiveTarget,selectHostileTarget,spatialActor3d} from './ai-perception.js';
 import {collisionBackend3d} from './collision-backend-3d.js';
 // Configurable gameplay components. Positions use WarLike's existing 2D ground coordinates.
 const n=(v,d=0)=>Number.isFinite(Number(v))?Number(v):d;
@@ -16,6 +16,14 @@ export const defaultStats=()=>({maxHealth:100,health:100,maxStamina:100,stamina:
 export const defaultInventory=()=>({capacity:16,items:[],equipment:{weapon:null,armor:null}});
 export const defaultAi=()=>({enabled:true,state:'idle',detection:450,attackRange:65,attackDamage:8,attackCooldown:1.2,speed:75,homeX:null,homeY:null,patrolRadius:130,pathfinding:true,requireLineOfSight:false,fieldOfView:360,memoryDuration:4,searchDuration:2,pathCellSize:48,repathInterval:.75});
 export const defaultController=()=>({walkSpeed:4.2,sprintSpeed:7,jumpForce:5.6,gravity:15,dodgeDistance:1.8,dodgeCooldown:.8,staminaCost:20,stepHeight:.28,coyoteTime:.1,jumpBuffer:.12,slopeLimit:45,slideAngle:50,facingMode:'camera',turnSpeed:0,snapToGround:.2,stepMinWidth:.12,skinWidth:.01,mass:70,pushBodies:true});
+// Explicit player roles outrank legacy character fallbacks regardless of Hierarchy order.
+// Keep a dead or vehicle-hidden player selected so death/driving cannot transfer control to an NPC.
+export function findPlayerActor(entities,{mode='3d',isCharacter=()=>false}={}){
+ const available=entities.filter(o=>o&&o.enabled!==false&&o.sequenceEnabled!==false&&!o._sequenceDestroyed&&!o._modeEliminated);
+ return available.find(o=>o.playable3d===true)||available.find(o=>o.type==='player')||
+  available.find(o=>!o.ai?.enabled&&(mode==='2d'?o.controller2d:o.controller3d))||
+  available.find(o=>!o.ai?.enabled&&(o.type==='character'||isCharacter(o)))||null;
+}
 export function ensureStats(o){o.stats??={...defaultStats(),maxHealth:Math.max(100,healthOf(o)),health:Math.max(0,healthOf(o))};return o.stats}
 export function ensureAi(o){o.ai={...defaultAi(),...o.ai};return o.ai}
 export function setHealth(o,value){const s=ensureStats(o);s.health=clamp(n(value),0,Math.max(1,n(s.maxHealth,100)));o.hp=s.health;return s.health}
@@ -25,7 +33,7 @@ export function inventoryRemove(o,id,count=1){const item=o.inventory?.items?.fin
 export function equipItem(o,id,slot='weapon'){if(!o.inventory?.items?.some(i=>i.id===id&&i.count>0)||!['weapon','armor'].includes(slot))return false;o.inventory.equipment??={weapon:null,armor:null};o.inventory.equipment[slot]=id;return true}
 export function damage(o,amount){let hit=Math.max(0,n(amount));const hero=o.heroState;if(hero?.invulnerable>0)return healthOf(o);if(hero?.shield>0){const absorbed=Math.min(hit,Math.max(0,n(hero.shield)));hero.shield-=absorbed;hit-=absorbed;o._heroShieldImpact=absorbed>0}hit*=1-skillRank(o,'guard')*.04;return setHealth(o,healthOf(o)-hit)}
 export function updateStats(entities,dt){for(const o of entities){if(!o.stats)continue;const s=o.stats;s.stamina=clamp(n(s.stamina)+Math.max(0,n(s.staminaRegen,14))*dt,0,Math.max(1,n(s.maxStamina,100)));}}
-export function updateAi(entities,player,dt){
+export function updateAi(entities,player,dt,{mode}={}){
  const frame=Math.max(0,Math.min(.5,n(dt)));
  for(const e of entities){
   const ai=e.ai;
@@ -33,20 +41,24 @@ export function updateAi(entities,player,dt){
   ai.visible=false;ai.detected=false;
   ai.cooldown=Math.max(0,n(ai.cooldown)-frame);
   if(healthOf(e)<=0){ai.state='dead';ai.targetId=null;ai.awareness=0;e.animation='dead';continue}
-  if(e.sequenceEnabled===false||e._sequenceDestroyed){ai.targetId=null;ai.memoryRemaining=0;ai.searchRemaining=0;continue}
+  if(!activeBody3d(e)){ai.targetId=null;ai._candidateId=null;ai.memoryRemaining=0;ai.searchRemaining=0;ai.awareness=0;continue}
   ai.homeX??=e.x;ai.homeY??=e.y;
   ai.clock=n(ai.clock)+frame;
-  const rapier=collisionBackend3d()?.owns(e)===true;
+  const rapier=mode!=='2d'&&collisionBackend3d()?.owns(e)===true;
+  const spatial=mode==='3d'||mode!=='2d'&&spatialActor3d(e);
   if(rapier)e._aiVerticalVelocity3d=n(e._aiVerticalVelocity3d)-Math.max(0,n(ai.gravity,15))*frame;
   // A Blueprint target is authoritative; a missing/dead target must never
   // silently redirect attacks to the player. Null restores automatic targeting.
   const explicit=e.aiTargetId!=null&&n(e.aiTargetId)>0;
-  const candidate=explicit?entities.find(target=>target.id===n(e.aiTargetId)):player;
-  const target=candidate&&healthOf(candidate)>0&&candidate.sequenceEnabled!==false&&
-   !candidate._sequenceDestroyed&&isHostileTo(e,candidate,player)?candidate:null;
+  const valid=target=>target!==e&&activeBody3d(target)&&healthOf(target)>0&&isHostileTo(e,target,player);
+  const previousTarget=entities.find(target=>target.id===ai._candidateId);
+  const candidate=explicit?entities.find(target=>target.id===n(e.aiTargetId)):
+   selectHostileTarget(e,entities,player,{mode,preferredId:ai.targetId})||
+   (valid(previousTarget)&&(n(ai.memoryRemaining)>0||n(ai.searchRemaining)>0)?previousTarget:null);
+  const target=valid(candidate)?candidate:null;
   if(ai._candidateId!==(target?.id??null)){ai.path=null;ai.repathTimer=0;ai.memoryRemaining=0;ai.searchRemaining=0}
   ai._candidateId=target?.id??null;
-  const perception=perceiveTarget(e,target,entities);
+  const perception=perceiveTarget(e,target,entities,{mode});
   ai.visible=!!target&&perception.visible;
   ai.detected=!!target&&perception.detected;
   const attackRange=Math.max(0,n(ai.attackRange,65));
@@ -57,7 +69,7 @@ export function updateAi(entities,player,dt){
    ai.memoryRemaining=Math.max(0,n(ai.memoryDuration,4));
    ai.searchRemaining=Math.max(0,n(ai.searchDuration,2));
    ai.awareness=1;
-   ai.state=perception.distance<=attackRange?'attack':'chase';
+   ai.state=attackRange>0&&perception.distance<=attackRange?'attack':'chase';
    tx=target.x;ty=target.y;
   }else if(target&&(n(ai.memoryRemaining)>0||n(ai.searchRemaining)>0)){
    ai.memoryRemaining=Math.max(0,n(ai.memoryRemaining)-frame);
@@ -99,7 +111,7 @@ export function updateAi(entities,player,dt){
    if(length>2){
     const ux=dx/length,uy=dy/length,distanceStep=Math.min(step,length);
     // Substeps prevent fast AI tunnelling through thin walls.
-    if(rapier){
+    if(spatial||rapier){
      const before={x:e.x,y:e.y};
      moveBody3d(e,ux*distanceStep,uy*distanceStep,0,entities);
      if(Math.hypot(e.x-before.x,e.y-before.y)>1e-5)e.rotation=Math.atan2(uy,ux)*180/Math.PI;
@@ -120,14 +132,15 @@ export function updateAi(entities,player,dt){
    const contact=moveBody3d(e,0,0,e._aiVerticalVelocity3d*frame*64,entities);
    if(contact.grounded||contact.ceiling)e._aiVerticalVelocity3d=0;
   }
-  if(ai.state==='attack'&&target&&ai.cooldown===0&&hasLineOfSight(e,target,entities)){
+  if(ai.state==='attack'&&target&&ai.cooldown===0&&activeBody3d(target)&&hasLineOfSight(e,target,entities,{mode})){
    damage(target,n(ai.attackDamage,8));noteAnimatorAction(e,'attack',.4);ai.cooldown=Math.max(.1,n(ai.attackCooldown,1.2));
   }
  }
 }
 export function attack3d(attacker,entities,{range=120,damageAmount=20,arc=1.2}={}){
+ if(!activeBody3d(attacker)||healthOf(attacker)<=0)return null;
  const target=entities.filter(e=>e!==attacker&&(e.simulationNode?.enabled&&e.simulationNode.kind==='destructible'&&e.simulationNode.health>0||e.ai?.enabled&&isHostileTo(e,attacker,attacker)&&healthOf(e)>0)&&
-  e.sequenceEnabled!==false&&hasLineOfSight(attacker,e,entities)&&targetInFacingArc3d(attacker,e,arc))
+  activeBody3d(e)&&hasLineOfSight(attacker,e,entities)&&targetInFacingArc3d(attacker,e,arc))
   .sort((a,b)=>actorDistance(a,attacker)-actorDistance(b,attacker))[0];
  if(!target||actorDistance(target,attacker)>Math.max(0,n(range,120)))return null;
  const before=healthOf(target),amount=Math.max(0,n(damageAmount,20))*progressionDamageScale(attacker);if(target.simulationNode?.kind==='destructible')damageSimulationNode(target,amount,attacker,{mode:'3d'});else{damage(target,amount);if(before>0&&healthOf(target)<=0)awardExperience(attacker,40)}target.animation='hurt';noteAnimatorAction(attacker,'attack',.45);return target;

@@ -16,3 +16,17 @@ test('nearby chasing enemy increases fear but values remain bounded',()=>{
  assert.ok(horror.fear>0&&horror.fear<=100);
  assert.ok(horror.battery>=0&&horror.battery<=100);
 });
+
+test('quick remapped flashlight tap survives keyup before the next game frame',()=>{
+ resetHorror();horror.enabled=true;
+ const player={inputActions:{enabled:true,replaceDefaults:true,flashlight:'f'}};
+ updateHorror(.1,player,[player],new Set(),{pressedKeys:new Set(['f'])});assert.equal(horror.flashlight,false);
+ updateHorror(.1,player,[player],new Set(),{pressedKeys:new Set()});assert.equal(horror.flashlight,false);
+ updateHorror(.1,player,[player],new Set(),{pressedKeys:new Set(['f'])});assert.equal(horror.flashlight,true);
+});
+test('flashlight keydown edge and held state do not toggle twice in the same press',()=>{
+ resetHorror();horror.enabled=true;const player={};
+ updateHorror(.1,player,[player],new Set(['l']),{pressedKeys:new Set(['l'])});assert.equal(horror.flashlight,false);
+ updateHorror(.1,player,[player],new Set(['l']),{pressedKeys:new Set()});assert.equal(horror.flashlight,false);
+ resetHorror();
+});

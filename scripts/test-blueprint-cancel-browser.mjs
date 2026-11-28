@@ -13,7 +13,12 @@ const server=createServer(async(req,res)=>{
  try{const content=await readFile(target);res.setHeader('Content-Type',({'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.wasm':'application/wasm','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp'})[path.extname(target)]||'application/octet-stream');res.end(content)}catch{res.writeHead(404).end()}
 });
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
-const report={status:'FAIL',checks:[],errors:[]};let browser,page;
+const report={status:'FAIL',checks:[],errors:[],artifactWarnings:[]};let browser,page;
+// Screenshots are diagnostic artifacts, not the graph regression assertions.
+async function capture(name){
+ try{await page.screenshot({path:path.join(out,name+'.png'),timeout:10000,animations:'disabled'});}
+ catch(error){const warning=name+': '+error.message;report.artifactWarnings.push(warning);console.warn('Screenshot unavailable: '+warning);}
+}
 try{
  browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--in-process-gpu']});
  page=await browser.newPage({viewport:{width:1600,height:1000}});page.setDefaultTimeout(20000);page.on('pageerror',e=>report.errors.push(e.message));
@@ -49,8 +54,8 @@ try{
   }else assert.deepEqual(after.links,before.links,'Free placement after cancel must leave all original connections intact');
   assert.equal(await page.evaluate(async()=>(await import('/js/core/state.js')).state.entities[0].customLegacyComponent.untouched),true);
   report.checks.push(cancel==='accept'?'Wire-drop selection connects the chosen action':cancel+': cancelled wire, then independent node placement');
-  await page.screenshot({path:path.join(out,cancel+'.png')});await page.locator('#blueprintClose').click();
+  await capture(cancel);await page.locator('#blueprintClose').click();
  }
  assert.deepEqual(report.errors,[]);report.status='PASS';console.log(JSON.stringify(report,null,2));
-}catch(error){report.failure=error.message;await page?.screenshot({path:path.join(out,'failure.png')}).catch(()=>{});throw error}
+}catch(error){report.failure=error.message;console.error('Blueprint regression failed:',error);if(page)await capture('failure');throw error}
 finally{await writeFile(path.join(out,'report.json'),JSON.stringify(report,null,2));await browser?.close();server.closeAllConnections();await new Promise(resolve=>server.close(resolve))}

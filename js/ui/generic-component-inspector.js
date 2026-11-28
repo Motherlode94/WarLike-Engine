@@ -8,6 +8,7 @@ import {record} from '../core/history.js';
 import {workspace} from '../core/workspaces.js';
 import {defaultGroundVehiclePhysics,validateGroundVehiclePhysics} from '../core/ground-vehicle-rapier.js';
 import {defaultAirplanePhysics,defaultHelicopterPhysics} from '../core/aircraft-flight-physics.js';
+import {orthographicSizeForLegacyZoom} from '../core/scene-camera-2d.js';
 
 export function editCustomInputAction(config,name,binding,previous=null){
  if(!config||typeof config!=='object'||config.customActions!=null&&(typeof config.customActions!=='object'||Array.isArray(config.customActions)))return {ok:false,error:'Le registre existant doit être conservé et corrigé avant édition.'};
@@ -67,10 +68,11 @@ export function renderGenericComponents(root,entity){
    if(!['boolean','string','number'].includes(typeof value))continue;
    const row=document.createElement('div');row.className='property-row';
    const name=text('label',definition.fieldLabels?.[path.join('.')]||(definition.id==='inputActions'?inputLabels[path[0]]:null)||path.join(' · '));
-   const cameraMode=['sceneCamera3d','camera2d'].includes(definition.id)&&path.length===1&&path[0]==='mode';
+   const fieldOptions=definition.fieldOptions?.[path.join('.')];
+   const cameraMode=Array.isArray(fieldOptions)||['sceneCamera3d','camera2d'].includes(definition.id)&&path.length===1&&path[0]==='mode';
    const input=document.createElement(cameraMode?'select':'input');
    if(cameraMode){
-    const modes=definition.id==='camera2d'?[['fixed','Fixed · position dans la scène'],['follow','Follow · suivre la cible']]:[['fixed','Fixed · caméra libre'],['thirdPerson','Third Person · orbite / souris'],['follow','Follow (ancien mode)'],['firstPerson','First Person · joueur']];
+    const modes=Array.isArray(fieldOptions)?fieldOptions:definition.id==='camera2d'?[['fixed','Fixed · position dans la scène'],['follow','Follow · suivre la cible']]:[['fixed','Fixed · caméra libre'],['thirdPerson','Third Person · orbite / souris'],['follow','Follow (ancien mode)'],['firstPerson','First Person · joueur']];
     for(const [kind,label] of modes){
      const option=document.createElement('option');option.value=kind;option.textContent=label;input.append(option);
     }
@@ -90,6 +92,19 @@ export function renderGenericComponents(root,entity){
    row.append(name,input);body.append(row);
   }
   if(definition.id==='inputActions')customInputEditor(body,entity.inputActions);
+  if(definition.id==='camera2d'&&entity.camera2d.sizeMode!=='orthographic'){
+   // Explicit, reversible conversion: same framing as now, then fixed like Unity.
+   const section=document.createElement('section');section.className='camera2d-size-migration';
+   section.append(text('p','Zoom ancien : la zone visible dépend de la taille de la fenêtre. Unity garde une hauteur fixe (Orthographic Size).'));
+   const button=document.createElement('button');button.type='button';button.textContent='Passer en Orthographic Size (cadrage actuel)';button.disabled=state.playing;
+   button.onclick=()=>{
+    if(state.playing)return;
+    const height=document.getElementById('canvas')?.clientHeight||720;
+    entity.camera2d.orthographicSize=orthographicSizeForLegacyZoom(entity.camera2d.zoom,height);
+    entity.camera2d.sizeMode='orthographic';record('Camera 2D : Orthographic Size');notify();
+   };
+   section.append(button);body.append(section);
+  }
   if(definition.id==='aircraftPhysics'){
    const section=document.createElement('section');section.className='aircraft-physics-inspector';
    const heading=text('h4','Aircraft Physics · Rapier 3D');section.append(heading);

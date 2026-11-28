@@ -25,7 +25,7 @@ const overrides={
  grab3d:['Physics','Interactions'],'data-Rigidbody':['Physics','Rigidbodies'],
  fxEmitter:['Effects','Particle Effects'],
  cameraRig:['Input','Camera Controls'],inputActions:['Input','Actions'],
- sceneCamera3d:['Rendering','Cameras'],camera2d:['Rendering','Cameras'],
+ sceneCamera3d:['Rendering','Cameras'],camera2d:['Rendering','Cameras'],pixelPerfectCamera2d:['Rendering','Cameras'],
  light:['Rendering','Lighting'],environmentProbe3d:['Rendering','Lighting'],
  spriteRenderer2d:['Rendering','Sprites'],tilemap2d:['Tilemap','Tilemaps'],
  uiCanvas:['Layout','Canvas'],uiRect:['Layout','Rect Transform'],uiElement:['Layout','Elements'],

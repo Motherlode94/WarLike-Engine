@@ -13,7 +13,7 @@ import {defaultJoint2d,defaultEffector2d} from './physics-tools-2d.js';
 import {defaultCameraRig} from './play-camera.js';
 import {defaultSpriteAnimation2d} from './sprite-animation-2d.js';
 import {defaultTilemap2d} from './tilemap-2d.js';
-import {defaultSceneCamera2d} from './scene-camera-2d.js';
+import {defaultSceneCamera2d,defaultPixelPerfectCamera2d} from './scene-camera-2d.js';
 import {defaultSceneCamera} from './scene-camera-3d.js';
 import {defaultUiCanvas,defaultUiRect,defaultUiElement} from './ui-canvas-layout.js';
 import {defaultStats,defaultInventory,defaultAi,defaultController} from './gameplay-components.js';
@@ -60,7 +60,14 @@ export const webComponentDefinitions=[
  {id:'uiRect',name:'UI RectTransform',category:'Interface du jeu',description:'Ancres, pivot, taille et position d’un objet UI rattaché au Canvas.',create:defaultUiRect},
  {id:'uiElement',name:'UI Element · Panel / Text / Button',category:'Interface du jeu',description:'Contrôle UI natif : texte, progression et signaux de bouton en Play et à l’export Web.',create:defaultUiElement},
  {id:'sceneCamera3d',name:'Camera · Scene (Main Camera)',category:'Caméra',description:'Caméra native de scène, priorités, projection perspective et modes fixe/suivi. Active en Game/Play et export.',modes:['3d'],create:defaultSceneCamera},
- {id:'camera2d',name:'Camera 2D · Scène',category:'Caméra',description:'Caméra native orthographique pour scène 2D : suivi joueur, zoom, décalage et pixel perfect.',modes:['2d'],create:defaultSceneCamera2d},
+ {id:'camera2d',name:'Camera 2D · Scène',category:'Caméra',description:'Caméra orthographique 2D (comme Unity) : Size = demi-hauteur visible en unités du monde, identique quelle que soit la fenêtre ; suivi, décalage.',modes:['2d'],
+  fieldLabels:{enabled:'Camera active',priority:'Priorité',mode:'Mode',targetId:'Cible · ID (0 = joueur)',sizeMode:'Taille',orthographicSize:'Size · demi-hauteur visible (unités)',zoom:'Zoom (mode ancien)',followSharpness:'Réactivité du suivi',offsetX:'Décalage X',offsetY:'Décalage Y',pixelPerfect:'Arrondir la position (ancien Pixel Perfect)'},
+  fieldOptions:{sizeMode:[['orthographic','Orthographic Size · comme Unity'],['legacyZoom','Zoom ancien · dépend de la fenêtre']]},
+  create:defaultSceneCamera2d},
+ {id:'pixelPerfectCamera2d',name:'Pixel Perfect Camera',category:'Caméra',description:'Unity · Pixel Perfect Camera : agrandissement entier depuis une Reference Resolution, Crop Frame, Grid Snapping et Upscale Render Texture. À placer sur la Camera 2D.',modes:['2d'],
+  fieldLabels:{enabled:'Actif',assetsPPU:'Assets Pixels Per Unit',refResolutionX:'Reference Resolution X',refResolutionY:'Reference Resolution Y',cropFrame:'Crop Frame',gridSnapping:'Grid Snapping'},
+  fieldOptions:{cropFrame:[['none','None'],['pillarbox','Pillarbox · bandes gauche/droite'],['letterbox','Letterbox · bandes haut/bas'],['windowbox','Windowbox · bandes partout'],['stretchFill','Stretch Fill · étirer']],gridSnapping:[['none','None'],['pixelSnapping','Pixel Snapping'],['upscaleRenderTexture','Upscale Render Texture']]},
+  create:defaultPixelPerfectCamera2d},
  {id:'cameraRig',name:'Caméra de jeu',category:'Caméra',description:'Suivi fluide, distance, sensibilité et évitement des obstacles.',create:defaultCameraRig},
  {id:'inputActions',name:'Input Actions · Commandes',category:'Input',description:'Touches modulaires par joueur ou véhicule, profils enregistrés et exportables.',create:defaultInputActions},
  {id:'vehicleController',name:'Vehicle Controller · Arcade 2D/3D',category:'Véhicule',description:'Pilotage modulaire indépendant du Prefab : accélération, freinage, direction, vitesse et collisions.',create:defaultVehicleController},

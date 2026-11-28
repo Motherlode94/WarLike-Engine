@@ -32,7 +32,7 @@ export function setHubAccent(value,{persist=true}={}){
  return true;
 }
 
-const defaults2d=()=>[{id:1,name:'Main Camera 2D',type:'object',x:0,y:0,w:32,h:32,visible:false,collision3d:false,camera2d:{enabled:true,priority:0,mode:'free',targetId:0,zoom:1,followSharpness:9,offsetX:0,offsetY:0,pixelPerfect:false}}];
+const defaults2d=()=>[{id:1,name:'Main Camera 2D',type:'object',x:0,y:0,w:32,h:32,visible:false,collision3d:false,camera2d:{enabled:true,priority:0,mode:'free',targetId:0,sizeMode:'orthographic',orthographicSize:360,zoom:1,followSharpness:9,offsetX:0,offsetY:0,pixelPerfect:false}}];
 const defaults3d=()=>createCleanStarterScene3d();
 // New projects only: like Unity, the 2D view opens with the scene origin (Main Camera 2D) near its centre
 // instead of at the top-left corner. Existing projects keep their saved editor view.

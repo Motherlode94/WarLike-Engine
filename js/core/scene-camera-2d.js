@@ -1,11 +1,26 @@
 // Game camera for the 2D Web runtime. Shares scene data with WarLike Editor.
 // Existing scenes without a Camera2D retain the legacy player-follow settings.
+//
+// Unity parity:
+// - sizeMode 'orthographic': like Camera.orthographicSize, the visible world
+//   height is 2 × orthographicSize whatever the window; width follows aspect.
+// - sizeMode absent or 'legacyZoom': the old behaviour (zoom = screen pixels per
+//   world unit, so a bigger window shows more world). Kept for saved projects.
+// - pixelPerfectCamera2d: Unity's Pixel Perfect Camera (Assets PPU, Reference
+//   Resolution, Crop Frame, Grid Snapping, integer pixel ratio).
 const num=(v,fallback=0)=>Number.isFinite(Number(v))?Number(v):fallback;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 export const defaultSceneCamera2d=()=>({
- enabled:true,priority:0,mode:'follow',targetId:0,zoom:1,
+ enabled:true,priority:0,mode:'follow',targetId:0,
+ sizeMode:'orthographic',orthographicSize:360,zoom:1,
  followSharpness:9,offsetX:0,offsetY:0,pixelPerfect:false
 });
+export const defaultPixelPerfectCamera2d=()=>({
+ enabled:true,assetsPPU:1,refResolutionX:320,refResolutionY:180,
+ cropFrame:'none',gridSnapping:'pixelSnapping'
+});
+export const cropFrameModes2d=Object.freeze(['none','pillarbox','letterbox','windowbox','stretchFill']);
+export const gridSnappingModes2d=Object.freeze(['none','pixelSnapping','upscaleRenderTexture']);
 export function activeSceneCamera2d(entities=[]){
  return entities.filter(o=>o&&o.camera2d&&o.camera2d.enabled!==false&&o.enabled!==false)
   .sort((a,b)=>num(b.camera2d.priority)-num(a.camera2d.priority)||a.id-b.id)[0]||null;
@@ -15,20 +30,98 @@ export function targetForCamera2d(camera,entities=[]){
  return entities.find(o=>o!==camera&&id>0&&o.id===id)||
   entities.find(o=>o!==camera&&(o.type==='player'||o.playable2d===true))||null;
 }
+// Size giving the same framing as a legacy zoom at the given viewport height.
+export const orthographicSizeForLegacyZoom=(zoom,viewportHeight)=>Math.round(Math.max(1,num(viewportHeight,720))/(2*clamp(num(zoom,1),.2,5))*100)/100;
+export const usesOrthographicSize2d=settings=>settings?.sizeMode==='orthographic';
+const pixelPerfectSettings=camera=>{
+ const p=camera?.pixelPerfectCamera2d;if(!p||p.enabled===false)return null;
+ return {assetsPPU:clamp(num(p.assetsPPU,1),.01,1000),refW:Math.max(1,Math.round(num(p.refResolutionX,320))),refH:Math.max(1,Math.round(num(p.refResolutionY,180))),
+  cropFrame:cropFrameModes2d.includes(p.cropFrame)?p.cropFrame:'none',gridSnapping:gridSnappingModes2d.includes(p.gridSnapping)?p.gridSnapping:'none'};
+};
+// Output geometry of the camera on screen, in CSS pixels: zoom (screen px per
+// world unit), the visible rectangle (crop bars outside it) and the integer
+// pixel ratio of a Pixel Perfect Camera (device pixels per art pixel).
+export function cameraLayout2d(camera,viewport){
+ const width=num(viewport?.width),height=num(viewport?.height);
+ if(!camera?.camera2d||!(width>0)||!(height>0))return null;
+ const settings=camera.camera2d,dpr=clamp(num(viewport.pixelRatio,1),.25,8);
+ const full={x:0,y:0,width,height};
+ const pp=pixelPerfectSettings(camera);
+ if(pp){
+  const deviceW=width*dpr,deviceH=height*dpr;
+  const fit=Math.min(deviceW/pp.refW,deviceH/pp.refH);
+  if(pp.cropFrame==='stretchFill'){
+   // Stretch Fill: the reference frame scaled (non-integer) to fit, aspect kept.
+   const w=pp.refW*fit/dpr,h=pp.refH*fit/dpr;
+   return {zoom:fit*pp.assetsPPU/dpr,rect:{x:(width-w)/2,y:(height-h)/2,width:w,height:h},pixelRatio:fit,pixelPerfect:pp};
+  }
+  const ratio=Math.max(1,Math.floor(fit+1e-9));
+  const cropX=pp.cropFrame==='pillarbox'||pp.cropFrame==='windowbox',cropY=pp.cropFrame==='letterbox'||pp.cropFrame==='windowbox';
+  const w=cropX?Math.min(width,pp.refW*ratio/dpr):width,h=cropY?Math.min(height,pp.refH*ratio/dpr):height;
+  return {zoom:ratio*pp.assetsPPU/dpr,rect:{x:(width-w)/2,y:(height-h)/2,width:w,height:h},pixelRatio:ratio,pixelPerfect:pp};
+ }
+ if(usesOrthographicSize2d(settings)){
+  const size=clamp(num(settings.orthographicSize,360),.5,100000);
+  return {zoom:height/(2*size),rect:full,pixelRatio:null,pixelPerfect:null};
+ }
+ return {zoom:clamp(num(settings.zoom,1),.2,5),rect:full,pixelRatio:null,pixelPerfect:null};
+}
+// Visible world size for the editor bounds and tests.
+export function cameraWorldSize2d(camera,viewport){
+ const layout=cameraLayout2d(camera,viewport);if(!layout)return null;
+ return {width:layout.rect.width/layout.zoom,height:layout.rect.height/layout.zoom};
+}
 export function cameraView2d(camera,entities,viewport,dt,{snap=false,previous=null}={}){
- if(!camera?.camera2d||!viewport?.width||!viewport?.height)return null;
- const settings=camera.camera2d,zoom=clamp(num(settings.zoom,1),.2,5);
+ const layout=cameraLayout2d(camera,viewport);if(!layout)return null;
+ const settings=camera.camera2d,zoom=layout.zoom;
  let cx=num(camera.x)+num(camera.w)/2,cy=num(camera.y)+num(camera.h)/2;
  if(settings.mode==='follow'){
   const player=targetForCamera2d(camera,entities);
   if(player){cx=num(player.x)+num(player.w)/2;cy=num(player.y)+num(player.h)/2;}
  }
  cx+=num(settings.offsetX);cy+=num(settings.offsetY);
- const desiredX=viewport.width/2-cx*zoom,desiredY=viewport.height/2-cy*zoom;
+ const centerX=layout.rect.x+layout.rect.width/2,centerY=layout.rect.y+layout.rect.height/2;
+ const desiredX=centerX-cx*zoom,desiredY=centerY-cy*zoom;
  const sharpness=clamp(num(settings.followSharpness,9),0,60);
  const factor=snap||!previous||settings.mode!=='follow'?1:1-Math.exp(-sharpness*Math.max(0,dt));
- let x=previous?num(previous.x)+(desiredX-num(previous.x))*factor:desiredX;
- let y=previous?num(previous.y)+(desiredY-num(previous.y))*factor:desiredY;
- if(settings.pixelPerfect){x=Math.round(x);y=Math.round(y);}
+ // A zoom change (window resize, size edit) re-centres immediately.
+ const sameZoom=previous&&Math.abs(num(previous.zoom)-zoom)<1e-9;
+ let x=previous&&sameZoom?num(previous.x)+(desiredX-num(previous.x))*factor:desiredX;
+ let y=previous&&sameZoom?num(previous.y)+(desiredY-num(previous.y))*factor:desiredY;
+ const pp=layout.pixelPerfect,dpr=clamp(num(viewport.pixelRatio,1),.25,8);
+ if(pp&&pp.gridSnapping!=='none'&&pp.cropFrame!=='stretchFill'){
+  // Snap the camera to the art-pixel grid: whole art pixels on screen.
+  const step=layout.pixelRatio/dpr;x=Math.round(x/step)*step;y=Math.round(y/step)*step;
+ }else if(settings.pixelPerfect){x=Math.round(x);y=Math.round(y);}
  return {x,y,zoom};
+}
+// Last layout used by Play, read by the renderer for crop bars and upscaling.
+export const cameraOutput2d={layout:null,cameraId:null};
+export function setCameraOutput2d(camera,layout){cameraOutput2d.layout=layout||null;cameraOutput2d.cameraId=camera?.id??null}
+export function clearCameraOutput2d(){cameraOutput2d.layout=null;cameraOutput2d.cameraId=null}
+let lowRes=null;
+// Applied after the world is drawn and before the HUD, like Unity's crop frame
+// and Upscale Render Texture. ctx is in CSS pixels with a device-pixel scale.
+export function applyCameraOutput2d(ctx,width,height,{canvas=ctx?.canvas,documentRef=globalThis.document}={}){
+ const layout=cameraOutput2d.layout;if(!layout||!ctx)return false;
+ const pp=layout.pixelPerfect,r=layout.rect;
+ if(pp?.gridSnapping==='upscaleRenderTexture'&&pp.cropFrame!=='stretchFill'&&canvas&&documentRef?.createElement){
+  const dpr=canvas.width/Math.max(1,width),ratio=Math.max(1,layout.pixelRatio);
+  const sx=Math.round(r.x*dpr),sy=Math.round(r.y*dpr),sw=Math.max(1,Math.round(r.width*dpr)),sh=Math.max(1,Math.round(r.height*dpr));
+  const lw=Math.max(1,Math.round(sw/ratio)),lh=Math.max(1,Math.round(sh/ratio));
+  lowRes??=documentRef.createElement('canvas');
+  if(lowRes.width!==lw||lowRes.height!==lh){lowRes.width=lw;lowRes.height=lh}
+  const low=lowRes.getContext('2d');
+  if(low){
+   low.imageSmoothingEnabled=false;low.clearRect(0,0,lw,lh);low.drawImage(canvas,sx,sy,sw,sh,0,0,lw,lh);
+   ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(lowRes,0,0,lw,lh,sx,sy,lw*ratio,lh*ratio);ctx.restore();
+  }
+ }
+ if(r.x>0||r.y>0||r.width<width||r.height<height){
+  ctx.save();ctx.fillStyle='#000';
+  ctx.fillRect(0,0,width,r.y);ctx.fillRect(0,r.y+r.height,width,height-r.y-r.height);
+  ctx.fillRect(0,r.y,r.x,r.height);ctx.fillRect(r.x+r.width,r.y,width-r.x-r.width,r.height);
+  ctx.restore();
+ }
+ return true;
 }

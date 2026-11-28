@@ -1,7 +1,7 @@
 import {updateAffineEditorPose3d,updateEditorEntityHierarchy3d,gizmoAxis3d,snap3d} from './scene-graph-v2.js';
 import {rotationQuaternion3d,quaternionEuler3d} from './collider-3d.js';
 import {gizmoScaledDimension3d,projectedAxisDrag3d,projectedAxisScale3d,projectedAxisRotation3d,alignSceneObjects3d,snapSelected3d} from './scene-editing-3d-tools.js';
-import {cameraFrustumCorners3d} from './editor-camera-frustum-3d.js';
+import {cameraFrustumCorners3d,sceneCameraFrustum3d} from './editor-camera-frustum-3d.js';
 import {sceneCameraView} from './scene-camera-3d.js';
 import {initializeEditableTerrain,applyTerrainBrush,terrainBrushModes,terrainLayers} from './gaia-terrain-sculpt.js';
 import {initializeRustGizmo,axisRayParameter,gizmoPointerRay} from './rust-gizmo-acceleration.js';
@@ -450,7 +450,7 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
   if(showingCamera){
    const b=objectBounds3d(selectedObject);
    try{
-    const bounds=cameraFrustumCorners3d([(Number(selectedObject.x)||0)/64,(Number(selectedObject.elevation3d)||0),(Number(selectedObject.y)||0)/64],[-(selectedObject.rotationX3d||0),selectedObject.rotation||0,selectedObject.rotationZ3d||0],selectedObject.sceneCamera3d,rect.width/rect.height);
+    const bounds=sceneCameraFrustum3d(selectedObject,rect.width/rect.height);
     const vertices=[...bounds.near,...bounds.far].map(v=>project3d(v,cam,rect.width,rect.height));
     for(let i=0;i<4;i++)for(const [a,b] of [[i,(i+1)%4],[i+4,((i+1)%4)+4],[i,i+4]]){
      if(vertices[a]&&vertices[b])frustum.append(el('line',{x1:vertices[a].x,y1:vertices[a].y,x2:vertices[b].x,y2:vertices[b].y}));

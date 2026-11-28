@@ -1,19 +1,109 @@
 // Native Camera component: mouse yaw/pitch are shared by first- and third-person play.
 // A scene without a Camera continues to use WarLike's existing legacy camera rig.
 import {cameraPose} from './play-camera.js';
+import {rotationQuaternion3d} from './collider-3d.js';
+import {quaternionRotate3} from './math-kernel.js';
 
 export const defaultSceneCamera=()=>({
  enabled:true,priority:0,mode:'thirdPerson',targetId:0,
  distance:4.8,height:1.5,shoulderOffset:0,
- fieldOfView:60,nearClip:.1,farClip:1000,
- clearFlags:'skybox',depth:0
+ fieldOfView:60,nearClip:.3,farClip:1000,
+ clearFlags:'skybox',depth:0,backgroundColor:'#314d79',
+ viewportRect:{x:0,y:0,w:1,h:1},
+ // false: Cinemachine-like virtual camera (highest priority drives the view).
+ // true: independent Unity Camera rendered in addition, ordered by Depth.
+ independent:false,
+ // Transform rotation follows Unity: same Y as a GameObject = same facing,
+ // +Y turns right, +X looks down, Z rolls. Absent = legacy mirrored yaw.
+ orientation:'unity'
 });
+// One lens for Play, the Scene frustum, the preview and the Inspector.
+// Ranges follow Unity's Camera: FOV 1–179°, 0 < near < far.
+export const cameraLensLimits3d=Object.freeze({fieldOfView:[1,179],nearClip:[.01,1000],farClip:[.02,1000000],orthographicSize:[.01,100000]});
+export function cameraLens3d(settings={}){
+ const src=settings&&typeof settings==='object'?settings:{},L=cameraLensLimits3d;
+ const pick=(key,fallback,alias)=>{const v=Number(src[key]??(alias?src[alias]:undefined));return Number.isFinite(v)?clamp(v,L[key][0],L[key][1]):fallback};
+ // Missing near keeps the legacy runtime fallback (0.1); new cameras store 0.3.
+ const nearClip=pick('nearClip',.1,'near');
+ const farClip=Math.max(nearClip+.01,pick('farClip',1000,'far'));
+ return {projection:src.projection==='orthographic'?'orthographic':'perspective',
+  fieldOfView:pick('fieldOfView',60),orthographicSize:pick('orthographicSize',5),nearClip,farClip};
+}
+export const clearFlagModes3d=Object.freeze(['skybox','solidColor','depthOnly','dontClear']);
+const hexColor=value=>{const m=/^#([0-9a-f]{6})$/i.exec(String(value||''));const v=m?m[1]:'314d79';return [0,2,4].map(i=>parseInt(v.slice(i,i+2),16)/255)};
+// Output of a Unity Camera: normalized Viewport Rect (origin bottom-left, like
+// Unity and WebGL), Clear Flags, Background colour and Depth (draw order).
+export function cameraOutput3d(camera){
+ const s=camera?.sceneCamera3d||{},r=s.viewportRect&&typeof s.viewportRect==='object'?s.viewportRect:{};
+ const x0=clamp(finite(r.x,0),0,1),y0=clamp(finite(r.y,0),0,1);
+ const x1=clamp(x0+Math.max(0,finite(r.w,1)),0,1),y1=clamp(y0+Math.max(0,finite(r.h,1)),0,1);
+ return {rect:{x:x0,y:y0,w:x1-x0,h:y1-y0},clearFlags:clearFlagModes3d.includes(s.clearFlags)?s.clearFlags:'skybox',
+  background:hexColor(s.backgroundColor),depth:finite(s.depth,0),independent:s.independent===true};
+}
+export const isFullViewport3d=rect=>rect.x<=1e-6&&rect.y<=1e-6&&rect.w>=1-1e-6&&rect.h>=1-1e-6;
+// Pixel rectangle in a drawing buffer (WebGL convention: origin bottom-left).
+export function viewportPixels3d(rect,width,height){
+ const x=Math.round(rect.x*width),y=Math.round(rect.y*height);
+ return {x,y,width:Math.max(0,Math.round((rect.x+rect.w)*width)-x),height:Math.max(0,Math.round((rect.y+rect.h)*height)-y)};
+}
+// Every camera that renders this frame, in Unity order (low Depth first):
+// the live virtual camera plus enabled independent cameras.
+export function renderingCameras3d(entities,live=activeSceneCamera(entities)){
+ const list=(entities||[]).filter(e=>e?.sceneCamera3d&&e.enabled!==false&&e.sceneCamera3d.enabled!==false&&(e===live||e.sceneCamera3d.independent===true));
+ return list.map(entity=>({entity,live:entity===live,...cameraOutput3d(entity)}))
+  .sort((a,b)=>a.depth-b.depth||(a.live?-1:b.live?1:0)||a.entity.id-b.entity.id)
+  .filter(c=>c.rect.w>0&&c.rect.h>0);
+}
+// Parts of rectangle a not covered by b (up to four bands), in pixels.
+export function subtractRect(a,b){
+ const ax1=a.x+a.width,ay1=a.y+a.height,bx1=b.x+b.width,by1=b.y+b.height;
+ if(b.x>=ax1||bx1<=a.x||b.y>=ay1||by1<=a.y)return [a];
+ const out=[],ix0=Math.max(a.x,b.x),ix1=Math.min(ax1,bx1),iy0=Math.max(a.y,b.y),iy1=Math.min(ay1,by1);
+ if(iy0>a.y)out.push({x:a.x,y:a.y,width:a.width,height:iy0-a.y});
+ if(iy1<ay1)out.push({x:a.x,y:iy1,width:a.width,height:ay1-iy1});
+ if(ix0>a.x)out.push({x:a.x,y:iy0,width:ix0-a.x,height:iy1-iy0});
+ if(ix1<ax1)out.push({x:ix1,y:iy0,width:ax1-ix1,height:iy1-iy0});
+ return out.filter(r=>r.width>0&&r.height>0);
+}
+export const cameraUsesUnityOrientation=camera=>camera?.sceneCamera3d?.orientation==='unity';
+// Legacy cameras looked along (-sin r, -cos r): the mirror of a GameObject.
+// Object yaw 180 - r reproduces that view exactly (pitch is already Unity-like).
+// Range (-180, 180], like the values Unity's Inspector shows.
+const wrapDegrees=value=>{const v=((finite(value,0)+180)%360+360)%360-180;return v===-180?180:Object.is(v,-0)?0:v};
+export function unityCameraEuler(camera){
+ const rotation=cameraUsesUnityOrientation(camera)?finite(camera?.rotation,0):wrapDegrees(180-finite(camera?.rotation,0));
+ // Legacy Play ignored roll; keep the legacy render identical.
+ const roll=cameraUsesUnityOrientation(camera)?finite(camera?.rotationZ3d,0):0;
+ return {rotation,rotationX3d:finite(camera?.rotationX3d,0),rotationZ3d:roll};
+}
+// Camera basis from the same quaternion as every GameObject: local +Z forward.
+export function cameraBasis3d(camera){
+ const q=rotationQuaternion3d(unityCameraEuler(camera)),Q=[q.x,q.y,q.z,q.w];
+ const forward=quaternionRotate3(Q,[0,0,1]),up=quaternionRotate3(Q,[0,1,0]);
+ const right=[forward[1]*up[2]-forward[2]*up[1],forward[2]*up[0]-forward[0]*up[2],forward[0]*up[1]-forward[1]*up[0]];
+ return {forward,up,right};
+}
+// Versioned, idempotent data migration: rewrites legacy rotation values into the
+// Unity convention without changing what the camera shows. Returns true if changed.
+export function migrateSceneCamera3d(entity){
+ const settings=entity?.sceneCamera3d;
+ if(!settings||typeof settings!=='object'||settings.orientation==='unity')return false;
+ const euler=unityCameraEuler(entity);
+ if(finite(entity.rotationZ3d,0)!==0)settings.legacyIgnoredRoll=finite(entity.rotationZ3d,0);
+ entity.rotation=euler.rotation;entity.rotationZ3d=0;
+ settings.orientation='unity';
+ return true;
+}
+export function migrateSceneCameras3d(entities){
+ let changed=0;for(const entity of Array.isArray(entities)?entities:[])if(migrateSceneCamera3d(entity))changed++;
+ return changed;
+}
 const finite=(value,fallback)=>Number.isFinite(Number(value))?Number(value):fallback;
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
 const rad=Math.PI/180;
 export function activeSceneCamera(entities){
  return (entities||[])
-  .filter(e=>e?.sceneCamera3d?.enabled!==false&&e?.sceneCamera3d&&e.enabled!==false)
+  .filter(e=>e?.sceneCamera3d?.enabled!==false&&e?.sceneCamera3d&&e.enabled!==false&&e.sceneCamera3d.independent!==true)
   .sort((a,b)=>(finite(b.sceneCamera3d.priority,0)-finite(a.sceneCamera3d.priority,0))||a.id-b.id)[0]||null;
 }
 // Explicit authoring action: link the existing active camera without touching its
@@ -72,21 +162,15 @@ export function sceneCameraView(camera,entities,{yaw=0,pitch=0}={}){
   }
  }
  if(!target){
-  const fixedYaw=finite(camera.rotation,0)*rad;
-  const fixedPitch=finite(camera.rotationX3d,0)*rad;
-  target=[
-   position[0]-Math.sin(fixedYaw)*Math.cos(fixedPitch),
-   position[1]-Math.sin(fixedPitch),
-   position[2]-Math.cos(fixedYaw)*Math.cos(fixedPitch)
-  ];
+  const basis=cameraBasis3d(camera);
+  const lens=cameraLens3d(settings);
+  return {eye:position,forward:basis.forward,right:basis.right,up:basis.up,headingYaw:null,...lens};
  }
  if(Math.hypot(...target.map((n,i)=>n-position[i]))<1e-5)return null;
  const pose=cameraPose(target,position);
  return {...pose,
   headingYaw:['firstPerson','thirdPerson'].includes(mode)?safeYaw:null,
-  fieldOfView:clamp(finite(settings.fieldOfView,60),20,120),
-  nearClip:clamp(finite(settings.nearClip,.1),.01,10),
-  farClip:clamp(finite(settings.farClip,1000),20,10000)};
+  ...cameraLens3d(settings)};
 }
 export function cameraMovementYaw(view){
  if(!view)return null;

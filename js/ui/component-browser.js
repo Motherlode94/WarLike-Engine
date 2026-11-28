@@ -32,7 +32,7 @@ const unityCategories=Object.freeze({
  Navigation:['ai','navigationAgent','tacticalUnit','data-FollowActor','data-TacticalSquad'],
  'Physics 2D':['collider2d','rigidbody2d','joint2d','effector2d'],
  Physics:['collider3d','rigidbody3d','grab3d','data-Rigidbody'],
- Rendering:['light','sceneCamera3d','camera2d','environmentProbe3d','spriteRenderer2d'],
+ Rendering:['light','sceneCamera3d','camera2d','pixelPerfectCamera2d','environmentProbe3d','spriteRenderer2d'],
  Vehicles:['data-VehicleController','vehicleController','groundVehiclePhysics','aircraftPhysics','aircraftSystems','aircraftLandingGear'],
  Scripts:['webScripts','warScripts'],
  Gameplay:['animalController','stats','inventory','adventureInteractable','superhero','rpgProgression','horrorHideConfig','horrorFearConfig','data-Weapon','data-Damageable','data-Health','data-Projectile','data-Team','data-Score','data-Respawn','data-DeathmatchRules','data-SpawnPoint','data-AmmoPickup','data-HealthPickup','data-KillZone','data-ObjectiveZone','data-Roleplay','data-RacingRules','data-SimulationEconomy','data-RpgProgression','data-FourXEmpire']

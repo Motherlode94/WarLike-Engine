@@ -3,7 +3,7 @@ import {resolveInputKeys} from './input-actions.js';
 import {controllerMode2d,walkPlatformer2d,moveBody2d,stepPhysics2d} from './physics-2d.js';
 import {faceMovement2d} from './character-facing.js';
 import {followCamera2d} from './play-camera.js';
-import {activeSceneCamera2d,cameraView2d} from './scene-camera-2d.js';
+import {activeSceneCamera2d,cameraView2d,cameraLayout2d,setCameraOutput2d,clearCameraOutput2d} from './scene-camera-2d.js';
 import {playSound} from './audio.js';
 // WarLike 2D foot controller with solid collisions and an optional chase camera.
 import {state} from './state.js';
@@ -33,7 +33,9 @@ export function followPlayer(player,canvas,dt){
  if(!canvas)return;
  const cam=activeSceneCamera2d(state.entities);
  if(cam){
-  const viewport={width:canvas.clientWidth,height:canvas.clientHeight};
+  // Device pixel ratio matches the renderer (capped at 2) for Pixel Perfect.
+  const viewport={width:canvas.clientWidth,height:canvas.clientHeight,pixelRatio:Math.min(2,globalThis.devicePixelRatio||1)};
+  setCameraOutput2d(cam,cameraLayout2d(cam,viewport));
   const target=cameraView2d(cam,state.entities,viewport,dt,{
    snap:!motion.cameraInitialized||motion.lastCameraId!==cam.id,
    previous:state.camera
@@ -43,7 +45,7 @@ export function followPlayer(player,canvas,dt){
   motion.cameraInitialized=true;
   return;
  }
- motion.lastCameraId=null;
+ motion.lastCameraId=null;clearCameraOutput2d();
  if(!motion.cameraFollow||!player)return;
  Object.assign(state.camera,followCamera2d(state.camera,player,{width:canvas.clientWidth,height:canvas.clientHeight},dt,{snap:!motion.cameraInitialized}));motion.cameraInitialized=true;
 }

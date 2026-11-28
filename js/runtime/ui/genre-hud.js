@@ -23,7 +23,7 @@ export function updateGenreHud(state){
  if(!racing&&!units&&!['platformer','rp','simulation','rpg','fourx','fieldlab'].includes(genre)){hud.hidden=true;return}
  const pieces=[];
  if(racing)pieces.push('🏁 '+(Number(globals.raceFinished)===1?'Arrivée':'Course')+' · '+clock(globals.raceElapsed)+' · CP '+(Number(globals.raceCheckpoint)||0));
- if(units)pieces.push('RTS · '+units+' unité'+(units>1?'s':'')+' · Clic droit : déplacer');
+ if(units)pieces.push('RTS · '+units+' unité'+(units>1?'s':'')+' · Clic droit : déplacer · Ctrl+clic droit : attaque-déplacement · Maj : file d’ordres · Ctrl+1-9 : groupe · Alt+F : formation');
  const stat=(key,fallback=0)=>Number.isFinite(Number(globals[key]))?Number(globals[key]):fallback;
  if(genre==='platformer')pieces.push('PLATEFORME · Q/D ou flèches : marcher · Espace/Z/W : sauter · Maj : courir');
  if(genre==='fieldlab')pieces.push('FIELD LAB · '+(stat('labWalk')+stat('labInteract')+stat('labDrive'))+'/3 · '+(stat('labWalk')?'✓ Marche':'○ Marche')+' · '+(stat('labInteract')?'✓ Console':'○ Console')+' · '+(stat('labDrive')?'✓ Conduite':'○ Conduite')+(stat('labCompleted')?' · DIAGNOSTIC TERMINÉ':''));

@@ -1413,3 +1413,25 @@ body:not(.hub-open) #studioPrimaryActions #play:hover{filter:brightness(1.16)}
 .inspector-animator-field>span:last-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:4px 6px;border:1px solid var(--line,#50606a);border-radius:3px}
 .inspector-animator-root-motion{display:flex;gap:6px;align-items:center;margin:7px 0;font-size:12px}
 .inspector-animator-open{width:100%;padding:6px;font-size:12px}
+
+/* FPS combat HUD (js/runtime/ui/fps-hud.js) */
+.warlike-fps-hud{position:absolute;inset:0;pointer-events:none;z-index:6;font:600 13px/1.2 system-ui,sans-serif;color:#f2f4f7;text-shadow:0 1px 2px #000a}
+.warlike-fps-hud[hidden]{display:none}
+.fps-crosshair{--gap:6px;position:absolute;left:50%;top:50%;width:0;height:0}
+.fps-crosshair i{position:absolute;background:#e8fff0;box-shadow:0 0 0 1px #0008;transition:transform .05s linear}
+.fps-cross-t,.fps-cross-b{width:2px;height:7px;left:-1px}
+.fps-cross-l,.fps-cross-r{width:7px;height:2px;top:-1px}
+.fps-cross-t{bottom:var(--gap)}.fps-cross-b{top:var(--gap)}.fps-cross-l{right:var(--gap)}.fps-cross-r{left:var(--gap)}
+.fps-crosshair.ads i{opacity:.35}
+.fps-hitmarker{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;opacity:0;transition:opacity .08s}
+.fps-hitmarker::before,.fps-hitmarker::after{content:"";position:absolute;left:10px;top:0;width:2px;height:22px;background:#fff;transform:rotate(45deg);clip-path:polygon(0 0,100% 0,100% 30%,0 30%,0 70%,100% 70%,100% 100%,0 100%)}
+.fps-hitmarker::after{transform:rotate(-45deg)}
+.fps-hitmarker.on{opacity:1}.fps-hitmarker.head::before,.fps-hitmarker.head::after{background:#ff4d4d}
+.fps-ammo{position:absolute;right:22px;bottom:22px;text-align:right;background:#0007;padding:8px 12px;border-radius:6px}
+.fps-ammo b{font-size:28px;font-variant-numeric:tabular-nums}.fps-ammo span{opacity:.7;font-variant-numeric:tabular-nums}
+.fps-ammo small{display:block;opacity:.65;font-size:11px;margin-top:2px}
+.fps-ammo.low b{color:#ff6b5b}
+.fps-reload{position:absolute;left:50%;top:calc(50% + 34px);width:90px;height:4px;margin-left:-45px;background:#0009;border-radius:2px;overflow:hidden}
+.fps-reload[hidden]{display:none}.fps-reload i{display:block;height:100%;background:#f2f4f7}
+.fps-killfeed{position:absolute;right:18px;top:60px;margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+.fps-killfeed li{background:#000a;padding:4px 9px;border-radius:4px;font-size:12px}

@@ -51,6 +51,9 @@ import {sequenceRuntime} from './logic-sequences.js';
 import {updateHorror,updateHorrorPerception,horror} from './horror-survival.js';
 import {renderQuality,viewportPixelSize,graphicsProfile3d} from './render-quality.js';
 import {createPostStack3d} from './post-process-3d.js';
+import {createControlGroups,assignGroup,recallGroup,FORMATIONS,createFog,applyFogOfWar} from './rts-command.js';
+import {updateFpsHud} from '../runtime/ui/fps-hud.js';
+import {currentSpread,resolveWeapon,createWeaponState,tickWeapon,fireWeapon,startReload,hitZone,weaponDamage} from './fps-weapons.js';
 import {sunShadowFrame3d,createSunShadowMap3d} from './shadow-map-3d.js';
 import {createEnvironmentIbl3d} from './environment-ibl-3d.js';
 import {decodeRadianceHdr} from './hdr-radiance-3d.js';
@@ -192,7 +195,7 @@ export function sceneRay3d(x,y,cam,width,height){return cameraRay3d(x,y,cam,widt
 // Ray against oriented scene boxes. Thin ground tiles cannot swallow actor clicks.
 export function pickEntity3d(entities,point,cam,{playing=false}={}){
  const ray=cameraRay3d(point.x,point.y,cam,point.w,point.h),direction=ray.direction,eye=ray.origin;let selected=null,distance=300;
- for(const o of entities){if(!playing&&o.editorHidden||playing&&(o.enabled===false||o.visible===false||o.sequenceEnabled===false||o._hiddenInVehicle||o._sequenceDestroyed))continue;const b=objectBounds3d(o),angle=(Number(o.rotation)||0)*Math.PI/180,cs=Math.cos(angle),sn=Math.sin(angle),dx=eye[0]-b.x,dy=eye[1]-b.y,dz=eye[2]-b.z;
+ for(const o of entities){if(!playing&&o.editorHidden||playing&&(o.enabled===false||o.visible===false||o.sequenceEnabled===false||o._hiddenInVehicle||o._sequenceDestroyed||o._fogHidden))continue;const b=objectBounds3d(o),angle=(Number(o.rotation)||0)*Math.PI/180,cs=Math.cos(angle),sn=Math.sin(angle),dx=eye[0]-b.x,dy=eye[1]-b.y,dz=eye[2]-b.z;
   const origin=[dx*cs+dz*sn,dy,-dx*sn+dz*cs],ray=[direction[0]*cs+direction[2]*sn,direction[1],-direction[0]*sn+direction[2]*cs],extents=[b.w/2,b.h/2,b.d/2];let near=0,far=distance,hit=true;
   for(let a=0;a<3;a++){if(Math.abs(ray[a])<1e-8){if(Math.abs(origin[a])>extents[a]){hit=false;break}}else{const t1=(-extents[a]-origin[a])/ray[a],t2=(extents[a]-origin[a])/ray[a];near=Math.max(near,Math.min(t1,t2));far=Math.min(far,Math.max(t1,t2));if(near>far){hit=false;break}}}
   if(hit&&far>0&&near<distance){distance=near;selected=o}
@@ -652,11 +655,13 @@ export function init3d(canvas,host,buttons){
  let transitionPose=null;
  const currentSceneCameraPose=()=>transitionPose||sceneCameraView(activeSceneCamera(state.entities),state.entities,{yaw:view3d.yaw,pitch:view3d.pitch});
  const grabSession=createGrabSession3d();
+ const rtsFog=createFog(12800,12800,64);let rtsFogClock=1;
  const update3dPlay=dt=>{
   if(!gameIsRunning()||companyController(state.entities))return;
   tickBattlefield(state.entities,dt,{keys:gameplayKeys(state.keys),pressedKeys:gameplayInputBlocked()?new Set():state.keyPresses,onPlayerRespawn:resetDriving3d});
   if(battlefieldMatch.active&&battlefieldMatch.winner!==null)return;
   updateRtsOrders(state.entities,dt,true,{mode:'3d'});
+  rtsFogClock+=dt;if(rtsFogClock>=.1){rtsFogClock=0;applyFogOfWar(rtsFog,state.entities,{alive:o=>healthOf(o)>0});}
   tickEngineDiagnostics(dt);
   const p=playableActor(state.entities),input=p&&healthOf(p)<=0?new Set():gameplayKeys(state.keys);
   if(gameplayInputBlocked())state.keyPresses?.clear();
@@ -695,6 +700,8 @@ export function init3d(canvas,host,buttons){
 
   updateAi(state.entities,p,dt,{mode:'3d'});
   p._attackCooldown=Math.max(0,(p._attackCooldown||0)-dt);
+  // FPS weapon model (opt-in `fpsWeapon` component): spread, recoil, ADS, reload, hit zones.
+  if(p.fpsWeapon&&isFps()&&!inVehicle&&healthOf(p)>0){tickFpsWeapon(p,dt,input);return;}
   // Mouse left fires, mouse right aims. F remains an optional legacy attack binding.
   if(!usesCombatRuntime(p)&&(p.weaponSystem||p.inventory?.equipment?.weapon||p.battlefield?.enabled)&&p.adventure?.combatEnabled!==false&&!inVehicle&&healthOf(p)>0&&(!gameplayInputBlocked()&&fpsFiring||input.has('f')||!gameplayInputBlocked()&&state.keyPresses?.has('f'))&&p._attackCooldown===0){if(isFps()){shootFps();return;}const weapon=p.inventory?.equipment?.weapon;const hit=attack3d(p,state.entities,{range:weapon?180:110,damageAmount:weapon?35:15});p._attackCooldown=.45;if(hit){p.animation='attack';emitFx('electric',heroCenter(hit,'3d'),{mode:'3d',color:'#ffd899',count:16,ring:true,lifetime:.3,scale:.7})}}
  };
@@ -721,12 +728,15 @@ export function init3d(canvas,host,buttons){
   const p=playableActor(state.entities),b=objectBounds3d(p),eye=[b.x,b.y-b.h/2+b.h*.9,b.z];
   const forward=V.norm([-Math.sin(view3d.yaw)*Math.cos(view3d.pitch),-Math.sin(view3d.pitch),-Math.cos(view3d.yaw)*Math.cos(view3d.pitch)]);
   const right=V.norm(V.cross(forward,[0,1,0])),up=V.norm(V.cross(right,forward));
-  return {eye,forward,right,up};
+  return {eye,forward,right,up,...(p._fpsFov&&p._fpsFov!==1?{fieldOfView:60*p._fpsFov}:{})};
  };
  let fpsAiming=false,fpsFiring=false;
  const shootFps=()=>{
   if(!isFps()||!gameIsRunning()||gameplayInputBlocked())return false;
-  const player=playableActor(state.entities),cam=camera();if(player.combat)return combatAttack(player,{...combatAimContext(),entities:state.entities,mode:'3d',playing:gameIsRunning(),blocked:gameplayInputBlocked()}).ok;if(usesCombatRuntime(player)||!(player.weaponSystem||player.inventory?.equipment?.weapon||player.battlefield?.enabled)||player.adventure?.combatEnabled===false)return false;if(healthOf(player)<=0||(player._attackCooldown||0)>0)return false;
+  const player=playableActor(state.entities),cam=camera();
+  // fpsWeapon: the frame tick fires; a click shorter than one frame still registers.
+  if(player?.fpsWeapon){player._fpsPulse=true;return false;}
+  if(player.combat)return combatAttack(player,{...combatAimContext(),entities:state.entities,mode:'3d',playing:gameIsRunning(),blocked:gameplayInputBlocked()}).ok;if(usesCombatRuntime(player)||!(player.weaponSystem||player.inventory?.equipment?.weapon||player.battlefield?.enabled)||player.adventure?.combatEnabled===false)return false;if(healthOf(player)<=0||(player._attackCooldown||0)>0)return false;
   if(!consumeBattlefieldShot(player))return false;
   player._attackCooldown=.23;noteAnimatorAction(player,'attack',.35);
   const damageable=o=>healthOf(o)>0&&!sameFaction(o,player)&&(isBattlefieldSoldier(o)||o.vehicleConfig?.driveable&&o.stats||o.assetId?.includes('character-')||o.ai?.enabled||o.simulationNode?.kind==='destructible'&&o.simulationNode.health>0);
@@ -734,6 +744,34 @@ export function init3d(canvas,host,buttons){
   if(hit&&!best)emitFx('electric',hit.point,{mode:'3d',color:'#ffd899',count:10,lifetime:.2});
   if(best){const amount=25*progressionDamageScale(player),before=best.stats?.health??best.hp??100;if(best.simulationNode?.kind==='destructible')damageSimulationNode(best,amount,player,{mode:'3d'});else{best._battlefieldThreat=player.id;damage(best,amount);if(before>0&&(best.stats?.health??best.hp)<=0)awardExperience(player,40)}best.animation='hurt';emitFx('electric',heroCenter(best,'3d'),{mode:'3d',color:'#ffd899',count:12,lifetime:.25})}
   return !!best;
+ };
+ // Advanced FPS weapons (fps-weapons.js). Runtime state lives in p._fpsWeapon (not authored data).
+ const tickFpsWeapon=(p,dt,input)=>{
+  const time=performance.now()/1000;let w=p._fpsWeapon;if(!w||w.def.preset!==(p.fpsWeapon.preset||'assaultRifle'))w=p._fpsWeapon=createWeaponState(resolveWeapon(p.fpsWeapon),p.id||7);
+  const blocked=gameplayInputBlocked(),t=tickWeapon(w,dt,{time,aiming:fpsAiming&&!blocked});
+  view3d.pitch=clamp(view3d.pitch+t.recover[0]*Math.PI/180,-1.25,1.25);view3d.yaw-=t.recover[1]*Math.PI/180;p._fpsFov=t.fovScale;
+  if(!blocked&&(input.has('r')||state.keyPresses?.has('r')))startReload(w,time);
+  const moving=['w','a','s','d','z','q','arrowup','arrowdown','arrowleft','arrowright'].some(k=>input.has(k)),airborne=!(p._grounded??true)&&Math.abs(p.velocityY3d||0)>.5;
+  w.lastSpread=currentSpread(w,{moving,airborne});
+  const trigger=(fpsFiring||p._fpsPulse||input.has('f'))&&!blocked&&gameIsRunning();delete p._fpsPulse;
+  // Up to 4 shots per frame so automatic cadence (RPM) holds at low frame rates.
+  for(let burst=0;burst<4;burst++){
+  const shot=fireWeapon(w,{time,trigger,moving,airborne});
+  if(!shot)return;
+  noteAnimatorAction(p,'attack',.2);
+  view3d.pitch=clamp(view3d.pitch-shot.kick.pitch*Math.PI/180,-1.25,1.25);view3d.yaw-=shot.kick.yaw*Math.PI/180;
+  const cam=camera(),damageable=o=>healthOf(o)>0&&!sameFaction(o,p)&&(isBattlefieldSoldier(o)||o.vehicleConfig?.driveable&&o.stats||o.assetId?.includes('character-')||o.ai?.enabled||o.simulationNode?.kind==='destructible'&&o.simulationNode.health>0);
+  for(const pellet of shot.pellets){
+   const dir=V.norm(V.add(cam.forward,V.add(V.mul(cam.right,Math.tan(pellet.yaw*Math.PI/180)),V.mul(cam.up,Math.tan(-pellet.pitch*Math.PI/180)))));
+   const hit=raycastScene3d(cam.eye,dir,state.entities,{exclude:p,maxDistance:w.def.range,target:damageable}),target=hit&&damageable(hit.entity)?hit.entity:null;
+   if(hit&&!target){emitFx('electric',hit.point,{mode:'3d',color:'#ffd899',count:6,lifetime:.15});continue;}
+   if(!target)continue;
+   const b=objectBounds3d(target),zone=hitZone(hit.point[1],b.y-b.h/2,b.h),amount=weaponDamage(w.def,hit.distance,zone)*progressionDamageScale(p);
+   const before=target.stats?.health??target.hp??100;
+   if(target.simulationNode?.kind==='destructible')damageSimulationNode(target,amount,p,{mode:'3d'});else{target._battlefieldThreat=p.id;damage(target,amount);if(before>0&&(target.stats?.health??target.hp)<=0){awardExperience(p,zone==='head'?60:40);p._fpsKillfeed=[{name:target.name||'Cible',zone,at:time},...(p._fpsKillfeed||[])].slice(0,5);}}
+   target.animation='hurt';p._fpsHitmarker={zone,at:time};
+   emitFx('electric',hit.point,{mode:'3d',color:zone==='head'?'#ff5a4f':'#ffd899',count:zone==='head'?16:10,lifetime:.22});
+  }}
  };
  const combatAimContext=()=>{const pose=camera();return {aim:{x:pose.eye[0]*64+pose.forward[0]*10000,y:pose.eye[2]*64+pose.forward[2]*10000,z:pose.eye[1]*64+pose.forward[1]*10000}}};
  const fireThirdPerson=()=>{
@@ -777,6 +815,25 @@ export function init3d(canvas,host,buttons){
 
 
  const selectionRect=document.createElement('div');selectionRect.className='scene-selection-rectangle';selectionRect.hidden=true;host.append(selectionRect);const editorKeys=new Set();
+ // RTS keys during Play (not in FPS): Ctrl+1..9 assign a control group, Shift+1..9 add,
+ // 1..9 recall (double tap centres the camera), Alt+F cycles the formation, Alt+A arms
+ // attack-move for the next right-click (Ctrl+right-click also attack-moves).
+ const rtsGroups=createControlGroups();
+ document.addEventListener('keydown',e=>{
+  if(!state.playing||!view3d.enabled||isFps()||isTypingTarget(e.target)||!state.entities.some(isRtsUnit))return;
+  const digit=/^Digit([0-9])$/.exec(e.code)?.[1];
+  if(digit){
+   if(e.ctrlKey||e.metaKey){const ids=state.selected.filter(id=>isRtsUnit(state.entities.find(o=>o.id===id)));if(ids.length){assignGroup(rtsGroups,digit,ids);e.preventDefault();}return;}
+   if(e.shiftKey){assignGroup(rtsGroups,digit,state.selected.filter(id=>isRtsUnit(state.entities.find(o=>o.id===id))),{add:true});e.preventDefault();return;}
+   if(e.altKey)return;
+   const {ids,focus}=recallGroup(rtsGroups,digit,state.entities,performance.now()/1000,o=>healthOf(o)>0);
+   if(ids.length){state.selected=ids;notify();e.preventDefault();
+    if(focus){const members=state.entities.filter(o=>ids.includes(o.id)).map(o=>objectBounds3d(o));view3d.target=[members.reduce((a,b)=>a+b.x,0)/members.length,0,members.reduce((a,b)=>a+b.z,0)/members.length];}}
+   return;
+  }
+  if(e.altKey&&e.code==='KeyF'){const i=FORMATIONS.indexOf(view3d.rtsFormation);view3d.rtsFormation=FORMATIONS[(i+1)%FORMATIONS.length];buttons.status.hidden=false;buttons.status.textContent='Formation : '+{box:'carré',line:'ligne',column:'colonne',wedge:'coin'}[view3d.rtsFormation];e.preventDefault();return;}
+  if(e.altKey&&e.code==='KeyA'){view3d.rtsAttackArmed=true;buttons.status.hidden=false;buttons.status.textContent='Attaque-déplacement : clic droit sur le sol';e.preventDefault();}
+ });
  document.addEventListener('keydown',e=>{if(state.playing||!view3d.enabled||view3d.drag?.nav!=='look'||isTypingTarget(e.target))return;if(['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','ShiftLeft','ShiftRight'].includes(e.code)){e.preventDefault();editorKeys.add(e.code)}});document.addEventListener('keyup',e=>editorKeys.delete(e.code));window.addEventListener('blur',()=>{editorKeys.clear();view3d.drag=null;selectionRect.hidden=true});
  const updateGizmos=initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBounds3d,getCamera:camera,record,notify});
  const sceneCameraMarkers=document.createElement('div');
@@ -929,7 +986,7 @@ export function init3d(canvas,host,buttons){
     return;
    }
    if(!isFps()&&e.button===0&&!isLanGuest()){const unit=pick(p,cam);if(unit&&isRtsUnit(unit)){state.selected=e.shiftKey||e.ctrlKey||e.metaKey?(state.selected.includes(unit.id)?state.selected.filter(id=>id!==unit.id):[...state.selected,unit.id]):[unit.id];e.preventDefault();notify();return}}
-   if(!isFps()&&e.button===2&&!isLanGuest()){const target=pick(p,cam);if(target&&(target.ai?.enabled||target.tags?.includes('enemy'))&&orderRtsGroup(state.entities,state.selected,'attack',target.id)){e.preventDefault();return}const hit=groundHit3d(p.x,p.y,cam,p.w,p.h);if(hit&&orderRtsMove(state.entities,state.selected,{x:hit[0]*64,y:hit[2]*64})){e.preventDefault();return}}
+   if(!isFps()&&e.button===2&&!isLanGuest()){const target=pick(p,cam);if(target&&(target.ai?.enabled||target.tags?.includes('enemy'))&&orderRtsGroup(state.entities,state.selected,'attack',target.id)){e.preventDefault();return}const hit=groundHit3d(p.x,p.y,cam,p.w,p.h);if(hit&&orderRtsMove(state.entities,state.selected,{x:hit[0]*64,y:hit[2]*64},{type:e.ctrlKey||e.metaKey||view3d.rtsAttackArmed?'attackMove':'move',queue:e.shiftKey,formation:view3d.rtsFormation||null})){view3d.rtsAttackArmed=false;e.preventDefault();return}}
    // Free look starts on pointer movement, without holding a button.
    // The first aim/fire click may capture the cursor for continuous rotation
    // at screen edges. Pointer Lock can be denied; never block gameplay for it.
@@ -1051,7 +1108,7 @@ export function init3d(canvas,host,buttons){
    transitionPose=cameraTransition.update(selectedCamera,desired,dt);
   }else{cameraTransition.reset();transitionPose=null}
   if(!view3d.enabled){updateGizmos();finishProfile();return}
-  const endRenderProfile=profileStart('render3d'),endGpuProfile=gpuProfiler.begin();updateGenreHud(state);updateBattlefieldHud(state);updateGizmos();renderSceneCameraMarkers();
+  const endRenderProfile=profileStart('render3d'),endGpuProfile=gpuProfiler.begin();updateGenreHud(state);updateBattlefieldHud(state);{const fp=state.playing?playableActor(state.entities):null;updateFpsHud(fp,{active:!!fp?.fpsWeapon&&isFps()&&healthOf(fp)>0});}updateGizmos();renderSceneCameraMarkers();
   const activeAircraft=state.playing?currentVehicle3d(state.entities):null;
   const aircraft=activeAircraft?.aircraftPhysics?.enabled?activeAircraft:null;
   if(aircraft){
@@ -1137,7 +1194,7 @@ export function init3d(canvas,host,buttons){
   if(!state.playing&&!globalThis.__WARLIKE_BUILD__&&view3d.showGrid!==false){bind(grid);model([0,-.02,0],[1,1,1],[.22,.34,.42,1]);profileDraw(grid.count,'lines');gl.drawArrays(gl.LINES,0,grid.count)}
   // Update attached child world matrices after gizmos, scripts and physics.
   if(state.entities.some(o=>o.parentId!==null&&o.parentId!==undefined||Array.isArray(o.worldMatrix3d)))try{updateEditorEntityHierarchy3d(state.entities,{physicsOwnsDynamics:state.playing})}catch(error){if(!view3d._hierarchyWarned){console.warn('[WarLike] Hiérarchie 3D',error);view3d._hierarchyWarned=true}}
-  const objects=[...state.entities].filter(o=>(state.playing||!o.editorHidden)&&(!state.playing||!((o.audioEnabled||o.lightType)&&!o.assetId)&&o.enabled!==false&&o.visible!==false&&o.sequenceEnabled!==false&&!o._hiddenInVehicle&&!o._hiddenInHouse&&!o._modeEliminated)&&(!isFps()||o!==playableActor(state.entities)));
+  const objects=[...state.entities].filter(o=>(state.playing||!o.editorHidden)&&(!state.playing||!((o.audioEnabled||o.lightType)&&!o.assetId)&&o.enabled!==false&&o.visible!==false&&o.sequenceEnabled!==false&&!o._hiddenInVehicle&&!o._hiddenInHouse&&!o._modeEliminated&&!o._fogHidden)&&(!isFps()||o!==playableActor(state.entities)));
   if(objects.some(o=>o.socket3d?.targetId!==undefined)){
    const order=new Map(objects.map((o,i)=>[o.id,i]));
    const depth=o=>{let count=0,p=o.socket3d?.targetId,seen=new Set([o.id]);while(order.has(p)&&!seen.has(p)&&count<64){seen.add(p);count++;p=objects[order.get(p)].socket3d?.targetId}return count};

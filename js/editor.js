@@ -43,7 +43,7 @@ import {initEditorPalette} from './ui/editor-palette.js?v=readable-custom-themes
 import {initCursorSettings} from './ui/cursor-settings.js';
 import {initCSharpBridge} from './ui/csharp-runtime.js';
 import {initializeNative3d,nativeStatus} from './core/native-3d.js';
-import {initHub,hub} from './core/project-hub.js';
+import {initHub,hub,createProject,saveProject} from './core/project-hub.js';
 import {workspace} from './core/workspaces.js';
 import {lighting,periodAt} from './core/lighting.js';
 import {view3d} from './core/viewport-3d.js';
@@ -65,7 +65,7 @@ import {gaiaWorldPreviewMesh,drawGaiaWorldPreview} from './core/gaia-world-previ
 import {autoSave,recoverLocal,hasLocalSave,backupLocalSave,beginAutoSave,connectCloud} from './core/storage.js';
 import {zoomAt,resetCamera} from './core/camera.js';
 import {record,undo,redo,renderHistory} from './core/history.js';
-import {addEntity,addPrefab,addLogicHotspot,addLight,addAudioEmitter,duplicateSelected,togglePlay,exportScene,importScene} from './core/scene.js';
+import {addEntity,addPrefab,addLogicHotspot,addLight,addAudioEmitter,duplicateSelected,togglePlay,exportScene,importScene,loadAuthoredDemo} from './core/scene.js';
 import {sceneCreateItems,createSceneItem} from './core/editor-create-catalog.js';
 import {initTilemapEditor2d} from './ui/tilemap-editor-2d.js';
 import {mountProjectCreateBrowser} from './ui/project-create-browser.js';
@@ -130,6 +130,16 @@ initVisualAssetPacks();
 const importedLibraryModels=globalThis.__WARLIKE_BUILD__?{loaded:0,errors:[]}:await hydrateLibraryModels(registerLocalModel);
 if(importedLibraryModels.errors.length)console.warn('[WarLike Library] Importation partielle :',importedLibraryModels.errors);
 initHub();
+// WARLIKE ONE : la scène du jeu, ouverte en un clic (bouton du Hub ou lien ?open=warlike-one depuis le jeu).
+function openWarlikeOne(){
+ if(state.playing)return;
+ try{createProject('WARLIKE ONE','3d','starter');loadAuthoredDemo('warlikeone');saveProject();document.querySelector('#hubClose')?.click();
+  state.demoGuide='WARLIKE ONE · modifie, ajoute ou supprime des objets, puis Fichier → Exporter et, dans le jeu, Carte (M) → Importer une scène.';
+  // Cadre la vue 3D sur le joueur (point d'arrivée de l'entraînement), sinon la caméra regarde le vide.
+  const player=state.entities.find(o=>o.playable3d);if(player)state.selected=[player.id];notify();
+  for(const wait of [300,1200])setTimeout(()=>document.getElementById('view3dFocus')?.click(),wait)}
+ catch(error){const m=document.querySelector('#hubMessage');if(m)m.textContent='WARLIKE ONE : '+error.message}
+}
 initBlueprintWorkspace();
 initializeNative3d();
 bindAudioControls($('#audioToggle'),$('#audioVolume'));
@@ -454,6 +464,9 @@ for(const event of ['warlike:annotation-open','warlike:annotation-close'])docume
 
 
 initSimpleHub();
+// Bouton WARLIKE ONE dans la barre du Hub, à côté de « Nouveau projet ».
+if(!globalThis.__WARLIKE_BUILD__){const anchor=document.querySelector('#hubNewProject')||document.querySelector('#hubCreate');if(anchor){const b=document.createElement('button');b.id='hubWarlikeOne';b.type='button';b.className=anchor.className;b.textContent='◈ WARLIKE ONE';b.title='Ouvrir la scène du jeu WARLIKE ONE : ce que tu modifies ici apparaît dans le jeu';b.onclick=openWarlikeOne;anchor.before(b)}
+ if(new URLSearchParams(location.search).get('open')==='warlike-one')openWarlikeOne()}
 
 initClipboardControls();
 

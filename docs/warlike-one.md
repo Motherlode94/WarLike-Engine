@@ -4,9 +4,11 @@ La scène du jeu [WARLIKE ONE](https://github.com/Motherlode94/WARLIKE-ONE) reco
 
 ## Ouvrir la scène
 
-1. Hub → nouveau projet **3D**.
-2. Barre d’outils → **↑ Import JSON** → `examples/warlike-one/warlike-one.scene.json`.
-3. **Play**.
+- Lien direct : https://warlike-engine.pages.dev/?open=warlike-one
+- ou Hub → bouton **◈ WARLIKE ONE** (à côté de « Nouveau projet »)
+- ou nouveau projet 3D → **↑ Import JSON** → `examples/warlike-one/warlike-one.scene.json`.
+
+La vue 3D se cadre sur le joueur, au début de l’entraînement. **Tester** lance la partie.
 
 Le constructeur `createWarlikeOneScene` (`js/core/warlike-one-scene.js`) est aussi enregistré dans `loadAuthoredDemo` sous l’identifiant `warlikeone`. Le fichier JSON est régénéré par `node scripts/build-warlike-one-scene.mjs` (`--check` pour vérifier qu’il est à jour).
 

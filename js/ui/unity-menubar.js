@@ -7,11 +7,15 @@ import {record} from '../core/history.js';
 import {workspace} from '../core/workspaces.js';
 import {reparentSelected,deleteSelected} from '../core/scene.js';
 import {createSceneItem,setCreationPivot,placeAtCreationPivot} from '../core/editor-create-catalog.js';
-import {view3d} from '../core/viewport-3d.js';
+import {view3d,sceneCamera3d} from '../core/viewport-3d.js';
+import {cameraBasis3d} from '../core/scene-camera-3d.js';
+import {updateEditorEntityHierarchy3d,updateAffineEditorPose3d} from '../core/scene-graph-v2.js';
 import {componentChoices,addObjectComponent,hasObjectComponent} from '../core/component-definitions.js';
 import {componentMenuPath} from './component-menu-tree.js';
 import {unityComponentCategory,unityComponentCategories,openComponentBrowser} from './component-browser.js';
 import {frameEditorSelection} from './desktop-interactions.js';
+import {projectCreateTypes,createProjectDocument,listProjectDocuments,downloadProjectDocument,removeProjectDocument} from './project-create-browser.js';
+import {createNativeAnimatorControllerFromSelection} from './project-animator-assets.js';
 import {copySelectedObjects,pasteObjectsFromClipboard} from './clipboard-controls.js';
 
 const MENU_ORDER=['Fichier','Édition','Assets','GameObject','Component','Game','Outils','Window','Aide'];
@@ -76,6 +80,50 @@ function sceneViewPivot(){
  const canvas=byId('canvas'),c=state.camera;if(!canvas||!c?.zoom)return null;
  return {x:(canvas.clientWidth/2-c.x)/c.zoom,y:(canvas.clientHeight/2-c.y)/c.zoom};
 }
+// ---- Scene view alignment (Unity GameObject > Move To View / Align …) ----
+const is3dView=()=>workspace.mode==='3d'&&Array.isArray(view3d?.target);
+const DEG=180/Math.PI;
+// Pivot of an entity in metres; a Camera's pivot is its eye position.
+function entityPivot(o){
+ if(o.sceneCamera3d)return [(o.x||0)/64,o.elevation3d||0,(o.y||0)/64];
+ return [((o.x||0)+(o.w||0)/2)/64,(o.elevation3d||0)+(o.h||0)/128,((o.y||0)+(o.depth3d||o.h||0)/2)/64];
+}
+function setEntityPivot(o,p){
+ if(o.sceneCamera3d){o.x=p[0]*64;o.elevation3d=p[1];o.y=p[2]*64;return}
+ o.x=p[0]*64-(o.w||0)/2;o.elevation3d=p[1]-(o.h||0)/128;o.y=p[2]*64-(o.depth3d||o.h||0)/2;
+}
+function commitTransforms(objects,label){
+ if(!objects.length)return;
+ updateEditorEntityHierarchy3d(state.entities,{worldOverrideIds:new Set(objects.map(o=>o.id))});
+ document.dispatchEvent(new CustomEvent('warlike:transform-committed',{detail:{ids:objects.map(o=>o.id)}}));
+ record(label);notify();
+}
+const sceneView=()=>sceneCamera3d(view3d.target,view3d.yaw,view3d.pitch,view3d.radius);
+function moveToView(){
+ const objects=selection();if(!objects.length||!is3dView())return;
+ for(const o of objects){const previous=Array.isArray(o.worldMatrix3d)?[...o.worldMatrix3d]:null,reference=Array.isArray(o.matrixReference3d)?[...o.matrixReference3d]:null,p=entityPivot(o);setEntityPivot(o,[view3d.target[0],p[1],view3d.target[2]]);if(previous&&reference)updateAffineEditorPose3d(o,previous,reference)}
+ commitTransforms(objects,'Déplacer vers la vue');
+}
+function alignWithView(){
+ const objects=selection();if(!objects.length||!is3dView())return;
+ const cam=sceneView(),f=cam.forward;
+ const rotation=Math.atan2(-f[0],f[2])*DEG,rotationX3d=Math.asin(Math.max(-1,Math.min(1,-f[1])))*DEG;
+ for(const o of objects){
+  // Keep imported affine poses consistent, as the Inspector does.
+  const previous=Array.isArray(o.worldMatrix3d)?[...o.worldMatrix3d]:null,reference=Array.isArray(o.matrixReference3d)?[...o.matrixReference3d]:null;
+  setEntityPivot(o,cam.eye);Object.assign(o,{rotation,rotationX3d,rotationZ3d:0});
+  if(previous&&reference)updateAffineEditorPose3d(o,previous,reference);
+ }
+ commitTransforms(objects,'Aligner avec la vue');
+}
+function alignViewToSelected(){
+ const o=selection()[0];if(!o||!is3dView())return;
+ const basis=cameraBasis3d(o.sceneCamera3d?o:{...o,sceneCamera3d:{orientation:'unity'}}),f=basis.forward,eye=entityPivot(o);
+ view3d.pitch=Math.asin(Math.max(-1,Math.min(1,-f[1])));view3d.yaw=Math.atan2(-f[0],-f[2]);
+ view3d.target=eye.map((v,i)=>v+f[i]*view3d.radius);
+ document.dispatchEvent(new Event('warlike:scene-navigation'));notify();
+}
+
 function selectAll(){if(state.playing)return;state.selected=state.entities.map(o=>o.id);notify()}
 function deselectAll(){state.selected=[];notify()}
 function renameSelected(){
@@ -115,6 +163,41 @@ function componentMenuItems(){
   if(children.length)items.push(sub(category,children));
  }
  return items;
+}
+
+// ---- Assets > Create, in Unity's grouping ---------------------------------
+function projectDocument(type,label){
+ return {label:label||projectCreateTypes[type]?.label||type,visible:()=>!!projectCreateTypes[type],run:()=>{try{createProjectDocument(type);revealProjectDocuments()}catch(error){notice('Création impossible : '+error.message)}}};
+}
+// Show the Project window on its Documents folder, where Unity would show the new asset.
+function revealProjectDocuments(){
+ byId('projectTab')?.click();
+ requestAnimationFrame(()=>document.querySelector('#projectPanel [data-folder-id="project-documents"]')?.click());
+}
+function projectCreateItems(){
+ return [
+  projectDocument('folder'),
+  sep,
+  proxy('Script','#openScriptStudio'),
+  proxy('Blueprint','#openBlueprint'),
+  sep,
+  projectDocument('scene'),
+  projectDocument('prefab'),
+  sep,
+  action('Animator Controller',()=>{try{createNativeAnimatorControllerFromSelection()}catch(error){notice('Création impossible : '+error.message)}},()=>hasSelection()&&state.selected.length===1,{title:'Depuis le GameObject sélectionné'}),
+  projectDocument('animationClip','Animation'),
+  projectDocument('avatarMask'),
+  projectDocument('timeline'),
+  sep,
+  projectDocument('material'),
+  projectDocument('physicMaterial'),
+  projectDocument('renderTexture'),
+  projectDocument('shaderGraph'),
+  projectDocument('terrainLayer'),
+  sep,
+  projectDocument('audioMixer'),
+  projectDocument('spriteAtlas')
+ ];
 }
 
 // ---- Menu specification --------------------------------------------------
@@ -164,11 +247,7 @@ function menuSpec(){
    action('Préférences…',()=>{const a=byId('editorAppearance');if(a){a.open=true;a.querySelector('summary')?.focus()}},()=>!!byId('editorAppearance'))
   ],
   'Assets':[
-   sub('Créer',[
-    proxy('Asset du projet…','#warlikeProjectCreateTrigger'),
-    proxy('Blueprint','#openBlueprint'),
-    proxy('Script','#openScriptStudio')
-   ]),
+   sub('Créer',projectCreateItems()),
    studio('Afficher la bibliothèque d’assets','project'),
    sep,
    sub('Importer un package',[
@@ -231,7 +310,10 @@ function menuSpec(){
    action('Rendre parent',makeParent,()=>hasSelection()&&state.selected.length>1),
    action('Retirer le parent',clearParent,canClearParent),
    sep,
-   action('Cadrer la sélection',frameEditorSelection,hasSelection,{key:'F'})
+   action('Cadrer la sélection',frameEditorSelection,hasSelection,{key:'F'}),
+   action('Déplacer vers la vue',moveToView,()=>hasSelection()&&is3dView(),{key:'Ctrl+Alt+F',visible:()=>workspace.mode==='3d'}),
+   action('Aligner avec la vue',alignWithView,()=>hasSelection()&&is3dView(),{key:'Ctrl+Shift+F',visible:()=>workspace.mode==='3d'}),
+   action('Aligner la vue sur la sélection',alignViewToSelected,()=>hasSelection()&&is3dView(),{visible:()=>workspace.mode==='3d'})
   ],
   'Component':componentMenuItems(),
   'Game':[
@@ -481,6 +563,32 @@ function hierarchyContextItems(){
   action('Retirer le parent',clearParent,canClearParent)
  ];
 }
+function installProjectContextMenu(){
+ window.addEventListener('contextmenu',event=>{
+  const panel=event.target.closest?.('#projectPanel');
+  if(!panel||document.body.classList.contains('hub-open')||state.playing)return;
+  const docCard=event.target.closest('.free-asset-preview[data-asset-id^="doc-"]');
+  if(!docCard&&event.target.closest('input,textarea,select,.free-asset-card,[data-asset-id],a[href]'))return;
+  const row=event.target.closest('.warlike-project-document');
+  const doc=docCard&&listProjectDocuments().find(d=>'doc-'+d.id===docCard.dataset.assetId);
+  if(docCard&&!doc)return;
+  if(doc){
+   event.preventDefault();event.stopImmediatePropagation();
+   openUnityContextMenu(event.clientX,event.clientY,[
+    action('Exporter…',()=>downloadProjectDocument(doc)),
+    action('Supprimer',()=>{if(confirm('Supprimer '+doc.name+' ?'))removeProjectDocument(doc.id)},editing,{key:'Suppr'}),
+    sep,sub('Créer',projectCreateItems())
+   ],'Project');
+   return;
+  }
+  const items=row?[
+   ...[...row.querySelectorAll('button')].map(b=>({label:b.textContent.trim(),title:b.title||'',enabled:()=>!b.disabled,run:()=>b.click()})),
+   sep,sub('Créer',projectCreateItems())
+  ]:menuSpec().Assets;
+  event.preventDefault();event.stopImmediatePropagation();
+  openUnityContextMenu(event.clientX,event.clientY,items,'Project');
+ },true);
+}
 function installHierarchyContextMenu(){
  window.addEventListener('contextmenu',event=>{
   const tree=event.target.closest?.('#objects');
@@ -573,6 +681,7 @@ function shortcuts(event){
  if(event.altKey&&event.shiftKey&&!ctrl&&key==='n'){event.preventDefault();if(hasSelection())createEmptyChild();return}
  if(ctrl&&!event.shiftKey&&key==='a'){event.preventDefault();selectAll();return}
  if(ctrl&&event.shiftKey&&key==='a'){event.preventDefault();if(hasSelection())openComponentBrowser();return}
+ if(ctrl&&key==='f'&&(event.shiftKey||event.altKey)){event.preventDefault();if(hasSelection())(event.altKey?moveToView:alignWithView)();return}
  if(ctrl&&!event.shiftKey&&key==='b'){event.preventDefault();if(editing())byId('exportGame')?.click();return}
 }
 
@@ -616,6 +725,7 @@ export function initUnityMenubar(){
  });
  document.addEventListener('keydown',keyboard,true);
  installHierarchyContextMenu();
+ installProjectContextMenu();
  installComponentMenus();
  document.addEventListener('keydown',shortcuts);
 }

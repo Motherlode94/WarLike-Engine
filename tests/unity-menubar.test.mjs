@@ -58,3 +58,12 @@ test('component ⋮ and right-click menus reuse the card actions in Unity order'
  assert.match(js,/run:\(\)=>b\.click\(\)/);
  assert.match(js,/\.inspector-component>summary \.component-menu-toggle/);
 });
+
+test('Unity GameObject view commands and Assets > Create are wired to real actions',()=>{
+ for(const entry of ['Déplacer vers la vue','Aligner avec la vue','Aligner la vue sur la sélection'])assert.ok(js.includes("'"+entry+"'"),entry);
+ assert.match(js,/key==='f'&&\(event\.shiftKey\|\|event\.altKey\)/);
+ assert.match(js,/updateAffineEditorPose3d\(o,previous,reference\)/);
+ for(const type of ['folder','scene','prefab','animationClip','material','physicMaterial','renderTexture','shaderGraph','audioMixer','spriteAtlas'])assert.ok(js.includes("projectDocument('"+type+"'"),type);
+ assert.match(js,/function installProjectContextMenu/);
+ assert.match(read('js/ui/visual-asset-packs.js'),/\['project-documents','Documents'\]/);
+});

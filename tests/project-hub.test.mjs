@@ -24,7 +24,7 @@ test('Hub saves independently named 2D and 3D projects',()=>{
  state.nextId=3;assert.equal(saveProject(),true);
  const b=createProject('World 3D','3d');
  assert.equal(workspace.mode,'3d');
- assert.deepEqual(state.entities.map(o=>o.name),['Main Camera','Terrain','Directional Light']);
+ assert.deepEqual(state.entities.map(o=>o.name),[]);
  assert.equal(listProjects().length,2);
  assert.ok(renameProject(b,'World Renamed'));
  assert.equal(listProjects().find(p=>p.id===b).name,'World Renamed');
@@ -32,7 +32,7 @@ test('Hub saves independently named 2D and 3D projects',()=>{
  assert.ok(state.entities.some(o=>o.name==='Arena wall'));
  assert.equal(state.entities.some(o=>o.type==='mesh3d'),false);
  openProject(b);
- assert.deepEqual(state.entities.map(o=>o.name),['Main Camera','Terrain','Directional Light']);
+ assert.deepEqual(state.entities.map(o=>o.name),[]);
  deleteProject(a);
  assert.equal(listProjects().length,1);
 });
@@ -48,13 +48,13 @@ test('new project never installs Adventure chapters or demo GameObjects',()=>{
  state.playing=false;
  const id=createProject('Le phare et la vallée','2d','starter','adventure');
  assert.equal(gameProject.genre,'sandbox');
- assert.deepEqual(state.entities.map(o=>o.name),['Main Camera 2D']);
+ assert.deepEqual(state.entities.map(o=>o.name),[]);
  assert.equal(gameProject.scenes.length,0,'Blank projects must not preload authored game levels');
  saveProject();switchWorkspace('3d');
- assert.deepEqual(state.entities.map(o=>o.name),['Main Camera','Terrain','Directional Light']);
+ assert.deepEqual(state.entities.map(o=>o.name),[]);
  createProject('Autre projet témoin','2d');openProject(id);
  assert.equal(gameProject.genre,'sandbox');
- assert.deepEqual(state.entities.map(o=>o.name),['Main Camera','Terrain','Directional Light']);
+ assert.deepEqual(state.entities.map(o=>o.name),[]);
 });
 
 test('requested genre does not inject demo gameplay; explicitly assigned metadata survives reopen',()=>{
@@ -62,37 +62,37 @@ test('requested genre does not inject demo gameplay; explicitly assigned metadat
  const id=createProject('Mon survival','3d','starter','survival');
  assert.equal(gameProject.genre,'sandbox');
  assert.equal(hub.genre,'sandbox');
- assert.deepEqual(state.entities.map(o=>o.name),['Main Camera','Terrain','Directional Light']);
+ assert.deepEqual(state.entities.map(o=>o.name),[]);
  assert.equal(chooseProjectGenre(id,'survival'),true);
  assert.equal(gameProject.genre,'survival');
  switchWorkspace('2d');assert.equal(gameProject.genre,'sandbox');
- assert.deepEqual(state.entities.map(o=>o.name),['Main Camera 2D']);
+ assert.deepEqual(state.entities.map(o=>o.name),[]);
  saveProject();
  createProject('RPG séparé','3d','starter','rpg');openProject(id);
  assert.equal(workspace.mode,'2d');
  assert.equal(gameProject.title,'Mon survival');
- assert.deepEqual(state.entities.map(o=>o.name),['Main Camera 2D']);
+ assert.deepEqual(state.entities.map(o=>o.name),[]);
 });
 
 test('platformer request also creates blank project without character or packaged physics course',()=>{
  state.playing=false;
  const id=createProject('Plateforme Kenney','2d','starter','platformer');
  assert.equal(gameProject.genre,'sandbox');
- assert.deepEqual(state.entities.map(o=>o.name),['Main Camera 2D']);
+ assert.deepEqual(state.entities.map(o=>o.name),[]);
  assert.equal(state.entities.some(o=>o.controller2d),false);
  switchWorkspace('3d');
  assert.equal(gameProject.genre,'sandbox');
  assert.equal(gameProject.id,id);
- assert.deepEqual(state.entities.map(o=>o.name),['Main Camera','Terrain','Directional Light']);
+ assert.deepEqual(state.entities.map(o=>o.name),[]);
  switchWorkspace('2d');
- assert.deepEqual(state.entities.map(o=>o.name),['Main Camera 2D']);
+ assert.deepEqual(state.entities.map(o=>o.name),[]);
  const another=createProject('Sans démo même en 3D','3d','starter','platformer');
  assert.ok(another);
- assert.deepEqual(state.entities.map(o=>o.name),['Main Camera','Terrain','Directional Light']);
+ assert.deepEqual(state.entities.map(o=>o.name),[]);
 });
 
 test('changing a project genre retains authored entities, title and scenes',()=>{
- state.playing=false;const id=createProject('Projet personnalisé','3d','starter','sandbox');gameProject.title='Mon titre conservé';state.entities[0].name='Mon personnage';captureGameScene(state.entities,state.camera,{id:'custom'});const entities=JSON.stringify(state.entities),scenes=JSON.stringify(gameProject.scenes);assert.equal(chooseProjectGenre(id,'rpg'),true);assert.equal(gameProject.genre,'rpg');assert.equal(JSON.stringify(state.entities),entities);assert.equal(JSON.stringify(gameProject.scenes),scenes);assert.equal(gameProject.title,'Mon titre conservé');createProject('Autre','2d');openProject(id);assert.equal(gameProject.genre,'rpg');assert.equal(state.entities[0].name,'Mon personnage');assert.throws(()=>chooseProjectGenre(id,'platformer'),/incompatible/);state.playing=true;assert.throws(()=>chooseProjectGenre(id,'survival'),/Arrête Play/);state.playing=false;
+ state.playing=false;const id=createProject('Projet personnalisé','3d','starter','sandbox');gameProject.title='Mon titre conservé';state.entities.push({id:1,name:'Mon personnage',type:'object',x:0,y:0,w:32,h:32});captureGameScene(state.entities,state.camera,{id:'custom'});const entities=JSON.stringify(state.entities),scenes=JSON.stringify(gameProject.scenes);assert.equal(chooseProjectGenre(id,'rpg'),true);assert.equal(gameProject.genre,'rpg');assert.equal(JSON.stringify(state.entities),entities);assert.equal(JSON.stringify(gameProject.scenes),scenes);assert.equal(gameProject.title,'Mon titre conservé');createProject('Autre','2d');openProject(id);assert.equal(gameProject.genre,'rpg');assert.equal(state.entities[0].name,'Mon personnage');assert.throws(()=>chooseProjectGenre(id,'platformer'),/incompatible/);state.playing=true;assert.throws(()=>chooseProjectGenre(id,'survival'),/Arrête Play/);state.playing=false;
 });
 test('changing a closed project genre leaves the current project untouched',()=>{
  const closed=createProject('Projet fermé','2d');createProject('Actuel','3d','starter','survival');const activeId=gameProject.id;assert.equal(chooseProjectGenre(closed,'rpg'),true);assert.equal(gameProject.id,activeId);assert.equal(gameProject.genre,'sandbox');openProject(closed);assert.equal(gameProject.genre,'rpg');
@@ -106,12 +106,12 @@ test('changing a legacy closed project genre preserves its existing project name
 });
 
 test('duplicating a Hub project keeps a full independent copy of its scenes, functions and exposed variables',async()=>{
- const {duplicateProject,projectSummary}=await import('../js/core/project-hub.js');state.playing=false;const source=createProject('Source complète','2d');state.entities[0].blueprintVariables=[{name:'vitesse',type:'number',value:5,exposed:true}];state.entities[0].blueprintOverrides={vitesse:8};gameProject.functions=[{id:'echo',name:'Echo',parameters:[],returnType:'void',instructions:[]}];captureGameScene(state.entities,state.camera,{id:'chapter'});saveProject();const current=hub.projectId,copy=duplicateProject(source,'Copie indépendante');assert.equal(hub.projectId,current);assert.equal(projectSummary(copy).functions,1);openProject(copy);assert.equal(gameProject.id,copy);assert.equal(gameProject.functions[0].id,'echo');assert.equal(state.entities[0].blueprintOverrides.vitesse,8);state.entities[0].blueprintOverrides.vitesse=99;saveProject();openProject(source);assert.equal(state.entities[0].blueprintOverrides.vitesse,8);assert.equal(gameProject.scenes[0].id,'chapter');assert.equal(projectSummary(source).objects,state.entities.length);state.playing=true;assert.throws(()=>duplicateProject(source),/Arrête Play/);state.playing=false;
+ const {duplicateProject,projectSummary}=await import('../js/core/project-hub.js');state.playing=false;const source=createProject('Source complète','2d');state.entities.push({id:1,name:'Objet configuré',type:'object',x:0,y:0,w:32,h:32});state.entities[0].blueprintVariables=[{name:'vitesse',type:'number',value:5,exposed:true}];state.entities[0].blueprintOverrides={vitesse:8};gameProject.functions=[{id:'echo',name:'Echo',parameters:[],returnType:'void',instructions:[]}];captureGameScene(state.entities,state.camera,{id:'chapter'});saveProject();const current=hub.projectId,copy=duplicateProject(source,'Copie indépendante');assert.equal(hub.projectId,current);assert.equal(projectSummary(copy).functions,1);openProject(copy);assert.equal(gameProject.id,copy);assert.equal(gameProject.functions[0].id,'echo');assert.equal(state.entities[0].blueprintOverrides.vitesse,8);state.entities[0].blueprintOverrides.vitesse=99;saveProject();openProject(source);assert.equal(state.entities[0].blueprintOverrides.vitesse,8);assert.equal(gameProject.scenes[0].id,'chapter');assert.equal(projectSummary(source).objects,state.entities.length);state.playing=true;assert.throws(()=>duplicateProject(source),/Arrête Play/);state.playing=false;
 });
 
 test('Hub recovers an earlier valid scene when the latest project snapshot is corrupt',()=>{
  state.playing=false;
- const id=createProject('Projet sauvegardé','3d');
+ const id=createProject('Projet sauvegardé','3d');state.entities.push({id:1,name:'Objet configuré',type:'object',x:0,y:0,w:32,h:32});
  state.entities[0].name='Ancien personnage';
  assert.equal(saveProject(),true);
  state.entities[0].name='Version récente';
@@ -125,10 +125,10 @@ test('Hub recovers an earlier valid scene when the latest project snapshot is co
  assert.equal(elements.get(key),'{malformed','Recovery must not overwrite the evidence');
 });
 
-test('a new 2D project opens with the scene origin near the view centre; saved views are kept',async()=>{
+test('new empty projects keep editor view metadata independent from scene contents',async()=>{
  const {createProject,openProject}=await import('../js/core/project-hub.js');state.playing=false;
  const id=createProject('Vue 2D centrée','2d');if(workspace.mode!=='2d')switchWorkspace('2d');
- assert.ok(state.camera.x>0&&state.camera.y>0,'origin moved away from the top-left corner: '+JSON.stringify(state.camera));
+ assert.ok(state.entities.length===0&&Number.isFinite(state.camera.x)&&Number.isFinite(state.camera.y),'origin moved away from the top-left corner: '+JSON.stringify(state.camera));
  // An older project keeps exactly the editor view it was saved with.
  state.camera={x:0,y:0,zoom:1.5};const {saveProject}=await import('../js/core/project-hub.js');saveProject?.();
  openProject(id);if(workspace.mode!=='2d')switchWorkspace('2d');

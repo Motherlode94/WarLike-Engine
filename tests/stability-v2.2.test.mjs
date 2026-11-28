@@ -1,3 +1,4 @@
+import {defaultVehicleController} from '../js/core/vehicle-controller.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {state} from '../js/core/state.js';
@@ -13,7 +14,7 @@ const boot=(entities)=>{state.playing=true;state.entities=entities;state.keys=ne
 const shutdown=()=>{state.playing=false;state.keys.clear();resetHousing();resetDriving();resetElements();resetRpg()};
 
 test('house can be entered and exited without trapping the player',()=>{
- const p=actor(240,224),home=object(2,'city-house',200,100);home.w=128;home.h=112;boot([p,home]);
+ const p=actor(240,224),home=object(2,'city-house',200,100);home.houseDoorOpen=false;home.houseDoorProgress=0;home.w=128;home.h=112;boot([p,home]);
  state.keys.add('e');updateHousing(.016,p);
  assert.equal(housing.inside,home.id);assert.equal(p._hiddenInHouse,true);
  state.keys.delete('e');updateHousing(1,p);
@@ -42,7 +43,7 @@ test('a lever can be activated repeatedly without being consumed',()=>{
 });
 
 test('vehicle entry is blocked during house transition',()=>{
- const p=actor(100,100),jeep=object(2,'jeep',110,100);jeep.w=110;jeep.h=66;boot([p,jeep]);
+ const p=actor(100,100),jeep=object(2,'jeep',110,100);jeep.vehicleController=defaultVehicleController();jeep.w=110;jeep.h=66;boot([p,jeep]);
  housing.transition=.4;state.keys.add('e');updateVehicles(.016,p);
  assert.equal(driving.transition,null);
  housing.transition=0;state.keys.delete('e');updateVehicles(.016,p);

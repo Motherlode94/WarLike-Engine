@@ -43,10 +43,11 @@ import {defaultCollider2d,solidCollider2d} from './physics-2d.js';
 import {record,renderHistory} from './history.js';
 import {setCamera} from './camera.js';
 export function addEntity(type='object'){if(state.playing)return;const id=state.nextId++;state.entities.push({id,name:(type==='player'?'Player ':type==='character'?'Character ':'Object ')+id,type,x:80+id*20,y:80+id*15,w:type==='character'?64:type==='player'?38:64,h:type==='character'?96:type==='player'?38:64,color:type==='player'?'#41cdb5':'#8195ef',...(type==='character'?{skin:'scout',animation:'idle'}:{})});state.selected=[id];record('Créer '+type);notify()}
-export function addPrefab(assetId){
+export function addPrefab(assetId,{position=null}={}){
  if(state.playing)return;const asset=getAsset(assetId);if(!asset)return;
  const id=state.nextId++,item={id,name:asset.name+' '+id,type:'prefab',assetId:asset.id,x:120+(id%10)*25,y:100+(id%7)*25,w:asset.width,h:asset.height,color:'#6f9eaf',animation:asset.kind==='effect'?'loop':'idle',animationSpeed:1,animationPreview:false,animationAuto:false};
  if(solidCollider2d(item))item.collider2d=defaultCollider2d();
+ if(position&&Number.isFinite(position.x)&&Number.isFinite(position.y)){item.x=Math.round(position.x-item.w/2);item.y=Math.round(position.y-item.h/2)}
  state.entities.push(item);state.selected=[id];record('Ajouter '+asset.name);notify();
 }
 export function addLight(type='point'){

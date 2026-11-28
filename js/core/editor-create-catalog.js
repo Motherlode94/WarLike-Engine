@@ -20,6 +20,8 @@ export const sceneCreateItems=[
  {group:'Physique',items:[['rigidbody-cube','Cube + Rigidbody'],['trigger','Zone Trigger']]},
  {group:'Outils',items:[['blueprint','Ouvrir WarNode / Blueprint']]}
 ];
+// Default names for new objects, as Unity names them (existing objects untouched).
+const displayNames={cube:'Cube',sphere:'Sphere',cylinder:'Cylinder',cone:'Cone',ramp:'Ramp','ui-panel':'Panel','ui-text':'Text','ui-button':'Button',trigger:'Trigger'};
 const primitiveIds={cube:'primitive-cube',sphere:'primitive-sphere',cylinder:'primitive-cylinder',cone:'primitive-cone',plane:'primitive-platform',ramp:'primitive-ramp'};
 export function createSceneItem(kind,{openBlueprint=()=>{}}={}){
  if(kind==='blueprint'){openBlueprint();return true;}
@@ -31,7 +33,7 @@ export function createSceneItem(kind,{openBlueprint=()=>{}}={}){
  if(primitiveIds[kind]){
   o=prefab3d(primitiveIds[kind],id,120+(id%10)*25,120+(id%7)*25);
   if(!o){state.nextId--;return false;}
-  Object.assign(o,{name:kind==='plane'?'Sol '+id:kind+' '+id,w:kind==='plane'?640:64,h:kind==='plane'?16:64,depth3d:kind==='plane'?640:64,collision3d:true,solid3d:true});
+  Object.assign(o,{name:kind==='plane'?'Sol '+id:(displayNames[kind]||kind)+' '+id,w:kind==='plane'?640:64,h:kind==='plane'?16:64,depth3d:kind==='plane'?640:64,collision3d:true,solid3d:true});
  }else{
   o={id,name:kind+' '+id,type:'object',x:120+(id%10)*25,y:120+(id%7)*25,w:64,h:64,depth3d:64,elevation3d:0,color:'#8195ef',visible:true};
   if(kind==='tilemap-2d'){const tilemap2d=defaultTilemap2d();Object.assign(o,{name:'Tilemap 2D '+id,type:'tilemap',x:0,y:0,w:tilemap2d.columns*tilemap2d.tileSize,h:tilemap2d.rows*tilemap2d.tileSize,solid2d:false,collision3d:false,tilemap2d})}
@@ -52,7 +54,7 @@ export function createSceneItem(kind,{openBlueprint=()=>{}}={}){
   if(['ui-panel','ui-text','ui-button'].includes(kind)){
    const parent=state.entities.find(e=>state.selected.includes(e.id)&&e.uiCanvas)||state.entities.find(e=>e.uiCanvas);
    if(!parent){state.nextId--;return false;} // Explicit prerequisite, no fake unattached UI
-   Object.assign(o,{name:kind.replace('ui-','')+' '+id,parentId:parent.id,uiRect:defaultUiRect(),uiElement:{...defaultUiElement(),kind:kind.slice(3),text:kind==='ui-button'?'Button':kind==='ui-text'?'Text':'',color:kind==='ui-panel'?'#283e50':'#ffffff'},visible:false,collision3d:false});
+   Object.assign(o,{name:displayNames[kind]+' '+id,parentId:parent.id,uiRect:defaultUiRect(),uiElement:{...defaultUiElement(),kind:kind.slice(3),text:kind==='ui-button'?'Button':kind==='ui-text'?'Text':'',color:kind==='ui-panel'?'#283e50':'#ffffff'},visible:false,collision3d:false});
   }
  }
  if(kind==='rigidbody-cube'){

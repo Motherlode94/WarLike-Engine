@@ -1,0 +1,597 @@
+// Unity-style menu bar: File, Edit, Assets, GameObject, Component, Game, Tools,
+// Window, Help. Presentation layer only: every entry runs an existing editor
+// command (or clicks the original control, kept hidden so its listeners and
+// IDs survive). Entries whose command is unavailable are shown disabled.
+import {state,notify} from '../core/state.js';
+import {record} from '../core/history.js';
+import {workspace} from '../core/workspaces.js';
+import {reparentSelected,deleteSelected} from '../core/scene.js';
+import {createSceneItem} from '../core/editor-create-catalog.js';
+import {componentChoices,addObjectComponent,hasObjectComponent} from '../core/component-definitions.js';
+import {componentMenuPath} from './component-menu-tree.js';
+import {unityComponentCategory,unityComponentCategories,openComponentBrowser} from './component-browser.js';
+import {frameEditorSelection} from './desktop-interactions.js';
+import {copySelectedObjects,pasteObjectsFromClipboard} from './clipboard-controls.js';
+
+const MENU_ORDER=['Fichier','Édition','Assets','GameObject','Component','Game','Outils','Window','Aide'];
+const byId=id=>document.getElementById(id);
+const legacy=selector=>{
+ if(!selector)return null;
+ if(selector.startsWith('#'))return byId(selector.slice(1));
+ return document.querySelector(selector);
+};
+const usable=node=>!!node&&!node.disabled;
+const selection=()=>state.entities.filter(o=>state.selected.includes(o.id));
+const hasSelection=()=>!state.playing&&state.selected.length>0;
+const editing=()=>!state.playing;
+
+// ---- item builders -------------------------------------------------------
+const sep={separator:true};
+const proxy=(label,selector,extra={})=>({label,claims:[selector],exists:()=>!!legacy(selector),enabled:()=>usable(legacy(selector)),run:()=>legacy(selector)?.click(),...extra});
+const action=(label,run,enabled=()=>true,extra={})=>({label,run,enabled,...extra});
+const studio=(label,name,extra={})=>proxy(label,'[data-studio-action="'+name+'"]',extra);
+const sub=(label,items,extra={})=>({label,items,...extra});
+const link=(label,selector)=>({label,claims:[selector],link:selector});
+
+function create(kind,{mode}={}){
+ return action(null,()=>{if(!createSceneItem(kind,{openBlueprint:()=>byId('openBlueprint')?.click()}))notice('Création impossible ici : '+kind)},()=>editing()&&(!mode||workspace.mode===mode));
+}
+const createItem=(label,kind,mode)=>({...create(kind,{mode}),label,hint:mode&&workspace.mode!==mode?'Projet '+mode.toUpperCase():''});
+
+// Create an empty GameObject that carries one registered component (Unity's
+// GameObject > Effects / Audio / Video entries). Hidden when the component is
+// not part of this build, so the menu never promises a missing feature.
+function componentObject(label,componentId,name){
+ const available=()=>componentChoices(workspace.mode).some(d=>d.id===componentId);
+ return {label,visible:available,enabled:()=>editing()&&available(),run:()=>{
+  const id=state.nextId++;
+  const o={id,name:(name||label)+' '+id,type:'object',x:120+(id%10)*25,y:120+(id%7)*25,w:64,h:64,depth3d:64,elevation3d:0,color:'#8195ef',visible:true,collision3d:false,solid2d:false};
+  if(!addObjectComponent(o,componentId,workspace.mode)){state.nextId--;return notice('Composant indisponible : '+label)}
+  state.entities.push(o);state.selected=[id];record('Créer '+o.name);notify();
+ }};
+}
+
+function createEmptyChild(){
+ const parent=selection()[0];
+ if(!createSceneItem('empty'))return;
+ const child=state.entities.at(-1);
+ if(parent&&child){try{reparentSelected(child.id,parent.id);state.selected=[child.id];notify()}catch(error){notice(error.message)}}
+}
+function makeParent(){
+ const [parent,...children]=selection();
+ if(!parent||!children.length)return;
+ try{for(const child of children)reparentSelected(child.id,parent.id);state.selected=[parent.id];notify()}catch(error){notice(error.message)}
+}
+function clearParent(){
+ try{for(const object of selection())if(object.parentId!=null)reparentSelected(object.id,null);notify()}catch(error){notice(error.message)}
+}
+const canClearParent=()=>hasSelection()&&selection().some(o=>o.parentId!=null);
+function selectAll(){if(state.playing)return;state.selected=state.entities.map(o=>o.id);notify()}
+function deselectAll(){state.selected=[];notify()}
+function renameSelected(){
+ const field=document.querySelector('.inspector-object-name');
+ if(field){field.focus();field.select?.()}
+}
+function focusPanel(id,selector){
+ const panel=byId(id);if(!panel)return;
+ panel.scrollIntoView({block:'nearest'});
+ (panel.querySelector(selector||'button,[tabindex="0"],input')||panel).focus?.({preventScroll:true});
+}
+function notice(message){
+ try{import('./workspace.js').then(m=>m.log?.(message))}catch{}
+ console.warn('[WarLike menu]',message);
+}
+
+// ---- Component menu: registry-driven, grouped like Unity -----------------
+function componentMenuItems(){
+ const options=componentChoices(workspace.mode);
+ const pathOf=option=>componentMenuPath(option,unityComponentCategory(option));
+ const target=()=>selection()[0];
+ const leaf=option=>({
+  label:option.name,
+  title:option.description,
+  checked:()=>!!target()&&!option.multiple&&hasObjectComponent(target(),option.id),
+  enabled:()=>hasSelection()&&state.selected.length===1&&(option.multiple||!hasObjectComponent(target(),option.id)),
+  run:()=>{const owner=target();if(owner&&addObjectComponent(owner,option.id,workspace.mode)){record('Ajouter '+option.name);notify()}}
+ });
+ const items=[action('Ajouter un composant…',()=>openComponentBrowser(),()=>hasSelection()&&!!document.querySelector('#objectComponentBrowser>summary'),{key:'Ctrl+Shift+A'}),sep];
+ for(const category of unityComponentCategories(options)){
+  const matches=options.filter(o=>pathOf(o)[0]===category);
+  const groups=[...new Set(matches.map(o=>pathOf(o)[1]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'en'));
+  const children=[
+   ...groups.map(group=>sub(group,matches.filter(o=>pathOf(o)[1]===group).sort((a,b)=>a.name.localeCompare(b.name,'fr')).map(leaf))),
+   ...matches.filter(o=>!pathOf(o)[1]).sort((a,b)=>a.name.localeCompare(b.name,'fr')).map(leaf)
+  ];
+  if(children.length)items.push(sub(category,children));
+ }
+ return items;
+}
+
+// ---- Menu specification --------------------------------------------------
+function menuSpec(){
+ const is3d=()=>workspace.mode==='3d',is2d=()=>workspace.mode==='2d';
+ return {
+  'Fichier':[
+   studio('Nouvelle scène','new',{key:'Ctrl+N'}),
+   studio('Ouvrir une scène…','open'),
+   studio('Récupérer la scène précédente','recoverBackup'),
+   sep,
+   proxy('Enregistrer le projet','#hubSave',{key:'Ctrl+S'}),
+   proxy('Enregistrer la scène sous… (.json)','#save',{key:'Ctrl+Shift+S'}),
+   proxy('Sauvegarde Cloud','#cloudConnect'),
+   sep,
+   sub('Importer',[
+    proxy('Scène WarLike (.json)…','#load'),
+    proxy('Scène Godot (.tscn / .gd)…','#godotSceneImport'),
+    proxy('Unity Package (.unitypackage)…','#unityPackageImport'),
+    proxy('Terrain Gaia (.json)…','#gaiaLoad'),
+    proxy('Panorama HDR (.hdr)…','#render3dHdriFile',{visible:is3d})
+   ]),
+   sep,
+   proxy('Build · Exporter le jeu Web…','#exportGame',{key:'Ctrl+B'}),
+   sep,
+   proxy('Retour au Hub','#hubOpen')
+  ],
+  'Édition':[
+   proxy('Annuler','#undo',{key:'Ctrl+Z',claims:['#undo','[data-studio-action="undo"]']}),
+   proxy('Rétablir','#redo',{key:'Ctrl+Y',claims:['#redo','[data-studio-action="redo"]']}),
+   sep,
+   action('Couper',()=>cutSelected(),hasSelection,{key:'Ctrl+X'}),
+   action('Copier',copySelectedObjects,hasSelection,{key:'Ctrl+C'}),
+   action('Coller',pasteObjectsFromClipboard,editing,{key:'Ctrl+V'}),
+   studio('Dupliquer','duplicate',{key:'Ctrl+D',enabled:hasSelection}),
+   action('Renommer',renameSelected,()=>hasSelection()&&state.selected.length===1,{key:'F2'}),
+   studio('Supprimer','delete',{key:'Suppr',enabled:hasSelection}),
+   sep,
+   action('Cadrer la sélection',frameEditorSelection,hasSelection,{key:'F'}),
+   action('Tout sélectionner',selectAll,()=>editing()&&state.entities.length>0,{key:'Ctrl+A'}),
+   action('Désélectionner tout',deselectAll,()=>state.selected.length>0),
+   sep,
+   proxy('Play','#play',{key:'Ctrl+P',checked:()=>state.playing}),
+   proxy('Pause','#editorPause'),
+   proxy('Step','#editorStep'),
+   sep,
+   action('Préférences…',()=>{const a=byId('editorAppearance');if(a){a.open=true;a.querySelector('summary')?.focus()}},()=>!!byId('editorAppearance'))
+  ],
+  'Assets':[
+   sub('Créer',[
+    proxy('Asset du projet…','#warlikeProjectCreateTrigger'),
+    proxy('Blueprint','#openBlueprint'),
+    proxy('Script','#openScriptStudio')
+   ]),
+   studio('Afficher la bibliothèque d’assets','project'),
+   sep,
+   sub('Importer un package',[
+    proxy('Unity Package (.unitypackage)…','#unityPackageImport'),
+    proxy('Packs 2D','[data-warlike-open-pack="2d"]'),
+    proxy('Packs 3D','[data-warlike-open-pack="3d"]')
+   ]),
+   proxy('Sons de jeu','#openGameSounds'),
+   proxy('Crédits et sources','#warlikeOpenExternalAssets'),
+   sep,
+   link('WarLike Asset Store','a[href*="asset-store"]'),
+   link('WarLike Library','a[href*="library"]'),
+   proxy('Communauté · Plugins','#warlikeOpenCommunity'),
+   proxy('Blueprints · Construire un jeu','#warlikeOpenBlueprintBuilders')
+  ],
+  'GameObject':[
+   {...createItem('Créer un objet vide','empty'),key:'Ctrl+Shift+N',claims:['[data-studio-action="object"]','#quickCreateObject']},
+   action('Créer un objet vide enfant',createEmptyChild,hasSelection,{key:'Alt+Shift+N'}),
+   {...createItem('Personnage','character'),claims:['[data-studio-action="character"]','#quickCreateCharacter']},
+   studio('Hotspot interactif','hotspot',{enabled:editing}),
+   sep,
+   sub('3D Object',[
+    createItem('Cube','cube','3d'),createItem('Sphère','sphere','3d'),createItem('Cylindre','cylinder','3d'),
+    createItem('Cône','cone','3d'),createItem('Plan / Sol','plane','3d'),createItem('Rampe','ramp','3d'),
+    sep,createItem('Cube + Rigidbody','rigidbody-cube','3d'),createItem('Zone Trigger','trigger')
+   ]),
+   sub('2D Object',[
+    createItem('Sprite','sprite-2d','2d'),createItem('Plateforme solide','platform-2d','2d'),
+    createItem('Zone Trigger 2D','trigger-2d','2d'),createItem('Corps physique 2D','physics-2d','2d'),
+    sep,createItem('Tilemap','tilemap-2d','2d')
+   ]),
+   sub('Effects',[
+    componentObject('Particle System','fxEmitter','Particle System'),
+    componentObject('Trail','trailRenderer','Trail'),
+    componentObject('Line','lineRenderer','Line'),
+    componentObject('Particle System Force Field','particleSystemForceField','Force Field')
+   ]),
+   sub('Light',[
+    {...createItem('Point Light','point-light'),claims:['#newPointLight']},
+    {...createItem('Spot Light','spot-light'),claims:['#newSpotLight']}
+   ]),
+   sub('Audio',[
+    {...createItem('Audio Source','audio-source'),claims:['#newAudioSource']},
+    componentObject('Audio Reverb Zone','audioReverbZone','Audio Reverb Zone')
+   ]),
+   sub('Video',[componentObject('Video Player','videoPlayer','Video Player')]),
+   sub('UI',[
+    createItem('Canvas','canvas'),
+    sep,
+    {...createItem('Panel','ui-panel'),enabled:()=>editing()&&state.entities.some(e=>e.uiCanvas),hint:''},
+    {...createItem('Text','ui-text'),enabled:()=>editing()&&state.entities.some(e=>e.uiCanvas)},
+    {...createItem('Button','ui-button'),enabled:()=>editing()&&state.entities.some(e=>e.uiCanvas)}
+   ]),
+   sub('Caméra',[
+    createItem('Main Camera','main-camera','3d'),
+    createItem('Main Camera 2D','camera-2d','2d'),
+    createItem('Rig de caméra (joueur)','camera')
+   ]),
+   sep,
+   action('Rendre parent',makeParent,()=>hasSelection()&&state.selected.length>1),
+   action('Retirer le parent',clearParent,canClearParent),
+   sep,
+   action('Cadrer la sélection',frameEditorSelection,hasSelection,{key:'F'})
+  ],
+  'Component':componentMenuItems(),
+  'Game':[
+   proxy('Play / Stop','#play',{key:'Ctrl+P',checked:()=>state.playing,claims:['#play','[data-studio-action="play"]']}),
+   proxy('Pause','#editorPause'),
+   proxy('Step','#editorStep'),
+   sep,
+   proxy('Vue Jeu','#gameTab'),
+   proxy('Multijoueur local · Coop privée','#openLanPanel'),
+   sep,
+   proxy('Exporter le jeu Web…','#exportGame')
+  ],
+  'Outils':[
+   proxy('WarNode · Visual Scripting','#openWarNode'),
+   proxy('Blueprint','#openBlueprint',{claims:['#openBlueprint','#menuOpenBlueprint']}),
+   proxy('Script Studio','#openScriptStudio'),
+   proxy('Animation Studio','#openAnimationStudio'),
+   proxy('C# Runtime (.NET 8)','#openCsharpRuntime'),
+   sep,
+   proxy('MCP','#openMcpBridge'),
+   proxy('Gaia Terrain','#gaiaLoad'),
+   action('Bibliothèque d’outils',()=>{const l=byId('warlikeToolLibrary');if(l){l.open=true;l.scrollIntoView({block:'nearest'})}},()=>!!byId('warlikeToolLibrary'))
+  ],
+  'Window':[
+   sub('General',[
+    proxy('Scene','#sceneTab',{claims:['#sceneTab','[data-studio-action="scene"]']}),
+    proxy('Game','#gameTab'),
+    action('Hierarchy',()=>focusPanel('hierarchyPanel','#objects [data-object-id],#objects button'),()=>!!byId('hierarchyPanel')),
+    action('Inspector',()=>focusPanel('inspectorPanel'),()=>!!byId('inspectorPanel')),
+    proxy('Project','#projectTab'),
+    proxy('Console','#consoleTab',{claims:['#consoleTab','[data-studio-action="console"]']})
+   ]),
+   sub('Animation',[
+    proxy('Animation Studio','#openAnimationStudio'),
+    proxy('Animation','#animationDockTab'),
+    proxy('SpriteFrames','#spriteFramesTab'),
+    proxy('TileSet','#tileSetTab'),
+    proxy('TileMap','#tileMapTab')
+   ]),
+   sub('Scene View',[
+    proxy('Gizmos','#sceneGizmosToggle',{checked:()=>byId('sceneGizmosToggle')?.getAttribute('aria-pressed')==='true'}),
+    byId('sceneGridToggle')?proxy('Grille','#sceneGridToggle',{checked:()=>byId('sceneGridToggle')?.getAttribute('aria-pressed')==='true',claims:['#sceneGridToggle','[data-studio-action="grid"]']}):studio('Grille','grid'),
+    studio('Recentrer la caméra','frame')
+   ]),
+   sub('Dispositions',[
+    proxy('Défaut (Unity)','[data-warlike-layout="default"]'),
+    proxy('Grande scène','[data-warlike-layout="scene"]'),
+    proxy('Inspection','[data-warlike-layout="inspector"]'),
+    proxy('Bibliothèque','[data-warlike-layout="assets"]'),
+    sep,
+    proxy('Enregistrer ma disposition','#layoutSaveCustom'),
+    proxy('Charger ma disposition','#layoutLoadCustom'),
+    proxy('Maximiser / restaurer la scène','#layoutMaximizeScene'),
+    sep,
+    studio('Réinitialiser la disposition','resetLayout')
+   ]),
+   sep,
+   proxy('C# Runtime (.NET 8)','#openCsharpRuntime'),
+   proxy('Script Studio','#openScriptStudio')
+  ],
+  'Aide':[
+   link('Documentation','a[href^="./docs"]'),
+   studio('Raccourcis clavier','shortcuts',{key:'?'}),
+   sep,
+   link('Diagnostic WebGPU / WGSL','a[href*="webgpu"]'),
+   link('Code source sur GitHub','a[href*="github.com"]')
+  ]
+ };
+}
+
+// Original entries whose command the Unity layout already offers elsewhere.
+const LEGACY_CLAIMS={
+ 'Fichier':['[data-studio-action="save"]','[data-studio-action="cloud"]'],
+ 'Édition':['[data-clipboard-action]'],
+ 'Assets':['[data-studio-action="hotspot"]','[data-studio-action="character"]','[data-studio-action="object"]'],
+ 'GameObject':['[data-studio-action]','#studioQuickCreate *'],
+ 'Component':['#menuAddComponent','#menuOpenBlueprint']
+};
+
+// ---- Rendering -----------------------------------------------------------
+const evalFn=(value,fallback)=>typeof value==='function'?value():value??fallback;
+const claimed=items=>items.flatMap(item=>[...(item.claims||[]),...(item.items?claimed(item.items):[])]);
+
+// Controls added to the original dropdown by other modules or plugins and not
+// covered by the specification stay reachable at the end of their menu.
+function unclaimedLegacy(host,items){
+ const old=host.querySelector(':scope>.unity-menu-legacy');if(!old)return [];
+ const selectors=[...claimed(items),...(LEGACY_CLAIMS[hostLabel(host)]||[])];
+ const isClaimed=node=>selectors.some(selector=>{try{return node.matches(selector)}catch{return false}});
+ return [...old.querySelectorAll('button,a[href]')].filter(node=>!isClaimed(node)&&!node.closest('#studioQuickCreate,.studio-layout-presets')&&node.textContent.trim()).map(node=>{
+  const label=node.textContent.replace(/[↗⬡◇⌘▦]/g,'').replace(/\s+/g,' ').trim();
+  return node.tagName==='A'?{label,linkNode:node}:{label,enabled:()=>usable(node),run:()=>node.click()};
+ });
+}
+
+let openSub=null;
+function renderItems(panel,items){
+ panel.replaceChildren();
+ let last=null;
+ for(const item of items){
+  if(item.separator){if(last&&!last.separator){const hr=document.createElement('div');hr.className='unity-menu-separator';hr.setAttribute('role','separator');panel.append(hr);last=item}continue}
+  if(item.visible&&!item.visible())continue;
+  if(item.exists&&!item.exists())continue;
+  if(item.items&&!item.items.some(child=>!child.separator&&(!child.visible||child.visible())&&(!child.exists||child.exists())))continue;
+  const linkNode=item.linkNode||(item.link?legacy(item.link):null);
+  if(item.link&&!linkNode)continue;
+  // Rows are plain elements (not <button>/<a>/<span>) so the editor's many
+  // global button, link and text themes cannot restyle the menu.
+  const row=document.createElement('div');
+  row.className='unity-menu-item';row.setAttribute('role','menuitem');row.tabIndex=-1;
+  if(linkNode)row.dataset.href=linkNode.href;
+  const check=document.createElement('unity-menu-part');check.className='unity-menu-check';check.textContent=evalFn(item.checked,false)?'✓':'';
+  const text=document.createElement('unity-menu-part');text.className='unity-menu-label';text.textContent=item.label;
+  const key=document.createElement('unity-menu-part');key.className='unity-menu-key';key.textContent=item.items?'':item.key||evalFn(item.hint,'')||'';
+  row.append(check,text,key);
+  if(item.title)row.title=item.title;
+  if(linkNode&&item.link)row.append(Object.assign(document.createElement('unity-menu-part'),{className:'unity-menu-external',textContent:'↗'}));
+  if(item.items){
+   row.classList.add('has-submenu');row.setAttribute('aria-haspopup','menu');row.setAttribute('aria-expanded','false');
+   const arrow=document.createElement('unity-menu-part');arrow.className='unity-menu-arrow';arrow.setAttribute('aria-hidden','true');row.append(arrow);
+   const wrap=document.createElement('div');wrap.className='unity-menu-branch';
+   const child=document.createElement('div');child.className='unity-menu unity-submenu';child.setAttribute('role','menu');child.setAttribute('aria-label',item.label);
+   renderItems(child,item.items);
+   wrap.append(row,child);panel.append(wrap);last=item;
+   row.addEventListener('pointerenter',()=>showSub(wrap));
+   row.addEventListener('click',event=>{event.preventDefault();showSub(wrap,true)});
+   continue;
+  }
+  const enabled=linkNode?true:evalFn(item.enabled,true);
+  if(!enabled){row.setAttribute('aria-disabled','true');row.classList.add('is-disabled')}
+  row.addEventListener('pointerenter',()=>{hideSubsIn(panel);row.focus({preventScroll:true})});
+  row.addEventListener('click',event=>{
+   if(row.getAttribute('aria-disabled')==='true'){event.preventDefault();return}
+   closeAll();
+   if(linkNode){window.open(linkNode.href,'_blank','noopener,noreferrer');return}
+   try{item.run?.()}catch(error){console.error('[WarLike menu]',item.label,error);notice('Erreur menu '+item.label+' : '+error.message)}
+  });
+  panel.append(row);last=item;
+ }
+ while(panel.lastElementChild?.classList.contains('unity-menu-separator'))panel.lastElementChild.remove();
+}
+function hideSubsIn(panel){
+ for(const branch of panel.querySelectorAll(':scope>.unity-menu-branch.is-open')){branch.classList.remove('is-open');branch.firstElementChild.setAttribute('aria-expanded','false');hideSubsIn(branch.lastElementChild)}
+}
+function showSub(branch,focusFirst=false){
+ const panel=branch.parentElement;hideSubsIn(panel);
+ branch.classList.add('is-open');branch.firstElementChild.setAttribute('aria-expanded','true');
+ const child=branch.lastElementChild;child.classList.remove('flip-left');child.style.top='';
+ const r=child.getBoundingClientRect();
+ if(r.right>innerWidth-4)child.classList.add('flip-left');
+ if(r.bottom>innerHeight-4)child.style.top=Math.max(-branch.offsetTop,innerHeight-4-r.bottom)+'px';
+ if(focusFirst)child.querySelector('.unity-menu-item')?.focus({preventScroll:true});
+ openSub=branch;
+}
+function closeAll(){for(const d of hosts())d.open=false;closeContextMenu()}
+const hosts=()=>[...document.querySelectorAll('#studioMenus>details.unity-menu-host,details.unity-hierarchy-create.unity-menu-host')];
+const barHosts=()=>[...document.querySelectorAll('#studioMenus>details.unity-menu-host')];
+const hostLabel=host=>host.dataset.unityMenu||host.querySelector(':scope>summary')?.textContent.trim();
+
+function renderHost(host){
+ const label=hostLabel(host);
+ const spec=menuSpec()[label];if(!spec)return;
+ let panel=host.querySelector(':scope>.unity-menu');
+ if(!panel){panel=document.createElement('div');panel.className='unity-menu unity-menu-root';panel.setAttribute('role','menu');panel.setAttribute('aria-label',label);host.append(panel)}
+ const extra=unclaimedLegacy(host,spec);
+ renderItems(panel,extra.length?[...spec,sep,...extra]:spec);
+ // Panels inside scrolling docks (Hierarchy "+") would be clipped: pin them to
+ // the viewport under their button instead.
+ if(!host.closest('#studioMenus')){
+  const zoom=Number.parseFloat(getComputedStyle(document.body).zoom)||1,r=host.querySelector(':scope>summary').getBoundingClientRect();
+  Object.assign(panel.style,{position:'fixed',left:r.left/zoom+'px',top:r.bottom/zoom+'px'});
+ }
+}
+
+function adopt(host){
+ if(host.classList.contains('unity-menu-host'))return;
+ const label=host.querySelector(':scope>summary')?.textContent.trim();
+ if(!MENU_ORDER.includes(label))return;
+ host.classList.add('unity-menu-host');
+ for(const node of host.querySelectorAll(':scope>.studio-dropdown,:scope>.studio-more-popover'))node.classList.add('unity-menu-legacy');
+}
+
+
+// ---- Context menus (Unity Hierarchy right-click) --------------------------
+let contextHost=null;
+export function closeContextMenu(){if(contextHost){contextHost.remove();contextHost=null}}
+export function openUnityContextMenu(x,y,items,label='Menu contextuel'){
+ closeContextMenu();
+ contextHost=document.createElement('div');contextHost.className='unity-menu-scope unity-context-host';
+ const panel=document.createElement('div');panel.className='unity-menu unity-menu-root';panel.setAttribute('role','menu');panel.setAttribute('aria-label',label);
+ contextHost.append(panel);document.body.append(contextHost);
+ renderItems(panel,items);
+ const zoom=Number.parseFloat(getComputedStyle(document.body).zoom)||1,r=panel.getBoundingClientRect();
+ const left=Math.max(4,Math.min(x,innerWidth-r.width-4)),top=Math.max(4,Math.min(y,innerHeight-r.height-4));
+ Object.assign(panel.style,{position:'fixed',left:left/zoom+'px',top:top/zoom+'px'});
+ panel.querySelector('.unity-menu-item:not(.is-disabled)')?.focus({preventScroll:true});
+ return panel;
+}
+async function cutSelected(){if(!hasSelection())return;await copySelectedObjects();deleteSelected()}
+async function pasteAsChild(){
+ const parent=selection()[0];if(!parent)return;
+ await pasteObjectsFromClipboard();
+ const pasted=state.entities.filter(o=>state.selected.includes(o.id)&&o.id!==parent.id);
+ try{for(const o of pasted)if(o.parentId==null||!pasted.some(p=>p.id===o.parentId))reparentSelected(o.id,parent.id);notify()}catch(error){notice(error.message)}
+}
+function selectChildren(){
+ const ids=new Set(state.selected);let grew=true;
+ while(grew){grew=false;for(const o of state.entities)if(o.parentId!=null&&ids.has(o.parentId)&&!ids.has(o.id)){ids.add(o.id);grew=true}}
+ state.selected=state.entities.filter(o=>ids.has(o.id)).map(o=>o.id);notify();
+}
+const hasChildren=()=>hasSelection()&&state.entities.some(o=>o.parentId!=null&&state.selected.includes(o.parentId));
+function hierarchyContextItems(){
+ const create=menuSpec().GameObject;
+ const pickCreate=labels=>labels.map(l=>create.find(i=>i.label===l)).filter(Boolean);
+ return [
+  action('Couper',cutSelected,hasSelection,{key:'Ctrl+X'}),
+  action('Copier',copySelectedObjects,hasSelection,{key:'Ctrl+C'}),
+  action('Coller',pasteObjectsFromClipboard,editing,{key:'Ctrl+V'}),
+  action('Coller comme enfant',pasteAsChild,()=>hasSelection()&&state.selected.length===1),
+  sep,
+  action('Renommer',renameSelected,()=>hasSelection()&&state.selected.length===1,{key:'F2'}),
+  studio('Dupliquer','duplicate',{key:'Ctrl+D',enabled:hasSelection}),
+  studio('Supprimer','delete',{key:'Suppr',enabled:hasSelection}),
+  sep,
+  action('Sélectionner les enfants',selectChildren,hasChildren),
+  action('Cadrer la sélection',frameEditorSelection,hasSelection,{key:'F'}),
+  sep,
+  ...pickCreate(['Créer un objet vide','Créer un objet vide enfant']),
+  sep,
+  ...pickCreate(['3D Object','2D Object','Effects','Light','Audio','Video','UI','Caméra']),
+  sep,
+  action('Ajouter un composant…',()=>openComponentBrowser(),()=>hasSelection()&&state.selected.length===1&&!!document.querySelector('#objectComponentBrowser>summary')),
+  action('Rendre parent',makeParent,()=>hasSelection()&&state.selected.length>1),
+  action('Retirer le parent',clearParent,canClearParent)
+ ];
+}
+function installHierarchyContextMenu(){
+ window.addEventListener('contextmenu',event=>{
+  const tree=event.target.closest?.('#objects');
+  if(!tree||state.playing||document.body.classList.contains('hub-open'))return;
+  if(event.target.closest('input,textarea,select,[contenteditable="true"]'))return;
+  event.preventDefault();event.stopImmediatePropagation();
+  const row=event.target.closest('[data-object-id]'),id=row?Number(row.dataset.objectId):null;
+  if(id!=null&&!state.selected.includes(id)){state.selected=[id];notify()}
+  if(id==null&&state.selected.length){state.selected=[];notify()}
+  openUnityContextMenu(event.clientX,event.clientY,hierarchyContextItems(),'Hiérarchie');
+ },true);
+ document.addEventListener('pointerdown',event=>{if(contextHost&&!contextHost.contains(event.target))closeContextMenu()},true);
+ for(const type of ['blur','resize'])window.addEventListener(type,closeContextMenu);
+ document.addEventListener('wheel',event=>{if(contextHost&&!contextHost.contains(event.target))closeContextMenu()},{capture:true,passive:true});
+}
+
+// ---- Inspector component menu (Unity "⋮" / right-click on a component) ----
+// Reuses the card's own action buttons in Unity's order.
+const componentOrder=[/^Réinitialiser/,/^Supprimer le composant|^Dépendances/,/^Monter/,/^Descendre/,null,/^Copier/,/^Coller/];
+function componentCardItems(card){
+ const actions=card.querySelector('.unity-component-menu');if(!actions)return [];
+ const buttons=[...actions.querySelectorAll('button')];
+ const used=new Set(),items=[];
+ const toItem=b=>({label:b.textContent.trim(),title:b.title||'',enabled:()=>!b.disabled,run:()=>b.click()});
+ for(const pattern of componentOrder){
+  if(!pattern){items.push(sep);continue}
+  for(const b of buttons)if(!used.has(b)&&pattern.test(b.textContent.trim())){used.add(b);items.push(toItem(b))}
+ }
+ const rest=buttons.filter(b=>!used.has(b)&&b.textContent.trim());
+ if(rest.length)items.push(sep,...rest.map(toItem));
+ return items;
+}
+function openComponentMenu(card,x,y){
+ // Let the card refresh Move Up/Down states, then hide its inline list.
+ const toggle=card.querySelector(':scope>summary .component-menu-toggle'),actions=card.querySelector('.unity-component-menu');
+ if(toggle&&actions?.hidden){toggle.dispatchEvent(new MouseEvent('click',{bubbles:false,cancelable:true}))}
+ if(actions){actions.hidden=true;toggle?.setAttribute('aria-expanded','false');card.classList.remove('component-menu-open')}
+ const items=componentCardItems(card);if(!items.length)return false;
+ openUnityContextMenu(x,y,items,'Composant '+(card.dataset.componentTitle||''));return true;
+}
+function installComponentMenus(){
+ window.addEventListener('click',event=>{
+  const toggle=event.target.closest?.('.inspector-component>summary .component-menu-toggle');if(!toggle||contextLock)return;
+  const card=toggle.closest('.inspector-component');
+  event.preventDefault();event.stopImmediatePropagation();
+  const r=toggle.getBoundingClientRect();
+  contextLock=true;try{openComponentMenu(card,r.left,r.bottom)}finally{contextLock=false}
+ },true);
+ window.addEventListener('contextmenu',event=>{
+  const summary=event.target.closest?.('.inspector-component>summary');
+  if(!summary||document.body.classList.contains('hub-open')||event.target.closest('input,textarea,select'))return;
+  const card=summary.closest('.inspector-component');
+  event.preventDefault();event.stopImmediatePropagation();
+  contextLock=true;try{openComponentMenu(card,event.clientX,event.clientY)}finally{contextLock=false}
+ },true);
+}
+let contextLock=false;
+
+function keyboard(event){
+ const host=contextHost||hosts().find(d=>d.open);if(!host)return;
+ const active=document.activeElement;
+ const panel=(host.contains(active)&&active.closest('.unity-menu'))||host.querySelector(':scope>.unity-menu');
+ if(active?.tagName==='SUMMARY'&&!['ArrowDown','ArrowUp','ArrowLeft','ArrowRight','Escape'].includes(event.key))return;
+ if(!panel)return;
+ const rows=[...panel.querySelectorAll(':scope>.unity-menu-item,:scope>.unity-menu-branch>.unity-menu-item')];
+ const index=rows.indexOf(active);
+ const move=step=>{if(!rows.length)return;const next=index<0?rows[step<0?rows.length-1:0]:rows[(index+step+rows.length)%rows.length];hideSubsIn(panel);next.focus({preventScroll:true})};
+ const top=barHosts(),position=host===contextHost?-1:top.indexOf(host);
+ const switchTop=step=>{const next=top[(position+step+top.length)%top.length];host.open=false;next.open=true;requestAnimationFrame(()=>next.querySelector(':scope>.unity-menu .unity-menu-item')?.focus({preventScroll:true}))};
+ switch(event.key){
+  case 'ArrowDown':event.preventDefault();move(1);break;
+  case 'ArrowUp':event.preventDefault();move(-1);break;
+  case 'ArrowRight':event.preventDefault();if(active?.classList.contains('has-submenu'))showSub(active.parentElement,true);else if(position>=0)switchTop(1);break;
+  case 'ArrowLeft':event.preventDefault();if(panel.classList.contains('unity-submenu')){const branch=panel.parentElement;hideSubsIn(branch.parentElement);branch.firstElementChild.focus({preventScroll:true})}else if(position>=0)switchTop(-1);break;
+  case 'Escape':event.preventDefault();event.stopPropagation();if(host===contextHost){closeContextMenu();break}host.open=false;host.querySelector('summary')?.focus();break;
+  case 'Enter':case ' ':if(active?.classList.contains('unity-menu-item')){event.preventDefault();active.click()}break;
+  case 'Home':case 'End':event.preventDefault();rows[event.key==='Home'?0:rows.length-1]?.focus({preventScroll:true});break;
+  default:return;
+ }
+}
+
+function shortcuts(event){
+ const typing=event.target.closest?.('input,textarea,select,[contenteditable="true"]');
+ if(typing||document.body.classList.contains('hub-open')||document.querySelector('#blueprintDialog:not([hidden])'))return;
+ const ctrl=event.ctrlKey||event.metaKey,key=event.key.toLowerCase();
+ if(ctrl&&event.shiftKey&&key==='n'){event.preventDefault();if(editing())createSceneItem('empty');return}
+ if(event.altKey&&event.shiftKey&&!ctrl&&key==='n'){event.preventDefault();if(hasSelection())createEmptyChild();return}
+ if(ctrl&&!event.shiftKey&&key==='a'){event.preventDefault();selectAll();return}
+ if(ctrl&&event.shiftKey&&key==='a'){event.preventDefault();if(hasSelection())openComponentBrowser();return}
+ if(ctrl&&!event.shiftKey&&key==='b'){event.preventDefault();if(editing())byId('exportGame')?.click();return}
+}
+
+export function initUnityMenubar(){
+ const bar=byId('studioMenus');
+ if(!bar||bar.dataset.unityMenubar)return;
+ bar.dataset.unityMenubar='true';document.body.classList.add('unity-menubar');bar.classList.add('unity-menu-scope');
+ // Unity's Hierarchy "+" opens the same GameObject creation menu.
+ const adoptHierarchy=()=>{
+  const create=document.querySelector('details.unity-hierarchy-create:not(.unity-menu-host)');if(!create)return;
+  create.classList.add('unity-menu-host','unity-menu-scope');create.dataset.unityMenu='GameObject';
+  create.querySelector(':scope>.unity-hierarchy-create-options')?.classList.add('unity-menu-legacy');
+ };
+ adoptHierarchy();
+ if(!document.querySelector('details.unity-hierarchy-create')){const watch=new MutationObserver(()=>{if(document.querySelector('details.unity-hierarchy-create')){adoptHierarchy();watch.disconnect()}});watch.observe(document.body,{childList:true,subtree:true});setTimeout(()=>watch.disconnect(),15000)}
+ const arrange=()=>{
+  const details=[...bar.querySelectorAll(':scope>details')];
+  const label=d=>d.querySelector(':scope>summary')?.textContent.trim();
+  details.forEach(adopt);
+  const known=details.filter(d=>MENU_ORDER.includes(label(d)));
+  const wanted=[...known].sort((a,b)=>MENU_ORDER.indexOf(label(a))-MENU_ORDER.indexOf(label(b)));
+  if(wanted.every((d,i)=>d===known[i]))return; // already in Unity order: no DOM write
+  const anchor=details.find(d=>!MENU_ORDER.includes(label(d)))||null;
+  for(const d of wanted)bar.insertBefore(d,anchor);
+ };
+ arrange();
+ // Other modules move menus after startup; keep the Unity order stable.
+ // arrange() writes only when the order is wrong, so it cannot loop.
+ new MutationObserver(arrange).observe(bar,{childList:true});
+ document.addEventListener('toggle',event=>{
+  const host=event.target;
+  if(!(host instanceof HTMLDetailsElement)||!host.classList.contains('unity-menu-host'))return;
+  if(host.open){renderHost(host);for(const other of hosts())if(other!==host)other.open=false}
+ },true);
+ // Unity: once a menu is open, hovering another title switches to it.
+ bar.addEventListener('pointerover',event=>{
+  const summary=event.target.closest('details.unity-menu-host>summary');if(!summary)return;
+  const host=summary.parentElement;
+  if(!host.open&&barHosts().some(d=>d.open))host.open=true;
+ });
+ document.addEventListener('keydown',keyboard,true);
+ installHierarchyContextMenu();
+ installComponentMenus();
+ document.addEventListener('keydown',shortcuts);
+}
+
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initUnityMenubar,{once:true});
+else initUnityMenubar();

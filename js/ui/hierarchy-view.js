@@ -5,7 +5,7 @@ import {get3dAsset} from '../assets/catalog-3d.js';
 import {getAsset} from '../assets/catalog.js';
 import {record} from '../core/history.js';
 import {installAnimatorControllerDrop} from './project-animator-assets.js';
-import {reparentSelected} from '../core/scene.js';
+import {moveHierarchyEntities} from '../core/editor-hierarchy-drop.js';
 const key='warlike.hierarchy.folds.v1';let folds={};try{folds=JSON.parse(localStorage.getItem(key)||'{}')}catch{}
 const el=(tag,cls,text)=>{const node=document.createElement(tag);node.className=cls;if(text)node.textContent=text;return node};
 export function hierarchyRowMetadata(object){
@@ -70,21 +70,48 @@ export function renderSceneHierarchy(){
   return ok;
  }
  top.forEach(object=>mark(object));
- const dropTarget=(host,parentId)=>{
+ const dragContext=()=>JSON.stringify([gameProject.id,gameProject.activeSceneId,workspace.mode]);
+ const clearDrop=()=>root.querySelectorAll('[data-hierarchy-drop]').forEach(node=>delete node.dataset.hierarchyDrop);
+ const objectDrag=event=>!state.playing&&Array.from(event.dataTransfer?.types||[]).includes('application/x-warlike-object');
+ const dropPosition=(event,host,targetId)=>{
+  if(targetId===null)return 'root';
+  const rect=host.getBoundingClientRect(),ratio=(event.clientY-rect.top)/rect.height;
+  return ratio<.25?'before':ratio>.75?'after':'inside';
+ };
+ const performDrop=(event,targetId,placement)=>{
+  if(!objectDrag(event))return;
+  event.preventDefault();event.stopPropagation();clearDrop();
+  try{
+   const raw=event.dataTransfer.getData('application/x-warlike-object');
+   const payload=JSON.parse(raw);
+   const ids=typeof payload==='number'?[payload]:payload.ids;
+   if(typeof payload!=='number'&&payload.context!==dragContext())throw Error('Le projet ou la scène a changé.');
+   const result=moveHierarchyEntities(state.entities,ids,{targetId,placement,mode:workspace.mode});
+   if(JSON.stringify(state.entities)===JSON.stringify(result.entities))return;
+   state.entities=result.entities;state.selected=result.selected;
+   if(placement==='inside')folds['object:'+targetId]=true;
+   record('Déplacer '+result.selected.length+' objet(s) dans la Hiérarchie');notify();
+  }catch(error){window.alert('Hiérarchie : '+error.message)}
+ };
+ const dropTarget=(host,targetId)=>{
   host.addEventListener('dragover',event=>{
-   if(state.playing||!event.dataTransfer?.types.includes('application/x-warlike-object'))return;
-   event.preventDefault();event.dataTransfer.dropEffect='move';
+   if(!objectDrag(event))return;
+   event.preventDefault();event.stopPropagation();event.dataTransfer.dropEffect='move';clearDrop();
+   host.dataset.hierarchyDrop=dropPosition(event,host,targetId);
+   const bounds=root.getBoundingClientRect();
+   if(event.clientY<bounds.top+28)root.scrollTop-=12;
+   else if(event.clientY>bounds.bottom-28)root.scrollTop+=12;
   });
-  host.addEventListener('drop',event=>{
-   const raw=event.dataTransfer?.getData('application/x-warlike-object');
-   if(state.playing||!/^[0-9]+$/.test(raw||''))return;
-   event.preventDefault();event.stopPropagation();
-   const id=Number(raw);
-   if(id===parentId)return;
-   try{reparentSelected(id,parentId)}catch(error){window.alert('Hiérarchie : '+error.message)}
-  });
+  host.addEventListener('drop',event=>performDrop(event,targetId,dropPosition(event,host,targetId)));
+  host.addEventListener('dragleave',event=>{if(!host.contains(event.relatedTarget))delete host.dataset.hierarchyDrop});
  };
  dropTarget(scene,null);
+ // Blank space is also a root drop target; property handlers are replaced on
+ // render rather than accumulating listeners on this persistent DOM node.
+ root.ondragover=event=>{if(!objectDrag(event)||event.target.closest('.unity-hierarchy-row'))return;event.preventDefault();event.dataTransfer.dropEffect='move';clearDrop();scene.dataset.hierarchyDrop='root'};
+ root.ondrop=event=>{if(!event.target.closest('.unity-hierarchy-row'))performDrop(event,null,'root')};
+ root.ondragend=clearDrop;
+ root.ondragleave=event=>{if(!root.contains(event.relatedTarget))clearDrop()};
  const createRow=(object,depth,visited)=>{
   if(visited.has(object.id)||!matching.has(object.id))return null;
   const row=el('div','unity-hierarchy-row');row.dataset.objectId=String(object.id);
@@ -104,7 +131,7 @@ export function renderSceneHierarchy(){
   button.ondblclick=()=>{state.selected=[object.id];notify();document.dispatchEvent(new CustomEvent('warlike:frame-selection'))};
   button.onkeydown=event=>{if(event.key==='F2'){event.preventDefault();const field=document.querySelector('.inspector-object-name');field?.focus();field?.select()}};
   button.draggable=!state.playing;
-  button.addEventListener('dragstart',event=>{event.dataTransfer.setData('application/x-warlike-object',String(object.id));event.dataTransfer.effectAllowed='move'});
+  button.addEventListener('dragstart',event=>{if(state.playing){event.preventDefault();return}const ids=state.selected.includes(object.id)?[...state.selected]:[object.id];event.dataTransfer.setData('application/x-warlike-object',JSON.stringify({ids,context:dragContext()}));event.dataTransfer.effectAllowed='move'});
   const branch=el('span','hierarchy-tree-spacer');branch.setAttribute('aria-hidden','true');row.append(eye,branch,button);
   const meta=hierarchyRowMetadata(object),markers=el('span','hierarchy-row-metadata');
   if(meta.scripts){const mark=el('span','hierarchy-script-icon','⌗');mark.title=meta.scripts+' script(s)';markers.append(mark)}

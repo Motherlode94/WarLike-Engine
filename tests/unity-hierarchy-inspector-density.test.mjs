@@ -7,7 +7,7 @@ test('Hierarchy remains scene-native and keeps parent/child and drag reparent',(
  const code=read('js/ui/hierarchy-view.js');
  assert.match(code,/const byId=new Map\(state\.entities/);
  assert.match(code,/object\.parentId/);
- assert.match(code,/reparentSelected\(id,parentId\)/);
+ assert.match(code,/moveHierarchyEntities\(state\.entities,ids,\{targetId,placement,mode:workspace\.mode\}\)/);
  assert.match(code,/state\.selected\.includes\(object\.id\)/);
 });
 test('Hierarchy offers expand/collapse all and visible script tag layer metadata',()=>{

@@ -35,7 +35,8 @@ export function initGameFlowUi(){
    root.append(box);if(lastDialogueId!==d.id&&canAnswer(d)){controls.querySelector('button')?.focus();lastDialogueId=d.id}
   }else lastDialogueId=null;
   if(gameSession.notice&&active)root.append(element('div','game-session-notice',gameSession.notice));
-  if(!active||gameSession.phase!=='playing'){
+  // Unity: the editor Pause button freezes the frame without opening the game's own pause menu.
+  if(!active||gameSession.phase!=='playing'&&!(gameSession.phase==='paused'&&gameSession.editorPause)){
    const veil=element('div','game-menu-veil'),menu=element('section','game-menu-card');menu.setAttribute('role','dialog');menu.setAttribute('aria-label','Menu de la partie');
    const phase=!active?'menu':gameSession.phase;menu.append(element('span','bp-eyebrow',phase==='menu'?'WARLIKE GAME':phase==='paused'?'PRENDS UNE PAUSE':'FIN DE LA PARTIE'),element('h1','',phase==='menu'?gameProject.title:phase==='paused'?'Partie en pause':phase==='won'?'Mission accomplie':'Partie terminée'));
    menu.append(element('p','',phase==='menu'?'Ton aventure commence ici.':gameSession.notice||'Ton aventure t’attend.'));

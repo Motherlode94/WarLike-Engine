@@ -25,7 +25,7 @@ export function requestGameStep(){
 export const gameIsRunning=()=>(gameSession.phase==='playing'||stepping&&gameSession.phase==='paused')&&!blueprintDebugger.paused&&!annotationState.open;
 export function setGamePhase(phase,message=''){
  if(!['playing','paused','won','lost'].includes(phase))return false;
- gameSession.phase=phase;gameSession.notice=String(message).slice(0,240);gameSession.revision++;return true;
+ gameSession.phase=phase;if(phase!=='paused')gameSession.editorPause=false;gameSession.notice=String(message).slice(0,240);gameSession.revision++;return true;
 }
 export function openGameDialogue(action,actorId=null,speaker=''){
  if(gameSession.dialogue)return false;

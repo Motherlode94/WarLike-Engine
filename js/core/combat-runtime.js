@@ -13,12 +13,16 @@ import {damageSimulationNode} from './simulation-nodes.js';
 import {emitFx} from './fx-runtime.js';
 const finite=(value,fallback=0)=>Number.isFinite(value)?value:fallback;
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
-export const combatModes=['melee','firearm'];
-export const defaultCombat=(mode='melee')=>({enabled:true,mode,inputEnabled:true,attackKey:'f',attackAction:'attack',damage:25,range:mode==='firearm'?900:110,cooldown:mode==='firearm'?.18:.45,windup:mode==='firearm'?0:.15,arc:100,staminaCost:mode==='firearm'?0:10,automatic:false,magazineSize:12,initialAmmo:12,initialReserve:48,reloadDuration:1.2,reloadKey:'r',reloadAction:'reload'});
+export const combatModes=['melee','firearm','magic'];
+export const defaultCombat=(mode='melee')=>({enabled:true,mode,inputEnabled:true,attackKey:'f',attackAction:'attack',damage:mode==='magic'?36:25,range:mode==='firearm'?900:mode==='magic'?640:110,cooldown:mode==='firearm'?.18:mode==='magic'?.65:.45,windup:mode==='firearm'?0:mode==='magic'?.2:.15,arc:100,staminaCost:mode==='melee'?10:0,automatic:false,magazineSize:12,initialAmmo:12,initialReserve:48,reloadDuration:1.2,reloadKey:'r',reloadAction:'reload',spell:'bolt',maxMana:100,initialMana:100,manaCost:15,manaRegen:8,projectileSpeed:600,blastRadius:160});
+export const defaultCombatDefense=()=>({enabled:true,physicalResistance:0,magicResistance:0});
+export function inspectCombatDefense(p){return !p||typeof p.enabled!=='boolean'||['physicalResistance','magicResistance'].some(k=>!Number.isFinite(p[k])||p[k]<0||p[k]>100)?['Combat : résistances attendues entre 0 et 100 %.']:[]}
 export const combatFieldLabels={enabled:'Combat activé',mode:'Type d’attaque',inputEnabled:'Commandes automatiques',attackKey:'Touche d’attaque',attackAction:'Action Input · attaque',damage:'Dégâts',range:'Portée · unités de scène',cooldown:'Récupération · s',windup:'Préparation · s',arc:'Angle de mêlée · degrés',staminaCost:'Coût en endurance'};
 const bounds={damage:[0,100000],range:[0,10000],cooldown:[.01,60],windup:[0,10],arc:[0,360],staminaCost:[0,100000]};
 Object.assign(bounds,{magazineSize:[1,1000],initialAmmo:[0,1000],initialReserve:[0,100000],reloadDuration:[.01,60]});
+Object.assign(bounds,{maxMana:[1,100000],initialMana:[0,100000],manaCost:[0,100000],manaRegen:[0,10000],projectileSpeed:[1,10000],blastRadius:[0,2000]});
 Object.assign(combatFieldLabels,{automatic:'Tir automatique',magazineSize:'Capacité du chargeur',initialAmmo:'Munitions initiales',initialReserve:'Réserve initiale',reloadDuration:'Rechargement · s',reloadKey:'Touche de rechargement',reloadAction:'Action Input · recharger'});
+Object.assign(combatFieldLabels,{spell:'Sort',maxMana:'Mana maximum',initialMana:'Mana initial',manaCost:'Coût en mana',manaRegen:'Régénération mana / s',projectileSpeed:'Vitesse du projectile magique',blastRadius:'Rayon du sort de zone'});
 export function inspectCombat(profile){
  if(!profile||typeof profile!=='object'||Array.isArray(profile))return ['Combat : configuration invalide.'];
  const p={...defaultCombat(),...profile},errors=[];
@@ -27,18 +31,21 @@ export function inspectCombat(profile){
  for(const [key,[min,max]] of Object.entries(bounds))if(!Number.isFinite(p[key])||p[key]<min||p[key]>max)errors.push('Combat : '+key+' hors limites.');
  if(typeof p.attackKey!=='string'||!/^[a-z0-9]$/.test(p.attackKey)||typeof p.attackAction!=='string'||!/^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(p.attackAction))errors.push('Combat : commande invalide.');
  if(p.initialAmmo>p.magazineSize||['magazineSize','initialAmmo','initialReserve'].some(key=>!Number.isInteger(p[key])))errors.push('Combat : chargeur ou réserve invalides.');
+ if(!['bolt','nova'].includes(p.spell)||p.initialMana>p.maxMana)errors.push('Combat : sort ou mana initial invalides.');
  if(typeof p.reloadKey!=='string'||!/^[a-z0-9]$/.test(p.reloadKey)||typeof p.reloadAction!=='string'||!/^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(p.reloadAction))errors.push('Combat : commande de rechargement invalide.');
  return errors;
 }
 export function combatState(actor,profile=actor.combat){
  const state=actor.combatState??={version:1,cooldown:0,lastAttack:'',lastHitId:0,lastDamage:0};
  const p={...defaultCombat(),...profile};state.ammo=clamp(finite(state.ammo,p.initialAmmo),0,p.magazineSize);state.reserve=clamp(finite(state.reserve,p.initialReserve),0,100000);state.reloadRemaining=Math.max(0,finite(state.reloadRemaining));
+ state.maxMana=p.maxMana;state.manaRegen=p.manaRegen;state.mana=clamp(finite(state.mana,p.initialMana),0,p.maxMana);
  state.cooldown=Math.max(0,finite(state.cooldown));return state;
 }
 let pending=new WeakMap(),previousInput=new WeakMap(),aims=new WeakMap(),pointers=new WeakMap();
+export const combatProjectiles=[];
 export function setCombatPointer(actor,down){if(actor)pointers.set(actor,!!down)}
 export function setCombatAim(actor,aim){if(actor)aims.set(actor,aim)}
-export function resetCombatRuntime(){pending=new WeakMap();previousInput=new WeakMap();aims=new WeakMap();pointers=new WeakMap()}
+export function resetCombatRuntime(){pending=new WeakMap();previousInput=new WeakMap();aims=new WeakMap();pointers=new WeakMap();combatProjectiles.length=0}
 const alive=actor=>activeBody3d(actor)&&healthOf(actor)>0&&actor.adventure?.combatEnabled!==false;
 export const combatTarget=actor=>activeBody3d(actor)&&(actor.simulationNode?.enabled&&actor.simulationNode.kind==='destructible'?finite(actor.simulationNode.health,100)>0:healthOf(actor)>0&&(actor.stats||Number.isFinite(actor.hp)||actor.ai?.enabled||actor.tags?.includes('enemy')));
 export function combatTrace(from,to,entities,{mode='2d',source=null}={}){
@@ -70,11 +77,22 @@ function meleeTarget(source,entities,p,ctx,targetId=null){
 function applyHit(source,target,amount,ctx){
  if(!eligible(source,target)||!alive(source))return 0;
  const before=target.simulationNode?.kind==='destructible'?finite(target.simulationNode.health,100):healthOf(target);
- if(target.simulationNode?.kind==='destructible')damageSimulationNode(target,amount,source,ctx);else damage(target,amount);
+ if(target.simulationNode?.kind==='destructible')damageSimulationNode(target,amount,source,ctx);else damage(target,amount,{kind:ctx.damageKind||'physical'});
  const after=target.simulationNode?.kind==='destructible'?finite(target.simulationNode.health):healthOf(target),dealt=Math.max(0,before-after),s=source.combatState||combatState(source);
  s.lastHitId=target.id;s.lastDamage=dealt;
  if(dealt){target.animation=after>0?'hurt':'death';emitFx('electric',heroCenter(target,ctx.mode),{mode:ctx.mode,color:'#ffd899',count:10,lifetime:.25});}
  return dealt;
+}
+function castMagic(source,p,ctx){
+ const from=heroCenter(source,ctx.mode);
+ if(p.spell==='nova'){
+  emitFx('energy',from,{mode:ctx.mode,color:'#c396ff',ring:true,count:28,scale:p.blastRadius/64,lifetime:.5});
+  for(const target of ctx.entities){if(!eligible(source,target))continue;const to=heroCenter(target,ctx.mode);if(Math.hypot(to.x-from.x,to.y-from.y,to.z-from.z)<=p.blastRadius&&combatTrace(from,to,ctx.entities,{mode:ctx.mode,source})?.entity===target)applyHit(source,target,p.damage,{...ctx,damageKind:'magic'});}
+ }else{
+  if(combatProjectiles.length>=128)combatProjectiles.shift();
+  combatProjectiles.push({owner:source,mode:ctx.mode,position:from,direction:direction(source,ctx),remaining:p.range,speed:p.projectileSpeed,damage:p.damage});
+  emitFx('energy',from,{mode:ctx.mode,color:'#c396ff',count:8,lifetime:.2});
+ }
 }
 export function combatReload(source,context={},profile=source?.combat){
  const p={...defaultCombat(),...profile};
@@ -89,17 +107,18 @@ export function combatAttack(source,context={},profile=source?.combat){
  const s=combatState(source,p);if(s.cooldown>0)return {ok:false,reason:'cooldown'};
  if(s.reloadRemaining>0)return {ok:false,reason:'reloading'};
  if(p.mode==='firearm'&&s.ammo<=0)return {ok:false,reason:'empty'};
+ if(p.mode==='magic'&&s.mana<p.manaCost)return {ok:false,reason:'mana'};
  const stats=ensureStats(source);if(stats.stamina<p.staminaCost)return {ok:false,reason:'stamina'};
- stats.stamina-=p.staminaCost;s.cooldown=(p.mode==='melee'?p.windup:0)+p.cooldown;s.lastAttack=p.mode;s.lastHitId=0;s.lastDamage=0;
+ stats.stamina-=p.staminaCost;if(p.mode==='magic')s.mana-=p.manaCost;s.cooldown=(p.mode!=='firearm'?p.windup:0)+p.cooldown;s.lastAttack=p.mode;s.attackRemaining=Math.max(.2,p.windup+p.cooldown);source.animation='attack';s.lastHitId=0;s.lastDamage=0;
  if(p.mode==='firearm'){
   s.ammo--;const from=heroCenter(source,ctx.mode),forward=direction(source,ctx),to={x:from.x+forward.x*p.range,y:from.y+forward.y*p.range,z:from.z+forward.z*p.range},hit=combatTrace(from,to,ctx.entities,{mode:ctx.mode,source});
   noteAnimatorAction(source,'attack',Math.max(.15,p.cooldown));
   emitFx('electric',hit?.point||to,{mode:ctx.mode,color:'#ffe58d',count:6,lifetime:.2});
   if(hit)applyHit(source,hit.entity,p.damage,ctx);return {ok:true,hit:s.lastDamage>0,targetId:s.lastHitId};
  }
- const target=meleeTarget(source,ctx.entities,p,ctx),job={profile:structuredClone(p),mode:ctx.mode,targetId:target?.id??0,remaining:p.windup,aim:ctx.aim,component:profile===source.combat};
- noteAnimatorAction(source,'attack',Math.max(.2,p.windup+p.cooldown));
- if(p.windup>0)pending.set(source,job);else if(target)applyHit(source,target,p.damage,ctx);
+ const target=p.mode==='melee'?meleeTarget(source,ctx.entities,p,ctx,ctx.targetId??null):null,job={profile:structuredClone(p),mode:ctx.mode,targetId:target?.id??0,remaining:p.windup,aim:ctx.aim,component:profile===source.combat};
+ noteAnimatorAction(source,p.mode==='magic'?'cast':'attack',Math.max(.2,p.windup+p.cooldown));
+ if(p.windup>0)pending.set(source,job);else if(p.mode==='magic')castMagic(source,p,ctx);else if(target)applyHit(source,target,p.damage,ctx);
  return {ok:true,pending:p.windup>0,hit:s.lastDamage>0};
 }
 export function tickCombat(entities,player,dt,context={}){
@@ -107,12 +126,20 @@ export function tickCombat(entities,player,dt,context={}){
  for(const actor of entities){
   if(actor.combatState)actor.combatState.cooldown=Math.max(0,finite(actor.combatState.cooldown)-frame);
   const state=actor.combatState;
+  if(state){state.attackRemaining=Math.max(0,finite(state.attackRemaining)-frame);if(state.attackRemaining>0&&alive(actor))actor.animation='attack';}
+  if(state&&alive(actor))state.mana=clamp(finite(state.mana)+Math.max(0,finite(state.manaRegen))*frame,0,Math.max(1,finite(state.maxMana,100)));
   if(state?.reloadRemaining>0){if(!alive(actor)||state.reloadComponent&&actor.combat?.enabled===false)state.reloadRemaining=0;else if((state.reloadRemaining=Math.max(0,state.reloadRemaining-frame))===0){const count=Math.max(0,Math.min(finite(state.reloadCapacity,12)-finite(state.ammo),finite(state.reserve)));state.ammo+=count;state.reserve-=count;}}
   const job=pending.get(actor);
   if(job){
    if(!alive(actor)||job.component&&actor.combat?.enabled===false)pending.delete(actor);
-   else if((job.remaining-=frame)<=0){pending.delete(actor);const target=meleeTarget(actor,entities,job.profile,{...ctx,mode:job.mode,aim:job.aim},job.targetId);if(target)applyHit(actor,target,job.profile.damage,{...ctx,mode:job.mode});}
+   else if((job.remaining-=frame)<=0){pending.delete(actor);if(job.profile.mode==='magic')castMagic(actor,job.profile,{...ctx,mode:job.mode,aim:job.aim});else{const target=meleeTarget(actor,entities,job.profile,{...ctx,mode:job.mode,aim:job.aim},job.targetId);if(target)applyHit(actor,target,job.profile.damage,{...ctx,mode:job.mode});}}
   }
+ }
+ for(let i=combatProjectiles.length-1;i>=0;i--){
+  const b=combatProjectiles[i];if(b.mode!==ctx.mode||!entities.includes(b.owner)||!alive(b.owner)){combatProjectiles.splice(i,1);continue;}
+  const distance=Math.min(b.remaining,b.speed*frame),from=b.position,to={x:from.x+b.direction.x*distance,y:from.y+b.direction.y*distance,z:from.z+b.direction.z*distance},hit=combatTrace(from,to,entities,{mode:ctx.mode,source:b.owner});
+  if(hit){applyHit(b.owner,hit.entity,b.damage,{...ctx,damageKind:'magic'});combatProjectiles.splice(i,1);}
+  else{b.position=to;b.remaining-=distance;emitFx('energy',to,{mode:ctx.mode,color:'#c396ff',count:2,lifetime:.15});if(b.remaining<=0)combatProjectiles.splice(i,1);}
  }
  for(const player of entities.filter(actor=>actor.combat)){
   const p={...defaultCombat(),...player.combat},named=Object.hasOwn(player.inputActions?.customActions||{},p.attackAction),held=(named?inputActionPressed(player,p.attackAction,ctx.keys):ctx.keys.has(p.attackKey))||pointers.get(player)===true,edge=named?inputActionPressed(player,p.attackAction,ctx.pressedKeys):ctx.pressedKeys.has(p.attackKey),was=previousInput.get(player)||false;

@@ -1,3 +1,5 @@
+import {combatAttack,combatReload} from './combat-runtime.js';
+import {heroCenter} from './hero-movement.js';
 import {noteAnimatorAction} from './animator-graph.js';
 import {resolveInputKeys} from './input-actions.js';
 import {targetInFacingArc3d} from './look-direction.js';
@@ -30,7 +32,7 @@ export function inventoryCount(o,id){const inv=o?.inventory;if(!inv||!id)return 
 export function inventoryAdd(o,id,count=1){o.inventory??=defaultInventory();const inv=o.inventory;count=Math.floor(n(count));if(!id||count<=0)return false;const existing=inv.items.find(i=>i.id===id);if(!existing&&inv.items.length>=Math.max(1,n(inv.capacity,16)))return false;if(existing)existing.count+=count;else inv.items.push({id,count});return true}
 export function inventoryRemove(o,id,count=1){const item=o.inventory?.items?.find(i=>i.id===id);count=Math.floor(n(count));if(!item||count<=0||item.count<count)return false;item.count-=count;if(item.count===0){o.inventory.items=o.inventory.items.filter(i=>i!==item);for(const slot of Object.keys(o.inventory.equipment||{}))if(o.inventory.equipment[slot]===id)o.inventory.equipment[slot]=null}return true}
 export function equipItem(o,id,slot='weapon'){if(!o.inventory?.items?.some(i=>i.id===id&&i.count>0)||!['weapon','armor'].includes(slot))return false;o.inventory.equipment??={weapon:null,armor:null};o.inventory.equipment[slot]=id;return true}
-export function damage(o,amount){let hit=Math.max(0,n(amount));const hero=o.heroState;if(hero?.invulnerable>0)return healthOf(o);if(hero?.shield>0){const absorbed=Math.min(hit,Math.max(0,n(hero.shield)));hero.shield-=absorbed;hit-=absorbed;o._heroShieldImpact=absorbed>0}hit*=1-skillRank(o,'guard')*.04;return setHealth(o,healthOf(o)-hit)}
+export function damage(o,amount,{kind='physical'}={}){let hit=Math.max(0,n(amount));const defense=o.combatDefense;if(defense?.enabled!==false&&defense)hit*=1-clamp(n(defense[kind==='magic'?'magicResistance':'physicalResistance']),0,100)/100;const hero=o.heroState;if(hero?.invulnerable>0)return healthOf(o);if(hero?.shield>0){const absorbed=Math.min(hit,Math.max(0,n(hero.shield)));hero.shield-=absorbed;hit-=absorbed;o._heroShieldImpact=absorbed>0}hit*=1-skillRank(o,'guard')*.04;return setHealth(o,healthOf(o)-hit)}
 export function updateStats(entities,dt){for(const o of entities){if(!o.stats)continue;const s=o.stats;s.stamina=clamp(n(s.stamina)+Math.max(0,n(s.staminaRegen,14))*dt,0,Math.max(1,n(s.maxStamina,100)));}}
 export function updateAi(entities,player,dt,{mode}={}){
  const frame=Math.max(0,Math.min(.5,n(dt)));
@@ -60,7 +62,7 @@ export function updateAi(entities,player,dt,{mode}={}){
   const perception=perceiveTarget(e,target,entities,{mode});
   ai.visible=!!target&&perception.visible;
   ai.detected=!!target&&perception.detected;
-  const attackRange=Math.max(0,n(ai.attackRange,65));
+  const attackRange=e.combat?(e.combat.enabled===false?0:Math.max(0,n(e.combat.mode==='magic'&&e.combat.spell==='nova'?e.combat.blastRadius:e.combat.range,110))):Math.max(0,n(ai.attackRange,65));
   const previous=ai.state;
   let tx=null,ty=null;
   if(ai.detected){
@@ -132,7 +134,7 @@ export function updateAi(entities,player,dt,{mode}={}){
    if(contact.grounded||contact.ceiling)e._aiVerticalVelocity3d=0;
   }
   if(ai.state==='attack'&&target&&ai.cooldown===0&&activeBody3d(target)&&hasLineOfSight(e,target,entities,{mode})){
-   damage(target,n(ai.attackDamage,8));noteAnimatorAction(e,'attack',.4);ai.cooldown=Math.max(.1,n(ai.attackCooldown,1.2));
+   if(e.combat){const result=combatAttack(e,{entities,mode:mode||'3d',targetId:target.id,aim:heroCenter(target,mode||'3d')});if(!result.ok&&result.reason==='empty')combatReload(e,{entities,mode:mode||'3d'});}else{damage(target,n(ai.attackDamage,8));noteAnimatorAction(e,'attack',.4);ai.cooldown=Math.max(.1,n(ai.attackCooldown,1.2));}
   }
  }
 }

@@ -173,7 +173,7 @@ export function initBlueprintWorkspace(){
   inputCard.append(element('h3','','Configuration des touches'),element('p','bp-hint','Profil par objet · déplacement, sprint, saut, esquive, interaction et frein à main. Les touches de scripts et actions spéciales restent configurées dans leurs comportements.'));
   let game='slime',layout='azerty';
   select(inputCard,'Jeu',game,[{value:'slime',label:'Slime Adventure'},{value:'racing',label:'Racing'},{value:'horror',label:'Horror'}],v=>{game=v});
-  select(inputCard,'Clavier',layout,[{value:'azerty',label:'AZERTY'},{value:'qwerty',label:'QWERTY'}],v=>{layout=v});
+  select(inputCard,'Commandes',layout,[{value:'azerty',label:'AZERTY'},{value:'qwerty',label:'QWERTY'},{value:'gamepad',label:'Clavier + manette'}],v=>{layout=v});
   button(inputCard,'Appliquer le profil',()=>{
    if(!owner||state.playing||active()!==owner)return;
    if(owner.inputActions&&!confirm('Remplacer les commandes de cet objet ?'))return;

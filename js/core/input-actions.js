@@ -9,7 +9,7 @@ const targets=Object.freeze({
  jump:'space',dodge:'control',interact:'e',handbrake:'space',crouch:'c',flashlight:'l'
 });
 const validKey=/^(?:[a-z0-9]|arrow(?:up|down|left|right)|space|shift|control|alt|enter|tab|escape|f[1-9]|f1[0-2])$/;
-const validToken=key=>validKey.test(key)||/^gamepad[0-3]:button(?:[0-9]|1[0-6])$/.test(key);
+const validToken=key=>validKey.test(key)||/^gamepad[0-3]:(?:button(?:[0-9]|1[0-6])|axis[0-3](?:negative|positive))$/.test(key);
 // Explicit native fields win; old custom actions keep their binding when a name becomes built-in.
 const bindingFor=(config,action)=>config?.[action]??(Object.hasOwn(config?.customActions??{},action)?config.customActions[action]:inputActionDefaults[action]);
 const parseKeys=value=>String(value??'').split(',').map(key=>key.trim().toLowerCase()).filter(Boolean);
@@ -64,9 +64,36 @@ export function inputActionState(owner,action,current,previous){
 // Presets are ordinary Input Actions components: editable and serialized with actors.
 export const gameInputProfiles=Object.freeze({
  azerty:Object.freeze({forward:'z,arrowup',backward:'s,arrowdown',left:'q,arrowleft',right:'d,arrowright'}),
+ gamepad:Object.freeze({forward:'w,z,arrowup,gamepad0:axis1negative',backward:'s,arrowdown,gamepad0:axis1positive',left:'a,q,arrowleft,gamepad0:axis0negative',right:'d,arrowright,gamepad0:axis0positive'}),
  qwerty:Object.freeze({forward:'w,arrowup',backward:'s,arrowdown',left:'a,arrowleft',right:'d,arrowright'})
 });
 export function createGameInputProfile(game,layout='azerty'){
  if(!['slime','racing','horror'].includes(game)||!Object.hasOwn(gameInputProfiles,layout))throw Error('Profil de commandes inconnu');
- return {...defaultInputActions(),...gameInputProfiles[layout],replaceDefaults:true,interact:'e',sprint:'shift',jump:'space',dodge:game==='horror'?'alt':'control',handbrake:'space'};
+ const profile={...defaultInputActions(),...gameInputProfiles[layout],replaceDefaults:true,interact:'e',sprint:'shift',jump:'space',dodge:game==='horror'?'alt':'control',handbrake:'space'};
+ return layout==='gamepad'?{...profile,interact:'e,gamepad0:button2',sprint:'shift,gamepad0:button10',jump:'space,gamepad0:button0',dodge:(game==='horror'?'alt':'control')+',gamepad0:button1',handbrake:'space,gamepad0:button1',crouch:'control,c,gamepad0:button11',flashlight:'l,gamepad0:button3'}:profile;
+}
+
+// Runtime-only device state. No browser handles or calibration data enter project JSON.
+const gamepadSessions=new WeakMap();
+export function resetGamepadInput(input){
+ const session=gamepadSessions.get(input);if(session)for(const token of session.owned){input.keys?.delete(token);input.keyPresses?.delete(token);}gamepadSessions.delete(input);
+}
+export function pollGamepadInput(input,{enabled=true,pads=null,deadZone=.25}={}){
+ if(!(input?.keys instanceof Set)||!(input.keyPresses instanceof Set))return {connected:0,available:false};
+ const session=gamepadSessions.get(input)||{held:new Set(),owned:new Set(),muted:new Set()};gamepadSessions.set(input,session);
+ let available=true;
+ try{if(pads===null){available=typeof globalThis.navigator?.getGamepads==='function';pads=available?globalThis.navigator.getGamepads():[];}}catch{available=false;pads=[];}
+ const next=new Set(),connected=new Set();
+ for(const pad of Array.from(pads||[])){
+  if(!pad||pad.connected===false||!Number.isInteger(pad.index)||pad.index<0||pad.index>3)continue;connected.add(pad.index);
+  for(let i=0;i<Math.min(17,pad.buttons?.length||0);i++){const b=pad.buttons[i];if(b?.pressed===true||Number.isFinite(b?.value)&&b.value>=.5)next.add('gamepad'+pad.index+':button'+i);}
+  for(let i=0;i<Math.min(4,pad.axes?.length||0);i++){const value=pad.axes[i];if(Number.isFinite(value)&&Math.abs(value)>Math.max(.05,Math.min(.9,Number.isFinite(deadZone)?deadZone:.25)))next.add('gamepad'+pad.index+':axis'+i+(value<0?'negative':'positive'));}
+ }
+ const active=enabled&&globalThis.document?.hidden!==true;
+ if(!active)for(const token of next)session.muted.add(token);
+ for(const token of [...session.muted])if(!next.has(token))session.muted.delete(token);
+ const held=new Set([...next].filter(token=>active&&!session.muted.has(token)));
+ for(const token of session.owned)if(!held.has(token)){input.keys.delete(token);if(!active||!connected.has(Number(token[7])))input.keyPresses.delete(token);}
+ for(const token of held){input.keys.add(token);session.owned.add(token);if(!session.held.has(token))input.keyPresses.add(token);}
+ session.held=held;return {connected:connected.size,available};
 }

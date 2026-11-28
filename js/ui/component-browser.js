@@ -23,7 +23,7 @@ const unityCategories=Object.freeze({
  Audio:['audio','audioListener','audioReverbZone','audioLowPassFilter','audioHighPassFilter','audioEchoFilter','audioDistortionFilter','audioReverbFilter','audioChorusFilter'],
  Constraints:['positionConstraint','rotationConstraint','scaleConstraint','lookAtConstraint','parentConstraint'],
  Playables:['playableDirector'],
- Effects:['fxEmitter'],
+ Effects:['fxEmitter','lineRenderer','trailRenderer','particleSystemForceField','lensFlare'],
  Event:['sequence','adventureInteractable'],
  Input:['cameraRig','inputActions'],
  Movement:['controller2d','controller3d'],

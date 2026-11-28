@@ -71,6 +71,7 @@ export const playerModules=[
   "js/core/editor-clipboard.js",
   "js/core/editor-play-camera.js",
   "js/core/editor-services.js",
+  "js/core/effect-renderers.js",
   "js/core/engine-diagnostics.js",
   "js/core/environment-ibl-3d.js",
   "js/core/environment-probes-3d.js",

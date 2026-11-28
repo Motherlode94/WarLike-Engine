@@ -25,6 +25,7 @@ import {coerceVariable} from './blueprint-graph.js';
 import {horror,triggerHorrorJumpscare} from './horror-survival.js';
 import {inventoryAdd,inventoryRemove,inventoryCount,equipItem,damage,setHealth,ensureAi} from './gameplay-components.js';
 import {healthOf,sameFaction,isHostileTo} from './ai-perception.js';
+import {updateEffectRenderers,resetEffectRenderers} from './effect-renderers.js';
 import {updateStandardComponents,resetStandardComponents,playDirector,pauseDirector,stopDirector,directorState} from './unity-standard-components.js';
 import {applyImpulse3d} from './physics-3d.js';
 // WarLike Sequences — no-code event, branch, instruction and signal runtime.
@@ -47,7 +48,7 @@ const distance=(a,b)=>Math.hypot((number(a.x)+number(a.w)/2)-(number(b.x)+number
 const safeSteps=steps=>Array.isArray(steps)?steps.slice(0,MAX_ACTIONS):[];
 const safeConditions=conditions=>Array.isArray(conditions)?conditions.slice(0,MAX_ACTIONS):[];
 let initializedBlueprints=new WeakSet();
-export function resetSequences(){initializedBlueprints=new WeakSet();resetStandardComponents();resetBlueprintDebugger();sequenceRuntime.globals={};sequenceRuntime.messages=[];sequenceRuntime.time=0;sequenceRuntime.pressed.clear();sequenceRuntime.inside.clear();sequenceRuntime.fired.clear();sequenceRuntime.cooldowns.clear();sequenceRuntime.jobs=[];sequenceRuntime.signals=[];sequenceRuntime.trace=[];sequenceRuntime.errors=[];sequenceRuntime.observed.clear();sequenceRuntime.interactions=[];sequenceRuntime.signalActors.clear();resetGameSession();for(const v of gameProject.variables)if(safeKey(v.name))sequenceRuntime.globals[v.name]=coerceVariable(v.type,v.value)}
+export function resetSequences(){initializedBlueprints=new WeakSet();resetStandardComponents();resetEffectRenderers();resetBlueprintDebugger();sequenceRuntime.globals={};sequenceRuntime.messages=[];sequenceRuntime.time=0;sequenceRuntime.pressed.clear();sequenceRuntime.inside.clear();sequenceRuntime.fired.clear();sequenceRuntime.cooldowns.clear();sequenceRuntime.jobs=[];sequenceRuntime.signals=[];sequenceRuntime.trace=[];sequenceRuntime.errors=[];sequenceRuntime.observed.clear();sequenceRuntime.interactions=[];sequenceRuntime.signalActors.clear();resetGameSession();for(const v of gameProject.variables)if(safeKey(v.name))sequenceRuntime.globals[v.name]=coerceVariable(v.type,v.value)}
 export const emitSequenceSignal=(name,actorId=null)=>{const key=String(name||'').slice(0,60);if(sequenceRuntime.signals.length<MAX_SIGNALS){sequenceRuntime.signals.push(key);if(Number.isSafeInteger(actorId))sequenceRuntime.signalActors.set(key,actorId)}};
 export function queueSequenceInteraction(actorId,targetId){if(![actorId,targetId].every(id=>Number.isSafeInteger(id)&&id>0)||sequenceRuntime.interactions.length>=8)return false;sequenceRuntime.interactions.push({actorId,targetId});return true}
 export function chooseSequenceDialogue(index,options={}){if(!gameIsRunning())return false;const owner=gameSession.dialogue?.actorId,signals=chooseGameDialogue(index,options);if(!signals)return false;for(const signal of signals)emitSequenceSignal(signal,owner);return true}
@@ -354,6 +355,7 @@ export function updateSequences(dt,ctx){
  // Unity standard components (Constraints, Constant Force, Playable Director)
  // run before triggers so Timeline signals are observed in the same frame.
  updateStandardComponents(dt,ctx,{emitSignal:emitSequenceSignal});
+ updateEffectRenderers(dt,ctx);
  // Shared race clock for racing Blueprints; advances only while a race is active.
  if(number(rt.globals.raceStarted)===1&&number(rt.globals.raceFinished)!==1)rt.globals.raceElapsed=Math.round((number(rt.globals.raceElapsed)+dt)*1000)/1000;
  const keys=ctx.keys instanceof Set?ctx.keys:new Set(),player=ctx.player||null,objects=Array.isArray(ctx.entities)?ctx.entities:[];

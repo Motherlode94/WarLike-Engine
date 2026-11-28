@@ -33,6 +33,7 @@ import {tickFxRuntime,emitFx} from './fx-runtime.js';
 import {isTypingTarget} from './editor-clipboard.js';
 import {sampleRigPose,deformGlbParts,animationClipForState} from './gltf-animation.js';
 import {cameraObstacleForEntity,cameraRigFor,cameraTargetFor,resolveCameraBoom,cameraPose,cameraDamping,cameraHandoffStep} from './play-camera.js';
+import {createEffectRenderer3d} from './effect-renderers.js';
 import {activeSceneCamera,sceneCameraView,cameraMovementYaw} from './scene-camera-3d.js';
 import {CameraTransition3d} from './camera-transition-3d.js';
 import {gameIsRunning,gameSession,setGamePhase} from './game-session.js';
@@ -591,6 +592,8 @@ export function init3d(canvas,host,buttons){
  document.addEventListener('warlike:change',syncProjectView);
  syncProjectView();
  const fxRenderer=createFxRenderer3d(gl);view3d.fxStats=fxRenderer.stats;
+ // Line / Trail Renderer ribbons and Lens Flares (Unity Effects).
+ const effectRenderer=createEffectRenderer3d(gl);
  const cameraTransition=new CameraTransition3d();
  let transitionPose=null;
  const currentSceneCameraPose=()=>transitionPose||sceneCameraView(activeSceneCamera(state.entities),state.entities,{yaw:view3d.yaw,pitch:view3d.pitch});
@@ -1411,6 +1414,7 @@ export function init3d(canvas,host,buttons){
   gl.depthMask(true);gl.disable(gl.BLEND);
   if(!state.playing)tickFxRuntime(state.entities.filter(o=>o.fxEmitter?.preview),dt,'3d');
   fxRenderer.draw(cam,w,h,state.playing?state.entities:[]);
+  effectRenderer.draw(cam,state.entities,[w,h],{dt,project:project3d});
   if(!state.playing){gl.useProgram(program);bind(outline);for(const o of objects.filter(o=>state.selected.includes(o.id))){const b=objectBounds3d(o);model([b.x,b.y,b.z],[b.w*1.03,b.h*1.03,b.d*1.03],[.32,1,.8,1],(o.rotation||0)*Math.PI/180,o);profileDraw(outline.count,'lines');gl.drawArrays(gl.LINES,0,outline.count)}}
   if(isFps()&&gameIsRunning()&&healthOf(playableActor(state.entities))>0){
    const actor=playableActor(state.entities),id=actor.weaponSystem?.model3dId;

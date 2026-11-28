@@ -171,7 +171,7 @@ export function synchronizeRapierScene(scene,entities){
  }
  scene.world.propagateModifiedBodyPositionsToColliders?.();return true;
 }
-export function moveRapierCharacter3d(scene,o,dx,dy,dz,{ignore=null,entities=null}={}){
+export function moveRapierCharacter3d(scene,o,dx,dy,dz,{ignore=null,entities=null,preview=false}={}){
  const r=scene?.actors.get(o.id);if(!r?.controller||!r.collider)return null;
  const requested={x:n(dx)/64,y:n(dz)/64,z:n(dy)/64},position=colliderPosition3d(o);
  // Scripts, doors, vehicles and AI may have moved since the frame began.
@@ -195,6 +195,7 @@ export function moveRapierCharacter3d(scene,o,dx,dy,dz,{ignore=null,entities=nul
    v.y=Math.max(v.y,top-n(o.elevation3d));
   }
  }
+ if(preview)return {movement:{x:v.x*64,y:v.z*64,z:v.y*64}};
  const p={x:position.x+v.x,y:position.y+v.y,z:position.z+v.z};
  r.body.setTranslation(p,true);r.body.setNextKinematicTranslation?.(p);
  o.x+=v.x*64;o.y+=v.z*64;o.elevation3d=n(o.elevation3d)+v.y;o.grounded3d=r.controller.computedGrounded();r.lastPosition=scenePosition(o);
@@ -226,6 +227,7 @@ export function moveRapierBody3d(scene,o,dx,dy,dz,options={}){
  if(o.collision3d===false||o.collider3d?.enabled===false||!r){
   // A collider rejected for shear must not quietly revert to an AABB.
   if(scene.skipped.has(o.id))return {...free,blockedX:true,blockedY:true,blockedZ:true};
+  if(options.preview)return {...free,movement:{x:n(dx),y:n(dy),z:n(dz)}};
   o.x=n(o.x)+n(dx);o.y=n(o.y)+n(dy);o.elevation3d=n(o.elevation3d)+n(dz)/64;return free;
  }
  if(!r.controller){

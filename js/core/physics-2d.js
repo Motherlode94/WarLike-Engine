@@ -1,3 +1,4 @@
+import {moveBody3d,solidBody3d,supportBody3d,activeBody3d} from './collision-3d.js';
 import {colliderShape2d,colliderDepenetration2d,colliderSweep2d} from './collider-shapes-2d.js';
 import {applyPhysicsTools2d,solveJoint2d} from './physics-tools-2d.js';
 export {colliderShape2d} from './collider-shapes-2d.js';
@@ -34,7 +35,8 @@ export function solidCollider2d(o){
  if(a?.category==='Buildings')return o.buildCollision!==false&&!['construction','destroyed'].includes(o.buildState);
  return a?.category==='Props'&&(/crate|barrel|wall|sandbag|fence|rock|stone|palisade|barrier|box/i.test(a.id));
 }
-export function moveBody2d(body,dx,dy,entities){
+export function moveBody2d(body,dx,dy,entities,{preview=false}={}){
+ if(preview){const probe={...body},result=moveBody2d(probe,dx,dy,entities.filter(o=>o!==body));return {...result,movement:{x:probe.x-body.x,y:probe.y-body.y,z:0}};}
  const result={blockedX:false,blockedY:false,grounded:false,ceiling:false,hits:[]};
  if(body.enabled===false)return result;
  if(body.collider2d?.enabled===false||!body.collider2d&&(body.collision2d===false||body.collision3d===false)||body.collider2d?.isTrigger){body.x+=n(dx);body.y+=n(dy);body.grounded2d=false;return result}
@@ -59,7 +61,7 @@ export function stepPhysics2d(entities,dt,{exclude=null,only=null}={}){
  const frame=clamp(n(dt),0,.1);if(!frame)return;
  const count=Math.max(1,Math.ceil(frame/(1/120))),step=frame/count;
  for(let i=0;i<count;i++)for(const o of entities){
-  const rb=o.rigidbody2d;if(o.enabled===false||o._sequenceDestroyed||o===exclude||o._netRemote&&!only||only&&o!==only||!rb?.enabled||rb.bodyType==='static')continue;
+  const rb=o.rigidbody2d;if(o.enabled===false||o._sequenceDestroyed||o.platformMotion?.enabled===true||o===exclude||o._netRemote&&!only||only&&o!==only||!rb?.enabled||rb.bodyType==='static')continue;
   rb.vx=clamp(n(rb.vx),-100000,100000);rb.vy=clamp(n(rb.vy),-100000,100000);
   applyPhysicsTools2d(o,entities,step);
   if(rb.bodyType!=='kinematic')rb.vy+=clamp(n(rb.gravity,980),-10000,10000)*clamp(n(rb.gravityScale,1),-10,10)*step;
@@ -70,6 +72,8 @@ export function stepPhysics2d(entities,dt,{exclude=null,only=null}={}){
  }
 }
 export function walkPlatformer2d(player,dt,keys,entities,{pressedKeys=new Set()}={}){
+ const prior=player._support2d,priorSupport=prior&&entities.find(o=>o.id===prior.id&&solidCollider2d(o));
+ if(priorSupport&&n(player.rigidbody2d?.vy)>=0){moveBody2d(player,n(priorSupport.x)-prior.x,n(priorSupport.y)-prior.y,entities.filter(o=>o!==priorSupport));}
  const cfg=player.controller2d||defaultController2d();player.rigidbody2d??=defaultRigidbody2d();const rb=player.rigidbody2d;
  if(rb.enabled===false||rb.bodyType==='static')return {moving:false,sprinting:false,mode:'platformer'};
  const frame=clamp(n(dt),0,.1),axis=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('q')||keys.has('arrowleft'));
@@ -86,6 +90,8 @@ export function walkPlatformer2d(player,dt,keys,entities,{pressedKeys=new Set()}
  player._jump2dHeld=jump;
  rb.vx=axis*Math.max(0,n(sprint?cfg.sprintSpeed:cfg.walkSpeed,sprint?295:190))*(player.survival?.enabled!==false&&player.survival&&player.survivalState?.rest<15?.6:1);
  stepPhysics2d(entities.includes(player)?entities:[player,...entities],frame,{only:player});
+ const standing=supportPlatform2d(player,entities);
+ player._support2d=standing&&n(rb.vy)>=0?{id:standing.id,x:standing.x,y:standing.y}:null;
  // Other bodies are stepped by the scene runtime, not again by the controller.
  return {moving:axis!==0,sprinting:axis!==0&&sprint,mode:'platformer'};
 }
@@ -97,4 +103,52 @@ export function samplePlatformMotion(origin,destination,elapsed,duration){
  if(!origin||!destination||![origin.x,origin.y,destination.x,destination.y,elapsed,duration].every(Number.isFinite)||duration<=0)return null;
  const phase=((elapsed/duration%2)+2)%2,t=phase<=1?phase:2-phase;
  return {x:origin.x+(destination.x-origin.x)*t,y:origin.y+(destination.y-origin.y)*t};
+}
+
+export const defaultPlatformMotion=()=>({enabled:true,offsetX:128,offsetY:0,offsetElevation:0,duration:3});
+export function inspectPlatformMotion(config,entity=null,{mode='3d'}={}){
+ if(!config||typeof config!=='object')return ['Plateforme mobile : configuration invalide.'];
+ const errors=[];
+ if(config.enabled!==undefined&&typeof config.enabled!=='boolean')errors.push('Plateforme mobile : activation booléenne requise.');
+ if(entity&&mode==='3d'&&(!entity.rigidbody3d?.enabled||entity.rigidbody3d.kinematic!==true))errors.push('Plateforme 3D : Rigidbody cinématique actif requis.');
+ if(entity&&mode==='2d'&&(!entity.rigidbody2d?.enabled||entity.rigidbody2d.bodyType!=='kinematic'))errors.push('Plateforme 2D : Rigidbody cinématique actif requis.');
+ if(entity&&(mode==='3d'?entity.collision3d===false||entity.collider3d?.enabled===false:entity.collider2d?.enabled===false||entity.collider2d?.isTrigger))errors.push('Plateforme mobile : collision solide requise.');
+ if(entity?._platformMotion){const state=entity._platformMotion;if(state.version!==1||!Number.isFinite(state.elapsed)||state.elapsed<0||!state.origin||!['x','y','elevation3d'].every(k=>Number.isFinite(state.origin[k])))errors.push('Plateforme mobile : état de mouvement sauvegardé invalide ou version non prise en charge.');}
+ if(!['offsetX','offsetY','offsetElevation','duration'].every(key=>Number.isFinite(config[key]))||config.duration<.1||config.duration>86400)errors.push('Plateforme mobile : courses finies et durée entre 0,1 et 86400 s requises.');
+ if(Math.hypot(config.offsetX,config.offsetY,config.offsetElevation*64)/config.duration>2000)errors.push('Plateforme mobile : vitesse maximale 2000 unités scène/s.');
+ if(mode==='2d'&&config.offsetElevation!==0)errors.push('Plateforme 2D : utiliser Course Y pour monter ou descendre.');
+ if(entity&&[entity.rotation,entity.rotationX3d,entity.rotationZ3d].some(v=>Number(v)))errors.push('Plateforme mobile : support rectangulaire sans rotation requis.');
+ return errors;
+}
+function supportPlatform2d(actor,entities){
+ const a=colliderRect2d(actor);return entities.find(o=>o!==actor&&solidCollider2d(o)&&collisionLayersAllow2d(actor,o)&&(()=>{const b=colliderRect2d(o);return a.x<b.x+b.w&&a.x+a.w>b.x&&Math.abs(a.y+a.h-b.y)<1.1})())||null;
+}
+// Motion phase belongs to the entity, so game saves resume the same path. Editor Stop restores authored data.
+export function updateMovingPlatforms(entities,dt,{mode='3d'}={}){
+ const frame=clamp(n(dt),0,.1);if(!frame)return;
+ for(const platform of entities){
+  const cfg=platform.platformMotion;
+  if(!cfg||cfg.enabled===false||!activeBody3d(platform)||inspectPlatformMotion(cfg,platform,{mode}).length)continue;
+  const signature=JSON.stringify(cfg);
+  if(platform._platformMotion?.version!==1||platform._platformMotion.signature!==signature)platform._platformMotion={version:1,signature,elapsed:0,origin:{x:n(platform.x),y:n(platform.y),elevation3d:n(platform.elevation3d)}};
+  const runtime=platform._platformMotion;if(!Number.isFinite(runtime.elapsed)||!runtime.origin||!['x','y','elevation3d'].every(k=>Number.isFinite(runtime.origin[k])))continue;
+  const riders=entities.filter(o=>o!==platform&&activeBody3d(o)&&(mode==='3d'?(o.controller3d||o.playable3d||o.type==='player')&&n(o._verticalVelocity)<=0&&supportBody3d(o,entities)===platform:actor2d(o)&&controllerMode2d(o,entities)==='platformer'&&n(o.rigidbody2d?.vy)>=0&&supportPlatform2d(o,entities)===platform));
+  for(const rider of riders)if(mode==='3d'){rider.grounded3d=true;rider._support3d={id:platform.id,x:n(platform.x),y:n(platform.y),z:n(platform.elevation3d)};}else rider._support2d={id:platform.id,x:n(platform.x),y:n(platform.y)};
+  const filtered=entities.filter(o=>!riders.includes(o)),move=(body,delta,list,preview)=>mode==='3d'?moveBody3d(body,delta.x,delta.y,delta.z,list,{recover:false,preview}):moveBody2d(body,delta.x,delta.y,list,{preview});
+  let remaining=frame;
+  for(let step=0;step<4&&remaining>1e-8;step++){
+   const boundary=(Math.floor((runtime.elapsed+1e-8)/cfg.duration)+1)*cfg.duration,t=Math.min(remaining,boundary-runtime.elapsed),elapsed=runtime.elapsed+t;
+   const point=samplePlatformMotion(runtime.origin,{x:runtime.origin.x+cfg.offsetX,y:runtime.origin.y+cfg.offsetY},elapsed,cfg.duration),height=samplePlatformMotion({x:runtime.origin.elevation3d,y:0},{x:runtime.origin.elevation3d+cfg.offsetElevation,y:0},elapsed,cfg.duration).x;
+   const delta={x:point.x-n(platform.x),y:point.y-n(platform.y),z:mode==='3d'?(height-n(platform.elevation3d))*64:0};
+   let fraction=1;
+   for(const body of [platform,...riders]){
+    const result=move(body,delta,body===platform?filtered:entities.filter(o=>o===body||o!==platform&&!riders.includes(o)),true),allowed=result.movement;
+    if(!allowed){fraction=0;break;}
+    for(const axis of ['x','y','z'])if(Math.abs(delta[axis])>1e-8)fraction=Math.min(fraction,clamp(allowed[axis]/delta[axis],0,1));
+   }
+   if(fraction<1e-7)break;
+   move(platform,{x:delta.x*fraction,y:delta.y*fraction,z:delta.z*fraction},filtered,false);
+   runtime.elapsed+=t*fraction;remaining-=t;if(fraction<.999999)break;
+  }
+ }
 }

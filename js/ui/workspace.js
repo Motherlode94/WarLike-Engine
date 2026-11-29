@@ -29,8 +29,23 @@ export {toolsState};
 const $=s=>document.querySelector(s);
 export function setTool(id){if(!['hand','move','rotate','scale','rect','transform'].includes(id))return;toolsState.tool=id;document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===id));$('#toolStatus').textContent=id[0].toUpperCase()+id.slice(1)+' tool';log('Outil : '+id)}
 let lines=[];
-export function log(message,level='info'){lines.push({message,time:new Date().toLocaleTimeString(),level});if(lines.length>160)lines.shift();drawLogs()}
-function drawLogs(){const root=$('#consoleEntries');if(!root)return;root.replaceChildren();const filters={info:$('#showInfo')?.checked,warn:$('#showWarn')?.checked,error:$('#showError')?.checked};for(const entry of lines.filter(x=>filters[x.level])){const div=document.createElement('div');div.className='console-line '+entry.level;div.textContent='['+entry.time+'] '+entry.message;root.append(div)}$('#consoleCount').textContent=lines.filter(x=>x.level==='error').length||lines.length}
+// Unity Console options (editor preference only, never project data).
+const CONSOLE_PREFS='warlike.console.prefs.v1';
+const consolePrefs={collapse:false,clearOnPlay:false,errorPause:false};
+try{Object.assign(consolePrefs,JSON.parse(localStorage.getItem(CONSOLE_PREFS)||'{}'))}catch{}
+const saveConsolePrefs=()=>{try{localStorage.setItem(CONSOLE_PREFS,JSON.stringify(consolePrefs))}catch{}};
+export function log(message,level='info'){lines.push({message,time:new Date().toLocaleTimeString(),level});if(lines.length>160)lines.shift();
+ // Error Pause: the first error while playing pauses the game, like Unity.
+ if(level==='error'&&consolePrefs.errorPause&&state.playing){const pause=document.getElementById('editorPause');if(pause&&!pause.disabled&&pause.getAttribute('aria-pressed')!=='true')pause.click()}
+ drawLogs()}
+function drawLogs(){const root=$('#consoleEntries');if(!root)return;root.replaceChildren();const filters={info:$('#showInfo')?.checked,warn:$('#showWarn')?.checked,error:$('#showError')?.checked};
+ const query=($('#consoleSearch')?.value||'').trim().toLocaleLowerCase('fr');
+ const counts={info:0,warn:0,error:0};for(const entry of lines)counts[entry.level]=(counts[entry.level]||0)+1;
+ let shown=lines.filter(x=>filters[x.level]&&(!query||String(x.message).toLocaleLowerCase('fr').includes(query)));
+ if(consolePrefs.collapse){const groups=new Map();for(const entry of shown){const key=entry.level+'\u0000'+entry.message;const group=groups.get(key);if(group){group.count++;group.time=entry.time}else groups.set(key,{...entry,count:1})}shown=[...groups.values()]}
+ for(const entry of shown){const div=document.createElement('div');div.className='console-line '+entry.level;div.textContent='['+entry.time+'] '+entry.message;if(entry.count>1){const badge=document.createElement('span');badge.className='console-collapse-count';badge.textContent=String(entry.count);div.append(badge)}root.append(div)}
+ for(const [id,level] of [['consoleInfoCount','info'],['consoleWarnCount','warn'],['consoleErrorCount','error']]){const node=$('#'+id);if(node)node.textContent=String(counts[level]>999?'999+':counts[level])}
+ $('#consoleCount').textContent=counts.error||lines.length}
 export function initWorkspace(){
 document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
 $('#snapEnabled').checked=localStorage.getItem('warlike.snap3d.enabled')==='true';toolsState.snap=$('#snapEnabled').checked;
@@ -115,6 +130,10 @@ spriteTab.onclick=()=>tab('spriteframes');
 document.addEventListener('warlike:change',renderSpriteFrames);
 $('#projectTab').onclick=()=>tab('project');$('#consoleTab').onclick=()=>tab('console');$('#consoleClear').onclick=()=>{lines=[];drawLogs()};
 ['showInfo','showWarn','showError'].forEach(id=>$('#'+id).onchange=drawLogs);
+for(const [id,key] of [['consoleCollapse','collapse'],['consoleClearOnPlay','clearOnPlay'],['consoleErrorPause','errorPause']]){const button=$('#'+id);if(!button)continue;button.setAttribute('aria-pressed',String(!!consolePrefs[key]));button.onclick=()=>{consolePrefs[key]=!consolePrefs[key];button.setAttribute('aria-pressed',String(consolePrefs[key]));saveConsolePrefs();drawLogs()}}
+if($('#consoleSearch'))$('#consoleSearch').oninput=drawLogs;
+// Clear on Play: empty the Console just before entering Play (button, menu or Ctrl+P).
+document.addEventListener('click',event=>{if(consolePrefs.clearOnPlay&&!state.playing&&event.target.closest?.('#play')){lines=[];drawLogs()}},true);
 window.addEventListener('error',e=>log(e.message,'error'));window.addEventListener('unhandledrejection',e=>log(String(e.reason),'error'));
 const tree=$('#assetFolders'),select=$('#assetCategory'),search=$('#assetSearch'),grid=$('#assetGrid'),sort=$('#assetSort'),size=$('#assetSize'),preview=$('#assetPreview');
 const lazyGlbObserver=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{

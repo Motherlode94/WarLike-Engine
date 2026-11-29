@@ -80,3 +80,20 @@ test('Unity Transform tool (Y) exists in 2D and 3D',async()=>{
  assert.match(readFileSync(new URL('../js/ui/workspace.js',import.meta.url),'utf8'),/y:'transform'/);
  assert.match(readFileSync(new URL('../js/core/gizmos-3d.js',import.meta.url),'utf8'),/data-gizmo-mode':'rotate'/);
 });
+
+test('Unity Console: Collapse, Clear on Play, Error Pause, search and per-level counts',()=>{
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8'),ws=readFileSync(new URL('../js/ui/workspace.js',import.meta.url),'utf8');
+ for(const id of ['consoleCollapse','consoleClearOnPlay','consoleErrorPause','consoleSearch','consoleInfoCount','consoleWarnCount','consoleErrorCount'])assert.match(html,new RegExp('id="'+id+'"'),id);
+ assert.match(ws,/CONSOLE_PREFS='warlike\.console\.prefs\.v1'/);
+ assert.doesNotMatch(ws,/localStorage\.(clear|removeItem)\(/);
+ assert.match(ws,/level==='error'&&consolePrefs\.errorPause&&state\.playing/);
+});
+
+test('editor Pause freezes without the game pause menu; a game pause still shows it',async()=>{
+ const {gameSession,setGamePhase,resetGameSession}=await import('../js/core/game-session.js');
+ resetGameSession();setGamePhase('paused');gameSession.editorPause=true;
+ setGamePhase('playing');assert.equal(gameSession.editorPause,false,'resuming clears the editor pause');
+ const flow=readFileSync(new URL('../js/runtime/ui/game-flow-ui.js',import.meta.url),'utf8');
+ assert.match(flow,/!\(gameSession\.phase==='paused'&&gameSession\.editorPause\)/);
+ resetGameSession();
+});

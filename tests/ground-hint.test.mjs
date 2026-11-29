@@ -17,3 +17,13 @@ test('2D : un Rigidbody dynamique a besoin d’un collider en dessous',()=>{
   assert.equal(groundHint(body,[body,ground],'2d'),null);
   assert.equal(groundHint({...body,rigidbody2d:{...body.rigidbody2d,gravityScale:0}},[body],'2d'),null,'sans gravité');
 });
+test('références : objet supprimé, Source absente, agent sans cible',async()=>{
+  const {referenceHints}=await import('../js/core/ground-hint.js');
+  const a={id:1,positionConstraint:{enabled:true,sourceId:0},springJoint3d:{enabled:true,connectedId:9}};
+  const h=referenceHints(a,[a]);
+  assert.ok(h.some(m=>/Position Constraint : choisis l’objet Source/.test(m)));
+  assert.ok(h.some(m=>/#9 n’existe plus/.test(m)));
+  const b={id:2,positionConstraint:{enabled:true,sourceId:1},springJoint3d:{enabled:true,connectedId:0},navigationAgent:{enabled:true,targetId:0,waypoints:[]}};
+  const h2=referenceHints(b,[a,b]);assert.equal(h2.length,1);assert.match(h2[0],/Navigation Agent/);
+  assert.deepEqual(referenceHints({id:3,lookAtConstraint:{enabled:false,sourceId:0}},[]),[],'composant désactivé : rien');
+});

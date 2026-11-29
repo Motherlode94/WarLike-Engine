@@ -81,7 +81,8 @@ export function renderGenericComponents(root,entity){
    const reference=objectReferenceKeys.includes(path.at(-1))&&typeof value==='number';
    const input=document.createElement(cameraMode||choices||reference?'select':'input');
    if(reference){
-    const objects=[{id:0,name:'Aucun'},...state.entities];if(value&&!objects.some(o=>o.id===value))objects.push({id:value,name:'Référence manquante'});
+    const key=path.at(-1),others=['sourceId','connectedId'].includes(key)?state.entities.filter(o=>o.id!==entity.id):state.entities;
+    const objects=[{id:0,name:key==='connectedId'?'Aucun · point du monde':'Aucun'},...others];if(value&&!objects.some(o=>o.id===value))objects.push({id:value,name:'Référence manquante'});
     for(const object of objects){const option=document.createElement('option');option.value=String(object.id);option.textContent=object.name+' · #'+object.id;input.append(option)}
     bindObjectReferenceDrop(input);
    }else if(cameraMode){

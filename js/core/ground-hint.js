@@ -20,3 +20,18 @@ export function groundHint(owner,entities,mode){
   const support=entities.some(o=>o!==owner&&o.visible!==false&&solid2d(o)&&overlap(x0,x1,o.x,o.x+(o.w||M))&&o.y>=bottom-4);
   return support?null:'Rien de solide sous cet objet : avec la gravité, il tombera hors de l’écran au lancement de Play. Ajoute un sol ou une plateforme avec un Collider 2D en dessous.';
 }
+
+// Références d'un composant vers un autre objet : objet supprimé, ou Source jamais choisie.
+const CONSTRAINTS={positionConstraint:'Position Constraint',rotationConstraint:'Rotation Constraint',scaleConstraint:'Scale Constraint',lookAtConstraint:'Look At Constraint',parentConstraint:'Parent Constraint'};
+const REFERENCE_KEYS=['sourceId','targetId','connectedId'];
+export function referenceHints(owner,entities,names={}){
+  if(!owner)return [];const ids=new Set(entities.map(o=>o.id)),out=[];
+  for(const [key,value] of Object.entries(owner)){
+    if(!value||typeof value!=='object'||Array.isArray(value)||value.enabled===false||key==='joint3d')continue; // joint3d : déjà bloquant dans la validation de Play
+    const label=names[key]||CONSTRAINTS[key]||key;
+    for(const ref of REFERENCE_KEYS){const id=Number(value[ref]);if(Number.isFinite(id)&&id>0&&!ids.has(id))out.push(label+' : l’objet #'+id+' n’existe plus (supprimé ?). Choisis une autre référence.')}
+    if(CONSTRAINTS[key]&&!(Number(value.sourceId)>0))out.push(label+' : choisis l’objet Source, sinon la contrainte ne fait rien.');
+    if(key==='navigationAgent'&&!(Number(value.targetId)>0)&&!(value.waypoints||[]).length)out.push((names[key]||'Navigation Agent')+' : ajoute une cible ou des points de passage, sinon l’agent reste sur place.');
+  }
+  return out;
+}

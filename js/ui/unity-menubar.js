@@ -252,7 +252,7 @@ function menuSpec(){
   'Fichier':[
    studio('Nouvelle scène','new',{key:'Ctrl+N'}),
    studio('Ouvrir une scène…','open'),
-   action('Ouvrir la démo WARLIKE ONE (trailer)',()=>{import('./warlike-one-demo.js').then(m=>m.openWarlikeOneTrailer()).catch(error=>notice('Démo indisponible : '+error.message))},editing,{title:'Crée un nouveau projet 3D avec la cinématique de poursuite, la conduite et l’arrivée sur la base'}),
+   action('Ouvrir WARLIKE ONE (le jeu du site)',()=>{import('./warlike-one-demo.js').then(m=>m.openWarlikeOne()).catch(error=>notice('WARLIKE ONE indisponible : '+error.message))},editing,{title:'Ouvre le même jeu que warlike-one.pages.dev dans un seul projet, puis l’affiche avec le lecteur et l’habillage du site'}),
    studio('Récupérer la scène précédente','recoverBackup'),
    sep,
    proxy('Enregistrer le projet','#hubSave',{key:'Ctrl+S'}),
@@ -379,6 +379,7 @@ function menuSpec(){
    proxy('Play / Stop','#play',{key:'Ctrl+P',checked:()=>state.playing,claims:['#play','[data-studio-action="play"]']}),
    proxy('Pause','#editorPause',{key:'Ctrl+Shift+P',checked:()=>byId('editorPause')?.getAttribute('aria-pressed')==='true'}),
    proxy('Step','#editorStep',{key:'Ctrl+Alt+P'}),
+   action('Aperçu joueur (lecteur et habillage du site)',()=>{import('./player-preview.js').then(m=>m.openPlayerPreview()).catch(error=>notice('Aperçu indisponible : '+error.message))},editing,{title:'Lance le projet ouvert dans le vrai lecteur : écran titre, HUD et CSS identiques au jeu publié'}),
    sep,
    proxy('Vue Jeu','#gameTab'),
    proxy('Multijoueur local · Coop privée','#openLanPanel'),

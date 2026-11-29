@@ -58,3 +58,17 @@ Les **WarLike Originals** (habitat martien, entrepôt, station radar, tours de g
 ## Vérifications effectuées
 
 `tests/warlike-one-scene.test.mjs` (catalogue, IDs, format d’import, chaînage des signaux, portail dans le hub, JSON à jour). Export Web du jeu lancé dans Chromium : Play prêt, aucune erreur de page ni ressource manquante, rendu de l’entraînement et du hub vérifié par capture. Le parcours complet manette en main (combat, IA, ouverture des barrières) reste à valider dans un vrai navigateur.
+
+
+## Un seul jeu : site, éditeur et aperçu joueur (29 novembre 2026)
+
+- **Une définition** : `js/core/warlike-one-game.js`. Le lecteur du site (`play.html?game=warlike-one`) et l’éditeur partent tous deux de cette définition.
+- **Éditeur** : Fichier › « Ouvrir WARLIKE ONE (le jeu du site) » ouvre le projet « WARLIKE ONE ». Il est créé une seule fois puis réutilisé : pas de second projet, pas de copie. Le trailer n’est plus proposé dans ce menu ; les projets « WARLIKE ONE — Trailer » déjà créés s’ouvrent toujours comme des projets ordinaires.
+- **Même écran titre et même CSS** : l’éditeur affiche le jeu dans le vrai lecteur (`play.html`, celui que le site intègre), auquel il remet le projet ouvert. Game › « Aperçu joueur » fait de même pour n’importe quel projet. L’éditeur cesse de dessiner pendant l’aperçu.
+
+Limites :
+
+- Le projet « WARLIKE ONE » garde les modifications faites dans l’éditeur. S’il a été modifié, l’aperçu montre la version modifiée, alors que le site public montre toujours la définition d’origine (sauf en mode `?engine=live`). Il n’y a pas encore de commande « rétablir le jeu d’origine ».
+- Le projet est reconnu par son nom et son type 3D : le renommer en crée un nouveau à la prochaine ouverture.
+- « Tester » (Play dans l’éditeur) garde l’habillage de l’éditeur ; l’habillage du site est celui de l’aperçu joueur.
+- Vérifié dans Chrome en local : mêmes feuilles de style, mêmes styles calculés de l’écran titre, 273 objets des deux côtés, jeu lancé dans l’aperçu, projet réutilisé. Non vérifié : en production sur warlike-engine.pages.dev (en-têtes CSP réels), Firefox, Edge.

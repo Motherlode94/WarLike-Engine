@@ -14,9 +14,9 @@ const say=(text,detail='')=>{if(!notice)return;notice.hidden=false;notice.replac
 // player can never drift from the editor's version.
 export const playableGames=Object.freeze({
  'warlike-one':async()=>{
-  const {createWarlikeOneScene}=await import('./core/warlike-one-scene.js');
-  const demo=createWarlikeOneScene('3d');
-  return {mode:'3d',title:'WARLIKE ONE',genre:demo.genre||'adventure',entities:demo.entities,camera:demo.camera};
+  // Same definition as the editor's WARLIKE ONE project: one game, no copy.
+  const {createWarlikeOneGame}=await import('./core/warlike-one-game.js');
+  return createWarlikeOneGame();
  }
 });
 export function gameDefinitionFor({mode,title,genre,entities,camera},id){

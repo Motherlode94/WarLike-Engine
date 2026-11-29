@@ -98,7 +98,8 @@ test('WARLIKE ONE trailer scene: chase, drive, arrival trigger, disembark, open 
 
 test('the demo opens only on request, as a new project',()=>{
  const menu=readFileSync(new URL('../js/ui/unity-menubar.js',import.meta.url),'utf8'),demo=readFileSync(new URL('../js/ui/warlike-one-demo.js',import.meta.url),'utf8');
- assert.match(menu,/Ouvrir la démo WARLIKE ONE \(trailer\)/);
+ // The File menu now opens the game itself; the trailer builder stays for existing trailer projects.
+ assert.match(menu,/Ouvrir WARLIKE ONE \(le jeu du site\)/);assert.doesNotMatch(menu,/openWarlikeOneTrailer/);
  assert.match(demo,/createProject\(WARLIKE_ONE_PROJECT,'3d'\)/);
  assert.doesNotMatch(readFileSync(new URL('../js/core/project-hub.js',import.meta.url),'utf8'),/warlike-one/i,'new projects stay empty');
 });

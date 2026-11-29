@@ -22,7 +22,7 @@ export const WARLIKE_ONE_MODELS=Object.freeze({
 });
 const MD=WARLIKE_ONE_MODELS;
 export const WARLIKE_ONE_IDS=Object.freeze({
- player:10,heroCar:20,pursuerA:21,pursuerB:22,gunship:30,transport:31,fighterA:32,fighterB:33,fighterPass:34,
+ player:10,heroCar:20,pursuerA:21,pursuerB:22,pursuerC:23,gunship:30,transport:31,fighterA:32,fighterB:33,fighterPass:34,
  directorChase:50,directorArrival:51,directorGate:52,gameplayCamera:60,
  camRoadside:61,camHeli:62,camChase:63,camCrane:64,camLanding:65,camDoor:66,
  arrivalTrigger:70,beacon:71,helipad:72,gate:73,gateTrigger:74,gateLight:75
@@ -91,6 +91,12 @@ export function createWarlikeOneTrailerScene(){
  const pursuerB=car(I.pursuerB,MD.pursuerB,'Poursuivant · Blindé 2',behind(road,30),heading(road[0],road[1]));
  pursuerB.splineAnimate={enabled:true,points:path([behind(chaseRight,30),...chaseRight]),speed:20.2,loopMode:'once',alignToPath:true,bank:0,playOnAwake:false,startSignal:'chase:start',completeSignal:'',smooth:true};
  delete pursuerB.vehicleController;
+ // A third interceptor waits behind the hand-over point and chases the player
+ // while they drive (Vehicle Pursuit), then breaks off when the base cinematic starts.
+ const pursuerC=car(I.pursuerC,MD.pursuerA,'Poursuivant · Interceptor 3',[150,252],heading(road[CHASE_END-1],road[CHASE_END]));
+ delete pursuerC.vehicleController;
+ pursuerC.vehiclePursuit={enabled:true,targetId:0,startSignal:'chase:end',stopSignal:'arrival:start',maxSpeed:17,acceleration:8,turnRate:120,followDistance:5,altitude:0,avoidObstacles:true,contactDistance:4,contactSignal:'pursuit:hit'};
+ pursuerC.sequences=[{enabled:true,event:'signal',signal:'pursuit:hit',key:'e',radius:96,interval:3,once:false,conditions:[],instructions:[{type:'message',value:'« Il te colle au pare-chocs, Kade ! Accélère ! »'}]}];
  // The pursuers end against a roadblock of the gunship strike: wrecks stay as obstacles.
  for(const [i,p] of [[0,[121,262]],[1,[142,250]]])prop(MD.tire,'Débris '+(i+1),p,{w:.9*M,h:.9*M,d:.9*M});
 

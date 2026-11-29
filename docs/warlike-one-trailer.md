@@ -4,7 +4,7 @@ Ouvrir : **Fichier ▸ Ouvrir la démo WARLIKE ONE (trailer)**. La démo est cr�
 
 ## Déroulé (Play)
 1. **La poursuite** (Timeline « La poursuite », 12,8 s) : l'Intercepteur file sur la route, poursuivi par deux véhicules, escorté par l'hélicoptère Viper. Trois plans : bord de route, hélico latéral, caméra embarquée. Bandes noires, commandes bloquées, **Espace** pour passer.
-2. **La conduite** : à la fin de la Timeline, le joueur prend le volant (caméra replacée derrière la voiture). Objectif : rejoindre la balise de la base avancée, en évitant barrages, caisses, fûts et camions abandonnés.
+2. **La conduite** : à la fin de la Timeline, le joueur prend le volant (caméra replacée derrière la voiture). Objectif : rejoindre la balise de la base avancée, en évitant barrages, caisses, fûts et camions abandonnés. Un troisième intercepteur (**Vehicle Pursuit**) prend le joueur en chasse, contourne les obstacles et abandonne quand la cinématique d'arrivée commence.
 3. **L'arrivée** : la **Timeline Trigger** de la balise lance la Timeline « L'arrivée » (10,5 s) : plan grue, atterrissage du transport Atlas, passage du Titan, plan sur la portière.
 4. **Le débarquement** : Kade descend de la voiture ; nouvel objectif « Traverse la base jusqu'à la porte WARLIKE ONE », gardes hostiles.
 5. **La porte** : la Timeline Trigger de la porte lance une courte Timeline (2,6 s) dont le signal charge la scène **WARLIKE ONE** (Blueprint « Charger la scène »). Arrêter le Play ramène à la scène du trailer.
@@ -17,6 +17,7 @@ Carte ouverte de 500 × 500 m : route, désert, forêts et rochers, deux chasseu
 | **Playable Director** | Signaux, **piste caméra** (Cinemachine Track : « début-fin:ID caméra »), options **Cinématique** : bandes noires, blocage des commandes, passable |
 | **Spline Animate** (Animation) | Déplace un objet sur un chemin « x,z[,hauteur] ; … » en mètres : voitures, avions, hélicoptères, caméras sur rail ; démarrage au signal, signal d'arrivée, inclinaison en virage |
 | **Timeline Trigger** (Playables) | Lance un Director quand le joueur (à pied ou au volant) entre dans la zone |
+| **Vehicle Pursuit** (Navigation) | IA de poursuite cinématique : prend en chasse le joueur ou son véhicule, freine à la distance de poursuite, contourne les obstacles, altitude optionnelle (hélicoptères) ; démarrage / abandon sur signal, signal au contact |
 | **Look At Constraint** | Vise la cible (une caméra 3D vise en lacet et tangage) |
 | Blueprints | « Mettre le joueur au volant », « Faire descendre le joueur du véhicule », « Timeline · Passer la cinématique », objectifs, messages (sous-titres pendant une cinématique) |
 

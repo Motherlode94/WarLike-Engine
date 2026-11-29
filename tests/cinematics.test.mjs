@@ -102,3 +102,37 @@ test('the demo opens only on request, as a new project',()=>{
  assert.match(demo,/createProject\(WARLIKE_ONE_PROJECT,'3d'\)/);
  assert.doesNotMatch(readFileSync(new URL('../js/core/project-hub.js',import.meta.url),'utf8'),/warlike-one/i,'new projects stay empty');
 });
+
+test('Vehicle Pursuit chases the player, brakes at the follow distance, avoids obstacles and signals contact',async()=>{
+ const {defaultVehiclePursuit,pursuitState}=await import('../js/core/cinematics.js');
+ resetStandardComponents();
+ const M=64,box=(id,x,z,size=2)=>({id,type:'object',x:x*M-size*M/2,y:z*M-size*M/2,w:size*M,h:size*M,depth3d:size*M,elevation3d:0,rotation:0});
+ const pursuer={...box(1,0,0),vehiclePursuit:{...defaultVehiclePursuit(),startSignal:'go',stopSignal:'halt',maxSpeed:15,followDistance:6,contactDistance:7,contactSignal:'hit'}};
+ const player=box(2,0,-60,1);
+ const wall={...box(3,0,-25,3),collision3d:true,solid3d:true};
+ const entities=[pursuer,player,wall];
+ const pivot=o=>entityPivot3d(o);
+ frames(entities,1,{player});
+ assert.deepEqual(pivot(pursuer),[0,0,0],'waits for its start signal');
+ const emitted=[];let minWall=Infinity;
+ updateStandardComponents(1/30,{playing:true,mode:'3d',entities,player,signals:['go']},{emitSignal:s=>emitted.push(s)});
+ for(let t=0;t<12;t+=1/30){updateStandardComponents(1/30,{playing:true,mode:'3d',entities,player,signals:[]},{emitSignal:s=>emitted.push(s)});const p=pivot(pursuer);minWall=Math.min(minWall,Math.hypot(p[0],p[2]+25))}
+ const p=pivot(pursuer),d=Math.hypot(p[0],p[2]+60);
+ assert.ok(d<8,'caught up with the player: '+d);
+ assert.ok(d>2,'stops behind, not on top of the player: '+d);
+ assert.ok(minWall>1.5,'went around the obstacle: '+minWall);
+ assert.ok(emitted.includes('hit'),'contact signal');
+ // Breaking off: the stop signal brakes it to a halt.
+ player.y-=200*M;
+ updateStandardComponents(1/30,{playing:true,mode:'3d',entities,player,signals:['halt']},{emitSignal:()=>{}});
+ frames(entities,4,{player});
+ assert.equal(pursuitState(pursuer).speed,0);
+});
+
+test('WARLIKE ONE trailer: an interceptor pursues the player during the drive',()=>{
+ const {entities}=createWarlikeOneTrailerScene();
+ const c=entities.find(o=>o.id===I.pursuerC);
+ assert.equal(c.vehiclePursuit.startSignal,'chase:end');
+ assert.equal(c.vehiclePursuit.stopSignal,'arrival:start');
+ assert.ok(componentChoices('3d').some(d=>d.id==='vehiclePursuit'));
+});

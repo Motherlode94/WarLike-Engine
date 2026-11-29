@@ -1,3 +1,4 @@
+import {paranormalAtmosphere} from './paranormal-atmosphere.js';
 import {stepPossession} from './paranormal-possession.js';
 import {readDetector} from './paranormal-detector.js';
 import {inputActionPressed} from './input-actions.js';
@@ -161,11 +162,12 @@ export function tickParanormalActors(entities,dt,{mode='3d',signal=()=>{},inputO
  const actors=entities.filter(o=>active(o)&&o.paranormalSanity&&o.paranormalSanity.enabled!==false);
  const emitters=entities.filter(o=>active(o)&&o.paranormalManifestation&&o.paranormalManifestation.enabled!==false);
  const detectors=entities.filter(o=>active(o)&&o.paranormalDetector&&o.paranormalDetector.enabled!==false);
- const live=new Set([...actors,...spirits,...emitters,...detectors,...entities.filter(o=>active(o)&&o.paranormalPossession&&o.paranormalPossession.enabled!==false)]);
+ const live=new Set([...actors,...spirits,...emitters,...detectors,...entities.filter(o=>active(o)&&o.paranormalPossession&&o.paranormalPossession.enabled!==false),...entities.filter(o=>active(o)&&o.paranormalAtmosphere&&o.paranormalAtmosphere.enabled!==false)]);
  for(const o of entities){
   if(!o||typeof o!=='object')continue;
   if(!live.has(o)){paranormalActors.delete(o);continue;}
   const previous=paranormalActors.get(o);
+  if(previous&&(!o.paranormalAtmosphere||o.paranormalAtmosphere.enabled===false))delete previous.atmosphere;
   if(previous&&(!o.paranormalPossession||o.paranormalPossession.enabled===false))delete previous.possession;
   if(previous&&!emitters.includes(o)&&Object.hasOwn(previous,'manifestation')){delete previous.manifestation;delete previous.lastManifestation;}
   if(previous&&!detectors.includes(o))delete previous.detector;
@@ -212,6 +214,16 @@ export function tickParanormalActors(entities,dt,{mode='3d',signal=()=>{},inputO
  const value=stepPossession(prev.possession,dt,{exposure,resistance});
  paranormalActors.set(o,{...prev,possession:value});
  if(value.transition)signal('paranormal:possession:'+value.transition,o.id);
+ }
+
+ for(const o of entities){if(!active(o)||!o.paranormalAtmosphere||o.paranormalAtmosphere.enabled===false)continue;
+ const cfg=o.paranormalAtmosphere,prev=paranormalActors.get(o)||{},old=prev.atmosphere;
+ const event=prev.lastManifestation,changed=event&&event!==old?.lastEvent;
+ const elapsed=changed?0:(old?.elapsed??0)+Math.min(dt,.1);
+ const current=elapsed<Math.max(.1,cfg.duration||2)?event:null;
+ const value=paranormalAtmosphere(current,{elapsed,intensity:cfg.intensity,baseLight:cfg.baseLight});
+ paranormalActors.set(o,{...prev,atmosphere:{...value,elapsed,lastEvent:event}});
+ if(changed&&value.cue)signal('paranormal:audio:'+value.cue,o.id);
  }
 
 }

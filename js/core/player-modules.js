@@ -138,6 +138,8 @@ export const playerModules=[
   "js/core/navigation-agent.js",
   "js/core/ocean-system.js",
   "js/core/open-world-systems.js",
+  "js/core/paranormal-sanity.js",
+  "js/core/paranormal-spirit.js",
   "js/core/particle-system.js",
   "js/core/pathfinding.js",
   "js/core/physics-2d-unity.js",

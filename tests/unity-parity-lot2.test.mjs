@@ -61,7 +61,7 @@ test('Toggle Active State uses the existing enabled flag and the scene contract'
  assert.match(menu,/function toggleActiveState\(\)/);assert.ok(menu.includes("'Alt+Shift+A'"));
  assert.match(menu,/if\(activate\)delete o\.enabled;else o\.enabled=false/,'active objects carry no extra field: old saves stay byte-identical');
  assert.match(inspector,/if\(activeToggle\.checked\)delete o\.enabled;else o\.enabled=false/);
- assert.match(hierarchy,/classList\.toggle\('is-inactive',object\.enabled===false\)/);
+ assert.match(hierarchy,/classList\.toggle\('is-inactive',object\.enabled===false\|\|inactiveByParent\.has\(object\.id\)\)/);
  assert.match(read('css/editor-hierarchy.css'),/\.is-inactive>/);
  // The canonical scene already maps this flag to GameObject.active.
  const scene=canonicalScene([{id:1,name:'A',type:'object',x:0,y:0,w:10,h:10},{id:2,name:'B',type:'object',x:0,y:0,w:10,h:10,enabled:false}]);

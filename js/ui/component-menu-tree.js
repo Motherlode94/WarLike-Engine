@@ -40,6 +40,7 @@ const overrides={
  animalController:['Gameplay','Animals'],
  ai:['Navigation','Agents'],navigationAgent:['Navigation','Agents'],
  tacticalUnit:['Navigation','RTS'],'data-TacticalSquad':['Navigation','RTS'],
+ rtsResource:['Navigation','RTS'],rtsHarvester:['Navigation','RTS'],rtsDepot:['Navigation','RTS'],rtsProduction:['Navigation','RTS'],rtsHeadquarters:['Navigation','RTS'],rtsCommander:['Navigation','RTS'],rtsMinimap:['Navigation','RTS'],
  'data-FollowActor':['Navigation','Following']
 };
 export function componentMenuPath(option,category){

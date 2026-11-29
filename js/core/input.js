@@ -2,7 +2,7 @@ import {suspendGamepadInput} from './input-actions.js';
 import {isTypingTarget} from './editor-clipboard.js';
 import {toolsState} from './view-options.js';
 import {hitGizmo2d,gizmoCenter} from './gizmos-2d.js';
-import {orderRtsMove,orderRtsGroup,isRtsUnit} from './rts-orders.js';
+import {orderRtsMove,orderRtsGroup,isRtsUnit,isRtsSelectable} from './rts-orders.js';
 import {state,notify} from './state.js';
 import {toWorld,zoomAt} from './camera.js';
 import {record,undo,redo} from './history.js';
@@ -25,7 +25,7 @@ export function attachInput(canvas,host){
  canvas.addEventListener('pointerdown',e=>{
   if(state.playing){
    const point=toWorld(screen(e)),unit=[...state.entities].reverse().find(o=>o.visible!==false&&point.x>=o.x&&point.x<=o.x+o.w&&point.y>=o.y&&point.y<=o.y+o.h);
-   if(e.button===0&&unit&&isRtsUnit(unit)){state.selected=additive(e)?(state.selected.includes(unit.id)?state.selected.filter(id=>id!==unit.id):[...state.selected,unit.id]):[unit.id];e.preventDefault();notify()}
+   if(e.button===0&&unit&&isRtsSelectable(unit)){state.selected=additive(e)?(state.selected.includes(unit.id)?state.selected.filter(id=>id!==unit.id):[...state.selected,unit.id]):[unit.id];e.preventDefault();notify()}
    if(e.button===2){const count=unit&&(unit.ai?.enabled||unit.tags?.includes('enemy'))?orderRtsGroup(state.entities,state.selected,'attack',unit.id):orderRtsMove(state.entities,state.selected,point);if(count)e.preventDefault()}
    return;
   }

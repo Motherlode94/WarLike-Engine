@@ -49,6 +49,8 @@ export class WebScriptRuntime {
    binding.AI=Object.fromEntries(['Set','Get','Faction','Target','Follow','Patrol','Stop'].map(method=>[method,(...args)=>api.call('AI.'+method,args)]));
    binding.Combat=Object.fromEntries(['Set','Get','AimAt','Melee','Fire','Cast','Reload'].map(method=>[method,(...args)=>api.call('Combat.'+method,args)]));
    binding.Animator=Object.fromEntries(['Play','CrossFade','SetSpeed','GetSpeed','SetFloat','SetInteger','SetBool','GetFloat','GetInteger','GetBool','IsName','GetNormalizedTime','IsInTransition','SetTrigger','ResetTrigger'].map(method=>[method,(...args)=>api.call('Animator.'+method,args)]));
+   binding.RTS=Object.fromEntries(['Team', 'Stock', 'AddResource', 'Pay', 'Supply', 'SupplyCap', 'Train', 'CancelTraining', 'Queue', 'Progress', 'MoveTo', 'AttackMoveTo', 'Attack', 'Follow', 'Hold', 'Stop'].map(method=>[method,(...args)=>api.call('RTS.'+method,args)]));
+   binding.Particles=Object.fromEntries(['Play','Stop','Emit'].map(method=>[method,(...args)=>api.call('Particles.'+method,args)]));
    binding.gameObject={get name(){return String(entity.name||'')},get activeSelf(){return entity.enabled!==false||entity._inactiveByParent===true},get activeInHierarchy(){return entity.enabled!==false},SetActive:value=>api.call('gameObject.SetActive',[value])};
    binding.transform={get position(){return api.read('transform.position')},set position(value){api.write('transform.position',value)},Translate:binding.Move,Rotate:binding.Rotate};
    const entry={entity,component,module,clock,context,binding,failed:false,attached:()=>context.entities.includes(entity)&&entity.webScripts?.includes(component)};entry.lifecycle=new ScriptLifecycle(entry,(hook,cleanup)=>this.invoke(entry,hook,cleanup));entries.push(entry);

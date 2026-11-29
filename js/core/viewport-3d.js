@@ -90,7 +90,7 @@ import {getAsset} from '../assets/catalog.js';
 import {game} from './gameplay.js';
 const initSceneGizmo3d=(...args)=>editorServices.initSceneGizmo3d(...args);
 import {glbVisualPlacement3d} from './glb-visual-transform-3d.js';
-import {orderRtsMove,orderRtsGroup,isRtsUnit,updateRtsOrders} from './rts-orders.js';
+import {orderRtsMove,orderRtsGroup,isRtsUnit,isRtsSelectable,updateRtsOrders} from './rts-orders.js';
 
 export const view3d={enabled:false,yaw:-.68,pitch:.62,radius:25,target:[9,0,6],drag:null,gl:null,error:null,followPlayer:true};
 export const playableActor=entities=>lanActor(entities,findPlayerActor(entities,{mode:'3d',isCharacter:o=>o.type==='prefab'&&getAsset(o.assetId)?.category==='Characters'}));
@@ -1052,7 +1052,7 @@ export function init3d(canvas,host,buttons){
     }else if(e.button===1){view3d.drag={nav:'company-pan',x:p.x,y:p.y,target:[...view3d.target],pointer:e.pointerId,moved:false};canvas.setPointerCapture(e.pointerId)}
     return;
    }
-   if(!isFps()&&e.button===0&&!isLanGuest()){const unit=pick(p,cam);if(unit&&isRtsUnit(unit)){state.selected=e.shiftKey||e.ctrlKey||e.metaKey?(state.selected.includes(unit.id)?state.selected.filter(id=>id!==unit.id):[...state.selected,unit.id]):[unit.id];e.preventDefault();notify();return}}
+   if(!isFps()&&e.button===0&&!isLanGuest()){const unit=pick(p,cam);if(unit&&isRtsSelectable(unit)){state.selected=e.shiftKey||e.ctrlKey||e.metaKey?(state.selected.includes(unit.id)?state.selected.filter(id=>id!==unit.id):[...state.selected,unit.id]):[unit.id];e.preventDefault();notify();return}}
    if(!isFps()&&e.button===2&&!isLanGuest()){const target=pick(p,cam);if(target&&(target.ai?.enabled||target.tags?.includes('enemy'))&&orderRtsGroup(state.entities,state.selected,'attack',target.id)){e.preventDefault();return}const hit=groundHit3d(p.x,p.y,cam,p.w,p.h);if(hit&&orderRtsMove(state.entities,state.selected,{x:hit[0]*64,y:hit[2]*64},{type:e.ctrlKey||e.metaKey||view3d.rtsAttackArmed?'attackMove':'move',queue:e.shiftKey,formation:view3d.rtsFormation||null})){view3d.rtsAttackArmed=false;e.preventDefault();return}}
    // Free look starts on pointer movement, without holding a button.
    // The first aim/fire click may capture the cursor for continuous rotation

@@ -11,6 +11,8 @@ import {defaultSceneCamera} from './scene-camera-3d.js';
 import {defaultSceneCamera2d} from './scene-camera-2d.js';
 import {defaultTilemap2d} from './tilemap-2d.js';
 import {defaultTextMesh} from './text-mesh.js';
+import {defaultRtsHeadquarters,defaultRtsProduction,defaultRtsDepot,defaultRtsResource,defaultRtsHarvester,defaultRtsCommander,defaultRtsMinimap} from './rts-economy.js';
+import {defaultTacticalUnit} from './rts-orders.js';
 import {defaultSpriteAnimation2d} from './sprite-animation-2d.js';
 import {defaultCollider2d,defaultRigidbody2d,defaultController2d} from './physics-2d.js';
 
@@ -21,6 +23,7 @@ export const sceneCreateItems=[
  {group:'Éclairage et audio',items:[['directional-light','Directional Light'],['point-light','Point Light'],['spot-light','Spot Light'],['audio-source','Audio Source']]},
  {group:'Interface du jeu (uGUI)',items:[['canvas','Canvas'],['ui-panel','Panel'],['ui-text','Text'],['ui-image','Image'],['ui-button','Button'],['ui-toggle','Toggle'],['ui-slider','Slider'],['ui-dropdown','Dropdown'],['ui-input-field','Input Field'],['ui-scroll-view','Scroll View'],['ui-scrollbar','Scrollbar'],['ui-raw-image','Raw Image'],['event-system','Event System']]},
  {group:'Physique',items:[['rigidbody-cube','Cube + Rigidbody'],['trigger','Zone Trigger']]},
+ {group:'RTS · extension',items:[['rts-kit','Kit de départ RTS (bases, ouvriers, production, adversaire)'],['rts-hq','Quartier général'],['rts-barracks','Caserne (production)'],['rts-depot','Dépôt'],['rts-resource','Gisement de ressource'],['rts-worker','Ouvrier récolteur'],['rts-soldier','Soldat (unité tactique)'],['rts-commander','Commandant adverse'],['rts-minimap','Minicarte']]},
  {group:'Outils',items:[['blueprint','Ouvrir WarNode / Blueprint']]}
 ];
 // Default names for new objects, as Unity names them (existing objects untouched).
@@ -34,12 +37,75 @@ const primitiveIds={cube:'primitive-cube',sphere:'primitive-sphere',capsule:'pri
 // provider (tests, exported games) the historical positions are kept.
 let creationPivot=null;
 export function setCreationPivot(provider){creationPivot=typeof provider==='function'?provider:null}
-const pivotKinds=new Set(['text-mesh','plane','empty','character','cube','sphere','capsule','quad','cylinder','cone','ramp','rigidbody-cube','trigger','point-light','spot-light','directional-light','audio-source','sprite-2d','platform-2d','trigger-2d','physics-2d','canvas','camera']);
+const pivotKinds=new Set(['rts-hq','rts-barracks','rts-depot','rts-resource','rts-worker','rts-soldier','rts-commander','rts-minimap','text-mesh','plane','empty','character','cube','sphere','capsule','quad','cylinder','cone','ramp','rigidbody-cube','trigger','point-light','spot-light','directional-light','audio-source','sprite-2d','platform-2d','trigger-2d','physics-2d','canvas','camera']);
 export function placeAtCreationPivot(o){
  let p=null;try{p=creationPivot?.()}catch{p=null}
  if(!p||!Number.isFinite(p.x)||!Number.isFinite(p.y)||!o)return false;
  const depth=workspace.mode==='3d'?(o.depth3d||o.h||0):(o.h||0);
  o.x=Math.round(p.x-(o.w||0)/2);o.y=Math.round(p.y-depth/2);return true;
+}
+// RTS extension objects. One description per kind: size, colour, health, components.
+const rtsKinds={
+ 'rts-hq':{name:'Quartier général',size:[160,128,160],color:'#3b82f6',health:600,primitive:'primitive-cube',components:()=>({rtsHeadquarters:defaultRtsHeadquarters()})},
+ 'rts-barracks':{name:'Caserne',size:[128,96,128],color:'#6366f1',health:400,primitive:'primitive-cube',components:()=>({rtsProduction:defaultRtsProduction()})},
+ 'rts-depot':{name:'Dépôt',size:[96,64,96],color:'#0ea5e9',health:250,primitive:'primitive-cube',components:()=>({rtsDepot:defaultRtsDepot()})},
+ 'rts-resource':{name:'Gisement',size:[72,48,72],color:'#f2c94c',health:0,primitive:'primitive-sphere',components:()=>({rtsResource:defaultRtsResource()})},
+ 'rts-worker':{name:'Ouvrier',size:[40,64,40],color:'#86efac',health:40,unit:true,components:()=>({rtsHarvester:defaultRtsHarvester()})},
+ 'rts-soldier':{name:'Soldat',size:[48,80,48],color:'#22c55e',health:80,unit:true,components:()=>({tacticalUnit:defaultTacticalUnit()})},
+ 'rts-commander':{name:'Commandant adverse',size:[32,32,32],color:'#ef4444',health:0,marker:true,components:()=>({rtsCommander:defaultRtsCommander()})},
+ 'rts-minimap':{name:'Minicarte',size:[32,32,32],color:'#94a3b8',health:0,marker:true,components:()=>({rtsMinimap:defaultRtsMinimap()})}
+};
+function rtsObject(kind,id,x,y,{team='player',color=null}={}){
+ const spec=rtsKinds[kind];if(!spec)return null;
+ const [w,h,d]=spec.size,three=workspace.mode==='3d',base=three&&spec.primitive&&!spec.unit?prefab3d(spec.primitive,id,x,y):null;
+ // Units are characters: they do not block each other's line of fire, unlike scenery.
+ const o=base||(spec.unit?{id,type:'character',x,y,elevation3d:0,visible:true,skin:'scout',animation:'idle'}:{id,type:'object',x,y,elevation3d:0,visible:true});
+ Object.assign(o,{name:spec.name+' '+id,w,h:three?h:d,depth3d:d,color:color||spec.color,colorCustomized:true,team,...spec.components()});
+ if(spec.marker)Object.assign(o,{visible:false,collision3d:false,solid3d:false,solid2d:false});
+ else if(spec.unit)Object.assign(o,{collision3d:true,solid3d:false,solid2d:false});
+ else Object.assign(o,{collision3d:true,solid3d:true,solid2d:true});
+ if(!three&&!spec.marker&&!spec.unit)o.collider2d={...defaultCollider2d()};
+ if(spec.health>0)o.stats={maxHealth:spec.health,health:spec.health,maxStamina:100,stamina:100,staminaRegen:14};
+ if(team!=='player')o.tags=[...(o.tags||[]),'enemy'];
+ return o;
+}
+// Shows the whole battlefield after the kit is added: in 2D the Scene camera is
+// zoomed out to fit it (the game uses that camera when there is no player to
+// follow); in 3D the view is framed on the new objects. View state only.
+function frameRtsKit(made){
+ const doc=globalThis.document;if(!doc?.getElementById||!made.length)return;
+ if(workspace.mode==='3d'){for(const wait of [50,600])globalThis.setTimeout?.(()=>doc.getElementById('view3dFocus')?.click(),wait);return}
+ const canvas=doc.getElementById('canvas'),width=canvas?.clientWidth,height=canvas?.clientHeight;if(!(width>0)||!(height>0))return;
+ let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;for(const o of made){x0=Math.min(x0,o.x);y0=Math.min(y0,o.y);x1=Math.max(x1,o.x+(o.w||0));y1=Math.max(y1,o.y+(o.h||0))}
+ const zoom=Math.max(.2,Math.min(1,(width-120)/(x1-x0),(height-160)/(y1-y0)));
+ state.camera={x:Math.round(width/2-(x0+x1)/2*zoom),y:Math.round(height/2-(y0+y1)/2*zoom),zoom:Math.round(zoom*1000)/1000};notify();
+}
+// A small playable RTS in the open scene: two bases facing each other, workers,
+// a gisement each, unit templates (inactive) and an opponent. Existing objects
+// are left untouched; everything is added and selected, in one undo step.
+export function createRtsKit(){
+ if(state.playing)return false;
+ const made=[],origin={x:960,y:640};placeAtCreationPivot(origin);
+ const add=(kind,dx,dy,options)=>{const o=rtsObject(kind,state.nextId++,origin.x+dx,origin.y+dy,options);state.entities.push(o);made.push(o);return o};
+ // 3D: a ground under the two bases, unless the scene already has one (large object or terrain).
+ if(workspace.mode==='3d'&&!state.entities.some(o=>o.terrainHeightfield||o.enabled!==false&&Number(o.w)>=1200&&Number(o.depth3d??o.h)>=800)){
+  const ground=prefab3d('primitive-platform',state.nextId++,origin.x-1200,origin.y-760);
+  if(ground){Object.assign(ground,{name:'Sol RTS '+ground.id,w:2400,h:16,depth3d:1520,elevation3d:-.25,color:'#5b7a55',colorCustomized:true,collision3d:true,solid3d:true});state.entities.push(ground);made.push(ground)}
+ }
+ const red={team:'enemy',color:'#ef4444'};
+ // Player base (left) and enemy base (right).
+ add('rts-hq',-720,0);const barracks=add('rts-barracks',-720,260);add('rts-resource',-420,-260);add('rts-worker',-560,-60);add('rts-worker',-520,-20);
+ const soldier=add('rts-soldier',-900,420);Object.assign(soldier,{name:'Modèle · Soldat',enabled:false});
+ barracks.rtsProduction.unitSourceId=soldier.id;barracks.rtsProduction.unitName='Soldat';barracks.rtsProduction.rallyX=220;barracks.rtsProduction.rallyY=0;
+ for(const [dx,dy] of [[-500,220],[-460,280]])add('rts-soldier',dx,dy);
+ add('rts-hq',720,0,red);const enemyBarracks=add('rts-barracks',720,260,red);add('rts-resource',420,-260);add('rts-worker',560,-60,{...red,color:'#fca5a5'});
+ const enemySoldier=add('rts-soldier',900,420,red);Object.assign(enemySoldier,{name:'Modèle · Soldat adverse',enabled:false});
+ Object.assign(enemyBarracks.rtsProduction,{unitSourceId:enemySoldier.id,unitName:'Soldat adverse',rallyX:-220,rallyY:0});
+ add('rts-soldier',500,220,red);
+ add('rts-commander',720,-200,red);add('rts-minimap',0,-420);
+ state.selected=made.map(o=>o.id);record('Créer le kit de départ RTS');notify();
+ frameRtsKit(made);
+ return made;
 }
 export function createSceneItem(kind,{openBlueprint=()=>{}}={}){
  if(kind==='blueprint'){openBlueprint();return true;}
@@ -96,6 +162,9 @@ export function createSceneItem(kind,{openBlueprint=()=>{}}={}){
    Object.assign(o,{name:displayNames[kind]+' '+id,parentId:parent.id,uiRect:rect,uiElement:{...defaultUiElement(),text:''},[key]:defaults(),visible:false,collision3d:false});
   }
  }
+ // RTS extension: ready-made objects, and a playable starter kit in the open scene.
+ if(kind==='rts-kit'){state.nextId--;return createRtsKit()}
+ if(rtsKinds[kind]){const made=rtsObject(kind,id,o.x,o.y);if(made)o=made}
  if(kind==='rigidbody-cube'){
   const p=workspace.mode==='3d'?prefab3d('primitive-cube',id,o.x,o.y):null;
   if(p)o={...p,name:'Rigidbody Cube '+id,w:64,h:64,depth3d:64,collision3d:true,solid3d:true,rigidbody3d:{enabled:true,mass:1,gravityScale:1}};

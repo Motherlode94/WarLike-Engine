@@ -1,3 +1,11 @@
+import {stepHunt} from './paranormal-hunt.js';
+import {hauntObject} from './paranormal-haunted-object.js';
+import {recordEvidence,evidenceProgress} from './paranormal-evidence.js';
+import {paranormalAtmosphere} from './paranormal-atmosphere.js';
+import {stepPossession} from './paranormal-possession.js';
+import {readDetector} from './paranormal-detector.js';
+import {inputActionPressed} from './input-actions.js';
+import {stepManifestation} from './paranormal-manifestation.js';
 import {stepSanity} from './paranormal-sanity.js';
 import {spiritIntent} from './paranormal-spirit.js';
 import {actorDistance,hasLineOfSight,healthOf} from './ai-perception.js';
@@ -85,7 +93,7 @@ function finishBrowserFrame(dt,update,run,isolated=false){
  finally{state.keys=liveKeys;state.keyPresses=livePresses;if(!state.playing||!gameIsRunning()||gameplayInputBlocked()||actor&&!state.entities.includes(actor)){liveKeys.clear();livePresses.clear();}}
 }
 function finishSampledBrowserFrame(dt,update,run,isolated=false){if(run&&!isLanGuest())prepareCombatBlueprints(scriptContext());if(run){if(!isLanGuest()){if(!isolated)profileScope('javascript',()=>webScriptRuntime.update(dt,scriptContext()));profileScope('warscript',()=>warScriptRuntime.update(dt,scriptContext()));}profileScope('components',()=>updateComponentRuntime(dt))}if(run&&!isLanGuest()){profileScope('moving-platforms',()=>updateMovingPlatforms(state.entities,dt,{mode:workspace.mode}));profileScope('navigation',()=>stepNavigationAgents(state.entities,dt,{mode:workspace.mode}));profileScope('animals',()=>stepAnimalControllers(state.entities,dt,{mode:workspace.mode}))}profileScope('gameplay',()=>update?.(dt));
- if(run&&!isLanGuest()&&gameIsRunning())profileScope('paranormal',()=>tickParanormalActors(state.entities,dt,{mode:workspace.mode,signal:emitSequenceSignal}));
+ if(run&&!isLanGuest()&&gameIsRunning())profileScope('paranormal',()=>tickParanormalActors(state.entities,dt,{mode:workspace.mode,signal:emitSequenceSignal,inputOwner:findPlayerActor(state.entities,{mode:workspace.mode}),pressedKeys:gameplayInputBlocked()?new Set():state.keyPresses,heldKeys:gameplayInputBlocked()?new Set():state.keys}));
  if(run&&!isLanGuest()&&gameIsRunning())tickCombat(state.entities,findPlayerActor(state.entities,{mode:workspace.mode}),dt,{...scriptContext(),playing:true,blocked:gameplayInputBlocked()});
  if(run&&!isLanGuest()&&workspace.mode==='2d'&&gameIsRunning()){
   for(const event of physicsContactEvents2d.update(state.entities)){
@@ -150,12 +158,46 @@ export function runRuntimeFrame(dt,{update,canRun=gameIsRunning}={}){
 let paranormalActors=new WeakMap();
 export function resetParanormalActors(){paranormalActors=new WeakMap()}
 export function paranormalActorState(actor){const value=paranormalActors.get(actor);return value?structuredClone(value):null}
-export function tickParanormalActors(entities,dt,{mode='3d',signal=()=>{}}={}){
+export function tickParanormalActors(entities,dt,{mode='3d',signal=()=>{},inputOwner=null,pressedKeys=new Set(),heldKeys=new Set()}={}){
  if(!Number.isFinite(dt)||dt<=0)return;
  const active=o=>o&&o.enabled!==false&&healthOf(o)>0;
  const spirits=entities.filter(o=>active(o)&&o.paranormalSpirit&&o.paranormalSpirit.enabled!==false);
  const actors=entities.filter(o=>active(o)&&o.paranormalSanity&&o.paranormalSanity.enabled!==false);
- for(const o of entities)if(!actors.includes(o)&&!spirits.includes(o))paranormalActors.delete(o);
+ const emitters=entities.filter(o=>active(o)&&o.paranormalManifestation&&o.paranormalManifestation.enabled!==false);
+ const detectors=entities.filter(o=>active(o)&&o.paranormalDetector&&o.paranormalDetector.enabled!==false);
+ const live=new Set([...actors,...spirits,...emitters,...detectors,...entities.filter(o=>active(o)&&o.paranormalPossession&&o.paranormalPossession.enabled!==false),...entities.filter(o=>active(o)&&o.paranormalAtmosphere&&o.paranormalAtmosphere.enabled!==false),...entities.filter(o=>active(o)&&o.paranormalEvidence&&o.paranormalEvidence.enabled!==false),...entities.filter(o=>active(o)&&o.paranormalHauntedObject&&o.paranormalHauntedObject.enabled!==false),...entities.filter(o=>active(o)&&o.paranormalHunt&&o.paranormalHunt.enabled!==false)]);
+ for(const o of entities){
+  if(!o||typeof o!=='object')continue;
+  if(!live.has(o)){paranormalActors.delete(o);continue;}
+  const previous=paranormalActors.get(o);
+  if(previous&&(!o.paranormalHunt||o.paranormalHunt.enabled===false))delete previous.hunt;
+  if(previous&&(!o.paranormalHauntedObject||o.paranormalHauntedObject.enabled===false))delete previous.haunted;
+  if(previous&&(!o.paranormalEvidence||o.paranormalEvidence.enabled===false))delete previous.evidence;
+  if(previous&&(!o.paranormalAtmosphere||o.paranormalAtmosphere.enabled===false))delete previous.atmosphere;
+  if(previous&&(!o.paranormalPossession||o.paranormalPossession.enabled===false))delete previous.possession;
+  if(previous&&!emitters.includes(o)&&Object.hasOwn(previous,'manifestation')){delete previous.manifestation;delete previous.lastManifestation;}
+  if(previous&&!detectors.includes(o))delete previous.detector;
+ }
+ for(const detector of detectors){
+  const previous=paranormalActors.get(detector)||{},authored=detector.paranormalDetector;
+  let config={...authored,...previous.detector?.config,enabled:true};
+  const owner=detector===inputOwner?inputOwner:null;
+  if(owner&&inputActionPressed(owner,authored.toggleAction||'detector',pressedKeys)&&config.battery>0)config={...config,active:!config.active};
+  const sources=spirits.filter(o=>o!==detector);
+  const result=readDetector(config,sources,o=>actorDistance(detector,o,{mode}),dt);
+  const depleted=result.config.battery<=0;
+  if(depleted){result.config={...result.config,active:false};result.reading=0;}
+  const level=Math.min(5,Math.max(0,Math.ceil(result.reading*5)));
+  paranormalActors.set(detector,{...previous,detector:{...result,level}});
+  if(level!==(previous.detector?.level??0))signal('paranormal:detector:level:'+level,detector.id);
+  if(depleted&&(previous.detector?.config.battery??authored.battery)>0)signal('paranormal:detector:empty',detector.id);
+ }
+ for(const emitter of emitters){
+  const previous=paranormalActors.get(emitter)||{};
+  const result=stepManifestation(previous.manifestation,dt,emitter.paranormalManifestation);
+  paranormalActors.set(emitter,{...previous,manifestation:result.state,lastManifestation:result.event??previous.lastManifestation??null});
+  if(result.event)signal('paranormal:manifestation:'+result.event,emitter.id);
+ }
  for(const actor of actors){
   let exposure=0;
   for(const spirit of spirits){if(spirit===actor)continue;const range=Math.max(1,Number.isFinite(spirit.paranormalSpirit.range)?spirit.paranormalSpirit.range:240);
@@ -171,4 +213,50 @@ export function tickParanormalActors(entities,dt,{mode='3d',signal=()=>{}}={}){
   paranormalActors.set(spirit,{...previous,intent,targetId:target?.id??null});
   if(previous.intent!==intent)signal('paranormal:spirit:'+intent,spirit.id);
  }
+ for(const o of entities){if(!active(o)||!o.paranormalPossession||o.paranormalPossession.enabled===false)continue;
+ const cfg=o.paranormalPossession,prev=paranormalActors.get(o)||{};
+ let exposure=0;for(const s of spirits)if(s!==o)exposure=Math.max(exposure,1-actorDistance(o,s,{mode})/Math.max(1,cfg.range||160));
+ const resistance=o===inputOwner&&inputActionPressed(o,cfg.resistAction||'resist',heldKeys)?1:cfg.resistance;
+ const value=stepPossession(prev.possession,dt,{exposure,resistance});
+ paranormalActors.set(o,{...prev,possession:value});
+ if(value.transition)signal('paranormal:possession:'+value.transition,o.id);
+ }
+
+ for(const o of entities){if(!active(o)||!o.paranormalAtmosphere||o.paranormalAtmosphere.enabled===false)continue;
+ const cfg=o.paranormalAtmosphere,prev=paranormalActors.get(o)||{},old=prev.atmosphere;
+ const event=prev.lastManifestation,changed=event&&event!==old?.lastEvent;
+ const elapsed=changed?0:(old?.elapsed??0)+Math.min(dt,.1);
+ const current=elapsed<Math.max(.1,cfg.duration||2)?event:null;
+ const value=paranormalAtmosphere(current,{elapsed,intensity:cfg.intensity,baseLight:cfg.baseLight});
+ paranormalActors.set(o,{...prev,atmosphere:{...value,elapsed,lastEvent:event}});
+ if(changed&&value.cue)signal('paranormal:audio:'+value.cue,o.id);
+ }
+
+ for(const o of entities){if(!active(o)||!o.paranormalEvidence||o.paranormalEvidence.enabled===false)continue;
+ const cfg=o.paranormalEvidence,prev=paranormalActors.get(o)||{},old=prev.evidence;
+ const time=(old?.time??0)+Math.min(dt,.1);let journal=old?.journal??[];
+ const level=prev.detector?.level??0;
+ if(level>=Math.max(1,cfg.minimumLevel||3)&&!journal.some(e=>e.kind==='emf'))journal=recordEvidence(journal,{id:'emf',kind:'emf',time,sourceId:String(o.id)}).journal;
+ const progress=evidenceProgress(journal,String(cfg.requiredKinds??'emf').split(',').map(s=>s.trim()));
+ paranormalActors.set(o,{...prev,evidence:{journal,progress,time}});
+ if(journal.length>(old?.journal?.length??0))signal('paranormal:evidence:collected',o.id);
+ if(progress.complete&&!old?.progress?.complete)signal('paranormal:evidence:complete',o.id);
+ }
+
+ for(const o of entities){if(!active(o)||!o.paranormalHauntedObject||o.paranormalHauntedObject.enabled===false)continue;
+ const cfg=o.paranormalHauntedObject,prev=paranormalActors.get(o)||{};
+ const cooldown=Math.max(0,(prev.haunted?.cooldown??0)-Math.min(dt,.1));
+ const distance=actors.reduce((d,a)=>a===o?d:Math.min(d,actorDistance(o,a,{mode})),Infinity);
+ const action=hauntObject(cfg,{triggered:distance<=Math.max(0,cfg.range??120),distance,cooldown});
+ paranormalActors.set(o,{...prev,haunted:{cooldown:action?.cooldown??cooldown,intent:action?.intent??null}});
+ if(action)signal('paranormal:object:'+action.intent,action.targetId||o.id);
+ }
+
+ for(const o of entities){if(!active(o)||!o.paranormalHunt||o.paranormalHunt.enabled===false)continue;
+ const cfg=o.paranormalHunt,prev=paranormalActors.get(o)||{};
+ const value=stepHunt(prev.hunt,dt,cfg,{trigger:prev.intent==='hunt'});
+ paranormalActors.set(o,{...prev,hunt:value.state});
+ if(value.event)signal('paranormal:hunt:'+value.event,o.id);
+ }
+
 }

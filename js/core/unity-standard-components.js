@@ -25,7 +25,7 @@ export const aimAxisOptions=Object.freeze([['forward','Avant (Forward)'],['back'
 export const defaultParentConstraint=()=>({enabled:true,sourceId:0,weight:1,maintainOffset:true,offsetX:0,offsetY:0,offsetElevation:0,rotationOffset:0,affectPosition:true,affectRotation:true});
 export const defaultConstantForce=()=>({enabled:true,forceX:0,forceY:0,forceZ:0,relativeForward:0,relativeRight:0,ignoreMass:false});
 export const defaultConstantForce2d=()=>({enabled:true,forceX:0,forceY:0,relativeForward:0,relativeRight:0,ignoreMass:false});
-export const defaultPlayableDirector=()=>({enabled:true,playOnAwake:true,duration:5,speed:1,wrapMode:'hold',signals:'0:timeline:start',activation:'',cameras:'',letterbox:false,lockInput:false,skippable:false});
+export const defaultPlayableDirector=()=>({enabled:true,playOnAwake:true,duration:5,speed:1,wrapMode:'hold',signals:'0:timeline:start',activation:'',cameras:'',letterbox:false,lockInput:false,skippable:false,fadeIn:0,fadeOut:0});
 
 export const standardComponentLabels=Object.freeze({
  positionConstraint:{enabled:'Actif',sourceId:'Source · ID objet (0 = joueur)',weight:'Poids · 0 à 1',maintainOffset:'Conserver le décalage au démarrage',offsetX:'Décalage X',offsetY:'Décalage Y / Z au sol',offsetElevation:'Décalage hauteur · m (3D)',affectX:'Contraindre X',affectY:'Contraindre Y / Z au sol',affectElevation:'Contraindre la hauteur (3D)'},
@@ -36,7 +36,7 @@ export const standardComponentLabels=Object.freeze({
  parentConstraint:{enabled:'Actif',sourceId:'Parent · ID objet (0 = joueur)',weight:'Poids · 0 à 1',maintainOffset:'Conserver le décalage au démarrage',offsetX:'Décalage local X',offsetY:'Décalage local Y / Z au sol',offsetElevation:'Décalage hauteur · m (3D)',rotationOffset:'Décalage de rotation · degrés',affectPosition:'Suivre la position',affectRotation:'Suivre la rotation'},
  constantForce:{enabled:'Actif',forceX:'Force X · N',forceY:'Force Y (vers le haut) · N',forceZ:'Force Z · N',relativeForward:'Force relative avant · N',relativeRight:'Force relative droite · N',ignoreMass:'Accélération (ignorer la masse)'},
  constantForce2d:{enabled:'Actif',forceX:'Force X',forceY:'Force Y (vers le haut)',relativeForward:'Force relative avant',relativeRight:'Force relative droite',ignoreMass:'Accélération (ignorer la masse)'},
- playableDirector:{enabled:'Actif',playOnAwake:'Lecture au démarrage (Play On Awake)',duration:'Durée · s',speed:'Vitesse de lecture',wrapMode:'Fin : hold, loop ou none',signals:'Piste de signaux · « temps:signal ; … »',cameras:'Piste caméra (Cinemachine) · « début-fin:ID caméra ; … »',letterbox:'Cinématique · bandes noires',lockInput:'Cinématique · bloquer les commandes du joueur',skippable:'Cinématique · passable (Espace)',activation:'Piste d’activation · « début-fin:ID ; … »'}
+ playableDirector:{enabled:'Actif',playOnAwake:'Lecture au démarrage (Play On Awake)',duration:'Durée · s',speed:'Vitesse de lecture',wrapMode:'Fin : hold, loop ou none',signals:'Piste de signaux · « temps:signal ; … »',cameras:'Piste caméra (Cinemachine) · « début-fin:ID caméra ; … »',letterbox:'Cinématique · bandes noires',lockInput:'Cinématique · bloquer les commandes du joueur',skippable:'Cinématique · passable (Espace, manette ou bouton à l’écran)',fadeIn:'Cinématique · fondu d’ouverture depuis le noir · s',fadeOut:'Cinématique · fondu de fermeture au noir · s',activation:'Piste d’activation · « début-fin:ID ; … »'}
 });
 
 // A new Play session (resetSequences) bumps the generation: rest poses,
@@ -199,6 +199,7 @@ export function inspectPlayableDirector(config){
  const shots=String(config?.cameras??'').split(';').filter(part=>part.trim());
  if(shots.length!==parseDirectorActivation(config?.cameras).length)errors.push('Piste caméra : format « début-fin:ID caméra », séparés par « ; ».');
  if(!(n(config?.duration)>0))errors.push('Durée strictement positive requise.');
+ if(['fadeIn','fadeOut'].some(key=>config?.[key]!=null&&!(n(config[key],-1)>=0&&n(config[key])<=30)))errors.push('Fondus : de 0 à 30 s.');
  return errors;
 }
 export function directorState(entity){return stateOf(entity,'playableDirector')}

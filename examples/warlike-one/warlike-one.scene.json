@@ -7978,7 +7978,8 @@
     "smooth": true,
     "startAtNearest": true,
     "yieldDistance": 5,
-    "yieldSignal": "one:horn"
+    "yieldSignal": "one:horn",
+    "acceleration": 0
    }
   },
   {
@@ -8031,7 +8032,8 @@
     "smooth": true,
     "startAtNearest": true,
     "yieldDistance": 5,
-    "yieldSignal": "one:horn"
+    "yieldSignal": "one:horn",
+    "acceleration": 0
    }
   },
   {
@@ -8084,7 +8086,8 @@
     "smooth": true,
     "startAtNearest": true,
     "yieldDistance": 5,
-    "yieldSignal": "one:horn"
+    "yieldSignal": "one:horn",
+    "acceleration": 0
    }
   },
   {
@@ -8137,7 +8140,8 @@
     "smooth": true,
     "startAtNearest": true,
     "yieldDistance": 5,
-    "yieldSignal": "one:horn"
+    "yieldSignal": "one:horn",
+    "acceleration": 0
    }
   },
   {

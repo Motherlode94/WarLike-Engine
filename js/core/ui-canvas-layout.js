@@ -4,7 +4,7 @@ import {applyAspectRatioFitter,applyContentSizeFitter,groupContentSize,layoutChi
 const number=(v,fallback)=>Number.isFinite(v)?v:fallback;
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 const vector=(v,fallback)=>Array.isArray(v)&&v.length===2?v.map((x,i)=>number(x,fallback[i])):[...fallback];
-export function defaultUiCanvas(){return {renderMode:'overlay',referenceResolution:[1920,1080],scaleMode:'scaleWithScreenSize',matchWidthOrHeight:.5,sortOrder:0,enabled:true}}
+export function defaultUiCanvas(){return {renderMode:'overlay',referenceResolution:[1920,1080],scaleMode:'scaleWithScreenSize',matchWidthOrHeight:.5,sortOrder:0,enabled:true,scaleText:false}}
 export function defaultUiRect(){return {anchorMin:[.5,.5],anchorMax:[.5,.5],pivot:[.5,.5],anchoredPosition:[0,0],sizeDelta:[200,60],rotation:0,enabled:true}}
 export function defaultUiElement(){return {kind:'panel',text:'',color:'#283e50',textColor:'#ffffff',interactable:true,eventName:''}}
 export function validateUiCanvas(value={}){
@@ -17,6 +17,8 @@ export function validateUiCanvas(value={}){
  canvas.matchWidthOrHeight=clamp(number(canvas.matchWidthOrHeight,.5),0,1);
  canvas.sortOrder=clamp(Math.trunc(number(canvas.sortOrder,0)),-100,100);
  canvas.enabled=canvas.enabled!==false;
+ // Canvas Scaler also scales font sizes (opt-in: canvases saved before this option keep their look).
+ canvas.scaleText=canvas.scaleText===true;
  return canvas;
 }
 export function validateUiRect(value={}){
@@ -57,8 +59,11 @@ export function resolveUiRect(rect,parent){
 export function uiLayoutTree(entities,viewportWidth,viewportHeight,{maxNodes=1024}={}){
  if(!Array.isArray(entities))throw Error('Entités UI invalides');
  const result=[],visiting=new Set();
- const canvasNodes=entities.filter(e=>e.uiCanvas?.enabled!==false&&e.uiCanvas);
- const childrenOf=id=>entities.filter(e=>e.parentId===id&&!e.uiCanvas&&e.uiRect?.enabled!==false);
+ // An inactive GameObject (Actif unchecked, or switched off by a Blueprint
+ // « Activer / désactiver l'objet ») draws nothing, and neither do its children, like in Unity.
+ const active=e=>e.enabled!==false&&e.sequenceEnabled!==false&&!e._sequenceDestroyed;
+ const canvasNodes=entities.filter(e=>e.uiCanvas?.enabled!==false&&e.uiCanvas&&active(e));
+ const childrenOf=id=>entities.filter(e=>e.parentId===id&&!e.uiCanvas&&e.uiRect?.enabled!==false&&active(e));
  // Unity layout pass: Aspect Ratio Fitter, Content Size Fitter, Layout Groups,
  // Canvas Group (alpha / interactable / raycasts), Mask / Rect Mask 2D, Scroll Rect.
  const render=(entity,canvas,parentRect,depth,inherited,override=null)=>{
@@ -79,7 +84,7 @@ export function uiLayoutTree(entities,viewportWidth,viewportHeight,{maxNodes=102
   const state=inheritGroup(inherited,entity);
   const control=Object.entries(uiControlKinds).find(([key])=>entity[key]&&entity[key].enabled!==false);
   const element=control?{...(entity.uiElement||{}),kind:control[1],control:entity[control[0]],componentKey:control[0]}:entity.uiElement;
-  if(element?.kind&&element.kind!=='none')result.push({id:entity.id,canvasId:canvas.id,parentId:entity.parentId??null,rect,element,sortOrder:validateUiCanvas(canvas.uiCanvas).sortOrder,depth,alpha:state.alpha,interactable:state.interactable,blocksRaycasts:state.blocksRaycasts,clip:inherited.clip||null,
+  if(element?.kind&&element.kind!=='none')result.push({id:entity.id,canvasId:canvas.id,textScale:canvas.uiCanvas.scaleText===true?uiCanvasScale(canvas.uiCanvas,viewportWidth,viewportHeight):1,parentId:entity.parentId??null,rect,element,sortOrder:validateUiCanvas(canvas.uiCanvas).sortOrder,depth,alpha:state.alpha,interactable:state.interactable,blocksRaycasts:state.blocksRaycasts,clip:inherited.clip||null,
    ...(entity.uiMask&&entity.uiMask.enabled!==false&&entity.uiMask.showMaskGraphic===false?{hiddenGraphic:true}:{})});
   const placed=new Map(group?layoutChildren(group,rect,participants).map(r=>[r.id,r.rect]):[]);
   const childRects=children.map(child=>({child,rect:placed.get(child.id)||resolveUiRect(child.uiRect||{},rect)}));

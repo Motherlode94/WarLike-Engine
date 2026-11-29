@@ -1,6 +1,6 @@
 // Native game UI overlay: UI components are Engine scene data, not Editor windows.
 // No HTML markup from projects is interpreted, and buttons emit signals only.
-import {uiLayoutTree} from './ui-canvas-layout.js';
+import {uiLayoutTree,uiCanvasScale} from './ui-canvas-layout.js';
 import {scenePlayer} from './scene-progress.js';
 import {gameSession} from './game-session.js';
 import {sequenceRuntime} from './logic-sequences.js';
@@ -115,7 +115,8 @@ export function createGameUiOverlay(host,{onSignal=()=>{}}={}){
   root.hidden=items.length===0;
   const active=new Set(items.map(x=>x.id));
   // Unity Shadow / Outline: looked up only when the scene uses them.
-  const effectOwners=entities.some(o=>o?.uiShadow||o?.uiOutline)?new Map(entities.map(o=>[o.id,o])):null;
+  const effectOwners=entities.some(o=>o?.uiShadow||o?.uiOutline)?new Map(entities.map(o=>[o.id,o])):null,canvasScales=new Map();
+  const canvasScaleOf=id=>{if(!canvasScales.has(id)){let scale=1;try{scale=uiCanvasScale(effectOwners.get(id)?.uiCanvas,width,height)}catch{}canvasScales.set(id,scale)}return canvasScales.get(id)};
   for(const [id,entry] of elements)if(!active.has(id)){entry.element.remove();elements.delete(id);}
   for(const item of items){
    const {element}=ensure(item),{rect}=item,e=item.element;
@@ -134,7 +135,7 @@ export function createGameUiOverlay(host,{onSignal=()=>{}}={}){
    }
    // Unity Text: Font Size, Font Style, Alignment, Overflow (absent = historical look).
    if(!controlKinds.has(e.kind)&&e.kind!=='progress')Object.assign(element.style,uiTextStyle(e));
-   {const fx=effectOwners?uiEffectStyle(effectOwners.get(item.id),e.kind):null;if(fx||element._uiEffect){element.style.textShadow=fx?.textShadow||'';element.style.filter=fx?.filter||'';element._uiEffect=!!(fx&&(fx.textShadow||fx.filter))}}
+   {const fx=effectOwners?uiEffectStyle(effectOwners.get(item.id),e.kind,canvasScaleOf(item.canvasId)):null;if(fx||element._uiEffect){element.style.textShadow=fx?.textShadow||'';element.style.filter=fx?.filter||'';element._uiEffect=!!(fx&&(fx.textShadow||fx.filter))}}
    // Unity Image: source sprite from the asset library, Simple or Filled.
    if(e.kind==='image'){const image=uiImageStyle(e,e.sprite?urlFor(String(e.sprite)):'');if(image.backgroundImage)paint(element,'background','transparent '+image.backgroundImage+' center / '+image.backgroundSize+' no-repeat');Object.assign(element.style,{maskImage:image.maskImage,webkitMaskImage:image.maskImage,pointerEvents:'none'})}
    // Unity Raw Image: a texture address shown stretched over the rectangle.

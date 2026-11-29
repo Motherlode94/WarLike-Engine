@@ -229,3 +229,24 @@ Limites :
 - **Shadow / Outline** : la distance n’est pas mise à l’échelle par le Canvas Scaler ; l’Outline d’une image est approché par quatre ombres.
 - **Halo** : disque lumineux additif, sans occlusion douce.
 - Vérifié : `tests/unity-components-lot8.test.mjs`, et Chrome en rendu logiciel sur des projets neufs 2D et 3D (création, Inspector, aperçu, Play, Stop qui restaure la scène, comparaison d’images pour les trois réglages d’ombre). Non vérifié : Firefox, Edge, GPU réel, ZIP exporté contenant ces composants, projet ancien réel.
+
+### Lot 8, approfondissement (même jour)
+
+| Sujet | Ajout |
+| --- | --- |
+| Particle System · valeurs | Start Lifetime, Speed et Size sont exacts ; un champ « max aléatoire » donne l’équivalent de *Random Between Two Constants*. |
+| Particle System · Shape | Cone, Sphere, Circle, Box, Edge ; Radius, Emit from Shell, dimensions de la Box. En 2D la direction suit la rotation de l’objet ; en 3D l’axe est Up, Forward ou Down et suit son orientation. |
+| Particle System · Emission | Bursts datés « temps:nombre ; … » à chaque cycle, Rate over Distance (traînée d’un objet qui bouge). |
+| Particle System · simulation | Simulation Space World ou Local, Prewarm, Drag. |
+| Particle System · pilotage | Blueprint : « Particle System · Play », « Stop », « Emit (nombre) ». Ces commandes ne modifient jamais les données de l’objet. |
+| Shadow / Outline UI | La distance suit maintenant l’échelle du Canvas Scaler. |
+| Text Mesh | Choix de police : Sans Serif, Serif, Monospace, Arrondie. |
+| Receive Shadows décoché | Ces objets sont de nouveau instanciés, dans un lot séparé. |
+
+Compatibilité : les Particle System créés avant cet approfondissement n’ont pas les nouveaux champs ; ils prennent les valeurs par défaut. Deux écarts volontaires par rapport au premier jet du lot 8 : les valeurs Start sont maintenant exactes (elles étaient des moyennes), et un émetteur 2D tourné oriente son cône.
+
+Limites restantes :
+
+- Particle System : pas de textures de particules, de sous-émetteurs, de courbes libres, de Start Rotation ni de modules Noise / Trails / Lights. L’axe Forward en 3D est vérifié par calcul contre le sens « devant » du moteur, pas à l’œil.
+- Play, Stop et Emit existent en Blueprint ; l’API de script (JavaScript, WarScript) n’a pas de fonction dédiée.
+- Text Mesh : polices du système de l’appareil (le rendu varie d’une machine à l’autre) ; pas de texte riche.

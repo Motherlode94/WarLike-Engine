@@ -7,7 +7,7 @@ import {haloDiscs,defaultHalo,drawEffectRenderers2d,effectComponentIds} from '..
 import {defaultTextMesh,textMeshStyle,textMeshPivot,textMeshKey,textMeshBlock,textMeshQuad,textMeshActive,rasterizeTextMesh,drawTextMeshes2d,textMeshFont,TEXT_MESH_RASTER} from '../js/core/text-mesh.js';
 import {uiEffectStyle,defaultUiShadow,defaultUiOutline} from '../js/core/ui-layout-components.js';
 import {sceneCreateItems} from '../js/core/editor-create-catalog.js';
-import {defaultParticleSystem,particleSystemSettings,particleSystemEmission,particleSystemFxOptions,particleSystemActive} from '../js/core/particle-system.js';
+import {defaultParticleSystem,particleSystemSettings,particleSystemEmission,particleSystemActive,spawnParticle,ageParticle,parseParticleBursts,playParticleSystem,stopParticleSystem,emitParticles} from '../js/core/particle-system.js';
 import {fxRuntime,resetFxRuntime,tickFxRuntime} from '../js/core/fx-runtime.js';
 import {defaultMeshShadows,shadowCasting,receivesShadows} from '../js/core/unity-misc-components.js';
 
@@ -105,7 +105,7 @@ test('Editor: creation entries and renderer wiring',()=>{
  const menu=read('js/ui/unity-menubar.js');assert.match(menu,/componentObject\('Halo','halo','Halo'\)/);assert.match(menu,/createItem\('Text Mesh','text-mesh','3d'\)/);assert.match(menu,/createItem\('Text Mesh','text-mesh','2d'\)/);
  const view=read('js/core/viewport-3d.js');assert.match(view,/if\(textMeshActive\(o\)\)\{/);assert.match(view,/&&!textMeshActive\(o\)\)\{/,'never frustum-culled on the carrier bounds');assert.match(view,/alphaMode:'BLEND',unlit:true/);assert.match(view,/gl\.deleteTexture\(entry\.mesh\.texture\)/,'unused text textures are freed');
  assert.match(read('js/core/renderer.js'),/drawEffectRenderers2d\(ctx,state\.entities\);drawTextMeshes2d\(ctx,state\.entities\);/);
- assert.match(read('js/core/ui-game-overlay.js'),/uiEffectStyle\(effectOwners\.get\(item\.id\),e\.kind\)/);
+ assert.match(read('js/core/ui-game-overlay.js'),/uiEffectStyle\(effectOwners\.get\(item\.id\),e\.kind,/);
  assert.match(read('js/core/effect-renderers.js'),/Halos: camera-facing additive discs/);
 });
 
@@ -122,34 +122,99 @@ test('Particle System: delay, rate, bursts, duration, looping and Max Particles'
  // Play On Awake off waits for playing:true; playing:false stops and rewinds.
  const idle=particleSystemSettings({...defaultParticleSystem(),playOnAwake:false,burstCount:4});assert.equal(run(idle,32),0);
  assert.ok(run(particleSystemSettings({...defaultParticleSystem(),playOnAwake:false,playing:true,burstCount:4}),16)>=4);
- const stopped={time:3,accumulator:.5,cycle:2};assert.equal(particleSystemEmission(particleSystemSettings({...defaultParticleSystem(),playing:false}),stopped,.05),0);assert.deepEqual(stopped,{time:0,accumulator:0,cycle:-1});
+ const stopped={time:3,accumulator:.5,cycle:2};assert.equal(particleSystemEmission(particleSystemSettings({...defaultParticleSystem(),playing:false}),stopped,.05),0);assert.deepEqual(stopped,{time:0,accumulator:0,cycle:-1,distance:0});
  // A long frame cannot dump an unbounded number of particles.
  const hitch={time:0,accumulator:0,cycle:-1};assert.ok(particleSystemEmission(particleSystemSettings({...defaultParticleSystem(),rateOverTime:500,maxParticles:1600}),hitch,5)<=126);
 });
 
-test('Particle System: settings are clamped and mapped onto the FX particles',()=>{
- const s=particleSystemSettings({startSize:13,startSpeed:135,startLifetime:1.6,gravityModifier:1,shape:'sphere',angle:30,direction:45,startColor:'#FF0000',endColor:'bad',sizeOverLifetime:'grow',fadeOut:false,collision:true});
- const fx=particleSystemFxOptions(s,'3d');
- assert.equal(fx.scale,2);assert.equal(Math.round(fx.speed*fx.scale*.675),135,'average speed is Start Speed');assert.equal(fx.lifetime,2);assert.ok(Math.abs(fx.gravity-627.84)<1e-9);
- assert.deepEqual([fx.shape,fx.spread,fx.direction,fx.mode,fx.collision,fx.color,fx.endColor],['burst',60,45,'3d',true,'#FF0000','#FF0000']);
- assert.equal(fx.sizeCurve.at(-1).value,1);assert.equal(fx.alphaCurve.at(-1).value,1);
- assert.equal(particleSystemFxOptions(particleSystemSettings({}),'2d').shape,'cone');
- const wild=particleSystemSettings({duration:-1,startLifetime:999,startSize:0,maxParticles:1e9,rateOverTime:-5,burstCount:'x',shape:'star',sizeOverLifetime:7,angle:400});
- assert.deepEqual([wild.duration,wild.startLifetime,wild.startSize,wild.maxParticles,wild.rateOverTime,wild.burstCount,wild.shape,wild.sizeOverLifetime,wild.angle],[.05,8,.5,1600,0,0,'cone','shrink',90]);
+const seeded=(seed=1)=>()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+test('Particle System: settings are clamped; older data without the new fields keeps its behaviour',()=>{
+ const wild=particleSystemSettings({duration:-1,startLifetime:999,startSize:0,maxParticles:1e9,rateOverTime:-5,burstCount:'x',shape:'star',sizeOverLifetime:7,angle:400,axis:'sideways',simulationSpace:'moon',radius:-4,drag:99});
+ assert.deepEqual([wild.duration,wild.lifetime,wild.size,wild.maxParticles,wild.rateOverTime,wild.bursts,wild.shape,wild.sizeOverLifetime,wild.angle,wild.axis,wild.simulationSpace,wild.radius,wild.drag],[.05,[8,8],[.5,.5],1600,0,[],'cone','shrink',90,'up','world',0,10]);
+ // Data saved before this lot: no max values, no radius, no bursts list.
+ const old=particleSystemSettings({enabled:true,startLifetime:1.5,startSpeed:60,startSize:8,burstCount:4,shape:'sphere'});
+ assert.deepEqual([old.lifetime,old.speed,old.size,old.bursts,old.radius,old.simulationSpace,old.prewarm],[[1.5,1.5],[60,60],[8,8],[{time:0,count:4}],0,'world',false]);
+ assert.deepEqual(particleSystemSettings({startSpeed:100,startSpeedMax:40}).speed,[40,100],'the two constants are ordered');
  assert.equal(particleSystemActive({particleSystem:defaultParticleSystem()}),true);assert.equal(particleSystemActive({enabled:false,particleSystem:defaultParticleSystem()}),false);assert.equal(particleSystemActive({particleSystem:{enabled:false}}),false);
+ assert.deepEqual(parseParticleBursts('0.5:20 ; 0:10 ; bad ; 2:-3 ; 1:5:9'),[{time:0,count:10},{time:.5,count:20}]);assert.deepEqual(parseParticleBursts(null),[]);
 });
 
-test('Particle System: the runtime emits real particles, owned by the object and capped',()=>{
+test('Particle System: exact Start values, or a value between the two constants',()=>{
+ const pose={x:100,y:200,z:64,rotation:0};
+ const exact=particleSystemSettings({...defaultParticleSystem(),startSpeed:120,startLifetime:2,startSize:12,startColor:'#ff0000',endColor:'#0000ff',gravityModifier:1,drag:2,collision:true,angle:0});
+ const p=spawnParticle(exact,pose,'2d',seeded(),7);
+ assert.deepEqual([p.life,p.size,p.color,p.endColor,p.drag,p.collision,p.ownerId,p.mode,p.age,p.anchorId],[2,12,'#ff0000','#0000ff',2,true,7,'2d',0,null]);
+ assert.ok(Math.abs(Math.hypot(p.vx,p.vy)-120)<1e-9,'Start Speed is exact');assert.ok(Math.abs(p.gravity-627.84)<1e-9);
+ assert.ok(Math.abs(p.vx)<1e-9&&p.vy<0,'2D default direction −90° is up the screen');
+ const ranged=particleSystemSettings({...defaultParticleSystem(),startSpeed:50,startSpeedMax:150,startLifetime:1,startLifetimeMax:3,startSize:4,startSizeMax:20}),rng=seeded(5);
+ const many=Array.from({length:200},()=>spawnParticle(ranged,pose,'2d',rng));
+ const span=f=>[Math.min(...many.map(f)),Math.max(...many.map(f))],speed=span(q=>Math.hypot(q.vx,q.vy)),life=span(q=>q.life),size=span(q=>q.size);
+ assert.ok(speed[0]>=50-1e-9&&speed[1]<=150+1e-9&&speed[1]-speed[0]>60);assert.ok(life[0]>=1&&life[1]<=3&&life[1]-life[0]>1);assert.ok(size[0]>=4&&size[1]<=20&&size[1]-size[0]>8);
+ assert.equal(spawnParticle(particleSystemSettings({...defaultParticleSystem(),simulationSpace:'local'}),pose,'2d',seeded(),7).anchorId,7);
+ assert.equal(spawnParticle(particleSystemSettings({...defaultParticleSystem(),sizeOverLifetime:'grow',fadeOut:false}),pose,'2d',seeded()).sizeCurve.at(-1).value,1);
+});
+
+test('Particle System shapes in 2D: cone, circle, box, edge, and the object rotation',()=>{
+ const pose={x:0,y:0,z:0,rotation:0},make=(extra,rotation=0,count=300)=>{const s=particleSystemSettings({...defaultParticleSystem(),...extra}),rng=seeded(3);return Array.from({length:count},()=>spawnParticle(s,{...pose,rotation},'2d',rng))};
+ const angleOf=p=>Math.atan2(p.vy,p.vx)*180/Math.PI;
+ const cone=make({shape:'cone',angle:30,direction:0});assert.ok(cone.every(p=>Math.abs(angleOf(p))<=30+1e-6));assert.ok(Math.max(...cone.map(angleOf))>20&&Math.min(...cone.map(angleOf))<-20);
+ const turned=make({shape:'cone',angle:0,direction:0},90);assert.ok(turned.every(p=>Math.abs(angleOf(p)-90)<1e-6),'the emitter rotation turns the cone');
+ const ring=make({shape:'circle',radius:50,emitFromShell:true});assert.ok(ring.every(p=>Math.abs(Math.hypot(p.x,p.y)-50)<1e-6));assert.ok(ring.every(p=>p.x*p.vx+p.y*p.vy>0),'moving outwards');
+ const disc=make({shape:'circle',radius:50});assert.ok(disc.every(p=>Math.hypot(p.x,p.y)<=50+1e-6));assert.ok(disc.some(p=>Math.hypot(p.x,p.y)<25));
+ const box=make({shape:'box',boxWidth:200,boxHeight:40,direction:-90});assert.ok(box.every(p=>Math.abs(p.x)<=100+1e-6&&Math.abs(p.y)<=20+1e-6&&p.vy<0&&Math.abs(p.vx)<1e-6));assert.ok(Math.max(...box.map(p=>p.x))>70);
+ const edge=make({shape:'edge',radius:80,direction:-90});assert.ok(edge.every(p=>Math.abs(p.y)<1e-6&&Math.abs(p.x)<=80+1e-6&&p.vy<0));
+});
+
+test('Particle System shapes in 3D: axis up / forward / down, sphere, box',()=>{
+ const pose={x:0,y:0,z:640,rotation:0},make=(extra,rotation=0)=>{const s=particleSystemSettings({...defaultParticleSystem(),startSpeed:100,...extra}),rng=seeded(9);return Array.from({length:300},()=>spawnParticle(s,{...pose,rotation},'3d',rng))};
+ const up=make({shape:'cone',angle:20,axis:'up'});assert.ok(up.every(p=>p.vz>=100*Math.cos(20*Math.PI/180)-1e-6),'within 20° of straight up');assert.ok(up.every(p=>Math.abs(Math.hypot(p.vx,p.vy,p.vz)-100)<1e-6));
+ const down=make({shape:'cone',angle:0,axis:'down'});assert.ok(down.every(p=>Math.abs(p.vz+100)<1e-6));
+ // Forward follows the facing used by the rest of the engine (rotation 0 looks along +y on the ground).
+ const forward=make({shape:'cone',angle:0,axis:'forward'});assert.ok(forward.every(p=>Math.abs(p.vx)<1e-6&&Math.abs(p.vy-100)<1e-6&&Math.abs(p.vz)<1e-6));
+ const turned=make({shape:'cone',angle:0,axis:'forward'},90);assert.ok(turned.every(p=>Math.abs(p.vx+100)<1e-6&&Math.abs(p.vy)<1e-6));
+ const ball=make({shape:'sphere',radius:100,emitFromShell:true});assert.ok(ball.every(p=>Math.abs(Math.hypot(p.x,p.y,p.z-640)-100)<1e-6));assert.ok(ball.some(p=>p.vz>50)&&ball.some(p=>p.vz<-50)&&ball.some(p=>p.vx>50));
+ const box=make({shape:'box',boxWidth:100,boxHeight:300,boxDepth:20,axis:'up'});assert.ok(box.every(p=>Math.abs(p.x)<=50+1e-6&&Math.abs(p.y)<=150+1e-6&&Math.abs(p.z-640)<=10+1e-6&&p.vz===100));
+ const low=spawnParticle(particleSystemSettings({...defaultParticleSystem(),shape:'sphere',radius:500,emitFromShell:true}),{x:0,y:0,z:0,rotation:0},'3d',seeded(2));assert.ok(low.z>=0,'never below the ground');
+});
+
+test('Particle System: timed bursts, rate over distance, prewarm ageing',()=>{
+ const s=particleSystemSettings({...defaultParticleSystem(),rateOverTime:0,duration:1,bursts:'0:3 ; 0.5:7',maxParticles:1000});
+ const t={time:0,accumulator:0,cycle:-1},out=[];for(let i=0;i<32;i++)out.push(particleSystemEmission(s,t,.0625,0));
+ assert.deepEqual(out.map((c,i)=>c?[i,c]:null).filter(Boolean),[[0,3],[7,7],[15,3],[23,7],[31,3]],'each burst at its time, every cycle');
+ const trail=particleSystemSettings({...defaultParticleSystem(),rateOverTime:0,rateOverDistance:.5,maxParticles:1000}),tt={time:0,accumulator:0,cycle:-1};
+ assert.equal(particleSystemEmission(trail,tt,.0625,0,0),0,'standing still: nothing');assert.equal(particleSystemEmission(trail,tt,.0625,0,10),5,'10 units × 0.5');
+ assert.equal(particleSystemEmission(trail,tt,.0625,0,1),0);assert.equal(particleSystemEmission(trail,tt,.0625,0,1),1,'fractions accumulate');
+ assert.ok(particleSystemEmission(trail,{time:0,accumulator:0,cycle:-1},.0625,0,1e9)<=64,'a teleport cannot flood the scene');
+ const p=ageParticle({x:0,y:0,z:100,vx:10,vy:0,vz:0,gravity:20,life:4,mode:'3d',age:0},2);
+ assert.deepEqual([p.x,p.z,p.vz,p.age],[20,60,-40,2]);
+ const q=ageParticle({x:0,y:0,z:0,vx:0,vy:0,vz:0,gravity:10,life:1,mode:'2d',age:0},9);assert.ok(q.age<1&&q.y>0,'aged at most to the end of its life; 2D gravity pulls down the screen');
+});
+
+test('Particle System: the runtime emits real particles, capped, and obeys Play / Stop / Emit',()=>{
  resetFxRuntime();
- const emitter={id:7,x:100,y:100,w:32,h:32,particleSystem:{...defaultParticleSystem(),rateOverTime:40,burstCount:10,maxParticles:25,startLifetime:4,startColor:'#00ff00'}},plain={id:8,x:0,y:0,w:32,h:32};
+ const emitter={id:7,x:100,y:100,w:32,h:32,particleSystem:{...defaultParticleSystem(),rateOverTime:40,burstCount:10,maxParticles:25,startLifetime:4,startColor:'#00ff00'}},plain={id:8,x:0,y:0,w:32,h:32},authored=JSON.stringify(emitter);
  for(let i=0;i<20;i++)tickFxRuntime([emitter,plain],.05,'2d');
  const mine=fxRuntime.particles.filter(p=>p.ownerId===7);assert.equal(mine.length,25,'Max Particles');assert.equal(fxRuntime.particles.length,25,'objects without the component emit nothing');
- assert.ok(mine.every(p=>p.color==='#00ff00'&&p.mode==='2d'));assert.ok(mine.some(p=>p.x!==116||p.y!==116),'they move');
- assert.ok(mine.every(p=>p.vy<=0),'default cone points up in 2D');
- emitter.particleSystem.enabled=false;const before=fxRuntime.particles.length;for(let i=0;i<10;i++)tickFxRuntime([emitter],.05,'2d');assert.ok(fxRuntime.particles.length<=before,'disabled: no new particle');
+ assert.ok(mine.every(p=>p.color==='#00ff00'&&p.mode==='2d'&&p.vy<=0));assert.ok(mine.some(p=>p.y<116),'they move up');
+ assert.equal(JSON.stringify(emitter),authored,'the object data is never written to');
+ stopParticleSystem(emitter);fxRuntime.particles.length=0;for(let i=0;i<10;i++)tickFxRuntime([emitter],.05,'2d');assert.equal(fxRuntime.particles.length,0,'Stop: no emission');
+ emitParticles(emitter,6);tickFxRuntime([emitter],.05,'2d');assert.equal(fxRuntime.particles.length,6,'Emit(6) works while stopped');
+ fxRuntime.particles.length=0;playParticleSystem(emitter);tickFxRuntime([emitter],.05,'2d');assert.ok(fxRuntime.particles.length>=10,'Play restarts the cycle: the burst fires again');
+ assert.equal(JSON.stringify(emitter),authored);
  resetFxRuntime();
+ // Play On Awake off: silent until Play.
+ const waiting={id:11,x:0,y:0,w:32,h:32,particleSystem:{...defaultParticleSystem(),playOnAwake:false,burstCount:5}};for(let i=0;i<5;i++)tickFxRuntime([waiting],.05,'2d');assert.equal(fxRuntime.particles.length,0);
+ playParticleSystem(waiting);tickFxRuntime([waiting],.05,'2d');assert.ok(fxRuntime.particles.length>=5);resetFxRuntime();
+ // Simulation Space local: living particles follow the emitter; world: they stay.
+ for(const [space,expected] of [['local',1000],['world',0]]){
+  const mover={id:20,x:0,y:0,w:32,h:32,particleSystem:{...defaultParticleSystem(),simulationSpace:space,rateOverTime:0,burstCount:1,startSpeed:0,startLifetime:5}};
+  tickFxRuntime([mover],.05,'2d');const p=fxRuntime.particles[0],x0=p.x;mover.x+=1000;tickFxRuntime([mover],.05,'2d');assert.equal(p.x-x0,expected,space);resetFxRuntime();
+ }
+ // Prewarm: the first frame already shows a cycle's worth of particles, at different ages.
+ const warm={id:30,x:0,y:0,w:32,h:32,particleSystem:{...defaultParticleSystem(),prewarm:true,rateOverTime:20,startLifetime:1,duration:5}};tickFxRuntime([warm],.05,'2d');
+ assert.ok(fxRuntime.particles.length>=18,'about Rate × Lifetime');assert.ok(new Set(fxRuntime.particles.map(p=>p.age.toFixed(2))).size>5);resetFxRuntime();
  const three={id:9,x:0,y:0,w:64,h:64,depth3d:64,elevation3d:1,particleSystem:{...defaultParticleSystem(),burstCount:6,rateOverTime:0}};tickFxRuntime([three],.05,'3d');
- assert.equal(fxRuntime.particles.length,6);assert.ok(fxRuntime.particles.every(p=>p.mode==='3d'&&p.z>=64));resetFxRuntime();
+ assert.equal(fxRuntime.particles.length,6);assert.ok(fxRuntime.particles.every(p=>p.mode==='3d'&&p.z>=64&&p.vz>0),'3D default: upwards');resetFxRuntime();
 });
 
 test('Mesh Renderer shadows: Cast Shadows and Receive Shadows, with the older flag still honoured',()=>{
@@ -161,7 +226,23 @@ test('Mesh Renderer shadows: Cast Shadows and Receive Shadows, with the older fl
  const view=read('js/core/viewport-3d.js');
  assert.match(view,/const casting=shadowCasting\(o\);if\(casting==='off'\)inShadow=false;else if\(casting==='shadowsOnly'\)shadowOnly=true;/);
  assert.match(view,/const lit=unshadowed&&shadowsLive;if\(lit\)gl\.uniform1i\(u\.shadowEnabled,0\);/);assert.match(view,/if\(lit\)gl\.uniform1i\(u\.shadowEnabled,1\);/);
- assert.match(view,/instancingActive&&!unshadowed&&/,'unshadowed meshes are not batched with shadowed ones');
+ assert.match(view,/\(\)=>drawSingle\(\),unshadowed\);return\}/,'unshadowed meshes are batched apart from shadowed ones');assert.match(view,/const lit=batch\.unshadowed&&shadowsLive;/);
  assert.match(read('js/ui/unity-menubar.js'),/componentObject\('Particle System','particleSystem','Particle System'\)/);
  assert.match(view,/o\.fxEmitter\?\.preview\|\|o\.particleSystem\?\.preview/);assert.match(read('js/core/renderer.js'),/o\.fxEmitter\?\.preview\|\|o\.particleSystem\?\.preview/);
+});
+
+test('Deeper: Blueprint instructions, UI effects follow the Canvas scale, Text Mesh fonts',async()=>{
+ const {sequenceInstructions}=await import('../js/core/logic-sequences.js'),catalog=read('js/core/blueprint-catalog.js');
+ for(const id of ['playParticles','stopParticles','emitParticles']){assert.ok(sequenceInstructions.includes(id),id);assert.ok(catalog.includes(id+":'Particle System"),id+' has a label')}
+ assert.match(catalog,/'Particules':\['playParticles','stopParticles','emitParticles'\]/);
+ assert.match(read('js/core/logic-sequences.js'),/if\(!targetObject\.particleSystem\)throw Error\('Particle System requis sur la cible'\)/);
+ assert.equal(uiEffectStyle({uiShadow:{...defaultUiShadow(),distanceX:2,distanceY:-4}},'text',.5).textShadow,'1px 2px 0 rgba(0,0,0,0.5)');
+ assert.equal(uiEffectStyle({uiShadow:defaultUiShadow()},'text',NaN).textShadow,'1px 1px 0 rgba(0,0,0,0.5)','an unusable scale is ignored');
+ assert.match(read('js/core/ui-game-overlay.js'),/uiEffectStyle\(effectOwners\.get\(item\.id\),e\.kind,canvasScaleOf\(item\.canvasId\)\)/);
+ assert.match(textMeshFont(textMeshStyle({font:'mono'}),20),/monospace$/);assert.match(textMeshFont(textMeshStyle({font:'serif',fontStyle:'bold'}),20),/^700 20px Georgia/);
+ assert.equal(textMeshStyle({font:'comic'}).font,'sans');assert.equal(textMeshStyle({}).font,'sans','older Text Mesh data keeps the sans font');
+ assert.notEqual(textMeshKey(textMeshStyle({text:'a',font:'serif'})),textMeshKey(textMeshStyle({text:'a'})),'a font change needs a new texture');
+ const batches=(await import('../js/core/instancing-3d.js')).createInstanceBatches3d(),mesh={count:36};
+ batches.add(mesh,.7,0,true,false,[0,0,0],[1,1,1],[0,0,0,1],[1,1,1,1],()=>{});batches.add(mesh,.7,0,true,false,[1,0,0],[1,1,1],[0,0,0,1],[1,1,1,1],()=>{},true);
+ assert.deepEqual(batches.list().map(b=>[b.count,b.unshadowed]),[[1,false],[1,true]]);
 });

@@ -1434,9 +1434,9 @@ document.addEventListener('warlike:company-focus',event=>{if(!state.playing||!co
     // captured pose at draw time, including in the delayed transparency pass.
     // Static, opaque, unparented meshes are grouped: one draw call per mesh and material.
     const unshadowed=!receivesShadows(o);
-    if(instancingActive&&!unshadowed&&!vertices&&mesh.alphaMode!=='BLEND'&&!o._survivalPreview&&o.parentId==null&&!Array.isArray(o.worldMatrix3d)){
+    if(instancingActive&&!vertices&&mesh.alphaMode!=='BLEND'&&!o._survivalPreview&&o.parentId==null&&!Array.isArray(o.worldMatrix3d)){
      let free=false;try{free=!affineCorrection3d(o)}catch{}
-     if(free){const q=rotationQuaternion3d(o);instanceBatches.add(mesh,clamp(Number(roughness),.04,1),clamp(Number(metallic),0,1),o.castShadows!==false&&inShadow,shadowOnly,p,scale,[q.x,q.y,q.z,q.w],shade,()=>drawSingle());return}
+     if(free){const q=rotationQuaternion3d(o);instanceBatches.add(mesh,clamp(Number(roughness),.04,1),clamp(Number(metallic),0,1),o.castShadows!==false&&inShadow,shadowOnly,p,scale,[q.x,q.y,q.z,q.w],shade,()=>drawSingle(),unshadowed);return}
     }
     drawSingle();
     function drawSingle(){submit(p,()=>{
@@ -1647,7 +1647,7 @@ document.addEventListener('warlike:company-focus',event=>{if(!state.playing||!co
    for(const batch of instanceBatches.list()){
     if(batch.count<2){stats.singles+=batch.count;const wasShadowOnly=shadowOnly,wasInShadow=inShadow;shadowOnly=batch.shadowOnly;inShadow=batch.castShadows;for(const single of batch.singles)single();shadowOnly=wasShadowOnly;inShadow=wasInShadow;continue}
     stats.batches++;stats.instances+=batch.count;const data=batch.data();
-    opaqueDraws.push({draw:()=>drawInstances(batch.mesh,data,batch.count,batch.roughness,batch.metallic),object:batch.castShadows?null:{castShadows:false},shadowOnly:batch.shadowOnly});
+    opaqueDraws.push({draw:()=>{const lit=batch.unshadowed&&shadowsLive;if(lit)gl.uniform1i(u.shadowEnabled,0);drawInstances(batch.mesh,data,batch.count,batch.roughness,batch.metallic);if(lit)gl.uniform1i(u.shadowEnabled,1)},object:batch.castShadows?null:{castShadows:false},shadowOnly:batch.shadowOnly});
    }
    view3d.lastInstanceStats={active:instancingActive,...stats}}
   // Render all opaque geometry from the sun before drawing its lit version.

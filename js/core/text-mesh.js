@@ -5,12 +5,14 @@ const n=(value,fallback=0)=>Number.isFinite(Number(value))?Number(value):fallbac
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,n(value,min)));
 export const textMeshAnchors=Object.freeze(['upperLeft','upperCenter','upperRight','middleLeft','middleCenter','middleRight','lowerLeft','lowerCenter','lowerRight']);
 export const textMeshAlignments=Object.freeze(['left','center','right']);
+export const textMeshFonts=Object.freeze({sans:'system-ui, "Segoe UI", Roboto, Arial, sans-serif',serif:'Georgia, "Times New Roman", serif',mono:'ui-monospace, Consolas, "Courier New", monospace',rounded:'"Trebuchet MS", "Segoe UI", Verdana, sans-serif'});
 export const textMeshFontStyles=Object.freeze(['normal','bold','italic','boldItalic']);
-export const defaultTextMesh=()=>({enabled:true,text:'Hello World',characterSize:32,color:'#ffffff',anchor:'middleCenter',alignment:'center',fontStyle:'normal',lineSpacing:1,opacity:1});
-export const textMeshLabels=Object.freeze({enabled:'Actif',text:'Text · « \\n » pour aller à la ligne',characterSize:'Character Size · hauteur d’une ligne (unités de scène)',color:'Color',anchor:'Anchor',alignment:'Alignment',fontStyle:'Font Style',lineSpacing:'Line Spacing',opacity:'Opacité (0–1)'});
+export const defaultTextMesh=()=>({enabled:true,text:'Hello World',characterSize:32,color:'#ffffff',anchor:'middleCenter',alignment:'center',font:'sans',fontStyle:'normal',lineSpacing:1,opacity:1});
+export const textMeshLabels=Object.freeze({enabled:'Actif',text:'Text · « \\n » pour aller à la ligne',characterSize:'Character Size · hauteur d’une ligne (unités de scène)',color:'Color',anchor:'Anchor',alignment:'Alignment',font:'Font',fontStyle:'Font Style',lineSpacing:'Line Spacing',opacity:'Opacité (0–1)'});
 export const textMeshOptions=Object.freeze({
  anchor:[['upperLeft','Upper Left'],['upperCenter','Upper Center'],['upperRight','Upper Right'],['middleLeft','Middle Left'],['middleCenter','Middle Center'],['middleRight','Middle Right'],['lowerLeft','Lower Left'],['lowerCenter','Lower Center'],['lowerRight','Lower Right']],
  alignment:[['left','Left'],['center','Center'],['right','Right']],
+ font:[['sans','Sans Serif'],['serif','Serif'],['mono','Monospace'],['rounded','Arrondie']],
  fontStyle:[['normal','Normal'],['bold','Bold'],['italic','Italic'],['boldItalic','Bold And Italic']]
 });
 export const textMeshActive=o=>!!o?.textMesh&&typeof o.textMesh==='object'&&o.textMesh.enabled!==false&&o.enabled!==false&&String(o.textMesh.text??'').length>0;
@@ -24,6 +26,7 @@ export function textMeshStyle(c={}){
   color:/^#[0-9a-f]{6}$/i.test(String(c.color||''))?String(c.color).toLowerCase():'#ffffff',
   anchor:textMeshAnchors.includes(c.anchor)?c.anchor:'middleCenter',
   alignment:textMeshAlignments.includes(c.alignment)?c.alignment:'center',
+  font:Object.hasOwn(textMeshFonts,c.font)?c.font:'sans',
   fontStyle:textMeshFontStyles.includes(c.fontStyle)?c.fontStyle:'normal',
   lineSpacing:clamp(c.lineSpacing??1,.5,4),
   opacity:clamp(c.opacity??1,0,1)
@@ -34,9 +37,9 @@ export function textMeshPivot(anchor){
  const a=textMeshAnchors.includes(anchor)?anchor:'middleCenter';
  return [a.endsWith('Left')?0:a.endsWith('Right')?1:.5,a.startsWith('upper')?0:a.startsWith('lower')?1:.5];
 }
-export const textMeshFont=(style,px)=>(style.fontStyle==='italic'||style.fontStyle==='boldItalic'?'italic ':'')+(style.fontStyle.startsWith('bold')?'700 ':'500 ')+px+'px system-ui, "Segoe UI", Roboto, Arial, sans-serif';
+export const textMeshFont=(style,px)=>(style.fontStyle==='italic'||style.fontStyle==='boldItalic'?'italic ':'')+(style.fontStyle.startsWith('bold')?'700 ':'500 ')+px+'px '+(textMeshFonts[style.font]||textMeshFonts.sans);
 // One texture per distinct text and look; colour and opacity are applied at draw time.
-export const textMeshKey=style=>JSON.stringify([style.lines,style.alignment,style.fontStyle,style.lineSpacing,style.anchor]);
+export const textMeshKey=style=>JSON.stringify([style.lines,style.alignment,style.fontStyle,style.lineSpacing,style.anchor,style.font]);
 // Block size in scene units from the measured width of its widest line (in em).
 export function textMeshBlock(style,widestEm){
  const lineHeight=style.characterSize*style.lineSpacing,height=style.characterSize+lineHeight*(style.lines.length-1);

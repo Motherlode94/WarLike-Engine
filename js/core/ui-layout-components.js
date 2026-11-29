@@ -301,9 +301,10 @@ export const activeEventSystem=entities=>(entities||[]).find(o=>o&&o.enabled!==f
 // Shadow / Outline → CSS. Text gets text-shadow (the glyphs cast it); every other
 // graphic gets drop-shadow, which follows sprites and rounded shapes. Returns
 // empty strings when the object carries neither effect: nothing changes for it.
-export function uiEffectStyle(entity,kind){
+export function uiEffectStyle(entity,kind,scale=1){
  const rgba=c=>{const m=/^#([0-9a-f]{6})$/i.exec(String(c.effectColor||''))?.[1]||'000000';return 'rgba('+[0,2,4].map(i=>parseInt(m.slice(i,i+2),16)).join(',')+','+clamp(c.effectAlpha??.5,0,1)+')'};
- const px=v=>Math.round(clamp(v,-64,64)*100)/100+'px',offsets=[];
+ // Distances are in Canvas units: they follow the Canvas Scaler like the rest of the UI.
+ const factor=Number.isFinite(scale)&&scale>0?scale:1,px=v=>Math.round(clamp(v,-64,64)*factor*100)/100+'px',offsets=[];
  // Unity's Y axis points up, the screen's points down.
  const shadow=entity?.uiShadow,outline=entity?.uiOutline;
  if(on(shadow))offsets.push([n(shadow.distanceX,1),-n(shadow.distanceY,-1),rgba(shadow)]);

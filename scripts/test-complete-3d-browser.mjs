@@ -43,7 +43,9 @@ const server=createServer(async(req,res)=>{const file=path.resolve(output,'.'+de
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const origin='http://127.0.0.1:'+server.address().port;
 let browser,page,context,stage='launch';const errors=[],failed=[],external=[],report={archive};
 const mark=s=>{stage=s;console.log('Complete 3D:',s)};
-const watchdog=setTimeout(()=>{console.error('Timed out at',stage);process.exit(1)},240000);watchdog.unref();
+// The full suite opens six independent software-WebGL contexts. Keep individual
+// action deadlines unchanged, but allow slower CI runners to finish every stage.
+const watchdog=setTimeout(()=>{console.error('Timed out at',stage);process.exit(1)},480000);watchdog.unref();
 async function open(name){
  context=await browser.newContext({viewport:{width:1280,height:800}});
  await context.route('**/*',r=>{const url=new URL(r.request().url());if(url.origin===origin||['data:','blob:'].includes(url.protocol))return r.continue();external.push(url.href);return r.abort()});

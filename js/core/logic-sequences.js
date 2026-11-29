@@ -1,5 +1,6 @@
 import {playSound,knownSound} from './audio.js';
 import {playParticleSystem,stopParticleSystem,emitParticles} from './particle-system.js';
+import {updateRtsEconomy,resetRtsEconomy,rtsQueueUnits,rtsCancelUnits,rtsGain,rtsTeamOf,rtsStock,rtsSupply} from './rts-economy.js';
 import {offerLink,resetLinkOffers} from './link-offers.js';
 import {syncActiveHierarchy} from './active-hierarchy.js';
 import {callAi,configureAi} from './ai-authoring.js';
@@ -45,10 +46,10 @@ sequenceEvents.push("damageReceived","healthRestored","revived");
 sequenceEvents.push("update","keyUp","becameVisible","becameInvisible","directorStopped");
 export const sequenceConditions=['combatReady','combatAmmoAbove','combatManaAbove','dataBoolean','inventoryHasRoom','questItemAtLeast','survivalToolUsable','survivalToolDurabilityBelow','survivalMilestone','survivalPartyDefeated','survivalNeedBelow','survivalBuilt','survivalNightsAtLeast','animatorStateIs','heroEnergyAbove','heroPowerReady','heroFlightActive','rpgLevelAtLeast','heroReputationAtLeast','simulationPowered','simulationRescued','always','variable','localVariable','distanceLess','distanceGreater','objectEnabled','healthBelow','healthAbove','hasTag','playerInVehicle','playerOnFoot','randomChance','inventoryHas','inventoryMissing','tagMissing','speedAbove','speedBelow','distanceToPointLess','distanceToPointGreater','horrorThreatAbove','horrorFearAbove','gameTimeAbove','objectType','entityExists','aiStateIs','aiAwarenessAbove','aiCanSeeTarget','aiHasTarget','sameFaction','isHostile','weaponAmmoAbove','weaponReady','vehicleDriveable','vehicleFuelBelow','vehicleHealthBelow','vehicleHasDriver','objectiveActive','objectiveComplete','timerRunning','timerExpired','gamePhaseIs','saveExists'];
 // Game Creator–style conditions (Has Component, Is Player, Is Key Pressed, Compare Distance…).
-sequenceConditions.push('hasComponent','isVisible','isPlayer','keyHeld','distanceToObjectLess','distanceToObjectGreater','directorPlaying','aboveElevation');
+sequenceConditions.push('hasComponent','isVisible','isPlayer','keyHeld','distanceToObjectLess','distanceToObjectGreater','directorPlaying','aboveElevation','rtsStockAtLeast','rtsSupplyAvailable');
 export const sequenceInstructions=['enterVehicle','exitVehicle','skipDirector','setAiBehavior','setAiRelation','setAiSpeed','followAiTarget','stopAi','combatMelee','combatFire','combatCast','combatReload','callFunction','returnFunction','consumeQuestItem','repairSurvivalTool','survivalInteract','craftSurvivalItem','consumeSurvivalItem','playAnimatorState','setAnimatorParameter','emitOwnedFx','castHeroPower','restoreHeroEnergy','giveExperience','upgradeHeroSkill','emitFx','repairSimulationNode','rtsOrder','message','setVariable','addVariable','setLocal','addLocal','wait','moveObject','teleportObject','setColor','enableObject','setHealth','addHealth','setAnimation','setBehavior','emitSignal','destroyObject','giveItem','removeItem','equipItem','consumeHealingItem','transferItem','damageObject','healObject','setTag','removeTag','setSpeed','addSpeed','setPosition','setRotation','setScale','setVisibility','setCollision','setObjective','completeObjective','setCheckpoint','setTeam','setScore','addScore','setFuel','addFuel','setHunger','addHunger','setThirst','addThirst','setStamina','addStamina','setFear','setThreat','setLight','setAudio','setVehicleState','setAiState','setAiFaction','setAiTarget','setAiDetection','setAiAttackRange','setAiPatrolPoint','setWeaponAmmo','addWeaponAmmo','reloadWeapon','setWeaponDamage','fireVehicleWeapon','repairVehicle','refuelVehicle','setVehicleEngine','setVehicleGear','setVehicleWeapon','clearAiTarget','setAiEnabled','setAiLineOfSight','setAiFieldOfView','setAiMemory','setAiSearchDuration','branch','addObjectiveProgress','startTimer','stopTimer','saveGame','loadGame','restoreCheckpoint','loadScene','winGame','loseGame','pauseGame','resumeGame','showDialogue','closeDialogue','spawnObject'];
 // Game Creator–style instructions (Transform, Physics, Debug, Flow) and Timeline control.
-sequenceInstructions.push('openLink','playSound','playVideo','pauseVideo','stopVideo','lookAtObject','rotateBy','translateBy','toggleVisibility','toggleActive','addForce','setVelocity','debugLog','waitRandom','restartSequence','stopSequence','playDirector','pauseDirector','stopDirector','playParticles','stopParticles','emitParticles');
+sequenceInstructions.push('openLink','playSound','playVideo','pauseVideo','stopVideo','lookAtObject','rotateBy','translateBy','toggleVisibility','toggleActive','addForce','setVelocity','debugLog','waitRandom','restartSequence','stopSequence','playDirector','pauseDirector','stopDirector','playParticles','stopParticles','emitParticles','rtsTrain','rtsCancelTrain','rtsAddResource');
 export const newSequence=()=>({enabled:true,event:'interact',key:'e',radius:96,interval:2,signal:'',once:false,conditions:[],instructions:[{type:'message',value:'Bienvenue !'}]});
 export const sequenceRuntime={globals:{},messages:[],time:0,pressed:new Set(),inside:new Set(),fired:new Set(),cooldowns:new Map(),jobs:[],signals:[],trace:[],errors:[],observed:new Map(),interactions:[],signalActors:new Map()};
 const number=(n,def=0)=>Number.isFinite(Number(n))?Number(n):def;
@@ -57,7 +58,7 @@ const distance=(a,b)=>Math.hypot((number(a.x)+number(a.w)/2)-(number(b.x)+number
 const safeSteps=steps=>Array.isArray(steps)?steps.slice(0,MAX_ACTIONS):[];
 const safeConditions=conditions=>Array.isArray(conditions)?conditions.slice(0,MAX_ACTIONS):[];
 let initializedBlueprints=new WeakSet();
-export function resetSequences(){resetLinkOffers();initializedBlueprints=new WeakSet();resetStandardComponents();resetEffectRenderers();resetPhysics2dUnity();resetBlueprintDebugger();sequenceRuntime.globals={};sequenceRuntime.messages=[];sequenceRuntime.time=0;sequenceRuntime.pressed.clear();sequenceRuntime.inside.clear();sequenceRuntime.fired.clear();sequenceRuntime.cooldowns.clear();sequenceRuntime.jobs=[];sequenceRuntime.signals=[];sequenceRuntime.trace=[];sequenceRuntime.errors=[];sequenceRuntime.observed.clear();sequenceRuntime.interactions=[];sequenceRuntime.signalActors.clear();resetGameSession();for(const v of gameProject.variables)if(safeKey(v.name))sequenceRuntime.globals[v.name]=coerceVariable(v.type,v.value)}
+export function resetSequences(){resetRtsEconomy();resetLinkOffers();initializedBlueprints=new WeakSet();resetStandardComponents();resetEffectRenderers();resetPhysics2dUnity();resetBlueprintDebugger();sequenceRuntime.globals={};sequenceRuntime.messages=[];sequenceRuntime.time=0;sequenceRuntime.pressed.clear();sequenceRuntime.inside.clear();sequenceRuntime.fired.clear();sequenceRuntime.cooldowns.clear();sequenceRuntime.jobs=[];sequenceRuntime.signals=[];sequenceRuntime.trace=[];sequenceRuntime.errors=[];sequenceRuntime.observed.clear();sequenceRuntime.interactions=[];sequenceRuntime.signalActors.clear();resetGameSession();for(const v of gameProject.variables)if(safeKey(v.name))sequenceRuntime.globals[v.name]=coerceVariable(v.type,v.value)}
 export const emitSequenceSignal=(name,actorId=null)=>{const key=String(name||'').slice(0,60);if(sequenceRuntime.signals.length<MAX_SIGNALS){sequenceRuntime.signals.push(key);if(Number.isSafeInteger(actorId))sequenceRuntime.signalActors.set(key,actorId)}};
 export function queueSequenceInteraction(actorId,targetId){if(![actorId,targetId].every(id=>Number.isSafeInteger(id)&&id>0)||sequenceRuntime.interactions.length>=8)return false;sequenceRuntime.interactions.push({actorId,targetId});return true}
 export function chooseSequenceDialogue(index,options={}){if(!gameIsRunning())return false;const owner=gameSession.dialogue?.actorId,signals=chooseGameDialogue(index,options);if(!signals)return false;for(const signal of signals)emitSequenceSignal(signal,owner);return true}
@@ -127,6 +128,9 @@ export function conditionPass(c,o,ctx){
  case 'gamePhaseIs':pass=gameSession.phase===String(c.value);break;
  case 'saveExists':pass=hasGameSlot(ctx,c.key||'quick');break;
  case 'variable':pass=compare(sequenceRuntime.globals[c.key],c.value,c.operator||'==');break;
+ // RTS extension: stock and population of the team of the tested object.
+ case 'rtsStockAtLeast':pass=rtsStock(sequenceRuntime.globals,rtsTeamOf(target||o),String(c.key||'gold'))>=number(c.value);break;
+ case 'rtsSupplyAvailable':{const supply=rtsSupply(ctx.entities,rtsTeamOf(target||o));pass=supply.cap<=0||supply.used+Math.max(1,number(c.value,1))<=supply.cap;break}
  case 'localVariable':pass=compare(o.sequenceLocal?.[c.key],c.value,c.operator||'==');break;
  case 'distanceLess':pass=!!ctx.player&&distance(o,ctx.player)<Math.max(0,number(c.value,96));break;
  case 'distanceGreater':pass=!!ctx.player&&distance(o,ctx.player)>Math.max(0,number(c.value,96));break;
@@ -352,6 +356,10 @@ function execute(job,ctx,actionsLeft){
  case 'waitRandom':{const lo=Math.max(0,number(a.min,.5)),hi=Math.max(lo,number(a.max,2));job.wait=Math.min(120,lo+Math.random()*(hi-lo));afterBlueprintAction(job,entity);return count}
  case 'restartSequence':if(!Array.isArray(job.origin))throw Error('Redémarrage indisponible pour cette séquence');job.steps=structuredClone(job.origin);job.index=0;job.frames=[];job.wait=0;return count;
  case 'stopSequence':job.steps=[];job.index=0;job.frames=[];return count;
+ // RTS extension: production queue of a building, stock of the target's team.
+ case 'rtsTrain':if(!targetObject.rtsProduction)throw Error('Production RTS requise sur la cible');rtsQueueUnits(targetObject,Math.max(1,Math.min(50,Math.round(Number.isFinite(Number(val))?Number(val):1))));break;
+ case 'rtsCancelTrain':if(!targetObject.rtsProduction)throw Error('Production RTS requise sur la cible');rtsCancelUnits(targetObject,rt.globals);break;
+ case 'rtsAddResource':{const resource=String(a.key||'gold').trim();if(!/^[a-zA-Z][a-zA-Z0-9_]{0,23}$/.test(resource))throw Error('Nom de ressource invalide');rtsGain(rt.globals,rtsTeamOf(targetObject),resource,Number.isFinite(Number(val))?Number(val):0);break}
  // Unity ParticleSystem.Play / Stop / Emit(count) on the target object.
  case 'playParticles':case 'stopParticles':case 'emitParticles':if(!targetObject.particleSystem)throw Error('Particle System requis sur la cible');if(a.type==='playParticles')playParticleSystem(targetObject);else if(a.type==='stopParticles')stopParticleSystem(targetObject);else emitParticles(targetObject,Math.max(1,Math.min(1600,Math.round(Number.isFinite(Number(val))?Number(val):10))));break;
  case 'playVideo':case 'pauseVideo':case 'stopVideo':if(!targetObject.videoPlayer)throw Error('Video Player requis sur la cible');targetObject._videoCommand=a.type==='playVideo'?'play':a.type==='pauseVideo'?'pause':'stop';break;
@@ -396,6 +404,8 @@ export function updateSequences(dt,ctx){
  // run before triggers so Timeline signals are observed in the same frame.
  updateStandardComponents(dt,ctx,{emitSignal:emitSequenceSignal,vehicleOf:player=>{const car=currentVehicle3d(ctx.entities||[])||currentVehicle();return car&&player?._hiddenInVehicle?car:null}});
  updateEffectRenderers(dt,ctx);
+ // RTS extension: harvesters, production, headquarters, commander.
+ updateRtsEconomy(dt,ctx,{globals:rt.globals,emitSignal:emitSequenceSignal,setPhase:setGamePhase});
  // Shared race clock for racing Blueprints; advances only while a race is active.
  if(number(rt.globals.raceStarted)===1&&number(rt.globals.raceFinished)!==1)rt.globals.raceElapsed=Math.round((number(rt.globals.raceElapsed)+dt)*1000)/1000;
  const keys=ctx.keys instanceof Set?ctx.keys:new Set(),player=ctx.player||null,objects=Array.isArray(ctx.entities)?ctx.entities:[];

@@ -38,6 +38,12 @@ export function scriptWorkerMain(){
   b.Combat=Object.fromEntries(['Set','AimAt','Melee','Fire','Cast','Reload'].map(method=>[method,(...args)=>command(entry,'call','Combat.'+method,args)]));
   b.Combat.Get=key=>{const p=e.combatScriptProfiles?.[e.combatScriptMode]||e.combat||{},s=e.combatState||{},values={ammo:s.ammo??p.initialAmmo??12,reserve:s.reserve??p.initialReserve??48,mana:s.mana??p.initialMana??100,cooldown:s.cooldown??0,reloadRemaining:s.reloadRemaining??0,lastDamage:s.lastDamage??0,lastHitId:s.lastHitId??0,accepted:s.lastAccepted===true?1:0};if(!Object.hasOwn(values,key))throw Error('Combat.Get : état inconnu.');return values[key]};
   b.Animator=Object.fromEntries(['Play','CrossFade','SetSpeed','SetFloat','SetInteger','SetBool','SetTrigger','ResetTrigger'].map(method=>[method,(...args)=>command(entry,'call','Animator.'+method,args)]));
+  // RTS extension: orders and economy are commands; reads come from this frame's snapshot.
+  {const clean=text=>String(text??'').trim().replace(/[^a-zA-Z0-9]+/g,'_').replace(/^_+|_+$/g,'').slice(0,24)||'x',team=()=>String(e.aiFaction||(e.team??(e.ai?.enabled?'enemy':'player'))),key=resource=>'rts_'+clean(team())+'_'+clean(resource),stock=resource=>Math.max(0,Number(ctx.globals[key(resource)])||0);
+   b.RTS=Object.fromEntries(['AddResource','Train','CancelTraining','MoveTo','AttackMoveTo','Attack','Follow','Hold','Stop'].map(method=>[method,(...args)=>{command(entry,'call','RTS.'+method,args);return null}]));
+   Object.assign(b.RTS,{Team:team,Stock:resource=>stock(resource),Supply:()=>Number(ctx.globals[key('supply')])||0,SupplyCap:()=>Number(ctx.globals[key('supplyCap')])||0,Queue:()=>Math.max(0,Math.round(Number(e.rtsProduction?.queue)||0)),Progress:()=>Number(e.rtsProduction?.progress)||0,
+    Pay:(resource,amount)=>{amount=Number(amount);if(!Number.isFinite(amount)||amount<0||stock(resource)<amount)return false;ctx.globals[key(resource)]=stock(resource)-amount;command(entry,'call','RTS.Pay',[resource,amount]);return true}});}
+  b.Particles=Object.fromEntries(['Play','Stop','Emit'].map(method=>[method,(...args)=>{command(entry,'call','Particles.'+method,args);return null}]));
   b.gameObject={get name(){return String(e.name||'')},get activeSelf(){return e.enabled!==false||e._inactiveByParent===true},get activeInHierarchy(){return e.enabled!==false},SetActive:value=>{e.enabled=value;command(entry,'call','gameObject.SetActive',[value])}};
   b.transform={get position(){return position()},set position(value){writePosition(value)},Translate:b.Move,Rotate:b.Rotate};
   entry.binding=b;

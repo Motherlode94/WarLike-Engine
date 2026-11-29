@@ -329,6 +329,12 @@ function menuSpec(){
     createItem('Text Mesh','text-mesh','2d'),
     sep,createItem('Tilemap','tilemap-2d','2d')
    ]),
+   sub('RTS',[
+    createItem('Kit de départ RTS (jouable)','rts-kit'),sep,
+    createItem('Quartier général','rts-hq'),createItem('Caserne (production)','rts-barracks'),createItem('Dépôt','rts-depot'),createItem('Gisement de ressource','rts-resource'),
+    sep,createItem('Ouvrier récolteur','rts-worker'),createItem('Soldat (unité tactique)','rts-soldier'),
+    sep,createItem('Commandant adverse','rts-commander'),createItem('Minicarte','rts-minimap')
+   ]),
    sub('Effects',[
     componentObject('Particle System','particleSystem','Particle System'),
     componentObject('Émetteur FX (préréglages)','fxEmitter','FX Emitter'),

@@ -248,5 +248,5 @@ Compatibilité : les Particle System créés avant cet approfondissement n’ont
 Limites restantes :
 
 - Particle System : pas de textures de particules, de sous-émetteurs, de courbes libres, de Start Rotation ni de modules Noise / Trails / Lights. L’axe Forward en 3D est vérifié par calcul contre le sens « devant » du moteur, pas à l’œil.
-- Play, Stop et Emit existent en Blueprint ; l’API de script (JavaScript, WarScript) n’a pas de fonction dédiée.
+- Play, Stop et Emit existent en Blueprint et, depuis l’extension RTS, en script : `Particles.Play()`, `Particles.Stop()`, `Particles.Emit(n)` (WarScript, JavaScript, TypeScript).
 - Text Mesh : polices du système de l’appareil (le rendu varie d’une machine à l’autre) ; pas de texte riche.

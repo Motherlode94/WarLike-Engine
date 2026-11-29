@@ -27,6 +27,7 @@ import {openComponentBrowser} from './ui/component-browser.js';
 import {initCinematicUi} from './runtime/ui/cinematic-ui.js';
 import {initCharacterSelectUi} from './runtime/ui/character-select-ui.js';
 import {initLinkOfferUi} from './runtime/ui/link-offer-ui.js';
+import {initRtsHudUi} from './runtime/ui/rts-hud-ui.js';
 import {initTimelineWindow} from './ui/timeline-window.js';
 import {initGameFlowUi} from './ui/game-flow-ui.js';
 import {initStudioPolish} from './ui/studio-polish.js';
@@ -463,7 +464,7 @@ if(horrorPanel&&!document.getElementById('warlikeHorrorAudioSettings')){
 document.getElementById('play')?.addEventListener('click',()=>{unlockHorrorAudio()},{capture:true});
 
 
-initGameFlowUi();initCinematicUi();initCharacterSelectUi();initLinkOfferUi();initTimelineWindow(document.getElementById('timelineDockContent'));
+initGameFlowUi();initCinematicUi();initCharacterSelectUi();initLinkOfferUi();initRtsHudUi();initTimelineWindow(document.getElementById('timelineDockContent'));
 initStudioPolish();
 // Bundled demo gallery retired: start in an editable clean scene.
 initAnnotationEditor();

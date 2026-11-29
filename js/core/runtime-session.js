@@ -1,3 +1,5 @@
+import {readDetector} from './paranormal-detector.js';
+import {inputActionPressed} from './input-actions.js';
 import {stepManifestation} from './paranormal-manifestation.js';
 import {stepSanity} from './paranormal-sanity.js';
 import {spiritIntent} from './paranormal-spirit.js';
@@ -86,7 +88,7 @@ function finishBrowserFrame(dt,update,run,isolated=false){
  finally{state.keys=liveKeys;state.keyPresses=livePresses;if(!state.playing||!gameIsRunning()||gameplayInputBlocked()||actor&&!state.entities.includes(actor)){liveKeys.clear();livePresses.clear();}}
 }
 function finishSampledBrowserFrame(dt,update,run,isolated=false){if(run&&!isLanGuest())prepareCombatBlueprints(scriptContext());if(run){if(!isLanGuest()){if(!isolated)profileScope('javascript',()=>webScriptRuntime.update(dt,scriptContext()));profileScope('warscript',()=>warScriptRuntime.update(dt,scriptContext()));}profileScope('components',()=>updateComponentRuntime(dt))}if(run&&!isLanGuest()){profileScope('moving-platforms',()=>updateMovingPlatforms(state.entities,dt,{mode:workspace.mode}));profileScope('navigation',()=>stepNavigationAgents(state.entities,dt,{mode:workspace.mode}));profileScope('animals',()=>stepAnimalControllers(state.entities,dt,{mode:workspace.mode}))}profileScope('gameplay',()=>update?.(dt));
- if(run&&!isLanGuest()&&gameIsRunning())profileScope('paranormal',()=>tickParanormalActors(state.entities,dt,{mode:workspace.mode,signal:emitSequenceSignal}));
+ if(run&&!isLanGuest()&&gameIsRunning())profileScope('paranormal',()=>tickParanormalActors(state.entities,dt,{mode:workspace.mode,signal:emitSequenceSignal,inputOwner:findPlayerActor(state.entities,{mode:workspace.mode}),pressedKeys:gameplayInputBlocked()?new Set():state.keyPresses}));
  if(run&&!isLanGuest()&&gameIsRunning())tickCombat(state.entities,findPlayerActor(state.entities,{mode:workspace.mode}),dt,{...scriptContext(),playing:true,blocked:gameplayInputBlocked()});
  if(run&&!isLanGuest()&&workspace.mode==='2d'&&gameIsRunning()){
   for(const event of physicsContactEvents2d.update(state.entities)){
@@ -151,18 +153,34 @@ export function runRuntimeFrame(dt,{update,canRun=gameIsRunning}={}){
 let paranormalActors=new WeakMap();
 export function resetParanormalActors(){paranormalActors=new WeakMap()}
 export function paranormalActorState(actor){const value=paranormalActors.get(actor);return value?structuredClone(value):null}
-export function tickParanormalActors(entities,dt,{mode='3d',signal=()=>{}}={}){
+export function tickParanormalActors(entities,dt,{mode='3d',signal=()=>{},inputOwner=null,pressedKeys=new Set()}={}){
  if(!Number.isFinite(dt)||dt<=0)return;
  const active=o=>o&&o.enabled!==false&&healthOf(o)>0;
  const spirits=entities.filter(o=>active(o)&&o.paranormalSpirit&&o.paranormalSpirit.enabled!==false);
  const actors=entities.filter(o=>active(o)&&o.paranormalSanity&&o.paranormalSanity.enabled!==false);
  const emitters=entities.filter(o=>active(o)&&o.paranormalManifestation&&o.paranormalManifestation.enabled!==false);
- const live=new Set([...actors,...spirits,...emitters]);
+ const detectors=entities.filter(o=>active(o)&&o.paranormalDetector&&o.paranormalDetector.enabled!==false);
+ const live=new Set([...actors,...spirits,...emitters,...detectors]);
  for(const o of entities){
   if(!o||typeof o!=='object')continue;
   if(!live.has(o)){paranormalActors.delete(o);continue;}
   const previous=paranormalActors.get(o);
   if(previous&&!emitters.includes(o)&&Object.hasOwn(previous,'manifestation')){delete previous.manifestation;delete previous.lastManifestation;}
+  if(previous&&!detectors.includes(o))delete previous.detector;
+ }
+ for(const detector of detectors){
+  const previous=paranormalActors.get(detector)||{},authored=detector.paranormalDetector;
+  let config={...authored,...previous.detector?.config,enabled:true};
+  const owner=detector===inputOwner?inputOwner:null;
+  if(owner&&inputActionPressed(owner,authored.toggleAction||'detector',pressedKeys)&&config.battery>0)config={...config,active:!config.active};
+  const sources=spirits.filter(o=>o!==detector);
+  const result=readDetector(config,sources,o=>actorDistance(detector,o,{mode}),dt);
+  const depleted=result.config.battery<=0;
+  if(depleted){result.config={...result.config,active:false};result.reading=0;}
+  const level=Math.min(5,Math.max(0,Math.ceil(result.reading*5)));
+  paranormalActors.set(detector,{...previous,detector:{...result,level}});
+  if(level!==(previous.detector?.level??0))signal('paranormal:detector:level:'+level,detector.id);
+  if(depleted&&(previous.detector?.config.battery??authored.battery)>0)signal('paranormal:detector:empty',detector.id);
  }
  for(const emitter of emitters){
   const previous=paranormalActors.get(emitter)||{};

@@ -15,6 +15,9 @@ export const defaultGridLayoutGroup=()=>({enabled:true,paddingLeft:0,paddingRigh
 export const defaultLayoutElement=()=>({enabled:true,ignoreLayout:false,minWidth:-1,minHeight:-1,preferredWidth:-1,preferredHeight:-1,flexibleWidth:-1,flexibleHeight:-1});
 export const defaultContentSizeFitter=()=>({enabled:true,horizontalFit:'unconstrained',verticalFit:'preferredSize'});
 export const defaultAspectRatioFitter=()=>({enabled:true,aspectMode:'widthControlsHeight',aspectRatio:1});
+// Unity UI effects: Shadow (one offset copy) and Outline (four copies around the graphic).
+export const defaultUiShadow=()=>({enabled:true,effectColor:'#000000',effectAlpha:.5,distanceX:1,distanceY:-1});
+export const defaultUiOutline=()=>({enabled:true,effectColor:'#000000',effectAlpha:.5,distanceX:1,distanceY:-1});
 export const defaultCanvasGroup=()=>({enabled:true,alpha:1,interactable:true,blocksRaycasts:true,ignoreParentGroups:false});
 export const defaultUiMask=()=>({enabled:true,showMaskGraphic:true});
 export const defaultRectMask2d=()=>({enabled:true,paddingLeft:0,paddingRight:0,paddingTop:0,paddingBottom:0});
@@ -40,6 +43,8 @@ export const uiComponentLabels=Object.freeze({
  layoutElement:L({ignoreLayout:'Ignore Layout',minWidth:'Min Width (-1 = aucun)',minHeight:'Min Height (-1 = aucun)',preferredWidth:'Preferred Width (-1 = taille du RectTransform)',preferredHeight:'Preferred Height (-1 = taille du RectTransform)',flexibleWidth:'Flexible Width (-1 = aucun)',flexibleHeight:'Flexible Height (-1 = aucun)'}),
  contentSizeFitter:L({horizontalFit:'Horizontal Fit',verticalFit:'Vertical Fit'}),
  aspectRatioFitter:L({aspectMode:'Aspect Mode',aspectRatio:'Aspect Ratio (largeur / hauteur)'}),
+ uiShadow:L({effectColor:'Effect Color',effectAlpha:'Effect Alpha (0–1)',distanceX:'Effect Distance X',distanceY:'Effect Distance Y (négatif = vers le bas)'}),
+ uiOutline:L({effectColor:'Effect Color',effectAlpha:'Effect Alpha (0–1)',distanceX:'Effect Distance X',distanceY:'Effect Distance Y'}),
  canvasGroup:L({alpha:'Alpha (0–1)',interactable:'Interactable',blocksRaycasts:'Blocks Raycasts',ignoreParentGroups:'Ignore Parent Groups'}),
  uiMask:L({showMaskGraphic:'Show Mask Graphic'}),
  rectMask2d:L({...padLabels}),
@@ -292,3 +297,18 @@ export function navigateUi(items,currentId,direction){
  return best?best.id:currentId;
 }
 export const activeEventSystem=entities=>(entities||[]).find(o=>o&&o.enabled!==false&&on(o.eventSystem))?.eventSystem||null;
+
+// Shadow / Outline → CSS. Text gets text-shadow (the glyphs cast it); every other
+// graphic gets drop-shadow, which follows sprites and rounded shapes. Returns
+// empty strings when the object carries neither effect: nothing changes for it.
+export function uiEffectStyle(entity,kind){
+ const rgba=c=>{const m=/^#([0-9a-f]{6})$/i.exec(String(c.effectColor||''))?.[1]||'000000';return 'rgba('+[0,2,4].map(i=>parseInt(m.slice(i,i+2),16)).join(',')+','+clamp(c.effectAlpha??.5,0,1)+')'};
+ const px=v=>Math.round(clamp(v,-64,64)*100)/100+'px',offsets=[];
+ // Unity's Y axis points up, the screen's points down.
+ const shadow=entity?.uiShadow,outline=entity?.uiOutline;
+ if(on(shadow))offsets.push([n(shadow.distanceX,1),-n(shadow.distanceY,-1),rgba(shadow)]);
+ if(on(outline)){const x=Math.abs(n(outline.distanceX,1)),y=Math.abs(n(outline.distanceY,-1)),c=rgba(outline);offsets.push([x,y,c],[x,-y,c],[-x,y,c],[-x,-y,c])}
+ if(!offsets.length)return {textShadow:'',filter:''};
+ return kind==='text'?{textShadow:offsets.map(([x,y,c])=>px(x)+' '+px(y)+' 0 '+c).join(', '),filter:''}
+  :{textShadow:'',filter:offsets.map(([x,y,c])=>'drop-shadow('+px(x)+' '+px(y)+' 0 '+c+')').join(' ')};
+}

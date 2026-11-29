@@ -60,6 +60,8 @@ import {currentSpread,resolveWeapon,createWeaponState,tickWeapon,fireWeapon,star
 import {sunShadowFrame3d,createSunShadowMap3d} from './shadow-map-3d.js';
 import {cullSphere3d,cullState3d,sphereInShadowFrame3d} from './frustum-culling-3d.js';
 import {instanceStride3d,createInstanceBatches3d} from './instancing-3d.js';
+import {shadowCasting,receivesShadows} from './unity-misc-components.js';
+import {textMeshActive,textMeshStyle,textMeshKey,rasterizeTextMesh,textMeshQuad} from './text-mesh.js';
 import {createEnvironmentIbl3d} from './environment-ibl-3d.js';
 import {decodeRadianceHdr} from './hdr-radiance-3d.js';
 import {prefilterHdriFace3d} from './ibl-prefilter-3d.js';
@@ -588,6 +590,25 @@ export function init3d(canvas,host,buttons){
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);return texture;
  };
  const makeBuffer=(data,dynamic=false)=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,data,dynamic?gl.DYNAMIC_DRAW:gl.STATIC_DRAW);return {buffer:b,count:data.length/6}};
+ // Text Mesh: one textured quad per distinct text, freed when no object uses it any more.
+ const textMeshes=new Map();let textMeshFrame=0;
+ const textMeshFor=style=>{
+  const key=textMeshKey(style);let entry=textMeshes.get(key);
+  if(!entry){
+   try{
+    const raster=rasterizeTextMesh(style),quad=textMeshQuad(style.anchor),mesh=makeBuffer(quad.vertices),texture=gl.createTexture(),uvBuffer=gl.createBuffer();
+    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texture);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,raster.canvas);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+    gl.bindBuffer(gl.ARRAY_BUFFER,uvBuffer);gl.bufferData(gl.ARRAY_BUFFER,quad.uvs,gl.STATIC_DRAW);
+    entry={mesh:{...mesh,texture,uvBuffer,alphaMode:'BLEND',unlit:true},widthEm:raster.widthEm,heightEm:raster.heightEm};
+   }catch(error){console.warn('[WarLike Text Mesh]',error);entry={mesh:null}}
+   textMeshes.set(key,entry);
+  }
+  entry.frame=textMeshFrame;return entry;
+ };
+ const sweepTextMeshes=()=>{textMeshFrame++;for(const [key,entry] of textMeshes)if(textMeshFrame-entry.frame>120){if(entry.mesh){gl.deleteTexture(entry.mesh.texture);gl.deleteBuffer(entry.mesh.uvBuffer);gl.deleteBuffer(entry.mesh.buffer)}textMeshes.delete(key)}};
  const cubes=makeBuffer(cubeVerts()),sphere=makeBuffer(curvedVerts('sphere')),cylinder=makeBuffer(curvedVerts('cylinder')),cone=makeBuffer(curvedVerts('cone')),capsule=makeBuffer(capsuleVerts()),quad=makeBuffer(quadVerts()),grid=makeBuffer(gridVerts()),outline=makeBuffer(boundsLines());
  const waterMesh=makeBuffer(new Float32Array(0),true);
  const terrainMeshes=new Map();
@@ -1275,11 +1296,13 @@ document.addEventListener('warlike:company-focus',event=>{if(!state.playing||!co
   const cullShadowFrame=view3d.frustumCulling!==false&&shadowMap&&renderQuality.shadows3d&&solar.intensity>.035?sunShadowFrame3d(cam,solar.direction):null;
   const socketParents=cullActive?new Set(state.entities.map(e=>e.socket3d?.targetId).filter(id=>id!==undefined&&id!==null)):null;
   const cullStats={active:cullActive,objects:objects.length,culled:0,shadowOnly:0,outsideShadow:0};
-  let shadowOnly=false,inShadow=true;
+  let shadowOnly=false,inShadow=true,shadowsLive=false;
   const instanceBatches=createInstanceBatches3d(),instancingActive=instancingReady&&view3d.instancing!==false;
   bind(cubes);
   for(const o of objects){
    shadowOnly=false;inShadow=true;
+   // Mesh Renderer › Cast Shadows: Off leaves the shadow pass, Shadows Only leaves the visible pass.
+   const casting=shadowCasting(o);if(casting==='off')inShadow=false;else if(casting==='shadowsOnly')shadowOnly=true;
    // Unity LOD Group (culled below its screen height) and Billboard (faces the camera) in Play.
    if(state.playing&&o.lodGroup&&lodCulled(o,cam,h))continue;
    if(state.playing&&o.billboard&&o.billboard.enabled!==false)o.rotation=billboardRotation(o,cam);
@@ -1394,22 +1417,24 @@ document.addEventListener('warlike:company-focus',event=>{if(!state.playing||!co
     },true,o);
     continue;
    }
-   if((cullActive||cullShadowFrame)&&o!==survivalPlacement.entity&&o!==view3d.assetPlacementPreview){
+   // A Text Mesh can be far larger than the bounds of the object that carries it.
+   if((cullActive||cullShadowFrame)&&o!==survivalPlacement.entity&&o!==view3d.assetPlacementPreview&&!textMeshActive(o)){
     let correction=null;try{correction=affineCorrection3d(o)}catch{}
     const sphere=cullSphere3d(b,correction);
     if(cullActive&&!socketParents.has(o.id)){
-     const visibility=cullState3d(cam,cullAspect,sphere,cullShadowFrame,o.castShadows!==false);
+     const visibility=cullState3d(cam,cullAspect,sphere,cullShadowFrame,casting!=='off');
      if(visibility==='culled'){cullStats.culled++;continue}
      if(visibility==='shadow'){cullStats.shadowOnly++;shadowOnly=true}
     }
-    if(cullShadowFrame&&sphere&&!shadowOnly&&!sphereInShadowFrame3d(cullShadowFrame,sphere)){inShadow=false;cullStats.outsideShadow++}
+    if(cullShadowFrame&&sphere&&!shadowOnly&&inShadow&&!sphereInShadowFrame3d(cullShadowFrame,sphere)){inShadow=false;cullStats.outsideShadow++}
    }
    const shape=o.model3dId?'glb':get3dAsset(o.assetId)?.shape;
    const drawShape=(mesh,p,scale,shade,{roughness=o.materialRoughness??.7,metallic=o.materialMetallic??0,vertices=null}={})=>{
     // Shared GLB buffers may belong to differently posed instances. Upload the
     // captured pose at draw time, including in the delayed transparency pass.
     // Static, opaque, unparented meshes are grouped: one draw call per mesh and material.
-    if(instancingActive&&!vertices&&mesh.alphaMode!=='BLEND'&&!o._survivalPreview&&o.parentId==null&&!Array.isArray(o.worldMatrix3d)){
+    const unshadowed=!receivesShadows(o);
+    if(instancingActive&&!unshadowed&&!vertices&&mesh.alphaMode!=='BLEND'&&!o._survivalPreview&&o.parentId==null&&!Array.isArray(o.worldMatrix3d)){
      let free=false;try{free=!affineCorrection3d(o)}catch{}
      if(free){const q=rotationQuaternion3d(o);instanceBatches.add(mesh,clamp(Number(roughness),.04,1),clamp(Number(metallic),0,1),o.castShadows!==false&&inShadow,shadowOnly,p,scale,[q.x,q.y,q.z,q.w],shade,()=>drawSingle());return}
     }
@@ -1418,9 +1443,17 @@ document.addEventListener('warlike:company-focus',event=>{if(!state.playing||!co
      if(vertices){gl.bindBuffer(gl.ARRAY_BUFFER,mesh.buffer);gl.bufferSubData(gl.ARRAY_BUFFER,0,vertices)}
      gl.uniform1f(u.roughness,clamp(Number(roughness),.04,1));gl.uniform1f(u.metallic,clamp(Number(metallic),0,1));
      bind(mesh);if(o._survivalPreview){gl.uniform1f(alphaCutoff,.01);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false)}
+     // Receive Shadows off: this mesh is lit as if nothing stood between it and the sun.
+     const lit=unshadowed&&shadowsLive;if(lit)gl.uniform1i(u.shadowEnabled,0);
      model(p,scale,o._survivalPreview?[...shade.slice(0,3),.5]:shade,angle,o);profileDraw(mesh.count,'triangles');gl.drawArrays(gl.TRIANGLES,0,mesh.count);
+     if(lit)gl.uniform1i(u.shadowEnabled,1);
     },mesh.alphaMode==='BLEND'||!!o._survivalPreview,o)}
    };
+   // Unity Text Mesh: a textured quad at the object's position, turned with it.
+   if(textMeshActive(o)){
+    const style=textMeshStyle(o.textMesh),text=textMeshFor(style);
+    if(text.mesh){const unit=style.characterSize/64,rgb=[1,3,5].map(i=>parseInt(style.color.slice(i,i+2),16)/255);drawShape(text.mesh,[b.x,b.y,b.z],[text.widthEm*unit,text.heightEm*unit,1],[...rgb,style.opacity])}
+   }
    const cube=(p,scale,shade)=>drawShape(cubes,p,scale,shade);
    const round=(p,scale,shade)=>drawShape(sphere,p,scale,shade);
    const cyl=(p,scale,shade)=>drawShape(cylinder,p,scale,shade);
@@ -1649,15 +1682,15 @@ document.addEventListener('warlike:company-focus',event=>{if(!state.playing||!co
    gl.uniform1i(u.shadowMap,5);
    gl.uniform1f(u.shadowTexel,1/shadowMap.size);
    gl.uniform1f(u.shadowBias,.0018);
-   gl.uniform1i(u.shadowEnabled,1);
+   gl.uniform1i(u.shadowEnabled,1);shadowsLive=true;
    gl.activeTexture(gl.TEXTURE0);
   }
   for(const entry of opaqueDraws)if(!entry.shadowOnly)entry.draw();
-  view3d.lastCullStats=cullStats;
+  view3d.lastCullStats=cullStats;sweepTextMeshes();
   transparentDraws.sort((a,b)=>b.depth-a.depth);
   for(const entry of transparentDraws)entry.draw();
   gl.depthMask(true);gl.disable(gl.BLEND);
-  if(!state.playing)tickFxRuntime(state.entities.filter(o=>o.fxEmitter?.preview),dt,'3d');
+  if(!state.playing)tickFxRuntime(state.entities.filter(o=>o.fxEmitter?.preview||o.particleSystem?.preview),dt,'3d');
   fxRenderer.draw(cam,w,h,state.playing?state.entities:[],[mainRect.width,mainRect.height]);
   effectRenderer.draw(cam,state.entities,[mainRect.width,mainRect.height],{dt,project:project3d});
   if(!state.playing){gl.useProgram(program);bind(outline);for(const o of objects.filter(o=>state.selected.includes(o.id))){const b=objectBounds3d(o);model([b.x,b.y,b.z],[b.w*1.03,b.h*1.03,b.d*1.03],[.32,1,.8,1],(o.rotation||0)*Math.PI/180,o);profileDraw(outline.count,'lines');gl.drawArrays(gl.LINES,0,outline.count)}}

@@ -5,8 +5,11 @@ import {solidCollider2d,colliderRect2d} from './physics-2d.js';
 // Bounded scene-space FX shared by Canvas 2D and the batched WebGL particle renderer.
 const n=(v,d=0)=>Number.isFinite(Number(v))?Number(v):d;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+import {particleSystemActive,particleSystemSettings,particleSystemEmission,particleSystemFxOptions} from './particle-system.js';
 export const fxPresets={energy:{color:'#64e9ff',gravity:0,speed:45},fire:{color:'#ff9b42',gravity:-35,speed:35},electric:{color:'#9acbff',gravity:0,speed:75},smoke:{color:'#a8b6c5',gravity:-15,speed:20},heal:{color:'#75ffc4',gravity:-18,speed:30},portal:{color:'#b995ff',gravity:0,speed:20}};
 export const defaultFxEmitter=()=>({enabled:true,preview:false,kind:'energy',color:'#64e9ff',rate:14,scale:1,lifetime:.8,speed:45,gravity:0,endColor:'#ffffff',sizeCurve:[{time:0,value:.4},{time:.2,value:1},{time:1,value:0}],alphaCurve:[{time:0,value:1},{time:1,value:0}],trail:false,collision:false,shape:'burst',direction:0,spread:360,drag:0});
+// Per-object Particle System clocks: kept off the objects so scene data is never touched.
+const particleTimelines=new WeakMap();
 export const fxRuntime={particles:[],rings:[],clock:0,quality:'standard',shake:0,sequence:1};
 const limits=()=>({low:280,standard:800,high:1600}[fxRuntime.quality]||800);
 export function setFxQuality(value){fxRuntime.quality=['low','standard','high'].includes(value)?value:'standard';if(fxRuntime.particles.length>limits())fxRuntime.particles.splice(0,fxRuntime.particles.length-limits())}
@@ -32,6 +35,17 @@ export function tickFxRuntime(entities,dt,mode='2d'){
  for(const o of entities){const cfg=o.fxEmitter;if(!cfg?.enabled||o.sequenceEnabled===false||o._sequenceDestroyed||o.simulationNode?.health<=0||o.simulationNode?.kind==='consumer'&&!o.simulationNode.powered)continue;
   o._fxAccumulator=Math.min(8,n(o._fxAccumulator)+clamp(n(cfg.rate,14),0,120)*frame*(fxRuntime.quality==='low'?.5:1));const count=Math.floor(o._fxAccumulator);if(!count)continue;o._fxAccumulator-=count;
   emitFx(cfg.kind,{x:n(o.x)+n(o.w,32)/2,y:n(o.y)+n(mode==='3d'?o.depth3d??o.h:o.h,32)/2,z:mode==='3d'?n(o.elevation3d)*64+n(o.h,32)*.6:0},{...cfg,count,mode,ownerId:o.id});
+ }
+ // Unity Particle System: duration / looping / delay / bursts / max particles decide
+ // how many particles this object emits; they then live as ordinary FX particles.
+ let alive=null;
+ for(const o of entities){
+  if(!particleSystemActive(o)||o.sequenceEnabled===false||o._sequenceDestroyed)continue;
+  if(!alive){alive=new Map();for(const p of fxRuntime.particles)if(p.ownerId!=null)alive.set(p.ownerId,(alive.get(p.ownerId)||0)+1)}
+  const settings=particleSystemSettings(o.particleSystem),timeline=particleTimelines.get(o)||particleTimelines.set(o,{time:0,accumulator:0,cycle:-1}).get(o);
+  const count=particleSystemEmission(settings,timeline,frame*(fxRuntime.quality==='low'?.5:1),alive.get(o.id)||0);if(!count)continue;
+  const emitted=emitFx('energy',{x:n(o.x)+n(o.w,32)/2,y:n(o.y)+n(mode==='3d'?o.depth3d??o.h:o.h,32)/2,z:mode==='3d'?n(o.elevation3d)*64+n(o.h,32)*.5:0},{...particleSystemFxOptions(settings,mode),count,ownerId:o.id});
+  alive.set(o.id,(alive.get(o.id)||0)+emitted);
  }
 }
 export function drawFx2d(ctx,camera,width,height,entities=[]){

@@ -141,6 +141,14 @@
     "ammo": 120,
     "magazineSize": 30
    },
+   "characterSelect": {
+    "enabled": true,
+    "title": "Choisis ton personnage",
+    "candidateTag": "warlike-one-persona",
+    "hideChosen": true,
+    "remember": true,
+    "changeKey": "p"
+   },
    "sequence": {
     "enabled": true,
     "event": "start",

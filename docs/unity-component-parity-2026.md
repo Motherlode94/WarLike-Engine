@@ -138,6 +138,10 @@ Limites : pas de Sprite Swap ni d'Animation comme transition, pas de Selected Co
 
 Validation : `tests/animator-unity-state.test.mjs`, `tests/ui-unity-controls.test.mjs`, suite complète, typecheck, et test navigateur (Toggle Group, style du Text et Color Tint vérifiés dans le jeu en Play, anciens et nouveaux projets 2D et 3D). L'éditeur d'états de l'Animator n'a pas été rejoué en navigateur dans ce lot.
 
+### Import de scène (.json) : plus de perte de composants (29 novembre 2026)
+
+`importScene` reconstruisait chaque objet champ par champ et **perdait en silence** tout composant ajouté après son écriture : Constraints, contrôles et layouts UI, joints et effectors 2D, filtres audio, LOD Group, Video Player… ainsi que l'état actif. `js/core/component-import.js` reporte maintenant les données de tout composant **déclaré dans le registre** (JSON simple, taille bornée, jamais de clé arbitraire). Les sauvegardes du Hub n'étaient pas concernées. Limite : un composant inconnu du registre reste écarté par cet import, comme avant.
+
 ## Rotations et regards
 
 Unity expose `Transform.rotation` en quaternion et `Transform.eulerAngles` comme représentation éditable en degrés X/Y/Z. Il ne faut pas confondre le contrôle d'orientation du GameObject, le regard de la caméra, le mouvement du joueur et le regard d'un squelette (IK).

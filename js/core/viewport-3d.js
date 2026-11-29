@@ -572,7 +572,7 @@ export function init3d(canvas,host,buttons){
  const cubes=makeBuffer(cubeVerts()),sphere=makeBuffer(curvedVerts('sphere')),cylinder=makeBuffer(curvedVerts('cylinder')),cone=makeBuffer(curvedVerts('cone')),capsule=makeBuffer(capsuleVerts()),quad=makeBuffer(quadVerts()),grid=makeBuffer(gridVerts()),outline=makeBuffer(boundsLines());
  const waterMesh=makeBuffer(new Float32Array(0),true);
  const terrainMeshes=new Map();
- const realGlbBuffers=new Map(),animationStates=new WeakMap(),animatedHitVertices=new WeakMap();
+ const realGlbBuffers=new Map(),animationStates=new WeakMap(),animatedHitVertices=new WeakMap(),animationModels=new WeakMap();
  view3d.modelDiagnostics=()=>[...realGlbBuffers].map(([id,value])=>({id,status:value.status,triangles:value.triangles||0,warnings:value.materialWarnings||[],message:value.message||null,maps:value.parts?.map(p=>Object.keys(p.mesh.materialMaps||{}))||[]}));
  const ensureModel=id=>{
   if(realGlbBuffers.has(id))return;
@@ -1374,6 +1374,9 @@ document.addEventListener('warlike:company-focus',event=>{if(!state.playing||!co
    const round=(p,scale,shade)=>drawShape(sphere,p,scale,shade);
    const cyl=(p,scale,shade)=>drawShape(cylinder,p,scale,shade);
    if(shape==='glb'){
+    // A GameObject whose model changes (Character Select, scripts) restarts its
+    // animation track: pose buffers are sized for the previous skeleton.
+    {const modelId=o.model3dId||o.assetId;if(animationModels.get(o)!==modelId){animationStates.delete(o);animatedHitVertices.delete(o);animationModels.set(o,modelId)}}
     const id=o.model3dId||o.assetId;ensureModel(id);
     const cached=realGlbBuffers.get(id);
     if(cached?.status==='ready'){

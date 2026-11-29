@@ -1,3 +1,4 @@
+import {defaultCharacterSelect,characterSelectLabels} from './character-select.js';
 import {authoredAiDefaults} from './ai-authoring.js';
 import {defaultCombat,combatFieldLabels,combatModes,defaultCombatDefense} from './combat-runtime.js';
 import {newId,templates} from '../../script-editor/core.js';
@@ -90,6 +91,7 @@ export const webComponentDefinitions=[
  {id:'animalController',name:'Animal Controller · Comportement',category:'Personnage',description:'Locomotion de faune 2D/3D : errance et fuite, avec collisions et paramètres Animator. À utiliser sans IA combat active.',create:defaultAnimalController},
  {id:'combat',name:'Combat · Mêlée / Tir / Magie',category:'Gameplay',description:'Attaque directionnelle, préparation, récupération, endurance et obstacles. F ou action personnalisée ; méthodes Blueprint et scripts indépendantes.',create:defaultCombat,fieldLabels:combatFieldLabels,fieldChoices:{mode:combatModes,spell:['bolt','nova']}},
  {id:'combatDefense',name:'Combat · Résistances',category:'Gameplay',description:'Réduction des dégâts physiques et magiques (0–100 %).',create:defaultCombatDefense,fieldLabels:{enabled:'Résistances activées',physicalResistance:'Résistance physique · %',magicResistance:'Résistance magique · %'}},
+ {id:'characterSelect',name:'Character Select · Choix du personnage',category:'Personnage',description:'Au lancement de Play, le joueur choisit parmi les personnages de la scène portant un tag ; il joue avec ce modèle et le personnage choisi quitte la scène. À poser sur le joueur.',fieldLabels:characterSelectLabels,create:defaultCharacterSelect},
  {id:'stats',name:'Stats · Santé et endurance',category:'Personnage',description:'Santé, endurance et régénération.',create:defaultStats},
  {id:'inventory',name:'Inventaire',category:'Personnage',description:'Objets, capacité et équipement.',create:defaultInventory},
  {id:'ai',name:'IA · Perception et navigation',category:'Intelligence artificielle',description:'NPC neutre au repos. Choisir explicitement comportement, relation, perception et combat.',create:authoredAiDefaults},

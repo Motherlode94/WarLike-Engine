@@ -105,6 +105,11 @@ export async function importScene(file){if(state.playing)throw Error('Arrêter P
  for(const key of ['hour','speed','sunIntensity','ambient'])if(Number.isFinite(data.lighting[key]))lighting[key]=data.lighting[key];
  for(const key of ['dayNight','sunEnabled'])if(typeof data.lighting[key]==='boolean')lighting[key]=data.lighting[key];
  }
+ // Components declared in the registry (Unity standard components, UI controls,
+ // 2D joints, Character Select…) are plain JSON on the object: keep them, as
+ // the Hub save does. Only registered IDs are accepted, never arbitrary keys.
+ const {carryRegisteredComponents}=await import('./component-import.js');
+ data.entities.forEach((source,index)=>carryRegisteredComponents(source,parsed[index]));
  state.entities=parsed;state.nextId=next;state.selected=parsed.length?[parsed[0].id]:[];setCamera(data.camera);if(data.workspaces)restoreWorkspaces(data,true);record('Importer scène');notify()}
 
 // Hierarchy > Set as first / last sibling: one undoable edit.

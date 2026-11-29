@@ -33,7 +33,9 @@ WARLIKE ONE n'est plus un programme three.js séparé : https://warlike-one.page
 
 Mesure sur la même machine (Chrome, rendu logiciel, 1280 × 720) : 123 appels de dessin par image avec le moteur contre 453 pour l'ancienne version three.js, et environ 4 fois plus d'images par seconde. Non mesuré sur un vrai GPU.
 
-Ce que l'ancienne version three.js faisait et que la scène de l'Engine ne fait pas encore : choix parmi 17 personnages jouables, circulation des voitures, journal des 12 découvertes, ouverture des sites des districts. L'ancienne version reste jouable sur `https://warlike-one.pages.dev/classic.html`.
+**Choix du personnage** (recréé dans l'Engine) : le joueur porte le composant **Character Select** (`js/core/character-select.js`, écran `js/runtime/ui/character-select-ui.js`). Au lancement, il choisit parmi les 17 personnages WarLike du hub (tag `warlike-one-persona`) ; il joue avec ce modèle, le personnage choisi quitte la scène, le choix est mémorisé dans le navigateur et la touche **P** permet de rechoisir. C'est un composant générique : n'importe quel projet peut l'ajouter au joueur et taguer ses personnages. Différence avec l'ancienne version : pas de recoloration par personnage (peau, cheveux, tenue), pas de pseudo, pas de point de départ par district.
+
+Ce que l'ancienne version three.js faisait et que la scène de l'Engine ne fait pas encore : circulation des voitures, journal des 12 découvertes, ouverture des sites des districts. L'ancienne version reste jouable sur `https://warlike-one.pages.dev/classic.html`.
 
 ## Éditer le jeu depuis l’Engine
 

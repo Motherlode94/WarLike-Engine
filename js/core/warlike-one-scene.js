@@ -5,6 +5,7 @@
 //  · au nord, le hub : place centrale et fontaine, six districts de l'écosystème, personnages, découvertes.
 // Tous les objets sont des GameObjects ordinaires ; la logique est en Blueprint Sequences.
 // Coordonnées : 64 unités = 1 m ; x/y d'une entité = coin minimal ; la position y croît vers le sud.
+import {defaultCharacterSelect} from './character-select.js';
 import {prefab3d} from '../assets/catalog-3d.js';
 import {defaultController,defaultStats,defaultInventory,defaultAi} from './gameplay-components.js';
 
@@ -62,7 +63,9 @@ export function createWarlikeOneScene(mode='3d'){
   hierarchyGroup:'Joueur',tags:['player'],team:1,playable3d:true,collision3d:true,solid3d:false,rotation:180,
   cameraRig:{mode:'thirdPerson',distance:5.5,height:.7,collision:true,followSharpness:12},
   controller3d:{...defaultController(),walkSpeed:4.5,sprintSpeed:7.5},stats:defaultStats(),inventory:defaultInventory(),
-  weaponSystem:{damage:34,ammo:120,magazineSize:30}
+  weaponSystem:{damage:34,ammo:120,magazineSize:30},
+  // Les 17 personnages WarLike du hub sont jouables : choix au lancement, touche P pour rechoisir.
+  characterSelect:{...defaultCharacterSelect(),title:'Choisis ton personnage',candidateTag:'warlike-one-persona'}
  });
 
  // ---------------- Entraînement (plateforme sud) ----------------

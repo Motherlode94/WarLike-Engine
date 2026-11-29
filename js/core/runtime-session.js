@@ -1,3 +1,4 @@
+import {hauntObject} from './paranormal-haunted-object.js';
 import {recordEvidence,evidenceProgress} from './paranormal-evidence.js';
 import {paranormalAtmosphere} from './paranormal-atmosphere.js';
 import {stepPossession} from './paranormal-possession.js';
@@ -163,11 +164,12 @@ export function tickParanormalActors(entities,dt,{mode='3d',signal=()=>{},inputO
  const actors=entities.filter(o=>active(o)&&o.paranormalSanity&&o.paranormalSanity.enabled!==false);
  const emitters=entities.filter(o=>active(o)&&o.paranormalManifestation&&o.paranormalManifestation.enabled!==false);
  const detectors=entities.filter(o=>active(o)&&o.paranormalDetector&&o.paranormalDetector.enabled!==false);
- const live=new Set([...actors,...spirits,...emitters,...detectors,...entities.filter(o=>active(o)&&o.paranormalPossession&&o.paranormalPossession.enabled!==false),...entities.filter(o=>active(o)&&o.paranormalAtmosphere&&o.paranormalAtmosphere.enabled!==false),...entities.filter(o=>active(o)&&o.paranormalEvidence&&o.paranormalEvidence.enabled!==false)]);
+ const live=new Set([...actors,...spirits,...emitters,...detectors,...entities.filter(o=>active(o)&&o.paranormalPossession&&o.paranormalPossession.enabled!==false),...entities.filter(o=>active(o)&&o.paranormalAtmosphere&&o.paranormalAtmosphere.enabled!==false),...entities.filter(o=>active(o)&&o.paranormalEvidence&&o.paranormalEvidence.enabled!==false),...entities.filter(o=>active(o)&&o.paranormalHauntedObject&&o.paranormalHauntedObject.enabled!==false)]);
  for(const o of entities){
   if(!o||typeof o!=='object')continue;
   if(!live.has(o)){paranormalActors.delete(o);continue;}
   const previous=paranormalActors.get(o);
+  if(previous&&(!o.paranormalHauntedObject||o.paranormalHauntedObject.enabled===false))delete previous.haunted;
   if(previous&&(!o.paranormalEvidence||o.paranormalEvidence.enabled===false))delete previous.evidence;
   if(previous&&(!o.paranormalAtmosphere||o.paranormalAtmosphere.enabled===false))delete previous.atmosphere;
   if(previous&&(!o.paranormalPossession||o.paranormalPossession.enabled===false))delete previous.possession;
@@ -237,6 +239,15 @@ export function tickParanormalActors(entities,dt,{mode='3d',signal=()=>{},inputO
  paranormalActors.set(o,{...prev,evidence:{journal,progress,time}});
  if(journal.length>(old?.journal?.length??0))signal('paranormal:evidence:collected',o.id);
  if(progress.complete&&!old?.progress?.complete)signal('paranormal:evidence:complete',o.id);
+ }
+
+ for(const o of entities){if(!active(o)||!o.paranormalHauntedObject||o.paranormalHauntedObject.enabled===false)continue;
+ const cfg=o.paranormalHauntedObject,prev=paranormalActors.get(o)||{};
+ const cooldown=Math.max(0,(prev.haunted?.cooldown??0)-Math.min(dt,.1));
+ const distance=actors.reduce((d,a)=>a===o?d:Math.min(d,actorDistance(o,a,{mode})),Infinity);
+ const action=hauntObject(cfg,{triggered:distance<=Math.max(0,cfg.range??120),distance,cooldown});
+ paranormalActors.set(o,{...prev,haunted:{cooldown:action?.cooldown??cooldown,intent:action?.intent??null}});
+ if(action)signal('paranormal:object:'+action.intent,action.targetId||o.id);
  }
 
 }

@@ -136,3 +136,24 @@ test('WARLIKE ONE trailer: an interceptor pursues the player during the drive',(
  assert.equal(c.vehiclePursuit.stopSignal,'arrival:start');
  assert.ok(componentChoices('3d').some(d=>d.id==='vehiclePursuit'));
 });
+
+test('Procedural audio loops are deterministic, normalized and seamless; the trailer has sound sources',async()=>{
+ const {synthLoop,PROCEDURAL_LOOPS,isProceduralLoop}=await import('../js/core/procedural-loops.js');
+ const {soundChoices}=await import('../js/core/audio-sources.js');
+ for(const [id] of PROCEDURAL_LOOPS){
+  const a=synthLoop(id,22050,id==='loop-siren'||id==='loop-wind'?2:1),b=synthLoop(id,22050,id==='loop-siren'||id==='loop-wind'?2:1);
+  assert.deepEqual(a,b,id+' deterministic');
+  const peak=Math.max(...a.map(Math.abs));assert.ok(peak>.79&&peak<=.8001,id+' normalized');
+  assert.ok(a.every(Number.isFinite),id+' finite');
+  assert.ok(soundChoices.includes(id),id+' offered in the Inspector');
+ }
+ // The siren is purely periodic: the loop seam is as smooth as any other sample step.
+ const siren=synthLoop('loop-siren',22050,2);let step=0;for(let i=1;i<siren.length;i++)step=Math.max(step,Math.abs(siren[i]-siren[i-1]));
+ assert.ok(Math.abs(siren[0]-siren.at(-1))<=step*1.01);
+ assert.equal(synthLoop('nope'),null);assert.equal(isProceduralLoop('vehicle'),false);
+ const {entities}=createWarlikeOneTrailerScene();
+ const sounds=entities.filter(o=>o.audioEnabled&&isProceduralLoop(o.audioClip));
+ assert.ok(sounds.length>=9);
+ for(const o of sounds.filter(o=>o.positionConstraint))assert.ok(entities.some(e=>e.id===o.positionConstraint.sourceId),'rides on an existing vehicle');
+ assert.ok(sounds.some(o=>o.positionConstraint?.sourceId===I.pursuerC&&o.audioClip==='loop-siren'));
+});

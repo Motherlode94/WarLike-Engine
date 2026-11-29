@@ -42,6 +42,7 @@ import {renderSequenceEditor} from './logic-sequence-editor.js';
 import {workspace} from '../core/workspaces.js';
 import {lightTypes,validColor} from '../core/lighting.js';
 import {soundChoices,importSoundFile,previewSound,audioClips} from '../core/audio-sources.js';
+import {isProceduralLoop,proceduralLoopLabel} from '../core/procedural-loops.js';
 import {isElement,elementDefaults} from '../core/game-elements.js';
 import {isHome} from '../core/housing.js';
 import {modeDefaults,modeNames,roleNames} from '../core/game-modes.js';
@@ -588,7 +589,7 @@ if(o.audioEnabled!==undefined||o.audioClip)component(root,'Audio Source',body=>{
  cb.onchange=()=>{o.audioEnabled=cb.checked;record('Audio Enabled');notify()};
  flag.append(cb,document.createTextNode(' Active'));body.append(flag);
  if(o.audioClip===undefined)o.audioClip='none';
- selectField(body,o,'audioClip','Clip',['none',...soundChoices.map(value=>({value,label:(freeAudioAssets.find(a=>a.id===value)?freeAudioAssets.find(a=>a.id===value).name+' · Kenney':value)})),'imported']);const sound=freeAudioAssets.find(a=>a.id===o.audioClip);if(sound)body.append(assetCredits(sound));
+ selectField(body,o,'audioClip','Clip',['none',...soundChoices.map(value=>({value,label:(freeAudioAssets.find(a=>a.id===value)?freeAudioAssets.find(a=>a.id===value).name+' · Kenney':isProceduralLoop(value)?proceduralLoopLabel(value):value)})),'imported']);const sound=freeAudioAssets.find(a=>a.id===o.audioClip);if(sound)body.append(assetCredits(sound));
  if(o.audioGain===undefined)o.audioGain=.6;
  if(o.audioRange===undefined)o.audioRange=18;
  if(o.audioInterval===undefined)o.audioInterval=3;
@@ -602,7 +603,11 @@ if(o.audioEnabled!==undefined||o.audioClip)component(root,'Audio Source',body=>{
   const box=document.createElement('input');box.type='checkbox';box.checked=o[key]!==false;box.disabled=state.playing;
   box.onchange=()=>{o[key]=box.checked;record('Audio '+label);notify()};
   row.append(box,document.createTextNode(' '+label));flags.append(row);
- }body.append(flags);
+ }
+ // Doppler is opt-in: absent stays absent, so viewing an old source rewrites nothing.
+ {const row=document.createElement('label');row.className='logic-flag';const box=document.createElement('input');box.type='checkbox';box.checked=o.audioDoppler===true;box.disabled=state.playing;
+  box.onchange=()=>{if(box.checked)o.audioDoppler=true;else delete o.audioDoppler;record('Audio Doppler');notify()};row.append(box,document.createTextNode(' Doppler'));flags.append(row)}
+ body.append(flags);
  const upload=document.createElement('input');upload.type='file';upload.accept='.wav,.mp3,.ogg,audio/*';upload.disabled=state.playing;
  upload.onchange=async()=>{try{await importSoundFile(upload.files?.[0],o);record('Importer Audio Source');notify()}catch(e){alert(e.message)}};
  body.append(upload);

@@ -29,6 +29,12 @@ Carte ouverte de 500 × 500 m : route, désert, forêts et rochers, deux chasseu
 - l'aperçu ne modifie pas le projet : la scène est rétablie dès qu'on agit ailleurs (Hierarchy, Inspector, Scene, sauvegarde, Play) et la sauvegarde automatique est suspendue pendant l'aperçu ;
 - en Play, la tête de lecture suit le Director.
 
+## Son
+- **Boucles procédurales** dans le clip des Audio Sources (Inspector) : moteur de voiture, sirène de police, rotor d'hélicoptère, réacteur, vent. Elles sont synthétisées par le moteur (aucun fichier audio), sans coupure au bouclage, et fonctionnent aussi dans l'export.
+- **Doppler** (case de l'Audio Source, désactivée par défaut) : la hauteur du son suit la vitesse d'approche ou d'éloignement.
+- **Oreille** : pendant un plan de Timeline, la caméra du plan ; au volant, la voiture ; sinon l'Audio Listener ou le joueur, comme avant.
+- Le trailer place une source sur chaque véhicule (Position Constraint) : sirènes des poursuivants, moteurs, rotors, réacteurs, et le vent sur la plaine.
+
 ## Modèles
 Bibliothèque intégrée (GLB) : SWAT et soldats Quaternius, voitures, cônes, débris Kenney Car Kit, hangars Space Kit, bâtiment City Kit, arbres et rochers Nature Kit. Les avions et hélicoptères sont des formes procédurales (aucun GLB d'aéronef dans la bibliothèque pour l'instant).
 

@@ -24,3 +24,18 @@ A secure Pages Function exists at `functions/api/project.js` for same-owner clou
 Cloud storage uses one protected project slot, not multiple user accounts. The bearer token is stored in sessionStorage until the tab/browser session ends. Each write stores the JSON scene in KV. This is suitable for a private prototype, not public multi-user collaboration. For real accounts and projects, add OAuth + Cloudflare D1/R2 and access controls before allowing other users.
 
 **Security:** The cloud endpoint rejects unauthenticated operations. Sharing your Pages URL does not share access to your cloud project. Keep the secret private.
+
+## Sauvegarde de fichiers par logiciel (R2)
+Le bucket R2 `warlike-files` stocke les fichiers WarLike dans un dossier par logiciel : `editor`, `hub`, `v2-phaser`, `v2-three`, `csharp`, `python`, `native`, `exports`. La fonction `functions/api/files/[[path]].js` expose :
+- `GET /api/files` : liste des dossiers ;
+- `GET /api/files/<logiciel>` : fichiers du dossier ;
+- `GET|PUT|DELETE /api/files/<logiciel>/<fichier>` : télécharger, envoyer (25 Mo max), supprimer.
+
+Activation (une fois) :
+1. Pages → votre projet → **Settings → Bindings** : ajouter une liaison **R2 bucket**, variable `WARLIKE_FILES`, bucket `warlike-files`.
+2. Réutiliser le secret `WARLIKE_CLOUD_TOKEN` déjà défini pour la sauvegarde de projet.
+3. Redéployer.
+
+Exemple : `curl -X PUT -H "Authorization: Bearer $TOKEN" --data-binary @scene.json https://<site>/api/files/editor/scene.json`
+
+Cette fonction n'accède à aucune clé `localStorage` ni à aucun projet existant (règle WL-COMPAT-001).

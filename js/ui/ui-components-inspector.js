@@ -51,6 +51,7 @@ export function renderUiComponentsInspector(root,entity){
   pair(body,'uiCanvas','referenceResolution','Résolution de référence',64,16384);
   number(body,'uiCanvas','matchWidthOrHeight','Match Width / Height',0,1,.05);
   number(body,'uiCanvas','sortOrder','Sort Order',-100,100,1);
+  flag(body,'uiCanvas','scaleText','Canvas Scaler · mettre aussi le texte à l’échelle');
   flag(body,'uiCanvas','enabled','Canvas activé');
  }
  if(entity.uiRect){

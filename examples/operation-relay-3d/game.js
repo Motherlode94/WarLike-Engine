@@ -1,4 +1,4 @@
-import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js";
+import * as THREE from "../../vendor/three/build/three.module.js";
 import {CONFIG,startMission,countRelays,activateRelay,tryExtract,damagePlayer} from "./game-rules.js";
 
 const $=id=>document.getElementById(id);

@@ -9240,9 +9240,18 @@
     "vendor/dom-to-image-more/README.md",
     "vendor/dom-to-image-more/dom-to-image-more.min.js",
     "vendor/phaser/LICENSE.md",
+    "vendor/phaser/phaser.esm.min.js",
+    "vendor/phaser/phaser.min.js",
     "vendor/phaser/src/math/Clamp.js",
     "vendor/rapier3d/LICENSE.txt",
     "vendor/rapier3d/README.md",
-    "vendor/rapier3d/rapier.mjs"
+    "vendor/rapier3d/rapier.mjs",
+    "vendor/three/build/three.core.js",
+    "vendor/three/build/three.module.js",
+    "vendor/three/examples/jsm/controls/OrbitControls.js",
+    "vendor/three/examples/jsm/loaders/GLTFLoader.js",
+    "vendor/three/examples/jsm/utils/BufferGeometryUtils.js",
+    "vendor/three/examples/jsm/utils/SkeletonUtils.js",
+    "vendor/web-engines.json"
   ]
 }

@@ -8,6 +8,8 @@
     "build:types": "tsc -p tsconfig.build.json",
     "test:types": "npm run typecheck",
     "test": "node --test tests/*.test.mjs",
+    "vendor:engines": "node scripts/vendor-web-engines.mjs",
+    "check:vendor": "node scripts/vendor-web-engines.mjs --check",
     "build:runtime": "node scripts/build-player-manifest.mjs && node scripts/build-runtime-manifest.mjs",
     "test:native": "dotnet run --project csharp/WarLike.Tests",
     "bench:wasm": "node scripts/bench-native-queries.mjs",

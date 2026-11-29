@@ -5,6 +5,18 @@ import {workspace} from '../core/workspaces.js';
 import {record} from '../core/history.js';
 
 const button=(label,action)=>{const node=document.createElement('button');node.type='button';node.textContent=label;node.disabled=state.playing;node.onclick=action;return node};
+// Unity: saving a GameObject as a prefab turns the original (and its children)
+// into an instance of the new prefab. Shared by the Inspector button and by a
+// drag from the Hierarchy to the Project window. Throws when the prefab is invalid.
+export function createLinkedPrefab(owner){
+ if(state.playing)throw Error('Arrêter Play avant de créer un prefab.');
+ const prefab=savePrefabHierarchy(owner,state.entities,globalThis.localStorage,{mode:workspace.mode});
+ const keys=new Set(prefab.nodes.map(node=>node.key));
+ for(const entity of state.entities)if(keys.has('node-'+entity.id)&&(!entity.prefabSourceId||entity.id===owner.id)){
+  entity.prefabSourceId=prefab.id;entity.prefabNodeKey='node-'+entity.id;entity.prefabInstanceRootId=owner.id;entity.prefabLinks=[{prefabId:prefab.id,nodeKey:entity.prefabNodeKey,rootId:owner.id}];entity.prefabOverrides=[];
+ }
+ return prefab;
+}
 export function renderInspectorPrefab(root,owner){
  const children=state.entities.some(o=>o.parentId===owner.id);
  if(!owner.prefabSourceId){
@@ -16,11 +28,7 @@ export function renderInspectorPrefab(root,owner){
   panel.append(button('Créer un prefab avec ses enfants',()=>{
    if(state.playing)return;
    try{
-    const prefab=savePrefabHierarchy(owner,state.entities,globalThis.localStorage,{mode:workspace.mode});
-    const keys=new Set(prefab.nodes.map(node=>node.key));
-    for(const entity of state.entities)if(keys.has('node-'+entity.id)&&(!entity.prefabSourceId||entity.id===owner.id)){
-     entity.prefabSourceId=prefab.id;entity.prefabNodeKey='node-'+entity.id;entity.prefabInstanceRootId=owner.id;entity.prefabLinks=[{prefabId:prefab.id,nodeKey:entity.prefabNodeKey,rootId:owner.id}];entity.prefabOverrides=[];
-    }
+    const prefab=createLinkedPrefab(owner);
     record('Créer le prefab hiérarchique '+prefab.name);notify();
    }catch(error){console.error('[WarLike prefab]',error);globalThis.alert?.('Prefab impossible : '+error.message)}
   }));

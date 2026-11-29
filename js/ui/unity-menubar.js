@@ -5,7 +5,7 @@
 import {state,notify} from '../core/state.js';
 import {record} from '../core/history.js';
 import {workspace} from '../core/workspaces.js';
-import {reparentSelected,deleteSelected} from '../core/scene.js';
+import {reparentSelected,deleteSelected,setSelectedSiblingEdge} from '../core/scene.js';
 import {createSceneItem,setCreationPivot,placeAtCreationPivot} from '../core/editor-create-catalog.js';
 import {view3d,sceneCamera3d} from '../core/viewport-3d.js';
 import {cameraBasis3d} from '../core/scene-camera-3d.js';
@@ -17,6 +17,7 @@ import {frameEditorSelection} from './desktop-interactions.js';
 import {projectCreateTypes,createProjectDocument,listProjectDocuments,downloadProjectDocument,removeProjectDocument} from './project-create-browser.js';
 import {createNativeAnimatorControllerFromSelection} from './project-animator-assets.js';
 import {copySelectedObjects,pasteObjectsFromClipboard} from './clipboard-controls.js';
+import {canSetSibling} from '../core/editor-sibling-order.js';
 
 const MENU_ORDER=['Fichier','Édition','Assets','GameObject','Component','Game','Outils','Window','Aide'];
 const byId=id=>document.getElementById(id);
@@ -159,6 +160,14 @@ function toggleActiveState(){
  for(const o of objects){if(activate)delete o.enabled;else o.enabled=false}
  record((activate?'Activer ':'Désactiver ')+objects.length+' objet(s)');notify();
 }
+// Unity Hierarchy context menu: Set as first / last sibling (parented objects only).
+function setSibling(edge){
+ if(state.playing)return;
+ try{
+  setSelectedSiblingEdge(edge);
+ }catch(error){notice(error.message)}
+}
+const canSibling=edge=>hasSelection()&&canSetSibling(state.entities,state.selected,edge);
 function invertSelection(){if(state.playing)return;const chosen=new Set(state.selected);state.selected=state.entities.filter(o=>!chosen.has(o.id)).map(o=>o.id);notify()}
 function selectAll(){if(state.playing)return;state.selected=state.entities.map(o=>o.id);notify()}
 function deselectAll(){state.selected=[];notify()}
@@ -600,6 +609,8 @@ function hierarchyContextItems(){
   studio('Supprimer','delete',{key:'Suppr',enabled:hasSelection}),
   sep,
   action('Sélectionner les enfants',selectChildren,hasChildren),
+  action('Placer en premier frère',()=>setSibling('first'),()=>canSibling('first'),{title:'Set as first sibling · objets ayant un parent'}),
+  action('Placer en dernier frère',()=>setSibling('last'),()=>canSibling('last'),{title:'Set as last sibling · objets ayant un parent'}),
   action('Activer / désactiver',toggleActiveState,hasSelection,{key:'Alt+Shift+A',checked:()=>hasSelection()&&selection().every(o=>o.enabled!==false)}),
   action('Cadrer la sélection',frameEditorSelection,hasSelection,{key:'F'}),
   sep,

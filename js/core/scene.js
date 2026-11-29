@@ -1,3 +1,4 @@
+import {setSiblingEdge} from './editor-sibling-order.js';
 import {createProductionValidationScene} from './production-validation-scene.js';
 import {p5CertificationScene} from './p5-certification-scene.js';
 import {cleanupPlay} from './play-cleanup.js';
@@ -106,6 +107,14 @@ export async function importScene(file){if(state.playing)throw Error('Arrêter P
  }
  state.entities=parsed;state.nextId=next;state.selected=parsed.length?[parsed[0].id]:[];setCamera(data.camera);if(data.workspaces)restoreWorkspaces(data,true);record('Importer scène');notify()}
 
+// Hierarchy > Set as first / last sibling: one undoable edit.
+export function setSelectedSiblingEdge(edge){
+ if(state.playing)throw Error('Impossible de réordonner la hiérarchie pendant Play');
+ const result=setSiblingEdge(state.entities,[...state.selected],edge,{mode:workspace.mode});
+ if(!result.changed)return false;
+ state.entities=result.entities;state.selected=result.selected;
+ record(edge==='first'?'Placer en premier frère':'Placer en dernier frère');notify();return true;
+}
 export function duplicateSelected(){
  if(state.playing||!state.selected.length)return;
  // Unity duplicates in place; the copy is selected so it can be moved.

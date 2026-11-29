@@ -94,6 +94,31 @@ try{
   await select([made[1]]);await menu('GameObject','Activer / désactiver');
   assert.equal((await entities()).find(o=>o.id===made[1]).enabled,false,'menu entry deactivates');
   done.selection=true;done.activeState=true;
+  // --- Drag and drop (Unity manual: Hierarchy, Create prefabs), with real HTML5 drag events.
+  {
+   const row=id=>page.locator('#hierarchyPanel #objects .unity-hierarchy-row[data-object-id="'+id+'"]');
+   await select([parentId]);await page.waitForTimeout(200);
+   // 1. Library asset → Hierarchy row: created as a child of that row.
+   const card=page.locator('#projectPanel [draggable="true"]').filter({has:page.locator('img')}).first();
+   await card.scrollIntoViewIfNeeded();const count=(await entities()).length;
+   await card.dragTo(row(parentId),{targetPosition:{x:60,y:11}});
+   await page.waitForFunction(async n=>(await import('/js/core/state.js')).state.entities.length===n+1,count);
+   const dropped=(await entities()).find(o=>o.id===(all.reduce((m,o)=>Math.max(m,o.id),0)+1))||(await entities()).at(-1);
+   const fresh=(await entities()).filter(o=>!all.some(b=>b.id===o.id));
+   assert.equal(fresh.length,1,'one object created by the drop');assert.equal(fresh[0].parentId,parentId,'dropped asset is a child of the row');assert.ok(fresh[0].assetId,'it is the library asset');
+   // 2. Hierarchy context menu: Set as first sibling.
+   await row(fresh[0].id).locator('.hierarchy-object-label').click({button:'right'});
+   await page.locator('.unity-context-host .unity-menu-item',{hasText:'Placer en premier frère'}).click();
+   const kids=(await entities()).filter(o=>o.parentId===parentId).map(o=>o.id);
+   assert.equal(kids[0],fresh[0].id,'moved to the top of its siblings');
+   // 3. GameObject (Hierarchy) → Project window: prefab created, original becomes its instance.
+   const prefabsBefore=await page.evaluate(async()=>(await import('/js/core/prefab-library.js')).readPrefabs().length);
+   await row(made[0]).locator('.hierarchy-object-label').dragTo(page.locator('#projectPanel'),{targetPosition:{x:300,y:14}});
+   await page.waitForFunction(async n=>(await import('/js/core/prefab-library.js')).readPrefabs().length===n+1,prefabsBefore);
+   const instance=(await entities()).find(o=>o.id===made[0]);
+   assert.ok(instance.prefabSourceId,'the dragged object is now a prefab instance');
+   done.dragDrop=true;void dropped;
+  }
   // --- Component menu lists the new components; add them and run Play.
   const ids=mode==='2d'?['aimConstraint','areaEffector2d','distanceJoint2d','springJoint2d']:['aimConstraint'];
   const added=await page.evaluate(async({ids,mode,target})=>{

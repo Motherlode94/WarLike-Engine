@@ -90,6 +90,23 @@ Validation : `tests/unity-parity-lot2.test.mjs`, `npm test`, `npm run typecheck`
 
 Limites réelles : l'audit a porté sur les boucles de jeu principales, pas sur les 40 modules de genre (vie, entreprise, modes de jeu…) ; en LAN les marqueurs `_…` ne sont pas transmis, l'invité recalcule l'héritage à partir de l'état reçu ; pas de callbacks `OnEnable` / `OnDisable` déclenchés par l'héritage.
 
+### Lot 4 (même jour) : glisser-déposer, d'après le manuel Unity
+
+Références lues pour ce lot : [Manage GameObjects in the Hierarchy window (6000.6)](https://docs.unity3d.com/6000.6/Documentation/Manual/Hierarchy.html) et [Create prefabs](https://docs.unity3d.com/Manual/CreatingPrefabs.html).
+
+| Geste décrit par le manuel Unity | État WarLike avant | Après ce lot |
+|---|---|---|
+| Glisser un GameObject sur un autre dans la Hierarchy (parent) ; entre deux lignes (frère) ; dans le vide (racine) | présent (`editor-hierarchy-drop.js`) | inchangé |
+| Glisser un prefab du Project vers la Hierarchy ou la Scène | présent (`prefab-drag-drop.js`) | inchangé |
+| Glisser un objet vers un champ de référence de l'Inspector | présent (`object-reference-drag-drop.js`) | inchangé |
+| Glisser un script ou un Blueprint sur un objet | présent (`editor-behavior-drag-drop.js`) | inchangé |
+| Glisser un asset du Project vers la **Scène** | présent (2D et 3D) | inchangé |
+| Glisser un asset du Project vers la **Hierarchy** | **absent** | ajouté : objet créé au pivot de la vue Scène, enfant de la ligne visée (`js/ui/asset-hierarchy-drop.js`) |
+| Glisser un GameObject de la Hierarchy vers le **Project** pour créer un prefab, l'original devenant une instance | **absent** (bouton d'Inspector seulement) | ajouté, même commande que le bouton (`createLinkedPrefab`) |
+| Clic droit > **Set as first sibling / Set as last sibling** (objets ayant un parent) | **absent** | ajouté : « Placer en premier / dernier frère » (`js/core/editor-sibling-order.js`) |
+
+Limites réelles : pas de remplacement d'un prefab existant en déposant un objet dessus (avec dialogue de confirmation), pas de « default parent », pas de glisser d'un matériau sur un objet de la scène, pas de réordonnancement des composants par glisser dans l'Inspector. Validé sous Chrome avec de vrais événements de glisser HTML5 (anciens et nouveaux projets, 2D et 3D) ; non validé sur Firefox, Edge ni écran tactile.
+
 ## Rotations et regards
 
 Unity expose `Transform.rotation` en quaternion et `Transform.eulerAngles` comme représentation éditable en degrés X/Y/Z. Il ne faut pas confondre le contrôle d'orientation du GameObject, le regard de la caméra, le mouvement du joueur et le regard d'un squelette (IK).

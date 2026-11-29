@@ -48,6 +48,16 @@ try{
    await menu('GameObject','Light','Directional Light');
    const light=(await entities()).at(-1);assert.equal(light.lightType,'directional');assert.equal(light.lightDirectionMode,'transform');done.directionalLight=true;
   }
+  // --- Lot 2: GameObject > 3D Object > Capsule / Quad, drawn without GL errors.
+  if(mode==='3d'){
+   await menu('GameObject','3D Object','Capsule');const capsule=(await entities()).at(-1);
+   assert.deepEqual([capsule.assetId,capsule.h,capsule.collider3d?.shape],['primitive-capsule',128,'capsule']);
+   await menu('GameObject','3D Object','Quad');const quad=(await entities()).at(-1);assert.equal(quad.assetId,'primitive-quad');
+   await page.evaluate(async({a,b})=>{const {state,notify}=await import('/js/core/state.js');const [c,q]=[a,b].map(id=>state.entities.find(o=>o.id===id));q.x=c.x+130;q.y=c.y;state.selected=[a,b];notify();document.dispatchEvent(new CustomEvent('warlike:frame-selection'))},{a:capsule.id,b:quad.id});
+   await page.waitForFunction(async()=>!!(await import('/js/core/viewport-3d.js')).view3d.gl);await page.waitForTimeout(500);
+   const gl=await page.evaluate(async()=>{const {view3d}=await import('/js/core/viewport-3d.js');return {error:view3d.gl.getError(),rendererError:view3d.error}});
+   assert.deepEqual(gl,{error:0,rendererError:null});await page.screenshot({path:path.join(out,age+'-primitives.png')});done.primitives=true;
+  }
   // --- GameObject > UI > Canvas, then every uGUI control.
   await menu('GameObject','UI','Canvas');
   const canvas=(await entities()).at(-1);assert.ok(canvas.uiCanvas,'Canvas created');
@@ -55,7 +65,9 @@ try{
    await select([canvas.id]);await menu('GameObject','UI',label);
    const o=(await entities()).at(-1);assert.ok(o[key]&&o.uiRect&&o.parentId===canvas.id,label+' is a child control of the Canvas');
   }
-  done.uiControls=5;
+  await select([canvas.id]);await menu('GameObject','UI','Image');
+  const image=(await entities()).at(-1);assert.deepEqual([image.parentId,image.uiElement?.kind,image.uiRect?.sizeDelta],[canvas.id,'panel',[100,100]]);
+  done.uiControls=6;
   // --- Create Empty Parent on two fresh objects, keyboard shortcut, then Undo.
   const made=[];for(let i=0;i<2;i++){await menu('GameObject','Créer un objet vide');made.push((await entities()).at(-1).id)}
   await select(made);await page.locator('body').click({position:{x:5,y:5}}).catch(()=>{});await select(made);
@@ -71,7 +83,17 @@ try{
   await select([parentId]);await page.keyboard.press('Shift+C');
   sel=await selected();assert.deepEqual([...sel].sort(),[parentId,...made].sort(),'Shift+C selects the children');
   await page.keyboard.press('Shift+D');assert.deepEqual(await selected(),[],'Shift+D deselects');
-  done.selection=true;
+  // --- Lot 2: Toggle Active State (Alt+Shift+A), Inspector checkbox, greyed Hierarchy row.
+  await select([made[1]]);await page.keyboard.press('Alt+Shift+A');
+  assert.equal((await entities()).find(o=>o.id===made[1]).enabled,false,'Alt+Shift+A deactivates');
+  await page.waitForTimeout(250);
+  assert.ok(await page.locator('#hierarchyPanel #objects .is-inactive').count()>=1,'inactive row is marked');
+  const activeBox=page.locator('#inspectorPanel input[aria-label="GameObject actif"]');
+  assert.equal(await activeBox.isChecked(),false,'Inspector shows the inactive state');
+  await activeBox.check();assert.ok(!('enabled' in (await entities()).find(o=>o.id===made[1])),'reactivating removes the flag');
+  await select([made[1]]);await menu('GameObject','Activer / désactiver');
+  assert.equal((await entities()).find(o=>o.id===made[1]).enabled,false,'menu entry deactivates');
+  done.selection=true;done.activeState=true;
   // --- Component menu lists the new components; add them and run Play.
   const ids=mode==='2d'?['aimConstraint','areaEffector2d','distanceJoint2d','springJoint2d']:['aimConstraint'];
   const added=await page.evaluate(async({ids,mode,target})=>{

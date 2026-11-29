@@ -3,6 +3,7 @@ import {realModels3d,importedModels3d,model3dById} from './real-models-3d.js';
 // Native WarLike 3D Beta library: procedural mesh kits, not 2D sprites.
 export const assets3d=[
  ['primitive-cube','Cube','Primitives','#83acda','cube'],['primitive-sphere','Sphere','Primitives','#9ad9ca','sphere'],['primitive-cylinder','Cylinder','Primitives','#e1b47a','cylinder'],['primitive-cone','Cone','Primitives','#d6a0bd','cone'],
+ ['primitive-capsule','Capsule','Primitives','#a9c8e8','capsule'],['primitive-quad','Quad','Primitives','#e6e9ee','quad'],
  ['primitive-platform','Platform','Primitives','#728fa3','slab'],['primitive-ramp','Ramp','Primitives','#9db0ad','ramp'],
  ['nature-oak','Oak Tree','Nature','#559b6d','tree'],['nature-pine','Pine Tree','Nature','#3c907a','pine'],['nature-rock','Rock','Nature','#959a9f','rock'],['nature-boulder','Boulder','Nature','#a1a9a6','rock'],['nature-bush','Bush','Nature','#5a9a70','bush'],['nature-cactus','Cactus','Nature','#6ba77c','cactus'],['nature-log','Log','Nature','#a68159','log'],
  ['environment-grass','Grass Ground','Terrain','#68965d','ground'],['environment-sand','Sand Ground','Terrain','#d9bc83','ground'],['environment-road','Road','Terrain','#61727e','road'],['environment-water','Water','Terrain','#4c9bbd','water'],

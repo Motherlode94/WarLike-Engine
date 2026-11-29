@@ -402,6 +402,24 @@ const cubeVerts=()=>{
  ...face([[a,a,a],[b,a,a],[b,a,b],[a,a,b]],[0,-1,0])
  ]);
 };
+// Unity Capsule in a unit box for a 1 × 2 × 1 m object: radius .5, hemispherical
+// caps a quarter of the height each. Quad: one flat face in the local XY plane.
+export const capsuleVerts=(segments=16,rings=5)=>{
+ const values=[],cap=.25,turn=2*Math.PI/segments;
+ const tri=(...points)=>{for(const [p,n] of points)values.push(...p,...n)};
+ const ring=(u,v,side)=>{const c=Math.cos(v),s=Math.sin(v)*side,normal=[Math.cos(u)*c,s,Math.sin(u)*c];return [[normal[0]*.5,side*(.5-cap)+s*cap,normal[2]*.5],normal]};
+ for(let i=0;i<segments;i++){
+  const u0=i*turn,u1=(i+1)*turn,side=u=>[[Math.cos(u),0,Math.sin(u)]];
+  const wall=(u,y)=>[[Math.cos(u)*.5,y,Math.sin(u)*.5],side(u)[0]];
+  tri(wall(u0,-.25),wall(u1,-.25),wall(u1,.25));tri(wall(u0,-.25),wall(u1,.25),wall(u0,.25));
+  for(const s of [1,-1])for(let r=0;r<rings;r++){
+   const v0=r*Math.PI/2/rings,v1=(r+1)*Math.PI/2/rings;
+   tri(ring(u0,v0,s),ring(u1,v0,s),ring(u1,v1,s));tri(ring(u0,v0,s),ring(u1,v1,s),ring(u0,v1,s));
+  }
+ }
+ return new Float32Array(values);
+};
+export const quadVerts=()=>{const a=-.5,b=.5,n=[0,0,-1];return new Float32Array([[a,a,0],[b,a,0],[b,b,0],[a,a,0],[b,b,0],[a,b,0]].flatMap(p=>[...p,...n]))};
 const curvedVerts=(kind,segments=16,rings=10)=>{
  const values=[],push=(p,n)=>values.push(...p,...n);
  const surface=(a,b,c)=>{push(a,a.map(v=>v*2));push(b,b.map(v=>v*2));push(c,c.map(v=>v*2))};
@@ -551,7 +569,7 @@ export function init3d(canvas,host,buttons){
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);return texture;
  };
  const makeBuffer=(data,dynamic=false)=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,data,dynamic?gl.DYNAMIC_DRAW:gl.STATIC_DRAW);return {buffer:b,count:data.length/6}};
- const cubes=makeBuffer(cubeVerts()),sphere=makeBuffer(curvedVerts('sphere')),cylinder=makeBuffer(curvedVerts('cylinder')),cone=makeBuffer(curvedVerts('cone')),grid=makeBuffer(gridVerts()),outline=makeBuffer(boundsLines());
+ const cubes=makeBuffer(cubeVerts()),sphere=makeBuffer(curvedVerts('sphere')),cylinder=makeBuffer(curvedVerts('cylinder')),cone=makeBuffer(curvedVerts('cone')),capsule=makeBuffer(capsuleVerts()),quad=makeBuffer(quadVerts()),grid=makeBuffer(gridVerts()),outline=makeBuffer(boundsLines());
  const waterMesh=makeBuffer(new Float32Array(0),true);
  const terrainMeshes=new Map();
  const realGlbBuffers=new Map(),animationStates=new WeakMap(),animatedHitVertices=new WeakMap();
@@ -1436,6 +1454,8 @@ document.addEventListener('warlike:company-focus',event=>{if(!state.playing||!co
     if(['sphere','rock','bush'].includes(shape))round([b.x,b.y,b.z],[b.w,b.h,b.d],color);
     else if(['cylinder','barrel','log'].includes(shape))cyl([b.x,b.y,b.z],[b.w,b.h,b.d],color);
     else if(['cone','cactus'].includes(shape))drawShape(cone,[b.x,b.y,b.z],[b.w,b.h,b.d],color);
+    else if(shape==='capsule')drawShape(capsule,[b.x,b.y,b.z],[b.w,b.h,b.d],color);
+    else if(shape==='quad')drawShape(quad,[b.x,b.y,b.z],[b.w,b.h,b.d],color);
     else if(['tree','pine'].includes(shape)){
      cyl([b.x,b.y-b.h*.22,b.z],[b.w*.22,b.h*.55,b.d*.22],[.48,.34,.22,1]);
      if(shape==='tree'){

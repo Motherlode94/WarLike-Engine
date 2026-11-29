@@ -151,6 +151,14 @@ function createEmptyParent(){
  }
  state.selected=[id];record('Créer un parent vide');notify();
 }
+// Unity GameObject > Toggle Active State. `enabled` is the flag the runtime and
+// scripts (gameObject.SetActive / activeSelf) already use; absent means active.
+function toggleActiveState(){
+ const objects=selection();if(!objects.length||state.playing)return;
+ const activate=objects.every(o=>o.enabled===false);
+ for(const o of objects){if(activate)delete o.enabled;else o.enabled=false}
+ record((activate?'Activer ':'Désactiver ')+objects.length+' objet(s)');notify();
+}
 function invertSelection(){if(state.playing)return;const chosen=new Set(state.selected);state.selected=state.entities.filter(o=>!chosen.has(o.id)).map(o=>o.id);notify()}
 function selectAll(){if(state.playing)return;state.selected=state.entities.map(o=>o.id);notify()}
 function deselectAll(){state.selected=[];notify()}
@@ -302,8 +310,8 @@ function menuSpec(){
    studio('Hotspot interactif','hotspot',{enabled:editing,run:()=>{const before=state.nextId;document.querySelector('[data-studio-action="hotspot"]')?.click();const o=state.entities.find(e=>e.id>=before&&state.selected.includes(e.id));if(o&&placeAtCreationPivot(o)){record('Placer '+o.name);notify()}}}),
    sep,
    sub('3D Object',[
-    createItem('Cube','cube','3d'),createItem('Sphère','sphere','3d'),createItem('Cylindre','cylinder','3d'),
-    createItem('Cône','cone','3d'),createItem('Plan / Sol','plane','3d'),createItem('Rampe','ramp','3d'),
+    createItem('Cube','cube','3d'),createItem('Sphère','sphere','3d'),createItem('Capsule','capsule','3d'),createItem('Cylindre','cylinder','3d'),
+    createItem('Cône','cone','3d'),createItem('Plan / Sol','plane','3d'),createItem('Quad','quad','3d'),createItem('Rampe','ramp','3d'),
     sep,createItem('Cube + Rigidbody','rigidbody-cube','3d'),createItem('Zone Trigger','trigger')
    ]),
    sub('2D Object',[
@@ -332,6 +340,7 @@ function menuSpec(){
     sep,
     {...createItem('Panel','ui-panel'),enabled:()=>editing()&&state.entities.some(e=>e.uiCanvas),hint:''},
     {...createItem('Text','ui-text'),enabled:()=>editing()&&state.entities.some(e=>e.uiCanvas)},
+    {...createItem('Image','ui-image'),enabled:()=>editing()&&state.entities.some(e=>e.uiCanvas),title:'Nécessite un Canvas dans la scène'},
     {...createItem('Button','ui-button'),enabled:()=>editing()&&state.entities.some(e=>e.uiCanvas)},
     ...[['Toggle','ui-toggle'],['Slider','ui-slider'],['Dropdown','ui-dropdown'],['Input Field','ui-input-field'],['Scroll View','ui-scroll-view']].map(([label,kind])=>({...createItem(label,kind),enabled:()=>editing()&&state.entities.some(e=>e.uiCanvas),title:'Nécessite un Canvas dans la scène'}))
    ]),
@@ -343,6 +352,8 @@ function menuSpec(){
    sep,
    action('Rendre parent',makeParent,()=>hasSelection()&&state.selected.length>1),
    action('Retirer le parent',clearParent,canClearParent),
+   sep,
+   action('Activer / désactiver',toggleActiveState,hasSelection,{key:'Alt+Shift+A',checked:()=>hasSelection()&&selection().every(o=>o.enabled!==false),title:'Toggle Active State · même drapeau que gameObject.SetActive dans les scripts'}),
    sep,
    action('Cadrer la sélection',frameEditorSelection,hasSelection,{key:'F'}),
    action('Déplacer vers la vue',moveToView,()=>hasSelection()&&is3dView(),{key:'Ctrl+Alt+F',visible:()=>workspace.mode==='3d'}),
@@ -589,6 +600,7 @@ function hierarchyContextItems(){
   studio('Supprimer','delete',{key:'Suppr',enabled:hasSelection}),
   sep,
   action('Sélectionner les enfants',selectChildren,hasChildren),
+  action('Activer / désactiver',toggleActiveState,hasSelection,{key:'Alt+Shift+A',checked:()=>hasSelection()&&selection().every(o=>o.enabled!==false)}),
   action('Cadrer la sélection',frameEditorSelection,hasSelection,{key:'F'}),
   sep,
   ...pickCreate(['Créer un objet vide','Créer un objet vide enfant']),
@@ -725,6 +737,7 @@ function shortcuts(event){
  const flying=view3d?.drag?.nav==='look';
  if(!ctrl&&event.shiftKey&&!event.altKey&&key==='c'&&!flying){if(hasChildren()){event.preventDefault();selectChildren()}return}
  if(!ctrl&&event.shiftKey&&!event.altKey&&key==='d'&&!flying){if(editing()&&state.selected.length){event.preventDefault();deselectAll()}return}
+ if(event.altKey&&event.shiftKey&&!ctrl&&key==='a'){event.preventDefault();if(hasSelection())toggleActiveState();return}
  if(ctrl&&event.shiftKey&&key==='a'){event.preventDefault();if(hasSelection())openComponentBrowser();return}
  if(ctrl&&key==='f'&&(event.shiftKey||event.altKey)){event.preventDefault();if(hasSelection())(event.altKey?moveToView:alignWithView)();return}
  if(ctrl&&!event.shiftKey&&key==='b'){event.preventDefault();if(editing())byId('exportGame')?.click();return}

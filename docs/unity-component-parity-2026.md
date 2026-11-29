@@ -62,6 +62,24 @@ Limites réelles, à ne pas masquer :
 
 Validation exécutée : `npm test` (2075 tests après rebase sur main), `npm run typecheck`, `npm run build:runtime`, `tests/unity-parity-engine-editor.test.mjs`, et `npm run test:parity:browser` sous Chrome (SwiftShader) sur un ancien projet et un nouveau projet, en 2D et en 3D : création par les menus réels, raccourcis, Inspector, Play/Stop, sauvegarde et réouverture, objets préexistants et données inconnues inchangés, aucune erreur de page. **Non validé** : Firefox / Edge, jeu exporté en ZIP avec ces nouveaux composants, matériel GPU réel.
 
+### Lot 2 (même jour) : primitives, Image, état actif
+
+| Module | Écart constaté | Correction |
+|---|---|---|
+| Engine · rendu 3D | pas de primitive **Capsule** ni **Quad** | maillages natifs dans `viewport-3d.js` (`capsuleVerts`, `quadVerts`), assets `primitive-capsule` / `primitive-quad` |
+| Editor · GameObject > 3D Object | Capsule et Quad absents | Capsule 1 × 2 × 1 m avec Collider 3D capsule ; Quad 1 × 1 m sans collision |
+| Editor · GameObject > UI | Image absent | **Image** : rectangle blanc 100 × 100 (même graphique que Panel, comme une Image Unity sans sprite) |
+| Editor · état actif | `enabled` (SetActive des scripts, `active` du contrat de scène) n'était pas éditable | **Activer / désactiver** `Alt+Shift+A` (menu GameObject et clic droit), case **Actif** dans l'Inspector, ligne grisée dans la Hierarchy |
+
+Limites réelles :
+
+- L'état actif n'est **pas hérité** par les enfants (pas d'`activeInHierarchy`) : désactiver un parent ne désactive pas ses enfants. En 3D, un objet inactif disparaît de la vue Scène comme dans Unity (il reste sélectionnable dans la Hierarchy) ; en 2D il reste dessiné hors Play. La prise en compte du drapeau par chaque système (Rapier 3D, IA, véhicules) n'a pas été auditée un par un dans ce lot.
+- **Quad** : face unique sans épaisseur, visible des deux côtés (pas de culling) ; pas de Mesh Collider. **Image** : pas de sprite source ni de Raw Image.
+- **Event System** non ajouté : l'overlay UI de WarLike route déjà les événements sans ce composant ; l'ajouter aurait créé un composant sans runtime.
+- Non validé : Firefox / Edge, export ZIP avec ces primitives.
+
+Validation : `tests/unity-parity-lot2.test.mjs`, `npm test`, `npm run typecheck`, et `npm run test:parity:browser` étendu (création par les menus réels, rendu WebGL sans erreur, raccourci, Inspector, Play/Stop, sauvegarde et réouverture sur anciens et nouveaux projets 2D et 3D).
+
 ## Rotations et regards
 
 Unity expose `Transform.rotation` en quaternion et `Transform.eulerAngles` comme représentation éditable en degrés X/Y/Z. Il ne faut pas confondre le contrôle d'orientation du GameObject, le regard de la caméra, le mouvement du joueur et le regard d'un squelette (IK).

@@ -92,6 +92,8 @@ body:not(.hub-open) #hierarchyPanel #objects .unity-hierarchy-row > .hierarchy-e
 #hierarchyPanel #objects .hierarchy-eye svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.1}
 #hierarchyPanel #objects .unity-hierarchy-row:is(:hover,:focus-within,.editor-hidden)>.hierarchy-eye{opacity:.7}
 #hierarchyPanel #objects .editor-hidden .hierarchy-object-label{opacity:.5}
+/* Unity greys out inactive GameObjects (enabled:false) in the Hierarchy. */
+#hierarchyPanel #objects .is-inactive>.hierarchy-object-label .hierarchy-object-name{opacity:.45;font-style:italic}
 #hierarchyPanel #objects .hierarchy-object-icon{height:15px;opacity:.8}
 #hierarchyPanel #objects .unity-hierarchy-row:focus-within{outline:1px solid var(--editor-accent,#48cba9);outline-offset:-1px}
 #hierarchyPanel #objects .unity-scene-root{display:flex;align-items:center;gap:5px;padding:4px 9px;min-height:25px;font-size:12px}

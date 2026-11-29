@@ -175,3 +175,32 @@ WarLike PR #129 ajoute dans le **Contrôleur de personnage 3D** : Camera, Moveme
 - https://docs.unity3d.com/6000.0/ScriptReference/Animator.html
 
 **Règle de développement :** ne jamais afficher un composant Unity dans WarLike à moins de disposer d'une implémentation réelle ou d'indiquer explicitement son caractère expérimental/non exportable.
+
+## Lot 7 — Prefabs imbriqués et variantes : structure
+
+Référence : Unity 6000.6, manuel « Nested Prefabs », « Prefab Variants », « Instance overrides », « Unpack Prefab instances ».
+
+Déjà présent avant ce lot : prefabs imbriqués liés (emplacement `nested`), variantes et variantes de variantes, overrides de propriétés, Appliquer / Rétablir les propriétés.
+
+Ajouté (`js/core/prefab-structure.js`, panneau Prefab de l’Inspector, sur la racine d’une instance) :
+
+| Unity | WarLike |
+| --- | --- |
+| Overrides : Added GameObject / Removed GameObject | Ligne « Structure » : enfants ajoutés, enfants supprimés, prefabs placés dessous |
+| Apply All (structure) | « Appliquer la structure au prefab » : écrit dans le prefab de l’instance (base ou variante), puis met à jour les autres instances de la scène ouverte, celles des variantes et celles des prefabs qui l’imbriquent |
+| Revert Removed GameObject | « Restaurer les enfants supprimés » |
+| Unpack | « Dissocier (Unpack) » : les prefabs imbriqués restent liés |
+| Unpack Completely | « Dissocier complètement » |
+
+Format : la bibliothèque `warlike.prefabs.library.v1` reste en version 4. Un prefab ou une variante peut porter deux listes facultatives, `addedNodes` et `removedNodes`, appliquées à la lecture. Une bibliothèque sans ces listes se lit exactement comme avant ; les nœuds d’origine ne sont jamais réécrits. Une écriture qui rendrait invalide un prefab valide est refusée. Les overrides de variantes visant un enfant supprimé sont retirés au lieu de casser la variante.
+
+Garde-fous : un objet ajouté par l’utilisateur sous un enfant supprimé n’est jamais effacé, il remonte d’un niveau. Un enfant supprimé volontairement dans une instance ne revient pas quand le prefab gagne un autre enfant.
+
+Limites :
+
+- Pas de Prefab Mode (édition isolée du prefab).
+- La mise à jour ne touche que la scène ouverte. Dans une autre scène ou un autre projet, les instances gardent leur ancienne structure jusqu’à recréation.
+- Annuler (Ctrl+Z) rétablit la scène mais pas la bibliothèque : après annulation, l’instance diffère du prefab jusqu’à Rétablir (Ctrl+Y) ou une nouvelle application.
+- Un autre prefab déposé sous une instance n’est pas appliqué comme emplacement imbriqué par ce bouton : utiliser « Enregistrer cette hiérarchie comme nouveau prefab ».
+- Une instance antérieure au remplacement de son prefab est signalée et laissée intacte.
+- Vérifié : tests Node (`tests/prefab-structure.test.mjs`) et Chrome en rendu logiciel, projets neufs 2D et 3D. Non vérifié : Firefox, Edge, GPU réel, ZIP exporté, projet réel ancien contenant déjà des prefabs.

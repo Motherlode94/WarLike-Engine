@@ -1,5 +1,6 @@
 import {readPrefabs,prefabMode,savePrefabHierarchy,instantiatePrefabHierarchy} from '../core/prefab-library.js';
 import {prefabPropertyOverrides,revertInspectorPrefab,applyInspectorPrefab,createInspectorPrefabVariant} from '../core/inspector-prefabs.js';
+import {prefabStructureOverrides,applyPrefabStructure,restoreRemovedPrefabNodes,unpackPrefabInstance,isPrefabInstanceRoot,outerPrefabLink} from '../core/prefab-structure.js';
 import {state,notify} from '../core/state.js';
 import {workspace} from '../core/workspaces.js';
 import {record} from '../core/history.js';
@@ -54,6 +55,7 @@ export function renderInspectorPrefab(root,owner){
  panel.append(button('Appliquer ces propriétés à la source',()=>{if(state.playing)return;try{state.entities=applyInspectorPrefab(prefab,owner,state.entities);record('Appliquer les propriétés du prefab');notify()}catch(error){globalThis.alert?.('Application impossible : '+error.message)}}));
  if(prefab.nodes)panel.append(button('Créer et instancier une variante',()=>{if(state.playing)return;try{const variant=createInspectorPrefabVariant(prefab,owner,state.entities),result=instantiatePrefabHierarchy(variant,state.nextId,(owner.x||0)+120,(owner.y||0)+120);state.entities.push(...result.entities);state.nextId=result.nextId;state.selected=[result.rootId];record('Créer une variante du prefab');notify()}catch(error){globalThis.alert?.('Variante impossible : '+error.message)}}));
 
+ renderPrefabStructure(panel,owner);
  panel.append(button('Ajouter une instance du prefab',()=>{
   if(state.playing)return;
   try{
@@ -63,4 +65,42 @@ export function renderInspectorPrefab(root,owner){
   }catch(error){console.error('[WarLike prefab]',error);globalThis.alert?.('Prefab impossible : '+error.message)}
  }));
  root.append(panel);
+}
+
+// Unity · Overrides (added / removed GameObjects) and Prefab > Unpack. Shown on
+// the root of an instance, where Unity shows its Overrides dropdown.
+function renderPrefabStructure(panel,owner){
+ if(!isPrefabInstanceRoot(owner))return;
+ const prefabs=readPrefabs(),info=prefabStructureOverrides(owner,state.entities,prefabs);
+ if(info){
+  const box=document.createElement('div');box.className='inspector-prefab-structure';box.dataset.prefabStructure=outerPrefabLink(owner).prefabId;
+  const text=document.createElement('p'),names=keys=>keys.map(key=>info.prefab.nodes.find(n=>n.key===key)?.name||key).join(', ');
+  text.textContent=info.incompatible?'Structure : cette instance date d’avant le remplacement du prefab.'
+   :!info.added.length&&!info.removed.length&&!info.nested.length?'Structure : identique au prefab « '+info.prefab.name+' ».'
+   :'Structure · '+[info.added.length?'ajoutés : '+info.added.map(e=>e.name).join(', '):'',info.removed.length?'supprimés : '+names(info.removed):'',info.nested.length?'prefabs placés dessous : '+info.nested.filter(e=>isPrefabInstanceRoot(e)).map(e=>e.name).join(', '):''].filter(Boolean).join(' · ');
+  const apply=button('Appliquer la structure au prefab',()=>{
+   if(state.playing)return;
+   try{
+    const result=applyPrefabStructure(owner,state.entities,state.nextId);if(!result.changed)return;
+    state.entities=result.entities;state.nextId=result.nextId;record('Appliquer la structure du prefab '+info.prefab.name);notify();
+    if(result.skipped.length)globalThis.alert?.(result.skipped.length+' instance(s) antérieure(s) au remplacement du prefab n’ont pas été modifiées.');
+   }catch(error){console.error('[WarLike prefab]',error);globalThis.alert?.('Application impossible : '+error.message)}
+  });
+  apply.dataset.prefabAction='apply-structure';apply.disabled=state.playing||info.incompatible||(!info.added.length&&!info.removed.length);
+  const restore=button('Restaurer les enfants supprimés',()=>{
+   if(state.playing)return;
+   const result=restoreRemovedPrefabNodes(owner,state.entities,readPrefabs(),state.nextId);if(!result.restored)return;
+   state.entities=result.entities;state.nextId=result.nextId;record('Restaurer les enfants du prefab '+info.prefab.name);notify();
+  });
+  restore.dataset.prefabAction='restore-removed';restore.disabled=state.playing||info.incompatible||!info.removed.length;
+  box.append(text,apply,restore);panel.append(box);
+ }
+ const unpack=completely=>()=>{
+  if(state.playing)return;
+  const result=unpackPrefabInstance(owner,state.entities,{completely});if(!result.unpacked)return;
+  state.entities=result.entities;record(completely?'Dissocier complètement le prefab':'Dissocier le prefab');notify();
+ };
+ const one=button('Dissocier (Unpack)',unpack(false)),all=button('Dissocier complètement',unpack(true));
+ one.dataset.prefabAction='unpack';all.dataset.prefabAction='unpack-completely';one.title='Les prefabs imbriqués restent liés.';all.title='Tous les liens de prefab sont retirés, y compris ceux des prefabs imbriqués.';
+ panel.append(one,all);
 }

@@ -474,12 +474,16 @@ const isWarlikeOneScene=()=>state.entities.some(o=>(o.tags||[]).some(t=>String(t
 async function playInWarlikeOne(){
  // La fenêtre s'ouvre tout de suite (geste de l'utilisateur) ; la scène part dès que le jeu dit « prêt » et qu'elle est préparée.
  const game=window.open(WARLIKE_ONE+'?engine=live','warlike-one');if(!game){alert('Autorise les fenêtres pop-up pour ouvrir WARLIKE ONE.');return}
- const origin=new URL(WARLIKE_ONE).origin;let ready=false,scene=null;
- const send=()=>{if(ready&&scene){game.postMessage({type:'warlike-one:scene',scene},origin);removeEventListener('message',onReady)}};
+ const origin=new URL(WARLIKE_ONE).origin;let ready=false,scene=null,definition=null;
+ const send=()=>{if(ready&&scene){game.postMessage({type:'warlike-one:scene',scene,game:definition},origin);removeEventListener('message',onReady)}};
  const onReady=event=>{if(event.origin===origin&&event.source===game&&event.data?.type==='warlike-one:ready'){ready=true;send()}};
  addEventListener('message',onReady);setTimeout(()=>removeEventListener('message',onReady),60000);
  const {model3dById}=await import('./assets/real-models-3d.js');const models={};
  for(const e of state.entities)for(const id of [e.model3dId,e.assetId]){const a=id&&model3dById(id);if(a?.url?.startsWith('./assets/free/'))models[id]=a.url.slice(14).replace(/\.glb$/,'')}
+ // WARLIKE ONE runs the Engine runtime (play.html): it receives the same game
+ // definition as « Tester » and the Web export, built from the scene as it is now.
+ try{const {prepareGameDefinition}=await import('./core/game-build.js'),{gameProject}=await import('./core/game-project.js');definition=prepareGameDefinition({entities:state.entities,camera:state.camera,mode:workspace.mode,project:gameProject})}
+ catch(error){game.close();throw Error('scène non jouable · '+error.message)}
  scene={version:5,title:'WARLIKE ONE',source:'WarLike Engine (éditeur)',entities:structuredClone(state.entities),models};send();
 }
 if(!globalThis.__WARLIKE_BUILD__){const play=document.querySelector('#play');if(play){const b=document.createElement('button');b.id='playWarlikeOne';b.type='button';b.textContent='◈ Jouer dans WARLIKE ONE';b.title='Ouvre le jeu WARLIKE ONE avec la scène telle qu’elle est dans l’éditeur';b.className=play.className;b.hidden=true;b.onclick=()=>playInWarlikeOne().catch(e=>alert('WARLIKE ONE : '+e.message));

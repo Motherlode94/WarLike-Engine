@@ -3,3 +3,7 @@
   Access-Control-Allow-Origin: *
 /js/*
   Access-Control-Allow-Origin: *
+# Lecteur du moteur (play.html) : intégré par WARLIKE ONE dans une iframe.
+/play.html
+  Content-Security-Policy: frame-ancestors 'self' https://warlike-one.pages.dev https://*.warlike-one.pages.dev
+  Permissions-Policy: fullscreen=(self "https://warlike-one.pages.dev"), gamepad=(self "https://warlike-one.pages.dev")

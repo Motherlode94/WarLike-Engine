@@ -22,11 +22,24 @@ Le constructeur `createWarlikeOneScene` (`js/core/warlike-one-scene.js`) est aus
 
 Modèles : Quaternius Cyberpunk Game Kit et Ultimate Animated Character, Kenney Blaster Kit et City Kit Commercial, primitives du catalogue — tous déjà inclus dans l’Engine (CC0).
 
+## Le jeu WARLIKE ONE tourne sur le moteur (29 novembre 2026)
+
+WARLIKE ONE n'est plus un programme three.js séparé : https://warlike-one.pages.dev intègre le **lecteur de l'Engine** (`play.html`, module `js/play-scene.js`), c'est-à-dire le même runtime que « Tester » et que l'export Web. Même personnage, mêmes règles, même HUD, même physique que dans l'éditeur.
+
+- `play.html?game=warlike-one` : scène officielle, construite par `createWarlikeOneScene` (le module que l'éditeur utilise), donc jamais décalée par rapport à l'éditeur.
+- `play.html?game=warlike-one&live=1` : scène telle qu'elle est dans l'éditeur. « ◈ Jouer dans WARLIKE ONE » envoie au jeu la définition de jeu (`prepareGameDefinition`, la même que pour l'export) ; la page du jeu la relaie au lecteur par `postMessage`. Origines acceptées : WARLIKE ONE et l'Engine (et `localhost`).
+- `_headers` autorise l'intégration de `play.html` dans une iframe depuis `warlike-one.pages.dev` uniquement.
+- **WarLike Originals** : les 8 modèles du store (WarLike Modular Starter, CC0) sont dans le catalogue (`js/assets/warlike-original-models.js`, `assets/free/warlike/modular-starter/`). La scène affiche les vrais modèles ; il n'y a plus de boîtes violettes.
+
+Mesure sur la même machine (Chrome, rendu logiciel, 1280 × 720) : 123 appels de dessin par image avec le moteur contre 453 pour l'ancienne version three.js, et environ 4 fois plus d'images par seconde. Non mesuré sur un vrai GPU.
+
+Ce que l'ancienne version three.js faisait et que la scène de l'Engine ne fait pas encore : choix parmi 17 personnages jouables, circulation des voitures, journal des 12 découvertes, ouverture des sites des districts. L'ancienne version reste jouable sur `https://warlike-one.pages.dev/classic.html`.
+
 ## Éditer le jeu depuis l’Engine
 
 Comme UEFN pour Fortnite : la scène de l’Engine est le monde du jeu, et le jeu dépend de l’Engine. Au lancement, WARLIKE ONE lit `examples/warlike-one/warlike-one.scene.json` directement sur https://warlike-engine.pages.dev (CORS ouvert par `_headers` sur `/examples/*` et `/js/*`). Les modèles sont résolus par le champ `models` de la scène (généré par le script) ou, pour un modèle ajouté dans l’éditeur, par `js/assets/real-models-3d.js` de l’Engine. Pousser une modification de ce fichier sur `main` la publie dans le jeu, sans toucher au dépôt du jeu : tout objet déplacé, ajouté ou supprimé ici apparaît, bouge ou disparaît dans le jeu, collisions comprises. Pour tester une modification sans publier : bouton **◈ Jouer dans WARLIKE ONE** (barre d’outils, à côté de « Tester », visible quand la scène WARLIKE ONE est ouverte). Le jeu s’ouvre dans un nouvel onglet et reçoit la scène de l’éditeur, objets ajoutés compris. Autre voie : **Exporter**, puis dans le jeu Carte (M) → **Importer une scène (.json)**.
 
-Les **WarLike Originals** (habitat martien, entrepôt, station radar, tours de garde, blocs de béton) ne sont pas encore dans le catalogue de l’Engine : ils sont représentés par des boîtes violettes étiquetées `wlo:<id>` (groupe *Hub / WarLike Originals*). Le jeu y affiche le vrai modèle.
+Les **WarLike Originals** (habitat martien, entrepôt, station radar, tours de garde, blocs de béton) sont de vrais modèles du catalogue (groupe *Hub / WarLike Originals*), étiquetés `wlo:<id>` pour l’ancienne version three.js.
 
 ## Différences avec la version Web de WARLIKE ONE
 

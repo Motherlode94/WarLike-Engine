@@ -163,8 +163,9 @@ export function createWarlikeOneScene(mode='3d'){
  put(Q+'tv-2','Écran de scène',...beside(D('studio'),7.2),[1.8,1.8,.4],{hierarchyGroup:H+' / Districts / STUDIO'});
  for(const k of [0,1])put('prop-crate','Caisse de ravitaillement',...beside(D('business'),7.2+k),[1,1,1],{hierarchyGroup:H+' / Districts / BUSINESS'});
  // WarLike Originals : modèles propres à WarLike (pas encore dans le catalogue de l'Engine).
- // L'Engine affiche une boîte nommée et étiquetée wlo:<id> ; le jeu WARLIKE ONE y affiche le vrai modèle.
- const original=(id,name,cx,cz,size,props={})=>cube(name,cx,cz,...size,'#6d5fa8',{tags:['wlo:'+id,'warlike-original'],hierarchyGroup:H+' / WarLike Originals',...props});
+ // WarLike Originals : les vrais modèles du store (WarLike Modular Starter, CC0), dans le catalogue de l'Engine.
+ // L'étiquette wlo:<id> est conservée pour l'ancienne version three.js du jeu.
+ const original=(id,name,cx,cz,size,props={})=>put('warlike-original-'+id,name,cx,cz,size,{collision3d:true,solid3d:true,tags:['wlo:'+id,'warlike-original'],hierarchyGroup:H+' / WarLike Originals',...props});
  original('mars-habitat','Habitat martien',HUBX(-33),HUBZ(-33),[6.4,4,6.4],{rotation:-135});
  original('industrial-warehouse','Entrepôt industriel',HUBX(33),HUBZ(-33),[7.2,5,7.2],{rotation:135});
  original('radar-station','Station radar du Nexus',HUBX(D('heart').x+4.2),HUBZ(D('heart').z-4.2),[2.4,3,2.4],{elevation3d:24,collision3d:false,solid3d:false});

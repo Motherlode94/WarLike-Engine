@@ -48,3 +48,9 @@ Les crédits de la bibliothèque intégrée sont consultables dans **Hub → À 
 ## Liens de vie · Tiny Town
 
 Kenney · **Tiny Town** · 132 tuiles 2D intégrées · **CC0-1.0**. [Pack original](https://kenney.nl/assets/tiny-town) · [licence incluse](docs/licenses/kenney-tiny-town.txt). Copie des PNG : [GeorgeQLe/assets-2d-city](https://github.com/GeorgeQLe/assets-2d-city). Assemblage du quartier par WarLike ; personnages Kenney Tiny Dungeon déjà inclus. [Détails](docs/liens-de-vie.md).
+
+## WarLike Originals · Modular Starter
+
+- Fichiers : `assets/free/warlike/modular-starter/*.glb` (8 modèles statiques low-poly : habitat martien, entrepôt, station radar, tour de garde, bloc de béton, caisse blindée, console, point de contrôle).
+- Origine : modèles originaux créés pour WarLike Asset Store, repris tels quels du jeu WARLIKE ONE.
+- Licence : CC0 1.0 (`assets/free/warlike/modular-starter/LICENSE.txt`).

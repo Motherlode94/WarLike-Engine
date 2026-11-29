@@ -9017,6 +9017,7 @@
     "js/core/ocean-system.js",
     "js/core/open-world-systems.js",
     "js/core/p5-certification-scene.js",
+    "js/core/paranormal-atmosphere.js",
     "js/core/paranormal-detector.js",
     "js/core/paranormal-manifestation.js",
     "js/core/paranormal-possession.js",

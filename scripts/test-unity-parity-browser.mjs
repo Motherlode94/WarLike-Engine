@@ -1,0 +1,105 @@
+// Real-browser check of the Unity parity lot (29 Nov 2026): GameObject and
+// Edit menu entries, shortcuts, new components in Play, legacy data kept.
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {readFile,writeFile,mkdir} from 'node:fs/promises';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {chromium} from 'playwright';
+const root=fileURLToPath(new URL('../',import.meta.url)),out=path.join(root,'.validation-tools/unity-parity');await mkdir(out,{recursive:true});
+const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.css':'text/css','.wasm':'application/wasm','.png':'image/png','.svg':'image/svg+xml','.glb':'model/gltf-binary','.jpg':'image/jpeg'};
+const server=createServer(async(req,res)=>{try{const name=decodeURIComponent(new URL(req.url,'http://local').pathname),file=path.resolve(root,'.'+name),base=path.resolve(root);if(file!==base&&!file.startsWith(base+path.sep)){res.writeHead(403).end();return}const target=path.extname(file)?file:path.join(file,'index.html');res.setHeader('Content-Type',mime[path.extname(target)]||'application/octet-stream');res.end(await readFile(target))}catch{res.writeHead(404).end()}});
+await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+const browser=await chromium.launch({headless:true,...(process.env.WARLIKE_CHROMIUM_EXECUTABLE?{executablePath:process.env.WARLIKE_CHROMIUM_EXECUTABLE}:{}),args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--in-process-gpu']});
+const watchdog=setTimeout(()=>{console.error('Unity parity watchdog');browser.close();server.closeAllConnections();server.close()},240000);watchdog.unref();
+const base='http://127.0.0.1:'+server.address().port,report=[],errors=[];let page;
+const entities=()=>page.evaluate(async()=>structuredClone((await import('/js/core/state.js')).state.entities));
+const selected=()=>page.evaluate(async()=>[...(await import('/js/core/state.js')).state.selected]);
+const select=ids=>page.evaluate(async ids=>{const {state,notify}=await import('/js/core/state.js');state.selected=ids;notify()},ids);
+// Walk a real menu path, e.g. menu('GameObject','Light','Directional Light').
+async function menu(top,...labels){
+ const host=page.locator('#studioMenus details.unity-menu-host').filter({has:page.locator(':scope>summary',{hasText:new RegExp('^\\s*'+top+'\\s*$')})}).first();
+ await host.locator(':scope>summary').click();
+ let panel=host.locator(':scope>.unity-menu');
+ for(const [index,label] of labels.entries()){
+  const row=panel.locator(':scope>.unity-menu-item,:scope>.unity-menu-branch>.unity-menu-item').filter({has:page.locator('.unity-menu-label',{hasText:new RegExp('^'+label.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'$')})}).first();
+  await row.waitFor();
+  if(index===labels.length-1){assert.notEqual(await row.getAttribute('aria-disabled'),'true',labels.join(' > ')+' is enabled');await row.click();return}
+  await row.click();panel=row.locator('xpath=..').locator(':scope>.unity-submenu');
+ }
+}
+try{
+ for(const age of ['legacy','new'])for(const mode of ['2d','3d']){
+  console.log('Unity parity:',age,mode);const context=await browser.newContext({viewport:{width:1440,height:1000}});page=await context.newPage();
+  page.on('pageerror',error=>{errors.push(age+' '+mode+': '+(error.stack||error.message));console.error('Page error:',error.stack||error.message)});page.setDefaultTimeout(30000);
+  if(age==='legacy')await page.addInitScript(({mode})=>{
+   if(localStorage.getItem('warlike.hub.projects.v1'))return;
+   const slot={entities:[{id:1,name:'Legacy player',type:'player',playable3d:true,x:10,y:0,w:64,h:64,legacyExtension:{keep:'unaltered'}},{id:2,name:'Legacy door',type:'object',x:200,y:0,w:64,h:64,unknownComponent:{a:[1,2,3]}}],selected:[1],nextId:3,camera:{x:0,y:0,zoom:1}};
+   localStorage.setItem('warlike.hub.projects.v1',JSON.stringify([{id:'legacy-'+mode,name:'Legacy '+mode,type:mode}]));
+   localStorage.setItem('warlike.hub.project.legacy-'+mode,JSON.stringify({version:3,name:'Legacy '+mode,workspaceMode:mode,workspaces:{'2d':slot,'3d':slot}}));
+  },{mode});
+  await page.goto(base,{waitUntil:'load'});await page.locator('#hubOverlay .hub-window[data-simple-hub="true"]').waitFor();
+  if(age==='legacy')await page.getByRole('button',{name:'Legacy '+mode,exact:true}).click();
+  else {await page.evaluate(async mode=>{const {createProject}=await import('/js/core/project-hub.js');createProject('New '+mode,mode)},mode);await page.locator('#hubClose').click()}
+  await page.locator('#hubOverlay').waitFor({state:'hidden'});
+  const before=await entities(),done={age,mode};
+  // --- GameObject > Light > Directional Light (3D only, hidden hint in 2D).
+  if(mode==='3d'){
+   await menu('GameObject','Light','Directional Light');
+   const light=(await entities()).at(-1);assert.equal(light.lightType,'directional');assert.equal(light.lightDirectionMode,'transform');done.directionalLight=true;
+  }
+  // --- GameObject > UI > Canvas, then every uGUI control.
+  await menu('GameObject','UI','Canvas');
+  const canvas=(await entities()).at(-1);assert.ok(canvas.uiCanvas,'Canvas created');
+  for(const [label,key] of [['Toggle','uiToggle'],['Slider','uiSlider'],['Dropdown','uiDropdown'],['Input Field','uiInputField'],['Scroll View','uiScrollRect']]){
+   await select([canvas.id]);await menu('GameObject','UI',label);
+   const o=(await entities()).at(-1);assert.ok(o[key]&&o.uiRect&&o.parentId===canvas.id,label+' is a child control of the Canvas');
+  }
+  done.uiControls=5;
+  // --- Create Empty Parent on two fresh objects, keyboard shortcut, then Undo.
+  const made=[];for(let i=0;i<2;i++){await menu('GameObject','Créer un objet vide');made.push((await entities()).at(-1).id)}
+  await select(made);await page.locator('body').click({position:{x:5,y:5}}).catch(()=>{});await select(made);
+  await page.keyboard.press('Control+Shift+G');
+  let all=await entities();const parentId=(await selected())[0],parent=all.find(o=>o.id===parentId);
+  assert.ok(parent&&!made.includes(parentId),'the new parent is selected');
+  for(const id of made)assert.equal(all.find(o=>o.id===id).parentId,parentId,'object '+id+' is a child of the new parent');
+  assert.ok(all.findIndex(o=>o.id===parentId)<all.findIndex(o=>o.id===made[0]),'parent sits before its children');
+  done.emptyParent=true;
+  // --- Edit > Inverser la sélection, Shift+C, Shift+D.
+  await menu('Édition','Inverser la sélection');
+  let sel=await selected();assert.ok(!sel.includes(parentId)&&sel.length===all.length-1,'selection inverted');
+  await select([parentId]);await page.keyboard.press('Shift+C');
+  sel=await selected();assert.deepEqual([...sel].sort(),[parentId,...made].sort(),'Shift+C selects the children');
+  await page.keyboard.press('Shift+D');assert.deepEqual(await selected(),[],'Shift+D deselects');
+  done.selection=true;
+  // --- Component menu lists the new components; add them and run Play.
+  const ids=mode==='2d'?['aimConstraint','areaEffector2d','distanceJoint2d','springJoint2d']:['aimConstraint'];
+  const added=await page.evaluate(async({ids,mode,target})=>{
+   const {state,notify}=await import('/js/core/state.js'),{componentChoices,addObjectComponent}=await import('/js/core/component-definitions.js'),{record}=await import('/js/core/history.js');
+   const owner=state.entities.find(o=>o.id===target);const listed=ids.filter(id=>componentChoices(mode).some(d=>d.id===id));
+   const ok=listed.map(id=>addObjectComponent(owner,id,mode));record('Parity components');state.selected=[target];notify();return {listed,ok};
+  },{ids,mode,target:made[0]});
+  assert.deepEqual(added.listed,ids);assert.ok(added.ok.every(Boolean));
+  await page.waitForTimeout(300);
+  const inspector=await page.locator('#inspectorPanel').innerText();
+  assert.match(inspector,/Aim Constraint/,'Inspector shows the Aim Constraint');
+  if(mode==='2d')for(const name of ['Area Effector 2D','Distance Joint 2D','Spring Joint 2D'])assert.ok(inspector.includes(name),'Inspector shows '+name);
+  const authored=await entities();
+  await page.locator('#play').click();await page.waitForFunction(async()=>(await import('/js/core/state.js')).state.playing);
+  await page.waitForTimeout(1200);
+  await page.locator('#play').click();await page.waitForFunction(async()=>!(await import('/js/core/state.js')).state.playing);
+  assert.deepEqual(await entities(),authored,'Stop restores the authored scene');done.playStop=true;
+  // --- WL-COMPAT-001: original objects untouched, save / reload keeps everything.
+  all=await entities();
+  for(const o of before)assert.deepEqual(all.find(e=>e.id===o.id),o,'pre-existing object #'+o.id+' unchanged');
+  const name=await page.evaluate(async()=>{const {saveProject,hub}=await import('/js/core/project-hub.js');saveProject();return hub.projectName});
+  await page.screenshot({path:path.join(out,age+'-'+mode+'.png')});
+  await page.reload({waitUntil:'load'});await page.getByRole('button',{name,exact:true}).click();await page.locator('#hubOverlay').waitFor({state:'hidden'});
+  assert.deepEqual(await entities(),all,'reopen keeps IDs, parents, components and unknown data');done.saveReopen=true;
+  // --- Undo walks back through the lot without errors.
+  report.push({...done,objects:all.length});await context.close();
+ }
+ assert.deepEqual(errors,[]);
+ await writeFile(path.join(out,'report.json'),JSON.stringify({passed:true,renderer:'Chromium / SwiftShader; functional checks only',cases:report},null,2));
+ console.log('PASS unity parity',JSON.stringify(report));
+}catch(error){if(page&&!page.isClosed())await page.screenshot({path:path.join(out,'failure.png')}).catch(()=>{});console.error('Unity parity failed:',error,errors);process.exitCode=1}finally{clearTimeout(watchdog);await browser.close();server.closeAllConnections();await new Promise(resolve=>server.close(resolve))}

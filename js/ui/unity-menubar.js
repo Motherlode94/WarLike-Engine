@@ -124,6 +124,34 @@ function alignViewToSelected(){
  document.dispatchEvent(new Event('warlike:scene-navigation'));notify();
 }
 
+// Unity GameObject > Create Empty Parent: a new empty object takes the place
+// of the selection in the hierarchy and the selected objects become its children.
+function createEmptyParent(){
+ const objects=selection();if(!objects.length||state.playing)return;
+ const chosen=new Set(objects.map(o=>o.id)),roots=objects.filter(o=>o.parentId==null||!chosen.has(o.parentId));
+ const formerParent=roots.every(o=>o.parentId===roots[0].parentId)?roots[0].parentId??null:null;
+ const depth=o=>workspace.mode==='3d'?(o.depth3d||o.h||0):(o.h||0);
+ const id=state.nextId++,count=roots.length;
+ const parent={id,name:'GameObject',type:'object',w:64,h:64,depth3d:64,color:'#8195ef',visible:false,collision3d:false,
+  x:Math.round(roots.reduce((s,o)=>s+(o.x||0)+(o.w||0)/2,0)/count-32),y:Math.round(roots.reduce((s,o)=>s+(o.y||0)+depth(o)/2,0)/count-32),
+  elevation3d:workspace.mode==='3d'?Math.min(...roots.map(o=>Number(o.elevation3d)||0)):0};
+ const taken=new Set(state.entities.map(e=>e.name));for(let i=1;taken.has(parent.name);i++)parent.name='GameObject ('+i+')';
+ // Insert before the first selected object so the hierarchy order is kept.
+ const index=Math.min(...roots.map(o=>state.entities.indexOf(o)));
+ state.entities.splice(index<0?state.entities.length:index,0,parent);
+ try{
+  if(formerParent!=null)reparentSelected(id,formerParent);
+  for(const o of roots)reparentSelected(o.id,id);
+ }catch(error){
+  // Roll back: no half-built hierarchy is left behind.
+  for(const o of state.entities.filter(e=>e.parentId===id)){try{reparentSelected(o.id,formerParent)}catch{}}
+  const at=state.entities.findIndex(e=>e.id===id);
+  if(at>=0&&!state.entities.some(e=>e.parentId===id)){state.entities.splice(at,1);state.nextId--}
+  notify();return notice('Parent vide impossible : '+error.message);
+ }
+ state.selected=[id];record('Créer un parent vide');notify();
+}
+function invertSelection(){if(state.playing)return;const chosen=new Set(state.selected);state.selected=state.entities.filter(o=>!chosen.has(o.id)).map(o=>o.id);notify()}
 function selectAll(){if(state.playing)return;state.selected=state.entities.map(o=>o.id);notify()}
 function deselectAll(){state.selected=[];notify()}
 function renameSelected(){
@@ -239,7 +267,9 @@ function menuSpec(){
    sep,
    action('Cadrer la sélection',frameEditorSelection,hasSelection,{key:'F'}),
    action('Tout sélectionner',selectAll,()=>editing()&&state.entities.length>0,{key:'Ctrl+A'}),
-   action('Désélectionner tout',deselectAll,()=>state.selected.length>0),
+   action('Désélectionner tout',deselectAll,()=>state.selected.length>0,{key:'Shift+D'}),
+   action('Sélectionner les enfants',()=>selectChildren(),()=>hasChildren(),{key:'Shift+C'}),
+   action('Inverser la sélection',invertSelection,()=>editing()&&state.entities.length>0,{key:'Ctrl+I'}),
    sep,
    proxy('Play','#play',{key:'Ctrl+P',checked:()=>state.playing}),
    proxy('Pause','#editorPause',{key:'Ctrl+Shift+P',checked:()=>byId('editorPause')?.getAttribute('aria-pressed')==='true'}),
@@ -267,6 +297,7 @@ function menuSpec(){
   'GameObject':[
    {...createItem('Créer un objet vide','empty'),key:'Ctrl+Shift+N',claims:['[data-studio-action="object"]','#quickCreateObject']},
    action('Créer un objet vide enfant',createEmptyChild,hasSelection,{key:'Alt+Shift+N'}),
+   action('Créer un parent vide',createEmptyParent,hasSelection,{key:'Ctrl+Shift+G'}),
    {...createItem('Personnage','character'),claims:['[data-studio-action="character"]','#quickCreateCharacter']},
    studio('Hotspot interactif','hotspot',{enabled:editing,run:()=>{const before=state.nextId;document.querySelector('[data-studio-action="hotspot"]')?.click();const o=state.entities.find(e=>e.id>=before&&state.selected.includes(e.id));if(o&&placeAtCreationPivot(o)){record('Placer '+o.name);notify()}}}),
    sep,
@@ -287,6 +318,7 @@ function menuSpec(){
     componentObject('Particle System Force Field','particleSystemForceField','Force Field')
    ]),
    sub('Light',[
+    createItem('Directional Light','directional-light','3d'),
     {...createItem('Point Light','point-light'),claims:['#newPointLight']},
     {...createItem('Spot Light','spot-light'),claims:['#newSpotLight']}
    ]),
@@ -300,7 +332,8 @@ function menuSpec(){
     sep,
     {...createItem('Panel','ui-panel'),enabled:()=>editing()&&state.entities.some(e=>e.uiCanvas),hint:''},
     {...createItem('Text','ui-text'),enabled:()=>editing()&&state.entities.some(e=>e.uiCanvas)},
-    {...createItem('Button','ui-button'),enabled:()=>editing()&&state.entities.some(e=>e.uiCanvas)}
+    {...createItem('Button','ui-button'),enabled:()=>editing()&&state.entities.some(e=>e.uiCanvas)},
+    ...[['Toggle','ui-toggle'],['Slider','ui-slider'],['Dropdown','ui-dropdown'],['Input Field','ui-input-field'],['Scroll View','ui-scroll-view']].map(([label,kind])=>({...createItem(label,kind),enabled:()=>editing()&&state.entities.some(e=>e.uiCanvas),title:'Nécessite un Canvas dans la scène'}))
    ]),
    sub('Caméra',[
     createItem('Main Camera','main-camera','3d'),
@@ -559,6 +592,7 @@ function hierarchyContextItems(){
   action('Cadrer la sélection',frameEditorSelection,hasSelection,{key:'F'}),
   sep,
   ...pickCreate(['Créer un objet vide','Créer un objet vide enfant']),
+  action('Créer un parent vide',createEmptyParent,hasSelection,{key:'Ctrl+Shift+G'}),
   sep,
   ...pickCreate(['3D Object','2D Object','Effects','Light','Audio','Video','UI','Caméra']),
   sep,
@@ -684,6 +718,13 @@ function shortcuts(event){
  if(ctrl&&event.shiftKey&&key==='n'){event.preventDefault();if(editing())createSceneItem('empty');return}
  if(event.altKey&&event.shiftKey&&!ctrl&&key==='n'){event.preventDefault();if(hasSelection())createEmptyChild();return}
  if(ctrl&&!event.shiftKey&&key==='a'){event.preventDefault();selectAll();return}
+ // Unity: Ctrl+Shift+G empty parent, Ctrl+I invert, Shift+C children, Shift+D deselect.
+ if(ctrl&&event.shiftKey&&!event.altKey&&key==='g'){event.preventDefault();if(hasSelection())createEmptyParent();return}
+ if(ctrl&&!event.shiftKey&&!event.altKey&&key==='i'){if(editing()){event.preventDefault();invertSelection()}return}
+ // Not while flying the Scene view (right mouse + WASD, Shift = fast) nor in Play.
+ const flying=view3d?.drag?.nav==='look';
+ if(!ctrl&&event.shiftKey&&!event.altKey&&key==='c'&&!flying){if(hasChildren()){event.preventDefault();selectChildren()}return}
+ if(!ctrl&&event.shiftKey&&!event.altKey&&key==='d'&&!flying){if(editing()&&state.selected.length){event.preventDefault();deselectAll()}return}
  if(ctrl&&event.shiftKey&&key==='a'){event.preventDefault();if(hasSelection())openComponentBrowser();return}
  if(ctrl&&key==='f'&&(event.shiftKey||event.altKey)){event.preventDefault();if(hasSelection())(event.altKey?moveToView:alignWithView)();return}
  if(ctrl&&!event.shiftKey&&key==='b'){event.preventDefault();if(editing())byId('exportGame')?.click();return}

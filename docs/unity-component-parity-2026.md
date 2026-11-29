@@ -38,6 +38,30 @@ La hiérarchie des catégories de Unity sert ici de référence **d'organisation
 | UI / Video | structures Canvas/Element partielles | UGUI/UI Toolkit fonctionnels au complet, Video Player |
 | Scripts | JavaScript/TypeScript, WarScript, pont C# limité | cycle MonoBehaviour et compilateur/export Web C# équivalents à Unity |
 
+## Lot de rattrapage Engine + Editor (29 novembre 2026)
+
+Comparaison refaite avec les menus **Component** et **GameObject / Edit** de Unity 6000.6. Écarts corrigés dans ce lot :
+
+| Module | Écart constaté | Correction | Runtime |
+|---|---|---|---|
+| Engine · Constraints | 5 contraintes sur 6 : **Aim Constraint** absent | `aimConstraint` : axe local visé (avant, arrière, droite, gauche), poids, décalage, lacet et tangage verrouillables, vitesse max | Play 2D/3D + export (`unity-standard-components.js`) |
+| Engine · Physics 2D | **Area Effector 2D** absent (4 effectors sur 5) | `areaEffector2d` : angle, magnitude, variation, angle global/local, drag | solveur 2D natif |
+| Engine · Physics 2D | **Distance Joint 2D** et **Spring Joint 2D** absents (7 joints sur 9) | `distanceJoint2d` (tige, ou corde avec Max Distance Only), `springJoint2d` (fréquence, amortissement) | solveur 2D natif |
+| Editor · GameObject > Light | Directional Light existait dans les scènes mais pas dans le menu | entrée **Directional Light** (3D), format `lightType:'directional'` existant | — |
+| Editor · GameObject > UI | Toggle, Slider, Dropdown, Input Field, Scroll View n'existaient que via Add Component | 5 entrées de création (enfant du Canvas, composant de contrôle existant) | overlay UI existant |
+| Editor · GameObject | **Create Empty Parent** absent | « Créer un parent vide » · `Ctrl+Shift+G` (menu et clic droit Hierarchy) | — |
+| Editor · Edit | Invert Selection absent ; Select Children seulement au clic droit | « Inverser la sélection » `Ctrl+I`, « Sélectionner les enfants » `Shift+C`, « Désélectionner tout » `Shift+D` | — |
+
+Limites réelles, à ne pas masquer :
+
+- **Aim Constraint** : pas de World Up Vector ni de roulis ; le tangage n'est appliqué qu'en 3D pour les axes avant/arrière. Une seule source (Unity accepte une liste pondérée).
+- **Joints 2D** : comme les autres joints de ce solveur, les corps ne tournent pas ; pas d'ancres décalées ni de Break Force.
+- **Area Effector 2D** : pas d'Angular Drag ni de Force Target (collider / rigidbody).
+- **Directional Light** : le rendu n'utilise qu'une lumière directionnelle active à la fois (la première) ; en ajouter une seconde ne cumule pas l'éclairage.
+- Toujours absents du menu GameObject : Capsule et Quad (pas de primitive native), Area Light, Image / Raw Image, Event System, « Set as First / Last Sibling » et « Toggle Active State » (pas d'état actif distinct du rendu en Play dans le format de scène actuel).
+
+Validation exécutée : `npm test` (2075 tests après rebase sur main), `npm run typecheck`, `npm run build:runtime`, `tests/unity-parity-engine-editor.test.mjs`, et `npm run test:parity:browser` sous Chrome (SwiftShader) sur un ancien projet et un nouveau projet, en 2D et en 3D : création par les menus réels, raccourcis, Inspector, Play/Stop, sauvegarde et réouverture, objets préexistants et données inconnues inchangés, aucune erreur de page. **Non validé** : Firefox / Edge, jeu exporté en ZIP avec ces nouveaux composants, matériel GPU réel.
+
 ## Rotations et regards
 
 Unity expose `Transform.rotation` en quaternion et `Transform.eulerAngles` comme représentation éditable en degrés X/Y/Z. Il ne faut pas confondre le contrôle d'orientation du GameObject, le regard de la caméra, le mouvement du joueur et le regard d'un squelette (IK).

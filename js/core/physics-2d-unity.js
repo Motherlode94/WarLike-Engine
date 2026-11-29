@@ -1,7 +1,7 @@
 // Unity Physics 2D components on top of the native WarLike 2D solver.
 // Colliders: Edge Collider 2D, Polygon Collider 2D (static, segment based).
-// Effectors: Platform (one-way), Surface (conveyor), Point, Buoyancy.
-// Joints: Fixed, Hinge, Slider, Target, Friction, Relative, Wheel.
+// Effectors: Platform (one-way), Surface (conveyor), Point, Buoyancy, Area.
+// Joints: Fixed, Hinge, Slider, Target, Friction, Relative, Wheel, Distance, Spring.
 // Bodies in this solver do not rotate: rotational limits and motors of Unity
 // joints are not simulated; linear behaviour is.
 import {colliderShape2d,colliderSeparation2d} from './collider-shapes-2d.js';
@@ -15,6 +15,9 @@ export const defaultPlatformEffector2d=()=>({enabled:true,useOneWay:true,surface
 export const defaultSurfaceEffector2d=()=>({enabled:true,speed:120,forceScale:.1});
 export const defaultPointEffector2d=()=>({enabled:true,forceMagnitude:-600,distanceScale:1,forceMode:'constant',drag:0});
 export const defaultBuoyancyEffector2d=()=>({enabled:true,surfaceLevel:0,density:2,linearDrag:1.5,flowMagnitude:0});
+export const defaultAreaEffector2d=()=>({enabled:true,forceAngle:90,forceMagnitude:600,forceVariation:0,useGlobalAngle:true,drag:0});
+export const defaultDistanceJoint2d=()=>({enabled:true,connectedId:0,autoConfigureDistance:true,distance:64,maxDistanceOnly:false});
+export const defaultSpringJoint2d=()=>({enabled:true,connectedId:0,autoConfigureDistance:true,distance:64,frequency:1,dampingRatio:0});
 export const defaultFixedJoint2d=()=>({enabled:true,connectedId:0,frequency:0,dampingRatio:0});
 export const defaultHingeJoint2d=()=>({enabled:true,connectedId:0,anchorX:0,anchorY:0});
 export const defaultSliderJoint2d=()=>({enabled:true,connectedId:0,angle:0,useLimits:false,lowerTranslation:-100,upperTranslation:100,useMotor:false,motorSpeed:0});
@@ -31,6 +34,9 @@ export const physics2dUnityLabels=Object.freeze({
  surfaceEffector2d:{enabled:'Actif',speed:'Speed · px/s (tapis roulant)',forceScale:'Force Scale (0–1)'},
  pointEffector2d:{enabled:'Actif',forceMagnitude:'Force Magnitude (négatif = attire)',distanceScale:'Distance Scale',forceMode:'Force Mode',drag:'Drag'},
  buoyancyEffector2d:{enabled:'Actif',surfaceLevel:'Surface Level · décalage depuis le haut',density:'Density (flottaison)',linearDrag:'Linear Drag',flowMagnitude:'Flow Magnitude · courant horizontal'},
+ areaEffector2d:{enabled:'Actif',forceAngle:'Force Angle · degrés (0 = droite, 90 = haut)',forceMagnitude:'Force Magnitude',forceVariation:'Force Variation · aléatoire ±',useGlobalAngle:'Use Global Angle (sinon tourne avec l’objet)',drag:'Drag'},
+ distanceJoint2d:{enabled:'Actif',...conn,autoConfigureDistance:'Auto Configure Distance · distance au démarrage',distance:'Distance · px',maxDistanceOnly:'Max Distance Only · corde (peut se rapprocher)'},
+ springJoint2d:{enabled:'Actif',...conn,autoConfigureDistance:'Auto Configure Distance · distance au démarrage',distance:'Distance · px',frequency:'Frequency · Hz (raideur)',dampingRatio:'Damping Ratio (0–1)'},
  fixedJoint2d:{enabled:'Actif',...conn,frequency:'Frequency (0 = rigide)',dampingRatio:'Damping Ratio'},
  hingeJoint2d:{enabled:'Actif',...conn,anchorX:'Anchor X · pivot depuis le centre',anchorY:'Anchor Y'},
  sliderJoint2d:{enabled:'Actif',...conn,angle:'Angle · axe de glissement (°)',useLimits:'Use Limits',lowerTranslation:'Lower Translation',upperTranslation:'Upper Translation',useMotor:'Use Motor',motorSpeed:'Motor Speed · px/s'},
@@ -104,13 +110,21 @@ export function applyEffectors2d(body,entities,dt){
  const mass=Math.max(.01,n(rb.mass,1)),shape=colliderShape2d(body);
  for(const o of entities||[]){
   if(o===body||o.enabled===false||!o.collider2d)continue;
-  const point=o.pointEffector2d,buoy=o.buoyancyEffector2d;if(!on(point)&&!on(buoy))continue;
+  const point=o.pointEffector2d,buoy=o.buoyancyEffector2d,zone=o.areaEffector2d;if(!on(point)&&!on(buoy)&&!on(zone))continue;
   const area=colliderShape2d(o);if(colliderSeparation2d(shape,area)>=0)continue;
   if(on(point)){
    const dx=shape.cx-area.cx,dy=shape.cy-area.cy,d=Math.max(1,Math.hypot(dx,dy)*Math.max(.001,n(point.distanceScale,1)));
    let f=n(point.forceMagnitude,-600);if(point.forceMode==='inverseLinear')f/=d/64;else if(point.forceMode==='inverseSquared')f/=(d/64)**2;
    rb.vx+=dx/d*f/mass*dt;rb.vy+=dy/d*f/mass*dt;
    const k=Math.exp(-clamp(point.drag,0,100)*dt);rb.vx*=k;rb.vy*=k;
+  }
+  if(on(zone)){
+   // Area Effector 2D: directional force over the whole collider (wind, lift, current).
+   // Unity angles are counter-clockwise from +X; screen Y points down.
+   const a=(n(zone.forceAngle,90)+(zone.useGlobalAngle===false?-n(o.rotation):0))*Math.PI/180;
+   const f=n(zone.forceMagnitude,600)+(Math.random()*2-1)*Math.abs(n(zone.forceVariation));
+   rb.vx+=Math.cos(a)*f/mass*dt;rb.vy-=Math.sin(a)*f/mass*dt;
+   const k=Math.exp(-clamp(zone.drag,0,100)*dt);rb.vx*=k;rb.vy*=k;
   }
   if(on(buoy)){
    const surface=area.y+n(buoy.surfaceLevel),depth=clamp((shape.y+shape.h-surface)/Math.max(1,shape.h),0,1);if(depth<=0)continue;
@@ -140,12 +154,13 @@ const center=o=>{const s=colliderShape2d(o);return {x:s.cx,y:s.cy}};
 const velocityOf=o=>({x:n(o?.rigidbody2d?.vx),y:n(o?.rigidbody2d?.vy)});
 function jointState(o,key){let all=anchors.get(o);if(!all){all={};anchors.set(o,all)}return all[key]??={}}
 function connected(o,c,entities){const id=Math.trunc(n(c.connectedId));return id>0?(entities||[]).find(e=>e.id===id&&e!==o&&e.enabled!==false):null}
-export const unityJoint2dIds=Object.freeze(['fixedJoint2d','hingeJoint2d','sliderJoint2d','targetJoint2d','frictionJoint2d','relativeJoint2d','wheelJoint2d']);
+export const unityJoint2dIds=Object.freeze(['fixedJoint2d','hingeJoint2d','sliderJoint2d','targetJoint2d','frictionJoint2d','relativeJoint2d','wheelJoint2d','distanceJoint2d','springJoint2d']);
 // Captures world anchors and offsets before the first move (Unity: at start).
 export function primeUnityJoints2d(o,entities){
  for(const key of unityJoint2dIds){const c=o?.[key];if(!on(c))continue;const st=jointState(o,key);if(st.offset)continue;
   const c0=center(o),other=connected(o,c,entities),ref=other?center(other):(st.world??={...c0});st.offset={x:c0.x-ref.x,y:c0.y-ref.y};
-  if(key==='hingeJoint2d'){const pivot={x:ref.x+n(c.anchorX),y:ref.y+n(c.anchorY)};st.length=Math.hypot(c0.x-pivot.x,c0.y-pivot.y)}}
+  if(key==='hingeJoint2d'){const pivot={x:ref.x+n(c.anchorX),y:ref.y+n(c.anchorY)};st.length=Math.hypot(c0.x-pivot.x,c0.y-pivot.y)}
+  if(key==='distanceJoint2d'||key==='springJoint2d')st.length=c.autoConfigureDistance===false?Math.max(0,n(c.distance,64)):Math.hypot(c0.x-ref.x,c0.y-ref.y)}
 }
 export function solveUnityJoints2d(o,entities,dt,move){
  const rb=o.rigidbody2d;if(!rb||rb.bodyType==='static'||!(dt>0))return;
@@ -183,6 +198,20 @@ export function solveUnityJoints2d(o,entities,dt,move){
    if(!other)continue;const goal={x:ref.x+n(c.linearOffsetX),y:ref.y+n(c.linearOffsetY)},corr=clamp(c.correctionScale??.3,0,1);
    let ax=(goal.x-c0.x)*corr/dt+(v.x-rb.vx),ay=(goal.y-c0.y)*corr/dt+(v.y-rb.vy);const max=Math.max(0,n(c.maxForce,10000))/mass*dt,m=Math.hypot(ax,ay);if(m>max&&m>0){ax*=max/m;ay*=max/m}
    rb.vx+=ax;rb.vy+=ay;
+  }else if(key==='distanceJoint2d'||key==='springJoint2d'){
+   // Distance: rigid rod (or rope with Max Distance Only). Spring: soft rod.
+   const dx=c0.x-ref.x,dy=c0.y-ref.y,l=Math.hypot(dx,dy);
+   st.length??=c.autoConfigureDistance===false?Math.max(0,n(c.distance,64)):l;
+   if(l<1e-7)continue;
+   const nx=dx/l,ny=dy/l,radial=(rb.vx-v.x)*nx+(rb.vy-v.y)*ny;
+   if(key==='distanceJoint2d'){
+    if(c.maxDistanceOnly===true&&l<=st.length)continue;
+    move(o,nx*(st.length-l),ny*(st.length-l),entities);
+    if(c.maxDistanceOnly!==true||radial>0){rb.vx-=radial*nx;rb.vy-=radial*ny}
+   }else{
+    const w=2*Math.PI*Math.max(.01,n(c.frequency,1)),acc=-w*w*(l-st.length)-2*clamp(c.dampingRatio,0,1)*w*radial;
+    rb.vx+=nx*acc*dt;rb.vy+=ny*acc*dt;
+   }
   }else if(key==='wheelJoint2d'){
    const a=n(c.angle,90)*Math.PI/180,ax={x:Math.cos(a),y:Math.sin(a)},rest={x:ref.x+st.offset.x,y:ref.y+st.offset.y};
    const rel={x:c0.x-rest.x,y:c0.y-rest.y},along=rel.x*ax.x+rel.y*ax.y,perp={x:rel.x-ax.x*along,y:rel.y-ax.y*along};

@@ -1,7 +1,7 @@
 import {applySpringJoints3d,resetUnityMisc} from './unity-misc-components.js';
 import {updateCinematics,resetCinematics} from './cinematics.js';
 // Unity standard components with a real WarLike runtime (Play Web and export).
-// Constraints · Position / Rotation / Scale / Look At / Parent
+// Constraints · Position / Rotation / Scale / Look At / Aim / Parent
 // Physics     · Constant Force (3D) and Constant Force 2D
 // Playables   · Playable Director (signal and activation tracks)
 // Data stays plain JSON on the entity; runtime state lives in a WeakMap and is
@@ -11,7 +11,7 @@ const clamp=(value,min,max)=>Math.max(min,Math.min(max,n(value,min)));
 const bool=(value,fallback=false)=>value===true||value===false?value:fallback;
 const RAD=Math.PI/180;
 
-export const constraintComponentIds=Object.freeze(['positionConstraint','rotationConstraint','scaleConstraint','lookAtConstraint','parentConstraint']);
+export const constraintComponentIds=Object.freeze(['positionConstraint','rotationConstraint','scaleConstraint','lookAtConstraint','aimConstraint','parentConstraint']);
 export const standardComponentIds=Object.freeze([...constraintComponentIds,'constantForce','constantForce2d','playableDirector']);
 
 // Source 0 = the player actor, like Game Creator's "Player" target.
@@ -19,6 +19,9 @@ export const defaultPositionConstraint=()=>({enabled:true,sourceId:0,weight:1,ma
 export const defaultRotationConstraint=()=>({enabled:true,sourceId:0,weight:1,maintainOffset:true,rotationOffset:0});
 export const defaultScaleConstraint=()=>({enabled:true,sourceId:0,weight:1,affectWidth:true,affectHeight:true,affectDepth:true});
 export const defaultLookAtConstraint=()=>({enabled:true,sourceId:0,weight:1,rotationOffset:0,maxDegreesPerSecond:0});
+// Unity Aim Constraint: a chosen local axis points at the source; rotation axes can be frozen.
+export const defaultAimConstraint=()=>({enabled:true,sourceId:0,weight:1,aimAxis:'forward',rotationOffset:0,affectYaw:true,affectPitch:true,maxDegreesPerSecond:0});
+export const aimAxisOptions=Object.freeze([['forward','Avant (Forward)'],['back','Arrière (Back)'],['right','Droite (Right)'],['left','Gauche (Left)']]);
 export const defaultParentConstraint=()=>({enabled:true,sourceId:0,weight:1,maintainOffset:true,offsetX:0,offsetY:0,offsetElevation:0,rotationOffset:0,affectPosition:true,affectRotation:true});
 export const defaultConstantForce=()=>({enabled:true,forceX:0,forceY:0,forceZ:0,relativeForward:0,relativeRight:0,ignoreMass:false});
 export const defaultConstantForce2d=()=>({enabled:true,forceX:0,forceY:0,relativeForward:0,relativeRight:0,ignoreMass:false});
@@ -29,6 +32,7 @@ export const standardComponentLabels=Object.freeze({
  rotationConstraint:{enabled:'Actif',sourceId:'Source · ID objet (0 = joueur)',weight:'Poids · 0 à 1',maintainOffset:'Conserver le décalage au démarrage',rotationOffset:'Décalage de rotation · degrés'},
  scaleConstraint:{enabled:'Actif',sourceId:'Source · ID objet (0 = joueur)',weight:'Poids · 0 à 1',affectWidth:'Contraindre la largeur',affectHeight:'Contraindre la hauteur',affectDepth:'Contraindre la profondeur (3D)'},
  lookAtConstraint:{enabled:'Actif',sourceId:'Cible · ID objet (0 = joueur)',weight:'Poids · 0 à 1',rotationOffset:'Décalage de rotation · degrés (-90 si le sprite regarde à droite)',maxDegreesPerSecond:'Vitesse max · degrés/s (0 = instantané)'},
+ aimConstraint:{enabled:'Actif',sourceId:'Cible · ID objet (0 = joueur)',weight:'Poids · 0 à 1',aimAxis:'Aim Vector · axe local pointé vers la cible',rotationOffset:'Décalage de rotation · degrés',affectYaw:'Rotation Axes · lacet (Y)',affectPitch:'Rotation Axes · tangage (X, 3D)',maxDegreesPerSecond:'Vitesse max · degrés/s (0 = instantané)'},
  parentConstraint:{enabled:'Actif',sourceId:'Parent · ID objet (0 = joueur)',weight:'Poids · 0 à 1',maintainOffset:'Conserver le décalage au démarrage',offsetX:'Décalage local X',offsetY:'Décalage local Y / Z au sol',offsetElevation:'Décalage hauteur · m (3D)',rotationOffset:'Décalage de rotation · degrés',affectPosition:'Suivre la position',affectRotation:'Suivre la rotation'},
  constantForce:{enabled:'Actif',forceX:'Force X · N',forceY:'Force Y (vers le haut) · N',forceZ:'Force Z · N',relativeForward:'Force relative avant · N',relativeRight:'Force relative droite · N',ignoreMass:'Accélération (ignorer la masse)'},
  constantForce2d:{enabled:'Actif',forceX:'Force X',forceY:'Force Y (vers le haut)',relativeForward:'Force relative avant',relativeRight:'Force relative droite',ignoreMass:'Accélération (ignorer la masse)'},
@@ -111,6 +115,27 @@ export function lookAtPose(o,c,source,{mode='3d'}={}){
   return {rotation:lerpAngle(n(o.rotation),yaw,weight),rotationX3d:lerpAngle(n(o.rotationX3d),pitch,weight)};
  }
  return {rotation:lerpAngle(n(o.rotation),Math.atan2(dx,-dy)/RAD+n(c?.rotationOffset),weight)};
+}
+const AIM_YAW={forward:0,right:-90,back:180,left:90};
+// Aim Constraint: unlike Look At, any horizontal local axis can be aimed, yaw
+// and pitch can be frozen separately, and 3D objects pitch toward the target
+// (rotationX3d). Objects face local -Z, so a positive pitch raises their
+// Forward axis; the 3D Camera faces +Z and pitches the other way.
+function aimConstraint(o,c,source,mode,dt){
+ const s=stateOf(o,'aimConstraint'),from=centerOf(o,mode),to=centerOf(source,mode),dx=to.x-from.x,dy=to.y-from.y,flat=Math.hypot(dx,dy);
+ if(s.rest==null){s.rest=n(o.rotation);s.restPitch=n(o.rotationX3d)}
+ const weight=clamp(c.weight,0,1),limit=Math.max(0,n(c.maxDegreesPerSecond));
+ const step=(current,goal)=>{const delta=wrapAngle(goal-current);return limit>0?current+Math.sign(delta)*Math.min(Math.abs(delta),limit*dt):goal};
+ const axis=Object.hasOwn(AIM_YAW,c.aimAxis)?c.aimAxis:'forward';
+ if(c.affectYaw!==false&&flat>=1e-6){
+  const facing=mode==='3d'&&o.sceneCamera3d?Math.atan2(-dx,dy)/RAD:Math.atan2(dx,-dy)/RAD;
+  o.rotation=step(n(o.rotation),lerpAngle(s.rest,facing+AIM_YAW[axis]+n(c.rotationOffset),weight));
+ }
+ if(mode==='3d'&&c.affectPitch!==false&&(axis==='forward'||axis==='back')){
+  const dz=(to.z-from.z)*64;if(flat<1e-6&&Math.abs(dz)<1e-6)return;
+  const pitch=Math.atan2(dz,flat)/RAD*(axis==='back'?-1:1)*(o.sceneCamera3d?-1:1);
+  o.rotationX3d=step(n(o.rotationX3d),lerpAngle(s.restPitch,pitch,weight));
+ }
 }
 function parentConstraint(o,c,source,mode){
  const s=stateOf(o,'parentConstraint'),src=centerOf(source,mode),self=centerOf(o,mode),srcRot=n(source.rotation);
@@ -240,6 +265,7 @@ export function updateStandardComponents(dt,ctx,{emitSignal=()=>{},vehicleOf=nul
    else if(id==='rotationConstraint')rotationConstraint(o,c,source);
    else if(id==='scaleConstraint')scaleConstraint(o,c,source,mode);
    else if(id==='lookAtConstraint')lookAtConstraint(o,c,source,mode,dt);
+   else if(id==='aimConstraint')aimConstraint(o,c,source,mode,dt);
    else parentConstraint(o,c,source,mode);
   }
  }

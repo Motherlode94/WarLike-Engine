@@ -6,6 +6,7 @@ import {unityDuplicateName} from './scene-graph-v2.js';
 import {workspace} from './workspaces.js';
 import {prefab3d} from '../assets/catalog-3d.js';
 import {defaultUiCanvas,defaultUiRect,defaultUiElement} from './ui-canvas-layout.js';
+import {defaultUiToggle,defaultUiSlider,defaultUiDropdown,defaultUiInputField,defaultUiScrollRect} from './ui-layout-components.js';
 import {defaultSceneCamera} from './scene-camera-3d.js';
 import {defaultSceneCamera2d} from './scene-camera-2d.js';
 import {defaultTilemap2d} from './tilemap-2d.js';
@@ -16,20 +17,23 @@ export const sceneCreateItems=[
  {group:'Essentiels',items:[['empty','GameObject vide'],['character','Personnage'],['main-camera','Main Camera'],['camera','Rig de caméra (pour joueur)']]},
  {group:'Objets 2D',items:[['camera-2d','Main Camera 2D'],['sprite-2d','Sprite / Rectangle'],['platform-2d','Plateforme solide'],['trigger-2d','Zone Trigger 2D'],['physics-2d','Corps physique 2D'],['tilemap-2d','Tilemap 2D']]},
  {group:'Objets 3D',items:[['cube','Cube'],['sphere','Sphère'],['cylinder','Cylindre'],['cone','Cône'],['plane','Plan / Sol'],['ramp','Rampe']]},
- {group:'Éclairage et audio',items:[['point-light','Point Light'],['spot-light','Spot Light'],['audio-source','Audio Source']]},
- {group:'Interface du jeu (uGUI)',items:[['canvas','Canvas'],['ui-panel','Panel'],['ui-text','Text'],['ui-button','Button']]},
+ {group:'Éclairage et audio',items:[['directional-light','Directional Light'],['point-light','Point Light'],['spot-light','Spot Light'],['audio-source','Audio Source']]},
+ {group:'Interface du jeu (uGUI)',items:[['canvas','Canvas'],['ui-panel','Panel'],['ui-text','Text'],['ui-button','Button'],['ui-toggle','Toggle'],['ui-slider','Slider'],['ui-dropdown','Dropdown'],['ui-input-field','Input Field'],['ui-scroll-view','Scroll View']]},
  {group:'Physique',items:[['rigidbody-cube','Cube + Rigidbody'],['trigger','Zone Trigger']]},
  {group:'Outils',items:[['blueprint','Ouvrir WarNode / Blueprint']]}
 ];
 // Default names for new objects, as Unity names them (existing objects untouched).
-const displayNames={plane:'Plane',cube:'Cube',sphere:'Sphere',cylinder:'Cylinder',cone:'Cone',ramp:'Ramp','ui-panel':'Panel','ui-text':'Text','ui-button':'Button',trigger:'Trigger'};
+const displayNames={plane:'Plane',cube:'Cube',sphere:'Sphere',cylinder:'Cylinder',cone:'Cone',ramp:'Ramp','ui-panel':'Panel','ui-text':'Text','ui-button':'Button','ui-toggle':'Toggle','ui-slider':'Slider','ui-dropdown':'Dropdown','ui-input-field':'InputField','ui-scroll-view':'Scroll View',trigger:'Trigger'};
+// uGUI controls created from GameObject > UI: one existing control component on a UI element.
+const uiControls={'ui-toggle':['uiToggle',defaultUiToggle,160,28],'ui-slider':['uiSlider',defaultUiSlider,160,24],'ui-dropdown':['uiDropdown',defaultUiDropdown,160,32],'ui-input-field':['uiInputField',defaultUiInputField,160,32],'ui-scroll-view':['uiScrollRect',defaultUiScrollRect,220,220]};
+export const uiControlCreateKinds=Object.freeze(Object.keys(uiControls));
 const primitiveIds={cube:'primitive-cube',sphere:'primitive-sphere',cylinder:'primitive-cylinder',cone:'primitive-cone',plane:'primitive-platform',ramp:'primitive-ramp'};
 // Unity creates new GameObjects at the Scene view pivot. The editor UI
 // registers how to read it (3D orbit target or 2D view centre); without a
 // provider (tests, exported games) the historical positions are kept.
 let creationPivot=null;
 export function setCreationPivot(provider){creationPivot=typeof provider==='function'?provider:null}
-const pivotKinds=new Set(['plane','empty','character','cube','sphere','cylinder','cone','ramp','rigidbody-cube','trigger','point-light','spot-light','audio-source','sprite-2d','platform-2d','trigger-2d','physics-2d','canvas','camera']);
+const pivotKinds=new Set(['plane','empty','character','cube','sphere','cylinder','cone','ramp','rigidbody-cube','trigger','point-light','spot-light','directional-light','audio-source','sprite-2d','platform-2d','trigger-2d','physics-2d','canvas','camera']);
 export function placeAtCreationPivot(o){
  let p=null;try{p=creationPivot?.()}catch{p=null}
  if(!p||!Number.isFinite(p.x)||!Number.isFinite(p.y)||!o)return false;
@@ -61,6 +65,8 @@ export function createSceneItem(kind,{openBlueprint=()=>{}}={}){
   if(kind==='main-camera'){Object.assign(o,{name:'Main Camera '+id,x:0,y:320,elevation3d:2,rotation:180,rotationX3d:0,visible:false,collision3d:false,sceneCamera3d:defaultSceneCamera()})}
   if(kind==='camera'){Object.assign(o,{name:'Camera Rig '+id,visible:false,collision3d:false,cameraRig:{mode:'thirdPerson',distance:5,height:.75,collision:true}})}
   if(kind==='point-light'||kind==='spot-light'){Object.assign(o,{name:kind==='spot-light'?'Spot Light':'Point Light',lightType:kind==='spot-light'?'spot':'point',lightEnabled:true,lightColor:'#ffcd8a',lightIntensity:3,lightRange:13,lightAngle:45,elevation3d:2.5})}
+  // Unity: a Directional Light is oriented by its Transform (existing lightDirectionMode).
+  if(kind==='directional-light'){Object.assign(o,{name:'Directional Light',lightType:'directional',lightDirectionMode:'transform',lightEnabled:true,lightColor:'#fff2c4',lightIntensity:1.25,elevation3d:3,rotation:35,rotationX3d:50,visible:false,collision3d:false})}
   if(kind==='audio-source'){Object.assign(o,{name:'Audio Source',visible:false,collision3d:false,audioEnabled:true,audioClip:'vehicle',audioGain:.55,audioRange:18,audioInterval:3,audioLoop:true,audioSpatial:true})}
   if(kind==='trigger'){Object.assign(o,{name:'Trigger '+id,collision3d:true,solid3d:false,collider3d:{shape:'box',isTrigger:true}})}
   if(kind==='canvas'){Object.assign(o,{name:'Canvas '+id,uiCanvas:defaultUiCanvas(),uiRect:defaultUiRect(),visible:false,collision3d:false})}
@@ -68,6 +74,13 @@ export function createSceneItem(kind,{openBlueprint=()=>{}}={}){
    const parent=state.entities.find(e=>state.selected.includes(e.id)&&e.uiCanvas)||state.entities.find(e=>e.uiCanvas);
    if(!parent){state.nextId--;return false;} // Explicit prerequisite, no fake unattached UI
    Object.assign(o,{name:displayNames[kind]+' '+id,parentId:parent.id,uiRect:defaultUiRect(),uiElement:{...defaultUiElement(),kind:kind.slice(3),text:kind==='ui-button'?'Button':kind==='ui-text'?'Text':'',color:kind==='ui-panel'?'#283e50':'#ffffff'},visible:false,collision3d:false});
+  }
+  if(uiControls[kind]){
+   const parent=state.entities.find(e=>state.selected.includes(e.id)&&e.uiCanvas)||state.entities.find(e=>e.uiCanvas);
+   if(!parent){state.nextId--;return false;} // Same prerequisite as Panel / Text / Button
+   const [key,defaults,width,height]=uiControls[kind],rect=defaultUiRect();
+   rect.sizeDelta=[width,height];
+   Object.assign(o,{name:displayNames[kind]+' '+id,parentId:parent.id,uiRect:rect,uiElement:{...defaultUiElement(),text:''},[key]:defaults(),visible:false,collision3d:false});
   }
  }
  if(kind==='rigidbody-cube'){

@@ -25,7 +25,7 @@ const nativeCategories=Object.freeze({
 const unityCategories=Object.freeze({
  Animation:['animatorGraph','spriteAnimation2d','splineAnimate'],
  Audio:['audio','audioListener','audioReverbZone','audioLowPassFilter','audioHighPassFilter','audioEchoFilter','audioDistortionFilter','audioReverbFilter','audioChorusFilter'],
- Constraints:['positionConstraint','rotationConstraint','scaleConstraint','lookAtConstraint','parentConstraint'],
+ Constraints:['positionConstraint','rotationConstraint','scaleConstraint','lookAtConstraint','aimConstraint','parentConstraint'],
  Playables:['playableDirector','timelineTrigger'],
  Effects:['fxEmitter','lineRenderer','trailRenderer','particleSystemForceField','lensFlare'],
  Event:['sequence','adventureInteractable','eventTrigger','physicsRaycaster'],
@@ -36,7 +36,7 @@ const unityCategories=Object.freeze({
  Mesh:[],
  Tilemap:['tilemap2d'],
  Navigation:['ai','navigationAgent','tacticalUnit','data-FollowActor','data-TacticalSquad','navMeshObstacle','navMeshSurface','navMeshLink','vehiclePursuit'],
- 'Physics 2D':['collider2d','rigidbody2d','joint2d','effector2d','constantForce2d','edgeCollider2d','polygonCollider2d','platformEffector2d','surfaceEffector2d','pointEffector2d','buoyancyEffector2d','fixedJoint2d','hingeJoint2d','sliderJoint2d','targetJoint2d','frictionJoint2d','relativeJoint2d','wheelJoint2d'],
+ 'Physics 2D':['collider2d','rigidbody2d','joint2d','effector2d','constantForce2d','edgeCollider2d','polygonCollider2d','platformEffector2d','surfaceEffector2d','pointEffector2d','buoyancyEffector2d','areaEffector2d','distanceJoint2d','springJoint2d','fixedJoint2d','hingeJoint2d','sliderJoint2d','targetJoint2d','frictionJoint2d','relativeJoint2d','wheelJoint2d'],
  Physics:['collider3d','rigidbody3d','joint3d','grab3d','constantForce','springJoint3d','characterJoint3d','configurableJoint3d','data-Rigidbody'],
  Rendering:['light','sceneCamera3d','camera2d','pixelPerfectCamera2d','environmentProbe3d','spriteRenderer2d','sortingGroup','spriteMask','lodGroup','billboard'],
  Miscellaneous:['windZone'],

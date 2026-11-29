@@ -1,3 +1,4 @@
+import '../core/safe-storage.js'; // first: storage refused by the browser must not stop the game
 import {initRuntimeProfilerUi} from './ui/profiler.js';
 import {state,notify} from '../core/state.js';
 import {restoreWorkspaces} from '../core/workspaces.js';

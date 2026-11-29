@@ -46,7 +46,9 @@ export function updateAi(entities,player,dt,{mode}={}){
   if(!activeBody3d(e)){ai.targetId=null;ai._candidateId=null;ai.memoryRemaining=0;ai.searchRemaining=0;ai.awareness=0;continue}
   ai.homeX??=e.x;ai.homeY??=e.y;
   ai.clock=n(ai.clock)+frame;
-  const rapier=mode!=='2d'&&collisionBackend3d()?.owns(e)===true;
+  // Gravity only for bodies that can touch the ground (characters have an
+  // implicit capsule; a mesh without collider would fall forever).
+  const rapier=mode!=='2d'&&collisionBackend3d()?.owns(e)===true&&(e.type==='character'||e.type==='player'||!!e.collider3d&&e.collider3d.enabled!==false&&e.collision3d!==false);
   const spatial=mode==='3d'||mode!=='2d'&&spatialActor3d(e);
   if(rapier)e._aiVerticalVelocity3d=n(e._aiVerticalVelocity3d)-Math.max(0,n(ai.gravity,15))*frame;
   // A Blueprint target is authoritative; a missing/dead target must never

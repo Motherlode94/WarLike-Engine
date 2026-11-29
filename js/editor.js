@@ -23,6 +23,8 @@ import {initClipboardControls} from './ui/clipboard-controls.js';
 import {isTypingTarget} from './core/editor-clipboard.js';
 import {initSimpleHub} from './ui/simple-hub.js';
 import {openComponentBrowser} from './ui/component-browser.js';
+import {initCinematicUi} from './runtime/ui/cinematic-ui.js';
+import {initTimelineWindow} from './ui/timeline-window.js';
 import {initGameFlowUi} from './ui/game-flow-ui.js';
 import {initStudioPolish} from './ui/studio-polish.js';
 import {horrorAudio,horrorAmbiences,setHorrorAmbience,unlockHorrorAudio,playHorrorCue} from './core/horror-audio.js';
@@ -455,7 +457,7 @@ if(horrorPanel&&!document.getElementById('warlikeHorrorAudioSettings')){
 document.getElementById('play')?.addEventListener('click',()=>{unlockHorrorAudio()},{capture:true});
 
 
-initGameFlowUi();
+initGameFlowUi();initCinematicUi();initTimelineWindow(document.getElementById('timelineDockContent'));
 initStudioPolish();
 // Bundled demo gallery retired: start in an editable clean scene.
 initAnnotationEditor();

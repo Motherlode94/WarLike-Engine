@@ -45,6 +45,10 @@ test('an idle AI loses support and falls under the shared Rapier controller',()=
  const enemy=box(1,0,0,32,96,32,{type:'character',elevation3d:2,ai:{...defaultAi(),patrolRadius:0,speed:0,detection:0}}),all=[enemy,ground()];
  run(all,()=>{for(let i=0;i<120;i++)updateAi(all,null,1/60);assert.ok(enemy.elevation3d<.05);assert.equal(enemy._aiVerticalVelocity3d,0)});
 });
+test('a library mesh with AI but no collider keeps its authored height (no endless fall)',()=>{
+ const guard=box(1,0,0,32,96,32,{type:'mesh3d',elevation3d:2,ai:{...defaultAi(),patrolRadius:0,speed:0,detection:0}}),all=[guard,ground()];
+ run(all,()=>{for(let i=0;i<120;i++)updateAi(all,null,1/60);assert.equal(guard.elevation3d,2)});
+});
 test('filtered collision sets preserve allied pass-through without bypassing scenery',()=>{
  const mover=box(1,0,0),ally=box(2,50,0),wall=box(3,140,-40,16,128,120),all=[mover,ally,wall,ground()];
  run(all,()=>{for(let i=0;i<40;i++)moveBody3d(mover,4,0,0,[mover,wall]);assert.ok(mover.x>75&&mover.x+mover.w<141)});

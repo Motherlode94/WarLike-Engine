@@ -22,6 +22,22 @@ export function resetDriving(){Object.assign(driving,{vehicleId:null,speed:0,ste
 export function currentVehicle(){return state.entities.find(o=>o.id===driving.vehicleId&&vehicle(o))||null}
 const solid=solidCollider2d;
 const overlapCircleRect=collisionCircleRect;
+// Blueprint / cinematic commands: seat the player in a vehicle, or step out,
+// with the same state as the E key (no transition delay, for cut scenes).
+export function seatPlayerInVehicle(player,car,{speed=0}={}){
+ if(!player||!car||!vehicle(car))return false;
+ Object.assign(driving,{vehicleId:car.id,speed:Number.isFinite(speed)?speed:0,steer:0,transition:null});
+ player._hiddenInVehicle=true;player._vehicleTransition=false;player.animation='drive';
+ player.x=car.x+(car.w-player.w)/2;player.y=car.y+(car.h-player.h)/2;recordEngineEvent('vehicle-enter',String(car.id));return true;
+}
+export function exitPlayerFromVehicle(player){
+ const car=currentVehicle();if(!player||!car)return false;
+ const c=center(car),a=(car.rotation||0)*Math.PI/180;
+ const candidates=[{x:c.x-Math.cos(a)*((car.w+player.w)*.6),y:c.y-Math.sin(a)*((car.w+player.w)*.6)},{x:c.x+Math.cos(a)*((car.w+player.w)*.6),y:c.y+Math.sin(a)*((car.w+player.w)*.6)},{x:c.x-Math.sin(a)*((car.h+player.h)*.6),y:c.y+Math.cos(a)*((car.h+player.h)*.6)}];
+ const exit=candidates.find(p=>!state.entities.some(o=>o!==player&&o!==car&&solid(o)&&overlapCircleRect(p.x,p.y,player.w*.4,colliderRect2d(o))))||candidates[0];
+ player.x=exit.x-player.w/2;player.y=exit.y-player.h/2;player._hiddenInVehicle=false;player._vehicleTransition=false;player.animation='idle';
+ recordEngineEvent('vehicle-exit',String(car.id));Object.assign(driving,{vehicleId:null,speed:0,steer:0,transition:null});return true;
+}
 export function updateVehicles(dt,player,keys=state.keys){
  driving.collisionFlash=Math.max(0,driving.collisionFlash-dt);
  const controlled=currentVehicle();

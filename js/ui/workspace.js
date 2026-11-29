@@ -61,6 +61,10 @@ const tileMapPanel=document.createElement('div');tileMapPanel.id='tileMapContent
 const tileSetPanel=document.createElement('div');tileSetPanel.id='tileSetContent';tileSetPanel.hidden=true;tileMapPanel.after(tileSetPanel);
 const animationTab=document.createElement('button');animationTab.type='button';animationTab.className='bottom-tab';animationTab.textContent='Animation';animationTab.id='animationDockTab';spriteTab.before(animationTab);
 const animationDock=document.createElement('div');animationDock.id='animationDockContent';animationDock.hidden=true;spritePanel.before(animationDock);
+// Timeline (Window › Sequencing › Timeline): content is rendered by timeline-window.js.
+const timelineTab=document.createElement('button');timelineTab.type='button';timelineTab.className='bottom-tab';timelineTab.textContent='Timeline';timelineTab.id='timelineDockTab';animationTab.after(timelineTab);
+const timelineDock=document.createElement('div');timelineDock.id='timelineDockContent';timelineDock.hidden=true;animationDock.after(timelineDock);
+timelineTab.onclick=()=>tab('timeline');
 let currentTab='project',selectedFrame=0,previousOwner=null;
 animationTab.onclick=()=>tab('animation');
 document.getElementById('openAnimationStudio')?.addEventListener('click',()=>tab('animation'));
@@ -125,7 +129,7 @@ function renderSpriteFrames(){
  command('Supprimer',(next,i,d)=>{if(next.length<=1)return false;next.splice(i,1);d.splice(i,1);selectedFrame=Math.min(i,next.length-1);return true;});
  image.src=owner.spriteDataUrl;right.append(toolbar,editFrames,frames);spritePanel.append(left,right);
 }
-function tab(which){if(currentTab==='animation'&&which!=='animation')closeAnimationStudio();currentTab=which;animationDock.hidden=which!=='animation';animationTab.classList.toggle('active',which==='animation');if(which==='animation')openAnimationStudio();project.hidden=which!=='project';consolePanel.hidden=which!=='console';spritePanel.hidden=which!=='spriteframes';tileMapPanel.hidden=which!=='tilemap';tileSetPanel.hidden=which!=='tileset';tileTabs.forEach((button,i)=>button.classList.toggle('active',which===(i===0?'tilemap':'tileset')));document.dispatchEvent(new CustomEvent('warlike:bottom-tab',{detail:{tab:which}}));$('#projectTab').classList.toggle('active',which==='project');$('#consoleTab').classList.toggle('active',which==='console');spriteTab.classList.toggle('active',which==='spriteframes');if(which==='spriteframes')renderSpriteFrames();}
+function tab(which){if(currentTab==='animation'&&which!=='animation')closeAnimationStudio();currentTab=which;animationDock.hidden=which!=='animation';timelineDock.hidden=which!=='timeline';timelineTab.classList.toggle('active',which==='timeline');animationTab.classList.toggle('active',which==='animation');if(which==='animation')openAnimationStudio();project.hidden=which!=='project';consolePanel.hidden=which!=='console';spritePanel.hidden=which!=='spriteframes';tileMapPanel.hidden=which!=='tilemap';tileSetPanel.hidden=which!=='tileset';tileTabs.forEach((button,i)=>button.classList.toggle('active',which===(i===0?'tilemap':'tileset')));document.dispatchEvent(new CustomEvent('warlike:bottom-tab',{detail:{tab:which}}));$('#projectTab').classList.toggle('active',which==='project');$('#consoleTab').classList.toggle('active',which==='console');spriteTab.classList.toggle('active',which==='spriteframes');if(which==='spriteframes')renderSpriteFrames();}
 spriteTab.onclick=()=>tab('spriteframes');
 document.addEventListener('warlike:change',renderSpriteFrames);
 $('#projectTab').onclick=()=>tab('project');$('#consoleTab').onclick=()=>tab('console');$('#consoleClear').onclick=()=>{lines=[];drawLogs()};

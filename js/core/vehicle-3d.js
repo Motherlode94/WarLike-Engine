@@ -33,6 +33,23 @@ const canExitAt=(entities,car,player,pose)=>{
  return !entities.some(o=>solid(o,car,player)&&intersects(
   {...player,elevation3d:pose.elevation3d},pose.x,pose.y,o));
 };
+// Blueprint / cinematic commands (no transition clip): seat the player as the
+// driver, or let them step out on a free side, exactly like the E key outcome.
+export function seatPlayerInVehicle3d(entities,player,car,{speed=0}={}){
+ if(!player||!car||!isDriveable3d(car)||!canDriveVehicle(car))return false;
+ vehicleComponents(car).seats.driverId=player.id;
+ Object.assign(driving3d,{vehicleId:car.id,speed:Number.isFinite(speed)?Math.max(0,speed):0,steer:0,transition:null});
+ placeGaiaDriverAtSeat(car,player);recordEngineEvent('vehicle-enter',car.name);
+ // Hand-over from a cinematic: put the follow camera behind the vehicle.
+ globalThis.document?.dispatchEvent(new CustomEvent('warlike:align-play-camera',{detail:{rotation:Number(car.rotation)||0}}));return true;
+}
+export function exitPlayerFromVehicle3d(entities,player){
+ const car=currentVehicle3d(entities);if(!player||!car)return false;
+ const free=gaiaSafeDriverExit(car,player,{canPlace:pose=>canExitAt(entities,car,player,pose)})||{x:car.x+(car.w||64)+8,y:car.y};
+ if(car.groundVehiclePhysics?.enabled)car.groundVehicleInput={throttle:0,steer:0,brake:0,handbrake:0};
+ player.x=free.x;player.y=free.y;player.elevation3d=car.elevation3d||0;player._hiddenInVehicle=false;player.animation='idle';
+ vehicleComponents(car).seats.driverId=null;recordEngineEvent('vehicle-exit',car.name);resetDriving3d();return true;
+}
 export function updateDriving3d(entities,player,keys,dt,{pressedKeys=new Set()}={}){
  const inputVehicle=currentVehicle3d(entities);
  const inputOwner=inputVehicle?.inputActions?inputVehicle:player;

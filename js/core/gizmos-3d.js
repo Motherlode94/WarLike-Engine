@@ -1,3 +1,4 @@
+import {timelinePreview} from './timeline-preview.js';
 import {updateAffineEditorPose3d,updateEditorEntityHierarchy3d,gizmoAxis3d,snap3d} from './scene-graph-v2.js';
 import {rotationQuaternion3d,quaternionEuler3d} from './collider-3d.js';
 import {gizmoScaledDimension3d,projectedAxisDrag3d,projectedAxisScale3d,projectedAxisRotation3d,alignSceneObjects3d,snapSelected3d} from './scene-editing-3d-tools.js';
@@ -401,7 +402,8 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
   terrainTools.style.display=terrainTools.hidden?'none':'flex';
   const showingCamera=!!selectedObject&&selectedObject.sceneCamera3d.showFrustum!==false;
   // Hide the preview before the early return when Play starts or selection changes.
-  preview.hidden=!selectedObject||selectedObject.sceneCamera3d.showPreview===false||state.playing||!view3d.enabled;
+  const previewCamera=(timelinePreview.cameraId&&state.entities.find(o=>o.id===timelinePreview.cameraId&&o.sceneCamera3d))||selectedObject;
+  preview.hidden=!previewCamera||previewCamera.sceneCamera3d.showPreview===false||state.playing||!view3d.enabled;
   // A global `canvas{display:block}` rule overrides the [hidden] attribute, so the
   // preview and the 3D-only option bar must also be hidden through inline display.
   // Otherwise they stay drawn over the 2D Scene view and over Play mode.
@@ -414,7 +416,8 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
   layer.setAttribute('viewBox','0 0 '+rect.width+' '+rect.height);
   const cam=getCamera(),p=project3d(selected,cam,rect.width,rect.height);if(!p){layer.style.display='none';return}
   // Scene-only framing aid. This uses actual 3D camera projection, not a second game renderer.
-  const selectedCam=state.entities.find(o=>state.selected.includes(o.id)&&o.sceneCamera3d);
+  // Timeline scrubbing shows the active Cinemachine shot, like Unity's Game view.
+  const selectedCam=(timelinePreview.cameraId&&state.entities.find(o=>o.id===timelinePreview.cameraId&&o.sceneCamera3d))||state.entities.find(o=>state.selected.includes(o.id)&&o.sceneCamera3d);
   preview.hidden=!selectedCam||selectedCam.sceneCamera3d.showPreview===false||state.playing||!view3d.enabled;
   preview.style.display=preview.hidden?'none':'block';
   if(!preview.hidden&&preview.dataset.liveRenderer!=='webgl'){

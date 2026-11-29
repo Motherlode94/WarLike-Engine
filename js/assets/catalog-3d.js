@@ -9,6 +9,7 @@ export const assets3d=[
  ['building-house','House','Buildings','#d19c7b','house'],['building-tower','Watchtower','Buildings','#a9a3a3','tower'],['building-hangar','Hangar','Buildings','#8f9ca9','hangar'],['building-garage','Garage','Buildings','#b79b8e','house'],['building-wall','Stone Wall','Buildings','#929ca1','wall'],['building-fence','Fence','Buildings','#a39071','fence'],['building-lamp','Street Lamp','Buildings','#e3c990','lamp'],
  ['vehicle-jeep','Jeep','Vehicles','#78a997','car'],['vehicle-sports','Sport Car','Vehicles','#d88772','car'],['vehicle-truck','Truck','Vehicles','#93a2b0','truck'],['vehicle-tank','Tank','Vehicles','#858e71','tank'],['vehicle-buggy','Buggy','Vehicles','#d9a961','car'],['vehicle-bike','Motorbike','Vehicles','#8bbbd2','bike'],
  ['vehicle-sedan','Sedan','Vehicles','#7897b7','car'],
+ ['aircraft-fighter','Fighter Jet','Vehicles','#7d8a96','airplane'],['aircraft-transport','Transport Plane','Vehicles','#9aa49a','airplane'],['aircraft-helicopter','Helicopter','Vehicles','#5f6e5a','helicopter'],['aircraft-gunship','Gunship Helicopter','Vehicles','#3f4a44','helicopter'],
  ['vehicle-police','Police Cruiser','Vehicles','#507eaa','car'],
  ['vehicle-ambulance','Ambulance','Vehicles','#e9ebe9','truck'],
  ['vehicle-firetruck','Fire Truck','Vehicles','#cf5651','truck'],
@@ -53,8 +54,11 @@ export const dimensions3d=a=>{
  if(shape==='wall'||shape==='fence')return {w:210,h:130,d:28};
  if(shape==='house'||shape==='hangar'||shape==='garage')return {w:210,h:150,d:165};
  if(shape==='tower'||shape==='lamp')return {w:65,h:225,d:65};
- if(shape==='car'||shape==='truck'||shape==='tank')return {w:185,h:82,d:110};
- if(shape==='bike')return {w:98,h:75,d:60};
+ // Length along Z: vehicles drive along Z at rotation 0 (new objects only).
+ if(shape==='car'||shape==='truck'||shape==='tank')return {w:110,h:82,d:185};
+ if(shape==='bike')return {w:60,h:75,d:98};
+ if(shape==='airplane')return {w:760,h:150,d:640};
+ if(shape==='helicopter')return {w:300,h:170,d:560};
  if(shape==='humanoid')return {w:48,h:100,d:40};
  if(shape==='glb')return kind.category==='Characters'?{w:80,h:135,d:80}:kind.category==='Vehicles'?{w:190,h:95,d:115}:{w:90,h:105,d:85};
  if(shape==='tree'||shape==='pine')return {w:120,h:225,d:120};

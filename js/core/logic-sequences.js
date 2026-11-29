@@ -22,6 +22,8 @@ import {resolveInputKeys} from './input-actions.js';
 import {gameSession,resetGameSession,openGameDialogue,chooseGameDialogue,gameIsRunning,setGamePhase,setObjective,advanceObjective,completeObjective,startTimer,tickGameSession,saveGameSlot,queueLoadGame,hasGameSlot,captureGameSave,queueCheckpointRestore,queueScene,applySessionChange} from './game-session.js';
 import {vehicleComponents,repairVehicle,refuelVehicle,setVehicleEngine,canDriveVehicle,setVehicleGear} from './vehicle-components.js';
 import {fireVehicleWeapon} from './vehicle-weapons-3d.js';
+import {currentVehicle,seatPlayerInVehicle,exitPlayerFromVehicle} from './vehicle.js';
+import {currentVehicle3d,seatPlayerInVehicle3d,exitPlayerFromVehicle3d} from './vehicle-3d.js';
 import {recordEngineEvent} from './engine-diagnostics.js';
 import {coerceVariable} from './blueprint-graph.js';
 import {horror,triggerHorrorJumpscare} from './horror-survival.js';
@@ -29,7 +31,7 @@ import {inventoryAdd,inventoryRemove,inventoryCount,equipItem,damage,setHealth,e
 import {healthOf,sameFaction,isHostileTo} from './ai-perception.js';
 import {updateEffectRenderers,resetEffectRenderers} from './effect-renderers.js';
 import {resetPhysics2dUnity} from './physics-2d-unity.js';
-import {updateStandardComponents,resetStandardComponents,playDirector,pauseDirector,stopDirector,directorState} from './unity-standard-components.js';
+import {updateStandardComponents,resetStandardComponents,playDirector,pauseDirector,stopDirector,directorState,skipDirector} from './unity-standard-components.js';
 import {applyImpulse3d} from './physics-3d.js';
 // WarLike Sequences — no-code event, branch, instruction and signal runtime.
 // Independent of the legacy 2D Visual Logic component; works in either workspace.
@@ -40,7 +42,7 @@ sequenceEvents.push("update","keyUp","becameVisible","becameInvisible","director
 export const sequenceConditions=['combatReady','combatAmmoAbove','combatManaAbove','dataBoolean','inventoryHasRoom','questItemAtLeast','survivalToolUsable','survivalToolDurabilityBelow','survivalMilestone','survivalPartyDefeated','survivalNeedBelow','survivalBuilt','survivalNightsAtLeast','animatorStateIs','heroEnergyAbove','heroPowerReady','heroFlightActive','rpgLevelAtLeast','heroReputationAtLeast','simulationPowered','simulationRescued','always','variable','localVariable','distanceLess','distanceGreater','objectEnabled','healthBelow','healthAbove','hasTag','playerInVehicle','playerOnFoot','randomChance','inventoryHas','inventoryMissing','tagMissing','speedAbove','speedBelow','distanceToPointLess','distanceToPointGreater','horrorThreatAbove','horrorFearAbove','gameTimeAbove','objectType','entityExists','aiStateIs','aiAwarenessAbove','aiCanSeeTarget','aiHasTarget','sameFaction','isHostile','weaponAmmoAbove','weaponReady','vehicleDriveable','vehicleFuelBelow','vehicleHealthBelow','vehicleHasDriver','objectiveActive','objectiveComplete','timerRunning','timerExpired','gamePhaseIs','saveExists'];
 // Game Creator–style conditions (Has Component, Is Player, Is Key Pressed, Compare Distance…).
 sequenceConditions.push('hasComponent','isVisible','isPlayer','keyHeld','distanceToObjectLess','distanceToObjectGreater','directorPlaying','aboveElevation');
-export const sequenceInstructions=['setAiBehavior','setAiRelation','setAiSpeed','followAiTarget','stopAi','combatMelee','combatFire','combatCast','combatReload','callFunction','returnFunction','consumeQuestItem','repairSurvivalTool','survivalInteract','craftSurvivalItem','consumeSurvivalItem','playAnimatorState','setAnimatorParameter','emitOwnedFx','castHeroPower','restoreHeroEnergy','giveExperience','upgradeHeroSkill','emitFx','repairSimulationNode','rtsOrder','message','setVariable','addVariable','setLocal','addLocal','wait','moveObject','teleportObject','setColor','enableObject','setHealth','addHealth','setAnimation','setBehavior','emitSignal','destroyObject','giveItem','removeItem','equipItem','consumeHealingItem','transferItem','damageObject','healObject','setTag','removeTag','setSpeed','addSpeed','setPosition','setRotation','setScale','setVisibility','setCollision','setObjective','completeObjective','setCheckpoint','setTeam','setScore','addScore','setFuel','addFuel','setHunger','addHunger','setThirst','addThirst','setStamina','addStamina','setFear','setThreat','setLight','setAudio','setVehicleState','setAiState','setAiFaction','setAiTarget','setAiDetection','setAiAttackRange','setAiPatrolPoint','setWeaponAmmo','addWeaponAmmo','reloadWeapon','setWeaponDamage','fireVehicleWeapon','repairVehicle','refuelVehicle','setVehicleEngine','setVehicleGear','setVehicleWeapon','clearAiTarget','setAiEnabled','setAiLineOfSight','setAiFieldOfView','setAiMemory','setAiSearchDuration','branch','addObjectiveProgress','startTimer','stopTimer','saveGame','loadGame','restoreCheckpoint','loadScene','winGame','loseGame','pauseGame','resumeGame','showDialogue','closeDialogue','spawnObject'];
+export const sequenceInstructions=['enterVehicle','exitVehicle','skipDirector','setAiBehavior','setAiRelation','setAiSpeed','followAiTarget','stopAi','combatMelee','combatFire','combatCast','combatReload','callFunction','returnFunction','consumeQuestItem','repairSurvivalTool','survivalInteract','craftSurvivalItem','consumeSurvivalItem','playAnimatorState','setAnimatorParameter','emitOwnedFx','castHeroPower','restoreHeroEnergy','giveExperience','upgradeHeroSkill','emitFx','repairSimulationNode','rtsOrder','message','setVariable','addVariable','setLocal','addLocal','wait','moveObject','teleportObject','setColor','enableObject','setHealth','addHealth','setAnimation','setBehavior','emitSignal','destroyObject','giveItem','removeItem','equipItem','consumeHealingItem','transferItem','damageObject','healObject','setTag','removeTag','setSpeed','addSpeed','setPosition','setRotation','setScale','setVisibility','setCollision','setObjective','completeObjective','setCheckpoint','setTeam','setScore','addScore','setFuel','addFuel','setHunger','addHunger','setThirst','addThirst','setStamina','addStamina','setFear','setThreat','setLight','setAudio','setVehicleState','setAiState','setAiFaction','setAiTarget','setAiDetection','setAiAttackRange','setAiPatrolPoint','setWeaponAmmo','addWeaponAmmo','reloadWeapon','setWeaponDamage','fireVehicleWeapon','repairVehicle','refuelVehicle','setVehicleEngine','setVehicleGear','setVehicleWeapon','clearAiTarget','setAiEnabled','setAiLineOfSight','setAiFieldOfView','setAiMemory','setAiSearchDuration','branch','addObjectiveProgress','startTimer','stopTimer','saveGame','loadGame','restoreCheckpoint','loadScene','winGame','loseGame','pauseGame','resumeGame','showDialogue','closeDialogue','spawnObject'];
 // Game Creator–style instructions (Transform, Physics, Debug, Flow) and Timeline control.
 sequenceInstructions.push('playVideo','pauseVideo','stopVideo','lookAtObject','rotateBy','translateBy','toggleVisibility','toggleActive','addForce','setVelocity','debugLog','waitRandom','restartSequence','stopSequence','playDirector','pauseDirector','stopDirector');
 export const newSequence=()=>({enabled:true,event:'interact',key:'e',radius:96,interval:2,signal:'',once:false,conditions:[],instructions:[{type:'message',value:'Bienvenue !'}]});
@@ -76,6 +78,10 @@ function traceAction(job,action,status='ok',message=''){
  if(rt.trace.length>160)rt.trace.shift();
  if(status==='error'){rt.errors.push(rt.trace.at(-1));if(rt.errors.length>40)rt.errors.shift();gameSession.notice=message;gameSession.revision++}
 }
+// Vehicle commands act on the player, even when a Timeline signal (whose actor
+// is the Director) started the sequence.
+const isPlayerActor=o=>!!o&&(o.type==='player'||o.playable3d===true||!!o.controller3d||!!o.controller2d);
+function drivingActor(ctx){return isPlayerActor(ctx.player)?ctx.player:(ctx.entities||[]).find(o=>isPlayerActor(o)&&o.enabled!==false)||null}
 export function resolveSequenceTarget(step,owner,ctx){
  if(step.targetRef){try{return resolveObjectReference(step.targetRef,ctx)}catch{return null}}
  if(step.targetRole==='player')return ctx.player||null;
@@ -339,6 +345,9 @@ function execute(job,ctx,actionsLeft){
  case 'restartSequence':if(!Array.isArray(job.origin))throw Error('Redémarrage indisponible pour cette séquence');job.steps=structuredClone(job.origin);job.index=0;job.frames=[];job.wait=0;return count;
  case 'stopSequence':job.steps=[];job.index=0;job.frames=[];return count;
  case 'playVideo':case 'pauseVideo':case 'stopVideo':if(!targetObject.videoPlayer)throw Error('Video Player requis sur la cible');targetObject._videoCommand=a.type==='playVideo'?'play':a.type==='pauseVideo'?'pause':'stop';break;
+ case 'enterVehicle':{const driver=drivingActor(ctx),car=ctx.entities.find(o=>o.id===Math.trunc(number(val))),three=ctx.mode==='3d'||car?.type==='mesh3d';if(!driver||!(three?seatPlayerInVehicle3d(ctx.entities,driver,car,{speed:number(a.speed)}):seatPlayerInVehicle(driver,car,{speed:number(a.speed)*64})))throw Error('Véhicule conduisible requis (ID '+val+')');break}
+ case 'exitVehicle':{const driver=drivingActor(ctx);if(driver&&!exitPlayerFromVehicle3d(ctx.entities,driver))exitPlayerFromVehicle(driver);break}
+ case 'skipDirector':if(!skipDirector(targetObject,emitSequenceSignal))break;break;
  case 'playDirector':if(!playDirector(targetObject,{restart:val===true||String(val)==='true'}))throw Error('Playable Director requis sur la cible');break;
  case 'pauseDirector':if(!pauseDirector(targetObject))throw Error('Playable Director requis sur la cible');break;
  case 'stopDirector':if(!stopDirector(targetObject))throw Error('Playable Director requis sur la cible');break;
@@ -373,7 +382,7 @@ export function updateSequences(dt,ctx){
  for(const signal of tickGameSession(dt))emitSequenceSignal(signal);
  // Unity standard components (Constraints, Constant Force, Playable Director)
  // run before triggers so Timeline signals are observed in the same frame.
- updateStandardComponents(dt,ctx,{emitSignal:emitSequenceSignal});
+ updateStandardComponents(dt,ctx,{emitSignal:emitSequenceSignal,vehicleOf:player=>{const car=currentVehicle3d(ctx.entities||[])||currentVehicle();return car&&player?._hiddenInVehicle?car:null}});
  updateEffectRenderers(dt,ctx);
  // Shared race clock for racing Blueprints; advances only while a race is active.
  if(number(rt.globals.raceStarted)===1&&number(rt.globals.raceFinished)!==1)rt.globals.raceElapsed=Math.round((number(rt.globals.raceElapsed)+dt)*1000)/1000;

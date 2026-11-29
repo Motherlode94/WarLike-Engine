@@ -101,16 +101,16 @@ export function createWarlikeOneTrailerScene(){
  for(const [i,p] of [[0,[121,262]],[1,[142,250]]])prop(MD.tire,'Débris '+(i+1),p,{w:.9*M,h:.9*M,d:.9*M});
 
  // ---- Aircraft -------------------------------------------------------------
- const aircraft=(objId,asset,name,points,{speed,elevation,loop='loop',bank=30,start='',onAwake=true,complete='',smooth=true})=>{
+ const aircraft=(objId,asset,name,points,{speed,elevation,loop='loop',bank=30,start='',onAwake=true,complete='',smooth=true,acceleration=0})=>{
   const o=prefab3d(asset,objId);Object.assign(o,{name,collision3d:false,solid3d:false});delete o.collider3d;
   at(o,[points[0][0],points[0][1]],points[0][2]??elevation);
-  o.splineAnimate={enabled:true,points:path(points.map(p=>[p[0],p[1],p[2]??elevation])),speed,loopMode:loop,alignToPath:true,bank,playOnAwake:onAwake,startSignal:start,completeSignal:complete,smooth};
+  o.splineAnimate={enabled:true,points:path(points.map(p=>[p[0],p[1],p[2]??elevation])),speed,loopMode:loop,alignToPath:true,bank,playOnAwake:onAwake,startSignal:start,completeSignal:complete,smooth,acceleration};
   return add(o);
  };
  // Gunship escorting the chase at low altitude, then patrolling over the map.
  aircraft(I.gunship,'aircraft-gunship','Hélicoptère d’assaut · Viper',[[20,420,26],[48,330,24],[96,262,22],[150,236,24],[210,215,30],[250,150,34],[200,90,40],[110,120,38],[60,240,32],[20,360,28]],{speed:22,bank:25,loop:'loop',onAwake:false,start:'chase:start'});
  // Transport helicopter that lands on the base helipad during the arrival cinematic.
- aircraft(I.transport,'aircraft-helicopter','Hélicoptère de transport · Atlas',[[384,-2,42],[356,28,20],[PAD[0],PAD[1],7],[PAD[0],PAD[1],.3]],{speed:15,bank:12,loop:'once',onAwake:false,start:'arrival:start',smooth:false});
+ aircraft(I.transport,'aircraft-helicopter','Hélicoptère de transport · Atlas',[[384,-2,42],[356,28,20],[PAD[0],PAD[1],7],[PAD[0],PAD[1],.3]],{speed:17,bank:12,loop:'once',onAwake:false,start:'arrival:start',smooth:false,acceleration:12});
  // Fighters on a wide patrol, and a low pass over the base in the second cinematic.
  aircraft(I.fighterA,'aircraft-fighter','Chasseur · Falcon 1',[[-60,420,140],[200,470,150],[460,300,150],[420,-40,140],[120,-60,135],[-80,140,140]],{speed:70,bank:45});
  aircraft(I.fighterB,'aircraft-fighter','Chasseur · Falcon 2',[[-40,440,150],[220,490,160],[480,310,160],[440,-30,150],[130,-80,145],[-60,150,150]],{speed:70,bank:45});
@@ -195,7 +195,7 @@ export function createWarlikeOneTrailerScene(){
   playableDirector:{enabled:true,playOnAwake:true,duration:12.8,speed:1,wrapMode:'hold',
    signals:'0:chase:start ; 0.6:chase:title ; 4.2:chase:radio ; 8.6:chase:viper ; 12.8:chase:end',
    cameras:'0-3.6:'+I.camRoadside+' ; 3.6-8.2:'+I.camHeli+' ; 8.2-12.8:'+I.camChase,
-   activation:'',letterbox:true,lockInput:true,skippable:true},
+   activation:'',letterbox:true,lockInput:true,skippable:true,fadeIn:1.4,fadeOut:0},
   sequences:[
    signalSequence('chase:start',[{type:'enterVehicle',value:I.heroCar,speed:0}]),
    signalSequence('chase:title',[{type:'message',value:'WARLIKE ONE'}]),
@@ -225,7 +225,7 @@ export function createWarlikeOneTrailerScene(){
  prop('primitive-cube','Porte WARLIKE ONE',WARLIKE_ONE_GATE,{w:4*M,h:5*M,d:.6*M,rotation:90,color:'#7a4dff',solid:false,objId:I.gate}).materialMetallic=.2;
  add({id:I.gateLight,name:'Porte WARLIKE ONE · lumière',type:'object',w:20,h:20,depth3d:20,x:(WARLIKE_ONE_GATE[0]-1.5)*M,y:WARLIKE_ONE_GATE[1]*M,elevation3d:3,visible:false,collision3d:false,color:'#a98bff',lightType:'point',lightEnabled:true,lightColor:'#a98bff',lightIntensity:3,lightRange:14});
  add({id:I.directorGate,name:'Timeline · WARLIKE ONE · La porte',type:'object',x:WARLIKE_ONE_GATE[0]*M,y:WARLIKE_ONE_GATE[1]*M,w:32,h:32,depth3d:32,elevation3d:0,visible:false,collision3d:false,color:'#c7a46b',
-  playableDirector:{enabled:true,playOnAwake:false,duration:2.6,speed:1,wrapMode:'hold',signals:'0:gate:open ; 2.6:gate:enter',cameras:'',activation:'',letterbox:true,lockInput:true,skippable:false},
+  playableDirector:{enabled:true,playOnAwake:false,duration:2.6,speed:1,wrapMode:'hold',signals:'0:gate:open ; 2.6:gate:enter',cameras:'',activation:'',letterbox:true,lockInput:true,skippable:false,fadeIn:0,fadeOut:1.1},
   sequences:[
    signalSequence('gate:open',[{type:'completeObjective',key:'base'},{type:'message',value:'WARLIKE ONE'}]),
    signalSequence('gate:enter',[{type:'loadScene',value:WARLIKE_ONE_SCENE_ID}])

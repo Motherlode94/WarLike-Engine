@@ -14,8 +14,8 @@ Carte ouverte de 500 × 500 m : route, désert, forêts et rochers, deux chasseu
 ## Composants du moteur utilisés (réutilisables dans tout projet)
 | Composant | Rôle |
 |---|---|
-| **Playable Director** | Signaux, **piste caméra** (Cinemachine Track : « début-fin:ID caméra »), options **Cinématique** : bandes noires, blocage des commandes, passable |
-| **Spline Animate** (Animation) | Déplace un objet sur un chemin « x,z[,hauteur] ; … » en mètres : voitures, avions, hélicoptères, caméras sur rail ; démarrage au signal, signal d'arrivée, inclinaison en virage |
+| **Playable Director** | Signaux, **piste caméra** (Cinemachine Track : « début-fin:ID caméra »), options **Cinématique** : bandes noires, blocage des commandes, passable (Espace, Entrée, bouton à l'écran, A ou Start à la manette), **fondu d'ouverture** depuis le noir et **fondu de fermeture** au noir (en secondes, 0 = aucun) |
+| **Spline Animate** (Animation) | Déplace un objet sur un chemin « x,z[,hauteur] ; … » en mètres : voitures, avions, hélicoptères, caméras sur rail ; démarrage au signal, signal d'arrivée, inclinaison en virage, **accélération et freinage** optionnels (m/s² ; l'objet démarre à l'arrêt et s'arrête sur le dernier point, 0 = vitesse constante comme avant) |
 | **Timeline Trigger** (Playables) | Lance un Director quand le joueur (à pied ou au volant) entre dans la zone |
 | **Vehicle Pursuit** (Navigation) | IA de poursuite cinématique : prend en chasse le joueur ou son véhicule, freine à la distance de poursuite, contourne les obstacles, altitude optionnelle (hélicoptères) ; démarrage / abandon sur signal, signal au contact |
 | **Look At Constraint** | Vise la cible (une caméra 3D vise en lacet et tangage) |
@@ -44,3 +44,11 @@ Bibliothèque intégrée (GLB) : SWAT et soldats Quaternius, voitures, cônes, d
 - Les commandes du joueur, le HUD et le menu du jeu sont neutralisés pendant une cinématique.
 - Après un changement de scène en Play, la caméra 3D suit à nouveau le joueur de la nouvelle scène (elle restait sur l'ancienne cible).
 - Le transport en atterrissage piquait du nez (dépassement de la courbe) : tangage limité à ±15°, segments verticaux gardent le cap.
+
+## Avertissements dans l'Inspector
+Sous le nom de l'objet, avant Play, sans bloquer le lancement :
+- **Playable Director** : piste mal écrite, plan caméra qui cite un objet absent ou qui n'est pas une Camera, plan ou signal placé après la fin de la Timeline, « passable » sans bandes noires ni blocage des commandes, fondus plus longs que la Timeline ou ignorés parce qu'elle boucle ;
+- **Spline Animate** : points, vitesse ou accélération invalides ;
+- **Timeline Trigger** : ID de Director absent, objet supprimé ou sans Playable Director.
+
+Dans le trailer : la poursuite s'ouvre sur un fondu depuis le noir (1,4 s), la porte se ferme sur un fondu au noir (1,1 s) avant le chargement de WARLIKE ONE, et le transport Atlas freine avant de se poser.

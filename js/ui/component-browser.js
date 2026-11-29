@@ -8,6 +8,7 @@ import {inspectBlueprintGame} from '../core/blueprint-validation.js';
 import {inspectRuntimeCompatibility} from '../core/runtime-capabilities.js';
 import {gameProject} from '../core/game-project.js';
 import {groundHint,referenceHints,createGroundUnder} from '../core/ground-hint.js';
+import {cinematicHints} from '../core/cinematic-hints.js';
 const make=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text)el.textContent=text;return el};
 // The Add Component picker lists every component supported by the current
 // project mode. Existing entities and unknown legacy component data are untouched.
@@ -260,7 +261,7 @@ export function finishInspector(root,owner,templates,nativeCatalog,renderNative,
    const hint=groundHint(owner,state.entities,workspace.mode);if(hint)issues.push({severity:'warning',message:hint,entityId:owner.id,fix:{label:'Ajouter un sol sous l’objet',run:async()=>{
      const ground=await createGroundUnder(owner,workspace.mode,state.nextId++);
      state.entities.push(ground);state.selected=[owner.id];record('Ajouter un sol sous '+owner.name);notify();}}});
-   const names=Object.fromEntries(componentChoices(workspace.mode).map(d=>[d.id,d.name]));for(const message of referenceHints(owner,state.entities,names))issues.push({severity:'warning',message,entityId:owner.id});
+   const names=Object.fromEntries(componentChoices(workspace.mode).map(d=>[d.id,d.name]));for(const message of [...referenceHints(owner,state.entities,names),...cinematicHints(owner,state.entities)])issues.push({severity:'warning',message,entityId:owner.id});
    if(!issues.length)return;const box=make('div','inspector-object-issues');box.setAttribute('role','status');
    for(const issue of issues.slice(0,4)){const line=make('p',issue.severity==='error'?'issue-error':'issue-warning',(issue.severity==='error'?'⚠ Play bloqué : ':'⚠ ')+issue.message);if(issue.fix){const fix=make('button','issue-fix',issue.fix.label);fix.type='button';fix.disabled=state.playing;fix.onclick=()=>issue.fix.run();line.append(' ',fix)}box.append(line)}
    header.append(box)},0);

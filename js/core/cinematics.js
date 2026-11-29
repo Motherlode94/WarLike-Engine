@@ -11,12 +11,12 @@ const DEG=180/Math.PI;
 // Nose-up for a -Z-forward object is a positive X rotation (checked in the renderer).
 const PITCH_SIGN=1;
 
-export const defaultSplineAnimate=()=>({enabled:true,points:'0,0 ; 10,0 ; 10,10',speed:8,loopMode:'once',alignToPath:true,bank:0,playOnAwake:true,startSignal:'',completeSignal:'',smooth:true,startAtNearest:false,yieldDistance:0,yieldSignal:''});
+export const defaultSplineAnimate=()=>({enabled:true,points:'0,0 ; 10,0 ; 10,10',speed:8,loopMode:'once',alignToPath:true,bank:0,playOnAwake:true,startSignal:'',completeSignal:'',smooth:true,startAtNearest:false,yieldDistance:0,yieldSignal:'',acceleration:0});
 export const defaultTimelineTrigger=()=>({enabled:true,directorId:0,radius:6,target:'playerOrVehicle',once:true,signal:''});
 export const defaultVehiclePursuit=()=>({enabled:true,targetId:0,startSignal:'',stopSignal:'',maxSpeed:18,acceleration:9,turnRate:110,followDistance:6,altitude:0,avoidObstacles:true,contactDistance:3,contactSignal:''});
 
 export const cinematicComponentLabels=Object.freeze({
- splineAnimate:{enabled:'Actif',points:'Points · « x,z[,hauteur] ; … » en mètres',speed:'Vitesse · m/s',loopMode:'Fin : once, loop ou pingPong',alignToPath:'Orienter selon le chemin',bank:'Inclinaison en virage · degrés (avions)',playOnAwake:'Lecture au démarrage (Play On Awake)',startSignal:'Démarrer au signal (vide = au démarrage)',completeSignal:'Signal envoyé à l’arrivée',smooth:'Courbe lissée (Catmull-Rom)',startAtNearest:'Démarrer au point du chemin le plus proche de l’objet',yieldDistance:'Céder le passage · distance de freinage en m (0 = jamais)',yieldSignal:'Signal envoyé en freinant devant le joueur (klaxon)'},
+ splineAnimate:{enabled:'Actif',points:'Points · « x,z[,hauteur] ; … » en mètres',speed:'Vitesse · m/s',loopMode:'Fin : once, loop ou pingPong',alignToPath:'Orienter selon le chemin',bank:'Inclinaison en virage · degrés (avions)',playOnAwake:'Lecture au démarrage (Play On Awake)',startSignal:'Démarrer au signal (vide = au démarrage)',completeSignal:'Signal envoyé à l’arrivée',smooth:'Courbe lissée (Catmull-Rom)',startAtNearest:'Démarrer au point du chemin le plus proche de l’objet',yieldDistance:'Céder le passage · distance de freinage en m (0 = jamais)',yieldSignal:'Signal envoyé en freinant devant le joueur (klaxon)',acceleration:'Accélération et freinage · m/s² (0 = vitesse constante)'},
  timelineTrigger:{enabled:'Actif',directorId:'Playable Director · ID objet',radius:'Rayon · m',target:'Déclencheur : player, vehicle ou playerOrVehicle',once:'Une seule fois',signal:'Signal envoyé à l’entrée'},
  vehiclePursuit:{enabled:'Actif',targetId:'Cible · ID objet (0 = joueur ou son véhicule)',startSignal:'Démarrer au signal (vide = au démarrage)',stopSignal:'Abandonner au signal',maxSpeed:'Vitesse max · m/s',acceleration:'Accélération · m/s²',turnRate:'Braquage · degrés/s',followDistance:'Distance de poursuite · m',altitude:'Altitude au-dessus de la cible · m (0 = au sol)',avoidObstacles:'Contourner les obstacles',contactDistance:'Distance de contact · m',contactSignal:'Signal envoyé au contact'}
 });
@@ -38,6 +38,7 @@ export function inspectSplineAnimate(config){
  if(parseSplinePoints(config?.points).length<2)errors.push('Au moins deux points.');
  if(!(n(config?.speed)>0))errors.push('Vitesse strictement positive requise.');
  if(config?.yieldDistance!=null&&!(n(config.yieldDistance,-1)>=0&&n(config.yieldDistance)<=100))errors.push('Céder le passage : distance de 0 à 100 m.');
+ if(config?.acceleration!=null&&!(n(config.acceleration,-1)>=0&&n(config.acceleration)<=200))errors.push('Accélération : de 0 à 200 m/s².');
  if(!['once','loop','pingPong'].includes(config?.loopMode))errors.push('Fin : once, loop ou pingPong.');
  return errors;
 }
@@ -80,10 +81,38 @@ export function entityPivot3d(o){
 // clockwise, like the arcade and Rapier drivers: Y = atan2(dx, -dz).
 export function headingFromDirection(dx,dz,{camera=false}={}){return camera?Math.atan2(-dx,dz)*DEG:Math.atan2(dx,-dz)*DEG}
 
+// Acceleration (optional): the object pulls away from rest and, on a one-shot
+// path, brakes to stop at the last point. Shared by Play and the Timeline preview.
+export function rampSpeed(config,current,distance,total,dt){
+ const cruise=Math.max(0,n(config?.speed,8)),accel=Math.max(0,n(config?.acceleration));
+ if(!(accel>0))return cruise;
+ let v=Math.min(cruise,Math.max(0,n(current))+accel*Math.max(0,dt));
+ if(config.loopMode==='once')v=Math.min(v,Math.sqrt(2*accel*Math.max(0,total-distance))+Math.min(cruise,.25));
+ return v;
+}
+const RAMP_STEP=1/60,RAMP_MAX_TIME=600;
+// Distance travelled after `time` seconds of playback (no yielding).
+export function splineDistanceAtTime(config,time,total=splinePathLength(config)){
+ const cruise=Math.max(0,n(config?.speed,8)),accel=Math.max(0,n(config?.acceleration)),t=Math.max(0,n(time));
+ if(!(accel>0))return config?.loopMode==='once'?Math.min(total,cruise*t):cruise*t;
+ if(config.loopMode!=='once'){const tr=cruise/accel;return t<tr?.5*accel*t*t:.5*accel*tr*tr+cruise*(t-tr)}
+ let d=0,v=0;
+ for(let clock=0;clock<Math.min(t,RAMP_MAX_TIME)&&d<total;clock+=RAMP_STEP){const dt=Math.min(RAMP_STEP,t-clock);v=rampSpeed(config,v,d,total,dt);d+=v*dt}
+ return Math.min(total,d);
+}
+// Seconds a one-shot path takes from its first to its last point.
+export function splineTravelTime(config,total=splinePathLength(config)){
+ const cruise=Math.max(1e-3,n(config?.speed,8)),accel=Math.max(0,n(config?.acceleration));
+ if(!(accel>0))return total/cruise;
+ let d=0,v=0,clock=0;
+ while(d<total&&clock<RAMP_MAX_TIME){v=rampSpeed(config,v,d,total,RAMP_STEP);d+=v*RAMP_STEP;clock+=RAMP_STEP}
+ return clock;
+}
+
 let runtime=new WeakMap();
 const stateFor=o=>{let s=runtime.get(o);if(!s){s={};runtime.set(o,s)}return s};
-export const cinematic={active:false,letterbox:false,lockInput:false,skippable:false,directorId:0,title:''};
-export function resetCinematics(){runtime=new WeakMap();Object.assign(cinematic,{active:false,letterbox:false,lockInput:false,skippable:false,directorId:0,title:''})}
+export const cinematic={active:false,letterbox:false,lockInput:false,skippable:false,directorId:0,title:'',fade:0};
+export function resetCinematics(){runtime=new WeakMap();Object.assign(cinematic,{active:false,letterbox:false,lockInput:false,skippable:false,directorId:0,title:'',fade:0})}
 export const splineState=o=>runtime.get(o)||null;
 
 // Distance along the path of the point closest to a position (metres).
@@ -127,6 +156,7 @@ function updateSpline(o,c,dt,signals,emit,ctx){
  if(!s.playing){if(!s.placed){s.placed=true;place(o,c,s,0)}return}
  // Yield: brake hard, pull away gently (traffic that lets the player cross).
  let speed=Math.max(0,n(c.speed,8));
+ if(n(c.acceleration)>0){s.ramp=rampSpeed(c,s.ramp,s.distance,s.path.total,dt);speed=s.ramp}
  if(n(c.yieldDistance)>0){
   const blocked=yieldBlock(o,c,s,ctx),target=blocked?0:speed;
   s.speed=n(s.speed,speed);s.speed+=(target-s.speed)*Math.min(1,dt*(target<s.speed?6:1.2));if(s.speed<.02&&blocked)s.speed=0;speed=s.speed;
@@ -271,6 +301,18 @@ export function parseCameraTrack(text){
  }).filter(Boolean);
 }
 
+// Fade from black at the start and to black at the end of a Director
+// (0 = picture, 1 = black). A looping Director never fades.
+export function directorFade(config,time){
+ if(!config||config.wrapMode==='loop')return 0;
+ const duration=Math.max(.01,n(config.duration,5)),t=clamp(time,0,duration);
+ const fadeIn=clamp(config.fadeIn,0,duration),fadeOut=clamp(config.fadeOut,0,duration);
+ let fade=0;
+ if(fadeIn>0&&t<fadeIn)fade=1-t/fadeIn;
+ if(fadeOut>0&&t>duration-fadeOut)fade=Math.max(fade,(t-(duration-fadeOut))/fadeOut);
+ return clamp(fade,0,1);
+}
+
 /**
  * One pass per gameplay frame, after Playable Directors.
  * directors: [{entity,state}] for every Director with a playableDirector.
@@ -286,9 +328,10 @@ export function updateCinematics(dt,ctx,{emit=()=>{},directors=[],playDirector,v
  }
  // Camera shots and cinematic presentation from the Directors currently playing.
  for(const o of entities)if(o?._timelineShot)o._timelineShot=false;
- Object.assign(cinematic,{active:false,letterbox:false,lockInput:false,skippable:false,directorId:0,title:''});
+ Object.assign(cinematic,{active:false,letterbox:false,lockInput:false,skippable:false,directorId:0,title:'',fade:0});
  for(const {entity,state} of directors){
   const c=entity.playableDirector;if(!c||c.enabled===false||!state?.playing)continue;
+  cinematic.fade=Math.max(cinematic.fade,directorFade(c,state.time));
   for(const clip of parseCameraTrack(c.cameras)){
    if(state.time>=clip.start&&state.time<=clip.end){const camera=entities.find(e=>e.id===clip.id);if(camera?.sceneCamera3d)camera._timelineShot=true}
   }

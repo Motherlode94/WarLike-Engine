@@ -5,7 +5,7 @@
 // restores them on stop; it joins the Animation preview registry so autosave
 // pauses and Play / Save / scene changes always restore the authored scene.
 import {parseDirectorSignals,parseDirectorActivation,lookAtPose,constraintSource} from './unity-standard-components.js';
-import {parseCameraTrack,poseSplineAt,splinePathLength} from './cinematics.js';
+import {parseCameraTrack,poseSplineAt,splinePathLength,splineDistanceAtTime,splineTravelTime} from './cinematics.js';
 import {registerEditorPreview,unregisterEditorPreview} from './animation-clips.js';
 
 const n=(value,fallback=0)=>Number.isFinite(Number(value))?Number(value):fallback;
@@ -31,7 +31,7 @@ export function signalTimeline(director,entities=[]){
    const start=signal?times.get(signal):(sa.playOnAwake!==false?0:undefined);
    if(start==null)continue;
    const length=splinePathLength(sa),speed=Math.max(1e-3,n(sa.speed,8));
-   const end=sa.loopMode==='once'?start+length/speed:Infinity;
+   const end=sa.loopMode==='once'?start+splineTravelTime(sa,length):Infinity;
    splines.push({id:o.id,name:String(o.name||('#'+o.id)),start,end,signal,length,speed});changed=true;
    const done=String(sa.completeSignal||'').trim();
    if(done&&Number.isFinite(end)&&!times.has(done))times.set(done,end);
@@ -74,7 +74,7 @@ export class TimelinePreview{
   // Paths bound to the Director's signals.
   for(const s of splines){
    const o=entities.find(e=>e.id===s.id);if(!o)continue;this.save(o);
-   poseSplineAt(o,o.splineAnimate,Math.max(0,time-s.start)*s.speed);
+   poseSplineAt(o,o.splineAnimate,splineDistanceAtTime(o.splineAnimate,Math.max(0,time-s.start),s.length));
   }
   // Activation track: an object is shown only inside its clips.
   const activation=parseDirectorActivation(c.activation);

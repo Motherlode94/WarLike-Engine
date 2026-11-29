@@ -8880,6 +8880,7 @@
     "js/core/chambre-07-scene.js",
     "js/core/character-facing.js",
     "js/core/character-select.js",
+    "js/core/cinematic-hints.js",
     "js/core/cinematics.js",
     "js/core/clean-starter-scene.js",
     "js/core/collider-3d.js",

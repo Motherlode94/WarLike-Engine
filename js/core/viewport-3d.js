@@ -58,7 +58,7 @@ import {createControlGroups,assignGroup,recallGroup,FORMATIONS,createFog,applyFo
 import {updateFpsHud} from '../runtime/ui/fps-hud.js';
 import {currentSpread,resolveWeapon,createWeaponState,tickWeapon,fireWeapon,startReload,hitZone,weaponDamage} from './fps-weapons.js';
 import {sunShadowFrame3d,createSunShadowMap3d} from './shadow-map-3d.js';
-import {cullSphere3d,cullState3d} from './frustum-culling-3d.js';
+import {cullSphere3d,cullState3d,sphereInShadowFrame3d} from './frustum-culling-3d.js';
 import {instanceStride3d,createInstanceBatches3d} from './instancing-3d.js';
 import {createEnvironmentIbl3d} from './environment-ibl-3d.js';
 import {decodeRadianceHdr} from './hdr-radiance-3d.js';
@@ -1263,21 +1263,23 @@ document.addEventListener('warlike:company-focus',event=>{if(!state.playing||!co
     let world=position;
     try{const m=object&&affineCorrection3d(object);if(m)world=[0,1,2].map(i=>m[i]*position[0]+m[i+4]*position[1]+m[i+8]*position[2]+m[i+12])}catch{}
     transparentDraws.push({depth:V.dot(V.sub(world,cam.eye),cam.forward),world,draw});
-   }else opaqueDraws.push({draw,object,shadowOnly});
+   }else opaqueDraws.push({draw,object,shadowOnly,inShadow});
   };
   // Frustum culling (Unity): objects outside the camera are not posed nor drawn.
   // Objects that can still cast a shadow into view are kept for the shadow pass only.
   // Off when several cameras reuse this draw list (camera stack, camera preview).
   const cullAspect=mainRect.width/Math.max(1,mainRect.height);
   const cullActive=view3d.frustumCulling!==false&&cameraStack.length<=1&&(state.playing||!timelinePreview.cameraId&&!state.entities.some(e=>e.sceneCamera3d&&state.selected.includes(e.id)));
-  const cullShadowFrame=cullActive&&shadowMap&&renderQuality.shadows3d&&solar.intensity>.035?sunShadowFrame3d(cam,solar.direction):null;
+  // The sun's shadow volume is the same for every camera: an object outside it
+  // is left out of the shadow pass even when frustum culling itself is off.
+  const cullShadowFrame=view3d.frustumCulling!==false&&shadowMap&&renderQuality.shadows3d&&solar.intensity>.035?sunShadowFrame3d(cam,solar.direction):null;
   const socketParents=cullActive?new Set(state.entities.map(e=>e.socket3d?.targetId).filter(id=>id!==undefined&&id!==null)):null;
-  const cullStats={active:cullActive,objects:objects.length,culled:0,shadowOnly:0};
-  let shadowOnly=false;
+  const cullStats={active:cullActive,objects:objects.length,culled:0,shadowOnly:0,outsideShadow:0};
+  let shadowOnly=false,inShadow=true;
   const instanceBatches=createInstanceBatches3d(),instancingActive=instancingReady&&view3d.instancing!==false;
   bind(cubes);
   for(const o of objects){
-   shadowOnly=false;
+   shadowOnly=false;inShadow=true;
    // Unity LOD Group (culled below its screen height) and Billboard (faces the camera) in Play.
    if(state.playing&&o.lodGroup&&lodCulled(o,cam,h))continue;
    if(state.playing&&o.billboard&&o.billboard.enabled!==false)o.rotation=billboardRotation(o,cam);
@@ -1392,11 +1394,15 @@ document.addEventListener('warlike:company-focus',event=>{if(!state.playing||!co
     },true,o);
     continue;
    }
-   if(cullActive&&!socketParents.has(o.id)&&o!==survivalPlacement.entity&&o!==view3d.assetPlacementPreview){
+   if((cullActive||cullShadowFrame)&&o!==survivalPlacement.entity&&o!==view3d.assetPlacementPreview){
     let correction=null;try{correction=affineCorrection3d(o)}catch{}
-    const visibility=cullState3d(cam,cullAspect,cullSphere3d(b,correction),cullShadowFrame,o.castShadows!==false);
-    if(visibility==='culled'){cullStats.culled++;continue}
-    if(visibility==='shadow'){cullStats.shadowOnly++;shadowOnly=true}
+    const sphere=cullSphere3d(b,correction);
+    if(cullActive&&!socketParents.has(o.id)){
+     const visibility=cullState3d(cam,cullAspect,sphere,cullShadowFrame,o.castShadows!==false);
+     if(visibility==='culled'){cullStats.culled++;continue}
+     if(visibility==='shadow'){cullStats.shadowOnly++;shadowOnly=true}
+    }
+    if(cullShadowFrame&&sphere&&!shadowOnly&&!sphereInShadowFrame3d(cullShadowFrame,sphere)){inShadow=false;cullStats.outsideShadow++}
    }
    const shape=o.model3dId?'glb':get3dAsset(o.assetId)?.shape;
    const drawShape=(mesh,p,scale,shade,{roughness=o.materialRoughness??.7,metallic=o.materialMetallic??0,vertices=null}={})=>{
@@ -1405,7 +1411,7 @@ document.addEventListener('warlike:company-focus',event=>{if(!state.playing||!co
     // Static, opaque, unparented meshes are grouped: one draw call per mesh and material.
     if(instancingActive&&!vertices&&mesh.alphaMode!=='BLEND'&&!o._survivalPreview&&o.parentId==null&&!Array.isArray(o.worldMatrix3d)){
      let free=false;try{free=!affineCorrection3d(o)}catch{}
-     if(free){const q=rotationQuaternion3d(o);instanceBatches.add(mesh,clamp(Number(roughness),.04,1),clamp(Number(metallic),0,1),o.castShadows!==false,shadowOnly,p,scale,[q.x,q.y,q.z,q.w],shade,()=>drawSingle());return}
+     if(free){const q=rotationQuaternion3d(o);instanceBatches.add(mesh,clamp(Number(roughness),.04,1),clamp(Number(metallic),0,1),o.castShadows!==false&&inShadow,shadowOnly,p,scale,[q.x,q.y,q.z,q.w],shade,()=>drawSingle());return}
     }
     drawSingle();
     function drawSingle(){submit(p,()=>{
@@ -1606,7 +1612,7 @@ document.addEventListener('warlike:company-focus',event=>{if(!state.playing||!co
   // A mesh used once keeps the ordinary path; repeated meshes become one instanced draw.
   {const stats={batches:0,instances:0,singles:0};
    for(const batch of instanceBatches.list()){
-    if(batch.count<2){stats.singles+=batch.count;const wasShadowOnly=shadowOnly;shadowOnly=batch.shadowOnly;for(const single of batch.singles)single();shadowOnly=wasShadowOnly;continue}
+    if(batch.count<2){stats.singles+=batch.count;const wasShadowOnly=shadowOnly,wasInShadow=inShadow;shadowOnly=batch.shadowOnly;inShadow=batch.castShadows;for(const single of batch.singles)single();shadowOnly=wasShadowOnly;inShadow=wasInShadow;continue}
     stats.batches++;stats.instances+=batch.count;const data=batch.data();
     opaqueDraws.push({draw:()=>drawInstances(batch.mesh,data,batch.count,batch.roughness,batch.metallic),object:batch.castShadows?null:{castShadows:false},shadowOnly:batch.shadowOnly});
    }
@@ -1632,7 +1638,7 @@ document.addEventListener('warlike:company-focus',event=>{if(!state.playing||!co
    gl.uniform1f(u.shadowExtent,lightFrame.extent);
    gl.uniform1f(u.shadowNear,lightFrame.near);
    gl.uniform1f(u.shadowFar,lightFrame.far);
-   for(const entry of opaqueDraws)if(entry.object?.castShadows!==false)entry.draw();
+   for(const entry of opaqueDraws)if(entry.object?.castShadows!==false&&entry.inShadow!==false)entry.draw();
    gl.bindFramebuffer(gl.FRAMEBUFFER,null);
    // Back to the live camera's Viewport Rect.
    gl.viewport(mainRect.x,mainRect.y,mainRect.width,mainRect.height);

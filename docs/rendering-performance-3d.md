@@ -34,6 +34,19 @@ Temps JavaScript du rendu : environ 85 ms par image avant ; environ 20 ms de cô
 
 Comparaison d'images (960×540, scène figée) : tri actif avec 57 objets écartés et 36 gardés pour l'ombre, image identique au pixel près. Avec l'instanciation, 6 à 43 pixels sur 518 400 diffèrent légèrement (écart maximal 39 sur 255).
 
+## Suite (même jour) : passe d'ombre et pose des squelettes
+
+- **Passe d'ombre** : un objet hors du volume d'ombre du soleil n'y est plus dessiné. Valable aussi avec une pile de caméras, le volume étant le même pour toutes.
+- **Pose des squelettes** (`deformGlbParts`) : boucle réécrite sans fermeture ni tableau temporaire par sommet. Résultat identique bit à bit à l'ancienne formule (test `tests/skinning-hot-loop.test.mjs`) ; 2,1 ms → 1,1 ms par pose pour un soldat de 8 982 sommets, 4,8 ms → 1,9 ms pour le mannequin de 41 232 sommets (Node, même machine).
+
+| Vue | Réglage | Appels de dessin | Appels WebGL | Triangles |
+| --- | --- | ---: | ---: | ---: |
+| Ville en face | avant tout | 1 862 | 87 376 | 1 432 864 |
+| Ville en face | lot précédent | 794 | 39 328 | 1 432 864 |
+| Ville en face | maintenant | 477 | 23 715 | 1 201 714 |
+
+Images comparées en vue large (268 objets hors du volume d'ombre) et en vue rapprochée (52) : identiques au pixel près, instanciation coupée.
+
 ## Limites
 
 - Mesures en rendu logiciel uniquement : le temps d'image y est dominé par le remplissage des pixels, pas par les appels. Le gain en images par seconde sur un vrai GPU n'a pas été mesuré.

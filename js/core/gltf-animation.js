@@ -94,15 +94,33 @@ export function deformGlbParts(geometry,pose,{buffers=[]}={}){
  return geometry.parts.map((part,partIndex)=>{
   const source=part.motion;if(!source)return part.vertices;
   const out=buffers[partIndex]||new Float32Array(part.vertices.length);buffers[partIndex]=out;let unique=vertexScratch.get(source);if(!unique){unique=new Float32Array(source.positions.length*2);vertexScratch.set(source,unique)}const matrices=source.skinIndex===undefined?null:pose.joints[source.skinIndex];const normals=(matrices||[pose.world[source.nodeIndex]]).map(normalMatrix3);
+  // Hot loop (every animated character, every frame): no closure, no temporary
+  // array. The arithmetic and its order are those of the reference formula, so
+  // the result is bit-identical.
+  const positions=source.positions,sourceNormals=source.normals,influences=source.influences,joints=source.joints,weights=source.weights,skinned=!!(matrices&&joints&&weights);
+  let rootMatrix=null,rootNormal=null;
   for(const index of source.vertexIds){
-   const p=index*3,x=source.positions[p],y=source.positions[p+1],z=source.positions[p+2],nx=source.normals?.[p]??0,ny=source.normals?.[p+1]??1,nz=source.normals?.[p+2]??0;
+   const p=index*3,x=positions[p],y=positions[p+1],z=positions[p+2],nx=sourceNormals?.[p]??0,ny=sourceNormals?.[p+1]??1,nz=sourceNormals?.[p+2]??0;
    let px=0,py=0,pz=0,ax=0,ay=0,az=0,total=0;
-   const apply=(m,weight,normal)=>{px+=(m[0]*x+m[4]*y+m[8]*z+m[12])*weight;py+=(m[1]*x+m[5]*y+m[9]*z+m[13])*weight;pz+=(m[2]*x+m[6]*y+m[10]*z+m[14])*weight;const transformed=transformNormal(normal,nx,ny,nz);ax+=transformed[0]*weight;ay+=transformed[1]*weight;az+=transformed[2]*weight;total+=weight};
-   if(matrices&&source.joints&&source.weights){for(let j=0;j<source.influences;j++){const offset=index*source.influences+j,weight=source.weights[offset],matrix=matrices[source.joints[offset]];if(weight>0&&matrix)apply(matrix,weight,normals[source.joints[offset]])}}
-   if(total<1e-8)apply(pose.world[source.nodeIndex],1,normalMatrix3(pose.world[source.nodeIndex]));
+   if(skinned){
+    for(let j=0,offset=index*influences;j<influences;j++,offset++){
+     const weight=weights[offset],joint=joints[offset],m=matrices[joint];
+     if(weight>0&&m){
+      const n=normals[joint];
+      px+=(m[0]*x+m[4]*y+m[8]*z+m[12])*weight;py+=(m[1]*x+m[5]*y+m[9]*z+m[13])*weight;pz+=(m[2]*x+m[6]*y+m[10]*z+m[14])*weight;
+      ax+=(n[0]*nx+n[1]*ny+n[2]*nz)*weight;ay+=(n[3]*nx+n[4]*ny+n[5]*nz)*weight;az+=(n[6]*nx+n[7]*ny+n[8]*nz)*weight;total+=weight;
+     }
+    }
+   }
+   if(total<1e-8){
+    rootMatrix??=pose.world[source.nodeIndex];rootNormal??=normalMatrix3(rootMatrix);const m=rootMatrix,n=rootNormal;
+    px+=(m[0]*x+m[4]*y+m[8]*z+m[12])*1;py+=(m[1]*x+m[5]*y+m[9]*z+m[13])*1;pz+=(m[2]*x+m[6]*y+m[10]*z+m[14])*1;
+    ax+=(n[0]*nx+n[1]*ny+n[2]*nz)*1;ay+=(n[3]*nx+n[4]*ny+n[5]*nz)*1;az+=(n[6]*nx+n[7]*ny+n[8]*nz)*1;total+=1;
+   }
    const length=Math.hypot(ax,ay,az)||1,offset=index*6;unique[offset]=(px/total-center[0])/scale;unique[offset+1]=(py/total-center[1])/scale;unique[offset+2]=(pz/total-center[2])/scale;unique[offset+3]=ax/length;unique[offset+4]=ay/length;unique[offset+5]=az/length;
   }
-  for(let v=0;v<source.indices.length;v++){const start=source.indices[v]*6;out.set(unique.subarray(start,start+6),v*6)}
+  const indices=source.indices;
+  for(let v=0,o=0;v<indices.length;v++,o+=6){const start=indices[v]*6;out[o]=unique[start];out[o+1]=unique[start+1];out[o+2]=unique[start+2];out[o+3]=unique[start+3];out[o+4]=unique[start+4];out[o+5]=unique[start+5]}
   return out;
  });
 }

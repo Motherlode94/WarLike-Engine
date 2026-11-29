@@ -86,3 +86,15 @@ test('renderer wiring: culling and instancing can be switched off and never appl
  assert.match(source,/else\{iPosition=uPosition;iScale=uScale;iRotation=uRotation;vVertexColor=aVertexColor;\}/);
  assert.match(source,/!socketParents\.has\(o\.id\)/,'objects carrying sockets are never culled');
 });
+
+test('shadow pass: objects outside the sun shadow volume are skipped, also when frustum culling is off for camera stacks',()=>{
+ const source=readFileSync(new URL('../js/core/viewport-3d.js',import.meta.url),'utf8');
+ assert.match(source,/entry\.object\?\.castShadows!==false&&entry\.inShadow!==false\)entry\.draw\(\)/);
+ assert.match(source,/if\(\(cullActive\|\|cullShadowFrame\)&&o!==survivalPlacement\.entity/);
+ assert.match(source,/o\.castShadows!==false&&inShadow,shadowOnly/,'instances inside and outside the volume are batched apart');
+ const frame=sunShadowFrame3d(cam,[.3,.8,.2]);
+ assert.equal(sphereInShadowFrame3d(frame,at(0,0,-16,1)),true,'around the shadow focus');
+ assert.equal(sphereInShadowFrame3d(frame,at(0,0,-120,1)),false,'a distant building');
+ assert.equal(sphereInShadowFrame3d(frame,at(0,0,-120,90)),true,'unless it is big enough to reach the volume');
+ assert.equal(sphereInShadowFrame3d(null,at(0,0,0,1)),false);
+});

@@ -1,3 +1,4 @@
+import {durableStorage} from './durable-storage.js';
 // WarLike Library -> Engine: explicit file-based GLB import, checked before registration.
 // Nothing is executed from the transferred JSON. Assets are persisted in IndexedDB.
 const DB='warlike-engine-library-assets',STORE='models',LIMIT=25*1024*1024;
@@ -82,7 +83,7 @@ export async function storeLibraryModel(record){
 export async function readLibraryModels(){
  const db=await openDatabase();try{return await new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readonly'),r=tx.objectStore(STORE).getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}finally{db.close()}
 }
-export function planLibraryPrefabInstall(record,storage=globalThis.localStorage){
+export function planLibraryPrefabInstall(record,storage=durableStorage){
  const key='warlike.prefabs.library.v1',prefab=nativePrefabFromTransfer(record);
  const list=JSON.parse(storage.getItem(key)||'[]');
  if(!Array.isArray(list)||list.length>2000)throw Error('Bibliothèque de prefabs pleine ou invalide.');
@@ -91,7 +92,7 @@ export function planLibraryPrefabInstall(record,storage=globalThis.localStorage)
  const conflict=list.find(p=>p?.origin?.sourcePrefabId&&p.origin.sourcePrefabId===prefab.origin.sourcePrefabId&&p.origin.sha256!==prefab.origin.sha256);
  return {status:conflict?'conflict':'new',prefab,conflict:conflict||null};
 }
-export function installLibraryPrefab(record,storage=globalThis.localStorage,{replace=false}={}){
+export function installLibraryPrefab(record,storage=durableStorage,{replace=false}={}){
  const key='warlike.prefabs.library.v1',plan=planLibraryPrefabInstall(record,storage);
  if(plan.status==='unchanged')return {prefab:plan.prefab,installed:false,updated:false};
  if(plan.status==='conflict'&&!replace)throw Error('Conflit de version : prefab déjà installé avec un autre modèle. Confirmation requise.');

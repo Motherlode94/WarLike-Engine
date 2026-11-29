@@ -1,4 +1,4 @@
-import {state,notify} from './state.js';
+import {state,notify,replaceEntities} from './state.js';
 import {workspace} from './workspaces.js';
 import {record} from './history.js';
 import {horror} from './horror-survival.js';
@@ -15,7 +15,7 @@ export function loadHorrorPursuitDemo(){
  add('Wardrobe · hide while crouched','object',335,180,58,58,'#826447',{horrorHideConfig:{enabled:true,radius:85}});
  add('Storage · hide while crouched','object',900,505,60,55,'#826447',{horrorHideConfig:{enabled:true,radius:85}});
  add('Fear zone','object',1090,510,38,38,'#844855',{horrorFearConfig:{enabled:true,radius:180,strength:18}});
- state.entities=items;state.nextId=id;state.selected=[1];
+ replaceEntities(items,'horror-pursuit-demo');state.nextId=id;state.selected=[1];
  horror.enabled=true;horror.fear=0;horror.threat=0;horror.jumpscare=0;
  const toggle=document.getElementById('horrorSurvivalToggle');if(toggle)toggle.checked=true;
  record('Charger Horror Pursuit Demo');notify();

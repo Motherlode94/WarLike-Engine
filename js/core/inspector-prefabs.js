@@ -1,3 +1,4 @@
+import {durableStorage} from './durable-storage.js';
 import {readPrefabs,updatePrefabNodeProperties,savePrefabVariant,prefabObjectReferences,prefabReferenceSlots} from './prefab-library.js';
 const instanceKeys=new Set(['id','name','x','y','parentId','prefabSourceId','prefabOverrides','prefabNodeKey','prefabInstanceRootId','prefabLinks','inspectorOrder','sceneObjectId']);
 function templateFor(prefab,entity,instances=[]){
@@ -50,7 +51,7 @@ function sourceDifference(prefab,entity,entities){
  }
  return diff;
 }
-export function createInspectorPrefabVariant(prefab,entity,entities,storage=globalThis.localStorage){
+export function createInspectorPrefabVariant(prefab,entity,entities,storage=durableStorage){
  const {patch,removed}=sourceDifference(prefab,entity,entities),nodeKey=entity.prefabNodeKey;
  return savePrefabVariant(prefab,{[nodeKey]:patch},storage,{name:prefab.name+' · Variante',removedProperties:{[nodeKey]:removed}});
 }
@@ -64,7 +65,7 @@ export function propagatePrefabProperties(before,after,entities){
  for(const e of result)if(e.prefabSourceId===before.id){const prior=templateFor(before,e,result),next=templateFor(after,e,result);if(!prior||!next)continue;const updated=merge(prior,next,e);for(const property of e.prefabOverrides||[])if(Object.hasOwn(e,property))updated[property]=structuredClone(e[property]);for(const key of Object.keys(e))delete e[key];Object.assign(e,updated);}
  return result;
 }
-export function applyInspectorPrefab(prefab,entity,entities,storage=globalThis.localStorage){
+export function applyInspectorPrefab(prefab,entity,entities,storage=durableStorage){
  const previousLibrary=readPrefabs(storage),{patch,removed}=sourceDifference(prefab,entity,entities);
  updatePrefabNodeProperties(prefab.id,entity.prefabNodeKey,patch,removed,storage);
  let result=structuredClone(entities);for(const next of readPrefabs(storage)){const prior=previousLibrary.find(p=>p.id===next.id);if(prior&&!prior.invalidVariant&&!next.invalidVariant)result=propagatePrefabProperties(prior,next,result)}return result;

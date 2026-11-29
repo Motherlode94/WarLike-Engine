@@ -4,7 +4,7 @@ import {gameProject,restoreGameProject} from './game-project.js';
 import {migrateSceneCameras3d} from './scene-camera-3d.js';
 // Independent 2D/3D workspaces. Each keeps its own scene, selection and camera.
 // Switching cannot happen during Play; callers stop simulation before switching.
-import {state,notify} from './state.js';
+import {state,notify,replaceEntities} from './state.js';
 export const workspace={mode:'3d',scenes:{
  '2d':{entities:[],selected:[],nextId:1,camera:{x:0,y:0,zoom:1}},
  '3d':{entities:[],selected:[],nextId:1,camera:{x:0,y:0,zoom:1}}
@@ -22,7 +22,7 @@ export function switchWorkspace(mode){
  captureWorkspace();state.keys.clear();const slot=workspace.scenes[mode];
  workspace.mode=mode;
  restoreGameProject(slot.game,{entities:slot.entities});gameProject.genre=genreForMode(gameProject.genre,mode);
- state.entities=clone(slot.entities||[]);state.selected=clone(slot.selected||[]);
+ replaceEntities(clone(slot.entities||[]),'workspaces');state.selected=clone(slot.selected||[]);
  state.nextId=slot.nextId||1;state.camera=clone(slot.camera||{x:0,y:0,zoom:1});
  notify();return true;
 }
@@ -57,7 +57,7 @@ export function restoreWorkspaces(data,retainCurrent=false){
  stopAnimationEditorPreviews();
  workspace.scenes=next;workspace.mode=mode;
  const slot=next[mode];restoreGameProject(slot.game,{entities:slot.entities,genre:data.genre});gameProject.genre=genreForMode(gameProject.genre,mode);
- state.entities=clone(slot.entities);state.selected=clone(slot.selected);
+ replaceEntities(clone(slot.entities),'workspaces');state.selected=clone(slot.selected);
  state.nextId=slot.nextId;state.camera=clone(slot.camera);
  notify();return true;
 }

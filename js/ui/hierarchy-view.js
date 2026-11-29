@@ -1,5 +1,5 @@
 import {inheritedInactiveIds} from '../core/active-hierarchy.js';
-import {state,notify} from '../core/state.js';
+import {state,notify,replaceEntities} from '../core/state.js';
 import {gameProject} from '../core/game-project.js';
 import {workspace} from '../core/workspaces.js';
 import {get3dAsset} from '../assets/catalog-3d.js';
@@ -91,7 +91,7 @@ export function renderSceneHierarchy(){
    if(typeof payload!=='number'&&payload.context!==dragContext())throw Error('Le projet ou la scène a changé.');
    const result=moveHierarchyEntities(state.entities,ids,{targetId,placement,mode:workspace.mode});
    if(JSON.stringify(state.entities)===JSON.stringify(result.entities))return;
-   state.entities=result.entities;state.selected=result.selected;
+   replaceEntities(result.entities,'hierarchy-view');state.selected=result.selected;
    if(placement==='inside')folds['object:'+targetId]=true;
    record('Déplacer '+result.selected.length+' objet(s) dans la Hiérarchie');notify();
   }catch(error){window.alert('Hiérarchie : '+error.message)}

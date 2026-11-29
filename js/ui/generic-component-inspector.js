@@ -11,6 +11,17 @@ import {workspace} from '../core/workspaces.js';
 import {defaultGroundVehiclePhysics,validateGroundVehiclePhysics} from '../core/ground-vehicle-rapier.js';
 import {defaultAirplanePhysics,defaultHelicopterPhysics} from '../core/aircraft-flight-physics.js';
 import {orthographicSizeForLegacyZoom} from '../core/scene-camera-2d.js';
+import {inspectSplineAnimate,inspectTimelineTrigger,inspectVehiclePursuit} from '../core/cinematics.js';
+import {inspectPlayableDirector} from '../core/unity-standard-components.js';
+// Validators shown under the component and applied to each edit. An edit is only
+// refused when it adds a new problem, so an old project with an existing error
+// stays editable (its data is kept and the warning stays visible).
+const componentValidators=Object.freeze({splineAnimate:inspectSplineAnimate,timelineTrigger:inspectTimelineTrigger,vehiclePursuit:inspectVehiclePursuit,playableDirector:inspectPlayableDirector});
+export function validateComponentEdit(id,current,path,next){
+ const validator=componentValidators[id];if(!validator||!current||typeof current!=='object')return [];
+ const candidate=structuredClone(current);if(!setInspectorValue([candidate],path,next))return [];
+ const before=new Set(validator(current));return validator(candidate).filter(error=>!before.has(error));
+}
 
 export function editCustomInputAction(config,name,binding,previous=null){
  if(!config||typeof config!=='object'||config.customActions!=null&&(typeof config.customActions!=='object'||Array.isArray(config.customActions)))return {ok:false,error:'Le registre existant doit être conservé et corrigé avant édition.'};
@@ -97,6 +108,7 @@ export function renderGenericComponents(root,entity){
     try{
      const next=typeof value==='boolean'?input.checked:
        typeof value==='number'?inspectorNumber(input.value):input.value;
+     {const added=validateComponentEdit(definition.id,entity[definition.id],path,next);if(added.length)throw Error(added.join(' '));}
      if(definition.id==='combat'){const candidate=structuredClone(entity.combat);setInspectorValue([candidate],path,next);const errors=inspectCombat(candidate);if(errors.length)throw Error(errors.join(' '));}
      if(definition.id==='combatDefense'){const candidate=structuredClone(entity.combatDefense);setInspectorValue([candidate],path,next);const errors=inspectCombatDefense(candidate);if(errors.length)throw Error(errors.join(' '));}
      if(missing&&typeof next===typeof value)entity[definition.id][path[0]]=next;
@@ -108,6 +120,7 @@ export function renderGenericComponents(root,entity){
    row.append(name,input);body.append(row);
   }
   if(definition.id==='combat'){body.append(text('p','Portée en unités de scène (64 = 1 m en 3D). Commandes automatiques : désactive-les si un script ou Blueprint déclenche les attaques.'));const errors=inspectCombat(entity.combat);if(errors.length)body.append(text('p',errors.join(' ')));}
+  if(componentValidators[definition.id]){const errors=componentValidators[definition.id](entity[definition.id]);if(errors.length){const warning=text('p','⚠ '+errors.join(' '));warning.className='component-validation-warning';warning.setAttribute('role','status');body.append(warning)}}
   if(definition.id==='inputActions')customInputEditor(body,entity.inputActions);
   if(definition.id==='camera2d'&&entity.camera2d.sizeMode!=='orthographic'){
    // Explicit, reversible conversion: same framing as now, then fixed like Unity.

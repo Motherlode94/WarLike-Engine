@@ -165,3 +165,6 @@ html[data-warlike-app] body>.unity-component-popup.unity-component-popup.unity-c
 html[data-warlike-app] body>.unity-component-popup.unity-component-popup.unity-component-popup :is(.component-browser-folder,.component-browser-option):is(.component-browser-folder,.component-browser-option):is(:hover,:focus-visible):not(:disabled){background-color:#385477;color:#ffffff}
 html[data-warlike-app] body>.unity-component-popup.unity-component-popup.unity-component-popup .component-browser-back.component-browser-back:not(:disabled):is(:hover,:focus-visible){background-color:#3a3f45}
 html[data-warlike-app] body>.unity-component-popup.unity-component-popup.unity-component-popup :is(.component-browser-option small,.component-browser-chevron){color:#b9c2cc}
+
+/* Component validation (generic Inspector): data kept, problem shown. */
+.component-validation-warning{margin:6px 0 2px;padding:6px 8px;border-left:3px solid #f0c674;background:#3a3323;color:#f3e6c4;font-size:11px;line-height:1.4;border-radius:3px}

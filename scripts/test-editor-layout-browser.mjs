@@ -28,9 +28,16 @@ try{
   page.on('pageerror',error=>report.errors.push(mode+': '+error.message));
   await page.goto(origin,{waitUntil:'load'});await page.locator('body.reference-engine').waitFor();
   await page.evaluate(async mode=>{const {createProject}=await import('/js/core/project-hub.js');createProject('Layout '+mode,mode);const {state,notify}=await import('/js/core/state.js');if(state.entities.length)throw Error('New project must be empty');if(mode==='3d'){const {createCleanStarterScene3d}=await import('/js/core/clean-starter-scene.js');state.entities=createCleanStarterScene3d();}else{const {defaultSceneCamera2d}=await import('/js/core/scene-camera-2d.js');state.entities=[{id:1,name:'Main Camera 2D',type:'object',x:0,y:0,w:32,h:32,color:'#8db4ce',camera2d:defaultSceneCamera2d()}];}state.nextId=Math.max(...state.entities.map(o=>o.id))+1;notify();},mode);
-  await page.locator('#hubClose').click();await page.waitForTimeout(2500);
-  // Select the camera so the Inspector shows Transform and its components.
-  await page.locator('aside, .hierarchy').getByText(mode==='2d'?'Main Camera 2D':'Main Camera',{exact:true}).first().click();await page.waitForTimeout(800);
+  await page.locator('#hubClose').click();
+  await page.locator('#hubOverlay').waitFor({state:'hidden'});
+  // Select the exact hierarchy control and wait for the asynchronous preview.
+  const cameraName=mode==='2d'?'Main Camera 2D':'Main Camera';
+  await page.getByRole('button',{name:'Sélectionner '+cameraName,exact:true}).click();
+  await page.waitForFunction(()=>document.querySelector('#properties > .inspector-component'),null,{timeout:30000});
+  if(mode==='3d')await page.waitForFunction(()=>{
+   const canvas=document.querySelector('.warlike-camera-frame-preview');
+   return canvas&&!canvas.hidden&&getComputedStyle(canvas).display!=='none'&&canvas.getBoundingClientRect().height>0;
+  },null,{timeout:30000});
   const layout=await page.evaluate(()=>{
    const rect=e=>{if(!e)return null;const r=e.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height};};
    const visible=e=>e&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().height>0;

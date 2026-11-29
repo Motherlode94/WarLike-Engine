@@ -43,3 +43,9 @@ export function groundUnder(owner,mode,id){
     return {x:Math.round(cx-span/2),y:Math.round(cz-depth/2),w:span,depth3d:depth,h,elevation3d:(Number(owner.elevation3d)||0)-h/M,name:'Sol',collision3d:true,solid3d:true,color:'#5b6470',colorCustomized:true};}
   return {id,name:'Sol',type:'object',x:Math.round(cx-span/2),y:Math.round(owner.y+(owner.h||M)),w:span,h:40,color:'#5b6470',collider2d:{enabled:true,isTrigger:false}};
 }
+
+// Objet sol prêt à ajouter à la scène (en 3D : un cube du catalogue redimensionné).
+export async function createGroundUnder(owner,mode,id){
+  const props=groundUnder(owner,mode,id);if(mode!=='3d')return props;
+  const {prefab3d}=await import('../assets/catalog-3d.js');return Object.assign(prefab3d('primitive-cube',id,props.x,props.y),props,{id});
+}

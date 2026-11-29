@@ -8909,6 +8909,7 @@
     "js/core/demo-native-camera.js",
     "js/core/demo-playability-audit.js",
     "js/core/demo-war-scripts.js",
+    "js/core/durable-storage.js",
     "js/core/editor-behavior-attachments.js",
     "js/core/editor-camera-frustum-3d.js",
     "js/core/editor-clipboard.js",

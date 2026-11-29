@@ -1,3 +1,4 @@
+import {durableStorage} from './durable-storage.js';
 // Prefab structure (Unity: added / removed GameObject overrides, Unpack).
 //   · detect what an instance adds to or removes from its prefab,
 //   · apply that structure to the prefab asset (base or variant),
@@ -111,7 +112,7 @@ export function syncPrefabStructure(entities,before,after,nextId){
 
 // Unity · Overrides > Apply: the children added to this instance become part of
 // the prefab, the children deleted from it are removed from the prefab.
-export function applyPrefabStructure(root,entities,nextId,storage=globalThis.localStorage){
+export function applyPrefabStructure(root,entities,nextId,storage=durableStorage){
  const info=prefabStructureOverrides(root,entities,readPrefabs(storage));
  if(!info)throw Error('Sélectionner la racine d’une instance de prefab.');
  if(info.incompatible)throw Error('Cette instance date d’avant le remplacement du prefab : la recréer depuis le prefab.');

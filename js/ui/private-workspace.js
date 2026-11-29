@@ -1,3 +1,4 @@
+import {durableStorage} from '../core/durable-storage.js';
 import {hub,saveProject,createProject,openProject} from '../core/project-hub.js';
 const PAIR_KEY='warlike-engine-pkce';
 const PREFIX='warlike.hub.project.';
@@ -19,7 +20,7 @@ function clearIdentity(){account=null;remoteMap.clear();saveFingerprint='';lastA
 function capture(){
  if(!hub.projectId)throw Error('Ouvre un projet avant la sauvegarde cloud.');
  if(!saveProject())throw Error('Sauvegarde locale impossible. Le projet ne sera pas envoyé.');
- const value=JSON.parse(localStorage.getItem(PREFIX+hub.projectId)||'null');
+ const value=JSON.parse(durableStorage.getItem(PREFIX+hub.projectId)||'null');
  if(!value||!value.workspaces||!['2d','3d'].includes(value.type))throw Error('Projet Engine invalide.');
  return value;
 }
@@ -70,8 +71,8 @@ async function list(){
    // Create a new local slot; never overwrite a user's existing scene.
    const cloned=structuredClone(source);cloned.name=source.name||p.name;
    for(const slot of Object.values(cloned.workspaces))if(slot.game)slot.game.id=id;
-   localStorage.setItem(PREFIX+id,JSON.stringify(cloned));
-   localStorage.removeItem(PREFIX+id+'.backup.v1');
+   durableStorage.setItem(PREFIX+id,JSON.stringify(cloned));
+   durableStorage.removeItem(PREFIX+id+'.backup.v1');
    if(!openProject(id))throw Error('Impossible de rouvrir la copie cloud.');
    remoteMap.set(id,{id:p.id,revision:item.revision});remember();saveFingerprint='';setMessage('Copie cloud ouverte. Les changements devront être sauvegardés.');
   });
@@ -117,7 +118,7 @@ export async function mountPrivateWorkspace(){
  }else{clearIdentity();setMessage('Connexion cloud uniquement sur le site HTTPS WarLike Engine.');}
  render();
  // Autosave is active only with verified cloud identity; no invisible claim of ownership for legacy data.
- setInterval(()=>{if(!account||busy||!hub.projectId||!remoteMap.has(hub.projectId)||document.hidden)return;let raw;try{raw=localStorage.getItem(PREFIX+hub.projectId)}catch{return}if(raw&&raw!==saveFingerprint)void run(save);},30000);
+ setInterval(()=>{if(!account||busy||!hub.projectId||!remoteMap.has(hub.projectId)||document.hidden)return;let raw;try{raw=durableStorage.getItem(PREFIX+hub.projectId)}catch{return}if(raw&&raw!==saveFingerprint)void run(save);},30000);
 }
 document.addEventListener('warlike:hub-ui-ready',()=>void mountPrivateWorkspace());
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>void mountPrivateWorkspace(),{once:true});else void mountPrivateWorkspace();

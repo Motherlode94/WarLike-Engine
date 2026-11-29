@@ -1,10 +1,11 @@
+import {durableStorage} from '../core/durable-storage.js';
 // Unity: "drag the asset from the Project view to the Hierarchy or Scene view".
 // Scene view drops already exist (workspace.js); this adds the Hierarchy:
 //   · library asset → Hierarchy : creates the object at the Scene view pivot,
 //     as a child when dropped on a row;
 //   · GameObject (Hierarchy) → Project window : creates a prefab, and the
 //     original becomes an instance of it.
-import {state,notify} from '../core/state.js';
+import {state,notify,replaceEntities} from '../core/state.js';
 import {workspace} from '../core/workspaces.js';
 import {record} from '../core/history.js';
 import {gameProject} from '../core/game-project.js';
@@ -23,7 +24,7 @@ import {inspectedObjects} from './inspector-context.js';
 export const assetDragType='application/x-warlike-asset',objectDragType='application/x-warlike-object',materialDragType='application/x-warlike-material';
 // Unity: dragging a GameObject onto an existing prefab asset replaces that asset
 // (after confirmation); the dragged object becomes an instance of it.
-export function replacePrefabWith(prefabId,root,entities,{mode,storage=globalThis.localStorage}={}){
+export function replacePrefabWith(prefabId,root,entities,{mode,storage=durableStorage}={}){
  const prefab=readPrefabs(storage).find(p=>p.id===prefabId);if(!prefab)throw Error('Prefab absent.');
  if(prefabMode(prefab)!==mode)throw Error('Ce prefab appartient à un projet '+String(prefabMode(prefab)).toUpperCase()+'.');
  const hierarchy=makePrefabHierarchy(root,entities,{mode,prefabs:readPrefabs(storage)});
@@ -109,7 +110,7 @@ export function installAssetHierarchyDrops(){
    if(list){
     const row=event.target.closest('.unity-hierarchy-row'),parentId=row?Number(row.dataset.objectId):null;
     const result=dropAssetInHierarchy(state.entities,state.nextId,event.dataTransfer.getData(assetDragType),{mode:workspace.mode,parentId,place:placeAtCreationPivot});
-    state.entities=result.entities;state.nextId=result.nextId;state.selected=result.selected;
+    replaceEntities(result.entities,'asset-hierarchy-drop');state.nextId=result.nextId;state.selected=result.selected;
     record('Déposer '+result.entity.name+' dans la Hiérarchie');notify();status('Ajouté à la scène : '+result.entity.name);
     return;
    }

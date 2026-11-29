@@ -7,7 +7,7 @@ import {resolveGameGenre,genreForMode} from './game-genres.js';
 import {sequenceRuntime,queueSequenceInteraction,chooseSequenceDialogue} from './logic-sequences.js';
 import {survivalAction} from './survival-runtime.js';
 import {lanState,isLanGuest,lanCommands} from './lan-state.js';
-import {state,notify} from './state.js';
+import {state,notify,replaceEntities,keepEntities} from './state.js';
 import {workspace,switchWorkspace} from './workspaces.js';
 import {gameSession,gameIsRunning} from './game-session.js';
 import {gameplayInputBlocked} from './gameplay-input.js';
@@ -35,7 +35,7 @@ function roster(players){
  else for(const player of players){if(player.id===lanState.peerId||state.entities.some(o=>o._netPeerId===player.id))continue;
   const clone=structuredClone(host);clone.id=state.nextId++;clone.name=player.name;clone._netPeerId=player.id;clone._netRemote=true;clone.playable3d=false;clone.team=host.team??1;clone.x+=80*players.indexOf(player);clone.y+=60;delete clone.sequence;delete clone.sequences;delete clone.ai;delete clone.heroState;delete clone.survivalState;delete clone.survivalWorld;delete clone._support3d;delete clone._animatorFrame;state.entities.push(clone);
  }
- const ids=new Set(players.map(p=>p.id));state.entities=state.entities.filter(o=>o.coopSeat||!o._netRemote||ids.has(o._netPeerId));for(const id of peers.keys())if(!ids.has(id))peers.delete(id);if(gameSession.dialogue?.actorId&&!state.entities.some(o=>o.id===gameSession.dialogue.actorId)){gameSession.dialogue=null;gameSession.revision++}notify();changed();
+ const ids=new Set(players.map(p=>p.id));keepEntities(o=>o.coopSeat||!o._netRemote||ids.has(o._netPeerId),'lan-play');for(const id of peers.keys())if(!ids.has(id))peers.delete(id);if(gameSession.dialogue?.actorId&&!state.entities.some(o=>o.id===gameSession.dialogue.actorId)){gameSession.dialogue=null;gameSession.revision++}notify();changed();
 }
 // Data stays JSON-only. Runtime functions, local files and credentials never enter snapshots.
 export function makeLanSnapshot(entities=state.entities){
@@ -49,7 +49,7 @@ function receiveWorld(data){
  lanState.genre=genreForMode(resolveGameGenre(incoming.genre,incoming.entities),incoming.mode);lanState.variables=incoming.globals&&typeof incoming.globals==='object'&&!Array.isArray(incoming.globals)?incoming.globals:{};
  sequenceRuntime.messages=Array.isArray(incoming.messages)?incoming.messages.slice(-3).filter(m=>m&&typeof m.text==='string'&&Number.isFinite(m.ttl)).map(m=>({text:m.text.slice(0,160),ttl:Math.max(0,Math.min(5,m.ttl))})):[];
  received=data.sequence;lanState.lastSnapshot=performance.now();snapshot=incoming;
- const changedScene=incoming.sceneId!==gameSession.currentSceneId,previousActor=lanState.actorId,existing=new Map(changedScene?[]:state.entities.map(o=>[o.id,o]));state.entities=incoming.entities.map(o=>{const previous=existing.get(o.id);if(!previous)return o;const before={x:previous.x,y:previous.y,elevation3d:previous.elevation3d||0,rotation:previous.rotation||0};for(const key of Object.keys(previous))if(!key.startsWith('_')&&!(key in o)||networkFields.includes(key)&&!(key in o))delete previous[key];Object.assign(previous,o);previous._netFrom=before;previous._netTo={x:o.x,y:o.y,elevation3d:o.elevation3d||0,rotation:o.rotation||0};previous._netAt=performance.now();return previous});
+ const changedScene=incoming.sceneId!==gameSession.currentSceneId,previousActor=lanState.actorId,existing=new Map(changedScene?[]:state.entities.map(o=>[o.id,o]));replaceEntities(incoming.entities.map(o=>{const previous=existing.get(o.id);if(!previous)return o;const before={x:previous.x,y:previous.y,elevation3d:previous.elevation3d||0,rotation:previous.rotation||0};for(const key of Object.keys(previous))if(!key.startsWith('_')&&!(key in o)||networkFields.includes(key)&&!(key in o))delete previous[key];Object.assign(previous,o);previous._netFrom=before;previous._netTo={x:o.x,y:o.y,elevation3d:o.elevation3d||0,rotation:o.rotation||0};previous._netAt=performance.now();return previous}),'lan-play');
  state.nextId=Math.max(0,...state.entities.map(o=>o.id))+1;lanState.actorId=state.entities.find(o=>o._netPeerId===lanState.peerId)?.id??null;
  const own=ownActor();if(own&&(changedScene||previousActor!==own.id)){const rig=cameraRigFor(own);view3d.yaw=Math.PI-(Number(own.rotation)||0)*Math.PI/180;view3d.pitch=rig.mode==='firstPerson'?0:rig.mode==='orbit'?.62:.18;view3d.radius=rig.distance}if(incoming.lighting)Object.assign(lighting,incoming.lighting);
  Object.assign(gameSession,{phase:incoming.phase,dialogue:validGameDialogue(incoming.dialogue)?incoming.dialogue:null,objectives:incoming.objectives||{},timers:incoming.timers||{},elapsed:incoming.elapsed||0,currentSceneId:incoming.sceneId,notice:incoming.notice||''});gameSession.revision++;

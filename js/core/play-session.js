@@ -1,7 +1,7 @@
 import {syncActiveHierarchy} from './active-hierarchy.js';
 import {startProfiler,stopProfiler} from './runtime-profiler.js';
 import {cleanupPlay} from './play-cleanup.js';
-import {state,notify} from './state.js';
+import {state,notify,replaceEntities} from './state.js';
 import {gameProject} from './game-project.js';
 import {workspace} from './workspaces.js';
 import {stopAnimationEditorPreviews} from './animation-clips.js';
@@ -18,7 +18,7 @@ const renderHistory=()=>editorServices.renderHistory();
 // Keep editor state independent from mutable Play objects. All authoring data
 // is snapshotted before graph compilation and runtime component initialization.
 function restoreEditorAfterPlay(){
- if(state.playBackup!==null&&state.playBackup!==undefined)state.entities=JSON.parse(state.playBackup);
+ if(state.playBackup!==null&&state.playBackup!==undefined)replaceEntities(JSON.parse(state.playBackup),'play-session');
  if(state.playSelectedBackup)state.selected=JSON.parse(state.playSelectedBackup);
  if(state.playProjectBackup){
   const saved=JSON.parse(state.playProjectBackup);
@@ -60,7 +60,7 @@ export function togglePlay(){
  try{
   // Play uses cloned entities. Blueprint compilation and scripts never touch
   // the authored objects or their legacy component fields.
-  state.entities=JSON.parse(backup);
+  replaceEntities(JSON.parse(backup),'play-session');
   // Before the first simulated frame: children of inactive objects start inactive.
   syncActiveHierarchy(state.entities);
   for(const o of state.entities)for(const {sequence} of sequenceEntries(o))if(sequence.enabled!==false&&sequence.graph)applyGraph(sequence);

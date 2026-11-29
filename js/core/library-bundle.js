@@ -1,3 +1,4 @@
+import {durableStorage} from './durable-storage.js';
 // Atomic multi-asset import contract shared with WarLike Library Bundle Builder.
 // Binary resources are verified before any persistent write. Script sources
 // are archived only; importing never executes external code.
@@ -30,7 +31,7 @@ export async function parseLibraryBundle(data){
  if(total>SIZE_LIMIT)throw Error('Bundle supérieur à 32 Mo.');
  return {models,scripts,total};
 }
-export function planBundlePrefabs(bundle,storage=globalThis.localStorage){
+export function planBundlePrefabs(bundle,storage=durableStorage){
  const existing=JSON.parse(storage.getItem(PREFABS)||'[]');
  if(!Array.isArray(existing)||existing.length>2000)throw Error('Bibliothèque de prefabs corrompue ou pleine.');
  const newPrefabs=bundle.models.map(nativePrefabFromTransfer),conflicts=[];
@@ -46,7 +47,7 @@ function database(){return new Promise((resolve,reject)=>{
  request.onupgradeneeded=()=>{for(const name of ['models','scripts'])if(!request.result.objectStoreNames.contains(name))request.result.createObjectStore(name,{keyPath:'id'});};
  request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error||Error('IndexedDB inaccessible'));request.onblocked=()=>reject(Error('Autres fenêtres Engine bloquent le stockage'));
 });}
-export async function installLibraryBundle(bundle,{replace=false,storage=globalThis.localStorage}={}){
+export async function installLibraryBundle(bundle,{replace=false,storage=durableStorage}={}){
  const plan=planBundlePrefabs(bundle,storage);
  if(plan.conflicts.length&&!replace)throw Error('Conflit de versions : confirmation requise pour '+plan.conflicts.length+' prefab(s).');
  const db=await database();

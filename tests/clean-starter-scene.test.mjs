@@ -28,7 +28,8 @@ test('editor ships clean default and no demo gallery startup',()=>{
  const state=readFileSync(new URL('../js/core/state.js',import.meta.url),'utf8');
  const work=readFileSync(new URL('../js/core/workspaces.js',import.meta.url),'utf8');
  const editor=readFileSync(new URL('../js/editor.js',import.meta.url),'utf8');
- assert.match(state,/entities:\[\]/);
+ // The scene starts empty: the list behind state.entities is created empty.
+ assert.match(state,/let entityList=\[\]/);assert.match(state,/get entities\(\)\{return entityList\}/);
  assert.match(work,/mode:'3d'/);
  assert.doesNotMatch(editor,/^initDemoBrowser\(\);/m);
 });

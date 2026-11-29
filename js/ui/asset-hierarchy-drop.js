@@ -5,7 +5,7 @@ import {durableStorage} from '../core/durable-storage.js';
 //     as a child when dropped on a row;
 //   · GameObject (Hierarchy) → Project window : creates a prefab, and the
 //     original becomes an instance of it.
-import {state,notify} from '../core/state.js';
+import {state,notify,replaceEntities} from '../core/state.js';
 import {workspace} from '../core/workspaces.js';
 import {record} from '../core/history.js';
 import {gameProject} from '../core/game-project.js';
@@ -110,7 +110,7 @@ export function installAssetHierarchyDrops(){
    if(list){
     const row=event.target.closest('.unity-hierarchy-row'),parentId=row?Number(row.dataset.objectId):null;
     const result=dropAssetInHierarchy(state.entities,state.nextId,event.dataTransfer.getData(assetDragType),{mode:workspace.mode,parentId,place:placeAtCreationPivot});
-    state.entities=result.entities;state.nextId=result.nextId;state.selected=result.selected;
+    replaceEntities(result.entities,'asset-hierarchy-drop');state.nextId=result.nextId;state.selected=result.selected;
     record('Déposer '+result.entity.name+' dans la Hiérarchie');notify();status('Ajouté à la scène : '+result.entity.name);
     return;
    }

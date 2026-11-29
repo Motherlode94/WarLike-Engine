@@ -12,7 +12,7 @@ import {resetHistory,record} from './history.js';
 // Storage stays on this browser. Export JSON to transfer projects to another device.
 import {workspace,restoreWorkspaces,workspacePayload} from './workspaces.js';
 import {saveProjectSafely,restoreProjectSafely} from './project-storage-guard.js';
-import {state,notify} from './state.js';
+import {state,notify,replaceEntities} from './state.js';
 import {stopSources} from './audio-sources.js';
 const INDEX='warlike.hub.projects.v1',PREFIX='warlike.hub.project.';
 const THEME_KEY='warlike.hub.accent.v1';
@@ -122,7 +122,7 @@ export function importLegacyProject(){
  const id=createProject(name,legacy.workspaceMode==='3d'?'3d':'2d');
  if(legacy.workspaces)restoreWorkspaces(legacy);
  else{
-  state.entities=structuredClone(legacy.entities);state.nextId=Math.max(0,...state.entities.map(e=>e.id||0))+1;state.selected=state.entities.length?[state.entities[0].id]:[];gameProject.genre=genreForMode(resolveGameGenre(legacy.genre,state.entities),workspace.mode);notify();
+  replaceEntities(structuredClone(legacy.entities),'project-hub');state.nextId=Math.max(0,...state.entities.map(e=>e.id||0))+1;state.selected=state.entities.length?[state.entities[0].id]:[];gameProject.genre=genreForMode(resolveGameGenre(legacy.genre,state.entities),workspace.mode);notify();
  }
  saveProject();return id;
 }

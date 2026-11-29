@@ -2,7 +2,7 @@ import {durableStorage} from '../core/durable-storage.js';
 import {readPrefabs,prefabMode,savePrefabHierarchy,instantiatePrefabHierarchy} from '../core/prefab-library.js';
 import {prefabPropertyOverrides,revertInspectorPrefab,applyInspectorPrefab,createInspectorPrefabVariant} from '../core/inspector-prefabs.js';
 import {prefabStructureOverrides,applyPrefabStructure,restoreRemovedPrefabNodes,unpackPrefabInstance,isPrefabInstanceRoot,outerPrefabLink} from '../core/prefab-structure.js';
-import {state,notify} from '../core/state.js';
+import {state,notify,replaceEntities} from '../core/state.js';
 import {workspace} from '../core/workspaces.js';
 import {record} from '../core/history.js';
 
@@ -53,7 +53,7 @@ export function renderInspectorPrefab(root,owner){
  });
  revert.disabled=state.playing||!overrides.length;
  panel.append(info,revert);
- panel.append(button('Appliquer ces propriétés à la source',()=>{if(state.playing)return;try{state.entities=applyInspectorPrefab(prefab,owner,state.entities);record('Appliquer les propriétés du prefab');notify()}catch(error){globalThis.alert?.('Application impossible : '+error.message)}}));
+ panel.append(button('Appliquer ces propriétés à la source',()=>{if(state.playing)return;try{replaceEntities(applyInspectorPrefab(prefab,owner,state.entities),'inspector-prefabs');record('Appliquer les propriétés du prefab');notify()}catch(error){globalThis.alert?.('Application impossible : '+error.message)}}));
  if(prefab.nodes)panel.append(button('Créer et instancier une variante',()=>{if(state.playing)return;try{const variant=createInspectorPrefabVariant(prefab,owner,state.entities),result=instantiatePrefabHierarchy(variant,state.nextId,(owner.x||0)+120,(owner.y||0)+120);state.entities.push(...result.entities);state.nextId=result.nextId;state.selected=[result.rootId];record('Créer une variante du prefab');notify()}catch(error){globalThis.alert?.('Variante impossible : '+error.message)}}));
 
  renderPrefabStructure(panel,owner);
@@ -83,7 +83,7 @@ function renderPrefabStructure(panel,owner){
    if(state.playing)return;
    try{
     const result=applyPrefabStructure(owner,state.entities,state.nextId);if(!result.changed)return;
-    state.entities=result.entities;state.nextId=result.nextId;record('Appliquer la structure du prefab '+info.prefab.name);notify();
+    replaceEntities(result.entities,'inspector-prefabs');state.nextId=result.nextId;record('Appliquer la structure du prefab '+info.prefab.name);notify();
     if(result.skipped.length)globalThis.alert?.(result.skipped.length+' instance(s) antérieure(s) au remplacement du prefab n’ont pas été modifiées.');
    }catch(error){console.error('[WarLike prefab]',error);globalThis.alert?.('Application impossible : '+error.message)}
   });
@@ -91,7 +91,7 @@ function renderPrefabStructure(panel,owner){
   const restore=button('Restaurer les enfants supprimés',()=>{
    if(state.playing)return;
    const result=restoreRemovedPrefabNodes(owner,state.entities,readPrefabs(),state.nextId);if(!result.restored)return;
-   state.entities=result.entities;state.nextId=result.nextId;record('Restaurer les enfants du prefab '+info.prefab.name);notify();
+   replaceEntities(result.entities,'inspector-prefabs');state.nextId=result.nextId;record('Restaurer les enfants du prefab '+info.prefab.name);notify();
   });
   restore.dataset.prefabAction='restore-removed';restore.disabled=state.playing||info.incompatible||!info.removed.length;
   box.append(text,apply,restore);panel.append(box);
@@ -99,7 +99,7 @@ function renderPrefabStructure(panel,owner){
  const unpack=completely=>()=>{
   if(state.playing)return;
   const result=unpackPrefabInstance(owner,state.entities,{completely});if(!result.unpacked)return;
-  state.entities=result.entities;record(completely?'Dissocier complètement le prefab':'Dissocier le prefab');notify();
+  replaceEntities(result.entities,'inspector-prefabs');record(completely?'Dissocier complètement le prefab':'Dissocier le prefab');notify();
  };
  const one=button('Dissocier (Unpack)',unpack(false)),all=button('Dissocier complètement',unpack(true));
  one.dataset.prefabAction='unpack';all.dataset.prefabAction='unpack-completely';one.title='Les prefabs imbriqués restent liés.';all.title='Tous les liens de prefab sont retirés, y compris ceux des prefabs imbriqués.';

@@ -9065,6 +9065,7 @@
     "js/core/scene-camera-2d.js",
     "js/core/scene-camera-3d.js",
     "js/core/scene-commands-v2.js",
+    "js/core/scene-commands.js",
     "js/core/scene-contract.js",
     "js/core/scene-editing-3d-tools.js",
     "js/core/scene-graph-v2.js",

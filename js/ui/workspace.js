@@ -21,7 +21,7 @@ import {workspace} from '../core/workspaces.js';
 import {assets3d,allAssets3d,categories3d,url3d,get3dAsset,prefab3d} from '../assets/catalog-3d.js';
 import {record} from '../core/history.js';
 import {genreKeywords} from '../assets/genre-essentials.js';
-import {state,notify} from '../core/state.js';
+import {state,notify,replaceEntities} from '../core/state.js';
 import {catalog,urlFor,categories} from '../assets/catalog.js';
 import {addPrefab} from '../core/scene.js';
 import {placeEntityOnSurface3d} from '../core/scene-graph-v2.js';
@@ -181,7 +181,7 @@ const prefabInfo=document.createElement('small');prefabInfo.textContent='Modèle
 const refreshPrefabList=()=>{const previous=prefabSelect.value,list=prefabsForMode(readPrefabs(),workspace.mode);prefabSelect.replaceChildren(...list.map(p=>{const o=document.createElement('option');o.value=p.id;o.textContent=p.name;return o}));if(list.some(p=>p.id===previous))prefabSelect.value=previous};
 prefabSave.onclick=()=>{if(state.playing)return;const entity=state.entities.find(o=>o.id===state.selected.at(-1));if(!entity){prefabInfo.textContent='Sélectionne un objet avant de créer un prefab.';return}try{const p=savePrefab(entity,durableStorage,{mode:workspace.mode});refreshPrefabList();prefabSelect.value=p.id;prefabInfo.textContent='Prefab créé : '+p.name}catch(error){prefabInfo.textContent=error.message}};
 prefabAdd.onclick=()=>{if(state.playing)return;const p=prefabsForMode(readPrefabs(),workspace.mode).find(p=>p.id===prefabSelect.value);if(!p)return;let result;try{result=instantiatePrefabHierarchy(p,state.nextId,120+(state.nextId%7)*40,120+(state.nextId%5)*40)}catch(error){prefabInfo.textContent=error.message;return}state.entities.push(...result.entities);state.nextId=result.nextId;state.selected=[result.rootId];record('Instancier prefab '+p.name);notify()};
-prefabApply.onclick=()=>{if(state.playing)return;const entity=state.entities.find(o=>o.id===state.selected.at(-1));const p=readPrefabs().find(p=>p.id===entity?.prefabSourceId);if(!p){prefabInfo.textContent='Sélectionne une instance de prefab.';return}try{if(p.nodes)state.entities=applyInspectorPrefab(p,entity,state.entities);else{const result=applyPrefabChanges(p,entity,state.entities);updatePrefab(result.prefab);state.entities=result.instances;}record('Appliquer prefab '+p.name);notify();prefabInfo.textContent='Modifications appliquées aux instances liées.'}catch(error){prefabInfo.textContent=error.message}};
+prefabApply.onclick=()=>{if(state.playing)return;const entity=state.entities.find(o=>o.id===state.selected.at(-1));const p=readPrefabs().find(p=>p.id===entity?.prefabSourceId);if(!p){prefabInfo.textContent='Sélectionne une instance de prefab.';return}try{if(p.nodes)replaceEntities(applyInspectorPrefab(p,entity,state.entities),'workspace');else{const result=applyPrefabChanges(p,entity,state.entities);updatePrefab(result.prefab);replaceEntities(result.instances,'workspace');}record('Appliquer prefab '+p.name);notify();prefabInfo.textContent='Modifications appliquées aux instances liées.'}catch(error){prefabInfo.textContent=error.message}};
 prefabTools.append(prefabTitle,prefabSelect,prefabSave,prefabAdd,prefabApply,prefabInfo);
 document.querySelector('.asset-content')?.prepend(prefabTools);
 refreshPrefabList();

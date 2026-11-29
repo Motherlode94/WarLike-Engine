@@ -1,3 +1,4 @@
+import {stepManifestation} from './paranormal-manifestation.js';
 import {stepSanity} from './paranormal-sanity.js';
 import {spiritIntent} from './paranormal-spirit.js';
 import {actorDistance,hasLineOfSight,healthOf} from './ai-perception.js';
@@ -155,7 +156,20 @@ export function tickParanormalActors(entities,dt,{mode='3d',signal=()=>{}}={}){
  const active=o=>o&&o.enabled!==false&&healthOf(o)>0;
  const spirits=entities.filter(o=>active(o)&&o.paranormalSpirit&&o.paranormalSpirit.enabled!==false);
  const actors=entities.filter(o=>active(o)&&o.paranormalSanity&&o.paranormalSanity.enabled!==false);
- for(const o of entities)if(!actors.includes(o)&&!spirits.includes(o))paranormalActors.delete(o);
+ const emitters=entities.filter(o=>active(o)&&o.paranormalManifestation&&o.paranormalManifestation.enabled!==false);
+ const live=new Set([...actors,...spirits,...emitters]);
+ for(const o of entities){
+  if(!o||typeof o!=='object')continue;
+  if(!live.has(o)){paranormalActors.delete(o);continue;}
+  const previous=paranormalActors.get(o);
+  if(previous&&!emitters.includes(o)&&Object.hasOwn(previous,'manifestation')){delete previous.manifestation;delete previous.lastManifestation;}
+ }
+ for(const emitter of emitters){
+  const previous=paranormalActors.get(emitter)||{};
+  const result=stepManifestation(previous.manifestation,dt,emitter.paranormalManifestation);
+  paranormalActors.set(emitter,{...previous,manifestation:result.state,lastManifestation:result.event??previous.lastManifestation??null});
+  if(result.event)signal('paranormal:manifestation:'+result.event,emitter.id);
+ }
  for(const actor of actors){
   let exposure=0;
   for(const spirit of spirits){if(spirit===actor)continue;const range=Math.max(1,Number.isFinite(spirit.paranormalSpirit.range)?spirit.paranormalSpirit.range:240);

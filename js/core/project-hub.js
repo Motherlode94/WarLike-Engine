@@ -1,3 +1,4 @@
+import {durableStorage} from './durable-storage.js';
 import {ENGINE_VERSION} from './engine-version.js';
 import {portableModelArchive} from './portable-models.js';
 import {stopAnimationEditorPreviews,hasAnimationEditorPreviews} from './animation-clips.js';
@@ -11,7 +12,7 @@ import {resetHistory,record} from './history.js';
 // Storage stays on this browser. Export JSON to transfer projects to another device.
 import {workspace,restoreWorkspaces,workspacePayload} from './workspaces.js';
 import {saveProjectSafely,restoreProjectSafely} from './project-storage-guard.js';
-import {state,notify} from './state.js';
+import {state,notify,replaceEntities} from './state.js';
 import {stopSources} from './audio-sources.js';
 const INDEX='warlike.hub.projects.v1',PREFIX='warlike.hub.project.';
 const THEME_KEY='warlike.hub.accent.v1';
@@ -26,7 +27,7 @@ export function setHubAccent(value,{persist=true}={}){
  const target=document.querySelector('#hubOverlay');
  if(target?.style){target.style.setProperty('--hub-accent',color);target.style.setProperty('--hub-accent-dark','#'+highlight)}
  if(hub.projectId)document.body?.style?.setProperty('--project-accent',color)
- if(persist){hub.accent=color;if(hub.projectId&&!state.playing)saveProject();else try{localStorage.setItem(THEME_KEY,color)}catch{}}
+ if(persist){hub.accent=color;if(hub.projectId&&!state.playing)saveProject();else try{durableStorage.setItem(THEME_KEY,color)}catch{}}
  return true;
 }
 
@@ -34,7 +35,7 @@ export function setHubAccent(value,{persist=true}={}){
 const defaults2d=()=>[];
 const defaults3d=()=>[];
 const entry=entities=>({entities,selected:entities.length===3&&entities[0]?.name==='Main Camera'?[]:entities.length?[entities[0].id]:[],nextId:Math.max(1,...entities.map(e=>e.id+1)),camera:entities.some(e=>e.camera2d)?{x:440,y:280,zoom:1}:{x:0,y:0,zoom:1}});
-const safeRead=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}};
+const safeRead=(key,fallback)=>{try{return JSON.parse(durableStorage.getItem(key))??fallback}catch{return fallback}};
 const indexed=()=>safeRead(INDEX,[]).filter(p=>p&&typeof p.id==='string');
 const uniqueId=()=>Date.now().toString(36)+'-'+Math.floor(Math.random()*1e8).toString(36);
 export const assetPackChoices=['starter','kenney','community','both'];
@@ -46,7 +47,7 @@ export function chooseProjectAssets(id,assetPack){
  if(hub.projectId===id){hub.assetPack=pack;saveProject()}
  else{
   const data=safeRead(PREFIX+id,null);if(!data)return false;
-  data.assetPack=pack;localStorage.setItem(PREFIX+id,JSON.stringify(data));
+  data.assetPack=pack;durableStorage.setItem(PREFIX+id,JSON.stringify(data));
   meta.assetPack=pack;meta.updated=Date.now();saveMeta(meta);
  }
  document.dispatchEvent(new CustomEvent('warlike:asset-pack-change',{detail:{projectId:id,assetPack:pack}}));
@@ -61,15 +62,15 @@ export function duplicateProject(id,name){
  if(state.playing)throw Error('Arrête Play avant de dupliquer un projet.');if(hub.projectId===id&&!saveProject())throw Error('Enregistre le projet avant de le dupliquer.');
  const meta=indexed().find(p=>p.id===id),data=safeRead(PREFIX+id,null);if(!meta||!data)throw Error('Projet introuvable.');const next=uniqueId(),title=assertName(name||meta.name+' · copie'),copy=structuredClone(data);copy.name=title;
  for(const slot of Object.values(copy.workspaces||{}))if(slot.game){slot.game.id=next;if(slot.game.title===meta.name)slot.game.title=title}
- try{localStorage.setItem(PREFIX+next,JSON.stringify(copy));saveMeta({...meta,id:next,name:title,updated:Date.now()})}catch(error){localStorage.removeItem(PREFIX+next);throw error}return next;
+ try{durableStorage.setItem(PREFIX+next,JSON.stringify(copy));saveMeta({...meta,id:next,name:title,updated:Date.now()})}catch(error){durableStorage.removeItem(PREFIX+next);throw error}return next;
 }
 const assertName=name=>{const n=String(name||'').trim().slice(0,64);if(!n)throw Error('Choisis un nom de projet.');return n};
-function saveMeta(meta){const all=indexed().filter(p=>p.id!==meta.id);all.unshift(meta);localStorage.setItem(INDEX,JSON.stringify(all))}
+function saveMeta(meta){const all=indexed().filter(p=>p.id!==meta.id);all.unshift(meta);durableStorage.setItem(INDEX,JSON.stringify(all))}
 export function saveProject(){
  if(!hub.projectId||state.playing)return false;stopAnimationEditorPreviews();
  hub.type=workspace.mode;gameProject.genre=genreForMode(gameProject.genre,workspace.mode);
  const data={version:5,...workspacePayload(),entities:state.entities,camera:state.camera,name:hub.projectName,type:hub.type,accent:hub.accent,assetPack:hub.assetPack,genre:hub.genre};
- return saveProjectSafely(localStorage,PREFIX+hub.projectId,data,()=>saveMeta({id:hub.projectId,name:hub.projectName,type:hub.type,accent:hub.accent,assetPack:hub.assetPack,genre:hub.genre,updated:Date.now(),editorVersion:ENGINE_VERSION}));
+ return saveProjectSafely(durableStorage,PREFIX+hub.projectId,data,()=>saveMeta({id:hub.projectId,name:hub.projectName,type:hub.type,accent:hub.accent,assetPack:hub.assetPack,genre:hub.genre,updated:Date.now(),editorVersion:ENGINE_VERSION}));
 }
 export function createProject(name,type,assetPack='starter',genre='sandbox'){
  if(state.playing)throw Error('Arrête Play avant de créer un projet.');
@@ -87,7 +88,7 @@ export function openProject(id){
  if(hub.projectId&&hub.projectId!==id)saveProject();
  const meta=indexed().find(p=>p.id===id);
  if(!meta)throw Error('Projet introuvable.');
- const restored=restoreProjectSafely(localStorage,PREFIX+id,data=>restoreWorkspaces(data));
+ const restored=restoreProjectSafely(durableStorage,PREFIX+id,data=>restoreWorkspaces(data));
  if(!restored)throw Error('Projet introuvable ou corrompu. Aucune copie de secours valide.');
  const {data,source}=restored;
  if(source!=='principal')console.warn('[WarLike Hub] Projet récupéré depuis sa sauvegarde de secours sans écraser l’original :',id);
@@ -99,18 +100,18 @@ export function chooseProjectGenre(id,genre){
  const meta=indexed().find(p=>p.id===id);if(!meta)return false;const active=hub.projectId===id,data=active?null:safeRead(PREFIX+id,null),mode=active?workspace.mode:(['2d','3d'].includes(data?.workspaceMode)?data.workspaceMode:meta.type);
  if(!genreCompatible(genre,mode))throw Error('Ce type de jeu est incompatible avec le projet '+String(mode).toUpperCase()+'.');
  if(active){const previous=gameProject.genre;gameProject.genre=genre;if(!saveProject()){gameProject.genre=previous;throw Error('Le type de jeu n’a pas pu être enregistré.')}notify();return true}
- const slot=data?.workspaces?.[mode];if(!slot)return false;slot.game={...freshGameProject(),id,title:data.name||meta.name,...slot.game,genre};data.genre=genre;localStorage.setItem(PREFIX+id,JSON.stringify(data));meta.genre=genre;meta.type=mode;meta.updated=Date.now();saveMeta(meta);return true;
+ const slot=data?.workspaces?.[mode];if(!slot)return false;slot.game={...freshGameProject(),id,title:data.name||meta.name,...slot.game,genre};data.genre=genre;durableStorage.setItem(PREFIX+id,JSON.stringify(data));meta.genre=genre;meta.type=mode;meta.updated=Date.now();saveMeta(meta);return true;
 }
 export function deleteProject(id){
  if(state.playing)throw Error('Arrête Play avant de supprimer.');
- localStorage.removeItem(PREFIX+id);localStorage.setItem(INDEX,JSON.stringify(indexed().filter(p=>p.id!==id)));
+ durableStorage.removeItem(PREFIX+id);durableStorage.setItem(INDEX,JSON.stringify(indexed().filter(p=>p.id!==id)));
  if(hub.projectId===id){Object.assign(hub,{projectId:null,projectName:'Sans titre',type:'2d',accent:DEFAULT_ACCENT,assetPack:'starter',genre:'sandbox'});document.body?.style?.removeProperty('--project-accent')}
 }
 export function renameProject(id,name){
  name=assertName(name);
  const meta=indexed().find(p=>p.id===id);if(!meta)return false;
  if(hub.projectId===id){hub.projectName=name;saveProject()}
- else{meta.name=name;meta.updated=Date.now();saveMeta(meta);const data=safeRead(PREFIX+id,null);if(data){data.name=name;localStorage.setItem(PREFIX+id,JSON.stringify(data))}}
+ else{meta.name=name;meta.updated=Date.now();saveMeta(meta);const data=safeRead(PREFIX+id,null);if(data){data.name=name;durableStorage.setItem(PREFIX+id,JSON.stringify(data))}}
  return true;
 }
 export function importLegacyProject(){
@@ -121,7 +122,7 @@ export function importLegacyProject(){
  const id=createProject(name,legacy.workspaceMode==='3d'?'3d':'2d');
  if(legacy.workspaces)restoreWorkspaces(legacy);
  else{
-  state.entities=structuredClone(legacy.entities);state.nextId=Math.max(0,...state.entities.map(e=>e.id||0))+1;state.selected=state.entities.length?[state.entities[0].id]:[];gameProject.genre=genreForMode(resolveGameGenre(legacy.genre,state.entities),workspace.mode);notify();
+  replaceEntities(structuredClone(legacy.entities),'project-hub');state.nextId=Math.max(0,...state.entities.map(e=>e.id||0))+1;state.selected=state.entities.length?[state.entities[0].id]:[];gameProject.genre=genreForMode(resolveGameGenre(legacy.genre,state.entities),workspace.mode);notify();
  }
  saveProject();return id;
 }
@@ -135,7 +136,7 @@ export function initHub(){
  const title=document.querySelector('#studioProjectName');
  const projectSearch=document.querySelector('#hubProjectSearch'),projectFilter=document.querySelector('#hubProjectFilter'),projectCount=document.querySelector('#hubProjectCount');
  const picker=document.querySelector('#hubAccentColor'),hex=document.querySelector('#hubAccentHex'),palette=document.querySelector('#hubThemePalette'),reset=document.querySelector('#hubThemeReset');
- const currentAccent=()=>hub.projectId?hub.accent:(()=>{try{return normalizeHubAccent(localStorage.getItem(THEME_KEY))||DEFAULT_ACCENT}catch{return DEFAULT_ACCENT}})();
+ const currentAccent=()=>hub.projectId?hub.accent:(()=>{try{return normalizeHubAccent(durableStorage.getItem(THEME_KEY))||DEFAULT_ACCENT}catch{return DEFAULT_ACCENT}})();
  const commitAccent=value=>{
   if(!setHubAccent(value)){hex.value=picker.value;message.textContent='Couleur invalide : utilise le format #RRGGBB.';return}
   picker.value=hex.value=value.toLowerCase();message.textContent='';

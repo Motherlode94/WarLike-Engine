@@ -40,7 +40,7 @@ import {animationClips} from '../assets/catalog.js';
 import {defaultLogic} from './visual-logic.js';
 import {resetGame} from './gameplay.js';
 import {getAsset} from '../assets/catalog.js';
-import {state,notify} from './state.js';
+import {state,notify,replaceEntities} from './state.js';
 import {defaultCollider2d,solidCollider2d} from './physics-2d.js';
 import {record,renderHistory} from './history.js';
 import {setCamera} from './camera.js';
@@ -68,7 +68,7 @@ export function deleteSelected(){
  if(state.playing||!state.selected.length)return;
  const result=deleteEntitySubtrees(state.entities,state.selected);
  if(!result.removed.size)return;
- state.entities=result.entities;
+ replaceEntities(result.entities,'scene');
  state.selected=[];
  record('Supprimer '+result.removed.size+' objet(s) et enfants');notify();
 }
@@ -88,7 +88,7 @@ export function reparentSelected(id,parentId){
   moved.worldMatrix3d=[...world];
   moved.matrixReference3d=legacyReferenceMatrix3d(moved);
  }
- state.entities=next;
+ replaceEntities(next,'scene');
  if(world)updateEditorEntityHierarchy3d(state.entities);
  record('Changer le parent de '+current.name);
  notify();return true;
@@ -110,14 +110,14 @@ export async function importScene(file){if(state.playing)throw Error('Arrêter P
  // the Hub save does. Only registered IDs are accepted, never arbitrary keys.
  const {carryRegisteredComponents}=await import('./component-import.js');
  data.entities.forEach((source,index)=>carryRegisteredComponents(source,parsed[index]));
- state.entities=parsed;state.nextId=next;state.selected=parsed.length?[parsed[0].id]:[];setCamera(data.camera);if(data.workspaces)restoreWorkspaces(data,true);record('Importer scène');notify()}
+ replaceEntities(parsed,'scene');state.nextId=next;state.selected=parsed.length?[parsed[0].id]:[];setCamera(data.camera);if(data.workspaces)restoreWorkspaces(data,true);record('Importer scène');notify()}
 
 // Hierarchy > Set as first / last sibling: one undoable edit.
 export function setSelectedSiblingEdge(edge){
  if(state.playing)throw Error('Impossible de réordonner la hiérarchie pendant Play');
  const result=setSiblingEdge(state.entities,[...state.selected],edge,{mode:workspace.mode});
  if(!result.changed)return false;
- state.entities=result.entities;state.selected=result.selected;
+ replaceEntities(result.entities,'scene');state.selected=result.selected;
  record(edge==='first'?'Placer en premier frère':'Placer en dernier frère');notify();return true;
 }
 export function duplicateSelected(){
@@ -125,7 +125,7 @@ export function duplicateSelected(){
  // Unity duplicates in place; the copy is selected so it can be moved.
  const result=duplicateEntitySubtrees(state.entities,state.selected,state.nextId,{offset:0});
  if(!result.selected.length)return;
- state.entities=result.entities;state.selected=result.selected;state.nextId=result.nextId;
+ replaceEntities(result.entities,'scene');state.selected=result.selected;state.nextId=result.nextId;
  record('Dupliquer '+result.selected.length+' objet(s) avec leurs enfants');
  notify();
 }
@@ -138,7 +138,7 @@ for(const [x,y] of [[280,260],[520,125],[700,335],[975,380]])add('Crate '+(entit
 for(const [x,y] of [[190,430],[875,75]])add('Medkit '+(entities.length+1),'prefab','medkit',x,y,46,54,{hp:1,behavior:'none'});
 add('Jeep','prefab','jeep',230,390,110,66,{hp:200,behavior:'none'});
 add('Campfire','prefab','campfire',550,530,60,72,{hp:100,behavior:'none'});
-state.entities=entities;state.nextId=entities.length+1;state.selected=[1];setCamera({x:65,y:40,zoom:.8});state.demoGuide='Combat 2D : ZQSD/WASD pour bouger, F ou clic pour tirer, H pour se soigner.';record('Charger Combat Sandbox');notify()}
+replaceEntities(entities,'scene');state.nextId=entities.length+1;state.selected=[1];setCamera({x:65,y:40,zoom:.8});state.demoGuide='Combat 2D : ZQSD/WASD pour bouger, F ou clic pour tirer, H pour se soigner.';record('Charger Combat Sandbox');notify()}
 
 export function loadDrivingDemo(){return loadAuthoredDemo('garage')}
 
@@ -151,7 +151,7 @@ const door=defaultLogic();door.prompt='Ouvrir la porte';door.conditions=[{type:'
 add('Porte verrouillée','object',620,177,35,95,'#91705a',door);
 const greet=defaultLogic();greet.event='onEnter';greet.prompt='Accueil';greet.once=true;greet.actions=[{type:'message',value:'Explore la scène : récupère la clé puis ouvre la porte.'}];
 add('Zone bienvenue','object',175,170,50,90,'#4b90ac',greet);
-state.entities=entities;state.nextId=entities.length+1;state.selected=[2];setCamera({x:100,y:75,zoom:1});state.demoGuide='Logic 2D : approche le coffre, presse E pour la clé, puis ouvre la porte avec E.';record('Charger Visual Logic Demo');notify()}
+replaceEntities(entities,'scene');state.nextId=entities.length+1;state.selected=[2];setCamera({x:100,y:75,zoom:1});state.demoGuide='Logic 2D : approche le coffre, presse E pour la clé, puis ouvre la porte avec E.';record('Charger Visual Logic Demo');notify()}
 
 export function loadRpgDemo(){return loadAuthoredDemo('town')}
 
@@ -161,7 +161,7 @@ export function loadNinjaZombieDemo(){
  add('Shadow Ninja','ninja',135,245,{hp:100,animation:'idle'});
  for(const [id,x,y] of [['zombie',440,180],['zombie-runner',680,235],['zombie-crawler',500,420],['zombie-brute',830,355],['zombie',980,150]])add('Zombie '+(all.length+1),id,x,y,{behavior:'chase',hp:id==='zombie-brute'?200:75,aiSpeed:id==='zombie-runner'?110:id==='zombie-crawler'?36:62,animation:id==='zombie-crawler'?'crawl':'walk_zombie'});
  for(const [id,x,y] of [['crate',360,325],['crate',730,105],['sandbag',710,450],['rock',970,450],['pine',320,80],['pine',1010,275],['fire',605,460],['smoke',860,85]])add(id,id,x,y,{behavior:'none'});
- state.entities=all;state.nextId=all.length+1;state.selected=[1];setCamera({x:70,y:45,zoom:.85});state.demoGuide='Ninja 2D : ZQSD/WASD, K pour le katana, F pour attaquer à distance.';record('Charger Ninja vs Zombies');notify();
+ replaceEntities(all,'scene');state.nextId=all.length+1;state.selected=[1];setCamera({x:70,y:45,zoom:.85});state.demoGuide='Ninja 2D : ZQSD/WASD, K pour le katana, F pour attaquer à distance.';record('Charger Ninja vs Zombies');notify();
 }
 
 export function loadBuildingDemo(){
@@ -181,7 +181,7 @@ export function loadBuildingDemo(){
  add('city-house',290,410,{buildTeam:1});
  add('fantasy-castle',760,430,{buildTeam:2,buildState:'construction',constructionProgress:18});
  add('sports-stadium',1050,390,{buildTeam:0});
- state.entities=entities;state.nextId=entities.length+1;state.selected=[3];setCamera({x:25,y:55,zoom:.8});state.demoGuide='RTS 2D : lance Play et observe les unités produites par Barracks et Factory.';record('Charger Buildings RTS Demo');notify();
+ replaceEntities(entities,'scene');state.nextId=entities.length+1;state.selected=[3];setCamera({x:25,y:55,zoom:.8});state.demoGuide='RTS 2D : lance Play et observe les unités produites par Barracks et Factory.';record('Charger Buildings RTS Demo');notify();
 }
 
 export function setGameModeOnScene(kind='deathmatch'){
@@ -207,7 +207,7 @@ export function loadGameModeDemo(kind='deathmatch'){
  if(kind==='roleplay'){insert('Police Station','prefab','city-police',850,380);insert('Hospital','prefab','city-hospital',580,390);insert('Shop','prefab','city-shop',240,450);insert('Maison RP','prefab','city-house',110,570);insert('Garage / Workshop','prefab','city-warehouse',1030,160);insert('Military HQ','prefab','rts-hq',1110,440)}
  if(kind==='frontline'){insert('Outpost','prefab','rts-bunker',780,180);insert('Command Post','prefab','rts-hq',1050,430)}
  if(['roleplay','battleRoyale','frontline','teamDeathmatch','deathmatch'].includes(kind)){insert('Jeep jouable','prefab','jeep',175,335,{maxSpeed:280,acceleration:245,brakeForce:320,turnRate:150,drag:1.4,collisionRadius:24});insert('Buggy jouable','prefab','buggy',865,555,{maxSpeed:330,acceleration:290,brakeForce:390,turnRate:170,drag:1.6,collisionRadius:22})}
- state.entities=result;state.nextId=result.length+1;state.selected=[1];setCamera({x:45,y:45,zoom:.85});state.demoGuide='Mode '+kind+' : ZQSD/WASD pour bouger, F pour tirer ; objectifs et scores en Play.';record('Démo '+kind);notify();
+ replaceEntities(result,'scene');state.nextId=result.length+1;state.selected=[1];setCamera({x:45,y:45,zoom:.85});state.demoGuide='Mode '+kind+' : ZQSD/WASD pour bouger, F pour tirer ; objectifs et scores en Play.';record('Démo '+kind);notify();
 }
 
 export function loadElementsDemo(){
@@ -217,7 +217,7 @@ export function loadElementsDemo(){
  items.push({id:1,name:'Explorer',type:'character',skin:'scout',animation:'idle',x:100,y:245,w:48,h:76,color:'#57bea9',hp:100});
  const map=[['coin',220,150],['gem',310,150],['health-pickup',400,150],['ammo-pickup',490,150],['keycard',580,150],['locked-gate',750,150],['lever',660,150],['checkpoint',215,340],['spike-trap',330,340],['laser-trap',440,340],['boost-pad',540,340],['teleporter',660,340],['portal-pad',910,330],['finish-line',1080,370],['shield-pickup',850,150],['quest-scroll',980,150],['supply-crate',1100,150]];
  for(const [id,x,y] of map)add(id,x,y,id==='teleporter'?{elementTargetX:950,elementTargetY:290}:{});
- state.entities=items;state.nextId=items.length+1;state.selected=[1];setCamera({x:15,y:40,zoom:.9});state.demoGuide='Elements 2D : ramasse les bonus, E pour actionner le levier et ouvrir la porte.';record('Charger Elements Demo');notify();
+ replaceEntities(items,'scene');state.nextId=items.length+1;state.selected=[1];setCamera({x:15,y:40,zoom:.9});state.demoGuide='Elements 2D : ramasse les bonus, E pour actionner le levier et ouvrir la porte.';record('Charger Elements Demo');notify();
 }
 
 // Each demo is a complete, playable sandbox for its own project type.

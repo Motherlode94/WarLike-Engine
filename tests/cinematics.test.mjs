@@ -102,3 +102,58 @@ test('the demo opens only on request, as a new project',()=>{
  assert.match(demo,/createProject\(WARLIKE_ONE_PROJECT,'3d'\)/);
  assert.doesNotMatch(readFileSync(new URL('../js/core/project-hub.js',import.meta.url),'utf8'),/warlike-one/i,'new projects stay empty');
 });
+
+test('Vehicle Pursuit chases the player, brakes at the follow distance, avoids obstacles and signals contact',async()=>{
+ const {defaultVehiclePursuit,pursuitState}=await import('../js/core/cinematics.js');
+ resetStandardComponents();
+ const M=64,box=(id,x,z,size=2)=>({id,type:'object',x:x*M-size*M/2,y:z*M-size*M/2,w:size*M,h:size*M,depth3d:size*M,elevation3d:0,rotation:0});
+ const pursuer={...box(1,0,0),vehiclePursuit:{...defaultVehiclePursuit(),startSignal:'go',stopSignal:'halt',maxSpeed:15,followDistance:6,contactDistance:7,contactSignal:'hit'}};
+ const player=box(2,0,-60,1);
+ const wall={...box(3,0,-25,3),collision3d:true,solid3d:true};
+ const entities=[pursuer,player,wall];
+ const pivot=o=>entityPivot3d(o);
+ frames(entities,1,{player});
+ assert.deepEqual(pivot(pursuer),[0,0,0],'waits for its start signal');
+ const emitted=[];let minWall=Infinity;
+ updateStandardComponents(1/30,{playing:true,mode:'3d',entities,player,signals:['go']},{emitSignal:s=>emitted.push(s)});
+ for(let t=0;t<12;t+=1/30){updateStandardComponents(1/30,{playing:true,mode:'3d',entities,player,signals:[]},{emitSignal:s=>emitted.push(s)});const p=pivot(pursuer);minWall=Math.min(minWall,Math.hypot(p[0],p[2]+25))}
+ const p=pivot(pursuer),d=Math.hypot(p[0],p[2]+60);
+ assert.ok(d<8,'caught up with the player: '+d);
+ assert.ok(d>2,'stops behind, not on top of the player: '+d);
+ assert.ok(minWall>1.5,'went around the obstacle: '+minWall);
+ assert.ok(emitted.includes('hit'),'contact signal');
+ // Breaking off: the stop signal brakes it to a halt.
+ player.y-=200*M;
+ updateStandardComponents(1/30,{playing:true,mode:'3d',entities,player,signals:['halt']},{emitSignal:()=>{}});
+ frames(entities,4,{player});
+ assert.equal(pursuitState(pursuer).speed,0);
+});
+
+test('WARLIKE ONE trailer: an interceptor pursues the player during the drive',()=>{
+ const {entities}=createWarlikeOneTrailerScene();
+ const c=entities.find(o=>o.id===I.pursuerC);
+ assert.equal(c.vehiclePursuit.startSignal,'chase:end');
+ assert.equal(c.vehiclePursuit.stopSignal,'arrival:start');
+ assert.ok(componentChoices('3d').some(d=>d.id==='vehiclePursuit'));
+});
+
+test('Procedural audio loops are deterministic, normalized and seamless; the trailer has sound sources',async()=>{
+ const {synthLoop,PROCEDURAL_LOOPS,isProceduralLoop}=await import('../js/core/procedural-loops.js');
+ const {soundChoices}=await import('../js/core/audio-sources.js');
+ for(const [id] of PROCEDURAL_LOOPS){
+  const a=synthLoop(id,22050,id==='loop-siren'||id==='loop-wind'?2:1),b=synthLoop(id,22050,id==='loop-siren'||id==='loop-wind'?2:1);
+  assert.deepEqual(a,b,id+' deterministic');
+  const peak=Math.max(...a.map(Math.abs));assert.ok(peak>.79&&peak<=.8001,id+' normalized');
+  assert.ok(a.every(Number.isFinite),id+' finite');
+  assert.ok(soundChoices.includes(id),id+' offered in the Inspector');
+ }
+ // The siren is purely periodic: the loop seam is as smooth as any other sample step.
+ const siren=synthLoop('loop-siren',22050,2);let step=0;for(let i=1;i<siren.length;i++)step=Math.max(step,Math.abs(siren[i]-siren[i-1]));
+ assert.ok(Math.abs(siren[0]-siren.at(-1))<=step*1.01);
+ assert.equal(synthLoop('nope'),null);assert.equal(isProceduralLoop('vehicle'),false);
+ const {entities}=createWarlikeOneTrailerScene();
+ const sounds=entities.filter(o=>o.audioEnabled&&isProceduralLoop(o.audioClip));
+ assert.ok(sounds.length>=9);
+ for(const o of sounds.filter(o=>o.positionConstraint))assert.ok(entities.some(e=>e.id===o.positionConstraint.sourceId),'rides on an existing vehicle');
+ assert.ok(sounds.some(o=>o.positionConstraint?.sourceId===I.pursuerC&&o.audioClip==='loop-siren'));
+});

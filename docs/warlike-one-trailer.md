@@ -4,7 +4,7 @@ Ouvrir : **Fichier ▸ Ouvrir la démo WARLIKE ONE (trailer)**. La démo est cr�
 
 ## Déroulé (Play)
 1. **La poursuite** (Timeline « La poursuite », 12,8 s) : l'Intercepteur file sur la route, poursuivi par deux véhicules, escorté par l'hélicoptère Viper. Trois plans : bord de route, hélico latéral, caméra embarquée. Bandes noires, commandes bloquées, **Espace** pour passer.
-2. **La conduite** : à la fin de la Timeline, le joueur prend le volant (caméra replacée derrière la voiture). Objectif : rejoindre la balise de la base avancée, en évitant barrages, caisses, fûts et camions abandonnés.
+2. **La conduite** : à la fin de la Timeline, le joueur prend le volant (caméra replacée derrière la voiture). Objectif : rejoindre la balise de la base avancée, en évitant barrages, caisses, fûts et camions abandonnés. Un troisième intercepteur (**Vehicle Pursuit**) prend le joueur en chasse, contourne les obstacles et abandonne quand la cinématique d'arrivée commence.
 3. **L'arrivée** : la **Timeline Trigger** de la balise lance la Timeline « L'arrivée » (10,5 s) : plan grue, atterrissage du transport Atlas, passage du Titan, plan sur la portière.
 4. **Le débarquement** : Kade descend de la voiture ; nouvel objectif « Traverse la base jusqu'à la porte WARLIKE ONE », gardes hostiles.
 5. **La porte** : la Timeline Trigger de la porte lance une courte Timeline (2,6 s) dont le signal charge la scène **WARLIKE ONE** (Blueprint « Charger la scène »). Arrêter le Play ramène à la scène du trailer.
@@ -17,6 +17,7 @@ Carte ouverte de 500 × 500 m : route, désert, forêts et rochers, deux chasseu
 | **Playable Director** | Signaux, **piste caméra** (Cinemachine Track : « début-fin:ID caméra »), options **Cinématique** : bandes noires, blocage des commandes, passable |
 | **Spline Animate** (Animation) | Déplace un objet sur un chemin « x,z[,hauteur] ; … » en mètres : voitures, avions, hélicoptères, caméras sur rail ; démarrage au signal, signal d'arrivée, inclinaison en virage |
 | **Timeline Trigger** (Playables) | Lance un Director quand le joueur (à pied ou au volant) entre dans la zone |
+| **Vehicle Pursuit** (Navigation) | IA de poursuite cinématique : prend en chasse le joueur ou son véhicule, freine à la distance de poursuite, contourne les obstacles, altitude optionnelle (hélicoptères) ; démarrage / abandon sur signal, signal au contact |
 | **Look At Constraint** | Vise la cible (une caméra 3D vise en lacet et tangage) |
 | Blueprints | « Mettre le joueur au volant », « Faire descendre le joueur du véhicule », « Timeline · Passer la cinématique », objectifs, messages (sous-titres pendant une cinématique) |
 
@@ -27,6 +28,12 @@ Carte ouverte de 500 × 500 m : route, désert, forêts et rochers, deux chasseu
 - cliquer sur la règle ou **▶** prévisualise la cinématique dans la Scene : véhicules et aéronefs sur leurs chemins, objets activés, et le plan caméra actif dans l'aperçu Camera ;
 - l'aperçu ne modifie pas le projet : la scène est rétablie dès qu'on agit ailleurs (Hierarchy, Inspector, Scene, sauvegarde, Play) et la sauvegarde automatique est suspendue pendant l'aperçu ;
 - en Play, la tête de lecture suit le Director.
+
+## Son
+- **Boucles procédurales** dans le clip des Audio Sources (Inspector) : moteur de voiture, sirène de police, rotor d'hélicoptère, réacteur, vent. Elles sont synthétisées par le moteur (aucun fichier audio), sans coupure au bouclage, et fonctionnent aussi dans l'export.
+- **Doppler** (case de l'Audio Source, désactivée par défaut) : la hauteur du son suit la vitesse d'approche ou d'éloignement.
+- **Oreille** : pendant un plan de Timeline, la caméra du plan ; au volant, la voiture ; sinon l'Audio Listener ou le joueur, comme avant.
+- Le trailer place une source sur chaque véhicule (Position Constraint) : sirènes des poursuivants, moteurs, rotors, réacteurs, et le vent sur la plaine.
 
 ## Modèles
 Bibliothèque intégrée (GLB) : SWAT et soldats Quaternius, voitures, cônes, débris Kenney Car Kit, hangars Space Kit, bâtiment City Kit, arbres et rochers Nature Kit. Les avions et hélicoptères sont des formes procédurales (aucun GLB d'aéronef dans la bibliothèque pour l'instant).

@@ -467,6 +467,24 @@ for(const event of ['warlike:annotation-open','warlike:annotation-close'])docume
 
 initSimpleHub();
 // Bouton WARLIKE ONE dans la barre du Hub, à côté de « Nouveau projet ».
+// Lien Engine → jeu : « Jouer dans WARLIKE ONE » ouvre le jeu et lui envoie la scène telle qu'elle est dans l'éditeur,
+// sans exporter de fichier (le jeu répond « prêt », l'Engine envoie la scène par postMessage).
+const WARLIKE_ONE='https://warlike-one.pages.dev/';
+const isWarlikeOneScene=()=>state.entities.some(o=>(o.tags||[]).some(t=>String(t).startsWith('warlike-one-')));
+async function playInWarlikeOne(){
+ // La fenêtre s'ouvre tout de suite (geste de l'utilisateur) ; la scène part dès que le jeu dit « prêt » et qu'elle est préparée.
+ const game=window.open(WARLIKE_ONE+'?engine=live','warlike-one');if(!game){alert('Autorise les fenêtres pop-up pour ouvrir WARLIKE ONE.');return}
+ const origin=new URL(WARLIKE_ONE).origin;let ready=false,scene=null;
+ const send=()=>{if(ready&&scene){game.postMessage({type:'warlike-one:scene',scene},origin);removeEventListener('message',onReady)}};
+ const onReady=event=>{if(event.origin===origin&&event.source===game&&event.data?.type==='warlike-one:ready'){ready=true;send()}};
+ addEventListener('message',onReady);setTimeout(()=>removeEventListener('message',onReady),60000);
+ const {model3dById}=await import('./assets/real-models-3d.js');const models={};
+ for(const e of state.entities)for(const id of [e.model3dId,e.assetId]){const a=id&&model3dById(id);if(a?.url?.startsWith('./assets/free/'))models[id]=a.url.slice(14).replace(/\.glb$/,'')}
+ scene={version:5,title:'WARLIKE ONE',source:'WarLike Engine (éditeur)',entities:structuredClone(state.entities),models};send();
+}
+if(!globalThis.__WARLIKE_BUILD__){const play=document.querySelector('#play');if(play){const b=document.createElement('button');b.id='playWarlikeOne';b.type='button';b.textContent='◈ Jouer dans WARLIKE ONE';b.title='Ouvre le jeu WARLIKE ONE avec la scène telle qu’elle est dans l’éditeur';b.className=play.className;b.hidden=true;b.onclick=()=>playInWarlikeOne().catch(e=>alert('WARLIKE ONE : '+e.message));
+ // La barre d'outils est reconstruite par d'autres panneaux : le bouton se replace à côté de « Tester » si besoin.
+ const sync=()=>{const p=document.querySelector('#play');if(p&&!b.isConnected)p.after(b);b.hidden=!(workspace.mode==='3d'&&isWarlikeOneScene())};document.addEventListener('warlike:change',sync);document.addEventListener('warlike:project',sync);setInterval(sync,2000);sync()}}
 if(!globalThis.__WARLIKE_BUILD__){const anchor=document.querySelector('#hubNewProject')||document.querySelector('#hubCreate');if(anchor){const b=document.createElement('button');b.id='hubWarlikeOne';b.type='button';b.className=anchor.className;b.textContent='◈ WARLIKE ONE';b.title='Ouvrir la scène du jeu WARLIKE ONE : ce que tu modifies ici apparaît dans le jeu';b.onclick=openWarlikeOne;anchor.before(b)}
  if(new URLSearchParams(location.search).get('open')==='warlike-one')openWarlikeOne()}
 

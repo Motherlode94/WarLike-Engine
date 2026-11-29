@@ -12,10 +12,11 @@ La vue 3D se cadre sur le joueur, au début de l’entraînement. **Tester** lan
 
 Le constructeur `createWarlikeOneScene` (`js/core/warlike-one-scene.js`) est aussi enregistré dans `loadAuthoredDemo` sous l’identifiant `warlikeone`. Le fichier JSON est régénéré par `node scripts/build-warlike-one-scene.mjs` (`--check` pour vérifier qu’il est à jour).
 
-## Contenu (260 objets)
+## Contenu (272 objets)
 
 - **Entraînement** (plateforme suspendue au sud) : balise d’arrivée → caisse du blaster (E) → trois cibles → arène avec abris, deux drones et un marcheur → trousse de soin → gardien de la porte → porte WARLIKE ONE (E) qui téléporte le joueur dans le hub. Quatre barrières d’énergie et une barrière rouge s’ouvrent par signaux (`one:gate1` à `one:gate4`, `one:portal`).
 - **Hub** (au nord, 80 × 80 m) : place centrale, fontaine et hologramme qui cite les sagas, bancs, routes, jardins, rambardes, six districts (ENGINE, MODELISER, LIBRARY, HEART NEXUS, STUDIO, BUSINESS) avec tours, bandeaux néon, antennes, entrées interactives, lampadaires, skyline Kenney City Kit.
+- **Véhicules** : six voitures garées le long des routes, un bus à l’arrêt sud, quatre voitures « Circulation » (dans WARLIKE ONE elles roulent sur la boucle de routes, freinent et klaxonnent devant le joueur) et la navette de largage de l’entraînement (Quaternius Cars, Public Transport, Kenney Space Kit).
 - **Personnages** : les 17 personnages WarLike devant leur district (modèles Quaternius Ultimate Animated Character) et Monsieur Carlin.
 - **Découvertes** : cinq fragments, caisses, note de Nalia, plan de WARLIKE ONE, scène de concert SEVEN.
 
@@ -23,7 +24,7 @@ Modèles : Quaternius Cyberpunk Game Kit et Ultimate Animated Character, Kenney 
 
 ## Éditer le jeu depuis l’Engine
 
-Comme UEFN pour Fortnite : la scène de l’Engine est le monde du jeu. WARLIKE ONE lit `assets/scene/warlike-one.scene.json` (copie de ce fichier) : tout objet déplacé, ajouté ou supprimé ici apparaît, bouge ou disparaît dans le jeu, collisions comprises. Pour tester une modification sans publier : **Exporter** la scène, puis dans le jeu Carte (M) → **Importer une scène (.json)**.
+Comme UEFN pour Fortnite : la scène de l’Engine est le monde du jeu, et le jeu dépend de l’Engine. Au lancement, WARLIKE ONE lit `examples/warlike-one/warlike-one.scene.json` directement sur https://warlike-engine.pages.dev (CORS ouvert par `_headers` sur `/examples/*` et `/js/*`). Les modèles sont résolus par le champ `models` de la scène (généré par le script) ou, pour un modèle ajouté dans l’éditeur, par `js/assets/real-models-3d.js` de l’Engine. Pousser une modification de ce fichier sur `main` la publie dans le jeu, sans toucher au dépôt du jeu : tout objet déplacé, ajouté ou supprimé ici apparaît, bouge ou disparaît dans le jeu, collisions comprises. Pour tester une modification sans publier : bouton **◈ Jouer dans WARLIKE ONE** (barre d’outils, à côté de « Tester », visible quand la scène WARLIKE ONE est ouverte). Le jeu s’ouvre dans un nouvel onglet et reçoit la scène de l’éditeur, objets ajoutés compris. Autre voie : **Exporter**, puis dans le jeu Carte (M) → **Importer une scène (.json)**.
 
 Les **WarLike Originals** (habitat martien, entrepôt, station radar, tours de garde, blocs de béton) ne sont pas encore dans le catalogue de l’Engine : ils sont représentés par des boîtes violettes étiquetées `wlo:<id>` (groupe *Hub / WarLike Originals*). Le jeu y affiche le vrai modèle.
 

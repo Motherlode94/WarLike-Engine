@@ -13,10 +13,12 @@ const PITCH_SIGN=1;
 
 export const defaultSplineAnimate=()=>({enabled:true,points:'0,0 ; 10,0 ; 10,10',speed:8,loopMode:'once',alignToPath:true,bank:0,playOnAwake:true,startSignal:'',completeSignal:'',smooth:true});
 export const defaultTimelineTrigger=()=>({enabled:true,directorId:0,radius:6,target:'playerOrVehicle',once:true,signal:''});
+export const defaultVehiclePursuit=()=>({enabled:true,targetId:0,startSignal:'',stopSignal:'',maxSpeed:18,acceleration:9,turnRate:110,followDistance:6,altitude:0,avoidObstacles:true,contactDistance:3,contactSignal:''});
 
 export const cinematicComponentLabels=Object.freeze({
  splineAnimate:{enabled:'Actif',points:'Points · « x,z[,hauteur] ; … » en mètres',speed:'Vitesse · m/s',loopMode:'Fin : once, loop ou pingPong',alignToPath:'Orienter selon le chemin',bank:'Inclinaison en virage · degrés (avions)',playOnAwake:'Lecture au démarrage (Play On Awake)',startSignal:'Démarrer au signal (vide = au démarrage)',completeSignal:'Signal envoyé à l’arrivée',smooth:'Courbe lissée (Catmull-Rom)'},
- timelineTrigger:{enabled:'Actif',directorId:'Playable Director · ID objet',radius:'Rayon · m',target:'Déclencheur : player, vehicle ou playerOrVehicle',once:'Une seule fois',signal:'Signal envoyé à l’entrée'}
+ timelineTrigger:{enabled:'Actif',directorId:'Playable Director · ID objet',radius:'Rayon · m',target:'Déclencheur : player, vehicle ou playerOrVehicle',once:'Une seule fois',signal:'Signal envoyé à l’entrée'},
+ vehiclePursuit:{enabled:'Actif',targetId:'Cible · ID objet (0 = joueur ou son véhicule)',startSignal:'Démarrer au signal (vide = au démarrage)',stopSignal:'Abandonner au signal',maxSpeed:'Vitesse max · m/s',acceleration:'Accélération · m/s²',turnRate:'Braquage · degrés/s',followDistance:'Distance de poursuite · m',altitude:'Altitude au-dessus de la cible · m (0 = au sol)',avoidObstacles:'Contourner les obstacles',contactDistance:'Distance de contact · m',contactSignal:'Signal envoyé au contact'}
 });
 export const cinematicComponentOptions=Object.freeze({
  splineAnimate:{loopMode:[['once','Once · s’arrête à la fin'],['loop','Loop · recommence'],['pingPong','Ping-pong · aller-retour']]},
@@ -135,6 +137,63 @@ export function poseSplineAt(o,config,distance){
  place(o,config,{path,distance:d,direction,bank:0},10);return true;
 }
 
+// Vehicle Pursuit: kinematic chase of the player (or their vehicle) for chase
+// scenes: steering with a turn-rate limit, braking at the follow distance,
+// simple obstacle avoidance, optional altitude for helicopters.
+const wrap=deg=>((n(deg)+180)%360+360)%360-180;
+const solidObstacle=o=>o&&o.visible!==false&&o.enabled!==false&&!o._sequenceDestroyed&&(o.collision3d===true||o.solid3d===true||o.collider3d?.enabled===true)&&o.solid3d!==false;
+function pursuitTarget(c,ctx,vehicleOf){
+ const id=Math.trunc(n(c.targetId));
+ if(id>0)return (ctx.entities||[]).find(e=>e?.id===id&&e.enabled!==false)||null;
+ const player=ctx?.player;if(!player)return null;
+ return vehicleOf?.(player)||player;
+}
+export const pursuitState=o=>runtime.get(o)?.pursuit||null;
+function updatePursuit(o,c,dt,ctx,signals,emit,vehicleOf){
+ const s=stateFor(o);s.pursuit??={active:null,speed:0,cooldown:0,stopped:false};const st=s.pursuit;
+ if(st.active==null)st.active=!String(c.startSignal||'').trim();
+ const start=String(c.startSignal||'').trim(),stop=String(c.stopSignal||'').trim();
+ if(!st.active&&!st.stopped&&start&&signals.includes(start))st.active=true;
+ if(st.active&&stop&&signals.includes(stop)){st.active=false;st.stopped=true}
+ st.cooldown=Math.max(0,st.cooldown-dt);
+ const target=st.active?pursuitTarget(c,ctx,vehicleOf):null;
+ const self=entityPivot3d(o);let desired=n(o.rotation),goalSpeed=0,dist=Infinity;
+ if(target&&target!==o){
+  const t=entityPivot3d(target);let dx=t[0]-self[0],dz=t[2]-self[2];dist=Math.hypot(dx,dz);
+  if(dist>1e-3){
+   dx/=dist;dz/=dist;
+   if(c.avoidObstacles!==false&&n(c.altitude)<=0){
+    const look=6+st.speed*.6,fx=Math.sin(n(o.rotation)*Math.PI/180),fz=-Math.cos(n(o.rotation)*Math.PI/180);
+    for(const e of ctx.entities||[]){
+     if(e===o||e===target||e===ctx.player||!solidObstacle(e))continue;
+     const r=Math.max(n(e.w),n(e.depth3d,n(e.h)))/128;if(r<=0||r>14)continue;
+     const p=entityPivot3d(e),ox=p[0]-self[0],oz=p[2]-self[2],ahead=ox*fx+oz*fz;if(ahead<=0||ahead>look+r)continue;
+     const side=ox*fz-oz*fx,clear=r+1.6;if(Math.abs(side)>=clear)continue;
+     // Steer away from the obstacle's side, harder when it is close.
+     const push=(clear-Math.abs(side))/clear*(1-ahead/(look+r))*2.2,sign=side>=0?1:-1;
+     dx+=fz*sign*push*-1;dz+=-fx*sign*push*-1;
+    }
+   }
+   desired=headingFromDirection(dx,dz);
+  }
+  const follow=Math.max(0,n(c.followDistance,6));
+  // Arrive at the follow distance: the fastest speed that can still brake in time.
+  const brake=2*Math.max(.1,n(c.acceleration,9));
+  goalSpeed=Math.min(Math.max(0,n(c.maxSpeed,18)),Math.sqrt(2*brake*Math.max(0,dist-follow)));
+  if(st.cooldown<=0&&dist<=Math.max(.2,n(c.contactDistance,3))){const signal=String(c.contactSignal||'').trim();if(signal)emit(signal,o.id);st.cooldown=1.5}
+  if(n(c.altitude)>0)o.elevation3d=n(o.elevation3d)+((t[1]+n(c.altitude))-n(o.elevation3d))*Math.min(1,dt*1.5);
+ }
+ const delta=wrap(desired-n(o.rotation)),turn=Math.max(1,n(c.turnRate,110))*dt;
+ o.rotation=n(o.rotation)+clamp(delta,-turn,turn);
+ goalSpeed*=1-Math.min(.6,Math.abs(delta)/180);
+ const accel=Math.max(.1,n(c.acceleration,9))*(goalSpeed<st.speed?2:1)*dt;
+ st.speed+=clamp(goalSpeed-st.speed,-accel,accel);
+ if(st.speed<=1e-3){st.speed=0;return}
+ const r=n(o.rotation)*Math.PI/180;
+ setEntityPivot3d(o,[self[0]+Math.sin(r)*st.speed*dt,n(o.elevation3d),self[2]-Math.cos(r)*st.speed*dt]);
+ if(n(c.altitude)>0){o.rotationZ3d=clamp(-delta*.5,-25,25);o.rotationX3d=clamp(-st.speed*.4,-12,0)}
+}
+
 // Skipping a cinematic jumps one-shot paths to their end pose, like scrubbing a
 // Timeline to its last frame; their arrival signals still fire.
 export function completeSplines(entities,emit=()=>{}){
@@ -183,6 +242,7 @@ export function updateCinematics(dt,ctx,{emit=()=>{},directors=[],playDirector,v
   if(!o||o.enabled===false||o._sequenceDestroyed)continue;
   if(o.splineAnimate&&o.splineAnimate.enabled!==false)updateSpline(o,o.splineAnimate,dt,signals,emit);
   if(o.timelineTrigger&&o.timelineTrigger.enabled!==false)updateTrigger(o,o.timelineTrigger,ctx,emit,{playDirector,vehicleOf});
+  if(o.vehiclePursuit&&o.vehiclePursuit.enabled!==false&&dt>0)updatePursuit(o,o.vehiclePursuit,dt,ctx,signals,emit,vehicleOf);
  }
  // Camera shots and cinematic presentation from the Directors currently playing.
  for(const o of entities)if(o?._timelineShot)o._timelineShot=false;

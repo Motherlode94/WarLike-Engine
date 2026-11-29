@@ -3,6 +3,8 @@ import {freeAudioAssets} from '../assets/free-game-assets.js';
 import {audio,initAudio,unlockAudio,playSound,recordedSoundAsset,recordedSoundBuffer,loadRecordedSound} from './audio.js';
 import {state} from './state.js';
 import {getAsset} from '../assets/catalog.js';
+import {driving3d} from './vehicle-3d.js';
+import {isProceduralLoop,proceduralLoopBuffer,PROCEDURAL_LOOPS} from './procedural-loops.js';
 import {activeAudioFilters,createFilterChain,audioListenerEntity,reverbZoneMix,reverbImpulse} from './audio-filters.js';
 const chains=new Map(); // entity id → filter chain (Unity Audio Filters)
 let zone=null; // Audio Reverb Zone send on the master bus
@@ -22,7 +24,8 @@ function updateReverbZone(listener){
 export const audioClips=new Map(); // Runtime only: blobs are intentionally not serialized in JSON.
 const active=new Map();
 const last=new Map();
-export const soundChoices=['vehicle','shot','laser','door','step','pickup','heal','checkpoint','teleport','switch','explosion','victory',...freeAudioAssets.map(asset=>asset.id)];
+const dopplerState=new Map();
+export const soundChoices=[...PROCEDURAL_LOOPS.map(([id])=>id),'vehicle','shot','laser','door','step','pickup','heal','checkpoint','teleport','switch','explosion','victory',...freeAudioAssets.map(asset=>asset.id)];
 export const distanceGain=(d,range)=>Math.pow(Math.max(0,1-d/Math.max(.1,range)),2);
 export async function importSoundFile(file,o){
  if(!file||!o||!file.type.startsWith('audio/')&&!/\.(wav|mp3|ogg)$/i.test(file.name))throw Error('Choisis un fichier WAV, MP3 ou OGG.');
@@ -35,11 +38,16 @@ export async function importSoundFile(file,o){
  return file.name;
 }
 export const listenerPoint=()=>{
+ // During a Timeline camera shot the ear is the shot camera, like Unity's
+ // Audio Listener on the active camera (a camera's x/y is its eye).
+ const shot=state.entities.find(e=>e?._timelineShot&&e.sceneCamera3d);if(shot)return [Number(shot.x)||0,Number(shot.y)||0];
  const ear=audioListenerEntity(state.entities);if(ear)return [ear.x+ear.w/2,ear.y+ear.h/2];
+ // Driving: the ear rides in the car (the player is hidden in it, not moved).
+ if(driving3d.vehicleId!=null){const car=state.entities.find(e=>e.id===driving3d.vehicleId);if(car)return [car.x+car.w/2,car.y+(car.depth3d??car.h)/2]}
  const player=state.entities.find(e=>e.playable3d===true||e.type==='player'||e.type==='character'||e.type==='prefab'&&getAsset(e.assetId)?.category==='Characters');
  return player?[player.x+player.w/2,player.y+player.h/2]:[0,0];
 };
-export function stopSources(){for(const [id,a] of active){try{a.source.stop()}catch{}try{a.source.disconnect();a.gain.disconnect();a.panner?.disconnect()}catch{}}active.clear();last.clear();for(const chain of chains.values())chain.disconnect();chains.clear();if(zone)zone.wet.gain.value=0}
+export function stopSources(){dopplerState.clear();for(const [id,a] of active){try{a.source.stop()}catch{}try{a.source.disconnect();a.gain.disconnect();a.panner?.disconnect()}catch{}}active.clear();last.clear();for(const chain of chains.values())chain.disconnect();chains.clear();if(zone)zone.wet.gain.value=0}
 export function updateAudioSources(now=performance.now()/1000){
  if(!state.playing||!audio.enabled||!audio.context||audio.context.state!=='running'){if(active.size)stopSources();return}
  const listener=listenerPoint(),liveIds=new Set();updateReverbZone(listener);
@@ -50,27 +58,29 @@ export function updateAudioSources(now=performance.now()/1000){
   const radius=Math.max(1,Number(o.audioRange)||18),level=Math.min(1,Math.max(0,Number.isFinite(Number(o.audioGain))?Number(o.audioGain):.7));
   const spatial=o.audioSpatial!==false;
   const factor=spatial?distanceGain(dist,radius):1;
-  let clip=audioClips.get(o.id);const recorded=recordedSoundAsset(o.audioClip);if(recorded){const buffer=recordedSoundBuffer(o.audioClip);if(buffer)clip={buffer};else{loadRecordedSound(o.audioClip).catch(error=>console.warn('[WarLike Audio Source]',error.message));continue}}
+  let clip=audioClips.get(o.id);const loopClip=isProceduralLoop(o.audioClip);if(loopClip)clip={buffer:proceduralLoopBuffer(audio.context,o.audioClip)};const recorded=!loopClip&&recordedSoundAsset(o.audioClip);if(recorded){const buffer=recordedSoundBuffer(o.audioClip);if(buffer)clip={buffer};else{loadRecordedSound(o.audioClip).catch(error=>console.warn('[WarLike Audio Source]',error.message));continue}}
   const chain=chainFor(o),out=chain?.input||audio.master;
   const existing=active.get(o.id);
   // Adding or removing a filter rebuilds the route on the next frame.
   if(existing&&existing.out!==out){try{existing.source.stop()}catch{}active.delete(o.id);last.delete(o.id);continue}
   if(existing){
    existing.gain.gain.setTargetAtTime(level*factor,audio.context.currentTime,.035);
+   // Doppler (opt-in per source): pitch follows the approach / recession speed.
+   if(o.audioDoppler===true&&existing.source.playbackRate){const prev=dopplerState.get(o.id),dt=prev?now-prev.t:0;let rate=1;if(prev&&dt>0&&dt<.5){const vr=(dist-prev.d)/dt;rate=Math.max(.7,Math.min(1.4,343/(343+vr*Math.max(0,Number(o.audioDopplerLevel??1)))))}const smooth=prev?prev.rate+(rate-prev.rate)*.25:1;existing.source.playbackRate.setTargetAtTime(smooth,audio.context.currentTime,.05);dopplerState.set(o.id,{t:now,d:dist,rate:smooth})}
    if(existing.panner)existing.panner.pan.setTargetAtTime(Math.max(-1,Math.min(1,(x-listener[0])/(radius*64))),audio.context.currentTime,.04);
    continue;
   }
-  if((o.audioClip==='imported'||recorded)&&clip){
+  if((o.audioClip==='imported'||recorded||loopClip)&&clip?.buffer){
    if(!o.audioLoop&&last.has(o.id))continue;
    const source=audio.context.createBufferSource(),gain=audio.context.createGain();
-   source.buffer=clip.buffer;source.loop=o.audioLoop!==false;gain.gain.value=level*factor;
+   source.buffer=clip.buffer;source.loop=loopClip||o.audioLoop!==false;gain.gain.value=level*factor;
    let panner=null;
    if(spatial&&audio.context.createStereoPanner){panner=audio.context.createStereoPanner();panner.pan.value=Math.max(-1,Math.min(1,(x-listener[0])/(radius*64)))}
    source.connect(gain);if(panner){gain.connect(panner);panner.connect(out)}else gain.connect(out);
    active.set(o.id,{source,gain,panner,out});last.set(o.id,now);
    source.onended=()=>{if(active.get(o.id)?.source===source)active.delete(o.id);source.disconnect();gain.disconnect();panner?.disconnect()};
    source.start();
-  }else if(o.audioClip!=='imported'&&factor>.03){
+  }else if(o.audioClip!=='imported'&&!loopClip&&factor>.03){
    const interval=o.audioLoop===false?Infinity:Math.max(.8,Number(o.audioInterval)||3);
    if(!last.has(o.id)||now-last.get(o.id)>=interval){playSound(o.audioClip||'vehicle',{gain:level*factor,pan:spatial?Math.max(-1,Math.min(1,(x-listener[0])/(radius*64))):0,cooldown:0,destination:out});last.set(o.id,now)}
   }
@@ -78,7 +88,8 @@ export function updateAudioSources(now=performance.now()/1000){
  for(const [id,a] of active){if(!liveIds.has(id)){try{a.source.stop()}catch{}active.delete(id)}}
  for(const [id,chain] of chains){if(!liveIds.has(id)){chain.disconnect();chains.delete(id)}}
 }
-export function previewSound(o){unlockAudio();if(o?.audioClip==='imported'){const clip=audioClips.get(o.id);if(!clip)return false;
+export function previewSound(o){unlockAudio();
+ if(isProceduralLoop(o?.audioClip)&&audio.context){const s=audio.context.createBufferSource(),g=audio.context.createGain();s.buffer=proceduralLoopBuffer(audio.context,o.audioClip);s.loop=true;g.gain.value=.6;s.connect(g);g.connect(audio.master);s.start();s.stop(audio.context.currentTime+2.5);s.onended=()=>{s.disconnect();g.disconnect()};return true}if(o?.audioClip==='imported'){const clip=audioClips.get(o.id);if(!clip)return false;
  const s=audio.context.createBufferSource();s.buffer=clip.buffer;s.connect(audio.master);s.start();return true}
  return playSound(o?.audioClip||'click',{cooldown:0});
 }

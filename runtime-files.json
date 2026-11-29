@@ -9016,6 +9016,7 @@
     "js/core/portable-remote-models.js",
     "js/core/post-process-3d.js",
     "js/core/prefab-library.js",
+    "js/core/procedural-loops.js",
     "js/core/production-validation-scene.js",
     "js/core/project-date.js",
     "js/core/project-diagnostics.js",

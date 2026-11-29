@@ -1,0 +1,5 @@
+# WARLIKE ONE (jeu) lit la scène et le registre de modèles de WarLike Engine depuis son propre domaine.
+/examples/*
+  Access-Control-Allow-Origin: *
+/js/*
+  Access-Control-Allow-Origin: *

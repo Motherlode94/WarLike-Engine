@@ -1,3 +1,4 @@
+import {editorHiddenInactiveIds} from './active-hierarchy.js';
 import {timelinePreview} from './timeline-preview.js';
 import {inputActionHint} from './input-actions.js';
 import {setCombatAim,setCombatPointer,combatAttack,usesCombatRuntime} from './combat-runtime.js';
@@ -197,7 +198,8 @@ export function sceneRay3d(x,y,cam,width,height){return cameraRay3d(x,y,cam,widt
 // Ray against oriented scene boxes. Thin ground tiles cannot swallow actor clicks.
 export function pickEntity3d(entities,point,cam,{playing=false}={}){
  const ray=cameraRay3d(point.x,point.y,cam,point.w,point.h),direction=ray.direction,eye=ray.origin;let selected=null,distance=300;
- for(const o of entities){if(!playing&&o.editorHidden||playing&&(o.enabled===false||o.visible===false||o.sequenceEnabled===false||o._hiddenInVehicle||o._sequenceDestroyed||o._fogHidden))continue;const b=objectBounds3d(o),angle=(Number(o.rotation)||0)*Math.PI/180,cs=Math.cos(angle),sn=Math.sin(angle),dx=eye[0]-b.x,dy=eye[1]-b.y,dz=eye[2]-b.z;
+ const inactiveUnpickable=playing?null:editorHiddenInactiveIds(entities);
+ for(const o of entities){if(!playing&&(o.editorHidden||inactiveUnpickable.has(o.id))||playing&&(o.enabled===false||o.visible===false||o.sequenceEnabled===false||o._hiddenInVehicle||o._sequenceDestroyed||o._fogHidden))continue;const b=objectBounds3d(o),angle=(Number(o.rotation)||0)*Math.PI/180,cs=Math.cos(angle),sn=Math.sin(angle),dx=eye[0]-b.x,dy=eye[1]-b.y,dz=eye[2]-b.z;
   const origin=[dx*cs+dz*sn,dy,-dx*sn+dz*cs],ray=[direction[0]*cs+direction[2]*sn,direction[1],-direction[0]*sn+direction[2]*cs],extents=[b.w/2,b.h/2,b.d/2];let near=0,far=distance,hit=true;
   for(let a=0;a<3;a++){if(Math.abs(ray[a])<1e-8){if(Math.abs(origin[a])>extents[a]){hit=false;break}}else{const t1=(-extents[a]-origin[a])/ray[a],t2=(extents[a]-origin[a])/ray[a];near=Math.max(near,Math.min(t1,t2));far=Math.min(far,Math.max(t1,t2));if(near>far){hit=false;break}}}
   if(hit&&far>0&&near<distance){distance=near;selected=o}
@@ -1224,7 +1226,9 @@ document.addEventListener('warlike:company-focus',event=>{if(!state.playing||!co
   if(!state.playing&&!globalThis.__WARLIKE_BUILD__&&view3d.showGrid!==false){bind(grid);model([0,-.02,0],[1,1,1],[.22,.34,.42,1]);profileDraw(grid.count,'lines');gl.drawArrays(gl.LINES,0,grid.count)}
   // Update attached child world matrices after gizmos, scripts and physics.
   if(state.entities.some(o=>o.parentId!==null&&o.parentId!==undefined||Array.isArray(o.worldMatrix3d)))try{updateEditorEntityHierarchy3d(state.entities,{physicsOwnsDynamics:state.playing})}catch(error){if(!view3d._hierarchyWarned){console.warn('[WarLike] Hiérarchie 3D',error);view3d._hierarchyWarned=true}}
-  const objects=[...state.entities].filter(o=>(state.playing||!o.editorHidden)&&(!state.playing||!((o.audioEnabled||o.lightType)&&!o.assetId)&&o.enabled!==false&&o.visible!==false&&o.sequenceEnabled!==false&&!o._hiddenInVehicle&&!o._hiddenInHouse&&!o._modeEliminated&&!o._fogHidden)&&(!isFps()||o!==playableActor(state.entities)));
+  // Scene view: inactive GameObjects (and their children) are not drawn, unless selected.
+  const inactiveHidden=state.playing?null:editorHiddenInactiveIds(state.entities,state.selected);
+  const objects=[...state.entities].filter(o=>(state.playing||!o.editorHidden&&!inactiveHidden.has(o.id))&&(!state.playing||!((o.audioEnabled||o.lightType)&&!o.assetId)&&o.enabled!==false&&o.visible!==false&&o.sequenceEnabled!==false&&!o._hiddenInVehicle&&!o._hiddenInHouse&&!o._modeEliminated&&!o._fogHidden)&&(!isFps()||o!==playableActor(state.entities)));
   if(objects.some(o=>o.socket3d?.targetId!==undefined)){
    const order=new Map(objects.map((o,i)=>[o.id,i]));
    const depth=o=>{let count=0,p=o.socket3d?.targetId,seen=new Set([o.id]);while(order.has(p)&&!seen.has(p)&&count<64){seen.add(p);count++;p=objects[order.get(p)].socket3d?.targetId}return count};

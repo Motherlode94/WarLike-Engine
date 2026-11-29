@@ -65,7 +65,7 @@ export function renderUiComponentsInspector(root,entity){
  if(entity.uiElement){
   entity.uiElement={...defaultUiElement(),...entity.uiElement};
   const body=panel(root,'UI Element');
-  options(body,'uiElement','kind','Type',[['panel','Panel'],['text','Text'],['button','Button'],['progress','Barre de progression'],['image','Image']]);
+  options(body,'uiElement','kind','Type',[['panel','Panel'],['text','Text'],['button','Button'],['progress','Barre de progression'],['image','Image'],['rawImage','Raw Image']]);
   for(const [key,label] of [['dataKey','Clé objectif / chrono / variable'],['text','Texte'],['color','Fond'],['textColor','Couleur du texte'],['eventName','Signal WarNode au clic']]){
    const row=document.createElement('label');row.className='property-row';
    const caption=document.createElement('span');caption.textContent=label;
@@ -79,12 +79,12 @@ export function renderUiComponentsInspector(root,entity){
   flag(body,'uiElement','interactable','Interactable (Play)');
   const kind=entity.uiElement.kind,text=(key,label,placeholder='')=>{
    const row=document.createElement('label');row.className='property-row';const caption=document.createElement('span');caption.textContent=label;
-   const input=document.createElement('input');input.type='text';input.value=String(entity.uiElement[key]||'');input.placeholder=placeholder;input.maxLength=160;input.disabled=state.playing;input.setAttribute('aria-label',label);
+   const input=document.createElement('input');input.type='text';input.value=String(entity.uiElement[key]||'');input.placeholder=placeholder;input.maxLength=key==='texture'?200000:160;input.disabled=state.playing;input.setAttribute('aria-label',label);
    input.onchange=()=>{const value=input.value.trim();if(key.endsWith('Color')&&value&&!/^#[0-9a-f]{6}$/i.test(value)){input.setCustomValidity('Couleur hexadécimale requise (ou vide).');input.reportValidity();return}input.setCustomValidity('');if(value)save('uiElement',key,value);else{delete entity.uiElement[key];record('UI uiElement '+key);notify()}};
    row.append(caption,input);body.append(row);
   };
   // Unity Text (Character / Paragraph). Defaults reproduce the historical rendering.
-  if(['text','button','panel','image'].includes(kind)){
+  if(['text','button','panel','image','rawImage'].includes(kind)){
    number(body,'uiElement','fontSize','Font Size',1,300,1,15);
    options(body,'uiElement','fontStyle','Font Style',[['','Semi-gras (historique)'],['normal','Normal'],['bold','Bold'],['italic','Italic'],['boldItalic','Bold And Italic']]);
    options(body,'uiElement','alignment','Alignment',childAlignments.map(v=>[v,v.replace(/([A-Z])/g,' $1').replace(/^./,c=>c.toUpperCase())]).sort((a,b)=>(a[0]==='middleCenter'?-1:0)-(b[0]==='middleCenter'?-1:0)));
@@ -92,12 +92,16 @@ export function renderUiComponentsInspector(root,entity){
   }
   // Unity Selectable · Transition (Button).
   if(kind==='button'){
-   options(body,'uiElement','transition','Transition',[['','None (historique)'],['colorTint','Color Tint']]);
+   options(body,'uiElement','transition','Transition',[['','None (historique)'],['colorTint','Color Tint'],['spriteSwap','Sprite Swap']]);
+   text('sprite','Source Image · ID d’asset 2D','aucune');
+   if(entity.uiElement.transition==='spriteSwap'){text('highlightedSprite','Highlighted Sprite','= Source Image');text('pressedSprite','Pressed Sprite','= Source Image');text('disabledSprite','Disabled Sprite','= Source Image')}
    if(entity.uiElement.transition==='colorTint'){
     text('highlightedColor','Highlighted Color','auto');text('pressedColor','Pressed Color','auto');text('disabledColor','Disabled Color','auto');
     number(body,'uiElement','fadeDuration','Fade Duration · s',0,5,.05,.1);
    }
   }
+  // Unity Raw Image: Texture (fichier du projet, image intégrée ou adresse https).
+  if(kind==='rawImage')text('texture','Texture · ./assets/… , data:image ou https','./assets/…');
   // Unity Image: Source Image, Image Type, Fill.
   if(kind==='image'){
    text('sprite','Source Image · ID d’asset 2D','ex. crate');

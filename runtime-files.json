@@ -8983,6 +8983,7 @@
     "js/core/input-actions.js",
     "js/core/input.js",
     "js/core/inspector-model.js",
+    "js/core/inspector-order.js",
     "js/core/inspector-prefabs.js",
     "js/core/interaction-range.js",
     "js/core/iron-defiance-company-scene.js",

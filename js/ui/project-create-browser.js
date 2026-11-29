@@ -1,5 +1,5 @@
 import {installPrefabDrops} from './prefab-drag-drop.js';
-import {installAssetHierarchyDrops} from './asset-hierarchy-drop.js';
+import {installAssetHierarchyDrops,materialDragType} from './asset-hierarchy-drop.js';
 // WarLike Editor project documents. Authoring assets are versioned project-local
 // JSON documents; no implied runtime support until an importer consumes the type.
 import {gameProject} from '../core/game-project.js';
@@ -103,6 +103,8 @@ export function mountProjectCreateBrowser(){
    const name=document.createElement('span');name.textContent=asset.name;
    const download=document.createElement('button');download.type='button';download.textContent='Exporter';download.title='Télécharger le document JSON éditable';download.onclick=()=>downloadProjectDocument(asset);
    const remove=document.createElement('button');remove.type='button';remove.textContent='Supprimer';remove.title='Supprimer ce document du projet';remove.onclick=()=>{if(confirm('Supprimer '+asset.name+' ?'))removeProjectDocument(asset.id)};
+   // Unity: drag a Material onto a GameObject (Hierarchy row, Scene view or Inspector).
+   if(asset.type==='material'){row.draggable=true;row.title='Glisser sur un objet pour appliquer ce matériau';row.addEventListener('dragstart',event=>{event.dataTransfer.setData(materialDragType,JSON.stringify({id:asset.id,name:asset.name,data:asset.data}));event.dataTransfer.effectAllowed='copy'})}
    row.append(name,download,remove);list.append(row);
   }
  }

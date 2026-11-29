@@ -15,8 +15,23 @@ import {placeAtCreationPivot} from '../core/editor-create-catalog.js';
 import {moveHierarchyEntities} from '../core/editor-hierarchy-drop.js';
 import {descendants} from '../core/scene-graph-v2.js';
 import {createLinkedPrefab} from './inspector-prefabs.js';
+import {applyMaterialToEntity} from '../core/inspector-order.js';
+import {readPrefabs,prefabMode,makePrefabHierarchy,updatePrefab} from '../core/prefab-library.js';
+import {resolveAnimatorSceneTarget} from './project-animator-assets.js';
+import {inspectedObjects} from './inspector-context.js';
 
-export const assetDragType='application/x-warlike-asset',objectDragType='application/x-warlike-object';
+export const assetDragType='application/x-warlike-asset',objectDragType='application/x-warlike-object',materialDragType='application/x-warlike-material';
+// Unity: dragging a GameObject onto an existing prefab asset replaces that asset
+// (after confirmation); the dragged object becomes an instance of it.
+export function replacePrefabWith(prefabId,root,entities,{mode,storage=globalThis.localStorage}={}){
+ const prefab=readPrefabs(storage).find(p=>p.id===prefabId);if(!prefab)throw Error('Prefab absent.');
+ if(prefabMode(prefab)!==mode)throw Error('Ce prefab appartient à un projet '+String(prefabMode(prefab)).toUpperCase()+'.');
+ const hierarchy=makePrefabHierarchy(root,entities,{mode,prefabs:readPrefabs(storage)});
+ const next={...hierarchy,id:prefab.id,name:prefab.name};updatePrefab(next,storage);
+ const keys=new Set(next.nodes.map(node=>node.key));
+ for(const entity of entities)if(keys.has('node-'+entity.id)){entity.prefabSourceId=next.id;entity.prefabNodeKey='node-'+entity.id;entity.prefabInstanceRootId=root.id;entity.prefabLinks=[{prefabId:next.id,nodeKey:entity.prefabNodeKey,rootId:root.id}];entity.prefabOverrides=[]}
+ return next;
+}
 const context=()=>JSON.stringify([gameProject.id,gameProject.activeSceneId,workspace.mode]);
 
 // Pure part, shared with the tests: the new entity for a library asset.
@@ -60,13 +75,33 @@ export function installAssetHierarchyDrops(){
  const hierarchy=event=>has(event,assetDragType)?event.target.closest?.('#objects'):null;
  // The Project window minus the Hierarchy-bound content: a prefab is an asset.
  const project=event=>has(event,objectDragType)?event.target.closest?.('#projectPanel'):null;
+ // Material → object under the pointer (Hierarchy row, Scene view) or the inspected object.
+ const materialTarget=event=>{
+  if(!has(event,materialDragType))return null;
+  const row=event.target.closest?.('.unity-hierarchy-row');
+  if(row)return {object:state.entities.find(o=>o.id===Number(row.dataset.objectId)),element:row};
+  if(event.target.closest?.('#properties')){const objects=inspectedObjects();return objects.length===1?{object:objects[0],element:document.getElementById('properties')}:null}
+  const canvas=event.target.closest?.('#canvas,#canvas3d');
+  if(canvas){const mode=canvas.id==='canvas3d'?'3d':'2d';if(mode!==workspace.mode)return null;return {object:resolveAnimatorSceneTarget(event,canvas,mode),element:canvas}}
+  return null;
+ };
  document.addEventListener('dragover',event=>{
+  const material=materialTarget(event);
+  if(material?.object){clear();event.preventDefault();event.dataTransfer.dropEffect='copy';if(material.element.id!=='canvas'&&material.element.id!=='canvas3d')material.element.classList.add('editor-asset-drop-target');return}
   const list=hierarchy(event),panel=list?null:project(event);
   if(!list&&!panel)return;
   clear();event.preventDefault();event.dataTransfer.dropEffect='copy';
   (list?event.target.closest('.unity-hierarchy-row')||list:panel).classList.add('editor-asset-drop-target');
  });
  document.addEventListener('drop',event=>{
+  const material=materialTarget(event);
+  if(material?.object){
+   event.preventDefault();event.stopPropagation();clear();
+   try{const payload=JSON.parse(event.dataTransfer.getData(materialDragType));
+    if(applyMaterialToEntity(material.object,payload.data)){state.selected=[material.object.id];record('Appliquer le matériau '+String(payload.name||'').slice(0,60)+' à '+material.object.name);notify();status('Matériau appliqué à '+material.object.name)}
+    else status('Matériau déjà appliqué ou invalide')}catch(error){status('Dépôt refusé : '+error.message)}
+   return;
+  }
   const list=hierarchy(event),panel=list?null:project(event);
   if(!list&&!panel)return;
   event.preventDefault();event.stopPropagation();clear();
@@ -82,6 +117,16 @@ export function installAssetHierarchyDrops(){
    const ids=typeof payload==='number'?[payload]:payload.ids;
    if(typeof payload!=='number'&&payload.context!==context())throw Error('Le projet ou la scène a changé.');
    const roots=draggedRoots(state.entities,ids);if(!roots.length)throw Error('Objet glissé introuvable.');
+   // Dropped on the list of saved prefabs: replace the selected prefab asset.
+   const card=event.target.closest?.('[data-user-prefab-id]'),select=event.target.closest?.('select[aria-label="Prefabs enregistrés"]');
+   const picker=card?{value:card.dataset.userPrefabId,selectedOptions:[{textContent:card.dataset.userPrefabName}]}:select;
+   if(picker&&picker.value){
+    if(roots.length!==1)throw Error('Glisse un seul objet pour remplacer un prefab.');
+    const label=picker.selectedOptions[0]?.textContent||picker.value;
+    if(!window.confirm('Remplacer le prefab « '+label+' » par « '+roots[0].name+' » ?'))return;
+    const replaced=replacePrefabWith(picker.value,roots[0],state.entities,{mode:workspace.mode});
+    state.selected=[roots[0].id];record('Remplacer le prefab '+replaced.name);notify();status('Prefab remplacé : '+replaced.name);return;
+   }
    const names=roots.map(root=>createLinkedPrefab(root).name);
    state.selected=roots.map(o=>o.id);record('Créer '+names.length+' prefab(s) par glisser-déposer');notify();
    status('Prefab créé : '+names.join(', '));

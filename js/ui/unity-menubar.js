@@ -351,7 +351,9 @@ function menuSpec(){
     {...createItem('Text','ui-text'),enabled:()=>editing()&&state.entities.some(e=>e.uiCanvas)},
     {...createItem('Image','ui-image'),enabled:()=>editing()&&state.entities.some(e=>e.uiCanvas),title:'Nécessite un Canvas dans la scène'},
     {...createItem('Button','ui-button'),enabled:()=>editing()&&state.entities.some(e=>e.uiCanvas)},
-    ...[['Toggle','ui-toggle'],['Slider','ui-slider'],['Dropdown','ui-dropdown'],['Input Field','ui-input-field'],['Scroll View','ui-scroll-view']].map(([label,kind])=>({...createItem(label,kind),enabled:()=>editing()&&state.entities.some(e=>e.uiCanvas),title:'Nécessite un Canvas dans la scène'}))
+    ...[['Toggle','ui-toggle'],['Slider','ui-slider'],['Dropdown','ui-dropdown'],['Input Field','ui-input-field'],['Scroll View','ui-scroll-view'],['Scrollbar','ui-scrollbar'],['Raw Image','ui-raw-image']].map(([label,kind])=>({...createItem(label,kind),enabled:()=>editing()&&state.entities.some(e=>e.uiCanvas),title:'Nécessite un Canvas dans la scène'})),
+    sep,
+    createItem('Event System','event-system')
    ]),
    sub('Caméra',[
     createItem('Main Camera','main-camera','3d'),

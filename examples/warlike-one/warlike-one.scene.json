@@ -8180,6 +8180,10 @@
     "once": false,
     "instructions": [
      {
+      "type": "playSound",
+      "value": "horn"
+     },
+     {
       "type": "message",
       "value": "Tut tut ! Une voiture te laisse passer."
      }

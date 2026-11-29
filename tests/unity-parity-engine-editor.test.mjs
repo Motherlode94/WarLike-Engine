@@ -123,7 +123,7 @@ test('Editor catalog: Directional Light and uGUI controls use existing serialize
   const light=state.entities.at(-1);
   assert.equal(light.lightType,'directional');assert.equal(light.lightDirectionMode,'transform');assert.equal(light.name,'Directional Light');
   assert.ok(createSceneItem('canvas'));const canvas=state.entities.at(-1);
-  const expected={'ui-toggle':'uiToggle','ui-slider':'uiSlider','ui-dropdown':'uiDropdown','ui-input-field':'uiInputField','ui-scroll-view':'uiScrollRect'};
+  const expected={'ui-toggle':'uiToggle','ui-slider':'uiSlider','ui-dropdown':'uiDropdown','ui-input-field':'uiInputField','ui-scroll-view':'uiScrollRect','ui-scrollbar':'uiScrollbar'};
   for(const kind of uiControlCreateKinds){
    state.selected=[canvas.id];assert.ok(createSceneItem(kind),kind);
    const o=state.entities.at(-1);

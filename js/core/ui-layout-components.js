@@ -19,6 +19,10 @@ export const defaultCanvasGroup=()=>({enabled:true,alpha:1,interactable:true,blo
 export const defaultUiMask=()=>({enabled:true,showMaskGraphic:true});
 export const defaultRectMask2d=()=>({enabled:true,paddingLeft:0,paddingRight:0,paddingTop:0,paddingBottom:0});
 export const defaultUiToggle=()=>({enabled:true,isOn:false,label:'Option',interactable:true,groupId:0,variable:'',eventName:'',checkColor:'#48cba9'});
+// Unity Scrollbar: value 0–1, handle Size, optional Number Of Steps.
+export const defaultUiScrollbar=()=>({enabled:true,value:0,size:.2,numberOfSteps:0,direction:'leftToRight',interactable:true,variable:'',eventName:'',handleColor:'#8f7dff'});
+// Unity Event System: keyboard / gamepad navigation between UI controls and the first selected one.
+export const defaultEventSystem=()=>({enabled:true,firstSelectedId:0,sendNavigationEvents:true});
 // Unity Toggle Group: only one Toggle of the group can be on at a time.
 export const defaultToggleGroup=()=>({enabled:true,allowSwitchOff:false});
 export const defaultUiSlider=()=>({enabled:true,minValue:0,maxValue:1,value:.5,wholeNumbers:false,direction:'leftToRight',interactable:true,variable:'',eventName:'',fillColor:'#48cba9'});
@@ -41,6 +45,8 @@ export const uiComponentLabels=Object.freeze({
  rectMask2d:L({...padLabels}),
  uiToggle:L({isOn:'Is On',label:'Texte',groupId:'Group · objet portant un Toggle Group (0 = aucun)',checkColor:'Couleur de la case',...signalLabels}),
  toggleGroup:L({allowSwitchOff:'Allow Switch Off · autoriser aucune case cochée'}),
+ uiScrollbar:L({value:'Value (0–1)',size:'Size · taille de la poignée (0–1)',numberOfSteps:'Number Of Steps (0 = continu)',direction:'Direction',handleColor:'Couleur de la poignée',...signalLabels}),
+ eventSystem:L({firstSelectedId:'First Selected · objet UI sélectionné au départ (0 = aucun)',sendNavigationEvents:'Send Navigation Events · flèches et Tab entre les contrôles'}),
  uiSlider:L({minValue:'Min Value',maxValue:'Max Value',value:'Value',wholeNumbers:'Whole Numbers',direction:'Direction',fillColor:'Couleur de remplissage',...signalLabels}),
  uiDropdown:L({options:'Options · « A ; B ; C »',value:'Value · index sélectionné',...signalLabels}),
  uiInputField:L({text:'Text',placeholder:'Placeholder',characterLimit:'Character Limit (0 = illimité)',contentType:'Content Type',...signalLabels}),
@@ -53,10 +59,11 @@ export const uiComponentOptions=Object.freeze({
  contentSizeFitter:{horizontalFit:[['unconstrained','Unconstrained'],['minSize','Min Size'],['preferredSize','Preferred Size']],verticalFit:[['unconstrained','Unconstrained'],['minSize','Min Size'],['preferredSize','Preferred Size']]},
  aspectRatioFitter:{aspectMode:[['none','None'],['widthControlsHeight','Width Controls Height'],['heightControlsWidth','Height Controls Width'],['fitInParent','Fit In Parent'],['envelopeParent','Envelope Parent']]},
  uiSlider:{direction:[['leftToRight','Left To Right'],['rightToLeft','Right To Left'],['bottomToTop','Bottom To Top'],['topToBottom','Top To Bottom']]},
+ uiScrollbar:{direction:[['leftToRight','Left To Right'],['rightToLeft','Right To Left'],['bottomToTop','Bottom To Top'],['topToBottom','Top To Bottom']]},
  uiInputField:{contentType:[['standard','Standard'],['integerNumber','Integer Number'],['decimalNumber','Decimal Number'],['alphanumeric','Alphanumeric'],['password','Password']]},
  uiScrollRect:{movementType:[['clamped','Clamped'],['unrestricted','Unrestricted']]}
 });
-export const uiControlKinds=Object.freeze({uiToggle:'toggle',uiSlider:'slider',uiDropdown:'dropdown',uiInputField:'inputField',uiScrollRect:'scrollRect'});
+export const uiControlKinds=Object.freeze({uiScrollbar:'scrollbar',uiToggle:'toggle',uiSlider:'slider',uiDropdown:'dropdown',uiInputField:'inputField',uiScrollRect:'scrollRect'});
 const on=c=>c&&typeof c==='object'&&c.enabled!==false;
 
 // Preferred size of a UI element (Unity ILayoutElement, simplified):
@@ -190,6 +197,7 @@ export const parseDropdownOptions=text=>String(text??'').split(';').map(s=>s.tri
 export function controlValue(kind,c,raw){
  if(kind==='toggle')return raw===true||raw==='true';
  if(kind==='slider'){const min=n(c.minValue,0),max=Math.max(min,n(c.maxValue,1));let v=clamp(raw,min,max);if(c.wholeNumbers)v=Math.round(v);return v}
+ if(kind==='scrollbar'){let v=clamp(raw,0,1);const steps=Math.trunc(n(c.numberOfSteps));if(steps>1)v=Math.round(v*(steps-1))/(steps-1);return v}
  if(kind==='dropdown'){const count=parseDropdownOptions(c.options).length;return Math.max(0,Math.min(count-1,Math.trunc(n(raw,0))))}
  if(kind==='inputField'){let t=String(raw??'');if(c.contentType==='integerNumber')t=t.replace(/[^0-9-]/g,'');else if(c.contentType==='decimalNumber')t=t.replace(/[^0-9.,-]/g,'');else if(c.contentType==='alphanumeric')t=t.replace(/[^\p{L}\p{N}]/gu,'');const limit=Math.max(0,Math.trunc(n(c.characterLimit)));return limit?t.slice(0,limit):t.slice(0,1024)}
  return raw;
@@ -252,3 +260,35 @@ export function uiImageStyle(element={},url=''){
  const mask=filled?'linear-gradient('+direction+',#000 '+amount+'%,transparent '+amount+'%)':'';
  return {backgroundImage:url?'url("'+String(url).replace(/["\\\n\r]/g,'')+'")':'',backgroundSize:element.preserveAspect===true?'contain':'100% 100%',backgroundRepeat:'no-repeat',backgroundPosition:'center',maskImage:mask};
 }
+
+// Selectable · Transition = Sprite Swap: one sprite per state, the Source Image otherwise.
+export function selectableSprite(element={},stateName='normal'){
+ const base=typeof element.sprite==='string'?element.sprite.trim():'';
+ if(element.transition!=='spriteSwap')return base;
+ const pick={highlighted:element.highlightedSprite,pressed:element.pressedSprite,disabled:element.disabledSprite}[stateName];
+ return typeof pick==='string'&&pick.trim()?pick.trim():base;
+}
+// Raw Image: any texture address the page may load. Relative project files,
+// embedded PNG / JPEG / WebP data and https only.
+export function rawImageUrl(value){
+ const text=typeof value==='string'?value.trim():'';if(!text||text.length>200000)return '';
+ if(/^data:image\/(png|jpeg|webp|gif);base64,[a-z0-9+/=]+$/i.test(text))return text;
+ if(/^\.\/[a-z0-9_\-./ %()]+\.(png|jpe?g|webp|gif|svg)$/i.test(text)&&!text.includes('..'))return text;
+ try{const url=new URL(text);return url.protocol==='https:'&&!url.username&&!url.password?url.href:''}catch{return ''}
+}
+// Event System navigation: the closest control in the pressed direction
+// (Unity's automatic navigation). items: [{id,rect:{x,y,width,height}}].
+export const navigationDirections=Object.freeze({ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]});
+export function navigateUi(items,currentId,direction){
+ const list=(items||[]).filter(i=>i&&i.rect&&Number.isFinite(i.rect.x)&&Number.isFinite(i.rect.y));if(!list.length)return null;
+ const centre=i=>[i.rect.x+i.rect.width/2,i.rect.y+i.rect.height/2],current=list.find(i=>i.id===currentId);
+ if(!current)return list[0].id;
+ const [dx,dy]=direction||[0,0],[cx,cy]=centre(current);let best=null,score=Infinity;
+ for(const item of list){
+  if(item===current)continue;const [x,y]=centre(item),along=(x-cx)*dx+(y-cy)*dy,across=Math.abs((x-cx)*dy-(y-cy)*dx);
+  if(along<=1e-6)continue;
+  const s=along+across*2.5;if(s<score){score=s;best=item}
+ }
+ return best?best.id:currentId;
+}
+export const activeEventSystem=entities=>(entities||[]).find(o=>o&&o.enabled!==false&&on(o.eventSystem))?.eventSystem||null;

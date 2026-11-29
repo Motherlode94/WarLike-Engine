@@ -116,3 +116,4 @@ body.reference-engine:not(.hub-open) #projectPanel>.bottom-tabs button{min-heigh
 .unity-hierarchy-row[data-hierarchy-drop="after"]{box-shadow:inset 0 -2px var(--editor-accent,#58bdb4)}
 .unity-hierarchy-row[data-hierarchy-drop="inside"],.unity-scene-root[data-hierarchy-drop="root"],.editor-behavior-drop-target,.editor-asset-drop-target,.editor-prefab-drop-target,.editor-reference-drop-target{outline:2px solid var(--editor-accent,#58bdb4);outline-offset:-2px}
 .editor-drop-status{font-size:11px;min-width:0;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.inspector-component[data-component-drop="before"]{box-shadow:0 -2px 0 var(--editor-accent,#48cba9)}.inspector-component[data-component-drop="after"]{box-shadow:0 2px 0 var(--editor-accent,#48cba9)}.inspector-component.component-dragging{opacity:.55}

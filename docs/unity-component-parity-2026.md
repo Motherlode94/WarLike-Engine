@@ -142,6 +142,24 @@ Validation : `tests/animator-unity-state.test.mjs`, `tests/ui-unity-controls.tes
 
 `importScene` reconstruisait chaque objet champ par champ et **perdait en silence** tout composant ajouté après son écriture : Constraints, contrôles et layouts UI, joints et effectors 2D, filtres audio, LOD Group, Video Player… ainsi que l'état actif. `js/core/component-import.js` reporte maintenant les données de tout composant **déclaré dans le registre** (JSON simple, taille bornée, jamais de clé arbitraire). Les sauvegardes du Hub n'étaient pas concernées. Limite : un composant inconnu du registre reste écarté par cet import, comme avant.
 
+### Lot 6 (29 novembre 2026) : petits écarts
+
+| Écart | Correction |
+|---|---|
+| Un objet inactif restait dessiné dans la vue Scène | Hors Play, un objet inactif et ses enfants ne sont plus dessinés ni cliquables en 2D et en 3D, sauf s'ils sont sélectionnés (`editorHiddenInactiveIds`). Ils restent dans la Hierarchy, grisés. |
+| Pas d'instruction Blueprint pour jouer un son | **playSound** (« Jouer un son ») : sons synthétisés (`horn`, `alarm`, `jump`, `error` ajoutés) et sons enregistrés existants. Le klaxon de WARLIKE ONE l'utilise. |
+| UI · Scrollbar | composant `uiScrollbar` (Value, Size, Number Of Steps, Direction, variable et signal) |
+| UI · Raw Image | type `rawImage` : texture par fichier du projet, image intégrée ou adresse `https` |
+| UI · Sprite Swap | Transition du Button : Highlighted / Pressed / Disabled Sprite ; un Button peut aussi avoir une Source Image |
+| UI · Event System et navigation clavier | composant `eventSystem` : First Selected, flèches vers le contrôle le plus proche, Entrée / Espace pour activer. Sans Event System, rien ne change pour les jeux existants. |
+| Glisser un matériau sur un objet | un document Material du Project se glisse sur une ligne de la Hierarchy, la vue Scène ou l'Inspector : couleur, rugosité, métal |
+| Réordonner les composants | glisser l'en-tête d'un composant sur un autre dans l'Inspector (liste `inspectorOrder` existante) |
+| Remplacer un prefab | glisser un GameObject sur un prefab enregistré du Project, avec confirmation ; l'objet devient son instance |
+
+Limites réelles : les autres instances d'un prefab remplacé ne sont pas mises à jour automatiquement ; la Scrollbar n'est pas reliée à un Scroll Rect ; l'Event System ne gère pas la manette ni une navigation explicite par contrôle ; un matériau n'applique pas de texture. **Animator · Mirror et Foot IK ne sont pas faits** : ils demandent de modifier le calcul des poses sur les rigs humanoïdes, ce qui doit être validé visuellement sur un vrai rendu.
+
+Validation : `tests/small-gaps-lot.test.mjs`, suite complète, et parcours réel sous Chrome (matériau glissé, ordre des composants à la souris, prefab créé puis remplacé, navigation clavier, Scrollbar, son).
+
 ## Rotations et regards
 
 Unity expose `Transform.rotation` en quaternion et `Transform.eulerAngles` comme représentation éditable en degrés X/Y/Z. Il ne faut pas confondre le contrôle d'orientation du GameObject, le regard de la caméra, le mouvement du joueur et le regard d'un squelette (IK).

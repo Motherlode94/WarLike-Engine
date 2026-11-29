@@ -6,7 +6,7 @@ import {unityDuplicateName} from './scene-graph-v2.js';
 import {workspace} from './workspaces.js';
 import {prefab3d} from '../assets/catalog-3d.js';
 import {defaultUiCanvas,defaultUiRect,defaultUiElement} from './ui-canvas-layout.js';
-import {defaultUiToggle,defaultUiSlider,defaultUiDropdown,defaultUiInputField,defaultUiScrollRect} from './ui-layout-components.js';
+import {defaultUiToggle,defaultUiSlider,defaultUiDropdown,defaultUiInputField,defaultUiScrollRect,defaultUiScrollbar,defaultEventSystem} from './ui-layout-components.js';
 import {defaultSceneCamera} from './scene-camera-3d.js';
 import {defaultSceneCamera2d} from './scene-camera-2d.js';
 import {defaultTilemap2d} from './tilemap-2d.js';
@@ -18,14 +18,14 @@ export const sceneCreateItems=[
  {group:'Objets 2D',items:[['camera-2d','Main Camera 2D'],['sprite-2d','Sprite / Rectangle'],['platform-2d','Plateforme solide'],['trigger-2d','Zone Trigger 2D'],['physics-2d','Corps physique 2D'],['tilemap-2d','Tilemap 2D']]},
  {group:'Objets 3D',items:[['cube','Cube'],['sphere','Sphère'],['capsule','Capsule'],['cylinder','Cylindre'],['cone','Cône'],['plane','Plan / Sol'],['quad','Quad'],['ramp','Rampe']]},
  {group:'Éclairage et audio',items:[['directional-light','Directional Light'],['point-light','Point Light'],['spot-light','Spot Light'],['audio-source','Audio Source']]},
- {group:'Interface du jeu (uGUI)',items:[['canvas','Canvas'],['ui-panel','Panel'],['ui-text','Text'],['ui-image','Image'],['ui-button','Button'],['ui-toggle','Toggle'],['ui-slider','Slider'],['ui-dropdown','Dropdown'],['ui-input-field','Input Field'],['ui-scroll-view','Scroll View']]},
+ {group:'Interface du jeu (uGUI)',items:[['canvas','Canvas'],['ui-panel','Panel'],['ui-text','Text'],['ui-image','Image'],['ui-button','Button'],['ui-toggle','Toggle'],['ui-slider','Slider'],['ui-dropdown','Dropdown'],['ui-input-field','Input Field'],['ui-scroll-view','Scroll View'],['ui-scrollbar','Scrollbar'],['ui-raw-image','Raw Image'],['event-system','Event System']]},
  {group:'Physique',items:[['rigidbody-cube','Cube + Rigidbody'],['trigger','Zone Trigger']]},
  {group:'Outils',items:[['blueprint','Ouvrir WarNode / Blueprint']]}
 ];
 // Default names for new objects, as Unity names them (existing objects untouched).
-const displayNames={plane:'Plane',cube:'Cube',sphere:'Sphere',capsule:'Capsule',quad:'Quad','ui-image':'Image',cylinder:'Cylinder',cone:'Cone',ramp:'Ramp','ui-panel':'Panel','ui-text':'Text','ui-button':'Button','ui-toggle':'Toggle','ui-slider':'Slider','ui-dropdown':'Dropdown','ui-input-field':'InputField','ui-scroll-view':'Scroll View',trigger:'Trigger'};
+const displayNames={plane:'Plane',cube:'Cube',sphere:'Sphere',capsule:'Capsule',quad:'Quad','ui-image':'Image',cylinder:'Cylinder',cone:'Cone',ramp:'Ramp','ui-panel':'Panel','ui-text':'Text','ui-button':'Button','ui-toggle':'Toggle','ui-slider':'Slider','ui-dropdown':'Dropdown','ui-input-field':'InputField','ui-scroll-view':'Scroll View','ui-scrollbar':'Scrollbar','ui-raw-image':'RawImage',trigger:'Trigger'};
 // uGUI controls created from GameObject > UI: one existing control component on a UI element.
-const uiControls={'ui-toggle':['uiToggle',defaultUiToggle,160,28],'ui-slider':['uiSlider',defaultUiSlider,160,24],'ui-dropdown':['uiDropdown',defaultUiDropdown,160,32],'ui-input-field':['uiInputField',defaultUiInputField,160,32],'ui-scroll-view':['uiScrollRect',defaultUiScrollRect,220,220]};
+const uiControls={'ui-toggle':['uiToggle',defaultUiToggle,160,28],'ui-slider':['uiSlider',defaultUiSlider,160,24],'ui-dropdown':['uiDropdown',defaultUiDropdown,160,32],'ui-input-field':['uiInputField',defaultUiInputField,160,32],'ui-scroll-view':['uiScrollRect',defaultUiScrollRect,220,220],'ui-scrollbar':['uiScrollbar',defaultUiScrollbar,160,20]};
 export const uiControlCreateKinds=Object.freeze(Object.keys(uiControls));
 const primitiveIds={cube:'primitive-cube',sphere:'primitive-sphere',capsule:'primitive-capsule',quad:'primitive-quad',cylinder:'primitive-cylinder',cone:'primitive-cone',plane:'primitive-platform',ramp:'primitive-ramp'};
 // Unity creates new GameObjects at the Scene view pivot. The editor UI
@@ -73,12 +73,15 @@ export function createSceneItem(kind,{openBlueprint=()=>{}}={}){
   if(kind==='audio-source'){Object.assign(o,{name:'Audio Source',visible:false,collision3d:false,audioEnabled:true,audioClip:'vehicle',audioGain:.55,audioRange:18,audioInterval:3,audioLoop:true,audioSpatial:true})}
   if(kind==='trigger'){Object.assign(o,{name:'Trigger '+id,collision3d:true,solid3d:false,collider3d:{shape:'box',isTrigger:true}})}
   if(kind==='canvas'){Object.assign(o,{name:'Canvas '+id,uiCanvas:defaultUiCanvas(),uiRect:defaultUiRect(),visible:false,collision3d:false})}
-  if(['ui-panel','ui-text','ui-button','ui-image'].includes(kind)){
+  // Unity: one Event System per scene; creating a second one selects the existing one.
+  if(kind==='event-system'){const existing=state.entities.find(e=>e.eventSystem);if(existing){state.nextId--;state.selected=[existing.id];notify();return true}Object.assign(o,{name:'EventSystem',visible:false,collision3d:false,eventSystem:defaultEventSystem()})}
+  if(['ui-panel','ui-text','ui-button','ui-image','ui-raw-image'].includes(kind)){
    const parent=state.entities.find(e=>state.selected.includes(e.id)&&e.uiCanvas)||state.entities.find(e=>e.uiCanvas);
    if(!parent){state.nextId--;return false;} // Explicit prerequisite, no fake unattached UI
    Object.assign(o,{name:displayNames[kind]+' '+id,parentId:parent.id,uiRect:defaultUiRect(),uiElement:{...defaultUiElement(),kind:kind.slice(3),text:kind==='ui-button'?'Button':kind==='ui-text'?'Text':'',color:kind==='ui-panel'?'#283e50':'#ffffff'},visible:false,collision3d:false});
    // Unity: an Image without a sprite is a white 100 × 100 rectangle.
    if(kind==='ui-image'){o.uiElement.kind='image';o.uiRect.sizeDelta=[100,100]}
+   if(kind==='ui-raw-image'){Object.assign(o.uiElement,{kind:'rawImage',color:'#ffffff'});o.uiRect.sizeDelta=[100,100]}
    // Unity's default Button: white graphic, dark text, Color Tint transition.
    if(kind==='ui-button')Object.assign(o.uiElement,{textColor:'#323232',transition:'colorTint',highlightedColor:'#f5f5f5',pressedColor:'#c8c8c8',disabledColor:'#c8c8c8',fadeDuration:.1});
   }

@@ -5,7 +5,7 @@ import {scenePlayer} from './scene-progress.js';
 import {gameSession} from './game-session.js';
 import {sequenceRuntime} from './logic-sequences.js';
 import {safeKey} from './game-project.js';
-import {controlValue,parseDropdownOptions,scrollBy,uiTextStyle,selectableTint,selectableState,applyToggleChange,uiImageStyle} from './ui-layout-components.js';
+import {controlValue,parseDropdownOptions,scrollBy,uiTextStyle,selectableTint,selectableState,applyToggleChange,uiImageStyle,selectableSprite,rawImageUrl,navigateUi,navigationDirections,activeEventSystem} from './ui-layout-components.js';
 import {urlFor} from '../assets/catalog.js';
 
 const color=(v,fallback)=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)?v:fallback;
@@ -19,7 +19,7 @@ export function gameUiSignal(node){
 }
 export function gameUiElements(entities,width,height){
  return uiLayoutTree(entities,width,height)
-  .filter(node=>['panel','text','button','image','progress','toggle','slider','dropdown','inputField','scrollRect'].includes(node.element?.kind)&&node.rect.width>0&&node.rect.height>0);
+  .filter(node=>['panel','text','button','image','rawImage','progress','scrollbar','toggle','slider','dropdown','inputField','scrollRect'].includes(node.element?.kind)&&node.rect.width>0&&node.rect.height>0);
 }
 export function createGameUiOverlay(host,{onSignal=()=>{}}={}){
  if(!host?.append||!globalThis.document)throw Error('Viewport DOM nécessaire pour Game UI');
@@ -59,7 +59,21 @@ export function createGameUiOverlay(host,{onSignal=()=>{}}={}){
   if(safeKey(String(c.variable||'')))sequenceRuntime.globals[c.variable]=value;
   const signal=String(c.eventName||'').trim();if(safeSignal.test(signal))onSignal(signal,item.id);
  };
- let lastOrder='';
+ let lastOrder='',firstSelected=false;
+ // Event System · Send Navigation Events: arrows move the selection to the
+ // closest control in that direction; Enter / Space activate it natively.
+ root.addEventListener('keydown',event=>{
+  const direction=navigationDirections[event.key];if(!direction)return;
+  const events=activeEventSystem(entitiesRef);if(!events||events.sendNavigationEvents===false)return;
+  const focused=event.target.closest?.('[data-game-ui-id]');if(!focused)return;
+  // Sliders, scrollbars, dropdowns and text fields use the arrows along their own axis.
+  const kind=elements.get(Number(focused.dataset.gameUiId))?.kind,horizontal=direction[0]!==0;
+  if(kind==='inputField'&&horizontal||['slider','scrollbar'].includes(kind)&&horizontal||kind==='dropdown'&&!horizontal)return;
+  const selectable=[...elements.values()].filter(e=>e.kind==='button'||controlKinds.has(e.kind)&&e.kind!=='scrollRect').filter(e=>!(e.element.matches('button')?e.element:e.element.querySelector('input,select'))?.disabled).map(e=>({id:e.item.id,rect:e.item.rect}));
+  const nextId=navigateUi(selectable,Number(focused.dataset.gameUiId),direction);if(nextId==null)return;
+  const entry=elements.get(nextId),target=entry&&(entry.element.matches('button')?entry.element:entry.element.querySelector('input,select'));
+  if(target){event.preventDefault();event.stopPropagation();target.focus({preventScroll:true})}
+ },true);
  const ensure=(item)=>{
   let entry=elements.get(item.id),kind=item.element.kind;
   if(entry?.kind!==kind){
@@ -94,7 +108,7 @@ export function createGameUiOverlay(host,{onSignal=()=>{}}={}){
  };
  const update=(entities,{playing=false,width=host.clientWidth,height=host.clientHeight}={})=>{
   if(!playing||!Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0){
-   root.hidden=true;return [];
+   root.hidden=true;firstSelected=false;return [];
   }
   let items;entitiesRef=entities;
   try{items=gameUiElements(entities,width,height)}catch(error){console.warn('[WarLike UI] Invalid Canvas:',error);root.hidden=true;return [];}
@@ -120,9 +134,13 @@ export function createGameUiOverlay(host,{onSignal=()=>{}}={}){
    if(!controlKinds.has(e.kind)&&e.kind!=='progress')Object.assign(element.style,uiTextStyle(e));
    // Unity Image: source sprite from the asset library, Simple or Filled.
    if(e.kind==='image'){const image=uiImageStyle(e,e.sprite?urlFor(String(e.sprite)):'');if(image.backgroundImage)paint(element,'background','transparent '+image.backgroundImage+' center / '+image.backgroundSize+' no-repeat');Object.assign(element.style,{maskImage:image.maskImage,webkitMaskImage:image.maskImage,pointerEvents:'none'})}
+   // Unity Raw Image: a texture address shown stretched over the rectangle.
+   if(e.kind==='rawImage'){const url=rawImageUrl(e.texture);if(url)paint(element,'background','transparent url("'+url.replace(/["\\\n\r]/g,'')+'") center / 100% 100% no-repeat');element.style.pointerEvents='none'}
    // Selectable · Color Tint: one colour per state with a fade between states.
    const tint=e.kind==='button'?selectableTint(e,selectableState({disabled:e.interactable===false||item.interactable===false,pressed:element._selectable?.pressed,hovered:element._selectable?.hovered})):null;
    if(tint){element.style.transition='background-color '+tint.fadeDuration+'s linear';paint(element,'background',tint.color)}else if(e.kind==='button')element.style.transition='';
+   // Button graphic: Source Image, swapped per state with Transition = Sprite Swap.
+   if(e.kind==='button'){const sprite=selectableSprite(e,selectableState({disabled:e.interactable===false||item.interactable===false,pressed:element._selectable?.pressed,hovered:element._selectable?.hovered}));if(sprite){const image=uiImageStyle({preserveAspect:e.preserveAspect},urlFor(sprite));if(image.backgroundImage)paint(element,'background',(tint?tint.color:color(e.color,'#283e50'))+' '+image.backgroundImage+' center / '+image.backgroundSize+' no-repeat')}}
    if(item.element.kind==='panel')element.style.pointerEvents='none';
    if(controlKinds.has(item.element.kind))syncControl(element,item);
    // Canvas Group and masks (Mask / Rect Mask 2D / Scroll Rect viewport).
@@ -136,6 +154,10 @@ export function createGameUiOverlay(host,{onSignal=()=>{}}={}){
   }
   const next=items.map(x=>String(x.id)).join('|');
   if(next!==lastOrder){for(const item of items)root.append(elements.get(item.id).element);lastOrder=next;}
+  // Event System: select the First Selected control once it is in the page.
+  const events=activeEventSystem(entities);
+  if(!events)firstSelected=false;
+  else if(!firstSelected){const first=elements.get(Math.trunc(Number(events.firstSelectedId)||0)),target=first&&(first.element.matches('button')?first.element:first.element.querySelector('input,select'));if(target&&!target.disabled&&target.isConnected){target.focus({preventScroll:true});firstSelected=document.activeElement===target}else if(!first)firstSelected=true}
   return items;
  };
  return {root,update,destroy(){root.remove();elements.clear()},elements};
@@ -175,11 +197,11 @@ export function gameUiBinding(element,entities){
  const bounded=Math.max(0,Math.min(value,max));return {value:bounded,max,text:health?gameUiHealthText(actor):Math.round(bounded)+' / '+Math.round(max)};
 }
 
-const controlKinds=new Set(['toggle','slider','dropdown','inputField','scrollRect']);
+const controlKinds=new Set(['scrollbar','toggle','slider','dropdown','inputField','scrollRect']);
 function createControl(kind,item,onValue){
  const root=document.createElement(kind==='toggle'?'label':'div');
  if(kind==='toggle'){const box=document.createElement('input');box.type='checkbox';const text=document.createElement('span');root.append(box,text);root.style.gap='8px';box.addEventListener('change',()=>onValue(box.checked));}
- else if(kind==='slider'){const range=document.createElement('input');range.type='range';range.style.width='100%';root.append(range);range.addEventListener('input',()=>onValue(Number(range.value)));}
+ else if(kind==='slider'||kind==='scrollbar'){const range=document.createElement('input');range.type='range';range.style.width='100%';root.append(range);range.addEventListener('input',()=>onValue(Number(range.value)));}
  else if(kind==='dropdown'){const select=document.createElement('select');select.style.cssText='width:100%;height:100%;font:inherit;background:inherit;color:inherit;border:0';root.append(select);select.addEventListener('change',()=>onValue(Number(select.value)));}
  else if(kind==='inputField'){const input=document.createElement('input');input.style.cssText='width:100%;height:100%;box-sizing:border-box;font:inherit;background:transparent;color:inherit;border:0;padding:0 8px';root.append(input);input.addEventListener('input',()=>{const v=controlValue('inputField',item.element.control,input.value);if(v!==input.value)input.value=v;onValue(v)});}
  for(const type of ['pointerdown','keydown','click'])root.addEventListener(type,event=>{if(!(type==='keydown'&&event.key==='Escape'))event.stopPropagation()});
@@ -191,6 +213,8 @@ function syncControl(element,item){
  if(kind==='toggle'){const [box,text]=element.children;box.checked=c.isOn===true;box.disabled=disabled;box.style.accentColor=color(c.checkColor,'#48cba9');const label=String(c.label??'').slice(0,256);if(text.textContent!==label)text.textContent=label}
  else if(kind==='slider'){const range=element.firstChild,min=Number(c.minValue)||0,max=Math.max(min,Number(c.maxValue)||1);range.min=String(min);range.max=String(max);range.step=c.wholeNumbers?'1':'any';if(document.activeElement!==range)range.value=String(c.value??min);range.disabled=disabled;range.style.accentColor=color(c.fillColor,'#48cba9');
   const vertical=c.direction==='bottomToTop'||c.direction==='topToBottom';range.style.writingMode=vertical?'vertical-lr':'';range.style.direction=c.direction==='rightToLeft'||c.direction==='bottomToTop'?'rtl':'ltr';range.style.height=vertical?'100%':''}
+ else if(kind==='scrollbar'){const range=element.firstChild,steps=Math.trunc(Number(c.numberOfSteps)||0);range.min='0';range.max='1';range.step=steps>1?String(1/(steps-1)):'any';if(document.activeElement!==range)range.value=String(Math.max(0,Math.min(1,Number(c.value)||0)));range.disabled=disabled;range.style.accentColor=color(c.handleColor,'#8f7dff');
+  const vertical=c.direction==='bottomToTop'||c.direction==='topToBottom';range.style.writingMode=vertical?'vertical-lr':'';range.style.direction=c.direction==='rightToLeft'||c.direction==='bottomToTop'?'rtl':'ltr';range.style.height=vertical?'100%':'';element.dataset.handleSize=String(Math.max(0,Math.min(1,Number(c.size)||0)))}
  else if(kind==='dropdown'){const select=element.firstChild,options=parseDropdownOptions(c.options),key=options.join('\u0000');if(select.dataset.key!==key){select.replaceChildren(...options.map((label,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=label;return o}));select.dataset.key=key}select.value=String(Math.max(0,Math.min(options.length-1,Math.trunc(Number(c.value)||0))));select.disabled=disabled}
  else if(kind==='inputField'){const input=element.firstChild;input.type=c.contentType==='password'?'password':'text';input.placeholder=String(c.placeholder??'').slice(0,256);if(document.activeElement!==input)input.value=String(c.text??'');input.disabled=disabled;const limit=Math.max(0,Math.trunc(Number(c.characterLimit)||0));if(limit)input.maxLength=limit;else input.removeAttribute('maxlength')}
 }

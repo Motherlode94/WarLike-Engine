@@ -126,6 +126,9 @@ export function initVisualAssetPacks(){
     if(pack.type==='animation'){image.dataset.glbId=universal().id;image.className='free-model-image';image.alt='Mannequin Universal Animation Library'}
     if(asset.pixelArt)image.classList.add('pixel-art');preview.append(image);
    }
+   // Unity: a Material asset is dragged onto a GameObject; a GameObject dropped on a saved prefab replaces it.
+   if(pack.type==='document'&&asset.docType==='material'){preview.draggable=!state.playing;preview.title='Glisser sur un objet pour appliquer ce matériau';preview.ondragstart=event=>{const doc=listProjectDocuments().find(d=>d.id===asset.docId);if(state.playing||!doc){event.preventDefault();return}event.dataTransfer.setData('application/x-warlike-material',JSON.stringify({id:doc.id,name:doc.name,data:doc.data}));event.dataTransfer.effectAllowed='copy'}}
+   if(pack.type==='prefab'&&asset.prefabRecord){preview.dataset.userPrefabId=asset.id;preview.dataset.userPrefabName=asset.name}
    if(pack.type==='prefab')bindPrefabDrag(preview,asset.id);
    else if(pack.type==='script'&&asset.scriptId)bindBehaviorDrag(preview,{kind:'script',id:asset.scriptId});
    else if(pack.type==='blueprint')bindBehaviorDrag(preview,{kind:'blueprint',ownerId:asset.ownerId,index:asset.sequenceIndex});

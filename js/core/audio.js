@@ -26,8 +26,12 @@ const tones={
  vehicle:[110,165,.37,'sawtooth',.12],brake:[125,44,.18,'triangle',.12],
  step:[78,56,.055,'triangle',.04],checkpoint:[360,720,.30,'sine',.17],
  teleport:[240,1200,.48,'sine',.15],explosion:[95,28,.42,'sawtooth',.22],
- victory:[440,880,.48,'sine',.16],click:[650,420,.055,'sine',.06]
+ victory:[440,880,.48,'sine',.16],click:[650,420,.055,'sine',.06],
+ horn:[392,370,.42,'square',.11],alarm:[880,440,.5,'square',.10],jump:[260,620,.16,'sine',.12],error:[220,110,.22,'square',.10]
 };
+// Names usable by the Blueprint instruction « playSound »: synthesized tones and recorded aliases.
+export const soundNames=()=>[...new Set([...Object.keys(tones),...Object.keys(soundAliases)])].sort();
+export const knownSound=name=>typeof name==='string'&&(Object.hasOwn(tones,name)||Object.hasOwn(soundAliases,name)||!!recordedSoundAsset(name));
 const recordedBuffers=new Map(),recordedLoads=new Map();
 const soundAliases={click:'kenney-interface-sounds-click_001',switch:'kenney-interface-sounds-select_001',pickup:'kenney-rpg-audio-handleCoins',step:'kenney-rpg-audio-footstep00',door:'kenney-rpg-audio-doorOpen_1',checkpoint:'kenney-interface-sounds-confirmation_001',victory:'kenney-interface-sounds-confirmation_002'};
 export const recordedSoundAsset=name=>freeAudioAssets.find(asset=>asset.id===(soundAliases[name]||name))||null;

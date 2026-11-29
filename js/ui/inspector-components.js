@@ -1,3 +1,4 @@
+import {reorderKeys} from '../core/inspector-order.js';
 import {bindInspectorFold} from './inspector-folds.js';
 import {componentChoices,addObjectComponent,resetObjectComponent,removeObjectComponent,componentRemovalBlockers,inspectorComponentGroup} from '../core/component-definitions.js';
 import {copyInspectorComponent,pasteInspectorComponent} from '../core/inspector-model.js';
@@ -65,6 +66,28 @@ export function decorateInspectorComponents(root,owner){
   menu.onkeydown=event=>{const buttons=[...menu.querySelectorAll('button:not(:disabled)')],current=buttons.indexOf(document.activeElement);if(event.key==='Escape'){event.preventDefault();event.stopPropagation();menu.hidden=true;toggle.setAttribute('aria-expanded','false');toggle.focus()}else if(['ArrowDown','ArrowUp'].includes(event.key)){event.preventDefault();buttons[(current+(event.key==='ArrowDown'?1:-1)+buttons.length)%buttons.length]?.focus()}};
   menu.onclick=event=>{event.preventDefault();event.stopPropagation()};summary.append(toggle,menu);
  });
+ // Unity: drag a component header onto another component to reorder them.
+ // The order is the existing inspectorOrder list; Transform always stays first.
+ const componentDrag='application/x-warlike-component';
+ for(const card of cards){
+  if(card.dataset.componentTitle==='Transform')continue;
+  const summary=card.querySelector(':scope>summary');if(!summary)continue;
+  summary.draggable=!state.playing;
+  summary.addEventListener('dragstart',event=>{if(state.playing||event.target.closest('button,input,select')){event.preventDefault();return}event.dataTransfer.setData(componentDrag,keyFor(card));event.dataTransfer.effectAllowed='move';card.classList.add('component-dragging')});
+  summary.addEventListener('dragend',()=>{card.classList.remove('component-dragging');root.querySelectorAll('[data-component-drop]').forEach(node=>delete node.dataset.componentDrop)});
+  const placement=event=>{const r=card.getBoundingClientRect();return event.clientY<r.top+Math.min(r.height,48)/2?'before':'after'};
+  card.addEventListener('dragover',event=>{if(state.playing||!Array.from(event.dataTransfer?.types||[]).includes(componentDrag))return;event.preventDefault();event.stopPropagation();event.dataTransfer.dropEffect='move';root.querySelectorAll('[data-component-drop]').forEach(node=>delete node.dataset.componentDrop);card.dataset.componentDrop=placement(event)});
+  card.addEventListener('dragleave',event=>{if(!card.contains(event.relatedTarget))delete card.dataset.componentDrop});
+  card.addEventListener('drop',event=>{
+   if(state.playing||!Array.from(event.dataTransfer?.types||[]).includes(componentDrag))return;
+   event.preventDefault();event.stopPropagation();delete card.dataset.componentDrop;
+   // Cards may have been grouped under « Extensions »: read them wherever they are.
+   const ordered=[...root.querySelectorAll('.inspector-component')].filter(node=>node.dataset.componentTitle!=='Transform'&&keyFor(node)).map(keyFor);
+   const next=reorderKeys(ordered,event.dataTransfer.getData(componentDrag),keyFor(card),placement(event));
+   if(next.join('|')===ordered.join('|'))return;
+   owner.inspectorOrder=next;record('Ordre Inspector : glisser-déposer');notify();
+  });
+ }
  const order=owner.inspectorOrder||[];
  if(order.length){const sorted=cards.slice().sort((a,b)=>{if(a.dataset.componentTitle==='Transform')return -1;if(b.dataset.componentTitle==='Transform')return 1;const rank=card=>order.includes(keyFor(card))?order.indexOf(keyFor(card)):1e5;return rank(a)-rank(b)});const end=root.querySelector(':scope>.inspector-add-component');for(const card of sorted)root.insertBefore(card,end)}
  // Keep the Unity-like main inspector focused on rendering and physics.

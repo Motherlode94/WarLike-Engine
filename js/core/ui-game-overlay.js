@@ -5,17 +5,21 @@ import {scenePlayer} from './scene-progress.js';
 import {gameSession} from './game-session.js';
 import {sequenceRuntime} from './logic-sequences.js';
 import {safeKey} from './game-project.js';
-import {controlValue,parseDropdownOptions,scrollBy} from './ui-layout-components.js';
+import {controlValue,parseDropdownOptions,scrollBy,uiTextStyle,selectableTint,selectableState,applyToggleChange,uiImageStyle} from './ui-layout-components.js';
+import {urlFor} from '../assets/catalog.js';
 
 const color=(v,fallback)=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)?v:fallback;
 const safeSignal=/^[a-zA-Z][a-zA-Z0-9_.:-]{0,95}$/;
+// The game's UI keeps its authored colours inside the Editor's Game view too:
+// editor themes restyle every <button> with !important, an inline priority wins.
+const paint=(element,property,value)=>element.style.setProperty(property,value,'important');
 export function gameUiSignal(node){
  const value=String(node?.element?.eventName||'').trim();
  return safeSignal.test(value)?value:'ui:click:'+String(node?.id??'unknown').replace(/[^a-zA-Z0-9_-]/g,'').slice(0,48);
 }
 export function gameUiElements(entities,width,height){
  return uiLayoutTree(entities,width,height)
-  .filter(node=>['panel','text','button','progress','toggle','slider','dropdown','inputField','scrollRect'].includes(node.element?.kind)&&node.rect.width>0&&node.rect.height>0);
+  .filter(node=>['panel','text','button','image','progress','toggle','slider','dropdown','inputField','scrollRect'].includes(node.element?.kind)&&node.rect.width>0&&node.rect.height>0);
 }
 export function createGameUiOverlay(host,{onSignal=()=>{}}={}){
  if(!host?.append||!globalThis.document)throw Error('Viewport DOM nécessaire pour Game UI');
@@ -39,7 +43,19 @@ export function createGameUiOverlay(host,{onSignal=()=>{}}={}){
  const commitControl=(item,raw)=>{
   const c=item.element.control;if(!c||item.interactable===false||c.interactable===false)return;
   const value=controlValue(item.element.kind,c,raw);
-  if(item.element.kind==='toggle')c.isOn=value;else if(item.element.kind==='inputField')c.text=value;else c.value=value;
+  if(item.element.kind==='toggle'){
+   // Toggle Group: the other toggles of the group are switched off, each with
+   // its own variable and On Value Changed signal; a refused change is ignored.
+   const owner=entitiesRef.find(e=>e.id===item.id);
+   if(owner?.uiToggle===c){
+    for(const change of applyToggleChange(entitiesRef,owner,value)){
+     const t=change.entity.uiToggle;if(safeKey(String(t.variable||'')))sequenceRuntime.globals[t.variable]=change.value;
+     const name=String(t.eventName||'').trim();if(safeSignal.test(name))onSignal(name,change.entity.id);
+    }
+    return;
+   }
+   c.isOn=value;
+  }else if(item.element.kind==='inputField')c.text=value;else c.value=value;
   if(safeKey(String(c.variable||'')))sequenceRuntime.globals[c.variable]=value;
   const signal=String(c.eventName||'').trim();if(safeSignal.test(signal))onSignal(signal,item.id);
  };
@@ -63,6 +79,13 @@ export function createGameUiOverlay(host,{onSignal=()=>{}}={}){
     });
     element.addEventListener('pointerdown',event=>event.stopPropagation());
     element.addEventListener('keydown',event=>{if(event.key!=='Escape')event.stopPropagation()});
+    // Selectable states for Transition = Color Tint (highlighted / pressed).
+    const pointer={hovered:false,pressed:false};element._selectable=pointer;
+    element.addEventListener('pointerenter',()=>{pointer.hovered=true});
+    element.addEventListener('pointerleave',()=>{pointer.hovered=false;pointer.pressed=false});
+    element.addEventListener('pointerdown',()=>{pointer.pressed=true});
+    for(const type of ['pointerup','pointercancel','blur'])element.addEventListener(type,()=>{pointer.pressed=false});
+    element.addEventListener('focus',()=>{pointer.hovered=true});element.addEventListener('blur',()=>{pointer.hovered=false});
    }
    elements.set(item.id,entry={element,kind,item});
   }
@@ -83,8 +106,8 @@ export function createGameUiOverlay(host,{onSignal=()=>{}}={}){
    element.style.left=rect.x+'px';element.style.top=rect.y+'px';
    element.style.width=rect.width+'px';element.style.height=rect.height+'px';
    element.style.transform=rect.rotation?'rotate('+rect.rotation+'deg)':'';
-   element.style.background= item.element.kind==='text'?'transparent':color(e.color,'#283e50');
-   element.style.color=color(e.textColor,'#ffffff');
+   paint(element,'background',item.element.kind==='text'?'transparent':color(e.color,'#283e50'));
+   paint(element,'color',color(e.textColor,'#ffffff'));
    const bound=gameUiBinding(e,entities),content=bound?String(e.text||'{value}').replaceAll('{value}',bound.text).slice(0,1024):String(e.text||'').slice(0,1024);
    if(e.kind==='progress'){element.max=bound?.max||1;element.value=bound?.value||0;element.setAttribute('aria-label',content||'Progression');element.style.accentColor=color(e.color,'#48cba9');}
    if(!controlKinds.has(e.kind)&&element.textContent!==content)element.textContent=content;
@@ -93,11 +116,18 @@ export function createGameUiOverlay(host,{onSignal=()=>{}}={}){
     element.style.opacity=e.interactable===false?'.55':'1';
     element.setAttribute('aria-label',content||'Bouton');
    }
+   // Unity Text: Font Size, Font Style, Alignment, Overflow (absent = historical look).
+   if(!controlKinds.has(e.kind)&&e.kind!=='progress')Object.assign(element.style,uiTextStyle(e));
+   // Unity Image: source sprite from the asset library, Simple or Filled.
+   if(e.kind==='image'){const image=uiImageStyle(e,e.sprite?urlFor(String(e.sprite)):'');if(image.backgroundImage)paint(element,'background','transparent '+image.backgroundImage+' center / '+image.backgroundSize+' no-repeat');Object.assign(element.style,{maskImage:image.maskImage,webkitMaskImage:image.maskImage,pointerEvents:'none'})}
+   // Selectable · Color Tint: one colour per state with a fade between states.
+   const tint=e.kind==='button'?selectableTint(e,selectableState({disabled:e.interactable===false||item.interactable===false,pressed:element._selectable?.pressed,hovered:element._selectable?.hovered})):null;
+   if(tint){element.style.transition='background-color '+tint.fadeDuration+'s linear';paint(element,'background',tint.color)}else if(e.kind==='button')element.style.transition='';
    if(item.element.kind==='panel')element.style.pointerEvents='none';
    if(controlKinds.has(item.element.kind))syncControl(element,item);
    // Canvas Group and masks (Mask / Rect Mask 2D / Scroll Rect viewport).
-   element.style.opacity=String((e.interactable===false&&item.element.kind==='button'?.55:1)*(Number.isFinite(item.alpha)?item.alpha:1));
-   if(item.hiddenGraphic){element.style.background='transparent';element.style.color='transparent'}
+   element.style.opacity=String((e.interactable===false&&item.element.kind==='button'&&!tint?.55:1)*(Number.isFinite(item.alpha)?item.alpha:1));
+   if(item.hiddenGraphic){paint(element,'background','transparent');paint(element,'color','transparent')}
    if(item.blocksRaycasts===false)element.style.pointerEvents='none';
    if(item.interactable===false&&'disabled' in element)element.disabled=true;
    const clip=item.clip;

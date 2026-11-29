@@ -11,11 +11,11 @@ test('Game UI layout includes only supported visible components inside real Canv
  const entities=[
   {id:1,uiCanvas:defaultUiCanvas()},
   node(2,1,'panel','Fond'),node(3,1,'text','Santé 100'),node(4,1,'button','Jouer','menu:play'),
-  node(5,1,'image','Image non encore prise en charge'),
+  node(5,1,'image','Image'),node(7,1,'unknownKind','Type inconnu conservé mais non affiché'),
   node(6,999,'button','Hors Canvas')
  ];
  const items=gameUiElements(entities,1280,720);
- assert.deepEqual(items.map(x=>x.id),[2,3,4]);
+ assert.deepEqual(items.map(x=>x.id),[2,3,4,5]);
  assert.ok(items.every(x=>x.rect.width>0&&x.rect.height>0));
 });
 test('Game UI button emits explicit safe WarNode signals with bounded fallback',()=>{

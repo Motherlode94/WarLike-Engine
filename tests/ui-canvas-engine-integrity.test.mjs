@@ -17,7 +17,8 @@ test('native uGUI data components are available in 2D and 3D Engine projects',()
 test('UI component Inspector stores the authoring values but does not promise working game controls',()=>{
  const inspector=read('js/ui/ui-components-inspector.js');
  for(const word of ['UI Canvas · Overlay','UI RectTransform','UI Element','referenceResolution','anchorMin','anchorMax','anchoredPosition','sizeDelta'])assert.ok(inspector.includes(word),word);
- assert.match(inspector,/futur runtime/);
+ // Image has a real runtime since the Unity UI lot (29 Nov 2026): no more "future runtime" label.
+ assert.doesNotMatch(inspector,/futur runtime/);assert.match(inspector,/\['image','Image'\]/);
  assert.match(read('js/ui/inspector.js'),/renderUiComponentsInspector\(root,o\)/);
 });
 test('Engine scene serialization and portable manifest contain native UI modules',()=>{

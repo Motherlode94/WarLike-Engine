@@ -18,7 +18,9 @@ export const defaultAspectRatioFitter=()=>({enabled:true,aspectMode:'widthContro
 export const defaultCanvasGroup=()=>({enabled:true,alpha:1,interactable:true,blocksRaycasts:true,ignoreParentGroups:false});
 export const defaultUiMask=()=>({enabled:true,showMaskGraphic:true});
 export const defaultRectMask2d=()=>({enabled:true,paddingLeft:0,paddingRight:0,paddingTop:0,paddingBottom:0});
-export const defaultUiToggle=()=>({enabled:true,isOn:false,label:'Option',interactable:true,variable:'',eventName:'',checkColor:'#48cba9'});
+export const defaultUiToggle=()=>({enabled:true,isOn:false,label:'Option',interactable:true,groupId:0,variable:'',eventName:'',checkColor:'#48cba9'});
+// Unity Toggle Group: only one Toggle of the group can be on at a time.
+export const defaultToggleGroup=()=>({enabled:true,allowSwitchOff:false});
 export const defaultUiSlider=()=>({enabled:true,minValue:0,maxValue:1,value:.5,wholeNumbers:false,direction:'leftToRight',interactable:true,variable:'',eventName:'',fillColor:'#48cba9'});
 export const defaultUiDropdown=()=>({enabled:true,options:'Option A ; Option B ; Option C',value:0,interactable:true,variable:'',eventName:''});
 export const defaultUiInputField=()=>({enabled:true,text:'',placeholder:'Saisir…',characterLimit:0,contentType:'standard',interactable:true,variable:'',eventName:''});
@@ -37,7 +39,8 @@ export const uiComponentLabels=Object.freeze({
  canvasGroup:L({alpha:'Alpha (0–1)',interactable:'Interactable',blocksRaycasts:'Blocks Raycasts',ignoreParentGroups:'Ignore Parent Groups'}),
  uiMask:L({showMaskGraphic:'Show Mask Graphic'}),
  rectMask2d:L({...padLabels}),
- uiToggle:L({isOn:'Is On',label:'Texte',checkColor:'Couleur de la case',...signalLabels}),
+ uiToggle:L({isOn:'Is On',label:'Texte',groupId:'Group · objet portant un Toggle Group (0 = aucun)',checkColor:'Couleur de la case',...signalLabels}),
+ toggleGroup:L({allowSwitchOff:'Allow Switch Off · autoriser aucune case cochée'}),
  uiSlider:L({minValue:'Min Value',maxValue:'Max Value',value:'Value',wholeNumbers:'Whole Numbers',direction:'Direction',fillColor:'Couleur de remplissage',...signalLabels}),
  uiDropdown:L({options:'Options · « A ; B ; C »',value:'Value · index sélectionné',...signalLabels}),
  uiInputField:L({text:'Text',placeholder:'Placeholder',characterLimit:'Character Limit (0 = illimité)',contentType:'Content Type',...signalLabels}),
@@ -190,4 +193,62 @@ export function controlValue(kind,c,raw){
  if(kind==='dropdown'){const count=parseDropdownOptions(c.options).length;return Math.max(0,Math.min(count-1,Math.trunc(n(raw,0))))}
  if(kind==='inputField'){let t=String(raw??'');if(c.contentType==='integerNumber')t=t.replace(/[^0-9-]/g,'');else if(c.contentType==='decimalNumber')t=t.replace(/[^0-9.,-]/g,'');else if(c.contentType==='alphanumeric')t=t.replace(/[^\p{L}\p{N}]/gu,'');const limit=Math.max(0,Math.trunc(n(c.characterLimit)));return limit?t.slice(0,limit):t.slice(0,1024)}
  return raw;
+}
+
+// ---- Unity UI: Text, Selectable transition, Toggle Group, Image -------------
+const hex=v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v);
+export const uiFontStyles=Object.freeze(['normal','bold','italic','boldItalic']);
+export const uiTextOverflows=Object.freeze(['wrap','overflow','truncate']);
+// Text component → CSS. Absent fields keep the historical look (15 px, semi-bold,
+// centred, wrapped) so existing projects render exactly as before.
+export function uiTextStyle(element={}){
+ const size=Number.isFinite(Number(element.fontSize))&&element.fontSize!==null&&element.fontSize!==''?clamp(element.fontSize,1,300):15;
+ const style=uiFontStyles.includes(element.fontStyle)?element.fontStyle:null;
+ const alignment=childAlignments.includes(element.alignment)?element.alignment:'middleCenter';
+ const horizontal=alignment.endsWith('Left')?'left':alignment.endsWith('Right')?'right':'center';
+ const vertical=alignment.startsWith('upper')?'flex-start':alignment.startsWith('lower')?'flex-end':'center';
+ const overflow=uiTextOverflows.includes(element.overflow)?element.overflow:'wrap';
+ return {
+  fontSize:size+'px',fontWeight:style===null?'600':style.startsWith('bold')?'700':'400',fontStyle:style==='italic'||style==='boldItalic'?'italic':'normal',
+  textAlign:horizontal,justifyContent:horizontal==='left'?'flex-start':horizontal==='right'?'flex-end':'center',alignItems:vertical,
+  whiteSpace:overflow==='wrap'?'pre-wrap':'pre',overflow:overflow==='overflow'?'visible':'hidden',textOverflow:overflow==='truncate'?'ellipsis':'clip'
+ };
+}
+// Selectable · Transition = Color Tint (uGUI manual: Transition Options).
+// Returns null for Transition None / absent: the historical rendering applies.
+const mix=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-t)+parseInt(b.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('');
+export const selectableStates=Object.freeze(['normal','highlighted','pressed','disabled']);
+export function selectableTint(element={},stateName='normal'){
+ if(element.transition!=='colorTint')return null;
+ const normal=hex(element.color)?element.color:'#ffffff';
+ const colors={normal,highlighted:hex(element.highlightedColor)?element.highlightedColor:mix(normal,'#ffffff',.25),pressed:hex(element.pressedColor)?element.pressedColor:mix(normal,'#000000',.22),disabled:hex(element.disabledColor)?element.disabledColor:mix(normal,'#808080',.6)};
+ return {color:colors[selectableStates.includes(stateName)?stateName:'normal'],fadeDuration:clamp(element.fadeDuration??.1,0,5)};
+}
+export const selectableState=({disabled=false,pressed=false,hovered=false}={})=>disabled?'disabled':pressed?'pressed':hovered?'highlighted':'normal';
+// Toggle Group: applies a toggle change and returns every toggle whose value
+// changed as [{entity,value}], or [] when the group refuses the change.
+export function applyToggleChange(entities,entity,value){
+ const toggle=entity?.uiToggle;if(!toggle)return [];
+ const next=value===true,groupId=Math.trunc(n(toggle.groupId));
+ const owner=groupId>0?(entities||[]).find(o=>o?.id===groupId&&on(o.toggleGroup)&&o.enabled!==false):null;
+ if(!owner){if(toggle.isOn===next)return [];toggle.isOn=next;return [{entity,value:next}]}
+ const members=(entities||[]).filter(o=>o?.uiToggle&&o.uiToggle.enabled!==false&&Math.trunc(n(o.uiToggle.groupId))===groupId);
+ if(!next){
+  // Without Allow Switch Off the last active toggle cannot be switched off.
+  if(owner.toggleGroup.allowSwitchOff!==true&&!members.some(o=>o!==entity&&o.uiToggle.isOn===true))return [];
+  if(toggle.isOn!==true)return [];toggle.isOn=false;return [{entity,value:false}];
+ }
+ const changed=[];
+ for(const other of members)if(other!==entity&&other.uiToggle.isOn===true){other.uiToggle.isOn=false;changed.push({entity:other,value:false})}
+ if(toggle.isOn!==true){toggle.isOn=true;changed.push({entity,value:true})}
+ return changed;
+}
+// Image: Simple or Filled (Fill Method horizontal / vertical, Fill Amount 0–1).
+export const uiImageTypes=Object.freeze(['simple','filled']);
+export function uiImageStyle(element={},url=''){
+ const filled=element.imageType==='filled',amount=clamp(element.fillAmount??1,0,1)*100,vertical=element.fillMethod==='vertical';
+ const reverse=element.fillOrigin==='end';
+ const direction=vertical?(reverse?'to bottom':'to top'):(reverse?'to left':'to right');
+ const mask=filled?'linear-gradient('+direction+',#000 '+amount+'%,transparent '+amount+'%)':'';
+ return {backgroundImage:url?'url("'+String(url).replace(/["\\\n\r]/g,'')+'")':'',backgroundSize:element.preserveAspect===true?'contain':'100% 100%',backgroundRepeat:'no-repeat',backgroundPosition:'center',maskImage:mask};
 }

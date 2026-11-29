@@ -51,7 +51,7 @@ test('Editor creates Capsule (1 × 2 × 1 m, capsule collider), Quad and UI Imag
   assert.equal(createSceneItem('ui-image'),false,'Image needs a Canvas');assert.equal(state.entities.length,2);
   assert.ok(createSceneItem('canvas'));const canvas=state.entities.at(-1);
   assert.ok(createSceneItem('ui-image'));const image=state.entities.at(-1);
-  assert.deepEqual([image.parentId,image.uiElement.kind,image.uiElement.color,image.uiRect.sizeDelta],[canvas.id,'panel','#ffffff',[100,100]]);
+  assert.deepEqual([image.parentId,image.uiElement.kind,image.uiElement.color,image.uiRect.sizeDelta],[canvas.id,'image','#ffffff',[100,100]]);
   workspace.mode='2d';assert.equal(createSceneItem('capsule'),false,'3D primitive refused in a 2D project');
  }finally{Object.assign(state,{entities:saved.entities,selected:saved.selected,nextId:saved.nextId,playing:saved.playing});workspace.mode=saved.mode;globalThis.document=previousDocument}
 });

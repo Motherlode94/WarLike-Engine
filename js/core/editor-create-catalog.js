@@ -77,8 +77,10 @@ export function createSceneItem(kind,{openBlueprint=()=>{}}={}){
    const parent=state.entities.find(e=>state.selected.includes(e.id)&&e.uiCanvas)||state.entities.find(e=>e.uiCanvas);
    if(!parent){state.nextId--;return false;} // Explicit prerequisite, no fake unattached UI
    Object.assign(o,{name:displayNames[kind]+' '+id,parentId:parent.id,uiRect:defaultUiRect(),uiElement:{...defaultUiElement(),kind:kind.slice(3),text:kind==='ui-button'?'Button':kind==='ui-text'?'Text':'',color:kind==='ui-panel'?'#283e50':'#ffffff'},visible:false,collision3d:false});
-   // Unity: an Image without a sprite is a white 100 × 100 rectangle (same graphic as Panel).
-   if(kind==='ui-image'){o.uiElement.kind='panel';o.uiRect.sizeDelta=[100,100]}
+   // Unity: an Image without a sprite is a white 100 × 100 rectangle.
+   if(kind==='ui-image'){o.uiElement.kind='image';o.uiRect.sizeDelta=[100,100]}
+   // Unity's default Button: white graphic, dark text, Color Tint transition.
+   if(kind==='ui-button')Object.assign(o.uiElement,{textColor:'#323232',transition:'colorTint',highlightedColor:'#f5f5f5',pressedColor:'#c8c8c8',disabledColor:'#c8c8c8',fadeDuration:.1});
   }
   if(uiControls[kind]){
    const parent=state.entities.find(e=>state.selected.includes(e.id)&&e.uiCanvas)||state.entities.find(e=>e.uiCanvas);

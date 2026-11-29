@@ -23,7 +23,7 @@ export function groundHint(owner,entities,mode){
 
 // Références d'un composant vers un autre objet : objet supprimé, ou Source jamais choisie.
 const CONSTRAINTS={positionConstraint:'Position Constraint',rotationConstraint:'Rotation Constraint',scaleConstraint:'Scale Constraint',lookAtConstraint:'Look At Constraint',aimConstraint:'Aim Constraint',parentConstraint:'Parent Constraint'};
-const REFERENCE_KEYS=['sourceId','targetId','connectedId'];
+const REFERENCE_KEYS=['sourceId','targetId','connectedId','groupId'];
 export function referenceHints(owner,entities,names={}){
   if(!owner)return [];const ids=new Set(entities.map(o=>o.id)),out=[];
   for(const [key,value] of Object.entries(owner)){

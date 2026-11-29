@@ -32,7 +32,7 @@ const unityCategories=Object.freeze({
  Input:['cameraRig','inputActions'],
  Movement:['controller2d','controller3d'],
  Layout:['uiCanvas','uiRect','uiElement','horizontalLayoutGroup','verticalLayoutGroup','gridLayoutGroup','layoutElement','contentSizeFitter','aspectRatioFitter','canvasGroup'],
- UI:['uiToggle','uiSlider','uiDropdown','uiInputField','uiScrollRect','uiMask','rectMask2d'],
+ UI:['uiToggle','toggleGroup','uiSlider','uiDropdown','uiInputField','uiScrollRect','uiMask','rectMask2d'],
  Mesh:[],
  Tilemap:['tilemap2d'],
  Navigation:['ai','navigationAgent','tacticalUnit','data-FollowActor','data-TacticalSquad','navMeshObstacle','navMeshSurface','navMeshLink','vehiclePursuit'],

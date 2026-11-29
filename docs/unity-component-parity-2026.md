@@ -107,6 +107,37 @@ Références lues pour ce lot : [Manage GameObjects in the Hierarchy window (600
 
 Limites réelles : pas de remplacement d'un prefab existant en déposant un objet dessus (avec dialogue de confirmation), pas de « default parent », pas de glisser d'un matériau sur un objet de la scène, pas de réordonnancement des composants par glisser dans l'Inspector. Validé sous Chrome avec de vrais événements de glisser HTML5 (anciens et nouveaux projets, 2D et 3D) ; non validé sur Firefox, Edge ni écran tactile.
 
+### Lot 5 (même jour) : Animator et UI, d'après le manuel Unity
+
+Références lues : [Animation State (class-State)](https://docs.unity.com/en-us/engine/6000.0/manual/animation-section/animation-mecanim/animation-animator-controller/animation-state-machines/class-state), [uGUI · Transition Options](https://docs.unity3d.com/Packages/com.unity.ugui@1.0/manual/script-SelectableTransition.html), [uGUI · Selectable](https://docs.unity3d.com/Packages/com.unity.ugui@1.0/manual/script-Selectable.html).
+
+**Animator** (`js/core/animator-graph.js`, éditeur d'états dans `creative-studios.js`)
+
+| Propriété Unity | Avant | Après |
+|---|---|---|
+| State · Speed + Parameter | vitesse fixe | `speedParameter` : la vitesse de l'état est multipliée par un paramètre (0 met l'état en pause) |
+| State · Motion Time + Parameter | absent | `timeParameter` : un paramètre 0–1 pilote directement la pose |
+| State · Cycle Offset (+ Parameter) | absent | `cycleOffset`, `cycleOffsetParameter` : décale le temps de l'état, sans effet sur Motion Time |
+| Animator.speed | absent | `graph.speed` (0 à 10), champ « Animator · Speed » |
+| API script | Play, SetFloat/Integer/Bool, SetTrigger/ResetTrigger | + `CrossFade`, `GetFloat/GetInteger/GetBool`, `IsName`, `GetNormalizedTime`, `IsInTransition`, `SetSpeed/GetSpeed` |
+
+Limites : Mirror, Foot IK et Write Defaults ne sont pas implémentés ; dans les scripts JavaScript isolés (worker), seules les commandes `CrossFade` et `SetSpeed` sont disponibles, les lectures (`Get…`, `IsName`) existent en WarScript et dans les scripts JavaScript du fil principal.
+
+**UI** (`js/core/ui-layout-components.js`, `js/core/ui-game-overlay.js`, Inspector `ui-components-inspector.js`)
+
+| Composant Unity | Avant | Après |
+|---|---|---|
+| Text · Font Size, Font Style, Alignment, Overflow | 15 px semi-gras centré, fixe | éditables ; un élément sans ces champs garde exactement l'ancien rendu |
+| Button · Transition = Color Tint (Normal, Highlighted, Pressed, Disabled, Fade Duration) | opacité réduite si désactivé | états colorés avec fondu ; « None » conserve l'ancien rendu |
+| Toggle Group (+ Allow Switch Off) | absent | composant `toggleGroup` ; chaque Toggle choisit son groupe (`groupId`, glisser-déposer depuis la Hierarchy) |
+| Image · Source Image, Simple / Filled, Fill Amount, Preserve Aspect | type « futur runtime » | rendu réel à partir d'un asset 2D de la bibliothèque |
+| Bouton créé par le menu | texte blanc sur fond blanc (illisible) | valeurs par défaut Unity : fond blanc, texte sombre, Color Tint |
+| Vue Jeu de l'éditeur | les thèmes de l'éditeur recoloraient les boutons du jeu | l'UI du jeu garde ses couleurs, comme dans le jeu exporté |
+
+Limites : pas de Sprite Swap ni d'Animation comme transition, pas de Selected Color ni de Color Multiplier, pas de navigation clavier configurable, Image sans Sliced / Tiled ni remplissage radial, pas de Raw Image ni de Scrollbar autonome ; la police reste celle du système.
+
+Validation : `tests/animator-unity-state.test.mjs`, `tests/ui-unity-controls.test.mjs`, suite complète, typecheck, et test navigateur (Toggle Group, style du Text et Color Tint vérifiés dans le jeu en Play, anciens et nouveaux projets 2D et 3D). L'éditeur d'états de l'Animator n'a pas été rejoué en navigateur dans ce lot.
+
 ## Rotations et regards
 
 Unity expose `Transform.rotation` en quaternion et `Transform.eulerAngles` comme représentation éditable en degrés X/Y/Z. Il ne faut pas confondre le contrôle d'orientation du GameObject, le regard de la caméra, le mouvement du joueur et le regard d'un squelette (IK).

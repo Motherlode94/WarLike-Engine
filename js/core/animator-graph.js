@@ -25,6 +25,8 @@ export function inspectAnimatorGraph(graph){
   if(!s||typeof s.id!=='string'||!s.id||s.id.length>80||ids.has(s.id)){errors.push('Identifiant d’état vide ou dupliqué.');continue}ids.add(s.id);
   if(typeof s.clip!=='string'||!s.clip||s.clip.length>160)errors.push('Clip d’état absent.');
   if(s.duration!=null&&(!Number.isFinite(s.duration)||s.duration<.05||s.duration>3600)||s.speed!=null&&(!Number.isFinite(s.speed)||s.speed<.05||s.speed>4))errors.push('Durée ou vitesse d’état invalide.');
+  // Unity Animation State: Speed (Parameter), Motion Time (Parameter), Cycle Offset (Parameter).
+  if(['speedParameter','timeParameter','cycleOffsetParameter'].some(key=>s[key]!=null&&s[key]!==''&&!safeParameter(s[key]))||s.cycleOffset!=null&&(!Number.isFinite(s.cycleOffset)||s.cycleOffset<0||s.cycleOffset>1))errors.push('Paramètre de vitesse, Motion Time ou Cycle Offset invalide.');
   if(s.events!=null&&(!Array.isArray(s.events)||s.events.length>32||s.events.some(e=>!e||!Number.isFinite(e.time)||e.time<0||e.time>1||!['signal','fx','sound'].includes(e.type)||typeof e.value!=='string'||e.value.length>100)))errors.push('Événements Animator invalides.');
   if(s.blend2d!=null&&(!Array.isArray(s.blend2d)||s.blend2d.length<1||s.blend2d.length>16||s.blend2d.some(p=>!p||typeof p.clip!=='string'||!p.clip||!Number.isFinite(p.x)||!Number.isFinite(p.y))||new Set(s.blend2d.map(p=>p?.x+':'+p?.y)).size!==s.blend2d.length||!safeParameter(s.parameterX)||!safeParameter(s.parameterY)))errors.push('Mélange 2D invalide.');
   if(s.blend!=null){if(!Array.isArray(s.blend)||s.blend.length>16||s.blend.some(p=>!p||typeof p.clip!=='string'||!p.clip||!Number.isFinite(p.threshold))||new Set(s.blend.map(p=>p?.threshold)).size!==s.blend.length||s.parameter!=null&&!safeParameter(s.parameter))errors.push('Mélange 1D invalide : clips, seuils distincts et paramètre attendus.');}
@@ -39,6 +41,7 @@ export function inspectAnimatorGraph(graph){
   if(t?.blend!=null&&(!Number.isFinite(t.blend)||t.blend<0||t.blend>3)||t?.hasExitTime&&(!Number.isFinite(t.exitTime)||t.exitTime<0||t.exitTime>100)||t?.offset!=null&&(!Number.isFinite(t.offset)||t.offset<0||t.offset>1))errors.push('Fondu, temps de sortie ou décalage invalide.');
  }
  if(graph.layers!=null&&(!Array.isArray(graph.layers)||graph.layers.length>4||graph.layers.some(l=>!l||typeof l.clip!=='string'||l.mode!=null&&!['override','additive'].includes(l.mode)||l.speed!=null&&(!Number.isFinite(l.speed)||l.speed<.05||l.speed>4)||l.offset!=null&&(!Number.isFinite(l.offset)||l.offset<0||l.offset>1)||!Number.isFinite(l.weight)||l.weight<0||l.weight>1||l.bones!=null&&(!Array.isArray(l.bones)||l.bones.length>32||l.bones.some(b=>typeof b!=='string'||b.length>160)))))errors.push('Couches Animator invalides.');
+ if(graph.speed!=null&&(!Number.isFinite(graph.speed)||graph.speed<0||graph.speed>10))errors.push('Vitesse de l’Animator invalide (0 à 10).');
  if(graph.parameters!=null&&(!Array.isArray(graph.parameters)||graph.parameters.length>32||new Set(graph.parameters.map(p=>p?.name)).size!==graph.parameters.length||graph.parameters.some(p=>!p||!safeParameter(p.name)||!['float','int','bool','trigger','string'].includes(p.type)||(['float','int'].includes(p.type)?!Number.isFinite(p.default)||p.type==='int'&&!Number.isInteger(p.default):['bool','trigger'].includes(p.type)?typeof p.default!=='boolean':typeof p.default!=='string'))))errors.push('Paramètres Animator invalides.');
  return [...new Set(errors)];
 }
@@ -59,9 +62,12 @@ export function stepAnimator(owner,dt,{mode='3d',preview=false,parameters={},onE
  const localYaw=n(owner.rotation)*Math.PI/180,vx=frame?(n(owner.x)-track.lastX)/(64*frame):0,vz=frame?(n(owner.y)-track.lastY)/(64*frame):0;
  const p={...declared,moveX:vx*Math.cos(localYaw)+vz*Math.sin(localYaw),moveY:-vx*Math.sin(localYaw)+vz*Math.cos(localYaw),speed:Math.min(60,speed),vertical,grounded:mode==='2d'?owner.controller2d?.mode==='topDown'||owner.grounded2d!==false:owner.grounded3d!==false,flight:!!owner.heroState?.flight,dead:n(owner.stats?.health??owner.hp,100)<=0,casting:!!action&&action.remaining>0&&action.action!=='attack',attacking:!!action&&action.remaining>0&&action.action==='attack',action:action?.action||'',...owner.animatorParameters,...parameters};
  if(preview){p.moveX=n(graph.previewX);p.moveY=n(graph.previewY);p.speed=n(graph.previewSpeed,4.2);p.grounded=true;p.vertical=0}
+ // Animator.speed scales the whole controller; a state's Speed can be multiplied by a parameter.
+ const animatorSpeed=clamp(n(graph.speed,1),0,10),tick=frame*animatorSpeed;
+ const rate=s=>animatorSpeed*clamp(n(s.speed,1),.05,4)*(s.speedParameter?clamp(n(p[s.speedParameter],1),0,10):1);
  const forced=owner._animatorForced;let current=graph.states.find(s=>s.id===track.id)||graph.states[0];
- const durationOf=s=>Math.max(.05,n(s.duration,1)),projected=track.time+frame*clamp(n(current.speed,1),.05,4);
- const exitReady=t=>{if(!t.hasExitTime)return true;const prior=track.previous,source=prior&&(t.from===prior.state.id||t.from?.startsWith('@')&&machineAncestors(graph,prior.state.id).includes(t.from.slice(1)))?prior.state:current,elapsed=source===current?track.time:prior.time,duration=durationOf(source),after=elapsed+frame*clamp(n(source.speed,1),.05,4),at=t.exitTime;if(source.loop!==false&&at<1)return animationEventsBetween([{time:at}],elapsed,after,duration,{loop:true,normalized:true}).length>0;return after/duration+1e-9>=at;};
+ const durationOf=s=>Math.max(.05,n(s.duration,1)),projected=track.time+frame*rate(current);
+ const exitReady=t=>{if(!t.hasExitTime)return true;const prior=track.previous,source=prior&&(t.from===prior.state.id||t.from?.startsWith('@')&&machineAncestors(graph,prior.state.id).includes(t.from.slice(1)))?prior.state:current,elapsed=source===current?track.time:prior.time,duration=durationOf(source),after=elapsed+frame*rate(source),at=t.exitTime;if(source.loop!==false&&at<1)return animationEventsBetween([{time:at}],elapsed,after,duration,{loop:true,normalized:true}).length>0;return after/duration+1e-9>=at;};
  const active=track.previous&&track.blend<1?track.transition:null,source=active?.interruptionSource??'current';
  const sourceIds=!active?[track.id]:source==='none'?[]:source==='current'?[active.from]:source==='next'?[track.id]:source==='nextThenCurrent'?[track.id,active.from]:[active.from,track.id];
  const fromMatches=(t,id)=>t.from===id||t.from?.startsWith('@')&&machineAncestors(graph,id).includes(t.from.slice(1));
@@ -78,11 +84,15 @@ export function stepAnimator(owner,dt,{mode='3d',preview=false,parameters={},onE
   if(forcing)forced.restart=false;else for(const c of transition?.conditions||[])if(c.operator==='trigger'){owner.animatorParameters??={};owner.animatorParameters[c.parameter]=false;}
   onEvent({type:'signal',value:'animation:'+next+':enter'},owner);
  }
- track.elapsed+=frame;const before=track.time;track.time+=frame*clamp(n(current.speed,1),.05,4);track.blend=track.duration?Math.min(1,track.blend+frame/track.duration):1;const duration=durationOf(current);
- if(track.previous){track.previous.time+=frame*clamp(n(track.previous.state.speed,1),.05,4);for(const sample of track.previous.composite||[])sample.time+=frame;if(track.blend>=1)track.previous=null;}
+ track.elapsed+=tick;const before=track.time;track.time+=frame*rate(current);track.blend=track.duration?Math.min(1,track.blend+tick/track.duration):1;const duration=durationOf(current);
+ if(track.previous){track.previous.time+=frame*rate(track.previous.state);for(const sample of track.previous.composite||[])sample.time+=tick;if(track.blend>=1)track.previous=null;}
  for(const event of animationEventsBetween(current.events,before,track.time,duration,{loop:current.loop!==false,normalized:true}))onEvent(event,owner);
  if(forced){forced.remaining=Math.max(0,forced.remaining-frame);if(!forced.remaining)delete owner._animatorForced;}
- const samples=animatorBlendSamples(current,p);owner._animatorFrame={stateId:current.id,name:current.name,clip:current.clip,samples,time:track.time,layerTime:track.elapsed,delta:frame*clamp(n(current.speed,1),.05,4),machinePath:machineAncestors(graph,current.id),normalizedTime:track.time/duration,duration,loop:current.loop!==false,blend:track.blend,previous:track.previous,parameters:p,layers:(graph.layers||[]).slice(0,4).map(l=>({...l,...(l.maskId?{transformMask:graph.masks.find(m=>m.id===l.maskId).mask}:{})}))};
+ // Motion Time (Parameter) drives the pose directly; Cycle Offset shifts the state time and does not affect Motion Time.
+ const motionTime=current.timeParameter?clamp(n(p[current.timeParameter]),0,1)*duration:null;
+ const cycleOffset=clamp(n(current.cycleOffsetParameter?p[current.cycleOffsetParameter]:current.cycleOffset),0,1)*duration;
+ const playTime=motionTime??track.time+cycleOffset;
+ const samples=animatorBlendSamples(current,p);owner._animatorFrame={stateId:current.id,name:current.name,clip:current.clip,samples,time:playTime,stateTime:track.time,speed:animatorSpeed,inTransition:!!track.previous&&track.blend<1,layerTime:track.elapsed,delta:motionTime==null?frame*rate(current):0,machinePath:machineAncestors(graph,current.id),normalizedTime:playTime/duration,duration,loop:current.loop!==false,blend:track.blend,previous:track.previous,parameters:p,layers:(graph.layers||[]).slice(0,4).map(l=>({...l,...(l.maskId?{transformMask:graph.masks.find(m=>m.id===l.maskId).mask}:{})}))};
  if(mode==='2d'&&!preview)owner.animation=samples.reduce((a,b)=>a.weight>b.weight?a:b).clip;
  if(action&&!preview){action.remaining=Math.max(0,action.remaining-frame);if(!action.remaining)delete owner._animatorAction}
  track.lastX=n(owner.x);track.lastY=n(owner.y);track.lastZ=n(owner.elevation3d);track.parameters=p;return owner._animatorFrame;
@@ -98,3 +108,23 @@ export function setAnimatorParameter(owner,key,value){if(!safeParameter(key)||![
 
 export const setAnimatorTrigger=(owner,key)=>setAnimatorParameter(owner,key,true);
 export const resetAnimatorTrigger=(owner,key)=>setAnimatorParameter(owner,key,false);
+
+// Script API (Unity Animator): parameter getters, state info, speed and CrossFade.
+export function getAnimatorParameter(owner,key){
+ if(!safeParameter(key))return undefined;
+ const live=owner?._animatorFrame?.parameters;if(live&&Object.hasOwn(live,key))return live[key];
+ if(owner?.animatorParameters&&Object.hasOwn(owner.animatorParameters,key))return owner.animatorParameters[key];
+ return owner?.animatorGraph?.parameters?.find(p=>p.name===key)?.default;
+}
+// GetCurrentAnimatorStateInfo: null until the Animator has produced a frame.
+export function animatorStateInfo(owner){
+ const f=owner?._animatorFrame;if(!f)return null;
+ return {stateId:f.stateId,name:f.name,normalizedTime:f.normalizedTime,length:f.duration,loop:f.loop,speed:f.speed,inTransition:f.inTransition===true};
+}
+export const animatorIsName=(owner,name)=>{const info=animatorStateInfo(owner);return !!info&&(info.stateId===name||info.name===name)};
+export function setAnimatorSpeed(owner,value){if(!owner?.animatorGraph||!Number.isFinite(value)||value<0||value>10)return false;owner.animatorGraph.speed=value;return true}
+// CrossFade(state, duration): blend to a state over a fixed duration in seconds.
+export function crossFadeAnimator(owner,stateId,fade=.25,offset=0){
+ const state=owner?.animatorGraph?.states?.find(s=>s.id===stateId||s.name===stateId);if(!state)return false;
+ return playAnimatorState(owner,state.id,null,{fade:clamp(n(fade,.25),0,3),offset:clamp(n(offset),0,1)});
+}

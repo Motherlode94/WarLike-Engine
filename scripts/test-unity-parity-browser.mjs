@@ -66,7 +66,7 @@ try{
    const o=(await entities()).at(-1);assert.ok(o[key]&&o.uiRect&&o.parentId===canvas.id,label+' is a child control of the Canvas');
   }
   await select([canvas.id]);await menu('GameObject','UI','Image');
-  const image=(await entities()).at(-1);assert.deepEqual([image.parentId,image.uiElement?.kind,image.uiRect?.sizeDelta],[canvas.id,'panel',[100,100]]);
+  const image=(await entities()).at(-1);assert.deepEqual([image.parentId,image.uiElement?.kind,image.uiRect?.sizeDelta],[canvas.id,'image',[100,100]]);
   done.uiControls=6;
   // --- Create Empty Parent on two fresh objects, keyboard shortcut, then Undo.
   const made=[];for(let i=0;i<2;i++){await menu('GameObject','Créer un objet vide');made.push((await entities()).at(-1).id)}
@@ -135,9 +135,35 @@ try{
   await page.evaluate(async({parentId,childId})=>{const {state,notify}=await import('/js/core/state.js'),{record}=await import('/js/core/history.js');state.entities.find(o=>o.id===parentId).enabled=false;delete state.entities.find(o=>o.id===childId).enabled;record('Inactive parent');notify()},{parentId,childId:made[1]});
   await page.waitForTimeout(250);
   assert.ok(await page.locator('#hierarchyPanel #objects .is-inactive').count()>=3,'the whole branch is greyed');
+  // --- Lot 5 (UI): Toggle Group, Button Color Tint and Text style, checked in the running game.
+  const ui=await page.evaluate(async canvasId=>{
+   const {state,notify}=await import('/js/core/state.js'),{record}=await import('/js/core/history.js'),{createSceneItem}=await import('/js/core/editor-create-catalog.js'),{addObjectComponent}=await import('/js/core/component-definitions.js'),{workspace}=await import('/js/core/workspaces.js');
+   const canvas=state.entities.find(o=>o.id===canvasId);addObjectComponent(canvas,'toggleGroup',workspace.mode);
+   const make=(kind,x,y)=>{state.selected=[canvasId];createSceneItem(kind);const o=state.entities.at(-1);o.uiRect.anchoredPosition=[x,y];return o};
+   const a=make('ui-toggle',-300,-250),b=make('ui-toggle',-300,-210),button=make('ui-button',-300,-150),label=make('ui-text',-300,-90);
+   a.uiToggle.groupId=b.uiToggle.groupId=canvasId;a.uiToggle.isOn=true;
+   Object.assign(label.uiElement,{text:'Titre',fontSize:28,fontStyle:'italic',alignment:'upperLeft'});
+   record('UI lot 5');notify();return {a:a.id,b:b.id,button:button.id,label:label.id};
+  },canvas.id);
   const authored=await entities();
   await page.locator('#play').click();await page.waitForFunction(async()=>(await import('/js/core/state.js')).state.playing);
   await page.waitForTimeout(1200);
+  {
+   const node=id=>page.locator('.warlike-game-ui-overlay [data-game-ui-id="'+id+'"]');
+   await node(ui.b).locator('input').check();await page.waitForTimeout(150);
+   let now=await entities();const isOn=id=>now.find(o=>o.id===id).uiToggle.isOn;
+   assert.deepEqual([isOn(ui.a),isOn(ui.b)],[false,true],'Toggle Group keeps one toggle on');
+   await node(ui.b).locator('input').uncheck({force:true}).catch(()=>{});await page.waitForTimeout(150);now=await entities();
+   assert.equal(isOn(ui.b),true,'the last toggle cannot be switched off without Allow Switch Off');
+   const style=await node(ui.label).evaluate(e=>{const c=getComputedStyle(e);return [c.fontSize,c.fontStyle,c.textAlign,c.alignItems]});
+   assert.deepEqual(style,['28px','italic','left','flex-start'],'Text font size, style and alignment');
+   const rgb=()=>node(ui.button).evaluate(e=>getComputedStyle(e).backgroundColor);
+   assert.equal(await rgb(),'rgb(255, 255, 255)','Normal Color');
+   await node(ui.button).hover();await page.waitForTimeout(350);
+   assert.equal(await rgb(),'rgb(245, 245, 245)','Highlighted Color on hover');
+   assert.equal(await node(ui.button).evaluate(e=>getComputedStyle(e).color),'rgb(50, 50, 50)','readable default text');
+   done.uiRuntime=true;
+  }
   const live=await entities();
   for(const id of made){const child=live.find(o=>o.id===id);assert.equal(child.enabled,false,'child #'+id+' is inactive in Play');assert.equal(child._inactiveByParent,true)}
   done.activeInHierarchy=true;

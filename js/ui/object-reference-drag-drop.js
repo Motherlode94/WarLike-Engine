@@ -4,7 +4,7 @@ import {gameProject} from '../core/game-project.js';
 import {droppedObjectReference} from '../core/editor-prefab-placement.js';
 // Champs qui désignent un autre objet : affichés en liste d'objets (avec glisser-déposer depuis la Hiérarchie)
 // au lieu d'un numéro d'ID à taper. sourceId = Source des contraintes, connectedId = Connected Body des articulations.
-export const objectReferenceKeys=['targetId','ownerId','actorId','entityId','sourceId','connectedId'];
+export const objectReferenceKeys=['targetId','ownerId','actorId','entityId','sourceId','connectedId','groupId'];
 let installed=false;
 export function bindObjectReferenceDrop(input){
  if(input.dataset.objectReference==='true')return;

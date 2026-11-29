@@ -157,3 +157,30 @@ test('Procedural audio loops are deterministic, normalized and seamless; the tra
  for(const o of sounds.filter(o=>o.positionConstraint))assert.ok(entities.some(e=>e.id===o.positionConstraint.sourceId),'rides on an existing vehicle');
  assert.ok(sounds.some(o=>o.positionConstraint?.sourceId===I.pursuerC&&o.audioClip==='loop-siren'));
 });
+
+test('Cinematic components are validated in the Inspector without locking old data',async()=>{
+ const {inspectVehiclePursuit,inspectTimelineTrigger,defaultVehiclePursuit,defaultTimelineTrigger}=await import('../js/core/cinematics.js');
+ const src=readFileSync(new URL('../js/ui/generic-component-inspector.js',import.meta.url),'utf8');
+ assert.match(src,/componentValidators=Object\.freeze\(\{splineAnimate:inspectSplineAnimate,timelineTrigger:inspectTimelineTrigger,vehiclePursuit:inspectVehiclePursuit,playableDirector:inspectPlayableDirector\}\)/);
+ assert.deepEqual(inspectVehiclePursuit(defaultVehiclePursuit()),[]);
+ assert.ok(inspectVehiclePursuit({...defaultVehiclePursuit(),maxSpeed:-1,followDistance:'x',targetId:1.5}).length>=3);
+ assert.ok(inspectTimelineTrigger(defaultTimelineTrigger()).length===1,'a new trigger asks for its Director');
+ assert.deepEqual(inspectTimelineTrigger({...defaultTimelineTrigger(),directorId:4}),[]);
+ // Coordinates that would overflow path lengths are rejected, not turned into NaN poses.
+ assert.equal(parseSplinePoints('0,0 ; 1e308,1e308').length,1);
+ assert.ok(inspectSplineAnimate({points:'0,0 ; 1e308,1e308',speed:4,loopMode:'once'}).length>=1);
+ // An old component with a bad path stays editable; only a new problem is refused.
+ const {validateComponentEdit}=await import('../js/ui/generic-component-inspector.js');
+ const old={enabled:true,points:'oops',speed:4,loopMode:'once'};
+ assert.deepEqual(validateComponentEdit('splineAnimate',old,['speed'],6),[]);
+ assert.deepEqual(validateComponentEdit('splineAnimate',old,['speed'],-1),['Vitesse strictement positive requise.']);
+ assert.equal(old.speed,4,'validation never mutates the component');
+ // Every cinematic component of the trailer is valid.
+ const {entities}=createWarlikeOneTrailerScene();
+ for(const o of entities){
+  if(o.vehiclePursuit)assert.deepEqual(inspectVehiclePursuit(o.vehiclePursuit),[],o.name);
+  if(o.timelineTrigger)assert.deepEqual(inspectTimelineTrigger(o.timelineTrigger),[],o.name);
+  if(o.splineAnimate)assert.deepEqual(inspectSplineAnimate(o.splineAnimate),[],o.name);
+  if(o.playableDirector)assert.deepEqual(inspectPlayableDirector(o.playableDirector),[],o.name);
+ }
+});

@@ -29,7 +29,8 @@ export const cinematicComponentOptions=Object.freeze({
 export function parseSplinePoints(text){
  return String(text??'').split(';').slice(0,256).map(part=>{
   const values=part.split(',').map(v=>v.trim()).filter(Boolean).map(Number);
-  return values.length>=2&&values.length<=3&&values.every(Number.isFinite)?[values[0],values[2]??0,values[1]]:null;
+  // Metres within ±1 000 km: larger values overflow path lengths (Infinity → NaN poses).
+  return values.length>=2&&values.length<=3&&values.every(v=>Number.isFinite(v)&&Math.abs(v)<=1e6)?[values[0],values[2]??0,values[1]]:null;
  }).filter(Boolean);
 }
 export function inspectSplineAnimate(config){
@@ -38,6 +39,26 @@ export function inspectSplineAnimate(config){
  if(parseSplinePoints(config?.points).length<2)errors.push('Au moins deux points.');
  if(!(n(config?.speed)>0))errors.push('Vitesse strictement positive requise.');
  if(!['once','loop','pingPong'].includes(config?.loopMode))errors.push('Fin : once, loop ou pingPong.');
+ return errors;
+}
+
+const signalName=v=>v==null||String(v).length<=60;
+export function inspectTimelineTrigger(config){
+ const errors=[];
+ if(!(Math.trunc(n(config?.directorId))>0))errors.push('Playable Director : ID d’objet requis.');
+ if(!(n(config?.radius)>0))errors.push('Rayon strictement positif requis.');
+ if(!['playerOrVehicle','player','vehicle'].includes(config?.target))errors.push('Déclencheur : player, vehicle ou playerOrVehicle.');
+ if(!signalName(config?.signal))errors.push('Signal : 60 caractères maximum.');
+ return errors;
+}
+export function inspectVehiclePursuit(config){
+ const errors=[];
+ if(!(n(config?.maxSpeed)>0))errors.push('Vitesse max strictement positive requise.');
+ if(!(n(config?.acceleration)>0))errors.push('Accélération strictement positive requise.');
+ if(!(n(config?.turnRate)>0))errors.push('Braquage strictement positif requis.');
+ for(const [key,label] of [['followDistance','Distance de poursuite'],['altitude','Altitude'],['contactDistance','Distance de contact']])if(!(n(config?.[key],-1)>=0))errors.push(label+' : zéro ou plus.');
+ if(n(config?.targetId)<0||!Number.isInteger(n(config?.targetId)))errors.push('Cible : ID d’objet entier (0 = joueur).');
+ for(const key of ['startSignal','stopSignal','contactSignal'])if(!signalName(config?.[key]))errors.push('Signal : 60 caractères maximum.');
  return errors;
 }
 

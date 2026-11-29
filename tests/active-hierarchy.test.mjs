@@ -59,7 +59,7 @@ test('runtime effect: the child of an inactive parent no longer falls in 2D phys
 });
 
 test('Play, scripts and the Hierarchy are wired to the module',()=>{
- assert.match(read('js/core/play-session.js'),/state\.entities=JSON\.parse\(backup\);\n[^\n]*\n\s*syncActiveHierarchy\(state\.entities\)/);
+ assert.match(read('js/core/play-session.js'),/replaceEntities\(JSON\.parse\(backup\),'play-session'\);\n[^\n]*\n\s*syncActiveHierarchy\(state\.entities\)/);
  assert.match(read('js/core/logic-sequences.js'),/if\(ctx\?\.playing\)syncActiveHierarchy\(ctx\.entities\)/);
  const war=read('js/core/war-script-runtime.js');assert.match(war,/setActiveSelf\(entity,value\)/);assert.match(war,/gameObject\.activeInHierarchy/);
  assert.match(read('js/ui/hierarchy-view.js'),/inactiveByParent\.has\(object\.id\)/);

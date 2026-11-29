@@ -1,4 +1,4 @@
-import {state,notify} from './state.js';
+import {state,notify,replaceEntities} from './state.js';
 import {workspace} from './workspaces.js';
 import {prefab3d} from '../assets/catalog-3d.js';
 import {defaultController,defaultStats,defaultInventory} from './gameplay-components.js';
@@ -33,7 +33,7 @@ export function loadHorror3dDemo(){
  for(const [x,y] of [[220,650],[720,630]])add('prop-container','Cachette',x,y,{collision3d:false,horrorHideConfig:{enabled:true,radius:105}});
  add('prop-crate','Generateur',990,170,{collision3d:false,sequence:{enabled:true,event:'interact',key:'e',radius:120,once:true,conditions:[],instructions:[{type:'setVariable',key:'powerRestored',value:1},{type:'message',value:'Electricite retablie !'}]}});
  add('prop-crate','Porte de sortie',1060,750,{collision3d:false,sequence:{enabled:true,event:'interact',key:'e',radius:120,conditions:[{type:'variable',key:'powerRestored',operator:'==',value:1}],instructions:[{type:'setVariable',key:'escaped',value:1},{type:'message',value:'Evasion reussie !'}],elseInstructions:[{type:'message',value:'Le courant est coupe.'}]}});
- state.entities=entities;state.nextId=next;state.selected=[player.id];horror.enabled=true;
+ replaceEntities(entities,'horror-pursuit-3d-demo');state.nextId=next;state.selected=[player.id];horror.enabled=true;
  const toggle=document.getElementById('horrorSurvivalToggle');if(toggle)toggle.checked=true;
  record('Scene Horror Pursuit 3D');notify();
 }

@@ -1,4 +1,4 @@
-import {state,notify} from '../core/state.js';
+import {state,notify,replaceEntities} from '../core/state.js';
 import {workspace} from '../core/workspaces.js';
 import {gameProject} from '../core/game-project.js';
 import {readPrefabs,prefabMode} from '../core/prefab-library.js';
@@ -54,7 +54,7 @@ export function installPrefabDrops(){
    if(result.entities.some(o=>entities.some(existing=>existing.id===o.id)))throw Error('Identifiants de la scène incompatibles.');
    let next=[...entities,...result.entities];
    if(parentId!==null)next=moveHierarchyEntities(next,[result.rootId],{targetId:parentId,mode:workspace.mode}).entities;
-   state.entities=next;state.nextId=result.nextId;state.selected=[result.rootId];record('Déposer le prefab '+prefab.name);notify();status('Prefab déposé : '+prefab.name);
+   replaceEntities(next,'prefab-drag-drop');state.nextId=result.nextId;state.selected=[result.rootId];record('Déposer le prefab '+prefab.name);notify();status('Prefab déposé : '+prefab.name);
   }catch(error){if(cancellation===epoch)status('Dépôt refusé : '+error.message)}
  });
  document.addEventListener('keydown',event=>{if(event.key==='Escape'){cancellation++;clear()}});

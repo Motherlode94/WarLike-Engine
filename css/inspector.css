@@ -165,3 +165,9 @@ html[data-warlike-app] body>.unity-component-popup.unity-component-popup.unity-c
 html[data-warlike-app] body>.unity-component-popup.unity-component-popup.unity-component-popup :is(.component-browser-folder,.component-browser-option):is(.component-browser-folder,.component-browser-option):is(:hover,:focus-visible):not(:disabled){background-color:#385477;color:#ffffff}
 html[data-warlike-app] body>.unity-component-popup.unity-component-popup.unity-component-popup .component-browser-back.component-browser-back:not(:disabled):is(:hover,:focus-visible){background-color:#3a3f45}
 html[data-warlike-app] body>.unity-component-popup.unity-component-popup.unity-component-popup :is(.component-browser-option small,.component-browser-chevron){color:#b9c2cc}
+
+/* Problèmes du GameObject (composant incomplet, Play bloqué) affichés sous son nom. */
+#properties .inspector-object-issues{display:grid;gap:4px;margin-top:8px}
+#properties .inspector-object-issues p{margin:0;padding:6px 8px;border-radius:4px;font-size:12px;line-height:1.35;border:1px solid}
+#properties .inspector-object-issues .issue-error{background:#4a1f22;border-color:#b5545c;color:#ffd9dc}
+#properties .inspector-object-issues .issue-warning{background:#45391c;border-color:#b3913d;color:#fbecc5}

@@ -463,7 +463,7 @@ if(workspace.mode==='3d'){
   const note=document.createElement('p');note.textContent='Les ancrages sont relatifs au centre des corps, en mètres. Active Rapier ; libère les rotations du Rigidbody pour une charnière ou une rotule.';body.append(note);
  });
 }
-if(workspace.mode==='3d'&&o.rigidbody3d)component(root,'Physics 3D • Rigidbody',body=>{
+if(workspace.mode==='3d'&&o.rigidbody3d)component(root,'Rigidbody 3D',body=>{
  if(!o.rigidbody3d){const add=document.createElement('button');add.textContent='＋ Add Rigidbody 3D';add.disabled=state.playing;add.onclick=()=>{o.rigidbody3d=defaultRigidbody3d();record('Add Rigidbody 3D');notify()};body.append(add);return}
  const rb=o.rigidbody3d;
  for(const [key,label] of [['mass','Mass'],['gravity','Gravity'],['restitution','Bounciness (0-1)'],['friction','Friction (0-1)'],['vx','Velocity X'],['vy','Velocity Y'],['vz','Velocity Z']])field(body,rb,key,label);

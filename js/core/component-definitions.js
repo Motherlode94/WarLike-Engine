@@ -24,6 +24,7 @@ import {defaultRigidbody3d} from './physics-3d.js';
 import {defaultGrab3d} from './grab-physics-3d.js';
 import {defaultEnvironmentProbe3d} from './environment-probes-3d.js';
 import {newSequence} from './logic-sequences.js';
+import {defaultSanity} from './paranormal-sanity.js';
 import {defaultHorrorSettings} from './horror-survival.js';
 import {defaultInputActions} from './input-actions.js';
 import {defaultAnimalController} from './animal-controller.js';
@@ -181,6 +182,8 @@ export const webComponentDefinitions=[
  {id:'audioDistortionFilter',name:'Audio Distortion Filter',category:'Audio',description:'Unity · Audio : saturation de l’Audio Source.',fieldLabels:audioLabels.audioDistortionFilter,create:defaultAudioDistortionFilter},
  {id:'audioReverbFilter',name:'Audio Reverb Filter',category:'Audio',description:'Unity · Audio : réverbération appliquée à une seule Audio Source.',fieldLabels:audioLabels.audioReverbFilter,create:defaultAudioReverbFilter},
  {id:'audioChorusFilter',name:'Audio Chorus Filter',category:'Audio',description:'Unity · Audio : chorus (voix doublées, modulation).',fieldLabels:audioLabels.audioChorusFilter,create:defaultAudioChorusFilter},
+ {id:'paranormalSanity',name:'Paranormal · Sanity',category:'Paranormal',description:'Santé mentale et stress selon la proximité des esprits. État initial configurable, simulation en Play.',create:defaultSanity},
+ {id:'paranormalSpirit',name:'Paranormal · Spirit',category:'Paranormal',description:'Perception et intentions paranormales, signaux de changement d’état. Ne déplace pas automatiquement l’objet.',fieldChoices:{kind:['ghost','shadow','poltergeist']},create:()=>({enabled:true,kind:'ghost',range:240})},
  {id:'horrorSettings',name:'Survival Horror · Joueur',category:'Survie',description:'Activation persistante du mode horreur, lampe et batterie initiale. Même exécution en Play et dans le jeu Web.',create:defaultHorrorSettings},
  {id:'horrorAiConfig',name:'IA · Survival Horror',category:'Intelligence artificielle',description:'Vision, audition, poursuite et recherche.',create:()=>({enabled:true,visionRange:230,hearingRange:220,chaseSpeed:75,searchSpeed:33,memorySeconds:5})},
  {id:'horrorHideConfig',name:'Cachette',category:'Interactions',description:'Cachette utilisable par le joueur.',create:()=>({enabled:true,radius:90})},

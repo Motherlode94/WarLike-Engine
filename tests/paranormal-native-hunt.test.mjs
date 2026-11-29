@@ -1,0 +1,4 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {tickParanormalActors,paranormalActorState,resetParanormalActors} from '../js/core/runtime-session.js';
+test('hostile spirit enters warning then hunt and cooldown',()=>{resetParanormalActors();const o={id:1,x:0,y:0,paranormalSpirit:{enabled:true,kind:'ghost'},paranormalHunt:{enabled:true,warning:.1,duration:.1,cooldown:.1}},a={id:2,x:10,y:0,paranormalSanity:{enabled:true,value:10}};const events=[];const tick=()=>tickParanormalActors([o,a],.1,{mode:'2d',signal:(...v)=>events.push(v)});tick();assert.equal(paranormalActorState(o).hunt.phase,'warning');tick();assert.equal(paranormalActorState(o).hunt.phase,'hunt');tick();assert.equal(paranormalActorState(o).hunt.phase,'cooldown');assert.ok(events.some(e=>e[0]==='paranormal:hunt:huntStart'));resetParanormalActors();});

@@ -7,7 +7,7 @@ import {componentMenuPath,componentMenuChildren} from './component-menu-tree.js'
 import {inspectBlueprintGame} from '../core/blueprint-validation.js';
 import {inspectRuntimeCompatibility} from '../core/runtime-capabilities.js';
 import {gameProject} from '../core/game-project.js';
-import {groundHint,referenceHints} from '../core/ground-hint.js';
+import {groundHint,referenceHints,groundUnder} from '../core/ground-hint.js';
 const make=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text)el.textContent=text;return el};
 // The Add Component picker lists every component supported by the current
 // project mode. Existing entities and unknown legacy component data are untouched.
@@ -257,10 +257,13 @@ export function finishInspector(root,owner,templates,nativeCatalog,renderNative,
   // Blueprint invalide, composant non exporté…) est signalé ici au lieu d'apparaître seulement au lancement.
   if(!state.playing)setTimeout(()=>{if(!header.isConnected)return;header.querySelector('.inspector-object-issues')?.remove();
    let issues=[];try{issues=[...inspectBlueprintGame(state.entities,{requirePlayer:false}),...inspectRuntimeCompatibility(state.entities,{target:gameProject.runtimeBackend==='native'?'native':'web',backend:gameProject.runtimeBackend,project:gameProject})].filter(i=>i.entityId===owner.id)}catch{return}
-   const hint=groundHint(owner,state.entities,workspace.mode);if(hint)issues.push({severity:'warning',message:hint,entityId:owner.id});
+   const hint=groundHint(owner,state.entities,workspace.mode);if(hint)issues.push({severity:'warning',message:hint,entityId:owner.id,fix:{label:'Ajouter un sol sous l’objet',run:async()=>{
+     const id=state.nextId++,props=groundUnder(owner,workspace.mode,id);let ground=props;
+     if(workspace.mode==='3d'){const {prefab3d}=await import('../assets/catalog-3d.js');ground=Object.assign(prefab3d('primitive-cube',id,props.x,props.y),props,{id});}
+     state.entities.push(ground);state.selected=[owner.id];record('Ajouter un sol sous '+owner.name);notify();}}});
    const names=Object.fromEntries(componentChoices(workspace.mode).map(d=>[d.id,d.name]));for(const message of referenceHints(owner,state.entities,names))issues.push({severity:'warning',message,entityId:owner.id});
    if(!issues.length)return;const box=make('div','inspector-object-issues');box.setAttribute('role','status');
-   for(const issue of issues.slice(0,4)){const line=make('p',issue.severity==='error'?'issue-error':'issue-warning',(issue.severity==='error'?'⚠ Play bloqué : ':'⚠ ')+issue.message);box.append(line)}
+   for(const issue of issues.slice(0,4)){const line=make('p',issue.severity==='error'?'issue-error':'issue-warning',(issue.severity==='error'?'⚠ Play bloqué : ':'⚠ ')+issue.message);if(issue.fix){const fix=make('button','issue-fix',issue.fix.label);fix.type='button';fix.disabled=state.playing;fix.onclick=()=>issue.fix.run();line.append(' ',fix)}box.append(line)}
    header.append(box)},0);
  }
  root.append(...cards);

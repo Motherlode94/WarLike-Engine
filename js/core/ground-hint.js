@@ -35,3 +35,11 @@ export function referenceHints(owner,entities,names={}){
   }
   return out;
 }
+
+// Correction en un clic : un sol solide de 10 m (2D : 640 px) centré sous l'objet, juste sous sa base.
+export function groundUnder(owner,mode,id){
+  const span=Math.max(640,(owner.w||M)*4),cx=owner.x+(owner.w||M)/2;
+  if(mode==='3d'){const depth=Math.max(640,(owner.depth3d||owner.h||M)*4),cz=owner.y+(owner.depth3d||owner.h||M)/2,h=32;
+    return {x:Math.round(cx-span/2),y:Math.round(cz-depth/2),w:span,depth3d:depth,h,elevation3d:(Number(owner.elevation3d)||0)-h/M,name:'Sol',collision3d:true,solid3d:true,color:'#5b6470',colorCustomized:true};}
+  return {id,name:'Sol',type:'object',x:Math.round(cx-span/2),y:Math.round(owner.y+(owner.h||M)),w:span,h:40,color:'#5b6470',collider2d:{enabled:true,isTrigger:false}};
+}

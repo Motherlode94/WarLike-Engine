@@ -140,6 +140,7 @@ export const playerModules=[
   "js/core/open-world-systems.js",
   "js/core/paranormal-detector.js",
   "js/core/paranormal-manifestation.js",
+  "js/core/paranormal-possession.js",
   "js/core/paranormal-sanity.js",
   "js/core/paranormal-spirit.js",
   "js/core/particle-system.js",

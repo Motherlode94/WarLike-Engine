@@ -10,11 +10,12 @@ import {defaultUiToggle,defaultUiSlider,defaultUiDropdown,defaultUiInputField,de
 import {defaultSceneCamera} from './scene-camera-3d.js';
 import {defaultSceneCamera2d} from './scene-camera-2d.js';
 import {defaultTilemap2d} from './tilemap-2d.js';
+import {defaultTextMesh} from './text-mesh.js';
 import {defaultSpriteAnimation2d} from './sprite-animation-2d.js';
 import {defaultCollider2d,defaultRigidbody2d,defaultController2d} from './physics-2d.js';
 
 export const sceneCreateItems=[
- {group:'Essentiels',items:[['empty','GameObject vide'],['character','Personnage'],['main-camera','Main Camera'],['camera','Rig de caméra (pour joueur)']]},
+ {group:'Essentiels',items:[['empty','GameObject vide'],['text-mesh','Text Mesh · texte dans le monde'],['character','Personnage'],['main-camera','Main Camera'],['camera','Rig de caméra (pour joueur)']]},
  {group:'Objets 2D',items:[['camera-2d','Main Camera 2D'],['sprite-2d','Sprite / Rectangle'],['platform-2d','Plateforme solide'],['trigger-2d','Zone Trigger 2D'],['physics-2d','Corps physique 2D'],['tilemap-2d','Tilemap 2D']]},
  {group:'Objets 3D',items:[['cube','Cube'],['sphere','Sphère'],['capsule','Capsule'],['cylinder','Cylindre'],['cone','Cône'],['plane','Plan / Sol'],['quad','Quad'],['ramp','Rampe']]},
  {group:'Éclairage et audio',items:[['directional-light','Directional Light'],['point-light','Point Light'],['spot-light','Spot Light'],['audio-source','Audio Source']]},
@@ -33,7 +34,7 @@ const primitiveIds={cube:'primitive-cube',sphere:'primitive-sphere',capsule:'pri
 // provider (tests, exported games) the historical positions are kept.
 let creationPivot=null;
 export function setCreationPivot(provider){creationPivot=typeof provider==='function'?provider:null}
-const pivotKinds=new Set(['plane','empty','character','cube','sphere','capsule','quad','cylinder','cone','ramp','rigidbody-cube','trigger','point-light','spot-light','directional-light','audio-source','sprite-2d','platform-2d','trigger-2d','physics-2d','canvas','camera']);
+const pivotKinds=new Set(['text-mesh','plane','empty','character','cube','sphere','capsule','quad','cylinder','cone','ramp','rigidbody-cube','trigger','point-light','spot-light','directional-light','audio-source','sprite-2d','platform-2d','trigger-2d','physics-2d','canvas','camera']);
 export function placeAtCreationPivot(o){
  let p=null;try{p=creationPivot?.()}catch{p=null}
  if(!p||!Number.isFinite(p.x)||!Number.isFinite(p.y)||!o)return false;
@@ -59,6 +60,8 @@ export function createSceneItem(kind,{openBlueprint=()=>{}}={}){
   if(kind==='tilemap-2d'){const tilemap2d=defaultTilemap2d();Object.assign(o,{name:'Tilemap 2D '+id,type:'tilemap',x:0,y:0,w:tilemap2d.columns*tilemap2d.tileSize,h:tilemap2d.rows*tilemap2d.tileSize,solid2d:false,collision3d:false,tilemap2d})}
   if(kind==='camera-2d'){Object.assign(o,{name:'Main Camera 2D '+id,x:120,y:120,w:32,h:24,visible:false,collision3d:false,camera2d:defaultSceneCamera2d()})}
   if(kind==='player-2d'){Object.assign(o,{name:'Player 2D '+id,type:'player',w:38,h:38,color:'#41cdb5',controller2d:{...defaultController2d(),mode:'topDown'},collider2d:defaultCollider2d(),solid2d:false})}
+  // Unity GameObject > 3D Object > Text: an object that only shows its Text Mesh.
+  if(kind==='text-mesh'){Object.assign(o,{name:'Text '+id,collision3d:false,solid3d:false,solid2d:false,w:32,h:32,depth3d:32,textMesh:{...defaultTextMesh(),text:'New Text'}});if(workspace.mode==='2d')o.spriteRenderer2d={enabled:true,sortingOrder:0,opacity:0};else o.elevation3d=1}
   if(kind==='sprite-2d'){Object.assign(o,{name:'Sprite 2D '+id,type:'object',color:'#85a9ea',solid2d:false,collision3d:false,spriteRenderer2d:{enabled:true,sortingOrder:0,opacity:1},spriteAnimation2d:defaultSpriteAnimation2d()})}
   if(kind==='platform-2d'){Object.assign(o,{name:'Platform 2D '+id,w:256,h:28,color:'#657486',solid2d:true,collider2d:defaultCollider2d()})}
   if(kind==='trigger-2d'){Object.assign(o,{name:'Trigger 2D '+id,w:128,h:128,color:'#ad8be1',solid2d:false,collider2d:{...defaultCollider2d(),isTrigger:true}})}

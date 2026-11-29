@@ -11,16 +11,19 @@ const hex=value=>{const m=/^#([0-9a-f]{6})$/i.exec(String(value||''));const v=m?
 const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
 const css=(rgb,alpha)=>`rgba(${rgb.map(v=>Math.round(v*255)).join(',')},${clamp(alpha,0,1)})`;
 
-export const effectComponentIds=Object.freeze(['lineRenderer','trailRenderer','particleSystemForceField','lensFlare']);
+export const effectComponentIds=Object.freeze(['lineRenderer','trailRenderer','particleSystemForceField','lensFlare','halo']);
 export const defaultLineRenderer=()=>({enabled:true,positions:'0,0,0 ; 128,0,0',useWorldSpace:false,loop:false,startWidth:4,endWidth:4,startColor:'#ffffff',endColor:'#ffffff',startAlpha:1,endAlpha:1});
 export const defaultTrailRenderer=()=>({enabled:true,time:1,minVertexDistance:4,startWidth:12,endWidth:0,startColor:'#ffffff',endColor:'#ffffff',startAlpha:1,endAlpha:0,emitting:true});
 export const defaultParticleSystemForceField=()=>({enabled:true,radius:160,directionX:0,directionY:0,directionZ:0,gravity:0,drag:0});
 export const defaultLensFlare=()=>({enabled:true,brightness:1,color:'#fff1c4',fadeSpeed:3});
+// Unity Halo: a soft glow around the object (lamp, pickup, magic).
+export const defaultHalo=()=>({enabled:true,color:'#ffd27a',size:96,intensity:1});
 export const effectComponentLabels=Object.freeze({
  lineRenderer:{enabled:'Actif',positions:'Positions · « x,y,z ; x,y,z » (unités de scène)',useWorldSpace:'Use World Space (sinon relatif à l’objet)',loop:'Loop · relier le dernier au premier',startWidth:'Start Width',endWidth:'End Width',startColor:'Start Color',endColor:'End Color',startAlpha:'Start Alpha (0–1)',endAlpha:'End Alpha (0–1)'},
  trailRenderer:{enabled:'Actif',time:'Time · durée de la traînée (s)',minVertexDistance:'Min Vertex Distance',startWidth:'Start Width',endWidth:'End Width',startColor:'Start Color',endColor:'End Color',startAlpha:'Start Alpha (0–1)',endAlpha:'End Alpha (0–1)',emitting:'Emitting'},
  particleSystemForceField:{enabled:'Actif',radius:'Rayon (unités de scène)',directionX:'Direction X',directionY:'Direction Y / Z au sol',directionZ:'Direction verticale (3D)',gravity:'Gravity · attire vers le centre (+) ou repousse (−)',drag:'Drag (0–10)'},
- lensFlare:{enabled:'Actif',brightness:'Brightness (0–4)',color:'Color',fadeSpeed:'Fade Speed'}
+ lensFlare:{enabled:'Actif',brightness:'Brightness (0–4)',color:'Color',fadeSpeed:'Fade Speed'},
+ halo:{enabled:'Actif',color:'Color',size:'Size · rayon (unités de scène)',intensity:'Intensité (0–4)'}
 });
 
 export function parsePositions(text){
@@ -86,7 +89,27 @@ const styleAt=(s,t)=>({width:Math.max(0,n(s.startWidth,4)+(n(s.endWidth,4)-n(s.s
 export {styleAt as effectStyleAt};
 
 // 2D: drawn in world space, above sprites.
+// Halos of the scene: centre [x, groundY, height] and radius in scene units.
+export function haloDiscs(entities,mode){
+ const discs=[];
+ for(const o of entities||[]){
+  const c=o?.halo;if(!c||c.enabled===false||o.enabled===false||o.visible===false)continue;
+  const radius=clamp(c.size,0,4096),alpha=clamp(c.intensity,0,4)*.45;if(!(radius>0)||!(alpha>0))continue;
+  discs.push({id:o.id,center:effectAnchor(o,mode),radius,color:hex(c.color||'#ffd27a'),alpha:Math.min(1,alpha)});
+ }
+ return discs;
+}
 export function drawEffectRenderers2d(ctx,entities){
+ const halos=haloDiscs(entities,'2d');
+ if(halos.length){
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  for(const h of halos){
+   const gradient=ctx.createRadialGradient(h.center[0],h.center[1],0,h.center[0],h.center[1],h.radius);
+   gradient.addColorStop(0,css(h.color,h.alpha));gradient.addColorStop(1,css(h.color,0));
+   ctx.fillStyle=gradient;ctx.beginPath();ctx.arc(h.center[0],h.center[1],h.radius,0,Math.PI*2);ctx.fill();
+  }
+  ctx.restore();
+ }
  const strips=effectStrips(entities,'2d');if(!strips.length)return;
  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
  for(const strip of strips)for(let i=1;i<strip.points.length;i++){
@@ -137,8 +160,8 @@ export function createEffectRenderer3d(gl){
  const upload=data=>{gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(aPosition);gl.vertexAttribPointer(aPosition,3,gl.FLOAT,false,28,0);gl.enableVertexAttribArray(aColor);gl.vertexAttribPointer(aColor,4,gl.FLOAT,false,28,12)};
  function draw(cam,entities,size,{dt=0,project=null}={}){
   stats.vertices=0;if(!cam)return;
-  const strips=effectStrips(entities,'3d'),flares=(entities||[]).filter(o=>o?.lensFlare&&o.lensFlare.enabled!==false&&o.enabled!==false);
-  if(!strips.length&&!flares.length&&!flareAlpha.size)return;
+  const strips=effectStrips(entities,'3d'),flares=(entities||[]).filter(o=>o?.lensFlare&&o.lensFlare.enabled!==false&&o.enabled!==false),halos=haloDiscs(entities,'3d');
+  if(!strips.length&&!flares.length&&!flareAlpha.size&&!halos.length)return;
   gl.useProgram(program);
   gl.uniform3fv(u.Eye,cam.eye);gl.uniform3fv(u.Right,cam.right);gl.uniform3fv(u.Up,cam.up);gl.uniform3fv(u.Forward,cam.forward);
   gl.uniform1f(u.Aspect,size[0]/Math.max(1,size[1]));gl.uniform1f(u.Projection,1/Math.tan((cam.fieldOfView||60)*Math.PI/360));gl.uniform1f(u.Near,cam.nearClip||.1);gl.uniform1f(u.Far,cam.farClip||300);
@@ -158,6 +181,16 @@ export function createEffectRenderer3d(gl){
    }
   }
   if(data.length){upload(data);gl.uniform1i(u.Screen,0);gl.drawArrays(gl.TRIANGLES,0,data.length/7);stats.vertices+=data.length/7}
+  // Halos: camera-facing additive discs in the world, hidden by nearer geometry.
+  if(halos.length){
+   const haloData=[],segs=24;
+   for(const h of halos){
+    const c=[h.center[0]/64,h.center[2]/64,h.center[1]/64],r=h.radius/64,inner=[...h.color,h.alpha],outer=[...h.color,0];
+    const rim=t=>[c[0]+(cam.right[0]*Math.cos(t)+cam.up[0]*Math.sin(t))*r,c[1]+(cam.right[1]*Math.cos(t)+cam.up[1]*Math.sin(t))*r,c[2]+(cam.right[2]*Math.cos(t)+cam.up[2]*Math.sin(t))*r];
+    for(let s=0;s<segs;s++)haloData.push(...c,...inner,...rim(s/segs*Math.PI*2),...outer,...rim((s+1)/segs*Math.PI*2),...outer);
+   }
+   gl.blendFunc(gl.SRC_ALPHA,gl.ONE);upload(haloData);gl.uniform1i(u.Screen,0);gl.drawArrays(gl.TRIANGLES,0,haloData.length/7);stats.vertices+=haloData.length/7;gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+  }
   // Lens flares: additive, no depth, faded in/out like Unity's Fade Speed.
   const flareData=[];const seen=new Set();
   for(const o of flares){

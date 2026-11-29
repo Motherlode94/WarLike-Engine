@@ -5,7 +5,7 @@ import {getAsset} from '../assets/catalog.js';
 import {defaultController,defaultStats,defaultInventory,defaultAi} from './gameplay-components.js';
 import {defaultAnimatorGraph} from './animator-graph.js';
 import {defaultSurvival,defaultSurvivalNode,defaultSurvivalWorld} from './survival-runtime.js';
-import {state,notify} from './state.js';
+import {state,notify,replaceEntities} from './state.js';
 import {record} from './history.js';
 import {workspace} from './workspaces.js';
 const model=(id,size)=>{const o=prefab3d(id,0),a=get3dAsset(id),scale=size/Math.max(...a.normalizedSize);[o.w,o.h,o.depth3d]=a.normalizedSize.map(v=>Math.max(1,v*scale));o.playable3d=false;return o};
@@ -33,4 +33,4 @@ export function createSurvivalScene(mode='3d'){
  player.sequences=[...goals.map(([key,id])=>({enabled:true,event:'interval',interval:.5,once:true,conditions:[{type:'survivalMilestone',key}],instructions:[{type:'completeObjective',key:id}]})),{enabled:true,event:'interval',interval:.5,once:true,conditions:[{type:'survivalMilestone',key:'expedition'}],instructions:[{type:'winGame',value:'Première aube · le camp est prêt et vous avez survécu. Expédition accomplie !'}]},{enabled:true,event:'interval',interval:.5,once:true,conditions:[{type:'survivalPartyDefeated'}],instructions:[{type:'loseGame',value:'Tous les survivants sont tombés. Reprends la sauvegarde ou prépare mieux le camp.'}]}];
  return decorateNatureDemo({entities,selected:[player.id],nextId:entities.length+1,camera:{x:0,y:0,zoom:.8},playerId:player.id},mode);
 }
-export function loadSurvivalScene(){if(state.playing)return false;const scene=createSurvivalScene(workspace.mode);state.entities=scene.entities;state.selected=scene.selected;state.nextId=scene.nextId;state.camera=scene.camera;gameProject.genre='survival';record('Survival · Clairière');notify();return true}
+export function loadSurvivalScene(){if(state.playing)return false;const scene=createSurvivalScene(workspace.mode);replaceEntities(scene.entities,'survival-scene');state.selected=scene.selected;state.nextId=scene.nextId;state.camera=scene.camera;gameProject.genre='survival';record('Survival · Clairière');notify();return true}

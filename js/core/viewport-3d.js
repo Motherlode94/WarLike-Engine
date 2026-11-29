@@ -61,6 +61,10 @@ import {sunShadowFrame3d,createSunShadowMap3d} from './shadow-map-3d.js';
 import {cullSphere3d,cullState3d,sphereInShadowFrame3d} from './frustum-culling-3d.js';
 import {instanceStride3d,createInstanceBatches3d} from './instancing-3d.js';
 import {shadowCasting,receivesShadows} from './unity-misc-components.js';
+import {editorPacer,editorPacing} from './frame-pacing.js';
+import {installContextRecovery} from './webgl-context-recovery.js';
+import {createDynamicResolution} from './dynamic-resolution.js';
+import {hasAnimationEditorPreviews} from './animation-clips.js';
 import {textMeshActive,textMeshStyle,textMeshKey,rasterizeTextMesh,textMeshQuad} from './text-mesh.js';
 import {createEnvironmentIbl3d} from './environment-ibl-3d.js';
 import {decodeRadianceHdr} from './hdr-radiance-3d.js';
@@ -684,7 +688,9 @@ export function init3d(canvas,host,buttons){
  };
  const model=(pos,scale,color,angle=0,object=null)=>{gl.uniform1i(viewModelUniform,0);let correction=null;try{if(object)correction=affineCorrection3d(object)}catch(error){if(!object._affineWarning){console.warn('[WarLike] Affine 3D '+object.name,error);object._affineWarning=true}}gl.uniform1i(useAffineUniform,!!correction);if(correction){gl.uniformMatrix4fv(affineMatrixUniform,false,new Float32Array(correction));gl.uniformMatrix3fv(affineNormalUniform,false,new Float32Array(normalMatrix3d(correction)))}const q=object?rotationQuaternion3d(object):{x:0,y:-Math.sin(angle/2),z:0,w:Math.cos(angle/2)};gl.uniform3fv(u.pos,pos);gl.uniform3fv(u.scale,scale);gl.uniform4fv(u.rotation,[q.x,q.y,q.z,q.w]);gl.uniform4fv(u.color,color)};
  view3d.enabled=workspace.mode==='3d';
- const resize=()=>{const {width:w,height:h}=viewportPixelSize(host.clientWidth,host.clientHeight,window.devicePixelRatio||1);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}gl.viewport(0,0,w,h)};
+ installContextRecovery(canvas,{build:!!globalThis.__WARLIKE_BUILD__,onLost(){view3d.contextLost=true;document.dispatchEvent(new Event('warlike:webgl-context-lost'))}});
+ const dynamicResolution=createDynamicResolution();view3d.renderScale=1;view3d.dynamicResolutionStats=()=>dynamicResolution.stats();
+ const resize=()=>{const {width:w,height:h}=viewportPixelSize(host.clientWidth,host.clientHeight,(window.devicePixelRatio||1)*(view3d.renderScale||1));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}gl.viewport(0,0,w,h)};
  const focusScene=()=>{
   const visualEntities=state.entities.filter(o=>o.enabled!==false&&!o.sceneCamera3d&&o.lightType!=='directional');
   const arr=state.selected.length?state.entities.filter(o=>state.selected.includes(o.id)):(visualEntities.length?visualEntities:state.entities);
@@ -1136,8 +1142,15 @@ document.addEventListener('warlike:company-focus',event=>{if(!state.playing||!co
  const gpuProfiler=createGpuProfiler(gl);let previousTime=performance.now();
  function draw(now=performance.now()){
   requestAnimationFrame(draw);
+  // A lost WebGL context cannot draw: wait for the page to be reloaded.
+  if(view3d.contextLost)return;
+  // Editor at rest: a few images per second are enough (never in Play nor in a built game).
+  if(editorPacing.enabled&&!state.playing&&!globalThis.__WARLIKE_BUILD__&&!document.hidden&&!editorPacer.shouldRender(now,{view:'3d',focused:document.hasFocus?.()!==false,animating:!!view3d.drag||editorKeys.size>0||hasAnimationEditorPreviews()||!!view3d.assetPlacementPreview||state.entities.some(o=>o.animationPreview||o.animatorPreview||o.fxEmitter?.preview||o.particleSystem?.preview||o.animationRig?.playOnStart||o.videoPlayer)}))return;
+  const frameMs=now-previousTime;
   const dt=Math.min(.1,Math.max(0,(now-previousTime)/1000));previousTime=now;
-  if(document.hidden||globalThis.__WARLIKE_EDITOR_SUSPENDED__)return;const finishProfile=workspace.mode==='3d'?runtimeProfiler.frame(now,{mode:'3d',phase:state.playing?gameSession.phase:'editor',entities:state.entities.length}):()=>{};cameraFrame=gameIsRunning()?dt:0;
+  if(document.hidden||globalThis.__WARLIKE_EDITOR_SUSPENDED__)return;
+  // Dynamic resolution: only while a 3D game is running.
+  if(state.playing&&workspace.mode==='3d'&&view3d.dynamicResolution!==false&&gameIsRunning()){view3d.renderScale=dynamicResolution.update(frameMs,now)}else if(view3d.renderScale!==1){dynamicResolution.reset();view3d.renderScale=1}const finishProfile=workspace.mode==='3d'?runtimeProfiler.frame(now,{mode:'3d',phase:state.playing?gameSession.phase:'editor',entities:state.entities.length}):()=>{};cameraFrame=gameIsRunning()?dt:0;
   if(!state.playing&&view3d.enabled&&view3d.drag?.nav==='look'&&editorKeys.size){
    const right=Number(editorKeys.has('KeyD'))-Number(editorKeys.has('KeyA')),forward=Number(editorKeys.has('KeyW'))-Number(editorKeys.has('KeyS')),up=Number(editorKeys.has('KeyE'))-Number(editorKeys.has('KeyQ')),length=Math.hypot(right,forward,up);
    if(length){const cam=camera(),speed=clamp(view3d.radius*.7,2.5,40)*(editorKeys.has('ShiftLeft')||editorKeys.has('ShiftRight')?3:1)*dt/length,delta=V.add(V.add(V.mul(cam.right,right*speed),V.mul(cam.forward,forward*speed)),[0,up*speed,0]);view3d.target=V.add(view3d.target,delta);view3d.drag.eye=V.add(view3d.drag.eye,delta);view3d.drag.target=view3d.target.slice();if(!view3d.drag.moved){view3d.drag.moved=true;document.dispatchEvent(new Event('warlike:scene-navigation'))}}
@@ -1214,7 +1227,7 @@ document.addEventListener('warlike:company-focus',event=>{if(!state.playing||!co
    if(!horrorHud.hidden)horrorHud.textContent=(horror.jumpscare>0?'⚠ DANGER !  |  ':'☾ SURVIVAL HORROR  |  ')+'L : lampe '+(horror.flashlight?'ON':'OFF')+'  |  Batterie '+Math.round(horror.battery)+'%  |  Peur '+Math.round(horror.fear)+'%';
   }
   if(state.playing&&sequenceRuntime.messages.length){const latest=sequenceRuntime.messages.at(-1);buttons.status.textContent='3D PLAY • '+latest.text}else if(state.playing){buttons.status.textContent=companyController(state.entities)?'RTS · clic : escouade · clic droit : ordre · flèches : caméra':'3D PLAY • Souris : regarder • Clic gauche : attaquer • Clic droit : viser • ZQSD/WASD : bouger'}else{buttons.status.textContent='SCÈNE 3D • Alt+gauche : orbite • Molette centrale : déplacer • Clic droit + ZQSD : naviguer • F : cadrer'}if(state.playing&&!companyController(state.entities))buttons.status.textContent+=grabSession.heldId!=null?' · G déposer · T lancer':' · G saisir objet physique';
-  if(state.playing)buttons.status.textContent+=companyController(state.entities)?' · Navigation A* et collisions internes':' · Physique : '+(physicsSession?'Rapier'+(physicsSession.skipped?.size?' · '+physicsSession.skipped.size+' collider(s) incompatible(s)':''):gameProject.physics3d==='builtin'?'interne':rapierStatus().error?'interne (Rapier indisponible)':'chargement Rapier');
+  if(state.playing)buttons.status.textContent+=companyController(state.entities)?' · Navigation A* et collisions internes':' · Physique : '+(physicsSession?'Rapier'+(physicsSession.skipped?.size?' · '+physicsSession.skipped.size+' collider(s) incompatible(s)':''):gameProject.physics3d==='builtin'?'interne':rapierStatus().error?(typeof WebAssembly==='undefined'?'interne (WebAssembly désactivé par le navigateur · Edge : mode Sécurité renforcée)':'interne (Rapier indisponible)'):'chargement Rapier');
   resize();const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
   const solar=sunAt(undefined,state.entities);
   // Unity camera output: Viewport Rect, Clear Flags, Background, Depth order.

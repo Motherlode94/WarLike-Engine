@@ -3,6 +3,7 @@
 //   play.html?game=warlike-one          official scene (same builder as the editor)
 //   play.html?game=warlike-one&live=1   the scene currently open in the editor,
 //                                       handed over by the page that embeds or opened us.
+import './core/safe-storage.js'; // first: storage refused by the browser must not stop the game
 import {registerBuildModels} from './core/portable-models.js';
 import {freshGameProject} from './core/game-project.js';
 import {prepareGameDefinition} from './core/game-build.js';
@@ -57,6 +58,8 @@ async function main(){
  if(!data){say('Chargement du jeu…');data=gameDefinitionFor(await playableGames[id](),id)}
  document.title=String(data.project?.title||'WarLike Engine');
  registerBuildModels(data.importedModels);
+ // Storage refused to the embedded game: ask the embedding page to keep the saves.
+ {const {connectHostStorage}=await import('./core/host-storage.js');globalThis.__WARLIKE_STORAGE__={...globalThis.__WARLIKE_STORAGE__,saves:await connectHostStorage({trusted:trustedGameOrigin})}}
  const {startPlayer}=await import('./runtime/bootstrap.js');
  startPlayer(data);
  if(notice)notice.hidden=true;

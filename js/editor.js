@@ -1,3 +1,4 @@
+import './core/safe-storage.js'; // first: storage refused by the browser must not stop the game
 import {initRuntimeProfilerUi} from './runtime/ui/profiler.js';
 import {installEditorServices} from './core/editor-services.js';
 import {drawOverlay2d} from './ui/scene-overlay-2d.js';
@@ -137,13 +138,16 @@ initHub();
 // WARLIKE ONE : la scène du jeu, ouverte en un clic (bouton du Hub ou lien ?open=warlike-one depuis le jeu).
 function openWarlikeOne(){
  if(state.playing)return;
- try{createProject('WARLIKE ONE','3d','starter');loadAuthoredDemo('warlikeone');saveProject();document.querySelector('#hubClose')?.click();
-  state.demoGuide='WARLIKE ONE · modifie, ajoute ou supprime des objets, puis Fichier → Exporter et, dans le jeu, Carte (M) → Importer une scène.';
+ // One WARLIKE ONE project, reused: same entry as Fichier ▸ Ouvrir WARLIKE ONE (never a second copy).
+ import('./ui/warlike-one-demo.js').then(m=>{
+  m.openWarlikeOne({preview:false});
   // Cadre la vue 3D sur le joueur (point d'arrivée de l'entraînement), sinon la caméra regarde le vide.
   const player=state.entities.find(o=>o.playable3d);if(player)state.selected=[player.id];notify();
-  for(const wait of [300,1200])setTimeout(()=>document.getElementById('view3dFocus')?.click(),wait)}
- catch(error){const m=document.querySelector('#hubMessage');if(m)m.textContent='WARLIKE ONE : '+error.message}
+  for(const wait of [300,1200])setTimeout(()=>document.getElementById('view3dFocus')?.click(),wait);
+ }).catch(error=>{const m=document.querySelector('#hubMessage');if(m)m.textContent='WARLIKE ONE : '+error.message});
 }
+// A lost WebGL context: keep the work safe before the page is reloaded.
+document.addEventListener('warlike:webgl-context-lost',()=>{try{if(hub.projectId&&!state.playing)saveProject()}catch(error){console.error('[WarLike WebGL]',error)}});
 initBlueprintWorkspace();
 initializeNative3d();
 bindAudioControls($('#audioToggle'),$('#audioVolume'));

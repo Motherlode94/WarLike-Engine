@@ -320,19 +320,22 @@ function menuSpec(){
    sep,
    sub('3D Object',[
     createItem('Cube','cube','3d'),createItem('Sphère','sphere','3d'),createItem('Capsule','capsule','3d'),createItem('Cylindre','cylinder','3d'),
-    createItem('Cône','cone','3d'),createItem('Plan / Sol','plane','3d'),createItem('Quad','quad','3d'),createItem('Rampe','ramp','3d'),
+    createItem('Cône','cone','3d'),createItem('Plan / Sol','plane','3d'),createItem('Quad','quad','3d'),createItem('Rampe','ramp','3d'),createItem('Text Mesh','text-mesh','3d'),
     sep,createItem('Cube + Rigidbody','rigidbody-cube','3d'),createItem('Zone Trigger','trigger')
    ]),
    sub('2D Object',[
     createItem('Sprite','sprite-2d','2d'),createItem('Plateforme solide','platform-2d','2d'),
     createItem('Zone Trigger 2D','trigger-2d','2d'),createItem('Corps physique 2D','physics-2d','2d'),
+    createItem('Text Mesh','text-mesh','2d'),
     sep,createItem('Tilemap','tilemap-2d','2d')
    ]),
    sub('Effects',[
-    componentObject('Particle System','fxEmitter','Particle System'),
+    componentObject('Particle System','particleSystem','Particle System'),
+    componentObject('Émetteur FX (préréglages)','fxEmitter','FX Emitter'),
     componentObject('Trail','trailRenderer','Trail'),
     componentObject('Line','lineRenderer','Line'),
-    componentObject('Particle System Force Field','particleSystemForceField','Force Field')
+    componentObject('Particle System Force Field','particleSystemForceField','Force Field'),
+    componentObject('Halo','halo','Halo')
    ]),
    sub('Light',[
     createItem('Directional Light','directional-light','3d'),

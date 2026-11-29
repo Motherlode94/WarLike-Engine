@@ -175,3 +175,57 @@ WarLike PR #129 ajoute dans le **Contrôleur de personnage 3D** : Camera, Moveme
 - https://docs.unity3d.com/6000.0/ScriptReference/Animator.html
 
 **Règle de développement :** ne jamais afficher un composant Unity dans WarLike à moins de disposer d'une implémentation réelle ou d'indiquer explicitement son caractère expérimental/non exportable.
+
+## Lot 7 — Prefabs imbriqués et variantes : structure
+
+Référence : Unity 6000.6, manuel « Nested Prefabs », « Prefab Variants », « Instance overrides », « Unpack Prefab instances ».
+
+Déjà présent avant ce lot : prefabs imbriqués liés (emplacement `nested`), variantes et variantes de variantes, overrides de propriétés, Appliquer / Rétablir les propriétés.
+
+Ajouté (`js/core/prefab-structure.js`, panneau Prefab de l’Inspector, sur la racine d’une instance) :
+
+| Unity | WarLike |
+| --- | --- |
+| Overrides : Added GameObject / Removed GameObject | Ligne « Structure » : enfants ajoutés, enfants supprimés, prefabs placés dessous |
+| Apply All (structure) | « Appliquer la structure au prefab » : écrit dans le prefab de l’instance (base ou variante), puis met à jour les autres instances de la scène ouverte, celles des variantes et celles des prefabs qui l’imbriquent |
+| Revert Removed GameObject | « Restaurer les enfants supprimés » |
+| Unpack | « Dissocier (Unpack) » : les prefabs imbriqués restent liés |
+| Unpack Completely | « Dissocier complètement » |
+
+Format : la bibliothèque `warlike.prefabs.library.v1` reste en version 4. Un prefab ou une variante peut porter deux listes facultatives, `addedNodes` et `removedNodes`, appliquées à la lecture. Une bibliothèque sans ces listes se lit exactement comme avant ; les nœuds d’origine ne sont jamais réécrits. Une écriture qui rendrait invalide un prefab valide est refusée. Les overrides de variantes visant un enfant supprimé sont retirés au lieu de casser la variante.
+
+Garde-fous : un objet ajouté par l’utilisateur sous un enfant supprimé n’est jamais effacé, il remonte d’un niveau. Un enfant supprimé volontairement dans une instance ne revient pas quand le prefab gagne un autre enfant.
+
+Limites :
+
+- Pas de Prefab Mode (édition isolée du prefab).
+- La mise à jour ne touche que la scène ouverte. Dans une autre scène ou un autre projet, les instances gardent leur ancienne structure jusqu’à recréation.
+- Annuler (Ctrl+Z) rétablit la scène mais pas la bibliothèque : après annulation, l’instance diffère du prefab jusqu’à Rétablir (Ctrl+Y) ou une nouvelle application.
+- Un autre prefab déposé sous une instance n’est pas appliqué comme emplacement imbriqué par ce bouton : utiliser « Enregistrer cette hiérarchie comme nouveau prefab ».
+- Une instance antérieure au remplacement de son prefab est signalée et laissée intacte.
+- Vérifié : tests Node (`tests/prefab-structure.test.mjs`) et Chrome en rendu logiciel, projets neufs 2D et 3D. Non vérifié : Firefox, Edge, GPU réel, ZIP exporté, projet réel ancien contenant déjà des prefabs.
+
+## Lot 8 — Composants Engine + Editor : Particle System, ombres, Text Mesh, Halo (29 novembre 2026)
+
+Référence : Unity 6000.6, menu Component (Effects, Mesh, Rendering, UI › Effects) et menu GameObject.
+
+| Composant | Engine (Play, export) | Editor |
+| --- | --- | --- |
+| **Particle System** (`particleSystem`) | Duration, Looping, Start Delay, Start Lifetime / Speed / Size / Color, Gravity Modifier, Max Particles, Rate over Time, Burst, Shape Cone ou Sphere, couleur finale, taille sur la durée de vie, fondu, collision. 2D et 3D. | Add Component › Effects ; GameObject › Effects › Particle System ; case « Aperçu dans l’éditeur » |
+| **Mesh Renderer · Shadows** (`meshShadows`) | Cast Shadows On / Off / Shadows Only, Receive Shadows. 3D. | Add Component › Rendering |
+| **Shadow** et **Outline** UI (`uiShadow`, `uiOutline`) | Effect Color, Alpha, Distance sur Text, Image, Panel, Button | Add Component › UI |
+| **Text Mesh** (`textMesh`) | Texte dans le monde : Character Size, Color, Anchor, Alignment, Font Style, Line Spacing. En 3D il tourne avec l’objet et passe derrière les décors ; en 2D il est dessiné dans la scène. | Add Component › Mesh ; GameObject › 3D Object / 2D Object › Text Mesh |
+| **Halo** (`halo`) | Lueur autour de l’objet : Color, Size, intensité. 2D et 3D. | Add Component › Effects ; GameObject › Effects › Halo |
+
+Déjà présent, donc non ajouté : Canvas Scaler (réglages `scaleMode`, `referenceResolution`, `matchWidthOrHeight` du Canvas).
+
+Compatibilité : aucun format existant ne change. L’ancien réglage `castShadows:false` d’un objet garde son effet. L’« Émetteur FX » reste disponible, sous ce nom, à côté du Particle System.
+
+Limites :
+
+- **Particle System** : s’appuie sur les particules FX du moteur. Start Speed, Size et Lifetime sont des moyennes (le moteur les fait varier), le cône 3D s’ouvre dans le plan du sol avec une part verticale aléatoire, et il n’y a ni textures de particules, ni sous-émetteurs, ni courbes libres, ni Simulation Space. Play On Awake décoché : le système attend qu’un script mette `particleSystem.playing` à vrai ; pas d’instruction Blueprint dédiée.
+- **Receive Shadows décoché** : l’objet n’est plus instancié avec les autres (un appel de dessin par objet).
+- **Text Mesh** : police du système, pas de choix de fonte ni de texte riche ; vu de dos, le texte apparaît en miroir (comme dans Unity) ; il ne projette pas d’ombre. Un texte par contenu distinct occupe une texture.
+- **Shadow / Outline** : la distance n’est pas mise à l’échelle par le Canvas Scaler ; l’Outline d’une image est approché par quatre ombres.
+- **Halo** : disque lumineux additif, sans occlusion douce.
+- Vérifié : `tests/unity-components-lot8.test.mjs`, et Chrome en rendu logiciel sur des projets neufs 2D et 3D (création, Inspector, aperçu, Play, Stop qui restaure la scène, comparaison d’images pour les trois réglages d’ombre). Non vérifié : Firefox, Edge, GPU réel, ZIP exporté contenant ces composants, projet ancien réel.

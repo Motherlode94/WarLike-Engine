@@ -1,3 +1,4 @@
+import {durableStorage} from './durable-storage.js';
 import {stopAnimationEditorPreviews} from './animation-clips.js';
 // User-defined scene prefabs. Explicit overrides stay on instances until applied.
 const key='warlike.prefabs.library.v1';
@@ -11,15 +12,15 @@ const rawPrefabs=(storage,strict=false)=>{
  try{const data=JSON.parse(storage.getItem(key)||'[]');if(!Array.isArray(data)||strict&&data.some(p=>!p||typeof p!=='object'||Array.isArray(p)))throw Error('Bibliothèque prefab invalide.');return strict?data:data.filter(p=>p&&typeof p.id==='string'&&p.components&&typeof p.components==='object')}
  catch(error){if(strict)throw Error('Bibliothèque prefab illisible : données conservées. '+error.message);return []}
 };
-export function readPrefabs(storage=globalThis.localStorage){
+export function readPrefabs(storage=durableStorage){
  const stored=rawPrefabs(storage),byId=new Map(stored.map(p=>[p.id,p])),resolved=new Map();
  const resolve=(prefab,stack=new Set())=>{
   if(resolved.has(prefab.id))return resolved.get(prefab.id);
-  if(!prefab.basePrefabId){if(stack.has(prefab.id)||stack.size>=16)throw Error('Cycle ou profondeur de prefabs imbriqués');const result=resolveNestedPrefab(prefab,id=>{const source=byId.get(id);if(!source)throw Error('Source imbriquée absente : '+id);return resolve(source,new Set([...stack,prefab.id]))});resolved.set(prefab.id,result);return result}
+  if(!prefab.basePrefabId){if(stack.has(prefab.id)||stack.size>=16)throw Error('Cycle ou profondeur de prefabs imbriqués');const result=resolvePrefabStructure(resolveNestedPrefab(prefab,id=>{const source=byId.get(id);if(!source)throw Error('Source imbriquée absente : '+id);return resolve(source,new Set([...stack,prefab.id]))}),prefab);resolved.set(prefab.id,result);return result}
   if(stack.has(prefab.id))throw Error('Cycle de variantes prefab');
   const base=byId.get(prefab.basePrefabId);
   if(!base)throw Error('Source de variante absente');
-  const variant=resolvePrefabVariant(prefab,resolve(base,new Set([...stack,prefab.id])));const result=resolveNestedPrefab(variant,id=>{const source=byId.get(id);if(!source)throw Error('Source imbriquée absente : '+id);return resolve(source,new Set([...stack,prefab.id]))});
+  const variant=resolvePrefabVariant(prefab,resolve(base,new Set([...stack,prefab.id])));const result=resolvePrefabStructure(resolveNestedPrefab(variant,id=>{const source=byId.get(id);if(!source)throw Error('Source imbriquée absente : '+id);return resolve(source,new Set([...stack,prefab.id]))}),prefab);
   resolved.set(prefab.id,result);return result;
  };
  return stored.map(p=>{try{return resolve(p)}catch(error){return {...p,invalidVariant:true,prefabError:error.message}}});
@@ -27,7 +28,7 @@ export function readPrefabs(storage=globalThis.localStorage){
 export const prefabMode=prefab=>['2d','3d'].includes(prefab?.mode)?prefab.mode:prefab?.components?.type==='mesh3d'||prefab?.components?.collider3d||prefab?.components?.controller3d||prefab?.components?.rigidbody3d?'3d':'2d';
 export const prefabsForMode=(prefabs,mode)=>prefabs.filter(p=>prefabMode(p)===mode);
 const changed=()=>globalThis.document?.dispatchEvent?.(new Event('warlike:prefabs'));
-export function savePrefab(entity,storage=globalThis.localStorage,{mode=null}={}){
+export function savePrefab(entity,storage=durableStorage,{mode=null}={}){
  if(!entity||typeof entity!=='object')throw Error('Sélectionne un objet valide');
  stopAnimationEditorPreviews([entity]);
  const entries=rawPrefabs(storage,true),id='prefab-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
@@ -63,7 +64,7 @@ export function applyPrefabChanges(prefab,entity,instances){
  });
  return {prefab:next,instances:affected};
 }
-export function updatePrefab(prefab,storage=globalThis.localStorage){
+export function updatePrefab(prefab,storage=durableStorage){
  const list=rawPrefabs(storage,true),index=list.findIndex(p=>p.id===prefab.id);
  if(index<0)throw Error('Prefab absent');
  if(list[index].nodes?.some(n=>n.nested)&&!prefab.nodes?.some(n=>n.nested))throw Error('Une source imbriquée ne peut pas être aplatie : appliquer les propriétés du nœud.');
@@ -221,7 +222,7 @@ export function makePrefabHierarchy(root,sceneEntities,{mode=null,prefabs=[]}={}
  return {version:4,coordinateSpace:'legacy-world',name:root.name||'Prefab',mode:mode||(['2d','3d'].includes(root.mode)?root.mode:root.type==='mesh3d'?'3d':'2d'),
   rootKey:keyFor(root.id),nodes,objectReferences,components:clean(root)};
 }
-export function savePrefabHierarchy(root,sceneEntities,storage=globalThis.localStorage,{mode=null}={}){
+export function savePrefabHierarchy(root,sceneEntities,storage=durableStorage,{mode=null}={}){
  const hierarchy=makePrefabHierarchy(root,sceneEntities,{mode,prefabs:readPrefabs(storage)});
  const entries=rawPrefabs(storage,true);
  const id='prefab-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
@@ -274,7 +275,7 @@ export function createPrefabVariant(base,overrides={},name=(base?.name||'Prefab'
  return {version:2,id:'variant-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),
   basePrefabId:base.id,name,mode:base.mode,overrides:structuredClone(overrides)};
 }
-export function savePrefabVariant(base,overrides={},storage=globalThis.localStorage,{name=null,removedProperties={}}={}){
+export function savePrefabVariant(base,overrides={},storage=durableStorage,{name=null,removedProperties={}}={}){
  const source=readPrefabs(storage).find(p=>p.id===base?.id);
  if(!source||source.invalidVariant)throw Error('La source de cette variante doit être enregistrée dans la bibliothèque');
  const variant=createPrefabVariant(source,overrides,name||source.name+' Variant');
@@ -351,7 +352,7 @@ function deletePrefabPath(data,path){
  const parts=path.split('.');if(parts.some(unsafePrefabKey)||hierarchyFields.has(parts[0]))throw Error('Suppression de structure interdite.');
  let parent=data;for(const part of parts.slice(0,-1)){if(!parent||typeof parent!=='object'||Array.isArray(parent))return;parent=parent[part]}if(parent&&typeof parent==='object')delete parent[parts.at(-1)];
 }
-export function updatePrefabNodeProperties(prefabId,nodeKey,patch,removed=[],storage=globalThis.localStorage){
+export function updatePrefabNodeProperties(prefabId,nodeKey,patch,removed=[],storage=durableStorage){
  const all=rawPrefabs(storage,true),raw=all.find(p=>p.id===prefabId);if(!raw)throw Error('Source prefab absente');
  for(const field of Object.keys(patch))if(hierarchyFields.has(field)||unsafePrefabKey(field))throw Error('Modification de structure interdite');
  if(raw.basePrefabId){raw.overrides??={};raw.overrides[nodeKey]=mergePrefabValue(raw.overrides[nodeKey]||{},patch);raw.removedProperties??={};raw.removedProperties[nodeKey]=[...new Set([...(raw.removedProperties[nodeKey]||[]),...removed])].filter(path=>!patchTouchesPath(patch,path));}
@@ -375,4 +376,84 @@ function diffPrefabData(base,next){
 }
 function patchTouchesPath(patch,path){
  let value=patch;for(const part of path.split('.')){if(!value||typeof value!=='object'||Array.isArray(value))return true;if(!Object.hasOwn(value,part))return false;value=value[part]}return true;
+}
+
+// ---- Structural overrides (Unity: added / removed GameObjects) ----------------
+// Any stored prefab — base or variant — may carry two additive lists, applied
+// after nested sources and variant properties are resolved:
+//   removedNodes: [nodeKey]                    the node and its descendants are left out
+//   addedNodes:   [{key,parentKey,name,data}]  extra children under an existing node
+// A variant can therefore add or remove children of its parent, at any depth of
+// the chain. Stored prefabs without these lists resolve exactly as before.
+export const prefabHierarchyFields=hierarchyFields;
+const structureKey=key=>typeof key==='string'&&key.length>0&&key.length<=200&&!unsafePrefabKey(key);
+function resolvePrefabStructure(result,stored){
+ const removed=stored.removedNodes,added=stored.addedNodes;
+ if(removed==null&&added==null){
+  // A variant inherits its parent's resolved object: the parent's own lists are not the variant's.
+  if(result.removedNodes==null&&result.addedNodes==null)return result;
+  const {removedNodes:_r,addedNodes:_a,...rest}=result;return rest;
+ }
+ if(removed!=null&&(!Array.isArray(removed)||removed.length>1000||!removed.every(structureKey)))throw Error('Liste de nœuds supprimés invalide.');
+ if(added!=null&&(!Array.isArray(added)||added.length>1000))throw Error('Liste de nœuds ajoutés invalide.');
+ if(!Array.isArray(result.nodes))throw Error('Structure indisponible sur un prefab sans hiérarchie.');
+ const rootKey=validateHierarchy(result.nodes);
+ let nodes=structuredClone(result.nodes);
+ const gone=new Set((removed||[]).filter(key=>nodes.some(n=>n.key===key)));
+ if(gone.has(rootKey))throw Error('La racine d’un prefab ne peut pas être supprimée.');
+ for(let grew=true;grew;){grew=false;for(const node of nodes)if(!gone.has(node.key)&&gone.has(node.parentKey)){gone.add(node.key);grew=true}}
+ nodes=nodes.filter(node=>!gone.has(node.key));
+ const keys=new Set(nodes.map(n=>n.key));
+ for(const item of added||[]){
+  if(!item||!structureKey(item.key)||!item.data||typeof item.data!=='object'||Array.isArray(item.data))throw Error('Nœud ajouté invalide.');
+  if(keys.has(item.key))throw Error('Clé de nœud ajouté en double : '+item.key);
+  // The parent was removed upstream: the added child goes with it (Unity deletes it too).
+  if(!keys.has(item.parentKey))continue;
+  const data=structuredClone(item.data);for(const field of hierarchyFields)delete data[field];
+  nodes.push({key:item.key,parentKey:item.parentKey,name:typeof item.name==='string'&&item.name?item.name.slice(0,120):'GameObject',data});keys.add(item.key);
+ }
+ // References to removed nodes are dropped, never left dangling.
+ const objectReferences={};
+ for(const [owner,links] of Object.entries(result.objectReferences||{}))if(keys.has(owner)){
+  const kept=Object.fromEntries(Object.entries(links||{}).filter(([,target])=>target===null||keys.has(target)));
+  if(Object.keys(kept).length)objectReferences[owner]=kept;
+ }
+ for(const node of nodes)for(const {value} of prefabReferenceSlots(node.data))if(value.targetNodeKey!=null&&!keys.has(value.targetNodeKey))delete value.targetNodeKey;
+ if(nodes.length>1000)throw Error('Limite de 1000 objets dans le prefab développé.');
+ validateHierarchy(nodes);
+ const out={...result,nodes,objectReferences,components:structuredClone(nodes.find(n=>n.parentKey==null).data)};
+ delete out.removedNodes;delete out.addedNodes;
+ if(removed!=null)out.removedNodes=structuredClone(removed);
+ if(added!=null)out.addedNodes=structuredClone(added);
+ prefabObjectReferences(out);return out;
+}
+// Overrides that point at nodes removed from a parent or a nested source.
+// Stored data is only changed by mutatePrefabLibrary, never on a read.
+function pruneOrphanOverrides(entries){
+ let pruned=0;
+ for(let pass=0;pass<16;pass++){
+  const resolved=new Map(readPrefabs({getItem:()=>JSON.stringify(entries)}).filter(p=>!p.invalidVariant&&Array.isArray(p.nodes)).map(p=>[p.id,new Set(p.nodes.map(n=>n.key))]));
+  let changed=0;
+  const prune=(holder,field,keys)=>{for(const key of Object.keys(holder?.[field]||{}))if(!keys.has(key)){delete holder[field][key];changed++}};
+  for(const entry of entries){
+   const base=entry.basePrefabId&&resolved.get(entry.basePrefabId);
+   if(base){prune(entry,'overrides',base);prune(entry,'removedProperties',base)}
+   for(const slot of entry.nodes||[]){const source=slot.nested&&resolved.get(slot.nested.prefabId);if(source){prune(slot.nested,'overrides',source);prune(slot.nested,'removedProperties',source)}}
+  }
+  pruned+=changed;if(!changed)break;
+ }
+ return pruned;
+}
+// One validated write of the prefab library. The mutator edits the stored
+// entries; the write is refused when a prefab that resolved before would no
+// longer resolve. Returns both resolved libraries so instances can be synced.
+export function mutatePrefabLibrary(storage,mutator,{pruneOrphans=false}={}){
+ const entries=rawPrefabs(storage,true),before=readPrefabs(storage);
+ mutator(entries);
+ const pruned=pruneOrphans?pruneOrphanOverrides(entries):0;
+ const after=readPrefabs({getItem:()=>JSON.stringify(entries)}),valid=new Set(before.filter(p=>!p.invalidVariant).map(p=>p.id));
+ const broken=after.find(p=>p.invalidVariant&&valid.has(p.id));
+ if(broken)throw Error('Modification refusée : « '+(broken.name||broken.id)+' » deviendrait invalide ('+broken.prefabError+').');
+ writePrefabLibrary(storage,entries);changed();
+ return {before,after,pruned};
 }

@@ -58,6 +58,10 @@ import {createControlGroups,assignGroup,recallGroup,FORMATIONS,createFog,applyFo
 import {updateFpsHud} from '../runtime/ui/fps-hud.js';
 import {currentSpread,resolveWeapon,createWeaponState,tickWeapon,fireWeapon,startReload,hitZone,weaponDamage} from './fps-weapons.js';
 import {sunShadowFrame3d,createSunShadowMap3d} from './shadow-map-3d.js';
+import {cullSphere3d,cullState3d,sphereInShadowFrame3d} from './frustum-culling-3d.js';
+import {instanceStride3d,createInstanceBatches3d} from './instancing-3d.js';
+import {shadowCasting,receivesShadows} from './unity-misc-components.js';
+import {textMeshActive,textMeshStyle,textMeshKey,rasterizeTextMesh,textMeshQuad} from './text-mesh.js';
 import {createEnvironmentIbl3d} from './environment-ibl-3d.js';
 import {decodeRadianceHdr} from './hdr-radiance-3d.js';
 import {prefilterHdriFace3d} from './ibl-prefilter-3d.js';
@@ -214,18 +218,20 @@ export const program3d=gl=>{
  const vs=`precision highp float;
  attribute vec3 aPosition;attribute vec3 aNormal;attribute vec2 aTexcoord;varying vec2 vTexcoord;attribute vec4 aVertexColor;varying vec4 vVertexColor;
  attribute vec4 aMaterialUV0,aMaterialUV1;varying vec4 vMaterialUV0,vMaterialUV1;
+ // GPU instancing: per-instance transform and colour replace the uniforms.
+ attribute vec3 aInstPosition,aInstScale;attribute vec4 aInstRotation,aInstColor;uniform bool uInstanced;vec3 iPosition,iScale;vec4 iRotation;
  uniform vec3 uEye,uRight,uUp,uForward,uPosition,uScale;
  uniform vec4 uRotation;uniform float uAspect,uProjectionFactor,uNearClip,uFarClip,uOrthoSize;uniform bool uOrthographic;uniform bool uViewModel,uUseAffine;uniform mat3 uViewBasis,uAffineNormal;uniform mat4 uAffineMatrix;
  uniform bool uShadowPass;uniform vec3 uShadowEye,uShadowRight,uShadowUp,uShadowForward;uniform float uShadowExtent,uShadowNear,uShadowFar;
- vec3 rotateQ(vec3 v){return v+2.0*cross(uRotation.xyz,cross(uRotation.xyz,v)+uRotation.w*v);}
+ vec3 rotateQ(vec3 v){return v+2.0*cross(iRotation.xyz,cross(iRotation.xyz,v)+iRotation.w*v);}
  varying vec3 vNormal,vWorld;
  void main(){
- vMaterialUV0=aMaterialUV0;vMaterialUV1=aMaterialUV1;vTexcoord=aTexcoord;vVertexColor=aVertexColor;vec3 q=aPosition*uScale;
+ vMaterialUV0=aMaterialUV0;vMaterialUV1=aMaterialUV1;vTexcoord=aTexcoord;if(uInstanced){iPosition=aInstPosition;iScale=aInstScale;iRotation=aInstRotation;vVertexColor=aVertexColor*aInstColor;}else{iPosition=uPosition;iScale=uScale;iRotation=uRotation;vVertexColor=aVertexColor;}vec3 q=aPosition*iScale;
  q=uViewModel?uViewBasis*q:rotateQ(q);
- vec3 worldPosition=q+uPosition;
+ vec3 worldPosition=q+iPosition;
  if(uUseAffine)worldPosition=(uAffineMatrix*vec4(worldPosition,1.0)).xyz;
  vec3 rel=worldPosition-uEye;
- vWorld=worldPosition;if(uShadowPass){vec3 ray=worldPosition-uShadowEye;float d=dot(ray,uShadowForward);gl_Position=vec4(dot(ray,uShadowRight)/uShadowExtent,dot(ray,uShadowUp)/uShadowExtent,2.*(d-uShadowNear)/(uShadowFar-uShadowNear)-1.,1.);return;}vec3 scaledNormal=aNormal/max(abs(uScale),vec3(.0001));vec3 worldNormal=uViewModel?uViewBasis*scaledNormal:rotateQ(scaledNormal);vNormal=normalize(uUseAffine?uAffineNormal*worldNormal:worldNormal);
+ vWorld=worldPosition;if(uShadowPass){vec3 ray=worldPosition-uShadowEye;float d=dot(ray,uShadowForward);gl_Position=vec4(dot(ray,uShadowRight)/uShadowExtent,dot(ray,uShadowUp)/uShadowExtent,2.*(d-uShadowNear)/(uShadowFar-uShadowNear)-1.,1.);return;}vec3 scaledNormal=aNormal/max(abs(iScale),vec3(.0001));vec3 worldNormal=uViewModel?uViewBasis*scaledNormal:rotateQ(scaledNormal);vNormal=normalize(uUseAffine?uAffineNormal*worldNormal:worldNormal);
  if(uOrthographic){
   // Orthographic Camera (Unity): half height = Size, linear depth near to far.
   float od=dot(rel,uForward);
@@ -388,7 +394,7 @@ export const program3d=gl=>{
  vec3 aces=exposed*.6;vec3 mapped=uToneMapping==1?clamp((aces*(2.51*aces+.03))/(aces*(2.43*aces+.59)+.14),0.,1.):exposed/(vec3(1.)+exposed);
  gl_FragColor=vec4(pow(max(mapped,vec3(0.)),vec3(1./2.2)),baseColor.a);
  }`;
- const p=gl.createProgram();gl.attachShader(p,shader(gl,gl.VERTEX_SHADER,vs));gl.attachShader(p,shader(gl,gl.FRAGMENT_SHADER,fs));gl.linkProgram(p);
+ const p=gl.createProgram();gl.attachShader(p,shader(gl,gl.VERTEX_SHADER,vs));gl.attachShader(p,shader(gl,gl.FRAGMENT_SHADER,fs));gl.bindAttribLocation(p,0,'aPosition');gl.linkProgram(p);
  if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p)||'Erreur programme');
  return p;
 };
@@ -557,6 +563,19 @@ export function init3d(canvas,host,buttons){
  const viewModelUniform=loc('uViewModel'),viewBasisUniform=loc('uViewBasis');
  const useAffineUniform=loc('uUseAffine'),affineMatrixUniform=loc('uAffineMatrix'),affineNormalUniform=loc('uAffineNormal');
  const aPos=gl.getAttribLocation(program,'aPosition'),aNormal=gl.getAttribLocation(program,'aNormal'),aTexcoord=gl.getAttribLocation(program,'aTexcoord');
+ // GPU instancing (ANGLE_instanced_arrays): identical static meshes are drawn in one call.
+ const instancedArrays=gl.getExtension('ANGLE_instanced_arrays'),instancedUniform=loc('uInstanced'),instanceBuffer=gl.createBuffer();
+ const instanceAttributes=[['aInstPosition',3,0],['aInstScale',3,12],['aInstRotation',4,24],['aInstColor',4,40]].map(([name,size,offset])=>({location:gl.getAttribLocation(program,name),size,offset}));
+ const instancingReady=!!instancedArrays&&!!instancedUniform&&instanceAttributes.every(a=>a.location>=0);
+ const drawInstances=(mesh,data,count,roughness,metallic)=>{
+  gl.uniform1f(u.roughness,roughness);gl.uniform1f(u.metallic,metallic);bind(mesh);
+  gl.uniform1i(viewModelUniform,0);gl.uniform1i(useAffineUniform,0);gl.uniform4fv(u.color,[1,1,1,1]);gl.uniform1i(instancedUniform,1);
+  gl.bindBuffer(gl.ARRAY_BUFFER,instanceBuffer);gl.bufferData(gl.ARRAY_BUFFER,data,gl.DYNAMIC_DRAW);
+  for(const a of instanceAttributes){gl.enableVertexAttribArray(a.location);gl.vertexAttribPointer(a.location,a.size,gl.FLOAT,false,instanceStride3d*4,a.offset);instancedArrays.vertexAttribDivisorANGLE(a.location,1)}
+  profileDraw(mesh.count*count,'triangles');instancedArrays.drawArraysInstancedANGLE(gl.TRIANGLES,0,mesh.count,count);
+  for(const a of instanceAttributes){instancedArrays.vertexAttribDivisorANGLE(a.location,0);gl.disableVertexAttribArray(a.location)}
+  gl.uniform1i(instancedUniform,0);
+ };
  const aVertexColor=gl.getAttribLocation(program,'aVertexColor'),unlitUniform=loc('uUnlit'),emissiveUniform=loc('uEmissive');
  const textureUniform=loc('uBaseColorTexture'),useTexture=loc('uUseTexture'),alphaCutoff=loc('uAlphaCutoff');
  const normalScaleUniform=loc('uNormalScale'),occlusionStrengthUniform=loc('uOcclusionStrength');
@@ -571,6 +590,25 @@ export function init3d(canvas,host,buttons){
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);return texture;
  };
  const makeBuffer=(data,dynamic=false)=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,data,dynamic?gl.DYNAMIC_DRAW:gl.STATIC_DRAW);return {buffer:b,count:data.length/6}};
+ // Text Mesh: one textured quad per distinct text, freed when no object uses it any more.
+ const textMeshes=new Map();let textMeshFrame=0;
+ const textMeshFor=style=>{
+  const key=textMeshKey(style);let entry=textMeshes.get(key);
+  if(!entry){
+   try{
+    const raster=rasterizeTextMesh(style),quad=textMeshQuad(style.anchor),mesh=makeBuffer(quad.vertices),texture=gl.createTexture(),uvBuffer=gl.createBuffer();
+    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texture);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,raster.canvas);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+    gl.bindBuffer(gl.ARRAY_BUFFER,uvBuffer);gl.bufferData(gl.ARRAY_BUFFER,quad.uvs,gl.STATIC_DRAW);
+    entry={mesh:{...mesh,texture,uvBuffer,alphaMode:'BLEND',unlit:true},widthEm:raster.widthEm,heightEm:raster.heightEm};
+   }catch(error){console.warn('[WarLike Text Mesh]',error);entry={mesh:null}}
+   textMeshes.set(key,entry);
+  }
+  entry.frame=textMeshFrame;return entry;
+ };
+ const sweepTextMeshes=()=>{textMeshFrame++;for(const [key,entry] of textMeshes)if(textMeshFrame-entry.frame>120){if(entry.mesh){gl.deleteTexture(entry.mesh.texture);gl.deleteBuffer(entry.mesh.uvBuffer);gl.deleteBuffer(entry.mesh.buffer)}textMeshes.delete(key)}};
  const cubes=makeBuffer(cubeVerts()),sphere=makeBuffer(curvedVerts('sphere')),cylinder=makeBuffer(curvedVerts('cylinder')),cone=makeBuffer(curvedVerts('cone')),capsule=makeBuffer(capsuleVerts()),quad=makeBuffer(quadVerts()),grid=makeBuffer(gridVerts()),outline=makeBuffer(boundsLines());
  const waterMesh=makeBuffer(new Float32Array(0),true);
  const terrainMeshes=new Map();
@@ -1241,14 +1279,30 @@ document.addEventListener('warlike:company-focus',event=>{if(!state.playing||!co
   const opaqueDraws=[],transparentDraws=[];
   const submit=(position,draw,transparent=false,object=null)=>{
    if(transparent){
+    if(shadowOnly)return;
     // Use the same affine correction as the vertex shader for parented meshes.
     let world=position;
     try{const m=object&&affineCorrection3d(object);if(m)world=[0,1,2].map(i=>m[i]*position[0]+m[i+4]*position[1]+m[i+8]*position[2]+m[i+12])}catch{}
     transparentDraws.push({depth:V.dot(V.sub(world,cam.eye),cam.forward),world,draw});
-   }else opaqueDraws.push({draw,object});
+   }else opaqueDraws.push({draw,object,shadowOnly,inShadow});
   };
+  // Frustum culling (Unity): objects outside the camera are not posed nor drawn.
+  // Objects that can still cast a shadow into view are kept for the shadow pass only.
+  // Off when several cameras reuse this draw list (camera stack, camera preview).
+  const cullAspect=mainRect.width/Math.max(1,mainRect.height);
+  const cullActive=view3d.frustumCulling!==false&&cameraStack.length<=1&&(state.playing||!timelinePreview.cameraId&&!state.entities.some(e=>e.sceneCamera3d&&state.selected.includes(e.id)));
+  // The sun's shadow volume is the same for every camera: an object outside it
+  // is left out of the shadow pass even when frustum culling itself is off.
+  const cullShadowFrame=view3d.frustumCulling!==false&&shadowMap&&renderQuality.shadows3d&&solar.intensity>.035?sunShadowFrame3d(cam,solar.direction):null;
+  const socketParents=cullActive?new Set(state.entities.map(e=>e.socket3d?.targetId).filter(id=>id!==undefined&&id!==null)):null;
+  const cullStats={active:cullActive,objects:objects.length,culled:0,shadowOnly:0,outsideShadow:0};
+  let shadowOnly=false,inShadow=true,shadowsLive=false;
+  const instanceBatches=createInstanceBatches3d(),instancingActive=instancingReady&&view3d.instancing!==false;
   bind(cubes);
   for(const o of objects){
+   shadowOnly=false;inShadow=true;
+   // Mesh Renderer › Cast Shadows: Off leaves the shadow pass, Shadows Only leaves the visible pass.
+   const casting=shadowCasting(o);if(casting==='off')inShadow=false;else if(casting==='shadowsOnly')shadowOnly=true;
    // Unity LOD Group (culled below its screen height) and Billboard (faces the camera) in Play.
    if(state.playing&&o.lodGroup&&lodCulled(o,cam,h))continue;
    if(state.playing&&o.billboard&&o.billboard.enabled!==false)o.rotation=billboardRotation(o,cam);
@@ -1363,17 +1417,43 @@ document.addEventListener('warlike:company-focus',event=>{if(!state.playing||!co
     },true,o);
     continue;
    }
+   // A Text Mesh can be far larger than the bounds of the object that carries it.
+   if((cullActive||cullShadowFrame)&&o!==survivalPlacement.entity&&o!==view3d.assetPlacementPreview&&!textMeshActive(o)){
+    let correction=null;try{correction=affineCorrection3d(o)}catch{}
+    const sphere=cullSphere3d(b,correction);
+    if(cullActive&&!socketParents.has(o.id)){
+     const visibility=cullState3d(cam,cullAspect,sphere,cullShadowFrame,casting!=='off');
+     if(visibility==='culled'){cullStats.culled++;continue}
+     if(visibility==='shadow'){cullStats.shadowOnly++;shadowOnly=true}
+    }
+    if(cullShadowFrame&&sphere&&!shadowOnly&&inShadow&&!sphereInShadowFrame3d(cullShadowFrame,sphere)){inShadow=false;cullStats.outsideShadow++}
+   }
    const shape=o.model3dId?'glb':get3dAsset(o.assetId)?.shape;
    const drawShape=(mesh,p,scale,shade,{roughness=o.materialRoughness??.7,metallic=o.materialMetallic??0,vertices=null}={})=>{
     // Shared GLB buffers may belong to differently posed instances. Upload the
     // captured pose at draw time, including in the delayed transparency pass.
-    submit(p,()=>{
+    // Static, opaque, unparented meshes are grouped: one draw call per mesh and material.
+    const unshadowed=!receivesShadows(o);
+    if(instancingActive&&!unshadowed&&!vertices&&mesh.alphaMode!=='BLEND'&&!o._survivalPreview&&o.parentId==null&&!Array.isArray(o.worldMatrix3d)){
+     let free=false;try{free=!affineCorrection3d(o)}catch{}
+     if(free){const q=rotationQuaternion3d(o);instanceBatches.add(mesh,clamp(Number(roughness),.04,1),clamp(Number(metallic),0,1),o.castShadows!==false&&inShadow,shadowOnly,p,scale,[q.x,q.y,q.z,q.w],shade,()=>drawSingle());return}
+    }
+    drawSingle();
+    function drawSingle(){submit(p,()=>{
      if(vertices){gl.bindBuffer(gl.ARRAY_BUFFER,mesh.buffer);gl.bufferSubData(gl.ARRAY_BUFFER,0,vertices)}
      gl.uniform1f(u.roughness,clamp(Number(roughness),.04,1));gl.uniform1f(u.metallic,clamp(Number(metallic),0,1));
      bind(mesh);if(o._survivalPreview){gl.uniform1f(alphaCutoff,.01);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false)}
+     // Receive Shadows off: this mesh is lit as if nothing stood between it and the sun.
+     const lit=unshadowed&&shadowsLive;if(lit)gl.uniform1i(u.shadowEnabled,0);
      model(p,scale,o._survivalPreview?[...shade.slice(0,3),.5]:shade,angle,o);profileDraw(mesh.count,'triangles');gl.drawArrays(gl.TRIANGLES,0,mesh.count);
-    },mesh.alphaMode==='BLEND'||!!o._survivalPreview,o);
+     if(lit)gl.uniform1i(u.shadowEnabled,1);
+    },mesh.alphaMode==='BLEND'||!!o._survivalPreview,o)}
    };
+   // Unity Text Mesh: a textured quad at the object's position, turned with it.
+   if(textMeshActive(o)){
+    const style=textMeshStyle(o.textMesh),text=textMeshFor(style);
+    if(text.mesh){const unit=style.characterSize/64,rgb=[1,3,5].map(i=>parseInt(style.color.slice(i,i+2),16)/255);drawShape(text.mesh,[b.x,b.y,b.z],[text.widthEm*unit,text.heightEm*unit,1],[...rgb,style.opacity])}
+   }
    const cube=(p,scale,shade)=>drawShape(cubes,p,scale,shade);
    const round=(p,scale,shade)=>drawShape(sphere,p,scale,shade);
    const cyl=(p,scale,shade)=>drawShape(cylinder,p,scale,shade);
@@ -1562,6 +1642,14 @@ document.addEventListener('warlike:company-focus',event=>{if(!state.playing||!co
     for(const x of [-.2,.2])cube([b.x+b.w*x,b.y-b.h*.53,b.z],[b.w*.27,b.h*.38,b.d*.28],[.24,.32,.38,1]);
    }
   }
+  // A mesh used once keeps the ordinary path; repeated meshes become one instanced draw.
+  {const stats={batches:0,instances:0,singles:0};
+   for(const batch of instanceBatches.list()){
+    if(batch.count<2){stats.singles+=batch.count;const wasShadowOnly=shadowOnly,wasInShadow=inShadow;shadowOnly=batch.shadowOnly;inShadow=batch.castShadows;for(const single of batch.singles)single();shadowOnly=wasShadowOnly;inShadow=wasInShadow;continue}
+    stats.batches++;stats.instances+=batch.count;const data=batch.data();
+    opaqueDraws.push({draw:()=>drawInstances(batch.mesh,data,batch.count,batch.roughness,batch.metallic),object:batch.castShadows?null:{castShadows:false},shadowOnly:batch.shadowOnly});
+   }
+   view3d.lastInstanceStats={active:instancingActive,...stats}}
   // Render all opaque geometry from the sun before drawing its lit version.
   // Reusing the exact draw commands ensures GLB animation, scale and affine
   // transforms cast in the same places that their meshes appear.
@@ -1583,7 +1671,7 @@ document.addEventListener('warlike:company-focus',event=>{if(!state.playing||!co
    gl.uniform1f(u.shadowExtent,lightFrame.extent);
    gl.uniform1f(u.shadowNear,lightFrame.near);
    gl.uniform1f(u.shadowFar,lightFrame.far);
-   for(const entry of opaqueDraws)if(entry.object?.castShadows!==false)entry.draw();
+   for(const entry of opaqueDraws)if(entry.object?.castShadows!==false&&entry.inShadow!==false)entry.draw();
    gl.bindFramebuffer(gl.FRAMEBUFFER,null);
    // Back to the live camera's Viewport Rect.
    gl.viewport(mainRect.x,mainRect.y,mainRect.width,mainRect.height);
@@ -1594,14 +1682,15 @@ document.addEventListener('warlike:company-focus',event=>{if(!state.playing||!co
    gl.uniform1i(u.shadowMap,5);
    gl.uniform1f(u.shadowTexel,1/shadowMap.size);
    gl.uniform1f(u.shadowBias,.0018);
-   gl.uniform1i(u.shadowEnabled,1);
+   gl.uniform1i(u.shadowEnabled,1);shadowsLive=true;
    gl.activeTexture(gl.TEXTURE0);
   }
-  for(const entry of opaqueDraws)entry.draw();
+  for(const entry of opaqueDraws)if(!entry.shadowOnly)entry.draw();
+  view3d.lastCullStats=cullStats;sweepTextMeshes();
   transparentDraws.sort((a,b)=>b.depth-a.depth);
   for(const entry of transparentDraws)entry.draw();
   gl.depthMask(true);gl.disable(gl.BLEND);
-  if(!state.playing)tickFxRuntime(state.entities.filter(o=>o.fxEmitter?.preview),dt,'3d');
+  if(!state.playing)tickFxRuntime(state.entities.filter(o=>o.fxEmitter?.preview||o.particleSystem?.preview),dt,'3d');
   fxRenderer.draw(cam,w,h,state.playing?state.entities:[],[mainRect.width,mainRect.height]);
   effectRenderer.draw(cam,state.entities,[mainRect.width,mainRect.height],{dt,project:project3d});
   if(!state.playing){gl.useProgram(program);bind(outline);for(const o of objects.filter(o=>state.selected.includes(o.id))){const b=objectBounds3d(o);model([b.x,b.y,b.z],[b.w*1.03,b.h*1.03,b.d*1.03],[.32,1,.8,1],(o.rotation||0)*Math.PI/180,o);profileDraw(outline.count,'lines');gl.drawArrays(gl.LINES,0,outline.count)}}

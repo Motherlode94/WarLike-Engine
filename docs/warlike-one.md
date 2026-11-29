@@ -12,7 +12,7 @@ La vue 3D se cadre sur le joueur, au début de l’entraînement. **Tester** lan
 
 Le constructeur `createWarlikeOneScene` (`js/core/warlike-one-scene.js`) est aussi enregistré dans `loadAuthoredDemo` sous l’identifiant `warlikeone`. Le fichier JSON est régénéré par `node scripts/build-warlike-one-scene.mjs` (`--check` pour vérifier qu’il est à jour).
 
-## Contenu (272 objets)
+## Contenu (273 objets)
 
 - **Entraînement** (plateforme suspendue au sud) : balise d’arrivée → caisse du blaster (E) → trois cibles → arène avec abris, deux drones et un marcheur → trousse de soin → gardien de la porte → porte WARLIKE ONE (E) qui téléporte le joueur dans le hub. Quatre barrières d’énergie et une barrière rouge s’ouvrent par signaux (`one:gate1` à `one:gate4`, `one:portal`).
 - **Hub** (au nord, 80 × 80 m) : place centrale, fontaine et hologramme qui cite les sagas, bancs, routes, jardins, rambardes, six districts (ENGINE, MODELISER, LIBRARY, HEART NEXUS, STUDIO, BUSINESS) avec tours, bandeaux néon, antennes, entrées interactives, lampadaires, skyline Kenney City Kit.
@@ -35,7 +35,9 @@ Mesure sur la même machine (Chrome, rendu logiciel, 1280 × 720) : 123 appels d
 
 **Choix du personnage** (recréé dans l'Engine) : le joueur porte le composant **Character Select** (`js/core/character-select.js`, écran `js/runtime/ui/character-select-ui.js`). Au lancement, il choisit parmi les 17 personnages WarLike du hub (tag `warlike-one-persona`) ; il joue avec ce modèle, le personnage choisi quitte la scène, le choix est mémorisé dans le navigateur et la touche **P** permet de rechoisir. C'est un composant générique : n'importe quel projet peut l'ajouter au joueur et taguer ses personnages. Différence avec l'ancienne version : pas de recoloration par personnage (peau, cheveux, tenue), pas de pseudo, pas de point de départ par district.
 
-Ce que l'ancienne version three.js faisait et que la scène de l'Engine ne fait pas encore : circulation des voitures, journal des 12 découvertes, ouverture des sites des districts. L'ancienne version reste jouable sur `https://warlike-one.pages.dev/classic.html`.
+**Circulation** (recréée dans l'Engine) : les quatre voitures « Circulation » portent un **Spline Animate** en boucle sur les routes du hub. Trois options ajoutées au composant, utilisables dans tout projet : *Démarrer au point du chemin le plus proche*, *Céder le passage* (distance de freinage devant le joueur et derrière un autre objet du même chemin) et *Signal de klaxon*. Différence avec l'ancienne version : pas de son de klaxon (un message s'affiche), et les voitures en circulation ne sont pas solides.
+
+Ce que l'ancienne version three.js faisait et que la scène de l'Engine ne fait pas encore : journal des 12 découvertes, ouverture des sites des districts. L'ancienne version reste jouable sur `https://warlike-one.pages.dev/classic.html`.
 
 ## Éditer le jeu depuis l’Engine
 

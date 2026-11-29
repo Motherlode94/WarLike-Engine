@@ -31,6 +31,8 @@ test('same layout and objects as WARLIKE ONE: six districts, seventeen character
 
 test('training steps are chained: each gate opens only after its objective',()=>{
  const s=make(),seqs=all(s),emitted=new Set(seqs.flatMap(q=>[...(q.instructions||[]),...(q.branches||[]).flatMap(b=>b.instructions)]).filter(i=>i.type==='emitSignal').map(i=>i.value));
+ // Components emit signals too: traffic honks through Spline Animate's Yield Signal.
+ for(const o of s.entities)for(const key of ['yieldSignal','completeSignal'])if(o.splineAnimate?.[key])emitted.add(o.splineAnimate[key]);
  const listened=new Set(seqs.filter(q=>q.event==='signal').map(q=>q.signal));
  for(const sig of listened)assert.ok(emitted.has(sig),'signal never emitted: '+sig);
  for(const g of ['one:gate1','one:gate2','one:gate3','one:gate4','one:portal'])assert.ok(listened.has(g)&&emitted.has(g),g);

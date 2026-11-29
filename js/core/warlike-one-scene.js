@@ -5,6 +5,7 @@
 //  · au nord, le hub : place centrale et fontaine, six districts de l'écosystème, personnages, découvertes.
 // Tous les objets sont des GameObjects ordinaires ; la logique est en Blueprint Sequences.
 // Coordonnées : 64 unités = 1 m ; x/y d'une entité = coin minimal ; la position y croît vers le sud.
+import {defaultSplineAnimate} from './cinematics.js';
 import {defaultCharacterSelect} from './character-select.js';
 import {prefab3d} from '../assets/catalog-3d.js';
 import {defaultController,defaultStats,defaultInventory,defaultAi} from './gameplay-components.js';
@@ -180,7 +181,12 @@ export function createWarlikeOneScene(mode='3d'){
  const CARS='quaternius-cars-',parked=[['normalcar1',-14.8,-17],['taxi',-14.8,-3],['suv',-14.8,10.5],['sportscar',14.8,-15],['normalcar2',14.8,-2],['cop',14.8,10]];
  for(const [m,x,z] of parked)car(CARS+m,'Voiture garée',x,z,0);
  car('quaternius-publictransport-bus','Bus · arrêt WARLIKE ONE',-6,27.3,0,{tags:['warlike-one-vehicle','warlike-one-bus']});
- for(const [m,x,z,rot] of [['sportscar2',-12,6,180],['taxi',12,-8,0],['normalcar1',4,-21,-90],['suv',-4,25,90]])car(CARS+m,'Circulation · '+m,x,z,rot,{collision3d:false,solid3d:false,tags:['warlike-one-traffic']});
+ // Circulation : les voitures suivent la boucle de routes du hub (Spline Animate en boucle), partent de leur
+ // place, se suivent sans se rentrer dedans et freinent devant le joueur en klaxonnant (signal one:horn).
+ const loop=[[-12,-18],[-9,-21],[9,-21],[12,-18],[12,22],[9,25],[-9,25],[-12,22]].map(([x,z])=>HUBX(x)+','+HUBZ(z)).join(' ; ');
+ [['sportscar2',-12,6,180],['taxi',12,-8,0],['normalcar1',4,-21,-90],['suv',-4,25,90]].forEach(([m,x,z,rot],i)=>car(CARS+m,'Circulation · '+m,x,z,rot,{collision3d:false,solid3d:false,tags:['warlike-one-vehicle','warlike-one-traffic'],
+  splineAnimate:{...defaultSplineAnimate(),points:loop,speed:6+(i%3)*1.2,loopMode:'loop',alignToPath:true,smooth:true,startAtNearest:true,yieldDistance:5,yieldSignal:'one:horn'}}));
+ put('primitive-cube','Contrôle · circulation',HUBX(0),HUBZ(2),[.2,.2,.2],{visible:false,collision3d:false,solid3d:false,hierarchyGroup:VG,sequence:listen('one:horn',[{type:'message',value:'Tut tut ! Une voiture te laisse passer.'}],false)});
  // Lampadaires, arbres et skyline
  for(const z of [-10,6,14,24])for(const x of [-16,16])put(Q+'light-street-'+(x<0?1:2),'Lampadaire',HUBX(x),HUBZ(z),[1,4.4,1],{rotation:x<0?90:-90,hierarchyGroup:H+' / Rue'});
  for(const x of [-8,0,8])for(const z of [-25,29])put(Q+'light-street-1','Lampadaire',HUBX(x),HUBZ(z),[1,4.4,1],{hierarchyGroup:H+' / Rue'});

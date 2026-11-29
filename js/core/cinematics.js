@@ -11,12 +11,12 @@ const DEG=180/Math.PI;
 // Nose-up for a -Z-forward object is a positive X rotation (checked in the renderer).
 const PITCH_SIGN=1;
 
-export const defaultSplineAnimate=()=>({enabled:true,points:'0,0 ; 10,0 ; 10,10',speed:8,loopMode:'once',alignToPath:true,bank:0,playOnAwake:true,startSignal:'',completeSignal:'',smooth:true});
+export const defaultSplineAnimate=()=>({enabled:true,points:'0,0 ; 10,0 ; 10,10',speed:8,loopMode:'once',alignToPath:true,bank:0,playOnAwake:true,startSignal:'',completeSignal:'',smooth:true,startAtNearest:false,yieldDistance:0,yieldSignal:''});
 export const defaultTimelineTrigger=()=>({enabled:true,directorId:0,radius:6,target:'playerOrVehicle',once:true,signal:''});
 export const defaultVehiclePursuit=()=>({enabled:true,targetId:0,startSignal:'',stopSignal:'',maxSpeed:18,acceleration:9,turnRate:110,followDistance:6,altitude:0,avoidObstacles:true,contactDistance:3,contactSignal:''});
 
 export const cinematicComponentLabels=Object.freeze({
- splineAnimate:{enabled:'Actif',points:'Points · « x,z[,hauteur] ; … » en mètres',speed:'Vitesse · m/s',loopMode:'Fin : once, loop ou pingPong',alignToPath:'Orienter selon le chemin',bank:'Inclinaison en virage · degrés (avions)',playOnAwake:'Lecture au démarrage (Play On Awake)',startSignal:'Démarrer au signal (vide = au démarrage)',completeSignal:'Signal envoyé à l’arrivée',smooth:'Courbe lissée (Catmull-Rom)'},
+ splineAnimate:{enabled:'Actif',points:'Points · « x,z[,hauteur] ; … » en mètres',speed:'Vitesse · m/s',loopMode:'Fin : once, loop ou pingPong',alignToPath:'Orienter selon le chemin',bank:'Inclinaison en virage · degrés (avions)',playOnAwake:'Lecture au démarrage (Play On Awake)',startSignal:'Démarrer au signal (vide = au démarrage)',completeSignal:'Signal envoyé à l’arrivée',smooth:'Courbe lissée (Catmull-Rom)',startAtNearest:'Démarrer au point du chemin le plus proche de l’objet',yieldDistance:'Céder le passage · distance de freinage en m (0 = jamais)',yieldSignal:'Signal envoyé en freinant devant le joueur (klaxon)'},
  timelineTrigger:{enabled:'Actif',directorId:'Playable Director · ID objet',radius:'Rayon · m',target:'Déclencheur : player, vehicle ou playerOrVehicle',once:'Une seule fois',signal:'Signal envoyé à l’entrée'},
  vehiclePursuit:{enabled:'Actif',targetId:'Cible · ID objet (0 = joueur ou son véhicule)',startSignal:'Démarrer au signal (vide = au démarrage)',stopSignal:'Abandonner au signal',maxSpeed:'Vitesse max · m/s',acceleration:'Accélération · m/s²',turnRate:'Braquage · degrés/s',followDistance:'Distance de poursuite · m',altitude:'Altitude au-dessus de la cible · m (0 = au sol)',avoidObstacles:'Contourner les obstacles',contactDistance:'Distance de contact · m',contactSignal:'Signal envoyé au contact'}
 });
@@ -37,6 +37,7 @@ export function inspectSplineAnimate(config){
  if(raw.length!==parseSplinePoints(config?.points).length)errors.push('Points : format « x,z » ou « x,z,hauteur », séparés par « ; ».');
  if(parseSplinePoints(config?.points).length<2)errors.push('Au moins deux points.');
  if(!(n(config?.speed)>0))errors.push('Vitesse strictement positive requise.');
+ if(config?.yieldDistance!=null&&!(n(config.yieldDistance,-1)>=0&&n(config.yieldDistance)<=100))errors.push('Céder le passage : distance de 0 à 100 m.');
  if(!['once','loop','pingPong'].includes(config?.loopMode))errors.push('Fin : once, loop ou pingPong.');
  return errors;
 }
@@ -85,17 +86,56 @@ export const cinematic={active:false,letterbox:false,lockInput:false,skippable:f
 export function resetCinematics(){runtime=new WeakMap();Object.assign(cinematic,{active:false,letterbox:false,lockInput:false,skippable:false,directorId:0,title:''})}
 export const splineState=o=>runtime.get(o)||null;
 
-function updateSpline(o,c,dt,signals,emit){
+// Distance along the path of the point closest to a position (metres).
+function nearestDistance(path,p){
+ let best=0,gap=Infinity;
+ for(let i=1;i<path.points.length;i++){
+  const a=path.points[i-1],b=path.points[i],dx=b[0]-a[0],dz=b[2]-a[2],len2=dx*dx+dz*dz||1e-9;
+  const t=clamp(((p[0]-a[0])*dx+(p[2]-a[2])*dz)/len2,0,1),d=Math.hypot(p[0]-(a[0]+dx*t),p[2]-(a[2]+dz*t));
+  if(d<gap){gap=d;best=path.lengths[i-1]+(path.lengths[i]-path.lengths[i-1])*t}
+ }
+ return best;
+}
+// Yield (traffic): target speed factor 0 when the player stands ahead within the
+// braking distance, or when another object on the same loop is just ahead.
+function yieldBlock(o,c,s,ctx){
+ const reach=n(c.yieldDistance);if(!(reach>0))return null;
+ const here=pointAt(s.path,s.distance),ahead=pointAt(s.path,c.loopMode==='loop'?(s.distance+1)%s.path.total:Math.min(s.path.total,s.distance+1));
+ const fx=(ahead[0]-here[0])*(s.direction||1),fz=(ahead[2]-here[2])*(s.direction||1),fl=Math.hypot(fx,fz)||1;
+ const player=ctx?.player&&ctx.player!==o&&ctx.player.enabled!==false?entityPivot3d(ctx.player):null;
+ if(player){
+  const dx=player[0]-here[0],dz=player[2]-here[2],along=(dx*fx+dz*fz)/fl,side=Math.abs(dx*fz-dz*fx)/fl;
+  if(along>0&&along<reach&&side<Math.max(1.2,reach*.45)&&Math.abs(player[1]-here[1])<3)return 'player';
+ }
+ if(c.loopMode==='loop')for(const other of ctx?.entities||[]){
+  if(other===o||!other?.splineAnimate||other.splineAnimate.points!==c.points||other.enabled===false)continue;
+  const os=runtime.get(other);if(!os?.path||os.distance==null)continue;
+  const gap=((os.distance-s.distance)%s.path.total+s.path.total)%s.path.total;
+  if(gap>0&&gap<reach*1.4)return 'traffic';
+ }
+ return null;
+}
+function updateSpline(o,c,dt,signals,emit,ctx){
  const s=stateFor(o);
  if(!s.path||s.source!==c.points||s.smoothSource!==c.smooth||s.loopSource!==c.loopMode){
   s.path=samplePath(parseSplinePoints(c.points),c.smooth!==false,c.loopMode==='loop');s.source=c.points;s.smoothSource=c.smooth;s.loopSource=c.loopMode;
-  if(s.distance==null){s.distance=0;s.direction=1;s.done=false}
+  if(s.distance==null){s.distance=s.path&&c.startAtNearest===true?nearestDistance(s.path,entityPivot3d(o)):0;s.direction=1;s.done=false}
  }
  if(!s.path||s.path.total<=0)return;
  if(s.playing==null)s.playing=c.playOnAwake!==false&&!String(c.startSignal||'').trim();
  if(!s.playing&&!s.done&&String(c.startSignal||'').trim()&&signals.includes(String(c.startSignal).trim()))s.playing=true;
  if(!s.playing){if(!s.placed){s.placed=true;place(o,c,s,0)}return}
- const step=Math.max(0,n(c.speed,8))*dt*s.direction;let next=s.distance+step;
+ // Yield: brake hard, pull away gently (traffic that lets the player cross).
+ let speed=Math.max(0,n(c.speed,8));
+ if(n(c.yieldDistance)>0){
+  const blocked=yieldBlock(o,c,s,ctx),target=blocked?0:speed;
+  s.speed=n(s.speed,speed);s.speed+=(target-s.speed)*Math.min(1,dt*(target<s.speed?6:1.2));if(s.speed<.02&&blocked)s.speed=0;speed=s.speed;
+  s.hornCooldown=Math.max(0,n(s.hornCooldown)-dt);
+  const horn=String(c.yieldSignal||'').trim();
+  if(blocked==='player'&&horn&&s.hornCooldown<=0){emit(horn,o.id);s.hornCooldown=4}
+  s.yielding=blocked;
+ }
+ const step=speed*dt*s.direction;let next=s.distance+step;
  if(c.loopMode==='loop')next=((next%s.path.total)+s.path.total)%s.path.total;
  else if(c.loopMode==='pingPong'){if(next>=s.path.total){next=s.path.total-(next-s.path.total);s.direction=-1}else if(next<=0){next=-next;s.direction=1}}
  else if(next>=s.path.total){next=s.path.total;s.playing=false;s.done=true;const signal=String(c.completeSignal||'').trim();if(signal)emit(signal,o.id)}
@@ -240,7 +280,7 @@ export function updateCinematics(dt,ctx,{emit=()=>{},directors=[],playDirector,v
  const signals=Array.isArray(ctx?.signals)?ctx.signals:[];
  for(const o of entities){
   if(!o||o.enabled===false||o._sequenceDestroyed)continue;
-  if(o.splineAnimate&&o.splineAnimate.enabled!==false)updateSpline(o,o.splineAnimate,dt,signals,emit);
+  if(o.splineAnimate&&o.splineAnimate.enabled!==false)updateSpline(o,o.splineAnimate,dt,signals,emit,ctx);
   if(o.timelineTrigger&&o.timelineTrigger.enabled!==false)updateTrigger(o,o.timelineTrigger,ctx,emit,{playDirector,vehicleOf});
   if(o.vehiclePursuit&&o.vehiclePursuit.enabled!==false&&dt>0)updatePursuit(o,o.vehiclePursuit,dt,ctx,signals,emit,vehicleOf);
  }

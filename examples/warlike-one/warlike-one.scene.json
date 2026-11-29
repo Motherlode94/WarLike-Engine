@@ -210,7 +210,80 @@
     "title": "WARLIKE ONE",
     "combatEnabled": true,
     "items": [],
-    "notes": [],
+    "notes": [
+     {
+      "key": "oneD_tuto-crate",
+      "title": "Caisse d’atterrissage",
+      "text": "Quelqu’un a laissé une carte de la ville à l’intérieur.",
+      "hint": "Une caisse oubliée sur la piste d’arrivée."
+     },
+     {
+      "key": "oneD_tuto-note",
+      "title": "Note de Nalia",
+      "text": "« Ne pas confondre guérison et certitude. » Signé N.K.",
+      "hint": "Un papier traîne près des cibles."
+     },
+     {
+      "key": "oneD_tuto-board",
+      "title": "Plan de WARLIKE ONE",
+      "text": "Le plan complet de la ville, six districts autour de la place.",
+      "hint": "Caché près de la trousse de soin."
+     },
+     {
+      "key": "oneD_frag-0",
+      "title": "Fragment du Nexus",
+      "text": "Un éclat du cœur de la ville.",
+      "hint": "Derrière la plus haute tour."
+     },
+     {
+      "key": "oneD_frag-1",
+      "title": "Fragment du moteur",
+      "text": "Un rouage encore tiède.",
+      "hint": "Dans l’ombre d’ENGINE, côté mur."
+     },
+     {
+      "key": "oneD_frag-2",
+      "title": "Fragment du jardin",
+      "text": "Un éclat couvert de mousse.",
+      "hint": "Parmi les arbres du sud."
+     },
+     {
+      "key": "oneD_frag-3",
+      "title": "Fragment martien",
+      "text": "Un éclat couleur de rouille.",
+      "hint": "Près de l’habitat de Mars."
+     },
+     {
+      "key": "oneD_frag-4",
+      "title": "Fragment de l’entrepôt",
+      "text": "Un éclat rangé entre deux palettes.",
+      "hint": "Derrière l’entrepôt industriel."
+     },
+     {
+      "key": "oneD_crate-business",
+      "title": "Caisse de ravitaillement",
+      "text": "Elle contenait un badge de négociant.",
+      "hint": "Les caisses de BUSINESS ne sont pas toutes vides."
+     },
+     {
+      "key": "oneD_concert-studio",
+      "title": "Concert de SEVEN",
+      "text": "La huitième voix a résonné dans tout le district STUDIO.",
+      "hint": "Une scène attend à côté de STUDIO."
+     },
+     {
+      "key": "oneD_fountain-lore",
+      "title": "Hologramme des sagas",
+      "text": "La fontaine centrale cite les sagas WarLike.",
+      "hint": "La fontaine centrale raconte des histoires."
+     },
+     {
+      "key": "oneD_pug",
+      "title": "Monsieur Carlin",
+      "text": "Il t’a salué. On ne sait pas d’où il vient.",
+      "hint": "Quelqu’un se promène sur la place."
+     }
+    ],
     "demo": {
      "id": "warlikeone",
      "title": "WARLIKE ONE · scène 3D native",
@@ -3858,6 +3931,11 @@
       "value": 1
      },
      {
+      "type": "setVariable",
+      "key": "oneD_tuto-crate",
+      "value": 1
+     },
+     {
       "type": "message",
       "value": "Découverte : Caisse d’atterrissage. Quelqu’un a laissé une carte de la ville à l’intérieur."
      }
@@ -3917,6 +3995,11 @@
       "value": 1
      },
      {
+      "type": "setVariable",
+      "key": "oneD_tuto-note",
+      "value": 1
+     },
+     {
       "type": "message",
       "value": "Note froissée : « Ne pas confondre guérison et certitude. » Signé N.K."
      }
@@ -3966,6 +4049,11 @@
      {
       "type": "addVariable",
       "key": "oneFound",
+      "value": 1
+     },
+     {
+      "type": "setVariable",
+      "key": "oneD_tuto-board",
       "value": 1
      },
      {
@@ -4502,6 +4590,11 @@
      ],
      "instructions": [
       {
+       "type": "setVariable",
+       "key": "oneD_fountain-lore",
+       "value": 1
+      },
+      {
        "type": "message",
        "value": "Hologramme : « Ne pas confondre guérison et certitude. » — EXTINCTION 2091"
       },
@@ -4528,6 +4621,11 @@
      ],
      "instructions": [
       {
+       "type": "setVariable",
+       "key": "oneD_fountain-lore",
+       "value": 1
+      },
+      {
        "type": "message",
        "value": "Hologramme : « Ton ombre dépasse. » — La Promesse des Ombres"
       },
@@ -4553,6 +4651,11 @@
       }
      ],
      "instructions": [
+      {
+       "type": "setVariable",
+       "key": "oneD_fountain-lore",
+       "value": 1
+      },
       {
        "type": "message",
        "value": "Hologramme : À l’aube du quarante-troisième jour, le pont de Sarne tenait encore. — La Dernière Ligne"
@@ -5238,7 +5341,7 @@
     "event": "interact",
     "key": "e",
     "radius": 150,
-    "once": true,
+    "once": false,
     "conditions": [],
     "instructions": [
      {
@@ -5248,7 +5351,12 @@
      },
      {
       "type": "message",
-      "value": "ENGINE · application WarLike en ligne : https://warlike-engine.pages.dev/ — dans le jeu WARLIKE ONE, cette porte ouvre le site."
+      "value": "ENGINE · application WarLike en ligne."
+     },
+     {
+      "type": "openLink",
+      "value": "https://warlike-engine.pages.dev/",
+      "label": "ENGINE"
      }
     ]
    }
@@ -5550,7 +5658,7 @@
     "event": "interact",
     "key": "e",
     "radius": 150,
-    "once": true,
+    "once": false,
     "conditions": [],
     "instructions": [
      {
@@ -5560,7 +5668,12 @@
      },
      {
       "type": "message",
-      "value": "MODELISER · application WarLike en ligne : https://warlike-modeliser.pages.dev/ — dans le jeu WARLIKE ONE, cette porte ouvre le site."
+      "value": "MODELISER · application WarLike en ligne."
+     },
+     {
+      "type": "openLink",
+      "value": "https://warlike-modeliser.pages.dev/",
+      "label": "MODELISER"
      }
     ]
    }
@@ -5862,7 +5975,7 @@
     "event": "interact",
     "key": "e",
     "radius": 150,
-    "once": true,
+    "once": false,
     "conditions": [],
     "instructions": [
      {
@@ -5872,7 +5985,12 @@
      },
      {
       "type": "message",
-      "value": "LIBRARY · application WarLike en ligne : https://warlike-library.pages.dev/ — dans le jeu WARLIKE ONE, cette porte ouvre le site."
+      "value": "LIBRARY · application WarLike en ligne."
+     },
+     {
+      "type": "openLink",
+      "value": "https://warlike-library.pages.dev/",
+      "label": "LIBRARY"
      }
     ]
    }
@@ -6351,7 +6469,7 @@
     "event": "interact",
     "key": "e",
     "radius": 150,
-    "once": true,
+    "once": false,
     "conditions": [],
     "instructions": [
      {
@@ -6361,7 +6479,12 @@
      },
      {
       "type": "message",
-      "value": "HEART NEXUS · application WarLike en ligne : https://warlike-heart.pages.dev/ — dans le jeu WARLIKE ONE, cette porte ouvre le site."
+      "value": "HEART NEXUS · application WarLike en ligne."
+     },
+     {
+      "type": "openLink",
+      "value": "https://warlike-heart.pages.dev/",
+      "label": "HEART NEXUS"
      }
     ]
    }
@@ -6663,7 +6786,7 @@
     "event": "interact",
     "key": "e",
     "radius": 150,
-    "once": true,
+    "once": false,
     "conditions": [],
     "instructions": [
      {
@@ -6673,7 +6796,12 @@
      },
      {
       "type": "message",
-      "value": "STUDIO · application WarLike en ligne : https://warlike-studio.pages.dev/ — dans le jeu WARLIKE ONE, cette porte ouvre le site."
+      "value": "STUDIO · application WarLike en ligne."
+     },
+     {
+      "type": "openLink",
+      "value": "https://warlike-studio.pages.dev/",
+      "label": "STUDIO"
      }
     ]
    }
@@ -6975,7 +7103,7 @@
     "event": "interact",
     "key": "e",
     "radius": 150,
-    "once": true,
+    "once": false,
     "conditions": [],
     "instructions": [
      {
@@ -6985,7 +7113,12 @@
      },
      {
       "type": "message",
-      "value": "BUSINESS · application WarLike en ligne : https://warlike-business.pages.dev/ — dans le jeu WARLIKE ONE, cette porte ouvre le site."
+      "value": "BUSINESS · application WarLike en ligne."
+     },
+     {
+      "type": "openLink",
+      "value": "https://warlike-business.pages.dev/",
+      "label": "BUSINESS"
      }
     ]
    }
@@ -10738,6 +10871,11 @@
       "value": 1
      },
      {
+      "type": "setVariable",
+      "key": "oneD_pug",
+      "value": 1
+     },
+     {
       "type": "message",
       "value": "Monsieur Carlin te salue. On ne sait pas d’où il vient."
      }
@@ -10790,6 +10928,11 @@
      {
       "type": "addVariable",
       "key": "oneFound",
+      "value": 1
+     },
+     {
+      "type": "setVariable",
+      "key": "oneD_frag-0",
       "value": 1
      },
      {
@@ -10857,6 +11000,11 @@
       "value": 1
      },
      {
+      "type": "setVariable",
+      "key": "oneD_frag-1",
+      "value": 1
+     },
+     {
       "type": "addObjectiveProgress",
       "key": "one:explore",
       "value": 1
@@ -10918,6 +11066,11 @@
      {
       "type": "addVariable",
       "key": "oneFound",
+      "value": 1
+     },
+     {
+      "type": "setVariable",
+      "key": "oneD_frag-2",
       "value": 1
      },
      {
@@ -10985,6 +11138,11 @@
       "value": 1
      },
      {
+      "type": "setVariable",
+      "key": "oneD_frag-3",
+      "value": 1
+     },
+     {
       "type": "addObjectiveProgress",
       "key": "one:explore",
       "value": 1
@@ -11046,6 +11204,11 @@
      {
       "type": "addVariable",
       "key": "oneFound",
+      "value": 1
+     },
+     {
+      "type": "setVariable",
+      "key": "oneD_frag-4",
       "value": 1
      },
      {
@@ -11115,6 +11278,11 @@
       "value": 1
      },
      {
+      "type": "setVariable",
+      "key": "oneD_concert-studio",
+      "value": 1
+     },
+     {
       "type": "message",
       "value": "♪ WarLike SEVEN monte sur scène : la huitième voix résonne dans tout le district STUDIO."
      }
@@ -11168,6 +11336,11 @@
      {
       "type": "addVariable",
       "key": "oneFound",
+      "value": 1
+     },
+     {
+      "type": "setVariable",
+      "key": "oneD_crate-business",
       "value": 1
      },
      {

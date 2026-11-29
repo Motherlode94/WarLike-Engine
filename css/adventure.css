@@ -19,3 +19,4 @@
 .adventure-vitals{display:block;font-size:11px;color:#b9e3d3;margin-top:5px}
 
 .adventure-hud.horror{top:98px}
+.adventure-journal-body .adventure-note-locked{opacity:.62;border-style:dashed}

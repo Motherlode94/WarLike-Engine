@@ -37,7 +37,11 @@ Mesure sur la même machine (Chrome, rendu logiciel, 1280 × 720) : 123 appels d
 
 **Circulation** (recréée dans l'Engine) : les quatre voitures « Circulation » portent un **Spline Animate** en boucle sur les routes du hub. Trois options ajoutées au composant, utilisables dans tout projet : *Démarrer au point du chemin le plus proche*, *Céder le passage* (distance de freinage devant le joueur et derrière un autre objet du même chemin) et *Signal de klaxon*. Différence avec l'ancienne version : pas de son de klaxon (un message s'affiche), et les voitures en circulation ne sont pas solides.
 
-Ce que l'ancienne version three.js faisait et que la scène de l'Engine ne fait pas encore : journal des 12 découvertes, ouverture des sites des districts. L'ancienne version reste jouable sur `https://warlike-one.pages.dev/classic.html`.
+**Journal des découvertes** (recréé dans l'Engine) : les 12 découvertes sont des notes du journal d'aventure du joueur (touche **J**). Une note qui porte un **indice** (`hint`) apparaît avant d'être trouvée, sous la forme « À découvrir » avec son indice, et le journal affiche le compte « Découvertes · n / 12 ». Les notes sans indice des autres projets gardent leur comportement.
+
+**Portes des districts** (recréées dans l'Engine) : nouvelle instruction Blueprint **openLink** (« Proposer un lien web »). La porte ne peut pas ouvrir une page toute seule : elle propose le lien, le domaine est affiché, et le joueur l'ouvre lui-même par un clic ou la touche **O**, dans un nouvel onglet. Adresses `https` uniquement.
+
+Ce que l'ancienne version three.js faisait et que la scène de l'Engine ne fait pas : recoloration et pseudo des personnages, point de départ par district, son du klaxon, Monsieur Carlin qui suit le joueur, animation du concert, sauvegarde automatique des découvertes (ici : F5 / F9). L'ancienne version reste jouable sur `https://warlike-one.pages.dev/classic.html`.
 
 ## Éditer le jeu depuis l’Engine
 
@@ -48,7 +52,6 @@ Les **WarLike Originals** (habitat martien, entrepôt, station radar, tours de g
 ## Différences avec la version Web de WARLIKE ONE
 
 - Le blaster est équipé dès le départ (`weaponSystem` du joueur) : la caisse valide l’étape mais aucune instruction Blueprint ne permet encore d’activer le combat à la volée.
-- Les entrées de district affichent l’adresse du site : une Sequence ne peut pas ouvrir de page web.
 - Pas d’écran de choix du personnage : le joueur utilise le modèle d’Elias Mavoko, modifiable dans l’Inspector.
 - Les barrières sont opaques (pas d’opacité de matériau dans le format de scène).
 

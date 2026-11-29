@@ -17,6 +17,21 @@ const addVar=(key,value=1)=>({type:'addVariable',key,value});
 const eq=(key,value=1)=>({type:'variable',key,operator:'==',value});
 const gte=(key,value)=>({type:'variable',key,operator:'>=',value});
 const say=value=>({type:'message',value});
+// Journal des découvertes : chaque découverte allume sa note (clé oneD_<id>) dans le journal (touche J).
+const found=id=>({type:'setVariable',key:'oneD_'+id,value:1});
+export const DISCOVERIES=[
+ ['tuto-crate','Caisse d’atterrissage','Quelqu’un a laissé une carte de la ville à l’intérieur.','Une caisse oubliée sur la piste d’arrivée.'],
+ ['tuto-note','Note de Nalia','« Ne pas confondre guérison et certitude. » Signé N.K.','Un papier traîne près des cibles.'],
+ ['tuto-board','Plan de WARLIKE ONE','Le plan complet de la ville, six districts autour de la place.','Caché près de la trousse de soin.'],
+ ['frag-0','Fragment du Nexus','Un éclat du cœur de la ville.','Derrière la plus haute tour.'],
+ ['frag-1','Fragment du moteur','Un rouage encore tiède.','Dans l’ombre d’ENGINE, côté mur.'],
+ ['frag-2','Fragment du jardin','Un éclat couvert de mousse.','Parmi les arbres du sud.'],
+ ['frag-3','Fragment martien','Un éclat couleur de rouille.','Près de l’habitat de Mars.'],
+ ['frag-4','Fragment de l’entrepôt','Un éclat rangé entre deux palettes.','Derrière l’entrepôt industriel.'],
+ ['crate-business','Caisse de ravitaillement','Elle contenait un badge de négociant.','Les caisses de BUSINESS ne sont pas toutes vides.'],
+ ['concert-studio','Concert de SEVEN','La huitième voix a résonné dans tout le district STUDIO.','Une scène attend à côté de STUDIO.'],
+ ['fountain-lore','Hologramme des sagas','La fontaine centrale cite les sagas WarLike.','La fontaine centrale raconte des histoires.'],
+ ['pug','Monsieur Carlin','Il t’a salué. On ne sait pas d’où il vient.','Quelqu’un se promène sur la place.']];
 const goal=(key,value,total=1)=>({type:'setObjective',key,value,total});
 const done=key=>({type:'completeObjective',key});
 const emit=value=>({type:'emitSignal',value});
@@ -126,11 +141,11 @@ export function createWarlikeOneScene(mode='3d'){
   {conditions:[eq('oneBoss')],elseInstructions:[say('La porte est scellée tant que le gardien est debout.')]});
  // Découvertes de l'entraînement
  const tutoCrate=put('prop-crate','Caisse d’atterrissage',TUTX(6.6),TUTZ(-3),[1.2,1,1.2],{hierarchyGroup:G+' / Découvertes',adventureInteractable:{label:'Ouvrir la caisse',radius:140}});
- tutoCrate.sequence=interact([addVar('oneFound'),say('Découverte : Caisse d’atterrissage. Quelqu’un a laissé une carte de la ville à l’intérieur.')],{once:true});
+ tutoCrate.sequence=interact([addVar('oneFound'),found('tuto-crate'),say('Découverte : Caisse d’atterrissage. Quelqu’un a laissé une carte de la ville à l’intérieur.')],{once:true});
  const note=cube('Note de Nalia',TUTX(-7.4),TUTZ(-21),.5,.02,.65,'#f4ecd8',{collision3d:false,solid3d:false,hierarchyGroup:G+' / Découvertes',adventureInteractable:{label:'Lire la note',radius:130}});
- note.sequence=interact([addVar('oneFound'),say('Note froissée : « Ne pas confondre guérison et certitude. » Signé N.K.')],{once:true});
+ note.sequence=interact([addVar('oneFound'),found('tuto-note'),say('Note froissée : « Ne pas confondre guérison et certitude. » Signé N.K.')],{once:true});
  const board=put(Q+'collectible-board','Plan de WARLIKE ONE',TUTX(6.6),TUTZ(-54),[.8,.8,.8],{elevation3d:1,collision3d:false,solid3d:false,hierarchyGroup:G+' / Découvertes'});
- board.sequence=enter(70,[addVar('oneFound'),hide,say('Découverte : Plan de WARLIKE ONE.')]);
+ board.sequence=enter(70,[addVar('oneFound'),found('tuto-board'),hide,say('Découverte : Plan de WARLIKE ONE.')]);
 
  // ---------------- Hub (au nord) ----------------
  const H='Hub';
@@ -145,7 +160,7 @@ export function createWarlikeOneScene(mode='3d'){
  put('primitive-sphere','Hologramme WARLIKE',HUBX(0),HUBZ(0),[2,2,2],{elevation3d:2.4,color:'#ff44da',colorCustomized:true,materialRoughness:.1,materialMetallic:.7,collision3d:false,solid3d:false,hierarchyGroup:H+' / Place'});
  light('Lumière · place',HUBX(0),HUBZ(0),'#c9b8ff',5,1.8,26,H+' / Éclairage');
  const LORE=['« Ne pas confondre guérison et certitude. » — EXTINCTION 2091','« Ton ombre dépasse. » — La Promesse des Ombres','À l’aube du quarante-troisième jour, le pont de Sarne tenait encore. — La Dernière Ligne'];
- fountain.sequences=LORE.map((line,i)=>interact([say('Hologramme : '+line),set('oneLore',(i+1)%LORE.length)],{conditions:[eq('oneLore',i)]}));
+ fountain.sequences=LORE.map((line,i)=>interact([found('fountain-lore'),say('Hologramme : '+line),set('oneLore',(i+1)%LORE.length)],{conditions:[eq('oneLore',i)]}));
  for(const a of [22.5,67.5,112.5,157.5,202.5,247.5,292.5,337.5]){const r=a*Math.PI/180;put('prop-bench','Banc',HUBX(Math.cos(r)*7.4),HUBZ(Math.sin(r)*7.4),[2,.9,.6],{rotation:Math.round(90-a),hierarchyGroup:H+' / Place'})}
  // Districts : tour, bandeaux, porte et entrée
  for(const d of DISTRICTS){
@@ -158,7 +173,8 @@ export function createWarlikeOneScene(mode='3d'){
   light('Lumière · '+d.name,HUBX(entrance(d).x),HUBZ(entrance(d).z),d.color,4,1.4,12,g);
   const e=entrance(d),pad=put('primitive-cylinder','Entrée · '+d.name,HUBX(e.x),HUBZ(e.z),[3,.1,3],{color:d.color,colorCustomized:true,collision3d:false,solid3d:false,hierarchyGroup:g,
    adventureInteractable:{label:'Entrer · '+d.name,radius:170},tags:['warlike-one-entrance']});
-  pad.sequence=interact([addVar('oneVisited_'+d.id),say(d.name+' · application WarLike en ligne : '+d.site+' — dans le jeu WARLIKE ONE, cette porte ouvre le site.')],{once:true});
+  // La porte propose le site du district : le joueur l'ouvre lui-même (clic ou touche O).
+  pad.sequence=interact([addVar('oneVisited_'+d.id),say(d.name+' · application WarLike en ligne.'),{type:'openLink',value:d.site,label:d.name}]);
  }
  // Objets WarLike devant les districts (modèles du kit cyberpunk et du kit blaster)
  const D=id=>DISTRICTS.find(d=>d.id===id),beside=(d,side)=>{const e=entrance(d),o=d.x===0?{x:0,z:1}:{x:-Math.sign(d.x),z:0},s={x:o.z,z:-o.x};return [HUBX(e.x-o.x*.2+s.x*side),HUBZ(e.z-o.z*.2+s.z*side)]};
@@ -201,21 +217,21 @@ export function createWarlikeOneScene(mode='3d'){
    rotation:d.x===0?0:(d.x<0?90:-90),tags:['warlike-one-persona'],adventureInteractable:{label:'Parler à '+name,radius:130},
    sequence:interact([say(name+' · '+d.name+' : « Bienvenue dans WARLIKE ONE. »')])})});}
  const pug=put(C+'pug','Monsieur Carlin',HUBX(-6),HUBZ(10),[.8,1.6,.5],{hierarchyGroup:H+' / Personnages',collision3d:true,solid3d:false,tags:['warlike-one-secret'],adventureInteractable:{label:'Saluer Monsieur Carlin',radius:130}});
- pug.sequence=interact([addVar('oneFound'),say('Monsieur Carlin te salue. On ne sait pas d’où il vient.')],{once:true});
+ pug.sequence=interact([addVar('oneFound'),found('pug'),say('Monsieur Carlin te salue. On ne sait pas d’où il vient.')],{once:true});
  // Découvertes du hub
- for(const [name,x,z] of FRAGMENTS){const f=put(Q+'collectible-gear',name,HUBX(x),HUBZ(z),[.8,.8,.8],{elevation3d:1,collision3d:false,solid3d:false,hierarchyGroup:H+' / Découvertes',tags:['warlike-one-fragment']});
-  f.sequence=enter(80,[addVar('oneFound'),{type:'addObjectiveProgress',key:'one:explore',value:1},hide,say('Découverte : '+name+'.')])}
+ for(const [index,[name,x,z]] of FRAGMENTS.entries()){const f=put(Q+'collectible-gear',name,HUBX(x),HUBZ(z),[.8,.8,.8],{elevation3d:1,collision3d:false,solid3d:false,hierarchyGroup:H+' / Découvertes',tags:['warlike-one-fragment']});
+  f.sequence=enter(80,[addVar('oneFound'),found('frag-'+index),{type:'addObjectiveProgress',key:'one:explore',value:1},hide,say('Découverte : '+name+'.')])}
  const stage=put('primitive-cylinder','Scène · concert SEVEN',HUBX(17),HUBZ(-25.6),[3.8,.3,3.8],{color:'#2a1030',colorCustomized:true,collision3d:false,solid3d:false,hierarchyGroup:H+' / Découvertes',adventureInteractable:{label:'Lancer le concert',radius:150}});
- stage.sequence=interact([addVar('oneFound'),say('♪ WarLike SEVEN monte sur scène : la huitième voix résonne dans tout le district STUDIO.')],{once:true});
+ stage.sequence=interact([addVar('oneFound'),found('concert-studio'),say('♪ WarLike SEVEN monte sur scène : la huitième voix résonne dans tout le district STUDIO.')],{once:true});
  const supply=put('prop-crate','Caisse · BUSINESS',HUBX(18.8),HUBZ(25.2),[1.1,1.1,1.1],{hierarchyGroup:H+' / Découvertes',adventureInteractable:{label:'Ouvrir la caisse',radius:140}});
- supply.sequence=interact([addVar('oneFound'),say('Découverte : la caisse contenait un badge de négociant.')],{once:true});
+ supply.sequence=interact([addVar('oneFound'),found('crate-business'),say('Découverte : la caisse contenait un badge de négociant.')],{once:true});
 
  // ---------------- Lancement ----------------
  player.sequence={enabled:true,event:'start',once:true,instructions:[
   set('oneMoved',0),set('oneWeapon',0),set('oneTargets',0),set('oneKills',0),set('oneBoss',0),set('oneHub',0),set('oneFound',0),set('oneLore',0),
   goal('one:move','Avance jusqu’à la balise'),
   say('WARLIKE ONE · Entraînement. ZQSD / WASD pour avancer, souris pour regarder, Espace pour sauter, clic ou F pour tirer, E pour interagir.')]};
- player.adventure={title:'WARLIKE ONE',combatEnabled:true,items:[],notes:[],
+ player.adventure={title:'WARLIKE ONE',combatEnabled:true,items:[],notes:DISCOVERIES.map(([id,title,text,hint])=>({key:'oneD_'+id,title,text,hint})),
   demo:{id:'warlikeone',title:'WARLIKE ONE · scène 3D native',
    description:'L’entraînement de WARLIKE ONE puis le hub de l’écosystème : six districts, les personnages WarLike et des découvertes cachées.',
    features:['Scène éditable','Caméra TPS','Combat','Blueprint','IA ennemie','Hub et découvertes'],

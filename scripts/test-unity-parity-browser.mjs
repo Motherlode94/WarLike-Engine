@@ -106,9 +106,16 @@ try{
   const inspector=await page.locator('#inspectorPanel').innerText();
   assert.match(inspector,/Aim Constraint/,'Inspector shows the Aim Constraint');
   if(mode==='2d')for(const name of ['Area Effector 2D','Distance Joint 2D','Spring Joint 2D'])assert.ok(inspector.includes(name),'Inspector shows '+name);
+  // --- Lot 3: activeInHierarchy. The inactive parent switches its children off in Play only.
+  await page.evaluate(async({parentId,childId})=>{const {state,notify}=await import('/js/core/state.js'),{record}=await import('/js/core/history.js');state.entities.find(o=>o.id===parentId).enabled=false;delete state.entities.find(o=>o.id===childId).enabled;record('Inactive parent');notify()},{parentId,childId:made[1]});
+  await page.waitForTimeout(250);
+  assert.ok(await page.locator('#hierarchyPanel #objects .is-inactive').count()>=3,'the whole branch is greyed');
   const authored=await entities();
   await page.locator('#play').click();await page.waitForFunction(async()=>(await import('/js/core/state.js')).state.playing);
   await page.waitForTimeout(1200);
+  const live=await entities();
+  for(const id of made){const child=live.find(o=>o.id===id);assert.equal(child.enabled,false,'child #'+id+' is inactive in Play');assert.equal(child._inactiveByParent,true)}
+  done.activeInHierarchy=true;
   await page.locator('#play').click();await page.waitForFunction(async()=>!(await import('/js/core/state.js')).state.playing);
   assert.deepEqual(await entities(),authored,'Stop restores the authored scene');done.playStop=true;
   // --- WL-COMPAT-001: original objects untouched, save / reload keeps everything.

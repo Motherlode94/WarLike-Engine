@@ -43,7 +43,7 @@ export function resetGame(){motion.cameraFollow=true;motion.cameraInitialized=fa
 const center=e=>({x:e.x+e.w/2,y:e.y+e.h/2});
 const overlaps=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
 const playerEntity=()=>lanActor(state.entities,findPlayerActor(state.entities,{mode:'2d',isCharacter:o=>o.type==='prefab'&&getAsset(o.assetId)?.category==='Characters'}));
-const enemy=o=>!o._modeEliminated&&healthOf(o)>0&&(o.ai?.enabled||o.type==='prefab'&&getAsset(o.assetId)?.category==='Monsters'&&o.behavior&&o.behavior!=='none')&&isHostileTo(o,playerEntity(),playerEntity());
+const enemy=o=>o.enabled!==false&&!o._modeEliminated&&healthOf(o)>0&&(o.ai?.enabled||o.type==='prefab'&&getAsset(o.assetId)?.category==='Monsters'&&o.behavior&&o.behavior!=='none')&&isHostileTo(o,playerEntity(),playerEntity());
 const solid=solidCollider2d;
 function flash(x,y,color,count=8){emitFx('electric',{x,y,z:0},{mode:'2d',color,count:Math.min(count,12),lifetime:.3,scale:.7});for(let i=0;i<count;i++){const a=Math.PI*2*i/count+Math.random()*.5,s=30+Math.random()*75;game.particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.25+Math.random()*.4,color})}}
 function move(e,dx,dy){const oldX=e.x;e.x+=dx;if(state.entities.some(o=>o!==e&&solid(o)&&overlaps(e,o)))e.x=oldX;const oldY=e.y;e.y+=dy;if(state.entities.some(o=>o!==e&&solid(o)&&overlaps(e,o)))e.y=oldY}

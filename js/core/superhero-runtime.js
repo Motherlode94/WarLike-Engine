@@ -19,7 +19,7 @@ export function ensureHeroState(o){const cfg=o.superhero||defaultSuperhero();o.h
 export const heroRuntime={bolts:[],pressed:new Set(),message:'',messageTime:0,networks:new Map(),casts:0};
 export function resetHeroRuntime(){heroRuntime.bolts.length=0;heroRuntime.pressed.clear();heroRuntime.message='';heroRuntime.messageTime=0;heroRuntime.networks=new Map();heroRuntime.casts=0;heroRuntime.currentPlayer=null;heroRuntime.sceneId=null;resetFxRuntime()}
 const notify=message=>{heroRuntime.message=String(message).slice(0,180);heroRuntime.messageTime=2.4};
-const enemy=(o,source)=>o!==source&&o.sequenceEnabled!==false&&!o._sequenceDestroyed&&!o._modeEliminated&&healthOf(o)>0&&(o.ai?.enabled||o.tags?.includes('enemy'))&&isHostileTo(o,source,source);
+const enemy=(o,source)=>o!==source&&o.enabled!==false&&o.sequenceEnabled!==false&&!o._sequenceDestroyed&&!o._modeEliminated&&healthOf(o)>0&&(o.ai?.enabled||o.tags?.includes('enemy'))&&isHostileTo(o,source,source);
 const damageable=(o,source)=>enemy(o,source)||o.simulationNode?.enabled&&o.simulationNode.kind==='destructible'&&n(o.simulationNode.health,100)>0;
 function hit(source,target,amount,ctx){
  if(!target||sameFaction(source,target))return false;const before=healthOf(target);

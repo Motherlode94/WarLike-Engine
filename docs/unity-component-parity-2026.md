@@ -73,12 +73,22 @@ Validation exécutée : `npm test` (2075 tests après rebase sur main), `npm run
 
 Limites réelles :
 
-- L'état actif n'est **pas hérité** par les enfants (pas d'`activeInHierarchy`) : désactiver un parent ne désactive pas ses enfants. En 3D, un objet inactif disparaît de la vue Scène comme dans Unity (il reste sélectionnable dans la Hierarchy) ; en 2D il reste dessiné hors Play. La prise en compte du drapeau par chaque système (Rapier 3D, IA, véhicules) n'a pas été auditée un par un dans ce lot.
+- Un objet inactif reste dessiné dans la vue Scène hors Play, en 2D comme en 3D (Unity le masque) ; il n'est retiré qu'en Play. *(Une version précédente de cette note affirmait à tort qu'il disparaissait en 3D.)*
+- L'héritage par les enfants est traité dans le lot 3 ci-dessous.
 - **Quad** : face unique sans épaisseur, visible des deux côtés (pas de culling) ; pas de Mesh Collider. **Image** : pas de sprite source ni de Raw Image.
 - **Event System** non ajouté : l'overlay UI de WarLike route déjà les événements sans ce composant ; l'ajouter aurait créé un composant sans runtime.
 - Non validé : Firefox / Edge, export ZIP avec ces primitives.
 
 Validation : `tests/unity-parity-lot2.test.mjs`, `npm test`, `npm run typecheck`, et `npm run test:parity:browser` étendu (création par les menus réels, rendu WebGL sans erreur, raccourci, Inspector, Play/Stop, sauvegarde et réouverture sur anciens et nouveaux projets 2D et 3D).
+
+### Lot 3 (même jour) : `activeInHierarchy`
+
+- **`js/core/active-hierarchy.js`** : en Play et dans le jeu exporté, les descendants d'un GameObject inactif sont désactivés par le même drapeau `enabled` que tous les systèmes testent déjà, avec le marqueur d'exécution `_inactiveByParent`. Réactiver le parent rend exactement les enfants qu'il avait coupés ; un enfant inactif par lui-même le reste. Synchronisé au démarrage de Play puis à chaque frame (retour immédiat s'il n'y a aucun objet inactif).
+- **Scripts** : `gameObject.activeSelf` rend l'état propre de l'objet, `gameObject.activeInHierarchy` l'état effectif ; `SetActive` modifie l'état propre (WarScript et JavaScript).
+- **Editor** : toute la branche sous un objet inactif est grisée dans la Hierarchy. Les données d'édition ne sont jamais modifiées par l'héritage (aucun champ ajouté à la sauvegarde).
+- **Audit** : deux boucles ignoraient le drapeau et sont corrigées, les ennemis du gameplay 2D historique (`gameplay.js`) et les cibles Hero Forge (`superhero-runtime.js`).
+
+Limites réelles : l'audit a porté sur les boucles de jeu principales, pas sur les 40 modules de genre (vie, entreprise, modes de jeu…) ; en LAN les marqueurs `_…` ne sont pas transmis, l'invité recalcule l'héritage à partir de l'état reçu ; pas de callbacks `OnEnable` / `OnDisable` déclenchés par l'héritage.
 
 ## Rotations et regards
 

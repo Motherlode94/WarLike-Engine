@@ -1,3 +1,4 @@
+import {syncActiveHierarchy} from './active-hierarchy.js';
 import {startProfiler,stopProfiler} from './runtime-profiler.js';
 import {cleanupPlay} from './play-cleanup.js';
 import {state,notify} from './state.js';
@@ -60,6 +61,8 @@ export function togglePlay(){
   // Play uses cloned entities. Blueprint compilation and scripts never touch
   // the authored objects or their legacy component fields.
   state.entities=JSON.parse(backup);
+  // Before the first simulated frame: children of inactive objects start inactive.
+  syncActiveHierarchy(state.entities);
   for(const o of state.entities)for(const {sequence} of sequenceEntries(o))if(sequence.enabled!==false&&sequence.graph)applyGraph(sequence);
   state.playing=true;
   // Scene ownership is explicit: Play never invents a temporary character.

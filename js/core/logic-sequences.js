@@ -1,3 +1,4 @@
+import {syncActiveHierarchy} from './active-hierarchy.js';
 import {callAi,configureAi} from './ai-authoring.js';
 import {inputActionPressed} from './input-actions.js';
 import {combatAttack,combatReload,defaultCombat,claimCombatActor} from './combat-runtime.js';
@@ -380,6 +381,8 @@ export function updateSequences(dt,ctx){
  }
  const running=gameIsRunning();dt=running?Math.min(.1,Math.max(0,number(dt))):0;rt.time+=dt;
  for(const signal of tickGameSession(dt))emitSequenceSignal(signal);
+ // activeInHierarchy: children of an inactive GameObject are inactive too.
+ if(ctx?.playing)syncActiveHierarchy(ctx.entities);
  // Unity standard components (Constraints, Constant Force, Playable Director)
  // run before triggers so Timeline signals are observed in the same frame.
  updateStandardComponents(dt,ctx,{emitSignal:emitSequenceSignal,vehicleOf:player=>{const car=currentVehicle3d(ctx.entities||[])||currentVehicle();return car&&player?._hiddenInVehicle?car:null}});

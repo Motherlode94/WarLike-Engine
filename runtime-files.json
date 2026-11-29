@@ -8814,6 +8814,7 @@
     "js/assets/survival-sprites-2d.js",
     "js/assets/thumbnail-atlas.js",
     "js/assets/unity-obj-export.js",
+    "js/core/active-hierarchy.js",
     "js/core/adventure-campaign.js",
     "js/core/adventure-runtime.js",
     "js/core/adventure-scene.js",

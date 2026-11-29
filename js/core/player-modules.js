@@ -21,6 +21,7 @@ export const playerModules=[
   "js/assets/real-models-3d.js",
   "js/assets/survival-sprites-2d.js",
   "js/assets/thumbnail-atlas.js",
+  "js/core/active-hierarchy.js",
   "js/core/adventure-runtime.js",
   "js/core/ai-authoring.js",
   "js/core/ai-perception.js",

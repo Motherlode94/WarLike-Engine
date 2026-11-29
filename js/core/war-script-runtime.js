@@ -1,3 +1,4 @@
+import {activeSelf,setActiveSelf} from './active-hierarchy.js';
 import {callAi} from './ai-authoring.js';
 import {callCombatScript} from './combat-runtime.js';
 import {inputActionDefaults,inputActionPressed} from './input-actions.js';
@@ -50,8 +51,8 @@ export function createScriptApi(entity,ctx,clock,component){
   if(name==='transform.position')return position();if(name.startsWith('transform.position.'))return position()[name.at(-1)];
   if(name.startsWith('transform.rotation.'))return Number(entity[{x:'rotationX3d',y:three?'rotation':'rotationY3d',z:three?'rotationZ3d':'rotation'}[name.at(-1)]]||0);
   if(name==='enabled')return component?.enabled!==false;if(name==='isActiveAndEnabled')return component?.enabled!==false&&entity.enabled!==false;
-  if(name==='gameObject.activeSelf')return entity.enabled!==false;
-  if(name==='gameObject.name')return String(entity.name||'');if(name==='gameObject.active')return entity.enabled!==false;
+  if(name==='gameObject.activeSelf')return activeSelf(entity);if(name==='gameObject.activeInHierarchy')return entity.enabled!==false;
+  if(name==='gameObject.name')return String(entity.name||'');if(name==='gameObject.active')return activeSelf(entity);
   if(name==='health')return Number(entity.stats?.health??entity.hp??100);
   if(name==='light.intensity')return Number(entity.lightIntensity??1);if(name==='light.enabled')return entity.lightEnabled!==false;
   if(name==='controller.isGrounded')return (three?entity.grounded3d:entity.grounded2d)===true;
@@ -67,7 +68,7 @@ export function createScriptApi(entity,ctx,clock,component){
   if(name.startsWith('transform.position.')){const p=position();p[name.at(-1)]=numeric(value);write('transform.position',p);return}
   if(name.startsWith('transform.rotation.')){entity[{x:'rotationX3d',y:three?'rotation':'rotationY3d',z:three?'rotationZ3d':'rotation'}[name.at(-1)]]=numeric(value);return}
   if(name==='enabled'){warScriptValue('bool',value);if(!component)throw Error('Composant de script absent.');component.enabled=value;return}
-  if(name==='gameObject.active'||name==='gameObject.activeSelf'){warScriptValue('bool',value);entity.enabled=value;return}
+  if(name==='gameObject.active'||name==='gameObject.activeSelf'){warScriptValue('bool',value);setActiveSelf(entity,value);return}
   if(name==='health'){const hp=bounded(value,0,Number(entity.stats?.maxHealth??100));entity.hp=hp;if(entity.stats)entity.stats.health=hp;return}
   if(name==='light.intensity'){entity.lightIntensity=bounded(value,0,50);return}
   if(name==='light.enabled'){warScriptValue('bool',value);entity.lightEnabled=value;return}

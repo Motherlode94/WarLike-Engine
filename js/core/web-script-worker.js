@@ -38,7 +38,7 @@ export function scriptWorkerMain(){
   b.Combat=Object.fromEntries(['Set','AimAt','Melee','Fire','Cast','Reload'].map(method=>[method,(...args)=>command(entry,'call','Combat.'+method,args)]));
   b.Combat.Get=key=>{const p=e.combatScriptProfiles?.[e.combatScriptMode]||e.combat||{},s=e.combatState||{},values={ammo:s.ammo??p.initialAmmo??12,reserve:s.reserve??p.initialReserve??48,mana:s.mana??p.initialMana??100,cooldown:s.cooldown??0,reloadRemaining:s.reloadRemaining??0,lastDamage:s.lastDamage??0,lastHitId:s.lastHitId??0,accepted:s.lastAccepted===true?1:0};if(!Object.hasOwn(values,key))throw Error('Combat.Get : état inconnu.');return values[key]};
   b.Animator=Object.fromEntries(['Play','SetFloat','SetInteger','SetBool','SetTrigger','ResetTrigger'].map(method=>[method,(...args)=>command(entry,'call','Animator.'+method,args)]));
-  b.gameObject={get name(){return String(e.name||'')},get activeSelf(){return e.enabled!==false},SetActive:value=>{e.enabled=value;command(entry,'call','gameObject.SetActive',[value])}};
+  b.gameObject={get name(){return String(e.name||'')},get activeSelf(){return e.enabled!==false||e._inactiveByParent===true},get activeInHierarchy(){return e.enabled!==false},SetActive:value=>{e.enabled=value;command(entry,'call','gameObject.SetActive',[value])}};
   b.transform={get position(){return position()},set position(value){writePosition(value)},Translate:b.Move,Rotate:b.Rotate};
   entry.binding=b;
  }

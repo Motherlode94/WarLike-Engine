@@ -9015,6 +9015,7 @@
     "js/core/open-world-systems.js",
     "js/core/p5-certification-scene.js",
     "js/core/paranormal-sanity.js",
+    "js/core/paranormal-spirit.js",
     "js/core/pathfinding.js",
     "js/core/physics-2d-unity.js",
     "js/core/physics-2d.js",

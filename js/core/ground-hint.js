@@ -1,0 +1,22 @@
+// Aide de l'Inspector : un objet soumis à la gravité sans rien de solide sous lui tombe dans le vide
+// dès Play. On le signale avant le lancement (avertissement, Play n'est pas bloqué).
+const M=64;
+const overlap=(a0,a1,b0,b1)=>a0<b1&&b0<a1;
+function falls3d(o){return !!(o.rigidbody3d&&o.rigidbody3d.enabled!==false&&o.rigidbody3d.kinematic!==true&&Number(o.rigidbody3d.gravity??15)>0)||!!(o.controller3d&&o.controller3d.enabled!==false)||o.playable3d===true}
+function falls2d(o){const rb=o.rigidbody2d;return !!(rb&&rb.enabled!==false&&rb.bodyType!=='kinematic'&&rb.bodyType!=='static'&&Number(rb.gravity??980)*Number(rb.gravityScale??1)>0)}
+function solid3d(o){return o.collision3d!==false&&o.collider3d?.enabled!==false&&!o.collider3d?.isTrigger&&!(o.rigidbody3d&&o.rigidbody3d.enabled!==false&&o.rigidbody3d.kinematic!==true)}
+function solid2d(o){return !!o.collider2d&&o.collider2d.enabled!==false&&!o.collider2d.isTrigger&&!(o.rigidbody2d&&o.rigidbody2d.enabled!==false&&o.rigidbody2d.bodyType==='dynamic')}
+export function groundHint(owner,entities,mode){
+  if(!owner||owner.visible===false)return null;
+  if(mode==='3d'){
+    if(!falls3d(owner))return null;
+    if(entities.some(o=>/terrain|gaia/i.test(String(o.type))||o.terrain3d||o.gaiaTerrain))return null;
+    const bottom=Number(owner.elevation3d)||0,x0=owner.x,x1=owner.x+(owner.w||M),z0=owner.y,z1=owner.y+(owner.depth3d||owner.h||M);
+    const support=entities.some(o=>o!==owner&&o.visible!==false&&solid3d(o)&&overlap(x0,x1,o.x,o.x+(o.w||M))&&overlap(z0,z1,o.y,o.y+(o.depth3d||o.h||M))&&(Number(o.elevation3d)||0)+(o.h||M)/M<=bottom+.05);
+    return support?null:'Rien de solide sous cet objet : avec la gravité, il tombera dans le vide au lancement de Play. Ajoute un sol (cube, plateforme ou terrain) en dessous.';
+  }
+  if(!falls2d(owner))return null;
+  const bottom=owner.y+(owner.h||M),x0=owner.x,x1=owner.x+(owner.w||M);
+  const support=entities.some(o=>o!==owner&&o.visible!==false&&solid2d(o)&&overlap(x0,x1,o.x,o.x+(o.w||M))&&o.y>=bottom-4);
+  return support?null:'Rien de solide sous cet objet : avec la gravité, il tombera hors de l’écran au lancement de Play. Ajoute un sol ou une plateforme avec un Collider 2D en dessous.';
+}

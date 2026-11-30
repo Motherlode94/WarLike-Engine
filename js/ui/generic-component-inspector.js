@@ -3,7 +3,7 @@ import {inspectCombat,inspectCombatDefense,defaultCombat} from '../core/combat-r
 import {defaultInputActions,inspectInputActions,inputActionDefaults} from '../core/input-actions.js';
 // Fallback Inspector for registered data-driven Web components without a
 // dedicated editor. Never replace a custom inspector and never mutate in Play.
-import {componentChoices,resetObjectComponent,removeObjectComponent,componentRemovalBlockers} from '../core/component-definitions.js';
+import {componentChoices,resetObjectComponent,removeObjectComponent,componentRemovalBlockers,validateEditorProperty} from '../core/component-definitions.js';
 import {commonInspectorFields,inspectValue,setInspectorValue,inspectorNumber} from '../core/inspector-model.js';
 import {state,notify} from '../core/state.js';
 import {record} from '../core/history.js';
@@ -46,6 +46,26 @@ const dedicated=new Set([
  'adventure','adventureInteractable','survival','survivalNode','survivalWorld',
  'superhero','rpgProgression','fxEmitter','simulationNode','tacticalUnit'
 ]);
+// Extension components declare a typed schema in their manifest. The fallback
+// Inspector honours it (enum choices, number limits, colour format) so an edit
+// can never store a value the manifest itself would reject. Stored values that
+// already break the schema are displayed and kept untouched (WL-COMPAT-001).
+export function extensionPropertyMeta(definition,path){
+ if(!definition?.extension||!Array.isArray(path)||path.length!==1)return null;
+ const properties=definition.properties;
+ if(!properties||typeof properties!=='object'||!Object.hasOwn(properties,path[0]))return null;
+ const meta=properties[path[0]];
+ return meta&&typeof meta==='object'&&typeof meta.type==='string'?meta:null;
+}
+export function validateExtensionEdit(definition,path,value){
+ const meta=extensionPropertyMeta(definition,path);
+ return meta?validateEditorProperty(meta,value):value;
+}
+export function extensionNumberHint(meta){
+ if(meta?.type!=='number')return '';
+ const min=Number.isFinite(meta.min),max=Number.isFinite(meta.max);
+ return min&&max?'Entre '+meta.min+' et '+meta.max:min?'Minimum '+meta.min:max?'Maximum '+meta.max:'';
+}
 const text=(tag,value,cls='')=>{const e=document.createElement(tag);e.textContent=value;if(cls)e.className=cls;return e};
 export function genericComponentDefinitions(entity,mode,rendered=[]){
  const present=new Set(rendered);
@@ -76,7 +96,9 @@ export function renderGenericComponents(root,entity){
    const row=document.createElement('div');row.className='property-row';
    const name=text('label',definition.fieldLabels?.[path.join('.')]||(definition.id==='inputActions'?inputLabels[path[0]]:null)||path.join(' · '));
    const fieldOptions=definition.fieldOptions?.[path.join('.')];
-   const choices=definition.fieldChoices?.[path.join('.')];
+   const meta=extensionPropertyMeta(definition,path);
+   const enumOptions=meta?.type==='enum'&&Array.isArray(meta.options)?meta.options.filter(option=>typeof option===typeof value):null;
+   const choices=definition.fieldChoices?.[path.join('.')]||(enumOptions?.length?(enumOptions.includes(value)?enumOptions:[...enumOptions,value]):null);
    const cameraMode=Array.isArray(fieldOptions)||['sceneCamera3d','camera2d'].includes(definition.id)&&path.length===1&&path[0]==='mode';
    const reference=objectReferenceKeys.includes(path.at(-1))&&typeof value==='number';
    const input=document.createElement(cameraMode||choices||reference?'select':'input');
@@ -90,14 +112,16 @@ export function renderGenericComponents(root,entity){
     for(const [kind,label] of modes){
      const option=document.createElement('option');option.value=kind;option.textContent=label;input.append(option);
     }
-   }else if(choices){for(const choice of choices){const option=document.createElement('option');option.value=choice;option.textContent=choice;input.append(option)}}else input.type=typeof value==='boolean'?'checkbox':typeof value==='string'&&/^#[0-9a-f]{6}$/i.test(value)?'color':'text';
+   }else if(choices){for(const choice of choices){const option=document.createElement('option');option.value=String(choice);option.textContent=enumOptions&&!enumOptions.includes(choice)?choice+' · valeur hors schéma':String(choice);input.append(option)}}else input.type=typeof value==='boolean'?'checkbox':typeof value==='string'&&/^#[0-9a-f]{6}$/i.test(value)?'color':'text';
    if(!cameraMode&&typeof value==='number')input.inputMode='decimal';
    if(typeof value==='boolean')input.checked=value;else input.value=String(value);
+   const hint=extensionNumberHint(meta);if(hint)input.title=hint;
    input.setAttribute('aria-label',name.textContent);input.disabled=state.playing;if(definition.id==='inputActions')input.setAttribute('aria-label',inputLabels[path[0]]||path.join(' · '));
    input.onchange=()=>{
     try{
-     const next=typeof value==='boolean'?input.checked:
+     let next=typeof value==='boolean'?input.checked:
        typeof value==='number'?inspectorNumber(input.value):input.value;
+     if(meta)next=validateExtensionEdit(definition,path,next);
      if(definition.id==='combat'){const candidate=structuredClone(entity.combat);setInspectorValue([candidate],path,next);const errors=inspectCombat(candidate);if(errors.length)throw Error(errors.join(' '));}
      if(definition.id==='combatDefense'){const candidate=structuredClone(entity.combatDefense);setInspectorValue([candidate],path,next);const errors=inspectCombatDefense(candidate);if(errors.length)throw Error(errors.join(' '));}
      if(missing&&typeof next===typeof value)entity[definition.id][path[0]]=next;

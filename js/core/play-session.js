@@ -1,4 +1,5 @@
 import {syncActiveHierarchy} from './active-hierarchy.js';
+import {lighting} from './lighting.js';
 import {startProfiler,stopProfiler} from './runtime-profiler.js';
 import {cleanupPlay} from './play-cleanup.js';
 import {state,notify,replaceEntities} from './state.js';
@@ -27,6 +28,8 @@ function restoreEditorAfterPlay(){
  }
  state.nextId=state.playNextId??state.nextId;
  if(state.playCameraBackup)state.camera=structuredClone(state.playCameraBackup);
+ // The hour of the scene too: the day/night cycle or a Blueprint may have moved it during the game.
+ if(Number.isFinite(state.playHourBackup))lighting.hour=state.playHourBackup;state.playHourBackup=null;
  state.playCameraBackup=null;state.playBackup=null;state.playNextId=null;
  state.playSelectedBackup=null;state.playProjectBackup=null;
  state.playing=false;state.keys.clear();state.keyPresses?.clear();
@@ -56,7 +59,7 @@ export function togglePlay(){
  const backup=JSON.stringify(state.entities),nextId=state.nextId;
  const selectedBackup=JSON.stringify(state.selected),projectBackup=JSON.stringify(gameProject);
  state.playBackup=backup;state.playSelectedBackup=selectedBackup;state.playProjectBackup=projectBackup;
- state.playCameraBackup=structuredClone(state.camera);state.playNextId=nextId;state.keyPresses?.clear();
+ state.playCameraBackup=structuredClone(state.camera);state.playHourBackup=lighting.hour;state.playNextId=nextId;state.keyPresses?.clear();
  try{
   // Play uses cloned entities. Blueprint compilation and scripts never touch
   // the authored objects or their legacy component fields.

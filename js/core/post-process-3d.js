@@ -1,6 +1,9 @@
 // WarLike 3D post-processing stack (WebGL1), after Unity URP Volume overrides:
 // Bloom (Threshold, Intensity, Scatter, Tint), Color Adjustments (Post Exposure,
-// Contrast, Saturation), Vignette (Intensity, Smoothness) and FXAA anti-aliasing.
+// Contrast, Color Filter, Hue Shift, Saturation), White Balance (Temperature, Tint),
+// Vignette (Color, Intensity, Smoothness), Chromatic Aberration, Film Grain and FXAA.
+// The graphics level gives the base settings; Volume components of the scene
+// (volume.js) override them for the camera.
 // It runs once per frame on the finished 3D image: the frame is copied from the
 // canvas, bright areas are extracted and blurred at reduced resolution, then the
 // composite pass writes the graded image back. Tonemapping itself stays in the
@@ -17,7 +20,7 @@ void main(){vec3 c=texture2D(uSource,vUv).rgb*.2270270270;
 c+=texture2D(uSource,vUv+uDirection*1.3846153846).rgb*.3162162162;c+=texture2D(uSource,vUv-uDirection*1.3846153846).rgb*.3162162162;
 c+=texture2D(uSource,vUv+uDirection*3.2307692308).rgb*.0702702703;c+=texture2D(uSource,vUv-uDirection*3.2307692308).rgb*.0702702703;gl_FragColor=vec4(c,1.);}`;
 const COMPOSITE=`precision mediump float;varying vec2 vUv;uniform sampler2D uScene,uBloomA,uBloomB;uniform vec2 uTexel;uniform bool uFxaa;
-uniform float uBloomIntensity,uScatter,uPostExposure,uContrast,uSaturation,uVignette,uVignetteSmooth;uniform vec3 uTint;
+uniform float uBloomIntensity,uScatter,uPostExposure,uContrast,uSaturation,uVignette,uVignetteSmooth,uChroma,uGrain,uGrainResponse,uSeed;uniform vec3 uTint,uVignetteColor;uniform bool uGrade;uniform mat3 uColorMatrix;
 float luma(vec3 c){return dot(c,vec3(.299,.587,.114));}
 // FXAA 3.11 console-style (Lottes): edge detection on luma, blend along the edge.
 vec3 fxaa(vec2 uv){vec3 rgbNW=texture2D(uScene,uv+vec2(-1.,-1.)*uTexel).rgb,rgbNE=texture2D(uScene,uv+vec2(1.,-1.)*uTexel).rgb,rgbSW=texture2D(uScene,uv+vec2(-1.,1.)*uTexel).rgb,rgbSE=texture2D(uScene,uv+vec2(1.,1.)*uTexel).rgb,rgbM=texture2D(uScene,uv).rgb;
@@ -25,18 +28,50 @@ float lNW=luma(rgbNW),lNE=luma(rgbNE),lSW=luma(rgbSW),lSE=luma(rgbSE),lM=luma(rg
 vec2 dir=vec2(-((lNW+lNE)-(lSW+lSE)),(lNW+lSW)-(lNE+lSE));float reduce=max((lNW+lNE+lSW+lSE)*.03125,1./128.);float rcp=1./(min(abs(dir.x),abs(dir.y))+reduce);dir=clamp(dir*rcp,-8.,8.)*uTexel;
 vec3 a=.5*(texture2D(uScene,uv+dir*(1./3.-.5)).rgb+texture2D(uScene,uv+dir*(2./3.-.5)).rgb);vec3 b=a*.5+.25*(texture2D(uScene,uv-dir*.5).rgb+texture2D(uScene,uv+dir*.5).rgb);float lB=luma(b);return (lB<lMin||lB>lMax)?a:b;}
 void main(){vec3 c=uFxaa?fxaa(vUv):texture2D(uScene,vUv).rgb;
+// Chromatic Aberration: red and blue slide apart from the centre outwards.
+if(uChroma>0.){vec2 shift=(vUv-.5)*uChroma*.03;c.r=texture2D(uScene,vUv+shift).r;c.b=texture2D(uScene,vUv-shift).b;}
 // Display-referred stack: linearise, add bloom, grade, back to sRGB-ish gamma.
 vec3 lin=pow(c,vec3(2.2));vec3 bloom=mix(texture2D(uBloomA,vUv).rgb,texture2D(uBloomB,vUv).rgb,uScatter);lin+=pow(bloom,vec3(2.2))*uTint*uBloomIntensity;
 lin*=exp2(uPostExposure);
+// White Balance, Color Filter and Hue Shift, folded into one matrix on linear colour.
+if(uGrade)lin=max(uColorMatrix*lin,0.);
 vec3 graded=pow(max(lin,0.),vec3(1./2.2));graded=(graded-.5)*uContrast+.5;float l=luma(graded);graded=mix(vec3(l),graded,uSaturation);
-vec2 d=vUv-.5;float v=smoothstep(.8,.8-max(uVignetteSmooth,.01)*.8,length(d)*1.414);graded*=mix(1.,v,uVignette);
+vec2 d=vUv-.5;float v=smoothstep(.8,.8-max(uVignetteSmooth,.01)*.8,length(d)*1.414);graded*=mix(uVignetteColor,vec3(1.),mix(1.,v,uVignette));
+// Film Grain: per-pixel noise that changes every frame, stronger in the dark with Response.
+if(uGrain>0.){float noise=fract(sin(dot(gl_FragCoord.xy+uSeed,vec2(12.9898,78.233)))*43758.5453)-.5;graded+=noise*uGrain*.3*mix(1.,1.-luma(clamp(graded,0.,1.)),uGrainResponse);}
 gl_FragColor=vec4(clamp(graded,0.,1.),1.);}`;
 
-export const POST_DEFAULTS=Object.freeze({enabled:true,fxaa:true,bloom:true,bloomThreshold:.82,bloomIntensity:.55,bloomScatter:.6,bloomTint:[1,1,1],postExposure:0,contrast:1.04,saturation:1.06,vignette:.22,vignetteSmoothness:.45});
+export const POST_DEFAULTS=Object.freeze({enabled:true,fxaa:true,bloom:true,bloomThreshold:.82,bloomIntensity:.55,bloomScatter:.6,bloomTint:[1,1,1],postExposure:0,contrast:1.04,saturation:1.06,vignette:.22,vignetteSmoothness:.45,
+ // Added with the Volume component; neutral here, so the graphics levels look exactly as before.
+ colorFilter:[1,1,1],hueShift:0,temperature:0,tint:0,vignetteColor:[0,0,0],chromaticAberration:0,grain:0,grainResponse:.8});
 export function postSettings(value={}){
  const n=(v,d,lo,hi)=>Number.isFinite(Number(v))?Math.min(hi,Math.max(lo,Number(v))):d,d=POST_DEFAULTS;
  const tint=Array.isArray(value.bloomTint)&&value.bloomTint.length===3?value.bloomTint.map(x=>n(x,1,0,4)):[...d.bloomTint];
- return {enabled:value.enabled!==false,fxaa:value.fxaa!==false,bloom:value.bloom!==false,bloomThreshold:n(value.bloomThreshold,d.bloomThreshold,0,1),bloomIntensity:n(value.bloomIntensity,d.bloomIntensity,0,4),bloomScatter:n(value.bloomScatter,d.bloomScatter,0,1),bloomTint:tint,postExposure:n(value.postExposure,d.postExposure,-3,3),contrast:n(value.contrast,d.contrast,.5,1.5),saturation:n(value.saturation,d.saturation,0,2),vignette:n(value.vignette,d.vignette,0,1),vignetteSmoothness:n(value.vignetteSmoothness,d.vignetteSmoothness,.01,1)};
+ const triple=(v,fallback,hi)=>Array.isArray(v)&&v.length===3?v.map((x,i)=>n(x,fallback[i],0,hi)):[...fallback];
+ return {enabled:value.enabled!==false,fxaa:value.fxaa!==false,bloom:value.bloom!==false,bloomThreshold:n(value.bloomThreshold,d.bloomThreshold,0,1),bloomIntensity:n(value.bloomIntensity,d.bloomIntensity,0,4),bloomScatter:n(value.bloomScatter,d.bloomScatter,0,1),bloomTint:tint,postExposure:n(value.postExposure,d.postExposure,-5,5),contrast:n(value.contrast,d.contrast,0,2),saturation:n(value.saturation,d.saturation,0,2),vignette:n(value.vignette,d.vignette,0,1),vignetteSmoothness:n(value.vignetteSmoothness,d.vignetteSmoothness,.01,1),
+  colorFilter:triple(value.colorFilter,d.colorFilter,4),hueShift:n(value.hueShift,0,-180,180),temperature:n(value.temperature,0,-100,100),tint:n(value.tint,0,-100,100),vignetteColor:triple(value.vignetteColor,d.vignetteColor,1),chromaticAberration:n(value.chromaticAberration,0,0,1),grain:n(value.grain,0,0,1),grainResponse:n(value.grainResponse,d.grainResponse,0,1)};
+}
+// White Balance the way Unity does it: the white point moves along the daylight locus
+// (Temperature) and across it (Tint), and colours are rescaled in LMS cone space.
+const mul3=(a,b)=>a.map((row,i)=>b[0].map((_,j)=>row[0]*b[0][j]+row[1]*b[1][j]+row[2]*b[2][j]));
+const inverse3=m=>{const [a,b,c]=m[0],[d,e,f]=m[1],[g,h,i]=m[2],det=a*(e*i-f*h)-b*(d*i-f*g)+c*(d*h-e*g);return [[(e*i-f*h)/det,(c*h-b*i)/det,(b*f-c*e)/det],[(f*g-d*i)/det,(a*i-c*g)/det,(c*d-a*f)/det],[(d*h-e*g)/det,(b*g-a*h)/det,(a*e-b*d)/det]]};
+const CAT02=[[.7328,.4296,-.1624],[-.7036,1.6975,.0061],[.003,.0136,.9834]],RGB_TO_XYZ=[[.4124564,.3575761,.1804375],[.2126729,.7151522,.072175],[.0193339,.119192,.9503041]];
+const LIN_TO_LMS=mul3(CAT02,RGB_TO_XYZ),LMS_TO_LIN=inverse3(LIN_TO_LMS);
+const xyToLms=(x,y)=>{const X=x/y,Z=(1-x-y)/y;return CAT02.map(row=>row[0]*X+row[1]+row[2]*Z)};
+export function whiteBalanceGains(temperature=0,tint=0){
+ const t1=temperature/65,t2=tint/65,x=.31271-t1*(t1<0?.1:.05),y=2.87*x-3*x*x-.27509507+t2*.05,white=xyToLms(.31271,2.87*.31271-3*.31271*.31271-.27509507),target=xyToLms(x,y);
+ return white.map((v,i)=>v/target[i]);
+}
+// One matrix for linear RGB: White Balance, then Color Filter, then Hue Shift (a turn
+// around the grey axis). Returns null when nothing is asked, so the pass is skipped.
+export function postColorMatrix(settings){
+ const s=settings,filter=s.colorFilter||[1,1,1];
+ if(!s.temperature&&!s.tint&&!s.hueShift&&filter.every(v=>v===1))return null;
+ let m=[[1,0,0],[0,1,0],[0,0,1]];
+ if(s.temperature||s.tint){const gains=whiteBalanceGains(s.temperature,s.tint);m=mul3(LMS_TO_LIN,mul3([[gains[0],0,0],[0,gains[1],0],[0,0,gains[2]]],LIN_TO_LMS))}
+ m=mul3([[filter[0],0,0],[0,filter[1],0],[0,0,filter[2]]],m);
+ if(s.hueShift){const a=s.hueShift*Math.PI/180,c=Math.cos(a),k=(1-c)/3,q=Math.sin(a)/Math.sqrt(3);m=mul3([[c+k,k-q,k+q],[k+q,c+k,k-q],[k-q,k+q,c+k]],m)}
+ return m;
 }
 
 export function createPostStack3d(gl){
@@ -50,7 +85,7 @@ export function createPostStack3d(gl){
  // Bloom targets stay RGBA (the only colour format WebGL1 guarantees as renderable).
  const texture=(w,h,format)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,format,w,h,0,format,gl.UNSIGNED_BYTE,null);for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);return t;};
  const target=(name,w,h)=>{let t=targets.get(name);if(t&&t.w===w&&t.h===h)return t;if(t){gl.deleteTexture(t.tex);if(t.fb)gl.deleteFramebuffer(t.fb);}const tex=texture(w,h,name==='scene'?gl.RGB:gl.RGBA),fb=name==='scene'?null:gl.createFramebuffer();if(fb){gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex,0);}t={tex,fb,w,h};targets.set(name,t);return t;};
- let disabled=false;
+ let disabled=false,frame=0;
  function apply(settings,width,height){
   const s=postSettings(settings);if(!s.enabled||disabled||width<8||height<8)return false;
   // Save the GL state the main renderer relies on.
@@ -83,6 +118,8 @@ export function createPostStack3d(gl){
    gl.uniform2f(u.uTexel,1/width,1/height);gl.uniform1i(u.uFxaa,s.fxaa?1:0);
    gl.uniform1f(u.uBloomIntensity,bloomA?s.bloomIntensity:0);gl.uniform1f(u.uScatter,s.bloomScatter);gl.uniform3fv(u.uTint,s.bloomTint);
    gl.uniform1f(u.uPostExposure,s.postExposure);gl.uniform1f(u.uContrast,s.contrast);gl.uniform1f(u.uSaturation,s.saturation);gl.uniform1f(u.uVignette,s.vignette);gl.uniform1f(u.uVignetteSmooth,s.vignetteSmoothness);
+   const matrix=postColorMatrix(s);gl.uniform1i(u.uGrade,matrix?1:0);if(matrix)gl.uniformMatrix3fv(u.uColorMatrix,false,new Float32Array([matrix[0][0],matrix[1][0],matrix[2][0],matrix[0][1],matrix[1][1],matrix[2][1],matrix[0][2],matrix[1][2],matrix[2][2]]));
+   gl.uniform3fv(u.uVignetteColor,s.vignetteColor);gl.uniform1f(u.uChroma,s.chromaticAberration);gl.uniform1f(u.uGrain,s.grain);gl.uniform1f(u.uGrainResponse,s.grainResponse);gl.uniform1f(u.uSeed,(frame=(frame+1)%977)*7.13);
    draw(null,width,height);
    return true;
   }catch(error){disabled=true;console.warn('Post-processing 3D désactivé :',error.message);return false;}

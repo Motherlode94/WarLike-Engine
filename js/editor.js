@@ -28,6 +28,7 @@ import {initCinematicUi} from './runtime/ui/cinematic-ui.js';
 import {initCharacterSelectUi} from './runtime/ui/character-select-ui.js';
 import {initLinkOfferUi} from './runtime/ui/link-offer-ui.js';
 import {initRtsHudUi} from './runtime/ui/rts-hud-ui.js';
+import {initWeatherOverlay} from './runtime/ui/weather-overlay.js';
 import {initTimelineWindow} from './ui/timeline-window.js';
 import {initGameFlowUi} from './ui/game-flow-ui.js';
 import {initStudioPolish} from './ui/studio-polish.js';
@@ -51,7 +52,7 @@ import {initCSharpBridge} from './ui/csharp-runtime.js';
 import {initializeNative3d,nativeStatus} from './core/native-3d.js';
 import {initHub,hub,createProject,saveProject} from './core/project-hub.js';
 import {workspace} from './core/workspaces.js';
-import {lighting,periodAt} from './core/lighting.js';
+import {lighting,periodAt} from './core/lighting.js';import {syncSkyClock,setSceneHour} from './core/atmosphere.js';
 import {view3d} from './core/viewport-3d.js';
 import {updateAudioSources,stopSources} from './core/audio-sources.js';
 import {bindAudioControls} from './core/audio.js';
@@ -158,12 +159,12 @@ $('#newSpotLight').onclick=()=>addLight('spot');
 $('#newAudioSource').onclick=addAudioEmitter;
 installGameSoundsBrowser({record,addAudioEmitter});
 const hourInput=$('#sunHour'),clock=$('#sunClock'),cycle=$('#dayNightToggle'),speedInput=$('#dayNightSpeed'),period=$('#dayNightPeriod');
-const clockText=()=>{const h=((lighting.hour%24)+24)%24,hh=Math.floor(h),mm=Math.floor((h-hh)*60);clock.textContent=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');hourInput.value=String(h);cycle.checked=lighting.dayNight;speedInput.value=String(lighting.speed>0?lighting.speed:60);period.textContent=periodAt(h)};
-hourInput.addEventListener('input',()=>{lighting.hour=Number(hourInput.value)%24;clockText()});
+const clockText=()=>{if(!state.playing)syncSkyClock(state.entities,lighting,false);const h=((lighting.hour%24)+24)%24,hh=Math.floor(h),mm=Math.floor((h-hh)*60);clock.textContent=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');hourInput.value=String(h);cycle.checked=lighting.dayNight;speedInput.value=String(lighting.speed>0?lighting.speed:60);period.textContent=periodAt(h)};
+hourInput.addEventListener('input',()=>{setSceneHour(state.entities,lighting,Number(hourInput.value),state.playing);clockText()});
 hourInput.addEventListener('change',()=>record('Lighting: time of day'));
 cycle.addEventListener('change',()=>{lighting.dayNight=cycle.checked;if(lighting.dayNight&&lighting.speed<=0)lighting.speed=Number(speedInput.value)||60;record('Lighting: day night cycle');clockText()});
 speedInput.addEventListener('change',()=>{lighting.speed=Number(speedInput.value)||60;record('Lighting: day night speed');clockText()});
-document.querySelectorAll('[data-day-night-hour]').forEach(button=>button.addEventListener('click',()=>{lighting.hour=Number(button.dataset.dayNightHour);clockText();record('Lighting: preset '+periodAt())}));
+document.querySelectorAll('[data-day-night-hour]').forEach(button=>button.addEventListener('click',()=>{setSceneHour(state.entities,lighting,Number(button.dataset.dayNightHour),state.playing);clockText();record('Lighting: preset '+periodAt())}));
 document.addEventListener('warlike:change',clockText);
 setInterval(()=>{if(lighting.dayNight&&document.visibilityState==='visible'){const h=((lighting.hour%24)+24)%24,hh=Math.floor(h),mm=Math.floor((h-hh)*60);clock.textContent=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');hourInput.value=String(h);period.textContent=periodAt(h)}},500);
 clockText();
@@ -382,6 +383,8 @@ quickCreate?.addEventListener('click',event=>{
  const created=createSceneItem(kind,{openBlueprint:()=>document.getElementById('openBlueprint')?.click()});
  if(!created&&kind.startsWith('ui-'))window.alert('Crée ou sélectionne d’abord un Canvas.');
  else if(!created&&['cube','sphere','capsule','cylinder','cone','plane','quad','ramp'].includes(kind))window.alert('Active la vue 3D avant de créer cette primitive.');
+ else if(!created&&kind==='showcase-3d')window.alert('La vitrine 3D se crée dans un projet 3D (ou vue 3D active).');
+ else if(!created&&kind==='showcase-2d')window.alert('La vitrine 2D se crée dans un projet 2D (ou vue 2D active).');
  else if(!created&&kind.startsWith('fps-'))window.alert('L’extension FPS fonctionne en 3D : ouvre un projet 3D ou active la vue 3D.');
  else if(!created&&['camera-2d','player-2d','sprite-2d','platform-2d','trigger-2d','physics-2d'].includes(kind))window.alert('Active la vue 2D avant de créer cet objet.');
  if(created)quickCreate.open=false;
@@ -465,7 +468,7 @@ if(horrorPanel&&!document.getElementById('warlikeHorrorAudioSettings')){
 document.getElementById('play')?.addEventListener('click',()=>{unlockHorrorAudio()},{capture:true});
 
 
-initGameFlowUi();initCinematicUi();initCharacterSelectUi();initLinkOfferUi();initRtsHudUi();initTimelineWindow(document.getElementById('timelineDockContent'));
+initGameFlowUi();initCinematicUi();initCharacterSelectUi();initLinkOfferUi();initRtsHudUi();initWeatherOverlay();initTimelineWindow(document.getElementById('timelineDockContent'));
 initStudioPolish();
 // Bundled demo gallery retired: start in an editable clean scene.
 initAnnotationEditor();

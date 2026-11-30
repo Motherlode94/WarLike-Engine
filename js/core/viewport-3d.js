@@ -54,6 +54,9 @@ import {sequenceRuntime} from './logic-sequences.js';
 import {updateHorror,updateHorrorPerception,horror} from './horror-survival.js';
 import {renderQuality,viewportPixelSize,graphicsProfile3d,setSoftwareRenderer3d,isSoftwareRendererName} from './render-quality.js';
 import {createPostStack3d} from './post-process-3d.js';
+import {resolveVolumes} from './volume.js';
+import {atmosphereFrame,syncSkyClock,skyOwner} from './atmosphere.js';
+import {createSkyPass3d} from './sky-pass-3d.js';
 import {createControlGroups,assignGroup,recallGroup,FORMATIONS,createFog,applyFogOfWar} from './rts-command.js';
 import {updateFpsHud} from '../runtime/ui/fps-hud.js';
 import {currentSpread,tickWeapon,fireWeapon,startReload,hitZoneOf,weaponDamage} from './fps-weapons.js';
@@ -82,7 +85,7 @@ import {updateSequences,emitSequenceSignal,sequenceEntries} from './logic-sequen
 import {createGrabSession3d,discardGrabSession3d,tickGrab3d,releaseGrab3d} from './grab-physics-3d.js';
 import {get3dAsset} from '../assets/catalog-3d.js';
 import {workspace,switchWorkspace} from './workspaces.js';
-import {sunAt,visibleLights,updateLighting} from './lighting.js';
+import {sunAt,visibleLights,updateLighting,lighting} from './lighting.js';
 // WarLike 3D Beta: self-contained WebGL perspective scene editor.
 // Existing scene x/y become ground X/Z; object h is extrusion height. No remote dependencies.
 import {state,notify} from './state.js';
@@ -261,7 +264,7 @@ export const program3d=gl=>{
  varying vec4 vVertexColor;uniform bool uUnlit;uniform vec3 uEmissive;
  uniform vec4 uColor;uniform sampler2D uBaseColorTexture;uniform bool uUseTexture;uniform float uAlphaCutoff;varying vec2 vTexcoord;
  uniform vec3 uEye;
- uniform float uRoughness,uMetallic,uExposure,uFogDensity;uniform int uToneMapping;uniform bool uSoftShadows;
+ uniform float uRoughness,uMetallic,uExposure,uFogDensity,uFogBlend,uFogVolumeDensity,uFogStart,uFogEnd,uFogBase,uFogFalloff,uFogSun;uniform vec3 uFogColor;uniform int uToneMapping,uFogMode;uniform bool uSoftShadows;
  uniform vec3 uFlashPos,uFlashDir;
  uniform float uFlashPower;
  uniform vec3 uSunDir,uSunColor;
@@ -285,7 +288,8 @@ export const program3d=gl=>{
   float D=a2/(3.14159265*max(d*d,1e-14));
   float visibility=.5/max(NoL*sqrt(NoV*NoV*(1.-a2)+a2)+NoV*sqrt(NoL*NoL*(1.-a2)+a2),.000001);
   vec3 F0=mix(vec3(.04),base,metal);
-  vec3 F=F0+(vec3(1.)-F0)*pow(1.-VoH,5.);
+  // Clamped: a dot product a hair above 1 would hand pow() a negative base (undefined → NaN → black pixel).
+  vec3 F=F0+(vec3(1.)-F0)*pow(clamp(1.-VoH,0.,1.),5.);
   vec3 diffuse=(vec3(1.)-F)*(1.-metal)*base/3.14159265;
   return (diffuse+F*D*visibility)*NoL;
  }
@@ -346,7 +350,7 @@ export const program3d=gl=>{
  // environment-map IBL: sky/ground are sampled from the reflected eye ray.
  // Grazing Fresnel and roughness determine response; ambient AO applies to both.
  float NoV=max(dot(normal,viewDir),0.);
- vec3 indirectFresnel=F0+(vec3(1.)-F0)*pow(1.-NoV,5.);
+ vec3 indirectFresnel=F0+(vec3(1.)-F0)*pow(clamp(1.-NoV,0.,1.),5.);
  vec3 reflected=reflect(-viewDir,normal);
  vec3 reflectedSky=mix(groundLight,skyLight,clamp(reflected.y*.5+.5,0.,1.));
  float specularStrength=mix(.12,.45,1.-roughness);
@@ -388,16 +392,30 @@ export const program3d=gl=>{
   }
   direct+=directBRDF(baseColor.rgb,metallic,roughness,normal,viewDir,L)*uLightColor[i]*uLightPower[i]*decay*cone;
  }
- vec3 flashRay=vWorld-uFlashPos;
- float flashDist=length(flashRay);
- vec3 flashDirection=flashRay/max(flashDist,.001);
- float flashCone=smoothstep(.78,.94,dot(flashDirection,normalize(uFlashDir)));
- float flashFalloff=pow(max(0.,1.-flashDist/16.),2.);
- direct+=directBRDF(baseColor.rgb,metallic,roughness,normal,viewDir,-flashDirection)*vec3(1.,.92,.72)*uFlashPower*flashCone*flashFalloff;
+ // Flashlight (held at the eye): computed only when it is on.
+ if(uFlashPower>0.){
+  vec3 flashRay=vWorld-uFlashPos;
+  float flashDist=length(flashRay);
+  vec3 flashDirection=flashRay/max(flashDist,.001);
+  float flashCone=smoothstep(.78,.94,dot(flashDirection,normalize(uFlashDir)));
+  float flashFalloff=pow(max(0.,1.-flashDist/16.),2.);
+  direct+=directBRDF(baseColor.rgb,metallic,roughness,normal,viewDir,-flashDirection)*vec3(1.,.92,.72)*uFlashPower*flashCone*flashFalloff;
+ }
  vec3 emissive=uEmissive;if(uHasEmissiveMap)emissive*=pow(texture2D(uEmissiveMap,vMaterialUV1.zw).rgb,vec3(2.2));
  vec3 lit=(uUnlit?baseColor.rgb:indirect+direct)+emissive;
- float fog=1.-exp(-pow(max(0.,length(uEye-vWorld)-22.)*uFogDensity,2.));
- vec3 fogged=mix(lit,vec3(.24,.34,.43),clamp(fog,0.,.87));
+ float eyeDistance=length(uEye-vWorld);
+ float fog=1.-exp(-pow(max(0.,eyeDistance-22.)*uFogDensity,2.));
+ float fogAmount=clamp(fog,0.,.87);vec3 fogTint=vec3(.24,.34,.43);
+ // Fog of a Volume or of the weather (Unity's modes), laid over the haze above.
+ if(uFogBlend>0.){
+  float amount=uFogMode==1?clamp((eyeDistance-uFogStart)/max(uFogEnd-uFogStart,.001),0.,1.):uFogMode==2?1.-exp(-eyeDistance*uFogVolumeDensity):1.-exp(-pow(eyeDistance*uFogVolumeDensity,2.));
+  // Height falloff: the fog thins above its base; the ray's average density between the eye and the surface.
+  if(uFogFalloff>0.){float h0=max(uEye.y-uFogBase,0.),h1=max(vWorld.y-uFogBase,0.),span=(h1-h0)*uFogFalloff;amount*=abs(span)<.001?exp(-h0*uFogFalloff):(exp(-h0*uFogFalloff)-exp(-h1*uFogFalloff))/span;}
+  vec3 tint=uFogColor;
+  if(uFogSun>0.)tint=mix(tint,min(uSunColor,vec3(1.)),uFogSun*pow(max(dot((vWorld-uEye)/max(eyeDistance,.0001),normalize(uSunDir)),0.),8.));
+  fogAmount=mix(fogAmount,amount,uFogBlend);fogTint=mix(fogTint,tint,uFogBlend);
+ }
+ vec3 fogged=mix(lit,fogTint,fogAmount);
  vec3 exposed=fogged*uExposure;
  // ACES filmic (Narkowicz fit, the curve Unity/Unreal default to) or the legacy Reinhard curve.
  vec3 aces=exposed*.6;vec3 mapped=uToneMapping==1?clamp((aces*(2.51*aces+.03))/(aces*(2.43*aces+.59)+.14),0.,1.):exposed/(vec3(1.)+exposed);
@@ -514,7 +532,7 @@ export function init3d(canvas,host,buttons){
  let program;
  try{program=program3d(gl)}catch(err){renderFailure('Compilation shader : '+String(err.message||err));return {setEnabled:()=>false,focus:()=>{},syncToWorkspace:()=>renderFailure(view3d.error)}}
  const loc=n=>gl.getUniformLocation(program,n);
- const u={toneMapping:loc('uToneMapping'),softShadows:loc('uSoftShadows'),eye:loc('uEye'),right:loc('uRight'),up:loc('uUp'),forward:loc('uForward'),pos:loc('uPosition'),scale:loc('uScale'),rotation:loc('uRotation'),aspect:loc('uAspect'),projectionFactor:loc('uProjectionFactor'),nearClip:loc('uNearClip'),farClip:loc('uFarClip'),orthographic:loc('uOrthographic'),orthoSize:loc('uOrthoSize'),color:loc('uColor'),roughness:loc('uRoughness'),metallic:loc('uMetallic'),exposure:loc('uExposure'),fogDensity:loc('uFogDensity'),flashPos:loc('uFlashPos'),flashDir:loc('uFlashDir'),flashPower:loc('uFlashPower'),sunDir:loc('uSunDir'),sunColor:loc('uSunColor'),sunIntensity:loc('uSunIntensity'),ambient:loc('uAmbient'),lightCount:loc('uLightCount'),lightPos:loc('uLightPos[0]'),lightColor:loc('uLightColor[0]'),lightDir:loc('uLightDir[0]'),lightPower:loc('uLightPower[0]'),lightRange:loc('uLightRange[0]'),lightCone:loc('uLightCone[0]'),lightSpot:loc('uLightSpot[0]'),shadowPass:loc('uShadowPass'),shadowEnabled:loc('uShadowsEnabled'),shadowMap:loc('uShadowMap'),shadowTexel:loc('uShadowTexelSize'),shadowBias:loc('uShadowBias'),shadowEye:loc('uShadowEye'),shadowRight:loc('uShadowRight'),shadowUp:loc('uShadowUp'),shadowForward:loc('uShadowForward'),shadowExtent:loc('uShadowExtent'),shadowNear:loc('uShadowNear'),shadowFar:loc('uShadowFar'),environmentMaxLod:loc('uEnvironmentMaxLod'),environmentEnabled:loc('uEnvironmentEnabled'),environmentSharp:loc('uEnvironmentSharp'),environmentDiffuse:loc('uEnvironmentDiffuse'),probeCount:loc('uProbeCount'),probePositions:loc('uProbePositions[0]'),probeTints:loc('uProbeTints[0]'),probeRadius:loc('uProbeRadius[0]'),probeStrength:loc('uProbeStrength[0]')};
+ const u={fogColor:loc('uFogColor'),fogStart:loc('uFogStart'),fogEnd:loc('uFogEnd'),fogBlend:loc('uFogBlend'),fogVolumeDensity:loc('uFogVolumeDensity'),fogMode:loc('uFogMode'),fogBase:loc('uFogBase'),fogFalloff:loc('uFogFalloff'),fogSun:loc('uFogSun'),toneMapping:loc('uToneMapping'),softShadows:loc('uSoftShadows'),eye:loc('uEye'),right:loc('uRight'),up:loc('uUp'),forward:loc('uForward'),pos:loc('uPosition'),scale:loc('uScale'),rotation:loc('uRotation'),aspect:loc('uAspect'),projectionFactor:loc('uProjectionFactor'),nearClip:loc('uNearClip'),farClip:loc('uFarClip'),orthographic:loc('uOrthographic'),orthoSize:loc('uOrthoSize'),color:loc('uColor'),roughness:loc('uRoughness'),metallic:loc('uMetallic'),exposure:loc('uExposure'),fogDensity:loc('uFogDensity'),flashPos:loc('uFlashPos'),flashDir:loc('uFlashDir'),flashPower:loc('uFlashPower'),sunDir:loc('uSunDir'),sunColor:loc('uSunColor'),sunIntensity:loc('uSunIntensity'),ambient:loc('uAmbient'),lightCount:loc('uLightCount'),lightPos:loc('uLightPos[0]'),lightColor:loc('uLightColor[0]'),lightDir:loc('uLightDir[0]'),lightPower:loc('uLightPower[0]'),lightRange:loc('uLightRange[0]'),lightCone:loc('uLightCone[0]'),lightSpot:loc('uLightSpot[0]'),shadowPass:loc('uShadowPass'),shadowEnabled:loc('uShadowsEnabled'),shadowMap:loc('uShadowMap'),shadowTexel:loc('uShadowTexelSize'),shadowBias:loc('uShadowBias'),shadowEye:loc('uShadowEye'),shadowRight:loc('uShadowRight'),shadowUp:loc('uShadowUp'),shadowForward:loc('uShadowForward'),shadowExtent:loc('uShadowExtent'),shadowNear:loc('uShadowNear'),shadowFar:loc('uShadowFar'),environmentMaxLod:loc('uEnvironmentMaxLod'),environmentEnabled:loc('uEnvironmentEnabled'),environmentSharp:loc('uEnvironmentSharp'),environmentDiffuse:loc('uEnvironmentDiffuse'),probeCount:loc('uProbeCount'),probePositions:loc('uProbePositions[0]'),probeTints:loc('uProbeTints[0]'),probeRadius:loc('uProbeRadius[0]'),probeStrength:loc('uProbeStrength[0]')};
  let environmentIbl=null,lastIblSignature='',importedHdr=null;
  let hdrOperation=0;
  const announceHdri=(event,detail)=>globalThis.window?.dispatchEvent(new CustomEvent(event,{detail}));
@@ -569,6 +587,7 @@ export function init3d(canvas,host,buttons){
  try{const info=gl.getExtension('WEBGL_debug_renderer_info');setSoftwareRenderer3d(isSoftwareRendererName(info?gl.getParameter(info.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)));}catch{}
  try{shadowMap=createSunShadowMap3d(gl,{size:graphicsProfile3d().shadowSize});}catch{try{shadowMap=createSunShadowMap3d(gl,{size:1024});}catch{}}
  let postStack=null;try{postStack=createPostStack3d(gl);}catch(error){console.warn('Post-processing 3D indisponible :',error.message);}
+ let skyPass=null;try{skyPass=createSkyPass3d(gl);}catch(error){console.warn('Ciel 3D indisponible :',error.message);}
  const viewModelUniform=loc('uViewModel'),viewBasisUniform=loc('uViewBasis');
  const useAffineUniform=loc('uUseAffine'),affineMatrixUniform=loc('uAffineMatrix'),affineNormalUniform=loc('uAffineNormal');
  const aPos=gl.getAttribLocation(program,'aPosition'),aNormal=gl.getAttribLocation(program,'aNormal'),aTexcoord=gl.getAttribLocation(program,'aTexcoord');
@@ -1204,7 +1223,9 @@ document.addEventListener('warlike:company-focus',event=>{if(!state.playing||!co
    if(length){const cam=camera(),speed=clamp(view3d.radius*.7,2.5,40)*(editorKeys.has('ShiftLeft')||editorKeys.has('ShiftRight')?3:1)*dt/length,delta=V.add(V.add(V.mul(cam.right,right*speed),V.mul(cam.forward,forward*speed)),[0,up*speed,0]);view3d.target=V.add(view3d.target,delta);view3d.drag.eye=V.add(view3d.drag.eye,delta);view3d.drag.target=view3d.target.slice();if(!view3d.drag.moved){view3d.drag.moved=true;document.dispatchEvent(new Event('warlike:scene-navigation'))}}
   }
   const company=state.playing&&workspace.mode==='3d'?companyController(state.entities):null;if(company&&!gameplayInputBlocked()){view3d.target=moveCompanyCamera(view3d.target,view3d.yaw,gameplayKeys(state.keys),dt,company.company.bounds)}
-  updateLighting(dt,state.playing&&workspace.mode==='3d');
+  // A Sky carries the hour of its scene (it runs with the game logic); without one, the clock of the view.
+  if(workspace.mode==='3d'&&!state.playing)syncSkyClock(state.entities,lighting,false);
+  updateLighting(dt,state.playing&&workspace.mode==='3d'&&!skyOwner(state.entities));
   syncPlayCamera(state.playing&&workspace.mode==='3d');
   rtsCam=state.playing&&workspace.mode==='3d'&&!company&&!isFps()&&!playableActor(state.entities)&&!currentVehicle3d(state.entities)&&!activeSceneCamera(state.entities)?rtsCameraSettings(state.entities):null;
   view3d.rtsCamera=!!rtsCam;
@@ -1284,14 +1305,22 @@ document.addEventListener('warlike:company-focus',event=>{if(!state.playing||!co
   if(state.playing&&sequenceRuntime.messages.length){const latest=sequenceRuntime.messages.at(-1);buttons.status.textContent='3D PLAY • '+latest.text}else if(state.playing){buttons.status.textContent=companyController(state.entities)?'RTS · clic : escouade · clic droit : ordre · flèches : caméra':rtsCam?'RTS · clic : sélectionner · clic droit : ordre · flèches ou ZQSD : caméra · molette : zoom':'3D PLAY • Souris : regarder • Clic gauche : attaquer • Clic droit : viser • ZQSD/WASD : bouger'}else{buttons.status.textContent='SCÈNE 3D • Alt+gauche : orbite • Molette centrale : déplacer • Clic droit + ZQSD : naviguer • F : cadrer'}if(state.playing&&!companyController(state.entities)&&!rtsCam)buttons.status.textContent+=grabSession.heldId!=null?' · G déposer · T lancer':' · G saisir objet physique';
   if(state.playing)buttons.status.textContent+=companyController(state.entities)?' · Navigation A* et collisions internes':' · Physique : '+(physicsSession?'Rapier'+(physicsSession.skipped?.size?' · '+physicsSession.skipped.size+' collider(s) incompatible(s)':''):gameProject.physics3d==='builtin'?'interne':rapierStatus().error?(typeof WebAssembly==='undefined'?'interne (WebAssembly désactivé par le navigateur · Edge : mode Sécurité renforcée)':'interne (Rapier indisponible)'):'chargement Rapier');
   resize();const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
-  const solar=sunAt(undefined,state.entities);
+  // Sky and Weather components adjust the sun the scene already has (clouds dim it, lightning
+  // lights everything up); Volume components and the weather decide the fog and the post-processing.
+  // Without any of them, everything below is exactly what it was.
+  const atmosphere=atmosphereFrame(state.entities,sunAt(undefined,state.entities),lighting.hour,{playing:state.playing,manualSun:state.entities.some(o=>o?.lightType==='directional'&&o.lightDirectionMode==='transform'&&o.enabled!==false&&o.lightEnabled!==false)}),solar=atmosphere.solar;
+  const viewCamera=camera(),volumeFrame=resolveVolumes(state.entities,viewCamera.eye,{post:graphicsProfile3d().post,weatherFog:atmosphere.fog}),sceneFog=volumeFrame.fog;view3d.volumes=volumeFrame.count;
+  // The share of the sky taken by the fog; with a Sky component the sky pass does it per pixel.
+  const skyHaze=sceneFog.blend*sceneFog.sky,clearSolar=skyHaze>0&&!atmosphere.sky?{...solar,sky:solar.sky.map((v,i)=>v+(sceneFog.color[i]-v)*skyHaze)}:solar;
   // Unity camera output: Viewport Rect, Clear Flags, Background, Depth order.
   const cameraStack=state.playing?renderingCameras3d(state.entities):[];
   const liveOutput=cameraStack.find(c=>c.live)||null;
   const mainRect=liveOutput?viewportPixels3d(liveOutput.rect,canvas.width,canvas.height):{x:0,y:0,width:canvas.width,height:canvas.height};
   gl.disable(gl.SCISSOR_TEST);gl.depthMask(true);
   if(liveOutput&&!isFullViewport3d(liveOutput.rect)){gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)}
-  clearCameraAreaWith(gl,liveOutput,mainRect,mainRect,solar,true);if(!liveOutput||isFullViewport3d(liveOutput.rect))gl.disable(gl.SCISSOR_TEST);
+  clearCameraAreaWith(gl,liveOutput,mainRect,mainRect,clearSolar,true);
+  if(atmosphere.sky&&(liveOutput?.clearFlags||'skybox')==='skybox'&&viewCamera.projection!=='orthographic')skyPass?.draw(atmosphere.sky,viewCamera,mainRect.width/Math.max(1,mainRect.height),{color:sceneFog.color,amount:skyHaze,top:sceneFog.falloff>0?.9:.25});
+  if(!liveOutput||isFullViewport3d(liveOutput.rect))gl.disable(gl.SCISSOR_TEST);
   if(state.playing&&!activeSceneCamera(state.entities)&&!isFps()&&!companyController(state.entities)){const actor=currentVehicle3d(state.entities)||playableActor(state.entities),rig=cameraRigFor(actor,!!currentVehicle3d(state.entities)),desired=sceneCamera3d(view3d.target,view3d.yaw,view3d.pitch,view3d.radius);boomDistance=rig.collision?resolveCameraBoom(view3d.target,desired.eye,state.entities.filter(o=>o!==actor&&solidBody3d(o)).map(cameraObstacleForEntity),{previousDistance:boomDistance,dt:cameraFrame}).distance:view3d.radius}
   gl.useProgram(program);gl.uniform1i(u.shadowPass,0);gl.uniform1i(u.shadowEnabled,0);let cam=camera();view3d.lastCamera=cam;view3d.lastViewport={width:w,height:h};updateBattlefieldHud(state,{camera:cam,width:w,height:h,project:project3d});updateCompanyMarkers({camera:cam,width:w,height:h,project:project3d});
   gl.uniform3fv(u.flashPos,cam.eye);gl.uniform3fv(u.flashDir,cam.forward);
@@ -1300,6 +1329,7 @@ document.addEventListener('warlike:company-focus',event=>{if(!state.playing||!co
   setProjectionUniforms(gl,u,cam);
   gl.uniform3fv(u.sunDir,solar.direction);gl.uniform3fv(u.sunColor,solar.color);
   gl.uniform1f(u.exposure,renderQuality.exposure3d);gl.uniform1f(u.fogDensity,renderQuality.fog3d);
+  gl.uniform1f(u.fogBlend,sceneFog.blend);if(sceneFog.blend>0){gl.uniform1i(u.fogMode,sceneFog.mode);gl.uniform3fv(u.fogColor,sceneFog.color);gl.uniform1f(u.fogVolumeDensity,sceneFog.density);gl.uniform1f(u.fogStart,sceneFog.start);gl.uniform1f(u.fogEnd,sceneFog.end);gl.uniform1f(u.fogBase,sceneFog.base);gl.uniform1f(u.fogFalloff,sceneFog.falloff);gl.uniform1f(u.fogSun,sceneFog.sun)}
   {const level=graphicsProfile3d();gl.uniform1i(u.toneMapping,level.toneMapping);gl.uniform1i(u.softShadows,level.softShadows?1:0);}
   gl.uniform1f(u.sunIntensity,solar.intensity);gl.uniform1f(u.ambient,solar.ambient);
   if(environmentIbl){
@@ -1802,7 +1832,7 @@ document.addEventListener('warlike:company-focus',event=>{if(!state.playing||!co
    gl.uniform1f(u.aspect,w/h);setProjectionUniforms(gl,u,cam);gl.uniform3fv(u.flashPos,cam.eye);gl.uniform3fv(u.flashDir,cam.forward);
   }else if(liveOutput&&!isFullViewport3d(liveOutput.rect)){gl.disable(gl.SCISSOR_TEST);gl.viewport(0,0,canvas.width,canvas.height)}
   // Post-processing (Unity URP-style Volume stack) on the finished frame of every camera.
-  postStack?.apply(graphicsProfile3d().post,canvas.width,canvas.height);
+  postStack?.apply(volumeFrame.post,canvas.width,canvas.height);
   // Render the selected Main Camera through the SAME WebGL material pipeline.
   // This is a 320x180 offscreen pass: no duplicate renderer, no editor layout change.
   // Throttled so large authored scenes remain responsive.

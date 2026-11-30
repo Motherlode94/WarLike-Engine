@@ -40,7 +40,7 @@ const unityCategories=Object.freeze({
  Navigation:['ai','navigationAgent','tacticalUnit','rtsResource','rtsHarvester','rtsDepot','rtsProduction','rtsHeadquarters','rtsCommander','rtsMinimap','rtsCamera','rtsBuildable','rtsBuilder','rtsConstruction','rtsTech','data-FollowActor','data-TacticalSquad','navMeshObstacle','navMeshSurface','navMeshLink','vehiclePursuit'],
  'Physics 2D':['collider2d','rigidbody2d','joint2d','effector2d','constantForce2d','edgeCollider2d','polygonCollider2d','platformEffector2d','surfaceEffector2d','pointEffector2d','buoyancyEffector2d','areaEffector2d','distanceJoint2d','springJoint2d','fixedJoint2d','hingeJoint2d','sliderJoint2d','targetJoint2d','frictionJoint2d','relativeJoint2d','wheelJoint2d'],
  Physics:['collider3d','rigidbody3d','joint3d','grab3d','constantForce','springJoint3d','characterJoint3d','configurableJoint3d','data-Rigidbody'],
- Rendering:['light','sceneCamera3d','camera2d','pixelPerfectCamera2d','environmentProbe3d','spriteRenderer2d','sortingGroup','spriteMask','lodGroup','billboard','meshShadows'],
+ Rendering:['light','sceneCamera3d','camera2d','pixelPerfectCamera2d','environmentProbe3d','spriteRenderer2d','sortingGroup','spriteMask','lodGroup','billboard','meshShadows','volume','sky','weather'],
  Miscellaneous:['windZone'],
  Video:['videoPlayer'],
  Vehicles:['data-VehicleController','vehicleController','groundVehiclePhysics','aircraftPhysics','aircraftSystems','aircraftLandingGear'],

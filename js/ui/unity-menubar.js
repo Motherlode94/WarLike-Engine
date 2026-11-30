@@ -330,6 +330,7 @@ function menuSpec(){
     createItem('Text Mesh','text-mesh','2d'),
     sep,createItem('Tilemap','tilemap-2d','2d')
    ]),
+   sub('Vitrines jouables',[createItem('Vitrine 3D · Vallée (ciel, météo, brume, camp, personnage)','showcase-3d','3d'),createItem('Vitrine 2D · Plateforme (héros, pièces, pluie, lanternes)','showcase-2d','2d')]),
    sub('RTS',[
     createItem('Kit de départ RTS (jouable)','rts-kit'),sep,
     createItem('Quartier général','rts-hq'),createItem('Caserne (production)','rts-barracks'),createItem('Dépôt','rts-depot'),createItem('Gisement de ressource','rts-resource'),
@@ -360,6 +361,8 @@ function menuSpec(){
     componentObject('Audio Reverb Zone','audioReverbZone','Audio Reverb Zone')
    ]),
    sub('Video',[componentObject('Video Player','videoPlayer','Video Player')]),
+   sub('Volume',[createItem('Global Volume','global-volume'),createItem('Box Volume','box-volume')]),
+   sub('Environnement',[createItem('Ciel · soleil, lune, étoiles','sky'),createItem('Météo','weather')]),
    sub('UI',[
     createItem('Canvas','canvas'),
     sep,

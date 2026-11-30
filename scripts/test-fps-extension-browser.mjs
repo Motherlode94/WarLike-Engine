@@ -14,6 +14,9 @@ import {createServer} from 'node:http';
 import {readFile,stat} from 'node:fs/promises';
 import path from 'node:path';
 import {chromium} from 'playwright';
+// Waits for a condition read inside the page. page.waitForFunction does not await an async
+// predicate (a pending promise counts as true at once): poll with evaluate instead.
+const untilPage=async(page,predicate,arg,{timeout=30000}={})=>{const end=Date.now()+timeout;for(;;){if(await page.evaluate(predicate,arg))return;if(Date.now()>end)throw Error('Attente dépassée : '+String(predicate).slice(0,160));await page.waitForTimeout(50)}};
 const root=path.resolve(import.meta.dirname,'..');
 const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.css':'text/css','.wasm':'application/wasm','.png':'image/png','.svg':'image/svg+xml','.glb':'model/gltf-binary','.jpg':'image/jpeg','.webp':'image/webp'};
 const server=createServer(async(req,res)=>{try{let file=path.join(root,decodeURIComponent(new URL(req.url,'http://local').pathname));if(!file.startsWith(root)){res.writeHead(403).end();return}if((await stat(file)).isDirectory())file=path.join(file,'index.html');res.setHeader('Content-Type',mime[path.extname(file)]||'application/octet-stream');res.end(await readFile(file))}catch{res.writeHead(404).end()}});
@@ -36,7 +39,7 @@ try{
  });
  assert.equal(kit.objects,19);assert.deepEqual(kit.models,['Modèle · Assaillant','Modèle · Tireur']);
  const authored=await page.evaluate(async()=>JSON.stringify((await import('/js/core/state.js')).state.entities));
- await page.locator('#play').click();await page.waitForFunction(async()=>(await import('/js/core/state.js')).state.playing);
+ await page.locator('#play').click();await untilPage(page,async()=>(await import('/js/core/state.js')).state.playing);
  const snap=()=>page.evaluate(async()=>{
   const {state}=await import('/js/core/state.js'),{sequenceRuntime}=await import('/js/core/logic-sequences.js'),{gameSession}=await import('/js/core/game-session.js'),fps=await import('/js/core/fps-extension.js');
   const g=sequenceRuntime.globals,player=state.entities.find(o=>o.playable3d),hud=document.querySelector('.warlike-fps-hud'),view=hud?.querySelector('.fps-viewmodel'),loadout=fps.fpsLoadoutOf(player);
@@ -95,7 +98,7 @@ try{
  await finish();view=await until('the game is won',v=>v.phase==='won');assert.equal(view.kills,16,'3 + 5 + 8 enemies');assert.equal(view.scriptErrors,0);
  report.checks.push('three waves (3, 5 with 1 shooter, 8 with 2), victory after 16 kills');
  // --- Stop: the authored scene comes back, strictly.
- await page.locator('#play').click();await page.waitForFunction(async()=>!(await import('/js/core/state.js')).state.playing);
+ await page.locator('#play').click();await untilPage(page,async()=>!(await import('/js/core/state.js')).state.playing);
  assert.equal(await page.evaluate(async()=>JSON.stringify((await import('/js/core/state.js')).state.entities)),authored,'Stop restores the authored scene');
  assert.equal(await page.evaluate(()=>document.querySelector('.warlike-fps-hud')?.hidden),true,'HUD hidden outside Play');
  report.checks.push('Stop restores the authored scene');

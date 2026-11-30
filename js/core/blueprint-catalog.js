@@ -15,6 +15,7 @@ const groups={
  'Véhicule · Cinématique':['enterVehicle','exitVehicle'],
  'Vidéo':['playVideo','pauseVideo','stopVideo'],
  'Particules':['playParticles','stopParticles','emitParticles'],
+ 'Rendu':['volumeWeight','weatherSet','timeSet'],
  'RTS · Économie':['rtsTrain','rtsCancelTrain','rtsAddResource','rtsResearch','rtsBuild'],
  'FPS · Armes et vagues':['fpsGiveAmmo','fpsGiveWeapon','fpsSwitchWeapon','fpsReload','fpsGiveGrenades','fpsStartWaves'],
  'Débogage':['debugLog'],
@@ -32,7 +33,7 @@ export const instructionLabels={
  lookAtObject:'Regarder un objet · Look At',rotateBy:'Tourner de… · Rotate',translateBy:'Déplacer en local · Translate',toggleVisibility:'Basculer la visibilité',toggleActive:'Basculer actif / inactif',
  addForce:'Ajouter une force · Add Force',setVelocity:'Définir la vélocité · Change Velocity',debugLog:'Journal de débogage · Debug Log',waitRandom:'Attendre un délai aléatoire',
  fpsGiveGrenades:'FPS · Donner des grenades',fpsGiveAmmo:'FPS · Donner des munitions',fpsGiveWeapon:'FPS · Donner une arme',fpsSwitchWeapon:'FPS · Prendre en main l’arme n°',fpsReload:'FPS · Recharger',fpsStartWaves:'FPS · Lancer les vagues d’ennemis',
- rtsTrain:'RTS · Produire des unités (nombre)',rtsCancelTrain:'RTS · Annuler la production',rtsAddResource:'RTS · Ajouter une ressource à l’équipe de la cible',rtsResearch:'RTS · Rechercher une technologie (équipe de la cible)',rtsBuild:'RTS · Construire un bâtiment (la cible est le bâtisseur)',playParticles:'Particle System · Play',stopParticles:'Particle System · Stop',emitParticles:'Particle System · Emit (nombre)',playVideo:'Vidéo · Lire',pauseVideo:'Vidéo · Pause',stopVideo:'Vidéo · Arrêter',restartSequence:'Redémarrer les instructions',stopSequence:'Arrêter les instructions',playDirector:'Timeline · Lire',skipDirector:'Timeline · Passer la cinématique',enterVehicle:'Mettre le joueur au volant',exitVehicle:'Faire descendre le joueur du véhicule',pauseDirector:'Timeline · Pause',stopDirector:'Timeline · Arrêter',
+ rtsTrain:'RTS · Produire des unités (nombre)',rtsCancelTrain:'RTS · Annuler la production',rtsAddResource:'RTS · Ajouter une ressource à l’équipe de la cible',rtsResearch:'RTS · Rechercher une technologie (équipe de la cible)',rtsBuild:'RTS · Construire un bâtiment (la cible est le bâtisseur)',volumeWeight:'Volume · Weight (fondu du rendu)',weatherSet:'Weather · Changer le temps',timeSet:'Ciel · Régler l’heure du jour',playParticles:'Particle System · Play',stopParticles:'Particle System · Stop',emitParticles:'Particle System · Emit (nombre)',playVideo:'Vidéo · Lire',pauseVideo:'Vidéo · Pause',stopVideo:'Vidéo · Arrêter',restartSequence:'Redémarrer les instructions',stopSequence:'Arrêter les instructions',playDirector:'Timeline · Lire',skipDirector:'Timeline · Passer la cinématique',enterVehicle:'Mettre le joueur au volant',exitVehicle:'Faire descendre le joueur du véhicule',pauseDirector:'Timeline · Pause',stopDirector:'Timeline · Arrêter',
  combatMelee:'Combat · Attaquer en mêlée',combatFire:'Combat · Tirer avec une arme',combatCast:'Combat · Lancer un sort',combatReload:'Combat · Recharger le chargeur',
  callFunction:'Appeler une fonction',returnFunction:'Retourner de la fonction',
  consumeQuestItem:'Consommer un objet de quête partagé',repairSurvivalTool:'Réparer un outil de survie',survivalInteract:'Récolter une ressource de survie',craftSurvivalItem:'Fabriquer un objet de survie',consumeSurvivalItem:'Utiliser une provision ou un campement',
@@ -67,6 +68,9 @@ export function actionFields(type){
  if(type==='translateBy')return [{key:'x',label:'Vers la droite (local)',type:'number',default:0},{key:'y',label:'Vers l’avant (local)',type:'number',default:32}];
  if(['toggleVisibility','toggleActive','restartSequence','stopSequence','pauseDirector','stopDirector','playVideo','pauseVideo','stopVideo','playParticles','stopParticles'].includes(type))return [];
  if(type==='emitParticles')return [{key:'value',label:'Nombre de particules',type:'number',default:10}];
+ if(type==='weatherSet')return [{key:'key',label:'Temps',type:'select',choices:['clear','cloudy','rain','storm','snow','fog'],default:'rain'},{key:'value',label:'Intensité (0–1)',type:'number',default:.6},{key:'duration',label:'Transition (s, −1 = celle du composant)',type:'number',default:-1}];
+ if(type==='timeSet')return [{key:'value',label:'Heure (0–24)',type:'number',default:12}];
+ if(type==='volumeWeight')return [{key:'value',label:'Weight visé (0–1)',type:'number',default:1},{key:'duration',label:'Durée du fondu (s, 0 = tout de suite)',type:'number',default:1}];
  if(type==='fpsGiveAmmo')return [{key:'value',label:'Balles ajoutées à la réserve · 0 = deux chargeurs',type:'number',default:0}];
  if(type==='fpsGiveWeapon')return [{key:'key',label:'Arme',type:'select',choices:fpsWeaponChoices,default:'shotgun'}];
  if(type==='fpsGiveGrenades')return [{key:'value',label:'Nombre de grenades',type:'number',default:1}];

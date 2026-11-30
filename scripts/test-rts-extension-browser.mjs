@@ -16,6 +16,9 @@ import {readFile,writeFile,mkdir,mkdtemp,stat} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {chromium} from 'playwright';
+// Waits for a condition read inside the page. page.waitForFunction does not await an async
+// predicate (a pending promise counts as true at once): poll with evaluate instead.
+const until=async(page,predicate,arg,{timeout=30000}={})=>{const end=Date.now()+timeout;for(;;){if(await page.evaluate(predicate,arg))return;if(Date.now()>end)throw Error('Attente dépassée : '+String(predicate).slice(0,160));await page.waitForTimeout(50)}};
 const root=path.resolve(import.meta.dirname,'..');
 const modes=process.argv.slice(2).filter(a=>['2d','3d'].includes(a)),places=process.argv.slice(2).filter(a=>['editor','export'].includes(a));
 const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.css':'text/css','.wasm':'application/wasm','.png':'image/png','.svg':'image/svg+xml','.glb':'model/gltf-binary','.jpg':'image/jpeg','.webp':'image/webp'};
@@ -145,7 +148,7 @@ try{
    const viewBefore=await page.evaluate(async()=>{const {state}=await import('/js/core/state.js'),{view3d}=await import('/js/core/viewport-3d.js');return JSON.stringify({camera:state.camera,target:view3d.target,radius:view3d.radius,yaw:view3d.yaw,pitch:view3d.pitch})});
    await page.locator('#play').click();
    checks=await playChecks(page,mode,where);
-   await page.locator('#play').click();await page.waitForFunction(async()=>!(await import('/js/core/state.js')).state.playing);await page.waitForTimeout(600);
+   await page.locator('#play').click();await until(page,async()=>!(await import('/js/core/state.js')).state.playing);await page.waitForTimeout(600);
    assert.equal(await page.evaluate(async()=>JSON.stringify((await import('/js/core/state.js')).state.entities)),authored,mode+': Stop restores the authored scene');
    assert.equal(await page.evaluate(async()=>{const {state}=await import('/js/core/state.js'),{view3d}=await import('/js/core/viewport-3d.js');return JSON.stringify({camera:state.camera,target:view3d.target,radius:view3d.radius,yaw:view3d.yaw,pitch:view3d.pitch})}),viewBefore,mode+': Stop restores the editor view');
    assert.equal(await page.evaluate(()=>document.getElementById('rtsHud').hidden),true);checks.push('Stop restores the scene and the editor view');

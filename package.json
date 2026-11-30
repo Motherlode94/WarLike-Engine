@@ -21,6 +21,8 @@
     "test:3d:browser": "node scripts/test-complete-3d-browser.mjs",
     "test:fps:browser": "node scripts/test-fps-extension-browser.mjs",
     "test:rts:browser": "node scripts/test-rts-extension-browser.mjs",
+    "test:volume:browser": "node scripts/test-volume-browser.mjs",
+    "test:showcase:browser": "node scripts/test-showcase-browser.mjs",
     "test:parity:browser": "node scripts/test-unity-parity-browser.mjs",
     "bench:physics": "node scripts/physics-stress-report.mjs"
   },

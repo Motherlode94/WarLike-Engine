@@ -289,3 +289,12 @@ Vérification :
 
 Le test « Stop restaure la scène » avait échoué une fois sur `-0` au lieu de `0`. Cause établie et reproduite dans Chrome : le calcul de hiérarchie 3D écrivait des zéros négatifs dans les objets enfants (rotation et cases de matrice). Stop relit la scène depuis sa copie de sécurité, où le signe d'un zéro n'existe pas, puis l'image suivante de l'éditeur réécrivait `-0` : une comparaison stricte faite entre les deux voyait une différence, sans que rien ne change à l'écran. La hiérarchie n'écrit plus que des zéros positifs (`js/core/scene-graph-v2.js`), ce qui rend la scène identique avant Play, juste après Stop et à l'image suivante. Test : `tests/hierarchy-signed-zero.test.mjs` (échoue sur l'ancien code). Aucun format ne change ; une valeur `-0` déjà en mémoire vaut `0` une fois enregistrée.
 
+
+## Lot 10 — Volume, Fog, Sky, Weather, en 2D et en 3D (30 novembre 2026)
+
+Le rendu de la scène devient une donnée de la scène : composant **Volume** (URP : Global / Local,
+Blend Distance, Weight, Priority ; Bloom, Color Adjustments, White Balance, Vignette, Chromatic
+Aberration, Film Grain, Fog aux trois modes d'Unity), **Sky** (ciel, soleil, lune, étoiles ; porte
+l'heure de la scène et son cycle, donc enregistrés avec le projet et le jeu exporté) et **Weather**
+(six temps, transitions, éclairs, pluie et neige). Les trois existent en 2D avec une disposition
+adaptée. Détail, vérifications et limites : `docs/scene-atmosphere.md`.

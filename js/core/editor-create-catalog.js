@@ -16,6 +16,9 @@ import {defaultTacticalUnit} from './rts-orders.js';
 import {defaultRtsBuildable,defaultRtsBuilder} from './rts-build.js';
 import {defaultRtsTech} from './rts-tech.js';
 import {defaultRtsCamera} from './rts-camera.js';
+import {defaultVolume} from './volume.js';
+import {showcaseValley3d,showcasePlatformer2d} from './showcase-kits.js';
+import {defaultSky,defaultWeather} from './atmosphere.js';import {lighting} from './lighting.js';
 import {defaultFpsWeapon,defaultFpsLoadout,defaultFpsGrenades,defaultFpsPickup,defaultFpsWaveSpawner} from './fps-extension.js';
 import {defaultController,defaultStats,defaultAi,findPlayerActor} from './gameplay-components.js';
 import {activeSceneCamera} from './scene-camera-3d.js';
@@ -28,8 +31,10 @@ export const sceneCreateItems=[
  {group:'Objets 2D',items:[['camera-2d','Main Camera 2D'],['sprite-2d','Sprite / Rectangle'],['platform-2d','Plateforme solide'],['trigger-2d','Zone Trigger 2D'],['physics-2d','Corps physique 2D'],['tilemap-2d','Tilemap 2D']]},
  {group:'Objets 3D',items:[['cube','Cube'],['sphere','Sphère'],['capsule','Capsule'],['cylinder','Cylindre'],['cone','Cône'],['plane','Plan / Sol'],['quad','Quad'],['ramp','Rampe']]},
  {group:'Éclairage et audio',items:[['directional-light','Directional Light'],['point-light','Point Light'],['spot-light','Spot Light'],['audio-source','Audio Source']]},
+ {group:'Rendu de la scène · volumes, ciel, météo',items:[['global-volume','Global Volume'],['box-volume','Box Volume'],['sky','Ciel · soleil, lune, étoiles'],['weather','Météo']]},
  {group:'Interface du jeu (uGUI)',items:[['canvas','Canvas'],['ui-panel','Panel'],['ui-text','Text'],['ui-image','Image'],['ui-button','Button'],['ui-toggle','Toggle'],['ui-slider','Slider'],['ui-dropdown','Dropdown'],['ui-input-field','Input Field'],['ui-scroll-view','Scroll View'],['ui-scrollbar','Scrollbar'],['ui-raw-image','Raw Image'],['event-system','Event System']]},
  {group:'Physique',items:[['rigidbody-cube','Cube + Rigidbody'],['trigger','Zone Trigger']]},
+ {group:'Vitrines jouables · tout le moteur en une scène',items:[['showcase-3d','Vitrine 3D · Vallée (ciel jour / nuit, météo, brume, camp, personnage)'],['showcase-2d','Vitrine 2D · Plateforme (héros, pièces, pluie, lanternes)']]},
  {group:'RTS · extension',items:[['rts-kit','Kit de départ RTS (bases, ouvriers, production, adversaire)'],['rts-hq','Quartier général'],['rts-barracks','Caserne (production)'],['rts-depot','Dépôt'],['rts-resource','Gisement de ressource'],['rts-worker','Ouvrier (récolte et construit)'],['rts-soldier','Soldat (unité tactique)'],['rts-commander','Commandant adverse'],['rts-minimap','Minicarte'],['rts-camera','Caméra de commandement'],['rts-model-barracks','Modèle constructible · Caserne'],['rts-model-depot','Modèle constructible · Dépôt'],['rts-tech','Technologie']]},
  {group:'FPS · extension (3D)',items:[['fps-kit','Kit de départ FPS (arène, joueur armé, vagues d’ennemis, ramassages)'],['fps-player','Joueur FPS (vue première personne, arme, arsenal)'],['fps-enemy','Ennemi · assaillant (corps à corps)'],['fps-shooter','Ennemi · tireur (à distance)'],['fps-waves','Vagues d’ennemis'],['fps-pickup-ammo','Ramassage · munitions'],['fps-pickup-health','Ramassage · soin'],['fps-pickup-weapon','Ramassage · arme'],['fps-pickup-grenade','Ramassage · grenades']]},
  {group:'Outils',items:[['blueprint','Ouvrir WarNode / Blueprint']]}
@@ -45,7 +50,7 @@ const primitiveIds={cube:'primitive-cube',sphere:'primitive-sphere',capsule:'pri
 // provider (tests, exported games) the historical positions are kept.
 let creationPivot=null;
 export function setCreationPivot(provider){creationPivot=typeof provider==='function'?provider:null}
-const pivotKinds=new Set(['fps-enemy','fps-shooter','fps-waves','fps-pickup-ammo','fps-pickup-health','fps-pickup-weapon','fps-pickup-grenade','rts-hq','rts-barracks','rts-depot','rts-resource','rts-worker','rts-soldier','rts-commander','rts-minimap','rts-camera','rts-model-barracks','rts-model-depot','rts-tech','text-mesh','plane','empty','character','cube','sphere','capsule','quad','cylinder','cone','ramp','rigidbody-cube','trigger','point-light','spot-light','directional-light','audio-source','sprite-2d','platform-2d','trigger-2d','physics-2d','canvas','camera']);
+const pivotKinds=new Set(['fps-enemy','fps-shooter','fps-waves','fps-pickup-ammo','fps-pickup-health','fps-pickup-weapon','fps-pickup-grenade','rts-hq','rts-barracks','rts-depot','rts-resource','rts-worker','rts-soldier','rts-commander','rts-minimap','rts-camera','rts-model-barracks','rts-model-depot','rts-tech','box-volume','text-mesh','plane','empty','character','cube','sphere','capsule','quad','cylinder','cone','ramp','rigidbody-cube','trigger','point-light','spot-light','directional-light','audio-source','sprite-2d','platform-2d','trigger-2d','physics-2d','canvas','camera']);
 export function placeAtCreationPivot(o){
  let p=null;try{p=creationPivot?.()}catch{p=null}
  if(!p||!Number.isFinite(p.x)||!Number.isFinite(p.y)||!o)return false;
@@ -220,9 +225,25 @@ export function createFpsKit(){
  const doc=globalThis.document;if(doc?.getElementById)for(const wait of [50,600])globalThis.setTimeout?.(()=>doc.getElementById('view3dFocus')?.click(),wait);
  return made;
 }
+// Showcase scenes: everything the engine draws and simulates, playable at once.
+export const showcaseCreateKinds=Object.freeze(['showcase-3d','showcase-2d']);
+export function createShowcase(kind){
+ const three=kind==='showcase-3d';if(state.playing||!showcaseCreateKinds.includes(kind)||workspace.mode!==(three?'3d':'2d'))return false;
+ const origin={x:0,y:0};placeAtCreationPivot(origin);
+ // 2D: the run starts at the left of the view, its ground a little under the middle.
+ const built=three?showcaseValley3d(state.nextId,origin):showcasePlatformer2d(state.nextId,{x:origin.x-360,y:origin.y-420});
+ state.entities.push(...built.entities);state.nextId=built.nextId;state.selected=[built.playerId];
+ record(three?'Créer la vitrine 3D · Vallée':'Créer la vitrine 2D · Plateforme');notify();
+ editorLog((three?'Vitrine 3D · Vallée':'Vitrine 2D · Plateforme')+' : '+built.entities.length+' objets. Appuie sur Tester. Ctrl+Z retire toute la vitrine.');
+ const doc=globalThis.document;if(three&&doc?.getElementById)for(const wait of [50,600])globalThis.setTimeout?.(()=>doc.getElementById('view3dFocus')?.click(),wait);
+ return built.entities;
+}
+// A new Sky takes over the clock of the scene where it stands: same hour, same cycle.
+const skyFromScene=()=>{const running=lighting.dayNight===true&&lighting.speed>0;return {...defaultSky(),hour:Math.round((((Number(lighting.hour)||0)%24+24)%24)*100)/100,cycle:running,dayMinutes:running?Math.max(.1,Math.round(144000/lighting.speed)/100):24}};
 export function createSceneItem(kind,{openBlueprint=()=>{}}={}){
  if(kind==='blueprint'){openBlueprint();return true;}
  if(state.playing)return false;
+ if(showcaseCreateKinds.includes(kind))return createShowcase(kind);
  // FPS extension: 3D only.
  if(fpsCreateKinds.includes(kind)){
   if(workspace.mode!=='3d')return false;
@@ -258,6 +279,11 @@ export function createSceneItem(kind,{openBlueprint=()=>{}}={}){
   if(kind==='point-light'||kind==='spot-light'){Object.assign(o,{name:kind==='spot-light'?'Spot Light':'Point Light',lightType:kind==='spot-light'?'spot':'point',lightEnabled:true,lightColor:'#ffcd8a',lightIntensity:3,lightRange:13,lightAngle:45,elevation3d:2.5})}
   // Unity: a Directional Light is oriented by its Transform (existing lightDirectionMode).
   if(kind==='directional-light'){Object.assign(o,{name:'Directional Light',lightType:'directional',lightDirectionMode:'transform',lightEnabled:true,lightColor:'#fff2c4',lightIntensity:1.25,elevation3d:3,rotation:35,rotationX3d:50,visible:false,collision3d:false})}
+  // Unity GameObject > Volume: the look of the scene (post-processing, fog) as scene data.
+  if(kind==='global-volume'){Object.assign(o,{name:'Global Volume '+id,visible:false,collision3d:false,solid3d:false,solid2d:false,volume:defaultVolume()})}
+  if(kind==='sky'){Object.assign(o,{name:'Ciel '+id,visible:false,collision3d:false,solid3d:false,solid2d:false,sky:skyFromScene()})}
+  if(kind==='weather'){Object.assign(o,{name:'Météo '+id,visible:false,collision3d:false,solid3d:false,solid2d:false,weather:defaultWeather()})}
+  if(kind==='box-volume'){Object.assign(o,{name:'Box Volume '+id,w:384,h:256,depth3d:384,visible:false,collision3d:false,solid3d:false,solid2d:false,volume:{...defaultVolume(),mode:'local',blendDistance:2}});if(workspace.mode==='2d')o.spriteRenderer2d={enabled:true,sortingOrder:0,opacity:.18}}
   if(kind==='audio-source'){Object.assign(o,{name:'Audio Source',visible:false,collision3d:false,audioEnabled:true,audioClip:'vehicle',audioGain:.55,audioRange:18,audioInterval:3,audioLoop:true,audioSpatial:true})}
   if(kind==='trigger'){Object.assign(o,{name:'Trigger '+id,collision3d:true,solid3d:false,collider3d:{shape:'box',isTrigger:true}})}
   if(kind==='canvas'){Object.assign(o,{name:'Canvas '+id,uiCanvas:defaultUiCanvas(),uiRect:defaultUiRect(),visible:false,collision3d:false})}

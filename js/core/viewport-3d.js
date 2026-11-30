@@ -93,6 +93,9 @@ import {game} from './gameplay.js';
 const initSceneGizmo3d=(...args)=>editorServices.initSceneGizmo3d(...args);
 import {glbVisualPlacement3d} from './glb-visual-transform-3d.js';
 import {orderRtsMove,orderRtsGroup,isRtsUnit,isRtsSelectable,updateRtsOrders} from './rts-orders.js';
+import {rtsCameraSettings,rtsPanDirection,stepRtsCamera3d,centerRtsCamera3d,zoomRtsCamera3d,rtsStartPoint,rtsDistanceRange3d} from './rts-camera.js';
+import {rtsPlacing,rtsHoverPlacement,rtsConfirmPlacement,rtsCancelPlacement,isRtsSite,rtsAssignBuilder} from './rts-build.js';
+import {rtsWorldBounds,rtsOrderableIds,rtsPlayerTeamOf,rtsTeamOf} from './rts-economy.js';
 
 export const view3d={enabled:false,yaw:-.68,pitch:.62,radius:25,target:[9,0,6],drag:null,gl:null,error:null,followPlayer:true};
 export const playableActor=entities=>lanActor(entities,findPlayerActor(entities,{mode:'3d',isCharacter:o=>o.type==='prefab'&&getAsset(o.assetId)?.category==='Characters'}));
@@ -776,6 +779,11 @@ export function init3d(canvas,host,buttons){
  };
  const isFps=()=>state.playing&&workspace.mode==='3d'&&!currentVehicle3d(state.entities)&&(activeSceneCamera(state.entities)?.sceneCamera3d?.mode==='firstPerson'||!activeSceneCamera(state.entities)&&cameraRigFor(playableActor(state.entities)).mode==='firstPerson');
  let boomDistance=null,cameraFrame=1/60,lastCameraActor=null,lastCameraScene=null,cameraHandoffRemaining=0;
+ // RTS extension · command camera: scrolls over the battlefield when the scene has no
+ // character to follow and no Camera object. Decided once per frame.
+ let rtsCam=null,rtsCameraStarted=null;const rtsPointer={x:0,y:0,inside:false};
+ const rtsBounds=()=>rtsWorldBounds(state.entities,state.entities.find(o=>o.enabled!==false&&o.rtsMinimap&&o.rtsMinimap.enabled!==false)?.rtsMinimap||{});
+ const rtsAllocate={allocateId(){state.nextId=Math.max(state.nextId,...state.entities.map(o=>o.id+1));return state.nextId++}};
  const camera=()=>{
   if(state.playing){
    const vehicle=currentVehicle3d(state.entities);
@@ -787,7 +795,7 @@ export function init3d(canvas,host,buttons){
   }
   if(!isFps()){
    const desired=sceneCamera3d(view3d.target,view3d.yaw,view3d.pitch,view3d.radius);
-   if(!state.playing||companyController(state.entities))return desired;
+   if(!state.playing||companyController(state.entities)||rtsCam)return desired;
    const actor=currentVehicle3d(state.entities)||playableActor(state.entities),rig=cameraRigFor(actor,!!currentVehicle3d(state.entities));
    const obstacles=state.entities.filter(o=>o!==actor&&solidBody3d(o)).map(cameraObstacleForEntity);
    const boom=rig.collision?resolveCameraBoom(view3d.target,desired.eye,obstacles,{previousDistance:boomDistance,dt:0}):{eye:desired.eye,distance:view3d.radius};
@@ -1078,8 +1086,18 @@ export function init3d(canvas,host,buttons){
     }else if(e.button===1){view3d.drag={nav:'company-pan',x:p.x,y:p.y,target:[...view3d.target],pointer:e.pointerId,moved:false};canvas.setPointerCapture(e.pointerId)}
     return;
    }
+   if(!isFps()&&!isLanGuest()&&rtsPlacing()){
+    e.preventDefault();
+    if(e.button===0){const hit=groundHit3d(p.x,p.y,cam,p.w,p.h);if(hit&&rtsConfirmPlacement(state.entities,{x:hit[0]*64,y:hit[2]*64},{mode:'3d',globals:sequenceRuntime.globals,ctx:rtsAllocate}).ok)notify()}
+    else if(e.button===2)rtsCancelPlacement();
+    return;
+   }
+   if(rtsCam&&e.button===1){view3d.drag={nav:'company-pan',x:p.x,y:p.y,target:[...view3d.target],pointer:e.pointerId,moved:false};canvas.setPointerCapture(e.pointerId);e.preventDefault();return}
    if(!isFps()&&e.button===0&&!isLanGuest()){const unit=pick(p,cam);if(unit&&isRtsSelectable(unit)){state.selected=e.shiftKey||e.ctrlKey||e.metaKey?(state.selected.includes(unit.id)?state.selected.filter(id=>id!==unit.id):[...state.selected,unit.id]):[unit.id];e.preventDefault();notify();return}}
-   if(!isFps()&&e.button===2&&!isLanGuest()){const target=pick(p,cam);if(target&&(target.ai?.enabled||target.tags?.includes('enemy'))&&orderRtsGroup(state.entities,state.selected,'attack',target.id)){e.preventDefault();return}const hit=groundHit3d(p.x,p.y,cam,p.w,p.h);if(hit&&orderRtsMove(state.entities,state.selected,{x:hit[0]*64,y:hit[2]*64},{type:e.ctrlKey||e.metaKey||view3d.rtsAttackArmed?'attackMove':'move',queue:e.shiftKey,formation:view3d.rtsFormation||null})){view3d.rtsAttackArmed=false;e.preventDefault();return}}
+   if(!isFps()&&e.button===2&&!isLanGuest()){const target=pick(p,cam),own=rtsOrderableIds(state.entities,state.selected);
+    // Right click on a building site of my team: the selected builders go and build it.
+    if(target&&isRtsSite(target)&&state.entities.filter(o=>own.includes(o.id)).filter(o=>rtsAssignBuilder(o,target)).length){e.preventDefault();return}
+    if(target&&(target.ai?.enabled||target.tags?.includes('enemy'))&&orderRtsGroup(state.entities,own,'attack',target.id)){e.preventDefault();return}const hit=groundHit3d(p.x,p.y,cam,p.w,p.h);if(hit&&orderRtsMove(state.entities,own,{x:hit[0]*64,y:hit[2]*64},{type:e.ctrlKey||e.metaKey||view3d.rtsAttackArmed?'attackMove':'move',queue:e.shiftKey,formation:view3d.rtsFormation||null})){view3d.rtsAttackArmed=false;e.preventDefault();return}}
    // Free look starts on pointer movement, without holding a button.
    // The first aim/fire click may capture the cursor for continuous rotation
    // at screen edges. Pointer Lock can be denied; never block gameplay for it.
@@ -1122,7 +1140,10 @@ export function init3d(canvas,host,buttons){
  canvas.addEventListener('pointermove',e=>{
   if(!view3d.enabled)return;const p=rectPoint(e),cam=camera();
   if(state.playing){
+   Object.assign(rtsPointer,{x:p.x,y:p.y,inside:true});
    if(!gameIsRunning()||gameplayInputBlocked())return;const d=view3d.drag;
+   if(rtsPlacing()){const hit=groundHit3d(p.x,p.y,cam,p.w,p.h);if(hit)rtsHoverPlacement(state.entities,{x:hit[0]*64,y:hit[2]*64},'3d')}
+   if(rtsCam&&d?.nav==='company-pan'&&d.pointer===e.pointerId){const dx=p.x-d.x,dy=p.y-d.y,amount=view3d.radius/Math.max(180,p.h)*1.9,next=V.add(d.target,V.add(V.mul(cam.right,-dx*amount),V.mul(cam.up,dy*amount)));view3d.target=centerRtsCamera3d(view3d.target,{x:next[0]*64,y:next[2]*64},rtsBounds());return}
    if(companyController(state.entities)&&d?.pointer===e.pointerId){
     const dx=p.x-d.x,dy=p.y-d.y;d.moved ||= Math.hypot(dx,dy)>5;
     if(d.nav==='company-pan'){const amount=view3d.radius/Math.max(180,p.h)*1.9;view3d.target=V.add(d.target,V.add(V.mul(cam.right,-dx*amount),V.mul(cam.up,dy*amount)));view3d.target[1]=0}
@@ -1159,7 +1180,8 @@ export function init3d(canvas,host,buttons){
   view3d.drag=null;editorKeys.clear();selectionRect.hidden=true;notify();
  };
  canvas.addEventListener('pointerup',stop);canvas.addEventListener('pointercancel',stop);canvas.addEventListener('lostpointercapture',stop);
- canvas.addEventListener('wheel',e=>{if(!view3d.enabled||e.defaultPrevented)return;e.preventDefault();if(state.playing&&(isFps()||!gameIsRunning())){fpsWheel(e);return}view3d.radius=clamp(view3d.radius*Math.exp(e.deltaY*.001),state.playing?(companyController(state.entities)?12:1.2):3,state.playing?(companyController(state.entities)?70:16):150)},{passive:false});
+ canvas.addEventListener('pointerleave',()=>{rtsPointer.inside=false});
+ canvas.addEventListener('wheel',e=>{if(!view3d.enabled||e.defaultPrevented)return;e.preventDefault();if(state.playing&&(isFps()||!gameIsRunning())){fpsWheel(e);return}if(state.playing&&rtsCam){view3d.radius=zoomRtsCamera3d(view3d.radius,Math.exp(e.deltaY*.001));return}view3d.radius=clamp(view3d.radius*Math.exp(e.deltaY*.001),state.playing?(companyController(state.entities)?12:1.2):3,state.playing?(companyController(state.entities)?70:16):150)},{passive:false});
 
  // Third-person yaw looks along -Z at 0, like a vehicle at rotation 0: yaw = -rotation.
 document.addEventListener('warlike:align-play-camera',event=>{const r=Number(event.detail?.rotation);if(Number.isFinite(r))view3d.yaw=-r*Math.PI/180});
@@ -1184,6 +1206,13 @@ document.addEventListener('warlike:company-focus',event=>{if(!state.playing||!co
   const company=state.playing&&workspace.mode==='3d'?companyController(state.entities):null;if(company&&!gameplayInputBlocked()){view3d.target=moveCompanyCamera(view3d.target,view3d.yaw,gameplayKeys(state.keys),dt,company.company.bounds)}
   updateLighting(dt,state.playing&&workspace.mode==='3d');
   syncPlayCamera(state.playing&&workspace.mode==='3d');
+  rtsCam=state.playing&&workspace.mode==='3d'&&!company&&!isFps()&&!playableActor(state.entities)&&!currentVehicle3d(state.entities)&&!activeSceneCamera(state.entities)?rtsCameraSettings(state.entities):null;
+  view3d.rtsCamera=!!rtsCam;
+  if(rtsCam){
+   // Start of a game: on the player's headquarters and at the asked distance, once.
+   if(rtsCameraStarted!==sequenceRuntime.globals){rtsCameraStarted=sequenceRuntime.globals;const start=rtsCam.startOnBase?rtsStartPoint(state.entities,rtsPlayerTeamOf(state.entities),rtsTeamOf):null;if(start)view3d.target=centerRtsCamera3d([0,0,0],start);if(rtsCam.distance>0)view3d.radius=clamp(rtsCam.distance,rtsDistanceRange3d[0],rtsDistanceRange3d[1])}
+   if(gameIsRunning()&&!gameplayInputBlocked()&&view3d.drag?.nav!=='company-pan')view3d.target=stepRtsCamera3d(view3d.target,view3d.yaw,rtsPanDirection(gameplayKeys(state.keys),rtsPointer,{width:canvas.clientWidth,height:canvas.clientHeight},rtsCam),dt,rtsBounds(),{speed:rtsCam.speed,distance:view3d.radius});
+  }else if(!state.playing){rtsCameraStarted=null;rtsPointer.inside=false;if(rtsPlacing())rtsCancelPlacement()}
   if(state.playing&&workspace.mode==='3d'&&!isLanGuest()){runRuntimeFrame(dt,{update(dt){update3dPlay(dt);const defeated=update3dGameFlow(dt,{mode:'3d',yaw:view3d.yaw,playing:true,entities:state.entities,keys:gameplayKeys(state.keys),pressedKeys:gameplayInputBlocked()?new Set():state.keyPresses,player:playableActor(state.entities),allocateId(){state.nextId=Math.max(state.nextId,...state.entities.map(o=>o.id+1));return state.nextId++},onSceneChange(){state.nextId=Math.max(0,...state.entities.map(o=>o.id))+1}});if(defeated)releasePlayMouse();}});}
   // A scene loaded during Play may or may not have its own Camera: decide again
   // whether the legacy follow rig drives the view (it was only decided at enterPlay).
@@ -1252,7 +1281,7 @@ document.addEventListener('warlike:company-focus',event=>{if(!state.playing||!co
    horrorHud.hidden=!(state.playing&&horror.enabled);
    if(!horrorHud.hidden)horrorHud.textContent=(horror.jumpscare>0?'⚠ DANGER !  |  ':'☾ SURVIVAL HORROR  |  ')+'L : lampe '+(horror.flashlight?'ON':'OFF')+'  |  Batterie '+Math.round(horror.battery)+'%  |  Peur '+Math.round(horror.fear)+'%';
   }
-  if(state.playing&&sequenceRuntime.messages.length){const latest=sequenceRuntime.messages.at(-1);buttons.status.textContent='3D PLAY • '+latest.text}else if(state.playing){buttons.status.textContent=companyController(state.entities)?'RTS · clic : escouade · clic droit : ordre · flèches : caméra':'3D PLAY • Souris : regarder • Clic gauche : attaquer • Clic droit : viser • ZQSD/WASD : bouger'}else{buttons.status.textContent='SCÈNE 3D • Alt+gauche : orbite • Molette centrale : déplacer • Clic droit + ZQSD : naviguer • F : cadrer'}if(state.playing&&!companyController(state.entities))buttons.status.textContent+=grabSession.heldId!=null?' · G déposer · T lancer':' · G saisir objet physique';
+  if(state.playing&&sequenceRuntime.messages.length){const latest=sequenceRuntime.messages.at(-1);buttons.status.textContent='3D PLAY • '+latest.text}else if(state.playing){buttons.status.textContent=companyController(state.entities)?'RTS · clic : escouade · clic droit : ordre · flèches : caméra':rtsCam?'RTS · clic : sélectionner · clic droit : ordre · flèches ou ZQSD : caméra · molette : zoom':'3D PLAY • Souris : regarder • Clic gauche : attaquer • Clic droit : viser • ZQSD/WASD : bouger'}else{buttons.status.textContent='SCÈNE 3D • Alt+gauche : orbite • Molette centrale : déplacer • Clic droit + ZQSD : naviguer • F : cadrer'}if(state.playing&&!companyController(state.entities)&&!rtsCam)buttons.status.textContent+=grabSession.heldId!=null?' · G déposer · T lancer':' · G saisir objet physique';
   if(state.playing)buttons.status.textContent+=companyController(state.entities)?' · Navigation A* et collisions internes':' · Physique : '+(physicsSession?'Rapier'+(physicsSession.skipped?.size?' · '+physicsSession.skipped.size+' collider(s) incompatible(s)':''):gameProject.physics3d==='builtin'?'interne':rapierStatus().error?(typeof WebAssembly==='undefined'?'interne (WebAssembly désactivé par le navigateur · Edge : mode Sécurité renforcée)':'interne (Rapier indisponible)'):'chargement Rapier');
   resize();const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
   const solar=sunAt(undefined,state.entities);

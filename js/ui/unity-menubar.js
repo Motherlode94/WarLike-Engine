@@ -333,8 +333,9 @@ function menuSpec(){
    sub('RTS',[
     createItem('Kit de départ RTS (jouable)','rts-kit'),sep,
     createItem('Quartier général','rts-hq'),createItem('Caserne (production)','rts-barracks'),createItem('Dépôt','rts-depot'),createItem('Gisement de ressource','rts-resource'),
-    sep,createItem('Ouvrier récolteur','rts-worker'),createItem('Soldat (unité tactique)','rts-soldier'),
-    sep,createItem('Commandant adverse','rts-commander'),createItem('Minicarte','rts-minimap')
+    sep,createItem('Ouvrier (récolte et construit)','rts-worker'),createItem('Soldat (unité tactique)','rts-soldier'),
+    sep,createItem('Modèle constructible · Caserne','rts-model-barracks'),createItem('Modèle constructible · Dépôt','rts-model-depot'),createItem('Technologie','rts-tech'),
+    sep,createItem('Commandant adverse','rts-commander'),createItem('Minicarte','rts-minimap'),createItem('Caméra de commandement','rts-camera')
    ]),
    sub('FPS',[
     createItem('Kit de départ FPS (jouable)','fps-kit','3d'),sep,

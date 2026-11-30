@@ -19,17 +19,17 @@ export const rtsComponentIds=Object.freeze(['rtsResource','rtsHarvester','rtsDep
 export const defaultRtsResource=()=>({enabled:true,resource:'gold',amount:500,gatherAmount:10,gatherTime:1.5,whenEmpty:'hide'});
 export const defaultRtsHarvester=()=>({enabled:true,resource:'any',capacity:10,speed:90,searchRadius:1600,passFriendlyUnits:true,carrying:0,carryingResource:''});
 export const defaultRtsDepot=()=>({enabled:true,accepts:'any'});
-export const defaultRtsProduction=()=>({enabled:true,unitSourceId:0,unitName:'',costResource:'gold',cost:50,buildTime:5,queue:0,progress:0,maxQueue:5,autoTrain:false,spawnOffsetX:0,spawnOffsetY:80,rallyX:0,rallyY:160,eventName:''});
+export const defaultRtsProduction=()=>({enabled:true,unitSourceId:0,unitName:'',costResource:'gold',cost:50,buildTime:5,queue:0,progress:0,maxQueue:5,autoTrain:false,spawnOffsetX:0,spawnOffsetY:80,rallyX:0,rallyY:160,eventName:'',requires:''});
 export const defaultRtsHeadquarters=()=>({enabled:true,startResources:'gold:200',supplyCap:20,whenDestroyed:'auto'});
-export const defaultRtsCommander=()=>({enabled:true,firstAttack:30,attackInterval:25,waveSize:3,train:true,target:'nearest'});
+export const defaultRtsCommander=()=>({enabled:true,firstAttack:30,attackInterval:25,waveSize:3,train:true,target:'nearest',build:false,research:false});
 export const defaultRtsMinimap=()=>({enabled:true,size:180,corner:'bottomRight',worldWidth:0,worldHeight:0});
 export const rtsComponentLabels=Object.freeze({
  rtsResource:{enabled:'Actif',resource:'Ressource · nom (gold, wood, ore…)',amount:'Quantité restante',gatherAmount:'Quantité par récolte',gatherTime:'Durée d’une récolte (s)',whenEmpty:'Une fois vide'},
  rtsHarvester:{enabled:'Actif',resource:'Ressource récoltée (any = toutes)',capacity:'Capacité de transport',speed:'Vitesse (unités/s, sans Unité tactique)',searchRadius:'Rayon de recherche',passFriendlyUnits:'Traverse les unités alliées (évite les blocages)',carrying:'Charge actuelle',carryingResource:'Ressource transportée'},
  rtsDepot:{enabled:'Actif',accepts:'Ressource acceptée (any = toutes)'},
- rtsProduction:{enabled:'Actif',unitSourceId:'Unité modèle · ID de l’objet à copier (peut être inactif)',unitName:'Nom affiché de l’unité',costResource:'Coût · ressource',cost:'Coût · quantité',buildTime:'Durée de production (s)',queue:'File d’attente',progress:'Progression de l’unité en cours (0–1, en jeu)',maxQueue:'File maximale',autoTrain:'Produire en continu',spawnOffsetX:'Apparition · décalage X',spawnOffsetY:'Apparition · décalage Y (sol)',rallyX:'Point de ralliement · X',rallyY:'Point de ralliement · Y (sol)',eventName:'Signal émis à chaque unité produite'},
+ rtsProduction:{enabled:'Actif',unitSourceId:'Unité modèle · ID de l’objet à copier (peut être inactif)',unitName:'Nom affiché de l’unité',costResource:'Coût · ressource',cost:'Coût · quantité',buildTime:'Durée de production (s)',queue:'File d’attente',progress:'Progression de l’unité en cours (0–1, en jeu)',maxQueue:'File maximale',autoTrain:'Produire en continu',spawnOffsetX:'Apparition · décalage X',spawnOffsetY:'Apparition · décalage Y (sol)',rallyX:'Point de ralliement · X',rallyY:'Point de ralliement · Y (sol)',eventName:'Signal émis à chaque unité produite',requires:'Technologie requise (nom, vide = aucune)'},
  rtsHeadquarters:{enabled:'Actif',startResources:'Ressources de départ « gold:200 ; wood:100 »',supplyCap:'Population maximale apportée',whenDestroyed:'Quand il est détruit'},
- rtsCommander:{enabled:'Actif',firstAttack:'Première attaque après (s)',attackInterval:'Intervalle entre les vagues (s)',waveSize:'Unités par vague',train:'Produire des unités dès que possible',target:'Cible prioritaire'},
+ rtsCommander:{enabled:'Actif',firstAttack:'Première attaque après (s)',attackInterval:'Intervalle entre les vagues (s)',waveSize:'Unités par vague',train:'Produire des unités dès que possible',target:'Cible prioritaire',build:'Construire des bâtiments (bâtisseur et modèles constructibles requis)',research:'Rechercher les technologies de son équipe'},
  rtsMinimap:{enabled:'Actif',size:'Taille (px)',corner:'Coin de l’écran',worldWidth:'Largeur du monde (0 = automatique)',worldHeight:'Profondeur du monde (0 = automatique)'}
 });
 export const rtsComponentOptions=Object.freeze({
@@ -49,14 +49,29 @@ export function rtsPay(globals,team,resource,cost){cost=Math.max(0,n(cost));if(r
 export function parseRtsResources(text){
  return String(text??'').split(';').slice(0,12).map(part=>part.split(':').map(v=>v.trim())).filter(p=>p.length===2&&p[0]&&Number.isFinite(Number(p[1]))&&Number(p[1])>=0).map(([resource,amount])=>({resource:clean(resource),amount:Math.min(1e9,Number(amount))}));
 }
+// A building under construction (component « RTS · Chantier », progress below 1) does not work yet.
+export const rtsBuilt=o=>{const c=o?.rtsConstruction;return !c||typeof c!=='object'||c.enabled===false||n(c.progress)>=1};
+// Technologies: one Blueprint variable per team and per technology, 1 once researched.
+export const rtsTechKey=name=>clean(name).toLowerCase();
+export const rtsTechVariable=(team,name)=>'rts_'+clean(team)+'_tech_'+rtsTechKey(name);
+export const rtsHasTech=(globals,team,name)=>!String(name??'').trim()||n(globals?.[rtsTechVariable(team,name)])>0;
 export const rtsAlive=o=>!!o&&o.enabled!==false&&o.sequenceEnabled!==false&&!o._sequenceDestroyed&&healthOf(o)>0;
-export const isRtsBuilding=o=>on(o?.rtsHeadquarters)||on(o?.rtsProduction)||on(o?.rtsDepot);
+// A building placed in game keeps its « Chantier » component: it stays a building whatever else it carries.
+export const isRtsBuilding=o=>on(o?.rtsHeadquarters)||on(o?.rtsProduction)||on(o?.rtsDepot)||on(o?.rtsConstruction);
+// Team of the player: the one of the playable character when there is one, else « player ».
+export const rtsPlayerTeamOf=entities=>{const player=entities.find(o=>o.playable3d||o.type==='player');return player?rtsTeamOf(player):'player'};
+// Orders of the player go to his own units. A scene without headquarters has no declared
+// teams: every selected unit obeys, as before the extension.
+export function rtsOrderableIds(entities,ids){
+ if(!entities.some(o=>on(o.rtsHeadquarters)))return ids;
+ const team=rtsPlayerTeamOf(entities);return ids.filter(id=>{const o=entities.find(t=>t.id===id);return !!o&&rtsTeamOf(o)===team});
+}
 const matches=(wanted,resource)=>!wanted||wanted==='any'||clean(wanted)===clean(resource);
 const distance=(a,b,mode)=>{const p=heroCenter(a,mode),q=heroCenter(b,mode);return Math.hypot(p.x-q.x,p.y-q.y)};
 const nearest=(from,list,mode)=>{let best=null,bestDistance=Infinity;for(const item of list){const d=distance(from,item,mode);if(d<bestDistance){best=item;bestDistance=d}}return best};
 // Close enough to work on a target: just outside the « follow » stop distance of the orders.
 // For a large solid building that is its half diagonal, so a unit stopped at a corner still counts.
-const reach=(unit,target)=>Math.max(n(unit.tacticalUnit?.followDistance,95)+14,(n(unit.w,32)+Math.hypot(n(target.w,32),n(target.depth3d??target.h,32)))/2+26);
+export const rtsReach=(unit,target)=>Math.max(n(unit.tacticalUnit?.followDistance,95)+14,(n(unit.w,32)+Math.hypot(n(target.w,32),n(target.depth3d??target.h,32)))/2+26);
 
 // Runtime state, kept off the objects.
 let harvesters=new WeakMap(),factories=new WeakMap(),commanders=new WeakMap(),fallen=new WeakSet();
@@ -67,7 +82,7 @@ export const rtsHarvesterState=o=>harvesters.get(o)?.state||'idle';
 // Population: living units of a team against the cap brought by its headquarters.
 export function rtsSupply(entities,team){
  let used=0,cap=0;
- for(const o of entities){if(!rtsAlive(o)||rtsTeamOf(o)!==team)continue;if(isRtsUnit(o))used++;if(on(o.rtsHeadquarters))cap+=Math.max(0,n(o.rtsHeadquarters.supplyCap,20))}
+ for(const o of entities){if(!rtsAlive(o)||rtsTeamOf(o)!==team)continue;if(isRtsUnit(o))used++;if(on(o.rtsHeadquarters)&&rtsBuilt(o))cap+=Math.max(0,n(o.rtsHeadquarters.supplyCap,20))}
  return {used,cap};
 }
 // Asks a production building for more units. Returns how many were added to the queue.
@@ -83,12 +98,16 @@ export function rtsCancelUnits(building,globals=null){
  if(state){state.paid=false;state.progress=0}c.queue=0;c.progress=0;return cancelled;
 }
 
-function spawnUnit(building,template,entities,ctx,mode){
- if(entities.length>=10000)return null;
- const c=building.rtsProduction,copy=structuredClone(template),centre=heroCenter(building,mode);
+export function rtsCopyOf(template,entities,ctx){
+ const copy=structuredClone(template);
  for(const key of Object.keys(copy))if(key.startsWith('_'))delete copy[key];
  for(const key of ['rtsOrder','rtsQueue','sequenceLocal','sequenceLocalTypes','parentId','prefabSourceId','prefabNodeKey','prefabInstanceRootId','prefabLinks','prefabOverrides'])delete copy[key];
- copy.id=ctx.allocateId?ctx.allocateId():Math.max(0,...entities.map(o=>o.id))+1;
+ copy.id=ctx?.allocateId?ctx.allocateId():Math.max(0,...entities.map(o=>o.id))+1;
+ return copy;
+}
+function spawnUnit(building,template,entities,ctx,mode){
+ if(entities.length>=10000)return null;
+ const c=building.rtsProduction,copy=rtsCopyOf(template,entities,ctx),centre=heroCenter(building,mode);
  copy.name=String(c.unitName||template.name||'Unité').slice(0,80)+' '+copy.id;
  copy.enabled=true;copy.visible=true;copy.playable3d=false;
  if(building.team!==undefined)copy.team=building.team;if(building.aiFaction!==undefined)copy.aiFaction=building.aiFaction;
@@ -100,12 +119,14 @@ function spawnUnit(building,template,entities,ctx,mode){
 
 function tickHarvester(o,entities,dt,mode,globals){
  const c=o.rtsHarvester;let state=harvesters.get(o);if(!state){state={state:'idle',targetId:null,timer:0,order:null};harvesters.set(o,state)}
+ // A worker assigned to a building site (RTS · Bâtisseur) builds first; harvesting resumes afterwards.
+ if(Math.trunc(n(o.rtsBuilder?.siteId))>0&&on(o.rtsBuilder)){state.state='idle';state.order=null;return}
  // An order given by the player (or a Blueprint) wins: automation resumes when it is done.
  if(o.rtsOrder&&o.rtsOrder!==state.order){state.state='idle';state.order=null;return}
  const team=rtsTeamOf(o),capacity=Math.max(1,n(c.capacity,10)),carrying=Math.max(0,n(c.carrying));
  const go=(target,next)=>{state.state=next;state.targetId=target.id;state.timer=0;state.order={type:'follow',targetId:target.id};o.rtsOrder=state.order;delete o._rtsPath};
  const stop=()=>{if(o.rtsOrder===state.order)delete o.rtsOrder;state.order=null};
- const depotFor=()=>nearest(o,entities.filter(t=>t!==o&&rtsAlive(t)&&rtsTeamOf(t)===team&&(on(t.rtsHeadquarters)||on(t.rtsDepot)&&matches(t.rtsDepot.accepts,c.carryingResource))),mode);
+ const depotFor=()=>nearest(o,entities.filter(t=>t!==o&&rtsAlive(t)&&rtsTeamOf(t)===team&&rtsBuilt(t)&&(on(t.rtsHeadquarters)||on(t.rtsDepot)&&matches(t.rtsDepot.accepts,c.carryingResource))),mode);
  const nodeFor=()=>nearest(o,entities.filter(t=>on(t.rtsResource)&&rtsAlive(t)&&n(t.rtsResource.amount)>0&&matches(c.resource,t.rtsResource.resource)&&distance(o,t,mode)<=Math.max(64,n(c.searchRadius,1600))),mode);
  const target=state.targetId===null?null:entities.find(t=>t.id===state.targetId);
  if(state.state==='idle'){
@@ -115,7 +136,7 @@ function tickHarvester(o,entities,dt,mode,globals){
  }
  if(state.state==='toNode'||state.state==='gathering'){
   if(!target||!on(target.rtsResource)||!rtsAlive(target)||n(target.rtsResource.amount)<=0){stop();state.state='idle';return}
-  if(state.state==='toNode'){if(distance(o,target,mode)<=reach(o,target)){stop();state.state='gathering';state.timer=0}return}
+  if(state.state==='toNode'){if(distance(o,target,mode)<=rtsReach(o,target)){stop();state.state='gathering';state.timer=0}return}
   state.timer+=dt;if(o.animation==='walk')o.animation='idle';
   if(state.timer<Math.max(.05,n(target.rtsResource.gatherTime,1.5)))return;
   const node=target.rtsResource,take=Math.min(Math.max(0,n(node.gatherAmount,10)),capacity-carrying,n(node.amount));
@@ -126,19 +147,21 @@ function tickHarvester(o,entities,dt,mode,globals){
  }
  if(state.state==='toDepot'){
   if(!target||!rtsAlive(target)||rtsTeamOf(target)!==team){stop();state.state='idle';return}
-  if(distance(o,target,mode)>reach(o,target))return;
+  if(distance(o,target,mode)>rtsReach(o,target))return;
   stop();if(carrying>0)rtsGain(globals,team,c.carryingResource||'gold',carrying);c.carrying=0;state.state='idle';
  }
 }
 
 function tickProduction(o,entities,dt,mode,globals,ctx,emitSignal){
  const c=o.rtsProduction,team=rtsTeamOf(o);let state=factories.get(o);if(!state){state={progress:0,paid:false};factories.set(o,state)}
+ if(!rtsBuilt(o))return;
  c.queue=Math.round(clamp(c.queue,0,clamp(c.maxQueue??5,1,50)));
  const template=entities.find(t=>t.id===Math.trunc(n(c.unitSourceId)));if(!template||template===o)return;
  if(c.autoTrain&&c.queue===0)c.queue=1;
  if(c.queue<=0){state.progress=0;c.progress=0;return}
  if(!state.paid){
   // Waits for room in the population and for the price; nothing is taken before both are there.
+  if(!rtsHasTech(globals,team,c.requires))return;
   const supply=rtsSupply(entities,team);if(supply.cap>0&&supply.used>=supply.cap)return;
   if(!rtsPay(globals,team,c.costResource||'gold',c.cost))return;
   state.paid=true;state.progress=0;
@@ -150,6 +173,9 @@ function tickProduction(o,entities,dt,mode,globals,ctx,emitSignal){
  if(c.eventName)try{emitSignal(String(c.eventName),o.id)}catch{}
 }
 
+// A commander that also builds or researches stops training for a while to afford it, once
+// its army is twice a wave. The construction and technology modules say when (no import cycle).
+export const rtsCommanderSaving=[];
 // What a commander may attack: anything alive that belongs to another team.
 const hostileAssets=(entities,team)=>entities.filter(t=>rtsAlive(t)&&rtsTeamOf(t)!==team&&(isRtsBuilding(t)||isRtsUnit(t)));
 function tickCommander(o,entities,dt,mode,globals){
@@ -157,7 +183,8 @@ function tickCommander(o,entities,dt,mode,globals){
  state.timer-=dt;state.think-=dt;
  if(state.think>0&&state.timer>0)return;state.think=1;
  const enemies=hostileAssets(entities,team),army=entities.filter(t=>rtsAlive(t)&&rtsTeamOf(t)===team&&isRtsUnit(t)&&!on(t.rtsHarvester));
- if(c.train!==false)for(const factory of entities)if(on(factory.rtsProduction)&&rtsAlive(factory)&&rtsTeamOf(factory)===team&&n(factory.rtsProduction.queue)<=0&&rtsStock(globals,team,factory.rtsProduction.costResource||'gold')>=n(factory.rtsProduction.cost))rtsQueueUnits(factory,1);
+ const saving=army.length>=Math.max(2,Math.round(n(c.waveSize,3))*2)&&rtsCommanderSaving.some(wants=>{try{return wants(o,entities,globals,mode)}catch{return false}});
+ if(c.train!==false&&!saving)for(const factory of entities)if(on(factory.rtsProduction)&&rtsAlive(factory)&&rtsTeamOf(factory)===team&&rtsBuilt(factory)&&rtsHasTech(globals,team,factory.rtsProduction.requires)&&n(factory.rtsProduction.queue)<=0&&rtsStock(globals,team,factory.rtsProduction.costResource||'gold')>=n(factory.rtsProduction.cost))rtsQueueUnits(factory,1);
  const pick=unit=>{const pool=c.target==='buildings'?enemies.filter(isRtsBuilding):c.target==='units'?enemies.filter(t=>!isRtsBuilding(t)):enemies;return nearest(unit,pool.length?pool:enemies,mode)};
  const send=unit=>{const target=pick(unit);if(!target)return false;unit.rtsOrder={type:'attack',targetId:target.id};delete unit._rtsPath;return true};
  // Units of a running wave move on to the next target when theirs is gone.
@@ -170,6 +197,7 @@ function tickCommander(o,entities,dt,mode,globals){
 
 function tickHeadquarters(o,entities,globals,playerTeam,setPhase){
  const c=o.rtsHeadquarters,team=rtsTeamOf(o);
+ if(!rtsBuilt(o))return;
  // Destroyed = no health left or removed by a Blueprint; a deactivated object is not a defeat.
  if(!o._sequenceDestroyed&&healthOf(o)>0)return;
  if(fallen.has(o))return;fallen.add(o);
@@ -178,17 +206,17 @@ function tickHeadquarters(o,entities,globals,playerTeam,setPhase){
  if(mode==='lose'||mode==='auto'&&team===playerTeam){setPhase('lost','Quartier général détruit');return}
  if(mode==='win'){setPhase('won','Victoire !');return}
  // auto, enemy headquarters: victory when no other enemy headquarters stands.
- if(!entities.some(t=>t!==o&&on(t.rtsHeadquarters)&&rtsAlive(t)&&rtsTeamOf(t)!==playerTeam))setPhase('won','Victoire · quartiers généraux ennemis détruits');
+ if(!entities.some(t=>t!==o&&on(t.rtsHeadquarters)&&rtsAlive(t)&&rtsBuilt(t)&&rtsTeamOf(t)!==playerTeam))setPhase('won','Victoire · quartiers généraux ennemis détruits');
 }
 
 // One frame of the extension. Does nothing in a scene without RTS components.
 export function updateRtsEconomy(dt,ctx,{globals={},emitSignal=()=>{},setPhase=()=>{}}={}){
  const entities=ctx?.entities;if(!ctx?.playing||!Array.isArray(entities))return false;
- let any=false;for(const o of entities)if(o.rtsHeadquarters||o.rtsHarvester||o.rtsProduction||o.rtsCommander||o.rtsResource||o.rtsDepot){any=true;break}
+ let any=false;for(const o of entities)if(o.rtsHeadquarters||o.rtsHarvester||o.rtsProduction||o.rtsCommander||o.rtsResource||o.rtsDepot||o.rtsBuilder||o.rtsConstruction||o.rtsTech){any=true;break}
  if(!any)return false;
  const mode=ctx.mode==='3d'?'3d':'2d',playerTeam=ctx.player?rtsTeamOf(ctx.player):'player',frame=clamp(dt,0,.1);
  // Starting stock, once per team and per game.
- for(const o of entities){if(!on(o.rtsHeadquarters))continue;const team=rtsTeamOf(o),marker=rtsKey(team,'ready');if(globals[marker])continue;globals[marker]=1;for(const {resource,amount} of parseRtsResources(o.rtsHeadquarters.startResources))rtsGain(globals,team,resource,amount)}
+ for(const o of entities){if(!on(o.rtsHeadquarters)||!rtsBuilt(o))continue;const team=rtsTeamOf(o),marker=rtsKey(team,'ready');if(globals[marker])continue;globals[marker]=1;for(const {resource,amount} of parseRtsResources(o.rtsHeadquarters.startResources))rtsGain(globals,team,resource,amount)}
  // Headquarters first, on every frame, so a destroyed one ends the game even while paused orders run.
  for(const o of entities)if(o.rtsHeadquarters&&o.rtsHeadquarters.enabled!==false)tickHeadquarters(o,entities,globals,playerTeam,setPhase);
  if(!(frame>0))return true;

@@ -8,11 +8,11 @@ import {emitFx} from './fx-runtime.js';
 import {FORMATIONS,formationOffsets,facingTowards} from './rts-command.js';
 const n=(v,d=0)=>Number.isFinite(Number(v))?Number(v):d;
 export const defaultTacticalUnit=()=>({enabled:true,speed:100,attackRange:190,damage:9,attackInterval:.8,followDistance:95,autoAttack:true,passFriendlyUnits:true});
-// A Harvester (RTS extension) moves with the same orders, with or without a Tactical Unit.
-export const isRtsUnit=o=>o?.tacticalUnit?o.tacticalUnit.enabled!==false:o?.rtsHarvester?o.rtsHarvester.enabled!==false:Array.isArray(o?.tags)&&o.tags.includes('rts-unit');
+// A Harvester or a Builder (RTS extension) moves with the same orders, with or without a Tactical Unit.
+export const isRtsUnit=o=>o?.tacticalUnit?o.tacticalUnit.enabled!==false:o?.rtsHarvester?o.rtsHarvester.enabled!==false:o?.rtsBuilder&&typeof o.rtsBuilder==='object'?o.rtsBuilder.enabled!==false:Array.isArray(o?.tags)&&o.tags.includes('rts-unit');
 // What a left click selects in Play: units, and the buildings of the RTS extension
 // (their production panel opens when selected). Orders still go to units only.
-export const isRtsSelectable=o=>isRtsUnit(o)||!!o&&o.enabled!==false&&[o.rtsProduction,o.rtsHeadquarters,o.rtsDepot].some(c=>c&&c.enabled!==false);
+export const isRtsSelectable=o=>isRtsUnit(o)||!!o&&o.enabled!==false&&[o.rtsProduction,o.rtsHeadquarters,o.rtsDepot,o.rtsConstruction].some(c=>c&&c.enabled!==false);
 // Move / attack-move with an oriented formation; `queue` appends a Shift waypoint.
 // Without options the call keeps the historical box layout and plain move order.
 export function orderRtsMove(entities,ids,target,{type='move',queue=false,formation=null}={}){
@@ -55,7 +55,7 @@ export function updateRtsOrders(entities,dt,playing,{mode='2d',passFriendlyUnits
   // Use the same collision set for pathfinding and movement to avoid deadlocks.
   const passAllies=passFriendlyUnits||cfg.passFriendlyUnits===true;
   // Fallen units do not block the living: a corpse on the way used to stop a whole wave.
-  const fallen=t=>t!==o&&healthOf(t)<=0&&(t.tacticalUnit||t.rtsHarvester||t.companyUnit||t.ai||t.type==='character'||t.tags?.includes?.('rts-unit'));
+  const fallen=t=>t!==o&&healthOf(t)<=0&&(t.tacticalUnit||t.rtsHarvester||t.rtsBuilder||t.companyUnit||t.ai||t.type==='character'||t.tags?.includes?.('rts-unit'));
   const standing=entities.some(fallen)?entities.filter(t=>!fallen(t)):entities;
   const collisionEntities=passAllies?standing.filter(t=>t===o||!sameFaction(o,t)||!(t.companyUnit||isRtsUnit(t)||t.playable3d||t.controller2d||t.type==='player')):standing;
   const actorBox=mode==='3d'?heroBox(o,'3d'):null;

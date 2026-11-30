@@ -169,7 +169,8 @@ test('editor: RTS objects, the starter kit and the wiring',async()=>{
   const made=state.entities.slice(1);assert.equal(state.entities[0].legacyExtension.keep,true,'existing objects untouched');
   assert.ok(new Set(state.entities.map(o=>o.id)).size===state.entities.length);assert.equal(state.nextId,Math.max(...state.entities.map(o=>o.id))+1);
   const count=key=>made.filter(o=>o[key]).length;
-  assert.deepEqual([count('rtsHeadquarters'),count('rtsProduction'),count('rtsResource'),count('rtsHarvester'),count('rtsCommander'),count('rtsMinimap')],[2,2,2,3,1,1],mode);
+  // Two barracks standing plus the constructible barracks model; two workers on each side.
+  assert.deepEqual([count('rtsHeadquarters'),count('rtsProduction'),count('rtsResource'),count('rtsHarvester'),count('rtsCommander'),count('rtsMinimap')],[2,3,2,4,1,1],mode);
   for(const factory of made.filter(o=>o.rtsProduction)){const template=made.find(o=>o.id===factory.rtsProduction.unitSourceId);assert.ok(template&&template.enabled===false&&template.tacticalUnit,'each barracks points at an inactive template');assert.equal(rts.rtsTeamOf(template),rts.rtsTeamOf(factory))}
   assert.ok(made.filter(o=>o.team==='enemy').every(o=>o.tags?.includes('enemy')),'enemy objects carry the tag the units auto-attack');
   assert.deepEqual(state.selected,made.map(o=>o.id));
@@ -252,7 +253,7 @@ test('scripts for real: a WarScript trains units, a JavaScript script reads the 
  const reply={states:[],commands:[{index:0,op:'call',name:'RTS.Train',args:[1]},{index:0,op:'call',name:'RTS.MoveTo',args:[1,2]},{index:0,op:'call',name:'Particles.Emit',args:[10]}]};
  assert.equal(validateScriptReply(reply,[{}]),reply);
  for(const name of ['RTS.constructor','RTS.Stock','RTS.Team','Particles.Explode'])assert.throws(()=>validateScriptReply({states:[],commands:[{index:0,op:'call',name,args:[]}]},[{}]),/interdite|Capacité/,name+' is not a command');
- const worker=read('js/core/web-script-worker.js');assert.match(worker,/b\.RTS=Object\.fromEntries\(\['AddResource','Train','CancelTraining','MoveTo','AttackMoveTo','Attack','Follow','Hold','Stop'\]/);assert.match(worker,/Progress:\(\)=>Number\(e\.rtsProduction\?\.progress\)\|\|0/);
+ const worker=read('js/core/web-script-worker.js');assert.match(worker,/b\.RTS=Object\.fromEntries\(\['AddResource','Train','CancelTraining','MoveTo','AttackMoveTo','Attack','Follow','Hold','Stop','Research','Build'\]/);assert.match(worker,/Progress:\(\)=>Number\(e\.rtsProduction\?\.progress\)\|\|0/);
 });
 
 test('script API: Particles.Play / Stop / Emit',async()=>{

@@ -2,7 +2,7 @@ import {suspendGamepadInput} from './input-actions.js';
 import {isTypingTarget} from './editor-clipboard.js';
 import {toolsState} from './view-options.js';
 import {hitGizmo2d,gizmoCenter} from './gizmos-2d.js';
-import {orderRtsMove,orderRtsGroup,isRtsUnit,isRtsSelectable} from './rts-orders.js';
+import {rtsCamera2dActive} from './rts-play-2d.js';
 import {state,notify} from './state.js';
 import {toWorld,zoomAt} from './camera.js';
 import {record,undo,redo} from './history.js';
@@ -23,12 +23,9 @@ export function attachInput(canvas,host){
  const clearBox=()=>{selectionBox.active=false;selectionBox.start=null;selectionBox.end=null};
  canvas.addEventListener('contextmenu',e=>e.preventDefault());
  canvas.addEventListener('pointerdown',e=>{
-  if(state.playing){
-   const point=toWorld(screen(e)),unit=[...state.entities].reverse().find(o=>o.visible!==false&&point.x>=o.x&&point.x<=o.x+o.w&&point.y>=o.y&&point.y<=o.y+o.h);
-   if(e.button===0&&unit&&isRtsSelectable(unit)){state.selected=additive(e)?(state.selected.includes(unit.id)?state.selected.filter(id=>id!==unit.id):[...state.selected,unit.id]):[unit.id];e.preventDefault();notify()}
-   if(e.button===2){const count=unit&&(unit.ai?.enabled||unit.tags?.includes('enemy'))?orderRtsGroup(state.entities,state.selected,'attack',unit.id):orderRtsMove(state.entities,state.selected,point);if(count)e.preventDefault()}
-   return;
-  }
+  // In Play the game owns the pointer: selection and RTS orders live in rts-play-2d.js,
+  // shared with play.html and exported games.
+  if(state.playing)return;
   if(e.button!==0&&e.button!==1&&e.button!==2)return;
   if(e.button===2){const point=toWorld(screen(e)),object=[...state.entities].reverse().find(o=>!o.editorHidden&&point.x>=o.x&&point.x<=o.x+o.w&&point.y>=o.y&&point.y<=o.y+o.h);if(object&&!state.selected.includes(object.id)){state.selected=[object.id];notify()}return}
   const p=screen(e);
@@ -110,7 +107,7 @@ export function attachInput(canvas,host){
  canvas.addEventListener('pointerup',finish);
  canvas.addEventListener('pointercancel',finish);
  canvas.addEventListener('lostpointercapture',finish);
- canvas.addEventListener('wheel',e=>{if(e.defaultPrevented)return;e.preventDefault();zoomAt(e.deltaY<0?1.1:1/1.1,screen(e))},{passive:false});
+ canvas.addEventListener('wheel',e=>{if(e.defaultPrevented||state.playing&&rtsCamera2dActive())return;e.preventDefault();zoomAt(e.deltaY<0?1.1:1/1.1,screen(e))},{passive:false});
  window.addEventListener('keydown',e=>{
   if(e.defaultPrevented||isTypingTarget(document.activeElement)||isTypingTarget(e.target)||document.body?.classList.contains('hub-open'))return;
   const key=e.key.toLowerCase();

@@ -40,9 +40,18 @@ export function scriptWorkerMain(){
   b.Animator=Object.fromEntries(['Play','CrossFade','SetSpeed','SetFloat','SetInteger','SetBool','SetTrigger','ResetTrigger'].map(method=>[method,(...args)=>command(entry,'call','Animator.'+method,args)]));
   // RTS extension: orders and economy are commands; reads come from this frame's snapshot.
   {const clean=text=>String(text??'').trim().replace(/[^a-zA-Z0-9]+/g,'_').replace(/^_+|_+$/g,'').slice(0,24)||'x',team=()=>String(e.aiFaction||(e.team??(e.ai?.enabled?'enemy':'player'))),key=resource=>'rts_'+clean(team())+'_'+clean(resource),stock=resource=>Math.max(0,Number(ctx.globals[key(resource)])||0);
-   b.RTS=Object.fromEntries(['AddResource','Train','CancelTraining','MoveTo','AttackMoveTo','Attack','Follow','Hold','Stop'].map(method=>[method,(...args)=>{command(entry,'call','RTS.'+method,args);return null}]));
+   const teamOf=o=>String(o.aiFaction||(o.team??(o.ai?.enabled?'enemy':'player'))),techOf=(method,name)=>{if(typeof name!=='string'||!name.trim()||name.length>60)throw Error('RTS.'+method+' attend le nom d’une technologie entre guillemets.');const wanted=clean(name).toLowerCase(),tech=ctx.entities.find(o=>o.rtsTech&&o.rtsTech.enabled!==false&&clean(o.rtsTech.name).toLowerCase()===wanted&&teamOf(o)===team());if(!tech)throw Error('RTS.'+method+' : technologie « '+name+' » introuvable dans l’équipe '+team()+'.');return tech};
+   b.RTS=Object.fromEntries(['AddResource','Train','CancelTraining','MoveTo','AttackMoveTo','Attack','Follow','Hold','Stop','Research','Build'].map(method=>[method,(...args)=>{
+    // A wrong call is refused here, in the script that made it, before it is sent.
+    if(method==='Research'){if(args.length!==1)throw Error('RTS.Research attend le nom d’une technologie.');techOf(method,args[0])}
+    if(method==='Build'){if(!e.rtsBuilder||e.rtsBuilder.enabled===false)throw Error('RTS.Build : composant « RTS · Bâtisseur » requis.');if(args.length!==3||!Number.isInteger(args[0])||!Number.isFinite(args[1])||!Number.isFinite(args[2]))throw Error('RTS.Build attend l’ID du modèle, x et y.');const model=ctx.entities.find(o=>o.id===args[0]);if(!model?.rtsBuildable||model.rtsConstruction||teamOf(model)!==team())throw Error('RTS.Build : modèle constructible introuvable dans l’équipe '+team()+'.')}
+    command(entry,'call','RTS.'+method,args);return null}]));
    Object.assign(b.RTS,{Team:team,Stock:resource=>stock(resource),Supply:()=>Number(ctx.globals[key('supply')])||0,SupplyCap:()=>Number(ctx.globals[key('supplyCap')])||0,Queue:()=>Math.max(0,Math.round(Number(e.rtsProduction?.queue)||0)),Progress:()=>Number(e.rtsProduction?.progress)||0,
-    Pay:(resource,amount)=>{amount=Number(amount);if(!Number.isFinite(amount)||amount<0||stock(resource)<amount)return false;ctx.globals[key(resource)]=stock(resource)-amount;command(entry,'call','RTS.Pay',[resource,amount]);return true}});}
+    Pay:(resource,amount)=>{amount=Number(amount);if(!Number.isFinite(amount)||amount<0||stock(resource)<amount)return false;ctx.globals[key(resource)]=stock(resource)-amount;command(entry,'call','RTS.Pay',[resource,amount]);return true},
+    // Technologies and construction: reads of this frame (Research and Build are commands above).
+    HasTech:name=>!String(name??'').trim()||Number(ctx.globals['rts_'+clean(team())+'_tech_'+clean(name).toLowerCase()])>0,
+    ResearchProgress:name=>{const tech=techOf('ResearchProgress',name);return tech.rtsTech.status==='done'?1:tech.rtsTech.status==='researching'?Math.max(0,Math.min(1,Number(tech.rtsTech.progress)||0)):0},
+    IsBuilding:()=>Math.trunc(Number(e.rtsBuilder?.siteId)||0)>0,BuildProgress:()=>e.rtsConstruction?Math.max(0,Math.min(1,Number(e.rtsConstruction.progress)||0)):1});}
   // FPS extension: reads come from the `fps_*` variables of this frame's snapshot; the rest are commands.
   // A wrong command is refused here, in the script that made it, before it is sent.
   {const g=key=>ctx.globals[key],num=key=>Math.round(Number(g(key))||0),weapons=['assaultRifle','smg','pistol','shotgun','sniper'];

@@ -77,3 +77,37 @@ test('sandboxed script: RTS reads use the real team and the real production queu
   assert.deepEqual(game.errors(),['']);
  }finally{game.restore();rts.resetRtsEconomy()}
 });
+
+test('sandboxed script: technologies and construction, and a refused command stops only its own script',async()=>{
+ const build=await import('../js/core/rts-build.js'),tech=await import('../js/core/rts-tech.js'),{updateRtsOrders}=await import('../js/core/rts-orders.js');
+ rts.resetRtsEconomy();build.resetRtsBuild();tech.resetRtsTech();
+ const hq=thing('HQ',0,0,{team:'blue',w:96,h:96,stats:stats(300,300),rtsHeadquarters:{...rts.defaultRtsHeadquarters(),startResources:'gold:400'}});
+ const mason=thing('Mason',200,200,{team:'blue',type:'character',stats:stats(40,40),rtsBuilder:build.defaultRtsBuilder()}),soldier=thing('Soldier',100,300,{team:'blue',type:'character',stats:stats(80,80),tacticalUnit:defaultTacticalUnit()}),ally=thing('Ally',160,300,{team:'blue',type:'character',stats:stats(80,80),tacticalUnit:defaultTacticalUnit()});
+ const depot=thing('Modèle · Dépôt',-900,-900,{team:'blue',enabled:false,w:96,h:96,stats:stats(200,200),rtsDepot:rts.defaultRtsDepot(),rtsBuildable:{...build.defaultRtsBuildable(),label:'Dépôt',cost:60,buildTime:.4}});
+ const arms=thing('Tech',0,-300,{team:'blue',rtsTech:{...tech.defaultRtsTech(),name:'Armes I',cost:100,researchTime:.2,effect:'damage',amount:100}}),other=thing('Tech',0,-360,{team:'red',rtsTech:{...tech.defaultRtsTech(),name:'Secret'}});
+ const entities=[hq,mason,soldier,ally,depot,arms,other],globals={},ctx={mode:'2d',playing:true,entities,globals,keys:new Set(),pressedKeys:new Set(),signal(){},log(){},allocateId:()=>Math.max(...entities.map(o=>o.id))+1};
+ const game=await workerGame(ctx,[
+  // The mason: asks for the research, then builds a depot once it is acquired, and reports what it reads.
+  [mason,'export const fields={frames:0,asked:false};export function Update(ctx){const f=ctx.fields;f.frames++;if(f.frames===2){ctx.Set("before",ctx.RTS.HasTech("Armes I")?1:0);ctx.RTS.Research("Armes I")}if(f.frames===4)ctx.Set("half",ctx.RTS.ResearchProgress("Armes I")>0?1:0);'
+   +'if(!f.asked&&ctx.RTS.HasTech("Armes I")){f.asked=true;ctx.RTS.Build('+depot.id+',400,400)}if(f.asked)ctx.Set("building",ctx.RTS.IsBuilding()?1:0)}'],
+  // Refused in the worker, before anything is sent: unknown technology, technology of another team, not a builder.
+  [soldier,'export function Start(ctx){ctx.RTS.Research("Secret")}'],
+  [hq,'export function Start(ctx){ctx.RTS.Build('+depot.id+',900,900)}'],
+  // Refused by the game when applied (an ally cannot be attacked): the error is this script’s, the others go on.
+  [ally,'export const fields={frames:0};export function Update(ctx){ctx.fields.frames++;if(ctx.fields.frames===1)ctx.RTS.Attack('+soldier.id+');ctx.Set("allyFrames",ctx.fields.frames)}']]);
+ try{
+  let site=null;
+  for(let i=0;i<90;i++){
+   await game.frame();updateRtsOrders(entities,.05,true,{mode:'2d'});rts.updateRtsEconomy(.05,ctx,{globals});build.updateRtsBuild(.05,ctx,{globals});tech.updateRtsTech(.05,ctx,{globals});
+   site??=entities.find(o=>o.rtsConstruction)||null;
+  }
+  assert.equal(globals.before,0);assert.equal(globals.half,1,'RTS.ResearchProgress follows the research');assert.equal(arms.rtsTech.status,'done');assert.equal(globals.rts_blue_tech_armes_i,1);
+  assert.equal(soldier.tacticalUnit.damage,18,'the technology asked from the sandbox was applied');
+  assert.ok(site,'RTS.Build from the sandbox placed the depot');assert.equal(rts.rtsTeamOf(site),'blue');assert.equal(globals.rts_blue_gold,400-100-60);
+  assert.equal(rts.rtsBuilt(site),true,'and the mason built it');assert.equal(globals.building,0,'RTS.IsBuilding is false again once it is finished');
+  const errors=game.errors();
+  assert.equal(errors[0],'');assert.match(errors[1],/RTS\.Research : technologie « Secret » introuvable dans l’équipe blue/);assert.match(errors[2],/RTS\.Build : composant « RTS · Bâtisseur » requis/);
+  assert.match(errors[3],/RTS\.Attack : cible refusée/,'the refusal is reported on the script that asked');
+  assert.equal(game.sandbox.failure??null,null,'the sandbox itself did not fail');assert.ok(globals.allyFrames>=30,'that script keeps running: '+globals.allyFrames);
+ }finally{game.restore();rts.resetRtsEconomy();build.resetRtsBuild();tech.resetRtsTech()}
+});

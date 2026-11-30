@@ -1,5 +1,7 @@
 # WarLike Engine + WarLike Editor — un moteur et son éditeur dans un seul dépôt
 
+> **Documentation.** [Guide du moteur](docs/engine-guide.md) · [Guide de l'éditeur](docs/editor-guide.md) · [Index de tous les documents](docs/README.md)
+
 > **Politique de création (20 novembre 2026).** WarLike Engine ne propose plus de jeux de démonstration préinstallés. Un nouveau projet 3D contient uniquement Main Camera, Terrain et Directional Light ; un nouveau projet 2D ne contient qu’une caméra 2D. Chaque créateur construit son propre gameplay, ses personnages et ses animations à partir des ressources et composants du moteur. Les anciennes scènes de certification sont conservées uniquement comme fixtures techniques et ne sont plus proposées dans les menus de création. Les projets existants ne sont pas effacés.
 
 

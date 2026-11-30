@@ -2,6 +2,8 @@
 
 **Spécification active (17 novembre 2026)** — Conception inspirée de [UnityEngine 6000.6](https://docs.unity.com/en-us/engine/6000.6/script-reference/unityengine) et [UnityEditor 6000.6](https://docs.unity.com/en-us/engine/6000.6/script-reference/unityeditor), adaptées au navigateur. Voir le [référentiel complet](docs/unity-6000-6-web-architecture.md).
 
+Pour l'état actuel du code, module par module : [guide du moteur](docs/engine-guide.md) et [guide de l'éditeur](docs/editor-guide.md). Tous les documents sont classés dans l'[index](docs/README.md).
+
 ## Frontière entre les modules
 
 - **WarLike Engine (runtime)** : scène canonique, GameObject/Component, Transform, moteur de rendu, physique, animation, scripts, input, audio, UI du joueur, sauvegardes. **Inclus dans Play et export.**

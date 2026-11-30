@@ -227,13 +227,14 @@ export const inspectorCoreComponentIds=new Set(['collider2d','rigidbody2d','join
 export function inspectorComponentGroup(id){return inspectorCoreComponentIds.has(id)?(id==='cameraRig'?'render':'physics'):'extension'}
 export const componentDependencies=Object.freeze({
  // Rigidbody 2D may legitimately run without a Collider 2D.
- collider2d:['joint2d','effector2d'],
- rigidbody2d:['joint2d','constantForce2d'],
- collider3d:['rigidbody3d','joint3d','controller3d','groundVehiclePhysics','aircraftPhysics'],
+ // A moving platform is skipped by the runtime without its solid kinematic body.
+ collider2d:['joint2d','effector2d','platformMotion'],
+ rigidbody2d:['joint2d','constantForce2d','platformMotion'],
+ collider3d:['rigidbody3d','joint3d','controller3d','groundVehiclePhysics','aircraftPhysics','platformMotion'],
  aircraftPhysics:['aircraftSystems','aircraftLandingGear'],
  aircraftSystems:['aircraftLandingGear'],
  vehicleController:['groundVehiclePhysics'],
- rigidbody3d:['joint3d','groundVehiclePhysics','aircraftPhysics','constantForce']
+ rigidbody3d:['joint3d','groundVehiclePhysics','aircraftPhysics','constantForce','platformMotion']
 });
 export function componentRemovalBlockers(object,id){
  return (Object.hasOwn(componentDependencies,id)?componentDependencies[id]:[]).filter(dependent=>object?.[dependent]!=null);
@@ -299,7 +300,24 @@ export function applyAdventureActorKit(object,kit,mode='3d'){
  if(['slime','horror','driver'].includes(kit))object.playable3d=true;
  return true;
 }
-export function resetObjectComponent(object,id){const definition=[...webComponentDefinitions,...registeredComponentChoices('2d'),...registeredComponentChoices('3d')].find(d=>d.id===id);if(!definition||!hasObjectComponent(object,id))return false;object[id]=definition.create();return true}
+// "Réinitialiser" restores default values without breaking the components that
+// depend on this one: same invariants as addObjectComponent.
+function reconcileResetComponent(object,id,previous){
+ const validKind=(kind,list)=>list.includes(kind)?kind:null;
+ if(id==='aircraftPhysics'&&validKind(previous?.kind,['airplane','helicopter'])==='helicopter')object.aircraftPhysics={...defaultHelicopterPhysics(),enabled:true};
+ if(id==='groundVehiclePhysics'){const kind=validKind(previous?.kind,['car','truck','tracked']);if(kind)object.groundVehiclePhysics=defaultGroundVehiclePhysics(kind);}
+ if(id==='aircraftLandingGear'&&object.aircraftPhysics&&object.aircraftLandingGear.kind!==object.aircraftPhysics.kind&&['airplane','helicopter'].includes(object.aircraftPhysics.kind))object.aircraftLandingGear=defaultAircraftLandingGear(object.aircraftPhysics.kind);
+ if(['rigidbody3d','aircraftPhysics','groundVehiclePhysics'].includes(id)&&object.rigidbody3d){
+  const body=object.rigidbody3d,vehicle=object.aircraftPhysics||object.groundVehiclePhysics;
+  if(vehicle){body.enabled=true;body.kinematic=false;body.lockRotations=false;if(Number.isFinite(vehicle.mass))body.mass=vehicle.mass;}
+  else if(id==='rigidbody3d'){
+   if(object.platformMotion){body.enabled=true;body.kinematic=true;}
+   if(object.joint3d||object.constantForce)body.lockRotations=false;
+  }
+ }
+ if(id==='rigidbody2d'&&object.platformMotion&&object.rigidbody2d)Object.assign(object.rigidbody2d,{enabled:true,bodyType:'kinematic',vx:0,vy:0});
+}
+export function resetObjectComponent(object,id){const definition=[...webComponentDefinitions,...registeredComponentChoices('2d'),...registeredComponentChoices('3d')].find(d=>d.id===id);if(!definition||!hasObjectComponent(object,id))return false;const previous=object[id];object[id]=definition.create();reconcileResetComponent(object,id,previous);return true}
 export function removeObjectComponent(object,id){if(![...webComponentDefinitions,...registeredComponentChoices('2d'),...registeredComponentChoices('3d')].some(d=>d.id===id)||!hasObjectComponent(object,id)||componentRemovalBlockers(object,id).length)return false;delete object[id];if(id==='collider2d')object.collision2d=false;if(id==='collider3d')object.collision3d=false;if(id==='superhero')delete object.heroState;if(id==='survival')delete object.survivalState;return true}
 export {webComponentKinds as webDataComponentKinds} from './runtime-capabilities.js';
 export function inspectorComponentRank(title){

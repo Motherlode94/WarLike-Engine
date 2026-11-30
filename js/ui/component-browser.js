@@ -76,6 +76,24 @@ export const orderComponentBrowserOptions=options=>[...options].sort((a,b)=>
  componentBrowserCategory(a).localeCompare(componentBrowserCategory(b),'fr')||
  a.name.localeCompare(b.name,'fr')
 );
+// Search results are ranked like Unity's picker: the component whose name
+// matches best comes first, so typing a few letters then Enter adds it.
+// 0 exact name · 1 name starts with the query · 2 a word of the name starts
+// with it · 3 name contains it · 4 match only in category/description/ID.
+export const componentSearchScore=(option,query)=>{
+ const q=normalizeComponentSearch(query).trim().replace(/\s+/g,' ');if(!q)return 4;
+ const name=normalizeComponentSearch(option.name);
+ if(name===q)return 0;
+ if(name.startsWith(q))return 1;
+ if(name.split(/[^\p{L}\p{N}]+/u).some(word=>word.startsWith(q)))return 2;
+ return name.includes(q)?3:4;
+};
+export const rankComponentBrowserOptions=(options,query)=>{
+ const ordered=orderComponentBrowserOptions(options);
+ if(!normalizeComponentSearch(query).trim())return ordered;
+ return ordered.map((option,index)=>({option,index,score:componentSearchScore(option,query)}))
+  .sort((a,b)=>a.score-b.score||a.index-b.index).map(entry=>entry.option);
+};
 export function openComponentBrowser(){
  const button=document.querySelector('#objectComponentBrowser>summary');
  if(button)button.click();
@@ -158,7 +176,12 @@ export function renderComponentBrowser(parent,owner,nativeCatalog,openScript){
  const outside=e=>{if(!popup.contains(e.target)&&!heading.contains(e.target))close()};
  const keyboard=e=>{
   if(e.key==='Escape'){e.preventDefault();if(activeSubcategory&&!search.value.trim()){activeSubcategory=null;render()}else if(activeCategory&&!search.value.trim()){activeCategory=null;render()}else close()}
-  if(e.key==='ArrowDown'&&document.activeElement===search){e.preventDefault();list.querySelector('button:not(:disabled)')?.focus()}
+  const buttons=[...list.querySelectorAll('button:not(:disabled)')],current=buttons.indexOf(document.activeElement);
+  if(e.key==='ArrowDown'&&document.activeElement===search){e.preventDefault();buttons[0]?.focus()}
+  else if(e.key==='ArrowDown'&&current>=0){e.preventDefault();buttons[Math.min(buttons.length-1,current+1)].focus()}
+  else if(e.key==='ArrowUp'&&current>=0){e.preventDefault();if(current===0)search.focus();else buttons[current-1].focus()}
+  // Enter in the search field adds the best match, as in Unity.
+  else if(e.key==='Enter'&&document.activeElement===search&&search.value.trim()){e.preventDefault();list.querySelector('button.component-browser-option:not(:disabled)')?.click()}
  };
  const attach=option=>{
   close();
@@ -172,7 +195,7 @@ export function renderComponentBrowser(parent,owner,nativeCatalog,openScript){
  };
  const render=()=>{
   const query=search.value.trim();list.replaceChildren();trail.replaceChildren();
-  const matched=orderComponentBrowserOptions(options.filter(o=>componentBrowserMatches(o,query)));
+  const matched=rankComponentBrowserOptions(options.filter(o=>componentBrowserMatches(o,query)),query);
   const hasQuery=!!query;
   const back=make('button','component-browser-back',activeCategory?'‹  Composants':'Composants');
   back.type='button';back.disabled=!activeCategory||hasQuery;

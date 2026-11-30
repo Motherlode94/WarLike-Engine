@@ -29,10 +29,26 @@ export function findPlayerActor(entities,{mode='3d',isCharacter=()=>false}={}){
 export function ensureStats(o){o.stats??={...defaultStats(),maxHealth:Math.max(100,healthOf(o)),health:Math.max(0,healthOf(o))};return o.stats}
 export function ensureAi(o){o.ai={...defaultAi(),...o.ai};return o.ai}
 export function setHealth(o,value){const s=ensureStats(o);s.health=clamp(n(value),0,Math.max(1,n(s.maxHealth,100)));o.hp=s.health;return s.health}
-export function inventoryCount(o,id){const inv=o?.inventory;if(!inv||!id)return 0;return Math.max(0,n(Array.isArray(inv.items)?inv.items.find(item=>item.id===id)?.count:inv[id]??inv.items?.[id]))}
-export function inventoryAdd(o,id,count=1){o.inventory??=defaultInventory();const inv=o.inventory;count=Math.floor(n(count));if(!id||count<=0)return false;const existing=inv.items.find(i=>i.id===id);if(!existing&&inv.items.length>=Math.max(1,n(inv.capacity,16)))return false;if(existing)existing.count+=count;else inv.items.push({id,count});return true}
-export function inventoryRemove(o,id,count=1){const item=o.inventory?.items?.find(i=>i.id===id);count=Math.floor(n(count));if(!item||count<=0||item.count<count)return false;item.count-=count;if(item.count===0){o.inventory.items=o.inventory.items.filter(i=>i!==item);for(const slot of Object.keys(o.inventory.equipment||{}))if(o.inventory.equipment[slot]===id)o.inventory.equipment[slot]=null}return true}
-export function equipItem(o,id,slot='weapon'){if(!o.inventory?.items?.some(i=>i.id===id&&i.count>0)||!['weapon','armor'].includes(slot))return false;o.inventory.equipment??={weapon:null,armor:null};o.inventory.equipment[slot]=id;return true}
+// Inventories exist in three stored shapes: the current {items:[{id,count}]},
+// and two older maps kept as authored ({items:{potion:2}} and {ammo:35}). Every
+// operation writes back in the shape it found (WL-COMPAT-001) instead of throwing.
+const inventoryReserved=new Set(['capacity','items','equipment','__proto__','prototype','constructor']);
+const inventoryStore=inv=>{
+ if(Array.isArray(inv.items))return {list:inv.items};
+ if(inv.items&&typeof inv.items==='object')return {map:inv.items};
+ if(Object.keys(inv).some(key=>!inventoryReserved.has(key)&&typeof inv[key]==='number'))return {map:inv,reserved:true};
+ inv.items=[];return {list:inv.items};
+};
+const inventoryEntry=(list,id)=>list.find(item=>item&&item.id===id);
+const mapKey=(store,id)=>typeof id==='string'&&!['__proto__','prototype','constructor'].includes(id)&&!(store.reserved&&inventoryReserved.has(id));
+export function inventoryCount(o,id){const inv=o?.inventory;if(!inv||typeof inv!=='object'||!id)return 0;if(Array.isArray(inv.items))return Math.max(0,n(inventoryEntry(inv.items,id)?.count));return Math.max(0,n(Object.hasOwn(inv,id)&&!inventoryReserved.has(id)?inv[id]:inv.items&&typeof inv.items==='object'&&Object.hasOwn(inv.items,id)?inv.items[id]:0))}
+export function inventoryAdd(o,id,count=1){if(!o.inventory||typeof o.inventory!=='object')o.inventory=defaultInventory();const inv=o.inventory;count=Math.floor(n(count));if(!id||count<=0)return false;const store=inventoryStore(inv);
+ if(store.map){if(!mapKey(store,id))return false;store.map[id]=Math.max(0,n(Object.hasOwn(store.map,id)?store.map[id]:0))+count;return true}
+ const existing=inventoryEntry(store.list,id);if(!existing&&store.list.filter(Boolean).length>=Math.max(1,n(inv.capacity,16)))return false;if(existing)existing.count=Math.max(0,n(existing.count))+count;else store.list.push({id,count});return true}
+export function inventoryRemove(o,id,count=1){const inv=o?.inventory;count=Math.floor(n(count));if(!inv||typeof inv!=='object'||!id||count<=0)return false;
+ if(!Array.isArray(inv.items)){const store=inventoryStore(inv);if(!store.map||!mapKey(store,id)||!Object.hasOwn(store.map,id)||n(store.map[id])<count)return false;store.map[id]=n(store.map[id])-count;return true}
+ const item=inventoryEntry(inv.items,id);if(!item||n(item.count)<count)return false;item.count=n(item.count)-count;if(item.count===0){inv.items=inv.items.filter(i=>i!==item);for(const slot of Object.keys(inv.equipment||{}))if(inv.equipment[slot]===id)inv.equipment[slot]=null}return true}
+export function equipItem(o,id,slot='weapon'){if(!id||inventoryCount(o,id)<=0||!['weapon','armor'].includes(slot))return false;if(!o.inventory.equipment||typeof o.inventory.equipment!=='object')o.inventory.equipment={weapon:null,armor:null};o.inventory.equipment[slot]=id;return true}
 export function damage(o,amount,{kind='physical'}={}){let hit=Math.max(0,n(amount));const defense=o.combatDefense;if(defense?.enabled!==false&&defense)hit*=1-clamp(n(defense[kind==='magic'?'magicResistance':'physicalResistance']),0,100)/100;const hero=o.heroState;if(hero?.invulnerable>0)return healthOf(o);if(hero?.shield>0){const absorbed=Math.min(hit,Math.max(0,n(hero.shield)));hero.shield-=absorbed;hit-=absorbed;o._heroShieldImpact=absorbed>0}hit*=1-skillRank(o,'guard')*.04;return setHealth(o,healthOf(o)-hit)}
 export function updateStats(entities,dt){for(const o of entities){if(!o.stats)continue;const s=o.stats;s.stamina=clamp(n(s.stamina)+Math.max(0,n(s.staminaRegen,14))*dt,0,Math.max(1,n(s.maxStamina,100)));}}
 export function updateAi(entities,player,dt,{mode}={}){

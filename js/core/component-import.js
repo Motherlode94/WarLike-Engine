@@ -4,10 +4,13 @@
 // filters, Character Select…). WL-COMPAT-001: component data is never lost
 // silently on a load path.
 import {componentChoices} from './component-definitions.js';
+import {componentRegistryVersion} from './component-registry.js';
 const plain=value=>value!==null&&typeof value==='object'&&!Array.isArray(value)&&(Object.getPrototypeOf(value)===Object.prototype||Object.getPrototypeOf(value)===null);
 const FORBIDDEN=new Set(['__proto__','prototype','constructor','id','name','type','x','y','w','h','color','parentId']);
-let ids=null;
-export const registeredComponentIds=()=>ids??=new Set([...componentChoices('2d'),...componentChoices('3d')].map(d=>d.id).filter(id=>typeof id==='string'&&/^[a-zA-Z][a-zA-Z0-9]{1,63}$/.test(id)&&!FORBIDDEN.has(id)));
+// Cached, but refreshed when an extension registers or unregisters a component:
+// a component registered after the first import must not lose its data.
+let ids=null,idsVersion=-1;
+export const registeredComponentIds=()=>ids&&idsVersion===componentRegistryVersion()?ids:(idsVersion=componentRegistryVersion(),ids=new Set([...componentChoices('2d'),...componentChoices('3d')].map(d=>d.id).filter(id=>typeof id==='string'&&/^[a-zA-Z][a-zA-Z0-9]{1,63}$/.test(id)&&!FORBIDDEN.has(id))));
 function jsonSafe(value,depth=0){
  if(depth>24)return false;
  if(value===null||typeof value==='string'||typeof value==='boolean')return true;

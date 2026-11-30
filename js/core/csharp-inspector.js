@@ -33,3 +33,10 @@ export function persistCsharpProperty(entities,actorId,component,property) {
  keys.forEach((key,index)=>{definition[key]=values[index]});
  return true;
 }
+// Reset restores the default values of a data component but keeps what
+// identifies it: its kind and the runtime it was attached for. Dropping
+// runtime:'web' would silently turn a portable component into a C#-only one.
+export function resetNativeComponent(definition,defaults){
+ const base=Object.hasOwn(defaults,definition.kind)?structuredClone(defaults[definition.kind]):{};
+ return {kind:definition.kind,...base,...(typeof definition.runtime==='string'?{runtime:definition.runtime}:{})};
+}

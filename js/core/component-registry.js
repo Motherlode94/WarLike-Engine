@@ -2,6 +2,9 @@
 // Extensions may attach data but must provide a separately verified runtime integration.
 // Definitions/functions remain in the registry, never serialized into the scene.
 const registry=new Map();
+// Bumped on every change so caches derived from the registry can refresh.
+let registryVersion=0;
+export const componentRegistryVersion=()=>registryVersion;
 const idPattern=/^[a-z][a-zA-Z0-9]{2,63}$/;
 const allowedTypes=new Set(['number','boolean','string','color','enum','vector3']);
 const modes=new Set(['2d','3d']);
@@ -37,10 +40,10 @@ export function validateComponentManifest(spec,builtinIds=[]){
 export function registerComponentManifest(spec,{builtinIds=[]}={}){
  const manifest=validateComponentManifest(spec,builtinIds);
  if(registry.has(manifest.id))throw Error('Component already registered: '+manifest.id);
- registry.set(manifest.id,manifest);
+ registry.set(manifest.id,manifest);registryVersion++;
  return manifest.id;
 }
-export function unregisterComponentManifest(id){return registry.delete(id)}
+export function unregisterComponentManifest(id){const removed=registry.delete(id);if(removed)registryVersion++;return removed}
 export function getRegisteredComponentManifest(id){return registry.get(id)||null}
 export function getRegisteredComponentManifests(mode){
  return [...registry.values()].filter(x=>x.modes.includes(mode));

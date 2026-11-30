@@ -141,6 +141,7 @@ export const playerModules=[
   "js/core/paranormal-atmosphere.js",
   "js/core/paranormal-detector.js",
   "js/core/paranormal-evidence.js",
+  "js/core/paranormal-haunted-object.js",
   "js/core/paranormal-manifestation.js",
   "js/core/paranormal-possession.js",
   "js/core/paranormal-sanity.js",

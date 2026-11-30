@@ -9,6 +9,7 @@ import {inspectRuntimeCompatibility} from '../core/runtime-capabilities.js';
 import {gameProject} from '../core/game-project.js';
 import {groundHint,referenceHints,createGroundUnder} from '../core/ground-hint.js';
 import {cinematicHints} from '../core/cinematic-hints.js';
+const countLabel=(count,word)=>count+' '+word+(count>1?'s':'');
 const make=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text)el.textContent=text;return el};
 // The Add Component picker lists every component supported by the current
 // project mode. Existing entities and unknown legacy component data are untouched.
@@ -159,7 +160,10 @@ export function renderComponentBrowser(parent,owner,nativeCatalog,openScript){
   const anchor=heading.getBoundingClientRect(),width=Math.min(330,Math.max(240,window.innerWidth-16));
   popup.style.width=width+'px';
   popup.style.left=Math.max(8,Math.min(window.innerWidth-width-8,anchor.left+(anchor.width-width)/2))+'px';
-  const above=window.innerHeight-anchor.bottom<300&&anchor.top>300;
+  // Open on the side with more room and never taller than that room, so the
+  // list is never cut off by the window edge.
+  const below=window.innerHeight-anchor.bottom,above=below<300&&anchor.top>below;
+  popup.style.maxHeight=Math.max(180,Math.min(520,(above?anchor.top:below)-13))+'px';
   popup.style.top=above?'auto':Math.max(8,anchor.bottom+5)+'px';
   popup.style.bottom=above?Math.max(8,window.innerHeight-anchor.top+5)+'px':'auto';
  };
@@ -198,7 +202,7 @@ export function renderComponentBrowser(parent,owner,nativeCatalog,openScript){
   const matched=rankComponentBrowserOptions(options.filter(o=>componentBrowserMatches(o,query)),query);
   const hasQuery=!!query;
   const back=make('button','component-browser-back',activeCategory?'‹  Composants':'Composants');
-  back.type='button';back.disabled=!activeCategory||hasQuery;
+  back.type='button';back.disabled=!activeCategory||hasQuery;trail.hidden=hasQuery;
   back.onclick=()=>{if(activeSubcategory)activeSubcategory=null;else activeCategory=null;render();search.focus()};
   trail.append(back);
   if(activeCategory&&!hasQuery)trail.append(make('span','component-browser-current','› '+activeCategory+(activeSubcategory?' › '+activeSubcategory:'')));
@@ -218,11 +222,11 @@ export function renderComponentBrowser(parent,owner,nativeCatalog,openScript){
     const button=make('button','component-browser-folder');
     button.type='button';button.dataset.category=category;
     button.append(make('span','',category),make('span','component-browser-chevron','›'));
-    button.title=members.length+' composants';
+    button.title=countLabel(members.length,'composant');
     button.onclick=()=>{activeCategory=category;activeSubcategory=null;render()};
     list.append(button);
    }
-   hint.textContent=matched.length+' composants réels · Ouvre une catégorie ou recherche par nom.';
+   hint.textContent=countLabel(matched.length,'composant')+' · Ouvre une catégorie ou tape un nom.';
   }else{
    const categoryItems=activeCategory&&!hasQuery?matched.filter(option=>unityComponentCategory(option)===activeCategory):matched;
    const items=activeSubcategory&&!hasQuery?categoryItems.filter(option=>pathOf(option)[1]===activeSubcategory):categoryItems;
@@ -237,7 +241,9 @@ export function renderComponentBrowser(parent,owner,nativeCatalog,openScript){
     for(const item of children.direct)renderOption(item);
    }else for(const option of items)renderOption(option);
    if(!items.length)list.append(make('p','component-browser-empty','Aucun composant trouvé pour cette recherche.'));
-   hint.textContent=items.length+' composants disponibles · Web = Play navigateur ; .NET local = pont C# requis ; données seules = aucun runtime certifié. Les composants déjà présents restent intacts.';
+   hint.textContent=hasQuery
+    ?countLabel(items.length,'résultat')+(items.length?' · Entrée ajoute le premier · ↑ ↓ pour parcourir':'')
+    :countLabel(items.length,'composant')+' · Web = Play navigateur ; .NET local = pont C# requis ; données seules = sans runtime certifié. Les composants déjà présents restent intacts.';
   }
  };
 
@@ -276,7 +282,7 @@ export function finishInspector(root,owner,templates,nativeCatalog,renderNative,
  });
  const header=root.querySelector('.inspector-object');if(header){
   const actions=make('div','inspector-object-actions'),blueprint=make('button','','⬡ Blueprint');blueprint.type='button';blueprint.onclick=()=>{state.selected=[owner.id];document.getElementById('openBlueprint')?.click()};const ping=make('button','','Repérer');ping.type='button';ping.title='Repérer cet objet dans Hierarchy';ping.onclick=()=>{const row=[...document.querySelectorAll('#objects [data-object-id]')].find(row=>row.dataset.objectId===String(owner.id));if(!row)return;for(const group of [row.parentElement,row.parentElement?.parentElement])if(group?.tagName==='DETAILS')group.open=true;row.scrollIntoView({block:'nearest'});row.classList.remove('inspector-ping');requestAnimationFrame(()=>row.classList.add('inspector-ping'))};actions.append(ping,blueprint);header.append(actions);
-  const meta=header.querySelector('small');if(meta)meta.textContent=(workspace.mode==='3d'?'GameObject 3D':'GameObject 2D')+' · '+cards.length+' composants';
+  const meta=header.querySelector('small');if(meta)meta.textContent=(workspace.mode==='3d'?'GameObject 3D':'GameObject 2D')+' · '+countLabel(cards.length,'composant');
   // Problèmes de ce GameObject, visibles avant Play : un composant incomplet (Articulation sans corps,
   // Blueprint invalide, composant non exporté…) est signalé ici au lieu d'apparaître seulement au lancement.
   if(!state.playing)setTimeout(()=>{if(!header.isConnected)return;header.querySelector('.inspector-object-issues')?.remove();

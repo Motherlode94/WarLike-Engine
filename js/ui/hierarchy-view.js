@@ -49,7 +49,7 @@ export function renderSceneHierarchy(){
   command('▾','Déplier tous les GameObjects',()=>foldsAll(true)),
   command('▸','Replier tous les GameObjects',()=>foldsAll(false))
  );
- const summary=el('span','unity-hierarchy-total',state.entities.length+' objets');toolbar.append(summary);
+ const summary=el('span','unity-hierarchy-total',state.entities.length+(state.entities.length>1?' objets':' objet'));toolbar.append(summary);
  const current=gameProject.scenes.find(scene=>scene.id===gameProject.activeSceneId);
  const scene=el('div','unity-scene-root'),title=el('strong','',current?.name||(workspace.mode==='3d'?'Scène 3D':'Scène 2D'));
  scene.append(el('span','unity-scene-icon','◇'),title,toolbar);root.append(scene);
@@ -170,8 +170,16 @@ export function renderSceneHierarchy(){
   }
   for(const object of objects){const node=createRow(object,0,new Set());if(node)parent.append(node)}
  }
- if(!groups.size)root.append(el('p','unity-hierarchy-empty',query?'Aucun objet correspondant.':'La scène est vide.'));
- summary.textContent=state.entities.length+' objets'+(query?' · filtre actif':'');
+ if(!groups.size){
+  const empty=el('div','unity-hierarchy-empty');empty.append(el('p','',query?'Aucun objet correspondant.':'La scène est vide.'));
+  // Empty scene: offer the first action instead of a dead end. Reuses the
+  // existing create command, so the result is identical to the « + » button.
+  const create=document.getElementById('quickCreateObject');
+  if(!query&&create&&!state.playing){const add=el('button','unity-hierarchy-empty-action','＋ Créer un GameObject');add.type='button';add.onclick=()=>create.click();empty.append(add)}
+  if(query){const clear=el('button','unity-hierarchy-empty-action','Effacer le filtre');clear.type='button';clear.onclick=()=>{const search=document.querySelector('#hierarchySearch');if(search){search.value='';search.dispatchEvent(new Event('input',{bubbles:true}));search.focus()}};empty.append(clear)}
+  root.append(empty);
+ }
+ summary.textContent=state.entities.length+(state.entities.length>1?' objets':' objet')+(query?' · filtre actif':'');
  root.onkeydown=event=>{
   if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
   const row=event.target.closest('.unity-hierarchy-row');if(!row)return;

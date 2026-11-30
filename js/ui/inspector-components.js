@@ -99,11 +99,12 @@ export function decorateInspectorComponents(root,owner){
   return !builtinVisualTitles.has(card.dataset.componentTitle);
  });
  if(extensionCards.length){
-  const toggle=make('button','inspector-extensions-toggle','▸ Extensions · '+extensionCards.length+' composants');
+  const extensionCount=extensionCards.length+(extensionCards.length>1?' composants':' composant');
+  const toggle=make('button','inspector-extensions-toggle','▸ Extensions · '+extensionCount);
   toggle.type='button';
   const update=()=>{
    const open=expandedExtensionObjects.has(context);
-   toggle.textContent=(open?'▾':'▸')+' Extensions · '+extensionCards.length+' composants';
+   toggle.textContent=(open?'▾':'▸')+' Extensions · '+extensionCount;
    toggle.setAttribute('aria-expanded',String(open));
    for(const card of extensionCards)card.hidden=!open;
   };

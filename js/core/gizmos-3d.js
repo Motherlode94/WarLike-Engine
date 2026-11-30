@@ -89,7 +89,10 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
  const strengthControl=document.createElement('input');strengthControl.type='number';strengthControl.min='.05';strengthControl.max='4';strengthControl.step='.1';strengthControl.value='.8';strengthControl.style.cssText=radiusControl.style.cssText;strengthControl.setAttribute('aria-label','Force de brosse');
  const layerControl=document.createElement('select');layerControl.style.cssText=terrainMode.style.cssText;layerControl.setAttribute('aria-label','Matériau terrain');
  for(const value of terrainLayers){const opt=document.createElement('option');opt.value=value;opt.textContent=value;layerControl.append(opt)}
- terrainTools.append(document.createTextNode('Gaia ·'),terrainMode,document.createTextNode('Rayon'),radiusControl,document.createTextNode('Force'),strengthControl,layerControl);
+ // A caption and its control wrap together: a field is never separated from
+ // its name when the toolbar breaks onto a second line.
+ const field=(caption,control)=>{const label=document.createElement('label');label.style.cssText='display:inline-flex;align-items:center;gap:5px;white-space:nowrap';label.append(caption,control);return label};
+ terrainTools.append(field('Gaia ·',terrainMode),field('Rayon',radiusControl),field('Force',strengthControl),layerControl);
  host.append(terrainTools);
  const selectedTerrain=()=>state.entities.find(o=>state.selected.includes(o.id)&&(o.name==='Terrain'||o.terrainHeightfield||o.type==='terrain3d'));
  const selectedRoad=()=>state.entities.find(o=>state.selected.includes(o.id)&&o.roadSpline);
@@ -102,7 +105,7 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
  const roadFinish=document.createElement('button');roadFinish.type='button';roadFinish.textContent='Terminer';roadFinish.hidden=true;
  const roadWidth=document.createElement('input');roadWidth.type='number';roadWidth.min='1';roadWidth.max='60';roadWidth.step='.5';roadWidth.value='6';roadWidth.setAttribute('aria-label','Largeur de route en mètres');
  roadWidth.style.cssText=radiusControl.style.cssText;
- terrainTools.append(document.createTextNode('Route'),roadButton,document.createTextNode('m'),roadWidth,roadFinish);
+ terrainTools.append(roadButton,field('Largeur (m)',roadWidth),roadFinish);
  // WB 2.6: editable road-owned streetscape settings; no duplicate geometry source.
  const streetscapeInputs={};
  for(const [key,label,min,max,step,fallback] of [
@@ -115,7 +118,7 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
   control.style.cssText=radiusControl.style.cssText;
   control.setAttribute('aria-label',label);
   streetscapeInputs[key]={control,min,max,fallback};
-  terrainTools.append(document.createTextNode(label),control);
+  terrainTools.append(field(label,control));
   control.onchange=()=>{
    const road=selectedRoad();if(!road||state.playing)return;
    const value=Number(control.value);
@@ -130,7 +133,7 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
  const gradeApply=document.createElement('button');gradeApply.type='button';gradeApply.textContent='Appliquer';gradeApply.disabled=true;
  const shoulderWidth=document.createElement('input');shoulderWidth.type='number';shoulderWidth.min='0';shoulderWidth.max='32';shoulderWidth.step='.5';shoulderWidth.value='2';shoulderWidth.setAttribute('aria-label','Largeur des accotements en mètres');shoulderWidth.style.cssText=radiusControl.style.cssText;
  const gradeInfo=document.createElement('span');gradeInfo.setAttribute('role','status');gradeInfo.style.maxWidth='180px';
- terrainTools.append(document.createTextNode('Accotement'),shoulderWidth,gradePreview,gradeApply,gradeInfo);
+ terrainTools.append(field('Accotement',shoulderWidth),gradePreview,gradeApply,gradeInfo);
  const cityButton=document.createElement('button');cityButton.type='button';cityButton.textContent='＋ Quartier';
  cityButton.title='Générer de vrais bâtiments 3D de chaque côté de la route Gaia sélectionnée';
  cityButton.setAttribute('aria-label','Générer un quartier le long de la route sélectionnée');

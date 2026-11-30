@@ -25,6 +25,7 @@ import {initCharacterSelectUi} from './ui/character-select-ui.js';
 import {initLinkOfferUi} from './ui/link-offer-ui.js';
 import {initRtsHudUi} from './ui/rts-hud-ui.js';
 import {initWeatherOverlay} from './ui/weather-overlay.js';
+import {initGenreKitHud} from './ui/genre-kit-hud.js';
 import {initGameFlowUi} from './ui/game-flow-ui.js';
 import {initLifeUi} from './ui/life-ui.js';
 import {initCompanyUi} from './ui/company-ui.js';
@@ -48,7 +49,7 @@ export function startPlayer(data){
  startRenderer(canvas,host);startGameSimulation();
  // Camera widgets are detached runtime adapters, never Editor DOM or services.
  init3d(document.getElementById('canvas3d'),host,{toggle:document.createElement('button'),focus:document.createElement('button'),status:document.getElementById('view3dStatus')});
- initGameFlowUi();initCinematicUi();initCharacterSelectUi();initLinkOfferUi();initRtsHudUi();initWeatherOverlay();initLifeUi();initCompanyUi();initHeroForgeUi();initSurvivalUi();initAdventureUi();initLanPanel();initCreativeRuntime();
+ initGameFlowUi();initCinematicUi();initCharacterSelectUi();initLinkOfferUi();initRtsHudUi();initWeatherOverlay();initGenreKitHud();initLifeUi();initCompanyUi();initHeroForgeUi();initSurvivalUi();initAdventureUi();initLanPanel();initCreativeRuntime();
  let wasPlaying=false;const frame=now=>{requestAnimationFrame(frame);if(wasPlaying&&!state.playing)stopSources();wasPlaying=state.playing;updateAudioSources(now/1000);overlay.update(state.entities,{playing:state.playing,width:host.clientWidth,height:host.clientHeight});unityMedia.update(state.entities,{playing:state.playing})};requestAnimationFrame(frame);
  document.dispatchEvent(new Event('warlike:project'));notify();
 }

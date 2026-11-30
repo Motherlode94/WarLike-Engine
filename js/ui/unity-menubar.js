@@ -331,6 +331,7 @@ function menuSpec(){
     sep,createItem('Tilemap','tilemap-2d','2d')
    ]),
    sub('Vitrines jouables',[createItem('Vitrine 3D · Vallée (ciel, météo, brume, camp, personnage)','showcase-3d','3d'),createItem('Vitrine 2D · Plateforme (héros, pièces, pluie, lanternes)','showcase-2d','2d')]),
+   sub('Action-Plateforme',[createItem('Kit de départ Action-Plateforme (jouable)','platformer-kit','2d'),sep,createItem('Ennemi qui marche','platformer-enemy','2d'),createItem('Ennemi qui vole','platformer-flyer','2d'),createItem('Piège','platformer-hazard','2d')]),
    sub('RTS',[
     createItem('Kit de départ RTS (jouable)','rts-kit'),sep,
     createItem('Quartier général','rts-hq'),createItem('Caserne (production)','rts-barracks'),createItem('Dépôt','rts-depot'),createItem('Gisement de ressource','rts-resource'),

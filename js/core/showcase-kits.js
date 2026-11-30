@@ -7,7 +7,8 @@
 //   showcasePlatformer2d: a platform run at dusk, coins to collect, a star to reach.
 import {prefab3d,get3dAsset} from '../assets/catalog-3d.js';
 import {getAsset} from '../assets/catalog.js';
-import {defaultController} from './gameplay-components.js';
+import {defaultController,defaultStats} from './gameplay-components.js';
+import {defaultPlatformerEnemy,defaultPlatformerHazard,defaultPlatformerAttack,defaultPlatformerLives} from './platformer-action.js';
 import {defaultAnimatorGraph} from './animator-graph.js';
 import {defaultCollider2d,defaultRigidbody2d,defaultController2d} from './physics-2d.js';
 import {defaultFxEmitter} from './fx-runtime.js';
@@ -127,4 +128,32 @@ export function showcasePlatformer2d(firstId=1,origin={x:0,y:0}){
   bloom:true,bloomThreshold:.9,bloomIntensity:.3,bloomScatter:.5,colorAdjustments:true,contrast:8,saturation:14,vignette:true,vignetteIntensity:.22,vignetteSmoothness:.45,
   fog:true,fogMode:'exponential',fogColor:'#c3d0de',fogDensity:.022,fogBaseHeight:-(oy+GROUND+40)/64,fogHeightFalloff:.7}}));
  return {entities,nextId:id,playerId:player.id,starId:star.id,coins:coins.length};
+}
+
+// Action-platformer starter kit: the same run, now with enemies to stomp or strike, hazards,
+// checkpoints, three lives and an attack. A fall costs a life instead of only bringing back.
+export function actionPlatformerKit2d(firstId=1,origin={x:0,y:0}){
+ const built=showcasePlatformer2d(firstId,origin),entities=built.entities,ox=Number(origin.x)||0,oy=Number(origin.y)||0,GROUND=560;let id=built.nextId;
+ const pack=name=>'free-platformer-art-deluxe-'+name;
+ const add=(asset,name,x,top,extra={})=>{const a=getAsset(asset);if(!a)throw Error('Sprite du kit absent : '+asset);const o={id:id++,name,type:'prefab',assetId:asset,x:ox+x,y:oy+top-a.height,w:a.width,h:a.height,color:'#83bdd2',animation:'idle',behavior:'none',hp:100,hideLabelInPlay:true,collision3d:false,solid2d:false,hierarchyGroup:'Kit plateforme · Ennemis',...extra};entities.push(o);return o};
+ for(const o of entities)if(typeof o.hierarchyGroup==='string')o.hierarchyGroup=o.hierarchyGroup.replace('Vitrine ·','Kit plateforme ·');
+ const hero=entities.find(o=>o.id===built.playerId);
+ Object.assign(hero,{name:'Héros',stats:{...defaultStats(),health:100,maxHealth:100},platformerLives:defaultPlatformerLives(),platformerAttack:defaultPlatformerAttack()});
+ hero.sequence.instructions.find(i=>i.type==='message').value='ACTION-PLATEFORME — Q/D ou flèches : courir · Espace : sauter · F : frapper · saute sur la tête des ennemis. Trois vies ; les gemmes bleues sont des points de reprise.';
+ // A fall costs a life (the lives bring back to the last checkpoint).
+ for(const o of entities)if(o.name==='Sécurité · chute'){delete o.sequence;o.name='Vide · une vie';o.platformerHazard={...defaultPlatformerHazard(),instantKill:true}}
+ // Walkers, a slow armoured one, flyers. Ground patrols stay where the hero can stand
+ // (some roofs are low steps: only a slime would fit under them).
+ add(pack('slimewalk1'),'Slime',680,GROUND,{platformerEnemy:{...defaultPlatformerEnemy(),patrol:45}});
+ add(pack('slimewalk1'),'Slime',1380,GROUND,{platformerEnemy:{...defaultPlatformerEnemy(),patrol:100,speed:85}});
+ add(pack('slimewalk1'),'Slime des toits',1110,GROUND-100,{platformerEnemy:defaultPlatformerEnemy()});
+ add(pack('snailwalk1'),'Escargot blindé',2140,GROUND,{platformerEnemy:{...defaultPlatformerEnemy(),speed:38,patrol:80,health:2,score:250}});
+ add(pack('flyfly1'),'Mouche',840,GROUND-190,{platformerEnemy:{...defaultPlatformerEnemy(),flying:true,patrol:110,speed:90,score:150}});
+ add(pack('flyfly1'),'Mouche',1640,GROUND-260,{platformerEnemy:{...defaultPlatformerEnemy(),flying:true,patrol:90,speed:110,score:150}});
+ // Cactus: hurts, cannot be killed.
+ for(const x of [1010,2275])add(pack('cactus'),'Cactus',x,GROUND,{hierarchyGroup:'Kit plateforme · Pièges',platformerHazard:defaultPlatformerHazard()});
+ // Checkpoints.
+ for(const [i,x] of [960,1730].entries())add(pack('gemblue'),'Point de reprise '+(i+1),x,GROUND-14,{w:26,h:32,hideLabelInPlay:false,hierarchyGroup:'Kit plateforme · Points de reprise',
+  sequence:{enabled:true,event:'enter',radius:60,once:true,instructions:[{type:'setCheckpoint',targetRole:'player'},{type:'emitFx',value:'heal',color:'#9fd0ff'},{type:'message',value:'Point de reprise atteint.'}]}});
+ return {...built,entities,nextId:id,enemies:entities.filter(o=>o.platformerEnemy).length};
 }

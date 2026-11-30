@@ -29,6 +29,7 @@ import {initCharacterSelectUi} from './runtime/ui/character-select-ui.js';
 import {initLinkOfferUi} from './runtime/ui/link-offer-ui.js';
 import {initRtsHudUi} from './runtime/ui/rts-hud-ui.js';
 import {initWeatherOverlay} from './runtime/ui/weather-overlay.js';
+import {initGenreKitHud} from './runtime/ui/genre-kit-hud.js';
 import {initTimelineWindow} from './ui/timeline-window.js';
 import {initGameFlowUi} from './ui/game-flow-ui.js';
 import {initStudioPolish} from './ui/studio-polish.js';
@@ -383,6 +384,7 @@ quickCreate?.addEventListener('click',event=>{
  const created=createSceneItem(kind,{openBlueprint:()=>document.getElementById('openBlueprint')?.click()});
  if(!created&&kind.startsWith('ui-'))window.alert('Crée ou sélectionne d’abord un Canvas.');
  else if(!created&&['cube','sphere','capsule','cylinder','cone','plane','quad','ramp'].includes(kind))window.alert('Active la vue 3D avant de créer cette primitive.');
+ else if(!created&&kind.startsWith('platformer-'))window.alert('L’extension Action-Plateforme fonctionne en 2D : ouvre un projet 2D ou active la vue 2D.');
  else if(!created&&kind==='showcase-3d')window.alert('La vitrine 3D se crée dans un projet 3D (ou vue 3D active).');
  else if(!created&&kind==='showcase-2d')window.alert('La vitrine 2D se crée dans un projet 2D (ou vue 2D active).');
  else if(!created&&kind.startsWith('fps-'))window.alert('L’extension FPS fonctionne en 3D : ouvre un projet 3D ou active la vue 3D.');
@@ -468,7 +470,7 @@ if(horrorPanel&&!document.getElementById('warlikeHorrorAudioSettings')){
 document.getElementById('play')?.addEventListener('click',()=>{unlockHorrorAudio()},{capture:true});
 
 
-initGameFlowUi();initCinematicUi();initCharacterSelectUi();initLinkOfferUi();initRtsHudUi();initWeatherOverlay();initTimelineWindow(document.getElementById('timelineDockContent'));
+initGameFlowUi();initCinematicUi();initCharacterSelectUi();initLinkOfferUi();initRtsHudUi();initWeatherOverlay();initGenreKitHud();initTimelineWindow(document.getElementById('timelineDockContent'));
 initStudioPolish();
 // Bundled demo gallery retired: start in an editable clean scene.
 initAnnotationEditor();

@@ -6,6 +6,7 @@ import {updateRtsTech,resetRtsTech,rtsFindTech,rtsStartResearch} from './rts-tec
 import {fadeVolume,updateVolumeFades} from './volume.js';
 import {updateWeather,publishSky,resetAtmosphere,setWeather,weatherOwner,weatherTypes,syncSkyClock} from './atmosphere.js';
 import {lighting,periodAt} from './lighting.js';
+import {updatePlatformerAction,resetPlatformerAction} from './platformer-action.js';
 import {updateFpsExtension,resetFpsExtension,fpsArmed,fpsActiveWeapon,fpsAddAmmo,fpsGiveWeapon,fpsSwitchWeapon,fpsReload,fpsHasWeapon,fpsStartWaves,fpsNotify,fpsPresetIds,fpsPresetLabel,fpsLoadoutOf,fpsAddGrenades} from './fps-extension.js';
 import {raycastScene3d} from './collision-3d.js';
 import {offerLink,resetLinkOffers} from './link-offers.js';
@@ -69,7 +70,7 @@ let initializedBlueprints=new WeakSet();
 const fpsOwner=(object,ctx)=>fpsArmed(object)?object:fpsArmed(ctx?.player)?ctx.player:null;
 const fpsClock=owner=>fpsLoadoutOf(owner)?.time;
 const fpsRequired='Arme FPS requise (« FPS · Arme » sur la cible ou le joueur)';
-export function resetSequences(){resetRtsEconomy();resetFpsExtension();resetRtsBuild();resetRtsTech();resetAtmosphere();resetLinkOffers();initializedBlueprints=new WeakSet();resetStandardComponents();resetEffectRenderers();resetPhysics2dUnity();resetBlueprintDebugger();sequenceRuntime.globals={};sequenceRuntime.messages=[];sequenceRuntime.time=0;sequenceRuntime.pressed.clear();sequenceRuntime.inside.clear();sequenceRuntime.fired.clear();sequenceRuntime.cooldowns.clear();sequenceRuntime.jobs=[];sequenceRuntime.signals=[];sequenceRuntime.trace=[];sequenceRuntime.errors=[];sequenceRuntime.observed.clear();sequenceRuntime.interactions=[];sequenceRuntime.signalActors.clear();resetGameSession();for(const v of gameProject.variables)if(safeKey(v.name))sequenceRuntime.globals[v.name]=coerceVariable(v.type,v.value)}
+export function resetSequences(){resetRtsEconomy();resetFpsExtension();resetRtsBuild();resetRtsTech();resetAtmosphere();resetPlatformerAction();resetLinkOffers();initializedBlueprints=new WeakSet();resetStandardComponents();resetEffectRenderers();resetPhysics2dUnity();resetBlueprintDebugger();sequenceRuntime.globals={};sequenceRuntime.messages=[];sequenceRuntime.time=0;sequenceRuntime.pressed.clear();sequenceRuntime.inside.clear();sequenceRuntime.fired.clear();sequenceRuntime.cooldowns.clear();sequenceRuntime.jobs=[];sequenceRuntime.signals=[];sequenceRuntime.trace=[];sequenceRuntime.errors=[];sequenceRuntime.observed.clear();sequenceRuntime.interactions=[];sequenceRuntime.signalActors.clear();resetGameSession();for(const v of gameProject.variables)if(safeKey(v.name))sequenceRuntime.globals[v.name]=coerceVariable(v.type,v.value)}
 export const emitSequenceSignal=(name,actorId=null)=>{const key=String(name||'').slice(0,60);if(sequenceRuntime.signals.length<MAX_SIGNALS){sequenceRuntime.signals.push(key);if(Number.isSafeInteger(actorId))sequenceRuntime.signalActors.set(key,actorId)}};
 export function queueSequenceInteraction(actorId,targetId){if(![actorId,targetId].every(id=>Number.isSafeInteger(id)&&id>0)||sequenceRuntime.interactions.length>=8)return false;sequenceRuntime.interactions.push({actorId,targetId});return true}
 export function chooseSequenceDialogue(index,options={}){if(!gameIsRunning())return false;const owner=gameSession.dialogue?.actorId,signals=chooseGameDialogue(index,options);if(!signals)return false;for(const signal of signals)emitSequenceSignal(signal,owner);return true}
@@ -437,6 +438,8 @@ export function updateSequences(dt,ctx){
  updateRtsBuild(dt,ctx,{globals:rt.globals,emitSignal:emitSequenceSignal});updateRtsTech(dt,ctx,{globals:rt.globals,emitSignal:emitSequenceSignal});
  updateVolumeFades(ctx.entities,dt);
  updateWeather(dt,ctx,{globals:rt.globals,emitSignal:emitSequenceSignal});if(ctx.playing)syncSkyClock(ctx.entities,lighting,true,dt);publishSky(ctx,lighting.hour,periodAt(lighting.hour),{globals:rt.globals,emitSignal:emitSequenceSignal});
+ // Action-platformer extension: enemies, hazards, the hero's attack and lives.
+ updatePlatformerAction(dt,ctx,{globals:rt.globals,emitSignal:emitSequenceSignal,restoreCheckpoint:queueCheckpointRestore});
  // FPS extension: pickups, waves of enemies, weapon variables.
  updateFpsExtension(dt,ctx,{globals:rt.globals,emitSignal:emitSequenceSignal,setPhase:setGamePhase,sound:name=>{if(knownSound(name))playSound(name)},
   // Grenades: bounce and blast use the scene raycast; the blast is drawn with the existing FX.

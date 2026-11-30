@@ -17,7 +17,9 @@ import {defaultRtsBuildable,defaultRtsBuilder} from './rts-build.js';
 import {defaultRtsTech} from './rts-tech.js';
 import {defaultRtsCamera} from './rts-camera.js';
 import {defaultVolume} from './volume.js';
-import {showcaseValley3d,showcasePlatformer2d} from './showcase-kits.js';
+import {showcaseValley3d,showcasePlatformer2d,actionPlatformerKit2d} from './showcase-kits.js';
+import {defaultPlatformerEnemy,defaultPlatformerHazard} from './platformer-action.js';
+import {getAsset} from '../assets/catalog.js';
 import {defaultSky,defaultWeather} from './atmosphere.js';import {lighting} from './lighting.js';
 import {defaultFpsWeapon,defaultFpsLoadout,defaultFpsGrenades,defaultFpsPickup,defaultFpsWaveSpawner} from './fps-extension.js';
 import {defaultController,defaultStats,defaultAi,findPlayerActor} from './gameplay-components.js';
@@ -35,6 +37,7 @@ export const sceneCreateItems=[
  {group:'Interface du jeu (uGUI)',items:[['canvas','Canvas'],['ui-panel','Panel'],['ui-text','Text'],['ui-image','Image'],['ui-button','Button'],['ui-toggle','Toggle'],['ui-slider','Slider'],['ui-dropdown','Dropdown'],['ui-input-field','Input Field'],['ui-scroll-view','Scroll View'],['ui-scrollbar','Scrollbar'],['ui-raw-image','Raw Image'],['event-system','Event System']]},
  {group:'Physique',items:[['rigidbody-cube','Cube + Rigidbody'],['trigger','Zone Trigger']]},
  {group:'Vitrines jouables · tout le moteur en une scène',items:[['showcase-3d','Vitrine 3D · Vallée (ciel jour / nuit, météo, brume, camp, personnage)'],['showcase-2d','Vitrine 2D · Plateforme (héros, pièces, pluie, lanternes)']]},
+ {group:'Action-Plateforme · extension (2D)',items:[['platformer-kit','Kit de départ Action-Plateforme (héros, ennemis, pièges, vies, pièces)'],['platformer-enemy','Ennemi qui marche'],['platformer-flyer','Ennemi qui vole'],['platformer-hazard','Piège (cactus)']]},
  {group:'RTS · extension',items:[['rts-kit','Kit de départ RTS (bases, ouvriers, production, adversaire)'],['rts-hq','Quartier général'],['rts-barracks','Caserne (production)'],['rts-depot','Dépôt'],['rts-resource','Gisement de ressource'],['rts-worker','Ouvrier (récolte et construit)'],['rts-soldier','Soldat (unité tactique)'],['rts-commander','Commandant adverse'],['rts-minimap','Minicarte'],['rts-camera','Caméra de commandement'],['rts-model-barracks','Modèle constructible · Caserne'],['rts-model-depot','Modèle constructible · Dépôt'],['rts-tech','Technologie']]},
  {group:'FPS · extension (3D)',items:[['fps-kit','Kit de départ FPS (arène, joueur armé, vagues d’ennemis, ramassages)'],['fps-player','Joueur FPS (vue première personne, arme, arsenal)'],['fps-enemy','Ennemi · assaillant (corps à corps)'],['fps-shooter','Ennemi · tireur (à distance)'],['fps-waves','Vagues d’ennemis'],['fps-pickup-ammo','Ramassage · munitions'],['fps-pickup-health','Ramassage · soin'],['fps-pickup-weapon','Ramassage · arme'],['fps-pickup-grenade','Ramassage · grenades']]},
  {group:'Outils',items:[['blueprint','Ouvrir WarNode / Blueprint']]}
@@ -238,12 +241,22 @@ export function createShowcase(kind){
  const doc=globalThis.document;if(three&&doc?.getElementById)for(const wait of [50,600])globalThis.setTimeout?.(()=>doc.getElementById('view3dFocus')?.click(),wait);
  return built.entities;
 }
+// Action-platformer extension: 2D only.
+export const platformerCreateKinds=Object.freeze(['platformer-kit','platformer-enemy','platformer-flyer','platformer-hazard']);
+export function createPlatformerKit(){
+ if(state.playing||workspace.mode!=='2d')return false;
+ const origin={x:0,y:0};placeAtCreationPivot(origin);const built=actionPlatformerKit2d(state.nextId,{x:origin.x-360,y:origin.y-420});
+ state.entities.push(...built.entities);state.nextId=built.nextId;state.selected=[built.playerId];record('Créer le kit de départ Action-Plateforme');notify();
+ editorLog('Kit Action-Plateforme : '+built.entities.length+' objets, '+built.enemies+' ennemis. Appuie sur Tester. Ctrl+Z retire tout le kit.');
+ return built.entities;
+}
 // A new Sky takes over the clock of the scene where it stands: same hour, same cycle.
 const skyFromScene=()=>{const running=lighting.dayNight===true&&lighting.speed>0;return {...defaultSky(),hour:Math.round((((Number(lighting.hour)||0)%24+24)%24)*100)/100,cycle:running,dayMinutes:running?Math.max(.1,Math.round(144000/lighting.speed)/100):24}};
 export function createSceneItem(kind,{openBlueprint=()=>{}}={}){
  if(kind==='blueprint'){openBlueprint();return true;}
  if(state.playing)return false;
  if(showcaseCreateKinds.includes(kind))return createShowcase(kind);
+ if(platformerCreateKinds.includes(kind)){if(workspace.mode!=='2d')return false;if(kind==='platformer-kit')return createPlatformerKit()}
  // FPS extension: 3D only.
  if(fpsCreateKinds.includes(kind)){
   if(workspace.mode!=='3d')return false;
@@ -273,6 +286,8 @@ export function createSceneItem(kind,{openBlueprint=()=>{}}={}){
   if(kind==='trigger-2d'){Object.assign(o,{name:'Trigger 2D '+id,w:128,h:128,color:'#ad8be1',solid2d:false,collider2d:{...defaultCollider2d(),isTrigger:true}})}
   if(kind==='physics-2d'){Object.assign(o,{name:'Physics Body 2D '+id,collider2d:defaultCollider2d(),rigidbody2d:defaultRigidbody2d(),color:'#e5ab68'})}
   if(kind==='empty'){Object.assign(o,{name:'GameObject '+id,visible:false,collision3d:false})}
+  if(kind==='platformer-enemy'||kind==='platformer-flyer'||kind==='platformer-hazard'){const fly=kind==='platformer-flyer',trap=kind==='platformer-hazard',asset='free-platformer-art-deluxe-'+(trap?'cactus':fly?'flyfly1':'slimewalk1'),a=getAsset(asset);
+   Object.assign(o,{name:(trap?'Piège ':fly?'Ennemi volant ':'Ennemi ')+id,type:'prefab',assetId:asset,w:a?.width||64,h:a?.height||64,animation:'idle',behavior:'none',collision3d:false,solid2d:false,...(trap?{platformerHazard:defaultPlatformerHazard()}:{platformerEnemy:{...defaultPlatformerEnemy(),flying:fly,patrol:fly?120:0}})})}
   if(kind==='character'){Object.assign(o,{name:'Character '+id,type:'character',w:64,h:96,skin:'scout',animation:'idle'})}
   if(kind==='main-camera'){Object.assign(o,{name:'Main Camera '+id,x:0,y:320,elevation3d:2,rotation:180,rotationX3d:0,visible:false,collision3d:false,sceneCamera3d:defaultSceneCamera()})}
   if(kind==='camera'){Object.assign(o,{name:'Camera Rig '+id,visible:false,collision3d:false,cameraRig:{mode:'thirdPerson',distance:5,height:.75,collision:true}})}

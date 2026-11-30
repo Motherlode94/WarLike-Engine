@@ -7,13 +7,13 @@
 // return nothing, so that the sandboxed worker (which applies them after the
 // frame) behaves the same.
 import {findPlayerActor} from './gameplay-components.js';
-import {fpsArmed,fpsLoadoutOf,fpsAddAmmo,fpsGiveWeapon,fpsSwitchWeapon,fpsReload,fpsHasWeapon,fpsStartWaves,fpsNotify,fpsPresetIds,fpsPresetLabel} from './fps-extension.js';
+import {fpsArmed,fpsLoadoutOf,fpsAddAmmo,fpsGiveWeapon,fpsSwitchWeapon,fpsReload,fpsHasWeapon,fpsStartWaves,fpsNotify,fpsPresetIds,fpsPresetLabel,fpsGrenadeCount,fpsAddGrenades} from './fps-extension.js';
 
 const count=value=>Math.round(Number.isFinite(Number(value))?Number(value):0);
 const none=(args,method)=>{if(args.length)throw Error('FPS.'+method+' n’attend aucun argument.')};
 const weaponName=(value,method)=>{if(typeof value!=='string'||!fpsPresetIds.includes(value))throw Error('FPS.'+method+' attend une arme entre guillemets : '+fpsPresetIds.join(', ')+'.');return value};
-export const fpsScriptReads=Object.freeze(['Ammo','Reserve','Magazine','Weapon','Slot','Weapons','HasWeapon','Wave','Waves','EnemiesLeft','Kills','WaveCountdown']);
-export const fpsScriptCommands=Object.freeze(['AddAmmo','GiveWeapon','SwitchWeapon','Reload','StartWaves']);
+export const fpsScriptReads=Object.freeze(['Ammo','Reserve','Magazine','Weapon','Slot','Weapons','HasWeapon','Grenades','Wave','Waves','EnemiesLeft','Kills','WaveCountdown']);
+export const fpsScriptCommands=Object.freeze(['AddAmmo','GiveWeapon','SwitchWeapon','Reload','AddGrenades','StartWaves']);
 export const fpsScriptMethods=Object.freeze([...fpsScriptReads,...fpsScriptCommands]);
 export function callFpsScript(entity,ctx,method,args){
  const globals=ctx.globals||{},entities=ctx.entities||[];
@@ -41,6 +41,12 @@ export function callFpsScript(entity,ctx,method,args){
   case 'Weapon':none(args,method);return loadout.slots[loadout.active].preset;
   case 'Slot':none(args,method);return loadout.active+1;
   case 'Weapons':none(args,method);return loadout.slots.length;
+  case 'Grenades':none(args,method);return fpsGrenadeCount(player);
+  case 'AddGrenades':{
+   if(args.length!==1||!Number.isInteger(args[0])||Math.abs(args[0])>99)throw Error('FPS.AddGrenades attend un nombre entier de grenades entre -99 et 99.');
+   if(!player.fpsGrenades||player.fpsGrenades.enabled===false)throw Error('FPS.AddGrenades : le joueur n’a pas le composant « FPS · Grenades ».');
+   const added=fpsAddGrenades(player,args[0]);if(added>0)fpsNotify(player,'+'+added+' grenade'+(added>1?'s':''),loadout.time);return null;
+  }
   case 'HasWeapon':if(args.length!==1)throw Error('FPS.HasWeapon attend une arme.');return fpsHasWeapon(player,weaponName(args[0],method));
   case 'AddAmmo':{
    if(args.length!==1||typeof args[0]!=='number'||!Number.isFinite(args[0])||Math.abs(args[0])>9999)throw Error('FPS.AddAmmo attend un nombre de balles entre -9999 et 9999.');

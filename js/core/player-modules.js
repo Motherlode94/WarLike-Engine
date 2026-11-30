@@ -238,6 +238,7 @@ export const playerModules=[
   "js/runtime/ui/company-ui.js",
   "js/runtime/ui/engine-diagnostics-panel.js",
   "js/runtime/ui/fps-hud.js",
+  "js/runtime/ui/fps-viewmodel.js",
   "js/runtime/ui/game-flow-ui.js",
   "js/runtime/ui/genre-hud.js",
   "js/runtime/ui/hero-forge-ui.js",

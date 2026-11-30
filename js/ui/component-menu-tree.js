@@ -38,7 +38,7 @@ const overrides={
  vehicleController:['Vehicles','Controllers'],groundVehiclePhysics:['Vehicles','Physics'],aircraftPhysics:['Vehicles','Aircraft'],aircraftSystems:['Vehicles','Aircraft'],aircraftLandingGear:['Vehicles','Aircraft'],'data-VehicleController':['Vehicles','Controllers'],
  controller2d:['Movement','Player'],controller3d:['Movement','Player'],
  animalController:['Gameplay','Animals'],
- fpsWeapon:['Gameplay','FPS'],fpsLoadout:['Gameplay','FPS'],fpsPickup:['Gameplay','FPS'],fpsWaveSpawner:['Gameplay','FPS'],
+ fpsWeapon:['Gameplay','FPS'],fpsLoadout:['Gameplay','FPS'],fpsGrenades:['Gameplay','FPS'],fpsPickup:['Gameplay','FPS'],fpsWaveSpawner:['Gameplay','FPS'],
  ai:['Navigation','Agents'],navigationAgent:['Navigation','Agents'],
  tacticalUnit:['Navigation','RTS'],'data-TacticalSquad':['Navigation','RTS'],
  rtsResource:['Navigation','RTS'],rtsHarvester:['Navigation','RTS'],rtsDepot:['Navigation','RTS'],rtsProduction:['Navigation','RTS'],rtsHeadquarters:['Navigation','RTS'],rtsCommander:['Navigation','RTS'],rtsMinimap:['Navigation','RTS'],

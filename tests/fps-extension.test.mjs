@@ -184,6 +184,7 @@ test('HUD: weapons carried, wave line, pickup message',()=>{
  const player=hero();fps.fpsBeginFrame(player,5);player._fpsWeapon=fps.fpsActiveWeapon(player);
  let model=fpsHudModel(player,{time:5,globals:{fps_waves:3,fps_wave:2,fps_enemies:4}});
  assert.deepEqual(model.slots.map(s=>(s.index+1)+' '+s.label+(s.active?' *':'')),['1 Fusil d’assaut *','2 Pistolet','3 Fusil à pompe']);
+ assert.deepEqual(model.viewmodel,{preset:'assaultRifle',ads:0,reload:null,lower:0,flash:false,kick:0},'the arsenal shows the weapon on screen');assert.equal(model.grenades,null,'no grenade counter without the component');
  assert.equal(model.wave,'Vague 2 / 3 · 4 ennemis');assert.equal(model.notice,'');assert.equal(model.switching,false);assert.equal(model.ammo,30);
  fps.fpsSwitchWeapon(player,2,5);fps.fpsNotify(player,'+12 munitions',5);player._fpsWeapon=fps.fpsActiveWeapon(player);
  model=fpsHudModel(player,{time:5.1,globals:{}});
@@ -194,7 +195,7 @@ test('HUD: weapons carried, wave line, pickup message',()=>{
  assert.equal(fps.fpsWaveView({}),null);
  // A single weapon (every game made before the extension): no slot strip, same model as before.
  const solo={id:3,fpsWeapon:{preset:'pistol'}};solo._fpsWeapon=fps.fpsActiveWeapon(solo);
- const old=fpsHudModel(solo,{time:0});assert.deepEqual(old.slots,[]);assert.deepEqual([old.ammo,old.magazine,old.reserve,old.name],[12,12,48,'Pistolet']);
+ const old=fpsHudModel(solo,{time:0});assert.deepEqual(old.slots,[]);assert.equal(old.viewmodel,null,'a weapon made before the extension is not drawn unless ticked');assert.equal(old.grenades,null);assert.deepEqual([old.ammo,old.magazine,old.reserve,old.name],[12,12,48,'Pistolet']);
  // The older call (a bare weapon state, no component) still works.
  assert.equal(fpsHudModel({_fpsWeapon:createWeaponState(resolveWeapon({preset:'smg'}))},{time:0}).ammo,32);
  // A hit marker or an elimination stamped by another session (loaded save) does not stay on screen.
@@ -276,7 +277,7 @@ test('script API: FPS.* in WarScript, JavaScript and the sandbox',async()=>{
  // Sandbox (untrusted scripts): only the FPS commands pass; reads never leave the worker.
  const reply={states:[],commands:fpsScriptCommands.map(name=>({index:0,op:'call',name:'FPS.'+name,args:[]}))};assert.equal(validateScriptReply(reply,[{}]),reply);
  for(const name of [...fpsScriptReads.map(m=>'FPS.'+m),'FPS.constructor','FPS.Explode'])assert.throws(()=>validateScriptReply({states:[],commands:[{index:0,op:'call',name,args:[]}]},[{}]),/interdite|Capacité/,name+' is not a command');
- const worker=read('js/core/web-script-worker.js');assert.match(worker,/b\.FPS=Object\.fromEntries\(\['AddAmmo','GiveWeapon','SwitchWeapon','Reload','StartWaves'\]/);assert.match(worker,/Ammo:\(\)=>num\('fps_ammo'\)/);
+ const worker=read('js/core/web-script-worker.js');assert.match(worker,/b\.FPS=Object\.fromEntries\(\['AddAmmo','GiveWeapon','SwitchWeapon','Reload','AddGrenades','StartWaves'\]/);assert.match(worker,/Ammo:\(\)=>num\('fps_ammo'\)/);
  assert.match(read('js/core/web-script-runtime.js'),/binding\.FPS=Object\.fromEntries\(/);
  fps.resetFpsExtension();
 });
@@ -301,16 +302,18 @@ test('editor: FPS objects, the playable kit and the wiring',async()=>{
   assert.equal(player.cameraRig.mode,'firstPerson');assert.equal(player.fpsWeapon.sounds,true);assert.ok(player.fpsLoadout&&player.controller3d&&player.stats);assert.equal(fps.fpsLoadoutOf(player).slots.length,3);
   const spawner=made.find(o=>o.fpsWaveSpawner),model=made.find(o=>o.id===spawner.fpsWaveSpawner.enemyId);
   assert.ok(model&&model.enabled===false&&model.ai?.enabled&&model.stats,'the spawner points at an inactive enemy model');assert.equal(spawner.visible,false);
-  assert.deepEqual(made.filter(o=>o.fpsPickup).map(o=>o.fpsPickup.kind).sort(),['ammo','ammo','health','weapon']);
+  assert.deepEqual(made.filter(o=>o.fpsPickup).map(o=>o.fpsPickup.kind).sort(),['ammo','ammo','grenade','health','weapon']);
+  assert.equal(player.fpsWeapon.viewmodel,true);assert.deepEqual(player.fpsGrenades,fps.defaultFpsGrenades());
   assert.ok(made.filter(o=>o.fpsPickup).every(o=>o.collision3d===false&&o.solid3d===false&&!o.collider3d),'the player walks through pickups');
-  assert.equal(made.filter(o=>/^Sol FPS/.test(o.name)).length,1);assert.equal(made.filter(o=>/^Mur d’arène/.test(o.name)).length,4);assert.equal(made.length,18);
-  const shooter=made.find(o=>o.combat);assert.ok(shooter&&shooter.combat.mode==='firearm'&&shooter.combat.inputEnabled===false&&shooter.ai.enabled&&shooter.team===2,'one ranged enemy, driven by the AI');
+  assert.equal(made.filter(o=>/^Sol FPS/.test(o.name)).length,1);assert.equal(made.filter(o=>/^Mur d’arène/.test(o.name)).length,4);assert.equal(made.length,19);
+  const shooter=made.find(o=>o.combat);assert.ok(shooter&&shooter.enabled===false&&shooter.combat.mode==='firearm'&&shooter.combat.inputEnabled===false&&shooter.ai.enabled&&shooter.team===2,'a second model: the ranged enemy, driven by the AI');
+  assert.deepEqual([spawner.fpsWaveSpawner.extraEnemyIds,spawner.fpsWaveSpawner.extraFromWave],[String(shooter.id),2]);
   // The kit plays: the waves come out and the pickups are taken, in the pure runtime.
   fps.resetFpsExtension();const globals={},entities=structuredClone(state.entities),hero3d=entities.find(o=>o.playable3d),ctx=game(entities,hero3d);
   for(let i=0;i<40;i++)fps.updateFpsExtension(.1,ctx,{globals});
   assert.equal(globals.fps_wave,1);assert.equal(entities.filter(o=>o.fpsWaveOwner).length,3);assert.equal(globals.fps_enemies,3);
   // Single objects.
-  for(const kind of ['fps-enemy','fps-shooter','fps-waves','fps-pickup-ammo','fps-pickup-health','fps-pickup-weapon']){const before=state.entities.length;assert.ok(createSceneItem(kind),kind);assert.equal(state.entities.length,before+1)}
+  for(const kind of ['fps-enemy','fps-shooter','fps-waves','fps-pickup-ammo','fps-pickup-health','fps-pickup-grenade','fps-pickup-weapon']){const before=state.entities.length;assert.ok(createSceneItem(kind),kind);assert.equal(state.entities.length,before+1)}
   assert.ok(state.entities.at(-1).fpsPickup.kind==='weapon'&&!/\d$/.test(state.entities.at(-1).name));
   // « Joueur FPS » with a player already there: it is equipped, not duplicated; what it had is kept.
   const count=state.entities.length;assert.ok(createSceneItem('fps-player'));assert.equal(state.entities.length,count,'no second player');assert.deepEqual(state.selected,[player.id]);
@@ -318,7 +321,7 @@ test('editor: FPS objects, the playable kit and the wiring',async()=>{
    {id:2,name:'Ground',x:-900,y:-900,w:1800,h:16,depth3d:1800}];state.nextId=3;logs.length=0;
   assert.ok(createSceneItem('fps-kit'));
   const heroNow=state.entities[0];assert.equal(state.entities.filter(o=>o.playable3d).length,1);
-  assert.deepEqual(heroNow.cameraRig,{collision:true,mode:'firstPerson',distance:5});assert.deepEqual(heroNow.fpsWeapon,{preset:'sniper'},'its weapon is kept');assert.ok(heroNow.fpsLoadout&&heroNow.stats);
+  assert.deepEqual(heroNow.cameraRig,{collision:true,mode:'firstPerson',distance:5});assert.deepEqual(heroNow.fpsWeapon,{preset:'sniper'},'its weapon is kept');assert.ok(heroNow.fpsLoadout&&heroNow.stats&&heroNow.fpsGrenades);
   assert.deepEqual([heroNow.controller3d,heroNow.inventory],[{walkSpeed:9},{items:[1]}]);
   assert.equal(state.entities.filter(o=>/^Sol FPS|^Mur d’arène/.test(o.name)).length,0,'the scene already has a ground');
   assert.ok(logs.some(l=>/le joueur de la scène « Hero » reçoit/.test(l.message)),'the editor console says what changed');
@@ -327,7 +330,7 @@ test('editor: FPS objects, the playable kit and the wiring',async()=>{
   assert.ok(createSceneItem('fps-player'));assert.ok(logs.some(l=>l.level==='warn'&&/Main Camera/.test(l.message)));
  }finally{Object.assign(state,{entities:saved.entities,selected:saved.selected,nextId:saved.nextId,playing:saved.playing});workspace.mode=saved.mode;globalThis.document=previousDocument;fps.resetFpsExtension()}
  const menu=read('js/ui/unity-menubar.js');assert.match(menu,/sub\('FPS',\[/);assert.match(menu,/createItem\('Kit de départ FPS \(jouable\)','fps-kit','3d'\)/);
- assert.match(read('js/ui/component-menu-tree.js'),/fpsWeapon:\['Gameplay','FPS'\]/);assert.match(read('js/ui/component-browser.js'),/Gameplay:\['fpsWeapon','fpsLoadout','fpsPickup','fpsWaveSpawner',/);
+ assert.match(read('js/ui/component-menu-tree.js'),/fpsWeapon:\['Gameplay','FPS'\]/);assert.match(read('js/ui/component-browser.js'),/Gameplay:\['fpsWeapon','fpsLoadout','fpsGrenades','fpsPickup','fpsWaveSpawner',/);
  // The 3D view takes its weapon from the extension and keeps p._fpsWeapon for the HUD.
  const view=read('js/core/viewport-3d.js');
  assert.match(view,/if\(fpsArmed\(p\)&&isFps\(\)&&!inVehicle&&healthOf\(p\)>0\)\{tickFpsWeapon\(p,dt,input\);return;\}/);
@@ -381,4 +384,122 @@ test('saved games keep magazines, reserves, weapons picked up and the weapon in 
  const wild={id:10,fpsLoadout:fps.defaultFpsLoadout(),_fpsLoadout:{slots:[{preset:'smg',state:{ammo:1e9,reserve:-5}},{preset:'smg'},{preset:'sniper',state:null}],active:99}};
  const fixed=fps.fpsLoadoutOf(wild);assert.deepEqual(fixed.slots.map(s=>[s.preset,s.state.ammo,s.state.reserve]),[['smg',32,0],['sniper',5,25]]);assert.equal(fixed.active,1);
  fps.resetFpsExtension();
+});
+
+test('grenades: thrown where the player looks, bounce, explode, spare what a wall hides',async()=>{
+ const {raycastScene3d}=await import('../js/core/collision-3d.js');
+ fps.resetFpsExtension();
+ const cube=(name,x,y,w,h,d,extra={})=>thing(name,x,y,{type:'mesh3d',assetId:'primitive-cube',w,h,depth3d:d,collision3d:true,solid3d:true,...extra});
+ const ground=cube('Ground',-2000,-2000,4000,16,4000,{elevation3d:-.25});
+ const player=hero({team:1,fpsGrenades:{...fps.defaultFpsGrenades(),count:2,max:3}});
+ // Three enemies around the landing point: one close, one behind a wall, one out of reach; an ally close too.
+ const foe=(name,x,y,extra={})=>thing(name,x,y,{type:'character',w:44,h:116,depth3d:44,team:2,stats:stats(100,100),ai:{enabled:true},...extra});
+ const entities=[ground,player],ctx=game(entities,player),globals={},blasts=[],sounds=[],kills=[];
+ const helpers={globals,raycast:raycastScene3d,fx:(point,radius)=>blasts.push([Math.round(point.x),Math.round(point.y),radius]),sound:name=>sounds.push(name),onKill:(owner,target)=>kills.push(target.name)};
+ fps.fpsBeginFrame(player,10);
+ assert.equal(fps.fpsGrenadeCount(player),2);assert.equal(fps.fpsGrenadeKey(player),'g');assert.equal(fps.fpsGrenadeKey({fpsGrenades:{key:' X '}}),'x');
+ fps.updateFpsExtension(.05,ctx,helpers);assert.equal(globals.fps_grenades,2);
+ // Thrown level, towards -z (the way the kit player faces).
+ const eye=[18/64,1.46,18/64],grenade=fps.fpsThrowGrenade(player,{origin:eye,direction:[0,0,-1],time:10,id:500});
+ assert.ok(grenade&&grenade.fpsGrenade&&grenade.id===500);assert.equal(fps.fpsGrenadeCount(player),1);
+ assert.equal(grenade.collision3d,false,'never blocks anybody');assert.ok(grenade.fpsGrenade.vy>0&&grenade.fpsGrenade.vz<0,'leaves forwards with some lift');
+ assert.equal(fps.fpsThrowGrenade(player,{origin:eye,direction:[0,0,-1],time:10.3,id:501}),null,'not two in the same instant');assert.equal(fps.fpsGrenadeCount(player),1);
+ assert.equal(fps.fpsThrowGrenade(player,{origin:eye,direction:[NaN,0,0],time:20,id:502}),null);assert.equal(fps.fpsGrenadeCount(player),1,'a refused throw costs nothing');
+ entities.push(grenade);
+ // Flight: it comes down, bounces on the ground and rests on it; nothing happens before the fuse.
+ const hand=grenade.elevation3d;let highest=0,frames=0;
+ for(;frames<40&&!grenade.fpsGrenade.rest;frames++){fps.updateFpsExtension(.05,ctx,helpers);highest=Math.max(highest,grenade.elevation3d)}
+ assert.ok(grenade.fpsGrenade.rest,'rests on the ground');assert.ok(highest>hand+.1,'rose above the hand: '+highest+' from '+hand);assert.ok(Math.abs(grenade.elevation3d)<.05,'lying on the ground, not through it: '+grenade.elevation3d);
+ const landing={x:grenade.x+7,y:grenade.y+7};assert.ok(landing.y<-600,'several metres ahead: '+landing.y);assert.equal(blasts.length,0);
+ const near=foe('Near',landing.x+100,landing.y-22),far=foe('Far',landing.x+600,landing.y),ally=foe('Ally',landing.x-140,landing.y-22,{team:1}),bystander=thing('Crate',landing.x,landing.y+150,{stats:stats(50,50)});
+ const wall=cube('Wall',landing.x-260,landing.y-200,24,220,400),hidden=foe('Hidden',landing.x-400,landing.y-22);
+ entities.push(near,far,ally,bystander,wall,hidden);player.x=landing.x-18;player.y=landing.y+180;
+ for(let i=0;i<60&&!grenade.fpsGrenade.exploded;i++)fps.updateFpsExtension(.05,ctx,helpers);
+ assert.equal(grenade.fpsGrenade.exploded,true);assert.equal(grenade._sequenceDestroyed,true);assert.deepEqual(sounds,['explosion']);assert.equal(blasts.length,1);assert.equal(blasts[0][2],5);
+ assert.ok(healthOf(near)<30,'close to the blast: '+healthOf(near));assert.equal(healthOf(far),100,'beyond the radius');assert.equal(healthOf(hidden),100,'a wall shields from the blast');
+ assert.equal(healthOf(ally),100,'same team as the thrower');assert.equal(healthOf(bystander),50,'only AI-driven enemies and the thrower are hurt');
+ assert.ok(healthOf(player)<100&&healthOf(player)>50,'the thrower takes half: '+healthOf(player));
+ // A kill is credited to the thrower.
+ const weak=foe('Weak',0,-300,{stats:stats(10,10)});entities.push(weak);player.x=2000;player.y=2000;
+ const second={...fps.fpsThrowGrenade(player,{origin:[0,1,-300/64+.3],direction:[0,-1,0],time:30,id:503})};entities.push(second);
+ for(let i=0;i<80&&!second.fpsGrenade.exploded;i++)fps.updateFpsExtension(.05,ctx,helpers);
+ assert.equal(healthOf(weak),0);assert.deepEqual(kills,['Weak']);assert.deepEqual(player._fpsKillfeed.map(k=>[k.name,k.zone]),[['Weak','grenade']]);
+ assert.equal(fps.fpsGrenadeCount(player),0);assert.equal(fps.fpsThrowGrenade(player,{origin:eye,direction:[0,0,-1],time:99,id:504}),null,'none left');
+ // Refill: pickup and helper, never above the maximum; a saved game keeps the count.
+ assert.equal(fps.fpsAddGrenades(player,9),3);assert.equal(fps.fpsTakePickup(player,{kind:'grenade'},40),null,'full: the pickup stays');
+ fps.fpsAddGrenades(player,-2);assert.equal(fps.fpsTakePickup(player,{kind:'grenade',amount:1},40),'+1 grenade');
+ const loaded=JSON.parse(JSON.stringify(player));assert.equal(fps.fpsGrenadeCount(loaded),2);
+ // No component, no grenade.
+ const plain=hero();assert.equal(fps.fpsGrenadeCount(plain),0);assert.equal(fps.fpsThrowGrenade(plain,{origin:eye,direction:[0,0,-1],time:1,id:9}),null);assert.equal(fps.fpsAddGrenades(plain,3),0);
+ // A grenade thrown out of the world disappears without exploding.
+ const lost=thing('Lost',0,0,{w:14,h:14,depth3d:14,elevation3d:-59.9,fpsGrenade:{vx:0,vy:-5,vz:0,fuse:30,damage:1,radius:1,selfDamage:0,ownerId:0}}),before=blasts.length;
+ fps.updateFpsExtension(.1,game([lost],null),helpers);assert.equal(lost.fpsGrenade.exploded,true);assert.equal(blasts.length,before);
+ fps.resetFpsExtension();
+});
+
+test('waves: several enemy models, one enemy out of three from the other models',()=>{
+ fps.resetFpsExtension();
+ const player=hero(),melee=thing('Modèle · Assaillant',900,900,{enabled:false,stats:stats(60,60),ai:{enabled:true}}),shooter=thing('Modèle · Tireur',950,900,{enabled:false,stats:stats(50,50),ai:{enabled:true},combat:{mode:'firearm'}}),tank=thing('Modèle · Colosse',990,900,{enabled:false,stats:stats(300,300),ai:{enabled:true}});
+ const spawner=thing('Waves',0,0,{fpsWaveSpawner:{...fps.defaultFpsWaveSpawner(),enemyId:melee.id,extraEnemyIds:shooter.id+' ; '+tank.id+' ; 99999 ; x ; '+melee.id,extraFromWave:2,waves:'3 ; 8',startDelay:0,delayBetween:0}});
+ const entities=[player,melee,shooter,tank,spawner],globals={},ctx=game(entities,player),frame=()=>fps.updateFpsExtension(.1,ctx,{globals});
+ const wave=()=>entities.filter(o=>o.fpsWaveOwner===spawner.id&&healthOf(o)>0).map(o=>o.name.replace(/ \d+$/,''));
+ frame();assert.deepEqual(wave(),['Assaillant','Assaillant','Assaillant'],'first wave: the main model only');
+ for(const o of entities)if(o.fpsWaveOwner)o.stats.health=0;frame();frame();
+ assert.deepEqual(wave(),['Assaillant','Assaillant','Tireur','Assaillant','Assaillant','Colosse','Assaillant','Assaillant'],'then one out of three, each other model in turn; unknown ids ignored');
+ assert.ok(entities.filter(o=>o.fpsWaveOwner&&o.combat).every(o=>o.combat.mode==='firearm'&&o.enabled===true));
+ // Components made before these fields behave as before: one model.
+ fps.resetFpsExtension();
+ const old=thing('Old',0,0,{fpsWaveSpawner:{enabled:true,enemyId:melee.id,waves:'4',startDelay:0}}),list=[player,melee,old],g2={};
+ fps.updateFpsExtension(.1,game(list,player),{globals:g2});assert.equal(list.filter(o=>o.fpsWaveOwner===old.id).length,4);
+ fps.resetFpsExtension();
+});
+
+test('weapon on screen: pose, muzzle, and every weapon has a drawing',async()=>{
+ const {fpsViewmodelPose,fpsViewmodelPresets,drawFpsViewmodel}=await import('../js/runtime/ui/fps-viewmodel.js');
+ assert.deepEqual([...fpsViewmodelPresets].sort(),[...fps.fpsPresetIds].sort(),'one drawing per weapon');
+ const rest={preset:'assaultRifle',ads:0,reload:null,lower:0,flash:false,kick:0};
+ for(const preset of fps.fpsPresetIds){
+  const pose=fpsViewmodelPose({...rest,preset},1280,720);
+  // At the hip the muzzle is right of and below the crosshair, and the grip lower and further right.
+  assert.ok(pose.muzzle.x>640&&pose.muzzle.x<1000&&pose.muzzle.y>360&&pose.muzzle.y<620,preset+' muzzle '+JSON.stringify(pose.muzzle));
+  assert.ok(pose.x>pose.muzzle.x&&pose.y>pose.muzzle.y,preset+' points up and left');
+ }
+ const hip=fpsViewmodelPose(rest,1280,720),aimed=fpsViewmodelPose({...rest,ads:1},1280,720),kicked=fpsViewmodelPose({...rest,kick:1},1280,720),reloading=fpsViewmodelPose({...rest,reload:.5},1280,720),lowered=fpsViewmodelPose({...rest,lower:1},1280,720);
+ assert.ok(Math.abs(aimed.muzzle.x-640)<1,'aiming centres the weapon');assert.ok(aimed.angle>hip.angle);
+ assert.ok(kicked.muzzle.x>hip.muzzle.x&&kicked.muzzle.y>hip.muzzle.y,'a shot pushes the weapon back');
+ assert.ok(reloading.muzzle.y>hip.muzzle.y+150&&lowered.muzzle.y>720,'reloading dips the weapon, changing it takes it off screen');
+ assert.deepEqual(fpsViewmodelPose({...rest,reload:1},1280,720).muzzle.y.toFixed(3),hip.muzzle.y.toFixed(3),'back in place when the reload ends');
+ const walking=fpsViewmodelPose(rest,1280,720,{bob:1.2}),still=fpsViewmodelPose(rest,1280,720,{bob:1.2,still:true});
+ assert.notEqual(walking.muzzle.x,hip.muzzle.x);assert.equal(still.muzzle.x,hip.muzzle.x,'no sway when reduced motion is asked');
+ assert.equal(fpsViewmodelPose({...rest,preset:'unknown'},1280,720).shape,hip.shape,'an unknown weapon falls back to a drawing');
+ // Drawing calls: recorded on a stand-in canvas (the real one is checked in the browser).
+ const calls=[],context=new Proxy({},{get:(_,key)=>key==='createRadialGradient'||key==='createLinearGradient'?()=>({addColorStop(){}}):(...args)=>{calls.push(String(key))},set:()=>true});
+ const canvas={clientWidth:1280,clientHeight:720,width:0,height:0,getContext:()=>context};
+ for(const preset of fps.fpsPresetIds){calls.length=0;assert.equal(drawFpsViewmodel(canvas,{...rest,preset,flash:true,kick:.5},{bob:.3,time:2}),true);assert.ok(calls.filter(c=>c==='fill').length>=7,preset+' draws its parts and the flash')}
+ assert.deepEqual([canvas.width,canvas.height],[1280,720]);
+ calls.length=0;assert.equal(drawFpsViewmodel(canvas,null),true);assert.deepEqual(calls,['setTransform','clearRect'],'nothing but a clear without a weapon');
+ assert.equal(drawFpsViewmodel({clientWidth:0,clientHeight:0},rest),false);
+ // The scope replaces the rifle when aiming with the precision rifle.
+ calls.length=0;drawFpsViewmodel(canvas,{...rest,preset:'sniper',ads:1});assert.ok(calls.includes('arc')&&!calls.includes('scale'),'scope drawn, weapon hidden');
+});
+
+test('grenades in Blueprint, nodes and scripts',async()=>{
+ const {updateSequences,resetSequences,sequenceRuntime,sequenceInstructions}=await import('../js/core/logic-sequences.js'),catalog=await import('../js/core/blueprint-catalog.js');
+ const {createScriptApi}=await import('../js/core/war-script-runtime.js'),{warScriptCalls}=await import('../script-editor/warscript.js'),{validateScriptReply}=await import('../js/core/web-script-sandbox.js');
+ assert.ok(sequenceInstructions.includes('fpsGiveGrenades'));assert.equal(catalog.actionGroup('fpsGiveGrenades'),'FPS · Armes et vagues');assert.equal(catalog.labelFor('fpsGiveGrenades'),'FPS · Donner des grenades');
+ for(const call of ['FPS.Grenades','FPS.AddGrenades'])assert.ok(warScriptCalls.includes(call),call);
+ resetSequences();
+ const player=hero({fpsGrenades:{...fps.defaultFpsGrenades(),count:1,max:4}}),crate=thing('Crate',300,0,{sequences:[{enabled:true,event:'start',instructions:[{type:'fpsGiveGrenades',value:2}]}]});
+ const entities=[player,crate],ctx={...game(entities,player),keys:new Set(),pressedKeys:new Set()};
+ for(let i=0;i<6;i++)updateSequences(.05,ctx);
+ assert.equal(sequenceRuntime.errors.length,0,JSON.stringify(sequenceRuntime.errors));assert.equal(fps.fpsGrenadeCount(player),3);assert.equal(sequenceRuntime.globals.fps_grenades,3);
+ const call=createScriptApi(crate,{mode:'3d',playing:true,entities,globals:sequenceRuntime.globals},{delta:.05,elapsed:0},{enabled:true}).call;
+ assert.equal(call('FPS.Grenades',[]),3);assert.equal(call('FPS.AddGrenades',[5]),null);assert.equal(call('FPS.Grenades',[]),4,'never above the maximum');call('FPS.AddGrenades',[-4]);assert.equal(call('FPS.Grenades',[]),0);
+ assert.throws(()=>call('FPS.AddGrenades',[1.5]),/nombre entier/);assert.throws(()=>call('FPS.Grenades',[1]),/aucun argument/);
+ // A player without the component: the read gives 0, the command says what is missing.
+ const bare=hero(),other=createScriptApi(crate,{mode:'3d',playing:true,entities:[bare,crate],globals:{}},{delta:.05,elapsed:0},{enabled:true}).call;
+ assert.equal(other('FPS.Grenades',[]),0);assert.throws(()=>other('FPS.AddGrenades',[1]),/FPS · Grenades/);
+ const reply={states:[],commands:[{index:0,op:'call',name:'FPS.AddGrenades',args:[1]}]};assert.equal(validateScriptReply(reply,[{}]),reply);
+ assert.throws(()=>validateScriptReply({states:[],commands:[{index:0,op:'call',name:'FPS.Grenades',args:[]}]},[{}]),/interdite|Capacité/);
+ resetSequences();fps.resetFpsExtension();
 });

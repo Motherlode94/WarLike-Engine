@@ -13,7 +13,7 @@ import {defaultTilemap2d} from './tilemap-2d.js';
 import {defaultTextMesh} from './text-mesh.js';
 import {defaultRtsHeadquarters,defaultRtsProduction,defaultRtsDepot,defaultRtsResource,defaultRtsHarvester,defaultRtsCommander,defaultRtsMinimap} from './rts-economy.js';
 import {defaultTacticalUnit} from './rts-orders.js';
-import {defaultFpsWeapon,defaultFpsLoadout,defaultFpsPickup,defaultFpsWaveSpawner} from './fps-extension.js';
+import {defaultFpsWeapon,defaultFpsLoadout,defaultFpsGrenades,defaultFpsPickup,defaultFpsWaveSpawner} from './fps-extension.js';
 import {defaultController,defaultStats,defaultAi,findPlayerActor} from './gameplay-components.js';
 import {activeSceneCamera} from './scene-camera-3d.js';
 import {defaultCombat} from './combat-runtime.js';
@@ -28,7 +28,7 @@ export const sceneCreateItems=[
  {group:'Interface du jeu (uGUI)',items:[['canvas','Canvas'],['ui-panel','Panel'],['ui-text','Text'],['ui-image','Image'],['ui-button','Button'],['ui-toggle','Toggle'],['ui-slider','Slider'],['ui-dropdown','Dropdown'],['ui-input-field','Input Field'],['ui-scroll-view','Scroll View'],['ui-scrollbar','Scrollbar'],['ui-raw-image','Raw Image'],['event-system','Event System']]},
  {group:'Physique',items:[['rigidbody-cube','Cube + Rigidbody'],['trigger','Zone Trigger']]},
  {group:'RTS · extension',items:[['rts-kit','Kit de départ RTS (bases, ouvriers, production, adversaire)'],['rts-hq','Quartier général'],['rts-barracks','Caserne (production)'],['rts-depot','Dépôt'],['rts-resource','Gisement de ressource'],['rts-worker','Ouvrier récolteur'],['rts-soldier','Soldat (unité tactique)'],['rts-commander','Commandant adverse'],['rts-minimap','Minicarte']]},
- {group:'FPS · extension (3D)',items:[['fps-kit','Kit de départ FPS (arène, joueur armé, vagues d’ennemis, ramassages)'],['fps-player','Joueur FPS (vue première personne, arme, arsenal)'],['fps-enemy','Ennemi · assaillant (corps à corps)'],['fps-shooter','Ennemi · tireur (à distance)'],['fps-waves','Vagues d’ennemis'],['fps-pickup-ammo','Ramassage · munitions'],['fps-pickup-health','Ramassage · soin'],['fps-pickup-weapon','Ramassage · arme']]},
+ {group:'FPS · extension (3D)',items:[['fps-kit','Kit de départ FPS (arène, joueur armé, vagues d’ennemis, ramassages)'],['fps-player','Joueur FPS (vue première personne, arme, arsenal)'],['fps-enemy','Ennemi · assaillant (corps à corps)'],['fps-shooter','Ennemi · tireur (à distance)'],['fps-waves','Vagues d’ennemis'],['fps-pickup-ammo','Ramassage · munitions'],['fps-pickup-health','Ramassage · soin'],['fps-pickup-weapon','Ramassage · arme'],['fps-pickup-grenade','Ramassage · grenades']]},
  {group:'Outils',items:[['blueprint','Ouvrir WarNode / Blueprint']]}
 ];
 // Default names for new objects, as Unity names them (existing objects untouched).
@@ -42,7 +42,7 @@ const primitiveIds={cube:'primitive-cube',sphere:'primitive-sphere',capsule:'pri
 // provider (tests, exported games) the historical positions are kept.
 let creationPivot=null;
 export function setCreationPivot(provider){creationPivot=typeof provider==='function'?provider:null}
-const pivotKinds=new Set(['fps-enemy','fps-shooter','fps-waves','fps-pickup-ammo','fps-pickup-health','fps-pickup-weapon','rts-hq','rts-barracks','rts-depot','rts-resource','rts-worker','rts-soldier','rts-commander','rts-minimap','text-mesh','plane','empty','character','cube','sphere','capsule','quad','cylinder','cone','ramp','rigidbody-cube','trigger','point-light','spot-light','directional-light','audio-source','sprite-2d','platform-2d','trigger-2d','physics-2d','canvas','camera']);
+const pivotKinds=new Set(['fps-enemy','fps-shooter','fps-waves','fps-pickup-ammo','fps-pickup-health','fps-pickup-weapon','fps-pickup-grenade','rts-hq','rts-barracks','rts-depot','rts-resource','rts-worker','rts-soldier','rts-commander','rts-minimap','text-mesh','plane','empty','character','cube','sphere','capsule','quad','cylinder','cone','ramp','rigidbody-cube','trigger','point-light','spot-light','directional-light','audio-source','sprite-2d','platform-2d','trigger-2d','physics-2d','canvas','camera']);
 export function placeAtCreationPivot(o){
  let p=null;try{p=creationPivot?.()}catch{p=null}
  if(!p||!Number.isFinite(p.x)||!Number.isFinite(p.y)||!o)return false;
@@ -113,11 +113,12 @@ export function createRtsKit(){
  return made;
 }
 // ---- FPS extension (3D) -------------------------------------------------------------
-export const fpsCreateKinds=Object.freeze(['fps-kit','fps-player','fps-enemy','fps-shooter','fps-waves','fps-pickup-ammo','fps-pickup-health','fps-pickup-weapon']);
+export const fpsCreateKinds=Object.freeze(['fps-kit','fps-player','fps-enemy','fps-shooter','fps-waves','fps-pickup-ammo','fps-pickup-health','fps-pickup-weapon','fps-pickup-grenade']);
 const fpsPickups={
  'fps-pickup-ammo':{name:'Munitions',primitive:'primitive-cube',size:[30,30,30],color:'#f2c94c',pickup:{kind:'ammo',respawn:20}},
  'fps-pickup-health':{name:'Soin',primitive:'primitive-sphere',size:[34,34,34],color:'#4ade80',pickup:{kind:'health',amount:50,respawn:30,sound:'heal'}},
- 'fps-pickup-weapon':{name:'Arme à ramasser',primitive:'primitive-cylinder',size:[26,46,26],color:'#a78bfa',pickup:{kind:'weapon',weapon:'smg'}}
+ 'fps-pickup-weapon':{name:'Arme à ramasser',primitive:'primitive-cylinder',size:[26,46,26],color:'#a78bfa',pickup:{kind:'weapon',weapon:'smg'}},
+ 'fps-pickup-grenade':{name:'Grenades',primitive:'primitive-sphere',size:[26,26,26],color:'#5d7a3a',pickup:{kind:'grenade',amount:2,respawn:25}}
 };
 function fpsObject(kind,id,x,y){
  const body={id,x,y,elevation3d:0,visible:true,colorCustomized:true};
@@ -125,7 +126,7 @@ function fpsObject(kind,id,x,y){
  // Sizes: the player's eyes (90 % of its height) are level with the chest of an
  // enemy, so a shot fired straight ahead lands instead of passing over its head.
  if(kind==='fps-player')return {...body,type:'character',name:'Joueur FPS '+id,w:36,h:104,depth3d:36,rotation:180,skin:'scout',animation:'idle',color:'#41cdb5',collision3d:true,solid3d:false,playable3d:true,team:1,
-  controller3d:{...defaultController()},cameraRig:{mode:'firstPerson',collision:true},stats:defaultStats(),fpsWeapon:{...defaultFpsWeapon(),sounds:true},fpsLoadout:defaultFpsLoadout()};
+  controller3d:{...defaultController()},cameraRig:{mode:'firstPerson',collision:true},stats:defaultStats(),fpsWeapon:{...defaultFpsWeapon(),sounds:true,viewmodel:true},fpsLoadout:defaultFpsLoadout(),fpsGrenades:defaultFpsGrenades()};
  if(kind==='fps-enemy')return {...body,type:'character',name:'Assaillant '+id,w:44,h:116,depth3d:44,skin:'scout',animation:'idle',color:'#ef4444',collision3d:true,solid3d:false,team:2,tags:['enemy'],
   stats:{...defaultStats(),maxHealth:60,health:60},ai:{...defaultAi(),speed:150,detection:2600,attackRange:72,attackDamage:8,attackCooldown:1.1,patrolRadius:0}};
  // Keeps its distance and fires (existing Combat component, firearm mode, driven by the AI).
@@ -145,8 +146,9 @@ const editorLog=(message,level='info')=>{try{globalThis.document?.dispatchEvent(
 function equipFpsPlayer(player){
  const changes=[];
  if(player.cameraRig?.mode!=='firstPerson'){player.cameraRig={collision:true,...player.cameraRig,mode:'firstPerson'};changes.push('caméra en première personne')}
- if(!player.fpsWeapon){player.fpsWeapon={...defaultFpsWeapon(),sounds:true};changes.push('arme')}
+ if(!player.fpsWeapon){player.fpsWeapon={...defaultFpsWeapon(),sounds:true,viewmodel:true};changes.push('arme')}
  if(!player.fpsLoadout){player.fpsLoadout=defaultFpsLoadout();changes.push('arsenal')}
+ if(!player.fpsGrenades){player.fpsGrenades=defaultFpsGrenades();changes.push('grenades')}
  if(!player.stats){player.stats=defaultStats();changes.push('santé')}
  return changes;
 }
@@ -169,8 +171,8 @@ export function createFpsPlayer(){
  state.entities.push(o);state.selected=[o.id];record('Créer '+o.name);notify();warnFpsCamera();return true;
 }
 // A small playable FPS in the open 3D scene: a walled arena with cover, an armed
-// first-person player, an enemy model (inactive) copied wave after wave, and
-// pickups. Everything is added and selected, in one undo step. The scene's own
+// first-person player with grenades, two enemy models (inactive) copied wave
+// after wave, and pickups. Everything is added and selected, in one undo step. The scene's own
 // player, when there is one, is equipped instead of being duplicated.
 export function createFpsKit(){
  if(state.playing||workspace.mode!=='3d')return false;
@@ -187,9 +189,10 @@ export function createFpsKit(){
  const existing=fpsPlayerOf();let changes=[];
  if(existing)changes=equipFpsPlayer(existing);else add('fps-player',-18,860);
  const model=add('fps-enemy',1100,-1100);Object.assign(model,{name:'Modèle · Assaillant',enabled:false});
- const waves=add('fps-waves',-16,-700);Object.assign(waves.fpsWaveSpawner,{enemyId:model.id,spawnRadius:6});
- add('fps-shooter',-22,-1080);
- add('fps-pickup-ammo',-640,380);add('fps-pickup-ammo',610,380);add('fps-pickup-health',-17,-20);add('fps-pickup-weapon',-13,420);
+ const shooter=add('fps-shooter',1020,-1100);Object.assign(shooter,{name:'Modèle · Tireur',enabled:false});
+ // Assailants only in the first wave; from the second, one enemy out of three is a shooter.
+ const waves=add('fps-waves',-16,-700);Object.assign(waves.fpsWaveSpawner,{enemyId:model.id,extraEnemyIds:String(shooter.id),extraFromWave:2,spawnRadius:6});
+ add('fps-pickup-ammo',-640,380);add('fps-pickup-ammo',610,380);add('fps-pickup-health',-17,-20);add('fps-pickup-weapon',-13,420);add('fps-pickup-grenade',-13,-480);
  state.selected=made.map(o=>o.id);record('Créer le kit de départ FPS');notify();
  if(existing&&changes.length)editorLog('Kit FPS : le joueur de la scène « '+(existing.name||existing.id)+' » reçoit : '+changes.join(', ')+'. Ctrl+Z annule tout le kit.');
  warnFpsCamera();

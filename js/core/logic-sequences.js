@@ -1,7 +1,8 @@
 import {playSound,knownSound} from './audio.js';
 import {playParticleSystem,stopParticleSystem,emitParticles} from './particle-system.js';
 import {updateRtsEconomy,resetRtsEconomy,rtsQueueUnits,rtsCancelUnits,rtsGain,rtsTeamOf,rtsStock,rtsSupply} from './rts-economy.js';
-import {updateFpsExtension,resetFpsExtension,fpsArmed,fpsActiveWeapon,fpsAddAmmo,fpsGiveWeapon,fpsSwitchWeapon,fpsReload,fpsHasWeapon,fpsStartWaves,fpsNotify,fpsPresetIds,fpsPresetLabel,fpsLoadoutOf} from './fps-extension.js';
+import {updateFpsExtension,resetFpsExtension,fpsArmed,fpsActiveWeapon,fpsAddAmmo,fpsGiveWeapon,fpsSwitchWeapon,fpsReload,fpsHasWeapon,fpsStartWaves,fpsNotify,fpsPresetIds,fpsPresetLabel,fpsLoadoutOf,fpsAddGrenades} from './fps-extension.js';
+import {raycastScene3d} from './collision-3d.js';
 import {offerLink,resetLinkOffers} from './link-offers.js';
 import {syncActiveHierarchy} from './active-hierarchy.js';
 import {callAi,configureAi} from './ai-authoring.js';
@@ -50,7 +51,7 @@ export const sequenceConditions=['combatReady','combatAmmoAbove','combatManaAbov
 sequenceConditions.push('hasComponent','isVisible','isPlayer','keyHeld','distanceToObjectLess','distanceToObjectGreater','directorPlaying','aboveElevation','rtsStockAtLeast','rtsSupplyAvailable','fpsAmmoAtLeast','fpsHasWeapon');
 export const sequenceInstructions=['enterVehicle','exitVehicle','skipDirector','setAiBehavior','setAiRelation','setAiSpeed','followAiTarget','stopAi','combatMelee','combatFire','combatCast','combatReload','callFunction','returnFunction','consumeQuestItem','repairSurvivalTool','survivalInteract','craftSurvivalItem','consumeSurvivalItem','playAnimatorState','setAnimatorParameter','emitOwnedFx','castHeroPower','restoreHeroEnergy','giveExperience','upgradeHeroSkill','emitFx','repairSimulationNode','rtsOrder','message','setVariable','addVariable','setLocal','addLocal','wait','moveObject','teleportObject','setColor','enableObject','setHealth','addHealth','setAnimation','setBehavior','emitSignal','destroyObject','giveItem','removeItem','equipItem','consumeHealingItem','transferItem','damageObject','healObject','setTag','removeTag','setSpeed','addSpeed','setPosition','setRotation','setScale','setVisibility','setCollision','setObjective','completeObjective','setCheckpoint','setTeam','setScore','addScore','setFuel','addFuel','setHunger','addHunger','setThirst','addThirst','setStamina','addStamina','setFear','setThreat','setLight','setAudio','setVehicleState','setAiState','setAiFaction','setAiTarget','setAiDetection','setAiAttackRange','setAiPatrolPoint','setWeaponAmmo','addWeaponAmmo','reloadWeapon','setWeaponDamage','fireVehicleWeapon','repairVehicle','refuelVehicle','setVehicleEngine','setVehicleGear','setVehicleWeapon','clearAiTarget','setAiEnabled','setAiLineOfSight','setAiFieldOfView','setAiMemory','setAiSearchDuration','branch','addObjectiveProgress','startTimer','stopTimer','saveGame','loadGame','restoreCheckpoint','loadScene','winGame','loseGame','pauseGame','resumeGame','showDialogue','closeDialogue','spawnObject'];
 // Game Creator–style instructions (Transform, Physics, Debug, Flow) and Timeline control.
-sequenceInstructions.push('openLink','playSound','playVideo','pauseVideo','stopVideo','lookAtObject','rotateBy','translateBy','toggleVisibility','toggleActive','addForce','setVelocity','debugLog','waitRandom','restartSequence','stopSequence','playDirector','pauseDirector','stopDirector','playParticles','stopParticles','emitParticles','rtsTrain','rtsCancelTrain','rtsAddResource','fpsGiveAmmo','fpsGiveWeapon','fpsSwitchWeapon','fpsReload','fpsStartWaves');
+sequenceInstructions.push('openLink','playSound','playVideo','pauseVideo','stopVideo','lookAtObject','rotateBy','translateBy','toggleVisibility','toggleActive','addForce','setVelocity','debugLog','waitRandom','restartSequence','stopSequence','playDirector','pauseDirector','stopDirector','playParticles','stopParticles','emitParticles','rtsTrain','rtsCancelTrain','rtsAddResource','fpsGiveAmmo','fpsGiveWeapon','fpsSwitchWeapon','fpsReload','fpsStartWaves','fpsGiveGrenades');
 export const newSequence=()=>({enabled:true,event:'interact',key:'e',radius:96,interval:2,signal:'',once:false,conditions:[],instructions:[{type:'message',value:'Bienvenue !'}]});
 export const sequenceRuntime={globals:{},messages:[],time:0,pressed:new Set(),inside:new Set(),fired:new Set(),cooldowns:new Map(),jobs:[],signals:[],trace:[],errors:[],observed:new Map(),interactions:[],signalActors:new Map()};
 const number=(n,def=0)=>Number.isFinite(Number(n))?Number(n):def;
@@ -372,6 +373,7 @@ function execute(job,ctx,actionsLeft){
  case 'fpsGiveWeapon':{const owner=fpsOwner(targetObject,ctx),preset=String(a.key||'shotgun');if(!owner)throw Error(fpsRequired);if(!fpsPresetIds.includes(preset))throw Error('Arme inconnue : '+preset);if(fpsGiveWeapon(owner,preset))fpsNotify(owner,fpsPresetLabel(preset),fpsClock(owner));break}
  case 'fpsSwitchWeapon':{const owner=fpsOwner(targetObject,ctx);if(!owner)throw Error(fpsRequired);fpsSwitchWeapon(owner,Math.round(number(val,1))-1);break}
  case 'fpsReload':{const owner=fpsOwner(targetObject,ctx);if(!owner)throw Error(fpsRequired);fpsReload(owner);break}
+ case 'fpsGiveGrenades':{const owner=fpsOwner(targetObject,ctx);if(!owner)throw Error(fpsRequired);if(!owner.fpsGrenades||owner.fpsGrenades.enabled===false)throw Error('« FPS · Grenades » requis sur la cible ou le joueur');const added=fpsAddGrenades(owner,Math.round(number(val,1))||1);if(added>0)fpsNotify(owner,'+'+added+' grenade'+(added>1?'s':''),fpsClock(owner));break}
  case 'fpsStartWaves':if(!targetObject.fpsWaveSpawner)throw Error('« FPS · Vagues d’ennemis » requis sur la cible');fpsStartWaves(targetObject,rt.globals);break;
  case 'rtsAddResource':{const resource=String(a.key||'gold').trim();if(!/^[a-zA-Z][a-zA-Z0-9_]{0,23}$/.test(resource))throw Error('Nom de ressource invalide');rtsGain(rt.globals,rtsTeamOf(targetObject),resource,Number.isFinite(Number(val))?Number(val):0);break}
  // Unity ParticleSystem.Play / Stop / Emit(count) on the target object.
@@ -421,7 +423,10 @@ export function updateSequences(dt,ctx){
  // RTS extension: harvesters, production, headquarters, commander.
  updateRtsEconomy(dt,ctx,{globals:rt.globals,emitSignal:emitSequenceSignal,setPhase:setGamePhase});
  // FPS extension: pickups, waves of enemies, weapon variables.
- updateFpsExtension(dt,ctx,{globals:rt.globals,emitSignal:emitSequenceSignal,setPhase:setGamePhase,sound:name=>{if(knownSound(name))playSound(name)}});
+ updateFpsExtension(dt,ctx,{globals:rt.globals,emitSignal:emitSequenceSignal,setPhase:setGamePhase,sound:name=>{if(knownSound(name))playSound(name)},
+  // Grenades: bounce and blast use the scene raycast; the blast is drawn with the existing FX.
+  raycast:raycastScene3d,hurt:(target,amount)=>damage(target,amount),onKill:owner=>{if(owner)awardExperience(owner,40)},
+  fx:(point,radius)=>{emitFx('fire',point,{mode:'3d',count:46,scale:Math.max(1,radius*.45),lifetime:.55,ring:true,shake:.45});emitFx('smoke',point,{mode:'3d',count:22,scale:Math.max(1,radius*.35),lifetime:1.1})}});
  // Shared race clock for racing Blueprints; advances only while a race is active.
  if(number(rt.globals.raceStarted)===1&&number(rt.globals.raceFinished)!==1)rt.globals.raceElapsed=Math.round((number(rt.globals.raceElapsed)+dt)*1000)/1000;
  const keys=ctx.keys instanceof Set?ctx.keys:new Set(),player=ctx.player||null,objects=Array.isArray(ctx.entities)?ctx.entities:[];

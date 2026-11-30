@@ -57,7 +57,7 @@ import {createPostStack3d} from './post-process-3d.js';
 import {createControlGroups,assignGroup,recallGroup,FORMATIONS,createFog,applyFogOfWar} from './rts-command.js';
 import {updateFpsHud} from '../runtime/ui/fps-hud.js';
 import {currentSpread,tickWeapon,fireWeapon,startReload,hitZoneOf,weaponDamage} from './fps-weapons.js';
-import {fpsArmed,fpsBeginFrame,fpsSwitchWeapon,fpsCycleWeapon,fpsSlotFromKeys,fpsSounds} from './fps-extension.js';
+import {fpsArmed,fpsBeginFrame,fpsSwitchWeapon,fpsCycleWeapon,fpsSlotFromKeys,fpsSounds,fpsThrowGrenade,fpsGrenadeKey} from './fps-extension.js';
 import {playSound} from './audio.js';
 import {sunShadowFrame3d,createSunShadowMap3d} from './shadow-map-3d.js';
 import {cullSphere3d,cullState3d,sphereInShadowFrame3d} from './frustum-culling-3d.js';
@@ -828,6 +828,12 @@ export function init3d(canvas,host,buttons){
   const sounds=fpsSounds(p);
   // 1–9 (or the same keys of an AZERTY keyboard) put another weapon in hand.
   if(!blocked&&loadout.slots.length>1){const slot=fpsSlotFromKeys(state.keyPresses);if(slot>=0&&fpsSwitchWeapon(p,slot,time)&&sounds)playSound('click',{cooldown:.08})}
+  // Grenade: one press throws it where the player looks; it becomes an object of the scene.
+  if(!blocked&&p.fpsGrenades&&p.fpsGrenades.enabled!==false&&state.keyPresses?.has(fpsGrenadeKey(p))&&gameIsRunning()){
+   const cam=camera();state.nextId=Math.max(state.nextId,...state.entities.map(o=>o.id+1));
+   const grenade=fpsThrowGrenade(p,{origin:cam.eye,direction:cam.forward,time,id:state.nextId});
+   if(grenade){state.nextId++;state.entities.push(grenade);noteAnimatorAction(p,'attack',.3);if(sounds)playSound('click',{cooldown:.1})}
+  }
   const w=p._fpsWeapon=loadout.slots[loadout.active].state,switching=time<loadout.switchUntil,wasReloading=w.reloading;
   const t=tickWeapon(w,dt,{time,aiming:fpsAiming&&!blocked&&!switching});
   view3d.pitch=clamp(view3d.pitch+t.recover[0]*Math.PI/180,-1.25,1.25);view3d.yaw-=t.recover[1]*Math.PI/180;p._fpsFov=t.fovScale;

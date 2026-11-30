@@ -287,15 +287,22 @@ export function fpsTakePickup(player,component,time){
  const added=fpsAddAmmo(player,n(c.amount)>0?n(c.amount):s.def.magazine*2);
  return added>0?'+'+added+' munitions':null;
 }
+// A pickup that will come back is hidden, not destroyed: the engine removes destroyed
+// objects from the scene at the end of the frame, and nothing could bring it back.
+// What it looked like is kept on the object so that it returns exactly as authored.
+const hidePickup=o=>{if(!o._fpsPickupAway){o._fpsPickupAway={visible:o.visible===undefined?null:o.visible};o.visible=false}};
+const showPickup=o=>{const away=o._fpsPickupAway;if(!away)return;if(away.visible===null||away.visible===undefined)delete o.visible;else o.visible=away.visible;delete o._fpsPickupAway};
 function tickPickup(o,player,frame,globals,time,emitSignal,sound){
  const c=pickupOf(o),key=pickupKey(o),left=n(globals[key]);
  if(left>0){
   // Waiting to come back. The countdown is a Blueprint variable, so it survives a save.
   const next=Math.round((left-frame)*1000)/1000;
-  if(next>0){globals[key]=next;o._sequenceDestroyed=true}
-  else{delete globals[key];delete o._sequenceDestroyed}
+  if(next>0){globals[key]=next;hidePickup(o)}
+  else{delete globals[key];showPickup(o)}
   return;
  }
+ // Its countdown is gone (variables reset by a script): it is back.
+ if(o._fpsPickupAway)showPickup(o);
  if(o._sequenceDestroyed||o.enabled===false)return;
  if(n(c.spin)&&frame>0)o.rotation=(n(o.rotation)+n(c.spin)*frame)%360;
  if(!player||healthOf(player)<=0)return;
@@ -305,8 +312,8 @@ function tickPickup(o,player,frame,globals,time,emitSignal,sound){
  fpsNotify(player,message,time);
  if(c.sound)try{sound(String(c.sound))}catch{}
  if(c.eventName)try{emitSignal(String(c.eventName),o.id)}catch{}
- o._sequenceDestroyed=true;
- if(n(c.respawn)>0)globals[key]=Math.min(3600,n(c.respawn));
+ if(n(c.respawn)>0){globals[key]=Math.min(3600,n(c.respawn));hidePickup(o)}
+ else o._sequenceDestroyed=true;
 }
 
 // ---- Waves ------------------------------------------------------------------------

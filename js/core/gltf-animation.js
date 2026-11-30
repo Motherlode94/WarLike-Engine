@@ -52,16 +52,77 @@ export function readAnimationRig(json,accessor,{allowStatic=false}={}){
  });
  return {nodes,parents,skins,animations};
 }
-export function sampleRigPose(rig,clip,time,{loop=true,previous=null,blend=1,samples=null,layers=[]}={}){
- const sample=(animation,seconds,repeat=loop)=>{
+// ---- Mirror (Animator state · Mirror) ---------------------------------------------
+// The pose is reflected left ↔ right across the character's sagittal plane
+// (x = 0 in model space). Done on world-space « rest to pose » transforms, so
+// it does not depend on how each bone's local axes were authored: bone i takes
+// the mirrored motion of its counterpart (LeftArm ↔ RightArm; a centre bone
+// mirrors itself) applied to its own rest pose. It expects a rest pose that is
+// itself symmetric, which is how characters are rigged.
+const sideWords=[['Left','Right'],['left','right'],['LEFT','RIGHT']];
+// « LeftArm » → « RightArm », « thigh_l » → « thigh_r », « L_Hand » → « R_Hand », « Arm.L.001 » → « Arm.R.001 ».
+export function mirroredBoneName(name){
+ const text=String(name??'');
+ for(const pair of sideWords)for(const [from,to] of [pair,[pair[1],pair[0]]]){const at=text.indexOf(from);if(at>=0&&!/[a-z]/.test(text[at+from.length]||'')||at>=0&&from!==from.toLowerCase())return text.slice(0,at)+to+text.slice(at+from.length)}
+ // A lone L or R set apart by a separator, at either end or in the middle.
+ const letter=text.match(/(^|[._\-\s:])([LlRr])(?=$|[._\-\s\d])/);
+ if(letter){const at=letter.index+letter[1].length,swap={L:'R',R:'L',l:'r',r:'l'}[letter[2]];return text.slice(0,at)+swap+text.slice(at+1)}
+ // « ArmL » / « ArmR ».
+ const tail=text.match(/[a-z]([LR])$/);if(tail)return text.slice(0,-1)+(tail[1]==='L'?'R':'L');
+ return null;
+}
+const mirrorData=new WeakMap(),pairMaps=new WeakMap();
+const invertAffine=m=>{
+ const a=m[0],b=m[4],c=m[8],d=m[1],e=m[5],f=m[9],g=m[2],h=m[6],i=m[10],det=a*(e*i-f*h)-b*(d*i-f*g)+c*(d*h-e*g);
+ if(Math.abs(det)<1e-14)return null;
+ const r=[(e*i-f*h)/det,(f*g-d*i)/det,(d*h-e*g)/det,0,(c*h-b*i)/det,(a*i-c*g)/det,(b*g-a*h)/det,0,(b*f-c*e)/det,(c*d-a*f)/det,(a*e-b*d)/det,0,0,0,0,1];
+ r[12]=-(r[0]*m[12]+r[4]*m[13]+r[8]*m[14]);r[13]=-(r[1]*m[12]+r[5]*m[13]+r[9]*m[14]);r[14]=-(r[2]*m[12]+r[6]*m[13]+r[10]*m[14]);return r;
+};
+// Reflection across x = 0 applied on both sides: M·A·M with M = diag(-1, 1, 1).
+const reflect=m=>{const out=Array.from(m);for(const k of [1,2,4,8,12])out[k]=-out[k];return out};
+const worldOf=(rig,nodes)=>{const world=new Array(nodes.length);const visit=(i,depth=0)=>{if(world[i])return world[i];if(depth>nodes.length)throw Error('Squelette glTF cyclique');const parent=rig.parents[i],local=nodeMatrix(nodes[i]);return world[i]=parent<0?local:multiplyMatrices(visit(parent,depth+1),local)};for(let i=0;i<nodes.length;i++)visit(i);return world};
+// Counterpart of every bone: by name, or from explicit pairs of names (humanoid avatar).
+export function rigMirrorMap(rig,pairs=null){
+ const cache=pairs?pairMaps:mirrorData,key=pairs||rig;let entry=cache.get(key);
+ if(entry&&entry.rig===rig&&entry.map)return entry.map;
+ const index=new Map();rig.nodes.forEach((node,i)=>{if(!index.has(node.name))index.set(node.name,i)});
+ const map=Int32Array.from(rig.nodes,(_,i)=>i);
+ for(let i=0;i<rig.nodes.length;i++){const other=index.get(mirroredBoneName(rig.nodes[i].name));if(other!==undefined&&other!==i&&rig.nodes[other].name!==rig.nodes[i].name)map[i]=other}
+ for(const [a,b] of pairs||[]){const left=index.get(a),right=index.get(b);if(left!==undefined&&right!==undefined&&left!==right){map[left]=right;map[right]=left}}
+ // A pairing must go both ways; anything else mirrors itself.
+ for(let i=0;i<map.length;i++)if(map[map[i]]!==i)map[i]=i;
+ cache.set(key,{...(pairs?{}:entry),rig,map});return map;
+}
+function mirrorRest(rig){
+ let entry=mirrorData.get(rig);
+ if(!entry?.rest){const rest=worldOf(rig,rig.nodes),inverse=rest.map(invertAffine);entry={...entry,rig,rest,inverse};mirrorData.set(rig,entry)}
+ return entry;
+}
+// Local nodes of a pose → local nodes of the mirrored pose (a new array).
+export function mirrorRigNodes(rig,nodes,pairs=null){
+ const map=rigMirrorMap(rig,pairs),{rest,inverse}=mirrorRest(rig),world=worldOf(rig,nodes),mirrored=new Array(nodes.length);
+ for(let i=0;i<nodes.length;i++){const other=map[i];mirrored[i]=inverse[other]?multiplyMatrices(reflect(multiplyMatrices(world[other],inverse[other])),rest[i]):world[i]}
+ return nodes.map((node,i)=>{
+  const parent=rig.parents[i],parentInverse=parent<0?null:invertAffine(mirrored[parent]);
+  if(parent>=0&&!parentInverse)return {...node,translation:node.translation.slice(),rotation:node.rotation.slice(),scale:node.scale.slice()};
+  const local=decomposeNodeMatrix(parent<0?mirrored[i]:multiplyMatrices(parentInverse,mirrored[i]));
+  // Scale is not a left/right matter: the bone keeps the scale its counterpart had.
+  const out={...node,translation:local.translation,rotation:local.rotation,scale:nodes[map[i]].scale.slice()};delete out.matrix;return out;
+ });
+}
+export function sampleRigPose(rig,clip,time,{loop=true,previous=null,blend=1,samples=null,layers=[],mirror=false,mirrorPairs=null}={}){
+ const sample=(animation,seconds,repeat=loop,mirrored=false)=>{
+  const nodes=poseOf(animation,seconds,repeat);return mirrored?mirrorRigNodes(rig,nodes,mirrorPairs):nodes;
+ };
+ const poseOf=(animation,seconds,repeat)=>{
   const nodes=rig.nodes.map(n=>({...n,translation:n.translation.slice(),rotation:n.rotation.slice(),scale:n.scale.slice()}));
   if(animation){const t=repeat&&animation.duration>0?((seconds%animation.duration)+animation.duration)%animation.duration:Math.min(Math.max(0,seconds),animation.duration);for(const channel of animation.channels){const value=sampleChannel(channel,t);if(value){nodes[channel.node][channel.path]=value;delete nodes[channel.node].matrix}}}
   return nodes;
  };
  const mix=(a,b,weight,mask=null)=>{for(let i=0;i<a.length;i++){if(mask&&!mask.has(i))continue;for(const key of ['translation','scale'])a[i][key]=a[i][key].map((v,k)=>v+(b[i][key][k]-v)*weight);a[i].rotation=slerpQuaternion(a[i].rotation,b[i].rotation,weight);delete a[i].matrix}return a};
- const weighted=list=>{let nodes=null,total=0;for(const item of list||[]){const weight=Math.max(0,Number(item.weight)||0);if(!item.clip||!weight)continue;const pose=sample(item.clip,item.time||0,item.loop!==false);nodes=nodes?mix(nodes,pose,weight/(total+weight)):pose;total+=weight}return nodes||sample(null,0)};
- let nodes=samples?.length?weighted(samples):sample(clip,time);
- if(previous&&blend<1){const old=previous.samples?weighted(previous.samples):sample(previous.clip,previous.time);nodes=mix(old,nodes,Math.max(0,Math.min(1,blend)))}
+ const weighted=list=>{let nodes=null,total=0;for(const item of list||[]){const weight=Math.max(0,Number(item.weight)||0);if(!item.clip||!weight)continue;const pose=sample(item.clip,item.time||0,item.loop!==false,item.mirror===true);nodes=nodes?mix(nodes,pose,weight/(total+weight)):pose;total+=weight}return nodes||sample(null,0)};
+ let nodes=samples?.length?weighted(samples):sample(clip,time,loop,mirror===true);
+ if(previous&&blend<1){const old=previous.samples?weighted(previous.samples):sample(previous.clip,previous.time,loop,previous.mirror===true);nodes=mix(old,nodes,Math.max(0,Math.min(1,blend)))}
  // Additive layers apply the clip's displacement from the bind pose; override
  // layers affect only authored channels, preserving locomotion on other bones.
  const qmul=(a,b)=>[a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1],a[3]*b[1]-a[0]*b[2]+a[1]*b[3]+a[2]*b[0],a[3]*b[2]+a[0]*b[1]-a[1]*b[0]+a[2]*b[3],a[3]*b[3]-a[0]*b[0]-a[1]*b[1]-a[2]*b[2]];

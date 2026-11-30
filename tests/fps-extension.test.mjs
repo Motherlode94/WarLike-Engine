@@ -90,18 +90,20 @@ test('pickups: ammunition, health, weapon, respawn kept in the Blueprint variabl
  const frame=(dt=.1,now=1)=>fps.updateFpsExtension(dt,ctx,{globals,emitSignal:(name,id)=>signals.push([name,id]),sound:name=>sounds.push(name),now});
  fps.fpsBeginFrame(player,1);assert.equal(frame(),true);
  assert.equal(fps.fpsActiveWeapon(player).reserve,120+60,'0 = two magazines of the weapon in hand');
- assert.equal(ammo._sequenceDestroyed,true);assert.equal(globals['fps_pickup_'+ammo.id],20);assert.deepEqual(signals,[['got-ammo',ammo.id]]);assert.deepEqual(sounds,['pickup']);
+ assert.equal(ammo.visible,false,'hidden while it is away');assert.ok(!ammo._sequenceDestroyed,'not destroyed: the engine would remove it from the scene for good');assert.equal(globals['fps_pickup_'+ammo.id],20);assert.deepEqual(signals,[['got-ammo',ammo.id]]);assert.deepEqual(sounds,['pickup']);
  assert.equal(fps.fpsNoticeOf(player,1.5),'+60 munitions');assert.equal(fps.fpsNoticeOf(player,9),null,'the message fades');
- assert.ok(!far._sequenceDestroyed&&!high._sequenceDestroyed&&!off._sequenceDestroyed,'out of reach, too high or disabled: left alone');
+ assert.ok(!far._sequenceDestroyed&&!high._sequenceDestroyed&&!off._sequenceDestroyed&&far.visible!==false&&high.visible!==false,'out of reach, too high or disabled: left alone');
  assert.ok(far.rotation>0,'a pickup turns on itself');assert.equal(off.rotation,undefined);
  // Variables for UI texts and scripts.
  assert.deepEqual([globals.fps_ammo,globals.fps_reserve,globals.fps_magazine,globals.fps_weapon,globals.fps_slot,globals.fps_slots,globals.fps_weapons],[30,180,30,'assaultRifle',1,3,'assaultRifle;pistol;shotgun']);
  // The countdown runs in the variables: a save taken now reloads with the pickup still away.
  for(let i=0;i<100;i++)frame();
  assert.ok(Math.abs(globals['fps_pickup_'+ammo.id]-10)<.01);assert.equal(fps.fpsActiveWeapon(player).reserve,180,'not taken twice');
- delete ammo._sequenceDestroyed;frame();assert.equal(ammo._sequenceDestroyed,true,'reloaded save: still away while the countdown runs');
+ delete ammo._fpsPickupAway;delete ammo.visible;frame();assert.equal(ammo.visible,false,'reloaded save: still away while the countdown runs');
  for(let i=0;i<100;i++)frame();
- assert.equal(fps.fpsActiveWeapon(player).reserve,240,'back after 20 s, and taken again by the player standing on it');assert.ok(globals['fps_pickup_'+ammo.id]>19,'a new countdown started');
+ assert.equal(fps.fpsActiveWeapon(player).reserve,240,'back after 20 s, and taken again by the player standing on it');
+ // Away from the player it comes back exactly as authored (no `visible` key was there).
+ const savedX=player.x;player.x=5000;for(let i=0;i<220;i++)frame();assert.ok(!('visible' in ammo)&&!ammo._fpsPickupAway&&globals['fps_pickup_'+ammo.id]===undefined,'back in the scene as it was');player.x=savedX;frame();assert.equal(ammo.visible,false);assert.ok(globals['fps_pickup_'+ammo.id]>19,'a new countdown started');
  // Health: taken only when it helps.
  const med=thing('Med',30,10,{fpsPickup:{...fps.defaultFpsPickup(),kind:'health',amount:50,sound:'heal'}});entities.push(med);
  frame();assert.ok(!med._sequenceDestroyed,'full health: the pickup stays');
@@ -502,4 +504,21 @@ test('grenades in Blueprint, nodes and scripts',async()=>{
  const reply={states:[],commands:[{index:0,op:'call',name:'FPS.AddGrenades',args:[1]}]};assert.equal(validateScriptReply(reply,[{}]),reply);
  assert.throws(()=>validateScriptReply({states:[],commands:[{index:0,op:'call',name:'FPS.Grenades',args:[]}]},[{}]),/interdite|Capacité/);
  resetSequences();fps.resetFpsExtension();
+});
+
+test('pickups in the real frame loop: a respawning pickup survives the engine removing destroyed objects',async()=>{
+ // The sequence runtime removes every destroyed object at the end of the frame. A pickup
+ // that must come back therefore cannot be « destroyed » while it waits (it was, at first:
+ // it never came back in a real game, and only the pure runtime was tested).
+ const {updateSequences,resetSequences,sequenceRuntime}=await import('../js/core/logic-sequences.js');
+ resetSequences();
+ const player=hero({stats:stats(40,100)}),ammo=thing('Ammo',20,0,{fpsPickup:{...fps.defaultFpsPickup(),respawn:1}}),med=thing('Med',10,10,{visible:true,fpsPickup:{...fps.defaultFpsPickup(),kind:'health',amount:30}});
+ const entities=[player,ammo,med],ctx={...game(entities,player),keys:new Set(),pressedKeys:new Set()};
+ fps.fpsBeginFrame(player,1);updateSequences(.05,ctx);
+ assert.ok(entities.includes(ammo),'the respawning pickup stays in the scene');assert.equal(ammo.visible,false);assert.ok(!entities.includes(med),'a pickup taken for good is removed by the engine');
+ assert.equal(healthOf(player),70);assert.equal(fps.fpsActiveWeapon(player).reserve,180);
+ player.x=4000;for(let i=0;i<30;i++)updateSequences(.05,ctx);
+ assert.ok(entities.includes(ammo)&&!('visible' in ammo),'back after its delay, as authored');assert.equal(sequenceRuntime.globals['fps_pickup_'+ammo.id],undefined);
+ player.x=0;updateSequences(.05,ctx);assert.equal(fps.fpsActiveWeapon(player).reserve,240,'and it can be taken again');
+ assert.equal(sequenceRuntime.errors.length,0);resetSequences();fps.resetFpsExtension();
 });

@@ -209,6 +209,12 @@ export function duplicateEntitySubtrees(entities,ids,nextId,{offset=24}={}){
 // the correction converts that reference pose into its exact affine pose.
 const finiteMatrix=m=>Array.isArray(m)&&m.length===16&&m.every(Number.isFinite);
 export const hasAffinePose=o=>finiteMatrix(o?.worldMatrix3d)&&finiteMatrix(o?.matrixReference3d);
+// Negative zero is a number like any other, but JSON drops its sign. The Play
+// snapshot, the project file and the saves are JSON: a child left at `-0` here
+// would differ from the same scene once reloaded (the editor and the tests
+// compare both). Everything the hierarchy writes back is therefore normalised:
+// `v+0` turns -0 into 0 and changes nothing else.
+const positiveZeros=matrix=>{for(let i=0;i<matrix.length;i++)matrix[i]+=0;return matrix};
 export function affineCorrection3d(o){
  if(!hasAffinePose(o))return null;
  return multiplyMatrix4(o.worldMatrix3d,invertMatrix4(o.matrixReference3d));
@@ -220,9 +226,9 @@ export function normalMatrix3d(m){
  return [inv[0],inv[4],inv[8],inv[1],inv[5],inv[9],inv[2],inv[6],inv[10]];
 }
 export function legacyReferenceMatrix3d(o){
- return composeTransformMatrix([
+ return positiveZeros(composeTransformMatrix([
   (Number(o.x)||0)/64,Number(o.elevation3d)||0,(Number(o.y)||0)/64
- ],[Number(o.rotationX3d)||0,-(Number(o.rotation)||0),Number(o.rotationZ3d)||0],[1,1,1]);
+ ],[Number(o.rotationX3d)||0,-(Number(o.rotation)||0),Number(o.rotationZ3d)||0],[1,1,1]));
 }
 // Moving the editor gizmo must not discard authored affine shear.
 // This updates the world matrix with an exact delta in the editor's world frame.
@@ -244,7 +250,7 @@ export function updateAffineEditorPose3d(o,previousWorld=o.worldMatrix3d,previou
  if(!Array.isArray(previousWorld)||previousWorld.length!==16||!previousWorld.every(finite)||!Array.isArray(previousReference)||previousReference.length!==16||!previousReference.every(finite))return false;
  const reference=legacyReferenceMatrix3d(o);
  const change=multiplyMatrix4(reference,invertMatrix4(previousReference));
- o.worldMatrix3d=multiplyMatrix4(change,previousWorld);
+ o.worldMatrix3d=positiveZeros(multiplyMatrix4(change,previousWorld));
  o.matrixReference3d=reference;
  return true;
 }
@@ -272,15 +278,16 @@ export function updateEditorEntityHierarchy3d(entities,{physicsOwnsDynamics=fals
   if(parentWorld){
    if(worldDriven||!Array.isArray(o.localMatrix3d)){
     const absolute=hasAffinePose(o)?o.worldMatrix3d:reference;
-    o.localMatrix3d=multiplyMatrix4(invertMatrix4(parentWorld),absolute);
-    world=[...absolute];
+    o.localMatrix3d=positiveZeros(multiplyMatrix4(invertMatrix4(parentWorld),absolute));
+    world=positiveZeros([...absolute]);
    }else{
     if(o.localMatrix3d.length!==16||!o.localMatrix3d.every(finite))throw Error('Transformation locale de '+o.name+' invalide');
-    world=multiplyMatrix4(parentWorld,o.localMatrix3d);
+    world=positiveZeros(multiplyMatrix4(parentWorld,o.localMatrix3d));
    }
    const pose=decomposeTransformMatrix(world);
-   o.x=world[12]*64;o.elevation3d=world[13];o.y=world[14]*64;
-   if(pose){o.rotation=-pose.rotation[1];o.rotationX3d=pose.rotation[0];o.rotationZ3d=pose.rotation[2]}
+   o.x=world[12]*64+0;o.elevation3d=world[13]+0;o.y=world[14]*64+0;
+   // `0-yaw`, not `-yaw`: a yaw of 0 used to leave the child at -0.
+   if(pose){o.rotation=0-pose.rotation[1];o.rotationX3d=pose.rotation[0]+0;o.rotationZ3d=pose.rotation[2]+0}
    o.worldMatrix3d=world;
    o.matrixReference3d=legacyReferenceMatrix3d(o);
   }else{

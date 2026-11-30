@@ -1,8 +1,8 @@
 import {inspectTransformMask} from './animation-mask.js';
-import {inspectHumanoidAvatar,humanoidMaskRoots} from './humanoid-avatar.js';
+import {inspectHumanoidAvatar,humanoidMaskRoots,createHumanoidAvatar} from './humanoid-avatar.js';
 import {rotationQuaternion3d} from './collider-3d.js';
 import {sampleChannel,sampleRigPose,slerpQuaternion,multiplyMatrices,nodeMatrix,resolveAnimationClip} from './gltf-animation.js';
-import {moveBody3d,solidBody3d,collisionBox3d} from './collision-3d.js';
+import {moveBody3d,solidBody3d,collisionBox3d,raycastScene3d} from './collision-3d.js';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,s)=>a.map(v=>v*s),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 const unit=a=>mul(a,1/(Math.hypot(...a)||1)),qnorm=unit;
@@ -123,12 +123,65 @@ export function stepSkeletalAnimation(owner,dt,{entities=[],mode='3d'}={}){
  const samples=graph?owner._animatorFrame.samples:[{clip:frame.clip,weight:1}];for(const sample of samples){const clip=resolveAnimationClip(clips,sample.clip,owner.animationMap||{});if(!clip)continue;const after=graph?owner._animatorFrame.time:frame.time,from=graph?Math.max(0,after-(owner._animatorFrame.delta||dt)):before,loop=graph?owner._animatorFrame.loop:frame.loop;const a=rootPosition(g.rig,clip,node,loop?from:Math.min(clip.duration,from)),b=rootPosition(g.rig,clip,node,loop?after:Math.min(clip.duration,after));delta=add(delta,mul(sub(b,a),sample.weight));if(root.rotation)turn+=(rootYaw(g.rig,clip,node,loop?after:Math.min(clip.duration,after))-rootYaw(g.rig,clip,node,loop?from:Math.min(clip.duration,from)))*sample.weight;}
  const selected=(root.axes||['x','z']);delta=rotate(objectRotation(owner),mul(delta.map((v,i)=>selected.includes(['x','y','z'][i])?v:0),rawScale(owner,g)));if(root.collision!==false)moveBody3d(owner,delta[0]*64,delta[2]*64,delta[1]*64,entities);else {owner.x+=delta[0]*64;owner.y+=delta[2]*64;owner.elevation3d=(owner.elevation3d||0)+delta[1];}owner._rootMotionDelta=delta;if(root.rotation){owner.rotation=(Number(owner.rotation)||0)-turn*180/Math.PI;owner._rootMotionYaw=-turn*180/Math.PI;}
 }
+// ---- Animator state · Mirror and Foot IK ------------------------------------------
+// Humanoid roles of the bones: the avatar set on the object, else the one found from bone names.
+const foundAvatars=new WeakMap(),avatarPairs=new WeakMap(),restPoses=new WeakMap();
+function avatarOf(owner,rig){
+ const own=owner.animationRig?.avatar;if(own&&own.enabled!==false&&own.bones&&typeof own.bones==='object')return own;
+ let found=foundAvatars.get(rig);if(!found){found=createHumanoidAvatar(rig);foundAvatars.set(rig,found)}return found;
+}
+// Left/right bone names of an avatar, for Mirror (kept until the avatar's mapping changes).
+function mirrorPairsOf(avatar){
+ const signature=JSON.stringify(avatar.bones);let entry=avatarPairs.get(avatar);
+ if(!entry||entry.signature!==signature){const pairs=[];for(const slot of Object.keys(avatar.bones))if(slot.startsWith('left')){const left=avatar.bones[slot],right=avatar.bones['right'+slot.slice(4)];if(typeof left==='string'&&typeof right==='string'&&left&&right)pairs.push([left,right])}entry={signature,pairs};avatarPairs.set(avatar,entry)}
+ return entry.pairs;
+}
+const mirrored=options=>options.mirror===true||[options.samples,options.previous?.samples].some(list=>Array.isArray(list)&&list.some(sample=>sample?.mirror===true))||options.previous?.mirror===true;
+// Height of the ground under a foot: what is solid within half a metre above or below
+// the character's own level (a step, a kerb, a slope). Nothing in reach: its own level.
+const FOOT_REACH=.5;
+function groundUnderFoot(owner,entities,world,base){
+ if(!Array.isArray(entities)||!entities.length)return base;
+ let hit=null;try{hit=raycastScene3d([world[0],base+FOOT_REACH+.05,world[2]],[0,-1,0],entities,{exclude:owner,maxDistance:FOOT_REACH*2+.1})}catch{return base}
+ // A ray that starts inside something says nothing about the ground.
+ if(!hit||!(hit.distance>1e-3)||!Number.isFinite(hit.point?.z))return base;
+ const top=hit.point.z/64;return Math.abs(top-base)<=FOOT_REACH+.05?top:base;
+}
+// Foot IK of the current Animator state. Each foot keeps the height the animation
+// gives it, measured from the ground really under it instead of the character's
+// own level, and never sinks into that ground; the knee bends to follow (two-bone
+// IK), and the foot keeps the orientation the animation gave it. On flat ground
+// with a clean animation nothing changes. `weight` fades with the transition.
+export function applyAnimatorFootIk(owner,g,rig,pose,weight,entities=[],authored=[]){
+ if(!(weight>0)||!g?.normalizedSize)return pose;
+ const avatar=avatarOf(owner,rig);let rest=restPoses.get(rig);if(!rest){rest=sampleRigPose(rig,null,0);restPoses.set(rig,rest)}
+ const base=Number(owner.elevation3d)||0,goals=[],feet=[];
+ for(const side of ['left','right']){
+  const names=[avatar.bones[side+'UpperLeg'],avatar.bones[side+'LowerLeg'],avatar.bones[side+'Foot']];if(!names.every(name=>typeof name==='string'&&name))continue;
+  const [root,mid,tip]=names.map(name=>rig.nodes.findIndex(node=>node.name===name));
+  if(root<0||mid<0||tip<0||rig.parents[mid]!==root||rig.parents[tip]!==mid)continue;
+  // An IK goal the author set on this foot (Skeletal Studio) keeps the last word.
+  if((authored||[]).some(goal=>goal&&goal.enabled!==false&&goal.type==='twoBone'&&goal.tip===names[2]&&goal.weight>0))continue;
+  const world=modelToWorld(owner,g,position(pose,tip)),standing=modelToWorld(owner,g,position(rest,tip));
+  const height=groundUnderFoot(owner,entities,world,base)+Math.max(world[1]-base,Math.max(0,standing[1]-base)*.5);
+  if(Math.abs(height-world[1])<1e-4)continue;
+  goals.push({type:'twoBone',bone:names[0],mid:names[1],tip:names[2],weight:clamp(weight,0,1),target:worldToModel(owner,g,[world[0],height,world[2]])});feet.push([mid,tip]);
+ }
+ if(!goals.length)return pose;
+ const before=poseFromNodes(rig,pose.nodes),solved=constrainRigPose(rig,pose,goals),nodes=solved.nodes;
+ for(const [mid,tip] of feet){nodes[tip].rotation=slerpQuaternion(nodes[tip].rotation,qnorm(quaternionMultiply(inverse(solved.rotations[mid]),before.rotations[tip])),clamp(weight,0,1));delete nodes[tip].matrix}
+ return {...poseFromNodes(rig,nodes),diagnostics:solved.diagnostics};
+}
 export function sampleEntityRigPose(owner,g,options={},entities=[]){
+ if(mirrored(options))options={...options,mirrorPairs:mirrorPairsOf(avatarOf(owner,g.rig))};
+ const footIk=pose=>applyAnimatorFootIk(owner,g,g.rig,pose,Number(options.footIK)||0,entities,owner.animationRig?.enabled!==false?owner.animationRig?.ik:null);
  options={...options,layers:(options.layers||[]).map(layer=>{if(!layer.avatarMask)return layer;const bones=humanoidMaskRoots(owner.animationRig?.avatar,layer.avatarMask);return bones?{...layer,bones}:{...layer,enabled:false}})};
- const config=owner.animationRig,rig=g.rig;if(!config||config.enabled===false)return sampleRigPose(rig,null,0,options);const preview=previews.get(owner),frame=frames.get(owner),clips=skeletalClips(owner,rig);let pose;
+ const config=owner.animationRig,rig=g.rig;if(!config||config.enabled===false)return footIk(sampleRigPose(rig,null,0,options));const preview=previews.get(owner),frame=frames.get(owner),clips=skeletalClips(owner,rig);let pose;
  if(preview){pose=sampleRigPose(rig,clips.find(c=>c.name===preview.clip),preview.time,{loop:false});if(preview.overrides){for(const [bone,values] of Object.entries(preview.overrides)){const index=rig.nodes.findIndex(n=>n.name===bone);if(index>=0){Object.assign(pose.nodes[index],values);delete pose.nodes[index].matrix;}}pose=poseFromNodes(rig,pose.nodes);}}
  else if((!owner.animatorGraph||owner.animatorGraph.enabled===false)&&frame?.clip)pose=sampleRigPose(rig,clips.find(c=>c.name===frame.clip),frame.time,{loop:frame.loop});else pose=sampleRigPose(rig,null,0,options);
  if(config?.enabled===false||!config)return pose;
  if(!preview&&config.rootMotion?.enabled){const root=config.rootMotion,index=rig.nodes.findIndex(n=>n.name===root.bone);if(index>=0){const node=pose.nodes[index],rest=sampleRigPose(rig,null,0),world=position(pose,index),baseline=position(rest,index);for(const axis of root.axes||['x','z'])world[['x','y','z'].indexOf(axis)]=baseline[['x','y','z'].indexOf(axis)];const parent=rig.parents[index];if(root.rotation){const worldPose=poseFromNodes(rig,pose.nodes),restPose=poseFromNodes(rig,rest.nodes),amount=wrapAngle(yaw(worldPose.rotations[index])-yaw(restPose.rotations[index])),corrected=quaternionMultiply(axisAngle([0,1,0],-amount),worldPose.rotations[index]);node.rotation=parent>=0?quaternionMultiply(inverse(worldPose.rotations[parent]),corrected):corrected;}node.translation=parent>=0?inverseTransformPoint(pose.world[parent],world):world;delete node.matrix;pose=poseFromNodes(rig,pose.nodes);}}
- const goals=(config.ik||[]).map(goal=>{let target=goal.target;if(goal.targetId){const entity=entities.find(o=>o.id===goal.targetId);if(!entity)return {...goal,enabled:false};target=worldToModel(owner,g,add([(entity.x+entity.w/2)/64,entity.elevation3d||0,(entity.y+(entity.depth3d||entity.h)/2)/64],goal.target));}else if(goal.ground&&goal.type==='twoBone'){const tip=rig.nodes.findIndex(n=>n.name===goal.tip);if(tip<0)return {...goal,enabled:false};let world=modelToWorld(owner,g,position(pose,tip)),height=0;for(const entity of entities){if(entity===owner||!solidBody3d(entity))continue;const b=collisionBox3d(entity);if(world[0]*64>=b.x&&world[0]*64<=b.x+b.w&&world[2]*64>=b.y&&world[2]*64<=b.y+b.d){const top=(b.z+b.h)/64;if(top<world[1]+(goal.maxStep??.6))height=Math.max(height,top)}}world[1]=height+(goal.footOffset??.04);target=worldToModel(owner,g,world);}return {...goal,target};});return constrainRigPose(rig,pose,goals);
+ const goals=(config.ik||[]).map(goal=>{let target=goal.target;if(goal.targetId){const entity=entities.find(o=>o.id===goal.targetId);if(!entity)return {...goal,enabled:false};target=worldToModel(owner,g,add([(entity.x+entity.w/2)/64,entity.elevation3d||0,(entity.y+(entity.depth3d||entity.h)/2)/64],goal.target));}else if(goal.ground&&goal.type==='twoBone'){const tip=rig.nodes.findIndex(n=>n.name===goal.tip);if(tip<0)return {...goal,enabled:false};let world=modelToWorld(owner,g,position(pose,tip)),height=0;for(const entity of entities){if(entity===owner||!solidBody3d(entity))continue;const b=collisionBox3d(entity);if(world[0]*64>=b.x&&world[0]*64<=b.x+b.w&&world[2]*64>=b.y&&world[2]*64<=b.y+b.d){const top=(b.z+b.h)/64;if(top<world[1]+(goal.maxStep??.6))height=Math.max(height,top)}}world[1]=height+(goal.footOffset??.04);target=worldToModel(owner,g,world);}return {...goal,target};});const constrained=constrainRigPose(rig,pose,goals);
+ // Foot IK of the Animator state applies to the animated pose, not to a clip previewed in the Skeletal Studio.
+ return preview?constrained:footIk(constrained);
 }

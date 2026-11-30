@@ -119,7 +119,11 @@ export function initCreativeStudios(){
    parameter('Speed · Multiplier (paramètre)','speedParameter');
    parameter('Motion Time (paramètre 0 à 1)','timeParameter');
    field(details,'Cycle Offset · 0 à 1',selected.cycleOffset??0,v=>{const value=Math.max(0,Math.min(1,v));if(value)selected.cycleOffset=value;else delete selected.cycleOffset},{min:0,max:1});
-   parameter('Cycle Offset (paramètre)','cycleOffsetParameter');}
+   parameter('Cycle Offset (paramètre)','cycleOffsetParameter');
+   // Unity Animation State: Mirror (· Parameter) and Foot IK. Nothing is stored while they are off.
+   check(details,'Mirror · jouer l’animation inversée gauche ↔ droite',selected.mirror===true,v=>{if(v)selected.mirror=true;else delete selected.mirror});
+   parameter('Mirror (paramètre · vrai ou non nul)','mirrorParameter');
+   check(details,'Foot IK · poser les pieds sur le sol réel (personnage humanoïde 3D)',selected.footIK===true,v=>{if(v)selected.footIK=true;else delete selected.footIK});}
 field(details,'Durée de l’état · s',selected.duration??1,v=>selected.duration=Math.max(.05,v));
   button(details,state.playing?'Jouer cet état dans Play':'Tester cet état dans la scène',()=>{if(!state.playing)o.animatorPreview=true;playAnimatorState(o,selected.id,selected.duration||1);notify()},false);
   check(details,'Mélange de locomotion 1D',!!selected.blend?.length,v=>{if(v){selected.blend=[{clip:'idle',threshold:0},{clip:'walk',threshold:4.2},{clip:'run',threshold:7}];selected.parameter='speed'}else delete selected.blend;renderAnimator()});

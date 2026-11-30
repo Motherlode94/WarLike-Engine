@@ -66,6 +66,7 @@ Armes : `assaultRifle`, `smg`, `pistol`, `shotgun`, `sniper`. En JavaScript et T
 - **Réglages vides.** Un réglage d'arme vide ou négatif donnait une arme inutilisable (0 balle, cadence nulle) ; il reprend maintenant la valeur du préréglage. Un `0` écrit reste `0`.
 - **Scripts RTS dans le bac à sable** (extension RTS livrée plus tôt le même jour) : `RTS.Team()` renvoyait « player » ou « enemy » même pour une autre équipe, donc `RTS.Stock()` lisait le mauvais stock, et `RTS.Queue()` / `RTS.Progress()` valaient toujours 0. Les données manquantes sont maintenant transmises au bac à sable. Les scripts approuvés (exécution directe) n'étaient pas touchés.
 - L'aperçu du script dans l'éditeur de scripts n'échoue plus sur un appel `RTS.*`, `FPS.*` ou `Particles.*`.
+- **Ramassages qui reviennent.** Un ramassage réglé pour réapparaître ne revenait jamais en jeu : une fois pris, il était retiré de la scène comme un objet détruit. Il est maintenant seulement caché pendant le délai, puis réaffiché avec sa visibilité d'origine. Les tests ne passaient pas par la vraie boucle du moteur et ne l'avaient pas vu ; c'est le cas maintenant. Un ramassage sans réapparition quitte toujours la scène.
 
 ## Vérification
 
@@ -76,6 +77,7 @@ Armes : `assaultRifle`, `smg`, `pistol`, `shotgun`, `sniper`. En JavaScript et T
 - Jeu exporté : ZIP produit par le moteur (728 fichiers), décompressé, servi seul et joué dans Chrome : HUD, vagues, `FPS.*` en WarScript et en JavaScript, changement d'arme, tir. Aucune requête externe.
 - Ancien projet 3D dont le joueur porte le `fpsWeapon` d'avant l'extension (plus un composant inconnu) : rouvert à l'identique, Inspector affiché sans rien écrire, même arme et même réserve en jeu, Stop et nouvelle sauvegarde identiques octet pour octet. Projet 2D : rien ne change, aucune variable `fps_`.
 - Chrome, arme à l'écran : les cinq armes, le tir (flamme et traçante), le rechargement, regardés sur captures ; grenade lancée avec la touche, posée au sol puis explosée ; deuxième vague avec un tireur sur cinq ennemis ; ramassage de grenades ; Stop qui restaure la scène à l'identique. Dans le jeu exporté : arme dessinée et grenade lancée.
+- `npm run test:fps:browser` (`scripts/test-fps-extension-browser.mjs`) rejoue le kit dans Chrome sans dépendre du hasard : joueur rendu increvable pour le test, visée posée sur l'ennemi le plus proche, attente sur l'état du jeu et non sur une durée. Il vérifie HUD, tir et élimination, grenade, ramassages et leur retour, vagues de 3, 5 (un tireur) et 8 (deux tireurs), victoire à 16 éliminations, Stop. Sept passages de suite réussis. Il remplace un essai manuel qui avait échoué une fois sur neuf : rejoué quatorze fois sans échec, sa cause la plus probable est l'essai lui-même (il abandonnait dès que le joueur passait sous 40 points de vie, ce qui arrive selon le placement des ennemis) ; l'échec d'origine n'ayant pas été conservé, ce n'est pas prouvé.
 - Graphe de nœuds, en cliquant : « ＋ Action » propose le groupe FPS, « FPS · Donner une arme » affiche la liste des cinq armes, « ◇ Condition » propose les deux conditions.
 
 ## Limites
@@ -86,7 +88,7 @@ Armes : `assaultRifle`, `smg`, `pistol`, `shotgun`, `sniper`. En JavaScript et T
 - Vagues : la part des autres modèles est fixe (un sur trois). La victoire attend toutes les vagues de tous les objets « Vagues » ; les ennemis posés à la main ne comptent pas.
 - Le tireur vise parfaitement (6 dégâts toutes les 1,1 s) ; il ne se met pas à couvert.
 - L'Arsenal lit sa liste d'armes au début de la partie.
-- Le signal d'un ramassage est à écouter depuis un autre objet (le ramassage disparaît en même temps).
+- Le signal d'un ramassage est à écouter depuis un autre objet (le ramassage disparaît ou se cache en même temps).
 - Le kit est volontairement simple et se perd vite si l'on ne bouge pas : la première vague est au contact en dix secondes environ. L'équilibrage est à faire par jeu.
 - Les jeux qui avaient déjà une arme FPS reçoivent les nouvelles variables `fps_*`.
 - Non vérifié : Edge réel, Firefox, Safari, GPU réel. La visée à la souris (capture du pointeur) n'existe pas dans le navigateur de test : les tirs y sont partis droit devant. Les sons n'ont pas été écoutés (le code s'exécute sans erreur). Manette et partie en coop locale non testées.

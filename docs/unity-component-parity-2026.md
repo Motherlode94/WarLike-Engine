@@ -121,7 +121,7 @@ Références lues : [Animation State (class-State)](https://docs.unity.com/en-us
 | Animator.speed | absent | `graph.speed` (0 à 10), champ « Animator · Speed » |
 | API script | Play, SetFloat/Integer/Bool, SetTrigger/ResetTrigger | + `CrossFade`, `GetFloat/GetInteger/GetBool`, `IsName`, `GetNormalizedTime`, `IsInTransition`, `SetSpeed/GetSpeed` |
 
-Limites : Mirror, Foot IK et Write Defaults ne sont pas implémentés ; dans les scripts JavaScript isolés (worker), seules les commandes `CrossFade` et `SetSpeed` sont disponibles, les lectures (`Get…`, `IsName`) existent en WarScript et dans les scripts JavaScript du fil principal.
+Limites : Write Defaults n'est pas implémenté (Mirror et Foot IK : voir le lot 9) ; dans les scripts JavaScript isolés (worker), seules les commandes `CrossFade` et `SetSpeed` sont disponibles, les lectures (`Get…`, `IsName`) existent en WarScript et dans les scripts JavaScript du fil principal.
 
 **UI** (`js/core/ui-layout-components.js`, `js/core/ui-game-overlay.js`, Inspector `ui-components-inspector.js`)
 
@@ -250,3 +250,42 @@ Limites restantes :
 - Particle System : pas de textures de particules, de sous-émetteurs, de courbes libres, de Start Rotation ni de modules Noise / Trails / Lights. L’axe Forward en 3D est vérifié par calcul contre le sens « devant » du moteur, pas à l’œil.
 - Play, Stop et Emit existent en Blueprint et, depuis l’extension RTS, en script : `Particles.Play()`, `Particles.Stop()`, `Particles.Emit(n)` (WarScript, JavaScript, TypeScript).
 - Text Mesh : polices du système de l’appareil (le rendu varie d’une machine à l’autre) ; pas de texte riche.
+
+## Lot 9 — Animator : Mirror et Foot IK (30 novembre 2026)
+
+Référence : [Animation State (class-State)](https://docs.unity.com/en-us/engine/6000.0/manual/animation-section/animation-mecanim/animation-animator-controller/animation-state-machines/class-state). Les deux propriétés se règlent par état, dans l'éditeur d'états de l'Animator, sous Cycle Offset.
+
+| Propriété Unity | Dans WarLike |
+|---|---|
+| State · Mirror | `mirror` : l'état joue son animation inversée gauche ↔ droite. |
+| State · Mirror · Parameter | `mirrorParameter` : quand un paramètre est nommé, lui seul décide (vrai, ou nombre différent de 0). |
+| State · Foot IK | `footIK` : les pieds se posent sur le sol réellement présent sous eux. |
+
+**Mirror (3D, squelette).** La pose est réfléchie par rapport au plan qui coupe le personnage en deux (x = 0 du modèle) : chaque os reçoit le mouvement réfléchi de son vis-à-vis (bras gauche ↔ bras droit ; un os central se réfléchit lui-même). Le calcul se fait sur le passage « pose de repos → pose animée » dans l'espace du modèle, donc il ne dépend pas de la façon dont les axes de chaque os ont été orientés. Les paires viennent des noms (`LeftArm`/`RightArm`, `thigh_l`/`thigh_r`, `L_Hand`/`R_Hand`, `Arm.L`/`Arm.R`…), complétées par l'avatar humanoïde de l'objet s'il en a un. Pendant un fondu, chaque état garde son côté : l'ancien reste inversé pendant qu'il s'efface.
+
+**Mirror (2D).** Le sprite est retourné horizontalement tant que l'état est joué, par-dessus le retournement propre à l'objet (`flipX`), sans y toucher.
+
+**Foot IK (3D, personnage humanoïde).** Dans cet état, chaque pied garde la hauteur que lui donne l'animation, mais mesurée depuis le sol qui se trouve vraiment sous lui (une marche, un trottoir, une pente, jusqu'à 50 cm au-dessus ou au-dessous du niveau du personnage) ; il ne passe jamais sous ce sol. Le genou plie pour suivre (IK à deux os déjà présente dans le moteur) et le pied garde l'orientation donnée par l'animation. Sur un sol plat, avec une animation propre, rien ne change. Le poids suit le fondu entre états. Les jambes viennent de l'avatar humanoïde de l'objet, sinon elles sont trouvées par les noms d'os. Une contrainte IK réglée par l'auteur sur un pied (Skeletal Studio) garde le dernier mot : Foot IK ne touche pas cette jambe.
+
+Compatibilité : rien n'est écrit tant que les cases sont décochées ; un graphe fait avant ce lot produit exactement les mêmes images (aucune clé ajoutée à ses états ni à ses poses).
+
+Différence avec Unity, à connaître : chez Unity, Foot IK ramène les pieds vers les positions prévues par l'animation d'origine après un transfert sur un autre squelette. Ici, les animations transférées ne gardent pas ces positions ; Foot IK corrige donc par rapport au sol réel. L'effet recherché est le même (pieds qui ne flottent pas et ne s'enfoncent pas), le moyen est différent.
+
+Limites réelles :
+
+- Mirror suppose un squelette dont la pose de repos est symétrique ; sur un squelette dissymétrique le résultat est approximatif. Les couches d'animation (override, additive) ne sont pas inversées. Le root motion n'est pas inversé.
+- Foot IK demande une chaîne directe cuisse → tibia → pied ; avec un os intermédiaire, la jambe est laissée telle quelle. Le bassin n'est pas abaissé : si le sol sous un pied est plus bas que la jambe tendue ne peut atteindre, le pied reste en l'air. Les orteils ne sont pas alignés sur la pente.
+- Foot IK ne s'applique pas à l'aperçu d'un clip dans le Skeletal Studio, seulement à la pose de l'Animator.
+- Non vérifié : Edge réel, Firefox, Safari, GPU réel ; Foot IK sur un terrain en relief (seulement sur des blocs posés) ; Mirror et Foot IK dans un jeu exporté (le code est le même, l'export n'a pas été rejoué pour ce lot).
+
+Vérification :
+
+- Tests : `tests/animator-mirror-footik.test.mjs` (maths de Mirror sur un squelette dont les côtés ont des axes différents, noms d'os, états, paramètre, fondus et interruption, sprite 2D, Foot IK sur une marche, sous le sol, hors de portée, objet tourné, graphe ancien inchangé).
+- Chrome, vrai personnage (mannequin Quaternius du moteur, 67 os dont 58 appariés gauche ↔ droite) : sur cinq animations, la pose inversée se superpose à la réflexion de la pose d'origine à moins d'un millionième de mètre ; en jeu, les deux mains échangent bien leur place ; Stop restaure la scène. Captures regardées.
+- Chrome, Foot IK sur ce personnage : deux personnages, chacun le pied gauche au-dessus d'un bloc de 18 cm. Sans la case, la cheville reste à 9,8 cm, donc dans le bloc ; avec la case, elle monte à 27,8 cm, le genou plie, le pied droit et le bassin ne bougent pas.
+- Chrome, projet 2D : trois sprites à image dissymétrique (sans Mirror, Mirror, Mirror + `flipX`) ; dans l'éditeur rien n'est retourné par Mirror, en jeu le deuxième est retourné et le troisième revient à l'endroit, `flipX` n'est pas modifié, Stop restaure.
+
+### Correction livrée avec ce lot : zéro signé dans la hiérarchie 3D
+
+Le test « Stop restaure la scène » avait échoué une fois sur `-0` au lieu de `0`. Cause établie et reproduite dans Chrome : le calcul de hiérarchie 3D écrivait des zéros négatifs dans les objets enfants (rotation et cases de matrice). Stop relit la scène depuis sa copie de sécurité, où le signe d'un zéro n'existe pas, puis l'image suivante de l'éditeur réécrivait `-0` : une comparaison stricte faite entre les deux voyait une différence, sans que rien ne change à l'écran. La hiérarchie n'écrit plus que des zéros positifs (`js/core/scene-graph-v2.js`), ce qui rend la scène identique avant Play, juste après Stop et à l'image suivante. Test : `tests/hierarchy-signed-zero.test.mjs` (échoue sur l'ancien code). Aucun format ne change ; une valeur `-0` déjà en mémoire vaut `0` une fois enregistrée.
+

@@ -1,3 +1,4 @@
+import {recordEvidence,evidenceProgress} from './paranormal-evidence.js';
 import {paranormalAtmosphere} from './paranormal-atmosphere.js';
 import {stepPossession} from './paranormal-possession.js';
 import {readDetector} from './paranormal-detector.js';
@@ -162,11 +163,12 @@ export function tickParanormalActors(entities,dt,{mode='3d',signal=()=>{},inputO
  const actors=entities.filter(o=>active(o)&&o.paranormalSanity&&o.paranormalSanity.enabled!==false);
  const emitters=entities.filter(o=>active(o)&&o.paranormalManifestation&&o.paranormalManifestation.enabled!==false);
  const detectors=entities.filter(o=>active(o)&&o.paranormalDetector&&o.paranormalDetector.enabled!==false);
- const live=new Set([...actors,...spirits,...emitters,...detectors,...entities.filter(o=>active(o)&&o.paranormalPossession&&o.paranormalPossession.enabled!==false),...entities.filter(o=>active(o)&&o.paranormalAtmosphere&&o.paranormalAtmosphere.enabled!==false)]);
+ const live=new Set([...actors,...spirits,...emitters,...detectors,...entities.filter(o=>active(o)&&o.paranormalPossession&&o.paranormalPossession.enabled!==false),...entities.filter(o=>active(o)&&o.paranormalAtmosphere&&o.paranormalAtmosphere.enabled!==false),...entities.filter(o=>active(o)&&o.paranormalEvidence&&o.paranormalEvidence.enabled!==false)]);
  for(const o of entities){
   if(!o||typeof o!=='object')continue;
   if(!live.has(o)){paranormalActors.delete(o);continue;}
   const previous=paranormalActors.get(o);
+  if(previous&&(!o.paranormalEvidence||o.paranormalEvidence.enabled===false))delete previous.evidence;
   if(previous&&(!o.paranormalAtmosphere||o.paranormalAtmosphere.enabled===false))delete previous.atmosphere;
   if(previous&&(!o.paranormalPossession||o.paranormalPossession.enabled===false))delete previous.possession;
   if(previous&&!emitters.includes(o)&&Object.hasOwn(previous,'manifestation')){delete previous.manifestation;delete previous.lastManifestation;}
@@ -224,6 +226,17 @@ export function tickParanormalActors(entities,dt,{mode='3d',signal=()=>{},inputO
  const value=paranormalAtmosphere(current,{elapsed,intensity:cfg.intensity,baseLight:cfg.baseLight});
  paranormalActors.set(o,{...prev,atmosphere:{...value,elapsed,lastEvent:event}});
  if(changed&&value.cue)signal('paranormal:audio:'+value.cue,o.id);
+ }
+
+ for(const o of entities){if(!active(o)||!o.paranormalEvidence||o.paranormalEvidence.enabled===false)continue;
+ const cfg=o.paranormalEvidence,prev=paranormalActors.get(o)||{},old=prev.evidence;
+ const time=(old?.time??0)+Math.min(dt,.1);let journal=old?.journal??[];
+ const level=prev.detector?.level??0;
+ if(level>=Math.max(1,cfg.minimumLevel||3)&&!journal.some(e=>e.kind==='emf'))journal=recordEvidence(journal,{id:'emf',kind:'emf',time,sourceId:String(o.id)}).journal;
+ const progress=evidenceProgress(journal,String(cfg.requiredKinds??'emf').split(',').map(s=>s.trim()));
+ paranormalActors.set(o,{...prev,evidence:{journal,progress,time}});
+ if(journal.length>(old?.journal?.length??0))signal('paranormal:evidence:collected',o.id);
+ if(progress.complete&&!old?.progress?.complete)signal('paranormal:evidence:complete',o.id);
  }
 
 }

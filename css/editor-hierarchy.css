@@ -106,3 +106,8 @@ body:not(.hub-open) #hierarchyPanel #objects .unity-hierarchy-row:not(.selected)
 #hierarchyPanel #objects .unity-scene-root .unity-hierarchy-quicktools{position:static;flex:none;padding:0;gap:2px}
 #hierarchyPanel #objects .unity-scene-root .unity-hierarchy-quicktools button{width:17px;min-width:17px;flex-basis:17px;min-height:19px;padding:0;background:transparent!important;border:0!important}
 #hierarchyPanel #objects .unity-scene-root .unity-hierarchy-total{font-size:10px;margin-left:3px}
+
+/* Empty scene / empty filter: a short message and the next action. */
+#hierarchyPanel #objects .unity-hierarchy-empty{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin:0;padding:12px 8px}
+#hierarchyPanel #objects .unity-hierarchy-empty>p{margin:0;font-size:12px;color:#b9c2cc}
+#hierarchyPanel #objects .unity-hierarchy-empty-action{min-height:26px;padding:4px 10px;font-size:12px;border-radius:3px;cursor:pointer}

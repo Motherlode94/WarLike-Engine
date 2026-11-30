@@ -172,3 +172,13 @@ html[data-warlike-app] body>.unity-component-popup.unity-component-popup.unity-c
 #properties .inspector-object-issues .issue-error{background:#4a1f22;border-color:#b5545c;color:#ffd9dc}
 #properties .inspector-object-issues .issue-warning{background:#45391c;border-color:#b3913d;color:#fbecc5}
 #properties .inspector-object-issues .issue-fix{margin-left:6px;padding:2px 8px;font-size:11px;border-radius:3px;border:1px solid currentColor;background:#0003;color:inherit;cursor:pointer}
+
+/* Add Component popup — readability pass.
+   The global heading colour (dark ink) made the « Résultats de recherche »
+   heading unreadable on the dark popup; the list also had too little room. */
+html[data-warlike-app] body>.unity-component-popup.unity-component-popup .component-browser-category{color:#c3ccd6}
+body>.unity-component-popup{display:flex;flex-direction:column;max-height:min(520px,75vh)}
+body>.unity-component-popup .component-browser-results{flex:1 1 auto;min-height:0;max-height:none}
+html[data-warlike-app] body>.unity-component-popup.unity-component-popup .component-browser-breadcrumb.component-browser-breadcrumb[hidden]{display:none}
+body>.unity-component-popup :is(.unity-component-popup-title,.unity-component-search,.component-browser-breadcrumb,.component-browser-hint){flex:none}
+body>.unity-component-popup .component-browser-hint{line-height:1.45}

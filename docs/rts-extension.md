@@ -59,6 +59,10 @@ Trouvées en jouant des parties entières ; elles valent pour tous les jeux RTS 
 - Une unité à portée de tir mais sans vue dégagée restait immobile ; elle se rapproche maintenant.
 - Un objet inactif portant une Unité tactique (une unité modèle) pouvait encore tirer et se déplacer ; il ne fait plus rien.
 
+## Correction du même jour (trouvée avec l'extension FPS)
+
+Dans le bac à sable des scripts non approuvés, `RTS.Team()` renvoyait « player » ou « enemy » même pour une autre équipe (donc `RTS.Stock()` lisait le mauvais stock), et `RTS.Queue()` / `RTS.Progress()` valaient toujours 0 : l'équipe et la file de production n'étaient pas transmises au bac à sable. Corrigé ; `tests/script-sandbox-extensions.test.mjs` exécute maintenant le vrai code du bac à sable. Les scripts approuvés (exécution directe) n'étaient pas touchés.
+
 ## Vérification
 
 - Tests : `tests/rts-extension.test.mjs` (récolte, production, population, QG, commandant jusqu'à la défaite, minicarte, kit, API de script avec un vrai WarScript et un vrai script JavaScript, vraie séquence Blueprint).

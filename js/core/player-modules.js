@@ -81,6 +81,8 @@ export const playerModules=[
   "js/core/engine-diagnostics.js",
   "js/core/environment-ibl-3d.js",
   "js/core/environment-probes-3d.js",
+  "js/core/fps-extension.js",
+  "js/core/fps-script-api.js",
   "js/core/fps-weapons.js",
   "js/core/frame-pacing.js",
   "js/core/frustum-culling-3d.js",

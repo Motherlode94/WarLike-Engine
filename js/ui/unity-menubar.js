@@ -336,6 +336,11 @@ function menuSpec(){
     sep,createItem('Ouvrier récolteur','rts-worker'),createItem('Soldat (unité tactique)','rts-soldier'),
     sep,createItem('Commandant adverse','rts-commander'),createItem('Minicarte','rts-minimap')
    ]),
+   sub('FPS',[
+    createItem('Kit de départ FPS (jouable)','fps-kit','3d'),sep,
+    createItem('Joueur FPS (première personne, arme, arsenal)','fps-player','3d'),createItem('Ennemi · assaillant (corps à corps)','fps-enemy','3d'),createItem('Ennemi · tireur (à distance)','fps-shooter','3d'),createItem('Vagues d’ennemis','fps-waves','3d'),
+    sep,createItem('Ramassage · munitions','fps-pickup-ammo','3d'),createItem('Ramassage · soin','fps-pickup-health','3d'),createItem('Ramassage · arme','fps-pickup-weapon','3d')
+   ]),
    sub('Effects',[
     componentObject('Particle System','particleSystem','Particle System'),
     componentObject('Émetteur FX (préréglages)','fxEmitter','FX Emitter'),

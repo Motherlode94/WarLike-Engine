@@ -2,6 +2,9 @@
 // dynamic crosshair driven by the weapon's current spread, hitmarker (red on
 // headshot) and a short killfeed top-right. Pure presentation: reads the
 // player's runtime weapon state, never writes game data.
+// FPS extension: weapons carried (when there are several), wave counter and a
+// short message after a pickup.
+import {fpsLoadoutView,fpsNoticeOf,fpsWaveView} from '../../core/fps-extension.js';
 let hud;
 const el=(tag,cls,parent)=>{const node=document.createElement(tag);node.className=cls;parent?.append(node);return node;};
 function build(host){
@@ -11,18 +14,32 @@ function build(host){
  hud.ammo=el('div','fps-ammo',hud);hud.mag=el('b','',hud.ammo);hud.reserve=el('span','',hud.ammo);hud.name=el('small','',hud.ammo);
  hud.reload=el('div','fps-reload',hud);hud.reloadBar=el('i','',hud.reload);
  hud.feed=el('ol','fps-killfeed',hud);
+ hud.slots=el('ol','fps-slots',hud);hud.wave=el('div','fps-wave',hud);hud.notice=el('div','fps-notice',hud);
  host.append(hud);
 }
-export function fpsHudModel(player,{time=0}={}){
+// One line for the wave counter, or '' when the game has no wave spawner.
+export function fpsWaveText(view){
+ if(!view)return '';
+ if(view.missing)return 'Vagues · ennemi modèle à renseigner (ID de l’objet à copier)';
+ if(view.cleared)return 'Vagues repoussées · '+view.kills+' éliminé'+(view.kills>1?'s':'');
+ if(view.enemies>0)return 'Vague '+view.wave+' / '+view.total+' · '+view.enemies+' ennemi'+(view.enemies>1?'s':'');
+ if(view.countdown>0)return (view.wave?'Vague suivante':'Première vague')+' dans '+view.countdown+' s';
+ return view.wave?'Vague '+view.wave+' / '+view.total:'';
+}
+export function fpsHudModel(player,{time=0,globals=null}={}){
  const w=player?._fpsWeapon;if(!w)return null;
  const d=w.def,spread=Math.max(0,Number(w.lastSpread)||d.spread?.hip||0);
- const hit=player._fpsHitmarker&&time-player._fpsHitmarker.at<.22?player._fpsHitmarker.zone:null;
+ // Marks stamped by another session (a saved game loaded later) are in this clock's future: ignored.
+ const recent=(at,span)=>time>=at&&time-at<span;
+ const hit=player._fpsHitmarker&&recent(player._fpsHitmarker.at,.22)?player._fpsHitmarker.zone:null;
  const reload=w.reloading?Math.max(0,Math.min(1,1-(w.reloadUntil-time)/Math.max(.05,w.ammo===0?d.reloadEmpty:d.reload))):null;
- const feed=(player._fpsKillfeed||[]).filter(k=>time-k.at<5).slice(0,4);
- return {ammo:w.ammo,magazine:d.magazine,reserve:w.reserve,name:d.label||d.preset,spread,ads:w.ads,hit,reload,low:w.ammo<=Math.ceil(d.magazine*.25),feed};
+ const feed=(player._fpsKillfeed||[]).filter(k=>recent(k.at,5)).slice(0,4);
+ const loadout=fpsLoadoutView(player,time),slots=loadout&&loadout.slots.length>1?loadout.slots:[];
+ return {ammo:w.ammo,magazine:d.magazine,reserve:w.reserve,name:d.label||d.preset,spread,ads:w.ads,hit,reload,low:w.ammo<=Math.ceil(d.magazine*.25),feed,
+  slots,switching:!!loadout?.switching,notice:fpsNoticeOf(player,time)||'',wave:fpsWaveText(fpsWaveView(globals))};
 }
-export function updateFpsHud(player,{active=false,time=performance.now()/1000}={}){
- const model=active?fpsHudModel(player,{time}):null;
+export function updateFpsHud(player,{active=false,time=performance.now()/1000,globals=null}={}){
+ const model=active?fpsHudModel(player,{time,globals}):null;
  if(!model){if(hud)hud.hidden=true;return;}
  if(!hud){const host=document.getElementById('viewport');if(!host)return;build(host);}
  hud.hidden=false;
@@ -31,6 +48,11 @@ export function updateFpsHud(player,{active=false,time=performance.now()/1000}={
  hud.hit.className='fps-hitmarker'+(model.hit?' on'+(model.hit==='head'?' head':''):'');
  hud.mag.textContent=String(model.ammo);hud.reserve.textContent=' / '+model.reserve;hud.name.textContent=model.name;hud.ammo.classList.toggle('low',model.low);
  hud.reload.hidden=model.reload===null;if(model.reload!==null)hud.reloadBar.style.width=Math.round(model.reload*100)+'%';
+ const slotSig=model.slots.map(slot=>slot.label+(slot.active?'*':'')).join('|');
+ if(hud.slots.dataset.sig!==slotSig){hud.slots.dataset.sig=slotSig;hud.slots.replaceChildren(...model.slots.map(slot=>{const li=document.createElement('li');li.textContent=(slot.index+1)+' · '+slot.label;if(slot.active)li.className='active';return li}))}
+ hud.slots.hidden=!model.slots.length;hud.cross.classList.toggle('switching',model.switching);
+ if(hud.wave.textContent!==model.wave)hud.wave.textContent=model.wave;hud.wave.hidden=!model.wave;
+ if(hud.notice.textContent!==model.notice)hud.notice.textContent=model.notice;hud.notice.hidden=!model.notice;
  const sig=model.feed.map(k=>k.name+k.zone+k.at).join('|');
  if(hud.feed.dataset.sig!==sig){hud.feed.dataset.sig=sig;hud.feed.replaceChildren(...model.feed.map(k=>{const li=document.createElement('li');li.textContent='✕ '+k.name+(k.zone==='head'?'  ◎ tête':'');return li;}));}
 }

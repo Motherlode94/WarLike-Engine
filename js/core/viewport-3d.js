@@ -56,7 +56,9 @@ import {renderQuality,viewportPixelSize,graphicsProfile3d,setSoftwareRenderer3d,
 import {createPostStack3d} from './post-process-3d.js';
 import {createControlGroups,assignGroup,recallGroup,FORMATIONS,createFog,applyFogOfWar} from './rts-command.js';
 import {updateFpsHud} from '../runtime/ui/fps-hud.js';
-import {currentSpread,resolveWeapon,createWeaponState,tickWeapon,fireWeapon,startReload,hitZone,weaponDamage} from './fps-weapons.js';
+import {currentSpread,tickWeapon,fireWeapon,startReload,hitZoneOf,weaponDamage} from './fps-weapons.js';
+import {fpsArmed,fpsBeginFrame,fpsSwitchWeapon,fpsCycleWeapon,fpsSlotFromKeys,fpsSounds} from './fps-extension.js';
+import {playSound} from './audio.js';
 import {sunShadowFrame3d,createSunShadowMap3d} from './shadow-map-3d.js';
 import {cullSphere3d,cullState3d,sphereInShadowFrame3d} from './frustum-culling-3d.js';
 import {instanceStride3d,createInstanceBatches3d} from './instancing-3d.js';
@@ -767,8 +769,8 @@ export function init3d(canvas,host,buttons){
 
   updateAi(state.entities,p,dt,{mode:'3d'});
   p._attackCooldown=Math.max(0,(p._attackCooldown||0)-dt);
-  // FPS weapon model (opt-in `fpsWeapon` component): spread, recoil, ADS, reload, hit zones.
-  if(p.fpsWeapon&&isFps()&&!inVehicle&&healthOf(p)>0){tickFpsWeapon(p,dt,input);return;}
+  // FPS weapon model (opt-in « FPS · Arme » / « FPS · Arsenal »): spread, recoil, ADS, reload, hit zones.
+  if(fpsArmed(p)&&isFps()&&!inVehicle&&healthOf(p)>0){tickFpsWeapon(p,dt,input);return;}
   // Mouse left fires, mouse right aims. F remains an optional legacy attack binding.
   if(!usesCombatRuntime(p)&&(p.weaponSystem||p.inventory?.equipment?.weapon||p.battlefield?.enabled)&&p.adventure?.combatEnabled!==false&&!inVehicle&&healthOf(p)>0&&(!gameplayInputBlocked()&&fpsFiring||input.has('f')||!gameplayInputBlocked()&&state.keyPresses?.has('f'))&&p._attackCooldown===0){if(isFps()){shootFps();return;}const weapon=p.inventory?.equipment?.weapon;const hit=attack3d(p,state.entities,{range:weapon?180:110,damageAmount:weapon?35:15});p._attackCooldown=.45;if(hit){p.animation='attack';emitFx('electric',heroCenter(hit,'3d'),{mode:'3d',color:'#ffd899',count:16,ring:true,lifetime:.3,scale:.7})}}
  };
@@ -797,12 +799,19 @@ export function init3d(canvas,host,buttons){
   const right=V.norm(V.cross(forward,[0,1,0])),up=V.norm(V.cross(right,forward));
   return {eye,forward,right,up,...(p._fpsFov&&p._fpsFov!==1?{fieldOfView:60*p._fpsFov}:{})};
  };
- let fpsAiming=false,fpsFiring=false;
+ let fpsAiming=false,fpsFiring=false,fpsWheelAt=0;
+ // Mouse wheel in first person: next / previous weapon of the arsenal (one step per notch).
+ const fpsWheel=e=>{
+  if(!isFps()||!gameIsRunning()||gameplayInputBlocked()||!e.deltaY)return;
+  const p=playableActor(state.entities),now=performance.now();
+  if(!fpsArmed(p)||p.fpsLoadout?.wheel===false||healthOf(p)<=0||now-fpsWheelAt<140)return;
+  if(fpsCycleWeapon(p,e.deltaY>0?1:-1,now/1000)){fpsWheelAt=now;if(fpsSounds(p))playSound('click',{cooldown:.08})}
+ };
  const shootFps=()=>{
   if(!isFps()||!gameIsRunning()||gameplayInputBlocked())return false;
   const player=playableActor(state.entities),cam=camera();
-  // fpsWeapon: the frame tick fires; a click shorter than one frame still registers.
-  if(player?.fpsWeapon){player._fpsPulse=true;return false;}
+  // FPS weapon: the frame tick fires; a click shorter than one frame still registers.
+  if(fpsArmed(player)){player._fpsPulse=true;return false;}
   if(player.combat)return combatAttack(player,{...combatAimContext(),entities:state.entities,mode:'3d',playing:gameIsRunning(),blocked:gameplayInputBlocked()}).ok;if(usesCombatRuntime(player)||!(player.weaponSystem||player.inventory?.equipment?.weapon||player.battlefield?.enabled)||player.adventure?.combatEnabled===false)return false;if(healthOf(player)<=0||(player._attackCooldown||0)>0)return false;
   if(!consumeBattlefieldShot(player))return false;
   player._attackCooldown=.23;noteAnimatorAction(player,'attack',.35);
@@ -812,19 +821,27 @@ export function init3d(canvas,host,buttons){
   if(best){const amount=25*progressionDamageScale(player),before=best.stats?.health??best.hp??100;if(best.simulationNode?.kind==='destructible')damageSimulationNode(best,amount,player,{mode:'3d'});else{best._battlefieldThreat=player.id;damage(best,amount);if(before>0&&(best.stats?.health??best.hp)<=0)awardExperience(player,40)}best.animation='hurt';emitFx('electric',heroCenter(best,'3d'),{mode:'3d',color:'#ffd899',count:12,lifetime:.25})}
   return !!best;
  };
- // Advanced FPS weapons (fps-weapons.js). Runtime state lives in p._fpsWeapon (not authored data).
+ // Advanced FPS weapons (fps-weapons.js). The weapons carried live in the FPS
+ // extension (fps-extension.js); p._fpsWeapon points at the one in hand for the HUD.
  const tickFpsWeapon=(p,dt,input)=>{
-  const time=performance.now()/1000;let w=p._fpsWeapon;if(!w||w.def.preset!==(p.fpsWeapon.preset||'assaultRifle'))w=p._fpsWeapon=createWeaponState(resolveWeapon(p.fpsWeapon),p.id||7);
-  const blocked=gameplayInputBlocked(),t=tickWeapon(w,dt,{time,aiming:fpsAiming&&!blocked});
+  const time=performance.now()/1000,blocked=gameplayInputBlocked(),loadout=fpsBeginFrame(p,time);if(!loadout)return;
+  const sounds=fpsSounds(p);
+  // 1–9 (or the same keys of an AZERTY keyboard) put another weapon in hand.
+  if(!blocked&&loadout.slots.length>1){const slot=fpsSlotFromKeys(state.keyPresses);if(slot>=0&&fpsSwitchWeapon(p,slot,time)&&sounds)playSound('click',{cooldown:.08})}
+  const w=p._fpsWeapon=loadout.slots[loadout.active].state,switching=time<loadout.switchUntil,wasReloading=w.reloading;
+  const t=tickWeapon(w,dt,{time,aiming:fpsAiming&&!blocked&&!switching});
   view3d.pitch=clamp(view3d.pitch+t.recover[0]*Math.PI/180,-1.25,1.25);view3d.yaw-=t.recover[1]*Math.PI/180;p._fpsFov=t.fovScale;
-  if(!blocked&&(input.has('r')||state.keyPresses?.has('r')))startReload(w,time);
+  if(!blocked&&!switching&&(input.has('r')||state.keyPresses?.has('r')))startReload(w,time);
   const moving=['w','a','s','d','z','q','arrowup','arrowdown','arrowleft','arrowright'].some(k=>input.has(k)),airborne=!(p._grounded??true)&&Math.abs(p.velocityY3d||0)>.5;
   w.lastSpread=currentSpread(w,{moving,airborne});
-  const trigger=(fpsFiring||p._fpsPulse||input.has('f'))&&!blocked&&gameIsRunning();delete p._fpsPulse;
+  const trigger=(fpsFiring||p._fpsPulse||input.has('f'))&&!blocked&&!switching&&gameIsRunning();delete p._fpsPulse;
+  // An empty weapon with nothing left in reserve clicks once per pull.
+  if(sounds&&trigger&&!w.triggerWasDown&&w.ammo<=0&&w.reserve<=0&&!w.reloading)playSound('click',{cooldown:.12});
   // Up to 4 shots per frame so automatic cadence (RPM) holds at low frame rates.
-  for(let burst=0;burst<4;burst++){
+  const fire=()=>{for(let burst=0;burst<4;burst++){
   const shot=fireWeapon(w,{time,trigger,moving,airborne});
   if(!shot)return;
+  if(sounds)playSound('shot',{cooldown:.045,gain:w.def.pellets>1?1.25:w.def.damage>60?1.3:.8});
   noteAnimatorAction(p,'attack',.2);
   view3d.pitch=clamp(view3d.pitch-shot.kick.pitch*Math.PI/180,-1.25,1.25);view3d.yaw-=shot.kick.yaw*Math.PI/180;
   const cam=camera(),damageable=o=>healthOf(o)>0&&!sameFaction(o,p)&&(isBattlefieldSoldier(o)||o.vehicleConfig?.driveable&&o.stats||o.assetId?.includes('character-')||o.ai?.enabled||o.simulationNode?.kind==='destructible'&&o.simulationNode.health>0);
@@ -833,12 +850,15 @@ export function init3d(canvas,host,buttons){
    const hit=raycastScene3d(cam.eye,dir,state.entities,{exclude:p,maxDistance:w.def.range,target:damageable}),target=hit&&damageable(hit.entity)?hit.entity:null;
    if(hit&&!target){emitFx('electric',hit.point,{mode:'3d',color:'#ffd899',count:6,lifetime:.15});continue;}
    if(!target)continue;
-   const b=objectBounds3d(target),zone=hitZone(hit.point[1],b.y-b.h/2,b.h),amount=weaponDamage(w.def,hit.distance,zone)*progressionDamageScale(p);
+   const zone=hitZoneOf(hit.point,objectBounds3d(target)),amount=weaponDamage(w.def,hit.distance,zone)*progressionDamageScale(p);
    const before=target.stats?.health??target.hp??100;
    if(target.simulationNode?.kind==='destructible')damageSimulationNode(target,amount,p,{mode:'3d'});else{target._battlefieldThreat=p.id;damage(target,amount);if(before>0&&(target.stats?.health??target.hp)<=0){awardExperience(p,zone==='head'?60:40);p._fpsKillfeed=[{name:target.name||'Cible',zone,at:time},...(p._fpsKillfeed||[])].slice(0,5);}}
    target.animation='hurt';p._fpsHitmarker={zone,at:time};
    emitFx('electric',hit.point,{mode:'3d',color:zone==='head'?'#ff5a4f':'#ffd899',count:zone==='head'?16:10,lifetime:.22});
-  }}
+  }}};
+  fire();
+  // A reload that starts this frame (R, or the last round of the magazine).
+  if(sounds&&!wasReloading&&w.reloading)playSound('switch',{cooldown:.3});
  };
  const combatAimContext=()=>{const pose=camera();return {aim:{x:pose.eye[0]*64+pose.forward[0]*10000,y:pose.eye[2]*64+pose.forward[2]*10000,z:pose.eye[1]*64+pose.forward[1]*10000}}};
  const fireThirdPerson=()=>{
@@ -1133,7 +1153,7 @@ export function init3d(canvas,host,buttons){
   view3d.drag=null;editorKeys.clear();selectionRect.hidden=true;notify();
  };
  canvas.addEventListener('pointerup',stop);canvas.addEventListener('pointercancel',stop);canvas.addEventListener('lostpointercapture',stop);
- canvas.addEventListener('wheel',e=>{if(!view3d.enabled||e.defaultPrevented)return;e.preventDefault();if(state.playing&&(isFps()||!gameIsRunning()))return;view3d.radius=clamp(view3d.radius*Math.exp(e.deltaY*.001),state.playing?(companyController(state.entities)?12:1.2):3,state.playing?(companyController(state.entities)?70:16):150)},{passive:false});
+ canvas.addEventListener('wheel',e=>{if(!view3d.enabled||e.defaultPrevented)return;e.preventDefault();if(state.playing&&(isFps()||!gameIsRunning())){fpsWheel(e);return}view3d.radius=clamp(view3d.radius*Math.exp(e.deltaY*.001),state.playing?(companyController(state.entities)?12:1.2):3,state.playing?(companyController(state.entities)?70:16):150)},{passive:false});
 
  // Third-person yaw looks along -Z at 0, like a vehicle at rotation 0: yaw = -rotation.
 document.addEventListener('warlike:align-play-camera',event=>{const r=Number(event.detail?.rotation);if(Number.isFinite(r))view3d.yaw=-r*Math.PI/180});
@@ -1191,7 +1211,7 @@ document.addEventListener('warlike:company-focus',event=>{if(!state.playing||!co
    transitionPose=cameraTransition.update(selectedCamera,desired,dt);
   }else{cameraTransition.reset();transitionPose=null}
   if(!view3d.enabled){updateGizmos();finishProfile();return}
-  const endRenderProfile=profileStart('render3d'),endGpuProfile=gpuProfiler.begin();updateGenreHud(state);updateBattlefieldHud(state);{const fp=state.playing?playableActor(state.entities):null;updateFpsHud(fp,{active:!!fp?.fpsWeapon&&isFps()&&healthOf(fp)>0});}updateGizmos();renderSceneCameraMarkers();
+  const endRenderProfile=profileStart('render3d'),endGpuProfile=gpuProfiler.begin();updateGenreHud(state);updateBattlefieldHud(state);{const fp=state.playing?playableActor(state.entities):null;updateFpsHud(fp,{active:fpsArmed(fp)&&isFps()&&healthOf(fp)>0,globals:sequenceRuntime.globals});}updateGizmos();renderSceneCameraMarkers();
   const activeAircraft=state.playing?currentVehicle3d(state.entities):null;
   const aircraft=activeAircraft?.aircraftPhysics?.enabled?activeAircraft:null;
   if(aircraft){

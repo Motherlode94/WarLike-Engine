@@ -21,9 +21,13 @@ export const WEAPON_PRESETS=Object.freeze({
  sniper:{label:'Fusil de précision',mode:'semi',rpm:45,magazine:5,reserve:25,reload:3,reloadEmpty:3.6,damage:95,head:2,limb:.75,falloff:[[100,1],[200,.9]],range:250,pellets:1,
   spread:{hip:6,ads:0,move:3,air:8,bloom:0,max:6,recovery:6},recoil:{pattern:[P(4,.2)],recovery:5,adsScale:.8},adsTime:.38,adsFov:.3}
 });
+// An override replaces the preset value. Empty, null, boolean or negative means
+// « keep the preset » (the registered component stores -1 for that); 0 and above
+// are taken as written, as before.
+const overrides=value=>value!==null&&value!==''&&typeof value!=='boolean'&&Number.isFinite(Number(value))&&Number(value)>=0;
 export function resolveWeapon(component={}){
  const base=WEAPON_PRESETS[component.preset]||WEAPON_PRESETS.assaultRifle;
- return {...base,...Object.fromEntries(['rpm','magazine','reserve','damage','range'].filter(k=>Number.isFinite(Number(component[k]))).map(k=>[k,Number(component[k])])),preset:WEAPON_PRESETS[component.preset]?component.preset:'assaultRifle'};
+ return {...base,...Object.fromEntries(['rpm','magazine','reserve','damage','range'].filter(k=>overrides(component[k])).map(k=>[k,Number(component[k])])),preset:WEAPON_PRESETS[component.preset]?component.preset:'assaultRifle'};
 }
 export function createWeaponState(def,seed=7){return {def,ammo:def.magazine,reserve:def.reserve,nextShot:0,reloadUntil:0,reloading:false,shotIndex:0,bloom:0,ads:0,burst:0,triggerWasDown:false,recoilDebt:[0,0],seed:seed>>>0||7};}
 const random=s=>{s.seed^=s.seed<<13;s.seed^=s.seed>>>17;s.seed^=s.seed<<5;return (s.seed>>>0)/4294967296;};
@@ -63,6 +67,9 @@ export function fireWeapon(s,{time=0,trigger=false,moving=false,airborne=false}=
 }
 // Hit zone from where the ray met the target's vertical extent (box characters).
 export function hitZone(pointY,bottom,height){const h=(n(pointY)-n(bottom))/Math.max(1e-6,n(height,1));return h>=.82?'head':h<.42?'limb':'body';}
+// Zone of a scene raycast hit. raycastScene3d gives its point in scene units
+// ({x, y: ground depth, z: height × 64}); bounds are in metres with y at the centre.
+export const hitZoneOf=(point,bounds)=>hitZone(n(point?.z)/64,n(bounds?.y)-n(bounds?.h,1)/2,n(bounds?.h,1));
 export function weaponDamage(def,distance,zone='body'){
  let m=1;for(const [range,mult] of def.falloff)if(n(distance)>=range)m=mult;else break;
  if(n(distance)>def.range)return 0;

@@ -43,6 +43,17 @@ export function scriptWorkerMain(){
    b.RTS=Object.fromEntries(['AddResource','Train','CancelTraining','MoveTo','AttackMoveTo','Attack','Follow','Hold','Stop'].map(method=>[method,(...args)=>{command(entry,'call','RTS.'+method,args);return null}]));
    Object.assign(b.RTS,{Team:team,Stock:resource=>stock(resource),Supply:()=>Number(ctx.globals[key('supply')])||0,SupplyCap:()=>Number(ctx.globals[key('supplyCap')])||0,Queue:()=>Math.max(0,Math.round(Number(e.rtsProduction?.queue)||0)),Progress:()=>Number(e.rtsProduction?.progress)||0,
     Pay:(resource,amount)=>{amount=Number(amount);if(!Number.isFinite(amount)||amount<0||stock(resource)<amount)return false;ctx.globals[key(resource)]=stock(resource)-amount;command(entry,'call','RTS.Pay',[resource,amount]);return true}});}
+  // FPS extension: reads come from the `fps_*` variables of this frame's snapshot; the rest are commands.
+  // A wrong command is refused here, in the script that made it, before it is sent.
+  {const g=key=>ctx.globals[key],num=key=>Math.round(Number(g(key))||0),weapons=['assaultRifle','smg','pistol','shotgun','sniper'];
+   const checks={AddAmmo:a=>a.length===1&&typeof a[0]==='number'&&Number.isFinite(a[0])&&Math.abs(a[0])<=9999||'attend un nombre de balles entre -9999 et 9999.',GiveWeapon:a=>a.length===1&&weapons.includes(a[0])||'attend une arme entre guillemets : '+weapons.join(', ')+'.',SwitchWeapon:a=>a.length===1&&Number.isInteger(a[0])&&a[0]>=1&&a[0]<=9||'attend le numéro de l’arme, de 1 à 9.',Reload:a=>!a.length||'n’attend aucun argument.',StartWaves:a=>!a.length||'n’attend aucun argument.'};
+   b.FPS=Object.fromEntries(['AddAmmo','GiveWeapon','SwitchWeapon','Reload','StartWaves'].map(method=>[method,(...args)=>{
+    const valid=checks[method](args);if(valid!==true)throw Error('FPS.'+method+' '+valid);
+    if(method==='StartWaves'){if(!ctx.entities.some(o=>o.fpsWaveSpawner))throw Error('FPS.StartWaves : aucun composant « FPS · Vagues d’ennemis » dans la scène.')}
+    else if(!(Number(g('fps_slots'))>0))throw Error('FPS.'+method+' : le joueur ne porte pas d’arme (composant « FPS · Arme » ou « FPS · Arsenal »).');
+    command(entry,'call','FPS.'+method,args);if(method==='AddAmmo')ctx.globals.fps_reserve=Math.max(0,Math.min(9999,num('fps_reserve')+Math.round(args[0])));return null}]));
+   Object.assign(b.FPS,{Ammo:()=>num('fps_ammo'),Reserve:()=>num('fps_reserve'),Magazine:()=>num('fps_magazine'),Weapon:()=>String(g('fps_weapon')||''),Slot:()=>num('fps_slot'),Weapons:()=>num('fps_slots'),
+    HasWeapon:name=>{if(!weapons.includes(name))throw Error('FPS.HasWeapon attend une arme entre guillemets : '+weapons.join(', ')+'.');return String(g('fps_weapons')||'').split(';').includes(name)},Wave:()=>num('fps_wave'),Waves:()=>num('fps_waves'),EnemiesLeft:()=>num('fps_enemies'),Kills:()=>num('fps_kills'),WaveCountdown:()=>num('fps_wave_countdown')});}
   b.Particles=Object.fromEntries(['Play','Stop','Emit'].map(method=>[method,(...args)=>{command(entry,'call','Particles.'+method,args);return null}]));
   b.gameObject={get name(){return String(e.name||'')},get activeSelf(){return e.enabled!==false||e._inactiveByParent===true},get activeInHierarchy(){return e.enabled!==false},SetActive:value=>{e.enabled=value;command(entry,'call','gameObject.SetActive',[value])}};
   b.transform={get position(){return position()},set position(value){writePosition(value)},Translate:b.Move,Rotate:b.Rotate};

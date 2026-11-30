@@ -5,6 +5,7 @@ import {inputActionDefaults,inputActionPressed} from './input-actions.js';
 import {setAnimatorParameter,setAnimatorTrigger,resetAnimatorTrigger,playAnimatorState,crossFadeAnimator,getAnimatorParameter,animatorIsName,animatorStateInfo,setAnimatorSpeed} from './animator-graph.js';
 import {compileGDScript,compileWarScript,createWarScriptInstance,warScriptBuiltin,warScriptValue} from '../../script-editor/warscript.js';
 import {callRtsScript} from './rts-script-api.js';
+import {callFpsScript} from './fps-script-api.js';
 import {playParticleSystem,stopParticleSystem,emitParticles} from './particle-system.js';
 import {ScriptLifecycle} from './script-lifecycle.js';
 import {moveBody2d} from './physics-2d.js';
@@ -93,6 +94,7 @@ export function createScriptApi(entity,ctx,clock,component){
    if(['SetTrigger','ResetTrigger'].includes(method)){if(args.length!==1)throw Error(method+' attend un nom de paramètre.');const accepted=(method==='SetTrigger'?setAnimatorTrigger:resetAnimatorTrigger)(entity,key(args[0]));if(!accepted)throw Error('Trigger Animator invalide.');return null;}const valid=method==='SetBool'?typeof args[1]==='boolean':method==='SetInteger'?Number.isInteger(args[1]):method==='SetFloat'&&typeof args[1]==='number'&&Number.isFinite(args[1]);if(args.length!==2||!valid||!setAnimatorParameter(entity,key(args[0]),args[1]))throw Error('Paramètre Animator ou type incompatible.');return null;}
   // RTS extension and Particle System, same calls from WarScript, JavaScript and TypeScript.
   if(name.startsWith('RTS.'))return callRtsScript(entity,ctx,name.slice(4),args);
+  if(name.startsWith('FPS.'))return callFpsScript(entity,ctx,name.slice(4),args);
   if(name.startsWith('Particles.')){const method=name.slice(10);if(!entity.particleSystem)throw Error('Composant Particle System absent.');if(method==='Play'){if(args.length)throw Error('Particles.Play n’attend aucun argument.');playParticleSystem(entity);return null}if(method==='Stop'){if(args.length)throw Error('Particles.Stop n’attend aucun argument.');stopParticleSystem(entity);return null}if(method==='Emit'){if(args.length!==1||!Number.isFinite(args[0])||args[0]<1||args[0]>1600)throw Error('Particles.Emit attend un nombre de 1 à 1600.');emitParticles(entity,args[0]);return null}throw Error('Méthode Particles inconnue : '+method)}
   if(name==='gameObject.SetActive'){if(args.length!==1)throw Error('SetActive attend un booléen.');write('gameObject.active',args[0]);return null}
   if(name==='Log'||name==='Debug.Log'){if(args.length!==1)throw Error('Log attend une valeur.');ctx.log?.(String(args[0]),'info',entity);return null}

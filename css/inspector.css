@@ -64,9 +64,9 @@ body>.unity-component-popup .unity-component-popup-title{font-size:12px;font-wei
 body>.unity-component-popup .unity-component-search{display:block;width:100%;height:30px;box-sizing:border-box;margin:0 0 5px;padding:5px 8px;background:#202225;border:1px solid #73839b;border-radius:3px;color:white;font-size:12px;outline-offset:1px}
 body>.unity-component-popup .component-browser-results{max-height:260px;overflow-y:auto;overscroll-behavior:contain}
 body>.unity-component-popup .component-browser-category{padding:8px 7px 4px;margin:0;color:#aeb8c4;font-size:10px;text-transform:uppercase;letter-spacing:.05em}
-body>.unity-component-popup .component-browser-option{display:block;width:100%;text-align:left;background:transparent;border:0;border-radius:2px;padding:7px 9px;color:#f1f3f4;cursor:pointer}
+body>.unity-component-popup .component-browser-option{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;background:transparent;border:0;border-radius:2px;padding:6px 9px;color:#f1f3f4;cursor:pointer}
 body>.unity-component-popup .component-browser-option:hover,body>.unity-component-popup .component-browser-option:focus{background:#385477;outline:0}
-body>.unity-component-popup .component-browser-option strong{display:block;font-size:12px;font-weight:550}
+body>.unity-component-popup .component-browser-option strong{display:block;flex:1;min-width:0;font-size:12px;font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 body>.unity-component-popup .component-browser-option small{display:block;font-size:10px;color:#adb7c1;margin-top:2px}
 body>.unity-component-popup .component-browser-option:disabled{opacity:.48;cursor:default}
 body>.unity-component-popup .component-browser-empty{font-size:12px;padding:12px}

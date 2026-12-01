@@ -181,7 +181,7 @@ test('editor: RTS objects, the starter kit and the wiring',async()=>{
  assert.match(read('js/core/logic-sequences.js'),/updateRtsEconomy\(dt,ctx,\{globals:rt\.globals,emitSignal:emitSequenceSignal,setPhase:setGamePhase\}\)/);
  assert.match(read('js/core/logic-sequences.js'),/export function resetSequences\(\)\{resetRtsEconomy\(\);/,'every Play starts a fresh economy');
  for(const file of ['js/editor.js','js/runtime/bootstrap.js'])assert.match(read(file),/initRtsHudUi\(\)/,file);
- assert.match(read('js/ui/component-menu-tree.js'),/rtsProduction:\['Navigation','RTS'\]/);
+ assert.match(read('js/ui/component-menu-tree.js'),/rtsProduction:\['Gameplay','RTS'\]/);
 });
 
 test('orders: a unit walking around obstacles finishes its move and starts the queued one',()=>{

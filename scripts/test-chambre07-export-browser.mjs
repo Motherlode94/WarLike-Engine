@@ -12,6 +12,7 @@ import {freshGameProject} from '../js/core/game-project.js';
 import {defaultRigidbody3d} from '../js/core/physics-3d.js';
 import {defaultCollider3d} from '../js/core/collider-3d.js';
 import {verifyChambre07Missions,verifyLegacy2dOutcome} from './chambre07-mission-browser.mjs';
+import {waitForBrowserCondition} from './browser-condition.mjs';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
 const output=process.env.WARLIKE_CHAMBRE07_OUTPUT_DIR?path.resolve(process.env.WARLIKE_CHAMBRE07_OUTPUT_DIR):await mkdtemp(path.join(tmpdir(),'chambre07-export-'));
@@ -61,7 +62,7 @@ try{
  await page.goto('http://127.0.0.1:'+server.address().port,{waitUntil:'domcontentloaded',timeout:60000});
  await page.getByRole('button',{name:'Jouer',exact:true}).waitFor({timeout:45000});
  await page.getByRole('button',{name:'Jouer',exact:true}).click();
- await page.waitForFunction(async()=>{
+ await waitForBrowserCondition(page,async()=>{
   const {runtimeSession}=await import('/js/core/runtime-session.js');
   return runtimeSession.phase==='ready';
  },null,{timeout:45000});

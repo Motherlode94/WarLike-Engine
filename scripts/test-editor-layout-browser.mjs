@@ -6,6 +6,7 @@ import {createServer} from 'node:http';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {chromium} from 'playwright';
+import {waitForBrowserCondition} from './browser-condition.mjs';
 const root=path.resolve(import.meta.dirname,'..'),output=path.join(root,'.validation-tools/editor-layout');
 await mkdir(output,{recursive:true});
 const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.glb':'model/gltf-binary','.wasm':'application/wasm','.svg':'image/svg+xml','.jpg':'image/jpeg','.webp':'image/webp','.ogg':'audio/ogg','.wav':'audio/wav','.mp3':'audio/mpeg'};
@@ -124,7 +125,7 @@ try{
  const create=page.locator('#objects .unity-hierarchy-empty-action');
  check('empty scene: one create action offered',await create.count()===1&&/Créer un GameObject/.test(await create.textContent()));
  check('empty scene: count reads "0 objet"',await page.locator('.unity-hierarchy-total').textContent()==='0 objet');
- await create.click();await page.waitForFunction(async()=>(await import('/js/core/state.js')).state.entities.length===1);
+ await create.click();await waitForBrowserCondition(page,async()=>(await import('/js/core/state.js')).state.entities.length===1,null,{timeout:60000});
  check('empty scene: the action creates one GameObject',await page.locator('#objects .unity-hierarchy-empty-action').count()===0);
  check('one object: count reads "1 objet"',await page.locator('.unity-hierarchy-total').textContent()==='1 objet');
  await page.locator('#hierarchySearch').fill('zzz-aucun');await page.waitForTimeout(300);

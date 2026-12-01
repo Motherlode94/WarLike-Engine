@@ -211,7 +211,6 @@ chromatique (les calques s'effacent) ; choix laissé au moteur ; jeu 2D exporté
 - Le vent de la météo ne pilote pas le composant Wind Zone.
 - L'horloge du Sky continue pendant le menu de pause d'un jeu 2D, comme la météo.
 
-Scripts du dépôt qui gardent une attente `async` sans effet :
-`test-authoring-integrity-browser`, `test-chambre07-export-browser`,
-`test-complex-production-browser`, `test-legacy-scene-reopen-browser`,
-`test-real-glb-retarget-browser`, `test-reference-editor-browser`, `test-unity-parity-browser`.
+Les attentes `async` sans effet des scripts du dépôt (`page.waitForFunction` reçoit une promesse,
+toujours vraie) sont corrigées depuis le 1er décembre 2026 : dix-huit attentes dans huit scripts
+passent par `waitForBrowserCondition`, et `tests/browser-waits.test.mjs` interdit d'en réintroduire.

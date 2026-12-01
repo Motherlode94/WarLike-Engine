@@ -6,6 +6,7 @@ import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
+import {waitForBrowserCondition} from './browser-condition.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url)),out=path.join(root,'.validation-tools/unity-parity');await mkdir(out,{recursive:true});
 const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.css':'text/css','.wasm':'application/wasm','.png':'image/png','.svg':'image/svg+xml','.glb':'model/gltf-binary','.jpg':'image/jpeg'};
 const server=createServer(async(req,res)=>{try{const name=decodeURIComponent(new URL(req.url,'http://local').pathname),file=path.resolve(root,'.'+name),base=path.resolve(root);if(file!==base&&!file.startsWith(base+path.sep)){res.writeHead(403).end();return}const target=path.extname(file)?file:path.join(file,'index.html');res.setHeader('Content-Type',mime[path.extname(target)]||'application/octet-stream');res.end(await readFile(target))}catch{res.writeHead(404).end()}});
@@ -54,7 +55,7 @@ try{
    assert.deepEqual([capsule.assetId,capsule.h,capsule.collider3d?.shape],['primitive-capsule',128,'capsule']);
    await menu('GameObject','3D Object','Quad');const quad=(await entities()).at(-1);assert.equal(quad.assetId,'primitive-quad');
    await page.evaluate(async({a,b})=>{const {state,notify}=await import('/js/core/state.js');const [c,q]=[a,b].map(id=>state.entities.find(o=>o.id===id));q.x=c.x+130;q.y=c.y;state.selected=[a,b];notify();document.dispatchEvent(new CustomEvent('warlike:frame-selection'))},{a:capsule.id,b:quad.id});
-   await page.waitForFunction(async()=>!!(await import('/js/core/viewport-3d.js')).view3d.gl);await page.waitForTimeout(500);
+   await waitForBrowserCondition(page,async()=>!!(await import('/js/core/viewport-3d.js')).view3d.gl,null,{timeout:60000});await page.waitForTimeout(500);
    const gl=await page.evaluate(async()=>{const {view3d}=await import('/js/core/viewport-3d.js');return {error:view3d.gl.getError(),rendererError:view3d.error}});
    assert.deepEqual(gl,{error:0,rendererError:null});await page.screenshot({path:path.join(out,age+'-primitives.png')});done.primitives=true;
   }
@@ -102,7 +103,7 @@ try{
    const card=page.locator('#projectPanel [draggable="true"]').filter({has:page.locator('img')}).first();
    await card.scrollIntoViewIfNeeded();const count=(await entities()).length;
    await card.dragTo(row(parentId),{targetPosition:{x:60,y:11}});
-   await page.waitForFunction(async n=>(await import('/js/core/state.js')).state.entities.length===n+1,count);
+   await waitForBrowserCondition(page,async n=>(await import('/js/core/state.js')).state.entities.length===n+1,count,{timeout:60000});
    const dropped=(await entities()).find(o=>o.id===(all.reduce((m,o)=>Math.max(m,o.id),0)+1))||(await entities()).at(-1);
    const fresh=(await entities()).filter(o=>!all.some(b=>b.id===o.id));
    assert.equal(fresh.length,1,'one object created by the drop');assert.equal(fresh[0].parentId,parentId,'dropped asset is a child of the row');assert.ok(fresh[0].assetId,'it is the library asset');
@@ -114,7 +115,7 @@ try{
    // 3. GameObject (Hierarchy) → Project window: prefab created, original becomes its instance.
    const prefabsBefore=await page.evaluate(async()=>(await import('/js/core/prefab-library.js')).readPrefabs().length);
    await row(made[0]).locator('.hierarchy-object-label').dragTo(page.locator('#projectPanel'),{targetPosition:{x:300,y:14}});
-   await page.waitForFunction(async n=>(await import('/js/core/prefab-library.js')).readPrefabs().length===n+1,prefabsBefore);
+   await waitForBrowserCondition(page,async n=>(await import('/js/core/prefab-library.js')).readPrefabs().length===n+1,prefabsBefore,{timeout:60000});
    const instance=(await entities()).find(o=>o.id===made[0]);
    assert.ok(instance.prefabSourceId,'the dragged object is now a prefab instance');
    done.dragDrop=true;void dropped;
@@ -146,7 +147,7 @@ try{
    record('UI lot 5');notify();return {a:a.id,b:b.id,button:button.id,label:label.id};
   },canvas.id);
   const authored=await entities();
-  await page.locator('#play').click();await page.waitForFunction(async()=>(await import('/js/core/state.js')).state.playing);
+  await page.locator('#play').click();await waitForBrowserCondition(page,async()=>(await import('/js/core/state.js')).state.playing,null,{timeout:60000});
   await page.waitForTimeout(1200);
   {
    const node=id=>page.locator('.warlike-game-ui-overlay [data-game-ui-id="'+id+'"]');
@@ -167,7 +168,7 @@ try{
   const live=await entities();
   for(const id of made){const child=live.find(o=>o.id===id);assert.equal(child.enabled,false,'child #'+id+' is inactive in Play');assert.equal(child._inactiveByParent,true)}
   done.activeInHierarchy=true;
-  await page.locator('#play').click();await page.waitForFunction(async()=>!(await import('/js/core/state.js')).state.playing);
+  await page.locator('#play').click();await waitForBrowserCondition(page,async()=>!(await import('/js/core/state.js')).state.playing,null,{timeout:60000});
   assert.deepEqual(await entities(),authored,'Stop restores the authored scene');done.playStop=true;
   // --- WL-COMPAT-001: original objects untouched, save / reload keeps everything.
   all=await entities();

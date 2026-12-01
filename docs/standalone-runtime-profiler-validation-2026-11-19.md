@@ -28,6 +28,8 @@ Le checkout local contient une partie des gros assets : onze tests de catalogue 
 
 Le scénario navigateur `scripts/test-complex-production-browser.mjs` est ajouté à la CI : 122 objets, 108 corps physiques, Avatar animé, modification par l’Inspector, sauvegarde, rechargement/réouverture, Play/Stop avec restauration exacte, téléchargement du ZIP, lancement sans éditeur, sauvegarde/reprise de partie, protection du stockage de projets et export des mesures. Les JSON et l’image du rendu sont conservés en artifacts. Ce scénario est une validation fonctionnelle Chromium/SwiftShader, pas un benchmark sur GPU utilisateur ni une simulation de 108 soldats avec IA.
 
+Correction du 1er décembre 2026 : l'étape « sauvegarde/reprise de partie » ne prouvait rien. Elle tenait W pour déplacer le joueur d'essai, qui n'a pas de contrôleur et ne bouge pas, et l'attente qui devait le constater ne s'exécutait pas ; la reprise retrouvait donc une position qui n'avait jamais changé. L'essai déplace maintenant le joueur après la sauvegarde, vérifie qu'il a bougé, puis vérifie que la reprise le ramène.
+
 Le test de référence parcourt également les onze thèmes et compare les couleurs calculées des contrôles visibles au seuil de contraste 4,5:1, sur un ancien projet dont les données doivent rester identiques.
 
 À l’ouverture de la PR, la validation navigateur de cette nouvelle architecture reste à confirmer par la CI. Les performances d’une scène de production sur le matériel utilisateur, la mémoire GPU et la compilation C# native vers Web restent hors du périmètre démontré.

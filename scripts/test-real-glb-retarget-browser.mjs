@@ -4,6 +4,7 @@ import {createServer} from 'node:http';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {chromium} from 'playwright';
+import {waitForBrowserCondition} from './browser-condition.mjs';
 const root=path.resolve(import.meta.dirname,'..'),out=path.join(root,'.validation-tools/real-glb-retarget');
 await mkdir(out,{recursive:true});
 const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.glb':'model/gltf-binary','.wasm':'application/wasm','.css':'text/css','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml'};
@@ -81,7 +82,7 @@ try{
  report.checks.push('Inspector loaded actual GLB and evaluated geometry/skin');
  await page.getByRole('button',{name:'Fermer import du modèle'}).click();
  await page.locator('#play').click();
- await page.waitForFunction(async()=>{const {state}=await import('/js/core/state.js');return state.playing===true});
+ await waitForBrowserCondition(page,async()=>{const {state}=await import('/js/core/state.js');return state.playing===true},null,{timeout:60000});
  await page.waitForTimeout(550);
  const play=await page.evaluate(async()=>{
   const {state}=await import('/js/core/state.js');
@@ -92,7 +93,7 @@ try{
  assert.equal(play.clip,authored.clip);
  await page.screenshot({path:path.join(out,'play-real-glb.png')});
  await page.locator('#play').click();
- await page.waitForFunction(async()=>{const {state}=await import('/js/core/state.js');return !state.playing});
+ await waitForBrowserCondition(page,async()=>{const {state}=await import('/js/core/state.js');return !state.playing},null,{timeout:60000});
  report.checks.push('Play/Stop completed with real rigged actor and authored clip');
  const exportData=await page.evaluate(async()=>{
   const [{state},{gameProject},{prepareGameDefinition}]=await Promise.all([

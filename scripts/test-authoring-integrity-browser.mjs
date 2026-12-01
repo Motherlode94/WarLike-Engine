@@ -5,6 +5,7 @@ import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
+import {waitForBrowserCondition} from './browser-condition.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url)),out=path.join(root,'.validation-tools/authoring-integrity');await mkdir(out,{recursive:true});
 const mime={'.html':'text/html','.js':'text/javascript','.json':'application/json','.css':'text/css','.wasm':'application/wasm','.png':'image/png','.svg':'image/svg+xml','.glb':'model/gltf-binary','.jpg':'image/jpeg'};
 const server=createServer(async(req,res)=>{try{const name=decodeURIComponent(new URL(req.url,'http://local').pathname),file=path.resolve(root,'.'+name),base=path.resolve(root);if(file!==base&&!file.startsWith(base+path.sep)){res.writeHead(403).end();return;}const target=path.extname(file)?file:path.join(file,'index.html');res.setHeader('Content-Type',mime[path.extname(target)]||'application/octet-stream');res.end(await readFile(target));}catch{res.writeHead(404).end();}});
@@ -42,12 +43,12 @@ try{
   await page.locator('#hubSave').click();assert.deepEqual(await snapshot(),authored,'Save restores every preview owner');
   await preview();const exported=await page.evaluate(async mode=>{const {state}=await import('/js/core/state.js'),{prepareGameDefinition}=await import('/js/core/game-build.js'),{gameProject}=await import('/js/core/game-project.js');const data=prepareGameDefinition({entities:state.entities,mode,project:gameProject});return data.project.scenes.find(scene=>scene.id===data.project.activeSceneId).entities;},mode);
   assert.deepEqual(exported,authored,'Export contains only authored poses');
-  await preview();await page.locator('#play').click();await page.waitForFunction(async()=>{const {state}=await import('/js/core/state.js');return state.playing;});
+  await preview();await page.locator('#play').click();await waitForBrowserCondition(page,async()=>{const {state}=await import('/js/core/state.js');return state.playing;},null,{timeout:60000});
   assert.deepEqual(await page.evaluate(async()=>JSON.parse((await import('/js/core/state.js')).state.playBackup)),authored,'Play backup precedes all temporary preview poses');
   await page.locator('#play').click();assert.deepEqual(await snapshot(),authored,'Stop restores the original scene');
   await page.locator('#hubSave').click();await page.reload({waitUntil:'load'});await page.getByRole('button',{name:project.name,exact:true}).click();await page.locator('#hubOverlay').waitFor({state:'hidden'});
   assert.deepEqual(await snapshot(),authored,'Reopen preserves IDs, references, unknown properties and animations');
-  let gl=null;if(mode==='3d'){await page.waitForFunction(async()=>!!(await import('/js/core/viewport-3d.js')).view3d.gl);gl=await page.evaluate(async()=>{const {view3d}=await import('/js/core/viewport-3d.js');return {error:view3d.gl.getError(),rendererError:view3d.error};});assert.deepEqual(gl,{error:0,rendererError:null});}
+  let gl=null;if(mode==='3d'){await waitForBrowserCondition(page,async()=>!!(await import('/js/core/viewport-3d.js')).view3d.gl,null,{timeout:60000});gl=await page.evaluate(async()=>{const {view3d}=await import('/js/core/viewport-3d.js');return {error:view3d.gl.getError(),rendererError:view3d.error};});assert.deepEqual(gl,{error:0,rendererError:null});}
   await page.screenshot({path:path.join(out,age+'-'+mode+'.png')});report.push({age,mode,objects:authored.length,save:true,exportDefinition:true,playStop:true,reopen:true,gl});await context.close();
  }
  assert.deepEqual(errors,[]);await writeFile(path.join(out,'report.json'),JSON.stringify({passed:true,renderer:'Chromium / SwiftShader; functional checks, not a hardware benchmark',cases:report},null,2));console.log('PASS authoring integrity',JSON.stringify(report));

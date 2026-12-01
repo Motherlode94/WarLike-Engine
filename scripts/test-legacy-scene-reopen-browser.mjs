@@ -4,6 +4,7 @@ import {createServer} from 'node:http';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import path from 'node:path';
 import {chromium} from 'playwright';
+import {waitForBrowserCondition} from './browser-condition.mjs';
 const root=path.resolve(import.meta.dirname,'..');
 const output=path.join(root,'.validation-tools/legacy-reopen');
 await mkdir(output,{recursive:true});
@@ -81,14 +82,14 @@ try{
  await page.locator('#hubClose').click().catch(()=>{});
  // Inspect the actual renderer uniforms after re-opening the yaw-only fixture.
  // This catches both the mathematical regression and a renderer wiring error.
- await page.waitForFunction(async()=>{
+ await waitForBrowserCondition(page,async()=>{
   const {view3d}=await import('/js/core/viewport-3d.js');
   const gl=view3d.gl,program=gl?.getParameter(gl.CURRENT_PROGRAM);
   if(!program)return false;
   const location=gl.getUniformLocation(program,'uLightDir[0]');
   const direction=location&&gl.getUniform(program,location);
   return direction&&Math.abs(direction[0]-1)<1e-6&&Math.abs(direction[1]+.45)<1e-6&&Math.abs(direction[2])<1e-6;
- });
+ },null,{timeout:60000});
  report.spotlight=await page.evaluate(async()=>{
   const {view3d}=await import('/js/core/viewport-3d.js');
   const gl=view3d.gl,program=gl.getParameter(gl.CURRENT_PROGRAM);

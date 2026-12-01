@@ -42,6 +42,7 @@ import {defaultStats,defaultInventory,defaultAi,defaultController,inventoryAdd,i
 import {renderSequenceEditor} from './logic-sequence-editor.js';
 import {workspace} from '../core/workspaces.js';
 import {lightTypes,validColor} from '../core/lighting.js';
+import {tagsOf,setTags,sceneTags} from '../core/object-tags.js';
 import {soundChoices,importSoundFile,previewSound,audioClips} from '../core/audio-sources.js';
 import {isProceduralLoop,proceduralLoopLabel} from '../core/procedural-loops.js';
 import {isElement,elementDefaults} from '../core/game-elements.js';
@@ -397,15 +398,18 @@ const visible=document.createElement('input');visible.type='checkbox';visible.ch
 const name=document.createElement('input');name.className='inspector-object-name';name.value=o.name;name.disabled=state.playing;name.title='Nom du GameObject';name.setAttribute('aria-label','Nom du GameObject');name.onchange=()=>{o.name=name.value.trim()||o.name;record('Renommer GameObject');notify()};identity.append(icon,visible,name);
 const meta=document.createElement('small');meta.className='unity-object-meta';meta.textContent=o.type+' · #'+o.id;
 const labels=document.createElement('div');labels.className='unity-object-labels';
-for(const [key,label,value] of [['tags','Tag',o.tags?.[0]||''],['layer','Layer',o.layer||'Default'],['hierarchyGroup','Groupe',o.hierarchyGroup||'']]){
+// Tags are the object's groups: several are allowed, separated by commas. Blueprints and WarScript can target a whole tag.
+for(const [key,label,value] of [['tags','Tag',tagsOf(o).join(', ')],['layer','Layer',o.layer||'Default'],['hierarchyGroup','Groupe',o.hierarchyGroup||'']]){
  const control=document.createElement('label');control.className='unity-object-metadata-field';
  const title=document.createElement('span');title.textContent=label;
  const input=document.createElement('input');input.type='text';input.value=value;
  input.placeholder=key==='tags'?'Untagged':key==='layer'?'Default':'Aucun';
- input.disabled=state.playing;input.maxLength=80;input.setAttribute('aria-label',label+' du GameObject');
+ input.disabled=state.playing;input.maxLength=key==='tags'?400:80;input.setAttribute('aria-label',label+' du GameObject');
+ if(key==='tags'){input.title='Un ou plusieurs tags séparés par des virgules (ex. ennemis, ramassables). Ils servent de groupes : un Blueprint ou un script peut cibler tous les objets d’un tag.';const known=sceneTags(state.entities);if(known.length){const list=document.createElement('datalist');list.id='inspectorTagSuggestions';for(const tag of known){const option=document.createElement('option');option.value=tag;list.append(option)}control.append(list);input.setAttribute('list',list.id)}}
+ if(key==='hierarchyGroup')input.title='Dossier de rangement dans la Hierarchy. Pour cibler plusieurs objets depuis un Blueprint ou un script, utilise les tags.';
  input.onchange=()=>{
   const v=input.value.trim().slice(0,80);
-  if(key==='tags')o.tags=[...(v?[v]:[]),...(o.tags||[]).slice(1)];
+  if(key==='tags'){setTags(o,input.value.split(','));input.value=tagsOf(o).join(', ')}
   else if(key==='layer')o.layer=v||'Default';
   else if(v)o.hierarchyGroup=v;else delete o.hierarchyGroup;
   record(label+' du GameObject');notify()

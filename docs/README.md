@@ -40,6 +40,7 @@ Ce dossier contient plus de cent documents écrits au fil des versions. Cette pa
 - [browser-load-and-edge.md](browser-load-and-edge.md) — charge du navigateur et tenue dans Edge
 - [math-core-v1.md](math-core-v1.md) — noyau mathématique
 - [component-vs-prefab.md](component-vs-prefab.md) — différence entre composant et prefab
+- [object-tags-groups.md](object-tags-groups.md) — tags : les groupes d'objets
 - [gameplay-animation-p2-p3.md](gameplay-animation-p2-p3.md) — gameplay et animation modulaires
 
 ## Éditeur

@@ -20,6 +20,7 @@ import {resolveObjectReference} from './blueprint-ports.js';
 import {compileGraph} from './blueprint-graph.js';
 import {initializeBlueprintVariables} from './blueprint-variables.js';
 import {typedValue,resolveBlueprintValue,resolveBlueprintAction} from './blueprint-data.js';
+import {entitiesWithTag,countTag,MAX_TAG_TARGETS} from './object-tags.js';
 import {blueprintDebugger,resetBlueprintDebugger,beforeBlueprintAction,afterBlueprintAction} from './blueprint-debugger.js';
 import {questItemCount,consumeQuestItem,consumeHealingItem,transferInventoryItem} from './quest-inventory.js';
 import {adventureTarget} from './adventure-runtime.js';
@@ -54,7 +55,7 @@ export const sequenceEvents=['start','interact','enter','exit','keyDown','action
 sequenceEvents.push("damageReceived","healthRestored","revived");
 // Game Creator–style triggers: On Update, On Key Up, On Become Visible / Invisible, On Director Stopped.
 sequenceEvents.push("update","keyUp","becameVisible","becameInvisible","directorStopped");
-export const sequenceConditions=['combatReady','combatAmmoAbove','combatManaAbove','dataBoolean','inventoryHasRoom','questItemAtLeast','survivalToolUsable','survivalToolDurabilityBelow','survivalMilestone','survivalPartyDefeated','survivalNeedBelow','survivalBuilt','survivalNightsAtLeast','animatorStateIs','heroEnergyAbove','heroPowerReady','heroFlightActive','rpgLevelAtLeast','heroReputationAtLeast','simulationPowered','simulationRescued','always','variable','localVariable','distanceLess','distanceGreater','objectEnabled','healthBelow','healthAbove','hasTag','playerInVehicle','playerOnFoot','randomChance','inventoryHas','inventoryMissing','tagMissing','speedAbove','speedBelow','distanceToPointLess','distanceToPointGreater','horrorThreatAbove','horrorFearAbove','gameTimeAbove','objectType','entityExists','aiStateIs','aiAwarenessAbove','aiCanSeeTarget','aiHasTarget','sameFaction','isHostile','weaponAmmoAbove','weaponReady','vehicleDriveable','vehicleFuelBelow','vehicleHealthBelow','vehicleHasDriver','objectiveActive','objectiveComplete','timerRunning','timerExpired','gamePhaseIs','saveExists'];
+export const sequenceConditions=['combatReady','combatAmmoAbove','combatManaAbove','dataBoolean','inventoryHasRoom','questItemAtLeast','survivalToolUsable','survivalToolDurabilityBelow','survivalMilestone','survivalPartyDefeated','survivalNeedBelow','survivalBuilt','survivalNightsAtLeast','animatorStateIs','heroEnergyAbove','heroPowerReady','heroFlightActive','rpgLevelAtLeast','heroReputationAtLeast','simulationPowered','simulationRescued','always','variable','localVariable','distanceLess','distanceGreater','objectEnabled','healthBelow','healthAbove','hasTag','tagCountAtLeast','tagNoneLeft','playerInVehicle','playerOnFoot','randomChance','inventoryHas','inventoryMissing','tagMissing','speedAbove','speedBelow','distanceToPointLess','distanceToPointGreater','horrorThreatAbove','horrorFearAbove','gameTimeAbove','objectType','entityExists','aiStateIs','aiAwarenessAbove','aiCanSeeTarget','aiHasTarget','sameFaction','isHostile','weaponAmmoAbove','weaponReady','vehicleDriveable','vehicleFuelBelow','vehicleHealthBelow','vehicleHasDriver','objectiveActive','objectiveComplete','timerRunning','timerExpired','gamePhaseIs','saveExists'];
 // Game Creator–style conditions (Has Component, Is Player, Is Key Pressed, Compare Distance…).
 sequenceConditions.push('hasComponent','isVisible','isPlayer','keyHeld','distanceToObjectLess','distanceToObjectGreater','directorPlaying','aboveElevation','rtsStockAtLeast','rtsSupplyAvailable','rtsHasTech','fpsAmmoAtLeast','fpsHasWeapon');
 export const sequenceInstructions=['enterVehicle','exitVehicle','skipDirector','setAiBehavior','setAiRelation','setAiSpeed','followAiTarget','stopAi','combatMelee','combatFire','combatCast','combatReload','callFunction','returnFunction','consumeQuestItem','repairSurvivalTool','survivalInteract','craftSurvivalItem','consumeSurvivalItem','playAnimatorState','setAnimatorParameter','emitOwnedFx','castHeroPower','restoreHeroEnergy','giveExperience','upgradeHeroSkill','emitFx','repairSimulationNode','rtsOrder','message','setVariable','addVariable','setLocal','addLocal','wait','moveObject','teleportObject','setColor','enableObject','setHealth','addHealth','setAnimation','setBehavior','emitSignal','destroyObject','giveItem','removeItem','equipItem','consumeHealingItem','transferItem','damageObject','healObject','setTag','removeTag','setSpeed','addSpeed','setPosition','setRotation','setScale','setVisibility','setCollision','setObjective','completeObjective','setCheckpoint','setTeam','setScore','addScore','setFuel','addFuel','setHunger','addHunger','setThirst','addThirst','setStamina','addStamina','setFear','setThreat','setLight','setAudio','setVehicleState','setAiState','setAiFaction','setAiTarget','setAiDetection','setAiAttackRange','setAiPatrolPoint','setWeaponAmmo','addWeaponAmmo','reloadWeapon','setWeaponDamage','fireVehicleWeapon','repairVehicle','refuelVehicle','setVehicleEngine','setVehicleGear','setVehicleWeapon','clearAiTarget','setAiEnabled','setAiLineOfSight','setAiFieldOfView','setAiMemory','setAiSearchDuration','branch','addObjectiveProgress','startTimer','stopTimer','saveGame','loadGame','restoreCheckpoint','loadScene','winGame','loseGame','pauseGame','resumeGame','showDialogue','closeDialogue','spawnObject'];
@@ -104,6 +105,8 @@ function drivingActor(ctx){return isPlayerActor(ctx.player)?ctx.player:(ctx.enti
 export function resolveSequenceTarget(step,owner,ctx){
  if(step.targetRef){try{return resolveObjectReference(step.targetRef,ctx)}catch{return null}}
  if(step.targetRole==='player')return ctx.player||null;
+ // A group as the subject of a condition: its first member still in play. Actions reach every member (see execute).
+ if(step.targetRole==='tag')return entitiesWithTag(ctx.entities,step.targetTag,{activeOnly:true})[0]||null;
  if(step.targetId!=null&&step.targetId!==''&&number(step.targetId)>0)return (ctx.entities||[]).find(entity=>entity.id===number(step.targetId))||null;
  return owner;
 }
@@ -154,6 +157,8 @@ export function conditionPass(c,o,ctx){
  case 'distanceGreater':pass=!!ctx.player&&distance(o,ctx.player)>Math.max(0,number(c.value,96));break;
  case 'healthBelow':pass=!!target&&healthOf(target)<number(c.value,50);break;
  case 'healthAbove':pass=!!target&&healthOf(target)>number(c.value,50);break;
+ case 'tagCountAtLeast':pass=countTag(ctx.entities,String(c.key??''))>=number(c.value,1);break;
+ case 'tagNoneLeft':pass=countTag(ctx.entities,String(c.key??''))===0;break;
  case 'hasTag':pass=Array.isArray(o.tags)&&o.tags.includes(String(c.value??''));break;
  case 'playerInVehicle':pass=!!ctx.player?._hiddenInVehicle;break;
  case 'playerOnFoot':pass=!!ctx.player&&!ctx.player._hiddenInVehicle;break;
@@ -228,6 +233,14 @@ function execute(job,ctx,actionsLeft){
   recordEngineEvent('blueprint',String(a.type)+' · '+String(entity.name||entity.id));
   const key=String(a.key||'score').slice(0,60),val=a.value;
   if(!safeKey(key)){traceAction(job,a,'error','Nom de variable réservé ou invalide');continue}
+  // Target « every object with a tag »: the action is replaced by one copy per member, each aimed at
+  // that member by ID, and they run next in scene order. An empty group is not an error: nothing to do.
+  if(a.targetRole==='tag'){
+   const members=entitiesWithTag(ctx.entities,a.targetTag,{activeOnly:true}).slice(0,MAX_TAG_TARGETS);
+   traceAction(job,a);
+   job.steps.splice(job.index,0,...members.map(member=>{const copy=structuredClone(raw);delete copy.targetRole;delete copy.targetTag;delete copy.targetRef;copy.targetId=member.id;return copy}));
+   continue;
+  }
   const targetObject=resolveSequenceTarget(a,entity,ctx);
   if(!targetObject){traceAction(job,a,'error','Objet cible introuvable');continue}
   traceAction(job,a);

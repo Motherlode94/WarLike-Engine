@@ -67,7 +67,8 @@ export function renderSceneHierarchy(){
  function mark(object,seen=new Set()){
   if(seen.has(object.id))return false;
   seen.add(object.id);
-  let ok=!query||(object.name+' '+(object.hierarchyGroup||'')).toLocaleLowerCase('fr').includes(query);
+  // The filter also matches tags, so typing a group name lists its members.
+  let ok=!query||(object.name+' '+(object.hierarchyGroup||'')+' '+(Array.isArray(object.tags)?object.tags.join(' '):'')).toLocaleLowerCase('fr').includes(query);
   for(const child of children.get(object.id)||[])ok=mark(child,new Set(seen))||ok;
   if(ok)matching.add(object.id);
   return ok;

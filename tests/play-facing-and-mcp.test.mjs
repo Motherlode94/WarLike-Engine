@@ -23,9 +23,12 @@ test('3D facing arc follows actual camera-controlled character orientation',()=>
  p.rotation=cameraFacingDegrees(Math.PI);
  assert.equal(targetInFacingArc3d(p,front,1.2),true);
 });
-test('Play does not draw editor object labels unless each object opts in',()=>{
+test('object names are not drawn in the 2D Scene view; Play draws one only when the object opts in',()=>{
  const renderer=readFileSync(new URL('../js/core/renderer.js',import.meta.url),'utf8');
- assert.match(renderer,/!state\.playing\|\|o\.showLabelInPlay===true/);
+ // The Scene view no longer writes each object's name above it: names overlapped on adjacent tiles, and the Hierarchy already lists them.
+ assert.match(renderer,/if\(state\.playing&&o\.showLabelInPlay===true\)\{[^}]*ctx\.fillText\(o\.name,o\.x,o\.y-7\/c\.zoom\)\}/);
+ assert.doesNotMatch(renderer,/!state\.playing\|\|o\.showLabelInPlay===true/);
+ assert.equal(renderer.match(/fillText\(o\.name/g).length,2,'only the opt-in Play label and the camera gizmo label write a name');
  assert.doesNotMatch(renderer,/!state\.playing\|\|!o\.hideLabelInPlay/);
 });
 test('MCP controls have no arbitrary script execution and require explicit tab consent',()=>{

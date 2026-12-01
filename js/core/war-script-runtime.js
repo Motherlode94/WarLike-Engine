@@ -1,3 +1,4 @@
+import {damage,setHealth,ensureStats} from './gameplay-components.js';
 import {activeSelf,setActiveSelf} from './active-hierarchy.js';
 import {callTagsScript} from './object-tags.js';
 import {callAi} from './ai-authoring.js';
@@ -113,6 +114,13 @@ export function createScriptApi(entity,ctx,clock,component){
   throw Error('Propriété non modifiable : '+name);
  };
  const call=(name,args)=>{
+  if(name.startsWith('Health.')){
+   if(name==='Health.IsDead'){if(args.length)throw Error('Aucun argument attendu.');return read('health')<=0;}
+   if(args.length!==1)throw Error('Montant requis.');
+   const amount=bounded(args[0],0,1000000);
+   if(name==='Health.Damage')return damage(entity,amount);
+   if(name==='Health.Heal'){ensureStats(entity);return setHealth(entity,read('health')+amount);}
+  }
   if(name.startsWith('AI.'))return callAi(entity,{...ctx,playing:ctx.canCombat?ctx.canCombat():ctx.playing!==false},name.slice(3),args);
   if(name.startsWith('Combat.'))return callCombatScript(entity,{...ctx,playing:ctx.canCombat?ctx.canCombat():ctx.playing!==false},name.slice(7),args);
   if(name.startsWith('Animator.')){const method=name.slice(9);if(!entity.animatorGraph)throw Error('Composant Animator absent.');if(method==='Play'){if(args.length<1||args.length>2||typeof args[0]!=='string'||args.length===2&&!Number.isFinite(args[1]))throw Error('Animator.Play attend un état et une durée facultative.');if(!playAnimatorState(entity,args[0],args[1]))throw Error('État Animator absent : '+args[0]);return null;}if(method==='CrossFade'){if(args.length<1||args.length>3||typeof args[0]!=='string'||args.slice(1).some(v=>!Number.isFinite(v)))throw Error('Animator.CrossFade attend un état, une durée et un décalage facultatifs.');if(!crossFadeAnimator(entity,args[0],args[1]??.25,args[2]??0))throw Error('État Animator absent : '+args[0]);return null;}

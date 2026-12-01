@@ -15,7 +15,7 @@ export function initCinematicUi(){
  const hint=document.createElement('button');hint.type='button';hint.className='cinematic-skip-hint';hint.textContent='Espace · passer la cinématique';hint.tabIndex=-1;
  // Fade from / to black, driven by the Director's fadeIn / fadeOut.
  const fade=document.createElement('div');fade.className='cinematic-fade';
- // Blueprint messages become subtitles while a cinematic plays.
+ // Subtitle track of the Director, or Blueprint messages while a cinematic plays.
  const subtitle=document.createElement('div');subtitle.className='cinematic-subtitle';subtitle.setAttribute('aria-live','polite');
  bottom.append(hint);root.append(fade,top,subtitle,bottom);
  (document.getElementById('viewport')||document.body).append(root);
@@ -27,6 +27,9 @@ export function initCinematicUi(){
 .cinematic-overlay.is-on .cinematic-bar{height:11.5%}
 .cinematic-subtitle{position:absolute;left:8%;right:8%;bottom:calc(11.5% + 18px);text-align:center;font:600 clamp(16px,2.4vw,30px)/1.25 Inter,system-ui,sans-serif;letter-spacing:.06em;color:#f3f1ea;text-shadow:0 2px 10px #000c;opacity:0;transition:opacity .35s}
 .cinematic-overlay.is-on .cinematic-subtitle.has-text{opacity:1}
+/* A subtitle track shows its lines with or without the black bars. */
+.cinematic-subtitle.has-line{opacity:1}.cinematic-overlay:not(.is-on) .cinematic-subtitle{bottom:7%}
+.cinematic-speaker{display:block;margin-bottom:4px;font-size:.62em;letter-spacing:.14em;text-transform:uppercase;color:#f0c674}
 .cinematic-fade{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .25s linear}
 .cinematic-skip-hint{margin-right:24px;padding:8px 12px;border:0;border-radius:6px;background:none;font:12px/1.2 Inter,system-ui,sans-serif;color:#d9dde2;opacity:0;transition:opacity .3s;cursor:pointer}
 .cinematic-overlay.is-on.can-skip .cinematic-skip-hint{opacity:.8;pointer-events:auto}
@@ -34,6 +37,8 @@ export function initCinematicUi(){
 @media (pointer:coarse){.cinematic-skip-hint{font-size:14px;padding:12px 16px}}
 /* Gameplay HUD stays hidden while a cinematic plays (shown again at hand-over). */
 body.cinematic-playing :is(.game-objective-hud,.game-session-notice,#gameHint,#warlikeVehicle3dHud,.warlike-objective-hud,.company-hud,.company-world-markers){visibility:hidden}
+/* The controls reminder would sit under a subtitle line: it steps aside while one is shown. */
+body.cinematic-subtitled #gameHint{visibility:hidden}
 @media (prefers-reduced-motion:reduce){.cinematic-bar,.cinematic-fade{transition:none}}`;
  document.head.append(style);
  const skip=()=>{
@@ -48,12 +53,19 @@ body.cinematic-playing :is(.game-objective-hud,.game-session-notice,#gameHint,#w
  const padPressed=()=>{try{for(const pad of navigator.getGamepads?.()||[])if(pad&&(pad.buttons[0]?.pressed||pad.buttons[9]?.pressed))return true}catch{}return false};
  const sync=()=>{
   const on=!!(state.playing&&cinematic.active&&cinematic.letterbox);
-  root.hidden=!state.playing;root.classList.toggle('is-on',on);document.body.classList.toggle('cinematic-playing',!!(state.playing&&cinematic.active));root.classList.toggle('can-skip',on&&cinematic.skippable);
+  root.hidden=!state.playing;root.classList.toggle('is-on',on);document.body.classList.toggle('cinematic-playing',!!(state.playing&&cinematic.active));document.body.classList.toggle('cinematic-subtitled',!!(state.playing&&cinematic.subtitle));root.classList.toggle('can-skip',on&&cinematic.skippable);
   const coarse=typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches,label=coarse?'Passer ▸':'Espace · passer la cinématique';if(hint.textContent!==label)hint.textContent=label;
   const opacity=state.playing?String(Math.round(Math.max(0,Math.min(1,Number(cinematic.fade)||0))*1000)/1000):'0';if(fade.style.opacity!==opacity)fade.style.opacity=opacity;
   const pressed=padPressed();if(pressed&&!padHeld&&state.playing&&cinematic.active&&cinematic.skippable)skip();padHeld=pressed;
-  const text=on?String(sequenceRuntime.messages.at(-1)?.text||''):'';
-  if(subtitle.textContent!==text)subtitle.textContent=text;subtitle.classList.toggle('has-text',!!text);
+  // The Director's own subtitle track comes first; without one, Blueprint messages are shown as before.
+  const line=state.playing?String(cinematic.subtitle||''):'',speaker=line?String(cinematic.speaker||''):'';
+  const text=line||(on?String(sequenceRuntime.messages.at(-1)?.text||''):''),shownKey=speaker+'\n'+text;
+  if(subtitle.dataset.shown!==shownKey){
+   subtitle.dataset.shown=shownKey;subtitle.replaceChildren();
+   if(speaker){const who=document.createElement('span');who.className='cinematic-speaker';who.textContent=speaker;subtitle.append(who)}
+   subtitle.append(document.createTextNode(text));
+  }
+  subtitle.classList.toggle('has-text',!!text);subtitle.classList.toggle('has-line',!!line);
   requestAnimationFrame(sync);
  };
  requestAnimationFrame(sync);

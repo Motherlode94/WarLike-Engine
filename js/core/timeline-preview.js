@@ -7,11 +7,13 @@
 import {parseDirectorSignals,parseDirectorActivation,lookAtPose,constraintSource} from './unity-standard-components.js';
 import {parseCameraTrack,poseSplineAt,splinePathLength,splineDistanceAtTime,splineTravelTime} from './cinematics.js';
 import {registerEditorPreview,unregisterEditorPreview} from './animation-clips.js';
+import {parseSubtitleTrack,subtitleAt,parseKeyTrack,applyDirectorKeys,parseShakeTrack,formatSubtitles,formatKeys,formatShake} from './director-tracks.js';
+export {formatSubtitles,formatKeys,formatShake};
 
 const n=(value,fallback=0)=>Number.isFinite(Number(value))?Number(value):fallback;
 const round=value=>Math.round(n(value)*100)/100;
 const nameOf=(entities,id)=>String(entities.find(o=>o?.id===id)?.name||('#'+id));
-export const PREVIEW_FIELDS=Object.freeze(['x','y','elevation3d','rotation','rotationX3d','rotationZ3d','visible']);
+export const PREVIEW_FIELDS=Object.freeze(['x','y','elevation3d','rotation','rotationX3d','rotationY3d','rotationZ3d','w','h','depth3d','visible']);
 
 export const directorDuration=director=>Math.max(.01,n(director?.playableDirector?.duration,5));
 
@@ -50,17 +52,23 @@ export function directorTracks(director,entities=[]){
   signals:markers.map(m=>({time:m.time,signal:m.signal})),
   cameras:parseCameraTrack(c.cameras).map(clip),
   activation:parseDirectorActivation(c.activation).map(clip),
+  subtitles:parseSubtitleTrack(c.subtitles).map(line=>({...line,name:(line.speaker?line.speaker+' · ':'')+line.text})),
+  shake:parseShakeTrack(c.shake).map(item=>({...item,name:item.amplitude+' m'})),
+  keys:parseKeyTrack(c.keys),
+  // One lane per keyed object, in the order of their first key.
+  keyed:[...new Set(parseKeyTrack(c.keys).map(key=>key.id))].map(id=>({id,name:nameOf(entities,id),missing:!entities.some(o=>o?.id===id)})),
   splines
  };
 }
 
 // Writers: the Inspector text formats, times rounded to 1/100 s.
 export const formatSignals=list=>list.slice().sort((a,b)=>a.time-b.time).map(m=>round(m.time)+':'+String(m.signal).replace(/;/g,',').trim()).join(' ; ');
-export const formatClips=list=>list.slice().sort((a,b)=>a.start-b.start).map(c=>round(c.start)+'-'+round(Math.max(c.start,c.end))+':'+Math.trunc(n(c.id))).join(' ; ');
+// A camera clip keeps its blend time (« ~1.5 ») when it has one.
+export const formatClips=list=>list.slice().sort((a,b)=>a.start-b.start).map(c=>round(c.start)+'-'+round(Math.max(c.start,c.end))+':'+Math.trunc(n(c.id))+(Number.isFinite(c.blend)?'~'+round(Math.max(0,Math.min(5,c.blend))):'')).join(' ; ');
 
 // Edit-mode preview ---------------------------------------------------------
 export class TimelinePreview{
- constructor(){this.owner=null;this.owners=[];this.original=new Map();this.time=0;this.cameraId=0}
+ constructor(){this.owner=null;this.owners=[];this.original=new Map();this.time=0;this.cameraId=0;this.subtitle=null}
  get active(){return !!this.owner}
  save(o){if(!this.original.has(o)){this.original.set(o,Object.fromEntries(PREVIEW_FIELDS.map(f=>[f,{exists:Object.hasOwn(o,f),value:o[f]}])));this.owners.push(o)}}
  restore(){for(const [o,saved] of this.original)for(const [f,s] of Object.entries(saved)){if(s.exists)o[f]=s.value;else delete o[f]}}
@@ -76,6 +84,9 @@ export class TimelinePreview{
    const o=entities.find(e=>e.id===s.id);if(!o)continue;this.save(o);
    poseSplineAt(o,o.splineAnimate,splineDistanceAtTime(o.splineAnimate,Math.max(0,time-s.start),s.length));
   }
+  // Key track: transform and visibility of the keyed objects at this time.
+  applyDirectorKeys(entities,parseKeyTrack(c.keys),time,{before:o=>this.save(o)});
+  this.subtitle=subtitleAt(parseSubtitleTrack(c.subtitles),time);
   // Activation track: an object is shown only inside its clips.
   const activation=parseDirectorActivation(c.activation);
   for(const id of new Set(activation.map(a=>a.id))){
@@ -94,6 +105,6 @@ export class TimelinePreview{
   }
   return {time,cameraId:this.cameraId};
  }
- stop(){this.restore();this.original.clear();this.owners=[];this.owner=null;this.cameraId=0;this.time=0;unregisterEditorPreview(this)}
+ stop(){this.restore();this.original.clear();this.owners=[];this.owner=null;this.cameraId=0;this.time=0;this.subtitle=null;unregisterEditorPreview(this)}
 }
 export const timelinePreview=new TimelinePreview();

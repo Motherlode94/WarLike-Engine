@@ -3,6 +3,7 @@
 // (avertissements, Play n'est pas bloqué). Aucune donnée du projet n'est modifiée.
 import {inspectPlayableDirector,parseDirectorSignals,parseDirectorActivation} from './unity-standard-components.js';
 import {inspectSplineAnimate,parseCameraTrack} from './cinematics.js';
+import {parseKeyTrack,parseSubtitleTrack,parseShakeTrack} from './director-tracks.js';
 
 const n=(value,fallback=0)=>Number.isFinite(Number(value))?Number(value):fallback;
 const round=value=>Math.round(value*100)/100;
@@ -23,6 +24,17 @@ export function cinematicHints(owner,entities=[]){
    if(!byId.has(clip.id))out.push('Playable Director : la piste d’activation cite l’objet #'+clip.id+', qui n’existe pas.');
    else if(clip.id===owner.id)out.push('Playable Director : la piste d’activation ne peut pas masquer le Director lui-même (#'+clip.id+').');
   }
+  // Keys, subtitles and shake: the mistakes that make a track silently do nothing.
+  const keys=parseKeyTrack(d.keys);
+  for(const id of new Set(keys.map(key=>key.id))){
+   const target=byId.get(id),own=keys.filter(key=>key.id===id);
+   if(!target)out.push('Playable Director : la piste de clés cite l’objet #'+id+', qui n’existe pas. Ses clés sont ignorées.');
+   else if(own.length===1)out.push('Playable Director : « '+(target.name||'#'+id)+' » n’a qu’une clé : l’objet est posé mais ne bouge pas. Pose une deuxième clé à un autre temps.');
+   else if(target.rigidbody3d||target.rigidbody2d||target.physics2d)out.push('Playable Director : « '+(target.name||'#'+id)+' » est animé par des clés et porte un corps physique ; pendant la lecture, les clés gagnent.');
+  }
+  const lateKey=keys.find(key=>key.time>duration);if(lateKey)out.push('Playable Director : une clé de l’objet #'+lateKey.id+' est placée à '+round(lateKey.time)+' s, après la fin de la Timeline ('+round(duration)+' s). Elle ne sera jamais atteinte.');
+  const lateLine=parseSubtitleTrack(d.subtitles).find(line=>line.start>=duration);if(lateLine)out.push('Playable Director : le sous-titre « '+lateLine.text.slice(0,40)+' » commence à '+round(lateLine.start)+' s, après la fin de la Timeline ('+round(duration)+' s).');
+  if(parseShakeTrack(d.shake).length&&!parseCameraTrack(d.cameras).length&&!(entities||[]).some(o=>o?.sceneCamera3d))out.push('Playable Director : le tremblement agit sur une Camera de scène 3D ; cette scène n’en a pas.');
   const late=parseDirectorSignals(d.signals).filter(marker=>marker.time>duration);
   if(late.length)out.push('Playable Director : le signal « '+late[0].signal+' » est placé à '+round(late[0].time)+' s, après la fin de la Timeline ('+round(duration)+' s). Il ne sera jamais envoyé.');
   if(d.skippable===true&&d.letterbox!==true&&d.lockInput!==true)out.push('Playable Director : « passable » n’a d’effet que si les bandes noires ou le blocage des commandes sont cochés.');

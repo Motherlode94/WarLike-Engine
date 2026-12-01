@@ -42,6 +42,7 @@ Ce dossier contient plus de cent documents écrits au fil des versions. Cette pa
 - [math-core-v1.md](math-core-v1.md) — noyau mathématique
 - [component-vs-prefab.md](component-vs-prefab.md) — différence entre composant et prefab
 - [object-tags-groups.md](object-tags-groups.md) — tags : les groupes d'objets
+- [timeline-keys-subtitles-blends.md](timeline-keys-subtitles-blends.md) — Timeline : clés d'objets, sous-titres, fondus de caméra, tremblement
 - [gameplay-animation-p2-p3.md](gameplay-animation-p2-p3.md) — gameplay et animation modulaires
 
 ## Éditeur

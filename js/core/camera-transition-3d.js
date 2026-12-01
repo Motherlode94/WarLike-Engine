@@ -30,7 +30,8 @@ export class CameraTransition3d {
    this.from=this.last;
    this.activeId=id;this.elapsed=0;
   }
-  const duration=clamp(Number(camera?.sceneCamera3d?.transitionDuration)||0,0,5);
+  // A Timeline shot may carry its own blend time (« ~1.5 » on the camera track); it wins over the camera's setting.
+  const duration=clamp(Number(camera?._timelineShot&&camera._timelineBlend!==undefined?camera._timelineBlend:camera?.sceneCamera3d?.transitionDuration)||0,0,5);
   if(!this.from||duration===0){this.from=null;this.last=desired;return desired}
   this.elapsed+=clamp(Number(dt)||0,0,.1);
   const u=clamp(this.elapsed/duration,0,1);

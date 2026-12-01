@@ -1,4 +1,5 @@
 import {variableTypes,coerceVariable} from '../core/blueprint-graph.js';
+import {sceneTags,countTag} from '../core/object-tags.js';
 import {valueType} from '../core/blueprint-data.js';
 import {gameProject} from '../core/game-project.js';
 import {objectBlueprintVariables} from '../core/blueprint-variables.js';
@@ -25,7 +26,8 @@ export function field(parent,schema,data,onChange){
  input.onchange=()=>{const value=schema.type==='number'?Number(input.value):input.value;if(schema.type==='number'&&!Number.isFinite(value))return;data[schema.key]=value;onChange()};row.append(caption,input);parent.append(row);return input;
 }
 export function targetFields(parent,data,onChange,{defaultRole='self'}={}){
- select(parent,'Objet cible',data.targetRole||defaultRole,[{value:'self',label:'Cet objet / ID précis'},{value:'player',label:'Le joueur'}],v=>{data.targetRole=v;delete data.targetId;onChange()});
+ select(parent,'Objet cible',data.targetRole||defaultRole,[{value:'self',label:'Cet objet / ID précis'},{value:'player',label:'Le joueur'},{value:'tag',label:'Tous les objets portant un tag'}],v=>{data.targetRole=v;delete data.targetId;if(v==='tag')data.targetTag=data.targetTag||sceneTags(state.entities)[0]||'';else delete data.targetTag;onChange()});
+ if((data.targetRole||defaultRole)==='tag'){const tags=sceneTags(state.entities),current=String(data.targetTag||'');select(parent,'Tag du groupe',current,[...(tags.includes(current)?[]:[{value:current,label:current?current+' (aucun objet)':'Aucun tag dans la scène'}]),...tags.map(tag=>({value:tag,label:tag+' · '+countTag(state.entities,tag)+' objet(s)'}))],v=>{data.targetTag=v;onChange()});return}
  if((data.targetRole||defaultRole)!=='player')select(parent,'Objet de la scène',String(data.targetId||0),[{value:'0',label:'Cet objet'},...state.entities.map(o=>({value:String(o.id),label:o.name+' (#'+o.id+')'}))],v=>{data.targetId=Number(v);onChange()});
 }
 export function editConditions(parent,conditions,onChange,{parameters=[]}={}){

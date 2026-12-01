@@ -1,0 +1,35 @@
+# Tags : les groupes d'objets — 1er décembre 2026
+
+Un tag est une étiquette libre posée sur un objet (« ennemis », « ramassables », « portes »). Un objet peut en porter plusieurs. Tous les objets qui portent le même tag forment un groupe qu'un Blueprint ou un script peut tester, compter et cibler d'un coup. C'est l'équivalent des groupes de Godot.
+
+Les tags sont rangés dans le tableau `tags` que les objets ont toujours eu : aucune migration, et les scènes existantes gardent leurs tags.
+
+## Dans l'éditeur
+
+- **Inspector** : le champ *Tag* accepte plusieurs tags séparés par des virgules (`ennemis, volants`). Les tags déjà utilisés dans la scène sont proposés.
+- **Hierarchy** : le filtre trouve aussi les tags ; taper `ennemis` liste les membres du groupe.
+- Le champ *Groupe* reste le dossier de rangement dans la Hierarchy ; il ne sert pas à cibler.
+
+## Blueprint
+
+- **Cible « Tous les objets portant un tag »** sur une action : l'action s'applique à chaque membre encore en jeu, dans l'ordre de la scène (256 au plus par action). Un groupe vide ne fait rien et le Blueprint continue.
+- **Conditions** : *Groupe · au moins N objets portent le tag* et *Groupe · plus aucun objet ne porte le tag* (« victoire quand le dernier ennemi est vaincu »). Un objet désactivé ou détruit ne compte plus.
+- Les actions *Ajouter un tag* / *Retirer un tag* et les conditions *Possède un tag* / *Tag absent* existaient déjà.
+
+## WarScript
+
+| Appel | Effet |
+| --- | --- |
+| `Tags.Has("ennemis")` | cet objet porte-t-il le tag ? |
+| `Tags.Add("touché")`, `Tags.Remove("touché")` | ajoute ou retire un tag à cet objet |
+| `Tags.Count("ennemis")` | nombre de membres encore en jeu |
+| `Tags.SetActive("portes", false)` | active ou désactive tout le groupe |
+
+## Limites
+
+- JavaScript et TypeScript n'ont pas encore l'API `Tags` : leur bac à sable valide chaque commande et chaque donnée transmise, et son extension reste à faire.
+- Un build antérieur ignore la cible « tag » d'une action et l'applique à l'objet qui porte le Blueprint.
+- Une condition dont le sujet est un tag regarde le premier membre encore en jeu.
+- Un tag fait 60 caractères au plus, un objet en porte 16 au plus.
+
+Code : `js/core/object-tags.js`. Tests : `tests/object-tag-groups.test.mjs`.

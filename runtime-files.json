@@ -9025,6 +9025,7 @@
     "js/core/nature-demo-layout.js",
     "js/core/navigation-agent.js",
     "js/core/object-interaction-targeting.js",
+    "js/core/object-tags.js",
     "js/core/ocean-system.js",
     "js/core/open-world-systems.js",
     "js/core/p5-certification-scene.js",

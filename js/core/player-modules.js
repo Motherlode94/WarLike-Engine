@@ -142,6 +142,7 @@ export const playerModules=[
   "js/core/native-3d.js",
   "js/core/native-bridge-client.js",
   "js/core/navigation-agent.js",
+  "js/core/object-tags.js",
   "js/core/ocean-system.js",
   "js/core/open-world-systems.js",
   "js/core/paranormal-atmosphere.js",

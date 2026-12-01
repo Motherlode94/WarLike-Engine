@@ -194,8 +194,8 @@ chromatique (les calques s'effacent) ; choix laissé au moteur ; jeu 2D exporté
   par seconde. **Firefox ne tient pas 60 images par seconde avec l'atmosphère complète de la
   vitrine 2D** : un jeu lancé normalement y tourne à 42-47 images par seconde (10 à 14 avant la
   règle du canvas jeune), le temps le plus fréquent entre deux images étant celui de l'écran ; ce
-  qui manque n'a pas de coupable unique. Edge n'a pas été remesuré depuis cette règle. Safari : non
-  testé.
+  qui manque n'a pas de coupable unique. Edge, remesuré avec cette règle : 60 sur tous les chemins.
+  Safari : non testé.
 - L'image des calques de la page ne peut pas être relue par un script : dans un vrai navigateur
   elle se vérifie à l'œil (deux aperçus côte à côte dans la page de diagnostic) ; les captures
   automatiques ne sont faites que dans Chrome.

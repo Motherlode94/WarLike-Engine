@@ -358,5 +358,17 @@ dans Edge — mais **Edge reste à remesurer seul, onglet au premier plan**.
 Depuis, le banc d'essai refait de lui-même toute mesure prise pendant que l'onglet était masqué
 (trois fois au plus) et le dit dans sa dernière ligne.
 
-État : Edge 60 images par seconde (mesuré seul avant cette règle ; à confirmer depuis). Firefox 42 à
-47. Safari non testé.
+### Edge 158 seul, onglet au premier plan, avec la règle du canvas jeune (1912 × 914)
+
+| Mesure | Images par seconde | Script du rendu |
+| --- | --- | --- |
+| Toute l'atmosphère, moteur laissé à lui-même (calques gardés) | 60 (95 % des images sous 16,8 ms, au pire 16,9 ms) | 4 ms |
+| Scène seule | 60 | 2,7 ms |
+| Calques : tout, puis chaque partie retirée | 60 partout | 2,8 à 4,4 ms |
+| Chemin canvas, tout | 60 | 3,2 ms |
+
+Edge tient la cadence de l'écran sur tous les chemins ; la règle du canvas jeune y fait garder les
+calques, sans rien coûter.
+
+État, vitrine 2D en jeu réel sur cette machine : **Edge 60 images par seconde ; Firefox 42 à 47**
+(10 à 14 avant la règle du canvas jeune). Safari non testé.

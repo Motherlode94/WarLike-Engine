@@ -46,6 +46,8 @@ export function createScriptApi(entity,ctx,clock,component){
   'world.timeScale':['survivalWorld','timeScale',0,3600]
  };
  const gdRotation=name=>{const m=/^gd\.rotation(Degrees)?(2d|3d)(?:\.([xyz]))?$/.exec(name);if(!m)return null;const [,degrees,dimension,axis]=m;if((dimension==='3d')!==three)throw Error('Rotation GDScript incompatible avec la dimension de la scène.');return {property:'transform.rotation.'+(axis||'z'),factor:degrees?1:Math.PI/180};};
+ const cameraConfig=()=>three?(entity.sceneCamera3d||entity.cameraRig):entity.camera2d;
+ const cameraFields={zoom:[.2,5,1],orthographicSize:[.5,100000,360],fieldOfView:[1,179,60],targetId:[0,Number.MAX_SAFE_INTEGER,0]};
  const read=name=>{
   const gd=gdRotation(name);if(gd)return read(gd.property)*gd.factor;
   if(name==='gd.visible')return (ctx.entities.find(o=>o.id===entity.godotNode?.visualId&&o.parentId===entity.id&&o.godotVisual===true)||entity).visible!==false;
@@ -60,8 +62,13 @@ export function createScriptApi(entity,ctx,clock,component){
   if(name==='health')return Number(entity.stats?.health??entity.hp??100);
   if(name==='light.intensity')return Number(entity.lightIntensity??1);if(name==='light.enabled')return entity.lightEnabled!==false;
   if(name==='controller.isGrounded')return (three?entity.grounded3d:entity.grounded2d)===true;
-  if(name==='camera.mode')return String(entity.cameraRig?.mode||'thirdPerson');
-  if(name==='camera.distance'||name==='camera.height')return Number(entity.cameraRig?.[name.slice(7)]??(name==='camera.distance'?4:.75));
+  if(name==='sprite.flipX'||name==='sprite.flipY')return entity[name.slice(7)]===true;
+  if(name==='sprite.opacity')return Number(entity.spriteRenderer2d?.opacity??1);
+  if(name==='sprite.enabled')return entity.spriteRenderer2d?.enabled!==false;
+  if(name==='mesh.visible')return entity.visible!==false;
+  if(name.startsWith('camera.')&&Object.hasOwn(cameraFields,name.slice(7))){const field=name.slice(7);return Number(cameraConfig()?.[field]??cameraFields[field][2]);}
+  if(name==='camera.mode')return String(cameraConfig()?.mode||(three?'thirdPerson':'follow'));
+  if(name==='camera.distance'||name==='camera.height')return Number(cameraConfig()?.[name.slice(7)]??(name==='camera.distance'?4:.75));
   const cfg=config[name];if(cfg)return Number((cfg.length===3?entity[cfg[0]]:entity[cfg[0]]?.[cfg[1]])??0);
   throw Error('Propriété inconnue : '+name);
  };
@@ -76,7 +83,30 @@ export function createScriptApi(entity,ctx,clock,component){
   if(name==='health'){const hp=bounded(value,0,Number(entity.stats?.maxHealth??100));entity.hp=hp;if(entity.stats)entity.stats.health=hp;return}
   if(name==='light.intensity'){entity.lightIntensity=bounded(value,0,50);return}
   if(name==='light.enabled'){warScriptValue('bool',value);entity.lightEnabled=value;return}
-  if(name.startsWith('camera.')){if(!three||!entity.cameraRig)throw Error('Camera Rig 3D absent.');if(name==='camera.mode'){if(!['firstPerson','thirdPerson'].includes(value))throw Error('Mode caméra invalide.');entity.cameraRig.mode=value;return}if(name==='camera.distance'||name==='camera.height'){entity.cameraRig[name.slice(7)]=bounded(value,name==='camera.height'?-10:.1,100);return}}
+  if(name.startsWith('sprite.')){
+   if(three||!entity.spriteRenderer2d)throw Error('Sprite Renderer 2D absent.');
+   const field=name.slice(7);
+   if(field==='opacity'){entity.spriteRenderer2d.opacity=bounded(value,0,1);return;}
+   warScriptValue('bool',value);
+   if(field==='enabled')entity.spriteRenderer2d.enabled=value;
+   else if(field==='flipX'||field==='flipY')entity[field]=value;
+   else throw Error('Propriété Sprite Renderer inconnue.');
+   return;
+  }
+  if(name==='mesh.visible'){if(!three)throw Error('Mesh Renderer 3D requis.');warScriptValue('bool',value);entity.visible=value;return;}
+  if(name.startsWith('camera.')){
+   const camera=cameraConfig(),field=name.slice(7);if(!camera)throw Error('Composant caméra absent.');
+   if(field==='mode'){if(!(three?['firstPerson','thirdPerson',...(entity.sceneCamera3d?['fixed','follow']:[])]:['fixed','follow']).includes(value))throw Error('Mode caméra invalide.');camera.mode=value;return;}
+   if(field==='distance'||field==='height'){if(!three)throw Error('Propriété caméra 3D requise.');camera[field]=bounded(value,field==='height'?-10:.1,100);return;}
+   if(Object.hasOwn(cameraFields,field)){
+    if(three&&field==='zoom'||!three&&field==='fieldOfView')throw Error('Propriété caméra incompatible avec la dimension.');
+    if(field==='targetId'){if(!Number.isSafeInteger(value)||value<0||value!==0&&!ctx.entities.some(o=>o!==entity&&o.id===value))throw Error('Cible caméra absente.');camera.targetId=value;return;}
+    camera[field]=bounded(value,...cameraFields[field].slice(0,2));
+    if(!three&&field==='zoom')camera.sizeMode='legacyZoom';
+    if(!three&&field==='orthographicSize')camera.sizeMode='orthographic';
+    return;
+   }
+  }
   if(name==='controller.isGrounded')throw Error('État du sol en lecture seule.');
   if(three&&name==='controller.jumpSpeed'||!three&&['controller.jumpForce','controller.gravity'].includes(name))throw Error('Propriété incompatible avec la dimension.');
   const cfg=config[name];if(cfg){if(cfg.length===3)entity[cfg[0]]=bounded(value,cfg[1],cfg[2]);else{if(!entity[cfg[0]])throw Error('Composant absent : '+cfg[0]);entity[cfg[0]][cfg[1]]=bounded(value,cfg[2],cfg[3])}return}

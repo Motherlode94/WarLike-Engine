@@ -130,6 +130,7 @@ export const playerModules=[
   "js/core/instancing-3d.js",
   "js/core/interaction-range.js",
   "js/core/lan-play.js",
+  "js/core/lan-snapshot.js",
   "js/core/lan-state.js",
   "js/core/lan-survivors.js",
   "js/core/life-simulation.js",

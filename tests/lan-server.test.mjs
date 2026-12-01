@@ -14,6 +14,19 @@ const snapshot={mode:'3d',entities:[{id:1,type:'mesh3d',x:0,y:0,w:32,h:96,depth3
 test('LAN serves the engine and declares its protocol without leaking the owner key',async()=>{
  const info=await (await fetch(base+'/lan/info')).json();assert.equal(info.protocol,1);assert.equal(info.maxPlayers,4);assert.equal(JSON.stringify(info).includes('LAN-TEST-OWNER'),false);assert.equal((await fetch(base+'/')).status,200);assert.equal((await fetch(base+'/src/math/clamp.js')).status,200);assert.equal((await fetch(base+'/.git/config')).status,403);assert.equal((await fetch(base+'/.git/config',{method:'HEAD'})).status,403);
 });
+// The server is the only way to play in LAN: if it refuses one file of the game, the game does not start.
+// (It refused script-editor/core.js, design-system/ and game.json: neither the engine nor an exported game loaded.)
+test('LAN hands out every part of the game: each top-level entry of the runtime manifest, and game.json',async()=>{
+ const {readFileSync}=await import('node:fs'),manifest=JSON.parse(readFileSync(new URL('../runtime-files.json',import.meta.url),'utf8')),first=new Map();
+ for(const file of manifest.files){const top=file.includes('/')?file.split('/')[0]:file;if(!first.has(top))first.set(top,file)}
+ assert.ok(first.size>=10,'the manifest lists the folders of the game: '+[...first.keys()]);
+ for(const [top,file] of first){const response=await fetch(base+'/'+file);assert.equal(response.status,200,top+' → /'+file);await response.arrayBuffer()}
+ // What the game imports across folders, and the data file of an exported game (absent from the engine folder: not found, never refused).
+ for(const file of ['script-editor/core.js','design-system/warlike-foundation.css','js/runtime/bootstrap.js','favicon.png','play.html'])assert.equal((await fetch(base+'/'+file)).status,200,file);
+ assert.equal((await fetch(base+'/game.json')).status,404,'game.json is a file the server serves');
+ // The rest of the folder stays private.
+ for(const file of ['package.json','AGENTS.md','tests/lan-server.test.mjs','scripts/build-runtime-manifest.mjs','csharp/README.md','node_modules/playwright/package.json','tools/other.html','.github/workflows/engine-integrity.yml','python/__init__.py'])assert.equal((await fetch(base+'/'+file)).status,403,file);
+});
 test('hosting requires the owner key and joining waits for an authoritative world',async()=>{
  assert.equal((await post('create',{key:'wrong'})).status,403);const created=await post('create',{key:'LAN-TEST-OWNER',name:'Hôte'});assert.equal(created.status,200);host=created.data;code=host.code;assert.equal(code.length,8);assert.equal((await post('join',{code,name:'Invité'})).status,400);assert.equal((await post('snapshot',{token:host.token,snapshot})).status,200);const joined=await post('join',{code,name:'Invité'});assert.equal(joined.status,200);guest=joined.data;assert.equal(guest.mode,'3d');assert.equal(guest.host,false);assert.notEqual(guest.token,host.token);
 });

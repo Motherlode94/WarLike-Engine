@@ -65,6 +65,7 @@ Le site Cloudflare propose les commandes et les instructions. Pour la session LA
 | U | Dépenser ses points dans la spécialité RPG configurée |
 | F | Attaque de proximité de l’invité |
 | Échap chez l’hôte | Pause de toute la partie ; les invités cessent de se déplacer |
+| Échap chez un invité | Ouvre son propre menu, sans mettre l’hôte en pause : **Retour au jeu** ou **Quitter le salon** |
 | Quitter le salon | Retrait du personnage invité et restauration de la scène d’édition précédente |
 
 Les ennemis peuvent cibler l’un ou l’autre joueur. La progression, les installations et les effets sont partagés par les états publiés par l’hôte. Les invités n’envoient pas de position ou de monde arbitraires. Les mouvements sont interpolés côté invité ; il n’y a pas encore de prédiction ni de rollback.
@@ -76,6 +77,27 @@ Les ennemis peuvent cibler l’un ou l’autre joueur. La progression, les insta
 - L’hôte gère sauvegardes, chargements, changements de scène et escouades RTS. Un changement de scène recrée les personnages invités. Les véhicules, dialogues à choix, menus d’inventaire RPG complexes et commandes RTS par invité ne disposent pas encore de protocole coop dédié.
 - Garder le navigateur hôte actif et visible : sa simulation dépend de ses frames. Le serveur Python n’est pas un serveur de physique autonome. Si l’hôte quitte, le salon ferme ; une session silencieuse expire après 15 secondes, et une commande de déplacement non rafraîchie est neutralisée après 0,5 seconde.
 - Cette première coop vise le réseau local privé. Elle ne comprend ni matchmaking Internet, migration de l’hôte, serveur dédié, chiffrement de transport propre, ni écran partagé sur un seul clavier.
+
+### Vérifié dans un navigateur (1er décembre 2026)
+
+`npm run test:lan:browser` (Chrome, rendu logiciel, Python 3) construit un jeu à deux scènes, lance **son** serveur depuis le dossier du jeu, et fait jouer un hôte et un invité par la fenêtre « Coop locale » du jeu, en 2D puis en 3D :
+
+- le jeu démarre depuis son serveur LAN, qui ne refuse aucun fichier demandé ;
+- mauvaise clé refusée ; bonne clé : salon ouvert, code affiché ; l'invité rejoint avec le code ;
+- l'invité affiche la scène de l'hôte objet pour objet (Tilemap comprise en 2D) et a son propre personnage ; on ne lui demande rien sur les scripts ;
+- le script JavaScript d'un objet de l'hôte est vu par l'invité (sa variable monte) ;
+- l'invité avance (D en 2D, Z/W en 3D) : son personnage bouge chez l'hôte puis sur son écran, celui de l'hôte ne bouge pas ;
+- l'hôte change de scène, puis revient : les deux suivent, avec les mêmes objets et les mêmes ID ;
+- Échap chez l'invité ouvre son menu sans mettre l'hôte en pause ; « Quitter le salon » retire son personnage chez l'hôte ; l'hôte revient au menu : le salon est fermé ;
+- l'éditeur lui-même démarre depuis le serveur LAN du dossier du moteur, et **Game › Multijoueur local** y ouvre puis ferme un salon.
+
+Trois défauts trouvés par ce passage et corrigés :
+
+1. **La coop LAN ne démarrait plus du tout.** Le serveur refusait `script-editor/core.js` (importé par le moteur), le dossier `design-system/` et `game.json` : ni l'éditeur ni un jeu exporté ne se chargeaient depuis lui. Sa liste de fichiers servis couvre maintenant tout ce que liste `runtime-files.json`, et un test le vérifie entrée par entrée.
+2. **Une scène contenant un Tilemap n'arrivait jamais chez l'invité**, qui restait sur « En attente de la scène de l'hôte » sans explication. L'invité accepte tous les types d'objets d'une scène, et quand il refuse un monde il dit pourquoi.
+3. **Un invité ne pouvait pas quitter le salon de lui-même** tant que l'hôte ne mettait pas en pause. Échap lui ouvre son propre menu.
+
+Limites constatées : un état de partie fait 1 Mo au plus par envoi, donc un Tilemap avec un gros atlas PNG ne passe pas (l'hôte voit « Message vide ou trop volumineux ») ; 4096 cellules peintes au plus par couche de Tilemap. Non vérifié : deux PC réels sur un vrai réseau (l'essai fait tourner hôte et invité sur la même machine), plus de deux joueurs, Firefox, Safari et Edge.
 
 Pour changer de port : `python3 python/warlike.py multiplayer --port 9000`. Pour tester uniquement sur le PC hôte : ajouter `--host 127.0.0.1`.
 

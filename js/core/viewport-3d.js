@@ -744,7 +744,9 @@ export function init3d(canvas,host,buttons){
  // Line / Trail Renderer ribbons and Lens Flares (Unity Effects).
  const effectRenderer=createEffectRenderer3d(gl);
  const cameraTransition=new CameraTransition3d();
- let transitionPose=null;
+ // frameShake: the Timeline shake of this image, the same for every reading of the camera during the image.
+ // drawnPose: the camera that drew the previous image of this game (null outside Play and on its first image).
+ let transitionPose=null,frameShake=null,drawnPose=null;
  const currentSceneCameraPose=()=>transitionPose||sceneCameraView(activeSceneCamera(state.entities),state.entities,{yaw:view3d.yaw,pitch:view3d.pitch});
  const grabSession=createGrabSession3d();
  const rtsFog=createFog(12800,12800,64);let rtsFogClock=1;
@@ -804,7 +806,10 @@ export function init3d(canvas,host,buttons){
  let rtsCam=null,rtsCameraStarted=null;const rtsPointer={x:0,y:0,inside:false};
  const rtsBounds=()=>rtsWorldBounds(state.entities,state.entities.find(o=>o.enabled!==false&&o.rtsMinimap&&o.rtsMinimap.enabled!==false)?.rtsMinimap||{});
  const rtsAllocate={allocateId(){state.nextId=Math.max(state.nextId,...state.entities.map(o=>o.id+1));return state.nextId++}};
- const camera=()=>{
+ // The camera of the image. The Timeline shake track wobbles whichever camera draws it: a Scene Camera
+ // (already shaken in transitionPose) or the default game camera, first person and vehicles included.
+ const camera=()=>{const pose=gameCamera();return frameShake&&pose?.eye&&pose!==transitionPose?shakeCameraPose3d(pose,frameShake.amplitude,frameShake.seconds):pose};
+ function gameCamera(){
   if(state.playing){
    const vehicle=currentVehicle3d(state.entities);
    if(vehicle?.aircraftPhysics?.enabled){
@@ -826,7 +831,7 @@ export function init3d(canvas,host,buttons){
   const forward=V.norm([-Math.sin(view3d.yaw)*Math.cos(view3d.pitch),-Math.sin(view3d.pitch),-Math.cos(view3d.yaw)*Math.cos(view3d.pitch)]);
   const right=V.norm(V.cross(forward,[0,1,0])),up=V.norm(V.cross(right,forward));
   return {eye,forward,right,up,...(p._fpsFov&&p._fpsFov!==1?{fieldOfView:60*p._fpsFov}:{})};
- };
+ }
  let fpsAiming=false,fpsFiring=false,fpsWheelAt=0;
  // Mouse wheel in first person: next / previous weapon of the arsenal (one step per notch).
  const fpsWheel=e=>{
@@ -1265,10 +1270,12 @@ document.addEventListener('warlike:company-focus',event=>{if(!state.playing||!co
   if(state.playing&&workspace.mode==='3d'){
    const selectedCamera=activeSceneCamera(state.entities);
    const desired=sceneCameraView(selectedCamera,state.entities,{yaw:view3d.yaw,pitch:view3d.pitch});
-   transitionPose=cameraTransition.update(selectedCamera,desired,dt);
-   // Timeline shake track: a bounded wobble of the eye, skipped when the player asks for reduced motion.
-   if(transitionPose&&cinematic.shake>0&&!(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion:reduce)').matches))transitionPose=shakeCameraPose3d(transitionPose,cinematic.shake,performance.now()/1000);
-  }else{cameraTransition.reset();transitionPose=null}
+   transitionPose=cameraTransition.update(selectedCamera,desired,dt,{previous:drawnPose});
+   // Timeline shake track: a bounded wobble of the eye, skipped when the player asks for reduced motion
+   // and while the game is paused. Without a Scene Camera it is applied to the default camera, in camera().
+   frameShake=cinematic.shake>0&&gameIsRunning()&&!(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion:reduce)').matches)?{amplitude:cinematic.shake,seconds:performance.now()/1000}:null;
+   if(transitionPose&&frameShake)transitionPose=shakeCameraPose3d(transitionPose,frameShake.amplitude,frameShake.seconds);
+  }else{cameraTransition.reset();transitionPose=null;frameShake=null;drawnPose=null}
   if(!view3d.enabled){updateGizmos();finishProfile();return}
   const endRenderProfile=profileStart('render3d'),endGpuProfile=gpuProfiler.begin();updateGenreHud(state);updateBattlefieldHud(state);{const fp=state.playing?playableActor(state.entities):null;updateFpsHud(fp,{active:fpsArmed(fp)&&isFps()&&healthOf(fp)>0,globals:sequenceRuntime.globals});}updateGizmos();renderSceneCameraMarkers();
   const activeAircraft=state.playing?currentVehicle3d(state.entities):null;
@@ -1325,7 +1332,7 @@ document.addEventListener('warlike:company-focus',event=>{if(!state.playing||!co
   if(atmosphere.sky&&(liveOutput?.clearFlags||'skybox')==='skybox'&&viewCamera.projection!=='orthographic')skyPass?.draw(atmosphere.sky,viewCamera,mainRect.width/Math.max(1,mainRect.height),{color:sceneFog.color,amount:skyHaze,top:sceneFog.falloff>0?.9:.25});
   if(!liveOutput||isFullViewport3d(liveOutput.rect))gl.disable(gl.SCISSOR_TEST);
   if(state.playing&&!activeSceneCamera(state.entities)&&!isFps()&&!companyController(state.entities)){const actor=currentVehicle3d(state.entities)||playableActor(state.entities),rig=cameraRigFor(actor,!!currentVehicle3d(state.entities)),desired=sceneCamera3d(view3d.target,view3d.yaw,view3d.pitch,view3d.radius);boomDistance=rig.collision?resolveCameraBoom(view3d.target,desired.eye,state.entities.filter(o=>o!==actor&&solidBody3d(o)).map(cameraObstacleForEntity),{previousDistance:boomDistance,dt:cameraFrame}).distance:view3d.radius}
-  gl.useProgram(program);gl.uniform1i(u.shadowPass,0);gl.uniform1i(u.shadowEnabled,0);let cam=camera();view3d.lastCamera=cam;view3d.lastViewport={width:w,height:h};updateBattlefieldHud(state,{camera:cam,width:w,height:h,project:project3d});updateCompanyMarkers({camera:cam,width:w,height:h,project:project3d});
+  gl.useProgram(program);gl.uniform1i(u.shadowPass,0);gl.uniform1i(u.shadowEnabled,0);let cam=camera();view3d.lastCamera=cam;drawnPose=state.playing?cam:null;view3d.lastViewport={width:w,height:h};updateBattlefieldHud(state,{camera:cam,width:w,height:h,project:project3d});updateCompanyMarkers({camera:cam,width:w,height:h,project:project3d});
   gl.uniform3fv(u.flashPos,cam.eye);gl.uniform3fv(u.flashDir,cam.forward);
   gl.uniform1f(u.flashPower,state.playing&&horror.enabled&&horror.flashlight&&horror.battery>0?3.1:0);
   gl.uniform3fv(u.eye,cam.eye);gl.uniform3fv(u.forward,cam.forward);gl.uniform3fv(u.right,cam.right);gl.uniform3fv(u.up,cam.up);gl.uniform1f(u.aspect,mainRect.width/Math.max(1,mainRect.height));

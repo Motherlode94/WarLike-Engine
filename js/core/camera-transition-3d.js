@@ -23,11 +23,14 @@ export const blendCameraPose3d=(from,to,ratio)=>{
 export class CameraTransition3d {
  constructor(){this.reset()}
  reset(){this.activeId=null;this.from=null;this.elapsed=0;this.last=null}
- update(camera,desired,dt){
+ // previous: the view drawn until now when no Scene Camera was driving it (the default game camera).
+ update(camera,desired,dt,{previous=null}={}){
   if(!desired){this.reset();return null}
   const id=camera?String(camera.id)+':'+String(camera.sceneCamera3d?.mode||'fixed'):null;
   if(this.activeId!==id){
-   this.from=this.last;
+   // A Timeline shot written with its own blend time (« ~1.5 ») glides from the view the player was
+   // looking at, whatever drew it. A camera's own « transition » setting still plays between Scene Cameras only.
+   this.from=this.last||(camera?._timelineShot&&camera._timelineBlend>0&&previous?.eye&&previous.forward?previous:null);
    this.activeId=id;this.elapsed=0;
   }
   // A Timeline shot may carry its own blend time (« ~1.5 » on the camera track); it wins over the camera's setting.

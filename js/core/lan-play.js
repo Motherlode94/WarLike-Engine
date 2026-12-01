@@ -7,6 +7,7 @@ import {resolveGameGenre,genreForMode} from './game-genres.js';
 import {sequenceRuntime,queueSequenceInteraction,chooseSequenceDialogue} from './logic-sequences.js';
 import {survivalAction} from './survival-runtime.js';
 import {lanState,isLanGuest,lanCommands} from './lan-state.js';
+import {lanEntitiesRefusal} from './lan-snapshot.js';
 import {state,notify,replaceEntities,keepEntities} from './state.js';
 import {workspace,switchWorkspace} from './workspaces.js';
 import {gameSession,gameIsRunning} from './game-session.js';
@@ -23,7 +24,8 @@ import {fxRuntime} from './fx-runtime.js';
 import {cameraRigFor} from './play-camera.js';
 import {lighting} from './lighting.js';
 const networkFields=['_netPeerId','_netRemote','_sequenceDestroyed','_hiddenInVehicle','_hiddenInHouse','_modeEliminated','_animatorAction','_animatorForced'];
-const peers=new Map();let beforeMode=null;let token=null,stream=null,busy=false,sequence=0,timer=null,previous=0,snapshot=null,received=0,generation=0;
+// refused: why the last world sent by the host could not be shown ('' when it could).
+const peers=new Map();let beforeMode=null;let token=null,stream=null,busy=false,sequence=0,timer=null,previous=0,snapshot=null,received=0,generation=0,refused='';
 const changed=()=>globalThis.document?.dispatchEvent(new Event('warlike:lan'));
 export const localLanServer=async()=>{try{const r=await fetch('/lan/info',{cache:'no-store'});return r.ok&&(await r.json()).protocol===1}catch{return false}};
 async function request(action,data={}){const response=await fetch('/lan/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,token})});const value=await response.json();if(!response.ok){const error=Error(value.error||'Serveur local indisponible.');error.status=response.status;throw error}return value}
@@ -44,8 +46,9 @@ export function makeLanSnapshot(entities=state.entities){
  return {mode:workspace.mode,genre:gameProject.genre,globals:sequenceRuntime.globals,messages:sequenceRuntime.messages.slice(-3),entities:copy,lighting:{hour:lighting.hour,dayNight:lighting.dayNight,speed:lighting.speed},sceneId:gameSession.currentSceneId,phase:gameSession.phase,dialogue:gameSession.dialogue,objectives:gameSession.objectives,timers:gameSession.timers,elapsed:gameSession.elapsed,notice:gameSession.notice,bolts:heroRuntime.bolts.slice(-96),fx:{particles:fxRuntime.particles.slice(-220),rings:fxRuntime.rings.slice(-24),clock:fxRuntime.clock}};
 }
 function receiveWorld(data){
- const incoming=data.snapshot;if(!incoming||!Array.isArray(incoming.entities)||incoming.entities.length>256||data.sequence<=received)return;
- if(!incoming.entities.every(o=>o&&Number.isSafeInteger(o.id)&&['object','player','character','prefab','mesh3d'].includes(o.type)&&[o.x,o.y,o.w,o.h].every(Number.isFinite)))return;
+ const incoming=data.snapshot;if(!incoming||data.sequence<=received)return;
+ // A world that cannot be shown is said so to the guest, instead of waiting for ever without a word.
+ refused=lanEntitiesRefusal(incoming.entities);if(refused){lanState.status='Scène de l’hôte refusée : '+refused;changed();return}
  lanState.genre=genreForMode(resolveGameGenre(incoming.genre,incoming.entities),incoming.mode);lanState.variables=incoming.globals&&typeof incoming.globals==='object'&&!Array.isArray(incoming.globals)?incoming.globals:{};
  sequenceRuntime.messages=Array.isArray(incoming.messages)?incoming.messages.slice(-3).filter(m=>m&&typeof m.text==='string'&&Number.isFinite(m.ttl)).map(m=>({text:m.text.slice(0,160),ttl:Math.max(0,Math.min(5,m.ttl))})):[];
  received=data.sequence;lanState.lastSnapshot=performance.now();snapshot=incoming;
@@ -84,23 +87,23 @@ async function pump(){
    if(actor._netPeerId!==lanState.peerId||lanState.players.some(p=>!state.entities.some(o=>o._netPeerId===p.id))){actor._netPeerId=lanState.peerId;lanState.actorId=actor.id;roster(lanState.players)}
    await request('snapshot',{snapshot:makeLanSnapshot()});
   }
-  else{const blocked=gameplayInputBlocked()||!gameIsRunning(),pressed=[...state.keyPresses],actions=lanCommands.slice(0,4);state.keyPresses.clear();await request('input',{sequence:++sequence,keys:blocked?[]:[...state.keys],pressed:blocked?[]:pressed,actions:blocked?actions.filter(a=>a?.type==='dialogue'&&gameIsRunning()):actions,yaw:view3d.yaw});lanCommands.splice(0,actions.length)}
-  if(current!==generation)return;lanState.ping=Math.round(performance.now()-start);lanState.status=(snapshot||lanState.role==='host'?'Connecté':'En attente de la scène de l’hôte')+' · '+lanState.players.length+'/4 joueurs';changed();
+  else{const blocked=gameplayInputBlocked()||!gameIsRunning()||lanState.menuOpen,pressed=[...state.keyPresses],actions=lanCommands.slice(0,4);state.keyPresses.clear();await request('input',{sequence:++sequence,keys:blocked?[]:[...state.keys],pressed:blocked?[]:pressed,actions:blocked?actions.filter(a=>a?.type==='dialogue'&&gameIsRunning()):actions,yaw:view3d.yaw});lanCommands.splice(0,actions.length)}
+  if(current!==generation)return;lanState.ping=Math.round(performance.now()-start);lanState.status=(snapshot||lanState.role==='host'?'Connecté':refused?'Scène de l’hôte refusée : '+refused:'En attente de la scène de l’hôte')+' · '+lanState.players.length+'/4 joueurs';changed();
  }catch(error){if(current===generation){if(error.status===403)await disconnectLan(error.message);else{lanState.status=error.message;changed()}}}finally{busy=false}
 }
 export async function connectLan({host=false,key='',code='',name='Joueur'}={}){
  if(lanState.connected)throw Error('Quitter le salon actuel avant de se reconnecter.');if(!await localLanServer())throw Error('Ouvre le moteur servi par votre serveur local pour jouer en réseau.');
  if(state.playing)throw Error('Arrête Play avant de créer ou rejoindre un salon.');
  if(host&&(!playableActor(state.entities)||state.entities.length>253))throw Error('Prévoir un personnage jouable et au plus 253 objets pour accueillir trois invités.');
- const result=await request(host?'create':'join',host?{key,name}:{code,name});token=result.token;generation++;received=0;snapshot=null;sequence=0;peers.clear();
- Object.assign(lanState,{role:host?'host':'guest',peerId:result.peerId,code:result.code,connected:true,players:result.players,status:'Connexion…'});
+ const result=await request(host?'create':'join',host?{key,name}:{code,name});token=result.token;generation++;received=0;snapshot=null;refused='';sequence=0;peers.clear();
+ Object.assign(lanState,{role:host?'host':'guest',peerId:result.peerId,code:result.code,connected:true,players:result.players,status:'Connexion…',menuOpen:false});
  try{beforeMode=workspace.mode;if(!host&&result.mode&&result.mode!==workspace.mode){switchWorkspace(result.mode);document.dispatchEvent(new Event('warlike:project'))}togglePlay();const p=playableActor(state.entities);if(p){p._netPeerId=result.peerId;p.team??=1;lanState.actorId=p.id}motion.cameraFollow=true;
   stream=new EventSource('/lan/events?token='+encodeURIComponent(token));stream.onmessage=event=>{try{const data=JSON.parse(event.data);if(data.type==='roster')roster(data.players);if(data.type==='input'&&host){const prior=peers.get(data.peerId);peers.set(data.peerId,{...data,pressed:[...new Set([...(prior?.pressed||[]),...data.pressed])],actions:[...(prior?.actions||[]),...(data.actions||[])].slice(0,8),at:performance.now()})}if(data.type==='snapshot'&&!host)receiveWorld(data);if(data.type==='closed'){disconnectLan(data.reason).catch(()=>{})}}catch(error){lanState.status='Message réseau invalide : '+error.message;changed()}};
   stream.onerror=()=>{lanState.status='Connexion interrompue · reconnexion…';changed()};roster(result.players);timer=setInterval(pump,50);await pump();changed();return result;
  }catch(error){await disconnectLan();throw error}
 }
 export async function disconnectLan(reason='Hors connexion'){
- generation++;clearInterval(timer);timer=null;stream?.close();stream=null;const old=token;token=null;const wasConnected=lanState.connected;Object.assign(lanState,{connected:false,role:null,peerId:null,actorId:null,genre:null,variables:null,code:'',players:[],status:reason});peers.clear();lanCommands.length=0;snapshot=null;busy=false;
+ generation++;clearInterval(timer);timer=null;stream?.close();stream=null;const old=token;token=null;const wasConnected=lanState.connected;Object.assign(lanState,{connected:false,role:null,peerId:null,actorId:null,genre:null,variables:null,code:'',players:[],status:reason,menuOpen:false});peers.clear();lanCommands.length=0;snapshot=null;busy=false;
  if(old)try{await fetch('/lan/leave',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:old}),keepalive:true})}catch{}
  if(wasConnected&&state.playing)togglePlay();if(beforeMode&&beforeMode!==workspace.mode)switchWorkspace(beforeMode);beforeMode=null;changed();
 }

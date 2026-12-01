@@ -19,13 +19,24 @@ from urllib.parse import parse_qs, unquote, urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 ACTIONS = {'craft:axe', 'craft:pickaxe', 'repair:axe', 'repair:pickaxe', 'revive', 'gather', 'drink', 'eat', 'rest', 'refuel', 'craft:campfire', 'craft:shelter', 'craft:bandage', 'craft:meal'}
 KEYS = set('wasdzqexuf123456 ') | {'shift', 'control', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'}
+# What the server hands out: the files of the engine or of an exported game, nothing else of the folder
+# (no hidden file, no source control, no test, no tool). Every top-level entry of runtime-files.json must be
+# covered here, as must game.json, the data of an exported game: tests/lan-server.test.mjs checks it.
+PUBLIC_FILES = frozenset((
+    '/', '/index.html', '/game.json', '/runtime-files.json', '/favicon.png', '/warlike-update-status.css', '/LIRE-MOI.txt',
+    '/play.html', '/play-bench.js', '/diagnostic.html', '/diagnostic.js', '/extensions.html', '/library-bundle.html',
+    '/library-import.html', '/liens-de-vie.html', '/tools/webgpu-preview.html',
+    '/python/lan_server.py', '/python/warlike.py', '/start-warlike-multi.cmd'))
+PUBLIC_FOLDERS = ('/js/', '/css/', '/src/', '/assets/', '/vendor/', '/native/dist/', '/examples/', '/docs/',
+                  '/design-system/', '/script-editor/', '/asset-store/')
 
 
 def clean(value, depth=0):
     if depth > 20:
         raise ValueError('Données trop imbriquées.')
     if isinstance(value, dict):
-        if len(value) > 1024:
+        # 4096 like a list: the painted cells of a Tilemap are one object, a key per cell.
+        if len(value) > 4096:
             raise ValueError('Objet trop volumineux.')
         return {str(k): clean(v, depth + 1) for k, v in value.items() if k not in ('__proto__', 'constructor', 'prototype')}
     if isinstance(value, list):
@@ -261,7 +272,7 @@ class LanHandler(http.server.SimpleHTTPRequestHandler):
 
     def static_allowed(self, path):
         decoded = unquote(path)
-        allowed = decoded in ('/', '/index.html', '/runtime-files.json', '/python/lan_server.py', '/python/warlike.py', '/start-warlike-multi.cmd') or decoded.startswith(('/js/', '/css/', '/src/', '/assets/', '/vendor/', '/native/dist/', '/examples/community/', '/docs/'))
+        allowed = decoded in PUBLIC_FILES or decoded.startswith(PUBLIC_FOLDERS)
         resolved = (ROOT / decoded.lstrip('/')).resolve()
         return allowed and not any(part.startswith('.') for part in Path(decoded).parts) and resolved.is_relative_to(ROOT) and not (resolved.is_dir() and decoded != '/')
 

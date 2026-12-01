@@ -36,11 +36,13 @@ export function initGameFlowUi(){
   }else lastDialogueId=null;
   if(gameSession.notice&&active)root.append(element('div','game-session-notice',gameSession.notice));
   // Unity: the editor Pause button freezes the frame without opening the game's own pause menu.
-  if(!active||gameSession.phase!=='playing'&&!(gameSession.phase==='paused'&&gameSession.editorPause)){
+  // A guest opens its own menu with Escape: the game goes on at the host's, the guest may leave the room.
+  const ownMenu=active&&isLanGuest()&&lanState.menuOpen&&gameSession.phase==='playing';
+  if(!active||ownMenu||gameSession.phase!=='playing'&&!(gameSession.phase==='paused'&&gameSession.editorPause)){
    const veil=element('div','game-menu-veil'),menu=element('section','game-menu-card');menu.setAttribute('role','dialog');menu.setAttribute('aria-label','Menu de la partie');
-   const phase=!active?'menu':gameSession.phase;menu.append(element('span','bp-eyebrow',phase==='menu'?'WARLIKE GAME':phase==='paused'?'PRENDS UNE PAUSE':'FIN DE LA PARTIE'),element('h1','',phase==='menu'?gameProject.title:phase==='paused'?'Partie en pause':phase==='won'?'Mission accomplie':'Partie terminée'));
-   menu.append(element('p','',phase==='menu'?'Ton aventure commence ici.':gameSession.notice||'Ton aventure t’attend.'));
-   if(isLanGuest()){menu.append(element('p','','La pause et la fin de partie sont gérées par l’hôte.'));action(menu,'Quitter le salon',()=>document.dispatchEvent(new Event('warlike:lan-leave')),'bp-primary')}
+   const phase=!active?'menu':gameSession.phase;menu.append(element('span','bp-eyebrow',ownMenu?'COOP LOCALE':phase==='menu'?'WARLIKE GAME':phase==='paused'?'PRENDS UNE PAUSE':'FIN DE LA PARTIE'),element('h1','',ownMenu?'Salon '+lanState.code:phase==='menu'?gameProject.title:phase==='paused'?'Partie en pause':phase==='won'?'Mission accomplie':'Partie terminée'));
+   menu.append(element('p','',ownMenu?'La partie continue chez l’hôte pendant que ce menu est ouvert.':phase==='menu'?'Ton aventure commence ici.':gameSession.notice||'Ton aventure t’attend.'));
+   if(isLanGuest()){if(ownMenu)action(menu,'Retour au jeu',()=>{lanState.menuOpen=false},'bp-primary');else menu.append(element('p','','La pause et la fin de partie sont gérées par l’hôte.'));action(menu,'Quitter le salon',()=>document.dispatchEvent(new Event('warlike:lan-leave')),ownMenu?'bp-secondary':'bp-primary')}
    else if(phase==='paused'){action(menu,'Reprendre la partie',()=>setGamePhase('playing'),'bp-primary');action(menu,'Sauvegarder',()=>saveGameSlot(context(),isLife?'life':'quick'),'bp-secondary')}
    else action(menu,phase==='menu'?'Jouer':'Recommencer',start,'bp-primary');
    if(active&&!isLanGuest()&&['paused','lost'].includes(phase)&&gameSession.checkpoint)action(menu,'Reprendre au checkpoint',()=>{queueCheckpointRestore();state.keys.clear();state.keyPresses?.clear();setGamePhase('playing')},'bp-secondary');
@@ -62,10 +64,12 @@ export function initGameFlowUi(){
   if(event.target?.closest?.('#blueprintDialog')||blueprintDebugger.paused)return;
   if(event.repeat||!state.playing||['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))return;
   if(['F5','F9'].includes(event.key)){event.preventDefault();if(!isLanGuest()&&state.entities.some(o=>o.survivalWorld?.enabled||o.adventure||o.lifeSim?.enabled)){try{const slot=state.entities.some(o=>o.lifeSim?.enabled)?'life':'quick';if(event.key==='F5')saveGameSlot(context(),slot);else{queueLoadGame(context(),slot);setGamePhase('playing')}}catch(error){gameSession.notice=error.message}signature=''}return}
+  // A guest cannot pause the host's game; Escape opens its own menu, from which it can leave the room.
+  if(event.key==='Escape'&&isLanGuest()&&gameSession.phase==='playing'&&!gameSession.dialogue){event.preventDefault();document.exitPointerLock?.();lanState.menuOpen=!lanState.menuOpen;state.keys.clear();state.keyPresses?.clear();signature='';return}
   if(event.key==='Escape'&&!isLanGuest()&&['playing','paused'].includes(gameSession.phase)){event.preventDefault();document.exitPointerLock?.();setGamePhase(gameSession.phase==='paused'?'playing':'paused');state.keys.clear();signature=''}
  });
  const frame=now=>{requestAnimationFrame(frame);if(now-last<100)return;last=now;
-  const next=JSON.stringify([state.playing,gameSession.phase,!!gameSession.editorPause,!!gameSession.checkpoint,pendingDialogue,lanState.peerId,gameSession.notice,gameSession.dialogue,gameSession.objectives,Object.entries(gameSession.timers).map(([id,t])=>[id,Math.ceil(t.remaining)]),gameProject.title,gameProject.uiSkin]);if(next!==signature){signature=next;draw()}
+  const next=JSON.stringify([state.playing,gameSession.phase,!!gameSession.editorPause,!!gameSession.checkpoint,pendingDialogue,lanState.peerId,lanState.menuOpen,gameSession.notice,gameSession.dialogue,gameSession.objectives,Object.entries(gameSession.timers).map(([id,t])=>[id,Math.ceil(t.remaining)]),gameProject.title,gameProject.uiSkin]);if(next!==signature){signature=next;draw()}
  };
  requestAnimationFrame(frame);
 }

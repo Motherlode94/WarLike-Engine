@@ -46,6 +46,10 @@ Un seul champ facultatif sur l'objet : `persistAcrossScenes: true`. Il n'est pas
 
 Défauts trouvés par ce passage et corrigés : la scène éditée n'était pas celle que Play retrouvait ; la question des scripts revenait en plein jeu ; l'ID d'origine était perdu au retour ; l'objet rangé sous un parent se raccrochait à un inconnu ; en JavaScript, `OnEnable` était rappelé, l'horloge repartait de zéro, et après un changement d'ID le script lisait l'objet qui avait pris son ancien ID.
 
-Non vérifié : Firefox, Safari et Edge (les essais automatiques ne tournent que dans Chrome) ; le C# local ; la coop LAN.
+**Coop LAN** (`npm run test:lan:browser`, 2D et 3D) : le jeu exporté est servi par son propre serveur Python, un hôte et un invité y jouent. Quand l'hôte change de scène, les deux se retrouvent dans la nouvelle scène avec un seul exemplaire de l'objet persistant, sous le même ID des deux côtés ; son script JavaScript continue de compter (l'invité le voit par la variable partagée) ; au retour il reprend son ID d'origine des deux côtés.
+
+Non vérifié : Firefox, Safari et Edge (les essais automatiques ne tournent que dans Chrome).
+
+**C# local : non exécuté.** La machine d'essai n'a ni .NET 8 ni bubblewrap et ne peut pas les installer. À la lecture du code seulement (`js/core/runtime-session.js`, `csharp/WarLike.Bridge/Program.cs`) : à chaque changement de scène le moteur renvoie la scène au pont C#, qui recrée son monde. Le script C# d'un objet persistant redémarre donc à chaque scène (`Awake` et `Start` rejoués, champs remis à leur valeur de départ), contrairement à ses WarScripts et à ses scripts JavaScript. À confirmer sur une machine qui a le pont.
 
 Code : `carryPersistentObjects` dans `js/core/scene-progress.js`, appelé par `applySessionChange` (`js/core/game-session.js`). Tests : `tests/persistent-objects-autoload.test.mjs`, `tests/scene-travel.test.mjs`, `scripts/test-scene-travel-browser.mjs`.

@@ -29,18 +29,22 @@ Format : `début-fin:Qui|Texte`. 128 lignes de 240 caractères au plus ; un « ;
 
 Clic droit sur un plan de la piste **🎥 Cinemachine** › **Fondu d'entrée…** : la vue glisse de la caméra précédente vers celle-ci pendant la durée donnée (position, orientation, champ de vision). `0` force une coupe franche ; sans valeur, le réglage « transition » de la caméra s'applique, comme avant.
 
+Le fondu écrit sur le plan part de **la vue affichée à ce moment**, même quand c'était la caméra de jeu par défaut (jeu sans Camera de scène) : la vue glisse du jeu vers le plan au lieu de couper.
+
 Format : `début-fin:ID caméra~secondes`, 5 s au plus.
 
 ## Tremblement
 
-Double-clic sur la piste **〰 Tremblement**, puis une amplitude en mètres (0,05 = léger, 0,3 = fort, 2 au plus). Le tremblement monte et retombe en 0,15 s. Il n'est pas appliqué si le joueur a demandé moins d'animations dans son système.
+Double-clic sur la piste **〰 Tremblement**, puis une amplitude en mètres (0,05 = léger, 0,3 = fort, 2 au plus). Le tremblement monte et retombe en 0,15 s. Il secoue **la caméra qui dessine l'image, quelle qu'elle soit** : une Camera de scène, un plan de la Timeline, ou la caméra de jeu par défaut (troisième personne, première personne, véhicule). Il n'est pas appliqué si le joueur a demandé moins d'animations dans son système, ni pendant la pause.
 
 Format : `début-fin:amplitude`.
 
 ## Limites
 
-- Les plans caméra, leurs fondus et le tremblement agissent sur les Cameras de scène 3D. En 2D, seuls les clés et les sous-titres s'appliquent.
-- Le retour à la caméra de jeu après le dernier plan utilise le réglage « transition » de cette caméra.
+- Les plans caméra, leurs fondus et le tremblement sont en 3D. En 2D, seuls les clés et les sous-titres s'appliquent.
+- Une Camera de scène dont le composant est actif pilote la vue selon sa priorité, plan ou pas. Pour qu'une caméra ne serve **que** pendant son plan, décocher son composant Camera (la Timeline l'utilise quand même) ou donner une priorité plus haute à la caméra de jeu.
+- Le retour à la caméra de jeu après le dernier plan utilise le réglage « transition » de cette caméra si c'est une Camera de scène. Vers la caméra de jeu par défaut, qui n'a pas ce réglage, c'est une coupe.
+- Le réglage « transition » d'une Camera de scène ne joue qu'entre deux Cameras de scène ; seul le fondu écrit sur un plan (`~secondes`) part de la caméra par défaut.
 - Un objet animé par des clés et porteur d'un corps physique est piloté par les clés pendant la lecture ; l'Inspector le signale.
 - Si une piste d'activation et une clé règlent toutes deux la visibilité d'un objet, la piste d'activation gagne.
 - Les angles sont interpolés tels quels : de 350° à 10°, l'objet fait presque un tour complet. Écris 370° pour le chemin court.
@@ -49,7 +53,20 @@ Format : `début-fin:amplitude`.
 
 ## Vérifié dans un navigateur
 
-`npm run test:groups:browser` (Chrome, rendu logiciel), dans le Play de l'éditeur et en jeu 2D exporté : la ligne de sous-titre s'affiche avec son nom puis s'efface à son heure ; entre deux clés l'objet avance d'autant sur chaque champ ; il reste sur sa dernière clé. Les plans caméra, leurs fondus et le tremblement (3D) ne sont pas couverts par cet essai.
+`npm run test:groups:browser` (Chrome, rendu logiciel), dans le Play de l'éditeur et en jeu 2D exporté : la ligne de sous-titre s'affiche avec son nom puis s'efface à son heure ; entre deux clés l'objet avance d'autant sur chaque champ ; il reste sur sa dernière clé. 
+
+`npm run test:timeline3d:browser` (Chrome, rendu logiciel) relève la caméra qui dessine chaque image pendant que la Timeline joue, dans le Play de l'éditeur et en jeu 3D exporté :
+
+- plan A sans fondu : coupe, la vue est celle de A avec son champ de vision ;
+- plan B avec `~1` : l'œil et le champ de vision vont de A à B sans jamais reculer, puis la vue est celle de B ;
+- tremblement de 0,3 m : l'œil bouge d'une image à l'autre sans dépasser l'amplitude, l'objectif ne change pas ; avec « moins d'animations » demandé par le joueur, la caméra ne bouge pas ;
+- après le dernier plan : fondu de retour vers la caméra de jeu, qui reprend la main ;
+- jeu sans Camera de scène : un plan avec `~1` glisse depuis la vue du jeu, la caméra par défaut revient par une coupe, et le tremblement la secoue hors de tout plan ;
+- Stop rend la scène telle quelle, et la vue de l'éditeur ne bouge pas.
+
+Ce passage a corrigé deux manques : dans un jeu sans Camera de scène, le fondu d'entrée d'un plan coupait net et le tremblement ne faisait rien.
+
+Non vérifié : Firefox, Safari et Edge ; l'édition des pistes à la souris dans la fenêtre Timeline.
 
 ## Correction au passage
 

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {autoBoneMap} from '../js/core/skeletal-animation.js';
 import {viewportPixelSize} from '../js/core/render-quality.js';
 import {readFileSync} from 'node:fs';
+import {viewport3dSource} from './viewport-3d-source.mjs';
 
 const rig=names=>({nodes:names.map(name=>({name}))});
 test('retarget maps exporter aliases, preserving both sides of a skeleton',()=>{
@@ -29,6 +30,6 @@ test('high DPI viewport keeps proportions and caps large drawing buffers',()=>{
  assert.ok(large.width*large.height<=2560*1440+5000);
  assert.ok(Math.abs(large.width/large.height-3840/2160)<.001);
  assert.deepEqual(viewportPixelSize(0,0,2),{width:1,height:1,scale:1});
- const viewport=readFileSync(new URL('../js/core/viewport-3d.js',import.meta.url),'utf8');
+ const viewport=viewport3dSource();
  assert.ok(viewport.includes('viewportPixelSize(host.clientWidth,host.clientHeight'));
 });

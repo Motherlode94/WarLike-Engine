@@ -8,6 +8,7 @@ import {applyAircraftForces} from '../js/core/aircraft-rapier.js';
 import {validateAircraftActor} from '../js/core/aircraft-rapier.js';
 import {prepareGameDefinition,gameRuntimeFiles} from '../js/core/game-build.js';
 import {canonicalScene,runtimeEntities} from '../js/core/scene-contract.js';
+import {shippedModules} from './export-contents.mjs';
 await RAPIER.init();
 const make=kind=>aircraftCertificationScene(kind);
 const tick=(scene,objects,frames=1)=>{
@@ -40,9 +41,9 @@ test('V5 save, reopen and Web project export preserve both flight configurations
   assert.equal(built.project.scenes[0].entities.find(e=>e.id===s.ids.craft).aircraftPhysics.kind,kind);
   assert.deepEqual(s,before,'Export must not mutate source');
   const manifest=JSON.parse(readFileSync(new URL('../runtime-files.json',import.meta.url),'utf8'));
-  const included=gameRuntimeFiles(manifest.files,built);
+  const included=gameRuntimeFiles(manifest.files,built),shipped=shippedModules(included);
   for(const path of ['js/core/aircraft-rapier.js','js/core/aircraft-flight-physics.js','js/core/aircraft-pilot-input.js','js/core/aircraft-camera.js'])
-   assert.ok(included.includes(path),'Standalone Web game must include '+path);
+   assert.ok(shipped.has(path),'Standalone Web game must include '+path);
   assert.ok(!included.includes('js/editor.js'));
  }
 });

@@ -50,4 +50,5 @@ keepEntities(obj=>!obj._logicDestroyed,'visual-logic');
 export function drawLogic(ctx,width,height){if(!state.playing)return;ctx.save();ctx.font='12px system-ui';ctx.textAlign='center';for(let i=0;i<logic.messages.length;i++){const m=logic.messages[i],y=height-116-i*35;ctx.fillStyle='#102a37e8';ctx.fillRect(width/2-185,y-18,370,30);ctx.fillStyle='#c3ffe6';ctx.fillText(m.text,width/2,y+1)}
 const character=player();if(character){const active=state.entities.find(o=>o.logic?.event==='onInteract'&&nearby(o,character,Number(o.logic.radius)||85)&&!o._logicDestroyed);if(active){ctx.fillStyle='#172b35e8';ctx.fillRect(width/2-150,height-74,300,32);ctx.fillStyle='#fff';ctx.fillText('E — '+(active.logic.prompt||'Interagir : '+active.name),width/2,height-53)}}
 ctx.restore()}
+/** @returns {import('../../types/engine').VisualLogic} */
 export function defaultLogic(){return {event:'onInteract',radius:85,once:false,prompt:'Interagir',local:{},conditions:[{type:'always',key:'',value:''}],actions:[{type:'message',key:'',value:'Bienvenue dans WarLike Studio !'}]}}

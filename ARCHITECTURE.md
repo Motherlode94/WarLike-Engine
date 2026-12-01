@@ -18,9 +18,10 @@ Pour l'état actuel du code, module par module : [guide du moteur](docs/engine-g
 | `index.html`, `css/`, `js/ui/` | Application et interface de création, panneaux |
 | `js/editor.js`, `js/core/state.js`, `js/core/input.js` | Entrée de l'éditeur, état et commandes |
 | `js/core/scene.js`, `js/core/scene-graph-v2.js` | Structures de scène ; unification à poursuivre |
-| `js/core/viewport-3d.js`, `js/core/gizmos-3d.js` | Vue 3D et outils de manipulation |
+| `js/core/viewport-3d.js` (+ `viewport-3d-renderer.js`, `-game-flow.js`, `-picking.js`, `-editor-camera.js`, `-shared.js`, `-runtime.js`), `js/core/gizmos-3d.js` | Vue 3D (assemblée de quatre parties) et outils de manipulation |
 | `js/core/rapier-physics-3d.js`, `js/assets/real-models-3d.js` | Physique et ressources GLB |
 | `csharp/` | C# natif et bridge local ; non portable tel quel en export Web |
+| `js/runtime/player.bundle.js` | Lecteur des jeux exportés, un seul fichier minifié (généré par `npm run build:runtime`, ne pas modifier) |
 | `tests/`, `scripts/` | Vérifications et outils de build |
 | `docs/` | Références techniques et limitations |
 
@@ -34,6 +35,16 @@ La réorganisation future éventuelle en `packages/runtime`, `packages/editor` e
 4. Renforcer le rendu des GLB, Animator, physique et WarNode contre les vrais projets.
 5. Fournir des diagnostics clairs pour les fonctions non exportables, notamment C# natif.
 6. Conserver les anciens projets et appliquer les règles de `AGENTS.md`.
+
+### Gel des nouveaux genres (règle WL-SCOPE-001, 1er décembre 2026)
+
+Tant que les six priorités ci-dessus ne sont pas terminées et validées, **aucun nouveau genre, kit de genre ou système de gameplay spécifique** (nouveau module `js/core/<genre>-*.js`, nouvelle démo, nouveau HUD de genre) n'est ajouté. Sont autorisés : corrections de bugs dans les genres existants, tests, réduction de code, et travaux qui servent directement une priorité structurelle. Le détail et la procédure de levée du gel sont dans `AGENTS.md`.
+
+### État du découpage (1er décembre 2026)
+
+- **Lecteur séparé** : `play.html` et les jeux exportés démarrent par `js/runtime/bootstrap.js`, qui utilise `initRuntime3d()` (`js/core/viewport-3d-runtime.js`) : rendu et déroulement du jeu, sans caméra d'édition, gizmos ni sélection d'éditeur. Les catalogues de modèles 3D sont chargés à la demande (`ensureBundledModels()`), et les jeux exportés reçoivent un seul fichier minifié `js/player.bundle.js` produit par esbuild (`npm run build:runtime`).
+- **`init3d()` découpé** : `viewport-3d-renderer.js` (WebGL, shaders, maillages), `viewport-3d-editor-camera.js` (navigation de la Scene View), `viewport-3d-picking.js` (rayons, accroche, sélection) et `viewport-3d-game-flow.js` (Play, caméras de jeu, armes, physique). `viewport-3d.js` les assemble.
+- **Typage** : `// @ts-check` sur `state.js`, `scene.js`, `physics-*.js` et `war-script-runtime.js` ; `npm run typecheck` les vérifie. Ajouter un fichier à la liste `include` de `tsconfig.json` lorsqu'il passe sans erreur.
 
 ## Validation
 

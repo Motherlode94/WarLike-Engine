@@ -1,6 +1,6 @@
 import {state} from '../../core/state.js';
 import {workspace} from '../../core/workspaces.js';
-import {playableActor} from '../../core/viewport-3d.js';
+import {playableActor} from '../../core/viewport-3d-shared.js';
 import {adventureView,adventureTarget} from '../../core/adventure-runtime.js';
 import {questItemCount} from '../../core/quest-inventory.js';
 import {gameSession,gameIsRunning} from '../../core/game-session.js';

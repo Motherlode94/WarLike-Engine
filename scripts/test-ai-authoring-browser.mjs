@@ -19,7 +19,7 @@ const fixture=mode=>{
  return f;
 };
 const verify=async(page,mode)=>{
- await page.evaluate(async()=>window.__aiGlobals=(await import('/js/core/logic-sequences.js')).sequenceRuntime.globals);
+ await page.evaluate(async()=>window.__aiGlobals=(await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/logic-sequences.js'):import('/js/core/logic-sequences.js'))).sequenceRuntime.globals);
  await page.waitForFunction(()=>[30,31,32,33].every(id=>window.__nativeState.entities.find(e=>e.id===id).x>=187));
  await page.waitForFunction(()=>window.__nativeState.entities.find(e=>e.id===60).stats.health===90);
  await page.waitForFunction(()=>window.__aiGlobals?.wlsFollowTarget===42&&window.__aiGlobals?.jsFollowTarget===43&&window.__aiGlobals?.jsInitiallyEnabled===false&&window.__aiGlobals?.jsInitialFaction==='neutral');
@@ -31,8 +31,8 @@ const verify=async(page,mode)=>{
 };
 verify.beforePlay=async(page,mode,exported)=>{
  if(exported)return;
- for(const id of [70,71]){const selected=await page.evaluate(async id=>{const {state,notify}=await import('/js/core/state.js');const npc=state.entities.find(e=>e.id===id),before=JSON.stringify(npc);state.selected=[id];notify();await new Promise(requestAnimationFrame);return {before,after:JSON.stringify(npc)}},id);assert.equal(selected.after,selected.before,'Selecting an NPC must preserve its exact authored AI data');}
- await page.evaluate(async()=>{const {state,notify}=await import('/js/core/state.js');state.selected=[30];notify()});const toggle=page.locator('.inspector-extensions-toggle');if(await toggle.count()&&await toggle.getAttribute('aria-expanded')==='false')await toggle.click();
+ for(const id of [70,71]){const selected=await page.evaluate(async id=>{const {state,notify}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));const npc=state.entities.find(e=>e.id===id),before=JSON.stringify(npc);state.selected=[id];notify();await new Promise(requestAnimationFrame);return {before,after:JSON.stringify(npc)}},id);assert.equal(selected.after,selected.before,'Selecting an NPC must preserve its exact authored AI data');}
+ await page.evaluate(async()=>{const {state,notify}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));state.selected=[30];notify()});const toggle=page.locator('.inspector-extensions-toggle');if(await toggle.count()&&await toggle.getAttribute('aria-expanded')==='false')await toggle.click();
  const card=page.locator('#properties .inspector-component').filter({has:page.locator('summary',{hasText:'IA · Perception et navigation'})});if(await card.getAttribute('open')===null)await card.locator(':scope>summary').click();
  await card.getByLabel('Comportement',{exact:true}).selectOption('follow');await card.getByLabel('Objet à suivre (ID)',{exact:true}).fill('40');await card.getByLabel('Objet à suivre (ID)',{exact:true}).press('Tab');await card.getByLabel('Distance d’arrêt (unités)',{exact:true}).fill('64');await card.getByLabel('Distance d’arrêt (unités)',{exact:true}).press('Tab');await card.getByLabel('Vitesse',{exact:true}).fill('128');await card.getByLabel('Vitesse',{exact:true}).press('Tab');
  const configured=await page.evaluate(()=>window.__nativeState.entities.find(e=>e.id===30).ai);assert.equal(configured.stoppingDistance,64,JSON.stringify(configured));assert.equal(configured.speed,128,JSON.stringify(configured));

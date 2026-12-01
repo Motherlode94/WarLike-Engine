@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {resetEngineDiagnostics,stopEngineDiagnostics,tickEngineDiagnostics,recordEngineEvent,recordEngineWarning,engineDiagnosticReport,engineDiagnostics} from '../js/core/engine-diagnostics.js';
 import {resetSequences,updateSequences,sequenceRuntime,newSequence} from '../js/core/logic-sequences.js';
+import {viewport3dSource} from './viewport-3d-source.mjs';
 const source=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 test('engine telemetry captures real frames, vehicle collisions and blueprint actions',()=>{
  resetEngineDiagnostics('3d');
@@ -59,7 +60,7 @@ test('F8 panel available for 2D and 3D and sessions reset after Stop',()=>{
  const panel=source('js/runtime/ui/engine-diagnostics-panel.js');
  const scene=source('js/core/play-session.js');
  const game=source('js/core/gameplay.js');
- const viewport=source('js/core/viewport-3d.js');
+ const viewport=viewport3dSource();
  assert.ok(panel.includes("event.key!=='F8'"));
  assert.ok(panel.includes('engineDiagnosticReport'));
  assert.ok(panel.includes('Exporter le rapport JSON'));

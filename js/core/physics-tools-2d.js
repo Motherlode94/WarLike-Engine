@@ -1,9 +1,32 @@
+// @ts-check
+/** @typedef {import('../../types/scene-object').SceneObject} SceneObject */
+/** @typedef {{x:number,y:number,vx:number,vy:number}} JointAnchor2d */
 import {colliderShape2d,colliderSeparation2d} from './collider-shapes-2d.js';
+/**
+ * @param {unknown} value
+ * @param {number} [fallback]
+ * @returns {number}
+ */
 const num=(value,fallback=0)=>Number.isFinite(Number(value))?Number(value):fallback;
+/**
+ * @param {number} v
+ * @param {number} a
+ * @param {number} b
+ * @returns {number}
+ */
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const defaultEffector2d=()=>({enabled:true,forceX:0,forceY:-980,drag:0,layerMask:4294967295});
 export const defaultJoint2d=()=>({enabled:true,kind:'distance',targetId:0,anchorX:0,anchorY:0,offsetX:0,offsetY:0,distance:80,stiffness:60,damping:8});
-const dynamic=o=>o?.enabled!==false&&!o?._sequenceDestroyed&&o?.rigidbody2d?.enabled&&(!o.rigidbody2d.bodyType||o.rigidbody2d.bodyType==='dynamic');
+/**
+ * @param {SceneObject|null|undefined} o
+ * @returns {boolean}
+ */
+const dynamic=o=>!!o&&o.enabled!==false&&!o._sequenceDestroyed&&!!o.rigidbody2d?.enabled&&(!o.rigidbody2d.bodyType||o.rigidbody2d.bodyType==='dynamic');
+/**
+ * @param {SceneObject} owner
+ * @param {SceneObject[]} entities
+ * @returns {JointAnchor2d|null}
+ */
 export function jointAnchor2d(owner,entities){
  const joint=owner.joint2d;
  if(!joint||joint.enabled===false)return null;
@@ -15,6 +38,11 @@ export function jointAnchor2d(owner,entities){
  }
  return {x:num(joint.anchorX),y:num(joint.anchorY),vx:0,vy:0};
 }
+/**
+ * @param {SceneObject} owner
+ * @param {SceneObject[]} entities
+ * @param {number} dt
+ */
 export function applyPhysicsTools2d(owner,entities,dt){
  if(!dynamic(owner))return;
  const rb=owner.rigidbody2d,mass=Math.max(.01,num(rb.mass,1)),shape=colliderShape2d(owner);
@@ -38,6 +66,11 @@ export function applyPhysicsTools2d(owner,entities,dt){
 // One-way distance constraint: the target is an anchor, never an implicit
 // second simulated body. Collision-safe correction leaves blocked joints in
 // error rather than moving a body through a wall to satisfy the constraint.
+/**
+ * @param {SceneObject} owner
+ * @param {SceneObject[]} entities
+ * @param {(body:SceneObject,dx:number,dy:number,entities:SceneObject[])=>unknown} move
+ */
 export function solveJoint2d(owner,entities,move){
  const joint=owner.joint2d,anchor=jointAnchor2d(owner,entities);
  if(!dynamic(owner)||!anchor||joint.kind!=='distance')return;
@@ -49,8 +82,12 @@ export function solveJoint2d(owner,entities,move){
  const rb=owner.rigidbody2d,radial=(rb.vx-anchor.vx)*nx+(rb.vy-anchor.vy)*ny;
  rb.vx-=radial*nx;rb.vy-=radial*ny;
 }
+/**
+ * @param {SceneObject[]} entities
+ * @returns {{bodies:number,colliders:number,triggers:number,joints:number,effectors:number,warnings:string[]}}
+ */
 export function physicsDiagnostics2d(entities){
- const report={bodies:0,colliders:0,triggers:0,joints:0,effectors:0,warnings:[]};
+ const report={bodies:0,colliders:0,triggers:0,joints:0,effectors:0,warnings:/** @type {string[]} */([])};
  for(const o of entities){
   if(o.enabled===false||o._sequenceDestroyed)continue;
   if(o.collider2d?.enabled!==false&&o.collider2d){report.colliders++;if(o.collider2d.isTrigger)report.triggers++;if(o.collider2d.shape&&!['box','circle','capsule'].includes(o.collider2d.shape))report.warnings.push('#'+o.id+' : forme inconnue, rectangle utilisé.');}

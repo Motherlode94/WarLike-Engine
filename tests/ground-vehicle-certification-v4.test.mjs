@@ -7,6 +7,7 @@ import {applyGroundVehicleForces} from '../js/core/ground-vehicle-rapier.js';
 import {prepareGameDefinition,gameRuntimeFiles} from '../js/core/game-build.js';
 import {runtimeEntities,canonicalScene} from '../js/core/scene-contract.js';
 import {readFileSync} from 'node:fs';
+import {shippedModules} from './export-contents.mjs';
 await RAPIER.init();
 const newScene=()=>groundVehicleCertificationScene();
 test('V4 certification scene has three native dynamic vehicles, actual colliders, road and obstacles',()=>{
@@ -35,7 +36,7 @@ test('V4 scene preserves vehicle physics in canonical roundtrip and exported pla
  const manifest=JSON.parse(readFileSync(new URL('../runtime-files.json',import.meta.url),'utf8'));
  const included=gameRuntimeFiles(manifest.files,data);
  for(const name of ['js/core/ground-vehicle-rapier.js','js/core/vehicle-wheel-physics.js','js/core/rapier-physics-3d.js'])
-  assert.ok(included.includes(name),'Standalone player missing '+name);
+  assert.ok(shippedModules(included).has(name),'Standalone player missing '+name);
  assert.equal(included.includes('js/editor.js'),false);
 });
 test('V4 real Rapier raycasts detect each suspension and apply forces only after contact',()=>{

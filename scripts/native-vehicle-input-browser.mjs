@@ -8,7 +8,7 @@ export function vehicleFixture(mode,remapped){
  f.entities.push({id:20,name:'Voiture native',type:'object',x:70,y:0,w:100,h:45,depth3d:60,elevation3d:.25,rotation:0,vehicleController:defaultVehicleController(),collision3d:true});return f;
 }
 export async function verifyVehicleInput(page,mode,remapped){
- await page.evaluate(async mode=>{window.__drive=(await import(mode==='2d'?'/js/core/vehicle.js':'/js/core/vehicle-3d.js'))[mode==='2d'?'driving':'driving3d'];},mode);
+ await page.evaluate(async mode=>{window.__drive=(await (spec=>globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__(spec):import(spec))(mode==='2d'?'/js/core/vehicle.js':'/js/core/vehicle-3d.js'))[mode==='2d'?'driving':'driving3d'];},mode);
  const enter=remapped?'u':'e',forward=remapped?'i':'w';
  await page.keyboard.down(enter);await page.waitForFunction(()=>window.__drive.vehicleId===20);await page.waitForTimeout(150);assert.equal(await page.evaluate(()=>window.__drive.vehicleId),20);await page.keyboard.up(enter);
  const initial=await page.evaluate(()=>window.__nativeState.entities.find(o=>o.id===20).y);await page.keyboard.down(forward);await page.waitForFunction(y=>window.__nativeState.entities.find(o=>o.id===20).y<y-15,initial);await page.keyboard.up(forward);

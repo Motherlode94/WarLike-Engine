@@ -8,6 +8,7 @@ import {resolveVolumes} from '../js/core/volume.js';
 import {precipitationPlan} from '../js/runtime/ui/weather-overlay.js';
 import {SKY_SHADER} from '../js/core/sky-pass-3d.js';
 import {componentChoices} from '../js/core/component-definitions.js';
+import {viewport3dSource} from './viewport-3d-source.mjs';
 
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const near=(a,b,e=1e-6)=>Math.abs(a-b)<=e;
@@ -28,7 +29,7 @@ test('Sky and Weather are components; a scene without them is drawn exactly as b
  const clear=atmo.atmosphereFrame([weatherObject()],solar,14);assert.equal(clear.solar,solar);assert.equal(clear.fog,null);assert.deepEqual([clear.weather.cloud,clear.weather.rain,clear.weather.snow,clear.weather.fog],[0,0,0,0]);
  // Switched off, on an object switched off: nothing.
  assert.equal(atmo.atmosphereFrame([thing('Off',{enabled:false,sky:atmo.defaultSky()}),thing('Off',{weather:{...atmo.defaultWeather(),enabled:false,type:'storm'}})],solar,14).solar,solar);
- const view=read('js/core/viewport-3d.js');assert.match(view,/const atmosphere=atmosphereFrame\(state\.entities,sunAt\(undefined,state\.entities\),lighting\.hour,/);assert.match(view,/if\(atmosphere\.sky&&\(liveOutput\?\.clearFlags\|\|'skybox'\)==='skybox'/);
+ const view=viewport3dSource();assert.match(view,/const atmosphere=atmosphereFrame\(state\.entities,sunAt\(undefined,state\.entities\),lighting\.hour,/);assert.match(view,/if\(atmosphere\.sky&&\(liveOutput\?\.clearFlags\|\|'skybox'\)==='skybox'/);
  for(const file of ['js/editor.js','js/runtime/bootstrap.js'])assert.match(read(file),/initRtsHudUi\(\);initWeatherOverlay\(\);/,file);
  const modules=read('js/core/player-modules.js');for(const file of ['js/core/atmosphere.js','js/core/sky-pass-3d.js','js/runtime/ui/weather-overlay.js'])assert.ok(modules.includes('"'+file+'"'),file+' is shipped with exported games');
  const menu=read('js/ui/unity-menubar.js');assert.match(menu,/sub\('Environnement',\[createItem\('Ciel · soleil, lune, étoiles','sky'\),createItem\('Météo','weather'\)\]\)/);
@@ -145,7 +146,7 @@ test('3D shader: no black pixels from a Fresnel term fed a negative base',()=>{
  // dot(V,H) or dot(N,V) can come out a hair above 1; 1-x is then negative and pow() of a negative
  // base is undefined in GLSL (NaN → black pixel on several renderers). Both terms are clamped,
  // and the flashlight, held exactly at the eye (the worst case), is skipped while it is off.
- const view=read('js/core/viewport-3d.js');
+ const view=viewport3dSource();
  assert.match(view,/vec3 F=F0\+\(vec3\(1\.\)-F0\)\*pow\(clamp\(1\.-VoH,0\.,1\.\),5\.\);/);assert.match(view,/vec3 indirectFresnel=F0\+\(vec3\(1\.\)-F0\)\*pow\(clamp\(1\.-NoV,0\.,1\.\),5\.\);/);
  assert.doesNotMatch(view,/pow\(1\.-(VoH|NoV),5\.\)/);assert.match(view,/if\(uFlashPower>0\.\)\{\n  vec3 flashRay=vWorld-uFlashPos;/);
 });
@@ -180,7 +181,7 @@ test('the Sky carries the hour of its scene: shown in the editor, start of the g
  assert.equal(atmo.setSceneHour([thing('Sol')],clock,7),7);assert.equal(clock.hour,7);
  // Wiring: editor views show the hour of the Sky, the game logic runs the clock once per frame, the old clock yields.
  assert.match(read('js/core/renderer.js'),/if\(!state\.playing\)syncSkyClock\(state\.entities,lighting,false\);const air=atmosphereHoldOpen2d\(\)&&holdAtmosphere2d\(built,spritesLoading\(\)\)\?null:atmosphere2dFrame\(/);
- const view=read('js/core/viewport-3d.js');assert.match(view,/if\(workspace\.mode==='3d'&&!state\.playing\)syncSkyClock\(state\.entities,lighting,false\);/);assert.match(view,/updateLighting\(dt,state\.playing&&workspace\.mode==='3d'&&!skyOwner\(state\.entities\)\);/);
+ const view=viewport3dSource();assert.match(view,/if\(workspace\.mode==='3d'&&!state\.playing\)syncSkyClock\(state\.entities,lighting,false\);/);assert.match(view,/updateLighting\(dt,state\.playing&&workspace\.mode==='3d'&&!skyOwner\(state\.entities\)\);/);
  assert.match(read('js/core/logic-sequences.js'),/syncSkyClock\(ctx\.entities,lighting,true,dt\);publishSky\(/);
  const editor=read('js/editor.js');assert.match(editor,/hourInput\.addEventListener\('input',\(\)=>\{setSceneHour\(state\.entities,lighting,Number\(hourInput\.value\),state\.playing\);clockText\(\)\}\)/);assert.match(editor,/setSceneHour\(state\.entities,lighting,Number\(button\.dataset\.dayNightHour\),state\.playing\)/);
 });

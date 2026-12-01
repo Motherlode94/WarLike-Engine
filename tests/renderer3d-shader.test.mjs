@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-const source=readFileSync(new URL('../js/core/viewport-3d.js',import.meta.url),'utf8');
+import {viewport3dSource} from './viewport-3d-source.mjs';
+const source=viewport3dSource();
 test('3D shader handles non-uniform scales correctly',()=>{
  // iScale is uScale, or the per-instance scale when the mesh is drawn instanced.
  assert.match(source,/aNormal\/max\(abs\(iScale\),vec3\(\.0001\)\)/);assert.match(source,/iScale=uScale/);assert.match(source,/iScale=aInstScale/);

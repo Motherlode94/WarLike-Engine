@@ -6,6 +6,7 @@ import * as volume from '../js/core/volume.js';
 import {postSettings,postColorMatrix,whiteBalanceGains,POST_DEFAULTS} from '../js/core/post-process-3d.js';
 import {GRAPHICS_LEVELS_3D} from '../js/core/render-quality.js';
 import {componentChoices} from '../js/core/component-definitions.js';
+import {viewport3dSource} from './viewport-3d-source.mjs';
 
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const near=(a,b,e=1e-9)=>Math.abs(a-b)<=e;
@@ -69,7 +70,7 @@ test('a scene without a volume in reach is rendered exactly as before',()=>{
  const scene=[thing('Cube'),thing('Light',{lightType:'point'})];
  for(const post of [legacy,high]){const r=volume.resolveVolumes(scene,[0,2,0],{post});assert.equal(r.post,post,'the very same settings object');assert.equal(r.fog.blend,0,'no fog laid over the engine’s own haze');assert.equal(r.count,0)}
  // The haze the shader always had is still computed first, with the same numbers; a volume's fog is mixed over it only when asked.
- const view=read('js/core/viewport-3d.js');
+ const view=viewport3dSource();
  assert.match(view,/float fog=1\.-exp\(-pow\(max\(0\.,eyeDistance-22\.\)\*uFogDensity,2\.\)\);\n float fogAmount=clamp\(fog,0\.,\.87\);vec3 fogTint=vec3\(\.24,\.34,\.43\);/);
  assert.match(view,/if\(uFogBlend>0\.\)\{/);assert.match(view,/vec3 fogged=mix\(lit,fogTint,fogAmount\);/);
  assert.match(view,/gl\.uniform1f\(u\.exposure,renderQuality\.exposure3d\);gl\.uniform1f\(u\.fogDensity,renderQuality\.fog3d\);\n  gl\.uniform1f\(u\.fogBlend,sceneFog\.blend\);/,'the display preference still feeds the haze');

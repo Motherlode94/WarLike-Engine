@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {packPortableHdri,unpackPortableHdri,validHdriBytes,storeProjectHdri} from '../js/core/project-hdri-assets.js';
+import {viewport3dSource} from './viewport-3d-source.mjs';
 
 test('portable HDRI binary survives base64 JSON roundtrip without a single byte changed',()=>{
  const original=Uint8Array.from({length:8192},(_,i)=>(i*37+13)&255);
@@ -22,7 +23,7 @@ test('project HDRI rejects invalid files, malformed base64 payloads and oversize
 test('portable scene exporter and Web game exporter both embed project HDRI',()=>{
  const scene=readFileSync(new URL('../js/core/scene.js',import.meta.url),'utf8');
  const build=readFileSync(new URL('../js/core/game-build.js',import.meta.url),'utf8');
- const renderer=readFileSync(new URL('../js/core/viewport-3d.js',import.meta.url),'utf8');
+ const renderer=viewport3dSource();
  assert.match(scene,/payload\.environmentHdri=await encodeProjectHdri\(gameProject\.id\)/);
  assert.match(scene,/restoreProjectHdri\(gameProject\.id,data\.environmentHdri\)/);
  assert.match(build,/name:'assets\/environment\.hdr'/);
@@ -37,7 +38,7 @@ test('invalid Radiance bytes are rejected before IndexedDB write',async()=>{
  await assert.rejects(storeProjectHdri('project-invalid-hdr','broken.hdr',malformed),/(?:Not Radiance HDR|HDR header truncated)/);
 });
 test('HDRI renderer guards against applying another project environment',()=>{
- const renderer=readFileSync(new URL('../js/core/viewport-3d.js',import.meta.url),'utf8');
+ const renderer=viewport3dSource();
  assert.match(renderer,/if\(!globalThis\.__WARLIKE_BUILD__&&projectId!==gameProject\.id\)return null/);
  assert.match(renderer,/if\(operation!==hdrOperation\|\|projectId!==gameProject\.id\)return/);
 });

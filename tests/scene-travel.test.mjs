@@ -177,6 +177,6 @@ test('a script follows its object when the object changes ID or place in the sce
 test('when the game changes scene, the editor shows the new scene and drops a selection made in the old one',()=>{
  const read=file=>readFileSync(new URL('../js/'+file,import.meta.url),'utf8');
  assert.match(read('core/gameplay.js'),/onSceneChange\(change\)\{[^}]*state\.selected=change\.kind==='restore'\?state\.selected\.filter\(id=>state\.entities\.some\(o=>o\.id===id\)\):\[\];notify\(\)\}/);
- assert.match(read('core/viewport-3d.js'),/onSceneChange\(change\)\{[^}]*state\.selected=change\?\.kind==='restore'\?state\.selected\.filter\(id=>state\.entities\.some\(o=>o\.id===id\)\):\[\];notify\(\)\}/);
+ assert.match(read('core/viewport-3d-game-flow.js'),/onSceneChange\(change\)\{[^}]*state\.selected=change\?\.kind==='restore'\?state\.selected\.filter\(id=>state\.entities\.some\(o=>o\.id===id\)\):\[\];notify\(\)\}/);
  assert.match(read('ui/hierarchy-view.js'),/scene\.id===\(state\.playing\?gameSession\.currentSceneId:gameProject\.activeSceneId\)/);
 });

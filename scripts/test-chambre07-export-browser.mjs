@@ -63,14 +63,14 @@ try{
  await page.getByRole('button',{name:'Jouer',exact:true}).waitFor({timeout:45000});
  await page.getByRole('button',{name:'Jouer',exact:true}).click();
  await waitForBrowserCondition(page,async()=>{
-  const {runtimeSession}=await import('/js/core/runtime-session.js');
+  const {runtimeSession}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/runtime-session.js'):import('/js/core/runtime-session.js'));
   return runtimeSession.phase==='ready';
  },null,{timeout:45000});
  // Collect the trajectory in one Playwright page context. A single
  // waitForFunction observation may race against a different browser world.
  const physics=await page.evaluate(async()=>{
-  const {state}=await import('/js/core/state.js');
-  const {activeRapierScene3d}=await import('/js/core/rapier-physics-3d.js');
+  const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));
+  const {activeRapierScene3d}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/rapier-physics-3d.js'):import('/js/core/rapier-physics-3d.js'));
   const samples=[];
   for(let i=0;i<90;i++){
    const o=state.entities.find(e=>e.name==='QA · Chute Rigidbody');
@@ -88,9 +88,9 @@ try{
   'Exported Rigidbody is not resting on the floor: '+JSON.stringify(physics.samples.filter((_,i)=>i%10===0)));
  if(backend==='rapier')assert.equal(physics.rapierActive,true,'Browser fell back to built-in instead of Rapier');
  const state=await page.evaluate(async()=>{
-  const {state}=await import('/js/core/state.js');
-  const {gameSession}=await import('/js/core/game-session.js');
-  const {view3d}=await import('/js/core/viewport-3d.js');
+  const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));
+  const {gameSession}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/game-session.js'):import('/js/core/game-session.js'));
+  const {view3d}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/viewport-3d-shared.js'):import('/js/core/viewport-3d-shared.js'));
   return {playing:state.playing,count:state.entities.length,player:state.entities.find(o=>o.playable3d)?.name,
    memories:state.entities.filter(o=>o.tags?.includes('chambre07-memory')).length,
    floor:state.entities.some(o=>o.name==='Plancher · appartement'&&o.solid3d),

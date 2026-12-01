@@ -14,7 +14,7 @@ await runNativeAcceptance('checkpoint',mode=>{
  ];
  f.entities.push(uiNode(9001,'Marquer le checkpoint','check:mark'),uiNode(9002,'Échec du joueur','check:lose',140));return f;
 },async(page,mode,exported)=>{
- await page.evaluate(async()=>{window.__checkpointSession=(await import('/js/core/game-session.js')).gameSession;window.__checkpointRuntime=(await import('/js/core/runtime-session.js')).runtimeSession});
+ await page.evaluate(async()=>{window.__checkpointSession=(await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/game-session.js'):import('/js/core/game-session.js'))).gameSession;window.__checkpointRuntime=(await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/runtime-session.js'):import('/js/core/runtime-session.js'))).runtimeSession});
  const resume=page.getByRole('button',{name:'Reprendre au checkpoint',exact:true});
  const die=async()=>{
   if(mode==='3d'){

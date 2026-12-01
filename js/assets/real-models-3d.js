@@ -1,14 +1,13 @@
 import {MAX_IMPORTED_GLB_BYTES} from './model-capacity.js';
-import {kaykitModels3d} from './kaykit-game-assets.js';
 import {packageGlb,imageResource} from './glb-package.js';
 import {packagedModels3d} from './imported-models-3d.js';
-import {quaterniusModels3d} from './quaternius-game-assets.js';
 import {readAnimationRig,normalMatrix3,transformNormal as applyNormal} from '../core/gltf-animation.js';
-import {freeModels3d} from './free-game-assets.js';
 import {warlikeOriginalModels3d} from './warlike-original-models.js';
 // WarLike static glTF 2.0 GLB mesh loader. No eval, scripts or external binary executables.
 // Supports embedded GLB, node hierarchy/TRS, material baseColorFactor, triangle indices.
-export const realModels3d=[...freeModels3d,...quaterniusModels3d,...kaykitModels3d,...warlikeOriginalModels3d,
+// The three bundled CC0 libraries (about 5 MB of catalog) are inserted at the front by
+// ensureBundledModels(); the WarLike and Khronos reference models are always present.
+export const realModels3d=[...warlikeOriginalModels3d,
  {id:'real-specular-test',name:'Specular Material Test',category:'Props',shape:'glb',scale:1,url:'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/SpecularTest/glTF-Binary/SpecularTest.glb',license:'CC-BY-4.0 • Ed Mackey'},
  {id:'real-normal-tangent-test',name:'Normal Map Geometry Reference',category:'Props',shape:'glb',scale:1,url:'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/NormalTangentTest/glTF-Binary/NormalTangentTest.glb',license:'CC0 • Ed Mackey'},
  {id:'real-texture-coordinate-test',name:'Textured Geometry Reference',category:'Props',shape:'glb',scale:1,url:'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/TextureCoordinateTest/glTF-Binary/TextureCoordinateTest.glb',license:'CC0 • Ed Mackey'},
@@ -80,6 +79,45 @@ export async function registerRemoteModel(address,{category='Imported 3D',licens
  return model;
 }
 const bundledModelLookup=new Map(realModels3d.map(asset=>[asset.id,asset]));
+// Bundled model catalogs, loaded on demand. The editor and the tools load them before
+// anything else runs (top-level await below); the game player (play.html, exported
+// games) sets globalThis.__WARLIKE_RUNTIME__ and loads them only when a game needs them.
+// An exported game ships only the models its scenes use (see gameBuildModelCatalog).
+const bundledCatalogs=[
+ ()=>import('./free-game-assets.js').then(module=>module.freeModels3d),
+ ()=>import('./quaternius-game-assets.js').then(module=>module.quaterniusModels3d),
+ ()=>import('./kaykit-game-assets.js').then(module=>module.kaykitModels3d)
+];
+let bundledLoad=null,bundledReady=false;
+const partialModels=new Set();
+const insertBundledModels=lists=>{
+ if(bundledReady)return;
+ // Entries registered one by one for a live game are replaced by the full libraries.
+ if(partialModels.size){for(let i=realModels3d.length-1;i>=0;i--)if(partialModels.has(realModels3d[i]))realModels3d.splice(i,1);partialModels.clear()}
+ realModels3d.splice(0,0,...lists.flat());
+ bundledModelLookup.clear();for(const asset of realModels3d)bundledModelLookup.set(asset.id,asset);
+ bundledReady=true;
+};
+/** Loads the bundled model catalogs once. Resolves when realModels3d is complete. */
+export function ensureBundledModels(){
+ bundledLoad??=Promise.all(bundledCatalogs.map(load=>load())).then(insertBundledModels).catch(error=>{bundledLoad=null;throw error});
+ return bundledLoad;
+}
+export const bundledModelsReady=()=>bundledReady;
+/**
+ * Registers only the catalog entries a game uses (sent by the editor with a live game),
+ * instead of loading the whole libraries.
+ * @param {Array<Record<string,any>>} [models]
+ */
+export function registerBundledModels(models=[]){
+ if(bundledReady||!Array.isArray(models))return;
+ for(const asset of models){
+  if(!asset||typeof asset.id!=='string'||asset.shape!=='glb'||typeof asset.url!=='string'||!asset.url.startsWith('./assets/')||asset.url.includes('..'))continue;
+  if(bundledModelLookup.has(asset.id))continue;
+  realModels3d.unshift(asset);partialModels.add(asset);bundledModelLookup.set(asset.id,asset);
+ }
+}
+if(!globalThis.__WARLIKE_RUNTIME__)await ensureBundledModels();
 // Exported catalog entries override built-in remote links so packaged games load
 // their locally bundled GLB rather than fetching the original URL.
 export const model3dById=id=>importedModels3d.get(id)||bundledModelLookup.get(id)||null;

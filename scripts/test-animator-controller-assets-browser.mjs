@@ -26,7 +26,7 @@ try{
  await page.locator('body.reference-engine').waitFor();
  const authored=await page.evaluate(async()=>{
   const [{createProject},{state,notify},{defaultAnimatorGraph},{defaultController,defaultStats}]=await Promise.all([
-   import('/js/core/project-hub.js'),import('/js/core/state.js'),import('/js/core/animator-graph.js'),import('/js/core/gameplay-components.js')
+   (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/project-hub.js'):import('/js/core/project-hub.js')),(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js')),(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/animator-graph.js'):import('/js/core/animator-graph.js')),(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/gameplay-components.js'):import('/js/core/gameplay-components.js'))
   ]);
   const id=createProject('Reusing Animator Controllers','3d');
   const actor=index=>({
@@ -51,7 +51,7 @@ try{
  await manager.locator('summary').click();
  await manager.getByRole('button',{name:'Créer Controller'}).click();
  const details=await page.evaluate(async()=>{
-  const [{state},{gameProject}]=await Promise.all([import('/js/core/state.js'),import('/js/core/game-project.js')]);
+  const [{state},{gameProject}]=await Promise.all([(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js')),(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/game-project.js'):import('/js/core/game-project.js'))]);
   return {asset:gameProject.animatorControllers[0],owner:state.entities.find(e=>e.id===4)};
  });
  assert(details.asset?.id,'Controller must be created in project');
@@ -67,7 +67,7 @@ try{
  await panel.getByRole('button',{name:'Assigner',exact:true}).click();
  const saved=await page.evaluate(async()=>{
   const [{saveProject},{state},{gameProject}]=await Promise.all([
-   import('/js/core/project-hub.js'),import('/js/core/state.js'),import('/js/core/game-project.js')
+   (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/project-hub.js'):import('/js/core/project-hub.js')),(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js')),(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/game-project.js'):import('/js/core/game-project.js'))
   ]);
   if(!saveProject())throw Error('Save failed');
   const a=state.entities.find(e=>e.id===4),b=state.entities.find(e=>e.id===5);
@@ -82,8 +82,8 @@ try{
  await page.reload({waitUntil:'load'});
  const reopened=await page.evaluate(async id=>{
   const [{openProject},{state},{gameProject},{prepareGameDefinition}]=await Promise.all([
-   import('/js/core/project-hub.js'),import('/js/core/state.js'),
-   import('/js/core/game-project.js'),import('/js/core/game-build.js')
+   (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/project-hub.js'):import('/js/core/project-hub.js')),(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js')),
+   (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/game-project.js'):import('/js/core/game-project.js')),(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/game-build.js'):import('/js/core/game-build.js'))
   ]);
   if(!openProject(id))throw Error('Open project failed');
   const exportData=prepareGameDefinition({entities:state.entities,camera:state.camera,mode:'3d',project:gameProject});
@@ -100,14 +100,14 @@ try{
  assert.deepEqual(report.errors,[]);
  report.checks.push('Browser reload and Web export preserve independent Controller and scene graphs');
  await page.evaluate(async()=>{
-  const {state,notify}=await import('/js/core/state.js');state.selected=[4];notify();
+  const {state,notify}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));state.selected=[4];notify();
   document.dispatchEvent(new CustomEvent('warlike:animator-open',{detail:{id:4}}));
  });
  const studio=page.locator('#animatorGraphStudio');
  const node=id=>studio.locator('[data-animator-state="'+id+'"]');
  const connect=()=>studio.getByRole('button',{name:'Connecter deux états',exact:true});
  const graph=()=>page.evaluate(async()=>{
-  const {state}=await import('/js/core/state.js');return structuredClone(state.entities.find(e=>e.id===4).animatorGraph);
+  const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));return structuredClone(state.entities.find(e=>e.id===4).animatorGraph);
  });
  await studio.waitFor({state:'visible'});
  await node('motion').click();const initial=await graph();await connect().click();
@@ -127,7 +127,7 @@ try{
  assert.equal(withAny.transitions.at(-1).from,'*');assert.equal(withAny.transitions.at(-1).to,'motion');
  const executed=await page.evaluate(async()=>{
   const [{state},{stepAnimator,resetAnimators},{saveProject}]=await Promise.all([
-   import('/js/core/state.js'),import('/js/core/animator-graph.js'),import('/js/core/project-hub.js')
+   (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js')),(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/animator-graph.js'):import('/js/core/animator-graph.js')),(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/project-hub.js'):import('/js/core/project-hub.js'))
   ]);
   const source=state.entities.find(e=>e.id===4),actor=structuredClone(source);
   resetAnimators();stepAnimator(actor,.016,{parameters:{action:''}});
@@ -142,7 +142,7 @@ try{
  await page.reload({waitUntil:'load'});
  const persisted=await page.evaluate(async id=>{
   const [{openProject},{state},{gameProject},{prepareGameDefinition}]=await Promise.all([
-   import('/js/core/project-hub.js'),import('/js/core/state.js'),import('/js/core/game-project.js'),import('/js/core/game-build.js')
+   (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/project-hub.js'):import('/js/core/project-hub.js')),(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js')),(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/game-project.js'):import('/js/core/game-project.js')),(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/game-build.js'):import('/js/core/game-build.js'))
   ]);
   if(!openProject(id))throw Error('Could not reopen visually connected Animator');
   const build=prepareGameDefinition({entities:state.entities,camera:state.camera,mode:'3d',project:gameProject});

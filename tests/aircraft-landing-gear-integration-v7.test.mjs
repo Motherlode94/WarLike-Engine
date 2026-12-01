@@ -6,6 +6,7 @@ import {prepareGameDefinition,gameRuntimeFiles} from '../js/core/game-build.js';
 import {freshGameProject} from '../js/core/game-project.js';
 import {readFileSync} from 'node:fs';
 import {playerModules} from '../js/core/player-modules.js';
+import {shippedModules} from './export-contents.mjs';
 test('Aircraft V7 creates native gear, airframe, systems, collider and dynamic body',()=>{
  const e={id:1,name:'Plane',type:'mesh3d',x:0,y:0,w:220,h:90,depth3d:360,assetId:'primitive-cube'};
  const option=componentChoices('3d').find(o=>o.id==='aircraftLandingGear');
@@ -36,7 +37,7 @@ test('Aircraft V7 fixed wheel mounts, braking, and retraction survive canonical 
  assert.deepEqual(source,before);
  assert.deepEqual(build.project.scenes[0].entities[0].aircraftLandingGear,e.aircraftLandingGear);
  const manifest=JSON.parse(readFileSync(new URL('../runtime-files.json',import.meta.url),'utf8'));
- assert.ok(gameRuntimeFiles(manifest.files,build).includes('js/core/aircraft-landing-gear.js'));
+ assert.ok(shippedModules(gameRuntimeFiles(manifest.files,build)).has('js/core/aircraft-landing-gear.js'));
  assert.ok(playerModules.includes('js/core/aircraft-landing-gear.js'));
 });
 test('Aircraft V7 braking is controlled by pilot only, not arcade movement',()=>{

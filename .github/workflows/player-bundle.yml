@@ -1,0 +1,42 @@
+name: Player bundle (exported games)
+# Exported games load js/runtime/player.bundle.js, built by esbuild from the Engine sources.
+# Pull requests must ship an up-to-date bundle; main rebuilds and commits it when needed.
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths-ignore:
+      - js/runtime/player.bundle.js
+      - runtime-files.json
+      - js/core/player-modules.js
+permissions:
+  contents: write
+jobs:
+  bundle:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock
+      - run: npm run build:runtime
+      - name: Pull request — generated files must be committed
+        if: github.event_name == 'pull_request'
+        run: |
+          if ! git diff --quiet -- js/runtime/player.bundle.js runtime-files.json js/core/player-modules.js; then
+            git diff --stat -- js/runtime/player.bundle.js runtime-files.json js/core/player-modules.js
+            echo "::error::Run 'npm run build:runtime' and commit the player bundle and manifests."
+            exit 1
+          fi
+      - name: Main — commit the rebuilt bundle and manifests
+        if: github.event_name == 'push' && github.repository == 'Motherlode94/WarLike-Engine'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- js/runtime/player.bundle.js runtime-files.json js/core/player-modules.js
+          if ! git diff --cached --quiet; then
+            git commit -m "build(runtime): rebuild player bundle and manifests"
+            git push origin HEAD:main
+          fi

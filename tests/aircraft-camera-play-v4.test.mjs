@@ -4,10 +4,11 @@ import {readFileSync} from 'node:fs';
 import {playerModules} from '../js/core/player-modules.js';
 import {aircraftCameraView,defaultAircraftCamera} from '../js/core/aircraft-camera.js';
 import {canonicalScene,runtimeEntities} from '../js/core/scene-contract.js';
-const source=readFileSync(new URL('../js/core/viewport-3d.js',import.meta.url),'utf8');
+import {viewport3dSource} from './viewport-3d-source.mjs';
+const source=viewport3dSource();
 test('Cockpit and external chase cameras are actually connected to the Play renderer',()=>{
  assert.match(source,/aircraftCameraView\(vehicle,/);
- assert.match(source,/aircraftViewMode=nextAircraftCameraMode\(aircraftViewMode\)/);
+ assert.match(source,/(?:vp\.)?aircraftViewMode=nextAircraftCameraMode\((?:vp\.)?aircraftViewMode\)/);
  assert.match(source,/aircraftFlightInstruments\(aircraft\)/);
  assert.match(source,/warlikeAircraft3dHud/);
  assert.match(source,/aircraftHud\.hidden=true/);

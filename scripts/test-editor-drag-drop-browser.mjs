@@ -20,12 +20,12 @@ verify.beforePlay=async(page,mode,exported)=>{
  const snapshot=()=>page.evaluate(()=>JSON.parse(JSON.stringify(window.__nativeState.entities)));
  const row=id=>page.locator('.unity-hierarchy-row[data-object-id="'+id+'"]');
  const handle=id=>row(id).locator('.hierarchy-object-label');
- const select=async ids=>page.evaluate(async ids=>{const {state,notify}=await import('/js/core/state.js');state.selected=ids;notify()},ids);
+ const select=async ids=>page.evaluate(async ids=>{const {state,notify}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));state.selected=ids;notify()},ids);
  const folder=async id=>{await page.locator('#visualPackFolders [data-folder-id="'+id+'"]').click()};
  const source=id=>page.locator('#visualPackItems .free-asset-preview[data-asset-id="'+id+'"]');
  const history=async name=>{await page.locator('#studioMenus>details>summary').filter({hasText:/^Édition$/}).click();await page.getByRole('menu',{name:'Édition',exact:true}).getByRole('menuitem').filter({has:page.locator('.unity-menu-label').filter({hasText:new RegExp('^'+name+'$')})}).click()};
  console.log('Drag/drop '+mode+': hierarchy');
- await page.evaluate(async()=>{const {record}=await import('/js/core/history.js');record('État avant les dépôts')});
+ await page.evaluate(async()=>{const {record}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/history.js'):import('/js/core/history.js'));record('État avant les dépôts')});
  const original=await snapshot();
  await select([10,30]);await handle(10).dragTo(row(40),{targetPosition:{x:90,y:12}});
  let data=await snapshot();assert.equal(data.find(o=>o.id===10).parentId,40);assert.equal(data.find(o=>o.id===30).parentId,40);
@@ -67,7 +67,7 @@ verify.beforePlay=async(page,mode,exported)=>{
  if(mode==='3d')await handle(40).dblclick();
  const scenePoint=await page.evaluate(async mode=>{
   const canvas=document.querySelector(mode==='3d'?'#canvas3d':'#canvas'),r=canvas.getBoundingClientRect();
-  const {resolveAnimatorSceneTarget}=await import('/js/ui/project-animator-assets.js');
+  const {resolveAnimatorSceneTarget}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/ui/project-animator-assets.js'):import('/js/ui/project-animator-assets.js'));
   for(let y=8;y<r.height;y+=12)for(let x=8;x<r.width;x+=12)if(resolveAnimatorSceneTarget({clientX:r.left+x,clientY:r.top+y},canvas,mode)?.id===40)return {x,y};
   throw Error('Authored object 40 must be visible and pickable');
  },mode);
@@ -77,7 +77,7 @@ verify.beforePlay=async(page,mode,exported)=>{
  // not fall back to whichever object happens to be selected.
  const empty=await page.evaluate(async mode=>{
   const canvas=document.querySelector(mode==='3d'?'#canvas3d':'#canvas'),r=canvas.getBoundingClientRect();
-  const {resolveAnimatorSceneTarget}=await import('/js/ui/project-animator-assets.js');
+  const {resolveAnimatorSceneTarget}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/ui/project-animator-assets.js'):import('/js/ui/project-animator-assets.js'));
   for(let y=8;y<r.height;y+=30)for(let x=8;x<r.width;x+=30)if(!resolveAnimatorSceneTarget({clientX:r.left+x,clientY:r.top+y},canvas,mode))return {x,y};
   throw Error('No empty scene drop point available');
  },mode);

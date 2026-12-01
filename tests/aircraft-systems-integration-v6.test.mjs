@@ -7,6 +7,7 @@ import {defaultAirplanePhysics,solveAircraftForces} from '../js/core/aircraft-fl
 import {canonicalScene,runtimeEntities} from '../js/core/scene-contract.js';
 import {readFileSync} from 'node:fs';
 import {playerModules} from '../js/core/player-modules.js';
+import {viewport3dSource} from './viewport-3d-source.mjs';
 
 test('Aircraft Systems component creates required Rapier chassis in 3D and preserves it on reload',()=>{
  const e={id:11,name:'Aircraft',type:'mesh3d',x:0,y:0,w:200,h:75,depth3d:230};
@@ -46,7 +47,7 @@ test('V6 existing flight profile and empty aircraft systems remain compatible',(
 });
 test('V6 systems respond to actual piloting controls in runtime; Play HUD is wired',()=>{
  const src=readFileSync(new URL('../js/core/vehicle-3d.js',import.meta.url),'utf8');
- const hud=readFileSync(new URL('../js/core/viewport-3d.js',import.meta.url),'utf8');
+ const hud=viewport3dSource();
  assert.match(src,/stepAircraftSystems\(drivingCar\.aircraftSystems,/);
  assert.match(hud,/aircraft\.aircraftSystems\.flaps\.position/);
  const s=defaultAircraftSystems();stepAircraftSystems(s,'airplane',new Set(['b','x','g']),.1,1);

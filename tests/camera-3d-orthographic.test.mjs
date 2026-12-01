@@ -5,6 +5,7 @@ import {defaultSceneCamera,sceneCameraView,cameraLens3d} from '../js/core/scene-
 import {sceneCameraFrustum3d} from '../js/core/editor-camera-frustum-3d.js';
 import {cameraRay3d,project3d,groundHit3d} from '../js/core/viewport-3d.js';
 import {blendCameraPose3d} from '../js/core/camera-transition-3d.js';
+import {viewport3dSource} from './viewport-3d-source.mjs';
 
 const camera=(settings={},extra={})=>({id:1,type:'object',x:0,y:640,w:16,h:16,elevation3d:10,rotation:180,rotationX3d:90,...extra,sceneCamera3d:{...defaultSceneCamera(),mode:'fixed',...settings}});
 const close=(a,b,eps=1e-6)=>assert.ok(Math.abs(a-b)<eps,a+' ≠ '+b);
@@ -54,7 +55,7 @@ test('blending between cameras keeps a valid lens',()=>{
 });
 
 test('shaders and particles use the real lens (no hard-coded 60° / 0.1–300)',()=>{
- const viewport=readFileSync(new URL('../js/core/viewport-3d.js',import.meta.url),'utf8');
+ const viewport=viewport3dSource();
  const fx=readFileSync(new URL('../js/core/fx-renderer-3d.js',import.meta.url),'utf8');
  assert.match(viewport,/uniform bool uOrthographic/);
  assert.match(viewport,/function setProjectionUniforms/);

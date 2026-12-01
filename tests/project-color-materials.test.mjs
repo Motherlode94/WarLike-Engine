@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {viewport3dSource} from './viewport-3d-source.mjs';
 const source=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 test('a named project saves and restores its own Hub accent',()=>{
  const code=source('js/core/project-hub.js');
@@ -10,7 +11,7 @@ test('a named project saves and restores its own Hub accent',()=>{
  assert.match(code,/--project-accent/);
 });
 test('procedural 3D renderer has configurable material response and detailed geometry',()=>{
- const renderer=source('js/core/viewport-3d.js');
+ const renderer=viewport3dSource();
  assert.match(renderer,/uRoughness,uMetallic/);
  assert.match(renderer,/uniform1f\(u\.roughness/);
  assert.match(renderer,/uniform1f\(u\.metallic/);

@@ -22,7 +22,7 @@ verify.beforePlay=async(page,mode,exported)=>{
  await noPresets(page);if(exported)return;
  const snapshot=()=>page.evaluate(()=>JSON.parse(JSON.stringify(window.__nativeState.entities)));const before=await snapshot();
  const game=page.locator('#studioMenus>details').filter({has:page.locator('summary').filter({hasText:/^Game$/})});await game.locator(':scope>summary').click();assert.doesNotMatch(await game.innerText(),/Scènes démo|Scène super-héros|Scène de survie|Le phare et la vallée|Ajouter Game Mode/);await captureBrowserFrame(page,new URL('../.validation-tools/native-manual-authoring/'+mode+'-game-menu.png',import.meta.url).pathname);await page.keyboard.press('Escape');assert.deepEqual(await snapshot(),before,'Opening Game never replaces the scene');
- const inspect=async id=>page.evaluate(async id=>{const {state,notify}=await import('/js/core/state.js');state.selected=[id];notify();},id);
+ const inspect=async id=>page.evaluate(async id=>{const {state,notify}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));state.selected=[id];notify();},id);
  if(mode==='3d'){
   await inspect(7778);assert.equal(await page.locator('#properties>.inspector-component[data-component-title="Collider 3D"]').count(),1,'One Collider panel for the installed shape');assert.equal(await page.locator('#properties>.inspector-component[data-component-title="Box Collider 3D"]').count(),0,'No duplicate legacy Box Collider');
  }

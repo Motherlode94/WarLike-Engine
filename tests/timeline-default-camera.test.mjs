@@ -7,6 +7,7 @@ import {readFileSync} from 'node:fs';
 import {CameraTransition3d} from '../js/core/camera-transition-3d.js';
 import {sceneCameraView,defaultSceneCamera} from '../js/core/scene-camera-3d.js';
 import {shakeCameraPose3d} from '../js/core/director-tracks.js';
+import {viewport3dSource} from './viewport-3d-source.mjs';
 
 const shot=(extra={},settings={})=>({id:7,name:'Plan A',type:'object',x:0,y:640,elevation3d:4,rotation:180,rotationX3d:20,w:24,h:24,sceneCamera3d:{...defaultSceneCamera(),mode:'fixed',enabled:false,...settings},...extra});
 // The view the default camera was drawing: no lens of its own, like the engine's follow camera.
@@ -42,10 +43,10 @@ test('the shake moves the eye only, within its amplitude, and is the same for on
  assert.equal(shakeCameraPose3d(pose,0,1),pose);assert.equal(shakeCameraPose3d(null,.3,1),null);
 });
 test('the 3D view hands the drawn view to the blend and shakes the default camera too',()=>{
- const view=readFileSync(new URL('../js/core/viewport-3d.js',import.meta.url),'utf8');
- assert.match(view,/cameraTransition\.update\(selectedCamera,desired,dt,\{previous:drawnPose\}\)/);
- assert.match(view,/view3d\.lastCamera=cam;drawnPose=state\.playing\?cam:null;/,'only a view drawn by the game counts');
- assert.match(view,/\}else\{cameraTransition\.reset\(\);transitionPose=null;frameShake=null;drawnPose=null\}/,'nothing is carried into the editor or the next game');
- assert.match(view,/const camera=\(\)=>\{const pose=gameCamera\(\);return frameShake&&pose\?\.eye&&pose!==transitionPose\?shakeCameraPose3d\(pose,frameShake\.amplitude,frameShake\.seconds\):pose\};/,'the default camera is shaken once, a Scene Camera is not shaken twice');
+ const view=viewport3dSource();
+ assert.match(view,/cameraTransition\.update\(selectedCamera,desired,dt,\{previous:(?:vp\.)?drawnPose\}\)/);
+ assert.match(view,/view3d\.lastCamera=cam;(?:vp\.)?drawnPose=state\.playing\?cam:null;/,'only a view drawn by the game counts');
+ assert.match(view,/\}else\{cameraTransition\.reset\(\);transitionPose=null;frameShake=null;(?:vp\.)?drawnPose=null\}/,'nothing is carried into the editor or the next game');
+ assert.match(view,/const camera=(?:vp\.camera=)?\(\)=>\{const pose=gameCamera\(\);return frameShake&&pose\?\.eye&&pose!==transitionPose\?shakeCameraPose3d\(pose,frameShake\.amplitude,frameShake\.seconds\):pose\};/,'the default camera is shaken once, a Scene Camera is not shaken twice');
  assert.match(view,/frameShake=cinematic\.shake>0&&gameIsRunning\(\)&&!\(typeof matchMedia==='function'&&matchMedia\('\(prefers-reduced-motion:reduce\)'\)\.matches\)\?/,'no shake while paused or when the player asks for reduced motion');
 });

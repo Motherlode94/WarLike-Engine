@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {viewport3dSource} from './viewport-3d-source.mjs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 test('Project 3D must never render the 2D canvas beneath the 3D toolbar',()=>{
  const css=read('css/style.css');
@@ -8,7 +9,7 @@ test('Project 3D must never render the 2D canvas beneath the 3D toolbar',()=>{
  assert.match(css,/body\[data-workspace="3d"\]\s+#viewport>#canvas3d\{display:block!important\}/);
 });
 test('WebGL errors display user-visible 3D failure instead of silently keeping 2D',()=>{
- const script=read('js/core/viewport-3d.js');
+ const script=viewport3dSource();
  assert.match(script,/const renderFailure=/);
  assert.match(script,/id='webglFailure'/);
  assert.match(script,/ERREUR MOTEUR 3D/);

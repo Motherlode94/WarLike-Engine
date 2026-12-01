@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {viewport3dSource} from './viewport-3d-source.mjs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 
 test('WarLike editor no longer offers bundled demonstration games',()=>{
@@ -33,6 +34,6 @@ test('native creative systems and legacy test fixtures remain available',()=>{
  assert.match(start,/name:'Main Camera'/);
  assert.match(start,/name:'Terrain'/);
  assert.match(start,/name:'Directional Light'/);
- assert.match(read('js/core/viewport-3d.js'),/realGlbBuffers/);
+ assert.match(viewport3dSource(),/realGlbBuffers/);
  assert.match(read('js/core/gaia-terrain-sculpt.js'),/terrainSurfaceMesh3d/);
 });

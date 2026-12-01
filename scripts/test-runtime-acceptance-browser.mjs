@@ -27,8 +27,8 @@ for(const mode of ['2d','3d']){
  // Explicitly verify the extracted Web runtime before the browser tests.
  const base=path.join(built,mode);
  const html=await readFile(path.join(base,'index.html'),'utf8');
- assert.match(html,/src=["']\.\/js\/game-build-player\.js["']/,'Portable '+mode+' HTML must load its own bootstrap');
- for(const required of ['js/game-build-player.js','js/runtime/bootstrap.js','js/core/runtime-session.js']){
+ assert.match(html,/src=["']\.\/js\/runtime\/player\.bundle\.js["']/,'Portable '+mode+' HTML must load its own player bundle');
+ for(const required of ['js/runtime/player.bundle.js','js/assets/imported-models-3d.js','vendor/rapier3d/rapier.mjs']){
   const bytes=await readFile(path.join(base,required)).catch(()=>null);
   assert.ok(bytes?.byteLength,'Missing '+required+' in isolated '+mode+' export');
  }
@@ -56,8 +56,8 @@ try{
  page.setDefaultTimeout(30000);page.on('pageerror',e=>errors.push(e.message));
  page.on('dialog',async d=>{errors.push('Unexpected dialog: '+d.message());await d.dismiss();});
  const snapshot=()=>page.evaluate(async()=>{
-  const {state}=await import('/js/core/state.js'),{sequenceRuntime}=await import('/js/core/logic-sequences.js'),{blueprintDebugger:d}=await import('/js/core/blueprint-debugger.js');
-  const {gameSession}=await import('/js/core/game-session.js'),{runtimeSession}=await import('/js/core/runtime-session.js'),{view3d}=await import('/js/core/viewport-3d.js');
+  const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js')),{sequenceRuntime}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/logic-sequences.js'):import('/js/core/logic-sequences.js')),{blueprintDebugger:d}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/blueprint-debugger.js'):import('/js/core/blueprint-debugger.js'));
+  const {gameSession}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/game-session.js'):import('/js/core/game-session.js')),{runtimeSession}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/runtime-session.js'):import('/js/core/runtime-session.js')),{view3d}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/viewport-3d-shared.js'):import('/js/core/viewport-3d-shared.js'));
   return {playing:state.playing,entities:JSON.parse(JSON.stringify(state.entities)),score:sequenceRuntime.globals.score,nativeRotation:sequenceRuntime.globals.nativeRotation,
    paused:d.paused,node:d.current?.nodeId,stack:d.current?.stack,reason:d.reason,elapsed:gameSession.elapsed,phase:runtimeSession.phase,error:runtimeSession.error,sequenceErrors:sequenceRuntime.errors,glError:view3d.gl?.getError(),renderError:view3d.error};
  });
@@ -66,14 +66,14 @@ try{
   mark('editor '+mode+' '+(native?'C#':'Web'));
   await page.goto('http://127.0.0.1:8000/',{waitUntil:'load'});await page.locator('body.reference-engine').waitFor();
   const authored=await page.evaluate(async({mode,native})=>{
-   const {runtimeFixture}=await import('/tests/runtime-acceptance-fixture.mjs'),{createProject,saveProject}=await import('/js/core/project-hub.js');
-   const {restoreWorkspaces}=await import('/js/core/workspaces.js'),{state,notify}=await import('/js/core/state.js');
+   const {runtimeFixture}=await import('/tests/runtime-acceptance-fixture.mjs'),{createProject,saveProject}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/project-hub.js'):import('/js/core/project-hub.js'));
+   const {restoreWorkspaces}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/workspaces.js'):import('/js/core/workspaces.js')),{state,notify}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));
    const fixture=runtimeFixture(mode,native),id=createProject('QA '+mode+' '+(native?'C#':'Web'),mode);
    const slot={entities:fixture.entities,selected:[1],nextId:4,camera:fixture.camera,game:{...fixture.project,id}};
    restoreWorkspaces({workspaceMode:mode,workspaces:{'2d':mode==='2d'?slot:{entities:[],selected:[],nextId:1,camera:fixture.camera},'3d':mode==='3d'?slot:{entities:[],selected:[],nextId:1,camera:fixture.camera}}});
    saveProject();notify();return JSON.parse(JSON.stringify(state.entities));
   },{mode,native});
-  await page.evaluate(async token=>(await import('/js/core/native-bridge-client.js')).setNativeBridgeToken(token),bridgeLog.match(/CLÉ DE SESSION C# : ([A-Za-z0-9_-]+)/)?.[1]||'');
+  await page.evaluate(async token=>(await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/native-bridge-client.js'):import('/js/core/native-bridge-client.js'))).setNativeBridgeToken(token),bridgeLog.match(/CLÉ DE SESSION C# : ([A-Za-z0-9_-]+)/)?.[1]||'');
   await page.locator('#hubClose').click();await page.locator('#play').click();if(native)await page.locator('#scriptTrustAllow').click();
   let s=await until(s=>s.paused&&s.node==='action1','break before first side effect');assert.equal(s.score,0);assert.equal(s.phase,'ready');
   await page.locator('#blueprintDialog').waitFor({state:'visible'});await page.locator('#bpDebugStatus').getByText(/Point d’arrêt/).waitFor();
@@ -114,7 +114,7 @@ try{
   try{await play.waitFor({state:'visible',timeout:15000})}
   catch(error){throw Error('P0 isolated export '+mode+': missing Jouer button; page errors='+JSON.stringify(errors)+'; failed resources='+JSON.stringify(failed)+'; external='+JSON.stringify(external)+'; cause='+error.message)}
   await play.click();
-  let result;const deadline=Date.now()+30000;do{result=await game.evaluate(async()=>{const base='./js/core/',{sequenceRuntime}=await import(base+'logic-sequences.js'),{blueprintDebugger}=await import(base+'blueprint-debugger.js'),{view3d}=await import(base+'viewport-3d.js');return {score:sequenceRuntime.globals.score,paused:blueprintDebugger.paused,errors:sequenceRuntime.errors,glError:view3d.gl?.getError(),renderError:view3d.error};});if(result.score===7)break;await delay(50);}while(Date.now()<deadline);
+  let result;const deadline=Date.now()+30000;do{result=await game.evaluate(async()=>{const base='./js/core/',load=name=>globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__(base+name):import(base+name),{sequenceRuntime}=await load('logic-sequences.js'),{blueprintDebugger}=await load('blueprint-debugger.js'),{view3d}=await load('viewport-3d-shared.js');return {score:sequenceRuntime.globals.score,paused:blueprintDebugger.paused,errors:sequenceRuntime.errors,glError:view3d.gl?.getError(),renderError:view3d.error};});if(result.score===7)break;await delay(50);}while(Date.now()<deadline);
   assert.equal(result.score,7,'shipped graph must run through saved breakpoints');assert.equal(result.paused,false);assert.deepEqual(result.errors,[]);
   if(mode==='3d'){assert.equal(result.glError,0);assert.ok(!result.renderError);}
   await game.screenshot({path:path.join(output,'export-'+mode+'.png')});assert.deepEqual(external,[]);assert.deepEqual(failed,[]);await offline.close();report.push({mode,exportIsolated:true,savedBreakpointsIgnored:true});

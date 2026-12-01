@@ -27,21 +27,21 @@ try{
  const page=await (await browser.newContext({viewport:{width:1400,height:900}})).newPage(),errors=[];
  page.on('pageerror',error=>errors.push(error.message));page.on('console',message=>{if(message.type()==='error'&&!/404/.test(message.text()))errors.push(message.text().slice(0,200))});page.on('dialog',dialog=>dialog.accept());page.setDefaultTimeout(60000);
  await page.goto('http://127.0.0.1:'+server.address().port+'/',{waitUntil:'load'});await page.locator('#hubOverlay .hub-window[data-simple-hub="true"]').waitFor();
- await page.evaluate(async()=>{(await import('/js/core/project-hub.js')).createProject('FPS extension','3d')});
+ await page.evaluate(async()=>{(await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/project-hub.js'):import('/js/core/project-hub.js'))).createProject('FPS extension','3d')});
  if(await page.locator('#hubOverlay').isVisible())await page.locator('#hubClose').click();
  // The kit, as the menu creates it. The player is made unkillable for the test only.
  const kit=await page.evaluate(async()=>{
-  const {state,notify}=await import('/js/core/state.js'),{createSceneItem}=await import('/js/core/editor-create-catalog.js');
+  const {state,notify}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js')),{createSceneItem}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/editor-create-catalog.js'):import('/js/core/editor-create-catalog.js'));
   if(!createSceneItem('fps-kit'))throw Error('kit');const player=state.entities.find(o=>o.playable3d);player.stats.maxHealth=player.stats.health=1e6;
   // Ammunition comes back after 2 s instead of 20, so that the test can watch it return.
   for(const o of state.entities)if(o.fpsPickup?.kind==='ammo')o.fpsPickup.respawn=2;notify();
   return {objects:state.entities.length,models:state.entities.filter(o=>o.enabled===false).map(o=>o.name)};
  });
  assert.equal(kit.objects,19);assert.deepEqual(kit.models,['Modèle · Assaillant','Modèle · Tireur']);
- const authored=await page.evaluate(async()=>JSON.stringify((await import('/js/core/state.js')).state.entities));
- await page.locator('#play').click();await untilPage(page,async()=>(await import('/js/core/state.js')).state.playing);
+ const authored=await page.evaluate(async()=>JSON.stringify((await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'))).state.entities));
+ await page.locator('#play').click();await untilPage(page,async()=>(await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'))).state.playing);
  const snap=()=>page.evaluate(async()=>{
-  const {state}=await import('/js/core/state.js'),{sequenceRuntime}=await import('/js/core/logic-sequences.js'),{gameSession}=await import('/js/core/game-session.js'),fps=await import('/js/core/fps-extension.js');
+  const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js')),{sequenceRuntime}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/logic-sequences.js'):import('/js/core/logic-sequences.js')),{gameSession}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/game-session.js'):import('/js/core/game-session.js')),fps=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/fps-extension.js'):import('/js/core/fps-extension.js'));
   const g=sequenceRuntime.globals,player=state.entities.find(o=>o.playable3d),hud=document.querySelector('.warlike-fps-hud'),view=hud?.querySelector('.fps-viewmodel'),loadout=fps.fpsLoadoutOf(player);
   let painted=0;if(view&&!view.hidden&&view.width){const data=view.getContext('2d').getImageData(Math.round(view.width*.45),Math.round(view.height*.45),Math.round(view.width*.55),Math.round(view.height*.55)).data;for(let i=3;i<data.length;i+=16)if(data[i]>40)painted++}
   const foes=state.entities.filter(o=>o.fpsWaveOwner&&o.stats.health>0&&!o._sequenceDestroyed);
@@ -67,7 +67,7 @@ try{
  view=await until('the first wave comes out',v=>v.wave===1&&v.enemies===3);assert.equal(view.shooters,0,'no shooter in the first wave');assert.match(view.hud.wave,/^Vague 1 \/ 3 · 3 ennemis$/);
  // --- Firing: the camera is aimed at the chest of the nearest enemy, then F is held until it falls.
  const aim=()=>page.evaluate(async()=>{
-  const {state}=await import('/js/core/state.js'),{view3d}=await import('/js/core/viewport-3d.js');const player=state.entities.find(o=>o.playable3d);
+  const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js')),{view3d}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/viewport-3d-shared.js'):import('/js/core/viewport-3d-shared.js'));const player=state.entities.find(o=>o.playable3d);
   const eye=[(player.x+player.w/2)/64,(player.elevation3d||0)+player.h/64*.9,(player.y+(player.depth3d||player.h)/2)/64];
   const foes=state.entities.filter(o=>o.fpsWaveOwner&&o.stats.health>0&&!o._sequenceDestroyed).map(o=>({o,at:[(o.x+o.w/2)/64,(o.elevation3d||0)+o.h/64*.6,(o.y+(o.depth3d||o.h)/2)/64]}));
   if(!foes.length)return false;const near=foes.sort((a,b)=>Math.hypot(a.at[0]-eye[0],a.at[2]-eye[2])-Math.hypot(b.at[0]-eye[0],b.at[2]-eye[2]))[0].at;
@@ -79,12 +79,12 @@ try{
  assert.ok(view.ammo<30||view.reserve<120,'rounds were fired');assert.ok(['head','body','limb'].includes(view.zone),'hits register in a zone: '+view.zone);
  report.checks.push('firing: aimed enemy killed, zone '+view.zone);
  // --- Grenade: looking at the ground, one press; it becomes an object, then explodes.
- await page.evaluate(async()=>{(await import('/js/core/viewport-3d.js')).view3d.pitch=.75});
+ await page.evaluate(async()=>{(await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/viewport-3d-shared.js'):import('/js/core/viewport-3d-shared.js'))).view3d.pitch=.75});
  view=await press('g','a grenade is thrown',v=>v.grenades===2&&v.flying===1);assert.equal(view.hud.grenades,'✹ 2 · G');
  view=await until('the grenade explodes and leaves the scene',v=>v.flying===0,30000);
  report.checks.push('grenade thrown and exploded');
  // --- Pickups: the test puts the player on them.
- const stand=kind=>page.evaluate(async kind=>{const {state}=await import('/js/core/state.js');const player=state.entities.find(o=>o.playable3d),target=state.entities.find(o=>o.fpsPickup?.kind===kind&&!o._sequenceDestroyed&&!o._fpsPickupAway);if(!target)return false;if(kind==='health')player.stats.health=player.stats.maxHealth-60;player.x=target.x;player.y=target.y;return true},kind);
+ const stand=kind=>page.evaluate(async kind=>{const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));const player=state.entities.find(o=>o.playable3d),target=state.entities.find(o=>o.fpsPickup?.kind===kind&&!o._sequenceDestroyed&&!o._fpsPickupAway);if(!target)return false;if(kind==='health')player.stats.health=player.stats.maxHealth-60;player.x=target.x;player.y=target.y;return true},kind);
  const reserve=(await snap()).reserve;assert.equal((await snap()).ammoPickups,2);assert.ok(await stand('ammo'));view=await until('ammunition is picked up',v=>v.reserve>reserve&&/munitions/.test(v.hud?.notice||''),20000);assert.equal(view.ammoPickups,1,'the pickup taken is away');
  assert.ok(await stand('health'));view=await until('health is picked up',v=>/santé/.test(v.hud?.notice||''),20000);
  view=await until('the ammunition comes back after its delay',v=>v.ammoPickups===2,30000);
@@ -92,14 +92,14 @@ try{
  assert.ok(await stand('weapon'));view=await until('the weapon is picked up and in hand',v=>v.weapon==='smg'&&/4 · Pistolet-mitrailleur\*/.test(v.hud?.slots||''),20000);
  report.checks.push('pickups: ammunition (and its return), health, grenades, weapon');
  // --- Waves: the test finishes each wave; from the second, one enemy out of three is a shooter.
- const finish=()=>page.evaluate(async()=>{const {state}=await import('/js/core/state.js');for(const o of state.entities)if(o.fpsWaveOwner&&o.stats.health>0)o.stats.health=0});
+ const finish=()=>page.evaluate(async()=>{const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));for(const o of state.entities)if(o.fpsWaveOwner&&o.stats.health>0)o.stats.health=0});
  await finish();view=await until('the second wave comes out',v=>v.wave===2&&v.enemies===5);assert.equal(view.shooters,1,'one shooter among five');
  await finish();view=await until('the third wave comes out',v=>v.wave===3&&v.enemies===8);assert.equal(view.shooters,2,'two shooters among eight');
  await finish();view=await until('the game is won',v=>v.phase==='won');assert.equal(view.kills,16,'3 + 5 + 8 enemies');assert.equal(view.scriptErrors,0);
  report.checks.push('three waves (3, 5 with 1 shooter, 8 with 2), victory after 16 kills');
  // --- Stop: the authored scene comes back, strictly.
- await page.locator('#play').click();await untilPage(page,async()=>!(await import('/js/core/state.js')).state.playing);
- assert.equal(await page.evaluate(async()=>JSON.stringify((await import('/js/core/state.js')).state.entities)),authored,'Stop restores the authored scene');
+ await page.locator('#play').click();await untilPage(page,async()=>!(await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'))).state.playing);
+ assert.equal(await page.evaluate(async()=>JSON.stringify((await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'))).state.entities)),authored,'Stop restores the authored scene');
  assert.equal(await page.evaluate(()=>document.querySelector('.warlike-fps-hud')?.hidden),true,'HUD hidden outside Play');
  report.checks.push('Stop restores the authored scene');
  assert.deepEqual(errors,[],'no page error');

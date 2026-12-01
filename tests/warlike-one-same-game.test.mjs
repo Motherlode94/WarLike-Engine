@@ -5,6 +5,7 @@ import {readFileSync} from 'node:fs';
 import {createWarlikeOneGame,WARLIKE_ONE_TITLE,WARLIKE_ONE_GAME_ID} from '../js/core/warlike-one-game.js';
 import {createWarlikeOneScene} from '../js/core/warlike-one-scene.js';
 import {playableGames,gameDefinitionFor,validGameData} from '../js/play-scene.js';
+import {viewport3dSource} from './viewport-3d-source.mjs';
 
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 
@@ -31,7 +32,7 @@ test('the editor opens one WARLIKE ONE project and reuses it',()=>{
 test('the player preview runs the real player page and hands it the open project',async()=>{
  const source=read('js/ui/player-preview.js');
  assert.match(source,/play\.html\?game=warlike-one&live=1/);assert.match(source,/__WARLIKE_EDITOR_SUSPENDED__=true/);assert.match(source,/__WARLIKE_EDITOR_SUSPENDED__=false/);
- assert.match(read('js/core/viewport-3d.js'),/document\.hidden\|\|globalThis\.__WARLIKE_EDITOR_SUSPENDED__/);assert.match(read('js/core/renderer.js'),/workspace\.mode!=='2d'\|\|globalThis\.__WARLIKE_EDITOR_SUSPENDED__/);
+ assert.match(viewport3dSource(),/document\.hidden\|\|globalThis\.__WARLIKE_EDITOR_SUSPENDED__/);assert.match(read('js/core/renderer.js'),/workspace\.mode!=='2d'\|\|globalThis\.__WARLIKE_EDITOR_SUSPENDED__/);
  const {answerPlayer,playerPreviewUrl}=await import('../js/ui/player-preview.js');
  assert.equal(playerPreviewUrl('https://warlike-engine.pages.dev/index.html'),'https://warlike-engine.pages.dev/play.html?game=warlike-one&live=1');
  const sent=[],frame={postMessage:(message,origin)=>sent.push([message,origin])},definition={format:'warlike.game.v1'},origin='https://warlike-engine.pages.dev';

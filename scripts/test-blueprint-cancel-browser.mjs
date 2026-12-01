@@ -23,10 +23,10 @@ try{
  browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--in-process-gpu']});
  page=await browser.newPage({viewport:{width:1600,height:1000}});page.setDefaultTimeout(20000);page.on('pageerror',e=>report.errors.push(e.message));
  await page.goto('http://127.0.0.1:'+server.address().port);await page.locator('#hubOverlay').waitFor({state:'visible'});
- const graph=()=>page.evaluate(async()=>JSON.parse(JSON.stringify((await import('/js/core/state.js')).state.entities[0].sequence.graph)));
+ const graph=()=>page.evaluate(async()=>JSON.parse(JSON.stringify((await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'))).state.entities[0].sequence.graph)));
  for(const cancel of ['Escape','close','outside','pointercancel','accept']){
   await page.evaluate(async()=>{
-   const [{createProject},{state,notify}]=await Promise.all([import('/js/core/project-hub.js'),import('/js/core/state.js')]);
+   const [{createProject},{state,notify}]=await Promise.all([(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/project-hub.js'):import('/js/core/project-hub.js')),(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'))]);
    createProject('Blueprint regression','2d');state.entities=[{id:41,name:'Actor regression',type:'character',x:100,y:100,w:40,h:60,customLegacyComponent:{untouched:true},sequence:{event:'start',instructions:[{type:'message',value:'Original'}]}}];state.nextId=42;state.selected=[41];notify();
   });
   if(await page.locator('#hubOverlay').isVisible())await page.locator('#hubClose').click();
@@ -52,7 +52,7 @@ try{
    assert.equal(after.links.length,before.links.length+1,'Intentional wire-drop still inserts a connected action');
    const added=after.nodes.find(n=>!before.nodes.some(old=>old.id===n.id));assert(after.links.some(link=>link.from===event.id&&link.to===added.id));
   }else assert.deepEqual(after.links,before.links,'Free placement after cancel must leave all original connections intact');
-  assert.equal(await page.evaluate(async()=>(await import('/js/core/state.js')).state.entities[0].customLegacyComponent.untouched),true);
+  assert.equal(await page.evaluate(async()=>(await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'))).state.entities[0].customLegacyComponent.untouched),true);
   report.checks.push(cancel==='accept'?'Wire-drop selection connects the chosen action':cancel+': cancelled wire, then independent node placement');
   await capture(cancel);await page.locator('#blueprintClose').click();
  }

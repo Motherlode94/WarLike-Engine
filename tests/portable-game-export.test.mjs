@@ -52,7 +52,7 @@ test('ZIP includes the original imported GLB and a bootable catalogue with no bl
   const result=await exportGamePackage({entities:[entity],mode:'3d',project:freshGameProject()},{fetcher:async url=>url.pathname.endsWith('runtime-files.json')?Response.json({files}):new Response(await readFile(url))});
   const entries=unzip(new Uint8Array(await result.blob.arrayBuffer())),decode=path=>new TextDecoder().decode(entries.get(path));
   const path='assets/imported/'+model.id+'.glb';assert.ok(entries.has(path));assert.equal(parseGlb(entries.get(path).buffer).rig.animations.length,32);
-  assert.match(decode('js/assets/imported-models-3d.js'),new RegExp(model.id));assert.ok(!decode('js/assets/imported-models-3d.js').includes('blob:'));assert.match(decode('index.html'),/game-build-player/);
+  assert.match(decode('js/assets/imported-models-3d.js'),new RegExp(model.id));assert.ok(!decode('js/assets/imported-models-3d.js').includes('blob:'));assert.match(decode('index.html'),/player\.bundle\.js/);
  }finally{importedModels3d.delete(model.id)}
 });
 test('normal inverse transpose respects nonuniform and reflected scales',()=>{

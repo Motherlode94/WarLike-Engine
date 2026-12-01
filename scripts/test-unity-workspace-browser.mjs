@@ -199,7 +199,7 @@ try{
  await createMenu.click();
  await createEmpty.click();
  await gameObjectMenu.waitFor({state:'hidden'});
- assert.equal(await page.evaluate(async()=>{const {state}=await import('/js/core/state.js');return state.entities.length}),1,'One menu action creates exactly one authored object');
+ assert.equal(await page.evaluate(async()=>{const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));return state.entities.length}),1,'One menu action creates exactly one authored object');
  await page.waitForFunction(()=>!!document.querySelector('#hierarchyPanel .hierarchy-object-name'));
  const labels=await page.locator('#hierarchyPanel .hierarchy-object-name').allTextContents();
  assert(labels.some(name=>name.trim().length>0),'Hierarchy must show real GameObject names');
@@ -335,7 +335,7 @@ try{
  await inspectorToggle.click();
  await page.waitForFunction(()=>{const p=document.querySelector('#inspectorPanel');return !p.classList.contains('floating-panel')&&!p.hasAttribute('data-window-maximized');});
  const customRoundTrip=await page.evaluate(async()=>{
-  const {saveCustomLayout,loadCustomLayout,applyLayoutPreset,toggleMaximizeScene}=await import('/js/ui/docking.js');
+  const {saveCustomLayout,loadCustomLayout,applyLayoutPreset,toggleMaximizeScene}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/ui/docking.js'):import('/js/ui/docking.js'));
   const center=document.querySelector('.center-stack');
   center.style.setProperty('--project-height','240px');
   if(!saveCustomLayout())throw Error('Custom layout save failed');
@@ -352,7 +352,7 @@ try{
 
 
  // New 2D/3D projects have a fixed dimension: verify the palette in a real 2D project.
- await page.evaluate(async()=>{const {createProject}=await import('/js/core/project-hub.js');createProject('Tile Palette UI QA','2d')});
+ await page.evaluate(async()=>{const {createProject}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/project-hub.js'):import('/js/core/project-hub.js'));createProject('Tile Palette UI QA','2d')});
  if(await page.locator('#hubOverlay').isVisible())await page.locator('#hubClose').click();
  await page.locator('#tileMapTab').click();await tilePalette.waitFor({state:'visible'});
  assert.equal(await page.locator('#viewport .warlike-tilemap-toolbar').count(),0,

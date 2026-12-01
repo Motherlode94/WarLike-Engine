@@ -5,6 +5,7 @@ import {glbVisualScale3d,glbVisualPlacement3d} from '../js/core/glb-visual-trans
 import {projectedAxisDrag3d,projectedAxisScale3d,projectedAxisRotation3d,alignSceneObjects3d,snapSelected3d} from '../js/core/scene-editing-3d-tools.js';
 import {sceneCamera3d,project3d} from '../js/core/viewport-3d.js';
 import {colliderGeometry3d} from '../js/core/collider-3d.js';
+import {viewport3dSource} from './viewport-3d-source.mjs';
 
 test('GLB renderer dimensions match Inspector/collider dimensions on all axes',()=>{
  const bounds={x:0,y:1.5,z:0,w:4,h:3,d:2};
@@ -17,7 +18,7 @@ test('GLB renderer dimensions match Inspector/collider dimensions on all axes',(
  assert.deepEqual(glbVisualScale3d({...bounds,d:8},normal),[2,1.5,2]);
 });
 test('rendering and GLB surface raycasting share identical visual transform',()=>{
- const source=readFileSync(new URL('../js/core/viewport-3d.js',import.meta.url),'utf8');
+ const source=viewport3dSource();
  assert.match(source,/glbVisualPlacement3d\(box,Number\(entity\.elevation3d\)/);
  assert.match(source,/pos\.map\(\(n,i\)=>n\*glbScale\[i\]\)/);
  assert.match(source,/glbVisualPlacement3d\(b,Number\(o\.elevation3d\)/);

@@ -10,6 +10,7 @@ import {readFile,writeFile,stat,mkdtemp,mkdir} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {chromium} from 'playwright';
+import {shippedInZip} from './export-zip-contents.mjs';
 // page.waitForFunction does not await an async predicate: poll with evaluate instead.
 const until=async(page,predicate,arg,{timeout=30000,what=''}={})=>{const end=Date.now()+timeout;for(;;){try{if(await page.evaluate(predicate,arg))return}catch(error){if(!/context|navigat/i.test(String(error)))throw error}if(Date.now()>end)throw Error('Attente dépassée : '+(what||String(predicate).slice(0,200)));await page.waitForTimeout(50)}};
 const root=path.resolve(import.meta.dirname,'..');
@@ -21,7 +22,7 @@ const shot=async(page,name)=>{if(process.env.WARLIKE_SHOTS)await page.screenshot
 const watch=(page,name)=>{page.on('pageerror',error=>errors.push(name+': '+error.message));page.on('console',message=>{const text=message.text();if(message.type()==='error'&&!/404|Failed to load resource/.test(text))errors.push(name+': '+text.slice(0,300))});page.on('dialog',dialog=>dialog.accept());page.setDefaultTimeout(60000)};
 // What the game shows and holds. Colours are named by their dominant channels: the 2D light of the scene dims them a little.
 const look=(page,mover)=>page.evaluate(async mover=>{
- const {state}=await import('/js/core/state.js'),{sequenceRuntime}=await import('/js/core/logic-sequences.js');
+ const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js')),{sequenceRuntime}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/logic-sequences.js'):import('/js/core/logic-sequences.js'));
  const canvas=document.getElementById('canvas'),c=state.camera,dpr=canvas.width/canvas.clientWidth,g=canvas.getContext('2d');
  const at=(x,y)=>{const [r,gr,b]=g.getImageData(Math.round((x*c.zoom+c.x)*dpr),Math.round((y*c.zoom+c.y)*dpr),1,1).data,hi=v=>v>140,lo=v=>v<70;return hi(r)&&lo(gr)&&lo(b)?'red':lo(r)&&hi(gr)&&lo(b)?'green':lo(r)&&lo(gr)&&hi(b)?'blue':hi(r)&&hi(gr)&&lo(b)?'yellow':lo(r)&&lo(gr)&&lo(b)?'empty':'rgb('+r+','+gr+','+b+')'};
  const map=state.entities.find(o=>o.tilemap2d),size=map.tilemap2d.tileSize,cell=(col,row)=>at(map.x+col*size+size/2,map.y+row*size+size/2),moved=state.entities.find(o=>o.id===mover),line=document.querySelector('.cinematic-subtitle');
@@ -30,25 +31,25 @@ const look=(page,mover)=>page.evaluate(async mover=>{
 },mover);
 async function played(page,what,mover){
  const checks=[];
- await until(page,async()=>{const {state}=await import('/js/core/state.js'),{gameSession}=await import('/js/core/game-session.js');return state.playing&&gameSession.phase==='playing'},null,{what:what+' playing'});
+ await until(page,async()=>{const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js')),{gameSession}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/game-session.js'):import('/js/core/game-session.js'));return state.playing&&gameSession.phase==='playing'},null,{what:what+' playing'});
  // The atlas is an image: wait until its tiles are on screen.
- await until(page,async()=>{const {state}=await import('/js/core/state.js');const canvas=document.getElementById('canvas'),c=state.camera,dpr=canvas.width/canvas.clientWidth,map=state.entities.find(o=>o.tilemap2d),size=map.tilemap2d.tileSize,d=canvas.getContext('2d').getImageData(Math.round(((map.x+2.5*size)*c.zoom+c.x)*dpr),Math.round(((map.y+2.5*size)*c.zoom+c.y)*dpr),1,1).data;return d[0]>140},null,{what:what+' tiles drawn'});
+ await until(page,async()=>{const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));const canvas=document.getElementById('canvas'),c=state.camera,dpr=canvas.width/canvas.clientWidth,map=state.entities.find(o=>o.tilemap2d),size=map.tilemap2d.tileSize,d=canvas.getContext('2d').getImageData(Math.round(((map.x+2.5*size)*c.zoom+c.x)*dpr),Math.round(((map.y+2.5*size)*c.zoom+c.y)*dpr),1,1).data;return d[0]>140},null,{what:what+' tiles drawn'});
  let s=await look(page,mover);
  // Terrain: a row of four, a lone cell, a column of two. The tiles are the ones the editor chose from the neighbours.
  assert.deepEqual(s.cells,['red','green','green','blue','empty','green','green','yellow'],what+': left, middle, middle, right · nothing · lone · top of a column, its filling');checks.push('terrain: each cell shows the tile chosen from its neighbours');
  // Y-sort: « B » stands lower on screen than « A » and comes first in the scene; it is drawn in front.
  assert.equal(s.behind,'blue');assert.equal(s.front,'red');assert.equal(s.overlap,'red',what+': the object standing lower is drawn in front, whatever the scene order');checks.push('Y-sort: the object standing lower on screen is in front');
  // Group conditions: three members at the start.
- await until(page,async()=>(await import('/js/core/logic-sequences.js')).sequenceRuntime.globals.three===1,null,{what:what+' « at least 3 »'});s=await look(page,mover);assert.equal(s.foes,3);assert.equal(s.globals.cleared,undefined,what+': « none left » is false while members remain');
+ await until(page,async()=>(await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/logic-sequences.js'):import('/js/core/logic-sequences.js'))).sequenceRuntime.globals.three===1,null,{what:what+' « at least 3 »'});s=await look(page,mover);assert.equal(s.foes,3);assert.equal(s.globals.cleared,undefined,what+': « none left » is false while members remain');
  // Timeline: the subtitle is on screen between 0.5 s and 3 s; the keys move the object from (600,100) to (700,140) in 2 s.
  await until(page,async()=>document.querySelector('.cinematic-subtitle')?.classList.contains('has-text'),null,{what:what+' subtitle shown'});s=await look(page,mover);assert.equal(s.subtitle,'GuideBienvenue dans le niveau',what+': speaker and line');
- await until(page,async mover=>{const o=(await import('/js/core/state.js')).state.entities.find(o=>o.id===mover);return o.x>620&&o.x<700},mover,{what:what+' object on its way'});s=await look(page,mover);
+ await until(page,async mover=>{const o=(await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'))).state.entities.find(o=>o.id===mover);return o.x>620&&o.x<700},mover,{what:what+' object on its way'});s=await look(page,mover);
  assert.ok(Math.abs((s.mover.y-100)/40-(s.mover.x-600)/100)<.02,what+': between two keys every field is at the same point of the way: '+JSON.stringify(s.mover));
- await until(page,async mover=>{const o=(await import('/js/core/state.js')).state.entities.find(o=>o.id===mover);return o.x===700&&o.y===140},mover,{what:what+' last key reached'});
+ await until(page,async mover=>{const o=(await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'))).state.entities.find(o=>o.id===mover);return o.x===700&&o.y===140},mover,{what:what+' last key reached'});
  await until(page,async()=>!document.querySelector('.cinematic-subtitle')?.classList.contains('has-text'),null,{what:what+' subtitle gone'});
  s=await look(page,mover);assert.deepEqual(s.mover,{x:700,y:140},what+': the object stays on its last key');checks.push('Timeline: the subtitle shows and leaves, the keys move the object and it stays on the last one');await shot(page,what);
  // One action aimed at the group destroys its three members; « none left » then becomes true.
- await page.keyboard.press('x');await until(page,async()=>(await import('/js/core/logic-sequences.js')).sequenceRuntime.globals.cleared===1,null,{what:what+' « none left »'});s=await look(page,mover);
+ await page.keyboard.press('x');await until(page,async()=>(await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/logic-sequences.js'):import('/js/core/logic-sequences.js'))).sequenceRuntime.globals.cleared===1,null,{what:what+' « none left »'});s=await look(page,mover);
  assert.equal(s.foes,0,what+': the three members are destroyed by one action');assert.deepEqual(s.blueprintErrors,[]);checks.push('Blueprint: an action aimed at a tag reaches every member; « at least N » and « none left »');
  return checks;
 }
@@ -57,9 +58,9 @@ try{
  // ---- The scene, made in the editor.
  const context=await browser.newContext({viewport:{width:1400,height:900}}),page=await context.newPage();watch(page,'editor');
  await page.goto('http://127.0.0.1:'+server.address().port+'/',{waitUntil:'load'});await page.locator('#hubOverlay .hub-window[data-simple-hub="true"]').waitFor();
- await page.evaluate(async()=>{(await import('/js/core/project-hub.js')).createProject('Groupes et Timeline','2d')});if(await page.locator('#hubOverlay').isVisible())await page.locator('#hubClose').click();
+ await page.evaluate(async()=>{(await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/project-hub.js'):import('/js/core/project-hub.js'))).createProject('Groupes et Timeline','2d')});if(await page.locator('#hubOverlay').isVisible())await page.locator('#hubClose').click();
  const scene=await page.evaluate(async()=>{
-  const {state,notify}=await import('/js/core/state.js'),{replaceEntities}=await import('/js/core/scene-commands.js'),{createSceneItem}=await import('/js/core/editor-create-catalog.js'),tilemap=await import('/js/core/tilemap-2d.js'),{defaultPlayableDirector}=await import('/js/core/unity-standard-components.js');
+  const {state,notify}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js')),{replaceEntities}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/scene-commands.js'):import('/js/core/scene-commands.js')),{createSceneItem}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/editor-create-catalog.js'):import('/js/core/editor-create-catalog.js')),tilemap=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/tilemap-2d.js'):import('/js/core/tilemap-2d.js')),{defaultPlayableDirector}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/unity-standard-components.js'):import('/js/core/unity-standard-components.js'));
   replaceEntities([],'test');state.nextId=1;state.selected=[];Object.assign(state.camera,{x:0,y:0,zoom:1});
   createSceneItem('player-2d');createSceneItem('camera-2d');createSceneItem('tilemap-2d');
   const [player,camera,map]=state.entities;camera.camera2d.sortMode='yAxis';
@@ -82,11 +83,11 @@ try{
  });
  assert.equal(scene.terrain,true);assert.deepEqual(scene.cells,{'2,2':'atlas:0','3,2':'atlas:1','4,2':'atlas:1','5,2':'atlas:2','8,2':'atlas:1','10,2':'atlas:1','10,3':'atlas:3'},'the editor connected the terrain');
  if(part('editor')){
-  await page.waitForTimeout(500);const before=await page.evaluate(async()=>JSON.stringify((await import('/js/core/state.js')).state.entities));
+  await page.waitForTimeout(500);const before=await page.evaluate(async()=>JSON.stringify((await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'))).state.entities));
   await page.locator('#play').click();const checks=await played(page,'editor',scene.mover);
-  await page.keyboard.press('Escape');await page.waitForTimeout(250);if(await page.evaluate(async()=>(await import('/js/core/state.js')).state.playing))await page.locator('#play').click({force:true});
-  await until(page,async()=>!(await import('/js/core/state.js')).state.playing);await page.waitForTimeout(400);
-  assert.equal(await page.evaluate(async()=>JSON.stringify((await import('/js/core/state.js')).state.entities)),before,'editor: Stop restores the scene (the group, the moved object)');checks.push('Stop restores the scene');
+  await page.keyboard.press('Escape');await page.waitForTimeout(250);if(await page.evaluate(async()=>(await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'))).state.playing))await page.locator('#play').click({force:true});
+  await until(page,async()=>!(await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'))).state.playing);await page.waitForTimeout(400);
+  assert.equal(await page.evaluate(async()=>JSON.stringify((await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'))).state.entities)),before,'editor: Stop restores the scene (the group, the moved object)');checks.push('Stop restores the scene');
   report.editor=checks;console.log('editor ·',checks.length,'checks');
  }
  await context.close();
@@ -96,7 +97,7 @@ try{
   const built=await exportGamePackage({entities:scene.entities,camera:scene.camera,mode:'2d',project:{...freshGameProject(),id:'groupes-timeline',title:'Groupes et Timeline'}},{fetcher});
   const output=await mkdtemp(path.join(tmpdir(),'groups-export-')),zip=await built.blob.arrayBuffer(),view=new DataView(zip),names=[];let offset=0;
   while(view.getUint32(offset,true)===0x04034b50){const size=view.getUint32(offset+18,true),length=view.getUint16(offset+26,true),more=view.getUint16(offset+28,true),name=new TextDecoder().decode(new Uint8Array(zip,offset+30,length)),begin=offset+30+length+more,file=path.join(output,name);names.push(name);await mkdir(path.dirname(file),{recursive:true});await writeFile(file,new Uint8Array(zip,begin,size));offset=begin+size}
-  for(const needed of ['js/core/object-tags.js','js/core/director-tracks.js','js/core/tilemap-2d.js','js/core/scene-camera-2d.js','js/runtime/ui/cinematic-ui.js'])assert.ok(names.includes(needed),'in the ZIP: '+needed);
+  for(const needed of ['js/core/object-tags.js','js/core/director-tracks.js','js/core/tilemap-2d.js','js/core/scene-camera-2d.js','js/runtime/ui/cinematic-ui.js'])assert.ok(shippedInZip(names).has(needed),'in the ZIP: '+needed);
   assert.ok(!names.some(name=>name.startsWith('js/ui/')),'no editor window in the game');
   const game=await serve(output);servers.push(game);const origin='http://127.0.0.1:'+game.address().port,player=await browser.newContext({viewport:{width:1400,height:900}}),tab=await player.newPage(),external=[];watch(tab,'export');
   await player.route('**/*',route=>{const url=new URL(route.request().url());if(url.origin===origin||['blob:','data:'].includes(url.protocol))return route.continue();external.push(url.href);return route.abort()});

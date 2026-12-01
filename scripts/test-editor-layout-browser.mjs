@@ -28,7 +28,7 @@ try{
   page=await (await browser.newContext({viewport:{width:1440,height:900}})).newPage();
   page.on('pageerror',error=>report.errors.push(mode+': '+error.message));
   await page.goto(origin,{waitUntil:'load'});await page.locator('body.reference-engine').waitFor();
-  await page.evaluate(async mode=>{const {createProject}=await import('/js/core/project-hub.js');createProject('Layout '+mode,mode);const {state,notify}=await import('/js/core/state.js');if(state.entities.length)throw Error('New project must be empty');if(mode==='3d'){const {createCleanStarterScene3d}=await import('/js/core/clean-starter-scene.js');state.entities=createCleanStarterScene3d();}else{const {defaultSceneCamera2d}=await import('/js/core/scene-camera-2d.js');state.entities=[{id:1,name:'Main Camera 2D',type:'object',x:0,y:0,w:32,h:32,color:'#8db4ce',camera2d:defaultSceneCamera2d()}];}state.nextId=Math.max(...state.entities.map(o=>o.id))+1;notify();},mode);
+  await page.evaluate(async mode=>{const {createProject}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/project-hub.js'):import('/js/core/project-hub.js'));createProject('Layout '+mode,mode);const {state,notify}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));if(state.entities.length)throw Error('New project must be empty');if(mode==='3d'){const {createCleanStarterScene3d}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/clean-starter-scene.js'):import('/js/core/clean-starter-scene.js'));state.entities=createCleanStarterScene3d();}else{const {defaultSceneCamera2d}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/scene-camera-2d.js'):import('/js/core/scene-camera-2d.js'));state.entities=[{id:1,name:'Main Camera 2D',type:'object',x:0,y:0,w:32,h:32,color:'#8db4ce',camera2d:defaultSceneCamera2d()}];}state.nextId=Math.max(...state.entities.map(o=>o.id))+1;notify();},mode);
   await page.locator('#hubClose').click();
   await page.locator('#hubOverlay').waitFor({state:'hidden'});
   // Select the exact hierarchy control and wait for the asynchronous preview.
@@ -93,13 +93,13 @@ try{
     check(mode+': ArrowUp on the first result returns to the search field',await page.evaluate(()=>document.activeElement?.classList.contains('unity-component-search')));
     await page.keyboard.press('Enter');await page.waitForTimeout(400);
     const key=mode==='3d'?'rigidbody3d':'rigidbody2d';
-    const added=await page.evaluate(async key=>{const {state,notify}=await import('/js/core/state.js');const {removeObjectComponent}=await import('/js/core/component-definitions.js');const owner=state.entities.find(o=>state.selected.includes(o.id)),present=!!owner?.[key],hidden=document.querySelector('body>.unity-component-popup')?.hidden!==false;
+    const added=await page.evaluate(async key=>{const {state,notify}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));const {removeObjectComponent}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/component-definitions.js'):import('/js/core/component-definitions.js'));const owner=state.entities.find(o=>state.selected.includes(o.id)),present=!!owner?.[key],hidden=document.querySelector('body>.unity-component-popup')?.hidden!==false;
      // Leave the scene as authored for the following checks.
      for(const id of [key,key.replace('rigidbody','collider')])if(owner?.[id])removeObjectComponent(owner,id);notify();return {present,hidden}},key);
     check(mode+': Enter adds the best match and closes the popup',added.present&&added.hidden,JSON.stringify(added));
    }else await page.keyboard.press('Escape');
    if(width<1200)await page.locator('button:visible',{hasText:'Hiérarchie'}).last().click();
-   const labels=await page.evaluate(async()=>{const {state}=await import('/js/core/state.js');return {total:document.querySelector('.unity-hierarchy-total')?.textContent||'',count:state.entities.length,extensions:document.querySelector('.inspector-extensions-toggle')?.textContent||''}});
+   const labels=await page.evaluate(async()=>{const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));return {total:document.querySelector('.unity-hierarchy-total')?.textContent||'',count:state.entities.length,extensions:document.querySelector('.inspector-extensions-toggle')?.textContent||''}});
    check(mode+' '+size+': object count uses the right plural',labels.total===labels.count+(labels.count>1?' objets':' objet'),labels.total);
    check(mode+' '+size+': extension count uses the right plural',!labels.extensions||/· (1 composant|[02-9]\d* composants|1\d+ composants)$/.test(labels.extensions),labels.extensions);
    await page.screenshot({path:path.join(output,'interface-'+mode+'-'+width+'.png')});
@@ -120,12 +120,12 @@ try{
  page=await (await browser.newContext({viewport:{width:1440,height:900}})).newPage();
  page.on('pageerror',error=>report.errors.push('empty: '+error.message));
  await page.goto(origin,{waitUntil:'load'});await page.locator('body.reference-engine').waitFor();
- await page.evaluate(async()=>{const {createProject}=await import('/js/core/project-hub.js');createProject('Layout vide','2d');const {state,notify}=await import('/js/core/state.js');if(state.entities.length)throw Error('New project must be empty');notify()});
+ await page.evaluate(async()=>{const {createProject}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/project-hub.js'):import('/js/core/project-hub.js'));createProject('Layout vide','2d');const {state,notify}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));if(state.entities.length)throw Error('New project must be empty');notify()});
  await page.locator('#hubClose').click();await page.locator('#hubOverlay').waitFor({state:'hidden'});
  const create=page.locator('#objects .unity-hierarchy-empty-action');
  check('empty scene: one create action offered',await create.count()===1&&/Créer un GameObject/.test(await create.textContent()));
  check('empty scene: count reads "0 objet"',await page.locator('.unity-hierarchy-total').textContent()==='0 objet');
- await create.click();await waitForBrowserCondition(page,async()=>(await import('/js/core/state.js')).state.entities.length===1,null,{timeout:60000});
+ await create.click();await waitForBrowserCondition(page,async()=>(await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'))).state.entities.length===1,null,{timeout:60000});
  check('empty scene: the action creates one GameObject',await page.locator('#objects .unity-hierarchy-empty-action').count()===0);
  check('one object: count reads "1 objet"',await page.locator('.unity-hierarchy-total').textContent()==='1 objet');
  await page.locator('#hierarchySearch').fill('zzz-aucun');await page.waitForTimeout(300);

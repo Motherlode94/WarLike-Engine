@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {sceneCameraTargets3d,CameraTransition3d,blendCameraPose3d} from '../js/core/camera-transition-3d.js';
 import {sceneCameraView,defaultSceneCamera} from '../js/core/scene-camera-3d.js';
+import {viewport3dSource} from './viewport-3d-source.mjs';
 const camera={id:10,type:'object',name:'Main Camera',x:0,y:0,w:32,h:32,sceneCamera3d:{...defaultSceneCamera(),transitionDuration:1}};
 const player={id:20,type:'player',name:'Héros',x:80,y:0,w:32,h:80,depth3d:40};
 test('target picker lists real scene entities, excludes own Camera and supports automatic player',()=>{
@@ -38,7 +39,7 @@ test('switching between cameras and FPS/TPS enters timed blend then completes',(
 test('Scene preview is editor-only and native camera inspector exposes target dropdown',()=>{
  const inspector=readFileSync(new URL('../js/ui/editor-camera-inspector.js',import.meta.url),'utf8');
  const gizmos=readFileSync(new URL('../js/core/gizmos-3d.js',import.meta.url),'utf8');
- const viewport=readFileSync(new URL('../js/core/viewport-3d.js',import.meta.url),'utf8');
+ const viewport=viewport3dSource();
  assert.ok(inspector.includes('sceneCameraTargets3d(state.entities,object)'));
  assert.ok(inspector.includes('targetSelect.onchange'));
  assert.ok(inspector.includes('transitionDuration'));

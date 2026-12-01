@@ -2,9 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createChambre07Scene} from '../js/core/chambre-07-scene.js';
+import {viewport3dSource} from './viewport-3d-source.mjs';
 
 test('point and spot lights contribute to specular shading in existing GLB shader',()=>{
- const source=readFileSync(new URL('../js/core/viewport-3d.js',import.meta.url),'utf8');
+ const source=viewport3dSource();
  const shader=source.slice(source.indexOf('const program3d=gl=>'),source.indexOf('const face=(corners,n)=>'));
  assert.match(shader,/vec3 directBRDF/);
  assert.match(shader,/direct\+=directBRDF.*uLightColor\[i\]/);

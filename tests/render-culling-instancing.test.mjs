@@ -5,6 +5,7 @@ import {readFileSync} from 'node:fs';
 import {cullSphere3d,sphereInFrustum3d,sphereInShadowFrame3d,cullState3d} from '../js/core/frustum-culling-3d.js';
 import {createInstanceBatches3d,instanceStride3d} from '../js/core/instancing-3d.js';
 import {sunShadowFrame3d} from '../js/core/shadow-map-3d.js';
+import {viewport3dSource} from './viewport-3d-source.mjs';
 
 const cam={eye:[0,0,0],forward:[0,0,-1],right:[1,0,0],up:[0,1,0],fieldOfView:60,nearClip:.1,farClip:100};
 const at=(x,y,z,radius=1)=>({center:[x,y,z],radius});
@@ -75,7 +76,7 @@ test('instance batches group by mesh and material and keep per-instance data',()
 });
 
 test('renderer wiring: culling and instancing can be switched off and never apply to shared draw lists',()=>{
- const source=readFileSync(new URL('../js/core/viewport-3d.js',import.meta.url),'utf8');
+ const source=viewport3dSource();
  assert.match(source,/view3d\.frustumCulling!==false&&cameraStack\.length<=1/);
  assert.match(source,/view3d\.instancing!==false/);
  assert.match(source,/getExtension\('ANGLE_instanced_arrays'\)/);
@@ -88,7 +89,7 @@ test('renderer wiring: culling and instancing can be switched off and never appl
 });
 
 test('shadow pass: objects outside the sun shadow volume are skipped, also when frustum culling is off for camera stacks',()=>{
- const source=readFileSync(new URL('../js/core/viewport-3d.js',import.meta.url),'utf8');
+ const source=viewport3dSource();
  assert.match(source,/entry\.object\?\.castShadows!==false&&entry\.inShadow!==false\)entry\.draw\(\)/);
  assert.match(source,/if\(\(cullActive\|\|cullShadowFrame\)&&o!==survivalPlacement\.entity/);
  assert.match(source,/o\.castShadows!==false&&inShadow,shadowOnly/,'instances inside and outside the volume are batched apart');

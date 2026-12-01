@@ -131,7 +131,7 @@ test('Web build includes startup configuration and safely embeds HTML-like user 
  init();const scene=[entity(1,{sequence:seq([{type:'winGame'}])})],data=prepareGameDefinition({entities:scene,camera:{x:0,y:0,zoom:1},mode:'2d'});
  data.project.title='My $& </script><script>alert(1)</script>';
  const template=readFileSync(new URL('../index.html',import.meta.url),'utf8'),html=gameBuildHtml(template,data);
- assert.match(html,/src="\.\/js\/game-build-player.js"/);assert.match(html,/__WARLIKE_BUILD__=true/);assert.match(html,/My \$&amp;/);
+ assert.match(html,/src="\.\/js\/runtime\/player\.bundle\.js"/);assert.match(html,/__WARLIKE_BUILD__=true/);assert.match(html,/My \$&amp;/);
  const json=html.match(/id="warlikeGameData">([\s\S]*?)<\/script>/)[1];assert.equal(JSON.parse(json).project.title,data.project.title);assert.ok(!json.includes('</script>'));
 });
 
@@ -147,5 +147,5 @@ test('runtime manifest covers every source module and both exported entry points
  const root=new URL('../',import.meta.url),manifest=JSON.parse(readFileSync(new URL('runtime-files.json',root),'utf8'));
  const walk=dir=>readdirSync(new URL(dir+'/',root),{withFileTypes:true}).flatMap(entry=>entry.isDirectory()?walk(dir+'/'+entry.name):entry.name.endsWith('.js')?[dir+'/'+entry.name]:[]);
  for(const file of walk('js'))assert.ok(manifest.files.includes(file),file);
- assert.ok(manifest.files.includes('index.html'));assert.ok(manifest.files.includes('css/studio-polish.css'));assert.ok(manifest.files.includes('js/game-build-player.js'));
+ assert.ok(manifest.files.includes('index.html'));assert.ok(manifest.files.includes('css/studio-polish.css'));assert.ok(manifest.files.includes('js/game-build-player.js'));assert.ok(manifest.files.includes('js/runtime/player.bundle.js'));
 });

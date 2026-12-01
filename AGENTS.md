@@ -41,3 +41,25 @@ Les préférences d’interface sont distinctes : `warlike.workspace.layout.v1`,
 - Les fenêtres et leur état sont gérés par `js/ui/docking.js`.
 - La migration actuelle de l’ancienne disposition est versionnée et conserve une sauvegarde de l’ancien layout dans `warlike.workspace.layout.before-scene-first.v2`.
 - Cette règle doit guider toute contribution humaine ou assistée par IA qui modifie WarLike Engine.
+
+## Règle WL-SCOPE-001 : gel des nouveaux genres
+
+**Depuis le 1er décembre 2026, ne pas ajouter de nouveau genre de jeu** tant que les « Priorités structurelles » de `ARCHITECTURE.md` ne sont pas toutes terminées et validées en navigateur réel.
+
+### Interdit pendant le gel
+
+- Nouveau module de genre ou de mode de jeu dans `js/core/` (par exemple `js/core/<genre>-runtime.js`, `<genre>-scene.js`, `<genre>-systems.js`).
+- Nouvelle démo, nouveau kit de genre, nouveau HUD de genre dans `js/runtime/ui/`, nouvelle entrée de genre dans `game-genres.js` ou `genre-templates.js`.
+- Extension fonctionnelle d'un genre existant (nouvelles armes, unités, créatures, véhicules) qui ne sert pas une priorité structurelle.
+
+### Autorisé
+
+- Corriger un bug d'un genre existant, avec un test de régression.
+- Supprimer, fusionner ou simplifier du code de genre.
+- Tout travail sur les priorités structurelles : séparation Engine/Editor, gizmos et Transform, document de scène et Play/Stop, GLB/Animator/physique/WarNode, diagnostics, compatibilité des projets.
+- Typage (`// @ts-check`), découpage de gros fichiers, tests et performances du lecteur.
+- Les API fondamentales de scripting de la roadmap d'apprentissage (WS.01 à WS.12 : types, Input, Transform, mathématiques, Rigidbody, collisions, requêtes physiques, GameObject, composants, cycle de vie). Elles ne sont pas un genre : elles permettent à chacun d'écrire ses propres comportements sans composant prédéfini.
+
+### Lever le gel
+
+Le gel est levé lorsque chaque priorité structurelle est cochée dans `ARCHITECTURE.md` avec le lien des tests navigateur qui la valident. Une demande de nouveau genre pendant le gel est notée dans `docs/` comme idée, sans code.

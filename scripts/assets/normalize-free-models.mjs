@@ -16,7 +16,7 @@ for(const author of ['kenney','quaternius']){
  await writeFile(manifest,JSON.stringify(models,null,2)+'\n');
  const declaration='export const '+(author==='kenney'?'freeModels3d':'quaterniusModels3d')+'=[\n'+models.map(a=>' '+JSON.stringify(Object.fromEntries(fields.filter(k=>a[k]!==undefined).map(k=>[k,a[k]])))).join(',\n')+'\n];\n';
  const module=new URL('js/assets/'+(author==='kenney'?'free-game-assets.js':'quaternius-game-assets.js'),root);
- if(author==='kenney'){const current=await readFile(module,'utf8');await writeFile(module,'// Complete bundled CC0 models. Exact sources and hashes are in assets/free/kenney/models.json.\n'+declaration+current.slice(current.indexOf('export const freeSprites2d=')))}
+ if(author==='kenney'){const current=await readFile(module,'utf8');await writeFile(module,'// Complete bundled CC0 models. Exact sources and hashes are in assets/free/kenney/models.json.\n'+declaration+current.slice(current.search(/export (?:\{freeSprites2d|const freeSprites2d=)/)))}
  else await writeFile(module,'// Complete bundled CC0 models, with original geometry and clips.\n'+declaration);
  console.log(author,models.length,'models',new Set(models.map(a=>a.pack)).size,'packs');
 }

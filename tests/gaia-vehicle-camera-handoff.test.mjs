@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {cameraHandoffStep} from '../js/core/play-camera.js';
+import {viewport3dSource} from './viewport-3d-source.mjs';
 const near=(a,b)=>assert(Math.abs(a-b)<1e-8,`${a} != ${b}`);
 test('Gaia WB 2.9g.3 blends a player-to-vehicle target and zoom without an instant cut',()=>{
  const pose=cameraHandoffStep([0,1,0],[12,3,6],4.8,7.5,1/60,{sharpness:10});
@@ -18,7 +19,7 @@ test('Gaia WB 2.9g.3 scene resets still snap, while zero delta stays unchanged',
  assert.throws(()=>cameraHandoffStep([NaN,0,0],[0,0,0],4,5,.1),/Invalid/);
 });
 test('Gaia WB 2.9g.3 retains free mouse look when a vehicle is active',()=>{
- const source=readFileSync(new URL('../js/core/viewport-3d.js',import.meta.url),'utf8');
+ const source=viewport3dSource();
  assert.match(source,/cameraHandoffStep\(view3d\.target,pt,view3d\.radius,rig\.distance/);
  assert.match(source,/currentVehicle3d\(state\.entities\)\|\|playableActor\(state\.entities\)/);
  assert.match(source,/if\(cameraHandoffRemaining>0\)/);

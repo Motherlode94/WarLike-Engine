@@ -14,6 +14,7 @@ import {componentChoices} from '../js/core/component-definitions.js';
 import {reorderKeys,materialPatch,applyMaterialToEntity} from '../js/core/inspector-order.js';
 import {createWarlikeOneScene} from '../js/core/warlike-one-scene.js';
 import {inspectBlueprintGame} from '../js/core/blueprint-validation.js';
+import {viewport3dSource} from './viewport-3d-source.mjs';
 const read=file=>readFileSync(new URL('../'+file,import.meta.url),'utf8');
 
 test('Scene view hides inactive objects and their children, except the selection',()=>{
@@ -22,7 +23,7 @@ test('Scene view hides inactive objects and their children, except the selection
  assert.deepEqual([...editorHiddenInactiveIds(scene,[2,5])].sort(),[1,3],'selected objects stay visible');
  assert.equal(editorHiddenInactiveIds([{id:1},{id:2}]).size,0);
  const before=JSON.stringify(scene);editorHiddenInactiveIds(scene,[1]);assert.equal(JSON.stringify(scene),before,'scene data untouched');
- assert.match(read('js/core/viewport-3d.js'),/!o\.editorHidden&&!inactiveHidden\.has\(o\.id\)/);
+ assert.match(viewport3dSource(),/!o\.editorHidden&&!inactiveHidden\.has\(o\.id\)/);
  assert.match(read('js/core/renderer.js'),/if\(inactiveHidden\?\.has\(o\.id\)\)continue;/);
 });
 

@@ -29,10 +29,10 @@ try{
  await page.locator('body.reference-engine').waitFor();
  const created=await page.evaluate(async()=>{
   const [{createProject,saveProject},{state},{createCleanStarterScene3d}]=await Promise.all([
-   import('/js/core/project-hub.js'),import('/js/core/state.js'),
-   import('/js/core/clean-starter-scene.js')
+   (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/project-hub.js'):import('/js/core/project-hub.js')),(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js')),
+   (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/clean-starter-scene.js'):import('/js/core/clean-starter-scene.js'))
   ]);
-  const {defaultController,defaultStats}=await import('/js/core/gameplay-components.js');
+  const {defaultController,defaultStats}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/gameplay-components.js'):import('/js/core/gameplay-components.js'));
   const id=createProject('Legacy visual re-open check','3d');
   const scene=createCleanStarterScene3d();
   scene[0].sceneCamera3d={...scene[0].sceneCamera3d,fieldOfView:72,nearClip:.15,farClip:180};
@@ -65,8 +65,8 @@ try{
  await page.reload({waitUntil:'load'});
  const reopened=await page.evaluate(async id=>{
   const [{openProject},{state},{gameProject},{prepareGameDefinition}]=await Promise.all([
-   import('/js/core/project-hub.js'),import('/js/core/state.js'),
-   import('/js/core/game-project.js'),import('/js/core/game-build.js')
+   (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/project-hub.js'):import('/js/core/project-hub.js')),(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js')),
+   (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/game-project.js'):import('/js/core/game-project.js')),(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/game-build.js'):import('/js/core/game-build.js'))
   ]);
   if(!openProject(id))throw Error('Legacy project not reopened');
   const exported=prepareGameDefinition({entities:state.entities,camera:state.camera,mode:'3d',project:gameProject});
@@ -83,7 +83,7 @@ try{
  // Inspect the actual renderer uniforms after re-opening the yaw-only fixture.
  // This catches both the mathematical regression and a renderer wiring error.
  await waitForBrowserCondition(page,async()=>{
-  const {view3d}=await import('/js/core/viewport-3d.js');
+  const {view3d}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/viewport-3d-shared.js'):import('/js/core/viewport-3d-shared.js'));
   const gl=view3d.gl,program=gl?.getParameter(gl.CURRENT_PROGRAM);
   if(!program)return false;
   const location=gl.getUniformLocation(program,'uLightDir[0]');
@@ -91,7 +91,7 @@ try{
   return direction&&Math.abs(direction[0]-1)<1e-6&&Math.abs(direction[1]+.45)<1e-6&&Math.abs(direction[2])<1e-6;
  },null,{timeout:60000});
  report.spotlight=await page.evaluate(async()=>{
-  const {view3d}=await import('/js/core/viewport-3d.js');
+  const {view3d}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/viewport-3d-shared.js'):import('/js/core/viewport-3d-shared.js'));
   const gl=view3d.gl,program=gl.getParameter(gl.CURRENT_PROGRAM);
   return {direction:Array.from(gl.getUniform(program,gl.getUniformLocation(program,'uLightDir[0]'))).slice(0,3),glError:gl.getError()};
  });

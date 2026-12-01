@@ -56,16 +56,16 @@ try{
  const open=async(url=origin)=>{const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)failed.push([r.status(),r.url()]);});await page.goto(url,{waitUntil:'domcontentloaded',timeout:60000});return page;};
  let page=await open();
  const snapshot=()=>page.evaluate(async()=>{
-  const {state}=await import('/js/core/state.js'),{view3d}=await import('/js/core/viewport-3d.js'),{sequenceRuntime}=await import('/js/core/logic-sequences.js'),{rapierStatus}=await import('/js/core/rapier-physics-3d.js');
+  const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js')),{view3d}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/viewport-3d-shared.js'):import('/js/core/viewport-3d-shared.js')),{sequenceRuntime}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/logic-sequences.js'):import('/js/core/logic-sequences.js')),{rapierStatus}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/rapier-physics-3d.js'):import('/js/core/rapier-physics-3d.js'));
   const hero=state.entities.find(o=>o.playable3d),walker=state.entities.find(o=>o.name.startsWith('03 · Root'));
   return {playing:state.playing,hero:{x:hero.x,y:hero.y,assetId:hero.assetId,animator:hero._animatorFrame?.stateId},walker:{x:walker.x,y:walker.y,rotation:walker.rotation},jsFrames:sequenceRuntime.globals.jsFrames,scriptErrors:[...(hero.warScripts||[]),...(hero.webScripts||[])].map(s=>s.runtime?.error).filter(Boolean),glError:view3d.gl?.getError(),renderError:view3d.error,rapier:rapierStatus()};
  });
  await page.getByRole('button',{name:'Jouer',exact:true}).waitFor();
  await page.screenshot({path:path.join(output,'menu.png'),timeout:20000});
  await page.getByRole('button',{name:'Jouer',exact:true}).click();await page.locator('#scriptTrustAllow').click();
- await waitForBrowserCondition(page,async()=>{const {runtimeSession}=await import('/js/core/runtime-session.js');return runtimeSession.phase==='ready';});
- await waitForBrowserCondition(page,async()=>{const {state}=await import('/js/core/state.js');return state.entities.find(o=>o.id===8002)?.stats.health<100;});
- const npcCombat=await page.evaluate(async()=>{const {state}=await import('/js/core/state.js');return state.entities.filter(o=>o.id>=8001&&o.id<=8004).map(o=>({id:o.id,health:o.stats.health,target:o.ai?.targetId}));});
+ await waitForBrowserCondition(page,async()=>{const {runtimeSession}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/runtime-session.js'):import('/js/core/runtime-session.js'));return runtimeSession.phase==='ready';});
+ await waitForBrowserCondition(page,async()=>{const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));return state.entities.find(o=>o.id===8002)?.stats.health<100;});
+ const npcCombat=await page.evaluate(async()=>{const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));return state.entities.filter(o=>o.id>=8001&&o.id<=8004).map(o=>({id:o.id,health:o.stats.health,target:o.ai?.targetId}));});
  assert.equal(npcCombat.find(o=>o.id===8001).target,8002,JSON.stringify(npcCombat));
  assert.equal(npcCombat.find(o=>o.id===8003).health,100);assert.equal(npcCombat.find(o=>o.id===8004).health,100);
  await page.waitForTimeout(300);const initial=await snapshot();assert(initial.playing);assert(initial.rapier.ready);assert.equal(initial.glError,0);
@@ -84,7 +84,7 @@ try{
  // The previous 150 ms sleep made this a frame-rate-dependent assertion.
  await page.evaluate(()=>{
   document.addEventListener('warlike:save-restored',async()=>{
-   const {state}=await import('/js/core/state.js');
+   const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));
    const hero=state.entities.find(o=>o.playable3d);
    window.__warlikeRestoredHero=hero?{x:hero.x,y:hero.y,assetId:hero.assetId}:null;
   },{once:true});
@@ -95,16 +95,16 @@ try{
  assert(restored,'Restored scene must contain a playable character');
  assert(Math.hypot(restored.x-savedHero.x,restored.y-savedHero.y)<.1,JSON.stringify({saved:{x:savedHero.x,y:savedHero.y},restored}));
  assert.equal(restored.assetId,initial.hero.assetId);
- await waitForBrowserCondition(page,async()=>{const {state}=await import('/js/core/state.js'),{runtimeSession}=await import('/js/core/runtime-session.js');return state.playing&&runtimeSession.phase==='ready';});
+ await waitForBrowserCondition(page,async()=>{const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js')),{runtimeSession}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/runtime-session.js'):import('/js/core/runtime-session.js'));return state.playing&&runtimeSession.phase==='ready';});
  await page.keyboard.press('Escape');const loaded=await snapshot();
  assert.equal(loaded.hero.assetId,initial.hero.assetId);assert.equal(loaded.glError,0);
  await page.screenshot({path:path.join(output,'restored.png'),timeout:20000});
  assert.deepEqual(errors,[]);assert.deepEqual(failed,[]);assert.deepEqual(external,[]);
  // Exercise the shipped Horror modules from the isolated export, without CDN/editor imports.
  const horrorChecks=await page.evaluate(async()=>{
-  const {horror,resetHorror,updateHorrorPerception}=await import('/js/core/horror-survival.js');
-  const {creaturePreset}=await import('/js/core/horror-creatures.js');
-  const {defaultStats}=await import('/js/core/gameplay-components.js');
+  const {horror,resetHorror,updateHorrorPerception}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/horror-survival.js'):import('/js/core/horror-survival.js'));
+  const {creaturePreset}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/horror-creatures.js'):import('/js/core/horror-creatures.js'));
+  const {defaultStats}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/gameplay-components.js'):import('/js/core/gameplay-components.js'));
   const original={...horror},results={};
   try{
    for(const scenario of ['same-floor','other-floor','disabled','zero-range','extended-range','elevated-cover']){
@@ -129,12 +129,12 @@ try{
  // Verify IndexedDB conservation and project JSON on a fresh editor startup.
  await page.close();page=await open(origin+'/editor/');
  const persisted=await page.evaluate(async()=>{
-  const {registerLocalModel}=await import('/editor/js/assets/real-models-3d.js'),{persistLocalModel}=await import('/editor/js/core/local-asset-library.js');
+  const {registerLocalModel}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/editor/js/assets/real-models-3d.js'):import('/editor/js/assets/real-models-3d.js')),{persistLocalModel}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/editor/js/core/local-asset-library.js'):import('/editor/js/core/local-asset-library.js'));
   const response=await fetch('/assets/imported/'+JSON.parse(await (await fetch('/game.json')).text()).importedModels[0].id+'.glb');
   const asset=registerLocalModel(new File([await response.arrayBuffer()],'durable.glb'));await persistLocalModel(asset);return asset.id;
  });
  await page.close();page=await open(origin+'/editor/');
- await waitForBrowserCondition(page,async id=>{const {importedModels3d}=await import('/editor/js/assets/real-models-3d.js');return importedModels3d.has(id);},persisted);
+ await waitForBrowserCondition(page,async id=>{const {importedModels3d}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/editor/js/assets/real-models-3d.js'):import('/editor/js/assets/real-models-3d.js'));return importedModels3d.has(id);},persisted);
  assert.deepEqual(errors,[]);
  console.log(JSON.stringify({result:'passed',files:build.files,bytes:build.blob.size,checks:['imported GLB','offline Rapier','keyboard movement and collision','WarScript and JavaScript','root motion turn','save and reopen','IndexedDB restore','exported Horror: altitude, active bodies, zero range and elevated cover','native NPC faction combat with ally and disabled-target protection'],npcCombat,horrorChecks,initial,moved,loaded,output},null,2));
 }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {defaultSceneCamera,activeSceneCamera,renderingCameras3d,cameraOutput3d,viewportPixels3d,subtractRect,isFullViewport3d} from '../js/core/scene-camera-3d.js';
+import {viewport3dSource} from './viewport-3d-source.mjs';
 
 const cam=(id,settings={})=>({id,type:'object',x:0,y:0,rotation:0,sceneCamera3d:{...defaultSceneCamera(),mode:'fixed',...settings}});
 
@@ -45,7 +46,7 @@ test('lower-Depth cameras only fill what the live camera leaves uncovered',()=>{
 });
 
 test('renderer and Inspector wire Viewport Rect, Clear Flags, Depth and the camera stack',()=>{
- const viewport=readFileSync(new URL('../js/core/viewport-3d.js',import.meta.url),'utf8');
+ const viewport=viewport3dSource();
  assert.match(viewport,/renderingCameras3d\(state\.entities\)/);
  assert.match(viewport,/function clearCameraAreaWith/);
  assert.match(viewport,/gl\.scissor\(/);

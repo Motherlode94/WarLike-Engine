@@ -4,7 +4,7 @@
 import {state} from '../../core/state.js';
 import {workspace} from '../../core/workspaces.js';
 import {gameSession} from '../../core/game-session.js';
-import {view3d} from '../../core/viewport-3d.js';
+import {view3d} from '../../core/viewport-3d-shared.js';
 import {weatherFrame} from '../../core/atmosphere.js';
 
 // How many drops or flakes, and how the wind pushes them across the screen. Pure, for tests.

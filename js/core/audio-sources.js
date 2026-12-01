@@ -1,4 +1,4 @@
-import {freeAudioAssets} from '../assets/free-game-assets.js';
+import {freeAudioAssets} from '../assets/free-2d-assets.js';
 // WarLike Audio Source Beta: attached emitter, listener distance and optional local WAV/MP3.
 import {audio,initAudio,unlockAudio,playSound,recordedSoundAsset,recordedSoundBuffer,loadRecordedSound} from './audio.js';
 import {state} from './state.js';

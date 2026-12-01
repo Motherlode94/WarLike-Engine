@@ -27,14 +27,14 @@ test('Blueprint presets contain FPS/TPS, RTS, Adventure and Race categories',()=
  for(const genre of ['FPS / TPS','RTS','Action / Aventure','Course / Sport'])assert.ok(src.includes('category:\''+genre+'\''));
 });
 test('3D gizmos are wired into the scene viewport',()=>{
- const src=readFileSync(new URL('../js/core/viewport-3d.js',import.meta.url),'utf8');
+ const src=viewport3dSource();
  assert.match(src,/initSceneGizmo3d\(/);
  assert.match(src,/updateGizmos\(\)/);
  assert.match(src,/updateRtsOrders\(/);
 });
 
 test('race clock and RTS unit HUD are connected to both render paths',()=>{
- for(const path of ['renderer.js','viewport-3d.js']){
+ for(const path of ['renderer.js','viewport-3d-renderer.js']){
   const source=readFileSync(new URL('../js/core/'+path,import.meta.url),'utf8');
   assert.match(source,/updateGenreHud\(state\)/);
  }
@@ -55,6 +55,7 @@ test('E04.1 projected translation follows the visible axis without invalid jumps
 
 import {gizmoScaledDimension3d} from '../js/core/scene-editing-3d-tools.js';
 import {colliderGeometry3d} from '../js/core/collider-3d.js';
+import {viewport3dSource} from './viewport-3d-source.mjs';
 test('E04.3 scale preserves fractional dimensions and automatic collider bounds',()=>{
  assert.equal(gizmoScaledDimension3d(63.5,1,.5),63.5);
  assert.equal(gizmoScaledDimension3d(63.5,2),127);

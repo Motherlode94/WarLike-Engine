@@ -6,14 +6,17 @@
 //     and can be copied; the scene and the engine get their settings back;
 //   · …&bench=1&start=clean : the atmosphere switched off before the first image, each part alone followed by
 //     the scene alone, then the whole atmosphere and the canvas path with one part taken away at a time;
+//   · …&bench=1&start=matrix : six ways of starting the game, each on a page loaded afresh, the lines carried in
+//     the address; one report at the end;
 //   · play.html?game=vitrine-3d&bench=1 : the 3D showcase, measured as it is.
-// Usage: node scripts/test-play-bench-browser.mjs [2d] [clean] [3d]   (all three without argument ; WARLIKE_CHROMIUM=/path/to/chrome ; WARLIKE_SHOTS=/folder).
+// Usage: node scripts/test-play-bench-browser.mjs [2d] [clean] [matrix] [3d]   (all four without argument ; WARLIKE_CHROMIUM=/path/to/chrome ; WARLIKE_SHOTS=/folder).
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {readFile,writeFile,stat} from 'node:fs/promises';
 import path from 'node:path';
 import {chromium} from 'playwright';
-const until=async(page,predicate,arg,{timeout=30000}={})=>{const end=Date.now()+timeout;for(;;){if(await page.evaluate(predicate,arg))return;if(Date.now()>end)throw Error('Attente dépassée : '+String(predicate).slice(0,160));await page.waitForTimeout(100)}};
+// (a page that reloads itself destroys the context of a reading in progress: that reading is simply made again)
+const until=async(page,predicate,arg,{timeout=30000}={})=>{const end=Date.now()+timeout;for(;;){try{if(await page.evaluate(predicate,arg))return}catch(error){if(!/context|navigat|closed/i.test(String(error?.message)))throw error}if(Date.now()>end)throw Error('Attente dépassée : '+String(predicate).slice(0,160));await page.waitForTimeout(100)}};
 const root=path.resolve(import.meta.dirname,'..'),wanted=process.argv.slice(2),part=name=>!wanted.length||wanted.includes(name);
 const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.css':'text/css','.wasm':'application/wasm','.png':'image/png','.svg':'image/svg+xml','.glb':'model/gltf-binary','.jpg':'image/jpeg','.webp':'image/webp'};
 const server=createServer(async(req,res)=>{try{let file=path.resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://local').pathname));if(!file.startsWith(root)){res.writeHead(403).end();return}if((await stat(file)).isDirectory())file=path.join(file,'index.html');res.setHeader('Content-Type',mime[path.extname(file)]||'application/octet-stream');res.end(await readFile(file))}catch{res.writeHead(404).end()}});
@@ -84,6 +87,20 @@ try{
   assert.ok(out.results.grade.script>out.results.first.script&&out.results.bloom.script>out.results.first.script,'the filters cost more than the scene alone: '+JSON.stringify([out.results.first.script,out.results.grade.script,out.results.bloom.script]));
   assert.ok(out.results.noBloom.script<out.results.canvas.script&&out.results.noGrade.script<out.results.canvas.script,'taking a filter away makes the image cheaper: '+JSON.stringify([out.results.canvas.script,out.results.noBloom.script,out.results.noGrade.script]));
   report.clean=Object.fromEntries(Object.entries(out.results).map(([k,r])=>[k,[Math.round(r.fps),r.script]]));checks.push('benchmark with a clean start: the scene alone, six parts each followed by the scene alone, the whole atmosphere, one part taken away at a time');await context.close();
+ }
+ if(part('matrix')){
+  const {context,page}=await open('/play.html?game=vitrine-2d&bench=1&start=matrix'),loads=[];page.on('framenavigated',frame=>{if(frame===page.mainFrame())loads.push(new URL(frame.url()).searchParams.get('step'))});
+  await page.bringToFront();await until(page,()=>!!globalThis.__WARLIKE_BENCH__&&new URLSearchParams(location.search).get('step')==='5',null,{timeout:420000});
+  const out=await page.evaluate(()=>({...globalThis.__WARLIKE_BENCH__,shown:document.getElementById('warlikeBenchReport')?.querySelector('textarea')?.value||''}));console.log(out.text);
+  if(process.env.WARLIKE_SHOTS)await writeFile(path.join(process.env.WARLIKE_SHOTS,'bench-vitrine-2d-matrix-report.png'),await page.screenshot());
+  assert.deepEqual(loads,['1','2','3','4','5'],'one page load for each start after the first');assert.equal(out.shown,out.text);
+  assert.ok(!out.lines.some(l=>l.startsWith('Erreur')),'no error in the report: '+out.lines.join(' | '));assert.equal(out.lines.length,8,'the game, six starts, the tab: '+out.lines.join(' | '));
+  assert.match(out.lines[0],/^Jeu : vitrine-2d · 2D · \d+ objets · canvas de 1280 × 720/);
+  const names=['Retenue de 45 images','Retenue de 300 images','Retenue de 300 images, le ciel seul deux secondes, puis tout','Retenue de 45 images, calques de la page dès la première image','Retenue de 45 images, ciel et brouillard sans post-traitement','Retenue de 45 images, de nouveau'];
+  names.forEach((name,i)=>assert.ok(out.lines[1+i].startsWith(name+' : toute l’atmosphère ')&&new RegExp('^.* : toute l’atmosphère '+PACE+' · chemin (gardé|forcé) : (canvas|calques de la page|aucun) → scène seule '+PACE+'$').test(out.lines[1+i]),out.lines[1+i]));
+  assert.match(out.lines[4],/ · chemin forcé : calques de la page → /);assert.match(out.lines[5],/ · chemin gardé : aucun → /,'nothing to post-process on that start');
+  assert.match(out.lines[7],/^Onglet : affiché du début à la fin \(chaque démarrage sur une page rechargée\)$/);
+  checks.push('matrix of starts: six page loads, one report');await context.close();
  }
  if(part('3d')){
   const {context,page}=await open('/play.html?game=vitrine-3d&bench=1');await page.bringToFront();

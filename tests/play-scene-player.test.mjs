@@ -69,7 +69,7 @@ test('the showcases of the editor are playable from the player page, built by th
 
 test('the in-game benchmark: asked for by the address only, harmless, and not shipped with exported games',async()=>{
  const page=read('js/play-scene.js'),bench=read('play-bench.js');
- assert.match(page,/const bench=params\.get\('bench'\)==='1'\?await import\('\.\.\/play-bench\.js'\):null,handle=bench\?\.prepareBench\(data,\{clean:params\.get\('start'\)==='clean'\}\);/,'loaded only on request, before the game starts');assert.match(page,/if\(bench\)bench\.runBench\(\{game:id,mode:data\.mode,handle\}\);/);
+ assert.match(page,/const bench=params\.get\('bench'\)==='1'\?await import\('\.\.\/play-bench\.js'\):null,handle=bench\?\.prepareBench\(data,\{clean:params\.get\('start'\)==='clean',matrix:params\.get\('start'\)==='matrix'\?[^;]+:null\}\);/,'loaded only on request, before the game starts');assert.match(page,/if\(bench\)bench\.runBench\(\{game:id,mode:data\.mode,handle\}\);/);
  for(const word of ['localStorage','sessionStorage','indexedDB','fetch(','getImageData','readPixels','toDataURL'])assert.ok(!bench.includes(word),'the benchmark does not touch '+word);
  assert.doesNotMatch(bench,/https?:\/\//,'no outside address');
  for(const list of ['js/core/player-modules.js','runtime-files.json'])assert.ok(!read(list).includes('play-bench.js'),'a tool of the site: not in '+list);
@@ -108,5 +108,29 @@ test('the benchmark switches the atmosphere of a 2D game off before its first im
  setAir(entities,kept,null);assert.ok(air().every(o=>(o.sky||o.weather||o.volume).enabled===false));
  get('volume').stray=1;setAir(entities,kept,'all');assert.deepEqual(air(),before,'the scene has its own settings back, nothing added');
  // A 3D game is measured as it is.
- const deep=gameDefinitionFor(await playableGames['vitrine-3d'](),'vitrine-3d'),copy=structuredClone(deep);assert.deepEqual(prepareBench(deep,{clean:true}),{kept:[],clean:false});assert.deepEqual(deep,copy);
+ const deep=gameDefinitionFor(await playableGames['vitrine-3d'](),'vitrine-3d'),copy=structuredClone(deep);assert.deepEqual(prepareBench(deep,{clean:true,matrix:1}),{kept:[],clean:false,matrix:null});assert.deepEqual(deep,copy);
+});
+
+test('the benchmark can try several starts of a 2D game, one page load each, carrying its lines in the address',async()=>{
+ const {prepareBench,MATRIX,matrixAddress,matrixCarried}=await import('../play-bench.js'),hold=await import('../js/core/atmosphere-hold.js'),a2d=await import('../js/core/atmosphere-2d.js');
+ assert.deepEqual(MATRIX.map(v=>[v.key,v.hold]),[['h45',45],['h300',300],['sky',300],['layers',45],['nopost',45],['again',45]]);
+ const fresh=async()=>{const data=gameDefinitionFor(await playableGames['vitrine-2d'](),'vitrine-2d'),scene=data.project.scenes.find(s=>s.id===data.project.startupSceneId);return {data,get:key=>scene.entities.find(o=>o[key])[key]}};
+ const held=()=>{let n=0;while(hold.holdAtmosphere2d(true,0))n++;return n};
+ // A longer hold.
+ let g=await fresh();hold.resetAtmosphereHold2d();let handle=prepareBench(g.data,{matrix:1});assert.equal(handle.matrix,1);assert.equal(held(),300);assert.equal(a2d.post2dPath(),'','no path forced');
+ assert.deepEqual([g.get('sky').enabled,g.get('weather').enabled,g.get('volume').enabled],[true,true,true]);
+ // The sky first: the other parts wait switched off, and what the scene had is kept.
+ g=await fresh();hold.resetAtmosphereHold2d();handle=prepareBench(g.data,{matrix:2});assert.deepEqual([g.get('sky').enabled,g.get('weather').enabled,g.get('volume').enabled],[true,false,false]);assert.ok(handle.kept.every(k=>k.original.enabled===true));assert.equal(held(),300);
+ // The layers of the page from the first image.
+ g=await fresh();hold.resetAtmosphereHold2d();prepareBench(g.data,{matrix:3});assert.equal(a2d.post2dPath(),'layers');assert.equal(held(),45);
+ // No post-processing: the scene itself is changed, and that is what « everything » means for this start.
+ g=await fresh();hold.resetAtmosphereHold2d();handle=prepareBench(g.data,{matrix:4});const v=g.get('volume');assert.deepEqual([v.fog,v.bloom,v.colorAdjustments,v.vignette],[true,false,false,false]);assert.equal(handle.kept.find(k=>k.key==='volume').original.bloom,false);assert.equal(a2d.post2dPath(),'');
+ // Outside the list nothing is tried.
+ g=await fresh();assert.equal(prepareBench(g.data,{matrix:99}).matrix,null);
+ hold.resetAtmosphereHold2d();hold.holdAtmosphere2d(false,0);a2d.usePost2dPath('auto');
+ // The lines travel in the address from one page load to the next.
+ const carried={lines:['Jeu : vitrine-2d · 2D','Retenue de 45 images : toute l’atmosphère 10 images/s → scène seule 48 images/s'],hidden:false};
+ const next=matrixAddress('https://site.example/play.html?game=vitrine-2d&bench=1&start=matrix#r=old',3,carried),address=new URL(next);
+ assert.equal(address.searchParams.get('step'),'3');assert.equal(address.searchParams.get('game'),'vitrine-2d');assert.deepEqual(matrixCarried(address.hash),carried);
+ assert.deepEqual(matrixCarried(''),{lines:[],hidden:false});assert.deepEqual(matrixCarried('#r=%7Bnot json'),{lines:[],hidden:false});assert.deepEqual(matrixCarried('#r='+encodeURIComponent(JSON.stringify({lines:[1,'a',null],hidden:true}))),{lines:['a'],hidden:true});
 });

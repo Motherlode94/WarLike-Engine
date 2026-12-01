@@ -257,6 +257,31 @@ Décision : un jeu construit (exporté, ou joué depuis le site) dessine ses pre
 atmosphère, 45 au moins et tant que ses sprites se chargent (`js/core/atmosphere-hold.js`).
 L'éditeur n'est pas concerné.
 
-**Non mesuré : cette retenue dans Firefox** (le banc d'essai, qui démarre maintenant comme un joueur,
-dira si le jeu y tient 30 images par seconde dès le départ), **et ce qui sépare encore les calques
-de 60** (ses lignes « sans le ciel », « sans le brouillard », « sans le bloom »).
+### Firefox, démarrage comme un joueur, avec la retenue de 45 images
+
+| Mesure | Images par seconde | Script du rendu |
+| --- | --- | --- |
+| Toute l'atmosphère, moteur laissé à lui-même (canvas gardé) | 10 | 87,5 ms |
+| Scène seule (atmosphère coupée) | 48 | 13,4 ms |
+| Calques : tout / sans le ciel / sans le brouillard / sans le bloom | 13 / 14 / 15 / 20 | 68 / 63,4 / 59,8 / 41,6 ms |
+| Chemin canvas, tout | 11 | 82,8 ms |
+| Scène seule, à la fin | 45 | 14,7 ms |
+
+**La retenue de 45 images ne suffit pas.** Démarré comme un joueur, le jeu est de nouveau dans le
+mauvais régime : la scène seule elle-même coûte 13 ms de script (5 dans le rapport précédent), et
+aucun chemin ne dépasse 20 images par seconde. Quelque chose, au démarrage, met ce canvas dans un
+état lent pour toute la partie ; ce n'est ni établi ni corrigé. La retenue reste dans le moteur
+(sans effet mesuré ailleurs) en attendant de savoir quelle forme de démarrage évite cet état.
+
+### Plusieurs démarrages, une page rechargée pour chacun
+
+`play.html?game=vitrine-2d&bench=1&start=matrix` essaie six démarrages, chacun sur une page
+rechargée (les lignes déjà mesurées voyagent dans l'adresse) : retenue de 45 images ; retenue de
+300 ; retenue de 300 puis le ciel seul deux secondes avant le reste ; calques de la page dès la
+première image ; ciel et brouillard sans post-traitement ; retenue de 45 de nouveau, pour voir si le
+résultat est stable. Après chaque démarrage : toute l'atmosphère, puis la scène seule.
+
+Dans Chrome (rendu logiciel) les six démarrages donnent la même chose : 21 à 24 images par seconde
+avec toute l'atmosphère, 60 pour la scène seule (4 à 5 ms).
+
+**Non mesuré : ces six démarrages dans Firefox.**

@@ -14,6 +14,10 @@
 // has never seen them — and each part of the atmosphere is switched on alone (sky, cloud veil, fog,
 // vignette, grade, bloom), measured, switched off, and the scene alone is measured again; then the
 // whole atmosphere, and the canvas path with one part taken away at a time.
+// 2D, &start=matrix: several ways of starting the game, each on a page loaded afresh (the address carries the
+// lines already measured): how long the atmosphere is held back, the sky first, the layers of the page from the
+// first image, no post-processing — and after each start, the whole atmosphere then the scene alone. For a
+// browser that settles, at the start, on how it will draw a canvas for the whole session.
 // 3D: the scene as it is.
 // Nothing is read back from the canvas and nothing is stored. The hero is left standing. The scene
 // has its own settings back at the end.
@@ -23,7 +27,7 @@ import {state} from './js/core/state.js';
 import {usePost2dPath,resetPost2dTrial,post2dPath} from './js/core/atmosphere-2d.js';
 import {postLayersShown2d} from './js/core/post-2d-layers.js';
 import {runtimeProfiler,startProfiler} from './js/core/runtime-profiler.js';
-import {atmosphereHold2d} from './js/core/atmosphere-hold.js';
+import {atmosphereHold2d,setAtmosphereHold2d} from './js/core/atmosphere-hold.js';
 
 const round=(v,p=10)=>Math.round(v*p)/p;
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -39,13 +43,34 @@ const brief=r=>r.images?Math.round(r.fps)+' images/s'+(r.script!=null?' · scrip
 const PATHS={canvas:'canvas',layers:'calques de la page',gpu:'carte graphique puis recopie'};
 const KEYS=['sky','weather','volume'];
 
+// The starts tried by &start=matrix. hold: images drawn without the atmosphere; first: the only part shown for two
+// seconds before the rest; path: a post-processing path forced from the first image; set: settings of the scene.
+export const MATRIX=Object.freeze([
+ {key:'h45',name:'Retenue de 45 images',hold:45},
+ {key:'h300',name:'Retenue de 300 images',hold:300},
+ {key:'sky',name:'Retenue de 300 images, le ciel seul deux secondes, puis tout',hold:300,first:'sky'},
+ {key:'layers',name:'Retenue de 45 images, calques de la page dès la première image',hold:45,path:'layers'},
+ {key:'nopost',name:'Retenue de 45 images, ciel et brouillard sans post-traitement',hold:45,set:{volume:{bloom:false,colorAdjustments:false,whiteBalance:false,vignette:false,chromaticAberration:false,filmGrain:false}}},
+ {key:'again',name:'Retenue de 45 images, de nouveau',hold:45}
+]);
+// The address of a step of the matrix, carrying what the steps before it measured; and the way back. Pure.
+export const matrixAddress=(href,step,carried)=>{const address=new URL(href);address.searchParams.set('step',String(step));address.hash='r='+encodeURIComponent(JSON.stringify(carried));return address.href};
+export function matrixCarried(hash){try{const value=JSON.parse(decodeURIComponent(String(hash||'').replace(/^#?r=/,'')));return {lines:Array.isArray(value?.lines)?value.lines.filter(l=>typeof l==='string').slice(0,40):[],hidden:value?.hidden===true}}catch{return {lines:[],hidden:false}}}
 // Before the game starts: notes the atmosphere of a 2D game, to switch its parts off and on later and to put it
 // back. clean: also switches it off in the scene the player is about to load, so that its canvas never draws it
 // until the benchmark asks. Pure.
-export function prepareBench(data,{clean=false}={}){
- const kept=[];if(data?.mode!=='2d')return {kept,clean:false};
- for(const scene of data.project?.scenes||[])for(const o of scene.entities||[])for(const key of KEYS)if(o&&o[key]&&typeof o[key]==='object'){kept.push({id:o.id,key,original:structuredClone(o[key])});if(clean)o[key].enabled=false}
- return {kept,clean:!!clean};
+// matrix: the step of &start=matrix — its settings go into the scene, its hold and its path are set, and with
+// « first » the other parts wait switched off.
+export function prepareBench(data,{clean=false,matrix=null}={}){
+ const kept=[];if(data?.mode!=='2d')return {kept,clean:false,matrix:null};
+ const variant=Number.isInteger(matrix)?MATRIX[matrix]||null:null;
+ for(const scene of data.project?.scenes||[])for(const o of scene.entities||[])for(const key of KEYS)if(o&&o[key]&&typeof o[key]==='object'){
+  if(variant?.set?.[key])Object.assign(o[key],variant.set[key]);
+  kept.push({id:o.id,key,original:structuredClone(o[key])});
+  if(clean||variant?.first&&key!==variant.first)o[key].enabled=false;
+ }
+ if(variant){setAtmosphereHold2d(variant.hold);usePost2dPath(variant.path||'auto')}
+ return {kept,clean:!!clean,matrix:variant?matrix:null};
 }
 // The parts of the atmosphere that can be switched on alone: what each one sets on the components of the scene.
 const OFF={bloom:false,colorAdjustments:false,whiteBalance:false,vignette:false,chromaticAberration:false,filmGrain:false,fog:false};
@@ -85,11 +110,12 @@ const watch=seconds=>new Promise(resolve=>{
  requestAnimationFrame(tick)});
 const visible=()=>document.visibilityState==='visible'?Promise.resolve():new Promise(resolve=>{const wake=()=>{if(document.visibilityState==='visible'){document.removeEventListener('visibilitychange',wake);resolve()}};document.addEventListener('visibilitychange',wake)});
 
-export async function runBench({game='',mode='2d',handle={kept:[],clean:false}}={}){
- const lines=[],results={},chip=document.createElement('div'),kept=handle?.kept||[],clean=!!handle?.clean;
+export async function runBench({game='',mode='2d',handle={kept:[],clean:false,matrix:null}}={}){
+ const step=Number.isInteger(handle?.matrix)?handle.matrix:null,variant=step==null?null:MATRIX[step],carried=variant?matrixCarried(location.hash):{lines:[],hidden:false};
+ const lines=[...carried.lines],results={},chip=document.createElement('div'),kept=handle?.kept||[],clean=!!handle?.clean;
  chip.id='warlikeBench';chip.setAttribute('role','status');chip.style.cssText='position:fixed;left:12px;bottom:12px;z-index:90;max-width:min(92vw,560px);padding:8px 12px;border-radius:8px;background:#0b1017ee;color:#e6eef8;font:13px/1.4 system-ui,sans-serif;pointer-events:none';
  const say=text=>{chip.textContent='Banc d’essai · '+text+' · garde cet onglet affiché.'};document.body.append(chip);
- let hidden=false;const seen=()=>{if(document.visibilityState!=='visible')hidden=true};
+ let hidden=carried.hidden;const seen=()=>{if(document.visibilityState!=='visible')hidden=true};
  const line=(name,detail)=>{lines.push(name+' : '+detail)};
  try{
   say('en attente de l’affichage de l’onglet');await visible();document.addEventListener('visibilitychange',seen);
@@ -99,8 +125,17 @@ export async function runBench({game='',mode='2d',handle={kept:[],clean:false}}=
   if(!state.playing)throw Error('le jeu n’a pas démarré');
   await wait(1500);
   const canvas=document.getElementById(mode==='3d'?'canvas3d':'canvas'),dpr=Math.min(2,globalThis.devicePixelRatio||1);
-  line('Jeu',game+' · '+mode.toUpperCase()+' · '+state.entities.length+' objets · canvas de '+canvas.width+' × '+canvas.height+' (densité '+round(dpr,100)+') · héros immobile');
-  if(mode==='2d'){
+  if(!variant||step===0)line('Jeu',game+' · '+mode.toUpperCase()+' · '+state.entities.length+' objets · canvas de '+canvas.width+' × '+canvas.height+' (densité '+round(dpr,100)+') · héros immobile');
+  if(variant){
+   // One start of the matrix: the atmosphere comes in as this start says, the engine settles, then two measurements.
+   say('démarrage '+(step+1)+' sur '+MATRIX.length+', '+variant.name.toLowerCase());
+   for(let i=0;i<400&&!atmosphereHold2d().done;i++)await wait(100);
+   if(variant.first){await wait(2000);setAir(state.entities,kept,'all')}
+   if(variant.path)await wait(2500);else{for(let i=0;i<100&&post2dPath()==='';i++)await wait(100);await wait(500)}
+   const path=post2dPath(),whole=await watch(2);setAir(state.entities,kept,null);await wait(600);const alone=await watch(1.5);
+   line(variant.name,'toute l’atmosphère '+brief(whole)+' · chemin '+(variant.path?'forcé':'gardé')+' : '+(PATHS[path]||'aucun')+' → scène seule '+brief(alone));
+   if(step+1<MATRIX.length){document.removeEventListener('visibilitychange',seen);location.replace(matrixAddress(location.href,step+1,{lines,hidden}));await new Promise(()=>{})}
+  }else if(mode==='2d'){
    const count=key=>kept.filter(k=>k.key===key).length,held=atmosphereHold2d();
    line('Atmosphère de la scène',kept.length?count('sky')+' Sky · '+count('weather')+' Weather · '+count('volume')+' Volume'+(clean?', coupés avant la première image':', dessinés comme pour un joueur (le moteur les a retenus pendant les '+held.frames+' premières images)'):'aucune');
    if(clean){
@@ -154,7 +189,7 @@ export async function runBench({game='',mode='2d',handle={kept:[],clean:false}}=
   }else{
    say('mesure du jeu');results.auto=await watch(6);line('Le jeu tel quel',paceText(results.auto)+(results.auto.script!=null?' · script du rendu '+results.auto.script+' ms par image':''));
   }
-  line('Onglet',hidden?'masqué pendant la mesure — à refaire, onglet affiché du début à la fin':'affiché du début à la fin');
+  line('Onglet',hidden?'masqué pendant la mesure — à refaire, onglet affiché du début à la fin':'affiché du début à la fin'+(variant?' (chaque démarrage sur une page rechargée)':''));
  }catch(error){line('Erreur',error?.message||String(error))}
  finally{document.removeEventListener('visibilitychange',seen);try{setAir(state.entities,kept,'all')}catch{}usePost2dPath('auto');chip.remove()}
  const text=['Banc d’essai WarLike Engine — '+new Date().toISOString(),'Navigateur : '+navigator.userAgent,...lines].join('\n');

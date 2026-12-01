@@ -146,6 +146,9 @@ images sans Sky, Weather ni Volume : 45 au moins, et tant que ses sprites se cha
 première image, toute la partie restait à 13 images par seconde, scène seule comprise ; avec
 l'atmosphère arrivant une fois la scène affichée, la scène seule tient 60 et l'ensemble 30. La cause
 n'est pas établie. Edge et Chrome tiennent 60 dans les deux cas. L'éditeur n'est pas concerné.
+**Mesurée ensuite dans Firefox, cette retenue de 45 images ne change rien** (10 images par seconde,
+scène seule à 13 ms) : elle reste en place sans effet connu, le temps de trouver quel démarrage
+évite l'état lent (docs/browser-diagnostic.md, « Plusieurs démarrages »).
 
 Mesures et rapports par navigateur : docs/browser-diagnostic.md.
 
@@ -179,9 +182,9 @@ chromatique (les calques s'effacent) ; choix laissé au moteur ; jeu 2D exporté
 - Chrome, Edge et Firefox réels sur une carte AMD : pixels vérifiés par la page de diagnostic,
   cadence mesurée en jeu réel par le banc d'essai (docs/browser-diagnostic.md). Edge : 60 images
   par seconde. **Firefox ne tient pas 60 images par seconde avec l'atmosphère complète de la
-  vitrine 2D** : 30 par les calques de la page dans le meilleur cas mesuré, 13 à 14 quand
-  l'atmosphère est dessinée dès la première image ; la retenue des premières images qui répond à ce
-  second cas n'y est pas encore mesurée. Safari : non testé.
+  vitrine 2D** : 30 par les calques de la page dans le meilleur cas mesuré (atmosphère activée
+  après coup), 10 à 14 pour un joueur qui lance le jeu normalement, retenue des premières images
+  comprise. Non résolu. Safari : non testé.
 - L'image des calques de la page ne peut pas être relue par un script : dans un vrai navigateur
   elle se vérifie à l'œil (deux aperçus côte à côte dans la page de diagnostic) ; les captures
   automatiques ne sont faites que dans Chrome.

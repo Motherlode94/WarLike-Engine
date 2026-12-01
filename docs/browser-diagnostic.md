@@ -2,8 +2,8 @@
 
 `diagnostic.html` (et son script `diagnostic.js`), à la racine du site : une page à ouvrir à la main dans n'importe quel navigateur
 (Edge, Firefox, Safari, téléphone) pour savoir ce que **ce navigateur et cette carte graphique**
-font des parties du moteur qui en dépendent. Elle tourne seule en une vingtaine de secondes, onglet
-affiché (elle attend de l'être), et produit un rapport à copier.
+font des parties du moteur qui en dépendent. Elle tourne seule en trois quarts de minute environ,
+onglet affiché (elle attend de l'être), et produit un rapport à copier.
 
 Elle n'ouvre aucun projet, n'écrit rien dans le stockage du navigateur et ne demande rien hors du
 site : elle charge des modules du moteur et les exerce.
@@ -16,6 +16,7 @@ site : elle charge des modules du moteur et les exerce.
 | Jeu | Chaîne de la simulation jusqu'à l'objectif, chronologie de la zone du Battle Royale, règle du saut sur la tête. |
 | Vitesse | Onglet affiché ou non ; images par seconde de la page ; **en rafale, sans affichage** : coût d'une passe d'atmosphère 2D en 1280 × 720, des deux chemins du post-traitement, puis de chaque effet séparément. |
 | Cadence | L'atmosphère de la vitrine 2D (ciel dont l'heure tourne, nuages, brouillard, bloom, étalonnage, vignette) sur un canvas **affiché dans la page**, une image par rafraîchissement de l'écran, **jamais relu** : images par seconde atteintes, temps de script par image, plus long écart. D'abord le moteur laissé à lui-même, comme en jeu (il compare ses chemins sur la cadence réelle puis en garde un), ensuite chacun de ses trois chemins : canvas, carte graphique puis recopie, calques de la page. |
+| Opérations | Ce que coûte chaque opération du canvas dans ce navigateur, en cadence réelle : une opération par image, par-dessus la même petite scène, sur un canvas neuf, affiché, jamais relu. Aplats par mode de fondu, dégradés, images dessinées dans le canvas (canvas hors page, ImageBitmap), copies depuis le canvas, transferts avec WebGL ; puis le ciel et le brouillard du moteur ; puis ce qui peut être laissé à la page (dégradés CSS, bloom par filtre SVG, bloom en calque). Résultat : images par seconde / ms de script par image. |
 | Aperçu | Sous le tableau, la même image d'un jeu par le chemin canvas (à gauche) et par les calques de la page (à droite). Une page ne peut pas relire ce que son compositeur affiche : **cette comparaison se fait à l'œil**. |
 
 Les lignes « en rafale » enchaînent des images qui ne sont jamais affichées, puis relisent un pixel :
@@ -113,3 +114,30 @@ montreront si l'image des calques y est la bonne.
 Sur la machine de test (Chrome, rendu logiciel, sans carte graphique) : canvas 28 images par
 seconde, calques 24 (le halo du bloom passe par WebGL, lent sans carte), carte graphique puis
 recopie 13 ; le moteur garde le canvas.
+
+### Firefox après ces changements (même jour, onglet affiché)
+
+| Ligne « Cadence » | Images par seconde | Script par image |
+| --- | --- | --- |
+| Scène seule | 60 | 0,1 ms |
+| Comme en jeu (chemin gardé : calques de la page) | 23 | 42,9 ms |
+| Chemin canvas | 25 | 40,1 ms |
+| Carte graphique puis recopie | 27 | 36,7 ms |
+| Calques de la page | 23 | 44,3 ms |
+| Calques de la page, sans bloom | 57 | 16,9 ms |
+
+Lecture, sans l'embellir.
+
+- **Sans bloom, les calques tiennent presque la cadence** (57 contre 25 par le canvas) : pour un
+  Volume qui étalonne, teinte, vignette ou met du grain, le chemin fait ce qui était attendu.
+- **Avec bloom, rien n'est gagné** : 23 images par seconde. Le halo (canvas réduit, envoyé à WebGL,
+  flouté, redessiné dans le canvas) coûte 27 ms par image dans Firefox.
+- **Le ciel et le brouillard coûtent toujours une quinzaine de millisecondes** (16,9 ms de script
+  alors que tout le reste est fait par la page). Leur réécriture en « dessins simples » reposait sur
+  une supposition — que Firefox ne relit le canvas que pour `destination-over` et les dégradés —
+  que cette mesure contredit. Elle a été retirée du moteur.
+- Les 21 vérifications de pixels restent bonnes.
+
+Suite : la page mesure maintenant le coût de **chaque opération du canvas** en cadence réelle
+(partie « Opérations »), ainsi que trois façons de laisser le ciel, le brouillard et le bloom à la
+page. Le ciel et le bloom ne seront réécrits qu'avec ces chiffres pris dans Firefox.

@@ -97,24 +97,24 @@ Sans effet en 2D : « Part du ciel » et « Halo du soleil » du Fog.
 
 Mesuré sur la même machine (carte AMD, 1280 × 720, atmosphère de la vitrine 2D, une image par
 rafraîchissement) : Chrome et Edge tiennent 60 images par seconde avec moins d'une milliseconde de
-script par image ; Firefox tombait à 30. Firefox ne fait sur la carte graphique que les dessins
-simples du canvas : pour un filtre, un fondu autre que les plus courants ou un dégradé plein écran,
-il relit tout le canvas. Deux réponses :
+script par image ; Firefox 25 à 30. Ce que Firefox fait sur la carte graphique et ce qu'il fait sur
+le processeur n'est écrit nulle part : seule la mesure le dit (docs/browser-diagnostic.md).
 
-**Ciel et brouillard n'utilisent plus que des dessins simples**, pour tous les navigateurs et tous
-les chemins. Le ciel n'est plus peint « sous » la scène par l'opération `destination-over` :
-l'image est mise de côté, le canvas repeint (ciel), puis l'image reposée dessus — même résultat.
-Les dégradés (ciel, brouillard qui s'amincit en hauteur) sont de fines bandes gardées en mémoire et
-étirées sur l'image ; le soleil et la lune avec leur halo sont de petites images gardées, seulement
-déplacées d'une image à l'autre ; les étoiles ont leur propre calque. Rien n'est repeint tant que
-les couleurs ne changent pas.
+- Le fond du ciel (dégradé, étoiles) est gardé et repeint seulement quand ses couleurs changent ; le
+  soleil et la lune, qui bougent à chaque image d'une horloge qui tourne, sont dessinés à part.
+- Le bloom du chemin canvas est calculé sur une copie au quart de la taille.
+- Une réécriture du ciel et du brouillard « en dessins simples » (image mise de côté puis reposée,
+  dégradés en bandes étirées) a été essayée puis **retirée** : elle ne gagnait rien dans Firefox
+  (16,9 ms par image contre 13,8) et coûtait 2 ms de plus sur une machine sans carte graphique.
+  Ciel et brouillard restent à environ 15 ms par image dans Firefox ; la suite se décidera sur la
+  mesure opération par opération de la page de diagnostic.
 
 **Le post-traitement des volumes a trois chemins, qui donnent la même image** :
 
 | Chemin | Ce qu'il fait | Où il sert |
 | --- | --- | --- |
 | `canvas` | Filtres et fondus du canvas. La référence : exact, et le résultat reste dans le canvas. | Éditeur ; jeu partout où il tient la cadence (Chrome, Edge). |
-| `layers` (calques de la page, `js/core/post-2d-layers.js`) | L'étalonnage est un filtre CSS sur le canvas du jeu (mêmes fonctions, même ordre) ; filtre de couleur, vignette et grain sont des calques fondus par-dessus ; le bloom est un halo calculé au quart de la taille par WebGL et ajouté au canvas ; l'interface du jeu est dessinée sur son propre canvas, au-dessus, pour ne pas être étalonnée. Rien n'est relu depuis la carte graphique. | Jeu, là où le chemin canvas ne tient pas la cadence (Firefox). |
+| `layers` (calques de la page, `js/core/post-2d-layers.js`) | L'étalonnage est un filtre CSS sur le canvas du jeu (mêmes fonctions, même ordre) ; filtre de couleur, vignette et grain sont des calques fondus par-dessus ; le bloom est un halo calculé au quart de la taille par WebGL et ajouté au canvas ; l'interface du jeu est dessinée sur son propre canvas, au-dessus, pour ne pas être étalonnée. | Jeu, là où il est nettement plus rapide que le chemin canvas. Mesuré dans Firefox : 57 images par seconde sans bloom (25 par le canvas) ; **avec bloom 23, aucun gain** (le halo y coûte 27 ms). |
 | `gpu` (`js/core/post-2d-gl.js`) | Une passe WebGL recopiée dans le canvas. | Jeu avec aberration chromatique ou mise à l'échelle Pixel Perfect, si elle est plus rapide. |
 
 Le choix se fait **sur la cadence réelle, en jeu** : chronométrer le script ne voit pas ce que le
@@ -170,9 +170,9 @@ chromatique (les calques s'effacent) ; choix laissé au moteur ; jeu 2D exporté
 ## Non vérifié, limites
 
 - Chrome, Edge et Firefox réels sur une carte AMD : pixels vérifiés par la page de diagnostic
-  (docs/browser-diagnostic.md). **Le chemin `layers` et le nouveau dessin du ciel et du brouillard
-  n'ont pas encore été mesurés dans Firefox** : ils répondent à ses chiffres, le rapport suivant
-  dira s'ils suffisent. Safari : non testé.
+  (docs/browser-diagnostic.md). **Firefox ne tient pas encore 60 images par seconde avec
+  l'atmosphère complète de la vitrine 2D** : 23 à 27 selon le chemin, à cause du bloom (27 ms) et
+  du ciel et du brouillard (environ 15 ms). Sans bloom, 57. Safari : non testé.
 - L'image des calques de la page ne peut pas être relue par un script : dans un vrai navigateur
   elle se vérifie à l'œil (deux aperçus côte à côte dans la page de diagnostic) ; les captures
   automatiques ne sont faites que dans Chrome.

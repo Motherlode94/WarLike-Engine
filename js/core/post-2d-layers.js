@@ -1,8 +1,8 @@
 // Post-processing of the 2D picture by the page itself: the third path, after the canvas
 // operations of atmosphere-2d.js and the WebGL pass of post-2d-gl.js.
-// Where a browser reads the whole canvas back from the graphics card for every canvas filter or
-// blend (Firefox: 30 images per second where Chrome and Edge hold 60), the same arithmetic is
-// asked of the compositor of the page, which does it on the graphics card and transfers nothing:
+// Where the canvas filters and blends do not hold the pace of the screen (Firefox: 25 images per
+// second where Chrome and Edge hold 60), the same arithmetic is asked of the compositor of the page
+// (57 images per second measured in that Firefox, bloom aside):
 //   · Color Adjustments (exposure, contrast, saturation, hue): a CSS filter on the game canvas —
 //     the same functions, in the same order, as the canvas filter of the canvas path;
 //   · Color Filter and White Balance: a layer of one colour, blended in 'multiply';
@@ -12,8 +12,9 @@
 // The layers are siblings put right after the game canvas, over the same box; they take no
 // pointer event. Nothing is added to the page until a game asks for this path, and everything is
 // put away (filter removed, layers hidden) as soon as an image does not ask for it.
-// Bloom is added by atmosphere-2d.js before (a glow drawn into the canvas); Chromatic Aberration
-// has no equivalent here, so a picture that uses it keeps another path.
+// Bloom is added by atmosphere-2d.js before (a glow drawn into the canvas — the costly part of this
+// path in Firefox, 27 ms measured); Chromatic Aberration has no equivalent here, so a picture that
+// uses it keeps another path.
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,Number.isFinite(Number(v))?Number(v):a));
 const round=(v,p=1000)=>Math.round(v*p)/p;
 const rgb=c=>'rgb('+c.map(v=>Math.round(clamp(v,0,1)*255)).join(',')+')';

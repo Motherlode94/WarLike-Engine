@@ -12,9 +12,6 @@
 //             A local volume counts when the centre of the view is inside its rectangle.
 // Order in the frame (renderer.js): scene → daylight veils → sky behind → 2D lights and
 // particles → fog, flash and post-processing → camera bars → interface of the game.
-// Sky and fog only use what every browser keeps on the graphics card: plain copies, plain fills,
-// stretched pictures. No 'destination-over' and no gradient fill of the whole canvas — Firefox does
-// those on the processor, reading the canvas back at every image (13.8 ms per image measured there).
 import {sunAt} from './lighting.js';
 import {atmosphereFrame,skyOwner} from './atmosphere.js';
 import {resolveVolumes} from './volume.js';
@@ -76,57 +73,28 @@ export function skyPlan2d(frame,w,h){
   stars:sky.stars};
 }
 const layers={};
-const layer=(name,width,height)=>{const c=layers[name]||(layers[name]=document.createElement('canvas'));if(c.width!==width||c.height!==height){c.width=width;c.height=height;delete kept[name]}return c};
-const kept={};
-// Painting under what is already drawn, without 'destination-over': the picture is set aside, the canvas is
-// painted afresh, and the picture is laid back over it. Plain copies only; the result is the same.
-function paintUnder(ctx,canvas,paint){
- const W=canvas.width,H=canvas.height;if(!(W>0&&H>0)){paint();return}
- const aside=layer('aside',W,H),g=aside.getContext('2d');
- g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.clearRect(0,0,W,H);g.drawImage(canvas,0,0);
- ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W,H);ctx.restore();
- paint();
- ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.drawImage(aside,0,0);ctx.restore();
-}
-// A vertical gradient kept as a narrow strip, to be stretched over the picture: repainted only when its
-// stops change, and a stretched picture costs nothing where a gradient fill of the whole canvas does.
-function strip(name,H,stops){
- const key=H+'|'+stops.map(s=>s[0]+':'+s[1]).join(';'),c=layer(name,4,H);
- if(kept[name]!==key){kept[name]=key;const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.clearRect(0,0,4,H);const gradient=g.createLinearGradient(0,0,0,H);for(const [offset,colour] of stops)gradient.addColorStop(offset,colour);g.fillStyle=gradient;g.fillRect(0,0,4,H)}
- return c;
-}
-// The disc of the sun or of the moon with its halo, kept as a small picture: from one image to the next
-// it only moves. half: half its side, in the units of the screen.
-function bodySprite(name,body,scale){
- const reach=body.glow>0?body.radius*7:body.radius,half=Math.ceil(reach)+2,side=Math.max(2,Math.ceil(half*2*scale));
- const key=[side,round(body.radius,100),round(body.alpha,255),round(body.glow,255),...body.color.map(v=>round(v,255))].join(','),c=layer(name,side,side);
- if(kept[name]!==key){
-  kept[name]=key;const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.clearRect(0,0,side,side);g.setTransform(side/(half*2),0,0,side/(half*2),0,0);
-  if(body.glow>0){const halo=g.createRadialGradient(half,half,body.radius*.5,half,half,body.radius*7);halo.addColorStop(0,css(body.color,.5*body.glow*body.alpha));halo.addColorStop(.35,css(body.color,.16*body.glow*body.alpha));halo.addColorStop(1,css(body.color,0));g.fillStyle=halo;g.fillRect(0,0,half*2,half*2)}
-  g.globalAlpha=body.alpha;g.fillStyle=css(body.color);g.beginPath();g.arc(half,half,body.radius,0,Math.PI*2);g.fill();g.globalAlpha=1;
- }
- return {canvas:c,half};
-}
+const layer=(name,width,height)=>{const c=layers[name]||(layers[name]=document.createElement('canvas'));if(c.width!==width||c.height!==height){c.width=width;c.height=height}return c};
+let skyKey='';
 // Behind the scene: the sky is painted under what is already drawn, so the scene hides it
 // and the veils of the time of day, laid before, do not darken it twice.
-// Gradient, stars, sun and moon are small kept pictures, repainted only when they change; an image of
-// a running clock only places them again.
+// The backdrop (gradient and stars) is kept and repainted only when its colours change; the
+// sun and the moon, which move at every image of a running clock, are drawn directly.
 export function drawSky2d(ctx,canvas,w,h,frame){
  const plan=skyPlan2d(frame,w,h);if(!plan)return false;
- const W=canvas.width,H=canvas.height;if(!(W>0&&H>0))return false;
- const backdrop=strip('skyStrip',H,[[0,css(plan.zenith)],[1,css(plan.horizon)]]);
- let stars=null;
- if(plan.stars>0){
-  const key=[W,H,w,h,round(plan.stars,100)].join(',');stars=layer('stars',W,H);
-  if(kept.stars!==key){kept.stars=key;const g=stars.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.clearRect(0,0,W,H);g.setTransform(W/w,0,0,H/h,0,0);g.fillStyle='#ffffff';for(let i=0;i<150;i++){const x=hash(i)*w,y=hash(i+500)*h*.82,size=1+hash(i+300);g.globalAlpha=Math.min(1,plan.stars*(.3+.7*hash(i+900))*(1-y/h));g.fillRect(x,y,size,size)}g.globalAlpha=1}
+ const key=[canvas.width,canvas.height,w,h,...plan.zenith.map(v=>round(v,255)),...plan.horizon.map(v=>round(v,255)),round(plan.stars,100)].join(','),buffer=layer('sky',canvas.width,canvas.height);
+ if(key!==skyKey){
+  skyKey=key;const g=buffer.getContext('2d');g.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);
+  const gradient=g.createLinearGradient(0,0,0,h);gradient.addColorStop(0,css(plan.zenith));gradient.addColorStop(1,css(plan.horizon));g.globalAlpha=1;g.fillStyle=gradient;g.fillRect(0,0,w,h);
+  if(plan.stars>0){g.fillStyle='#ffffff';for(let i=0;i<150;i++){const x=hash(i)*w,y=hash(i+500)*h*.82,size=1+hash(i+300);g.globalAlpha=Math.min(1,plan.stars*(.3+.7*hash(i+900))*(1-y/h));g.fillRect(x,y,size,size)}g.globalAlpha=1}
  }
- paintUnder(ctx,canvas,()=>{
-  ctx.save();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.imageSmoothingEnabled=true;
-  // From the back to the front: the gradient, the stars, the moon, the sun.
-  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(backdrop,0,0,4,H,0,0,W,H);if(stars)ctx.drawImage(stars,0,0);ctx.restore();
-  for(const [name,body] of [['moon',plan.moon],['sun',plan.sun]]){if(!body)continue;const sprite=bodySprite(name,body,W/Math.max(1,w));ctx.drawImage(sprite.canvas,body.x-sprite.half,body.y-sprite.half,sprite.half*2,sprite.half*2)}
-  ctx.restore();
- });
+ ctx.save();ctx.globalCompositeOperation='destination-over';
+ // Painted under: the disc first, then its halo beneath it, then the backdrop beneath everything.
+ for(const body of [plan.sun,plan.moon]){
+  if(!body)continue;
+  ctx.globalAlpha=body.alpha;ctx.fillStyle=css(body.color);ctx.beginPath();ctx.arc(body.x,body.y,body.radius,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+  if(body.glow>0){const reach=body.radius*7,halo=ctx.createRadialGradient(body.x,body.y,body.radius*.5,body.x,body.y,reach);halo.addColorStop(0,css(body.color,.5*body.glow*body.alpha));halo.addColorStop(.35,css(body.color,.16*body.glow*body.alpha));halo.addColorStop(1,css(body.color,0));ctx.fillStyle=halo;ctx.fillRect(body.x-reach,body.y-reach,reach*2,reach*2)}
+ }
+ ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(buffer,0,0);ctx.restore();
  return true;
 }
 // On the scene only (not on the empty background, not on the sky): night, dusk and clouds.
@@ -152,10 +120,11 @@ export const canvasFilters2d=ctx=>typeof ctx.filter==='string';
 //   'gpu'    : one WebGL pass copied back into the canvas (post-2d-gl.js);
 //   'layers' : the page does it (post-2d-layers.js) — grade by a CSS filter on the canvas, colour, vignette
 //              and grain by blended layers over it, the interface of the game on its own canvas above; bloom
-//              is a quarter-size WebGL glow added to the canvas. Nothing is read back from the graphics card.
-// Which one is faster depends on the browser. Chrome and Edge hold the pace of the screen on the canvas
-// path; Firefox reads the whole canvas back for every canvas filter or blend and falls to half of it.
-// Timing the script does not see that cost (the browser pays it later), so the choice is made on the real
+//              is a quarter-size WebGL glow added to the canvas.
+// Which one is faster depends on the browser, and only measuring tells (docs/browser-diagnostic.md). On one
+// machine: Chrome and Edge hold 60 images per second on the canvas path; Firefox 25 on the canvas path and 57
+// on the layers — without bloom; with bloom its glow costs Firefox 27 ms and the layers gain nothing there yet.
+// Timing the script does not see everything a browser pays for an image, so the choice is made on the real
 // pace: in a running game, once the first images have settled, a number of images are shown on the canvas
 // path, the same number on its challenger, and the median time between two images is compared. The canvas
 // path stays unless the challenger is clearly faster. The challenger is 'layers' wherever the renderer
@@ -199,11 +168,12 @@ export function drawAtmosphere2d(ctx,canvas,w,h,frame,{layers=false}={}){
  const post=frame.post,W=canvas.width,H=canvas.height,dpr=W/Math.max(1,w);
  ctx.save();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
  // Post-processing grades the whole picture: the empty background becomes part of it.
- if(post&&!frame.sky)paintUnder(ctx,canvas,()=>{ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.fillStyle=backdropColor(canvas);ctx.fillRect(0,0,W,H);ctx.restore()});
+ if(post&&!frame.sky){ctx.globalCompositeOperation='destination-over';ctx.fillStyle=backdropColor(canvas);ctx.fillRect(0,0,w,h);ctx.globalCompositeOperation='source-over'}
  if(frame.fog){
   const bands=fogBands2d(frame.fog,h,frame);
-  if(bands.length===2){ctx.fillStyle=css(frame.fog.color,frame.fog.alpha);ctx.fillRect(0,0,w,h)}
-  else{const veil=strip('fogStrip',H,bands.map(([offset,alpha])=>[offset,css(frame.fog.color,alpha)]));ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=true;ctx.drawImage(veil,0,0,4,H,0,0,W,H);ctx.restore()}
+  if(bands.length===2)ctx.fillStyle=css(frame.fog.color,frame.fog.alpha);
+  else{const gradient=ctx.createLinearGradient(0,0,0,h);for(const [offset,alpha] of bands)gradient.addColorStop(offset,css(frame.fog.color,alpha));ctx.fillStyle=gradient}
+  ctx.fillRect(0,0,w,h);
  }
  if(frame.flash>0){ctx.globalCompositeOperation='lighter';ctx.fillStyle=css([1,1,1],frame.flash*.6);ctx.fillRect(0,0,w,h);ctx.globalCompositeOperation='source-over'}
  if(post){

@@ -14,7 +14,7 @@ try{
  const context=await browser.newContext({viewport:{width:1280,height:900}}),page=await context.newPage(),origin='http://127.0.0.1:'+server.address().port,outside=[];
  page.on('pageerror',error=>errors.push(error.message));page.on('console',message=>{if(message.type()==='error')errors.push(message.text().slice(0,300))});
  await context.route('**/*',route=>{const url=new URL(route.request().url());if(url.origin===origin||['blob:','data:'].includes(url.protocol))return route.continue();outside.push(url.href);return route.abort()});
- await page.goto(origin+'/diagnostic.html',{waitUntil:'load'});await page.waitForFunction(()=>!!globalThis.__diagnostic,null,{timeout:120000});
+ await page.goto(origin+'/diagnostic.html',{waitUntil:'load'});await page.waitForFunction(()=>!!globalThis.__diagnostic,null,{timeout:180000});
  const out=await page.evaluate(()=>({...globalThis.__diagnostic,storage:Object.keys(localStorage).length,report:document.getElementById('report').value,rows:document.querySelectorAll('tbody tr').length}));
  if(process.env.WARLIKE_SHOTS)await page.screenshot({path:path.join(process.env.WARLIKE_SHOTS,'diagnostic.png'),fullPage:true});
  const failed=out.results.filter(r=>r.status==='fail');
@@ -22,7 +22,9 @@ try{
  assert.ok(out.verdict.passed>=18,'the page ran its checks: '+out.verdict.passed);assert.equal(out.rows,out.results.length);assert.ok(out.report.includes('[bon]')&&out.report.includes('Carte graphique · Rendu'));
  const pace=out.results.filter(r=>r.group==='Cadence');
  assert.ok(pace.length>=7,'the real pace is measured: the method, the scene alone, the engine left to itself, its three paths, the layers without bloom ('+pace.length+')');assert.deepEqual(pace.filter(r=>/erreur|aucune image/.test(r.detail)),[],'and every measurement ran');
- assert.ok(pace.filter(r=>/images par seconde/.test(r.detail)).length>=6);assert.match(pace.find(r=>/comme en jeu/.test(r.name)).detail,/chemin gardé par le moteur après comparaison : (canvas|calques de la page|carte graphique puis recopie)/,'left to itself the engine settles on a path');
+ assert.ok(pace.filter(r=>/images par seconde/.test(r.detail)).length>=6);
+ const operations=out.results.filter(r=>r.group==='Opérations');assert.equal(operations.length,9,'the cost of each canvas operation: method, reference, seven groups');
+ assert.deepEqual(operations.filter(r=>/erreur/.test(r.detail)),[],'every operation ran: '+JSON.stringify(operations.filter(r=>/erreur/.test(r.detail))));assert.ok(operations.slice(2).every(r=>/\d+ \/ [\d.]+/.test(r.detail)));assert.match(pace.find(r=>/comme en jeu/.test(r.name)).detail,/chemin gardé par le moteur après comparaison : (canvas|calques de la page|carte graphique puis recopie)/,'left to itself the engine settles on a path');
  // The two still pictures: the same image by the canvas path and by the layers of the page.
  const stills=page.locator('#preview [data-preview]');assert.equal(await stills.count(),2);assert.equal(await page.locator('#preview [data-preview="layers"] [data-warlike-post-layer]').count(),4,'the layers of the page are really used on the right');
  const shots=[];for(const side of ['canvas','layers']){const png=await page.locator('#preview [data-preview="'+side+'"]').screenshot();if(process.env.WARLIKE_SHOTS)await (await import('node:fs/promises')).writeFile(path.join(process.env.WARLIKE_SHOTS,'diagnostic-'+side+'.png'),png);shots.push(png.toString('base64'))}

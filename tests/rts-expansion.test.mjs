@@ -410,7 +410,7 @@ test('wiring: one mouse module for the editor, the player and exported games; fr
  assert.match(view,/if\(!state\.playing\|\|companyController\(state\.entities\)\|\|rtsCam\)return desired;/,'the command camera is not pulled in by buildings');
  assert.match(view,/rtsOrderableIds\(state\.entities,state\.selected\)/);assert.match(view,/rtsConfirmPlacement\(state\.entities,\{x:hit\[0\]\*64,y:hit\[2\]\*64\}/);
  const menu=read('js/ui/unity-menubar.js');for(const kind of ['rts-model-barracks','rts-model-depot','rts-tech','rts-camera'])assert.ok(menu.includes("'"+kind+"'"),kind);
- const tree=read('js/ui/component-menu-tree.js');for(const id of ['rtsCamera','rtsBuildable','rtsBuilder','rtsConstruction','rtsTech'])assert.ok(tree.includes(id+":['Navigation','RTS']"),id);
+ const tree=read('js/ui/component-menu-tree.js');for(const id of ['rtsCamera','rtsBuildable','rtsBuilder','rtsConstruction','rtsTech'])assert.ok(tree.includes(id+":['Gameplay','RTS']"),id);
  const modules=read('js/core/player-modules.js');for(const file of ['rts-build.js','rts-tech.js','rts-camera.js','rts-play-2d.js'])assert.ok(modules.includes('"js/core/'+file+'"'),file+' is shipped with exported games');
 });
 

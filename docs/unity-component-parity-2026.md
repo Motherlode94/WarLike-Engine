@@ -298,3 +298,17 @@ Aberration, Film Grain, Fog aux trois modes d'Unity), **Sky** (ciel, soleil, lun
 l'heure de la scène et son cycle, donc enregistrés avec le projet et le jeu exporté) et **Weather**
 (six temps, transitions, éclairs, pluie et neige). Les trois existent en 2D avec une disposition
 adaptée. Détail, vérifications et limites : `docs/scene-atmosphere.md`.
+
+## Rangement du menu (1er décembre 2026)
+
+Le menu Add Component suit maintenant l'organisation d'Unity ; aucun composant n'a été inventé pour le remplir.
+
+- **Catégories d'Unity, dans l'ordre d'Unity**, Physics 2D avant Physics. Les catégories propres à WarLike (Movement, Vehicles, Gameplay) viennent ensuite, comme les catégories qu'un package ajoute dans Unity.
+- **Liste directe et alphabétique** dans chaque catégorie d'Unity, une ligne par composant, sans sous-dossier. La description s'affiche en bas du menu pour la ligne survolée ou sélectionnée au clavier.
+- **Noms d'Unity** pour les composants qui ont un équivalent direct : Box Collider, Rigidbody, Light, Camera, Audio Source, Reflection Probe, Sprite Renderer, Tilemap, Animator, Canvas, Rect Transform, Playable Director. Seul le nom dans le menu change ; la carte de l'Inspector garde pour l'instant son titre WarLike (« Collider 3D »).
+- **Un collider par forme**, comme dans Unity : Box, Sphere et Capsule Collider en 3D ; Box, Circle et Capsule Collider 2D en 2D. Chaque entrée ajoute le même composant Collider avec la forme déjà choisie.
+- **Gameplay** garde un dossier par genre (Combat, RTS, Survie, Horreur, Paranormal…). Les 20 composants de jeu qui tombaient dans Miscellaneous et les 14 composants RTS rangés dans Navigation y sont classés. Miscellaneous ne contient plus que Wind Zone et Billboard.
+- **Recherche** : elle trouve aussi les noms WarLike et les noms courants (« character controller », « spot light », « soleil »).
+- **Composants natifs** : nom en clair et lieu d'exécution (« Deathmatch Rules · natif », « Rigidbody · C# local »).
+
+Écarts connus avec Unity : Animation et Constraints restent deux catégories séparées, comme avant ; l'emplacement exact de l'Animator et des contraintes dans le menu d'Unity n'a pas été revérifié dans sa documentation. Unity range Character Controller dans Physics ; le contrôleur de personnage WarLike, qui gère aussi les entrées du joueur, reste dans Movement. Les formes de collider qu'Unity propose et que WarLike n'a pas (Mesh, Wheel, Terrain) n'apparaissent pas.

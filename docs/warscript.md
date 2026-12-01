@@ -162,3 +162,13 @@ void Update() {
     }
 }
 ```
+
+## WS.18 — Health System
+
+Dégâts et soins natifs; callbacks de mort à compléter.
+
+Exercice gratuit : adapter les composants et tester en Play.
+
+```csharp
+Start(){Health.Damage(20);Health.Heal(5);}
+```

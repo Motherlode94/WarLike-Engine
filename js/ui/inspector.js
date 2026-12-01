@@ -419,6 +419,14 @@ staticToggle.setAttribute('aria-label','Marquer comme statique dans la Hierarchy
 staticToggle.title='Marqueur d’organisation dans l’éditeur ; ne remplace pas le type du Rigidbody';
 staticToggle.onchange=()=>{o.isStatic=staticToggle.checked;record('Marquer objet statique : '+o.name);notify()};
 staticField.append(staticToggle,document.createTextNode('Statique'));
+// Autoload: the object survives scene changes during Play (score keeper, music, game rules).
+const persistField=document.createElement('label');persistField.className='unity-object-static-field unity-object-persist-field';
+const persistToggle=document.createElement('input');persistToggle.type='checkbox';
+persistToggle.checked=o.persistAcrossScenes===true;persistToggle.disabled=state.playing;
+persistToggle.setAttribute('aria-label','Garder cet objet d’une scène à l’autre');
+persistToggle.title='Persistant (autoload) : pendant le jeu, l’objet passe dans la scène suivante avec ses enfants, ses variables et ses scripts au lieu d’être détruit. Pour un score, une musique ou des règles de partie.';
+persistToggle.onchange=()=>{if(persistToggle.checked)o.persistAcrossScenes=true;else delete o.persistAcrossScenes;record((persistToggle.checked?'Rendre persistant : ':'Ne plus rendre persistant : ')+o.name);notify()};
+persistField.append(persistToggle,document.createTextNode('Persistant'));
 // Unity's active checkbox: the runtime `enabled` flag (gameObject.SetActive). Absent = active.
 const activeField=document.createElement('label');activeField.className='unity-object-static-field unity-object-active-field';
 const activeToggle=document.createElement('input');activeToggle.type='checkbox';
@@ -426,7 +434,7 @@ activeToggle.checked=o.enabled!==false;activeToggle.disabled=state.playing;
 activeToggle.setAttribute('aria-label','GameObject actif');
 activeToggle.title='Actif (SetActive) : même drapeau que gameObject.SetActive dans les scripts ; un objet inactif est ignoré par le jeu · Alt+Shift+A';
 activeToggle.onchange=()=>{if(activeToggle.checked)delete o.enabled;else o.enabled=false;record((activeToggle.checked?'Activer ':'Désactiver ')+o.name);notify()};
-activeField.append(activeToggle,document.createTextNode('Actif'));labels.append(activeField,staticField);
+activeField.append(activeToggle,document.createTextNode('Actif'));labels.append(activeField,staticField,persistField);
 header.append(identity,labels,meta);root.append(header);renderInspectorPrefab(root,o);
 component(root,'Transform',body=>{
  const vector=(title,axes,io=null)=>{

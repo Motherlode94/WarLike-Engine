@@ -2,7 +2,7 @@ import {annotationState} from './annotations.js';
 import {blueprintDebugger} from './blueprint-debugger.js';
 import {makeGameDialogue,validGameDialogue} from './game-dialogue.js';
 import {gameProject,safeKey,validEntities,sceneDefinition} from './game-project.js';
-import {savedSceneEntities,carrySceneParty,resolveSceneSpawn,applySceneEntry} from './scene-progress.js';
+import {savedSceneEntities,carrySceneParty,resolveSceneSpawn,applySceneEntry,carryPersistentObjects,persistentTravellers} from './scene-progress.js';
 const clone=value=>structuredClone(value);
 const finite=(v,d=0)=>Number.isFinite(Number(v))?Number(v):d;
 const ended=phase=>phase==='won'||phase==='lost';
@@ -117,11 +117,15 @@ export function applySessionChange(ctx){
   const entry=marker?{entryX:marker.x,entryY:marker.y,entryElevation:marker.elevation3d,entryRotation:marker.rotation}:pending;
   if(pending.preserveProgress){
    entities=carrySceneParty(entities,ctx.entities,entry);
-   gameSession.sceneProgress[gameSession.currentSceneId]={entities:savedSceneEntities(ctx.entities.filter(o=>!o._netRemote)),fired:[...(ctx.fired||[])]};
+   // Persistent objects leave with the game: the scene left behind does not remember them.
+   const leaving=new Set(persistentTravellers(ctx.entities));
+   gameSession.sceneProgress[gameSession.currentSceneId]={entities:savedSceneEntities(ctx.entities.filter(o=>!o._netRemote&&!leaving.has(o))),fired:[...(ctx.fired||[])]};
   }
   applySceneEntry(entities,entry);
+  // Autoloads: objects marked persistent move, live, into the scene being opened.
+  const persistent=carryPersistentObjects(entities,ctx.entities,{fromSceneId:gameSession.currentSceneId,toSceneId:scene.id});entities=persistent.entities;
   ctx.entities.splice(0,ctx.entities.length,...entities);gameSession.currentSceneId=scene.id;
-  gameSession.phase='playing';gameSession.dialogue=null;gameSession.notice='';gameSession.revision++;return {kind:'scene',camera:clone(scene.camera),fired:remembered?.fired||[]};
+  gameSession.phase='playing';gameSession.dialogue=null;gameSession.notice='';gameSession.revision++;return {kind:'scene',camera:clone(scene.camera),fired:remembered?.fired||[],persistent:persistent.carried};
  }
  const data=validateGameSave(pending.data);
  ctx.entities.splice(0,ctx.entities.length,...clone(data.entities));

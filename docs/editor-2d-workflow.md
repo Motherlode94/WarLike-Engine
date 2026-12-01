@@ -52,3 +52,16 @@ Les modèles et fonctions manquantes ne sont pas annoncés comme déjà opérati
 ### Renderer 2D : ordre de dessin
 
 Le composant `spriteRenderer2d` expose `sortingOrder` (nombre ; valeurs faibles derrière, élevées devant), `opacity` entre `0` et `1` et `enabled`. Le Canvas2D respecte cet ordre de dessin sur les entités de la scène tout en conservant l'ordre d'insertion lorsque les valeurs sont identiques. La valeur de l'Inspector n'est pas encore une couche Unity `SortingLayer` complète.
+
+## Y-sort : tri des sprites par leur position verticale — 1er décembre 2026
+
+En vue du dessus, le héros doit passer devant un arbre quand il est plus bas que son pied, et derrière quand il est plus haut. Le composant **Camera 2D** a un réglage **Tri des sprites** :
+
+- **Ordre de la scène** (par défaut, et pour toutes les scènes existantes) : comportement inchangé.
+- **Axe Y · vue du dessus (Y-sort)** : à *Order in Layer* égal, l'objet dont le bord bas est le plus bas à l'écran est dessiné en dernier.
+
+Règles : *Order in Layer* reste prioritaire (un nuage à 5 reste au-dessus, une ombre à -1 reste dessous). Un Tilemap est le sol : il ne participe pas et se dessine avant les objets de même ordre. Un Sorting Group se trie d'un bloc, par son objet racine. Le réglage lu est celui de la caméra 2D active, en édition comme en Play et dans le jeu exporté ; un clic atteint le sprite affiché au-dessus.
+
+Limite : la profondeur est le bord bas du rectangle de l'objet, sans pivot réglable. Un grand décor posé au sol (tapis, flaque) doit recevoir un *Order in Layer* négatif.
+
+Code : `sortRenderers2d(list,{ySort})` dans `js/core/sprite-2d-unity.js`, `ySortActive2d` dans `js/core/scene-camera-2d.js`. Tests : `tests/sprite-y-sort-2d.test.mjs`.

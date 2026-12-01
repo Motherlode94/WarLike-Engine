@@ -19,13 +19,22 @@ export function sortingGroupOf(o,byId){
  while(cur&&!seen.has(cur.id)){seen.add(cur.id);if(on(cur.sortingGroup))return cur;cur=cur.parentId!=null?byId.get(cur.parentId):null}
  return null;
 }
+// Y-sort (top-down view): the lower an object stands on screen, the later it is drawn, so a character
+// walks in front of a tree when below its foot and behind it when above. The depth is the object's
+// bottom edge, where it touches the ground. Tilemaps are the ground itself: they do not take part and
+// are drawn first among equal orders.
+export const ySortDepth2d=o=>o?.tilemap2d||o?.type==='tilemap'?-Infinity:n(o?.y)+n(o?.h);
 // Unity draw order: groups and loose renderers sort by their order; members
-// of a group stay together and sort inside it. Equal orders keep scene order.
-export function sortRenderers2d(list){
+// of a group stay together and sort inside it. Equal orders keep scene order,
+// or, with {ySort:true}, sort by depth first (a group sorts by its root).
+export function sortRenderers2d(list,{ySort=false}={}){
  const byId=new Map(list.map(o=>[o.id,o])),index=new Map(list.map((o,i)=>[o,i]));
- const key=o=>{const g=sortingGroupOf(o,byId);return g?{outer:n(g.sortingGroup.sortingOrder),unit:index.get(g)??index.get(o),inner:g===o?-Infinity:ownOrder(o)}:{outer:ownOrder(o),unit:index.get(o),inner:0}};
+ const depth=o=>ySort?ySortDepth2d(o):0;
+ const key=o=>{const g=sortingGroupOf(o,byId);return g?{outer:n(g.sortingGroup.sortingOrder),depth:depth(g),unit:index.get(g)??index.get(o),inner:g===o?-Infinity:ownOrder(o)}:{outer:ownOrder(o),depth:depth(o),unit:index.get(o),inner:0}};
  const keys=new Map(list.map(o=>[o,key(o)]));
- return [...list].sort((a,b)=>{const x=keys.get(a),y=keys.get(b);return x.outer-y.outer||x.unit-y.unit||x.inner-y.inner||index.get(a)-index.get(b)});
+ // Depths are compared, never subtracted: two tilemaps both sit at -Infinity.
+ const byDepth=(x,y)=>x.depth<y.depth?-1:x.depth>y.depth?1:0;
+ return [...list].sort((a,b)=>{const x=keys.get(a),y=keys.get(b);return x.outer-y.outer||byDepth(x,y)||x.unit-y.unit||x.inner-y.inner||index.get(a)-index.get(b)});
 }
 export const maskInteraction=o=>{const m=o?.spriteRenderer2d?.maskInteraction;return m==='visibleInsideMask'||m==='visibleOutsideMask'?m:'none'};
 export function activeSpriteMasks(entities,order=0){

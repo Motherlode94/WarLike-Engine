@@ -11,3 +11,4 @@ test('WarScript controls the native 2D camera and sprite renderer',()=>{const {e
 test('WarScript controls the native 3D camera lens and object visibility',()=>{const {entity}=run('3d','Start(){camera.fieldOfView=80;camera.mode="fixed";mesh.visible=false;}',{sceneCamera3d:{}});assert.equal(entity.sceneCamera3d.fieldOfView,80);assert.equal(entity.sceneCamera3d.mode,'fixed');assert.equal(entity.visible,false)});
 
 test('WS.20 native UI properties',()=>{const {entity}=run('2d','Start(){UI.SetText(1,"Ready");UI.SetInteractable(1,false);}',{uiElement:{kind:'button',text:''}});assert.equal(entity.uiElement.text,'Ready');assert.equal(entity.uiElement.interactable,false)});
+test('WS.17 native script API',()=>{const {entity,ctx}=run('2d',"Start(){Audio.SetVolume(.5);Audio.SetSpatial(false);Audio.Play();}",{"audioEnabled":false});assert.equal(entity.audioGain,.5);assert.equal(entity.audioEnabled,true);assert.equal(entity.audioSpatial,false)});

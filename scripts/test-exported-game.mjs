@@ -6,11 +6,13 @@ import path from 'node:path';
 const output=path.resolve(process.argv[2]||'.validation-tools/exported-game/dist'),base=pathToFileURL(output+'/');
 globalThis.document={dispatchEvent(){}};
 globalThis.CustomEvent??=class extends Event{constructor(name,options){super(name);this.detail=options?.detail}};
-const load=name=>import(new URL('js/core/'+name+'.js',base));
+// The exported engine is one bundle: load it, then reach its modules through its diagnostic hook.
+await import(new URL('js/runtime/player.bundle.js',base));
+const load=name=>globalThis.__WARLIKE_IMPORT__('js/core/'+name+'.js');
 const {state}=await load('state'),{workspace}=await load('workspaces'),{restoreGameProject}=await load('game-project');
 const {webScriptRuntime}=await load('web-script-runtime'),{startRuntimeSession,runRuntimeFrame,runtimeSession,stopRuntimeSession}=await load('runtime-session');
 const {cacheAnimationGeometry,sampleEntityRigPose}=await load('skeletal-animation');
-const {parseGlb}=await import(new URL('js/assets/real-models-3d.js',base));
+const {parseGlb}=await globalThis.__WARLIKE_IMPORT__('js/assets/real-models-3d.js');
 const {animatorPoseOptions}=await load('animator-graph'),{deformGlbParts}=await load('gltf-animation');
 const {saveGameSlot,queueLoadGame,applySessionChange,resetGameSession}=await load('game-session');
 const {sequenceRuntime}=await load('logic-sequences');

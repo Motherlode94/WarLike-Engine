@@ -30,7 +30,7 @@ export async function runNativeAcceptance(name,makeFixture,verify){
  const serve=async base=>{server=createServer(async(req,res)=>{const file=path.resolve(base,'.'+decodeURIComponent(new URL(req.url,'http://local').pathname));if(file!==base&&!file.startsWith(base+path.sep)){res.writeHead(403).end();return}const target=path.extname(file)?file:path.join(file,'index.html');try{res.setHeader('Content-Type',mime[path.extname(target)]||'application/octet-stream');res.end(await readFile(target))}catch{res.writeHead(404).end()}});await new Promise(r=>server.listen(0,'127.0.0.1',r));return 'http://127.0.0.1:'+server.address().port};
  const closeServer=async()=>{server.closeAllConnections();await new Promise(r=>server.close(r))};
  try{
-  browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--in-process-gpu']});
+  browser=await chromium.launch({headless:true,...(process.env.WARLIKE_CHROMIUM?{executablePath:process.env.WARLIKE_CHROMIUM}:{}),args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--in-process-gpu']});
   for(const mode of ['2d','3d']){
    const fixture=makeFixture(mode),origin=await serve(root);page=await browser.newPage({viewport:{width:1440,height:900}});page.setDefaultTimeout(20000);page.on('pageerror',e=>report.errors.push(e.message));
    await page.goto(origin);await page.locator('#hubOverlay').waitFor({state:'visible'});

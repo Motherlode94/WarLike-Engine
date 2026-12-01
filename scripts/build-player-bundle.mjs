@@ -43,7 +43,8 @@ export async function bundlePlayer(){
  const entry=[
   'const loaders={'+bundled.map(file=>JSON.stringify(file)+':()=>import('+JSON.stringify('./'+file)+')').join(',')+'};',
   "globalThis.__WARLIKE_IMPORT__=specifier=>{let file=String(specifier).split(/[?#]/)[0];const at=file.indexOf('js/');if(at>0)file=file.slice(at);const load=loaders[file];return load?load():Promise.reject(Error('Module absent du jeu exporté : '+specifier))};",
-  "import './js/game-build-player.js';"
+  // The player starts only on a page that carries a game (tools and tests can load the bundle for its modules).
+  "if(globalThis.document?.getElementById?.('warlikeGameData'))await import('./js/game-build-player.js');"
  ].join('\n');
  const result=await build({
   absWorkingDir:root,stdin:{contents:entry,resolveDir:root,sourcefile:'player-entry.js',loader:'js'},bundle:true,format:'esm',platform:'browser',target:'es2022',

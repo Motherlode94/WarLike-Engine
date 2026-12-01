@@ -42,5 +42,16 @@ garde la page inoffensive et hors des jeux exportés.
 Les valeurs lues sont les mêmes à une unité près dans Chrome, Edge et Firefox. Dans Firefox,
 l'atmosphère 2D est cinq fois plus lente, et les 2 images par seconde ne sont pas expliquées : la
 page ne notait pas si l'onglet était affiché (Firefox ralentit exprès un onglet en arrière-plan).
-Depuis, la page indique l'état de l'onglet et le coût de chaque effet séparément ; un nouveau
-rapport Firefox est attendu pour savoir où part le temps.
+Depuis, la page indique l'état de l'onglet et le coût de chaque effet séparément.
+
+Second rapport Firefox 149 (onglet affiché), en ms par image à 1280 × 720 : scène seule 0,3 · ciel
+4,4 · brouillard avec hauteur 8 · étalonnage par filtres 18,4 · filtre de couleur 4,2 · vignette
+5,7 · bloom 18,3 · grain 7,8 · aberration chromatique 34,3 · pile complète 34.
+
+Lecture : dans ce Firefox, chaque opération plein écran autre qu'un simple dessin coûte 4 à 8 ms,
+et tout ce qui passe par un filtre du canvas environ 18 ms (l'image est relue depuis la carte
+graphique). Edge fait la pile complète en 6,7 ms sur la même machine. Corrigé depuis :
+l'exposition seule ne passe plus par un filtre. Reste à faire pour Firefox : porter le
+post-traitement 2D sur la carte graphique (une passe WebGL, comme en 3D) au lieu des filtres du
+canvas. Tant que ce n'est pas fait, une scène 2D avec étalonnage ou bloom tourne autour de 25 à
+30 images par seconde dans Firefox à cette taille.

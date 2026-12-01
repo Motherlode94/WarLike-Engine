@@ -148,17 +148,18 @@ export function drawAtmosphere2d(ctx,canvas,w,h,frame){
    ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(1,post.bloomIntensity*.5);ctx.imageSmoothingEnabled=true;ctx.drawImage(soft,0,0,W,H);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
   }
   // Color Adjustments: Post Exposure, Contrast, Saturation, Hue Shift.
-  const exposure=2**post.postExposure,grade=[];
-  if(Math.abs(exposure-1)>.001)grade.push('brightness('+round(exposure)+')');
+  // Canvas filters are the costly path (in Firefox the picture is read back from the graphics card for each
+  // of them): they are used only when contrast, saturation or hue ask for them. Exposure alone is a blend.
+  const exposure=2**post.postExposure,exposed=Math.abs(exposure-1)>.001,grade=[];
   if(Math.abs(post.contrast-1)>.001)grade.push('contrast('+round(post.contrast)+')');
   if(Math.abs(post.saturation-1)>.001)grade.push('saturate('+round(post.saturation)+')');
   if(Math.abs(post.hueShift)>.05)grade.push('hue-rotate('+round(post.hueShift,10)+'deg)');
-  if(grade.length&&filters){const source=copy();ctx.globalCompositeOperation='copy';ctx.filter=grade.join(' ');ctx.drawImage(source,0,0);ctx.filter='none';ctx.globalCompositeOperation='source-over'}
-  else if(grade.length){
-   // Browser without canvas filters: exposure and desaturation only.
-   if(exposure<1){ctx.globalCompositeOperation='multiply';ctx.fillStyle=css([exposure,exposure,exposure]);ctx.fillRect(0,0,W,H)}
+  if(grade.length&&filters){const source=copy();ctx.globalCompositeOperation='copy';ctx.filter=(exposed?'brightness('+round(exposure)+') ':'')+grade.join(' ');ctx.drawImage(source,0,0);ctx.filter='none';ctx.globalCompositeOperation='source-over'}
+  else if(exposed||grade.length){
+   // Exposure by blending; and in a browser without canvas filters, desaturation too (nothing else).
+   if(!exposed){}else if(exposure<1){ctx.globalCompositeOperation='multiply';ctx.fillStyle=css([exposure,exposure,exposure]);ctx.fillRect(0,0,W,H)}
    else if(exposure>1){const v=1-1/exposure;ctx.globalCompositeOperation='color-dodge';ctx.fillStyle=css([v,v,v]);ctx.fillRect(0,0,W,H)}
-   if(post.saturation<1){ctx.globalCompositeOperation='saturation';ctx.globalAlpha=1-post.saturation;ctx.fillStyle='#808080';ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}
+   if(!filters&&post.saturation<1){ctx.globalCompositeOperation='saturation';ctx.globalAlpha=1-post.saturation;ctx.fillStyle='#808080';ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}
    ctx.globalCompositeOperation='source-over';
   }
   // Color Filter and White Balance: one multiplied colour (gains brought back under 1).

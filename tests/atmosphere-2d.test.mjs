@@ -163,6 +163,9 @@ test('post-processing on the canvas: fog first, then the effects in the order of
  const grey=run([volume({colorAdjustments:true,saturation:-100,contrast:20,postExposure:1,hueShift:90})]);
  assert.equal(grey.r.sets('globalCompositeOperation')[1],'destination-over');assert.equal(grey.r.sets('fillStyle')[0],'rgb(18,26,36)','the colour of the page behind the canvas');
  assert.deepEqual(grey.r.sets('filter'),['brightness(2) contrast(1.2) saturate(0) hue-rotate(90deg)','none']);
+ // Exposure alone never goes through a filter: a multiplied grey to darken, a dodge to brighten.
+ const dark=run([volume({colorAdjustments:true,postExposure:-1})]);assert.deepEqual(dark.r.sets('filter'),[]);assert.ok(dark.r.sets('globalCompositeOperation').includes('multiply'));assert.ok(dark.r.sets('fillStyle').includes('rgba(128,128,128,1)'),'half the light');
+ const bright=run([volume({colorAdjustments:true,postExposure:1})]);assert.deepEqual(bright.r.sets('filter'),[]);assert.ok(bright.r.sets('globalCompositeOperation').includes('color-dodge'));
  // With a Sky the picture is already whole: no background fill.
  const sunny=run([sky(),volume({colorAdjustments:true,saturation:-100})]);assert.ok(!sunny.r.sets('globalCompositeOperation').includes('destination-over'));
  // Color Filter and White Balance: one multiplied colour; warm = less blue.

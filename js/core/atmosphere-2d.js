@@ -75,20 +75,24 @@ const layer=(name,width,height)=>{const c=layers[name]||(layers[name]=document.c
 let skyKey='';
 // Behind the scene: the sky is painted under what is already drawn, so the scene hides it
 // and the veils of the time of day, laid before, do not darken it twice.
+// The backdrop (gradient and stars) is kept and repainted only when its colours change; the
+// sun and the moon, which move at every image of a running clock, are drawn directly.
 export function drawSky2d(ctx,canvas,w,h,frame){
  const plan=skyPlan2d(frame,w,h);if(!plan)return false;
- const key=[canvas.width,canvas.height,w,h,round(frame.hour,200),frame.sunSize,...plan.zenith.map(v=>round(v,255)),...plan.horizon.map(v=>round(v,255)),round(plan.sun?.alpha||0,100),round(plan.sun?.glow||0,100),round(plan.moon?.alpha||0,100),round(plan.stars,100)].join(','),buffer=layer('sky',canvas.width,canvas.height);
+ const key=[canvas.width,canvas.height,w,h,...plan.zenith.map(v=>round(v,255)),...plan.horizon.map(v=>round(v,255)),round(plan.stars,100)].join(','),buffer=layer('sky',canvas.width,canvas.height);
  if(key!==skyKey){
   skyKey=key;const g=buffer.getContext('2d');g.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);
   const gradient=g.createLinearGradient(0,0,0,h);gradient.addColorStop(0,css(plan.zenith));gradient.addColorStop(1,css(plan.horizon));g.globalAlpha=1;g.fillStyle=gradient;g.fillRect(0,0,w,h);
   if(plan.stars>0){g.fillStyle='#ffffff';for(let i=0;i<150;i++){const x=hash(i)*w,y=hash(i+500)*h*.82,size=1+hash(i+300);g.globalAlpha=Math.min(1,plan.stars*(.3+.7*hash(i+900))*(1-y/h));g.fillRect(x,y,size,size)}g.globalAlpha=1}
-  for(const body of [plan.moon,plan.sun]){
-   if(!body)continue;
-   if(body.glow>0){const reach=body.radius*7,halo=g.createRadialGradient(body.x,body.y,body.radius*.5,body.x,body.y,reach);halo.addColorStop(0,css(body.color,.5*body.glow*body.alpha));halo.addColorStop(.35,css(body.color,.16*body.glow*body.alpha));halo.addColorStop(1,css(body.color,0));g.fillStyle=halo;g.fillRect(body.x-reach,body.y-reach,reach*2,reach*2)}
-   g.globalAlpha=body.alpha;g.fillStyle=css(body.color);g.beginPath();g.arc(body.x,body.y,body.radius,0,Math.PI*2);g.fill();g.globalAlpha=1;
-  }
  }
- ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='destination-over';ctx.globalAlpha=1;ctx.drawImage(buffer,0,0);ctx.restore();
+ ctx.save();ctx.globalCompositeOperation='destination-over';
+ // Painted under: the disc first, then its halo beneath it, then the backdrop beneath everything.
+ for(const body of [plan.sun,plan.moon]){
+  if(!body)continue;
+  ctx.globalAlpha=body.alpha;ctx.fillStyle=css(body.color);ctx.beginPath();ctx.arc(body.x,body.y,body.radius,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+  if(body.glow>0){const reach=body.radius*7,halo=ctx.createRadialGradient(body.x,body.y,body.radius*.5,body.x,body.y,reach);halo.addColorStop(0,css(body.color,.5*body.glow*body.alpha));halo.addColorStop(.35,css(body.color,.16*body.glow*body.alpha));halo.addColorStop(1,css(body.color,0));ctx.fillStyle=halo;ctx.fillRect(body.x-reach,body.y-reach,reach*2,reach*2)}
+ }
+ ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(buffer,0,0);ctx.restore();
  return true;
 }
 // On the scene only (not on the empty background, not on the sky): night, dusk and clouds.
@@ -134,12 +138,14 @@ export function drawAtmosphere2d(ctx,canvas,w,h,frame){
    [['#ff0000',1+2*shift],['#00ff00',1+shift],['#0000ff',1]].forEach(([tone,scale])=>{g.globalCompositeOperation='copy';g.drawImage(source,0,0);g.globalCompositeOperation='multiply';g.fillStyle=tone;g.fillRect(0,0,W,H);ctx.drawImage(channel,(1-scale)*W/2,(1-scale)*H/2,W*scale,H*scale)});
    ctx.globalCompositeOperation='source-over';
   }
-  // Bloom: what is brighter than the threshold, blurred and added back.
+  // Bloom: what is brighter than the threshold, blurred and added back. Worked out on a quarter-size
+  // copy (a glow has no fine detail): sixteen times fewer pixels go through the filters.
   if(post.bloom&&post.bloomIntensity>0&&filters){
-   const source=copy(),t=clamp(post.bloomThreshold,0,.97),glow=layer('glow',W,H),g=glow.getContext('2d');
-   g.globalCompositeOperation='copy';g.filter='brightness('+round(1/(1+t))+') contrast('+round((1+t)/(1-t))+')';g.drawImage(source,0,0);g.filter='none';
-   if(post.bloomTint.some(v=>v<.999)){g.globalCompositeOperation='multiply';g.fillStyle=css(post.bloomTint);g.fillRect(0,0,W,H)}
-   ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(1,post.bloomIntensity*.5);ctx.filter='blur('+round((3+18*post.bloomScatter)*dpr,10)+'px)';ctx.drawImage(glow,0,0);ctx.filter='none';ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+   const t=clamp(post.bloomThreshold,0,.97),gw=Math.max(8,Math.ceil(W/4)),gh=Math.max(8,Math.ceil(H/4)),bright=layer('glow',gw,gh),g=bright.getContext('2d'),soft=layer('glowBlur',gw,gh),b=soft.getContext('2d');
+   g.globalCompositeOperation='copy';g.filter='brightness('+round(1/(1+t))+') contrast('+round((1+t)/(1-t))+')';g.drawImage(canvas,0,0,gw,gh);g.filter='none';
+   if(post.bloomTint.some(v=>v<.999)){g.globalCompositeOperation='multiply';g.fillStyle=css(post.bloomTint);g.fillRect(0,0,gw,gh)}
+   b.globalCompositeOperation='copy';b.filter='blur('+round((3+18*post.bloomScatter)*dpr/4,10)+'px)';b.drawImage(bright,0,0);b.filter='none';
+   ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(1,post.bloomIntensity*.5);ctx.imageSmoothingEnabled=true;ctx.drawImage(soft,0,0,W,H);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
   }
   // Color Adjustments: Post Exposure, Contrast, Saturation, Hue Shift.
   const exposure=2**post.postExposure,grade=[];

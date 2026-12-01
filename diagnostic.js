@@ -29,6 +29,7 @@ const show=c=>'['+c.map(v=>Math.round(v)).join(', ')+']';
 function environment(){
  const nav=navigator;
  note('Navigateur','Agent','info',nav.userAgent);
+ note('Navigateur','Onglet','info',document.visibilityState==='visible'?'au premier plan':'en arrière-plan — les mesures de vitesse ne valent rien : relance la page, onglet affiché');
  note('Navigateur','Écran','info',screen.width+' × '+screen.height+' · densité '+round(devicePixelRatio||1,100)+' · '+(nav.hardwareConcurrency||'?')+' cœurs'+(nav.deviceMemory?' · '+nav.deviceMemory+' Go':''));
 }
 
@@ -100,6 +101,10 @@ function canvas2d(){
  const big=document.createElement('canvas');big.width=1280;big.height=720;const bctx=big.getContext('2d'),heavy=[thing({sky:{...defaultSky(),hour:19}}),thing({volume:{...defaultVolume(),colorAdjustments:true,saturation:20,contrast:10,vignette:true,fog:true,fogDensity:.03,fogHeightFalloff:.4}})];
  const started=performance.now();for(let i=0;i<20;i++){bctx.clearRect(0,0,1280,720);bctx.fillStyle='#8a8f98';bctx.fillRect(0,500,1280,220);const frame=atmosphere2dFrame(heavy,{x:640,y:360,zoom:1,originY:0},19+i*.01);drawDaylight2d(bctx,1280,720,frame);drawSky2d(bctx,big,1280,720,frame);drawAtmosphere2d(bctx,big,1280,720,frame)}
  bctx.getImageData(0,0,1,1);const each=(performance.now()-started)/20;note('Vitesse','Atmosphère 2D en 1280 × 720','info',round(each,10)+' ms par image'+(each>12?' — lourd pour 60 images par seconde':''));
+ // The same canvas, one effect at a time: where the time goes in this browser.
+ const cost=(label,entities,hourOf=()=>14)=>{try{const t0=performance.now(),runs=12;for(let i=0;i<runs;i++){bctx.setTransform(1,0,0,1,0,0);bctx.globalAlpha=1;bctx.globalCompositeOperation='source-over';bctx.clearRect(0,0,1280,720);bctx.fillStyle='#8a8f98';bctx.fillRect(0,500,1280,220);bctx.fillStyle='#ffffff';bctx.fillRect(600,380,90,120);const hour=hourOf(i),frame=atmosphere2dFrame(entities,{x:640,y:360,zoom:1,originY:0},hour);if(frame){drawDaylight2d(bctx,1280,720,frame);drawSky2d(bctx,big,1280,720,frame);drawAtmosphere2d(bctx,big,1280,720,frame)}}bctx.getImageData(0,0,1,1);return label+' '+round((performance.now()-t0)/runs,10)}catch(error){return label+' erreur'}};
+ const vol=values=>[thing({volume:{...defaultVolume(),...values}})];
+ note('Vitesse','Détail par effet (ms par image)','info',[cost('scène seule',[]),cost('ciel, horloge qui tourne',[thing({sky:{...defaultSky(),hour:10}})],i=>10+i*.004),cost('ciel et voile de nuit',[thing({sky:{...defaultSky(),hour:0}})],i=>i*.004),cost('brouillard avec hauteur',vol({fog:true,fogDensity:.05,fogHeightFalloff:.4})),cost('étalonnage par filtres',vol({colorAdjustments:true,saturation:20,contrast:10})),cost('filtre de couleur',vol({colorAdjustments:true,colorFilter:'#ffd0a0'})),cost('vignette',vol({vignette:true})),cost('bloom',vol({bloom:true})),cost('grain',vol({filmGrain:true})),cost('aberration chromatique',vol({chromaticAberration:true}))].join(' · '));
 }
 
 function logic(){
@@ -127,7 +132,7 @@ export async function runDiagnostic(root=document.getElementById('diagnostic')){
  try{gpu()}catch(error){note('Carte graphique','Passes 3D','fail',error?.message||error)}
  try{canvas2d()}catch(error){note('Canvas 2D','Atmosphère 2D','fail',error?.message||error)}
  try{logic()}catch(error){note('Jeu','Logique des genres','fail',error?.message||error)}
- const fps=await frames();note('Vitesse','Affichage','info',Math.round(fps)+' images par seconde (page au repos)');
+ const fps=await frames();note('Vitesse','Affichage','info',document.visibilityState==='visible'?Math.round(fps)+' images par seconde (page au repos)':Math.round(fps)+' images par seconde, mais l’onglet est en arrière-plan : le navigateur le ralentit exprès');
  const failed=results.filter(r=>r.status==='fail').length,passed=results.filter(r=>r.status==='ok').length;
  const verdict={failed,passed,text:failed?failed+' écart(s) sur '+(failed+passed)+' vérifications : copie le rapport pour le transmettre.':'Les '+passed+' vérifications sont bonnes dans ce navigateur.'};
  globalThis.__diagnostic={verdict,results:results.map(r=>({...r}))};

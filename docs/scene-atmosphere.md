@@ -93,6 +93,14 @@ Sans effet en 2D : « Part du ciel » et « Halo du soleil » du Fog.
   attente qui interroge vraiment la page. Six autres scripts du dépôt ont le même défaut (liste en
   bas) et ne sont pas modifiés ici.
 
+## Coût en 2D
+
+- Le fond du ciel (dégradé, étoiles) est gardé et repeint seulement quand ses couleurs changent ; le
+  soleil et la lune, qui bougent à chaque image d'une horloge qui tourne, sont dessinés à part.
+- Le bloom est calculé sur une copie au quart de la taille (seize fois moins de pixels filtrés),
+  puis étiré sur l'image.
+- Mesures et rapports par navigateur : .
+
 ## Vérifié
 
 Tests unitaires : `tests/volume.test.mjs`, `tests/atmosphere.test.mjs`,

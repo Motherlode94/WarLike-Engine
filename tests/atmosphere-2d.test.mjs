@@ -85,13 +85,16 @@ test('time of day on the scene: nothing by day, a blue veil at night, a warm one
  const day=recorder();assert.equal(a2d.drawDaylight2d(day.ctx,800,600,frame([sky()],12)),false);assert.deepEqual(day.log,[]);
 });
 
-test('the sky is painted behind what is already drawn, once per change',()=>withDocument(made=>{
+test('the sky is painted behind what is already drawn; its backdrop is kept while its colours stay',()=>withDocument(made=>{
  const r=recorder(),canvas={...page(),width:1600,height:1200},noon=frame([sky()],12);
  assert.ok(a2d.drawSky2d(r.ctx,canvas,800,600,noon));
  assert.deepEqual(r.sets('globalCompositeOperation'),['destination-over'],'under the scene');assert.equal(r.calls('drawImage').length,1);assert.equal(r.calls('save').length,r.calls('restore').length);
+ assert.equal(r.calls('arc').length,1,'the sun disc is drawn directly, every image');assert.ok(r.log.findIndex(e=>e[0]==='arc')<r.log.findIndex(e=>e[0]==='drawImage'),'disc first, backdrop beneath it');
  const buffer=made[0];assert.deepEqual([buffer.width,buffer.height],[1600,1200],'at the resolution of the screen');
- const painted=buffer.recorder.log.length;assert.ok(buffer.recorder.calls('arc').length===1&&buffer.recorder.calls('createLinearGradient').length===1,'gradient and sun disc');
- a2d.drawSky2d(recorder().ctx,canvas,800,600,frame([sky()],12));assert.equal(buffer.recorder.log.length,painted,'same hour: the sky is not repainted');
+ const painted=buffer.recorder.log.length;assert.ok(buffer.recorder.calls('arc').length===0&&buffer.recorder.calls('createLinearGradient').length===1,'the backdrop holds the gradient, not the sun');
+ a2d.drawSky2d(recorder().ctx,canvas,800,600,frame([sky()],12));assert.equal(buffer.recorder.log.length,painted,'same hour: the backdrop is not repainted');
+ // A running clock moves the sun at every image: by day the backdrop stays, only the disc is redrawn elsewhere.
+ const later=recorder();a2d.drawSky2d(later.ctx,canvas,800,600,frame([sky()],12.004));assert.equal(buffer.recorder.log.length,painted,'the sun moved, the colours did not: nothing repainted');assert.notEqual(later.calls('arc')[0][1][0],r.calls('arc')[0][1][0]);
  a2d.drawSky2d(recorder().ctx,canvas,800,600,frame([sky()],0));assert.ok(buffer.recorder.log.length>painted+150,'another hour: repainted, with stars');
 }));
 
@@ -150,7 +153,7 @@ test('Fog in 2D: Unity’s three curves read at one distance, thinning upwards w
  const f=frame([volume({fog:true,fogDensity:.08,fogHeightFalloff:.5})],14,{},{x:0,y:0,zoom:2,originY:120});assert.equal(f.zoom,2);assert.equal(f.originY,120);
 });
 
-test('post-processing on the canvas: fog first, then the effects in the order of the 3D stack',()=>withDocument(()=>{
+test('post-processing on the canvas: fog first, then the effects in the order of the 3D stack',()=>withDocument(made=>{
  const run=(entities,hour=14,options={})=>{const r=recorder(),f=frame(entities,hour,options);return {r,f,drawn:a2d.drawAtmosphere2d(r.ctx,page(),800,600,f)}};
  // Fog alone: one veil, no opaque background needed, no filter.
  const veil=run([volume({fog:true,fogDensity:.05})]);assert.ok(veil.drawn);assert.equal(veil.r.calls('fillRect').length,1);assert.ok(!veil.r.sets('globalCompositeOperation').includes('destination-over'));assert.deepEqual(veil.r.sets('filter'),[]);
@@ -173,11 +176,14 @@ test('post-processing on the canvas: fog first, then the effects in the order of
  const chroma=run([volume({chromaticAberration:true,chromaticIntensity:1})]),images=chroma.r.calls('drawImage');
  assert.equal(images.length,3);assert.ok(images[0][1][3]>images[1][1][3]&&images[1][1][3]>images[2][1][3]&&images[2][1][3]===800);assert.ok(near(images[0][1][3],800*1.06));
  // Bloom: bright parts, blurred, added.
- const bloom=run([volume({bloom:true,bloomThreshold:.5,bloomIntensity:1,bloomScatter:.5})]);assert.ok(bloom.r.sets('filter').some(v=>/^blur\(12px\)$/.test(v)));assert.ok(bloom.r.sets('globalCompositeOperation').includes('lighter'));
+ const bloom=run([volume({bloom:true,bloomThreshold:.5,bloomIntensity:1,bloomScatter:.5})]);assert.ok(bloom.r.sets('globalCompositeOperation').includes('lighter'));
+ // Worked out at a quarter of the size (200 × 150 for 800 × 600), blurred there (12 px ÷ 4), then stretched back over the picture.
+ const small=made.filter(c=>c.width===200&&c.height===150);assert.equal(small.length,2,'two quarter-size layers: bright parts, then their blur');assert.ok(small.some(c=>c.recorder.sets('filter').includes('blur(3px)')));assert.deepEqual(bloom.r.sets('filter'),[],'no filter on the full-size picture');
+ const stretched=bloom.r.calls('drawImage').at(-1)[1];assert.deepEqual(stretched.slice(1),[0,0,800,600]);
  const grain=run([volume({filmGrain:true,grainIntensity:.5})]);assert.ok(grain.r.sets('globalCompositeOperation').includes('overlay'));assert.ok(near(grain.r.sets('globalAlpha').at(-1),.2));
  // Order: fog, chromatic aberration, bloom, grade, colour, vignette, grain.
  const all=run([volume({fog:true,fogDensity:.05,chromaticAberration:true,bloom:true,colorAdjustments:true,saturation:-50,colorFilter:'#ff8080',vignette:true,filmGrain:true})]);
- const order=all.r.log.map(e=>e[0]==='set filter'&&/saturate/.test(e[1])?'grade':e[0]==='set filter'&&/blur/.test(e[1])?'bloom':e[0]==='set fillStyle'&&e[1]==='#000'?'chroma':e[0]==='set globalCompositeOperation'&&e[1]==='overlay'?'grain':e[0]==='createRadialGradient'?'vignette':e[0]==='set fillStyle'&&e[1]==='rgba(255,128,128,1)'?'colour':e[0]==='set fillStyle'&&/^rgba\(128,128,128/.test(String(e[1]))?'fog':null).filter(Boolean);
+ const order=all.r.log.map(e=>e[0]==='set filter'&&/saturate/.test(e[1])?'grade':e[0]==='set imageSmoothingEnabled'?'bloom':e[0]==='set fillStyle'&&e[1]==='#000'?'chroma':e[0]==='set globalCompositeOperation'&&e[1]==='overlay'?'grain':e[0]==='createRadialGradient'?'vignette':e[0]==='set fillStyle'&&e[1]==='rgba(255,128,128,1)'?'colour':e[0]==='set fillStyle'&&/^rgba\(128,128,128/.test(String(e[1]))?'fog':null).filter(Boolean);
  assert.deepEqual(order,['fog','chroma','bloom','grade','colour','vignette','grain']);
  for(const r of [veil.r,grey.r,all.r,chroma.r])assert.equal(r.calls('save').length,r.calls('restore').length,'the state of the canvas is given back');
  // A browser without canvas filters: exposure and desaturation by blending, no crash.

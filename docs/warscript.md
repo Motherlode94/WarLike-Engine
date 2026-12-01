@@ -151,6 +151,16 @@ Exercice gratuit : adapter les composants et tester en Play.
 Start(){Audio.SetVolume(.5);Audio.SetSpatial(false);Audio.Play();}
 ```
 
+## WS.18 — Health System
+
+Dégâts et soins natifs; callbacks de mort à compléter.
+
+Exercice gratuit : adapter les composants et tester en Play.
+
+```csharp
+Start(){Health.Damage(20);Health.Heal(5);}
+```
+
 ## WS.19 — Interaction API
 
 `Interaction.Find(range)` returns the nearest reachable interactable ID (0 if none). `Interaction.Distance(range)` returns its distance in metres (-1 if none). This queries proximity in 2D and 3D without activating the object.
@@ -161,4 +171,24 @@ void Update() {
         Log(Interaction.Find(3));
     }
 }
+```
+
+## WS.20 — UI Programming
+
+Texte et interactivité; sliders, images et callbacks à compléter.
+
+Exercice gratuit : adapter les composants et tester en Play.
+
+```csharp
+Start(){UI.SetText(1,"Ready");UI.SetInteractable(1,false);}
+```
+
+## WS.21 — Scene Management
+
+Transition différée via game-session; test navigateur à compléter.
+
+Exercice gratuit : adapter les composants et tester en Play.
+
+```csharp
+Start(){Scene.Load("next");}
 ```

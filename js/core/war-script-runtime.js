@@ -1,3 +1,4 @@
+import {damage,setHealth,ensureStats} from './gameplay-components.js';
 import {selectObjectInteraction} from './object-interaction-targeting.js';
 import {activeSelf,setActiveSelf} from './active-hierarchy.js';
 import {callTagsScript} from './object-tags.js';
@@ -114,6 +115,28 @@ export function createScriptApi(entity,ctx,clock,component){
   throw Error('Propriété non modifiable : '+name);
  };
  const call=(name,args)=>{
+  if(name==='Scene.Load'||name==='Scene.Restart'){
+   if(name==='Scene.Load'&&(args.length!==1||typeof args[0]!=='string')||name==='Scene.Restart'&&args.length)throw Error('Arguments scène invalides.');
+   const id=name==='Scene.Load'?args[0]:ctx.project?.activeSceneId;
+   if(!id||!ctx.project?.scenes?.some(s=>s.id===id))throw Error('Scène introuvable.');
+   if(!ctx.requestScene)throw Error('Transition de scène indisponible.');
+   return ctx.requestScene(id);
+  }
+  if(name==='UI.SetText'||name==='UI.SetInteractable'){
+   if(args.length!==2||!Number.isSafeInteger(args[0]))throw Error('ID UI et valeur requis.');
+   const target=ctx.entities.find(o=>o.id===args[0]),ui=target?.uiElement;
+   if(!ui)throw Error('UI Element absent.');
+   if(name==='UI.SetText'){if(typeof args[1]!=='string'||args[1].length>4096)throw Error('Texte invalide.');ui.text=args[1];}
+   else{warScriptValue('bool',args[1]);ui.interactable=args[1];}
+   return null;
+  }
+  if(name.startsWith('Health.')){
+   if(name==='Health.IsDead'){if(args.length)throw Error('Aucun argument attendu.');return read('health')<=0;}
+   if(args.length!==1)throw Error('Montant requis.');
+   const amount=bounded(args[0],0,1000000);
+   if(name==='Health.Damage')return damage(entity,amount);
+   if(name==='Health.Heal'){ensureStats(entity);return setHealth(entity,read('health')+amount);}
+  }
   if(name==='Interaction.Find'||name==='Interaction.Distance'){
    if(args.length!==1)throw Error('Portée en mètres requise.');
    const hit=selectObjectInteraction(entity,ctx.entities,{mode:ctx.mode,maxDistance:bounded(args[0],.01,100)});

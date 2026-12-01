@@ -80,8 +80,8 @@ try{
  const onCanvas=await shot('1-game-canvas'),hudOnCanvas=d.inCanvas;await stop();
  await force('layers');await play();d=await dom();const onLayers=await shot('2-game-layers');
  const shown=d.layers.filter(l=>l.shown).map(l=>l.role);
- assert.deepEqual(d.layers.map(l=>l.role),['grade','colour','vignette','grain','interface'],'five layers, in this order, right after the game canvas');assert.ok(d.layers.every(l=>l.after),'siblings following the canvas');
- assert.deepEqual(shown,['colour','vignette','interface'],'what this picture asks for, and nothing else (no grain; the grade is a filter on the canvas, the glow is added to the canvas)');
+ assert.deepEqual(d.layers.map(l=>l.role),['colour','vignette','grain','interface'],'four layers, in this order, right after the game canvas');assert.ok(d.layers.every(l=>l.after),'siblings following the canvas');
+ assert.deepEqual(shown,['colour','vignette','interface'],'what this picture asks for, and nothing else (no grain)');
  assert.equal(d.filter,'brightness(1.231) contrast(1.2) saturate(0.6)','the grade is a CSS filter on the game canvas');
  for(const l of d.layers.filter(l=>l.shown)){assert.equal(l.box,d.canvasBox,'layer « '+l.role+' » over the box of the canvas');assert.equal(l.pointer,'none','layer « '+l.role+' » takes no pointer event')}
  assert.deepEqual(d.layers.filter(l=>l.shown).map(l=>l.blend),['multiply','multiply','normal']);assert.equal(d.under,'canvas','the pointer still reaches the game canvas');
@@ -100,20 +100,6 @@ try{
  assert.deepEqual([d.filter,d.layers.filter(l=>l.shown).length],['',0],'Stop: filter removed, layers put away');
  c=await compare(editorBefore,await shot('3-editor-after'));assert.ok(c.same&&c.mean<.2&&c.far<.001,'the editor shows what it showed before the game: '+JSON.stringify({mean:c.mean,max:c.max,far:c.far}));
  checks.push('Stop puts everything away: the editor is as before');
-
- // 2 bis. The glow of Bloom as a layer of the page, the grade as a layer over both: the same picture again.
- await page.evaluate(async()=>{(await import('/js/core/atmosphere-2d.js')).usePost2dGlow('layer')});await force('layers');await play();d=await dom();const glowLaid=await shot('2b-game-glow-layer');
- assert.deepEqual(d.layers.filter(l=>l.shown).map(l=>l.role),['glow','grade','colour','vignette','interface'],'the glow and the grade are layers now');assert.equal(d.filter,'','and the canvas carries no filter');
- assert.deepEqual(d.layers.filter(l=>l.shown).map(l=>l.blend),['plus-lighter','normal','multiply','multiply','normal']);assert.equal(d.layers.find(l=>l.role==='grade').backdrop,'brightness(1.231) contrast(1.2) saturate(0.6)','the grade filters what is under it');
- assert.equal(Number(d.layers.find(l=>l.role==='glow').opacity),.5,'the glow at the strength of the Bloom (intensity 1)');{const [gw,gh]=d.glowSize.split('x').map(Number),[cw,ch]=d.canvasSize;assert.deepEqual([gw,gh],[Math.max(8,Math.ceil(cw/4)),Math.max(8,Math.ceil(ch/4))],'a quarter of the canvas, stretched by the page')}
- for(const l of d.layers.filter(l=>l.shown)){assert.equal(l.box,d.canvasBox,'layer « '+l.role+' » over the box of the canvas');assert.equal(l.pointer,'none')}assert.equal(d.under,'canvas','the pointer still reaches the game canvas');
- c=await compare(onCanvas,glowLaid,points);report.glowLayer={mean:c.mean,max:c.max,far:c.far,canvas:c.a,layers:c.b};
- assert.ok(c.same&&c.mean<2&&c.far<.02,'with the glow as a layer the picture is still the one of the canvas path: '+JSON.stringify(report.glowLayer));
- for(const key of ['red','white','ground','sky','corner','beside'])assert.ok(c.a[key].every((v,i)=>Math.abs(v-c.b[key][i])<=8),'« '+key+' » : canvas '+c.a[key]+' · calques '+c.b[key]);
- assert.ok(c.a.hud.every((v,i)=>Math.abs(v-c.b.hud[i])<=3),'the interface is not graded: '+c.a.hud+' / '+c.b.hud);
- await stop();d=await dom();assert.deepEqual([d.filter,d.layers.filter(l=>l.shown).length],['',0],'Stop: everything put away, the glow too');
- await page.evaluate(async()=>{(await import('/js/core/atmosphere-2d.js')).usePost2dGlow('canvas')});
- checks.push('the glow as a layer, the grade as a layer over both: same picture as the canvas path (mean gap '+c.mean+', largest '+c.max+', '+(c.far*100).toFixed(2)+' % of the pixels further than 10)');
 
  // 3. Without bloom the picture is the same too (the glow is the only part that goes through WebGL).
  await put({sky:{hour:12,cycle:false},volume:{colorAdjustments:true,saturation:-40,contrast:20,postExposure:-.4,hueShift:25,colorFilter:'#c0e0ff',vignette:true,vignetteIntensity:.5,vignetteColor:'#200030',vignetteSmoothness:.3}});

@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import * as a2d from '../js/core/atmosphere-2d.js';
-import {postLayerStyles2d,postLayersSupported2d,showPostLayers2d,postLayersContext2d,hidePostLayers2d,postLayersShown2d,glowLayerSupported2d} from '../js/core/post-2d-layers.js';
+import {postLayerStyles2d,postLayersSupported2d,showPostLayers2d,postLayersContext2d,hidePostLayers2d,postLayersShown2d} from '../js/core/post-2d-layers.js';
 import {defaultSky,defaultWeather} from '../js/core/atmosphere.js';
 import {defaultVolume} from '../js/core/volume.js';
 import {HOLD_MIN,HOLD_MAX,atmosphereHold2d,atmosphereHoldOpen2d,holdAtmosphere2d,resetAtmosphereHold2d,YOUNG_FRAMES,YOUNG_MS,canvasYoung2d,resetCanvasAge2d} from '../js/core/atmosphere-hold.js';
@@ -283,16 +283,3 @@ test('the canvas of a built game is young for a while: its post-processing then 
  assert.match(code,/else if\(young&&layered\)\{path='layers';if\(interval>0&&interval<250\)\{youngGaps\.push\(interval\);if\(youngGaps\.length>24\)youngGaps\.shift\(\)\}\}\n    else if\(layered&&keepsYoungLayers\(youngGaps\)\)\{trials\.layers=\{frames:0,canvas:\[\],other:\[\],choice:'layers'\};path=lastChoice='layers';youngGaps\.length=0\}\n    else if\(settled<SETTLE\)settled\+\+;/,'young: layers; then kept, or compared');
  assert.equal(a2d.post2dPathUsed(),'canvas','the path of the last post-processed image (here, the canvas path of the tests above)');
 });
-
-test('the glow of Bloom: added to the canvas by default, or a layer of the page with the grade as a layer too',()=>withDocument(()=>{
- // The page of this test cannot blend: no glow layer whatever is asked.
- assert.equal(glowLayerSupported2d(),false);
- const layers=read('js/core/post-2d-layers.js'),code=read('js/core/atmosphere-2d.js');
- assert.match(layers,/mix-blend-mode:plus-lighter/);assert.match(layers,/CSS\.supports\('mix-blend-mode','plus-lighter'\)&&\(CSS\.supports\('backdrop-filter','contrast\(1\.1\)'\)\|\|CSS\.supports\('-webkit-backdrop-filter','contrast\(1\.1\)'\)\)/,'a glow layer needs a page that adds a layer and filters what is under one');
- assert.match(layers,/const all=\[\.\.\.\(set\.glow\?\[set\.glow\]:\[\]\),set\.grade,set\.colour,set\.vignette,set\.grain,set\.hud\];/,'from the bottom: glow, grade, colour, vignette, grain, interface');
- assert.match(layers,/const onCanvas=glow\?'':s\.filter,onLayer=glow\?s\.filter:'';/,'the grade is a filter on the canvas, or a layer over the canvas and its glow: never both');
- assert.match(layers,/e\.style\.backdropFilter=onLayer;e\.style\.webkitBackdropFilter=onLayer/);
- assert.match(code,/let glowMode='canvas';\nexport const usePost2dGlow=mode=>\{glowMode=mode==='layer'\?'layer':'canvas'\};/,'added to the canvas unless asked otherwise');
- assert.match(code,/const laid=glowing&&glowMode==='layer'&&glowLayerSupported2d\(\);/);assert.match(code,/if\(soft&&!laid\)\{ctx\.globalCompositeOperation='lighter';/,'drawn into the canvas when it is not a layer');
- assert.equal(typeof a2d.usePost2dGlow,'function');a2d.usePost2dGlow('layer');a2d.usePost2dGlow('canvas');
-}));

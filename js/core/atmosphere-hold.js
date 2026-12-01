@@ -6,6 +6,8 @@
 //   · the same canvas path only after 300 images: the scene alone at 60, the atmosphere at 29;
 //   · the layers of the page from the first image: the scene alone at 60, the atmosphere at 29;
 //   · sky and fog without post-processing: 60.
+// With the two rules below, measured there in a game launched as a player does: the scene alone at 60, the
+// whole atmosphere at 42 to 47 (10 to 14 before).
 // So the canvas of a game must not see the canvas path of the post-processing while it is young; why
 // is not established (the browser seems to settle, in its first seconds, on how it will draw that
 // canvas). Edge and Chrome, measured on the same machine, hold 60 whatever the start.

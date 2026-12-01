@@ -59,13 +59,11 @@ try{
   {const {context,page}=await open('/play.html?game=vitrine-2d&bench=1'),out=await finished(page,'vitrine-2d-report');
    assert.match(out.lines[0],/^Jeu : vitrine-2d · 2D · \d+ objets · canvas de 1280 × 720 \(densité 1\) · héros immobile$/);
    assert.match(out.lines[1],/^Atmosphère de la scène : 1 Sky · 1 Weather · 1 Volume, dessinés comme pour un joueur \(le moteur les a retenus pendant les \d+ premières images\)$/);
-   for(const key of ['auto','plain','layers','layersNoSky','layersNoFog','layersNoBloom','layersNoGrade','layersNoVignette','glowLayer','canvas','last'])good(key,out.results[key]);
+   for(const key of ['auto','plain','layers','layersNoSky','layersNoFog','layersNoBloom','layersNoGrade','layersNoVignette','canvas','last'])good(key,out.results[key]);
    assert.ok(['canvas','layers'].includes(out.results.auto.kept),'left to itself the engine keeps a path: '+out.results.auto.kept);assert.match(out.lines[2],/^Toute l’atmosphère, moteur laissé à lui-même : \d+ images par seconde .* · chemin gardé : (canvas|calques de la page)$/);
    assert.match(out.lines[3],new RegExp('^Scène seule \\(atmosphère coupée\\) : '+PACE+'$'));
    assert.equal(out.results.layers.layersShown,true,'the forced layers are really shown');assert.match(out.lines[4],new RegExp('^Calques de la page : tout '+PACE+' · sans le ciel '+PACE+' · sans le brouillard '+PACE+' · sans le bloom '+PACE+' · sans l’étalonnage '+PACE+' · sans la vignette '+PACE+'$'));
-   assert.equal(out.results.glowLayer.laid,true,'the glow is really shown as a layer for that measurement');assert.match(out.lines[5],new RegExp('^Calques de la page, halo du bloom en calque : '+PACE+'$'));
-   assert.match(out.lines[6],new RegExp('^Chemin canvas, toute l’atmosphère : '+PACE+'$'));assert.match(out.lines[7],new RegExp('^Scène seule, à la fin : '+PACE+'$'));assert.equal(out.lines.length,9);
-   assert.equal(await page.evaluate(()=>{const glow=document.querySelector('[data-warlike-post-layer="glow"]');return !glow||getComputedStyle(glow).display==='none'}),true,'and put away afterwards: the glow goes to the canvas again');
+   assert.match(out.lines[5],new RegExp('^Chemin canvas, toute l’atmosphère : '+PACE+'$'));assert.match(out.lines[6],new RegExp('^Scène seule, à la fin : '+PACE+'$'));assert.equal(out.lines.length,8);
    // On this machine the glow of the layers goes through a software WebGL: without bloom that path is cheaper.
    assert.ok(out.results.layersNoBloom.script<out.results.layers.script,'the layers without bloom cost less: '+out.results.layers.script+' / '+out.results.layersNoBloom.script);
    assert.ok(out.results.last.script<=out.results.plain.script*1.6+1,'the scene alone at the end costs what it cost before: '+out.results.plain.script+' / '+out.results.last.script);assert.equal(out.layers>0,true);

@@ -114,10 +114,11 @@ le processeur n'est écrit nulle part : seule la mesure le dit (docs/browser-dia
 | Chemin | Ce qu'il fait | Où il sert |
 | --- | --- | --- |
 | `canvas` | Filtres et fondus du canvas. La référence : exact, et le résultat reste dans le canvas. | Éditeur ; jeu partout où il tient la cadence (Chrome, Edge). |
-| `layers` (calques de la page, `js/core/post-2d-layers.js`) | L'étalonnage est un filtre CSS sur le canvas du jeu (mêmes fonctions, même ordre) ; filtre de couleur, vignette et grain sont des calques fondus par-dessus ; le bloom est un halo calculé au quart de la taille par WebGL et ajouté au canvas ; l'interface du jeu est dessinée sur son propre canvas, au-dessus, pour ne pas être étalonnée. | Jeu, là où il est nettement plus rapide que le chemin canvas. Mesuré dans Firefox : 57 images par seconde sans bloom (25 par le canvas) ; **avec bloom 23, aucun gain** (le halo y coûte 27 ms). |
+| `layers` (calques de la page, `js/core/post-2d-layers.js`) | L'étalonnage est un filtre CSS sur le canvas du jeu (mêmes fonctions, même ordre) ; filtre de couleur, vignette et grain sont des calques fondus par-dessus ; le bloom est un halo calculé au quart de la taille par WebGL et ajouté au canvas ; l'interface du jeu est dessinée sur son propre canvas, au-dessus, pour ne pas être étalonnée. | Jeu construit : dès la première image (voir « Canvas jeune »), puis gardé s'il tient la cadence. Mesuré en jeu réel dans Firefox : 42 à 47 images par seconde, contre 14 par le canvas ; Edge tient 60 sur les deux. |
 | `gpu` (`js/core/post-2d-gl.js`) | Une passe WebGL recopiée dans le canvas. | Jeu avec aberration chromatique ou mise à l'échelle Pixel Perfect, si elle est plus rapide. |
 
-Le choix se fait **sur la cadence réelle, en jeu** : chronométrer le script ne voit pas ce que le
+Dans l'éditeur (« Tester ») et pour les jeux où les calques sont impossibles, le choix se fait
+**sur la cadence réelle, en jeu** : chronométrer le script ne voit pas ce que le
 navigateur paie après coup (l'ancienne mesure gardait le chemin canvas dans Firefox alors qu'il y
 était le plus lent). Une fois les trente premières images passées, le moteur affiche 32 images par
 le chemin canvas puis 32 par son concurrent (`layers`, ou `gpu` quand les calques ne peuvent pas
@@ -191,9 +192,10 @@ chromatique (les calques s'effacent) ; choix laissé au moteur ; jeu 2D exporté
 - Chrome, Edge et Firefox réels sur une carte AMD : pixels vérifiés par la page de diagnostic,
   cadence mesurée en jeu réel par le banc d'essai (docs/browser-diagnostic.md). Edge : 60 images
   par seconde. **Firefox ne tient pas 60 images par seconde avec l'atmosphère complète de la
-  vitrine 2D** : 30 par les calques de la page dans le bon régime, 60 sans post-traitement. La règle
-  du canvas jeune, qui doit donner ce bon régime à un jeu lancé normalement, n'y est pas encore
-  mesurée ; avant elle, un tel jeu restait à 10-14. Safari : non testé.
+  vitrine 2D** : un jeu lancé normalement y tourne à 42-47 images par seconde (10 à 14 avant la
+  règle du canvas jeune), le temps le plus fréquent entre deux images étant celui de l'écran ; ce
+  qui manque n'a pas de coupable unique. Edge n'a pas été remesuré depuis cette règle. Safari : non
+  testé.
 - L'image des calques de la page ne peut pas être relue par un script : dans un vrai navigateur
   elle se vérifie à l'œil (deux aperçus côte à côte dans la page de diagnostic) ; les captures
   automatiques ne sont faites que dans Chrome.

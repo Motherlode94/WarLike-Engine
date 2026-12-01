@@ -312,13 +312,33 @@ Décisions (dans le moteur) :
   post-traitement passe par les calques de la page dès qu'ils sont possibles, menu compris ; le
   chemin canvas n'y est jamais utilisé. Ensuite les calques sont gardés sans comparaison s'ils ont
   tenu la cadence d'un écran, sinon la comparaison habituelle a lieu.
-- **Le halo du bloom peut être un calque** (`usePost2dGlow('layer')`), l'étalonnage devenant alors
-  un calque qui filtre ce qui est sous lui. Même image que le chemin canvas dans Chrome (écart moyen
-  1,3 niveau, 6 au plus). Ce n'est pas le réglage par défaut : son gain n'est pas mesuré.
-- Le banc d'essai par défaut mesure maintenant, sur les calques, tout puis une partie retirée à la
-  fois, et tout avec le halo en calque.
+- Le banc d'essai par défaut mesure, sur les calques, tout puis une partie retirée à la fois.
 
-**Non mesuré dans Firefox : ces décisions.** Attendu : un jeu lancé normalement dans le bon régime
-(scène seule vers 5 ms, calques vers 30 images par seconde). Ce qui sépare les calques de 60 se lira
-dans les lignes « sans le bloom », « sans l'étalonnage », « sans la vignette » et « halo du bloom
-en calque ».
+### Firefox 149 avec la règle du canvas jeune : le jeu lancé comme un joueur
+
+| Mesure | Images par seconde | Script du rendu |
+| --- | --- | --- |
+| Toute l'atmosphère, moteur laissé à lui-même (calques gardés, sans comparaison) | 42 | 6,7 ms |
+| Scène seule (atmosphère coupée) | 60 | 5,2 ms |
+| Calques, tout | 47 | 6,8 ms |
+| Calques sans le ciel / le brouillard / le bloom | 44 / 52 / 51 | 6,5 / 6,9 / 6,6 ms |
+| Calques sans l'étalonnage / la vignette | 58 / 57 | 6,5 / 6,7 ms |
+| Calques, halo du bloom en calque (variante retirée depuis) | 42 | 6 ms |
+| Chemin canvas, tout | 14 | 58,3 ms |
+| Scène seule, à la fin | 60 | 5,2 ms |
+
+Lecture.
+
+- **La règle du canvas jeune fonctionne** : un jeu lancé normalement est dans le bon régime (scène
+  seule à 60 images par seconde, 5,2 ms) et tourne à **42 à 47 images par seconde avec toute son
+  atmosphère, contre 10 à 14 avant**. Le temps le plus fréquent entre deux images est 16,7 ms, la
+  cadence de l'écran ; une partie des images prend le double.
+- Le moteur a gardé les calques sans jamais passer par le chemin canvas, qui reste à 14.
+- **Firefox ne tient pas 60 pour autant.** Le script du rendu ne bouge pas (6,5 à 6,9 ms) quelle que
+  soit la partie retirée : ce qui manque est payé après le dessin, par la page. Pas de coupable
+  unique : sans étalonnage 58, sans vignette 57, sans brouillard 52, sans bloom 51.
+- **Le halo du bloom en calque n'apporte rien** (42 contre 47) : la variante, construite et vérifiée
+  dans Chrome, a été retirée du moteur.
+
+État : Edge 60 images par seconde (mesuré avant cette règle ; non remesuré depuis, la règle y fait
+démarrer le jeu sur les calques, mesurés à 60 eux aussi). Firefox 42 à 47. Safari non testé.

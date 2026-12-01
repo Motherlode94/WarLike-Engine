@@ -17,7 +17,7 @@ import {atmosphereFrame,skyOwner} from './atmosphere.js';
 import {resolveVolumes} from './volume.js';
 import {whiteBalanceGains} from './post-process-3d.js';
 import {createPost2dGl} from './post-2d-gl.js';
-import {postLayersSupported2d,showPostLayers2d,glowLayerSupported2d} from './post-2d-layers.js';
+import {postLayersSupported2d,showPostLayers2d} from './post-2d-layers.js';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,Number.isFinite(Number(v))?Number(v):a));
 const smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
@@ -120,11 +120,11 @@ export const canvasFilters2d=ctx=>typeof ctx.filter==='string';
 //   'gpu'    : one WebGL pass copied back into the canvas (post-2d-gl.js);
 //   'layers' : the page does it (post-2d-layers.js) — grade by a CSS filter on the canvas, colour, vignette
 //              and grain by blended layers over it, the interface of the game on its own canvas above; bloom
-//              is a quarter-size WebGL glow, added to the canvas (or shown as one more layer: usePost2dGlow).
+//              is a quarter-size WebGL glow added to the canvas.
 // Which one is faster depends on the browser, and only measuring tells (docs/browser-diagnostic.md). In a
 // real game on one machine: Edge holds 60 images per second on every path; Firefox 14 on the canvas path and
-// 30 on the layers — and it stays at 12 for the whole session if the canvas path is used while the canvas of
-// the game is young (atmosphere-hold.js). So a built game starts on the layers whenever it can, and keeps them
+// 42 to 47 on the layers — and it stays at 12 for the whole session if the canvas path is used while the canvas
+// of the game is young (atmosphere-hold.js). So a built game starts on the layers whenever it can, and keeps them
 // if they hold the pace; the comparison below is for the other cases.
 // Timing the script does not see everything a browser pays for an image, so the choice is made on the real
 // pace: in a running game, once the first images have settled, a number of images are shown on the canvas
@@ -138,10 +138,6 @@ const post2d=()=>gpuPost===undefined?(gpuPost=createPost2dGl()):gpuPost;
 export const usePost2dPath=mode=>{forced=['canvas','gpu','layers'].includes(mode)?mode:'auto'};
 export const usePost2dGpu=mode=>usePost2dPath(mode===true?'gpu':mode===false?'canvas':'auto');
 export const resetPost2dTrial=()=>{for(const key of Object.keys(trials))delete trials[key];settled=0;lastAt=0;lastChoice='';youngGaps.length=0};
-// On the layers path, where the glow of Bloom goes: 'canvas' (added to the game canvas, the default) or 'layer'
-// (shown by the page over it, the grade becoming a layer too — see post-2d-layers.js).
-let glowMode='canvas';
-export const usePost2dGlow=mode=>{glowMode=mode==='layer'?'layer':'canvas'};
 // The path of the last post-processed image ('' before any).
 export const post2dPathUsed=()=>used;
 // A built game that started on the layers keeps them without comparing when they held the pace of a screen
@@ -211,19 +207,16 @@ export function drawAtmosphere2d(ctx,canvas,w,h,frame,{layers=false,game=frame?.
     else{path=trialPath2d(trials[challenger]?.frames||0,challenger);path=recordPost2dTrial(challenger,interval)||path}
    }
   }
-  if(path==='layers'){
-   // Bloom: the bright parts of a quarter-size copy, blurred on the graphics card, then added to the canvas itself
-   // or, when asked and possible, shown by the page as a layer over it.
-   let soft=null;const laid=glowing&&glowMode==='layer'&&glowLayerSupported2d();
+  if(path==='layers'&&showPostLayers2d(canvas,post,{colour,dpr})){
+   // Bloom: the bright parts of a quarter-size copy, blurred on the graphics card, added to the canvas itself —
+   // the grade of the page then applies to the picture and its glow together, as on the other paths.
    if(glowing){
     const gw=Math.max(8,Math.ceil(W/4)),gh=Math.max(8,Math.ceil(H/4)),small=layer('glowIn',gw,gh),g=small.getContext('2d');
     g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.imageSmoothingEnabled=true;g.clearRect(0,0,gw,gh);g.drawImage(canvas,0,0,gw,gh);
-    soft=gpu.glow(small,post,{dpr});
+    const soft=gpu.glow(small,post,{dpr});
+    if(soft){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(1,post.bloomIntensity*.5);ctx.imageSmoothingEnabled=true;ctx.drawImage(soft,0,0,W,H);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}
    }
-   if(showPostLayers2d(canvas,post,{colour,dpr,glow:laid?soft:null,glowOpacity:Math.min(1,post.bloomIntensity*.5)})){
-    if(soft&&!laid){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(1,post.bloomIntensity*.5);ctx.imageSmoothingEnabled=true;ctx.drawImage(soft,0,0,W,H);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}
-    used='layers';ctx.restore();return true;
-   }
+   used='layers';ctx.restore();return true;
   }
   if(path==='gpu'){const processed=gpu.apply(canvas,post,{colour,dpr});
    if(processed){ctx.globalCompositeOperation='copy';ctx.drawImage(processed,0,0);used='gpu';ctx.restore();return true}}

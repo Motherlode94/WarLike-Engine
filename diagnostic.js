@@ -7,12 +7,14 @@
 //   · the 2D atmosphere on a canvas: pixel values against the formulas, canvas filters;
 //   · the game logic of the genre extensions (pure JavaScript);
 //   · speed: images per second, cost of the 2D atmosphere pass in bursts;
-//   · real pace: the 2D atmosphere of the showcase, one image per display frame on a canvas that is shown.
+//   · real pace: the 2D atmosphere of the showcase, one image per display frame on a canvas that is shown,
+//     for the engine left to itself and for each of its three post-processing paths;
+//   · two still pictures (canvas path, layers of the page) left under the table, to be compared by eye.
 import {sunAt} from './js/core/lighting.js';
 import {atmosphereFrame,defaultSky,defaultWeather} from './js/core/atmosphere.js';
 import {defaultVolume} from './js/core/volume.js';
-import {atmosphere2dFrame,skyPlan2d,drawDaylight2d,drawSky2d,drawAtmosphere2d,canvasFilters2d,usePost2dGpu,post2dGpuActive,post2dPath,resetPost2dTrial} from './js/core/atmosphere-2d.js';
-import {createPost2dGl} from './js/core/post-2d-gl.js';
+import {atmosphere2dFrame,skyPlan2d,drawDaylight2d,drawSky2d,drawAtmosphere2d,canvasFilters2d,usePost2dGpu,usePost2dPath,post2dGpuActive,post2dPath,resetPost2dTrial} from './js/core/atmosphere-2d.js';
+import {postLayersSupported2d,postLayersContext2d,hidePostLayers2d} from './js/core/post-2d-layers.js';
 import {createSkyPass3d} from './js/core/sky-pass-3d.js';
 import {createPostStack3d} from './js/core/post-process-3d.js';
 import * as sim from './js/core/simulation-factory.js';
@@ -103,7 +105,7 @@ function canvas2d(){
  // Cost of one whole 2D atmosphere pass (sky, veil, fog, grade, vignette) on a 1280 × 720 canvas.
  const big=document.createElement('canvas');big.width=1280;big.height=720;const bctx=big.getContext('2d'),heavy=[thing({sky:{...defaultSky(),hour:19}}),thing({volume:{...defaultVolume(),colorAdjustments:true,saturation:20,contrast:10,vignette:true,fog:true,fogDensity:.03,fogHeightFalloff:.4}})];
  const whole=()=>{for(let i=0;i<20;i++){bctx.clearRect(0,0,1280,720);bctx.fillStyle='#8a8f98';bctx.fillRect(0,500,1280,220);const frame=atmosphere2dFrame(heavy,{x:640,y:360,zoom:1,originY:0},19+i*.01);drawDaylight2d(bctx,1280,720,frame);drawSky2d(bctx,big,1280,720,frame);drawAtmosphere2d(bctx,big,1280,720,frame)}bctx.getImageData(0,0,1,1)};
- // As in a game: the engine first times its two post-processing paths (sixteen images), then keeps the faster one.
+ // Outside a game the engine keeps the canvas path (the reference).
  usePost2dGpu('auto');resetPost2dTrial();whole();
  const started=performance.now();whole();const each=(performance.now()-started)/20;note('Vitesse','En rafale, sans affichage · atmosphère 2D en 1280 × 720','info',round(each,10)+' ms par image'+(each>12?' — lourd pour 60 images par seconde':''));
  // The same canvas, one effect at a time: where the time goes in this browser.
@@ -112,9 +114,8 @@ function canvas2d(){
  // The whole stack of a Volume (grade, colour, vignette, bloom, grain), both ways.
  const stack=vol({colorAdjustments:true,saturation:20,contrast:10,colorFilter:'#ffe8d0',vignette:true,bloom:true,filmGrain:true});
  if(onGpu){usePost2dGpu(true);cost('',stack);const gpu=cost('carte graphique',stack);usePost2dGpu(false);cost('',stack);const cpu=cost('canvas',stack);
-  // The engine's own choice: both paths timed on the first images, the faster one kept.
-  usePost2dGpu('auto');const chosen=post2dPath();
-  note('Vitesse','En rafale, sans affichage · pile de post-traitement 2D (ms par image)','info',gpu+' · '+cpu+' · choix du moteur sur cette machine : '+(chosen==='gpu'?'carte graphique':chosen==='canvas'?'canvas':'mesure inachevée'))}
+  usePost2dGpu('auto');
+  note('Vitesse','En rafale, sans affichage · pile de post-traitement 2D (ms par image)','info',gpu+' · '+cpu+' (le choix du moteur se fait sur la cadence réelle, plus bas)')}
  else usePost2dGpu('auto');
  note('Vitesse','En rafale, sans affichage · détail par effet (ms par image)','info',[cost('scène seule',[]),cost('ciel, horloge qui tourne',[thing({sky:{...defaultSky(),hour:10}})],i=>10+i*.004),cost('ciel et voile de nuit',[thing({sky:{...defaultSky(),hour:0}})],i=>i*.004),cost('brouillard avec hauteur',vol({fog:true,fogDensity:.05,fogHeightFalloff:.4})),cost('exposition seule',vol({colorAdjustments:true,postExposure:-.5})),cost('étalonnage par filtres',vol({colorAdjustments:true,saturation:20,contrast:10})),cost('filtre de couleur',vol({colorAdjustments:true,colorFilter:'#ffd0a0'})),cost('vignette',vol({vignette:true})),cost('bloom',vol({bloom:true})),cost('grain',vol({filmGrain:true})),cost('aberration chromatique',vol({chromaticAberration:true}))].join(' · '));
 }
@@ -129,56 +130,78 @@ function logic(){
 
 // Real pace. The burst timings above chain images that are never shown, then read one pixel back: that is
 // not what a game does. Here a canvas is shown on the page, one image is drawn per display frame and
-// nothing is read back; the pace reached is counted. First what the engine does (its own choice, then each
-// of its two paths), then three ways that only this page tries, to choose the next one with numbers.
-const pace=(draw,{warm=400,span=1100}={})=>new Promise(resolve=>{
+// nothing is read back; the pace reached is counted — first for the engine left to itself (as in a game it
+// compares its paths on the real pace, then keeps one), then for each of its three paths.
+const pace=(draw,{warm=400,span=1100,ready=null,patience=9000}={})=>new Promise(resolve=>{
  let first=0,from=0,last=0,count=0,work=0,worst=0,n=0,done=false;
  const end=out=>{if(done)return;done=true;clearTimeout(guard);resolve(out)};
- const guard=setTimeout(()=>end(count?{fps:count/((last-from)/1000),work:work/(count+1),worst}:{error:'aucune image affichée en 8 s'}),8000);
+ const guard=setTimeout(()=>end(count?{fps:count/((last-from)/1000),work:work/(count+1),worst}:{error:'aucune image affichée'}),patience+8000);
  const tick=now=>{
   if(done)return;if(!first)first=now;
   const started=performance.now();try{draw(n++)}catch(error){end({error:error?.message||String(error)});return}
   const spent=performance.now()-started;
-  if(now-first>=warm){
+  // Counted once the warm-up is over and, when asked, once the engine has settled (or patience is spent).
+  if(now-first>=warm&&(!ready||from||ready()||now-first>=patience)){
    if(!from)from=now;else{count++;worst=Math.max(worst,now-last)}
    work+=spent;last=now;
    if(now-from>=span&&count>0){end({fps:count/((now-from)/1000),work:work/(count+1),worst});return}
   }
   requestAnimationFrame(tick)};
  requestAnimationFrame(tick)});
+const thing2d=()=>{let id=1;return extra=>({id:id++,name:'t',type:'object',x:-9000,y:-9000,w:64,h:64,visible:false,...extra})};
 // The atmosphere of the 2D showcase: a sky whose hour moves, clouds, a Global Volume (fog, bloom, grade, vignette).
-const showcaseAir=()=>{let id=1;const thing=extra=>({id:id++,name:'t',type:'object',x:-9000,y:-9000,w:64,h:64,visible:false,...extra});
+const showcaseAir=()=>{const thing=thing2d();
  return [thing({sky:{...defaultSky(),hour:15.6}}),thing({weather:{...defaultWeather(),type:'cloudy',intensity:.6}}),thing({volume:{...defaultVolume(),bloom:true,bloomThreshold:.9,bloomIntensity:.3,bloomScatter:.5,colorAdjustments:true,contrast:8,saturation:14,vignette:true,vignetteIntensity:.22,vignetteSmoothness:.45,fog:true,fogMode:'exponential',fogColor:'#c3d0de',fogDensity:.022,fogBaseHeight:-7.8,fogHeightFalloff:.7}})]};
+// A game canvas in a box of its own, and one image of a game on it, drawn as the renderer does: scene, veils,
+// sky, fog and post-processing, then the interface — on the canvas of the layers when they show this image.
+function stage2d(W,H,style){
+ const box=document.createElement('div');box.style.cssText='position:relative;aspect-ratio:16/9;isolation:isolate;overflow:hidden;background:#121a24;'+style;
+ const c=document.createElement('canvas');c.width=W;c.height=H;c.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%';box.append(c);
+ return {box,c,g:c.getContext('2d'),W,H};
+}
+function image2d(stage,entities,n,hour){
+ const {g,c,W,H}=stage,view={x:W/2,y:H/2,zoom:1,originY:0},ground=Math.round(H*.7);
+ g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.clearRect(0,0,W,H);
+ g.fillStyle='#8a8f98';g.fillRect(0,ground,W,H-ground);g.fillStyle='#ffffff';g.fillRect(W*.12+(n*5)%(W*.7),ground-H*.17,W*.07,H*.17);g.fillStyle='#e02020';g.fillRect(W*.77,ground-H*.085,W*.047,H*.085);g.fillStyle='#20c040';g.fillRect(W*.6,ground-H*.085,W*.047,H*.085);
+ const frame=atmosphere2dFrame(entities,view,hour,{playing:true});
+ if(frame){drawDaylight2d(g,W,H,frame);drawSky2d(g,c,W,H,frame);drawAtmosphere2d(g,c,W,H,frame,{layers:true})}
+ const over=postLayersContext2d(c,g)||g;over.setTransform(1,0,0,1,0,0);over.globalAlpha=1;over.globalCompositeOperation='source-over';
+ over.fillStyle='#101b28dd';over.fillRect(W*.0125,H*.022,W*.2,H*.085);over.fillStyle='#ffffff';over.font='600 '+Math.round(H*.03)+'px sans-serif';over.fillText('Vie 100 · Pièces 12',W*.022,H*.075);
+}
+const PATHS={canvas:'canvas',gpu:'carte graphique puis recopie',layers:'calques de la page'};
 async function cadence(root){
- const W=1280,H=720,fill='position:absolute;left:0;top:0;width:100%;height:100%',status=root?.querySelector('p');
- const box=document.createElement('div');box.style.cssText='position:relative;width:100%;aspect-ratio:16/9;isolation:isolate;overflow:hidden;background:#000;margin:10px 0';
- const make=options=>{const c=document.createElement('canvas');c.width=W;c.height=H;c.style.cssText=fill;return {c,g:c.getContext('2d',options)}};
- const main=make(),soft=make({willReadFrequently:true}),own=createPost2dGl();soft.c.style.display='none';
- const veil=document.createElement('div');veil.style.cssText=fill+';mix-blend-mode:multiply;pointer-events:none;display:none;background:radial-gradient(ellipse farthest-corner at center,#fff 38%,#4a4a4a 100%)';
- // The WebGL canvas sits under the 2D canvas: shown directly, the 2D canvas is cleared and keeps only the interface.
- if(own){own.canvas.style.cssText=fill;own.canvas.style.display='none';box.append(own.canvas)}
- box.append(main.c,soft.c,veil);(root||document.body).append(box);
- const entities=showcaseAir(),view={x:640,y:360,zoom:1,originY:0};
- const scene=(g,n)=>{g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.clearRect(0,0,W,H);g.fillStyle='#8a8f98';g.fillRect(0,500,W,220);g.fillStyle='#ffffff';g.fillRect(160+(n*5)%900,380,90,120);g.fillStyle='#e02020';g.fillRect(980,440,60,60)};
- const hud=g=>{g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.fillStyle='#ffffff';g.font='600 22px sans-serif';g.fillText('Vie 100 · Pièces 12',24,40)};
- const air=(layer,n,post=true)=>{const frame=atmosphere2dFrame(entities,view,15.6+n*.0013);if(!frame)return null;drawDaylight2d(layer.g,W,H,frame);drawSky2d(layer.g,layer.c,W,H,frame);drawAtmosphere2d(layer.g,layer.c,W,H,post?frame:{...frame,post:null});return frame};
- const whole=layer=>n=>{scene(layer.g,n);air(layer,n);hud(layer.g)};
+ const status=root?.querySelector('p'),stage=stage2d(1280,720,'width:100%;margin:10px 0'),entities=showcaseAir();(root||document.body).append(stage.box);
+ const draw=n=>image2d(stage,entities,n,15.6+n*.0013);
  const line=(name,r,extra='')=>note('Cadence',name,'info',r.error?'erreur : '+r.error:Math.round(r.fps)+' images par seconde · '+round(r.work,10)+' ms de script par image · plus long écart '+Math.round(r.worst)+' ms'+extra);
- const named={gpu:'carte graphique',canvas:'canvas'};let step=0;
- const run=async(name,draw,{before,after,extra}={})=>{step++;if(status)status.textContent='Mesure de la cadence '+step+' sur 7… garde cet onglet affiché.';try{before?.();const r=await pace(draw);line(name,r,extra?extra():'')}catch(error){note('Cadence',name,'info','erreur : '+(error?.message||error))}finally{try{after?.()}catch{}}};
- note('Cadence','Méthode','info','un canvas de '+W+' × '+H+' affiché dans la page, une image par rafraîchissement de l’écran, jamais relu : la situation d’un jeu');
+ let step=0;
+ const run=async(name,what,{before,options,extra}={})=>{step++;if(status)status.textContent='Mesure de la cadence '+step+' sur 6… garde cet onglet affiché.';try{before?.();const r=await pace(what,options);line(name,r,r.error||!extra?'':extra())}catch(error){note('Cadence',name,'info','erreur : '+(error?.message||error))}finally{hidePostLayers2d(stage.c)}};
+ note('Cadence','Méthode','info','un canvas de 1280 × 720 affiché dans la page, une image par rafraîchissement de l’écran, jamais relu : la situation d’un jeu');
  try{
-  await run('Scène seule (repère : la cadence de l’écran)',n=>{scene(main.g,n);hud(main.g)});
-  await run('Atmosphère de la vitrine 2D, comme en jeu',whole(main),{before:()=>{usePost2dGpu('auto');resetPost2dTrial()},extra:()=>' · chemin retenu par le moteur : '+(named[post2dPath()]||'mesure inachevée')});
-  await run('Même atmosphère, chemin canvas',whole(main),{before:()=>usePost2dGpu(false)});
-  usePost2dGpu(true);
-  if(post2dGpuActive())await run('Même atmosphère, carte graphique puis recopie dans le canvas',whole(main));
+  await run('Scène seule (repère : la cadence de l’écran)',n=>image2d(stage,[],n,12));
+  await run('Atmosphère de la vitrine 2D, comme en jeu',draw,{before:()=>{usePost2dPath('auto');resetPost2dTrial()},options:{ready:()=>post2dPath()!==''},extra:()=>' · chemin gardé par le moteur après comparaison : '+(PATHS[post2dPath()]||'comparaison inachevée')});
+  await run('Même atmosphère, chemin canvas',draw,{before:()=>usePost2dPath('canvas')});
+  usePost2dPath('gpu');
+  if(post2dGpuActive())await run('Même atmosphère, carte graphique puis recopie dans le canvas',draw);
   else{step++;note('Cadence','Même atmosphère, carte graphique puis recopie dans le canvas','info','WebGL absent')}
-  if(own?.alive)await run('Candidat · carte graphique affichée directement, sans recopie',n=>{scene(main.g,n);const frame=air(main,n,false);own.apply(main.c,frame.post,{colour:frame.post.colorFilter.map(v=>Math.min(1,v)),dpr:1});main.g.setTransform(1,0,0,1,0,0);main.g.clearRect(0,0,W,H);hud(main.g)},{before:()=>{own.canvas.style.display=''},after:()=>{own.canvas.style.display='none'}});
-  else{step++;note('Cadence','Candidat · carte graphique affichée directement, sans recopie','info','WebGL absent')}
-  await run('Candidat · étalonnage et vignette par le compositeur de la page (CSS), sans bloom',n=>{scene(main.g,n);air(main,n,false);hud(main.g)},{before:()=>{const post=atmosphere2dFrame(entities,view,15.6).post;main.c.style.filter='contrast('+round(post.contrast,1000)+') saturate('+round(post.saturation,1000)+')';veil.style.display=''},after:()=>{main.c.style.filter='';veil.style.display='none'}});
-  await run('Candidat · canvas sans carte graphique (lecture fréquente déclarée), chemin canvas',whole(soft),{before:()=>{usePost2dGpu(false);soft.c.style.display='';main.c.style.display='none'},after:()=>{soft.c.style.display='none';main.c.style.display=''}});
- }finally{usePost2dGpu('auto');resetPost2dTrial();box.remove();if(status)status.textContent='Vérification en cours… garde cet onglet affiché.'}
+  if(postLayersSupported2d(stage.c)){
+   await run('Même atmosphère, calques de la page',draw,{before:()=>usePost2dPath('layers')});
+   // The glow of Bloom is the only part of that path that goes through WebGL: without it, what the page does alone.
+   const plain=entities.map(o=>o.volume?{...o,volume:{...o.volume,bloom:false}}:o);
+   await run('Même atmosphère sans bloom, calques de la page',n=>image2d(stage,plain,n,15.6+n*.0013),{before:()=>usePost2dPath('layers')});
+  }else{step+=2;note('Cadence','Même atmosphère, calques de la page','info','non pris en charge par ce navigateur')}
+ }finally{usePost2dPath('auto');resetPost2dTrial();stage.box.remove();if(status)status.textContent='Vérification en cours… garde cet onglet affiché.'}
+}
+// Two still pictures under the table, to be compared by eye: the same image of a game on the canvas path and on
+// the layers of the page. A page cannot read back what its compositor shows, so this last check is the reader's.
+function preview(root){
+ if(!root||!postLayersSupported2d(root))return;
+ const thing=thing2d(),entities=[thing({sky:{...defaultSky(),hour:16.5}}),thing({volume:{...defaultVolume(),colorAdjustments:true,saturation:-35,contrast:20,postExposure:.2,colorFilter:'#ffd9b0',vignette:true,vignetteIntensity:.55,bloom:true,bloomThreshold:.6,bloomIntensity:.8}})];
+ const section=document.createElement('section');section.id='preview';section.innerHTML='<h2 style="font-size:16px;margin:18px 0 4px">Aperçu à comparer à l’œil</h2><p style="margin:0 0 8px;opacity:.8">La même image d’un jeu par les deux chemins : à gauche le chemin canvas, à droite les calques de la page. Elles doivent être identiques, cadre de l’interface compris (il ne doit pas être assombri par la vignette).</p><div style="display:flex;gap:12px"></div>';
+ const row=section.lastElementChild,stages=['canvas','layers'].map(path=>{const stage=stage2d(640,360,'flex:1;min-width:0');stage.path=path;stage.box.dataset.preview=path;row.append(stage.box);return stage});
+ root.append(section);
+ // As in a game, one pixel of the canvas for one pixel of the screen (a canvas stretched by the page would blur its edges).
+ const paint=()=>{try{const dpr=Math.min(2,devicePixelRatio||1);for(const stage of stages){hidePostLayers2d(stage.c);const w=Math.max(160,Math.round(stage.box.clientWidth*dpr)),h=Math.max(90,Math.round(stage.box.clientHeight*dpr));if(stage.c.width!==w||stage.c.height!==h){stage.c.width=stage.W=w;stage.c.height=stage.H=h}usePost2dPath(stage.path);image2d(stage,entities,40,16.5)}}catch{}finally{usePost2dPath('auto')}};
+ paint();addEventListener('resize',paint);
 }
 
 const frames=()=>new Promise(resolve=>{let count=0;const start=performance.now(),tick=now=>{count++;if(now-start<1000&&count<400)requestAnimationFrame(tick);else resolve(count/((now-start)/1000))};requestAnimationFrame(tick)});
@@ -205,10 +228,11 @@ export async function runDiagnostic(root=document.getElementById('diagnostic')){
  try{await cadence(root)}catch(error){note('Cadence','Mesure','info','erreur : '+(error?.message||error))}
  const fps=await frames();note('Vitesse','Affichage','info',document.visibilityState==='visible'?Math.round(fps)+' images par seconde (page au repos)':Math.round(fps)+' images par seconde, mais l’onglet est en arrière-plan : le navigateur le ralentit exprès');
  document.removeEventListener('visibilitychange',watch);if(hiddenDuring)note('Vitesse','Attention','info','l’onglet a été masqué pendant la mesure : les lignes de vitesse et de cadence sont à refaire, onglet affiché du début à la fin');
+ note('Canvas 2D','Calques de la page','info',postLayersSupported2d(root||document.body)?'pris en charge. Leur image est composée par la page et ne peut pas être relue ici : deux aperçus sous le tableau, à comparer à l’œil (chemin canvas à gauche, calques à droite)':'non pris en charge par ce navigateur : le moteur garde ses deux autres chemins');
  const failed=results.filter(r=>r.status==='fail').length,passed=results.filter(r=>r.status==='ok').length;
  const verdict={failed,passed,text:failed?failed+' écart(s) sur '+(failed+passed)+' vérifications : copie le rapport pour le transmettre.':'Les '+passed+' vérifications sont bonnes dans ce navigateur.'};
  globalThis.__diagnostic={verdict,results:results.map(r=>({...r}))};
- if(root)render(root,verdict);
+ if(root){render(root,verdict);preview(root)}
  return globalThis.__diagnostic;
 }
 if(typeof document!=='undefined'&&document.getElementById('diagnostic'))runDiagnostic();

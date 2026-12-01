@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import * as a2d from '../js/core/atmosphere-2d.js';
+import {postLayerStyles2d,postLayersSupported2d,showPostLayers2d,postLayersContext2d,hidePostLayers2d,postLayersShown2d} from '../js/core/post-2d-layers.js';
 import {defaultSky,defaultWeather} from '../js/core/atmosphere.js';
 import {defaultVolume} from '../js/core/volume.js';
 
@@ -45,7 +46,9 @@ test('a 2D scene without Sky, Weather nor Volume: no frame, and the renderer dra
  // The renderer: one frame computed, every pass guarded by it, in this order.
  const source=read('js/core/renderer.js');
  assert.match(source,/;const air=atmosphere2dFrame\(state\.entities,\{x:\(w\/2-c\.x\)\/c\.zoom,y:\(h\/2-c\.y\)\/c\.zoom,zoom:c\.zoom,originY:c\.y\},lighting\.hour,\{playing:state\.playing\}\)/);
- assert.match(source,/ctx\.restore\(\);if\(air\)\{drawDaylight2d\(ctx,w,h,air\);drawSky2d\(ctx,canvas,w,h,air\)\}drawLighting2d\(ctx,state\.entities,c,w,h\);drawFx2d\([^;]+\);if\(air\)drawAtmosphere2d\(ctx,canvas,w,h,air\);if\(state\.playing\)applyCameraOutput2d\(ctx,w,h,\{canvas\}\);drawGame\(ctx,w,h\)/,'scene, veils, sky, lights, particles, post, camera bars, interface');
+ assert.match(source,/ctx\.restore\(\);if\(air\)\{drawDaylight2d\(ctx,w,h,air\);drawSky2d\(ctx,canvas,w,h,air\)\}drawLighting2d\(ctx,state\.entities,c,w,h\);drawFx2d\([^;]+\);if\(air\)drawAtmosphere2d\(ctx,canvas,w,h,air,\{layers:state\.playing&&cameraOutput2d\.layout\?\.pixelPerfect\?\.gridSnapping!=='upscaleRenderTexture'\}\);/,'scene, veils, sky, lights, particles, post');
+ assert.match(source,/const over=postLayersContext2d\(canvas,ctx\)\|\|ctx;if\(state\.playing\)applyCameraOutput2d\(over,w,h,\{canvas\}\);drawGame\(over,w,h\);/,'then camera bars and interface, over the layers of the post-processing when they show this image');
+ assert.match(source,/if\(workspace\.mode!=='2d'\)hidePostLayers2d\(canvas\);/);assert.match(source,/\nif\(!state\.playing\)hidePostLayers2d\(canvas\);/,'the layers only belong to a running 2D game');
  assert.doesNotMatch(source,/updateLighting/,'in 2D the hour only runs through a Sky (game logic), never through the clock of the 3D view');
  assert.ok(read('js/core/player-modules.js').includes('"js/core/atmosphere-2d.js"'),'shipped with exported games');
 });
@@ -85,17 +88,32 @@ test('time of day on the scene: nothing by day, a blue veil at night, a warm one
  const day=recorder();assert.equal(a2d.drawDaylight2d(day.ctx,800,600,frame([sky()],12)),false);assert.deepEqual(day.log,[]);
 });
 
-test('the sky is painted behind what is already drawn; its backdrop is kept while its colours stay',()=>withDocument(made=>{
+test('the sky is painted behind what is already drawn, with plain copies only; its pictures are kept while they stay the same',()=>withDocument(made=>{
  const r=recorder(),canvas={...page(),width:1600,height:1200},noon=frame([sky()],12);
  assert.ok(a2d.drawSky2d(r.ctx,canvas,800,600,noon));
- assert.deepEqual(r.sets('globalCompositeOperation'),['destination-over'],'under the scene');assert.equal(r.calls('drawImage').length,1);assert.equal(r.calls('save').length,r.calls('restore').length);
- assert.equal(r.calls('arc').length,1,'the sun disc is drawn directly, every image');assert.ok(r.log.findIndex(e=>e[0]==='arc')<r.log.findIndex(e=>e[0]==='drawImage'),'disc first, backdrop beneath it');
- const buffer=made[0];assert.deepEqual([buffer.width,buffer.height],[1600,1200],'at the resolution of the screen');
- const painted=buffer.recorder.log.length;assert.ok(buffer.recorder.calls('arc').length===0&&buffer.recorder.calls('createLinearGradient').length===1,'the backdrop holds the gradient, not the sun');
- a2d.drawSky2d(recorder().ctx,canvas,800,600,frame([sky()],12));assert.equal(buffer.recorder.log.length,painted,'same hour: the backdrop is not repainted');
- // A running clock moves the sun at every image: by day the backdrop stays, only the disc is redrawn elsewhere.
- const later=recorder();a2d.drawSky2d(later.ctx,canvas,800,600,frame([sky()],12.004));assert.equal(buffer.recorder.log.length,painted,'the sun moved, the colours did not: nothing repainted');assert.notEqual(later.calls('arc')[0][1][0],r.calls('arc')[0][1][0]);
- a2d.drawSky2d(recorder().ctx,canvas,800,600,frame([sky()],0));assert.ok(buffer.recorder.log.length>painted+150,'another hour: repainted, with stars');
+ // Nothing that a browser does on the processor: no 'destination-over', no gradient nor path on the game canvas.
+ assert.ok(r.sets('globalCompositeOperation').every(v=>v==='source-over'),'plain drawing only');
+ for(const call of ['createLinearGradient','createRadialGradient','arc','fill','fillRect'])assert.equal(r.calls(call).length,0,call+' on the game canvas');
+ assert.equal(r.calls('save').length,r.calls('restore').length);
+ const strip=made.find(c=>c.width===4&&c.height===1200),aside=made.find(c=>c.width===1600&&c.height===1200),sun=made.find(c=>c.width===c.height&&c.width>4);
+ assert.ok(strip&&aside&&sun,'a strip for the gradient, the picture set aside, a small picture for the sun');assert.equal(made.filter(c=>c.width===1600).length,1,'no full-size sky kept by day');
+ // The picture is set aside, the canvas cleared, the sky painted from the back to the front, the picture laid back.
+ assert.deepEqual(aside.recorder.calls('drawImage')[0][1],[canvas,0,0]);
+ const images=r.calls('drawImage'),order=r.log.map(e=>e[0]).filter(k=>k==='clearRect'||k==='drawImage');
+ assert.deepEqual(order,['clearRect','drawImage','drawImage','drawImage']);
+ assert.deepEqual(images[0][1],[strip,0,0,4,1200,0,0,1600,1200],'the gradient: a strip stretched over the canvas');assert.equal(images[1][1][0],sun);assert.deepEqual(images[2][1],[aside,0,0],'the scene back over the sky');
+ assert.equal(strip.recorder.calls('createLinearGradient').length,1);assert.equal(strip.recorder.calls('createLinearGradient')[0][2].length,2,'zenith and horizon');
+ assert.equal(sun.recorder.calls('arc').length,1);assert.equal(sun.recorder.calls('createRadialGradient').length,1,'disc and halo in the small picture');
+ const painted=[strip.recorder.log.length,sun.recorder.log.length];
+ a2d.drawSky2d(recorder().ctx,canvas,800,600,frame([sky()],12));assert.deepEqual([strip.recorder.log.length,sun.recorder.log.length],painted,'same hour: nothing repainted');
+ // A running clock moves the sun at every image: its picture is only placed elsewhere.
+ const later=recorder();a2d.drawSky2d(later.ctx,canvas,800,600,frame([sky()],12.004));assert.equal(strip.recorder.log.length,painted[0],'the colours did not change: the gradient stays');assert.notEqual(later.calls('drawImage')[1][1][1],images[1][1][1],'the sun moved');
+ // Night: the gradient is repainted, stars and moon come in.
+ const night=recorder();a2d.drawSky2d(night.ctx,canvas,800,600,frame([sky()],0));assert.ok(strip.recorder.log.length>painted[0]);
+ const stars=made.find(c=>c.width===1600&&c.height===1200&&c!==aside);assert.ok(stars&&stars.recorder.calls('fillRect').length===150,'150 stars, kept in their own picture');
+ assert.equal(night.calls('drawImage').length,4,'gradient, stars, moon, then the scene');assert.equal(night.calls('drawImage')[1][1][0],stars);
+ const count=stars.recorder.log.length;a2d.drawSky2d(recorder().ctx,canvas,800,600,frame([sky()],0.004));assert.equal(stars.recorder.log.length,count,'the stars are not repainted from one image to the next');
+ assert.doesNotMatch(read('js/core/atmosphere-2d.js').replace(/\/\/.*$/gm,''),/destination-over/,'the operation that makes Firefox read the canvas back is gone from the 2D atmosphere');
 }));
 
 test('Weather in 2D: clouds dim the scene, fog veils it, lightning flashes',()=>{
@@ -157,17 +175,21 @@ test('post-processing on the canvas: fog first, then the effects in the order of
  const run=(entities,hour=14,options={})=>{const r=recorder(),f=frame(entities,hour,options);return {r,f,drawn:a2d.drawAtmosphere2d(r.ctx,page(),800,600,f)}};
  // Fog alone: one veil, no opaque background needed, no filter.
  const veil=run([volume({fog:true,fogDensity:.05})]);assert.ok(veil.drawn);assert.equal(veil.r.calls('fillRect').length,1);assert.ok(!veil.r.sets('globalCompositeOperation').includes('destination-over'));assert.deepEqual(veil.r.sets('filter'),[]);
- const height=run([volume({fog:true,fogDensity:.05,fogHeightFalloff:.4})]);assert.equal(height.r.calls('createLinearGradient').length,1);assert.equal(height.r.calls('createLinearGradient')[0][2].length,13);
+ // Fog thinning upwards: a strip holding the gradient, stretched over the picture — never a gradient fill of the whole canvas.
+ const height=run([volume({fog:true,fogDensity:.05,fogHeightFalloff:.4})]),fogStrip=made.find(c=>c.width===4&&c.height===600);
+ assert.equal(height.r.calls('createLinearGradient').length,0);assert.equal(height.r.calls('fillRect').length,0);assert.deepEqual(height.r.calls('drawImage')[0][1],[fogStrip,0,0,4,600,0,0,800,600]);
+ assert.equal(fogStrip.recorder.calls('createLinearGradient')[0][2].length,13);const stripped=fogStrip.recorder.log.length;run([volume({fog:true,fogDensity:.05,fogHeightFalloff:.4})]);assert.equal(fogStrip.recorder.log.length,stripped,'the same fog is not repainted');
  const flash=run([weather({type:'storm'},{_weather:{cloud:0,rain:0,snow:0,fog:0,storm:1,flash:1,strike:0,type:'storm',clock:0}})],14,{playing:true});assert.ok(flash.r.sets('globalCompositeOperation').includes('lighter'));
  // Colour grading: the empty background is filled first (it is part of the picture), then one filter.
  const grey=run([volume({colorAdjustments:true,saturation:-100,contrast:20,postExposure:1,hueShift:90})]);
- assert.equal(grey.r.sets('globalCompositeOperation')[1],'destination-over');assert.equal(grey.r.sets('fillStyle')[0],'rgb(18,26,36)','the colour of the page behind the canvas');
+ assert.ok(!grey.r.sets('globalCompositeOperation').includes('destination-over'));assert.equal(grey.r.sets('fillStyle')[0],'rgb(18,26,36)','the colour of the page behind the canvas');
+ {const steps=grey.r.log.map(e=>e[0]).filter(k=>k==='clearRect'||k==='fillRect'||k==='drawImage').slice(0,3);assert.deepEqual(steps,['clearRect','fillRect','drawImage'],'the picture is set aside, the background painted, the picture laid back')}
  assert.deepEqual(grey.r.sets('filter'),['brightness(2) contrast(1.2) saturate(0) hue-rotate(90deg)','none']);
  // Exposure alone never goes through a filter: a multiplied grey to darken, a dodge to brighten.
  const dark=run([volume({colorAdjustments:true,postExposure:-1})]);assert.deepEqual(dark.r.sets('filter'),[]);assert.ok(dark.r.sets('globalCompositeOperation').includes('multiply'));assert.ok(dark.r.sets('fillStyle').includes('rgba(128,128,128,1)'),'half the light');
  const bright=run([volume({colorAdjustments:true,postExposure:1})]);assert.deepEqual(bright.r.sets('filter'),[]);assert.ok(bright.r.sets('globalCompositeOperation').includes('color-dodge'));
  // With a Sky the picture is already whole: no background fill.
- const sunny=run([sky(),volume({colorAdjustments:true,saturation:-100})]);assert.ok(!sunny.r.sets('globalCompositeOperation').includes('destination-over'));
+ const sunny=run([sky(),volume({colorAdjustments:true,saturation:-100})]);assert.equal(sunny.r.calls('clearRect').length,0,'nothing is painted under the picture');
  // Color Filter and White Balance: one multiplied colour; warm = less blue.
  const red=run([volume({colorAdjustments:true,colorFilter:'#ff0000'})]);assert.ok(red.r.sets('globalCompositeOperation').includes('multiply'));assert.ok(red.r.sets('fillStyle').includes('rgba(255,0,0,1)'));
  const warm=run([volume({whiteBalance:true,temperature:60})]),tone=/rgba\((\d+),(\d+),(\d+),1\)/.exec(warm.r.sets('fillStyle').find(v=>typeof v==='string'&&v.startsWith('rgba')));
@@ -176,7 +198,7 @@ test('post-processing on the canvas: fog first, then the effects in the order of
  const vignette=run([volume({vignette:true,vignetteIntensity:.6,vignetteColor:'#000000'})]),stops=vignette.r.calls('createRadialGradient')[0][2];
  assert.equal(stops[0][1],'rgba(255,255,255,1)');assert.equal(stops.at(-1)[1],'rgba(102,102,102,1)','40 % of the light left at the edge');
  // Chromatic Aberration: three channels added back, red the widest.
- const chroma=run([volume({chromaticAberration:true,chromaticIntensity:1})]),images=chroma.r.calls('drawImage');
+ const chroma=run([volume({chromaticAberration:true,chromaticIntensity:1})]),images=chroma.r.calls('drawImage').filter(call=>call[1].length===5);
  assert.equal(images.length,3);assert.ok(images[0][1][3]>images[1][1][3]&&images[1][1][3]>images[2][1][3]&&images[2][1][3]===800);assert.ok(near(images[0][1][3],800*1.06));
  // Bloom: bright parts, blurred, added.
  const bloom=run([volume({bloom:true,bloomThreshold:.5,bloomIntensity:1,bloomScatter:.5})]);assert.ok(bloom.r.sets('globalCompositeOperation').includes('lighter'));
@@ -195,16 +217,56 @@ test('post-processing on the canvas: fog first, then the effects in the order of
  assert.ok(plain.sets('globalCompositeOperation').includes('saturation')&&plain.sets('globalCompositeOperation').includes('multiply'));assert.deepEqual(plain.sets('filter'),[]);
 }));
 
-test('two paths for the post-processing: both are timed on the first images and the faster one is kept',()=>{
- // Node has no WebGL: the canvas path is the only one, nothing is measured.
- assert.equal(a2d.post2dPath(),'canvas');assert.equal(a2d.post2dGpuActive(),false);
- // The graphics card must be clearly faster (10 %) to replace the canvas path.
- assert.equal(a2d.pickPost2dPath(2,18),'gpu','a browser where canvas filters are slow');assert.equal(a2d.pickPost2dPath(51,11),'canvas','a machine without graphics card');assert.equal(a2d.pickPost2dPath(5,5.2),'canvas','no clear gain: the reference stays');
- // Sixteen images: two warm-up and six timed on each path.
- assert.deepEqual([0,1,7,8,15].map(a2d.trialPath2d),['gpu','gpu','gpu','canvas','canvas']);
- a2d.resetPost2dTrial();let choice='';for(let i=0;i<16;i++){const path=a2d.trialPath2d(i);choice=a2d.recordPost2dTrial(path,i<2?400:path==='gpu'?3:20);assert.equal(choice,i<15?'':'gpu','decided after the sixteenth image only')}
- assert.equal(a2d.recordPost2dTrial('canvas',999),'gpu','the choice is kept');
- a2d.resetPost2dTrial();for(let i=0;i<16;i++){const path=a2d.trialPath2d(i);choice=a2d.recordPost2dTrial(path,path==='gpu'?(i<2?1:40):(i<10?900:9))}assert.equal(choice,'canvas','warm-up images do not count');
+test('three paths for the post-processing: chosen on the real pace of a running game, the canvas path staying the reference',()=>{
+ // Before any game nothing is chosen; a forced path is reported as it is used.
+ a2d.resetPost2dTrial();a2d.usePost2dPath('auto');assert.equal(a2d.post2dPath(),'');assert.equal(a2d.post2dGpuActive(),false);
+ a2d.usePost2dPath('canvas');assert.equal(a2d.post2dPath(),'canvas');a2d.usePost2dPath('layers');assert.equal(a2d.post2dPath(),'layers');
+ a2d.usePost2dGpu(true);assert.equal(a2d.post2dPath(),'canvas','Node has no WebGL: the forced WebGL path falls back on the canvas');a2d.usePost2dGpu(false);assert.equal(a2d.post2dPath(),'canvas');a2d.usePost2dPath('auto');
+ // The challenger must be clearly faster (15 %).
+ assert.equal(a2d.pickPost2dPath('layers',16.7,33.4),'layers','Firefox: 30 images per second on the canvas path, 60 on the layers');
+ assert.equal(a2d.pickPost2dPath('layers',16.7,16.7),'canvas','Chrome and Edge: both hold the pace of the screen, the reference stays');assert.equal(a2d.pickPost2dPath('gpu',15,16.7),'canvas','no clear gain');
+ // 64 images: 8 warm-up and 24 timed on the canvas path, then the same on the challenger.
+ assert.deepEqual([0,7,31,32,63].map(i=>a2d.trialPath2d(i,'layers')),['canvas','canvas','canvas','layers','layers']);
+ // The time since the previous image is the cost of the previous image: images 1–32 report the canvas path.
+ const compare=(challenger,canvasMs,otherMs,spoil=()=>null)=>{let choice='';for(let i=0;i<64;i++){choice=a2d.recordPost2dTrial(challenger,spoil(i)??(i<=32?canvasMs:otherMs));if(i<63)assert.equal(choice,'','decided after the last image only')}return choice};
+ a2d.resetPost2dTrial();assert.equal(compare('layers',33.4,16.7),'layers');assert.equal(a2d.post2dPath(),'layers');assert.equal(a2d.recordPost2dTrial('layers',999),'layers','the choice is kept');
+ assert.equal(compare('gpu',16.7,16.7),'canvas','one comparison per challenger');assert.equal(a2d.post2dPath(),'canvas');
+ a2d.resetPost2dTrial();assert.equal(compare('layers',16.7,16.7,i=>i<8||i>=32&&i<40?200:null),'canvas','warm-up images do not count');
+ a2d.resetPost2dTrial();assert.equal(compare('layers',16.7,16.7,i=>i>=10&&i<15?120:null),'canvas','a few stutters do not move the median');
+ // A pause (no image for a quarter of a second or more) is not a pace: too few images left, the comparison starts again.
+ a2d.resetPost2dTrial();assert.equal(compare('layers',400,16.7),'');assert.equal(compare('layers',33.4,16.7),'layers','and is decided on the next clean run');
  a2d.resetPost2dTrial();
- const gl=read('js/core/post-2d-gl.js');assert.match(gl,/typeof WebGLRenderingContext==='undefined'\)return null/);assert.ok(read('js/core/player-modules.js').includes('"js/core/post-2d-gl.js"'),'shipped with exported games');
+ // The frame says whether the game runs: the editor never compares, it keeps the canvas path.
+ assert.equal(frame([volume({vignette:true})],14,{playing:true}).playing,true);assert.equal(frame([volume({vignette:true})]).playing,false);
+ const code=read('js/core/atmosphere-2d.js');assert.match(code,/else if\(forced==='auto'&&frame\.playing\)\{/);assert.match(code,/const layered=layers&&!\(post\.chromaticAberration>0\)&&\(!glowing\|\|able\)&&postLayersSupported2d\(canvas\);/,'no layers with chromatic aberration, nor for a bloom without WebGL');
+ const gl=read('js/core/post-2d-gl.js');assert.match(gl,/typeof WebGLRenderingContext==='undefined'\)return null/);assert.match(gl,/return \{apply,glow,canvas,get alive\(\)\{return !dead\}\};/);
+ for(const module of ['post-2d-gl.js','post-2d-layers.js'])assert.ok(read('js/core/player-modules.js').includes('"js/core/'+module+'"'),'shipped with exported games: '+module);
 });
+
+test('the layers of the page ask for the same arithmetic as the canvas path',()=>withDocument(()=>{
+ const post=entities=>frame(entities).post,styles=(values,options)=>postLayerStyles2d(post([volume(values)]),options);
+ // Grade: the very filter of the canvas path (same functions, same order, same rounding).
+ const graded=[volume({colorAdjustments:true,saturation:-100,contrast:20,postExposure:1,hueShift:90})],r=recorder();
+ a2d.usePost2dPath('canvas');a2d.drawAtmosphere2d(r.ctx,page(),800,600,frame(graded));a2d.usePost2dPath('auto');
+ assert.equal(postLayerStyles2d(post(graded)).filter,r.sets('filter')[0]);assert.equal(postLayerStyles2d(post(graded)).filter,'brightness(2) contrast(1.2) saturate(0) hue-rotate(90deg)');
+ assert.equal(styles({colorAdjustments:true,postExposure:-1}).filter,'brightness(0.5)','exposure alone: one function');
+ // A picture that asks for nothing asks nothing of the page.
+ assert.deepEqual(styles({vignette:true,vignetteIntensity:0,bloom:true}),{filter:'',colour:'',vignette:'',grain:null});
+ // Color Filter: one colour, multiplied.
+ {const tinted=post([volume({colorAdjustments:true,colorFilter:'#ff8080'})]);assert.equal(postLayerStyles2d(tinted,{colour:tinted.colorFilter}).colour,'rgb(255,128,128)');assert.equal(postLayerStyles2d(tinted).colour,'','the colour is the one the caller worked out (Color Filter × White Balance)');assert.equal(postLayerStyles2d(tinted,{colour:[1,.5,.25]}).colour,'rgb(255,128,64)')}
+ // Vignette: the gradient of the canvas path — same seven stops, same ellipse (80 % of the way to a corner).
+ const vignette=[volume({vignette:true,vignetteIntensity:.6,vignetteColor:'#000000',vignetteSmoothness:.5})],v=recorder();
+ a2d.usePost2dPath('canvas');a2d.drawAtmosphere2d(v.ctx,page(),800,600,frame(vignette));a2d.usePost2dPath('auto');
+ const drawn=v.calls('createRadialGradient')[0],[, , inner, , , outer]=drawn[1],css=postLayerStyles2d(post(vignette)).vignette;
+ assert.match(css,/^radial-gradient\(ellipse 56\.569% 56\.569% at 50% 50%,/);assert.ok(near(outer*50,56.569,1e-3));
+ const stops=[...css.matchAll(/rgb\((\d+),(\d+),(\d+)\) ([\d.]+)%/g)].map(m=>[Number(m[4]),'rgba('+m[1]+','+m[2]+','+m[3]+',1)']);
+ assert.equal(stops.length,7);assert.deepEqual(stops.map(s=>s[1]),drawn[2].map(s=>s[1]),'the colours of the canvas gradient');
+ drawn[2].forEach(([t],i)=>assert.ok(near(stops[i][0],(inner+(outer-inner)*t)/outer*100,.01),'stop '+i+' at the same place'));
+ assert.equal(stops[0][1],'rgba(255,255,255,1)');assert.equal(stops.at(-1)[1],'rgba(102,102,102,1)');
+ // Film Grain: the strength of the canvas path, a tile of 128 device pixels.
+ assert.deepEqual(styles({filmGrain:true,grainIntensity:.5}).grain,{opacity:.2,size:128});assert.equal(styles({filmGrain:true,grainIntensity:.5},{dpr:2}).grain.size,64);
+ // Without a page there is nothing to show, and nothing breaks.
+ assert.equal(postLayersSupported2d(page()),false);assert.equal(showPostLayers2d(page(),post(graded)),false);assert.equal(postLayersContext2d(page(),null),null);assert.equal(hidePostLayers2d(page()),false);assert.equal(postLayersShown2d(page()),false);
+ const layers=read('js/core/post-2d-layers.js');for(const word of ['localStorage','getImageData','readPixels'])assert.ok(!layers.includes(word),'the layers read nothing back and store nothing: '+word);
+ assert.match(layers,/pointer-events:none/);assert.match(layers,/canvas\.style\.filter=''/,'the filter is removed when the layers are put away');
+}));

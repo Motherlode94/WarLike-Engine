@@ -15,5 +15,6 @@ test('diagnostic page: harmless, self-contained, and absent from exported games'
  for(const list of ['js/core/player-modules.js','runtime-files.json'])for(const file of ['diagnostic.js"','diagnostic.html"'])assert.ok(!read(list).includes(file),'a tool of the site, not a part of exported games: '+file+' in '+list);
  // The pace is measured on a canvas that is shown and never read back: no pixel read inside that part.
  const pace=code.slice(code.indexOf('async function cadence('),code.indexOf('const frames=()=>'));assert.ok(pace.length>500);assert.doesNotMatch(pace,/getImageData|readPixels|toDataURL/,'the pace measurement reads nothing back');
+ for(const path of ["usePost2dPath('auto')","usePost2dPath('canvas')","usePost2dPath('gpu')","usePost2dPath('layers')"])assert.ok(pace.includes(path),'measured: '+path);assert.match(code,/function preview\(root\)/,'two still pictures to compare by eye');
  assert.match(read('package.json'),/"test:diagnostic:browser": "node scripts\/test-diagnostic-browser\.mjs"/);
 });

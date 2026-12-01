@@ -21,9 +21,15 @@ try{
  assert.deepEqual(failed,[],'every check of the diagnostic page is good in this browser');
  assert.ok(out.verdict.passed>=18,'the page ran its checks: '+out.verdict.passed);assert.equal(out.rows,out.results.length);assert.ok(out.report.includes('[bon]')&&out.report.includes('Carte graphique · Rendu'));
  const pace=out.results.filter(r=>r.group==='Cadence');
- assert.ok(pace.length>=8,'the real pace is measured: the method, the engine and its two paths, three candidates ('+pace.length+')');assert.deepEqual(pace.filter(r=>/erreur|aucune image/.test(r.detail)),[],'and every measurement ran');
- assert.ok(pace.filter(r=>/images par seconde/.test(r.detail)).length>=7);assert.equal(await page.locator('#diagnostic canvas').count(),0,'the measuring canvases are removed from the page');
+ assert.ok(pace.length>=7,'the real pace is measured: the method, the scene alone, the engine left to itself, its three paths, the layers without bloom ('+pace.length+')');assert.deepEqual(pace.filter(r=>/erreur|aucune image/.test(r.detail)),[],'and every measurement ran');
+ assert.ok(pace.filter(r=>/images par seconde/.test(r.detail)).length>=6);assert.match(pace.find(r=>/comme en jeu/.test(r.name)).detail,/chemin gardé par le moteur après comparaison : (canvas|calques de la page|carte graphique puis recopie)/,'left to itself the engine settles on a path');
+ // The two still pictures: the same image by the canvas path and by the layers of the page.
+ const stills=page.locator('#preview [data-preview]');assert.equal(await stills.count(),2);assert.equal(await page.locator('#preview [data-preview="layers"] [data-warlike-post-layer]').count(),4,'the layers of the page are really used on the right');
+ const shots=[];for(const side of ['canvas','layers']){const png=await page.locator('#preview [data-preview="'+side+'"]').screenshot();if(process.env.WARLIKE_SHOTS)await (await import('node:fs/promises')).writeFile(path.join(process.env.WARLIKE_SHOTS,'diagnostic-'+side+'.png'),png);shots.push(png.toString('base64'))}
+ const lab=await context.newPage();await lab.setContent('<p></p>');
+ const gap=await lab.evaluate(async([a,b])=>{const load=async data=>{const image=new Image();image.src='data:image/png;base64,'+data;await image.decode();const c=document.createElement('canvas');c.width=image.naturalWidth;c.height=image.naturalHeight;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(image,0,0);return {w:c.width,h:c.height,d:g.getImageData(0,0,c.width,c.height).data}};const A=await load(a),B=await load(b);if(A.w!==B.w||A.h!==B.h)return {same:false};let sum=0,max=0,lit=0;for(let i=0;i<A.d.length;i+=4){const d=Math.max(Math.abs(A.d[i]-B.d[i]),Math.abs(A.d[i+1]-B.d[i+1]),Math.abs(A.d[i+2]-B.d[i+2]));sum+=d;if(d>max)max=d;lit+=A.d[i]+A.d[i+1]+A.d[i+2]}return {same:true,mean:Math.round(sum/(A.w*A.h)*100)/100,max,light:Math.round(lit/(A.w*A.h*3))}},shots);await lab.close();
+ assert.ok(gap.same&&gap.light>30&&gap.mean<2&&gap.max<=12,'the two still pictures are the same image: '+JSON.stringify(gap));
  assert.equal(out.storage,0,'the page writes nothing in the storage of the browser');assert.deepEqual(outside,[],'and asks nothing outside the site');assert.deepEqual(errors,[]);
- console.log(out.report);console.log(JSON.stringify({result:'PASS',passed:out.verdict.passed}));
+ console.log(out.report);console.log(JSON.stringify({result:'PASS',passed:out.verdict.passed,stills:gap}));
 }catch(error){console.error(JSON.stringify({result:'FAIL',error:String(error?.stack||error).slice(0,1800),errors}));process.exitCode=1}
 finally{await browser?.close();server.close()}

@@ -70,6 +70,23 @@ export function createPost2dGl(){
     return gl.getError()===gl.NO_ERROR?canvas:null;
    }catch{dead=true;return null}
   }
-  return {apply,canvas,get alive(){return !dead}};
+  // Bloom alone, for the path that leaves the rest to the page (post-2d-layers.js). source: a quarter-size copy
+  // of the picture; the canvas returned has that size and holds the glow (bright parts, tinted, blurred), to be
+  // added to the picture. A small picture goes to the graphics card and a small one comes back.
+  function glow(source,post,{dpr=1}={}){
+   if(dead||gl.isContextLost?.())return null;
+   const gw=source.width,gh=source.height;if(!(gw>0&&gh>0))return null;
+   try{
+    if(canvas.width!==gw||canvas.height!==gh){canvas.width=gw;canvas.height=gh}
+    gl.bindTexture(gl.TEXTURE_2D,scene);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,source);
+    const t=clamp(post.bloomThreshold,0,.97),sigma=Math.max(.5,(3+18*clamp(post.bloomScatter,0,1))*dpr/4);
+    size(targets[0],gw,gh);size(targets[1],gw,gh);
+    let u=pass(bright,targets[0],gw,gh,scene);gl.uniform2f(u.uTexel,0,0);gl.uniform1f(u.uThreshold,t);gl.uniform3fv(u.uTint,post.bloomTint.map(v=>clamp(v,0,1)));gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+    u=pass(blur,targets[1],gw,gh,targets[0].tex);gl.uniform2f(u.uStep,1/gw,0);gl.uniform1f(u.uSigma,sigma);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+    u=pass(blur,null,gw,gh,targets[1].tex);gl.uniform2f(u.uStep,0,1/gh);gl.uniform1f(u.uSigma,sigma);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+    return canvas;
+   }catch{dead=true;return null}
+  }
+  return {apply,glow,canvas,get alive(){return !dead}};
  }catch{return null}
 }

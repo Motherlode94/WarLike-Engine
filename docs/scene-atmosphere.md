@@ -95,17 +95,52 @@ Sans effet en 2D : « Part du ciel » et « Halo du soleil » du Fog.
 
 ## Coût en 2D
 
-- Le fond du ciel (dégradé, étoiles) est gardé et repeint seulement quand ses couleurs changent ; le
-  soleil et la lune, qui bougent à chaque image d'une horloge qui tourne, sont dessinés à part.
-- Le bloom est calculé sur une copie au quart de la taille (seize fois moins de pixels filtrés),
-  puis étiré sur l'image.
-- Le post-traitement des volumes a deux chemins qui donnent la même image : une passe sur la carte
-  graphique (js/core/post-2d-gl.js, mêmes formules que les filtres CSS) ou les opérations du canvas.
-  Le plus rapide dépend de la machine et du navigateur : les filtres du canvas sont lents là où
-  l'image doit être relue depuis la carte graphique (Firefox), WebGL est lent là où il n'y a pas de
-  carte graphique. Le moteur chronomètre donc les deux chemins sur les seize premières images qui
-  en ont besoin et garde le plus rapide (la carte graphique doit gagner d'au moins 10 %).
-- Mesures et rapports par navigateur : docs/browser-diagnostic.md.
+Mesuré sur la même machine (carte AMD, 1280 × 720, atmosphère de la vitrine 2D, une image par
+rafraîchissement) : Chrome et Edge tiennent 60 images par seconde avec moins d'une milliseconde de
+script par image ; Firefox tombait à 30. Firefox ne fait sur la carte graphique que les dessins
+simples du canvas : pour un filtre, un fondu autre que les plus courants ou un dégradé plein écran,
+il relit tout le canvas. Deux réponses :
+
+**Ciel et brouillard n'utilisent plus que des dessins simples**, pour tous les navigateurs et tous
+les chemins. Le ciel n'est plus peint « sous » la scène par l'opération `destination-over` :
+l'image est mise de côté, le canvas repeint (ciel), puis l'image reposée dessus — même résultat.
+Les dégradés (ciel, brouillard qui s'amincit en hauteur) sont de fines bandes gardées en mémoire et
+étirées sur l'image ; le soleil et la lune avec leur halo sont de petites images gardées, seulement
+déplacées d'une image à l'autre ; les étoiles ont leur propre calque. Rien n'est repeint tant que
+les couleurs ne changent pas.
+
+**Le post-traitement des volumes a trois chemins, qui donnent la même image** :
+
+| Chemin | Ce qu'il fait | Où il sert |
+| --- | --- | --- |
+| `canvas` | Filtres et fondus du canvas. La référence : exact, et le résultat reste dans le canvas. | Éditeur ; jeu partout où il tient la cadence (Chrome, Edge). |
+| `layers` (calques de la page, `js/core/post-2d-layers.js`) | L'étalonnage est un filtre CSS sur le canvas du jeu (mêmes fonctions, même ordre) ; filtre de couleur, vignette et grain sont des calques fondus par-dessus ; le bloom est un halo calculé au quart de la taille par WebGL et ajouté au canvas ; l'interface du jeu est dessinée sur son propre canvas, au-dessus, pour ne pas être étalonnée. Rien n'est relu depuis la carte graphique. | Jeu, là où le chemin canvas ne tient pas la cadence (Firefox). |
+| `gpu` (`js/core/post-2d-gl.js`) | Une passe WebGL recopiée dans le canvas. | Jeu avec aberration chromatique ou mise à l'échelle Pixel Perfect, si elle est plus rapide. |
+
+Le choix se fait **sur la cadence réelle, en jeu** : chronométrer le script ne voit pas ce que le
+navigateur paie après coup (l'ancienne mesure gardait le chemin canvas dans Firefox alors qu'il y
+était le plus lent). Une fois les trente premières images passées, le moteur affiche 32 images par
+le chemin canvas puis 32 par son concurrent (`layers`, ou `gpu` quand les calques ne peuvent pas
+servir), et compare la médiane du temps entre deux images. Le chemin canvas reste, sauf si le
+concurrent est nettement plus rapide (15 %). Une pause ou un à-coup pendant la mesure la relance.
+Une seule comparaison par session. `usePost2dPath('canvas' | 'gpu' | 'layers' | 'auto')` force un
+chemin (tests, diagnostic).
+
+Les calques n'existent que pendant un jeu 2D qui en a besoin : quatre éléments placés juste après
+le canvas du jeu, sans effet sur la souris ; à l'arrêt du jeu, au passage en 3D ou dès qu'une image
+ne les demande plus, le filtre est retiré et ils sont masqués. Une scène sans Volume n'ajoute rien
+à la page.
+
+Limites du chemin `layers` :
+
+- le canvas du jeu contient alors l'image **avant** étalonnage, vignette et grain : une capture
+  prise en lisant ce canvas (capture de l'éditeur pendant un jeu) ne les montre pas ;
+- pas d'aberration chromatique, pas de mise à l'échelle Pixel Perfect : ces images gardent un
+  autre chemin ;
+- l'image diffère du chemin canvas d'environ un niveau sur 255 en moyenne (la page arrondit une
+  fois, le filtre du canvas après chaque étape), 6 au plus sur les scènes de test.
+
+Mesures et rapports par navigateur : docs/browser-diagnostic.md.
 
 ## Vérifié
 
@@ -126,10 +161,21 @@ Navigateur réel (Chrome, rendu logiciel), `npm run test:volume:browser` ou une 
 - Jeux exportés 2D et 3D : l'heure du Sky, la météo et le brouillard arrivent dans le jeu, sans
   aucune requête extérieure.
 
+`npm run test:layers:browser` (Chrome, rendu logiciel), sur captures de la page : un jeu sans
+atmosphère n'ajoute rien à la page ; étalonnage, filtre de couleur, vignette et bloom donnent
+l'image du chemin canvas (écart moyen 1,1 à 1,3 niveau, 6 au plus), avec et sans Sky ; l'interface
+n'est pas étalonnée ; Stop retire tout et l'éditeur revient à son image ; grain ; aberration
+chromatique (les calques s'effacent) ; choix laissé au moteur ; jeu 2D exporté (même image).
+
 ## Non vérifié, limites
 
-- Edge, Firefox et Safari réels, et une vraie carte graphique : non testés. Chrome et Edge
-  partagent le même moteur de rendu.
+- Chrome, Edge et Firefox réels sur une carte AMD : pixels vérifiés par la page de diagnostic
+  (docs/browser-diagnostic.md). **Le chemin `layers` et le nouveau dessin du ciel et du brouillard
+  n'ont pas encore été mesurés dans Firefox** : ils répondent à ses chiffres, le rapport suivant
+  dira s'ils suffisent. Safari : non testé.
+- L'image des calques de la page ne peut pas être relue par un script : dans un vrai navigateur
+  elle se vérifie à l'œil (deux aperçus côte à côte dans la page de diagnostic) ; les captures
+  automatiques ne sont faites que dans Chrome.
 - En 2D, Contrast, Hue Shift, la saturation au-dessus de 100 % et Bloom passent par les filtres du
   canvas. Un navigateur qui ne les a pas n'applique que l'exposition et la désaturation.
 - En 3D, la comparaison au pixel près avec la version précédente n'est plus possible : la

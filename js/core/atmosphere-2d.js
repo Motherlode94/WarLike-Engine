@@ -12,11 +12,15 @@
 //             A local volume counts when the centre of the view is inside its rectangle.
 // Order in the frame (renderer.js): scene → daylight veils → sky behind → 2D lights and
 // particles → fog, flash and post-processing → camera bars → interface of the game.
+// Sky and fog only use what every browser keeps on the graphics card: plain copies, plain fills,
+// stretched pictures. No 'destination-over' and no gradient fill of the whole canvas — Firefox does
+// those on the processor, reading the canvas back at every image (13.8 ms per image measured there).
 import {sunAt} from './lighting.js';
 import {atmosphereFrame,skyOwner} from './atmosphere.js';
 import {resolveVolumes} from './volume.js';
 import {whiteBalanceGains} from './post-process-3d.js';
 import {createPost2dGl} from './post-2d-gl.js';
+import {postLayersSupported2d,showPostLayers2d} from './post-2d-layers.js';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,Number.isFinite(Number(v))?Number(v):a));
 const smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
@@ -48,7 +52,7 @@ export function atmosphere2dFrame(entities,view,hour,{playing=false}={}){
  const post=volumes.post&&volumes.post.enabled===true?volumes.post:null,veil=fogVeil2d(volumes.fog),cloud=air.weather?.cloud||0,flash=air.weather?.flash||0;
  const veils=daylightVeils2d(h,{sky:!!air.sky,cloud});
  if(!air.sky&&!veils.length&&!post&&!(veil>0)&&!(flash>0))return null;
- return {hour:h,sky:air.sky,sunSize:air.sky?clamp(skyOwner(entities)?.sky?.sunSize??1,.2,6):1,veils,flash,post,
+ return {hour:h,playing:!!playing,sky:air.sky,sunSize:air.sky?clamp(skyOwner(entities)?.sky?.sunSize??1,.2,6):1,veils,flash,post,
   fog:veil>0?{color:[...volumes.fog.color],alpha:veil,falloff:volumes.fog.falloff,base:volumes.fog.base}:null,zoom,originY:Number(view?.originY)||0};
 }
 // Fog from the top to the bottom of the screen: [[offset 0–1, alpha]…]. With a height falloff
@@ -72,28 +76,57 @@ export function skyPlan2d(frame,w,h){
   stars:sky.stars};
 }
 const layers={};
-const layer=(name,width,height)=>{const c=layers[name]||(layers[name]=document.createElement('canvas'));if(c.width!==width||c.height!==height){c.width=width;c.height=height}return c};
-let skyKey='';
+const layer=(name,width,height)=>{const c=layers[name]||(layers[name]=document.createElement('canvas'));if(c.width!==width||c.height!==height){c.width=width;c.height=height;delete kept[name]}return c};
+const kept={};
+// Painting under what is already drawn, without 'destination-over': the picture is set aside, the canvas is
+// painted afresh, and the picture is laid back over it. Plain copies only; the result is the same.
+function paintUnder(ctx,canvas,paint){
+ const W=canvas.width,H=canvas.height;if(!(W>0&&H>0)){paint();return}
+ const aside=layer('aside',W,H),g=aside.getContext('2d');
+ g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.clearRect(0,0,W,H);g.drawImage(canvas,0,0);
+ ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W,H);ctx.restore();
+ paint();
+ ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.drawImage(aside,0,0);ctx.restore();
+}
+// A vertical gradient kept as a narrow strip, to be stretched over the picture: repainted only when its
+// stops change, and a stretched picture costs nothing where a gradient fill of the whole canvas does.
+function strip(name,H,stops){
+ const key=H+'|'+stops.map(s=>s[0]+':'+s[1]).join(';'),c=layer(name,4,H);
+ if(kept[name]!==key){kept[name]=key;const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.clearRect(0,0,4,H);const gradient=g.createLinearGradient(0,0,0,H);for(const [offset,colour] of stops)gradient.addColorStop(offset,colour);g.fillStyle=gradient;g.fillRect(0,0,4,H)}
+ return c;
+}
+// The disc of the sun or of the moon with its halo, kept as a small picture: from one image to the next
+// it only moves. half: half its side, in the units of the screen.
+function bodySprite(name,body,scale){
+ const reach=body.glow>0?body.radius*7:body.radius,half=Math.ceil(reach)+2,side=Math.max(2,Math.ceil(half*2*scale));
+ const key=[side,round(body.radius,100),round(body.alpha,255),round(body.glow,255),...body.color.map(v=>round(v,255))].join(','),c=layer(name,side,side);
+ if(kept[name]!==key){
+  kept[name]=key;const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.clearRect(0,0,side,side);g.setTransform(side/(half*2),0,0,side/(half*2),0,0);
+  if(body.glow>0){const halo=g.createRadialGradient(half,half,body.radius*.5,half,half,body.radius*7);halo.addColorStop(0,css(body.color,.5*body.glow*body.alpha));halo.addColorStop(.35,css(body.color,.16*body.glow*body.alpha));halo.addColorStop(1,css(body.color,0));g.fillStyle=halo;g.fillRect(0,0,half*2,half*2)}
+  g.globalAlpha=body.alpha;g.fillStyle=css(body.color);g.beginPath();g.arc(half,half,body.radius,0,Math.PI*2);g.fill();g.globalAlpha=1;
+ }
+ return {canvas:c,half};
+}
 // Behind the scene: the sky is painted under what is already drawn, so the scene hides it
 // and the veils of the time of day, laid before, do not darken it twice.
-// The backdrop (gradient and stars) is kept and repainted only when its colours change; the
-// sun and the moon, which move at every image of a running clock, are drawn directly.
+// Gradient, stars, sun and moon are small kept pictures, repainted only when they change; an image of
+// a running clock only places them again.
 export function drawSky2d(ctx,canvas,w,h,frame){
  const plan=skyPlan2d(frame,w,h);if(!plan)return false;
- const key=[canvas.width,canvas.height,w,h,...plan.zenith.map(v=>round(v,255)),...plan.horizon.map(v=>round(v,255)),round(plan.stars,100)].join(','),buffer=layer('sky',canvas.width,canvas.height);
- if(key!==skyKey){
-  skyKey=key;const g=buffer.getContext('2d');g.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);
-  const gradient=g.createLinearGradient(0,0,0,h);gradient.addColorStop(0,css(plan.zenith));gradient.addColorStop(1,css(plan.horizon));g.globalAlpha=1;g.fillStyle=gradient;g.fillRect(0,0,w,h);
-  if(plan.stars>0){g.fillStyle='#ffffff';for(let i=0;i<150;i++){const x=hash(i)*w,y=hash(i+500)*h*.82,size=1+hash(i+300);g.globalAlpha=Math.min(1,plan.stars*(.3+.7*hash(i+900))*(1-y/h));g.fillRect(x,y,size,size)}g.globalAlpha=1}
+ const W=canvas.width,H=canvas.height;if(!(W>0&&H>0))return false;
+ const backdrop=strip('skyStrip',H,[[0,css(plan.zenith)],[1,css(plan.horizon)]]);
+ let stars=null;
+ if(plan.stars>0){
+  const key=[W,H,w,h,round(plan.stars,100)].join(',');stars=layer('stars',W,H);
+  if(kept.stars!==key){kept.stars=key;const g=stars.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.clearRect(0,0,W,H);g.setTransform(W/w,0,0,H/h,0,0);g.fillStyle='#ffffff';for(let i=0;i<150;i++){const x=hash(i)*w,y=hash(i+500)*h*.82,size=1+hash(i+300);g.globalAlpha=Math.min(1,plan.stars*(.3+.7*hash(i+900))*(1-y/h));g.fillRect(x,y,size,size)}g.globalAlpha=1}
  }
- ctx.save();ctx.globalCompositeOperation='destination-over';
- // Painted under: the disc first, then its halo beneath it, then the backdrop beneath everything.
- for(const body of [plan.sun,plan.moon]){
-  if(!body)continue;
-  ctx.globalAlpha=body.alpha;ctx.fillStyle=css(body.color);ctx.beginPath();ctx.arc(body.x,body.y,body.radius,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
-  if(body.glow>0){const reach=body.radius*7,halo=ctx.createRadialGradient(body.x,body.y,body.radius*.5,body.x,body.y,reach);halo.addColorStop(0,css(body.color,.5*body.glow*body.alpha));halo.addColorStop(.35,css(body.color,.16*body.glow*body.alpha));halo.addColorStop(1,css(body.color,0));ctx.fillStyle=halo;ctx.fillRect(body.x-reach,body.y-reach,reach*2,reach*2)}
- }
- ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(buffer,0,0);ctx.restore();
+ paintUnder(ctx,canvas,()=>{
+  ctx.save();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.imageSmoothingEnabled=true;
+  // From the back to the front: the gradient, the stars, the moon, the sun.
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(backdrop,0,0,4,H,0,0,W,H);if(stars)ctx.drawImage(stars,0,0);ctx.restore();
+  for(const [name,body] of [['moon',plan.moon],['sun',plan.sun]]){if(!body)continue;const sprite=bodySprite(name,body,W/Math.max(1,w));ctx.drawImage(sprite.canvas,body.x-sprite.half,body.y-sprite.half,sprite.half*2,sprite.half*2)}
+  ctx.restore();
+ });
  return true;
 }
 // On the scene only (not on the empty background, not on the sky): night, dusk and clouds.
@@ -113,43 +146,64 @@ function backdropColor(canvas){
  backdrop={color,at:now,canvas};return color;
 }
 export const canvasFilters2d=ctx=>typeof ctx.filter==='string';
-// The post-processing of the volumes has two paths that give the same picture: one pass on the
-// graphics card (post-2d-gl.js) or the canvas operations below. Which one is faster depends on the
-// machine and on the browser — canvas filters are slow where the picture must be read back from the
-// graphics card, WebGL is slow where there is no graphics card. So the first images that need it
-// are timed on both paths, and the faster one is kept. usePost2dGpu(true | false) forces a path.
-let gpuPost,gpuMode='auto';
-const trial={frames:0,gpu:0,canvas:0,choice:''},WARM=2,TIMED=6;
+// The post-processing of the volumes has three paths that give the same picture:
+//   'canvas' : the canvas operations below (filters and blends). The reference: exact, and the result
+//              stays in the canvas (captures, pixel-perfect upscaling);
+//   'gpu'    : one WebGL pass copied back into the canvas (post-2d-gl.js);
+//   'layers' : the page does it (post-2d-layers.js) — grade by a CSS filter on the canvas, colour, vignette
+//              and grain by blended layers over it, the interface of the game on its own canvas above; bloom
+//              is a quarter-size WebGL glow added to the canvas. Nothing is read back from the graphics card.
+// Which one is faster depends on the browser. Chrome and Edge hold the pace of the screen on the canvas
+// path; Firefox reads the whole canvas back for every canvas filter or blend and falls to half of it.
+// Timing the script does not see that cost (the browser pays it later), so the choice is made on the real
+// pace: in a running game, once the first images have settled, a number of images are shown on the canvas
+// path, the same number on its challenger, and the median time between two images is compared. The canvas
+// path stays unless the challenger is clearly faster. The challenger is 'layers' wherever the renderer
+// allows it and the picture has no chromatic aberration, 'gpu' otherwise. The editor uses the canvas path.
+// usePost2dPath('canvas' | 'gpu' | 'layers' | 'auto') forces a path.
+let gpuPost,forced='auto',settled=0,lastAt=0,lastChoice='';
+const SETTLE=30,WARM=8,TIMED=24,trials={};
 const post2d=()=>gpuPost===undefined?(gpuPost=createPost2dGl()):gpuPost;
-export const usePost2dGpu=mode=>{gpuMode=mode===true?'gpu':mode===false?'canvas':'auto'};
-export const resetPost2dTrial=()=>{Object.assign(trial,{frames:0,gpu:0,canvas:0,choice:''})};
-// The graphics card must be clearly faster to be chosen: the canvas path is the reference.
-export const pickPost2dPath=(gpuMs,canvasMs)=>gpuMs<canvasMs*.9?'gpu':'canvas';
-// 'gpu', 'canvas', or '' while the measurement runs.
-export const post2dPath=()=>!post2d()?.alive?'canvas':gpuMode==='auto'?trial.choice:gpuMode;
-export const post2dGpuActive=()=>!!post2d()?.alive&&(gpuMode==='gpu'||gpuMode==='auto'&&trial.choice!=='canvas');
-// During the measurement: two warm-up images then six timed ones on each path.
-export const trialPath2d=frames=>frames<WARM+TIMED?'gpu':'canvas';
-export function recordPost2dTrial(path,ms){
- if(trial.choice)return trial.choice;
- if(trial.frames%(WARM+TIMED)>=WARM)trial[path]+=ms;
- trial.frames+=1;if(trial.frames>=(WARM+TIMED)*2)trial.choice=pickPost2dPath(trial.gpu/TIMED,trial.canvas/TIMED);
- return trial.choice;
+export const usePost2dPath=mode=>{forced=['canvas','gpu','layers'].includes(mode)?mode:'auto'};
+export const usePost2dGpu=mode=>usePost2dPath(mode===true?'gpu':mode===false?'canvas':'auto');
+export const resetPost2dTrial=()=>{for(const key of Object.keys(trials))delete trials[key];settled=0;lastAt=0;lastChoice=''};
+const median=list=>{const sorted=[...list].sort((a,b)=>a-b);return sorted.length?sorted[Math.floor(sorted.length/2)]:0};
+// The challenger must be clearly faster (15 %) to replace the canvas path, which is the reference.
+export const pickPost2dPath=(challenger,challengerMs,canvasMs)=>challengerMs<canvasMs*.85?challenger:'canvas';
+// The forced path, or the outcome of the last comparison ('' before a game and while it is compared).
+export const post2dPath=()=>forced==='auto'?lastChoice:forced==='gpu'&&!post2d()?.alive?'canvas':forced;
+export const post2dGpuActive=()=>!!post2d()?.alive&&(forced==='gpu'||forced==='auto'&&lastChoice==='gpu');
+// During a comparison: warm-up images then timed ones on the canvas path, then as many on the challenger.
+export const trialPath2d=(frames,challenger='gpu')=>frames<WARM+TIMED?'canvas':challenger;
+// interval: milliseconds since the previous image — the pace really reached, whatever the browser hides.
+// Returns the choice once it is made, '' before.
+export function recordPost2dTrial(challenger,interval){
+ const t=trials[challenger]||(trials[challenger]={frames:0,canvas:[],other:[],choice:''});
+ if(t.choice)return t.choice;
+ const list=t.frames<WARM+TIMED?t.canvas:t.other;
+ if(t.frames%(WARM+TIMED)>=WARM&&interval>0&&interval<250)list.push(interval);
+ t.frames+=1;
+ if(t.frames>=(WARM+TIMED)*2){
+  // A pause or a stutter left too few images on one side: the comparison starts again.
+  if(t.canvas.length<TIMED/2||t.other.length<TIMED/2){delete trials[challenger];return ''}
+  t.choice=lastChoice=pickPost2dPath(challenger,median(t.other),median(t.canvas));
+ }
+ return t.choice;
 }
 let grainTile=null;
 // Over the scene and the sky, under the interface of the game: fog, lightning, then the
 // post-processing of the volumes in the order of the 3D stack.
-export function drawAtmosphere2d(ctx,canvas,w,h,frame){
+// layers: the renderer allows the interface of the game to be drawn on a canvas of its own (see 'layers' above).
+export function drawAtmosphere2d(ctx,canvas,w,h,frame,{layers=false}={}){
  if(!frame||!(frame.fog||frame.flash>0||frame.post))return false;
  const post=frame.post,W=canvas.width,H=canvas.height,dpr=W/Math.max(1,w);
  ctx.save();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
  // Post-processing grades the whole picture: the empty background becomes part of it.
- if(post&&!frame.sky){ctx.globalCompositeOperation='destination-over';ctx.fillStyle=backdropColor(canvas);ctx.fillRect(0,0,w,h);ctx.globalCompositeOperation='source-over'}
+ if(post&&!frame.sky)paintUnder(ctx,canvas,()=>{ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.fillStyle=backdropColor(canvas);ctx.fillRect(0,0,W,H);ctx.restore()});
  if(frame.fog){
   const bands=fogBands2d(frame.fog,h,frame);
-  if(bands.length===2)ctx.fillStyle=css(frame.fog.color,frame.fog.alpha);
-  else{const gradient=ctx.createLinearGradient(0,0,0,h);for(const [offset,alpha] of bands)gradient.addColorStop(offset,css(frame.fog.color,alpha));ctx.fillStyle=gradient}
-  ctx.fillRect(0,0,w,h);
+  if(bands.length===2){ctx.fillStyle=css(frame.fog.color,frame.fog.alpha);ctx.fillRect(0,0,w,h)}
+  else{const veil=strip('fogStrip',H,bands.map(([offset,alpha])=>[offset,css(frame.fog.color,alpha)]));ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=true;ctx.drawImage(veil,0,0,4,H,0,0,W,H);ctx.restore()}
  }
  if(frame.flash>0){ctx.globalCompositeOperation='lighter';ctx.fillStyle=css([1,1,1],frame.flash*.6);ctx.fillRect(0,0,w,h);ctx.globalCompositeOperation='source-over'}
  if(post){
@@ -157,10 +211,34 @@ export function drawAtmosphere2d(ctx,canvas,w,h,frame){
   ctx.setTransform(1,0,0,1,0,0);
   // Color Filter and White Balance: one multiplied colour (gains brought back under 1).
   const gains=post.temperature||post.tint?whiteBalanceGains(post.temperature,post.tint):[1,1,1],peak=Math.max(1,...gains),colour=post.colorFilter.map((v,i)=>Math.min(1,v)*gains[i]/peak);
-  // One pass on the graphics card for everything below, when it is available.
-  const gpu=post2d(),able=!!gpu?.alive,measuring=able&&gpuMode==='auto'&&!trial.choice,path=!able?'canvas':gpuMode==='auto'?(trial.choice||trialPath2d(trial.frames)):gpuMode,started=measuring?performance.now():0;
+  // Which path for everything below (see above): forced, already chosen, or being compared on the real pace.
+  const gpu=post2d(),able=!!gpu?.alive,glowing=!!(post.bloom&&post.bloomIntensity>0);
+  const layered=layers&&!(post.chromaticAberration>0)&&(!glowing||able)&&postLayersSupported2d(canvas);
+  let path='canvas';
+  if(forced==='layers')path=layered?'layers':'canvas';
+  else if(forced==='gpu')path=able?'gpu':'canvas';
+  else if(forced==='auto'&&frame.playing){
+   const challenger=layered?'layers':able?'gpu':'';
+   if(challenger){
+    const now=performance.now(),interval=lastAt?now-lastAt:0,known=trials[challenger]?.choice;lastAt=now;
+    if(known)path=lastChoice=known;
+    else if(settled<SETTLE)settled++;
+    else{path=trialPath2d(trials[challenger]?.frames||0,challenger);path=recordPost2dTrial(challenger,interval)||path}
+   }
+  }
+  if(path==='layers'&&showPostLayers2d(canvas,post,{colour,dpr})){
+   // Bloom: the bright parts of a quarter-size copy, blurred on the graphics card, added to the canvas itself —
+   // the grade of the page then applies to the picture and its glow together, as on the other paths.
+   if(glowing){
+    const gw=Math.max(8,Math.ceil(W/4)),gh=Math.max(8,Math.ceil(H/4)),small=layer('glowIn',gw,gh),g=small.getContext('2d');
+    g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.imageSmoothingEnabled=true;g.clearRect(0,0,gw,gh);g.drawImage(canvas,0,0,gw,gh);
+    const soft=gpu.glow(small,post,{dpr});
+    if(soft){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(1,post.bloomIntensity*.5);ctx.imageSmoothingEnabled=true;ctx.drawImage(soft,0,0,W,H);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}
+   }
+   ctx.restore();return true;
+  }
   if(path==='gpu'){const processed=gpu.apply(canvas,post,{colour,dpr});
-   if(processed){ctx.globalCompositeOperation='copy';ctx.drawImage(processed,0,0);if(measuring)recordPost2dTrial('gpu',performance.now()-started);ctx.restore();return true}}
+   if(processed){ctx.globalCompositeOperation='copy';ctx.drawImage(processed,0,0);ctx.restore();return true}}
   // Chromatic Aberration: red and blue slide apart from the centre (as in 3D, 3 % at most).
   if(post.chromaticAberration>0){
    const source=copy(),channel=layer('channel',W,H),g=channel.getContext('2d'),shift=post.chromaticAberration*.03;
@@ -204,7 +282,6 @@ export function drawAtmosphere2d(ctx,canvas,w,h,frame){
    if(!grainTile){grainTile=document.createElement('canvas');grainTile.width=grainTile.height=128;const g=grainTile.getContext('2d'),image=g.createImageData(128,128);for(let i=0;i<image.data.length;i+=4){image.data[i]=image.data[i+1]=image.data[i+2]=Math.random()*255;image.data[i+3]=255}g.putImageData(image,0,0)}
    ctx.globalCompositeOperation='overlay';ctx.globalAlpha=Math.min(1,post.grain*.4);ctx.translate(-Math.floor(Math.random()*128),-Math.floor(Math.random()*128));ctx.fillStyle=ctx.createPattern(grainTile,'repeat');ctx.fillRect(0,0,W+128,H+128);
   }
-  if(measuring&&path==='canvas')recordPost2dTrial('canvas',performance.now()-started);
  }
  ctx.restore();return true;
 }

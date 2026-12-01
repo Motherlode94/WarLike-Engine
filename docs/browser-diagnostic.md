@@ -15,20 +15,12 @@ site : elle charge des modules du moteur et les exerce.
 | Canvas 2D | Présence des filtres du canvas ; scène sans composant inchangée ; saturation, filtre de couleur, exposition, teinte, bloom ; brouillard aux trois modes comparé aux formules ; vignette ; ciel de midi et de nuit, lune, voile de nuit ; nuages et brouillard de la météo. |
 | Jeu | Chaîne de la simulation jusqu'à l'objectif, chronologie de la zone du Battle Royale, règle du saut sur la tête. |
 | Vitesse | Onglet affiché ou non ; images par seconde de la page ; **en rafale, sans affichage** : coût d'une passe d'atmosphère 2D en 1280 × 720, des deux chemins du post-traitement, puis de chaque effet séparément. |
-| Cadence | L'atmosphère de la vitrine 2D (ciel dont l'heure tourne, nuages, brouillard, bloom, étalonnage, vignette) sur un canvas **affiché dans la page**, une image par rafraîchissement de l'écran, **jamais relu** : images par seconde atteintes, temps de script par image, plus long écart. D'abord le moteur (son choix, puis chacun de ses deux chemins), ensuite trois candidats que seule cette page essaie. |
+| Cadence | L'atmosphère de la vitrine 2D (ciel dont l'heure tourne, nuages, brouillard, bloom, étalonnage, vignette) sur un canvas **affiché dans la page**, une image par rafraîchissement de l'écran, **jamais relu** : images par seconde atteintes, temps de script par image, plus long écart. D'abord le moteur laissé à lui-même, comme en jeu (il compare ses chemins sur la cadence réelle puis en garde un), ensuite chacun de ses trois chemins : canvas, carte graphique puis recopie, calques de la page. |
+| Aperçu | Sous le tableau, la même image d'un jeu par le chemin canvas (à gauche) et par les calques de la page (à droite). Une page ne peut pas relire ce que son compositeur affiche : **cette comparaison se fait à l'œil**. |
 
 Les lignes « en rafale » enchaînent des images qui ne sont jamais affichées, puis relisent un pixel :
 elles comparent les effets entre eux, elles ne disent pas la cadence d'un jeu. C'est la partie
-« Cadence » qui la dit. Ses trois candidats ne sont pas dans le moteur ; ils servent à choisir la
-suite avec des chiffres :
-
-- **carte graphique affichée directement** : la passe WebGL du post-traitement est montrée sous le
-  canvas, qui est vidé et ne garde que l'interface du jeu ; plus de recopie vers le canvas ;
-- **compositeur de la page (CSS)** : contraste et saturation par un filtre CSS sur le canvas,
-  vignette par un calque fondu ; rien n'est transféré, mais pas de bloom, et l'interface dessinée
-  dans le canvas est étalonnée avec le reste ;
-- **canvas sans carte graphique** : le même chemin canvas sur un canvas déclaré « lu souvent », que
-  le navigateur garde en mémoire centrale.
+« Cadence » qui la dit.
 
 Chaque ligne donne les valeurs lues et les valeurs attendues. Les lignes « info » décrivent la
 machine et ne comptent pas dans le verdict.
@@ -44,7 +36,9 @@ machine et ne comptent pas dans le verdict.
 ## Vérifié
 
 `npm run test:diagnostic:browser` (Chrome, rendu logiciel) : les 21 vérifications sont bonnes,
-rien n'est écrit dans le stockage, aucune requête ne sort du site. `tests/diagnostic-page.test.mjs`
+la cadence est mesurée pour le moteur et ses trois chemins, les deux aperçus sont la même image
+(comparés sur capture : écart moyen 1,3 niveau, 5 au plus), rien n'est écrit dans le stockage,
+aucune requête ne sort du site. `tests/diagnostic-page.test.mjs`
 garde la page inoffensive et hors des jeux exportés. 
 ## Rapports reçus (1er décembre 2026, même machine Windows, 12 cœurs)
 
@@ -84,6 +78,38 @@ dans Chrome, Edge et Firefox sur cette carte. Dans Chrome et Edge les deux chemi
 l'atmosphère complète coûte 2 à 3 ms : rien à corriger. Dans Firefox les deux chemins sont lents
 en rafale, mais ce rapport a été pris onglet masqué et la mesure en rafale n'est pas la situation
 d'un jeu (sur la machine de test, la même atmosphère donne 9 ms en rafale et 20 ms de script par
-image en cadence réelle). **La cadence réelle dans Firefox, et le candidat qui l'améliore, restent
-à lire dans un rapport pris avec la partie « Cadence », onglet affiché.** L'affichage du
-post-traitement n'est pas réécrit avant ce rapport.
+image en cadence réelle). La cadence réelle a été mesurée ensuite.
+
+### Cadence réelle (même jour, même machine, onglet affiché, 1280 × 720)
+
+Images par seconde, et millisecondes de script par image entre parenthèses. Les trois dernières
+colonnes étaient des candidats que la page essayait alors ; ils n'y sont plus.
+
+| Navigateur | Scène seule | Comme en jeu | Canvas | Carte graphique puis recopie | WebGL affiché sans recopie | CSS sans bloom | Canvas sans carte graphique |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Chrome 158 | 60 | 60 (0,9) | 60 (0,9) | 60 (2,2) | 60 (2,3) | 59 (0,5) | 60 (0,8) |
+| Edge 158 | 60 | 60 (0,9) | 60 (0,7) | 60 (2,1) | 60 (1,9) | 60 (0,3) | 60 (0,6) |
+| Firefox 149 | 60 | 30 (28,9) | 22 (44,9) | 31 (31,3) | 37 (26,2) | 59 (13,8) | 26 (38,1) |
+
+Lecture.
+
+- Chrome et Edge tiennent la cadence de l'écran sur tous les chemins : rien à corriger, le chemin
+  canvas y reste.
+- Firefox est à 30 images par seconde en jeu, et le moteur y choisissait mal : il gardait le canvas
+  (22) alors que la carte graphique faisait 31. Il chronométrait le script, qui ne voit pas ce que
+  Firefox paie après le dessin.
+- Dans Firefox, le ciel et le brouillard coûtent à eux seuls 13,8 ms par image (colonne CSS : tout
+  le post-traitement y est fait par la page, il ne reste qu'eux dans le script).
+- Seul le candidat « page » tient la cadence dans Firefox ; afficher la passe WebGL sans la
+  recopier plafonne à 37 (envoyer le canvas à WebGL y coûte une douzaine de millisecondes).
+
+Décision, faite dans le moteur (docs/scene-atmosphere.md, « Coût en 2D ») : ciel et brouillard
+redessinés avec les seules opérations que Firefox garde sur la carte graphique ; troisième chemin
+de post-traitement par les calques de la page ; choix du chemin sur la cadence réelle, en jeu.
+**Ces trois changements n'ont pas encore été mesurés dans Firefox** : la ligne « comme en jeu » et
+la ligne « calques de la page » d'un nouveau rapport le diront, et les deux aperçus sous le tableau
+montreront si l'image des calques y est la bonne.
+
+Sur la machine de test (Chrome, rendu logiciel, sans carte graphique) : canvas 28 images par
+seconde, calques 24 (le halo du bloom passe par WebGL, lent sans carte), carte graphique puis
+recopie 13 ; le moteur garde le canvas.

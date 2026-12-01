@@ -349,13 +349,16 @@ try{
   // The game: the Sky starts at its hour and its cycle runs, rain falls, Stop gives everything back.
   await put(page,{sky:{hour:23.5,cycle:true,dayMinutes:.4},weather:{type:'rain',intensity:1,transition:.2},volume:{vignette:true,vignetteIntensity:.6}});
   const authored=await page.evaluate(async()=>JSON.stringify((await import('/js/core/state.js')).state.entities));
+  // The pixels of the game canvas are read below: the canvas path is asked for (in a game the engine may hand the
+  // post-processing to the layers of the page, and the canvas then holds the picture before it — scripts/test-post-layers-browser.mjs).
+  await page.evaluate(async()=>{(await import('/js/core/atmosphere-2d.js')).usePost2dPath('canvas')});
   await page.locator('#play').click();await until(page,async()=>{const g=(await import('/js/core/logic-sequences.js')).sequenceRuntime.globals;return g.weather_rain===1&&g.sky_hour>.2&&g.sky_hour<12});
   const game=await page.evaluate(async()=>{const c=document.getElementById('weatherOverlay'),{lighting}=await import('/js/core/lighting.js'),g=(await import('/js/core/logic-sequences.js')).sequenceRuntime.globals;return {shown:!c.hidden,rain:Number(c.dataset.rain),hour:lighting.hour,period:g.sky_period}});
   assert.ok(game.shown&&game.rain>150,'rain over the 2D game: '+JSON.stringify(game));assert.ok(game.hour>.2&&game.hour<12&&game.period==='nuit','the clock of the Sky runs past midnight in the game: '+JSON.stringify(game));
   s=await snap(page,{points:{...points,top:[420,12],corner:[base.w-12,base.h-12]}});await shot(page,'14-game-night-rain');let nightGround=[138,143,152];for(const veil of (await plan(1)).veils)nightGround=mix(nightGround,veil.color.map(v=>v*255),veil.alpha);assert.ok(light(nightGround)<50,'night and clouds darken the ground: '+nightGround);
   assert.ok(light(s.points.top)<25,'the game shows the night sky (overcast: no moon, no stars): '+s.points.top);near(s.points.ground,nightGround,5,'the ground at night under the clouds, in the game');near(s.points.corner,nightGround.map(v=>v*.4),5,'the vignette in the game (intensity 0.6 at the corner)');
   await page.locator('#play').click();await until(page,async()=>!(await import('/js/core/state.js')).state.playing);await page.waitForTimeout(500);
-  assert.equal(await page.evaluate(async()=>JSON.stringify((await import('/js/core/state.js')).state.entities)),authored,'Stop restores the scene');assert.equal(await page.evaluate(async()=>(await import('/js/core/lighting.js')).lighting.hour),23.5,'Stop gives the scene its hour back');
+  assert.equal(await page.evaluate(async()=>JSON.stringify((await import('/js/core/state.js')).state.entities)),authored,'Stop restores the scene');assert.equal(await page.evaluate(async()=>(await import('/js/core/lighting.js')).lighting.hour),23.5,'Stop gives the scene its hour back');await page.evaluate(async()=>{(await import('/js/core/atmosphere-2d.js')).usePost2dPath('auto')});
   checks.push('2D game: hour of the Sky, cycle, rain, vignette, Stop');
   // Without a Sky, a 2D game never moves the clock (as before).
   await put(page,{});await page.evaluate(async()=>{const {lighting}=await import('/js/core/lighting.js');Object.assign(lighting,{hour:9,dayNight:true,speed:3600})});await page.locator('#play').click();await page.waitForTimeout(1500);

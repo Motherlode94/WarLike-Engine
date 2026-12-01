@@ -113,6 +113,14 @@ export function createScriptApi(entity,ctx,clock,component){
   throw Error('Propriété non modifiable : '+name);
  };
  const call=(name,args)=>{
+  if(name==='UI.SetText'||name==='UI.SetInteractable'){
+   if(args.length!==2||!Number.isSafeInteger(args[0]))throw Error('ID UI et valeur requis.');
+   const target=ctx.entities.find(o=>o.id===args[0]),ui=target?.uiElement;
+   if(!ui)throw Error('UI Element absent.');
+   if(name==='UI.SetText'){if(typeof args[1]!=='string'||args[1].length>4096)throw Error('Texte invalide.');ui.text=args[1];}
+   else{warScriptValue('bool',args[1]);ui.interactable=args[1];}
+   return null;
+  }
   if(name.startsWith('AI.'))return callAi(entity,{...ctx,playing:ctx.canCombat?ctx.canCombat():ctx.playing!==false},name.slice(3),args);
   if(name.startsWith('Combat.'))return callCombatScript(entity,{...ctx,playing:ctx.canCombat?ctx.canCombat():ctx.playing!==false},name.slice(7),args);
   if(name.startsWith('Animator.')){const method=name.slice(9);if(!entity.animatorGraph)throw Error('Composant Animator absent.');if(method==='Play'){if(args.length<1||args.length>2||typeof args[0]!=='string'||args.length===2&&!Number.isFinite(args[1]))throw Error('Animator.Play attend un état et une durée facultative.');if(!playAnimatorState(entity,args[0],args[1]))throw Error('État Animator absent : '+args[0]);return null;}if(method==='CrossFade'){if(args.length<1||args.length>3||typeof args[0]!=='string'||args.slice(1).some(v=>!Number.isFinite(v)))throw Error('Animator.CrossFade attend un état, une durée et un décalage facultatifs.');if(!crossFadeAnimator(entity,args[0],args[1]??.25,args[2]??0))throw Error('État Animator absent : '+args[0]);return null;}

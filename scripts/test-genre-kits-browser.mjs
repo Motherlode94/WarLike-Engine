@@ -99,6 +99,41 @@ try{
   await stop(page,tuned,'royale');checks.push('Stop restores the scene');
   report.royale=checks;console.log('battle royale ·',checks.length,'checks');await context.close();void authored;
  }
+ if(part('simulation')){
+  const checks=[];
+  for(const mode of ['2d','3d']){
+   const {context,page,made,authored}=await open(mode,'sim-kit');assert.ok(made>=8,mode+': kit created: '+made);await shot(page,'simulation-'+mode+'-editor');
+   await play(page);
+   const hud=()=>page.evaluate(async()=>{const {state}=await import('/js/core/state.js'),sim=await import('/js/core/simulation-factory.js'),{sequenceRuntime}=await import('/js/core/logic-sequences.js'),{gameSession}=await import('/js/core/game-session.js');return {...sim.simulationHud(state.entities),globals:{...sequenceRuntime.globals},phase:gameSession.phase}});
+   let h=await hud();const ids=Object.fromEntries(h.machines.map(m=>[m.name,m.id])),row=name=>page.locator('#simPanel [data-machine="'+ids[name]+'"]');
+assert.equal(h.money,60);assert.deepEqual(h.machines.map(m=>m.name),['Mine','Fonderie','Atelier d’outils']);assert.equal(await page.locator('#simPanel [data-machine]').count(),3,mode+': the panel lists the machines');assert.equal((await strip(page)).Argent,'60');
+   // The chain runs by itself: ore, then ingots, then a tool, then a sale.
+   await until(page,async()=>(await import('/js/core/logic-sequences.js')).sequenceRuntime.globals.sim_money>=100,null,{timeout:90000});h=await hud();await shot(page,'simulation-'+mode+'-running');
+   assert.ok(h.machines.every(m=>m.wear>0),mode+': every machine has worked');assert.equal((await strip(page)).Argent,String(h.money));checks.push(mode+': the chain produces and sells by itself (first tool sold)');
+   // Stop the mine with the real button: it turns grey and makes nothing; start it again.
+   await row('Mine').getByRole('button',{name:'Arrêter'}).click();await until(page,()=>document.querySelector('#simPanel [data-machine]').dataset.status==='arrêt');
+   const frozen=(await hud()).machines[0];await page.waitForTimeout(1500);h=await hud();assert.equal(h.machines[0].status,'arrêt');assert.equal(h.machines[0].wear,frozen.wear,mode+': a stopped machine does not work');
+   assert.equal(await page.evaluate(async()=>(await import('/js/core/state.js')).state.entities.find(o=>o.name==='Mine').color),'#6b7280',mode+': and shows it on the scene');
+   await row('Mine').getByRole('button',{name:'Mettre en marche'}).click();await until(page,()=>document.querySelector('#simPanel [data-machine]').dataset.status!=='arrêt');checks.push(mode+': Stop and Start with the buttons of the panel');
+   // Upgrade: 40 of money, level 2.
+   await until(page,async()=>(await import('/js/core/logic-sequences.js')).sequenceRuntime.globals.sim_money>=40,null,{timeout:60000});
+   // No sale may happen during the purchase (a sale brings exactly the price of the upgrade): the tool shop pauses and its shelf is emptied.
+   const rich=await page.evaluate(async()=>{const {state}=await import('/js/core/state.js'),sim=await import('/js/core/simulation-factory.js');const stock=sim.simulationSession().stock;stock.set('outil',0);state.entities.find(o=>o.name==='Atelier d’outils')._sim.running=false;return stock.get('argent')});
+   await row('Mine').getByRole('button',{name:/^Améliorer/}).click();await until(page,async()=>{const {state}=await import('/js/core/state.js'),sim=await import('/js/core/simulation-factory.js');return sim.simulationHud(state.entities).machines[0].level===2});
+   h=await hud();assert.equal(h.money,rich-40,mode+': the upgrade is paid 40');await page.evaluate(async()=>{(await import('/js/core/state.js')).state.entities.find(o=>o.name==='Atelier d’outils')._sim.running=true});/* the next level costs 80 */ await row('Mine').getByText('Améliorer (80)',{exact:true}).waitFor({timeout:5000});checks.push(mode+': upgrade bought with the button');
+   // A breakdown (the wear is set to its limit), repaired with the button.
+   await page.evaluate(async()=>{const {state}=await import('/js/core/state.js');state.entities.find(o=>o.name==='Fonderie')._sim.wear=100});
+   await until(page,()=>document.querySelectorAll('#simPanel [data-machine]')[1].dataset.status==='panne');assert.ok('En panne' in (await strip(page)),mode+': the strip counts the breakdown');
+   await until(page,async()=>(await import('/js/core/logic-sequences.js')).sequenceRuntime.globals.sim_money>=15,null,{timeout:60000});await row('Fonderie').getByRole('button',{name:/^Réparer/}).click();
+   await until(page,()=>document.querySelectorAll('#simPanel [data-machine]')[1].dataset.status!=='panne');assert.equal((await hud()).machines[1].wear,0);checks.push(mode+': breakdown shown, repaired with the button');
+   // The goal: the till is filled up to one sale short of it; the next sale wins the game.
+   await page.evaluate(async()=>{const sim=await import('/js/core/simulation-factory.js');const stock=sim.simulationSession().stock;stock.set('argent',365);stock.set('outil',Math.max(1,stock.get('outil')||0))});
+   await until(page,async()=>(await import('/js/core/game-session.js')).gameSession.phase==='won',null,{timeout:30000});assert.equal((await globals(page)).sim_goal,1);await shot(page,'simulation-'+mode+'-won');checks.push(mode+': the goal is reached by a sale, the game is won');
+   await stop(page,authored,'simulation '+mode);assert.equal(await page.evaluate(()=>document.getElementById('simPanel').hidden),true);checks.push(mode+': Stop restores the scene (colours included)');
+   await context.close();
+  }
+  report.simulation=checks;console.log('simulation ·',checks.length,'checks');
+ }
  assert.deepEqual(errors,[],'no error in the page');
  console.log(JSON.stringify({result:'PASS',report}));
 }catch(error){console.error(JSON.stringify({result:'FAIL',error:String(error?.stack||error).slice(0,1600),errors,report}));process.exitCode=1}

@@ -333,6 +333,7 @@ function menuSpec(){
    sub('Vitrines jouables',[createItem('Vitrine 3D · Vallée (ciel, météo, brume, camp, personnage)','showcase-3d','3d'),createItem('Vitrine 2D · Plateforme (héros, pièces, pluie, lanternes)','showcase-2d','2d')]),
    sub('Action-Plateforme',[createItem('Kit de départ Action-Plateforme (jouable)','platformer-kit','2d'),sep,createItem('Ennemi qui marche','platformer-enemy','2d'),createItem('Ennemi qui vole','platformer-flyer','2d'),createItem('Piège','platformer-hazard','2d')]),
    sub('Battle Royale',[createItem('Kit de départ Battle Royale (jouable)','royale-kit','3d'),sep,createItem('Zone du match','royale-zone','3d'),createItem('Combattant (seul contre tous)','royale-bot','3d'),createItem('Balise de zone','royale-post','3d')]),
+   sub('Simulation',[createItem('Kit de départ Simulation (jouable)','sim-kit'),sep,createItem('Machine','sim-machine'),createItem('Entrepôt','sim-stock'),createItem('Comptoir de vente','sim-market')]),
    sub('RTS',[
     createItem('Kit de départ RTS (jouable)','rts-kit'),sep,
     createItem('Quartier général','rts-hq'),createItem('Caserne (production)','rts-barracks'),createItem('Dépôt','rts-depot'),createItem('Gisement de ressource','rts-resource'),

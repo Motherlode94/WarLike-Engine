@@ -38,6 +38,7 @@ const overrides={
  vehicleController:['Vehicles','Controllers'],groundVehiclePhysics:['Vehicles','Physics'],aircraftPhysics:['Vehicles','Aircraft'],aircraftSystems:['Vehicles','Aircraft'],aircraftLandingGear:['Vehicles','Aircraft'],'data-VehicleController':['Vehicles','Controllers'],
  controller2d:['Movement','Player'],controller3d:['Movement','Player'],
  animalController:['Gameplay','Animals'],
+ simStock:['Gameplay','Simulation'],simMachine:['Gameplay','Simulation'],simMarket:['Gameplay','Simulation'],
  battleRoyaleZone:['Gameplay','Battle Royale'],battleRoyaleCombatant:['Gameplay','Battle Royale'],
  platformerEnemy:['Gameplay','Plateforme'],platformerHazard:['Gameplay','Plateforme'],platformerAttack:['Gameplay','Plateforme'],platformerLives:['Gameplay','Plateforme'],
  fpsWeapon:['Gameplay','FPS'],fpsLoadout:['Gameplay','FPS'],fpsGrenades:['Gameplay','FPS'],fpsPickup:['Gameplay','FPS'],fpsWaveSpawner:['Gameplay','FPS'],

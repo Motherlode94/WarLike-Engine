@@ -20,6 +20,7 @@ import {defaultVolume} from './volume.js';
 import {showcaseValley3d,showcasePlatformer2d,actionPlatformerKit2d} from './showcase-kits.js';
 import {defaultPlatformerEnemy,defaultPlatformerHazard} from './platformer-action.js';
 import {defaultBattleRoyaleZone,defaultBattleRoyaleCombatant} from './battle-royale.js';
+import {defaultSimStock,defaultSimMachine,defaultSimMarket} from './simulation-factory.js';
 import {getAsset} from '../assets/catalog.js';
 import {defaultSky,defaultWeather} from './atmosphere.js';import {lighting} from './lighting.js';
 import {defaultFpsWeapon,defaultFpsLoadout,defaultFpsGrenades,defaultFpsPickup,defaultFpsWaveSpawner} from './fps-extension.js';
@@ -40,6 +41,7 @@ export const sceneCreateItems=[
  {group:'Vitrines jouables · tout le moteur en une scène',items:[['showcase-3d','Vitrine 3D · Vallée (ciel jour / nuit, météo, brume, camp, personnage)'],['showcase-2d','Vitrine 2D · Plateforme (héros, pièces, pluie, lanternes)']]},
  {group:'Action-Plateforme · extension (2D)',items:[['platformer-kit','Kit de départ Action-Plateforme (héros, ennemis, pièges, vies, pièces)'],['platformer-enemy','Ennemi qui marche'],['platformer-flyer','Ennemi qui vole'],['platformer-hazard','Piège (cactus)']]},
  {group:'Battle Royale · extension (3D)',items:[['royale-kit','Kit de départ Battle Royale (zone qui rétrécit, 7 adversaires, butin)'],['royale-zone','Zone du match'],['royale-bot','Combattant (seul contre tous)'],['royale-post','Balise de zone']]},
+ {group:'Simulation · extension',items:[['sim-kit','Kit de départ Simulation (mine, fonderie, atelier, vente, objectif)'],['sim-machine','Machine'],['sim-stock','Entrepôt'],['sim-market','Comptoir de vente']]},
  {group:'RTS · extension',items:[['rts-kit','Kit de départ RTS (bases, ouvriers, production, adversaire)'],['rts-hq','Quartier général'],['rts-barracks','Caserne (production)'],['rts-depot','Dépôt'],['rts-resource','Gisement de ressource'],['rts-worker','Ouvrier (récolte et construit)'],['rts-soldier','Soldat (unité tactique)'],['rts-commander','Commandant adverse'],['rts-minimap','Minicarte'],['rts-camera','Caméra de commandement'],['rts-model-barracks','Modèle constructible · Caserne'],['rts-model-depot','Modèle constructible · Dépôt'],['rts-tech','Technologie']]},
  {group:'FPS · extension (3D)',items:[['fps-kit','Kit de départ FPS (arène, joueur armé, vagues d’ennemis, ramassages)'],['fps-player','Joueur FPS (vue première personne, arme, arsenal)'],['fps-enemy','Ennemi · assaillant (corps à corps)'],['fps-shooter','Ennemi · tireur (à distance)'],['fps-waves','Vagues d’ennemis'],['fps-pickup-ammo','Ramassage · munitions'],['fps-pickup-health','Ramassage · soin'],['fps-pickup-weapon','Ramassage · arme'],['fps-pickup-grenade','Ramassage · grenades']]},
  {group:'Outils',items:[['blueprint','Ouvrir WarNode / Blueprint']]}
@@ -243,6 +245,41 @@ export function createShowcase(kind){
  const doc=globalThis.document;if(three&&doc?.getElementById)for(const wait of [50,600])globalThis.setTimeout?.(()=>doc.getElementById('view3dFocus')?.click(),wait);
  return built.entities;
 }
+// Simulation extension: a workshop, in 2D and in 3D.
+export const simCreateKinds=Object.freeze(['sim-kit','sim-machine','sim-stock','sim-market']);
+const simObject=(id,name,x,y,color,extra={})=>{
+ if(workspace.mode==='3d'){const o=prefab3d('primitive-cube',id,x,y)||{id,type:'object',x,y};return Object.assign(o,{name,w:128,h:110,depth3d:128,elevation3d:0,color,colorCustomized:true,collision3d:true,solid3d:true,...extra})}
+ return {id,name,type:'object',x,y,w:150,h:110,depth3d:110,elevation3d:0,color,visible:true,collision3d:false,solid2d:false,hideLabelInPlay:false,...extra};
+};
+export function createSimObject(kind){
+ if(state.playing||!['sim-machine','sim-stock','sim-market'].includes(kind))return false;
+ const id=state.nextId++,o=kind==='sim-stock'?simObject(id,'Entrepôt '+id,0,0,'#8a6f4a',{simStock:defaultSimStock()}):kind==='sim-market'?simObject(id,'Comptoir de vente '+id,0,0,'#c59b3a',{simMarket:defaultSimMarket()}):simObject(id,'Machine '+id,0,0,'#4f9d73',{simMachine:defaultSimMachine()});
+ placeAtCreationPivot(o);state.entities.push(o);state.selected=[o.id];record('Créer '+o.name);notify();return true;
+}
+export function createSimKit(){
+ if(state.playing)return false;
+ const made=[],origin={x:0,y:0},three=workspace.mode==='3d';placeAtCreationPivot(origin);
+ const push=o=>{state.entities.push(o);made.push(o);return o},at=(dx,dy)=>[origin.x+dx-(three?64:60),origin.y+dy-(three?64:45)];
+ // The whole workshop fits in the view of a 2D game, under the panel of the machines.
+ const station=(name,dx,dy,color,extra)=>{const o=push(simObject(state.nextId++,name,...at(dx,dy),color,three?extra:{...extra,w:120,h:90}));
+  // Its name, readable in the game.
+  const label={id:state.nextId++,name:'Étiquette · '+name,type:'object',x:o.x+(o.w-32)/2,y:three?o.y+(o.depth3d-32)/2:o.y-46,w:32,h:32,depth3d:32,elevation3d:three?2.3:0,color:'#e6eef8',visible:true,collision3d:false,solid3d:false,solid2d:false,hideLabelInPlay:true,textMesh:{...defaultTextMesh(),text:name,characterSize:three?26:15}};
+  if(!three)label.spriteRenderer2d={enabled:true,sortingOrder:5,opacity:0};push(label);return o};
+ if(three){const floor=prefab3d('primitive-cube',state.nextId++,origin.x-560,origin.y-420);if(floor)push(Object.assign(floor,{name:'Sol de l’atelier',w:1120,h:16,depth3d:840,elevation3d:-.25,color:'#59626e',colorCustomized:true,collision3d:true,solid3d:true}))}
+ else push({id:state.nextId++,name:'Sol de l’atelier',type:'object',x:origin.x-330,y:origin.y-150,w:660,h:400,color:'#2b333d',visible:true,collision3d:false,solid2d:false,hideLabelInPlay:true,spriteRenderer2d:{enabled:true,sortingOrder:-10,opacity:1}});
+ const row=three?0:130,gap=three?250:150;
+ // Belts between the stations (scenery).
+ for(const k of [-1,0,1]){const o=three?prefab3d('primitive-cube',state.nextId++,origin.x+k*gap-60,origin.y+row-16):{id:state.nextId++,type:'object',x:origin.x+k*gap-40,y:origin.y+row-8};push(Object.assign(o,{name:'Tapis roulant',w:three?120:80,h:three?12:16,depth3d:32,elevation3d:.1,color:'#1f262e',colorCustomized:true,visible:true,collision3d:false,solid3d:false,solid2d:false,hideLabelInPlay:true}))}
+ station('Entrepôt',three?0:-225,three?-280:-60,'#8a6f4a',{simStock:defaultSimStock()});
+ station('Mine',-1.5*gap,row,'#7a7f8c',{simMachine:{...defaultSimMachine(),output:'minerai',cycleTime:3}});
+ station('Fonderie',-.5*gap,row,'#c0623a',{simMachine:{...defaultSimMachine(),input:'minerai',inputAmount:2,output:'lingot',cycleTime:4}});
+ station('Atelier d’outils',.5*gap,row,'#4f9d73',{simMachine:{...defaultSimMachine(),input:'lingot',inputAmount:2,output:'outil',cycleTime:5}});
+ station('Comptoir de vente',1.5*gap,row,'#c59b3a',{simMarket:defaultSimMarket()});
+ state.selected=made.map(o=>o.id);record('Créer le kit de départ Simulation');notify();
+ editorLog('Kit Simulation : mine → fonderie → atelier d’outils → vente. Appuie sur Tester ; le panneau à droite arrête, répare et améliore les machines. Objectif : 400 d’argent.');
+ const doc=globalThis.document;if(three&&doc?.getElementById)for(const wait of [50,600])globalThis.setTimeout?.(()=>doc.getElementById('view3dFocus')?.click(),wait);
+ return made;
+}
 // Battle royale extension: 3D only. The kit rides on the FPS extension (player, weapons, loot).
 export const royaleCreateKinds=Object.freeze(['royale-kit','royale-zone','royale-bot','royale-post']);
 const royaleZoneObject=(id,x,y)=>({id,name:'Zone du match '+id,type:'object',x,y,w:64,h:64,depth3d:64,elevation3d:0,visible:false,collision3d:false,solid3d:false,color:'#7a5cff',battleRoyaleZone:defaultBattleRoyaleZone()});
@@ -297,6 +334,7 @@ export function createSceneItem(kind,{openBlueprint=()=>{}}={}){
  if(kind==='blueprint'){openBlueprint();return true;}
  if(state.playing)return false;
  if(showcaseCreateKinds.includes(kind))return createShowcase(kind);
+ if(simCreateKinds.includes(kind))return kind==='sim-kit'?createSimKit():createSimObject(kind);
  if(royaleCreateKinds.includes(kind)){if(workspace.mode!=='3d')return false;return kind==='royale-kit'?createBattleRoyaleKit():createRoyaleObject(kind)}
  if(platformerCreateKinds.includes(kind)){if(workspace.mode!=='2d')return false;if(kind==='platformer-kit')return createPlatformerKit()}
  // FPS extension: 3D only.

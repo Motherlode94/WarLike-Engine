@@ -5,6 +5,7 @@
 //  · Timeline camera shots (Cinemachine Track) — `_timelineShot` overrides the live camera
 // Authoring data is plain JSON on the entity. Runtime state lives in WeakMaps or
 // underscore fields that Play/Stop restores, so saved projects are unchanged.
+import {parseShakeTrack,shakeAt,parseSubtitleTrack,subtitleAt} from './director-tracks.js';
 const n=(value,fallback=0)=>Number.isFinite(Number(value))?Number(value):fallback;
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,n(value,min)));
 const DEG=180/Math.PI;
@@ -111,8 +112,8 @@ export function splineTravelTime(config,total=splinePathLength(config)){
 
 let runtime=new WeakMap();
 const stateFor=o=>{let s=runtime.get(o);if(!s){s={};runtime.set(o,s)}return s};
-export const cinematic={active:false,letterbox:false,lockInput:false,skippable:false,directorId:0,title:'',fade:0};
-export function resetCinematics(){runtime=new WeakMap();Object.assign(cinematic,{active:false,letterbox:false,lockInput:false,skippable:false,directorId:0,title:'',fade:0})}
+export const cinematic={active:false,letterbox:false,lockInput:false,skippable:false,directorId:0,title:'',fade:0,shake:0,subtitle:'',speaker:''};
+export function resetCinematics(){runtime=new WeakMap();Object.assign(cinematic,{active:false,letterbox:false,lockInput:false,skippable:false,directorId:0,title:'',fade:0,shake:0,subtitle:'',speaker:''})}
 export const splineState=o=>runtime.get(o)||null;
 
 // Distance along the path of the point closest to a position (metres).
@@ -296,8 +297,13 @@ function updateTrigger(o,c,ctx,emit,{playDirector,vehicleOf}){
 // is live while the Director plays (it overrides camera priorities).
 export function parseCameraTrack(text){
  return String(text??'').split(';').slice(0,64).map(part=>{
-  const match=/^\s*(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)\s*:\s*(\d+)\s*$/.exec(part);
-  return match&&Number(match[2])>=Number(match[1])?{start:Number(match[1]),end:Number(match[2]),id:Number(match[3])}:null;
+  // « ~1.5 » after the camera ID: blend into this shot over 1.5 s (0 = hard cut;
+  // nothing = the camera's own « transition » setting, as before).
+  const match=/^\s*(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)\s*:\s*(\d+)\s*(?:~\s*(\d+(?:\.\d+)?)\s*)?$/.exec(part);
+  if(!match||Number(match[2])<Number(match[1]))return null;
+  const clip={start:Number(match[1]),end:Number(match[2]),id:Number(match[3])};
+  if(match[4]!==undefined)clip.blend=Math.min(5,Number(match[4]));
+  return clip;
  }).filter(Boolean);
 }
 
@@ -327,14 +333,16 @@ export function updateCinematics(dt,ctx,{emit=()=>{},directors=[],playDirector,v
   if(o.vehiclePursuit&&o.vehiclePursuit.enabled!==false&&dt>0)updatePursuit(o,o.vehiclePursuit,dt,ctx,signals,emit,vehicleOf);
  }
  // Camera shots and cinematic presentation from the Directors currently playing.
- for(const o of entities)if(o?._timelineShot)o._timelineShot=false;
- Object.assign(cinematic,{active:false,letterbox:false,lockInput:false,skippable:false,directorId:0,title:'',fade:0});
+ for(const o of entities)if(o?._timelineShot){o._timelineShot=false;delete o._timelineBlend}
+ Object.assign(cinematic,{active:false,letterbox:false,lockInput:false,skippable:false,directorId:0,title:'',fade:0,shake:0,subtitle:'',speaker:''});
  for(const {entity,state} of directors){
   const c=entity.playableDirector;if(!c||c.enabled===false||!state?.playing)continue;
   cinematic.fade=Math.max(cinematic.fade,directorFade(c,state.time));
   for(const clip of parseCameraTrack(c.cameras)){
-   if(state.time>=clip.start&&state.time<=clip.end){const camera=entities.find(e=>e.id===clip.id);if(camera?.sceneCamera3d)camera._timelineShot=true}
+   if(state.time>=clip.start&&state.time<=clip.end){const camera=entities.find(e=>e.id===clip.id);if(camera?.sceneCamera3d){camera._timelineShot=true;if(clip.blend!==undefined)camera._timelineBlend=clip.blend;else delete camera._timelineBlend}}
   }
+  cinematic.shake=Math.max(cinematic.shake,shakeAt(parseShakeTrack(c.shake),state.time));
+  const line=subtitleAt(parseSubtitleTrack(c.subtitles),state.time);if(line){cinematic.subtitle=line.text;cinematic.speaker=line.speaker}
   if(c.letterbox||c.lockInput){
    cinematic.active=true;cinematic.directorId=entity.id;cinematic.title=String(entity.name||'');
    cinematic.letterbox||=c.letterbox===true;cinematic.lockInput||=c.lockInput===true;cinematic.skippable||=c.skippable===true;

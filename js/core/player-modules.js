@@ -77,6 +77,7 @@ export const playerModules=[
   "js/core/csharp-frame.js",
   "js/core/csharp-sources.js",
   "js/core/demo-guidance.js",
+  "js/core/director-tracks.js",
   "js/core/dynamic-resolution.js",
   "js/core/editor-clipboard.js",
   "js/core/editor-play-camera.js",

@@ -1,5 +1,6 @@
 import {applySpringJoints3d,resetUnityMisc} from './unity-misc-components.js';
-import {updateCinematics,resetCinematics} from './cinematics.js';
+import {updateCinematics,resetCinematics,parseCameraTrack} from './cinematics.js';
+import {parseKeyTrack,applyDirectorKeys,inspectDirectorTracks} from './director-tracks.js';
 // Unity standard components with a real WarLike runtime (Play Web and export).
 // Constraints · Position / Rotation / Scale / Look At / Aim / Parent
 // Physics     · Constant Force (3D) and Constant Force 2D
@@ -25,7 +26,7 @@ export const aimAxisOptions=Object.freeze([['forward','Avant (Forward)'],['back'
 export const defaultParentConstraint=()=>({enabled:true,sourceId:0,weight:1,maintainOffset:true,offsetX:0,offsetY:0,offsetElevation:0,rotationOffset:0,affectPosition:true,affectRotation:true});
 export const defaultConstantForce=()=>({enabled:true,forceX:0,forceY:0,forceZ:0,relativeForward:0,relativeRight:0,ignoreMass:false});
 export const defaultConstantForce2d=()=>({enabled:true,forceX:0,forceY:0,relativeForward:0,relativeRight:0,ignoreMass:false});
-export const defaultPlayableDirector=()=>({enabled:true,playOnAwake:true,duration:5,speed:1,wrapMode:'hold',signals:'0:timeline:start',activation:'',cameras:'',letterbox:false,lockInput:false,skippable:false,fadeIn:0,fadeOut:0});
+export const defaultPlayableDirector=()=>({enabled:true,playOnAwake:true,duration:5,speed:1,wrapMode:'hold',signals:'0:timeline:start',activation:'',cameras:'',letterbox:false,lockInput:false,skippable:false,fadeIn:0,fadeOut:0,subtitles:'',keys:'',shake:''});
 
 export const standardComponentLabels=Object.freeze({
  positionConstraint:{enabled:'Actif',sourceId:'Source · ID objet (0 = joueur)',weight:'Poids · 0 à 1',maintainOffset:'Conserver le décalage au démarrage',offsetX:'Décalage X',offsetY:'Décalage Y / Z au sol',offsetElevation:'Décalage hauteur · m (3D)',affectX:'Contraindre X',affectY:'Contraindre Y / Z au sol',affectElevation:'Contraindre la hauteur (3D)'},
@@ -36,7 +37,7 @@ export const standardComponentLabels=Object.freeze({
  parentConstraint:{enabled:'Actif',sourceId:'Parent · ID objet (0 = joueur)',weight:'Poids · 0 à 1',maintainOffset:'Conserver le décalage au démarrage',offsetX:'Décalage local X',offsetY:'Décalage local Y / Z au sol',offsetElevation:'Décalage hauteur · m (3D)',rotationOffset:'Décalage de rotation · degrés',affectPosition:'Suivre la position',affectRotation:'Suivre la rotation'},
  constantForce:{enabled:'Actif',forceX:'Force X · N',forceY:'Force Y (vers le haut) · N',forceZ:'Force Z · N',relativeForward:'Force relative avant · N',relativeRight:'Force relative droite · N',ignoreMass:'Accélération (ignorer la masse)'},
  constantForce2d:{enabled:'Actif',forceX:'Force X',forceY:'Force Y (vers le haut)',relativeForward:'Force relative avant',relativeRight:'Force relative droite',ignoreMass:'Accélération (ignorer la masse)'},
- playableDirector:{enabled:'Actif',playOnAwake:'Lecture au démarrage (Play On Awake)',duration:'Durée · s',speed:'Vitesse de lecture',wrapMode:'Fin : hold, loop ou none',signals:'Piste de signaux · « temps:signal ; … »',cameras:'Piste caméra (Cinemachine) · « début-fin:ID caméra ; … »',letterbox:'Cinématique · bandes noires',lockInput:'Cinématique · bloquer les commandes du joueur',skippable:'Cinématique · passable (Espace, manette ou bouton à l’écran)',fadeIn:'Cinématique · fondu d’ouverture depuis le noir · s',fadeOut:'Cinématique · fondu de fermeture au noir · s',activation:'Piste d’activation · « début-fin:ID ; … »'}
+ playableDirector:{enabled:'Actif',playOnAwake:'Lecture au démarrage (Play On Awake)',duration:'Durée · s',speed:'Vitesse de lecture',wrapMode:'Fin : hold, loop ou none',signals:'Piste de signaux · « temps:signal ; … »',cameras:'Piste caméra (Cinemachine) · « début-fin:ID caméra[~fondu en s] ; … »',letterbox:'Cinématique · bandes noires',lockInput:'Cinématique · bloquer les commandes du joueur',skippable:'Cinématique · passable (Espace, manette ou bouton à l’écran)',fadeIn:'Cinématique · fondu d’ouverture depuis le noir · s',fadeOut:'Cinématique · fondu de fermeture au noir · s',activation:'Piste d’activation · « début-fin:ID ; … »',subtitles:'Piste de sous-titres · « début-fin:Qui|Texte ; … »',keys:'Piste de clés · « ID@temps:x=…,y=…,ease=inOut ; … » (fenêtre Timeline)',shake:'Tremblement caméra · « début-fin:amplitude en m ; … »'}
 });
 
 // A new Play session (resetSequences) bumps the generation: rest poses,
@@ -197,7 +198,8 @@ export function inspectPlayableDirector(config){
  const clips=String(config?.activation??'').split(';').filter(part=>part.trim());
  if(clips.length!==parseDirectorActivation(config?.activation).length)errors.push('Piste d’activation : format « début-fin:ID », séparés par « ; ».');
  const shots=String(config?.cameras??'').split(';').filter(part=>part.trim());
- if(shots.length!==parseDirectorActivation(config?.cameras).length)errors.push('Piste caméra : format « début-fin:ID caméra », séparés par « ; ».');
+ if(shots.length!==parseCameraTrack(config?.cameras).length)errors.push('Piste caméra : format « début-fin:ID caméra » ou « début-fin:ID caméra~fondu », séparés par « ; ».');
+ errors.push(...inspectDirectorTracks(config));
  if(!(n(config?.duration)>0))errors.push('Durée strictement positive requise.');
  if(['fadeIn','fadeOut'].some(key=>config?.[key]!=null&&!(n(config[key],-1)>=0&&n(config[key])<=30)))errors.push('Fondus : de 0 à 30 s.');
  return errors;
@@ -210,7 +212,7 @@ export function skipDirector(entity,emit=()=>{}){
  const c=entity?.playableDirector;if(!c)return false;const s=directorState(entity);if(!s.playing)return false;
  const duration=Math.max(.01,n(c.duration,5));
  for(const marker of parseDirectorSignals(c.signals))if(marker.time>(s.fired<0?-1:s.time)&&marker.time<=duration)emit(marker.signal,entity.id);
- s.time=c.wrapMode==='none'?0:duration;s.playing=false;s.finished=true;s.fired=1;emit('director:'+entity.id+':stopped',entity.id);return true;
+ s.time=c.wrapMode==='none'?0:duration;s.playing=false;s.finished=true;s.fired=1;s.poseKeys=true;emit('director:'+entity.id+':stopped',entity.id);return true;
 }
 export function stopDirector(entity){if(!entity?.playableDirector)return false;const s=directorState(entity);Object.assign(s,{time:0,playing:false,started:true,finished:false,fired:-1});return true}
 
@@ -218,6 +220,9 @@ function updateDirector(o,c,dt,ctx,emit){
  const s=directorState(o);
  if(!s.started){s.started=true;s.time=0;s.fired=-1;s.playing=c.playOnAwake!==false}
  const duration=Math.max(.01,n(c.duration,5)),signals=parseDirectorSignals(c.signals);
+ // Keys pose their objects while the Director plays, and once more on its last frame (end or skip):
+ // afterwards the objects are free again (gameplay, physics, scripts).
+ const posing=s.playing||s.poseKeys===true;s.poseKeys=false;
  const fire=(from,to)=>{for(const marker of signals)if(marker.time>from&&marker.time<=to)emit(marker.signal,o.id)};
  if(s.playing){
   const before=s.time,after=before+dt*Math.max(0,n(c.speed,1));
@@ -231,6 +236,7 @@ function updateDirector(o,c,dt,ctx,emit){
   s.fired=1;
  }
  const entities=Array.isArray(ctx?.entities)?ctx.entities:[];
+ if(posing&&c.keys)applyDirectorKeys(entities,parseKeyTrack(c.keys),s.time);
  const clips=parseDirectorActivation(c.activation);
  if(s.playing)s.everPlayed=true;
  if(!s.everPlayed)return;

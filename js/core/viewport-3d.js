@@ -41,6 +41,7 @@ import {lodCulled,billboardRotation} from './unity-misc-components.js';
 import {cinematic} from './cinematics.js';
 import {activeSceneCamera,sceneCameraView,cameraMovementYaw,renderingCameras3d,viewportPixels3d,isFullViewport3d,subtractRect} from './scene-camera-3d.js';
 import {CameraTransition3d} from './camera-transition-3d.js';
+import {shakeCameraPose3d} from './director-tracks.js';
 import {gameIsRunning,gameSession,setGamePhase} from './game-session.js';
 import {updateHorrorAudio} from './horror-audio.js';
 import {tickEngineDiagnostics} from './engine-diagnostics.js';
@@ -1265,6 +1266,8 @@ document.addEventListener('warlike:company-focus',event=>{if(!state.playing||!co
    const selectedCamera=activeSceneCamera(state.entities);
    const desired=sceneCameraView(selectedCamera,state.entities,{yaw:view3d.yaw,pitch:view3d.pitch});
    transitionPose=cameraTransition.update(selectedCamera,desired,dt);
+   // Timeline shake track: a bounded wobble of the eye, skipped when the player asks for reduced motion.
+   if(transitionPose&&cinematic.shake>0&&!(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion:reduce)').matches))transitionPose=shakeCameraPose3d(transitionPose,cinematic.shake,performance.now()/1000);
   }else{cameraTransition.reset();transitionPose=null}
   if(!view3d.enabled){updateGizmos();finishProfile();return}
   const endRenderProfile=profileStart('render3d'),endGpuProfile=gpuProfiler.begin();updateGenreHud(state);updateBattlefieldHud(state);{const fp=state.playing?playableActor(state.entities):null;updateFpsHud(fp,{active:fpsArmed(fp)&&isFps()&&healthOf(fp)>0,globals:sequenceRuntime.globals});}updateGizmos();renderSceneCameraMarkers();

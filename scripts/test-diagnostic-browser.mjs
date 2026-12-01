@@ -14,12 +14,15 @@ try{
  const context=await browser.newContext({viewport:{width:1280,height:900}}),page=await context.newPage(),origin='http://127.0.0.1:'+server.address().port,outside=[];
  page.on('pageerror',error=>errors.push(error.message));page.on('console',message=>{if(message.type()==='error')errors.push(message.text().slice(0,300))});
  await context.route('**/*',route=>{const url=new URL(route.request().url());if(url.origin===origin||['blob:','data:'].includes(url.protocol))return route.continue();outside.push(url.href);return route.abort()});
- await page.goto(origin+'/diagnostic.html',{waitUntil:'load'});await page.waitForFunction(()=>!!globalThis.__diagnostic,null,{timeout:60000});
+ await page.goto(origin+'/diagnostic.html',{waitUntil:'load'});await page.waitForFunction(()=>!!globalThis.__diagnostic,null,{timeout:120000});
  const out=await page.evaluate(()=>({...globalThis.__diagnostic,storage:Object.keys(localStorage).length,report:document.getElementById('report').value,rows:document.querySelectorAll('tbody tr').length}));
  if(process.env.WARLIKE_SHOTS)await page.screenshot({path:path.join(process.env.WARLIKE_SHOTS,'diagnostic.png'),fullPage:true});
  const failed=out.results.filter(r=>r.status==='fail');
  assert.deepEqual(failed,[],'every check of the diagnostic page is good in this browser');
  assert.ok(out.verdict.passed>=18,'the page ran its checks: '+out.verdict.passed);assert.equal(out.rows,out.results.length);assert.ok(out.report.includes('[bon]')&&out.report.includes('Carte graphique · Rendu'));
+ const pace=out.results.filter(r=>r.group==='Cadence');
+ assert.ok(pace.length>=8,'the real pace is measured: the method, the engine and its two paths, three candidates ('+pace.length+')');assert.deepEqual(pace.filter(r=>/erreur|aucune image/.test(r.detail)),[],'and every measurement ran');
+ assert.ok(pace.filter(r=>/images par seconde/.test(r.detail)).length>=7);assert.equal(await page.locator('#diagnostic canvas').count(),0,'the measuring canvases are removed from the page');
  assert.equal(out.storage,0,'the page writes nothing in the storage of the browser');assert.deepEqual(outside,[],'and asks nothing outside the site');assert.deepEqual(errors,[]);
  console.log(out.report);console.log(JSON.stringify({result:'PASS',passed:out.verdict.passed}));
 }catch(error){console.error(JSON.stringify({result:'FAIL',error:String(error?.stack||error).slice(0,1800),errors}));process.exitCode=1}

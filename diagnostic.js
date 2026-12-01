@@ -6,11 +6,13 @@
 //   · the GPU passes that stand alone: sky shader, post-processing stack;
 //   · the 2D atmosphere on a canvas: pixel values against the formulas, canvas filters;
 //   · the game logic of the genre extensions (pure JavaScript);
-//   · speed: images per second, cost of the 2D atmosphere pass.
+//   · speed: images per second, cost of the 2D atmosphere pass in bursts;
+//   · real pace: the 2D atmosphere of the showcase, one image per display frame on a canvas that is shown.
 import {sunAt} from './js/core/lighting.js';
 import {atmosphereFrame,defaultSky,defaultWeather} from './js/core/atmosphere.js';
 import {defaultVolume} from './js/core/volume.js';
 import {atmosphere2dFrame,skyPlan2d,drawDaylight2d,drawSky2d,drawAtmosphere2d,canvasFilters2d,usePost2dGpu,post2dGpuActive,post2dPath,resetPost2dTrial} from './js/core/atmosphere-2d.js';
+import {createPost2dGl} from './js/core/post-2d-gl.js';
 import {createSkyPass3d} from './js/core/sky-pass-3d.js';
 import {createPostStack3d} from './js/core/post-process-3d.js';
 import * as sim from './js/core/simulation-factory.js';
@@ -103,7 +105,7 @@ function canvas2d(){
  const whole=()=>{for(let i=0;i<20;i++){bctx.clearRect(0,0,1280,720);bctx.fillStyle='#8a8f98';bctx.fillRect(0,500,1280,220);const frame=atmosphere2dFrame(heavy,{x:640,y:360,zoom:1,originY:0},19+i*.01);drawDaylight2d(bctx,1280,720,frame);drawSky2d(bctx,big,1280,720,frame);drawAtmosphere2d(bctx,big,1280,720,frame)}bctx.getImageData(0,0,1,1)};
  // As in a game: the engine first times its two post-processing paths (sixteen images), then keeps the faster one.
  usePost2dGpu('auto');resetPost2dTrial();whole();
- const started=performance.now();whole();const each=(performance.now()-started)/20;note('Vitesse','Atmosphère 2D en 1280 × 720','info',round(each,10)+' ms par image'+(each>12?' — lourd pour 60 images par seconde':''));
+ const started=performance.now();whole();const each=(performance.now()-started)/20;note('Vitesse','En rafale, sans affichage · atmosphère 2D en 1280 × 720','info',round(each,10)+' ms par image'+(each>12?' — lourd pour 60 images par seconde':''));
  // The same canvas, one effect at a time: where the time goes in this browser.
  const cost=(label,entities,hourOf=()=>14)=>{try{const t0=performance.now(),runs=12;for(let i=0;i<runs;i++){bctx.setTransform(1,0,0,1,0,0);bctx.globalAlpha=1;bctx.globalCompositeOperation='source-over';bctx.clearRect(0,0,1280,720);bctx.fillStyle='#8a8f98';bctx.fillRect(0,500,1280,220);bctx.fillStyle='#ffffff';bctx.fillRect(600,380,90,120);const hour=hourOf(i),frame=atmosphere2dFrame(entities,{x:640,y:360,zoom:1,originY:0},hour);if(frame){drawDaylight2d(bctx,1280,720,frame);drawSky2d(bctx,big,1280,720,frame);drawAtmosphere2d(bctx,big,1280,720,frame)}}bctx.getImageData(0,0,1,1);return label+' '+round((performance.now()-t0)/runs,10)}catch(error){return label+' erreur'}};
  const vol=values=>[thing({volume:{...defaultVolume(),...values}})];
@@ -112,9 +114,9 @@ function canvas2d(){
  if(onGpu){usePost2dGpu(true);cost('',stack);const gpu=cost('carte graphique',stack);usePost2dGpu(false);cost('',stack);const cpu=cost('canvas',stack);
   // The engine's own choice: both paths timed on the first images, the faster one kept.
   usePost2dGpu('auto');const chosen=post2dPath();
-  note('Vitesse','Pile de post-traitement 2D (ms par image)','info',gpu+' · '+cpu+' · choix du moteur sur cette machine : '+(chosen==='gpu'?'carte graphique':chosen==='canvas'?'canvas':'mesure inachevée'))}
+  note('Vitesse','En rafale, sans affichage · pile de post-traitement 2D (ms par image)','info',gpu+' · '+cpu+' · choix du moteur sur cette machine : '+(chosen==='gpu'?'carte graphique':chosen==='canvas'?'canvas':'mesure inachevée'))}
  else usePost2dGpu('auto');
- note('Vitesse','Détail par effet (ms par image)','info',[cost('scène seule',[]),cost('ciel, horloge qui tourne',[thing({sky:{...defaultSky(),hour:10}})],i=>10+i*.004),cost('ciel et voile de nuit',[thing({sky:{...defaultSky(),hour:0}})],i=>i*.004),cost('brouillard avec hauteur',vol({fog:true,fogDensity:.05,fogHeightFalloff:.4})),cost('exposition seule',vol({colorAdjustments:true,postExposure:-.5})),cost('étalonnage par filtres',vol({colorAdjustments:true,saturation:20,contrast:10})),cost('filtre de couleur',vol({colorAdjustments:true,colorFilter:'#ffd0a0'})),cost('vignette',vol({vignette:true})),cost('bloom',vol({bloom:true})),cost('grain',vol({filmGrain:true})),cost('aberration chromatique',vol({chromaticAberration:true}))].join(' · '));
+ note('Vitesse','En rafale, sans affichage · détail par effet (ms par image)','info',[cost('scène seule',[]),cost('ciel, horloge qui tourne',[thing({sky:{...defaultSky(),hour:10}})],i=>10+i*.004),cost('ciel et voile de nuit',[thing({sky:{...defaultSky(),hour:0}})],i=>i*.004),cost('brouillard avec hauteur',vol({fog:true,fogDensity:.05,fogHeightFalloff:.4})),cost('exposition seule',vol({colorAdjustments:true,postExposure:-.5})),cost('étalonnage par filtres',vol({colorAdjustments:true,saturation:20,contrast:10})),cost('filtre de couleur',vol({colorAdjustments:true,colorFilter:'#ffd0a0'})),cost('vignette',vol({vignette:true})),cost('bloom',vol({bloom:true})),cost('grain',vol({filmGrain:true})),cost('aberration chromatique',vol({chromaticAberration:true}))].join(' · '));
 }
 
 function logic(){
@@ -123,6 +125,60 @@ function logic(){
   sim.resetSimulationFactory();return {ok:won===1&&repairs>=1,detail:'objectif atteint en '+Math.round(t)+' s de jeu, '+repairs+' réparation(s)'}});
  check('Jeu','Battle Royale : la zone attend puis rétrécit',()=>{const c={startRadius:40,endRadius:10,waitTime:10,shrinkTime:5,phases:3},a=royale.zoneAt(c,0).radius,b=royale.zoneAt(c,12.5).radius,d=royale.zoneAt(c,99).radius;return {ok:a===40&&Math.abs(b-35)<1e-6&&d===10,detail:'40 m → '+b+' m → '+d+' m'}});
  check('Jeu','Plateforme : un saut sur la tête, pas un contact de côté',()=>{const enemy={x:100,y:170,w:40,h:30};return {ok:platformer.isStomp({x:105,y:140,w:30,h:40},300,enemy)&&!platformer.isStomp({x:105,y:165,w:30,h:40},300,enemy),detail:'règle du saut respectée'}});
+}
+
+// Real pace. The burst timings above chain images that are never shown, then read one pixel back: that is
+// not what a game does. Here a canvas is shown on the page, one image is drawn per display frame and
+// nothing is read back; the pace reached is counted. First what the engine does (its own choice, then each
+// of its two paths), then three ways that only this page tries, to choose the next one with numbers.
+const pace=(draw,{warm=400,span=1100}={})=>new Promise(resolve=>{
+ let first=0,from=0,last=0,count=0,work=0,worst=0,n=0,done=false;
+ const end=out=>{if(done)return;done=true;clearTimeout(guard);resolve(out)};
+ const guard=setTimeout(()=>end(count?{fps:count/((last-from)/1000),work:work/(count+1),worst}:{error:'aucune image affichée en 8 s'}),8000);
+ const tick=now=>{
+  if(done)return;if(!first)first=now;
+  const started=performance.now();try{draw(n++)}catch(error){end({error:error?.message||String(error)});return}
+  const spent=performance.now()-started;
+  if(now-first>=warm){
+   if(!from)from=now;else{count++;worst=Math.max(worst,now-last)}
+   work+=spent;last=now;
+   if(now-from>=span&&count>0){end({fps:count/((now-from)/1000),work:work/(count+1),worst});return}
+  }
+  requestAnimationFrame(tick)};
+ requestAnimationFrame(tick)});
+// The atmosphere of the 2D showcase: a sky whose hour moves, clouds, a Global Volume (fog, bloom, grade, vignette).
+const showcaseAir=()=>{let id=1;const thing=extra=>({id:id++,name:'t',type:'object',x:-9000,y:-9000,w:64,h:64,visible:false,...extra});
+ return [thing({sky:{...defaultSky(),hour:15.6}}),thing({weather:{...defaultWeather(),type:'cloudy',intensity:.6}}),thing({volume:{...defaultVolume(),bloom:true,bloomThreshold:.9,bloomIntensity:.3,bloomScatter:.5,colorAdjustments:true,contrast:8,saturation:14,vignette:true,vignetteIntensity:.22,vignetteSmoothness:.45,fog:true,fogMode:'exponential',fogColor:'#c3d0de',fogDensity:.022,fogBaseHeight:-7.8,fogHeightFalloff:.7}})]};
+async function cadence(root){
+ const W=1280,H=720,fill='position:absolute;left:0;top:0;width:100%;height:100%',status=root?.querySelector('p');
+ const box=document.createElement('div');box.style.cssText='position:relative;width:100%;aspect-ratio:16/9;isolation:isolate;overflow:hidden;background:#000;margin:10px 0';
+ const make=options=>{const c=document.createElement('canvas');c.width=W;c.height=H;c.style.cssText=fill;return {c,g:c.getContext('2d',options)}};
+ const main=make(),soft=make({willReadFrequently:true}),own=createPost2dGl();soft.c.style.display='none';
+ const veil=document.createElement('div');veil.style.cssText=fill+';mix-blend-mode:multiply;pointer-events:none;display:none;background:radial-gradient(ellipse farthest-corner at center,#fff 38%,#4a4a4a 100%)';
+ // The WebGL canvas sits under the 2D canvas: shown directly, the 2D canvas is cleared and keeps only the interface.
+ if(own){own.canvas.style.cssText=fill;own.canvas.style.display='none';box.append(own.canvas)}
+ box.append(main.c,soft.c,veil);(root||document.body).append(box);
+ const entities=showcaseAir(),view={x:640,y:360,zoom:1,originY:0};
+ const scene=(g,n)=>{g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.clearRect(0,0,W,H);g.fillStyle='#8a8f98';g.fillRect(0,500,W,220);g.fillStyle='#ffffff';g.fillRect(160+(n*5)%900,380,90,120);g.fillStyle='#e02020';g.fillRect(980,440,60,60)};
+ const hud=g=>{g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.fillStyle='#ffffff';g.font='600 22px sans-serif';g.fillText('Vie 100 · Pièces 12',24,40)};
+ const air=(layer,n,post=true)=>{const frame=atmosphere2dFrame(entities,view,15.6+n*.0013);if(!frame)return null;drawDaylight2d(layer.g,W,H,frame);drawSky2d(layer.g,layer.c,W,H,frame);drawAtmosphere2d(layer.g,layer.c,W,H,post?frame:{...frame,post:null});return frame};
+ const whole=layer=>n=>{scene(layer.g,n);air(layer,n);hud(layer.g)};
+ const line=(name,r,extra='')=>note('Cadence',name,'info',r.error?'erreur : '+r.error:Math.round(r.fps)+' images par seconde · '+round(r.work,10)+' ms de script par image · plus long écart '+Math.round(r.worst)+' ms'+extra);
+ const named={gpu:'carte graphique',canvas:'canvas'};let step=0;
+ const run=async(name,draw,{before,after,extra}={})=>{step++;if(status)status.textContent='Mesure de la cadence '+step+' sur 7… garde cet onglet affiché.';try{before?.();const r=await pace(draw);line(name,r,extra?extra():'')}catch(error){note('Cadence',name,'info','erreur : '+(error?.message||error))}finally{try{after?.()}catch{}}};
+ note('Cadence','Méthode','info','un canvas de '+W+' × '+H+' affiché dans la page, une image par rafraîchissement de l’écran, jamais relu : la situation d’un jeu');
+ try{
+  await run('Scène seule (repère : la cadence de l’écran)',n=>{scene(main.g,n);hud(main.g)});
+  await run('Atmosphère de la vitrine 2D, comme en jeu',whole(main),{before:()=>{usePost2dGpu('auto');resetPost2dTrial()},extra:()=>' · chemin retenu par le moteur : '+(named[post2dPath()]||'mesure inachevée')});
+  await run('Même atmosphère, chemin canvas',whole(main),{before:()=>usePost2dGpu(false)});
+  usePost2dGpu(true);
+  if(post2dGpuActive())await run('Même atmosphère, carte graphique puis recopie dans le canvas',whole(main));
+  else{step++;note('Cadence','Même atmosphère, carte graphique puis recopie dans le canvas','info','WebGL absent')}
+  if(own?.alive)await run('Candidat · carte graphique affichée directement, sans recopie',n=>{scene(main.g,n);const frame=air(main,n,false);own.apply(main.c,frame.post,{colour:frame.post.colorFilter.map(v=>Math.min(1,v)),dpr:1});main.g.setTransform(1,0,0,1,0,0);main.g.clearRect(0,0,W,H);hud(main.g)},{before:()=>{own.canvas.style.display=''},after:()=>{own.canvas.style.display='none'}});
+  else{step++;note('Cadence','Candidat · carte graphique affichée directement, sans recopie','info','WebGL absent')}
+  await run('Candidat · étalonnage et vignette par le compositeur de la page (CSS), sans bloom',n=>{scene(main.g,n);air(main,n,false);hud(main.g)},{before:()=>{const post=atmosphere2dFrame(entities,view,15.6).post;main.c.style.filter='contrast('+round(post.contrast,1000)+') saturate('+round(post.saturation,1000)+')';veil.style.display=''},after:()=>{main.c.style.filter='';veil.style.display='none'}});
+  await run('Candidat · canvas sans carte graphique (lecture fréquente déclarée), chemin canvas',whole(soft),{before:()=>{usePost2dGpu(false);soft.c.style.display='';main.c.style.display='none'},after:()=>{soft.c.style.display='none';main.c.style.display=''}});
+ }finally{usePost2dGpu('auto');resetPost2dTrial();box.remove();if(status)status.textContent='Vérification en cours… garde cet onglet affiché.'}
 }
 
 const frames=()=>new Promise(resolve=>{let count=0;const start=performance.now(),tick=now=>{count++;if(now-start<1000&&count<400)requestAnimationFrame(tick);else resolve(count/((now-start)/1000))};requestAnimationFrame(tick)});
@@ -136,13 +192,19 @@ function render(root,verdict){
  root.querySelector('#copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(text)}catch{area.select();try{document.execCommand('copy')}catch{}}root.querySelector('#copied').hidden=false});
 }
 
+// A hidden tab is slowed down on purpose by the browser: the page waits to be shown, then stays honest
+// about it (a tab hidden during the run is said so on the speed lines).
+const shown=root=>document.visibilityState==='visible'?Promise.resolve():new Promise(resolve=>{if(root)root.innerHTML='<p class="verdict fail">Affiche cet onglet : la vérification démarre dès qu’il est au premier plan, et garde-le affiché jusqu’au tableau.</p>';const wake=()=>{if(document.visibilityState==='visible'){document.removeEventListener('visibilitychange',wake);resolve()}};document.addEventListener('visibilitychange',wake)});
 export async function runDiagnostic(root=document.getElementById('diagnostic')){
- results.length=0;
+ results.length=0;await shown(root);if(root)root.innerHTML='<p>Vérification en cours… garde cet onglet affiché.</p>';await new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,150)));
+ let hiddenDuring=false;const watch=()=>{if(document.visibilityState!=='visible')hiddenDuring=true};document.addEventListener('visibilitychange',watch);
  try{environment()}catch(error){note('Navigateur','Lecture','fail',error?.message||error)}
  try{gpu()}catch(error){note('Carte graphique','Passes 3D','fail',error?.message||error)}
  try{canvas2d()}catch(error){note('Canvas 2D','Atmosphère 2D','fail',error?.message||error)}
  try{logic()}catch(error){note('Jeu','Logique des genres','fail',error?.message||error)}
+ try{await cadence(root)}catch(error){note('Cadence','Mesure','info','erreur : '+(error?.message||error))}
  const fps=await frames();note('Vitesse','Affichage','info',document.visibilityState==='visible'?Math.round(fps)+' images par seconde (page au repos)':Math.round(fps)+' images par seconde, mais l’onglet est en arrière-plan : le navigateur le ralentit exprès');
+ document.removeEventListener('visibilitychange',watch);if(hiddenDuring)note('Vitesse','Attention','info','l’onglet a été masqué pendant la mesure : les lignes de vitesse et de cadence sont à refaire, onglet affiché du début à la fin');
  const failed=results.filter(r=>r.status==='fail').length,passed=results.filter(r=>r.status==='ok').length;
  const verdict={failed,passed,text:failed?failed+' écart(s) sur '+(failed+passed)+' vérifications : copie le rapport pour le transmettre.':'Les '+passed+' vérifications sont bonnes dans ce navigateur.'};
  globalThis.__diagnostic={verdict,results:results.map(r=>({...r}))};

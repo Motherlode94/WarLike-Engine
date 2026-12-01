@@ -99,7 +99,7 @@ Sans effet en 2D : « Part du ciel » et « Halo du soleil » du Fog.
   soleil et la lune, qui bougent à chaque image d'une horloge qui tourne, sont dessinés à part.
 - Le bloom est calculé sur une copie au quart de la taille (seize fois moins de pixels filtrés),
   puis étiré sur l'image.
-- Mesures et rapports par navigateur : .
+- Mesures et rapports par navigateur : docs/browser-diagnostic.md.
 
 ## Vérifié
 

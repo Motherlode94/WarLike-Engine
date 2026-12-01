@@ -1,3 +1,4 @@
+import {selectObjectInteraction} from './object-interaction-targeting.js';
 import {activeSelf,setActiveSelf} from './active-hierarchy.js';
 import {callTagsScript} from './object-tags.js';
 import {callAi} from './ai-authoring.js';
@@ -113,6 +114,11 @@ export function createScriptApi(entity,ctx,clock,component){
   throw Error('Propriété non modifiable : '+name);
  };
  const call=(name,args)=>{
+  if(name==='Interaction.Find'||name==='Interaction.Distance'){
+   if(args.length!==1)throw Error('Portée en mètres requise.');
+   const hit=selectObjectInteraction(entity,ctx.entities,{mode:ctx.mode,maxDistance:bounded(args[0],.01,100)});
+   return name==='Interaction.Find'?(hit?.entity.id??0):(hit?.distance??-1);
+  }
   if(name.startsWith('Audio.')){
    if(!Object.hasOwn(entity,'audioEnabled'))throw Error('Audio Source absent.');
    if(name==='Audio.Play'||name==='Audio.Stop'){if(args.length)throw Error('Aucun argument attendu.');entity.audioEnabled=name==='Audio.Play';return null;}

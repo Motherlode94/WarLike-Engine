@@ -1,3 +1,4 @@
+import {selectObjectInteraction} from './object-interaction-targeting.js';
 import {activeSelf,setActiveSelf} from './active-hierarchy.js';
 import {callTagsScript} from './object-tags.js';
 import {callAi} from './ai-authoring.js';
@@ -120,6 +121,11 @@ export function createScriptApi(entity,ctx,clock,component){
    if(name==='UI.SetText'){if(typeof args[1]!=='string'||args[1].length>4096)throw Error('Texte invalide.');ui.text=args[1];}
    else{warScriptValue('bool',args[1]);ui.interactable=args[1];}
    return null;
+  }
+  if(name==='Interaction.Find'||name==='Interaction.Distance'){
+   if(args.length!==1)throw Error('Portée en mètres requise.');
+   const hit=selectObjectInteraction(entity,ctx.entities,{mode:ctx.mode,maxDistance:bounded(args[0],.01,100)});
+   return name==='Interaction.Find'?(hit?.entity.id??0):(hit?.distance??-1);
   }
   if(name.startsWith('Audio.')){
    if(!Object.hasOwn(entity,'audioEnabled'))throw Error('Audio Source absent.');

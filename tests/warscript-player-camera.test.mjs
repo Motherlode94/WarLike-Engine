@@ -12,3 +12,5 @@ test('WarScript controls the native 3D camera lens and object visibility',()=>{c
 
 test('WS.20 native UI properties',()=>{const {entity}=run('2d','Start(){UI.SetText(1,"Ready");UI.SetInteractable(1,false);}',{uiElement:{kind:'button',text:''}});assert.equal(entity.uiElement.text,'Ready');assert.equal(entity.uiElement.interactable,false)});
 test('WS.17 native script API',()=>{const {entity,ctx}=run('2d',"Start(){Audio.SetVolume(.5);Audio.SetSpatial(false);Audio.Play();}",{"audioEnabled":false});assert.equal(entity.audioGain,.5);assert.equal(entity.audioEnabled,true);assert.equal(entity.audioSpatial,false)});
+
+test('WS.19 missing interaction target',()=>{const {ctx}=run('2d','Start(){Set("target",Interaction.Find(3));Set("distance",Interaction.Distance(3));}',{});assert.equal(ctx.globals.target,0);assert.equal(ctx.globals.distance,-1)});

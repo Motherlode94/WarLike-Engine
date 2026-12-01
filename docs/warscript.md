@@ -160,3 +160,15 @@ Exercice gratuit : adapter les composants et tester en Play.
 ```csharp
 Start(){UI.SetText(1,"Ready");UI.SetInteractable(1,false);}
 ```
+
+## WS.19 — Interaction API
+
+`Interaction.Find(range)` returns the nearest reachable interactable ID (0 if none). `Interaction.Distance(range)` returns its distance in metres (-1 if none). This queries proximity in 2D and 3D without activating the object.
+
+```csharp
+void Update() {
+    if (Input.GetKeyDown("e")) {
+        Log(Interaction.Find(3));
+    }
+}
+```

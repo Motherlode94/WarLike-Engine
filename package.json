@@ -34,7 +34,8 @@
     "test:timeline3d:browser": "node scripts/test-timeline-3d-browser.mjs",
     "test:lan:browser": "node scripts/test-lan-coop-browser.mjs",
     "test:parity:browser": "node scripts/test-unity-parity-browser.mjs",
-    "bench:physics": "node scripts/physics-stress-report.mjs"
+    "bench:physics": "node scripts/physics-stress-report.mjs",
+    "test:ws:browser": "node scripts/run-ws-browser-tests.mjs"
   },
   "devDependencies": {
     "esbuild": "0.28.2",

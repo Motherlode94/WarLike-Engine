@@ -1,0 +1,20 @@
+name: WarScript API (WS.*) in exported games
+on:
+  pull_request:
+    paths: ['script-editor/**','js/core/script-api-*.js','js/core/war-script-runtime.js','js/core/runtime-session.js','js/core/game-session.js','scripts/test-ws*-browser.mjs','scripts/ws-export-browser.mjs']
+  push:
+    branches: [main]
+jobs:
+  ws-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build:runtime
+      - run: node --test tests/ws*.test.mjs
+      - run: npm run test:ws:browser

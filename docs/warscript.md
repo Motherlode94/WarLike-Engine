@@ -192,3 +192,79 @@ Exercice gratuit : adapter les composants et tester en Play.
 ```csharp
 Start(){Scene.Load("next");}
 ```
+
+## WS.22 — Save System
+
+Un jeu garde deux sortes de données, comme dans Unity.
+
+### Variables persistantes (équivalent de `PlayerPrefs`)
+
+Elles restent d'une session à l'autre, même après une nouvelle partie ou le chargement d'une sauvegarde : meilleur score, réglages, tutoriel déjà vu, objets débloqués.
+
+| Appel | Rôle |
+| --- | --- |
+| `Save.SetInt/SetFloat/SetString/SetBool(clé, valeur)` | Enregistre une valeur |
+| `Save.GetInt/GetFloat/GetString/GetBool(clé, défaut)` | Lit une valeur ; rend `défaut` si la clé n'existe pas ou n'a pas ce type |
+| `Save.HasKey(clé)` · `Save.DeleteKey(clé)` · `Save.DeleteAll()` | Teste, supprime une clé, efface tout le profil |
+
+Clés : lettres, chiffres, `_ . : -`, 64 caractères. Limites : 256 variables et 64 Ko par profil. Une copie de secours est écrite à chaque enregistrement : si les données sont abîmées, le jeu repart de la copie, sinon des valeurs par défaut, sans jamais s'arrêter.
+
+### Champs `[Persist]`
+
+Un champ marqué `[Persist]` est rechargé au démarrage du script et enregistré automatiquement dès qu'il change, sans aucun appel. La valeur est propre à chaque objet de la scène. Un script restauré depuis une sauvegarde de partie garde la valeur de cette sauvegarde.
+
+```csharp
+[Persist] public int best = 0;      // meilleur score, conservé entre les sessions
+[Persist] public Vector3 checkpoint;
+```
+
+### Profils de joueur
+
+Chaque profil a ses propres variables et ses propres emplacements de partie : plusieurs joueurs sur le même ordinateur, ou plusieurs « fichiers » comme dans les jeux classiques. Le profil actif est retenu pour la session suivante.
+
+`Save.SetProfile("lea")` · `Save.Profile()` · `Save.SetProfile("")` (profil par défaut) · `Save.DeleteProfile("lea")` (supprime ses variables et ses parties).
+
+### Parties complètes
+
+Mêmes emplacements et mêmes données que l'action Blueprint « Sauvegarder la partie » : objets, variables globales, progression des scènes. Le chargement s'applique à l'image suivante.
+
+| Appel | Rôle |
+| --- | --- |
+| `Save.Game("slot")` · `Save.Load("slot")` · `Save.Exists("slot")` | Sauvegarde, charge, teste (sans nom : `quick`) |
+| `Save.DeleteSlot("slot")` | Supprime une sauvegarde |
+| `Save.SlotCount()` · `Save.SlotName(i)` | Liste les sauvegardes du profil, la plus récente d'abord |
+| `Save.SlotDate("slot")` · `Save.SlotAge("slot")` | Date (`2026-12-02 00:40`) et âge en secondes (`-1` si absente) |
+| `Save.AutoSave(secondes, "slot")` | Sauvegarde automatique toutes les 10 à 3600 s de jeu ; `0` l'arrête |
+
+### JSON
+
+`JSON.Stringify(valeur)` et `JSON.Parse(texte)` pour les nombres, textes, booléens et `Vector3` (les collections suivent avec WS.26).
+
+### Exercice gratuit — WarLike Academy
+
+Un menu « Continuer » qui charge la sauvegarde la plus récente, une sauvegarde automatique toutes les 2 minutes, et un meilleur score conservé sans code.
+
+```csharp
+[Persist] public int best = 0;
+public int score = 0;
+
+Start() {
+    Save.AutoSave(120, "auto");
+    if (Save.SlotCount() > 0) {
+        Log("Dernière partie : " + Save.SlotName(0) + " — " + Save.SlotDate(Save.SlotName(0)));
+    }
+}
+
+void Continuer() {
+    if (Save.SlotCount() > 0) {
+        Save.Load(Save.SlotName(0));
+    }
+}
+
+void Gagner(int points) {
+    score = score + points;
+    if (score > best) {
+        best = score;            // enregistré tout seul grâce à [Persist]
+    }
+}
+```

@@ -370,5 +370,21 @@ Depuis, le banc d'essai refait de lui-même toute mesure prise pendant que l'ong
 Edge tient la cadence de l'écran sur tous les chemins ; la règle du canvas jeune y fait garder les
 calques, sans rien coûter.
 
-État, vitrine 2D en jeu réel sur cette machine : **Edge 60 images par seconde ; Firefox 42 à 47**
-(10 à 14 avant la règle du canvas jeune). Safari non testé.
+### Chrome 158 seul, onglet au premier plan, avec la règle du canvas jeune (1920 × 1009)
+
+Rapport pris seul, mention « affiché du début à la fin ».
+
+| Mesure | Images par seconde | Script du rendu |
+| --- | --- | --- |
+| Toute l'atmosphère, moteur laissé à lui-même (calques gardés) | 60 (95 % des images sous 17 ms, au pire 17,4 ms) | 4,7 ms |
+| Scène seule | 60 | 3,3 ms |
+| Calques : tout, puis chaque partie retirée | 60 partout | 3,2 à 3,8 ms |
+| Chemin canvas, tout | 60 | 3,5 ms |
+| Scène seule, à la fin | 60 | 2,9 ms |
+
+Chrome se comporte comme Edge : cadence de l'écran sur tous les chemins, calques gardés par la règle
+du canvas jeune, sans coût. Le rapport précédent de Chrome (43 à 50) venait bien du banc d'essai
+d'Edge lancé en même temps.
+
+État, vitrine 2D en jeu réel sur cette machine : **Chrome 60 images par seconde ; Edge 60 ;
+Firefox 42 à 47** (10 à 14 avant la règle du canvas jeune). Safari non testé.

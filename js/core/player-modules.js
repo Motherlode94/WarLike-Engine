@@ -47,6 +47,7 @@ export const playerModules=[
   "js/core/audio-filters.js",
   "js/core/audio-sources.js",
   "js/core/audio.js",
+  "js/core/battle-royale.js",
   "js/core/battlefield-runtime.js",
   "js/core/blueprint-catalog.js",
   "js/core/blueprint-data.js",

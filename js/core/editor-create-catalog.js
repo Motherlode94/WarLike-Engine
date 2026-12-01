@@ -19,6 +19,7 @@ import {defaultRtsCamera} from './rts-camera.js';
 import {defaultVolume} from './volume.js';
 import {showcaseValley3d,showcasePlatformer2d,actionPlatformerKit2d} from './showcase-kits.js';
 import {defaultPlatformerEnemy,defaultPlatformerHazard} from './platformer-action.js';
+import {defaultBattleRoyaleZone,defaultBattleRoyaleCombatant} from './battle-royale.js';
 import {getAsset} from '../assets/catalog.js';
 import {defaultSky,defaultWeather} from './atmosphere.js';import {lighting} from './lighting.js';
 import {defaultFpsWeapon,defaultFpsLoadout,defaultFpsGrenades,defaultFpsPickup,defaultFpsWaveSpawner} from './fps-extension.js';
@@ -38,6 +39,7 @@ export const sceneCreateItems=[
  {group:'Physique',items:[['rigidbody-cube','Cube + Rigidbody'],['trigger','Zone Trigger']]},
  {group:'Vitrines jouables · tout le moteur en une scène',items:[['showcase-3d','Vitrine 3D · Vallée (ciel jour / nuit, météo, brume, camp, personnage)'],['showcase-2d','Vitrine 2D · Plateforme (héros, pièces, pluie, lanternes)']]},
  {group:'Action-Plateforme · extension (2D)',items:[['platformer-kit','Kit de départ Action-Plateforme (héros, ennemis, pièges, vies, pièces)'],['platformer-enemy','Ennemi qui marche'],['platformer-flyer','Ennemi qui vole'],['platformer-hazard','Piège (cactus)']]},
+ {group:'Battle Royale · extension (3D)',items:[['royale-kit','Kit de départ Battle Royale (zone qui rétrécit, 7 adversaires, butin)'],['royale-zone','Zone du match'],['royale-bot','Combattant (seul contre tous)'],['royale-post','Balise de zone']]},
  {group:'RTS · extension',items:[['rts-kit','Kit de départ RTS (bases, ouvriers, production, adversaire)'],['rts-hq','Quartier général'],['rts-barracks','Caserne (production)'],['rts-depot','Dépôt'],['rts-resource','Gisement de ressource'],['rts-worker','Ouvrier (récolte et construit)'],['rts-soldier','Soldat (unité tactique)'],['rts-commander','Commandant adverse'],['rts-minimap','Minicarte'],['rts-camera','Caméra de commandement'],['rts-model-barracks','Modèle constructible · Caserne'],['rts-model-depot','Modèle constructible · Dépôt'],['rts-tech','Technologie']]},
  {group:'FPS · extension (3D)',items:[['fps-kit','Kit de départ FPS (arène, joueur armé, vagues d’ennemis, ramassages)'],['fps-player','Joueur FPS (vue première personne, arme, arsenal)'],['fps-enemy','Ennemi · assaillant (corps à corps)'],['fps-shooter','Ennemi · tireur (à distance)'],['fps-waves','Vagues d’ennemis'],['fps-pickup-ammo','Ramassage · munitions'],['fps-pickup-health','Ramassage · soin'],['fps-pickup-weapon','Ramassage · arme'],['fps-pickup-grenade','Ramassage · grenades']]},
  {group:'Outils',items:[['blueprint','Ouvrir WarNode / Blueprint']]}
@@ -241,6 +243,45 @@ export function createShowcase(kind){
  const doc=globalThis.document;if(three&&doc?.getElementById)for(const wait of [50,600])globalThis.setTimeout?.(()=>doc.getElementById('view3dFocus')?.click(),wait);
  return built.entities;
 }
+// Battle royale extension: 3D only. The kit rides on the FPS extension (player, weapons, loot).
+export const royaleCreateKinds=Object.freeze(['royale-kit','royale-zone','royale-bot','royale-post']);
+const royaleZoneObject=(id,x,y)=>({id,name:'Zone du match '+id,type:'object',x,y,w:64,h:64,depth3d:64,elevation3d:0,visible:false,collision3d:false,solid3d:false,color:'#7a5cff',battleRoyaleZone:defaultBattleRoyaleZone()});
+const royalePostObject=(id,x,y,index)=>{const o=prefab3d('primitive-cylinder',id,x,y)||{id,type:'object',x,y};return Object.assign(o,{name:'Balise de zone '+index,w:20,h:420,depth3d:20,elevation3d:0,color:'#8f6bff',colorCustomized:true,collision3d:false,solid3d:false,castShadows:false,tags:['royale-post']})};
+// A fighter of the match: an FPS enemy with a team of its own, so that it fights everyone.
+const royaleBotObject=(kind,id,x,y,team,index)=>{const o=fpsObject(kind,id,x,y);return Object.assign(o,{name:(kind==='fps-shooter'?'Tireur ':'Combattant ')+index,team,battleRoyaleCombatant:defaultBattleRoyaleCombatant()})};
+const nextRoyaleTeam=()=>Math.max(1,...state.entities.map(o=>Number.isFinite(Number(o.team))?Number(o.team):0))+1;
+export function createRoyaleObject(kind){
+ if(state.playing||workspace.mode!=='3d'||!['royale-zone','royale-bot','royale-post'].includes(kind))return false;
+ const id=state.nextId++,o=kind==='royale-zone'?royaleZoneObject(id,0,0):kind==='royale-post'?royalePostObject(id,0,0,id):royaleBotObject('fps-enemy',id,0,0,nextRoyaleTeam(),id);
+ placeAtCreationPivot(o);state.entities.push(o);state.selected=[o.id];record('Créer '+o.name);notify();return true;
+}
+export function createBattleRoyaleKit(){
+ if(state.playing||workspace.mode!=='3d')return false;
+ const made=[],origin={x:0,y:0};placeAtCreationPivot(origin);
+ const push=o=>{state.entities.push(o);made.push(o);return o};
+ const block=(name,dx,dy,w,h,d,color,extra={})=>{const o=prefab3d('primitive-cube',state.nextId++,origin.x+dx,origin.y+dy);if(!o)return null;Object.assign(o,{name:name+' '+o.id,w,h,depth3d:d,color,colorCustomized:true,collision3d:true,solid3d:true,...extra});return push(o)};
+ // A field of 110 m, unless the scene already has a large ground or a terrain.
+ if(!state.entities.some(o=>o.terrainHeightfield||o.enabled!==false&&Number(o.w)>=3000&&Number(o.depth3d??o.h)>=3000))block('Terrain du match',-3520,-3520,7040,16,7040,'#5b6b58',{elevation3d:-.25,tags:['ai-walkable']});
+ // Cover, on three rings.
+ for(let i=0;i<18;i++){const angle=i/18*Math.PI*2+.2,radius=520+(i%3)*640,long=i%2===0;block('Abri',Math.cos(angle)*radius-(long?80:32),Math.sin(angle)*radius-(long?32:80),long?160:64,84+(i%3)*28,long?64:160,i%3?'#8b6f4e':'#6f7a86')}
+ const zone=push(royaleZoneObject(state.nextId++,origin.x-32,origin.y-32)),start=zone.battleRoyaleZone.startRadius*64;
+ for(let i=0;i<28;i++){const angle=i/28*Math.PI*2;push(royalePostObject(state.nextId++,origin.x+Math.cos(angle)*start-10,origin.y+Math.sin(angle)*start-10,i+1))}
+ const existing=fpsPlayerOf();let changes=[];
+ if(existing)changes=equipFpsPlayer(existing);else push(fpsObject('fps-player',state.nextId++,origin.x-18,origin.y+1560));
+ // Seven fighters around the field, each one alone against all.
+ ['fps-enemy','fps-shooter','fps-enemy','fps-enemy','fps-shooter','fps-enemy','fps-shooter'].forEach((kind,i)=>{const angle=(i+1)/8*Math.PI*2+Math.PI/2,radius=1750+(i%2)*260;push(royaleBotObject(kind,state.nextId++,origin.x+Math.cos(angle)*radius-22,origin.y+Math.sin(angle)*radius-22,i+2,i+1))});
+ // Loot.
+ for(const [kind,dx,dy] of [['fps-pickup-ammo',-700,900],['fps-pickup-ammo',760,-640],['fps-pickup-health',-16,620],['fps-pickup-health',-900,-760],['fps-pickup-weapon',420,1080],['fps-pickup-grenade',-16,-16]])push(fpsObject(kind,state.nextId++,origin.x+dx,origin.y+dy));
+ // The look of the match: an afternoon sky and a light haze.
+ const mark=(name,dx,extra)=>push({id:state.nextId++,name,type:'object',x:origin.x+dx,y:origin.y+2100,w:64,h:64,depth3d:64,elevation3d:0,visible:false,collision3d:false,solid3d:false,solid2d:false,color:'#8195ef',...extra});
+ if(!state.entities.some(o=>o.sky))mark('Ciel du match',-80,{sky:{...defaultSky(),hour:15.5,cycle:true,dayMinutes:12}});
+ if(!state.entities.some(o=>o.volume))mark('Global Volume du match',80,{volume:{...defaultVolume(),vignette:true,vignetteIntensity:.2,vignetteSmoothness:.4,fog:true,fogMode:'exponentialSquared',fogColor:'#b4c6d4',fogDensity:.006,fogHeightFalloff:.05,fogSky:.3}});
+ state.selected=made.map(o=>o.id);record('Créer le kit de départ Battle Royale');notify();
+ if(existing&&changes.length)editorLog('Kit Battle Royale : le joueur de la scène « '+(existing.name||existing.id)+' » reçoit : '+changes.join(', ')+'. Ctrl+Z annule tout le kit.');
+ warnFpsCamera();
+ const doc=globalThis.document;if(doc?.getElementById)for(const wait of [50,600])globalThis.setTimeout?.(()=>doc.getElementById('view3dFocus')?.click(),wait);
+ return made;
+}
 // Action-platformer extension: 2D only.
 export const platformerCreateKinds=Object.freeze(['platformer-kit','platformer-enemy','platformer-flyer','platformer-hazard']);
 export function createPlatformerKit(){
@@ -256,6 +297,7 @@ export function createSceneItem(kind,{openBlueprint=()=>{}}={}){
  if(kind==='blueprint'){openBlueprint();return true;}
  if(state.playing)return false;
  if(showcaseCreateKinds.includes(kind))return createShowcase(kind);
+ if(royaleCreateKinds.includes(kind)){if(workspace.mode!=='3d')return false;return kind==='royale-kit'?createBattleRoyaleKit():createRoyaleObject(kind)}
  if(platformerCreateKinds.includes(kind)){if(workspace.mode!=='2d')return false;if(kind==='platformer-kit')return createPlatformerKit()}
  // FPS extension: 3D only.
  if(fpsCreateKinds.includes(kind)){

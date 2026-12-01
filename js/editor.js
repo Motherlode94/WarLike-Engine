@@ -385,6 +385,7 @@ quickCreate?.addEventListener('click',event=>{
  if(!created&&kind.startsWith('ui-'))window.alert('Crée ou sélectionne d’abord un Canvas.');
  else if(!created&&['cube','sphere','capsule','cylinder','cone','plane','quad','ramp'].includes(kind))window.alert('Active la vue 3D avant de créer cette primitive.');
  else if(!created&&kind.startsWith('platformer-'))window.alert('L’extension Action-Plateforme fonctionne en 2D : ouvre un projet 2D ou active la vue 2D.');
+ else if(!created&&kind.startsWith('royale-'))window.alert('L’extension Battle Royale fonctionne en 3D : ouvre un projet 3D ou active la vue 3D.');
  else if(!created&&kind==='showcase-3d')window.alert('La vitrine 3D se crée dans un projet 3D (ou vue 3D active).');
  else if(!created&&kind==='showcase-2d')window.alert('La vitrine 2D se crée dans un projet 2D (ou vue 2D active).');
  else if(!created&&kind.startsWith('fps-'))window.alert('L’extension FPS fonctionne en 3D : ouvre un projet 3D ou active la vue 3D.');

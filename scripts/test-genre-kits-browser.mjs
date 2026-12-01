@@ -73,6 +73,32 @@ try{
   await stop(page,authored,'platformer');checks.push('Stop restores the scene');
   report.platformer=checks;console.log('action-platformer ·',checks.length,'checks');await context.close();
  }
+ if(part('royale')){
+  const {context,page,made,authored}=await open('3d','royale-kit'),checks=[];assert.ok(made>50,'kit created: '+made);await shot(page,'royale-editor');
+  // A short match for the test: the zone moves after 3 s, each shrink lasts 4 s. The player, who does not
+  // play here, stands at the centre and cannot be killed, so that the match lasts until its end.
+  await page.evaluate(async()=>{const {state}=await import('/js/core/state.js');const z=state.entities.find(o=>o.battleRoyaleZone),me=state.entities.find(o=>o.playable3d);Object.assign(z.battleRoyaleZone,{waitTime:3,shrinkTime:4,phases:2,damagePerSecond:10,damageGrowth:0});Object.assign(me,{x:z.x,y:z.y});Object.assign(me.stats,{health:100000,maxHealth:100000})});
+  const tuned=await page.evaluate(async()=>JSON.stringify((await import('/js/core/state.js')).state.entities));
+  await play(page);
+  const read=()=>page.evaluate(async()=>{const {state}=await import('/js/core/state.js'),{healthOf}=await import('/js/core/ai-perception.js'),br=await import('/js/core/battle-royale.js'),{gameSession}=await import('/js/core/game-session.js'),{sequenceRuntime}=await import('/js/core/logic-sequences.js');const z=br.zoneOwner(state.entities),me=state.entities.find(o=>o.playable3d),bots=state.entities.filter(o=>o.battleRoyaleCombatant&&!o._sequenceDestroyed),posts=state.entities.filter(o=>o.tags?.includes('royale-post'));
+   return {me:{health:healthOf(me),distance:br.zoneDistance(z,me)},bots:bots.map(o=>({id:o.id,health:healthOf(o),distance:Math.round(br.zoneDistance(z,o)*10)/10})),post:Math.round(br.zoneDistance(z,posts[0])*10)/10,radius:sequenceRuntime.globals.royale_radius,phase:gameSession.phase}});
+  const g0=await globals(page),s0=await strip(page);assert.equal(g0.royale_total,8);assert.equal(g0.royale_alive,8);assert.equal(g0.royale_radius,45);assert.equal(s0['En vie'],'8 / 8');assert.ok(/^45 m · phase 1 \/ 2$/.test(s0.Zone),'strip: '+JSON.stringify(s0));await shot(page,'royale-start');checks.push('the match starts: 8 fighters, zone of 45 m, status strip');
+  // The zone closes in; the posts follow its edge; everyone alive stays (or comes back) inside.
+  await until(page,async()=>(await import('/js/core/logic-sequences.js')).sequenceRuntime.globals.royale_radius<40,null,{timeout:30000});const moving=await read();
+  assert.ok(Math.abs(moving.post-moving.radius)<.6,'the posts stand on the edge: '+moving.post+' / '+moving.radius);assert.ok(Object.keys(await strip(page)).some(label=>label==='Rétrécit encore'),'the strip says the zone is shrinking');
+  await until(page,async()=>(await import('/js/core/logic-sequences.js')).sequenceRuntime.globals.royale_radius<=5,null,{timeout:60000});const caught=await read();await page.waitForTimeout(2000);const closed=await read();await shot(page,'royale-final-zone');
+  // The test zone closes faster than a fighter walks: whoever is caught outside is on its way in, and pays for it.
+  for(const bot of closed.bots){const was=caught.bots.find(o=>o.id===bot.id);if(!was||bot.health<=0||was.health<=0)continue;if(was.distance>5.6){assert.ok(bot.distance<was.distance-1.2,'a fighter caught outside walks back in: '+JSON.stringify([was,bot]));assert.ok(bot.health<was.health,'and loses health meanwhile')}else assert.ok(bot.distance<=5.6,'a fighter inside stays inside: '+JSON.stringify(bot))}checks.push('the zone shrinks to 5 m; posts follow; computer fighters come back inside');
+  // The player outside loses health, and the strip says so.
+  const before=closed.me.health;await page.evaluate(async()=>{const {state}=await import('/js/core/state.js'),br=await import('/js/core/battle-royale.js');const z=br.zoneOwner(state.entities),me=state.entities.find(o=>o.playable3d);me.x=z.x+30*64;me.y=z.y});
+  await until(page,async before=>{const {state}=await import('/js/core/state.js'),{healthOf}=await import('/js/core/ai-perception.js');return healthOf(state.entities.find(o=>o.playable3d))<before-4},before,{timeout:15000});
+  assert.equal((await globals(page)).royale_outside,1);assert.ok('Hors zone' in (await strip(page)),'the strip warns');checks.push('outside the zone the player loses health and is warned');
+  // Back to the centre; the other fighters fall (their health is taken away): last one standing.
+  await page.evaluate(async()=>{const {state}=await import('/js/core/state.js'),{setHealth}=await import('/js/core/gameplay-components.js'),br=await import('/js/core/battle-royale.js');const z=br.zoneOwner(state.entities),me=state.entities.find(o=>o.playable3d);me.x=z.x;me.y=z.y;for(const o of state.entities)if(o.battleRoyaleCombatant)setHealth(o,0)});
+  await until(page,async()=>{const {gameSession}=await import('/js/core/game-session.js'),g=(await import('/js/core/logic-sequences.js')).sequenceRuntime.globals;return g.royale_rank===1&&gameSession.phase==='won'},null,{timeout:15000});await shot(page,'royale-victory');checks.push('last one standing: rank 1, the game is won');
+  await stop(page,tuned,'royale');checks.push('Stop restores the scene');
+  report.royale=checks;console.log('battle royale ·',checks.length,'checks');await context.close();void authored;
+ }
  assert.deepEqual(errors,[],'no error in the page');
  console.log(JSON.stringify({result:'PASS',report}));
 }catch(error){console.error(JSON.stringify({result:'FAIL',error:String(error?.stack||error).slice(0,1600),errors,report}));process.exitCode=1}

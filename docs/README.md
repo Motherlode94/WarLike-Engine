@@ -118,6 +118,7 @@ Ce dossier contient plus de cent documents écrits au fil des versions. Cette pa
 - [ai-authoring.md](ai-authoring.md), [enemy-intelligence.md](enemy-intelligence.md) — IA des ennemis et des NPC
 - [fps-extension.md](fps-extension.md), [rts-extension.md](rts-extension.md) — extensions FPS et RTS
 - [platformer-extension.md](platformer-extension.md) — extension Action-Plateforme 2D (ennemis, pièges, attaque, vies, kit)
+- [battle-royale-extension.md](battle-royale-extension.md) — extension Battle Royale 3D (zone, combattants, dernier debout, kit)
 - [scene-atmosphere.md](scene-atmosphere.md) — Volume, Fog, Sky, Weather en 2D et en 3D
 - [showcase-scenes.md](showcase-scenes.md) — vitrines jouables 3D et 2D
 - [fps-tps-directional-certification.md](fps-tps-directional-certification.md), [p5-fps-tps-certification.md](p5-fps-tps-certification.md) — certification FPS / TPS

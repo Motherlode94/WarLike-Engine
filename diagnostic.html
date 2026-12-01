@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WarLike Engine — Diagnostic du navigateur</title>
+<style>
+ body{margin:0;padding:24px;background:#10161f;color:#e6eef8;font:15px/1.45 Inter,"Segoe UI",system-ui,sans-serif}
+ main{max-width:1100px;margin:0 auto}
+ h1{font-size:22px;margin:0 0 6px}
+ p.lead{opacity:.8;margin:0 0 18px}
+ table{width:100%;border-collapse:collapse;margin:14px 0}
+ th,td{text-align:left;padding:6px 10px;border-bottom:1px solid #263243;vertical-align:top}
+ th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;opacity:.7}
+ tr.ok td:nth-child(3){color:#7ee2a0}
+ tr.fail td{color:#ff9d8a}
+ tr.info td:nth-child(3){opacity:.5}
+ td:last-child{font-size:13px;opacity:.9;word-break:break-word}
+ .verdict{font-size:17px;font-weight:600;padding:10px 14px;border-radius:8px}
+ .verdict.ok{background:#143524;color:#9af0b8}
+ .verdict.fail{background:#3a1c18;color:#ffb3a3}
+ button{font:inherit;padding:7px 14px;border-radius:7px;border:1px solid #3a4a60;background:#1c2736;color:#e6eef8;cursor:pointer}
+ textarea{width:100%;box-sizing:border-box;background:#0b1017;color:#cfd9e6;border:1px solid #263243;border-radius:8px;padding:10px;font:12px/1.4 ui-monospace,Consolas,monospace}
+</style>
+</head>
+<body>
+<main>
+ <h1>Diagnostic du navigateur</h1>
+ <p class="lead">Cette page vérifie, dans ce navigateur et sur cette carte graphique, les parties du moteur qui en dépendent : ciel et post-traitement 3D, atmosphère 2D, logique des genres, vitesse. Elle n'ouvre aucun projet et n'enregistre rien.</p>
+ <div id="diagnostic"><p>Vérification en cours…</p></div>
+</main>
+<script type="module" src="diagnostic.js"></script>
+</body>
+</html>

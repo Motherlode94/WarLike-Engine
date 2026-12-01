@@ -36,7 +36,7 @@ export function targetForCamera2d(camera,entities=[]){
   entities.find(o=>o!==camera&&(o.type==='player'||o.playable2d===true))||null;
 }
 // Size giving the same framing as a legacy zoom at the given viewport height.
-export const orthographicSizeForLegacyZoom=(zoom,viewportHeight)=>Math.round(Math.max(1,num(viewportHeight,720))/(2*clamp(num(zoom,1),.2,5))*100)/100;
+export const orthographicSizeForLegacyZoom=(zoom,viewportHeight)=>Math.round(Math.max(1,num(viewportHeight,720))/(2*clamp(num(zoom,1),.04,5))*100)/100;
 export const usesOrthographicSize2d=settings=>settings?.sizeMode==='orthographic';
 const pixelPerfectSettings=camera=>{
  const p=camera?.pixelPerfectCamera2d;if(!p||p.enabled===false)return null;
@@ -69,7 +69,7 @@ export function cameraLayout2d(camera,viewport){
   const size=clamp(num(settings.orthographicSize,360),.5,100000);
   return {zoom:height/(2*size),rect:full,pixelRatio:null,pixelPerfect:null};
  }
- return {zoom:clamp(num(settings.zoom,1),.2,5),rect:full,pixelRatio:null,pixelPerfect:null};
+ return {zoom:clamp(num(settings.zoom,1),.04,5),rect:full,pixelRatio:null,pixelPerfect:null};
 }
 // Visible world size for the editor bounds and tests.
 export function cameraWorldSize2d(camera,viewport){

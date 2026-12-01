@@ -8,8 +8,8 @@ const clamp=(value,min,max)=>Math.max(min,Math.min(max,n(value,min)));
 
 export const defaultRtsCamera=()=>({enabled:true,speed:900,edgeScroll:true,startOnBase:true,zoom:0,distance:0});
 export const rtsCameraLabels=Object.freeze({rtsCamera:{enabled:'Actif',speed:'Vitesse de défilement (pixels d’écran par seconde)',edgeScroll:'Défiler quand le pointeur touche un bord',startOnBase:'Commencer sur le quartier général du joueur',zoom:'Zoom de départ en 2D (0 = celui de la scène)',distance:'Distance de départ en 3D (m, 0 = celle de la vue)'}});
-export const rtsZoomRange2d=Object.freeze([.2,2]);
-export const rtsDistanceRange3d=Object.freeze([6,90]);
+export const rtsZoomRange2d=Object.freeze([.04,2]);
+export const rtsDistanceRange3d=Object.freeze([6,450]);
 const usesExtension=o=>!!(o.rtsHeadquarters||o.rtsProduction||o.rtsHarvester||o.rtsMinimap);
 // Settings of the command camera for a scene, or null when the scene has none.
 // A scene that uses the RTS extension without a Camera component gets the defaults

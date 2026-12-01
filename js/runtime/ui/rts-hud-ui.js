@@ -179,7 +179,7 @@ export function initRtsHudUi(){
   // Minimap.
   const owner=entities.find(o=>on(o.rtsMinimap)&&o.enabled!==false);
   map.hidden=!owner;if(!owner){mapView=null;return}
-  const c=owner.rtsMinimap,size=Math.round(Math.max(96,Math.min(360,Number(c.size)||180))),corner=String(c.corner||'bottomRight');
+  const c=owner.rtsMinimap,size=Math.round(Math.max(96,Math.min(720,Number(c.size)||240))),corner=String(c.corner||'bottomRight');
   if(map.width!==size){map.width=size;map.height=size}
   paint(map,{width:size+'px',height:size+'px',top:corner.startsWith('top')?'48px':'auto',bottom:corner.startsWith('bottom')?'12px':'auto',left:corner.endsWith('Left')?'12px':'auto',right:corner.endsWith('Right')?'12px':'auto'});
   const ctx=map.getContext('2d'),bounds=rtsWorldBounds(entities,c),scale=size/Math.max(bounds.width,bounds.height);ctx.clearRect(0,0,size,size);mapView={bounds,size};

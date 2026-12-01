@@ -140,3 +140,15 @@ void Update() {
 ```
 
 Modifier ensuite `sprite.opacity` (0 à 1), `sprite.flipY` et `sprite.enabled`. En 3D, `mesh.visible` modifie la visibilité de l’objet, pas ses matériaux. Animator.Play et Animator.CrossFade restent les commandes natives existantes. Ces exemples ne nécessitent aucun composant payant. Vérifier les résultats en Play ; les effets d’une caméra Pixel Perfect sur le zoom restent prioritaires.
+
+## WS.19 — Interaction API
+
+`Interaction.Find(range)` returns the nearest reachable interactable ID (0 if none). `Interaction.Distance(range)` returns its distance in metres (-1 if none). This queries proximity in 2D and 3D without activating the object.
+
+```csharp
+void Update() {
+    if (Input.GetKeyDown("e")) {
+        Log(Interaction.Find(3));
+    }
+}
+```

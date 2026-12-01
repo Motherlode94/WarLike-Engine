@@ -148,7 +148,9 @@ try{
 assert.equal(h.money,60);assert.deepEqual(h.machines.map(m=>m.name),['Mine','Fonderie','Atelier d’outils']);assert.equal(await page.locator('#simPanel [data-machine]').count(),3,mode+': the panel lists the machines');assert.equal((await strip(page)).Argent,'60');
    // The chain runs by itself: ore, then ingots, then a tool, then a sale.
    await until(page,async()=>(await import('/js/core/logic-sequences.js')).sequenceRuntime.globals.sim_money>=100,null,{timeout:90000});h=await hud();await shot(page,'simulation-'+mode+'-running');
-   assert.ok(h.machines.every(m=>m.wear>0),mode+': every machine has worked');assert.equal((await strip(page)).Argent,String(h.money));checks.push(mode+': the chain produces and sells by itself (first tool sold)');
+   assert.ok(h.machines.every(m=>m.wear>0),mode+': every machine has worked');
+   // The strip is refreshed a few times per second: wait for it to show the money of the game (a sale may have just happened).
+   await until(page,async()=>{const g=(await import('/js/core/logic-sequences.js')).sequenceRuntime.globals,cell=document.querySelector('#genreKitHud [data-label="Argent"] strong');return !!cell&&cell.textContent===String(g.sim_money)},null,{timeout:8000});checks.push(mode+': the chain produces and sells by itself (first tool sold), the strip follows the money');
    // Stop the mine with the real button: it turns grey and makes nothing; start it again.
    await row('Mine').getByRole('button',{name:'Arrêter'}).click();await until(page,()=>document.querySelector('#simPanel [data-machine]').dataset.status==='arrêt');
    const frozen=(await hud()).machines[0];await page.waitForTimeout(1500);h=await hud();assert.equal(h.machines[0].status,'arrêt');assert.equal(h.machines[0].wear,frozen.wear,mode+': a stopped machine does not work');

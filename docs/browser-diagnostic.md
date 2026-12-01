@@ -340,5 +340,23 @@ Lecture.
 - **Le halo du bloom en calque n'apporte rien** (42 contre 47) : la variante, construite et vérifiée
   dans Chrome, a été retirée du moteur.
 
-État : Edge 60 images par seconde (mesuré avant cette règle ; non remesuré depuis, la règle y fait
-démarrer le jeu sur les calques, mesurés à 60 eux aussi). Firefox 42 à 47. Safari non testé.
+### Edge et Chrome avec la règle du canvas jeune : deux rapports pris en même temps
+
+Deux rapports ont suivi, lancés à 23 secondes d'écart sur la même machine, donc en concurrence
+pour la même carte graphique ; celui d'Edge porte en plus la mention « onglet masqué ».
+
+| | Moteur laissé à lui-même | Scène seule | Calques, tout | Chemin canvas |
+| --- | --- | --- | --- | --- |
+| Edge 158 (onglet masqué par moments) | 27 (un trou de 2 s ; 95 % des images sous 16,8 ms), calques gardés | 60 · 3,2 ms | 60 · 5,5 ms | 56 · 6 ms |
+| Chrome 158 (en même temps qu'Edge) | 50, canvas gardé | 60 · 4,9 ms | 43 · 6 ms | 43 · 5,6 ms |
+
+Ces deux rapports ne concluent pas : l'un mesure un onglet masqué, l'autre un navigateur qui partage
+la carte avec un second banc d'essai (dans Chrome le chemin canvas lui-même tombe à 43, lui qui
+tenait 60 seul). Rien n'y contredit les mesures précédentes — scène seule à 60 partout, calques à 60
+dans Edge — mais **Edge reste à remesurer seul, onglet au premier plan**.
+
+Depuis, le banc d'essai refait de lui-même toute mesure prise pendant que l'onglet était masqué
+(trois fois au plus) et le dit dans sa dernière ligne.
+
+État : Edge 60 images par seconde (mesuré seul avant cette règle ; à confirmer depuis). Firefox 42 à
+47. Safari non testé.

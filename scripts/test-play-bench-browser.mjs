@@ -104,8 +104,12 @@ try{
  }
  if(part('3d')){
   const {context,page}=await open('/play.html?game=vitrine-3d&bench=1');await page.bringToFront();
-  await until(page,()=>!!globalThis.__WARLIKE_BENCH__,null,{timeout:150000});
+  // The tab is hidden for a moment during the measurement (as the page sees it): that measurement is made again.
+  await until(page,()=>/mesure du jeu/.test(document.getElementById('warlikeBench')?.textContent||''),null,{timeout:120000});await page.waitForTimeout(1500);
+  await page.evaluate(()=>{let state='hidden';Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>state});document.dispatchEvent(new Event('visibilitychange'));setTimeout(()=>{state='visible';document.dispatchEvent(new Event('visibilitychange'))},600)});
+  await until(page,()=>!!globalThis.__WARLIKE_BENCH__,null,{timeout:200000});
   const out=await page.evaluate(()=>globalThis.__WARLIKE_BENCH__);console.log(out.text);
+  assert.deepEqual(out.tab,{redone:1,spoiled:0},'one measurement made again');assert.match(out.lines.at(-1),/^Onglet : masqué par moments — les 1 mesure\(s\) touchées ont été refaites, onglet affiché$/);
   assert.ok(!out.lines.some(l=>l.startsWith('Erreur')),'no error in the report: '+out.lines.join(' | '));assert.match(out.lines[0],/^Jeu : vitrine-3d · 3D · 131 objets · canvas de \d+ × \d+ /);
   assert.ok(out.results.auto.images>5&&out.results.auto.fps>1,'the 3D game is measured: '+JSON.stringify(out.results.auto));assert.equal(out.lines.length,3);
   report['3d']=[Math.round(out.results.auto.fps)];checks.push('benchmark of the 3D showcase: measured, report shown');await context.close();

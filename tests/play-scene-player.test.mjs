@@ -129,8 +129,13 @@ test('the benchmark can try several starts of a 2D game, one page load each, car
  g=await fresh();assert.equal(prepareBench(g.data,{matrix:99}).matrix,null);
  hold.resetAtmosphereHold2d();hold.holdAtmosphere2d(false,0);a2d.usePost2dPath('auto');
  // The lines travel in the address from one page load to the next.
- const carried={lines:['Jeu : vitrine-2d · 2D','Retenue de 45 images : toute l’atmosphère 10 images/s → scène seule 48 images/s'],hidden:false};
+ const carried={lines:['Jeu : vitrine-2d · 2D','Retenue de 45 images : toute l’atmosphère 10 images/s → scène seule 48 images/s'],redone:2,spoiled:0};
  const next=matrixAddress('https://site.example/play.html?game=vitrine-2d&bench=1&start=matrix#r=old',3,carried),address=new URL(next);
  assert.equal(address.searchParams.get('step'),'3');assert.equal(address.searchParams.get('game'),'vitrine-2d');assert.deepEqual(matrixCarried(address.hash),carried);
- assert.deepEqual(matrixCarried(''),{lines:[],hidden:false});assert.deepEqual(matrixCarried('#r=%7Bnot json'),{lines:[],hidden:false});assert.deepEqual(matrixCarried('#r='+encodeURIComponent(JSON.stringify({lines:[1,'a',null],hidden:true}))),{lines:['a'],hidden:true});
+ assert.deepEqual(matrixCarried(''),{lines:[],redone:0,spoiled:0});assert.deepEqual(matrixCarried('#r=%7Bnot json'),{lines:[],redone:0,spoiled:0});assert.deepEqual(matrixCarried('#r='+encodeURIComponent(JSON.stringify({lines:[1,'a',null],redone:'x',spoiled:1}))),{lines:['a'],redone:0,spoiled:1});
+ // A tab hidden for a moment: the measurements it touched are made again, and the report says so.
+ const {tabText}=await import('../play-bench.js');
+ assert.equal(tabText({redone:0,spoiled:0}),'affiché du début à la fin');assert.equal(tabText({redone:2,spoiled:0}),'masqué par moments — les 2 mesure(s) touchées ont été refaites, onglet affiché');
+ assert.match(tabText({redone:5,spoiled:1}),/^masqué pendant la mesure — 1 mesure\(s\) n’ont pas pu être refaites : à refaire/);
+ const bench=read('play-bench.js');assert.match(bench,/const watch=async seconds=>\{for\(let attempt=0;;attempt\+\+\)\{await visible\(\);const \{dirty,\.\.\.r\}=await watchOnce\(seconds\);if\(!dirty\)return r;if\(attempt>=3\)\{tab\.spoiled\+\+;return r\}tab\.redone\+\+;await wait\(500\)\}\};/);
 });

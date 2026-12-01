@@ -55,7 +55,7 @@ export const MATRIX=Object.freeze([
 ]);
 // The address of a step of the matrix, carrying what the steps before it measured; and the way back. Pure.
 export const matrixAddress=(href,step,carried)=>{const address=new URL(href);address.searchParams.set('step',String(step));address.hash='r='+encodeURIComponent(JSON.stringify(carried));return address.href};
-export function matrixCarried(hash){try{const value=JSON.parse(decodeURIComponent(String(hash||'').replace(/^#?r=/,'')));return {lines:Array.isArray(value?.lines)?value.lines.filter(l=>typeof l==='string').slice(0,40):[],hidden:value?.hidden===true}}catch{return {lines:[],hidden:false}}}
+export function matrixCarried(hash){try{const value=JSON.parse(decodeURIComponent(String(hash||'').replace(/^#?r=/,'')));const count=v=>Number.isInteger(v)&&v>0?Math.min(v,99):0;return {lines:Array.isArray(value?.lines)?value.lines.filter(l=>typeof l==='string').slice(0,40):[],redone:count(value?.redone),spoiled:count(value?.spoiled)}}catch{return {lines:[],redone:0,spoiled:0}}}
 // Before the game starts: notes the atmosphere of a 2D game, to switch its parts off and on later and to put it
 // back. clean: also switches it off in the scene the player is about to load, so that its canvas never draws it
 // until the benchmark asks. Pure.
@@ -104,21 +104,28 @@ export function setAir(entities,kept,part){
 }
 
 // Times between two images for a number of seconds, and what the profiler of the engine saw meanwhile.
-const watch=seconds=>new Promise(resolve=>{
- const gaps=[];let first=0,last=0;startProfiler();
- const tick=now=>{if(!first)first=now;else gaps.push(now-last);last=now;if(now-first<seconds*1000)requestAnimationFrame(tick);else{const report=runtimeProfiler.report(),render=report.stages?.render2d||report.stages?.render3d;resolve({...paceOf(gaps),script:render?.calls?round(render.inclusiveMs/render.calls):null})}};
+// dirty: the tab was hidden at some point — a browser slows a hidden tab on purpose, the numbers say nothing.
+const watchOnce=seconds=>new Promise(resolve=>{
+ const gaps=[];let first=0,last=0,dirty=document.visibilityState!=='visible';const mark=()=>{if(document.visibilityState!=='visible')dirty=true};
+ document.addEventListener('visibilitychange',mark);startProfiler();
+ const tick=now=>{if(!first)first=now;else gaps.push(now-last);last=now;if(now-first<seconds*1000)requestAnimationFrame(tick);else{document.removeEventListener('visibilitychange',mark);const report=runtimeProfiler.report(),render=report.stages?.render2d||report.stages?.render3d;resolve({...paceOf(gaps),script:render?.calls?round(render.inclusiveMs/render.calls):null,dirty})}};
  requestAnimationFrame(tick)});
+// A measurement taken while the tab was hidden is made again once the tab is shown, three times at most.
+const tab={redone:0,spoiled:0};
+const watch=async seconds=>{for(let attempt=0;;attempt++){await visible();const {dirty,...r}=await watchOnce(seconds);if(!dirty)return r;if(attempt>=3){tab.spoiled++;return r}tab.redone++;await wait(500)}};
+// What the report says of the tab. Pure.
+export const tabText=({redone=0,spoiled=0}={})=>spoiled>0?'masqué pendant la mesure — '+spoiled+' mesure(s) n’ont pas pu être refaites : à refaire, onglet affiché du début à la fin':redone>0?'masqué par moments — les '+redone+' mesure(s) touchées ont été refaites, onglet affiché':'affiché du début à la fin';
 const visible=()=>document.visibilityState==='visible'?Promise.resolve():new Promise(resolve=>{const wake=()=>{if(document.visibilityState==='visible'){document.removeEventListener('visibilitychange',wake);resolve()}};document.addEventListener('visibilitychange',wake)});
 
 export async function runBench({game='',mode='2d',handle={kept:[],clean:false,matrix:null}}={}){
- const step=Number.isInteger(handle?.matrix)?handle.matrix:null,variant=step==null?null:MATRIX[step],carried=variant?matrixCarried(location.hash):{lines:[],hidden:false};
+ const step=Number.isInteger(handle?.matrix)?handle.matrix:null,variant=step==null?null:MATRIX[step],carried=variant?matrixCarried(location.hash):{lines:[],redone:0,spoiled:0};
  const lines=[...carried.lines],results={},chip=document.createElement('div'),kept=handle?.kept||[],clean=!!handle?.clean;
+ tab.redone=carried.redone;tab.spoiled=carried.spoiled;
  chip.id='warlikeBench';chip.setAttribute('role','status');chip.style.cssText='position:fixed;left:12px;bottom:12px;z-index:90;max-width:min(92vw,560px);padding:8px 12px;border-radius:8px;background:#0b1017ee;color:#e6eef8;font:13px/1.4 system-ui,sans-serif;pointer-events:none';
  const say=text=>{chip.textContent='Banc d’essai · '+text+' · garde cet onglet affiché.'};document.body.append(chip);
- let hidden=carried.hidden;const seen=()=>{if(document.visibilityState!=='visible')hidden=true};
  const line=(name,detail)=>{lines.push(name+' : '+detail)};
  try{
-  say('en attente de l’affichage de l’onglet');await visible();document.addEventListener('visibilitychange',seen);
+  say('en attente de l’affichage de l’onglet');await visible();
   // Start the game as a player does: the « Jouer » button of its menu.
   say('démarrage du jeu');
   for(let i=0;i<100&&!state.playing;i++){document.querySelector('.game-menu-card button.bp-primary')?.click();await wait(100)}
@@ -134,8 +141,9 @@ export async function runBench({game='',mode='2d',handle={kept:[],clean:false,ma
    if(variant.path)await wait(2500);else{for(let i=0;i<100&&post2dPath()==='';i++)await wait(100);await wait(500)}
    const path=post2dPath(),whole=await watch(2);setAir(state.entities,kept,null);await wait(600);const alone=await watch(1.5);
    line(variant.name,'toute l’atmosphère '+brief(whole)+' · chemin '+(variant.path?'forcé':'gardé')+' : '+(PATHS[path]||'aucun')+' → scène seule '+brief(alone));
-   if(step+1<MATRIX.length){document.removeEventListener('visibilitychange',seen);location.replace(matrixAddress(location.href,step+1,{lines,hidden}));await new Promise(()=>{})}
+   if(step+1<MATRIX.length){location.replace(matrixAddress(location.href,step+1,{lines,redone:tab.redone,spoiled:tab.spoiled}));await new Promise(()=>{})}
   }else if(mode==='2d'){
+   for(let i=0;i<100&&!atmosphereHold2d().done;i++)await wait(100);
    const count=key=>kept.filter(k=>k.key===key).length,held=atmosphereHold2d();
    line('Atmosphère de la scène',kept.length?count('sky')+' Sky · '+count('weather')+' Weather · '+count('volume')+' Volume'+(clean?', coupés avant la première image':', dessinés comme pour un joueur (le moteur les a retenus pendant les '+held.frames+' premières images)'):'aucune');
    if(clean){
@@ -189,11 +197,11 @@ export async function runBench({game='',mode='2d',handle={kept:[],clean:false,ma
   }else{
    say('mesure du jeu');results.auto=await watch(6);line('Le jeu tel quel',paceText(results.auto)+(results.auto.script!=null?' · script du rendu '+results.auto.script+' ms par image':''));
   }
-  line('Onglet',hidden?'masqué pendant la mesure — à refaire, onglet affiché du début à la fin':'affiché du début à la fin'+(variant?' (chaque démarrage sur une page rechargée)':''));
+  line('Onglet',tabText(tab)+(variant?' (chaque démarrage sur une page rechargée)':''));
  }catch(error){line('Erreur',error?.message||String(error))}
- finally{document.removeEventListener('visibilitychange',seen);try{setAir(state.entities,kept,'all')}catch{}usePost2dPath('auto');chip.remove()}
+ finally{try{setAir(state.entities,kept,'all')}catch{}usePost2dPath('auto');chip.remove()}
  const text=['Banc d’essai WarLike Engine — '+new Date().toISOString(),'Navigateur : '+navigator.userAgent,...lines].join('\n');
- globalThis.__WARLIKE_BENCH__={game,mode,lines:[...lines],results,hidden,text};
+ globalThis.__WARLIKE_BENCH__={game,mode,lines:[...lines],results,tab:{...tab},text};
  // The report, over the game, to be copied.
  const panel=document.createElement('section');panel.id='warlikeBenchReport';panel.setAttribute('role','dialog');panel.setAttribute('aria-label','Rapport du banc d’essai');
  panel.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:95;width:min(92vw,860px);padding:16px;border-radius:10px;background:#10161ff5;color:#e6eef8;font:14px/1.45 system-ui,sans-serif;box-shadow:0 12px 40px #000a';

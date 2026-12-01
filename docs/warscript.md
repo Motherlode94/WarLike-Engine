@@ -151,14 +151,14 @@ Exercice gratuit : adapter les composants et tester en Play.
 Start(){Audio.SetVolume(.5);Audio.SetSpatial(false);Audio.Play();}
 ```
 
-## WS.20 — UI Programming
+## WS.18 — Health System
 
-Texte et interactivité; sliders, images et callbacks à compléter.
+Dégâts et soins natifs; callbacks de mort à compléter.
 
 Exercice gratuit : adapter les composants et tester en Play.
 
 ```csharp
-Start(){UI.SetText(1,"Ready");UI.SetInteractable(1,false);}
+Start(){Health.Damage(20);Health.Heal(5);}
 ```
 
 ## WS.19 — Interaction API
@@ -173,12 +173,12 @@ void Update() {
 }
 ```
 
-## WS.18 — Health System
+## WS.20 — UI Programming
 
-Dégâts et soins natifs; callbacks de mort à compléter.
+Texte et interactivité; sliders, images et callbacks à compléter.
 
 Exercice gratuit : adapter les composants et tester en Play.
 
 ```csharp
-Start(){Health.Damage(20);Health.Heal(5);}
+Start(){UI.SetText(1,"Ready");UI.SetInteractable(1,false);}
 ```

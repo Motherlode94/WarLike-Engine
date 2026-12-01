@@ -1,3 +1,4 @@
+import {damage,setHealth,ensureStats} from './gameplay-components.js';
 import {selectObjectInteraction} from './object-interaction-targeting.js';
 import {activeSelf,setActiveSelf} from './active-hierarchy.js';
 import {callTagsScript} from './object-tags.js';
@@ -114,6 +115,13 @@ export function createScriptApi(entity,ctx,clock,component){
   throw Error('Propriété non modifiable : '+name);
  };
  const call=(name,args)=>{
+  if(name.startsWith('Health.')){
+   if(name==='Health.IsDead'){if(args.length)throw Error('Aucun argument attendu.');return read('health')<=0;}
+   if(args.length!==1)throw Error('Montant requis.');
+   const amount=bounded(args[0],0,1000000);
+   if(name==='Health.Damage')return damage(entity,amount);
+   if(name==='Health.Heal'){ensureStats(entity);return setHealth(entity,read('health')+amount);}
+  }
   if(name==='Interaction.Find'||name==='Interaction.Distance'){
    if(args.length!==1)throw Error('Portée en mètres requise.');
    const hit=selectObjectInteraction(entity,ctx.entities,{mode:ctx.mode,maxDistance:bounded(args[0],.01,100)});

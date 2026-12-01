@@ -365,7 +365,7 @@ export function createSceneItem(kind,{openBlueprint=()=>{}}={}){
   if(kind==='platform-2d'){Object.assign(o,{name:'Platform 2D '+id,w:256,h:28,color:'#657486',solid2d:true,collider2d:defaultCollider2d()})}
   if(kind==='trigger-2d'){Object.assign(o,{name:'Trigger 2D '+id,w:128,h:128,color:'#ad8be1',solid2d:false,collider2d:{...defaultCollider2d(),isTrigger:true}})}
   if(kind==='physics-2d'){Object.assign(o,{name:'Physics Body 2D '+id,collider2d:defaultCollider2d(),rigidbody2d:defaultRigidbody2d(),color:'#e5ab68'})}
-  if(kind==='empty'){Object.assign(o,{name:'GameObject '+id,visible:false,collision3d:false})}
+  if(kind==='empty'){Object.assign(o,{name:'GameObject '+id,visible:false,collision3d:false,solid2d:false,solid3d:false})}
   if(kind==='platformer-enemy'||kind==='platformer-flyer'||kind==='platformer-hazard'){const fly=kind==='platformer-flyer',trap=kind==='platformer-hazard',asset='free-platformer-art-deluxe-'+(trap?'cactus':fly?'flyfly1':'slimewalk1'),a=getAsset(asset);
    Object.assign(o,{name:(trap?'Piège ':fly?'Ennemi volant ':'Ennemi ')+id,type:'prefab',assetId:asset,w:a?.width||64,h:a?.height||64,animation:'idle',behavior:'none',collision3d:false,solid2d:false,...(trap?{platformerHazard:defaultPlatformerHazard()}:{platformerEnemy:{...defaultPlatformerEnemy(),flying:fly,patrol:fly?120:0}})})}
   if(kind==='character'){Object.assign(o,{name:'Character '+id,type:'character',w:64,h:96,skin:'scout',animation:'idle'})}

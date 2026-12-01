@@ -1398,6 +1398,8 @@ document.addEventListener('warlike:company-focus',event=>{if(!state.playing||!co
   const instanceBatches=createInstanceBatches3d(),instancingActive=instancingReady&&view3d.instancing!==false;
   bind(cubes);
   for(const o of objects){
+   // Keep transform-only objects in the hierarchy without submitting fallback geometry.
+   if(o.visible===false&&!o.sceneCamera3d&&!o.cameraRig&&!o.lightType&&!o.audioEnabled&&!o.terrainHeightfield)continue;
    shadowOnly=false;inShadow=true;
    // Mesh Renderer › Cast Shadows: Off leaves the shadow pass, Shadows Only leaves the visible pass.
    const casting=shadowCasting(o);if(casting==='off')inShadow=false;else if(casting==='shadowsOnly')shadowOnly=true;

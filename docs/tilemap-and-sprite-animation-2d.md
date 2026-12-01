@@ -42,3 +42,15 @@ Dans le projet, affecter au GameObject un `spriteDataUrl` correspondant à une i
 ### Architecture
 
 **WarLike Editor** fournit la palette et le pinceau ; **WarLike Engine** assure le rendu, les collisions et le calcul des frames. Le jeu exporté n'emporte pas l'interface d'édition et conserve les données `tilemap2d` et `spriteAnimation2d` dans la scène.
+
+## Terrains (autotile) — 1er décembre 2026
+
+Un terrain se peint comme une tuile, et ses bords se choisissent seuls : chaque cellule prend la tuile qui correspond à ses voisines du même terrain (haut, droite, bas, gauche), pendant qu'on peint, qu'on efface ou qu'on remplit.
+
+- **Essayer tout de suite.** Onglet TileMap → « Terrain herbe (exemple) » ajoute un atlas de quatre tuiles d'herbe (Kenney, CC0) et son terrain. Le bouton ne fait rien si le TileMap a déjà un atlas.
+- **Avec son propre atlas.** Sélectionner dans l'atlas la première tuile du terrain, choisir la disposition, puis « ＋ Terrain ». Dispositions : plateforme (gauche, milieu, droite, remplissage), rangée de 3, colonne de 3, bloc 3 × 3, grille 4 × 4 des 16 masques.
+- **Outils.** Pinceau, ligne, rectangle, remplissage et gomme fonctionnent tous avec un terrain. Le remplissage traite un terrain comme une seule zone.
+- **Données.** `tilemap2d.terrains` contient `{name, layout, origin, variants}` ; `variants` liste les 16 tuiles par masque (N=1, E=2, S=4, O=8). Rien n'est ajouté par cellule : une cellule appartient à un terrain quand sa tuile fait partie de ses variantes. Une carte peinte avec des terrains s'ouvre donc et s'affiche à l'identique dans un build qui ne les connaît pas, et une carte ancienne se comporte comme avant.
+- **Limites.** Les raccords tiennent compte des quatre voisines directes, pas des diagonales : pas de coins intérieurs. Deux terrains voisins ne se mélangent pas. Seule la couche active est raccordée. « − Terrain » retire la définition et laisse les cellules telles qu'elles sont. Les tuiles de couleur intégrées (Herbe, Mur…) n'ont pas de variantes.
+
+Code : règles dans `js/core/tilemap-2d.js` (`addTerrain2d`, `connectTerrains2d`, `terrainVariants2d`), interface dans `js/ui/tilemap-editor-2d.js`. Tests : `tests/tilemap-terrains.test.mjs`.

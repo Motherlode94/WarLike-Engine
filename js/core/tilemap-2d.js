@@ -42,6 +42,8 @@ export function paintTile2d(entity,x,y,kind='grass'){
  const cells=activeTileCells2d(entity.tilemap2d);
  const previous=cells[tile.key]||null,next=kind==='erase'?null:kind;
  if(previous===next)return false;
+ // Painting a terrain over a cell that already belongs to it changes nothing: its variant is chosen by its neighbours.
+ if(next&&previous){const terrain=terrainOf2d(entity.tilemap2d,next);if(terrain>=0&&terrain===terrainOf2d(entity.tilemap2d,previous))return false;}
  if(next)cells[tile.key]=next;else delete cells[tile.key];
  return true;
 }
@@ -99,8 +101,10 @@ export function paintTileArea2d(entity,from,to,kind,tool='rectangle'){
  }else if(tool==='fill'){
   const target=activeTileCells2d(map)[from.col+','+from.row]??null;
   if(target===(kind==='erase'?null:kind))return 0;
+  // A terrain is filled as one area, whatever variant each of its cells shows.
+  const targetTerrain=terrainOf2d(map,target),matches=value=>value===target||(targetTerrain>=0&&terrainOf2d(map,value)===targetTerrain);
   const queue=[[from.col,from.row]],seen=new Set([from.col+','+from.row]);
-  for(let i=0;i<queue.length;i++){const [x,y]=queue[i];if((activeTileCells2d(map)[x+','+y]??null)!==target)continue;paint(x,y);
+  for(let i=0;i<queue.length;i++){const [x,y]=queue[i];if(!matches(activeTileCells2d(map)[x+','+y]??null))continue;paint(x,y);
    for(const [nx,ny] of [[x-1,y],[x+1,y],[x,y-1],[x,y+1]]){const key=nx+','+ny;if(inside(nx,ny)&&!seen.has(key)){seen.add(key);queue.push([nx,ny]);}}
   }
  }
@@ -119,6 +123,71 @@ export function connectTerrain2d(map,variants){
  const cells=activeTileCells2d(map),kinds=new Set(variants),updates=[];
  for(const [key,kind] of Object.entries(cells)){if(!kinds.has(kind)||!/^\d+,\d+$/.test(key))continue;const [x,y]=key.split(',').map(Number);if(x>=map.columns||y>=map.rows)continue;const next=variants[terrainMask2d(map,x,y,variants)];if(next!==kind)updates.push([key,next]);}
  for(const [key,kind] of updates)cells[key]=kind;return updates.length;
+}
+
+/**
+ * Terrains (autotile). A terrain is a named set of 16 atlas tiles, one per cardinal mask (N=1 E=2 S=4 W=8).
+ * A cell belongs to a terrain when its tile is one of the terrain's tiles: nothing else is stored per cell,
+ * so a map painted with terrains still opens and renders in a build that does not know them.
+ * The layouts describe how the tiles are arranged in the atlas, starting at the terrain's first tile.
+ */
+export const TERRAIN_LAYOUTS=Object.freeze({
+ platform4:{label:'Plateforme : gauche, milieu, droite, remplissage',columns:4,rows:1},
+ row3:{label:'Rangée de 3 : gauche, milieu, droite',columns:3,rows:1},
+ column3:{label:'Colonne de 3 : haut, milieu, bas',columns:1,rows:3},
+ block9:{label:'Bloc 3 × 3 : coins, bords et centre',columns:3,rows:3},
+ grid16:{label:'Grille 4 × 4 : les 16 masques dans l’ordre',columns:4,rows:4}
+});
+export const MAX_TERRAINS_2D=32;
+// Position of a cell along one axis: 0 start, 1 middle, 2 end. A cell with no neighbour on the axis counts as `alone`.
+const along=(before,after,alone)=>before&&after?1:after?0:before?2:alone;
+function terrainSlot(layout,mask){
+ const n=!!(mask&1),e=!!(mask&2),s=!!(mask&4),w=!!(mask&8);
+ if(layout==='grid16')return [mask%4,mask>>2];
+ if(layout==='row3')return [along(w,e,1),0];
+ if(layout==='column3')return [0,along(n,s,1)];
+ if(layout==='block9')return [along(w,e,1),along(n,s,0)];
+ if(layout==='platform4')return [n?3:along(w,e,1),0];
+ return null;
+}
+/** The 16 tiles of a terrain, indexed by mask, or null when the layout does not fit in the atlas at `origin`. */
+export function terrainVariants2d(atlas,layout,origin){
+ const shape=Object.hasOwn(TERRAIN_LAYOUTS,layout)?TERRAIN_LAYOUTS[layout]:null;
+ if(!shape||!atlas||!Number.isInteger(atlas.columns)||!Number.isInteger(atlas.rows)||atlas.columns<1||atlas.rows<1||atlas.columns*atlas.rows>4096||!Number.isInteger(origin)||origin<0||origin>=atlas.columns*atlas.rows)return null;
+ const col=origin%atlas.columns,row=Math.floor(origin/atlas.columns);
+ if(col+shape.columns>atlas.columns||row+shape.rows>atlas.rows)return null;
+ return Array.from({length:16},(_,mask)=>{const [x,y]=terrainSlot(layout,mask);return 'atlas:'+((row+y)*atlas.columns+col+x)});
+}
+const validTerrain=(map,terrain)=>!!terrain&&Array.isArray(terrain.variants)&&terrain.variants.length===16&&terrain.variants.every(v=>typeof v==='string'&&tileAtlasDefinition2d(map,v));
+export function terrains2d(map){return Array.isArray(map?.terrains)?map.terrains:[]}
+/** Index of the terrain a tile belongs to, or -1. */
+export function terrainOf2d(map,kind){
+ if(typeof kind!=='string'||!kind.startsWith('atlas:'))return -1;
+ const list=terrains2d(map);for(let i=0;i<list.length;i++)if(validTerrain(map,list[i])&&list[i].variants.includes(kind))return i;
+ return -1;
+}
+/** The tile to paint with for a palette value: `terrain:<index>` gives that terrain's lone tile; anything else is returned as is. */
+export function terrainBrush2d(map,value){
+ const m=/^terrain:(\d+)$/.exec(String(value)),terrain=m?terrains2d(map)[Number(m[1])]:null;
+ return m?(validTerrain(map,terrain)?terrain.variants[0]:null):value;
+}
+export function addTerrain2d(map,{name='Terrain',layout,origin}={}){
+ if(!map?.atlas||terrains2d(map).length>=MAX_TERRAINS_2D)return null;
+ const variants=terrainVariants2d(map.atlas,layout,origin);if(!variants)return null;
+ // A tile may only belong to one terrain, otherwise the terrain of a cell would be ambiguous.
+ if(variants.some(v=>terrainOf2d(map,v)>=0))return null;
+ const terrain={name:String(name).trim().slice(0,40)||'Terrain',layout,origin,variants};
+ (map.terrains??=[]).push(terrain);return terrain;
+}
+/** Removes the definition only: the cells keep the tiles they show. */
+export function removeTerrain2d(map,index){
+ if(!Array.isArray(map?.terrains)||!Number.isInteger(index)||index<0||index>=map.terrains.length)return false;
+ map.terrains.splice(index,1);if(!map.terrains.length)delete map.terrains;return true;
+}
+/** Re-picks the tile of every terrain cell of the active layer from its neighbours. Returns the number of cells changed. */
+export function connectTerrains2d(map){
+ let changed=0;for(const terrain of terrains2d(map))if(validTerrain(map,terrain))changed+=connectTerrain2d(map,terrain.variants);
+ return changed;
 }
 
 /** Capture a bounded rectangle on the active layer, retaining sparse offsets. */

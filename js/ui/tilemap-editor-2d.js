@@ -4,7 +4,17 @@ import {state,notify} from '../core/state.js';
 import {workspace} from '../core/workspaces.js';
 import {record} from '../core/history.js';
 import {toWorld} from '../core/camera.js';
-import {defaultTilemap2d,paintTile2d,paintTileArea2d,tileAt,TILE_TYPES,tilemapLayers2d,connectTerrain2d,captureTilePattern2d,stampTilePattern2d,paintRoad2d,stampDistrict2d,generateTerrainLayer2d} from '../core/tilemap-2d.js';
+import {defaultTilemap2d,paintTile2d,paintTileArea2d,tileAt,TILE_TYPES,tilemapLayers2d,connectTerrain2d,captureTilePattern2d,stampTilePattern2d,paintRoad2d,stampDistrict2d,generateTerrainLayer2d,TERRAIN_LAYOUTS,terrains2d,addTerrain2d,removeTerrain2d,connectTerrains2d,terrainBrush2d} from '../core/tilemap-2d.js';
+
+// The four grass tiles shipped with the engine (Kenney, CC0), in the order of the `platform4` layout.
+export const SAMPLE_TERRAIN_TILES=Object.freeze(['grassLeft','grassMid','grassRight','grassCenter'].map(name=>'./assets/free/kenney/platformer-art-deluxe/Tiles/'+name+'.png'));
+// Builds one atlas row from separate tile images, so a terrain can be tried without preparing an atlas.
+export async function buildTileAtlasRow(urls,size=70){
+ const images=await Promise.all(urls.map(url=>new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>reject(Error('Tuile introuvable : '+url));image.src=url})));
+ const canvas=document.createElement('canvas');canvas.width=size*images.length;canvas.height=size;const context=canvas.getContext('2d');
+ images.forEach((image,index)=>context.drawImage(image,index*size,0,size,size));
+ return {dataUrl:canvas.toDataURL('image/png'),columns:images.length,rows:1};
+}
 
 export function createTilemap2d(){
  if(state.playing||workspace.mode!=='2d')return null;
@@ -39,12 +49,47 @@ export function initTilemapEditor2d(canvas){
  layerCollision.onclick=()=>{const map=selected()?.tilemap2d,l=map?.layers?.[(map.activeLayer??0)-1];if(!l||state.playing||stroke)return;l.collision=l.collision===false;record('TileMap · Collision');notify();};
  const connect=document.createElement('button');connect.type='button';connect.textContent='Raccorder terrain';connect.title='Atlas de 16 variantes dans l’ordre des masques N=1 E=2 S=4 O=8';
  connect.onclick=()=>{const map=selected()?.tilemap2d;if(state.playing||stroke||!map?.atlas)return;const input=prompt('Indices des 16 variantes (masques 0–15), séparés par virgules',Array.from({length:16},(_,i)=>i).join(','));if(input===null)return;const values=input.split(',').map(s=>s.trim());if(values.length!==16||values.some(v=>!/^\d+$/.test(v)))return;const count=connectTerrain2d(map,values.map(v=>'atlas:'+Number(v)));if(count){record('TileMap · Raccords terrain');notify();}}; 
+ // Terrains (autotile): a terrain is painted like a tile; borders and corners follow the neighbours.
+ const terrainLayout=document.createElement('select');terrainLayout.setAttribute('aria-label','Disposition du terrain dans l’atlas');terrainLayout.title='Comment les tuiles du terrain sont rangées dans l’atlas, à partir de la tuile sélectionnée';
+ for(const [value,data] of Object.entries(TERRAIN_LAYOUTS)){const option=document.createElement('option');option.value=value;option.textContent=data.label;terrainLayout.append(option);}
+ const terrainAdd=document.createElement('button');terrainAdd.type='button';terrainAdd.textContent='＋ Terrain';terrainAdd.title='Crée un terrain à partir de la tuile d’atlas sélectionnée (la première du bloc, en haut à gauche)';
+ const terrainRemove=document.createElement('button');terrainRemove.type='button';terrainRemove.textContent='− Terrain';terrainRemove.title='Retire le terrain sélectionné. Les cellules déjà peintes gardent leurs tuiles.';
+ const terrainSample=document.createElement('button');terrainSample.type='button';terrainSample.textContent='Terrain herbe (exemple)';terrainSample.title='Ajoute un atlas de quatre tuiles d’herbe (Kenney, CC0) et son terrain, pour essayer l’autotile';
+ const say=message=>{info.textContent=message};
+ terrainAdd.onclick=()=>{const map=selected()?.tilemap2d;if(!map||state.playing||stroke)return;
+  if(!map.atlas){say('Importe d’abord un atlas PNG dans l’onglet TileSet, ou utilise « Terrain herbe (exemple) ».');return}
+  if(!select.value.startsWith('atlas:')){say('Sélectionne dans l’atlas la première tuile du terrain (en haut à gauche du bloc).');return}
+  const name=prompt('Nom du terrain','Terrain '+(terrains2d(map).length+1));if(!name?.trim())return;
+  const terrain=addTerrain2d(map,{name,layout:terrainLayout.value,origin:Number(select.value.slice(6))});
+  if(!terrain){say('Terrain impossible ici : la disposition dépasse de l’atlas, ou une de ses tuiles appartient déjà à un terrain.');return}
+  record('TileMap · Ajouter terrain');notify();select.value='terrain:'+(terrains2d(map).length-1);refreshPalette();say('Terrain « '+terrain.name+' » prêt : peins avec le pinceau, les bords se choisissent seuls.');};
+ terrainRemove.onclick=()=>{const map=selected()?.tilemap2d,m=/^terrain:(\d+)$/.exec(select.value);if(!map||!m||state.playing||stroke)return;if(removeTerrain2d(map,Number(m[1]))){record('TileMap · Retirer terrain');notify();}};
+ terrainSample.onclick=async()=>{const owner=selected(),map=owner?.tilemap2d;if(!map||state.playing||stroke)return;
+  if(map.atlas){say('Ce TileMap a déjà un atlas : crée le terrain avec « ＋ Terrain » à partir de ses tuiles.');return}
+  try{const atlas=await buildTileAtlasRow(SAMPLE_TERRAIN_TILES);if(state.playing||selected()!==owner||owner.tilemap2d.atlas)return;
+   owner.tilemap2d.atlas={...atlas,solidTiles:[0,1,2,3]};addTerrain2d(owner.tilemap2d,{name:'Herbe',layout:'platform4',origin:0});
+   record('TileMap · Terrain herbe');notify();select.value='terrain:0';refreshPalette();say('Terrain « Herbe » prêt : peins, les bords se choisissent seuls.');
+  }catch(error){say(error.message)}};
+ let shownTerrains='';
+ function syncTerrains(owner){
+  const list=terrains2d(owner?.tilemap2d),signature=(owner?.id??'')+'|'+list.map(t=>t.name).join('|');
+  terrainAdd.disabled=terrainRemove.disabled=terrainSample.disabled=terrainLayout.disabled=!owner||state.playing;
+  if(owner&&!state.playing)terrainRemove.disabled=!select.value.startsWith('terrain:');
+  if(signature===shownTerrains)return;shownTerrains=signature;
+  const previous=select.value;select.querySelectorAll('[data-terrain]').forEach(e=>e.remove());palette.querySelectorAll('[data-terrain]').forEach(e=>e.remove());
+  list.forEach((terrain,index)=>{const value='terrain:'+index,option=document.createElement('option');option.value=value;option.textContent='Terrain · '+terrain.name;option.dataset.terrain='';select.prepend(option);
+   const button=document.createElement('button');button.type='button';button.className='wb2d-tile';button.dataset.terrain='';button.dataset.tileId=value;button.title='Terrain : bords et coins automatiques';
+   const atlas=owner.tilemap2d.atlas,tile=Number(String(terrain.variants?.[0]).slice(6)),thumb=document.createElement('span');
+   if(atlas&&Number.isInteger(tile)){thumb.style.backgroundImage='url("'+atlas.dataUrl+'")';thumb.style.backgroundSize=(atlas.columns*100)+'% '+(atlas.rows*100)+'%';thumb.style.backgroundPosition=(atlas.columns===1?0:(tile%atlas.columns)*100/(atlas.columns-1))+'% '+(atlas.rows===1?0:Math.floor(tile/atlas.columns)*100/(atlas.rows-1))+'%';}
+   button.append(thumb,document.createTextNode('▦ '+terrain.name));button.onclick=()=>{select.value=value;refreshPalette();drawState();};palette.prepend(button);});
+  select.value=[...select.options].some(o=>o.value===previous)?previous:(list.length?'terrain:0':select.options[0]?.value);refreshPalette();
+ }
  const patternSelect=document.createElement('select');patternSelect.setAttribute('aria-label','Motif TileMap');let patternOwner=null;
  function refreshPatterns(owner){const previous=patternOwner===owner?patternSelect.value:'';patternOwner=owner;const patterns=owner?.tilemap2d?.patterns||[];patternSelect.replaceChildren(...patterns.map((p,i)=>{const option=document.createElement('option');option.value=String(i);option.textContent=p.name;return option;}));if(previous!==''&&patterns[Number(previous)])patternSelect.value=previous;patternSelect.disabled=state.playing||!patterns.length;}
  const urbanWidth=document.createElement('input');urbanWidth.type='number';urbanWidth.min='1';urbanWidth.max='9';urbanWidth.value='3';urbanWidth.setAttribute('aria-label','Largeur route en tuiles');
  const generate=document.createElement('button');generate.type='button';generate.textContent='Générer terrain';
  generate.onclick=()=>{const map=selected()?.tilemap2d;if(!map||state.playing||stroke||(map.layers?.length??0)>=15)return;const input=prompt('Seed, niveau eau (0–1), échelle du relief','1,0.3,8');if(input===null)return;const parts=input.split(',');if(parts.length!==3||parts.some(p=>!p.trim()))return;const [seed,water,scale]=parts.map(Number);const layer=generateTerrainLayer2d(map,{seed,water,scale});if(!layer)return;(map.layers??=[]).push(layer);map.activeLayer=map.layers.length;record('TileMap · Génération terrain');notify();};
- bar.append(create,toggle,tool,select,layerSelect,layerAdd,layerVisible,layerCollision,connect,patternSelect,urbanWidth,generate,info);
+ bar.append(create,toggle,tool,select,layerSelect,layerAdd,layerVisible,layerCollision,terrainLayout,terrainAdd,terrainRemove,terrainSample,connect,patternSelect,urbanWidth,generate,info);
  const dock=document.getElementById('tileMapContent'),setDock=document.getElementById('tileSetContent');
  const palette=document.createElement('div');palette.className='wb2d-palette';
  if(dock){bar.style.cssText='display:flex;gap:5px;align-items:center;flex-wrap:wrap;padding:5px';dock.append(bar,palette);}else host.append(bar);
@@ -70,7 +115,7 @@ export function initTilemapEditor2d(canvas){
  function refreshAtlasHighlight(){if(atlasWorkspace.hidden)return;const atlas=selected()?.tilemap2d?.atlas;if(!atlas)return;atlasGrid.style.backgroundImage='linear-gradient(to right,#ffffff66 1px,transparent 1px),linear-gradient(to bottom,#ffffff66 1px,transparent 1px)';atlasGrid.style.backgroundSize=(100/atlas.columns)+'% '+(100/atlas.rows)+'%';const index=select.value.startsWith('atlas:')?Number(select.value.slice(6)):-1;atlasHighlight.hidden=index<0||index>=atlas.columns*atlas.rows;if(!atlasHighlight.hidden){atlasHighlight.style.left=(index%atlas.columns*100/atlas.columns)+'%';atlasHighlight.style.top=(Math.floor(index/atlas.columns)*100/atlas.rows)+'%';atlasHighlight.style.width=(100/atlas.columns)+'%';atlasHighlight.style.height=(100/atlas.rows)+'%';}}
  const swatches=new Map();
  for(const [id,data] of Object.entries(TILE_TYPES)){const b=document.createElement('button');b.type='button';b.className='wb2d-tile';const color=document.createElement('span');color.style.background=data.color;b.append(color,document.createTextNode(data.label));b.onclick=()=>{select.value=id;refreshPalette();};palette.append(b);swatches.set(id,b);}
- function refreshPalette(){refreshAtlasHighlight();for(const [id,b] of swatches){b.classList.toggle('active',select.value===id);b.setAttribute('aria-pressed',String(select.value===id));}for(const b of palette.querySelectorAll('[data-atlas]')){const chosen=b.dataset.tileId===select.value;b.classList.toggle('active',chosen);b.setAttribute('aria-pressed',String(chosen));}}
+ function refreshPalette(){refreshAtlasHighlight();for(const [id,b] of swatches){b.classList.toggle('active',select.value===id);b.setAttribute('aria-pressed',String(select.value===id));}for(const b of palette.querySelectorAll('[data-atlas],[data-terrain]')){const chosen=b.dataset.tileId===select.value;b.classList.toggle('active',chosen);b.setAttribute('aria-pressed',String(chosen));}}
  select.addEventListener('change',refreshPalette);refreshPalette();
  if(setDock){const title=document.createElement('strong');title.textContent='TileSet · Tuiles intégrées';setDock.append(title);for(const data of Object.values(TILE_TYPES)){const row=document.createElement('div');row.className='wb2d-tile-definition';const color=document.createElement('span');color.style.background=data.color;row.append(color,document.createTextNode(data.label+' — '+(data.solid?'Collision solide':'Sans collision')));setDock.append(row);}}
  const atlasControls=document.createElement('div'),atlasFile=document.createElement('input'),atlasCols=document.createElement('input'),atlasRows=document.createElement('input'),atlasStatus=document.createElement('span');atlasFile.type='file';atlasFile.accept='image/png';for(const [input,label] of [[atlasCols,'Colonnes'],[atlasRows,'Lignes']]){input.type='number';input.min='1';input.max='64';input.value='1';input.setAttribute('aria-label',label);atlasControls.append(document.createTextNode(label+' '),input);}atlasControls.append(atlasFile,atlasStatus);setDock?.append(atlasControls);
@@ -101,35 +146,38 @@ export function initTilemapEditor2d(canvas){
  document.addEventListener('warlike:bottom-tab',e=>{if(e.detail.tab!=='tilemap'){editing=false;toggle.textContent='Peindre';drawState();}});
  let editing=false,stroke=null;
  const selected=()=>state.entities.find(e=>state.selected.includes(e.id)&&e.tilemap2d)||null;
- const drawState=()=>{const visible=workspace.mode==='2d'&&!state.playing;bar.hidden=!visible;bar.style.display=visible?'flex':'none';const active=selected();toggle.disabled=!active;info.textContent=active?active.name:'Sélectionne un Tilemap';toggle.setAttribute('aria-pressed',String(editing));syncAtlas();refreshLayers(active);refreshPatterns(active);};
+ const drawState=()=>{const visible=workspace.mode==='2d'&&!state.playing;bar.hidden=!visible;bar.style.display=visible?'flex':'none';const active=selected();toggle.disabled=!active;info.textContent=active?active.name:'Sélectionne un Tilemap';toggle.setAttribute('aria-pressed',String(editing));syncAtlas();syncTerrains(active);refreshLayers(active);refreshPatterns(active);};
  toggle.onclick=()=>{editing=!editing;toggle.textContent=editing?'Peinture : active':'Peindre';drawState()};
  const pointerWorld=e=>{
   const r=canvas.getBoundingClientRect();return toWorld({x:(e.clientX-r.left)*canvas.clientWidth/r.width,y:(e.clientY-r.top)*canvas.clientHeight/r.height});
  };
  const draw=e=>{
   const entity=selected();if(!entity)return false;
-  const w=pointerWorld(e),changed=paintTile2d(entity,w.x,w.y,select.value);
-  if(changed){stroke.moved=true;notify()}
+  const w=pointerWorld(e),changed=paintTile2d(entity,w.x,w.y,stroke.kind);
+  if(changed){stroke.moved=true;reconnect();notify()}
   return changed;
  };
+ // After any change, every terrain cell re-picks its tile from its neighbours.
+ const reconnect=()=>{if(stroke?.owner)connectTerrains2d(stroke.owner.tilemap2d)};
  canvas.addEventListener('pointerdown',e=>{
   if(stroke||!editing||state.playing||workspace.mode!=='2d'||e.button!==0||e.altKey||!selected())return;
   e.preventDefault();e.stopImmediatePropagation();
   const entity=selected(),w=pointerWorld(e),start=tileAt(entity,w.x,w.y);if(!start)return;
-  stroke={pointer:e.pointerId,moved:false,owner:entity,start,last:start,tool:tool.value,kind:select.value};
+  const kind=terrainBrush2d(entity.tilemap2d,select.value);if(!kind)return;
+  stroke={pointer:e.pointerId,moved:false,owner:entity,start,last:start,tool:tool.value,kind};
   canvas.setPointerCapture(e.pointerId);
-  if(stroke.tool==='district'){const pattern=entity.tilemap2d.patterns?.[Number(patternSelect.value)];if(pattern){const input=prompt('Colonnes,lignes,espacement','2,2,1');if(input!==null){const [cols,rows,gap]=input.split(',').map(Number);stroke.moved=stampDistrict2d(entity.tilemap2d,start,pattern,cols,rows,gap)>0;if(stroke.moved)notify();}}}
-  else if(stroke.tool==='patternStamp'){const pattern=entity.tilemap2d.patterns?.[Number(patternSelect.value)];stroke.moved=stampTilePattern2d(entity.tilemap2d,start,pattern)>0;if(stroke.moved)notify();}
+  if(stroke.tool==='district'){const pattern=entity.tilemap2d.patterns?.[Number(patternSelect.value)];if(pattern){const input=prompt('Colonnes,lignes,espacement','2,2,1');if(input!==null){const [cols,rows,gap]=input.split(',').map(Number);stroke.moved=stampDistrict2d(entity.tilemap2d,start,pattern,cols,rows,gap)>0;if(stroke.moved){reconnect();notify();}}}}
+  else if(stroke.tool==='patternStamp'){const pattern=entity.tilemap2d.patterns?.[Number(patternSelect.value)];stroke.moved=stampTilePattern2d(entity.tilemap2d,start,pattern)>0;if(stroke.moved){reconnect();notify();}}
   else if(stroke.tool==='brush')draw(e);
-  else if(stroke.tool==='fill'){stroke.moved=paintTileArea2d(stroke.owner,start,start,stroke.kind,'fill')>0;if(stroke.moved)notify();}
+  else if(stroke.tool==='fill'){stroke.moved=paintTileArea2d(stroke.owner,start,start,stroke.kind,'fill')>0;if(stroke.moved){reconnect();notify();}}
  },true);
  canvas.addEventListener('pointermove',e=>{
   if(!stroke||e.pointerId!==stroke.pointer)return;
-  e.preventDefault();e.stopImmediatePropagation();if(state.playing||selected()!==stroke.owner)return;const w=pointerWorld(e),cell=tileAt(stroke.owner,w.x,w.y);if(!cell)return;if(stroke.tool==='brush'){if(paintTileArea2d(stroke.owner,stroke.last,cell,stroke.kind,'line')){stroke.moved=true;notify();}}stroke.last=cell;
+  e.preventDefault();e.stopImmediatePropagation();if(state.playing||selected()!==stroke.owner)return;const w=pointerWorld(e),cell=tileAt(stroke.owner,w.x,w.y);if(!cell)return;if(stroke.tool==='brush'){if(paintTileArea2d(stroke.owner,stroke.last,cell,stroke.kind,'line')){stroke.moved=true;reconnect();notify();}}stroke.last=cell;
  },true);
  const finish=e=>{
   if(!stroke||e.pointerId!==stroke.pointer)return;
-  e.stopImmediatePropagation();if(e.type==='pointerup'&&!state.playing&&selected()===stroke.owner&&stroke.tool==='road'){const w=pointerWorld(e),end=tileAt(stroke.owner,w.x,w.y);if(end)stroke.moved=paintRoad2d(stroke.owner,stroke.start,end,stroke.kind,Number(urbanWidth.value))>0;}if(e.type==='pointerup'&&!state.playing&&selected()===stroke.owner&&stroke.tool==='patternCapture'){const w=pointerWorld(e),end=tileAt(stroke.owner,w.x,w.y),map=stroke.owner.tilemap2d;if(end&&(map.patterns?.length??0)<64){const name=prompt('Nom du motif','Motif '+((map.patterns?.length??0)+1));if(name?.trim()){const pattern=captureTilePattern2d(map,stroke.start,end,name);if(pattern){(map.patterns??=[]).push(pattern);stroke.moved=true;}}}}if(e.type==='pointerup'&&!state.playing&&selected()===stroke.owner&&['line','rectangle'].includes(stroke.tool)){const w=pointerWorld(e),end=tileAt(stroke.owner,w.x,w.y);if(end)stroke.moved=paintTileArea2d(stroke.owner,stroke.start,end,stroke.kind,stroke.tool)>0;}if(stroke.moved){record('Peindre Tilemap 2D');notify();}
+  e.stopImmediatePropagation();if(e.type==='pointerup'&&!state.playing&&selected()===stroke.owner&&stroke.tool==='road'){const w=pointerWorld(e),end=tileAt(stroke.owner,w.x,w.y);if(end)stroke.moved=paintRoad2d(stroke.owner,stroke.start,end,stroke.kind,Number(urbanWidth.value))>0;}if(e.type==='pointerup'&&!state.playing&&selected()===stroke.owner&&stroke.tool==='patternCapture'){const w=pointerWorld(e),end=tileAt(stroke.owner,w.x,w.y),map=stroke.owner.tilemap2d;if(end&&(map.patterns?.length??0)<64){const name=prompt('Nom du motif','Motif '+((map.patterns?.length??0)+1));if(name?.trim()){const pattern=captureTilePattern2d(map,stroke.start,end,name);if(pattern){(map.patterns??=[]).push(pattern);stroke.moved=true;}}}}if(e.type==='pointerup'&&!state.playing&&selected()===stroke.owner&&['line','rectangle'].includes(stroke.tool)){const w=pointerWorld(e),end=tileAt(stroke.owner,w.x,w.y);if(end)stroke.moved=paintTileArea2d(stroke.owner,stroke.start,end,stroke.kind,stroke.tool)>0;}if(stroke.moved){reconnect();record('Peindre Tilemap 2D');notify();}
   stroke=null;drawState();
  };
  canvas.addEventListener('pointerup',finish,true);

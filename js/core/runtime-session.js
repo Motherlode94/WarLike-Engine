@@ -1,5 +1,6 @@
 import {queueScene as queueWarScriptScene,saveGameSlot,queueLoadGame,hasGameSlot} from './game-session.js';
 import {tickScriptAutoSave,resetScriptSaves} from './script-api-save.js';
+import {tickPrefabRuntime,purgeDestroyedCopies,resetPrefabRuntime} from './script-api-prefab.js';
 import {stepHunt} from './paranormal-hunt.js';
 import {hauntObject} from './paranormal-haunted-object.js';
 import {recordEvidence,evidenceProgress} from './paranormal-evidence.js';
@@ -35,7 +36,7 @@ import {workspace} from './workspaces.js';
 import {gameplayKeys,gameplayInputBlocked} from './gameplay-input.js';
 import {isLanGuest} from './lan-state.js';
 import {sequenceRuntime,emitSequenceSignal,prepareCombatBlueprints} from './logic-sequences.js';
-import {state} from './state.js';
+import {state,keepEntities} from './state.js';
 import {gameProject} from './game-project.js';
 import {gameIsRunning} from './game-session.js';
 import {startComponentRuntime,resetComponentRuntime,updateComponentRuntime} from './component-runtime.js';
@@ -65,7 +66,7 @@ export function stopRuntimeSession(){
  const errors=cleanupPlay([
   ()=>physicsContactEvents2d.reset(),resetAnimationRuntime,()=>webScriptRuntime.stop(),
   ()=>{if(stopNative)Promise.resolve(requestNative('/stop',{revision:stoppedRevision})).catch(()=>{})},
-  ()=>warScriptRuntime.stop(),resetScriptSaves,resetCombatRuntime,resetComponentRuntime,resetHorror,resetParanormalActors,announce
+  ()=>warScriptRuntime.stop(),resetScriptSaves,resetPrefabRuntime,resetCombatRuntime,resetComponentRuntime,resetHorror,resetParanormalActors,announce
  ]);
  resetGamepadInput(state);
  if(errors.length)throw new AggregateError(errors,'Nettoyage du runtime incomplet');
@@ -96,7 +97,7 @@ function finishBrowserFrame(dt,update,run,isolated=false){
  try{return finishSampledBrowserFrame(dt,update,run,isolated)}
  finally{state.keys=liveKeys;state.keyPresses=livePresses;if(!state.playing||!gameIsRunning()||gameplayInputBlocked()||actor&&!state.entities.includes(actor)){liveKeys.clear();livePresses.clear();}}
 }
-function finishSampledBrowserFrame(dt,update,run,isolated=false){if(run&&!isLanGuest())prepareCombatBlueprints(scriptContext());if(run){if(!isLanGuest()){if(!isolated)profileScope('javascript',()=>webScriptRuntime.update(dt,scriptContext()));profileScope('warscript',()=>warScriptRuntime.update(dt,scriptContext()));if(gameIsRunning())try{tickScriptAutoSave(dt,saveScriptGame,{project:gameProject})}catch(error){console.warn('[WarLike] Sauvegarde automatique impossible :',error instanceof Error?error.message:error)}}profileScope('components',()=>updateComponentRuntime(dt))}if(run&&!isLanGuest()){profileScope('moving-platforms',()=>updateMovingPlatforms(state.entities,dt,{mode:workspace.mode}));profileScope('navigation',()=>stepNavigationAgents(state.entities,dt,{mode:workspace.mode}));profileScope('animals',()=>stepAnimalControllers(state.entities,dt,{mode:workspace.mode}))}profileScope('gameplay',()=>update?.(dt));
+function finishSampledBrowserFrame(dt,update,run,isolated=false){if(run&&!isLanGuest())prepareCombatBlueprints(scriptContext());if(run){if(!isLanGuest()){if(!isolated)profileScope('javascript',()=>webScriptRuntime.update(dt,scriptContext()));profileScope('warscript',()=>warScriptRuntime.update(dt,scriptContext()));if(gameIsRunning()){tickPrefabRuntime(dt,state.entities);purgeDestroyedCopies(state.entities,keepEntities)}if(gameIsRunning())try{tickScriptAutoSave(dt,saveScriptGame,{project:gameProject})}catch(error){console.warn('[WarLike] Sauvegarde automatique impossible :',error instanceof Error?error.message:error)}}profileScope('components',()=>updateComponentRuntime(dt))}if(run&&!isLanGuest()){profileScope('moving-platforms',()=>updateMovingPlatforms(state.entities,dt,{mode:workspace.mode}));profileScope('navigation',()=>stepNavigationAgents(state.entities,dt,{mode:workspace.mode}));profileScope('animals',()=>stepAnimalControllers(state.entities,dt,{mode:workspace.mode}))}profileScope('gameplay',()=>update?.(dt));
  if(run&&!isLanGuest()&&gameIsRunning())profileScope('paranormal',()=>tickParanormalActors(state.entities,dt,{mode:workspace.mode,signal:emitSequenceSignal,inputOwner:findPlayerActor(state.entities,{mode:workspace.mode}),pressedKeys:gameplayInputBlocked()?new Set():state.keyPresses,heldKeys:gameplayInputBlocked()?new Set():state.keys}));
  if(run&&!isLanGuest()&&gameIsRunning())tickCombat(state.entities,findPlayerActor(state.entities,{mode:workspace.mode}),dt,{...scriptContext(),playing:true,blocked:gameplayInputBlocked()});
  if(run&&!isLanGuest()&&workspace.mode==='2d'&&gameIsRunning()){

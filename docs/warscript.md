@@ -268,3 +268,61 @@ void Gagner(int points) {
     }
 }
 ```
+
+## WS.23 — Prefab API
+
+Créer, détruire et retrouver des objets pendant le jeu, comme `Instantiate` et `Destroy` dans Unity.
+
+### Instantiate
+
+`Instantiate(source)` crée une copie et rend l'**identifiant** du nouvel objet (un `int`).
+
+| Forme | Effet |
+| --- | --- |
+| `Instantiate(source)` | Copie à la place du modèle |
+| `Instantiate(source, position)` | … à une position `Vector3` en mètres (comme `transform.position`) |
+| `Instantiate(source, position, rotationY)` | … tournée de `rotationY` degrés |
+| `Instantiate(source, position, rotationY, parentId)` | … comme enfant d'un autre objet |
+
+La `source` peut être :
+
+- l'identifiant d'un objet de la scène (`Instantiate(12)`) ou son nom (`Instantiate("Balle")`) : c'est le « modèle », copié avec tous ses enfants ;
+- un asset du catalogue : `"crate"` en 2D, un modèle ou une primitive 3D (`"primitive-cube"`).
+
+Astuce : un modèle **caché ou désactivé** dans la scène sert de prefab. Ses copies apparaissent visibles et actives, et leurs scripts redémarrent (`Awake`, `Start`…) avec les valeurs écrites dans le modèle.
+
+### Destroy
+
+`Destroy()` détruit l'objet du script, `Destroy(id)` un autre objet, `Destroy(id, secondes)` après un délai de jeu. Les enfants sont détruits avec lui et `OnDestroy()` est appelé sur leurs scripts. Les copies créées en jeu sont retirées de la scène ; un objet placé dans l'éditeur est seulement marqué détruit, comme avec l'action Blueprint, et **Stop** le rétablit.
+
+### Références
+
+`gameObject.id` (lecture seule), `Find("Nom")`, `FindWithTag("ennemi")`, `CountWithTag("ennemi")` (rendent `0` si rien ne correspond), et `GameObject.Exists(id)`, `GameObject.Name(id)`, `GameObject.Position(id)`, `GameObject.SetPosition(id, position)`, `GameObject.SetActive(id, bool)`, `GameObject.Parent(id)`, `GameObject.SetParent(id, parentId)` (`0` détache).
+
+### Pool d'objets
+
+Pour les objets créés très souvent (balles, particules, ennemis), `Prefab.Preload("Balle", 20)` prépare 20 copies cachées. `Instantiate("Balle")` les réutilise au lieu d'en créer de nouvelles, et `Prefab.Release(id)` en rend une au pool au lieu de la détruire.
+
+Limites : 128 instanciations par image, 10 000 objets par scène, 256 objets par pool.
+
+### Exercice gratuit — WarLike Academy
+
+Un canon qui tire une balle par seconde ; chaque balle disparaît au bout de 3 secondes.
+
+```csharp
+public float cadence = 1;
+private float attente = 0;
+
+Start() {
+    Prefab.Preload("Balle", 10);
+}
+
+Update() {
+    attente = attente - Time.deltaTime;
+    if (attente <= 0) {
+        attente = cadence;
+        int balle = Instantiate("Balle", transform.position);
+        Destroy(balle, 3);
+    }
+}
+```

@@ -179,7 +179,7 @@ test('the Sky carries the hour of its scene: shown in the editor, start of the g
  atmo.setSceneHour([edited],clock,5,true);assert.equal(edited.sky.hour,0);assert.equal(clock.hour,5);
  assert.equal(atmo.setSceneHour([thing('Sol')],clock,7),7);assert.equal(clock.hour,7);
  // Wiring: editor views show the hour of the Sky, the game logic runs the clock once per frame, the old clock yields.
- assert.match(read('js/core/renderer.js'),/if\(!state\.playing\)syncSkyClock\(state\.entities,lighting,false\);const air=atmosphere2dFrame\(/);
+ assert.match(read('js/core/renderer.js'),/if\(!state\.playing\)syncSkyClock\(state\.entities,lighting,false\);const air=atmosphereHoldOpen2d\(\)&&holdAtmosphere2d\(globalThis\.__WARLIKE_BUILD__===true,spritesLoading\(\)\)\?null:atmosphere2dFrame\(/);
  const view=read('js/core/viewport-3d.js');assert.match(view,/if\(workspace\.mode==='3d'&&!state\.playing\)syncSkyClock\(state\.entities,lighting,false\);/);assert.match(view,/updateLighting\(dt,state\.playing&&workspace\.mode==='3d'&&!skyOwner\(state\.entities\)\);/);
  assert.match(read('js/core/logic-sequences.js'),/syncSkyClock\(ctx\.entities,lighting,true,dt\);publishSky\(/);
  const editor=read('js/editor.js');assert.match(editor,/hourInput\.addEventListener\('input',\(\)=>\{setSceneHour\(state\.entities,lighting,Number\(hourInput\.value\),state\.playing\);clockText\(\)\}\)/);assert.match(editor,/setSceneHour\(state\.entities,lighting,Number\(button\.dataset\.dayNightHour\),state\.playing\)/);

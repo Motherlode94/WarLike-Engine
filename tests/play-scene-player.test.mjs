@@ -69,7 +69,7 @@ test('the showcases of the editor are playable from the player page, built by th
 
 test('the in-game benchmark: asked for by the address only, harmless, and not shipped with exported games',async()=>{
  const page=read('js/play-scene.js'),bench=read('play-bench.js');
- assert.match(page,/const bench=params\.get\('bench'\)==='1'\?await import\('\.\.\/play-bench\.js'\):null,handle=bench\?\.prepareBench\(data\);/,'loaded only on request, before the game starts');assert.match(page,/if\(bench\)bench\.runBench\(\{game:id,mode:data\.mode,handle\}\);/);
+ assert.match(page,/const bench=params\.get\('bench'\)==='1'\?await import\('\.\.\/play-bench\.js'\):null,handle=bench\?\.prepareBench\(data,\{clean:params\.get\('start'\)==='clean'\}\);/,'loaded only on request, before the game starts');assert.match(page,/if\(bench\)bench\.runBench\(\{game:id,mode:data\.mode,handle\}\);/);
  for(const word of ['localStorage','sessionStorage','indexedDB','fetch(','getImageData','readPixels','toDataURL'])assert.ok(!bench.includes(word),'the benchmark does not touch '+word);
  assert.doesNotMatch(bench,/https?:\/\//,'no outside address');
  for(const list of ['js/core/player-modules.js','runtime-files.json'])assert.ok(!read(list).includes('play-bench.js'),'a tool of the site: not in '+list);
@@ -87,7 +87,9 @@ test('the benchmark switches the atmosphere of a 2D game off before its first im
  const {prepareBench,setAir,BENCH_PARTS,BENCH_DROPS}=await import('../play-bench.js');
  const data=gameDefinitionFor(await playableGames['vitrine-2d'](),'vitrine-2d'),scene=data.project.scenes.find(s=>s.id===data.project.startupSceneId);
  const air=()=>scene.entities.filter(o=>o.sky||o.weather||o.volume),before=structuredClone(air());
- const {kept}=prepareBench(data);
+ // By default the game starts as for a player: its atmosphere is only noted.
+ {const plain=gameDefinitionFor(await playableGames['vitrine-2d'](),'vitrine-2d'),copy=structuredClone(plain),noted=prepareBench(plain);assert.deepEqual(plain,copy,'nothing is changed');assert.equal(noted.clean,false);assert.equal(noted.kept.length,3)}
+ const {kept,clean}=prepareBench(data,{clean:true});assert.equal(clean,true);
  assert.deepEqual(kept.map(k=>k.key).sort(),['sky','volume','weather']);assert.ok(air().every(o=>(o.sky||o.weather||o.volume).enabled===false),'nothing of the atmosphere is drawn on the first image');
  assert.deepEqual(kept.map(k=>k.original),before.map(o=>o.sky||o.weather||o.volume),'what was there is kept');
  const entities=scene.entities,get=key=>entities.find(o=>o[key])[key];
@@ -106,5 +108,5 @@ test('the benchmark switches the atmosphere of a 2D game off before its first im
  setAir(entities,kept,null);assert.ok(air().every(o=>(o.sky||o.weather||o.volume).enabled===false));
  get('volume').stray=1;setAir(entities,kept,'all');assert.deepEqual(air(),before,'the scene has its own settings back, nothing added');
  // A 3D game is measured as it is.
- const deep=gameDefinitionFor(await playableGames['vitrine-3d'](),'vitrine-3d'),copy=structuredClone(deep);assert.deepEqual(prepareBench(deep),{kept:[]});assert.deepEqual(deep,copy);
+ const deep=gameDefinitionFor(await playableGames['vitrine-3d'](),'vitrine-3d'),copy=structuredClone(deep);assert.deepEqual(prepareBench(deep,{clean:true}),{kept:[],clean:false});assert.deepEqual(deep,copy);
 });

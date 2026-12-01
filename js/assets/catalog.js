@@ -55,6 +55,8 @@ return '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="96" viewBox="
 export const animationClips=['idle','walk','run','attack','hurt','death','move','pulse','loop'];
 const cache=new Map();
 export function imageFor(id){if(cache.has(id))return cache.get(id);const asset=getAsset(id);if(!asset)return null;const img=new Image();img.src=asset.spriteUrl||'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svgFor(asset));cache.set(id,img);return img}
+// Sprite pictures asked for and not loaded yet (the renderer waits for them before drawing the atmosphere of a built game).
+export function spritesLoading(){let n=0;for(const img of cache.values())if(!img.complete)n++;for(const img of frameCache.values())if(!img.complete)n++;return n}
 export function urlFor(id){const asset=getAsset(id);return asset?(asset.spriteUrl||'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svgFor(asset))):''}
 
 const frameCache=new Map();

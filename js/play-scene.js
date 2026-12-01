@@ -5,7 +5,8 @@
 //                                       handed over by the page that embeds or opened us.
 //   play.html?game=vitrine-2d           the 2D showcase of the editor (Créer → Vitrine 2D), as a game
 //   play.html?game=vitrine-3d           the 3D showcase
-//   …&bench=1                           starts the game and measures the pace it really reaches (/play-bench.js)
+//   …&bench=1                           starts the game and measures the pace it really reaches (/play-bench.js);
+//                                       …&bench=1&start=clean : the atmosphere switched off first, then part by part
 import './core/safe-storage.js'; // first: storage refused by the browser must not stop the game
 import {registerBuildModels} from './core/portable-models.js';
 import {freshGameProject} from './core/game-project.js';
@@ -73,7 +74,7 @@ async function main(){
  // Storage refused to the embedded game: ask the embedding page to keep the saves.
  {const {connectHostStorage}=await import('./core/host-storage.js');globalThis.__WARLIKE_STORAGE__={...globalThis.__WARLIKE_STORAGE__,saves:await connectHostStorage({trusted:trustedGameOrigin})}}
  // In-game benchmark, only when the address asks for it: it prepares the scene before the first image.
- const bench=params.get('bench')==='1'?await import('../play-bench.js'):null,handle=bench?.prepareBench(data);
+ const bench=params.get('bench')==='1'?await import('../play-bench.js'):null,handle=bench?.prepareBench(data,{clean:params.get('start')==='clean'});
  const {startPlayer}=await import('./runtime/bootstrap.js');
  startPlayer(data);
  if(notice)notice.hidden=true;

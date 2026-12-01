@@ -174,8 +174,13 @@ rendu (profileur du moteur, F7). Un rapport à copier s'affiche à la fin. Rien 
 canvas, rien n'est enregistré ; le module n'est chargé que si l'adresse le demande et ne part pas
 dans les jeux exportés.
 
-En 2D le jeu démarre avec son Sky, son Weather et son Volume **coupés avant la première image** :
-son canvas n'a jamais dessiné l'atmosphère. Puis :
+En 2D, par défaut, le jeu démarre **comme pour un joueur**, et le banc mesure : toute l'atmosphère,
+le moteur laissé à lui-même (avec le chemin gardé) ; la scène seule (Sky, Weather et Volume coupés
+en cours de jeu) ; les calques de la page avec tout, puis sans le ciel, sans le brouillard, sans le
+bloom ; le chemin canvas ; la scène seule une dernière fois.
+
+Avec `&start=clean`, le jeu démarre avec son Sky, son Weather et son Volume **coupés avant la
+première image** : son canvas n'a jamais dessiné l'atmosphère. Puis :
 
 1. la scène seule, sur ce canvas intact ;
 2. chaque partie activée seule — ciel, voile des nuages, brouillard, vignette, étalonnage, bloom —
@@ -215,5 +220,43 @@ Lecture.
   d'essai de la page de diagnostic allait dans ce sens (rapide opération par opération sur un canvas
   neuf, lente dès que tout est réuni). Rien n'est prouvé.
 
-**Non mesuré : la version actuelle du banc d'essai (partie par partie) dans Firefox.** C'est elle
-qui dira quelle partie de l'atmosphère coûte, et si la scène seule ralentit après l'une d'elles.
+### Firefox, partie par partie (démarrage sans atmosphère, 1920 × 919)
+
+| Mesure | Images par seconde | Script du rendu | Scène seule ensuite |
+| --- | --- | --- | --- |
+| Scène seule, canvas intact | 53 | 7,5 ms | |
+| Ciel seul | 45 | 12,8 ms | 57 · 6 ms |
+| Voile des nuages seul | 60 | 5,7 ms | 60 · 5 ms |
+| Brouillard seul | 60 | 5 ms | 60 · 4,9 ms |
+| Vignette seule (canvas) | 57 | 5,7 ms | 60 · 5,3 ms |
+| Étalonnage seul (canvas) | 20 | 5,4 ms | 60 · 4,8 ms |
+| Bloom seul (canvas) | 36 | 18,6 ms | 60 · 6,1 ms |
+| Tout, moteur laissé à lui-même (calques gardés) | 31 | 13 ms | |
+| Tout, calques de la page | 30 | 13,1 ms | |
+| Tout, chemin canvas | 14 | 63 ms | |
+| Tout sauf le ciel / le brouillard / la vignette (canvas) | 14 / 13 / 15 | 61 / 69 / 60 ms | |
+| Tout sauf le bloom (canvas) | 16 | 12,5 ms | |
+| Tout sauf l'étalonnage (canvas) | 27 | 29,8 ms | |
+| Scène seule, à la fin | 59 | 5,2 ms | |
+
+Lecture.
+
+- **La scène seule reste à 60 images par seconde après chaque partie** : Firefox n'abandonne pas la
+  carte graphique en cours de jeu. L'hypothèse précédente est écartée pour ce cas.
+- **Trois parties coûtent, prises seules** : l'étalonnage par filtre du canvas (20 images par
+  seconde, alors que le script ne voit rien : le coût est payé après le dessin), le bloom du chemin
+  canvas (36), le ciel (45). Nuages, brouillard et vignette ne coûtent rien.
+- **Les calques de la page doublent la cadence** (30 contre 14 par le canvas) et le moteur les
+  choisit seul. Ils ne tiennent pas encore 60.
+- **Le démarrage compte** : dans le rapport précédent, où l'atmosphère était dessinée dès la première
+  image, tout plafonnait à 13-14, calques et scène seule (10 ms) compris ; ici, où elle n'arrive
+  qu'une fois la scène affichée, la scène seule est à 60 et les calques à 30. Deux mesures, une
+  seule différence de protocole : c'est un indice fort, pas une preuve.
+
+Décision : un jeu construit (exporté, ou joué depuis le site) dessine ses premières images sans son
+atmosphère, 45 au moins et tant que ses sprites se chargent (`js/core/atmosphere-hold.js`).
+L'éditeur n'est pas concerné.
+
+**Non mesuré : cette retenue dans Firefox** (le banc d'essai, qui démarre maintenant comme un joueur,
+dira si le jeu y tient 30 images par seconde dès le départ), **et ce qui sépare encore les calques
+de 60** (ses lignes « sans le ciel », « sans le brouillard », « sans le bloom »).

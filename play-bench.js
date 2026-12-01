@@ -3,17 +3,17 @@
 // one starts the real game — same runtime, same renderer, same scene as « Tester » in the editor —
 // lets it run, and counts the pace it really reaches: images per second, time between two images,
 // script time of the render pass (from the profiler of the engine, F7).
-// 2D. A browser may stop using the graphics card for a canvas once it has met some operations, and
-// then everything drawn on that canvas is slower, the plain sprites too. So the game is started
-// with its Sky, Weather and Volume switched off — its canvas has never seen them — and:
-//   · the scene alone is measured on that untouched canvas;
-//   · each part of the atmosphere is switched on alone (sky, cloud veil, fog, vignette, grade,
-//     bloom), measured, switched off, and the scene alone is measured again: the part after which
-//     the scene alone has become slower is the one that made the browser change its mind;
+// 2D, as a player gets it (the default): the game starts with its atmosphere, and
 //   · the whole atmosphere is measured, the engine left to itself (it compares its
-//     post-processing paths and keeps one), then with the layers of the page, then on the canvas
-//     path with one part taken away at a time: what must go for the pace to come back;
-//   · the scene alone is measured a last time.
+//     post-processing paths and keeps one);
+//   · the scene alone (Sky, Weather and Volume switched off while it runs);
+//   · the layers of the page: everything, then without the sky, the fog or the bloom — what still
+//     keeps that path from the pace of the screen;
+//   · the canvas path with everything; the scene alone a last time.
+// 2D, &start=clean: the game is started with its Sky, Weather and Volume switched off — its canvas
+// has never seen them — and each part of the atmosphere is switched on alone (sky, cloud veil, fog,
+// vignette, grade, bloom), measured, switched off, and the scene alone is measured again; then the
+// whole atmosphere, and the canvas path with one part taken away at a time.
 // 3D: the scene as it is.
 // Nothing is read back from the canvas and nothing is stored. The hero is left standing. The scene
 // has its own settings back at the end.
@@ -23,6 +23,7 @@ import {state} from './js/core/state.js';
 import {usePost2dPath,resetPost2dTrial,post2dPath} from './js/core/atmosphere-2d.js';
 import {postLayersShown2d} from './js/core/post-2d-layers.js';
 import {runtimeProfiler,startProfiler} from './js/core/runtime-profiler.js';
+import {atmosphereHold2d} from './js/core/atmosphere-hold.js';
 
 const round=(v,p=10)=>Math.round(v*p)/p;
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -38,12 +39,13 @@ const brief=r=>r.images?Math.round(r.fps)+' images/s'+(r.script!=null?' · scrip
 const PATHS={canvas:'canvas',layers:'calques de la page',gpu:'carte graphique puis recopie'};
 const KEYS=['sky','weather','volume'];
 
-// Before the game starts: the atmosphere of a 2D game is switched off in the scene the player is about to load, so
-// that its canvas never draws it until the benchmark asks. Returns what was there, to put it back. Pure.
-export function prepareBench(data){
- const kept=[];if(data?.mode!=='2d')return {kept};
- for(const scene of data.project?.scenes||[])for(const o of scene.entities||[])for(const key of KEYS)if(o&&o[key]&&typeof o[key]==='object'){kept.push({id:o.id,key,original:structuredClone(o[key])});o[key].enabled=false}
- return {kept};
+// Before the game starts: notes the atmosphere of a 2D game, to switch its parts off and on later and to put it
+// back. clean: also switches it off in the scene the player is about to load, so that its canvas never draws it
+// until the benchmark asks. Pure.
+export function prepareBench(data,{clean=false}={}){
+ const kept=[];if(data?.mode!=='2d')return {kept,clean:false};
+ for(const scene of data.project?.scenes||[])for(const o of scene.entities||[])for(const key of KEYS)if(o&&o[key]&&typeof o[key]==='object'){kept.push({id:o.id,key,original:structuredClone(o[key])});if(clean)o[key].enabled=false}
+ return {kept,clean:!!clean};
 }
 // The parts of the atmosphere that can be switched on alone: what each one sets on the components of the scene.
 const OFF={bloom:false,colorAdjustments:false,whiteBalance:false,vignette:false,chromaticAberration:false,filmGrain:false,fog:false};
@@ -83,8 +85,8 @@ const watch=seconds=>new Promise(resolve=>{
  requestAnimationFrame(tick)});
 const visible=()=>document.visibilityState==='visible'?Promise.resolve():new Promise(resolve=>{const wake=()=>{if(document.visibilityState==='visible'){document.removeEventListener('visibilitychange',wake);resolve()}};document.addEventListener('visibilitychange',wake)});
 
-export async function runBench({game='',mode='2d',handle={kept:[]}}={}){
- const lines=[],results={},chip=document.createElement('div'),kept=handle?.kept||[];
+export async function runBench({game='',mode='2d',handle={kept:[],clean:false}}={}){
+ const lines=[],results={},chip=document.createElement('div'),kept=handle?.kept||[],clean=!!handle?.clean;
  chip.id='warlikeBench';chip.setAttribute('role','status');chip.style.cssText='position:fixed;left:12px;bottom:12px;z-index:90;max-width:min(92vw,560px);padding:8px 12px;border-radius:8px;background:#0b1017ee;color:#e6eef8;font:13px/1.4 system-ui,sans-serif;pointer-events:none';
  const say=text=>{chip.textContent='Banc d’essai · '+text+' · garde cet onglet affiché.'};document.body.append(chip);
  let hidden=false;const seen=()=>{if(document.visibilityState!=='visible')hidden=true};
@@ -99,36 +101,56 @@ export async function runBench({game='',mode='2d',handle={kept:[]}}={}){
   const canvas=document.getElementById(mode==='3d'?'canvas3d':'canvas'),dpr=Math.min(2,globalThis.devicePixelRatio||1);
   line('Jeu',game+' · '+mode.toUpperCase()+' · '+state.entities.length+' objets · canvas de '+canvas.width+' × '+canvas.height+' (densité '+round(dpr,100)+') · héros immobile');
   if(mode==='2d'){
-   const count=key=>kept.filter(k=>k.key===key).length;
-   line('Atmosphère de la scène',kept.length?count('sky')+' Sky · '+count('weather')+' Weather · '+count('volume')+' Volume, coupés avant la première image':'aucune');
-   const total=BENCH_PARTS.length+BENCH_DROPS.length+5;let step=0;
-   const alone=async(key,seconds=1.2)=>{setAir(state.entities,kept,null);usePost2dPath('canvas');await wait(400);return results[key]=await watch(seconds)};
-   // The scene alone, on a canvas that has never drawn the atmosphere.
-   say('mesure '+(++step)+' sur '+total+', la scène seule');const first=await alone('first',1.6);
-   line('Scène seule, canvas où l’atmosphère n’a jamais été dessinée',brief(first));
-   // Each part alone, then the scene alone again.
-   for(const part of BENCH_PARTS){
-    say('mesure '+(++step)+' sur '+total+', '+part.name.toLowerCase());setAir(state.entities,kept,part);usePost2dPath('canvas');await wait(600);
-    const withPart=results[part.key]=await watch(1.6),after=await alone(part.key+'After');
-    line(part.name,brief(withPart)+' → puis scène seule : '+brief(after));
+   const count=key=>kept.filter(k=>k.key===key).length,held=atmosphereHold2d();
+   line('Atmosphère de la scène',kept.length?count('sky')+' Sky · '+count('weather')+' Weather · '+count('volume')+' Volume'+(clean?', coupés avant la première image':', dessinés comme pour un joueur (le moteur les a retenus pendant les '+held.frames+' premières images)'):'aucune');
+   if(clean){
+    const total=BENCH_PARTS.length+BENCH_DROPS.length+5;let step=0;
+    const alone=async(key,seconds=1.2)=>{setAir(state.entities,kept,null);usePost2dPath('canvas');await wait(400);return results[key]=await watch(seconds)};
+    // The scene alone, on a canvas that has never drawn the atmosphere.
+    say('mesure '+(++step)+' sur '+total+', la scène seule');const first=await alone('first',1.6);
+    line('Scène seule, canvas où l’atmosphère n’a jamais été dessinée',brief(first));
+    // Each part alone, then the scene alone again.
+    for(const part of BENCH_PARTS){
+     say('mesure '+(++step)+' sur '+total+', '+part.name.toLowerCase());setAir(state.entities,kept,part);usePost2dPath('canvas');await wait(600);
+     const withPart=results[part.key]=await watch(1.6),after=await alone(part.key+'After');
+     line(part.name,brief(withPart)+' → puis scène seule : '+brief(after));
+    }
+    // The whole atmosphere of the scene: the engine left to itself, then the layers of the page.
+    say('mesure '+(++step)+' sur '+total+', toute l’atmosphère, le moteur laissé à lui-même');setAir(state.entities,kept,'all');resetPost2dTrial();usePost2dPath('auto');
+    for(let i=0;i<120&&post2dPath()==='';i++)await wait(100);
+    const keptPath=post2dPath();results.auto={...await watch(2.5),kept:keptPath};
+    line('Toute l’atmosphère, moteur laissé à lui-même',paceText(results.auto)+' · script du rendu '+results.auto.script+' ms · chemin gardé : '+(PATHS[keptPath]||'aucune comparaison (rien à post-traiter, ou comparaison inachevée)'));
+    say('mesure '+(++step)+' sur '+total+', toute l’atmosphère, calques de la page');usePost2dPath('layers');await wait(1000);
+    const shown=postLayersShown2d(canvas);results.layers={...await watch(2),layersShown:shown};
+    line('Toute l’atmosphère, calques de la page'+(shown?'':' (calques non affichés : cette image garde un autre chemin)'),brief(results.layers));
+    // On the canvas path (the reference): everything, then everything but one part.
+    say('mesure '+(++step)+' sur '+total+', toute l’atmosphère, chemin canvas');setAir(state.entities,kept,'all');usePost2dPath('canvas');await wait(700);results.canvas=await watch(1.6);
+    line('Toute l’atmosphère, chemin canvas',brief(results.canvas));
+    const without=[];
+    for(const drop of BENCH_DROPS){say('mesure '+(++step)+' sur '+total+', toute l’atmosphère '+drop.name);setAir(state.entities,kept,drop);usePost2dPath('canvas');await wait(600);const r=results['no'+drop.key[0].toUpperCase()+drop.key.slice(1)]=await watch(1.6);without.push(drop.name+' '+brief(r))}
+    line('Toute l’atmosphère moins une partie (chemin canvas)',without.join(' · '));
+    say('mesure '+(++step)+' sur '+total+', la scène seule, à la fin');const last=await alone('last',1.6);
+    line('Scène seule, à la fin',brief(last));
+    setAir(state.entities,kept,'all');usePost2dPath('auto');
+   }else{
+    const drops=BENCH_DROPS.filter(d=>['sky','fog','bloom'].includes(d.key)),total=drops.length+5;let step=0;
+    const alone=async key=>{setAir(state.entities,kept,null);usePost2dPath('canvas');await wait(500);return results[key]=await watch(1.6)};
+    // As a player gets it: the game has started with its atmosphere, the engine compares its paths and keeps one.
+    say('mesure '+(++step)+' sur '+total+', le jeu tel qu’un joueur l’a');
+    for(let i=0;i<120&&post2dPath()==='';i++)await wait(100);
+    const keptPath=post2dPath();results.auto={...await watch(3),kept:keptPath};
+    line('Toute l’atmosphère, moteur laissé à lui-même',paceText(results.auto)+' · script du rendu '+results.auto.script+' ms · chemin gardé : '+(PATHS[keptPath]||'aucune comparaison (rien à post-traiter, ou comparaison inachevée)'));
+    say('mesure '+(++step)+' sur '+total+', la scène seule');line('Scène seule (atmosphère coupée)',brief(await alone('plain')));
+    // The layers of the page: everything, then everything but one part.
+    say('mesure '+(++step)+' sur '+total+', calques de la page');setAir(state.entities,kept,'all');usePost2dPath('layers');await wait(900);
+    const shown=postLayersShown2d(canvas);results.layers={...await watch(1.6),layersShown:shown};const parts=['tout '+brief(results.layers)];
+    for(const drop of drops){say('mesure '+(++step)+' sur '+total+', calques de la page '+drop.name);setAir(state.entities,kept,drop);usePost2dPath('layers');await wait(600);const r=results['layersNo'+drop.key[0].toUpperCase()+drop.key.slice(1)]=await watch(1.6);parts.push(drop.name+' '+brief(r))}
+    line('Calques de la page'+(shown?'':' (calques non affichés : cette image garde un autre chemin)'),parts.join(' · '));
+    say('mesure '+(++step)+' sur '+total+', chemin canvas');setAir(state.entities,kept,'all');usePost2dPath('canvas');await wait(700);results.canvas=await watch(1.6);
+    line('Chemin canvas, toute l’atmosphère',brief(results.canvas));
+    say('mesure '+(++step)+' sur '+total+', la scène seule, à la fin');line('Scène seule, à la fin',brief(await alone('last')));
+    setAir(state.entities,kept,'all');usePost2dPath('auto');
    }
-   // The whole atmosphere of the scene: the engine left to itself, then the layers of the page.
-   say('mesure '+(++step)+' sur '+total+', toute l’atmosphère, le moteur laissé à lui-même');setAir(state.entities,kept,'all');resetPost2dTrial();usePost2dPath('auto');
-   for(let i=0;i<120&&post2dPath()==='';i++)await wait(100);
-   const keptPath=post2dPath();results.auto={...await watch(2.5),kept:keptPath};
-   line('Toute l’atmosphère, moteur laissé à lui-même',paceText(results.auto)+' · script du rendu '+results.auto.script+' ms · chemin gardé : '+(PATHS[keptPath]||'aucune comparaison (rien à post-traiter, ou comparaison inachevée)'));
-   say('mesure '+(++step)+' sur '+total+', toute l’atmosphère, calques de la page');usePost2dPath('layers');await wait(1000);
-   const shown=postLayersShown2d(canvas);results.layers={...await watch(2),layersShown:shown};
-   line('Toute l’atmosphère, calques de la page'+(shown?'':' (calques non affichés : cette image garde un autre chemin)'),brief(results.layers));
-   // On the canvas path (the reference): everything, then everything but one part.
-   say('mesure '+(++step)+' sur '+total+', toute l’atmosphère, chemin canvas');setAir(state.entities,kept,'all');usePost2dPath('canvas');await wait(700);results.canvas=await watch(1.6);
-   line('Toute l’atmosphère, chemin canvas',brief(results.canvas));
-   const without=[];
-   for(const drop of BENCH_DROPS){say('mesure '+(++step)+' sur '+total+', toute l’atmosphère '+drop.name);setAir(state.entities,kept,drop);usePost2dPath('canvas');await wait(600);const r=results['no'+drop.key[0].toUpperCase()+drop.key.slice(1)]=await watch(1.6);without.push(drop.name+' '+brief(r))}
-   line('Toute l’atmosphère moins une partie (chemin canvas)',without.join(' · '));
-   say('mesure '+(++step)+' sur '+total+', la scène seule, à la fin');const last=await alone('last',1.6);
-   line('Scène seule, à la fin',brief(last));
-   setAir(state.entities,kept,'all');usePost2dPath('auto');
   }else{
    say('mesure du jeu');results.auto=await watch(6);line('Le jeu tel quel',paceText(results.auto)+(results.auto.script!=null?' · script du rendu '+results.auto.script+' ms par image':''));
   }

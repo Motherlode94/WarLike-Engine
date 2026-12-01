@@ -43,6 +43,7 @@ export const playerModules=[
   "js/core/annotations.js",
   "js/core/arcade-driving.js",
   "js/core/atmosphere-2d.js",
+  "js/core/atmosphere-hold.js",
   "js/core/atmosphere.js",
   "js/core/audio-filters.js",
   "js/core/audio-sources.js",

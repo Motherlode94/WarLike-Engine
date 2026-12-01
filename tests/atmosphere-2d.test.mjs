@@ -7,6 +7,7 @@ import * as a2d from '../js/core/atmosphere-2d.js';
 import {postLayerStyles2d,postLayersSupported2d,showPostLayers2d,postLayersContext2d,hidePostLayers2d,postLayersShown2d} from '../js/core/post-2d-layers.js';
 import {defaultSky,defaultWeather} from '../js/core/atmosphere.js';
 import {defaultVolume} from '../js/core/volume.js';
+import {HOLD_MIN,HOLD_MAX,atmosphereHold2d,atmosphereHoldOpen2d,holdAtmosphere2d,resetAtmosphereHold2d} from '../js/core/atmosphere-hold.js';
 
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const near=(a,b,e=1e-3)=>Math.abs(a-b)<=e;
@@ -45,7 +46,7 @@ test('a 2D scene without Sky, Weather nor Volume: no frame, and the renderer dra
  assert.deepEqual(r.log,[],'nothing touches the canvas');
  // The renderer: one frame computed, every pass guarded by it, in this order.
  const source=read('js/core/renderer.js');
- assert.match(source,/;const air=atmosphere2dFrame\(state\.entities,\{x:\(w\/2-c\.x\)\/c\.zoom,y:\(h\/2-c\.y\)\/c\.zoom,zoom:c\.zoom,originY:c\.y\},lighting\.hour,\{playing:state\.playing\}\)/);
+ assert.match(source,/;const air=atmosphereHoldOpen2d\(\)&&holdAtmosphere2d\(globalThis\.__WARLIKE_BUILD__===true,spritesLoading\(\)\)\?null:atmosphere2dFrame\(state\.entities,\{x:\(w\/2-c\.x\)\/c\.zoom,y:\(h\/2-c\.y\)\/c\.zoom,zoom:c\.zoom,originY:c\.y\},lighting\.hour,\{playing:state\.playing\}\)/);
  assert.match(source,/ctx\.restore\(\);if\(air\)\{drawDaylight2d\(ctx,w,h,air\);drawSky2d\(ctx,canvas,w,h,air\)\}drawLighting2d\(ctx,state\.entities,c,w,h\);drawFx2d\([^;]+\);if\(air\)drawAtmosphere2d\(ctx,canvas,w,h,air,\{layers:state\.playing&&cameraOutput2d\.layout\?\.pixelPerfect\?\.gridSnapping!=='upscaleRenderTexture'\}\);/,'scene, veils, sky, lights, particles, post');
  assert.match(source,/const over=postLayersContext2d\(canvas,ctx\)\|\|ctx;if\(state\.playing\)applyCameraOutput2d\(over,w,h,\{canvas\}\);drawGame\(over,w,h\);/,'then camera bars and interface, over the layers of the post-processing when they show this image');
  assert.match(source,/if\(workspace\.mode!=='2d'\)hidePostLayers2d\(canvas\);/);assert.match(source,/\nif\(!state\.playing\)hidePostLayers2d\(canvas\);/,'the layers only belong to a running 2D game');
@@ -251,3 +252,18 @@ test('the layers of the page ask for the same arithmetic as the canvas path',()=
  const layers=read('js/core/post-2d-layers.js');for(const word of ['localStorage','getImageData','readPixels'])assert.ok(!layers.includes(word),'the layers read nothing back and store nothing: '+word);
  assert.match(layers,/pointer-events:none/);assert.match(layers,/canvas\.style\.filter=''/,'the filter is removed when the layers are put away');
 }));
+
+test('a built game draws its first images without the atmosphere, while its sprites load; the editor never waits',()=>{
+ // The editor: nothing is held, and the question is closed at once.
+ resetAtmosphereHold2d();assert.equal(atmosphereHoldOpen2d(),true);assert.equal(holdAtmosphere2d(false,12),false);assert.deepEqual(atmosphereHold2d(),{frames:0,done:true});assert.equal(atmosphereHoldOpen2d(),false);
+ assert.equal(holdAtmosphere2d(true,12),false,'once over, never again (a sprite loaded later in the game does not blank the sky)');
+ // A built game whose sprites are there: the first 45 images only.
+ resetAtmosphereHold2d();let held=0;while(holdAtmosphere2d(true,0))held++;assert.equal(held,HOLD_MIN);assert.deepEqual(atmosphereHold2d(),{frames:45,done:true});
+ // Sprites still loading: as long as they do.
+ resetAtmosphereHold2d();held=0;while(holdAtmosphere2d(true,held<100?3:0))held++;assert.equal(held,100);
+ // A sprite that never loads does not hold the atmosphere for ever.
+ resetAtmosphereHold2d();held=0;while(holdAtmosphere2d(true,1))held++;assert.equal(held,HOLD_MAX);assert.equal(holdAtmosphere2d(true,1),false);
+ resetAtmosphereHold2d();holdAtmosphere2d(false,0);
+ assert.ok(read('js/core/player-modules.js').includes('"js/core/atmosphere-hold.js"'),'shipped with exported games');
+ assert.match(read('js/assets/catalog.js'),/export function spritesLoading\(\)\{let n=0;for\(const img of cache\.values\(\)\)if\(!img\.complete\)n\+\+;for\(const img of frameCache\.values\(\)\)if\(!img\.complete\)n\+\+;return n\}/);
+});

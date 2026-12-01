@@ -4,6 +4,7 @@ import {authorizeScripts} from './script-trust.js';
 import {createScriptApi,scriptActionStates} from './war-script-runtime.js';
 import {fpsPublishWeapon} from './fps-extension.js';
 import {findPlayerActor} from './gameplay-components.js';
+import {tagsOf,cleanTag,MAX_TAGS_PER_OBJECT} from './object-tags.js';
 
 const scalars=['x','y','elevation3d','rotation','rotationX3d','rotationY3d','rotationZ3d','hp','lightIntensity','enabled','visible','lightEnabled'];
 const forbidden=new Set(['__proto__','constructor','prototype']);
@@ -15,12 +16,14 @@ export function boundedScriptData(value,limit=65536){
 // Deliberately excludes asset blobs, project settings, credentials and source records.
 function entitySnapshot(e){const value={id:e.id,name:String(e.name||'').slice(0,200),type:String(e.type||'').slice(0,80)};for(const k of scalars)if(e[k]!==undefined)value[k]=e[k];for(const k of ['w','h','stats','controller2d','rigidbody3d','combat','combatState','combatScriptProfiles','combatScriptMode','combatScriptAimId','rtsProduction','rtsBuilder','rtsBuildable','rtsConstruction','rtsTech','fpsWaveSpawner'])if(e[k]!==undefined)try{value[k]=structuredClone(boundedScriptData(e[k],8192))}catch{}
  // Team of the object (RTS.Team, RTS.Stock… read it in the worker): short text or number only.
- for(const k of ['team','aiFaction'])if(typeof e[k]==='number'&&Number.isFinite(e[k]))value[k]=e[k];else if(typeof e[k]==='string')value[k]=e[k].slice(0,80);if(e.ai)value.ai=Object.fromEntries(aiReadableKeys.map(key=>[key,readAi(e,key)]));return value}
+ for(const k of ['team','aiFaction'])if(typeof e[k]==='number'&&Number.isFinite(e[k]))value[k]=e[k];else if(typeof e[k]==='string')value[k]=e[k].slice(0,80);if(e.ai)value.ai=Object.fromEntries(aiReadableKeys.map(key=>[key,readAi(e,key)]));
+ // Tags (Tags.Has, Tags.Count… read them in the worker): short cleaned names only, and whether the object is out of play.
+ const tags=[...new Set(tagsOf(e).map(cleanTag).filter(Boolean))].slice(0,MAX_TAGS_PER_OBJECT);if(tags.length)value.tags=tags;if(e._sequenceDestroyed)value.destroyed=true;return value}
 export function validateScriptReply(reply,entries){
  if(!reply||!Array.isArray(reply.commands)||reply.commands.length>1024||!Array.isArray(reply.states)||reply.states.length>entries.length)throw Error('Réponse du sandbox invalide.');
  boundedScriptData(reply,256*1024);const seen=new Set();
  for(const s of reply.states){if(!Number.isInteger(s.index)||!entries[s.index]||seen.has(s.index)||typeof s.error!=='string'||typeof s.started!=='boolean'||typeof s.awakened!=='boolean')throw Error('État du sandbox invalide.');seen.add(s.index);boundedScriptData(s.fields,16384)}
- const calls=new Set(['AI.Set','AI.Faction','AI.Target','AI.Follow','AI.Patrol','AI.Stop','Combat.Set','Combat.AimAt','Combat.Melee','Combat.Fire','Combat.Cast','Combat.Reload','Move','Rotate','Log','Get','Set','Signal','gameObject.SetActive','Animator.Play','Animator.SetFloat','Animator.SetInteger','Animator.SetBool','Animator.SetTrigger','Animator.ResetTrigger','Animator.CrossFade','Animator.SetSpeed','RTS.AddResource','RTS.Pay','RTS.Train','RTS.CancelTraining','RTS.MoveTo','RTS.AttackMoveTo','RTS.Attack','RTS.Follow','RTS.Hold','RTS.Stop','RTS.Research','RTS.Build','Particles.Play','Particles.Stop','Particles.Emit','FPS.AddAmmo','FPS.GiveWeapon','FPS.SwitchWeapon','FPS.Reload','FPS.AddGrenades','FPS.StartWaves']);
+ const calls=new Set(['AI.Set','AI.Faction','AI.Target','AI.Follow','AI.Patrol','AI.Stop','Combat.Set','Combat.AimAt','Combat.Melee','Combat.Fire','Combat.Cast','Combat.Reload','Move','Rotate','Log','Get','Set','Signal','gameObject.SetActive','Animator.Play','Animator.SetFloat','Animator.SetInteger','Animator.SetBool','Animator.SetTrigger','Animator.ResetTrigger','Animator.CrossFade','Animator.SetSpeed','RTS.AddResource','RTS.Pay','RTS.Train','RTS.CancelTraining','RTS.MoveTo','RTS.AttackMoveTo','RTS.Attack','RTS.Follow','RTS.Hold','RTS.Stop','RTS.Research','RTS.Build','Particles.Play','Particles.Stop','Particles.Emit','FPS.AddAmmo','FPS.GiveWeapon','FPS.SwitchWeapon','FPS.Reload','FPS.AddGrenades','FPS.StartWaves','Tags.Add','Tags.Remove','Tags.SetActive']);
  for(const c of reply.commands){if(!Number.isInteger(c.index)||!entries[c.index]||!Array.isArray(c.args)||c.args.length>3)throw Error('Commande JS/TS invalide.');if(c.op==='entity'){if(!scalars.includes(c.name)||c.args.length!==1)throw Error('Propriété JS/TS interdite : '+c.name);const value=c.args[0];if(['enabled','visible','lightEnabled'].includes(c.name)?typeof value!=='boolean':typeof value!=='number'||!Number.isFinite(value)||Math.abs(value)>1e8)throw Error('Valeur JS/TS invalide.');}else if(c.op==='write'){if(!['enabled','transform.position'].includes(c.name)||c.args.length!==1)throw Error('Écriture JS/TS interdite.');}else if(c.op!=='call'||!calls.has(c.name))throw Error('Capacité JS/TS interdite.');}
  return reply;
 }

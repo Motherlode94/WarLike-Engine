@@ -64,6 +64,16 @@ export function scriptWorkerMain(){
     command(entry,'call','FPS.'+method,args);if(method==='AddAmmo')ctx.globals.fps_reserve=Math.max(0,Math.min(9999,num('fps_reserve')+Math.round(args[0])));return null}]));
    Object.assign(b.FPS,{Ammo:()=>num('fps_ammo'),Reserve:()=>num('fps_reserve'),Magazine:()=>num('fps_magazine'),Weapon:()=>String(g('fps_weapon')||''),Slot:()=>num('fps_slot'),Weapons:()=>num('fps_slots'),Grenades:()=>num('fps_grenades'),
     HasWeapon:name=>{if(!weapons.includes(name))throw Error('FPS.HasWeapon attend une arme entre guillemets : '+weapons.join(', ')+'.');return String(g('fps_weapons')||'').split(';').includes(name)},Wave:()=>num('fps_wave'),Waves:()=>num('fps_waves'),EnemiesLeft:()=>num('fps_enemies'),Kills:()=>num('fps_kills'),WaveCountdown:()=>num('fps_wave_countdown')});}
+  // Tags as groups: reads come from this frame's snapshot; Add, Remove and SetActive are commands,
+  // mirrored on the snapshot so the rest of the frame sees them. A wrong call is refused here.
+  {const reserved=['__proto__','prototype','constructor'],tagsOf=o=>Array.isArray(o?.tags)?o.tags:[];
+   const tagName=(method,value)=>{const tag=typeof value==='string'?value.trim().slice(0,60):'';if(!tag||reserved.includes(tag))throw Error('Tags.'+method+' attend un nom de tag entre guillemets.');return tag};
+   const one=(method,args)=>{if(args.length!==1)throw Error('Tags.'+method+' attend un tag.');return tagName(method,args[0])};
+   b.Tags={Has:(...args)=>tagsOf(e).includes(one('Has',args)),
+    Count:(...args)=>{const tag=one('Count',args);return ctx.entities.filter(o=>tagsOf(o).includes(tag)&&o.enabled!==false&&!o.destroyed).length},
+    Add:(...args)=>{const tag=one('Add',args),tags=tagsOf(e);if(!tags.includes(tag)&&tags.length<16)e.tags=[...tags,tag];command(entry,'call','Tags.Add',[tag]);return null},
+    Remove:(...args)=>{const tag=one('Remove',args);if(tagsOf(e).includes(tag))e.tags=tagsOf(e).filter(t=>t!==tag);command(entry,'call','Tags.Remove',[tag]);return null},
+    SetActive:(...args)=>{if(args.length!==2||typeof args[1]!=='boolean')throw Error('Tags.SetActive attend un tag et true ou false.');const tag=tagName('SetActive',args[0]);for(const o of ctx.entities.filter(o=>tagsOf(o).includes(tag)&&!o.destroyed).slice(0,256))o.enabled=args[1];command(entry,'call','Tags.SetActive',[tag,args[1]]);return null}};}
   b.Particles=Object.fromEntries(['Play','Stop','Emit'].map(method=>[method,(...args)=>{command(entry,'call','Particles.'+method,args);return null}]));
   b.gameObject={get name(){return String(e.name||'')},get activeSelf(){return e.enabled!==false||e._inactiveByParent===true},get activeInHierarchy(){return e.enabled!==false},SetActive:value=>{e.enabled=value;command(entry,'call','gameObject.SetActive',[value])}};
   b.transform={get position(){return position()},set position(value){writePosition(value)},Translate:b.Move,Rotate:b.Rotate};

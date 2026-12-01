@@ -1,6 +1,7 @@
 import {IsolatedWebScripts} from './web-script-sandbox.js';
 import {ScriptLifecycle} from './script-lifecycle.js';
 import {createScriptApi} from './war-script-runtime.js';
+import {tagScriptMethods} from './object-tags.js';
 export function webScriptRecord(component,project){return project?.scripts?.find(s=>s.id===component.scriptId&&['javascript','typescript'].includes(s.language))||component}
 export function webScriptCode(record){
  if(record.language==='typescript'){
@@ -52,6 +53,8 @@ export class WebScriptRuntime {
    binding.RTS=Object.fromEntries(['Team', 'Stock', 'AddResource', 'Pay', 'Supply', 'SupplyCap', 'Train', 'CancelTraining', 'Queue', 'Progress', 'MoveTo', 'AttackMoveTo', 'Attack', 'Follow', 'Hold', 'Stop', 'HasTech', 'Research', 'ResearchProgress', 'Build', 'IsBuilding', 'BuildProgress'].map(method=>[method,(...args)=>api.call('RTS.'+method,args)]));
    binding.FPS=Object.fromEntries(['Ammo','Reserve','Magazine','Weapon','Slot','Weapons','HasWeapon','Grenades','Wave','Waves','EnemiesLeft','Kills','WaveCountdown','AddAmmo','GiveWeapon','SwitchWeapon','Reload','AddGrenades','StartWaves'].map(method=>[method,(...args)=>api.call('FPS.'+method,args)]));
    binding.Particles=Object.fromEntries(['Play','Stop','Emit'].map(method=>[method,(...args)=>api.call('Particles.'+method,args)]));
+   // Tags as groups: the same API as WarScript (Has, Add, Remove on this object; Count, SetActive on the group).
+   binding.Tags=Object.fromEntries(tagScriptMethods.map(method=>[method,(...args)=>api.call('Tags.'+method,args)]));
    binding.gameObject={get name(){return String(entity.name||'')},get activeSelf(){return entity.enabled!==false||entity._inactiveByParent===true},get activeInHierarchy(){return entity.enabled!==false},SetActive:value=>api.call('gameObject.SetActive',[value])};
    binding.transform={get position(){return api.read('transform.position')},set position(value){api.write('transform.position',value)},Translate:binding.Move,Rotate:binding.Rotate};
    const entry={entity,component,module,clock,context,binding,failed:false,attached:()=>context.entities.includes(entity)&&entity.webScripts?.includes(component)};entry.lifecycle=new ScriptLifecycle(entry,(hook,cleanup)=>this.invoke(entry,hook,cleanup));entries.push(entry);

@@ -25,9 +25,21 @@ Les tags sont rangés dans le tableau `tags` que les objets ont toujours eu : au
 | `Tags.Count("ennemis")` | nombre de membres encore en jeu |
 | `Tags.SetActive("portes", false)` | active ou désactive tout le groupe |
 
+## JavaScript et TypeScript
+
+Les mêmes appels existent sur le contexte reçu par chaque callback, en exécution directe comme dans le bac à sable :
+
+```js
+export function Update(ctx){
+ if(ctx.Tags.Count("ennemis")===0)ctx.Tags.SetActive("portes",false);
+ if(!ctx.Tags.Has("touché"))ctx.Tags.Add("touché");
+}
+```
+
+Dans le bac à sable, `Has` et `Count` lisent l'image en cours ; `Add`, `Remove` et `SetActive` sont des commandes validées puis appliquées à la fin de l'image, et leur effet est déjà visible pour la suite du même script. Un appel mal formé (tag absent, pas entre guillemets) arrête le script fautif avec un message, sans toucher aux autres.
+
 ## Limites
 
-- JavaScript et TypeScript n'ont pas encore l'API `Tags` : leur bac à sable valide chaque commande et chaque donnée transmise, et son extension reste à faire.
 - Un build antérieur ignore la cible « tag » d'une action et l'applique à l'objet qui porte le Blueprint.
 - Une condition dont le sujet est un tag regarde le premier membre encore en jeu.
 - Un tag fait 60 caractères au plus, un objet en porte 16 au plus.

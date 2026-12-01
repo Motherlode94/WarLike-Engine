@@ -4,10 +4,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import * as a2d from '../js/core/atmosphere-2d.js';
-import {postLayerStyles2d,postLayersSupported2d,showPostLayers2d,postLayersContext2d,hidePostLayers2d,postLayersShown2d} from '../js/core/post-2d-layers.js';
+import {postLayerStyles2d,postLayersSupported2d,showPostLayers2d,postLayersContext2d,hidePostLayers2d,postLayersShown2d,glowLayerSupported2d} from '../js/core/post-2d-layers.js';
 import {defaultSky,defaultWeather} from '../js/core/atmosphere.js';
 import {defaultVolume} from '../js/core/volume.js';
-import {HOLD_MIN,HOLD_MAX,atmosphereHold2d,atmosphereHoldOpen2d,holdAtmosphere2d,resetAtmosphereHold2d} from '../js/core/atmosphere-hold.js';
+import {HOLD_MIN,HOLD_MAX,atmosphereHold2d,atmosphereHoldOpen2d,holdAtmosphere2d,resetAtmosphereHold2d,YOUNG_FRAMES,YOUNG_MS,canvasYoung2d,resetCanvasAge2d} from '../js/core/atmosphere-hold.js';
 
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const near=(a,b,e=1e-3)=>Math.abs(a-b)<=e;
@@ -46,10 +46,10 @@ test('a 2D scene without Sky, Weather nor Volume: no frame, and the renderer dra
  assert.deepEqual(r.log,[],'nothing touches the canvas');
  // The renderer: one frame computed, every pass guarded by it, in this order.
  const source=read('js/core/renderer.js');
- assert.match(source,/;const air=atmosphereHoldOpen2d\(\)&&holdAtmosphere2d\(globalThis\.__WARLIKE_BUILD__===true,spritesLoading\(\)\)\?null:atmosphere2dFrame\(state\.entities,\{x:\(w\/2-c\.x\)\/c\.zoom,y:\(h\/2-c\.y\)\/c\.zoom,zoom:c\.zoom,originY:c\.y\},lighting\.hour,\{playing:state\.playing\}\)/);
- assert.match(source,/ctx\.restore\(\);if\(air\)\{drawDaylight2d\(ctx,w,h,air\);drawSky2d\(ctx,canvas,w,h,air\)\}drawLighting2d\(ctx,state\.entities,c,w,h\);drawFx2d\([^;]+\);if\(air\)drawAtmosphere2d\(ctx,canvas,w,h,air,\{layers:state\.playing&&cameraOutput2d\.layout\?\.pixelPerfect\?\.gridSnapping!=='upscaleRenderTexture'\}\);/,'scene, veils, sky, lights, particles, post');
+ assert.match(source,/;const air=atmosphereHoldOpen2d\(\)&&holdAtmosphere2d\(built,spritesLoading\(\)\)\?null:atmosphere2dFrame\(state\.entities,\{x:\(w\/2-c\.x\)\/c\.zoom,y:\(h\/2-c\.y\)\/c\.zoom,zoom:c\.zoom,originY:c\.y\},lighting\.hour,\{playing:state\.playing\}\)/);
+ assert.match(source,/ctx\.restore\(\);if\(air\)\{drawDaylight2d\(ctx,w,h,air\);drawSky2d\(ctx,canvas,w,h,air\)\}drawLighting2d\(ctx,state\.entities,c,w,h\);drawFx2d\([^;]+\);if\(air\)drawAtmosphere2d\(ctx,canvas,w,h,air,\{layers:live&&cameraOutput2d\.layout\?\.pixelPerfect\?\.gridSnapping!=='upscaleRenderTexture',game:live,young\}\);/,'scene, veils, sky, lights, particles, post');
  assert.match(source,/const over=postLayersContext2d\(canvas,ctx\)\|\|ctx;if\(state\.playing\)applyCameraOutput2d\(over,w,h,\{canvas\}\);drawGame\(over,w,h\);/,'then camera bars and interface, over the layers of the post-processing when they show this image');
- assert.match(source,/if\(workspace\.mode!=='2d'\)hidePostLayers2d\(canvas\);/);assert.match(source,/\nif\(!state\.playing\)hidePostLayers2d\(canvas\);/,'the layers only belong to a running 2D game');
+ assert.match(source,/if\(workspace\.mode!=='2d'\)hidePostLayers2d\(canvas\);/);assert.match(source,/\nconst built=globalThis\.__WARLIKE_BUILD__===true,live=state\.playing\|\|built,young=canvasYoung2d\(built,now\);if\(!live\)hidePostLayers2d\(canvas\);/,'the layers only belong to a game: running, or built (its menu included)');
  assert.doesNotMatch(source,/updateLighting/,'in 2D the hour only runs through a Sky (game logic), never through the clock of the 3D view');
  assert.ok(read('js/core/player-modules.js').includes('"js/core/atmosphere-2d.js"'),'shipped with exported games');
 });
@@ -220,7 +220,7 @@ test('three paths for the post-processing: chosen on the real pace of a running 
  a2d.resetPost2dTrial();
  // The frame says whether the game runs: the editor never compares, it keeps the canvas path.
  assert.equal(frame([volume({vignette:true})],14,{playing:true}).playing,true);assert.equal(frame([volume({vignette:true})]).playing,false);
- const code=read('js/core/atmosphere-2d.js');assert.match(code,/else if\(forced==='auto'&&frame\.playing\)\{/);assert.match(code,/const layered=layers&&!\(post\.chromaticAberration>0\)&&\(!glowing\|\|able\)&&postLayersSupported2d\(canvas\);/,'no layers with chromatic aberration, nor for a bloom without WebGL');
+ const code=read('js/core/atmosphere-2d.js');assert.match(code,/else if\(forced==='auto'&&game\)\{/);assert.match(code,/\{layers=false,game=frame\?\.playing===true,young=false\}=\{\}\)\{/,'a game is a frame that plays, unless the renderer says more');assert.match(code,/const layered=layers&&!\(post\.chromaticAberration>0\)&&\(!glowing\|\|able\)&&postLayersSupported2d\(canvas\);/,'no layers with chromatic aberration, nor for a bloom without WebGL');
  const gl=read('js/core/post-2d-gl.js');assert.match(gl,/typeof WebGLRenderingContext==='undefined'\)return null/);assert.match(gl,/return \{apply,glow,canvas,get alive\(\)\{return !dead\}\};/);
  for(const module of ['post-2d-gl.js','post-2d-layers.js'])assert.ok(read('js/core/player-modules.js').includes('"js/core/'+module+'"'),'shipped with exported games: '+module);
 });
@@ -267,3 +267,32 @@ test('a built game draws its first images without the atmosphere, while its spri
  assert.ok(read('js/core/player-modules.js').includes('"js/core/atmosphere-hold.js"'),'shipped with exported games');
  assert.match(read('js/assets/catalog.js'),/export function spritesLoading\(\)\{let n=0;for\(const img of cache\.values\(\)\)if\(!img\.complete\)n\+\+;for\(const img of frameCache\.values\(\)\)if\(!img\.complete\)n\+\+;return n\}/);
 });
+
+test('the canvas of a built game is young for a while: its post-processing then goes through the layers, never the canvas path',()=>{
+ // The editor: never young.
+ resetCanvasAge2d();assert.equal(canvasYoung2d(false,0),false);assert.equal(canvasYoung2d(true,10),false,'and it stays so');
+ // A built game: young for 360 images and six seconds, both.
+ resetCanvasAge2d();let images=0;while(canvasYoung2d(true,1000+images*1000/60))images++;assert.equal(images,YOUNG_FRAMES,'at 60 images per second the six seconds are over with the 360th image');
+ resetCanvasAge2d();images=0;while(canvasYoung2d(true,images*1000/144))images++;assert.ok(Math.abs(images-YOUNG_MS*144/1000)<=1,'a fast screen: six seconds, more images ('+images+')');
+ resetCanvasAge2d();images=0;while(canvasYoung2d(true,images*50))images++;assert.equal(images,YOUNG_FRAMES,'a slow machine: 360 images, more seconds');
+ assert.equal(canvasYoung2d(true,0),false,'once old, old');resetCanvasAge2d();canvasYoung2d(false,0);
+ // While young, the layers; then they are kept without comparing if they held the pace of a screen.
+ assert.equal(a2d.keepsYoungLayers(Array(24).fill(16.7)),true);assert.equal(a2d.keepsYoungLayers(Array(24).fill(33.3)),false,'30 images per second: the comparison is made');
+ assert.equal(a2d.keepsYoungLayers(Array(8).fill(16.7)),false,'too few images to say');assert.equal(a2d.keepsYoungLayers([...Array(20).fill(16.7),90,90,90,90]),true,'a few stutters do not count');
+ const code=read('js/core/atmosphere-2d.js');
+ assert.match(code,/else if\(young&&layered\)\{path='layers';if\(interval>0&&interval<250\)\{youngGaps\.push\(interval\);if\(youngGaps\.length>24\)youngGaps\.shift\(\)\}\}\n    else if\(layered&&keepsYoungLayers\(youngGaps\)\)\{trials\.layers=\{frames:0,canvas:\[\],other:\[\],choice:'layers'\};path=lastChoice='layers';youngGaps\.length=0\}\n    else if\(settled<SETTLE\)settled\+\+;/,'young: layers; then kept, or compared');
+ assert.equal(a2d.post2dPathUsed(),'canvas','the path of the last post-processed image (here, the canvas path of the tests above)');
+});
+
+test('the glow of Bloom: added to the canvas by default, or a layer of the page with the grade as a layer too',()=>withDocument(()=>{
+ // The page of this test cannot blend: no glow layer whatever is asked.
+ assert.equal(glowLayerSupported2d(),false);
+ const layers=read('js/core/post-2d-layers.js'),code=read('js/core/atmosphere-2d.js');
+ assert.match(layers,/mix-blend-mode:plus-lighter/);assert.match(layers,/CSS\.supports\('mix-blend-mode','plus-lighter'\)&&\(CSS\.supports\('backdrop-filter','contrast\(1\.1\)'\)\|\|CSS\.supports\('-webkit-backdrop-filter','contrast\(1\.1\)'\)\)/,'a glow layer needs a page that adds a layer and filters what is under one');
+ assert.match(layers,/const all=\[\.\.\.\(set\.glow\?\[set\.glow\]:\[\]\),set\.grade,set\.colour,set\.vignette,set\.grain,set\.hud\];/,'from the bottom: glow, grade, colour, vignette, grain, interface');
+ assert.match(layers,/const onCanvas=glow\?'':s\.filter,onLayer=glow\?s\.filter:'';/,'the grade is a filter on the canvas, or a layer over the canvas and its glow: never both');
+ assert.match(layers,/e\.style\.backdropFilter=onLayer;e\.style\.webkitBackdropFilter=onLayer/);
+ assert.match(code,/let glowMode='canvas';\nexport const usePost2dGlow=mode=>\{glowMode=mode==='layer'\?'layer':'canvas'\};/,'added to the canvas unless asked otherwise');
+ assert.match(code,/const laid=glowing&&glowMode==='layer'&&glowLayerSupported2d\(\);/);assert.match(code,/if\(soft&&!laid\)\{ctx\.globalCompositeOperation='lighter';/,'drawn into the canvas when it is not a layer');
+ assert.equal(typeof a2d.usePost2dGlow,'function');a2d.usePost2dGlow('layer');a2d.usePost2dGlow('canvas');
+}));

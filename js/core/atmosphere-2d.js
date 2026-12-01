@@ -17,7 +17,7 @@ import {atmosphereFrame,skyOwner} from './atmosphere.js';
 import {resolveVolumes} from './volume.js';
 import {whiteBalanceGains} from './post-process-3d.js';
 import {createPost2dGl} from './post-2d-gl.js';
-import {postLayersSupported2d,showPostLayers2d} from './post-2d-layers.js';
+import {postLayersSupported2d,showPostLayers2d,glowLayerSupported2d} from './post-2d-layers.js';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,Number.isFinite(Number(v))?Number(v):a));
 const smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
@@ -120,22 +120,33 @@ export const canvasFilters2d=ctx=>typeof ctx.filter==='string';
 //   'gpu'    : one WebGL pass copied back into the canvas (post-2d-gl.js);
 //   'layers' : the page does it (post-2d-layers.js) — grade by a CSS filter on the canvas, colour, vignette
 //              and grain by blended layers over it, the interface of the game on its own canvas above; bloom
-//              is a quarter-size WebGL glow added to the canvas.
-// Which one is faster depends on the browser, and only measuring tells (docs/browser-diagnostic.md). On one
-// machine: Chrome and Edge hold 60 images per second on the canvas path; Firefox 25 on the canvas path and 57
-// on the layers — without bloom; with bloom its glow costs Firefox 27 ms and the layers gain nothing there yet.
+//              is a quarter-size WebGL glow, added to the canvas (or shown as one more layer: usePost2dGlow).
+// Which one is faster depends on the browser, and only measuring tells (docs/browser-diagnostic.md). In a
+// real game on one machine: Edge holds 60 images per second on every path; Firefox 14 on the canvas path and
+// 30 on the layers — and it stays at 12 for the whole session if the canvas path is used while the canvas of
+// the game is young (atmosphere-hold.js). So a built game starts on the layers whenever it can, and keeps them
+// if they hold the pace; the comparison below is for the other cases.
 // Timing the script does not see everything a browser pays for an image, so the choice is made on the real
 // pace: in a running game, once the first images have settled, a number of images are shown on the canvas
 // path, the same number on its challenger, and the median time between two images is compared. The canvas
 // path stays unless the challenger is clearly faster. The challenger is 'layers' wherever the renderer
 // allows it and the picture has no chromatic aberration, 'gpu' otherwise. The editor uses the canvas path.
 // usePost2dPath('canvas' | 'gpu' | 'layers' | 'auto') forces a path.
-let gpuPost,forced='auto',settled=0,lastAt=0,lastChoice='';
-const SETTLE=30,WARM=8,TIMED=24,trials={};
+let gpuPost,forced='auto',settled=0,lastAt=0,lastChoice='',used='';
+const SETTLE=30,WARM=8,TIMED=24,trials={},youngGaps=[];
 const post2d=()=>gpuPost===undefined?(gpuPost=createPost2dGl()):gpuPost;
 export const usePost2dPath=mode=>{forced=['canvas','gpu','layers'].includes(mode)?mode:'auto'};
 export const usePost2dGpu=mode=>usePost2dPath(mode===true?'gpu':mode===false?'canvas':'auto');
-export const resetPost2dTrial=()=>{for(const key of Object.keys(trials))delete trials[key];settled=0;lastAt=0;lastChoice=''};
+export const resetPost2dTrial=()=>{for(const key of Object.keys(trials))delete trials[key];settled=0;lastAt=0;lastChoice='';youngGaps.length=0};
+// On the layers path, where the glow of Bloom goes: 'canvas' (added to the game canvas, the default) or 'layer'
+// (shown by the page over it, the grade becoming a layer too — see post-2d-layers.js).
+let glowMode='canvas';
+export const usePost2dGlow=mode=>{glowMode=mode==='layer'?'layer':'canvas'};
+// The path of the last post-processed image ('' before any).
+export const post2dPathUsed=()=>used;
+// A built game that started on the layers keeps them without comparing when they held the pace of a screen
+// (20 ms between two images, most of the time) while its canvas was young.
+export const keepsYoungLayers=gaps=>gaps.length>=12&&median(gaps)<=20;
 const median=list=>{const sorted=[...list].sort((a,b)=>a-b);return sorted.length?sorted[Math.floor(sorted.length/2)]:0};
 // The challenger must be clearly faster (15 %) to replace the canvas path, which is the reference.
 export const pickPost2dPath=(challenger,challengerMs,canvasMs)=>challengerMs<canvasMs*.85?challenger:'canvas';
@@ -163,7 +174,8 @@ let grainTile=null;
 // Over the scene and the sky, under the interface of the game: fog, lightning, then the
 // post-processing of the volumes in the order of the 3D stack.
 // layers: the renderer allows the interface of the game to be drawn on a canvas of its own (see 'layers' above).
-export function drawAtmosphere2d(ctx,canvas,w,h,frame,{layers=false}={}){
+// game: a game is running or shown (the editor at rest is not one) ; young: the canvas of a built game is young.
+export function drawAtmosphere2d(ctx,canvas,w,h,frame,{layers=false,game=frame?.playing===true,young=false}={}){
  if(!frame||!(frame.fog||frame.flash>0||frame.post))return false;
  const post=frame.post,W=canvas.width,H=canvas.height,dpr=W/Math.max(1,w);
  ctx.save();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
@@ -187,28 +199,35 @@ export function drawAtmosphere2d(ctx,canvas,w,h,frame,{layers=false}={}){
   let path='canvas';
   if(forced==='layers')path=layered?'layers':'canvas';
   else if(forced==='gpu')path=able?'gpu':'canvas';
-  else if(forced==='auto'&&frame.playing){
+  else if(forced==='auto'&&game){
    const challenger=layered?'layers':able?'gpu':'';
    if(challenger){
     const now=performance.now(),interval=lastAt?now-lastAt:0,known=trials[challenger]?.choice;lastAt=now;
     if(known)path=lastChoice=known;
+    // A young canvas never sees the canvas path; the pace reached on the layers is noted meanwhile.
+    else if(young&&layered){path='layers';if(interval>0&&interval<250){youngGaps.push(interval);if(youngGaps.length>24)youngGaps.shift()}}
+    else if(layered&&keepsYoungLayers(youngGaps)){trials.layers={frames:0,canvas:[],other:[],choice:'layers'};path=lastChoice='layers';youngGaps.length=0}
     else if(settled<SETTLE)settled++;
     else{path=trialPath2d(trials[challenger]?.frames||0,challenger);path=recordPost2dTrial(challenger,interval)||path}
    }
   }
-  if(path==='layers'&&showPostLayers2d(canvas,post,{colour,dpr})){
-   // Bloom: the bright parts of a quarter-size copy, blurred on the graphics card, added to the canvas itself —
-   // the grade of the page then applies to the picture and its glow together, as on the other paths.
+  if(path==='layers'){
+   // Bloom: the bright parts of a quarter-size copy, blurred on the graphics card, then added to the canvas itself
+   // or, when asked and possible, shown by the page as a layer over it.
+   let soft=null;const laid=glowing&&glowMode==='layer'&&glowLayerSupported2d();
    if(glowing){
     const gw=Math.max(8,Math.ceil(W/4)),gh=Math.max(8,Math.ceil(H/4)),small=layer('glowIn',gw,gh),g=small.getContext('2d');
     g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.imageSmoothingEnabled=true;g.clearRect(0,0,gw,gh);g.drawImage(canvas,0,0,gw,gh);
-    const soft=gpu.glow(small,post,{dpr});
-    if(soft){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(1,post.bloomIntensity*.5);ctx.imageSmoothingEnabled=true;ctx.drawImage(soft,0,0,W,H);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}
+    soft=gpu.glow(small,post,{dpr});
    }
-   ctx.restore();return true;
+   if(showPostLayers2d(canvas,post,{colour,dpr,glow:laid?soft:null,glowOpacity:Math.min(1,post.bloomIntensity*.5)})){
+    if(soft&&!laid){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(1,post.bloomIntensity*.5);ctx.imageSmoothingEnabled=true;ctx.drawImage(soft,0,0,W,H);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}
+    used='layers';ctx.restore();return true;
+   }
   }
   if(path==='gpu'){const processed=gpu.apply(canvas,post,{colour,dpr});
-   if(processed){ctx.globalCompositeOperation='copy';ctx.drawImage(processed,0,0);ctx.restore();return true}}
+   if(processed){ctx.globalCompositeOperation='copy';ctx.drawImage(processed,0,0);used='gpu';ctx.restore();return true}}
+  used='canvas';
   // Chromatic Aberration: red and blue slide apart from the centre (as in 3D, 3 % at most).
   if(post.chromaticAberration>0){
    const source=copy(),channel=layer('channel',W,H),g=channel.getContext('2d'),shift=post.chromaticAberration*.03;

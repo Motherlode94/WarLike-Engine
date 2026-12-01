@@ -284,4 +284,41 @@ résultat est stable. Après chaque démarrage : toute l'atmosphère, puis la sc
 Dans Chrome (rendu logiciel) les six démarrages donnent la même chose : 21 à 24 images par seconde
 avec toute l'atmosphère, 60 pour la scène seule (4 à 5 ms).
 
-**Non mesuré : ces six démarrages dans Firefox.**
+### Les six démarrages dans Firefox 149 (1920 × 919)
+
+| Démarrage | Toute l'atmosphère | Chemin | Scène seule ensuite |
+| --- | --- | --- | --- |
+| Retenue de 45 images | 12 images/s · 76,8 ms | canvas gardé | 55 · 11,9 ms |
+| Retenue de 300 images | 29 · 14,3 ms | calques gardés | 60 · 5,6 ms |
+| Retenue de 300 images, ciel seul 2 s, puis tout | 30 · 15,1 ms | calques gardés | 58 · 6,3 ms |
+| Retenue de 45 images, calques dès la première image | 29 · 15,3 ms | calques forcés | 60 · 5,5 ms |
+| Retenue de 45 images, ciel et brouillard sans post-traitement | 60 · 5,7 ms | aucun | 60 · 5,2 ms |
+| Retenue de 45 images, de nouveau | 14 · 65,8 ms | calques gardés | 59 · 9,6 ms |
+
+Lecture.
+
+- **Le mauvais régime vient du chemin canvas du post-traitement utilisé pendant les premières
+  secondes du canvas** : seuls les démarrages 1 et 6 (identiques, et concordants) l'utilisent tôt, et
+  seuls eux sont lents pour toute la partie. Le même chemin canvas utilisé après 300 images ne
+  fait aucun mal ; les calques dès la première image non plus.
+- **Le ciel et le brouillard ne coûtent rien en jeu** : 60 images par seconde sans post-traitement.
+- Dans le bon régime, les calques plafonnent à 30 images par seconde : ce qui reste à payer est dans
+  le post-traitement des calques (étalonnage CSS, vignette, halo du bloom), partie non isolée ici.
+- La cause dans Firefox n'est pas établie ; la règle qui l'évite, si.
+
+Décisions (dans le moteur) :
+
+- **Tant que le canvas d'un jeu construit est jeune** (360 images et 6 secondes), son
+  post-traitement passe par les calques de la page dès qu'ils sont possibles, menu compris ; le
+  chemin canvas n'y est jamais utilisé. Ensuite les calques sont gardés sans comparaison s'ils ont
+  tenu la cadence d'un écran, sinon la comparaison habituelle a lieu.
+- **Le halo du bloom peut être un calque** (`usePost2dGlow('layer')`), l'étalonnage devenant alors
+  un calque qui filtre ce qui est sous lui. Même image que le chemin canvas dans Chrome (écart moyen
+  1,3 niveau, 6 au plus). Ce n'est pas le réglage par défaut : son gain n'est pas mesuré.
+- Le banc d'essai par défaut mesure maintenant, sur les calques, tout puis une partie retirée à la
+  fois, et tout avec le halo en calque.
+
+**Non mesuré dans Firefox : ces décisions.** Attendu : un jeu lancé normalement dans le bon régime
+(scène seule vers 5 ms, calques vers 30 images par seconde). Ce qui sépare les calques de 60 se lira
+dans les lignes « sans le bloom », « sans l'étalonnage », « sans la vignette » et « halo du bloom
+en calque ».

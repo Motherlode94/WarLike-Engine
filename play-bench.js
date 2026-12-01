@@ -7,8 +7,8 @@
 //   · the whole atmosphere is measured, the engine left to itself (it compares its
 //     post-processing paths and keeps one);
 //   · the scene alone (Sky, Weather and Volume switched off while it runs);
-//   · the layers of the page: everything, then without the sky, the fog or the bloom — what still
-//     keeps that path from the pace of the screen;
+//   · the layers of the page: everything, then with one part taken away at a time — what still keeps
+//     that path from the pace of the screen — and everything with the glow of Bloom as a layer;
 //   · the canvas path with everything; the scene alone a last time.
 // 2D, &start=clean: the game is started with its Sky, Weather and Volume switched off — its canvas
 // has never seen them — and each part of the atmosphere is switched on alone (sky, cloud veil, fog,
@@ -24,7 +24,7 @@
 // A tool of the site, at its root like diagnostic.js, loaded only when the address asks for it: not
 // shipped with exported games.
 import {state} from './js/core/state.js';
-import {usePost2dPath,resetPost2dTrial,post2dPath} from './js/core/atmosphere-2d.js';
+import {usePost2dPath,usePost2dGlow,resetPost2dTrial,post2dPath,post2dPathUsed} from './js/core/atmosphere-2d.js';
 import {postLayersShown2d} from './js/core/post-2d-layers.js';
 import {runtimeProfiler,startProfiler} from './js/core/runtime-profiler.js';
 import {atmosphereHold2d,setAtmosphereHold2d} from './js/core/atmosphere-hold.js';
@@ -168,19 +168,23 @@ export async function runBench({game='',mode='2d',handle={kept:[],clean:false,ma
     line('Scène seule, à la fin',brief(last));
     setAir(state.entities,kept,'all');usePost2dPath('auto');
    }else{
-    const drops=BENCH_DROPS.filter(d=>['sky','fog','bloom'].includes(d.key)),total=drops.length+5;let step=0;
+    const drops=BENCH_DROPS,total=drops.length+6;let step=0;
     const alone=async key=>{setAir(state.entities,kept,null);usePost2dPath('canvas');await wait(500);return results[key]=await watch(1.6)};
     // As a player gets it: the game has started with its atmosphere, the engine compares its paths and keeps one.
     say('mesure '+(++step)+' sur '+total+', le jeu tel qu’un joueur l’a');
-    for(let i=0;i<120&&post2dPath()==='';i++)await wait(100);
+    for(let i=0;i<300&&post2dPath()==='';i++)await wait(100);
     const keptPath=post2dPath();results.auto={...await watch(3),kept:keptPath};
-    line('Toute l’atmosphère, moteur laissé à lui-même',paceText(results.auto)+' · script du rendu '+results.auto.script+' ms · chemin gardé : '+(PATHS[keptPath]||'aucune comparaison (rien à post-traiter, ou comparaison inachevée)'));
+    line('Toute l’atmosphère, moteur laissé à lui-même',paceText(results.auto)+' · script du rendu '+results.auto.script+' ms · chemin gardé : '+(PATHS[keptPath]||'aucun encore (chemin en cours : '+(PATHS[post2dPathUsed()]||'aucun')+')'));
     say('mesure '+(++step)+' sur '+total+', la scène seule');line('Scène seule (atmosphère coupée)',brief(await alone('plain')));
     // The layers of the page: everything, then everything but one part.
     say('mesure '+(++step)+' sur '+total+', calques de la page');setAir(state.entities,kept,'all');usePost2dPath('layers');await wait(900);
     const shown=postLayersShown2d(canvas);results.layers={...await watch(1.6),layersShown:shown};const parts=['tout '+brief(results.layers)];
     for(const drop of drops){say('mesure '+(++step)+' sur '+total+', calques de la page '+drop.name);setAir(state.entities,kept,drop);usePost2dPath('layers');await wait(600);const r=results['layersNo'+drop.key[0].toUpperCase()+drop.key.slice(1)]=await watch(1.6);parts.push(drop.name+' '+brief(r))}
     line('Calques de la page'+(shown?'':' (calques non affichés : cette image garde un autre chemin)'),parts.join(' · '));
+    // The same, the glow of Bloom shown by the page as a layer instead of being added to the canvas.
+    say('mesure '+(++step)+' sur '+total+', calques de la page, halo du bloom en calque');setAir(state.entities,kept,'all');usePost2dGlow('layer');usePost2dPath('layers');await wait(1000);
+    try{results.glowLayer={...await watch(1.6),laid:!!document.querySelector('[data-warlike-post-layer="glow"]')&&getComputedStyle(document.querySelector('[data-warlike-post-layer="glow"]')).display!=='none'}}finally{usePost2dGlow('canvas')}
+    line('Calques de la page, halo du bloom en calque'+(results.glowLayer.laid?'':' (non pris en charge : halo ajouté au canvas)'),brief(results.glowLayer));
     say('mesure '+(++step)+' sur '+total+', chemin canvas');setAir(state.entities,kept,'all');usePost2dPath('canvas');await wait(700);results.canvas=await watch(1.6);
     line('Chemin canvas, toute l’atmosphère',brief(results.canvas));
     say('mesure '+(++step)+' sur '+total+', la scène seule, à la fin');line('Scène seule, à la fin',brief(await alone('last')));

@@ -1,14 +1,18 @@
-// The first images of a built 2D game are drawn without its atmosphere (Sky, Weather, Volume),
-// while its sprites load.
-// Measured in Firefox 149 on the 2D showcase, full screen: when the sky and the post-processing
-// are drawn from the very first image, before the sprites are there, the whole session stays at
-// 13 images per second, the scene alone included; when they come in once the scene is drawn, the
-// scene alone runs at 60 and the whole atmosphere at 30. Why is not established — the browser
-// seems to judge a canvas on its first images. Edge and Chrome, measured on the same machine, hold
-// 60 either way. The editor is not concerned: its canvas lives long before a scene is played.
-// Measured afterwards in that Firefox: holding 45 images back does NOT bring the good case (10 images
-// per second, the scene alone at 13 ms). Kept while the in-game benchmark looks for the start that
-// does (play.html?…&bench=1&start=matrix), which may well be something else than a longer hold.
+// The first moments of the canvas of a built 2D game (exported, or played from the site).
+// Measured in Firefox 149 on the 2D showcase, full screen, each start on a page loaded afresh:
+//   · post-processing through the canvas path (filters and blends) from the start, after 45 images
+//     without atmosphere: 12 to 14 images per second for the whole session, the scene alone slow too
+//     (10 to 13 ms of script instead of 5) — twice, the same;
+//   · the same canvas path only after 300 images: the scene alone at 60, the atmosphere at 29;
+//   · the layers of the page from the first image: the scene alone at 60, the atmosphere at 29;
+//   · sky and fog without post-processing: 60.
+// So the canvas of a game must not see the canvas path of the post-processing while it is young; why
+// is not established (the browser seems to settle, in its first seconds, on how it will draw that
+// canvas). Edge and Chrome, measured on the same machine, hold 60 whatever the start.
+// Two rules for a built game, none for the editor (its canvas lives long before a scene is played):
+//   · its first images are drawn without the atmosphere, while its sprites load (the hold below);
+//   · while its canvas is young, its post-processing goes through the layers of the page whenever it
+//     can (canvasYoung2d, read by atmosphere-2d.js).
 export const HOLD_MIN=45,HOLD_MAX=360;
 const hold={frames:0,done:false};let least=HOLD_MIN;
 // Another number of images to hold back (the in-game benchmark tries several).
@@ -25,3 +29,16 @@ export function holdAtmosphere2d(build,loading=0){
  hold.frames++;return true;
 }
 export const resetAtmosphereHold2d=()=>{hold.frames=0;hold.done=false;least=HOLD_MIN};
+// How long the canvas of a built game counts as young: both a number of images and a time, since which of the
+// two the browser goes by is not known (300 images in five seconds were enough where measured).
+export const YOUNG_FRAMES=360,YOUNG_MS=6000;
+const age={frames:0,since:null,old:false};
+// Once per image of the 2D renderer. build: a built game; now: the time of the image, in milliseconds.
+export function canvasYoung2d(build,now){
+ if(age.old)return false;
+ if(!build){age.old=true;return false}
+ if(age.since===null)age.since=now;
+ if(++age.frames>YOUNG_FRAMES&&now-age.since>=YOUNG_MS){age.old=true;return false}
+ return true;
+}
+export const resetCanvasAge2d=()=>{age.frames=0;age.since=null;age.old=false};

@@ -146,9 +146,18 @@ images sans Sky, Weather ni Volume : 45 au moins, et tant que ses sprites se cha
 première image, toute la partie restait à 13 images par seconde, scène seule comprise ; avec
 l'atmosphère arrivant une fois la scène affichée, la scène seule tient 60 et l'ensemble 30. La cause
 n'est pas établie. Edge et Chrome tiennent 60 dans les deux cas. L'éditeur n'est pas concerné.
-**Mesurée ensuite dans Firefox, cette retenue de 45 images ne change rien** (10 images par seconde,
-scène seule à 13 ms) : elle reste en place sans effet connu, le temps de trouver quel démarrage
-évite l'état lent (docs/browser-diagnostic.md, « Plusieurs démarrages »).
+**Mesurée ensuite dans Firefox, cette retenue de 45 images ne suffit pas** (10 images par seconde,
+scène seule à 13 ms).
+
+**Canvas jeune.** Six démarrages mesurés dans Firefox, une page rechargée pour chacun, ont montré
+ce qui met le jeu dans l'état lent : le chemin canvas du post-traitement utilisé pendant les
+premières secondes du canvas. Utilisé après 300 images il ne fait aucun mal, et les calques dès la
+première image non plus. Donc, tant que le canvas d'un jeu construit est jeune (360 images et 6
+secondes), son post-traitement passe par les calques de la page dès qu'ils sont possibles, menu
+compris. Ensuite les calques sont gardés sans comparaison s'ils ont tenu la cadence d'un écran,
+sinon la comparaison a lieu. Avec aberration chromatique ou mise à l'échelle Pixel Perfect les
+calques sont impossibles : ces jeux gardent l'ancien démarrage, donc l'état lent dans Firefox.
+L'éditeur n'est pas concerné (docs/browser-diagnostic.md, « Les six démarrages »).
 
 Mesures et rapports par navigateur : docs/browser-diagnostic.md.
 
@@ -182,9 +191,9 @@ chromatique (les calques s'effacent) ; choix laissé au moteur ; jeu 2D exporté
 - Chrome, Edge et Firefox réels sur une carte AMD : pixels vérifiés par la page de diagnostic,
   cadence mesurée en jeu réel par le banc d'essai (docs/browser-diagnostic.md). Edge : 60 images
   par seconde. **Firefox ne tient pas 60 images par seconde avec l'atmosphère complète de la
-  vitrine 2D** : 30 par les calques de la page dans le meilleur cas mesuré (atmosphère activée
-  après coup), 10 à 14 pour un joueur qui lance le jeu normalement, retenue des premières images
-  comprise. Non résolu. Safari : non testé.
+  vitrine 2D** : 30 par les calques de la page dans le bon régime, 60 sans post-traitement. La règle
+  du canvas jeune, qui doit donner ce bon régime à un jeu lancé normalement, n'y est pas encore
+  mesurée ; avant elle, un tel jeu restait à 10-14. Safari : non testé.
 - L'image des calques de la page ne peut pas être relue par un script : dans un vrai navigateur
   elle se vérifie à l'œil (deux aperçus côte à côte dans la page de diagnostic) ; les captures
   automatiques ne sont faites que dans Chrome.

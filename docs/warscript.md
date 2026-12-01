@@ -140,3 +140,13 @@ void Update() {
 ```
 
 Modifier ensuite `sprite.opacity` (0 à 1), `sprite.flipY` et `sprite.enabled`. En 3D, `mesh.visible` modifie la visibilité de l’objet, pas ses matériaux. Animator.Play et Animator.CrossFade restent les commandes natives existantes. Ces exemples ne nécessitent aucun composant payant. Vérifier les résultats en Play ; les effets d’une caméra Pixel Perfect sur le zoom restent prioritaires.
+
+## WS.18 — Health System
+
+Dégâts et soins natifs; callbacks de mort à compléter.
+
+Exercice gratuit : adapter les composants et tester en Play.
+
+```csharp
+Start(){Health.Damage(20);Health.Heal(5);}
+```

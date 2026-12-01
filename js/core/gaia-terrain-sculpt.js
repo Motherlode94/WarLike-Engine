@@ -5,12 +5,16 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 export const terrainLayers=Object.freeze(['grass','soil','rock','sand']);
 export const terrainBrushModes=Object.freeze(['raise','lower','smooth','flatten','paint']);
 
-export function initializeEditableTerrain(entity,{resolution=33,maxHeight=8}={}){
+// Sculpt resolution follows the terrain: about one height sample every 2 m, from 33 up to
+// 257 samples per side (a 500 m terrain keeps 2 m detail). Older terrains keep their grid.
+export const MAX_TERRAIN_RESOLUTION=257;
+export const terrainResolutionFor=sizeMetres=>Math.round(clamp(Math.ceil((Number(sizeMetres)||20)/2)+1,33,MAX_TERRAIN_RESOLUTION));
+export function initializeEditableTerrain(entity,{resolution=null,maxHeight=8}={}){
  if(!entity||typeof entity!=='object')throw Error('Terrain entity required');
  if(entity.terrainHeightfield&&validTerrainHeightfield(entity.terrainHeightfield))return entity.terrainHeightfield;
- resolution=Math.round(clamp(Number(resolution)||33,2,65));
  const width=Math.max(1,Number(entity.w)||1280)/64;
  const depth=Math.max(1,Number(entity.depth3d)||Number(entity.w)||1280)/64;
+ resolution=Math.round(clamp(Number(resolution)||terrainResolutionFor(width),2,MAX_TERRAIN_RESOLUTION));
  if(Math.abs(width-depth)>1e-5)throw Error('Gaia square terrain required');
  const size=width;
  const t={schema:GAIA_TERRAIN_SCHEMA,resolution,size,height:clamp(Number(maxHeight)||8,1,320),

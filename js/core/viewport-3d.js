@@ -101,6 +101,8 @@ import {rtsCameraSettings,rtsPanDirection,stepRtsCamera3d,centerRtsCamera3d,zoom
 import {rtsPlacing,rtsHoverPlacement,rtsConfirmPlacement,rtsCancelPlacement,isRtsSite,rtsAssignBuilder} from './rts-build.js';
 import {rtsWorldBounds,rtsOrderableIds,rtsPlayerTeamOf,rtsTeamOf} from './rts-economy.js';
 
+// Scene View zoom-out limit in metres: a 500 m map fits on screen.
+export const EDITOR_MAX_RADIUS_3D=750;
 export const view3d={enabled:false,yaw:-.68,pitch:.62,radius:25,target:[9,0,6],drag:null,gl:null,error:null,followPlayer:true};
 export const playableActor=entities=>lanActor(entities,findPlayerActor(entities,{mode:'3d',isCharacter:o=>o.type==='prefab'&&getAsset(o.assetId)?.category==='Characters'}));
 // Let death Blueprints observe the transition before supplying the default
@@ -722,7 +724,7 @@ export function init3d(canvas,host,buttons){
   if(!arr.length){view3d.target=[9,0,6];view3d.radius=25;return}
   let minx=Infinity,maxx=-Infinity,minz=Infinity,maxz=-Infinity,miny=Infinity,maxy=-Infinity;
   for(const o of arr){const b=objectBounds3d(o);minx=Math.min(minx,b.x-b.w/2);maxx=Math.max(maxx,b.x+b.w/2);minz=Math.min(minz,b.z-b.d/2);maxz=Math.max(maxz,b.z+b.d/2);miny=Math.min(miny,b.y-b.h/2);maxy=Math.max(maxy,b.y+b.h/2)}
-  view3d.target=[(minx+maxx)/2,(miny+maxy)/2,(minz+maxz)/2];view3d.radius=clamp(Math.max(maxx-minx,maxy-miny,maxz-minz)*1.8,2.5,150);
+  view3d.target=[(minx+maxx)/2,(miny+maxy)/2,(minz+maxz)/2];view3d.radius=clamp(Math.max(maxx-minx,maxy-miny,maxz-minz)*1.8,2.5,EDITOR_MAX_RADIUS_3D);
  };
  const sync=()=>{canvas.hidden=!view3d.enabled;document.getElementById('canvas').hidden=view3d.enabled;buttons.toggle.classList.toggle('active',view3d.enabled);buttons.toggle.textContent=view3d.enabled?'◈ 3D Beta':'▣ 2D';buttons.status.hidden=!view3d.enabled;document.querySelector('#viewport')?.classList.toggle('view-3d-active',view3d.enabled);if(view3d.enabled)resize()};
  const change=enabled=>{if(state.playing)return false;if(!switchWorkspace(enabled?'3d':'2d'))return false;view3d.enabled=enabled;focusScene();sync();return true};
@@ -749,7 +751,8 @@ export function init3d(canvas,host,buttons){
  let transitionPose=null,frameShake=null,drawnPose=null;
  const currentSceneCameraPose=()=>transitionPose||sceneCameraView(activeSceneCamera(state.entities),state.entities,{yaw:view3d.yaw,pitch:view3d.pitch});
  const grabSession=createGrabSession3d();
- const rtsFog=createFog(12800,12800,64);let rtsFogClock=1;
+ // Fog of war grid: 500 × 500 m (64 units per metre), 64-unit cells.
+ const rtsFog=createFog(32000,32000,64);let rtsFogClock=1;
  const update3dPlay=dt=>{
   if(!gameIsRunning()||companyController(state.entities))return;
   tickBattlefield(state.entities,dt,{keys:gameplayKeys(state.keys),pressedKeys:gameplayInputBlocked()?new Set():state.keyPresses,onPlayerRespawn:resetDriving3d});
@@ -820,7 +823,8 @@ export function init3d(canvas,host,buttons){
   }
   if(!isFps()){
    const desired=sceneCamera3d(view3d.target,view3d.yaw,view3d.pitch,view3d.radius);
-   if(!state.playing||companyController(state.entities)||rtsCam)return desired;
+   // Orbit views (Scene View, RTS / company command): draw at least four times the zoom distance.
+   if(!state.playing||companyController(state.entities)||rtsCam)return {...desired,farClip:Math.max(300,view3d.radius*4)};
    const actor=currentVehicle3d(state.entities)||playableActor(state.entities),rig=cameraRigFor(actor,!!currentVehicle3d(state.entities));
    const obstacles=state.entities.filter(o=>o!==actor&&solidBody3d(o)).map(cameraObstacleForEntity);
    const boom=rig.collision?resolveCameraBoom(view3d.target,desired.eye,obstacles,{previousDistance:boomDistance,dt:0}):{eye:desired.eye,distance:view3d.radius};
@@ -1186,7 +1190,7 @@ export function init3d(canvas,host,buttons){
   if(drag.nav==='look'||drag.nav==='orbit'){
    view3d.yaw=drag.yaw-dx*.009;view3d.pitch=clamp(drag.pitch+dy*.009,-1.48,1.48);
    if(drag.nav==='look'){const radius=drag.radius;view3d.target=[drag.eye[0]-radius*Math.cos(view3d.pitch)*Math.sin(view3d.yaw),drag.eye[1]-radius*Math.sin(view3d.pitch),drag.eye[2]-radius*Math.cos(view3d.pitch)*Math.cos(view3d.yaw)]}
-  }else if(drag.nav==='dolly')view3d.radius=clamp(drag.radius*Math.exp(dy*.01),.4,150);
+  }else if(drag.nav==='dolly')view3d.radius=clamp(drag.radius*Math.exp(dy*.01),.4,EDITOR_MAX_RADIUS_3D);
   else if(drag.nav==='pan'){
    const amount=view3d.radius/Math.max(180,p.h)*1.9;
    view3d.target=V.add(drag.target,V.add(V.mul(cam.right,-dx*amount),V.mul(cam.up,dy*amount)));
@@ -1206,7 +1210,7 @@ export function init3d(canvas,host,buttons){
  };
  canvas.addEventListener('pointerup',stop);canvas.addEventListener('pointercancel',stop);canvas.addEventListener('lostpointercapture',stop);
  canvas.addEventListener('pointerleave',()=>{rtsPointer.inside=false});
- canvas.addEventListener('wheel',e=>{if(!view3d.enabled||e.defaultPrevented)return;e.preventDefault();if(state.playing&&(isFps()||!gameIsRunning())){fpsWheel(e);return}if(state.playing&&rtsCam){view3d.radius=zoomRtsCamera3d(view3d.radius,Math.exp(e.deltaY*.001));return}view3d.radius=clamp(view3d.radius*Math.exp(e.deltaY*.001),state.playing?(companyController(state.entities)?12:1.2):3,state.playing?(companyController(state.entities)?70:16):150)},{passive:false});
+ canvas.addEventListener('wheel',e=>{if(!view3d.enabled||e.defaultPrevented)return;e.preventDefault();if(state.playing&&(isFps()||!gameIsRunning())){fpsWheel(e);return}if(state.playing&&rtsCam){view3d.radius=zoomRtsCamera3d(view3d.radius,Math.exp(e.deltaY*.001));return}view3d.radius=clamp(view3d.radius*Math.exp(e.deltaY*.001),state.playing?(companyController(state.entities)?12:1.2):3,state.playing?(companyController(state.entities)?70:16):EDITOR_MAX_RADIUS_3D)},{passive:false});
 
  // Third-person yaw looks along -Z at 0, like a vehicle at rotation 0: yaw = -rotation.
 document.addEventListener('warlike:align-play-camera',event=>{const r=Number(event.detail?.rotation);if(Number.isFinite(r))view3d.yaw=-r*Math.PI/180});

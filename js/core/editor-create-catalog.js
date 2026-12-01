@@ -103,7 +103,7 @@ function frameRtsKit(made){
  if(workspace.mode==='3d'){for(const wait of [50,600])globalThis.setTimeout?.(()=>doc.getElementById('view3dFocus')?.click(),wait);return}
  const canvas=doc.getElementById('canvas'),width=canvas?.clientWidth,height=canvas?.clientHeight;if(!(width>0)||!(height>0))return;
  let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;for(const o of made){x0=Math.min(x0,o.x);y0=Math.min(y0,o.y);x1=Math.max(x1,o.x+(o.w||0));y1=Math.max(y1,o.y+(o.h||0))}
- const zoom=Math.max(.2,Math.min(1,(width-120)/(x1-x0),(height-160)/(y1-y0)));
+ const zoom=Math.max(.04,Math.min(1,(width-120)/(x1-x0),(height-160)/(y1-y0)));
  state.camera={x:Math.round(width/2-(x0+x1)/2*zoom),y:Math.round(height/2-(y0+y1)/2*zoom),zoom:Math.round(zoom*1000)/1000};notify();
 }
 // A small playable RTS in the open scene: two bases facing each other, workers who

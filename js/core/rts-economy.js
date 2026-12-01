@@ -22,7 +22,7 @@ export const defaultRtsDepot=()=>({enabled:true,accepts:'any'});
 export const defaultRtsProduction=()=>({enabled:true,unitSourceId:0,unitName:'',costResource:'gold',cost:50,buildTime:5,queue:0,progress:0,maxQueue:5,autoTrain:false,spawnOffsetX:0,spawnOffsetY:80,rallyX:0,rallyY:160,eventName:'',requires:''});
 export const defaultRtsHeadquarters=()=>({enabled:true,startResources:'gold:200',supplyCap:20,whenDestroyed:'auto'});
 export const defaultRtsCommander=()=>({enabled:true,firstAttack:30,attackInterval:25,waveSize:3,train:true,target:'nearest',build:false,research:false});
-export const defaultRtsMinimap=()=>({enabled:true,size:180,corner:'bottomRight',worldWidth:0,worldHeight:0});
+export const defaultRtsMinimap=()=>({enabled:true,size:240,corner:'bottomRight',worldWidth:0,worldHeight:0});
 export const rtsComponentLabels=Object.freeze({
  rtsResource:{enabled:'Actif',resource:'Ressource · nom (gold, wood, ore…)',amount:'Quantité restante',gatherAmount:'Quantité par récolte',gatherTime:'Durée d’une récolte (s)',whenEmpty:'Une fois vide'},
  rtsHarvester:{enabled:'Actif',resource:'Ressource récoltée (any = toutes)',capacity:'Capacité de transport',speed:'Vitesse (unités/s, sans Unité tactique)',searchRadius:'Rayon de recherche',passFriendlyUnits:'Traverse les unités alliées (évite les blocages)',carrying:'Charge actuelle',carryingResource:'Ressource transportée'},

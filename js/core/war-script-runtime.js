@@ -49,7 +49,7 @@ export function createScriptApi(entity,ctx,clock,component){
  };
  const gdRotation=name=>{const m=/^gd\.rotation(Degrees)?(2d|3d)(?:\.([xyz]))?$/.exec(name);if(!m)return null;const [,degrees,dimension,axis]=m;if((dimension==='3d')!==three)throw Error('Rotation GDScript incompatible avec la dimension de la scène.');return {property:'transform.rotation.'+(axis||'z'),factor:degrees?1:Math.PI/180};};
  const cameraConfig=()=>three?(entity.sceneCamera3d||entity.cameraRig):entity.camera2d;
- const cameraFields={zoom:[.2,5,1],orthographicSize:[.5,100000,360],fieldOfView:[1,179,60],targetId:[0,Number.MAX_SAFE_INTEGER,0]};
+ const cameraFields={zoom:[.04,5,1],orthographicSize:[.5,100000,360],fieldOfView:[1,179,60],targetId:[0,Number.MAX_SAFE_INTEGER,0]};
  const read=name=>{
   const gd=gdRotation(name);if(gd)return read(gd.property)*gd.factor;
   if(name==='gd.visible')return (ctx.entities.find(o=>o.id===entity.godotNode?.visualId&&o.parentId===entity.id&&o.godotVisual===true)||entity).visible!==false;

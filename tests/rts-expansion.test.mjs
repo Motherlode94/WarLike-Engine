@@ -275,7 +275,7 @@ test('command camera: when it drives the view, keys and edges, 2D and 3D steps i
  assert.equal(cam.centerRtsCamera2d({x:0,y:0,zoom:1},{x:10,y:10},view,null,.75).zoom,.75);
  // Zoom keeps what is under the pointer and stays in range.
  const zoomed=cam.zoomRtsCamera2d({x:100,y:50,zoom:1},1.25,{x:400,y:300},view,null);assert.equal(zoomed.zoom,1.25);assert.ok(Math.abs((400-zoomed.x)/1.25-300)<.01&&Math.abs((300-zoomed.y)/1.25-250)<.01);
- assert.equal(cam.zoomRtsCamera2d({x:0,y:0,zoom:2},1.5,{x:0,y:0},view).zoom,2);assert.equal(cam.zoomRtsCamera2d({x:0,y:0,zoom:.2},.5,{x:0,y:0},view).zoom,.2);
+ assert.equal(cam.zoomRtsCamera2d({x:0,y:0,zoom:2},1.5,{x:0,y:0},view).zoom,2);assert.equal(cam.zoomRtsCamera2d({x:0,y:0,zoom:.04},.5,{x:0,y:0},view).zoom,.04,'zooms out to 4 %: a 500 m map fits on screen');
  assert.deepEqual(cam.rtsView2d({x:-200,y:-100,zoom:.5},view),{x:400,y:200,width:2000,height:1200});
  // 3D: metres on the ground; « up » on the screen moves away from the camera whatever the yaw.
  const forward=cam.stepRtsCamera3d([10,0,10],0,{x:0,y:-1},.1,null,{speed:640,distance:22});assert.ok(forward[2]<10&&Math.abs(forward[0]-10)<1e-9,'yaw 0: forward is −z');
@@ -283,7 +283,7 @@ test('command camera: when it drives the view, keys and edges, 2D and 3D steps i
  assert.ok(Math.abs((10-forward[2])-1)<1e-9,'640 scene units per second = 1 m in 0.1 s at the reference distance');
  const far=cam.stepRtsCamera3d([10,0,10],0,{x:1,y:0},.1,null,{speed:640,distance:66});assert.ok(far[0]-10>2.9,'further away, the ground scrolls faster');
  assert.deepEqual(cam.stepRtsCamera3d([10,0,10],0,{x:1,y:0},1,{x:0,y:0,width:704,height:704},{speed:6000,distance:90}),[11,0,10],'clamped to the world (704 units = 11 m)');
- assert.deepEqual(cam.centerRtsCamera3d([0,2,0],{x:640,y:-320}),[10,2,-5]);assert.equal(cam.zoomRtsCamera3d(25,100),90);assert.equal(cam.zoomRtsCamera3d(25,.01),6);
+ assert.deepEqual(cam.centerRtsCamera3d([0,2,0],{x:640,y:-320}),[10,2,-5]);assert.equal(cam.zoomRtsCamera3d(25,100),450);assert.equal(cam.zoomRtsCamera3d(25,.01),6);
  // Start on the headquarters of the player, finished ones only.
  const mine=hqOf(-700,100),theirs=hqOf(700,100,{team:'enemy'});assert.deepEqual(cam.rtsStartPoint([theirs,mine],'player'),{x:-652,y:148});assert.deepEqual(cam.rtsStartPoint([theirs,mine],'enemy'),{x:748,y:148});
  mine.rtsConstruction={enabled:true,progress:.4};assert.equal(cam.rtsStartPoint([theirs,mine],'player'),null);assert.equal(cam.rtsStartPoint([],'player'),null);
@@ -407,7 +407,7 @@ test('wiring: one mouse module for the editor, the player and exported games; fr
  for(const file of ['js/editor.js','js/runtime/bootstrap.js'])assert.match(read(file),/bindGameInput\(canvas\)/,file);
  assert.match(sequences,/updateRtsBuild\(dt,ctx,\{globals:rt\.globals,emitSignal:emitSequenceSignal\}\);updateRtsTech\(dt,ctx,\{globals:rt\.globals,emitSignal:emitSequenceSignal\}\)/);
  assert.match(sequences,/export function resetSequences\(\)\{resetRtsEconomy\(\);resetFpsExtension\(\);resetRtsBuild\(\);resetRtsTech\(\);/,'every Play starts without sites in memory nor a pending placement');
- assert.match(view,/if\(!state\.playing\|\|companyController\(state\.entities\)\|\|rtsCam\)return desired;/,'the command camera is not pulled in by buildings');
+ assert.match(view,/if\(!state\.playing\|\|companyController\(state\.entities\)\|\|rtsCam\)return \{\.\.\.desired,farClip:Math\.max\(300,view3d\.radius\*4\)\};/,'the command camera is not pulled in by buildings');
  assert.match(view,/rtsOrderableIds\(state\.entities,state\.selected\)/);assert.match(view,/rtsConfirmPlacement\(state\.entities,\{x:hit\[0\]\*64,y:hit\[2\]\*64\}/);
  const menu=read('js/ui/unity-menubar.js');for(const kind of ['rts-model-barracks','rts-model-depot','rts-tech','rts-camera'])assert.ok(menu.includes("'"+kind+"'"),kind);
  const tree=read('js/ui/component-menu-tree.js');for(const id of ['rtsCamera','rtsBuildable','rtsBuilder','rtsConstruction','rtsTech'])assert.ok(tree.includes(id+":['Gameplay','RTS']"),id);

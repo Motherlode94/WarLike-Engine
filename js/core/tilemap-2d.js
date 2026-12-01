@@ -21,6 +21,8 @@ function atlasImage(atlas){
 }
 const validNumber=(v,fallback)=>Number.isFinite(Number(v))?Number(v):fallback;
 export const tileSizeFor=tilemap=>Math.max(8,Math.min(128,Math.round(validNumber(tilemap?.tileSize,32))));
+// Up to 1024 × 1024 cells: a 500 m (32 000 unit) level with 32-unit tiles. Cells are sparse.
+export const MAX_TILEMAP_CELLS_2D=1048576;
 export const defaultTilemap2d=()=>({tileSize:32,columns:20,rows:12,cells:{},visible:true});
 export function tileAt(entity,x,y){
  const map=entity?.tilemap2d;if(!map)return null;
@@ -85,7 +87,7 @@ export function renderTilemap2d(ctx,entity,{editor=false,showGrid=true}={}){
 /** Bounded, sparse tile painting operations shared by editor tools. */
 export function paintTileArea2d(entity,from,to,kind,tool='rectangle'){
  const map=entity?.tilemap2d;
- if(!map||!Number.isInteger(map.columns)||!Number.isInteger(map.rows)||map.columns<1||map.rows<1||map.columns*map.rows>262144)return 0;
+ if(!map||!Number.isInteger(map.columns)||!Number.isInteger(map.rows)||map.columns<1||map.rows<1||map.columns*map.rows>MAX_TILEMAP_CELLS_2D)return 0;
  if(kind!=='erase'&&!Object.hasOwn(TILE_TYPES,kind)&&!tileAtlasDefinition2d(entity.tilemap2d,kind))return 0;
  if(!from||!to||![from.col,from.row,to.col,to.row].every(Number.isInteger))return 0;
  const inside=(x,y)=>x>=0&&y>=0&&x<map.columns&&y<map.rows;
@@ -209,7 +211,7 @@ export function stampTilePattern2d(map,origin,pattern){
 
 /** Paint a bounded road corridor using an existing tile kind, with clipped edges. */
 export function paintRoad2d(entity,from,to,kind,width=1){
- const map=entity?.tilemap2d;if(!map||!Number.isInteger(map.columns)||!Number.isInteger(map.rows)||map.columns*map.rows>262144||!Number.isInteger(width)||width<1||width>9||!from||!to||![from.col,from.row,to.col,to.row].every(Number.isInteger))return 0;
+ const map=entity?.tilemap2d;if(!map||!Number.isInteger(map.columns)||!Number.isInteger(map.rows)||map.columns*map.rows>MAX_TILEMAP_CELLS_2D||!Number.isInteger(width)||width<1||width>9||!from||!to||![from.col,from.row,to.col,to.row].every(Number.isInteger))return 0;
  if(!Object.hasOwn(TILE_TYPES,kind)&&!tileAtlasDefinition2d(map,kind))return 0;
  const inside=(x,y)=>x>=0&&y>=0&&x<map.columns&&y<map.rows;
  if(!inside(from.col,from.row)||!inside(to.col,to.row))return 0;
@@ -227,7 +229,7 @@ export function stampDistrict2d(map,origin,pattern,columns,rows,gap=1){
 
 /** Deterministic value noise terrain, independent of existing authored layers. */
 export function generateTerrainLayer2d(map,{seed=1,water=.3,scale=8,landTile='grass',waterTile='water',shoreTile='earth'}={}){
- if(!map||!Number.isInteger(map.columns)||!Number.isInteger(map.rows)||map.columns<1||map.rows<1||map.columns*map.rows>262144||!Number.isSafeInteger(seed)||!Number.isFinite(water)||water<0||water>1||!Number.isFinite(scale)||scale<1||scale>128)return null;
+ if(!map||!Number.isInteger(map.columns)||!Number.isInteger(map.rows)||map.columns<1||map.rows<1||map.columns*map.rows>MAX_TILEMAP_CELLS_2D||!Number.isSafeInteger(seed)||!Number.isFinite(water)||water<0||water>1||!Number.isFinite(scale)||scale<1||scale>128)return null;
  if([landTile,waterTile,shoreTile].some(k=>!Object.hasOwn(TILE_TYPES,k)&&!tileAtlasDefinition2d(map,k)))return null;
  const hash=(x,y)=>{let h=(Math.imul(x,374761393)+Math.imul(y,668265263)+Math.imul(seed,1274126177))|0;h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967295;};
  const lerp=(a,b,t)=>a+(b-a)*t,smooth=t=>t*t*(3-2*t);

@@ -13,8 +13,13 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 export const defaultSceneCamera2d=()=>({
  enabled:true,priority:0,mode:'follow',targetId:0,
  sizeMode:'orthographic',orthographicSize:360,zoom:1,
- followSharpness:9,offsetX:0,offsetY:0,pixelPerfect:false
+ followSharpness:9,offsetX:0,offsetY:0,pixelPerfect:false,
+ sortMode:'default'
 });
+// Sprite draw order chosen on the active Camera 2D, like Unity's Transparency Sort Mode.
+// 'default' (or absent, as in every scene saved before this setting): scene order. 'yAxis': Y-sort.
+export const spriteSortModes2d=Object.freeze(['default','yAxis']);
+export const ySortActive2d=(entities=[])=>activeSceneCamera2d(entities)?.camera2d?.sortMode==='yAxis';
 export const defaultPixelPerfectCamera2d=()=>({
  enabled:true,assetsPPU:1,refResolutionX:320,refResolutionY:180,
  cropFrame:'none',gridSnapping:'pixelSnapping'

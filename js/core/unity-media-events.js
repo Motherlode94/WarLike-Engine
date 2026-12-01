@@ -4,6 +4,7 @@ import {state} from './state.js';
 import {workspace} from './workspaces.js';
 import {view3d,pickEntity3d} from './viewport-3d.js';
 import {sortRenderers2d} from './sprite-2d-unity.js';
+import {ySortActive2d} from './scene-camera-2d.js';
 import {videos} from './video-frames.js';
 
 const n=(value,fallback=0)=>Number.isFinite(Number(value))?Number(value):fallback;
@@ -26,7 +27,8 @@ export function controlVideo(entity,action){
 // Pointer hit test: top-most object carrying an Event Trigger.
 export function hitTest2d(entities,point,camera){
  const world={x:(point.x-n(camera?.x))/n(camera?.zoom,1),y:(point.y-n(camera?.y))/n(camera?.zoom,1)};
- const list=sortRenderers2d((entities||[]).filter(o=>o&&o.enabled!==false&&o.visible!==false&&!o._sequenceDestroyed));
+ // Same order as the renderer, so a click reaches the sprite drawn on top.
+ const list=sortRenderers2d((entities||[]).filter(o=>o&&o.enabled!==false&&o.visible!==false&&!o._sequenceDestroyed),{ySort:ySortActive2d(entities||[])});
  for(let i=list.length-1;i>=0;i--){const o=list[i];if(world.x>=n(o.x)&&world.x<=n(o.x)+n(o.w,32)&&world.y>=n(o.y)&&world.y<=n(o.y)+n(o.h,32))return o}
  return null;
 }

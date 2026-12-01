@@ -84,16 +84,21 @@ export function scriptWorkerMain(){
   try{
    commands=[];
    if(type==='prepare'){
-    ctx=payload;readonlyEntities=readonly(clone(ctx.entities));entries=[];elapsed=0;fixed=0;const modules=new Map();
+    // The clock goes on when the scripts are prepared again in the middle of a game (a change of scene).
+    ctx=payload;readonlyEntities=readonly(clone(ctx.entities));entries=[];elapsed=Number.isFinite(payload.elapsed)&&payload.elapsed>0?payload.elapsed:0;fixed=0;const modules=new Map();
     for(const item of ctx.scripts){
      if(!modules.has(item.source))modules.set(item.source,importCode(item.source));const module=await modules.get(item.source);
      if(!Object.values(callbacks).flat().some(k=>typeof module[k]==='function'))throw Error('Exporte au moins un callback du cycle de vie.');
      for(const names of Object.values(callbacks))for(const k of names)if(module[k]!=null&&(typeof module[k]!=='function'||module[k].constructor.name==='AsyncFunction'))throw Error(k+' doit être une fonction synchrone.');
-     const entry={...item,module,entity:ctx.entities[item.entityIndex],component:{enabled:item.enabled},fields:safe(item.awakened||item.started?item.fields:{...(module.fields||{}),...item.values}),active:false,failed:false,delta:0};bind(entry);entries.push(entry);
+     const entry={...item,module,entity:ctx.entities[item.entityIndex],component:{enabled:item.enabled},fields:safe(item.awakened||item.started?item.fields:{...(module.fields||{}),...item.values}),
+      // A script that was already running (a persistent object arriving in a new scene) is not enabled a second time.
+      active:item.active===true&&item.awakened===true,failed:false,delta:0};bind(entry);entries.push(entry);
     }
    }else{
     ctx=payload;readonlyEntities=readonly(clone(ctx.entities));elapsed+=type==='update'?payload.dt:0;fixed+=type==='update'?payload.dt:0;
-    for(const entry of entries){const incoming=ctx.entities.find(e=>e.id===entry.entity.id);if(!incoming||incoming.id!==entry.entity.id||!ctx.enabled[entry.index]){dispose(entry);continue}entry.entity=incoming;entry.component.enabled=ctx.enabled[entry.index].enabled;entry.delta=payload.dt;bind(entry)}
+    // The game says which object each script is on, by its place in this frame's list: an ID is not enough,
+    // an object may change ID (a persistent object arriving in a scene where its ID is taken).
+    for(const entry of entries){const info=ctx.enabled[entry.index],incoming=!info?null:Number.isInteger(info.entity)?ctx.entities[info.entity]:ctx.entities.find(e=>e.id===entry.entity.id);if(!incoming){dispose(entry);continue}entry.entity=incoming;entry.component.enabled=info.enabled;entry.delta=payload.dt;bind(entry)}
     const live=entries.filter(e=>!e.destroyed);
     if(type==='stop')for(const e of live)dispose(e);
     else if(type==='late')for(const e of live)run(e,'LateUpdate');
@@ -103,7 +108,7 @@ export function scriptWorkerMain(){
      for(const e of live){e.delta=payload.dt;run(e,'Update')}
     }
    }
-   send({id,ok:true,commands,states:entries.map(e=>({index:e.index,fields:safe(e.fields),started:!!e.started,awakened:!!e.awakened,error:e.error||''}))});
+   send({id,ok:true,commands,states:entries.map(e=>({index:e.index,fields:safe(e.fields),started:!!e.started,awakened:!!e.awakened,active:e.active===true&&!e.destroyed,error:e.error||''}))});
   }catch(error){send({id,ok:false,error:String(error.message||error).slice(0,1000)})}
  });
  send({ready:true});

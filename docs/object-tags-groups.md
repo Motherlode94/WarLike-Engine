@@ -44,4 +44,13 @@ Dans le bac à sable, `Has` et `Count` lisent l'image en cours ; `Add`, `Remove`
 - Une condition dont le sujet est un tag regarde le premier membre encore en jeu.
 - Un tag fait 60 caractères au plus, un objet en porte 16 au plus.
 
-Code : `js/core/object-tags.js`. Tests : `tests/object-tag-groups.test.mjs`.
+## Vérifié dans un navigateur (1er décembre 2026)
+
+Chrome (rendu logiciel), dans le Play de l'éditeur et en jeu exporté :
+
+- `npm run test:groups:browser` — une action Blueprint visant un tag détruit les trois membres du groupe ; « au moins N » est vraie au départ, « plus aucun » le devient ensuite ;
+- `npm run test:travel:browser` — en JavaScript, `Tags.Add`, `Has`, `Remove`, `Count` et `SetActive` sur un groupe de trois, en 2D et en 3D ; WarScript compte la même chose au même moment.
+
+Non vérifié : Firefox, Safari et Edge ; le filtre de la Hierarchy et le champ *Tag* de l'Inspector à la souris.
+
+Code : `js/core/object-tags.js` ; côté JavaScript, `js/core/web-script-worker.js` et `js/core/web-script-sandbox.js`. Tests : `tests/object-tag-groups.test.mjs`, `tests/script-tags-js-ts.test.mjs`.

@@ -22,10 +22,24 @@ function entitySnapshot(e){const value={id:e.id,name:String(e.name||'').slice(0,
 export function validateScriptReply(reply,entries){
  if(!reply||!Array.isArray(reply.commands)||reply.commands.length>1024||!Array.isArray(reply.states)||reply.states.length>entries.length)throw Error('Réponse du sandbox invalide.');
  boundedScriptData(reply,256*1024);const seen=new Set();
- for(const s of reply.states){if(!Number.isInteger(s.index)||!entries[s.index]||seen.has(s.index)||typeof s.error!=='string'||typeof s.started!=='boolean'||typeof s.awakened!=='boolean')throw Error('État du sandbox invalide.');seen.add(s.index);boundedScriptData(s.fields,16384)}
+ for(const s of reply.states){if(!Number.isInteger(s.index)||!entries[s.index]||seen.has(s.index)||typeof s.error!=='string'||typeof s.started!=='boolean'||typeof s.awakened!=='boolean'||s.active!==undefined&&typeof s.active!=='boolean')throw Error('État du sandbox invalide.');seen.add(s.index);boundedScriptData(s.fields,16384)}
  const calls=new Set(['AI.Set','AI.Faction','AI.Target','AI.Follow','AI.Patrol','AI.Stop','Combat.Set','Combat.AimAt','Combat.Melee','Combat.Fire','Combat.Cast','Combat.Reload','Move','Rotate','Log','Get','Set','Signal','gameObject.SetActive','Animator.Play','Animator.SetFloat','Animator.SetInteger','Animator.SetBool','Animator.SetTrigger','Animator.ResetTrigger','Animator.CrossFade','Animator.SetSpeed','RTS.AddResource','RTS.Pay','RTS.Train','RTS.CancelTraining','RTS.MoveTo','RTS.AttackMoveTo','RTS.Attack','RTS.Follow','RTS.Hold','RTS.Stop','RTS.Research','RTS.Build','Particles.Play','Particles.Stop','Particles.Emit','FPS.AddAmmo','FPS.GiveWeapon','FPS.SwitchWeapon','FPS.Reload','FPS.AddGrenades','FPS.StartWaves','Tags.Add','Tags.Remove','Tags.SetActive']);
  for(const c of reply.commands){if(!Number.isInteger(c.index)||!entries[c.index]||!Array.isArray(c.args)||c.args.length>3)throw Error('Commande JS/TS invalide.');if(c.op==='entity'){if(!scalars.includes(c.name)||c.args.length!==1)throw Error('Propriété JS/TS interdite : '+c.name);const value=c.args[0];if(['enabled','visible','lightEnabled'].includes(c.name)?typeof value!=='boolean':typeof value!=='number'||!Number.isFinite(value)||Math.abs(value)>1e8)throw Error('Valeur JS/TS invalide.');}else if(c.op==='write'){if(!['enabled','transform.position'].includes(c.name)||c.args.length!==1)throw Error('Écriture JS/TS interdite.');}else if(c.op!=='call'||!calls.has(c.name))throw Error('Capacité JS/TS interdite.');}
  return reply;
+}
+/**
+ * The executable sources the scripts question covers: those of the scene being prepared, and those of
+ * every other scene of the game — so that it is asked once, at the start, not in the middle of the game
+ * when a scene brings a script the first one did not have. A script of another scene that cannot be read
+ * (TypeScript not compiled, missing source) is left out here; it is refused when its scene is prepared.
+ */
+export function scriptSourcesToAuthorize(ctx,entries,records){
+ const project=ctx.project?.id||'',sources=entries.map(e=>({project,id:e.component.scriptId,source:e.source}));
+ for(const scene of Array.isArray(ctx.project?.scenes)?ctx.project.scenes.slice(0,40):[])for(const entity of Array.isArray(scene?.entities)?scene.entities:[])for(const component of Array.isArray(entity?.webScripts)?entity.webScripts:[]){
+  if(!component||component.enabled===false||entity.enabled===false)continue;
+  try{const source=records(component,ctx.project);if(typeof source==='string'&&source.length<=1024*1024)sources.push({project,id:component.scriptId,source})}catch{}
+ }
+ return sources;
 }
 // The iframe has an opaque origin (NO allow-same-origin). Its Worker inherits a
 // deny-by-default CSP. Only the private MessagePort reaches the editor.
@@ -59,14 +73,16 @@ const bootstrap='('+sandboxDocumentMain.toString()+')()';
 
 export class IsolatedWebScripts{
  constructor(){this.entries=[];this.sequence=0;this.pending=null;this.generation=0;this.errors=[];this.active=false}
- async prepare(ctx,records){
-  this.stop();const generation=this.generation;this.ctx=ctx;
+ // wasActive(component): the script was already running before this preparation (the game changed scene
+ // and its object travelled). elapsed: the time already shown to the scripts by Time.time.
+ async prepare(ctx,records,{wasActive=()=>false,elapsed=0}={}){
+  this.stop();const generation=this.generation;this.ctx=ctx;this.elapsed=Number.isFinite(elapsed)&&elapsed>0?elapsed:0;
   const entries=[];
   for(const [entityIndex,e] of ctx.entities.entries())for(const c of e.webScripts||[])if(c.enabled!==false&&e.enabled!==false){entries.push({entity:e,component:c,entityIndex,source:records(c,ctx.project)})}
   if(!entries.length)return;
   for(const e of entries)if(typeof e.source!=='string'||e.source.length>1024*1024)throw Error('Script limité à 1 Mo.');
   if(entries.length>64)throw Error('64 composants JS/TS actifs maximum.');
-  await authorizeScripts(entries.map(e=>({project:ctx.project?.id||'',id:e.component.scriptId,source:e.source})));
+  await authorizeScripts(scriptSourcesToAuthorize(ctx,entries,records));
   if(generation!==this.generation)return;
   this.entries=entries;this.iframe=document.createElement('iframe');this.iframe.hidden=true;this.iframe.sandbox='allow-scripts';this.iframe.title='Scripts du jeu isolés';
   this.iframe.srcdoc=`<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob:; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'"><script>${bootstrap}<\/script>`;
@@ -76,13 +92,13 @@ export class IsolatedWebScripts{
    this.port.onmessage=event=>{const data=event.data;if(data?.ready){clearTimeout(this.readyTimer);this.readyReject=null;resolve();return}if(data?.fatal){this.fail(Error(data.fatal));return}const p=this.pending;if(!p||data?.id!==p.id)return;this.pending=null;clearTimeout(p.timer);if(data.ok!==true)p.reject(Error(String(data.error||'Script isolé interrompu.')));else p.resolve(data)};
   });
   this.iframe.onload=()=>this.iframe?.contentWindow.postMessage('('+scriptWorkerMain.toString()+')()','*',[channel.port2]);document.body.append(this.iframe);
-  try{await ready;if(generation!==this.generation)return;const payload=this.snapshot();payload.scripts=entries.map((e,index)=>({index,entityIndex:e.entityIndex,source:e.source,enabled:e.component.enabled!==false,values:e.component.values||{},fields:e.component.runtime?.fields||{},started:e.component.runtime?.started===true,awakened:e.component.runtime?.awakened===true}));const result=await this.request('prepare',payload,5000);if(generation===this.generation){this.apply(result);this.active=true}}catch(error){this.stop();throw error}
+  try{await ready;if(generation!==this.generation)return;const payload=this.snapshot();payload.scripts=entries.map((e,index)=>({index,entityIndex:e.entityIndex,source:e.source,enabled:e.component.enabled!==false,values:e.component.values||{},fields:e.component.runtime?.fields||{},started:e.component.runtime?.started===true,awakened:e.component.runtime?.awakened===true,active:wasActive(e.component)===true}));payload.elapsed=this.elapsed;const result=await this.request('prepare',payload,5000);if(generation===this.generation){this.apply(result);this.active=true}}catch(error){this.stop();throw error}
  }
  snapshot(dt=0){
   // FPS extension: the worker reads the player's weapon from the variables of this snapshot,
   // so they are refreshed here (first frame included). Nothing is written without a weapon.
   if(this.ctx.mode==='3d'&&this.ctx.globals)fpsPublishWeapon(this.ctx.globals,this.ctx.player||findPlayerActor(this.ctx.entities||[],{mode:'3d'}));
-  return {aiReadableKeys,aiDefaults:authoredAiDefaults(),actionStates:boundedScriptData(Object.fromEntries(this.entries.map(e=>[e.entity.id,scriptActionStates(e.entity,this.ctx)]))),mode:this.ctx.mode,dt,entities:this.ctx.entities.map(entitySnapshot),globals:structuredClone(boundedScriptData(this.ctx.globals||{},16384)),keys:[...(this.ctx.keys||[])],pressedKeys:[...(this.ctx.pressedKeys||[])],enabled:this.entries.map(e=>this.ctx.entities.includes(e.entity)&&e.entity.webScripts?.includes(e.component)?{enabled:e.component.enabled!==false}:null)}}
+  return {aiReadableKeys,aiDefaults:authoredAiDefaults(),actionStates:boundedScriptData(Object.fromEntries(this.entries.map(e=>[e.entity.id,scriptActionStates(e.entity,this.ctx)]))),mode:this.ctx.mode,dt,entities:this.ctx.entities.map(entitySnapshot),globals:structuredClone(boundedScriptData(this.ctx.globals||{},16384)),keys:[...(this.ctx.keys||[])],pressedKeys:[...(this.ctx.pressedKeys||[])],enabled:this.entries.map(e=>{const entity=this.ctx.entities.indexOf(e.entity);return entity>=0&&e.entity.webScripts?.includes(e.component)?{enabled:e.component.enabled!==false,entity}:null})}}
  request(type,payload,timeout=2000){if(this.pending)return Promise.reject(Error('Une image JS/TS est déjà en cours.'));return new Promise((resolve,reject)=>{const id=++this.sequence,timer=setTimeout(()=>{this.pending=null;reject(Error('Délai JS/TS dépassé : Worker arrêté.'))},timeout);this.pending={id,resolve,reject,timer};this.port.postMessage({id,type,payload})})}
  apply(reply){
   validateScriptReply(reply,this.entries);
@@ -92,12 +108,14 @@ export class IsolatedWebScripts{
   for(const c of reply.commands){const e=this.entries[c.index];if((!this.ctx.entities.includes(e.entity)||!e.entity.webScripts?.includes(e.component))&&!(c.op==='call'&&['Set','Signal','Log'].includes(c.name)))continue;const api=createScriptApi(e.entity,this.ctx,{delta:this.dt||0,elapsed:0},e.component);if(c.op==='entity')e.entity[c.name]=c.args[0];else try{if(c.op==='write')api.write(c.name,c.args[0]);else api.call(c.name,c.args)}catch(error){if(!refused.has(c.index))refused.set(c.index,String(error?.message||error).slice(0,300))}}
   // Reported once per new message, then kept on the script (the worker reports no error for it).
   for(const [index,message] of refused){const entry=this.entries[index];if(entry.refused!==message){this.errors.push(message);if(this.errors.length>64)this.errors.shift();this.ctx.log?.(message,'error',entry.entity)}entry.refused=message;entry.component.runtime={...entry.component.runtime,error:message}}
-  for(const state of reply.states){const kept=this.entries[state.index].refused,s=!state.error&&kept?{...state,error:kept}:state,c=this.entries[s.index].component;c.runtime={...c.runtime,fields:s.fields,started:s.started,awakened:s.awakened,error:s.error};if(state.error){if(this.errors.at(-1)!==s.error){this.errors.push(s.error);if(this.errors.length>64)this.errors.shift();this.ctx.log?.(s.error,'error',this.entries[s.index].entity)}}}
+  for(const state of reply.states){const kept=this.entries[state.index].refused,s=!state.error&&kept?{...state,error:kept}:state,c=this.entries[s.index].component;c.runtime={...c.runtime,fields:s.fields,started:s.started,awakened:s.awakened,error:s.error};this.entries[s.index].active=s.active===true;if(state.error){if(this.errors.at(-1)!==s.error){this.errors.push(s.error);if(this.errors.length>64)this.errors.shift();this.ctx.log?.(s.error,'error',this.entries[s.index].entity)}}}
  }
  async phase(type,dt,ctx,{canApply=()=>true}={}){
   if(!this.active)return null;this.ctx=ctx;
   if(this.held){if(!canApply())return null;const ready=this.held;this.held=null;this.dt=ready.dt;this.apply(ready.reply);if(ready.type===type)return {dt:ready.dt,reused:true}}
   this.dt=Math.min(.1,Math.max(0,Number(dt)||0));const generation=this.generation;
+  // The worker counts this time as soon as it receives the frame, applied or not.
+  if(type==='update')this.elapsed=(this.elapsed||0)+this.dt;
   try{const reply=await this.request(type,this.snapshot(this.dt));if(generation!==this.generation)return null;validateScriptReply(reply,this.entries);if(!canApply()){this.held={type,dt:this.dt,reply,input:{keys:new Set(this.ctx.keys||[]),pressedKeys:new Set(this.ctx.pressedKeys||[]),previousKeys:new Set(this.ctx.previousKeys||[])}};return null}this.apply(reply);return {dt:this.dt,reused:false}}
   catch(error){if(generation===this.generation){this.fail(error);throw error}if(this.failure)throw this.failure;return null}
  }

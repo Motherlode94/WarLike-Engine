@@ -61,7 +61,9 @@ la compatibilité des anciens projets.
 
 **Capturer la scène actuelle** conserve sa composition dans le projet. Ouvrir
 une autre scène capture aussi la scène quittée. Le champ **Scène de démarrage**
-choisit celle du build ; Play dans l’éditeur teste la scène actuellement ouverte.
+choisit celle du build ; Play dans l’éditeur teste la scène actuellement ouverte,
+telle qu’elle est éditée : y revenir ou la recharger pendant la partie ne demande
+pas de l’avoir capturée.
 L’action **Changer de scène** propose les scènes enregistrées. Les variables et
 objectifs peuvent continuer entre niveaux ; les tâches de l’ancienne scène sont
 annulées et les nouveaux déclencheurs de démarrage s’exécutent.

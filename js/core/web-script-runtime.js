@@ -27,7 +27,13 @@ export class WebScriptRuntime {
  get isolated(){return this.sandbox?.active===true}
  needsPrepare(ctx){try{if(!this.sandbox&&!this.context)return false;return ctx.entities.some(e=>e.enabled!==false&&(e.webScripts||[]).some(c=>c.enabled!==false&&!(this.sandbox?this.sandbox.entries:this.instances).some(item=>item.component===c&&(this.sandbox?item.source===webScriptCode(webScriptRecord(c,ctx.project)):true))))}catch{return true}}
  async prepare(ctx){
-  if(this.load===loadModule){this.stop();this.sandbox=new IsolatedWebScripts();return this.sandbox.prepare(ctx,(c,p)=>webScriptCode(webScriptRecord(c,p)))}
+  if(this.load===loadModule){
+   // Prepared again in the middle of a game (a change of scene, a script added): what was running goes on.
+   // A persistent object moves with its components, so its scripts are recognised here and are not
+   // enabled a second time; the clock of the scripts is not put back to zero.
+   const running=new WeakSet((this.sandbox?.entries||[]).filter(entry=>entry.active===true).map(entry=>entry.component)),elapsed=this.sandbox?.elapsed||0;
+   this.stop();this.sandbox=new IsolatedWebScripts();return this.sandbox.prepare(ctx,(c,p)=>webScriptCode(webScriptRecord(c,p)),{wasActive:component=>running.has(component),elapsed});
+  }
   this.stop();const generation=this.generation;this.context=ctx;const modules=new Map(),entries=[];
   for(const entity of ctx.entities)for(const component of entity.webScripts||[]){
    if(component.enabled===false||entity.enabled===false)continue;

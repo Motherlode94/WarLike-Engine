@@ -109,6 +109,8 @@ La migration vers la disposition « scène d'abord » ne s'exécute qu'une fois,
 
 Play copie la scène, exécute le jeu sur un clone, puis **restaure toujours** la scène d'édition à l'arrêt : objets, sélection, projet, caméra et heure de la scène. Si une vérification préalable échoue (composant incompatible avec le runtime choisi, erreur Blueprint bloquante), Play ne démarre pas et le statut affiche l'erreur. Changer d'espace 2D / 3D est refusé pendant Play. Détails dans [engine-guide.md](engine-guide.md) et [runtime-acceptance.md](runtime-acceptance.md).
 
+**Play et les scènes du projet.** Le jeu démarre dans la scène affichée. Quand il la recharge (« recommencer le niveau ») ou y revient depuis une autre scène, il retrouve cette scène **telle qu'elle est éditée**, pas sa dernière capture, et même si elle n'a jamais été capturée — comme dans le jeu exporté. Les autres scènes sont celles enregistrées dans le projet (Blueprint › Projet & export). Quand le jeu change de scène, la Hierarchy affiche le nom et les objets de la scène où il se trouve, et la sélection faite dans la scène quittée est abandonnée. Stop restaure le projet : ses scènes capturées ne sont pas modifiées par une partie.
+
 ## 9. Sauvegarde et export
 
 | Action | Résultat |

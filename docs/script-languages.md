@@ -53,6 +53,7 @@ Les exports `Awake`, `Start`, `FixedUpdate`, `Update`, `LateUpdate`, `OnEnable`,
 | `ctx.transform.position`, `.Translate`, `.Rotate` | Position en mètres et alias des transformations |
 | `ctx.GetComponent("controller2d")` | Référence directe à un composant Web de l’objet courant |
 | `ctx.Get`, `ctx.Set`, `ctx.Signal` | Variables et signaux partagés avec Blueprint et WarScript |
+| `ctx.Tags.Has/Add/Remove/Count/SetActive` | Tags de l'objet et groupes d'objets, comme en WarScript ([Tags](object-tags-groups.md)) |
 | `ctx.Log` | Console du moteur |
 
 Les champs `ctx.entity.x/y` conservent les unités internes de scène (64 par mètre) ; `ctx.transform.position` et `ctx.Move` utilisent les mètres, comme le C# natif.

@@ -3,7 +3,7 @@ import {lighting} from './lighting.js';
 import {startProfiler,stopProfiler} from './runtime-profiler.js';
 import {cleanupPlay} from './play-cleanup.js';
 import {state,notify,replaceEntities} from './state.js';
-import {gameProject} from './game-project.js';
+import {gameProject,registerPlayedScene} from './game-project.js';
 import {workspace} from './workspaces.js';
 import {stopAnimationEditorPreviews} from './animation-clips.js';
 import {inspectRuntimeCompatibility} from './runtime-capabilities.js';
@@ -66,6 +66,8 @@ export function togglePlay(){
   replaceEntities(JSON.parse(backup),'play-session');
   // Before the first simulated frame: children of inactive objects start inactive.
   syncActiveHierarchy(state.entities);
+  // The game returns to, or reloads, the scene as it is edited now (the project is restored at Stop).
+  registerPlayedScene(JSON.parse(backup),state.camera);
   for(const o of state.entities)for(const {sequence} of sequenceEntries(o))if(sequence.enabled!==false&&sequence.graph)applyGraph(sequence);
   state.playing=true;
   // Scene ownership is explicit: Play never invents a temporary character.

@@ -1,4 +1,6 @@
 // Trust belongs to this tab and exact executable sources, never to project JSON.
+// One grant per source: a scene that combines scripts already authorised differently asks nothing more
+// (a game does not stop on this question at each change of scene); a new or modified source asks again.
 const grants=new Set();
 export async function scriptFingerprint(sources){
  const bytes=new TextEncoder().encode(JSON.stringify(sources));
@@ -8,10 +10,10 @@ export async function scriptFingerprint(sources){
 export function revokeScriptTrust(){grants.clear()}
 export async function authorizeScripts(sources,{ask=askTrust}={}){
  if(!sources.length)return;
- const fingerprint=await scriptFingerprint(sources);
- if(grants.has(fingerprint))return;
- if(await ask(sources.length)!==true)throw Error('Scripts non autorisés. Le projet est conservé ; autorise ses scripts pour les exécuter.');
- grants.add(fingerprint);
+ const pending=[...new Set(await Promise.all(sources.map(source=>scriptFingerprint([source]))))].filter(fingerprint=>!grants.has(fingerprint));
+ if(!pending.length)return;
+ if(await ask(pending.length)!==true)throw Error('Scripts non autorisés. Le projet est conservé ; autorise ses scripts pour les exécuter.');
+ for(const fingerprint of pending)grants.add(fingerprint);
 }
 function askTrust(count){
  if(!globalThis.document?.createElement)return Promise.resolve(false);

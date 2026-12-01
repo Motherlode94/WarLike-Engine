@@ -1,6 +1,7 @@
 import {inheritedInactiveIds} from '../core/active-hierarchy.js';
 import {state,notify,replaceEntities} from '../core/state.js';
 import {gameProject} from '../core/game-project.js';
+import {gameSession} from '../core/game-session.js';
 import {workspace} from '../core/workspaces.js';
 import {get3dAsset} from '../assets/catalog-3d.js';
 import {getAsset} from '../assets/catalog.js';
@@ -50,7 +51,8 @@ export function renderSceneHierarchy(){
   command('▸','Replier tous les GameObjects',()=>foldsAll(false))
  );
  const summary=el('span','unity-hierarchy-total',state.entities.length+(state.entities.length>1?' objets':' objet'));toolbar.append(summary);
- const current=gameProject.scenes.find(scene=>scene.id===gameProject.activeSceneId);
+ // While the game runs, the scene shown is the one the game is in: it may have left the scene being edited.
+ const current=gameProject.scenes.find(scene=>scene.id===(state.playing?gameSession.currentSceneId:gameProject.activeSceneId));
  const scene=el('div','unity-scene-root'),title=el('strong','',current?.name||(workspace.mode==='3d'?'Scène 3D':'Scène 2D'));
  scene.append(el('span','unity-scene-icon','◇'),title,toolbar);root.append(scene);
  const byId=new Map(state.entities.map(o=>[o.id,o]));

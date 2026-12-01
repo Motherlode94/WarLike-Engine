@@ -47,6 +47,10 @@ Format : `début-fin:amplitude`.
 - L'échelle (`w`, `h`, `depth3d`) n'est pas enregistrée par **＋ Clé** ; elle s'ajoute dans le champ texte.
 - Un build exporté avant cette version ignore un plan caméra écrit avec `~fondu`.
 
+## Vérifié dans un navigateur
+
+`npm run test:groups:browser` (Chrome, rendu logiciel), dans le Play de l'éditeur et en jeu 2D exporté : la ligne de sous-titre s'affiche avec son nom puis s'efface à son heure ; entre deux clés l'objet avance d'autant sur chaque champ ; il reste sur sa dernière clé. Les plans caméra, leurs fondus et le tremblement (3D) ne sont pas couverts par cet essai.
+
 ## Correction au passage
 
 Le double-clic dans la Timeline (ajouter un signal, un plan, un clip) ne répondait pas dans Chrome : la fenêtre se redessine à chaque appui, et le navigateur n'envoie alors pas de double-clic. La fenêtre reconnaît maintenant elle-même deux appuis rapprochés.

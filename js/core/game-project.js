@@ -46,3 +46,16 @@ export function captureGameScene(entities,camera,{id=gameProject.activeSceneId,n
  gameProject.activeSceneId=id;return scene;
 }
 export function sceneDefinition(id){return gameProject.scenes.find(scene=>scene.id===id)||null}
+/**
+ * Play starts in the scene being edited. While the game runs, the project must hold that scene as it is
+ * now — not as it was last captured, and even if it never was — so that reloading it or coming back to
+ * it gives the scene that was played, as an exported game does. The caller restores the project at Stop.
+ * Returns false, and changes nothing, when the scene cannot be registered.
+ */
+export function registerPlayedScene(entities,camera,project=gameProject){
+ const id=project.activeSceneId;if(!safeKey(id)||!Array.isArray(project.scenes)||!validEntities(entities))return false;
+ const index=project.scenes.findIndex(scene=>scene.id===id);if(index<0&&project.scenes.length>=40)return false;
+ const scene={id,name:index<0?'Scène principale':project.scenes[index].name,entities:clone(entities),camera:clone(camera||{x:0,y:0,zoom:1})};
+ if(index<0)project.scenes.push(scene);else project.scenes[index]=scene;
+ return true;
+}

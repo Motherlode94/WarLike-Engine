@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {webcrypto} from 'node:crypto';
 import {parseLibraryTransfer,nativePrefabFromTransfer} from '../js/core/library-transfer.js';
 import {parseLibraryBundle,planBundlePrefabs} from '../js/core/library-bundle.js';
+import {instantiatePrefab} from '../js/core/prefab-library.js';
 const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/rGQAAAAASUVORK5CYII=','base64');
 const digest=async b=>Buffer.from(await webcrypto.subtle.digest('SHA-256',b)).toString('hex');
 function memory(){const values=new Map();return{getItem:k=>values.get(k)||null,setItem:(k,v)=>values.set(k,v)}} 
@@ -13,6 +14,12 @@ test('actual PNG is stored as a native 2D prefab with its bytes, not a missing U
  assert.equal(record.metadata.mode,'2d');
  assert.equal(record.metadata.width,1);assert.equal(record.metadata.height,1);
  assert.equal(prefab.mode,'2d');assert.match(prefab.components.spriteUrl,/^data:image\/png;base64,/);
+ assert.equal(prefab.components.spriteDataUrl,'data:image/png;base64,'+png.toString('base64'));
+ assert.equal(prefab.components.spriteRenderer2d.enabled,true);
+ const legacy=structuredClone(prefab);delete legacy.components.spriteDataUrl;
+ const instance=instantiatePrefab(legacy,42);
+ assert.equal(instance.spriteDataUrl,prefab.components.spriteDataUrl);
+ assert.equal(legacy.components.spriteDataUrl,undefined);
 });
 test('multi-asset contract validates sprite and source scripts before install',async()=>{
  const bundle=await parseLibraryBundle({schema:'warlike.library.bundle.v2',version:2,items:[await sprite()],scripts:[await script()]});

@@ -39,6 +39,8 @@ export function instantiatePrefab(prefab,nextId,x=120,y=120){
  if(prefab?.invalidVariant)throw Error('Variante de prefab invalide : source parent absente ou cyclique');
  if(!prefab?.components)throw Error('Prefab invalide');
  const fresh=structuredClone(prefab.components);
+ // Repair older Library PNG prefabs on instantiation without rewriting user data.
+ if(prefab.mode==='2d'&&prefab.origin?.store==='WarLike Library'&&fresh.sourceType==='png'&&!fresh.spriteDataUrl&&typeof fresh.spriteUrl==='string'&&fresh.spriteUrl.startsWith('data:image/png;base64,'))fresh.spriteDataUrl=fresh.spriteUrl;
  // Legacy user prefabs might already contain source-instance metadata.
  for(const field of ['id','name','x','y','parentId','sceneObjectId','prefabSourceId','prefabOverrides','prefabNodeKey','prefabInstanceRootId','prefabLinks','inspectorOrder'])delete fresh[field];
  return {...fresh,id:nextId,name:prefab.name+' '+nextId,x,y,prefabSourceId:prefab.id,prefabOverrides:[]};

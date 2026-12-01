@@ -31,6 +31,47 @@ export function carrySceneParty(destination,source,{entryX,entryY,entryElevation
  return result;
 }
 
+// Persistent objects (Godot's autoloads, Unity's DontDestroyOnLoad): an object marked
+// `persistAcrossScenes` leaves with the game when the scene changes and keeps living in the next one,
+// with its children, its variables and its running scripts. Typical use: score keeper, music, game rules.
+export const isPersistentObject=object=>object?.persistAcrossScenes===true&&!object._netRemote&&!object._sequenceDestroyed;
+/** The persistent objects of a scene and all their descendants, in scene order. */
+export function persistentTravellers(entities){
+ const list=Array.isArray(entities)?entities:[],byId=new Map(list.map(o=>[o?.id,o])),cache=new Map();
+ const travels=object=>{
+  if(!object)return false;if(cache.has(object))return cache.get(object);
+  cache.set(object,false);// guards against a parent loop
+  const result=isPersistentObject(object)||(!object._netRemote&&object.parentId!=null&&travels(byId.get(object.parentId)));
+  cache.set(object,result);return result;
+ };
+ return list.filter(travels);
+}
+const sameOrigin=(a,b)=>!!a&&!!b&&a.sceneId===b.sceneId&&a.id===b.id;
+/**
+ * Moves the persistent objects of `source` into `destination` (the entities of the scene being opened).
+ * The live objects themselves are moved, not copies, so scripts attached to them keep running.
+ * - The copy the destination scene holds of the same object (its authored twin, or a remembered one) is
+ *   dropped, so going back to the scene where the object was created does not duplicate it.
+ * - An ID already used in the destination is replaced; children follow their parent's new ID.
+ * Returns the new entity list and the IDs of the objects that travelled.
+ */
+export function carryPersistentObjects(destination,source,{fromSceneId,toSceneId}={}){
+ const travellers=persistentTravellers(source);
+ if(!travellers.length)return {entities:destination,carried:[]};
+ for(const object of travellers)object._persistOrigin??={sceneId:String(fromSceneId??''),id:object.id};
+ const origins=travellers.map(object=>object._persistOrigin);
+ const twin=object=>origins.some(origin=>sameOrigin(object._persistOrigin,origin)||(!object._persistOrigin&&origin.sceneId===String(toSceneId??'')&&origin.id===object.id));
+ // A twin's own children are authored copies of the traveller's children: they go with it.
+ const dropped=new Set(destination.filter(twin).map(o=>o.id));
+ for(let grew=true;grew;){grew=false;for(const object of destination)if(!dropped.has(object.id)&&object.parentId!=null&&dropped.has(object.parentId)){dropped.add(object.id);grew=true}}
+ const result=destination.filter(object=>!dropped.has(object.id));
+ if(result.length+travellers.length>10000)throw Error('Limite de 10000 objets atteinte.');
+ const used=new Set(result.map(o=>o.id)),renamed=new Map();let next=Math.max(0,...result.map(o=>o.id),...travellers.map(o=>o.id))+1;
+ for(const object of travellers){if(used.has(object.id)){renamed.set(object.id,next);object.id=next++}used.add(object.id)}
+ for(const object of travellers)if(renamed.has(object.parentId))object.parentId=renamed.get(object.parentId);
+ return {entities:[...result,...travellers],carried:travellers.map(o=>o.id)};
+}
+
 export function resolveSceneSpawn(entities,id){
  const point=entities.find(o=>o.id===id&&o.enabled!==false&&o.sequenceEnabled!==false&&!o._sequenceDestroyed&&o.elementEnabled!==false&&(o.spawnPoint&&o.spawnPoint.enabled!==false||['checkpoint','spawn-pad'].includes(o.assetId)));
  if(!point||![point.x,point.y].every(Number.isFinite))return null;

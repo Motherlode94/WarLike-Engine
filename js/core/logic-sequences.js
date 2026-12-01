@@ -433,6 +433,8 @@ export function updateSequences(dt,ctx){
   rt.interactions=[];rt.signals=change.sequenceSignals?.queue||[];rt.signalActors=new Map(change.sequenceSignals?.actors||[]);
   rt.time=gameSession.elapsed;rt.jobs=[];rt.inside.clear();rt.cooldowns.clear();rt.observed.clear();rt.fired=new Set(change.fired||[]);
   if(change.kind==='restore')for(const o of ctx.entities)for(const entry of sequenceEntries(o))if(entry.sequence.event==='start')rt.cooldowns.set('start:'+entry.key,Infinity);
+  // A persistent object has already started: its « start » Blueprints do not run again in each new scene.
+  if(change.persistent?.length){const carried=new Set(change.persistent);for(const o of ctx.entities)if(carried.has(o.id))for(const entry of sequenceEntries(o))if(entry.sequence.event==='start')rt.cooldowns.set('start:'+entry.key,Infinity)}
   emitSequenceSignal(change.kind==='restore'?'game:loaded':'scene:loaded');
   // The load boundary is observable before the next gameplay/physics frame.
   // This allows editor tooling and export tests to inspect the exact restored

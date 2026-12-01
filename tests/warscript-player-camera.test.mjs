@@ -14,3 +14,5 @@ test('WS.20 native UI properties',()=>{const {entity}=run('2d','Start(){UI.SetTe
 test('WS.17 native script API',()=>{const {entity,ctx}=run('2d',"Start(){Audio.SetVolume(.5);Audio.SetSpatial(false);Audio.Play();}",{"audioEnabled":false});assert.equal(entity.audioGain,.5);assert.equal(entity.audioEnabled,true);assert.equal(entity.audioSpatial,false)});
 
 test('WS.19 missing interaction target',()=>{const {ctx}=run('2d','Start(){Set("target",Interaction.Find(3));Set("distance",Interaction.Distance(3));}',{});assert.equal(ctx.globals.target,0);assert.equal(ctx.globals.distance,-1)});
+
+test('WS.18 health',()=>{const {entity}=run('2d','Start(){Health.Damage(20);Health.Heal(5);}',{stats:{health:100,maxHealth:100}});assert.equal(entity.stats.health,85)});

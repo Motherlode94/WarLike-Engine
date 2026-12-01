@@ -10,6 +10,7 @@
 //                                       …&bench=1&start=matrix : several ways of starting, one page load each
 import './core/safe-storage.js'; // first: storage refused by the browser must not stop the game
 import {registerBuildModels} from './core/portable-models.js';
+import {ensureBundledModels,registerBundledModels} from './assets/real-models-3d.js';
 import {freshGameProject} from './core/game-project.js';
 import {prepareGameDefinition} from './core/game-build.js';
 
@@ -69,6 +70,9 @@ async function main(){
  if(!Object.hasOwn(playableGames,id))throw Error('Jeu inconnu : '+id);
  let data=null,live=false;
  if(params.get('live')==='1'){say('En attente de la scène de l’éditeur…');data=await receiveLiveGame();live=!!data}
+ // 3D model catalogs on demand: a live game from the editor names the models it uses;
+ // a built-in game is built here and needs the full libraries.
+ if(data&&Array.isArray(data.bundledModels))registerBundledModels(data.bundledModels);else await ensureBundledModels();
  if(!data){say('Chargement du jeu…');data=gameDefinitionFor(await playableGames[id](),id)}
  document.title=String(data.project?.title||'WarLike Engine');
  registerBuildModels(data.importedModels);

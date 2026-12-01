@@ -1,6 +1,6 @@
 import {tickSurvival} from './survival-runtime.js';
 import {lighting} from './lighting.js';
-import {playableActor} from './viewport-3d.js';
+import {playableActor} from './viewport-3d-shared.js';
 import {state} from './state.js';
 import {workspace} from './workspaces.js';
 import {gameIsRunning} from './game-session.js';

@@ -14,9 +14,9 @@ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const browser=await chromium.launch({headless:true,...(process.env.WARLIKE_CHROMIUM_EXECUTABLE?{executablePath:process.env.WARLIKE_CHROMIUM_EXECUTABLE}:{}),args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--in-process-gpu']});
 const watchdog=setTimeout(()=>{console.error('Unity parity watchdog');browser.close();server.closeAllConnections();server.close()},240000);watchdog.unref();
 const base='http://127.0.0.1:'+server.address().port,report=[],errors=[];let page;
-const entities=()=>page.evaluate(async()=>structuredClone((await import('/js/core/state.js')).state.entities));
-const selected=()=>page.evaluate(async()=>[...(await import('/js/core/state.js')).state.selected]);
-const select=ids=>page.evaluate(async ids=>{const {state,notify}=await import('/js/core/state.js');state.selected=ids;notify()},ids);
+const entities=()=>page.evaluate(async()=>structuredClone((await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'))).state.entities));
+const selected=()=>page.evaluate(async()=>[...(await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'))).state.selected]);
+const select=ids=>page.evaluate(async ids=>{const {state,notify}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));state.selected=ids;notify()},ids);
 // Walk a real menu path, e.g. menu('GameObject','Light','Directional Light').
 async function menu(top,...labels){
  const host=page.locator('#studioMenus details.unity-menu-host').filter({has:page.locator(':scope>summary',{hasText:new RegExp('^\\s*'+top+'\\s*$')})}).first();
@@ -41,7 +41,7 @@ try{
   },{mode});
   await page.goto(base,{waitUntil:'load'});await page.locator('#hubOverlay .hub-window[data-simple-hub="true"]').waitFor();
   if(age==='legacy')await page.getByRole('button',{name:'Legacy '+mode,exact:true}).click();
-  else {await page.evaluate(async mode=>{const {createProject}=await import('/js/core/project-hub.js');createProject('New '+mode,mode)},mode);await page.locator('#hubClose').click()}
+  else {await page.evaluate(async mode=>{const {createProject}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/project-hub.js'):import('/js/core/project-hub.js'));createProject('New '+mode,mode)},mode);await page.locator('#hubClose').click()}
   await page.locator('#hubOverlay').waitFor({state:'hidden'});
   const before=await entities(),done={age,mode};
   // --- GameObject > Light > Directional Light (3D only, hidden hint in 2D).
@@ -54,9 +54,9 @@ try{
    await menu('GameObject','3D Object','Capsule');const capsule=(await entities()).at(-1);
    assert.deepEqual([capsule.assetId,capsule.h,capsule.collider3d?.shape],['primitive-capsule',128,'capsule']);
    await menu('GameObject','3D Object','Quad');const quad=(await entities()).at(-1);assert.equal(quad.assetId,'primitive-quad');
-   await page.evaluate(async({a,b})=>{const {state,notify}=await import('/js/core/state.js');const [c,q]=[a,b].map(id=>state.entities.find(o=>o.id===id));q.x=c.x+130;q.y=c.y;state.selected=[a,b];notify();document.dispatchEvent(new CustomEvent('warlike:frame-selection'))},{a:capsule.id,b:quad.id});
-   await waitForBrowserCondition(page,async()=>!!(await import('/js/core/viewport-3d.js')).view3d.gl,null,{timeout:60000});await page.waitForTimeout(500);
-   const gl=await page.evaluate(async()=>{const {view3d}=await import('/js/core/viewport-3d.js');return {error:view3d.gl.getError(),rendererError:view3d.error}});
+   await page.evaluate(async({a,b})=>{const {state,notify}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));const [c,q]=[a,b].map(id=>state.entities.find(o=>o.id===id));q.x=c.x+130;q.y=c.y;state.selected=[a,b];notify();document.dispatchEvent(new CustomEvent('warlike:frame-selection'))},{a:capsule.id,b:quad.id});
+   await waitForBrowserCondition(page,async()=>!!(await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/viewport-3d-shared.js'):import('/js/core/viewport-3d-shared.js'))).view3d.gl,null,{timeout:60000});await page.waitForTimeout(500);
+   const gl=await page.evaluate(async()=>{const {view3d}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/viewport-3d-shared.js'):import('/js/core/viewport-3d-shared.js'));return {error:view3d.gl.getError(),rendererError:view3d.error}});
    assert.deepEqual(gl,{error:0,rendererError:null});await page.screenshot({path:path.join(out,age+'-primitives.png')});done.primitives=true;
   }
   // --- GameObject > UI > Canvas, then every uGUI control.
@@ -103,7 +103,7 @@ try{
    const card=page.locator('#projectPanel [draggable="true"]').filter({has:page.locator('img')}).first();
    await card.scrollIntoViewIfNeeded();const count=(await entities()).length;
    await card.dragTo(row(parentId),{targetPosition:{x:60,y:11}});
-   await waitForBrowserCondition(page,async n=>(await import('/js/core/state.js')).state.entities.length===n+1,count,{timeout:60000});
+   await waitForBrowserCondition(page,async n=>(await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'))).state.entities.length===n+1,count,{timeout:60000});
    const dropped=(await entities()).find(o=>o.id===(all.reduce((m,o)=>Math.max(m,o.id),0)+1))||(await entities()).at(-1);
    const fresh=(await entities()).filter(o=>!all.some(b=>b.id===o.id));
    assert.equal(fresh.length,1,'one object created by the drop');assert.equal(fresh[0].parentId,parentId,'dropped asset is a child of the row');assert.ok(fresh[0].assetId,'it is the library asset');
@@ -113,9 +113,9 @@ try{
    const kids=(await entities()).filter(o=>o.parentId===parentId).map(o=>o.id);
    assert.equal(kids[0],fresh[0].id,'moved to the top of its siblings');
    // 3. GameObject (Hierarchy) → Project window: prefab created, original becomes its instance.
-   const prefabsBefore=await page.evaluate(async()=>(await import('/js/core/prefab-library.js')).readPrefabs().length);
+   const prefabsBefore=await page.evaluate(async()=>(await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/prefab-library.js'):import('/js/core/prefab-library.js'))).readPrefabs().length);
    await row(made[0]).locator('.hierarchy-object-label').dragTo(page.locator('#projectPanel'),{targetPosition:{x:300,y:14}});
-   await waitForBrowserCondition(page,async n=>(await import('/js/core/prefab-library.js')).readPrefabs().length===n+1,prefabsBefore,{timeout:60000});
+   await waitForBrowserCondition(page,async n=>(await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/prefab-library.js'):import('/js/core/prefab-library.js'))).readPrefabs().length===n+1,prefabsBefore,{timeout:60000});
    const instance=(await entities()).find(o=>o.id===made[0]);
    assert.ok(instance.prefabSourceId,'the dragged object is now a prefab instance');
    done.dragDrop=true;void dropped;
@@ -123,7 +123,7 @@ try{
   // --- Component menu lists the new components; add them and run Play.
   const ids=mode==='2d'?['aimConstraint','areaEffector2d','distanceJoint2d','springJoint2d']:['aimConstraint'];
   const added=await page.evaluate(async({ids,mode,target})=>{
-   const {state,notify}=await import('/js/core/state.js'),{componentChoices,addObjectComponent}=await import('/js/core/component-definitions.js'),{record}=await import('/js/core/history.js');
+   const {state,notify}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js')),{componentChoices,addObjectComponent}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/component-definitions.js'):import('/js/core/component-definitions.js')),{record}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/history.js'):import('/js/core/history.js'));
    const owner=state.entities.find(o=>o.id===target);const listed=ids.filter(id=>componentChoices(mode).some(d=>d.id===id));
    const ok=listed.map(id=>addObjectComponent(owner,id,mode));record('Parity components');state.selected=[target];notify();return {listed,ok};
   },{ids,mode,target:made[0]});
@@ -133,12 +133,12 @@ try{
   assert.match(inspector,/Aim Constraint/,'Inspector shows the Aim Constraint');
   if(mode==='2d')for(const name of ['Area Effector 2D','Distance Joint 2D','Spring Joint 2D'])assert.ok(inspector.includes(name),'Inspector shows '+name);
   // --- Lot 3: activeInHierarchy. The inactive parent switches its children off in Play only.
-  await page.evaluate(async({parentId,childId})=>{const {state,notify}=await import('/js/core/state.js'),{record}=await import('/js/core/history.js');state.entities.find(o=>o.id===parentId).enabled=false;delete state.entities.find(o=>o.id===childId).enabled;record('Inactive parent');notify()},{parentId,childId:made[1]});
+  await page.evaluate(async({parentId,childId})=>{const {state,notify}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js')),{record}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/history.js'):import('/js/core/history.js'));state.entities.find(o=>o.id===parentId).enabled=false;delete state.entities.find(o=>o.id===childId).enabled;record('Inactive parent');notify()},{parentId,childId:made[1]});
   await page.waitForTimeout(250);
   assert.ok(await page.locator('#hierarchyPanel #objects .is-inactive').count()>=3,'the whole branch is greyed');
   // --- Lot 5 (UI): Toggle Group, Button Color Tint and Text style, checked in the running game.
   const ui=await page.evaluate(async canvasId=>{
-   const {state,notify}=await import('/js/core/state.js'),{record}=await import('/js/core/history.js'),{createSceneItem}=await import('/js/core/editor-create-catalog.js'),{addObjectComponent}=await import('/js/core/component-definitions.js'),{workspace}=await import('/js/core/workspaces.js');
+   const {state,notify}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js')),{record}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/history.js'):import('/js/core/history.js')),{createSceneItem}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/editor-create-catalog.js'):import('/js/core/editor-create-catalog.js')),{addObjectComponent}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/component-definitions.js'):import('/js/core/component-definitions.js')),{workspace}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/workspaces.js'):import('/js/core/workspaces.js'));
    const canvas=state.entities.find(o=>o.id===canvasId);addObjectComponent(canvas,'toggleGroup',workspace.mode);
    const make=(kind,x,y)=>{state.selected=[canvasId];createSceneItem(kind);const o=state.entities.at(-1);o.uiRect.anchoredPosition=[x,y];return o};
    const a=make('ui-toggle',-300,-250),b=make('ui-toggle',-300,-210),button=make('ui-button',-300,-150),label=make('ui-text',-300,-90);
@@ -147,7 +147,7 @@ try{
    record('UI lot 5');notify();return {a:a.id,b:b.id,button:button.id,label:label.id};
   },canvas.id);
   const authored=await entities();
-  await page.locator('#play').click();await waitForBrowserCondition(page,async()=>(await import('/js/core/state.js')).state.playing,null,{timeout:60000});
+  await page.locator('#play').click();await waitForBrowserCondition(page,async()=>(await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'))).state.playing,null,{timeout:60000});
   await page.waitForTimeout(1200);
   {
    const node=id=>page.locator('.warlike-game-ui-overlay [data-game-ui-id="'+id+'"]');
@@ -168,12 +168,12 @@ try{
   const live=await entities();
   for(const id of made){const child=live.find(o=>o.id===id);assert.equal(child.enabled,false,'child #'+id+' is inactive in Play');assert.equal(child._inactiveByParent,true)}
   done.activeInHierarchy=true;
-  await page.locator('#play').click();await waitForBrowserCondition(page,async()=>!(await import('/js/core/state.js')).state.playing,null,{timeout:60000});
+  await page.locator('#play').click();await waitForBrowserCondition(page,async()=>!(await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'))).state.playing,null,{timeout:60000});
   assert.deepEqual(await entities(),authored,'Stop restores the authored scene');done.playStop=true;
   // --- WL-COMPAT-001: original objects untouched, save / reload keeps everything.
   all=await entities();
   for(const o of before)assert.deepEqual(all.find(e=>e.id===o.id),o,'pre-existing object #'+o.id+' unchanged');
-  const name=await page.evaluate(async()=>{const {saveProject,hub}=await import('/js/core/project-hub.js');saveProject();return hub.projectName});
+  const name=await page.evaluate(async()=>{const {saveProject,hub}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/project-hub.js'):import('/js/core/project-hub.js'));saveProject();return hub.projectName});
   await page.screenshot({path:path.join(out,age+'-'+mode+'.png')});
   await page.reload({waitUntil:'load'});await page.getByRole('button',{name,exact:true}).click();await page.locator('#hubOverlay').waitFor({state:'hidden'});
   assert.deepEqual(await entities(),all,'reopen keeps IDs, parents, components and unknown data');done.saveReopen=true;

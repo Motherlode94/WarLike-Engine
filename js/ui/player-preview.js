@@ -4,11 +4,13 @@
 import {state} from '../core/state.js';
 import {workspace} from '../core/workspaces.js';
 import {gameProject} from '../core/game-project.js';
-import {prepareGameDefinition} from '../core/game-build.js';
+import {prepareGameDefinition,gameRuntimeModels} from '../core/game-build.js';
 
 export const PLAYER_PREVIEW_ID='playerPreview';
 export const playerPreviewUrl=(base=globalThis.location?.href)=>new URL('./play.html?game=warlike-one&live=1',base).href;
-export const currentGameDefinition=()=>prepareGameDefinition({entities:state.entities,camera:state.camera,mode:workspace.mode,project:gameProject});
+// The player loads only the bundled 3D models this game uses (not the whole libraries).
+const bundledModelsOf=definition=>gameRuntimeModels(definition).filter(asset=>!asset.file&&typeof asset.url==='string'&&asset.url.startsWith('./assets/')).map(asset=>({...asset}));
+export const currentGameDefinition=()=>{const definition=prepareGameDefinition({entities:state.entities,camera:state.camera,mode:workspace.mode,project:gameProject});return {...definition,bundledModels:bundledModelsOf(definition)}};
 // Answers the player's « ready » with the game; anything else is ignored.
 export function answerPlayer(event,frameWindow,origin,definition){
  if(!event||event.source!==frameWindow||event.origin!==origin||event.data?.type!=='warlike-player:ready')return false;

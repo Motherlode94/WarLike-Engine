@@ -10,6 +10,7 @@ import {sceneCreateItems} from '../js/core/editor-create-catalog.js';
 import {defaultParticleSystem,particleSystemSettings,particleSystemEmission,particleSystemActive,spawnParticle,ageParticle,parseParticleBursts,playParticleSystem,stopParticleSystem,emitParticles} from '../js/core/particle-system.js';
 import {fxRuntime,resetFxRuntime,tickFxRuntime} from '../js/core/fx-runtime.js';
 import {defaultMeshShadows,shadowCasting,receivesShadows} from '../js/core/unity-misc-components.js';
+import {viewport3dSource} from './viewport-3d-source.mjs';
 
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 // Records what a 2D context is asked to draw.
@@ -103,7 +104,7 @@ test('UI Shadow and Outline become CSS; objects without them are left alone',()=
 test('Editor: creation entries and renderer wiring',()=>{
  assert.ok(sceneCreateItems.flatMap(g=>g.items.map(i=>i[0])).includes('text-mesh'));
  const menu=read('js/ui/unity-menubar.js');assert.match(menu,/componentObject\('Halo','halo','Halo'\)/);assert.match(menu,/createItem\('Text Mesh','text-mesh','3d'\)/);assert.match(menu,/createItem\('Text Mesh','text-mesh','2d'\)/);
- const view=read('js/core/viewport-3d.js');assert.match(view,/if\(textMeshActive\(o\)\)\{/);assert.match(view,/&&!textMeshActive\(o\)\)\{/,'never frustum-culled on the carrier bounds');assert.match(view,/alphaMode:'BLEND',unlit:true/);assert.match(view,/gl\.deleteTexture\(entry\.mesh\.texture\)/,'unused text textures are freed');
+ const view=viewport3dSource();assert.match(view,/if\(textMeshActive\(o\)\)\{/);assert.match(view,/&&!textMeshActive\(o\)\)\{/,'never frustum-culled on the carrier bounds');assert.match(view,/alphaMode:'BLEND',unlit:true/);assert.match(view,/gl\.deleteTexture\(entry\.mesh\.texture\)/,'unused text textures are freed');
  assert.match(read('js/core/renderer.js'),/drawEffectRenderers2d\(ctx,state\.entities\);drawTextMeshes2d\(ctx,state\.entities\);/);
  assert.match(read('js/core/ui-game-overlay.js'),/uiEffectStyle\(effectOwners\.get\(item\.id\),e\.kind,/);
  assert.match(read('js/core/effect-renderers.js'),/Halos: camera-facing additive discs/);
@@ -223,7 +224,7 @@ test('Mesh Renderer shadows: Cast Shadows and Receive Shadows, with the older fl
  assert.equal(shadowCasting({meshShadows:{...defaultMeshShadows(),castShadows:'off'}}),'off');assert.equal(shadowCasting({meshShadows:{...defaultMeshShadows(),castShadows:'shadowsOnly'}}),'shadowsOnly');
  assert.equal(shadowCasting({meshShadows:{enabled:false,castShadows:'off'}}),'on','a disabled component changes nothing');assert.equal(shadowCasting({meshShadows:{castShadows:'weird'}}),'on');
  assert.equal(receivesShadows({meshShadows:{...defaultMeshShadows(),receiveShadows:false}}),false);assert.equal(receivesShadows({meshShadows:{enabled:false,receiveShadows:false}}),true);
- const view=read('js/core/viewport-3d.js');
+ const view=viewport3dSource();
  assert.match(view,/const casting=shadowCasting\(o\);if\(casting==='off'\)inShadow=false;else if\(casting==='shadowsOnly'\)shadowOnly=true;/);
  assert.match(view,/const lit=unshadowed&&shadowsLive;if\(lit\)gl\.uniform1i\(u\.shadowEnabled,0\);/);assert.match(view,/if\(lit\)gl\.uniform1i\(u\.shadowEnabled,1\);/);
  assert.match(view,/\(\)=>drawSingle\(\),unshadowed\);return\}/,'unshadowed meshes are batched apart from shadowed ones');assert.match(view,/const lit=batch\.unshadowed&&shadowsLive;/);

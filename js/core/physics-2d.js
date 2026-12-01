@@ -1,3 +1,9 @@
+// @ts-check
+/** @typedef {import('../../types/scene-object').SceneObject} SceneObject */
+/** @typedef {import('../../types/scene-object').Box2D} Box2D */
+/**
+ * @typedef {{blockedX:boolean,blockedY:boolean,grounded:boolean,ceiling:boolean,hits:number[],movement?:{x:number,y:number,z:number}}} MoveResult2d
+ */
 import {moveBody3d,solidBody3d,supportBody3d,activeBody3d} from './collision-3d.js';
 import {primeUnityJoints2d,isOneWay2d,oneWayBlocks2d,resolveSegments2d,applyEffectors2d,surfaceCarry2d,solveUnityJoints2d} from './physics-2d-unity.js';
 import {colliderShape2d,colliderDepenetration2d,colliderSweep2d} from './collider-shapes-2d.js';
@@ -5,25 +11,58 @@ import {applyPhysicsTools2d,solveJoint2d} from './physics-tools-2d.js';
 export {colliderShape2d} from './collider-shapes-2d.js';
 import {getAsset} from '../assets/catalog.js';
 import {tilemapColliders2d} from './tilemap-2d.js';
+/**
+ * @param {unknown} v
+ * @param {number} [d]
+ * @returns {number}
+ */
 const n=(v,d=0)=>Number.isFinite(Number(v))?Number(v):d;
+/**
+ * @param {number} v
+ * @param {number} a
+ * @param {number} b
+ * @returns {number}
+ */
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const defaultCollider2d=()=>({enabled:true,shape:'box',radius:0,isTrigger:false,offsetX:0,offsetY:0,width:0,height:0,layer:0,mask:4294967295});
 export const defaultRigidbody2d=()=>({enabled:true,bodyType:'dynamic',mass:1,gravity:980,gravityScale:1,restitution:0,friction:.8,vx:0,vy:0});
 export const defaultController2d=()=>({mode:'auto',walkSpeed:190,sprintSpeed:295,jumpSpeed:430,coyoteTime:.1,jumpBuffer:.12});
+/**
+ * @param {SceneObject|null|undefined} o
+ * @returns {boolean}
+ */
 export const actor2d=o=>!!o?.controller2d||o?.type==='player'||o?.type==='character'||getAsset(o?.assetId)?.category==='Characters';
+/**
+ * @param {SceneObject|null|undefined} player
+ * @param {SceneObject[]} entities
+ * @returns {'platformer'|'topDown'}
+ */
 export function controllerMode2d(player,entities){
  const mode=player?.controller2d?.mode;
  if(mode==='platformer'||mode==='topDown')return mode;
  return getAsset(player?.assetId)?.pack==='platformer-art-deluxe'||entities.some(o=>{const a=getAsset(o.assetId);return a?.pack==='platformer-art-deluxe'&&a.category==='Terrain'})?'platformer':'topDown';
 }
 // Older colliders without a shape remain axis-aligned boxes.
+/**
+ * @param {SceneObject} o
+ * @returns {Box2D}
+ */
 export function colliderRect2d(o){const {x,y,w,h}=colliderShape2d(o);return {x,y,w,h}}
 // Layer 0..31 and unsigned bit mask. Older scenes without these fields collide normally.
+/**
+ * @param {SceneObject} a
+ * @param {SceneObject} b
+ * @returns {boolean}
+ */
 export function collisionLayersAllow2d(a,b){
- const layer=o=>Number.isInteger(o?.collider2d?.layer)&&o.collider2d.layer>=0&&o.collider2d.layer<32?o.collider2d.layer:0;
- const mask=o=>Number.isInteger(o?.collider2d?.mask)&&o.collider2d.mask>=0&&o.collider2d.mask<=4294967295?o.collider2d.mask>>>0:4294967295;
+ const layer=(/** @type {SceneObject} */o)=>Number.isInteger(o?.collider2d?.layer)&&o.collider2d.layer>=0&&o.collider2d.layer<32?o.collider2d.layer:0;
+ const mask=(/** @type {SceneObject} */o)=>Number.isInteger(o?.collider2d?.mask)&&o.collider2d.mask>=0&&o.collider2d.mask<=4294967295?o.collider2d.mask>>>0:4294967295;
  return !!(mask(a)&(1<<layer(b)))&&!!(mask(b)&(1<<layer(a)));
 }
+/**
+ * @param {SceneObject|null|undefined} o
+ * @returns {boolean}
+ */
 export function solidCollider2d(o){
  if(!o||o.enabled===false||o._sequenceDestroyed||o.sequenceEnabled===false||o.lightType||o.audioEnabled)return false;
  if(o.tilemap2d)return false; // Solid cells are individual collision rectangles.
@@ -38,8 +77,17 @@ export function solidCollider2d(o){
  if(a?.category==='Buildings')return o.buildCollision!==false&&!['construction','destroyed'].includes(o.buildState);
  return a?.category==='Props'&&(/crate|barrel|wall|sandbag|fence|rock|stone|palisade|barrier|box/i.test(a.id));
 }
+/**
+ * @param {SceneObject} body
+ * @param {number} dx
+ * @param {number} dy
+ * @param {SceneObject[]} entities
+ * @param {{preview?:boolean}} [options]
+ * @returns {MoveResult2d}
+ */
 export function moveBody2d(body,dx,dy,entities,{preview=false}={}){
  if(preview){const probe={...body},result=moveBody2d(probe,dx,dy,entities.filter(o=>o!==body));return {...result,movement:{x:probe.x-body.x,y:probe.y-body.y,z:0}};}
+ /** @type {MoveResult2d} */
  const result={blockedX:false,blockedY:false,grounded:false,ceiling:false,hits:[]};
  if(body.enabled===false)return result;
  if(body.collider2d?.enabled===false||!body.collider2d&&(body.collision2d===false||body.collision3d===false)||body.collider2d?.isTrigger){body.x+=n(dx);body.y+=n(dy);body.grounded2d=false;return result}
@@ -47,15 +95,15 @@ export function moveBody2d(body,dx,dy,entities,{preview=false}={}){
  // Platform Effector 2D (one way) never pushes a body out sideways or from below.
  const solid=obstacles.filter(o=>!isOneWay2d(o));
  for(let iteration=0;iteration<8;iteration++){
-  const shape=colliderShape2d(body);let correction=null,hit=null;
+  const shape=colliderShape2d(body);let correction=null;/** @type {SceneObject|null} */let hit=null;
   for(const obstacle of solid){correction=colliderDepenetration2d(shape,colliderShape2d(obstacle));if(correction){hit=obstacle;break}}
   if(!correction)break;
-  body.x+=correction.x;body.y+=correction.y;result.hits.push(hit.id);
+  body.x+=correction.x;body.y+=correction.y;if(hit)result.hits.push(hit.id);
   if(Math.abs(correction.x)>1e-7)result.blockedX=true;
   if(Math.abs(correction.y)>1e-7){result.blockedY=true;if(correction.y<0)result.grounded=true;else result.ceiling=true}
  }
- for(const [axis,desired] of [['x',n(dx)],['y',n(dy)]]){
-  if(!desired)continue;const shape=colliderShape2d(body);let delta=desired,hit=null;
+ for(const [axis,desired] of /** @type {Array<['x'|'y',number]>} */([['x',n(dx)],['y',n(dy)]])){
+  if(!desired)continue;const shape=colliderShape2d(body);let delta=desired;/** @type {SceneObject|null} */let hit=null;
   for(const obstacle of obstacles){if(isOneWay2d(obstacle)&&(axis==='x'||!oneWayBlocks2d(body,obstacle,desired)))continue;const allowed=colliderSweep2d(shape,colliderShape2d(obstacle),axis,desired);if(Math.abs(allowed)<Math.abs(delta)){delta=allowed;hit=obstacle}}
   body[axis]+=delta;if(hit){result[axis==='x'?'blockedX':'blockedY']=true;result.hits.push(hit.id);if(axis==='y'){result.grounded=desired>0;result.ceiling=desired<0}}
  }
@@ -63,6 +111,11 @@ export function moveBody2d(body,dx,dy,entities,{preview=false}={}){
  if(!result.grounded){const shape=colliderShape2d(body);result.grounded=obstacles.some(o=>(!isOneWay2d(o)||oneWayBlocks2d(body,o,.05))&&colliderSweep2d(shape,colliderShape2d(o),'y',.05)<.05-1e-7)}
  body.grounded2d=result.grounded;return result;
 }
+/**
+ * @param {SceneObject[]} entities
+ * @param {number} dt
+ * @param {{exclude?:SceneObject|null,only?:SceneObject|null}} [options]
+ */
 export function stepPhysics2d(entities,dt,{exclude=null,only=null}={}){
  const frame=clamp(n(dt),0,.1);if(!frame)return;
  const count=Math.max(1,Math.ceil(frame/(1/120))),step=frame/count;
@@ -78,6 +131,14 @@ export function stepPhysics2d(entities,dt,{exclude=null,only=null}={}){
   if(result.grounded&&rb.bodyType!=='kinematic'){rb.vx*=Math.pow(1-clamp(n(rb.friction,.8),0,1),step*10);if(Math.abs(rb.vx)<.01)rb.vx=0}
  }
 }
+/**
+ * @param {SceneObject} player
+ * @param {number} dt
+ * @param {Set<string>} keys
+ * @param {SceneObject[]} entities
+ * @param {{pressedKeys?:Set<string>}} [options]
+ * @returns {{moving:boolean,sprinting:boolean,mode:'platformer'}}
+ */
 export function walkPlatformer2d(player,dt,keys,entities,{pressedKeys=new Set()}={}){
  const prior=player._support2d,priorSupport=prior&&entities.find(o=>o.id===prior.id&&solidCollider2d(o));
  if(priorSupport&&n(player.rigidbody2d?.vy)>=0){moveBody2d(player,n(priorSupport.x)-prior.x,n(priorSupport.y)-prior.y,entities.filter(o=>o!==priorSupport));}
@@ -103,9 +164,22 @@ export function walkPlatformer2d(player,dt,keys,entities,{pressedKeys=new Set()}
  return {moving:axis!==0,sprinting:axis!==0&&sprint,mode:'platformer'};
 }
 
+/**
+ * @param {SceneObject|null|undefined} o
+ * @param {number} x
+ * @param {number} y
+ * @returns {boolean}
+ */
 export function applyImpulse2d(o,x,y){const rb=o?.rigidbody2d;if(!rb?.enabled||rb.bodyType==='static'||rb.bodyType==='kinematic')return false;const mass=Math.max(.01,n(rb.mass,1));rb.vx=n(rb.vx)+n(x)/mass;rb.vy=n(rb.vy)+n(y)/mass;return true}
 
  // A deterministic ping-pong trajectory; collision and rider transport use the native physics caller.
+/**
+ * @param {{x:number,y:number}} origin
+ * @param {{x:number,y:number}} destination
+ * @param {number} elapsed
+ * @param {number} duration
+ * @returns {{x:number,y:number}|null}
+ */
 export function samplePlatformMotion(origin,destination,elapsed,duration){
  if(!origin||!destination||![origin.x,origin.y,destination.x,destination.y,elapsed,duration].every(Number.isFinite)||duration<=0)return null;
  const phase=((elapsed/duration%2)+2)%2,t=phase<=1?phase:2-phase;
@@ -113,8 +187,15 @@ export function samplePlatformMotion(origin,destination,elapsed,duration){
 }
 
 export const defaultPlatformMotion=()=>({enabled:true,offsetX:128,offsetY:0,offsetElevation:0,duration:3});
+/**
+ * @param {Record<string,any>} config
+ * @param {SceneObject|null} [entity]
+ * @param {{mode?:string}} [options]
+ * @returns {string[]}
+ */
 export function inspectPlatformMotion(config,entity=null,{mode='3d'}={}){
  if(!config||typeof config!=='object')return ['Plateforme mobile : configuration invalide.'];
+ /** @type {string[]} */
  const errors=[];
  if(config.enabled!==undefined&&typeof config.enabled!=='boolean')errors.push('Plateforme mobile : activation booléenne requise.');
  if(entity&&mode==='3d'&&(!entity.rigidbody3d?.enabled||entity.rigidbody3d.kinematic!==true))errors.push('Plateforme 3D : Rigidbody cinématique actif requis.');
@@ -127,10 +208,20 @@ export function inspectPlatformMotion(config,entity=null,{mode='3d'}={}){
  if(entity&&[entity.rotation,entity.rotationX3d,entity.rotationZ3d].some(v=>Number(v)))errors.push('Plateforme mobile : support rectangulaire sans rotation requis.');
  return errors;
 }
+/**
+ * @param {SceneObject} actor
+ * @param {SceneObject[]} entities
+ * @returns {SceneObject|null}
+ */
 function supportPlatform2d(actor,entities){
  const a=colliderRect2d(actor);return entities.find(o=>o!==actor&&solidCollider2d(o)&&collisionLayersAllow2d(actor,o)&&(()=>{const b=colliderRect2d(o);return a.x<b.x+b.w&&a.x+a.w>b.x&&Math.abs(a.y+a.h-b.y)<1.1})())||null;
 }
 // Motion phase belongs to the entity, so game saves resume the same path. Editor Stop restores authored data.
+/**
+ * @param {SceneObject[]} entities
+ * @param {number} dt
+ * @param {{mode?:string}} [options]
+ */
 export function updateMovingPlatforms(entities,dt,{mode='3d'}={}){
  const frame=clamp(n(dt),0,.1);if(!frame)return;
  for(const platform of entities){
@@ -141,17 +232,18 @@ export function updateMovingPlatforms(entities,dt,{mode='3d'}={}){
   const runtime=platform._platformMotion;if(!Number.isFinite(runtime.elapsed)||!runtime.origin||!['x','y','elevation3d'].every(k=>Number.isFinite(runtime.origin[k])))continue;
   const riders=entities.filter(o=>o!==platform&&activeBody3d(o)&&(mode==='3d'?(o.controller3d||o.playable3d||o.type==='player')&&n(o._verticalVelocity)<=0&&supportBody3d(o,entities)===platform:actor2d(o)&&controllerMode2d(o,entities)==='platformer'&&n(o.rigidbody2d?.vy)>=0&&supportPlatform2d(o,entities)===platform));
   for(const rider of riders)if(mode==='3d'){rider.grounded3d=true;rider._support3d={id:platform.id,x:n(platform.x),y:n(platform.y),z:n(platform.elevation3d)};}else rider._support2d={id:platform.id,x:n(platform.x),y:n(platform.y)};
-  const filtered=entities.filter(o=>!riders.includes(o)),move=(body,delta,list,preview)=>mode==='3d'?moveBody3d(body,delta.x,delta.y,delta.z,list,{recover:false,preview}):moveBody2d(body,delta.x,delta.y,list,{preview});
+  const filtered=entities.filter(o=>!riders.includes(o)),move=(/** @type {SceneObject} */body,/** @type {{x:number,y:number,z:number}} */delta,/** @type {SceneObject[]} */list,/** @type {boolean} */preview)=>mode==='3d'?moveBody3d(body,delta.x,delta.y,delta.z,list,{recover:false,preview}):moveBody2d(body,delta.x,delta.y,list,{preview});
   let remaining=frame;
   for(let step=0;step<4&&remaining>1e-8;step++){
    const boundary=(Math.floor((runtime.elapsed+1e-8)/cfg.duration)+1)*cfg.duration,t=Math.min(remaining,boundary-runtime.elapsed),elapsed=runtime.elapsed+t;
-   const point=samplePlatformMotion(runtime.origin,{x:runtime.origin.x+cfg.offsetX,y:runtime.origin.y+cfg.offsetY},elapsed,cfg.duration),height=samplePlatformMotion({x:runtime.origin.elevation3d,y:0},{x:runtime.origin.elevation3d+cfg.offsetElevation,y:0},elapsed,cfg.duration).x;
+   const point=samplePlatformMotion(runtime.origin,{x:runtime.origin.x+cfg.offsetX,y:runtime.origin.y+cfg.offsetY},elapsed,cfg.duration),height=samplePlatformMotion({x:runtime.origin.elevation3d,y:0},{x:runtime.origin.elevation3d+cfg.offsetElevation,y:0},elapsed,cfg.duration)?.x??n(runtime.origin.elevation3d);
+   if(!point)break;
    const delta={x:point.x-n(platform.x),y:point.y-n(platform.y),z:mode==='3d'?(height-n(platform.elevation3d))*64:0};
    let fraction=1;
    for(const body of [platform,...riders]){
     const result=move(body,delta,body===platform?filtered:entities.filter(o=>o===body||o!==platform&&!riders.includes(o)),true),allowed=result.movement;
     if(!allowed){fraction=0;break;}
-    for(const axis of ['x','y','z'])if(Math.abs(delta[axis])>1e-8)fraction=Math.min(fraction,clamp(allowed[axis]/delta[axis],0,1));
+    for(const axis of /** @type {Array<'x'|'y'|'z'>} */(['x','y','z']))if(Math.abs(delta[axis])>1e-8)fraction=Math.min(fraction,clamp(allowed[axis]/delta[axis],0,1));
    }
    if(fraction<1e-7)break;
    move(platform,{x:delta.x*fraction,y:delta.y*fraction,z:delta.z*fraction},filtered,false);

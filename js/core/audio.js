@@ -1,4 +1,4 @@
-import {freeAudioAssets} from '../assets/free-game-assets.js';
+import {freeAudioAssets} from '../assets/free-2d-assets.js';
 // Recorded Kenney CC0 sounds are shipped locally; legacy tones remain available.
 // Browsers require a user gesture before AudioContext can play.
 export const audio={enabled:true,volume:.48,ready:false,context:null,master:null,last:new Map()};

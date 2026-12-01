@@ -1,11 +1,27 @@
+// @ts-check
+/** @typedef {import('../../types/scene-object').SceneObject} SceneObject */
 import {createSpatialIndex3d} from './spatial-index-3d.js';
 import {moveBody3d,activeBody3d,solidBody3d} from './collision-3d.js';
 import {overlapNative3d} from './native-3d.js';
 // WarLike 3D lightweight rigidbody simulation on the horizontal x/y plane plus elevation.
 // Intended for prototyping, not a substitute for an industrial physics engine.
+/**
+ * @param {unknown} v
+ * @param {number} [d]
+ * @returns {number}
+ */
 const finite=(v,d=0)=>Number.isFinite(Number(v))?Number(v):d;
 export const defaultRigidbody3d=()=>({enabled:true,kinematic:false,lockRotations:true,ccd:true,mass:1,gravity:15,restitution:.2,friction:.82,vx:0,vz:0,vy:0});
+/**
+ * @param {SceneObject} o
+ * @returns {{x:number,z:number,y:number,w:number,d:number,h:number}}
+ */
 export const bounds3d=o=>({x:finite(o.x),z:finite(o.y),y:finite(o.elevation3d),w:Math.max(1,finite(o.w,32)),d:Math.max(1,finite(o.depth3d,o.h||32)),h:Math.max(1,finite(o.h,32))});
+/**
+ * @param {SceneObject} a
+ * @param {SceneObject} b
+ * @returns {boolean}
+ */
 export const overlap3d=(a,b)=>{
  const A=bounds3d(a),B=bounds3d(b);
  const accelerated=overlapNative3d(A,B);
@@ -13,6 +29,10 @@ export const overlap3d=(a,b)=>{
  return A.x<B.x+B.w&&A.x+A.w>B.x&&A.z<B.z+B.d&&A.z+A.d>B.z&&A.y<B.y+B.h/64&&A.y+A.h/64>B.y;
 };
 // One swept solver is shared with walking, flight and vehicles.
+/**
+ * @param {SceneObject[]} entities
+ * @param {number} dt
+ */
 export function stepPhysics3d(entities,dt){
  const frame=Math.min(.1,Math.max(0,finite(dt)));if(!frame)return;
  const bodies=entities.filter(o=>activeBody3d(o)&&o.rigidbody3d?.enabled&&!o.rigidbody3d.kinematic&&!o.playable3d&&o.type!=='player'&&!o.ai?.enabled),steps=Math.max(1,Math.ceil(frame/(1/120))),t=frame/steps;
@@ -31,6 +51,13 @@ export function stepPhysics3d(entities,dt){
   }
  }
 }
+/**
+ * @param {SceneObject|null|undefined} o
+ * @param {number} x
+ * @param {number} y
+ * @param {number} z
+ * @returns {boolean}
+ */
 export function applyImpulse3d(o,x,y,z){
  const rb=o?.rigidbody3d;if(!rb?.enabled||rb.kinematic)return false;
  const mass=Math.max(.01,finite(rb.mass,1));

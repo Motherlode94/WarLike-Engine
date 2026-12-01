@@ -47,6 +47,6 @@ test('game catalogs keep model aliases and Blueprint dependencies without shippi
  const data={project:{scenes:[{entities:[{sequence:{actions:[{assetId:'character-hero'}]}}]}]}};
  const models=gameRuntimeModels(data);assert.equal(models.length,1);assert.equal(models[0].id,'free-mini-characters-character-male-a');
  const source=read('js/assets/free-game-assets.js').toString();const output=gameBuildModelCatalog('js/assets/free-game-assets.js',source,data);
- assert.ok(output.includes('free-mini-characters-character-male-a'));assert.ok(!output.includes('free-car-kit-sedan'));assert.ok(output.includes('export const freeSprites2d='));assert.ok(output.includes('export const freeAudioAssets='));
+ assert.ok(output.includes('free-mini-characters-character-male-a'));assert.ok(!output.includes('free-car-kit-sedan'));assert.ok(output.includes("export {freeSprites2d,freeUiAssets,freeAudioAssets} from './free-2d-assets.js';"),'the 2D sprites and sounds stay available to the game');
  assert.equal(gameBuildModelCatalog('js/assets/quaternius-game-assets.js','',data),'export const quaterniusModels3d=[];\n');
 });

@@ -1,3 +1,8 @@
+// @ts-check
+/** @typedef {import('../../types/scene-object').SceneObject} SceneObject */
+/** @typedef {import('../../types/scene-object').Box2D} Box2D */
+/** @typedef {{a:number[],b:number[],radius:number,owner:SceneObject}} Segment2d */
+/** @typedef {import('./physics-2d.js').MoveResult2d} MoveResult2d */
 // Unity Physics 2D components on top of the native WarLike 2D solver.
 // Colliders: Edge Collider 2D, Polygon Collider 2D (static, segment based).
 // Effectors: Platform (one-way), Surface (conveyor), Point, Buoyancy, Area.
@@ -5,8 +10,23 @@
 // Bodies in this solver do not rotate: rotational limits and motors of Unity
 // joints are not simulated; linear behaviour is.
 import {colliderShape2d,colliderSeparation2d} from './collider-shapes-2d.js';
+/**
+ * @param {unknown} value
+ * @param {number} [fallback]
+ * @returns {number}
+ */
 const n=(value,fallback=0)=>Number.isFinite(Number(value))?Number(value):fallback;
+/**
+ * @param {unknown} value
+ * @param {number} min
+ * @param {number} max
+ * @returns {number}
+ */
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,n(value,min)));
+/**
+ * @param {any} c
+ * @returns {boolean}
+ */
 const on=c=>c&&typeof c==='object'&&c.enabled!==false;
 
 export const defaultEdgeCollider2d=()=>({enabled:true,points:'0,0 ; 128,0',edgeRadius:0,isTrigger:false,offsetX:0,offsetY:0});
@@ -47,30 +67,45 @@ export const physics2dUnityLabels=Object.freeze({
 });
 export const physics2dUnityOptions=Object.freeze({pointEffector2d:{forceMode:[['constant','Constant'],['inverseLinear','Inverse Linear'],['inverseSquared','Inverse Squared']]}});
 
-export const parsePoints2d=text=>String(text??'').split(';').slice(0,512).map(p=>p.split(',').map(v=>Number(v.trim()))).filter(p=>p.length>=2&&Number.isFinite(p[0])&&Number.isFinite(p[1])).map(p=>[p[0],p[1]]);
+/**
+ * @param {unknown} text
+ * @returns {Array<[number,number]>}
+ */
+export const parsePoints2d=text=>String(text??'').split(';').slice(0,512).map((/** @type {string} */p)=>p.split(',').map(v=>Number(v.trim()))).filter(p=>p.length>=2&&Number.isFinite(p[0])&&Number.isFinite(p[1])).map(p=>[p[0],p[1]]);
 // World segments of an Edge / Polygon collider (rotated with the object).
+/**
+ * @param {SceneObject|null|undefined} o
+ * @returns {Segment2d[]}
+ */
 export function colliderSegments2d(o){
+ /** @type {Segment2d[]} */
  const out=[];
- for(const [key,closed] of [['edgeCollider2d',false],['polygonCollider2d',true]]){
+ if(!o)return out;
+ for(const [key,closed] of /** @type {Array<[string,boolean]>} */([['edgeCollider2d',false],['polygonCollider2d',true]])){
   const c=o?.[key];if(!on(c)||c.isTrigger)continue;
   const pts=parsePoints2d(c.points);if(pts.length<2)continue;
   const r=n(o.rotation)*Math.PI/180,cs=Math.cos(r),sn=Math.sin(r),ox=n(o.x)+n(c.offsetX),oy=n(o.y)+n(c.offsetY);
   const world=pts.map(([x,y])=>[ox+x*cs-y*sn,oy+x*sn+y*cs]);
   const radius=key==='edgeCollider2d'?Math.max(0,n(c.edgeRadius)):0;
   for(let i=1;i<world.length;i++)out.push({a:world[i-1],b:world[i],radius,owner:o});
-  if(closed&&world.length>2)out.push({a:world.at(-1),b:world[0],radius,owner:o});
+  if(closed&&world.length>2)out.push({a:world[world.length-1],b:world[0],radius,owner:o});
  }
  return out;
 }
 // Minimum translation of an axis-aligned box out of a thick segment (SAT on
 // x, y and the segment normal). Returns null without overlap.
+/**
+ * @param {Box2D} box
+ * @param {Segment2d} seg
+ * @returns {{x:number,y:number}|null}
+ */
 export function boxSegmentPush(box,seg){
  const [ax,ay]=seg.a,[bx,by]=seg.b,dx=bx-ax,dy=by-ay,len=Math.hypot(dx,dy);if(len<1e-9)return null;
  const nx=-dy/len,ny=dx/len,r=seg.radius;
  const axes=[[1,0],[0,1],[nx,ny]];let best=null;
  const corners=[[box.x,box.y],[box.x+box.w,box.y],[box.x,box.y+box.h],[box.x+box.w,box.y+box.h]];
  for(const [axX,axY] of axes){
-  const proj=p=>p[0]*axX+p[1]*axY;
+  const proj=(/** @type {number[]} */p)=>p[0]*axX+p[1]*axY;
   const bp=corners.map(proj),sp=[proj(seg.a),proj(seg.b)];
   const bmin=Math.min(...bp),bmax=Math.max(...bp),smin=Math.min(...sp)-r,smax=Math.max(...sp)+r;
   const overlap=Math.min(bmax-smin,smax-bmin);if(overlap<=1e-6)return null;
@@ -79,11 +114,23 @@ export function boxSegmentPush(box,seg){
  }
  return best&&{x:best.x,y:best.y};
 }
+/**
+ * @param {SceneObject[]|null|undefined} entities
+ * @param {SceneObject} body
+ * @returns {Segment2d[]}
+ */
 export function segmentColliders2d(entities,body){
+ /** @type {Segment2d[]} */
  const list=[];for(const o of entities||[])if(o!==body&&o?.enabled!==false&&!o._sequenceDestroyed&&(o.edgeCollider2d||o.polygonCollider2d))list.push(...colliderSegments2d(o));
  return list;
 }
 // Resolves a body against Edge / Polygon colliders after it moved.
+/**
+ * @param {SceneObject} body
+ * @param {SceneObject[]} entities
+ * @param {MoveResult2d} result
+ * @returns {MoveResult2d}
+ */
 export function resolveSegments2d(body,entities,result){
  const segments=segmentColliders2d(entities,body);if(!segments.length)return result;
  for(let i=0;i<6;i++){
@@ -96,15 +143,30 @@ export function resolveSegments2d(body,entities,result){
  return result;
 }
 // Platform Effector 2D (one way): blocks only a body coming from above.
+/**
+ * @param {SceneObject} body
+ * @param {SceneObject} obstacle
+ * @param {number} dy
+ * @returns {boolean}
+ */
 export function oneWayBlocks2d(body,obstacle,dy){
  const p=obstacle?.platformEffector2d;if(!on(p)||p.useOneWay===false)return true;
  if(!(dy>0))return false;
  const b=colliderShape2d(body),o=colliderShape2d(obstacle);
  return b.y+b.h<=o.y+.5;
 }
-export const isOneWay2d=o=>on(o?.platformEffector2d)&&o.platformEffector2d.useOneWay!==false;
+/**
+ * @param {SceneObject|null|undefined} o
+ * @returns {boolean}
+ */
+export const isOneWay2d=o=>!!o&&on(o.platformEffector2d)&&o.platformEffector2d.useOneWay!==false;
 
 // Effectors acting on a dynamic body (trigger area of the effector entity).
+/**
+ * @param {SceneObject} body
+ * @param {SceneObject[]} entities
+ * @param {number} dt
+ */
 export function applyEffectors2d(body,entities,dt){
  const rb=body.rigidbody2d;if(!rb||rb.bodyType==='static'||rb.bodyType==='kinematic'||!(dt>0))return;
  const mass=Math.max(.01,n(rb.mass,1)),shape=colliderShape2d(body);
@@ -136,6 +198,12 @@ export function applyEffectors2d(body,entities,dt){
  }
 }
 // Surface Effector 2D: carries bodies standing on top of the collider.
+/**
+ * @param {SceneObject} body
+ * @param {SceneObject[]} entities
+ * @param {number} dt
+ * @returns {number}
+ */
 export function surfaceCarry2d(body,entities,dt){
  const s=colliderShape2d(body);
  for(const o of entities||[]){
@@ -148,20 +216,50 @@ export function surfaceCarry2d(body,entities,dt){
 }
 
 // Joints: linear constraints; connected body or a world anchor captured at start.
+/** @type {WeakMap<SceneObject,Record<string,any>>} */
 let anchors=new WeakMap();
 export function resetPhysics2dUnity(){anchors=new WeakMap()}
+/**
+ * @param {SceneObject} o
+ * @returns {{x:number,y:number}}
+ */
 const center=o=>{const s=colliderShape2d(o);return {x:s.cx,y:s.cy}};
+/**
+ * @param {SceneObject|null|undefined} o
+ * @returns {{x:number,y:number}}
+ */
 const velocityOf=o=>({x:n(o?.rigidbody2d?.vx),y:n(o?.rigidbody2d?.vy)});
+/**
+ * @param {SceneObject} o
+ * @param {string} key
+ * @returns {Record<string,any>}
+ */
 function jointState(o,key){let all=anchors.get(o);if(!all){all={};anchors.set(o,all)}return all[key]??={}}
+/**
+ * @param {SceneObject} o
+ * @param {Record<string,any>} c
+ * @param {SceneObject[]|null|undefined} entities
+ * @returns {SceneObject|null|undefined}
+ */
 function connected(o,c,entities){const id=Math.trunc(n(c.connectedId));return id>0?(entities||[]).find(e=>e.id===id&&e!==o&&e.enabled!==false):null}
 export const unityJoint2dIds=Object.freeze(['fixedJoint2d','hingeJoint2d','sliderJoint2d','targetJoint2d','frictionJoint2d','relativeJoint2d','wheelJoint2d','distanceJoint2d','springJoint2d']);
 // Captures world anchors and offsets before the first move (Unity: at start).
+/**
+ * @param {SceneObject} o
+ * @param {SceneObject[]} entities
+ */
 export function primeUnityJoints2d(o,entities){
  for(const key of unityJoint2dIds){const c=o?.[key];if(!on(c))continue;const st=jointState(o,key);if(st.offset)continue;
   const c0=center(o),other=connected(o,c,entities),ref=other?center(other):(st.world??={...c0});st.offset={x:c0.x-ref.x,y:c0.y-ref.y};
   if(key==='hingeJoint2d'){const pivot={x:ref.x+n(c.anchorX),y:ref.y+n(c.anchorY)};st.length=Math.hypot(c0.x-pivot.x,c0.y-pivot.y)}
   if(key==='distanceJoint2d'||key==='springJoint2d')st.length=c.autoConfigureDistance===false?Math.max(0,n(c.distance,64)):Math.hypot(c0.x-ref.x,c0.y-ref.y)}
 }
+/**
+ * @param {SceneObject} o
+ * @param {SceneObject[]} entities
+ * @param {number} dt
+ * @param {(body:SceneObject,dx:number,dy:number,entities:SceneObject[])=>MoveResult2d} move
+ */
 export function solveUnityJoints2d(o,entities,dt,move){
  const rb=o.rigidbody2d;if(!rb||rb.bodyType==='static'||!(dt>0))return;
  const mass=Math.max(.01,n(rb.mass,1)),c0=center(o);

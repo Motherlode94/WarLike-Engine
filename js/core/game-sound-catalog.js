@@ -1,4 +1,4 @@
-import {freeAudioAssets} from '../assets/free-game-assets.js';
+import {freeAudioAssets} from '../assets/free-2d-assets.js';
 // Sound files are the existing Kenney CC0 OGG library. The fallback tones are
 // synthesized by the WarLike runtime; no empty placeholder assets are added.
 export const PROCEDURAL_GAME_SOUNDS=Object.freeze([

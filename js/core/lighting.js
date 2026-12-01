@@ -1,5 +1,6 @@
 import {rotationQuaternion3d} from './collider-3d.js';
 // WarLike 3D Beta.3 lighting: real per-fragment directional, point and spot shading.
+/** @type {{hour:number,speed:number,dayNight:boolean,sunEnabled:boolean,sunIntensity:number,ambient:number,[key:string]:any}} */
 export const lighting={hour:14,speed:0,dayNight:false,sunEnabled:true,sunIntensity:1.25,ambient:.24};
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 export const lightTypes=['point','spot'];

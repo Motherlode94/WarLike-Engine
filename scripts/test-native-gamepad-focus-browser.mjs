@@ -3,7 +3,7 @@ import {nativeFixture,runNativeAcceptance} from './native-gameplay-browser.mjs';
 import {createGameInputProfile} from '../js/core/input-actions.js';
 const fixture=mode=>{const f=nativeFixture(mode),p=f.entities.find(o=>o.id===10);p.inputActions=createGameInputProfile('slime','gamepad');if(mode==='2d'){p.controller2d.mode='platformer';p.y=36;f.entities.push({id:20,name:'Sol',type:'object',x:-1000,y:100,w:2000,h:32,collision3d:true})}return f;};
 const verify=async(page,mode)=>{
- await page.evaluate(async()=>window.__focusSequence=(await import('/js/core/logic-sequences.js')).sequenceRuntime);
+ await page.evaluate(async()=>window.__focusSequence=(await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/logic-sequences.js'):import('/js/core/logic-sequences.js'))).sequenceRuntime);
  const settle=async()=>{const time=await page.evaluate(()=>window.__focusSequence.time);await page.waitForFunction(t=>window.__focusSequence.time>t+.15,time)};
  const grounded=async()=>{const p=await page.evaluate(()=>{const p=window.__nativeState.entities.find(o=>o.id===10);return {y:p.y,height:p.elevation3d,keys:[...window.__nativeState.keys]}});assert(!p.keys.includes('gamepad0:button0'));if(mode==='2d')assert(p.y>=35);else assert(p.height<=.35)};
  // Playwright emulates focus in headless Chromium. Drive the documented browser

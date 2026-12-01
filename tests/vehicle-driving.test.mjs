@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {stepArcadeVehicle,moveVehicleWithCollision,defaultArcadeTuning} from '../js/core/arcade-driving.js';
 import {isDriveable3d,updateDriving3d,driving3d,resetDriving3d} from '../js/core/vehicle-3d.js';
 import {readFileSync} from 'node:fs';
+import {viewport3dSource} from './viewport-3d-source.mjs';
 
 test('Throttle progressively accelerates, coasts, then brakes without instant reverse',()=>{
  let state={speed:0,steer:0,rotation:0};
@@ -50,7 +51,7 @@ test('3D vehicle selection excludes ordinary scene meshes',()=>{
  assert.equal(isDriveable3d(ordinary),false);
 });
 test('viewport binds vehicle physics and HUD to 3D Play',()=>{
- const source=readFileSync(new URL('../js/core/viewport-3d.js',import.meta.url),'utf8');
+ const source=viewport3dSource();
  assert.match(source,/updateDriving3d\(state\.entities,p,input,dt[,)]/);
  assert.match(source,/if\(!inVehicle&&p\.controller3d\)updateController3d/);
  assert.match(source,/drivingHud\.id='warlikeVehicle3dHud'/);

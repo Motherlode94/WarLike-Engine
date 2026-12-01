@@ -1,8 +1,24 @@
+// @ts-check
+/** @typedef {import('../../types/scene-object').SceneObject} SceneObject */
 import {defaultRigidbody3d} from './physics-3d.js';
 import {defaultCollider3d} from './collider-3d.js';
+/**
+ * @param {{bodies?:number}} [options]
+ */
 export function createPhysicsValidationScene({bodies=108}={}){
  if(!Number.isInteger(bodies)||bodies<1||bodies>512)throw Error('Physics lab supports 1–512 bodies');
+ /** @type {SceneObject[]} */
  const entities=[];
+ /**
+  * @param {string} name
+  * @param {number} x
+  * @param {number} y
+  * @param {number} elevation
+  * @param {number} w
+  * @param {number} h
+  * @param {number} depth
+  * @param {Record<string,any>} [extra]
+  */
  const box=(name,x,y,elevation,w,h,depth,extra={})=>{const o={id:entities.length+1,name,type:'mesh3d',assetId:'primitive-cube',meshShape:'cube',x,y,elevation3d:elevation,w,h,depth3d:depth,color:'#6887a8',collision3d:true,solid3d:true,collider3d:defaultCollider3d(),...extra};entities.push(o);return o};
  box('Physics Lab · Floor',-128,-128,-.25,2048,16,2048);
  box('Physics Lab · North wall',-128,-128,0,2048,256,16);

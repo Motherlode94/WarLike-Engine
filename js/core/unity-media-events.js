@@ -2,7 +2,8 @@
 // exported game. DOM-only runtime: nothing here is serialized.
 import {state} from './state.js';
 import {workspace} from './workspaces.js';
-import {view3d,pickEntity3d} from './viewport-3d.js';
+import {view3d} from './viewport-3d-shared.js';
+import {pickEntity3d} from './viewport-3d-picking.js';
 import {sortRenderers2d} from './sprite-2d-unity.js';
 import {ySortActive2d} from './scene-camera-2d.js';
 import {videos} from './video-frames.js';

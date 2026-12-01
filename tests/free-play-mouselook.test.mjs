@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-const source=readFileSync(new URL('../js/core/viewport-3d.js',import.meta.url),'utf8');
+import {viewport3dSource} from './viewport-3d-source.mjs';
+const source=viewport3dSource();
 test('FPS/TPS mouse rotation has an unlocked pointer path and play-only guard',()=>{
  assert.match(source,/canvas\.addEventListener\('pointermove',e=>\{if\(document\.pointerLockElement!==canvas\)applyMouseLook\(e\)/);
  assert.match(source,/const shouldMouseLook=\(\)=>state\.playing/);

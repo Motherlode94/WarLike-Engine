@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {viewport3dSource} from './viewport-3d-source.mjs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 test('2D, 3D and lights expose reusable color palette',()=>{
  const src=read('js/ui/inspector.js');
@@ -13,6 +14,6 @@ test('2D, 3D and lights expose reusable color palette',()=>{
  assert.match(src,/Couleur de la lumière/);
 });
 test('3D material custom tint survives JSON import',()=>{
- assert.match(read('js/core/viewport-3d.js'),/o\.colorCustomized===true/);
+ assert.match(viewport3dSource(),/o\.colorCustomized===true/);
  assert.match(read('js/core/scene.js'),/colorCustomized:o\.colorCustomized===true/);
 });

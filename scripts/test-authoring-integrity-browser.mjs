@@ -13,11 +13,11 @@ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const browser=await chromium.launch({headless:true,...(process.env.WARLIKE_CHROMIUM_EXECUTABLE?{executablePath:process.env.WARLIKE_CHROMIUM_EXECUTABLE}:{}),args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--in-process-gpu']});
 const watchdog=setTimeout(()=>{console.error('Authoring integrity watchdog');browser.close();server.closeAllConnections();server.close();},150000);watchdog.unref();
 const base='http://127.0.0.1:'+server.address().port,report=[],errors=[];let page;
-const snapshot=()=>page.evaluate(async()=>{const {state}=await import('/js/core/state.js');return structuredClone(state.entities);});
+const snapshot=()=>page.evaluate(async()=>{const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));return structuredClone(state.entities);});
 const preview=async()=>{
  await page.locator('#animGroupPreview').check();
  await page.locator('#animTime').evaluate(input=>{input.value='1';input.dispatchEvent(new Event('input',{bubbles:true}));});
- assert.equal(await page.evaluate(async()=>{const {hasAnimationEditorPreviews}=await import('/js/core/animation-clips.js');return hasAnimationEditorPreviews();}),true);
+ assert.equal(await page.evaluate(async()=>{const {hasAnimationEditorPreviews}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/animation-clips.js'):import('/js/core/animation-clips.js'));return hasAnimationEditorPreviews();}),true);
 };
 try{
  for(const age of ['legacy','new'])for(const mode of ['2d','3d']){
@@ -30,10 +30,10 @@ try{
   },{mode});
   await page.goto(base,{waitUntil:'load'});await page.locator('#hubOverlay .hub-window[data-simple-hub="true"]').waitFor();
   if(age==='legacy')await page.getByRole('button',{name:'Legacy '+mode,exact:true}).click();
-  else {await page.evaluate(async mode=>{const {createProject}=await import('/js/core/project-hub.js');createProject('New '+mode,mode);},mode);await page.locator('#hubClose').click();}
+  else {await page.evaluate(async mode=>{const {createProject}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/project-hub.js'):import('/js/core/project-hub.js'));createProject('New '+mode,mode);},mode);await page.locator('#hubClose').click();}
   await page.locator('#hubOverlay').waitFor({state:'hidden'});
   const project=await page.evaluate(async({age,mode})=>{
-   const {state,notify}=await import('/js/core/state.js'),{saveProject,hub}=await import('/js/core/project-hub.js'),{createClip}=await import('/js/core/animation-clips.js');
+   const {state,notify}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js')),{saveProject,hub}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/project-hub.js'):import('/js/core/project-hub.js')),{createClip}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/animation-clips.js'):import('/js/core/animation-clips.js'));
    if(age==='new')for(const name of ['Player','Door']){const id=state.nextId++;state.entities.push({id,name,type:name==='Player'?'player':'object',playable3d:name==='Player',x:id*100,y:0,w:64,h:64,legacyExtension:{keep:'new'}});}
    const actors=state.entities.slice(-2);for(const actor of actors){const clip=createClip('Shared',2);clip.keys=[{time:0,x:actor.x+64},{time:2,x:actor.x+128}];actor.animationStudio={clips:[clip],defaultClip:0,playOnStart:false};}
    state.selected=actors.map(actor=>actor.id);saveProject();notify();return {id:hub.projectId,name:hub.projectName,ids:actors.map(actor=>actor.id)};
@@ -41,14 +41,14 @@ try{
   const authored=await snapshot();await page.locator('#animationDockTab').click();
   await preview();assert.notDeepEqual(await snapshot(),authored);
   await page.locator('#hubSave').click();assert.deepEqual(await snapshot(),authored,'Save restores every preview owner');
-  await preview();const exported=await page.evaluate(async mode=>{const {state}=await import('/js/core/state.js'),{prepareGameDefinition}=await import('/js/core/game-build.js'),{gameProject}=await import('/js/core/game-project.js');const data=prepareGameDefinition({entities:state.entities,mode,project:gameProject});return data.project.scenes.find(scene=>scene.id===data.project.activeSceneId).entities;},mode);
+  await preview();const exported=await page.evaluate(async mode=>{const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js')),{prepareGameDefinition}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/game-build.js'):import('/js/core/game-build.js')),{gameProject}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/game-project.js'):import('/js/core/game-project.js'));const data=prepareGameDefinition({entities:state.entities,mode,project:gameProject});return data.project.scenes.find(scene=>scene.id===data.project.activeSceneId).entities;},mode);
   assert.deepEqual(exported,authored,'Export contains only authored poses');
-  await preview();await page.locator('#play').click();await waitForBrowserCondition(page,async()=>{const {state}=await import('/js/core/state.js');return state.playing;},null,{timeout:60000});
-  assert.deepEqual(await page.evaluate(async()=>JSON.parse((await import('/js/core/state.js')).state.playBackup)),authored,'Play backup precedes all temporary preview poses');
+  await preview();await page.locator('#play').click();await waitForBrowserCondition(page,async()=>{const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));return state.playing;},null,{timeout:60000});
+  assert.deepEqual(await page.evaluate(async()=>JSON.parse((await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'))).state.playBackup)),authored,'Play backup precedes all temporary preview poses');
   await page.locator('#play').click();assert.deepEqual(await snapshot(),authored,'Stop restores the original scene');
   await page.locator('#hubSave').click();await page.reload({waitUntil:'load'});await page.getByRole('button',{name:project.name,exact:true}).click();await page.locator('#hubOverlay').waitFor({state:'hidden'});
   assert.deepEqual(await snapshot(),authored,'Reopen preserves IDs, references, unknown properties and animations');
-  let gl=null;if(mode==='3d'){await waitForBrowserCondition(page,async()=>!!(await import('/js/core/viewport-3d.js')).view3d.gl,null,{timeout:60000});gl=await page.evaluate(async()=>{const {view3d}=await import('/js/core/viewport-3d.js');return {error:view3d.gl.getError(),rendererError:view3d.error};});assert.deepEqual(gl,{error:0,rendererError:null});}
+  let gl=null;if(mode==='3d'){await waitForBrowserCondition(page,async()=>!!(await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/viewport-3d-shared.js'):import('/js/core/viewport-3d-shared.js'))).view3d.gl,null,{timeout:60000});gl=await page.evaluate(async()=>{const {view3d}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/viewport-3d-shared.js'):import('/js/core/viewport-3d-shared.js'));return {error:view3d.gl.getError(),rendererError:view3d.error};});assert.deepEqual(gl,{error:0,rendererError:null});}
   await page.screenshot({path:path.join(out,age+'-'+mode+'.png')});report.push({age,mode,objects:authored.length,save:true,exportDefinition:true,playStop:true,reopen:true,gl});await context.close();
  }
  assert.deepEqual(errors,[]);await writeFile(path.join(out,'report.json'),JSON.stringify({passed:true,renderer:'Chromium / SwiftShader; functional checks, not a hardware benchmark',cases:report},null,2));console.log('PASS authoring integrity',JSON.stringify(report));

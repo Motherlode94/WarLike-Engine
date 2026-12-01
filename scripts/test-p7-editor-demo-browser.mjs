@@ -35,14 +35,14 @@ try{
    await page.goto(base,{waitUntil:'load'});
    await page.locator('body.reference-engine').waitFor();
    await page.evaluate(async sceneName=>{
-    const {createProject}=await import('/js/core/project-hub.js');
+    const {createProject}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/project-hub.js'):import('/js/core/project-hub.js'));
     createProject('P7 '+sceneName,'3d');
    },id);
    await page.locator('#hubClose').click();
    await page.locator('#hubOverlay').waitFor({state:'hidden'});
    await page.locator('#canvas3d').waitFor({state:'visible'});
    const cleanStart=await page.evaluate(async()=>{
-    const {state}=await import('/js/core/state.js');
+    const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));
     return state.entities.map(entity=>entity.name);
    });
    assert.deepEqual(cleanStart,[],
@@ -52,11 +52,11 @@ try{
    // Keep the P5 certification fixtures internal. Production UI no longer
    // exposes a demonstration browser; lifecycle still exercises real editor UI.
    await page.evaluate(async kind=>{
-    const {loadAuthoredDemo}=await import('/js/core/scene.js');
+    const {loadAuthoredDemo}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/scene.js'):import('/js/core/scene.js'));
     if(!loadAuthoredDemo(kind))throw new Error('Could not load internal P5 certification scene');
    },id);
    const snapshot=()=>page.evaluate(async()=>{
-    const {state}=await import('/js/core/state.js');
+    const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));
     return structuredClone(state.entities);
    });
    const original=await snapshot();
@@ -78,7 +78,7 @@ try{
    // Play and Stop must not mutate the authored definition.
    await page.locator('#play').click();
    await waitForBrowserCondition(page,async()=>{
-    const {runtimeSession}=await import('/js/core/runtime-session.js');
+    const {runtimeSession}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/runtime-session.js'):import('/js/core/runtime-session.js'));
     return runtimeSession.phase==='ready';
    },null,{timeout:60000});
    await captureBrowserFrame(page,path.join(output,id+'-play.png'));
@@ -93,8 +93,8 @@ try{
    // export preparation, including edited Inspector data and native components.
    const parity=await page.evaluate(async()=>{
     const [{state},{gameProject},{prepareGameDefinition}]=await Promise.all([
-      import('/js/core/state.js'),import('/js/core/game-project.js'),
-      import('/js/core/game-build.js'),
+      (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js')),(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/game-project.js'):import('/js/core/game-project.js')),
+      (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/game-build.js'):import('/js/core/game-build.js')),
     ]);
     const data=prepareGameDefinition({
       entities:state.entities,camera:state.camera,mode:'3d',project:gameProject,

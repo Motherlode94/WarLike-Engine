@@ -24,7 +24,7 @@ const A={eye:[0,4,10],fov:60},B={eye:[10,8,10],fov:40},SHAKE=.3;
 const gap=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
 // Every image's camera, with the Director's time, until the Timeline is over and the view has settled.
 const record=page=>page.evaluate(()=>new Promise(resolve=>{(async()=>{
- const {state}=await import('/js/core/state.js'),{view3d}=await import('/js/core/viewport-3d.js'),{directorState}=await import('/js/core/unity-standard-components.js'),{cinematic}=await import('/js/core/cinematics.js'),{activeSceneCamera}=await import('/js/core/scene-camera-3d.js');
+ const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js')),{view3d}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/viewport-3d-shared.js'):import('/js/core/viewport-3d-shared.js')),{directorState}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/unity-standard-components.js'):import('/js/core/unity-standard-components.js')),{cinematic}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/cinematics.js'):import('/js/core/cinematics.js')),{activeSceneCamera}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/scene-camera-3d.js'):import('/js/core/scene-camera-3d.js'));
  const samples=[];let after=0,last=null;
  const tick=()=>{const director=state.entities.find(o=>o.playableDirector),s=director&&directorState(director),cam=view3d.lastCamera;
   if(s&&cam?.eye&&cam!==last){last=cam;samples.push({t:s.time,eye:[...cam.eye],fov:cam.fieldOfView,active:activeSceneCamera(state.entities)?.name||'',shake:cinematic.shake})}
@@ -93,9 +93,9 @@ try{
  // ---- The scene, made in the editor.
  const context=await browser.newContext({viewport:{width:1100,height:700}}),page=await context.newPage();watch(page,'editor');
  await page.goto('http://127.0.0.1:'+server.address().port+'/',{waitUntil:'load'});await page.locator('#hubOverlay .hub-window[data-simple-hub="true"]').waitFor();
- await page.evaluate(async()=>{(await import('/js/core/project-hub.js')).createProject('Timeline 3D','3d')});if(await page.locator('#hubOverlay').isVisible())await page.locator('#hubClose').click();
+ await page.evaluate(async()=>{(await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/project-hub.js'):import('/js/core/project-hub.js'))).createProject('Timeline 3D','3d')});if(await page.locator('#hubOverlay').isVisible())await page.locator('#hubClose').click();
  const scene=await page.evaluate(async()=>{
-  const {state,notify}=await import('/js/core/state.js'),{replaceEntities}=await import('/js/core/scene-commands.js'),{createSceneItem}=await import('/js/core/editor-create-catalog.js'),{defaultPlayableDirector}=await import('/js/core/unity-standard-components.js'),{defaultSceneCamera}=await import('/js/core/scene-camera-3d.js'),{inspectDirectorTracks}=await import('/js/core/director-tracks.js');
+  const {state,notify}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js')),{replaceEntities}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/scene-commands.js'):import('/js/core/scene-commands.js')),{createSceneItem}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/editor-create-catalog.js'):import('/js/core/editor-create-catalog.js')),{defaultPlayableDirector}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/unity-standard-components.js'):import('/js/core/unity-standard-components.js')),{defaultSceneCamera}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/scene-camera-3d.js'):import('/js/core/scene-camera-3d.js')),{inspectDirectorTracks}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/director-tracks.js'):import('/js/core/director-tracks.js'));
   replaceEntities([],'test');state.nextId=1;state.selected=[];createSceneItem('plane');createSceneItem('character');createSceneItem('main-camera');
   // The game camera wins whenever no shot plays; it has its own half-second transition.
   const game=state.entities.at(-1);game.name='Caméra de jeu';Object.assign(game.sceneCamera3d,{priority:10,transitionDuration:.5});
@@ -106,27 +106,27 @@ try{
   return {entities:JSON.parse(JSON.stringify(state.entities)),camera:{...state.camera},issues:inspectDirectorTracks(playableDirector)};
  });
  assert.deepEqual(scene.issues,[],'the tracks are well formed');
- await waitForBrowserCondition(page,async()=>!!(await import('/js/core/viewport-3d.js')).view3d.gl,null,{timeout:60000});await page.waitForTimeout(2500);
+ await waitForBrowserCondition(page,async()=>!!(await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/viewport-3d-shared.js'):import('/js/core/viewport-3d-shared.js'))).view3d.gl,null,{timeout:60000});await page.waitForTimeout(2500);
  // The same scene without its game camera: the shot cameras are off outside their shots, so the default camera draws the game.
  const plain=structuredClone(scene.entities).filter(o=>o.name!=='Caméra de jeu');for(const o of plain){if(o.name.startsWith('Plan '))o.sceneCamera3d.enabled=false;if(o.playableDirector)Object.assign(o.playableDirector,{duration:6.5,cameras:'1-3:'+plain.find(c=>c.name==='Plan A').id+'~1',shake:'4-5:0.3'})}
  if(part('editor')){
-  const before=await page.evaluate(async()=>JSON.stringify((await import('/js/core/state.js')).state.entities));
+  const before=await page.evaluate(async()=>JSON.stringify((await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'))).state.entities));
   await page.locator('#play').click();const samples=await record(page);if(process.env.WARLIKE_SHOTS)await page.screenshot({path:path.join(process.env.WARLIKE_SHOTS,'timeline3d-editor.png')});
   const checks=judge(samples,'editor');
-  await page.evaluate(()=>document.exitPointerLock?.());await page.keyboard.press('Escape');await page.waitForTimeout(250);if(await page.evaluate(async()=>(await import('/js/core/state.js')).state.playing))await page.locator('#play').click({force:true});
-  await waitForBrowserCondition(page,async()=>!(await import('/js/core/state.js')).state.playing,null,{timeout:20000});await page.waitForTimeout(500);
-  assert.equal(await page.evaluate(async()=>JSON.stringify((await import('/js/core/state.js')).state.entities)),before,'editor: Stop restores the scene (no shot mark left on a camera)');checks.push('Stop restores the scene');
+  await page.evaluate(()=>document.exitPointerLock?.());await page.keyboard.press('Escape');await page.waitForTimeout(250);if(await page.evaluate(async()=>(await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'))).state.playing))await page.locator('#play').click({force:true});
+  await waitForBrowserCondition(page,async()=>!(await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'))).state.playing,null,{timeout:20000});await page.waitForTimeout(500);
+  assert.equal(await page.evaluate(async()=>JSON.stringify((await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'))).state.entities)),before,'editor: Stop restores the scene (no shot mark left on a camera)');checks.push('Stop restores the scene');
   report.editor=checks;console.log('editor ·',checks.length,'checks ·',samples.length,'images');
  }
  if(part('default-editor')){
-  await page.evaluate(async entities=>{const {state,notify}=await import('/js/core/state.js'),{replaceEntities}=await import('/js/core/scene-commands.js');replaceEntities(entities,'test');state.selected=[];notify()},plain);await page.waitForTimeout(1500);
-  const before=await page.evaluate(async()=>JSON.stringify((await import('/js/core/state.js')).state.entities));
+  await page.evaluate(async entities=>{const {state,notify}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js')),{replaceEntities}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/scene-commands.js'):import('/js/core/scene-commands.js'));replaceEntities(entities,'test');state.selected=[];notify()},plain);await page.waitForTimeout(1500);
+  const before=await page.evaluate(async()=>JSON.stringify((await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'))).state.entities));
   await page.locator('#play').click();const samples=await record(page),checks=judgeDefault(samples,'default camera, editor');
-  await page.evaluate(()=>document.exitPointerLock?.());await page.keyboard.press('Escape');await page.waitForTimeout(250);if(await page.evaluate(async()=>(await import('/js/core/state.js')).state.playing))await page.locator('#play').click({force:true});
-  await waitForBrowserCondition(page,async()=>!(await import('/js/core/state.js')).state.playing,null,{timeout:20000});await page.waitForTimeout(500);
-  assert.equal(await page.evaluate(async()=>JSON.stringify((await import('/js/core/state.js')).state.entities)),before,'default camera, editor: Stop restores the scene');
+  await page.evaluate(()=>document.exitPointerLock?.());await page.keyboard.press('Escape');await page.waitForTimeout(250);if(await page.evaluate(async()=>(await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'))).state.playing))await page.locator('#play').click({force:true});
+  await waitForBrowserCondition(page,async()=>!(await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'))).state.playing,null,{timeout:20000});await page.waitForTimeout(500);
+  assert.equal(await page.evaluate(async()=>JSON.stringify((await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'))).state.entities)),before,'default camera, editor: Stop restores the scene');
   // Back in the editor nothing shakes and nothing blends: the editor's own camera draws the Scene.
-  const still=await page.evaluate(()=>new Promise(resolve=>{(async()=>{const {view3d}=await import('/js/core/viewport-3d.js');const eyes=[];const tick=()=>{if(view3d.lastCamera?.eye)eyes.push(view3d.lastCamera.eye.join(','));if(eyes.length<20)requestAnimationFrame(tick);else resolve(new Set(eyes).size)};tick()})()}));
+  const still=await page.evaluate(()=>new Promise(resolve=>{(async()=>{const {view3d}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/viewport-3d-shared.js'):import('/js/core/viewport-3d-shared.js'));const eyes=[];const tick=()=>{if(view3d.lastCamera?.eye)eyes.push(view3d.lastCamera.eye.join(','));if(eyes.length<20)requestAnimationFrame(tick);else resolve(new Set(eyes).size)};tick()})()}));
   assert.equal(still,1,'default camera, editor: after Stop the editor view is still');checks.push('Stop restores the scene; the editor view is still');
   report['default-editor']=checks;console.log('default camera, editor ·',checks.length,'checks ·',samples.length,'images');
  }

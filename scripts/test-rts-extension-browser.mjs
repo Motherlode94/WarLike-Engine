@@ -16,6 +16,7 @@ import {readFile,writeFile,mkdir,mkdtemp,stat} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {chromium} from 'playwright';
+import {shippedInZip} from './export-zip-contents.mjs';
 // Waits for a condition read inside the page. page.waitForFunction does not await an async
 // predicate (a pending promise counts as true at once): poll with evaluate instead.
 const until=async(page,predicate,arg,{timeout=30000}={})=>{const end=Date.now()+timeout;for(;;){if(await page.evaluate(predicate,arg))return;if(Date.now()>end)throw Error('Attente dépassée : '+String(predicate).slice(0,160));await page.waitForTimeout(50)}};
@@ -39,7 +40,7 @@ async function exportKit(mode){
  const built=await exportGamePackage({entities,camera:{x:0,y:0,zoom:1},mode,project:{...freshGameProject(),id:'rts-kit-'+mode,title:'Kit RTS '+mode}},{fetcher});
  const output=await mkdtemp(path.join(tmpdir(),'rts-export-')),zip=await built.blob.arrayBuffer(),view=new DataView(zip),names=[];let offset=0;
  while(view.getUint32(offset,true)===0x04034b50){const size=view.getUint32(offset+18,true),length=view.getUint16(offset+26,true),extra=view.getUint16(offset+28,true),name=new TextDecoder().decode(new Uint8Array(zip,offset+30,length)),start=offset+30+length+extra;names.push(name);const file=path.join(output,name);await mkdir(path.dirname(file),{recursive:true});await writeFile(file,new Uint8Array(zip,start,size));offset=start+size}
- for(const needed of ['js/core/rts-economy.js','js/core/rts-build.js','js/core/rts-tech.js','js/core/rts-camera.js','js/core/rts-play-2d.js','js/runtime/ui/rts-hud-ui.js'])assert.ok(names.includes(needed),'in the ZIP: '+needed);
+ for(const needed of ['js/core/rts-economy.js','js/core/rts-build.js','js/core/rts-tech.js','js/core/rts-camera.js','js/core/rts-play-2d.js','js/runtime/ui/rts-hud-ui.js'])assert.ok(shippedInZip(names).has(needed),'in the ZIP: '+needed);
  return {output,files:names.length};
 }
 
@@ -47,7 +48,7 @@ async function exportKit(mode){
 async function playChecks(page,mode,where){
  const checks=[],shot=async name=>{if(process.env.WARLIKE_SHOTS)await page.screenshot({path:path.join(process.env.WARLIKE_SHOTS,'rts-'+mode+'-'+where+'-'+name+'.png')})};
  await page.evaluate(async()=>{
-  const [{state},{workspace},{sequenceRuntime},rts,build,tech,{view3d,project3d},{gameSession}]=await Promise.all(['state','workspaces','logic-sequences','rts-economy','rts-build','rts-tech','viewport-3d','game-session'].map(name=>import('/js/core/'+name+'.js')));
+  const [{state},{workspace},{sequenceRuntime},rts,build,tech,{view3d},{project3d},{gameSession}]=await Promise.all(['state','workspaces','logic-sequences','rts-economy','rts-build','rts-tech','viewport-3d-shared','viewport-3d-picking','game-session'].map(name=>globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/'+name+'.js'):import('/js/core/'+name+'.js')));
   const three=workspace.mode==='3d',canvas=document.getElementById(three?'canvas3d':'canvas'),own=test=>state.entities.filter(o=>rts.rtsAlive(o)&&rts.rtsTeamOf(o)==='player'&&test(o));
   const mid=o=>({x:o.x+o.w/2,y:o.y+(three?o.depth3d??o.h:o.h)/2});
   globalThis.__rts={state,sequenceRuntime,rts,build,tech,view3d,gameSession,three,canvas,own,mid,
@@ -140,17 +141,17 @@ try{
   if(where==='editor'){
    server=await serve(root);
    await page.goto('http://127.0.0.1:'+server.address().port+'/',{waitUntil:'load'});await page.locator('#hubOverlay .hub-window[data-simple-hub="true"]').waitFor();
-   await page.evaluate(async mode=>{(await import('/js/core/project-hub.js')).createProject('RTS '+mode,mode)},mode);
+   await page.evaluate(async mode=>{(await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/project-hub.js'):import('/js/core/project-hub.js'))).createProject('RTS '+mode,mode)},mode);
    if(await page.locator('#hubOverlay').isVisible())await page.locator('#hubClose').click();
    // The kit, as the menu creates it; the opponent is told to wait (test only).
-   const authored=await page.evaluate(async()=>{const {state}=await import('/js/core/state.js'),{createSceneItem}=await import('/js/core/editor-create-catalog.js');if(!createSceneItem('rts-kit'))throw Error('kit refusé');state.entities.find(o=>o.rtsCommander).rtsCommander.firstAttack=99999;state.selected=[];return JSON.stringify(state.entities)});
+   const authored=await page.evaluate(async()=>{const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js')),{createSceneItem}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/editor-create-catalog.js'):import('/js/core/editor-create-catalog.js'));if(!createSceneItem('rts-kit'))throw Error('kit refusé');state.entities.find(o=>o.rtsCommander).rtsCommander.firstAttack=99999;state.selected=[];return JSON.stringify(state.entities)});
    await page.waitForTimeout(900);
-   const viewBefore=await page.evaluate(async()=>{const {state}=await import('/js/core/state.js'),{view3d}=await import('/js/core/viewport-3d.js');return JSON.stringify({camera:state.camera,target:view3d.target,radius:view3d.radius,yaw:view3d.yaw,pitch:view3d.pitch})});
+   const viewBefore=await page.evaluate(async()=>{const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js')),{view3d}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/viewport-3d-shared.js'):import('/js/core/viewport-3d-shared.js'));return JSON.stringify({camera:state.camera,target:view3d.target,radius:view3d.radius,yaw:view3d.yaw,pitch:view3d.pitch})});
    await page.locator('#play').click();
    checks=await playChecks(page,mode,where);
-   await page.locator('#play').click();await until(page,async()=>!(await import('/js/core/state.js')).state.playing);await page.waitForTimeout(600);
-   assert.equal(await page.evaluate(async()=>JSON.stringify((await import('/js/core/state.js')).state.entities)),authored,mode+': Stop restores the authored scene');
-   assert.equal(await page.evaluate(async()=>{const {state}=await import('/js/core/state.js'),{view3d}=await import('/js/core/viewport-3d.js');return JSON.stringify({camera:state.camera,target:view3d.target,radius:view3d.radius,yaw:view3d.yaw,pitch:view3d.pitch})}),viewBefore,mode+': Stop restores the editor view');
+   await page.locator('#play').click();await until(page,async()=>!(await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'))).state.playing);await page.waitForTimeout(600);
+   assert.equal(await page.evaluate(async()=>JSON.stringify((await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'))).state.entities)),authored,mode+': Stop restores the authored scene');
+   assert.equal(await page.evaluate(async()=>{const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js')),{view3d}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/viewport-3d-shared.js'):import('/js/core/viewport-3d-shared.js'));return JSON.stringify({camera:state.camera,target:view3d.target,radius:view3d.radius,yaw:view3d.yaw,pitch:view3d.pitch})}),viewBefore,mode+': Stop restores the editor view');
    assert.equal(await page.evaluate(()=>document.getElementById('rtsHud').hidden),true);checks.push('Stop restores the scene and the editor view');
   }else{
    const game=await exportKit(mode);server=await serve(game.output);const origin='http://127.0.0.1:'+server.address().port;

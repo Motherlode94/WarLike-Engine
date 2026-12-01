@@ -7,6 +7,7 @@ import {createFramePacer,installEditorActivity,activityEvents} from '../js/core/
 import {createDynamicResolution,resolutionSteps} from '../js/core/dynamic-resolution.js';
 import {contextLossAction,installContextRecovery,contextLossMessages,readReloadHistory} from '../js/core/webgl-context-recovery.js';
 import {trimHistory,HISTORY_BUDGET_CHARS} from '../js/core/history.js';
+import {viewport3dSource} from './viewport-3d-source.mjs';
 
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 
@@ -34,7 +35,7 @@ test('editor pacing listens to input and scene changes, and is never applied to 
  for(const type of activityEvents)assert.equal(typeof win.listeners[type],'function',type);
  for(let t=16;t<3000;t+=16)pacer.shouldRender(t);clock=3000;doc.listeners['warlike:change']();assert.equal(pacer.shouldRender(3001),true);assert.equal(pacer.shouldRender(3017),true,'a scene change wakes the view');
  assert.equal(installEditorActivity(null,null),false);
- const view=read('js/core/viewport-3d.js'),two=read('js/core/renderer.js');
+ const view=viewport3dSource(),two=read('js/core/renderer.js');
  assert.match(view,/editorPacing\.enabled&&!state\.playing&&!globalThis\.__WARLIKE_BUILD__&&!document\.hidden&&!editorPacer\.shouldRender\(/);
  assert.match(two,/editorPacing\.enabled&&!state\.playing&&!globalThis\.__WARLIKE_BUILD__&&!editorPacer\.shouldRender\(/);
  assert.match(view,/hasAnimationEditorPreviews\(\)/);assert.match(view,/o\.particleSystem\?\.preview/);
@@ -66,8 +67,8 @@ test('dynamic resolution: gives up when fewer pixels do not help (30 Hz display,
  const stuck=createDynamicResolution();now=0;for(let i=0;i<12;i++){now+=1300;stuck.update(1300,now)}assert.deepEqual([stuck.scale,stuck.locked],[1,true],'no gain on a very slow machine either: undone');
  assert.equal(e.update(-5,1),1);assert.equal(e.update(16,NaN),1);
  e.update(40,1);e.reset();assert.deepEqual([e.scale,e.locked],[1,false]);
- const view=read('js/core/viewport-3d.js');
- assert.match(view,/if\(state\.playing&&workspace\.mode==='3d'&&view3d\.dynamicResolution!==false&&gameIsRunning\(\)\)\{view3d\.renderScale=dynamicResolution\.update\(frameMs,now\)\}/,'Play only, with a switch');
+ const view=viewport3dSource();
+ assert.match(view,/if\(state\.playing&&workspace\.mode==='3d'&&view3d\.dynamicResolution!==false&&gameIsRunning\(\)\)\{view3d\.renderScale=(?:vp\.)?dynamicResolution\.update\(frameMs,now\)\}/,'Play only, with a switch');
  assert.match(view,/\(window\.devicePixelRatio\|\|1\)\*\(view3d\.renderScale\|\|1\)/);
 });
 
@@ -89,7 +90,7 @@ test('WebGL context loss: a game reloads itself (bounded), the editor saves and 
  const game=make(true);game.handlers.webglcontextlost({preventDefault(){}});assert.deepEqual(game.calls.lost,['reload']);assert.deepEqual(readReloadHistory(game.storage),[5000]);assert.equal(game.button(),undefined,'a reloading game shows no button');
  const looping=make(true,'[4000,4500]');looping.handlers.webglcontextlost({});assert.deepEqual(looping.calls.lost,['give-up']);assert.equal(looping.banner().children[0].textContent,contextLossMessages['give-up']);assert.ok(looping.button(),'the player can still reload by hand');
  assert.equal(installContextRecovery(null),false);
- const view=read('js/core/viewport-3d.js');assert.match(view,/if\(view3d\.contextLost\)return;/);assert.match(view,/installContextRecovery\(canvas,\{build:!!globalThis\.__WARLIKE_BUILD__/);
+ const view=viewport3dSource();assert.match(view,/if\(view3d\.contextLost\)return(?: null)?;/);assert.match(view,/installContextRecovery\(canvas,\{build:!!globalThis\.__WARLIKE_BUILD__/);
  assert.match(read('js/editor.js'),/addEventListener\('warlike:webgl-context-lost',\(\)=>\{try\{if\(hub\.projectId&&!state\.playing\)saveProject\(\)\}/);
 });
 

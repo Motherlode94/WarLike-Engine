@@ -27,8 +27,8 @@ try{
  await page.locator('body.reference-engine').waitFor();
  const authored=await page.evaluate(async()=>{
   const [{createProject,saveProject},{registerLocalModel},{retargetImportedHumanoidClip},{state,notify}]=await Promise.all([
-   import('/js/core/project-hub.js'),import('/js/assets/real-models-3d.js'),
-   import('/js/core/humanoid-glb-transfer.js'),import('/js/core/state.js')]);
+   (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/project-hub.js'):import('/js/core/project-hub.js')),(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/assets/real-models-3d.js'):import('/js/assets/real-models-3d.js')),
+   (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/humanoid-glb-transfer.js'):import('/js/core/humanoid-glb-transfer.js')),(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'))]);
   const file=async(path,name)=>{
    const res=await fetch('/'+path);if(!res.ok)throw Error(path+' '+res.status);
    return new File([await res.arrayBuffer()],name,{type:'model/gltf-binary'});
@@ -38,7 +38,7 @@ try{
    file('assets/free/quaternius/universalanimationlibrary2/ual2-standard.glb','ual2-standard.glb')
   ]);
   const a=registerLocalModel(source),b=registerLocalModel(target);
-  const id=createProject('Certification GLB réel','3d');if(state.entities.length)throw Error('New project must be empty');const {createCleanStarterScene3d}=await import('/js/core/clean-starter-scene.js');state.entities=createCleanStarterScene3d();
+  const id=createProject('Certification GLB réel','3d');if(state.entities.length)throw Error('New project must be empty');const {createCleanStarterScene3d}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/clean-starter-scene.js'):import('/js/core/clean-starter-scene.js'));state.entities=createCleanStarterScene3d();
   const actor={id:4,name:'Personnage GLB créé par auteur',type:'mesh3d',shape:'glb',
    model3dId:b.id,x:-64,y:-64,elevation3d:0,w:128,h:192,depth3d:128,
    color:'#ffffff',visible:true,playable3d:true};
@@ -65,7 +65,7 @@ try{
  const inspector=page.locator('#modelRigImportWindow button').filter({hasText:'Analyser le GameObject'});
  const diagnostic=await page.evaluate(async()=>{
   const [{state},{workspace},{inspectedObjects,inspectorSelection},{inspectedAsset}]=await Promise.all([
-   import('/js/core/state.js'),import('/js/core/workspaces.js'),import('/js/ui/inspector-context.js'),import('/js/ui/inspector-assets.js')
+   (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js')),(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/workspaces.js'):import('/js/core/workspaces.js')),(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/ui/inspector-context.js'):import('/js/ui/inspector-context.js')),(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/ui/inspector-assets.js'):import('/js/ui/inspector-assets.js'))
   ]);
   return {mode:workspace.mode,selected:state.selected,objects:inspectedObjects().map(x=>({id:x.id,name:x.name,type:x.type})),
    inspectorLocked:inspectorSelection.locked,asset:inspectedAsset()?.id||null,
@@ -82,10 +82,10 @@ try{
  report.checks.push('Inspector loaded actual GLB and evaluated geometry/skin');
  await page.getByRole('button',{name:'Fermer import du modèle'}).click();
  await page.locator('#play').click();
- await waitForBrowserCondition(page,async()=>{const {state}=await import('/js/core/state.js');return state.playing===true},null,{timeout:60000});
+ await waitForBrowserCondition(page,async()=>{const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));return state.playing===true},null,{timeout:60000});
  await page.waitForTimeout(550);
  const play=await page.evaluate(async()=>{
-  const {state}=await import('/js/core/state.js');
+  const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));
   const actor=state.entities.find(x=>x.id===4);
   return {playing:state.playing,clip:actor?.animationRig?.activeClip,pose:actor?._animatorFrame?.time??null};
  });
@@ -93,11 +93,11 @@ try{
  assert.equal(play.clip,authored.clip);
  await page.screenshot({path:path.join(out,'play-real-glb.png')});
  await page.locator('#play').click();
- await waitForBrowserCondition(page,async()=>{const {state}=await import('/js/core/state.js');return !state.playing},null,{timeout:60000});
+ await waitForBrowserCondition(page,async()=>{const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));return !state.playing},null,{timeout:60000});
  report.checks.push('Play/Stop completed with real rigged actor and authored clip');
  const exportData=await page.evaluate(async()=>{
   const [{state},{gameProject},{prepareGameDefinition}]=await Promise.all([
-   import('/js/core/state.js'),import('/js/core/game-project.js'),import('/js/core/game-build.js')
+   (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js')),(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/game-project.js'):import('/js/core/game-project.js')),(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/game-build.js'):import('/js/core/game-build.js'))
   ]);
   const ready=prepareGameDefinition({entities:state.entities,camera:state.camera,mode:'3d',project:gameProject});
   const actor=ready.project.scenes.find(s=>s.id===ready.project.activeSceneId).entities.find(x=>x.id===4);
@@ -107,7 +107,7 @@ try{
  report.checks.push('Web export preparation retains target GLB, imported clip and humanoid avatar');
  const built=await page.evaluate(async()=>{
   const [{state},{gameProject},{exportGamePackage}]=await Promise.all([
-   import('/js/core/state.js'),import('/js/core/game-project.js'),import('/js/core/game-build.js')
+   (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js')),(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/game-project.js'):import('/js/core/game-project.js')),(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/game-build.js'):import('/js/core/game-build.js'))
   ]);
   const archive=await exportGamePackage({entities:state.entities,camera:state.camera,mode:'3d',project:gameProject});
   const sig=new Uint8Array(await archive.blob.slice(0,4).arrayBuffer());

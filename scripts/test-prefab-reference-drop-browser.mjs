@@ -22,11 +22,11 @@ const verify=async(page,mode,exported)=>{
 verify.beforePlay=async(page,mode,exported)=>{
  if(exported)return;
  const snapshot=()=>page.evaluate(()=>JSON.parse(JSON.stringify(window.__nativeState.entities)));
- const select=ids=>page.evaluate(async ids=>{const {state,notify}=await import('/js/core/state.js');state.selected=ids;notify()},ids);
+ const select=ids=>page.evaluate(async ids=>{const {state,notify}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));state.selected=ids;notify()},ids);
  const row=id=>page.locator('.unity-hierarchy-row[data-object-id="'+id+'"]'),handle=id=>row(id).locator('.hierarchy-object-label');
  const history=async name=>{await page.locator('#studioMenus>details>summary').filter({hasText:/^Édition$/}).click();await page.getByRole('menu',{name:'Édition',exact:true}).getByRole('menuitem').filter({has:page.locator('.unity-menu-label').filter({hasText:new RegExp('^'+name+'$')})}).click()};
  console.log('Prefab/reference '+mode+': Inspector reference');
- await page.evaluate(async()=>{const {record}=await import('/js/core/history.js');record('État initial explicitement construit')});
+ await page.evaluate(async()=>{const {record}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/history.js'):import('/js/core/history.js'));record('État initial explicitement construit')});
  await select([10]);const nav=page.locator('#properties .inspector-component[data-component-key="navigationAgent"]');
  await nav.locator(':scope>summary').click();const reference=nav.locator('select[data-object-reference]');
  await reference.waitFor({state:'visible'});await page.locator('.inspector-lock').click();await select([30]);
@@ -41,7 +41,7 @@ verify.beforePlay=async(page,mode,exported)=>{
  const bound=await snapshot();if(!await commonReference.isVisible())await common.locator(':scope>summary').click();await handle(10).dragTo(commonReference);assert.deepEqual(await snapshot(),bound,'Multiple source objects cannot be silently reduced to one reference');
  console.log('Prefab/reference '+mode+': save authored hierarchy');
  await select([40]);const prefabPanel=page.locator('#properties .inspector-prefab');await prefabPanel.locator(':scope>summary').click();await prefabPanel.getByRole('button',{name:'Créer un prefab avec ses enfants',exact:true}).click();
- const source=await page.evaluate(async()=>{const {readPrefabs}=await import('/js/core/prefab-library.js');return readPrefabs()[0]});assert.equal(source.nodes.length,2);
+ const source=await page.evaluate(async()=>{const {readPrefabs}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/prefab-library.js'):import('/js/core/prefab-library.js'));return readPrefabs()[0]});assert.equal(source.nodes.length,2);
  const stored=await page.evaluate(()=>localStorage.getItem('warlike.prefabs.library.v1'));
  await page.locator('#visualPackFolders [data-folder-id="project-prefabs"]').click();const asset=page.locator('#visualPackItems .free-asset-preview[data-asset-id="'+source.id+'"]');
  const canvas=page.locator(mode==='3d'?'#canvas3d':'#canvas'),rect=await canvas.boundingBox(),beforeDrop=await snapshot();

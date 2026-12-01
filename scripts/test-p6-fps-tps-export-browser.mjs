@@ -84,7 +84,7 @@ try{
    // run in an isolated world with its own module instances and Rapier state.
    await page.evaluate(async()=>{
     const [{runtimeSession},{rapierStatus,activeRapierScene3d}]=await Promise.all([
-     import('./js/core/runtime-session.js'),import('./js/core/rapier-physics-3d.js')
+     (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('./js/core/runtime-session.js'):import('./js/core/runtime-session.js')),(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('./js/core/rapier-physics-3d.js'):import('./js/core/rapier-physics-3d.js'))
     ]);
     const deadline=performance.now()+60000;
     while(performance.now()<deadline){
@@ -98,7 +98,7 @@ try{
     }));
    });
    const snap=()=>page.evaluate(async()=>{
-    const [{state},{view3d},{rapierStatus}]=await Promise.all([import('./js/core/state.js'),import('./js/core/viewport-3d.js'),import('./js/core/rapier-physics-3d.js')]);
+    const [{state},{view3d},{rapierStatus}]=await Promise.all([(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('./js/core/state.js'):import('./js/core/state.js')),(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('./js/core/viewport-3d-shared.js'):import('./js/core/viewport-3d-shared.js')),(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('./js/core/rapier-physics-3d.js'):import('./js/core/rapier-physics-3d.js'))]);
     const hero=state.entities.find(e=>e.playable3d),target=state.entities.find(e=>e.navigationAgent);
     return {playing:state.playing,mode:hero.cameraRig.mode,yaw:view3d.yaw,rotation:hero.rotation,playerX:hero.x,playerY:hero.y,navX:target.x,navY:target.y,navStatus:target._navigationState?.status,navSpeed:target.animatorParameters?.navigationSpeed,navMoving:target.animatorParameters?.navigationMoving,attackCooldown:hero._attackCooldown||0,glError:view3d.gl?.getError(),renderError:view3d.error,rapierReady:rapierStatus().ready};
    });
@@ -117,7 +117,7 @@ try{
    // successive real snapshots showed moving=true and navigationSpeed > 0.
    // Resolve only with a frozen same-frame measurement meeting all criteria.
    const observation=await page.evaluate(async initialX=>{
-    const {state}=await import('./js/core/state.js');
+    const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('./js/core/state.js'):import('./js/core/state.js'));
     const deadline=performance.now()+15000;
     return new Promise((resolve,reject)=>{
      const sample=()=>{
@@ -155,7 +155,7 @@ try{
     // while W is genuinely held. Reject one-frame displacement spikes.
     held=await page.evaluate(async start=>{
      const [{state},{activeRapierScene3d}]=await Promise.all([
-      import('./js/core/state.js'),import('./js/core/rapier-physics-3d.js')
+      (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('./js/core/state.js'):import('./js/core/state.js')),(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('./js/core/rapier-physics-3d.js'):import('./js/core/rapier-physics-3d.js'))
      ]);
      const samples=[];
      const deadline=performance.now()+6000;
@@ -193,13 +193,13 @@ try{
    const yawBefore=(await snap()).yaw;
    await page.mouse.move(cx+160,cy,{steps:12});
    await waitForBrowserCondition(page,async prior=>{
-    const {view3d}=await import('./js/core/viewport-3d.js');
+    const {view3d}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('./js/core/viewport-3d-shared.js'):import('./js/core/viewport-3d-shared.js'));
     return Math.abs(view3d.yaw-prior)>.04;
    },yawBefore);
    // Camera yaw must also rotate the actor, not just the picture.
    await waitForBrowserCondition(page,async()=>{
     const [{state},{view3d}]=await Promise.all([
-      import('./js/core/state.js'),import('./js/core/viewport-3d.js')
+      (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('./js/core/state.js'):import('./js/core/state.js')),(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('./js/core/viewport-3d-shared.js'):import('./js/core/viewport-3d-shared.js'))
     ]);
     const actor=state.entities.find(e=>e.playable3d);
     const expected=((180-view3d.yaw*180/Math.PI)%360+360)%360;
@@ -231,7 +231,7 @@ try{
    let fired;
    try {
     const shot=await waitForBrowserCondition(page,async()=>{
-      const {state}=await import('./js/core/state.js');
+      const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('./js/core/state.js'):import('./js/core/state.js'));
       const p=state.entities.find(e=>e.playable3d);
       const cooldown=p._attackCooldown||0;
       return cooldown>0?{cooldown,animation:p.animation||null}:false;

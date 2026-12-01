@@ -15,6 +15,7 @@ import {readFile,writeFile,stat,mkdtemp,mkdir} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {chromium} from 'playwright';
+import {shippedInZip} from './export-zip-contents.mjs';
 const until=async(page,predicate,arg,{timeout=30000}={})=>{const end=Date.now()+timeout;for(;;){if(await page.evaluate(predicate,arg))return;if(Date.now()>end)throw Error('Attente dépassée : '+String(predicate).slice(0,160));await page.waitForTimeout(50)}};
 const root=path.resolve(import.meta.dirname,'..');
 const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.css':'text/css','.wasm':'application/wasm','.png':'image/png','.svg':'image/svg+xml','.glb':'model/gltf-binary','.jpg':'image/jpeg','.webp':'image/webp'};
@@ -30,19 +31,19 @@ try{
  page.on('pageerror',error=>errors.push(error.message));page.on('console',message=>{const text=message.text();if(message.type()==='error'&&!/404/.test(text))errors.push(text.slice(0,300))});page.on('dialog',dialog=>dialog.accept());page.setDefaultTimeout(60000);
  await page.bringToFront();
  await page.goto('http://127.0.0.1:'+server.address().port+'/',{waitUntil:'load'});await page.locator('#hubOverlay .hub-window[data-simple-hub="true"]').waitFor();
- await page.evaluate(async()=>{(await import('/js/core/project-hub.js')).createProject('Calques 2D','2d')});if(await page.locator('#hubOverlay').isVisible())await page.locator('#hubClose').click();
- await page.evaluate(async entities=>{const {state,notify}=await import('/js/core/state.js'),{replaceEntities}=await import('/js/core/scene-commands.js'),{toolsState}=await import('/js/core/view-options.js'),{setRenderQuality}=await import('/js/core/render-quality.js');
+ await page.evaluate(async()=>{(await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/project-hub.js'):import('/js/core/project-hub.js'))).createProject('Calques 2D','2d')});if(await page.locator('#hubOverlay').isVisible())await page.locator('#hubClose').click();
+ await page.evaluate(async entities=>{const {state,notify}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js')),{replaceEntities}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/scene-commands.js'):import('/js/core/scene-commands.js')),{toolsState}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/view-options.js'):import('/js/core/view-options.js')),{setRenderQuality}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/render-quality.js'):import('/js/core/render-quality.js'));
   toolsState.grid=false;setRenderQuality({lighting2d:false});replaceEntities(entities,'test');state.nextId=100;state.selected=[];Object.assign(state.camera,{x:0,y:0,zoom:1});notify()},scene2d());
  await page.waitForTimeout(1000);
  const put=parts=>page.evaluate(async parts=>{
-  const {state,notify}=await import('/js/core/state.js'),{defaultVolume}=await import('/js/core/volume.js'),{defaultSky,defaultWeather}=await import('/js/core/atmosphere.js'),defaults={volume:defaultVolume,sky:defaultSky,weather:defaultWeather};
+  const {state,notify}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js')),{defaultVolume}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/volume.js'):import('/js/core/volume.js')),{defaultSky,defaultWeather}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/atmosphere.js'):import('/js/core/atmosphere.js')),defaults={volume:defaultVolume,sky:defaultSky,weather:defaultWeather};
   for(const key of ['volume','sky','weather']){const name='Test '+key;let o=state.entities.find(e=>e.name===name);const values=parts[key];
    if(!values){if(o)state.entities.splice(state.entities.indexOf(o),1);continue}
    if(!o){o={id:state.nextId++,name,type:'object',x:-9000,y:-9000,w:64,h:64,color:'#8195ef',visible:false,solid2d:false,collision2d:false,collision3d:false};state.entities.push(o)}
    o[key]={...defaults[key](),...values}}
   notify()},parts);
- const force=mode=>page.evaluate(async mode=>{const m=await import('/js/core/atmosphere-2d.js');m.resetPost2dTrial();m.usePost2dPath(mode)},mode);
- const playing=on=>until(page,async on=>(await import('/js/core/state.js')).state.playing===on,on);
+ const force=mode=>page.evaluate(async mode=>{const m=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/atmosphere-2d.js'):import('/js/core/atmosphere-2d.js'));m.resetPost2dTrial();m.usePost2dPath(mode)},mode);
+ const playing=on=>until(page,async on=>(await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'))).state.playing===on,on);
  const play=async()=>{await page.locator('#play').click();await playing(true);await page.waitForTimeout(900)};
  const stop=async()=>{await page.locator('#play').click();await playing(false);await page.waitForTimeout(700)};
  const shot=async name=>{const png=await page.locator('#viewport').screenshot();if(process.env.WARLIKE_SHOTS)await writeFile(path.join(process.env.WARLIKE_SHOTS,'layers-'+name+'.png'),png);return png.toString('base64')};
@@ -127,8 +128,8 @@ try{
 
  // 7. No forced path: the engine compares on the real pace and settles; whatever it keeps, the picture is the same.
  await put(look);await force('auto');await page.locator('#play').click();await playing(true);
- await until(page,async()=>(await import('/js/core/atmosphere-2d.js')).post2dPath()!=='',null,{timeout:60000});
- const chosen=await page.evaluate(async()=>(await import('/js/core/atmosphere-2d.js')).post2dPath());assert.ok(['canvas','layers'].includes(chosen),'a path is kept: '+chosen);await page.waitForTimeout(600);
+ await until(page,async()=>(await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/atmosphere-2d.js'):import('/js/core/atmosphere-2d.js'))).post2dPath()!=='',null,{timeout:60000});
+ const chosen=await page.evaluate(async()=>(await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/atmosphere-2d.js'):import('/js/core/atmosphere-2d.js'))).post2dPath());assert.ok(['canvas','layers'].includes(chosen),'a path is kept: '+chosen);await page.waitForTimeout(600);
  c=await compare(onCanvas,await shot('9-game-auto'),points);report.auto={chosen,mean:c.mean,max:c.max,far:c.far};assert.ok(c.mean<1.5&&c.far<.01,'the kept path shows the same picture: '+JSON.stringify(report.auto));await stop();
  d=await dom();assert.deepEqual([d.filter,d.layers.filter(l=>l.shown).length],['',0]);checks.push('left to itself the engine keeps « '+chosen+' » on this machine, same picture');
 
@@ -141,12 +142,12 @@ try{
   const built=await exportGamePackage({entities:[...scene2d(),...extra],camera:{x:0,y:0,zoom:1},mode:'2d',project:{...freshGameProject(),id:'calques-2d',title:'Calques 2D'}},{fetcher});
   const output=await mkdtemp(path.join(tmpdir(),'layers-export-')),zip=await built.blob.arrayBuffer(),view=new DataView(zip),names=[];let offset=0;
   while(view.getUint32(offset,true)===0x04034b50){const size=view.getUint32(offset+18,true),length=view.getUint16(offset+26,true),more=view.getUint16(offset+28,true),name=new TextDecoder().decode(new Uint8Array(zip,offset+30,length)),start=offset+30+length+more;names.push(name);const file=path.join(output,name);await mkdir(path.dirname(file),{recursive:true});await writeFile(file,new Uint8Array(zip,start,size));offset=start+size}
-  for(const needed of ['js/core/atmosphere-2d.js','js/core/post-2d-layers.js','js/core/post-2d-gl.js'])assert.ok(names.includes(needed),'in the ZIP: '+needed);
+  for(const needed of ['js/core/atmosphere-2d.js','js/core/post-2d-layers.js','js/core/post-2d-gl.js'])assert.ok(shippedInZip(names).has(needed),'in the ZIP: '+needed);
   const gameServer=await serve(output),origin='http://127.0.0.1:'+gameServer.address().port,game=await context.newPage(),external=[];
   game.on('pageerror',error=>errors.push(error.message));game.on('dialog',dialog=>dialog.accept());game.setDefaultTimeout(60000);
   await game.route('**/*',route=>{const url=new URL(route.request().url());if(url.origin===origin||['blob:','data:'].includes(url.protocol))return route.continue();external.push(url.href);return route.abort()});
   await game.bringToFront();await game.goto(origin,{waitUntil:'domcontentloaded'});await game.getByRole('button',{name:'Jouer',exact:true}).click();
-  const gamePath=mode=>game.evaluate(async mode=>{const m=await import('/js/core/atmosphere-2d.js');m.resetPost2dTrial();m.usePost2dPath(mode)},mode);
+  const gamePath=mode=>game.evaluate(async mode=>{const m=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/atmosphere-2d.js'):import('/js/core/atmosphere-2d.js'));m.resetPost2dTrial();m.usePost2dPath(mode)},mode);
   const gameShot=async name=>{const png=await game.locator('#viewport').screenshot();if(process.env.WARLIKE_SHOTS)await writeFile(path.join(process.env.WARLIKE_SHOTS,'layers-export-'+name+'.png'),png);return png.toString('base64')};
   const gameDom=()=>game.evaluate(()=>({filter:document.getElementById('canvas').style.filter,shown:[...document.querySelectorAll('[data-warlike-post-layer]')].filter(e=>getComputedStyle(e).display!=='none').map(e=>e.dataset.warlikePostLayer)}));
   await gamePath('canvas');await game.waitForTimeout(1500);const exportedCanvas=await gameShot('canvas');assert.deepEqual((await gameDom()).shown,[]);

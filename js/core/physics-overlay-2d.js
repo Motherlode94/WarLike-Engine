@@ -1,5 +1,13 @@
+// @ts-check
+/** @typedef {import('../../types/scene-object').SceneObject} SceneObject */
 import {colliderShape2d} from './collider-shapes-2d.js';
 import {jointAnchor2d} from './physics-tools-2d.js';
+/**
+ * @param {CanvasRenderingContext2D} ctx
+ * @param {SceneObject} object
+ * @param {SceneObject[]} entities
+ * @param {number} [zoom]
+ */
 export function drawPhysicsOverlay2d(ctx,object,entities,zoom=1){
  const s=colliderShape2d(object),scale=Math.max(.01,zoom);
  ctx.save();ctx.strokeStyle=object.collider2d?.isTrigger?'#ffc66c':'#56ed82';ctx.lineWidth=1/scale;ctx.setLineDash([5/scale,3/scale]);

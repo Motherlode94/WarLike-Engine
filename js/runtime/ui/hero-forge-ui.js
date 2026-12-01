@@ -9,7 +9,7 @@ import {experienceForLevel} from '../../core/rpg-progression.js';
 import {fxRuntime,setFxQuality} from '../../core/fx-runtime.js';
 import {orderRtsGroup,isRtsUnit} from '../../core/rts-orders.js';
 import {healthOf,sameFaction} from '../../core/ai-perception.js';
-import {view3d} from '../../core/viewport-3d.js';
+import {view3d} from '../../core/viewport-3d-shared.js';
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e};
 export function initHeroForgeUi(){
  heroRuntime.onPower=power=>playSound(power==='bolt'?'laser':power==='nova'?'impact':power==='rally'?'pickup':'jump',{cooldown:.08,gain:.55});

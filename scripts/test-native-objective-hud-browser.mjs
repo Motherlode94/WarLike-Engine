@@ -16,7 +16,7 @@ const verify=async page=>{
 };
 verify.beforePlay=async(page,mode,exported)=>{
  if(exported)return;
- await page.evaluate(async()=>{const {state,notify}=await import('/js/core/state.js');state.selected=[9002];notify()});
+ await page.evaluate(async()=>{const {state,notify}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));state.selected=[9002];notify()});
  const panel=page.locator('[data-component-title="UI Element"]');if(await panel.getAttribute('open')===null)await panel.locator('summary').click();
  await page.getByRole('combobox',{name:'Valeur de jeu',exact:true}).selectOption('objective');
  if(await panel.getAttribute('open')===null)await panel.locator('summary').click();

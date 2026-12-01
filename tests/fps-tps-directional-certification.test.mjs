@@ -5,6 +5,7 @@ import { cameraFacingDegrees } from '../js/core/character-facing.js';
 import { facingVector3d, targetInFacingArc3d } from '../js/core/look-direction.js';
 import { cameraRelativeWalk3d } from '../js/core/gameplay-components.js';
 import { facingVector2d, aimActor2d } from '../js/core/look-direction.js';
+import {viewport3dSource} from './viewport-3d-source.mjs';
 
 const actor = (x=0,y=0) => ({ id:1, x, y, w:32, h:32, depth3d:32, rotation:0 });
 const at = (angle, distance=120) => ({ x:Math.cos(angle)*distance, y:Math.sin(angle)*distance, w:32, h:32, depth3d:32 });
@@ -72,7 +73,7 @@ test('editor and exported gameplay share the same camera, facing and targeting m
 });
 
 test('mouse movement drives view without click and clicks remain aim/fire actions', () => {
-  const view=source('js/core/viewport-3d.js');
+  const view=viewport3dSource();
   assert.match(view,/canvas\.addEventListener\('pointermove',e=>\{if\(document\.pointerLockElement!==canvas\)applyMouseLook\(e\)/);
   assert.match(view,/view3d\.yaw-=dx\*sensitivity/);
   assert.match(view,/if\(isFps\(\)\)\{if\(e\.button===0\)\{e\.preventDefault\(\);fpsFiring=true;shootFps\(\)/);

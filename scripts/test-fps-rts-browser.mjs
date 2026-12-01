@@ -31,7 +31,7 @@ const wait=async(fn,arg=null,timeout=30000)=>{const t=Date.now();while(Date.now(
 async function open(name){
  const context=await browser.newContext({viewport:{width:1280,height:800}});page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
  await page.goto(origin+'/'+name+'/',{waitUntil:'domcontentloaded'});await page.getByRole('button',{name:'Jouer',exact:true}).click();
- await wait(async()=>{const {runtimeSession}=await import('./js/core/runtime-session.js');return runtimeSession.phase==='ready';});
+ await wait(async()=>{const {runtimeSession}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('./js/core/runtime-session.js'):import('./js/core/runtime-session.js'));return runtimeSession.phase==='ready';});
  await page.waitForTimeout(600);
 }
 try{
@@ -41,22 +41,22 @@ try{
  assert.equal(await page.locator('.fps-ammo b').textContent(),'30');
  const fpsMeasure=page.evaluate(()=>new Promise(r=>{let n=0;const t=performance.now();const f=()=>{n++;if(performance.now()-t<900)requestAnimationFrame(f);else r(n/((performance.now()-t)/1000))};requestAnimationFrame(f)}));
  await page.keyboard.down('f');await page.waitForTimeout(900);await page.keyboard.up('f');report.fpsRate=Math.round(await fpsMeasure);
- const fpsState=await page.evaluate(async()=>{const {state}=await import('./js/core/state.js');const p=state.entities.find(o=>o.playable3d),t=state.entities.find(o=>o.name==='Cible de combat');return {ammo:p._fpsWeapon.ammo,reserve:p._fpsWeapon.reserve,target:t.stats.health,hud:document.querySelector('.fps-ammo b').textContent};});
+ const fpsState=await page.evaluate(async()=>{const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('./js/core/state.js'):import('./js/core/state.js'));const p=state.entities.find(o=>o.playable3d),t=state.entities.find(o=>o.name==='Cible de combat');return {ammo:p._fpsWeapon.ammo,reserve:p._fpsWeapon.reserve,target:t.stats.health,hud:document.querySelector('.fps-ammo b').textContent};});
  report.fps=fpsState;assert.ok(fpsState.ammo<30,'rifle fired');assert.equal(String(fpsState.ammo),fpsState.hud,'HUD shows live ammo');
  await page.keyboard.press('r');await page.waitForTimeout(150);
  report.fps.reloadVisible=await page.evaluate(()=>!document.querySelector('.fps-reload').hidden);assert.ok(report.fps.reloadVisible,'reload bar shown');
  await page.screenshot({path:path.join(output,'fps.png')});
  console.log('RTS commands');await open('rts');
- const ids=await page.evaluate(async()=>{const {state,notify}=await import('./js/core/state.js');const ids=state.entities.filter(o=>o.tags?.includes('rts-unit')).map(o=>o.id);state.selected=ids.slice(0,2);notify();return ids;});
+ const ids=await page.evaluate(async()=>{const {state,notify}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('./js/core/state.js'):import('./js/core/state.js'));const ids=state.entities.filter(o=>o.tags?.includes('rts-unit')).map(o=>o.id);state.selected=ids.slice(0,2);notify();return ids;});
  await page.locator('#viewport').click({position:{x:5,y:5}}).catch(()=>{});
  await page.keyboard.press('Control+1');
- await page.evaluate(async()=>{const {state,notify}=await import('./js/core/state.js');state.selected=[];notify();});
+ await page.evaluate(async()=>{const {state,notify}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('./js/core/state.js'):import('./js/core/state.js'));state.selected=[];notify();});
  await page.keyboard.press('1');
- const recalled=await page.evaluate(async()=>{const {state}=await import('./js/core/state.js');return [...state.selected];});
+ const recalled=await page.evaluate(async()=>{const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('./js/core/state.js'):import('./js/core/state.js'));return [...state.selected];});
  report.rts={recalled};assert.deepEqual(recalled.sort(),ids.slice(0,2).sort(),'control group 1 recalled');
  await page.keyboard.press('Alt+f');
- report.rts.formation=await page.evaluate(async()=>(await import('./js/core/viewport-3d.js')).view3d.rtsFormation);assert.ok(report.rts.formation);
- await wait(async()=>{const {state}=await import('./js/core/state.js');return state.entities.find(o=>o.name==='Ennemi lointain')._fogHidden===true;});
+ report.rts.formation=await page.evaluate(async()=>(await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('./js/core/viewport-3d-shared.js'):import('./js/core/viewport-3d-shared.js'))).view3d.rtsFormation);assert.ok(report.rts.formation);
+ await wait(async()=>{const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('./js/core/state.js'):import('./js/core/state.js'));return state.entities.find(o=>o.name==='Ennemi lointain')._fogHidden===true;});
  report.rts.fogHidesFarEnemy=true;
  await page.screenshot({path:path.join(output,'rts.png')});
  assert.deepEqual(errors,[],'page errors');

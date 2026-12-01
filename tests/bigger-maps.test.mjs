@@ -10,6 +10,7 @@ import {rtsDistanceRange3d,rtsZoomRange2d} from '../js/core/rts-camera.js';
 import {createFog} from '../js/core/rts-command.js';
 import {defaultRtsMinimap} from '../js/core/rts-economy.js';
 import {MAX_TILEMAP_CELLS_2D,defaultTilemap2d} from '../js/core/tilemap-2d.js';
+import {viewport3dSource} from './viewport-3d-source.mjs';
 const read=file=>readFileSync(new URL('../'+file,import.meta.url),'utf8');
 
 test('a 500 m Gaia terrain keeps about 2 m of sculpt detail; older terrains keep their grid',()=>{
@@ -22,7 +23,7 @@ test('a 500 m Gaia terrain keeps about 2 m of sculpt detail; older terrains keep
 });
 
 test('Scene View and RTS camera see a whole 500 m map; the fog of war covers it',()=>{
- const view=read('js/core/viewport-3d.js');
+ const view=viewport3dSource();
  assert.match(view,/export const EDITOR_MAX_RADIUS_3D=750;/);
  assert.equal((view.match(/EDITOR_MAX_RADIUS_3D\)/g)||[]).length,3,'wheel, dolly and focus share the limit');
  assert.match(view,/return \{\.\.\.desired,farClip:Math\.max\(300,view3d\.radius\*4\)\};/,'the draw distance follows the zoom');

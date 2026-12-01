@@ -17,7 +17,7 @@ export async function verifyChambre07Missions(browser,{origin,output}){
    page.on('pageerror',error=>errors.push(error.message));
    page.on('response',response=>{if(response.status()>=400)failed.push([response.status(),response.url()])});
    const snapshot=()=>page.evaluate(async()=>{
-    const {state}=await import('/js/core/state.js'),{gameSession}=await import('/js/core/game-session.js'),{sequenceRuntime}=await import('/js/core/logic-sequences.js');
+    const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js')),{gameSession}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/game-session.js'):import('/js/core/game-session.js')),{sequenceRuntime}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/logic-sequences.js'):import('/js/core/logic-sequences.js'));
     const p=state.entities.find(o=>o.playable3d);
     return {phase:gameSession.phase,notice:gameSession.notice,globals:{...sequenceRuntime.globals},objectives:gameSession.objectives,dialogue:gameSession.dialogue,player:{id:p.id,x:p.x,y:p.y},hunter:state.entities.find(o=>o.tags?.includes('chambre07-hunter'))?.ai?.enabled,visible:state.entities.filter(o=>o.tags?.includes('chambre07-memory')&&o.visible!==false).length,errors:sequenceRuntime.errors};
    });
@@ -33,7 +33,7 @@ export async function verifyChambre07Missions(browser,{origin,output}){
    };
    const approach=async name=>{
     const id=await page.evaluate(async name=>{
-     const {state}=await import('/js/core/state.js'),{adventureTarget}=await import('/js/core/adventure-runtime.js'),{interactionCenter}=await import('/js/core/interaction-range.js');
+     const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js')),{adventureTarget}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/adventure-runtime.js'):import('/js/core/adventure-runtime.js')),{interactionCenter}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/interaction-range.js'):import('/js/core/interaction-range.js'));
      const p=state.entities.find(o=>o.playable3d),target=state.entities.find(o=>o.name===name);
      if(!target)throw Error('Missing mission object: '+name);
      const center=interactionCenter(target,'3d');
@@ -44,7 +44,7 @@ export async function verifyChambre07Missions(browser,{origin,output}){
      throw Error('No clear approach to '+name);
     },name);
     await wait(async id=>{
-     const {state}=await import('/js/core/state.js'),{adventureTarget}=await import('/js/core/adventure-runtime.js');
+     const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js')),{adventureTarget}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/adventure-runtime.js'):import('/js/core/adventure-runtime.js'));
      return adventureTarget(state.entities.find(o=>o.playable3d),state.entities,{mode:'3d'})?.id===id;
     },id,{timeout:5000});
     await page.keyboard.press('e');
@@ -60,26 +60,26 @@ export async function verifyChambre07Missions(browser,{origin,output}){
     const button=page.getByRole('button',{name:'Continuer la sauvegarde',exact:true});
     await button.waitFor({timeout:45000});await button.click();
     await wait(async()=>{
-     const {gameSession}=await import('/js/core/game-session.js'),{state}=await import('/js/core/state.js');
+     const {gameSession}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/game-session.js'):import('/js/core/game-session.js')),{state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));
      return state.playing&&gameSession.pending===null&&Object.keys(gameSession.objectives).length>=4;
     });
    };
    const quickResume=async()=>{
-    await page.evaluate(async()=>{const {state}=await import('/js/core/state.js');globalThis.__chambreSavedEntity=state.entities[0];});
+    await page.evaluate(async()=>{const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));globalThis.__chambreSavedEntity=state.entities[0];});
     await page.keyboard.press('F9');
     await wait(async()=>{
-     const {state}=await import('/js/core/state.js'),{gameSession}=await import('/js/core/game-session.js');
+     const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js')),{gameSession}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/game-session.js'):import('/js/core/game-session.js'));
      return gameSession.pending===null&&state.entities[0]!==globalThis.__chambreSavedEntity;
     });
    };
    await page.goto(origin,{waitUntil:'domcontentloaded'});
    await page.getByRole('button',{name:'Jouer',exact:true}).click();
-   await wait(async()=>{const {sequenceRuntime}=await import('/js/core/logic-sequences.js');return sequenceRuntime.globals.chambrePhoto===0;});
+   await wait(async()=>{const {sequenceRuntime}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/logic-sequences.js'):import('/js/core/logic-sequences.js'));return sequenceRuntime.globals.chambrePhoto===0;});
    await approach('Porte de sortie');assert.equal((await snapshot()).phase,'playing');
    await approach('Lia · la voix');assert.equal((await snapshot()).dialogue,null);
    for(const [name,key] of [['01 · Photographie','chambrePhoto'],['02 · Cassette','chambreTape'],['03 · Lettre','chambreLetter']]){
     await approach(name);
-    await wait(async key=>{const {sequenceRuntime}=await import('/js/core/logic-sequences.js');return sequenceRuntime.globals[key]===1;},key);
+    await wait(async key=>{const {sequenceRuntime}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/logic-sequences.js'):import('/js/core/logic-sequences.js'));return sequenceRuntime.globals[key]===1;},key);
     const saved=await save();assert.equal(saved.globals[key],1,'F5 did not save '+key);
     if(key==='chambrePhoto')await resume();else await quickResume();
     const restored=await snapshot();assert.equal(restored.globals[key],1);assert.equal(restored.objectives['chambre:'+key]?.status,'complete');
@@ -91,15 +91,15 @@ export async function verifyChambre07Missions(browser,{origin,output}){
    await page.locator('[data-dialogue-choice="'+answer+'"]').waitFor();
    assert.notEqual((await snapshot()).dialogue.id,oldDialogue);
    await page.locator('[data-dialogue-choice="'+answer+'"]').click();
-   await wait(async choice=>{const {sequenceRuntime}=await import('/js/core/logic-sequences.js');return sequenceRuntime.globals.chambreChoice===choice;},answer+1);
+   await wait(async choice=>{const {sequenceRuntime}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/logic-sequences.js'):import('/js/core/logic-sequences.js'));return sequenceRuntime.globals.chambreChoice===choice;},answer+1);
    const savedChase=await save();
    assert.ok(savedChase.entities.find(o=>o.tags?.includes('chambre07-hunter'))?.ai?.enabled||savedChase.sequenceSignals?.queue.includes('chambre:chase'),'F5 lost the active or pending chase');
    await quickResume();
-   await wait(async()=>{const {state}=await import('/js/core/state.js');return state.entities.find(o=>o.tags?.includes('chambre07-hunter'))?.ai?.enabled===true;});
+   await wait(async()=>{const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));return state.entities.find(o=>o.tags?.includes('chambre07-hunter'))?.ai?.enabled===true;});
    const chase=await snapshot();assert.equal(chase.globals.chambreChoice,answer+1);assert.equal(chase.hunter,true,'Reload lost hunter: '+JSON.stringify(chase));
    assert.equal(chase.objectives['chambre:exit']?.status,'active');
    await approach('Porte de sortie');
-   await wait(async()=>{const {gameSession}=await import('/js/core/game-session.js');return gameSession.phase==='won';});
+   await wait(async()=>{const {gameSession}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/game-session.js'):import('/js/core/game-session.js'));return gameSession.phase==='won';});
    const ending=(await snapshot()).notice;assert.match(ending,answer===0?/LA MÉMOIRE/:/LA RUPTURE/);
    const savedEnding=await save();assert.equal(savedEnding.session.phase,'won');assert.equal(savedEnding.session.notice,ending);
    assert.equal((await snapshot()).notice,ending,'F5 replaced the ending');await resume();
@@ -121,9 +121,9 @@ export async function verifyLegacy2dOutcome(browser,{origin,output}){
   await page.goto(origin,{waitUntil:'domcontentloaded'});
   await page.getByRole('button',{name:'Jouer',exact:true}).waitFor({timeout:45000});
   const result=await page.evaluate(async()=>{
-   const {restoreWorkspaces,workspace}=await import('/js/core/workspaces.js'),{restoreGameProject,freshGameProject}=await import('/js/core/game-project.js');
-   const {state,notify}=await import('/js/core/state.js'),{togglePlay}=await import('/js/core/play-session.js');
-   const {gameSession,setGamePhase,saveGameSlot,readGameSlot,queueLoadGame}=await import('/js/core/game-session.js'),{sequenceRuntime}=await import('/js/core/logic-sequences.js');
+   const {restoreWorkspaces,workspace}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/workspaces.js'):import('/js/core/workspaces.js')),{restoreGameProject,freshGameProject}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/game-project.js'):import('/js/core/game-project.js'));
+   const {state,notify}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js')),{togglePlay}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/play-session.js'):import('/js/core/play-session.js'));
+   const {gameSession,setGamePhase,saveGameSlot,readGameSlot,queueLoadGame}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/game-session.js'):import('/js/core/game-session.js')),{sequenceRuntime}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/logic-sequences.js'):import('/js/core/logic-sequences.js'));
    const project={...freshGameProject(),id:'legacy-2d-save',title:'Ancienne scène 2D',genre:'action'};
    const entities=[{id:17,type:'player',name:'Ancien joueur',skin:'scout',x:100,y:100,w:32,h:48,hp:100,legacyField:{keep:true}}];
    const slot={entities,selected:[17],nextId:18,camera:{x:0,y:0,zoom:1},game:project};

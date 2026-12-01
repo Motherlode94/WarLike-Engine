@@ -10,6 +10,7 @@ import * as cam from '../js/core/rts-camera.js';
 import {updateRtsOrders,defaultTacticalUnit} from '../js/core/rts-orders.js';
 import {healthOf} from '../js/core/ai-perception.js';
 import {componentChoices} from '../js/core/component-definitions.js';
+import {viewport3dSource} from './viewport-3d-source.mjs';
 
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 let nextId=1;
@@ -400,14 +401,14 @@ test('Blueprint and nodes: research, build and « technology acquired » in a re
 });
 
 test('wiring: one mouse module for the editor, the player and exported games; frame hooks; menus',()=>{
- const gameplay=read('js/core/gameplay.js'),input=read('js/core/input.js'),sequences=read('js/core/logic-sequences.js'),view=read('js/core/viewport-3d.js');
+ const gameplay=read('js/core/gameplay.js'),input=read('js/core/input.js'),sequences=read('js/core/logic-sequences.js'),view=viewport3dSource();
  assert.match(gameplay,/export function bindGameInput\(canvas\)\{bindRtsPlay2d\(canvas,\{player:playerEntity\}\);/,'bound by the function the editor and the player both call, before the game’s own pointer handler');
  assert.match(gameplay,/if\(!p\)\{updateRtsCamera2d\(dt,document\.getElementById\('canvas'\)\);/);assert.match(gameplay,/export function resetGame\(\)\{resetRtsPlay2d\(\);/);
  assert.match(input,/if\(state\.playing\)return;/);assert.doesNotMatch(input,/orderRtsMove|orderRtsGroup/,'the editor no longer has its own copy of the Play mouse');
  for(const file of ['js/editor.js','js/runtime/bootstrap.js'])assert.match(read(file),/bindGameInput\(canvas\)/,file);
  assert.match(sequences,/updateRtsBuild\(dt,ctx,\{globals:rt\.globals,emitSignal:emitSequenceSignal\}\);updateRtsTech\(dt,ctx,\{globals:rt\.globals,emitSignal:emitSequenceSignal\}\)/);
  assert.match(sequences,/export function resetSequences\(\)\{resetRtsEconomy\(\);resetFpsExtension\(\);resetRtsBuild\(\);resetRtsTech\(\);/,'every Play starts without sites in memory nor a pending placement');
- assert.match(view,/if\(!state\.playing\|\|companyController\(state\.entities\)\|\|rtsCam\)return \{\.\.\.desired,farClip:Math\.max\(300,view3d\.radius\*4\)\};/,'the command camera is not pulled in by buildings');
+ assert.match(view,/if\(!state\.playing\|\|companyController\(state\.entities\)\|\|(?:vp\.)?rtsCam\)return \{\.\.\.desired,farClip:Math\.max\(300,view3d\.radius\*4\)\};/,'the command camera is not pulled in by buildings');
  assert.match(view,/rtsOrderableIds\(state\.entities,state\.selected\)/);assert.match(view,/rtsConfirmPlacement\(state\.entities,\{x:hit\[0\]\*64,y:hit\[2\]\*64\}/);
  const menu=read('js/ui/unity-menubar.js');for(const kind of ['rts-model-barracks','rts-model-depot','rts-tech','rts-camera'])assert.ok(menu.includes("'"+kind+"'"),kind);
  const tree=read('js/ui/component-menu-tree.js');for(const id of ['rtsCamera','rtsBuildable','rtsBuilder','rtsConstruction','rtsTech'])assert.ok(tree.includes(id+":['Gameplay','RTS']"),id);

@@ -10,6 +10,7 @@ import {createSceneItem,sceneCreateItems} from '../js/core/editor-create-catalog
 import {canonicalScene} from '../js/core/scene-contract.js';
 import {state} from '../js/core/state.js';
 import {workspace} from '../js/core/workspaces.js';
+import {viewport3dSource} from './viewport-3d-source.mjs';
 const read=file=>readFileSync(new URL('../'+file,import.meta.url),'utf8');
 
 test('Capsule mesh fits the unit box with unit normals and round caps',()=>{
@@ -31,7 +32,7 @@ test('Capsule mesh fits the unit box with unit normals and round caps',()=>{
 test('Capsule and Quad are real catalog primitives drawn by the renderer',()=>{
  assert.equal(get3dAsset('primitive-capsule')?.shape,'capsule');assert.equal(get3dAsset('primitive-quad')?.shape,'quad');
  assert.equal(prefab3d('primitive-capsule',1).meshShape,'capsule');
- const js=read('js/core/viewport-3d.js');
+ const js=viewport3dSource();
  assert.match(js,/shape==='capsule'\)drawShape\(capsule,/);assert.match(js,/shape==='quad'\)drawShape\(quad,/);
 });
 

@@ -7,6 +7,7 @@ import {WEAPON_PRESETS,resolveWeapon,createWeaponState,fireWeapon,startReload,ti
 import {healthOf} from '../js/core/ai-perception.js';
 import {componentChoices} from '../js/core/component-definitions.js';
 import {fpsHudModel,fpsWaveText} from '../js/runtime/ui/fps-hud.js';
+import {viewport3dSource} from './viewport-3d-source.mjs';
 
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 let nextId=1;
@@ -334,10 +335,10 @@ test('editor: FPS objects, the playable kit and the wiring',async()=>{
  const menu=read('js/ui/unity-menubar.js');assert.match(menu,/sub\('FPS',\[/);assert.match(menu,/createItem\('Kit de départ FPS \(jouable\)','fps-kit','3d'\)/);
  assert.match(read('js/ui/component-menu-tree.js'),/fpsWeapon:\['Gameplay','FPS'\]/);assert.match(read('js/ui/component-browser.js'),/Gameplay:\['fpsWeapon','fpsLoadout','fpsGrenades','fpsPickup','fpsWaveSpawner',/);
  // The 3D view takes its weapon from the extension and keeps p._fpsWeapon for the HUD.
- const view=read('js/core/viewport-3d.js');
+ const view=viewport3dSource();
  assert.match(view,/if\(fpsArmed\(p\)&&isFps\(\)&&!inVehicle&&healthOf\(p\)>0\)\{tickFpsWeapon\(p,dt,input\);return;\}/);
  assert.match(view,/const w=p\._fpsWeapon=loadout\.slots\[loadout\.active\]\.state/);assert.match(view,/fpsSlotFromKeys\(state\.keyPresses\)/);assert.match(view,/fpsCycleWeapon\(p,e\.deltaY>0\?1:-1,now\/1000\)/);
- assert.match(view,/updateFpsHud\(fp,\{active:fpsArmed\(fp\)&&isFps\(\)&&healthOf\(fp\)>0,globals:sequenceRuntime\.globals\}\)/);
+ assert.match(view,/updateFpsHud\(fp,\{active:fpsArmed\(fp\)&&(?:vp\.)?isFps\(\)&&healthOf\(fp\)>0,globals:sequenceRuntime\.globals\}\)/);
 });
 
 test('hit zones: a head shot is a head shot (the zone is read from the raycast point)',async()=>{
@@ -352,7 +353,7 @@ test('hit zones: a head shot is a head shot (the zone is read from the raycast p
  assert.deepEqual(['head','body','limb'].map(zone=>weaponDamage(def,9,zone)),[75,30,24]);
  // On a raised floor the zones follow the target.
  assert.equal(hitZoneOf({x:0,y:0,z:(2+1.7)*64},{...bounds,y:2+116/128}),'head');
- assert.match(read('js/core/viewport-3d.js'),/const zone=hitZoneOf\(hit\.point,objectBounds3d\(target\)\)/);
+ assert.match(viewport3dSource(),/const zone=hitZoneOf\(hit\.point,objectBounds3d\(target\)\)/);
 });
 
 test('saved games keep magazines, reserves, weapons picked up and the weapon in hand',()=>{

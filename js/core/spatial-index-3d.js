@@ -1,6 +1,10 @@
 // Spatial hashing for 3D scene collision candidates (scene X/Z expressed in pixels).
 // Conservative: all cells touched by each object's horizontal bounds are indexed.
 const finite=(v,d=0)=>Number.isFinite(Number(v))?Number(v):d;
+/**
+ * @param {any[]} entities
+ * @param {{cellSize?:number,filter?:(object:any)=>boolean}} [options]
+ */
 export function createSpatialIndex3d(entities,{cellSize=128,filter=()=>true}={}){
  const unit=Math.max(8,finite(cellSize,128));
  const cells=new Map();

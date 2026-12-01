@@ -3,7 +3,7 @@ import {setThumbnailSrc} from '../../assets/thumbnail-atlas.js';
 import {survivalTools,survivalToolStatus} from '../../core/survival-tools.js';
 import {state} from '../../core/state.js';
 import {workspace} from '../../core/workspaces.js';
-import {playableActor,view3d} from '../../core/viewport-3d.js';
+import {playableActor,view3d} from '../../core/viewport-3d-shared.js';
 import {gameIsRunning,setGamePhase} from '../../core/game-session.js';
 import {gameplayInputBlocked} from '../../core/gameplay-input.js';
 import {inventoryCount} from '../../core/gameplay-components.js';

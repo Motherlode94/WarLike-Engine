@@ -16,7 +16,7 @@ let browser;const checks=[];
 try{
  browser=await chromium.launch({headless:true,args:['--no-sandbox']});const page=await browser.newPage({viewport:{width:1100,height:760}});page.setDefaultTimeout(15000);await page.goto(origin+'/harness');
  const setup=async(mode,source,enabled=true)=>page.evaluate(async({mode,source,enabled})=>{
-  window.qa?.runtime.stop();const {WebScriptRuntime}=await import('/js/core/web-script-runtime.js'),{revokeScriptTrust}=await import('/js/core/script-trust.js');revokeScriptTrust();
+  window.qa?.runtime.stop();const {WebScriptRuntime}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/web-script-runtime.js'):import('/js/core/web-script-runtime.js')),{revokeScriptTrust}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/script-trust.js'):import('/js/core/script-trust.js'));revokeScriptTrust();
   localStorage.setItem('warlike.qa.secret','parent-secret');sessionStorage.setItem('warlike.qa.token','launch-token');
   const component={scriptId:'hostile',name:'Imported.js',language:'javascript',source,enabled,values:{}};
   const ctx={entities:[{id:1,name:'Old GameObject',type:'object',x:0,y:0,w:32,h:32,rotation:0,hp:100,webScripts:[component]}],mode,project:{id:'old-'+mode,scripts:[],trusted:true},globals:{},keys:new Set(),pressedKeys:new Set(),log(){},signal(){}};

@@ -40,7 +40,7 @@ test('Web export html receives the actual portable startup payload',()=>{
  const data=prepareGameDefinition({entities:[actor()],mode:'3d',project});
  const template='<html><head><title>Engine</title></head><body><script type="module" src="./js/editor.js?v=old"></script></body></html>';
  const html=gameBuildHtml(template,data);
- assert.ok(html.includes('src="./js/game-build-player.js"'));
+ assert.ok(html.includes('src="./js/runtime/player.bundle.js"'));
  assert.ok(html.includes('id="warlikeGameData"'));
  assert.ok(html.includes('warlike-game-build'));
  assert.ok(!html.includes('src="./js/editor.js?v=old"'));

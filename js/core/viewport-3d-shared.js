@@ -1,0 +1,72 @@
+// WarLike 3D viewport — state and math shared by the renderer, game flow, picking and editor camera.
+// `view3d` is the single view state; every part reads and writes it.
+import {editorServices} from './editor-services.js';
+import {findPlayerActor} from './gameplay-components.js';
+import {get3dAsset} from '../assets/catalog-3d.js';
+import {getAsset} from '../assets/catalog.js';
+import {lanActor} from './lan-state.js';
+import {state} from './state.js';
+export const record=(...args)=>editorServices.record(...args);
+// Scene View zoom-out limit in metres: a 500 m map fits on screen.
+export const EDITOR_MAX_RADIUS_3D=750;
+export const view3d={enabled:false,yaw:-.68,pitch:.62,radius:25,target:[9,0,6],drag:null,gl:null,error:null,followPlayer:true};
+export const playableActor=entities=>lanActor(entities,findPlayerActor(entities,{mode:'3d',isCharacter:o=>o.type==='prefab'&&getAsset(o.assetId)?.category==='Characters'}));
+export const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+export const V={
+ add:(a,b)=>a.map((x,i)=>x+b[i]),sub:(a,b)=>a.map((x,i)=>x-b[i]),
+ mul:(a,n)=>a.map(v=>v*n),dot:(a,b)=>a.reduce((t,v,i)=>t+v*b[i],0),
+ cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],
+ norm:a=>{const d=Math.hypot(...a)||1;return a.map(v=>v/d)}
+};
+export const objectBounds3d=o=>{
+ const asset=getAsset(o.assetId)||get3dAsset(o.assetId);
+ const width=Math.max(.25,o.w/64),depth=Math.max(.25,(o.depth3d??(asset?.category==='Vehicles'?o.h*.65:o.w*.8))/64);
+ const height=Math.max(.2,(asset?.shape==='glb'?o.h:asset?.category==='Buildings'?o.h*1.45:asset?.category==='Vehicles'?o.h*.60:o.h)/64);
+ return {x:(o.x+o.w/2)/64,y:height/2+(Number(o.elevation3d)||0),z:(o.y+(o.depth3d??o.h)/2)/64,w:width,h:height,d:depth};
+};
+export const sceneCamera3d=(target,yaw,pitch,radius)=>{
+ const eye=[target[0]+radius*Math.cos(pitch)*Math.sin(yaw),target[1]+radius*Math.sin(pitch),target[2]+radius*Math.cos(pitch)*Math.cos(yaw)];
+ const forward=V.norm(V.sub(target,eye)),right=V.norm(V.cross(forward,[0,1,0])),up=V.norm(V.cross(right,forward));
+ return {eye,forward,right,up};
+};
+export const isOrtho=cam=>cam?.projection==='orthographic';
+
+/**
+ * State shared by the parts of one 3D viewport (renderer, game flow, picking, editor camera).
+ * Each part adds the functions and values the other parts need; editor-only hooks keep
+ * harmless defaults so the game player runs without the editor camera.
+ * @typedef {{canvas:HTMLCanvasElement,host:HTMLElement,buttons:{toggle:HTMLElement,focus:HTMLElement,status:HTMLElement},[key:string]:any}} Viewport3dContext
+ */
+/**
+ * @param {HTMLCanvasElement} canvas
+ * @param {HTMLElement} host
+ * @param {{toggle:HTMLElement,focus:HTMLElement,status:HTMLElement}} buttons
+ * @returns {Viewport3dContext}
+ */
+export function createViewport3dContext(canvas,host,buttons){
+ return {canvas,host,buttons,
+  // Editor hooks (replaced by createEditorCamera3d).
+  updateGizmos:()=>{},renderSceneCameraMarkers:()=>{},
+  focusScene:()=>focusScene3d(),sync:()=>{},change:()=>false};
+}
+/** Frames the selection (or the whole scene) in view3d. */
+export function focusScene3d(){
+ const visualEntities=state.entities.filter(o=>o.enabled!==false&&!o.sceneCamera3d&&o.lightType!=='directional');
+ const arr=state.selected.length?state.entities.filter(o=>state.selected.includes(o.id)):(visualEntities.length?visualEntities:state.entities);
+ if(!arr.length){view3d.target=[9,0,6];view3d.radius=25;return}
+ let minx=Infinity,maxx=-Infinity,minz=Infinity,maxz=-Infinity,miny=Infinity,maxy=-Infinity;
+ for(const o of arr){const b=objectBounds3d(o);minx=Math.min(minx,b.x-b.w/2);maxx=Math.max(maxx,b.x+b.w/2);minz=Math.min(minz,b.z-b.d/2);maxz=Math.max(maxz,b.z+b.d/2);miny=Math.min(miny,b.y-b.h/2);maxy=Math.max(maxy,b.y+b.h/2)}
+ view3d.target=[(minx+maxx)/2,(miny+maxy)/2,(minz+maxz)/2];view3d.radius=clamp(Math.max(maxx-minx,maxy-miny,maxz-minz)*1.8,2.5,EDITOR_MAX_RADIUS_3D);
+}
+/**
+ * One image per animation frame: the game flow ticks, then the renderer draws.
+ * @param {Viewport3dContext} vp
+ */
+export function startViewportLoop3d(vp){
+ function draw(now=performance.now()){
+  requestAnimationFrame(draw);
+  const frame=vp.tickFrame3d(now);
+  if(frame)vp.renderFrame3d(frame);
+ }
+ requestAnimationFrame(draw);
+}

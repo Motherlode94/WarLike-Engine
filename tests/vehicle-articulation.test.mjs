@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {vehicleConfiguration,tickVehicleArticulation,vehicleRigPose} from '../js/core/vehicle-articulation.js';
 import {isDriveable3d} from '../js/core/vehicle-3d.js';
 import {readFileSync} from 'node:fs';
+import {viewport3dSource} from './viewport-3d-source.mjs';
 test('a Library vehicle prefab is driveable with physical collision and wheel simulation',()=>{
  const entity={id:42,type:'mesh3d',libraryConfig:{vehicle:{enabled:true,steeringAngle:30,parts:{wheelFL:'WheelFL',doorL:'Door',turret:'Turret'}}}};
  assert.equal(isDriveable3d(entity),true);
@@ -29,7 +30,7 @@ test('only named GLB nodes rotate, without deforming unrelated body',()=>{
  assert.equal(vehicleRigPose(rig,{libraryConfig:{vehicle:{enabled:true,parts:{doorL:'missing'}}},vehicleArticulation:entity.vehicleArticulation}),null);
 });
 test('3D viewport integrates native vehicle GLB mesh pose and existing collision solver',()=>{
- const viewport=readFileSync(new URL('../js/core/viewport-3d.js',import.meta.url),'utf8');
+ const viewport=viewport3dSource();
  const driving=readFileSync(new URL('../js/core/vehicle-3d.js',import.meta.url),'utf8');
  const transfer=readFileSync(new URL('../js/core/library-transfer.js',import.meta.url),'utf8');
  assert.ok(viewport.includes('vehicleRigPose(rig,o)'));

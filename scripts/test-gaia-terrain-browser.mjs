@@ -22,7 +22,7 @@ try{
  page.on('pageerror',e=>report.errors.push(e.message));
  await page.goto('http://127.0.0.1:'+server.address().port,{waitUntil:'load'});
  await page.locator('body.reference-engine').waitFor();
- await page.evaluate(async()=>{const {createProject}=await import('/js/core/project-hub.js');createProject('Gaia brush P1','3d');const {state,notify}=await import('/js/core/state.js');const {createCleanStarterScene3d}=await import('/js/core/clean-starter-scene.js');state.entities=createCleanStarterScene3d();state.nextId=4;notify();});
+ await page.evaluate(async()=>{const {createProject}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/project-hub.js'):import('/js/core/project-hub.js'));createProject('Gaia brush P1','3d');const {state,notify}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));const {createCleanStarterScene3d}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/clean-starter-scene.js'):import('/js/core/clean-starter-scene.js'));state.entities=createCleanStarterScene3d();state.nextId=4;notify();});
  await page.locator('#hubClose').click();
  await page.locator('#hubOverlay').waitFor({state:'hidden'});
  await page.getByRole('button',{name:'Sélectionner Terrain',exact:true}).click();
@@ -33,7 +33,7 @@ try{
  assert(rect&&rect.width>300);
  await page.mouse.click(rect.x+rect.width*.5,rect.y+rect.height*.53);
  const data=await page.evaluate(async()=>{
-  const {state}=await import('/js/core/state.js');
+  const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));
   const o=state.entities.find(e=>e.name==='Terrain');
   return {revision:o.terrainRevision3d,heights:o.terrainHeightfield?.heights,paint:o.terrainHeightfield?.paint,glError:document.querySelector('#canvas3d')?.getContext('webgl')?.getError()};
  });

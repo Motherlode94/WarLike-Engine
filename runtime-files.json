@@ -9055,6 +9055,7 @@
     "js/core/portable-assets.js",
     "js/core/portable-models.js",
     "js/core/portable-remote-models.js",
+    "js/core/post-2d-gl.js",
     "js/core/post-process-3d.js",
     "js/core/prefab-library.js",
     "js/core/prefab-structure.js",

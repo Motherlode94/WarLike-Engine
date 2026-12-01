@@ -99,6 +99,12 @@ Sans effet en 2D : « Part du ciel » et « Halo du soleil » du Fog.
   soleil et la lune, qui bougent à chaque image d'une horloge qui tourne, sont dessinés à part.
 - Le bloom est calculé sur une copie au quart de la taille (seize fois moins de pixels filtrés),
   puis étiré sur l'image.
+- Le post-traitement des volumes a deux chemins qui donnent la même image : une passe sur la carte
+  graphique (js/core/post-2d-gl.js, mêmes formules que les filtres CSS) ou les opérations du canvas.
+  Le plus rapide dépend de la machine et du navigateur : les filtres du canvas sont lents là où
+  l'image doit être relue depuis la carte graphique (Firefox), WebGL est lent là où il n'y a pas de
+  carte graphique. Le moteur chronomètre donc les deux chemins sur les seize premières images qui
+  en ont besoin et garde le plus rapide (la carte graphique doit gagner d'au moins 10 %).
 - Mesures et rapports par navigateur : docs/browser-diagnostic.md.
 
 ## Vérifié

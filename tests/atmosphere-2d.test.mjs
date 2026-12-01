@@ -194,3 +194,17 @@ test('post-processing on the canvas: fog first, then the effects in the order of
  assert.equal(a2d.canvasFilters2d(plain.ctx),false);assert.ok(a2d.drawAtmosphere2d(plain.ctx,page(),800,600,f));
  assert.ok(plain.sets('globalCompositeOperation').includes('saturation')&&plain.sets('globalCompositeOperation').includes('multiply'));assert.deepEqual(plain.sets('filter'),[]);
 }));
+
+test('two paths for the post-processing: both are timed on the first images and the faster one is kept',()=>{
+ // Node has no WebGL: the canvas path is the only one, nothing is measured.
+ assert.equal(a2d.post2dPath(),'canvas');assert.equal(a2d.post2dGpuActive(),false);
+ // The graphics card must be clearly faster (10 %) to replace the canvas path.
+ assert.equal(a2d.pickPost2dPath(2,18),'gpu','a browser where canvas filters are slow');assert.equal(a2d.pickPost2dPath(51,11),'canvas','a machine without graphics card');assert.equal(a2d.pickPost2dPath(5,5.2),'canvas','no clear gain: the reference stays');
+ // Sixteen images: two warm-up and six timed on each path.
+ assert.deepEqual([0,1,7,8,15].map(a2d.trialPath2d),['gpu','gpu','gpu','canvas','canvas']);
+ a2d.resetPost2dTrial();let choice='';for(let i=0;i<16;i++){const path=a2d.trialPath2d(i);choice=a2d.recordPost2dTrial(path,i<2?400:path==='gpu'?3:20);assert.equal(choice,i<15?'':'gpu','decided after the sixteenth image only')}
+ assert.equal(a2d.recordPost2dTrial('canvas',999),'gpu','the choice is kept');
+ a2d.resetPost2dTrial();for(let i=0;i<16;i++){const path=a2d.trialPath2d(i);choice=a2d.recordPost2dTrial(path,path==='gpu'?(i<2?1:40):(i<10?900:9))}assert.equal(choice,'canvas','warm-up images do not count');
+ a2d.resetPost2dTrial();
+ const gl=read('js/core/post-2d-gl.js');assert.match(gl,/typeof WebGLRenderingContext==='undefined'\)return null/);assert.ok(read('js/core/player-modules.js').includes('"js/core/post-2d-gl.js"'),'shipped with exported games');
+});

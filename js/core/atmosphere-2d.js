@@ -16,6 +16,7 @@ import {sunAt} from './lighting.js';
 import {atmosphereFrame,skyOwner} from './atmosphere.js';
 import {resolveVolumes} from './volume.js';
 import {whiteBalanceGains} from './post-process-3d.js';
+import {createPost2dGl} from './post-2d-gl.js';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,Number.isFinite(Number(v))?Number(v):a));
 const smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
@@ -112,6 +113,29 @@ function backdropColor(canvas){
  backdrop={color,at:now,canvas};return color;
 }
 export const canvasFilters2d=ctx=>typeof ctx.filter==='string';
+// The post-processing of the volumes has two paths that give the same picture: one pass on the
+// graphics card (post-2d-gl.js) or the canvas operations below. Which one is faster depends on the
+// machine and on the browser — canvas filters are slow where the picture must be read back from the
+// graphics card, WebGL is slow where there is no graphics card. So the first images that need it
+// are timed on both paths, and the faster one is kept. usePost2dGpu(true | false) forces a path.
+let gpuPost,gpuMode='auto';
+const trial={frames:0,gpu:0,canvas:0,choice:''},WARM=2,TIMED=6;
+const post2d=()=>gpuPost===undefined?(gpuPost=createPost2dGl()):gpuPost;
+export const usePost2dGpu=mode=>{gpuMode=mode===true?'gpu':mode===false?'canvas':'auto'};
+export const resetPost2dTrial=()=>{Object.assign(trial,{frames:0,gpu:0,canvas:0,choice:''})};
+// The graphics card must be clearly faster to be chosen: the canvas path is the reference.
+export const pickPost2dPath=(gpuMs,canvasMs)=>gpuMs<canvasMs*.9?'gpu':'canvas';
+// 'gpu', 'canvas', or '' while the measurement runs.
+export const post2dPath=()=>!post2d()?.alive?'canvas':gpuMode==='auto'?trial.choice:gpuMode;
+export const post2dGpuActive=()=>!!post2d()?.alive&&(gpuMode==='gpu'||gpuMode==='auto'&&trial.choice!=='canvas');
+// During the measurement: two warm-up images then six timed ones on each path.
+export const trialPath2d=frames=>frames<WARM+TIMED?'gpu':'canvas';
+export function recordPost2dTrial(path,ms){
+ if(trial.choice)return trial.choice;
+ if(trial.frames%(WARM+TIMED)>=WARM)trial[path]+=ms;
+ trial.frames+=1;if(trial.frames>=(WARM+TIMED)*2)trial.choice=pickPost2dPath(trial.gpu/TIMED,trial.canvas/TIMED);
+ return trial.choice;
+}
 let grainTile=null;
 // Over the scene and the sky, under the interface of the game: fog, lightning, then the
 // post-processing of the volumes in the order of the 3D stack.
@@ -131,6 +155,12 @@ export function drawAtmosphere2d(ctx,canvas,w,h,frame){
  if(post){
   const filters=canvasFilters2d(ctx),copy=()=>{const buffer=layer('copy',W,H),g=buffer.getContext('2d');g.globalCompositeOperation='copy';g.drawImage(canvas,0,0);return buffer};
   ctx.setTransform(1,0,0,1,0,0);
+  // Color Filter and White Balance: one multiplied colour (gains brought back under 1).
+  const gains=post.temperature||post.tint?whiteBalanceGains(post.temperature,post.tint):[1,1,1],peak=Math.max(1,...gains),colour=post.colorFilter.map((v,i)=>Math.min(1,v)*gains[i]/peak);
+  // One pass on the graphics card for everything below, when it is available.
+  const gpu=post2d(),able=!!gpu?.alive,measuring=able&&gpuMode==='auto'&&!trial.choice,path=!able?'canvas':gpuMode==='auto'?(trial.choice||trialPath2d(trial.frames)):gpuMode,started=measuring?performance.now():0;
+  if(path==='gpu'){const processed=gpu.apply(canvas,post,{colour,dpr});
+   if(processed){ctx.globalCompositeOperation='copy';ctx.drawImage(processed,0,0);if(measuring)recordPost2dTrial('gpu',performance.now()-started);ctx.restore();return true}}
   // Chromatic Aberration: red and blue slide apart from the centre (as in 3D, 3 % at most).
   if(post.chromaticAberration>0){
    const source=copy(),channel=layer('channel',W,H),g=channel.getContext('2d'),shift=post.chromaticAberration*.03;
@@ -162,8 +192,6 @@ export function drawAtmosphere2d(ctx,canvas,w,h,frame){
    if(!filters&&post.saturation<1){ctx.globalCompositeOperation='saturation';ctx.globalAlpha=1-post.saturation;ctx.fillStyle='#808080';ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}
    ctx.globalCompositeOperation='source-over';
   }
-  // Color Filter and White Balance: one multiplied colour (gains brought back under 1).
-  const gains=post.temperature||post.tint?whiteBalanceGains(post.temperature,post.tint):[1,1,1],peak=Math.max(1,...gains),colour=post.colorFilter.map((v,i)=>Math.min(1,v)*gains[i]/peak);
   if(colour.some(v=>v<.999)){ctx.globalCompositeOperation='multiply';ctx.fillStyle=css(colour);ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation='source-over'}
   // Vignette: the 3D formula (untouched centre, colour reached at 80 % of the way to a corner).
   if(post.vignette>0){
@@ -176,6 +204,7 @@ export function drawAtmosphere2d(ctx,canvas,w,h,frame){
    if(!grainTile){grainTile=document.createElement('canvas');grainTile.width=grainTile.height=128;const g=grainTile.getContext('2d'),image=g.createImageData(128,128);for(let i=0;i<image.data.length;i+=4){image.data[i]=image.data[i+1]=image.data[i+2]=Math.random()*255;image.data[i+3]=255}g.putImageData(image,0,0)}
    ctx.globalCompositeOperation='overlay';ctx.globalAlpha=Math.min(1,post.grain*.4);ctx.translate(-Math.floor(Math.random()*128),-Math.floor(Math.random()*128));ctx.fillStyle=ctx.createPattern(grainTile,'repeat');ctx.fillRect(0,0,W+128,H+128);
   }
+  if(measuring&&path==='canvas')recordPost2dTrial('canvas',performance.now()-started);
  }
  ctx.restore();return true;
 }

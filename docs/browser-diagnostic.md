@@ -51,7 +51,9 @@ Second rapport Firefox 149 (onglet affiché), en ms par image à 1280 × 720 : s
 Lecture : dans ce Firefox, chaque opération plein écran autre qu'un simple dessin coûte 4 à 8 ms,
 et tout ce qui passe par un filtre du canvas environ 18 ms (l'image est relue depuis la carte
 graphique). Edge fait la pile complète en 6,7 ms sur la même machine. Corrigé depuis :
-l'exposition seule ne passe plus par un filtre. Reste à faire pour Firefox : porter le
-post-traitement 2D sur la carte graphique (une passe WebGL, comme en 3D) au lieu des filtres du
-canvas. Tant que ce n'est pas fait, une scène 2D avec étalonnage ou bloom tourne autour de 25 à
-30 images par seconde dans Firefox à cette taille.
+l'exposition seule ne passe plus par un filtre, et le post-traitement 2D a maintenant un second
+chemin sur la carte graphique, choisi par mesure (voir docs/scene-atmosphere.md, « Coût en 2D »).
+La page vérifie les pixels de ce chemin et affiche le coût des deux, avec le choix du moteur sur la
+machine. Sur la machine de test, sans carte graphique : carte graphique 50 ms, canvas 11 ms, le
+moteur garde le canvas. **Le résultat dans Firefox et dans Edge sur une vraie carte reste à lire
+dans un nouveau rapport.**

@@ -10,7 +10,7 @@
 import {sunAt} from './js/core/lighting.js';
 import {atmosphereFrame,defaultSky,defaultWeather} from './js/core/atmosphere.js';
 import {defaultVolume} from './js/core/volume.js';
-import {atmosphere2dFrame,skyPlan2d,drawDaylight2d,drawSky2d,drawAtmosphere2d,canvasFilters2d} from './js/core/atmosphere-2d.js';
+import {atmosphere2dFrame,skyPlan2d,drawDaylight2d,drawSky2d,drawAtmosphere2d,canvasFilters2d,usePost2dGpu,post2dGpuActive,post2dPath,resetPost2dTrial} from './js/core/atmosphere-2d.js';
 import {createSkyPass3d} from './js/core/sky-pass-3d.js';
 import {createPostStack3d} from './js/core/post-process-3d.js';
 import * as sim from './js/core/simulation-factory.js';
@@ -69,6 +69,7 @@ function canvas2d(){
  const W=640,H=400,canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;const ctx=canvas.getContext('2d',{willReadFrequently:true});
  const filters=canvasFilters2d(ctx);
  note('Canvas 2D','Filtres du canvas','info',filters?'pris en charge (contraste, teinte, saturation, bloom en 2D)':'absents : en 2D, seules l’exposition et la désaturation du Volume s’appliquent');
+ usePost2dGpu(true);const onGpu=post2dGpuActive();note('Canvas 2D','Post-traitement 2D','info',onGpu?'les lignes ci-dessous vérifient le chemin de la carte graphique (une passe WebGL) ; celui du canvas donne la même image':'WebGL absent : les lignes ci-dessous vérifient le chemin du canvas');
  const RED=[224,32,32],GREEN=[32,192,64],WHITE=[255,255,255],GROUND=[138,143,152];
  const scene=()=>{ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.filter&&(ctx.filter='none');ctx.clearRect(0,0,W,H);
   ctx.fillStyle='rgb(138,143,152)';ctx.fillRect(0,300,W,100);ctx.fillStyle='rgb(224,32,32)';ctx.fillRect(80,220,80,80);ctx.fillStyle='rgb(32,192,64)';ctx.fillRect(240,220,80,80);ctx.fillStyle='rgb(255,255,255)';ctx.fillRect(400,180,90,120)};
@@ -99,11 +100,20 @@ function canvas2d(){
   return {ok:close(r,expected,6)&&g[1]<GREEN[1]-20,detail:'rouge sous les nuages '+show(r)+' / '+show(expected)+' · vert dans le brouillard '+show(g)}});
  // Cost of one whole 2D atmosphere pass (sky, veil, fog, grade, vignette) on a 1280 × 720 canvas.
  const big=document.createElement('canvas');big.width=1280;big.height=720;const bctx=big.getContext('2d'),heavy=[thing({sky:{...defaultSky(),hour:19}}),thing({volume:{...defaultVolume(),colorAdjustments:true,saturation:20,contrast:10,vignette:true,fog:true,fogDensity:.03,fogHeightFalloff:.4}})];
- const started=performance.now();for(let i=0;i<20;i++){bctx.clearRect(0,0,1280,720);bctx.fillStyle='#8a8f98';bctx.fillRect(0,500,1280,220);const frame=atmosphere2dFrame(heavy,{x:640,y:360,zoom:1,originY:0},19+i*.01);drawDaylight2d(bctx,1280,720,frame);drawSky2d(bctx,big,1280,720,frame);drawAtmosphere2d(bctx,big,1280,720,frame)}
- bctx.getImageData(0,0,1,1);const each=(performance.now()-started)/20;note('Vitesse','Atmosphère 2D en 1280 × 720','info',round(each,10)+' ms par image'+(each>12?' — lourd pour 60 images par seconde':''));
+ const whole=()=>{for(let i=0;i<20;i++){bctx.clearRect(0,0,1280,720);bctx.fillStyle='#8a8f98';bctx.fillRect(0,500,1280,220);const frame=atmosphere2dFrame(heavy,{x:640,y:360,zoom:1,originY:0},19+i*.01);drawDaylight2d(bctx,1280,720,frame);drawSky2d(bctx,big,1280,720,frame);drawAtmosphere2d(bctx,big,1280,720,frame)}bctx.getImageData(0,0,1,1)};
+ // As in a game: the engine first times its two post-processing paths (sixteen images), then keeps the faster one.
+ usePost2dGpu('auto');resetPost2dTrial();whole();
+ const started=performance.now();whole();const each=(performance.now()-started)/20;note('Vitesse','Atmosphère 2D en 1280 × 720','info',round(each,10)+' ms par image'+(each>12?' — lourd pour 60 images par seconde':''));
  // The same canvas, one effect at a time: where the time goes in this browser.
  const cost=(label,entities,hourOf=()=>14)=>{try{const t0=performance.now(),runs=12;for(let i=0;i<runs;i++){bctx.setTransform(1,0,0,1,0,0);bctx.globalAlpha=1;bctx.globalCompositeOperation='source-over';bctx.clearRect(0,0,1280,720);bctx.fillStyle='#8a8f98';bctx.fillRect(0,500,1280,220);bctx.fillStyle='#ffffff';bctx.fillRect(600,380,90,120);const hour=hourOf(i),frame=atmosphere2dFrame(entities,{x:640,y:360,zoom:1,originY:0},hour);if(frame){drawDaylight2d(bctx,1280,720,frame);drawSky2d(bctx,big,1280,720,frame);drawAtmosphere2d(bctx,big,1280,720,frame)}}bctx.getImageData(0,0,1,1);return label+' '+round((performance.now()-t0)/runs,10)}catch(error){return label+' erreur'}};
  const vol=values=>[thing({volume:{...defaultVolume(),...values}})];
+ // The whole stack of a Volume (grade, colour, vignette, bloom, grain), both ways.
+ const stack=vol({colorAdjustments:true,saturation:20,contrast:10,colorFilter:'#ffe8d0',vignette:true,bloom:true,filmGrain:true});
+ if(onGpu){usePost2dGpu(true);cost('',stack);const gpu=cost('carte graphique',stack);usePost2dGpu(false);cost('',stack);const cpu=cost('canvas',stack);
+  // The engine's own choice: both paths timed on the first images, the faster one kept.
+  usePost2dGpu('auto');const chosen=post2dPath();
+  note('Vitesse','Pile de post-traitement 2D (ms par image)','info',gpu+' · '+cpu+' · choix du moteur sur cette machine : '+(chosen==='gpu'?'carte graphique':chosen==='canvas'?'canvas':'mesure inachevée'))}
+ else usePost2dGpu('auto');
  note('Vitesse','Détail par effet (ms par image)','info',[cost('scène seule',[]),cost('ciel, horloge qui tourne',[thing({sky:{...defaultSky(),hour:10}})],i=>10+i*.004),cost('ciel et voile de nuit',[thing({sky:{...defaultSky(),hour:0}})],i=>i*.004),cost('brouillard avec hauteur',vol({fog:true,fogDensity:.05,fogHeightFalloff:.4})),cost('exposition seule',vol({colorAdjustments:true,postExposure:-.5})),cost('étalonnage par filtres',vol({colorAdjustments:true,saturation:20,contrast:10})),cost('filtre de couleur',vol({colorAdjustments:true,colorFilter:'#ffd0a0'})),cost('vignette',vol({vignette:true})),cost('bloom',vol({bloom:true})),cost('grain',vol({filmGrain:true})),cost('aberration chromatique',vol({chromaticAberration:true}))].join(' · '));
 }
 

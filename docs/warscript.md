@@ -125,3 +125,18 @@ void Update() {
 ```
 
 Le passage explicite C# → copie WarScript Web, les masques et les prefabs sont détaillés dans [la livraison du 19 novembre](animation-prefabs-scripting-depth-2026-11-19.md). Ce passage ne compile pas un assemblage .NET dans le navigateur.
+
+## Exercice gameplay — caméra et sprite
+
+Sur un GameObject 2D portant Camera2D, utiliser `camera.mode = "follow";`, `camera.targetId = 2;` (remplacer 2 par l’identifiant réel de la cible), puis `camera.zoom = 2;` pour le mode zoom historique ou `camera.orthographicSize = 180;` pour le cadrage orthographique en unités de scène. Sur une caméra 3D, `camera.fieldOfView = 75;` règle la lentille native.
+
+Sur un personnage avec Sprite Renderer 2D, essayer :
+
+```csharp
+void Update() {
+    if (Input.GetKey("q")) { sprite.flipX = true; }
+    if (Input.GetKey("d")) { sprite.flipX = false; }
+}
+```
+
+Modifier ensuite `sprite.opacity` (0 à 1), `sprite.flipY` et `sprite.enabled`. En 3D, `mesh.visible` modifie la visibilité de l’objet, pas ses matériaux. Animator.Play et Animator.CrossFade restent les commandes natives existantes. Ces exemples ne nécessitent aucun composant payant. Vérifier les résultats en Play ; les effets d’une caméra Pixel Perfect sur le zoom restent prioritaires.

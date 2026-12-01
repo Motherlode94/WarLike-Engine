@@ -3,6 +3,9 @@
 //   play.html?game=warlike-one          official scene (same builder as the editor)
 //   play.html?game=warlike-one&live=1   the scene currently open in the editor,
 //                                       handed over by the page that embeds or opened us.
+//   play.html?game=vitrine-2d           the 2D showcase of the editor (Créer → Vitrine 2D), as a game
+//   play.html?game=vitrine-3d           the 3D showcase
+//   …&bench=1                           starts the game and measures the pace it really reaches (/play-bench.js)
 import './core/safe-storage.js'; // first: storage refused by the browser must not stop the game
 import {registerBuildModels} from './core/portable-models.js';
 import {freshGameProject} from './core/game-project.js';
@@ -18,6 +21,15 @@ export const playableGames=Object.freeze({
   // Same definition as the editor's WARLIKE ONE project: one game, no copy.
   const {createWarlikeOneGame}=await import('./core/warlike-one-game.js');
   return createWarlikeOneGame();
+ },
+ // The showcase scenes, built by the module the editor uses for « Créer → Vitrine » (same origin as there for the 2D run).
+ 'vitrine-2d':async()=>{
+  const {showcasePlatformer2d}=await import('./core/showcase-kits.js'),built=showcasePlatformer2d(1,{x:-360,y:-420});
+  return {mode:'2d',title:'Vitrine 2D · Plateforme',genre:'platformer',entities:built.entities,camera:{x:0,y:0,zoom:1},nextId:built.nextId};
+ },
+ 'vitrine-3d':async()=>{
+  const {showcaseValley3d}=await import('./core/showcase-kits.js'),built=showcaseValley3d(1,{x:0,y:0});
+  return {mode:'3d',title:'Vitrine 3D · Vallée',genre:'sandbox',entities:built.entities,camera:{x:0,y:0,zoom:1},nextId:built.nextId};
  }
 });
 export function gameDefinitionFor({mode,title,genre,entities,camera},id){
@@ -65,5 +77,7 @@ async function main(){
  if(notice)notice.hidden=true;
  globalThis.__WARLIKE_PLAYER__={game:id,live,entities:data.project.scenes.find(s=>s.id===data.project.startupSceneId)?.entities.length??0};
  try{(window.parent!==window?window.parent:window.opener)?.postMessage({type:'warlike-player:started',game:id,live},'*')}catch{}
+ // In-game benchmark, only when the address asks for it.
+ if(params.get('bench')==='1'){const {runBench}=await import('../play-bench.js');runBench({game:id,mode:data.mode})}
 }
 if(globalThis.document&&document.getElementById('viewport'))main().catch(error=>{console.error('[WarLike player]',error);say('Le jeu n’a pas pu démarrer.',error.message)});

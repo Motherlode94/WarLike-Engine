@@ -26,6 +26,7 @@
     "test:genres:browser": "node scripts/test-genre-kits-browser.mjs",
     "test:diagnostic:browser": "node scripts/test-diagnostic-browser.mjs",
     "test:layers:browser": "node scripts/test-post-layers-browser.mjs",
+    "test:bench:browser": "node scripts/test-play-bench-browser.mjs",
     "test:parity:browser": "node scripts/test-unity-parity-browser.mjs",
     "bench:physics": "node scripts/physics-stress-report.mjs"
   },

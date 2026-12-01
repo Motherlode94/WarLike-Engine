@@ -51,3 +51,13 @@ objets, pas le constructeur.
   `docs/scene-atmosphere.md`).
 - Pas d'ennemis ni de combat dans ces deux scènes : elles montrent le rendu, la physique et le
   contrôle. Les arbres de la vitrine 3D n'ont pas de collision.
+
+## Jouables depuis le site
+
+Les deux vitrines sont aussi des jeux hébergés par le lecteur du site, construits par le même
+module que « Créer → Vitrine » (`js/core/showcase-kits.js`), donc sans copie qui puisse diverger :
+
+- `play.html?game=vitrine-2d` — Vitrine 2D · Plateforme ;
+- `play.html?game=vitrine-3d` — Vitrine 3D · Vallée.
+
+Ajouter `&bench=1` lance le banc d'essai en jeu réel (docs/browser-diagnostic.md).

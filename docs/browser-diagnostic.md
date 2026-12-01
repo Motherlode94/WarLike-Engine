@@ -140,4 +140,49 @@ Lecture, sans l'embellir.
 
 Suite : la page mesure maintenant le coût de **chaque opération du canvas** en cadence réelle
 (partie « Opérations »), ainsi que trois façons de laisser le ciel, le brouillard et le bloom à la
-page. Le ciel et le bloom ne seront réécrits qu'avec ces chiffres pris dans Firefox.
+page.
+
+### Opérations, une par une (Firefox 149 et Edge 158, même machine)
+
+Dans les deux navigateurs, **chaque opération prise seule tient 60 images par seconde avec moins
+de 0,5 ms de script par image** : aplats dans les cinq modes de fondu (`destination-over` et
+`multiply` compris), dégradés linéaire et radial, images tirées d'un canvas hors page ou d'une
+ImageBitmap, copies depuis le canvas, mise de côté puis retour, filtre du canvas sur une copie,
+transferts vers et depuis WebGL, ciel et brouillard du moteur cas par cas (0,2 à 0,3 ms), dégradés
+CSS, bloom par filtre SVG, bloom en calque.
+
+Et pourtant, dans le même rapport Firefox, la scène d'essai « Cadence » reste lente : 26 images
+par seconde par le canvas, 31 par les calques, 60 par les calques sans bloom mais avec 12 ms de
+script. Edge y tient 60 partout avec moins d'une milliseconde.
+
+Lecture. Aucune opération n'est lente en elle-même dans Firefox : la lenteur n'apparaît que sur la
+scène d'essai, quatre rectangles avec toute l'atmosphère par-dessus. La cause n'est pas établie.
+Hypothèse non vérifiée : Firefox traite différemment un canvas dont les opérations inhabituelles
+sont la majorité, ce qui est le cas de cette scène et non d'un jeu (une centaine de sprites pour une
+dizaine d'opérations d'atmosphère). Conséquence certaine : **cette scène d'essai ne dit pas la
+cadence d'un jeu dans Firefox, et elle a servi à tort de mesure depuis le début.** Le chemin des
+calques a été construit sur elle ; il reste correct (même image) et le moteur ne le garde que s'il
+est plus rapide en jeu.
+
+## Banc d'essai en jeu réel
+
+`play.html?game=vitrine-2d&bench=1` (et `vitrine-3d`) : le lecteur du site charge la vitrine —
+construite par le module que l'éditeur utilise pour « Créer → Vitrine » —, lance le jeu comme un
+joueur (bouton « Jouer »), le laisse tourner et compte la cadence réellement atteinte : images par
+seconde, temps entre deux images (le plus fréquent, 95 %, le pire), temps de script de la passe de
+rendu (profileur du moteur, F7). En 2D, cinq mesures : la scène sans son atmosphère (Sky, Weather
+et Volume coupés puis rétablis), le moteur laissé à lui-même avec le chemin qu'il garde, puis
+chacun des trois chemins forcé. Un rapport à copier s'affiche à la fin. Rien n'est relu dans le
+canvas, rien n'est enregistré ; le module n'est chargé que si l'adresse le demande et ne part pas
+dans les jeux exportés.
+
+Sans `&bench=1`, la même adresse est simplement la vitrine jouable.
+
+`npm run test:bench:browser` (Chrome, rendu logiciel) : la vitrine 2D hébergée démarre par son
+menu et tourne (125 objets, heure du Sky) ; le banc d'essai fait ses cinq mesures, affiche son
+rapport, rend au moteur son propre choix et rétablit l'atmosphère ; idem pour la vitrine 3D. Sur
+cette machine sans carte graphique : 58 images par seconde sans atmosphère, 19 à 23 avec (chemin
+canvas gardé).
+
+**Non mesuré : ce banc d'essai dans Firefox et dans Edge.** C'est lui qui dira si Firefox a un
+problème en jeu, et lequel.

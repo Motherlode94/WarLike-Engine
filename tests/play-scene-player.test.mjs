@@ -53,3 +53,32 @@ test('play.html is a player shell: build flag, runtime DOM, no editor entry poin
  assert.match(read('_headers'),/\/play\.html\n\s+Content-Security-Policy: frame-ancestors 'self' https:\/\/warlike-one\.pages\.dev/);
  assert.match(read('js/editor.js'),/type:'warlike-one:scene',scene,game:definition/);
 });
+
+test('the showcases of the editor are playable from the player page, built by the same module',async()=>{
+ const {showcasePlatformer2d,showcaseValley3d}=await import('../js/core/showcase-kits.js');
+ const flat=await playableGames['vitrine-2d'](),deep=await playableGames['vitrine-3d']();
+ assert.deepEqual(flat.entities,showcasePlatformer2d(1,{x:-360,y:-420}).entities,'the 2D showcase of « Créer → Vitrine 2D », unchanged');assert.equal(flat.mode,'2d');
+ assert.deepEqual(deep.entities,showcaseValley3d(1,{x:0,y:0}).entities,'the 3D showcase, unchanged');assert.equal(deep.mode,'3d');
+ for(const [id,game] of [['vitrine-2d',flat],['vitrine-3d',deep]]){
+  const data=gameDefinitionFor(game,id);assert.ok(validGameData(data),id);assert.equal(data.mode,game.mode);assert.deepEqual(data.issues.filter(i=>i.severity==='error'),[],id+': nothing that stops the game');
+  const scene=data.project.scenes.find(s=>s.id===data.project.startupSceneId);assert.equal(scene.entities.length,game.entities.length);
+  assert.ok(scene.entities.some(o=>o.sky)&&scene.entities.some(o=>o.weather)&&scene.entities.some(o=>o.volume),id+': Sky, Weather and Volume travel with the game');
+ }
+ assert.equal(gameDefinitionFor(flat,'vitrine-2d').project.title,'Vitrine 2D · Plateforme');
+});
+
+test('the in-game benchmark: asked for by the address only, harmless, and not shipped with exported games',async()=>{
+ const page=read('js/play-scene.js'),bench=read('play-bench.js');
+ assert.match(page,/if\(params\.get\('bench'\)==='1'\)\{const \{runBench\}=await import\('\.\.\/play-bench\.js'\);runBench\(\{game:id,mode:data\.mode\}\)\}/,'loaded only on request');
+ for(const word of ['localStorage','sessionStorage','indexedDB','fetch(','getImageData','readPixels','toDataURL'])assert.ok(!bench.includes(word),'the benchmark does not touch '+word);
+ assert.doesNotMatch(bench,/https?:\/\//,'no outside address');
+ for(const list of ['js/core/player-modules.js','runtime-files.json'])assert.ok(!read(list).includes('play-bench.js'),'a tool of the site: not in '+list);
+ // What a list of times between two images says.
+ const {paceOf,paceText}=await import('../play-bench.js');
+ assert.deepEqual(paceOf([]),{fps:0,median:0,p95:0,worst:0,images:0});assert.equal(paceText(paceOf([])),'aucune image comptée');
+ const steady=paceOf(Array(60).fill(1000/60));assert.equal(Math.round(steady.fps),60);assert.ok(Math.abs(steady.median-16.7)<.05&&Math.abs(steady.p95-16.7)<.05);
+ const halved=paceOf(Array(30).fill(1000/30));assert.equal(Math.round(halved.fps),30);
+ const stutter=paceOf([...Array(54).fill(16.7),50,50,50,50,50,100]);assert.ok(stutter.median<17&&stutter.p95>=50&&stutter.worst===100,'a stutter shows in the 95 % and in the worst, not in the median');
+ assert.match(paceText(steady),/^60 images par seconde · entre deux images : 16\.7 ms le plus souvent, 95 % sous 16\.7 ms, au pire 16\.7 ms$/);
+ assert.match(read('package.json'),/"test:bench:browser": "node scripts\/test-play-bench-browser\.mjs"/);
+});

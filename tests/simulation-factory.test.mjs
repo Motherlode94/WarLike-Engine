@@ -89,4 +89,6 @@ test('starter kit and wiring',async()=>{
  const seq=read('js/core/logic-sequences.js');assert.match(seq,/updateSimulationFactory\(dt,ctx,\{globals:rt\.globals,emitSignal:emitSequenceSignal,setPhase:setGamePhase\}\)/);assert.match(seq,/resetRtsEconomy\(\);resetFpsExtension\(\);[^\n]*resetSimulationFactory\(\);/);
  assert.ok(read('js/core/player-modules.js').includes('"js/core/simulation-factory.js"'),'shipped with exported games');
  assert.match(read('js/runtime/ui/genre-kit-hud.js'),/button\[data-sim\]/);
+ // A managed scene has no character: the 2D game leaves the character's status box out, as it does for an RTS.
+ assert.match(read('js/core/gameplay.js'),/const commandOnly=!playerEntity\(\)&&state\.entities\.some\(o=>o\.rtsHeadquarters\|\|o\.rtsProduction\|\|o\.rtsHarvester\|\|o\.rtsMinimap\|\|o\.simStock\|\|o\.simMachine\|\|o\.simMarket\);/);assert.match(read('js/editor.js'),/'Simulation • Le panneau à droite arrête, répare et améliore les machines/);
 });

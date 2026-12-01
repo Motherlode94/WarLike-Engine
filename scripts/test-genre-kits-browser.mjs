@@ -2,11 +2,12 @@
 // project: action-platformer (2D), battle royale (3D), simulation (2D and 3D).
 // The situations are set up by placing the player (never by waiting for luck), the outcome is
 // produced by the game itself; keys are real key presses.
-// Usage: node scripts/test-genre-kits-browser.mjs [platformer] [royale] [simulation]
+// Usage: node scripts/test-genre-kits-browser.mjs [platformer] [royale] [royale-armed] [simulation] [simulation-full] [export]
 //        (WARLIKE_CHROMIUM=/path/to/chrome ; WARLIKE_SHOTS=/folder keeps the screenshots).
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
-import {readFile,stat} from 'node:fs/promises';
+import {readFile,writeFile,stat,mkdtemp,mkdir} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {chromium} from 'playwright';
 // page.waitForFunction does not await an async predicate: poll with evaluate instead.
@@ -99,6 +100,44 @@ try{
   await stop(page,tuned,'royale');checks.push('Stop restores the scene');
   report.royale=checks;console.log('battle royale ·',checks.length,'checks');await context.close();void authored;
  }
+ // A match of three, fought for real: the two computer fighters meet and hurt each other with no shot
+ // from the player, then the player wins weapon in hand (camera aimed at the nearest one, key F held).
+ if(part('royale-armed')){
+  const {context,page,made}=await open('3d','royale-kit'),checks=[];assert.ok(made>50);
+  // Two fighters only, first 62 m apart at the north of the field and 57 m from the player: nobody sees anybody.
+  // The zone waits ten minutes. The player's health is raised: at a few images per second, reflexes are not what is tested.
+  await page.evaluate(async()=>{const {state}=await import('/js/core/state.js');const z=state.entities.find(o=>o.battleRoyaleZone),me=state.entities.find(o=>o.playable3d),bots=state.entities.filter(o=>o.battleRoyaleCombatant);
+   Object.assign(z.battleRoyaleZone,{waitTime:600});Object.assign(me.stats,{health:5000,maxHealth:5000});
+   const keep=[bots.find(o=>/^Combattant/.test(o.name)),bots.find(o=>/^Tireur/.test(o.name))];for(const o of bots)if(!keep.includes(o))state.entities.splice(state.entities.indexOf(o),1);
+   keep.forEach((o,i)=>{o.x=z.x+(i?2000:-2000);o.y=z.y-1500})});
+  const tuned=await page.evaluate(async()=>JSON.stringify((await import('/js/core/state.js')).state.entities));
+  await play(page);
+  const read=()=>page.evaluate(async()=>{const {state}=await import('/js/core/state.js'),{healthOf}=await import('/js/core/ai-perception.js'),{sequenceRuntime}=await import('/js/core/logic-sequences.js'),{gameSession}=await import('/js/core/game-session.js');const me=state.entities.find(o=>o.playable3d),bots=state.entities.filter(o=>o.battleRoyaleCombatant);
+   return {bots:bots.map(o=>({name:o.name,health:Math.round(healthOf(o)),max:o.stats.maxHealth,gone:!!o._sequenceDestroyed})),ammo:sequenceRuntime.globals.fps_ammo,reserve:sequenceRuntime.globals.fps_reserve,alive:sequenceRuntime.globals.royale_alive,rank:sequenceRuntime.globals.royale_rank,phase:gameSession.phase,me:Math.round(healthOf(me))}});
+  const first=await read();assert.equal(first.alive,3);assert.ok(first.bots.every(o=>o.health===o.max),'everyone starts unhurt: '+JSON.stringify(first));
+  // 1. Apart, nothing happens; brought within 7 m of each other, they fight.
+  await page.waitForTimeout(4000);const apart=await read();assert.ok(apart.bots.every(o=>o.health===o.max),'far from each other, nobody is hurt: '+JSON.stringify(apart));
+  await page.evaluate(async()=>{const {state}=await import('/js/core/state.js');const [a,b]=state.entities.filter(o=>o.battleRoyaleCombatant);b.x=a.x+440;b.y=a.y});
+  await until(page,async()=>{const {state}=await import('/js/core/state.js'),{healthOf}=await import('/js/core/ai-perception.js');return state.entities.filter(o=>o.battleRoyaleCombatant).some(o=>healthOf(o)<o.stats.maxHealth)},null,{timeout:120000});
+  const fought=await read();assert.deepEqual([fought.ammo,fought.reserve],[first.ammo,first.reserve],'not one shot from the player');assert.equal(fought.me,first.me,'and nobody touched the player');
+  await shot(page,'royale-fighters');checks.push('apart, two computer fighters stay unhurt; within 7 m they hurt each other, with no shot from the player: '+fought.bots.map(o=>o.name+' '+o.health+'/'+o.max).join(', '));
+  // 2. The player comes within 14 m and shoots the nearest one until it falls, then the next.
+  await page.evaluate(async()=>{const {state}=await import('/js/core/state.js');const z=state.entities.find(o=>o.battleRoyaleZone),me=state.entities.find(o=>o.playable3d);me.x=z.x;me.y=z.y-600});
+  const aim=()=>page.evaluate(async()=>{
+   const {state}=await import('/js/core/state.js'),{view3d}=await import('/js/core/viewport-3d.js'),{healthOf}=await import('/js/core/ai-perception.js');const player=state.entities.find(o=>o.playable3d);
+   const eye=[(player.x+player.w/2)/64,(player.elevation3d||0)+player.h/64*.9,(player.y+(player.depth3d||player.h)/2)/64];
+   const foes=state.entities.filter(o=>o.battleRoyaleCombatant&&healthOf(o)>0&&!o._sequenceDestroyed).map(o=>[(o.x+o.w/2)/64,(o.elevation3d||0)+o.h/64*.6,(o.y+(o.depth3d||o.h)/2)/64]);
+   if(!foes.length)return false;const near=foes.sort((a,b)=>Math.hypot(a[0]-eye[0],a[2]-eye[2])-Math.hypot(b[0]-eye[0],b[2]-eye[2]))[0];
+   const d=[near[0]-eye[0],near[1]-eye[1],near[2]-eye[2]],length=Math.hypot(...d);view3d.yaw=Math.atan2(-d[0],-d[2]);view3d.pitch=-Math.asin(d[1]/length);return true;
+  });
+  await page.locator('#canvas3d').click({position:{x:400,y:300}});await page.keyboard.down('f');let last;
+  try{for(const started=Date.now();;){await aim();last=await read();if(last.phase==='won')break;if(Date.now()-started>240000)assert.fail('the armed match was not won. Last state: '+JSON.stringify(last));await page.waitForTimeout(120)}}
+  finally{await page.keyboard.up('f')}
+  assert.equal(last.rank,1);assert.equal(last.alive,1);assert.ok(last.ammo<first.ammo||last.reserve<first.reserve,'rounds were fired: '+JSON.stringify([first.ammo,first.reserve,last.ammo,last.reserve]));assert.ok(last.me>0);
+  await shot(page,'royale-armed-victory');checks.push('the player wins weapon in hand: last one standing, rank 1, rounds fired');
+  await stop(page,tuned,'royale-armed');
+  report.royaleArmed=checks;console.log('battle royale, armed match ·',checks.length,'checks');await context.close();
+ }
  if(part('simulation')){
   const checks=[];
   for(const mode of ['2d','3d']){
@@ -133,6 +172,63 @@ assert.equal(h.money,60);assert.deepEqual(h.machines.map(m=>m.name),['Mine','Fon
    await context.close();
   }
   report.simulation=checks;console.log('simulation ·',checks.length,'checks');
+ }
+ // A whole game of the simulation kit with nothing provoked: the manager only clicks the buttons of the panel
+ // (repair what breaks, upgrade the mine once) until the goal is reached by the sales.
+ if(part('simulation-full')){
+  const {context,page,made,authored}=await open('2d','sim-kit'),checks=[];assert.ok(made>=8);
+  await play(page);
+  // A managed scene has no character: the character's status box is not drawn (nothing at the top left of the canvas).
+  const corner=await page.evaluate(()=>{const c=document.getElementById('canvas'),d=c.getContext('2d').getImageData(Math.round(40*c.width/c.clientWidth),Math.round(30*c.height/c.clientHeight),1,1).data;return [...d]});
+  assert.ok(corner[3]<150,'no status box of a character in a managed scene (the box is nearly opaque; only the light veil of the 2D view may be there): '+corner);assert.match(await page.locator('#gameHint').textContent(),/^Simulation • /);checks.push('no character status box, and a hint for the manager');
+  const read=()=>page.evaluate(async()=>{const {state}=await import('/js/core/state.js'),sim=await import('/js/core/simulation-factory.js'),{gameSession}=await import('/js/core/game-session.js');return {...sim.simulationHud(state.entities),phase:gameSession.phase}});
+  const log={breakdowns:new Set(),repairs:0,upgrades:0,seconds:0},started=Date.now();let h=await read();
+  while(h.phase!=='won'){
+   if(Date.now()-started>520000)assert.fail('the goal was not reached in time. Last state: '+JSON.stringify({money:h.money,goods:h.goods,machines:h.machines.map(m=>[m.name,m.status,m.wear,m.level])}));
+   for(const m of h.machines){
+    if(m.status==='panne'){log.breakdowns.add(m.name);if(h.money>=m.repairCost){await page.locator('#simPanel [data-machine="'+m.id+'"]').getByRole('button',{name:/^Réparer/}).click();log.repairs++;break}}
+    else if(m.name==='Mine'&&m.level===1&&h.money>=m.upgradeCost+30){await page.locator('#simPanel [data-machine="'+m.id+'"]').getByRole('button',{name:/^Améliorer/}).click();log.upgrades++;break}
+   }
+   await page.waitForTimeout(400);h=await read();
+  }
+  log.seconds=Math.round((Date.now()-started)/1000);await shot(page,'simulation-full-won');
+  assert.ok(h.money>=400&&h.won,'won by reaching 400: '+h.money);assert.ok(log.breakdowns.size>=1&&log.repairs>=1,'at least one machine broke down by itself and was repaired with the button: '+JSON.stringify({...log,breakdowns:[...log.breakdowns]}));assert.equal(log.upgrades,1);
+  checks.push('a whole game with nothing provoked: goal reached in '+log.seconds+' s, breakdowns of '+[...log.breakdowns].join(' and ')+', '+log.repairs+' repair(s), 1 upgrade, all by the buttons');
+  await stop(page,authored,'simulation-full');report.simulationFull=checks;console.log('simulation, whole game ·',checks.length,'checks');await context.close();
+ }
+ // Exported games: each kit is built in the editor, exported as the Web ZIP, unpacked, served alone and played.
+ if(part('export')){
+  const checks=[],serveFolder=async folder=>{const srv=createServer(async(req,res)=>{try{let file=path.resolve(folder,'.'+decodeURIComponent(new URL(req.url,'http://local').pathname));if(!file.startsWith(folder)){res.writeHead(403).end();return}if((await stat(file)).isDirectory())file=path.join(file,'index.html');res.setHeader('Content-Type',mime[path.extname(file)]||'application/octet-stream');res.end(await readFile(file))}catch{res.writeHead(404).end()}});await new Promise(resolve=>srv.listen(0,'127.0.0.1',resolve));return srv};
+  const {exportGamePackage}=await import(root+'/js/core/game-build.js'),{freshGameProject}=await import(root+'/js/core/game-project.js');
+  const fetcher=async url=>{try{const data=await readFile(decodeURIComponent(url.pathname));return {ok:true,json:async()=>JSON.parse(data),text:async()=>data.toString(),arrayBuffer:async()=>data.buffer.slice(data.byteOffset,data.byteOffset+data.length)}}catch{return {ok:false}}};
+  for(const [mode,kind] of [['2d','platformer-kit'],['3d','royale-kit'],['2d','sim-kit'],['3d','sim-kit']]){
+   // The scene of the kit, as the editor makes it (the royale zone is shortened so that it moves during the check).
+   const editor=await open(mode,kind),scene=await editor.page.evaluate(async()=>{const {state}=await import('/js/core/state.js');const z=state.entities.find(o=>o.battleRoyaleZone);if(z)Object.assign(z.battleRoyaleZone,{waitTime:2,shrinkTime:6});return {entities:JSON.parse(JSON.stringify(state.entities)),camera:{...state.camera}}});await editor.context.close();
+   const built=await exportGamePackage({entities:scene.entities,camera:scene.camera,mode,project:{...freshGameProject(),id:'genre-'+kind+'-'+mode,title:kind+' '+mode}},{fetcher});
+   const output=await mkdtemp(path.join(tmpdir(),'genre-export-')),zip=await built.blob.arrayBuffer(),view=new DataView(zip),names=[];let offset=0;
+   while(view.getUint32(offset,true)===0x04034b50){const size=view.getUint32(offset+18,true),length=view.getUint16(offset+26,true),more=view.getUint16(offset+28,true),name=new TextDecoder().decode(new Uint8Array(zip,offset+30,length)),begin=offset+30+length+more;names.push(name);const file=path.join(output,name);await mkdir(path.dirname(file),{recursive:true});await writeFile(file,new Uint8Array(zip,begin,size));offset=begin+size}
+   for(const needed of ['js/core/platformer-action.js','js/core/battle-royale.js','js/core/simulation-factory.js','js/runtime/ui/genre-kit-hud.js'])assert.ok(names.includes(needed),'in the ZIP: '+needed);
+   const srv=await serveFolder(output),origin='http://127.0.0.1:'+srv.address().port,context=await browser.newContext({viewport:{width:1400,height:900}}),page=await context.newPage(),external=[],what=kind+' '+mode;
+   page.on('pageerror',error=>errors.push('export '+what+': '+error.message));page.on('dialog',dialog=>dialog.accept());page.setDefaultTimeout(60000);
+   await context.route('**/*',route=>{const url=new URL(route.request().url());if(url.origin===origin||['blob:','data:'].includes(url.protocol))return route.continue();external.push(url.href);return route.abort()});
+   await page.goto(origin,{waitUntil:'domcontentloaded'});await page.getByRole('button',{name:'Jouer',exact:true}).click();
+   await until(page,async()=>(await import('/js/core/game-session.js')).gameSession.phase==='playing');await page.waitForTimeout(1200);
+   if(kind==='platformer-kit'){
+    assert.deepEqual(await strip(page),{Vies:'♥♥♥',Santé:'100 / 100',Score:'0',Ennemis:'6'},what+': status strip');
+    const drop=await page.evaluate(async()=>{const {state}=await import('/js/core/state.js');const h=state.entities.find(o=>o.platformerLives),foe=state.entities.find(o=>o.name==='Slime des toits');h.x=foe.x+foe.w/2-h.w/2;h.y=foe.y-h.h-46;h.rigidbody2d.vx=0;h.rigidbody2d.vy=120;return foe.id});
+    await until(page,async id=>{const {state}=await import('/js/core/state.js');return !state.entities.some(o=>o.id===id&&!o._sequenceDestroyed)},drop,{timeout:10000});assert.equal((await globals(page)).platformer_score,100);checks.push('platformer 2D export: status strip, a stomp scores 100');
+   }else if(kind==='royale-kit'){
+    const g=await globals(page);assert.equal(g.royale_total,8,what+': '+JSON.stringify(g));assert.ok('En vie' in (await strip(page)));
+    await until(page,async()=>(await import('/js/core/logic-sequences.js')).sequenceRuntime.globals.royale_radius<43,null,{timeout:40000});checks.push('battle royale 3D export: 8 fighters, status strip, the zone closes in');
+   }else{
+    assert.equal((await strip(page)).Argent,'60',what);assert.equal(await page.locator('#simPanel [data-machine]').count(),3);
+    await until(page,async()=>(await import('/js/core/logic-sequences.js')).sequenceRuntime.globals.sim_money>=100,null,{timeout:120000});
+    await page.locator('#simPanel [data-machine]').first().getByRole('button',{name:'Arrêter'}).click();await until(page,()=>document.querySelector('#simPanel [data-machine]').dataset.status==='arrêt');checks.push('simulation '+mode.toUpperCase()+' export: the chain sells its first tool, the panel stops a machine');
+   }
+   if(process.env.WARLIKE_SHOTS)await page.screenshot({path:path.join(process.env.WARLIKE_SHOTS,'genre-export-'+kind+'-'+mode+'.png')});
+   assert.deepEqual(external,[],what+': the exported game asks nothing outside');await context.close();srv.close();
+  }
+  report.exported=checks;console.log('exported kits ·',checks.length,'checks');
  }
  assert.deepEqual(errors,[],'no error in the page');
  console.log(JSON.stringify({result:'PASS',report}));

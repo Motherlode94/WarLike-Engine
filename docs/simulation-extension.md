@@ -39,13 +39,17 @@ comptoir.
   produit et vend seule, Arrêter / Mettre en marche avec les vrais boutons, amélioration payée 40,
   panne affichée puis réparée au bouton, objectif atteint par une vente, Stop qui rend la scène
   (couleurs comprises).
+- `-- simulation-full` : une partie entière sans rien provoquer, aux seuls boutons du panneau —
+  la mine tombe en panne d'elle-même, elle est réparée, améliorée une fois, et l'objectif de 400
+  est atteint par les ventes (109 s lors du dernier passage).
+- `-- export` : le kit exporté en jeu Web, en 2D et en 3D, rejoué seul — première vente, machine
+  arrêtée depuis le panneau, aucune requête extérieure.
 
 ## Non vérifié, limites
 
-- Dans le test, la panne et l'approche de l'objectif sont provoquées (usure mise à 100 %, caisse
-  remplie à une vente de l'objectif) pour ne pas attendre plusieurs minutes.
-- En 2D, le cadre d'état générique du moteur (santé, kills, « équiper une arme ») reste affiché :
-  il n'a pas de sens dans un jeu de gestion et n'est pas retiré par ce lot.
+- Scène de gestion sans personnage : en 2D, le cadre d'état du personnage (santé, kills, arme)
+  n'est plus dessiné, comme pour un RTS, et l'aide en bas de la vue parle du panneau. Dès qu'un
+  personnage jouable est dans la scène, le cadre revient.
 - Une entrée et une sortie par machine ; pas d'énergie, de salaires ni de transport entre machines
   (les tapis roulants du kit sont un décor) ; le stock n'est pas dans les sauvegardes de progression.
-- Edge, Firefox, Safari réels ; jeu exporté avec ce kit non rejoué.
+- Edge, Firefox, Safari réels et une vraie carte graphique : non testés.

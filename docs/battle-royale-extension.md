@@ -35,15 +35,21 @@ Bande d'état en jeu : en vie, rayon et phase, compte à rebours, alerte hors zo
 - `npm run test:genres:browser -- royale` (Chrome, rendu logiciel) : kit créé par la commande du
   menu, match lancé à 8, zone qui se referme, balises sur le bord, combattants pris dehors qui
   reviennent en perdant de la santé, joueur hors zone blessé et averti, dernier debout, Stop.
+- `-- royale-armed` : un match à trois joué pour de bon. Éloignés de 62 m, les deux adversaires
+  restent intacts ; rapprochés à 7 m, ils se blessent entre eux sans un seul tir du joueur. Puis
+  le joueur gagne arme en main : caméra pointée sur le plus proche, touche F tenue, jusqu'au
+  dernier debout (rang 1, munitions consommées).
+- `-- export` : le kit exporté en jeu Web et rejoué seul — 8 combattants, bande d'état, zone qui
+  se referme, aucune requête extérieure.
 
 ## Non vérifié, limites
 
-- Dans le test, le joueur ne joue pas : il est placé au centre et rendu increvable pour que le
-  match aille au bout, et la victoire est obtenue en retirant la santé des autres. Un match gagné
-  à la main, arme en main, n'a pas été rejoué par le test.
-- Les combats entre adversaires reposent sur l'IA existante (équipes différentes = ennemis) : leur
-  déroulement n'est pas mesuré.
+- Dans le match armé, la santé du joueur est relevée (5000) et la caméra est pointée par le test :
+  à quelques images par seconde sur le rendu logiciel, ce ne sont pas les réflexes qui sont
+  vérifiés. Le match complet à huit avec zone n'est pas joué arme en main de bout en bout.
+- Les combats entre adversaires reposent sur l'IA existante (équipes différentes = ennemis) ; ce
+  qui est mesuré : ils se blessent quand ils se voient, pas la qualité de leur tactique.
 - La zone est montrée par des balises, pas par un mur translucide ; pas de minicarte du cercle.
 - Un combattant plus lent que la zone meurt dehors : régler la durée des rétrécissements.
 - Pas de saut en parachute, pas d'inventaire au sol au-delà des ramassages FPS.
-- Edge, Firefox, Safari réels ; jeu exporté avec ce kit non rejoué.
+- Edge, Firefox, Safari réels et une vraie carte graphique : non testés.

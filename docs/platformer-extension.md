@@ -37,7 +37,8 @@ ne volent pas vers le joueur, ils suivent leur plateforme.
 
 ## Non vérifié, limites
 
-- Edge, Firefox, Safari réels ; jeu exporté avec ce kit non rejoué.
+- Edge, Firefox, Safari réels et une vraie carte graphique : non testés. (Le kit exporté en jeu Web
+  a été rejoué : bande d'état, saut sur la tête qui marque 100.)
 - En plein jeu 2D, un clic dans la vue fait marcher le héros vers ce point (comportement existant
   du moteur) : à savoir quand on teste à la souris.
 - Certains toits du parcours sont des marches basses : un slime passe dessous, pas le héros.

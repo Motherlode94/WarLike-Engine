@@ -1,14 +1,22 @@
 // In-game benchmark of the player page: play.html?game=vitrine-2d&bench=1 (or vitrine-3d).
-// The diagnostic page (diagnostic.html) measures the parts of the engine on small test scenes; a
-// test scene is not a game, and a browser does not treat the two alike. This one starts the real
-// game — same runtime, same renderer, same scene as « Tester » in the editor — lets it run, and
-// counts the pace it really reaches: images per second, time between two images, script time of
-// the render pass (from the profiler of the engine, F7).
-//   2D : the scene without its atmosphere (Sky, Weather and Volume switched off, then on again),
-//        the engine left to itself (it compares its post-processing paths, then keeps one), then
-//        each of the three paths forced: canvas, layers of the page, WebGL pass copied back.
-//   3D : the scene as it is.
-// Nothing is read back from the canvas and nothing is stored. The hero is left standing.
+// The diagnostic page (diagnostic.html) measures the parts of the engine on small test scenes; this
+// one starts the real game — same runtime, same renderer, same scene as « Tester » in the editor —
+// lets it run, and counts the pace it really reaches: images per second, time between two images,
+// script time of the render pass (from the profiler of the engine, F7).
+// 2D. A browser may stop using the graphics card for a canvas once it has met some operations, and
+// then everything drawn on that canvas is slower, the plain sprites too. So the game is started
+// with its Sky, Weather and Volume switched off — its canvas has never seen them — and:
+//   · the scene alone is measured on that untouched canvas;
+//   · each part of the atmosphere is switched on alone (sky, cloud veil, fog, vignette, grade,
+//     bloom), measured, switched off, and the scene alone is measured again: the part after which
+//     the scene alone has become slower is the one that made the browser change its mind;
+//   · the whole atmosphere is measured, the engine left to itself (it compares its
+//     post-processing paths and keeps one), then with the layers of the page, then on the canvas
+//     path with one part taken away at a time: what must go for the pace to come back;
+//   · the scene alone is measured a last time.
+// 3D: the scene as it is.
+// Nothing is read back from the canvas and nothing is stored. The hero is left standing. The scene
+// has its own settings back at the end.
 // A tool of the site, at its root like diagnostic.js, loaded only when the address asks for it: not
 // shipped with exported games.
 import {state} from './js/core/state.js';
@@ -26,17 +34,57 @@ export function paceOf(gaps){
  return {fps:round(real.length*1000/total),median:round(quantile(real,.5)),p95:round(quantile(real,.95)),worst:round(Math.max(...real)),images:real.length};
 }
 export const paceText=p=>p.images?Math.round(p.fps)+' images par seconde · entre deux images : '+p.median+' ms le plus souvent, 95 % sous '+p.p95+' ms, au pire '+p.worst+' ms':'aucune image comptée';
+const brief=r=>r.images?Math.round(r.fps)+' images/s'+(r.script!=null?' · script du rendu '+r.script+' ms':''):'aucune image comptée';
 const PATHS={canvas:'canvas',layers:'calques de la page',gpu:'carte graphique puis recopie'};
+const KEYS=['sky','weather','volume'];
+
+// Before the game starts: the atmosphere of a 2D game is switched off in the scene the player is about to load, so
+// that its canvas never draws it until the benchmark asks. Returns what was there, to put it back. Pure.
+export function prepareBench(data){
+ const kept=[];if(data?.mode!=='2d')return {kept};
+ for(const scene of data.project?.scenes||[])for(const o of scene.entities||[])for(const key of KEYS)if(o&&o[key]&&typeof o[key]==='object'){kept.push({id:o.id,key,original:structuredClone(o[key])});o[key].enabled=false}
+ return {kept};
+}
+// The parts of the atmosphere that can be switched on alone: what each one sets on the components of the scene.
+const OFF={bloom:false,colorAdjustments:false,whiteBalance:false,vignette:false,chromaticAberration:false,filmGrain:false,fog:false};
+export const BENCH_PARTS=Object.freeze([
+ {key:'sky',name:'Ciel seul',set:{sky:{}}},
+ {key:'clouds',name:'Voile des nuages seul',set:{weather:{type:'cloudy',intensity:.6,auto:false,transition:.1}}},
+ {key:'fog',name:'Brouillard seul',set:{volume:{...OFF,fog:true}}},
+ {key:'vignette',name:'Vignette seule (chemin canvas)',set:{volume:{...OFF,vignette:true}}},
+ {key:'grade',name:'Étalonnage seul (chemin canvas)',set:{volume:{...OFF,colorAdjustments:true}}},
+ {key:'bloom',name:'Bloom seul (chemin canvas)',set:{volume:{...OFF,bloom:true}}}
+]);
+// What each part is when it is the only one taken away from the whole atmosphere.
+export const BENCH_DROPS=Object.freeze([
+ {key:'sky',name:'sans le ciel',drop:{sky:{enabled:false}}},
+ {key:'fog',name:'sans le brouillard',drop:{volume:{fog:false}}},
+ {key:'bloom',name:'sans le bloom',drop:{volume:{bloom:false}}},
+ {key:'grade',name:'sans l’étalonnage',drop:{volume:{colorAdjustments:false}}},
+ {key:'vignette',name:'sans la vignette',drop:{volume:{vignette:false}}}
+]);
+// Applies a setting: null switches everything off, 'all' gives the scene its own settings back, a part switches
+// its components on with its values and the others off, a drop keeps everything but what it takes away.
+export function setAir(entities,kept,part){
+ for(const {id,key,original} of kept){
+  const component=entities.find(o=>o?.id===id)?.[key];if(!component)continue;
+  for(const name of Object.keys(component))if(!(name in original))delete component[name];
+  Object.assign(component,structuredClone(original));
+  if(part==='all')continue;
+  if(part?.drop){if(part.drop[key])Object.assign(component,part.drop[key]);continue}
+  if(part&&part.set[key])Object.assign(component,part.set[key],{enabled:original.enabled!==false});else component.enabled=false;
+ }
+}
 
 // Times between two images for a number of seconds, and what the profiler of the engine saw meanwhile.
 const watch=seconds=>new Promise(resolve=>{
  const gaps=[];let first=0,last=0;startProfiler();
- const tick=now=>{if(!first)first=now;else gaps.push(now-last);last=now;if(now-first<seconds*1000)requestAnimationFrame(tick);else{const report=runtimeProfiler.report(),render=report.stages?.render2d||report.stages?.render3d;resolve({...paceOf(gaps),script:render?.calls?round(render.inclusiveMs/render.calls):null,cpu:Number.isFinite(report.cpuMeasuredMs?.p50)?round(report.cpuMeasuredMs.p50):null})}};
+ const tick=now=>{if(!first)first=now;else gaps.push(now-last);last=now;if(now-first<seconds*1000)requestAnimationFrame(tick);else{const report=runtimeProfiler.report(),render=report.stages?.render2d||report.stages?.render3d;resolve({...paceOf(gaps),script:render?.calls?round(render.inclusiveMs/render.calls):null})}};
  requestAnimationFrame(tick)});
 const visible=()=>document.visibilityState==='visible'?Promise.resolve():new Promise(resolve=>{const wake=()=>{if(document.visibilityState==='visible'){document.removeEventListener('visibilitychange',wake);resolve()}};document.addEventListener('visibilitychange',wake)});
 
-export async function runBench({game='',mode='2d'}={}){
- const lines=[],results={},chip=document.createElement('div');
+export async function runBench({game='',mode='2d',handle={kept:[]}}={}){
+ const lines=[],results={},chip=document.createElement('div'),kept=handle?.kept||[];
  chip.id='warlikeBench';chip.setAttribute('role','status');chip.style.cssText='position:fixed;left:12px;bottom:12px;z-index:90;max-width:min(92vw,560px);padding:8px 12px;border-radius:8px;background:#0b1017ee;color:#e6eef8;font:13px/1.4 system-ui,sans-serif;pointer-events:none';
  const say=text=>{chip.textContent='Banc d’essai · '+text+' · garde cet onglet affiché.'};document.body.append(chip);
  let hidden=false;const seen=()=>{if(document.visibilityState!=='visible')hidden=true};
@@ -50,40 +98,53 @@ export async function runBench({game='',mode='2d'}={}){
   await wait(1500);
   const canvas=document.getElementById(mode==='3d'?'canvas3d':'canvas'),dpr=Math.min(2,globalThis.devicePixelRatio||1);
   line('Jeu',game+' · '+mode.toUpperCase()+' · '+state.entities.length+' objets · canvas de '+canvas.width+' × '+canvas.height+' (densité '+round(dpr,100)+') · héros immobile');
-  const measured=(name,key,r,extra='')=>{results[key]=r;line(name,paceText(r)+(r.script!=null?' · script du rendu '+r.script+' ms par image':'')+extra)};
   if(mode==='2d'){
-   const air=state.entities.filter(o=>o&&(o.sky||o.weather||o.volume)).flatMap(o=>[o.sky,o.weather,o.volume].filter(Boolean)),was=air.map(c=>c.enabled);
-   line('Atmosphère de la scène',air.length?state.entities.filter(o=>o?.sky).length+' Sky · '+state.entities.filter(o=>o?.weather).length+' Weather · '+state.entities.filter(o=>o?.volume).length+' Volume':'aucune');
-   // The scene alone: the reference.
-   say('mesure 1 sur 5, la scène sans son atmosphère');usePost2dPath('canvas');for(const c of air)c.enabled=false;await wait(700);
-   try{measured('Sans atmosphère (Sky, Weather, Volume coupés)','plain',await watch(4))}finally{air.forEach((c,i)=>{c.enabled=was[i]})}
-   // The engine left to itself, as for a player.
-   say('mesure 2 sur 5, le moteur laissé à lui-même');resetPost2dTrial();usePost2dPath('auto');
-   for(let i=0;i<120&&post2dPath()==='';i++)await wait(100);
-   const kept=post2dPath();measured('Moteur laissé à lui-même','auto',await watch(5),' · chemin gardé : '+(PATHS[kept]||'aucune comparaison (rien à post-traiter, ou comparaison inachevée)'));results.auto.kept=kept;
-   let step=2;
-   for(const path of ['canvas','layers','gpu']){
-    step++;say('mesure '+step+' sur 5, chemin « '+PATHS[path]+' »');usePost2dPath(path);await wait(1000);
-    const shown=postLayersShown2d(canvas);
-    measured('Chemin '+PATHS[path]+(path==='layers'?(shown?' (calques affichés)':' (calques non affichés : cette image garde un autre chemin)'):''),path,await watch(4));results[path].layersShown=shown;
+   const count=key=>kept.filter(k=>k.key===key).length;
+   line('Atmosphère de la scène',kept.length?count('sky')+' Sky · '+count('weather')+' Weather · '+count('volume')+' Volume, coupés avant la première image':'aucune');
+   const total=BENCH_PARTS.length+BENCH_DROPS.length+5;let step=0;
+   const alone=async(key,seconds=1.2)=>{setAir(state.entities,kept,null);usePost2dPath('canvas');await wait(400);return results[key]=await watch(seconds)};
+   // The scene alone, on a canvas that has never drawn the atmosphere.
+   say('mesure '+(++step)+' sur '+total+', la scène seule');const first=await alone('first',1.6);
+   line('Scène seule, canvas où l’atmosphère n’a jamais été dessinée',brief(first));
+   // Each part alone, then the scene alone again.
+   for(const part of BENCH_PARTS){
+    say('mesure '+(++step)+' sur '+total+', '+part.name.toLowerCase());setAir(state.entities,kept,part);usePost2dPath('canvas');await wait(600);
+    const withPart=results[part.key]=await watch(1.6),after=await alone(part.key+'After');
+    line(part.name,brief(withPart)+' → puis scène seule : '+brief(after));
    }
-   usePost2dPath('auto');
+   // The whole atmosphere of the scene: the engine left to itself, then the layers of the page.
+   say('mesure '+(++step)+' sur '+total+', toute l’atmosphère, le moteur laissé à lui-même');setAir(state.entities,kept,'all');resetPost2dTrial();usePost2dPath('auto');
+   for(let i=0;i<120&&post2dPath()==='';i++)await wait(100);
+   const keptPath=post2dPath();results.auto={...await watch(2.5),kept:keptPath};
+   line('Toute l’atmosphère, moteur laissé à lui-même',paceText(results.auto)+' · script du rendu '+results.auto.script+' ms · chemin gardé : '+(PATHS[keptPath]||'aucune comparaison (rien à post-traiter, ou comparaison inachevée)'));
+   say('mesure '+(++step)+' sur '+total+', toute l’atmosphère, calques de la page');usePost2dPath('layers');await wait(1000);
+   const shown=postLayersShown2d(canvas);results.layers={...await watch(2),layersShown:shown};
+   line('Toute l’atmosphère, calques de la page'+(shown?'':' (calques non affichés : cette image garde un autre chemin)'),brief(results.layers));
+   // On the canvas path (the reference): everything, then everything but one part.
+   say('mesure '+(++step)+' sur '+total+', toute l’atmosphère, chemin canvas');setAir(state.entities,kept,'all');usePost2dPath('canvas');await wait(700);results.canvas=await watch(1.6);
+   line('Toute l’atmosphère, chemin canvas',brief(results.canvas));
+   const without=[];
+   for(const drop of BENCH_DROPS){say('mesure '+(++step)+' sur '+total+', toute l’atmosphère '+drop.name);setAir(state.entities,kept,drop);usePost2dPath('canvas');await wait(600);const r=results['no'+drop.key[0].toUpperCase()+drop.key.slice(1)]=await watch(1.6);without.push(drop.name+' '+brief(r))}
+   line('Toute l’atmosphère moins une partie (chemin canvas)',without.join(' · '));
+   say('mesure '+(++step)+' sur '+total+', la scène seule, à la fin');const last=await alone('last',1.6);
+   line('Scène seule, à la fin',brief(last));
+   setAir(state.entities,kept,'all');usePost2dPath('auto');
   }else{
-   say('mesure du jeu');measured('Le jeu tel quel','auto',await watch(6));
+   say('mesure du jeu');results.auto=await watch(6);line('Le jeu tel quel',paceText(results.auto)+(results.auto.script!=null?' · script du rendu '+results.auto.script+' ms par image':''));
   }
   line('Onglet',hidden?'masqué pendant la mesure — à refaire, onglet affiché du début à la fin':'affiché du début à la fin');
  }catch(error){line('Erreur',error?.message||String(error))}
- finally{document.removeEventListener('visibilitychange',seen);usePost2dPath('auto');chip.remove()}
+ finally{document.removeEventListener('visibilitychange',seen);try{setAir(state.entities,kept,'all')}catch{}usePost2dPath('auto');chip.remove()}
  const text=['Banc d’essai WarLike Engine — '+new Date().toISOString(),'Navigateur : '+navigator.userAgent,...lines].join('\n');
  globalThis.__WARLIKE_BENCH__={game,mode,lines:[...lines],results,hidden,text};
  // The report, over the game, to be copied.
  const panel=document.createElement('section');panel.id='warlikeBenchReport';panel.setAttribute('role','dialog');panel.setAttribute('aria-label','Rapport du banc d’essai');
- panel.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:95;width:min(92vw,820px);padding:16px;border-radius:10px;background:#10161ff5;color:#e6eef8;font:14px/1.45 system-ui,sans-serif;box-shadow:0 12px 40px #000a';
+ panel.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:95;width:min(92vw,860px);padding:16px;border-radius:10px;background:#10161ff5;color:#e6eef8;font:14px/1.45 system-ui,sans-serif;box-shadow:0 12px 40px #000a';
  const title=document.createElement('strong');title.textContent='Banc d’essai terminé';
- const area=document.createElement('textarea');area.readOnly=true;area.rows=Math.min(16,lines.length+3);area.value=text;area.style.cssText='display:block;width:100%;box-sizing:border-box;margin:10px 0;background:#0b1017;color:#cfd9e6;border:1px solid #263243;border-radius:8px;padding:10px;font:12px/1.4 ui-monospace,Consolas,monospace';
+ const area=document.createElement('textarea');area.readOnly=true;area.rows=Math.min(18,lines.length+3);area.value=text;area.style.cssText='display:block;width:100%;box-sizing:border-box;margin:10px 0;background:#0b1017;color:#cfd9e6;border:1px solid #263243;border-radius:8px;padding:10px;font:12px/1.4 ui-monospace,Consolas,monospace';
  const button=(label,run)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='font:inherit;margin-right:8px;padding:7px 14px;border-radius:7px;border:1px solid #3a4a60;background:#1c2736;color:#e6eef8;cursor:pointer';b.addEventListener('click',run);return b};
  const copied=document.createElement('span');copied.hidden=true;copied.textContent='Copié.';
- panel.append(title,area,button('Copier le rapport',async()=>{try{await navigator.clipboard.writeText(text)}catch{area.select();try{document.execCommand('copy')}catch{}}copied.hidden=false}),button('Fermer et jouer',()=>panel.remove()),copied);
+ panel.append(title,area,button('Copier le rapport',async()=>{try{await navigator.clipboard.writeText(text)}catch{area.select();try{document.execCommand('copy')}catch{}}copied.hidden=false}),button('Fermer et jouer',()=>{const address=new URL(location.href);address.searchParams.delete('bench');location.replace(address)}),copied);
  document.body.append(panel);
  return globalThis.__WARLIKE_BENCH__;
 }

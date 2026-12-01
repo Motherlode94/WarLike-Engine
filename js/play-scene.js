@@ -72,12 +72,13 @@ async function main(){
  registerBuildModels(data.importedModels);
  // Storage refused to the embedded game: ask the embedding page to keep the saves.
  {const {connectHostStorage}=await import('./core/host-storage.js');globalThis.__WARLIKE_STORAGE__={...globalThis.__WARLIKE_STORAGE__,saves:await connectHostStorage({trusted:trustedGameOrigin})}}
+ // In-game benchmark, only when the address asks for it: it prepares the scene before the first image.
+ const bench=params.get('bench')==='1'?await import('../play-bench.js'):null,handle=bench?.prepareBench(data);
  const {startPlayer}=await import('./runtime/bootstrap.js');
  startPlayer(data);
  if(notice)notice.hidden=true;
  globalThis.__WARLIKE_PLAYER__={game:id,live,entities:data.project.scenes.find(s=>s.id===data.project.startupSceneId)?.entities.length??0};
  try{(window.parent!==window?window.parent:window.opener)?.postMessage({type:'warlike-player:started',game:id,live},'*')}catch{}
- // In-game benchmark, only when the address asks for it.
- if(params.get('bench')==='1'){const {runBench}=await import('../play-bench.js');runBench({game:id,mode:data.mode})}
+ if(bench)bench.runBench({game:id,mode:data.mode,handle});
 }
 if(globalThis.document&&document.getElementById('viewport'))main().catch(error=>{console.error('[WarLike player]',error);say('Le jeu n’a pas pu démarrer.',error.message)});

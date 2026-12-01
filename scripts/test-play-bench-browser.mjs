@@ -1,7 +1,8 @@
 // Real-browser check of the showcases as hosted games and of the in-game benchmark of the player page.
 //   · play.html?game=vitrine-2d : the 2D showcase starts from its menu and runs;
-//   · play.html?game=vitrine-2d&bench=1 : the game starts by itself, every measurement is made, the report
-//     is shown and can be copied; the engine is given back its own choice of path;
+//   · play.html?game=vitrine-2d&bench=1 : the game starts by itself with its atmosphere switched off, the scene
+//     alone is measured, then each part of the atmosphere alone and the scene alone again, then the whole
+//     atmosphere; the report is shown and can be copied; the scene and the engine get their settings back;
 //   · play.html?game=vitrine-3d&bench=1 : the same for the 3D showcase.
 // Usage: node scripts/test-play-bench-browser.mjs [2d] [3d]   (both without argument ; WARLIKE_CHROMIUM=/path/to/chrome ; WARLIKE_SHOTS=/folder).
 import assert from 'node:assert/strict';
@@ -35,20 +36,32 @@ try{
    assert.deepEqual(outside,[],'the hosted showcase asks nothing outside the site');checks.push('play.html?game=vitrine-2d: menu, then the game runs ('+game.objects+' objects)');await context.close()}
   // The benchmark: starts the game itself, measures, shows its report.
   {const {context,page}=await open('/play.html?game=vitrine-2d&bench=1');await page.bringToFront();
-   await until(page,()=>!!globalThis.__WARLIKE_BENCH__,null,{timeout:150000});
+   await until(page,()=>!!globalThis.__WARLIKE_BENCH__,null,{timeout:200000});
    const out=await page.evaluate(async()=>({...globalThis.__WARLIKE_BENCH__,shown:document.getElementById('warlikeBenchReport')?.querySelector('textarea')?.value||'',chip:!!document.getElementById('warlikeBench'),path:(await import('/js/core/atmosphere-2d.js')).post2dPath(),playing:(await import('/js/core/state.js')).state.playing,air:(await import('/js/core/state.js')).state.entities.filter(o=>o.sky||o.weather||o.volume).map(o=>(o.sky||o.weather||o.volume).enabled)}));
    if(process.env.WARLIKE_SHOTS)await writeFile(path.join(process.env.WARLIKE_SHOTS,'bench-vitrine-2d-report.png'),await page.screenshot());
    console.log(out.text);
    assert.ok(!out.lines.some(l=>l.startsWith('Erreur')),'no error in the report: '+out.lines.join(' | '));assert.equal(out.shown,out.text,'the report is shown, ready to be copied');assert.equal(out.chip,false,'the progress note is removed');
-   assert.match(out.lines[0],/^Jeu : vitrine-2d · 2D · \d+ objets · canvas de 1280 × 720 \(densité 1\) · héros immobile$/);assert.match(out.lines[1],/^Atmosphère de la scène : 1 Sky · 1 Weather · 1 Volume$/);
-   for(const key of ['plain','auto','canvas','layers','gpu']){const r=out.results[key];assert.ok(r&&r.images>20&&r.fps>3&&r.median>0&&r.p95>=r.median&&r.worst>=r.p95,'measured « '+key+' » : '+JSON.stringify(r));assert.ok(r.script>0,'with the script time of the render pass: '+key)}
-   assert.ok(['canvas','layers'].includes(out.results.auto.kept),'left to itself the engine keeps a path: '+out.results.auto.kept);assert.equal(out.results.layers.layersShown,true,'the forced layers are really shown');assert.equal(out.results.canvas.layersShown,false);
-   assert.equal(out.lines.length,8);assert.match(out.lines.at(-1),/^Onglet : affiché du début à la fin$/);assert.ok(out.lines.filter(l=>/images par seconde · entre deux images : [\d.]+ ms le plus souvent/.test(l)).length===5);
-   assert.ok(out.playing&&out.air.every(v=>v!==false),'the game still runs, its atmosphere switched on again');assert.equal(out.path,out.results.auto.kept,'and the engine has its own choice back');
-   // Without its atmosphere the scene is not slower than with it.
-   assert.ok(out.results.plain.script<=out.results.canvas.script+1,'the scene alone costs no more than with its atmosphere: '+out.results.plain.script+' / '+out.results.canvas.script);
-   await page.getByRole('button',{name:'Fermer et jouer'}).click();assert.equal(await page.locator('#warlikeBenchReport').count(),0);
-   report['2d']=Object.fromEntries(Object.entries(out.results).map(([k,r])=>[k,[Math.round(r.fps),r.script]]));checks.push('benchmark of the 2D showcase: five measurements, kept path « '+out.results.auto.kept+' », report shown');await context.close()}
+   assert.match(out.lines[0],/^Jeu : vitrine-2d · 2D · \d+ objets · canvas de 1280 × 720 \(densité 1\) · héros immobile$/);assert.match(out.lines[1],/^Atmosphère de la scène : 1 Sky · 1 Weather · 1 Volume, coupés avant la première image$/);
+   const good=(key,r)=>assert.ok(r&&r.images>8&&r.fps>3&&r.script>0,'measured « '+key+' » : '+JSON.stringify(r));
+   good('first',out.results.first);good('last',out.results.last);good('auto',out.results.auto);good('layers',out.results.layers);
+   for(const key of ['sky','clouds','fog','vignette','grade','bloom']){good(key,out.results[key]);good(key+' then alone',out.results[key+'After'])}
+   assert.match(out.lines[2],/^Scène seule, canvas où l’atmosphère n’a jamais été dessinée : \d+ images\/s · script du rendu [\d.]+ ms$/);
+   for(const [i,name] of ['Ciel seul','Voile des nuages seul','Brouillard seul','Vignette seule (chemin canvas)','Étalonnage seul (chemin canvas)','Bloom seul (chemin canvas)'].entries())assert.ok(out.lines[3+i].startsWith(name+' : ')&&/ → puis scène seule : \d+ images\/s · script du rendu [\d.]+ ms$/.test(out.lines[3+i]),out.lines[3+i]);
+   assert.ok(['canvas','layers'].includes(out.results.auto.kept),'left to itself the engine keeps a path: '+out.results.auto.kept);assert.match(out.lines[9],/^Toute l’atmosphère, moteur laissé à lui-même : \d+ images par seconde .* · chemin gardé : (canvas|calques de la page)$/);
+   assert.equal(out.results.layers.layersShown,true,'the forced layers are really shown');assert.match(out.lines[10],/^Toute l’atmosphère, calques de la page : /);
+   good('canvas',out.results.canvas);assert.match(out.lines[11],/^Toute l’atmosphère, chemin canvas : \d+ images\/s · script du rendu [\d.]+ ms$/);
+   for(const key of ['noSky','noFog','noBloom','noGrade','noVignette'])good(key,out.results[key]);
+   assert.match(out.lines[12],/^Toute l’atmosphère moins une partie \(chemin canvas\) : sans le ciel \d+ images\/s · script du rendu [\d.]+ ms · sans le brouillard .* · sans le bloom .* · sans l’étalonnage .* · sans la vignette \d+ images\/s · script du rendu [\d.]+ ms$/);
+   assert.ok(out.results.noBloom.script<out.results.canvas.script&&out.results.noGrade.script<out.results.canvas.script,'on this machine, taking a filter away makes the image cheaper: '+JSON.stringify([out.results.canvas.script,out.results.noBloom.script,out.results.noGrade.script]));
+   assert.match(out.lines[13],/^Scène seule, à la fin : /);
+   assert.equal(out.lines.length,15);assert.match(out.lines.at(-1),/^Onglet : affiché du début à la fin$/);
+   assert.ok(out.playing&&out.air.every(v=>v===true),'the game still runs, its atmosphere switched on again: '+JSON.stringify(out.air));assert.equal(out.path,out.results.auto.kept,'and the engine has its own choice back');
+   // On this machine every part is drawn on the processor: the costly ones cost more than the scene alone, and the scene alone does not get slower.
+   assert.ok(out.results.grade.script>out.results.first.script&&out.results.bloom.script>out.results.first.script,'the filters cost more than the scene alone: '+JSON.stringify([out.results.first.script,out.results.grade.script,out.results.bloom.script]));
+   assert.ok(out.results.last.script<=out.results.first.script*1.6+1,'the scene alone at the end costs what it cost at the start: '+out.results.first.script+' / '+out.results.last.script);
+   await page.getByRole('button',{name:'Fermer et jouer'}).click();await until(page,()=>!!globalThis.__WARLIKE_PLAYER__&&!new URLSearchParams(location.search).has('bench'),null,{timeout:60000});
+   assert.equal(await page.evaluate(()=>!!globalThis.__WARLIKE_BENCH__),false,'the button reloads the plain game');
+   report['2d']=Object.fromEntries(Object.entries(out.results).map(([k,r])=>[k,[Math.round(r.fps),r.script]]));checks.push('benchmark of the 2D showcase: the scene alone, six parts each followed by the scene alone, the whole atmosphere twice; kept path « '+out.results.auto.kept+' », report shown');await context.close()}
  }
  if(part('3d')){
   const {context,page}=await open('/play.html?game=vitrine-3d&bench=1');await page.bringToFront();

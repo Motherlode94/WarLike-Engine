@@ -170,19 +170,50 @@ est plus rapide en jeu.
 construite par le module que l'éditeur utilise pour « Créer → Vitrine » —, lance le jeu comme un
 joueur (bouton « Jouer »), le laisse tourner et compte la cadence réellement atteinte : images par
 seconde, temps entre deux images (le plus fréquent, 95 %, le pire), temps de script de la passe de
-rendu (profileur du moteur, F7). En 2D, cinq mesures : la scène sans son atmosphère (Sky, Weather
-et Volume coupés puis rétablis), le moteur laissé à lui-même avec le chemin qu'il garde, puis
-chacun des trois chemins forcé. Un rapport à copier s'affiche à la fin. Rien n'est relu dans le
+rendu (profileur du moteur, F7). Un rapport à copier s'affiche à la fin. Rien n'est relu dans le
 canvas, rien n'est enregistré ; le module n'est chargé que si l'adresse le demande et ne part pas
 dans les jeux exportés.
+
+En 2D le jeu démarre avec son Sky, son Weather et son Volume **coupés avant la première image** :
+son canvas n'a jamais dessiné l'atmosphère. Puis :
+
+1. la scène seule, sur ce canvas intact ;
+2. chaque partie activée seule — ciel, voile des nuages, brouillard, vignette, étalonnage, bloom —
+   mesurée, coupée, et **la scène seule mesurée de nouveau** : si un navigateur renonce à la carte
+   graphique pour ce canvas après une opération, c'est après cette partie que la scène seule
+   devient plus lente ;
+3. toute l'atmosphère : le moteur laissé à lui-même (avec le chemin gardé), les calques de la page,
+   le chemin canvas, puis le chemin canvas avec une partie retirée à la fois ;
+4. la scène seule une dernière fois. La scène retrouve ensuite ses réglages.
 
 Sans `&bench=1`, la même adresse est simplement la vitrine jouable.
 
 `npm run test:bench:browser` (Chrome, rendu logiciel) : la vitrine 2D hébergée démarre par son
-menu et tourne (125 objets, heure du Sky) ; le banc d'essai fait ses cinq mesures, affiche son
+menu et tourne (125 objets, heure du Sky) ; le banc d'essai fait toutes ses mesures, affiche son
 rapport, rend au moteur son propre choix et rétablit l'atmosphère ; idem pour la vitrine 3D. Sur
-cette machine sans carte graphique : 58 images par seconde sans atmosphère, 19 à 23 avec (chemin
-canvas gardé).
+cette machine sans carte graphique : 60 images par seconde pour la scène seule, 23 avec toute
+l'atmosphère (chemin canvas gardé).
 
-**Non mesuré : ce banc d'essai dans Firefox et dans Edge.** C'est lui qui dira si Firefox a un
-problème en jeu, et lequel.
+### Premiers rapports en jeu réel (première version du banc : cinq mesures)
+
+Vitrine 2D, 125 objets, plein écran (1920 × 919 dans Firefox, 1912 × 914 dans Edge), même machine.
+Images par seconde, et script du rendu par image entre parenthèses.
+
+| | Sans atmosphère | Moteur laissé à lui-même | Canvas | Calques de la page | Carte graphique puis recopie |
+| --- | --- | --- | --- | --- | --- |
+| Edge 158 | 60 (4,3 ms) | 60 (4,4 ms), canvas gardé | 60 (4 ms) | 60 (4,7 ms) | 60 (8,4 ms) |
+| Firefox 149 | 59 (10,2 ms) | 13 (69 ms), canvas gardé | 14 (66,1 ms) | 14 (63,8 ms) | 13 (70,9 ms) |
+
+Lecture.
+
+- **Le problème de Firefox est réel, en jeu** : 13 à 14 images par seconde avec l'atmosphère de la
+  vitrine, 59 sans. Dans Edge l'atmosphère coûte 0,1 ms.
+- **Les trois chemins sont égaux dans Firefox** : le coût n'est donc pas dans le post-traitement,
+  et le chemin des calques n'y change rien pour cette scène.
+- Hypothèse à vérifier : Firefox dessine ce canvas sur le processeur — peut-être parce qu'une
+  opération de l'atmosphère lui fait abandonner la carte graphique pour tout le canvas. La scène
+  d'essai de la page de diagnostic allait dans ce sens (rapide opération par opération sur un canvas
+  neuf, lente dès que tout est réuni). Rien n'est prouvé.
+
+**Non mesuré : la version actuelle du banc d'essai (partie par partie) dans Firefox.** C'est elle
+qui dira quelle partie de l'atmosphère coûte, et si la scène seule ralentit après l'une d'elles.

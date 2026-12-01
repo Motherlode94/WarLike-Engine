@@ -69,7 +69,7 @@ test('the showcases of the editor are playable from the player page, built by th
 
 test('the in-game benchmark: asked for by the address only, harmless, and not shipped with exported games',async()=>{
  const page=read('js/play-scene.js'),bench=read('play-bench.js');
- assert.match(page,/if\(params\.get\('bench'\)==='1'\)\{const \{runBench\}=await import\('\.\.\/play-bench\.js'\);runBench\(\{game:id,mode:data\.mode\}\)\}/,'loaded only on request');
+ assert.match(page,/const bench=params\.get\('bench'\)==='1'\?await import\('\.\.\/play-bench\.js'\):null,handle=bench\?\.prepareBench\(data\);/,'loaded only on request, before the game starts');assert.match(page,/if\(bench\)bench\.runBench\(\{game:id,mode:data\.mode,handle\}\);/);
  for(const word of ['localStorage','sessionStorage','indexedDB','fetch(','getImageData','readPixels','toDataURL'])assert.ok(!bench.includes(word),'the benchmark does not touch '+word);
  assert.doesNotMatch(bench,/https?:\/\//,'no outside address');
  for(const list of ['js/core/player-modules.js','runtime-files.json'])assert.ok(!read(list).includes('play-bench.js'),'a tool of the site: not in '+list);
@@ -81,4 +81,30 @@ test('the in-game benchmark: asked for by the address only, harmless, and not sh
  const stutter=paceOf([...Array(54).fill(16.7),50,50,50,50,50,100]);assert.ok(stutter.median<17&&stutter.p95>=50&&stutter.worst===100,'a stutter shows in the 95 % and in the worst, not in the median');
  assert.match(paceText(steady),/^60 images par seconde · entre deux images : 16\.7 ms le plus souvent, 95 % sous 16\.7 ms, au pire 16\.7 ms$/);
  assert.match(read('package.json'),/"test:bench:browser": "node scripts\/test-play-bench-browser\.mjs"/);
+});
+
+test('the benchmark switches the atmosphere of a 2D game off before its first image, part by part afterwards, and gives it back',async()=>{
+ const {prepareBench,setAir,BENCH_PARTS,BENCH_DROPS}=await import('../play-bench.js');
+ const data=gameDefinitionFor(await playableGames['vitrine-2d'](),'vitrine-2d'),scene=data.project.scenes.find(s=>s.id===data.project.startupSceneId);
+ const air=()=>scene.entities.filter(o=>o.sky||o.weather||o.volume),before=structuredClone(air());
+ const {kept}=prepareBench(data);
+ assert.deepEqual(kept.map(k=>k.key).sort(),['sky','volume','weather']);assert.ok(air().every(o=>(o.sky||o.weather||o.volume).enabled===false),'nothing of the atmosphere is drawn on the first image');
+ assert.deepEqual(kept.map(k=>k.original),before.map(o=>o.sky||o.weather||o.volume),'what was there is kept');
+ const entities=scene.entities,get=key=>entities.find(o=>o[key])[key];
+ assert.deepEqual(BENCH_PARTS.map(p=>p.key),['sky','clouds','fog','vignette','grade','bloom']);
+ const part=key=>BENCH_PARTS.find(p=>p.key===key);
+ setAir(entities,kept,part('sky'));assert.deepEqual([get('sky').enabled,get('weather').enabled,get('volume').enabled],[true,false,false]);
+ setAir(entities,kept,part('clouds'));assert.deepEqual([get('sky').enabled,get('weather').enabled,get('weather').type,get('weather').auto,get('volume').enabled],[false,true,'cloudy',false,false]);
+ for(const [key,on] of [['fog','fog'],['vignette','vignette'],['grade','colorAdjustments'],['bloom','bloom']]){
+  setAir(entities,kept,part(key));const v=get('volume');assert.equal(v.enabled,true,key);
+  assert.deepEqual(['fog','vignette','colorAdjustments','bloom'].filter(name=>v[name]),[on],key+' alone');assert.deepEqual([get('sky').enabled,get('weather').enabled],[false,false]);
+ }
+ assert.equal(get('volume').bloomThreshold,before.find(o=>o.volume).volume.bloomThreshold,'with the values of the scene');
+ // Everything but one part.
+ for(const drop of BENCH_DROPS){setAir(entities,kept,drop);const v=get('volume'),sky=get('sky');
+  assert.deepEqual({sky:sky.enabled,fog:v.fog,bloom:v.bloom,grade:v.colorAdjustments,vignette:v.vignette},{sky:true,fog:true,bloom:true,grade:true,vignette:true,[drop.key]:false},'the whole atmosphere '+drop.name);assert.equal(get('weather').enabled,true)}
+ setAir(entities,kept,null);assert.ok(air().every(o=>(o.sky||o.weather||o.volume).enabled===false));
+ get('volume').stray=1;setAir(entities,kept,'all');assert.deepEqual(air(),before,'the scene has its own settings back, nothing added');
+ // A 3D game is measured as it is.
+ const deep=gameDefinitionFor(await playableGames['vitrine-3d'](),'vitrine-3d'),copy=structuredClone(deep);assert.deepEqual(prepareBench(deep),{kept:[]});assert.deepEqual(deep,copy);
 });

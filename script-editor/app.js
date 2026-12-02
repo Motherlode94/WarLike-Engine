@@ -24,13 +24,13 @@ function labelName(d){return (d.dirty?'● ':'')+d.name}
 function tabs(){
  $('tabs').replaceChildren();$('fileList').replaceChildren();
  for(const d of docs.values()){
-  const row=document.createElement('button');row.className='file-row'+(d.id===activeId?' active':'');row.title=d.name;row.onclick=()=>activate(d.id);
+  const row=document.createElement('button');row.className='file-row'+(d.id===activeId?' active':'');row.title=d.name;row.onclick=()=>activate(d.id);row.oncontextmenu=e=>{e.preventDefault();activate(d.id);deleteDocument(d)};
   const icon=document.createElement('span');icon.className='file-icon '+d.language;icon.textContent={javascript:'JS',typescript:'TS',csharp:'C#',warscript:'W#',gdscript:'GD',python:'PY',cpp:'C++',json:'{}'}[d.language]||'▤';
   const name=document.createElement('span');name.className='file-name';name.textContent=d.name;row.append(icon,name);if(d.dirty){const dot=document.createElement('span');dot.className='dirty-dot';dot.textContent='●';row.append(dot)}$('fileList').append(row);
   const tab=document.createElement('button');tab.className='tab'+(d.id===activeId?' active':'');tab.title=d.name;tab.onclick=()=>activate(d.id);tab.append(icon.cloneNode(true),document.createTextNode(labelName(d)));
   const close=document.createElement('span');close.className='close-tab';close.textContent='×';close.setAttribute('role','button');close.tabIndex=0;close.setAttribute('aria-label','Fermer '+d.name);const action=e=>{e.stopPropagation();closeDocument(d)};close.onclick=action;close.onkeydown=e=>{if(e.key==='Enter')action(e)};tab.append(close);$('tabs').append(tab);
  }
- const d=current();$('saveFile').disabled=!d||d.saving;$('saveAs').disabled=!d;$('downloadFile').disabled=!d;$('refreshFile').disabled=!d?.handle;
+ const d=current();$('saveFile').disabled=!d||d.saving;$('deleteFile').disabled=!d||d.saving||!!session&&!connected;$('saveAs').disabled=!d;$('downloadFile').disabled=!d;$('refreshFile').disabled=!d?.handle;
  $('breadcrumb').textContent='Scripts  ›  '+(d?.name||'');$('language').value=d?.language||'plaintext';
  $('executionHint').textContent=d?.language==='gdscript'?'GDScript v0.1 · Play Web / export Web':d?.language==='warscript'?'WarScript · exécution dans Play et l’export Web':d?.language==='csharp'?'C# natif · compilation .NET locale':d?.language==='typescript'?'TypeScript → JavaScript · Play et export Web':d?.language==='javascript'?'JavaScript natif · Play et export Web':'Fichier source · exécution selon son runtime';
  $('conflict').hidden=d?.external===null||!d;
@@ -56,7 +56,19 @@ function applyIncoming(script){
  else{if(script.revision<d.revision)return d;const result=d.externalSave(script.source);if(result!=='conflict'){d.compiledFrom=script.compiledFrom;d.compiledSource=script.compiledSource;}if(result==='conflict')d.pendingRevision=script.revision;else d.revision=script.revision;d.name=script.name;d.language=script.language||languageFor(script.name)}
  return d;
 }
-const pendingSaves=new Map();
+const pendingSaves=new Map(),pendingDeletes=new Map();
+function removeDocument(id){const d=docs.get(id);if(!d)return;models.get(id)?.dispose();models.delete(id);viewStates.delete(id);docs.delete(id);if(activeId===id){activeId=docs.keys().next().value||null;if(!activeId&&editor)editor.setModel(null)}showText();preserve()}
+function deleteDocument(d=current()){
+ if(!d||d.saving)return;
+ if(session&&!connected)return status('Reconnecte Script Studio au projet avant de supprimer.',true);
+ if(!confirm('Supprimer '+d.name+(session?' du projet et de tous ses objets ?':' de cet espace de travail ?')+(d.dirty?' Les modifications non sauvegardées seront perdues.':'')+(d.handle?' Le fichier sur ton PC sera conservé.':'')))return;
+ if(!session){removeDocument(d.id);status('Script supprimé de cet espace.');return}
+ if(!host?.scripts?.some(s=>s.id===d.id)&&d.revision===0){removeDocument(d.id);return}
+ const requestId=newId();pendingDeletes.set(requestId,d.id);safePost({type:'delete',requestId,binding,scriptId:d.id,baseRevision:d.revision});status('Suppression demandée au moteur…');
+ setTimeout(()=>{if(pendingDeletes.delete(requestId))status('Le moteur ne répond pas. Rouvre Script Studio.',true)},8000);
+}
+$('deleteFile').onclick=()=>deleteDocument();
+
 function publishSave(d,text){
  if(!connected){if(!session)d.revision++;preserve();if(session)status('Source conservée localement : connexion au moteur non établie. Réenregistre après connexion.',true);return}
  const requestId=newId();pendingSaves.set(requestId,d.id);safePost({type:'save',requestId,binding,baseRevision:d.revision,script:{...d.record(),source:text}});setTimeout(()=>{if(pendingSaves.has(requestId)){pendingSaves.delete(requestId);status('Source sauvegardée · moteur sans réponse. Rouvre le script depuis le moteur pour reconnecter.',true)}},8000);status('Fichier sauvegardé · synchronisation avec le moteur…');
@@ -69,7 +81,10 @@ function receive(message){
   if(message.activeScriptId&&docs.has(message.activeScriptId))activate(message.activeScriptId);else if(!activeId&&docs.size)activate(docs.keys().next().value);else showText();
   status('Sources du projet chargées.');return;
  }
+ if(message.type==='deleted'){removeDocument(message.scriptId);status('Script supprimé du projet.');return}
  if(message.type==='ack'){
+  if(pendingDeletes.has(message.requestId)){const id=pendingDeletes.get(message.requestId);pendingDeletes.delete(message.requestId);if(message.ok){removeDocument(id);status('Script supprimé du projet.')}else status(message.error||'Suppression refusée.',true);return}
+
   const id=pendingSaves.get(message.requestId);pendingSaves.delete(message.requestId);const d=docs.get(id);if(!d)return;
   if(message.ok){d.revision=message.script.revision;status('✓ Enregistré et actualisé dans le moteur');log('Source synchronisée : '+d.name);preserve();tabs()}
   else if(message.script){d.external=message.script.source;d.pendingRevision=message.script.revision;tabs();status('Conflit avec la version du moteur : choisis quelle version conserver.',true)}

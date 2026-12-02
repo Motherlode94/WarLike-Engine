@@ -1,0 +1,5 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {applyScriptDelete,detachScript} from '../script-editor/core.js';
+test('detach preserves project source and unrelated attachments',()=>{const o={scripts:['a','b'],warScripts:[{scriptId:'a'},{scriptId:'b'}]};assert.equal(detachScript(o,'a'),true);assert.deepEqual(o.scripts,['b']);assert.deepEqual(o.warScripts,[{scriptId:'b'}]);assert.equal(detachScript(o,'a'),false)});
+test('delete removes source and all current and saved scene references',()=>{const a={scripts:['a','b'],warScripts:[{scriptId:'a'}]},b={scripts:['a'],csharpScript:{scriptId:'a'}},c={webScripts:[{scriptId:'a'},{scriptId:'b'}]};const p={scripts:[{id:'a',revision:2},{id:'b',revision:1}],scenes:[{entities:[b,c]}]};assert.equal(applyScriptDelete(p,'a',[a],1).ok,false);assert.equal(p.scripts.length,2);assert.equal(applyScriptDelete(p,'a',[a],2).ok,true);assert.deepEqual(p.scripts,[{id:'b',revision:1}]);assert.deepEqual(a.scripts,['b']);assert.deepEqual(a.warScripts,[]);assert.equal(b.csharpScript,undefined);assert.deepEqual(c.webScripts,[{scriptId:'b'}]);});

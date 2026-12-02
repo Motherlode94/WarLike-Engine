@@ -1,3 +1,4 @@
+import {detachScript} from '../../script-editor/core.js';
 import {compileWarScript,createWarScriptInstance,warScriptBuiltin,warScriptValue,warScriptStaticApi} from '../../script-editor/warscript.js';
 import {compileAttachedScript} from '../core/war-script-runtime.js';
 import {gameProject} from '../core/game-project.js';
@@ -23,6 +24,8 @@ export function renderWarScriptInspector(root,entity,{component}){
   component(root,(gd?'GDScript':'WarScript')+' · '+script.name,body=>{
    const info=document.createElement('p');info.textContent=gd?'.gd · compatibilité v0.1 · Play Web / export Web':'.wls · Play Web / C# local · export Web';body.append(info);
    const open=document.createElement('button');open.type='button';open.textContent=gd?'Modifier le GDScript':'Modifier le WarScript';open.disabled=state.playing;open.onclick=()=>document.dispatchEvent(new CustomEvent('warlike:script-open',{detail:{language:gd?'gdscript':'warscript',entityId:entity.id,scriptId:script.scriptId}}));body.append(open);
+   const detach=document.createElement('button');detach.type='button';detach.textContent='Retirer le script de cet objet';detach.disabled=state.playing;detach.onclick=()=>{if(!state.playing&&detachScript(entity,script.scriptId)){record('Retirer '+script.name);notify()}};body.append(detach);
+   const remove=document.createElement('button');remove.type='button';remove.textContent='Supprimer le script du projet';remove.disabled=state.playing;remove.onclick=()=>document.dispatchEvent(new CustomEvent('warlike:script-delete',{detail:{scriptId:script.scriptId}}));body.append(remove);
    const program=compileAttachedScript(script,gameProject);
    if(!program.ok){const error=document.createElement('p');error.textContent=program.diagnostics.map(d=>d.line+':'+d.column+' · '+d.message).join('\n');error.className='inspector-script-error';body.append(error);return}
    let defaults;try{defaults=createWarScriptInstance(program,warScriptStaticApi).fields}catch(error){const p=document.createElement('p');p.textContent=error.message;body.append(p);return}

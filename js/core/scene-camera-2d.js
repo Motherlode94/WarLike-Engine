@@ -15,7 +15,7 @@ export const defaultSceneCamera2d=()=>({
  enabled:true,priority:0,mode:'follow',targetId:0,
  sizeMode:'orthographic',orthographicSize:360,zoom:1,
  followSharpness:9,offsetX:0,offsetY:0,pixelPerfect:false,
- backgroundMode:'legacy',backgroundImage:'',backgroundFit:'cover',backgroundColor:'#87bce8',backgroundBottomColor:'#dcefff',
+ backgroundMode:'legacy',backgroundImage:'',backgroundFit:'cover',backgroundLayers:[],backgroundColor:'#87bce8',backgroundBottomColor:'#dcefff',
  sortMode:'default'
 });
 // Sprite draw order chosen on the active Camera 2D, like Unity's Transparency Sort Mode.
@@ -135,18 +135,36 @@ export function applyCameraOutput2d(ctx,width,height,{canvas=ctx?.canvas,documen
 }
 
 // Camera clear is independent of the editor theme, and opt-in for older scenes.
-export function drawCameraBackground2d(ctx,camera,width,height,{resolveImage}={}){
+export function drawCameraBackground2d(ctx,camera,width,height,{resolveImage,view,elapsed=0}={}){
  const settings=camera?.camera2d,mode=settings?.backgroundMode;
- if(!['solid','gradient','image'].includes(mode)||width<=0||height<=0)return false;
+ if(!['solid','gradient','image','parallax'].includes(mode)||width<=0||height<=0)return false;
  const color=(v,fallback)=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)?v:fallback;
  ctx.save();const top=color(settings.backgroundColor,'#87bce8');
  if(mode==='gradient'){const gradient=ctx.createLinearGradient(0,0,0,height);gradient.addColorStop(0,top);gradient.addColorStop(1,color(settings.backgroundBottomColor,'#dcefff'));ctx.fillStyle=gradient}else ctx.fillStyle=top;
  ctx.fillRect(0,0,width,height);
  if(mode==='image'&&settings.backgroundImage){const img=resolveImage?.(settings.backgroundImage);if(img?.complete&&img.naturalWidth&&img.naturalHeight){const r=backgroundImageRect2d(img.naturalWidth,img.naturalHeight,width,height,settings.backgroundFit);ctx.drawImage(img,r.x,r.y,r.w,r.h)}}
+ if(mode==='parallax')drawParallaxLayers2d(ctx,settings.backgroundLayers,width,height,{resolveImage,view,elapsed});
  ctx.restore();return true;
 }
 
 export function backgroundImageRect2d(iw,ih,w,h,fit='cover'){
  if(fit==='stretch')return {x:0,y:0,w,h};
  const scale=(fit==='contain'?Math.min:Math.max)(w/iw,h/ih),dw=iw*scale,dh=ih*scale;return {x:(w-dw)/2,y:(h-dh)/2,w:dw,h:dh};
+}
+
+export function drawParallaxLayers2d(ctx,layers,width,height,{resolveImage,view,elapsed=0}={}){
+ if(!Array.isArray(layers))return;
+ for(const layer of layers.slice(0,8)){
+  if(!layer||layer.enabled===false)continue;const img=resolveImage?.(layer.image);if(!img?.complete||!img.naturalWidth||!img.naturalHeight)continue;
+  const r=backgroundImageRect2d(img.naturalWidth,img.naturalHeight,width,height,layer.fit),fx=clamp(num(layer.factorX,.2),-2,2),fy=clamp(num(layer.factorY,0),-2,2);
+  const dx=num(view?.x)*fx+num(layer.offsetX)+num(layer.scrollX)*elapsed,dy=num(view?.y)*fy+num(layer.offsetY)+num(layer.scrollY)*elapsed;
+  ctx.save();ctx.globalAlpha*=clamp(num(layer.opacity,1),0,1);for(const tile of backgroundTiles2d({x:r.x+dx,y:r.y+dy,w:r.w,h:r.h},width,height,layer.repeatX,layer.repeatY))ctx.drawImage(img,tile.x,tile.y,tile.w,tile.h);ctx.restore();
+ }
+}
+
+export function backgroundTiles2d(rect,width,height,repeatX=false,repeatY=false){
+ if(!Number.isFinite(rect.w)||!Number.isFinite(rect.h)||rect.w<=0||rect.h<=0)return [];
+ const start=(v,size,repeat)=>repeat?((v%size)+size)%size-size:v;
+ const x=start(rect.x,rect.w,repeatX),y=start(rect.y,rect.h,repeatY),tiles=[];
+ for(let j=0;j<(repeatY?Math.min(128,Math.ceil((height-y)/rect.h)):1);j++)for(let i=0;i<(repeatX?Math.min(128,Math.ceil((width-x)/rect.w)):1);i++){if(tiles.length>=4096)return tiles;tiles.push({x:x+i*rect.w,y:y+j*rect.h,w:rect.w,h:rect.h})}return tiles;
 }

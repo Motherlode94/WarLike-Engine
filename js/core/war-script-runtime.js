@@ -26,6 +26,7 @@ import {moveBody3d} from './collision-3d.js';
 import {callSaveScript,readPersistedField,writePersistedFields} from './script-api-save.js';
 import {PREFAB_SCRIPT_CALLS,callPrefabScript} from './script-api-prefab.js';
 const prefabCalls=new Set(PREFAB_SCRIPT_CALLS);
+import {snapshotWarScriptFields,snapshotScriptValue,restoreScriptValue} from './script-api-oop.js';
 import {EVENT_SCRIPT_CALLS,callEventsScript,deliverScriptEvents,beginEventFrame} from './script-api-events.js';
 const eventCalls=new Set(EVENT_SCRIPT_CALLS);
 /**
@@ -311,7 +312,7 @@ export class WarScriptRuntime {
   * @param {boolean} [cleanup]
   * @param {any[]} [args]
   */
- invoke(entry,method,cleanup=false,args=[]){if(entry.failed&&!cleanup)return;try{entry.instance.run(method,args);entry.component.runtime.fields=structuredClone(entry.instance.fields)}catch(error){this.report(entry,error)}}
+ invoke(entry,method,cleanup=false,args=[]){if(entry.failed&&!cleanup)return;try{entry.instance.run(method,args);entry.component.runtime.fields=snapshotWarScriptFields(entry.instance.fields)}catch(error){this.report(entry,error)}}
  /**
   * @param {ScriptEntry} entry
   * @param {string} [method]
@@ -354,8 +355,8 @@ export class WarScriptRuntime {
   const persisted=(program.fields||[]).filter((/** @type {any} */f)=>f.persist);entry.persist=persisted.map((/** @type {any} */f)=>({name:f.name,type:f.type}));entry.persistShadow=new Map();if(!persisted.length)return;
   const restoring=entry.component.runtime?.started||entry.component.runtime?.awakened;
   for(const field of entry.persist){
-   if(!restoring){const value=readPersistedField(entry.context,entry.entity.id,field.name,field.type);if(value!==undefined)try{entry.instance.fields[field.name]=warScriptValue(field.type,value)}catch{}}
-   entry.persistShadow.set(field.name,JSON.stringify(entry.instance.fields[field.name]));
+   if(!restoring){const value=readPersistedField(entry.context,entry.entity.id,field.name,field.type);if(value!==undefined)try{entry.instance.fields[field.name]=warScriptValue(field.type,restoreScriptValue(value),program.classes)}catch{}}
+   entry.persistShadow.set(field.name,JSON.stringify(snapshotScriptValue(entry.instance.fields[field.name])));
   }
  }
  /**
@@ -365,7 +366,7 @@ export class WarScriptRuntime {
  flushPersisted(ctx){
   if(!ctx)return;const changes=[];
   for(const entry of this.instances.values()){if(!entry.persist?.length||!entry.instance)continue;
-   for(const field of entry.persist){const json=JSON.stringify(entry.instance.fields[field.name]);if(json!==entry.persistShadow.get(field.name)){entry.persistShadow.set(field.name,json);changes.push({entityId:entry.entity.id,field:field.name,fieldType:field.type,value:entry.instance.fields[field.name]})}}}
+   for(const field of entry.persist){const value=snapshotScriptValue(entry.instance.fields[field.name]),json=JSON.stringify(value);if(json!==entry.persistShadow.get(field.name)){entry.persistShadow.set(field.name,json);changes.push({entityId:entry.entity.id,field:field.name,fieldType:field.type,value})}}}
   try{writePersistedFields(ctx,changes)}catch(error){this.errors.push('[Persist] '+(error instanceof Error?error.message:String(error)))}
  }
  /**

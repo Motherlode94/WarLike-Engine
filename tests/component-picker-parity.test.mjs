@@ -113,3 +113,11 @@ test('E03.3 required vehicle and aircraft dependencies cannot be removed prematu
  assert.equal(removeObjectComponent(aircraft,'aircraftSystems'),true);
  assert.deepEqual(componentRemovalBlockers({},'constructor'),[]);
 });
+
+test('script components can be added independently up to eight in both dimensions',()=>{
+ for(const mode of ['2d','3d'])for(const kind of ['warScripts','webScripts']){
+  const o={id:1};assert.equal(addObjectComponent(o,kind,mode),true);const first=o[kind][0];first.name='Mouvement';first.values={speed:1.5};
+  assert.equal(addObjectComponent(o,kind,mode),true);assert.equal(o[kind][0],first);assert.equal(o[kind][0].values.speed,1.5);assert.notEqual(o[kind][0].scriptId,o[kind][1].scriptId);
+  for(let i=2;i<8;i++)assert.equal(addObjectComponent(o,kind,mode),true);assert.equal(addObjectComponent(o,kind,mode),false);assert.equal(o[kind].length,8);assert.equal(new Set(o[kind].map(c=>c.scriptId)).size,8);
+ }
+});

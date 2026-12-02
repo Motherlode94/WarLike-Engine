@@ -76,3 +76,7 @@ body .console-bar .console-toggle[aria-pressed="true"]{box-shadow:inset 0 0 0 1p
 body.studio-is-playing:not(.hub-open) :is(#hierarchyPanel,#inspectorPanel,#projectPanel){filter:brightness(.8)}
 /* Unity highlights the Pause button while the editor is paused. */
 body #editorPause[aria-pressed="true"]{box-shadow:inset 0 0 0 1px #4c8fdc,inset 0 -3px 0 #4c8fdc}
+
+/* Context menus are body-level overlays above the bounded floating dock layer. */
+body:not(.hub-open) > .unity-context-host{position:fixed;inset:0;z-index:2200;pointer-events:none}
+body:not(.hub-open) > .unity-context-host .unity-menu{pointer-events:auto}

@@ -24,6 +24,11 @@ import {ScriptLifecycle} from './script-lifecycle.js';
 import {moveBody2d} from './physics-2d.js';
 import {moveBody3d} from './collision-3d.js';
 import {callSaveScript,readPersistedField,writePersistedFields} from './script-api-save.js';
+import {PREFAB_SCRIPT_CALLS,callPrefabScript} from './script-api-prefab.js';
+const prefabCalls=new Set(PREFAB_SCRIPT_CALLS);
+import {snapshotWarScriptFields,snapshotScriptValue,restoreScriptValue} from './script-api-oop.js';
+import {EVENT_SCRIPT_CALLS,callEventsScript,deliverScriptEvents,beginEventFrame} from './script-api-events.js';
+const eventCalls=new Set(EVENT_SCRIPT_CALLS);
 /**
  * @param {SceneObject} entity
  * @param {string} action
@@ -122,7 +127,7 @@ export function createScriptApi(entity,ctx,clock,component){
   if(name.startsWith('transform.rotation.'))return Number(entity[{x:'rotationX3d',y:three?'rotation':'rotationY3d',z:three?'rotationZ3d':'rotation'}[/** @type {'x'|'y'|'z'} */(name.at(-1))]]||0);
   if(name==='enabled')return component?.enabled!==false;if(name==='isActiveAndEnabled')return component?.enabled!==false&&entity.enabled!==false;
   if(name==='gameObject.activeSelf')return activeSelf(entity);if(name==='gameObject.activeInHierarchy')return entity.enabled!==false;
-  if(name==='gameObject.name')return String(entity.name||'');if(name==='gameObject.active')return activeSelf(entity);
+  if(name==='gameObject.name')return String(entity.name||'');if(name==='gameObject.id')return entity.id;if(name==='gameObject.active')return activeSelf(entity);
   if(name==='health')return Number(entity.stats?.health??entity.hp??100);
   if(name==='light.intensity')return Number(entity.lightIntensity??1);if(name==='light.enabled')return entity.lightEnabled!==false;
   if(name==='controller.isGrounded')return (three?entity.grounded3d:entity.grounded2d)===true;
@@ -186,6 +191,8 @@ export function createScriptApi(entity,ctx,clock,component){
   */
  const call=(name,args)=>{
   if(name.startsWith('Save.')||name.startsWith('JSON.'))return callSaveScript(ctx,name,args);
+  if(prefabCalls.has(name))return callPrefabScript(entity,ctx,name,args);
+  if(eventCalls.has(name))return callEventsScript(entity,ctx,component,name,args);
   if(name==='Scene.Load'||name==='Scene.Restart'){
    if(name==='Scene.Load'&&(args.length!==1||typeof args[0]!=='string')||name==='Scene.Restart'&&args.length)throw Error('Arguments scène invalides.');
    const id=name==='Scene.Load'?args[0]:ctx.project?.activeSceneId;
@@ -303,8 +310,9 @@ export class WarScriptRuntime {
   * @param {ScriptEntry} entry
   * @param {string} method
   * @param {boolean} [cleanup]
+  * @param {any[]} [args]
   */
- invoke(entry,method,cleanup=false){if(entry.failed&&!cleanup)return;try{entry.instance.run(method);entry.component.runtime.fields=structuredClone(entry.instance.fields)}catch(error){this.report(entry,error)}}
+ invoke(entry,method,cleanup=false,args=[]){if(entry.failed&&!cleanup)return;try{entry.instance.run(method,args);entry.component.runtime.fields=snapshotWarScriptFields(entry.instance.fields)}catch(error){this.report(entry,error)}}
  /**
   * @param {ScriptEntry} entry
   * @param {string} [method]
@@ -316,8 +324,8 @@ export class WarScriptRuntime {
  sync(ctx){
   this.context=ctx;const live=new Set();let total=0;
   for(const entity of ctx.entities)for(const component of entity.warScripts||[]){live.add(component);let entry=this.instances.get(component);if(component.enabled!==false&&++total>64)break;if(entry){Object.assign(entry.context,ctx);continue;}
-   const clock={delta:0,elapsed:this.elapsed};const created=/** @type {ScriptEntry} */({entity,component,clock,context:{...ctx},failed:false,attached:()=>created.context.entities.includes(entity)&&!!entity.warScripts?.includes(component)});entry=created;component.runtime??={started:false,fields:{},error:''};component.runtime.error='';
-   try{const program=compileAttachedScript(component,ctx.project);if(!program.ok)throw Error('WarScript invalide : '+program.diagnostics.map((/** @type {any} */d)=>d.line+':'+d.column+' '+d.message).join(' ; '));if(program.gdBase&&program.gdBase!=='Node'&&(program.gdBase==='Node3D')!==(ctx.mode==='3d'))throw Error('Type '+program.gdBase+' incompatible avec la scène '+ctx.mode+'.');created.gd=!!program.gdBase;created.instance=createWarScriptInstance(program,createScriptApi(entity,created.context,clock,component),{values:component.values||{},saved:component.runtime.started||component.runtime.awakened?component.runtime.fields:null});this.restorePersisted(created,program);created.lifecycle=new ScriptLifecycle(created,(/** @type {string} */hook,/** @type {boolean} */cleanup)=>this.invoke(created,hook,cleanup));this.instances.set(component,created);
+   const clock={delta:0,elapsed:this.elapsed};const created=/** @type {ScriptEntry} */({entity,component,clock,context:{...ctx},failed:false,attached:()=>created.context.entities.includes(entity)&&!entity._sequenceDestroyed&&!!entity.warScripts?.includes(component)});entry=created;component.runtime??={started:false,fields:{},error:''};component.runtime.error='';
+   try{const program=compileAttachedScript(component,ctx.project);if(!program.ok)throw Error('WarScript invalide : '+program.diagnostics.map((/** @type {any} */d)=>d.line+':'+d.column+' '+d.message).join(' ; '));if(program.gdBase&&program.gdBase!=='Node'&&(program.gdBase==='Node3D')!==(ctx.mode==='3d'))throw Error('Type '+program.gdBase+' incompatible avec la scène '+ctx.mode+'.');created.gd=!!program.gdBase;created.program=program;created.instance=createWarScriptInstance(program,createScriptApi(entity,created.context,clock,component),{values:component.values||{},saved:component.runtime.started||component.runtime.awakened?component.runtime.fields:null});this.restorePersisted(created,program);created.lifecycle=new ScriptLifecycle(created,(/** @type {string} */hook,/** @type {boolean} */cleanup)=>this.invoke(created,hook,cleanup));this.instances.set(component,created);
    }catch(error){this.instances.set(component,created);this.report(created,error)}
   }
   this.disposeDetached(ctx,entry=>!live.has(entry.component));
@@ -347,8 +355,8 @@ export class WarScriptRuntime {
   const persisted=(program.fields||[]).filter((/** @type {any} */f)=>f.persist);entry.persist=persisted.map((/** @type {any} */f)=>({name:f.name,type:f.type}));entry.persistShadow=new Map();if(!persisted.length)return;
   const restoring=entry.component.runtime?.started||entry.component.runtime?.awakened;
   for(const field of entry.persist){
-   if(!restoring){const value=readPersistedField(entry.context,entry.entity.id,field.name,field.type);if(value!==undefined)try{entry.instance.fields[field.name]=warScriptValue(field.type,value)}catch{}}
-   entry.persistShadow.set(field.name,JSON.stringify(entry.instance.fields[field.name]));
+   if(!restoring){const value=readPersistedField(entry.context,entry.entity.id,field.name,field.type);if(value!==undefined)try{entry.instance.fields[field.name]=warScriptValue(field.type,restoreScriptValue(value),program.classes)}catch{}}
+   entry.persistShadow.set(field.name,JSON.stringify(snapshotScriptValue(entry.instance.fields[field.name])));
   }
  }
  /**
@@ -358,7 +366,7 @@ export class WarScriptRuntime {
  flushPersisted(ctx){
   if(!ctx)return;const changes=[];
   for(const entry of this.instances.values()){if(!entry.persist?.length||!entry.instance)continue;
-   for(const field of entry.persist){const json=JSON.stringify(entry.instance.fields[field.name]);if(json!==entry.persistShadow.get(field.name)){entry.persistShadow.set(field.name,json);changes.push({entityId:entry.entity.id,field:field.name,fieldType:field.type,value:entry.instance.fields[field.name]})}}}
+   for(const field of entry.persist){const value=snapshotScriptValue(entry.instance.fields[field.name]),json=JSON.stringify(value);if(json!==entry.persistShadow.get(field.name)){entry.persistShadow.set(field.name,json);changes.push({entityId:entry.entity.id,field:field.name,fieldType:field.type,value})}}}
   try{writePersistedFields(ctx,changes)}catch(error){this.errors.push('[Persist] '+(error instanceof Error?error.message:String(error)))}
  }
  /**
@@ -372,7 +380,17 @@ export class WarScriptRuntime {
   for(const entry of ready)if(entry.lifecycle)this.phase(entry);
   while(this.fixed>=.02-1e-8){this.fixed-=.02;for(const entry of enter)if(entry.lifecycle){entry.clock.delta=.02;this.phase(entry,'FixedUpdate')}}
   for(const entry of enter)if(entry.lifecycle){entry.clock.delta=delta;this.phase(entry,'Update')}
+  this.deliverEvents(enter);
   this.flushPersisted(ctx);
+ }
+ /**
+  * WS.24: events emitted this frame reach their handlers after Update, in script order.
+  * @param {ScriptEntry[]} entries
+  */
+ deliverEvents(entries){
+  beginEventFrame();
+  const listeners=entries.filter(e=>e.lifecycle&&e.program).map(entry=>({entry,entity:entry.entity,component:entry.component,get active(){return !entry.failed&&!!entry.lifecycle?.active&&entry.attached()},parameters:(/** @type {string} */m)=>Object.hasOwn(entry.program.methods,m)?entry.program.methodSignatures[m].parameters.length:null}));
+  deliverScriptEvents(listeners,(listener,method,args)=>this.invoke(/** @type {any} */(listener).entry,method,false,args),(listener,message)=>this.report(/** @type {any} */(listener).entry,Error(message)));
  }
  /**
   * @param {{kind:string,stage:string,ownerId:number,otherId:number,otherName:string}} event

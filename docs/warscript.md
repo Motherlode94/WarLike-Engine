@@ -268,3 +268,317 @@ void Gagner(int points) {
     }
 }
 ```
+
+## WS.23 — Prefab API
+
+Créer, détruire et retrouver des objets pendant le jeu, comme `Instantiate` et `Destroy` dans Unity.
+
+### Instantiate
+
+`Instantiate(source)` crée une copie et rend l'**identifiant** du nouvel objet (un `int`).
+
+| Forme | Effet |
+| --- | --- |
+| `Instantiate(source)` | Copie à la place du modèle |
+| `Instantiate(source, position)` | … à une position `Vector3` en mètres (comme `transform.position`) |
+| `Instantiate(source, position, rotationY)` | … tournée de `rotationY` degrés |
+| `Instantiate(source, position, rotationY, parentId)` | … comme enfant d'un autre objet |
+
+La `source` peut être :
+
+- l'identifiant d'un objet de la scène (`Instantiate(12)`) ou son nom (`Instantiate("Balle")`) : c'est le « modèle », copié avec tous ses enfants ;
+- un asset du catalogue : `"crate"` en 2D, un modèle ou une primitive 3D (`"primitive-cube"`).
+
+Astuce : un modèle **caché ou désactivé** dans la scène sert de prefab. Ses copies apparaissent visibles et actives, et leurs scripts redémarrent (`Awake`, `Start`…) avec les valeurs écrites dans le modèle.
+
+### Destroy
+
+`Destroy()` détruit l'objet du script, `Destroy(id)` un autre objet, `Destroy(id, secondes)` après un délai de jeu. Les enfants sont détruits avec lui et `OnDestroy()` est appelé sur leurs scripts. Les copies créées en jeu sont retirées de la scène ; un objet placé dans l'éditeur est seulement marqué détruit, comme avec l'action Blueprint, et **Stop** le rétablit.
+
+### Références
+
+`gameObject.id` (lecture seule), `Find("Nom")`, `FindWithTag("ennemi")`, `CountWithTag("ennemi")` (rendent `0` si rien ne correspond), et `GameObject.Exists(id)`, `GameObject.Name(id)`, `GameObject.Position(id)`, `GameObject.SetPosition(id, position)`, `GameObject.SetActive(id, bool)`, `GameObject.Parent(id)`, `GameObject.SetParent(id, parentId)` (`0` détache).
+
+### Pool d'objets
+
+Pour les objets créés très souvent (balles, particules, ennemis), `Prefab.Preload("Balle", 20)` prépare 20 copies cachées. `Instantiate("Balle")` les réutilise au lieu d'en créer de nouvelles, et `Prefab.Release(id)` en rend une au pool au lieu de la détruire.
+
+Limites : 128 instanciations par image, 10 000 objets par scène, 256 objets par pool.
+
+### Exercice gratuit — WarLike Academy
+
+Un canon qui tire une balle par seconde ; chaque balle disparaît au bout de 3 secondes.
+
+```csharp
+public float cadence = 1;
+private float attente = 0;
+
+Start() {
+    Prefab.Preload("Balle", 10);
+}
+
+Update() {
+    attente = attente - Time.deltaTime;
+    if (attente <= 0) {
+        attente = cadence;
+        int balle = Instantiate("Balle", transform.position);
+        Destroy(balle, 3);
+    }
+}
+```
+
+## WS.24 — Events System
+
+Des scripts qui se parlent sans se connaître : l'un annonce « porte ouverte », tous ceux qui écoutent réagissent.
+
+### Émettre
+
+| Appel | Effet |
+| --- | --- |
+| `Events.Emit("nom")` · `Events.Emit("nom", valeur)` | Envoie l'événement à tous les scripts abonnés |
+| `Events.SendTo(id, "nom", valeur)` | Seulement aux scripts de l'objet `id` |
+| `SendMessage(id, "Methode", valeur)` | Appelle `Methode` sur les scripts de l'objet `id` qui la possèdent, sans abonnement |
+
+Un nom d'événement contient des lettres, chiffres, `_ . : -` (60 caractères), par exemple `"porte.ouverte"`. La valeur est une donnée simple (nombre, texte, booléen, `Vector3`) copiée : le récepteur ne peut pas modifier celle de l'émetteur.
+
+### Écouter
+
+```csharp
+Start() {
+    Events.On("porte.ouverte", "QuandPorteOuverte");   // à chaque fois
+    Events.Once("boss.mort", "Victoire");              // une seule fois
+}
+
+void QuandPorteOuverte(int code) { Log("Porte " + code); }
+void Victoire() { Log("Gagné !"); }
+```
+
+Une méthode d'écoute prend 0 ou 1 paramètre (la valeur). `Events.Off("nom", "Methode")` arrête une écoute, `Events.Off("nom")` toutes celles de cet événement. Pendant l'écoute, `Events.Value()`, `Events.Name()` et `Events.Sender()` (identifiant de l'émetteur, `0` pour un signal sans acteur) décrivent l'événement.
+
+### Ordre de livraison
+
+Les événements sont livrés **après `Update`**, dans l'ordre d'émission et l'ordre des scripts, avant `LateUpdate`. Un événement émis par une méthode d'écoute est livré dans la même image, au tour suivant (8 tours au plus, puis la suite à l'image d'après) : pas de récursion infinie. Limites : 1 024 événements par image, 32 abonnements par script, 16 Ko par valeur.
+
+Les abonnements font partie de l'état du script : ils sont conservés par `Save.Game` et retrouvés par `Save.Load`, sans relancer `Start`.
+
+### Pont avec les Blueprints
+
+`Events.Emit("porte")` émet aussi le signal Blueprint « porte » ; un signal Blueprint « alarme » (action *Émettre un signal*, dialogue, animation, `game:saved`…) arrive aux scripts abonnés à `"alarme"`, avec `Events.Sender()` égal à l'acteur du signal. Un même événement n'est jamais livré deux fois.
+
+Dans l'aperçu du Script Studio, les événements fonctionnent vraiment, mais seul le script affiché écoute.
+
+### Exercice gratuit — WarLike Academy
+
+Un interrupteur prévient toutes les lampes, sans connaître leur nombre.
+
+```csharp
+// Interrupteur.wls
+Update() {
+    if (Input.GetKeyDown("e")) { Events.Emit("lumiere", true); }
+}
+
+// Lampe.wls (sur chaque lampe)
+Start() { Events.On("lumiere", "Basculer"); }
+void Basculer(bool allumee) { light.enabled = allumee; }
+```
+
+## WS.25 — Programmation orientée objet
+
+Déclare tes propres classes dans un script : des objets avec leurs données et leurs méthodes, comme en C#.
+
+### Classe, champs, constructeur
+
+```csharp
+class Arme {
+    public string nom;
+    private int munitions;
+
+    public Arme(string n, int m) {   // constructeur : même nom que la classe
+        nom = n;
+        munitions = m;
+    }
+
+    public bool Tirer() {
+        if (munitions <= 0) { return false; }
+        munitions--;
+        return true;
+    }
+}
+
+Arme arme;                           // un champ du script qui contient un objet (null au départ)
+
+Start() {
+    arme = new Arme("Pistolet", 6);
+    arme.Tirer();
+    Log(arme.nom);
+}
+```
+
+Les classes se déclarent au niveau du script (avant ou après les champs et méthodes du script, ou dans `public class MonScript : MonoBehaviour { }`). Un champ, une variable ou un paramètre peut avoir le type d'une classe ; sa valeur par défaut est `null`. `var a = new Arme("x", 1);` déduit le type.
+
+### Encapsulation
+
+| Accès | Visible depuis |
+| --- | --- |
+| `public` | partout |
+| `protected` | la classe et ses sous-classes |
+| `private` (par défaut) | la classe seulement |
+
+Les **propriétés** exposent une donnée sans la livrer :
+
+```csharp
+public int Vie { get; private set; } = 100;           // lue partout, modifiée dans la classe
+public bool Mort { get { return Vie <= 0; } }         // calculée
+public int Niveau { get { return niveau; } set { niveau = Mathf.Clamp(value, 1, 99); } }
+```
+
+Le compilateur refuse l'accès à un membre `private` ou `protected` depuis l'extérieur, l'écriture d'une propriété en lecture seule et `new` sur un constructeur `private`.
+
+### Héritage
+
+```csharp
+abstract class Ennemi {
+    protected int pv;
+    public Ennemi(int vie) { pv = vie; }
+    public abstract int Score();                         // à écrire dans chaque sous-classe
+    public virtual void Toucher(int d) { pv = pv - d; }  // peut être redéfinie
+}
+
+class Dragon : Ennemi {
+    private int armure = 2;
+    public Dragon() : base(50) { }                       // appelle le constructeur d'Ennemi
+    public override int Score() { return 100; }
+    public override void Toucher(int d) {
+        if (armure > 0) { armure--; return; }
+        base.Toucher(d);                                 // la version d'Ennemi
+    }
+}
+```
+
+- Héritage simple (`class B : A`), 8 niveaux au plus. Seul le script lui-même hérite de `MonoBehaviour`.
+- Une méthode redéfinie doit être `virtual`, `abstract` ou `override` dans la classe de base, garder la même signature, et porter `override`. L'appel choisit la version de l'objet réel (`Ennemi e = new Dragon(); e.Score()` donne `100`).
+- Une classe `abstract` ne se crée pas avec `new` ; une classe concrète redéfinit toutes les méthodes `abstract`.
+- `objet is Dragon` teste le type, `objet as Dragon` convertit (ou donne `null`). `this.champ` désigne le champ de l'objet.
+
+### Références et sauvegarde
+
+Un objet est une **référence** : `Arme b = a;` puis `b.nom = "x"` modifie aussi `a`. Les objets d'un script sont gardés d'une image à l'autre, dans `Save.Game` / `Save.Load`, dans les champs `[Persist]` et dans `JSON.Stringify` / `JSON.Parse`, avec leurs références partagées et leurs cycles (`$class`, `$id`, `$ref` dans le JSON). Une valeur envoyée par `Events.Emit` est une copie.
+
+Les méthodes d'une classe peuvent appeler l'API WarScript (`Log`, `Events`, `Save`…) ; elles agissent pour l'objet du script. Les champs `public` d'un type objet n'apparaissent pas dans l'Inspector.
+
+Limites : 16 classes par script, 48 membres par classe, 256 `new` par appel de méthode, 4 096 objets en mémoire par script, 16 appels imbriqués. Pas de membres `static`, ni de surcharge (un constructeur et un nom de méthode par classe). La conversion C# ne prend pas encore les classes en charge.
+
+### Exercice gratuit — WarLike Academy
+
+Un inventaire d'objets dont chaque sorte s'utilise différemment.
+
+```csharp
+abstract class Objet {
+    public string Nom { get; private set; }
+    public Objet(string nom) { Nom = nom; }
+    public abstract void Utiliser();
+}
+class Potion : Objet {
+    public Potion() : base("Potion") { }
+    public override void Utiliser() { health = health + 25; }
+}
+class Cle : Objet {
+    private int porte;
+    public Cle(int idPorte) : base("Clé") { porte = idPorte; }
+    public override void Utiliser() { Events.SendTo(porte, "ouvrir"); }
+}
+
+Objet enMain;
+
+Start() { enMain = new Potion(); }
+
+Update() {
+    if (Input.GetKeyDown("e") && enMain != null) {
+        enMain.Utiliser();
+        Log(enMain.Nom + " utilisé");
+        enMain = null;
+    }
+}
+```
+
+## WS.26 — Collections
+
+Ranger plusieurs valeurs dans une seule variable : tableaux, listes et dictionnaires, comme en C#.
+
+### Tableaux — taille fixe
+
+```csharp
+int[] scores = { 3, 1, 2 };               // valeurs de départ
+string[] noms = new string[] { "Léa", "Tom" };
+float[] vitesses = new float[10];         // 10 cases à 0
+
+scores[0] = 5;                            // les cases commencent à 0
+for (int i = 0; i < scores.Length; i++) { Log(scores[i]); }
+```
+
+### List<T> — taille variable
+
+```csharp
+List<string> sac = new List<string>();
+sac.Add("Potion");
+sac.Insert(0, "Clé");
+if (sac.Contains("Potion")) { sac.Remove("Potion"); }
+Log(sac.Count + " objet(s), premier : " + sac[0]);
+```
+
+| Méthode | Effet |
+| --- | --- |
+| `Add(x)` · `Insert(i, x)` · `AddRange(autreListe)` | Ajoute |
+| `Remove(x)` (rend `bool`) · `RemoveAt(i)` · `Clear()` | Retire |
+| `Contains(x)` · `IndexOf(x)` (`-1` si absent) | Cherche |
+| `Sort()` (nombres, chaînes, booléens) · `Reverse()` | Range |
+| `ToArray()` · `Count` | Copie en tableau · nombre d'éléments |
+
+### Dictionary<K, V> — des valeurs rangées par clé
+
+```csharp
+Dictionary<string, int> stock = new Dictionary<string, int> { { "bois", 3 }, { "pierre", 1 } };
+stock["bois"] += 2;                        // lit puis écrit
+stock["fer"] = 7;                          // ajoute ou remplace
+int or = stock.GetValueOrDefault("or", 0); // 0 si la clé n'existe pas
+if (stock.ContainsKey("pierre")) { stock.Remove("pierre"); }
+```
+
+La clé est un `int` ou un `string`. Lire `stock["x"]` sans clé `"x"` est une erreur : teste avec `ContainsKey` ou utilise `GetValueOrDefault`. `Add(clé, valeur)` refuse une clé déjà présente. `Keys` et `Values` donnent des listes, `Count` le nombre de paires. L'ordre est celui des ajouts.
+
+### foreach
+
+```csharp
+foreach (string objet in sac) { Log(objet); }
+foreach (var paire in stock) { Log(paire.Key + " : " + paire.Value); }
+foreach (string lettre in "WarLike") { }
+```
+
+Modifier une collection pendant qu'on la parcourt est une erreur (comme en C#) : parcours une copie, `foreach (int x in liste.ToArray())`, ou utilise `for`.
+
+### Types et références
+
+- Les éléments ont un type, vérifié par le compilateur et à l'exécution : `List<Arme>`, `Dictionary<int, List<string>>`, `List<int[]>`… Une `List<int>` ne va pas dans une `List<float>`.
+- Une collection est une **référence**, comme un objet : `List<int> b = a;` puis `b.Clear()` vide aussi `a`. Un champ collection vaut `null` tant qu'on ne l'a pas créé avec `new` ou `{ … }`.
+- Les chaînes ont aussi `Length`, `mot[i]` et `foreach`.
+- Les collections sont gardées entre les images, dans `Save.Game`, `[Persist]` et `JSON.Stringify` (avec leur type, `$list` / `$dict`).
+
+Limites : 4 096 éléments par collection, 256 éléments dans `{ … }`, tableaux à une dimension (utilise `List<int[]>` pour une grille). Les champs de type collection n'apparaissent pas dans l'Inspector.
+
+### Exercice gratuit — WarLike Academy
+
+Un tableau des scores qui garde les 5 meilleurs et compte les parties de chaque joueur.
+
+```csharp
+[Persist] Dictionary<string, int> parties = new Dictionary<string, int>();
+List<int> meilleurs = new List<int>();
+
+void FinDePartie(string joueur, int score) {
+    parties[joueur] = parties.GetValueOrDefault(joueur, 0) + 1;
+    meilleurs.Add(score);
+    meilleurs.Sort();
+    meilleurs.Reverse();
+    while (meilleurs.Count > 5) { meilleurs.RemoveAt(meilleurs.Count - 1); }
+    foreach (var p in parties) { Log(p.Key + " : " + p.Value + " partie(s)"); }
+}
+```

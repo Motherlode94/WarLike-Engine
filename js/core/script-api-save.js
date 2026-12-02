@@ -1,4 +1,5 @@
 // @ts-check
+import {snapshotScriptValue,restoreScriptValue} from './script-api-oop.js';
 // WS.22 — Save System for WarScript.
 //
 // Persistent variables (like Unity PlayerPrefs), per project and per player profile:
@@ -198,8 +199,9 @@ export function callSaveScript(ctx,name,args){
    if(seconds&&typeof ctx.saveGame!=='function')throw Error('Sauvegarde automatique disponible uniquement en Play.');
    Object.assign(scriptAutoSave,{seconds,slot:slotName(args[1]??'auto'),elapsed:0});return null;
   }
-  case 'JSON.Stringify':arity(args,1,name);return scriptJson(args[0]);
-  case 'JSON.Parse':arity(args,1,name);return parseScriptJson(args[0]);
+  // WS.25: objects keep their class, shared objects and cycles ($class/$id/$ref).
+  case 'JSON.Stringify':arity(args,1,name);return scriptJson(snapshotScriptValue(args[0]));
+  case 'JSON.Parse':arity(args,1,name);return restoreScriptValue(parseScriptJson(args[0]));
  }
  throw Error('Méthode de sauvegarde inconnue : '+name);
 }

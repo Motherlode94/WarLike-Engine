@@ -5,7 +5,7 @@ import {CameraTransition3d} from './camera-transition-3d.js';
 import {V,clamp,objectBounds3d,playableActor,record,sceneCamera3d,view3d,EDITOR_MAX_RADIUS_3D} from './viewport-3d-shared.js';
 import {getModelGeometry} from '../assets/real-models-3d.js';
 import {prepareMeshColliders3d,setMeshColliderLoader} from './unity-physics-3d.js';
-import {resetCloth3d,stepCloth3d} from './cloth-3d.js';
+import {prepareCloth3d,resetCloth3d,setClothMeshLoader,stepCloth3d} from './cloth-3d.js';
 import {activateRapierQueries3d,createRapierScene,disposeRapierScene,loadRapier3d,moveRapierCharacter3d,stepRapierScene,synchronizeRapierScene} from './rapier-physics-3d.js';
 import {activeSceneCamera,cameraMovementYaw,sceneCameraView} from './scene-camera-3d.js';
 import {cameraHandoffStep,cameraObstacleForEntity,cameraPose,cameraRigFor,cameraTargetFor,resolveCameraBoom} from './play-camera.js';
@@ -101,6 +101,8 @@ export function createGameFlow3d(vp){
  const enterPlay=()=>{
   view3d.drag=null;vp.boomDistance=null;cameraHandoffRemaining=0;lastCameraActor=null;lastCameraScene=null;resetCloth3d();
   const p=playableActor(state.entities),pt=playerTarget(),rig=p?cameraRigFor(p):null;view3d.followPlayer=!!pt&&!activeSceneCamera(state.entities);if(pt&&rig){view3d.target=pt.slice();view3d.radius=rig.distance;view3d.yaw=Math.PI-(Number(p.rotation)||0)*Math.PI/180;view3d.pitch=rig.mode==='firstPerson'?0:rig.mode==='orbit'?.62:.18}
+  // Cloth simulates the object's own GLB mesh: load it (the cloth starts once it is ready).
+  setClothMeshLoader(getModelGeometry);prepareCloth3d(state.entities);
   if(gameProject.physics3d==='builtin')return;
   const token=++physicsGeneration;
   // Mesh Colliders need their GLB triangles before the physics world is built.

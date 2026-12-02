@@ -115,7 +115,8 @@ export function meshColliderTriangles3d(o){
  const source=meshSources.get(id);
  if(!source)throw Error('Mesh Collider : maillage '+id+' pas encore chargé.');
  if(source.status==='error')throw Error('Mesh Collider : '+source.message);
- const e=extent(o),scale=[e.x/source.normalizedSize[0],e.y/source.normalizedSize[1],e.z/source.normalizedSize[2]];
+ // A flat model (a plane) has a normalized size of 0 on one axis: its vertices are all 0 there.
+ const e=extent(o),fit=(/** @type {number} */size,/** @type {number} */normalized)=>normalized>1e-6?size/normalized:1,scale=[fit(e.x,source.normalizedSize[0]),fit(e.y,source.normalizedSize[1]),fit(e.z,source.normalizedSize[2])];
  const vertices=new Float32Array(source.vertices.length),indices=new Uint32Array(source.vertices.length/3);
  for(let i=0;i<source.vertices.length;i++)vertices[i]=source.vertices[i]*scale[i%3];
  for(let i=0;i<indices.length;i++)indices[i]=i;
@@ -132,7 +133,7 @@ export function wheelState(o){o._wheelCollider??={isGrounded:false,rpm:0,rotatio
 export function wheelRapierSettings(w,chassisMass){
  const mass=Math.max(.1,n(chassisMass,1)),radius=Math.max(.01,n(w.radius,.5));
  return {radius,restLength:Math.max(.001,n(w.suspensionDistance,.3)),stiffness:Math.max(0,n(w.spring,35000))/mass,damping:Math.max(0,n(w.damper,4500))/mass,
-  engineForce:n(w.motorTorque)/radius,brake:Math.max(0,n(w.brakeTorque))/radius/Math.max(1,mass/20),steering:-n(w.steerAngle)*Math.PI/180,
+  engineForce:n(w.motorTorque)/radius,brake:Math.max(0,n(w.brakeTorque))/radius/Math.max(1,mass/20),steering:n(w.steerAngle)*Math.PI/180,
   frictionSlip:Math.max(0,n(w.forwardStiffness,1))*10.5,sideStiffness:Math.max(0,n(w.sidewaysStiffness,1))};
 }
 

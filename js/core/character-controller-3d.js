@@ -63,7 +63,12 @@ export function moveCharacter(object,x,y,z,entities,dt=1/60){
  else{
   let side=motion.x||motion.z?moveBody3d(object,motion.x*64,motion.z*64,0,entities):null;
   if(side&&(side.blockedX||side.blockedY)&&settings.stepOffset>0&&state.isGrounded&&motion.y<=0)side=stepUp(object,motion,settings,entities,side);
-  const vertical=motion.y?moveBody3d(object,0,0,motion.y*64,entities,{slide:false}):null;
+  let vertical=motion.y?moveBody3d(object,0,0,motion.y*64,entities,{slide:false}):null;
+  // Steeper than Slope Limit: the character is not standing; it slides down the slope (Unity behaviour).
+  const normal=vertical?.groundNormal;
+  if(normal&&motion.y<0&&Math.acos(Math.min(1,normal.y))*180/Math.PI>settings.slopeLimit+.5){
+   vertical=slideDown(object,normal,motion.y,entities);
+  }
   result={blockedX:!!side?.blockedX,blockedY:!!side?.blockedY,grounded:vertical?!!vertical.grounded:!!side?.grounded,ceiling:!!vertical?.ceiling};
  }
  const moved={x:(n(object.x)-before.x)/64,y:n(object.elevation3d)-before.z,z:(n(object.y)-before.y)/64};
@@ -74,6 +79,19 @@ export function moveCharacter(object,x,y,z,entities,dt=1/60){
  state.collisionFlags=(sides?CollisionFlags.Sides:0)|(result?.ceiling?CollisionFlags.Above:0)|(state.isGrounded?CollisionFlags.Below:0);
  object.grounded3d=state.isGrounded;
  return state.collisionFlags;
+}
+
+/** Slide along a too-steep surface: the downward motion projected on the slope plane (gravity along it).
+ * @param {any} object @param {{x:number,y:number,z:number}} normal @param {number} dy metres (negative) @param {any[]} entities */
+function slideDown(object,normal,dy,entities){
+ const g={x:0,y:dy,z:0},along=g.x*normal.x+g.y*normal.y+g.z*normal.z;
+ // Gravity minus its part into the surface: points down the slope.
+ const slide={x:g.x-normal.x*along,y:g.y-normal.y*along,z:g.z-normal.z*along},len=Math.hypot(slide.x,slide.y,slide.z);
+ if(len<1e-6)return {grounded:false};
+ // Full fall distance along the slope (a steeper slope gives a faster slide).
+ const scale=Math.abs(dy)/len;
+ const result=moveBody3d(object,slide.x*scale*64,slide.z*scale*64,slide.y*scale*64,entities);
+ return {...result,grounded:false,steep:true};
 }
 
 /** PhysX controller « up, side, down » pass: when the side move is blocked on the ground, lift by Step Offset,

@@ -49,6 +49,8 @@ Start() {
     WheelCollider.SetMotorTorque(32, 120);
     WheelCollider.SetMotorTorque(33, 120);
     WheelCollider.SetMotorTorque(34, 120);
+    WheelCollider.SetSteerAngle(31, 15);
+    WheelCollider.SetSteerAngle(32, 15);
 }
 Update() {
     rpm = WheelCollider.RPM(31);
@@ -72,7 +74,12 @@ const entities=[
  box(40,'Base robot',{x:384,y:384,elevation3d:1,color:'#6c757d',boxCollider:c('boxCollider'),articulationBody:c('articulationBody',{immovable:true})}),
  box(41,'Bras robot',{parentId:40,x:448,y:384,elevation3d:1,color:'#adb5bd',boxCollider:c('boxCollider'),articulationBody:c('articulationBody',{jointType:'revolute',anchorX:-.5,axisX:0,axisY:0,axisZ:1,driveTarget:-60,driveStiffness:2000,driveDamping:100,driveForceLimit:5000})}),
  // Cloth: a flag pinned along its top edge.
- box(50,'Drapeau',{x:-192,y:192,w:128,depth3d:4,h:128,elevation3d:1.5,color:'#c8584a',cloth:c('cloth',{resolution:12,pin:'top',randomAccelerationX:2})})
+ box(50,'Drapeau',{x:-192,y:192,w:128,depth3d:4,h:128,elevation3d:1.5,color:'#c8584a',cloth:c('cloth',{resolution:12,pin:'top',randomAccelerationX:2})}),
+ // Cloth on a real GLB: the banner model's own vertices are simulated.
+ box(51,'Bannière GLB',{x:-448,y:192,w:96,depth3d:24,h:160,elevation3d:1.2,assetId:'free-fantasy-town-kit-banner-red',cloth:c('cloth',{pin:'top',color:'#b8323c'})}),
+ // Character Controller on a 60° slope: steeper than Slope Limit 45°, it slides down.
+ box(60,'Pente raide',{x:640,y:-160,w:320,depth3d:320,h:16,elevation3d:1,rotationZ3d:60,color:'#9a8c7a',boxCollider:c('boxCollider')}),
+ box(61,'Glisseur',{x:784,y:-16,w:32,depth3d:32,h:96,elevation3d:2.6,color:'#e07a5f',characterController:{...defaultCharacterController(),radius:.25,height:1.5},warScripts:[{scriptId:'slider',name:'Slider.wls',source:`Update() { controller.SimpleMove(0, 0); }`}]})
 ];
 
 let browser;
@@ -123,7 +130,8 @@ try{
    const o=id=>state.entities.find(e=>e.id===id),f=id=>o(id)?.warScripts?.[0]?.runtime;
    const cloth=clothVertices(o(50));
    return {player:{x:o(10).x,z:o(10).elevation3d,fields:f(10)?.fields,error:f(10)?.error},ball:{z:o(21).elevation3d,fields:f(21)?.fields,error:f(21)?.error},
-    door:o(25).rotation,car:{y:o(30).y,fields:f(30)?.fields,error:f(30)?.error},arm:{x:o(41).x,z:o(41).elevation3d},
+    door:o(25).rotation,car:{y:o(30).y,rotation:o(30).rotation,fields:f(30)?.fields,error:f(30)?.error},wheel:{x:o(31).x,y:o(31).y,spin:o(31).rotationX3d,yaw:o(31).rotation},arm:{x:o(41).x,z:o(41).elevation3d},
+    slider:{x:o(61).x,z:o(61).elevation3d,error:f(61)?.error},banner:(()=>{const v=clothVertices(o(51));if(!v)return null;let top=-Infinity,bottom=Infinity;for(let i=1;i<v.points.length;i+=3){top=Math.max(top,v.points[i]);bottom=Math.min(bottom,v.points[i])}return {source:v.source,vertices:v.points.length/3,triangles:v.triangles.length/3,top,bottom}})(),
     cloth:cloth?{top:cloth.points[1],bottom:cloth.points[(cloth.rows-1)*cloth.cols*3+1]}:null};
   });
   const start=await read();
@@ -133,6 +141,11 @@ try{
   },null,{timeout:20000}).then(read).catch(async e=>{console.log('STATE',JSON.stringify(await read()),await page.evaluate(async()=>{const s=(await globalThis.__WARLIKE_IMPORT__('js/core/runtime-session.js')).runtimeSession;return JSON.stringify({phase:s.phase,diag:s.diagnostics?.slice?.(0,8)})}));throw e});
   const end=done;
   await page.screenshot({path:path.join(output,'game-play.png')});
+  // Close-ups: the car with its wheels, then the two cloths.
+  for(const [name,id,radius] of [['game-car',30,7],['game-cloth',50,9]]){
+   await page.evaluate(async([id,radius])=>{const {view3d}=await globalThis.__WARLIKE_IMPORT__('js/core/viewport-3d-shared.js'),{state}=await globalThis.__WARLIKE_IMPORT__('js/core/state.js');const o=state.entities.find(e=>e.id===id);view3d.target=[o.x/64+(o.w||64)/128,o.elevation3d+.6,o.y/64+(o.depth3d||64)/128];view3d.radius=radius;view3d.pitch=.35;view3d.yaw=.6},[id,radius]);
+   await page.waitForTimeout(400);await page.screenshot({path:path.join(output,name+'.png')});
+  }
   for(const part of [end.player,end.ball,end.car])assert.equal(part.error||'','',JSON.stringify(part));
   // Character Controller.
   assert.ok(end.player.x+32<=256+2&&end.player.x>200,'stopped at the wall: '+end.player.x);
@@ -149,6 +162,19 @@ try{
   assert.ok(Math.abs(end.car.y-start.car.y)>64,'car drove: '+(end.car.y-start.car.y));
   assert.equal(end.car.fields.grounded,true);assert.ok(Math.abs(end.car.fields.rpm)>1,'rpm '+end.car.fields.rpm);
   checks.push('Wheel Collider ×4: SetMotorTorque drove the car '+(Math.abs(end.car.y-start.car.y)/64).toFixed(1)+' m, RPM '+Math.round(end.car.fields.rpm));
+  // The wheel objects follow: they moved with the car, spin, and the steered car turned right.
+  assert.ok(Math.hypot(end.wheel.x-start.wheel.x,end.wheel.y-start.wheel.y)>48,'wheel object moved with the car: '+JSON.stringify([start.wheel,end.wheel]));
+  assert.notEqual(Math.round(end.wheel.spin),Math.round(start.wheel.spin||0),'wheel spins');
+  assert.ok(Number(end.car.rotation)>1,'positive Steer Angle turned the car right: '+end.car.rotation);
+  checks.push('Wheels: the wheel objects follow the car, spin and steer; Steer Angle 15° turned the car '+Math.round(end.car.rotation)+'° to the right');
+  // Steep slope.
+  assert.equal(end.slider.error||'','');
+  assert.ok(end.slider.z<1&&Math.abs(end.slider.x-784)>64,'slid down the 60° slope: '+JSON.stringify(end.slider));
+  checks.push('Character Controller on a 60° slope (Slope Limit 45°): slid '+(Math.abs(end.slider.x-784)/64).toFixed(1)+' m down');
+  // Cloth on the GLB banner.
+  assert.ok(end.banner&&end.banner.source==='mesh'&&end.banner.vertices>8&&end.banner.triangles>4,'banner cloth uses its GLB mesh: '+JSON.stringify(end.banner));
+  assert.ok(Math.abs(end.banner.top-3.7)<.02,'banner top pinned: '+end.banner.top);
+  checks.push('Cloth on the GLB banner: '+end.banner.vertices+' welded vertices, '+end.banner.triangles+' triangles of the model, top pinned');
   // Articulation.
   assert.ok(Math.abs(end.arm.x-432)<6&&Math.abs(end.arm.z-.567)<.08,'arm at −60°: '+JSON.stringify(end.arm));
   checks.push('Articulation Body: revolute drive holds the arm at −60°');

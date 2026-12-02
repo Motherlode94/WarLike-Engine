@@ -26,7 +26,15 @@ const included=o=>(o.roadSpline||o.roadJunction3d)?o.enabled!==false&&o.collisio
 // An Articulation Body moves under physics, except the immovable root of its chain.
 const articulated=o=>on(o.articulationBody)&&!(o.articulationBody.immovable===true);
 // Unity Rigidbody rotates freely; WarLike's legacy body locks its rotation unless asked. A Hinge Joint needs it to turn.
-const freeRotation=o=>o.rigidbody3d?.lockRotations===false||articulated(o)||on(o.hingeJoint3d);
+// A car chassis (ancestor of a Wheel Collider) must pitch, roll and turn on its wheels.
+let chassisIds=new Set();
+const freeRotation=o=>o.rigidbody3d?.lockRotations===false||articulated(o)||on(o.hingeJoint3d)||chassisIds.has(o.id);
+/** @param {any[]} entities */
+function wheelChassisIds(entities){
+ const byId=new Map(entities.map(o=>[o.id,o])),ids=new Set();
+ for(const o of entities){if(!on(o.wheelCollider))continue;let p=byId.get(o.parentId),guard=0;while(p&&guard++<32){ids.add(p.id);p=byId.get(p.parentId)}}
+ return ids;
+}
 const dynamic=o=>(!!o.rigidbody3d?.enabled&&!o.rigidbody3d.kinematic||articulated(o))&&!characterBody3d(o)&&!o.ai?.enabled;
 const bodyConfig=o=>JSON.stringify([dynamic(o),characterBody3d(o),o.rigidbody3d,o.collider3d,o.characterController,o.boxCollider,o.sphereCollider,o.capsuleCollider,o.meshCollider,o.terrainCollider,o.hingeJoint3d,o.fixedJoint3d,o.articulationBody,o.controller3d,o.joint3d??o.characterJoint3d??o.configurableJoint3d,!!o.ai?.enabled,o.terrainHeightfield?o.terrainRevision3d||0:null,o.roadSpline?o.roadSpline:null,o.roadJunction3d?o.roadJunction3d:null,o.roadStreetscape3d||null].map((v,i)=>i===2&&v?Object.fromEntries(Object.entries(v).filter(([k])=>!['vx','vy','vz'].includes(k))):v));
 const scenePosition=o=>({x:n(o.x),y:n(o.y),z:n(o.elevation3d)});
@@ -92,6 +100,7 @@ const anchorOn=(from,to,anchor)=>{const a=colliderPosition3d(from),b=colliderPos
 export function createRapierScene(RAPIER,entities,gravity=15){
  if(!RAPIER?.World)throw Error('Rapier 3D not initialized');
  const world=new RAPIER.World({x:0,y:-Math.max(0,gravity),z:0}),actors=new Map(),joints=new Map(),errors=[],skipped=new Map();
+ chassisIds=wheelChassisIds(entities);
  for(const o of entities){
   if(!included(o))continue;
   if(o.roadJunction3d){
@@ -251,7 +260,10 @@ export function createRapierScene(RAPIER,entities,gravity=15){
     controller.setWheelSuspensionStiffness(i,settings.stiffness);controller.setWheelSuspensionCompression(i,settings.damping);controller.setWheelSuspensionRelaxation(i,settings.damping);
     controller.setWheelFrictionSlip(i,settings.frictionSlip);controller.setWheelSideFrictionStiffness(i,settings.sideStiffness);controller.setWheelMaxSuspensionTravel?.(i,settings.restLength);
    });
-   vehicles.push({controller,chassis,wheels,chassisMass});
+   // Each wheel's authored orientation relative to the chassis, kept under the steering and spin shown in Play.
+   const chassisRotation=rotationQuaternion3d(chassis.entity),inverse={x:-chassisRotation.x,y:-chassisRotation.y,z:-chassisRotation.z,w:chassisRotation.w};
+   const rest=wheels.map(w=>mulQuat(inverse,rotationQuaternion3d(w)));
+   vehicles.push({controller,chassis,wheels,chassisMass,rest});
   }
  }
  // Unity Articulation Bodies: reduced-coordinate chains (Rapier multibody joints) along the hierarchy.
@@ -272,7 +284,7 @@ export function createRapierScene(RAPIER,entities,gravity=15){
  world.propagateModifiedBodyPositionsToColliders?.();
  const colliderEntities=new Map();
  for(const r of actors.values()){if(r.collider)colliderEntities.set(r.collider.handle,r.entity);for(const extra of r.extraColliders||[])colliderEntities.set(extra.handle,r.entity)}
- activeScene={world,actors,joints,skipped,errors,vehicles,articulations,api:RAPIER,entityCount:entities.length,entities:new Set(entities),colliderEntities};return activeScene;
+ activeScene={world,actors,joints,skipped,errors,chassisIds,vehicles,articulations,api:RAPIER,entityCount:entities.length,entities:new Set(entities),colliderEntities};return activeScene;
 }
 // Activate only for a live 3D Play session. Independent physics tests and 2D
 // previews must not accidentally acquire this world's collision ownership.
@@ -320,6 +332,9 @@ export function moveRapierCharacter3d(scene,o,dx,dy,dz,{ignore=null,entities=nul
   });
  }finally{if(slide===false)r.controller.setSlideEnabled?.(true)}
  const raw=r.controller.computedMovement(),v={x:raw.x,y:raw.y,z:raw.z};
+ // The most upward contact normal: the ground under the character (Slope Limit is judged on it).
+ let groundNormal=null;
+ for(let i=0,count=n(r.controller.numComputedCollisions?.());i<count;i++){const hit=r.controller.computedCollision(i),normal=hit?.normal1;if(normal&&normal.y>.05&&(!groundNormal||normal.y>groundNormal.y))groundNormal={x:normal.x,y:normal.y,z:normal.z}}
  // Rapier can drift through a flat support when repeatedly moving a stationary
  // kinematic capsule. Correct only against a real support under the destination;
  // sloped/rotated surfaces remain entirely under Rapier's control.
@@ -336,7 +351,7 @@ export function moveRapierCharacter3d(scene,o,dx,dy,dz,{ignore=null,entities=nul
  r.body.setTranslation(p,true);r.body.setNextKinematicTranslation?.(p);
  o.x+=v.x*64;o.y+=v.z*64;o.elevation3d=n(o.elevation3d)+v.y;o.grounded3d=r.controller.computedGrounded();r.lastPosition=scenePosition(o);
  scene.world.propagateModifiedBodyPositionsToColliders?.();
- return {blockedX:Math.abs(v.x-requested.x)>.001,blockedY:Math.abs(v.z-requested.z)>.001,blockedZ:Math.abs(v.y-requested.y)>.001,grounded:o.grounded3d,ceiling:requested.y>0&&v.y<requested.y-.001,hits:[]};
+ return {blockedX:Math.abs(v.x-requested.x)>.001,blockedY:Math.abs(v.z-requested.z)>.001,blockedZ:Math.abs(v.y-requested.y)>.001,grounded:o.grounded3d,ceiling:requested.y>0&&v.y<requested.y-.001,groundNormal,hits:[]};
 }
 function refreshRapierQueryPoses3d(scene){
  for(const r of scene.actors.values()){
@@ -415,6 +430,18 @@ function axisInertia(body,axis){
  return Math.max(1e-6,principal.x*local.x*local.x+principal.y*local.y*local.y+principal.z*local.z*local.z);
 }
 function mulQuat(a,b){return {w:a.w*b.w-a.x*b.x-a.y*b.y-a.z*b.z,x:a.w*b.x+a.x*b.w+a.y*b.z-a.z*b.y,y:a.w*b.y-a.x*b.z+a.y*b.w+a.z*b.x,z:a.w*b.z+a.x*b.y-a.y*b.x+a.z*b.w}}
+const axisAngle=(/** @type {{x:number,y:number,z:number}} */a,/** @type {number} */angle)=>{const s=Math.sin(angle/2);return {x:a.x*s,y:a.y*s,z:a.z*s,w:Math.cos(angle/2)}};
+/** The wheel object follows its Wheel Collider, like Unity's WheelCollider.GetWorldPose applied to the wheel:
+ * at the end of the suspension, steered around the suspension direction and spun around its axle.
+ * @param {any} v vehicle @param {number} i wheel index @param {any} w wheel entity @param {number} length suspension length @param {number} spin radians */
+function placeWheel(v,i,w,length,spin){
+ const body=v.chassis.body,t=body.translation(),q=body.rotation(),connection=v.controller.wheelChassisConnectionPointCs?.(i);if(!connection)return;
+ const local={x:connection.x,y:connection.y-length,z:connection.z},world=quatRotate(q,local);
+ const width=n(w.w,24)/64,height=n(w.h,24)/64,depth=n(w.depth3d,w.h||24)/64;
+ w.x=(t.x+world.x-width/2)*64;w.y=(t.z+world.z-depth/2)*64;w.elevation3d=t.y+world.y-height/2;
+ const steer=axisAngle({x:0,y:-1,z:0},n(v.controller.wheelSteering?.(i))),roll=axisAngle({x:1,y:0,z:0},n(spin));
+ Object.assign(w,quaternionEuler3d(mulQuat(mulQuat(q,mulQuat(steer,roll)),v.rest?.[i]||{x:0,y:0,z:0,w:1})));
+}
 /** Replace this step's drive force/torque on a body (cleared and set again every step). @param {any} body @param {'Force'|'Torque'} kind @param {{x:number,y:number,z:number}} axis @param {number} amount */
 function push(body,kind,axis,amount){body['reset'+kind+'s']?.(true);body['add'+kind]?.({x:axis.x*amount,y:axis.y*amount,z:axis.z*amount},true)}
 /** Unity Articulation drive: a spring-damper toward Target, solved implicitly (stable at any stiffness, like
@@ -463,6 +490,7 @@ export function stepRapierScene(scene,dt){
   const state=wheelState(w),rotation=n(v.controller.wheelRotation(i)),radius=Math.max(.01,n(w.wheelCollider.radius,.5));
   state.rpm=(rotation-state.rotation)/t/(2*Math.PI)*60;state.rotation=rotation;state.isGrounded=!!v.controller.wheelIsInContact(i);
   const length=n(v.controller.wheelSuspensionLength(i),radius),rest=Math.max(.001,n(w.wheelCollider.suspensionDistance,.3));state.suspensionCompression=Math.max(0,Math.min(1,1-length/rest));
+  placeWheel(v,i,w,length,rotation);
  });
  for(const r of scene.actors.values()){if(!r.isDynamic)continue;const {body,entity:o,width,depth,height}=r,p=body.translation(),v=body.linvel();const oldAffine=Array.isArray(o.worldMatrix3d)?[...o.worldMatrix3d]:null,oldReference=Array.isArray(o.matrixReference3d)?[...o.matrixReference3d]:null;o.x=(p.x-width/2)*64;o.y=(p.z-depth/2)*64;o.elevation3d=p.y-height/2;
   if(o.rigidbody3d){o.rigidbody3d.vx=v.x*64;o.rigidbody3d.vy=v.y;o.rigidbody3d.vz=v.z*64;r.lastVelocity=velocity(o)}

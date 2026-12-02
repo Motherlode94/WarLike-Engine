@@ -14,7 +14,7 @@
  body.reference-engine:not(.hub-open):not(.compact-workspace):not(.warlike-game-build) .workspace{
   height:calc(100dvh / var(--editor-ui-scale,1) - 60px - var(--warlike-toolbar-height,0px) - var(--warlike-footer-height,26px))!important;
   max-height:calc(100dvh / var(--editor-ui-scale,1) - 60px - var(--warlike-toolbar-height,0px) - var(--warlike-footer-height,26px))!important;
-  grid-template-columns:clamp(215px,var(--left-pane-width,240px),32vw) 5px minmax(0,1fr) 5px clamp(260px,var(--right-pane-width,320px),34vw)!important;
+  grid-template-columns:var(--dock-left-track,clamp(215px,var(--left-pane-width,240px),32vw)) var(--dock-left-splitter,5px) minmax(0,1fr) var(--dock-right-splitter,5px) var(--dock-right-track,clamp(260px,var(--right-pane-width,320px),34vw))!important;
   min-width:0!important;min-height:0!important;
  }
  body.reference-engine:not(.hub-open):not(.compact-workspace):not(.warlike-game-build):not(.scene-maximized):not(.project-floating) .center-stack{
@@ -349,3 +349,8 @@ body.reference-engine:not(.hub-open) #projectPanel .asset-grid{
  #hubOverlay .simple-hub-toolbar #hubNewProject{white-space:nowrap}
  #hubOverlay .simple-hub-list-actions{padding:12px!important}
 }
+
+/* Floating docks release their tracks, not only their contents. Preserve saved widths. */
+body.hierarchy-floating{--dock-left-track:0px;--dock-left-splitter:0px}
+body.inspector-floating{--dock-right-track:0px;--dock-right-splitter:0px}
+body.scene-maximized{--dock-left-track:0px;--dock-left-splitter:0px;--dock-right-track:0px;--dock-right-splitter:0px}

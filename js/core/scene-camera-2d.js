@@ -15,7 +15,7 @@ export const defaultSceneCamera2d=()=>({
  enabled:true,priority:0,mode:'follow',targetId:0,
  sizeMode:'orthographic',orthographicSize:360,zoom:1,
  followSharpness:9,offsetX:0,offsetY:0,pixelPerfect:false,
- backgroundMode:'legacy',backgroundImage:'',backgroundColor:'#87bce8',backgroundBottomColor:'#dcefff',
+ backgroundMode:'legacy',backgroundImage:'',backgroundFit:'cover',backgroundColor:'#87bce8',backgroundBottomColor:'#dcefff',
  sortMode:'default'
 });
 // Sprite draw order chosen on the active Camera 2D, like Unity's Transparency Sort Mode.
@@ -142,6 +142,11 @@ export function drawCameraBackground2d(ctx,camera,width,height,{resolveImage}={}
  ctx.save();const top=color(settings.backgroundColor,'#87bce8');
  if(mode==='gradient'){const gradient=ctx.createLinearGradient(0,0,0,height);gradient.addColorStop(0,top);gradient.addColorStop(1,color(settings.backgroundBottomColor,'#dcefff'));ctx.fillStyle=gradient}else ctx.fillStyle=top;
  ctx.fillRect(0,0,width,height);
- if(mode==='image'&&settings.backgroundImage){const img=resolveImage?.(settings.backgroundImage);if(img?.complete&&img.naturalWidth&&img.naturalHeight)ctx.drawImage(img,0,0,width,height)}
+ if(mode==='image'&&settings.backgroundImage){const img=resolveImage?.(settings.backgroundImage);if(img?.complete&&img.naturalWidth&&img.naturalHeight){const r=backgroundImageRect2d(img.naturalWidth,img.naturalHeight,width,height,settings.backgroundFit);ctx.drawImage(img,r.x,r.y,r.w,r.h)}}
  ctx.restore();return true;
+}
+
+export function backgroundImageRect2d(iw,ih,w,h,fit='cover'){
+ if(fit==='stretch')return {x:0,y:0,w,h};
+ const scale=(fit==='contain'?Math.min:Math.max)(w/iw,h/ih),dw=iw*scale,dh=ih*scale;return {x:(w-dw)/2,y:(h-dh)/2,w:dw,h:dh};
 }

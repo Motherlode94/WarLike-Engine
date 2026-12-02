@@ -1,3 +1,4 @@
+import {colliderEdit,editableCollider} from '../core/collider-editor-2d.js';
 import {defaultCollider2d,actor2d,solidCollider2d,controllerMode2d} from '../core/physics-2d.js';
 import {physicsDiagnostics2d,jointAnchor2d} from '../core/physics-tools-2d.js';
 import {colliderShape2d} from '../core/collider-shapes-2d.js';
@@ -15,6 +16,7 @@ export function renderPhysics2d(root,o,{component,field,selectField}){
   selectField(body,c,'shape','Forme',[{value:'box',label:'Rectangle'},{value:'circle',label:'Cercle'},{value:'capsule',label:'Capsule'}]);body.lastElementChild.querySelector('select')?.addEventListener('change',attach,{capture:true});
   flag(body,c,'enabled','Collider actif',attach);flag(body,c,'isTrigger','Trigger · laisser traverser',attach);
   numbers(body,c,[['offsetX','Décalage X'],['offsetY','Décalage Y'],['width','Largeur · 0 = sprite'],['height','Hauteur · 0 = sprite'],['radius','Rayon du cercle · 0 = auto'],['layer','Couche · 0 à 31'],['mask','Masque de collision · bits']],attach);
+  if(editableCollider(o,'collider2d')){const edit=document.createElement('button');edit.type='button';edit.textContent='Edit Collider';edit.disabled=state.playing;edit.setAttribute('aria-pressed',String(colliderEdit.id===o.id&&colliderEdit.key==='collider2d'));edit.onclick=()=>{if(state.playing)return;const active=colliderEdit.id===o.id&&colliderEdit.key==='collider2d';colliderEdit.id=active?null:o.id;colliderEdit.key=active?null:'collider2d';notify()};body.append(edit);}
   const note=document.createElement('small');note.textContent='Formes alignées aux axes, indépendantes de la rotation du sprite. Un solide bloque ; un trigger laisse traverser. Colliders affiche la forme, les vitesses et les articulations.';body.append(note);
  });
  if(o.rigidbody2d)component(root,'Rigidbody 2D',body=>{

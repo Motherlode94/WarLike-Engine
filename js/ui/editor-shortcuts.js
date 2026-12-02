@@ -44,7 +44,10 @@ export function openShortcutsWindow(){
   filter.addEventListener('input',()=>{const q=filter.value.trim().toLowerCase();for(const row of body.querySelectorAll('.editor-shortcut'))row.hidden=!!q&&!row.dataset.search.includes(q);for(const s of body.querySelectorAll('section'))s.hidden=![...s.querySelectorAll('.editor-shortcut')].some(r=>!r.hidden)});
   dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close()});
   // Escape closes at once, even from the filter field (where it would only clear the text).
-  dialog.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();dialog.close()}});
+  // Keys pressed in the window stay in the window: Suppr, Ctrl+D, Ctrl+Z… must not edit the scene behind
+  // it. Typing in the filter and Tab navigation keep their normal behaviour (only propagation stops).
+  dialog.addEventListener('keydown',event=>{event.stopPropagation();if(event.key==='Escape'){event.preventDefault();dialog.close()}});
+  for(const type of ['keyup','keypress','copy','cut','paste'])dialog.addEventListener(type,event=>event.stopPropagation());
   dialog.append(head,body);document.body.append(dialog);
  }
  if(!dialog.open)dialog.showModal?.()??dialog.setAttribute('open','');

@@ -50,6 +50,15 @@ try{
  const filtered=await dialog.locator('.editor-shortcut:not([hidden])').allTextContents();
  assert.ok(total>45);assert.equal(filtered.length,2,JSON.stringify(filtered));
  await page.screenshot({path:path.join(output,'shortcuts-window.png')});
+ // Keys pressed inside the window do not edit the scene behind it (Suppr, Ctrl+D, Ctrl+Z, arrows).
+ const countBefore=await run(page,'return state.entities.length');const blocBefore=await pos(60);
+ await dialog.locator('header button').focus();
+ for(const key of ['Delete','Backspace','Control+d','Control+z','ArrowRight','Control+a'])await page.keyboard.press(key);
+ await page.waitForTimeout(150);
+ assert.equal(await run(page,'return state.entities.length'),countBefore,'nothing deleted or duplicated');assert.deepEqual(await pos(60),blocBefore,'nothing moved or undone');
+ assert.equal(await dialog.evaluate(d=>d.open),true);
+ checks.push('Inside the shortcuts window (focus on its close button), Suppr, Retour arrière, Ctrl+D, Ctrl+Z, → and Ctrl+A leave the scene untouched');
+ await dialog.locator('input').focus();
  await page.keyboard.press('Escape');await page.waitForTimeout(150);assert.equal(await dialog.evaluate(d=>d.open),false);
  checks.push('« ? » opened the shortcuts window ('+total+' shortcuts); filtering « coller » left '+filtered.join(' / ')+'; Escape closed it');
  // Aide > Raccourcis clavier opens the same window.

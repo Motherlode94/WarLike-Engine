@@ -13,7 +13,7 @@ const countLabel=(count,word)=>count+' '+word+(count>1?'s':'');
 const make=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text)el.textContent=text;return el};
 // The Add Component picker lists every component supported by the current
 // project mode. Existing entities and unknown legacy component data are untouched.
-const featuredKinds=new Set(['collider2d','rigidbody2d','collider3d','rigidbody3d','joint3d','cameraRig','animatorGraph','sequence','webScripts','warScripts']);
+const featuredKinds=new Set(['boxCollider2d','rigidbody2d','collider3d','rigidbody3d','joint3d','cameraRig','animatorGraph','sequence','webScripts','warScripts']);
 // Native entries are real components, not prefabs. Web portability is reported per kind.
 const nativePrimaryKinds=new Set(['Rigidbody']);
 const nativeCategories=Object.freeze({Rigidbody:'Physics'});
@@ -30,8 +30,8 @@ const unityCategories=Object.freeze({
  Mesh:['textMesh'],
  Tilemap:['tilemap2d'],
  Navigation:['navMeshObstacle','navMeshSurface','navMeshLink'],
- 'Physics 2D':['collider2d','rigidbody2d','joint2d','effector2d','constantForce2d','edgeCollider2d','polygonCollider2d','platformEffector2d','surfaceEffector2d','pointEffector2d','buoyancyEffector2d','areaEffector2d','distanceJoint2d','springJoint2d','fixedJoint2d','hingeJoint2d','sliderJoint2d','targetJoint2d','frictionJoint2d','relativeJoint2d','wheelJoint2d'],
- Physics:['collider3d','rigidbody3d','joint3d','grab3d','constantForce','springJoint3d','characterJoint3d','configurableJoint3d','data-Rigidbody'],
+ 'Physics 2D':['boxCollider2d','circleCollider2d','capsuleCollider2d','compositeCollider2d','customCollider2d','tilemapCollider2d','rigidbody2d','constantForce2d','edgeCollider2d','polygonCollider2d','collider2d','joint2d','effector2d','platformEffector2d','surfaceEffector2d','pointEffector2d','buoyancyEffector2d','areaEffector2d','distanceJoint2d','springJoint2d','fixedJoint2d','hingeJoint2d','sliderJoint2d','targetJoint2d','frictionJoint2d','relativeJoint2d','wheelJoint2d'],
+ Physics:['boxCollider','sphereCollider','capsuleCollider','meshCollider','wheelCollider','terrainCollider','characterController','rigidbody3d','articulationBody','constantForce','hingeJoint3d','fixedJoint3d','springJoint3d','characterJoint3d','configurableJoint3d','cloth','collider3d','joint3d','data-Rigidbody'],
  Rendering:['light','sceneCamera3d','camera2d','pixelPerfectCamera2d','environmentProbe3d','spriteRenderer2d','sortingGroup','spriteMask','lodGroup','billboard','meshShadows','volume','sky','weather'],
  Miscellaneous:['windZone'],
  Video:['videoPlayer'],
@@ -47,7 +47,7 @@ export const componentCategoryOrder=Object.freeze(['Animation','Audio','Constrai
 // Menu names of the components that have a direct Unity equivalent. The component itself and its
 // Inspector card are unchanged; the search still finds the WarLike name.
 export const unityComponentNames=Object.freeze({
- collider3d:'Box Collider',collider2d:'Box Collider 2D',rigidbody3d:'Rigidbody',light:'Light',audio:'Audio Source',
+ rigidbody3d:'Rigidbody',light:'Light',audio:'Audio Source',
  sceneCamera3d:'Camera',camera2d:'Camera',environmentProbe3d:'Reflection Probe',spriteRenderer2d:'Sprite Renderer',
  tilemap2d:'Tilemap',animatorGraph:'Animator',uiCanvas:'Canvas',uiRect:'Rect Transform',playableDirector:'Playable Director'
 });
@@ -59,15 +59,15 @@ export const unityComponentCategories=options=>[...new Set(options.map(unityComp
 
 export const componentBrowserCategory=option=>{
  if(option.id==='script')return 'Scripts';
- if(['collider2d','rigidbody2d','collider3d','rigidbody3d','joint3d'].includes(option.id))return 'Physique';
+ if(['boxCollider2d','rigidbody2d','collider3d','rigidbody3d','joint3d'].includes(option.id))return 'Physique';
  if(['cameraRig','light','audio'].includes(option.id))return 'Rendu et scène';
  if(['webScripts','warScripts'].includes(option.id))return 'Scripts';
  return option.category||'Autres';
 };
 // Names people type out of habit from other engines. They only help the search find a real entry.
 export const componentSearchAliases=Object.freeze({
- collider3d:'box collider boite collision hitbox','collider3d-sphere':'sphere collider boule','collider3d-capsule':'capsule collider',
- collider2d:'box collider 2d rectangle collision hitbox','collider2d-circle':'circle collider 2d rond','collider2d-capsule':'capsule collider 2d',
+ boxCollider:'box collider boite collision hitbox cube',sphereCollider:'sphere collider boule',capsuleCollider:'capsule collider',meshCollider:'mesh collider maillage triangles',wheelCollider:'wheel collider roue voiture vehicule suspension',characterController:'character controller personnage joueur deplacement',cloth:'cloth tissu drapeau rideau cape',articulationBody:'articulation body robot bras ragdoll',hingeJoint3d:'hinge joint charniere porte',fixedJoint3d:'fixed joint soudure',
+ boxCollider2d:'box collider 2d rectangle collision hitbox',circleCollider2d:'circle collider 2d rond cercle',capsuleCollider2d:'capsule collider 2d personnage',compositeCollider2d:'composite collider 2d fusion tilemap niveau',customCollider2d:'custom collider 2d forme libre physics shape',tilemapCollider2d:'tilemap collider 2d tuiles collision',
  rigidbody3d:'rigid body gravite masse',rigidbody2d:'rigid body 2d gravite masse',
  light:'point light spot light directional light lumiere lampe projecteur soleil sun',
  audio:'audio source son musique sound',sceneCamera3d:'camera',camera2d:'camera',cameraRig:'camera follow suivi',
@@ -106,19 +106,9 @@ export const rankComponentBrowserOptions=(options,query)=>{
  return ordered.map((option,index)=>({option,index,score:componentSearchScore(option,query)}))
   .sort((a,b)=>a.score-b.score||a.index-b.index).map(entry=>entry.option);
 };
-// Unity lists one collider per shape. WarLike has one Collider component with a shape setting, so each
-// shape gets its own entry: it adds the same real component with that shape already selected.
-export function componentShapePresets(owner,mode){
- const collider=(id,key,shape,name,description)=>({id,cardKey:key,name,category:'Physique',description,runtime:'web',attached:owner[key]!=null,
-  add:()=>{if(!addObjectComponent(owner,key,mode))return false;owner[key].shape=shape;return true}});
- return mode==='3d'?[
-  collider('collider3d-sphere','collider3d','sphere','Sphere Collider','Collider 3D réglé sur une sphère. La forme reste modifiable dans le composant.'),
-  collider('collider3d-capsule','collider3d','capsule','Capsule Collider','Collider 3D réglé sur une capsule verticale, la forme habituelle d’un personnage.')
- ]:[
-  collider('collider2d-circle','collider2d','circle','Circle Collider 2D','Collider 2D réglé sur un cercle. La forme reste modifiable dans le composant.'),
-  collider('collider2d-capsule','collider2d','capsule','Capsule Collider 2D','Collider 2D réglé sur une capsule.')
- ];
-}
+// Unity lists one collider per shape. Box, Circle, Capsule (2D and 3D), Mesh, Composite, Custom and
+// Tilemap colliders are now real components of their own: no preset entries are left. Kept for callers.
+export function componentShapePresets(owner,mode){return []}
 // Native kinds are stored under their code name ("DeathmatchRules"). The menu shows it in words and says
 // where it runs, so it is not mistaken for the Web component of a similar name.
 export const nativeComponentName=(kind,portable)=>(kind==='FourXEmpire'?'4X Empire':String(kind).replace(/([a-z0-9])([A-Z])/g,'$1 $2'))+(portable?' · natif':' · C# local');
@@ -131,7 +121,8 @@ export function renderComponentBrowser(parent,owner,nativeCatalog,openScript){
  const heading=make('summary','','Add Component');
  heading.setAttribute('aria-label','Ajouter un composant WarLike');
  root.append(heading);
- const options=componentChoices(workspace.mode)
+ // Older WarLike components (Collider 3D, Articulation 3D) stay on old objects but are no longer offered.
+ const options=componentChoices(workspace.mode).filter(d=>!d.legacy)
   .map(d=>({...d,name:unityComponentNames[d.id]||d.name,cardTitle:d.name,runtime:d.runtime||'web',attached:d.id==='sequence'?false:['warScripts','webScripts'].includes(d.id)?(owner[d.id]?.length||0)>=8:owner[d.id]!=null,add:()=>addObjectComponent(owner,d.id,workspace.mode)}));
  if(workspace.mode==='3d')options.push({
   id:'light',name:unityComponentNames.light,cardTitle:'Lighting 3D',category:'Rendu et scène',
@@ -304,7 +295,7 @@ export function renderComponentBrowser(parent,owner,nativeCatalog,openScript){
 }
 export function finishInspector(root,owner,templates,nativeCatalog,renderNative,openScript){
  renderNative(root,owner);
- const keyByTitle={'Animator · Graphe d’états':'animatorGraph','Émetteur FX':'fxEmitter','Collider 3D':'collider3d','Articulation 3D':'joint3d','Collider 2D':'collider2d','Box Collider 2D':'collider2d','Rigidbody 2D':'rigidbody2d','Articulation 2D':'joint2d','Zone de forces 2D':'effector2d','Rigidbody 3D':'rigidbody3d'};
+ const keyByTitle={'Animator · Graphe d’états':'animatorGraph','Émetteur FX':'fxEmitter','Collider 3D':'collider3d','Articulation 3D':'joint3d','Collider 2D':'collider2d','Rigidbody 2D':'rigidbody2d','Articulation 2D':'joint2d','Zone de forces 2D':'effector2d','Rigidbody 3D':'rigidbody3d'};
  const cards=[...root.children].filter(el=>el.matches('.inspector-component'));
  for(const card of cards){
   const title=card.dataset.componentTitle||card.querySelector('summary')?.textContent||'';card.dataset.componentTitle=title;

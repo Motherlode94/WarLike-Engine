@@ -38,7 +38,7 @@ test('static and disabled bodies stay fixed, impulses respect mass and controlle
 });
 test('the 2D component browser creates colliders and physical bodies that the simulation actually uses',()=>{
  const o=box(1,0,0);assert.ok(componentChoices('2d').some(c=>c.id==='rigidbody2d'));assert.ok(!componentChoices('3d').some(c=>c.id==='rigidbody2d'));
- assert.equal(addObjectComponent(o,'rigidbody2d','2d'),true);assert.equal(o.collider2d.enabled,true);assert.equal(o.rigidbody2d.gravity,980);removeObjectComponent(o,'collider2d');assert.equal(solidCollider2d(o),false);
+ assert.equal(addObjectComponent(o,'rigidbody2d','2d'),true);assert.equal(o.boxCollider2d.enabled,true,'a Unity Box Collider 2D');assert.equal(solidCollider2d(o),true);assert.equal(o.rigidbody2d.gravity,980);removeObjectComponent(o,'boxCollider2d');assert.equal(solidCollider2d(o),false);
 });
 
 test('late edge jumps have a short grace window without allowing a second air jump',()=>{

@@ -3,12 +3,14 @@
 // Game behaviour (moving, shooting, health…) belongs to scripts: there is no built-in character here.
 import {CameraTransition3d} from './camera-transition-3d.js';
 import {V,clamp,objectBounds3d,playableActor,record,sceneCamera3d,view3d,EDITOR_MAX_RADIUS_3D} from './viewport-3d-shared.js';
+import {getModelGeometry} from '../assets/real-models-3d.js';
+import {prepareMeshColliders3d,setMeshColliderLoader} from './unity-physics-3d.js';
+import {prepareCloth3d,resetCloth3d,setClothMeshLoader,stepCloth3d} from './cloth-3d.js';
 import {activateRapierQueries3d,createRapierScene,disposeRapierScene,loadRapier3d,moveRapierCharacter3d,stepRapierScene,synchronizeRapierScene} from './rapier-physics-3d.js';
 import {activeSceneCamera,cameraMovementYaw,sceneCameraView} from './scene-camera-3d.js';
 import {cameraHandoffStep,cameraObstacleForEntity,cameraPose,cameraRigFor,cameraTargetFor,resolveCameraBoom} from './play-camera.js';
 import {cinematic} from './cinematics.js';
 import {createEditorPlayCamera} from './editor-play-camera.js';
-import {createGrabSession3d,discardGrabSession3d,releaseGrab3d,tickGrab3d} from './grab-physics-3d.js';
 import {editorPacer,editorPacing} from './frame-pacing.js';
 import {emitFx} from './fx-runtime.js';
 import {emitSequenceSignal,sequenceEntries,sequenceRuntime,updateSequences} from './logic-sequences.js';
@@ -49,11 +51,9 @@ export function createGameFlow3d(vp){
  // drawnPose: the camera that drew the previous image of this game (null outside Play and on its first image).
  let transitionPose=null;let frameShake=null;vp.drawnPose=null;
  const currentSceneCameraPose=()=>transitionPose||sceneCameraView(activeSceneCamera(state.entities),state.entities,{yaw:view3d.yaw,pitch:view3d.pitch});
- const grabSession=vp.grabSession=createGrabSession3d();
  const update3dPlay=dt=>{
   if(!gameIsRunning())return;
   tickEngineDiagnostics(dt);
-  const p=playableActor(state.entities);
   if(gameplayInputBlocked())state.keyPresses?.clear();
   if(vp.physicsSession){
    // Keep scene mutations and scripts synchronized with the native physics world.
@@ -70,14 +70,7 @@ export function createGameFlow3d(vp){
    let steps=0;
    while(physicsAccumulator>=fixed&&steps++<6){profileScope('physics3d',()=>stepRapierScene(vp.physicsSession,fixed));physicsAccumulator-=fixed}
   }else profileScope('physics3d',()=>stepPhysics3d(state.entities,dt));
-  if(!p){releaseGrab3d(grabSession,state.entities);return}
-  // Physics pickup (Objet saisissable 3D) follows the camera of the player object.
-  // G = take/drop; T = throw. Never while UI blocks input.
-  const aim=[-Math.sin(view3d.yaw)*Math.cos(view3d.pitch),-Math.sin(view3d.pitch),-Math.cos(view3d.yaw)*Math.cos(view3d.pitch)];
-  const actorEye=[(Number(p.x)||0)/64+(Number(p.w)||32)/128,(Number(p.elevation3d)||0)+(Number(p.h)||96)/64*.85,(Number(p.y)||0)/64+(Number(p.depth3d??p.h)||32)/128];
-  tickGrab3d(grabSession,{actor:p,entities:state.entities,origin:actorEye,direction:aim,
-   pressedKeys:gameplayInputBlocked()?new Set():state.keyPresses,blocked:gameplayInputBlocked(),dt,
-   onEvent:(action,target)=>emitSequenceSignal('grab3d:'+action+':'+target.id)});
+  profileScope('cloth3d',()=>stepCloth3d(state.entities,dt));
  };
  const isFps=vp.isFps=()=>state.playing&&workspace.mode==='3d'&&(activeSceneCamera(state.entities)?.sceneCamera3d?.mode==='firstPerson'||!activeSceneCamera(state.entities)&&!!playableActor(state.entities)&&cameraRigFor(playableActor(state.entities)).mode==='firstPerson');
  vp.boomDistance=null;vp.cameraFrame=1/60;let lastCameraActor=null;let lastCameraScene=null;let cameraHandoffRemaining=0;
@@ -104,13 +97,17 @@ export function createGameFlow3d(vp){
  const playerTarget=()=>{const p=playableActor(state.entities);return p?cameraTargetFor(objectBounds3d(p),cameraRigFor(p)):null};
 
  vp.physicsSession=null;let physicsGeneration=0;let physicsAccumulator=0;let lastFollowScene=null;
- const stopRapier=()=>{physicsGeneration++;disposeRapierScene(vp.physicsSession);vp.physicsSession=null;physicsAccumulator=0;};
+ const stopRapier=()=>{physicsGeneration++;disposeRapierScene(vp.physicsSession);vp.physicsSession=null;physicsAccumulator=0;resetCloth3d();};
  const enterPlay=()=>{
-  view3d.drag=null;vp.boomDistance=null;cameraHandoffRemaining=0;lastCameraActor=null;lastCameraScene=null;
+  view3d.drag=null;vp.boomDistance=null;cameraHandoffRemaining=0;lastCameraActor=null;lastCameraScene=null;resetCloth3d();
   const p=playableActor(state.entities),pt=playerTarget(),rig=p?cameraRigFor(p):null;view3d.followPlayer=!!pt&&!activeSceneCamera(state.entities);if(pt&&rig){view3d.target=pt.slice();view3d.radius=rig.distance;view3d.yaw=Math.PI-(Number(p.rotation)||0)*Math.PI/180;view3d.pitch=rig.mode==='firstPerson'?0:rig.mode==='orbit'?.62:.18}
+  // Cloth simulates the object's own GLB mesh: load it (the cloth starts once it is ready).
+  setClothMeshLoader(getModelGeometry);prepareCloth3d(state.entities);
   if(gameProject.physics3d==='builtin')return;
   const token=++physicsGeneration;
-  loadRapier3d().then(api=>{
+  // Mesh Colliders need their GLB triangles before the physics world is built.
+  setMeshColliderLoader(getModelGeometry);
+  Promise.all([loadRapier3d(),prepareMeshColliders3d(state.entities)]).then(([api])=>{
    if(!api||token!==physicsGeneration||!state.playing||workspace.mode!=='3d')return;
    try{vp.physicsSession=createRapierScene(api,state.entities);activateRapierQueries3d(vp.physicsSession);for(const error of vp.physicsSession.errors)console.warn('[WarLike] Collision Rapier : '+error)}
    catch(error){console.warn('[WarLike] Rapier unavailable, using built-in physics',error);vp.physicsSession=null}
@@ -118,7 +115,7 @@ export function createGameFlow3d(vp){
  };
  const syncPlayCamera=createEditorPlayCamera(view3d,{enter:enterPlay,leave(){
   editorKeys.clear();
-  try{if(document.pointerLockElement===canvas)document.exitPointerLock?.();discardGrabSession3d(grabSession)}finally{stopRapier()}
+  try{if(document.pointerLockElement===canvas)document.exitPointerLock?.()}finally{stopRapier()}
  }});
  document.addEventListener('warlike:change',()=>syncPlayCamera(state.playing&&workspace.mode==='3d'));
 

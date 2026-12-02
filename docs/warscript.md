@@ -2,6 +2,8 @@
 
 WarScript est le langage `.wls` de WarLike. Il s’inspire de C# mais s’exécute directement dans le navigateur via un interpréteur dédié, sans traduction en JavaScript ni .NET obligatoire. Le même runtime accompagne le jeu exporté. Le C# natif `.cs` reste disponible en parallèle via le bridge .NET.
 
+> **Nouveau : WarScript parle Unity.** Un nouveau script est une classe `MonoBehaviour` avec l’API Unity (GameObject, Rigidbody, Vector3, Physics.Raycast, coroutines, GetComponent<T>…). Voir [warscript-unity.md](warscript-unity.md). La suite de cette page décrit l’API historique, toujours prise en charge.
+
 ## Créer et utiliser un comportement
 
 1. Sélectionner un GameObject, **Ajouter un composant → Jeu Web → WarScript · C# simplifié**.
@@ -102,7 +104,7 @@ Le moteur conserve 64 unités de scène par mètre. WarScript agit sur les même
 
 ## Périmètre
 
-WarScript v2 n’est pas un compilateur C#. Il prend en charge les **boucles `while` bornées** par le budget d'exécution ainsi que la forme `class ... : MonoBehaviour`, mais n’implémente pas les imports, bibliothèques .NET, boucles `for` / `foreach`, tableaux, héritages personnalisés, paramètres de méthodes, coroutines ni callbacks de collision. Une boucle sans terminaison échoue avec un diagnostic de ligne/colonne plutôt que de bloquer l’éditeur. La conversion C# génère un compteur de sécurité pour les boucles `while`. Pour du C# complet, choisir `.cs` et `MonoBehaviour` dans le runtime .NET.
+WarScript v2 n’est pas un compilateur C#. Il prend en charge les **boucles `while` bornées** par le budget d'exécution ainsi que la forme `class ... : MonoBehaviour`, mais n’implémente pas les imports, bibliothèques .NET, boucles `for` / `foreach`, tableaux, héritages personnalisés, paramètres de méthodes ni coroutines. Les messages de collision sont sans paramètre (voir WS.27). Une boucle sans terminaison échoue avec un diagnostic de ligne/colonne plutôt que de bloquer l’éditeur. La conversion C# génère un compteur de sécurité pour les boucles `while`. Pour du C# complet, choisir `.cs` et `MonoBehaviour` dans le runtime .NET.
 
 Chaque script est limité à 64 Ko, 64 champs et 32 méthodes ; chaque appel de cycle de vie a un budget de 4096 opérations et une profondeur de 8 appels. Maximum : 8 scripts attachés par objet et 64 actifs par scène. Une erreur arrête le composant concerné et s’affiche dans Console ; les autres composants continuent. Corriger puis relancer Play.
 
@@ -150,7 +152,9 @@ Start(){Audio.SetVolume(.5);Audio.SetSpatial(false);Audio.Play();}
 
 ## WS.18 — Santé, IA, combat, contrôleurs et véhicules : retirés
 
-Les API de gameplay (`Health`, `AI`, `Combat`, `RTS`, `FPS`, `SetHealth`, `health`, `controller.*`, `vehicle.*`, `world.timeScale`) ont été retirées avec les composants de genre, en décembre 2026. Comme dans Unity, la santé ou les dégâts s’écrivent dans le script : un champ `public float vie = 100;`, une méthode qui le diminue, un `Signal("mort")` quand il atteint zéro. Un script qui les utilise encore affiche une erreur de compilation qui nomme l’API absente.
+Les API de gameplay (`Health`, `AI`, `Combat`, `RTS`, `FPS`, `SetHealth`, `health`, l’ancien `controller.*` du contrôleur de personnage WarLike, `vehicle.*`, `world.timeScale`) ont été retirées avec les composants de genre, en décembre 2026. Comme dans Unity, la santé ou les dégâts s’écrivent dans le script : un champ `public float vie = 100;`, une méthode qui le diminue, un `Signal("mort")` quand il atteint zéro. Un script qui les utilise encore affiche une erreur de compilation qui nomme l’API absente.
+
+Depuis décembre 2026, `controller.*` désigne de nouveau un composant, mais celui d’Unity : le **Character Controller** (voir WS.27). Il ne lit aucune touche ; c’est le script qui décide du mouvement.
 
 ## WS.19 — Interaction API
 
@@ -573,3 +577,39 @@ void FinDePartie(string joueur, int score) {
     foreach (var p in parties) { Log(p.Key + " : " + p.Value + " partie(s)"); }
 }
 ```
+
+## WS.27 — Physique 3D d’Unity : Character Controller, Wheel Collider, messages de contact
+
+Ces API agissent sur les composants Unity de la catégorie **Physics** (Add Component). Elles n’existent qu’en 3D ; en 2D elles s’arrêtent avec une erreur qui le dit.
+
+| API | Équivalent Unity | Utilisation |
+| --- | --- | --- |
+| `controller.Move(x, y, z)` | `CharacterController.Move` | Déplacement en mètres (y vers le haut), avec collisions, marches jusqu’à Step Offset et pentes jusqu’à Slope Limit. Renvoie les `CollisionFlags` : 1 = côtés, 2 = au-dessus, 4 = en dessous |
+| `controller.SimpleMove(x, z)` | `CharacterController.SimpleMove` | Vitesse en m/s au sol ; la gravité (9,81 m/s²) s’applique. Renvoie `isGrounded` |
+| `controller.isGrounded`, `controller.velocity` (`.x/.y/.z`), `controller.collisionFlags` | mêmes propriétés | Lecture seule, état du dernier déplacement |
+| `WheelCollider.SetMotorTorque(id, Nm)`, `SetBrakeTorque(id, Nm)`, `SetSteerAngle(id, degrés)` | `motorTorque`, `brakeTorque`, `steerAngle` | `id` = l’objet qui porte la Wheel Collider |
+| `WheelCollider.IsGrounded(id)`, `WheelCollider.RPM(id)` | `isGrounded`, `rpm` | Lecture |
+
+Messages de contact 3D (méthodes `void` sans paramètre, comme les messages 2D) : `OnCollisionEnter`, `OnCollisionStay`, `OnCollisionExit`, `OnTriggerEnter`, `OnTriggerStay`, `OnTriggerExit`. Le nom de l’autre objet se lit dans `collision.otherName` ou `trigger.otherName`. Un collider dont **Is Trigger** est coché laisse passer les corps et envoie les messages `OnTrigger…`.
+
+```csharp
+public float vitesse = 3;
+public string touche = "";
+Update() {
+    controller.SimpleMove((Input.GetKey("d") ? vitesse : 0) - (Input.GetKey("q") ? vitesse : 0), 0);
+}
+OnTriggerEnter() { touche = trigger.otherName; }
+```
+
+```csharp
+// Sur la voiture (Rigidbody + Box Collider) ; les roues 31 à 34 sont ses enfants avec une Wheel Collider.
+Update() {
+    float couple = Input.GetKey("z") ? 300 : 0;
+    WheelCollider.SetMotorTorque(33, couple);
+    WheelCollider.SetMotorTorque(34, couple);
+    WheelCollider.SetSteerAngle(31, Input.GetKey("q") ? -25 : Input.GetKey("d") ? 25 : 0);
+    WheelCollider.SetSteerAngle(32, Input.GetKey("q") ? -25 : Input.GetKey("d") ? 25 : 0);
+}
+```
+
+Détail des composants, réglages et limites : [Physique 3D d’Unity](unity-physics-3d.md).

@@ -49,7 +49,7 @@ function showText(){const d=current();updating=true;try{if(editor&&d){const mode
 function activate(id){if(!docs.has(id))return;if(editor&&activeId)viewStates.set(activeId,editor.saveViewState());activeId=id;showText();preserve()}
 function addRecord(record){const d=new ScriptDocument(record);docs.set(d.id,d);activate(d.id);return d}
 function closeDocument(d){if(d.dirty){status('Sauvegarde '+d.name+' avant de fermer son onglet.',true);return}models.get(d.id)?.dispose();models.delete(d.id);docs.delete(d.id);if(d.id===activeId)activeId=docs.keys().next().value||null;if(!activeId)createDefault();else activate(activeId);tabs();preserve()}
-function createDefault(){return addRecord({id:newId(),name:'NewScript.wls',source:templates.warscript,revision:0})}
+function createDefault(){return addRecord({id:newId(),name:'NewBehaviourScript.wls',source:templates.warscript,revision:0})}
 function ready(){safePost({type:'ready'})}
 function applyIncoming(script){
  let d=docs.get(script.id);if(!d){d=new ScriptDocument(script);docs.set(d.id,d)}

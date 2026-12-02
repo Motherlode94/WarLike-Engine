@@ -1,6 +1,7 @@
 // @ts-check
 /** @typedef {import('../../types/scene-object').SceneObject} SceneObject */
-import {colliderShape2d} from './collider-shapes-2d.js';
+import {colliderShape2d,collider2dOf} from './collider-shapes-2d.js';
+import {compositeParts2d,unitySegments2d} from './unity-physics-2d.js';
 import {jointAnchor2d} from './physics-tools-2d.js';
 /**
  * @param {CanvasRenderingContext2D} ctx
@@ -9,8 +10,17 @@ import {jointAnchor2d} from './physics-tools-2d.js';
  * @param {number} [zoom]
  */
 export function drawPhysicsOverlay2d(ctx,object,entities,zoom=1){
- const s=colliderShape2d(object),scale=Math.max(.01,zoom);
- ctx.save();ctx.strokeStyle=object.collider2d?.isTrigger?'#ffc66c':'#56ed82';ctx.lineWidth=1/scale;ctx.setLineDash([5/scale,3/scale]);
+ const s=colliderShape2d(object),scale=Math.max(.01,zoom),own=collider2dOf(object);
+ ctx.save();ctx.lineWidth=1/scale;ctx.setLineDash([5/scale,3/scale]);
+ // Composite Collider 2D (merged rectangles or outlines) and Custom Collider 2D shapes of this object.
+ const parts=object.compositeCollider2d?compositeParts2d([object,...(entities||[]).filter(e=>e!==object)]).filter(p=>p.id===object.id):[];
+ for(const part of parts){ctx.strokeStyle=part.collider2d.isTrigger?'#ffc66c':'#56ed82';ctx.strokeRect(part.x,part.y,part.w,part.h)}
+ for(const [triggers,color] of /** @type {Array<[boolean,string]>} */([[false,'#56ed82'],[true,'#ffc66c']])){
+  const segments=unitySegments2d(entities&&entities.includes(object)?entities:[object,...(entities||[])],null,{triggers}).filter(seg=>seg.owner===object);
+  if(!segments.length)continue;ctx.strokeStyle=color;ctx.beginPath();for(const seg of segments){ctx.moveTo(seg.a[0],seg.a[1]);ctx.lineTo(seg.b[0],seg.b[1])}ctx.stroke();
+ }
+ if(!own&&(parts.length||object.customCollider2d||object.compositeCollider2d)){ctx.restore();return}
+ ctx.strokeStyle=own?.isTrigger?'#ffc66c':'#56ed82';
  ctx.beginPath();
  if(s.r){
   ctx.moveTo(s.x+s.r,s.y);ctx.lineTo(s.x+s.w-s.r,s.y);ctx.arcTo(s.x+s.w,s.y,s.x+s.w,s.y+s.r,s.r);

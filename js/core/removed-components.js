@@ -9,6 +9,7 @@
 
 /** Object field → name the component had in the Add Component menu. */
 export const REMOVED_COMPONENT_FIELDS=Object.freeze({
+ grab3d:'Objet saisissable 3D',
  spawnPoint:'Point d’apparition',
  adventure:'Aventure · Journal et quête',
  adventureInteractable:'Aventure · Interaction ciblée',

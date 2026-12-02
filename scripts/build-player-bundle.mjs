@@ -8,7 +8,7 @@
 //   js/assets/free-2d-assets.js                         shared by the bundle and the reduced free catalog
 //   js/assets/imported-models-3d.js                     the game's imported GLB list, written at export
 //   native/dist/*                                       WASM pathfinding (loads its .wasm next to itself)
-//   @dimforge/rapier3d-compat                           mapped to vendor/rapier3d/rapier.mjs by the page's import map
+//   @dimforge/rapier3d-compat, @dimforge/rapier2d-compat  mapped to vendor/rapier3d|2d/rapier.mjs by the page's import map
 // The bundle sits two folders deep (js/runtime/) like the modules it replaces, so the
 // `new URL('../../…', import.meta.url)` paths in the engine still reach the game's root.
 import {build} from 'esbuild';
@@ -24,7 +24,7 @@ const externalFiles=new Set(playerBundleExternals.map(file=>path.join(root,file)
 const keepExternal={
  name:'warlike-player-externals',
  setup(context){
-  context.onResolve({filter:/^@dimforge\/rapier3d-compat$/},()=>({path:'@dimforge/rapier3d-compat',external:true}));
+  context.onResolve({filter:/^@dimforge\/rapier[23]d-compat$/},args=>({path:args.path,external:true}));
   context.onResolve({filter:/^\.{1,2}\//},args=>{
    const target=path.resolve(args.resolveDir,args.path);
    const relative=path.relative(root,target).split(path.sep).join('/');

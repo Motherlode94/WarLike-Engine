@@ -208,7 +208,7 @@ function execute(job,ctx,actionsLeft){
   case 'setRotation':targetObject.rotation=number(val);break;
   case 'setScale':targetObject.scale=Math.max(.01,number(val,1));break;
   case 'setVisibility':targetObject.visible=val!==false&&String(val)!=='false';break;
-  case 'setCollision':targetObject.collision3d=val!==false&&String(val)!=='false';if(targetObject.collider2d)targetObject.collider2d.enabled=targetObject.collision3d;break;
+  case 'setCollision':targetObject.collision3d=val!==false&&String(val)!=='false';for(const key of ['collider2d','boxCollider2d','circleCollider2d','capsuleCollider2d','compositeCollider2d','customCollider2d','tilemapCollider2d'])if(targetObject[key]&&typeof targetObject[key]==='object')targetObject[key].enabled=targetObject.collision3d;break;
   case 'setLight':targetObject.lightEnabled=val!==false&&String(val)!=='false';break;
   case 'setAudio':targetObject.audioEnabled=val!==false&&String(val)!=='false';break;
   case 'branch':{const yes=conditionsPass((a.conditions||[]).map(c=>resolveBlueprintAction(c,scopeFor(job,entity,ctx))),{...entity,sequenceLocal:scopeFor(job,entity,ctx).locals},ctx,a.conditionMode);const steps=safeSteps(yes?a.thenInstructions:a.elseInstructions);if(job.steps.length+steps.length>1024)throw Error('Branche trop volumineuse');job.steps.splice(job.index,0,...structuredClone(steps));break}

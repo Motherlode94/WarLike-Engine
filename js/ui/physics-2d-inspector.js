@@ -1,13 +1,16 @@
 import {defaultCollider2d,actor2d,solidCollider2d,controllerMode2d} from '../core/physics-2d.js';
 import {physicsDiagnostics2d,jointAnchor2d} from '../core/physics-tools-2d.js';
 import {colliderShape2d} from '../core/collider-shapes-2d.js';
+import {hasCollider2dComponent} from '../core/unity-physics-2d.js';
 import {state,notify} from '../core/state.js';
 import {record} from '../core/history.js';
+import {gameProject} from '../core/game-project.js';
 export function renderPhysics2d(root,o,{component,field,selectField}){
  if(o.lightType||o.audioEnabled)return;
  const flag=(parent,data,key,label,attach)=>{const row=document.createElement('label'),input=document.createElement('input');row.className='logic-flag';input.type='checkbox';input.checked=!!data[key];input.disabled=state.playing;input.onchange=()=>{attach?.();data[key]=input.checked;record('Physique 2D : '+label);notify()};row.append(input,document.createTextNode(label));parent.append(row)};
  const numbers=(parent,data,fields,attach)=>{for(const [key,label] of fields){field(parent,data,key,label);parent.lastElementChild.querySelector('input')?.addEventListener('change',()=>attach?.(),{capture:true})}};
- if(o.collider2d||solidCollider2d(o))component(root,'Collider 2D',body=>{
+ // The WarLike Collider 2D card: older objects, and objects solid by their asset that have no 2D collider yet.
+ if(o.collider2d||solidCollider2d(o)&&!hasCollider2dComponent(o))component(root,'Collider 2D',body=>{
   const c={...defaultCollider2d(),...(o.collider2d||{enabled:solidCollider2d(o)||actor2d(o)&&o.collision3d!==false})},attach=()=>o.collider2d=c;
   selectField(body,c,'shape','Forme',[{value:'box',label:'Rectangle'},{value:'circle',label:'Cercle'},{value:'capsule',label:'Capsule'}]);body.lastElementChild.querySelector('select')?.addEventListener('change',attach,{capture:true});
   flag(body,c,'enabled','Collider actif',attach);flag(body,c,'isTrigger','Trigger · laisser traverser',attach);
@@ -16,7 +19,11 @@ export function renderPhysics2d(root,o,{component,field,selectField}){
  });
  if(o.rigidbody2d)component(root,'Rigidbody 2D',body=>{
   const rb=o.rigidbody2d;flag(body,rb,'enabled','Simulation active');selectField(body,rb,'bodyType','Type de corps',[{value:'dynamic',label:'Dynamique · gravité'},{value:'kinematic',label:'Cinématique · vitesse'},{value:'static',label:'Statique · obstacle'}]);
-  numbers(body,rb,[['mass','Masse'],['gravity','Gravité · px/s²'],['gravityScale','Multiplicateur gravité'],['restitution','Rebond · 0 à 1'],['friction','Friction · 0 à 1'],['vx','Vitesse X · px/s'],['vy','Vitesse Y · px/s']]);
+  numbers(body,rb,[['mass','Masse'],['gravity','Gravité · px/s²'],['gravityScale','Multiplicateur gravité'],['restitution','Rebond · 0 à 1'],['friction','Friction · 0 à 1'],['vx','Vitesse X · px/s'],['vy','Vitesse Y · px/s'],['linearDamping','Linear Damping'],['angularDamping','Angular Damping'],['angularVelocity','Angular Velocity · °/s']]);
+  // Unity Constraints › Freeze Rotation Z. Older characters (no value saved) stay upright.
+  const freeze=document.createElement('label'),box=document.createElement('input');freeze.className='logic-flag';box.type='checkbox';box.checked=rb.freezeRotation??actor2d(o);box.disabled=state.playing;
+  box.onchange=()=>{rb.freezeRotation=box.checked;record('Physique 2D · Freeze Rotation');notify()};freeze.append(box,document.createTextNode(' Freeze Rotation · le corps ne tourne pas'));body.append(freeze);
+  const engine=document.createElement('small');engine.textContent=gameProject.physics2d==='rapier'?'Physique 2D : Rapier · les corps tournent (Freeze Rotation pour l’empêcher).':'Physique 2D : interne · formes alignées sur les axes, sans rotation. Rapier se choisit dans les réglages du projet.';body.append(engine);
  });
  if(o.joint2d)component(root,'Articulation 2D',body=>{
   const joint=o.joint2d;flag(body,joint,'enabled','Articulation active');
@@ -30,7 +37,7 @@ export function renderPhysics2d(root,o,{component,field,selectField}){
   numbers(body,effect,[['forceX','Force X'],['forceY','Force Y'],['drag','Amortissement par seconde'],['layerMask','Masque des corps affectés']]);
   const note=document.createElement('small');note.textContent='Agit sur les Rigidbody dynamiques qui chevauchent la forme. La masse détermine l’accélération ; utiliser un Trigger pour une zone traversable.';body.append(note);
  });
- if(o.collider2d||o.rigidbody2d||o.joint2d||o.effector2d)component(root,'Diagnostic physique 2D',body=>{
+ if(hasCollider2dComponent(o)||o.rigidbody2d||o.joint2d||o.effector2d)component(root,'Diagnostic physique 2D',body=>{
   const report=physicsDiagnostics2d(state.entities),info=document.createElement('p');
   info.textContent=report.bodies+' corps · '+report.colliders+' colliders explicites · '+report.triggers+' triggers · '+report.joints+' articulations · '+report.effectors+' zones de forces';body.append(info);
   if(o.rigidbody2d){const speed=document.createElement('small');speed.textContent='Vitesse : '+Math.hypot(Number(o.rigidbody2d.vx)||0,Number(o.rigidbody2d.vy)||0).toFixed(1)+' px/s';body.append(speed)}

@@ -1,11 +1,14 @@
 // WarLike 2D Play loop: scripts, physics 2D, Blueprints, cameras. Game behaviour (moving the
 // player, shooting, health, enemies…) belongs to scripts: there is no built-in character here.
 // Play simulation is independent from the canvas currently displayed (2D or 3D).
+import {bindPointerState} from './pointer-state.js';
 import {profileScope} from './runtime-profiler.js';
 import {runRuntimeFrame} from './runtime-session.js';
 import {isLanGuest} from './lan-state.js';
 import {gameplayInputBlocked,gameplayKeys} from './gameplay-input.js';
 import {stepPhysics2d} from './physics-2d.js';
+import {loadRapier2d,createRapierScene2d,disposeRapierScene2d,synchronizeRapierScene2d,stepRapierScene2d,activateRapierQueries2d} from './rapier-physics-2d.js';
+import {gameProject} from './game-project.js';
 import {faceMovement2d} from './character-facing.js';
 import {gameIsRunning,gameSession} from './game-session.js';
 import {findPlayerActor} from './player-actor.js';
@@ -20,7 +23,7 @@ import {state,notify} from './state.js';
 /** Camera follow without a Camera 2D object: on by default in Play (C toggles it in the editor). */
 export const motion={cameraFollow:true,cameraInitialized:false,lastCameraId:null};
 const playerEntity=()=>findPlayerActor(state.entities,{mode:'2d'});
-export function resetGame(){motion.cameraInitialized=false;motion.lastCameraId=null}
+export function resetGame(){motion.cameraInitialized=false;motion.lastCameraId=null;stopPhysics2d()}
 
 /** The 2D camera: a Camera 2D object when the scene has one, else it follows the « Player » object. */
 export function followPlayer(player,canvas,dt){
@@ -53,10 +56,34 @@ function updateGameSystems(dt){
  if(!gameIsRunning()||gameSession.pending){updateSequences(dt,gameSequenceContext());return}
  tickEngineDiagnostics(dt);updateEngineDiagnosticsPanel(state);
  if(gameplayInputBlocked())state.keyPresses?.clear();
- profileScope('physics2d',()=>stepPhysics2d(state.entities,dt));
+ profileScope('physics2d',()=>stepPhysics2dFrame(dt));
  followPlayer(playerEntity(),canvas,dt);
  updateSequences(dt,gameSequenceContext());
 }
+
+// ---- 2D physics: Rapier 2D (project setting) or the built-in solver -------------------------------
+/** The Rapier 2D world of the current Play: null until loaded, rebuilt when the scene changes shape. */
+export const physics2d={scene:null,api:null,loading:false,accumulator:0,error:null};
+const rapier2dWanted=()=>gameProject.physics2d==='rapier';
+export function rapierScene2d(){return physics2d.scene}
+function stepPhysics2dFrame(dt){
+ if(!rapier2dWanted()){if(physics2d.scene)stopPhysics2d();stepPhysics2d(state.entities,dt);return}
+ if(!physics2d.api){
+  // The WASM loads once per page (a few ms); bodies wait for it rather than using another solver.
+  if(!physics2d.loading){physics2d.loading=true;loadRapier2d().then(api=>{physics2d.loading=false;physics2d.api=api;if(!api){physics2d.error='Rapier 2D indisponible';console.warn('[WarLike] Rapier 2D indisponible, physique 2D interne utilisée')}})}
+  if(physics2d.error)stepPhysics2d(state.entities,dt);
+  return;
+ }
+ if(!physics2d.scene||!synchronizeRapierScene2d(physics2d.scene,state.entities)){
+  disposeRapierScene2d(physics2d.scene);
+  physics2d.scene=createRapierScene2d(physics2d.api,state.entities);activateRapierQueries2d(physics2d.scene);physics2d.accumulator=0;
+  for(const error of physics2d.scene.errors)console.warn('[WarLike] Physique 2D : '+error);
+ }
+ const fixed=1/60;physics2d.accumulator=Math.min(.25,physics2d.accumulator+dt);let steps=0;
+ while(physics2d.accumulator>=fixed&&steps++<6){stepRapierScene2d(physics2d.scene,state.entities,fixed);physics2d.accumulator-=fixed}
+}
+/** Play stopped or the scene was replaced: the world goes; the next frame builds a new one. */
+export function stopPhysics2d(){disposeRapierScene2d(physics2d.scene);physics2d.scene=null;physics2d.accumulator=0}
 
 /** Play overlay of the 2D canvas: Blueprint messages. */
 export function drawGame(ctx,width,height){if(!state.playing)return;drawSequenceMessages(ctx,width,height)}
@@ -69,6 +96,7 @@ export function startGameSimulation(){
  function frame(now){
   requestAnimationFrame(frame);
   const delta=Math.min(.05,Math.max(0,(now-previous)/1000));previous=now;
+  if(!state.playing&&physics2d.scene)stopPhysics2d();
   if(state.playing&&workspace.mode==='2d'){
    const positions=new Map(state.entities.map(o=>[o,{x:o.x,y:o.y}]));updateGame(delta);
    // Characters face where they move, whatever moved them (script, physics, Blueprint).
@@ -80,6 +108,7 @@ export function startGameSimulation(){
 /** Mouse position in the world, for scripts (Input.mousePosition). */
 export const pointer={x:0,y:0,down:false};
 export function bindGameInput(canvas){
+ bindPointerState(canvas);
  canvas.addEventListener('pointermove',e=>{const rect=canvas.getBoundingClientRect(),c=state.camera;pointer.x=((e.clientX-rect.left)*canvas.clientWidth/rect.width-c.x)/c.zoom;pointer.y=((e.clientY-rect.top)*canvas.clientHeight/rect.height-c.y)/c.zoom});
  canvas.addEventListener('pointerdown',e=>{if(state.playing&&e.button===0)pointer.down=true});
  const release=()=>{pointer.down=false};globalThis.addEventListener?.('pointerup',release);globalThis.addEventListener?.('blur',release);

@@ -7,7 +7,16 @@ const n=(v,d=0)=>Number.isFinite(Number(v))?Number(v):d;
 const epsilon=.00001;
 const axes=[['x','w'],['y','d'],['z','h']];
 export const activeBody3d=o=>!!o&&o.enabled!==false&&o.sequenceEnabled!==false&&!o._sequenceDestroyed&&!o._hiddenInVehicle&&!o._hiddenInHouse&&!o._modeEliminated;
-export const solidBody3d=o=>activeBody3d(o)&&o.collision3d!==false&&o.collider3d?.enabled!==false&&!o.lightType&&!o.audioEnabled&&(o.solid3d===true||o.type==='object'||o.type==='mesh3d'||!!o.collider3d||!!o.terrainHeightfield);
+// Unity colliders (Box/Sphere/Capsule/Mesh): the object is solid when one of them is enabled and not a trigger.
+const UNITY_COLLIDERS=['boxCollider','sphereCollider','capsuleCollider','meshCollider'];
+const unityColliderSolid=o=>{const list=UNITY_COLLIDERS.map(k=>o[k]).filter(c=>c&&typeof c==='object');return list.length?list.some(c=>c.enabled!==false&&c.isTrigger!==true):null};
+export const solidBody3d=o=>{
+ if(!activeBody3d(o)||o.collision3d===false||o.collider3d?.enabled===false||o.lightType||o.audioEnabled)return false;
+ const unity=unityColliderSolid(o);if(unity!==null&&!o.collider3d)return unity;
+ // A Cloth object is the simulated sheet only (Unity gives it no collider of its own).
+ if(o.cloth&&typeof o.cloth==='object'&&o.cloth.enabled!==false&&!o.collider3d)return false;
+ return o.solid3d===true||o.type==='object'||o.type==='mesh3d'||!!o.collider3d||!!o.terrainHeightfield;
+};
 export const collisionBox3d=o=>({x:n(o.x),y:n(o.y),z:n(o.elevation3d)*64,w:Math.max(1,n(o.w,32)),d:Math.max(1,n(o.depth3d,o.h||32)),h:Math.max(1,n(o.h,32))});
 export const collisionWorldBounds3d=o=>{const b=collisionBox3d(o);return {x:(b.x+b.w/2)/64,y:(b.z+b.h/2)/64,z:(b.y+b.d/2)/64,w:b.w/64,h:b.h/64,d:b.d/64}};
 const overlapAxis=(a,b,axis,size)=>a[axis]<b[axis]+b[size]-epsilon&&a[axis]+a[size]>b[axis]+epsilon;
@@ -19,9 +28,10 @@ export function supportBody3d(o,entities,tolerance=2.3){
  const box=collisionBox3d(o);return entities.filter(e=>e!==o&&solidBody3d(e)&&!e.terrainHeightfield).find(e=>{const b=collisionBox3d(e);return overlapAxis(box,b,'x','w')&&overlapAxis(box,b,'y','d')&&Math.abs(box.z-b.z-b.h)<=tolerance})||null;
 }
 // Axis sweeps prevent tunnelling independently of frame time or obstacle thickness.
-export function moveBody3d(body,dx,dy,dz,entities,{recover=true,ignore=null,preview=false}={}){
+export function moveBody3d(body,dx,dy,dz,entities,{recover=true,ignore=null,preview=false,slide=true}={}){
  const backend=collisionBackend3d();
- if(backend?.owns(body)&&entities.includes(body))return backend.move(body,dx,dy,dz,{ignore,entities,preview});
+ // slide:false stops at the first contact (a character standing on a ledge does not slide off its corner).
+ if(backend?.owns(body)&&entities.includes(body))return backend.move(body,dx,dy,dz,{ignore,entities,preview,slide});
  if(preview){const probe={...body};const result=moveBody3d(probe,dx,dy,dz,entities.filter(o=>o!==body),{recover,ignore});return {...result,movement:{x:probe.x-n(body.x),y:probe.y-n(body.y),z:(n(probe.elevation3d)-n(body.elevation3d))*64}};}
  const result={blockedX:false,blockedY:false,blockedZ:false,grounded:false,ceiling:false,hits:[]};
  if(body.enabled===false)return result;

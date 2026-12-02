@@ -6,7 +6,9 @@
  */
 import {moveBody3d,solidBody3d,supportBody3d,activeBody3d} from './collision-3d.js';
 import {primeUnityJoints2d,isOneWay2d,oneWayBlocks2d,resolveSegments2d,applyEffectors2d,surfaceCarry2d,solveUnityJoints2d} from './physics-2d-unity.js';
-import {colliderShape2d,colliderDepenetration2d,colliderSweep2d} from './collider-shapes-2d.js';
+import {colliderShape2d,colliderDepenetration2d,colliderSweep2d,collider2dOf} from './collider-shapes-2d.js';
+import {compositeParts2d,colliderLayers2d} from './unity-physics-2d.js';
+import {collisionBackend2d} from './collision-backend-2d.js';
 import {applyPhysicsTools2d,solveJoint2d} from './physics-tools-2d.js';
 export {colliderShape2d} from './collider-shapes-2d.js';
 import {getAsset} from '../assets/catalog.js';
@@ -25,7 +27,8 @@ const n=(v,d=0)=>Number.isFinite(Number(v))?Number(v):d;
  */
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const defaultCollider2d=()=>({enabled:true,shape:'box',radius:0,isTrigger:false,offsetX:0,offsetY:0,width:0,height:0,layer:0,mask:4294967295});
-export const defaultRigidbody2d=()=>({enabled:true,bodyType:'dynamic',mass:1,gravity:980,gravityScale:1,restitution:0,friction:.8,vx:0,vy:0});
+// linearDamping, angularDamping, freezeRotation and angularVelocity are used by Rapier 2D (the built-in solver does not rotate bodies).
+export const defaultRigidbody2d=()=>({enabled:true,bodyType:'dynamic',mass:1,gravity:980,gravityScale:1,restitution:0,friction:.8,vx:0,vy:0,linearDamping:0,angularDamping:.05,angularVelocity:0});
 export const defaultController2d=()=>({mode:'auto',walkSpeed:190,sprintSpeed:295,jumpSpeed:430,coyoteTime:.1,jumpBuffer:.12});
 /**
  * @param {SceneObject|null|undefined} o
@@ -55,8 +58,8 @@ export function colliderRect2d(o){const {x,y,w,h}=colliderShape2d(o);return {x,y
  * @returns {boolean}
  */
 export function collisionLayersAllow2d(a,b){
- const layer=(/** @type {SceneObject} */o)=>Number.isInteger(o?.collider2d?.layer)&&o.collider2d.layer>=0&&o.collider2d.layer<32?o.collider2d.layer:0;
- const mask=(/** @type {SceneObject} */o)=>Number.isInteger(o?.collider2d?.mask)&&o.collider2d.mask>=0&&o.collider2d.mask<=4294967295?o.collider2d.mask>>>0:4294967295;
+ const layer=(/** @type {SceneObject} */o)=>{const v=colliderLayers2d(o).layer;return v>=0&&v<32?v:0};
+ const mask=(/** @type {SceneObject} */o)=>{const v=colliderLayers2d(o).mask;return v>=0&&v<=4294967295?v>>>0:4294967295};
  return !!(mask(a)&(1<<layer(b)))&&!!(mask(b)&(1<<layer(a)));
 }
 /**
@@ -66,10 +69,12 @@ export function collisionLayersAllow2d(a,b){
 export function solidCollider2d(o){
  if(!o||o.enabled===false||o._sequenceDestroyed||o.sequenceEnabled===false||o.lightType||o.audioEnabled)return false;
  if(o.tilemap2d)return false; // Solid cells are individual collision rectangles.
- // Edge / Polygon Collider 2D only: collide through their segments, not a box.
- if(!o.collider2d&&(o.edgeCollider2d||o.polygonCollider2d))return false;
+ const c=collider2dOf(o);
+ // Edge, Polygon, Custom, Composite and Tilemap Collider 2D (and colliders merged into a composite)
+ // collide through their own segments or cells, not through a box of the object.
+ if(!c&&(o.edgeCollider2d||o.polygonCollider2d||o.customCollider2d||o.compositeCollider2d||o.tilemapCollider2d||o.boxCollider2d||o.circleCollider2d||o.capsuleCollider2d))return false;
  if(o.collision2d===false)return false; // Explicit 2D opt-out, independent of 3D collision flags.
- if(o.collider2d)return o.collider2d.enabled!==false&&!o.collider2d.isTrigger;
+ if(c)return c.enabled!==false&&!c.isTrigger;
  if(o.collision3d===false)return false;
  if(o.collision3d===true||o.solid2d===true||o.type==='object')return true;
  const a=getAsset(o.assetId);
@@ -86,12 +91,18 @@ export function solidCollider2d(o){
  * @returns {MoveResult2d}
  */
 export function moveBody2d(body,dx,dy,entities,{preview=false}={}){
+ // Play on Rapier 2D: the sweep goes through the physics world (rotated shapes, polygons, joints).
+ const backend=collisionBackend2d();if(backend?.owns(body)&&entities.includes(body))return backend.move(body,dx,dy,{preview});
  if(preview){const probe={...body},result=moveBody2d(probe,dx,dy,entities.filter(o=>o!==body));return {...result,movement:{x:probe.x-body.x,y:probe.y-body.y,z:0}};}
  /** @type {MoveResult2d} */
  const result={blockedX:false,blockedY:false,grounded:false,ceiling:false,hits:[]};
  if(body.enabled===false)return result;
- if(body.collider2d?.enabled===false||!body.collider2d&&(body.collision2d===false||body.collision3d===false)||body.collider2d?.isTrigger){body.x+=n(dx);body.y+=n(dy);body.grounded2d=false;return result}
- const obstacles=[...entities.filter(o=>o!==body&&solidCollider2d(o)&&collisionLayersAllow2d(body,o)),...tilemapColliders2d(entities.filter(o=>o!==body)).filter(o=>collisionLayersAllow2d(body,o))];
+ const own=collider2dOf(body);
+ if(own?.enabled===false||!own&&(body.collision2d===false||body.collision3d===false)||own?.isTrigger){body.x+=n(dx);body.y+=n(dy);body.grounded2d=false;return result}
+ const others=entities.filter(o=>o!==body);
+ // Tiles and Composite Collider 2D rectangles collide like boxes; their triggers do not block.
+ const parts=[...tilemapColliders2d(others),...compositeParts2d(others)].filter(o=>!o.collider2d.isTrigger&&collisionLayersAllow2d(body,o));
+ const obstacles=[...others.filter(o=>solidCollider2d(o)&&collisionLayersAllow2d(body,o)),...parts];
  // Platform Effector 2D (one way) never pushes a body out sideways or from below.
  const solid=obstacles.filter(o=>!isOneWay2d(o));
  for(let iteration=0;iteration<8;iteration++){

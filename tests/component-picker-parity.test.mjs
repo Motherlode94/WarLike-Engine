@@ -7,7 +7,8 @@ import {componentBrowserMatches,componentBrowserCategory,orderComponentBrowserOp
 test('Add Component exposes every Web component supported by the active mode',()=>{
  const source=readFileSync(new URL('../js/ui/component-browser.js',import.meta.url),'utf8');
  assert.match(source,/const options=componentChoices\(workspace\.mode\)/);
- assert.doesNotMatch(source,/componentChoices\(workspace\.mode\)\.filter/);
+ // The only entries left out are legacy ones (kept readable on old objects, replaced by their Unity component).
+ assert.match(source,/componentChoices\(workspace\.mode\)\.filter\(d=>!d\.legacy\)/);
  for(const mode of ['2d','3d']){
   const choices=componentChoices(mode);
   assert.ok(choices.length>12);
@@ -71,7 +72,7 @@ test('catalogue has only Unity categories: no Movement, Vehicles or Gameplay',()
  const source=readFileSync(new URL('../js/ui/component-browser.js',import.meta.url),'utf8');
  assert.doesNotMatch(source,/^\s*(Vehicles|Movement|Gameplay):\[/m);
  for(const [id,category] of [['navMeshSurface','Navigation'],['spriteRenderer2d','Rendering'],['tilemap2d','Tilemap'],['collider2d','Physics 2D'],['data-Rigidbody','Physics']])assert.equal(unityComponentCategory({id,name:id}),category);
- assert.match(source,/Physics:\['collider3d','rigidbody3d'/);
+ assert.match(source,/Physics:\['boxCollider','sphereCollider','capsuleCollider','meshCollider'/);
  assert.equal(unityComponentCategory({id:'controller3d',name:'Contrôleur de personnage 3D'}),'Miscellaneous','an unknown id is never a WarLike category');
 });
 test('portable components are explicitly Web; native only components remain .NET local',()=>{
@@ -93,7 +94,12 @@ test('E03.2 searches accent-insensitive names and canonical nested categories',(
 });
 
 test('E03.3 a collider required by its Rigidbody cannot be removed prematurely',()=>{
- const body={};assert.equal(addObjectComponent(body,'rigidbody3d','3d'),true);
+ // New objects get a Unity Box Collider, which Unity lets you remove from under a Rigidbody.
+ const fresh={};assert.equal(addObjectComponent(fresh,'rigidbody3d','3d'),true);
+ assert.ok(fresh.boxCollider);assert.deepEqual(componentRemovalBlockers(fresh,'boxCollider'),[]);
+ // Older projects keep their WarLike Collider 3D and its dependency.
+ const body={collider3d:{enabled:true,shape:'box'}};assert.equal(addObjectComponent(body,'rigidbody3d','3d'),true);
+ assert.equal(body.boxCollider,undefined,'an object that already has a collider gets no second one');
  assert.deepEqual(componentRemovalBlockers(body,'collider3d'),['rigidbody3d']);
  assert.equal(removeObjectComponent(body,'collider3d'),false);
  assert.equal(removeObjectComponent(body,'rigidbody3d'),true);

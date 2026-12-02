@@ -5,7 +5,6 @@ import {updateEditorEntityHierarchy3d,placeEntityOnSurface3d} from '../js/core/s
 import {colliderGeometry3d} from '../js/core/collider-3d.js';
 import {glbVisualScale3d} from '../js/core/glb-visual-transform-3d.js';
 import {supportBody3d} from '../js/core/collision-3d.js';
-import {canGrab3d} from '../js/core/grab-physics-3d.js';
 import {ContactEvents2d} from '../js/core/physics-contact-events-2d.js';
 import {collisionLayersAllow2d} from '../js/core/physics-2d.js';
 const load=name=>JSON.parse(readFileSync(new URL('./fixtures/'+name+'.scene.json',import.meta.url),'utf8'));
@@ -60,15 +59,6 @@ test('Phase 2 has a physically supported player, ramp, walls and two distinct st
  assert.ok(entities.some(e=>e.name.includes('Marche basse')&&e.h<=16));
  assert.ok(entities.some(e=>e.name.includes('Marche haute')&&e.h>=64));
  assert.ok(entities.some(e=>e.rigidbody3d?.kinematic===true));
-});
-test('Phase 2 has an actual dynamic pickable GLB while the control crate is not pickable',()=>{
- const objects=structuredClone(phase2.entities);
- const crate=objects.find(e=>e.id===8),control=objects.find(e=>e.id===9);
- assert.ok(canGrab3d(crate));
- assert.equal(canGrab3d(control),false);
- assert.equal(crate.grab3d.throwSpeed,8);
- assert.equal(crate.rigidbody3d.mass,2);
- assert.ok(crate.collider3d.enabled);
 });
 
 test('2D certification fixture filters walls and triggers with reciprocal masks',()=>{

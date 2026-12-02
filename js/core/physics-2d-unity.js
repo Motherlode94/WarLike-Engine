@@ -9,7 +9,8 @@
 // Joints: Fixed, Hinge, Slider, Target, Friction, Relative, Wheel, Distance, Spring.
 // Bodies in this solver do not rotate: rotational limits and motors of Unity
 // joints are not simulated; linear behaviour is.
-import {colliderShape2d,colliderSeparation2d} from './collider-shapes-2d.js';
+import {colliderShape2d,colliderSeparation2d,collider2dOf} from './collider-shapes-2d.js';
+import {unitySegments2d} from './unity-physics-2d.js';
 import {hasTag} from './object-tags.js';
 /**
  * @param {unknown} value
@@ -40,12 +41,12 @@ export const defaultAreaEffector2d=()=>({enabled:true,forceAngle:90,forceMagnitu
 export const defaultDistanceJoint2d=()=>({enabled:true,connectedId:0,autoConfigureDistance:true,distance:64,maxDistanceOnly:false});
 export const defaultSpringJoint2d=()=>({enabled:true,connectedId:0,autoConfigureDistance:true,distance:64,frequency:1,dampingRatio:0});
 export const defaultFixedJoint2d=()=>({enabled:true,connectedId:0,frequency:0,dampingRatio:0});
-export const defaultHingeJoint2d=()=>({enabled:true,connectedId:0,anchorX:0,anchorY:0});
-export const defaultSliderJoint2d=()=>({enabled:true,connectedId:0,angle:0,useLimits:false,lowerTranslation:-100,upperTranslation:100,useMotor:false,motorSpeed:0});
+export const defaultHingeJoint2d=()=>({enabled:true,connectedId:0,anchorX:0,anchorY:0,enableCollision:false,useMotor:false,motorSpeed:0,maxMotorTorque:1000,useLimits:false,lowerAngle:-90,upperAngle:90});
+export const defaultSliderJoint2d=()=>({enabled:true,connectedId:0,angle:0,useLimits:false,lowerTranslation:-100,upperTranslation:100,useMotor:false,motorSpeed:0,maxMotorForce:10000});
 export const defaultTargetJoint2d=()=>({enabled:true,targetX:0,targetY:0,followPlayer:false,frequency:5,dampingRatio:1,maxForce:10000});
-export const defaultFrictionJoint2d=()=>({enabled:true,maxForce:300});
+export const defaultFrictionJoint2d=()=>({enabled:true,maxForce:300,maxTorque:100});
 export const defaultRelativeJoint2d=()=>({enabled:true,connectedId:0,linearOffsetX:0,linearOffsetY:-64,maxForce:10000,correctionScale:.3});
-export const defaultWheelJoint2d=()=>({enabled:true,connectedId:0,angle:90,frequency:4,dampingRatio:.7,suspensionDistance:24});
+export const defaultWheelJoint2d=()=>({enabled:true,connectedId:0,angle:90,frequency:4,dampingRatio:.7,suspensionDistance:24,useMotor:false,motorSpeed:0,maxMotorTorque:1000});
 
 const conn={connectedId:'Connected Body · ID (0 = point du monde au démarrage)'};
 export const physics2dUnityLabels=Object.freeze({
@@ -59,12 +60,12 @@ export const physics2dUnityLabels=Object.freeze({
  distanceJoint2d:{enabled:'Actif',...conn,autoConfigureDistance:'Auto Configure Distance · distance au démarrage',distance:'Distance · px',maxDistanceOnly:'Max Distance Only · corde (peut se rapprocher)'},
  springJoint2d:{enabled:'Actif',...conn,autoConfigureDistance:'Auto Configure Distance · distance au démarrage',distance:'Distance · px',frequency:'Frequency · Hz (raideur)',dampingRatio:'Damping Ratio (0–1)'},
  fixedJoint2d:{enabled:'Actif',...conn,frequency:'Frequency (0 = rigide)',dampingRatio:'Damping Ratio'},
- hingeJoint2d:{enabled:'Actif',...conn,anchorX:'Anchor X · pivot depuis le centre',anchorY:'Anchor Y'},
- sliderJoint2d:{enabled:'Actif',...conn,angle:'Angle · axe de glissement (°)',useLimits:'Use Limits',lowerTranslation:'Lower Translation',upperTranslation:'Upper Translation',useMotor:'Use Motor',motorSpeed:'Motor Speed · px/s'},
+ hingeJoint2d:{enabled:'Actif',...conn,anchorX:'Anchor X · pivot depuis le centre',anchorY:'Anchor Y',enableCollision:'Enable Collision',useMotor:'Use Motor (Rapier 2D)',motorSpeed:'Motor Speed · °/s',maxMotorTorque:'Maximum Motor Force',useLimits:'Use Limits (Rapier 2D)',lowerAngle:'Lower Angle · °',upperAngle:'Upper Angle · °'},
+ sliderJoint2d:{enabled:'Actif',...conn,angle:'Angle · axe de glissement (°)',useLimits:'Use Limits',lowerTranslation:'Lower Translation',upperTranslation:'Upper Translation',useMotor:'Use Motor',motorSpeed:'Motor Speed · px/s',maxMotorForce:'Maximum Motor Force'},
  targetJoint2d:{enabled:'Actif',targetX:'Target X (monde)',targetY:'Target Y (monde)',followPlayer:'Cible = joueur',frequency:'Frequency',dampingRatio:'Damping Ratio',maxForce:'Max Force'},
- frictionJoint2d:{enabled:'Actif',maxForce:'Max Force'},
+ frictionJoint2d:{enabled:'Actif',maxForce:'Max Force',maxTorque:'Max Torque (Rapier 2D)'},
  relativeJoint2d:{enabled:'Actif',...conn,linearOffsetX:'Linear Offset X',linearOffsetY:'Linear Offset Y',maxForce:'Max Force',correctionScale:'Correction Scale (0–1)'},
- wheelJoint2d:{enabled:'Actif',...conn,angle:'Angle de suspension (°, 90 = vertical)',frequency:'Suspension Frequency',dampingRatio:'Suspension Damping',suspensionDistance:'Course de suspension'}
+ wheelJoint2d:{enabled:'Actif',...conn,angle:'Angle de suspension (°, 90 = vertical)',frequency:'Suspension Frequency',dampingRatio:'Suspension Damping',suspensionDistance:'Course de suspension',useMotor:'Use Motor (Rapier 2D)',motorSpeed:'Motor Speed · °/s',maxMotorTorque:'Maximum Motor Force'}
 });
 export const physics2dUnityOptions=Object.freeze({pointEffector2d:{forceMode:[['constant','Constant'],['inverseLinear','Inverse Linear'],['inverseSquared','Inverse Squared']]}});
 
@@ -117,12 +118,14 @@ export function boxSegmentPush(box,seg){
 }
 /**
  * @param {SceneObject[]|null|undefined} entities
- * @param {SceneObject} body
+ * @param {SceneObject|null} body
  * @returns {Segment2d[]}
  */
 export function segmentColliders2d(entities,body){
  /** @type {Segment2d[]} */
  const list=[];for(const o of entities||[])if(o!==body&&o?.enabled!==false&&!o._sequenceDestroyed&&(o.edgeCollider2d||o.polygonCollider2d))list.push(...colliderSegments2d(o));
+ // Custom Collider 2D shapes and Composite Collider 2D outlines.
+ list.push(...unitySegments2d(entities||[],body));
  return list;
 }
 // Resolves a body against Edge / Polygon colliders after it moved.
@@ -172,7 +175,7 @@ export function applyEffectors2d(body,entities,dt){
  const rb=body.rigidbody2d;if(!rb||rb.bodyType==='static'||rb.bodyType==='kinematic'||!(dt>0))return;
  const mass=Math.max(.01,n(rb.mass,1)),shape=colliderShape2d(body);
  for(const o of entities||[]){
-  if(o===body||o.enabled===false||!o.collider2d)continue;
+  if(o===body||o.enabled===false||!collider2dOf(o))continue;
   const point=o.pointEffector2d,buoy=o.buoyancyEffector2d,zone=o.areaEffector2d;if(!on(point)&&!on(buoy)&&!on(zone))continue;
   const area=colliderShape2d(o);if(colliderSeparation2d(shape,area)>=0)continue;
   if(on(point)){
@@ -208,7 +211,7 @@ export function applyEffectors2d(body,entities,dt){
 export function surfaceCarry2d(body,entities,dt){
  const s=colliderShape2d(body);
  for(const o of entities||[]){
-  const c=o?.surfaceEffector2d;if(o===body||!on(c)||o.enabled===false||!o.collider2d)continue;
+  const c=o?.surfaceEffector2d;if(o===body||!on(c)||o.enabled===false||!collider2dOf(o))continue;
   const top=colliderShape2d(o);
   const standing=Math.abs(s.y+s.h-top.y)<=1.5&&s.x+s.w>top.x&&s.x<top.x+top.w;
   if(standing)return n(c.speed,120)*clamp(c.forceScale??.1,0,1)*10*dt;

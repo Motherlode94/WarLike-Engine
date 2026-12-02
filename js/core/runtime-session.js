@@ -1,6 +1,7 @@
 import {queueScene as queueWarScriptScene,saveGameSlot,queueLoadGame,hasGameSlot} from './game-session.js';
 import {tickScriptAutoSave,resetScriptSaves} from './script-api-save.js';
 import {tickPrefabRuntime,purgeDestroyedCopies,resetPrefabRuntime} from './script-api-prefab.js';
+import {queueSignalEvent,resetScriptEvents} from './script-api-events.js';
 import {stepHunt} from './paranormal-hunt.js';
 import {hauntObject} from './paranormal-haunted-object.js';
 import {recordEvidence,evidenceProgress} from './paranormal-evidence.js';
@@ -35,7 +36,7 @@ import {physicsContactEvents2d} from './physics-contact-events-2d.js';
 import {workspace} from './workspaces.js';
 import {gameplayKeys,gameplayInputBlocked} from './gameplay-input.js';
 import {isLanGuest} from './lan-state.js';
-import {sequenceRuntime,emitSequenceSignal,prepareCombatBlueprints} from './logic-sequences.js';
+import {sequenceRuntime,emitSequenceSignal,prepareCombatBlueprints,addSequenceSignalListener} from './logic-sequences.js';
 import {state,keepEntities} from './state.js';
 import {gameProject} from './game-project.js';
 import {gameIsRunning} from './game-session.js';
@@ -66,7 +67,7 @@ export function stopRuntimeSession(){
  const errors=cleanupPlay([
   ()=>physicsContactEvents2d.reset(),resetAnimationRuntime,()=>webScriptRuntime.stop(),
   ()=>{if(stopNative)Promise.resolve(requestNative('/stop',{revision:stoppedRevision})).catch(()=>{})},
-  ()=>warScriptRuntime.stop(),resetScriptSaves,resetPrefabRuntime,resetCombatRuntime,resetComponentRuntime,resetHorror,resetParanormalActors,announce
+  ()=>warScriptRuntime.stop(),resetScriptSaves,resetPrefabRuntime,()=>resetScriptEvents(),resetCombatRuntime,resetComponentRuntime,resetHorror,resetParanormalActors,announce
  ]);
  resetGamepadInput(state);
  if(errors.length)throw new AggregateError(errors,'Nettoyage du runtime incomplet');
@@ -75,6 +76,8 @@ export function stopRuntimeSession(){
 // gameplay and Blueprint actions run against the same state.entities objects.
 // Late responses are never applied after Stop, scene replacement or reconnect.
 // WS.22: Save.Game saves like the « Sauvegarder la partie » Blueprint action (same slot, same data).
+// WS.24: a Blueprint signal reaches the scripts subscribed to the event of the same name.
+addSequenceSignalListener((name,actorId)=>{if(state.playing)queueSignalEvent(name,actorId)});
 const saveScriptGame=slot=>{saveGameSlot({entities:state.entities,globals:sequenceRuntime.globals,fired:sequenceRuntime.fired,signals:sequenceRuntime.signals,signalActors:sequenceRuntime.signalActors},slot);emitSequenceSignal('game:saved');return true};
 const scriptContext=()=>({canCombat:()=>state.playing&&gameIsRunning()&&runtimeSession.phase!=='stopped',entities:state.entities,project:gameProject,mode:workspace.mode,globals:sequenceRuntime.globals,keys:scriptFrameInput?.keys??new Set(gameplayKeys(state.keys)),pressedKeys:scriptFrameInput?.pressedKeys??new Set(gameplayInputBlocked()?[]:state.keyPresses),previousKeys:scriptFrameInput?.previousKeys??scriptPreviousKeys,signal:emitSequenceSignal,requestScene:queueWarScriptScene,saveGame:saveScriptGame,loadGame:slot=>queueLoadGame({},slot),hasSave:slot=>hasGameSlot({},slot),log:(message,level,entity)=>globalThis.document?.dispatchEvent(new CustomEvent('warlike:script-log',{detail:{message:(entity.name||'GameObject')+' · '+message,level}}))});
 const animationEvent=(event,owner)=>{if(event.type==='signal')emitSequenceSignal(String(event.value||'animation:event').slice(0,100),owner.id);else if(event.type==='fx')emitFx(event.value||'energy',heroCenter(owner,workspace.mode),{...event.options,color:event.color||event.options?.color,mode:workspace.mode,ownerId:owner.id});else if(event.type==='sound')playSound(String(event.value||'impact'),{gain:.5,cooldown:.08});};

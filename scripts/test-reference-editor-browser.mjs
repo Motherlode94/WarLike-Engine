@@ -23,6 +23,13 @@ try{
  await page.locator('#editorAppearance > summary').click();
  for(const theme of themes){
   await page.locator('#editorThemePreset').selectOption(theme);
+  const swatches=await page.locator('#editorSwatches button').evaluateAll(nodes=>nodes.map(n=>{
+   const computed=getComputedStyle(n).backgroundColor;
+   const channels=computed.match(/[\d.]+/g);
+   if(!channels||channels.length<3)throw new Error('Unrecognized swatch background: '+computed+' for '+n.dataset.color);
+   return {expected:n.dataset.color,actual:'#'+channels.slice(0,3).map(v=>Math.round(Number(v)).toString(16).padStart(2,'0')).join('')};
+  }));
+  assert.equal(swatches.length,8);for(const swatch of swatches)assert.equal(swatch.actual,swatch.expected,theme+' accent swatch');
   const failures=await page.evaluate(async()=>{
    const {contrastRatio}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/ui/editor-palette.js'):import('/js/ui/editor-palette.js'));
    const hex=color=>'#'+color.match(/[\d.]+/g).slice(0,3).map(v=>Math.round(Number(v)).toString(16).padStart(2,'0')).join('');
@@ -35,7 +42,15 @@ try{
   assert.deepEqual(failures,[],theme+' must keep controls readable');
   assert.deepEqual(await snapshot(),legacy,'theme changes must not rewrite a legacy scene');
  }
- await page.locator('#editorThemePreset').selectOption('graphite');await page.locator('#editorAppearance > summary').click();
+ await page.locator('#editorThemePreset').selectOption('scifi');
+ await page.locator('#editorSwatches button[data-color="#ef709e"]').click();
+ assert.equal(await page.locator('#editorThemePreset').inputValue(),'custom');
+ assert.equal(await page.locator('#editorAccentColor').inputValue(),'#ef709e');
+ await page.locator('#editorThemeDefault').click();
+ assert.equal(await page.locator('#editorThemePreset').inputValue(),'graphite');
+ assert.equal(await page.locator('#editorAccentColor').inputValue(),'#c5c5a9');
+ assert.equal(await page.locator('html').getAttribute('data-warlike-design'),'classic');
+ await page.locator('#editorAppearance > summary').click();
  const dimensions=await page.evaluate(()=>{const r=s=>{const x=document.querySelector(s).getBoundingClientRect();return {x:x.x,y:x.y,width:x.width,height:x.height};};return {scene:r('#viewport'),hierarchy:r('#hierarchyPanel'),inspector:r('#inspectorPanel'),project:r('#projectPanel'),assets:r('#visualPackItems'),play:r('#play'),vw:innerWidth,vh:innerHeight};});assert.equal(dimensions.hierarchy.width,230);assert.equal(dimensions.inspector.width,310);assert.equal(dimensions.project.height,180);assert.ok(dimensions.assets.height>=70,'Project should show assets, not just toolbars');assert.ok(dimensions.scene.height>dimensions.vh*.55);assert.ok(Math.abs(dimensions.play.x+dimensions.play.width/2-dimensions.vw/2)<50);await page.screenshot({path:path.join(output,'editor-legacy-2d.png')});
  mark('open graph');await page.locator('#openBlueprint').click();assert.deepEqual(await snapshot(),legacy,'opening the new workspace must not convert an old sequence');await page.getByRole('button',{name:'Créer le graphe',exact:true}).click();await page.locator('.bp-node-v2').nth(2).waitFor();
  // A right-click creates a node where requested, rather than inserting into a hidden chain.

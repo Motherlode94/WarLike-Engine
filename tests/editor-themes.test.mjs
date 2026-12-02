@@ -50,7 +50,7 @@ test('Unity Graphite is the default and can be restored explicitly',()=>{
  assert.equal(defaultPalette.name,'Unity Graphite');
  assert.match(html,/id="editorThemeDefault"/);
  assert.match(js,/getElementById\('editorThemeDefault'\)/);
- assert.match(js,/theme='graphite';\s*palette=sanitizePalette\(editorThemePresets\.graphite\);\s*save\(\)/);
+ assert.match(js,/theme='graphite';\s*design='classic';[^]*?palette=sanitizePalette\(editorThemePresets\.graphite\);\s*save\(\)/);
 });
 
 test('Hub uses hub-open class; editor palette remains scoped to Studio',()=>{

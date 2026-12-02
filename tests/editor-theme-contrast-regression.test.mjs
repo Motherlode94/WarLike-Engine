@@ -34,10 +34,12 @@ test('selected Scene tab and swatches use the manual editor accent, not Store-se
  assert.match(scoped,/\.scene-header \.scene-tabs \.tab\.active/);
  assert.match(scoped,/--editor-accent:var\(--warlike-palette-accent/);
  assert.match(scoped,/#editorSwatches button\{/);
- assert.match(scoped,/background-color:var\(--swatch-color\)!important/);
+ assert.match(scoped,/background-color:var\(--swatch-color\)/);
  assert.match(scoped,/#hierarchyPanel :is\(\.hierarchy-row-layer/);
  const appearance=readFileSync(new URL('../js/ui/editor-appearance.js',import.meta.url),'utf8');
  assert.match(appearance,/setProperty\('--swatch-color',color\)/);
+ assert.match(appearance,/setProperty\('background-color',color,'important'\)/);
+ assert.doesNotMatch(appearance,/warlike\.editor\.accent\.v1/);
 });
 
 test('the selected Scene tab uses a foreground computed from its exact surface',()=>{

@@ -73,3 +73,23 @@ export function templateFor(name){
  }
  return source;
 }
+
+export function detachScript(entity,id){
+ if(!entity||typeof id!=='string')return false;
+ let changed=false;
+ for(const key of ['scripts','warScripts','webScripts']){
+  if(!Array.isArray(entity[key]))continue;
+  const next=entity[key].filter(s=>(key==='scripts'?s:s?.scriptId)!==id);
+  if(next.length!==entity[key].length){changed=true;entity[key]=next;}
+ }
+ if(entity.csharpScript?.scriptId===id){delete entity.csharpScript;changed=true}
+ return changed;
+}
+export function applyScriptDelete(project,id,entities=[],revision){
+ const existing=project.scripts?.find(s=>s.id===id);
+ if(!existing)return {ok:false,error:'Script introuvable.'};
+ if(revision!==undefined&&existing.revision!==revision)return {ok:false,error:'Le script a changé. Actualise avant de le supprimer.'};
+ project.scripts=project.scripts.filter(s=>s.id!==id);
+ for(const o of [...entities,...(project.scenes||[]).flatMap(s=>s.entities||[])])detachScript(o,id);
+ return {ok:true,deletedId:id};
+}

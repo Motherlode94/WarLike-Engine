@@ -127,7 +127,7 @@ export function initEditorPalette(){
  };
  document.addEventListener('warlike:editor-design-change',event=>{const next=event.detail?.design;if(!['classic','scifi','fantasy','nature'].includes(next))return;design=next;root.dataset.warlikeDesign=design;try{localStorage.setItem('warlike.editor.design.v1',design)}catch{}});
  const save=()=>{apply();try{localStorage.setItem(KEY,JSON.stringify({theme,palette}))}catch{}};
- const manual=(key,value)=>{palette=sanitizePalette({...palette,[key]:value},palette);theme='custom';save()};
+ const manual=(key,value)=>{const next=sanitizePalette({...palette,[key]:value},palette);if(next[key]===palette[key])return;palette=next;theme='custom';save()};
  select.addEventListener('change',()=>{
   if(!Object.prototype.hasOwnProperty.call(editorThemePresets,select.value)){select.value=theme;return}
   theme=select.value;design=['scifi','fantasy','nature'].includes(theme)?theme:'classic';try{localStorage.setItem('warlike.editor.design.v1',design)}catch{}palette=sanitizePalette(editorThemePresets[theme]);save();
@@ -150,12 +150,12 @@ export function initEditorPalette(){
   theme='custom';save();
  });
  document.getElementById('editorThemeDefault')?.addEventListener('click',()=>{
-  theme='graphite';
+  theme='graphite';design='classic';try{localStorage.setItem('warlike.editor.design.v1',design)}catch{}
   palette=sanitizePalette(editorThemePresets.graphite);
   save();
  });
  document.getElementById('editorAppearanceReset')?.addEventListener('click',()=>{
-  theme='graphite';palette=sanitizePalette(editorThemePresets.graphite);save();
+  theme='graphite';design='classic';try{localStorage.setItem('warlike.editor.design.v1',design)}catch{}palette=sanitizePalette(editorThemePresets.graphite);save();
  });
  apply();
 }

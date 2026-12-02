@@ -1,5 +1,6 @@
 import './core/safe-storage.js'; // first: storage refused by the browser must not stop the game
 import {initToolHandlePosition} from './ui/tool-handle-position.js';
+import {initEditorShortcuts} from './ui/editor-shortcuts.js';
 import {initRuntimeProfilerUi} from './runtime/ui/profiler.js';
 import {installEditorServices} from './core/editor-services.js';
 import {drawOverlay2d} from './ui/scene-overlay-2d.js';
@@ -339,6 +340,7 @@ document.addEventListener('keydown',event=>{
 });
 initDocking();
 initToolHandlePosition();
+initEditorShortcuts();
 // The primary toolbar favors creation over an extra visibility toggle.
 document.body.classList.add('warlike-compact-editor');
 const quickCreate=document.getElementById('studioQuickCreate');

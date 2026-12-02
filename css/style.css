@@ -1448,3 +1448,12 @@ body:not(.hub-open) #studioPrimaryActions #play:hover{filter:brightness(1.16)}
 .fps-grenades.empty{opacity:.45}
 .fps-notice{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);background:#0008;padding:5px 12px;border-radius:5px;color:#f2c94c;white-space:nowrap}
 .tool-handle-position{margin-left:6px;min-width:74px}.tool-handle-position[aria-pressed="true"]{border-color:#71d6c5}
+.editor-shortcuts-window{width:min(760px,92vw);max-height:82vh;padding:0;border:1px solid #455363;border-radius:8px;background:#1f252d;color:#e5eaf1;font:13px system-ui,sans-serif}
+.editor-shortcuts-window::backdrop{background:#0008}
+.editor-shortcuts-window header{display:flex;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid #394552;position:sticky;top:0;background:#1f252d}
+.editor-shortcuts-window header strong{flex:none}.editor-shortcuts-window header input{flex:1;background:#151b23;color:inherit;border:1px solid #455363;border-radius:4px;padding:5px 8px}
+.editor-shortcuts-window header button{background:none;border:0;color:inherit;font-size:16px;cursor:pointer}
+.editor-shortcuts-list{columns:2 300px;column-gap:24px;padding:8px 14px 14px;overflow:auto;max-height:calc(82vh - 52px)}
+.editor-shortcuts-list section{break-inside:avoid;margin-bottom:10px}.editor-shortcuts-list h4{margin:8px 0 4px;color:#8fd6c9;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.editor-shortcut{display:flex;gap:10px;align-items:baseline;padding:2px 0}.editor-shortcut kbd{flex:none;min-width:170px;font:12px ui-monospace,monospace;color:#f3d88a}
+.editor-shortcut[hidden],.editor-shortcuts-list section[hidden]{display:none}

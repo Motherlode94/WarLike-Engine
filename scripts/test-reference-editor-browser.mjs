@@ -44,6 +44,15 @@ try{
    return {expected:n.dataset.color,actual:'#'+channels.slice(0,3).map(v=>Math.round(Number(v)).toString(16).padStart(2,'0')).join('')};
   }));
   assert.equal(swatches.length,8);for(const swatch of swatches)assert.equal(swatch.actual,swatch.expected,theme+' accent swatch');
+  const colorData=await page.evaluate(()=>{
+   const hex=css=>'#'+css.match(/[\d.]+/g).slice(0,3).map(v=>Math.round(Number(v)).toString(16).padStart(2,'0')).join('');
+   return [...document.querySelectorAll('#editorThemePreview [data-color],#properties .warlike-color-swatch')].map(n=>({expected:n.dataset.color,actual:hex(getComputedStyle(n).backgroundColor),label:n.title}));
+  });
+  assert.ok(colorData.length>=6,'theme preview must expose actual color data');
+  for(const sample of colorData)assert.equal(sample.actual,sample.expected,theme+' '+sample.label);
+  const mismatch=await page.locator('.editor-appearance-menu input[type=color][data-color]').evaluateAll(nodes=>nodes.filter(n=>n.value!==n.dataset.color).map(n=>n.id));
+  assert.deepEqual(mismatch,[],theme+' color input value synchronization');
+
   const failures=await page.evaluate(async()=>{
    const {contrastRatio}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/ui/editor-palette.js'):import('/js/ui/editor-palette.js'));
    const hex=color=>'#'+color.match(/[\d.]+/g).slice(0,3).map(v=>Math.round(Number(v)).toString(16).padStart(2,'0')).join('');

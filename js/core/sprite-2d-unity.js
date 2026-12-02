@@ -12,7 +12,8 @@ export const sprite2dUnityLabels=Object.freeze({
 });
 export const sprite2dUnityOptions=Object.freeze({spriteMask:{shape:[['rectangle','Rectangle'],['ellipse','Ellipse']]}});
 export const maskInteractionOptions=[['none','None'],['visibleInsideMask','Visible Inside Mask'],['visibleOutsideMask','Visible Outside Mask']];
-const ownOrder=o=>n(o?.spriteRenderer2d?.sortingOrder);
+// A World Space Canvas sorts with the sprites by its Canvas Sort Order, like Unity's Order in Layer.
+const ownOrder=o=>o?.uiCanvas?.renderMode==='world'&&!o.spriteRenderer2d?n(o.uiCanvas.sortOrder):n(o?.spriteRenderer2d?.sortingOrder);
 // Nearest Sorting Group ancestor (including the object itself).
 export function sortingGroupOf(o,byId){
  const seen=new Set();let cur=o;

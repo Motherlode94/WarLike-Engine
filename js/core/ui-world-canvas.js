@@ -2,7 +2,7 @@
 // Unity Canvas « World Space »: the canvas is a rectangle placed in the scene (position and rotation of its
 // GameObject, worldScale metres per canvas pixel). Its four corners are projected with the view's camera and
 // the UI is drawn with a CSS perspective transform, so it stays clickable in Play.
-import {euler,rotateVec} from './script-api-unity.js';
+import {rotationQuaternion3d} from './collider-3d.js';
 
 /** @typedef {{x:number,y:number}} P */
 /** @typedef {{mode?:string,width:number,height:number,camera2d?:{x:number,y:number,zoom:number}|null,camera3d?:any}} WorldView */
@@ -10,6 +10,16 @@ import {euler,rotateVec} from './script-api-unity.js';
 const n=(/** @type {any} */v,d=0)=>Number.isFinite(Number(v))?Number(v):d;
 const sub=(/** @type {number[]} */a,/** @type {number[]} */b)=>a.map((x,i)=>x-b[i]);
 const dot=(/** @type {number[]} */a,/** @type {number[]} */b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+/** Rotates v by the quaternion q. @param {{x:number,y:number,z:number,w:number}} q @param {number[]} v */
+const rotate=(q,v)=>{const [x,y,z]=v,tx=2*(q.y*z-q.z*y),ty=2*(q.z*x-q.x*z),tz=2*(q.x*y-q.y*x);return [x+q.w*tx+q.y*tz-q.z*ty,y+q.w*ty+q.z*tx-q.x*tz,z+q.w*tz+q.x*ty-q.y*tx]};
+/** Centre of a World Space canvas in 2D (scene pixels): the centre of its GameObject. @param {any} o */
+export const worldCanvasCenter2d=o=>({x:n(o.x)+n(o.w)/2,y:n(o.y)+n(o.h)/2});
+/** Centre in 3D (metres): the centre of the GameObject's bounds, where the 3D renderer draws it. @param {any} o */
+export const worldCanvasCenter3d=o=>[(n(o.x)+n(o.w)/2)/64,Math.max(.2,n(o.h)/64)/2+n(o.elevation3d),(n(o.y)+n(o.depth3d,n(o.h))/2)/64];
+/** The canvas's right and up axes in 3D, turned like the renderer turns the object. @param {any} o */
+// The scene's cameras see +X on their left when they look along +Z: like Unity, a canvas reads the right way
+// round when its forward (+Z) points away from the viewer, so its right axis is the object's -X.
+export const worldCanvasAxes3d=o=>{const q=rotationQuaternion3d(o);return {right:rotate(q,[-1,0,0]),up:rotate(q,[0,1,0])}};
 
 /** Same projection as the 3D viewport (perspective or orthographic camera pose). @param {number[]} p @param {any} cam @param {number} width @param {number} height @returns {P|null} */
 export function projectPoint3d(p,cam,width,height){
@@ -29,15 +39,15 @@ export function projectPoint3d(p,cam,width,height){
 export function worldCanvasQuad(canvas,size,view){
  const scale=n(canvas.uiCanvas?.worldScale,.01),[w,h]=size;
  if(view.mode==='3d'){
-  const c=[n(canvas.x)/64,n(canvas.elevation3d),n(canvas.y)/64],q=euler(n(canvas.rotationX3d),n(canvas.rotation),n(canvas.rotationZ3d));
-  const r=rotateVec(q,{x:1,y:0,z:0}),u=rotateVec(q,{x:0,y:1,z:0}),R=[r.x,r.y,r.z].map(v=>v*w*scale/2),U=[u.x,u.y,u.z].map(v=>v*h*scale/2);
+  const c=worldCanvasCenter3d(canvas),{right,up}=worldCanvasAxes3d(canvas),R=right.map(v=>v*w*scale/2),U=up.map(v=>v*h*scale/2);
   const corners=[[-1,1],[1,1],[1,-1],[-1,-1]].map(([sx,sy])=>[0,1,2].map(i=>c[i]+R[i]*sx+U[i]*sy));
   const out=corners.map(p=>projectPoint3d(p,view.camera3d,view.width,view.height));
   return out.every(Boolean)?/** @type {P[]} */(out):null;
  }
  const cam=view.camera2d;if(!cam)return null;
  const W=w*scale*64,H=h*scale*64,a=n(canvas.rotation)*Math.PI/180,cos=Math.cos(a),sin=Math.sin(a),zoom=n(cam.zoom,1);
- return [[-W/2,-H/2],[W/2,-H/2],[W/2,H/2],[-W/2,H/2]].map(([x,y])=>({x:(n(canvas.x)+x*cos-y*sin)*zoom+n(cam.x),y:(n(canvas.y)+x*sin+y*cos)*zoom+n(cam.y)}));
+ const c=worldCanvasCenter2d(canvas);
+ return [[-W/2,-H/2],[W/2,-H/2],[W/2,H/2],[-W/2,H/2]].map(([x,y])=>({x:(c.x+x*cos-y*sin)*zoom+n(cam.x),y:(c.y+x*sin+y*cos)*zoom+n(cam.y)}));
 }
 
 /**
@@ -52,4 +62,21 @@ export function quadMatrix3d(w,h,quad){
  const a=p1.x-p0.x+g*p1.x,b=p3.x-p0.x+hh*p3.x,c=p0.x,d=p1.y-p0.y+g*p1.y,e=p3.y-p0.y+hh*p3.y,f=p0.y;
  const m=[a/w,d/w,0,g/w,b/h,e/h,0,hh/h,0,0,1,0,c,f,0,1];
  return m.every(Number.isFinite)?'matrix3d('+m.map(v=>+v.toFixed(8)).join(',')+')':null;
+}
+
+/**
+ * Projective map of the rectangle 0..w × 0..h onto a quad, with its inverse (Rect Tool on World Space canvases).
+ * @param {number} w @param {number} h @param {P[]} quad top-left, top-right, bottom-right, bottom-left
+ * @returns {{map:(x:number,y:number)=>P,invert:(x:number,y:number)=>P}|null}
+ */
+export function quadHomography(w,h,quad){
+ const css=quadMatrix3d(w,h,quad);if(!css)return null;
+ const m=css.slice(9,-1).split(',').map(Number);
+ // 3 × 3 homography from the CSS matrix (column-major 4 × 4 without z).
+ const H=[[m[0],m[4],m[12]],[m[1],m[5],m[13]],[m[3],m[7],m[15]]];
+ const det=H[0][0]*(H[1][1]*H[2][2]-H[1][2]*H[2][1])-H[0][1]*(H[1][0]*H[2][2]-H[1][2]*H[2][0])+H[0][2]*(H[1][0]*H[2][1]-H[1][1]*H[2][0]);
+ if(Math.abs(det)<1e-12)return null;
+ const I=[[H[1][1]*H[2][2]-H[1][2]*H[2][1],H[0][2]*H[2][1]-H[0][1]*H[2][2],H[0][1]*H[1][2]-H[0][2]*H[1][1]],[H[1][2]*H[2][0]-H[1][0]*H[2][2],H[0][0]*H[2][2]-H[0][2]*H[2][0],H[0][2]*H[1][0]-H[0][0]*H[1][2]],[H[1][0]*H[2][1]-H[1][1]*H[2][0],H[0][1]*H[2][0]-H[0][0]*H[2][1],H[0][0]*H[1][1]-H[0][1]*H[1][0]]].map(r=>r.map(v=>v/det));
+ const apply=(/** @type {number[][]} */M,/** @type {number} */x,/** @type {number} */y)=>{const z=M[2][0]*x+M[2][1]*y+M[2][2];return {x:(M[0][0]*x+M[0][1]*y+M[0][2])/z,y:(M[1][0]*x+M[1][1]*y+M[1][2])/z}};
+ return {map:(x,y)=>apply(H,x,y),invert:(x,y)=>apply(I,x,y)};
 }

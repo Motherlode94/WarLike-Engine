@@ -8,7 +8,7 @@ import {playerModules} from '../js/core/player-modules.js';
 // games (404 → the exported game never shows "Jouer"). Same closure as
 // scripts/build-player-manifest.mjs: run `npm run build:runtime` to fix.
 test('exported-game module list covers every module the player imports',()=>{
- const root=path.resolve(import.meta.dirname,'..'),seen=new Set(),queue=['js/game-build-player.js','vendor/rapier3d/rapier.mjs'];
+ const root=path.resolve(import.meta.dirname,'..'),seen=new Set(),queue=['js/game-build-player.js','vendor/rapier3d/rapier.mjs','vendor/rapier2d/rapier.mjs'];
  const patterns=[/\b(?:import|export)\s+(?:[^;'"\n]*?\s+from\s*)?["'](\.{1,2}\/[^"']+)["']/g,/\bimport\s*\(\s*["'](\.{1,2}\/[^"']+)["']\s*\)/g,/new URL\(\s*["'](\.{1,2}\/[^"']+)["']\s*,\s*import\.meta\.url/g];
  while(queue.length){
   const file=queue.shift();if(seen.has(file))continue;seen.add(file);

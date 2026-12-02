@@ -8,6 +8,7 @@ import {moveBody3d,solidBody3d,supportBody3d,activeBody3d} from './collision-3d.
 import {primeUnityJoints2d,isOneWay2d,oneWayBlocks2d,resolveSegments2d,applyEffectors2d,surfaceCarry2d,solveUnityJoints2d} from './physics-2d-unity.js';
 import {colliderShape2d,colliderDepenetration2d,colliderSweep2d,collider2dOf} from './collider-shapes-2d.js';
 import {compositeParts2d,colliderLayers2d} from './unity-physics-2d.js';
+import {collisionBackend2d} from './collision-backend-2d.js';
 import {applyPhysicsTools2d,solveJoint2d} from './physics-tools-2d.js';
 export {colliderShape2d} from './collider-shapes-2d.js';
 import {getAsset} from '../assets/catalog.js';
@@ -26,7 +27,8 @@ const n=(v,d=0)=>Number.isFinite(Number(v))?Number(v):d;
  */
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const defaultCollider2d=()=>({enabled:true,shape:'box',radius:0,isTrigger:false,offsetX:0,offsetY:0,width:0,height:0,layer:0,mask:4294967295});
-export const defaultRigidbody2d=()=>({enabled:true,bodyType:'dynamic',mass:1,gravity:980,gravityScale:1,restitution:0,friction:.8,vx:0,vy:0});
+// linearDamping, angularDamping, freezeRotation and angularVelocity are used by Rapier 2D (the built-in solver does not rotate bodies).
+export const defaultRigidbody2d=()=>({enabled:true,bodyType:'dynamic',mass:1,gravity:980,gravityScale:1,restitution:0,friction:.8,vx:0,vy:0,linearDamping:0,angularDamping:.05,angularVelocity:0});
 export const defaultController2d=()=>({mode:'auto',walkSpeed:190,sprintSpeed:295,jumpSpeed:430,coyoteTime:.1,jumpBuffer:.12});
 /**
  * @param {SceneObject|null|undefined} o
@@ -89,6 +91,8 @@ export function solidCollider2d(o){
  * @returns {MoveResult2d}
  */
 export function moveBody2d(body,dx,dy,entities,{preview=false}={}){
+ // Play on Rapier 2D: the sweep goes through the physics world (rotated shapes, polygons, joints).
+ const backend=collisionBackend2d();if(backend?.owns(body)&&entities.includes(body))return backend.move(body,dx,dy,{preview});
  if(preview){const probe={...body},result=moveBody2d(probe,dx,dy,entities.filter(o=>o!==body));return {...result,movement:{x:probe.x-body.x,y:probe.y-body.y,z:0}};}
  /** @type {MoveResult2d} */
  const result={blockedX:false,blockedY:false,grounded:false,ceiling:false,hits:[]};

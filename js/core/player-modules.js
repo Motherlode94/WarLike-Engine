@@ -52,6 +52,7 @@ export const playerModules=[
   "js/core/collider-3d.js",
   "js/core/collider-shapes-2d.js",
   "js/core/collision-3d.js",
+  "js/core/collision-backend-2d.js",
   "js/core/collision-backend-3d.js",
   "js/core/component-registry.js",
   "js/core/csharp-frame.js",
@@ -118,6 +119,7 @@ export const playerModules=[
   "js/core/post-process-3d.js",
   "js/core/procedural-loops.js",
   "js/core/project-hdri-assets.js",
+  "js/core/rapier-physics-2d.js",
   "js/core/rapier-physics-3d.js",
   "js/core/removed-blueprint-nodes.js",
   "js/core/removed-components.js",
@@ -188,5 +190,6 @@ export const playerModules=[
   "script-editor/core.js",
   "script-editor/warscript.js",
   "src/math/clamp.js",
+  "vendor/rapier2d/rapier.mjs",
   "vendor/rapier3d/rapier.mjs"
 ];

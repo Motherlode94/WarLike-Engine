@@ -99,7 +99,11 @@ export class IsolatedWebScripts{
   // so they are refreshed here (first frame included). Nothing is written without a weapon.
   if(this.ctx.mode==='3d'&&this.ctx.globals)fpsPublishWeapon(this.ctx.globals,this.ctx.player||findPlayerActor(this.ctx.entities||[],{mode:'3d'}));
   return {aiReadableKeys,aiDefaults:authoredAiDefaults(),actionStates:boundedScriptData(Object.fromEntries(this.entries.map(e=>[e.entity.id,scriptActionStates(e.entity,this.ctx)]))),mode:this.ctx.mode,dt,entities:this.ctx.entities.map(entitySnapshot),globals:structuredClone(boundedScriptData(this.ctx.globals||{},16384)),keys:[...(this.ctx.keys||[])],pressedKeys:[...(this.ctx.pressedKeys||[])],enabled:this.entries.map(e=>{const entity=this.ctx.entities.indexOf(e.entity);return entity>=0&&e.entity.webScripts?.includes(e.component)?{enabled:e.component.enabled!==false,entity}:null})}}
- request(type,payload,timeout=2000){if(this.pending)return Promise.reject(Error('Une image JS/TS est déjà en cours.'));return new Promise((resolve,reject)=>{const id=++this.sequence,timer=setTimeout(()=>{this.pending=null;reject(Error('Délai JS/TS dépassé : Worker arrêté.'))},timeout);this.pending={id,resolve,reject,timer};this.port.postMessage({id,type,payload})})}
+ // When the page itself was busy past the deadline (models loading at Play, a slow CI machine),
+ // the timer fires late and the worker's answer may already be waiting behind it: the deadline is
+ // then extended (3 times at most) instead of stopping a script that answered in time.
+ // A real infinite loop is still stopped: its timer fires on time.
+ request(type,payload,timeout=2000){if(this.pending)return Promise.reject(Error('Une image JS/TS est déjà en cours.'));return new Promise((resolve,reject)=>{const id=++this.sequence;let deadline=performance.now()+timeout,extensions=0;const pending={id,resolve,reject,timer:/** @type {any} */(0)};const check=()=>{const now=performance.now();if(now-deadline>250&&extensions<3){extensions++;deadline=now+timeout;pending.timer=setTimeout(check,timeout);return}if(this.pending===pending)this.pending=null;reject(Error('Délai JS/TS dépassé : Worker arrêté.'))};pending.timer=setTimeout(check,timeout);this.pending=pending;this.port.postMessage({id,type,payload})})}
  apply(reply){
   validateScriptReply(reply,this.entries);
   // A command the game refuses (dead target, missing component…) is the error of the script

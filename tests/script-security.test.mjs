@@ -48,3 +48,14 @@ test('detached scripts retain bounded cleanup signals without editing a replacem
  sandbox.ctx={entities:[replacement],globals:{},signal:(...args)=>signals.push(args)};
  sandbox.apply({commands:[{index:0,op:'entity',name:'x',args:[999]},{index:0,op:'call',name:'Set',args:['cleaned',true]},{index:0,op:'call',name:'Signal',args:['destroyed']}],states:[]});assert.equal(replacement.x,20);assert.equal(old.x,0);assert.equal(sandbox.ctx.globals.cleaned,true);assert.deepEqual(signals,[['destroyed',1]]);sandbox.stop();
 });
+
+test('a deadline that fires late because the page was busy is extended, so a script that answered is kept',async t=>{
+ const {IsolatedWebScripts}=await import('../js/core/web-script-sandbox.js');t.mock.timers.enable({apis:['setTimeout']});
+ let clock=0;t.mock.method(performance,'now',()=>clock);
+ const sandbox=new IsolatedWebScripts();let sent=null;sandbox.port={postMessage(message){sent=message},close(){}};
+ const pending=sandbox.request('update',{});
+ clock=3000;t.mock.timers.tick(2000);assert.ok(sandbox.pending,'the page was blocked for 3 s: still waiting');
+ const p=sandbox.pending;sandbox.pending=null;clearTimeout(p.timer);p.resolve({ok:true,id:sent.id});
+ assert.deepEqual(await pending,{ok:true,id:sent.id});
+ const stuck=sandbox.request('update',{});clock+=2000;t.mock.timers.tick(2000);await assert.rejects(stuck,/Délai JS\/TS dépassé/,'a timer on time still stops the worker');
+});

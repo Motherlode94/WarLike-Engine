@@ -1,5 +1,4 @@
 // WarLike editor appearance — independent from the per-project Hub palette.
-const COLOR_KEY='warlike.editor.accent.v1';
 const SCALE_KEY='warlike.editor.scale.v1';
 export const editorColors=['#48cba9','#58a6ff','#9b7beb','#ef709e','#e4a459','#85c66a','#e06c65','#a1a9b6'];
 const safeGet=(key,fallback)=>{try{return localStorage.getItem(key)||fallback}catch{return fallback}};
@@ -9,13 +8,12 @@ const scaleValue=value=>Math.max(75,Math.min(140,Math.round((Number(value)||100)
 export function initEditorAppearance(){
  const root=document.documentElement;
  const picker=document.querySelector('#editorAccentColor'),range=document.querySelector('#editorScale'),out=document.querySelector('#editorScaleValue');
- const setColor=(value,persist=true)=>{
+ const setColor=value=>{
   if(!validColor(value))return;
   const color=value.toLowerCase();
-  root.style.setProperty('--editor-accent',color);
   picker.value=color;
   document.querySelectorAll('#editorSwatches button').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.color===color)));
-  if(persist){safeSet(COLOR_KEY,color);document.dispatchEvent(new CustomEvent('warlike:editor-accent-change',{detail:{color}}))}
+  document.dispatchEvent(new CustomEvent('warlike:editor-accent-change',{detail:{color}}));
  };
  const setScale=(value,persist=true)=>{
   const next=scaleValue(value);
@@ -34,9 +32,10 @@ export function initEditorAppearance(){
   document.querySelectorAll('#editorSwatches button').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.color===accent.toLowerCase())));
  });
  const container=document.querySelector('#editorSwatches');
+ container.replaceChildren();
  for(const color of editorColors){
   const btn=document.createElement('button');
-  btn.type='button';btn.dataset.color=color;btn.style.backgroundColor=color;btn.style.setProperty('--swatch-color',color);btn.title=color;
+  btn.type='button';btn.dataset.color=color;btn.style.setProperty('background-color',color,'important');btn.style.setProperty('--swatch-color',color);btn.title=color;
   btn.setAttribute('aria-label','Utiliser la couleur '+color);
   btn.onclick=()=>setColor(color);
   container.append(btn);
@@ -46,7 +45,7 @@ export function initEditorAppearance(){
  document.querySelector('#editorScaleDown').onclick=()=>setScale(Number(range.value)-5);
  document.querySelector('#editorScaleUp').onclick=()=>setScale(Number(range.value)+5);
  document.querySelector('#editorScaleReset').onclick=()=>setScale(100);
- document.querySelector('#editorAppearanceReset').onclick=()=>{setColor(editorColors[0]);setScale(100)};
+ document.querySelector('#editorAppearanceReset').onclick=()=>setScale(100);
  const appearance=document.querySelector('.editor-appearance');
  if(appearance){
   document.addEventListener('pointerdown',event=>{
@@ -56,6 +55,6 @@ export function initEditorAppearance(){
    if(event.key==='Escape'&&appearance.open){appearance.open=false;appearance.querySelector('summary')?.focus()}
   });
  }
-  setColor(safeGet(COLOR_KEY,editorColors[0]),false);
+ // The palette initializer owns the initial accent; never restore a second accent preference.
  setScale(safeGet(SCALE_KEY,'100'),false);
 }

@@ -244,12 +244,24 @@ try{
  assert.equal(await page.locator('#consoleContent').isVisible(),false,'Console content closes');
  for(const [kind,id] of [['hierarchy','hierarchyPanel'],['inspector','inspectorPanel'],['project','projectPanel']]){
   const toggle=page.locator('[data-dock-toggle="'+kind+'"]');
+  const before=await page.locator('#viewport').boundingBox();
   await toggle.click();
   await page.waitForFunction(panelId=>document.getElementById(panelId)?.classList.contains('floating-panel'),id);
+  const expanded=await page.locator('#viewport').boundingBox();
+  assert(before&&expanded,'Scene viewport remains visible');
+  if(kind==='project')assert(expanded.height>before.height+50,'Floating Project must release its dock height');
+  else assert(expanded.width>before.width+100,kind+' must release its dock width');
   const rect=await page.locator('#'+id).boundingBox();
   assert(rect&&rect.width>=240&&rect.height>=180,kind+' floating window has a usable size');
   console.log('P0 floating window bounds',JSON.stringify({kind,rect,viewport:{width:1440,height:900}}));
   await page.screenshot({path:path.join(out,'dock-'+kind+'-floating.png')});
+  if(kind==='hierarchy'){
+   const tree=page.locator('#objects');await tree.click({button:'right'});
+   const menu=page.locator('.unity-context-host .unity-menu-root');await menu.waitFor({state:'visible'});
+   const front=await menu.evaluate(n=>{const r=n.getBoundingClientRect();const hit=document.elementFromPoint(r.left+r.width/2,r.top+Math.min(16,r.height/2));return !!hit&&n.contains(hit)});
+   assert.ok(front,'Context menu must be hit-testable above a floating Hierarchy');
+   await page.keyboard.press('Escape');await menu.waitFor({state:'detached'});
+  }
   if(kind==='hierarchy'){
    const title=await page.locator('#hierarchyPanel .dock-title > span').first().boundingBox();
    assert(title&&title.width>0,'Floating Hierarchy keeps a draggable title');

@@ -41,6 +41,10 @@ export function mixColor(a,b,weight){
  const channel=i=>Math.round(parseInt(a.slice(i,i+2),16)*weight+parseInt(b.slice(i,i+2),16)*(1-weight)).toString(16).padStart(2,'0');
  return '#'+[1,3,5].map(channel).join('');
 }
+export function editorButtonStates(palette){
+ const backgrounds={normal:palette.button,hover:mixColor(palette.accent,palette.button,.12),selected:mixColor(palette.accent,palette.panel,.19),pressed:mixColor(palette.accent,palette.button,.25),disabled:mixColor(palette.button,palette.panel,.5)};
+ return Object.fromEntries(Object.entries(backgrounds).map(([key,bg])=>[key,{bg,fg:readableText(key==='disabled'?palette.muted:palette.text,bg)}]));
+}
 export function paletteContrast(palette){
  const result={};
  for(const key of ['surface','menu','toolbar','panel','header','button','footer'])result[key]=readableText(palette.text,palette[key]);
@@ -95,6 +99,7 @@ export function initEditorPalette(){
    if(key!=='font')root.style.setProperty('--warlike-palette-'+key,palette[key]+(key==='fontSize'?'px':''));
   }
   const readable=paletteContrast(palette);
+  for(const [key,{bg,fg}] of Object.entries(editorButtonStates(palette))){root.style.setProperty('--wl-button-'+key+'-bg',bg);root.style.setProperty('--wl-button-'+key+'-fg',fg)}
   const sceneActiveBackground=mixColor(palette.accent,palette.header,.24);
   const sceneActiveText=readableText(palette.text,sceneActiveBackground);
   root.style.setProperty('--wl-editor-scene-active-bg',sceneActiveBackground);
@@ -127,7 +132,7 @@ export function initEditorPalette(){
  };
  document.addEventListener('warlike:editor-design-change',event=>{const next=event.detail?.design;if(!['classic','scifi','fantasy','nature'].includes(next))return;design=next;root.dataset.warlikeDesign=design;try{localStorage.setItem('warlike.editor.design.v1',design)}catch{}});
  const save=()=>{apply();try{localStorage.setItem(KEY,JSON.stringify({theme,palette}))}catch{}};
- const manual=(key,value)=>{palette=sanitizePalette({...palette,[key]:value},palette);theme='custom';save()};
+ const manual=(key,value)=>{const next=sanitizePalette({...palette,[key]:value},palette);if(next[key]===palette[key])return;palette=next;theme='custom';save()};
  select.addEventListener('change',()=>{
   if(!Object.prototype.hasOwnProperty.call(editorThemePresets,select.value)){select.value=theme;return}
   theme=select.value;design=['scifi','fantasy','nature'].includes(theme)?theme:'classic';try{localStorage.setItem('warlike.editor.design.v1',design)}catch{}palette=sanitizePalette(editorThemePresets[theme]);save();
@@ -150,12 +155,12 @@ export function initEditorPalette(){
   theme='custom';save();
  });
  document.getElementById('editorThemeDefault')?.addEventListener('click',()=>{
-  theme='graphite';
+  theme='graphite';design='classic';try{localStorage.setItem('warlike.editor.design.v1',design)}catch{}
   palette=sanitizePalette(editorThemePresets.graphite);
   save();
  });
  document.getElementById('editorAppearanceReset')?.addEventListener('click',()=>{
-  theme='graphite';palette=sanitizePalette(editorThemePresets.graphite);save();
+  theme='graphite';design='classic';try{localStorage.setItem('warlike.editor.design.v1',design)}catch{}palette=sanitizePalette(editorThemePresets.graphite);save();
  });
  apply();
 }

@@ -9138,6 +9138,7 @@
     "script-editor/core.js",
     "script-editor/csharp-to-warscript.js",
     "script-editor/index.html",
+    "script-editor/slime-quest-scripts.js",
     "script-editor/style.css",
     "script-editor/warscript-to-csharp.js",
     "script-editor/warscript-to-unity.js",

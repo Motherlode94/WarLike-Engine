@@ -23,7 +23,12 @@ try{
  await page.locator('#editorAppearance > summary').click();
  for(const theme of themes){
   await page.locator('#editorThemePreset').selectOption(theme);
-  const swatches=await page.locator('#editorSwatches button').evaluateAll(nodes=>nodes.map(n=>({expected:n.dataset.color,actual:'#'+getComputedStyle(n).backgroundColor.match(/[\\d.]+/g).slice(0,3).map(v=>Math.round(Number(v)).toString(16).padStart(2,'0')).join('')})));
+  const swatches=await page.locator('#editorSwatches button').evaluateAll(nodes=>nodes.map(n=>{
+   const computed=getComputedStyle(n).backgroundColor;
+   const channels=computed.match(/[\d.]+/g);
+   if(!channels||channels.length<3)throw new Error('Unrecognized swatch background: '+computed+' for '+n.dataset.color);
+   return {expected:n.dataset.color,actual:'#'+channels.slice(0,3).map(v=>Math.round(Number(v)).toString(16).padStart(2,'0')).join('')};
+  }));
   assert.equal(swatches.length,8);for(const swatch of swatches)assert.equal(swatch.actual,swatch.expected,theme+' accent swatch');
   const failures=await page.evaluate(async()=>{
    const {contrastRatio}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/ui/editor-palette.js'):import('/js/ui/editor-palette.js'));

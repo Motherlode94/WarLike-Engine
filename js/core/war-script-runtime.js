@@ -17,10 +17,12 @@ import {compileGDScript,compileWarScript,createWarScriptInstance,warScriptBuilti
 import {playParticleSystem,stopParticleSystem,emitParticles} from './particle-system.js';
 import {ScriptLifecycle} from './script-lifecycle.js';
 import {moveBody2d} from './physics-2d.js';
+import {playSound} from './audio.js';
 import {moveBody3d} from './collision-3d.js';
 import {callSaveScript,readPersistedField,writePersistedFields} from './script-api-save.js';
 import {createUnityApi,unityText,isNative,isEnum,isVector,enumFromNumber} from './script-api-unity.js';
 import {emitUiEvent,takeUiEvents,requestUiFocus,resetUiEvents} from './ui-events.js';
+import {takeMouseEvents} from './mouse-events.js';
 import {instantiateObject,destroyObject,prefabRuntime} from './script-api-prefab.js';
 import {moveCharacter,simpleMoveCharacter} from './character-controller-3d.js';
 import {PREFAB_SCRIPT_CALLS,callPrefabScript} from './script-api-prefab.js';
@@ -248,6 +250,8 @@ export function createScriptApi(entity,ctx,clock,component,scripts=null){
   if(name.startsWith('Audio.')){
    if(!Object.hasOwn(entity,'audioEnabled'))throw Error('Audio Source absent.');
    if(name==='Audio.Play'||name==='Audio.Stop'){if(args.length)throw Error('Aucun argument attendu.');entity.audioEnabled=name==='Audio.Play';return null;}
+   // AudioSource.PlayOneShot([clip name], [volumeScale]): one more sound on top, the Audio Source keeps playing.
+   if(name==='Audio.PlayOneShot'){const clip=typeof args[0]==='string'&&args[0]?args[0]:entity.audioClip;const scale=typeof args[0]==='number'?args[0]:typeof args[1]==='number'?args[1]:1;if(!clip)throw Error('PlayOneShot : aucun clip (Audio Clip de l’Audio Source ou nom de son).');playSound(clip,{gain:Math.max(0,Math.min(1,Number(entity.audioGain??1)))*Math.max(0,Math.min(1,scale)),cooldown:0});return null}
    if(args.length!==1)throw Error('Un argument attendu.');
    if(name==='Audio.SetVolume'){entity.audioGain=bounded(args[0],0,1);return null;}
    if(name==='Audio.SetSpatial'){warScriptValue('bool',args[0]);entity.audioSpatial=args[0];return null;}
@@ -434,7 +438,7 @@ export class WarScriptRuntime {
   */
  update(dt,ctx){
   const delta=Math.min(.1,Math.max(0,Number(dt)||0));this.elapsed+=delta;this.frameDelta=delta;this.sync(ctx);this.fixed+=delta;
-  this.dispatchUiEvents(ctx);
+  this.dispatchUiEvents(ctx);this.dispatchMouseEvents();
   const entries=[...this.instances.values()],enter=orderGdEntries(entries,this.gdOrder.enter),ready=orderGdEntries(entries,this.gdOrder.ready);
   for(const entry of enter)if(entry.lifecycle){entry.clock.elapsed=this.elapsed;entry.clock.delta=delta;this.phase(entry,'activation')}
   for(const entry of ready)if(entry.lifecycle)this.phase(entry);
@@ -446,6 +450,11 @@ export class WarScriptRuntime {
    try{entry.clock.delta=delta;entry.instance.tick(delta,Number(ctx.time?.unscaledDelta)||delta);entry.component.runtime.fields=snapshotWarScriptFields(entry.instance.fields)}catch(error){this.report(entry,error)}}
   this.deliverEvents(enter);
   this.flushPersisted(ctx);
+ }
+ /** Unity's OnMouse… messages (mouse-events.js) to the scripts of the object, before Update. */
+ dispatchMouseEvents(){
+  const events=takeMouseEvents();if(!events.length)return;
+  for(const [id,method] of events)for(const e of this.instances.values()){if(e.entity.id!==id||e.failed||!e.instance||!Object.hasOwn(e.program?.methods||{},method))continue;if(e.entity.enabled===false||e.component?.enabled===false)continue;try{this.invoke(e,method,false,[]);e.component.runtime.fields=snapshotWarScriptFields(e.instance.fields)}catch(error){this.report(e,error)}}
  }
  /**
   * Unity EventSystem: what the player did on the UI (clicks, new values) runs the Button's « On Click () »

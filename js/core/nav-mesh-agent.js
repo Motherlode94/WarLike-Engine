@@ -1,0 +1,98 @@
+// @ts-check
+// Unity « Nav Mesh Agent » (component navMeshAgent): a script calls agent.SetDestination(point) and the
+// engine walks the object there around obstacles, with Speed, Acceleration, Angular Speed, Stopping
+// Distance and Auto Braking. The walkable ground is the scene plane (x / depth in 3D, x / y in 2D):
+// static solid colliders taller than a step, Nav Mesh Obstacles (Carve) block it, Nav Mesh Surfaces bound
+// it, Nav Mesh Links join separate areas. Units: metres in the component (64 scene pixels = 1 m).
+import {findEnginePath} from './native-3d.js';
+import {navBlockers,navLinks,routeThroughLinks} from './unity-misc-components.js';
+import {solidBody3d,activeBody3d} from './collision-3d.js';
+import {solidCollider2d,colliderRect2d} from './physics-2d.js';
+import {spritePivot2d} from './sprite-pivot-2d.js';
+
+const PX=64;
+const n=(/** @type {any} */v,/** @type {number} */d=0)=>Number.isFinite(Number(v))?Number(v):d;
+const clamp=(/** @type {number} */v,/** @type {number} */a,/** @type {number} */b)=>Math.min(b,Math.max(a,v));
+export const defaultNavMeshAgent=()=>({enabled:true,speed:3.5,angularSpeed:120,acceleration:8,stoppingDistance:0,autoBraking:true,radius:.5,height:2,baseOffset:0,updateRotation:true});
+export const navMeshAgentLabels=Object.freeze({enabled:'Actif',speed:'Speed (m/s)',angularSpeed:'Angular Speed (°/s)',acceleration:'Acceleration (m/s²)',stoppingDistance:'Stopping Distance (m)',autoBraking:'Auto Braking',radius:'Radius (m)',height:'Height (m)',baseOffset:'Base Offset (m)',updateRotation:'Update Rotation · tourner vers la marche'});
+/** @typedef {{destination:{x:number,y:number}|null,path:{x:number,y:number,offMeshLink?:number}[],vx:number,vy:number,stopped:boolean,failed:boolean}} AgentState */
+/** @type {WeakMap<object,AgentState>} */
+const states=new WeakMap();
+const on=(/** @type {any} */o)=>!!o?.navMeshAgent&&o.navMeshAgent.enabled!==false&&o.enabled!==false&&!o._sequenceDestroyed;
+/** @param {any} o @returns {AgentState} */
+export function agentState(o){let s=states.get(o);if(!s){s={destination:null,path:[],vx:0,vy:0,stopped:false,failed:false};states.set(o,s)}return s}
+/** The agent's point on the ground plane, in scene pixels: centre in 3D (x, depth), pivot in 2D (x, y). */
+/** @param {any} o @param {string} mode */
+export function agentPoint(o,mode){return mode==='3d'?{x:n(o.x)+n(o.w,32)/2,y:n(o.y)+n(o.depth3d,n(o.h,32))/2}:spritePivot2d(o)}
+/** @param {any} o @param {number} dx @param {number} dy */
+function moveAgent(o,dx,dy){o.x=n(o.x)+dx;o.y=n(o.y)+dy}
+/** What blocks the agents of this scene (rectangles on the ground plane, scene pixels). */
+/** @param {any[]} entities @param {any} agent @param {string} mode */
+export function navObstacles(entities,agent,mode){
+ const rects=[...navBlockers(entities)];
+ const feet=n(agent.elevation3d),step=.4;
+ for(const o of entities){
+  if(o===agent||o.navMeshAgent||o.rigidbody3d?.enabled&&!o.rigidbody3d.kinematic||o.rigidbody2d?.enabled&&o.rigidbody2d.bodyType==='dynamic')continue;
+  if(mode==='3d'){
+   if(!activeBody3d(o)||!solidBody3d(o)||o.terrainHeightfield)continue;
+   // The floor under the agent is ground, not an obstacle: only what rises above a step blocks.
+   const top=n(o.elevation3d)+n(o.h,32)/PX;if(top<=feet+step)continue;
+   rects.push({id:o.id,x:n(o.x),y:n(o.y),w:n(o.w,32),h:n(o.depth3d,n(o.h,32))});
+  }else{if(!solidCollider2d(o))continue;const r=colliderRect2d(o);rects.push({id:o.id,...r})}
+ }
+ return rects;
+}
+/**
+ * NavMeshAgent.SetDestination: finds a path (A*, straightened) from the agent to `target` (scene pixels).
+ * Returns false when no path exists (the agent then stops, like Unity's partial path to nowhere).
+ */
+/** @param {any[]} entities @param {any} o @param {{x:number,y:number}} target @param {string} mode */
+export function setAgentDestination(entities,o,target,mode){
+ const s=agentState(o),c=o.navMeshAgent||defaultNavMeshAgent(),start=agentPoint(o,mode),radius=Math.max(0,n(c.radius,.5))*PX;
+ const obstacles=navObstacles(entities,o,mode),options={cellSize:Math.max(16,Math.min(64,radius*2||32)),padding:radius*.8,maxNodes:4000};
+ const find=(/** @type {{x:number,y:number}} */a,/** @type {{x:number,y:number}} */b)=>findEnginePath(a,b,obstacles,options);
+ let path=Math.hypot(target.x-start.x,target.y-start.y)<1?[]:find(start,target);
+ if(!path?.length&&Math.hypot(target.x-start.x,target.y-start.y)>=1){const links=navLinks(entities);path=links.length?routeThroughLinks(start,target,links,find)||[]:[]}
+ s.destination={x:target.x,y:target.y};s.path=path||[];s.failed=!s.path.length&&Math.hypot(target.x-start.x,target.y-start.y)>=1;
+ return !s.failed;
+}
+/** Remaining distance along the path, in metres. */
+/** @param {any} o @param {string} mode */
+export function remainingDistance(o,mode){
+ const s=agentState(o);if(!s.path.length)return 0;let p=agentPoint(o,mode),d=0;
+ for(const q of s.path){d+=Math.hypot(q.x-p.x,q.y-p.y);p=q}return d/PX;
+}
+/** Moves every agent along its path for this frame. */
+/** @param {any[]} entities @param {number} dt @param {string} mode */
+export function updateNavMeshAgents(entities,dt,mode){
+ const frame=clamp(n(dt),0,.1);if(!frame)return;
+ for(const o of entities){
+  if(!on(o))continue;const s=states.get(o);if(!s)continue;const c=o.navMeshAgent;
+  const speed=Math.max(0,n(c.speed,3.5))*PX,accel=Math.max(.01,n(c.acceleration,8))*PX,stop=Math.max(0,n(c.stoppingDistance))*PX;
+  let p=agentPoint(o,mode);
+  // Corners reached this frame are passed.
+  while(s.path.length&&Math.hypot(s.path[0].x-p.x,s.path[0].y-p.y)<Math.max(2,speed*frame*.5))s.path.shift();
+  const remaining=remainingDistance(o,mode)*PX;
+  let tx=0,ty=0;
+  if(!s.stopped&&s.path.length&&remaining>stop+.5){
+   const next=s.path[0],dx=next.x-p.x,dy=next.y-p.y,l=Math.hypot(dx,dy)||1;
+   // Auto Braking: slow down in time to stop at the destination.
+   const brake=c.autoBraking!==false?Math.sqrt(2*accel*Math.max(0,remaining-stop)):speed;
+   const want=Math.min(speed,brake);tx=dx/l*want;ty=dy/l*want;
+  }else if(s.path.length&&remaining<=stop+.5){s.path=[]}
+  // Acceleration towards the wanted velocity.
+  const ddx=tx-s.vx,ddy=ty-s.vy,dl=Math.hypot(ddx,ddy),maxStep=accel*frame;
+  if(dl<=maxStep){s.vx=tx;s.vy=ty}else{s.vx+=ddx/dl*maxStep;s.vy+=ddy/dl*maxStep}
+  if(Math.hypot(s.vx,s.vy)<.01){s.vx=0;s.vy=0;continue}
+  moveAgent(o,s.vx*frame,s.vy*frame);
+  if(c.updateRotation!==false&&mode==='3d'){
+   // Turn towards the walking direction at Angular Speed (Unity: forward = +Z, yaw = eulerAngles.y).
+   const want=Math.atan2(s.vx,s.vy)*180/Math.PI,current=n(o.rotation);let d=((want-current)%360+540)%360-180;const turn=Math.max(0,n(c.angularSpeed,120))*frame;
+   o.rotation=Math.abs(d)<=turn?want:current+Math.sign(d)*turn;
+  }
+ }
+}
+/** @param {any} o @param {{x:number,y:number}} point @param {string} mode */
+export function warpAgent(o,point,mode){const p=agentPoint(o,mode);moveAgent(o,point.x-p.x,point.y-p.y);const s=agentState(o);s.path=[];s.vx=0;s.vy=0;s.destination=null;return true}
+/** @param {any} o */
+export function resetAgentPath(o){const s=agentState(o);s.path=[];s.destination=null;s.failed=false}

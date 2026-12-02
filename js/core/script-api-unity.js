@@ -357,7 +357,7 @@ export function createUnityApi(env){
    if(name==='position')return worldOf(o);if(name==='eulerAngles')return eulerOf(o);if(name==='rotation')return rotationOf(o);
    if(name==='localPosition'){const p=o.parentId!=null?byId(o.parentId):null;return p?rotateVec({x:-rotationOf(p).x,y:-rotationOf(p).y,z:-rotationOf(p).z,w:rotationOf(p).w},sub(worldOf(o),worldOf(p))):worldOf(o)}
    if(name==='localEulerAngles'){const p=o.parentId!=null?byId(o.parentId):null;return p?sub(eulerOf(o),eulerOf(p)):eulerOf(o)}
-   if(name==='localRotation')return rotationOf(o);
+   if(name==='localRotation'){const p=o.parentId!=null?byId(o.parentId):null;if(!p)return rotationOf(o);const q=rotationOf(p);return qmul({x:-q.x,y:-q.y,z:-q.z,w:q.w},rotationOf(o))}
    if(name==='localScale'||name==='lossyScale')return v3(n(o.scaleX,1),n(o.scaleY,1),n(o.scaleZ,1));
    if(name==='forward')return dirOf(o,three()?v3(0,0,1):v3(0,0,1));if(name==='right')return dirOf(o,v3(1,0,0));if(name==='up')return dirOf(o,v3(0,1,0));
    if(name==='parent')return o.parentId!=null?ref('Transform',byId(o.parentId)):null;
@@ -400,7 +400,7 @@ export function createUnityApi(env){
    if(name==='position'){setWorld(o,vec(value));return}
    if(name==='localPosition'){const p=o.parentId!=null?byId(o.parentId):null;setWorld(o,p?add(worldOf(p),rotateVec(rotationOf(p),vec(value))):vec(value));return}
    if(name==='eulerAngles'||name==='localEulerAngles'){const p=name==='localEulerAngles'&&o.parentId!=null?byId(o.parentId):null;setEuler(o,p?add(eulerOf(p),vec(value)):vec(value));return}
-   if(name==='rotation'||name==='localRotation'){if(!isQuaternion(value))throw Error('Quaternion attendu.');setEuler(o,toEuler(value));return}
+   if(name==='rotation'||name==='localRotation'){if(!isQuaternion(value))throw Error('Quaternion attendu.');const p=name==='localRotation'&&o.parentId!=null?byId(o.parentId):null;setEuler(o,toEuler(p?qmul(rotationOf(p),value):value));return}
    if(name==='localScale'){const s=vec(value);o.scaleX=s.x;o.scaleY=s.y;o.scaleZ=n(s.z,1);return}
    if(name==='parent'){if(value===null){o.parentId=null;return}const p=live(value);if(p===o||descendants(o).includes(p))throw Error('Un objet ne peut pas devenir l’enfant de lui-même ou de son descendant.');o.parentId=p.id;return}
    if(name==='forward'){setEuler(o,toEuler(lookRotation(vec(value))));return}

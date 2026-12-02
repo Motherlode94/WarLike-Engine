@@ -1,3 +1,5 @@
+import {colliderEdit,editedCollider,hitColliderHandle,resizeColliderRect,setColliderRect} from './collider-editor-2d.js';
+import {colliderShape2d} from './collider-shapes-2d.js';
 import {suspendGamepadInput} from './input-actions.js';
 import {isTypingTarget} from './editor-clipboard.js';
 import {toolsState} from './view-options.js';
@@ -33,6 +35,11 @@ export function attachInput(canvas,host){
   }
   const w=toWorld(p);
   const current=state.entities.filter(o=>state.selected.includes(o.id));
+  const edited=editedCollider(state.entities,state.selected);
+  if(edited){const rect=colliderShape2d(edited),handle=hitColliderHandle(rect,w,state.camera.zoom);
+   if(handle){drag={mode:'collider',pointer:e.pointerId,start:w,rect,handle,key:colliderEdit.key,object:edited,original:{...edited[colliderEdit.key]},moved:false};canvas.setPointerCapture(e.pointerId);e.preventDefault();return}
+   colliderEdit.id=null;colliderEdit.key=null;
+  }
   const handle=hitGizmo2d(w,current,toolsState.tool,state.camera.zoom);
   if(handle){
    const handleMode=toolsState.tool==='transform'?(handle==='rotate'?'rotate':handle==='uniform'?'scale':'move'):toolsState.tool==='rect'?'scale':toolsState.tool;
@@ -62,6 +69,7 @@ export function attachInput(canvas,host){
   const p=screen(e);
   if(drag.mode==='pan'){state.camera.x=drag.x+p.x-drag.p.x;state.camera.y=drag.y+p.y-drag.p.y;return}
   const w=toWorld(p),dx=w.x-drag.start.x,dy=w.y-drag.start.y;
+  if(drag.mode==='collider'){setColliderRect(drag.object,drag.key,resizeColliderRect(drag.rect,drag.handle,dx,dy));drag.moved ||=Math.abs(dx)+Math.abs(dy)>.1;return}
   if(drag.mode==='marquee'){
    drag.current=w;
    drag.moved ||=Math.hypot(dx,dy)>3/(state.camera.zoom||1);
@@ -97,6 +105,7 @@ export function attachInput(canvas,host){
  });
  const finish=e=>{
   if(!drag||e?.pointerId!==undefined&&e.pointerId!==drag.pointer)return;
+  if(drag.mode==='collider'&&e?.type==='pointercancel'){drag.object[drag.key]=drag.original;drag.moved=false}
   if(drag.mode==='marquee'&&!drag.moved){state.selected=drag.base.slice()}
   if(drag.mode!=='pan'&&drag.mode!=='marquee'&&drag.moved)
    record('Modifier '+state.selected.length+' objet(s) • '+drag.mode);
@@ -115,7 +124,7 @@ export function attachInput(canvas,host){
   if((e.ctrlKey||e.metaKey)&&key==='a'&&!state.playing){
    e.preventDefault();state.selected=state.entities.map(o=>o.id);notify();return;
   }
-  if(key==='escape'&&!state.playing){e.preventDefault();drag=null;clearBox();state.selected=[];notify();return}
+  if(key==='escape'&&!state.playing){e.preventDefault();if(colliderEdit.id!==null){if(drag?.mode==='collider')drag.object[drag.key]=drag.original;drag=null;colliderEdit.id=null;colliderEdit.key=null;notify();return}drag=null;clearBox();state.selected=[];notify();return}
   if((e.ctrlKey||e.metaKey)&&key==='z'){e.preventDefault();e.shiftKey?redo():undo();return}
   if((e.ctrlKey||e.metaKey)&&key==='y'){e.preventDefault();redo();return}
   if(!state.playing&&(e.ctrlKey||e.metaKey)&&key==='d'){e.preventDefault();duplicateSelected();return}

@@ -1,3 +1,4 @@
+import {colliderEdit,editableCollider} from '../core/collider-editor-2d.js';
 import {bindObjectReferenceDrop,objectReferenceKeys} from './object-reference-drag-drop.js';
 import {defaultInputActions,inspectInputActions,inputActionDefaults} from '../core/input-actions.js';
 // Fallback Inspector for registered data-driven Web components without a
@@ -84,6 +85,7 @@ export function renderGenericComponents(root,entity){
   // written until the user edits one (WL-COMPAT-001).
   let defaults={};try{defaults=definition.create?.()||{}}catch{}
   const data=entity[definition.id],view=defaults&&typeof defaults==='object'&&!Array.isArray(defaults)?{...defaults,...data}:data;
+  if(editableCollider(entity,definition.id)){const edit=document.createElement('button');edit.type='button';edit.textContent='Edit Collider';edit.disabled=state.playing;edit.setAttribute('aria-pressed',String(colliderEdit.id===entity.id&&colliderEdit.key===definition.id));edit.onclick=()=>{if(state.playing)return;const active=colliderEdit.id===entity.id&&colliderEdit.key===definition.id;colliderEdit.id=active?null:entity.id;colliderEdit.key=active?null:definition.id;notify()};body.append(edit);}
   const fields=commonInspectorFields([view]);
   for(const path of fields){
    if(definition.id==='inputActions'&&path[0]==='customActions')continue;

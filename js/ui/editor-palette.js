@@ -96,6 +96,7 @@ export function initEditorPalette(){
  const apply=()=>{
   for(const [key,input] of Object.entries(inputs)){
    input.value=String(palette[key]);
+   if(input.type==='color'){input.dataset.color=input.value;input.title=key+' : '+input.value;}
    if(key!=='font')root.style.setProperty('--warlike-palette-'+key,palette[key]+(key==='fontSize'?'px':''));
   }
   const readable=paletteContrast(palette);
@@ -120,7 +121,7 @@ export function initEditorPalette(){
   if(preview){
    preview.replaceChildren();
    for(const key of ['surface','panel','header','button','accent','text']){
-    const swatch=document.createElement('span');swatch.style.backgroundColor=palette[key];
+    const swatch=document.createElement('span');swatch.dataset.paletteKey=key;swatch.dataset.color=palette[key];swatch.style.setProperty('background-color',palette[key],'important');
     swatch.title=key+' : '+palette[key];preview.append(swatch);
    }
    let notice=document.getElementById('editorThemeReadability');

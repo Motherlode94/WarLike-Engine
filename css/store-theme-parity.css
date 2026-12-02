@@ -1,6 +1,6 @@
 /* WarLike Engine ↔ Store palette parity.
    Legacy editor chrome reads its own tokens: bridge those to the shared user-selected theme. */
-html[data-warlike-app="warlike-engine"][data-wl-theme]{
+html[data-warlike-app="warlike-engine"][data-wl-theme]:not([data-warlike-contrast]){
  --wl-theme-bg:var(--wl-bg);
  --wl-theme-panel:var(--wl-surface);
  --wl-theme-header:var(--wl-sidebar);

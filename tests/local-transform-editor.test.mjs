@@ -8,3 +8,6 @@ test('editing local position uses rotated parent axes',()=>{const p={id:1,x:0,y:
 test('3D local reset uses parent matrix rather than world origin',()=>{const p={id:1,x:128,y:64,elevation3d:2,rotation:45,w:64,h:64},c={id:2,parentId:1,x:320,y:192,elevation3d:3,w:64,h:64};resetLocalTransform([p,c],c,'3d');near(c.x,p.x);near(c.y,p.y);near(c.elevation3d,p.elevation3d);near(c.rotation,p.rotation);const l=localInspectorPose([p,c],c,'3d');near(l.x,0);near(l.rotation,0)});
 
 test('parent uniform scale propagates size and distance to descendants',()=>{const p={id:1,x:0,y:0,w:20,h:20},c={id:2,parentId:1,x:20,y:0,w:10,h:10};const before=snapshotPose2d(p);p.w=40;p.h=40;propagatePose2d([p,c],p,before);near(c.w,20);near(c.h,20);near(c.x,40);near(c.y,0)});
+
+import {inspectorLocalScale,resetTransformComplete} from '../js/core/local-transform-editor.js';
+test('complete reset restores local unit scale relative to scaled parent',()=>{const p={id:1,x:0,y:0,w:128,h:128,scaleBase:{w:64,h:64}},c={id:2,parentId:1,x:10,y:20,w:32,h:32,scaleBase:{w:64,h:64}};resetTransformComplete([p,c],c,'2d');assert.deepEqual(inspectorLocalScale([p,c],c,'2d'),{w:1,h:1});near(c.x+c.w/2,p.x+p.w/2);near(c.y+c.h/2,p.y+p.h/2)});

@@ -1,3 +1,4 @@
+import {scaleBase,sizeOf} from './transform-scale.js';
 import {updateEditorEntityHierarchy3d,composeTransformMatrix,decomposeTransformMatrix,multiplyMatrix4,legacyReferenceMatrix3d} from './scene-graph-v2.js';
 import {spritePivot2d,spritePivotUnit2d} from './sprite-pivot-2d.js';
 const n=v=>Number(v)||0;
@@ -25,4 +26,17 @@ export function propagateHierarchyPhysics2d(entities,before){
  // Independent dynamic bodies remain world-authoritative even when their parent moves.
  const excluded=new Set([...driven,...entities.filter(o=>o.rigidbody2d?.enabled!==false&&o.rigidbody2d?.bodyType==='dynamic').map(o=>o.id)]);
  for(const o of entities)if(driven.has(o.id))propagatePose2d(entities,o,before.get(o.id),excluded);
+}
+
+export function inheritedScale(entities,o,mode){
+ const p=entities.find(e=>e.id===o.parentId),keys=mode==='3d'?['w','h','depth3d']:['w','h'];
+ if(!p)return Object.fromEntries(keys.map(k=>[k,1]));
+ const base=scaleBase(p,mode);return Object.fromEntries(keys.map(k=>[k,sizeOf(p,k)/base[k]]));
+}
+export function inspectorLocalScale(entities,o,mode){const base=scaleBase(o,mode),parent=inheritedScale(entities,o,mode);return Object.fromEntries(Object.keys(base).map(k=>[k,sizeOf(o,k)/base[k]/parent[k]]))}
+export function sizeForLocalScale(entities,o,mode,key,value){if(!Number.isFinite(value)||value<=0)throw Error('Échelle locale positive requise');return value*scaleBase(o,mode)[key]*inheritedScale(entities,o,mode)[key]}
+export function resetTransformComplete(entities,o,mode){
+ const sizes=Object.fromEntries(Object.keys(scaleBase(o,mode)).map(k=>[k,sizeForLocalScale(entities,o,mode,k,1)]));
+ resetLocalTransform(entities,o,mode);
+ if(mode==='2d'){const before=snapshotPose2d(o);Object.assign(o,sizes);o.x=before.x-o.w/2;o.y=before.y-o.h/2;propagatePose2d(entities,o,before)}else{Object.assign(o,sizes);updateEditorEntityHierarchy3d(entities)}
 }

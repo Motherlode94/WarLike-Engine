@@ -1,6 +1,6 @@
 import {visiblePivot2d,setSpritePivot2d} from '../core/sprite-pivot-2d.js';
 import {spriteFrameFor} from '../assets/catalog.js';
-import {localInspectorPose,setLocalInspectorPose,snapshotPose2d,propagatePose2d} from '../core/local-transform-editor.js';
+import {inspectorLocalScale,sizeForLocalScale,localInspectorPose,setLocalInspectorPose,snapshotPose2d,propagatePose2d} from '../core/local-transform-editor.js';
 import {bindObjectReferenceDrop,objectReferenceKeys} from './object-reference-drag-drop.js';
 import {insertInspectorAnimationKey} from '../core/animation-studio.js';
 import {animationFields} from '../core/animation-clips.js';
@@ -461,11 +461,11 @@ component(root,'Transform',body=>{
  }
  // Unity shows Scale; sizes stay stored as before (w, h, depth3d), the Scale
  // is size ÷ reference size, and the real size is in each field's tooltip.
- const scaleNow=scaleOf(o,workspace.mode);
+ const scaleNow=workspace.mode==='2d'?inspectorLocalScale(state.entities,o,workspace.mode):scaleOf(o,workspace.mode);
  vector('Scale',workspace.mode==='3d'?[['X','w'],['Y','h'],['Z','depth3d']]:[['X','w'],['Y','h']],{
   value:key=>String(scaleNow[key]),
   title:key=>'Taille : '+(workspace.mode==='3d'?(sizeOf(o,key)/64).toFixed(3)+' m':Math.round(sizeOf(o,key))+' px'),
-  parse:(key,scale)=>sizeForScale(o,workspace.mode,key,scale)
+  parse:(key,scale)=>workspace.mode==='2d'?sizeForLocalScale(state.entities,o,workspace.mode,key,scale):sizeForScale(o,workspace.mode,key,scale)
  });
 });
 if(workspace.mode==='3d'){

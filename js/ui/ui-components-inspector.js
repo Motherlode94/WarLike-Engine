@@ -1,7 +1,47 @@
-import {defaultUiCanvas,defaultUiRect,defaultUiElement,validateUiCanvas,validateUiRect} from '../core/ui-canvas-layout.js';
+import {defaultUiCanvas,defaultUiRect,defaultUiElement,validateUiCanvas,validateUiRect,uiLayoutTree,resolveUiRect} from '../core/ui-canvas-layout.js';
+import {UI_ANCHOR_H,UI_ANCHOR_V,uiAnchorPresetOf,applyUiAnchorPreset,uiRectOffsets,setUiRectOffset} from '../core/ui-rect-edit.js';
 import {childAlignments} from '../core/ui-layout-components.js';
 import {state,notify} from '../core/state.js';
 import {record} from '../core/history.js';
+import {compileAttachedScript} from '../core/war-script-runtime.js';
+import {gameProject} from '../core/game-project.js';
+const LIFECYCLE=new Set(['Awake','Start','Update','FixedUpdate','LateUpdate','OnEnable','OnDisable','OnDestroy']);
+/** Public methods a Button may call on an object's scripts (none or one simple parameter), like Unity's list. @param {any} target */
+function callableMethods(target){
+ const out=[];
+ for(const component of target?.warScripts||[]){let program;try{program=compileAttachedScript(component,gameProject)}catch{continue}if(!program?.ok)continue;
+  for(const [name,sig] of Object.entries(program.methodSignatures||{})){if(LIFECYCLE.has(name)||/^On(Collision|Trigger)/.test(name)||sig.parameters.length>1||sig.parameters.some(p=>!['int','float','string','bool'].includes(p.type)))continue;out.push({script:program.className||component.name,name,param:sig.parameters[0]?.type||''})}}
+ return out;
+}
+/** Unity's « On Click () » list: object + method (+ argument), run in Play when the button is clicked. */
+function onClickList(body,entity){
+ const box=document.createElement('fieldset');box.className='warlike-onclick';box.style.cssText='border:1px solid #3c4450;border-radius:4px;padding:6px;margin:6px 0';
+ const legend=document.createElement('legend');legend.textContent='On Click ()';box.append(legend);
+ const list=Array.isArray(entity.uiElement.onClick)?entity.uiElement.onClick:[];
+ const commit=(next,label)=>{entity.uiElement.onClick=next;record('On Click () · '+label);notify()};
+ if(!list.length){const empty=document.createElement('p');empty.className='inspector-note';empty.textContent='Liste vide : ajoute un appel (objet + méthode d’un script).';box.append(empty)}
+ list.forEach((call,index)=>{
+  const row=document.createElement('div');row.style.cssText='display:grid;grid-template-columns:1fr 1fr auto;gap:4px;margin-bottom:4px';
+  const object=document.createElement('select');object.disabled=state.playing;object.setAttribute('aria-label','On Click objet '+(index+1));
+  const none=document.createElement('option');none.value='0';none.textContent='None (Object)';object.append(none);
+  for(const o of state.entities.filter(e=>e.warScripts?.length)){const opt=document.createElement('option');opt.value=String(o.id);opt.textContent=(o.name||'Objet')+' (#'+o.id+')';if(o.id===call.targetId)opt.selected=true;object.append(opt)}
+  object.onchange=()=>commit(list.map((c,i)=>i===index?{targetId:Number(object.value),method:'',argument:''}:c),'objet');
+  const method=document.createElement('select');method.disabled=state.playing||!call.targetId;method.setAttribute('aria-label','On Click méthode '+(index+1));
+  const noFn=document.createElement('option');noFn.value='';noFn.textContent='No Function';method.append(noFn);
+  const methods=callableMethods(state.entities.find(e=>e.id===call.targetId));
+  for(const m of methods){const opt=document.createElement('option');opt.value=m.name;opt.textContent=m.script+'.'+m.name+'('+m.param+')';if(m.name===call.method)opt.selected=true;method.append(opt)}
+  method.onchange=()=>commit(list.map((c,i)=>i===index?{...c,method:method.value,argument:''}:c),'méthode');
+  const remove=document.createElement('button');remove.type='button';remove.textContent='−';remove.title='Retirer cet appel';remove.disabled=state.playing;remove.setAttribute('aria-label','Retirer l’appel '+(index+1));
+  remove.onclick=()=>commit(list.filter((_,i)=>i!==index),'retirer');
+  row.append(object,method,remove);box.append(row);
+  const param=methods.find(m=>m.name===call.method)?.param;
+  if(param){const arg=document.createElement('input');arg.type=param==='bool'?'checkbox':param==='string'?'text':'number';arg.disabled=state.playing;arg.setAttribute('aria-label','On Click argument '+(index+1));
+   if(arg.type==='checkbox')arg.checked=call.argument===true||call.argument==='true';else arg.value=String(call.argument??'');
+   arg.onchange=()=>commit(list.map((c,i)=>i===index?{...c,argument:arg.type==='checkbox'?arg.checked:arg.type==='number'?Number(arg.value):arg.value}:c),'argument');box.append(arg)}
+ });
+ const add=document.createElement('button');add.type='button';add.textContent='＋ Ajouter';add.disabled=state.playing||list.length>=16;add.setAttribute('aria-label','Ajouter un appel On Click');
+ add.onclick=()=>commit([...list,{targetId:0,method:'',argument:''}],'ajouter');box.append(add);body.append(box);
+}
 // Native UI authoring inspector. Stores component data on GameObjects rather
 // than a separate HTML UI builder. No event/script execution in editor.
 const panel=(root,title)=>{
@@ -10,6 +50,55 @@ const panel=(root,title)=>{
  const content=document.createElement('div');content.className='component-content';
  node.append(heading,content);root.append(node);return content;
 };
+// ---- Unity RectTransform header: anchor presets and Pos / Width or Left / Right fields --------------------
+/** Where the element is, in canvas units at the reference resolution: its rectangle and its parent's. @param {any} entity */
+export function uiRectPlacement(entity){
+ const byId=id=>state.entities.find(e=>e.id===id);let canvas=entity;for(let i=0;canvas&&!canvas.uiCanvas&&i<64;i++)canvas=canvas.parentId!=null?byId(canvas.parentId):null;
+ if(!canvas||canvas===entity)return null;
+ // The canvas is laid out at the size of the game view (Canvas Scaler), in canvas units.
+ const view=globalThis.document?.getElementById?.('viewport'),ref=validateUiCanvas(canvas.uiCanvas).referenceResolution;
+ const w=view?.clientWidth>0?view.clientWidth:ref[0],h=view?.clientHeight>0?view.clientHeight:ref[1];
+ let item=null;try{item=uiLayoutTree(state.entities,w,h,{all:true}).find(i=>i.id===entity.id)}catch{}
+ if(item){const k=1/(item.scale||1),sc=r=>({x:r.x*k,y:r.y*k,width:r.width*k,height:r.height*k});return {rect:sc(item.rect),parent:sc(item.parentRect),driven:item.driven}}
+ // Inactive objects are not laid out: place them against the canvas.
+ const parent={x:0,y:0,width:ref[0],height:ref[1]};return {rect:resolveUiRect(entity.uiRect,parent),parent,driven:false};
+}
+const presetGlyph=(h,v)=>{const x={left:'◧',center:'▣',right:'◨',stretch:'⇔',custom:'·'}[h],y={top:'⬒',middle:'▣',bottom:'⬓',stretch:'⇕',custom:'·'}[v];return h==='stretch'&&v==='stretch'?'⤧':h==='custom'||v==='custom'?'⌖':x+y};
+function rectTransformFields(body,entity,{save,disabled}){
+ const placement=uiRectPlacement(entity),r=validateUiRect(entity.uiRect),preset=uiAnchorPresetOf(r);
+ const commit=(next,label)=>{entity.uiRect=validateUiRect(next);record('RectTransform '+label);notify()};
+ const head=document.createElement('div');head.className='warlike-rect-head';head.style.cssText='display:flex;gap:8px;align-items:flex-start;margin:4px 0 8px';
+ // Anchor presets (Unity's square button): Shift also sets the pivot, Alt also moves the element.
+ const button=document.createElement('button');button.type='button';button.className='warlike-anchor-preset';button.disabled=disabled||!placement;
+ button.style.cssText='width:44px;height:44px;font-size:20px;flex:none';button.textContent=presetGlyph(preset.h,preset.v);
+ button.title='Préréglages d’ancrage : '+preset.h+' / '+preset.v+(placement?'':' (place l’objet sous un Canvas)');button.setAttribute('aria-label','Anchor Presets');
+ const pop=document.createElement('div');pop.className='warlike-anchor-popup';pop.hidden=true;pop.setAttribute('role','dialog');pop.setAttribute('aria-label','Anchor Presets');
+ pop.style.cssText='position:absolute;z-index:40;background:#1f2328;border:1px solid #3c4450;border-radius:6px;padding:8px;box-shadow:0 8px 24px #0008';
+ const mods=document.createElement('div');mods.style.cssText='display:flex;gap:10px;margin-bottom:6px;font-size:11px';
+ const flagBox=label=>{const l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';l.append(i,document.createTextNode(' '+label));mods.append(l);return i};
+ const shiftBox=flagBox('Shift : pivot'),altBox=flagBox('Alt : position');
+ const grid=document.createElement('div');grid.style.cssText='display:grid;grid-template-columns:repeat(4,34px);gap:4px';
+ for(const v of Object.keys(UI_ANCHOR_V))for(const h of Object.keys(UI_ANCHOR_H)){
+  const cell=document.createElement('button');cell.type='button';cell.dataset.anchorH=h;cell.dataset.anchorV=v;cell.textContent=presetGlyph(h,v);cell.title=h+' / '+v;
+  cell.setAttribute('aria-label','Ancrage '+h+' '+v);cell.style.cssText='width:34px;height:34px'+(h===preset.h&&v===preset.v?';outline:2px solid #5fb0ff':'');
+  cell.onclick=event=>{if(!placement)return;const now=uiRectPlacement(entity)||placement;commit(applyUiAnchorPreset(entity.uiRect,now.parent,now.rect,h,v,{pivot:event.shiftKey||shiftBox.checked,position:event.altKey||altBox.checked}),'ancrage '+h+' '+v);pop.hidden=true};
+  grid.append(cell)}
+ pop.append(mods,grid);
+ button.onclick=()=>{pop.hidden=!pop.hidden};
+ const fields=document.createElement('div');fields.style.cssText='display:grid;grid-template-columns:repeat(3,1fr);gap:4px 6px;flex:1';
+ const field=(label,value,apply)=>{const l=document.createElement('label');l.style.cssText='display:flex;flex-direction:column;font-size:11px';const caption=document.createElement('span');caption.textContent=label;
+  const input=document.createElement('input');input.type='number';input.step='1';input.value=String(Math.round(value*100)/100);input.disabled=disabled||!!placement?.driven;input.setAttribute('aria-label','RectTransform '+label);
+  input.onchange=()=>{const v=Number(input.value);if(!Number.isFinite(v)||Math.abs(v)>100000){input.setCustomValidity('Valeur invalide.');input.reportValidity();return}input.setCustomValidity('');commit(apply(v),label)};l.append(caption,input);fields.append(l)};
+ const o=uiRectOffsets(r),sx=preset.h==='stretch',sy=preset.v==='stretch'||r.anchorMin[1]!==r.anchorMax[1];
+ const stretchX=sx||r.anchorMin[0]!==r.anchorMax[0];
+ if(stretchX)field('Left',o.left,v=>setUiRectOffset(entity.uiRect,'left',v));else field('Pos X',r.anchoredPosition[0],v=>({...entity.uiRect,anchoredPosition:[v,entity.uiRect.anchoredPosition[1]]}));
+ if(sy)field('Top',o.top,v=>setUiRectOffset(entity.uiRect,'top',v));else field('Pos Y',r.anchoredPosition[1],v=>({...entity.uiRect,anchoredPosition:[entity.uiRect.anchoredPosition[0],v]}));
+ field('Pos Z',0,()=>entity.uiRect);fields.lastChild.querySelector('input').disabled=true;
+ if(stretchX)field('Right',o.right,v=>setUiRectOffset(entity.uiRect,'right',v));else field('Width',r.sizeDelta[0],v=>({...entity.uiRect,sizeDelta:[v,entity.uiRect.sizeDelta[1]]}));
+ if(sy)field('Bottom',o.bottom,v=>setUiRectOffset(entity.uiRect,'bottom',v));else field('Height',r.sizeDelta[1],v=>({...entity.uiRect,sizeDelta:[entity.uiRect.sizeDelta[0],v]}));
+ const wrap=document.createElement('div');wrap.style.position='relative';wrap.append(button,pop);head.append(wrap,fields);body.append(head);
+ if(placement?.driven){const note=document.createElement('p');note.className='inspector-note';note.textContent='Certaines valeurs sont pilotées par le Layout Group du parent.';body.append(note)}
+}
 export function renderUiComponentsInspector(root,entity){
  const save=(component,key,value)=>{entity[component][key]=value;record('UI '+component+' '+key);notify()};
  const number=(body,component,key,label,min,max,step=1,fallback=null)=>{
@@ -46,9 +135,18 @@ export function renderUiComponentsInspector(root,entity){
  };
  if(entity.uiCanvas){
   entity.uiCanvas=validateUiCanvas(entity.uiCanvas);
-  const body=panel(root,'UI Canvas · Overlay');
-  options(body,'uiCanvas','scaleMode','Canvas Scaler',[['scaleWithScreenSize','Scale With Screen Size'],['constantPixelSize','Constant Pixel Size']]);
-  pair(body,'uiCanvas','referenceResolution','Résolution de référence',64,16384);
+  const mode=entity.uiCanvas.renderMode;
+  const body=panel(root,mode==='world'?'UI Canvas · World Space':mode==='camera'?'UI Canvas · Screen Space - Camera':'UI Canvas · Overlay');
+  // Unity Render Mode. World Space: the canvas is a plane in the scene, sized by its RectTransform.
+  {const row=document.createElement('label');row.className='property-row';const caption=document.createElement('span');caption.textContent='Render Mode';
+   const select=document.createElement('select');select.disabled=state.playing;select.setAttribute('aria-label','Render Mode');
+   for(const [value,text] of [['overlay','Screen Space - Overlay'],['camera','Screen Space - Camera'],['world','World Space']]){const o=document.createElement('option');o.value=value;o.textContent=text;select.append(o)}
+   select.value=mode;select.onchange=()=>{entity.uiCanvas.renderMode=select.value;if(select.value==='world'){entity.uiRect??=defaultUiRect();const sd=entity.uiRect.sizeDelta;if(!Array.isArray(sd)||sd[0]===200&&sd[1]===60)entity.uiRect.sizeDelta=[800,600]}record('Canvas Render Mode');notify()};
+   row.append(caption,select);body.append(row)}
+  if(mode==='camera'){number(body,'uiCanvas','planeDistance','Plane Distance',.01,100000,.1,100);const note=document.createElement('p');note.className='inspector-note';note.textContent='Dessiné par-dessus la vue, comme Overlay : la profondeur avec les objets 3D n’est pas gérée.';body.append(note)}
+  if(mode==='world'){number(body,'uiCanvas','worldScale','Échelle (m par pixel)',.0001,10,.001,.01);const note=document.createElement('p');note.className='inspector-note';note.textContent='Taille du Canvas : Size Delta de son RectTransform. Position et rotation : Transform du GameObject.';body.append(note)}
+  if(mode!=='world')options(body,'uiCanvas','scaleMode','Canvas Scaler',[['scaleWithScreenSize','Scale With Screen Size'],['constantPixelSize','Constant Pixel Size']]);
+  if(mode!=='world')pair(body,'uiCanvas','referenceResolution','Résolution de référence',64,16384);
   number(body,'uiCanvas','matchWidthOrHeight','Match Width / Height',0,1,.05);
   number(body,'uiCanvas','sortOrder','Sort Order',-100,100,1);
   flag(body,'uiCanvas','scaleText','Canvas Scaler · mettre aussi le texte à l’échelle');
@@ -56,7 +154,8 @@ export function renderUiComponentsInspector(root,entity){
  }
  if(entity.uiRect){
   entity.uiRect=validateUiRect(entity.uiRect);
-  const body=panel(root,'UI RectTransform');
+  const body=panel(root,'UI RectTransform');body.parentElement.open=true; // Unity shows the RectTransform first, unfolded
+  rectTransformFields(body,entity,{save,disabled:state.playing});
   pair(body,'uiRect','anchorMin','Anchor Min',0,1,.05);pair(body,'uiRect','anchorMax','Anchor Max',0,1,.05);
   pair(body,'uiRect','pivot','Pivot',0,1,.05);pair(body,'uiRect','anchoredPosition','Position ancrée',-100000,100000);
   pair(body,'uiRect','sizeDelta','Size Delta',-100000,100000);
@@ -78,6 +177,7 @@ export function renderUiComponentsInspector(root,entity){
   number(body,'uiElement','dataMax','Maximum variable / chrono',.001,1000000000,.1);
   number(body,'uiElement','healthTargetId','ID cible · 0 = joueur',0,1000000000,1);
   flag(body,'uiElement','interactable','Interactable (Play)');
+  if(entity.uiElement.kind==='button')onClickList(body,entity);
   const kind=entity.uiElement.kind,text=(key,label,placeholder='')=>{
    const row=document.createElement('label');row.className='property-row';const caption=document.createElement('span');caption.textContent=label;
    const input=document.createElement('input');input.type='text';input.value=String(entity.uiElement[key]||'');input.placeholder=placeholder;input.maxLength=key==='texture'?200000:160;input.disabled=state.playing;input.setAttribute('aria-label',label);

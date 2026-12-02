@@ -10,7 +10,11 @@ export function defaultUiElement(){return {kind:'panel',text:'',color:'#283e50',
 export function validateUiCanvas(value={}){
  if(!value||typeof value!=='object'||Array.isArray(value))throw Error('Canvas invalide');
  const canvas={...defaultUiCanvas(),...value};
- if(!['overlay'].includes(canvas.renderMode))throw Error('Le rendu Camera / World Space n’est pas encore opérationnel');
+ // Unity render modes: Screen Space - Overlay, Screen Space - Camera (drawn over the view, at planeDistance)
+ // and World Space (a plane in the scene, worldScale metres per canvas pixel).
+ if(!['overlay','camera','world'].includes(canvas.renderMode))throw Error('Mode de rendu du Canvas inconnu');
+ canvas.planeDistance=clamp(number(canvas.planeDistance,100),.01,100000);
+ canvas.worldScale=clamp(number(canvas.worldScale,.01),.0001,10);
  if(!['constantPixelSize','scaleWithScreenSize'].includes(canvas.scaleMode))throw Error('Mode Canvas Scaler inconnu');
  canvas.referenceResolution=vector(canvas.referenceResolution,[1920,1080]);
  if(canvas.referenceResolution.some(n=>n<64||n>16384))throw Error('Résolution de référence invalide');
@@ -56,7 +60,9 @@ export function resolveUiRect(rect,parent){
  const y=anchorY-r.anchoredPosition[1]-height*(1-r.pivot[1]);
  return {x,y,width,height,rotation:r.rotation};
 }
-export function uiLayoutTree(entities,viewportWidth,viewportHeight,{maxNodes=1024}={}){
+// all: also list RectTransforms that draw nothing (empty UI objects) and give each item its parent's
+// rectangle and the canvas scale, for the editor's Rect Tool.
+export function uiLayoutTree(entities,viewportWidth,viewportHeight,{maxNodes=1024,all=false}={}){
  if(!Array.isArray(entities))throw Error('Entités UI invalides');
  const result=[],visiting=new Set();
  // An inactive GameObject (Actif unchecked, or switched off by a Blueprint
@@ -66,7 +72,7 @@ export function uiLayoutTree(entities,viewportWidth,viewportHeight,{maxNodes=102
  const childrenOf=id=>entities.filter(e=>e.parentId===id&&!e.uiCanvas&&e.uiRect?.enabled!==false&&active(e));
  // Unity layout pass: Aspect Ratio Fitter, Content Size Fitter, Layout Groups,
  // Canvas Group (alpha / interactable / raycasts), Mask / Rect Mask 2D, Scroll Rect.
- const render=(entity,canvas,parentRect,depth,inherited,override=null)=>{
+ const render=(entity,canvas,parentRect,depth,inherited,override=null,driven=false)=>{
   if(depth>32||result.length>=maxNodes||visiting.has(entity.id))return;
   if(entity.uiRect?.enabled===false)return;
   visiting.add(entity.id);
@@ -84,8 +90,8 @@ export function uiLayoutTree(entities,viewportWidth,viewportHeight,{maxNodes=102
   const state=inheritGroup(inherited,entity);
   const control=Object.entries(uiControlKinds).find(([key])=>entity[key]&&entity[key].enabled!==false);
   const element=control?{...(entity.uiElement||{}),kind:control[1],control:entity[control[0]],componentKey:control[0]}:entity.uiElement;
-  if(element?.kind&&element.kind!=='none')result.push({id:entity.id,canvasId:canvas.id,textScale:canvas.uiCanvas.scaleText===true?uiCanvasScale(canvas.uiCanvas,viewportWidth,viewportHeight):1,parentId:entity.parentId??null,rect,element,sortOrder:validateUiCanvas(canvas.uiCanvas).sortOrder,depth,alpha:state.alpha,interactable:state.interactable,blocksRaycasts:state.blocksRaycasts,clip:inherited.clip||null,
-   ...(entity.uiMask&&entity.uiMask.enabled!==false&&entity.uiMask.showMaskGraphic===false?{hiddenGraphic:true}:{})});
+  if(element?.kind&&element.kind!=='none'||all)result.push({...(all?{parentRect,driven,empty:!(element?.kind&&element.kind!=='none')}:{}),id:entity.id,canvasId:canvas.id,textScale:canvas.uiCanvas.scaleText===true?uiCanvasScale(canvas.uiCanvas,viewportWidth,viewportHeight):1,parentId:entity.parentId??null,rect,element,sortOrder:validateUiCanvas(canvas.uiCanvas).sortOrder,depth,alpha:state.alpha,interactable:state.interactable,blocksRaycasts:state.blocksRaycasts,clip:inherited.clip||null,
+   ...(entity.uiMask&&entity.uiMask.enabled!==false&&entity.uiMask.showMaskGraphic===false||entity.uiElement?.enabled===false?{hiddenGraphic:true}:{})});
   const placed=new Map(group?layoutChildren(group,rect,participants).map(r=>[r.id,r.rect]):[]);
   const childRects=children.map(child=>({child,rect:placed.get(child.id)||resolveUiRect(child.uiRect||{},rect)}));
   let clip=intersectRect(inherited.clip,maskRectFor(entity,rect));
@@ -95,16 +101,21 @@ export function uiLayoutTree(entities,viewportWidth,viewportHeight,{maxNodes=102
    const item=result.find(r=>r.id===entity.id);if(item){item.scrollContent=content;item.scrollViewport={x:0,y:0,width:rect.width,height:rect.height}}
    for(const c of childRects){c.rect={...c.rect,x:c.rect.x-offset.x,y:c.rect.y-offset.y}}
   }
-  for(const {child,rect:childRect} of childRects)render(child,canvas,rect,depth+1,{...state,clip},childRect);
+  for(const {child,rect:childRect} of childRects)render(child,canvas,rect,depth+1,{...state,clip},childRect,placed.has(child.id));
   visiting.delete(entity.id);
  };
  for(const canvas of canvasNodes){
-  const settings=validateUiCanvas(canvas.uiCanvas),scale=uiCanvasScale(settings,viewportWidth,viewportHeight);
-  const root={x:0,y:0,width:viewportWidth/scale,height:viewportHeight/scale};
+  const settings=validateUiCanvas(canvas.uiCanvas),world=settings.renderMode==='world';
+  // World Space: the canvas has its own size (its RectTransform) and no Canvas Scaler.
+  const worldSize=world?(()=>{const sd=Array.isArray(canvas.uiRect?.sizeDelta)?canvas.uiRect.sizeDelta:[];return sd[0]>0&&sd[1]>0?[sd[0],sd[1]]:settings.referenceResolution})():null;
+  const scale=world?1:uiCanvasScale(settings,viewportWidth,viewportHeight);
+  const root=world?{x:0,y:0,width:worldSize[0],height:worldSize[1]}:{x:0,y:0,width:viewportWidth/scale,height:viewportHeight/scale};
+  const start=result.length;
   const base=inheritGroup({alpha:1,interactable:true,blocksRaycasts:true},canvas);
   for(const child of childrenOf(canvas.id))render(child,canvas,root,0,{...base,clip:null});
+  if(world)for(const item of result.slice(start)){item.world=canvas.id;item.worldSize=worldSize}
   const sc=r=>r&&{x:r.x*scale,y:r.y*scale,width:r.width*scale,height:r.height*scale};
-  for(const item of result.filter(e=>e.canvasId===canvas.id&&!e._scaled)){item.rect={...sc(item.rect),rotation:item.rect.rotation};item.clip=sc(item.clip);if(item.scrollContent){item.scrollContent=sc(item.scrollContent);item.scrollViewport=sc(item.scrollViewport)}item._scaled=true}
+  for(const item of result.filter(e=>e.canvasId===canvas.id&&!e._scaled)){item.rect={...sc(item.rect),rotation:item.rect.rotation};if(all){item.parentRect=sc(item.parentRect);item.scale=scale}item.clip=sc(item.clip);if(item.scrollContent){item.scrollContent=sc(item.scrollContent);item.scrollViewport=sc(item.scrollViewport)}item._scaled=true}
  }
  for(const item of result)delete item._scaled;
  return result.sort((a,b)=>a.sortOrder-b.sortOrder);

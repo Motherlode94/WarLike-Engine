@@ -8,6 +8,7 @@
 
 - L’interface est affichée pendant l’édition, en 2D et en 3D (case **UI** de la barre d’outils de la scène pour la masquer). Elle est inerte : aucun clic, aucun signal hors Play.
 - **Outil Rectangle (T)** : clic sur un élément UI pour le sélectionner, glisser pour le déplacer ; les 8 poignées le redimensionnent (le coin opposé reste en place, **Alt** redimensionne autour du centre). Le pivot (cercle bleu), les ancres (triangles) et le rectangle du parent sont dessinés. Chaque glissement est une étape d’annulation.
+- Les poignées tournent avec un élément tourné (le coin opposé reste en place) et suivent la perspective d’un Canvas World Space en 3D.
 - Un enfant placé par un Layout Group n’a pas de poignées : ses valeurs sont pilotées par le groupe (l’Inspector le signale).
 
 ## Inspector · RectTransform
@@ -20,8 +21,10 @@
 | Mode | Rendu |
 |---|---|
 | Screen Space - Overlay | Par-dessus la vue, mis à l’échelle par le Canvas Scaler (mode des canvases existants). |
-| Screen Space - Camera | Comme Overlay ; `Plane Distance` est conservé. La profondeur avec les objets 3D n’est pas gérée. |
-| World Space | Un rectangle dans la scène : position et rotation du GameObject Canvas, taille = Size Delta de son RectTransform, `Échelle` mètres par pixel (0,01 par défaut). Projeté avec la caméra 2D ou 3D, cliquable en Play. Toujours dessiné devant les objets 3D. |
+| Screen Space - Camera | En 3D : un plan à `Plane Distance` mètres devant la caméra, caché par les objets plus proches (limité à 90 % de la distance d’affichage de la caméra). En 2D : comme Overlay. |
+| World Space | Un rectangle dans la scène : position et rotation du GameObject Canvas, taille = Size Delta de son RectTransform, `Échelle` mètres par pixel (0,01 par défaut). En 3D, dessiné dans la scène avec la profondeur (les objets devant le cachent) ; en 2D, trié avec les sprites par son `Sort Order` (comme un Order in Layer). Lisible quand son avant (+Z) s’éloigne de la caméra, comme dans Unity. Cliquable en Play. |
+
+Les canvases Camera (3D) et World Space sont dessinés par le moteur de rendu (couleurs du Canvas, sans éclairage ni brouillard) ; une couche HTML transparente au-dessus reçoit les clics, le survol et la saisie. Comme le Graphic Raycaster d’Unity par défaut, un bouton caché par un objet 3D reste cliquable.
 
 ## Scripts (WarScript, API Unity)
 
@@ -50,7 +53,7 @@ public class Menu : MonoBehaviour
 ```
 
 - Composants : `RectTransform` (anchoredPosition, sizeDelta, anchorMin/Max, pivot, rect, offsetMin/Max), `Canvas` (sortingOrder), `CanvasGroup` (alpha, interactable, blocksRaycasts), `Text` / `TMP_Text` / `TextMeshProUGUI` (text, color, fontSize, SetText), `Image` / `RawImage` (color, fillAmount, enabled), `Button`, `Toggle` (isOn), `Slider` (value, minValue, maxValue, wholeNumbers, normalizedValue), `Scrollbar`, `Dropdown` / `TMP_Dropdown` (value, ClearOptions, AddOptions), `InputField` / `TMP_InputField` (text, characterLimit), `ScrollRect`.
-- Événements : `onClick`, `onValueChanged`, `onEndEdit` avec `AddListener(Methode)`, `AddListener(() => …)`, `AddListener(v => …)`, `RemoveListener`, `RemoveAllListeners`, `Invoke`. Changer `value` / `isOn` / `text` depuis un script déclenche `onValueChanged` ; `SetValueWithoutNotify` ne le déclenche pas. Les écouteurs s’exécutent au début de l’image suivante (EventSystem).
+- Événements : `onClick`, `onValueChanged`, `onEndEdit` avec `AddListener(Methode)`, `AddListener(() => …)`, `AddListener(v => …)`, `RemoveListener`, `RemoveAllListeners`, `Invoke`. Changer `value` / `isOn` / `text` depuis un script, ou `onClick.Invoke()`, exécute les écouteurs immédiatement, comme Unity ; `SetValueWithoutNotify` ne les déclenche pas. Un clic ou une saisie du joueur est traité, comme par l’EventSystem d’Unity, au début de l’image suivante, avant les `Update`.
 - **On Click ()** dans l’Inspector du Button : liste d’appels « objet + méthode publique d’un script (+ argument int, float, string ou bool) », exécutée à chaque clic en Play et dans le jeu exporté.
 - Différence avec Unity : le texte d’un Button est porté par le Button lui-même ; `GetComponent<Text>()` et `GetComponentInChildren<Text>()` sur le bouton le renvoient.
 

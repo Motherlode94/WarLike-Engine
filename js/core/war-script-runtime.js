@@ -353,7 +353,8 @@ export class WarScriptRuntime {
    // Unity UI events: button.onClick.AddListener(…), slider.onValueChanged…
    uiListen(/** @type {number} */id,/** @type {string} */event,/** @type {any} */fn){if(!owner)throw Error('AddListener indisponible ici.');if(runtime.uiListeners.length>=512)throw Error('512 écouteurs UI maximum.');runtime.uiListeners.push({id,event,fn,owner})},
    uiUnlisten(/** @type {number} */id,/** @type {string} */event,/** @type {any} */fn){runtime.uiListeners=runtime.uiListeners.filter(l=>!(l.owner===owner&&l.id===id&&l.event===event&&(fn===null||l.fn===fn||!!fn.name&&l.fn.name===fn.name)))},
-   uiQueue(/** @type {number} */id,/** @type {string} */event,/** @type {any} */value){emitUiEvent(id,/** @type {any} */(event),value)},
+   // From a script (slider.value = …, onClick.Invoke()): the listeners run at once, as in Unity.
+   uiQueue(/** @type {number} */id,/** @type {string} */event,/** @type {any} */value){if(runtime.context)cross(()=>runtime.dispatchUiEvent({id,type:event,value},runtime.context?.entities||[]));else emitUiEvent(id,/** @type {any} */(event),value)},
    uiSelect(/** @type {number} */id){requestUiFocus(id)}
   };
  }
@@ -454,13 +455,18 @@ export class WarScriptRuntime {
  dispatchUiEvents(ctx){
   const events=takeUiEvents();if(!events.length)return;
   this.uiListeners=this.uiListeners.filter(l=>!l.owner.failed&&l.owner.attached()&&this.instances.get(l.owner.component)===l.owner);
-  for(const ev of events.slice(0,64)){
-   const target=ctx.entities.find(o=>o.id===ev.id);if(!target)continue;
-   if(ev.type==='click')for(const call of Array.isArray(target.uiElement?.onClick)?target.uiElement.onClick.slice(0,16):[])this.persistentCall(call);
-   for(const l of this.uiListeners.slice()){
-    if(l.id!==ev.id||l.event!==ev.type||l.owner.failed)continue;
-    try{l.owner.instance.callLambda(l.fn,ev.type==='click'?[]:[ev.value]);l.owner.component.runtime.fields=snapshotWarScriptFields(l.owner.instance.fields)}catch(error){this.report(l.owner,error)}
-   }
+  for(const ev of events.slice(0,64))this.dispatchUiEvent(ev,ctx.entities);
+ }
+ /**
+  * One UI event: the Button's « On Click () » list, then the scripts' listeners.
+  * @param {{id:number,type:string,value?:any}} ev @param {any[]} entities
+  */
+ dispatchUiEvent(ev,entities){
+  const target=entities.find(o=>o.id===ev.id);if(!target)return;
+  if(ev.type==='click')for(const call of Array.isArray(target.uiElement?.onClick)?target.uiElement.onClick.slice(0,16):[])this.persistentCall(call);
+  for(const l of this.uiListeners.slice()){
+   if(l.id!==ev.id||l.event!==ev.type||l.owner.failed||!this.uiListeners.includes(l))continue;
+   try{l.owner.instance.callLambda(l.fn,ev.type==='click'?[]:[ev.value]);l.owner.component.runtime.fields=snapshotWarScriptFields(l.owner.instance.fields)}catch(error){this.report(l.owner,error)}
   }
  }
  /**

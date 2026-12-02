@@ -41,6 +41,8 @@ import {project3d} from './viewport-3d-picking.js';
 import {quaternionEuler3d,rotationQuaternion3d} from './collider-3d.js';
 import {rapierStatus} from './rapier-physics-3d.js';
 import {rasterizeTextMesh,textMeshActive,textMeshKey,textMeshQuad,textMeshStyle} from './text-mesh.js';
+import {worldCanvasRasters,cameraCanvasRasters} from './ui-world-raster.js';
+import {worldCanvasCenter3d} from './ui-world-canvas.js';
 import {resolveVolumes} from './volume.js';
 import {roadJunctionBuffers3d,validRoadJunction} from './gaia-road-junctions.js';
 import {roadStreetscapeBuffers3d} from './gaia-road-streetscape.js';
@@ -112,7 +114,7 @@ export const program3d=gl=>{
  uniform sampler2D uNormalMap,uMetallicRoughnessMap,uOcclusionMap,uEmissiveMap;
  uniform bool uHasNormalMap,uHasMetallicRoughnessMap,uHasOcclusionMap,uHasEmissiveMap;
  uniform float uNormalScale,uOcclusionStrength;
- varying vec4 vVertexColor;uniform bool uUnlit;uniform vec3 uEmissive;
+ varying vec4 vVertexColor;uniform bool uUnlit;uniform bool uRawColor;uniform vec3 uEmissive;
  uniform vec4 uColor;uniform sampler2D uBaseColorTexture;uniform bool uUseTexture;uniform float uAlphaCutoff;varying vec2 vTexcoord;
  uniform vec3 uEye;
  uniform float uRoughness,uMetallic,uExposure,uFogDensity,uFogBlend,uFogVolumeDensity,uFogStart,uFogEnd,uFogBase,uFogFalloff,uFogSun;uniform vec3 uFogColor;uniform int uToneMapping,uFogMode;uniform bool uSoftShadows;
@@ -180,6 +182,8 @@ export const program3d=gl=>{
  }
  void main(){
  vec4 baseColor=uColor*vVertexColor;if(uUseTexture){vec4 texel=texture2D(uBaseColorTexture,vTexcoord);baseColor*=vec4(pow(texel.rgb,vec3(2.2)),texel.a);}if(uAlphaCutoff<0.)baseColor.a=1.;else if(baseColor.a<uAlphaCutoff)discard;if(uShadowPass){gl_FragColor=vec4(packShadowDepth(gl_FragCoord.z),1.);return;}
+ // Game UI drawn in the scene (World Space canvas): its own colours, depth-tested but not lit, fogged nor tone mapped.
+ if(uRawColor){gl_FragColor=vec4(pow(max(baseColor.rgb,vec3(0.)),vec3(1./2.2)),baseColor.a);return;}
  float roughness=uRoughness,metallic=uMetallic;
  if(uHasMetallicRoughnessMap){vec4 mr=texture2D(uMetallicRoughnessMap,vMaterialUV0.xy);roughness*=mr.g;metallic*=mr.b;}
  roughness=clamp(roughness,.04,1.);metallic=clamp(metallic,0.,1.);
@@ -461,7 +465,7 @@ export function createRenderer3d(vp){
   for(const a of instanceAttributes){instancedArrays.vertexAttribDivisorANGLE(a.location,0);gl.disableVertexAttribArray(a.location)}
   gl.uniform1i(instancedUniform,0);
  };
- const aVertexColor=gl.getAttribLocation(program,'aVertexColor'),unlitUniform=loc('uUnlit'),emissiveUniform=loc('uEmissive');
+ const aVertexColor=gl.getAttribLocation(program,'aVertexColor'),unlitUniform=loc('uUnlit'),rawColorUniform=loc('uRawColor'),emissiveUniform=loc('uEmissive');
  const textureUniform=loc('uBaseColorTexture'),useTexture=loc('uUseTexture'),alphaCutoff=loc('uAlphaCutoff');
  const normalScaleUniform=loc('uNormalScale'),occlusionStrengthUniform=loc('uOcclusionStrength');
  const mapSlots=[['metallicRoughness','uMetallicRoughnessMap','uHasMetallicRoughnessMap'],['normal','uNormalMap','uHasNormalMap'],['occlusion','uOcclusionMap','uHasOcclusionMap'],['emissive','uEmissiveMap','uHasEmissiveMap']].map(([key,sampler,enabled],index)=>({key,unit:index+1,sampler:loc(sampler),enabled:loc(enabled)}));
@@ -493,6 +497,9 @@ export function createRenderer3d(vp){
   }
   entry.frame=textMeshFrame;return entry;
  };
+ // Game UI in the scene: one texture per canvas (World Space, and Screen Space - Camera), on a shared quad.
+ const uiTextures=new Map();let uiQuad=null;
+ const uiQuadMesh=()=>{if(!uiQuad){const q=textMeshQuad('middleCenter'),m=makeBuffer(q.vertices),uvBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,uvBuffer);gl.bufferData(gl.ARRAY_BUFFER,q.uvs,gl.STATIC_DRAW);uiQuad={...m,uvBuffer}}return uiQuad};
  const sweepTextMeshes=()=>{textMeshFrame++;for(const [key,entry] of textMeshes)if(textMeshFrame-entry.frame>120){if(entry.mesh){gl.deleteTexture(entry.mesh.texture);gl.deleteBuffer(entry.mesh.uvBuffer);gl.deleteBuffer(entry.mesh.buffer)}textMeshes.delete(key)}};
  const cubes=makeBuffer(cubeVerts()),sphere=makeBuffer(curvedVerts('sphere')),cylinder=makeBuffer(curvedVerts('cylinder')),cone=makeBuffer(curvedVerts('cone')),capsule=makeBuffer(capsuleVerts()),quad=makeBuffer(quadVerts()),grid=makeBuffer(gridVerts()),outline=makeBuffer(boundsLines());
  const waterMesh=makeBuffer(new Float32Array(0),true);
@@ -549,7 +556,7 @@ export function createRenderer3d(vp){
  // glTF models may include material surfaces wound in either orientation. Keep them visible in the editor.
  gl.disable(gl.CULL_FACE);
  const bind=mesh=>{gl.bindBuffer(gl.ARRAY_BUFFER,mesh.buffer);gl.vertexAttribPointer(aPos,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(aNormal,3,gl.FLOAT,false,24,12);gl.enableVertexAttribArray(aPos);gl.enableVertexAttribArray(aNormal);
-  gl.uniform1i(unlitUniform,mesh.unlit?1:0);gl.uniform3fv(emissiveUniform,mesh.emissive||[0,0,0]);
+  gl.uniform1i(unlitUniform,mesh.unlit?1:0);gl.uniform1i(rawColorUniform,mesh.rawColor?1:0);gl.uniform3fv(emissiveUniform,mesh.emissive||[0,0,0]);
   if(mesh.colorBuffer){gl.bindBuffer(gl.ARRAY_BUFFER,mesh.colorBuffer);gl.vertexAttribPointer(aVertexColor,4,gl.FLOAT,false,0,0);gl.enableVertexAttribArray(aVertexColor)}else{gl.disableVertexAttribArray(aVertexColor);gl.vertexAttrib4f(aVertexColor,1,1,1,1)}
   gl.uniform1f(normalScaleUniform,mesh.normalScale??1);gl.uniform1f(occlusionStrengthUniform,mesh.occlusionStrength??1);
   for(const slot of mapSlots){
@@ -673,6 +680,35 @@ export function createRenderer3d(vp){
   const cullStats={active:cullActive,objects:objects.length,culled:0,shadowOnly:0,outsideShadow:0};
   let shadowOnly=false,inShadow=true,shadowsLive=false;
   const instanceBatches=createInstanceBatches3d(),instancingActive=instancingReady&&view3d.instancing!==false;
+  // Unity Canvas « World Space » and « Screen Space - Camera »: the UI is a textured plane depth-tested against
+  // the scene (objects in front of it hide it). The DOM overlay above stays transparent and takes the clicks.
+  if(!shadowOnly){
+   const live=new Set();
+   const plane=(id,raster,center,scale,object)=>{
+    live.add(id);let tex=uiTextures.get(id);if(!tex){tex={texture:gl.createTexture(),version:-1};uiTextures.set(id,tex)}
+    submit(center,()=>{
+     if(tex.version!==raster.version){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex.texture);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,raster.canvas);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);tex.version=raster.version}
+     const quad=uiQuadMesh();bind({...quad,texture:tex.texture,alphaMode:'BLEND',unlit:true,rawColor:true});gl.uniform1f(alphaCutoff,.001);
+     model(center,scale,[1,1,1,1],0,object);profileDraw(quad.count,'triangles');gl.drawArrays(gl.TRIANGLES,0,quad.count);gl.uniform1i(rawColorUniform,0);
+    },true,null);
+   };
+   for(const {canvas,raster,size} of worldCanvasRasters(state.entities)){const k=Number(canvas.uiCanvas.worldScale)||.01;plane(canvas.id,raster,worldCanvasCenter3d(canvas),[-size[0]*k,size[1]*k,1],canvas)}
+   if(cam.eye&&cam.forward&&cam.right&&cam.up){
+    for(const {canvas,raster} of cameraCanvasRasters(state.entities,mainRect.width,mainRect.height)){
+     const far=Number(cam.farClip)||300,d=Math.min(Math.max(.05,Number(canvas.uiCanvas.planeDistance)||100),far*.9),aspect=mainRect.width/Math.max(1,mainRect.height);
+     const height=cam.projection==='orthographic'?2*Math.max(.01,Number(cam.orthographicSize)||5):2*d*Math.tan((cam.fieldOfView||60)*Math.PI/360);
+     // The plane's rotation from the camera's axes (right, up, forward), in the renderer's Euler convention.
+     const [r,up,f]=[cam.right,cam.up,cam.forward],tr=r[0]+up[1]+f[2];let q;
+     if(tr>0){const t=Math.sqrt(tr+1)*2;q={w:t/4,x:(up[2]-f[1])/t,y:(f[0]-r[2])/t,z:(r[1]-up[0])/t}}
+     else if(r[0]>up[1]&&r[0]>f[2]){const t=Math.sqrt(1+r[0]-up[1]-f[2])*2;q={w:(up[2]-f[1])/t,x:t/4,y:(up[0]+r[1])/t,z:(f[0]+r[2])/t}}
+     else if(up[1]>f[2]){const t=Math.sqrt(1+up[1]-r[0]-f[2])*2;q={w:(f[0]-r[2])/t,x:(up[0]+r[1])/t,y:t/4,z:(f[1]+up[2])/t}}
+     else{const t=Math.sqrt(1+f[2]-r[0]-up[1])*2;q={w:(r[1]-up[0])/t,x:(f[0]+r[2])/t,y:(f[1]+up[2])/t,z:t/4}}
+     plane(canvas.id,raster,V.add(cam.eye,V.mul(cam.forward,d)),[height*aspect,height,1],quaternionEuler3d(q));
+    }
+   }
+   for(const [id,tex] of uiTextures)if(!live.has(id)){gl.deleteTexture(tex.texture);uiTextures.delete(id)}
+  }
   bind(cubes);
   for(const o of objects){
    // Keep transform-only objects in the hierarchy without submitting fallback geometry.

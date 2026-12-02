@@ -37,6 +37,6 @@ export function startPlayer(data){
  // Runtime 3D view: renderer, game flow and picking, without the editor camera.
  initRuntime3d(document.getElementById('canvas3d'),host,{status:document.getElementById('view3dStatus')});
  initGameFlowUi();initCinematicUi();initLinkOfferUi();initWeatherOverlay();
- let wasPlaying=false;const frame=now=>{requestAnimationFrame(frame);if(wasPlaying&&!state.playing)stopSources();wasPlaying=state.playing;updateAudioSources(now/1000);overlay.update(state.entities,{playing:state.playing,width:host.clientWidth,height:host.clientHeight,view:{mode:workspace.mode,camera2d:state.camera,camera3d:view3d.lastCamera}});unityMedia.update(state.entities,{playing:state.playing})};requestAnimationFrame(frame);
+ let wasPlaying=false;const frame=now=>{requestAnimationFrame(frame);if(wasPlaying&&!state.playing)stopSources();wasPlaying=state.playing;updateAudioSources(now/1000);overlay.update(state.entities,{playing:state.playing,width:host.clientWidth,height:host.clientHeight,view:{mode:workspace.mode,camera2d:state.camera,camera3d:view3d.lastCamera,rasterized:true}});unityMedia.update(state.entities,{playing:state.playing})};requestAnimationFrame(frame);
  document.dispatchEvent(new Event('warlike:project'));notify();
 }

@@ -14,4 +14,10 @@ export function takeUiEvents(){return queue.splice(0)}
 /** Selectable.Select() / InputField.ActivateInputField(): the overlay focuses the object at its next update. @param {number} id */
 export function requestUiFocus(id){focus=id}
 export function takeUiFocus(){const f=focus;focus=null;return f}
-export function resetUiEvents(){queue.length=0;focus=null}
+/** Hover / press state of selectables, written by the overlay, read by the image of World Space canvases. @type {Map<number,{hovered:boolean,pressed:boolean}>} */
+const pointers=new Map();
+/** @param {number} id @param {{hovered:boolean,pressed:boolean}} value */
+export function setUiPointerState(id,value){if(value.hovered||value.pressed)pointers.set(id,{hovered:!!value.hovered,pressed:!!value.pressed});else pointers.delete(id)}
+/** @param {number} id */
+export function uiPointerState(id){return pointers.get(id)||null}
+export function resetUiEvents(){queue.length=0;focus=null;pointers.clear()}

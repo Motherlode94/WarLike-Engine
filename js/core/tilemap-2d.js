@@ -49,18 +49,31 @@ export function paintTile2d(entity,x,y,kind='grass'){
  if(next)cells[tile.key]=next;else delete cells[tile.key];
  return true;
 }
+/** Rectangles of the solid tiles of one tilemap (world px), whatever collides with them. */
+export function tilemapCellRects2d(entity){
+ const map=entity?.tilemap2d;if(!map)return [];
+ const size=tileSizeFor(map),rects=[];
+ for(const layer of tilemapLayers2d(map)){if(layer.collision===false)continue;for(const [key,tile] of Object.entries(layer.cells)){
+  if(!TILE_TYPES[tile]?.solid&&!tileAtlasDefinition2d(map,tile)?.solid)continue;
+  const match=/^(\d+),(\d+)$/.exec(key);if(!match)continue;
+  const col=Number(match[1]),row=Number(match[2]);
+  if(col>=map.columns||row>=map.rows)continue;
+  rects.push({x:(Number(entity.x)||0)+col*size,y:(Number(entity.y)||0)+row*size,w:size,h:size});
+ }}
+ return rects;
+}
+// One collider per solid tile. Older tilemaps (no Tilemap Collider 2D) always collide, as before;
+// with a Tilemap Collider 2D, it decides: disabled = no collision, Is Trigger, Offset, Layer, and
+// Used By Composite hands the tiles to the Composite Collider 2D of the same object.
 export function tilemapColliders2d(entities){
  const colliders=[];
  for(const entity of entities){
   const map=entity?.tilemap2d;if(!map||entity.enabled===false||entity.collider2d?.enabled===false)continue;
-  const size=tileSizeFor(map);
-  for(const layer of tilemapLayers2d(map)){if(layer.collision===false)continue;for(const [key,tile] of Object.entries(layer.cells)){
-   if(!TILE_TYPES[tile]?.solid&&!tileAtlasDefinition2d(map,tile)?.solid)continue;
-   const match=/^(\d+),(\d+)$/.exec(key);if(!match)continue;
-   const col=Number(match[1]),row=Number(match[2]);
-   if(col>=map.columns||row>=map.rows)continue;
-   colliders.push({id:entity.id,x:(Number(entity.x)||0)+col*size,y:(Number(entity.y)||0)+row*size,w:size,h:size,collider2d:{enabled:true,isTrigger:false},_tilemapOwnerId:entity.id});
-  }}
+  const unity=entity.tilemapCollider2d&&typeof entity.tilemapCollider2d==='object'?entity.tilemapCollider2d:null;
+  if(unity&&(unity.enabled===false||unity.usedByComposite===true))continue;
+  const dx=unity?Number(unity.offsetX)||0:0,dy=unity?Number(unity.offsetY)||0:0;
+  const collider2d={enabled:true,isTrigger:unity?.isTrigger===true,...(unity&&Number.isInteger(unity.layer)?{layer:unity.layer}:{}),...(unity&&Number.isInteger(unity.mask)?{mask:unity.mask}:{})};
+  for(const r of tilemapCellRects2d(entity))colliders.push({id:entity.id,x:r.x+dx,y:r.y+dy,w:r.w,h:r.h,collider2d,_tilemapOwnerId:entity.id});
  }
  return colliders;
 }

@@ -1,11 +1,13 @@
 // Aide de l'Inspector : un objet soumis à la gravité sans rien de solide sous lui tombe dans le vide
 // dès Play. On le signale avant le lancement (avertissement, Play n'est pas bloqué).
+import {collider2dOf} from './collider-shapes-2d.js';
+import {defaultBoxCollider2d} from './unity-physics-2d.js';
 const M=64;
 const overlap=(a0,a1,b0,b1)=>a0<b1&&b0<a1;
 function falls3d(o){return !!(o.rigidbody3d&&o.rigidbody3d.enabled!==false&&o.rigidbody3d.kinematic!==true&&Number(o.rigidbody3d.gravity??15)>0)||!!(o.controller3d&&o.controller3d.enabled!==false)||o.playable3d===true}
 function falls2d(o){const rb=o.rigidbody2d;return !!(rb&&rb.enabled!==false&&rb.bodyType!=='kinematic'&&rb.bodyType!=='static'&&Number(rb.gravity??980)*Number(rb.gravityScale??1)>0)}
 function solid3d(o){return o.collision3d!==false&&o.collider3d?.enabled!==false&&!o.collider3d?.isTrigger&&!(o.rigidbody3d&&o.rigidbody3d.enabled!==false&&o.rigidbody3d.kinematic!==true)}
-function solid2d(o){return !!o.collider2d&&o.collider2d.enabled!==false&&!o.collider2d.isTrigger&&!(o.rigidbody2d&&o.rigidbody2d.enabled!==false&&o.rigidbody2d.bodyType==='dynamic')}
+function solid2d(o){const c=collider2dOf(o);return !!c&&c.enabled!==false&&!c.isTrigger&&!(o.rigidbody2d&&o.rigidbody2d.enabled!==false&&o.rigidbody2d.bodyType==='dynamic')}
 export function groundHint(owner,entities,mode){
   if(!owner||owner.visible===false)return null;
   if(mode==='3d'){
@@ -41,7 +43,7 @@ export function groundUnder(owner,mode,id){
   const span=Math.max(640,(owner.w||M)*4),cx=owner.x+(owner.w||M)/2;
   if(mode==='3d'){const depth=Math.max(640,(owner.depth3d||owner.h||M)*4),cz=owner.y+(owner.depth3d||owner.h||M)/2,h=32;
     return {x:Math.round(cx-span/2),y:Math.round(cz-depth/2),w:span,depth3d:depth,h,elevation3d:(Number(owner.elevation3d)||0)-h/M,name:'Sol',collision3d:true,solid3d:true,color:'#5b6470',colorCustomized:true};}
-  return {id,name:'Sol',type:'object',x:Math.round(cx-span/2),y:Math.round(owner.y+(owner.h||M)),w:span,h:40,color:'#5b6470',collider2d:{enabled:true,isTrigger:false}};
+  return {id,name:'Sol',type:'object',x:Math.round(cx-span/2),y:Math.round(owner.y+(owner.h||M)),w:span,h:40,color:'#5b6470',boxCollider2d:defaultBoxCollider2d()};
 }
 
 // Objet sol prêt à ajouter à la scène (en 3D : un cube du catalogue redimensionné).

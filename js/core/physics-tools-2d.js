@@ -1,7 +1,7 @@
 // @ts-check
 /** @typedef {import('../../types/scene-object').SceneObject} SceneObject */
 /** @typedef {{x:number,y:number,vx:number,vy:number}} JointAnchor2d */
-import {colliderShape2d,colliderSeparation2d} from './collider-shapes-2d.js';
+import {colliderShape2d,colliderSeparation2d,collider2dOf} from './collider-shapes-2d.js';
 /**
  * @param {unknown} value
  * @param {number} [fallback]
@@ -48,8 +48,8 @@ export function applyPhysicsTools2d(owner,entities,dt){
  const rb=owner.rigidbody2d,mass=Math.max(.01,num(rb.mass,1)),shape=colliderShape2d(owner);
  for(const area of entities){
   const effect=area.effector2d;
-  if(area===owner||area.enabled===false||area._sequenceDestroyed||!effect||effect.enabled===false||area.collider2d?.enabled===false)continue;
-  const mask=Number.isInteger(effect.layerMask)?effect.layerMask>>>0:4294967295,layer=clamp(Math.trunc(num(owner.collider2d?.layer)),0,31);
+  if(area===owner||area.enabled===false||area._sequenceDestroyed||!effect||effect.enabled===false||collider2dOf(area)?.enabled===false)continue;
+  const mask=Number.isInteger(effect.layerMask)?effect.layerMask>>>0:4294967295,layer=clamp(Math.trunc(num(collider2dOf(owner)?.layer)),0,31);
   if(!(mask&(1<<layer))||colliderSeparation2d(shape,colliderShape2d(area))>=0)continue;
   rb.vx+=clamp(num(effect.forceX),-1000000,1000000)/mass*dt;
   rb.vy+=clamp(num(effect.forceY),-1000000,1000000)/mass*dt;
@@ -90,9 +90,11 @@ export function physicsDiagnostics2d(entities){
  const report={bodies:0,colliders:0,triggers:0,joints:0,effectors:0,warnings:/** @type {string[]} */([])};
  for(const o of entities){
   if(o.enabled===false||o._sequenceDestroyed)continue;
-  if(o.collider2d?.enabled!==false&&o.collider2d){report.colliders++;if(o.collider2d.isTrigger)report.triggers++;if(o.collider2d.shape&&!['box','circle','capsule'].includes(o.collider2d.shape))report.warnings.push('#'+o.id+' : forme inconnue, rectangle utilisé.');}
+  const collider=collider2dOf(o);
+  if(collider&&collider.enabled!==false){report.colliders++;if(collider.isTrigger)report.triggers++;}
+  if(o.collider2d?.enabled!==false&&o.collider2d){if(o.collider2d.shape&&!['box','circle','capsule'].includes(o.collider2d.shape))report.warnings.push('#'+o.id+' : forme inconnue, rectangle utilisé.');}
   if(o.rigidbody2d?.enabled){report.bodies++;if(!Number.isFinite(o.rigidbody2d.mass)||o.rigidbody2d.mass<=0)report.warnings.push('#'+o.id+' : masse invalide.');}
-  if(o.effector2d?.enabled!==false&&o.effector2d){report.effectors++;if(!o.collider2d?.isTrigger)report.warnings.push('#'+o.id+' : utiliser un Trigger pour traverser la zone de forces.');}
+  if(o.effector2d?.enabled!==false&&o.effector2d){report.effectors++;if(!collider2dOf(o)?.isTrigger)report.warnings.push('#'+o.id+' : utiliser un Trigger pour traverser la zone de forces.');}
   if(o.joint2d?.enabled!==false&&o.joint2d){report.joints++;if(!dynamic(o))report.warnings.push('#'+o.id+' : articulation sans Rigidbody dynamique.');if(!jointAnchor2d(o,entities))report.warnings.push('#'+o.id+' : cible d’articulation absente.');if(!['distance','spring'].includes(o.joint2d.kind))report.warnings.push('#'+o.id+' : type d’articulation inconnu.');}
  }
  return report;

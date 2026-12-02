@@ -19,6 +19,7 @@ import {registeredComponentChoices,registerComponentManifest} from './component-
 import * as uiKit from './ui-layout-components.js';
 import * as spriteKit from './sprite-2d-unity.js';
 import * as phys2d from './physics-2d-unity.js';
+import * as uphys2d from './unity-physics-2d.js';
 import * as misc from './unity-misc-components.js';
 import * as media from './unity-media-defs.js';
 import {effectComponentLabels as effectLabels,defaultLineRenderer,defaultTrailRenderer,defaultParticleSystemForceField,defaultLensFlare,defaultHalo} from './effect-renderers.js';
@@ -41,10 +42,10 @@ export const webComponentDefinitions=[
  {id:'tilemap2d',name:'Tilemap 2D',category:'Rendering',description:'Grille de tuiles native avec pinceau, dimensions et collisions par cellule.',modes:['2d'],create:defaultTilemap2d},
  {id:'spriteAnimation2d',name:'Sprite Animation 2D',category:'Animation',description:'Animation d’une Sprite Sheet horizontale PNG, configurable dans Inspector.',modes:['2d'],create:defaultSpriteAnimation2d},
  {id:'spriteRenderer2d',name:'Sprite Renderer 2D',category:'Rendering',description:'Ordre de dessin, opacité et Mask Interaction (Sprite Mask) du sprite/rectangle de l’objet 2D.',modes:['2d'],fieldLabels:{enabled:'Actif',sortingOrder:'Order in Layer',opacity:'Opacité',maskInteraction:'Mask Interaction'},fieldOptions:{maskInteraction:spriteKit.maskInteractionOptions},create:()=>({enabled:true,sortingOrder:0,opacity:1,maskInteraction:'none'})},
- {id:'collider2d',name:'Collider 2D',category:'Physique',description:'Rectangle, cercle ou capsule ; collision solide ou trigger, dimensions et décalage.',modes:['2d'],create:defaultCollider2d},
+ {id:'collider2d',name:'Collider 2D',category:'Physique',description:'Ancien collider 2D WarLike (rectangle, cercle ou capsule). Utilise Box, Circle ou Capsule Collider 2D.',modes:['2d'],legacy:true,create:defaultCollider2d},
  {id:'rigidbody2d',name:'Rigidbody 2D',category:'Physique',description:'Gravité, vitesse, rebond et friction.',modes:['2d'],create:defaultRigidbody2d},
- {id:'joint2d',name:'Articulation 2D',category:'Physique',description:'Distance fixe ou ressort vers une ancre ou un objet cible.',modes:['2d'],create:defaultJoint2d},
- {id:'effector2d',name:'Zone de forces 2D',category:'Physique',description:'Force directionnelle et amortissement dans un volume Trigger.',modes:['2d'],create:defaultEffector2d},
+ {id:'joint2d',name:'Articulation 2D',category:'Physique',description:'Ancienne articulation 2D WarLike. Utilise Distance Joint 2D ou Spring Joint 2D.',modes:['2d'],legacy:true,create:defaultJoint2d},
+ {id:'effector2d',name:'Zone de forces 2D',category:'Physique',description:'Ancienne zone de forces WarLike. Utilise Area Effector 2D.',modes:['2d'],legacy:true,create:defaultEffector2d},
  {id:'uiCanvas',name:'UI Canvas · Overlay',category:'Interface du jeu',description:'Racine de l’interface de jeu, échelle responsive. Panels, textes, boutons et barres de progression sont rendus en Play et dans l’export Web.',create:defaultUiCanvas},
  {id:'uiRect',name:'UI RectTransform',category:'Interface du jeu',description:'Ancres, pivot, taille et position d’un objet UI rattaché au Canvas.',create:defaultUiRect},
  {id:'uiElement',name:'UI Element · Panel / Text / Button',category:'Interface du jeu',description:'Contrôle UI natif : texte, progression et signaux de bouton en Play et à l’export Web.',create:defaultUiElement},
@@ -107,6 +108,12 @@ export const webComponentDefinitions=[
  {id:'uiScrollRect',name:'Scroll Rect',category:'Interface du jeu',description:'Unity · UI : Zone défilante à la molette ; masque les enfants hors de la vue.',fieldLabels:uiKit.uiComponentLabels.uiScrollRect,fieldOptions:uiKit.uiComponentOptions.uiScrollRect,create:uiKit.defaultUiScrollRect},
  {id:'uiMask',name:'Mask',category:'Interface du jeu',description:'Unity · UI : Masque les éléments UI enfants à la forme de cet élément.',fieldLabels:uiKit.uiComponentLabels.uiMask,fieldOptions:uiKit.uiComponentOptions.uiMask,create:uiKit.defaultUiMask},
  {id:'rectMask2d',name:'Rect Mask 2D',category:'Interface du jeu',description:'Unity · UI : Masque rectangulaire des enfants, avec marges.',fieldLabels:uiKit.uiComponentLabels.rectMask2d,fieldOptions:uiKit.uiComponentOptions.rectMask2d,create:uiKit.defaultRectMask2d},
+ {id:'boxCollider2d',name:'Box Collider 2D',category:'Physique',description:'Unity · Physics 2D : rectangle de collision (Size, Offset, Edge Radius pour arrondir les coins). Is Trigger le rend traversable.',modes:['2d'],fieldLabels:uphys2d.unityPhysics2dLabels.boxCollider2d,create:uphys2d.defaultBoxCollider2d},
+ {id:'circleCollider2d',name:'Circle Collider 2D',category:'Physique',description:'Unity · Physics 2D : cercle de collision (Radius, Offset).',modes:['2d'],fieldLabels:uphys2d.unityPhysics2dLabels.circleCollider2d,create:uphys2d.defaultCircleCollider2d},
+ {id:'capsuleCollider2d',name:'Capsule Collider 2D',category:'Physique',description:'Unity · Physics 2D : capsule verticale ou horizontale (Size, Direction) : personnages sans accroche aux coins.',modes:['2d'],fieldLabels:uphys2d.unityPhysics2dLabels.capsuleCollider2d,fieldOptions:uphys2d.unityPhysics2dOptions.capsuleCollider2d,create:uphys2d.defaultCapsuleCollider2d},
+ {id:'compositeCollider2d',name:'Composite Collider 2D',category:'Physique',description:'Unity · Physics 2D : fusionne les colliders « Used By Composite » de l’objet et de ses enfants (et les tuiles du Tilemap Collider 2D) en une seule forme, pleine (Polygons) ou en contours (Outlines). Ajoute un Rigidbody 2D statique.',modes:['2d'],fieldLabels:uphys2d.unityPhysics2dLabels.compositeCollider2d,fieldOptions:uphys2d.unityPhysics2dOptions.compositeCollider2d,create:uphys2d.defaultCompositeCollider2d},
+ {id:'customCollider2d',name:'Custom Collider 2D',category:'Physique',description:'Unity · Physics 2D : formes libres décrites dans Shapes (box, circle, polygon, edges), en px depuis le coin de l’objet.',modes:['2d'],fieldLabels:uphys2d.unityPhysics2dLabels.customCollider2d,create:uphys2d.defaultCustomCollider2d},
+ {id:'tilemapCollider2d',name:'Tilemap Collider 2D',category:'Physique',description:'Unity · Physics 2D : un collider par tuile pleine du Tilemap ; Used By Composite les fusionne avec un Composite Collider 2D.',modes:['2d'],fieldLabels:uphys2d.unityPhysics2dLabels.tilemapCollider2d,create:uphys2d.defaultTilemapCollider2d},
  {id:'edgeCollider2d',name:'Edge Collider 2D',category:'Physique',description:'Unity · Physics 2D : collision le long d’une ligne de points (sol en pente, bord de plateforme), statique.',modes:['2d'],fieldLabels:phys2d.physics2dUnityLabels.edgeCollider2d,fieldOptions:phys2d.physics2dUnityOptions.edgeCollider2d,create:phys2d.defaultEdgeCollider2d},
  {id:'polygonCollider2d',name:'Polygon Collider 2D',category:'Physique',description:'Unity · Physics 2D : contour fermé de points (rocher, décor irrégulier), statique.',modes:['2d'],fieldLabels:phys2d.physics2dUnityLabels.polygonCollider2d,fieldOptions:phys2d.physics2dUnityOptions.polygonCollider2d,create:phys2d.defaultPolygonCollider2d},
  {id:'platformEffector2d',name:'Platform Effector 2D',category:'Physique',description:'Unity · Physics 2D : plateforme traversable par le dessous (one way). Requiert Collider 2D.',modes:['2d'],fieldLabels:phys2d.physics2dUnityLabels.platformEffector2d,fieldOptions:phys2d.physics2dUnityOptions.platformEffector2d,create:phys2d.defaultPlatformEffector2d},
@@ -162,7 +169,8 @@ export function inspectorComponentGroup(id){return inspectorCoreComponentIds.has
 export const componentDependencies=Object.freeze({
  // Rigidbody 2D may legitimately run without a Collider 2D.
  collider2d:['joint2d','effector2d'],
- rigidbody2d:['joint2d','constantForce2d'],
+ rigidbody2d:['joint2d','constantForce2d','compositeCollider2d'],
+ tilemap2d:['tilemapCollider2d'],
  collider3d:['rigidbody3d','joint3d'],
  rigidbody3d:['joint3d','constantForce','hingeJoint3d','fixedJoint3d']
 });
@@ -185,8 +193,16 @@ export function addObjectComponent(object,id,mode){
  const ensureCollider3d=()=>{if(!object.collider3d&&!uphys.hasUnityCollider3d(object))object.boxCollider=uphys.defaultBoxCollider();object.collision3d=true};
  if(['rigidbody3d','joint3d','hingeJoint3d','fixedJoint3d'].includes(id)){ensureCollider3d();if(id!=='rigidbody3d')object.rigidbody3d??={...defaultRigidbody3d(),lockRotations:false}}
  if(['boxCollider','sphereCollider','capsuleCollider','meshCollider','characterController','articulationBody'].includes(id)){object.collision3d=true;if(id==='articulationBody')ensureCollider3d()}
- if(id==='constantForce'){ensureCollider3d();object.rigidbody3d??={...defaultRigidbody3d(),lockRotations:false}}if(id==='constantForce2d'){object.collider2d??=defaultCollider2d();object.collision2d=true;object.rigidbody2d??=defaultRigidbody2d()}
- if(id==='collider3d')object.collision3d=true;if(['rigidbody2d','joint2d'].includes(id)){object.collider2d??=defaultCollider2d();object.collision2d=true;}if(id==='joint2d')object.rigidbody2d??=defaultRigidbody2d();if(id==='effector2d'){object.collider2d??={...defaultCollider2d(),isTrigger:true};object.collision2d=true;}return true;
+ // 2D: Unity's Box Collider 2D, unless the object already has a 2D collider (old Collider 2D included).
+ const ensureCollider2d=(trigger=false)=>{if(!uphys2d.hasCollider2dComponent(object))object.boxCollider2d={...uphys2d.defaultBoxCollider2d(),isTrigger:trigger};object.collision2d=true};
+ if(id==='constantForce'){ensureCollider3d();object.rigidbody3d??={...defaultRigidbody3d(),lockRotations:false}}if(id==='constantForce2d'){ensureCollider2d();object.rigidbody2d??=defaultRigidbody2d()}
+ if(id==='collider3d')object.collision3d=true;if(['rigidbody2d','joint2d'].includes(id))ensureCollider2d();if(id==='joint2d')object.rigidbody2d??=defaultRigidbody2d();if(id==='effector2d')ensureCollider2d(true);
+ if(uphys2d.unityPhysics2dComponentIds.includes(id))object.collision2d=true;
+ // Composite Collider 2D needs a Rigidbody 2D (Unity adds one); static, the usual choice for level geometry.
+ if(id==='compositeCollider2d')object.rigidbody2d??={...defaultRigidbody2d(),bodyType:'static'};
+ // Tilemap Collider 2D requires the Tilemap it collides with.
+ if(id==='tilemapCollider2d')object.tilemap2d??=defaultTilemap2d();
+ return true;
 }
 // "Réinitialiser" restores default values without breaking the components that
 // depend on this one: same invariants as addObjectComponent.
@@ -194,7 +210,9 @@ function reconcileResetComponent(object,id){
  if(id==='rigidbody3d'&&object.rigidbody3d&&(object.joint3d||object.constantForce))object.rigidbody3d.lockRotations=false;
 }
 export function resetObjectComponent(object,id){const definition=[...webComponentDefinitions,...registeredComponentChoices('2d'),...registeredComponentChoices('3d')].find(d=>d.id===id);if(!definition||!hasObjectComponent(object,id))return false;const previous=object[id];object[id]=definition.create();reconcileResetComponent(object,id,previous);return true}
-export function removeObjectComponent(object,id){if(![...webComponentDefinitions,...registeredComponentChoices('2d'),...registeredComponentChoices('3d')].some(d=>d.id===id)||!hasObjectComponent(object,id)||componentRemovalBlockers(object,id).length)return false;delete object[id];if(id==='collider2d')object.collision2d=false;if(id==='collider3d')object.collision3d=false;if(id==='superhero')delete object.heroState;if(id==='survival')delete object.survivalState;return true}
+export function removeObjectComponent(object,id){if(![...webComponentDefinitions,...registeredComponentChoices('2d'),...registeredComponentChoices('3d')].some(d=>d.id===id)||!hasObjectComponent(object,id)||componentRemovalBlockers(object,id).length)return false;delete object[id];if(id==='collider2d')object.collision2d=false;
+ // Removing the last Unity 2D collider leaves the object without collision (not solid by its sprite).
+ if(uphys2d.unityPhysics2dComponentIds.includes(id)&&!uphys2d.hasCollider2dComponent(object))object.collision2d=false;if(id==='collider3d')object.collision3d=false;if(id==='superhero')delete object.heroState;if(id==='survival')delete object.survivalState;return true}
 export {webComponentKinds as webDataComponentKinds} from './runtime-capabilities.js';
 export function inspectorComponentRank(title){
  if(title==='Transform')return 0;

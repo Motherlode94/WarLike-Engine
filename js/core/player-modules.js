@@ -156,6 +156,7 @@ export const playerModules=[
   "js/core/sprite-pivot-2d.js",
   "js/core/state.js",
   "js/core/stylized-water.js",
+  "js/core/transform-scale.js",
   "js/core/text-mesh.js",
   "js/core/tilemap-2d.js",
   "js/core/timeline-preview.js",

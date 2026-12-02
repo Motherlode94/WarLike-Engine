@@ -29,5 +29,5 @@ test('Camera2D fixed uses scene position and smooth follow interpolates',()=>{
 });
 test('2D menu exposes native camera, sprite, collider and trigger choices',()=>{
  const catalog=readFileSync(new URL('../js/core/editor-create-catalog.js',import.meta.url),'utf8');
- for(const key of ['camera-2d','sprite-2d','platform-2d','trigger-2d','physics-2d'])assert.ok(catalog.includes("['"+key+"',"),key);
+ for(const key of ['camera-2d','sprite-2d','platform-2d','physics-2d'])assert.ok(catalog.includes("['"+key+"',"),key);
 });

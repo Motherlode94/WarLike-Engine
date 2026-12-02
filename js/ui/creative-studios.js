@@ -1,6 +1,5 @@
 import {defaultTransformMask} from '../core/animation-mask.js';
 import {humanoidMasks} from '../core/humanoid-avatar.js';
-import {renderAnimationProfiles} from './animation-library.js';
 import {machineAncestors} from '../core/animator-advanced.js';
 import {renderAdvancedAnimator} from './animator-advanced.js';
 import {state,active,notify} from '../core/state.js';
@@ -39,7 +38,6 @@ export function initCreativeStudios(){
  function loadClips(o){const id=o.model3dId||o.assetId;if(!id||clipCache.has(id))return;clipCache.set(id,[]);getModelGeometry(id).then(g=>{profileClipCache.set(id,g.rig?.animations||[]);clipCache.set(id,g.rig?.animations.map(c=>c.name)||[]);durationCache.set(id,new Map((g.rig?.animations||[]).map(c=>[c.name,c.duration])));boneCache.set(id,g.rig?.nodes.map(n=>n.name).filter(Boolean)||[]);if(!animator.hidden&&owner()===o)renderAnimator()}).catch(()=>{})}
  function renderAnimator(){
   const {body,o}=heading(animator);if(!o)return;loadClips(o);
-  if(profileClipCache.has(o.model3dId||o.assetId))renderAnimationProfiles(body,o,profileClipCache.get(o.model3dId||o.assetId),{selected:o.animatorGraph?.profileId||'adventure',onApplied:()=>{selectedState='motion';save('Appliquer un profil Animator');renderAnimator()}});
   if(!o.animatorGraph){
    body.append(el('p','creative-status','Associe un Animator à ce GameObject à partir de ses vrais clips GLB. Aucun état fictif ne sera créé.'));
    const available=[...new Set([...clipsFor(o),...(o.animationRig?.clips||[]).map(clip=>clip.name)])];

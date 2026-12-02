@@ -469,7 +469,7 @@ export function createWarScriptInstance(program,api,{values={},saved=null}={}){
  for(const field of program.fields){const value=restored&&Object.hasOwn(restored,field.name)?restored[field.name]:(field.public||field.serialized)&&Object.hasOwn(values,field.name)?structuredClone(values[field.name]):evaluate(field.value,Object.create(null));fields[field.name]=typed(field.type,value)}
  return {fields,program,run(name,args=[]){budget=4096;created=0;const result=invoke(name,args);countReachable(fields);return result}};
 }
-export const warScriptTemplate='// WarScript · C# simplifié · rotation en degrés/seconde\npublic float speed = 45;\n\nStart() {\n    Log("WarScript prêt !");\n}\n\nUpdate() {\n    Rotate(speed * Time.deltaTime);\n}\n';
+export const warScriptTemplate='// WarScript · C# simplifié\n\n// Start est appelé avant la première image.\nStart() {\n}\n\n// Update est appelé à chaque image.\nUpdate() {\n}\n';
 
 export function warScriptBuiltin(name,args){
  const arities={'Vector2':2,'Vector3':3,'Mathf.Sin':1,'Mathf.Cos':1,'Mathf.Abs':1,'Mathf.Min':2,'Mathf.Max':2,'Mathf.Clamp':3};

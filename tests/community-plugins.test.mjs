@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {communityApiVersion,validateCommunityPack,loadCommunityPacks,installCommunityPack,uninstallCommunityPack,communityRecipes,applyCommunityRecipe,previewCommunityPack,compareCommunityVersions} from '../js/core/community-plugins.js';
-const example=JSON.parse(readFileSync(new URL('../examples/community/field-tools.json',import.meta.url),'utf8'));
+const example=JSON.parse(readFileSync(new URL('./fixtures/community/field-tools.json',import.meta.url),'utf8'));
 const store=()=>{
  const data=new Map();
  return {getItem:key=>data.get(key)||null,setItem:(key,value)=>data.set(key,String(value))};
@@ -80,15 +80,10 @@ test('manifest cannot modify prototype keys in global Blueprint storage',()=>{
  const badCondition={...example,recipes:[{id:'polluting',sequence:{event:'interact',conditions:[{type:'variable',key:'constructor',value:1}],instructions:[]}}]};
  assert.throws(()=>validateCommunityPack(badCondition),/Clé/);
 });
-test('catalog only loads curated same-origin manifests',async()=>{
+test('no premade pack is bundled, and the catalog never loads an unknown source',async()=>{
  const {communityCatalog,loadCatalogEntry}=await import('../js/core/community-catalog.js');
- assert.ok(communityCatalog.length>=4);
- assert.equal(new Set(communityCatalog.map(entry=>entry.id)).size,communityCatalog.length);
- assert.ok(communityCatalog.every(entry=>entry.source.startsWith('./examples/community/')&&entry.source.endsWith('.json')&&!entry.source.includes('..')));
- const result=await loadCatalogEntry('field-tools',{fetcher:async url=>({
-  ok:true,headers:{get:()=>null},text:async()=>readFileSync(new URL('../'+url.replace(/^\.\//,''),import.meta.url),'utf8')
- })});
- assert.equal(result.id,'field-tools');
+ assert.deepEqual(communityCatalog,[]);
+ await assert.rejects(()=>loadCatalogEntry('field-tools'),/inconnu/);
  await assert.rejects(()=>loadCatalogEntry('https://evil.example/code'),/inconnu/);
 });
 test('manager requires explicit confirmation before installation and provides search',()=>{
@@ -100,8 +95,8 @@ test('manager requires explicit confirmation before installation and provides se
 });
 
 test('2D and 3D packs are validated and filtered per workspace',()=>{
- const source2d=JSON.parse(readFileSync(new URL('../examples/community/platformer-2d.json',import.meta.url),'utf8'));
- const source3d=JSON.parse(readFileSync(new URL('../examples/community/adventure-3d.json',import.meta.url),'utf8'));
+ const source2d=JSON.parse(readFileSync(new URL('./fixtures/community/platformer-2d.json',import.meta.url),'utf8'));
+ const source3d=JSON.parse(readFileSync(new URL('./fixtures/community/adventure-3d.json',import.meta.url),'utf8'));
  assert.deepEqual(validateCommunityPack(source2d).modes,['2d']);
  assert.deepEqual(validateCommunityPack(source3d).modes,['3d']);
  const storage=store();loadCommunityPacks(storage);

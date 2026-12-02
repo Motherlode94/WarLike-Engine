@@ -18,40 +18,41 @@ import {defaultSpriteAnimation2d} from './sprite-animation-2d.js';
 import {defaultCollider2d,defaultRigidbody2d} from './physics-2d.js';
 
 export const sceneCreateItems=[
- {group:'Essentiels',items:[['empty','GameObject vide'],['text-mesh','Text Mesh · texte dans le monde'],['character','Personnage'],['main-camera','Main Camera'],['camera','Rig de caméra (suit l’objet « Player »)']]},
- {group:'Objets 2D',items:[['camera-2d','Main Camera 2D'],['sprite-2d','Sprite / Rectangle'],['platform-2d','Plateforme solide'],['trigger-2d','Zone Trigger 2D'],['physics-2d','Corps physique 2D'],['tilemap-2d','Tilemap 2D']]},
- {group:'Objets 3D',items:[['cube','Cube'],['sphere','Sphère'],['capsule','Capsule'],['cylinder','Cylindre'],['cone','Cône'],['plane','Plan / Sol'],['quad','Quad'],['ramp','Rampe']]},
+ {group:'Essentiels',items:[['empty','GameObject vide'],['text-mesh','Text Mesh · texte dans le monde'],['main-camera','Main Camera'],['camera','Rig de caméra (suit l’objet « Player »)']]},
+ {group:'Objets 2D',items:[['camera-2d','Main Camera 2D'],['sprite-2d','Sprite / Rectangle'],['platform-2d','Physics · Static Sprite'],['physics-2d','Physics · Dynamic Sprite'],['tilemap-2d','Tilemap 2D']]},
+ {group:'Objets 3D',items:[['cube','Cube'],['sphere','Sphère'],['capsule','Capsule'],['cylinder','Cylindre'],['plane','Plan / Sol'],['quad','Quad']]},
  {group:'Éclairage et audio',items:[['directional-light','Directional Light'],['point-light','Point Light'],['spot-light','Spot Light'],['audio-source','Audio Source']]},
  {group:'Rendu de la scène · volumes, ciel, météo',items:[['global-volume','Global Volume'],['box-volume','Box Volume'],['sky','Ciel · soleil, lune, étoiles'],['weather','Météo']]},
  {group:'Interface du jeu (uGUI)',items:[['canvas','Canvas'],['ui-panel','Panel'],['ui-text','Text'],['ui-image','Image'],['ui-button','Button'],['ui-toggle','Toggle'],['ui-slider','Slider'],['ui-dropdown','Dropdown'],['ui-input-field','Input Field'],['ui-scroll-view','Scroll View'],['ui-scrollbar','Scrollbar'],['ui-raw-image','Raw Image'],['event-system','Event System']]},
- {group:'Physique',items:[['rigidbody-cube','Cube + Rigidbody'],['trigger','Zone Trigger']]},
  {group:'Outils',items:[['blueprint','Ouvrir WarNode / Blueprint']]}
 ];
 // Default names for new objects, as Unity names them (existing objects untouched).
-const displayNames={plane:'Plane',cube:'Cube',sphere:'Sphere',capsule:'Capsule',quad:'Quad','ui-image':'Image',cylinder:'Cylinder',cone:'Cone',ramp:'Ramp','ui-panel':'Panel','ui-text':'Text','ui-button':'Button','ui-toggle':'Toggle','ui-slider':'Slider','ui-dropdown':'Dropdown','ui-input-field':'InputField','ui-scroll-view':'Scroll View','ui-scrollbar':'Scrollbar','ui-raw-image':'RawImage',trigger:'Trigger'};
+const displayNames={plane:'Plane',cube:'Cube',sphere:'Sphere',capsule:'Capsule',quad:'Quad','ui-image':'Image',cylinder:'Cylinder','ui-panel':'Panel','ui-text':'Text','ui-button':'Button','ui-toggle':'Toggle','ui-slider':'Slider','ui-dropdown':'Dropdown','ui-input-field':'InputField','ui-scroll-view':'Scroll View','ui-scrollbar':'Scrollbar','ui-raw-image':'RawImage'};
 // uGUI controls created from GameObject > UI: one existing control component on a UI element.
 const uiControls={'ui-toggle':['uiToggle',defaultUiToggle,160,28],'ui-slider':['uiSlider',defaultUiSlider,160,24],'ui-dropdown':['uiDropdown',defaultUiDropdown,160,32],'ui-input-field':['uiInputField',defaultUiInputField,160,32],'ui-scroll-view':['uiScrollRect',defaultUiScrollRect,220,220],'ui-scrollbar':['uiScrollbar',defaultUiScrollbar,160,20]};
 export const uiControlCreateKinds=Object.freeze(Object.keys(uiControls));
-const primitiveIds={cube:'primitive-cube',sphere:'primitive-sphere',capsule:'primitive-capsule',quad:'primitive-quad',cylinder:'primitive-cylinder',cone:'primitive-cone',plane:'primitive-platform',ramp:'primitive-ramp'};
+const primitiveIds={cube:'primitive-cube',sphere:'primitive-sphere',capsule:'primitive-capsule',quad:'primitive-quad',cylinder:'primitive-cylinder',plane:'primitive-platform'};
 // Unity creates new GameObjects at the Scene view pivot. The editor UI
 // registers how to read it (3D orbit target or 2D view centre); without a
 // provider (tests, exported games) the historical positions are kept.
 let creationPivot=null;
 export function setCreationPivot(provider){creationPivot=typeof provider==='function'?provider:null}
-const pivotKinds=new Set(['box-volume','text-mesh','plane','empty','character','cube','sphere','capsule','quad','cylinder','cone','ramp','rigidbody-cube','trigger','point-light','spot-light','directional-light','audio-source','sprite-2d','platform-2d','trigger-2d','physics-2d','canvas','camera']);
+const pivotKinds=new Set(['box-volume','text-mesh','plane','empty','cube','sphere','capsule','quad','cylinder','point-light','spot-light','directional-light','audio-source','sprite-2d','platform-2d','physics-2d','canvas','camera']);
 export function placeAtCreationPivot(o){
  let p=null;try{p=creationPivot?.()}catch{p=null}
  if(!p||!Number.isFinite(p.x)||!Number.isFinite(p.y)||!o)return false;
  const depth=workspace.mode==='3d'?(o.depth3d||o.h||0):(o.h||0);
  o.x=Math.round(p.x-(o.w||0)/2);o.y=Math.round(p.y-depth/2);return true;
 }
-// RTS extension objects. One description per kind: size, colour, health, components.
 const skyFromScene=()=>{const running=lighting.dayNight===true&&lighting.speed>0;return {...defaultSky(),hour:Math.round((((Number(lighting.hour)||0)%24+24)%24)*100)/100,cycle:running,dayMinutes:running?Math.max(.1,Math.round(144000/lighting.speed)/100):24}};
+// Every kind this function creates. An unknown kind (an old menu entry, a removed kit) creates nothing.
+const createKinds=new Set([...sceneCreateItems.flatMap(group=>group.items.map(([kind])=>kind)),'event-system','ui-raw-image',...Object.keys(uiControls)]);
 export function createSceneItem(kind,{openBlueprint=()=>{}}={}){
  if(kind==='blueprint'){openBlueprint();return true;}
+ if(!createKinds.has(kind))return false;
  if(state.playing)return false;
  if(primitiveIds[kind]&&workspace.mode!=='3d')return false;
- if(['camera-2d','sprite-2d','platform-2d','trigger-2d','physics-2d','tilemap-2d'].includes(kind)&&workspace.mode!=='2d')return false;
+ if(['camera-2d','sprite-2d','platform-2d','physics-2d','tilemap-2d'].includes(kind)&&workspace.mode!=='2d')return false;
  const id=state.nextId++;
  let o;
  if(primitiveIds[kind]){
@@ -68,11 +69,9 @@ export function createSceneItem(kind,{openBlueprint=()=>{}}={}){
   // Unity GameObject > 3D Object > Text: an object that only shows its Text Mesh.
   if(kind==='text-mesh'){Object.assign(o,{name:'Text '+id,collision3d:false,solid3d:false,solid2d:false,w:32,h:32,depth3d:32,textMesh:{...defaultTextMesh(),text:'New Text'}});if(workspace.mode==='2d')o.spriteRenderer2d={enabled:true,sortingOrder:0,opacity:0};else o.elevation3d=1}
   if(kind==='sprite-2d'){Object.assign(o,{name:'Sprite 2D '+id,type:'object',color:'#85a9ea',solid2d:false,collision3d:false,spriteRenderer2d:{enabled:true,sortingOrder:0,opacity:1},spriteAnimation2d:defaultSpriteAnimation2d()})}
-  if(kind==='platform-2d'){Object.assign(o,{name:'Platform 2D '+id,w:256,h:28,color:'#657486',solid2d:true,collider2d:defaultCollider2d()})}
-  if(kind==='trigger-2d'){Object.assign(o,{name:'Trigger 2D '+id,w:128,h:128,color:'#ad8be1',solid2d:false,collider2d:{...defaultCollider2d(),isTrigger:true}})}
-  if(kind==='physics-2d'){Object.assign(o,{name:'Physics Body 2D '+id,collider2d:defaultCollider2d(),rigidbody2d:defaultRigidbody2d(),color:'#e5ab68'})}
+  if(kind==='platform-2d'){Object.assign(o,{name:'Static Sprite '+id,w:256,h:28,color:'#657486',solid2d:true,collider2d:defaultCollider2d()})}
+  if(kind==='physics-2d'){Object.assign(o,{name:'Dynamic Sprite '+id,collider2d:defaultCollider2d(),rigidbody2d:defaultRigidbody2d(),color:'#e5ab68'})}
   if(kind==='empty'){Object.assign(o,{name:'GameObject '+id,visible:false,collision3d:false,solid2d:false,solid3d:false})}
-  if(kind==='character'){Object.assign(o,{name:'Character '+id,type:'character',w:64,h:96,skin:'scout',animation:'idle'})}
   if(kind==='main-camera'){Object.assign(o,{name:'Main Camera '+id,x:0,y:320,elevation3d:2,rotation:180,rotationX3d:0,visible:false,collision3d:false,sceneCamera3d:defaultSceneCamera()})}
   if(kind==='camera'){Object.assign(o,{name:'Camera Rig '+id,visible:false,collision3d:false,cameraRig:{mode:'thirdPerson',distance:5,height:.75,collision:true}})}
   if(kind==='point-light'||kind==='spot-light'){Object.assign(o,{name:kind==='spot-light'?'Spot Light':'Point Light',lightType:kind==='spot-light'?'spot':'point',lightEnabled:true,lightColor:'#ffcd8a',lightIntensity:3,lightRange:13,lightAngle:45,elevation3d:2.5})}
@@ -84,7 +83,6 @@ export function createSceneItem(kind,{openBlueprint=()=>{}}={}){
   if(kind==='weather'){Object.assign(o,{name:'Météo '+id,visible:false,collision3d:false,solid3d:false,solid2d:false,weather:defaultWeather()})}
   if(kind==='box-volume'){Object.assign(o,{name:'Box Volume '+id,w:384,h:256,depth3d:384,visible:false,collision3d:false,solid3d:false,solid2d:false,volume:{...defaultVolume(),mode:'local',blendDistance:2}});if(workspace.mode==='2d')o.spriteRenderer2d={enabled:true,sortingOrder:0,opacity:.18}}
   if(kind==='audio-source'){Object.assign(o,{name:'Audio Source',visible:false,collision3d:false,audioEnabled:true,audioClip:'vehicle',audioGain:.55,audioRange:18,audioInterval:3,audioLoop:true,audioSpatial:true})}
-  if(kind==='trigger'){Object.assign(o,{name:'Trigger '+id,collision3d:true,solid3d:false,collider3d:{shape:'box',isTrigger:true}})}
   if(kind==='canvas'){Object.assign(o,{name:'Canvas '+id,uiCanvas:defaultUiCanvas(),uiRect:defaultUiRect(),visible:false,collision3d:false})}
   // Unity: one Event System per scene; creating a second one selects the existing one.
   if(kind==='event-system'){const existing=state.entities.find(e=>e.eventSystem);if(existing){state.nextId--;state.selected=[existing.id];notify();return true}Object.assign(o,{name:'EventSystem',visible:false,collision3d:false,eventSystem:defaultEventSystem()})}
@@ -105,11 +103,6 @@ export function createSceneItem(kind,{openBlueprint=()=>{}}={}){
    rect.sizeDelta=[width,height];
    Object.assign(o,{name:displayNames[kind]+' '+id,parentId:parent.id,uiRect:rect,uiElement:{...defaultUiElement(),text:''},[key]:defaults(),visible:false,collision3d:false});
   }
- }
- if(kind==='rigidbody-cube'){
-  const p=workspace.mode==='3d'?prefab3d('primitive-cube',id,o.x,o.y):null;
-  if(p)o={...p,name:'Rigidbody Cube '+id,w:64,h:64,depth3d:64,collision3d:true,solid3d:true,rigidbody3d:{enabled:true,mass:1,gravityScale:1}};
-  else Object.assign(o,{name:'Rigidbody Object '+id,rigidbody2d:{enabled:true}});
  }
  if(pivotKinds.has(kind))placeAtCreationPivot(o);
  // Unity: the plane primitive is 10 m wide at Scale 1.

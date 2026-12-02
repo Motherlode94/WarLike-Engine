@@ -349,13 +349,13 @@ quickCreate?.addEventListener('click',event=>{
  const kind=button.dataset.quickCreate;
  const created=createSceneItem(kind,{openBlueprint:()=>document.getElementById('openBlueprint')?.click()});
  if(!created&&kind.startsWith('ui-'))window.alert('Crée ou sélectionne d’abord un Canvas.');
- else if(!created&&['cube','sphere','capsule','cylinder','cone','plane','quad','ramp'].includes(kind))window.alert('Active la vue 3D avant de créer cette primitive.');
+ else if(!created&&['cube','sphere','capsule','cylinder','plane','quad'].includes(kind))window.alert('Active la vue 3D avant de créer cette primitive.');
  else if(!created&&kind.startsWith('platformer-'))window.alert('L’extension Action-Plateforme fonctionne en 2D : ouvre un projet 2D ou active la vue 2D.');
  else if(!created&&kind.startsWith('royale-'))window.alert('L’extension Battle Royale fonctionne en 3D : ouvre un projet 3D ou active la vue 3D.');
  else if(!created&&kind==='showcase-3d')window.alert('La vitrine 3D se crée dans un projet 3D (ou vue 3D active).');
  else if(!created&&kind==='showcase-2d')window.alert('La vitrine 2D se crée dans un projet 2D (ou vue 2D active).');
  else if(!created&&kind.startsWith('fps-'))window.alert('L’extension FPS fonctionne en 3D : ouvre un projet 3D ou active la vue 3D.');
- else if(!created&&['camera-2d','player-2d','sprite-2d','platform-2d','trigger-2d','physics-2d'].includes(kind))window.alert('Active la vue 2D avant de créer cet objet.');
+ else if(!created&&['camera-2d','sprite-2d','platform-2d','physics-2d'].includes(kind))window.alert('Active la vue 2D avant de créer cet objet.');
  if(created)quickCreate.open=false;
 });
 mountProjectCreateBrowser();
@@ -363,7 +363,6 @@ installAnimatorControllerSceneDrop();
 document.addEventListener('pointerdown',event=>{if(quickCreate?.open&&!quickCreate.contains(event.target))quickCreate.open=false});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&quickCreate?.open)quickCreate.open=false});
 document.getElementById('quickCreateObject')?.addEventListener('click',()=>addEntity('object'));
-document.getElementById('quickCreateCharacter')?.addEventListener('click',()=>addEntity('character'));
 window.addEventListener('keydown',e=>{if(!e.defaultPrevented&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='d'&&!isTypingTarget(document.activeElement)){e.preventDefault();duplicateSelected()}});
 
 document.getElementById('menuOpenBlueprint')?.addEventListener('click',()=>{

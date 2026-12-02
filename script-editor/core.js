@@ -56,10 +56,10 @@ export function applyScriptSave(project,payload,entity=null){
  return {ok:true,script:structuredClone(saved)};
 }
 export const templates={warscript:warScriptTemplate,
- gdscript:'# GDScript · WarLike compatibility v0.1\nextends Node3D\n\n@export var speed: float = 1.0\n\nfunc _ready() -> void:\n    print("GDScript prêt")\n\nfunc _process(delta: float) -> void:\n    rotate_y(speed * delta)\n',
- javascript:'// JavaScript natif · champs propres à chaque objet\nexport const fields = { speed: 45 };\n\nexport function Start(ctx) { ctx.Log("JavaScript prêt"); }\n\nexport function Update(ctx) {\n    ctx.Rotate(ctx.fields.speed * ctx.Time.deltaTime);\n}\n',
- typescript:'// TypeScript · compilé en JavaScript avant Play/export\ntype ScriptContext = { fields: { speed: number }; Time: { deltaTime: number }; Rotate(angle: number): void; Log(value: unknown): void; };\nexport const fields = { speed: 45 };\nexport function Start(ctx: ScriptContext) { ctx.Log("TypeScript prêt"); }\nexport function Update(ctx: ScriptContext) {\n    ctx.Rotate(ctx.fields.speed * ctx.Time.deltaTime);\n}\n',
- csharp:'using WarLike.Runtime;\nusing System.Numerics;\n\npublic sealed class MyBehaviour : MonoBehaviour\n{\n    public float Speed = 45f;\n\n    void Start()\n    {\n        Debug.Log("MonoBehaviour C# natif prêt.");\n    }\n\n    void Update()\n    {\n        transform.Rotate(0, Speed * Time.deltaTime, 0);\n    }\n}\n',
+ gdscript:'# GDScript · WarLike compatibility v0.1\nextends Node3D\n\nfunc _ready() -> void:\n    pass\n\nfunc _process(delta: float) -> void:\n    pass\n',
+ javascript:'// JavaScript natif · champs propres à chaque objet\nexport const fields = {};\n\n// Start est appelé avant la première image.\nexport function Start(ctx) {\n}\n\n// Update est appelé à chaque image.\nexport function Update(ctx) {\n}\n',
+ typescript:'// TypeScript · compilé en JavaScript avant Play/export\ntype ScriptContext = { fields: Record<string, unknown>; Time: { deltaTime: number }; Log(value: unknown): void; };\nexport const fields = {};\n\n// Start est appelé avant la première image.\nexport function Start(ctx: ScriptContext) {\n}\n\n// Update est appelé à chaque image.\nexport function Update(ctx: ScriptContext) {\n}\n',
+ csharp:'using WarLike.Runtime;\nusing System.Numerics;\n\npublic sealed class MyBehaviour : MonoBehaviour\n{\n    // Start is called once before the first execution of Update.\n    void Start()\n    {\n    }\n\n    // Update is called once per frame.\n    void Update()\n    {\n    }\n}\n',
  python:'# Script Python\ndef update(delta_time):\n    pass\n',cpp:'// Script C++\nvoid update(float deltaTime) {\n    // Écrire votre logique ici.\n}\n',plaintext:''
 };
 

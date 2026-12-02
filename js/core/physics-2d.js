@@ -92,7 +92,7 @@ export function solidCollider2d(o){
  */
 export function moveBody2d(body,dx,dy,entities,{preview=false}={}){
  // Play on Rapier 2D: the sweep goes through the physics world (rotated shapes, polygons, joints).
- const backend=collisionBackend2d();if(backend?.owns(body)&&entities.includes(body))return backend.move(body,dx,dy,{preview});
+ const backend=collisionBackend2d();if(backend?.owns(body)&&entities.includes(body))return backend.move(body,dx,dy,{preview,entities});
  if(preview){const probe={...body},result=moveBody2d(probe,dx,dy,entities.filter(o=>o!==body));return {...result,movement:{x:probe.x-body.x,y:probe.y-body.y,z:0}};}
  /** @type {MoveResult2d} */
  const result={blockedX:false,blockedY:false,grounded:false,ceiling:false,hits:[]};

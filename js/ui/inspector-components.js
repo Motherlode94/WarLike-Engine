@@ -1,4 +1,4 @@
-import {resetLocalTransform} from '../core/local-transform-editor.js';
+import {resetTransformComplete} from '../core/local-transform-editor.js';
 import {detachScript} from '../../script-editor/core.js';
 import {reorderKeys} from '../core/inspector-order.js';
 import {bindInspectorFold} from './inspector-folds.js';
@@ -28,7 +28,7 @@ function binding(card,owner){
  }
  const definition=componentChoices(workspace.mode).find(d=>d.id===key||d.name===title);
  if(definition){card.dataset.componentKey=definition.id;const value=owner[definition.id]??definition.create();if(definition.id==='collider2d'&&!owner.collider2d)value.enabled=solidCollider2d(owner)||actor2d(owner)&&owner.collision3d!==false;return {id:definition.id,family:definition.id,keys:[definition.id],get:()=>value,snapshot:()=>({[definition.id]:structuredClone(value)}),attach:()=>{owner[definition.id]=value},reset:()=>{if(owner[definition.id]==null)addObjectComponent(owner,definition.id,workspace.mode);resetObjectComponent(owner,definition.id)},remove:owner[definition.id]!=null?()=>removeObjectComponent(owner,definition.id):null}}
- if(flatComponents[title])return {id:title,family:title+':'+workspace.mode,keys:flatComponents[title],reset:title==='Transform'?()=>resetLocalTransform(state.entities,owner,workspace.mode):null};
+ if(flatComponents[title])return {id:title,family:title+':'+workspace.mode,keys:flatComponents[title],reset:title==='Transform'?()=>resetTransformComplete(state.entities,owner,workspace.mode):null};
  return null;
 }
 export function decorateInspectorComponents(root,owner){
@@ -51,7 +51,7 @@ export function decorateInspectorComponents(root,owner){
   if(descriptor){
    action('Copier le composant',()=>{clipboard={family:descriptor.family,value:descriptor.snapshot?descriptor.snapshot():descriptor.keys?copyInspectorComponent(owner,descriptor.keys):structuredClone(descriptor.get())};notify()});
    action('Coller les valeurs',()=>{if(descriptor.keys)pasteInspectorComponent(owner,descriptor.keys,clipboard.value);else descriptor.set(structuredClone(clipboard.value));record('Coller '+title);notify()},state.playing||clipboard?.family!==descriptor.family);
-   if(descriptor.reset)action(title==='Transform'?'Réinitialiser position et rotation':'Réinitialiser',()=>{descriptor.reset();record('Réinitialiser '+title);notify()},state.playing);
+   if(descriptor.reset)action(title==='Transform'?'Réinitialiser Transform':'Réinitialiser',()=>{descriptor.reset();record('Réinitialiser '+title);notify()},state.playing);
    if(descriptor.remove){
    const blockers=descriptor.id&&componentRemovalBlockers(owner,descriptor.id)||[];
    const removeButton=action(blockers.length?'Dépendances : '+blockers.join(', '):'Supprimer le composant',()=>{

@@ -53,3 +53,26 @@ test('3D: a kinematic platform moved by a script carries Character Controllers a
  platform.x+=64;platform.elevation3d+=.25;transportMovedPlatforms3d(entities);
  assert.equal(hero.x,128);assert.equal(hero.elevation3d,.75);assert.equal(crate.x,214);assert.equal(crate.elevation3d,.75);
 });
+
+test('Rapier 2D: a scripted descending platform carries its stacked riders down (the platform and riders do not block the carry)',async()=>{
+ const {loadRapier2d,createRapierScene2d,stepRapierScene2d,synchronizeRapierScene2d,disposeRapierScene2d,activateRapierQueries2d}=await import('../js/core/rapier-physics-2d.js');
+ const {createUnityPhysics2dComponent:make}=await import('../js/core/unity-physics-2d.js');
+ const {defaultRigidbody2d}=await import('../js/core/physics-2d.js');
+ const R=await loadRapier2d();assert.ok(R);
+ const platform={id:1,name:'Platform',type:'object',x:0,y:200,w:320,h:20,rotation:0,rigidbody2d:{...defaultRigidbody2d(),bodyType:'kinematic'},boxCollider2d:make('boxCollider2d')};
+ const crate=(id,x,y)=>({id,name:'Crate '+id,type:'object',x,y,w:32,h:32,rotation:0,rigidbody2d:{...defaultRigidbody2d(),restitution:0,friction:1},boxCollider2d:make('boxCollider2d')});
+ const a=crate(2,40,168),b=crate(3,40,136),entities=[platform,a,b];
+ const scene=createRapierScene2d(R,entities);activateRapierQueries2d(scene);
+ const frame=move=>{move?.();transportMovedPlatforms2d(entities);assert.ok(synchronizeRapierScene2d(scene,entities));stepRapierScene2d(scene,entities,1/60);rememberPlatforms2d(entities)};
+ try{
+  for(let i=0;i<30;i++)frame();
+  const start={p:[platform.x,platform.y],a:[a.x,a.y],b:[b.x,b.y]};
+  // The script moves the platform 2 px right and 2 px down per frame (faster than gravity alone at first).
+  for(let i=0;i<30;i++)frame(()=>{platform.x+=2;platform.y+=2});
+  const moved=platform.y-start.p[1];assert.equal(moved,60);
+  assert.ok(Math.abs(a.y-start.a[1]-moved)<3,'lower crate went down with it: '+(a.y-start.a[1]));
+  assert.ok(Math.abs(b.y-start.b[1]-moved)<3,'upper crate too: '+(b.y-start.b[1]));
+  assert.ok(Math.abs(a.x-start.a[0]-60)<3&&Math.abs(b.x-start.b[0]-60)<3,'and sideways: '+[a.x-start.a[0],b.x-start.b[0]]);
+  assert.ok(Math.abs(a.y+a.h-platform.y)<2,'lower crate still on the platform');
+ }finally{disposeRapierScene2d(scene)}
+});

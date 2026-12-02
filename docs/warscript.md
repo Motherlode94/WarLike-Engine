@@ -326,3 +326,58 @@ Update() {
     }
 }
 ```
+
+## WS.24 — Events System
+
+Des scripts qui se parlent sans se connaître : l'un annonce « porte ouverte », tous ceux qui écoutent réagissent.
+
+### Émettre
+
+| Appel | Effet |
+| --- | --- |
+| `Events.Emit("nom")` · `Events.Emit("nom", valeur)` | Envoie l'événement à tous les scripts abonnés |
+| `Events.SendTo(id, "nom", valeur)` | Seulement aux scripts de l'objet `id` |
+| `SendMessage(id, "Methode", valeur)` | Appelle `Methode` sur les scripts de l'objet `id` qui la possèdent, sans abonnement |
+
+Un nom d'événement contient des lettres, chiffres, `_ . : -` (60 caractères), par exemple `"porte.ouverte"`. La valeur est une donnée simple (nombre, texte, booléen, `Vector3`) copiée : le récepteur ne peut pas modifier celle de l'émetteur.
+
+### Écouter
+
+```csharp
+Start() {
+    Events.On("porte.ouverte", "QuandPorteOuverte");   // à chaque fois
+    Events.Once("boss.mort", "Victoire");              // une seule fois
+}
+
+void QuandPorteOuverte(int code) { Log("Porte " + code); }
+void Victoire() { Log("Gagné !"); }
+```
+
+Une méthode d'écoute prend 0 ou 1 paramètre (la valeur). `Events.Off("nom", "Methode")` arrête une écoute, `Events.Off("nom")` toutes celles de cet événement. Pendant l'écoute, `Events.Value()`, `Events.Name()` et `Events.Sender()` (identifiant de l'émetteur, `0` pour un signal sans acteur) décrivent l'événement.
+
+### Ordre de livraison
+
+Les événements sont livrés **après `Update`**, dans l'ordre d'émission et l'ordre des scripts, avant `LateUpdate`. Un événement émis par une méthode d'écoute est livré dans la même image, au tour suivant (8 tours au plus, puis la suite à l'image d'après) : pas de récursion infinie. Limites : 1 024 événements par image, 32 abonnements par script, 16 Ko par valeur.
+
+Les abonnements font partie de l'état du script : ils sont conservés par `Save.Game` et retrouvés par `Save.Load`, sans relancer `Start`.
+
+### Pont avec les Blueprints
+
+`Events.Emit("porte")` émet aussi le signal Blueprint « porte » ; un signal Blueprint « alarme » (action *Émettre un signal*, dialogue, animation, `game:saved`…) arrive aux scripts abonnés à `"alarme"`, avec `Events.Sender()` égal à l'acteur du signal. Un même événement n'est jamais livré deux fois.
+
+Dans l'aperçu du Script Studio, les événements fonctionnent vraiment, mais seul le script affiché écoute.
+
+### Exercice gratuit — WarLike Academy
+
+Un interrupteur prévient toutes les lampes, sans connaître leur nombre.
+
+```csharp
+// Interrupteur.wls
+Update() {
+    if (Input.GetKeyDown("e")) { Events.Emit("lumiere", true); }
+}
+
+// Lampe.wls (sur chaque lampe)
+Start() { Events.On("lumiere", "Basculer"); }
+void Basculer(bool allumee) { light.enabled = allumee; }
+```

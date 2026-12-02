@@ -30,6 +30,7 @@ const load=module=>`(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__
 
 const PLAYER=`using UnityEngine;
 using System.Collections;
+using System.Collections.Generic;
 
 public class Player : MonoBehaviour
 {
@@ -41,6 +42,7 @@ public class Player : MonoBehaviour
     public int countdown = 3;
     public int enemyHp = -1;
     public float startY;
+    public int bits;
     private Rigidbody2D rb;
 
     void Awake() { rb = GetComponent<Rigidbody2D>(); }
@@ -48,6 +50,9 @@ public class Player : MonoBehaviour
     IEnumerator Start()
     {
         startY = transform.position.y;
+        Counter<int> counter = new Counter<int>();
+        counter.Add(1 << 2 | 1);
+        bits = counter.Last();
         Health h = enemy.GetComponent<Health>();
         h.TakeDamage(25);
         enemyHp = h.hp;
@@ -59,6 +64,13 @@ public class Player : MonoBehaviour
     {
         if (Input.GetKeyDown(jumpKey)) { rb.velocity = new Vector2(rb.velocity.x, jumpSpeed); jumps++; }
     }
+}
+
+public class Counter<T>
+{
+    private List<T> items = new List<T>();
+    public void Add(T item) { items.Add(item); }
+    public T Last() { return items.Count > 0 ? items[items.Count - 1] : default(T); }
 }`;
 const HEALTH=`using UnityEngine;
 public class Health : MonoBehaviour
@@ -125,7 +137,8 @@ try{
  await page.locator('#play').click();
  const allow=page.locator('#scriptTrustAllow');if(await allow.isVisible({timeout:1500}).catch(()=>false))await allow.click();
  const started=await until(page,new Function(`return (async()=>{const s=await ${fields2d};return s.player&&s.player.countdown===0&&s.legacy?.frames>=10?s:null})()`),null,{timeout:20000}).catch(async error=>{console.log('STATE',JSON.stringify(await page.evaluate(new Function('return '+fields2d))));throw error});
- assert.equal(started.player.enemyHp,75,'GetComponent<Health>().TakeDamage(25)');assert.equal(started.enemy.hp,75);
+ assert.equal(started.player.enemyHp,75,'GetComponent<Health>().TakeDamage(25)');assert.equal(started.player.bits,5,'generic Counter<int> and 1 << 2 | 1');
+ checks.push('generic helper class Counter<T> declared after the MonoBehaviour, bitwise 1 << 2 | 1 = '+started.player.bits);assert.equal(started.enemy.hp,75);
  assert.ok(Math.abs(started.player.startY-(-(176+32)/64))<1e-6,'Unity axes: centre, y up: '+started.player.startY);
  checks.push('Play: GetComponent<Health>() on the referenced enemy → hp 75; transform.position is the centre, y up ('+started.player.startY+' m)');
  checks.push('coroutine: while + yield return new WaitForSeconds(0.2f) counted down to 0');
@@ -165,6 +178,16 @@ try{
  await page.screenshot({path:path.join(output,'editor-3d.png')});
  await page.locator('#play').click();
  await context.close();
+  // ---- Script Studio: WarScript → Unity -------------------------------------------------------------
+ {const studio=await browser.newContext({viewport:{width:1440,height:900}});const sp=await studio.newPage();sp.on('pageerror',e=>errors.push('studio: '+e.message));
+  await sp.goto('http://127.0.0.1:'+editorServer.address().port+'/script-editor/index.html',{waitUntil:'load'});
+  await sp.waitForTimeout(800);await sp.locator('#newFile').click();await sp.locator('#newDialog[open]').waitFor({timeout:5000});await sp.locator('#newName').fill('Mover.wls');await sp.locator('#createFile').click();await sp.waitForTimeout(300);
+  await sp.locator('#convertWarScriptUnity').click();await sp.waitForTimeout(300);
+  const tabs=await sp.locator('#tabs').innerText();
+  assert.match(tabs,/Mover\.cs/,'Unity file tab: '+tabs);
+  await sp.screenshot({path:path.join(output,'studio-unity.png')});
+  checks.push('Script Studio: new Mover.wls is « public class Mover : MonoBehaviour »; « WarScript → Unity » opened Mover.cs');
+  await studio.close()}
  // ---- 3. Exported 2D game ------------------------------------------------------------------------
  const folder=await exportScene({entities:scene2d(),mode:'2d',id:'warscript-unity',title:'WarScript Unity',camera:{x:560,y:120,zoom:1},project:{scripts:scripts2d,physics2d:'rapier'}});
  const {server,origin}=await serve(folder);

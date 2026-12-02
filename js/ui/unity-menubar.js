@@ -347,11 +347,11 @@ function menuSpec(){
    sub('UI',[
     createItem('Canvas','canvas'),
     sep,
-    {...createItem('Panel','ui-panel'),enabled:()=>editing()&&state.entities.some(e=>e.uiCanvas),hint:''},
-    {...createItem('Text','ui-text'),enabled:()=>editing()&&state.entities.some(e=>e.uiCanvas)},
-    {...createItem('Image','ui-image'),enabled:()=>editing()&&state.entities.some(e=>e.uiCanvas),title:'Nécessite un Canvas dans la scène'},
-    {...createItem('Button','ui-button'),enabled:()=>editing()&&state.entities.some(e=>e.uiCanvas)},
-    ...[['Toggle','ui-toggle'],['Slider','ui-slider'],['Dropdown','ui-dropdown'],['Input Field','ui-input-field'],['Scroll View','ui-scroll-view'],['Scrollbar','ui-scrollbar'],['Raw Image','ui-raw-image']].map(([label,kind])=>({...createItem(label,kind),enabled:()=>editing()&&state.entities.some(e=>e.uiCanvas),title:'Nécessite un Canvas dans la scène'})),
+    {...createItem('Panel','ui-panel'),enabled:()=>editing(),hint:''},
+    {...createItem('Text','ui-text'),enabled:()=>editing()},
+    {...createItem('Image','ui-image'),enabled:()=>editing()},
+    {...createItem('Button','ui-button'),enabled:()=>editing()},
+    ...[['Toggle','ui-toggle'],['Slider','ui-slider'],['Dropdown','ui-dropdown'],['Input Field','ui-input-field'],['Scroll View','ui-scroll-view'],['Scrollbar','ui-scrollbar'],['Raw Image','ui-raw-image']].map(([label,kind])=>({...createItem(label,kind),enabled:()=>editing()})),
     sep,
     createItem('Event System','event-system')
    ]),

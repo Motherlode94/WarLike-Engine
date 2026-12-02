@@ -37,6 +37,22 @@ const primitiveIds={cube:'primitive-cube',sphere:'primitive-sphere',capsule:'pri
 // registers how to read it (3D orbit target or 2D view centre); without a
 // provider (tests, exported games) the historical positions are kept.
 let creationPivot=null;
+/**
+ * Unity: a UI element goes under the selected UI object (the Canvas or one of its children); without one it
+ * goes under the scene's Canvas, and a scene without a Canvas gets one, with an EventSystem, like
+ * GameObject > UI > Button in Unity.
+ */
+function uiParentFor(){
+ const byId=id=>state.entities.find(e=>e.id===id);
+ const inCanvas=e=>{for(let o=e,i=0;o&&i<64;o=o.parentId!=null?byId(o.parentId):null,i++)if(o.uiCanvas)return true;return false};
+ const selected=state.entities.find(e=>state.selected.includes(e.id)&&(e.uiCanvas||e.uiRect&&inCanvas(e)));
+ if(selected)return selected;
+ const canvas=state.entities.find(e=>e.uiCanvas);if(canvas)return canvas;
+ const made={id:state.nextId++,name:'Canvas',type:'object',x:0,y:0,w:64,h:64,depth3d:64,elevation3d:0,color:'#8195ef',uiCanvas:defaultUiCanvas(),uiRect:defaultUiRect(),visible:false,collision3d:false,solid2d:false,solid3d:false};
+ state.entities.push(made);
+ if(!state.entities.some(e=>e.eventSystem))state.entities.push({id:state.nextId++,name:'EventSystem',type:'object',x:0,y:0,w:64,h:64,depth3d:64,elevation3d:0,color:'#8195ef',visible:false,collision3d:false,solid2d:false,solid3d:false,eventSystem:defaultEventSystem()});
+ return made;
+}
 export function setCreationPivot(provider){creationPivot=typeof provider==='function'?provider:null}
 const pivotKinds=new Set(['box-volume','text-mesh','plane','empty','cube','sphere','capsule','quad','cylinder','point-light','spot-light','directional-light','audio-source','sprite-2d','platform-2d','physics-2d','canvas','camera']);
 export function placeAtCreationPivot(o){
@@ -84,12 +100,13 @@ export function createSceneItem(kind,{openBlueprint=()=>{}}={}){
   if(kind==='weather'){Object.assign(o,{name:'Météo '+id,visible:false,collision3d:false,solid3d:false,solid2d:false,weather:defaultWeather()})}
   if(kind==='box-volume'){Object.assign(o,{name:'Box Volume '+id,w:384,h:256,depth3d:384,visible:false,collision3d:false,solid3d:false,solid2d:false,volume:{...defaultVolume(),mode:'local',blendDistance:2}});if(workspace.mode==='2d')o.spriteRenderer2d={enabled:true,sortingOrder:0,opacity:.18}}
   if(kind==='audio-source'){Object.assign(o,{name:'Audio Source',visible:false,collision3d:false,audioEnabled:true,audioClip:'vehicle',audioGain:.55,audioRange:18,audioInterval:3,audioLoop:true,audioSpatial:true})}
-  if(kind==='canvas'){Object.assign(o,{name:'Canvas '+id,uiCanvas:defaultUiCanvas(),uiRect:defaultUiRect(),visible:false,collision3d:false})}
+  if(kind==='canvas'){Object.assign(o,{name:'Canvas '+id,uiCanvas:defaultUiCanvas(),uiRect:defaultUiRect(),visible:false,collision3d:false});
+   // Unity adds an EventSystem with the first Canvas so its buttons receive clicks.
+   if(!state.entities.some(e=>e.eventSystem))state.entities.push({id:state.nextId++,name:'EventSystem',type:'object',x:0,y:0,w:64,h:64,depth3d:64,elevation3d:0,color:'#8195ef',visible:false,collision3d:false,solid2d:false,solid3d:false,eventSystem:defaultEventSystem()})}
   // Unity: one Event System per scene; creating a second one selects the existing one.
   if(kind==='event-system'){const existing=state.entities.find(e=>e.eventSystem);if(existing){state.nextId--;state.selected=[existing.id];notify();return true}Object.assign(o,{name:'EventSystem',visible:false,collision3d:false,eventSystem:defaultEventSystem()})}
   if(['ui-panel','ui-text','ui-button','ui-image','ui-raw-image'].includes(kind)){
-   const parent=state.entities.find(e=>state.selected.includes(e.id)&&e.uiCanvas)||state.entities.find(e=>e.uiCanvas);
-   if(!parent){state.nextId--;return false;} // Explicit prerequisite, no fake unattached UI
+   const parent=uiParentFor();
    Object.assign(o,{name:displayNames[kind]+' '+id,parentId:parent.id,uiRect:defaultUiRect(),uiElement:{...defaultUiElement(),kind:kind.slice(3),text:kind==='ui-button'?'Button':kind==='ui-text'?'Text':'',color:kind==='ui-panel'?'#283e50':'#ffffff'},visible:false,collision3d:false});
    // Unity: an Image without a sprite is a white 100 × 100 rectangle.
    if(kind==='ui-image'){o.uiElement.kind='image';o.uiRect.sizeDelta=[100,100]}
@@ -98,8 +115,7 @@ export function createSceneItem(kind,{openBlueprint=()=>{}}={}){
    if(kind==='ui-button')Object.assign(o.uiElement,{textColor:'#323232',transition:'colorTint',highlightedColor:'#f5f5f5',pressedColor:'#c8c8c8',disabledColor:'#c8c8c8',fadeDuration:.1});
   }
   if(uiControls[kind]){
-   const parent=state.entities.find(e=>state.selected.includes(e.id)&&e.uiCanvas)||state.entities.find(e=>e.uiCanvas);
-   if(!parent){state.nextId--;return false;} // Same prerequisite as Panel / Text / Button
+   const parent=uiParentFor();
    const [key,defaults,width,height]=uiControls[kind],rect=defaultUiRect();
    rect.sizeDelta=[width,height];
    Object.assign(o,{name:displayNames[kind]+' '+id,parentId:parent.id,uiRect:rect,uiElement:{...defaultUiElement(),text:''},[key]:defaults(),visible:false,collision3d:false});

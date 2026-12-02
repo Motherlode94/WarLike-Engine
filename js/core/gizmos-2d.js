@@ -1,7 +1,8 @@
+import {spritePivot2d} from './sprite-pivot-2d.js';
 // WarLike Studio editor gizmos, drawn in world space. Coordinates independent of zoom.
 export const gizmoCenter=entities=>{
  if(!entities.length)return null;
- const points=entities.map(o=>({x:o.x+o.w/2,y:o.y+o.h/2}));
+ const points=entities.map(spritePivot2d);
  return {x:points.reduce((s,p)=>s+p.x,0)/points.length,y:points.reduce((s,p)=>s+p.y,0)/points.length};
 };
 export function hitGizmo2d(point,entities,tool,zoom=1){

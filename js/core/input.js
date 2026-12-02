@@ -1,3 +1,4 @@
+import {snapshotPose2d,propagatePose2d} from './local-transform-editor.js';
 import {colliderEdit,editedCollider,hitColliderHandle,resizeColliderRect,setColliderRect} from './collider-editor-2d.js';
 import {colliderShape2d} from './collider-shapes-2d.js';
 import {suspendGamepadInput} from './input-actions.js';
@@ -82,7 +83,7 @@ export function attachInput(canvas,host){
    return;
   }
   for(const start of drag.starting){
-   const o=state.entities.find(i=>i.id===start.id);if(!o)continue;
+   const o=state.entities.find(i=>i.id===start.id);if(!o)continue;const before2d=snapshotPose2d(o);
    if(drag.mode==='rotate'){
     const center=drag.center||{x:start.x+start.w/2,y:start.y+start.h/2};
     const angle=Math.atan2(w.y-center.y,w.x-center.x)-Math.atan2(drag.start.y-center.y,drag.start.x-center.x);
@@ -100,6 +101,7 @@ export function attachInput(canvas,host){
     for(const axis of drag.mode==='move'?['x','y']:drag.mode==='rotate'?['rotation']:['w','h'])
      o[axis]=Math.round(o[axis]/(axis==='rotation'?15:16))*(axis==='rotation'?15:16);
    }
+   propagatePose2d(state.entities,o,before2d,new Set(drag.starting.map(s=>s.id)));
   }
   drag.moved ||=Math.abs(dx)+Math.abs(dy)>.1;
  });

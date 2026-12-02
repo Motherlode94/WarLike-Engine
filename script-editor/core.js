@@ -1,4 +1,4 @@
-import {warScriptTemplate} from './warscript.js';
+import {warScriptTemplate,warScriptTemplateFor} from './warscript.js';
 // Standalone data model. No engine, DOM, network or executable script evaluation.
 export const MAX_SOURCE=1024*1024;
 export const languages={gd:'gdscript',wls:'warscript',js:'javascript',mjs:'javascript',ts:'typescript',tsx:'typescript',jsx:'javascript',cs:'csharp',py:'python',cpp:'cpp',cc:'cpp',c:'c',h:'cpp',hpp:'cpp',json:'json',html:'html',css:'css',md:'markdown',txt:'plaintext'};
@@ -43,7 +43,10 @@ export async function saveLinkedFile(doc){
  finally{doc.saving=false}
 }
 function canAttachScript(entity,saved){if(['javascript','typescript'].includes(saved.language)&&entity&&!(entity.webScripts||[]).some(c=>c.scriptId===saved.id)&&(entity.webScripts?.length||0)>=8)throw Error('8 scripts JS/TS maximum par objet.');if(['warscript','gdscript'].includes(saved.language)&&entity&&!(entity.warScripts||[]).some(c=>c.scriptId===saved.id)&&(entity.warScripts?.length||0)>=8)throw Error('8 WarScripts maximum par objet.');}
-function attachScript(entity,saved){if(!entity)return;canAttachScript(entity,saved);if(!['javascript','typescript'].includes(saved.language)&&entity.webScripts)entity.webScripts=entity.webScripts.filter(c=>c.scriptId!==saved.id);if(saved.language!=='csharp'&&entity.csharpScript?.scriptId===saved.id)delete entity.csharpScript;if(!['warscript','gdscript'].includes(saved.language)&&entity.warScripts)entity.warScripts=entity.warScripts.filter(c=>c.scriptId!==saved.id);entity.scripts=[...new Set([...(entity.scripts||[]),saved.id])];if(['javascript','typescript'].includes(saved.language)){entity.webScripts??=[];let component=entity.webScripts.find(c=>c.scriptId===saved.id);if(!component){component={scriptId:saved.id,enabled:true,values:{}};entity.webScripts.push(component)}Object.assign(component,{name:saved.name,source:saved.source,language:saved.language,compiledSource:saved.compiledSource,compiledFrom:saved.compiledFrom});delete component.runtime;}if(['warscript','gdscript'].includes(saved.language)){entity.warScripts??=[];let component=entity.warScripts.find(c=>c.scriptId===saved.id);if(!component){if(entity.warScripts.length>=8)throw Error('8 WarScripts maximum par objet.');component={scriptId:saved.id,enabled:true,values:{},unityAxes:true};entity.warScripts.push(component)}Object.assign(component,{name:saved.name,source:saved.source});delete component.runtime;}if(saved.language==='csharp')entity.csharpScript={...entity.csharpScript,name:saved.name.replace(/\.cs$/i,''),source:saved.source,scriptId:saved.id}}
+// Unity's axes (centre, y up in 2D) only for a script written as a MonoBehaviour class: a script in the
+// historical form keeps the historical axes wherever it is attached.
+const unityStyle=source=>/\bclass\s+[A-Za-z_]\w*\s*:\s*MonoBehaviour\b/.test(String(source||''));
+function attachScript(entity,saved){if(!entity)return;canAttachScript(entity,saved);if(!['javascript','typescript'].includes(saved.language)&&entity.webScripts)entity.webScripts=entity.webScripts.filter(c=>c.scriptId!==saved.id);if(saved.language!=='csharp'&&entity.csharpScript?.scriptId===saved.id)delete entity.csharpScript;if(!['warscript','gdscript'].includes(saved.language)&&entity.warScripts)entity.warScripts=entity.warScripts.filter(c=>c.scriptId!==saved.id);entity.scripts=[...new Set([...(entity.scripts||[]),saved.id])];if(['javascript','typescript'].includes(saved.language)){entity.webScripts??=[];let component=entity.webScripts.find(c=>c.scriptId===saved.id);if(!component){component={scriptId:saved.id,enabled:true,values:{}};entity.webScripts.push(component)}Object.assign(component,{name:saved.name,source:saved.source,language:saved.language,compiledSource:saved.compiledSource,compiledFrom:saved.compiledFrom});delete component.runtime;}if(['warscript','gdscript'].includes(saved.language)){entity.warScripts??=[];let component=entity.warScripts.find(c=>c.scriptId===saved.id);if(!component){if(entity.warScripts.length>=8)throw Error('8 WarScripts maximum par objet.');component={scriptId:saved.id,enabled:true,values:{},...(unityStyle(saved.source)?{unityAxes:true}:{})};entity.warScripts.push(component)}Object.assign(component,{name:saved.name,source:saved.source});delete component.runtime;}if(saved.language==='csharp')entity.csharpScript={...entity.csharpScript,name:saved.name.replace(/\.cs$/i,''),source:saved.source,scriptId:saved.id}}
 export function applyScriptSave(project,payload,entity=null){
  const incoming=validateScript({...payload.script,revision:payload.baseRevision});
  canAttachScript(entity,incoming);project.scripts??=[];const existing=project.scripts.find(s=>s.id===incoming.id);
@@ -65,6 +68,8 @@ export const templates={warscript:warScriptTemplate,
 
 export function templateFor(name){
  const language=languageFor(name);let source=templates[language]||'';
+ // A .wls is a MonoBehaviour named after its file, as in Unity (Rotation.wls → class Rotation).
+ if(language==='warscript')return warScriptTemplateFor(String(name).split('/').pop());
  if(language==='csharp'){
   const parts=name.replace(/\.cs$/i,'').split('.');
   if(parts.some(part=>!/^[A-Za-z_][A-Za-z0-9_]*$/.test(part)))throw Error('Utilise un nom de classe C# valide, par exemple Player.cs.');

@@ -117,8 +117,10 @@ test('Editor catalog: Directional Light and uGUI controls use existing serialize
   workspace.mode='3d';state.entities=[];state.selected=[];state.nextId=1;state.playing=false;
   const labels=sceneCreateItems.flatMap(g=>g.items.map(i=>i[0]));
   for(const kind of ['directional-light',...uiControlCreateKinds])assert.ok(labels.includes(kind),kind);
-  assert.equal(createSceneItem('ui-toggle'),false,'a control needs a Canvas, like Panel / Text / Button');
-  assert.equal(state.entities.length,0);assert.equal(state.nextId,1,'no ID consumed by a refused creation');
+  // Unity: a control without a Canvas creates the Canvas and an EventSystem, then the control under the Canvas.
+  assert.ok(createSceneItem('ui-toggle'));
+  assert.deepEqual(state.entities.map(e=>e.name),['Canvas','EventSystem','Toggle']);assert.equal(state.entities[2].parentId,state.entities[0].id);
+  state.entities=[];state.selected=[];state.nextId=1;
   assert.ok(createSceneItem('directional-light'));
   const light=state.entities.at(-1);
   assert.equal(light.lightType,'directional');assert.equal(light.lightDirectionMode,'transform');assert.equal(light.name,'Directional Light');

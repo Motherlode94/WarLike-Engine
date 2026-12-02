@@ -146,6 +146,12 @@ function bindColumnSplitter(splitterId,side){
 }
 let frontZ=1000;
 function bringToFront(panel){
+ // Keep floating windows within a bounded layer below contextual overlays.
+ if(frontZ>=1900){
+  const panels=[...document.querySelectorAll('.dock-panel.floating-panel')].filter(el=>el!==panel).sort((a,b)=>Number(a.style.zIndex||0)-Number(b.style.zIndex||0));
+  frontZ=1000;
+  for(const el of panels)el.style.setProperty('z-index',String(++frontZ),'important');
+ }
  panel.style.setProperty('z-index',String(++frontZ),'important');
 }
 function bindFloating(kind){

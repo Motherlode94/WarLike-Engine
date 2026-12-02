@@ -31,7 +31,7 @@ const unityCategories=Object.freeze({
  UI:['uiToggle','toggleGroup','uiScrollbar','uiSlider','uiDropdown','uiInputField','uiScrollRect','uiMask','rectMask2d','uiShadow','uiOutline'],
  Mesh:['textMesh'],
  Tilemap:['tilemap2d'],
- Navigation:['navMeshObstacle','navMeshSurface','navMeshLink'],
+ Navigation:['navMeshAgent','navMeshObstacle','navMeshSurface','navMeshLink'],
  'Physics 2D':['boxCollider2d','circleCollider2d','capsuleCollider2d','compositeCollider2d','customCollider2d','tilemapCollider2d','rigidbody2d','constantForce2d','edgeCollider2d','polygonCollider2d','collider2d','joint2d','effector2d','platformEffector2d','surfaceEffector2d','pointEffector2d','buoyancyEffector2d','areaEffector2d','distanceJoint2d','springJoint2d','fixedJoint2d','hingeJoint2d','sliderJoint2d','targetJoint2d','frictionJoint2d','relativeJoint2d','wheelJoint2d'],
  Physics:['boxCollider','sphereCollider','capsuleCollider','meshCollider','wheelCollider','terrainCollider','characterController','rigidbody3d','articulationBody','constantForce','hingeJoint3d','fixedJoint3d','springJoint3d','characterJoint3d','configurableJoint3d','cloth','collider3d','joint3d','data-Rigidbody'],
  Rendering:['light','sceneCamera3d','camera2d','pixelPerfectCamera2d','environmentProbe3d','spriteRenderer2d','sortingGroup','spriteMask','lodGroup','billboard','meshShadows','volume','sky','weather'],

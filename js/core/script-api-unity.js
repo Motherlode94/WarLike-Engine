@@ -1,5 +1,6 @@
 import {snapshotPose2d,propagatePose2d} from './local-transform-editor.js';
 import {spritePivotUnit2d} from './sprite-pivot-2d.js';
+import {agentState,setAgentDestination,remainingDistance,warpAgent,resetAgentPath,defaultNavMeshAgent} from './nav-mesh-agent.js';
 // @ts-check
 import {uiLayoutTree} from './ui-canvas-layout.js';
 import {applyToggleChange} from './ui-layout-components.js';
@@ -24,7 +25,7 @@ import {applyToggleChange} from './ui-layout-components.js';
 
 // ---- Type information for the compiler ----------------------------------------------------------
 export const UNITY_VALUE_TYPES=Object.freeze(['Vector2','Vector3','Quaternion','Color']);
-export const UNITY_COMPONENT_TYPES=Object.freeze(['Transform','Rigidbody','Rigidbody2D','CharacterController','Collider','BoxCollider','SphereCollider','CapsuleCollider','MeshCollider','Collider2D','BoxCollider2D','CircleCollider2D','CapsuleCollider2D','PolygonCollider2D','EdgeCollider2D','Animator','AudioSource','Light','Camera','SpriteRenderer','ParticleSystem','MonoBehaviour','Component','Behaviour',
+export const UNITY_COMPONENT_TYPES=Object.freeze(['Transform','Rigidbody','Rigidbody2D','CharacterController','Collider','BoxCollider','SphereCollider','CapsuleCollider','MeshCollider','Collider2D','BoxCollider2D','CircleCollider2D','CapsuleCollider2D','PolygonCollider2D','EdgeCollider2D','Animator','AudioSource','Light','Camera','SpriteRenderer','ParticleSystem','NavMeshAgent','MonoBehaviour','Component','Behaviour',
  // Unity UI (UnityEngine.UI, TextMeshPro)
  'RectTransform','Canvas','CanvasGroup','Text','TMP_Text','TextMeshProUGUI','Image','RawImage','Button','Toggle','Slider','Scrollbar','Dropdown','TMP_Dropdown','InputField','TMP_InputField','ScrollRect']);
 export const UNITY_OBJECT_TYPES=Object.freeze(['GameObject',...UNITY_COMPONENT_TYPES,'Collision','Collision2D','ContactPoint','ContactPoint2D','RaycastHit','RaycastHit2D','Scene','Coroutine','IEnumerator','WaitForSeconds','WaitForSecondsRealtime','WaitForFixedUpdate','WaitForEndOfFrame','WaitUntil','WaitWhile','Object','Bounds','Ray','UnityEvent','Rect']);
@@ -63,7 +64,8 @@ export const UNITY_MEMBERS=Object.freeze({
  Rigidbody2D:{...common,velocity:V2,linearVelocity:V2,angularVelocity:F,mass:F,gravityScale:F,isKinematic:B,bodyType:'RigidbodyType2D',freezeRotation:B,drag:F,linearDamping:F,angularDrag:F,angularDamping:F,position:V2,rotation:F},
  CharacterController:{...common,isGrounded:B,velocity:V3,collisionFlags:I,height:F,radius:F,slopeLimit:F,stepOffset:F,skinWidth:F,center:V3},
  Collider:{...common,isTrigger:B,attachedRigidbody:'Rigidbody'},Collider2D:{...common,isTrigger:B,attachedRigidbody:'Rigidbody2D'},
- Animator:{...common,speed:F},AudioSource:{...common,volume:F,isPlaying:B,mute:B,loop:B,spatialBlend:F},
+ Animator:{...common,speed:F},AudioSource:{...common,volume:F,pitch:F,isPlaying:B,mute:B,loop:B,spatialBlend:F},
+ NavMeshAgent:{...common,destination:V3,speed:F,angularSpeed:F,acceleration:F,stoppingDistance:F,remainingDistance:F,isStopped:B,hasPath:B,pathPending:B,velocity:V3,desiredVelocity:V3,updateRotation:B,updatePosition:B,autoBraking:B,radius:F,height:F,isOnNavMesh:B,nextPosition:V3,baseOffset:F},
  Light:{...common,intensity:F,range:F,color:'Color',spotAngle:F},Camera:{...common,orthographicSize:F,fieldOfView:F,orthographic:B},
  SpriteRenderer:{...common,flipX:B,flipY:B,color:'Color',sortingOrder:I},ParticleSystem:{...common,isPlaying:B,isStopped:B},
  Collision:{gameObject:GO,transform:T,collider:'Collider',rigidbody:'Rigidbody',relativeVelocity:V3,contactCount:I,impulse:V3},
@@ -86,7 +88,7 @@ export const UNITY_MEMBERS=Object.freeze({
  ScrollRect:{...common,horizontal:B,vertical:B},
  Rect:{x:F,y:F,width:F,height:F,xMin:F,yMin:F,xMax:F,yMax:F,center:V2,size:V2},UnityEvent:{}
 });
-const comp={GetComponent:'*',TryGetComponent:B,GetComponentInChildren:'*',GetComponentInParent:'*',CompareTag:B,SendMessage:'void'};
+const comp={GetComponent:'*',TryGetComponent:B,GetComponentInChildren:'*',GetComponentInParent:'*',GetComponents:'*',GetComponentsInChildren:'*',GetComponentsInParent:'*',CompareTag:B,SendMessage:'void'};
 export const UNITY_METHODS=Object.freeze({
  Vector3:{Normalize:'void',Set:'void',ToString:S,Equals:B},Vector2:{Normalize:'void',Set:'void',ToString:S,Equals:B},Quaternion:{ToString:S},Color:{ToString:S},
  GameObject:{SetActive:'void',CompareTag:B,GetComponent:'*',TryGetComponent:B,AddComponent:'*',GetComponentInChildren:'*',GetComponentInParent:'*',SendMessage:'void',BroadcastMessage:'void'},
@@ -96,7 +98,8 @@ export const UNITY_METHODS=Object.freeze({
  CharacterController:{...comp,Move:'CollisionFlags',SimpleMove:B},
  Collider:{...comp,ClosestPoint:V3},Collider2D:{...comp,IsTouching:B,ClosestPoint:V2},
  Animator:{...comp,SetFloat:'void',SetBool:'void',SetInteger:'void',SetTrigger:'void',ResetTrigger:'void',GetFloat:F,GetBool:B,GetInteger:I,Play:'void',CrossFade:'void'},
- AudioSource:{...comp,Play:'void',Stop:'void',Pause:'void',UnPause:'void'},
+ AudioSource:{...comp,Play:'void',Stop:'void',Pause:'void',UnPause:'void',PlayOneShot:'void'},
+ NavMeshAgent:{...comp,SetDestination:B,ResetPath:'void',Warp:B,Move:'void',Stop:'void',Resume:'void'},
  Light:{...comp},Camera:{...comp,ScreenToWorldPoint:V3,WorldToScreenPoint:V3},SpriteRenderer:{...comp},ParticleSystem:{...comp,Play:'void',Stop:'void',Emit:'void',Clear:'void'},
  Collision:{GetContact:'ContactPoint'},Collision2D:{GetContact:'ContactPoint2D'},Scene:{},
  RectTransform:{...comp,GetChild:T,Find:T,SetParent:'void',SetAsFirstSibling:'void',SetAsLastSibling:'void',SetSizeWithCurrentAnchors:'void'},
@@ -107,16 +110,17 @@ export const UNITY_METHODS=Object.freeze({
  UnityEvent:{AddListener:'void',RemoveListener:'void',RemoveAllListeners:'void',Invoke:'void'},Rect:{Contains:B}
 });
 export const UNITY_STATICS=Object.freeze({
- Vector3:{props:{zero:V3,one:V3,up:V3,down:V3,left:V3,right:V3,forward:V3,back:V3},methods:{Distance:F,Lerp:V3,LerpUnclamped:V3,MoveTowards:V3,Dot:F,Cross:V3,Normalize:V3,Angle:F,SignedAngle:F,ClampMagnitude:V3,Scale:V3,Project:V3,ProjectOnPlane:V3,Reflect:V3,Min:V3,Max:V3,Magnitude:F,SqrMagnitude:F,Slerp:V3,RotateTowards:V3}},
- Vector2:{props:{zero:V2,one:V2,up:V2,down:V2,left:V2,right:V2},methods:{Distance:F,Lerp:V2,LerpUnclamped:V2,MoveTowards:V2,Dot:F,Angle:F,SignedAngle:F,ClampMagnitude:V2,Scale:V2,Reflect:V2,Perpendicular:V2,Min:V2,Max:V2}},
+ Vector3:{props:{zero:V3,one:V3,up:V3,down:V3,left:V3,right:V3,forward:V3,back:V3},methods:{Distance:F,Lerp:V3,LerpUnclamped:V3,MoveTowards:V3,Dot:F,Cross:V3,Normalize:V3,Angle:F,SignedAngle:F,ClampMagnitude:V3,Scale:V3,Project:V3,ProjectOnPlane:V3,Reflect:V3,Min:V3,Max:V3,Magnitude:F,SqrMagnitude:F,Slerp:V3,RotateTowards:V3,SmoothDamp:V3}},
+ Vector2:{props:{zero:V2,one:V2,up:V2,down:V2,left:V2,right:V2},methods:{Distance:F,Lerp:V2,LerpUnclamped:V2,MoveTowards:V2,Dot:F,Angle:F,SignedAngle:F,ClampMagnitude:V2,Scale:V2,Reflect:V2,Perpendicular:V2,Min:V2,Max:V2,SmoothDamp:V2}},
  Quaternion:{props:{identity:Q},methods:{Euler:Q,AngleAxis:Q,LookRotation:Q,Slerp:Q,Lerp:Q,RotateTowards:Q,Angle:F,Inverse:Q,FromToRotation:Q,Dot:F}},
  Color:{props:{white:'Color',black:'Color',red:'Color',green:'Color',blue:'Color',yellow:'Color',cyan:'Color',magenta:'Color',gray:'Color',grey:'Color',clear:'Color'},methods:{Lerp:'Color'}},
- Mathf:{props:{PI:F,Infinity:F,NegativeInfinity:F,Epsilon:F,Deg2Rad:F,Rad2Deg:F},methods:{Sin:F,Cos:F,Tan:F,Asin:F,Acos:F,Atan:F,Atan2:F,Sqrt:F,Pow:F,Exp:F,Log:F,Log10:F,Abs:F,Min:F,Max:F,Clamp:F,Clamp01:F,Lerp:F,LerpUnclamped:F,InverseLerp:F,MoveTowards:F,MoveTowardsAngle:F,LerpAngle:F,DeltaAngle:F,Round:F,Floor:F,Ceil:F,RoundToInt:I,FloorToInt:I,CeilToInt:I,Sign:F,Repeat:F,PingPong:F,Approximately:B,SmoothStep:F,PerlinNoise:F}},
+ Mathf:{props:{PI:F,Infinity:F,NegativeInfinity:F,Epsilon:F,Deg2Rad:F,Rad2Deg:F},methods:{Sin:F,Cos:F,Tan:F,Asin:F,Acos:F,Atan:F,Atan2:F,Sqrt:F,Pow:F,Exp:F,Log:F,Log10:F,Abs:F,Min:F,Max:F,Clamp:F,Clamp01:F,Lerp:F,LerpUnclamped:F,InverseLerp:F,MoveTowards:F,MoveTowardsAngle:F,LerpAngle:F,DeltaAngle:F,Round:F,Floor:F,Ceil:F,RoundToInt:I,FloorToInt:I,CeilToInt:I,Sign:F,Repeat:F,PingPong:F,SmoothDamp:F,SmoothDampAngle:F,Approximately:B,SmoothStep:F,PerlinNoise:F}},
  Random:{props:{value:F,insideUnitCircle:V2,insideUnitSphere:V3,onUnitSphere:V3,rotation:Q},methods:{Range:'*',InitState:'void'}},
- Time:{props:{deltaTime:F,fixedDeltaTime:F,time:F,timeSinceLevelLoad:F,unscaledDeltaTime:F,unscaledTime:F,timeScale:F,frameCount:I},methods:{}},
- Input:{props:{mousePosition:V3,anyKey:B,anyKeyDown:B},methods:{GetKey:B,GetKeyDown:B,GetKeyUp:B,GetAxis:F,GetAxisRaw:F,GetButton:B,GetButtonDown:B,GetButtonUp:B,GetMouseButton:B,GetMouseButtonDown:B,GetMouseButtonUp:B}},
- Physics:{props:{gravity:V3},methods:{Raycast:B,OverlapSphere:'Collider[]',Linecast:B,CheckSphere:B}},
- Physics2D:{props:{gravity:V2},methods:{Raycast:'RaycastHit2D',OverlapCircle:'Collider2D',OverlapCircleAll:'Collider2D[]',OverlapPoint:'Collider2D',OverlapBox:'Collider2D',Linecast:'RaycastHit2D'}},
+ Time:{props:{deltaTime:F,fixedDeltaTime:F,time:F,timeSinceLevelLoad:F,unscaledDeltaTime:F,unscaledTime:F,timeScale:F,frameCount:I,realtimeSinceStartup:F,fixedTime:F,fixedUnscaledTime:F},methods:{}},
+ Input:{props:{mousePosition:V3,mouseScrollDelta:V2,anyKey:B,anyKeyDown:B},methods:{GetKey:B,GetKeyDown:B,GetKeyUp:B,GetAxis:F,GetAxisRaw:F,GetButton:B,GetButtonDown:B,GetButtonUp:B,GetMouseButton:B,GetMouseButtonDown:B,GetMouseButtonUp:B}},
+ Physics:{props:{gravity:V3},methods:{Raycast:B,RaycastAll:'RaycastHit[]',SphereCast:B,OverlapSphere:'Collider[]',OverlapBox:'Collider[]',Linecast:B,CheckSphere:B,CheckBox:B}},
+ Physics2D:{props:{gravity:V2},methods:{Raycast:'RaycastHit2D',OverlapCircle:'Collider2D',OverlapCircleAll:'Collider2D[]',OverlapPoint:'Collider2D',OverlapBox:'Collider2D',OverlapBoxAll:'Collider2D[]',Linecast:'RaycastHit2D',RaycastAll:'RaycastHit2D[]',CircleCast:'RaycastHit2D'}},
+ LayerMask:{props:{},methods:{GetMask:I,NameToLayer:I,LayerToName:S}},
  Debug:{props:{},methods:{Log:'void',LogWarning:'void',LogError:'void',DrawLine:'void',DrawRay:'void',Break:'void'}},
  GameObject:{props:{},methods:{Find:GO,FindWithTag:GO,FindGameObjectWithTag:GO,FindGameObjectsWithTag:'GameObject[]',CreatePrimitive:GO}},
  SceneManager:{props:{sceneCount:I},methods:{LoadScene:'void',GetActiveScene:'Scene'}},
@@ -129,7 +133,7 @@ export const UNITY_STATICS=Object.freeze({
 /** Static properties a script may assign. */
 export const UNITY_STATIC_WRITES=Object.freeze(new Set(['Time.timeScale','Physics.gravity','Physics2D.gravity','Application.targetFrameRate','Random.state']));
 /** Functions MonoBehaviour gives a script without a receiver. */
-export const UNITY_SELF_CALLS=Object.freeze({GetComponent:'*',TryGetComponent:B,GetComponentInChildren:'*',GetComponentInParent:'*',AddComponent:'*',CompareTag:B,SendMessage:'void',BroadcastMessage:'void',
+export const UNITY_SELF_CALLS=Object.freeze({GetComponent:'*',TryGetComponent:B,GetComponentInChildren:'*',GetComponentInParent:'*',GetComponents:'*',GetComponentsInChildren:'*',GetComponentsInParent:'*',AddComponent:'*',CompareTag:B,SendMessage:'void',BroadcastMessage:'void',
  Instantiate:'*',Destroy:'void',DestroyImmediate:'void',DontDestroyOnLoad:'void',FindObjectOfType:'*',FindObjectsOfType:'*',print:'void'});
 /** Names a script reads on itself (MonoBehaviour members). */
 export const UNITY_SELF_READS=Object.freeze({gameObject:GO,transform:T,name:S,tag:S});
@@ -243,7 +247,7 @@ const componentKeys=/** @type {Record<string,(o:any,three:boolean)=>string|null|
  Collider:o=>COLLIDERS_3D.find(k=>o[k])||false,BoxCollider:o=>o.boxCollider?'boxCollider':false,SphereCollider:o=>o.sphereCollider?'sphereCollider':false,CapsuleCollider:o=>o.capsuleCollider?'capsuleCollider':false,MeshCollider:o=>o.meshCollider?'meshCollider':false,
  Collider2D:o=>COLLIDERS_2D.find(k=>o[k])||false,BoxCollider2D:o=>o.boxCollider2d?'boxCollider2d':o.collider2d&&(o.collider2d.shape||'box')==='box'?'collider2d':false,CircleCollider2D:o=>o.circleCollider2d?'circleCollider2d':o.collider2d?.shape==='circle'?'collider2d':false,
  CapsuleCollider2D:o=>o.capsuleCollider2d?'capsuleCollider2d':o.collider2d?.shape==='capsule'?'collider2d':false,PolygonCollider2D:o=>o.polygonCollider2d?'polygonCollider2d':false,EdgeCollider2D:o=>o.edgeCollider2d?'edgeCollider2d':false,
- Animator:o=>o.animatorGraph?'animatorGraph':false,AudioSource:o=>Object.hasOwn(o,'audioEnabled')?'audioEnabled':false,Light:o=>o.lightType&&o.lightType!=='none'?'lightType':false,
+ Animator:o=>o.animatorGraph?'animatorGraph':false,NavMeshAgent:o=>o.navMeshAgent?'navMeshAgent':false,AudioSource:o=>Object.hasOwn(o,'audioEnabled')?'audioEnabled':false,Light:o=>o.lightType&&o.lightType!=='none'?'lightType':false,
  Camera:(o,three)=>three?(o.sceneCamera3d?'sceneCamera3d':false):(o.camera2d?'camera2d':false),SpriteRenderer:(o,three)=>!three?'spriteRenderer2d':false,ParticleSystem:o=>o.particleSystem?'particleSystem':false,
  // Unity UI: a Button carries its own label here (Unity puts a Text child under it).
  RectTransform:o=>o.uiRect?'uiRect':false,Canvas:o=>o.uiCanvas?'uiCanvas':false,CanvasGroup:o=>o.canvasGroup?'canvasGroup':false,
@@ -286,6 +290,10 @@ export function createUnityApi(env){
   if(unity()){const u=spritePivotUnit2d(o);return v3((n(o.x)+n(o.w,32)*u.x)/64,-(n(o.y)+n(o.h,32)*u.y)/64,0)}
   return v3(n(o.x)/64,n(o.y)/64,0);
  };
+ // Nav Mesh Agent points: Unity positions ↔ the agent's ground point in scene pixels (nav-mesh-agent.js).
+ const agentMode=()=>three()?'3d':'2d';
+ const toAgentPx=(/** @type {any} */o,/** @type {Vec} */p)=>{if(three())return unity()?{x:p.x*64,y:n(p.z)*64}:{x:p.x*64+n(o.w,32)/2,y:n(p.z)*64+n(o.depth3d??o.h,32)/2};if(unity())return {x:p.x*64,y:-p.y*64};const u=spritePivotUnit2d(o);return {x:p.x*64+n(o.w,32)*u.x,y:p.y*64+n(o.h,32)*u.y}};
+ const fromAgentPx=(/** @type {any} */o,/** @type {{x:number,y:number}} */q)=>{if(three())return unity()?v3(q.x/64,worldOf(o).y,q.y/64):v3((q.x-n(o.w,32)/2)/64,worldOf(o).y,(q.y-n(o.depth3d??o.h,32)/2)/64);if(unity())return v3(q.x/64,-q.y/64,0);const u=spritePivotUnit2d(o);return v3((q.x-n(o.w,32)*u.x)/64,(q.y-n(o.h,32)*u.y)/64,0)};
  const descendants=(/** @type {any} */root)=>{const out=/** @type {any[]} */([]),stack=[root.id];while(stack.length){const id=stack.pop();for(const o of entities())if(o.parentId===id&&!out.includes(o)){out.push(o);stack.push(o.id)}}return out};
  const setWorld=(/** @type {any} */o,/** @type {Vec} */p)=>{
   const before=worldOf(o);
@@ -315,6 +323,8 @@ export function createUnityApi(env){
   if(componentKeys[type]){const k=componentKeys[type](o,three());return k===false?null:{$native:type,id:o.id,name:String(o.name||''),...(k?{key:k}:{})}}
   const script=env.scripts?.find?.(o.id,type);return script?{$native:'Script',id:o.id,script:type,name:String(o.name||'')}:null;
  };
+ // Every component of a type on one object (several scripts of the same class count separately).
+ const allComponents=(/** @type {any} */o,/** @type {string} */type)=>{if(!componentKeys[type]&&env.scripts?.findAll){return env.scripts.findAll(o.id,type).map((/** @type {any} */s)=>({$native:'Script',id:o.id,script:type,name:String(o.name||''),...(s?.index!==undefined?{index:s.index}:{})}))}const c=component(o,type);return c?[c]:[]};
  const getComponent=(/** @type {any} */o,/** @type {string} */type)=>{if(!type)throw Error('GetComponent<T>() : précise le type entre < >.');return component(o,type)};
  const ownerOf=(/** @type {any} */target)=>{if(target===null||target===undefined)throw Error('NullReferenceException : la référence est null.');if(!isNative(target))throw Error('Objet Unity attendu.');return live(target)};
  // ---- Physics queries
@@ -324,11 +334,11 @@ export function createUnityApi(env){
  const solid2d=(/** @type {any} */o)=>o.enabled!==false&&!o._sequenceDestroyed&&o.collision2d!==false&&(COLLIDERS_2D.some(k=>o[k]&&o[k].enabled!==false)||o.solid2d===true);
  const isTrigger=(/** @type {any} */o)=>[...COLLIDERS_3D,...COLLIDERS_2D].some(k=>o[k]&&o[k].isTrigger===true)&&![...COLLIDERS_3D,...COLLIDERS_2D].some(k=>o[k]&&o[k].enabled!==false&&o[k].isTrigger!==true);
  /** Ray against boxes: nearest hit {o, distance, normal}. @param {Vec} origin @param {Vec} dir @param {number} max @param {boolean} two @param {number} mask */
- function rayBoxes(origin,dir,max,two,mask){
+ function rayBoxes(origin,dir,max,two,mask,{inflate=0,all=null}={}){
   const d=normalize(dir);if(len(d)<1e-9)return null;let best=null;
   for(const o of entities()){
    if(o===self()&&!includeSelf||!(two?solid2d(o):solid3d(o))||isTrigger(o)||!layerAllowed(o,mask))continue;
-   const b=two?box2(o):box3(o);let t0=0,t1=max,axisHit=-1,sign=0;
+   const raw=two?box2(o):box3(o),b=inflate>0?{min:v3(raw.min.x-inflate,raw.min.y-inflate,n(raw.min.z)-(two?0:inflate)),max:v3(raw.max.x+inflate,raw.max.y+inflate,n(raw.max.z)+(two?0:inflate))}:raw;let t0=0,t1=max,axisHit=-1,sign=0;
    for(const [i,k] of /** @type {Array<[number,'x'|'y'|'z']>} */([[0,'x'],[1,'y'],[2,'z']])){
     if(two&&k==='z')continue;
     const o0=n(origin[k]),dk=n(d[k]),lo=n(b.min[k]),hi=n(b.max[k]);
@@ -336,18 +346,26 @@ export function createUnityApi(env){
     let a=(lo-o0)/dk,c=(hi-o0)/dk,s=-Math.sign(dk);if(a>c)[a,c]=[c,a];
     if(a>t0){t0=a;axisHit=i;sign=s}t1=Math.min(t1,c);if(t0>t1)break;
    }
-   if(t0<=t1&&t0<=max&&t0>=0&&(!best||t0<best.distance))best={o,distance:t0,normal:axisHit<0?v3(-d.x,-d.y,-n(d.z)):v3(axisHit===0?sign:0,axisHit===1?sign:0,axisHit===2?sign:0)};
+   if(t0<=t1&&t0<=max&&t0>=0){const hit={o,distance:t0,normal:axisHit<0?v3(-d.x,-d.y,-n(d.z)):v3(axisHit===0?sign:0,axisHit===1?sign:0,axisHit===2?sign:0)};if(all)all.push({...hit,point:add(origin,scale(d,t0))});if(!best||t0<best.distance)best=hit}
   }
+  if(all)all.sort((p,q)=>p.distance-q.distance);
   return best&&{...best,point:add(origin,scale(d,best.distance))};
  }
  let includeSelf=false;
- const layerAllowed=(/** @type {any} */o,/** @type {number} */mask)=>{if(mask===undefined||mask===-1||mask>>>0===4294967295)return true;const layer=Number.isInteger(o.layer)?o.layer:0;return ((mask>>>0)&(1<<layer))!==0};
+ // Layers: Unity's built-in ones, then the scene's own layer names (Inspector › Layer) from 8 up, in order of appearance.
+ const BUILTIN_LAYERS=['Default','TransparentFX','Ignore Raycast','','Water','UI'];
+ const layerNames=()=>{const names=BUILTIN_LAYERS.slice();while(names.length<8)names.push('');for(const o of entities()){const v=typeof o.layer==='string'?o.layer.trim():'';if(v&&!names.includes(v)&&names.length<32)names.push(v)}return names};
+ const nameToLayer=(/** @type {string} */name)=>{const i=layerNames().indexOf(String(name));return i<0||!String(name)?-1:i};
+ const layerOf=(/** @type {any} */o)=>Number.isInteger(o.layer)?o.layer:typeof o.layer==='string'&&o.layer.trim()?Math.max(0,nameToLayer(o.layer.trim())):0;
+ const layerAllowed=(/** @type {any} */o,/** @type {number} */mask)=>{if(mask===undefined||mask===-1||mask>>>0===4294967295)return true;return ((mask>>>0)&(1<<layerOf(o)))!==0};
  /** @param {Vec} origin @param {Vec} dir @param {number} max @param {boolean} two @param {number} mask */
  function raycast(origin,dir,max,two,mask){
   // The ray starts inside the caster: like Unity's default, the caster's own collider is skipped.
   const hit=rayBoxes(origin,dir,max,two,mask);return hit;
  }
- const overlap=(/** @type {Vec} */c,/** @type {number} */r,/** @type {boolean} */two,/** @type {number} */mask)=>entities().filter(o=>(two?solid2d(o)||[...COLLIDERS_2D].some(k=>o[k]):solid3d(o)||COLLIDERS_3D.some(k=>o[k]))&&layerAllowed(o,mask)&&(()=>{const b=two?box2(o):box3(o),q=v3(clamp(c.x,b.min.x,b.max.x),clamp(c.y,b.min.y,b.max.y),two?0:clamp(n(c.z),b.min.z,b.max.z));return len(sub(q,two?v3(c.x,c.y,0):c))<=r})());
+ // Overlap queries (Unity: triggers included): an active object with an enabled collider, not destroyed.
+ const queryable=(/** @type {any} */o,/** @type {boolean} */two)=>!!o&&o.enabled!==false&&!o._sequenceDestroyed&&activeInHierarchy(o)&&(two?solid2d(o)||COLLIDERS_2D.some(k=>o[k]&&typeof o[k]==='object'&&o[k].enabled!==false):solid3d(o)||COLLIDERS_3D.some(k=>o[k]&&typeof o[k]==='object'&&o[k].enabled!==false));
+ const overlap=(/** @type {Vec} */c,/** @type {number} */r,/** @type {boolean} */two,/** @type {number} */mask)=>entities().filter(o=>queryable(o,two)&&layerAllowed(o,mask)&&(()=>{const b=two?box2(o):box3(o),q=v3(clamp(c.x,b.min.x,b.max.x),clamp(c.y,b.min.y,b.max.y),two?0:clamp(n(c.z),b.min.z,b.max.z));return len(sub(q,two?v3(c.x,c.y,0):c))<=r})());
  // ---- Input
  const keyNames=(/** @type {any} */k)=>{
   if(isEnum(k)){const v=String(k.value);
@@ -525,7 +543,13 @@ export function createUnityApi(env){
    if(['height','radius','slopeLimit','stepOffset','skinWidth'].includes(name))return n(c[name]);if(name==='center')return v3(n(c.centerX),n(c.centerY),n(c.centerZ))}
   if(t.includes('Collider')){const key=r.key||componentKeys[t]?.(o,three());if(name==='isTrigger')return !!(key&&o[key]?.isTrigger);if(name==='attachedRigidbody')return component(o,t.endsWith('2D')?'Rigidbody2D':'Rigidbody')}
   if(t==='Animator'&&name==='speed')return n(o.animatorGraph?.speed,1);
-  if(t==='AudioSource'){if(name==='volume')return n(o.audioGain,1);if(name==='isPlaying')return o.audioEnabled===true;if(name==='mute')return o.audioMuted===true;if(name==='loop')return o.audioLoop!==false;if(name==='spatialBlend')return o.audioSpatial===false?0:1}
+  if(t==='AudioSource'){if(name==='volume')return n(o.audioGain,1);if(name==='pitch')return n(o.audioPitch,1);if(name==='isPlaying')return o.audioEnabled===true;if(name==='mute')return o.audioMuted===true;if(name==='loop')return o.audioLoop!==false;if(name==='spatialBlend')return o.audioSpatial===false?0:1}
+  if(t==='NavMeshAgent'){const c=o.navMeshAgent,st=agentState(o);
+   if(name==='destination')return st.destination?fromAgentPx(o,st.destination):worldOf(o);if(name==='remainingDistance')return remainingDistance(o,agentMode());
+   if(name==='isStopped')return st.stopped;if(name==='hasPath')return st.path.length>0;if(name==='pathPending')return false;if(name==='isOnNavMesh')return true;if(name==='nextPosition')return worldOf(o);
+   if(name==='velocity'||name==='desiredVelocity')return three()?v3(st.vx/64,0,st.vy/64):v3(st.vx/64,(unity()?-1:1)*st.vy/64,0);
+   if(['speed','angularSpeed','acceleration','stoppingDistance','radius','height','baseOffset'].includes(name))return n(c[name],/** @type {any} */(defaultNavMeshAgent())[name]);
+   if(name==='autoBraking'||name==='updateRotation')return c[name]!==false;if(name==='updatePosition')return true}
   if(t==='Light'){if(name==='intensity')return n(o.lightIntensity,1);if(name==='range')return n(o.lightRange,10);if(name==='color')return hexColor(o.lightColor);if(name==='spotAngle')return n(o.lightAngle,45)}
   if(t==='Camera'){const c=three()?o.sceneCamera3d:o.camera2d;if(name==='orthographicSize')return n(c?.orthographicSize,5);if(name==='fieldOfView')return n(c?.fieldOfView,60);if(name==='orthographic')return !three()||c?.projection==='orthographic'}
   if(t==='SpriteRenderer'){if(name==='flipX'||name==='flipY')return o[name]===true;if(name==='color')return {...hexColor(o.color),a:n(o.spriteRenderer2d?.opacity,1)};if(name==='sortingOrder')return n(o.spriteRenderer2d?.sortingOrder)}
@@ -570,7 +594,11 @@ export function createUnityApi(env){
   if(t==='CharacterController'){const c=o.characterController;if(!c)throw Error('CharacterController absent.');if(['height','radius','slopeLimit','stepOffset','skinWidth'].includes(name)){c[name]=Math.max(0,num(value));return}if(name==='center'){const v=vec(value);c.centerX=v.x;c.centerY=v.y;c.centerZ=n(v.z);return}}
   if(t.includes('Collider')&&name==='isTrigger'){const key=r.key||componentKeys[t]?.(o,three());if(!key||!o[key])throw Error(t+' absent.');o[key].isTrigger=value===true;return}
   if(t==='Animator'&&name==='speed'){o.animatorGraph.speed=clamp(num(value),0,10);return}
-  if(t==='AudioSource'){if(name==='volume'){o.audioGain=clamp(num(value),0,1);return}if(name==='mute'){o.audioMuted=value===true;return}if(name==='loop'){o.audioLoop=value===true;return}if(name==='spatialBlend'){o.audioSpatial=num(value)>.5;return}}
+  if(t==='AudioSource'){if(name==='volume'){o.audioGain=clamp(num(value),0,1);return}if(name==='pitch'){o.audioPitch=clamp(num(value),-3,3);return}if(name==='mute'){o.audioMuted=value===true;return}if(name==='loop'){o.audioLoop=value===true;return}if(name==='spatialBlend'){o.audioSpatial=num(value)>.5;return}}
+  if(t==='NavMeshAgent'){const c=o.navMeshAgent;
+   if(name==='destination'){setAgentDestination(entities(),o,toAgentPx(o,vec(value)),agentMode());return}if(name==='isStopped'){agentState(o).stopped=value===true;return}
+   if(['speed','angularSpeed','acceleration','stoppingDistance','radius','height','baseOffset'].includes(name)){c[name]=Math.max(0,num(value));return}
+   if(name==='autoBraking'||name==='updateRotation'){c[name]=value===true;return}if(name==='updatePosition')return}
   if(t==='Light'){if(name==='intensity'){o.lightIntensity=clamp(num(value),0,50);return}if(name==='range'){o.lightRange=clamp(num(value),0,1000);return}if(name==='color'){if(!isColor(value))throw Error('Color attendue.');o.lightColor=toHex(value);return}if(name==='spotAngle'){o.lightAngle=clamp(num(value),1,179);return}}
   if(t==='Camera'){const c=three()?o.sceneCamera3d:o.camera2d;if(!c)throw Error('Camera absente.');if(name==='orthographicSize'){c.orthographicSize=clamp(num(value),.01,100000);if(!three())c.sizeMode='orthographic';return}if(name==='fieldOfView'){c.fieldOfView=clamp(num(value),1,179);return}}
   if(t==='SpriteRenderer'){if(name==='flipX'||name==='flipY'){o[name]=value===true;return}if(name==='color'){if(!isColor(value))throw Error('Color attendue.');o.color=toHex(value);o.spriteRenderer2d??={enabled:true};o.spriteRenderer2d.opacity=clamp(n(value.a,1),0,1);return}if(name==='sortingOrder'){o.spriteRenderer2d??={enabled:true};o.spriteRenderer2d.sortingOrder=Math.trunc(num(value));return}}
@@ -592,6 +620,11 @@ export function createUnityApi(env){
   if(name==='TryGetComponent'){const c=getComponent(o,/** @type {string} */(generic));if(outs?.[0])outs[0].value=c;return !!c}
   if(name==='GetComponentInChildren'){for(const e of [o,...descendants(o)]){const c=component(e,/** @type {string} */(generic));if(c)return c}return null}
   if(name==='GetComponentInParent'){let p=o;while(p){const c=component(p,/** @type {string} */(generic));if(c)return c;p=p.parentId!=null?byId(p.parentId):null}return null}
+  // GetComponents<T>(), GetComponentsInChildren<T>(), GetComponentsInParent<T>(): arrays (scripts: one entry per script).
+  if(name==='GetComponents'||name==='GetComponentsInChildren'||name==='GetComponentsInParent'){
+   const type=/** @type {string} */(generic||(typeof args[0]==='string'?args[0]:''));if(!type)throw Error(name+'<T>() : précise le type entre < >.');
+   const chain=name==='GetComponents'?[o]:name==='GetComponentsInChildren'?[o,...descendants(o)]:(()=>{const up=[];let p=o;while(p&&up.length<64){up.push(p);p=p.parentId!=null?byId(p.parentId):null}return up})();
+   return {$array:type,items:chain.filter(e=>!e._sequenceDestroyed).flatMap(e=>allComponents(e,type))}}
   if(name==='CompareTag')return Array.isArray(o.tags)&&o.tags.includes(String(args[0]))||String(args[0])==='Untagged'&&!(o.tags?.length);
   if(name==='SendMessage'||name==='BroadcastMessage'){for(const e of name==='SendMessage'?[o]:[o,...descendants(o)])env.scripts?.send?.(e.id,String(args[0]),args.slice(1));return null}
   if(t==='Script')return env.scripts.call(o.id,r.script,name,args);
@@ -643,6 +676,12 @@ export function createUnityApi(env){
   }
   if(t.includes('Collider')&&name==='ClosestPoint'){const p=vec(args[0]),b=t.endsWith('2D')?box2(o):box3(o);return same2(args[0],v3(clamp(p.x,b.min.x,b.max.x),clamp(p.y,b.min.y,b.max.y),t.endsWith('2D')?0:clamp(n(p.z),b.min.z,b.max.z)))}
   if(t==='Collider2D'||t.endsWith('Collider2D')){if(name==='IsTouching'){const a=box2(o),b=box2(live(args[0]));return a.min.x<=b.max.x+.01&&a.max.x>=b.min.x-.01&&a.min.y<=b.max.y+.01&&a.max.y>=b.min.y-.01}}
+  if(t==='NavMeshAgent'){
+   if(name==='SetDestination')return setAgentDestination(entities(),o,toAgentPx(o,vec(args[0])),agentMode());
+   if(name==='ResetPath'){resetAgentPath(o);return null}if(name==='Warp')return warpAgent(o,toAgentPx(o,vec(args[0])),agentMode());
+   if(name==='Move'){const d=vec(args[0]);if(three()){o.x=n(o.x)+d.x*64;o.y=n(o.y)+n(d.z)*64}else{o.x=n(o.x)+d.x*64;o.y=n(o.y)+(unity()?-1:1)*d.y*64}return null}
+   if(name==='Stop'||name==='Resume'){agentState(o).stopped=name==='Stop';return null}
+  }
   if(t==='Animator'||t==='AudioSource'||t==='ParticleSystem'){if(!env.scripts?.legacy)throw Error(t+' indisponible ici.');
    const legacyName=(t==='Animator'?'Animator.':t==='AudioSource'?'Audio.':'Particles.')+(t==='AudioSource'&&name==='Pause'?'Stop':t==='AudioSource'&&name==='UnPause'?'Play':name);
    return env.scripts.legacy(o,legacyName,args)}
@@ -666,8 +705,8 @@ export function createUnityApi(env){
    case 'Color':{const c=/** @type {Record<string,any>} */({white:color(1,1,1),black:color(0,0,0),red:color(1,0,0),green:color(0,1,0),blue:color(0,0,1),yellow:color(1,.92,.016),cyan:color(0,1,1),magenta:color(1,0,1),gray:color(.5,.5,.5),grey:color(.5,.5,.5),clear:color(0,0,0,0)})[member];if(c)return c;break}
    case 'Mathf':{const c=/** @type {Record<string,number>} */({PI:Math.PI,Infinity:Number.MAX_VALUE,NegativeInfinity:-Number.MAX_VALUE,Epsilon:1.401298e-45,Deg2Rad:deg,Rad2Deg:1/deg})[member];if(c!==undefined)return c;break}
    case 'Random':{if(member==='value')return Math.random();if(member==='insideUnitCircle'){const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random());return v2(Math.cos(a)*r,Math.sin(a)*r)}if(member==='onUnitSphere'||member==='insideUnitSphere'){const u=Math.random()*2-1,a=Math.random()*Math.PI*2,s=Math.sqrt(1-u*u),r=member==='onUnitSphere'?1:Math.cbrt(Math.random());return v3(s*Math.cos(a)*r,s*Math.sin(a)*r,u*r)}if(member==='rotation')return qnorm({x:Math.random()-.5,y:Math.random()-.5,z:Math.random()-.5,w:Math.random()-.5});break}
-   case 'Time':{const scale=n(env.ctx?.time?.scale,1);if(member==='deltaTime')return env.clock.delta;if(member==='fixedDeltaTime')return fixedDt;if(member==='time'||member==='timeSinceLevelLoad')return env.clock.elapsed;if(member==='unscaledDeltaTime')return scale>0?env.clock.delta/scale:env.clock.delta;if(member==='unscaledTime')return env.clock.elapsed;if(member==='timeScale')return scale;if(member==='frameCount')return n(env.ctx?.time?.frame);break}
-   case 'Input':{if(member==='mousePosition'){const p=pointerState();return v3(n(p.screenX),n(p.screenHeight)-n(p.screenY),0)}if(member==='anyKey')return (env.ctx?.keys?.size||0)>0||pointerState().down===true;if(member==='anyKeyDown')return (env.ctx?.pressedKeys?.size||0)>0;break}
+   case 'Time':{const scale=n(env.ctx?.time?.scale,1);if(member==='deltaTime')return env.clock.delta;if(member==='fixedDeltaTime')return fixedDt;if(member==='time'||member==='timeSinceLevelLoad')return env.clock.elapsed;if(member==='unscaledDeltaTime')return scale>0?env.clock.delta/scale:env.clock.delta;if(member==='unscaledTime')return env.clock.elapsed;if(member==='timeScale')return scale;if(member==='realtimeSinceStartup')return (globalThis.performance?.now?.()??Date.now())/1000;if(member==='fixedTime'||member==='fixedUnscaledTime')return env.clock.elapsed;if(member==='frameCount')return n(env.ctx?.time?.frame);break}
+   case 'Input':{if(member==='mouseScrollDelta')return v2(0,n(pointerState().scroll));if(member==='mousePosition'){const p=pointerState();return v3(n(p.screenX),n(p.screenHeight)-n(p.screenY),0)}if(member==='anyKey')return (env.ctx?.keys?.size||0)>0||pointerState().down===true;if(member==='anyKeyDown')return (env.ctx?.pressedKeys?.size||0)>0;break}
    case 'Physics':if(member==='gravity')return v3(0,-n(env.ctx?.physics?.gravity3d,9.81),0);break;
    case 'Physics2D':if(member==='gravity')return v2(0,(unity()?-1:1)*n(env.ctx?.physics?.gravity2d,980)/64);break;
    case 'Application':{if(member==='isPlaying')return true;if(member==='platform')return 'WebGLPlayer';if(member==='targetFrameRate')return n(env.ctx?.time?.targetFrameRate,-1);if(member==='productName')return String(env.ctx?.project?.title||'');break}
@@ -702,7 +741,7 @@ export function createUnityApi(env){
  function call(name,args,generic,outs){
   const sep=name.indexOf('.'),cls=sep<0?'':name.slice(0,sep),m=sep<0?name:name.slice(sep+1);
   if(!cls){
-   if(['GetComponent','TryGetComponent','GetComponentInChildren','GetComponentInParent','CompareTag','SendMessage','BroadcastMessage','AddComponent'].includes(m))return invoke(ref(m==='AddComponent'?'GameObject':'Transform',self()),m,args,generic,outs);
+   if(['GetComponent','TryGetComponent','GetComponentInChildren','GetComponentInParent','GetComponents','GetComponentsInChildren','GetComponentsInParent','CompareTag','SendMessage','BroadcastMessage','AddComponent'].includes(m))return invoke(ref(m==='AddComponent'?'GameObject':'Transform',self()),m,args,generic,outs);
    if(m==='print')return log(args[0]);
    if(m==='Instantiate')return instantiate(args);
    if(m==='Destroy'||m==='DestroyImmediate')return destroy(args);
@@ -745,10 +784,33 @@ export function createUnityApi(env){
      if(two){const r=hit?{$native:'RaycastHit2D',hit:true,point:v2(hit.point.x,hit.point.y),normal:v2(hit.normal.x,hit.normal.y),distance:hit.distance,fraction:Number.isFinite(max)?hit.distance/max:0,otherId:hit.o.id}:{$native:'RaycastHit2D',hit:false,point:v2(),normal:v2(),distance:0,fraction:0};if(outIndex>=0&&outs?.[outIndex])outs[outIndex].value=r;return r}
      if(outIndex>=0&&outs?.[outIndex])outs[outIndex].value=hit?{$native:'RaycastHit',point:hit.point,normal:hit.normal,distance:hit.distance,otherId:hit.o.id}:{$native:'RaycastHit',point:v3(),normal:v3(),distance:0,otherId:0};
      return !!hit}
+    if(m==='RaycastAll'){const origin=vec(a[0]),dir=vec(a[1]),max=a[2]===undefined?Infinity:num(a[2]),mask=typeof a[3]==='number'?a[3]:-1,all=/** @type {any[]} */([]);
+     rayBoxes(two?v3(origin.x,origin.y,0):origin,two?v3(dir.x,dir.y,0):dir,Math.min(max,1e6),two,mask,{all});
+     return {$array:two?'RaycastHit2D':'RaycastHit',items:all.map(h=>two?{$native:'RaycastHit2D',hit:true,point:v2(h.point.x,h.point.y),normal:v2(h.normal.x,h.normal.y),distance:h.distance,fraction:Number.isFinite(max)?h.distance/max:0,otherId:h.o.id}:{$native:'RaycastHit',point:h.point,normal:h.normal,distance:h.distance,otherId:h.o.id})}}
+    // SphereCast / CircleCast: the ray against the colliders grown by the radius (box approximation).
+    if(m==='SphereCast'||m==='CircleCast'){
+     let origin,radius,dir,outIndex=-1,i;
+     if(isNative(a[0])&&a[0].$native==='Ray'){origin=a[0].origin;dir=a[0].direction;radius=num(a[1]);i=2}else{origin=vec(a[0]);radius=num(a[1]);dir=vec(a[2]);i=3}
+     if(a[i]?.$out){outIndex=i;i++}const max=a[i]===undefined?Infinity:num(a[i]),mask=typeof a[i+1]==='number'?a[i+1]:-1;
+     const hit=rayBoxes(two?v3(origin.x,origin.y,0):origin,two?v3(dir.x,dir.y,0):dir,Math.min(max,1e6),two,mask,{inflate:Math.max(0,radius)});
+     if(two){const r=hit?{$native:'RaycastHit2D',hit:true,point:v2(hit.point.x-hit.normal.x*radius,hit.point.y-hit.normal.y*radius),normal:v2(hit.normal.x,hit.normal.y),distance:hit.distance,fraction:Number.isFinite(max)?hit.distance/max:0,otherId:hit.o.id}:{$native:'RaycastHit2D',hit:false,point:v2(),normal:v2(),distance:0,fraction:0};if(outIndex>=0&&outs?.[outIndex])outs[outIndex].value=r;return r}
+     if(outIndex>=0&&outs?.[outIndex])outs[outIndex].value=hit?{$native:'RaycastHit',point:sub(hit.point,scale(hit.normal,radius)),normal:hit.normal,distance:hit.distance,otherId:hit.o.id}:{$native:'RaycastHit',point:v3(),normal:v3(),distance:0,otherId:0};
+     return !!hit}
+    // Boxes (Physics.OverlapBox / CheckBox, Physics2D.OverlapBoxAll): centre and half extents (3D) or size (2D).
+    if((m==='OverlapBox'&&!two)||m==='CheckBox'||m==='OverlapBoxAll'){
+     const c=vec(a[0]),e=vec(a[1]),half=two?v3(e.x/2,e.y/2,0):e,mask=typeof a[two?3:3]==='number'?a[3]:undefined;
+     const found=entities().filter(o=>queryable(o,two)&&layerAllowed(o,/** @type {number} */(mask))&&(()=>{const b=two?box2(o):box3(o);return b.min.x<=c.x+half.x&&b.max.x>=c.x-half.x&&b.min.y<=c.y+half.y&&b.max.y>=c.y-half.y&&(two||n(b.min.z)<=n(c.z)+n(half.z)&&n(b.max.z)>=n(c.z)-n(half.z))})())
+      .map(o=>component(o,two?'Collider2D':'Collider')||{$native:two?'Collider2D':'Collider',id:o.id,name:String(o.name||'')});
+     if(m==='CheckBox')return found.length>0;return {$array:two?'Collider2D':'Collider',items:found}}
     if(m==='OverlapSphere'||m==='OverlapCircleAll'||m==='OverlapCircle'||m==='CheckSphere'||m==='OverlapPoint'||m==='OverlapBox'){
      const c=vec(a[0]),r=m==='OverlapPoint'?0:m==='OverlapBox'?len(vec(a[1]))/2:num(a[1]),mask=typeof a[m==='OverlapPoint'?1:2]==='number'?a[m==='OverlapPoint'?1:2]:undefined;
      const found=overlap(c,r,two,mask).map(o=>component(o,two?'Collider2D':'Collider')||{$native:two?'Collider2D':'Collider',id:o.id,name:String(o.name||'')});
      if(m==='CheckSphere')return found.length>0;if(m==='OverlapCircle'||m==='OverlapPoint'||m==='OverlapBox')return found[0]||null;return {$array:two?'Collider2D':'Collider',items:found}}
+    break}
+   case 'LayerMask':{
+    if(m==='NameToLayer')return nameToLayer(String(a[0]));
+    if(m==='LayerToName'){const i=Math.trunc(num(a[0]));return layerNames()[i]||''}
+    if(m==='GetMask'){let bits=0;for(const name of a.flatMap(v=>v&&v.$array?v.items:[v])){const i=nameToLayer(String(name));if(i>=0)bits|=1<<i}return bits>>>0}
     break}
    case 'GameObject':{
     if(m==='Find'){const o=entities().find(e=>e.name===String(a[0])&&!e._sequenceDestroyed&&activeInHierarchy(e));return ref('GameObject',o)}
@@ -768,9 +830,20 @@ export function createUnityApi(env){
   }
   throw Error(name+' n’existe pas.');
  }
+ /** Unity's SmoothDamp on one value (critically damped spring). Returns [value, velocity]. */
+ function damp(/** @type {number} */current,/** @type {number} */target,/** @type {number} */velocity,/** @type {number} */smoothTime,/** @type {number} */maxSpeed,/** @type {number} */dt){
+  const st=Math.max(1e-4,smoothTime),omega=2/st,x=omega*dt,exp=1/(1+x+.48*x*x+.235*x*x*x),maxChange=maxSpeed*st;
+  let change=clamp(current-target,-maxChange,maxChange);const goal=current-change,temp=(velocity+omega*change)*dt;
+  let v=(velocity-omega*temp)*exp,out=goal+(change+temp)*exp;
+  if((target-current>0)===(out>target)){out=target;v=dt>0?(out-target)/dt:0}
+  return [out,v];
+ }
+ const refSlot=(/** @type {any} */slot,/** @type {string} */what)=>{if(!slot||!slot.$out)throw Error(what+' : la vitesse se passe avec ref (ref velocity).');return slot};
  function mathf(/** @type {string} */m,/** @type {any[]} */a){
   const x=()=>num(a[0]),y=()=>num(a[1]),t=()=>num(a[2]);
   switch(m){
+   case 'SmoothDamp':case 'SmoothDampAngle':{const slot=refSlot(a[2],'Mathf.'+m),from=x();let to=y();if(m==='SmoothDampAngle'){let d=(to-from)%360;if(d>180)d-=360;if(d<-180)d+=360;to=from+d}
+    const [v,vel]=damp(from,to,n(slot.value),num(a[3]),a[4]===undefined?Infinity:num(a[4]),a[5]===undefined?env.clock.delta:num(a[5]));slot.value=vel;return v}
    case 'Sin':return Math.sin(x());case 'Cos':return Math.cos(x());case 'Tan':return Math.tan(x());case 'Asin':return Math.asin(clamp(x(),-1,1));case 'Acos':return Math.acos(clamp(x(),-1,1));case 'Atan':return Math.atan(x());case 'Atan2':return Math.atan2(x(),y());
    case 'Sqrt':return Math.sqrt(Math.max(0,x()));case 'Pow':return Math.pow(x(),y());case 'Exp':return Math.exp(x());case 'Log':return a.length>1?Math.log(x())/Math.log(y()):Math.log(x());case 'Log10':return Math.log10(x());
    case 'Abs':return Math.abs(x());case 'Min':return Math.min(...a.map(v=>num(v)));case 'Max':return Math.max(...a.map(v=>num(v)));case 'Clamp':return clamp(x(),y(),t());case 'Clamp01':return clamp(x(),0,1);
@@ -793,6 +866,11 @@ export function createUnityApi(env){
  function vectorStatic(/** @type {string} */cls,/** @type {string} */m,/** @type {any[]} */a){
   const two=cls==='Vector2',out=(/** @type {Vec} */r)=>two?v2(r.x,r.y):r,A=()=>vec(a[0]),B=()=>vec(a[1]);
   switch(m){
+   case 'SmoothDamp':{const slot=refSlot(a[2],cls+'.SmoothDamp'),from=A(),to=B(),vel=slot.value&&isVector(slot.value)?vec(slot.value):v3(0,0,0),st=num(a[3]),maxSpeed=a[4]===undefined?Infinity:num(a[4]),dt=a[5]===undefined?env.clock.delta:num(a[5]);
+    // Max Speed limits the length of the change, as Unity's vector version does.
+    let goal=to;const change=sub(from,to),maxChange=maxSpeed*Math.max(1e-4,st);if(len(change)>maxChange)goal=sub(from,scale(normalize(change),maxChange));
+    const r=/** @type {Record<string,number>} */({}),v=/** @type {Record<string,number>} */({});for(const k of two?['x','y']:['x','y','z']){const [value,velocity]=damp(n(/** @type {any} */(from)[k]),n(/** @type {any} */(goal)[k]),n(/** @type {any} */(vel)[k]),st,Infinity,dt);r[k]=value;v[k]=velocity}
+    slot.value=two?v2(v.x,v.y):v3(v.x,v.y,v.z);return two?v2(r.x,r.y):v3(r.x,r.y,r.z)}
    case 'Distance':return len(sub(A(),B()));case 'Dot':return dot(A(),B());case 'Cross':return cross(A(),B());case 'Normalize':return out(normalize(A()));
    case 'Magnitude':return len(A());case 'SqrMagnitude':return dot(A(),A());
    case 'Lerp':return out(add(A(),scale(sub(B(),A()),clamp(num(a[2]),0,1))));case 'LerpUnclamped':return out(add(A(),scale(sub(B(),A()),num(a[2]))));

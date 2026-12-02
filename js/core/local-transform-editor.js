@@ -38,5 +38,5 @@ export function sizeForLocalScale(entities,o,mode,key,value){if(!Number.isFinite
 export function resetTransformComplete(entities,o,mode){
  const sizes=Object.fromEntries(Object.keys(scaleBase(o,mode)).map(k=>[k,sizeForLocalScale(entities,o,mode,k,1)]));
  resetLocalTransform(entities,o,mode);
- if(mode==='2d'){const before=snapshotPose2d(o);Object.assign(o,sizes);o.x=before.x-o.w/2;o.y=before.y-o.h/2;propagatePose2d(entities,o,before)}else{Object.assign(o,sizes);updateEditorEntityHierarchy3d(entities)}
+ if(mode==='2d'){const before=snapshotPose2d(o);Object.assign(o,sizes);place(o,before);propagatePose2d(entities,o,before)}else{Object.assign(o,sizes);updateEditorEntityHierarchy3d(entities)}
 }

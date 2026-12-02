@@ -104,3 +104,25 @@ test('scripts drive the UI like Unity: Text, Image, RectTransform, CanvasGroup, 
  assert.equal(f().vol,.8);assert.equal(entities[5].uiElement.fillAmount,.8);assert.equal(f().seen,'Hardi');assert.equal(entities[3].uiElement.text,'Clic 2');
  r.stop();
 });
+
+test('scripted Toggle changes keep the Toggle Group rules; an empty « On Click () » argument is an empty string',()=>{
+ takeUiEvents();
+ const SRC=`using UnityEngine;
+using UnityEngine.UI;
+public class Opts : MonoBehaviour {
+  public Toggle a; public Toggle b; public string label = "x"; public int changes;
+  void Start() { a.onValueChanged.AddListener(v => changes++); b.onValueChanged.AddListener(v => changes++); b.isOn = true; a.isOn = false; }
+  public void SetLabel(string text) { label = text; }
+}`;
+ const toggle=(id,isOn)=>child(id,1,{uiElement:{kind:'panel',text:''},uiToggle:{enabled:true,isOn,label:'T',interactable:true,groupId:9}});
+ const entities=[canvas(),{id:9,name:'Group',type:'object',x:0,y:0,w:32,h:32,parentId:1,uiRect:{anchorMin:[.5,.5],anchorMax:[.5,.5],pivot:[.5,.5],anchoredPosition:[0,0],sizeDelta:[10,10],rotation:0,enabled:true},toggleGroup:{enabled:true,allowSwitchOff:false}},
+  toggle(2,true),toggle(3,false),
+  child(4,1,{uiElement:{kind:'button',text:'Effacer',interactable:true,onClick:[{targetId:7,method:'SetLabel',argument:''}]}}),
+  {id:7,name:'Game',type:'object',x:0,y:0,w:32,h:32,warScripts:[{scriptId:'opts',name:'Opts.wls',enabled:true,unityAxes:true,values:{a:2,b:3}}]}];
+ const ctx={mode:'2d',entities,project:{id:'t',scripts:[{id:'opts',name:'Opts.wls',language:'warscript',source:SRC}]},globals:{},keys:new Set(),pressedKeys:new Set()};
+ const r=new WarScriptRuntime();r.update(.02,ctx);assert.deepEqual(r.errors,[]);
+ assert.deepEqual([entities[2].uiToggle.isOn,entities[3].uiToggle.isOn],[false,true],'b.isOn = true switches a off (one per group); a.isOn = false is then a no-op');
+ r.update(.02,ctx);assert.equal(entities[5].warScripts[0].runtime.fields.changes,2,'both toggles notified');
+ emitUiEvent(4,'click');r.update(.02,ctx);assert.equal(entities[5].warScripts[0].runtime.fields.label,'','SetLabel("") runs');
+ r.stop();
+});

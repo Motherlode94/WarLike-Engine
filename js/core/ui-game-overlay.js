@@ -175,7 +175,8 @@ export function createGameUiOverlay(host,{onSignal=()=>{}}={}){
    // Drawn by the scene renderer (with depth / sorting): here only an invisible layer that takes the clicks.
    if(view?.rasterized&&(item.world!=null||view.mode==='3d'&&cameraCanvases.has(item.canvasId)))element.style.opacity='0';
   }
-  const next=items.map(x=>String(x.id)).join('|');
+  // The key holds each element's layer too: a Canvas switched between Overlay and World Space moves its elements.
+  const next=items.map(x=>x.id+(x.world!=null?'@'+x.world:'')).join('|');
   if(next!==lastOrder){for(const item of items)(item.world!=null&&worldLayers.get(item.world)||root).append(elements.get(item.id).element);lastOrder=next;}
   // Selectable.Select() from a script.
   if(playing){const want=takeUiFocus();if(want!=null){const entry=elements.get(want),target=entry&&(entry.element.matches('button')?entry.element:entry.element.querySelector('input,select'));if(target&&!target.disabled)target.focus({preventScroll:true})}}

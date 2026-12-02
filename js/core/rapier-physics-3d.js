@@ -8,6 +8,7 @@ import {validRoadJunction,roadJunctionBuffers3d} from './gaia-road-junctions.js'
 import {updateAffineEditorPose3d,affineCorrection3d,legacyReferenceMatrix3d,hasAffinePose} from './scene-graph-v2.js';
 import {characterBody3d,colliderGeometry3d,colliderPosition3d,rotationQuaternion3d,quaternionEuler3d,affineBoxHull3d,affineHullSignature3d} from './collider-3d.js';
 import {installCollisionBackend3d,releaseCollisionBackend3d} from './collision-backend-3d.js';
+import {unityColliderShapes3d,hasUnityCollider3d,meshColliderTriangles3d,wheelRapierSettings,wheelState,articulationLinks} from './unity-physics-3d.js';
 let activeScene=null;
 export const activeRapierScene3d=()=>activeScene;
 let rapier=null,initPromise=null,loadError=null;
@@ -18,9 +19,16 @@ export async function loadRapier3d(){
 }
 const n=(v,d=0)=>Number.isFinite(Number(v))?Number(v):d;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,n(v)));
-const included=o=>(o.roadSpline||o.roadJunction3d)?o.enabled!==false&&o.collision3d!==false:activeBody3d(o)&&o.collision3d!==false&&o.collider3d?.enabled!==false&&(solidBody3d(o)||characterBody3d(o));
-const dynamic=o=>!!o.rigidbody3d?.enabled&&!o.rigidbody3d.kinematic&&!characterBody3d(o)&&!o.ai?.enabled;
-const bodyConfig=o=>JSON.stringify([dynamic(o),characterBody3d(o),o.rigidbody3d,o.collider3d,o.controller3d,o.joint3d??o.characterJoint3d??o.configurableJoint3d,!!o.ai?.enabled,o.terrainHeightfield?o.terrainRevision3d||0:null,o.roadSpline?o.roadSpline:null,o.roadJunction3d?o.roadJunction3d:null,o.roadStreetscape3d||null].map((v,i)=>i===2&&v?Object.fromEntries(Object.entries(v).filter(([k])=>!['vx','vy','vz'].includes(k))):v));
+const on=c=>!!c&&typeof c==='object'&&c.enabled!==false;
+// Unity: a Wheel Collider is a suspension ray of its chassis, never a body of its own; a Terrain
+// Collider that is turned off removes the terrain's collision.
+const included=o=>(o.roadSpline||o.roadJunction3d)?o.enabled!==false&&o.collision3d!==false:activeBody3d(o)&&o.collision3d!==false&&o.collider3d?.enabled!==false&&!on(o.wheelCollider)&&!(o.terrainCollider&&o.terrainCollider.enabled===false)&&(solidBody3d(o)||characterBody3d(o)||hasUnityCollider3d(o)||on(o.articulationBody));
+// An Articulation Body moves under physics, except the immovable root of its chain.
+const articulated=o=>on(o.articulationBody)&&!(o.articulationBody.immovable===true);
+// Unity Rigidbody rotates freely; WarLike's legacy body locks its rotation unless asked. A Hinge Joint needs it to turn.
+const freeRotation=o=>o.rigidbody3d?.lockRotations===false||articulated(o)||on(o.hingeJoint3d);
+const dynamic=o=>(!!o.rigidbody3d?.enabled&&!o.rigidbody3d.kinematic||articulated(o))&&!characterBody3d(o)&&!o.ai?.enabled;
+const bodyConfig=o=>JSON.stringify([dynamic(o),characterBody3d(o),o.rigidbody3d,o.collider3d,o.characterController,o.boxCollider,o.sphereCollider,o.capsuleCollider,o.meshCollider,o.terrainCollider,o.hingeJoint3d,o.fixedJoint3d,o.articulationBody,o.controller3d,o.joint3d??o.characterJoint3d??o.configurableJoint3d,!!o.ai?.enabled,o.terrainHeightfield?o.terrainRevision3d||0:null,o.roadSpline?o.roadSpline:null,o.roadJunction3d?o.roadJunction3d:null,o.roadStreetscape3d||null].map((v,i)=>i===2&&v?Object.fromEntries(Object.entries(v).filter(([k])=>!['vx','vy','vz'].includes(k))):v));
 const scenePosition=o=>({x:n(o.x),y:n(o.y),z:n(o.elevation3d)});
 const terrainPose=o=>(o.roadSpline||o.roadJunction3d)?{x:0,y:0,z:0}:o.terrainHeightfield&&validTerrainHeightfield(o.terrainHeightfield)?{x:o.terrainHeightfield.offsetX,y:n(o.elevation3d),z:o.terrainHeightfield.offsetZ}:colliderPosition3d(o);
 const velocity=o=>({x:n(o.rigidbody3d?.vx),y:n(o.rigidbody3d?.vy),z:n(o.rigidbody3d?.vz)});
@@ -43,12 +51,44 @@ const affineColliderData=(o,g,pos,rotation)=>{
 
 function controllerFor(world,o){
  if(!world.createCharacterController)return null;
- const c=o.controller3d||{},controller=world.createCharacterController(clamp(c.skinWidth??.01,.001,.1));
+ // Unity Character Controller: Slope Limit, Step Offset, Skin Width. Older scenes keep their controller data.
+ const cc=o.characterController&&o.characterController.enabled!==false?o.characterController:null;
+ const c=cc?{skinWidth:Math.min(.1,n(cc.skinWidth,.08)),slopeLimit:cc.slopeLimit??45,slideAngle:Math.min(89,n(cc.slopeLimit,45)+5),stepHeight:Math.max(0,n(cc.stepOffset,.3)),stepMinWidth:.002,snapToGround:Math.max(.05,n(cc.stepOffset,.3)),pushBodies:true,mass:70}:o.controller3d||{};
+ const controller=world.createCharacterController(clamp(c.skinWidth??.01,.001,.1));
  controller.setMaxSlopeClimbAngle(clamp(c.slopeLimit??45,0,85)*Math.PI/180);controller.setMinSlopeSlideAngle(clamp(c.slideAngle??50,0,89)*Math.PI/180);
- controller.setSlideEnabled(true);if(n(c.stepHeight,.28)>0)controller.enableAutostep(clamp(c.stepHeight??.28,0,.6),clamp(c.stepMinWidth??.12,.01,1),false);
+ controller.setSlideEnabled(true);if(n(c.stepHeight,.28)>0)controller.enableAutostep(clamp(c.stepHeight??.28,0,.6),clamp(c.stepMinWidth??.12,.001,1),false);
  if(n(c.snapToGround,.2)>0)controller.enableSnapToGround(clamp(c.snapToGround??.2,0,1));
  controller.setApplyImpulsesToDynamicBodies(c.pushBodies!==false);controller.setCharacterMass(Math.max(.1,n(c.mass,70)));return controller;
 }
+// One Unity collider as a Rapier collider description, in body-local metres.
+function unityColliderDesc(RAPIER,shape,o,isDynamic){
+ let desc;
+ if(shape.kind==='box')desc=RAPIER.ColliderDesc.cuboid(shape.half.x,shape.half.y,shape.half.z);
+ else if(shape.kind==='sphere')desc=RAPIER.ColliderDesc.ball(shape.radius);
+ else if(shape.kind==='capsule'){
+  desc=RAPIER.ColliderDesc.capsule(shape.halfHeight,shape.radius);
+  const r=Math.SQRT1_2;if(shape.direction==='x')desc.setRotation?.({x:0,y:0,z:r,w:r});else if(shape.direction==='z')desc.setRotation?.({x:r,y:0,z:0,w:r});
+ }else{
+  const mesh=meshColliderTriangles3d(o);
+  // Unity: a non-convex Mesh Collider cannot move under physics; it is made convex, as Unity requires.
+  if(shape.convex||isDynamic){
+   if(typeof RAPIER.ColliderDesc.convexHull!=='function')throw Error('Mesh Collider convexe : convex hull Rapier indisponible.');
+   desc=RAPIER.ColliderDesc.convexHull(mesh.vertices);if(!desc)throw Error('Mesh Collider : enveloppe convexe impossible (maillage plat ?).');
+  }else{
+   if(typeof RAPIER.ColliderDesc.trimesh!=='function')throw Error('Mesh Collider : trimesh Rapier indisponible.');
+   desc=RAPIER.ColliderDesc.trimesh(mesh.vertices,mesh.indices);
+  }
+ }
+ desc.setTranslation?.(shape.center.x,shape.center.y,shape.center.z);
+ desc.setFriction?.(shape.friction);desc.setRestitution?.(shape.bounciness);
+ if(shape.isTrigger){desc.setSensor?.(true);if(RAPIER.ActiveCollisionTypes?.ALL!=null)desc.setActiveCollisionTypes?.(RAPIER.ActiveCollisionTypes.ALL)}
+ return {desc,shape};
+}
+// A joint whose Connected Body is empty holds the object to the world, at its place when Play starts.
+function worldAnchorBody(world,RAPIER,o){const p=colliderPosition3d(o);return world.createRigidBody(RAPIER.RigidBodyDesc.fixed().setTranslation(p.x,p.y,p.z))}
+const unitAxis=(x,y,z)=>{const l=Math.hypot(x,y,z)||1;return {x:x/l,y:y/l,z:z/l}};
+// Anchor given relative to the object, expressed relative to another body's centre (both unrotated at Play).
+const anchorOn=(from,to,anchor)=>{const a=colliderPosition3d(from),b=colliderPosition3d(to);return {x:a.x+anchor.x-b.x,y:a.y+anchor.y-b.y,z:a.z+anchor.z-b.z}};
 export function createRapierScene(RAPIER,entities,gravity=15){
  if(!RAPIER?.World)throw Error('Rapier 3D not initialized');
  const world=new RAPIER.World({x:0,y:-Math.max(0,gravity),z:0}),actors=new Map(),joints=new Map(),errors=[],skipped=new Map();
@@ -94,7 +134,8 @@ export function createRapierScene(RAPIER,entities,gravity=15){
   const g=colliderGeometry3d(o),pos=terrainPose(o),isCharacter=characterBody3d(o),isDynamic=dynamic(o),isKinematic=isCharacter||o.rigidbody3d?.kinematic===true;
   const desc=(isDynamic?RAPIER.RigidBodyDesc.dynamic():isKinematic&&RAPIER.RigidBodyDesc.kinematicPositionBased?RAPIER.RigidBodyDesc.kinematicPositionBased():RAPIER.RigidBodyDesc.fixed()).setTranslation(pos.x,pos.y,pos.z);
   const rotation=rotationQuaternion3d(o);desc.setRotation?.(rotation);
-  if(isDynamic){const v=velocity(o);desc.setLinvel(v.x/64,v.y,v.z/64);desc.setCcdEnabled?.(o.rigidbody3d.ccd!==false);desc.setGravityScale?.(Math.max(0,n(o.rigidbody3d.gravity,15))/Math.max(.001,gravity));if(o.rigidbody3d.lockRotations!==false)desc.lockRotations?.()}
+  if(isDynamic&&o.rigidbody3d?.enabled){const v=velocity(o);desc.setLinvel(v.x/64,v.y,v.z/64);desc.setCcdEnabled?.(o.rigidbody3d.ccd!==false);desc.setGravityScale?.(Math.max(0,n(o.rigidbody3d.gravity,15))/Math.max(.001,gravity));if(!freeRotation(o))desc.lockRotations?.()}
+  else if(isDynamic){const a=o.articulationBody;desc.setLinearDamping?.(Math.max(0,n(a.linearDamping,.05)));desc.setAngularDamping?.(Math.max(0,n(a.angularDamping,.05)));desc.setGravityScale?.(9.81/Math.max(.001,gravity))}
   // A sheared box is an exact convex polyhedron. Never fall back to a regular
   // cuboid when a custom affine shape cannot be built.
   let affine=null;
@@ -113,15 +154,31 @@ export function createRapierScene(RAPIER,entities,gravity=15){
    for(let i=0;i<vertexCount;i++){vertices[i*3]=src[i*6];vertices[i*3+1]=src[i*6+1];vertices[i*3+2]=src[i*6+2];indices[i]=i}
    terrainGeometry={vertices,indices};
   }
-  const colliderDesc=terrainGeometry?RAPIER.ColliderDesc.trimesh(terrainGeometry.vertices,terrainGeometry.indices):
+  // Unity colliders (Box, Sphere, Capsule, Mesh): one Rapier collider each, on the same body.
+  const unityShapes=isCharacter||terrainGeometry||affine?[]:unityColliderShapes3d(o);
+  let unityDescs=null;
+  if(unityShapes.length){
+   try{unityDescs=unityShapes.map(shape=>unityColliderDesc(RAPIER,shape,o,isDynamic))}
+   catch(error){errors.push(o.name+' : collision désactivée — '+String(error.message||error));skipped.set(o.id,{entity:o,signature:skippedColliderSignature(o)});continue}
+  }
+  const colliderDesc=unityDescs?unityDescs[0].desc:terrainGeometry?RAPIER.ColliderDesc.trimesh(terrainGeometry.vertices,terrainGeometry.indices):
    affine?RAPIER.ColliderDesc.convexHull(affine.points):g.shape==='capsule'?RAPIER.ColliderDesc.capsule(g.halfHeight,g.radius):g.shape==='sphere'?RAPIER.ColliderDesc.ball(g.radius):RAPIER.ColliderDesc.cuboid(g.w/2,g.h/2,g.d/2);
   if(!colliderDesc){errors.push(o.name+' : collision désactivée — impossible de créer le convex hull du collider affine.');skipped.set(o.id,{entity:o,signature:skippedColliderSignature(o)});continue}
   const body=world.createRigidBody(desc);
   // Offset was already baked into affine hull vertices.
-  if(!affine&&!terrainGeometry)colliderDesc.setTranslation?.(g.offset.x,g.offset.y,g.offset.z);
-  colliderDesc.setRestitution?.(clamp(o.rigidbody3d?.restitution??.2,0,1));colliderDesc.setFriction?.(clamp(o.rigidbody3d?.friction??.82,0,2));if(isDynamic)colliderDesc.setMass?.(Math.max(.01,n(o.rigidbody3d.mass,1)));
-  const collider=world.createCollider(colliderDesc,body),controller=isCharacter||o.ai?.enabled?controllerFor(world,o):null;
-  actors.set(o.id,{body,collider,controller,entity:o,geometry:g,width:n(o.w,32)/64,depth:n(o.depth3d,o.h||32)/64,height:n(o.h,32)/64,isDynamic,isKinematic,isCharacter,config:bodyConfig(o),affineHullSignature:affine?.signature||null,lastPosition:scenePosition(o),lastVelocity:velocity(o),lastRotation:rotation});
+  const mass=Math.max(.01,n(o.rigidbody3d?.enabled?o.rigidbody3d.mass:o.articulationBody?.mass,1));
+  let collider,extraColliders=[];
+  if(unityDescs){
+   // Unity splits the body's mass among its colliders; a Rigidbody's material is the colliders' own.
+   const colliders=unityDescs.map(({desc})=>{if(isDynamic)desc.setMass?.(mass/unityDescs.length);return world.createCollider(desc,body)});
+   collider=colliders[0];extraColliders=colliders.slice(1);
+  }else{
+   if(!affine&&!terrainGeometry)colliderDesc.setTranslation?.(g.offset.x,g.offset.y,g.offset.z);
+   colliderDesc.setRestitution?.(clamp(o.rigidbody3d?.restitution??.2,0,1));colliderDesc.setFriction?.(clamp(o.terrainCollider?.friction??o.rigidbody3d?.friction??.82,0,2));if(isDynamic)colliderDesc.setMass?.(mass);
+   collider=world.createCollider(colliderDesc,body);
+  }
+  const controller=isCharacter||o.ai?.enabled?controllerFor(world,o):null;
+  actors.set(o.id,{body,collider,extraColliders,controller,entity:o,geometry:g,width:n(o.w,32)/64,depth:n(o.depth3d,o.h||32)/64,height:n(o.h,32)/64,isDynamic,isKinematic,isCharacter,config:bodyConfig(o),affineHullSignature:affine?.signature||null,lastPosition:scenePosition(o),lastVelocity:velocity(o),lastRotation:rotation});
  }
  for(const o of entities){const j=o.joint3d;if(!j||j.enabled===false)continue;const a=actors.get(o.id),b=actors.get(Number(j.targetId));if(!a||!b||a===b){errors.push(o.name+' : cible d’articulation invalide.');continue}
   try{
@@ -150,8 +207,72 @@ export function createRapierScene(RAPIER,entities,gravity=15){
    }catch(error){errors.push(o.name+' : '+error.message)}
   }
  }
+ // Unity Hinge Joint and Fixed Joint: Connected Body 0 = the world.
+ for(const o of entities){
+  for(const key of ['hingeJoint3d','fixedJoint3d']){
+   const j=o[key];if(!on(j))continue;const a=actors.get(o.id);
+   if(!a){errors.push(o.name+' : '+key+' sans corps physique (ajoute un Rigidbody et un Collider).');continue}
+   const other=n(j.connectedId)>0?entities.find(e=>e.id===n(j.connectedId)):null,b=other?actors.get(other.id):null;
+   if(other&&(!b||b===a)){errors.push(o.name+' : Connected Body invalide ('+key+').');continue}
+   try{
+    const anchor={x:n(j.anchorX),y:n(j.anchorY),z:n(j.anchorZ)},q={x:0,y:0,z:0,w:1};
+    const targetBody=b?b.body:worldAnchorBody(world,RAPIER,o),target=other?anchorOn(o,other,anchor):anchor;
+    let desc;
+    if(key==='fixedJoint3d')desc=RAPIER.JointData.fixed(anchor,q,target,q);
+    else desc=RAPIER.JointData.revolute(anchor,target,unitAxis(n(j.axisX,1),n(j.axisY),n(j.axisZ)));
+    const joint=world.createImpulseJoint(desc,a.body,targetBody,true);joint.setContactsEnabled?.(j.enableCollision===true);
+    if(key==='hingeJoint3d'){
+     if(j.useLimits)joint.setLimits(Math.min(n(j.minAngle,-90),n(j.maxAngle,90))*Math.PI/180,Math.max(n(j.minAngle,-90),n(j.maxAngle,90))*Math.PI/180);
+     if(j.useMotor)joint.configureMotorVelocity(-n(j.targetVelocity)*Math.PI/180,Math.max(0,n(j.motorForce,10)));
+     else if(j.useSpring)joint.configureMotorPosition(-n(j.targetPosition)*Math.PI/180,Math.max(0,n(j.spring,10)),Math.max(0,n(j.damper,1)));
+    }
+    joints.set(o.id+':'+key,joint);
+   }catch(error){errors.push(o.name+' : '+error.message)}
+  }
+ }
+ // Unity Wheel Colliders: the suspension rays of their chassis (nearest ancestor with a Rigidbody).
+ const vehicles=[];
+ if(typeof world.createVehicleController==='function'){
+  const byId=new Map(entities.map(o=>[o.id,o])),groups=new Map();
+  for(const o of entities){
+   if(!on(o.wheelCollider)||!activeBody3d(o))continue;
+   let chassis=byId.get(o.parentId),guard=0;while(chassis&&!(actors.get(chassis.id)?.isDynamic)&&guard++<32)chassis=byId.get(chassis.parentId);
+   if(!chassis){errors.push(o.name+' : Wheel Collider sans châssis (un parent avec Rigidbody 3D dynamique).');continue}
+   if(!groups.has(chassis.id))groups.set(chassis.id,[]);groups.get(chassis.id).push(o);
+  }
+  for(const [chassisId,wheels] of groups){
+   const chassis=actors.get(chassisId),controller=world.createVehicleController(chassis.body);
+   try{controller.indexUpAxis=1;controller.setIndexForwardAxis=2;controller.indexForwardAxis=2}catch{}
+   const chassisMass=chassis.body.mass?.()||n(chassis.entity.rigidbody3d?.mass,1);
+   wheels.forEach((w,i)=>{
+    const settings=wheelRapierSettings(w.wheelCollider,chassisMass),c=w.wheelCollider;
+    const connection=anchorOn(w,chassis.entity,{x:n(c.centerX),y:n(c.centerY),z:n(c.centerZ)});
+    controller.addWheel(connection,{x:0,y:-1,z:0},{x:-1,y:0,z:0},settings.restLength,settings.radius);
+    controller.setWheelSuspensionStiffness(i,settings.stiffness);controller.setWheelSuspensionCompression(i,settings.damping);controller.setWheelSuspensionRelaxation(i,settings.damping);
+    controller.setWheelFrictionSlip(i,settings.frictionSlip);controller.setWheelSideFrictionStiffness(i,settings.sideStiffness);controller.setWheelMaxSuspensionTravel?.(i,settings.restLength);
+   });
+   vehicles.push({controller,chassis,wheels,chassisMass});
+  }
+ }
+ // Unity Articulation Bodies: reduced-coordinate chains (Rapier multibody joints) along the hierarchy.
+ const articulations=[];
+ for(const {body:o,parent} of articulationLinks(entities)){
+  if(!parent)continue;const a=actors.get(parent.id),b=actors.get(o.id);
+  if(!a||!b){errors.push(o.name+' : Articulation Body sans collider utilisable.');continue}
+  try{
+   const c=o.articulationBody,anchor={x:n(c.anchorX),y:n(c.anchorY),z:n(c.anchorZ)},inParent=anchorOn(o,parent,anchor),q={x:0,y:0,z:0,w:1};
+   const axis=unitAxis(n(c.axisX,1),n(c.axisY),n(c.axisZ)),type=['fixed','prismatic','revolute','spherical'].includes(c.jointType)?c.jointType:'revolute';
+   const desc=type==='fixed'?RAPIER.JointData.fixed(inParent,q,anchor,q):type==='spherical'?RAPIER.JointData.spherical(inParent,anchor):type==='prismatic'?RAPIER.JointData.prismatic(inParent,anchor,axis):RAPIER.JointData.revolute(inParent,anchor,axis);
+   if(c.useLimits&&(type==='revolute'||type==='prismatic')){const scale=type==='revolute'?Math.PI/180:1;desc.limitsEnabled=true;desc.limits=[Math.min(n(c.lowerLimit),n(c.upperLimit))*scale,Math.max(n(c.lowerLimit),n(c.upperLimit))*scale]}
+   const joint=typeof world.createMultibodyJoint==='function'?world.createMultibodyJoint(desc,a.body,b.body,true):world.createImpulseJoint(desc,a.body,b.body,true);
+   joint.setContactsEnabled?.(false);joints.set(o.id+':articulationBody',joint);
+   articulations.push({entity:o,parent,child:b,parentActor:a,type,axis,start:null});
+  }catch(error){errors.push(o.name+' : '+error.message)}
+ }
  world.propagateModifiedBodyPositionsToColliders?.();
- activeScene={world,actors,joints,skipped,errors,api:RAPIER,entityCount:entities.length,entities:new Set(entities),colliderEntities:new Map([...actors.values()].filter(r=>r.collider).map(r=>[r.collider.handle,r.entity]))};return activeScene;
+ const colliderEntities=new Map();
+ for(const r of actors.values()){if(r.collider)colliderEntities.set(r.collider.handle,r.entity);for(const extra of r.extraColliders||[])colliderEntities.set(extra.handle,r.entity)}
+ activeScene={world,actors,joints,skipped,errors,vehicles,articulations,api:RAPIER,entityCount:entities.length,entities:new Set(entities),colliderEntities};return activeScene;
 }
 // Activate only for a live 3D Play session. Independent physics tests and 2D
 // previews must not accidentally acquire this world's collision ownership.
@@ -183,7 +304,7 @@ export function synchronizeRapierScene(scene,entities){
  }
  scene.world.propagateModifiedBodyPositionsToColliders?.();return true;
 }
-export function moveRapierCharacter3d(scene,o,dx,dy,dz,{ignore=null,entities=null,preview=false}={}){
+export function moveRapierCharacter3d(scene,o,dx,dy,dz,{ignore=null,entities=null,preview=false,slide=true}={}){
  const r=scene?.actors.get(o.id);if(!r?.controller||!r.collider)return null;
  const requested={x:n(dx)/64,y:n(dz)/64,z:n(dy)/64},position=colliderPosition3d(o);
  // Scripts, doors, vehicles and AI may have moved since the frame began.
@@ -191,10 +312,13 @@ export function moveRapierCharacter3d(scene,o,dx,dy,dz,{ignore=null,entities=nul
  refreshRapierQueryPoses3d(scene);
  r.body.setTranslation(position,true);scene.world.propagateModifiedBodyPositionsToColliders?.();
  const allowed=entities?new Set(entities):null;
- r.controller.computeColliderMovement(r.collider,requested,scene.api.QueryFilterFlags?.EXCLUDE_SENSORS,undefined,collider=>{
-  const other=scene.colliderEntities.get(collider.handle);
-  return !!other&&other!==ignore&&included(other)&&(!allowed||allowed.has(other));
- });
+ if(slide===false)r.controller.setSlideEnabled?.(false);
+ try{
+  r.controller.computeColliderMovement(r.collider,requested,scene.api.QueryFilterFlags?.EXCLUDE_SENSORS,undefined,collider=>{
+   const other=scene.colliderEntities.get(collider.handle);
+   return !!other&&other!==ignore&&included(other)&&(!allowed||allowed.has(other));
+  });
+ }finally{if(slide===false)r.controller.setSlideEnabled?.(true)}
  const raw=r.controller.computedMovement(),v={x:raw.x,y:raw.y,z:raw.z};
  // Rapier can drift through a flat support when repeatedly moving a stationary
  // kinematic capsule. Correct only against a real support under the destination;
@@ -274,12 +398,75 @@ export function raycastRapierScene3d(scene,origin,direction,entities,{exclude=nu
  }
  return nearest?{entity:nearest,distance,point:{x:(origin[0]+direction[0]/length*distance)*64,y:(origin[2]+direction[2]/length*distance)*64,z:(origin[1]+direction[1]/length*distance)*64}}:null;
 }
+// Articulation drive (Unity ArticulationDrive): force = stiffness × (target − position) − damping × velocity,
+// clamped to Force Limit, applied along the joint axis between the link and its parent.
+function quatRotate(q,v){const t={x:2*(q.y*v.z-q.z*v.y),y:2*(q.z*v.x-q.x*v.z),z:2*(q.x*v.y-q.y*v.x)};return {x:v.x+q.w*t.x+q.y*t.z-q.z*t.y,y:v.y+q.w*t.y+q.z*t.x-q.x*t.z,z:v.z+q.w*t.z+q.x*t.y-q.y*t.x}}
+function relativeAngle(a,b,axis){
+ // Twist of b relative to a around the axis (radians), from the relative quaternion.
+ const conj={x:-a.x,y:-a.y,z:-a.z,w:a.w},r={w:conj.w*b.w-conj.x*b.x-conj.y*b.y-conj.z*b.z,x:conj.w*b.x+conj.x*b.w+conj.y*b.z-conj.z*b.y,y:conj.w*b.y-conj.x*b.z+conj.y*b.w+conj.z*b.x,z:conj.w*b.z+conj.x*b.y-conj.y*b.x+conj.z*b.w};
+ const p=r.x*axis.x+r.y*axis.y+r.z*axis.z;return 2*Math.atan2(p,r.w);
+}
+/** Inertia of a body about a world axis, from its principal inertia frame. @param {any} body @param {{x:number,y:number,z:number}} axis */
+function axisInertia(body,axis){
+ const principal=body.principalInertia?.(),frame=body.principalInertiaLocalFrame?.();
+ if(!principal)return Math.max(1e-4,n(body.mass?.(),1)*.1);
+ const world=frame?mulQuat(body.rotation(),frame):body.rotation();
+ const local=quatRotate({x:-world.x,y:-world.y,z:-world.z,w:world.w},axis);
+ return Math.max(1e-6,principal.x*local.x*local.x+principal.y*local.y*local.y+principal.z*local.z*local.z);
+}
+function mulQuat(a,b){return {w:a.w*b.w-a.x*b.x-a.y*b.y-a.z*b.z,x:a.w*b.x+a.x*b.w+a.y*b.z-a.z*b.y,y:a.w*b.y-a.x*b.z+a.y*b.w+a.z*b.x,z:a.w*b.z+a.x*b.y-a.y*b.x+a.z*b.w}}
+/** Replace this step's drive force/torque on a body (cleared and set again every step). @param {any} body @param {'Force'|'Torque'} kind @param {{x:number,y:number,z:number}} axis @param {number} amount */
+function push(body,kind,axis,amount){body['reset'+kind+'s']?.(true);body['add'+kind]?.({x:axis.x*amount,y:axis.y*amount,z:axis.z*amount},true)}
+/** Unity Articulation drive: a spring-damper toward Target, solved implicitly (stable at any stiffness, like
+ * PhysX drives) and capped by Force Limit. Revolute: degrees around the axis; prismatic: metres along it.
+ * @param {any} link @param {number} dt */
+export function driveArticulation(link,dt){
+ const c=link.entity.articulationBody;if(!on(c)||!(n(c.driveStiffness)>0||n(c.driveDamping)>0))return;
+ const parent=link.parentActor.body,child=link.child.body,limit=Math.max(0,n(c.driveForceLimit,1000));
+ const k=Math.max(0,n(c.driveStiffness)),d=Math.max(0,n(c.driveDamping));
+ const pr=parent.rotation(),cr=child.rotation(),worldAxis=quatRotate(pr,link.axis);
+ // Implicit Euler: Δv = dt·(k·error − d·v) / (m + dt·d + dt²·k), with m the effective mass along the drive.
+ const implicit=(/** @type {number} */mass,/** @type {number} */error,/** @type {number} */speed)=>{
+  const dv=dt*(k*error-d*speed)/(mass+dt*d+dt*dt*k);
+  return Math.max(-limit*dt,Math.min(limit*dt,mass*dv));
+ };
+ if(link.type==='revolute'){
+  link.start??=relativeAngle(pr,cr,link.axis);
+  let error=n(c.driveTarget)*Math.PI/180-(relativeAngle(pr,cr,link.axis)-link.start);
+  error=Math.atan2(Math.sin(error),Math.cos(error));
+  const pw=parent.angvel(),cw=child.angvel(),speed=(cw.x-pw.x)*worldAxis.x+(cw.y-pw.y)*worldAxis.y+(cw.z-pw.z)*worldAxis.z;
+  const parentFree=parent.isDynamic?.()!==false&&parent.bodyType?.()!==1;
+  const inertia=parentFree?1/(1/axisInertia(child,worldAxis)+1/axisInertia(parent,worldAxis)):axisInertia(child,worldAxis);
+  // Multibody links take user forces (their velocity is rebuilt from the joint coordinates, so impulses are lost).
+  const torque=implicit(inertia,error,speed)/dt;
+  push(child,'Torque',worldAxis,torque);if(parentFree)push(parent,'Torque',worldAxis,-torque);
+ }else if(link.type==='prismatic'){
+  const pp=parent.translation(),cp=child.translation();const along=(cp.x-pp.x)*worldAxis.x+(cp.y-pp.y)*worldAxis.y+(cp.z-pp.z)*worldAxis.z;link.start??=along;
+  const pv=parent.linvel(),cv=child.linvel(),speed=(cv.x-pv.x)*worldAxis.x+(cv.y-pv.y)*worldAxis.y+(cv.z-pv.z)*worldAxis.z;
+  const parentFree=parent.isDynamic?.()!==false&&parent.bodyType?.()!==1;
+  const mc=Math.max(1e-4,n(child.mass?.(),1)),mp=Math.max(1e-4,n(parent.mass?.(),1)),mass=parentFree?1/(1/mc+1/mp):mc;
+  const force=implicit(mass,n(c.driveTarget)-(along-link.start),speed)/dt;
+  push(child,'Force',worldAxis,force);if(parentFree)push(parent,'Force',worldAxis,-force);
+ }
+}
 export function stepRapierScene(scene,dt){
  const t=Math.min(.05,Math.max(0,n(dt)));if(!t)return;scene.world.timestep=t;
+ // Wheel Colliders: torques and steer angle read from the components every step (scripts change them).
+ for(const v of scene.vehicles||[]){
+  v.wheels.forEach((w,i)=>{if(!on(w.wheelCollider))return;const k=wheelRapierSettings(w.wheelCollider,v.chassisMass);
+   v.controller.setWheelEngineForce(i,k.engineForce);v.controller.setWheelBrake(i,k.brake);v.controller.setWheelSteering(i,k.steering)});
+  v.controller.updateVehicle(t);
+ }
+ for(const a of scene.articulations||[])driveArticulation(a,t);
  scene.world.step();
+ for(const v of scene.vehicles||[])v.wheels.forEach((w,i)=>{
+  const state=wheelState(w),rotation=n(v.controller.wheelRotation(i)),radius=Math.max(.01,n(w.wheelCollider.radius,.5));
+  state.rpm=(rotation-state.rotation)/t/(2*Math.PI)*60;state.rotation=rotation;state.isGrounded=!!v.controller.wheelIsInContact(i);
+  const length=n(v.controller.wheelSuspensionLength(i),radius),rest=Math.max(.001,n(w.wheelCollider.suspensionDistance,.3));state.suspensionCompression=Math.max(0,Math.min(1,1-length/rest));
+ });
  for(const r of scene.actors.values()){if(!r.isDynamic)continue;const {body,entity:o,width,depth,height}=r,p=body.translation(),v=body.linvel();const oldAffine=Array.isArray(o.worldMatrix3d)?[...o.worldMatrix3d]:null,oldReference=Array.isArray(o.matrixReference3d)?[...o.matrixReference3d]:null;o.x=(p.x-width/2)*64;o.y=(p.z-depth/2)*64;o.elevation3d=p.y-height/2;
   if(o.rigidbody3d){o.rigidbody3d.vx=v.x*64;o.rigidbody3d.vy=v.y;o.rigidbody3d.vz=v.z*64;r.lastVelocity=velocity(o)}
-  if(o.rigidbody3d?.lockRotations===false&&body.rotation){const rotation=body.rotation();Object.assign(o,quaternionEuler3d(rotation));r.lastRotation=rotation}
+  if(freeRotation(o)&&body.rotation){const rotation=body.rotation();Object.assign(o,quaternionEuler3d(rotation));r.lastRotation=rotation}
   if(oldAffine&&oldReference)updateAffineEditorPose3d(o,oldAffine,oldReference);
   r.lastPosition=scenePosition(o);
  }

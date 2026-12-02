@@ -11,7 +11,7 @@ import {defaultSceneCamera2d,defaultPixelPerfectCamera2d} from './scene-camera-2
 import {defaultSceneCamera} from './scene-camera-3d.js';
 import {defaultUiCanvas,defaultUiRect,defaultUiElement} from './ui-canvas-layout.js';
 import {defaultRigidbody3d} from './physics-3d.js';
-import {defaultGrab3d} from './grab-physics-3d.js';
+import * as uphys from './unity-physics-3d.js';
 import {defaultEnvironmentProbe3d} from './environment-probes-3d.js';
 import {newSequence} from './logic-sequences.js';
 import {defaultInputActions} from './input-actions.js';
@@ -60,11 +60,22 @@ export const webComponentDefinitions=[
  {id:'cameraRig',name:'Caméra de jeu',category:'Caméra',description:'Suivi fluide, distance, sensibilité et évitement des obstacles.',create:defaultCameraRig},
  {id:'inputActions',name:'Input Actions · Commandes',category:'Input',description:'Touches modulaires par joueur ou véhicule, profils enregistrés et exportables.',create:defaultInputActions},
 
- {id:'collider3d',name:'Collider 3D',category:'Physique',description:'Boîte orientée, capsule ou sphère, dimensions et décalage en mètres.',modes:['3d'],create:defaultCollider3d},
- {id:'joint3d',name:'Articulation 3D',category:'Physique',description:'Charnière, rotule ou liaison fixe entre deux corps Rapier.',modes:['3d'],create:defaultJoint3d},
+ // Older WarLike components, kept for existing projects: no longer offered in Add Component (Unity's own replace them).
+ {id:'collider3d',name:'Collider 3D',category:'Physique',description:'Ancien collider WarLike (boîte, capsule ou sphère). Utilise Box, Sphere ou Capsule Collider.',modes:['3d'],legacy:true,create:defaultCollider3d},
+ {id:'joint3d',name:'Articulation 3D',category:'Physique',description:'Ancienne articulation WarLike. Utilise Hinge Joint, Fixed Joint ou Character Joint.',modes:['3d'],legacy:true,create:defaultJoint3d},
+ {id:'characterController',name:'Character Controller',category:'Physique',description:'Unity · Physics : capsule déplacée par script (controller.Move, controller.SimpleMove) ; monte les marches et les pentes, glisse le long des murs, isGrounded.',modes:['3d'],fieldLabels:uphys.unityPhysicsLabels.characterController,createFor:object=>uphys.createUnityPhysicsComponent('characterController',object),create:()=>uphys.createUnityPhysicsComponent('characterController',null)},
+ {id:'boxCollider',name:'Box Collider',category:'Physique',description:'Unity · Physics : boîte de collision (Center, Size en mètres ; 0 = taille de l’objet), Is Trigger, matériau.',modes:['3d'],fieldLabels:uphys.unityPhysicsLabels.boxCollider,create:uphys.defaultBoxCollider},
+ {id:'sphereCollider',name:'Sphere Collider',category:'Physique',description:'Unity · Physics : sphère de collision (Center, Radius), Is Trigger, matériau.',modes:['3d'],fieldLabels:uphys.unityPhysicsLabels.sphereCollider,create:uphys.defaultSphereCollider},
+ {id:'capsuleCollider',name:'Capsule Collider',category:'Physique',description:'Unity · Physics : capsule de collision (Center, Radius, Height, Direction X/Y/Z), Is Trigger, matériau.',modes:['3d'],fieldLabels:uphys.unityPhysicsLabels.capsuleCollider,fieldOptions:uphys.unityPhysicsOptions.capsuleCollider,create:uphys.defaultCapsuleCollider},
+ {id:'meshCollider',name:'Mesh Collider',category:'Physique',description:'Unity · Physics : collision sur les triangles du modèle GLB ; Convex pour un corps dynamique ou un trigger.',modes:['3d'],fieldLabels:uphys.unityPhysicsLabels.meshCollider,create:uphys.defaultMeshCollider},
+ {id:'wheelCollider',name:'Wheel Collider',category:'Physique',description:'Unity · Physics : roue à suspension d’un véhicule (enfant d’un Rigidbody) ; Motor Torque, Brake Torque, Steer Angle.',modes:['3d'],fieldLabels:uphys.unityPhysicsLabels.wheelCollider,create:uphys.defaultWheelCollider},
+ {id:'terrainCollider',name:'Terrain Collider',category:'Physique',description:'Unity · Physics : collision exacte du terrain (heightfield) ; désactivé, le terrain ne bloque plus rien.',modes:['3d'],fieldLabels:uphys.unityPhysicsLabels.terrainCollider,create:uphys.defaultTerrainCollider},
+ {id:'hingeJoint3d',name:'Hinge Joint',category:'Physique',description:'Unity · Physics : charnière autour d’un axe (porte, roue) avec limites, moteur ou ressort ; Connected Body vide = le monde.',modes:['3d'],fieldLabels:uphys.unityPhysicsLabels.hingeJoint3d,create:uphys.defaultHingeJoint3d},
+ {id:'fixedJoint3d',name:'Fixed Joint',category:'Physique',description:'Unity · Physics : soude deux corps (ou un corps au monde) sans aucun mouvement relatif.',modes:['3d'],fieldLabels:uphys.unityPhysicsLabels.fixedJoint3d,create:uphys.defaultFixedJoint3d},
+ {id:'articulationBody',name:'Articulation Body',category:'Physique',description:'Unity · Physics : chaîne articulée exacte le long de la hiérarchie (bras robot, ragdoll) ; joint fixe, glissière, pivot ou rotule, limites et drive.',modes:['3d'],fieldLabels:uphys.unityPhysicsLabels.articulationBody,fieldOptions:uphys.unityPhysicsOptions.articulationBody,create:uphys.defaultArticulationBody},
+ {id:'cloth',name:'Cloth',category:'Physique',description:'Unity · Physics : tissu simulé (drapeau, rideau, cape) sur la surface de l’objet ; raideur, gravité, vent et collisions avec les Sphere et Capsule Colliders.',modes:['3d'],fieldLabels:uphys.unityPhysicsLabels.cloth,fieldOptions:uphys.unityPhysicsOptions.cloth,create:uphys.defaultCloth},
  {id:'rigidbody3d',name:'Rigidbody 3D',category:'Physique',description:'Masse, gravité, friction et rebond.',modes:['3d'],create:defaultRigidbody3d},
  {id:'environmentProbe3d',name:'Zone de réflexion HDR 3D',category:'Rendu',description:'Zone locale de teinte et intensité du HDRI global (pas encore une capture de cubemap locale).',modes:['3d'],create:defaultEnvironmentProbe3d},
- {id:'grab3d',name:'Objet saisissable 3D',category:'Interactions',description:'G saisir/déposer, T lancer. Nécessite Rigidbody3D et Collider3D ; portée, distance tenue et vitesse du lancer.',modes:['3d'],create:defaultGrab3d},
  {id:'sequence',name:'Déclencheur · Blueprint',category:'Comportements',description:'Événement → conditions → instructions. Ouvrir le graphe dans Blueprint.',multiple:true,create:()=>({...newSequence(),instructions:[]})},
  {id:'positionConstraint',name:'Position Constraint',category:'Constraints',description:'Unity · Constraints : suit la position d’une source (objet ou joueur) avec poids, décalage et axes contraints.',fieldLabels:unityLabels.positionConstraint,create:defaultPositionConstraint},
  {id:'rotationConstraint',name:'Rotation Constraint',category:'Constraints',description:'Unity · Constraints : copie la rotation d’une source avec poids et décalage.',fieldLabels:unityLabels.rotationConstraint,create:defaultRotationConstraint},
@@ -153,7 +164,7 @@ export const componentDependencies=Object.freeze({
  collider2d:['joint2d','effector2d'],
  rigidbody2d:['joint2d','constantForce2d'],
  collider3d:['rigidbody3d','joint3d'],
- rigidbody3d:['joint3d','constantForce']
+ rigidbody3d:['joint3d','constantForce','hingeJoint3d','fixedJoint3d']
 });
 export function componentRemovalBlockers(object,id){
  return (Object.hasOwn(componentDependencies,id)?componentDependencies[id]:[]).filter(dependent=>object?.[dependent]!=null);
@@ -168,10 +179,13 @@ export function addObjectComponent(object,id,mode){
   object[id]=[...list,...definition.create()];return true;
  }
  if(hasObjectComponent(object,id))return false;
- object[id]=definition.create();
+ object[id]=definition.createFor?definition.createFor(object):definition.create();
  if(id==='collider2d')object.collision2d=true;
- if(['rigidbody3d','joint3d'].includes(id)){object.collider3d??=defaultCollider3d();object.collision3d=true;if(id==='joint3d')object.rigidbody3d??={...defaultRigidbody3d(),lockRotations:false}}
- if(id==='constantForce'){object.collider3d??=defaultCollider3d();object.collision3d=true;object.rigidbody3d??={...defaultRigidbody3d(),lockRotations:false}}if(id==='constantForce2d'){object.collider2d??=defaultCollider2d();object.collision2d=true;object.rigidbody2d??=defaultRigidbody2d()}
+ // A body needs a collider: Unity's Box Collider, unless the object already has one (old Collider 3D included).
+ const ensureCollider3d=()=>{if(!object.collider3d&&!uphys.hasUnityCollider3d(object))object.boxCollider=uphys.defaultBoxCollider();object.collision3d=true};
+ if(['rigidbody3d','joint3d','hingeJoint3d','fixedJoint3d'].includes(id)){ensureCollider3d();if(id!=='rigidbody3d')object.rigidbody3d??={...defaultRigidbody3d(),lockRotations:false}}
+ if(['boxCollider','sphereCollider','capsuleCollider','meshCollider','characterController','articulationBody'].includes(id)){object.collision3d=true;if(id==='articulationBody')ensureCollider3d()}
+ if(id==='constantForce'){ensureCollider3d();object.rigidbody3d??={...defaultRigidbody3d(),lockRotations:false}}if(id==='constantForce2d'){object.collider2d??=defaultCollider2d();object.collision2d=true;object.rigidbody2d??=defaultRigidbody2d()}
  if(id==='collider3d')object.collision3d=true;if(['rigidbody2d','joint2d'].includes(id)){object.collider2d??=defaultCollider2d();object.collision2d=true;}if(id==='joint2d')object.rigidbody2d??=defaultRigidbody2d();if(id==='effector2d'){object.collider2d??={...defaultCollider2d(),isTrigger:true};object.collision2d=true;}return true;
 }
 // "Réinitialiser" restores default values without breaking the components that

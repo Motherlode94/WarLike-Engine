@@ -14,7 +14,7 @@ const player=()=>({id:1,type:'mesh3d',name:'Joueur',x:120,y:120,w:32,h:64,depth3
 function authored(){
  const c=cube();
  assert.equal(addObjectComponent(c,'rigidbody3d','3d'),true);
- assert.ok(c.collider3d,'Rigidbody must attach a collider');
+ assert.ok(c.boxCollider,'Rigidbody must attach a Box Collider, as in Unity');
  c.rigidbody3d.restitution=0;c.rigidbody3d.friction=.71;c.rigidbody3d.mass=2.5;
  return [player(),c,floor()];
 }
@@ -32,6 +32,12 @@ test('Inspector Rigidbody becomes a dynamic body and physically collides with fl
  assert.ok(Math.abs(body.elevation3d)<.005,'cube must stop at floor instead of tunneling through');
  assert.equal(body.grounded3d,true);
 });
+test('Box Collider: disabled or Is Trigger makes the object non-solid for the built-in solver',()=>{
+ const b=cube();assert.equal(addObjectComponent(b,'boxCollider','3d'),true);
+ assert.equal(solidBody3d(b),true);
+ b.boxCollider.isTrigger=true;assert.equal(solidBody3d(b),false);
+ b.boxCollider.isTrigger=false;b.boxCollider.enabled=false;assert.equal(solidBody3d(b),false);
+});
 test('Collider enabled in Inspector has the same collision meaning for built-in and Rapier',()=>{
  const b=cube();assert.equal(addObjectComponent(b,'collider3d','3d'),true);
  assert.equal(b.collision3d,true);assert.equal(solidBody3d(b),true);
@@ -45,18 +51,18 @@ test('Rigidbody tuning is preserved through canonical scene, project save and ex
  const originalBody=original[1],convertedBody=converted.find(e=>e.id===3);
  assert.equal(convertedBody.rigidbody3d.mass,2.5);
  assert.equal(convertedBody.rigidbody3d.friction,.71);
- assert.equal(convertedBody.collider3d.enabled,true);
+ assert.equal(convertedBody.boxCollider.enabled,true);
  restoreGameProject({...freshGameProject(),id:'physics-authoring',startupSceneId:'main',physics3d:'builtin'});
  captureGameScene(original,{x:0,y:0,zoom:1},{id:'main',name:'Test physique'});
  const saved=structuredClone(gameProject);
  restoreGameProject(saved);
  const reopened=gameProject.scenes[0].entities.find(e=>e.id===3);
  assert.deepEqual(reopened.rigidbody3d,originalBody.rigidbody3d);
- assert.deepEqual(reopened.collider3d,originalBody.collider3d);
+ assert.deepEqual(reopened.boxCollider,originalBody.boxCollider);
  const build=prepareGameDefinition({entities:original,mode:'3d',project:saved});
  const exported=structuredClone(build.project.scenes.find(s=>s.id==='main').entities);
  assert.deepEqual(exported.find(e=>e.id===3).rigidbody3d,originalBody.rigidbody3d);
- assert.deepEqual(exported.find(e=>e.id===3).collider3d,originalBody.collider3d);
+ assert.deepEqual(exported.find(e=>e.id===3).boxCollider,originalBody.boxCollider);
  const played=simulate(structuredClone(original));
  const exportedPlayed=simulate(exported);
  assert.ok(Math.abs(played.elevation3d-exportedPlayed.elevation3d)<1e-8);

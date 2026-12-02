@@ -23,6 +23,8 @@ import {PREFAB_SCRIPT_CALLS,callPrefabScript} from './script-api-prefab.js';
 const prefabCalls=new Set(PREFAB_SCRIPT_CALLS);
 import {snapshotWarScriptFields,snapshotScriptValue,restoreScriptValue} from './script-api-oop.js';
 import {EVENT_SCRIPT_CALLS,callEventsScript,deliverScriptEvents,beginEventFrame} from './script-api-events.js';
+import {PHYSICS3D_SCRIPT_CALLS,PHYSICS3D_SCRIPT_READS,callPhysics3dScript,readPhysics3dScript} from './script-api-physics-3d.js';
+const physicsCalls=new Set(PHYSICS3D_SCRIPT_CALLS),physicsReads=new Set(PHYSICS3D_SCRIPT_READS);
 const eventCalls=new Set(EVENT_SCRIPT_CALLS);
 /**
  * @param {SceneObject} entity
@@ -111,6 +113,7 @@ export function createScriptApi(entity,ctx,clock,component){
   if(name==='gd.visible')return (ctx.entities.find(o=>o.id===entity.godotNode?.visualId&&o.parentId===entity.id&&o.godotVisual===true)||entity).visible!==false;
   if(name==='collision.otherId'||name==='trigger.otherId')return component?.runtime?.physicsContact?.kind===name.split('.')[0]?component.runtime.physicsContact.otherId:0;
   if(name==='collision.otherName'||name==='trigger.otherName')return component?.runtime?.physicsContact?.kind===name.split('.')[0]?component.runtime.physicsContact.otherName:'';
+  if(physicsReads.has(name))return readPhysics3dScript(entity,ctx,name);
   if(name==='Time.deltaTime')return clock.delta;if(name==='Time.fixedDeltaTime')return .02;if(name==='Time.time')return clock.elapsed;
   if(name==='transform.position')return position();if(name.startsWith('transform.position.'))return position()[/** @type {'x'|'y'|'z'} */(name.at(-1))];
   if(name.startsWith('transform.rotation.'))return Number(entity[{x:'rotationX3d',y:three?'rotation':'rotationY3d',z:three?'rotationZ3d':'rotation'}[/** @type {'x'|'y'|'z'} */(name.at(-1))]]||0);
@@ -175,6 +178,7 @@ export function createScriptApi(entity,ctx,clock,component){
   if(name.startsWith('Save.')||name.startsWith('JSON.'))return callSaveScript(ctx,name,args);
   if(prefabCalls.has(name))return callPrefabScript(entity,ctx,name,args);
   if(eventCalls.has(name))return callEventsScript(entity,ctx,component,name,args);
+  if(physicsCalls.has(name))return callPhysics3dScript(entity,ctx,name,args,clock.delta);
   if(name==='Scene.Load'||name==='Scene.Restart'){
    if(name==='Scene.Load'&&(args.length!==1||typeof args[0]!=='string')||name==='Scene.Restart'&&args.length)throw Error('Arguments scène invalides.');
    const id=name==='Scene.Load'?args[0]:ctx.project?.activeSceneId;
@@ -364,11 +368,13 @@ export class WarScriptRuntime {
   deliverScriptEvents(listeners,(listener,method,args)=>this.invoke(/** @type {any} */(listener).entry,method,false,args),(listener,message)=>this.report(/** @type {any} */(listener).entry,Error(message)));
  }
  /**
-  * @param {{kind:string,stage:string,ownerId:number,otherId:number,otherName:string}} event
+  * @param {{kind:string,stage:string,ownerId:number,otherId:number,otherName:string,dimension?:string}} event
   */
  contact(event){
+  // 2D messages end in « 2D », as in Unity; 3D ones do not.
+  const suffix=event.dimension==='3d'?'':'2D';
   /** @type {Record<string,Record<string,string>>} */
-  const hooks={trigger:{enter:'OnTriggerEnter2D',stay:'OnTriggerStay2D',exit:'OnTriggerExit2D'},collision:{enter:'OnCollisionEnter2D',stay:'OnCollisionStay2D',exit:'OnCollisionExit2D'}};
+  const hooks={trigger:{enter:'OnTriggerEnter'+suffix,stay:'OnTriggerStay'+suffix,exit:'OnTriggerExit'+suffix},collision:{enter:'OnCollisionEnter'+suffix,stay:'OnCollisionStay'+suffix,exit:'OnCollisionExit'+suffix}};
   const method=hooks[event.kind]?.[event.stage];if(!method)return;
   for(const entry of this.instances.values()){
    if(entry.entity.id!==event.ownerId||!entry.lifecycle||entry.failed)continue;

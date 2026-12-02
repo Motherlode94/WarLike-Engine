@@ -54,6 +54,7 @@ import {timelinePreview} from './timeline-preview.js';
 import {validTerrainHeightfield} from './gaia-terrain-physics.js';
 import {waterColor,waterSettings,waterSurface3d} from './stylized-water.js';
 import {workspace} from './workspaces.js';
+import {clothActive,clothVertices} from './cloth-3d.js';
 // Lens uniforms shared by every pass: perspective FOV or orthographic Size.
 export function setProjectionUniforms(gl,u,cam){
  gl.uniform1f(u.projectionFactor,1/Math.tan((cam.fieldOfView||60)*Math.PI/360));
@@ -579,7 +580,7 @@ export function createRenderer3d(vp){
  // Frame render: HUD and WebGL drawing of one image.
  function renderFrame3d({now,dt,finishProfile}){
   const endRenderProfile=profileStart('render3d'),endGpuProfile=gpuProfiler.begin();vp.updateGizmos();vp.renderSceneCameraMarkers();
-  if(state.playing&&sequenceRuntime.messages.length){const latest=sequenceRuntime.messages.at(-1);buttons.status.textContent='3D PLAY • '+latest.text}else if(state.playing){buttons.status.textContent='3D PLAY'+(playableActor(state.entities)?' • Souris : regarder':'')}else{buttons.status.textContent='SCÈNE 3D • Alt+gauche : orbite • Molette centrale : déplacer • Clic droit + ZQSD : naviguer • F : cadrer'}if(state.playing&&playableActor(state.entities))buttons.status.textContent+=vp.grabSession.heldId!=null?' · G déposer · T lancer':' · G saisir objet physique';
+  if(state.playing&&sequenceRuntime.messages.length){const latest=sequenceRuntime.messages.at(-1);buttons.status.textContent='3D PLAY • '+latest.text}else if(state.playing){buttons.status.textContent='3D PLAY'+(playableActor(state.entities)?' • Souris : regarder':'')}else{buttons.status.textContent='SCÈNE 3D • Alt+gauche : orbite • Molette centrale : déplacer • Clic droit + ZQSD : naviguer • F : cadrer'}
   if(state.playing)buttons.status.textContent+=' · Physique : '+(vp.physicsSession?'Rapier'+(vp.physicsSession.skipped?.size?' · '+vp.physicsSession.skipped.size+' collider(s) incompatible(s)':''):gameProject.physics3d==='builtin'?'interne':rapierStatus().error?(typeof WebAssembly==='undefined'?'interne (WebAssembly désactivé par le navigateur · Edge : mode Sécurité renforcée)':'interne (Rapier indisponible)'):'chargement Rapier');
   resize();const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
   // Sky and Weather components adjust the sun the scene already has (clouds dim it, lightning
@@ -676,6 +677,8 @@ export function createRenderer3d(vp){
   for(const o of objects){
    // Keep transform-only objects in the hierarchy without submitting fallback geometry.
    if(o.visible===false&&!o.sceneCamera3d&&!o.cameraRig&&!o.lightType&&!o.audioEnabled&&!o.terrainHeightfield)continue;
+   // Unity Cloth replaces the object's own mesh while it is simulated (drawn by the effect renderer).
+   if(state.playing&&o.cloth&&clothActive(o)&&clothVertices(o))continue;
    shadowOnly=false;inShadow=true;
    // Mesh Renderer › Cast Shadows: Off leaves the shadow pass, Shadows Only leaves the visible pass.
    const casting=shadowCasting(o);if(casting==='off')inShadow=false;else if(casting==='shadowsOnly')shadowOnly=true;

@@ -273,7 +273,9 @@ export function updateEditorEntityHierarchy3d(entities,{physicsOwnsDynamics=fals
   // Convert those world-space edits into an affine delta before propagating.
   const externalEdit=hasAffinePose(o)&&reference.some((v,i)=>Math.abs(v-o.matrixReference3d[i])>1e-8);
   if(externalEdit)updateAffineEditorPose3d(o,[...o.worldMatrix3d],[...o.matrixReference3d]);
-  const worldDriven=externalEdit||(physicsOwnsDynamics&&o.rigidbody3d?.enabled&&!o.rigidbody3d.kinematic)||worldOverrideIds?.has(o.id);
+  // Articulation Body links are simulated bodies too (the immovable root excepted).
+  const articulated=!!o.articulationBody&&o.articulationBody.enabled!==false&&o.articulationBody.immovable!==true;
+  const worldDriven=externalEdit||(physicsOwnsDynamics&&(o.rigidbody3d?.enabled&&!o.rigidbody3d.kinematic||articulated))||worldOverrideIds?.has(o.id);
   let world;
   if(parentWorld){
    if(worldDriven||!Array.isArray(o.localMatrix3d)){

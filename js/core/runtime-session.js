@@ -16,6 +16,8 @@ import {webScriptRuntime} from './web-script-runtime.js';
 import {nativeScriptEntities,nativeScriptSources} from './csharp-sources.js';
 import {warScriptRuntime} from './war-script-runtime.js';
 import {physicsContactEvents2d} from './physics-contact-events-2d.js';
+import {physicsContactEvents3d} from './physics-contact-events-3d.js';
+import {activeRapierScene3d} from './rapier-physics-3d.js';
 import {workspace} from './workspaces.js';
 import {gameplayKeys,gameplayInputBlocked} from './gameplay-input.js';
 import {isLanGuest} from './lan-state.js';
@@ -47,7 +49,7 @@ export function stopRuntimeSession(){
  revision=null;initializedScene=null;pending=null;elapsed=0;nativeCanStop=false;
  webScene=null;webLoading=false;webElapsed=0;scriptPreviousKeys=new Set();scriptFrameInput=null;
  const errors=cleanupPlay([
-  ()=>physicsContactEvents2d.reset(),resetAnimationRuntime,()=>webScriptRuntime.stop(),
+  ()=>physicsContactEvents2d.reset(),()=>physicsContactEvents3d.reset(),resetAnimationRuntime,()=>webScriptRuntime.stop(),
   ()=>{if(stopNative)Promise.resolve(requestNative('/stop',{revision:stoppedRevision})).catch(()=>{})},
   ()=>warScriptRuntime.stop(),resetScriptSaves,resetPrefabRuntime,()=>resetScriptEvents(),announce
  ]);
@@ -89,6 +91,13 @@ function finishSampledBrowserFrame(dt,update,run,isolated=false){if(run){if(!isL
   for(const event of physicsContactEvents2d.update(state.entities)){
    warScriptRuntime.contact(event);
    emitSequenceSignal('physics2d:'+event.kind+':'+event.stage+':'+event.ownerId,event.otherId);
+  }
+ }
+ if(run&&!isLanGuest()&&workspace.mode==='3d'&&gameIsRunning()){
+  // Unity 3D messages: OnCollisionEnter/Stay/Exit and OnTriggerEnter/Stay/Exit.
+  for(const event of physicsContactEvents3d.update(state.entities,activeRapierScene3d())){
+   warScriptRuntime.contact(event);
+   emitSequenceSignal('physics3d:'+event.kind+':'+event.stage+':'+event.ownerId,event.otherId);
   }
  }
  if(run&&!isLanGuest()){profileScope('animation',()=>stepEntityAnimations(state.entities,dt,{mode:workspace.mode,onEvent:animationEvent}));profileScope('warscript',()=>warScriptRuntime.late());if(!isolated)webScriptRuntime.late();}captureWebComponents(state.entities,sequenceRuntime.globals);if(run&&scriptFrameInput){scriptPreviousKeys=new Set(scriptFrameInput.keys);}}

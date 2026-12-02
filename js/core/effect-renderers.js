@@ -4,6 +4,7 @@
 // X, ground Y (world Z) and height z (scene units), like the rest of the engine.
 import {rotationQuaternion3d} from './collider-3d.js';
 import {quaternionRotate3} from './math-kernel.js';
+import {clothTriangles} from './cloth-3d.js';
 
 const n=(value,fallback=0)=>Number.isFinite(Number(value))?Number(value):fallback;
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,n(value,min)));
@@ -161,11 +162,14 @@ export function createEffectRenderer3d(gl){
  function draw(cam,entities,size,{dt=0,project=null}={}){
   stats.vertices=0;if(!cam)return;
   const strips=effectStrips(entities,'3d'),flares=(entities||[]).filter(o=>o?.lensFlare&&o.lensFlare.enabled!==false&&o.enabled!==false),halos=haloDiscs(entities,'3d');
-  if(!strips.length&&!flares.length&&!flareAlpha.size&&!halos.length)return;
+  const cloth=clothTriangles(entities);
+  if(!strips.length&&!flares.length&&!flareAlpha.size&&!halos.length&&!cloth.length)return;
   gl.useProgram(program);
   gl.uniform3fv(u.Eye,cam.eye);gl.uniform3fv(u.Right,cam.right);gl.uniform3fv(u.Up,cam.up);gl.uniform3fv(u.Forward,cam.forward);
   gl.uniform1f(u.Aspect,size[0]/Math.max(1,size[1]));gl.uniform1f(u.Projection,1/Math.tan((cam.fieldOfView||60)*Math.PI/360));gl.uniform1f(u.Near,cam.nearClip||.1);gl.uniform1f(u.Far,cam.farClip||300);
   gl.uniform1i(u.Ortho,cam.projection==='orthographic'?1:0);gl.uniform1f(u.OrthoSize,Math.max(.01,Number(cam.orthographicSize)||5));
+  // Unity Cloth: opaque, two-sided, written to depth so the rest of the scene sorts against it.
+  if(cloth.length){gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.disable(gl.CULL_FACE);upload(cloth);gl.uniform1i(u.Screen,0);gl.drawArrays(gl.TRIANGLES,0,cloth.length/7);stats.vertices+=cloth.length/7}
   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.enable(gl.DEPTH_TEST);gl.depthMask(false);
   const data=[];
   for(const strip of strips){

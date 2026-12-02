@@ -6,7 +6,7 @@ import {componentMenuPath,componentMenuChildren,componentMenuGroupItems,componen
 
 const nativeKinds=['Rigidbody'];
 // The same entries the picker builds, without the DOM.
-const menu=mode=>[...componentChoices(mode).map(d=>({...d,name:unityComponentNames[d.id]||d.name,cardTitle:d.name})),...(mode==='3d'?[{id:'light',name:'Light'}]:[]),{id:'audio',name:'Audio Source'},...componentShapePresets({},mode),...nativeKinds.map(kind=>({id:'data-'+kind,name:nativeComponentName(kind,true)}))];
+const menu=mode=>[...componentChoices(mode).filter(d=>!d.legacy).map(d=>({...d,name:unityComponentNames[d.id]||d.name,cardTitle:d.name})),...(mode==='3d'?[{id:'light',name:'Light'}]:[]),{id:'audio',name:'Audio Source'},...componentShapePresets({},mode),...nativeKinds.map(kind=>({id:'data-'+kind,name:nativeComponentName(kind,true)}))];
 const pathOf=option=>componentMenuPath(option,unityComponentCategory(option));
 
 test('Miscellaneous only holds what Unity files there',()=>{
@@ -37,10 +37,7 @@ test('Unity categories list their components directly, in alphabetical order, un
  assert.ok(names('2d','Audio').includes('Audio Source')&&names('2d','Audio').includes('Audio Listener'));
  assert.deepEqual(names('2d','Tilemap'),['Tilemap']);
  assert.ok(names('3d','Animation').includes('Animator'));
- // The WarLike name stays searchable and still identifies the Inspector card.
- const box=menu('3d').find(option=>option.id==='collider3d');
- assert.equal(box.cardTitle,'Collider 3D');
- assert.equal(componentBrowserMatches(box,'collider 3d'),true);
+ for(const name of ['Character Controller','Mesh Collider','Wheel Collider','Terrain Collider','Hinge Joint','Fixed Joint','Articulation Body','Cloth'])assert.ok(physics.includes(name),name);
  for(const id of Object.keys(unityComponentNames))assert.ok([...menu('2d'),...menu('3d')].some(option=>option.id===id),'renamed entry exists: '+id);
 });
 
@@ -66,20 +63,12 @@ test('categories follow Unity’s order',()=>{
 });
 
 test('each collider shape has its own entry that adds the real component',()=>{
- const body={id:1,name:'Caisse'};
- const [sphere,capsule]=componentShapePresets(body,'3d');
- assert.equal(sphere.name,'Sphere Collider');
- assert.equal(capsule.name,'Capsule Collider');
- assert.deepEqual(pathOf(sphere),['Physics','Colliders']);
- assert.equal(sphere.attached,false);
- assert.equal(sphere.add(),true);
- assert.equal(body.collider3d.shape,'sphere');
- assert.equal(body.collider3d.enabled,true);
- assert.equal(sphere.cardKey,'collider3d');
- // One collider per object: the other shape is refused and nothing is overwritten.
- assert.equal(componentShapePresets(body,'3d')[1].attached,true);
- assert.equal(capsule.add(),false);
- assert.equal(body.collider3d.shape,'sphere');
+ // 3D: Box, Sphere, Capsule and Mesh Collider are components of their own (no preset of a shared one).
+ assert.deepEqual(componentShapePresets({id:1},'3d'),[]);
+ const entries=menu('3d').filter(option=>['boxCollider','sphereCollider','capsuleCollider','meshCollider'].includes(option.id));
+ assert.deepEqual(entries.map(option=>option.name).sort(),['Box Collider','Capsule Collider','Mesh Collider','Sphere Collider']);
+ for(const option of entries)assert.deepEqual(pathOf(option),['Physics','Colliders'],option.id);
+ assert.ok(!menu('3d').some(option=>option.id==='collider3d'&&!option.legacy),'the old WarLike collider is not offered');
  const coin={id:3,name:'Pièce'};
  const [circle,capsule2d]=componentShapePresets(coin,'2d');
  assert.equal(circle.name,'Circle Collider 2D');
@@ -87,16 +76,18 @@ test('each collider shape has its own entry that adds the real component',()=>{
  assert.equal(coin.collider2d.shape,'circle');
  assert.equal(capsule2d.add(),false);
  assert.deepEqual(pathOf(circle),['Physics 2D','Colliders']);
- assert.equal(componentShapePresets(coin,'3d').length,2);
+ assert.equal(componentShapePresets(coin,'3d').length,0);
 });
 
 test('the search finds components by the names used in other engines',()=>{
  const find=(mode,query)=>rankComponentBrowserOptions(menu(mode).filter(option=>componentBrowserMatches(option,query)),query).map(option=>option.id);
- assert.ok(find('3d','box collider').includes('collider3d'));
- assert.equal(find('3d','sphere collider')[0],'collider3d-sphere');
+ assert.equal(find('3d','box collider')[0],'boxCollider');
+ assert.equal(find('3d','sphere collider')[0],'sphereCollider');
+ assert.equal(find('3d','character controller')[0],'characterController');
+ assert.equal(find('3d','wheel collider')[0],'wheelCollider');
+ assert.equal(find('3d','tissu')[0],'cloth');
  assert.ok(find('3d','spot light').includes('light'));
  assert.ok(find('3d','soleil').includes('light'));
- assert.equal(find('3d','box collider')[0],'collider3d');
  assert.equal(find('3d','rigidbody')[0],'rigidbody3d');
  assert.ok(find('2d','circle collider').includes('collider2d-circle'));
  assert.ok(find('2d','audio source').includes('audio'));

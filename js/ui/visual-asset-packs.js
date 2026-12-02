@@ -1,3 +1,5 @@
+import {slimeQuestScripts} from '../../script-editor/slime-quest-scripts.js';
+import {applyScriptSave,newId} from '../../script-editor/core.js';
 import {bindPrefabDrag} from './prefab-drag-drop.js';
 import {bindBehaviorDrag} from './editor-behavior-drag-drop.js';
 import {listProjectDocuments,projectCreateTypes,removeProjectDocument} from './project-create-browser.js';
@@ -27,6 +29,7 @@ const categoryNames={Characters:'Personnages',Weapons:'Armes et munitions',Vehic
 const groupedPacks=new Map();for(const asset of includedModels){const key=asset.author+' / '+asset.pack;if(!groupedPacks.has(key))groupedPacks.set(key,[]);groupedPacks.get(key).push(asset)}
 const packGroups=[...groupedPacks.values()];
 const PACKS=[
+ {id:'slime-quest-scripts',mode:'2d',name:'Slime Quest · WarScript',type:'script',assets:()=>slimeQuestScripts.map((script,index)=>({id:'slime-script-'+index,name:script.name,filename:script.name,exampleSource:script.source}))},
  {id:'project-scenes',mode:'any',name:'Projet · Scènes',type:'scene',assets:()=>gameProject.scenes.length?gameProject.scenes.map(a=>({...a,sceneId:a.id,id:'scene-file-'+a.id,filename:a.id+'.scene.json'})):[{id:'scene-file-'+gameProject.activeSceneId,sceneId:gameProject.activeSceneId,name:'Scène actuelle',filename:gameProject.activeSceneId+'.scene.json'}]},
  {id:'project-scripts',mode:'any',name:'Projet · Scripts',type:'script',assets:()=>[...(gameProject.scripts||[]).map(s=>({id:s.id,scriptId:s.id,name:s.name,filename:s.name,ownerId:state.entities.find(o=>o.scripts?.includes(s.id))?.id})),...state.entities.filter(o=>o.csharpScript&&!o.csharpScript.scriptId).map(o=>({id:'script-file-'+o.id,name:o.csharpScript.name||o.name+'.cs',filename:o.csharpScript.name||o.name+'.cs',ownerId:o.id}))]},
  {id:'project-blueprints',mode:'any',name:'Projet · Blueprints',type:'blueprint',assets:()=>state.entities.flatMap(owner=>[[-1,owner.sequence],...(owner.sequences||[]).map((sequence,index)=>[index,sequence])].filter(([,sequence])=>sequence).map(([index,sequence])=>({id:'blueprint-'+owner.id+'-'+index,name:(sequence.name||sequence.event)+' · '+owner.name,ownerId:owner.id,sequenceIndex:index})))},
@@ -98,6 +101,7 @@ export function initVisualAssetPacks(){
   for(const [id,label] of [['project-scenes','Scènes'],['project-scripts','Scripts'],['project-blueprints','Blueprints'],['project-prefabs','Prefabs'],['project-documents','Documents'],['project-imports','Imports']]){const filePack=packs.find(p=>p.id===id);if(filePack)project.append(folderButton(id,label,()=>choose(id),pack.id===id,uniqueAssets(filePack.assets()).length))}
   folders.append(project);
   const library=section('library','Bibliothèque intégrée',true);
+  if(workspace.mode==='2d')library.append(folderButton('slime-quest-scripts','Slime Quest · WarScript',()=>choose('slime-quest-scripts'),pack.id==='slime-quest-scripts',slimeQuestScripts.length));
   if(workspace.mode==='3d'){
    const models=section('models','Modèles 3D',true);
    models.append(folderButton('included-all-3d','Tous les modèles',()=>choose('included-all-3d'),pack.id==='included-all-3d'&&!category.value,uniqueAssets(includedModels).length));
@@ -112,6 +116,7 @@ export function initVisualAssetPacks(){
   breadcrumb.title=breadcrumb.textContent;resultCount.textContent=result.total+' '+noun;
   folders.scrollTop=folderScroll;
   if(focusedFolder){const target=[...folders.querySelectorAll('[data-folder-id]')].find(node=>node.dataset.folderId===focusedFolder);target?.focus({preventScroll:true})}
+  if(pack.id==='slime-quest-scripts')button(actions,'Copier tous les scripts dans Assets',()=>{if(state.playing)return;const missing=slimeQuestScripts.filter(s=>!(gameProject.scripts||[]).some(e=>e.name===s.name));if((gameProject.scripts||[]).length+missing.length>64){info.textContent='Limite de 64 scripts par projet.';return}for(const script of missing)applyScriptSave(gameProject,{script:{id:newId(),name:script.name,source:script.source},baseRevision:0});if(missing.length){record('Importer les scripts Slime Quest');notify()}choose('project-scripts');info.textContent=missing.length+' scripts ajoutés, sans écraser les scripts existants.'});
   if(pack.type==='ui'){
    for(const [skin,label] of [['kenney-blue','Habillage bleu des menus'],['kenney-grey','Habillage gris des menus']])button(actions,label,()=>{gameProject.uiSkin=skin;record('Interface du jeu : '+skin);notify();info.textContent='Habillage appliqué aux menus de pause et de démarrage du jeu. Kenney · UI Pack · CC0-1.0'});
   }
@@ -142,6 +147,7 @@ export function initVisualAssetPacks(){
    const openAsset=async()=>{
     if(state.playing)return;
     if(pack.type==='scene'){captureGameScene(state.entities,state.camera,{name:sceneDefinition(gameProject.activeSceneId)?.name||'Scène principale'});const scene=sceneDefinition(asset.sceneId);if(scene){gameProject.activeSceneId=scene.id;replaceEntities(structuredClone(scene.entities),'visual-asset-packs');state.camera=structuredClone(scene.camera);state.selected=[];state.nextId=Math.max(0,...state.entities.map(o=>o.id))+1;record('Ouvrir la scène '+scene.name);notify();document.dispatchEvent(new Event('warlike:project'))}return}
+    if(pack.id==='slime-quest-scripts'){try{let script=(gameProject.scripts||[]).find(s=>s.name===asset.name);if(!script){script=applyScriptSave(gameProject,{script:{id:newId(),name:asset.name,source:asset.exampleSource},baseRevision:0}).script;record('Importer '+asset.name);notify()}document.dispatchEvent(new CustomEvent('warlike:script-open',{detail:{scriptId:script.id}}));}catch(error){info.textContent=error.message}return}
     if(pack.type==='script'){if(asset.ownerId)state.selected=[asset.ownerId];notify();document.dispatchEvent(new CustomEvent('warlike:script-open',{detail:{scriptId:asset.scriptId,entityId:asset.ownerId}}));return}
     if(pack.type==='blueprint'){document.dispatchEvent(new CustomEvent('warlike:open-blueprint-defaults',{detail:{ownerId:asset.ownerId}}));return}
     if(pack.type==='prefab'){const result=instantiatePrefabHierarchy(asset.prefabRecord,state.nextId,160,160);state.entities.push(...result.entities);state.nextId=result.nextId;state.selected=[result.rootId];record('Instancier '+asset.name);notify();return}

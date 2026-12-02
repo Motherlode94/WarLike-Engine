@@ -4,7 +4,7 @@ name: Player bundle (exported games)
 on:
   pull_request:
   push:
-    branches: [main, feat/ws-phy01-rigidbody, feat/edit-collider-2d]
+    branches: [main, feat/ws-phy01-rigidbody, feat/edit-collider-2d, feat/camera-background-2d]
     paths-ignore:
       - js/runtime/player.bundle.js
       - runtime-files.json
@@ -31,6 +31,16 @@ jobs:
           if ! git diff --cached --quiet; then
             git commit -m "build(runtime): regenerate integration player bundle"
             git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+      - name: Publish regenerated Camera 2D background bundle
+        if: github.event_name == 'push' && github.ref == 'refs/heads/feat/camera-background-2d' && github.repository == 'Motherlode94/WarLike-Engine'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- js/runtime/player.bundle.js runtime-files.json js/core/player-modules.js
+          if ! git diff --cached --quiet; then
+            git commit -m "build(runtime): regenerate camera background player bundle"
+            git push origin HEAD:feat/camera-background-2d
           fi
       - name: Pull request — generated files must be committed
         if: github.event_name == 'pull_request'

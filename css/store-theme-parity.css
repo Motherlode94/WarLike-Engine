@@ -100,7 +100,7 @@ html[data-warlike-app="warlike-engine"] body.reference-engine:not(.hub-open):not
  border:1px solid var(--warlike-palette-border,#4b5565)!important;
 }
 html[data-warlike-app="warlike-engine"] body.reference-engine:not(.hub-open):not(.warlike-game-build) #editorSwatches button{
- background-color:var(--swatch-color)!important;
+ background-color:var(--swatch-color);
  background-image:none!important;
  border:1px solid var(--warlike-palette-border,#4b5565)!important;
  opacity:1!important;

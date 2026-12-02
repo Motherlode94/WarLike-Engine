@@ -1,4 +1,21 @@
-# Colliders 2D d'Unity dans WarLike Engine
+# Physique 2D d'Unity dans WarLike Engine
+
+## Deux moteurs 2D
+
+| Moteur | Projets | Ce qu'il fait |
+| --- | --- | --- |
+| **Rapier 2D** (Dimforge, WebAssembly) | tous les projets créés depuis le 2 décembre 2026 | Comme Box2D dans Unity : les corps **tournent** ; les polygones concaves sont de vrais polygones ; les Hinge, Fixed, Distance, Spring, Slider et Wheel Joint 2D sont de vraies articulations, avec moteurs et limites ; les plateformes à sens unique filtrent les contacts. Freeze Rotation empêche un corps de tourner : les personnages enregistrés sans ce réglage restent droits. |
+| **Interne** (WarLike) | les projets enregistrés avant | Formes alignées sur les axes, sans rotation, comme avant. |
+
+Le choix se fait dans les réglages du projet (fenêtre Blueprint › Réglages › « Moteur physique 2D »). Il est enregistré dans le projet et repris par le jeu exporté. Un ancien projet ne change de moteur que si tu le demandes, car ses objets se mettraient à tourner et à tomber autrement.
+
+Avec Rapier 2D :
+- Les positions restent en px, avec 64 px = 1 m, et l'axe y vers le bas. Les angles suivent la convention de WarLike (rotation positive = sens horaire à l'écran). Comme dans Unity, un Motor Speed positif de Hinge Joint 2D tourne dans le sens anti-horaire. La rotation est continue et compte les tours.
+- Le Rigidbody 2D gagne Linear Damping, Angular Damping, Angular Velocity et Freeze Rotation.
+- Les liaisons gagnent leurs réglages Unity : Hinge Joint 2D (Use Motor, Motor Speed, Maximum Motor Force, Use Limits, Lower/Upper Angle, Enable Collision), Slider Joint 2D (Maximum Motor Force), Wheel Joint 2D (moteur), Friction Joint 2D (Max Torque).
+- `Move()` dans un script passe par le contrôleur cinématique de Rapier : il est arrêté par les murs, rotations comprises.
+
+## Colliders 2D
 
 Depuis le 2 décembre 2026, Add Component › Physics 2D (projets 2D) propose les colliders d'Unity comme vrais composants, avec leurs réglages sous leurs noms anglais. Ils fonctionnent en Play et dans le jeu exporté, sur le solveur 2D de WarLike.
 
@@ -21,6 +38,24 @@ Ajouter un **Rigidbody 2D** à un objet sans collider lui ajoute un Box Collider
 
 ## Vérifications
 
+- `tests/rapier-physics-2d.test.mjs` (Rapier 2D WASM réel), 12 tests :
+  - caisse inclinée qui se remet à plat ;
+  - Freeze Rotation ;
+  - balle qui roule sur une rampe ;
+  - polygone concave ;
+  - trigger ;
+  - Hinge avec moteur, limites et plusieurs tours ;
+  - Slider et corde ;
+  - plateforme à sens unique ;
+  - Composite, Tilemap et Custom ;
+  - `Move()` ;
+  - téléportations et reconstruction ;
+  - réglage des anciens projets.
+- `scripts/test-rapier-2d-browser.mjs` (Chromium) :
+  - l'éditeur joue la scène sur Rapier 2D, puis Stop la rétablit ;
+  - un projet enregistré sans le réglage rouvre sur le moteur interne ;
+  - le jeu exporté charge Rapier 2D depuis ses propres fichiers.
+
 - `tests/unity-physics-2d-components.test.mjs` couvre :
   - formes ajustées au sprite ;
   - balle qui tombe sur un Box Collider 2D ;
@@ -37,7 +72,7 @@ Ajouter un **Rigidbody 2D** à un objet sans collider lui ajoute un Box Collider
 
 ## Limites connues
 
-- Le solveur 2D de WarLike ne fait **pas tourner les corps** : les formes restent alignées sur les axes, même si le sprite est tourné (sauf Edge, Polygon et Custom, dont les points sont placés tels quels). Unity simule les rotations avec Box2D.
-- Un seul collider par objet donne la forme du corps (Box, puis Circle, puis Capsule) ; pour en combiner plusieurs, utiliser un Composite Collider 2D.
+- Moteur interne seulement : les corps ne tournent pas, et un seul collider par objet donne la forme du corps. Avec Rapier 2D, tous les colliders d'un objet forment son corps.
+- Rapier 2D : ses groupes de collision ont 16 bits, donc les layers 16 à 31 sont repliés sur 0 à 15. La Wheel Joint 2D est un ressort de suspension vers le corps relié, sans axe imposé. Les messages de contact ne concernent que les paires où au moins un corps bouge, comme dans Unity.
 - Dans un Composite Collider 2D, cercles et capsules entrent par leur boîte englobante. Un collider coché « Used By Composite » sans Composite Collider 2D sur son objet ou un parent ne collisionne pas.
 - Pas de Physics Material 2D : friction et rebond se règlent sur le Rigidbody 2D.

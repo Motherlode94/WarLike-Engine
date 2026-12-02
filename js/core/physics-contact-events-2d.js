@@ -9,6 +9,7 @@ import {tilemapColliders2d} from './tilemap-2d.js';
 import {colliderShape2d,colliderSeparation2d,collider2dOf} from './collider-shapes-2d.js';
 import {compositeParts2d,unitySegments2d} from './unity-physics-2d.js';
 import {boxSegmentPush,segmentColliders2d} from './physics-2d-unity.js';
+import {activeRapierScene2d,rapierContactPairs2d} from './rapier-physics-2d.js';
 /**
  * @param {SceneObject} o
  */
@@ -55,11 +56,13 @@ export class ContactEvents2d {
   const solids=objects.filter(e=>solidCollider2d(e));
   const cells=[...tilemapColliders2d((entities||[]).filter(involved)),...compositeParts2d((entities||[]).filter(involved))];
   const solidSegments=segmentColliders2d(entities||[],null),triggerSegments=unitySegments2d(entities||[],null,{triggers:true});
+  // Rapier 2D: the contacts and sensor overlaps of the physics world itself (rotated shapes included).
+  const rapier=activeRapierScene2d();
   /** @type {Map<string,ContactPair2d>} */
-  const current=new Map();
+  const current=rapier?rapierContactPairs2d(rapier):new Map();
   /** @type {ContactEvent2d[]} */
   const events=[];
-  for(let i=0;i<objects.length;i++){
+  if(!rapier)for(let i=0;i<objects.length;i++){
    const a=objects[i],ab=box(a);
    for(let j=i+1;j<objects.length;j++){
     const b=objects[j];if(!dynamic(a)&&!dynamic(b)||!collisionLayersAllow2d(a,b))continue;

@@ -4,6 +4,7 @@ import {colliderShape2d} from '../core/collider-shapes-2d.js';
 import {hasCollider2dComponent} from '../core/unity-physics-2d.js';
 import {state,notify} from '../core/state.js';
 import {record} from '../core/history.js';
+import {gameProject} from '../core/game-project.js';
 export function renderPhysics2d(root,o,{component,field,selectField}){
  if(o.lightType||o.audioEnabled)return;
  const flag=(parent,data,key,label,attach)=>{const row=document.createElement('label'),input=document.createElement('input');row.className='logic-flag';input.type='checkbox';input.checked=!!data[key];input.disabled=state.playing;input.onchange=()=>{attach?.();data[key]=input.checked;record('Physique 2D : '+label);notify()};row.append(input,document.createTextNode(label));parent.append(row)};
@@ -18,7 +19,11 @@ export function renderPhysics2d(root,o,{component,field,selectField}){
  });
  if(o.rigidbody2d)component(root,'Rigidbody 2D',body=>{
   const rb=o.rigidbody2d;flag(body,rb,'enabled','Simulation active');selectField(body,rb,'bodyType','Type de corps',[{value:'dynamic',label:'Dynamique · gravité'},{value:'kinematic',label:'Cinématique · vitesse'},{value:'static',label:'Statique · obstacle'}]);
-  numbers(body,rb,[['mass','Masse'],['gravity','Gravité · px/s²'],['gravityScale','Multiplicateur gravité'],['restitution','Rebond · 0 à 1'],['friction','Friction · 0 à 1'],['vx','Vitesse X · px/s'],['vy','Vitesse Y · px/s']]);
+  numbers(body,rb,[['mass','Masse'],['gravity','Gravité · px/s²'],['gravityScale','Multiplicateur gravité'],['restitution','Rebond · 0 à 1'],['friction','Friction · 0 à 1'],['vx','Vitesse X · px/s'],['vy','Vitesse Y · px/s'],['linearDamping','Linear Damping'],['angularDamping','Angular Damping'],['angularVelocity','Angular Velocity · °/s']]);
+  // Unity Constraints › Freeze Rotation Z. Older characters (no value saved) stay upright.
+  const freeze=document.createElement('label'),box=document.createElement('input');freeze.className='logic-flag';box.type='checkbox';box.checked=rb.freezeRotation??actor2d(o);box.disabled=state.playing;
+  box.onchange=()=>{rb.freezeRotation=box.checked;record('Physique 2D · Freeze Rotation');notify()};freeze.append(box,document.createTextNode(' Freeze Rotation · le corps ne tourne pas'));body.append(freeze);
+  const engine=document.createElement('small');engine.textContent=gameProject.physics2d==='rapier'?'Physique 2D : Rapier · les corps tournent (Freeze Rotation pour l’empêcher).':'Physique 2D : interne · formes alignées sur les axes, sans rotation. Rapier se choisit dans les réglages du projet.';body.append(engine);
  });
  if(o.joint2d)component(root,'Articulation 2D',body=>{
   const joint=o.joint2d;flag(body,joint,'enabled','Articulation active');

@@ -41,12 +41,12 @@ export const defaultAreaEffector2d=()=>({enabled:true,forceAngle:90,forceMagnitu
 export const defaultDistanceJoint2d=()=>({enabled:true,connectedId:0,autoConfigureDistance:true,distance:64,maxDistanceOnly:false});
 export const defaultSpringJoint2d=()=>({enabled:true,connectedId:0,autoConfigureDistance:true,distance:64,frequency:1,dampingRatio:0});
 export const defaultFixedJoint2d=()=>({enabled:true,connectedId:0,frequency:0,dampingRatio:0});
-export const defaultHingeJoint2d=()=>({enabled:true,connectedId:0,anchorX:0,anchorY:0});
-export const defaultSliderJoint2d=()=>({enabled:true,connectedId:0,angle:0,useLimits:false,lowerTranslation:-100,upperTranslation:100,useMotor:false,motorSpeed:0});
+export const defaultHingeJoint2d=()=>({enabled:true,connectedId:0,anchorX:0,anchorY:0,enableCollision:false,useMotor:false,motorSpeed:0,maxMotorTorque:1000,useLimits:false,lowerAngle:-90,upperAngle:90});
+export const defaultSliderJoint2d=()=>({enabled:true,connectedId:0,angle:0,useLimits:false,lowerTranslation:-100,upperTranslation:100,useMotor:false,motorSpeed:0,maxMotorForce:10000});
 export const defaultTargetJoint2d=()=>({enabled:true,targetX:0,targetY:0,followPlayer:false,frequency:5,dampingRatio:1,maxForce:10000});
-export const defaultFrictionJoint2d=()=>({enabled:true,maxForce:300});
+export const defaultFrictionJoint2d=()=>({enabled:true,maxForce:300,maxTorque:100});
 export const defaultRelativeJoint2d=()=>({enabled:true,connectedId:0,linearOffsetX:0,linearOffsetY:-64,maxForce:10000,correctionScale:.3});
-export const defaultWheelJoint2d=()=>({enabled:true,connectedId:0,angle:90,frequency:4,dampingRatio:.7,suspensionDistance:24});
+export const defaultWheelJoint2d=()=>({enabled:true,connectedId:0,angle:90,frequency:4,dampingRatio:.7,suspensionDistance:24,useMotor:false,motorSpeed:0,maxMotorTorque:1000});
 
 const conn={connectedId:'Connected Body · ID (0 = point du monde au démarrage)'};
 export const physics2dUnityLabels=Object.freeze({
@@ -60,12 +60,12 @@ export const physics2dUnityLabels=Object.freeze({
  distanceJoint2d:{enabled:'Actif',...conn,autoConfigureDistance:'Auto Configure Distance · distance au démarrage',distance:'Distance · px',maxDistanceOnly:'Max Distance Only · corde (peut se rapprocher)'},
  springJoint2d:{enabled:'Actif',...conn,autoConfigureDistance:'Auto Configure Distance · distance au démarrage',distance:'Distance · px',frequency:'Frequency · Hz (raideur)',dampingRatio:'Damping Ratio (0–1)'},
  fixedJoint2d:{enabled:'Actif',...conn,frequency:'Frequency (0 = rigide)',dampingRatio:'Damping Ratio'},
- hingeJoint2d:{enabled:'Actif',...conn,anchorX:'Anchor X · pivot depuis le centre',anchorY:'Anchor Y'},
- sliderJoint2d:{enabled:'Actif',...conn,angle:'Angle · axe de glissement (°)',useLimits:'Use Limits',lowerTranslation:'Lower Translation',upperTranslation:'Upper Translation',useMotor:'Use Motor',motorSpeed:'Motor Speed · px/s'},
+ hingeJoint2d:{enabled:'Actif',...conn,anchorX:'Anchor X · pivot depuis le centre',anchorY:'Anchor Y',enableCollision:'Enable Collision',useMotor:'Use Motor (Rapier 2D)',motorSpeed:'Motor Speed · °/s',maxMotorTorque:'Maximum Motor Force',useLimits:'Use Limits (Rapier 2D)',lowerAngle:'Lower Angle · °',upperAngle:'Upper Angle · °'},
+ sliderJoint2d:{enabled:'Actif',...conn,angle:'Angle · axe de glissement (°)',useLimits:'Use Limits',lowerTranslation:'Lower Translation',upperTranslation:'Upper Translation',useMotor:'Use Motor',motorSpeed:'Motor Speed · px/s',maxMotorForce:'Maximum Motor Force'},
  targetJoint2d:{enabled:'Actif',targetX:'Target X (monde)',targetY:'Target Y (monde)',followPlayer:'Cible = joueur',frequency:'Frequency',dampingRatio:'Damping Ratio',maxForce:'Max Force'},
- frictionJoint2d:{enabled:'Actif',maxForce:'Max Force'},
+ frictionJoint2d:{enabled:'Actif',maxForce:'Max Force',maxTorque:'Max Torque (Rapier 2D)'},
  relativeJoint2d:{enabled:'Actif',...conn,linearOffsetX:'Linear Offset X',linearOffsetY:'Linear Offset Y',maxForce:'Max Force',correctionScale:'Correction Scale (0–1)'},
- wheelJoint2d:{enabled:'Actif',...conn,angle:'Angle de suspension (°, 90 = vertical)',frequency:'Suspension Frequency',dampingRatio:'Suspension Damping',suspensionDistance:'Course de suspension'}
+ wheelJoint2d:{enabled:'Actif',...conn,angle:'Angle de suspension (°, 90 = vertical)',frequency:'Suspension Frequency',dampingRatio:'Suspension Damping',suspensionDistance:'Course de suspension',useMotor:'Use Motor (Rapier 2D)',motorSpeed:'Motor Speed · °/s',maxMotorTorque:'Maximum Motor Force'}
 });
 export const physics2dUnityOptions=Object.freeze({pointEffector2d:{forceMode:[['constant','Constant'],['inverseLinear','Inverse Linear'],['inverseSquared','Inverse Squared']]}});
 

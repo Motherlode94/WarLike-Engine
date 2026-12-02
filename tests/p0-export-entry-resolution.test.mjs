@@ -38,6 +38,6 @@ test('export contains player dependency modules without authoring code (no bare 
  const boot=await readFile(new URL('../js/game-build-player.js',import.meta.url),'utf8');
  assert.match(boot,/await import\(['"]\.\/runtime\/bootstrap\.js['"]\)/);
  assert.ok(!shipped.has('js/editor.js'));assert.ok(![...shipped].some(f=>f.startsWith('js/ui/')));
- assert.deepEqual([...files].filter(f=>/\.m?js$/.test(f)).sort(),['js/assets/free-2d-assets.js','js/assets/free-game-assets.js','js/assets/imported-models-3d.js','js/assets/kaykit-game-assets.js','js/assets/quaternius-game-assets.js','js/runtime/player.bundle.js','native/dist/warlike_pathfinding.mjs','vendor/rapier3d/rapier.mjs'],'one engine file plus the files the export rewrites or that load their neighbours');
+ assert.deepEqual([...files].filter(f=>/\.m?js$/.test(f)).sort(),['js/assets/free-2d-assets.js','js/assets/free-game-assets.js','js/assets/imported-models-3d.js','js/assets/kaykit-game-assets.js','js/assets/quaternius-game-assets.js','js/runtime/player.bundle.js','native/dist/warlike_pathfinding.mjs','vendor/rapier2d/rapier.mjs','vendor/rapier3d/rapier.mjs'],'one engine file plus the files the export rewrites or that load their neighbours');
  assert.doesNotMatch(boot,/await import\(['"]\/(?:editor|camera)\//);
 });

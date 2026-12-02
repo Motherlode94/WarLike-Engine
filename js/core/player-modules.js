@@ -129,6 +129,7 @@ export const playerModules=[
   "js/core/removed-blueprint-nodes.js",
   "js/core/removed-components.js",
   "js/core/render-quality.js",
+  "js/core/render-settings.js",
   "js/core/renderer.js",
   "js/core/runtime-capabilities.js",
   "js/core/runtime-profiler.js",

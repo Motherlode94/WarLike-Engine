@@ -74,7 +74,8 @@ test('a scene without a volume in reach is rendered exactly as before',()=>{
  assert.match(view,/float fog=1\.-exp\(-pow\(max\(0\.,eyeDistance-22\.\)\*uFogDensity,2\.\)\);\n float fogAmount=clamp\(fog,0\.,\.87\);vec3 fogTint=vec3\(\.24,\.34,\.43\);/);
  assert.match(view,/if\(uFogBlend>0\.\)\{/);assert.match(view,/vec3 fogged=mix\(lit,fogTint,fogAmount\);/);
  assert.match(view,/gl\.uniform1f\(u\.exposure,renderQuality\.exposure3d\);gl\.uniform1f\(u\.fogDensity,renderQuality\.fog3d\);\n  gl\.uniform1f\(u\.fogBlend,sceneFog\.blend\);/,'the display preference still feeds the haze');
- assert.match(view,/resolveVolumes\(state\.entities,viewCamera\.eye,\{post:graphicsProfile3d\(\)\.post,weatherFog:atmosphere\.fog\}\)/);
+ assert.match(view,/resolveVolumes\(state\.entities,viewCamera\.eye,\{sceneFog:renderSettingsFog\(gameProject\.lighting\),post:graphicsProfile3d\(\)\.post,weatherFog:atmosphere\.fog\}\)/);
+ assert.equal(volume.resolveVolumes([],[0,2,0],{post:{},sceneFog:null}).fog.blend,0,'no Lighting-window fog: unchanged');
  assert.match(view,/postStack\?\.apply\(volumeFrame\.post,canvas\.width,canvas\.height\)/);
  // A volume out of reach, switched off, with weight 0, or under an inactive parent: same thing.
  const parent=thing('Parent',{enabled:false}),child=global({colorAdjustments:true,saturation:-100},{parentId:parent.id});

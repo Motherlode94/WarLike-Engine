@@ -38,7 +38,7 @@ import {listRealGlbAnimationClips,retargetImportedHumanoidClip} from '../core/hu
 import {defaultRigidbody3d,applyImpulse3d} from '../core/physics-3d.js';
 import {renderSequenceEditor} from './logic-sequence-editor.js';
 import {workspace} from '../core/workspaces.js';
-import {lightTypes,validColor} from '../core/lighting.js';
+import {lightTypes,validColor,lightShadowType,lightShadowStrength} from '../core/lighting.js';
 import {tagsOf,setTags,sceneTags} from '../core/object-tags.js';
 import {soundChoices,importSoundFile,previewSound,audioClips} from '../core/audio-sources.js';
 import {isProceduralLoop,proceduralLoopLabel} from '../core/procedural-loops.js';
@@ -69,6 +69,32 @@ function colorPalette(parent,o,key,label='Couleur'){
  root.append(palette);parent.append(root);
 }
 function selectField(parent,o,key,label,opts){const line=document.createElement('div');line.className='property-row';const title=document.createElement('label');title.textContent=label;const select=document.createElement('select');select.id='inspector-select-'+(++inspectorFieldSerial);title.htmlFor=select.id;select.disabled=state.playing;for(const value of opts){const option=document.createElement('option');option.value=typeof value==='object'?value.value:value;option.textContent=typeof value==='object'?value.label:value;select.append(option)}select.value=o[key]||(typeof opts[0]==='object'?opts[0].value:opts[0]);select.onchange=()=>{o[key]=typeof o[key]==='number'?Number(select.value):select.value;record('Inspector : '+label);notify()};if(objectReferenceKeys.includes(key))bindObjectReferenceDrop(select);line.append(title,select);parent.append(line)}
+
+// Unity Light (3D): Type, Color, Intensity, Range, Spot Angle / Inner Spot Angle, Shadow Type and Strength.
+// Values a saved scene does not have are shown with the behaviour it keeps (sun: Soft Shadows; point/spot: No Shadows).
+function renderLight3d(body,o){
+ const row=(label,control)=>{const line=document.createElement('div');line.className='property-row';const title=document.createElement('label');title.textContent=label;control.id='inspector-light-'+(++inspectorFieldSerial);title.htmlFor=control.id;line.append(title,control);body.append(line);return control};
+ const choose=(label,options,value,apply)=>{const select=document.createElement('select');select.disabled=state.playing;for(const [v,t] of options){const option=document.createElement('option');option.value=v;option.textContent=t;select.append(option)}select.value=value;select.onchange=()=>{apply(select.value);record('Light : '+label);notify()};return row(label,select)};
+ const number=(label,key,value,{min=-Infinity,max=Infinity}={})=>{const input=document.createElement('input');input.type='text';input.inputMode='decimal';input.value=String(value);input.disabled=state.playing;input.dataset.lightField=key;input.onchange=()=>{let v;try{v=inspectorNumber(input.value);input.setCustomValidity('')}catch(error){input.setCustomValidity(error.message);input.reportValidity();return}o[key]=Math.min(max,Math.max(min,v));record('Light : '+label);notify()};return row(label,input)};
+ choose('Type',[['directional','Directional'],['point','Point'],['spot','Spot'],['none','Aucune (retirer la lumière)']],o.lightType,value=>{o.lightType=value});
+ if(!o.lightType||o.lightType==='none')return;
+ const flag=document.createElement('label');flag.className='logic-flag';const cb=document.createElement('input');cb.type='checkbox';cb.checked=o.lightEnabled!==false;cb.disabled=state.playing;cb.onchange=()=>{o.lightEnabled=cb.checked;record('Light On/Off');notify()};flag.append(cb,document.createTextNode(' Enabled'));body.append(flag);
+ if(o.lightColor===undefined)o.lightColor='#ffd48b';
+ if(o.lightType==='directional')selectField(body,o,'lightDirectionMode','Direction',[{value:'dayNight',label:'Cycle jour/nuit (historique)'},{value:'transform',label:'Transform · rotation et couleur'}]);
+ if(o.lightType!=='directional'||o.lightDirectionMode==='transform')colorPalette(body,o,'lightColor','Color');
+ number('Intensity','lightIntensity',Number(o.lightIntensity??1),{min:0,max:10});
+ if(o.lightType!=='directional')number('Range (m)','lightRange',Number(o.lightRange??5),{min:.2,max:120});
+ if(o.lightType==='spot'){
+  const outer=Number(o.lightAngle??40);number('Spot Angle (outer)','lightAngle',outer,{min:5,max:170});
+  number('Inner Spot Angle','lightInnerAngle',Number.isFinite(Number(o.lightInnerAngle))&&o.lightInnerAngle!==null?Number(o.lightInnerAngle):Math.round(outer*.7),{min:0,max:outer});
+ }
+ choose('Shadow Type',[['none','No Shadows'],['hard','Hard Shadows'],['soft','Soft Shadows']],lightShadowType(o),value=>{o.lightShadows=value});
+ if(lightShadowType(o)!=='none')number('Strength (0–1)','lightShadowStrength',lightShadowStrength(o),{min:0,max:1});
+ const tip=document.createElement('p');tip.className='inspector-note';
+ tip.textContent=o.lightType==='directional'?'Transform applique la rotation et la couleur du GameObject. Le mode historique conserve le soleil piloté par l’heure. Ombres : réglage « Ombres 3D » de la qualité et Shadow Distance de la fenêtre Lighting.'
+  :'8 lumières proches rendues à la fois. Ombres : 8 cases par image (Spot = 1, Point = 6), lumières les plus proches d’abord ; « Ombres 3D » doit être actif dans la qualité.';
+ body.append(tip);
+}
 function component(parent,title,build){
  const details=document.createElement('details');details.className='inspector-component';details.dataset.componentTitle=title;
  details.open=title==='Transform';
@@ -541,20 +567,7 @@ if(o.audioEnabled!==undefined||o.audioClip)component(root,'Audio Source',body=>{
  const preview=document.createElement('button');preview.textContent='▶ Écouter';preview.onclick=()=>previewSound(o);body.append(preview);
 });
 if(workspace.mode==='3d'){
-if(o.lightType&&o.lightType!=='none')component(root,'Lighting 3D',body=>{
- selectField(body,o,'lightType','Type',['none','directional','point','spot']);
- if(o.lightType!=='none'&&o.lightType){
-  const flag=document.createElement('label');flag.className='logic-flag';
-  const cb=document.createElement('input');cb.type='checkbox';cb.checked=o.lightEnabled!==false;cb.disabled=state.playing;
-  cb.onchange=()=>{o.lightEnabled=cb.checked;record('Light On/Off');notify()};
-  flag.append(cb,document.createTextNode(' Enabled'));body.append(flag);
-  if(o.lightColor===undefined)o.lightColor='#ffd48b';
-  if(o.lightType==='directional')selectField(body,o,'lightDirectionMode','Direction',[{value:'dayNight',label:'Cycle jour/nuit (historique)'},{value:'transform',label:'Transform · rotation et couleur'}]);
-  if(o.lightType!=='directional'||o.lightDirectionMode==='transform')colorPalette(body,o,'lightColor','Couleur de la lumière');
-  for(const [key,label,type] of [['lightIntensity','Intensity','number'],['lightRange','Range (meters)','number'],['lightAngle','Spot Angle','number']]){if(key==='lightAngle'&&o.lightType!=='spot'||key==='lightRange'&&o.lightType==='directional')continue;field(body,o,key,label,type)}
- }
- const tip=document.createElement('p');tip.textContent=o.lightType==='directional'?'Transform applique la rotation et la couleur du GameObject. Le mode historique conserve le soleil piloté par l’heure.':'Les lumières modifient les volumes dans la vue 3D. 8 lumières proches rendues simultanément.';body.append(tip);
-});
+if(o.lightType&&o.lightType!=='none')component(root,'Light',body=>renderLight3d(body,o));
 if(!o.collider3d&&o.collision3d!==false&&(o.assetId||!o.audioEnabled&&!o.lightType))component(root,'Box Collider 3D',body=>{
  const label=document.createElement('label'),input=document.createElement('input');label.className='logic-flag';input.type='checkbox';input.checked=o.collision3d!==false;input.disabled=state.playing;input.onchange=()=>{o.collision3d=input.checked;record('Collider 3D');notify()};label.append(input,document.createTextNode('Collisions actives'));body.append(label);
  const note=document.createElement('small');note.textContent='Volume de collision AABB, calculé à partir des dimensions de l’objet.';body.append(note);

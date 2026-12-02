@@ -125,7 +125,7 @@ export function renderComponentBrowser(parent,owner,nativeCatalog,openScript){
  const options=componentChoices(workspace.mode).filter(d=>!d.legacy)
   .map(d=>({...d,name:unityComponentNames[d.id]||d.name,cardTitle:d.name,runtime:d.runtime||'web',attached:d.id==='sequence'?false:['warScripts','webScripts'].includes(d.id)?(owner[d.id]?.length||0)>=8:owner[d.id]!=null,add:()=>addObjectComponent(owner,d.id,workspace.mode)}));
  if(workspace.mode==='3d')options.push({
-  id:'light',name:unityComponentNames.light,cardTitle:'Lighting 3D',category:'Rendu et scène',
+  id:'light',name:unityComponentNames.light,cardTitle:'Light',category:'Rendu et scène',
   description:'Éclaire la scène 3D. Lumière ponctuelle par défaut ; le type (spot, directionnelle) se choisit dans le composant.',runtime:'web',
   attached:!!owner.lightType&&owner.lightType!=='none',
   add:()=>{Object.assign(owner,{lightType:'point',lightEnabled:true,lightColor:'#ffd48b',lightIntensity:3,lightRange:13,lightAngle:45});return true}

@@ -69,14 +69,10 @@ test('each collider shape has its own entry that adds the real component',()=>{
  assert.deepEqual(entries.map(option=>option.name).sort(),['Box Collider','Capsule Collider','Mesh Collider','Sphere Collider']);
  for(const option of entries)assert.deepEqual(pathOf(option),['Physics','Colliders'],option.id);
  assert.ok(!menu('3d').some(option=>option.id==='collider3d'&&!option.legacy),'the old WarLike collider is not offered');
- const coin={id:3,name:'Pièce'};
- const [circle,capsule2d]=componentShapePresets(coin,'2d');
- assert.equal(circle.name,'Circle Collider 2D');
- assert.equal(circle.add(),true);
- assert.equal(coin.collider2d.shape,'circle');
- assert.equal(capsule2d.add(),false);
- assert.deepEqual(pathOf(circle),['Physics 2D','Colliders']);
- assert.equal(componentShapePresets(coin,'3d').length,0);
+ // 2D: Box, Circle, Capsule, Composite, Custom and Tilemap Collider 2D are components too.
+ assert.deepEqual(componentShapePresets({id:3},'2d'),[]);
+ const colliders2d=menu('2d').filter(option=>pathOf(option)[0]==='Physics 2D'&&pathOf(option)[1]==='Colliders').map(option=>option.name).sort();
+ assert.deepEqual(colliders2d,['Box Collider 2D','Capsule Collider 2D','Circle Collider 2D','Composite Collider 2D','Custom Collider 2D','Edge Collider 2D','Polygon Collider 2D','Tilemap Collider 2D']);
 });
 
 test('the search finds components by the names used in other engines',()=>{
@@ -89,7 +85,9 @@ test('the search finds components by the names used in other engines',()=>{
  assert.ok(find('3d','spot light').includes('light'));
  assert.ok(find('3d','soleil').includes('light'));
  assert.equal(find('3d','rigidbody')[0],'rigidbody3d');
- assert.ok(find('2d','circle collider').includes('collider2d-circle'));
+ assert.equal(find('2d','circle collider')[0],'circleCollider2d');
+ assert.equal(find('2d','composite collider')[0],'compositeCollider2d');
+ assert.equal(find('2d','box collider 2d')[0],'boxCollider2d');
  assert.ok(find('2d','audio source').includes('audio'));
  assert.ok(find('2d','javascript').includes('webScripts'));
  assert.deepEqual(find('3d','zzzz'),[]);

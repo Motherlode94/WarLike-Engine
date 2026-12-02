@@ -157,6 +157,7 @@ export const playerModules=[
   "js/core/unity-media-defs.js",
   "js/core/unity-media-events.js",
   "js/core/unity-misc-components.js",
+  "js/core/unity-physics-2d.js",
   "js/core/unity-physics-3d.js",
   "js/core/unity-standard-components.js",
   "js/core/video-frames.js",

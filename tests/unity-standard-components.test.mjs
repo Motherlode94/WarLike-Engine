@@ -29,7 +29,7 @@ test('Unity components are listed in their Unity Add Component folders',()=>{
 test('Constant Force adds its Rigidbody and blocks the Rigidbody removal',()=>{
  const o=box(1,0,0);
  assert.equal(addObjectComponent(o,'constantForce2d','2d'),true);
- assert.ok(o.rigidbody2d&&o.collider2d);
+ assert.ok(o.rigidbody2d&&o.boxCollider2d);
  assert.equal(removeObjectComponent(o,'rigidbody2d'),false);
  const kinematic=box(2,0,0,{rigidbody2d:{enabled:true,bodyType:'kinematic',mass:1,vx:0,vy:0}});
  addObjectComponent(kinematic,'constantForce2d','2d');

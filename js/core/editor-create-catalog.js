@@ -15,7 +15,8 @@ import {defaultVolume} from './volume.js';
 import {getAsset} from '../assets/catalog.js';
 import {defaultSky,defaultWeather} from './atmosphere.js';import {lighting} from './lighting.js';
 import {defaultSpriteAnimation2d} from './sprite-animation-2d.js';
-import {defaultCollider2d,defaultRigidbody2d} from './physics-2d.js';
+import {defaultRigidbody2d} from './physics-2d.js';
+import {defaultBoxCollider2d} from './unity-physics-2d.js';
 
 export const sceneCreateItems=[
  {group:'Essentiels',items:[['empty','GameObject vide'],['text-mesh','Text Mesh · texte dans le monde'],['main-camera','Main Camera'],['camera','Rig de caméra (suit l’objet « Player »)']]},
@@ -69,8 +70,8 @@ export function createSceneItem(kind,{openBlueprint=()=>{}}={}){
   // Unity GameObject > 3D Object > Text: an object that only shows its Text Mesh.
   if(kind==='text-mesh'){Object.assign(o,{name:'Text '+id,collision3d:false,solid3d:false,solid2d:false,w:32,h:32,depth3d:32,textMesh:{...defaultTextMesh(),text:'New Text'}});if(workspace.mode==='2d')o.spriteRenderer2d={enabled:true,sortingOrder:0,opacity:0};else o.elevation3d=1}
   if(kind==='sprite-2d'){Object.assign(o,{name:'Sprite 2D '+id,type:'object',color:'#85a9ea',solid2d:false,collision3d:false,spriteRenderer2d:{enabled:true,sortingOrder:0,opacity:1},spriteAnimation2d:defaultSpriteAnimation2d()})}
-  if(kind==='platform-2d'){Object.assign(o,{name:'Static Sprite '+id,w:256,h:28,color:'#657486',solid2d:true,collider2d:defaultCollider2d()})}
-  if(kind==='physics-2d'){Object.assign(o,{name:'Dynamic Sprite '+id,collider2d:defaultCollider2d(),rigidbody2d:defaultRigidbody2d(),color:'#e5ab68'})}
+  if(kind==='platform-2d'){Object.assign(o,{name:'Static Sprite '+id,w:256,h:28,color:'#657486',solid2d:true,boxCollider2d:defaultBoxCollider2d()})}
+  if(kind==='physics-2d'){Object.assign(o,{name:'Dynamic Sprite '+id,boxCollider2d:defaultBoxCollider2d(),rigidbody2d:defaultRigidbody2d(),color:'#e5ab68'})}
   if(kind==='empty'){Object.assign(o,{name:'GameObject '+id,visible:false,collision3d:false,solid2d:false,solid3d:false})}
   if(kind==='main-camera'){Object.assign(o,{name:'Main Camera '+id,x:0,y:320,elevation3d:2,rotation:180,rotationX3d:0,visible:false,collision3d:false,sceneCamera3d:defaultSceneCamera()})}
   if(kind==='camera'){Object.assign(o,{name:'Camera Rig '+id,visible:false,collision3d:false,cameraRig:{mode:'thirdPerson',distance:5,height:.75,collision:true}})}

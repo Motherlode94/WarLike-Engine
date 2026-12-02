@@ -11,7 +11,8 @@ import {record} from '../core/history.js';
 import {gameProject} from '../core/game-project.js';
 import {getAsset} from '../assets/catalog.js';
 import {get3dAsset,prefab3d} from '../assets/catalog-3d.js';
-import {defaultCollider2d,solidCollider2d} from '../core/physics-2d.js';
+import {solidCollider2d} from '../core/physics-2d.js';
+import {defaultBoxCollider2d} from '../core/unity-physics-2d.js';
 import {placeAtCreationPivot} from '../core/editor-create-catalog.js';
 import {moveHierarchyEntities} from '../core/editor-hierarchy-drop.js';
 import {descendants} from '../core/scene-graph-v2.js';
@@ -45,7 +46,7 @@ export function entityFromLibraryAsset(assetId,id,mode){
  const asset=getAsset(assetId);if(!asset)return null;
  // Same serialized shape as a Scene view drop (scene.js addPrefab).
  const o={id,name:asset.name,type:'prefab',assetId:asset.id,x:120+(id%10)*25,y:100+(id%7)*25,w:asset.width,h:asset.height,color:'#6f9eaf',animation:asset.kind==='effect'?'loop':'idle',animationSpeed:1,animationPreview:false,animationAuto:false};
- if(solidCollider2d(o))o.collider2d=defaultCollider2d();
+ if(solidCollider2d(o))o.boxCollider2d=defaultBoxCollider2d();
  return o;
 }
 // Adds the asset to the scene, optionally under a parent. Returns the new state or throws.

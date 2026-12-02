@@ -9,7 +9,8 @@
 // Joints: Fixed, Hinge, Slider, Target, Friction, Relative, Wheel, Distance, Spring.
 // Bodies in this solver do not rotate: rotational limits and motors of Unity
 // joints are not simulated; linear behaviour is.
-import {colliderShape2d,colliderSeparation2d} from './collider-shapes-2d.js';
+import {colliderShape2d,colliderSeparation2d,collider2dOf} from './collider-shapes-2d.js';
+import {unitySegments2d} from './unity-physics-2d.js';
 import {hasTag} from './object-tags.js';
 /**
  * @param {unknown} value
@@ -117,12 +118,14 @@ export function boxSegmentPush(box,seg){
 }
 /**
  * @param {SceneObject[]|null|undefined} entities
- * @param {SceneObject} body
+ * @param {SceneObject|null} body
  * @returns {Segment2d[]}
  */
 export function segmentColliders2d(entities,body){
  /** @type {Segment2d[]} */
  const list=[];for(const o of entities||[])if(o!==body&&o?.enabled!==false&&!o._sequenceDestroyed&&(o.edgeCollider2d||o.polygonCollider2d))list.push(...colliderSegments2d(o));
+ // Custom Collider 2D shapes and Composite Collider 2D outlines.
+ list.push(...unitySegments2d(entities||[],body));
  return list;
 }
 // Resolves a body against Edge / Polygon colliders after it moved.
@@ -172,7 +175,7 @@ export function applyEffectors2d(body,entities,dt){
  const rb=body.rigidbody2d;if(!rb||rb.bodyType==='static'||rb.bodyType==='kinematic'||!(dt>0))return;
  const mass=Math.max(.01,n(rb.mass,1)),shape=colliderShape2d(body);
  for(const o of entities||[]){
-  if(o===body||o.enabled===false||!o.collider2d)continue;
+  if(o===body||o.enabled===false||!collider2dOf(o))continue;
   const point=o.pointEffector2d,buoy=o.buoyancyEffector2d,zone=o.areaEffector2d;if(!on(point)&&!on(buoy)&&!on(zone))continue;
   const area=colliderShape2d(o);if(colliderSeparation2d(shape,area)>=0)continue;
   if(on(point)){
@@ -208,7 +211,7 @@ export function applyEffectors2d(body,entities,dt){
 export function surfaceCarry2d(body,entities,dt){
  const s=colliderShape2d(body);
  for(const o of entities||[]){
-  const c=o?.surfaceEffector2d;if(o===body||!on(c)||o.enabled===false||!o.collider2d)continue;
+  const c=o?.surfaceEffector2d;if(o===body||!on(c)||o.enabled===false||!collider2dOf(o))continue;
   const top=colliderShape2d(o);
   const standing=Math.abs(s.y+s.h-top.y)<=1.5&&s.x+s.w>top.x&&s.x<top.x+top.w;
   if(standing)return n(c.speed,120)*clamp(c.forceScale??.1,0,1)*10*dt;

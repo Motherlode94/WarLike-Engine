@@ -32,7 +32,7 @@ La hiérarchie des catégories de Unity sert ici de référence **d'organisation
 | Animation | Animator Graph, Sprite Animation 2D, rigs GLB | Animator Controller asset autonome ; équivalent complet de l'Animation legacy et Animation Rigging |
 | Audio | Audio Source spatial | Listener/Reverb Zones/filtres Unity distincts et pleinement configurables |
 | Physics 3D | Box/Sphere/Capsule/Mesh/Wheel/Terrain Collider, Character Controller, Rigidbody, Hinge/Fixed/Spring/Character/Configurable Joint, Articulation Body, Cloth, Constant Force (Rapier) | Physic Material comme asset partagé ; Cloth limité aux Sphere/Capsule Colliders, sans peau GLB (voir `unity-physics-3d.md`) |
-| Physics 2D | Collider/Rigidbody/Joint/Effector 2D | familles complètes de colliders, joints et effectors spécialisées |
+| Physics 2D | Box/Circle/Capsule/Composite/Custom/Tilemap/Edge/Polygon Collider 2D, Rigidbody 2D, joints et effectors 2D d'Unity | rotation des corps (solveur aligné sur les axes), Physics Material 2D (voir `unity-physics-2d.md`) |
 | Navigation | Agents, comportement IA | équivalence de toute la chaîne de baking NavMesh et modifiers |
 | Rendering | Camera, Light, probes, Sprite Renderer | détails de chaque SRP, Volume et outils avancés |
 | UI / Video | structures Canvas/Element partielles | UGUI/UI Toolkit fonctionnels au complet, Video Player |
@@ -314,3 +314,5 @@ Le menu Add Component suit maintenant l'organisation d'Unity ; aucun composant n
 Écarts connus avec Unity : Animation et Constraints restent deux catégories séparées, comme avant ; l'emplacement exact de l'Animator et des contraintes dans le menu d'Unity n'a pas été revérifié dans sa documentation.
 
 **Mise à jour du 2 décembre 2026** : les colliders 3D sont maintenant de vrais composants séparés (Box, Sphere, Capsule, Mesh, Wheel, Terrain Collider), avec Character Controller, Hinge Joint, Fixed Joint, Articulation Body et Cloth, dans Physics. L'ancien « Collider 3D » et l'ancienne « Articulation 3D » ne sont plus proposés ; les objets qui les ont les gardent, lus et simulés comme avant. Voir `docs/unity-physics-3d.md`.
+
+**Mise à jour du 2 décembre 2026 (2D)** : Box, Circle, Capsule, Composite, Custom et Tilemap Collider 2D sont de vrais composants dans Physics 2D. Collider 2D, Articulation 2D et Zone de forces 2D (WarLike) ne sont plus proposés mais restent lus et simulés sur les anciens objets. Voir `docs/unity-physics-2d.md`.

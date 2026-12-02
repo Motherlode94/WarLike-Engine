@@ -37,6 +37,12 @@ export function renderWarScriptInspector(root,entity,{component}){
     else if(field.space){const gap=document.createElement('div');gap.style.height='8px';body.append(gap)}
     const row=document.createElement('label');row.className='warlike-component-field';if(field.tooltip)row.title=field.tooltip;const label=document.createElement('span');label.textContent=niceName(field.name);row.append(label);
     const commit=(/** @type {any} */assigned,/** @type {HTMLInputElement|HTMLSelectElement} */input)=>{try{if(Array.isArray(field.range)&&typeof assigned==='number')assigned=Math.min(field.range[1],Math.max(field.range[0],assigned));if(typeof field.min==='number'&&typeof assigned==='number')assigned=Math.max(field.min,assigned);if(!referenceType(field.type))warScriptValue(field.type,assigned);script.values??={};script.values[field.name]=assigned;delete script.runtime;record('WarScript : '+field.name);notify()}catch(error){input.setCustomValidity(error.message);input.reportValidity()}};
+    // An enum declared in the script (public State state;): a list of its values, stored as {$enum, value, index}.
+    const userEnum=program.enums?.[field.type];
+    if(userEnum){
+     const select=document.createElement('select');select.disabled=state.playing;select.setAttribute('aria-label','WarScript '+field.name);
+     userEnum.members.forEach((/** @type {string} */name,/** @type {number} */i)=>{const option=document.createElement('option');option.value=String(i);option.textContent=name;if(value?.value===name)option.selected=true;select.append(option)});
+     select.onchange=()=>{const i=Number(select.value);commit({$enum:field.type,value:userEnum.members[i],index:userEnum.values[i]},select)};row.append(select);body.append(row);continue}
     if(referenceType(field.type)){
      // A scene reference is stored as the object's id (0 = None), like dragging an object onto the field in Unity.
      const select=document.createElement('select');select.disabled=state.playing;select.setAttribute('aria-label','WarScript '+field.name);

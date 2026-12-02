@@ -40,6 +40,15 @@ Le même texte se lit dans Unity ; il s’exécute dans Play Web et dans le jeu 
 
 **Syntaxe C#** : `using …;`, `namespace`, `public class X : MonoBehaviour`, attributs `[SerializeField]`, `[Header]`, `[Tooltip]`, `[Range]`, `[Min]`, `[Space]`, `[TextArea]`, `[HideInInspector]`, `[RequireComponent]` ; modificateurs `public`/`private`/`protected`/`static`/`const`/`readonly` ; auto-propriétés `{ get; private set; }` ; méthodes `=> expression` ; `switch`/`case`/`default`, `do … while`, `? :`, `??`, casts `(int)x`, chaînes interpolées `$"Score : {score}"`, suffixes `2.5f`, `double`/`long` (lus comme `float`/`int`), arguments `out` (`out RaycastHit hit`, `out var c`).
 
+**C# du langage (lot 2)** :
+- **Texte et nombres** : méthodes de `string` (`ToUpper`, `ToLower`, `Trim`, `Substring`, `Split`, `Replace`, `Contains`, `StartsWith`, `EndsWith`, `IndexOf`, `PadLeft`…), `string.Join`, `string.Format`, `string.IsNullOrEmpty`, `int.Parse`, `int.TryParse(s, out int v)`, `float.Parse`, `int.MaxValue`, `Math.*`, `char.IsDigit`… ; formats `x.ToString("F2")`, `$"{x:F2}"`, `"N0"`, `"D3"`, `"P0"`, `"0.00"`. Une chaîne `$"…"` peut contenir des chaînes et des parenthèses : `$"{(ok ? "oui" : "non")}"`.
+- **LINQ** (`using System.Linq`) sur les tableaux et les `List` : `Where`, `Select`, `Any`, `All`, `Count`, `Sum`, `Max`, `Min`, `Average`, `First`, `FirstOrDefault`, `Last`, `OrderBy`, `OrderByDescending`, `Distinct`, `Take`, `Skip`, `ToList`, `ToArray`, `Contains` ; sur une `List` : `Find`, `FindAll`, `FindIndex`, `Exists`, `TrueForAll`, `RemoveAll`, `ForEach` ; `Dictionary.TryGetValue(clé, out var v)`. Une requête est évaluée tout de suite (pas d’exécution différée).
+- **Types du script** : `enum` (valeurs numérotées, `= 5`, `[Flags]`, casts, `switch`, liste de valeurs dans l’Inspector), `interface` (méthodes), `struct` (copiée à l’affectation et au passage en paramètre), `static class` et membres `static`/`const` des classes, propriétés calculées `{ get { … } set { … } }` et `=> expression`.
+- **Instructions** : `try`/`catch (Type e)`/`when (…)`/`finally`, `throw new Exception("…")`, `throw;` ; les erreurs du moteur deviennent l’exception C# attendue (`NullReferenceException`, `IndexOutOfRangeException`, `DivideByZeroException`, `KeyNotFoundException`, `FormatException`, `InvalidOperationException`…). Le budget d’exécution dépassé ne se rattrape pas.
+- **Expressions** : `int?` (`HasValue`, `Value`, `??`), `a?.b`, `x switch { 1 => …, > 5 => …, _ => … }`, `if (x is Ennemi e)`, cast vers une classe `(Ennemi)x`, `char` (`(int)'A'`, `(char)65`).
+- **Méthodes** : paramètres optionnels `int b = 10`, arguments nommés `Add(1, b: 2)`, `params int[] v`, fonctions locales, déclarations multiples `int a = 1, b = 2;` (aussi dans `for`).
+- **Délégués** : `Action`, `Action<T>`, `Func<…>`, `public event Action<int> OnHit;`, `OnHit += v => …`, `-=`, `OnHit?.Invoke(2)`, `OnHit(2)`. Un délégué n’est pas sauvegardé avec les champs.
+
 **Messages** : `Awake`, `OnEnable`, `Start` (aussi `IEnumerator Start`), `FixedUpdate`, `Update`, `LateUpdate`, `OnDisable`, `OnDestroy`, `OnCollisionEnter/Stay/Exit(Collision)`, `OnTriggerEnter/Stay/Exit(Collider)` et leurs versions `2D` (`Collision2D`, `Collider2D`). Le paramètre est facultatif.
 
 **Coroutines** : `IEnumerator`, `yield return null`, `new WaitForSeconds(t)`, `new WaitForSecondsRealtime(t)`, `new WaitUntil(() => …)`, `new WaitWhile(() => …)`, `yield return StartCoroutine(…)`, `yield break`, `StartCoroutine`, `StopCoroutine`, `StopAllCoroutines`, `Invoke`, `InvokeRepeating`, `CancelInvoke`, `IsInvoking`. Comme dans Unity, une attente commence à l’image suivante et un GameObject désactivé arrête ses coroutines.
@@ -64,7 +73,7 @@ Un composant WarScript créé maintenant utilise le repère Unity : `transform.p
 
 - Les requêtes physiques (`Raycast`, `Overlap…`) testent les boîtes englobantes des colliders, pas leur forme exacte.
 - `GameObject.CreatePrimitive` n’existe pas encore : dupliquer un objet de la scène avec `Instantiate`.
-- Les génériques sont « effacés » à l’exécution (comme en Java) : dans `Pool<T>`, une valeur de type `T` n’est pas vérifiée contre l’argument réel (`Pool<Bullet>` accepterait un autre objet). Pas de délégués, d’`interface` ni de `struct` écrits par l’utilisateur, pas de `foreach` sur un `Transform`.
+- Les génériques sont « effacés » à l’exécution (comme en Java) : dans `Pool<T>`, une valeur de type `T` n’est pas vérifiée contre l’argument réel (`Pool<Bullet>` accepterait un autre objet). Pas de tuples (`(int a, int b)`), de motifs `and`/`or`, d’`?[ ]`, de propriétés dans une `interface`, ni de `foreach` sur un `Transform`. Un `bool` s’affiche `true`/`false` (Unity écrit `True`/`False`).
 - `>>=` n’existe pas (écrire `x = x >> 2`) ; une division entre deux `int` donne un nombre décimal, comme toujours en WarScript.
 - Chaque appel (Update, coroutine…) garde son budget de 4096 opérations.
 ## Exporter vers Unity

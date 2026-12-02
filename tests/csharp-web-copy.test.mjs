@@ -13,7 +13,7 @@ test('C# gameplay source creates an explicit Web copy with original preserved an
  const runtime=new WarScriptRuntime();runtime.update(.1,{entities:items,project:definition.project,mode:'2d',globals:{},keys:new Set()});assert.equal(runtime.errors.length,0);assert.ok(Math.abs(items[0].x-38.4)<1e-8);runtime.stop();
 });
 test('conversion rejects unsupported imports, APIs, C# constructs and malformed code without partial writes',()=>{
- for(const src of ['using System.IO; public class A:MonoBehaviour {void Update(){}}','public class A:MonoBehaviour {void Update(){File.Delete("x");}}','public class A:MonoBehaviour {void Update(){Signal("x");}}','public class A:MonoBehaviour {Update(){}}','public class A:MonoBehaviour {void Update(){try{}catch{}}}'])assert.equal(convertCSharpToWarScript(src).ok,false,src);
+ for(const src of ['using System.IO; public class A:MonoBehaviour {void Update(){}}','public class A:MonoBehaviour {void Update(){File.Delete("x");}}','public class A:MonoBehaviour {void Update(){Signal("x");}}','public class A:MonoBehaviour {Update(){}}','public class A:MonoBehaviour {void Update(){var (a,b)=(1,2);}}'])assert.equal(convertCSharpToWarScript(src).ok,false,src);
  const e=entity(),p=freshGameProject();e.csharpScript.source='bad source';const copy=structuredClone({e,p});assert.throws(()=>createCSharpWebCopy(e,p));assert.deepEqual({e,p},copy);
 });
 test('tokens in strings and comments are never rewritten or evaluated as C# code',()=>{

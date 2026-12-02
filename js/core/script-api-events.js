@@ -14,6 +14,8 @@
 // Bridge with Blueprints: Events.Emit("door") also emits the Blueprint signal « door », and a
 // Blueprint signal « door » reaches the scripts subscribed to "door" (Events.Sender() = its actor).
 
+import {snapshotScriptValue} from './script-api-oop.js';
+
 export const EVENT_SCRIPT_CALLS=Object.freeze(['Events.Emit','Events.SendTo','Events.On','Events.Once','Events.Off','Events.Value','Events.Name','Events.Sender','SendMessage']);
 export const MAX_EVENTS_PER_FRAME=1024,MAX_EVENT_ROUNDS=8,MAX_SUBSCRIPTIONS=32;
 const namePattern=/^[A-Za-z0-9_.:-]{1,60}$/;
@@ -35,7 +37,7 @@ function eventName(name){if(typeof name!=='string'||!namePattern.test(name))thro
 /** @param {unknown} method */
 function methodName(method){if(typeof method!=='string'||!methodPattern.test(method))throw Error('Nom de méthode attendu, par exemple "OuvrirPorte".');return method}
 /** Event values are plain data, copied (a handler never changes the sender's value). @param {any} value */
-function eventValue(value){if(value===undefined)return null;const text=JSON.stringify(value??null);if(text===undefined||text.length>16384)throw Error('Valeur d’événement trop volumineuse (16 Ko).');return structuredClone(value)}
+function eventValue(value){if(value===undefined)return null;const text=JSON.stringify(snapshotScriptValue(value??null));if(text===undefined||text.length>16384)throw Error('Valeur d’événement trop volumineuse (16 Ko).');return structuredClone(value)}
 /** @param {EventBus} bus @param {ScriptEvent} event */
 function enqueue(bus,event){if(bus.queue.length>=MAX_EVENTS_PER_FRAME)throw Error(MAX_EVENTS_PER_FRAME+' événements en attente maximum.');bus.queue.push(event)}
 

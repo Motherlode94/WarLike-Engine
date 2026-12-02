@@ -202,6 +202,7 @@ export const playerModules=[
   "js/core/scene-graph-v2.js",
   "js/core/scene-progress.js",
   "js/core/script-api-events.js",
+  "js/core/script-api-oop.js",
   "js/core/script-api-prefab.js",
   "js/core/script-api-save.js",
   "js/core/script-lifecycle.js",

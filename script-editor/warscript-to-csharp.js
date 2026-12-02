@@ -26,6 +26,7 @@ const diagnostic=(node,message)=>({severity:'error',line:node?.token?.line||1,co
 export function convertWarScriptToCSharp(source,{className='ConvertedWarScript'}={}){
  const ast=compileWarScript(source);
  if(!ast.ok)return {ok:false,source:'',className:null,diagnostics:ast.diagnostics};
+ const declared=Object.values(ast.classes||{});if(declared.length)return {ok:false,source:'',className:null,diagnostics:[diagnostic(declared[0],'La conversion C# ne prend pas encore en charge les classes WarScript (WS.25) : '+declared.map(c=>c.name).join(', ')+'.')]};
  const errors=[];
  const fail=(node,message)=>{errors.push(diagnostic(node,message));return '/* conversion impossible */'};
  if(!validIdent(className))return {ok:false,source:'',className:null,diagnostics:[{severity:'error',line:1,column:1,message:'Nom de classe C# invalide : '+className}]};

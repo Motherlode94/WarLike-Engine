@@ -50,6 +50,7 @@ export const playerModules=[
   "js/core/cinematics.js",
   "js/core/cloth-3d.js",
   "js/core/collider-3d.js",
+  "js/core/collider-editor-2d.js",
   "js/core/collider-shapes-2d.js",
   "js/core/collision-3d.js",
   "js/core/collision-backend-2d.js",

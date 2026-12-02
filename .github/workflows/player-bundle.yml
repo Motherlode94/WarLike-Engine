@@ -4,7 +4,7 @@ name: Player bundle (exported games)
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, feat/ws-phy01-rigidbody]
     paths-ignore:
       - js/runtime/player.bundle.js
       - runtime-files.json
@@ -22,6 +22,16 @@ jobs:
           node-version: '22'
       - run: npm install --no-package-lock
       - run: npm run build:runtime
+      - name: Publish regenerated bundle on Rigidbody branch
+        if: github.event_name == 'push' && github.ref == 'refs/heads/feat/ws-phy01-rigidbody' && github.repository == 'Motherlode94/WarLike-Engine'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- js/runtime/player.bundle.js runtime-files.json js/core/player-modules.js
+          if ! git diff --cached --quiet; then
+            git commit -m "build(runtime): regenerate Rigidbody player bundle"
+            git push origin HEAD:feat/ws-phy01-rigidbody
+          fi
       - name: Pull request — generated files must be committed
         if: github.event_name == 'pull_request'
         run: |
@@ -31,7 +41,7 @@ jobs:
             exit 1
           fi
       - name: Main — commit the rebuilt bundle and manifests
-        if: github.event_name == 'push' && github.repository == 'Motherlode94/WarLike-Engine'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'Motherlode94/WarLike-Engine'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

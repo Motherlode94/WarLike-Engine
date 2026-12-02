@@ -20,7 +20,7 @@ export function initStudioMenus(){
  play(){$('play').click()},
  scene(){$('sceneTab').click()},console(){$('consoleTab').click()},frame:resetCamera,resetLayout,
  grid(){const input=$('gridEnabled');input.checked=!input.checked;input.dispatchEvent(new Event('change',{bubbles:true}))},
- shortcuts(){alert('WarLike Studio — raccourcis\nQ Main • W Déplacer • E Rotation • R Échelle • T Rectangle\nCtrl+Z Annuler • Ctrl+Y Rétablir • Ctrl+D Dupliquer\nSuppr Supprimer • Souris : zoom et déplacement caméra\nEn jeu : commandes définies dans tes composants, scripts ou Blueprints')}
+ shortcuts(){alert('WarLike Studio — raccourcis\nQ Main • W Déplacer • E Rotation • R Échelle • T Rectangle • Y Transformer • Z Pivot / Center\nCtrl+Z Annuler • Ctrl+Y Rétablir • Ctrl+D Dupliquer\nSuppr Supprimer • Souris : zoom et déplacement caméra\nEn jeu : commandes définies dans tes composants, scripts ou Blueprints')}
  };
  menu.addEventListener('click',e=>{const b=e.target.closest('[data-studio-action]');if(!b)return;const action=b.dataset.studioAction;close();if(actions[action]){try{actions[action]()}catch(error){console.error('[WarLike menu]',action,error);log('Erreur menu '+action+' : '+error.message)}}});
  window.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='n'){if(['INPUT','TEXTAREA'].includes(document.activeElement?.tagName))return;e.preventDefault();actions.new()}if(e.key==='Escape')close()});

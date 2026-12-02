@@ -352,15 +352,17 @@ export function activateRapierQueries2d(scene){
  activeScene=scene;
  installCollisionBackend2d({owner:scene,owns:(/** @type {any} */o)=>scene.actors.has(o?.id)&&scene.actors.get(o.id).entity===o,move:(/** @type {any} */o,/** @type {number} */dx,/** @type {number} */dy,/** @type {any} */options)=>moveRapierBody2d(scene,o,dx,dy,options)});
 }
-/** Sweep an object by (dx, dy) px through the world, like the built-in moveBody2d. @param {any} scene @param {any} o @param {number} dx @param {number} dy @param {{preview?:boolean}} [options] */
-export function moveRapierBody2d(scene,o,dx,dy,{preview=false}={}){
+/** Sweep an object by (dx, dy) px through the world, like the built-in moveBody2d. @param {any} scene @param {any} o @param {number} dx @param {number} dy @param {{preview?:boolean,entities?:any[]|null}} [options] */
+export function moveRapierBody2d(scene,o,dx,dy,{preview=false,entities=null}={}){
  const result={blockedX:false,blockedY:false,grounded:false,ceiling:false,hits:/** @type {number[]} */([])};
  const r=scene.actors.get(o.id),solid=r?.colliders.find((/** @type {any} */c)=>!c.sensor);
  if(!r||!solid){if(preview)return {...result,movement:{x:n(dx),y:n(dy),z:0}};o.x=n(o.x)+n(dx);o.y=n(o.y)+n(dy);return result}
+ // Only the objects of `entities` block the move (a platform carrying its riders, riders travelling together).
+ const allowed=Array.isArray(entities)?new Set(entities):null;
  scene.controller??=scene.world.createCharacterController(.01);
  const controller=scene.controller;controller.setUp?.({x:0,y:-1});controller.setSlideEnabled?.(true);controller.setApplyImpulsesToDynamicBodies?.(true);
  scene.world.propagateModifiedBodyPositionsToColliders?.();
- controller.computeColliderMovement(solid.collider,{x:n(dx)/S,y:n(dy)/S},scene.api.QueryFilterFlags.EXCLUDE_SENSORS,undefined,(/** @type {any} */other)=>scene.colliderOwners.get(other.handle)!==o);
+ controller.computeColliderMovement(solid.collider,{x:n(dx)/S,y:n(dy)/S},scene.api.QueryFilterFlags.EXCLUDE_SENSORS,undefined,(/** @type {any} */other)=>{const owner=scene.colliderOwners.get(other.handle);return owner!==o&&(!allowed||allowed.has(owner))});
  const m=controller.computedMovement(),moved={x:m.x*S,y:m.y*S};
  for(let i=0,count=controller.numComputedCollisions?.()||0;i<count;i++){const hit=controller.computedCollision(i),owner=hit?.collider&&scene.colliderOwners.get(hit.collider.handle);if(owner&&!result.hits.includes(owner.id))result.hits.push(owner.id)}
  result.blockedX=Math.abs(moved.x-n(dx))>.01;result.blockedY=Math.abs(moved.y-n(dy))>.01;

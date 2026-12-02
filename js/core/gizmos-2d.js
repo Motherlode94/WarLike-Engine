@@ -1,9 +1,12 @@
-import {spritePivot2d} from './sprite-pivot-2d.js';
+import {spritePivot2d,spriteBounds2d} from './sprite-pivot-2d.js';
+import {toolsState} from './view-options.js';
 // WarLike Studio editor gizmos, drawn in world space. Coordinates independent of zoom.
-export const gizmoCenter=entities=>{
+// `entities` come in selection order: the last one is the active object (Unity's Selection.activeObject).
+// Pivot: the active object's sprite pivot. Center: the centre of the box around the drawn selection.
+export const gizmoCenter=(entities,mode=toolsState.handlePosition)=>{
  if(!entities.length)return null;
- const points=entities.map(spritePivot2d);
- return {x:points.reduce((s,p)=>s+p.x,0)/points.length,y:points.reduce((s,p)=>s+p.y,0)/points.length};
+ if(mode==='center'){const b=entities.map(spriteBounds2d),x=Math.min(...b.map(r=>r.x)),y=Math.min(...b.map(r=>r.y));return {x:(x+Math.max(...b.map(r=>r.x+r.w)))/2,y:(y+Math.max(...b.map(r=>r.y+r.h)))/2}}
+ return spritePivot2d(entities[entities.length-1]);
 };
 export function hitGizmo2d(point,entities,tool,zoom=1){
  const center=gizmoCenter(entities);if(!center||tool==='hand')return null;

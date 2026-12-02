@@ -3,8 +3,10 @@ import assert from 'node:assert/strict';
 import {gizmoCenter,hitGizmo2d} from '../js/core/gizmos-2d.js';
 import {readFileSync} from 'node:fs';
 
-test('2D gizmo center averages selected bounds',()=>{
- assert.deepEqual(gizmoCenter([{x:0,y:0,w:20,h:20},{x:40,y:20,w:20,h:20}]),{x:30,y:20});
+test('2D gizmo: Center = middle of the selection, Pivot = pivot of the active (last selected) object',()=>{
+ const selection=[{x:0,y:0,w:20,h:20},{x:40,y:20,w:20,h:20,spriteRenderer2d:{pivotX:.5,pivotY:1}}];
+ assert.deepEqual(gizmoCenter(selection,'center'),{x:30,y:20});
+ assert.deepEqual(gizmoCenter(selection,'pivot'),{x:50,y:40});
 });
 test('2D transform handles detect axes independent of zoom',()=>{
  const objects=[{x:0,y:0,w:20,h:20}];

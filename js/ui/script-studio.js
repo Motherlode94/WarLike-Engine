@@ -3,7 +3,7 @@ import {gameProject} from '../core/game-project.js';
 import {workspace} from '../core/workspaces.js';
 import {saveProject,hub} from '../core/project-hub.js';
 import {record} from '../core/history.js';
-import {newId,applyScriptSave,templates,languageFor} from '../../script-editor/core.js';
+import {newId,applyScriptSave,applyScriptDelete,templates,languageFor} from '../../script-editor/core.js';
 import {readInstalledLibraryScripts} from '../core/library-bundle.js';
 
 export function initScriptStudio(){
@@ -18,7 +18,7 @@ export function initScriptStudio(){
  const menuButton=document.createElement('button');menuButton.id='openScriptStudio';menuButton.type='button';menuButton.textContent='⌘ Script Studio · éditeur de code';
  const windowMenu=[...document.querySelectorAll('#studioMenus details')].find(d=>d.querySelector('summary')?.textContent==='Window');
  (windowMenu?.querySelector('.studio-dropdown')||document.getElementById('studioPrimaryActions')||document.body).append(menuButton);
- let session=null,channel=null,context=null,selectedScript=null,selectedEntity=null,childWindow=null;const answered=new Map();
+ let session=null,channel=null,context=null,selectedScript=null,selectedEntity=null,childWindow=null;const answered=new Map(),deletedIds=new Set();
  const cacheKey=()=> 'warlike.script-sources.'+gameProject.id+'.'+workspace.mode;
  const currentContext=()=>gameProject.id+'|'+workspace.mode;
  const snapshot=()=>({type:'init',session,binding:{projectId:gameProject.id,mode:workspace.mode,entityId:selectedEntity},title:gameProject.title,activeScriptId:selectedScript,scripts:structuredClone(gameProject.scripts||[])});
@@ -27,12 +27,18 @@ export function initScriptStudio(){
  function receive(message){
   if(!message||message.session!==session)return;
   if(message.type==='ready'){if(context===currentContext())send(snapshot());return}
-  if(message.type!=='save'||typeof message.requestId!=='string')return;
+  if(!['save','delete'].includes(message.type)||typeof message.requestId!=='string')return;
   if(answered.has(message.requestId)){send(answered.get(message.requestId));return}
   let response;
   try{
    if(context!==currentContext()||message.binding?.projectId!==gameProject.id||message.binding?.mode!==workspace.mode)throw Error('Le projet actif a changé. Rouvre Script Studio depuis ce projet.');
    if(state.playing)throw Error('Arrête Play avant d’actualiser les sources du projet. Le fichier sauvegardé reste disponible dans Script Studio.');
+   if(message.type==='delete'){
+    const result=deleteProjectScript(message.scriptId,message.baseRevision);
+    response={type:'ack',requestId:message.requestId,...result};
+    answered.set(message.requestId,response);send(response);return;
+   }
+   if(deletedIds.has(message.script?.id))throw Error('Ce script a été supprimé. Crée un nouveau fichier.');
    const entity=state.entities.find(e=>e.id===selectedEntity),oldScripts=structuredClone(gameProject.scripts||[]),oldEntity=entity?structuredClone(entity):null;
    const result=applyScriptSave(gameProject,message,entity);
    if(result.ok){
@@ -45,6 +51,17 @@ export function initScriptStudio(){
   answered.set(message.requestId,response);if(answered.size>128)answered.delete(answered.keys().next().value);send(response);
  }
  window.addEventListener('message',event=>{if(event.origin===location.origin&&event.source===frame.contentWindow)receive(event.data)});
+ function deleteProjectScript(id,revision){
+  if(state.playing)throw Error('Arrête Play avant de supprimer un script.');
+  const oldScripts=structuredClone(gameProject.scripts||[]),oldScenes=structuredClone(gameProject.scenes||[]),oldEntities=state.entities.map(o=>[o,structuredClone(o)]);
+  const result=applyScriptDelete(gameProject,id,state.entities,revision);
+  if(!result.ok)return result;
+  try{localStorage.setItem(cacheKey(),JSON.stringify(gameProject.scripts));if(hub.projectId&&!saveProject())throw Error('Sauvegarde impossible. Suppression annulée.');}
+  catch(error){gameProject.scripts=oldScripts;gameProject.scenes=oldScenes;for(const [o,old] of oldEntities){for(const k of Object.keys(o))delete o[k];Object.assign(o,old)}try{localStorage.setItem(cacheKey(),JSON.stringify(oldScripts))}catch{}throw error}
+  deletedIds.add(id);if(selectedScript===id)selectedScript=null;
+  record('Supprimer le script du projet');notify();if(session&&context===currentContext())send({type:'deleted',scriptId:id});return result;
+ }
+ document.addEventListener('warlike:script-delete',event=>{const id=event.detail?.scriptId;if(!id||state.playing)return;const script=gameProject.scripts?.find(s=>s.id===id);if(!script)return alert('Script absent des sources du projet. Retire uniquement le composant.');if(!confirm('Supprimer '+script.name+' du projet et de tous ses objets ?'))return;try{const result=deleteProjectScript(id,script.revision);if(!result.ok)alert(result.error)}catch(error){alert(error.message)}});
  function open({scriptId=null,entityId=state.selected.at(-1),language='warscript',autonomous=false}={}){
   if(state.playing){alert('Arrête Play avant de modifier un script.');return}
   gameProject.scripts??=[];restoreSources();
@@ -54,7 +71,7 @@ export function initScriptStudio(){
   if(!script&&['warscript','gdscript'].includes(language)){const attached=entity?.warScripts?.find(s=>s.scriptId===scriptId)||entity?.warScripts?.find(s=>languageFor(s.name)===language);if(attached){script={id:attached.scriptId,name:attached.name,source:attached.source,language:languageFor(attached.name),revision:0};gameProject.scripts.push(script)}}
   if(!script&&language==='csharp'&&entity?.csharpScript?.source){script={id:entity.csharpScript.scriptId||newId(),name:(entity.csharpScript.name||'MyBehaviour').replace(/\.cs$/i,'')+'.cs',source:entity.csharpScript.source,language:'csharp',revision:0};gameProject.scripts.push(script)}
   if(!script){const name={warscript:'NewBehaviourScript.wls',gdscript:'Rotation.gd',csharp:'MyBehaviour.cs',javascript:'script.js',typescript:'script.ts',python:'script.py',cpp:'script.cpp'}[language]||'script.txt';script={id:newId(),name,source:templates[language]||'',language:languageFor(name),revision:0};gameProject.scripts.push(script)}
-  selectedScript=script.id;context=currentContext();answered.clear();channel?.close();session=newId();
+  selectedScript=script.id;if(context!==currentContext())deletedIds.clear();context=currentContext();answered.clear();channel?.close();session=newId();
   if(typeof BroadcastChannel!=='undefined'){channel=new BroadcastChannel('warlike.script-studio.'+session);channel.onmessage=e=>receive(e.data)}
   const url=new URL('./script-editor/index.html',location.href);url.searchParams.set('session',session);url.searchParams.set('project',gameProject.id);url.searchParams.set('mode',workspace.mode);
   if(autonomous){childWindow=window.open(url.href,'warlike-script-'+session);if(!childWindow)alert('Autorise les fenêtres pour ouvrir Script Studio, ou utilise le panneau intégré.');return}

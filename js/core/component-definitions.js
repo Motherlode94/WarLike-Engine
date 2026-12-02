@@ -163,6 +163,10 @@ export function hasObjectComponent(object,id){return id==='sequence'?!!object.se
 export function addObjectComponent(object,id,mode){
  const definition=componentChoices(mode).find(d=>d.id===id);if(!definition)return false;
  if(id==='sequence'&&object.sequence){object.sequences??=[];if(object.sequences.length>=32)return false;object.sequences.push(definition.create());return true}
+ if(['warScripts','webScripts'].includes(id)){
+  const list=object[id]??[];if(!Array.isArray(list)||list.length>=8)return false;
+  object[id]=[...list,...definition.create()];return true;
+ }
  if(hasObjectComponent(object,id))return false;
  object[id]=definition.create();
  if(id==='collider2d')object.collision2d=true;

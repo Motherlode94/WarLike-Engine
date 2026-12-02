@@ -587,7 +587,7 @@ export function createRenderer3d(vp){
   // lights everything up); Volume components and the weather decide the fog and the post-processing.
   // Without any of them, everything below is exactly what it was.
   const atmosphere=atmosphereFrame(state.entities,sunAt(undefined,state.entities),lighting.hour,{playing:state.playing,manualSun:state.entities.some(o=>o?.lightType==='directional'&&o.lightDirectionMode==='transform'&&o.enabled!==false&&o.lightEnabled!==false)}),solar=atmosphere.solar;
-  const viewCamera=vp.camera(),volumeFrame=resolveVolumes(state.entities,viewCamera.eye,{post:graphicsProfile3d().post,weatherFog:atmosphere.fog}),sceneFog=volumeFrame.fog;view3d.volumes=volumeFrame.count;
+  const viewCamera=vp.camera();view3d.lastCamera=viewCamera;const volumeFrame=resolveVolumes(state.entities,viewCamera.eye,{post:graphicsProfile3d().post,weatherFog:atmosphere.fog}),sceneFog=volumeFrame.fog;view3d.volumes=volumeFrame.count;
   // The share of the sky taken by the fog; with a Sky component the sky pass does it per pixel.
   const skyHaze=sceneFog.blend*sceneFog.sky,clearSolar=skyHaze>0&&!atmosphere.sky?{...solar,sky:solar.sky.map((v,i)=>v+(sceneFog.color[i]-v)*skyHaze)}:solar;
   // Unity camera output: Viewport Rect, Clear Flags, Background, Depth order.

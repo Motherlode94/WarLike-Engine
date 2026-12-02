@@ -68,12 +68,19 @@ import {renderUI} from './ui/inspector.js';
 import {attachInput} from './core/input.js';
 import {startRenderer} from './core/renderer.js';
 import {createGameUiOverlay} from './core/ui-game-overlay.js';
+import {createUiRectTool,sceneUiVisible,setSceneUiVisible} from './ui/ui-rect-tool.js';
+import {toolsState as uiToolsState} from './core/view-options.js';
+import {workspace as uiWorkspace} from './core/workspaces.js';
+import {view3d as uiView3d} from './core/viewport-3d-shared.js';
 import {emitSequenceSignal} from './core/logic-sequences.js';
 import {createUnityMediaRuntime} from './core/unity-media-events.js';
 installEditorServices({record,renderHistory,drawOverlay2d,initSceneGizmo3d,makeWindowResizable});
 const $=s=>document.querySelector(s),canvas=$('#canvas'),host=$('#viewport');
 // One gameplay overlay serves both 2D Canvas and 3D WebGL views.
 const gameUiOverlay=createGameUiOverlay(host,{onSignal:signal=>emitSequenceSignal(signal)});
+// Unity: the Canvas is visible in the Scene view while editing, and the Rect Tool (T) moves and resizes it.
+const uiRectTool=createUiRectTool(host,{entities:()=>state.entities,selected:()=>state.selected,select:id=>{state.selected=[id];notify()},changed:label=>{if(label)record(label);notify()},editing:()=>!state.playing,tool:()=>uiToolsState.tool});
+{const box=document.getElementById('sceneUiVisible');if(box){box.checked=sceneUiVisible();box.onchange=()=>setSceneUiVisible(box.checked)}}
 // Unity Video Player, Event Trigger and Physics Raycaster (Play only).
 const unityMedia=createUnityMediaRuntime(host,{emit:(signal,actorId)=>emitSequenceSignal(signal,actorId)});
 // Make the project chooser visible before initializing optional editor systems.
@@ -143,7 +150,8 @@ function audioFrame(timestamp){
  if(wasPlaying&&!state.playing)stopSources();
  wasPlaying=state.playing;
  updateAudioSources(timestamp/1000);
- gameUiOverlay.update(state.entities,{playing:state.playing,width:host.clientWidth,height:host.clientHeight});
+ gameUiOverlay.update(state.entities,{playing:state.playing,edit:!state.playing&&sceneUiVisible(),width:host.clientWidth,height:host.clientHeight,view:{mode:uiWorkspace.mode,camera2d:state.camera,camera3d:uiView3d.lastCamera}});
+ uiRectTool.update();
  unityMedia.update(state.entities,{playing:state.playing});
  if(timestamp-lastClock>300){clockText();lastClock=timestamp}
 }

@@ -44,6 +44,10 @@ Le même texte se lit dans Unity ; il s’exécute dans Play Web et dans le jeu 
 
 **Coroutines** : `IEnumerator`, `yield return null`, `new WaitForSeconds(t)`, `new WaitForSecondsRealtime(t)`, `new WaitUntil(() => …)`, `new WaitWhile(() => …)`, `yield return StartCoroutine(…)`, `yield break`, `StartCoroutine`, `StopCoroutine`, `StopAllCoroutines`, `Invoke`, `InvokeRepeating`, `CancelInvoke`, `IsInvoking`. Comme dans Unity, une attente commence à l’image suivante et un GameObject désactivé arrête ses coroutines.
 
+**Opérateurs binaires** : `& | ^ ~ << >>` sur les `int` (masques, `1 << layer`), `& | ^` sur les `bool`, et les énumérations à drapeaux : `(flags & CollisionFlags.Below) != 0`, `flags.HasFlag(…)`, `(int)flags`.
+
+**Génériques** : méthodes `T Pick<T>(T a, T b)`, `Pick<int>(…)`, classes `class Pool<T> where T : class { … }`, `Pair<A, B>`, `default(T)`. Les classes d’aide peuvent être déclarées avant ou après la classe MonoBehaviour, dans le même fichier.
+
 **Valeurs** : `Vector2`, `Vector3`, `Quaternion`, `Color` (copiés à l’affectation, opérateurs `+ - * /`, `==`), énumérations `KeyCode`, `ForceMode`, `ForceMode2D`, `Space`, `RigidbodyType2D`, `CollisionFlags`.
 
 **Objets de scène** : `GameObject`, `Transform`, `Rigidbody`, `Rigidbody2D`, `CharacterController`, `Collider`/`Collider2D` (Box, Sphere, Capsule, Mesh, Circle…), `Collision`/`Collision2D`, `RaycastHit`/`RaycastHit2D`, `Animator`, `AudioSource`, `Light`, `Camera`, `SpriteRenderer`, `ParticleSystem`.
@@ -60,6 +64,11 @@ Un composant WarScript créé maintenant utilise le repère Unity : `transform.p
 
 - Les requêtes physiques (`Raycast`, `Overlap…`) testent les boîtes englobantes des colliders, pas leur forme exacte.
 - `GameObject.CreatePrimitive` n’existe pas encore : dupliquer un objet de la scène avec `Instantiate`.
-- Pas de génériques ni de délégués écrits par l’utilisateur, pas d’opérateurs binaires `& |` (tester `CollisionFlags` avec `==`), pas de `foreach` sur un `Transform`.
+- Les génériques sont « effacés » à l’exécution (comme en Java) : dans `Pool<T>`, une valeur de type `T` n’est pas vérifiée contre l’argument réel (`Pool<Bullet>` accepterait un autre objet). Pas de délégués, d’`interface` ni de `struct` écrits par l’utilisateur, pas de `foreach` sur un `Transform`.
+- `>>=` n’existe pas (écrire `x = x >> 2`) ; une division entre deux `int` donne un nombre décimal, comme toujours en WarScript.
 - Chaque appel (Update, coroutine…) garde son budget de 4096 opérations.
-- La conversion WarScript → C# natif (bridge .NET) ne couvre pas l’API Unity : un script de ce style reste en WarScript.
+## Exporter vers Unity
+
+Dans Script Studio, **WarScript → Unity** crée un fichier `.cs` à placer dans `Assets/` d’un projet Unity : la classe MonoBehaviour, ses attributs, coroutines, génériques et classes d’aide sont réécrits en C# Unity. L’ancienne API WarLike est traduite quand Unity a un équivalent exact (`Log` → `Debug.Log`, `Rotate(a)` → `transform.Rotate`, `transform.position.x += …` → nouveau `Vector3`, `Save.SetInt` → `PlayerPrefs.SetInt`, `Animator.SetTrigger` → `GetComponent<Animator>()…`). Les appels sans équivalent (`Events.*`, `Get`/`Set`/`Signal`, `Tags.*`…) sont signalés et rien n’est généré ; `[Persist]` et l’ancien repère donnent un avertissement. Les commentaires du script ne sont pas recopiés. WarLike ne compile pas ce fichier avec Unity : relis-le avant de l’utiliser.
+
+Le bouton **WarScript → C#** reste destiné au runtime C# natif de WarLike (bridge .NET), qui n’a pas l’API Unity : un script de ce style y est refusé avec un message.

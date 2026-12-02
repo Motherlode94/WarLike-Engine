@@ -1,4 +1,5 @@
 // @ts-check
+import {uiLayoutTree} from './ui-canvas-layout.js';
 // Unity's scripting API for WarScript MonoBehaviours: GameObject, Transform, components, value types
 // (Vector2, Vector3, Quaternion, Color), static classes (Mathf, Random, Time, Input, Physics,
 // Physics2D, Debug, GameObject, SceneManager, PlayerPrefs, Application, Screen) and enums (KeyCode,
@@ -20,14 +21,31 @@
 
 // ---- Type information for the compiler ----------------------------------------------------------
 export const UNITY_VALUE_TYPES=Object.freeze(['Vector2','Vector3','Quaternion','Color']);
-export const UNITY_COMPONENT_TYPES=Object.freeze(['Transform','Rigidbody','Rigidbody2D','CharacterController','Collider','BoxCollider','SphereCollider','CapsuleCollider','MeshCollider','Collider2D','BoxCollider2D','CircleCollider2D','CapsuleCollider2D','PolygonCollider2D','EdgeCollider2D','Animator','AudioSource','Light','Camera','SpriteRenderer','ParticleSystem','MonoBehaviour','Component','Behaviour']);
-export const UNITY_OBJECT_TYPES=Object.freeze(['GameObject',...UNITY_COMPONENT_TYPES,'Collision','Collision2D','ContactPoint','ContactPoint2D','RaycastHit','RaycastHit2D','Scene','Coroutine','IEnumerator','WaitForSeconds','WaitForSecondsRealtime','WaitForFixedUpdate','WaitForEndOfFrame','WaitUntil','WaitWhile','Object','Bounds','Ray']);
+export const UNITY_COMPONENT_TYPES=Object.freeze(['Transform','Rigidbody','Rigidbody2D','CharacterController','Collider','BoxCollider','SphereCollider','CapsuleCollider','MeshCollider','Collider2D','BoxCollider2D','CircleCollider2D','CapsuleCollider2D','PolygonCollider2D','EdgeCollider2D','Animator','AudioSource','Light','Camera','SpriteRenderer','ParticleSystem','MonoBehaviour','Component','Behaviour',
+ // Unity UI (UnityEngine.UI, TextMeshPro)
+ 'RectTransform','Canvas','CanvasGroup','Text','TMP_Text','TextMeshProUGUI','Image','RawImage','Button','Toggle','Slider','Scrollbar','Dropdown','TMP_Dropdown','InputField','TMP_InputField','ScrollRect']);
+export const UNITY_OBJECT_TYPES=Object.freeze(['GameObject',...UNITY_COMPONENT_TYPES,'Collision','Collision2D','ContactPoint','ContactPoint2D','RaycastHit','RaycastHit2D','Scene','Coroutine','IEnumerator','WaitForSeconds','WaitForSecondsRealtime','WaitForFixedUpdate','WaitForEndOfFrame','WaitUntil','WaitWhile','Object','Bounds','Ray','UnityEvent','Rect']);
 const KEYS=['None','Backspace','Tab','Return','Escape','Space','Delete','UpArrow','DownArrow','RightArrow','LeftArrow','LeftShift','RightShift','LeftControl','RightControl','LeftAlt','RightAlt','Insert','Home','End','PageUp','PageDown',
  ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''),...[0,1,2,3,4,5,6,7,8,9].map(n=>'Alpha'+n),...[0,1,2,3,4,5,6,7,8,9].map(n=>'Keypad'+n),...[1,2,3,4,5,6,7,8,9,10,11,12].map(n=>'F'+n),'Mouse0','Mouse1','Mouse2','KeypadEnter','Comma','Period','Slash','Minus','Equals'];
 export const UNITY_ENUMS=Object.freeze({
  KeyCode:KEYS,ForceMode:['Force','Acceleration','Impulse','VelocityChange'],ForceMode2D:['Force','Impulse'],Space:['World','Self'],
- RigidbodyType2D:['Dynamic','Kinematic','Static'],CollisionFlags:['None','Sides','Above','Below'],PrimitiveType:['Cube','Sphere','Capsule','Cylinder','Plane','Quad']
+ RigidbodyType2D:['Dynamic','Kinematic','Static'],CollisionFlags:['None','Sides','Above','Below','CollidedSides','CollidedAbove','CollidedBelow'],PrimitiveType:['Cube','Sphere','Capsule','Cylinder','Plane','Quad']
 });
+/** [Flags] enums: their values combine with | and test with &. */
+export const UNITY_FLAG_ENUMS=Object.freeze(/** @type {Record<string,Record<string,number>>} */({CollisionFlags:{None:0,Sides:1,Above:2,Below:4,CollidedSides:1,CollidedAbove:2,CollidedBelow:4}}));
+/** Numeric value of an enum value: its bits for a [Flags] enum ("Sides, Below"), its position otherwise. @param {any} e */
+export function enumNumber(e){
+ const flags=UNITY_FLAG_ENUMS[e.$enum];
+ if(flags)return String(e.value).split(',').map(s=>s.trim()).reduce((bits,name)=>bits|(flags[name]??0),0);
+ const list=/** @type {Record<string,string[]>} */(UNITY_ENUMS)[e.$enum];return list?Math.max(0,list.indexOf(e.value)):0;
+}
+/** The enum value of a number (Unity prints combined flags as "Sides, Below"). @param {string} type @param {number} bits */
+export function enumFromNumber(type,bits){
+ const flags=UNITY_FLAG_ENUMS[type];
+ if(!flags){const list=/** @type {Record<string,string[]>} */(UNITY_ENUMS)[type];const name=list?.[bits];if(name===undefined)throw Error(type+' : valeur '+bits+' inconnue.');return {$enum:type,value:name}}
+ const names=Object.entries(flags).filter(([name,v])=>v&&(bits&v)===v&&!name.startsWith('Collided')).map(([name])=>name);
+ return {$enum:type,value:names.length?names.join(', '):'None'};
+}
 /** Statically known member types (compile-time help; the VM checks again at run time). */
 const V3='Vector3',V2='Vector2',Q='Quaternion',F='float',I='int',B='bool',S='string',GO='GameObject',T='Transform';
 const common={gameObject:GO,transform:T,name:S,tag:S,enabled:B};
@@ -50,7 +68,20 @@ export const UNITY_MEMBERS=Object.freeze({
  ContactPoint:{point:V3,normal:V3,separation:F},ContactPoint2D:{point:V2,normal:V2,separation:F},
  RaycastHit:{point:V3,normal:V3,distance:F,collider:'Collider',transform:T,rigidbody:'Rigidbody',gameObject:GO},
  RaycastHit2D:{point:V2,normal:V2,distance:F,fraction:F,collider:'Collider2D',transform:T,rigidbody:'Rigidbody2D'},
- Scene:{name:S,buildIndex:I,isLoaded:B}
+ Scene:{name:S,buildIndex:I,isLoaded:B},
+ // Unity UI
+ RectTransform:{...common,anchoredPosition:V2,sizeDelta:V2,anchorMin:V2,anchorMax:V2,pivot:V2,rect:'Rect',offsetMin:V2,offsetMax:V2,localEulerAngles:V3,parent:T,root:T,childCount:I},
+ Canvas:{...common,sortingOrder:I},CanvasGroup:{...common,alpha:F,interactable:B,blocksRaycasts:B},
+ Text:{...common,text:S,color:'Color',fontSize:I},TMP_Text:{...common,text:S,color:'Color',fontSize:F},TextMeshProUGUI:{...common,text:S,color:'Color',fontSize:F},
+ Image:{...common,color:'Color',fillAmount:F,raycastTarget:B},RawImage:{...common,color:'Color'},
+ Button:{...common,interactable:B,onClick:'UnityEvent'},
+ Toggle:{...common,isOn:B,interactable:B,onValueChanged:'UnityEvent'},
+ Slider:{...common,value:F,minValue:F,maxValue:F,wholeNumbers:B,normalizedValue:F,interactable:B,onValueChanged:'UnityEvent'},
+ Scrollbar:{...common,value:F,size:F,interactable:B,onValueChanged:'UnityEvent'},
+ Dropdown:{...common,value:I,interactable:B,onValueChanged:'UnityEvent'},TMP_Dropdown:{...common,value:I,interactable:B,onValueChanged:'UnityEvent'},
+ InputField:{...common,text:S,interactable:B,characterLimit:I,onValueChanged:'UnityEvent',onEndEdit:'UnityEvent'},TMP_InputField:{...common,text:S,interactable:B,characterLimit:I,onValueChanged:'UnityEvent',onEndEdit:'UnityEvent'},
+ ScrollRect:{...common,horizontal:B,vertical:B},
+ Rect:{x:F,y:F,width:F,height:F,xMin:F,yMin:F,xMax:F,yMax:F,center:V2,size:V2},UnityEvent:{}
 });
 const comp={GetComponent:'*',TryGetComponent:B,GetComponentInChildren:'*',GetComponentInParent:'*',CompareTag:B,SendMessage:'void'};
 export const UNITY_METHODS=Object.freeze({
@@ -64,7 +95,13 @@ export const UNITY_METHODS=Object.freeze({
  Animator:{...comp,SetFloat:'void',SetBool:'void',SetInteger:'void',SetTrigger:'void',ResetTrigger:'void',GetFloat:F,GetBool:B,GetInteger:I,Play:'void',CrossFade:'void'},
  AudioSource:{...comp,Play:'void',Stop:'void',Pause:'void',UnPause:'void'},
  Light:{...comp},Camera:{...comp,ScreenToWorldPoint:V3,WorldToScreenPoint:V3},SpriteRenderer:{...comp},ParticleSystem:{...comp,Play:'void',Stop:'void',Emit:'void',Clear:'void'},
- Collision:{GetContact:'ContactPoint'},Collision2D:{GetContact:'ContactPoint2D'},Scene:{}
+ Collision:{GetContact:'ContactPoint'},Collision2D:{GetContact:'ContactPoint2D'},Scene:{},
+ RectTransform:{...comp,GetChild:T,Find:T,SetParent:'void',SetAsFirstSibling:'void',SetAsLastSibling:'void',SetSizeWithCurrentAnchors:'void'},
+ Canvas:{...comp},CanvasGroup:{...comp},Text:{...comp},TMP_Text:{...comp,SetText:'void'},TextMeshProUGUI:{...comp,SetText:'void'},Image:{...comp},RawImage:{...comp},
+ Button:{...comp,Select:'void'},Toggle:{...comp,SetIsOnWithoutNotify:'void',Select:'void'},Slider:{...comp,SetValueWithoutNotify:'void',Select:'void'},Scrollbar:{...comp,SetValueWithoutNotify:'void'},
+ Dropdown:{...comp,ClearOptions:'void',AddOptions:'void',SetValueWithoutNotify:'void',RefreshShownValue:'void'},TMP_Dropdown:{...comp,ClearOptions:'void',AddOptions:'void',SetValueWithoutNotify:'void',RefreshShownValue:'void'},
+ InputField:{...comp,SetTextWithoutNotify:'void',ActivateInputField:'void',Select:'void'},TMP_InputField:{...comp,SetTextWithoutNotify:'void',ActivateInputField:'void',Select:'void'},ScrollRect:{...comp},
+ UnityEvent:{AddListener:'void',RemoveListener:'void',RemoveAllListeners:'void',Invoke:'void'},Rect:{Contains:B}
 });
 export const UNITY_STATICS=Object.freeze({
  Vector3:{props:{zero:V3,one:V3,up:V3,down:V3,left:V3,right:V3,forward:V3,back:V3},methods:{Distance:F,Lerp:V3,LerpUnclamped:V3,MoveTowards:V3,Dot:F,Cross:V3,Normalize:V3,Angle:F,SignedAngle:F,ClampMagnitude:V3,Scale:V3,Project:V3,ProjectOnPlane:V3,Reflect:V3,Min:V3,Max:V3,Magnitude:F,SqrMagnitude:F,Slerp:V3,RotateTowards:V3}},
@@ -156,7 +193,10 @@ export function unityBinary(op,a,b){
  if(isQuaternion(a)&&isQuaternion(b)&&(op==='=='||op==='!='))return (qangle(a,b)<1e-3)===(op==='==');
  if(isVector(a)&&typeof b==='number'&&(op==='*'||op==='/')){if(op==='/'&&b===0)throw Error('Division par zéro.');return same2(a,scale(a,op==='*'?b:1/b))}
  if(typeof a==='number'&&isVector(b)&&op==='*')return same2(b,scale(b,a));
- if(isEnum(a)||isEnum(b)){if(op==='=='||op==='!=')return (isEnum(a)&&isEnum(b)&&a.$enum===b.$enum&&a.value===b.value)===(op==='==')}
+ if(isEnum(a)||isEnum(b)){
+  // [Flags]: (flags & CollisionFlags.Below) != 0, flags |= CollisionFlags.Above.
+  if(isEnum(a)&&isEnum(b)&&a.$enum===b.$enum&&UNITY_FLAG_ENUMS[a.$enum]&&['&','|','^'].includes(op)){const x=enumNumber(a),y=enumNumber(b);return enumFromNumber(a.$enum,op==='&'?x&y:op==='|'?x|y:x^y)}
+  if(op==='=='||op==='!='){if(isEnum(a)&&isEnum(b))return (a.$enum===b.$enum&&enumNumber(a)===enumNumber(b))===(op==='==');const e=isEnum(a)?a:b,k=isEnum(a)?b:a;if(typeof k==='number')return (enumNumber(e)===k)===(op==='==');return op==='!='}}
  if((isNative(a)||a===null)&&(isNative(b)||b===null)&&(op==='=='||op==='!='))return (sameObject(a,b))===(op==='==');
  return undefined;
 }
@@ -201,8 +241,17 @@ const componentKeys=/** @type {Record<string,(o:any,three:boolean)=>string|null|
  Collider2D:o=>COLLIDERS_2D.find(k=>o[k])||false,BoxCollider2D:o=>o.boxCollider2d?'boxCollider2d':o.collider2d&&(o.collider2d.shape||'box')==='box'?'collider2d':false,CircleCollider2D:o=>o.circleCollider2d?'circleCollider2d':o.collider2d?.shape==='circle'?'collider2d':false,
  CapsuleCollider2D:o=>o.capsuleCollider2d?'capsuleCollider2d':o.collider2d?.shape==='capsule'?'collider2d':false,PolygonCollider2D:o=>o.polygonCollider2d?'polygonCollider2d':false,EdgeCollider2D:o=>o.edgeCollider2d?'edgeCollider2d':false,
  Animator:o=>o.animatorGraph?'animatorGraph':false,AudioSource:o=>Object.hasOwn(o,'audioEnabled')?'audioEnabled':false,Light:o=>o.lightType&&o.lightType!=='none'?'lightType':false,
- Camera:(o,three)=>three?(o.sceneCamera3d?'sceneCamera3d':false):(o.camera2d?'camera2d':false),SpriteRenderer:(o,three)=>!three?'spriteRenderer2d':false,ParticleSystem:o=>o.particleSystem?'particleSystem':false
+ Camera:(o,three)=>three?(o.sceneCamera3d?'sceneCamera3d':false):(o.camera2d?'camera2d':false),SpriteRenderer:(o,three)=>!three?'spriteRenderer2d':false,ParticleSystem:o=>o.particleSystem?'particleSystem':false,
+ // Unity UI: a Button carries its own label here (Unity puts a Text child under it).
+ RectTransform:o=>o.uiRect?'uiRect':false,Canvas:o=>o.uiCanvas?'uiCanvas':false,CanvasGroup:o=>o.canvasGroup?'canvasGroup':false,
+ Text:o=>uiKind(o,['text','button'])?'uiElement':false,TMP_Text:o=>uiKind(o,['text','button'])?'uiElement':false,TextMeshProUGUI:o=>uiKind(o,['text','button'])?'uiElement':false,
+ Image:o=>uiKind(o,['image','panel','button'])?'uiElement':false,RawImage:o=>uiKind(o,['rawImage'])?'uiElement':false,Button:o=>uiKind(o,['button'])?'uiElement':false,
+ Toggle:o=>o.uiToggle?'uiToggle':false,Slider:o=>o.uiSlider?'uiSlider':false,Scrollbar:o=>o.uiScrollbar?'uiScrollbar':false,Dropdown:o=>o.uiDropdown?'uiDropdown':false,TMP_Dropdown:o=>o.uiDropdown?'uiDropdown':false,
+ InputField:o=>o.uiInputField?'uiInputField':false,TMP_InputField:o=>o.uiInputField?'uiInputField':false,ScrollRect:o=>o.uiScrollRect?'uiScrollRect':false
 });
+const uiKind=(/** @type {any} */o,/** @type {string[]} */kinds)=>!!o.uiElement&&kinds.includes(o.uiElement.kind||'panel')&&!['uiToggle','uiSlider','uiScrollbar','uiDropdown','uiInputField','uiScrollRect'].some(k=>o[k]);
+const RECT_MEMBERS=new Set(['anchoredPosition','sizeDelta','anchorMin','anchorMax','pivot','rect','offsetMin','offsetMax']);
+const UI_EVENTS=/** @type {Record<string,string>} */({onClick:'click',onValueChanged:'valueChanged',onEndEdit:'endEdit'});
 export const unityComponentKnown=(/** @type {string} */t)=>Object.hasOwn(componentKeys,t);
 /** Engine data added by AddComponent<T>(). */
 const addable=/** @type {Record<string,(o:any)=>void>} */({
@@ -319,6 +368,95 @@ export function createUnityApi(env){
  const sceneOf=()=>{const p=env.ctx?.project,id=p?.activeSceneId,index=Math.max(0,(p?.scenes||[]).findIndex((/** @type {any} */s)=>s.id===id));return {$native:'Scene',name:String(p?.scenes?.[index]?.name||id||'Scene'),buildIndex:index,id}};
  const prefs=(/** @type {string} */name,/** @type {any[]} */args)=>{if(!env.ctx?.prefs)throw Error('PlayerPrefs indisponible ici.');return env.ctx.prefs(name,args)};
 
+ // ---- Unity UI --------------------------------------------------------------------------------------------
+ const colorOf=(/** @type {any} */hex,/** @type {string} */fallback)=>hexColor(typeof hex==='string'&&/^#?[0-9a-f]{6}$/i.test(hex)?hex:fallback);
+ const queueUi=(/** @type {any} */o,/** @type {string} */type,/** @type {any} */value)=>env.scripts?.uiQueue?.(o.id,type,value);
+ /** Size of the canvas the object belongs to, in canvas units (screen / Canvas Scaler). */
+ const uiRectOf=(/** @type {any} */o)=>{
+  let canvas=o;for(let i=0;canvas&&!canvas.uiCanvas&&i<64;i++)canvas=canvas.parentId!=null?byId(canvas.parentId):null;if(!canvas)return {x:0,y:0,width:0,height:0};
+  const ref=Array.isArray(canvas.uiCanvas.referenceResolution)?canvas.uiCanvas.referenceResolution:[1920,1080];
+  const w=n(env.ctx?.camera2d?.width,ref[0]),h=n(env.ctx?.camera2d?.height,ref[1]);
+  try{const item=uiLayoutTree(entities(),w,h,{all:true}).find(i=>i.id===o.id);if(item){const s=item.scale||1;return {x:0,y:0,width:item.rect.width/s,height:item.rect.height/s}}}catch{}
+  return {x:0,y:0,width:n(o.uiRect.sizeDelta?.[0]),height:n(o.uiRect.sizeDelta?.[1])};
+ };
+ const control=(/** @type {any} */o,/** @type {string} */key)=>{const c=o[key];if(!c)throw Error('MissingComponentException : '+(o.name||'objet')+' n’a pas ce composant UI.');return c};
+ const optionsOf=(/** @type {any} */c)=>String(c.options||'').split(';').map(x=>x.trim()).filter(Boolean);
+ /** @param {string} t @param {any} o @param {string} name @param {any} r @returns {any} */
+ function uiGet(t,o,name,r){
+  if(Object.hasOwn(UI_EVENTS,name)&&['Button','Toggle','Slider','Scrollbar','Dropdown','TMP_Dropdown','InputField','TMP_InputField'].includes(t))return {$native:'UnityEvent',id:o.id,name:String(o.name||''),event:UI_EVENTS[name],source:t};
+  if(t==='RectTransform'){const u=o.uiRect;if(!u)throw Error('RectTransform absent.');
+   if(['anchoredPosition','sizeDelta','anchorMin','anchorMax','pivot'].includes(name))return v2(n(u[name]?.[0]),n(u[name]?.[1]));
+   if(name==='rect'){const box=uiRectOf(o),p=u.pivot||[.5,.5];return {$native:'Rect',x:-box.width*n(p[0],.5),y:-box.height*n(p[1],.5),width:box.width,height:box.height}}
+   if(name==='offsetMin'){const s=u.sizeDelta,a=u.anchoredPosition,p=u.pivot;return v2(a[0]-s[0]*p[0],a[1]-s[1]*p[1])}
+   if(name==='offsetMax'){const s=u.sizeDelta,a=u.anchoredPosition,p=u.pivot;return v2(a[0]+s[0]*(1-p[0]),a[1]+s[1]*(1-p[1]))}
+   return undefined}
+  if(t==='Canvas'&&name==='sortingOrder')return n(o.uiCanvas?.sortOrder);
+  if(t==='CanvasGroup'){const g=control(o,'canvasGroup');if(name==='alpha')return n(g.alpha,1);if(name==='interactable')return g.interactable!==false;if(name==='blocksRaycasts')return g.blocksRaycasts!==false}
+  if(['Text','TMP_Text','TextMeshProUGUI'].includes(t)){const e=o.uiElement;if(name==='text')return String(e.text??'');if(name==='color')return colorOf(e.textColor,'#ffffff');if(name==='fontSize')return n(e.fontSize,15)}
+  if(t==='Image'||t==='RawImage'){const e=o.uiElement;if(name==='color')return colorOf(e.color,'#ffffff');if(name==='fillAmount')return n(e.fillAmount,1);if(name==='raycastTarget')return e.raycastTarget!==false}
+  if(t==='Button'&&name==='interactable')return o.uiElement.interactable!==false;
+  const keys=/** @type {Record<string,string>} */({Toggle:'uiToggle',Slider:'uiSlider',Scrollbar:'uiScrollbar',Dropdown:'uiDropdown',TMP_Dropdown:'uiDropdown',InputField:'uiInputField',TMP_InputField:'uiInputField',ScrollRect:'uiScrollRect'});
+  if(keys[t]){const c=control(o,keys[t]);
+   if(name==='interactable')return c.interactable!==false;
+   if(t==='Toggle'&&name==='isOn')return c.isOn===true;
+   if(t==='Slider'){if(name==='value')return n(c.value);if(name==='minValue')return n(c.minValue);if(name==='maxValue')return n(c.maxValue,1);if(name==='wholeNumbers')return c.wholeNumbers===true;if(name==='normalizedValue'){const lo=n(c.minValue),hi=n(c.maxValue,1);return hi===lo?0:(n(c.value)-lo)/(hi-lo)}}
+   if(t==='Scrollbar'){if(name==='value')return n(c.value);if(name==='size')return n(c.size,.2)}
+   if(t.endsWith('Dropdown')&&name==='value')return Math.trunc(n(c.value));
+   if(t.endsWith('InputField')){if(name==='text')return String(c.text??'');if(name==='characterLimit')return Math.trunc(n(c.characterLimit))}
+   if(t==='ScrollRect'&&(name==='horizontal'||name==='vertical'))return c[name]===true}
+  return undefined;
+ }
+ /** @param {string} t @param {any} o @param {string} name @param {any} value @returns {boolean} handled */
+ function uiSet(t,o,name,value){
+  const bool=(/** @type {any} */v)=>{if(typeof v!=='boolean')throw Error(name+' : booléen attendu.');return v};
+  if(t==='RectTransform'){const u=o.uiRect;if(!u)throw Error('RectTransform absent.');
+   if(['anchoredPosition','sizeDelta','anchorMin','anchorMax','pivot'].includes(name)){const v=vec(value,'Vector2'),next=[num(v.x),num(v.y)];if(name!=='anchoredPosition'&&name!=='sizeDelta'&&next.some(x=>x<0||x>1))throw Error(name+' : valeurs entre 0 et 1.');u[name]=next;return true}
+   if(name==='offsetMin'||name==='offsetMax'){const v=vec(value,'Vector2'),s=u.sizeDelta,a=u.anchoredPosition,p=u.pivot;let min=[a[0]-s[0]*p[0],a[1]-s[1]*p[1]],max=[a[0]+s[0]*(1-p[0]),a[1]+s[1]*(1-p[1])];if(name==='offsetMin')min=[v.x,v.y];else max=[v.x,v.y];u.sizeDelta=[max[0]-min[0],max[1]-min[1]];u.anchoredPosition=[min[0]+u.sizeDelta[0]*p[0],min[1]+u.sizeDelta[1]*p[1]];return true}
+   return false}
+  if(t==='Canvas'&&name==='sortingOrder'){o.uiCanvas.sortOrder=clamp(Math.trunc(num(value)),-100,100);return true}
+  if(t==='CanvasGroup'){const g=control(o,'canvasGroup');if(name==='alpha'){g.alpha=clamp(num(value),0,1);return true}if(name==='interactable'||name==='blocksRaycasts'){g[name]=bool(value);return true}return false}
+  if(['Text','TMP_Text','TextMeshProUGUI'].includes(t)){const e=o.uiElement;if(name==='text'){e.text=String(value??'').slice(0,4096);return true}if(name==='color'){if(!isColor(value))throw Error('Color attendue.');e.textColor=toHex(value);return true}if(name==='fontSize'){e.fontSize=clamp(num(value),1,400);return true}return false}
+  if(t==='Image'||t==='RawImage'){const e=o.uiElement;if(name==='color'){if(!isColor(value))throw Error('Color attendue.');e.color=toHex(value);return true}if(name==='fillAmount'){e.fillAmount=clamp(num(value),0,1);return true}if(name==='raycastTarget'){e.raycastTarget=bool(value);return true}return false}
+  if(t==='Button'&&name==='interactable'){o.uiElement.interactable=bool(value);return true}
+  const keys=/** @type {Record<string,string>} */({Toggle:'uiToggle',Slider:'uiSlider',Scrollbar:'uiScrollbar',Dropdown:'uiDropdown',TMP_Dropdown:'uiDropdown',InputField:'uiInputField',TMP_InputField:'uiInputField',ScrollRect:'uiScrollRect'});
+  if(!keys[t])return false;const c=control(o,keys[t]);
+  if(name==='interactable'){c.interactable=bool(value);return true}
+  // Setting the value from a script fires onValueChanged when it changes, as in Unity.
+  if(t==='Toggle'&&name==='isOn'){const v=bool(value);if(c.isOn!==v){c.isOn=v;queueUi(o,'valueChanged',v)}return true}
+  if(t==='Slider'||t==='Scrollbar'){
+   if(t==='Slider'&&(name==='minValue'||name==='maxValue')){c[name]=num(value);return true}
+   if(t==='Slider'&&name==='wholeNumbers'){c.wholeNumbers=bool(value);return true}
+   if(t==='Scrollbar'&&name==='size'){c.size=clamp(num(value),0,1);return true}
+   if(name==='value'||name==='normalizedValue'){const v=sliderValue(c,t,name==='normalizedValue'?n(c.minValue)+num(value)*(n(c.maxValue,1)-n(c.minValue)):num(value));if(v!==n(c.value)){c.value=v;queueUi(o,'valueChanged',v)}return true}}
+  if(t.endsWith('Dropdown')&&name==='value'){const v=clamp(Math.trunc(num(value)),0,Math.max(0,optionsOf(c).length-1));if(v!==Math.trunc(n(c.value))){c.value=v;queueUi(o,'valueChanged',v)}return true}
+  if(t.endsWith('InputField')){if(name==='text'){const limit=Math.trunc(n(c.characterLimit));let v=String(value??'');if(limit>0)v=v.slice(0,limit);if(v!==String(c.text??'')){c.text=v;queueUi(o,'valueChanged',v)}return true}if(name==='characterLimit'){c.characterLimit=Math.max(0,Math.trunc(num(value)));return true}}
+  if(t==='ScrollRect'&&(name==='horizontal'||name==='vertical')){c[name]=bool(value);return true}
+  return false;
+ }
+ const sliderValue=(/** @type {any} */c,/** @type {string} */t,/** @type {number} */v)=>{if(t==='Scrollbar')return clamp(v,0,1);const lo=n(c.minValue),hi=n(c.maxValue,1);let x=clamp(v,Math.min(lo,hi),Math.max(lo,hi));if(c.wholeNumbers===true)x=Math.round(x);return x};
+ /** @param {string} t @param {any} o @param {string} name @param {any[]} args @returns {any} */
+ function uiInvoke(t,o,name,args){
+  if((t==='TMP_Text'||t==='TextMeshProUGUI')&&name==='SetText'){o.uiElement.text=String(args[0]??'').slice(0,4096);return null}
+  if(name==='Select'&&['Button','Toggle','Slider','InputField','TMP_InputField'].includes(t)){env.scripts?.uiSelect?.(o.id);return null}
+  if(name==='SetIsOnWithoutNotify'&&t==='Toggle'){control(o,'uiToggle').isOn=args[0]===true;return null}
+  if(name==='SetValueWithoutNotify'){const key=t==='Slider'?'uiSlider':t==='Scrollbar'?'uiScrollbar':'uiDropdown',c=control(o,key);c.value=key==='uiDropdown'?clamp(Math.trunc(num(args[0])),0,Math.max(0,optionsOf(c).length-1)):sliderValue(c,t,num(args[0]));return null}
+  if(name==='SetTextWithoutNotify'&&t.endsWith('InputField')){control(o,'uiInputField').text=String(args[0]??'');return null}
+  if(t.endsWith('Dropdown')){const c=control(o,'uiDropdown');
+   if(name==='ClearOptions'){c.options='';c.value=0;return null}
+   if(name==='AddOptions'){const list=Array.isArray(args[0])?args[0]:args[0]?.items;if(!Array.isArray(list))throw Error('AddOptions attend une List<string>.');c.options=[...optionsOf(c),...list.map(x=>String(x).replace(/;/g,','))].join(' ; ');return null}
+   if(name==='RefreshShownValue')return null}
+  if(name==='ActivateInputField'){env.scripts?.uiSelect?.(o.id);return null}
+  if(t==='RectTransform'&&name==='SetSizeWithCurrentAnchors'){const axis=isEnum(args[0])?args[0].value:String(args[0]),size=num(args[1]),u=o.uiRect,i=axis==='Vertical'?1:0;const parent=(()=>{const p=o.parentId!=null?byId(o.parentId):null;return p?.uiRect||p?.uiCanvas?uiRectOf(p):{width:0,height:0}})();const extent=(u.anchorMax[i]-u.anchorMin[i])*(i?parent.height:parent.width);u.sizeDelta[i]=size-extent;return null}
+  return undefined;
+ }
+ /** button.onClick.AddListener(Methode) and friends. @param {any} r @param {string} name @param {any[]} args */
+ function uiEvent(r,name,args){
+  if(!env.scripts?.uiListen)throw Error('Événements UI indisponibles ici.');
+  if(name==='AddListener'||name==='RemoveListener'){const fn=args[0];if(!fn||fn.$native!=='Lambda')throw Error(name+' attend une méthode ou une lambda : '+name+'(OnClick) ou '+name+'(() => …).');if(name==='AddListener')env.scripts.uiListen(r.id,r.event,fn);else env.scripts.uiUnlisten(r.id,r.event,fn);return null}
+  if(name==='RemoveAllListeners'){env.scripts.uiUnlisten(r.id,r.event,null);return null}
+  if(name==='Invoke'){env.scripts.uiQueue(r.id,r.event,args[0]);return null}
+  throw Error('UnityEvent n’a pas de méthode '+name+'.');
+ }
  // ---- Members of values and objects
  /** @param {any} obj @param {string} name */
  function get(obj,name){
@@ -332,6 +470,7 @@ export function createUnityApi(env){
  /** @param {any} r @param {string} name */
  function getNative(r,name){
   const t=r.$native;
+  if(t==='Rect'){if(['x','y','width','height'].includes(name))return r[name];if(name==='xMin')return r.x;if(name==='yMin')return r.y;if(name==='xMax')return r.x+r.width;if(name==='yMax')return r.y+r.height;if(name==='center')return v2(r.x+r.width/2,r.y+r.height/2);if(name==='size')return v2(r.width,r.height);throw Error('Rect n’a pas de membre '+name+'.')}
   if(t==='Collision'||t==='Collision2D'||t==='RaycastHit'||t==='RaycastHit2D'||t==='ContactPoint'||t==='ContactPoint2D'||t==='Scene'){
    if(Object.hasOwn(r,name))return structuredClone(r[name]);
    if(name==='gameObject'&&r.otherId){const o=byId(r.otherId);return ref('GameObject',o)}
@@ -343,8 +482,11 @@ export function createUnityApi(env){
    if(name==='impulse')return v3();
    throw Error(t+' n’a pas de membre '+name+'.');
   }
-  if(t==='Coroutine'||t.startsWith('Wait')||t==='IEnumerator')throw Error(t+' n’a pas de membre '+name+'.');
+  if(t==='Coroutine'||t.startsWith('Wait')||t==='IEnumerator'||t==='UnityEvent')throw Error(t+' n’a pas de membre '+name+'.');
+  // A RectTransform is a Transform: its other members are the Transform's.
+  if(t==='RectTransform'&&!RECT_MEMBERS.has(name)&&!['enabled','gameObject','transform','name','tag'].includes(name))return getNative({...r,$native:'Transform'},name);
   const o=live(r);
+  {const v=uiGet(t,o,name,r);if(v!==undefined)return v}
   // Members every component and the GameObject share.
   if(name==='gameObject')return ref('GameObject',o);if(name==='transform')return ref('Transform',o);
   if(name==='name')return String(o.name||'');if(name==='tag')return Array.isArray(o.tags)&&o.tags[0]||'Untagged';
@@ -394,6 +536,8 @@ export function createUnityApi(env){
   if(name==='name'){o.name=String(value).slice(0,120);return}
   if(name==='tag'){if(typeof value!=='string')throw Error('Tag : texte attendu.');o.tags=[value,...(Array.isArray(o.tags)?o.tags.slice(1):[])];return}
   if(t==='Script'){env.scripts.setField(o.id,r.script,name,value);return}
+  if(t==='RectTransform'&&!RECT_MEMBERS.has(name)&&name!=='enabled'){set({...r,$native:'Transform'},name,value);return}
+  if(uiSet(t,o,name,value))return;
   if(t==='GameObject'&&name==='layer'){o.layer=clamp(Math.trunc(num(value)),0,31);return}
   if(t==='Transform'){
    if(name==='position'){setWorld(o,vec(value));return}
@@ -431,8 +575,11 @@ export function createUnityApi(env){
  function invoke(obj,name,args,generic,outs){
   if(isVector(obj)){if(name==='ToString')return unityText(obj);if(name==='Normalize'){const r=normalize(obj);obj.x=r.x;obj.y=r.y;if('z' in obj)obj.z=r.z;return null}if(name==='Set'){obj.x=num(args[0]);obj.y=num(args[1]);if('z' in obj)obj.z=n(args[2]);return null}if(name==='Equals')return unityBinary('==',obj,args[0])}
   if(isQuaternion(obj)||isColor(obj)){if(name==='ToString')return unityText(obj)}
+  if(isEnum(obj)){if(name==='ToString')return unityText(obj);if(name==='HasFlag'){if(!isEnum(args[0])||args[0].$enum!==obj.$enum)throw Error('HasFlag attend un '+obj.$enum+'.');const f=enumNumber(args[0]);return (enumNumber(obj)&f)===f}if(name==='Equals')return isEnum(args[0])&&args[0].$enum===obj.$enum&&enumNumber(args[0])===enumNumber(obj)}
   if(!isNative(obj))throw Error('Pas de méthode '+name+' sur cette valeur.');
   const r=obj,t=r.$native;
+  if(t==='Rect'){if(name==='Contains'){const p=vec(args[0]);return p.x>=r.x&&p.x<=r.x+r.width&&p.y>=r.y&&p.y<=r.y+r.height}throw Error('Rect n’a pas de méthode '+name+'.')}
+  if(t==='UnityEvent')return uiEvent(r,name,args);
   if(t==='Collision'||t==='Collision2D'){if(name==='GetContact')return {$native:t==='Collision'?'ContactPoint':'ContactPoint2D',point:r.point,normal:r.normal,separation:0};throw Error(t+' n’a pas de méthode '+name+'.')}
   const o=live(r);
   // Shared by components and GameObject.
@@ -443,6 +590,8 @@ export function createUnityApi(env){
   if(name==='CompareTag')return Array.isArray(o.tags)&&o.tags.includes(String(args[0]))||String(args[0])==='Untagged'&&!(o.tags?.length);
   if(name==='SendMessage'||name==='BroadcastMessage'){for(const e of name==='SendMessage'?[o]:[o,...descendants(o)])env.scripts?.send?.(e.id,String(args[0]),args.slice(1));return null}
   if(t==='Script')return env.scripts.call(o.id,r.script,name,args);
+  if(t==='RectTransform'&&!['SetSizeWithCurrentAnchors'].includes(name))return invoke({...r,$native:'Transform'},name,args,generic,outs);
+  {const v=uiInvoke(t,o,name,args);if(v!==undefined)return v}
   if(t==='GameObject'){
    if(name==='SetActive'){if(typeof args[0]!=='boolean')throw Error('SetActive attend un booléen.');o.enabled=args[0];return null}
    if(name==='AddComponent'){const add=addable[/** @type {string} */(generic)];if(!add)throw Error('AddComponent<'+generic+'>() : '+['Rigidbody','Rigidbody2D','BoxCollider','SphereCollider','BoxCollider2D','CircleCollider2D'].join(', ')+' seulement.');add(o);return component(o,/** @type {string} */(generic))}

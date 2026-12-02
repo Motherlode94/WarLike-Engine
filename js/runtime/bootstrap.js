@@ -1,7 +1,8 @@
 import '../core/safe-storage.js'; // first: storage refused by the browser must not stop the game
 import {initRuntimeProfilerUi} from './ui/profiler.js';
 import {state,notify} from '../core/state.js';
-import {restoreWorkspaces} from '../core/workspaces.js';
+import {restoreWorkspaces,workspace} from '../core/workspaces.js';
+import {view3d} from '../core/viewport-3d-shared.js';
 import {restoreGameProject} from '../core/game-project.js';
 import {toolsState} from '../core/view-options.js';
 import {startRenderer} from '../core/renderer.js';
@@ -36,6 +37,6 @@ export function startPlayer(data){
  // Runtime 3D view: renderer, game flow and picking, without the editor camera.
  initRuntime3d(document.getElementById('canvas3d'),host,{status:document.getElementById('view3dStatus')});
  initGameFlowUi();initCinematicUi();initLinkOfferUi();initWeatherOverlay();
- let wasPlaying=false;const frame=now=>{requestAnimationFrame(frame);if(wasPlaying&&!state.playing)stopSources();wasPlaying=state.playing;updateAudioSources(now/1000);overlay.update(state.entities,{playing:state.playing,width:host.clientWidth,height:host.clientHeight});unityMedia.update(state.entities,{playing:state.playing})};requestAnimationFrame(frame);
+ let wasPlaying=false;const frame=now=>{requestAnimationFrame(frame);if(wasPlaying&&!state.playing)stopSources();wasPlaying=state.playing;updateAudioSources(now/1000);overlay.update(state.entities,{playing:state.playing,width:host.clientWidth,height:host.clientHeight,view:{mode:workspace.mode,camera2d:state.camera,camera3d:view3d.lastCamera}});unityMedia.update(state.entities,{playing:state.playing})};requestAnimationFrame(frame);
  document.dispatchEvent(new Event('warlike:project'));notify();
 }

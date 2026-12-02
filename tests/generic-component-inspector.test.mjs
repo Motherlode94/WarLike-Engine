@@ -10,7 +10,7 @@ import {freshGameProject} from '../js/core/game-project.js';
 const entity=()=>({id:1,name:'Guard',type:'mesh3d',x:20,y:30,w:64,h:96,depth3d:64,color:'#8195ef'});
 test('every registered fallback component is visible and addable in the correct mode',()=>{
  const actor=entity();
- const expected=['horrorAiConfig','horrorHideConfig','horrorFearConfig','worldPoliceConfig','worldInfectedConfig'];
+ const expected=['windZone','audioEchoFilter','lineRenderer'];
  for(const id of expected){
   assert.ok(componentChoices('3d').some(d=>d.id===id),id+' must be a registered component');
   assert.equal(addObjectComponent(actor,id,'3d'),true);
@@ -20,30 +20,30 @@ test('every registered fallback component is visible and addable in the correct 
  assert.ok(found.every(x=>typeof actor[x.id]==='object'));
 });
 test('Inspector primitive edits survive scene serialization, game export and component removal',()=>{
- const actor=entity();actor.playable3d=true;
- assert.equal(addObjectComponent(actor,'horrorAiConfig','3d'),true);
- const paths=commonInspectorFields([actor.horrorAiConfig]);
- assert.ok(paths.some(p=>p.join('.')==='visionRange'));
+ const actor=entity();
+ assert.equal(addObjectComponent(actor,'audioEchoFilter','3d'),true);
+ const paths=commonInspectorFields([actor.audioEchoFilter]);
+ assert.ok(paths.some(p=>p.join('.')==='delay'));
  assert.ok(paths.some(p=>p.join('.')==='enabled'));
- assert.equal(setInspectorValue([actor.horrorAiConfig],['visionRange'],312),true);
- assert.equal(setInspectorValue([actor.horrorAiConfig],['enabled'],false),true);
- assert.equal(inspectValue(actor,['horrorAiConfig','visionRange']),312);
+ assert.equal(setInspectorValue([actor.audioEchoFilter],['delay'],312),true);
+ assert.equal(setInspectorValue([actor.audioEchoFilter],['enabled'],false),true);
+ assert.equal(inspectValue(actor,['audioEchoFilter','delay']),312);
  const restored=runtimeEntities(canonicalScene([actor]));
- assert.deepEqual(restored[0].horrorAiConfig,actor.horrorAiConfig);
+ assert.deepEqual(restored[0].audioEchoFilter,actor.audioEchoFilter);
  const original=structuredClone(actor);
  const build=prepareGameDefinition({entities:[actor],mode:'3d',project:{...freshGameProject(),runtimeBackend:'web'}});
- assert.equal(build.project.scenes[0].entities[0].horrorAiConfig.visionRange,312);
+ assert.equal(build.project.scenes[0].entities[0].audioEchoFilter.delay,312);
  assert.deepEqual(actor,original,'build may not mutate authored Inspector values');
- assert.equal(resetObjectComponent(actor,'horrorAiConfig'),true);
- assert.notEqual(actor.horrorAiConfig.visionRange,312);
- assert.equal(removeObjectComponent(actor,'horrorAiConfig'),true);
- assert.equal(Object.hasOwn(actor,'horrorAiConfig'),false);
+ assert.equal(resetObjectComponent(actor,'audioEchoFilter'),true);
+ assert.notEqual(actor.audioEchoFilter.delay,312);
+ assert.equal(removeObjectComponent(actor,'audioEchoFilter'),true);
+ assert.equal(Object.hasOwn(actor,'audioEchoFilter'),false);
 });
 test('no generic Inspector fallback is duplicated for a component with a dedicated panel',()=>{
  const actor=entity();
  assert.equal(addObjectComponent(actor,'collider3d','3d'),true);
- assert.equal(addObjectComponent(actor,'horrorFearConfig','3d'),true);
- assert.equal(genericComponentDefinitions(actor,'3d',['horrorFearConfig']).length,0);
+ assert.equal(addObjectComponent(actor,'windZone','3d'),true);
+ assert.equal(genericComponentDefinitions(actor,'3d',['windZone']).length,0);
  assert.equal(genericComponentDefinitions(actor,'3d').some(x=>x.id==='collider3d'),false);
 });
 

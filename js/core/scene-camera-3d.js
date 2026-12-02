@@ -3,6 +3,7 @@
 import {cameraPose} from './play-camera.js';
 import {rotationQuaternion3d} from './collider-3d.js';
 import {quaternionRotate3} from './math-kernel.js';
+import {hasTag} from './object-tags.js';
 
 export const defaultSceneCamera=()=>({
  enabled:true,priority:0,mode:'thirdPerson',targetId:0,
@@ -122,6 +123,7 @@ export function cameraTargetEntity(camera,entities){
  if(!camera?.sceneCamera3d)return null;
  const id=Number(camera.sceneCamera3d.targetId);
  return (entities||[]).find(e=>e!==camera&&id>0&&e.id===id)||
+  (entities||[]).find(e=>e!==camera&&hasTag(e,'Player'))||
   (entities||[]).find(e=>e!==camera&&(e.playable3d===true||e.type==='player'))||null;
 }
 export function sceneCameraView(camera,entities,{yaw=0,pitch=0}={}){

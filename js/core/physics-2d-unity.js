@@ -10,6 +10,7 @@
 // Bodies in this solver do not rotate: rotational limits and motors of Unity
 // joints are not simulated; linear behaviour is.
 import {colliderShape2d,colliderSeparation2d} from './collider-shapes-2d.js';
+import {hasTag} from './object-tags.js';
 /**
  * @param {unknown} value
  * @param {number} [fallback]
@@ -285,7 +286,7 @@ export function solveUnityJoints2d(o,entities,dt,move){
    let along=(rb.vx-v.x)*ax.x+(rb.vy-v.y)*ax.y;if(c.useMotor)along=n(c.motorSpeed);
    rb.vx=v.x+ax.x*along;rb.vy=v.y+ax.y*along;
   }else if(key==='targetJoint2d'){
-   const player=c.followPlayer?(entities||[]).find(e=>e.type==='player'&&e!==o):null,target=player?center(player):{x:n(c.targetX),y:n(c.targetY)};
+   const player=c.followPlayer?((entities||[]).find(e=>hasTag(e,'Player')&&e!==o)||(entities||[]).find(e=>e.type==='player'&&e!==o)):null,target=player?center(player):{x:n(c.targetX),y:n(c.targetY)};
    const w=2*Math.PI*Math.max(.01,n(c.frequency,5)),k=w*w,d=2*n(c.dampingRatio,1)*w,max=Math.max(0,n(c.maxForce,10000))/mass;
    let ax=k*(target.x-c0.x)-d*rb.vx,ay=k*(target.y-c0.y)-d*rb.vy;const m=Math.hypot(ax,ay);if(m>max&&m>0){ax*=max/m;ay*=max/m}
    rb.vx+=ax*dt;rb.vy+=ay*dt;

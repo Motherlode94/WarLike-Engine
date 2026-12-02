@@ -32,7 +32,9 @@ try{
    (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/project-hub.js'):import('/js/core/project-hub.js')),(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js')),
    (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/clean-starter-scene.js'):import('/js/core/clean-starter-scene.js'))
   ]);
-  const {defaultController,defaultStats}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/gameplay-components.js'):import('/js/core/gameplay-components.js'));
+  // Data of components removed from WarLike, as an older project saved them: kept as is, unused.
+  const legacyController={walkSpeed:4.2,sprintSpeed:7,jumpForce:5.6,gravity:15,dodgeDistance:1.8,dodgeCooldown:.8,staminaCost:20,stepHeight:.28,coyoteTime:.1,jumpBuffer:.12,slopeLimit:45,slideAngle:50,facingMode:'camera',turnSpeed:0,snapToGround:.2,stepMinWidth:.12,skinWidth:.01,mass:70,pushBodies:true};
+  const legacyStats={maxHealth:100,health:100,maxStamina:100,stamina:100,staminaRegen:14};
   const id=createProject('Legacy visual re-open check','3d');
   const scene=createCleanStarterScene3d();
   scene[0].sceneCamera3d={...scene[0].sceneCamera3d,fieldOfView:72,nearClip:.15,farClip:180};
@@ -41,7 +43,7 @@ try{
   scene[1].colorCustomized=true;
   scene.push({
    id:4,name:'Ancien GameObject',type:'mesh3d',assetId:'primitive-cube',playable3d:true,
-   controller3d:defaultController(),cameraRig:{mode:'thirdPerson',collision:true},stats:defaultStats(),
+   controller3d:legacyController,cameraRig:{mode:'thirdPerson',collision:true},stats:legacyStats,
    x:64,y:64,elevation3d:1,w:96,h:96,depth3d:96,visible:true,
    collision3d:true,solid3d:true,collider3d:{shape:'box',enabled:true},
    materialRoughness:.43,materialMetallic:.26,materialColor:'#a08468',

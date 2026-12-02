@@ -12,7 +12,6 @@ import {gameUiElements} from '../js/core/ui-game-overlay.js';
 import {defaultUiCanvas,defaultUiRect,defaultUiElement} from '../js/core/ui-canvas-layout.js';
 import {componentChoices} from '../js/core/component-definitions.js';
 import {reorderKeys,materialPatch,applyMaterialToEntity} from '../js/core/inspector-order.js';
-import {createWarlikeOneScene} from '../js/core/warlike-one-scene.js';
 import {inspectBlueprintGame} from '../js/core/blueprint-validation.js';
 import {viewport3dSource} from './viewport-3d-source.mjs';
 const read=file=>readFileSync(new URL('../'+file,import.meta.url),'utf8');
@@ -27,14 +26,6 @@ test('Scene view hides inactive objects and their children, except the selection
  assert.match(read('js/core/renderer.js'),/if\(inactiveHidden\?\.has\(o\.id\)\)continue;/);
 });
 
-test('playSound: declared instruction, known names only, horn wired in WARLIKE ONE',()=>{
- assert.ok(sequenceInstructions.includes('playSound'));
- for(const name of ['horn','alarm','click','pickup','victory'])assert.ok(knownSound(name),name);
- assert.equal(knownSound('nope'),false);assert.equal(knownSound(null),false);assert.ok(soundNames().includes('horn'));
- const scene=createWarlikeOneScene('3d').entities,horn=scene.find(o=>o.name==='Contrôle · circulation').sequence.instructions;
- assert.deepEqual(horn[0],{type:'playSound',value:'horn'});
- assert.deepEqual(inspectBlueprintGame(scene,{requirePlayer:false}).filter(i=>i.severity==='error'),[]);
-});
 
 test('Scrollbar: value 0–1 with steps; component registered with labels',()=>{
  assert.equal(controlValue('scrollbar',{numberOfSteps:0},1.7),1);assert.equal(controlValue('scrollbar',{numberOfSteps:0},-3),0);

@@ -9,31 +9,20 @@ import {initSceneViewToolbar} from './ui/scene-view-toolbar.js';
 import {restoreLocalModels} from './core/local-asset-library.js';
 import {initSkeletalStudio} from './ui/skeletal-studio.js';
 import {initScriptStudio} from './ui/script-studio.js';
-import {initLifeUi} from './ui/life-ui.js';
-import {initCompanyUi} from './ui/company-ui.js';
 import {initResponsiveEditor} from './ui/responsive-editor.js';
 import {initAnnotationEditor} from './ui/annotation-editor.js';
-import {initAdventureUi} from './ui/adventure-ui.js';
-import {initSurvivalUi} from './ui/survival-ui.js';
 import {initCreativeStudios} from './ui/creative-studios.js';
-import {initCreativeRuntime} from './core/creative-runtime.js';
-import {initLanPanel} from './ui/lan-panel.js';
-import {initHeroForgeUi} from './ui/hero-forge-ui.js';
 import {initDesktopInteractions} from './ui/desktop-interactions.js';
 import {initClipboardControls} from './ui/clipboard-controls.js';
 import {isTypingTarget} from './core/editor-clipboard.js';
 import {initSimpleHub} from './ui/simple-hub.js';
 import {openComponentBrowser} from './ui/component-browser.js';
 import {initCinematicUi} from './runtime/ui/cinematic-ui.js';
-import {initCharacterSelectUi} from './runtime/ui/character-select-ui.js';
 import {initLinkOfferUi} from './runtime/ui/link-offer-ui.js';
-import {initRtsHudUi} from './runtime/ui/rts-hud-ui.js';
 import {initWeatherOverlay} from './runtime/ui/weather-overlay.js';
-import {initGenreKitHud} from './runtime/ui/genre-kit-hud.js';
 import {initTimelineWindow} from './ui/timeline-window.js';
 import {initGameFlowUi} from './ui/game-flow-ui.js';
 import {initStudioPolish} from './ui/studio-polish.js';
-import {horrorAudio,horrorAmbiences,setHorrorAmbience,unlockHorrorAudio,playHorrorCue} from './core/horror-audio.js';
 import {initExternalAssetLibrary} from './ui/external-asset-library.js';
 import {installGameSoundsBrowser} from './ui/game-sound-browser.js';
 import {hydrateLibraryModels} from './core/library-transfer.js';
@@ -42,7 +31,6 @@ import {initVisualAssetPacks} from './ui/visual-asset-packs.js';
 import {initCommunityManager} from './ui/community-manager.js';
 import {initGodotSceneImport} from './ui/godot-scene-import.js';
 import {initUnityPackageImport} from './ui/unitypackage-import.js';
-import {horror,horrorEnabledForScene,horrorPlayerFor,defaultHorrorSettings} from './core/horror-survival.js';
 import {gameProject} from './core/game-project.js';
 import {renderQuality,loadRenderQuality,setRenderQuality,saveRenderQuality,applyHorrorAtmosphere} from './core/render-quality.js';
 import {initBlueprintWorkspace} from './ui/blueprint-workspace.js?v=blueprint-game-builder-20261028';
@@ -58,12 +46,10 @@ import {view3d} from './core/viewport-3d.js';
 import {updateAudioSources,stopSources} from './core/audio-sources.js';
 import {bindAudioControls} from './core/audio.js';
 import {init3d} from './core/viewport-3d.js';
-import {motion} from './core/player-controller.js';
-import {bindModeInput} from './core/game-modes.js';
-import {initializeRpgUi} from './core/rpg-systems.js';
+import {motion} from './core/play-2d.js';
 import {initDocking} from './ui/docking.js';
 import {initStudioMenus} from './ui/studio-menu.js';
-import {bindGameInput,startGameSimulation} from './core/gameplay.js';
+import {bindGameInput,startGameSimulation} from './core/play-2d.js';
 import {initWorkspace,log} from './ui/workspace.js';
 import {catalog,urlFor} from './assets/catalog.js';
 import {state,notify} from './core/state.js';
@@ -73,7 +59,7 @@ import {gaiaWorldPreviewMesh,drawGaiaWorldPreview} from './core/gaia-world-previ
 import {autoSave,recoverLocal,hasLocalSave,backupLocalSave,beginAutoSave,connectCloud} from './core/storage.js';
 import {zoomAt,resetCamera} from './core/camera.js';
 import {record,undo,redo,renderHistory} from './core/history.js';
-import {addEntity,addPrefab,addLogicHotspot,addLight,addAudioEmitter,duplicateSelected,togglePlay,exportScene,importScene,loadAuthoredDemo} from './core/scene.js';
+import {addEntity,addPrefab,addLight,addAudioEmitter,duplicateSelected,togglePlay,exportScene,importScene} from './core/scene.js';
 import {sceneCreateItems,createSceneItem} from './core/editor-create-catalog.js';
 import {initTilemapEditor2d} from './ui/tilemap-editor-2d.js';
 import {mountProjectCreateBrowser} from './ui/project-create-browser.js';
@@ -122,13 +108,6 @@ if(level3d){level3d.value=renderQuality.graphics3d;level3d.addEventListener('cha
  if(before!==renderQuality.graphics3d){let t=document.querySelector('.studio-toast');if(!t){t=document.createElement('div');t.className='studio-toast';t.setAttribute('role','status');document.body.append(t)}t.textContent='Qualité 3D : '+level3d.selectedOptions[0].textContent+'. Tonemapping et post-traitement immédiats ; résolution des ombres au prochain chargement.';t.hidden=false;setTimeout(()=>t.hidden=true,3200);}});}
 const shadows3dToggle=document.getElementById('render3dShadows');
 if(shadows3dToggle){shadows3dToggle.checked=renderQuality.shadows3d;shadows3dToggle.addEventListener('change',()=>{setRenderQuality({shadows3d:shadows3dToggle.checked});saveRenderQuality()})}
-const horrorToggle=document.getElementById('horrorSurvivalToggle');
-if(horrorToggle){
- const horrorPlayer=()=>horrorPlayerFor(state.entities);
- const syncHorrorToggle=()=>{horrorToggle.checked=state.playing?horror.enabled:horrorEnabledForScene(state.entities,{genre:gameProject.genre});horrorToggle.disabled=state.playing||!horrorPlayer()};
- horrorToggle.addEventListener('change',()=>{const player=horrorPlayer();if(!player||state.playing)return;player.horrorSettings??=defaultHorrorSettings();player.horrorSettings.enabled=horrorToggle.checked;record('Survival Horror : activation du joueur');notify()});
- document.addEventListener('warlike:change',syncHorrorToggle);syncHorrorToggle();
-}
 const enableLight=document.getElementById('render2dLight');
 if(enableLight){enableLight.checked=renderQuality.lighting2d;enableLight.addEventListener('change',()=>{setRenderQuality({lighting2d:enableLight.checked});saveRenderQuality()})}
 if(!globalThis.__WARLIKE_BUILD__)try{await restoreLocalModels()}catch(error){log('Bibliothèque locale : '+error.message,'warn')}
@@ -138,17 +117,6 @@ initVisualAssetPacks();
 const importedLibraryModels=globalThis.__WARLIKE_BUILD__?{loaded:0,errors:[]}:await hydrateLibraryModels(registerLocalModel);
 if(importedLibraryModels.errors.length)console.warn('[WarLike Library] Importation partielle :',importedLibraryModels.errors);
 initHub();
-// WARLIKE ONE : la scène du jeu, ouverte en un clic (bouton du Hub ou lien ?open=warlike-one depuis le jeu).
-function openWarlikeOne(){
- if(state.playing)return;
- // One WARLIKE ONE project, reused: same entry as Fichier ▸ Ouvrir WARLIKE ONE (never a second copy).
- import('./ui/warlike-one-demo.js').then(m=>{
-  m.openWarlikeOne({preview:false});
-  // Cadre la vue 3D sur le joueur (point d'arrivée de l'entraînement), sinon la caméra regarde le vide.
-  const player=state.entities.find(o=>o.playable3d);if(player)state.selected=[player.id];notify();
-  for(const wait of [300,1200])setTimeout(()=>document.getElementById('view3dFocus')?.click(),wait);
- }).catch(error=>{const m=document.querySelector('#hubMessage');if(m)m.textContent='WARLIKE ONE : '+error.message});
-}
 // A lost WebGL context: keep the work safe before the page is reloaded.
 document.addEventListener('warlike:webgl-context-lost',()=>{try{if(hub.projectId&&!state.playing)saveProject()}catch(error){console.error('[WarLike WebGL]',error)}});
 initBlueprintWorkspace();
@@ -285,8 +253,6 @@ $('#zoomOut').onclick=()=>zoomAt(.8,{x:host.clientWidth/2,y:host.clientHeight/2}
 $('#resetView').onclick=resetCamera;
 attachInput(canvas,host);
 bindGameInput(canvas);
-initializeRpgUi();
-bindModeInput();
 window.addEventListener('keydown',e=>{if(!state.playing||e.repeat||e.ctrlKey||e.metaKey||e.key.toLowerCase()!=='c'||['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))return;motion.cameraFollow=!motion.cameraFollow;log('Caméra : '+(motion.cameraFollow?'suivi du joueur':'libre'))});
 // The Hub handles legacy scene recovery explicitly; never overwrite a named project on startup.
 record('Scène initiale');
@@ -383,13 +349,13 @@ quickCreate?.addEventListener('click',event=>{
  const kind=button.dataset.quickCreate;
  const created=createSceneItem(kind,{openBlueprint:()=>document.getElementById('openBlueprint')?.click()});
  if(!created&&kind.startsWith('ui-'))window.alert('Crée ou sélectionne d’abord un Canvas.');
- else if(!created&&['cube','sphere','capsule','cylinder','cone','plane','quad','ramp'].includes(kind))window.alert('Active la vue 3D avant de créer cette primitive.');
+ else if(!created&&['cube','sphere','capsule','cylinder','plane','quad'].includes(kind))window.alert('Active la vue 3D avant de créer cette primitive.');
  else if(!created&&kind.startsWith('platformer-'))window.alert('L’extension Action-Plateforme fonctionne en 2D : ouvre un projet 2D ou active la vue 2D.');
  else if(!created&&kind.startsWith('royale-'))window.alert('L’extension Battle Royale fonctionne en 3D : ouvre un projet 3D ou active la vue 3D.');
  else if(!created&&kind==='showcase-3d')window.alert('La vitrine 3D se crée dans un projet 3D (ou vue 3D active).');
  else if(!created&&kind==='showcase-2d')window.alert('La vitrine 2D se crée dans un projet 2D (ou vue 2D active).');
  else if(!created&&kind.startsWith('fps-'))window.alert('L’extension FPS fonctionne en 3D : ouvre un projet 3D ou active la vue 3D.');
- else if(!created&&['camera-2d','player-2d','sprite-2d','platform-2d','trigger-2d','physics-2d'].includes(kind))window.alert('Active la vue 2D avant de créer cet objet.');
+ else if(!created&&['camera-2d','sprite-2d','platform-2d','physics-2d'].includes(kind))window.alert('Active la vue 2D avant de créer cet objet.');
  if(created)quickCreate.open=false;
 });
 mountProjectCreateBrowser();
@@ -397,7 +363,6 @@ installAnimatorControllerSceneDrop();
 document.addEventListener('pointerdown',event=>{if(quickCreate?.open&&!quickCreate.contains(event.target))quickCreate.open=false});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&quickCreate?.open)quickCreate.open=false});
 document.getElementById('quickCreateObject')?.addEventListener('click',()=>addEntity('object'));
-document.getElementById('quickCreateCharacter')?.addEventListener('click',()=>addEntity('character'));
 window.addEventListener('keydown',e=>{if(!e.defaultPrevented&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='d'&&!isTypingTarget(document.activeElement)){e.preventDefault();duplicateSelected()}});
 
 document.getElementById('menuOpenBlueprint')?.addEventListener('click',()=>{
@@ -446,32 +411,9 @@ initScriptStudio();
 
 initExternalAssetLibrary();
 
-// Horror Audio Settings use the existing editor and browser audio policy.
-const horrorPanel=document.getElementById('projectContent');
-if(horrorPanel&&!document.getElementById('warlikeHorrorAudioSettings')){
- const panel=document.createElement('details');panel.id='warlikeHorrorAudioSettings';
- const title=document.createElement('summary');title.textContent='🔊 Horror Audio · Ambiance et poursuite';
- const body=document.createElement('div');body.style.cssText='display:grid;gap:8px;padding:10px';
- const enabled=document.createElement('label'),enable=document.createElement('input');enable.type='checkbox';enable.checked=horrorAudio.enabled;enabled.append(enable,document.createTextNode(' Activer sons Horror'));enable.onchange=()=>{horrorAudio.enabled=enable.checked};
- const volume=document.createElement('input');volume.type='range';volume.min='0';volume.max='1';volume.step='.05';volume.value=String(horrorAudio.volume);volume.setAttribute('aria-label','Volume des sons Horror');volume.oninput=()=>{horrorAudio.volume=Number(volume.value)};
- const test=document.createElement('button');test.type='button';test.textContent='▶ Écouter un son Horror';test.onclick=()=>{unlockHorrorAudio();playHorrorCue('alert')};
- const ambienceLabel=document.createElement('label');ambienceLabel.textContent='Ambiance de la scène';
- const ambienceSelect=document.createElement('select');ambienceSelect.setAttribute('aria-label','Ambiance Horror');
- for(const [key,name] of Object.entries(horrorAmbiences)){const option=document.createElement('option');option.value=key;option.textContent=name;ambienceSelect.append(option)}
- ambienceSelect.value=horrorAudio.environment;
- ambienceSelect.onchange=()=>{setHorrorAmbience(ambienceSelect.value);try{localStorage.setItem('warlike.horror.ambience.v1',ambienceSelect.value)}catch{}};
- ambienceLabel.append(ambienceSelect);
- const detailsLabel=document.createElement('label'),detailsToggle=document.createElement('input');detailsToggle.type='checkbox';detailsToggle.checked=horrorAudio.details;detailsToggle.onchange=()=>{horrorAudio.details=detailsToggle.checked};detailsLabel.append(detailsToggle,document.createTextNode(' Bruits environnementaux'));
- const heartLabel=document.createElement('label'),heartToggle=document.createElement('input');heartToggle.type='checkbox';heartToggle.checked=horrorAudio.heartbeat;heartToggle.onchange=()=>{horrorAudio.heartbeat=heartToggle.checked};heartLabel.append(heartToggle,document.createTextNode(' Battements de coeur selon la peur'));
- body.append(ambienceLabel,detailsLabel,heartLabel);
- try{setHorrorAmbience(localStorage.getItem('warlike.horror.ambience.v1')||'abandoned')}catch{}
- ambienceSelect.value=horrorAudio.environment;
- body.append(enabled,document.createTextNode('Volume Horror'),volume,test);panel.append(title,body);horrorPanel.append(panel);
-}
-document.getElementById('play')?.addEventListener('click',()=>{unlockHorrorAudio()},{capture:true});
 
 
-initGameFlowUi();initCinematicUi();initCharacterSelectUi();initLinkOfferUi();initRtsHudUi();initWeatherOverlay();initGenreKitHud();initTimelineWindow(document.getElementById('timelineDockContent'));
+initGameFlowUi();initCinematicUi();initLinkOfferUi();initWeatherOverlay();initTimelineWindow(document.getElementById('timelineDockContent'));
 initStudioPolish();
 // Bundled demo gallery retired: start in an editable clean scene.
 initAnnotationEditor();
@@ -480,41 +422,14 @@ for(const event of ['warlike:annotation-open','warlike:annotation-close'])docume
 
 
 initSimpleHub();
-// Bouton WARLIKE ONE dans la barre du Hub, à côté de « Nouveau projet ».
-// Lien Engine → jeu : « Jouer dans WARLIKE ONE » ouvre le jeu et lui envoie la scène telle qu'elle est dans l'éditeur,
-// sans exporter de fichier (le jeu répond « prêt », l'Engine envoie la scène par postMessage).
-const WARLIKE_ONE='https://warlike-one.pages.dev/';
-const isWarlikeOneScene=()=>state.entities.some(o=>(o.tags||[]).some(t=>String(t).startsWith('warlike-one-')));
-async function playInWarlikeOne(){
- // La fenêtre s'ouvre tout de suite (geste de l'utilisateur) ; la scène part dès que le jeu dit « prêt » et qu'elle est préparée.
- const game=window.open(WARLIKE_ONE+'?engine=live','warlike-one');if(!game){alert('Autorise les fenêtres pop-up pour ouvrir WARLIKE ONE.');return}
- const origin=new URL(WARLIKE_ONE).origin;let ready=false,scene=null,definition=null;
- const send=()=>{if(ready&&scene){game.postMessage({type:'warlike-one:scene',scene,game:definition},origin);removeEventListener('message',onReady)}};
- const onReady=event=>{if(event.origin===origin&&event.source===game&&event.data?.type==='warlike-one:ready'){ready=true;send()}};
- addEventListener('message',onReady);setTimeout(()=>removeEventListener('message',onReady),60000);
- const {model3dById}=await import('./assets/real-models-3d.js');const models={};
- for(const e of state.entities)for(const id of [e.model3dId,e.assetId]){const a=id&&model3dById(id);if(a?.url?.startsWith('./assets/free/'))models[id]=a.url.slice(14).replace(/\.glb$/,'')}
- // WARLIKE ONE runs the Engine runtime (play.html): it receives the same game
- // definition as « Tester » and the Web export, built from the scene as it is now.
- try{const {prepareGameDefinition}=await import('./core/game-build.js'),{gameProject}=await import('./core/game-project.js');definition=prepareGameDefinition({entities:state.entities,camera:state.camera,mode:workspace.mode,project:gameProject})}
- catch(error){game.close();throw Error('scène non jouable · '+error.message)}
- scene={version:5,title:'WARLIKE ONE',source:'WarLike Engine (éditeur)',entities:structuredClone(state.entities),models};send();
-}
-if(!globalThis.__WARLIKE_BUILD__){const play=document.querySelector('#play');if(play){const b=document.createElement('button');b.id='playWarlikeOne';b.type='button';b.textContent='◈ Jouer dans WARLIKE ONE';b.title='Ouvre le jeu WARLIKE ONE avec la scène telle qu’elle est dans l’éditeur';b.className=play.className;b.hidden=true;b.onclick=()=>playInWarlikeOne().catch(e=>alert('WARLIKE ONE : '+e.message));
- // La barre d'outils est reconstruite par d'autres panneaux : le bouton se replace à côté de « Tester » si besoin.
- const sync=()=>{const p=document.querySelector('#play');if(p&&!b.isConnected)p.after(b);b.hidden=!(workspace.mode==='3d'&&isWarlikeOneScene())};document.addEventListener('warlike:change',sync);document.addEventListener('warlike:project',sync);setInterval(sync,2000);sync()}}
-if(!globalThis.__WARLIKE_BUILD__){const anchor=document.querySelector('#hubNewProject')||document.querySelector('#hubCreate');if(anchor){const b=document.createElement('button');b.id='hubWarlikeOne';b.type='button';b.className=anchor.className;b.textContent='◈ WARLIKE ONE';b.title='Ouvrir la scène du jeu WARLIKE ONE : ce que tu modifies ici apparaît dans le jeu';b.onclick=openWarlikeOne;anchor.before(b)}
- if(new URLSearchParams(location.search).get('open')==='warlike-one')openWarlikeOne()}
-
 initClipboardControls();
 
 initDesktopInteractions();
 
-initHeroForgeUi();initCompanyUi();initLifeUi();
 
-initLanPanel();
 
-initCreativeStudios();initSkeletalStudio();initCreativeRuntime();initSurvivalUi();initAdventureUi();
+
+initCreativeStudios();initSkeletalStudio();
 
 document.addEventListener('warlike:script-log',event=>log(event.detail.message,event.detail.level));
 

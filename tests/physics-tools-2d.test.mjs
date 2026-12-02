@@ -1,4 +1,3 @@
-import {walkPlayer} from '../js/core/player-controller.js';
 import {state} from '../js/core/state.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -82,10 +81,3 @@ test('debug overlay draws rounded collider, velocity and joint anchor without ch
  drawPhysicsOverlay2d(ctx,a,[a],2);assert.equal(calls.filter(c=>c[0]==='arcTo').length,4);assert.ok(calls.some(c=>c[0]==='arc'));assert.deepEqual(a,before);
 });
 
-test('top-down controller receives new force fields while old scenes keep their movement',()=>{
- const before=state.entities,player=body(1,20,20),zone=box(2,0,0,200,200);player.type='player';
- zone.collider2d.isTrigger=true;zone.effector2d={...defaultEffector2d(),forceX:120,forceY:0};
- try{state.entities=[player,zone];walkPlayer(player,.1,new Set());assert.ok(player.x>20);close(player.rigidbody2d.vx,12);
-  delete zone.effector2d;player.rigidbody2d.vx=500;const x=player.x;walkPlayer(player,.1,new Set());close(player.x,x);
- }finally{state.entities=before}
-});

@@ -25,11 +25,11 @@ test('graph issues point at the faulty node and keep the string API',()=>{
 });
 const base=(sequence)=>[{id:1,type:'player',x:0,y:0,w:10,h:10,sequence}];
 test('validation warns about missing keys and signals nobody sends',()=>{
- const msgs=inspectBlueprintGame(base({enabled:true,event:'start',instructions:[{type:'setVariable',key:'',value:1},{type:'winGame'}]}),{project:gameProject}).filter(i=>i.severity==='warning').map(i=>i.message);
+ const msgs=inspectBlueprintGame(base({enabled:true,event:'start',instructions:[{type:'setVariable',key:'',value:1},{type:'message',value:'ok'}]}),{project:gameProject}).filter(i=>i.severity==='warning').map(i=>i.message);
  assert.ok(msgs.some(m=>m.includes('setVariable')));
- const listener=inspectBlueprintGame(base({enabled:true,event:'signal',signal:'porte',instructions:[{type:'winGame'}]}),{project:gameProject});
+ const listener=inspectBlueprintGame(base({enabled:true,event:'signal',signal:'porte',instructions:[{type:'message',value:'ok'}]}),{project:gameProject});
  assert.ok(listener.some(i=>i.severity==='warning'&&i.message.includes('porte')));
- const paired=[{id:1,type:'player',x:0,y:0,w:10,h:10,sequence:{enabled:true,event:'signal',signal:'porte',instructions:[{type:'winGame'}]}},{id:2,type:'box',x:0,y:0,w:10,h:10,sequence:{enabled:true,event:'start',instructions:[{type:'emitSignal',value:'porte'}]}}];
+ const paired=[{id:1,type:'player',x:0,y:0,w:10,h:10,sequence:{enabled:true,event:'signal',signal:'porte',instructions:[{type:'message',value:'ok'}]}},{id:2,type:'box',x:0,y:0,w:10,h:10,sequence:{enabled:true,event:'start',instructions:[{type:'emitSignal',value:'porte'}]}}];
  assert.ok(!inspectBlueprintGame(paired,{project:gameProject}).some(i=>i.message.includes('porte')));
- assert.ok(!inspectBlueprintGame(base({enabled:true,event:'signal',signal:'game:saved',instructions:[{type:'winGame'}]}),{project:gameProject}).some(i=>i.message.includes('game:saved')));
+ assert.ok(!inspectBlueprintGame(base({enabled:true,event:'signal',signal:'game:saved',instructions:[{type:'message',value:'ok'}]}),{project:gameProject}).some(i=>i.message.includes('game:saved')));
 });

@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import {nativeFixture,runNativeAcceptance} from './native-gameplay-browser.mjs';
 import {defaultInputActions} from '../js/core/input-actions.js';
-const fixture=mode=>{const f=nativeFixture(mode),p=f.entities.find(o=>o.id===10);p.inputActions=defaultInputActions();if(mode==='2d'){p.controller2d.mode='platformer';p.y=36;f.entities.push({id:20,name:'Sol',type:'object',x:-1000,y:100,w:2000,h:32,collision3d:true});}return f;};
+const fixture=mode=>{const f=nativeFixture(mode),p=f.entities.find(o=>o.id===10);p.inputActions=defaultInputActions();p.sequences=[{enabled:true,event:'actionHeld',key:'jump',instructions:[{type:'setVariable',key:'jump',value:1}]},{enabled:true,event:'actionUp',key:'jump',instructions:[{type:'setVariable',key:'jump',value:0}]}];return f;};
 const verify=async(page,mode)=>{
- await page.keyboard.down('k');if(mode==='2d')await page.waitForFunction(()=>window.__nativeState.entities.find(o=>o.id===10).y<20);else await page.waitForFunction(()=>window.__nativeState.entities.find(o=>o.id===10).elevation3d>.4);await page.keyboard.up('k');
+ await page.evaluate(async()=>window.__inputRuntime=(await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/logic-sequences.js'):import('/js/core/logic-sequences.js'))).sequenceRuntime);
+ await page.keyboard.down('k');await page.waitForFunction(()=>window.__inputRuntime.globals.jump===1);await page.keyboard.up('k');
  const data=await page.evaluate(async()=>{const p=window.__nativeState.entities.find(o=>o.id===10),{inputActionPressed}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/input-actions.js'):import('/js/core/input-actions.js'));return {binding:p.inputActions.jump,custom:p.inputActions.customActions,works:inputActionPressed(p,'useItem',['v'])}});assert.equal(data.binding,'k');assert.equal(data.custom.useItem,'v');assert(data.works);
 };
 verify.beforePlay=async(page,mode,exported)=>{

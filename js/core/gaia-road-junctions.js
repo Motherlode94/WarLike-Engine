@@ -3,6 +3,7 @@
 import {sampleRoadSpline,validRoadSpline} from './gaia-road-spline.js';
 import {heightfieldAt3d,validTerrainHeightfield} from './gaia-terrain-physics.js';
 const finite=x=>Number.isFinite(x);
+const clampSignal=(v,a,b)=>Math.min(b,Math.max(a,v));
 const cross=(ax,az,bx,bz)=>ax*bz-az*bx;
 export const ROAD_JUNCTION_SCHEMA='warlike.road.junction.v1';
 
@@ -90,4 +91,46 @@ export function roadJunctionBuffers3d(j,roads,terrains,{clearance=.035}={}){
   }
  }
  return {positions,indices,renderVertices,triangleCount:j.sides};
+}
+
+// Traffic lights of a junction (render only, no traffic simulation): the two roads take turns,
+// 13 s green, 2 s all red. Coordinates of the lights beside each approach.
+export function gaiaTrafficLight(junction,roadId,seconds){
+ if(!validRoadJunction(junction))throw Error('Invalid traffic junction');
+ if(!Number.isFinite(seconds))throw Error('Invalid traffic time');
+ const phase=((seconds%30)+30)%30;
+ const first=junction.roadIds[0]===roadId;
+ if(!junction.roadIds.includes(roadId))return 'uncontrolled';
+ // Both approaches red during the all-red changeover.
+ if(phase>=13&&phase<15||phase>=28)return 'red';
+ return phase<13?(first?'green':'red'):(first?'red':'green');
+}
+export const gaiaTrafficSignalSeconds=()=>globalThis.performance?performance.now()/1000:0;
+export function gaiaJunctionSignalPositions(junction,roadEntities,seconds=gaiaTrafficSignalSeconds()){
+ if(!validRoadJunction(junction)||!Array.isArray(roadEntities)||!Number.isFinite(seconds))
+  throw Error('Invalid Gaia traffic signal sources');
+ const signals=[];
+ for(const roadId of junction.roadIds){
+  const entity=roadEntities.find(e=>e.id===roadId&&validRoadSpline(e.roadSpline)&&e.enabled!==false);
+  if(!entity)continue;
+  const pts=sampleRoadSpline(entity.roadSpline),center=junction.center;
+  let tangent=null,distance=Infinity;
+  for(let i=1;i<pts.length;i++){
+   const a=pts[i-1],b=pts[i],dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz);
+   if(len<1e-6)continue;
+   const t=clampSignal(((center.x-a.x)*dx+(center.z-a.z)*dz)/(len*len),0,1);
+   const dist=Math.hypot(center.x-(a.x+dx*t),center.z-(a.z+dz*t));
+   if(dist<distance){distance=dist;tangent={x:dx/len,z:dz/len};}
+  }
+  if(!tangent||distance>junction.radius+2)continue;
+  const lateral={x:-tangent.z,z:tangent.x};
+  const setback=junction.radius+2.5,side=entity.roadSpline.width/2+1.1;
+  for(const direction of [-1,1]){
+   const approach={x:center.x+tangent.x*setback*direction,z:center.z+tangent.z*setback*direction};
+   // On the right side of approaching traffic (opposite travel direction).
+   const x=approach.x+lateral.x*side*direction,z=approach.z+lateral.z*side*direction;
+   signals.push({roadId,direction,x,z,color:gaiaTrafficLight(junction,roadId,seconds)});
+  }
+ }
+ return signals;
 }

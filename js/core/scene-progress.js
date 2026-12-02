@@ -1,8 +1,10 @@
+import {findPlayerActor} from './player-actor.js';
 // Personal progress travels with the party; level objects belong to their scene.
 // Authoring data (controllers, quests, sequences and appearance) comes from the
 // destination's player template, so a chapter can introduce new behaviours.
 const personalFields=['combatState','lifeState','inventory','stats','hp','rpgProgression','heroState','survivalState','survivalCompanions','coopSeat','coopName','_netPeerId','_netRemote'];
-export const scenePlayer=entities=>entities.find(o=>!o._netRemote&&(o.playable3d===true||o.controller2d||o.type==='player'||o.adventure))||null;
+// The player is the object tagged « Player » (Unity); older scenes keep their legacy markers.
+export const scenePlayer=entities=>findPlayerActor(entities.filter(o=>!o._netRemote))||entities.find(o=>!o._netRemote&&(o.controller2d||o.adventure))||null;
 export function savedSceneEntities(entities){
  return entities.map(entity=>{const copy=structuredClone(entity);for(const key of ['_netKeys','_netFrom','_netTo','_netAt','_animatorFrame','_support3d'])delete copy[key];return copy});
 }
@@ -88,7 +90,9 @@ export function carryPersistentObjects(destination,source,{fromSceneId,toSceneId
 }
 
 export function resolveSceneSpawn(entities,id){
- const point=entities.find(o=>o.id===id&&o.enabled!==false&&o.sequenceEnabled!==false&&!o._sequenceDestroyed&&o.elementEnabled!==false&&(o.spawnPoint&&o.spawnPoint.enabled!==false||['checkpoint','spawn-pad'].includes(o.assetId)));
+ // Any active GameObject of the scene can mark the entry, as an empty object does in Unity
+ // (the removed « Point d’apparition » component is no longer needed; old markers still work).
+ const point=entities.find(o=>o.id===id&&o.enabled!==false&&o.sequenceEnabled!==false&&!o._sequenceDestroyed&&o.elementEnabled!==false);
  if(!point||![point.x,point.y].every(Number.isFinite))return null;
  return {x:point.x,y:point.y,elevation3d:Number.isFinite(point.elevation3d)?point.elevation3d:0,...(Number.isFinite(point.rotation)?{rotation:point.rotation}:{})};
 }

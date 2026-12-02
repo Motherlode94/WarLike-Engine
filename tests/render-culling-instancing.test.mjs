@@ -91,7 +91,7 @@ test('renderer wiring: culling and instancing can be switched off and never appl
 test('shadow pass: objects outside the sun shadow volume are skipped, also when frustum culling is off for camera stacks',()=>{
  const source=viewport3dSource();
  assert.match(source,/entry\.object\?\.castShadows!==false&&entry\.inShadow!==false\)entry\.draw\(\)/);
- assert.match(source,/if\(\(cullActive\|\|cullShadowFrame\)&&o!==survivalPlacement\.entity/);
+ assert.match(source,/if\(\(cullActive\|\|cullShadowFrame\)&&o!==view3d\.assetPlacementPreview/);
  assert.match(source,/o\.castShadows!==false&&inShadow,shadowOnly/,'instances inside and outside the volume are batched apart');
  const frame=sunShadowFrame3d(cam,[.3,.8,.2]);
  assert.equal(sphereInShadowFrame3d(frame,at(0,0,-16,1)),true,'around the shadow focus');

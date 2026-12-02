@@ -5,22 +5,21 @@ import {newSequence,resetSequences,updateSequences,conditionPass,sequenceRuntime
 const make=(steps,extra={})=>({id:1,x:0,y:0,w:32,h:32,hp:100,sequence:{...newSequence(),event:'start',instructions:steps,...extra}});
 const tick=(entities,player=null)=>updateSequences(.016,{playing:true,entities,player,keys:new Set()});
 
-test('extended conditions evaluate health, distance and tags',()=>{
+test('extended conditions evaluate distance and tags',()=>{
  resetSequences();
  const entity={id:1,x:0,y:0,w:20,h:20,hp:40,tags:['enemy']};
  const player={x:100,y:0,w:20,h:20};
- assert.equal(conditionPass({type:'healthBelow',value:50},entity,{player}),true);
- assert.equal(conditionPass({type:'healthAbove',value:50},entity,{player}),false);
  assert.equal(conditionPass({type:'distanceGreater',value:60},entity,{player}),true);
  assert.equal(conditionPass({type:'hasTag',value:'enemy'},entity,{player}),true);
 });
 
-test('instructions affect targeted entity and clamp health',()=>{
+test('instructions affect the targeted entity only',()=>{
  resetSequences();
- const actor=make([{type:'teleportObject',targetId:2,x:80,y:90},{type:'addHealth',targetId:2,value:-250},{type:'setBehavior',targetId:2,value:'chase'},{type:'setAnimation',targetId:2,value:'run'}]);
+ const actor=make([{type:'teleportObject',targetId:2,x:80,y:90},{type:'setAnimation',targetId:2,value:'run'}]);
  const target={id:2,x:0,y:0,w:20,h:20,hp:70};
  tick([actor,target]);
- assert.deepEqual([target.x,target.y,target.hp,target.behavior,target.animation],[80,90,0,'chase','run']);
+ assert.deepEqual([target.x,target.y,target.hp,target.animation],[80,90,70,'run']);
+ assert.deepEqual([actor.x,actor.y,actor.animation],[0,0,undefined]);
 });
 
 test('base conditions apply even with branches and prevent execution',()=>{

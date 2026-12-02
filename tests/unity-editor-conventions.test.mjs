@@ -49,8 +49,8 @@ test('new objects are named like Unity: "Cube", then "Cube (1)"',()=>{
  globalThis.document={querySelector:element,querySelectorAll:()=>[],createElement:element,dispatchEvent(){},getElementById:()=>null};
  try{
   Object.assign(state,{entities:[],selected:[],nextId:7,playing:false});
-  createSceneItem('empty');createSceneItem('empty');createSceneItem('character');
-  assert.deepEqual(state.entities.map(o=>o.name),['GameObject','GameObject (1)','Character']);
+  createSceneItem('empty');createSceneItem('empty');assert.equal(createSceneItem('character'),false,'a removed kit creates nothing');
+  assert.deepEqual(state.entities.map(o=>o.name),['GameObject','GameObject (1)']);
  }finally{Object.assign(state,saved);globalThis.document=originalDocument}
 });
 

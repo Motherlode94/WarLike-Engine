@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {overlap3d,stepPhysics3d,applyImpulse3d,defaultRigidbody3d} from '../js/core/physics-3d.js';
-import {updateAi} from '../js/core/gameplay-components.js';
 
 const obj=(x,y,extra={})=>({x,y,w:32,h:32,depth3d:32,elevation3d:0,type:'mesh3d',collision3d:true,...extra});
 test('3D AABB rejects horizontal separation and respects vertical separation',()=>{
@@ -22,15 +21,4 @@ test('3D impulses account for mass',()=>{
  assert.equal(body.rigidbody3d.vx,5);
  assert.equal(body.rigidbody3d.vy,2);
  assert.equal(body.rigidbody3d.vz,3);
-});
-test('AI cannot attack player through solid walls',()=>{
- const player=obj(90,0,{type:'player',stats:{maxHealth:100,health:100}});
- const enemy=obj(0,0,{ai:{enabled:true,attackRange:150,attackDamage:20,attackCooldown:1,cooldown:0,detection:200,speed:0}});
- const wall=obj(50,0,{solid3d:true});
- updateAi([enemy,wall,player],player,.016);
- assert.equal(player.stats.health,100);
- wall.x=250;
- enemy.ai.cooldown=0;
- updateAi([enemy,wall,player],player,.016);
- assert.equal(player.stats.health,80);
 });

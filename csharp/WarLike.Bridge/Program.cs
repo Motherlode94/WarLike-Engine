@@ -44,7 +44,7 @@ async Task Handle(BridgeContext ctx) {
     res.Headers["Cache-Control"]="no-store";
     try {
         if (req.HttpMethod=="OPTIONS"){res.StatusCode=204;return;}
-        if (req.Url?.AbsolutePath=="/health"&&req.HttpMethod=="GET"){await Reply(new {ready=true,engine="WarLike C# .NET 8",protocol=3,capabilities=new[]{"component-inspector","tactical-squads","component-lifecycle","shared-play-frame","native-script-compiler","mono-behaviour","animator-commands"}});return;}
+        if (req.Url?.AbsolutePath=="/health"&&req.HttpMethod=="GET"){await Reply(new {ready=true,engine="WarLike C# .NET 8",protocol=3,capabilities=new[]{"component-inspector","component-lifecycle","shared-play-frame","native-script-compiler","mono-behaviour","animator-commands"}});return;}
         if(req.Url?.AbsolutePath=="/stop" && req.HttpMethod=="POST") {
             using var doc=await ReadJson();long expected=doc.RootElement.GetProperty("revision").GetInt64();
             await gate.WaitAsync();try{if(expected!=revision){res.StatusCode=409;await Reply(new {error="Stale stop revision."});return;}world.Dispose();var logs=world.DrainMessages();world=new GameWorld();revision++;lastPlayFrame=0;await Reply(new {ok=true,revision,logs});}finally{gate.Release();}return;
@@ -78,7 +78,7 @@ async Task Handle(BridgeContext ctx) {
                 await Reply(new {ok=true,revision,frame,logs=world.DrainMessages(),actors=world.Actors.Select(a=>new {id=a.Id,x=a.Position.X*64,y=a.Position.Z*64,elevation3d=a.Position.Y,rotation=a.Rotation,hp=a.Health,enabled=a.Enabled,animatorCommands=a.GetComponent<Animator>()?.DrainCommands()}).ToArray()});
             }finally{gate.Release();}return;
         }
-        if (req.HttpMethod=="POST" && req.Url?.AbsolutePath is "/components/inspect" or "/components/set" or "/squad/command") {
+        if (req.HttpMethod=="POST" && req.Url?.AbsolutePath is "/components/inspect" or "/components/set") {
             using var doc=await ReadJson(); var input=doc.RootElement;
             int actorId=RequiredInt(input,"id");
             await gate.WaitAsync();try {
@@ -88,97 +88,12 @@ async Task Handle(BridgeContext ctx) {
                 if(req.Url.AbsolutePath=="/components/inspect") {
                     await Reply(new {ok=true,revision,actor=RuntimeInspector.Inspect(world,actorId)});return;
                 }
-                if(req.Url.AbsolutePath=="/components/set") {
+                {
                     int index=RequiredInt(input,"index");
                     string property=input.GetProperty("property").GetString() ?? throw new ArgumentException("Property is required.");
                     var actor=RuntimeInspector.Set(world,actorId,index,property,input.GetProperty("value"));
                     await Reply(new {ok=true,revision,actor});return;
                 }
-                var owner=world.Actors.FirstOrDefault(a=>a.Id==actorId) ?? throw new KeyNotFoundException("Squad actor not found.");
-                var squad=owner.GetComponent<TacticalSquadComponent>() ?? throw new ArgumentException("TacticalSquad component not found.");
-                string action=input.GetProperty("action").GetString() ?? "";
-                switch(action) {
-                    case "members":
-                        var ids=input.GetProperty("memberIds").EnumerateArray().Select(id=>id.GetInt32()).ToArray();
-                        squad.SetMembers(ids);break;
-                    case "move":
-                        float x=input.GetProperty("x").GetSingle(), y=input.GetProperty("y").GetSingle();
-                        squad.MoveTo(new System.Numerics.Vector3(x/64f,owner.Position.Y,y/64f));break;
-                    case "hold": squad.Hold();break;
-                    case "follow": squad.Follow(RequiredInt(input,"targetId"));break;
-                    default: throw new ArgumentException("Unsupported squad order.");
-                }
-                await Reply(new {ok=true,revision,order=squad.Order.ToString(),memberIds=squad.MemberIds,actor=RuntimeInspector.Inspect(world,actorId)});
-            }finally{gate.Release();}return;
-        }
-        if (req.Url?.AbsolutePath=="/genre/action"&&req.HttpMethod=="POST"){
-            using var doc=await ReadJson();
-            var input=doc.RootElement;
-            if(!input.TryGetProperty("id",out var id) || !id.TryGetInt32(out int actorId) ||
-               !input.TryGetProperty("action",out var actionValue) || actionValue.ValueKind!=JsonValueKind.String){
-                res.StatusCode=400;await Reply(new {error="Invalid genre action"});return;
-            }
-            var action=actionValue.GetString();
-            await gate.WaitAsync();try{
-                var actor=world.Actors.FirstOrDefault(a=>a.Id==actorId);
-                if(actor is null){res.StatusCode=404;await Reply(new {error="Actor not found"});return;}
-                object? snapshot=null;
-                switch(action){
-                    case "rp-work" when actor.GetComponent<RoleplayComponent>() is { } rpWork:
-                        rpWork.Work(); snapshot=new {money=rpWork.Money,reputation=rpWork.Reputation};break;
-                    case "rp-buy" when actor.GetComponent<RoleplayComponent>() is { } rpBuy:
-                        var bought=rpBuy.BuySupplies();snapshot=new {ok=bought,money=rpBuy.Money,reputation=rpBuy.Reputation};break;
-                    case "race-start" when actor.GetComponent<RacingRulesComponent>() is { } raceStart:
-                        raceStart.StartRace();snapshot=new {started=raceStart.Started,seconds=raceStart.Elapsed,checkpoints=raceStart.Checkpoints,finished=raceStart.Finished};break;
-                    case "race-checkpoint" when actor.GetComponent<RacingRulesComponent>() is { } raceCheckpoint:
-                        var passed=raceCheckpoint.PassCheckpoint();snapshot=new {ok=passed,checkpoints=raceCheckpoint.Checkpoints,seconds=raceCheckpoint.Elapsed};break;
-                    case "race-finish" when actor.GetComponent<RacingRulesComponent>() is { } raceFinish:
-                        var finished=raceFinish.FinishRace();snapshot=new {ok=finished,seconds=raceFinish.Elapsed,finished=raceFinish.Finished};break;
-                    case "sim-produce" when actor.GetComponent<SimulationEconomyComponent>() is { } simProduce:
-                        simProduce.Produce();snapshot=new {materials=simProduce.Materials,money=simProduce.Money};break;
-                    case "sim-deliver" when actor.GetComponent<SimulationEconomyComponent>() is { } simDeliver:
-                        var delivered=simDeliver.FulfillOrder();snapshot=new {ok=delivered,materials=simDeliver.Materials,money=simDeliver.Money};break;
-                    case "sim-service" when actor.GetComponent<SimulationEconomyComponent>() is { } simService:
-                        simService.ServiceMachine();snapshot=new {maintenance=simService.Maintenance};break;
-                    case "rpg-start" when actor.GetComponent<RpgProgressionComponent>() is { } rpgStart:
-                        rpgStart.StartQuest();snapshot=new {active=rpgStart.QuestActive,level=rpgStart.Level,experience=rpgStart.Experience};break;
-                    case "rpg-complete" when actor.GetComponent<RpgProgressionComponent>() is { } rpgComplete:
-                        var completed=rpgComplete.CompleteQuest();snapshot=new {ok=completed,active=rpgComplete.QuestActive,level=rpgComplete.Level,experience=rpgComplete.Experience};break;
-                    case "4x-explore" when actor.GetComponent<FourXEmpireComponent>() is { } empExplore:
-                        empExplore.Explore();snapshot=new {science=empExplore.Science,turn=empExplore.Turn};break;
-                    case "4x-expand" when actor.GetComponent<FourXEmpireComponent>() is { } empExpand:
-                        var expanded=empExpand.Expand();snapshot=new {ok=expanded,food=empExpand.Food,territory=empExpand.Territory};break;
-                    case "4x-exploit" when actor.GetComponent<FourXEmpireComponent>() is { } empExploit:
-                        empExploit.Exploit();snapshot=new {industry=empExploit.Industry};break;
-                    case "4x-conquer" when actor.GetComponent<FourXEmpireComponent>() is { } empConquer:
-                        var conquered=empConquer.Conquer();snapshot=new {ok=conquered,army=empConquer.Army,territory=empConquer.Territory};break;
-                    case "4x-next-turn" when actor.GetComponent<FourXEmpireComponent>() is { } empNextTurn:
-                        empNextTurn.NextTurn();snapshot=new {turn=empNextTurn.Turn,food=empNextTurn.Food,industry=empNextTurn.Industry,science=empNextTurn.Science,territory=empNextTurn.Territory,army=empNextTurn.Army};break;
-                    default:
-                        res.StatusCode=400;await Reply(new {error="Unsupported genre action or component missing"});return;
-                }
-                await Reply(new {ok=true,id=actorId,action,state=snapshot});
-            }finally{gate.Release();}return;
-        }
-        if (req.Url?.AbsolutePath=="/vehicle/input"&&req.HttpMethod=="POST"){
-            using var doc=await ReadJson();
-            var input=doc.RootElement;
-            if(!input.TryGetProperty("id",out var id) || !id.TryGetInt32(out int actorId) ||
-               !input.TryGetProperty("throttle",out var throttleJson) ||
-               !input.TryGetProperty("steer",out var steerJson) ||
-               !throttleJson.TryGetSingle(out float throttle) ||
-               !steerJson.TryGetSingle(out float steer) ||
-               !float.IsFinite(throttle) || !float.IsFinite(steer) ||
-               Math.Abs(throttle)>1 || Math.Abs(steer)>1){
-                res.StatusCode=400;await Reply(new {error="Invalid vehicle input"});return;
-            }
-            bool handbrake=input.TryGetProperty("handbrake",out var brake) && brake.ValueKind==JsonValueKind.True;
-            await gate.WaitAsync();try{
-                var actor=world.Actors.FirstOrDefault(a=>a.Id==actorId);
-                var component=actor?.GetComponent<VehicleControllerComponent>();
-                if(component is null){res.StatusCode=404;await Reply(new {error="VehicleController not found"});return;}
-                component.SetInput(throttle,steer,handbrake);
-                await Reply(new {ok=true,id=actorId,throttle,steer,handbrake});
             }finally{gate.Release();}return;
         }
         if (req.Url?.AbsolutePath=="/tick"&&req.HttpMethod=="POST"){

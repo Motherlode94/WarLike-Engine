@@ -1,11 +1,5 @@
 import {solidBody3d,activeBody3d,supportBody3d} from './collision-3d.js';
 import {configurableJointKind} from './unity-misc-components.js';
-import {applyGroundVehicleForces,signedGroundVehicleSpeed} from './ground-vehicle-rapier.js';
-import {planGaiaPedestrianSidewalkStep,planGaiaPedestrianCrossingStep} from './gaia-pedestrian-sidewalk-ai.js';
-import {gaiaTrafficSignalSeconds} from './gaia-traffic-ai.js';
-import {tickVehicleArticulation} from './vehicle-articulation.js';
-import {applyAircraftForces} from './aircraft-rapier.js';
-import {applyAircraftLandingGearForces} from './aircraft-landing-gear.js';
 import {validTerrainHeightfield} from './gaia-terrain-physics.js';
 import {terrainSurfaceMesh3d} from './gaia-terrain-sculpt.js';
 import {validRoadSpline,roadSurfaceBuffers3d} from './gaia-road-spline.js';
@@ -282,41 +276,10 @@ export function raycastRapierScene3d(scene,origin,direction,entities,{exclude=nu
 }
 export function stepRapierScene(scene,dt){
  const t=Math.min(.05,Math.max(0,n(dt)));if(!t)return;scene.world.timestep=t;
- // WB 2.8b.2: opted-in pedestrian characters use the existing Rapier
- // character controller, not direct setTranslation or a duplicate physics body.
- const authored=[...scene.actors.values()].map(a=>a.entity);
- for(const actor of scene.actors.values()){
-  const entity=actor.entity;
-  if(!entity?.pedestrianAI?.enabled||!actor.controller||!actor.collider||!actor.body?.translation)continue;
-  const p=actor.body.translation();
-  const position={x:p.x,z:p.z},previous=entity.pedestrianMotion||{};
-  const crossing=planGaiaPedestrianCrossingStep(authored,{
-   ...entity.pedestrianAI,crossingStartSide:previous.crossingStartSide
-  },position,t,{stage:previous.stage,seconds:gaiaTrafficSignalSeconds()});
-  const plan=crossing||planGaiaPedestrianSidewalkStep(authored,{
-   ...entity.pedestrianAI,direction:previous.direction??entity.pedestrianAI.direction
-  },position,t);
-  if(['walking','approaching-crosswalk','crossing'].includes(plan.status))
-   moveRapierCharacter3d(scene,entity,plan.dx*64,plan.dz*64,0);
-  entity.pedestrianMotion={status:plan.status,roadId:plan.roadId??previous.roadId??null,
-   side:plan.side??previous.side??null,direction:plan.direction??previous.direction??1,
-   stage:crossing?.stage??(previous.stage==='completed'?'completed':null),
-   crossingStartSide:crossing?.crossingStartSide??previous.crossingStartSide??null};
- }
- // Only entities with groundVehiclePhysics.enabled receive wheel impulses.
- // Existing arcade vehicles and regular rigidbodies remain untouched.
- applyGroundVehicleForces(scene,t);
- applyAircraftForces(scene,t);
- applyAircraftLandingGearForces(scene,t);
  scene.world.step();
  for(const r of scene.actors.values()){if(!r.isDynamic)continue;const {body,entity:o,width,depth,height}=r,p=body.translation(),v=body.linvel();const oldAffine=Array.isArray(o.worldMatrix3d)?[...o.worldMatrix3d]:null,oldReference=Array.isArray(o.matrixReference3d)?[...o.matrixReference3d]:null;o.x=(p.x-width/2)*64;o.y=(p.z-depth/2)*64;o.elevation3d=p.y-height/2;
   if(o.rigidbody3d){o.rigidbody3d.vx=v.x*64;o.rigidbody3d.vy=v.y;o.rigidbody3d.vz=v.z*64;r.lastVelocity=velocity(o)}
   if(o.rigidbody3d?.lockRotations===false&&body.rotation){const rotation=body.rotation();Object.assign(o,quaternionEuler3d(rotation));r.lastRotation=rotation}
-  if(o.groundVehiclePhysics?.enabled){
-   const signedSpeed=signedGroundVehicleSpeed(body);
-   o.groundVehicleMotion={signedSpeed};
-   tickVehicleArticulation(o,t,{speed:signedSpeed,steer:Number(o.groundVehicleInput?.steer)||0});
-  }
   if(oldAffine&&oldReference)updateAffineEditorPose3d(o,oldAffine,oldReference);
   r.lastPosition=scenePosition(o);
  }

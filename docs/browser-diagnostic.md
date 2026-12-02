@@ -193,11 +193,9 @@ première image** : son canvas n'a jamais dessiné l'atmosphère. Puis :
 
 Sans `&bench=1`, la même adresse est simplement la vitrine jouable.
 
-`npm run test:bench:browser` (Chrome, rendu logiciel) : la vitrine 2D hébergée démarre par son
-menu et tourne (125 objets, heure du Sky) ; le banc d'essai fait toutes ses mesures, affiche son
-rapport, rend au moteur son propre choix et rétablit l'atmosphère ; idem pour la vitrine 3D. Sur
-cette machine sans carte graphique : 60 images par seconde pour la scène seule, 23 avec toute
-l'atmosphère (chemin canvas gardé).
+**Décembre 2026 :** les vitrines intégrées ont été retirées avec le contenu préfait. Le banc d'essai mesure
+désormais la scène que l'éditeur transmet au lecteur (`play.html?game=<nom>&live=1&bench=1`) ; son test
+automatisé sur les vitrines (`test:bench:browser`) a été supprimé. Les chiffres ci-dessous datent des vitrines.
 
 ### Premiers rapports en jeu réel (première version du banc : cinq mesures)
 

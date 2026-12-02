@@ -34,38 +34,16 @@ test('diagnostics bound event logs, sanitize globals and return independent snap
  a.events[0].type='modified';
  assert.notEqual(engineDiagnosticReport().events[0].type,'modified');
 });
-test('conditional enter gate activates when vehicle state changes while inside',()=>{
- resetSequences();resetEngineDiagnostics('3d');
- const player={id:100,x:100,y:100,w:32,h:32,_hiddenInVehicle:false};
- const gate={id:1,x:100,y:100,w:32,h:32,sequence:{...newSequence(),event:'enter',once:true,conditions:[{type:'playerInVehicle'}],instructions:[{type:'setVariable',key:'labDrive',value:1}]}};
- const ctx={playing:true,entities:[gate,player],player,keys:new Set()};
- updateSequences(.016,ctx);assert.equal(sequenceRuntime.globals.labDrive,undefined);
- player._hiddenInVehicle=true;
- updateSequences(.016,ctx);assert.equal(sequenceRuntime.globals.labDrive,1);
- updateSequences(.016,ctx);assert.equal(engineDiagnostics.blueprintActions,1);
- stopEngineDiagnostics();
-});
-test('mounting vehicle consumes E so nearby Blueprints cannot fire at same time',()=>{
- resetSequences();
- const player={id:100,x:100,y:100,w:32,h:32,_vehicleInputConsumed:true};
- const button={id:1,x:100,y:100,w:32,h:32,sequence:{...newSequence(),event:'interact',instructions:[{type:'setVariable',key:'money',value:500}]}};
- const ctx={playing:true,entities:[button,player],player,keys:new Set(['e'])};
- updateSequences(.016,ctx);
- assert.equal(sequenceRuntime.globals.money,undefined);
- ctx.keys.clear();updateSequences(.016,ctx);
- player._vehicleInputConsumed=false;ctx.keys.add('e');updateSequences(.016,ctx);
- assert.equal(sequenceRuntime.globals.money,500);
-});
 test('F8 panel available for 2D and 3D and sessions reset after Stop',()=>{
  const panel=source('js/runtime/ui/engine-diagnostics-panel.js');
  const scene=source('js/core/play-session.js');
- const game=source('js/core/gameplay.js');
+ const game=source('js/core/play-2d.js');
  const viewport=viewport3dSource();
  assert.ok(panel.includes("event.key!=='F8'"));
  assert.ok(panel.includes('engineDiagnosticReport'));
  assert.ok(panel.includes('Exporter le rapport JSON'));
  assert.ok(scene.includes('resetEngineDiagnostics(workspace.mode)'));
- assert.ok(scene.includes('cleanupPlay([stopRuntimeSession,resetHeroRuntime,stopEngineDiagnostics,resetSequences,stopProfiler])'));
+ assert.ok(scene.includes('cleanupPlay([stopRuntimeSession,stopEngineDiagnostics,resetSequences,stopProfiler])'));
  assert.ok(game.includes('updateEngineDiagnosticsPanel(state)'));
  assert.ok(viewport.includes('tickEngineDiagnostics(dt)'));
 });

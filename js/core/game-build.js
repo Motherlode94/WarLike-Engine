@@ -6,7 +6,6 @@ import {portableRemoteModelBytes,portableRemoteModelDescriptor} from './portable
 import {stopAnimationEditorPreviews} from './animation-clips.js';
 import {inspectRuntimeCompatibility} from './runtime-capabilities.js';
 import {canonicalScene} from './scene-contract.js';
-import {survivalTools} from './survival-tools.js';
 import {resolveGameGenre,genreCompatible} from './game-genres.js';
 import {gameProject,validEntities} from './game-project.js';
 import {inspectBlueprintGame} from './blueprint-validation.js';
@@ -57,7 +56,7 @@ export function prepareGameDefinition({entities,camera,mode='2d',project=gamePro
 }
 export function gameBuildHtml(template,data){
  const json=JSON.stringify(data).replace(/</g,'\\u003c'),title=String(data.project.title||'WarLike Game').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const styles=['style','studio-polish','blueprint-hub','adventure','survival','project-genres','company','life','creative-studios','runtime-player','runtime-profiler'];
+ const styles=['style','studio-polish','blueprint-hub','creative-studios','runtime-player','runtime-profiler'];
  const html='<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+'</title><script type="importmap">{"imports":{"@dimforge/rapier3d-compat":"./vendor/rapier3d/rapier.mjs"}}</script>'+styles.map(name=>'<link rel="stylesheet" href="./css/'+name+'.css">').join('')+'<script>globalThis.__WARLIKE_BUILD__=true;globalThis.__WARLIKE_RUNTIME__=true;'+(data.hasEnvironmentHdri?'globalThis.__WARLIKE_HDRI_INCLUDED__=true;':'')+'</script><script type="application/json" id="warlikeGameData">'+json+'</script></head><body class="warlike-game-build"><main id="viewport"><canvas id="canvas"></canvas><canvas id="canvas3d" hidden></canvas><div id="view3dStatus" hidden></div><div id="horror3dHud" hidden></div><div id="rpgShortcuts" class="rpg-shortcuts" hidden></div><section id="rpgInventory" class="rpg-overlay" hidden></section><section id="rpgJournal" class="rpg-overlay" hidden></section><section id="rpgDialogue" class="rpg-dialogue" hidden></section></main><script type="module" src="./js/runtime/player.bundle.js"></script></body></html>';
 
  return html;
@@ -73,16 +72,16 @@ export function gameRuntimeModels(data){
    if(asset?.shape==='glb')models.set(asset.id,asset);
    else if(asset){const model=get3dAsset(prefab3d(value)?.model3dId);if(model?.shape==='glb')models.set(model.id,model)}
   }else if(Array.isArray(value))value.forEach(visit);
-  else if(value&&typeof value==='object'){if(value.survival)for(const tool of Object.values(survivalTools))visit(tool.modelId);Object.values(value).forEach(visit)}
+  else if(value&&typeof value==='object')Object.values(value).forEach(visit);
  };
  visit(data.project);
  return [...models.values()];
 }
 export function gameRuntimeFiles(files,data){
- const usedModels=new Set(),toolPreviews=new Set(),toolPreviewDirs=new Set(),toolIds=new Set(Object.values(survivalTools).map(tool=>tool.modelId));
+ const usedModels=new Set(),toolPreviews=new Set(),toolPreviewDirs=new Set(),toolIds=new Set();
  for(const asset of gameRuntimeModels(data)){if(toolIds.has(asset.id)&&asset.thumbnailUrl?.startsWith('./assets/free/')){const preview=asset.thumbnailUrl.slice(2);toolPreviews.add(preview);toolPreviewDirs.add(preview.slice(0,preview.lastIndexOf('/')+1))}if(asset.url?.startsWith('./assets/free/'))usedModels.add(asset.url.slice(2));for(const texture of asset.textureFiles||[])usedModels.add(texture.replace(/^\.\//,''))}
  // JavaScript: the minified player bundle and the few files it loads beside it.
- const modules=new Set(playerBundleRuntimeFiles),styles=new Set(['style','studio-polish','blueprint-hub','adventure','survival','project-genres','company','life','creative-studios','runtime-player','runtime-profiler'].map(n=>'css/'+n+'.css'));
+ const modules=new Set(playerBundleRuntimeFiles),styles=new Set(['style','studio-polish','blueprint-hub','creative-studios','runtime-player','runtime-profiler'].map(n=>'css/'+n+'.css'));
  return files.filter(name=>{
   if(/\.m?js$/.test(name)&&!modules.has(name))return false;
   if(name.endsWith('.html')&&name!=='index.html')return false;

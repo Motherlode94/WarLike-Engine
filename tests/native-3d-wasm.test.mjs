@@ -3,12 +3,11 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {initializeNative3d,nativeDiagnostics,traceNativeSegments3d,integrateNativeGravityBatch,findEnginePath} from '../js/core/native-3d.js';
 import {segmentBox3d,raycastScene3d} from '../js/core/collision-3d.js';
-import {hasLineOfSight} from '../js/core/ai-perception.js';
 
 const mesh=(id,x,y,extra={})=>({id,type:'mesh3d',x,y,w:32,h:64,depth3d:32,elevation3d:0,...extra});
 const actor=mesh(1,0,0,{playable3d:true}),enemy=mesh(2,0,300,{ai:{enabled:true}}),wall=mesh(3,-40,150,{w:120,depth3d:1,h:100});
 const origin=[.25,.6,0],direction=[0,0,1],scene=[actor,enemy,wall];
-const snapshot=()=>({hit:raycastScene3d(origin,direction,scene,{exclude:actor})?.entity.id,visible:hasLineOfSight(actor,enemy,scene)});
+const snapshot=()=>({hit:raycastScene3d(origin,direction,scene,{exclude:actor})?.entity.id});
 const fallback=snapshot();
 await initializeNative3d({wasmBinary:await readFile(new URL('../native/dist/warlike_pathfinding.wasm',import.meta.url))});
 const ready=nativeDiagnostics().state==='ready',queries=nativeDiagnostics().capabilities.raycasts3d;
@@ -62,17 +61,6 @@ test('native queries preserve border contacts, ties, negative directions and mis
  assert.deepEqual(traceNativeSegments3d([],boxes),[]);
 });
 
-test('C++ is used by aimed fire and AI visibility with the same scene filtering',available,()=>{
- const calls=nativeDiagnostics().calls.rayBatches;
- assert.deepEqual(snapshot(),fallback);assert.equal(fallback.hit,3);assert.equal(fallback.visible,false);
- wall.sequenceEnabled=false;
- try{assert.equal(snapshot().hit,2);assert.equal(snapshot().visible,true);}finally{delete wall.sequenceEnabled;}
- wall.h=1;
- try{assert.equal(hasLineOfSight(actor,enemy,scene),true);}finally{wall.h=100;}
- assert.ok(nativeDiagnostics().calls.rayBatches>=calls+4,'actual gameplay paths must call C++');
- assert.equal(raycastScene3d([NaN,0,0],direction,scene),null);
- assert.equal(raycastScene3d(origin,direction,scene,{maxDistance:-1}),null);
-});
 
 test('invalid native query input returns the JS fallback signal without corrupting later requests',available,()=>{
  const from={x:0,y:0,z:0},to={x:10,y:0,z:0},box={x:5,y:-1,z:-1,w:1,d:2,h:2};

@@ -12,13 +12,6 @@ export function parseCsharpValue(type, values) {
  if(!['float','int'].includes(type))throw Error('Type C# non pris en charge.');
  return value;
 }
-export function parseSquadMembers(text) {
- if(!String(text).trim())return [];
- const ids=String(text).trim().split(/[\s,;]+/).map(Number);
- if(ids.length>64||ids.some(id=>!Number.isSafeInteger(id)||id<=0)||new Set(ids).size!==ids.length)
-  throw Error('Saisis au maximum 64 ID positifs, distincts, séparés par des virgules.');
- return ids;
-}
 export function persistCsharpProperty(entities,actorId,component,property) {
  const actor=entities.find(entity=>entity.id===actorId);
  if(!actor||!Number.isInteger(component.sourceIndex))return false;

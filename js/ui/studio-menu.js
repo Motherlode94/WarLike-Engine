@@ -2,7 +2,7 @@ import {recoverBackup} from '../core/storage.js';
 import {resetLayout} from './docking.js';
 import {state,notify} from '../core/state.js';
 import {record,undo,redo} from '../core/history.js';
-import {addEntity,addLogicHotspot,duplicateSelected,deleteSelected,exportScene} from '../core/scene.js';
+import {addEntity,duplicateSelected,deleteSelected,exportScene} from '../core/scene.js';
 import {resetCamera} from '../core/camera.js';
 import {toolsState,log} from './workspace.js';
 const $=id=>document.getElementById(id);
@@ -16,7 +16,7 @@ export function initStudioMenus(){
  new(){if(!state.playing)$('hubOpen').click()},
  open(){$('load').click()},recoverBackup(){if(state.playing)return alert('Arrête Play avant la récupération.');if(!confirm('Rouvrir la scène précédente ? La scène actuelle sera remplacée.'))return;if(!recoverBackup())alert('Aucune sauvegarde de secours disponible.');else log('Scène précédente restaurée')},save(){exportScene().catch(error=>alert('Export impossible : '+error.message))},cloud(){$('cloudConnect').click()},
  undo,redo,duplicate:duplicateSelected,delete:deleteSelected,
- project(){$('projectTab').click();$('assetSearch').focus()},hotspot:addLogicHotspot,character(){addEntity('character')},object(){addEntity('object')},
+ project(){$('projectTab').click();$('assetSearch').focus()},object(){addEntity('object')},
  play(){$('play').click()},
  scene(){$('sceneTab').click()},console(){$('consoleTab').click()},frame:resetCamera,resetLayout,
  grid(){const input=$('gridEnabled');input.checked=!input.checked;input.dispatchEvent(new Event('change',{bubbles:true}))},

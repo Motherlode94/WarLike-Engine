@@ -5,7 +5,7 @@ import {spawnSync} from 'node:child_process';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 
-const roots=['js','css','design-system','src','assets','vendor','examples/community','examples/worldforge','script-editor'];
+const roots=['js','css','design-system','src','assets','vendor','script-editor'];
 const required=['index.html','python/lan_server.py','python/warlike.py','start-warlike-multi.cmd'];
 const scriptSource=await readFile(new URL('../scripts/build-runtime-manifest.mjs',import.meta.url),'utf8');
 async function fixture(){

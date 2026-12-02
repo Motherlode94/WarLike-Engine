@@ -8,11 +8,10 @@ import {chromium} from 'playwright';
 import {exportGamePackage} from '../js/core/game-build.js';
 import {freshGameProject} from '../js/core/game-project.js';
 import {createCleanStarterScene3d} from '../js/core/clean-starter-scene.js';
-import {defaultController,defaultStats,defaultInventory} from '../js/core/gameplay-components.js';
 import {defaultUiCanvas,defaultUiRect,defaultUiElement} from '../js/core/ui-canvas-layout.js';
 export function nativeFixture(mode){
- const p={id:10,name:'Joueur',type:'player',x:0,y:0,w:24,h:64,depth3d:24,elevation3d:.25,playable3d:mode==='3d',stats:defaultStats(),inventory:defaultInventory(),unknownLegacyComponent:{keep:42}};
- if(mode==='3d')p.controller3d=defaultController();else p.controller2d={mode:'topDown'};
+ // The player is the object tagged « Player », as in Unity: no premade controller, health or inventory.
+ const p={id:10,name:'Joueur',type:'object',tags:['Player'],x:0,y:0,w:24,h:64,depth3d:24,elevation3d:.25,unknownLegacyComponent:{keep:42}};
  return {entities:[...(mode==='3d'?createCleanStarterScene3d():[]),p,{id:9000,name:'HUD',type:'object',x:0,y:0,w:1,h:1,visible:false,collision3d:false,uiCanvas:defaultUiCanvas()}],camera:{x:0,y:0,zoom:1},mode,project:{...freshGameProject(),id:'native-acceptance-'+mode}};
 }
 export function uiNode(id,text,signal='',y=70){return {id,name:text,type:'object',x:0,y:0,w:1,h:1,parentId:9000,visible:false,collision3d:false,uiRect:{...defaultUiRect(),anchorMin:[0,1],anchorMax:[0,1],pivot:[0,1],anchoredPosition:[20,-y],sizeDelta:[250,55]},uiElement:{...defaultUiElement(),kind:signal?'button':'text',text,eventName:signal}};}

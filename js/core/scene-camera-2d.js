@@ -8,6 +8,7 @@
 //   world unit, so a bigger window shows more world). Kept for saved projects.
 // - pixelPerfectCamera2d: Unity's Pixel Perfect Camera (Assets PPU, Reference
 //   Resolution, Crop Frame, Grid Snapping, integer pixel ratio).
+import {hasTag} from './object-tags.js';
 const num=(v,fallback=0)=>Number.isFinite(Number(v))?Number(v):fallback;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 export const defaultSceneCamera2d=()=>({
@@ -33,6 +34,7 @@ export function activeSceneCamera2d(entities=[]){
 export function targetForCamera2d(camera,entities=[]){
  const id=num(camera?.camera2d?.targetId,0);
  return entities.find(o=>o!==camera&&id>0&&o.id===id)||
+  entities.find(o=>o!==camera&&hasTag(o,'Player'))||
   entities.find(o=>o!==camera&&(o.type==='player'||o.playable2d===true))||null;
 }
 // Size giving the same framing as a legacy zoom at the given viewport height.

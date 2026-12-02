@@ -252,8 +252,6 @@ function menuSpec(){
   'Fichier':[
    studio('Nouvelle scène','new',{key:'Ctrl+N'}),
    studio('Ouvrir une scène…','open'),
-   action('Ouvrir WARLIKE ONE (le jeu du site)',()=>{import('./warlike-one-demo.js').then(m=>m.openWarlikeOne()).catch(error=>notice('WARLIKE ONE indisponible : '+error.message))},editing,{title:'Ouvre le même jeu que warlike-one.pages.dev dans un seul projet, puis l’affiche avec le lecteur et l’habillage du site'}),
-   action('Ouvrir GOSTOMEL (mission tactique)',()=>{import('./gostomel-demo.js').then(m=>m.openGostomel()).catch(error=>notice('GOSTOMEL indisponible : '+error.message))},editing,{title:'Ouvre la mission GOSTOMEL (défense d’un aérodrome, tactique temps réel) dans son propre projet 3D ; le projet en cours est enregistré et n’est pas modifié'}),
    studio('Récupérer la scène précédente','recoverBackup'),
    sep,
    proxy('Enregistrer le projet','#hubSave',{key:'Ctrl+S'}),
@@ -316,35 +314,15 @@ function menuSpec(){
    {...createItem('Créer un objet vide','empty'),key:'Ctrl+Shift+N',claims:['[data-studio-action="object"]','#quickCreateObject']},
    action('Créer un objet vide enfant',createEmptyChild,hasSelection,{key:'Alt+Shift+N'}),
    action('Créer un parent vide',createEmptyParent,hasSelection,{key:'Ctrl+Shift+G'}),
-   {...createItem('Personnage','character'),claims:['[data-studio-action="character"]','#quickCreateCharacter']},
-   studio('Hotspot interactif','hotspot',{enabled:editing,run:()=>{const before=state.nextId;document.querySelector('[data-studio-action="hotspot"]')?.click();const o=state.entities.find(e=>e.id>=before&&state.selected.includes(e.id));if(o&&placeAtCreationPivot(o)){record('Placer '+o.name);notify()}}}),
    sep,
    sub('3D Object',[
     createItem('Cube','cube','3d'),createItem('Sphère','sphere','3d'),createItem('Capsule','capsule','3d'),createItem('Cylindre','cylinder','3d'),
-    createItem('Cône','cone','3d'),createItem('Plan / Sol','plane','3d'),createItem('Quad','quad','3d'),createItem('Rampe','ramp','3d'),createItem('Text Mesh','text-mesh','3d'),
-    sep,createItem('Cube + Rigidbody','rigidbody-cube','3d'),createItem('Zone Trigger','trigger')
+    createItem('Plan / Sol','plane','3d'),createItem('Quad','quad','3d'),createItem('Text Mesh','text-mesh','3d')
    ]),
    sub('2D Object',[
-    createItem('Sprite','sprite-2d','2d'),createItem('Plateforme solide','platform-2d','2d'),
-    createItem('Zone Trigger 2D','trigger-2d','2d'),createItem('Corps physique 2D','physics-2d','2d'),
+    createItem('Sprite','sprite-2d','2d'),createItem('Physics · Static Sprite','platform-2d','2d'),createItem('Physics · Dynamic Sprite','physics-2d','2d'),
     createItem('Text Mesh','text-mesh','2d'),
     sep,createItem('Tilemap','tilemap-2d','2d')
-   ]),
-   sub('Vitrines jouables',[createItem('Vitrine 3D · Vallée (ciel, météo, brume, camp, personnage)','showcase-3d','3d'),createItem('Vitrine 2D · Plateforme (héros, pièces, pluie, lanternes)','showcase-2d','2d')]),
-   sub('Action-Plateforme',[createItem('Kit de départ Action-Plateforme (jouable)','platformer-kit','2d'),sep,createItem('Ennemi qui marche','platformer-enemy','2d'),createItem('Ennemi qui vole','platformer-flyer','2d'),createItem('Piège','platformer-hazard','2d')]),
-   sub('Battle Royale',[createItem('Kit de départ Battle Royale (jouable)','royale-kit','3d'),sep,createItem('Zone du match','royale-zone','3d'),createItem('Combattant (seul contre tous)','royale-bot','3d'),createItem('Balise de zone','royale-post','3d')]),
-   sub('Simulation',[createItem('Kit de départ Simulation (jouable)','sim-kit'),sep,createItem('Machine','sim-machine'),createItem('Entrepôt','sim-stock'),createItem('Comptoir de vente','sim-market')]),
-   sub('RTS',[
-    createItem('Kit de départ RTS (jouable)','rts-kit'),sep,
-    createItem('Quartier général','rts-hq'),createItem('Caserne (production)','rts-barracks'),createItem('Dépôt','rts-depot'),createItem('Gisement de ressource','rts-resource'),
-    sep,createItem('Ouvrier (récolte et construit)','rts-worker'),createItem('Soldat (unité tactique)','rts-soldier'),
-    sep,createItem('Modèle constructible · Caserne','rts-model-barracks'),createItem('Modèle constructible · Dépôt','rts-model-depot'),createItem('Technologie','rts-tech'),
-    sep,createItem('Commandant adverse','rts-commander'),createItem('Minicarte','rts-minimap'),createItem('Caméra de commandement','rts-camera')
-   ]),
-   sub('FPS',[
-    createItem('Kit de départ FPS (jouable)','fps-kit','3d'),sep,
-    createItem('Joueur FPS (première personne, arme, arsenal)','fps-player','3d'),createItem('Ennemi · assaillant (corps à corps)','fps-enemy','3d'),createItem('Ennemi · tireur (à distance)','fps-shooter','3d'),createItem('Vagues d’ennemis','fps-waves','3d'),
-    sep,createItem('Ramassage · munitions','fps-pickup-ammo','3d'),createItem('Ramassage · soin','fps-pickup-health','3d'),createItem('Ramassage · arme','fps-pickup-weapon','3d'),createItem('Ramassage · grenades','fps-pickup-grenade','3d')
    ]),
    sub('Effects',[
     componentObject('Particle System','particleSystem','Particle System'),
@@ -470,7 +448,7 @@ function menuSpec(){
 const LEGACY_CLAIMS={
  'Fichier':['[data-studio-action="save"]','[data-studio-action="cloud"]'],
  'Édition':['[data-clipboard-action]'],
- 'Assets':['[data-studio-action="hotspot"]','[data-studio-action="character"]','[data-studio-action="object"]'],
+ 'Assets':['[data-studio-action="object"]'],
  'GameObject':['[data-studio-action]','#studioQuickCreate *'],
  'Component':['#menuAddComponent','#menuOpenBlueprint']
 };

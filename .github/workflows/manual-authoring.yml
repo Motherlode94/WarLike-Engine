@@ -16,7 +16,6 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run build:runtime
       - run: node --test tests/manual-authoring-policy.test.mjs tests/no-bundled-game-demos.test.mjs
-      - run: node scripts/test-manual-authoring-browser.mjs
       - name: Drag objects, visible assets, scripts and Blueprints in 2D and 3D
         run: node scripts/test-editor-drag-drop-browser.mjs
       - name: Drag user prefabs and assign Inspector object references

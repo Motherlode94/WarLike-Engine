@@ -92,13 +92,10 @@ public class HeroController : MonoBehaviour {
 | `Get("nom")`, `Set("nom", valeur)` | Variables globales partagées avec Blueprint ; une variable absente vaut 0 |
 | `Signal("nom")` | Déclenche les comportements Blueprint qui écoutent ce signal |
 | `Log(valeur)`, `Debug.Log(valeur)` | Console du moteur |
-| `SetVisible(bool)`, `SetLight(bool)`, `SetHealth(nombre)` | Rendu, activation de la lumière et santé |
+| `SetVisible(bool)`, `SetLight(bool)` | Rendu et activation de la lumière |
 | `enabled`, `isActiveAndEnabled` | Activation du script courant (booléen modifiable) et état combiné script/objet en lecture seule |
 | `gameObject.activeSelf`, `gameObject.SetActive(bool)` | État et activation de l’objet ; le choix de visibilité du Renderer est conservé |
-| `light.intensity`, `light.enabled`, `health`, `gameObject.active` | Propriétés modifiables de l’objet courant |
-| `vehicle.maxSpeed/acceleration/brakeForce/turnRate` | Paramètres du véhicule, en unités de scène/s et degrés/s selon le champ |
-| `controller.walkSpeed/sprintSpeed/jumpSpeed` | Contrôleur 2D existant, en unités de scène/s |
-| `world.timeScale` | Cycle de survie existant, secondes de jeu par seconde réelle |
+| `light.intensity`, `light.enabled`, `gameObject.active` | Propriétés modifiables de l’objet courant |
 | `Mathf.Sin/Cos/Abs/Min/Max/Clamp` | Calculs numériques ; angles trigonométriques en radians |
 
 Le moteur conserve 64 unités de scène par mètre. WarScript agit sur les mêmes entités que les composants et Blueprint ; il ne crée pas un deuxième état de scène. Dans Play C# local, les écritures natives arrivent avant WarScript et le gameplay Web.
@@ -151,15 +148,9 @@ Exercice gratuit : adapter les composants et tester en Play.
 Start(){Audio.SetVolume(.5);Audio.SetSpatial(false);Audio.Play();}
 ```
 
-## WS.18 — Health System
+## WS.18 — Santé, IA, combat, contrôleurs et véhicules : retirés
 
-Dégâts et soins natifs; callbacks de mort à compléter.
-
-Exercice gratuit : adapter les composants et tester en Play.
-
-```csharp
-Start(){Health.Damage(20);Health.Heal(5);}
-```
+Les API de gameplay (`Health`, `AI`, `Combat`, `RTS`, `FPS`, `SetHealth`, `health`, `controller.*`, `vehicle.*`, `world.timeScale`) ont été retirées avec les composants de genre, en décembre 2026. Comme dans Unity, la santé ou les dégâts s’écrivent dans le script : un champ `public float vie = 100;`, une méthode qui le diminue, un `Signal("mort")` quand il atteint zéro. Un script qui les utilise encore affiche une erreur de compilation qui nomme l’API absente.
 
 ## WS.19 — Interaction API
 

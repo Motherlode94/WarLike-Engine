@@ -29,10 +29,9 @@ test('addons resolve through the import map and to vendored files only',()=>{
 });
 
 test('Engine pages load three.js, Phaser and Rapier locally, never from a CDN',()=>{
- const pages=['v2-three.html','v2-phaser.html','examples/iron-defiance/index.html','examples/operation-relay-3d/game.js'];
+ const pages=['v2-three.html','v2-phaser.html'];
  for(const page of pages)assert.doesNotMatch(read(page),/(cdn\.jsdelivr\.net|unpkg\.com|esm\.sh)\/[^"']*(three|phaser|rapier)/i,page);
  assert.match(read('v2-three.html'),/"three":"\.\/vendor\/three\/build\/three\.module\.js","three\/addons\/":"\.\/vendor\/three\/examples\/jsm\/"/);
  assert.match(read('v2-three.html'),/import\('\.\/vendor\/rapier3d\/rapier\.mjs'\)/);
  assert.match(read('v2-phaser.html'),/<script src="\.\/vendor\/phaser\/phaser\.min\.js"><\/script>/);
- assert.match(read('examples/iron-defiance/index.html'),/"three":"\.\.\/\.\.\/vendor\/three\/build\/three\.module\.js"/);
 });

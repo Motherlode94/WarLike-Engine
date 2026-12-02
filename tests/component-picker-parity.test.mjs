@@ -11,23 +11,23 @@ test('Add Component exposes every Web component supported by the active mode',()
  for(const mode of ['2d','3d']){
   const choices=componentChoices(mode);
   assert.ok(choices.length>12);
-  for(const id of ['webScripts','warScripts','sequence','stats','inventory']){
+  for(const id of ['webScripts','warScripts','sequence','animatorGraph','fxEmitter']){
    assert.ok(choices.some(d=>d.id===id),mode+' '+id);
   }
  }
 });
 test('search is accent-aware in French and searches descriptions/category/IDs',()=>{
  const options=componentChoices('3d');
- const ai=options.find(d=>d.id==='ai');
- assert.ok(ai);
- assert.equal(componentBrowserMatches(ai,'intelligence'),true);
- assert.equal(componentBrowserMatches(ai,'AI'),true);
- assert.equal(componentBrowserMatches(ai,'ne correspond pas'),false);
- assert.equal(componentBrowserCategory(ai),ai.category);
+ const fx=options.find(d=>d.id==='fxEmitter');
+ assert.ok(fx);
+ assert.equal(componentBrowserMatches(fx,'emetteur'),true);
+ assert.equal(componentBrowserMatches(fx,'FXEMITTER'),true);
+ assert.equal(componentBrowserMatches(fx,'ne correspond pas'),false);
+ assert.equal(componentBrowserCategory(fx),fx.category);
 });
 test('suggested components appear first without hiding the others',()=>{
  const items=orderComponentBrowserOptions(componentChoices('3d'));
- assert.ok(items.findIndex(x=>x.id==='controller3d')<items.findIndex(x=>x.id==='survivalWorld'));
+ assert.ok(items.findIndex(x=>x.id==='rigidbody3d')<items.findIndex(x=>x.id==='windZone'));
  assert.equal(items.length,componentChoices('3d').length);
  assert.equal(new Set(items.map(x=>x.id)).size,items.length);
 });
@@ -61,26 +61,18 @@ test('2D constraints and force fields are in Physics 2D, not miscellaneous',()=>
  for(const id of ['joint2d','effector2d'])assert.equal(unityComponentCategory(componentChoices('2d').find(d=>d.id===id)),'Physics 2D');
 });
 
-test('native behavior catalogue is not reduced to a single Rigidbody or confused with prefabs',()=>{
+test('native catalogue keeps the Rigidbody, never confused with prefabs',()=>{
  const source=readFileSync(new URL('../js/ui/component-browser.js',import.meta.url),'utf8');
- for(const name of ['VehicleController','TacticalSquad','FollowActor','Damageable','Health','Weapon','Rigidbody']){
-  assert.ok(source.includes("'"+name+"'"),name);
- }
- assert.doesNotMatch(source,/nativePrimaryKinds=new Set\(\['Rigidbody'\]\)/);
+ assert.match(source,/nativePrimaryKinds=new Set\(\['Rigidbody'\]\)/);
  assert.match(source,/owner\.csharpComponents\.push\(\{kind,/);
  assert.doesNotMatch(source,/prefab3d|createPrefab|prefabLibrary/);
 });
-test('catalogue separates movement, gameplay, vehicle behavior and 2D\/3D physics',()=>{
+test('catalogue has only Unity categories: no Movement, Vehicles or Gameplay',()=>{
  const source=readFileSync(new URL('../js/ui/component-browser.js',import.meta.url),'utf8');
- for(const id of ['data-VehicleController','vehicleController','groundVehiclePhysics','aircraftPhysics','aircraftSystems','aircraftLandingGear'])assert.equal(unityComponentCategory({id,name:id}),'Vehicles');
- for(const [id,category] of [['animalController','Gameplay'],['navigationAgent','Navigation'],['spriteRenderer2d','Rendering'],['tilemap2d','Tilemap']])assert.equal(unityComponentCategory({id,name:id}),category);
- assert.equal((source.match(/^\s*Vehicles:\[/gm)||[]).length,1,'Vehicles category must not be overwritten by a duplicate declaration');
- assert.match(source,/Movement:\['controller2d','controller3d'\]/);
+ assert.doesNotMatch(source,/^\s*(Vehicles|Movement|Gameplay):\[/m);
+ for(const [id,category] of [['navMeshSurface','Navigation'],['spriteRenderer2d','Rendering'],['tilemap2d','Tilemap'],['collider2d','Physics 2D'],['data-Rigidbody','Physics']])assert.equal(unityComponentCategory({id,name:id}),category);
  assert.match(source,/Physics:\['collider3d','rigidbody3d'/);
- assert.equal(unityComponentCategory({id:'data-VehicleController',name:'VehicleController'}),'Vehicles');
- assert.equal(unityComponentCategory({id:'data-FollowActor',name:'FollowActor'}),'Navigation');
- assert.equal(unityComponentCategory({id:'controller3d',name:'Contrôleur de personnage 3D'}),'Movement');
- assert.equal(unityComponentCategory({id:'collider2d',name:'Collider 2D'}),'Physics 2D');
+ assert.equal(unityComponentCategory({id:'controller3d',name:'Contrôleur de personnage 3D'}),'Miscellaneous','an unknown id is never a WarLike category');
 });
 test('portable components are explicitly Web; native only components remain .NET local',()=>{
  const source=readFileSync(new URL('../js/ui/component-browser.js',import.meta.url),'utf8');
@@ -94,23 +86,18 @@ test('portable components are explicitly Web; native only components remain .NET
 
 test('E03.2 searches accent-insensitive names and canonical nested categories',()=>{
  assert.equal(componentBrowserMatches({id:'collider3d',name:'Collision 3D'},'physics colliders'),true);
- assert.equal(componentBrowserMatches({id:'animalController',name:'Contrôleur animal'},'controleur animaux'),false);
- assert.equal(componentBrowserMatches({id:'animalController',name:'Contrôleur animal'},'controleur gameplay'),true);
+ assert.equal(componentBrowserMatches({id:'fxEmitter',name:'Émetteur FX'},'emetteur particules'),true);
+ assert.equal(componentBrowserMatches({id:'fxEmitter',name:'Émetteur FX'},'emetteur gameplay'),false);
  assert.equal(componentBrowserMatches({id:'tilemap2d',name:'Carte'},'tilemap'),true);
  assert.equal(componentBrowserMatches({id:'collider3d',name:'Collision 3D'},'physics introuvable'),false);
 });
 
-test('E03.3 required vehicle and aircraft dependencies cannot be removed prematurely',()=>{
- const vehicle={};assert.equal(addObjectComponent(vehicle,'groundVehiclePhysics','3d'),true);
- assert.deepEqual(componentRemovalBlockers(vehicle,'vehicleController'),['groundVehiclePhysics']);
- assert.equal(removeObjectComponent(vehicle,'vehicleController'),false);
- assert.equal(removeObjectComponent(vehicle,'groundVehiclePhysics'),true);
- assert.equal(removeObjectComponent(vehicle,'vehicleController'),true);
- const aircraft={};assert.equal(addObjectComponent(aircraft,'aircraftLandingGear','3d'),true);
- assert.deepEqual(componentRemovalBlockers(aircraft,'aircraftSystems'),['aircraftLandingGear']);
- assert.equal(removeObjectComponent(aircraft,'aircraftSystems'),false);
- assert.equal(removeObjectComponent(aircraft,'aircraftLandingGear'),true);
- assert.equal(removeObjectComponent(aircraft,'aircraftSystems'),true);
+test('E03.3 a collider required by its Rigidbody cannot be removed prematurely',()=>{
+ const body={};assert.equal(addObjectComponent(body,'rigidbody3d','3d'),true);
+ assert.deepEqual(componentRemovalBlockers(body,'collider3d'),['rigidbody3d']);
+ assert.equal(removeObjectComponent(body,'collider3d'),false);
+ assert.equal(removeObjectComponent(body,'rigidbody3d'),true);
+ assert.equal(removeObjectComponent(body,'collider3d'),true);
  assert.deepEqual(componentRemovalBlockers({},'constructor'),[]);
 });
 

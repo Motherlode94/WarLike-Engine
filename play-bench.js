@@ -1,4 +1,4 @@
-// In-game benchmark of the player page: play.html?game=vitrine-2d&bench=1 (or vitrine-3d).
+// In-game benchmark of the player page, on the scene the editor hands over: play.html?game=<name>&live=1&bench=1.
 // The diagnostic page (diagnostic.html) measures the parts of the engine on small test scenes; this
 // one starts the real game — same runtime, same renderer, same scene as « Tester » in the editor —
 // lets it run, and counts the pace it really reaches: images per second, time between two images,

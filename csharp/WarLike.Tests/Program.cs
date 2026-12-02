@@ -46,8 +46,8 @@ Test("destruction is once and components cannot be shared", () => {
 });
 Test("typed Inspector validates before writing and protects private setters", () => {
     var world = new GameWorld(); var actor = world.CreateActor("Inspector", Vector3.Zero);
-    var motion = world.AddComponent(actor, new LinearMotionComponent());
-    var weapon = world.AddComponent(actor, new WeaponComponent());
+    var motion = world.AddComponent(actor, new MotionFixture());
+    var weapon = world.AddComponent(actor, new TypedFieldsFixture());
     RuntimeInspector.Set(world, actor.Id, 0, "UnitsPerSecond", Json("{\"x\":3,\"y\":1,\"z\":-2}"));
     Check(motion.UnitsPerSecond == new Vector3(3, 1, -2), "Vector3 not set.");
     Reject(() => RuntimeInspector.Set(world, actor.Id, 0, "UnitsPerSecond", Json("{\"x\":7,\"y\":100000,\"z\":0}")));
@@ -62,54 +62,33 @@ Test("typed Inspector validates before writing and protects private setters", ()
     Check(actor.Position == Vector3.Zero, "Inspector disable did not stop movement.");
 });
 Test("scene import preserves definition indexes and disabled state", () => {
+    // Removed genre components (Health…) and unknown kinds stay in the JSON and are ignored natively.
     var world = GameWorld.FromWarLikeJson("""
-    {"entities":[{"id":10,"name":"Imported","x":64,"y":128,"csharpComponents":[
-      {"kind":"Unknown"},{"kind":"LinearMotion","vx":3,"enabled":false},{"kind":"Health","regen":2}]}]}
+    {"entities":[{"id":10,"name":"Imported","x":64,"y":128,"elevation3d":2,"csharpComponents":[
+      {"kind":"Unknown"},{"kind":"Rigidbody","gravity":10,"enabled":false},{"kind":"Health","regen":2}]}]}
     """);
     var actor = world.Actors.Single(); var snapshot = RuntimeInspector.Inspect(world, 10);
+    Check(snapshot.Components.Count == 1, "Removed or unknown component was instantiated.");
     Check(snapshot.Components[0].SourceIndex == 1 && !snapshot.Components[0].Enabled, "Source index or enabled state lost.");
-    world.Tick(.1f); Check(actor.Position == new Vector3(1, 0, 2), "Disabled imported component moved.");
+    world.Tick(.1f); Check(actor.Position == new Vector3(1, 2, 2), "Disabled imported component moved.");
     RuntimeInspector.Set(world, 10, 0, "Enabled", Json("true")); world.Tick(.1f);
-    Check(Math.Abs(actor.Position.X - 1.3f) < .0001f, "Imported component did not resume.");
+    Check(actor.Position.Y < 2 && actor.Position.X == 1, "Imported component did not resume.");
     try { GameWorld.FromWarLikeJson("{\"entities\":[{\"id\":1},{\"id\":1}]}"); throw new Exception("Duplicate IDs accepted."); } catch (JsonException) { }
-});
-Test("squad reaches a spaced formation, preserves height and holds", () => {
-    var world = new GameWorld(); var root = world.CreateActor("Squad", Vector3.Zero);
-    var a = world.CreateActor("A", new Vector3(0, 2, 0)); var b = world.CreateActor("B", Vector3.Zero);
-    var squad = world.AddComponent(root, new TacticalSquadComponent()); squad.SetMembers([a.Id, b.Id]);
-    squad.MoveTo(new Vector3(6, 999, 0));
-    for (int i = 0; i < 600; i++) world.Tick(1f / 60);
-    Check(Vector3.Distance(root.Position, new Vector3(6, 0, 0)) < .001f && squad.Order == SquadOrder.Hold, "Squad never arrived.");
-    Check(Math.Abs(a.Position.Y - 2) < .001f, "Formation changed unit elevation.");
-    var groundA = new Vector2(a.Position.X, a.Position.Z); var groundB = new Vector2(b.Position.X, b.Position.Z);
-    Check(Math.Abs(Vector2.Distance(groundA, groundB) - squad.Spacing) < .001f, "Formation spacing incorrect.");
-    squad.MoveTo(new Vector3(-20, 0, 0)); world.Tick(.1f); squad.Hold(); var before = a.Position;
-    world.Tick(.25f); Check(before == a.Position, "Hold did not stop immediately.");
-    Reject(() => squad.SetMembers([a.Id, a.Id])); Reject(() => squad.SetMembers([root.Id]));
-});
-Test("squad follows outside its group and stops when target dies", () => {
-    var world = new GameWorld(); var root = world.CreateActor("Squad", Vector3.Zero);
-    var member = world.CreateActor("Member", Vector3.Zero); var target = world.CreateActor("Vehicle", new Vector3(0, 0, -12));
-    var squad = world.AddComponent(root, new TacticalSquadComponent()); squad.SetMembers([member.Id]);
-    squad.Follow(target.Id); for (int i = 0; i < 600; i++) world.Tick(1f / 60);
-    Check(Math.Abs(Vector3.Distance(root.Position, target.Position) - squad.FollowDistance) < .01f, "Follow distance incorrect.");
-    target.Health = 0; world.Tick(.1f); Check(squad.Order == SquadOrder.Hold, "Dead follow target still pursued.");
-    Reject(() => squad.Follow(member.Id)); Reject(() => squad.Follow(999));
 });
 Test("canonical scene uses the same axes IDs and native components as browser Play", () => {
     var world=GameWorld.FromWarLikeJson("""
     {"schema":"warlike.scene.v2","objects":[{"id":"hero","sourceEntityId":9,"name":"Hero","parentId":null,"active":true,"components":[
       {"type":"Transform","position":[1,2,3],"rotation":[0,40,0],"scale":[1,1,1]},
       {"type":"LegacyEntity","data":{"id":9,"w":32,"h":64,"hp":80}},
-      {"type":"NativeBehaviour","data":{"kind":"AutoRotate","speed":90}}
+      {"type":"NativeBehaviour","data":{"kind":"Rigidbody","gravity":0}}
     ]}]}
     """);
     var actor=world.Actors.Single();Check(actor.Id==9&&actor.Position==new Vector3(1,2,3),"Canonical identity or axes lost.");
-    var component=actor.GetComponent<AutoRotateBehaviour>();world.Tick(.1f);
-    Check(Math.Abs(actor.Rotation-49)<.001f&&component is not null,"Canonical native behaviour missing.");
+    var component=actor.GetComponent<RigidbodyComponent>();world.Tick(.1f);
+    Check(component is not null&&actor.Position==new Vector3(1,2,3),"Canonical native component missing.");
     world.ApplySharedFrame(Json("""[{"id":9,"x":128,"y":256,"elevation3d":5,"rotation":10,"hp":77,"enabled":true}]"""));world.Tick(.1f);
-    Check(actor.Position==new Vector3(2,5,4)&&Math.Abs(actor.Rotation-19)<.001f&&actor.Health==77,"Shared frame did not execute.");
-    Check(ReferenceEquals(component,actor.GetComponent<AutoRotateBehaviour>()),"Frame recreated native components.");
+    Check(actor.Position==new Vector3(2,5,4)&&Math.Abs(actor.Rotation-10)<.001f&&actor.Health==77,"Shared frame did not execute.");
+    Check(ReferenceEquals(component,actor.GetComponent<RigidbodyComponent>()),"Frame recreated native components.");
 });
 Test("shared frames validate all IDs before mutating any actor", () => {
     var world=new GameWorld();var a=world.CreateActor("A",Vector3.Zero);world.CreateActor("B",Vector3.One);
@@ -132,8 +111,8 @@ Test("MonoBehaviour private Unity messages use the right clock and defer inactiv
 Test("MonoBehaviour component access, activation and scene disposal preserve identity", () => {
     var world = new GameWorld(); var actor = world.CreateActor("Object", Vector3.Zero);
     var calls = new List<string>(); var script=world.AddComponent(actor,new MonoProbe(calls));
-    var health=script.gameObject.AddComponent<HealthComponent>();
-    Check(ReferenceEquals(script.GetComponent<HealthComponent>(),health) && script.TryGetComponent<HealthComponent>(out var found) && ReferenceEquals(found,health), "Component references differ.");
+    var body=script.gameObject.AddComponent<RigidbodyComponent>();
+    Check(ReferenceEquals(script.GetComponent<RigidbodyComponent>(),body) && script.TryGetComponent<RigidbodyComponent>(out var found) && ReferenceEquals(found,body), "Component references differ.");
     Check(script.GetComponents<MonoBehaviour>().Length==2 && script.gameObject.name=="Object", "GameObject access failed.");
     script.gameObject.SetActive(false); Check(!script.isActiveAndEnabled && !script.gameObject.activeSelf, "GameObject stayed active.");
     script.gameObject.SetActive(true); world.Tick(0); world.Dispose(); world.Dispose();
@@ -243,4 +222,19 @@ sealed class AnimatorCallbackProbe : MonoBehaviour {
     private Animator animator = null!;
     void Awake() => animator = GetComponent<Animator>()!;
     void Update() => animator.SetFloat("pace", 3);
+}
+
+// Test-only components: typed Inspector fields (Vector3, private setter, int, float).
+sealed class MotionFixture : WarLikeBehaviour {
+    [InspectorField("Vitesse (m/s)", SceneKeys = "vx,vy,vz", Min = -1000, Max = 1000)]
+    public Vector3 UnitsPerSecond { get; set; }
+    public override void Update(float deltaTime) => Actor.Position += UnitsPerSecond * deltaTime;
+}
+sealed class TypedFieldsFixture : WarLikeBehaviour {
+    [InspectorField("Tirs / seconde", SceneKeys = "fireRate", Min = .01, Max = 1000)]
+    public float FireRate { get; set; } = 8;
+    [InspectorField("Capacité du chargeur", SceneKeys = "magazineSize", Min = 0, Max = 10000)]
+    public int MagazineSize { get; set; } = 30;
+    [InspectorField("Munitions")]
+    public int Ammo { get; private set; } = 30;
 }

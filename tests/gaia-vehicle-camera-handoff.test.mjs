@@ -18,10 +18,3 @@ test('Gaia WB 2.9g.3 scene resets still snap, while zero delta stays unchanged',
  assert.deepEqual(still,{target:[0,0,0],distance:4.8});
  assert.throws(()=>cameraHandoffStep([NaN,0,0],[0,0,0],4,5,.1),/Invalid/);
 });
-test('Gaia WB 2.9g.3 retains free mouse look when a vehicle is active',()=>{
- const source=viewport3dSource();
- assert.match(source,/cameraHandoffStep\(view3d\.target,pt,view3d\.radius,rig\.distance/);
- assert.match(source,/currentVehicle3d\(state\.entities\)\|\|playableActor\(state\.entities\)/);
- assert.match(source,/if\(cameraHandoffRemaining>0\)/);
- assert.match(source,/const activeVehicle=currentVehicle3d\(state\.entities\)/);
-});

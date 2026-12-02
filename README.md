@@ -29,10 +29,6 @@ Pour découvrir la vision et les étapes du projet, lire [l'histoire et la feuil
 
 Le moteur émet désormais les événements natifs `Enter`, `Stay` et `Exit` pour les **BoxCollider2D solides** et **zones Trigger2D**. WarScript prend en charge les callbacks sans paramètres `OnTriggerEnter2D()` et `OnCollisionEnter2D()` (ainsi que Stay/Exit), avec `trigger.otherId`, `trigger.otherName`, `collision.otherId` et `collision.otherName`. WarNode/Blueprint propose les événements `triggerEnter2d`, `triggerStay2d`, `triggerExit2d`, `collisionEnter2d`, `collisionStay2d`, `collisionExit2d` sur l'objet qui possède le collider. Les scènes sans script conservent leurs collisions. [Guide complet Physics2D](docs/physics2d-contact-events.md). La prise en charge des formes Circle/Capsule reste à développer.
 
-## Jeux de démonstration natifs — fiabilité 2D et 3D
-
-Les jeux de départ de WarLike Engine conservent leurs scènes et leurs comportements **éditables dans WarLike Editor**. Une passe de qualité ajoute les Cameras de jeu natives aux parcours adaptés, une véritable victoire au diagnostic final de Field Lab, et un [audit des objets, objectifs et composants des genres](docs/native-demo-playability.md). L'audit de données est complété par des tests de routes jouées ; il ne remplace pas la validation graphique et des performances en navigateur.
-
 ## Tilemap Editor et Sprite Animation 2D
 
 Dans WarLike Editor, le mode 2D dispose désormais d'une palette **Tilemap** pour peindre et effacer des cellules directement dans la scène ; les murs et pierres possèdent des collisions réelles en Play. Le moteur sait également lire une **Sprite Sheet PNG horizontale** avec vitesse d'animation, boucle et prévisualisation. Ces ajouts font partie de la [PR complémentaire au chantier #63](https://github.com/Motherlode94/WarLike-Engine/pulls) ; leur validation CI/navigateur reste requise. Lire le [guide Tilemap et animation 2D](docs/tilemap-and-sprite-animation-2d.md).
@@ -143,7 +139,7 @@ WarLike Engine et WarLike Editor restent des applications Web TypeScript/JavaScr
 
 ## Reprise des parties et fins — novembre 2026
 
-Les sauvegardes conservent maintenant l'état gagné/perdu et le texte de fin. Le parcours automatisé de CHAMBRE 07 vérifie ses deux fins avec reprise après les souvenirs, le dialogue et la poursuite ; une ancienne sauvegarde 2D est aussi contrôlée. [Comportement, compatibilité et limites](docs/game-save-outcomes.md).
+Les sauvegardes conservent maintenant l'état gagné/perdu et le texte de fin. Une ancienne sauvegarde 2D est contrôlée. [Comportement, compatibilité et limites](docs/game-save-outcomes.md).
 
 ## Snapping avancé et Bone Sockets — novembre 2026
 
@@ -214,7 +210,7 @@ Dans **Window → Script Studio**, le bouton « Scripts Library » permet de cho
 
 **Moteur et éditeur de jeux 2D / 3D développé par Hardi Victor MBANVU — HardieBay.**
 
-[Ouvrir le moteur](https://warlike-engine.pages.dev/) · [Documentation française](https://warlike-engine.pages.dev/docs/) · [Débutant : mon premier jeu, de zéro à l’export](https://warlike-engine.pages.dev/docs/debuter-de-zero.html) · [Créer un jeu de A à Z](docs/blueprint-game-builder.md) · [Sources et licences](SOURCES.md)
+[Ouvrir le moteur](https://warlike-engine.pages.dev/) · [Documentation française](https://warlike-engine.pages.dev/docs/) · [Débutant : mon premier jeu, de zéro à l’export](https://warlike-engine.pages.dev/docs/debuter-de-zero.html) · · [Sources et licences](SOURCES.md)
 
 WarLike réunit un Hub de projets, une scène, une hiérarchie d’objets, un Inspecteur de composants, Blueprint Studio et un export de jeu Web. Le Hub et l’espace de travail reprennent l’organisation visuelle d’Unity, avec des thèmes personnalisables : graphite, clair, science-fiction, fantastique, nature et six autres palettes.
 
@@ -229,29 +225,13 @@ Le Hub propose aussi cartes de projets, tri, favoris et duplication des projets 
 5. Dans **Blueprint Studio**, créer des événements vides et composer les conditions et actions. **Mes comportements** importe et exporte les graphes de l’auteur ; **Projet & export** règle le projet et ses scènes.
 6. Tester avec **Play**, enregistrer le projet et **Exporter le jeu**. Les scènes existantes restent prises en charge.
 
-Les menus de scènes démo, kits et jeux préconstruits ont été retirés. [Construction manuelle et compatibilité des projets](docs/manual-authoring.md).
+Les menus de scènes démo, kits, jeux préconstruits, Blueprints préfaits et composants de gameplay de genre ont été retirés : comme dans Unity, chaque comportement s’écrit dans un script ou un graphe. Les composants retirés restent dans les anciens projets, inactifs, avec un avertissement dans l’Inspector. [Construction manuelle et compatibilité des projets](docs/manual-authoring.md).
 
 Les fenêtres flottantes se déplacent par leur en-tête et se redimensionnent par leurs huit bords et coins. Les dimensions sont mémorisées. Les panneaux conservent leur défilement, même à 140 % de zoom.
 
 Sur **mobile et tablette**, la barre inférieure donne accès à Scène, Hiérarchie, Inspecteur, Assets et Console, un panneau à la fois. **Menus** conserve les commandes du studio ; **Dossiers** affiche l’arborescence des ressources. En Play, les boutons tactiles permettent de se déplacer, courir, sauter, interagir et attaquer. En 3D, glisser sur la scène oriente la caméra ; en édition, activer **Caméra tactile**. Les graphes complexes restent plus confortables sur ordinateur.
 
 Le bouton **✎ Annoter** fige une capture de l’éditeur : entourer une zone, dessiner une flèche ou au crayon, puis choisir **Note**, écrire le texte et toucher l’image pour le placer. Couleur, épaisseur, annuler/rétablir et effacer sont disponibles. **Exporter PNG** télécharge l’image annotée, à joindre manuellement au chat ; **Copier l’image** fonctionne si le navigateur le permet. La capture reste sur l’appareil. **Nouvelle capture** remplace l’image ; **Importer une capture** sert de solution de repli si un contenu externe bloque la capture. Fermer conserve les annotations en mémoire jusqu’au rechargement. Pendant l’annotation, Play et les commandes du joueur sont suspendus.
-
-## Liens de vie : simulation et relations
-
-Les composants de simulation de vie se configurent explicitement sur les objets du projet. Les scènes historiques « Liens de vie » restent documentées à titre de référence ; aucun quartier n’est installé par le Hub. Un personnage personnalisable explore le quartier des Tilleuls : cinq besoins, repas, repos, douche, missions rémunérées et jardin. Quatre voisins adultes ont leurs goûts, leurs habitudes et leurs réponses ; les échanges font évoluer amitié, confiance et affection. Une déclaration peut être acceptée ou refusée.
-
-Clic au sol ou ZQSD / WASD pour marcher, carnet **Relations / Activités / Journal / Moi**, pause et vitesse réglable. La sauvegarde garde la progression ; les 132 tuiles Kenney Tiny Town sont livrées dans la bibliothèque 2D, avec crédits et licence CC0. [Guide, contrôles, sources et limites du prototype solo](docs/liens-de-vie.md).
-
-## Hero Forge : super-héros, action, RPG, simulation et RTS
-
-Ajouter explicitement les composants de pouvoirs, progression, statistiques et commandes aux objets choisis. Les missions et personnages restent à construire avec les composants, scripts ou Blueprints. Les scènes Hero Forge déjà enregistrées sont conservées ; aucun template n’est proposé dans le Hub ou Game.
-
-Les six pouvoirs sont réellement jouables : **1** trait d’énergie, **2** onde de choc, **3** ruée, **4** bouclier, **5** vol, **6** ralliement. Ils utilisent énergie et temps de recharge. Les quatre archétypes — Gardien, Vélociste, Arcaniste et Technologue — se règlent dans l’Inspecteur. **E** secourt un civil ou répare un équipement proche ; **U** dépense un point dans la spécialité RPG choisie.
-
-Les composants restent utilisables séparément dans les autres genres : progression avec niveaux et compétences, émetteurs FX prévisualisables, décors destructibles, réseau de générateurs et consommateurs, escouades avec déplacement, suivi, défense et attaque. Les effets incluent énergie, feu, électricité, fumée, soin et portail, avec trois budgets de qualité. Le HUD affiche les recharges, l’énergie, les matériaux et les commandes RTS ; il se replie sur un petit viewport.
-
-[Guide Hero Forge, contrôles et nœuds Blueprint](docs/hero-forge.md).
 
 ## Animator, FX Studio et coop privée
 
@@ -260,18 +240,6 @@ Le menu **Animation** ouvre un graphe Animator avec états déplaçables, transi
 La **coop locale accueille jusqu’à quatre joueurs**, en 2D ou 3D. Dans le dossier du moteur ou d’un jeu exporté, lancer **start-warlike-multi.cmd** sous Windows, ou `python3 python/warlike.py multiplayer` avec Python 3.10+. Ouvrir l’adresse affichée dans le terminal, puis **Game → Multijoueur local · Coop privée**. L’hôte saisit la clé du terminal ; les invités ouvrent l’adresse réseau de l’hôte et saisissent le code du salon. Le navigateur hôte calcule les déplacements, collisions, pouvoirs et progression ; le serveur Python relaie les commandes et états, sans service extérieur. Les sauvegardes et escouades restent gérées par l’hôte.
 
 Sur le site public, le panneau explique le lancement local. Pour jouer, tous utilisent l’adresse servie par votre Python. La coop est également accessible depuis le menu de démarrage des exports Web. [Guide Animator, FX Studio, LAN et limites](docs/creative-studios-and-lan.md).
-
-## Aventure : Le phare et la vallée
-
-Créer un projet **Aventure** en 2D ou 3D, ou charger **Game → Aventure · Le phare et la vallée** dans un projet existant. Deux chapitres et onze objectifs relient le phare de Mira à la vallée d’Orin : dialogues à choix, indices, stèles, clé et grille physique, pont à réparer et mélodie à résoudre. **E** interagit ; **J / I** ouvre un journal qui sépare objectifs en cours et terminés. Les voyages conservent les objets des scènes, les inventaires personnels et les compagnons LAN. **F5 / F9** conserve les deux zones et une conversation ouverte. Les scénarios et transitions sont éditables dans Blueprint ; les modèles Kenney et Quaternius utilisés sont inclus dans l’export. Les projets existants gardent leur contenu ; utiliser le menu Game installe la nouvelle campagne avec Annuler disponible. [Guide Aventure](docs/adventure.md).
-
-## Survival : construire un camp et passer la nuit
-
-Le template **Survival · Survie**, en 2D et 3D, propose satiété, hydratation, fatigue, froid, récolte de ressources limitées, recettes sur inventaire, feu alimenté en bois et abri pour se reposer. Les rôdeurs deviennent plus dangereux la nuit. **E** récolte ; le HUD permet de boire, manger, fabriquer, construire et entretenir le camp. Les vrais modèles Kenney et Quaternius sont intégrés ; sept sprites isométriques transparents sont rendus depuis les modèles Kenney pour la 2D.
-
-Le panneau **Outils** permet de fabriquer une **hache** ou une **pioche**, avec 20 récoltes utiles par outil neuf et +2 unités sur le bois ou la pierre correspondante. Une réparation coûte 1 bois et 1 pierre. Le HUD indique la ressource à portée, son stock et le rendement ; un obstacle bloque la récolte. Les arbres et rochers 2D possèdent des colliders au sol. Les outils et leur usure suivent les sauvegardes et chaque joueur LAN. Leurs vignettes sont celles des vrais modèles **Kenney Survival Kit**, avec auteur, pack, licence CC0 et liens affichés ; les deux modèles et leurs vignettes sont inclus dans les exports Survival.
-
-**Première aube** fournit une expédition complète : récolter, placer le camp avec aperçu et rotation, cuisiner, survivre à la nuit et revenir au camp. Les objectifs sont partagés et une défaite attend que toute l’équipe soit à terre ; deux fibres permettent de relever un allié. **F5 / F9** sauvegarde et recharge la partie. En coop LAN, chacun possède ses besoins et provisions ; stocks, constructions et horloge sont partagés. Les invités retrouvent leurs provisions sauvegardées chez l’hôte en gardant leur nom ; un nouveau joueur commence avec ses propres provisions de départ. Les composants et nœuds Blueprint sont réutilisables dans les autres genres. [Guide Survival, recettes, contrôles et limites](docs/survival.md).
 
 ## Souris et navigation de logiciel
 
@@ -402,38 +370,8 @@ Les références Unity, Game Creator, Emerald AI ou Opsive décrivent des inspir
 
 ### Blueprint et physique des personnages
 
-Fonctions partagées avec paramètres et retours typés, points d’arrêt, pause et pas à pas : voir le [guide Blueprint](docs/blueprint-game-builder.md#fonctions-réutilisables-et-données-typées). Capsules, boîtes orientées, sphères, pentes, marches et articulations utilisent Rapier dans le navigateur et pour les personnages LAN sur l’hôte : [guide physique 3D](docs/RAPIER-PLAYMODE.md).
+Fonctions partagées avec paramètres et retours typés, points d’arrêt, pause et pas à pas : voir le [guide de l’éditeur](docs/editor-guide.md). Capsules, boîtes orientées, sphères, pentes, marches et articulations utilisent Rapier dans le navigateur et pour les personnages LAN sur l’hôte : [guide physique 3D](docs/RAPIER-PLAYMODE.md).
 
-
-## WarLike Front · FPS Conquête
-
-Dans le Hub, créer un projet **3D → WarLike Front · FPS Conquête**, puis lancer **Play**. Cette première scène solo oppose deux équipes de six soldats (joueur inclus) autour des secteurs A/B/C. Capturer les secteurs réduit les renforts adverses ; les morts coûtent également un renfort. Réapparition, chargeur de 30 coups, rechargement et fin de match sont fonctionnels.
-
-ZQSD/WASD pour marcher, souris pour viser, clic gauche ou F pour tirer, R pour recharger, Maj pour courir. E permet de monter ou descendre d’un véhicule ; F tire au canon du blindé. Échap libère la souris. Le HUD affiche les renforts, les captures, les points de vie et les munitions.
-
-Soldats : Quaternius Ultimate Animated Character Pack ; chars : Animated Tanks ; fusil : Ultimate Guns ; couvertures : Toon Shooter Game Kit. Terrain, camion et entrepôts : Kenney. Ces modèles CC0 sont déjà inclus ; leurs crédits et liens de packs restent dans le Hub et l’Inspector. L’inspiration de conception est le mode [Conquête de Battlefield](https://www.ea.com/fr/games/battlefield/battlefield-6/news/modes), sans reprendre ses ressources propriétaires.
-
-Le prototype tourne dans le Play Web avec les systèmes JS/C++ existants. Les composants de conduite C# sont aussi présents pour le bridge local ; ils n’exécutent pas automatiquement le match Web. Il ne comprend pas encore de serveur multijoueur autoritaire, d’aviation, de destruction structurelle des bâtiments ou des quatre classes complètes.
-
-Validation : `node --test tests/battlefield.test.mjs`.
-
-## WarLike Company · RTS tactique
-
-**Hub → Nouveau projet → 3D → WarLike Company** crée une escarmouche solo inspirée de Company of Heroes. Les deux camps commencent avec deux escouades de fusiliers, une mitrailleuse, le génie et un blindé. Les modèles Quaternius et Kenney sont intégrés, avec leurs crédits dans le Hub.
-
-- Clic gauche : sélectionner une escouade ; Maj : ajouter à la sélection ; glisser : sélection multiple.
-- Clic droit : déplacer ou attaquer. Les cartes d'escouades et boutons de secteurs permettent aussi de commander les unités, notamment sur écran tactile.
-- R : retraite au QG ; H : tenir ; Renforcer : remplacer les soldats perdus pour 25 effectifs chacun, avec au moins un survivant près du QG.
-- Le génie répare les blindés alliés proches pour 10 munitions. Les couvertures protègent dans la direction du tireur ; les tirs de mitrailleuse réduisent la mobilité et l'efficacité par suppression.
-- A/B/C sont des points de victoire. Les secteurs M/F fournissent munitions et carburant s'ils sont reliés au QG par des territoires alliés. Déconnecter une ligne de ravitaillement interrompt ce revenu.
-- Effectifs et carburant paient les recrutements, préparés dans une file de trois places. Huit escouades vivantes maximum par camp. Un QG encombré attend une place libre avant de déployer.
-- Espace : pause tactique avec préparation des ordres ; Ctrl+1–9 : mémoriser des groupes, 1–9 : les sélectionner. Flèches/ZQSD : caméra ; molette : zoom ; molette maintenue : déplacer la vue.
-
-La carte tactique interactive reste utilisable si WebGL est indisponible, avec une indication explicite ; ce plan schématique ne remplace pas les vrais modèles du rendu 3D. La simulation et les commandes sont également présentes dans l'export Web.
-
-La conception s'appuie sur le [manuel officiel Company of Heroes 2](https://www.feralinteractive.com/en/manuals/companyofheroes2/latest/steam/) pour les principes de couvertures, retraite, production et territoires. Le code et l'équilibrage restent ceux de WarLike. Ce prototype ne reproduit pas encore les campagnes, le brouillard de guerre, les garnisons, la destruction avancée, les blindages directionnels ou le multijoueur complet de la référence.
-
-Validation : `node --test tests/company.test.mjs`.
 
 ## Animation et Animator
 

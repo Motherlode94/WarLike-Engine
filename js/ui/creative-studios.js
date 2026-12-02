@@ -1,6 +1,5 @@
 import {defaultTransformMask} from '../core/animation-mask.js';
 import {humanoidMasks} from '../core/humanoid-avatar.js';
-import {renderAnimationProfiles} from './animation-library.js';
 import {machineAncestors} from '../core/animator-advanced.js';
 import {renderAdvancedAnimator} from './animator-advanced.js';
 import {state,active,notify} from '../core/state.js';
@@ -8,8 +7,7 @@ import {record} from '../core/history.js';
 import {workspace} from '../core/workspaces.js';
 import {defaultAnimatorGraph,inspectAnimatorGraph,playAnimatorState,setAnimatorParameter,setAnimatorTrigger} from '../core/animator-graph.js';
 import {createCharacterAnimatorGraph} from '../core/animator-model-template.js';
-import {defaultFxEmitter,fxPresets,emitFx,fxRuntime} from '../core/fx-runtime.js';
-import {heroCenter} from '../core/hero-movement.js';
+import {defaultFxEmitter,fxPresets,emitFx,fxRuntime,fxCenter} from '../core/fx-runtime.js';
 import {getModelGeometry} from '../assets/real-models-3d.js';
 import {makeWindowResizable} from './resizable-window.js';
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n};
@@ -40,7 +38,6 @@ export function initCreativeStudios(){
  function loadClips(o){const id=o.model3dId||o.assetId;if(!id||clipCache.has(id))return;clipCache.set(id,[]);getModelGeometry(id).then(g=>{profileClipCache.set(id,g.rig?.animations||[]);clipCache.set(id,g.rig?.animations.map(c=>c.name)||[]);durationCache.set(id,new Map((g.rig?.animations||[]).map(c=>[c.name,c.duration])));boneCache.set(id,g.rig?.nodes.map(n=>n.name).filter(Boolean)||[]);if(!animator.hidden&&owner()===o)renderAnimator()}).catch(()=>{})}
  function renderAnimator(){
   const {body,o}=heading(animator);if(!o)return;loadClips(o);
-  if(profileClipCache.has(o.model3dId||o.assetId))renderAnimationProfiles(body,o,profileClipCache.get(o.model3dId||o.assetId),{selected:o.animatorGraph?.profileId||'adventure',onApplied:()=>{selectedState='motion';save('Appliquer un profil Animator');renderAnimator()}});
   if(!o.animatorGraph){
    body.append(el('p','creative-status','Associe un Animator à ce GameObject à partir de ses vrais clips GLB. Aucun état fictif ne sera créé.'));
    const available=[...new Set([...clipsFor(o),...(o.animationRig?.clips||[]).map(clip=>clip.name)])];
@@ -159,9 +156,8 @@ field(details,'Durée de l’état · s',selected.duration??1,v=>selected.durati
   field(settings,'Couleur de départ',cfg.color,v=>cfg.color=v,{type:'color'});field(settings,'Couleur de fin',cfg.endColor||cfg.color,v=>cfg.endColor=v,{type:'color'});
   for(const [key,label,min,max] of [['rate','Particules / seconde',0,120],['scale','Échelle',.1,12],['lifetime','Durée de vie · s',.06,8],['speed','Vitesse · px/s',0,2000],['gravity','Gravité',-1000,1000],['drag','Résistance à l’air',0,10],['direction','Direction · degrés',-360,360],['spread','Ouverture · degrés',0,360]])field(settings,label,cfg[key]??0,v=>cfg[key]=Math.max(min,Math.min(max,v)),{min,max});
   field(settings,'Forme d’émission',cfg.shape||'burst',v=>cfg.shape=v,{choices:[{value:'burst',label:'Éclatement radial'},{value:'cone',label:'Cône directionnel'}]});check(settings,'Traînées lumineuses',cfg.trail,v=>cfg.trail=v);check(settings,'Arrêter au contact des colliders',cfg.collision,v=>cfg.collision=v);
-  button(settings,'Tester une explosion',()=>emitFx(cfg.kind,heroCenter(o,workspace.mode),{...cfg,count:40,mode:workspace.mode,ownerId:o.id}),false);
+  button(settings,'Tester une explosion',()=>emitFx(cfg.kind,fxCenter(o,workspace.mode),{...cfg,count:40,mode:workspace.mode,ownerId:o.id}),false);
   curve(curves,cfg,'sizeCurve','Taille au cours de la vie',2);curve(curves,cfg,'alphaCurve','Opacité au cours de la vie',1);
-  const attach=el('div','creative-card');attach.append(el('h3','','Synchroniser avec le personnage'));const choice=el('select');choice.id='fxPowerBinding';for(const power of ['bolt','nova','dash','shield','flight','rally']){const option=el('option','',power);option.value=power;choice.append(option)}choice.disabled=state.playing;attach.append(choice);button(attach,'Ajouter cet FX au pouvoir',()=>{if(!o.superhero)return;o.superhero.fxOverrides??={};o.superhero.fxOverrides[choice.value]=structuredClone(cfg);save('FX du pouvoir '+choice.value);},state.playing||!o.superhero);button(attach,'Ajouter à l’état Animator sélectionné',()=>{const selected=o.animatorGraph?.states.find(s=>s.id===selectedState);if(!selected)return;selected.events??=[];if(selected.events.length>=32)return;selected.events.push({time:.25,type:'fx',value:cfg.kind,options:structuredClone(cfg)});save('Synchroniser FX et Animator')},state.playing||!o.animatorGraph?.states.some(s=>s.id===selectedState));attach.append(el('small','','Le FX est ajouté au pouvoir ou à l’événement de l’état. Sélectionne d’abord un état dans Animator.'));curves.append(attach);const status=el('p','creative-status');status.id='fxLiveStatus';body.append(status);
  }
  const open=(kind,id)=>{ownerId=id??active()?.id??null;panels[kind].hidden=false;if(kind==='animator')renderAnimator();else renderFx()};
  document.addEventListener('warlike:animator-open',e=>open('animator',e.detail?.id));document.addEventListener('warlike:fx-open',e=>open('fx',e.detail?.id));

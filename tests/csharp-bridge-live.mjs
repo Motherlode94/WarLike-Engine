@@ -6,9 +6,8 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {setTimeout as delay} from 'node:timers/promises';
 import {applyCsharpFrame} from '../js/core/csharp-frame.js';
-import {createCsharpSquadDemo} from '../js/core/csharp-tactical-scene.js';
 
-test('real .NET bridge: typed parameters, tactical orders, revisions, origin and body limits',
+test('real .NET bridge: typed parameters, revisions, origin and body limits',
  {skip:process.env.WARLIKE_DOTNET_BRIDGE!=='1',timeout:90000},async t=>{
  const base='http://127.0.0.1:8765',origin='https://warlike-engine.pages.dev';
  // Refuse to reuse an unrelated local bridge or test against an old process.
@@ -34,61 +33,44 @@ test('real .NET bridge: typed parameters, tactical orders, revisions, origin and
   const body=await response.json();assert.equal(response.status,expected,JSON.stringify(body));return body;
  };
  const health=await call('/health');assert.equal(health.protocol,3);
- for(const capability of ['tactical-squads','component-inspector','component-lifecycle','shared-play-frame'])assert.ok(health.capabilities.includes(capability),capability);
+ for(const capability of ['component-inspector','component-lifecycle','shared-play-frame'])assert.ok(health.capabilities.includes(capability),capability);
+ // Only the Rigidbody is a built-in native component; removed genre kinds stay in the data and are ignored.
  const scene={entities:[
-  {id:1,name:'Escouade',x:0,y:0,csharpComponents:[{kind:'TacticalSquad',memberIds:[2,3],speed:3,spacing:1.5}]},
-  {id:2,name:'A',x:0,y:0},{id:3,name:'B',x:0,y:0},
-  {id:4,name:'Vehicle',x:640,y:0,csharpComponents:[{kind:'VehicleController',maxSpeed:200}]}]};
+  {id:1,name:'Caisse',x:0,y:0,elevation3d:4,csharpComponents:[{kind:'Rigidbody',gravity:10}]},
+  {id:2,name:'Ancien véhicule',x:640,y:0,csharpComponents:[{kind:'VehicleController',maxSpeed:200}]}]};
  const sync=await call('/scene',scene),revision=sync.revision;
  let inspected=await call('/components/inspect',{id:1,revision});
- assert.equal(inspected.actor.components[0].type,'TacticalSquadComponent');
+ assert.equal(inspected.actor.components[0].type,'RigidbodyComponent');
  assert.equal(inspected.actor.components[0].sourceIndex,0);
- const updated=await call('/components/set',{id:1,revision,index:0,property:'Speed',value:4});
- assert.equal(updated.actor.components[0].properties.find(p=>p.name==='Speed').value,4);
- await call('/components/set',{id:1,revision,index:0,property:'Speed',value:-3},400);
- await call('/components/set',{id:1,revision,index:0,property:'MemberCount',value:99},400);
+ assert.deepEqual((await call('/components/inspect',{id:2,revision})).actor.components,[],'a removed component is not instantiated');
+ const updated=await call('/components/set',{id:1,revision,index:0,property:'Gravity',value:4});
+ assert.equal(updated.actor.components[0].properties.find(p=>p.name==='Gravity').value,4);
+ await call('/components/set',{id:1,revision,index:0,property:'Gravity',value:-3},400);
+ await call('/components/set',{id:1,revision,index:0,property:'Missing',value:99},400);
  await call('/components/set',{id:1,revision,index:0,property:'Enabled',value:'true'},400);
- await call('/squad/command',{id:1,revision,action:'members',memberIds:[2,2]},400);
- await call('/squad/command',{id:1,revision,action:'members',memberIds:[999]},400);
- await call('/squad/command',{id:1,revision,action:'move',x:192,y:0});
- let frame;for(let i=0;i<16;i++)frame=await call('/tick',{dt:.25});
- assert.ok(Math.abs(frame.actors.find(a=>a.id===1).x-192)<.01);
- assert.equal(applyCsharpFrame(scene.entities,frame.actors),4);
- assert.ok(Math.abs(Math.hypot(scene.entities[1].x-scene.entities[2].x,scene.entities[1].y-scene.entities[2].y)-96)<.01);
- await call('/squad/command',{id:1,revision,action:'hold'});
- const before=frame.actors.find(a=>a.id===2);frame=await call('/tick',{dt:.25});
- assert.deepEqual(frame.actors.find(a=>a.id===2),before);
- await call('/squad/command',{id:1,revision,action:'follow',targetId:4});
- await call('/vehicle/input',{id:4,throttle:1,steer:0,handbrake:false});
- for(let i=0;i<4;i++)frame=await call('/tick',{dt:.25});
- assert.ok(frame.actors.find(a=>a.id===4).y<0,'C# vehicle did not move.');
+ let frame;for(let i=0;i<4;i++)frame=await call('/tick',{dt:.25});
+ assert.ok(frame.actors.find(a=>a.id===1).elevation3d<4,'the Rigidbody falls');
+ assert.equal(applyCsharpFrame(scene.entities,frame.actors),2);
  inspected=await call('/components/inspect',{id:1,revision});assert.equal(inspected.actor.components[0].started,true);
  const next=await call('/scene',scene);assert.ok(next.revision>revision);
- await call('/components/set',{id:1,revision,index:0,property:'Speed',value:20},409);
+ await call('/components/set',{id:1,revision,index:0,property:'Gravity',value:20},409);
  await call('/components/inspect',{id:999,revision:next.revision},404);
  await call('/scene',{entities:[{id:1},{id:1}]},400);
  await call('/components/inspect',{id:1,revision:next.revision}); // Failed import kept the existing world.
  await call('/components/inspect',{id:1,revision:next.revision,padding:'x'.repeat(33000)},413);
  const denied=await fetch(base+'/health',{headers:{Origin:'https://unrelated.example'},signal:AbortSignal.timeout(1000)});
  assert.equal(denied.status,403);
- const demo=await call('/scene',{entities:createCsharpSquadDemo(20)});
- assert.equal(demo.count,6);
- const demoInspector=await call('/components/inspect',{id:20,revision:demo.revision});
- assert.equal(demoInspector.actor.components[0].properties.find(p=>p.name==='MemberCount').value,4);
- await call('/squad/command',{id:20,revision:demo.revision,action:'move',x:700,y:250});
- for(let i=0;i<4;i++)frame=await call('/tick',{dt:.25});
- assert.ok(frame.actors.find(a=>a.id===21).x>202,'The actual Studio example did not move.');
  // Protocol 3 shares the browser state before ticking native components. Validate
  // its real HTTP endpoint, including rejection without partial scene mutation.
  const shared=await call('/scene',{entities:[
-  {id:90,name:'Shared actor',x:64,y:128,elevation3d:2,csharpComponents:[{kind:'AutoRotate',speed:90}]},
+  {id:90,name:'Shared actor',x:64,y:128,elevation3d:2,csharpComponents:[{kind:'Rigidbody',gravity:0}]},
   {id:91,name:'Shared target',x:320,y:192,elevation3d:1}
  ]});
  const actors=[{id:90,x:128,y:192,elevation3d:3,rotation:30,hp:80,enabled:true},{id:91,x:320,y:256,elevation3d:1,rotation:0,hp:100,enabled:true}];
  const first=await call('/frame',{revision:shared.revision,frame:1,dt:.1,actors});
  assert.equal(first.revision,shared.revision);assert.equal(first.frame,1);
  const moved=first.actors.find(actor=>actor.id===90);
- assert.equal(moved.x,128);assert.equal(moved.y,192);assert.equal(moved.elevation3d,3);assert.equal(moved.hp,80);assert.ok(Math.abs(moved.rotation-39)<.001);
+ assert.equal(moved.x,128);assert.equal(moved.y,192);assert.equal(moved.elevation3d,3);assert.equal(moved.hp,80);assert.equal(moved.rotation,30);
  await call('/frame',{revision:shared.revision,frame:1,dt:.1,actors},409);
  await call('/frame',{revision:shared.revision-1,frame:2,dt:.1,actors},409);
  await call('/frame',{revision:shared.revision,frame:2,dt:.2,actors},400);

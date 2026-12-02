@@ -3,7 +3,7 @@ import {ENGINE_VERSION} from './engine-version.js';
 import {portableModelArchive} from './portable-models.js';
 import {stopAnimationEditorPreviews,hasAnimationEditorPreviews} from './animation-clips.js';
 import {gameProject,freshGameProject} from './game-project.js';
-import {normalizeGenre,genreTemplates,genreCompatible,compatibleGenres,genreForMode,genreLabel,genreStage,resolveGameGenre} from './game-genres.js';
+import {normalizeGenre,genreCompatible,genreForMode,resolveGameGenre} from './game-genres.js';
 import {inspectProject,downloadDiagnostic} from './project-diagnostics.js';
 import {get3dAsset} from '../assets/catalog-3d.js';
 import {prefab3d} from '../assets/catalog-3d.js';
@@ -129,10 +129,10 @@ export function importLegacyProject(){
 export function initHub(){
  if(globalThis.__WARLIKE_BUILD__)return;
  const modal=document.querySelector('#hubOverlay'),cards=document.querySelector('#hubProjects'),name=document.querySelector('#hubProjectName'),type=document.querySelector('#hubProjectType'),assetPackSelect=document.querySelector('#hubAssetPack'),genreSelect=document.querySelector('#hubProjectGenre'),message=document.querySelector('#hubMessage');
- const preview=document.createElement('article');preview.id='hubGenrePreview';preview.className='hub-genre-preview';preview.setAttribute('aria-live','polite');genreSelect.closest('label').after(preview);
- const describeGenre=()=>{const template=genreTemplates[genreSelect.value];preview.replaceChildren();if(!template)return;const heading=document.createElement('strong'),status=document.createElement('span'),description=document.createElement('p'),list=document.createElement('ul');heading.textContent=genreLabel(genreSelect.value,type.value);status.className='hub-genre-status';status.textContent='Compatible '+type.value.toUpperCase()+' · '+genreStage(genreSelect.value);description.textContent=template.description;for(const feature of template.features){const li=document.createElement('li');li.textContent=feature;list.append(li)}preview.append(heading,status,description,list)};
- const syncGenres=()=>{genreSelect.replaceChildren();const option=document.createElement('option');option.value='sandbox';option.textContent='Projet vierge';genreSelect.append(option);genreSelect.value='sandbox';describeGenre()};
- genreSelect.addEventListener('change',describeGenre);type.addEventListener('change',syncGenres);syncGenres();
+ // No game genre to choose: every new project is blank. The hidden field keeps the creation call unchanged.
+ genreSelect.closest('label').hidden=true;
+ const syncGenres=()=>{genreSelect.replaceChildren();const option=document.createElement('option');option.value='sandbox';option.textContent='Projet vierge';genreSelect.append(option);genreSelect.value='sandbox'};
+ type.addEventListener('change',syncGenres);syncGenres();
  const title=document.querySelector('#studioProjectName');
  const projectSearch=document.querySelector('#hubProjectSearch'),projectFilter=document.querySelector('#hubProjectFilter'),projectCount=document.querySelector('#hubProjectCount');
  const picker=document.querySelector('#hubAccentColor'),hex=document.querySelector('#hubAccentHex'),palette=document.querySelector('#hubThemePalette'),reset=document.querySelector('#hubThemeReset');
@@ -155,7 +155,7 @@ export function initHub(){
 
  let wasPlaying=false;
  // The label is clipped in the toolbar; the tooltip always shows it in full.
- const updateTitle=()=>{title.textContent=hub.projectName+(hub.projectId?' · '+workspace.mode.toUpperCase()+' · '+genreLabel(gameProject.genre,workspace.mode):'');title.title=title.textContent};
+ const updateTitle=()=>{title.textContent=hub.projectName+(hub.projectId?' · '+workspace.mode.toUpperCase():'');title.title=title.textContent};
  const hide=()=>{document.dispatchEvent(new CustomEvent('warlike:asset-pack-change',{detail:{projectId:hub.projectId,assetPack:hub.assetPack}}));modal.hidden=true;document.body.classList.remove('hub-open');document.dispatchEvent(new Event('warlike:project'));updateTitle()};
  const show=()=>{if(state.playing)return;saveProject();picker.value=hex.value=hub.accent;setHubAccent(hub.accent,{persist:false});modal.hidden=false;document.body.classList.add('hub-open');render();message.textContent='';document.dispatchEvent(new Event('warlike:hub-opened'))};
  const run=cb=>{try{cb();picker.value=hex.value=hub.accent;setHubAccent(hub.accent,{persist:false});hide()}catch(e){message.textContent=e.message}};
@@ -172,7 +172,7 @@ export function initHub(){
   for(const p of projects){
    const item=document.createElement('div');item.className='hub-project-card';item.dataset.projectId=p.id;
    const info=document.createElement('div');const heading=document.createElement('strong');heading.textContent=p.name;
-   const detail=document.createElement('small');detail.textContent=p.type.toUpperCase()+' · '+genreLabel(p.genre,p.type)+' · Assets : '+({starter:'WarLike',kenney:'Kenney CC0',community:'Community CC0',both:'Kenney + Community'}[sanitizeAssetPack(p.assetPack)])+' · '+new Date(p.updated).toLocaleString();item.style.borderLeft='4px solid '+(normalizeHubAccent(p.accent)||DEFAULT_ACCENT);
+   const detail=document.createElement('small');detail.textContent=p.type.toUpperCase()+' · Assets : '+({starter:'WarLike',kenney:'Kenney CC0',community:'Community CC0',both:'Kenney + Community'}[sanitizeAssetPack(p.assetPack)])+' · '+new Date(p.updated).toLocaleString();item.style.borderLeft='4px solid '+(normalizeHubAccent(p.accent)||DEFAULT_ACCENT);
    info.append(heading,detail);
    if(p.id===hub.projectId){const current=document.createElement('span');current.className='hub-current-pill';current.textContent='Actif';info.append(current)}
    const open=document.createElement('button');open.textContent='Ouvrir';open.onclick=()=>run(()=>openProject(p.id));

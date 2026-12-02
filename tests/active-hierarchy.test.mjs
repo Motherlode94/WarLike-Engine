@@ -63,5 +63,4 @@ test('Play, scripts and the Hierarchy are wired to the module',()=>{
  assert.match(read('js/core/logic-sequences.js'),/if\(ctx\?\.playing\)syncActiveHierarchy\(ctx\.entities\)/);
  const war=read('js/core/war-script-runtime.js');assert.match(war,/setActiveSelf\(entity,value\)/);assert.match(war,/gameObject\.activeInHierarchy/);
  assert.match(read('js/ui/hierarchy-view.js'),/inactiveByParent\.has\(object\.id\)/);
- assert.match(read('js/core/gameplay.js'),/const enemy=o=>o\.enabled!==false&&/);
 });

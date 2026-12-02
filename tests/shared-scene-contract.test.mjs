@@ -23,14 +23,19 @@ test('invalid or duplicated canonical actor IDs are rejected before conversion',
  assert.throws(()=>canonicalScene([actor(),actor()]),/dupliqué/);const scene=canonicalScene([actor(),actor({id:8})]);scene.objects[1].sourceEntityId=7;assert.throws(()=>runtimeEntities(scene),/dupliqué/);
  scene.objects[1].sourceEntityId=8;scene.objects[0].components[0].position=[Infinity,0,0];assert.throws(()=>runtimeEntities(scene),/position/);
 });
-test('Web export blocks native-only and free C# code in every scene, while Web components remain supported',()=>{
+test('Web export blocks native-only and free C# code in every scene; removed components only warn',()=>{
  const project={...freshGameProject(),startupSceneId:'main'};const e=actor({csharpComponents:[{kind:'Health',regen:2}]});assert.equal(prepareGameDefinition({entities:[e],project}).runtime.backend,'web');
- const native=actor({csharpComponents:[{kind:'LinearMotion',vx:2}]});assert.throws(()=>prepareGameDefinition({entities:[native],project}),/LinearMotion/);
+ assert.ok(inspectRuntimeCompatibility([e]).every(i=>i.severity==='warning'&&/supprimé/.test(i.message)),'a removed component is kept, inactive, with a warning');
+ const native=actor({csharpComponents:[{kind:'Rigidbody'}]});assert.throws(()=>prepareGameDefinition({entities:[native],project}),/Rigidbody/);
  project.scenes=[{id:'hidden',name:'Other scene',entities:[native]}];assert.throws(()=>prepareGameDefinition({entities:[e],project}),/Other scene/);
  assert.equal(inspectRuntimeCompatibility([native],{target:'native',backend:'native'}).length,0);
  assert.ok(inspectRuntimeCompatibility([actor({csharpScript:{name:'Custom',source:'class Custom {}'}})]).some(i=>/compilé/.test(i.message)));
 });
 
-test('portable genre and vehicle components share Blueprint globals without executing twice in .NET',()=>{
- const e=actor({csharpComponents:[{kind:'Roleplay',runtime:'web',money:50,reputation:2},{kind:'VehicleController',runtime:'web',maxSpeed:220},{kind:'AutoRotate',speed:50}]}),globals={};initializeWebComponents([e],globals);assert.equal(globals.money,50);assert.equal(e.maxSpeed,220);globals.money=75;captureWebComponents([e],globals);assert.equal(e.csharpComponents[0].money,75);assert.deepEqual(nativePlayEntities([e])[0].csharpComponents.map(c=>c.kind),['AutoRotate']);assert.equal(inspectRuntimeCompatibility([e],{target:'web'}).length,1);
+test('removed genre and vehicle components keep their data and never run, in Web or .NET',()=>{
+ const data=[{kind:'Roleplay',runtime:'web',money:50,reputation:2},{kind:'VehicleController',runtime:'web',maxSpeed:220},{kind:'AutoRotate',speed:50}];
+ const e=actor({csharpComponents:structuredClone(data)}),globals={};initializeWebComponents([e],globals);assert.deepEqual(globals,{});assert.equal(e.maxSpeed,undefined);
+ captureWebComponents([e],globals);assert.deepEqual(e.csharpComponents,data,'authored data untouched');
+ assert.deepEqual(nativePlayEntities([e])[0].csharpComponents,[]);
 });
+

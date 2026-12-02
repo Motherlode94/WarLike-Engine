@@ -1,6 +1,5 @@
 import {profileDraw} from './runtime-profiler.js';
 import {fxRuntime,fxColor} from './fx-runtime.js';
-import {heroCenter} from './hero-movement.js';
 // Two GPU batches at most: additive energy and alpha-blended smoke. No remote sprites.
 export function createFxRenderer3d(gl){
  const compile=(type,source)=>{const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s};
@@ -20,7 +19,6 @@ export function createFxRenderer3d(gl){
    for(const p of fxRuntime.particles){if(p.mode!=='3d'||(p.kind==='smoke')!==smoke)continue;const fade=p.renderAlpha??1-p.age/p.life,color=p.renderColor||p.color,size=(p.renderSize??p.size*(.65+fade*.4))*5;add(p.x,p.y,p.z,size,color,fade*.9);if(p.trail)for(let i=0;i<p.trail.length;i++){const at=p.trail[i];add(at.x,at.y,at.z,size*.35,color,fade*.4*(i+1)/p.trail.length)}}
    if(!smoke){
     for(const ring of fxRuntime.rings){if(ring.mode!=='3d')continue;const t=ring.age/ring.life,radius=ring.radius*t;for(let i=0;i<36;i++){const a=i/36*Math.PI*2;add(ring.x+Math.cos(a)*radius,ring.y+(ring.plane==='vertical'?0:Math.sin(a)*radius),ring.z+(ring.plane==='vertical'?Math.sin(a)*radius:0),9,ring.color,(1-t)*.8)}}
-    for(const o of entities){if(!(o.heroState?.shield>0)||o.visible===false)continue;const c=heroCenter(o,'3d'),radius=Math.max(Number(o.w)||32,Number(o.depth3d)||32,(Number(o.h)||64)*.7)*.75;for(let plane=0;plane<3;plane++)for(let i=0;i<32;i++){const a=i/32*Math.PI*2+fxRuntime.clock*.4,cs=Math.cos(a)*radius,sn=Math.sin(a)*radius;add(c.x+(plane===0?0:cs),c.y+(plane===1?0:plane===0?cs:sn),c.z+(plane===2?0:sn),7,o.superhero?.color||'#64e9ff',.65)}}
    }
    if(!cursor)continue;gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,storage.subarray(0,cursor),gl.DYNAMIC_DRAW);
    for(let i=0;i<attributes.length;i++){gl.enableVertexAttribArray(attributes[i]);gl.vertexAttribPointer(attributes[i],i===0?3:i===1?1:4,gl.FLOAT,false,32,i===0?0:i===1?12:16)}

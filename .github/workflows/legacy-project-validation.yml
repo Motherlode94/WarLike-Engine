@@ -17,10 +17,14 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Save reload old-style scene and compare Web export
         run: node scripts/test-legacy-scene-reopen-browser.mjs
+      - name: Removed components and Blueprint nodes are kept, inactive and reported
+        run: node scripts/test-removed-components-browser.mjs
       - name: Preserve before and after visual evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: legacy-scene-reopen
-          path: .validation-tools/legacy-reopen/
+          path: |
+            .validation-tools/legacy-reopen/
+            .validation-tools/removed-components/
           if-no-files-found: warn

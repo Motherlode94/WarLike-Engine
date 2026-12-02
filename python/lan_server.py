@@ -25,7 +25,7 @@ KEYS = set('wasdzqexuf123456 ') | {'shift', 'control', 'arrowup', 'arrowdown', '
 PUBLIC_FILES = frozenset((
     '/', '/index.html', '/game.json', '/runtime-files.json', '/favicon.png', '/warlike-update-status.css', '/LIRE-MOI.txt',
     '/play.html', '/play-bench.js', '/diagnostic.html', '/diagnostic.js', '/extensions.html', '/library-bundle.html',
-    '/library-import.html', '/liens-de-vie.html', '/tools/webgpu-preview.html',
+    '/library-import.html', '/tools/webgpu-preview.html',
     '/python/lan_server.py', '/python/warlike.py', '/start-warlike-multi.cmd'))
 PUBLIC_FOLDERS = ('/js/', '/css/', '/src/', '/assets/', '/vendor/', '/native/dist/', '/examples/', '/docs/',
                   '/design-system/', '/script-editor/', '/asset-store/')

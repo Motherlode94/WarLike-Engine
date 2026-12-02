@@ -51,13 +51,13 @@ test('invalid saved phase or ending text is rejected before the live scene chang
 
 test('pending signals retain the interacting actor and execute only once after reload',()=>{
  const f=fixture();f.entities.push({id:2,type:'player',name:'Guest',x:0,y:0,w:32,h:32,hp:100});
- f.entities[0].sequences=[{enabled:true,event:'signal',signal:'reward',once:true,instructions:[{type:'giveItem',targetRole:'player',key:'token',value:1}]}];
+ f.entities[0].sequences=[{enabled:true,event:'signal',signal:'reward',once:true,instructions:[{type:'rotateBy',targetRole:'player',value:15}]}];
  emitSequenceSignal('reward',2);
  saveGameSlot({...f.context(),signals:sequenceRuntime.signals,signalActors:sequenceRuntime.signalActors});
  const saved=readGameSlot(f.context());assert.deepEqual(saved.sequenceSignals,{version:1,queue:['reward'],actors:[['reward',2]]});
  resetSequences();queueLoadGame(f.context());f.tick();f.tick();f.tick();
- assert.equal(f.entities[0].inventory,undefined);
- assert.equal(f.entities[1].inventory.items[0].count,1);
+ assert.equal(f.entities[0].rotation||0,0);
+ assert.equal(f.entities[1].rotation,15);
  assert.equal(sequenceRuntime.errors.length,0);
 });
 

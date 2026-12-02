@@ -5,6 +5,7 @@ import {inspectGraph,compileGraph} from './blueprint-graph.js';
 const requiredKey=new Set(['setVariable','addVariable','setLocal','addLocal','startTimer','stopTimer']);
 import {getAsset} from '../assets/catalog.js';
 import {gameProject,validEntities,safeKey} from './game-project.js';
+import {hasTag} from './object-tags.js';
 export function inspectBlueprintGame(entities,{project=gameProject,requirePlayer=true}={}){
  const issues=[],add=(severity,message,entityId=null)=>issues.push({severity,message,entityId});
  if(!validEntities(entities))return [{severity:'error',message:'Scène invalide : vérifie les identifiants et les dimensions.'}];
@@ -12,7 +13,7 @@ export function inspectBlueprintGame(entities,{project=gameProject,requirePlayer
  const names=new Set();for(const v of project.variables||[]){if(!safeKey(v.name)||names.has(v.name))add('error','Nom de variable globale invalide ou dupliqué : '+String(v.name));names.add(v.name)}
  const ids=new Set(entities.map(o=>o.id)),knownScenes=new Set([project.activeSceneId,...project.scenes.map(s=>s.id)]);
  if(!knownScenes.has(project.startupSceneId))add('error','La scène de démarrage est absente.');
- if(requirePlayer&&!entities.some(o=>o.type==='player'||o.type==='character'||o.playable3d||o.type==='prefab'&&getAsset(o.assetId)?.category==='Characters'))add('error','Ajoute un personnage jouable.');
+ if(requirePlayer&&!entities.some(o=>hasTag(o,'Player')||o.type==='player'||o.type==='character'||o.playable3d||o.type==='prefab'&&getAsset(o.assetId)?.category==='Characters'))add('error','Ajoute un personnage jouable.');
  for(const o of entities)if(o.joint3d?.enabled!==false&&o.joint3d){if(!ids.has(Number(o.joint3d.targetId))||Number(o.joint3d.targetId)===o.id)add('error','Articulation : choisis un autre corps existant pour '+o.name,o.id);if(project.physics3d==='builtin')add('warning','Les articulations nécessitent Rapier.',o.id)}
  const emitted=new Set(),listened=new Map();
  // A removed node is kept in the graph and never runs: a warning, not an error, so Play and export go on.

@@ -11,7 +11,7 @@ import {resolveObjectReference} from './blueprint-ports.js';
 import {compileGraph} from './blueprint-graph.js';
 import {initializeBlueprintVariables} from './blueprint-variables.js';
 import {typedValue,resolveBlueprintValue,resolveBlueprintAction} from './blueprint-data.js';
-import {entitiesWithTag,countTag,MAX_TAG_TARGETS} from './object-tags.js';
+import {entitiesWithTag,countTag,MAX_TAG_TARGETS,hasTag} from './object-tags.js';
 import {blueprintDebugger,resetBlueprintDebugger,beforeBlueprintAction,afterBlueprintAction} from './blueprint-debugger.js';
 import {playAnimatorState,setAnimatorParameter} from './animator-graph.js';
 import {emitFx} from './fx-runtime.js';
@@ -76,7 +76,7 @@ function traceAction(job,action,status='ok',message=''){
 }
 // Vehicle commands act on the player, even when a Timeline signal (whose actor
 // is the Director) started the sequence.
-const isPlayerActor=o=>!!o&&(o.type==='player'||o.playable3d===true||!!o.controller3d||!!o.controller2d);
+const isPlayerActor=o=>!!o&&(hasTag(o,'Player')||o.type==='player'||o.playable3d===true||!!o.controller3d||!!o.controller2d);
 function drivingActor(ctx){return isPlayerActor(ctx.player)?ctx.player:(ctx.entities||[]).find(o=>isPlayerActor(o)&&o.enabled!==false)||null}
 export function resolveSequenceTarget(step,owner,ctx){
  if(step.targetRef){try{return resolveObjectReference(step.targetRef,ctx)}catch{return null}}
@@ -167,6 +167,8 @@ function execute(job,ctx,actionsLeft){
    job.steps.splice(job.index,0,...members.map(member=>{const copy=structuredClone(raw);delete copy.targetRole;delete copy.targetTag;delete copy.targetRef;copy.targetId=member.id;return copy}));
    continue;
   }
+  // A node removed from WarLike stays in the saved graph and is skipped (Play and export warn).
+  if(removedBlueprintNode(a.type,'action')){traceAction(job,a,'skipped',removedBlueprintMessage(a.type,'action'));continue}
   const targetObject=resolveSequenceTarget(a,entity,ctx);
   if(!targetObject){traceAction(job,a,'error','Objet cible introuvable');continue}
   traceAction(job,a);
@@ -245,8 +247,7 @@ function execute(job,ctx,actionsLeft){
  case 'pauseDirector':if(!pauseDirector(targetObject))throw Error('Playable Director requis sur la cible');break;
  case 'stopDirector':if(!stopDirector(targetObject))throw Error('Playable Director requis sur la cible');break;
   case 'wait':job.wait=Math.min(120,Math.max(0,number(val,.5)));afterBlueprintAction(job,entity);return count;
-  // A node removed from WarLike stays in the saved graph and is skipped (Play and export warn once).
-  default:if(removedBlueprintNode(a.type,'action'))traceAction(job,a,'skipped',removedBlueprintMessage(a.type,'action'));else traceAction(job,a,'error','Instruction inconnue : '+a.type);
+  default:traceAction(job,a,'error','Instruction inconnue : '+a.type);
   }}catch(error){traceAction(job,a,'error',String(error.message||error))}
   if(afterBlueprintAction(job,entity)||blueprintDebugger.paused)return count;
  }

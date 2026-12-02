@@ -86,8 +86,8 @@ try{
   state.nextId=8006;state.selected=[];notify();
  });
  const plainBefore=await data();await page.locator('#play').click();
- await waitForBrowserCondition(page,async()=>{const {state}=(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));return state.playing&&state.entities.find(o=>o.id===8005)?.elevation3d<1.5});
- await page.locator('#play').click();await waitForBrowserCondition(page,async()=>!((globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'))).state.playing);
+ await waitForBrowserCondition(page,async()=>{const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));return state.playing&&state.entities.find(o=>o.id===8005)?.elevation3d<1.5});
+ await page.locator('#play').click();await waitForBrowserCondition(page,async()=>!(await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'))).state.playing);
  assert.deepEqual(await data(),plainBefore,'Stop restores the authored scene');
  report.checks.push('3D Play without gameplay components: the Rigidbody falls, Stop restores the authored scene');
  assert.deepEqual(report.errors,[],'No browser JavaScript errors');report.status='PASS';console.log(JSON.stringify(report,null,2));

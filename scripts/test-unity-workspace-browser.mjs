@@ -183,7 +183,7 @@ try{
  assert.equal(await page.locator('#quickCreateObject').isVisible(),false,'Legacy GameObject control stays hidden beneath the replacement menu');
  assert.equal(await page.locator('#quickCreateCharacter').isVisible(),false,'Legacy Character control does not duplicate the replacement menu');
  assert.equal(await createEmpty.isVisible(),true,'GameObject command available from Hierarchy +');
- assert.equal(await gameObjectMenu.getByRole('menuitem',{name:'Personnage',exact:true}).isVisible(),true,'Character command available from Hierarchy +');
+ assert.equal(await gameObjectMenu.getByRole('menuitem',{name:'Personnage',exact:true}).count(),0,'No premade Character kit in Hierarchy +');
  await page.screenshot({path:path.join(out,'unity-2023-hierarchy-create.png')});
  await page.keyboard.press('Escape');
  await gameObjectMenu.waitFor({state:'hidden'});

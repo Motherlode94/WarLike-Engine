@@ -52,7 +52,10 @@ export function togglePlay(){
  // Make a snapshot before any runtime mutation. Startup failures must not
  // leave Play active or damage the editable scene.
  const compatibility=inspectRuntimeCompatibility(state.entities,{target:gameProject.runtimeBackend==='native'?'native':'web',backend:gameProject.runtimeBackend,project:gameProject});
- if(compatibility.length)throw Error(compatibility[0].message);
+ // Errors stop Play; warnings (a removed component kept in an old project) only inform.
+ const compatibilityErrors=compatibility.filter(issue=>issue.severity!=='warning');
+ if(compatibilityErrors.length)throw Error(compatibilityErrors[0].message);
+ for(const issue of compatibility.filter(issue=>issue.severity==='warning').slice(0,20))console.warn('[WarLike Play]',issue.message);
  const blueprintErrors=inspectBlueprintGame(state.entities,{requirePlayer:false}).filter(issue=>issue.severity==='error');
  if(blueprintErrors.length)throw Error(blueprintErrors[0].message);
  const backup=JSON.stringify(state.entities),nextId=state.nextId;

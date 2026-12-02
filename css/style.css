@@ -1457,3 +1457,4 @@ body:not(.hub-open) #studioPrimaryActions #play:hover{filter:brightness(1.16)}
 .editor-shortcuts-list section{break-inside:avoid;margin-bottom:10px}.editor-shortcuts-list h4{margin:8px 0 4px;color:#8fd6c9;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
 .editor-shortcut{display:flex;gap:10px;align-items:baseline;padding:2px 0}.editor-shortcut kbd{flex:none;min-width:170px;font:12px ui-monospace,monospace;color:#f3d88a}
 .editor-shortcut[hidden],.editor-shortcuts-list section[hidden]{display:none}
+html.wl-theme-switching *,html.wl-theme-switching *::before,html.wl-theme-switching *::after{transition:none!important}

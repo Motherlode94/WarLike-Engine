@@ -172,7 +172,8 @@ export function createGameUiOverlay(host,{onSignal=()=>{}}={}){
    element.style.clipPath=clip?`inset(${Math.max(0,clip.y-rect.y)}px ${Math.max(0,rect.x+rect.width-clip.x-clip.width)}px ${Math.max(0,rect.y+rect.height-clip.y-clip.height)}px ${Math.max(0,clip.x-rect.x)}px)`:'';
    if(clip&&(clip.width<=0||clip.height<=0))element.style.visibility='hidden';else element.style.visibility='';
   }
-  const next=items.map(x=>String(x.id)).join('|');
+  // The key holds each element's layer too: a Canvas switched between Overlay and World Space moves its elements.
+  const next=items.map(x=>x.id+(x.world!=null?'@'+x.world:'')).join('|');
   if(next!==lastOrder){for(const item of items)(item.world!=null&&worldLayers.get(item.world)||root).append(elements.get(item.id).element);lastOrder=next;}
   // Selectable.Select() from a script.
   if(playing){const want=takeUiFocus();if(want!=null){const entry=elements.get(want),target=entry&&(entry.element.matches('button')?entry.element:entry.element.querySelector('input,select'));if(target&&!target.disabled)target.focus({preventScroll:true})}}

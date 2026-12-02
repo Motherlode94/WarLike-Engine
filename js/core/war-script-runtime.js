@@ -473,7 +473,8 @@ export class WarScriptRuntime {
   for(const entry of this.instances.values()){
    if(entry.entity.id!==id||entry.failed||!entry.program||!Object.hasOwn(entry.program.methods,method))continue;
    const params=entry.program.methodSignatures[method].parameters,raw=call.argument;let args=/** @type {any[]} */([]);
-   if(params.length&&raw!==undefined&&raw!==null&&raw!==''){const t=params[0].type;args=[t==='int'?Math.trunc(Number(raw)):t==='float'?Number(raw):t==='bool'?raw===true||raw==='true':String(raw)]}
+   // An empty argument is a valid string (a button that clears a label); for numbers and bools it means 0 / false.
+   if(params.length&&raw!==undefined&&raw!==null){const t=params[0].type;if(raw!==''||t==='string')args=[t==='int'?Math.trunc(Number(raw)):t==='float'?Number(raw):t==='bool'?raw===true||raw==='true':String(raw)];else args=[t==='bool'?false:0]}
    if(params.length>args.length)continue;
    this.invoke(entry,method,false,args);
   }

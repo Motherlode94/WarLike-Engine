@@ -1,6 +1,7 @@
 import {snapshotPose2d,propagatePose2d} from './local-transform-editor.js';
 // @ts-check
 import {uiLayoutTree} from './ui-canvas-layout.js';
+import {applyToggleChange} from './ui-layout-components.js';
 // Unity's scripting API for WarScript MonoBehaviours: GameObject, Transform, components, value types
 // (Vector2, Vector3, Quaternion, Color), static classes (Mathf, Random, Time, Input, Physics,
 // Physics2D, Debug, GameObject, SceneManager, PlayerPrefs, Application, Screen) and enums (KeyCode,
@@ -423,7 +424,8 @@ export function createUnityApi(env){
   if(!keys[t])return false;const c=control(o,keys[t]);
   if(name==='interactable'){c.interactable=bool(value);return true}
   // Setting the value from a script fires onValueChanged when it changes, as in Unity.
-  if(t==='Toggle'&&name==='isOn'){const v=bool(value);if(c.isOn!==v){c.isOn=v;queueUi(o,'valueChanged',v)}return true}
+  // A Toggle Group keeps its rules (one on, Allow Switch Off) for scripts too; each changed toggle notifies.
+  if(t==='Toggle'&&name==='isOn'){const v=bool(value);for(const change of applyToggleChange(entities(),o,v))queueUi(change.entity,'valueChanged',change.value);return true}
   if(t==='Slider'||t==='Scrollbar'){
    if(t==='Slider'&&(name==='minValue'||name==='maxValue')){c[name]=num(value);return true}
    if(t==='Slider'&&name==='wholeNumbers'){c.wholeNumbers=bool(value);return true}

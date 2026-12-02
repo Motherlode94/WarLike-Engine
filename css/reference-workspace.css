@@ -30,7 +30,7 @@ body.reference-engine:not(.hub-open):not(.compact-workspace):not(.warlike-game-b
 body.reference-engine:not(.hub-open):not(.compact-workspace):not(.warlike-game-build) .reference-editor-tools .scene-tools{height:30px!important;min-height:30px!important;border:0!important;padding:0!important;background:transparent!important;overflow:visible}
 .reference-engine .reference-editor-tools #toolStatus{display:none}.reference-engine .reference-editor-tools .tools-left{gap:2px}.reference-engine .reference-editor-tools .scene-tools button[data-tool]{height:25px;min-height:25px!important;min-width:27px;padding:2px 5px!important}.reference-engine .reference-editor-tools .studio-quick-create>summary{font-size:10px;min-height:25px;padding:4px 7px}
 /* Desktop workspace geometry is owned by unity-workspace-regression-fix.css. */
-body.reference-engine:not(.hub-open):not(.compact-workspace):not(.warlike-game-build) .center-stack{--project-height:205px;grid-template-rows:29px minmax(0,1fr) 5px var(--project-height,205px)!important}
+body.reference-engine:not(.hub-open):not(.compact-workspace):not(.warlike-game-build):not(.scene-maximized):not(.project-floating) .center-stack{--project-height:205px;grid-template-rows:29px minmax(0,1fr) 5px var(--project-height,205px)!important}
 body.reference-engine.scene-maximized .center-stack{grid-template-rows:29px minmax(0,1fr) 0 0!important}
 body.reference-engine.project-floating .center-stack{grid-template-rows:29px minmax(0,1fr) 0 0!important}
 body.reference-engine.scene-maximized .workspace{grid-template-columns:0 0 minmax(0,1fr) 0 0!important}

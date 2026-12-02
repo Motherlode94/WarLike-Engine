@@ -18,6 +18,7 @@
 - `warlike.hub.projects.v1` : index de projets.
 - `warlike.hub.project.*` : projets et workspaces.
 - `warlike.save.v1:*` : sauvegardes de progression.
+- `warlike.prefs.v1:*` : variables persistantes, profils et champs `[Persist]` des scripts (WS.22), avec leur copie `#backup`.
 - Assets importés et fichiers de projet exportés : conservation complète des données et des références.
 
 Les préférences d’interface sont distinctes : `warlike.workspace.layout.v1`, `warlike.projectHeight`, `warlike.toolbar.expanded.v1`. Une migration de ces préférences ne touche **aucune** clé de projet ni de progression.
@@ -58,7 +59,7 @@ Les préférences d’interface sont distinctes : `warlike.workspace.layout.v1`,
 - Supprimer, fusionner ou simplifier du code de genre.
 - Tout travail sur les priorités structurelles : séparation Engine/Editor, gizmos et Transform, document de scène et Play/Stop, GLB/Animator/physique/WarNode, diagnostics, compatibilité des projets.
 - Typage (`// @ts-check`), découpage de gros fichiers, tests et performances du lecteur.
-- Les API fondamentales de scripting de la roadmap d'apprentissage (WS.01 à WS.12 : types, Input, Transform, mathématiques, Rigidbody, collisions, requêtes physiques, GameObject, composants, cycle de vie). Elles ne sont pas un genre : elles permettent à chacun d'écrire ses propres comportements sans composant prédéfini.
+- Les API fondamentales de scripting de la roadmap d'apprentissage (WS.01 à WS.12 : types, Input, Transform, mathématiques, Rigidbody, collisions, requêtes physiques, GameObject, composants, cycle de vie ; puis les lots suivants WS.13 et au-delà : sauvegarde, prefabs, événements, classes, collections…). Elles ne sont pas un genre : elles permettent à chacun d'écrire ses propres comportements sans composant prédéfini.
 
 ### Lever le gel
 

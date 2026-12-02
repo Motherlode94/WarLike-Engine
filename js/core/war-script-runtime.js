@@ -23,6 +23,7 @@ import {playParticleSystem,stopParticleSystem,emitParticles} from './particle-sy
 import {ScriptLifecycle} from './script-lifecycle.js';
 import {moveBody2d} from './physics-2d.js';
 import {moveBody3d} from './collision-3d.js';
+import {callSaveScript,readPersistedField,writePersistedFields} from './script-api-save.js';
 /**
  * @param {SceneObject} entity
  * @param {string} action
@@ -184,6 +185,7 @@ export function createScriptApi(entity,ctx,clock,component){
   * @param {any[]} args
   */
  const call=(name,args)=>{
+  if(name.startsWith('Save.')||name.startsWith('JSON.'))return callSaveScript(ctx,name,args);
   if(name==='Scene.Load'||name==='Scene.Restart'){
    if(name==='Scene.Load'&&(args.length!==1||typeof args[0]!=='string')||name==='Scene.Restart'&&args.length)throw Error('Arguments scène invalides.');
    const id=name==='Scene.Load'?args[0]:ctx.project?.activeSceneId;
@@ -315,7 +317,7 @@ export class WarScriptRuntime {
   this.context=ctx;const live=new Set();let total=0;
   for(const entity of ctx.entities)for(const component of entity.warScripts||[]){live.add(component);let entry=this.instances.get(component);if(component.enabled!==false&&++total>64)break;if(entry){Object.assign(entry.context,ctx);continue;}
    const clock={delta:0,elapsed:this.elapsed};const created=/** @type {ScriptEntry} */({entity,component,clock,context:{...ctx},failed:false,attached:()=>created.context.entities.includes(entity)&&!!entity.warScripts?.includes(component)});entry=created;component.runtime??={started:false,fields:{},error:''};component.runtime.error='';
-   try{const program=compileAttachedScript(component,ctx.project);if(!program.ok)throw Error('WarScript invalide : '+program.diagnostics.map((/** @type {any} */d)=>d.line+':'+d.column+' '+d.message).join(' ; '));if(program.gdBase&&program.gdBase!=='Node'&&(program.gdBase==='Node3D')!==(ctx.mode==='3d'))throw Error('Type '+program.gdBase+' incompatible avec la scène '+ctx.mode+'.');created.gd=!!program.gdBase;created.instance=createWarScriptInstance(program,createScriptApi(entity,created.context,clock,component),{values:component.values||{},saved:component.runtime.started||component.runtime.awakened?component.runtime.fields:null});created.lifecycle=new ScriptLifecycle(created,(/** @type {string} */hook,/** @type {boolean} */cleanup)=>this.invoke(created,hook,cleanup));this.instances.set(component,created);
+   try{const program=compileAttachedScript(component,ctx.project);if(!program.ok)throw Error('WarScript invalide : '+program.diagnostics.map((/** @type {any} */d)=>d.line+':'+d.column+' '+d.message).join(' ; '));if(program.gdBase&&program.gdBase!=='Node'&&(program.gdBase==='Node3D')!==(ctx.mode==='3d'))throw Error('Type '+program.gdBase+' incompatible avec la scène '+ctx.mode+'.');created.gd=!!program.gdBase;created.instance=createWarScriptInstance(program,createScriptApi(entity,created.context,clock,component),{values:component.values||{},saved:component.runtime.started||component.runtime.awakened?component.runtime.fields:null});this.restorePersisted(created,program);created.lifecycle=new ScriptLifecycle(created,(/** @type {string} */hook,/** @type {boolean} */cleanup)=>this.invoke(created,hook,cleanup));this.instances.set(component,created);
    }catch(error){this.instances.set(component,created);this.report(created,error)}
   }
   this.disposeDetached(ctx,entry=>!live.has(entry.component));
@@ -336,6 +338,30 @@ export class WarScriptRuntime {
   }
  }
  /**
+  * [Persist] fields (WS.22): a new script starts with the values saved by an earlier session.
+  * A script restored from a game save keeps the values of that save.
+  * @param {ScriptEntry} entry
+  * @param {any} program
+  */
+ restorePersisted(entry,program){
+  const persisted=(program.fields||[]).filter((/** @type {any} */f)=>f.persist);entry.persist=persisted.map((/** @type {any} */f)=>({name:f.name,type:f.type}));entry.persistShadow=new Map();if(!persisted.length)return;
+  const restoring=entry.component.runtime?.started||entry.component.runtime?.awakened;
+  for(const field of entry.persist){
+   if(!restoring){const value=readPersistedField(entry.context,entry.entity.id,field.name,field.type);if(value!==undefined)try{entry.instance.fields[field.name]=warScriptValue(field.type,value)}catch{}}
+   entry.persistShadow.set(field.name,JSON.stringify(entry.instance.fields[field.name]));
+  }
+ }
+ /**
+  * Saves the [Persist] fields that changed since the last frame, in one write.
+  * @param {ScriptContext|null} ctx
+  */
+ flushPersisted(ctx){
+  if(!ctx)return;const changes=[];
+  for(const entry of this.instances.values()){if(!entry.persist?.length||!entry.instance)continue;
+   for(const field of entry.persist){const json=JSON.stringify(entry.instance.fields[field.name]);if(json!==entry.persistShadow.get(field.name)){entry.persistShadow.set(field.name,json);changes.push({entityId:entry.entity.id,field:field.name,fieldType:field.type,value:entry.instance.fields[field.name]})}}}
+  try{writePersistedFields(ctx,changes)}catch(error){this.errors.push('[Persist] '+(error instanceof Error?error.message:String(error)))}
+ }
+ /**
   * @param {number} dt
   * @param {ScriptContext} ctx
   */
@@ -346,6 +372,7 @@ export class WarScriptRuntime {
   for(const entry of ready)if(entry.lifecycle)this.phase(entry);
   while(this.fixed>=.02-1e-8){this.fixed-=.02;for(const entry of enter)if(entry.lifecycle){entry.clock.delta=.02;this.phase(entry,'FixedUpdate')}}
   for(const entry of enter)if(entry.lifecycle){entry.clock.delta=delta;this.phase(entry,'Update')}
+  this.flushPersisted(ctx);
  }
  /**
   * @param {{kind:string,stage:string,ownerId:number,otherId:number,otherName:string}} event
@@ -362,6 +389,6 @@ export class WarScriptRuntime {
   }
  }
  late(){this.disposeDetached(this.context);for(const entry of this.instances.values())if(entry.lifecycle){if(!entry.attached()){this.disposeDetached(this.context);continue;}this.phase(entry,'LateUpdate')}this.disposeDetached(this.context)}
- stop(){for(const entry of orderGdEntries([...this.instances.values()],this.gdOrder.exit))entry.lifecycle?.dispose();this.instances.clear();this.elapsed=0;this.fixed=0;this.context=null;this.errors=[];this.gdOrder={enter:[],ready:[],exit:[]}}
+ stop(){this.flushPersisted(this.context);for(const entry of orderGdEntries([...this.instances.values()],this.gdOrder.exit))entry.lifecycle?.dispose();this.instances.clear();this.elapsed=0;this.fixed=0;this.context=null;this.errors=[];this.gdOrder={enter:[],ready:[],exit:[]}}
 }
 export const warScriptRuntime=new WarScriptRuntime();

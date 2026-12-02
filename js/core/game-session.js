@@ -89,7 +89,7 @@ export function validateGameSave(data,{checkpoint=false}={}){
 }
 export function saveGameSlot(ctx,slot='quick'){
  const storage=storageFor(ctx);if(!storage?.setItem)throw Error('Le stockage des sauvegardes est indisponible.');
- const json=JSON.stringify({...captureGameSave(ctx),checkpoint:clone(gameSession.checkpoint)});if(json.length>8*1024*1024)throw Error('Sauvegarde trop volumineuse.');
+ const json=JSON.stringify({...captureGameSave(ctx),checkpoint:clone(gameSession.checkpoint),savedAt:Date.now()});if(json.length>8*1024*1024)throw Error('Sauvegarde trop volumineuse.');
  try{storage.setItem(saveKey(slot),json)}catch{throw Error('Impossible de sauvegarder : le stockage est indisponible ou plein.')}
  if(!ended(gameSession.phase))gameSession.notice='Partie sauvegardée';gameSession.revision++;return true;
 }

@@ -89,6 +89,7 @@ export function renderGenericComponents(root,entity){
   const fields=commonInspectorFields([view]);
   for(const path of fields){
    if(definition.id==='inputActions'&&path[0]==='customActions')continue;
+   if(definition.id==='camera2d'&&path[0]==='backgroundImage')continue;
    const value=inspectValue(view,path),missing=path.length===1&&!Object.hasOwn(data,path[0]);
    if(!['boolean','string','number'].includes(typeof value))continue;
    const row=document.createElement('div');row.className='property-row';
@@ -129,6 +130,11 @@ export function renderGenericComponents(root,entity){
    row.append(name,input);body.append(row);
   }
   if(definition.id==='inputActions')customInputEditor(body,entity.inputActions);
+  if(definition.id==='camera2d'){
+   const upload=document.createElement('input'),label=text('label','Image de fond PNG'),clear=text('button','Retirer l’image');upload.type='file';upload.accept='image/png';upload.disabled=clear.disabled=state.playing;clear.type='button';
+   upload.onchange=async()=>{const file=upload.files?.[0];if(!file)return;if(file.type!=='image/png'||file.size>1024*1024)return alert('PNG de 1 Mio maximum.');const reader=new FileReader();reader.onload=()=>{if(state.playing||!state.entities.includes(entity)||!entity.camera2d)return;entity.camera2d.backgroundImage=String(reader.result);entity.camera2d.backgroundMode='image';record('Camera 2D : image de fond');notify()};reader.readAsDataURL(file)};
+   clear.onclick=()=>{if(state.playing)return;entity.camera2d.backgroundImage='';record('Camera 2D : retirer le fond');notify()};label.append(upload);body.append(label,clear);
+  }
   if(definition.id==='camera2d'&&entity.camera2d.sizeMode!=='orthographic'){
    // Explicit, reversible conversion: same framing as now, then fixed like Unity.
    const section=document.createElement('section');section.className='camera2d-size-migration';

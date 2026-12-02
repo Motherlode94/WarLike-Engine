@@ -15,7 +15,7 @@ export const defaultSceneCamera2d=()=>({
  enabled:true,priority:0,mode:'follow',targetId:0,
  sizeMode:'orthographic',orthographicSize:360,zoom:1,
  followSharpness:9,offsetX:0,offsetY:0,pixelPerfect:false,
- backgroundMode:'legacy',backgroundColor:'#87bce8',backgroundBottomColor:'#dcefff',
+ backgroundMode:'legacy',backgroundImage:'',backgroundColor:'#87bce8',backgroundBottomColor:'#dcefff',
  sortMode:'default'
 });
 // Sprite draw order chosen on the active Camera 2D, like Unity's Transparency Sort Mode.
@@ -135,11 +135,13 @@ export function applyCameraOutput2d(ctx,width,height,{canvas=ctx?.canvas,documen
 }
 
 // Camera clear is independent of the editor theme, and opt-in for older scenes.
-export function drawCameraBackground2d(ctx,camera,width,height){
+export function drawCameraBackground2d(ctx,camera,width,height,{resolveImage}={}){
  const settings=camera?.camera2d,mode=settings?.backgroundMode;
- if(!['solid','gradient'].includes(mode)||width<=0||height<=0)return false;
+ if(!['solid','gradient','image'].includes(mode)||width<=0||height<=0)return false;
  const color=(v,fallback)=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)?v:fallback;
  ctx.save();const top=color(settings.backgroundColor,'#87bce8');
  if(mode==='gradient'){const gradient=ctx.createLinearGradient(0,0,0,height);gradient.addColorStop(0,top);gradient.addColorStop(1,color(settings.backgroundBottomColor,'#dcefff'));ctx.fillStyle=gradient}else ctx.fillStyle=top;
- ctx.fillRect(0,0,width,height);ctx.restore();return true;
+ ctx.fillRect(0,0,width,height);
+ if(mode==='image'&&settings.backgroundImage){const img=resolveImage?.(settings.backgroundImage);if(img?.complete&&img.naturalWidth&&img.naturalHeight)ctx.drawImage(img,0,0,width,height)}
+ ctx.restore();return true;
 }

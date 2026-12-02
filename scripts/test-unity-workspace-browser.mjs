@@ -244,8 +244,13 @@ try{
  assert.equal(await page.locator('#consoleContent').isVisible(),false,'Console content closes');
  for(const [kind,id] of [['hierarchy','hierarchyPanel'],['inspector','inspectorPanel'],['project','projectPanel']]){
   const toggle=page.locator('[data-dock-toggle="'+kind+'"]');
+  const before=await page.locator('#viewport').boundingBox();
   await toggle.click();
   await page.waitForFunction(panelId=>document.getElementById(panelId)?.classList.contains('floating-panel'),id);
+  const expanded=await page.locator('#viewport').boundingBox();
+  assert(before&&expanded,'Scene viewport remains visible');
+  if(kind==='project')assert(expanded.height>before.height+50,'Floating Project must release its dock height');
+  else assert(expanded.width>before.width+100,kind+' must release its dock width');
   const rect=await page.locator('#'+id).boundingBox();
   assert(rect&&rect.width>=240&&rect.height>=180,kind+' floating window has a usable size');
   console.log('P0 floating window bounds',JSON.stringify({kind,rect,viewport:{width:1440,height:900}}));

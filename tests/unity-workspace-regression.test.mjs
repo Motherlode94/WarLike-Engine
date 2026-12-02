@@ -8,7 +8,9 @@ test('UI regression: Unity-like four dock layout keeps Hierarchy, Scene/Game, Pr
  for(const id of ['hierarchyPanel','sceneTab','gameTab','projectPanel','projectTab','consoleTab','inspectorPanel','properties'])
   assert(html.includes(`id="${id}"`),`missing ${id}`);
  assert.match(css,/\.workspace\s*\{/);
- assert.match(css,/grid-template-columns:clamp\(215px/);
+ assert.match(css,/grid-template-columns:var\(--dock-left-track,clamp\(215px/);
+ assert.match(css,/body\.hierarchy-floating\{--dock-left-track:0px;--dock-left-splitter:0px\}/);
+ assert.match(css,/body\.inspector-floating\{--dock-right-track:0px;--dock-right-splitter:0px\}/);
  assert.match(css,/\.center-stack/);
 });
 test('UI regression: project Hub appearance is collapsible, not mixed into the project launcher',()=>{

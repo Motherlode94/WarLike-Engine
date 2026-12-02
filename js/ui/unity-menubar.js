@@ -631,6 +631,17 @@ function installProjectContextMenu(){
  window.addEventListener('contextmenu',event=>{
   const panel=event.target.closest?.('#projectPanel');
   if(!panel||document.body.classList.contains('hub-open')||state.playing)return;
+  const assetButton=event.target.closest('.free-asset-card')?.querySelector('.free-asset-preview[data-project-asset-kind]');
+  if(assetButton&&assetButton.dataset.projectAssetKind!=='project-documents'){
+   event.preventDefault();event.stopImmediatePropagation();
+   assetButton.click();assetButton.focus({preventScroll:true});
+   const allowed=assetButton.dataset.projectAssetDeletable==='true';
+   openUnityContextMenu(event.clientX,event.clientY,[
+    action('Ouvrir',()=>assetButton.dispatchEvent(new MouseEvent('dblclick',{bubbles:true})),editing),
+    action(allowed?'Supprimer':'Supprimer · ressource protégée',()=>assetButton.dispatchEvent(new Event('warlike:delete-asset')),()=>allowed&&editing(),{key:'Suppr'}),
+    sep,sub('Créer',projectCreateItems())
+   ],'Project / Assets');return;
+  }
   const docCard=event.target.closest('.free-asset-preview[data-asset-id^="doc-"]');
   if(!docCard&&event.target.closest('input,textarea,select,.free-asset-card,[data-asset-id],a[href]'))return;
   const row=event.target.closest('.warlike-project-document');

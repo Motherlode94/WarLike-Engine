@@ -1,6 +1,6 @@
 import {bindPrefabDrag} from './prefab-drag-drop.js';
 import {bindBehaviorDrag} from './editor-behavior-drag-drop.js';
-import {listProjectDocuments,projectCreateTypes} from './project-create-browser.js';
+import {listProjectDocuments,projectCreateTypes,removeProjectDocument} from './project-create-browser.js';
 import {kaykitModels3d} from '../assets/kaykit-game-assets.js';
 import {lifeTownSprites} from '../assets/life-sprites-2d.js';
 import {uniqueAssets,filterAssetRecords,paginateAssets} from '../core/asset-browser.js';
@@ -151,8 +151,25 @@ export function initVisualAssetPacks(){
     if(pack.type==='ui'&&workspace.mode==='3d'){info.textContent=asset.name+' · Image UI. Les boutons ci-dessus appliquent l’habillage aux menus du jeu.';return}
     add(asset);
    };
+   const deleteAsset=()=>{
+    if(state.playing)return;
+    if(pack.id==='project-scripts'&&asset.scriptId){document.dispatchEvent(new CustomEvent('warlike:script-delete',{detail:{scriptId:asset.scriptId}}));return}
+    if(pack.id==='project-scripts'&&asset.ownerId){const owner=state.entities.find(o=>o.id===asset.ownerId);if(!owner?.csharpScript||owner.csharpScript.scriptId)return;if(confirm('Supprimer le script '+asset.name+' ?')){delete owner.csharpScript;record('Supprimer '+asset.name);notify()}return}
+    if(pack.id==='project-documents'){if(confirm('Supprimer '+asset.name+' ?'))removeProjectDocument(asset.docId);return}
+    if(pack.id==='project-scenes'){
+     if([gameProject.activeSceneId,gameProject.startupSceneId].includes(asset.sceneId)){alert('La scène active ou de démarrage ne peut pas être supprimée. Change de scène et de scène de démarrage d’abord.');return}
+     if(confirm('Supprimer définitivement la scène '+asset.name+' ?')){gameProject.scenes=gameProject.scenes.filter(s=>s.id!==asset.sceneId);record('Supprimer la scène '+asset.name);notify()}return
+    }
+    if(pack.id==='project-blueprints'){
+     const owner=state.entities.find(o=>o.id===asset.ownerId),sequence=asset.sequenceIndex===-1?owner?.sequence:owner?.sequences?.[asset.sequenceIndex];if(!sequence)return;
+     if(confirm('Supprimer le Blueprint '+asset.name+' de cet objet ?')){if(asset.sequenceIndex===-1)delete owner.sequence;else owner.sequences.splice(asset.sequenceIndex,1);record('Supprimer '+asset.name);notify()}return
+    }
+   };
+   const deletable=['project-scripts','project-documents','project-scenes','project-blueprints'].includes(pack.id);
+   preview.dataset.projectAssetKind=pack.id;preview.dataset.projectAssetDeletable=String(deletable);
+   preview.addEventListener('warlike:delete-asset',deleteAsset);
    preview.onclick=()=>{grid.querySelectorAll('.free-asset-preview').forEach(node=>node.setAttribute('aria-pressed',String(node===preview)));document.dispatchEvent(new CustomEvent('warlike:inspect-asset',{detail:{id:asset.id,asset,kind:pack.type,open:openAsset}}))};
-   preview.ondblclick=openAsset;preview.onkeydown=event=>{if(event.key==='Enter'){event.preventDefault();openAsset()}};
+   preview.ondblclick=openAsset;preview.onkeydown=event=>{if(event.key==='Enter'){event.preventDefault();openAsset()}else if(event.key==='Delete'||event.key==='Backspace'){event.preventDefault();event.stopPropagation();if(deletable)deleteAsset()}};
    card.append(preview);if(asset.author)preview.append(element('small','free-asset-meta',asset.author+' · CC0'));
    if(pack.type==='audio')button(card,'Ajouter une Audio Source',()=>{if(state.playing)return;const object={id:state.nextId++,name:asset.name,type:'object',x:160,y:140,w:28,h:28,color:'#78aebf',collision3d:false,visible:false,audioEnabled:true,audioClip:asset.id,audioGain:.6,audioRange:18,audioInterval:3,audioLoop:false,audioSpatial:true};state.entities.push(object);state.selected=[object.id];record('Ajouter Audio Source Kenney');notify()});
    fragment.append(card);

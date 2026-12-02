@@ -74,16 +74,16 @@ try{
    const opener=page.locator('#objectComponentBrowser>summary');await opener.scrollIntoViewIfNeeded();await opener.click();
    await page.keyboard.type('rigid');await page.waitForTimeout(250);
    const picker=await page.evaluate(()=>{
-    const popup=document.querySelector('body>.unity-component-popup'),heading=popup.querySelector('.component-browser-category'),list=popup.querySelector('.component-browser-results');
+    const popup=document.querySelector('body>.unity-component-popup'),heading=popup.querySelector('.component-browser-current'),list=popup.querySelector('.component-browser-results');
     const rgb=value=>(value.match(/[\d.]+/g)||[]).slice(0,3).map(Number),lum=c=>{const [r,g,b]=c.map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b};
     const a=lum(rgb(getComputedStyle(heading).color)),b=lum(rgb(getComputedStyle(popup).backgroundColor)),r=popup.getBoundingClientRect();
     return {contrast:(Math.max(a,b)+.05)/(Math.min(a,b)+.05),inside:r.top>=0&&r.left>=0&&r.bottom<=innerHeight&&r.right<=innerWidth,list:list.getBoundingClientRect().height,fits:list.scrollHeight<=list.clientHeight+1,
-     trail:getComputedStyle(popup.querySelector('.component-browser-breadcrumb')).display,first:popup.querySelector('.component-browser-option strong')?.textContent||'',hint:popup.querySelector('.component-browser-hint').textContent};
+     trail:popup.querySelector('.component-browser-current')?.textContent||'',first:popup.querySelector('.component-browser-option strong')?.textContent||'',hint:popup.querySelector('.component-browser-hint').textContent};
    });
    check(mode+' '+size+': search heading readable (WCAG AA)',picker.contrast>=4.5,'contrast '+picker.contrast.toFixed(2));
    check(mode+' '+size+': Add Component popup inside the window',picker.inside);
    check(mode+' '+size+': result list shows every match or at least 200 px',picker.fits||picker.list>=200,'list '+picker.list.toFixed(0)+' px');
-   check(mode+' '+size+': breadcrumb hidden while searching',picker.trail==='none');
+   check(mode+' '+size+': the band reads « Search » while searching (Unity)',picker.trail==='Search',picker.trail);
    check(mode+' '+size+': best name match listed first',picker.first.startsWith('Rigidbody'),picker.first);
    check(mode+' '+size+': search hint explains the keyboard',/^\d+ résultats? · Entrée/.test(picker.hint),picker.hint);
    if(width===1440){

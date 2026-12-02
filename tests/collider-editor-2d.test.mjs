@@ -1,0 +1,7 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {resizeColliderRect,setColliderRect,opaqueBounds,hitColliderHandle} from '../js/core/collider-editor-2d.js';
+import {colliderShape2d} from '../js/core/collider-shapes-2d.js';
+test('resize platform collider independently from sprite transform',()=>{const o={x:10,y:20,w:128,h:128,collider2d:{enabled:true,shape:'box',width:0,height:0}};const s=colliderShape2d(o);assert.equal(hitColliderHandle(s,{x:74,y:20},1),'n');setColliderRect(o,'collider2d',resizeColliderRect(s,'n',0,92));assert.deepEqual([o.x,o.y,o.w,o.h],[10,20,128,128]);assert.deepEqual([o.collider2d.width,o.collider2d.height,o.collider2d.offsetY],[128,36,92]);assert.equal(colliderShape2d(o).y,112)});
+test('native box collider edits size and offset',()=>{const o={x:0,y:0,w:128,h:128,boxCollider2d:{enabled:true,sizeX:128,sizeY:128}};setColliderRect(o,'boxCollider2d',{x:0,y:92,w:128,h:36});assert.equal(colliderShape2d(o).h,36);assert.equal(colliderShape2d(o).y,92)});
+test('alpha fitting excludes transparent padding',()=>{const data=new Uint8ClampedArray(4*4*4);for(let x=0;x<4;x++)data[(12+x)*4+3]=255;assert.deepEqual(opaqueBounds(data,4,4),{x:0,y:.75,w:1,h:.25})});

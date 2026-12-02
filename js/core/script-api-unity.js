@@ -1,3 +1,4 @@
+import {snapshotPose2d,propagatePose2d} from './local-transform-editor.js';
 // @ts-check
 // Unity's scripting API for WarScript MonoBehaviours: GameObject, Transform, components, value types
 // (Vector2, Vector3, Quaternion, Color), static classes (Mathf, Random, Time, Input, Physics,
@@ -243,7 +244,7 @@ export function createUnityApi(env){
   if(!three()){const dx=(p.x-before.x)*64,dy=(unity()?-(p.y-before.y):p.y-before.y)*64;for(const child of descendants(o)){child.x=n(child.x)+dx;child.y=n(child.y)+dy}}
  };
  const eulerOf=(/** @type {any} */o)=>three()?v3(n(o.rotationX3d),n(o.rotation),n(o.rotationZ3d)):v3(0,0,unity()?-n(o.rotation):n(o.rotation));
- const setEuler=(/** @type {any} */o,/** @type {Vec} */e)=>{if(three()){o.rotationX3d=e.x;o.rotation=e.y;o.rotationZ3d=n(e.z)}else o.rotation=unity()?-n(e.z):n(e.z)};
+ const setEuler=(/** @type {any} */o,/** @type {Vec} */e)=>{if(three()){o.rotationX3d=e.x;o.rotation=e.y;o.rotationZ3d=n(e.z)}else{const before=snapshotPose2d(o);o.rotation=unity()?-n(e.z):n(e.z);propagatePose2d(entities(),o,before)}};
  const rotationOf=(/** @type {any} */o)=>{const e=eulerOf(o);return euler(e.x,e.y,n(e.z))};
  const dirOf=(/** @type {any} */o,/** @type {Vec} */local)=>{if(three())return rotateVec(rotationOf(o),local);const a=n(eulerOf(o).z)*deg,c=Math.cos(a),s=Math.sin(a);return v3(local.x*c-local.y*s,local.x*s+local.y*c,0)};
  // ---- Velocities (m/s)
@@ -354,7 +355,7 @@ export function createUnityApi(env){
   }
   if(t==='Transform'){
    if(name==='position')return worldOf(o);if(name==='eulerAngles')return eulerOf(o);if(name==='rotation')return rotationOf(o);
-   if(name==='localPosition'){const p=o.parentId!=null?byId(o.parentId):null;return p?sub(worldOf(o),worldOf(p)):worldOf(o)}
+   if(name==='localPosition'){const p=o.parentId!=null?byId(o.parentId):null;return p?rotateVec({x:-rotationOf(p).x,y:-rotationOf(p).y,z:-rotationOf(p).z,w:rotationOf(p).w},sub(worldOf(o),worldOf(p))):worldOf(o)}
    if(name==='localEulerAngles'){const p=o.parentId!=null?byId(o.parentId):null;return p?sub(eulerOf(o),eulerOf(p)):eulerOf(o)}
    if(name==='localRotation')return rotationOf(o);
    if(name==='localScale'||name==='lossyScale')return v3(n(o.scaleX,1),n(o.scaleY,1),n(o.scaleZ,1));
@@ -397,7 +398,7 @@ export function createUnityApi(env){
   if(t==='GameObject'&&name==='layer'){o.layer=clamp(Math.trunc(num(value)),0,31);return}
   if(t==='Transform'){
    if(name==='position'){setWorld(o,vec(value));return}
-   if(name==='localPosition'){const p=o.parentId!=null?byId(o.parentId):null;setWorld(o,p?add(worldOf(p),vec(value)):vec(value));return}
+   if(name==='localPosition'){const p=o.parentId!=null?byId(o.parentId):null;setWorld(o,p?add(worldOf(p),rotateVec(rotationOf(p),vec(value))):vec(value));return}
    if(name==='eulerAngles'||name==='localEulerAngles'){const p=name==='localEulerAngles'&&o.parentId!=null?byId(o.parentId):null;setEuler(o,p?add(eulerOf(p),vec(value)):vec(value));return}
    if(name==='rotation'||name==='localRotation'){if(!isQuaternion(value))throw Error('Quaternion attendu.');setEuler(o,toEuler(value));return}
    if(name==='localScale'){const s=vec(value);o.scaleX=s.x;o.scaleY=s.y;o.scaleZ=n(s.z,1);return}

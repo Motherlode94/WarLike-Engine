@@ -1,3 +1,4 @@
+import {localInspectorPose,setLocalInspectorPose,snapshotPose2d,propagatePose2d} from '../core/local-transform-editor.js';
 import {bindObjectReferenceDrop,objectReferenceKeys} from './object-reference-drag-drop.js';
 import {insertInspectorAnimationKey} from '../core/animation-studio.js';
 import {animationFields} from '../core/animation-clips.js';
@@ -437,14 +438,15 @@ activeField.append(activeToggle,document.createTextNode('Actif'));labels.append(
 header.append(identity,labels,meta);root.append(header);renderInspectorPrefab(root,o);
 component(root,'Transform',body=>{
  const vector=(title,axes,io=null)=>{
+  const local=o.parentId!=null&&['Position','Rotation'].includes(title)?localInspectorPose(state.entities,o,workspace.mode):null;
   const row=document.createElement('div');row.className='inspector-vector-row';
   const label=document.createElement('strong');label.textContent=title;row.append(label);
   const group=document.createElement('div');group.className='inspector-vector-fields';
   for(const [axis,key] of axes){
    const item=document.createElement('label');item.className='inspector-axis';
    const tag=document.createElement('span');tag.textContent=axis;tag.dataset.axis=axis;
-   const input=document.createElement('input');input.type='text';input.inputMode='decimal';const divisor=workspace.mode==='3d'&&!['elevation3d','rotation','rotationX3d','rotationZ3d'].includes(key)?64:1;input.value=io?io.value(key):String(Number(((o[key]??(key==='depth3d'?o.w:0))/divisor).toFixed(3)));input.disabled=state.playing;input.setAttribute('aria-label',title+' '+axis);input.title=io?io.title(key):title==='Rotation'?'Degrés':workspace.mode==='3d'?'Mètres':'Unités de scène';
-   input.onchange=()=>{let value;try{value=io?io.parse(key,inspectorNumber(input.value)):inspectorNumber(input.value)*divisor;if(title==='Dimensions'&&value<=0)throw Error('La dimension doit être positive.');input.setCustomValidity('')}catch(error){input.setCustomValidity(error.message);input.reportValidity();return}if(o[key]===value)return;const previous=Array.isArray(o.worldMatrix3d)?[...o.worldMatrix3d]:null,reference=Array.isArray(o.matrixReference3d)?[...o.matrixReference3d]:null;o[key]=value;if(workspace.mode==='3d'){if(previous&&reference)updateAffineEditorPose3d(o,previous,reference);updateEditorEntityHierarchy3d(state.entities,{worldOverrideIds:new Set([o.id])});document.dispatchEvent(new CustomEvent('warlike:transform-committed',{detail:{ids:[o.id]}}))}record('Transform '+title+' '+axis);notify()};
+   const input=document.createElement('input');input.type='text';input.inputMode='decimal';const divisor=workspace.mode==='3d'&&!['elevation3d','rotation','rotationX3d','rotationZ3d'].includes(key)?64:1;input.value=io?io.value(key):String(Number((((local||o)[key]??(key==='depth3d'?o.w:0))/divisor).toFixed(3)));input.disabled=state.playing;input.setAttribute('aria-label',title+' '+axis);input.title=io?io.title(key):title==='Rotation'?'Degrés':workspace.mode==='3d'?'Mètres':'Unités de scène';
+   input.onchange=()=>{let value;try{value=io?io.parse(key,inspectorNumber(input.value)):inspectorNumber(input.value)*divisor;if(title==='Dimensions'&&value<=0)throw Error('La dimension doit être positive.');input.setCustomValidity('')}catch(error){input.setCustomValidity(error.message);input.reportValidity();return}if(local){const pose=localInspectorPose(state.entities,o,workspace.mode);if(pose){pose[key]=value;setLocalInspectorPose(state.entities,o,workspace.mode,pose);record('Transform local '+title+' '+axis);notify();return}}if(o[key]===value)return;const before2d=snapshotPose2d(o);const previous=Array.isArray(o.worldMatrix3d)?[...o.worldMatrix3d]:null,reference=Array.isArray(o.matrixReference3d)?[...o.matrixReference3d]:null;o[key]=value;if(workspace.mode==='3d'){if(previous&&reference)updateAffineEditorPose3d(o,previous,reference);updateEditorEntityHierarchy3d(state.entities,{worldOverrideIds:new Set([o.id])});document.dispatchEvent(new CustomEvent('warlike:transform-committed',{detail:{ids:[o.id]}}))}else propagatePose2d(state.entities,o,before2d);record('Transform '+title+' '+axis);notify()};
    input.oninput=()=>input.setCustomValidity('');item.append(tag,input);group.append(item);
   }
   row.append(group);body.append(row);

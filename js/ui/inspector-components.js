@@ -1,3 +1,4 @@
+import {resetLocalTransform} from '../core/local-transform-editor.js';
 import {detachScript} from '../../script-editor/core.js';
 import {reorderKeys} from '../core/inspector-order.js';
 import {bindInspectorFold} from './inspector-folds.js';
@@ -27,7 +28,7 @@ function binding(card,owner){
  }
  const definition=componentChoices(workspace.mode).find(d=>d.id===key||d.name===title);
  if(definition){card.dataset.componentKey=definition.id;const value=owner[definition.id]??definition.create();if(definition.id==='collider2d'&&!owner.collider2d)value.enabled=solidCollider2d(owner)||actor2d(owner)&&owner.collision3d!==false;return {id:definition.id,family:definition.id,keys:[definition.id],get:()=>value,snapshot:()=>({[definition.id]:structuredClone(value)}),attach:()=>{owner[definition.id]=value},reset:()=>{if(owner[definition.id]==null)addObjectComponent(owner,definition.id,workspace.mode);resetObjectComponent(owner,definition.id)},remove:owner[definition.id]!=null?()=>removeObjectComponent(owner,definition.id):null}}
- if(flatComponents[title])return {id:title,family:title+':'+workspace.mode,keys:flatComponents[title],reset:title==='Transform'?()=>Object.assign(owner,{x:0,y:0,elevation3d:0,rotation:0,rotationX3d:0,rotationZ3d:0}):null};
+ if(flatComponents[title])return {id:title,family:title+':'+workspace.mode,keys:flatComponents[title],reset:title==='Transform'?()=>resetLocalTransform(state.entities,owner,workspace.mode):null};
  return null;
 }
 export function decorateInspectorComponents(root,owner){

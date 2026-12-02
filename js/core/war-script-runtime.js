@@ -19,7 +19,7 @@ import {ScriptLifecycle} from './script-lifecycle.js';
 import {moveBody2d} from './physics-2d.js';
 import {moveBody3d} from './collision-3d.js';
 import {callSaveScript,readPersistedField,writePersistedFields} from './script-api-save.js';
-import {createUnityApi,unityText,isNative,isEnum,isVector} from './script-api-unity.js';
+import {createUnityApi,unityText,isNative,isEnum,isVector,enumFromNumber} from './script-api-unity.js';
 import {instantiateObject,destroyObject,prefabRuntime} from './script-api-prefab.js';
 import {moveCharacter,simpleMoveCharacter} from './character-controller-3d.js';
 import {PREFAB_SCRIPT_CALLS,callPrefabScript} from './script-api-prefab.js';
@@ -322,7 +322,7 @@ export class WarScriptRuntime {
     if(ctx?.mode!=='3d'){moveBody2d(o,v.x*64*(name==='SimpleMove'?dt:1),-(v.y)*64*(name==='SimpleMove'?dt:1),/** @type {any} */(ctx?.entities||[]));return name==='SimpleMove'?true:{$enum:'CollisionFlags',value:'None'}}
     if(name==='SimpleMove')return simpleMoveCharacter(o,v.x,Number(v.z)||0,ctx.entities,dt);
     const flags=Number(moveCharacter(o,v.x,v.y,Number(v.z)||0,ctx.entities,dt))||0;
-    return {$enum:'CollisionFlags',value:flags&4?'Below':flags&1?'Sides':flags&2?'Above':'None'}},
+    return enumFromNumber('CollisionFlags',flags&7)},
    instantiate(/** @type {any} */source,/** @type {number|undefined} */parentId){const ctx=runtime.context;if(!ctx)throw Error('Instantiate indisponible hors Play.');const id=instantiateObject(ctx,source.id,{parentId});const copy=ctx.entities.find(o=>o.id===id);if(!copy)throw Error('Instantiate a échoué.');return copy},
    destroy(/** @type {any} */o,/** @type {number} */delay){const ctx=runtime.context;if(delay>0){prefabRuntime.timers.push({id:o.id,remaining:Math.min(3600,delay)});return}destroyObject(/** @type {any} */(ctx?.entities||[]),o.id)},
    destroyScript(/** @type {any} */o,/** @type {string} */script){const e=entries().find(e=>e.entity===o&&e.program?.className===script);if(e&&Array.isArray(o.warScripts))o.warScripts=o.warScripts.filter((/** @type {any} */c)=>c!==e.component)},

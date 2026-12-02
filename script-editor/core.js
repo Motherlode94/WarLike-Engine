@@ -1,4 +1,4 @@
-import {warScriptTemplate} from './warscript.js';
+import {warScriptTemplate,warScriptTemplateFor} from './warscript.js';
 // Standalone data model. No engine, DOM, network or executable script evaluation.
 export const MAX_SOURCE=1024*1024;
 export const languages={gd:'gdscript',wls:'warscript',js:'javascript',mjs:'javascript',ts:'typescript',tsx:'typescript',jsx:'javascript',cs:'csharp',py:'python',cpp:'cpp',cc:'cpp',c:'c',h:'cpp',hpp:'cpp',json:'json',html:'html',css:'css',md:'markdown',txt:'plaintext'};
@@ -65,6 +65,8 @@ export const templates={warscript:warScriptTemplate,
 
 export function templateFor(name){
  const language=languageFor(name);let source=templates[language]||'';
+ // A .wls is a MonoBehaviour named after its file, as in Unity (Rotation.wls → class Rotation).
+ if(language==='warscript')return warScriptTemplateFor(String(name).split('/').pop());
  if(language==='csharp'){
   const parts=name.replace(/\.cs$/i,'').split('.');
   if(parts.some(part=>!/^[A-Za-z_][A-Za-z0-9_]*$/.test(part)))throw Error('Utilise un nom de classe C# valide, par exemple Player.cs.');

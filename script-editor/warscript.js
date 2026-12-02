@@ -5,7 +5,7 @@ import {PHYSICS3D_SCRIPT_CALLS,PHYSICS3D_SCRIPT_READS} from '../js/core/script-a
 import {MAX_CLASSES,MAX_CLASS_MEMBERS,MAX_NEW_PER_RUN,isScriptObject,classChain,isSubclassOf,findMember,dispatchMethod,canAccess,accessError,countReachable,restoreWarScriptFields,snapshotWarScriptFields} from '../js/core/script-api-oop.js';
 import {isCollectionType,arrayElement,listElement,dictionaryTypes,pairTypes,foreachElement,collectionMemberType,collectionMethod,isCollectionValue,isPairValue,collectionTypeOf,collectionVersion,createCollection,createArray,readIndex,writeIndex,readCollectionMember,foreachItems,callCollection} from '../js/core/script-api-collections.js';
 import {EVENT_SCRIPT_CALLS,callEventsScript,createEventBus,deliverScriptEvents,beginEventFrame} from '../js/core/script-api-events.js';
-import {UNITY_VALUE_TYPES,UNITY_OBJECT_TYPES,UNITY_ENUMS,UNITY_MEMBERS,UNITY_METHODS,UNITY_STATICS,UNITY_STATIC_WRITES,UNITY_SELF_CALLS,UNITY_SELF_READS,isUnityType,isNative,isEnum,isVector,isQuaternion,isColor,unityBinary,unityTruthy,unityValue,unityText,createUnityApi} from '../js/core/script-api-unity.js';
+import {UNITY_VALUE_TYPES,UNITY_OBJECT_TYPES,UNITY_ENUMS,UNITY_FLAG_ENUMS,enumNumber,enumFromNumber,UNITY_MEMBERS,UNITY_METHODS,UNITY_STATICS,UNITY_STATIC_WRITES,UNITY_SELF_CALLS,UNITY_SELF_READS,isUnityType,isNative,isEnum,isVector,isQuaternion,isColor,unityBinary,unityTruthy,unityValue,unityText,createUnityApi} from '../js/core/script-api-unity.js';
 const types=new Set(['float','int','bool','string','var','Vector3',...UNITY_VALUE_TYPES,...UNITY_OBJECT_TYPES,...Object.keys(UNITY_ENUMS)]);
 // C# numeric types WarScript keeps as its two number types.
 const typeAliases=Object.freeze({double:'float',decimal:'float',long:'int',short:'int',byte:'int',uint:'int',ulong:'int',ushort:'int',sbyte:'int',Single:'float',Int32:'int',Boolean:'bool',String:'string'});
@@ -43,7 +43,7 @@ export function tokenizeWarScript(source){
   else if((match=/^'(?:[^'\\\r\n]|\\['\\nrt])'/.exec(rest))){token.kind='literal';token.value=match[0].length===3?match[0][1]:JSON.parse('"'+match[0].slice(1,-1)+'"');advance(match[0])}
   else if((match=/^(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?[fFdDmM]?/.exec(rest))){token.kind='literal';token.value=Number(match[0].replace(/[fFdDmM]$/,''));token.float=/[.eEfFdDmM]/.test(match[0]);if(!Number.isFinite(token.value))throw failure(token,'Nombre non fini.');advance(match[0])}
   else if((match=/^[A-Za-z_][A-Za-z_0-9]*/.exec(rest))){token.kind='id';token.value=match[0];if(blocked.has(token.value))throw failure(token,'Identifiant réservé.');advance(match[0])}
-  else if((match=/^(?:==|!=|<=|>=|&&|\|\||\+=|-=|\*=|\/=|%=|\+\+|--|=>|\?\?|[\[\]{}();,:.=+*/%!<>?-])/.exec(rest))){token.kind='symbol';token.value=match[0];advance(match[0])}
+  else if((match=/^(?:==|!=|<=|>=|&&|\|\||\+=|-=|\*=|\/=|%=|&=|\|=|\^=|<<=|<<|\+\+|--|=>|\?\?|[\[\]{}();,:.=+*/%!<>?&|^~-])/.exec(rest))){token.kind='symbol';token.value=match[0];advance(match[0])}
   else throw failure(token,'Caractère ou chaîne non reconnu : '+rest[0]);
   tokens.push(token);if(tokens.length>12000)throw failure(token,'Trop de symboles dans ce script.');
  }
@@ -77,9 +77,26 @@ function stripUnityPreamble(tokens){
  }
  return out;
 }
+// A Unity file may declare helper classes before or after its MonoBehaviour: they move inside it, where
+// WarScript reads the classes of a script (Bullet, Pool<T>…).
+function hoistMonoBehaviour(tokens){
+ const tops=[];let depth=0;
+ for(let k=0;k<tokens.length;k++){const t=tokens[k];
+  if(depth===0&&t.value==='class'&&tokens[k+1]?.kind==='id'){let start=k;while(start>0&&['public','internal','sealed','abstract','static','partial'].includes(tokens[start-1].value))start--;
+   let open=k;while(tokens[open]&&tokens[open].value!=='{')open++;let level=0,close=-1;for(let m=open;m<tokens.length;m++){if(tokens[m].value==='{')level++;else if(tokens[m].value==='}'&&--level===0){close=m;break}}
+   if(close<0)return tokens;const header=tokens.slice(k,open);tops.push({start,open,close,mono:header.some((x,i)=>x.value===':'&&header[i+1]?.value==='MonoBehaviour')});k=close;continue}
+  if(t.value==='{')depth++;else if(t.value==='}')depth--}
+ const mono=tops.filter(c=>c.mono);if(mono.length!==1||tops.length<2)return tokens;
+ const main=mono[0],others=tops.filter(c=>c!==main);
+ // Only whole-file layouts: nothing but classes at the top level.
+ const covered=new Set();for(const c of tops)for(let m=c.start;m<=c.close;m++)covered.add(m);
+ if(tokens.some((t,i)=>t.kind!=='eof'&&!covered.has(i)))return tokens;
+ const moved=others.flatMap(c=>tokens.slice(c.start,c.close+1));
+ return [...tokens.slice(main.start,main.open+1),...moved,...tokens.slice(main.open+1,main.close+1),tokens.at(-1)];
+}
 export function compileWarScript(source){
  try{
-  let tokens=stripUnityPreamble(tokenizeWarScript(source));let cursor=0,depth=0;const fields=[],methods=Object.create(null),methodSignatures=Object.create(null),peek=()=>tokens[cursor],at=v=>peek().value===v,take=()=>tokens[cursor++];
+  let tokens=hoistMonoBehaviour(stripUnityPreamble(tokenizeWarScript(source)));let cursor=0,depth=0;const fields=[],methods=Object.create(null),methodSignatures=Object.create(null),peek=()=>tokens[cursor],at=v=>peek().value===v,take=()=>tokens[cursor++];
   // WS.25: the script may be wrapped in `class Nom : MonoBehaviour { }` (or a class spanning the whole file);
   // every other `class` declares a data class. Class names are known before parsing (forward references).
   const closing=open=>{let level=0;for(let k=open;k<tokens.length;k++){if(tokens[k].value==='{')level++;else if(tokens[k].value==='}'&&--level===0)return k}return -1};
@@ -88,18 +105,41 @@ export function compileWarScript(source){
   const classNames=new Set(),classes=Object.create(null),reservedNames=reservedClassNames();
   tokens.forEach((t,k)=>{if(t.value==='class'&&k!==wrapperAt&&tokens[k+1]?.kind==='id'){const n=tokens[k+1];if(reservedNames.has(n.value))throw failure(n,'Nom de classe réservé : '+n.value);if(classNames.has(n.value))throw failure(n,'Classe déjà définie : '+n.value);classNames.add(n.value)}});
   if(classNames.size>MAX_CLASSES)throw failure(tokens[0],MAX_CLASSES+' classes maximum par script.');
+  // Generics written in the script: class Pool<T>, T Max<T>(T a, T b). Type parameters are erased (like Java):
+  // inside the generic code a T value is checked when it runs; Pool<Enemy> is the class Pool.
+  const genericParams=new Set(),genericClasses=new Set();
+  const notParamBefore=new Set(['return','new','yield','else','case','throw','in','is','as','out','ref','await','typeof','sizeof']);
+  const typeParamList=k=>{if(tokens[k]?.value!=='<')return null;const names=[];let j=k+1;for(;;){const t=tokens[j];if(t?.kind!=='id')return null;names.push(t);j++;if(tokens[j]?.value===','){j++;continue}if(tokens[j]?.value==='>')return {names,end:j+1};return null}};
+  tokens.forEach((t,k)=>{
+   if(t.kind!=='id'||tokens[k+1]?.value!=='<')return;
+   const list=typeParamList(k+1);if(!list)return;
+   const isClassHeader=tokens[k-1]?.value==='class';
+   const before=tokens[k-1],declares=isClassHeader||tokens[list.end]?.value==='('&&before&&(before.kind==='id'&&!notParamBefore.has(before.value)||before.value==='>'||before.value===']');
+   if(!declares)return;
+   const fresh=list.names.filter(n=>!types.has(n.value)&&!classNames.has(n.value)&&!Object.hasOwn(typeAliases,n.value)&&!unityNamespaces.has(n.value));
+   if(fresh.length!==list.names.length)return;
+   for(const n of list.names)genericParams.add(n.value);
+   if(isClassHeader)genericClasses.add(t.value);
+  });
+  const mentionsGeneric=t=>typeof t==='string'&&genericParams.size>0&&t.split(/[^A-Za-z0-9_]+/).some(w=>genericParams.has(w));
+  const skipAngles=()=>{if(!at('<'))return '';let level=0,text='';do{const t=take();if(t.kind==='eof')throw failure(t,'> manquant.');if(t.value==='<')level++;else if(t.value==='>')level--;text+=t.value+(t.value===','?' ':'')}while(level>0);return text};
+  const skipWhere=()=>{let text='';while(at('where')){text+=(text?' ':'')+take().value;while(!at('{')&&!at('=>')&&!at('where')&&!at(';')&&peek().kind!=='eof'){const t=take();text+=(t.value===','||t.value===':'?'':' ')+t.value+(t.value===','||t.value===':'?' ':'')}}return text.replace(/ +/g,' ').trim()};
+  const methodTypeParams=()=>{if(!at('<'))return [];const list=typeParamList(cursor);if(!list)throw failure(peek(),'Paramètres de type attendus : <T> ou <T, U>.');cursor=list.end;return list.names.map(n=>n.value)};
+  const eraseGenerics=text=>{for(const name of genericClasses){let i=0;for(;;){i=text.indexOf(name+'<',i);if(i<0)break;if(i>0&&/[A-Za-z0-9_]/.test(text[i-1])){i++;continue}let j=i+name.length,level=0;do{if(text[j]==='<')level++;else if(text[j]==='>')level--;j++}while(level>0&&j<text.length);text=text.slice(0,i+name.length)+text.slice(j)}}return text};
   // Another script's class (GetComponent<PlayerHealth>(), public PlayerHealth target;): any capitalised name
   // that is not a WarScript type, a class of this script, a Unity static class or an API namespace.
   const legacyNamespaces=new Set([...warScriptCalls.map(n=>n.split('.')[0]),...[...readable].map(n=>n.split('.')[0])]);
   const externalTypes=new Set();
-  const isExternal=v=>typeof v==='string'&&/^[A-Z][A-Za-z0-9_]*$/.test(v)&&!types.has(v)&&!classNames.has(v)&&!unityNamespaces.has(v)&&!legacyNamespaces.has(v)&&!Object.hasOwn(typeAliases,v)&&v!=='MonoBehaviour'&&v!==className;
-  const isType=v=>types.has(v)||classNames.has(v)||Object.hasOwn(typeAliases,v)||isExternal(v);
+  const isExternal=v=>typeof v==='string'&&/^[A-Z][A-Za-z0-9_]*$/.test(v)&&!genericParams.has(v)&&!types.has(v)&&!classNames.has(v)&&!unityNamespaces.has(v)&&!legacyNamespaces.has(v)&&!Object.hasOwn(typeAliases,v)&&v!=='MonoBehaviour'&&v!==className;
+  const isType=v=>types.has(v)||classNames.has(v)||genericParams.has(v)||Object.hasOwn(typeAliases,v)||isExternal(v);
   // WS.26: int[], List<T>, Dictionary<K,V> (types are kept as text, e.g. "List<Arme>").
   const typeAt=k=>{const t=tokens[k];if(!t||t.kind!=='id')return -1;let j=k+1;
    if(t.value==='List'||t.value==='Dictionary'){if(tokens[j]?.value!=='<')return -1;j++;for(let a=0;a<(t.value==='List'?1:2);a++){if(a){if(tokens[j]?.value!==',')return -1;j++}const e=typeAt(j);if(e<0)return -1;j=e}if(tokens[j]?.value!=='>')return -1;j++}
+   else if(genericClasses.has(t.value)&&tokens[j]?.value==='<'){j++;for(;;){const e=typeAt(j);if(e<0)return -1;j=e;if(tokens[j]?.value===','){j++;continue}if(tokens[j]?.value!=='>')return -1;j++;break}}
    else if(!isType(t.value))return -1;
    if(tokens[j]?.value==='['&&tokens[j+1]?.value===']')j+=2;return j};
-  const parseType=()=>{const end=typeAt(cursor);if(end<0)throw failure(peek(),'Type attendu : int, float, bool, string, Vector3, un type Unity (GameObject, Rigidbody…), une classe, un tableau, List<…> ou Dictionary<…>.');let text='';while(cursor<end){const t=take();if(t.kind==='id'&&isExternal(t.value))externalTypes.add(t.value);text+=t.kind==='id'&&Object.hasOwn(typeAliases,t.value)?typeAliases[t.value]:t.value}return text};
+  const parseType=()=>{const end=typeAt(cursor);if(end<0)throw failure(peek(),'Type attendu : int, float, bool, string, Vector3, un type Unity (GameObject, Rigidbody…), une classe, un tableau, List<…> ou Dictionary<…>.');let text='';while(cursor<end){const t=take();if(t.kind==='id'&&isExternal(t.value))externalTypes.add(t.value);text+=t.kind==='id'&&Object.hasOwn(typeAliases,t.value)?typeAliases[t.value]:t.value}lastRawType=text;return eraseGenerics(text)};
+  let lastRawType='';const raw=type=>lastRawType!==type?{rawType:lastRawType}:{};
   const declarationAhead=()=>{const e=typeAt(cursor);return e>0&&tokens[e]?.kind==='id'&&!['is','as','in'].includes(tokens[e].value)};
   const expect=v=>{const token=take();if(token.value!==v)throw failure(token,'« '+v+' » attendu.');return token};
   const id=()=>{const token=take();if(token.kind!=='id'||blocked.has(token.value))throw failure(token,'Identifiant attendu.');return token};
@@ -108,37 +148,41 @@ export function compileWarScript(source){
    // out RaycastHit hit · out var hit · out hit (C# out parameters of Unity methods).
    if(at('out')||at('ref')){const t=take();if(t.value==='ref')throw failure(t,'ref n’est pas pris en charge : utilise un champ.');
     if(at('var')){take();const n=id();return {kind:'out',declare:true,type:'var',name:n.value,token:n}}
-    if(declarationAhead()){const type=parseType(),n=id();return {kind:'out',declare:true,type,name:n.value,token:n}}
+    if(declarationAhead()){const type=parseType(),r=raw(type),n=id();return {kind:'out',declare:true,type,name:n.value,token:n,...r}}
     const target=path();return {kind:'out',declare:false,name:target.name,token:target}}
    return expression()};
   const argList=()=>{expect('(');const args=[];if(!at(')'))do{if(args.length>=8)throw failure(peek(),'8 arguments maximum.');args.push(argument());if(!at(','))break;take()}while(true);expect(')');return args};
   // GetComponent<Rigidbody>(): a generic argument right before the parentheses.
-  const genericAhead=()=>{if(!at('<'))return false;const end=typeAt(cursor+1);return end>0&&tokens[end]?.value==='>'&&tokens[end+1]?.value==='('};
-  const parseGeneric=()=>{expect('<');const type=parseType();expect('>');return type};
-  const paramList=()=>{const parameters=[];expect('(');if(!at(')'))do{const typeToken=peek();if(typeAt(cursor)<0||at('var'))throw failure(typeToken,'Type de paramètre explicite attendu.');const type=parseType(),param=id();if(parameters.some(p=>p.name===param.value)||parameters.length>=8)throw failure(param,'Paramètre dupliqué ou limite de 8 paramètres.');parameters.push({name:param.value,type,token:param});if(!at(','))break;take()}while(true);expect(')');return parameters};
+  const genericAhead=()=>{if(!at('<'))return false;let j=cursor+1;for(;;){const end=typeAt(j);if(end<0)return false;j=end;if(tokens[j]?.value===','){j++;continue}return tokens[j]?.value==='>'&&tokens[j+1]?.value==='('}};
+  const parseGeneric=()=>{expect('<');const type=parseType();while(at(',')){take();parseType()}expect('>');return type};
+  const paramList=()=>{const parameters=[];expect('(');if(!at(')'))do{const typeToken=peek();if(typeAt(cursor)<0||at('var'))throw failure(typeToken,'Type de paramètre explicite attendu.');const type=parseType(),r=raw(type),param=id();if(parameters.some(p=>p.name===param.value)||parameters.length>=8)throw failure(param,'Paramètre dupliqué ou limite de 8 paramètres.');parameters.push({name:param.value,type,token:param,...r});if(!at(','))break;take()}while(true);expect(')');return parameters};
   const end=()=>{if(at(';'))take();else if(!at('}')&&peek().kind!=='eof'&&peek().line===tokens[cursor-1]?.line)throw failure(peek(),'Point-virgule ou nouvelle ligne attendu.');};
-  const precedence={'??':.5,'||':1,'&&':2,'==':3,'!=':3,'<':4,'>':4,'<=':4,'>=':4,'is':4,'as':4,'+':5,'-':5,'*':6,'/':6,'%':6};
+  // C# precedence: ?? < || < && < | < ^ < & < == != < relational < << >> < + - < * / %.
+  const precedence={'??':1,'||':2,'&&':3,'|':4,'^':5,'&':6,'==':7,'!=':7,'<':8,'>':8,'<=':8,'>=':8,'is':8,'as':8,'<<':9,'>>':9,'+':10,'-':10,'*':11,'/':11,'%':11};
+  // x >> 2 : two '>' tokens side by side (kept apart in the tokenizer for List<List<int>>).
+  const shiftAhead=()=>at('>')&&tokens[cursor+1]?.value==='>'&&tokens[cursor+1].line===peek().line&&tokens[cursor+1].column===peek().column+1;
   function expression(min=0){
    if(++depth>40)throw failure(peek(),'Expressions trop imbriquées.');let node,token=peek();
-   if(['!','-','+'].includes(token.value)){take();node={kind:'unary',op:token.value,value:expression(7),token}}
+   if(['!','-','+','~'].includes(token.value)){take();node={kind:'unary',op:token.value,value:expression(12),token}}
    else if(at('(')&&tokens[cursor+1]?.value===')'&&tokens[cursor+2]?.value==='=>'){
     // () => condition : for new WaitUntil(…) / new WaitWhile(…).
     take();take();take();node={kind:'lambda',body:expression(),token}}
    else if(at('(')&&castable(tokens[cursor+1])&&tokens[cursor+2]?.value===')'&&operandStart(tokens[cursor+3])){
     // (int)x · (float)x · (GameObject)Instantiate(…)
-    take();const t=take();take();node={kind:'cast',type:Object.hasOwn(typeAliases,t.value)?typeAliases[t.value]:t.value,value:expression(7),token:t}}
+    take();const t=take();take();node={kind:'cast',type:Object.hasOwn(typeAliases,t.value)?typeAliases[t.value]:t.value,value:expression(12),token:t}}
    else if(at('(')){take();node=expression();expect(')')}
    else if(token.kind==='interp'){take();node={kind:'interp',parts:token.parts.map(part=>typeof part==='string'?part:subExpression(part.source,token)),token}}
    else if(token.kind==='literal'){take();node={kind:'literal',value:token.value,token}}
    else if(['true','false'].includes(token.value)){take();node={kind:'literal',value:token.value==='true',token}}
+   else if(at('default')){take();let value=null,written=null;if(at('(')){take();const type=parseType();written=lastRawType;expect(')');value=mentionsGeneric(type)?null:defaultValue(type)}node={kind:'literal',value,token,isDefault:true,...(written?{defaultType:written}:{})}}
    else if(at('{'))node=collectionLiteral();
    else if(at('new')&&(['List','Dictionary'].includes(tokens[cursor+1]?.value)||tokens[cursor+2]?.value==='['&&typeAt(cursor+1)>0)){
     // WS.26: new List<int>() { … }, new Dictionary<string,int>(), new int[5], new int[] { 1, 2 }
-    const t=take();if(['List','Dictionary'].includes(peek().value)){const type=parseType();if(!at('{')||at('(')){expect('(');expect(')')}node={kind:'new',collection:type,items:at('{')?collectionLiteral().items:[],token:t}}
+    const t=take();if(['List','Dictionary'].includes(peek().value)){const type=parseType(),r=raw(type);if(!at('{')||at('(')){expect('(');expect(')')}node={kind:'new',...r,collection:type,items:at('{')?collectionLiteral().items:[],token:t}}
     else {const element=tokens[cursor].value;take();if(at('[')&&tokens[cursor+1]?.value===']'){take();take();if(!at('{'))throw failure(peek(),'{ … } attendu après new '+element+'[].');node={kind:'new',collection:element+'[]',items:collectionLiteral().items,token:t}}else{expect('[');const size=expression();expect(']');node={kind:'new',collection:element+'[]',size,token:t}}}
    }
    else {const created=at('new')&&!!take();const p=path();
-    if(created&&classNames.has(p.name)){if(!at('('))throw failure(peek(),'« ( » attendu après new '+p.name+'.');node={kind:'new',className:p.name,args:argList(),token:p}}
+    if(created&&classNames.has(p.name)){const typeArgs=genericClasses.has(p.name)?skipAngles():'';if(!at('('))throw failure(peek(),'« ( » attendu après new '+p.name+'.');node={kind:'new',className:p.name,args:argList(),token:p,...(typeArgs?{typeArgs}:{})}}
     else if(created&&unityConstructible.has(p.name)){if(!at('('))throw failure(peek(),'« ( » attendu après new '+p.name+'.');node={kind:'newNative',type:p.name,args:argList(),token:p}}
     else if(created)throw failure(p,'new '+p.name+' : type inconnu (classe du script, collection, Vector2/3, Quaternion, Color, WaitForSeconds…).');
     else if(p.name==='null')node={kind:'literal',value:null,token:p};
@@ -146,7 +190,7 @@ export function compileWarScript(source){
     else {node={kind:'read',name:p.name,token:p};if(at('('))node={kind:'call',name:p.name,args:argList(),token:p}}}
    // WS.25: members of a call result, of new or of parentheses: Trouver().nom, (a as Epee).Taille()
    while(at('.')||at('[')){if(at('[')){const t=take();node={kind:'index',object:node,index:expression(),token:t};expect(']');continue}take();const m=id();const generic=genericAhead()?parseGeneric():undefined;node=at('(')?{kind:'invoke',object:node,name:m.value,args:argList(),token:m,...(generic?{generic}:{})}:{kind:'member',object:node,name:m.value,token:m}}
-   while(precedence[peek().value]!==undefined&&precedence[peek().value]>=min){const op=take();if(op.value==='is'||op.value==='as'){node={kind:'binary',op:op.value,left:node,type:id().value,token:op};continue}node={kind:'binary',op:op.value,left:node,right:expression(precedence[op.value]+1),token:op}}
+   while(shiftAhead()&&9>=min||precedence[peek().value]!==undefined&&precedence[peek().value]>=min){if(shiftAhead()){const op=take();take();node={kind:'binary',op:'>>',left:node,right:expression(10),token:op};continue}const op=take();if(op.value==='is'||op.value==='as'){node={kind:'binary',op:op.value,left:node,type:id().value,token:op};continue}node={kind:'binary',op:op.value,left:node,right:expression(precedence[op.value]+1),token:op}}
    // condition ? a : b (lowest precedence, right-associative).
    if(min===0&&at('?')){const q=take(),yes=expression();expect(':');node={kind:'ternary',condition:node,yes,no:expression(),token:q}}
    depth--;return node;
@@ -157,17 +201,17 @@ export function compileWarScript(source){
    try{tokens=tokenizeWarScript(source).map(t=>({...t,line:token.line,column:token.column}));cursor=0;const node=expression();if(peek().kind!=='eof')throw failure(token,'Expression invalide dans $"…" : '+source);return node}
    finally{tokens=saved;cursor=savedCursor}
   }
-  function castable(t){return !!t&&t.kind==='id'&&(['int','float','bool','string'].includes(t.value)||Object.hasOwn(typeAliases,t.value)||UNITY_OBJECT_TYPES.includes(t.value)||UNITY_VALUE_TYPES.includes(t.value))}
-  function operandStart(t){return !!t&&(t.kind==='id'||t.kind==='literal'||t.kind==='interp'||['(','-','!'].includes(t.value))}
+  function castable(t){return !!t&&t.kind==='id'&&(['int','float','bool','string'].includes(t.value)||Object.hasOwn(typeAliases,t.value)||Object.hasOwn(UNITY_ENUMS,t.value)||UNITY_OBJECT_TYPES.includes(t.value)||UNITY_VALUE_TYPES.includes(t.value))}
+  function operandStart(t){return !!t&&(t.kind==='id'||t.kind==='literal'||t.kind==='interp'||['(','-','!','~'].includes(t.value))}
   function collectionLiteral(){const token=expect('{'),items=[];while(!at('}')){if(items.length>=256)throw failure(peek(),'256 éléments maximum dans { … } : utilise Add.');items.push(at('{')?collectionLiteral():expression());if(!at(','))break;take()}expect('}');return {kind:'collection',items,token}}
-  function declaration(){const token=peek(),type=parseType(),name=id().value;return {kind:'declare',type,name,value:at('=')?(take(),expression()):{kind:'literal',value:defaultValue(type),token},token}}
+  function declaration(){const token=peek(),type=parseType(),r=raw(type),name=id().value;return {kind:'declare',...r,type,name,value:at('=')?(take(),expression()):{kind:'literal',value:defaultValue(type),token,implicit:true},token}}
   function block(){if(++depth>40)throw failure(peek(),'Blocs trop imbriqués.');expect('{');const body=[];while(!at('}')){if(peek().kind==='eof')throw failure(peek(),'Bloc non terminé.');body.push(statement())}expect('}');depth--;return body}
   function statement(){
    const token=peek();
    if(at('for')){take();expect('(');let init=null,condition=null,update=null;
     if(!at(';'))init=statement();else take();
     if(!at(';'))condition=expression();expect(';');
-    if(!at(')')){const left=path(),op=take();if(!['=','+=','-=','*=','/=','++','--'].includes(op.value))throw failure(op,'Affectation attendue dans for.');update={kind:'assign',name:left.name,op:op.value,value:['++','--'].includes(op.value)?{kind:'literal',value:1,token:op}:expression(),token:left}}expect(')');
+    if(!at(')')){const left=path(),op=take();if(!['=','+=','-=','*=','/=','%=','&=','|=','^=','<<=','++','--'].includes(op.value))throw failure(op,'Affectation attendue dans for.');update={kind:'assign',name:left.name,op:op.value,value:['++','--'].includes(op.value)?{kind:'literal',value:1,token:op}:expression(),token:left}}expect(')');
     if(init&&!['declare','assign','expression'].includes(init.kind))throw failure(token,'Initialisation for invalide.');
     return {kind:'for',init,condition,update,body:at('{')?block():[statement()],token};
    }
@@ -182,20 +226,20 @@ export function compileWarScript(source){
      const body=[];while(!at('case')&&!at('default')&&!at('}'))body.push(statement());
      const section={labels,body,token};sections.push(section);if(isDefault){if(fallback)throw failure(token,'Un seul default par switch.');fallback=section}}
     expect('}');return {kind:'switch',value,sections,fallback,token}}
-   if(at('foreach')){take();expect('(');const type=at('var')?take().value:parseType(),name=id();const word=take();if(word.value!=='in')throw failure(word,'« in » attendu : foreach (int x in liste).');const source=expression();expect(')');return {kind:'foreach',type,name:name.value,source,body:at('{')?block():[statement()],token}}
+   if(at('foreach')){take();expect('(');const type=at('var')?take().value:parseType(),r=type==='var'?{}:raw(type),name=id();const word=take();if(word.value!=='in')throw failure(word,'« in » attendu : foreach (int x in liste).');const source=expression();expect(')');return {kind:'foreach',...r,type,name:name.value,source,body:at('{')?block():[statement()],token}}
 if(at('while')){take();expect('(');const condition=expression();expect(')');const body=at('{')?block():[statement()];return {kind:'while',condition,body,token}}
    if(at('if')){take();expect('(');const condition=expression();expect(')');const yes=at('{')?block():[statement()];let no=[];if(at('else')){take();no=at('{')?block():[statement()]}return {kind:'if',condition,yes,no,token}}
    if(at('return')){take();const value=at(';')||at('}')||peek().line>token.line?null:expression();end();return {kind:'return',value,token}}
    if(declarationAhead()||['int','float','bool','string','var','Vector3'].includes(peek().value)&&typeAt(cursor)===cursor+1&&tokens[cursor+1]?.value!=='['&&tokens[cursor+1]?.value!=='.'){const decl=declaration();end();return decl}
-   const left=expression();if(['=','+=','-=','*=','/=','%=','++','--'].includes(peek().value)){if(!['read','member','index'].includes(left.kind))throw failure(token,'Une affectation attend une variable ou une propriété.');const op=take().value,value=['++','--'].includes(op)?{kind:'literal',value:1,token}:expression();end();return {kind:'assign',name:left.kind==='read'?left.name:null,target:left,op,value,token}}
+   const left=expression();if(['=','+=','-=','*=','/=','%=','&=','|=','^=','<<=','++','--'].includes(peek().value)){if(!['read','member','index'].includes(left.kind))throw failure(token,'Une affectation attend une variable ou une propriété.');const op=take().value,value=['++','--'].includes(op)?{kind:'literal',value:1,token}:expression();end();return {kind:'assign',name:left.kind==='read'?left.name:null,target:left,op,value,token}}
    if(!['call','invoke','new'].includes(left.kind))throw failure(token,'Appel de méthode ou affectation attendu.');end();return {kind:'expression',value:left,token};
   }
   // WS.25: class Nom [: Base] { champs, propriétés, constructeur, méthodes }
   function parseClass(){
    let isAbstract=false;while(['public','private','internal','abstract','sealed'].includes(peek().value))if(take().value==='abstract')isAbstract=true;
-   expect('class');const name=id();let base=null;
-   if(at(':')){take();const b=id();if(b.value==='MonoBehaviour')throw failure(b,'Seul le script lui-même hérite de MonoBehaviour : une classe de données hérite d’une autre classe du script.');if(!classNames.has(b.value))throw failure(b,'Classe de base inconnue : '+b.value);base=b.value}
-   const cls={name:name.value,base,abstract:isAbstract,fields:[],methods:Object.create(null),ctor:null,token:name};classes[name.value]=cls;
+   expect('class');const name=id();let base=null,baseArgs='';const typeParamsText=skipAngles();
+   if(at(':')){take();const b=id();baseArgs=skipAngles();if(b.value==='MonoBehaviour')throw failure(b,'Seul le script lui-même hérite de MonoBehaviour : une classe de données hérite d’une autre classe du script.');if(!classNames.has(b.value))throw failure(b,'Classe de base inconnue : '+b.value);base=b.value}
+   const where=skipWhere();const cls={...(typeParamsText?{typeParamsText}:{}),...(baseArgs?{baseArgs}:{}),...(where?{where}:{}),name:name.value,base,abstract:isAbstract,fields:[],methods:Object.create(null),ctor:null,token:name};classes[name.value]=cls;
    const taken=n=>cls.fields.some(f=>f.name===n)||Object.hasOwn(cls.methods,n);
    expect('{');
    while(!at('}')){
@@ -216,15 +260,16 @@ if(at('while')){take();expect('(');const condition=expression();expect(')');cons
      if(at(':')){take();const b=take();if(b.value!=='base')throw failure(b,'« base » attendu après « : ».');if(!base)throw failure(b,name.value+' n’a pas de classe de base.');baseArgs=argList()}
      cls.ctor={parameters,access,baseArgs,body:block(),token:t};continue}
     const typeToken=peek();if(at('var')||!at('void')&&typeAt(cursor)<0)throw failure(typeToken,'Type attendu : int, float, bool, string, Vector3, void, une classe ou une collection.');
-    const typeName=at('void')?take().value:parseType();
+    const typeName=at('void')?take().value:parseType(),typeRaw=typeName==='void'?{}:raw(typeName);
     const member=id();if(member.value===name.value)throw failure(member,'Un membre ne peut pas porter le nom de sa classe.');if(taken(member.value))throw failure(member,'Membre déjà défini : '+member.value);
+    const memberTypeParams=at('<')&&typeParamList(cursor)&&tokens[typeParamList(cursor).end]?.value==='('?methodTypeParams():[];
     if(at('(')){
-     const m={name:member.value,returnType:typeName,parameters:paramList(),access,virtual,override,abstract,body:null,owner:name.value,token:member};
+     const m={name:member.value,returnType:typeName,...(typeRaw.rawType?{rawReturn:typeRaw.rawType}:{}),parameters:paramList(),access,virtual,override,abstract,body:null,owner:name.value,token:member,...(memberTypeParams.length?{typeParams:memberTypeParams}:{})};const where=skipWhere();if(where)m.where=where;
      if(abstract){if(!isAbstract)throw failure(member,'Une méthode abstract exige une classe abstract.');if(virtual)throw failure(member,'abstract est déjà virtual.');expect(';')}else m.body=block();
      cls.methods[member.value]=m;continue}
     if(typeName==='void')throw failure(member,'Un champ ne peut pas être void.');
     if(virtual||override||abstract)throw failure(member,'virtual, override et abstract s’appliquent aux méthodes.');
-    const field={name:member.value,type:typeName,access,token:member,value:null};
+    const field={name:member.value,type:typeName,...typeRaw,access,token:member,value:null};
     if(at('{')){
      take();const property={get:null,set:null};
      while(!at('}')){const accessorAccess=accessWords.includes(peek().value)?take().value:access,k=take();
@@ -237,7 +282,7 @@ if(at('while')){take();expect('(');const condition=expression();expect(')');cons
      field.property=property;
      if(property.getter&&at('='))throw failure(peek(),'Une propriété calculée n’a pas de valeur initiale.');
     }
-    field.value=at('=')?(take(),expression()):{kind:'literal',value:defaultValue(typeName),token:member};
+    field.value=at('=')?(take(),expression()):{kind:'literal',value:defaultValue(typeName),token:member,implicit:true};
     cls.fields.push(field);end();
    }
    expect('}');
@@ -266,8 +311,9 @@ if(at('while')){take();expect('(');const condition=expression();expect(')');cons
     else if(v==='async')throw failure(peek(),'async n’existe pas en WarScript : utilise une coroutine (IEnumerator + yield return).');
     else break}
    const typeEnd=typeAt(cursor);
-   const fieldAhead=typeEnd>0&&tokens[typeEnd]?.kind==='id'&&tokens[typeEnd+1]?.value!=='(';
-   const typed=at('void')&&tokens[cursor+2]?.value==='('||typeEnd>0&&tokens[typeEnd]?.kind==='id'&&tokens[typeEnd+1]?.value==='(';
+   const callAt=k=>tokens[k]?.value==='('||!!typeParamList(k)&&tokens[typeParamList(k).end]?.value==='(';
+   const fieldAhead=typeEnd>0&&tokens[typeEnd]?.kind==='id'&&!callAt(typeEnd+1);
+   const typed=at('void')&&callAt(cursor+2)||typeEnd>0&&tokens[typeEnd]?.kind==='id'&&callAt(typeEnd+1);
    if(fieldAhead){
     const field=declaration();field.public=exposed&&!meta.hidden;field.serialized=serialized;if(persist)field.persist=true;
     Object.assign(field,meta);if(isStatic)field.static=true;if(isConst){field.constant=true;field.static=true}if(readonly)field.readonly=true;
@@ -282,9 +328,9 @@ if(at('while')){take();expect('(');const condition=expression();expect(')');cons
     else {fields.push(field);end()}}
    else if(serialized||persist||Object.keys(meta).length)throw failure(peek(),'Ces attributs s’appliquent aux champs.');
    else if(isConst||readonly)throw failure(peek(),'const et readonly s’appliquent aux champs.');
-   else {const returnType=typed?(at('void')?take().value:parseType()):'void',name=id(),parameters=[];
+   else {const returnType=typed?(at('void')?take().value:parseType()):'void',returnRaw=typed&&returnType!=='void'?raw(returnType):{},name=id(),parameters=[],typeParams=methodTypeParams();
     if(returnType==='var')throw failure(name,'Le retour de méthode doit avoir un type explicite.');
-    parameters.push(...paramList());
+    parameters.push(...paramList());const where=skipWhere();
     if(Object.hasOwn(methods,name.value))throw failure(name,'Méthode déjà définie.');
     const collisionMessage=/^On(Collision|Trigger)(Enter|Stay|Exit)(2D)?$/.test(name.value);
     if(collisionMessage){const want=name.value.startsWith('OnCollision')?(name.value.endsWith('2D')?'Collision2D':'Collision'):(name.value.endsWith('2D')?'Collider2D':'Collider');
@@ -292,7 +338,7 @@ if(at('while')){take();expect('(');const condition=expression();expect(')');cons
      if(parameters.length>1||parameters.length===1&&parameters[0].type!==want)throw failure(name,name.value+' prend au plus un paramètre de type '+want+'.')}
     else if(['Awake','Update','FixedUpdate','LateUpdate','OnEnable','OnDisable','OnDestroy'].includes(name.value)&&(parameters.length||returnType!=='void'))throw failure(name,'Une méthode de cycle de vie doit être void et sans paramètres.');
     else if(name.value==='Start'&&(parameters.length||!['void','IEnumerator'].includes(returnType)))throw failure(name,'Start doit être void ou IEnumerator, sans paramètres.');
-    methodSignatures[name.value]={returnType,parameters,explicit:typed,...(isStatic?{static:true}:{})};
+    methodSignatures[name.value]={returnType,parameters,explicit:typed,...(isStatic?{static:true}:{}),...(typeParams.length?{typeParams}:{}),...(returnRaw.rawType?{rawReturn:returnRaw.rawType}:{}),...(where?{where}:{})};
     if(at('=>')){const arrow=take();if(returnType==='void')methods[name.value]=[statement()];else{const value=expression();end();methods[name.value]=[{kind:'return',value,token:arrow}]}}
     else methods[name.value]=block();
    }
@@ -307,7 +353,7 @@ if(at('while')){take();expect('(');const condition=expression();expect(')');cons
   const checkType=(t,token,top=true)=>{if(t==='void')return;if(t==='var'){if(!top)throw failure(token,'var ne s’utilise pas dans un type de collection.');return}
    const a=arrayElement(t);if(a!==undefined)return checkType(a,token,false);const l=listElement(t);if(l!==undefined)return checkType(l,token,false);
    const d=dictionaryTypes(t);if(d){if(!['int','string'].includes(d[0]))throw failure(token,'Une clé de dictionnaire est int ou string.');return checkType(d[1],token,false)}
-   if(!types.has(t)&&!classNames.has(t)&&!externalTypes.has(t))throw failure(token,'Type inconnu : '+t)};
+   if(!types.has(t)&&!classNames.has(t)&&!externalTypes.has(t)&&!genericParams.has(t))throw failure(token,'Type inconnu : '+t)};
   for(const f of fields)checkType(f.type,f.token);
   for(const sig of Object.values(methodSignatures)){checkType(sig.returnType,null);for(const p of sig.parameters)checkType(p.type,p.token)}
   for(const cls of Object.values(classes)){for(const f of cls.fields)checkType(f.type,f.token);for(const m of Object.values(cls.methods)){checkType(m.returnType,m.token);for(const p of m.parameters)checkType(p.type,p.token)}for(const p of cls.ctor?.parameters||[])checkType(p.type,p.token)}
@@ -333,7 +379,7 @@ if(at('while')){take();expect('(');const condition=expression();expect(')');cons
   }
   // Static types: a type name, 'number', 'null', or undefined when unknown (API results, var).
   const assignable=(target,source,token)=>{
-   if(source===undefined||target==='var')return;
+   if(source===undefined||target==='var'||mentionsGeneric(target)||mentionsGeneric(source))return;
    if(isCollectionType(target)){if(source==='null'||source===target)return;throw failure(token,'Valeur incompatible avec '+target+(isCollectionType(source)?' (c’est un '+source+')':'')+'.')}
    if(isCollectionType(source))throw failure(token,'Une collection '+source+' ne va pas dans une variable '+target+'.');
    if(pairTypes(source)&&!pairTypes(target))throw failure(token,'Une paire clé/valeur ne va pas dans '+target+' : utilise .Key ou .Value.');
@@ -367,7 +413,9 @@ if(at('while')){take();expect('(');const condition=expression();expect(')');cons
   const intExpr=(n,t)=>t==='int'||n.kind==='literal'&&typeof n.value==='number'&&Number.isInteger(n.value)&&!n.token?.float||n.kind==='unary'&&intExpr(n.value,t)||n.kind==='cast'&&n.type==='int';
   const checkGeneric=node=>{if(node.generic){checkType(node.generic,node.token);if(!unityish(node.generic))throw failure(node.token,'<'+node.generic+'> : type de composant attendu (Rigidbody, Collider2D, un autre script…).')}};
   const unityCallType=(node,r,argTypes)=>{checkGeneric(node);if(node.name==='Random.Range'){if(node.args.length!==2)throw failure(node.token,'Random.Range(min, max) attend deux nombres.');node.floats=!node.args.every((a,i)=>intExpr(a,argTypes[i]));return node.floats?'float':'int'}return starType(r,node,argTypes)};
-  function resolve(node,scope,ctx){
+  // A value of a type parameter (T, List<T>) is checked when it runs.
+  function resolve(node,scope,ctx){const t=resolveRaw(node,scope,ctx);return mentionsGeneric(t)?undefined:t}
+  function resolveRaw(node,scope,ctx){
    if(!node)return undefined;
    switch(node.kind){
     case 'literal':return node.value===null?'null':typeof node.value==='number'?'number':typeof node.value==='boolean'?'bool':typeof node.value==='string'?'string':'Vector3';
@@ -381,7 +429,7 @@ if(at('while')){take();expect('(');const condition=expression();expect(')');cons
      if(['Vector2','Vector3','Quaternion','Color'].includes(node.type))argTypes.forEach((t,i)=>{if(t!==undefined&&!['number','int','float'].includes(t))throw failure(node.args[i].token||node.token,'new '+node.type+'(…) attend des nombres.')});
      return node.type}
     case 'lambda':resolve(node.body,scope,ctx);return 'lambda';
-    case 'cast':{const t=resolve(node.value,scope,ctx);if(['int','float'].includes(node.type)&&t!==undefined&&!['number','int','float'].includes(t))throw failure(node.token,'Conversion ('+node.type+') impossible depuis '+t+'.');return node.type}
+    case 'cast':{const t=resolve(node.value,scope,ctx);if(['int','float'].includes(node.type)&&t!==undefined&&!['number','int','float'].includes(t)&&!Object.hasOwn(UNITY_ENUMS,t))throw failure(node.token,'Conversion ('+node.type+') impossible depuis '+t+'.');return node.type}
     case 'interp':for(const part of node.parts)if(typeof part!=='string')resolve(part,scope,ctx);return 'string';
     case 'ternary':{resolve(node.condition,scope,ctx);const a=resolve(node.yes,scope,ctx),b=resolve(node.no,scope,ctx);return a==='null'?b:b==='null'?a:a===b?a:a==='number'||b==='number'?(['number','int','float'].includes(a)&&['number','int','float'].includes(b)?'number':undefined):undefined}
     case 'out':{
@@ -393,7 +441,7 @@ if(at('while')){take();expect('(');const condition=expression();expect(')');cons
      if(first==='base')throw failure(node.token,'base sert à appeler une méthode : base.Methode().');
      let start,rest;
      if(first==='this'){start={kind:'this',token:node.token};rest=segs.slice(1)}
-     else if(scope.has(first)){const t=scope.get(first);if(segs.length===1)return t;if(!isClass(t)&&t!=='Vector3'&&t!=='var'&&t!=='string'&&!isCollectionType(t)&&!pairTypes(t)&&!unityish(t)){if(!ctx.cls&&readable.has(node.name))return undefined;throw failure(node.token,'Variable ou propriété inconnue : '+node.name)}start={kind:'read',name:first,token:node.token};rest=segs.slice(1)}
+     else if(scope.has(first)){const t=scope.get(first);if(segs.length===1)return t;if(!isClass(t)&&t!=='Vector3'&&t!=='var'&&t!=='string'&&!isCollectionType(t)&&!pairTypes(t)&&!unityish(t)&&!mentionsGeneric(t)){if(!ctx.cls&&readable.has(node.name))return undefined;throw failure(node.token,'Variable ou propriété inconnue : '+node.name)}start={kind:'read',name:first,token:node.token};rest=segs.slice(1)}
      else if(ownField(ctx,first)){start={kind:'this',token:node.token};rest=segs}
      else if(readable.has(node.name))return undefined;
      else if(!ctx.cls&&Object.hasOwn(UNITY_SELF_READS,first)){start={kind:'unitySelf',name:first,token:node.token,...(node.write&&segs.length===1?{write:true}:{})};rest=segs.slice(1)}
@@ -428,9 +476,9 @@ if(at('while')){take();expect('(');const condition=expression();expect(')');cons
       const argTypes=node.args.map(a=>resolve(a,scope,ctx));checkArgs(found.method.parameters,node.args,argTypes,node.token,segs[1]);
       rewrite(node,{kind:'baseInvoke',cls:found.owner,name:segs[1],args:node.args,token:node.token});return found.method.returnType==='void'?undefined:found.method.returnType;
      }
-     if(segs.length>1&&(first==='this'||ownField(ctx,first)||scope.has(first)&&(isClass(scope.get(first))||isCollectionType(scope.get(first))||scope.get(first)==='var'||unityish(scope.get(first))||scope.get(first)==='string'))){rewrite(node,{kind:'invoke',object:{kind:'read',name:segs.slice(0,-1).join('.'),token:node.token},name:segs.at(-1),args:node.args,token:node.token,...(node.generic?{generic:node.generic}:{})});return resolve(node,scope,ctx)}
+     if(segs.length>1&&(first==='this'||ownField(ctx,first)||scope.has(first)&&(isClass(scope.get(first))||isCollectionType(scope.get(first))||scope.get(first)==='var'||unityish(scope.get(first))||scope.get(first)==='string'||mentionsGeneric(scope.get(first))))){rewrite(node,{kind:'invoke',object:{kind:'read',name:segs.slice(0,-1).join('.'),token:node.token},name:segs.at(-1),args:node.args,token:node.token,...(node.generic?{generic:node.generic}:{})});return resolve(node,scope,ctx)}
      const argTypes=node.args.map(a=>resolve(a,scope,ctx));
-     if(segs.length===1&&!ctx.cls&&Object.hasOwn(methods,node.name)){if(node.args.some(a=>a.kind==='out'))throw failure(node.token,'out s’utilise avec les méthodes Unity (Physics.Raycast, TryGetComponent…).');const sig=methodSignatures[node.name];checkArgs(sig.parameters,node.args,argTypes,node.token,node.name);return sig.explicit&&sig.returnType!=='void'?sig.returnType:undefined}
+     if(segs.length===1&&!ctx.cls&&Object.hasOwn(methods,node.name)){if(node.args.some(a=>a.kind==='out'))throw failure(node.token,'out s’utilise avec les méthodes Unity (Physics.Raycast, TryGetComponent…).');const sig=methodSignatures[node.name];checkArgs(sig.parameters,node.args,argTypes,node.token,node.name);if(node.generic&&sig.typeParams?.[0]===sig.returnType)return node.generic;return sig.explicit&&sig.returnType!=='void'?sig.returnType:undefined}
      // SendMessage("Méthode"[, valeur]) is Unity's; SendMessage(id, "Méthode", valeur) the historical event API.
      const unitySend=node.name==='SendMessage'&&!ctx.cls&&(node.args.length===1||argTypes[0]==='string'||node.args[0]?.kind==='literal'&&typeof node.args[0].value==='string');
      if(warScriptCalls.includes(node.name)&&!unitySend&&!node.generic&&!node.args.some(a=>a.kind==='out')){checkEventHandler(node);if(argTypes.some(isClass)&&!['Log','Debug.Log','Events.Emit','Events.SendTo','SendMessage','JSON.Stringify'].includes(node.name))throw failure(node.token,node.name+' n’accepte pas d’objet : passe un champ (obj.nom).');return undefined}
@@ -482,12 +530,15 @@ if(at('while')){take();expect('(');const condition=expression();expect(')');cons
       if(['*','/'].includes(node.op)&&(vec(a)||a==='Color')&&num(b))return a;
       if(node.op==='*'&&num(a)&&(vec(b)||b==='Color'))return b;
       if(['+','-','*'].includes(node.op)&&a==='Color'&&b==='Color')return 'Color';
-      if(objectType(a)||objectType(b)||valueType(a)||valueType(b)||Object.hasOwn(UNITY_ENUMS,a)||Object.hasOwn(UNITY_ENUMS,b))if(node.op!=='+'||a!=='string'&&b!=='string')throw failure(node.token,'Opération '+node.op+' impossible entre '+(a??'?')+' et '+(b??'?')+'.')}
+      const isEnumType=x=>Object.hasOwn(UNITY_ENUMS,x);
+      if(['&','|','^'].includes(node.op)&&isEnumType(a)){if(b!==undefined&&b!==a)throw failure(node.token,a+' '+node.op+' '+b+' : les deux côtés doivent être des '+a+'.');if(!UNITY_FLAG_ENUMS[a])throw failure(node.token,a+' n’est pas une énumération à drapeaux ([Flags]).');return a}
+      if(['&','|','^','<<','>>'].includes(node.op)){if(['&','|','^'].includes(node.op)&&a==='bool'&&b==='bool')return 'bool';for(const [t,n] of [[a,node.left],[b,node.right]])if(t!==undefined&&!['int','number'].includes(t)||n.kind==='literal'&&n.token?.float)throw failure(node.token,'Opérateur '+node.op+' : entiers (int) attendus.');return 'int'}
+      if(objectType(a)||objectType(b)||valueType(a)||valueType(b)||isEnumType(a)||isEnumType(b))if(node.op!=='+'||a!=='string'&&b!=='string')throw failure(node.token,'Opération '+node.op+' impossible entre '+(a??'?')+' et '+(b??'?')+'.')}
      if(node.op==='+'&&(a==='string'||b==='string'))return 'string';
      if(isClass(a)||isClass(b))throw failure(node.token,'Opération '+node.op+' impossible sur un objet.');
      return a==='Vector3'||b==='Vector3'?'Vector3':a==='number'&&b==='number'?'number':undefined;
     }
-    case 'unary':{const t=resolve(node.value,scope,ctx);if(isClass(t))throw failure(node.token,'Opération impossible sur un objet.');return node.op==='!'?'bool':t}
+    case 'unary':{const t=resolve(node.value,scope,ctx);if(isClass(t))throw failure(node.token,'Opération impossible sur un objet.');if(node.op==='~'){if(t!==undefined&&!['int','number'].includes(t))throw failure(node.token,'~ s’applique à un entier.');return 'int'}return node.op==='!'?'bool':t}
    }
    return undefined;
   }
@@ -540,7 +591,7 @@ if(at('while')){take();expect('(');const condition=expression();expect(')');cons
    if(cls.ctor){const scope=paramScope(new Map(),cls.ctor.parameters);if(cls.ctor.baseArgs){const parent=classes[cls.base].ctor;checkArgs(parent?.parameters||[],cls.ctor.baseArgs,cls.ctor.baseArgs.map(a=>resolve(a,scope,ctx)),cls.ctor.token,'base')}checkBody(cls.ctor.body,scope,{...ctx,signature:{explicit:true,returnType:'void'}})}
    for(const m of Object.values(cls.methods))if(m.body){const signature={explicit:true,returnType:m.returnType};checkBody(m.body,paramScope(new Map(),m.parameters),{...ctx,signature});if(m.returnType!=='void'&&!returns(m.body))throw failure(m.token,'Toutes les branches doivent retourner une valeur : '+cls.name+'.'+m.name)}
   }
-  const program={ok:true,version:2,className,fields,methods,methodSignatures,classes,diagnostics:[]};createWarScriptInstance(program,warScriptStaticApi);return program;
+  const program={ok:true,version:2,className,fields,methods,methodSignatures,classes,diagnostics:[],...(genericParams.size?{genericParams:[...genericParams]}:{})};createWarScriptInstance(program,warScriptStaticApi);return program;
  }catch(error){return {ok:false,fields:[],methods:{},diagnostics:[{severity:'error',line:error.line||1,column:error.column||1,message:error.message}]}}
 }
 /** Values known before Play (compiler, Inspector): constants and builtins; other API calls give null. */
@@ -561,14 +612,20 @@ export function warScriptValue(type,value,classes){
  if(!['float','int','bool','string'].includes(type)&&/^[A-Z]/.test(type))return unityValue(type,value);
  throw Error('Valeur incompatible avec '+type+'.');
 }
-const binary=(op,a,b)=>{const u=unityBinary(op,a,b);if(u!==undefined)return u;const vector=v=>v&&typeof v==='object'&&['x','y','z'].every(k=>Number.isFinite(v[k]));if(['+','-'].includes(op)&&vector(a)&&vector(b))return Object.fromEntries(['x','y','z'].map(k=>[k,binary(op,a[k],b[k])]));if(op==='*'&&vector(b)&&typeof a==='number')[a,b]=[b,a];if(['*','/'].includes(op)&&vector(a)&&typeof b==='number')return Object.fromEntries(['x','y','z'].map(k=>[k,binary(op,a[k],b)]));switch(op){case '+':return clean(typeof a==='string'||typeof b==='string'?text(a)+text(b):number(a)+number(b));case '-':return number(a)-number(b);case '*':return number(a)*number(b);case '/':if(number(b)===0)throw Error('Division par zéro.');return number(a)/b;case '%':if(number(b)===0)throw Error('Modulo par zéro.');return number(a)%b;case '==':return a===b;case '!=':return a!==b;case '<':return number(a)<number(b);case '>':return number(a)>number(b);case '<=':return number(a)<=number(b);case '>=':return number(a)>=number(b)}};
+const binary=(op,a,b)=>{const u=unityBinary(op,a,b);if(u!==undefined)return u;const vector=v=>v&&typeof v==='object'&&['x','y','z'].every(k=>Number.isFinite(v[k]));if(['+','-'].includes(op)&&vector(a)&&vector(b))return Object.fromEntries(['x','y','z'].map(k=>[k,binary(op,a[k],b[k])]));if(op==='*'&&vector(b)&&typeof a==='number')[a,b]=[b,a];if(['*','/'].includes(op)&&vector(a)&&typeof b==='number')return Object.fromEntries(['x','y','z'].map(k=>[k,binary(op,a[k],b)]));switch(op){case '+':return clean(typeof a==='string'||typeof b==='string'?text(a)+text(b):number(a)+number(b));case '-':return number(a)-number(b);case '*':return number(a)*number(b);case '/':if(number(b)===0)throw Error('Division par zéro.');return number(a)/b;case '%':if(number(b)===0)throw Error('Modulo par zéro.');return number(a)%b;case '==':return a===b;case '!=':return a!==b;case '<':return number(a)<number(b);case '>':return number(a)>number(b);case '<=':return number(a)<=number(b);case '>=':return number(a)>=number(b);
+  // C# bitwise operators on int; & | ^ on bool are the non-short-circuit logical operators.
+  case '&':case '|':case '^':if(typeof a==='boolean'&&typeof b==='boolean')return op==='&'?a&&b:op==='|'?a||b:a!==b;return op==='&'?integer(a)&integer(b):op==='|'?integer(a)|integer(b):integer(a)^integer(b);
+  case '<<':return integer(a)<<(integer(b)&31);case '>>':return integer(a)>>(integer(b)&31)}};
+const integer=value=>{if(!Number.isInteger(value))throw Error('Entier attendu pour & | ^ ~ << >>.');return value};
 const text=value=>unityText(value)??(isScriptObject(value)?value.$class:isCollectionValue(value)?collectionTypeOf(value)+'('+(Array.isArray(value.items)?value.items.length:Object.keys(value.items).length)+')':value===null?'null':String(value));
 const number=value=>{if(typeof value!=='number'||!Number.isFinite(value))throw Error('Nombre fini attendu.');return value};
 /** @param {any} program @param {any} api @param {{values?:Record<string,any>,saved?:any,statics?:Record<string,any>|null,staticsOf?:((name:string)=>Record<string,any>|null)|null}} [options] */
 export function createWarScriptInstance(program,api,{values={},saved=null,statics=null,staticsOf=null}={}){
  if(!program.ok)throw Error(program.diagnostics[0]?.message||'Script invalide.');
  const fields=Object.create(null),fieldTypes=Object.fromEntries(program.fields.map(f=>[f.name,f.type])),classes=program.classes||{};let budget=4096,callDepth=0,created=0;
- const typed=(type,value)=>warScriptValue(type,value,classes);
+ const genericNames=new Set(program.genericParams||[]);
+ const generic=type=>genericNames.size>0&&typeof type==='string'&&type.split(/[^A-Za-z0-9_]+/).some(w=>genericNames.has(w));
+ const typed=(type,value)=>{if(generic(type)){clean(value);if(isCollectionType(type)&&value!==null&&!isCollectionValue(value))throw Error('Valeur incompatible avec '+type+'.');return value}return warScriptValue(type,value,classes)};
  // ---- Unity API (MonoBehaviour): scene objects, value types, coroutines and Invoke.
  const U=api.unity||offlineUnity;
  const truthy=v=>U.truthy?U.truthy(v):unityTruthy(v);
@@ -655,7 +712,7 @@ export function createWarScriptInstance(program,api,{values={},saved=null,static
   if(node.kind==='vmCall')return vmCall(node.name,node.args.map(a=>evaluate(a,locals)));
   if(node.kind==='newNative'){if(node.type==='WaitUntil'||node.type==='WaitWhile'){const body=node.args[0].body,captured=locals;return {$native:node.type,fn:()=>truthy(evaluate(body,captured))}}return U.construct(node.type,node.args.map(a=>evaluate(a,locals)))}
   if(node.kind==='lambda'){const body=node.body,captured=locals;return {$native:'Lambda',fn:()=>evaluate(body,captured)}}
-  if(node.kind==='cast'){const v=evaluate(node.value,locals);if(node.type==='int')return Math.trunc(number(v));if(node.type==='float')return number(v);if(node.type==='string')return text(v);if(node.type==='bool'){if(typeof v!=='boolean')throw Error('InvalidCastException : bool attendu.');return v}try{return unityValue(node.type,v)}catch{throw Error('InvalidCastException : impossible de convertir en '+node.type+'.')}}
+  if(node.kind==='cast'){const v=evaluate(node.value,locals);if(isEnum(v)&&(node.type==='int'||node.type==='float'))return enumNumber(v);if(Object.hasOwn(UNITY_ENUMS,node.type)&&typeof v==='number')return enumFromNumber(node.type,Math.trunc(v));if(node.type==='int')return Math.trunc(number(v));if(node.type==='float')return number(v);if(node.type==='string')return text(v);if(node.type==='bool'){if(typeof v!=='boolean')throw Error('InvalidCastException : bool attendu.');return v}try{return unityValue(node.type,v)}catch{throw Error('InvalidCastException : impossible de convertir en '+node.type+'.')}}
   if(node.kind==='interp')return clean(node.parts.map(part=>typeof part==='string'?part:text(evaluate(part,locals))).join(''));
   if(node.kind==='ternary')return truthy(evaluate(node.condition,locals))?evaluate(node.yes,locals):evaluate(node.no,locals);
   if(node.kind==='out')throw Error('out s’utilise dans l’appel d’une méthode Unity.');
@@ -667,7 +724,7 @@ export function createWarScriptInstance(program,api,{values={},saved=null,static
   if(node.kind==='new')return construct(node.className,node.args.map(arg=>evaluate(arg,locals)));
   if(node.kind==='collection')return literal(node.type,node.items,locals);
   if(node.kind==='index')return readIndex(evaluate(node.object,locals),evaluate(node.index,locals));
-  if(node.kind==='unary'){const v=evaluate(node.value,locals);return node.op==='!'?!truthy(v):node.op==='-'?(isVector(v)||isColor(v)?unityBinary('*',v,-1):-number(v)):number(v)}
+  if(node.kind==='unary'){const v=evaluate(node.value,locals);return node.op==='!'?!truthy(v):node.op==='~'?~integer(v):node.op==='-'?(isVector(v)||isColor(v)?unityBinary('*',v,-1):-number(v)):number(v)}
   if(node.kind==='binary'){const a=evaluate(node.left,locals);if(node.op==='is'||node.op==='as'){const ok=isScriptObject(a)&&Object.hasOwn(classes,a.$class)&&isSubclassOf(classes,a.$class,node.type);return node.op==='is'?ok:ok?a:null}if(node.op==='&&')return truthy(a)&&truthy(evaluate(node.right,locals));if(node.op==='||')return truthy(a)||truthy(evaluate(node.right,locals));if(node.op==='??')return a??evaluate(node.right,locals);return clean(binary(node.op,a,evaluate(node.right,locals)))}
   if(node.kind==='call'){const args=node.args.map(arg=>evaluate(arg,locals));if(Object.hasOwn(program.methods,node.name)){return invoke(node.name,args)}return unityResult(clean(api.call(node.name,args)))}
  }catch(error){throw error.line?error:failure(node.token,error.message)}}
@@ -675,16 +732,16 @@ export function createWarScriptInstance(program,api,{values={},saved=null,static
  function execute(body,locals){const g=exec(body,locals),r=g.next();if(!r.done)throw Error('yield return s’utilise dans une coroutine (IEnumerator).');return r.value}
  function* exec(body,locals){for(const node of body){spend(node.token);try{
   if(node.kind==='declare')locals[node.name]={type:node.type,value:typed(node.type,evaluate(node.value,locals))};
-  else if(node.kind==='assign'&&node.target?.kind==='index'){const coll=evaluate(node.target.object,locals),key=evaluate(node.target.index,locals),v=evaluate(node.value,locals);writeIndex(coll,key,clean(node.op==='='?v:binary(node.op[0],readIndex(coll,key),v)),typed)}
+  else if(node.kind==='assign'&&node.target?.kind==='index'){const coll=evaluate(node.target.object,locals),key=evaluate(node.target.index,locals),v=evaluate(node.value,locals);writeIndex(coll,key,clean(node.op==='='?v:binary(node.op.slice(0,-1),readIndex(coll,key),v)),typed)}
   else if(node.kind==='foreach'){const source=evaluate(node.source,locals),items=foreachItems(source),tracked=source&&typeof source==='object',version=tracked?collectionVersion(source):0;
    for(const item of items){spend(node.token);const scoped=Object.assign(Object.create(null),locals);scoped[node.name]={type:node.type,value:typed(node.type,item)};const result=yield* exec(node.body,scoped);
     if(tracked&&collectionVersion(source)!==version)throw Error('La collection a changé pendant foreach : parcours une copie (ToArray) ou utilise for.');
     if(result?.control==='break')break;if(result&&!result.control)return result}}
-  else if(node.kind==='assign'&&node.target?.kind==='unityMember'){const obj=evaluate(node.target.object,locals),v=evaluate(node.value,locals);U.set(obj,node.target.name,clean(node.op==='='?v:binary(node.op[0],U.get(obj,node.target.name),v)))}
-  else if(node.kind==='assign'&&(node.target?.kind==='unityStatic'||node.target?.kind==='unitySelf')){const v=evaluate(node.value,locals);U.write(node.target.name,clean(node.op==='='?v:binary(node.op[0],U.read(node.target.name),v)))}
-  else if(node.kind==='assign'&&node.target?.kind==='scriptStatic'){const store=otherStatics(node.target.script);if(!Object.hasOwn(store,node.target.name))throw Error(node.target.script+'.'+node.target.name+' n’est pas un champ static.');const v=evaluate(node.value,locals);store[node.target.name]=clean(node.op==='='?v:binary(node.op[0],store[node.target.name],v))}
-  else if(node.kind==='assign'&&node.target?.kind==='member'){const obj=evaluate(node.target.object,locals),v=evaluate(node.value,locals);setMember(obj,node.target,clean(node.op==='='?v:binary(node.op[0],getMember(obj,node.target),v)))}
-  else if(node.kind==='assign'){const v=evaluate(node.value,locals),value=clean(node.op==='='?v:binary(node.op[0],readName(node.name,locals),v));assignName(node.name,value,locals)}
+  else if(node.kind==='assign'&&node.target?.kind==='unityMember'){const obj=evaluate(node.target.object,locals),v=evaluate(node.value,locals);U.set(obj,node.target.name,clean(node.op==='='?v:binary(node.op.slice(0,-1),U.get(obj,node.target.name),v)))}
+  else if(node.kind==='assign'&&(node.target?.kind==='unityStatic'||node.target?.kind==='unitySelf')){const v=evaluate(node.value,locals);U.write(node.target.name,clean(node.op==='='?v:binary(node.op.slice(0,-1),U.read(node.target.name),v)))}
+  else if(node.kind==='assign'&&node.target?.kind==='scriptStatic'){const store=otherStatics(node.target.script);if(!Object.hasOwn(store,node.target.name))throw Error(node.target.script+'.'+node.target.name+' n’est pas un champ static.');const v=evaluate(node.value,locals);store[node.target.name]=clean(node.op==='='?v:binary(node.op.slice(0,-1),store[node.target.name],v))}
+  else if(node.kind==='assign'&&node.target?.kind==='member'){const obj=evaluate(node.target.object,locals),v=evaluate(node.value,locals);setMember(obj,node.target,clean(node.op==='='?v:binary(node.op.slice(0,-1),getMember(obj,node.target),v)))}
+  else if(node.kind==='assign'){const v=evaluate(node.value,locals),value=clean(node.op==='='?v:binary(node.op.slice(0,-1),readName(node.name,locals),v));assignName(node.name,value,locals)}
   else if(node.kind==='if'){const result=yield* exec(truthy(evaluate(node.condition,locals))?node.yes:node.no,Object.assign(Object.create(null),locals));if(result)return result}
   else if(node.kind==='yield'){const v=evaluate(node.value,locals);yield v}
   else if(node.kind==='yieldBreak')return {value:null};

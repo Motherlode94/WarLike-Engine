@@ -3,6 +3,7 @@ import {setupWvcBridge} from './wvc-bridge.js';
 import {authorizeScripts} from '../js/core/script-trust.js';
 import {compileGDScript,compileWarScript,runWarScriptPreview} from './warscript.js';
 import {convertWarScriptToCSharp} from './warscript-to-csharp.js';
+import {convertWarScriptToUnity} from './warscript-to-unity.js';
 import {ScriptDocument,MAX_SOURCE,newId,languageFor,templates,templateFor,readLinkedFile,saveLinkedFile} from './core.js';
 
 const $=id=>document.getElementById(id),params=new URLSearchParams(location.search),embedded=params.get('embedded')==='1',session=params.get('session');
@@ -210,6 +211,20 @@ $('convertWarScriptCsharp').onclick=()=>{
  preserve();
  log('Conversion WarScript → C# : '+d.name+' → '+filename+' · source native à relire et compiler localement');
  status('✓ '+filename+' généré dans un nouvel onglet · utiliser Télécharger ou Enregistrer sous pour l’export.');
+};
+// WarScript → Unity: a MonoBehaviour that compiles in a Unity project (the .wls file is unchanged).
+$('convertWarScriptUnity').onclick=()=>{
+ const d=current();if(!d||d.language!=='warscript')return status('Choisis un fichier WarScript (.wls) avant de convertir.',true);
+ const className=(d.name.replace(/\.wls$/i,'').replace(/[^A-Za-z0-9_]/g,'_')||'ConvertedWarScript').replace(/^[^A-Za-z_]/,'_');
+ const output=convertWarScriptToUnity(d.text,{className,mode:/\b(Rigidbody|CharacterController|Physics)\b(?!2D)/.test(d.text)&&!/2D\b/.test(d.text)?'3d':'2d'});
+ $('outputTab').click();
+ if(!output.ok){d.nativeDiagnostics=output.diagnostics;updateProblems();for(const diag of output.diagnostics)log('WarScript → Unity '+diag.line+':'+diag.column+' · '+diag.message);status('Conversion Unity impossible : '+output.diagnostics.length+' problème(s) à corriger.',true);return}
+ delete d.nativeDiagnostics;
+ for(const w of output.warnings)log('WarScript → Unity '+w.line+':'+w.column+' · ⚠ '+w.message);
+ const filename=output.className+'.cs';
+ const converted=addRecord({id:newId(),name:filename,source:output.source,revision:0});converted.compiledFrom=d.id;converted.compiledSource=d.text;preserve();
+ log('Conversion WarScript → Unity : '+d.name+' → '+filename+(output.warnings.length?' · '+output.warnings.length+' point(s) à vérifier':''));
+ status('✓ '+filename+' (C# Unity) généré dans un nouvel onglet · à placer dans Assets/ d’un projet Unity.');
 };
 $('runWarScript').onclick=()=>{
  const d=current();if(!d)return;

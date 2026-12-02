@@ -26,8 +26,23 @@ const KEYS=['None','Backspace','Tab','Return','Escape','Space','Delete','UpArrow
  ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''),...[0,1,2,3,4,5,6,7,8,9].map(n=>'Alpha'+n),...[0,1,2,3,4,5,6,7,8,9].map(n=>'Keypad'+n),...[1,2,3,4,5,6,7,8,9,10,11,12].map(n=>'F'+n),'Mouse0','Mouse1','Mouse2','KeypadEnter','Comma','Period','Slash','Minus','Equals'];
 export const UNITY_ENUMS=Object.freeze({
  KeyCode:KEYS,ForceMode:['Force','Acceleration','Impulse','VelocityChange'],ForceMode2D:['Force','Impulse'],Space:['World','Self'],
- RigidbodyType2D:['Dynamic','Kinematic','Static'],CollisionFlags:['None','Sides','Above','Below'],PrimitiveType:['Cube','Sphere','Capsule','Cylinder','Plane','Quad']
+ RigidbodyType2D:['Dynamic','Kinematic','Static'],CollisionFlags:['None','Sides','Above','Below','CollidedSides','CollidedAbove','CollidedBelow'],PrimitiveType:['Cube','Sphere','Capsule','Cylinder','Plane','Quad']
 });
+/** [Flags] enums: their values combine with | and test with &. */
+export const UNITY_FLAG_ENUMS=Object.freeze(/** @type {Record<string,Record<string,number>>} */({CollisionFlags:{None:0,Sides:1,Above:2,Below:4,CollidedSides:1,CollidedAbove:2,CollidedBelow:4}}));
+/** Numeric value of an enum value: its bits for a [Flags] enum ("Sides, Below"), its position otherwise. @param {any} e */
+export function enumNumber(e){
+ const flags=UNITY_FLAG_ENUMS[e.$enum];
+ if(flags)return String(e.value).split(',').map(s=>s.trim()).reduce((bits,name)=>bits|(flags[name]??0),0);
+ const list=/** @type {Record<string,string[]>} */(UNITY_ENUMS)[e.$enum];return list?Math.max(0,list.indexOf(e.value)):0;
+}
+/** The enum value of a number (Unity prints combined flags as "Sides, Below"). @param {string} type @param {number} bits */
+export function enumFromNumber(type,bits){
+ const flags=UNITY_FLAG_ENUMS[type];
+ if(!flags){const list=/** @type {Record<string,string[]>} */(UNITY_ENUMS)[type];const name=list?.[bits];if(name===undefined)throw Error(type+' : valeur '+bits+' inconnue.');return {$enum:type,value:name}}
+ const names=Object.entries(flags).filter(([name,v])=>v&&(bits&v)===v&&!name.startsWith('Collided')).map(([name])=>name);
+ return {$enum:type,value:names.length?names.join(', '):'None'};
+}
 /** Statically known member types (compile-time help; the VM checks again at run time). */
 const V3='Vector3',V2='Vector2',Q='Quaternion',F='float',I='int',B='bool',S='string',GO='GameObject',T='Transform';
 const common={gameObject:GO,transform:T,name:S,tag:S,enabled:B};
@@ -156,7 +171,10 @@ export function unityBinary(op,a,b){
  if(isQuaternion(a)&&isQuaternion(b)&&(op==='=='||op==='!='))return (qangle(a,b)<1e-3)===(op==='==');
  if(isVector(a)&&typeof b==='number'&&(op==='*'||op==='/')){if(op==='/'&&b===0)throw Error('Division par zéro.');return same2(a,scale(a,op==='*'?b:1/b))}
  if(typeof a==='number'&&isVector(b)&&op==='*')return same2(b,scale(b,a));
- if(isEnum(a)||isEnum(b)){if(op==='=='||op==='!=')return (isEnum(a)&&isEnum(b)&&a.$enum===b.$enum&&a.value===b.value)===(op==='==')}
+ if(isEnum(a)||isEnum(b)){
+  // [Flags]: (flags & CollisionFlags.Below) != 0, flags |= CollisionFlags.Above.
+  if(isEnum(a)&&isEnum(b)&&a.$enum===b.$enum&&UNITY_FLAG_ENUMS[a.$enum]&&['&','|','^'].includes(op)){const x=enumNumber(a),y=enumNumber(b);return enumFromNumber(a.$enum,op==='&'?x&y:op==='|'?x|y:x^y)}
+  if(op==='=='||op==='!='){if(isEnum(a)&&isEnum(b))return (a.$enum===b.$enum&&enumNumber(a)===enumNumber(b))===(op==='==');const e=isEnum(a)?a:b,k=isEnum(a)?b:a;if(typeof k==='number')return (enumNumber(e)===k)===(op==='==');return op==='!='}}
  if((isNative(a)||a===null)&&(isNative(b)||b===null)&&(op==='=='||op==='!='))return (sameObject(a,b))===(op==='==');
  return undefined;
 }
@@ -431,6 +449,7 @@ export function createUnityApi(env){
  function invoke(obj,name,args,generic,outs){
   if(isVector(obj)){if(name==='ToString')return unityText(obj);if(name==='Normalize'){const r=normalize(obj);obj.x=r.x;obj.y=r.y;if('z' in obj)obj.z=r.z;return null}if(name==='Set'){obj.x=num(args[0]);obj.y=num(args[1]);if('z' in obj)obj.z=n(args[2]);return null}if(name==='Equals')return unityBinary('==',obj,args[0])}
   if(isQuaternion(obj)||isColor(obj)){if(name==='ToString')return unityText(obj)}
+  if(isEnum(obj)){if(name==='ToString')return unityText(obj);if(name==='HasFlag'){if(!isEnum(args[0])||args[0].$enum!==obj.$enum)throw Error('HasFlag attend un '+obj.$enum+'.');const f=enumNumber(args[0]);return (enumNumber(obj)&f)===f}if(name==='Equals')return isEnum(args[0])&&args[0].$enum===obj.$enum&&enumNumber(args[0])===enumNumber(obj)}
   if(!isNative(obj))throw Error('Pas de méthode '+name+' sur cette valeur.');
   const r=obj,t=r.$native;
   if(t==='Collision'||t==='Collision2D'){if(name==='GetContact')return {$native:t==='Collision'?'ContactPoint':'ContactPoint2D',point:r.point,normal:r.normal,separation:0};throw Error(t+' n’a pas de méthode '+name+'.')}

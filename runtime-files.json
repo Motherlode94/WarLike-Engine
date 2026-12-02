@@ -9124,6 +9124,7 @@
     "script-editor/index.html",
     "script-editor/style.css",
     "script-editor/warscript-to-csharp.js",
+    "script-editor/warscript-to-unity.js",
     "script-editor/warscript.js",
     "script-editor/wvc-bridge.js",
     "script-editor/wvc-protocol.js",

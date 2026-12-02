@@ -97,7 +97,7 @@ test('scripts drive the UI like Unity: Text, Image, RectTransform, CanvasGroup, 
  assert.deepEqual([entities[1].uiRect.anchoredPosition,entities[1].uiRect.sizeDelta],[[10,20],[240,60]]);
  assert.equal(entities[5].canvasGroup.alpha,.5);assert.equal(entities[2].uiSlider.value,.25);
  const f=()=>entities[6].warScripts[0].runtime.fields;assert.equal(f().width,240,'rect.width in canvas units');
- r.update(.02,ctx);assert.equal(f().vol,.25,'setting Slider.value fires onValueChanged');
+ assert.equal(f().vol,.25,'setting Slider.value from a script fires onValueChanged at once, as in Unity');
  for(let i=0;i<3;i++)emitUiEvent(2,'click');emitUiEvent(3,'valueChanged',.8);emitUiEvent(5,'endEdit','Hardi');r.update(.02,ctx);
  assert.deepEqual(r.errors,[]);
  assert.equal(f().clicks,2,'RemoveListener after the second click');assert.equal(f().bonus,15,'« On Click () » list: AddBonus(5) on each click');

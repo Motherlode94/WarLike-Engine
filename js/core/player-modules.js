@@ -163,6 +163,7 @@ export const playerModules=[
   "js/core/ui-game-overlay.js",
   "js/core/ui-layout-components.js",
   "js/core/ui-world-canvas.js",
+  "js/core/ui-world-raster.js",
   "js/core/unity-media-defs.js",
   "js/core/unity-media-events.js",
   "js/core/unity-misc-components.js",

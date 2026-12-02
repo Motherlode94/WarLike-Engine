@@ -95,6 +95,7 @@ export const playerModules=[
   "js/core/link-offers.js",
   "js/core/local-asset-library.js",
   "js/core/local-transform-editor.js",
+  "js/core/transform-scale.js",
   "js/core/logic-sequences.js",
   "js/core/math-kernel.js",
   "js/core/native-3d.js",

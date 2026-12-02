@@ -8,10 +8,11 @@ import {view3d,sceneCamera3d,groundHit3d} from '../core/viewport-3d.js';
 import {copySelectedObjects,pasteObjectsFromClipboard} from './clipboard-controls.js';
 import {isTypingTarget} from '../core/editor-clipboard.js';
 import {openComponentBrowser} from './component-browser.js';
+import {spriteBounds2d} from '../core/sprite-pivot-2d.js';
 export function frameEditorSelection(){
  if(state.playing)return;
  if(workspace.mode==='3d'){document.getElementById('view3dFocus')?.click();return}
- const objects=state.entities.filter(o=>state.selected.includes(o.id));if(!objects.length)return;
+ const objects=state.entities.filter(o=>state.selected.includes(o.id)).map(spriteBounds2d);if(!objects.length)return;
  const minX=Math.min(...objects.map(o=>o.x)),minY=Math.min(...objects.map(o=>o.y)),maxX=Math.max(...objects.map(o=>o.x+o.w)),maxY=Math.max(...objects.map(o=>o.y+o.h)),host=document.getElementById('viewport');
  state.camera.x=host.clientWidth/2-(minX+maxX)/2*state.camera.zoom;state.camera.y=host.clientHeight/2-(minY+maxY)/2*state.camera.zoom;
 }

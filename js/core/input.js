@@ -1,6 +1,8 @@
+import {gameProject} from './game-project.js';
 import {snapshotPose2d,propagatePose2d} from './local-transform-editor.js';
 import {colliderEdit,editedCollider,hitColliderHandle,resizeColliderRect,setColliderRect} from './collider-editor-2d.js';
 import {colliderShape2d} from './collider-shapes-2d.js';
+import {spriteBounds2d,spriteContains2d,spriteWorldToLocal2d,spriteVisualCenter2d,spritePivot2d,spritePivotUnit2d,keepSpritePoint2d} from './sprite-pivot-2d.js';
 import {suspendGamepadInput} from './input-actions.js';
 import {isTypingTarget} from './editor-clipboard.js';
 import {toolsState} from './view-options.js';
@@ -13,9 +15,15 @@ import {deleteSelected,duplicateSelected} from './scene.js';
 // Live, screen-independent marquee rectangle. Renderer reads these world coordinates.
 export const selectionBox={active:false,start:null,end:null};
 export const rectFromPoints=(a,b)=>({x:Math.min(a.x,b.x),y:Math.min(a.y,b.y),w:Math.abs(a.x-b.x),h:Math.abs(a.y-b.y)});
-export const touchesSelection=(entity,rect,contain=false)=>contain
- ?entity.x>=rect.x&&entity.y>=rect.y&&entity.x+entity.w<=rect.x+rect.w&&entity.y+entity.h<=rect.y+rect.h
- :entity.x<rect.x+rect.w&&entity.x+entity.w>rect.x&&entity.y<rect.y+rect.h&&entity.y+entity.h>rect.y;
+// Drawn bounds: a turned sprite is picked by the box around what is on screen.
+export const touchesSelection=(entity,rect,contain=false)=>{const b=spriteBounds2d(entity);return contain
+ ?b.x>=rect.x&&b.y>=rect.y&&b.x+b.w<=rect.x+rect.w&&b.y+b.h<=rect.y+rect.h
+ :b.x<rect.x+rect.w&&b.x+b.w>rect.x&&b.y<rect.y+rect.h&&b.y+b.h>rect.y};
+const selectionOrder=()=>state.selected.map(id=>state.entities.find(o=>o.id===id)).filter(Boolean);
+// Click picking follows the drawn (rotated about its pivot) sprite.
+// A world point in the object's unturned frame (where its collider rectangle is defined).
+const unturned2d=(o,p)=>{if(gameProject.physics2d!=='rapier')return p;const l=spriteWorldToLocal2d(o,p);return {x:l.x+(Number(o.x)||0),y:l.y+(Number(o.y)||0)}};
+export const pickEntity2d=(entities,point)=>[...entities].reverse().find(o=>!o.editorHidden&&spriteContains2d(o,point))||null;
 export const selectInRect=(entities,rect,contain=false)=>entities.filter(e=>!e.editorHidden&&touchesSelection(e,rect,contain)).map(e=>e.id);
 export function attachInput(canvas,host){
  let drag=null,space=false;
@@ -28,27 +36,27 @@ export function attachInput(canvas,host){
   // In Play the game (scripts) owns the pointer.
   if(state.playing)return;
   if(e.button!==0&&e.button!==1&&e.button!==2)return;
-  if(e.button===2){const point=toWorld(screen(e)),object=[...state.entities].reverse().find(o=>!o.editorHidden&&point.x>=o.x&&point.x<=o.x+o.w&&point.y>=o.y&&point.y<=o.y+o.h);if(object&&!state.selected.includes(object.id)){state.selected=[object.id];notify()}return}
+  if(e.button===2){const point=toWorld(screen(e)),object=pickEntity2d(state.entities,point);if(object&&!state.selected.includes(object.id)){state.selected=[object.id];notify()}return}
   const p=screen(e);
   if(e.button===1||e.altKey||space||toolsState.tool==='hand'){
    drag={mode:'pan',pointer:e.pointerId,p,x:state.camera.x,y:state.camera.y};
    canvas.setPointerCapture(e.pointerId);return;
   }
   const w=toWorld(p);
-  const current=state.entities.filter(o=>state.selected.includes(o.id));
+  const current=selectionOrder();
   const edited=editedCollider(state.entities,state.selected);
-  if(edited){const rect=colliderShape2d(edited),handle=hitColliderHandle(rect,w,state.camera.zoom);
-   if(handle){drag={mode:'collider',pointer:e.pointerId,start:w,rect,handle,key:colliderEdit.key,object:edited,original:{...edited[colliderEdit.key]},moved:false};canvas.setPointerCapture(e.pointerId);e.preventDefault();return}
+  if(edited){const rect=colliderShape2d(edited),local=unturned2d(edited,w),handle=hitColliderHandle(rect,local,state.camera.zoom);
+   if(handle){drag={mode:'collider',pointer:e.pointerId,start:local,rect,handle,key:colliderEdit.key,object:edited,original:{...edited[colliderEdit.key]},moved:false};canvas.setPointerCapture(e.pointerId);e.preventDefault();return}
    colliderEdit.id=null;colliderEdit.key=null;
   }
   const handle=hitGizmo2d(w,current,toolsState.tool,state.camera.zoom);
   if(handle){
    const handleMode=toolsState.tool==='transform'?(handle==='rotate'?'rotate':handle==='uniform'?'scale':'move'):toolsState.tool==='rect'?'scale':toolsState.tool;
-   drag={mode:handleMode,axis:handle,pointer:e.pointerId,start:w,center:gizmoCenter(current),
+   drag={mode:handleMode,axis:handle,pointer:e.pointerId,start:w,center:gizmoCenter(current),handlePosition:toolsState.handlePosition,
     starting:current.map(o=>({id:o.id,x:o.x,y:o.y,w:o.w,h:o.h,rotation:o.rotation||0})),moved:false};
    canvas.setPointerCapture(e.pointerId);e.preventDefault();return;
   }
-  const object=[...state.entities].reverse().find(o=>!o.editorHidden&&w.x>=o.x&&w.y>=o.y&&w.x<=o.x+o.w&&w.y<=o.y+o.h);
+  const object=pickEntity2d(state.entities,w);
   if(!object){
    if(!additive(e)){state.selected=[];notify()}
    drag={mode:'marquee',pointer:e.pointerId,start:w,current:w,base:state.selected.slice(),add:additive(e),moved:false};
@@ -61,7 +69,7 @@ export function attachInput(canvas,host){
   }
   if(!state.selected.includes(object.id))state.selected=[object.id];
   drag={mode:toolsState.tool==='rotate'?'rotate':toolsState.tool==='scale'?'scale':toolsState.tool==='rect'?'rect':'move',
-   pointer:e.pointerId,start:w,starting:state.entities.filter(i=>state.selected.includes(i.id))
+   pointer:e.pointerId,start:w,center:gizmoCenter(selectionOrder()),handlePosition:toolsState.handlePosition,starting:state.entities.filter(i=>state.selected.includes(i.id))
    .map(i=>({id:i.id,x:i.x,y:i.y,w:i.w,h:i.h,rotation:i.rotation||0})),moved:false};
   canvas.setPointerCapture(e.pointerId);notify();
  });
@@ -70,7 +78,7 @@ export function attachInput(canvas,host){
   const p=screen(e);
   if(drag.mode==='pan'){state.camera.x=drag.x+p.x-drag.p.x;state.camera.y=drag.y+p.y-drag.p.y;return}
   const w=toWorld(p),dx=w.x-drag.start.x,dy=w.y-drag.start.y;
-  if(drag.mode==='collider'){setColliderRect(drag.object,drag.key,resizeColliderRect(drag.rect,drag.handle,dx,dy));drag.moved ||=Math.abs(dx)+Math.abs(dy)>.1;return}
+  if(drag.mode==='collider'){const l=unturned2d(drag.object,w),ldx=l.x-drag.start.x,ldy=l.y-drag.start.y;setColliderRect(drag.object,drag.key,resizeColliderRect(drag.rect,drag.handle,ldx,ldy));drag.moved ||=Math.abs(dx)+Math.abs(dy)>.1;return}
   if(drag.mode==='marquee'){
    drag.current=w;
    drag.moved ||=Math.hypot(dx,dy)>3/(state.camera.zoom||1);
@@ -85,7 +93,7 @@ export function attachInput(canvas,host){
   for(const start of drag.starting){
    const o=state.entities.find(i=>i.id===start.id);if(!o)continue;const before2d=snapshotPose2d(o);
    if(drag.mode==='rotate'){
-    const center=drag.center||{x:start.x+start.w/2,y:start.y+start.h/2};
+    const center=drag.center||spritePivot2d({...start,spriteRenderer2d:o.spriteRenderer2d});
     const angle=Math.atan2(w.y-center.y,w.x-center.x)-Math.atan2(drag.start.y-center.y,drag.start.x-center.x);
     o.rotation=Math.round(start.rotation+angle*180/Math.PI);
    }else if(drag.mode==='scale'||drag.mode==='rect'){
@@ -101,6 +109,15 @@ export function attachInput(canvas,host){
     for(const axis of drag.mode==='move'?['x','y']:drag.mode==='rotate'?['rotation']:['w','h'])
      o[axis]=Math.round(o[axis]/(axis==='rotation'?15:16))*(axis==='rotation'?15:16);
    }
+   // Center: the objects turn around the handle (their pivots orbit it); Pivot: each about its own pivot.
+   if(drag.mode==='rotate'&&drag.handlePosition==='center'&&drag.center){const center=drag.center,turned=(o.rotation-start.rotation)*Math.PI/180,before=spritePivot2d({...start,spriteRenderer2d:o.spriteRenderer2d}),vx=before.x-center.x,vy=before.y-center.y,u=spritePivotUnit2d(o);o.x=center.x+Math.cos(turned)*vx-Math.sin(turned)*vy-o.w*u.x;o.y=center.y+Math.sin(turned)*vx+Math.cos(turned)*vy-o.h*u.y}
+   // Scale grows about the pivot (Unity); the Rect Tool keeps the opposite (top-left) corner.
+   if(drag.mode==='scale'&&drag.handlePosition==='center'){
+    // Center: each sprite keeps its drawn centre; a uniform scale also spreads the objects from the handle.
+    keepSpritePoint2d(o,start,.5,.5);
+    if(drag.axis==='uniform'&&drag.starting.length>1&&drag.center){const k=start.w>0?o.w/start.w:1,c=spriteVisualCenter2d({...start,spriteRenderer2d:o.spriteRenderer2d});o.x+=(c.x-drag.center.x)*(k-1);o.y+=(c.y-drag.center.y)*(k-1)}
+   }else if(drag.mode==='scale'){const u=spritePivotUnit2d(o);keepSpritePoint2d(o,start,u.x,u.y)}
+   else if(drag.mode==='rect')keepSpritePoint2d(o,start,0,0);
    propagatePose2d(state.entities,o,before2d,new Set(drag.starting.map(s=>s.id)));
   }
   drag.moved ||=Math.abs(dx)+Math.abs(dy)>.1;

@@ -8,6 +8,7 @@ import {runRuntimeFrame} from './runtime-session.js';
 import {isLanGuest} from './lan-state.js';
 import {gameplayInputBlocked,gameplayKeys} from './gameplay-input.js';
 import {stepPhysics2d} from './physics-2d.js';
+import {transportMovedPlatforms2d,rememberPlatforms2d} from './platform-transport.js';
 import {loadRapier2d,createRapierScene2d,disposeRapierScene2d,synchronizeRapierScene2d,stepRapierScene2d,activateRapierQueries2d} from './rapier-physics-2d.js';
 import {gameProject} from './game-project.js';
 import {faceMovement2d} from './character-facing.js';
@@ -70,6 +71,11 @@ export const physics2d={scene:null,api:null,loading:false,accumulator:0,error:nu
 const rapier2dWanted=()=>gameProject.physics2d==='rapier';
 export function rapierScene2d(){return physics2d.scene}
 function stepPhysics2dFrame(dt){
+ // PHY.02: platforms moved by scripts or animations carry what rests on them, whatever the solver.
+ transportMovedPlatforms2d(state.entities);
+ try{stepPhysics2dSolver(dt)}finally{rememberPlatforms2d(state.entities)}
+}
+function stepPhysics2dSolver(dt){
  if(!rapier2dWanted()){if(physics2d.scene)stopPhysics2d();stepPhysics2d(state.entities,dt);return}
  if(!physics2d.api){
   // The WASM loads once per page (a few ms); bodies wait for it rather than using another solver.

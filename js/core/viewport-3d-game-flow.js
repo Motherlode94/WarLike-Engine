@@ -1,6 +1,7 @@
 // WarLike 3D viewport — game flow: Play entry/exit, game cameras (Camera objects, the follow rig of the
 // object tagged « Player »), Rapier physics session, Play input and the per-image tick (tickFrame3d).
 // Game behaviour (moving, shooting, health…) belongs to scripts: there is no built-in character here.
+import {transportMovedPlatforms3d,rememberPlatforms3d} from './platform-transport.js';
 import {CameraTransition3d} from './camera-transition-3d.js';
 import {V,clamp,objectBounds3d,playableActor,record,sceneCamera3d,view3d,EDITOR_MAX_RADIUS_3D} from './viewport-3d-shared.js';
 import {getModelGeometry} from '../assets/real-models-3d.js';
@@ -55,6 +56,8 @@ export function createGameFlow3d(vp){
   if(!gameIsRunning())return;
   tickEngineDiagnostics(dt);
   if(gameplayInputBlocked())state.keyPresses?.clear();
+  // PHY.02: platforms moved by scripts or animations carry what rests on them, whatever the solver.
+  transportMovedPlatforms3d(state.entities);
   if(vp.physicsSession){
    // Keep scene mutations and scripts synchronized with the native physics world.
    if(!synchronizeRapierScene(vp.physicsSession,state.entities)){
@@ -70,6 +73,7 @@ export function createGameFlow3d(vp){
    let steps=0;
    while(physicsAccumulator>=fixed&&steps++<6){profileScope('physics3d',()=>stepRapierScene(vp.physicsSession,fixed));physicsAccumulator-=fixed}
   }else profileScope('physics3d',()=>stepPhysics3d(state.entities,dt));
+  rememberPlatforms3d(state.entities);
   profileScope('cloth3d',()=>stepCloth3d(state.entities,dt));
  };
  const isFps=vp.isFps=()=>state.playing&&workspace.mode==='3d'&&(activeSceneCamera(state.entities)?.sceneCamera3d?.mode==='firstPerson'||!activeSceneCamera(state.entities)&&!!playableActor(state.entities)&&cameraRigFor(playableActor(state.entities)).mode==='firstPerson');

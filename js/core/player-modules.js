@@ -111,6 +111,7 @@ export const playerModules=[
   "js/core/physics-contact-events-3d.js",
   "js/core/physics-overlay-2d.js",
   "js/core/physics-tools-2d.js",
+  "js/core/platform-transport.js",
   "js/core/play-2d.js",
   "js/core/play-camera.js",
   "js/core/play-cleanup.js",

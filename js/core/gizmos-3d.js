@@ -1,4 +1,5 @@
 import {timelinePreview} from './timeline-preview.js';
+import {toolsState,onToolHandlePosition} from './view-options.js';
 import {updateAffineEditorPose3d,updateEditorEntityHierarchy3d,gizmoAxis3d,snap3d} from './scene-graph-v2.js';
 import {rotationQuaternion3d,quaternionEuler3d} from './collider-3d.js';
 import {gizmoScaledDimension3d,projectedAxisDrag3d,projectedAxisScale3d,projectedAxisRotation3d,alignSceneObjects3d,snapSelected3d} from './scene-editing-3d-tools.js';
@@ -16,6 +17,8 @@ import {findGaiaRoadJunctions,roadJunctionEntity,roadJunctionBuffers3d} from './
 const ns='http://www.w3.org/2000/svg';
 const el=(tag,props={})=>{const node=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(props))node.setAttribute(k,String(v));return node};
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+// v rotated by the unit quaternion q.
+const rotateByQuaternion3d=(q,v)=>{const [x,y,z]=v,ix=q.w*x+q.y*z-q.z*y,iy=q.w*y+q.z*x-q.x*z,iz=q.w*z+q.x*y-q.y*x,iw=-q.x*x-q.y*y-q.z*z;return [ix*q.w+iw*-q.x+iy*-q.z-iz*-q.y,iy*q.w+iw*-q.y+iz*-q.x-ix*-q.z,iz*q.w+iw*-q.z+ix*-q.y-iy*-q.x]};
 export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBounds3d,getCamera,record,notify}){
  // Optional: enable math acceleration only if the Rust WASM build is present.
  if(!globalThis.__WARLIKE_BUILD__&&localStorage.getItem('warlike.gizmo.rust.enabled')==='true')void initializeRustGizmo();
@@ -327,8 +330,11 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
  let drag=null,lastTool='';
  const tool=()=>document.querySelector('.scene-tools [data-tool].active')?.dataset.tool||'move';
  const center=()=>{
-  const objects=state.entities.filter(o=>state.selected.includes(o.id)&&!o.roadSpline);
-  if(!objects.length)return null;
+  const all=state.entities.filter(o=>state.selected.includes(o.id)&&!o.roadSpline);
+  if(!all.length)return null;
+  // Unity Tool Handle Position: Pivot = the active (last selected) object, Center = the whole selection.
+  const active=[...state.selected].reverse().map(id=>all.find(o=>o.id===id)).find(Boolean)||all[0];
+  const objects=toolsState.handlePosition==='center'?all:[active];
   const pts=objects.map(objectBounds3d);
   const point=pts.reduce((p,b)=>[p[0]+b.x/pts.length,p[1]+b.y/pts.length,p[2]+b.z/pts.length],[0,0,0]);
   if(pivotMode.value==='base')point[1]=Math.min(...pts.map(b=>b.y-b.h/2));
@@ -461,8 +467,8 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
     const ray=gizmoPointerRay(event.clientX,event.clientY,rect,cam);
     return ray?axisRayParameter(ray.origin,ray.direction,pivot,direction):null;
    })(),
-   rustPivot:pivot,rustAxis:direction,
-   objects:selected.map(o=>({original:Object.fromEntries(['x','y','elevation3d','w','h','depth3d','rotation','rotationX3d','rotationZ3d','worldMatrix3d','matrixReference3d'].filter(k=>Object.hasOwn(o,k)).map(k=>[k,structuredClone(o[k])])),id:o.id,x:o.x,y:o.y,elevation3d:o.elevation3d||0,w:o.w,h:o.h,depth3d:o.depth3d??o.h,rotation:o.rotation||0,rotationX3d:o.rotationX3d||0,rotationZ3d:o.rotationZ3d||0,worldMatrix3d:Array.isArray(o.worldMatrix3d)?[...o.worldMatrix3d]:null,matrixReference3d:Array.isArray(o.matrixReference3d)?[...o.matrixReference3d]:null}))};
+   rustPivot:pivot,rustAxis:direction,handlePosition:toolsState.handlePosition,
+   objects:selected.map(o=>({original:Object.fromEntries(['x','y','elevation3d','w','h','depth3d','rotation','rotationX3d','rotationZ3d','worldMatrix3d','matrixReference3d'].filter(k=>Object.hasOwn(o,k)).map(k=>[k,structuredClone(o[k])])),id:o.id,centre:(b=>b&&[b.x,b.y,b.z])(objectBounds3d(o)),x:o.x,y:o.y,elevation3d:o.elevation3d||0,w:o.w,h:o.h,depth3d:o.depth3d??o.h,rotation:o.rotation||0,rotationX3d:o.rotationX3d||0,rotationZ3d:o.rotationZ3d||0,worldMatrix3d:Array.isArray(o.worldMatrix3d)?[...o.worldMatrix3d]:null,matrixReference3d:Array.isArray(o.matrixReference3d)?[...o.matrixReference3d]:null}))};
   event.target.setPointerCapture(event.pointerId);
  });
  layer.addEventListener('pointermove',event=>{
@@ -486,6 +492,11 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
     const next={x:a.w*q.x+a.x*q.w+a.y*q.z-a.z*q.y,y:a.w*q.y-a.x*q.z+a.y*q.w+a.z*q.x,z:a.w*q.z+a.x*q.y-a.y*q.x+a.z*q.w,w:a.w*q.w-a.x*q.x-a.y*q.y-a.z*q.z};
     if(Math.abs(degrees)<1e-9){o.rotation=start.rotation;o.rotationX3d=start.rotationX3d;o.rotationZ3d=start.rotationZ3d}
     else Object.assign(o,quaternionEuler3d(next));
+    // Center: the objects also orbit the handle (Unity); Pivot: each turns in place.
+    if(drag.handlePosition==='center'&&start.centre&&drag.rustPivot){
+     const v=start.centre.map((c,i)=>c-drag.rustPivot[i]),turned=Math.abs(degrees)<1e-9?v:rotateByQuaternion3d(a,v);
+     o.x=start.x+(turned[0]-v[0])*64;o.elevation3d=start.elevation3d+(turned[1]-v[1]);o.y=start.y+(turned[2]-v[2])*64;
+    }
    }else if(drag.mode==='scale'||drag.mode==='rect'){
     const factor=projectedAxisScale3d(drag.pivotScreen,drag.endScreen,dx,dy);
     const scaled=value=>gizmoScaledDimension3d(value,factor,snapStep);

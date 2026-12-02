@@ -1,4 +1,4 @@
-import {parseCsharpValue,parseSquadMembers,persistCsharpProperty} from '../core/csharp-inspector.js';
+import {parseCsharpValue,persistCsharpProperty} from '../core/csharp-inspector.js';
 
 // Dependency-injected UI shared by native component inspection and tactical orders.
 export function mountCsharpInspector({host,selected,entities,ready,request,changed,announce}) {
@@ -48,39 +48,8 @@ export function mountCsharpInspector({host,selected,entities,ready,request,chang
      }catch(error){announce('Inspector C# : '+error.message)}
     });card.append(form);
    }
-   if(component.type==='TacticalSquadComponent')card.append(squadControls(actor,component));
    content.append(card);
   }
- }
- function squadControls(actor,component) {
-  const box=el('div');box.className='csharp-squad-controls';
-  box.append(el('strong','Ordres tactiques · .NET'));
-  box.append(el('small','Déplacement direct en formation sur le plan X/Y de la scène. Les obstacles nécessitent encore une navigation adaptée.'));
-  const members=el('input');members.type='text';members.setAttribute('aria-label','ID des membres de l’escouade');members.placeholder='ID des membres : 2, 3, 4';
-  members.value=(entities().find(a=>a.id===actor.id)?.csharpComponents?.[component.sourceIndex]?.memberIds||[]).join(', ');
-  const assign=el('button','Affecter les membres');assign.type='button';
-  assign.onclick=async()=>{try{const memberIds=parseSquadMembers(members.value);await command('members',{memberIds});}catch(error){announce(error.message)}};
-  const x=el('input'),y=el('input');for(const [input,axis] of [[x,'X'],[y,'Y']]){input.type='number';input.step='any';input.setAttribute('aria-label','Destination '+axis+' en unités de scène');input.placeholder='Destination '+axis}
-  x.value=actor.id===selected()?.id?String(selected().x):'0';y.value=actor.id===selected()?.id?String(selected().y):'0';
-  const move=el('button','→ Déplacer'),hold=el('button','■ Maintenir'),follow=el('button','↪ Suivre');
-  const target=el('input');target.type='number';target.min='1';target.step='1';target.placeholder='ID de la cible';target.setAttribute('aria-label','ID de la cible à suivre');
-  for(const button of [move,hold,follow])button.type='button';
-  move.onclick=()=>{try{return command('move',{x:parseCsharpValue('float',x.value),y:parseCsharpValue('float',y.value)})}catch(error){announce(error.message)}};
-  hold.onclick=()=>command('hold');
-  follow.onclick=()=>{try{return command('follow',{targetId:parseCsharpValue('int',target.value)})}catch(error){announce(error.message)}};
-  async function command(action,data={}) {
-   if(!ready())return;
-   try {
-    const result=await request('/squad/command',{id:actor.id,action,...data});if(!result)return;
-    if(action==='members') {
-     const definition=entities().find(a=>a.id===actor.id)?.csharpComponents?.[component.sourceIndex];
-     if(definition?.kind==='TacticalSquad'){definition.memberIds=result.memberIds;changed('C# : membres de l’escouade')}
-    }
-    announce('Escouade : '+({Move:'déplacement',Hold:'maintien',Follow:'suivi'}[result.order]||result.order)+' · '+result.memberIds.length+' membres. Lance une étape ou l’aperçu C#.',true);
-    render(result.actor);
-   }catch(error){announce('Ordre C# : '+error.message)}
-  }
-  box.append(members,assign,x,y,move,hold,target,follow);return box;
  }
  const refresh=async()=>{
   const actor=selected();if(!actor||!ready())return;

@@ -45,7 +45,6 @@ Les trois commencent par `import './core/safe-storage.js'` : si le navigateur re
 | Boucle d'exécution | `runtime-session.js`, `gameplay.js`, `game-session.js` | [shared-runtime-and-data-ports.md](shared-runtime-and-data-ports.md) |
 | Composants | `component-registry.js`, `component-runtime.js`, `component-definitions.js` | [component-vs-prefab.md](component-vs-prefab.md) |
 | Scripts | `war-script-runtime.js`, `web-script-runtime.js`, `web-script-sandbox.js`, `script-trust.js` | [script-languages.md](script-languages.md), [script-security.md](script-security.md) |
-| Blueprint / WarNode | `logic-sequences.js`, `blueprint-*.js` | [blueprint-game-builder.md](blueprint-game-builder.md) |
 | Rendu 2D | `renderer.js`, `atmosphere-2d.js`, `tilemap-2d.js` | [scene-atmosphere.md](scene-atmosphere.md) |
 | Rendu 3D | `viewport-3d.js`, `shadow-map-3d.js`, `environment-ibl-3d.js`, `frustum-culling-3d.js`, `instancing-3d.js` | [rendering-performance-3d.md](rendering-performance-3d.md) |
 | Physique 2D | `physics-2d.js`, `physics-contact-events-2d.js` | [physics-2d.md](physics-2d.md) |

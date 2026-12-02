@@ -6,5 +6,5 @@ test('Engine has distinct package identity from Studio',()=>{
  assert.equal(pkg.private,true);
 });
 test('Engine development safety scripts remain available',()=>{
- for(const script of ['test','typecheck','test:export','test:export:browser','test:chambre07:browser'])assert.ok(pkg.scripts?.[script],script);
+ for(const script of ['test','typecheck','test:export','test:export:browser'])assert.ok(pkg.scripts?.[script],script);
 });

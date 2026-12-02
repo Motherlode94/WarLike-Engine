@@ -29,22 +29,7 @@ Les propriétés exposées utilisent `[InspectorField]`. Les composants intégr�
 public float Speed { get; set; } = 3;
 ```
 
-Pour un Vector3, `SceneKeys = "vx,vy,vz"` conserve les trois valeurs dans la définition JSON. Les paramètres incluent les véhicules, le mouvement, le suivi, la régénération, le Rigidbody simple, les équipes, les armes et les escouades.
-
-## Escouades · référence tactique Gostomel
-
-**Ukrainian Warfare: Gostomel Heroes** sert de référence de conception pour le commandement tactique : [fiche officielle du jeu](https://store.steampowered.com/app/3902520/). Le code C# ci-dessous est propre à WarLike ; aucun code ni modèle du jeu n'est distribué.
-
-1. Ouvrir un projet **3D** puis **Window → C# Runtime**.
-2. Cliquer **＋ Exemple escouade 3D** : Studio ajoute un chef, quatre soldats et un véhicule, sans supprimer la scène. Les personnages et le camion utilisent les GLB Kenney déjà intégrés : [Mini Characters](https://kenney.nl/assets/mini-characters), [Car Kit](https://kenney.nl/assets/car-kit), licence CC0.
-3. Connecter le bridge et envoyer la scène. Le chef est sélectionné et possède `TacticalSquad`.
-4. Inspecter le chef. Les ID des membres peuvent être affectés dans le panneau ou dans la définition du composant.
-5. **Déplacer** utilise des coordonnées X/Y en unités de scène. **Maintenir** interrompt le mouvement. **Suivre** accepte l'ID d'un acteur vivant extérieur à l'escouade, notamment le véhicule de l'exemple.
-6. Lancer **Exécuter 1/60 s**, **Simuler 1 seconde** ou **Aperçu C# continu**. Sélectionner le véhicule et lui envoyer une commande de conduite permet de tester le suivi.
-
-Le composant gère jusqu'à **64 membres**, une formation en deux colonnes, l'espacement, la vitesse, le suivi et le maintien des altitudes. Les unités désactivées ou mortes ne se déplacent pas. Un acteur ne peut appartenir qu'à une escouade. Les membres et paramètres restent dans la scène ; les ordres sont temporaires et ne constituent pas une sauvegarde de partie.
-
-**Limite actuelle :** le déplacement C# suit directement la destination sur un plan. Il n'utilise pas encore A*, les collisions Rapier, les couvertures, le moral ou les dégâts modulaires des véhicules. Cette brique de commandement ne constitue pas une reproduction complète de Gostomel.
+Pour un Vector3, `SceneKeys = "vx,vy,vz"` conserve les trois valeurs dans la définition JSON. Le seul composant natif intégré est le `Rigidbody` simple ; tout autre comportement s’écrit dans un `MonoBehaviour`. Les anciens composants de gameplay (armes, santé, véhicules, escouades, genres) ont été retirés : leurs données restent dans la scène et sont ignorées.
 
 ## Simulation et cycle de vie
 
@@ -52,7 +37,7 @@ Le composant gère jusqu'à **64 membres**, une formation en deux colonnes, l'es
 
 Les acteurs ou composants inactifs attendent leur activation avant `Start`. Les composants ajoutés pendant un traitement rejoignent la boucle au tick suivant. Les destructions sont différées jusqu'à la fin du tick et chaque composant est détruit une seule fois.
 
-L'aperçu exécute au plus 30 requêtes séquentielles par seconde. Fermer le panneau ou démarrer le Play Web l'arrête. **Restaurer avant aperçu** remet les poses précédentes ; une nouvelle synchronisation est ensuite nécessaire. Une modification de scène invalide les requêtes en cours avant application. Les endpoints d'Inspector et d'escouade vérifient également la révision de scène native.
+L'aperçu exécute au plus 30 requêtes séquentielles par seconde. Fermer le panneau ou démarrer le Play Web l'arrête. **Restaurer avant aperçu** remet les poses précédentes ; une nouvelle synchronisation est ensuite nécessaire. Une modification de scène invalide les requêtes en cours avant application. Les endpoints d'Inspector vérifient également la révision de scène native.
 
 Les scripts enregistrés dans les GameObjects restent exportables en `.cs`. Le bridge compile désormais les sources avant Play C# local et instancie leurs MonoBehaviour. Le navigateur transmet les sources ; la compilation et l’exécution ont lieu dans .NET.
 
@@ -65,9 +50,6 @@ Les scripts enregistrés dans les GameObjects restent exportables en `.cs`. Le b
 | `POST /tick` | Simulation et poses en unités de scène |
 | `POST /components/inspect` | `{id, revision}` : composants et schémas typés |
 | `POST /components/set` | `{id, revision, index, property, value}` : mutation validée |
-| `POST /squad/command` | `{id, revision, action, ...}` : `members`, `move`, `hold`, `follow` |
-| `POST /vehicle/input` | Conduite arcade, throttle/steer dans [-1,1] |
-| `POST /genre/action` | Actions RP, Racing, Simulation, RPG et 4X |
 
 C# emploie des mètres : X/Z au sol, Y vertical. Dans la scène Web, X/Y sont au sol, à raison de 64 unités par mètre ; `elevation3d` est déjà en mètres. Le bridge n'écoute que sur loopback et accepte les origines prévues. Les scènes sont limitées à 2 Mio, les commandes à 32 Kio.
 

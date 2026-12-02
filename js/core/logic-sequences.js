@@ -17,7 +17,8 @@ import {playAnimatorState,setAnimatorParameter} from './animator-graph.js';
 import {emitFx} from './fx-runtime.js';
 import {gameProject,safeKey} from './game-project.js';
 import {resolveInputKeys} from './input-actions.js';
-import {gameSession,resetGameSession,openGameDialogue,chooseGameDialogue,gameIsRunning,setGamePhase,setObjective,advanceObjective,completeObjective,startTimer,tickGameSession,saveGameSlot,queueLoadGame,hasGameSlot,captureGameSave,queueCheckpointRestore,queueScene,applySessionChange} from './game-session.js';
+import {removedBlueprintNode,removedBlueprintMessage} from './removed-blueprint-nodes.js';
+import {gameSession,resetGameSession,chooseGameDialogue,gameIsRunning,setGamePhase,startTimer,tickGameSession,saveGameSlot,queueLoadGame,hasGameSlot,queueScene,applySessionChange} from './game-session.js';
 import {recordEngineEvent} from './engine-diagnostics.js';
 import {coerceVariable} from './blueprint-graph.js';
 import {updateEffectRenderers,resetEffectRenderers} from './effect-renderers.js';
@@ -26,13 +27,13 @@ import {updateStandardComponents,resetStandardComponents,playDirector,pauseDirec
 import {applyImpulse3d} from './physics-3d.js';
 // WarLike Sequences — no-code event, branch, instruction and signal runtime.
 // Independent of the legacy 2D Visual Logic component; works in either workspace.
-export const sequenceEvents=['start','interact','enter','exit','keyDown','actionDown','actionHeld','actionUp','interval','signal','variableChanged','objectiveCompleted','timerExpired','triggerEnter2d','triggerStay2d','triggerExit2d','collisionEnter2d','collisionStay2d','collisionExit2d'];
+export const sequenceEvents=['start','interact','enter','exit','keyDown','actionDown','actionHeld','actionUp','interval','signal','variableChanged','timerExpired','triggerEnter2d','triggerStay2d','triggerExit2d','collisionEnter2d','collisionStay2d','collisionExit2d'];
 // Game Creator–style triggers: On Update, On Key Up, On Become Visible / Invisible, On Director Stopped.
 sequenceEvents.push("update","keyUp","becameVisible","becameInvisible","directorStopped");
-export const sequenceConditions=['dataBoolean','animatorStateIs','always','variable','localVariable','distanceLess','distanceGreater','objectEnabled','hasTag','tagCountAtLeast','tagNoneLeft','randomChance','tagMissing','distanceToPointLess','distanceToPointGreater','gameTimeAbove','objectType','entityExists','objectiveActive','objectiveComplete','timerRunning','timerExpired','gamePhaseIs','saveExists'];
+export const sequenceConditions=['dataBoolean','animatorStateIs','always','variable','localVariable','distanceLess','distanceGreater','objectEnabled','hasTag','tagCountAtLeast','tagNoneLeft','randomChance','tagMissing','distanceToPointLess','distanceToPointGreater','gameTimeAbove','objectType','entityExists','timerRunning','timerExpired','saveExists'];
 // Game Creator–style conditions (Has Component, Is Player, Is Key Pressed, Compare Distance…).
 sequenceConditions.push('hasComponent','isVisible','isPlayer','keyHeld','distanceToObjectLess','distanceToObjectGreater','directorPlaying','aboveElevation');
-export const sequenceInstructions=['skipDirector','callFunction','returnFunction','playAnimatorState','setAnimatorParameter','emitOwnedFx','emitFx','message','setVariable','addVariable','setLocal','addLocal','wait','moveObject','teleportObject','setColor','enableObject','setAnimation','emitSignal','destroyObject','setTag','removeTag','setPosition','setRotation','setScale','setVisibility','setCollision','setObjective','completeObjective','setCheckpoint','setScore','addScore','setLight','setAudio','branch','addObjectiveProgress','startTimer','stopTimer','saveGame','loadGame','restoreCheckpoint','loadScene','winGame','loseGame','pauseGame','resumeGame','showDialogue','closeDialogue','spawnObject'];
+export const sequenceInstructions=['skipDirector','callFunction','returnFunction','playAnimatorState','setAnimatorParameter','emitOwnedFx','emitFx','message','setVariable','addVariable','setLocal','addLocal','wait','moveObject','teleportObject','setColor','enableObject','setAnimation','emitSignal','destroyObject','setTag','removeTag','setPosition','setRotation','setScale','setVisibility','setCollision','setLight','setAudio','branch','startTimer','stopTimer','saveGame','loadGame','loadScene','pauseGame','resumeGame','spawnObject'];
 // Game Creator–style instructions (Transform, Physics, Debug, Flow) and Timeline control.
 sequenceInstructions.push('openLink','playSound','playVideo','pauseVideo','stopVideo','lookAtObject','rotateBy','translateBy','toggleVisibility','toggleActive','addForce','setVelocity','debugLog','waitRandom','restartSequence','stopSequence','playDirector','pauseDirector','stopDirector','playParticles','stopParticles','emitParticles','volumeWeight','weatherSet','timeSet');
 export const newSequence=()=>({enabled:true,event:'interact',key:'e',radius:96,interval:2,signal:'',once:false,conditions:[],instructions:[{type:'message',value:'Bienvenue !'}]});
@@ -95,11 +96,8 @@ export function conditionPass(c,o,ctx){
  case 'dataBoolean':pass=typedValue('boolean',c.value);break;
  case 'animatorStateIs':pass=target?._animatorFrame?.stateId===String(c.value);break;
  case 'always':pass=true;break;
- case 'objectiveActive':pass=gameSession.objectives[c.key]?.status==='active';break;
- case 'objectiveComplete':pass=gameSession.objectives[c.key]?.status==='complete';break;
  case 'timerRunning':pass=!!gameSession.timers[c.key]&&!gameSession.timers[c.key].expired;break;
  case 'timerExpired':pass=gameSession.timers[c.key]?.expired===true;break;
- case 'gamePhaseIs':pass=gameSession.phase===String(c.value);break;
  case 'saveExists':pass=hasGameSlot(ctx,c.key||'quick');break;
  case 'variable':pass=compare(sequenceRuntime.globals[c.key],c.value,c.operator||'==');break;
  // RTS extension: stock and population of the team of the tested object.
@@ -209,27 +207,16 @@ function execute(job,ctx,actionsLeft){
   case 'setScale':targetObject.scale=Math.max(.01,number(val,1));break;
   case 'setVisibility':targetObject.visible=val!==false&&String(val)!=='false';break;
   case 'setCollision':targetObject.collision3d=val!==false&&String(val)!=='false';if(targetObject.collider2d)targetObject.collider2d.enabled=targetObject.collision3d;break;
-  case 'setObjective':setObjective(key,val,a.total);rt.globals['objective:'+key]=0;rt.messages.push({text:String(val||key).slice(0,160),ttl:3});break;
-  case 'completeObjective':{const previous=gameSession.objectives[key]?.status;if(!gameSession.objectives[key])setObjective(key,key);completeObjective(key);rt.globals['objective:'+key]=1;if(previous!=='complete')emitSequenceSignal('objective:'+key);break}
-  case 'setCheckpoint':rt.globals.checkpointX=number(targetObject.x);rt.globals.checkpointY=number(targetObject.y);gameSession.checkpoint=captureGameSave({...ctx,globals:rt.globals,fired:rt.fired});break;
-  case 'setScore':rt.globals.score=number(val);break;
-  case 'addScore':rt.globals.score=number(rt.globals.score)+number(val);break;
   case 'setLight':targetObject.lightEnabled=val!==false&&String(val)!=='false';break;
   case 'setAudio':targetObject.audioEnabled=val!==false&&String(val)!=='false';break;
   case 'branch':{const yes=conditionsPass((a.conditions||[]).map(c=>resolveBlueprintAction(c,scopeFor(job,entity,ctx))),{...entity,sequenceLocal:scopeFor(job,entity,ctx).locals},ctx,a.conditionMode);const steps=safeSteps(yes?a.thenInstructions:a.elseInstructions);if(job.steps.length+steps.length>1024)throw Error('Branche trop volumineuse');job.steps.splice(job.index,0,...structuredClone(steps));break}
-  case 'addObjectiveProgress':{const was=gameSession.objectives[key]?.status;advanceObjective(key,number(val,1));if(was==='active'&&gameSession.objectives[key]?.status==='complete'){rt.globals['objective:'+key]=1;emitSequenceSignal('objective:'+key)}break}
   case 'startTimer':startTimer(key,number(val,10));break;
   case 'stopTimer':delete gameSession.timers[key];break;
   case 'saveGame':saveGameSlot({...ctx,globals:rt.globals,fired:rt.fired},a.key?key:'quick');emitSequenceSignal('game:saved');break;
   case 'loadGame':queueLoadGame(ctx,a.key?key:'quick');return count;
-  case 'restoreCheckpoint':queueCheckpointRestore();return count;
   case 'loadScene':queueScene(String(val||key),a);return count;
-  case 'winGame':setGamePhase('won',String(val||'Victoire !'));return count;
-  case 'loseGame':setGamePhase('lost',String(val||'Partie terminée'));return count;
   case 'pauseGame':setGamePhase('paused');return count;
   case 'resumeGame':setGamePhase('playing');break;
-  case 'showDialogue':openGameDialogue(a,ctx.player?.id,entity.name||'');break;
-  case 'closeDialogue':gameSession.dialogue=null;gameSession.revision++;break;
   case 'spawnObject':{const template=ctx.entities.find(o=>o.id===number(val));if(!template)throw Error('Objet modèle introuvable');if(ctx.entities.length>=10000)throw Error('Limite de 10000 objets atteinte');const copy=structuredClone(template);copy.id=ctx.allocateId?ctx.allocateId():Math.max(0,...ctx.entities.map(o=>o.id))+1;copy.name=String(a.name||template.name+' · instance');copy.x=number(a.x,template.x+40);copy.y=number(a.y,template.y);copy.playable3d=false;delete copy._sequenceDestroyed;delete copy.sequenceLocal;delete copy.sequenceLocalTypes;ctx.entities.push(copy);break}
  case 'lookAtObject':{const other=a.otherRole==='player'||!(number(a.otherId)>0)?ctx.player:ctx.entities.find(o=>o.id===number(a.otherId));if(!other||other===targetObject)throw Error('Cible du regard introuvable');const dx=(number(other.x)+number(other.w)/2)-(number(targetObject.x)+number(targetObject.w)/2),dy=(number(other.y)+number(other.h)/2)-(number(targetObject.y)+number(targetObject.h)/2);if(Math.hypot(dx,dy)>1e-6)targetObject.rotation=Math.atan2(dx,-dy)*180/Math.PI+number(val);break}
  case 'rotateBy':targetObject.rotation=number(targetObject.rotation)+number(val,90);break;
@@ -258,7 +245,8 @@ function execute(job,ctx,actionsLeft){
  case 'pauseDirector':if(!pauseDirector(targetObject))throw Error('Playable Director requis sur la cible');break;
  case 'stopDirector':if(!stopDirector(targetObject))throw Error('Playable Director requis sur la cible');break;
   case 'wait':job.wait=Math.min(120,Math.max(0,number(val,.5)));afterBlueprintAction(job,entity);return count;
-  default:traceAction(job,a,'error','Instruction inconnue : '+a.type);
+  // A node removed from WarLike stays in the saved graph and is skipped (Play and export warn once).
+  default:if(removedBlueprintNode(a.type,'action'))traceAction(job,a,'skipped',removedBlueprintMessage(a.type,'action'));else traceAction(job,a,'error','Instruction inconnue : '+a.type);
   }}catch(error){traceAction(job,a,'error',String(error.message||error))}
   if(afterBlueprintAction(job,entity)||blueprintDebugger.paused)return count;
  }
@@ -373,7 +361,6 @@ export function updateSequences(dt,ctx){
   case 'directorStopped':trigger=signals.includes('director:'+(number(s.signal)>0?number(s.signal):o.id)+':stopped');break;
   case 'signal':trigger=signals.includes(String(s.signal||''));if(trigger&&signalActors.has(String(s.signal||'')))eventPlayer=objects.find(p=>p.id===signalActors.get(String(s.signal||'')))||player;break;
   case 'variableChanged':{const value=rt.globals[s.variable||'score'],previous=rt.observed.get(sequenceKey);trigger=rt.observed.has(sequenceKey)&&previous!==value;rt.observed.set(sequenceKey,value);break}
-  case 'objectiveCompleted':trigger=signals.includes('objective:'+String(s.signal||s.variable||''));break;
   case 'timerExpired':trigger=signals.includes('timer:'+String(s.signal||s.variable||''));break;
   case 'interval':{const key='interval:'+sequenceKey,next=rt.cooldowns.get(key)??(rt.time+Math.max(.1,number(s.interval,2)));trigger=rt.time>=next;if(trigger||!rt.cooldowns.has(key))rt.cooldowns.set(key,rt.time+Math.max(.1,number(s.interval,2)));break}
   }

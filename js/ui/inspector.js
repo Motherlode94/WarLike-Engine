@@ -43,6 +43,7 @@ import {availableClips} from '../assets/animation-vfx.js';
 import {getAsset} from '../assets/catalog.js';
 import {state,active,notify,replaceEntities} from '../core/state.js';
 import {record} from '../core/history.js';
+import {removedComponentsOf,dropRemovedComponent} from '../core/removed-components.js';
 import {updateAffineEditorPose3d,updateEditorEntityHierarchy3d,deleteEntitySubtrees,validateBoneSocketTarget3d} from '../core/scene-graph-v2.js';
 let inspectorFieldSerial=0;
 function deleteInspectedObject(object){if(state.playing)return;const result=deleteEntitySubtrees(state.entities,[object.id]);if(!result.removed.size)return;replaceEntities(result.entities,'inspector');state.selected=state.selected.filter(id=>!result.removed.has(id));record('Supprimer '+object.name+' et ses enfants');notify()}
@@ -74,12 +75,7 @@ function component(parent,title,build){
 
 }
 const nativeComponentCatalog={
- 'Gameplay / Combat':{Weapon:{damage:25,fireRate:8,magazineSize:30},Damageable:{armor:0,invulnerable:false},Health:{regen:0},Projectile:{speed:30,damage:20,lifetime:5},Rigidbody:{gravity:9.81,restitution:0,friction:.5}},
- 'Gameplay / Deathmatch':{Team:{teamId:0,friendlyFire:false},Score:{},Respawn:{delay:5},DeathmatchRules:{matchDuration:600,scoreLimit:25,countdown:3},SpawnPoint:{teamId:-1,radius:1},AmmoPickup:{amount:30},HealthPickup:{healAmount:35},KillZone:{damage:10000},ObjectiveZone:{teamId:-1,captureTime:10}},
- 'Movement / AI':{AutoRotate:{speed:90},LinearMotion:{vx:0,vy:0,vz:0},FollowActor:{targetId:1,speed:3,stopDistance:1}},
- 'Vehicles / C#':{VehicleController:{maxSpeed:310,acceleration:225,brakeForce:310,turnRate:145,drag:1.15,reverseRatio:.45}},
- 'Tactical / C#':{TacticalSquad:{memberIds:[],speed:3,spacing:1.5,followDistance:4}},
- 'Genres / C#':{Roleplay:{money:50,reputation:0},RacingRules:{},SimulationEconomy:{money:100,materials:5},RpgProgression:{gold:100},FourXEmpire:{}}
+ 'Physics / C#':{Rigidbody:{gravity:9.81,restitution:0,friction:.5}}
  };
 
 function renderNativeComponents(root,o){
@@ -114,7 +110,17 @@ function openCSharpEditor(){
  document.dispatchEvent(new CustomEvent('warlike:script-open',{detail:{language:'csharp',entityId:inspectedObjects().at(-1)?.id}}));
 }
 
-function finishInspector(root,o,templates){renderWebScriptInspector(root,o,{component});renderWarScriptInspector(root,o,{component});if(o.csharpScript)component(root,'Script C#',body=>{const reference=document.createElement('p');reference.textContent=o.csharpScript.name||'Script C#';const open=document.createElement('button');open.type='button';open.textContent='Ouvrir dans Script Studio';open.onclick=openCSharpEditor;const native=document.createElement('button');native.type='button';native.textContent='Utiliser Play C# natif';native.disabled=state.playing;native.onclick=()=>{gameProject.runtimeBackend='native';record('Play C# natif');notify()};const portable=document.createElement('button');portable.type='button';portable.textContent='Convertir et utiliser WarScript Web';portable.disabled=state.playing||o.csharpScript.enabled===false;const help=document.createElement('p');help.textContent='Conversion du sous-ensemble compatible, sans compilation .NET. Garde le C# original, le désactive sur cet objet et active sa copie WarScript pour Play et export Web. Les API incompatibles bloquent la conversion.';portable.onclick=()=>{if(state.playing)return;try{const result=createCSharpWebCopy(o,gameProject,state.entities);Object.assign(o,result.entity);Object.assign(gameProject,result.project);record('Créer la copie WarScript Web du C#');notify()}catch(error){globalThis.alert?.('Conversion impossible : '+error.message)}};body.append(reference,open,native,help,portable)});renderBlueprintInstance(root,o,component);if(o.animatorGraph)component(root,'Animator',body=>{
+// Components removed from WarLike: their data stays on the object (never erased on load or save).
+// The card says so; only an explicit click removes the data, with Undo.
+function removedComponentCards(root,o){
+ for(const c of removedComponentsOf(o))component(root,'Composant supprimé · '+c.name,body=>{
+  const note=document.createElement('p');note.className='inspector-warning';note.textContent='Ce composant n’existe plus dans WarLike. Ses données sont conservées dans le projet mais n’ont plus aucun effet en Play ni à l’export. Écris ce comportement dans un script (WarScript, C#, JavaScript) ou avec WarNode / Blueprint.';
+  const drop=document.createElement('button');drop.type='button';drop.textContent='Retirer ces données';drop.disabled=state.playing;
+  drop.onclick=()=>{if(state.playing)return;if(dropRemovedComponent(o,c.key)){record('Retirer le composant supprimé '+c.name);notify()}};
+  body.append(note,drop);
+ });
+}
+function finishInspector(root,o,templates){removedComponentCards(root,o);renderWebScriptInspector(root,o,{component});renderWarScriptInspector(root,o,{component});if(o.csharpScript)component(root,'Script C#',body=>{const reference=document.createElement('p');reference.textContent=o.csharpScript.name||'Script C#';const open=document.createElement('button');open.type='button';open.textContent='Ouvrir dans Script Studio';open.onclick=openCSharpEditor;const native=document.createElement('button');native.type='button';native.textContent='Utiliser Play C# natif';native.disabled=state.playing;native.onclick=()=>{gameProject.runtimeBackend='native';record('Play C# natif');notify()};const portable=document.createElement('button');portable.type='button';portable.textContent='Convertir et utiliser WarScript Web';portable.disabled=state.playing||o.csharpScript.enabled===false;const help=document.createElement('p');help.textContent='Conversion du sous-ensemble compatible, sans compilation .NET. Garde le C# original, le désactive sur cet objet et active sa copie WarScript pour Play et export Web. Les API incompatibles bloquent la conversion.';portable.onclick=()=>{if(state.playing)return;try{const result=createCSharpWebCopy(o,gameProject,state.entities);Object.assign(o,result.entity);Object.assign(gameProject,result.project);record('Créer la copie WarScript Web du C#');notify()}catch(error){globalThis.alert?.('Conversion impossible : '+error.message)}};body.append(reference,open,native,help,portable)});renderBlueprintInstance(root,o,component);if(o.animatorGraph)component(root,'Animator',body=>{
  const row=(name,value)=>{const item=document.createElement('div');item.className='inspector-animator-field';
   const label=document.createElement('span');label.textContent=name;
   const current=document.createElement('span');current.textContent=value;current.title=value;item.append(label,current);body.append(item)};

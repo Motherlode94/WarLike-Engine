@@ -76,54 +76,19 @@ try{
  await page.evaluate(async()=>{const {openProject}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/project-hub.js'):import('/js/core/project-hub.js'));openProject('tree-legacy')});assert.deepEqual(await data(),fixture.workspaces['2d'].entities);
  await page.evaluate(async id=>{const {openProject}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/project-hub.js'):import('/js/core/project-hub.js'));openProject(id)},current.id);assert.deepEqual(await data(),current.entities);
  report.checks.push('Save/reload/reopen/export, switch 3D→2D and old/new project round trip preserve entities exactly');
- // Configure each real player component explicitly, link its game camera,
- // then exercise native Play and Stop; no transient Horror checkbox is involved.
+ // Native Play and Stop on plain components: a Player-tagged object and a falling Rigidbody, no player
+ // controller, AI or genre component. Stop must restore the authored scene.
  await page.evaluate(async()=>{
-  const [{createProject},{state,notify},{prefab3d}]=await Promise.all([(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/project-hub.js'):import('/js/core/project-hub.js')),(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js')),(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/assets/catalog-3d.js'):import('/js/assets/catalog-3d.js'))]);
-  createProject('Kits de construction','3d');const {createCleanStarterScene3d}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/clean-starter-scene.js'):import('/js/core/clean-starter-scene.js'));state.entities=createCleanStarterScene3d();state.nextId=4;const actor=prefab3d('free-space-kit-astronautb',state.nextId++,0,0);actor.name='Joueur Horror';state.entities.push(actor);state.selected=[actor.id];notify();
+  const [{createProject},{state,notify},{defaultRigidbody3d}]=await Promise.all([(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/project-hub.js'):import('/js/core/project-hub.js')),(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js')),(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/physics-3d.js'):import('/js/core/physics-3d.js'))]);
+  createProject('Play natif sans gameplay','3d');
+  state.entities.push({id:8001,name:'Player',type:'mesh3d',tags:['Player'],x:0,y:0,w:24,h:64,depth3d:24,elevation3d:0,collision3d:true},
+   {id:8005,name:'Physique',type:'mesh3d',x:-100,y:-100,w:24,h:24,depth3d:24,elevation3d:2,collision3d:true,rigidbody3d:defaultRigidbody3d()});
+  state.nextId=8006;state.selected=[];notify();
  });
- await page.evaluate(async()=>{const {state,notify}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));const {addObjectComponent}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/component-definitions.js'):import('/js/core/component-definitions.js'));const {linkActorSceneCamera}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/scene-camera-3d.js'):import('/js/core/scene-camera-3d.js'));const actor=state.entities.find(o=>o.name==='Joueur Horror');for(const id of ['controller3d','stats','inventory','adventure','cameraRig','animatorGraph','horrorSettings','inputActions'])addObjectComponent(actor,id,'3d');actor.cameraRig.mode='firstPerson';linkActorSceneCamera(state.entities,actor);notify()});
- await page.locator('#openBlueprint').click();await page.locator('.bp-tab').filter({hasText:'Mes comportements'}).click();assert.equal(await page.locator('.bp-template-card').count(),0);await page.screenshot({path:path.join(out,'manual-blueprint.png')});await page.locator('#blueprintClose').click();
- const authored=await data();const horrorPlayer=authored.find(o=>o.name==='Joueur Horror');assert(horrorPlayer.horrorSettings.enabled&&horrorPlayer.inputActions.enabled);assert.equal(authored.find(o=>o.sceneCamera3d)?.sceneCamera3d.mode,'firstPerson');
- await page.locator('#play').click();
- await waitForBrowserCondition(page,async()=>{const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));const {horror}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/horror-survival.js'):import('/js/core/horror-survival.js'));return state.playing&&horror.enabled});
- await page.locator('#canvas3d').focus();await page.keyboard.press('l');
- await waitForBrowserCondition(page,async()=>!(await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/horror-survival.js'):import('/js/core/horror-survival.js'))).horror.flashlight);
- await page.keyboard.down('w');
- await waitForBrowserCondition(page,async initial=>{const p=(await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'))).state.entities.find(o=>o.name==='Joueur Horror');return Math.hypot(p.x-initial.x,p.y-initial.y)>5},horrorPlayer);await page.keyboard.up('w');
- await page.locator('#play').click();await waitForBrowserCondition(page,async()=>!(await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'))).state.playing);
- assert.deepEqual(await data(),authored,'Stop restores every authored component after actual movement');assert.equal(await page.evaluate(async()=>(await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/horror-survival.js'):import('/js/core/horror-survival.js'))).horror.enabled),false);
- report.checks.push('Manual components link Main Camera, start native Horror, move with W, toggle lamp with L, and restore the authored scene on Stop');
- // The shared target selector must run from the actual native Play loop, in both workspaces.
- for(const combatMode of ['2d','3d']){
-  await page.evaluate(async mode=>{
-   const [{createProject},{state,notify},{hostileCombatActors},{defaultController,defaultStats}]=await Promise.all([(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/project-hub.js'):import('/js/core/project-hub.js')),(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js')),import('/scripts/fixtures/hostile-combat.mjs'),(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/gameplay-components.js'):import('/js/core/gameplay-components.js'))]);
-   createProject('Combat natif '+mode,mode);
-   if(mode==='2d')state.entities=[];
-   const player={id:4,name:'Joueur témoin',type:'player',playable3d:mode==='3d',x:0,y:0,w:24,h:64,depth3d:24,elevation3d:.25,stats:defaultStats(),team:'blue',collision3d:true};
-   if(mode==='3d')player.controller3d=defaultController();
-   state.entities.push(...hostileCombatActors({elevation:mode==='3d'?.25:0}),player);state.nextId=8005;state.selected=[8001];notify();
-  },combatMode);
-  const beforeCombat=await data();await page.locator('#play').click();
-  await waitForBrowserCondition(page,async()=>{const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));return state.playing&&state.entities.find(o=>o.id===8002)?.stats.health<100});
-  const combat=await page.evaluate(async()=>{const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));return state.entities.filter(o=>[4,8001,8002,8003,8004].includes(o.id)).map(o=>({id:o.id,health:o.stats.health,target:o.ai?.targetId}))});
-  assert.equal(combat.find(o=>o.id===8001).target,8002,JSON.stringify(combat));assert.equal(combat.find(o=>o.id===8003).health,100);assert.equal(combat.find(o=>o.id===8004).health,100);assert.equal(combat.find(o=>o.id===4).health,100);
-  await page.screenshot({path:path.join(out,'hostile-combat-'+combatMode+'.png')});
-  await page.locator('#play').click();await waitForBrowserCondition(page,async()=>!(await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'))).state.playing);
-  assert.deepEqual(await data(),beforeCombat,'Stop restores authored NPC health, targets and components');
-  report.checks.push(combatMode+': real Play loop attacks a hostile NPC, protects ally/player/inactive target and restores the scene on Stop');
- }
- // Physics and faction AI also advance when every character is an NPC.
- await page.evaluate(async()=>{
-  const [{createProject},{state,notify},{hostileCombatActors},{defaultAi},{defaultRigidbody3d}]=await Promise.all([(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/project-hub.js'):import('/js/core/project-hub.js')),(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js')),import('/scripts/fixtures/hostile-combat.mjs'),(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/gameplay-components.js'):import('/js/core/gameplay-components.js')),(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/physics-3d.js'):import('/js/core/physics-3d.js'))]);
-  createProject('Combat sans joueur','3d');const actors=hostileCombatActors({elevation:.25});
-  actors.find(o=>o.id===8002).ai={...defaultAi(),speed:0,patrolRadius:0};actors.find(o=>o.id===8003).ai={...defaultAi(),detection:0,speed:0,patrolRadius:0};
-  state.entities.push(...actors,{id:8005,name:'Physique sans joueur',type:'mesh3d',x:-100,y:-100,w:24,h:24,depth3d:24,elevation3d:2,collision3d:true,rigidbody3d:defaultRigidbody3d()});state.nextId=8006;state.selected=[];notify();
- });
- const noPlayerBefore=await data();await page.locator('#play').click();
- await waitForBrowserCondition(page,async()=>{const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));return state.entities.find(o=>o.id===8002)?.stats.health<100&&state.entities.find(o=>o.id===8005)?.elevation3d<1.8});
- assert.equal(await page.evaluate(async()=>{const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js')),{playableActor}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/viewport-3d-shared.js'):import('/js/core/viewport-3d-shared.js'));return playableActor(state.entities)}),null);
- await page.locator('#play').click();await waitForBrowserCondition(page,async()=>!(await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'))).state.playing);assert.deepEqual(await data(),noPlayerBefore);
- report.checks.push('NPC-only 3D scene: no AI is promoted to player, real NPC damage and falling Rigidbody advance, Stop restores authored scene');
+ const plainBefore=await data();await page.locator('#play').click();
+ await waitForBrowserCondition(page,async()=>{const {state}=(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));return state.playing&&state.entities.find(o=>o.id===8005)?.elevation3d<1.5});
+ await page.locator('#play').click();await waitForBrowserCondition(page,async()=>!((globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'))).state.playing);
+ assert.deepEqual(await data(),plainBefore,'Stop restores the authored scene');
+ report.checks.push('3D Play without gameplay components: the Rigidbody falls, Stop restores the authored scene');
  assert.deepEqual(report.errors,[],'No browser JavaScript errors');report.status='PASS';console.log(JSON.stringify(report,null,2));
 }catch(error){report.failure=error.message;report.css=await page?.evaluate(()=>{const node=document.querySelector('.unity-hierarchy-row[data-object-id="4"] .hierarchy-object-label'),found=[];const scan=rules=>{for(const rule of rules){if(rule.selectorText&&node?.matches(rule.selectorText)&&(rule.style?.background||rule.style?.backgroundColor))found.push({selector:rule.selectorText,background:rule.style.background||rule.style.backgroundColor});if(rule.cssRules)scan(rule.cssRules)}};for(const sheet of document.styleSheets)try{scan(sheet.cssRules)}catch{};return found}).catch(()=>[]);report.debug=await page?.evaluate(()=>({clicks:window.__treeClicks,query:document.getElementById('hierarchySearch')?.value,folds:localStorage.getItem('warlike.hierarchy.folds.v1'),parent:document.querySelector('.unity-hierarchy-row[data-object-id="4"]')?.outerHTML})).catch(()=>null);await page?.screenshot({path:path.join(out,'failure.png')}).catch(()=>{});throw error}finally{await writeFile(path.join(out,'report.json'),JSON.stringify(report,null,2));await browser?.close();server.closeAllConnections();await new Promise(resolve=>server.close(resolve))}

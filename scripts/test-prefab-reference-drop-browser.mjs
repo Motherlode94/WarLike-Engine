@@ -1,19 +1,22 @@
 import assert from 'node:assert/strict';
 import {nativeFixture,runNativeAcceptance} from './native-gameplay-browser.mjs';
-import {defaultNavigationAgent} from '../js/core/navigation-agent.js';
+import {defaultJoint2d} from '../js/core/physics-tools-2d.js';
+import {defaultJoint3d} from '../js/core/collider-3d.js';
+// The reference field under test: the connected body of a Joint (disabled, so Play leaves the bodies alone).
+const jointKey=mode=>mode==='3d'?'joint3d':'joint2d';
 import {captureBrowserFrame} from './capture-browser-frame.mjs';
 const fixture=mode=>{
  const f=nativeFixture(mode);f.requireBlank=true;f.entities=f.entities.filter(o=>o.id!==10&&o.id!==9000);
  const object=(id,name,x,y)=>({id,name,type:'object',x,y,w:48,h:48,depth3d:48,elevation3d:1,rotation:0,color:'#8195ef',unknownLegacyComponent:{keep:42}});
  const a=object(10,'Référence A',90,90),b=object(20,'Référence B',250,90),parent=object(30,'Parent de destination',500,100),root=object(40,'Prefab utilisateur',200,300),child=object(41,'Enfant du prefab',240,260);
- for(const entity of [a,b,child])entity.navigationAgent={...defaultNavigationAgent(),enabled:false,targetId:entity===child?40:0};
+ for(const entity of [a,b,child])entity[jointKey(mode)]={...(mode==='3d'?defaultJoint3d():defaultJoint2d()),enabled:false,targetId:entity===child?40:0};
  child.parentId=40;child.elevation3d=.25;
  root.sequence={name:'Comportement utilisateur',enabled:true,event:'start',conditions:[],instructions:[{type:'setColor',value:'#59bdaa'}]};
  f.entities.push(a,b,parent,root,child);return f;
 };
 const verify=async(page,mode,exported)=>{
  await page.waitForFunction(()=>window.__nativeState.entities.filter(o=>o.prefabInstanceRootId===o.id&&o.id!==40).every(o=>o.color==='#59bdaa'));
- const result=await page.evaluate(()=>window.__nativeState.entities.map(o=>({id:o.id,parentId:o.parentId,root:o.prefabInstanceRootId,target:o.navigationAgent?.targetId,controller:o.controller2d||o.controller3d||o.playable3d,keep:o.unknownLegacyComponent?.keep})));
+ const result=await page.evaluate(()=>window.__nativeState.entities.map(o=>({id:o.id,parentId:o.parentId,root:o.prefabInstanceRootId,target:(o.joint3d||o.joint2d)?.targetId,controller:o.controller2d||o.controller3d||o.playable3d,keep:o.unknownLegacyComponent?.keep})));
  const roots=result.filter(o=>o.root===o.id&&o.id!==40);assert.equal(roots.length,2);
  for(const root of roots){const child=result.find(o=>o.parentId===root.id&&o.root===root.id);assert(child);assert.equal(child.target,root.id);assert.equal(child.keep,42);assert(!root.controller&&!child.controller)}
  assert.equal(result.find(o=>o.id===10).target,30);assert.equal(result.find(o=>o.id===20).target,30);
@@ -27,17 +30,17 @@ verify.beforePlay=async(page,mode,exported)=>{
  const history=async name=>{await page.locator('#studioMenus>details>summary').filter({hasText:/^Édition$/}).click();await page.getByRole('menu',{name:'Édition',exact:true}).getByRole('menuitem').filter({has:page.locator('.unity-menu-label').filter({hasText:new RegExp('^'+name+'$')})}).click()};
  console.log('Prefab/reference '+mode+': Inspector reference');
  await page.evaluate(async()=>{const {record}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/history.js'):import('/js/core/history.js'));record('État initial explicitement construit')});
- await select([10]);const nav=page.locator('#properties .inspector-component[data-component-key="navigationAgent"]');
+ await select([10]);const nav=page.locator('#properties .inspector-component[data-component-key="'+jointKey(mode)+'"]');
  await nav.locator(':scope>summary').click();const reference=nav.locator('select[data-object-reference]');
  await reference.waitFor({state:'visible'});await page.locator('.inspector-lock').click();await select([30]);
  const before=await snapshot();await handle(20).dragTo(reference);
- let entities=await snapshot();assert.equal(entities.find(o=>o.id===10).navigationAgent.targetId,20,'Locked Inspector object receives the reference');
+ let entities=await snapshot();assert.equal(entities.find(o=>o.id===10)[jointKey(mode)].targetId,20,'Locked Inspector object receives the reference');
  const placements=items=>items.map(o=>[o.id,o.parentId,o.x,o.y,o.elevation3d]);assert.deepEqual(placements(entities),placements(before),'Assigning a reference must never move or reparent the dragged object');
- await history('Annuler');assert.equal((await snapshot()).find(o=>o.id===10).navigationAgent.targetId,0);await history('Rétablir');assert.equal((await snapshot()).find(o=>o.id===10).navigationAgent.targetId,20);
+ await history('Annuler');assert.equal((await snapshot()).find(o=>o.id===10)[jointKey(mode)].targetId,0);await history('Rétablir');assert.equal((await snapshot()).find(o=>o.id===10)[jointKey(mode)].targetId,20);
  await page.locator('.inspector-lock').click();await select([10,20]);
- const common=page.locator('#properties .inspector-component[data-component-key="navigationAgent"]');await common.locator(':scope>summary').click();
+ const common=page.locator('#properties .inspector-component[data-component-key="'+jointKey(mode)+'"]');await common.locator(':scope>summary').click();
  const commonReference=common.locator('select[data-object-reference]');await handle(30).dragTo(commonReference);
- entities=await snapshot();assert.equal(entities.find(o=>o.id===10).navigationAgent.targetId,30);assert.equal(entities.find(o=>o.id===20).navigationAgent.targetId,30);
+ entities=await snapshot();assert.equal(entities.find(o=>o.id===10)[jointKey(mode)].targetId,30);assert.equal(entities.find(o=>o.id===20)[jointKey(mode)].targetId,30);
  const bound=await snapshot();if(!await commonReference.isVisible())await common.locator(':scope>summary').click();await handle(10).dragTo(commonReference);assert.deepEqual(await snapshot(),bound,'Multiple source objects cannot be silently reduced to one reference');
  console.log('Prefab/reference '+mode+': save authored hierarchy');
  await select([40]);const prefabPanel=page.locator('#properties .inspector-prefab');await prefabPanel.locator(':scope>summary').click();await prefabPanel.getByRole('button',{name:'Créer un prefab avec ses enfants',exact:true}).click();
@@ -48,11 +51,11 @@ verify.beforePlay=async(page,mode,exported)=>{
  console.log('Prefab/reference '+mode+': Scene drop and Undo');
  await asset.dragTo(canvas,{targetPosition:{x:rect.width*.65,y:rect.height*.6}});await page.waitForFunction(n=>window.__nativeState.entities.length===n,beforeDrop.length+2);
  entities=await snapshot();const newRoot=entities.find(o=>o.prefabInstanceRootId===o.id&&!beforeDrop.some(old=>old.id===o.id));assert(newRoot);
- assert.equal(entities.find(o=>o.parentId===newRoot.id).navigationAgent.targetId,newRoot.id);
+ assert.equal(entities.find(o=>o.parentId===newRoot.id)[jointKey(mode)].targetId,newRoot.id);
  await history('Annuler');assert.deepEqual(await snapshot(),beforeDrop,'One Undo removes the complete instance');await history('Rétablir');
  console.log('Prefab/reference '+mode+': Hierarchy drop');
  const count=(await snapshot()).length;await asset.dragTo(row(30));await page.waitForFunction(n=>window.__nativeState.entities.length===n,count+2);
- entities=await snapshot();const underParent=entities.find(o=>o.parentId===30&&o.prefabInstanceRootId===o.id);assert(underParent);assert.equal(entities.find(o=>o.parentId===underParent.id).navigationAgent.targetId,underParent.id);
+ entities=await snapshot();const underParent=entities.find(o=>o.parentId===30&&o.prefabInstanceRootId===o.id);assert(underParent);assert.equal(entities.find(o=>o.parentId===underParent.id)[jointKey(mode)].targetId,underParent.id);
  assert.equal(await page.evaluate(()=>localStorage.getItem('warlike.prefabs.library.v1')),stored,'Dropping an instance never rewrites the authored prefab definition');
  await captureBrowserFrame(page,new URL('../.validation-tools/native-prefab-reference-drop/'+mode+'-authored.png',import.meta.url).pathname);
 };

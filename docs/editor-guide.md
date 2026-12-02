@@ -21,7 +21,6 @@ Un nouveau projet 3D contient seulement Main Camera, Terrain et Directional Ligh
 
 | Zone | Rôle | Code | Document |
 | --- | --- | --- | --- |
-| Hub | Créer, ouvrir, dupliquer, renommer et supprimer des projets ; choisir 2D ou 3D et le type de jeu | `js/core/project-hub.js`, `js/ui/simple-hub.js` | [genre-templates.md](genre-templates.md) |
 | Barre de menus | Fichier, Édition, GameObject, Assets, Component, Game, Window, Aide | `js/ui/studio-menu.js`, `js/ui/unity-menubar.js` | — |
 | Barre d'outils | 🎨 Éditeur, ▦ Bibliothèque d'outils, ＋ Créer, ✦ Rendu, Affichage, Play, sauvegarde | `js/editor.js`, `js/ui/scene-view-toolbar.js` | [editor-create-menu.md](editor-create-menu.md) |
 | Hierarchy | Arbre des objets, sélection, recherche, glisser pour re-parenter | `js/ui/hierarchy-view.js` | [editor-tree-game-kits.md](editor-tree-game-kits.md) |
@@ -127,7 +126,7 @@ Les projets restent dans ce navigateur et cette origine : effacer les données d
 
 | Outil | Document |
 | --- | --- |
-| Blueprint Studio / WarNode | [blueprint-game-builder.md](blueprint-game-builder.md), [blueprint-inspector.md](blueprint-inspector.md) |
+| Blueprint Studio / WarNode |, [blueprint-inspector.md](blueprint-inspector.md) |
 | Script Studio | [script-languages.md](script-languages.md), [warscript.md](warscript.md) |
 | Animation Studio, Animator, Timeline | [animation-studio.md](animation-studio.md), [animator-controller-preservation.md](animator-controller-preservation.md) |
 | FX Studio et coop locale | [creative-studios-and-lan.md](creative-studios-and-lan.md) |

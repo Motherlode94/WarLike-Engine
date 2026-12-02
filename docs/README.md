@@ -65,7 +65,6 @@ Ce dossier contient plus de cent documents écrits au fil des versions. Cette pa
 - [warscript.md](warscript.md) — le langage WarScript
 - [warscript-csharp-conversion.md](warscript-csharp-conversion.md) — conversion WarScript → C#
 - [script-security.md](script-security.md) — sécurité et autorisation des scripts
-- [blueprint-game-builder.md](blueprint-game-builder.md) — Blueprint Studio, de l'idée au jeu Web
 - [blueprint-inspector.md](blueprint-inspector.md) — Hub, Mon Blueprint et Détails
 - [native-blueprint-actions.md](native-blueprint-actions.md) — actions d'entrée nommées dans Blueprint
 - [native-script-actions.md](native-script-actions.md) — actions de script natives
@@ -95,7 +94,6 @@ Ce dossier contient plus de cent documents écrits au fil des versions. Cette pa
 - [physics2d-contact-events.md](physics2d-contact-events.md) — événements Collision et Trigger 2D
 - [RAPIER-PLAYMODE.md](RAPIER-PLAYMODE.md) — physique 3D et personnages
 - [physical-object-interaction-3d.md](physical-object-interaction-3d.md) — interaction physique avec les objets 3D
-- [native-platform-motion.md](native-platform-motion.md) — plateformes mobiles
 
 ## Animation
 
@@ -108,31 +106,17 @@ Ce dossier contient plus de cent documents écrits au fil des versions. Cette pa
 
 - [native-gamepad.md](native-gamepad.md), [native-gamepad-focus.md](native-gamepad-focus.md) — manette et focus
 - [native-custom-input.md](native-custom-input.md), [native-remapped-interaction.md](native-remapped-interaction.md) — entrées personnalisées et remappées
-- [native-2d-driver-input.md](native-2d-driver-input.md), [native-3d-driver-input.md](native-3d-driver-input.md) — entrées du conducteur
 - [warlike-native-ui.md](warlike-native-ui.md), [native-game-ui-phase3.md](native-game-ui-phase3.md) — interface native des jeux
-- [native-hud.md](native-hud.md), [native-objective-hud.md](native-objective-hud.md) — HUD et objectifs
-- [native-checkpoint.md](native-checkpoint.md), [native-scene-spawn.md](native-scene-spawn.md) — points de contrôle et entrées de scène
+- [native-hud.md](native-hud.md) — HUD
+- [native-scene-spawn.md](native-scene-spawn.md) — entrées de scène
 
 ## Combat et IA
 
-- [combat-scripts.md](combat-scripts.md) — trois méthodes pour construire le même combat
-- [combat-blueprints.md](combat-blueprints.md), [combat-melee.md](combat-melee.md), [combat-firearms.md](combat-firearms.md), [combat-magic.md](combat-magic.md) — combat 2D / 3D
-- [native-faction-combat.md](native-faction-combat.md), [native-care-inventory.md](native-care-inventory.md) — factions, soins et transferts
-- [ai-authoring.md](ai-authoring.md), [enemy-intelligence.md](enemy-intelligence.md) — IA des ennemis et des NPC
-- [fps-extension.md](fps-extension.md), [rts-extension.md](rts-extension.md) — extensions FPS et RTS
-- [platformer-extension.md](platformer-extension.md) — extension Action-Plateforme 2D (ennemis, pièges, attaque, vies, kit)
-- [battle-royale-extension.md](battle-royale-extension.md) — extension Battle Royale 3D (zone, combattants, dernier debout, kit)
-- [simulation-extension.md](simulation-extension.md) — extension Simulation 2D/3D (machines, stocks, vente, panneau, kit)
 - [scene-atmosphere.md](scene-atmosphere.md) — Volume, Fog, Sky, Weather en 2D et en 3D
 - [browser-diagnostic.md](browser-diagnostic.md) — page `diagnostic.html` : ce que fait un navigateur et sa carte graphique
-- [showcase-scenes.md](showcase-scenes.md) — vitrines jouables 3D et 2D
-- [fps-tps-directional-certification.md](fps-tps-directional-certification.md), [p5-fps-tps-certification.md](p5-fps-tps-certification.md) — certification FPS / TPS
 
 ## Véhicules
 
-- [vehicle-driving.md](vehicle-driving.md), [vehicle-physics-foundation.md](vehicle-physics-foundation.md) — conduite et fondation physique
-- [ground-vehicle-rapier.md](ground-vehicle-rapier.md), [ground-vehicle-editor-v3.md](ground-vehicle-editor-v3.md) — véhicules terrestres
-- [aircraft-flight-physics.md](aircraft-flight-physics.md), [aircraft-rapier-v2.md](aircraft-rapier-v2.md), [aircraft-pilot-v3.md](aircraft-pilot-v3.md), [aircraft-camera-v4.md](aircraft-camera-v4.md), [aircraft-certification-v5.md](aircraft-certification-v5.md), [aircraft-systems-v6.md](aircraft-systems-v6.md), [aircraft-landing-gear-v7.md](aircraft-landing-gear-v7.md) — véhicules aériens, V1 à V7
 
 ## Ressources, import et export
 
@@ -144,15 +128,13 @@ Ce dossier contient plus de cent documents écrits au fil des versions. Cette pa
 - [unity-asset-compatibility.md](unity-asset-compatibility.md) — assets compatibles Unity
 - [godot-import.md](godot-import.md), [godot-scene-lifecycle.md](godot-scene-lifecycle.md), [gdscript-compatibility.md](gdscript-compatibility.md), [gdscript-node-api.md](gdscript-node-api.md), [gdscript-parser.md](gdscript-parser.md) — interopérabilité Godot
 
-## Genres, jeux et scènes de référence
+## Scènes de certification
 
-- [genre-templates.md](genre-templates.md) — templates et genres de jeu
-- [hero-forge.md](hero-forge.md), [adventure.md](adventure.md), [survival.md](survival.md), [liens-de-vie.md](liens-de-vie.md), [gostomel.md](gostomel.md) — jeux et genres jouables
-- [warlike-one.md](warlike-one.md), [warlike-one-trailer.md](warlike-one-trailer.md) — WARLIKE ONE
-- [chambre-07-narrative-v2.md](chambre-07-narrative-v2.md) — CHAMBRE 07
-- [showcase-scenes.md](showcase-scenes.md), [scenes-demo.md](scenes-demo.md), [field-lab.md](field-lab.md) — vitrines et terrain d'essai
-- [native-demo-playability.md](native-demo-playability.md) — fiabilisation des jeux natifs
 - [phase1-phase2-certification-scenes.md](phase1-phase2-certification-scenes.md) — scènes de certification
+
+## Retiré en décembre 2026
+
+WarLike ne livre plus de composants de gameplay de genre, de nœuds Blueprint de gameplay ni de contenu préfait : comme dans Unity, chacun écrit ses comportements (WarScript, C#, JavaScript, WarNode, Blueprint). Les composants retirés (santé, armes, IA de genre, véhicules, Movement WarLike, FPS, RTS, survie, horreur, plateforme, battle royale, simulation…) restent dans les projets existants, inactifs, avec un avertissement. Leur documentation a été supprimée avec le code : genres et jeux (Hero Forge, Aventure, Survie, Liens de vie, Gostomel, WARLIKE ONE, CHAMBRE 07, vitrines, Field Lab), combat, IA, véhicules terrestres et aériens, extensions FPS / RTS / Plateforme / Battle Royale / Simulation, plateformes mobiles, entrées du conducteur, soins et inventaire, checkpoints, objectifs. L'historique Git conserve ces documents.
 
 ## Tenir cet index à jour
 

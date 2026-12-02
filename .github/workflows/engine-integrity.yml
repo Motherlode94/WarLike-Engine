@@ -89,8 +89,6 @@ jobs:
         run: git diff --exit-code -- runtime-files.json js/core/player-modules.js
       - name: Verify portable Web module dependency closure
         run: node scripts/check-runtime-module-closure.mjs
-      - name: Check runtime files required by native CHAMBRE 07
-        run: node scripts/check-chambre07-runtime-manifest.mjs
       - name: Check TypeScript definitions
         run: npm run typecheck
       - name: Engine tests including legacy compatibility
@@ -115,20 +113,11 @@ jobs:
         run: node scripts/test-editor-tree-browser.mjs
       - name: Cancel Blueprint wire drops without implicit connections
         run: node scripts/test-blueprint-cancel-browser.mjs
-      - name: CHAMBRE 07 export and isolated Play
-        run: npm run test:chambre07:browser
-        env:
-          WARLIKE_CHAMBRE07_OUTPUT_DIR: .validation-tools/chambre07
-      - name: CHAMBRE 07 export physics — Rapier in Chromium
-        run: npm run test:chambre07:browser
-        env:
-          WARLIKE_PHYSICS_BACKEND: rapier
-          WARLIKE_CHAMBRE07_OUTPUT_DIR: .validation-tools/chambre07-rapier
       - name: Upload export screenshot
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: chambre07-export-play-screenshot
+          name: export-play-screenshots
           path: |
             .validation-tools/export-browser/*.png
             .validation-tools/script-security/*.png
@@ -141,61 +130,9 @@ jobs:
             .validation-tools/editor-tree/report.json
             .validation-tools/blueprint-cancel/*.png
             .validation-tools/blueprint-cancel/report.json
-            .validation-tools/chambre07/chambre07-play.png
-            .validation-tools/chambre07/chambre07-ending-*.png
-            .validation-tools/chambre07/legacy-2d-outcome.png
-            .validation-tools/chambre07-rapier/chambre07-play.png
-            .validation-tools/chambre07-rapier/chambre07-ending-*.png
-            .validation-tools/chambre07-rapier/legacy-2d-outcome.png
           if-no-files-found: ignore
 
-  p6-fps-tps-browser:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 14
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - run: npm install --no-package-lock
-      - run: npx playwright install --with-deps chromium
-      - name: Native P5 FPS/TPS portable export in Chromium
-        run: node scripts/test-p6-fps-tps-export-browser.mjs
-        env:
-          WARLIKE_P6_OUTPUT_DIR: .validation-tools/p6-fps-tps
-      - name: Upload P6 FPS/TPS screenshots and diagnostics
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: p6-fps-tps-browser
-          path: |
-            .validation-tools/p6-fps-tps/*.png
-            .validation-tools/p6-fps-tps/report.json
-          if-no-files-found: ignore
-
-  p7-editor-lifecycle:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 12
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - run: npm install --no-package-lock
-      - run: npx playwright install --with-deps chromium
-      - name: Editor demo menu, Inspector, Play/Stop and project save/reopen FPS and TPS
-        run: node scripts/test-p7-editor-demo-browser.mjs
-      - name: Upload P7 editor screenshots and reports
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: p7-editor-lifecycle
-          path: |
-            .validation-tools/p7-editor/*.png
-            .validation-tools/p7-editor/report.json
-          if-no-files-found: ignore
-
-  complete-3d:
+  pbr-3d:
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
@@ -207,15 +144,11 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Production GGX shader pixel checks
         run: node scripts/test-3d-pbr-browser.mjs
-      - name: Complete keyboard route and GLB material rendering
-        run: node scripts/test-complete-3d-browser.mjs
       - name: Upload complete 3D route and material evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: complete-3d-route-and-materials
+          name: pbr-3d-materials
           path: |
-            .validation-tools/complete-3d/*.png
-            .validation-tools/complete-3d/report.json
             .validation-tools/3d-pbr/report.json
           if-no-files-found: ignore

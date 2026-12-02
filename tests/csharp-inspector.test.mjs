@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {parseCsharpValue,parseSquadMembers,persistCsharpProperty} from '../js/core/csharp-inspector.js';
+import {parseCsharpValue,persistCsharpProperty} from '../js/core/csharp-inspector.js';
 import {get3dAsset} from '../js/assets/catalog-3d.js';
 
 
@@ -11,11 +11,6 @@ test('C# typed edits preserve booleans, integers and vectors and reject invalid 
  for(const value of ['',Infinity,'NaN','1e999'])assert.throws(()=>parseCsharpValue('float',value));
  assert.throws(()=>parseCsharpValue('int','2.5'));
  assert.equal(parseCsharpValue('string','42'),'42');
-});
-test('squad member IDs support comma and whitespace lists without duplicates or invalid IDs',()=>{
- assert.deepEqual(parseSquadMembers('2, 3; 4\n5'),[2,3,4,5]);
- assert.deepEqual(parseSquadMembers(''),[]);
- for(const input of ['2,2','0','-1','1.5','soldat',Array.from({length:65},(_,i)=>i+1).join(',')])assert.throws(()=>parseSquadMembers(input));
 });
 test('C# parameter changes persist to the correct scene definition and survive JSON round trips',()=>{
  const entities=[{id:7,csharpComponents:[{kind:'Unknown'},{kind:'LinearMotion',vx:0,vy:0,vz:0}]}];

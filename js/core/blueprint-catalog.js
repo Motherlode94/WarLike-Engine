@@ -1,3 +1,4 @@
+import {REMOVED_BLUEPRINT_EVENTS,REMOVED_BLUEPRINT_CONDITIONS,REMOVED_BLUEPRINT_ACTIONS} from './removed-blueprint-nodes.js';
 // French authoring labels and parameter schemas. Runtime opcodes stay stable.
 const groups={
  'Animation & FX':['playAnimatorState','setAnimatorParameter','setAnimation','emitOwnedFx','emitFx'],
@@ -11,11 +12,10 @@ const groups={
  'Rendu':['volumeWeight','weatherSet','timeSet'],
  'Débogage':['debugLog'],
  'Variables':['setVariable','addVariable','setLocal','addLocal'],
- 'Partie & sauvegarde':['winGame','loseGame','pauseGame','resumeGame','saveGame','loadGame','setCheckpoint','restoreCheckpoint','loadScene'],
- 'Objectifs & temps':['setObjective','addObjectiveProgress','completeObjective','startTimer','stopTimer'],
- 'Interface & dialogue':['message','showDialogue','closeDialogue','openLink','playSound'],
+ 'Partie & sauvegarde':['pauseGame','resumeGame','saveGame','loadGame','loadScene'],
+ 'Temps':['startTimer','stopTimer'],
+ 'Interface':['message','openLink','playSound'],
  'Monde & objets':['spawnObject','destroyObject','moveObject','teleportObject','setPosition','setRotation','setScale','setColor','setVisibility','toggleVisibility','setCollision','setTag','removeTag','setLight','setAudio'],
- 'Score':['setScore','addScore'],
 };
 export const instructionLabels={
  lookAtObject:'Regarder un objet · Look At',rotateBy:'Tourner de… · Rotate',translateBy:'Déplacer en local · Translate',toggleVisibility:'Basculer la visibilité',toggleActive:'Basculer actif / inactif',
@@ -29,26 +29,28 @@ export const instructionLabels={
  emitFx:'Émettre un effet visuel',
  branch:'Si / Sinon',wait:'Attendre',emitSignal:'Envoyer un signal',enableObject:'Activer un objet',
  setVariable:'Définir une variable',addVariable:'Modifier une variable',setLocal:'Définir une variable locale',addLocal:'Modifier une variable locale',
- winGame:'Terminer par une victoire',loseGame:'Terminer par une défaite',pauseGame:'Mettre en pause',resumeGame:'Reprendre la partie',saveGame:'Sauvegarder la partie',loadGame:'Charger une sauvegarde',setCheckpoint:'Poser un checkpoint',restoreCheckpoint:'Revenir au checkpoint',loadScene:'Changer de scène',
- setObjective:'Créer un objectif',addObjectiveProgress:'Faire progresser un objectif',completeObjective:'Terminer un objectif',startTimer:'Démarrer un compte à rebours',stopTimer:'Arrêter un compte à rebours',
- message:'Afficher un message',openLink:'Proposer un lien web · Open URL (https)',playSound:'Jouer un son · Play One Shot',showDialogue:'Afficher un dialogue',closeDialogue:'Fermer le dialogue',
+ pauseGame:'Mettre en pause',resumeGame:'Reprendre la partie',saveGame:'Sauvegarder la partie',loadGame:'Charger une sauvegarde',loadScene:'Changer de scène',
+ startTimer:'Démarrer un compte à rebours',stopTimer:'Arrêter un compte à rebours',
+ message:'Afficher un message',openLink:'Proposer un lien web · Open URL (https)',playSound:'Jouer un son · Play One Shot',
  spawnObject:'Créer une instance d’objet',destroyObject:'Détruire un objet',moveObject:'Déplacer un objet',teleportObject:'Téléporter un objet',setPosition:'Définir la position',setRotation:'Définir la rotation',setScale:'Définir l’échelle',setColor:'Changer la couleur',setVisibility:'Afficher / masquer',setCollision:'Activer la collision',setTag:'Ajouter un tag',removeTag:'Retirer un tag',
  setAnimation:'Jouer une animation',
  
  
- setScore:'Définir le score',addScore:'Modifier le score',setLight:'Allumer / éteindre la lumière',setAudio:'Activer / couper le son',
+ setLight:'Allumer / éteindre la lumière',setAudio:'Activer / couper le son',
 };
-export const conditionLabels={hasComponent:'Possède un composant · Has Component',isVisible:'Est visible',isPlayer:'Est le joueur · Is Player',keyHeld:'Touche maintenue · Is Key Pressed',distanceToObjectLess:'Distance à un objet inférieure à',distanceToObjectGreater:'Distance à un objet supérieure à',directorPlaying:'Timeline en lecture',aboveElevation:'Hauteur supérieure à · 3D',dataBoolean:'Résultat booléen du graphe',animatorStateIs:'État Animator actif',always:'Toujours vrai',variable:'Variable globale',localVariable:'Variable locale',distanceLess:'Joueur à proximité',distanceGreater:'Joueur éloigné',hasTag:'Possède un tag',tagMissing:'Tag absent',tagCountAtLeast:'Groupe · au moins N objets portent le tag',tagNoneLeft:'Groupe · plus aucun objet ne porte le tag',objectEnabled:'Objet activé',randomChance:'Probabilité',entityExists:'Objet présent',objectiveActive:'Objectif en cours',objectiveComplete:'Objectif terminé',timerRunning:'Compte à rebours actif',timerExpired:'Temps écoulé',gamePhaseIs:'État de la partie',saveExists:'Sauvegarde disponible',distanceToPointLess:'Proche d’un point',distanceToPointGreater:'Éloigné d’un point',gameTimeAbove:'Temps de jeu supérieur à',objectType:'Type d’objet',};
-export const eventLabels={update:'À chaque image · On Update',keyUp:'Au relâchement d’une touche',becameVisible:'Quand l’objet devient visible',becameInvisible:'Quand l’objet devient invisible',directorStopped:'À la fin de la Timeline',start:'Au démarrage',interact:'À l’interaction',enter:'À l’entrée dans la zone',exit:'À la sortie de la zone',keyDown:'À l’appui d’une touche',actionDown:'À l’appui d’une action',actionHeld:'Pendant une action maintenue',actionUp:'Au relâchement d’une action',interval:'À intervalle régulier',signal:'À la réception d’un signal',variableChanged:'Quand une variable change',objectiveCompleted:'Quand un objectif est terminé',timerExpired:'Quand le temps est écoulé',triggerEnter2d:'Trigger 2D · entrée',triggerStay2d:'Trigger 2D · maintien',triggerExit2d:'Trigger 2D · sortie',collisionEnter2d:'Collision 2D · contact',collisionStay2d:'Collision 2D · maintien',collisionExit2d:'Collision 2D · séparation'};
+export const conditionLabels={hasComponent:'Possède un composant · Has Component',isVisible:'Est visible',isPlayer:'Est le joueur · Is Player',keyHeld:'Touche maintenue · Is Key Pressed',distanceToObjectLess:'Distance à un objet inférieure à',distanceToObjectGreater:'Distance à un objet supérieure à',directorPlaying:'Timeline en lecture',aboveElevation:'Hauteur supérieure à · 3D',dataBoolean:'Résultat booléen du graphe',animatorStateIs:'État Animator actif',always:'Toujours vrai',variable:'Variable globale',localVariable:'Variable locale',distanceLess:'Joueur à proximité',distanceGreater:'Joueur éloigné',hasTag:'Possède un tag',tagMissing:'Tag absent',tagCountAtLeast:'Groupe · au moins N objets portent le tag',tagNoneLeft:'Groupe · plus aucun objet ne porte le tag',objectEnabled:'Objet activé',randomChance:'Probabilité',entityExists:'Objet présent',timerRunning:'Compte à rebours actif',timerExpired:'Temps écoulé',saveExists:'Sauvegarde disponible',distanceToPointLess:'Proche d’un point',distanceToPointGreater:'Éloigné d’un point',gameTimeAbove:'Temps de jeu supérieur à',objectType:'Type d’objet',};
+export const eventLabels={update:'À chaque image · On Update',keyUp:'Au relâchement d’une touche',becameVisible:'Quand l’objet devient visible',becameInvisible:'Quand l’objet devient invisible',directorStopped:'À la fin de la Timeline',start:'Au démarrage',interact:'À l’interaction',enter:'À l’entrée dans la zone',exit:'À la sortie de la zone',keyDown:'À l’appui d’une touche',actionDown:'À l’appui d’une action',actionHeld:'Pendant une action maintenue',actionUp:'Au relâchement d’une action',interval:'À intervalle régulier',signal:'À la réception d’un signal',variableChanged:'Quand une variable change',timerExpired:'Quand le temps est écoulé',triggerEnter2d:'Trigger 2D · entrée',triggerStay2d:'Trigger 2D · maintien',triggerExit2d:'Trigger 2D · sortie',collisionEnter2d:'Collision 2D · contact',collisionStay2d:'Collision 2D · maintien',collisionExit2d:'Collision 2D · séparation'};
 const words=value=>String(value).replace(/([A-Z])/g,' $1').replace(/^./,c=>c.toUpperCase());
-export const labelFor=(type,kind='action')=>(kind==='event'?eventLabels:kind==='condition'?conditionLabels:instructionLabels)[type]||words(type);
+// A node removed from WarLike keeps a readable name in old graphs, marked as removed.
+const removedTables={event:REMOVED_BLUEPRINT_EVENTS,condition:REMOVED_BLUEPRINT_CONDITIONS,action:REMOVED_BLUEPRINT_ACTIONS};
+export const labelFor=(type,kind='action')=>(kind==='event'?eventLabels:kind==='condition'?conditionLabels:instructionLabels)[type]||(Object.hasOwn(removedTables[kind]||{},type)?'Supprimé · '+removedTables[kind][type]:words(type));
 export const actionGroup=type=>Object.entries(groups).find(([,types])=>types.includes(type))?.[0]||'Autres';
-const keyed=new Set(['setVariable','addVariable','setLocal','addLocal','setObjective','completeObjective','addObjectiveProgress','startTimer','stopTimer','saveGame','loadGame']);
-const keyConditions=new Set(['variable','localVariable','objectiveActive','objectiveComplete','timerRunning','timerExpired','saveExists','tagCountAtLeast','tagNoneLeft']);
+const keyed=new Set(['setVariable','addVariable','setLocal','addLocal','startTimer','stopTimer','saveGame','loadGame']);
+const keyConditions=new Set(['variable','localVariable','timerRunning','timerExpired','saveExists','tagCountAtLeast','tagNoneLeft']);
 const bools=new Set(['enableObject','setVisibility','setCollision','setLight','setAudio']);
-const texts=new Set(['message','openLink','playSound','showDialogue','setVariable','setLocal','setAnimation','emitSignal','setTag','removeTag','setObjective','loadScene','winGame','loseGame']);
-const noValue=new Set(['branch','destroyObject','completeObjective','setCheckpoint','restoreCheckpoint','stopTimer','saveGame','loadGame','pauseGame','resumeGame','closeDialogue']);
-export const targetable=type=>!['debugLog','waitRandom','restartSequence','stopSequence','callFunction','returnFunction','branch','wait','message','openLink','playSound','emitSignal','setVariable','addVariable','setLocal','addLocal','setObjective','completeObjective','addObjectiveProgress','startTimer','stopTimer','saveGame','loadGame','restoreCheckpoint','loadScene','winGame','loseGame','pauseGame','resumeGame','showDialogue','closeDialogue','spawnObject'].includes(type);
+const texts=new Set(['message','openLink','playSound','setVariable','setLocal','setAnimation','emitSignal','setTag','removeTag','loadScene']);
+const noValue=new Set(['branch','destroyObject','stopTimer','saveGame','loadGame','pauseGame','resumeGame']);
+export const targetable=type=>!['debugLog','waitRandom','restartSequence','stopSequence','callFunction','returnFunction','branch','wait','message','openLink','playSound','emitSignal','setVariable','addVariable','setLocal','addLocal','startTimer','stopTimer','saveGame','loadGame','loadScene','pauseGame','resumeGame','spawnObject'].includes(type);
 export function actionFields(type){
  if(type==='lookAtObject')return [{key:'otherId',label:'ID de l’objet à regarder · 0 = joueur',type:'number',default:0},{key:'value',label:'Décalage · degrés',type:'number',default:0}];
  if(type==='rotateBy')return [{key:'value',label:'Angle · degrés (sens horaire)',type:'number',default:90}];
@@ -70,11 +72,9 @@ export function actionFields(type){
  if(type==='emitOwnedFx')return [{key:'value',label:'Nombre de particules',type:'number',default:24}];
  if(type==='emitFx')return [{key:'value',label:'Effet',type:'select',choices:['energy','fire','electric','smoke','heal','portal']},{key:'color',label:'Couleur #RRGGBB',type:'text',default:'#64e9ff'},{key:'scale',label:'Échelle',type:'number',default:1}];
  const fields=[];
- if(keyed.has(type))fields.push({key:'key',label:/Game$/.test(type)?'Emplacement de sauvegarde':/Objective/.test(type)?'Identifiant de l’objectif':/Timer/.test(type)?'Identifiant du compte à rebours':/Item/.test(type)?'Identifiant de l’objet':'Nom de variable',type:'text'});
- if(!noValue.has(type))fields.push({key:'value',label:type==='wait'?'Durée (secondes)':type==='showDialogue'?'Texte du dialogue':type==='loadScene'?'Identifiant de la scène':type==='spawnObject'?'ID de l’objet modèle':type==='setObjective'?'Texte de l’objectif':type==='startTimer'?'Durée (secondes)':type==='emitSignal'?'Nom du signal':'Valeur',type:bools.has(type)?'boolean':texts.has(type)?'text':'number'});
+ if(keyed.has(type))fields.push({key:'key',label:/Game$/.test(type)?'Emplacement de sauvegarde':/Timer/.test(type)?'Identifiant du compte à rebours':/Item/.test(type)?'Identifiant de l’objet':'Nom de variable',type:'text'});
+ if(!noValue.has(type))fields.push({key:'value',label:type==='wait'?'Durée (secondes)':type==='loadScene'?'Identifiant de la scène':type==='spawnObject'?'ID de l’objet modèle':type==='startTimer'?'Durée (secondes)':type==='emitSignal'?'Nom du signal':'Valeur',type:bools.has(type)?'boolean':texts.has(type)?'text':'number'});
  if(['moveObject','teleportObject','setPosition','spawnObject'].includes(type))fields.push({key:'x',label:'X',type:'number'},{key:'y',label:'Y / Z au sol',type:'number'});
- if(type==='setObjective')fields.push({key:'total',label:'Quantité à atteindre',type:'number',default:1});
- if(type==='showDialogue')fields.push({key:'speaker',label:'Nom du personnage',type:'text'},{key:'signal',label:'Signal à la fermeture',type:'text',default:'dialogue:closed'},{key:'choices',label:'Réponses du joueur · six maximum',type:'dialogueChoices'});
  if(type==='spawnObject')fields.push({key:'name',label:'Nom de l’instance',type:'text'});
  return fields;
 }
@@ -90,14 +90,14 @@ export function conditionFields(type){
  if(keyConditions.has(type))fields.push({key:'key',label:'Identifiant',type:'text'});
  if(['distanceToPointLess','distanceToPointGreater'].includes(type))fields.push({key:'x',label:'Point X',type:'number'},{key:'y',label:'Point Y / Z au sol',type:'number'});
  if(['variable','localVariable'].includes(type))fields.push({key:'operator',label:'Comparaison',type:'select',choices:['==','!=','>','<','>=','<=']});
- if(!['always','objectEnabled','objectiveActive','objectiveComplete','timerRunning','timerExpired','saveExists','tagNoneLeft'].includes(type))fields.push({key:'value',label:['distanceToPointLess','distanceToPointGreater'].includes(type)?'Distance':'Valeur',type:['variable','localVariable','hasTag','tagMissing','objectType','gamePhaseIs'].includes(type)?'text':'number'});
+ if(!['always','objectEnabled','timerRunning','timerExpired','saveExists','tagNoneLeft'].includes(type))fields.push({key:'value',label:['distanceToPointLess','distanceToPointGreater'].includes(type)?'Distance':'Valeur',type:['variable','localVariable','hasTag','tagMissing','objectType'].includes(type)?'text':'number'});
  return fields;
 }
 export function eventFields(type){
  const fields=[];
  if(['interact','enter','exit'].includes(type))fields.push({key:'radius',label:'Rayon de la zone',type:'number',default:96});
  if(['interact','keyDown','keyUp'].includes(type))fields.push({key:'key',label:'Touche',type:'text',default:'e'});
- if(['signal','objectiveCompleted','timerExpired'].includes(type))fields.push({key:'signal',label:type==='signal'?'Nom du signal':'Identifiant',type:'text'});
+ if(['signal','timerExpired'].includes(type))fields.push({key:'signal',label:type==='signal'?'Nom du signal':'Identifiant',type:'text'});
  if(['actionDown','actionHeld','actionUp'].includes(type))fields.push({key:'key',label:'Nom de l’action · Input Actions de cet objet',type:'text',default:'interact'});
  if(type==='directorStopped')fields.push({key:'signal',label:'ID de l’objet Playable Director · vide = cet objet',type:'text',default:''});
  if(type==='interval')fields.push({key:'interval',label:'Intervalle (secondes)',type:'number',default:2});

@@ -117,6 +117,7 @@ export const playerModules=[
   "js/core/procedural-loops.js",
   "js/core/project-hdri-assets.js",
   "js/core/rapier-physics-3d.js",
+  "js/core/removed-blueprint-nodes.js",
   "js/core/removed-components.js",
   "js/core/render-quality.js",
   "js/core/renderer.js",

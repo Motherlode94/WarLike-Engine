@@ -2,6 +2,7 @@
 // object tagged « Player »), Rapier physics session, Play input and the per-image tick (tickFrame3d).
 // Game behaviour (moving, shooting, health…) belongs to scripts: there is no built-in character here.
 import {transportMovedPlatforms3d,rememberPlatforms3d} from './platform-transport.js';
+import {updateNavMeshAgents} from './nav-mesh-agent.js';
 import {CameraTransition3d} from './camera-transition-3d.js';
 import {V,clamp,objectBounds3d,playableActor,record,sceneCamera3d,view3d,EDITOR_MAX_RADIUS_3D} from './viewport-3d-shared.js';
 import {getModelGeometry} from '../assets/real-models-3d.js';
@@ -57,6 +58,7 @@ export function createGameFlow3d(vp){
   tickEngineDiagnostics(dt);
   if(gameplayInputBlocked())state.keyPresses?.clear();
   // PHY.02: platforms moved by scripts or animations carry what rests on them, whatever the solver.
+  updateNavMeshAgents(state.entities,dt,'3d');
   transportMovedPlatforms3d(state.entities);
   if(vp.physicsSession){
    // Keep scene mutations and scripts synchronized with the native physics world.

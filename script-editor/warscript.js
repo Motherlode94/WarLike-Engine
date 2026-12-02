@@ -210,7 +210,9 @@ export function compileWarScript(source){
   const path=()=>{const first=id();let name=first.value;while(at('.')){take();name+='.'+id().value}return {...first,name}};
   const argument=()=>{
    // out RaycastHit hit · out var hit · out hit (C# out parameters of Unity methods).
-   if(at('out')||at('ref')){const t=take();if(t.value==='ref')throw failure(t,'ref n’est pas pris en charge : utilise un champ.');
+   if(at('out')||at('ref')){const t=take();
+    // ref (Unity: Mathf.SmoothDamp(…, ref velocity, …)): an existing variable, read before the call and written after.
+    if(t.value==='ref'){const target=path();return {kind:'out',ref:true,declare:false,name:target.name,token:target}}
     if(at('var')){take();const n=id();return {kind:'out',declare:true,type:'var',name:n.value,token:n}}
     if(declarationAhead()){const type=parseType(),r=raw(type),n=id();return {kind:'out',declare:true,type,name:n.value,token:n,...r}}
     const target=path();return {kind:'out',declare:false,name:target.name,token:target}}
@@ -548,7 +550,7 @@ if(at('while')){take();expect('(');const condition=expression();expect(')');cons
   const objectType=t=>typeof t==='string'&&(UNITY_OBJECT_TYPES.includes(t)||externalTypes.has(t));
   const plain=t=>['number','int','float','string','bool'].includes(t);
   // GetComponent<T>() returns T; Instantiate(x) returns the type of x; FindObjectsOfType<T>() returns T[].
-  const starType=(r,node,argTypes)=>{if(r!=='*')return r==='void'?undefined:r;const g=node.generic;if(g)return /^Find(Objects)Of/.test(node.name.split('.').at(-1))&&node.name.endsWith('sOfType')?g+'[]':g;if(node.name.endsWith('Instantiate'))return unityish(argTypes[0])?argTypes[0]:undefined;return undefined};
+  const starType=(r,node,argTypes)=>{if(r!=='*')return r==='void'?undefined:r;const g=node.generic;if(g)return /^Find(Objects)Of/.test(node.name.split('.').at(-1))&&node.name.endsWith('sOfType')||/^GetComponents(InChildren|InParent)?$/.test(node.name.split('.').at(-1))?g+'[]':g;if(node.name.endsWith('Instantiate'))return unityish(argTypes[0])?argTypes[0]:undefined;return undefined};
   const intExpr=(n,t)=>t==='int'||n.kind==='literal'&&typeof n.value==='number'&&Number.isInteger(n.value)&&!n.token?.float||n.kind==='unary'&&intExpr(n.value,t)||n.kind==='cast'&&n.type==='int';
   const checkGeneric=node=>{if(node.generic){checkType(node.generic,node.token);if(!unityish(node.generic))throw failure(node.token,'<'+node.generic+'> : type de composant attendu (Rigidbody, Collider2D, un autre script…).')}};
   const unityCallType=(node,r,argTypes)=>{checkGeneric(node);if(node.name==='Random.Range'){if(node.args.length!==2)throw failure(node.token,'Random.Range(min, max) attend deux nombres.');node.floats=!node.args.every((a,i)=>intExpr(a,argTypes[i]));return node.floats?'float':'int'}return starType(r,node,argTypes)};
@@ -834,7 +836,7 @@ export function createWarScriptInstance(program,api,{values={},saved=null,static
  const enumDefs=program.enums||{};
  const unityResult=r=>r&&typeof r==='object'&&r.$array?createCollection(r.$array+'[]',r.items,typed):r;
  const coroutines=[],invokes=[];let nextCoroutine=1,tickCount=0;
- const unityArgs=(nodes,locals)=>{const outs=[];const args=nodes.map(arg=>{if(arg.kind==='out'){const slot={$out:true,value:null,node:arg};outs.push(slot);return slot}return evaluate(arg,locals)});return {args,outs}};
+ const unityArgs=(nodes,locals)=>{const outs=[];const args=nodes.map(arg=>{if(arg.kind==='out'){const slot={$out:true,$ref:arg.ref===true,value:arg.ref?evaluate({kind:'read',name:arg.name,token:arg.token},locals):null,node:arg};outs.push(slot);return slot}return evaluate(arg,locals)});return {args,outs}};
  const settleOuts=(outs,locals)=>{for(const slot of outs){const n=slot.node;
    if(n.declare){const v=slot.value===undefined?null:slot.value;locals[n.name]={type:n.type,value:n.type==='var'?v:typed(n.type,v)}}
    else assignName(n.name,slot.value,locals)}};

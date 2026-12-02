@@ -1,5 +1,6 @@
 // Unity Video Player, Event Trigger and Physics Raycaster for Play and the
 // exported game. DOM-only runtime: nothing here is serialized.
+import {mouseOver,mouseDown,mouseUp,mouseTarget,resetMouseEvents,mouseCancel} from './mouse-events.js';
 import {state} from './state.js';
 import {workspace} from './workspaces.js';
 import {view3d} from './viewport-3d-shared.js';
@@ -48,6 +49,14 @@ export function createUnityMediaRuntime(host,{emit=()=>{}}={}){
   return hitTest2d(entities,p,state.camera);
  };
  const withTrigger=o=>o&&on(o.eventTrigger)?o:null;
+ // Unity OnMouse… messages: objects with a Collider under the pointer (mouse-events.js).
+ const mouse=event=>{const hit=pick(event);return mouseTarget(hit)?hit.id:null};
+ host.addEventListener('pointermove',event=>{if(playing)mouseOver(mouse(event))});
+ host.addEventListener('pointerdown',event=>{if(playing&&event.button===0)mouseDown(mouse(event))});
+ host.addEventListener('pointerup',event=>{if(playing&&event.button===0)mouseUp(mouse(event))});
+ // Released outside the game view, cancelled, or the window lost focus: the press ends (OnMouseUp) instead of dragging on.
+ globalThis.addEventListener?.('pointerup',event=>{if(event.button===0&&!host.contains(/** @type {any} */(event.target)))mouseCancel()},true);
+ host.addEventListener('pointercancel',()=>mouseCancel());globalThis.addEventListener?.('blur',()=>mouseCancel());
  host.addEventListener('pointermove',event=>{const hit=withTrigger(pick(event));if(hit!==hovered){if(hovered)signal(hovered,'exit');if(hit)signal(hit,'enter');hovered=hit}});
  host.addEventListener('pointerdown',event=>{const hit=withTrigger(pick(event));if(hit)signal(hit,'down')});
  host.addEventListener('pointerup',event=>{const hit=withTrigger(pick(event));if(hit)signal(hit,'up')});
@@ -55,7 +64,7 @@ export function createUnityMediaRuntime(host,{emit=()=>{}}={}){
  const layer=document.createElement('div');layer.className='warlike-video-layer';layer.style.cssText='position:absolute;inset:0;z-index:17;pointer-events:none;overflow:hidden';host.append(layer);
  function update(list,{playing:isPlaying=false}={}){
   entities=Array.isArray(list)?list:[];playing=!!isPlaying;
-  if(!playing){for(const [,e] of videos){e.video.pause();e.video.remove()}videos.clear();hovered=null;return}
+  if(!playing){for(const [,e] of videos){e.video.pause();e.video.remove()}videos.clear();hovered=null;resetMouseEvents();return}
   const live=new Set();
   for(const o of entities){
    const c=o?.videoPlayer;if(!on(c)||o.enabled===false)continue;const url=safeVideoUrl(c.url);if(!url)continue;live.add(o.id);

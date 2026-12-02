@@ -1,3 +1,4 @@
+import {spriteCenterOffset2d} from './sprite-pivot-2d.js';
 // @ts-check
 // Unity Physics 2D on Rapier 2D (WASM), like Unity on Box2D: bodies rotate, polygons are real
 // polygons, joints are real joints. Used when the project's 2D physics is « Rapier »
@@ -126,7 +127,8 @@ const configSignature=o=>JSON.stringify([bodyKind(o),freezeRotation(o),o.w,o.h,o
  o.rigidbody2d&&{...o.rigidbody2d,vx:0,vy:0,angularVelocity:0},o.platformEffector2d,o.parentId,
  o.hingeJoint2d,o.fixedJoint2d,o.distanceJoint2d,o.springJoint2d,o.sliderJoint2d,o.wheelJoint2d,o.joint2d]);
 /** @param {any} o */
-const poseOf=o=>({x:n(o.x),y:n(o.y),rotation:n(o.rotation)});
+const bodyCentre=o=>{const c=centre(o),d=spriteCenterOffset2d(o);return {x:c.x+d.x,y:c.y+d.y}};
+const poseOf=o=>({x:n(o.x),y:n(o.y),rotation:n(o.rotation),pivotX:o.spriteRenderer2d?.pivotX,pivotY:o.spriteRenderer2d?.pivotY});
 const JOINT_KEYS=['hingeJoint2d','fixedJoint2d','distanceJoint2d','springJoint2d','sliderJoint2d','wheelJoint2d','joint2d'];
 
 /**
@@ -137,7 +139,7 @@ export function createRapierScene2d(R,entities){
  const world=new R.World({x:0,y:GRAVITY_2D/S}),actors=new Map(),colliderOwners=new Map(),/** @type {string[]} */errors=[],/** @type {any[]} */joints=[];
  const list=(entities||[]).filter(included2d);
  for(const o of list){
-  const kind=bodyKind(o),rb=o.rigidbody2d,c=centre(o);
+  const kind=bodyKind(o),rb=o.rigidbody2d,c=bodyCentre(o);
   const desc=kind==='dynamic'?R.RigidBodyDesc.dynamic():kind==='kinematic'?R.RigidBodyDesc.kinematicVelocityBased():R.RigidBodyDesc.fixed();
   desc.setTranslation(c.x/S,c.y/S).setRotation(rad(o.rotation));
   if(kind!=='fixed'){
@@ -241,8 +243,8 @@ export function synchronizeRapierScene2d(scene,entities){
   const r=scene.actors.get(o.id);if(!r||r.entity!==o||configSignature(o)!==r.config)return false;
   // Teleports by scripts, Blueprints or the moving-platform system.
   const pose=poseOf(o);
-  if(pose.x!==r.pose.x||pose.y!==r.pose.y||pose.rotation!==r.pose.rotation){
-   const c=centre(o),t={x:c.x/S,y:c.y/S};
+  if(pose.x!==r.pose.x||pose.y!==r.pose.y||pose.rotation!==r.pose.rotation||pose.pivotX!==r.pose.pivotX||pose.pivotY!==r.pose.pivotY){
+   const c=bodyCentre(o),t={x:c.x/S,y:c.y/S};
    r.body.setTranslation(t,true);r.body.setRotation(rad(o.rotation),true);
    r.pose=pose;
   }
@@ -320,9 +322,10 @@ export function stepRapierScene2d(scene,entities,dt){
  // Physics → scene.
  for(const r of scene.actors.values()){
   if(r.kind==='fixed')continue;const o=r.entity,p=r.body.translation(),v=r.body.linvel();
-  o.x=p.x*S-r.w/2;o.y=p.y*S-r.h/2;
+  
   // Rapier keeps the angle in [-180°, 180°]; Unity's Rigidbody 2D rotation is continuous (several turns).
   if(!freezeRotation(o)){const previous=n(o.rotation),angle=r.body.rotation()*180/Math.PI;o.rotation=previous+((((angle-previous)%360)+540)%360-180)}
+  const offset=spriteCenterOffset2d(o);o.x=p.x*S-r.w/2-offset.x;o.y=p.y*S-r.h/2-offset.y;
   const rb=o.rigidbody2d;rb.vx=v.x*S;rb.vy=v.y*S;rb.angularVelocity=r.body.angvel()*180/Math.PI;
   r.pose=poseOf(o);r.velocity={vx:rb.vx,vy:rb.vy};
  }
@@ -364,7 +367,7 @@ export function moveRapierBody2d(scene,o,dx,dy,{preview=false}={}){
  result.grounded=n(dy)>=0&&(controller.computedGrounded?.()||result.blockedY&&n(dy)>0);result.ceiling=n(dy)<0&&result.blockedY;
  if(preview)return {...result,movement:{x:moved.x,y:moved.y,z:0}};
  o.x=n(o.x)+moved.x;o.y=n(o.y)+moved.y;
- const c=centre(o);r.body.setTranslation({x:c.x/S,y:c.y/S},true);if(r.kind==='kinematic')r.body.setNextKinematicTranslation?.({x:c.x/S,y:c.y/S});
+ const c=bodyCentre(o);r.body.setTranslation({x:c.x/S,y:c.y/S},true);if(r.kind==='kinematic')r.body.setNextKinematicTranslation?.({x:c.x/S,y:c.y/S});
  scene.world.propagateModifiedBodyPositionsToColliders?.();
  r.pose=poseOf(o);o.grounded2d=result.grounded;
  return result;

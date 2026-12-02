@@ -4,7 +4,7 @@ name: Player bundle (exported games)
 on:
   pull_request:
   push:
-    branches: [main, feat/ws-phy01-rigidbody, feat/edit-collider-2d, feat/camera-background-2d, feat/bg06-certification]
+    branches: [main, feat/ws-phy01-rigidbody, feat/edit-collider-2d, feat/camera-background-2d, feat/bg06-certification, feat/bg02-image, feat/bg03-fit, feat/bg04-parallax, feat/bg05-repeat, fix/hierarchy-runtime-inheritance]
     paths-ignore:
       - js/runtime/player.bundle.js
       - runtime-files.json
@@ -23,7 +23,7 @@ jobs:
       - run: npm install --no-package-lock
       - run: npm run build:runtime
       - name: Publish regenerated bundle on integration branches
-        if: github.event_name == 'push' && (github.ref == 'refs/heads/feat/ws-phy01-rigidbody' || github.ref == 'refs/heads/feat/edit-collider-2d') && github.repository == 'Motherlode94/WarLike-Engine'
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/feat/ws-phy01-rigidbody' || github.ref == 'refs/heads/feat/edit-collider-2d' || startsWith(github.ref, 'refs/heads/feat/bg') || github.ref == 'refs/heads/fix/hierarchy-runtime-inheritance') && github.repository == 'Motherlode94/WarLike-Engine'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

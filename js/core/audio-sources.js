@@ -61,17 +61,20 @@ export function updateAudioSources(now=performance.now()/1000){
   const existing=active.get(o.id);
   // Adding or removing a filter rebuilds the route on the next frame.
   if(existing&&existing.out!==out){try{existing.source.stop()}catch{}active.delete(o.id);last.delete(o.id);continue}
+  // AudioSource.pitch (Unity): playback rate of the clip, times Doppler when it is on.
+  const pitch=Number.isFinite(Number(o.audioPitch))?Math.max(.05,Math.min(3,Math.abs(Number(o.audioPitch)))):1;
   if(existing){
    existing.gain.gain.setTargetAtTime(level*factor,audio.context.currentTime,.035);
+   if(o.audioDoppler!==true&&existing.source.playbackRate&&Math.abs(existing.source.playbackRate.value-pitch)>1e-4)existing.source.playbackRate.setTargetAtTime(pitch,audio.context.currentTime,.02);
    // Doppler (opt-in per source): pitch follows the approach / recession speed.
-   if(o.audioDoppler===true&&existing.source.playbackRate){const prev=dopplerState.get(o.id),dt=prev?now-prev.t:0;let rate=1;if(prev&&dt>0&&dt<.5){const vr=(dist-prev.d)/dt;rate=Math.max(.7,Math.min(1.4,343/(343+vr*Math.max(0,Number(o.audioDopplerLevel??1)))))}const smooth=prev?prev.rate+(rate-prev.rate)*.25:1;existing.source.playbackRate.setTargetAtTime(smooth,audio.context.currentTime,.05);dopplerState.set(o.id,{t:now,d:dist,rate:smooth})}
+   if(o.audioDoppler===true&&existing.source.playbackRate){const prev=dopplerState.get(o.id),dt=prev?now-prev.t:0;let rate=1;if(prev&&dt>0&&dt<.5){const vr=(dist-prev.d)/dt;rate=Math.max(.7,Math.min(1.4,343/(343+vr*Math.max(0,Number(o.audioDopplerLevel??1)))))}const smooth=prev?prev.rate+(rate-prev.rate)*.25:1;existing.source.playbackRate.setTargetAtTime(smooth*pitch,audio.context.currentTime,.05);dopplerState.set(o.id,{t:now,d:dist,rate:smooth})}
    if(existing.panner)existing.panner.pan.setTargetAtTime(Math.max(-1,Math.min(1,(x-listener[0])/(radius*64))),audio.context.currentTime,.04);
    continue;
   }
   if((o.audioClip==='imported'||recorded||loopClip)&&clip?.buffer){
    if(!o.audioLoop&&last.has(o.id))continue;
    const source=audio.context.createBufferSource(),gain=audio.context.createGain();
-   source.buffer=clip.buffer;source.loop=loopClip||o.audioLoop!==false;gain.gain.value=level*factor;
+   source.buffer=clip.buffer;source.loop=loopClip||o.audioLoop!==false;gain.gain.value=level*factor;if(source.playbackRate)source.playbackRate.value=pitch;
    let panner=null;
    if(spatial&&audio.context.createStereoPanner){panner=audio.context.createStereoPanner();panner.pan.value=Math.max(-1,Math.min(1,(x-listener[0])/(radius*64)))}
    source.connect(gain);if(panner){gain.connect(panner);panner.connect(out)}else gain.connect(out);

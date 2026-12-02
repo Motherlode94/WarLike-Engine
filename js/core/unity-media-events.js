@@ -1,6 +1,6 @@
 // Unity Video Player, Event Trigger and Physics Raycaster for Play and the
 // exported game. DOM-only runtime: nothing here is serialized.
-import {mouseOver,mouseDown,mouseUp,mouseTarget,resetMouseEvents} from './mouse-events.js';
+import {mouseOver,mouseDown,mouseUp,mouseTarget,resetMouseEvents,mouseCancel} from './mouse-events.js';
 import {state} from './state.js';
 import {workspace} from './workspaces.js';
 import {view3d} from './viewport-3d-shared.js';
@@ -54,6 +54,9 @@ export function createUnityMediaRuntime(host,{emit=()=>{}}={}){
  host.addEventListener('pointermove',event=>{if(playing)mouseOver(mouse(event))});
  host.addEventListener('pointerdown',event=>{if(playing&&event.button===0)mouseDown(mouse(event))});
  host.addEventListener('pointerup',event=>{if(playing&&event.button===0)mouseUp(mouse(event))});
+ // Released outside the game view, cancelled, or the window lost focus: the press ends (OnMouseUp) instead of dragging on.
+ globalThis.addEventListener?.('pointerup',event=>{if(event.button===0&&!host.contains(/** @type {any} */(event.target)))mouseCancel()},true);
+ host.addEventListener('pointercancel',()=>mouseCancel());globalThis.addEventListener?.('blur',()=>mouseCancel());
  host.addEventListener('pointermove',event=>{const hit=withTrigger(pick(event));if(hit!==hovered){if(hovered)signal(hovered,'exit');if(hit)signal(hit,'enter');hovered=hit}});
  host.addEventListener('pointerdown',event=>{const hit=withTrigger(pick(event));if(hit)signal(hit,'down')});
  host.addEventListener('pointerup',event=>{const hit=withTrigger(pick(event));if(hit)signal(hit,'up')});

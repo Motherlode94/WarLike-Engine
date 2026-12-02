@@ -109,3 +109,29 @@ public class Misc : MonoBehaviour { public float pitch; public bool clock; publi
   void Start(){ AudioSource a = GetComponent<AudioSource>(); a.pitch = 1.5f; pitch = a.pitch; a.PlayOneShot(); clock = Time.realtimeSinceStartup > 0f; wheel = Input.mouseScrollDelta.y; } }`}});
  s.step();assert.deepEqual([fields(o).pitch,fields(o).clock,fields(o).wheel],[1.5,true,2]);
 });
+
+test('box and sphere queries skip disabled, inactive or destroyed objects and disabled colliders (review)',()=>{
+ const me={id:1,name:'Me',type:'object',x:0,y:0,w:64,h:64,depth3d:64,warScripts:[attach('Q')]};
+ const box=(id,extra)=>({id,name:'B'+id,type:'object',x:256,y:0,w:64,h:64,depth3d:64,elevation3d:0,boxCollider:{enabled:true},...extra});
+ const parent={id:9,name:'Off',type:'object',x:-999,y:-999,w:1,h:1,enabled:false};
+ const s=scene([me,parent,box(2,{enabled:false}),box(3,{_sequenceDestroyed:true}),box(4,{boxCollider:{enabled:false}}),box(5,{parentId:9})],{scripts:{Q:`using UnityEngine;
+public class Q : MonoBehaviour { public bool box; public int all; public bool sphere;
+  void Start(){ box = Physics.CheckBox(new Vector3(4.5f, 0.5f, 0.5f), new Vector3(1f, 1f, 1f)); all = Physics.OverlapBox(new Vector3(4.5f, 0.5f, 0.5f), new Vector3(1f, 1f, 1f)).Length; sphere = Physics.CheckSphere(new Vector3(4.5f, 0.5f, 0.5f), 1f); } }`}});
+ s.step();assert.deepEqual([fields(me).box,fields(me).all,fields(me).sphere],[false,0,false]);
+});
+
+test('a press released outside the game view ends with OnMouseUp and stops OnMouseDrag (review)',async()=>{
+ const {mouseCancel}=await import('../js/core/mouse-events.js');resetMouseEvents();
+ const box={id:1,name:'Box',type:'object',x:0,y:0,w:64,h:64,boxCollider2d:{enabled:true},warScripts:[attach('Drag')]};
+ const s=scene([box],{mode:'2d',scripts:{Drag:`using UnityEngine;
+public class Drag : MonoBehaviour { public string log = ""; public int drag; void OnMouseDown(){ log += "D"; } void OnMouseUp(){ log += "U"; } void OnMouseUpAsButton(){ log += "B"; } void OnMouseDrag(){ drag++; } }`}});
+ mouseDown(1);s.step(.02,2);mouseCancel();s.step(.02,3);
+ assert.deepEqual([fields(box).log,fields(box).drag],['DU',2]);
+});
+
+test('AudioSource.pitch reaches the playback (rate of the clip, PlayOneShot included)',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const sources=readFileSync(new URL('../js/core/audio-sources.js',import.meta.url),'utf8'),audio=readFileSync(new URL('../js/core/audio.js',import.meta.url),'utf8'),runtime=readFileSync(new URL('../js/core/war-script-runtime.js',import.meta.url),'utf8');
+ assert.match(sources,/source\.playbackRate\.value=pitch/);assert.match(sources,/smooth\*pitch/);
+ assert.match(audio,/options\.pitch/);assert.match(runtime,/pitch:Number\.isFinite\(Number\(entity\.audioPitch\)\)/);
+});

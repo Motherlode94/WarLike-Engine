@@ -11,6 +11,8 @@ export function mouseDown(/** @type {number|null} */id){mouseOver(id);if(id===nu
 export function mouseUp(/** @type {number|null} */id){if(pressed===null)return;queue.push([pressed,'OnMouseUp']);if(id===pressed)queue.push([pressed,'OnMouseUpAsButton']);pressed=null}
 /** This frame's messages, then OnMouseOver / OnMouseDrag for the object under / held by the pointer. */
 export function takeMouseEvents(){const out=queue.slice(0,64);queue=[];if(hovered!==null)out.push([hovered,'OnMouseOver']);if(pressed!==null)out.push([pressed,'OnMouseDrag']);return out}
+/** The press ended elsewhere (released outside the game view, window lost focus, pointer cancelled): OnMouseUp, no click. */
+export function mouseCancel(){if(pressed!==null){queue.push([pressed,'OnMouseUp']);pressed=null}}
 export function resetMouseEvents(){queue=[];hovered=null;pressed=null}
 /** Unity sends mouse messages to objects with a Collider (or Collider 2D). @param {any} o */
 export const mouseTarget=o=>!!o&&Object.keys(o).some(k=>/collider/i.test(k)&&o[k]&&typeof o[k]==='object'&&o[k].enabled!==false);

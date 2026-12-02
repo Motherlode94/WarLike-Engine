@@ -363,7 +363,9 @@ export function createUnityApi(env){
   // The ray starts inside the caster: like Unity's default, the caster's own collider is skipped.
   const hit=rayBoxes(origin,dir,max,two,mask);return hit;
  }
- const overlap=(/** @type {Vec} */c,/** @type {number} */r,/** @type {boolean} */two,/** @type {number} */mask)=>entities().filter(o=>(two?solid2d(o)||[...COLLIDERS_2D].some(k=>o[k]):solid3d(o)||COLLIDERS_3D.some(k=>o[k]))&&layerAllowed(o,mask)&&(()=>{const b=two?box2(o):box3(o),q=v3(clamp(c.x,b.min.x,b.max.x),clamp(c.y,b.min.y,b.max.y),two?0:clamp(n(c.z),b.min.z,b.max.z));return len(sub(q,two?v3(c.x,c.y,0):c))<=r})());
+ // Overlap queries (Unity: triggers included): an active object with an enabled collider, not destroyed.
+ const queryable=(/** @type {any} */o,/** @type {boolean} */two)=>!!o&&o.enabled!==false&&!o._sequenceDestroyed&&activeInHierarchy(o)&&(two?solid2d(o)||COLLIDERS_2D.some(k=>o[k]&&typeof o[k]==='object'&&o[k].enabled!==false):solid3d(o)||COLLIDERS_3D.some(k=>o[k]&&typeof o[k]==='object'&&o[k].enabled!==false));
+ const overlap=(/** @type {Vec} */c,/** @type {number} */r,/** @type {boolean} */two,/** @type {number} */mask)=>entities().filter(o=>queryable(o,two)&&layerAllowed(o,mask)&&(()=>{const b=two?box2(o):box3(o),q=v3(clamp(c.x,b.min.x,b.max.x),clamp(c.y,b.min.y,b.max.y),two?0:clamp(n(c.z),b.min.z,b.max.z));return len(sub(q,two?v3(c.x,c.y,0):c))<=r})());
  // ---- Input
  const keyNames=(/** @type {any} */k)=>{
   if(isEnum(k)){const v=String(k.value);
@@ -797,7 +799,7 @@ export function createUnityApi(env){
     // Boxes (Physics.OverlapBox / CheckBox, Physics2D.OverlapBoxAll): centre and half extents (3D) or size (2D).
     if((m==='OverlapBox'&&!two)||m==='CheckBox'||m==='OverlapBoxAll'){
      const c=vec(a[0]),e=vec(a[1]),half=two?v3(e.x/2,e.y/2,0):e,mask=typeof a[two?3:3]==='number'?a[3]:undefined;
-     const found=entities().filter(o=>(two?solid2d(o)||[...COLLIDERS_2D].some(k=>o[k]):solid3d(o)||COLLIDERS_3D.some(k=>o[k]))&&layerAllowed(o,/** @type {number} */(mask))&&(()=>{const b=two?box2(o):box3(o);return b.min.x<=c.x+half.x&&b.max.x>=c.x-half.x&&b.min.y<=c.y+half.y&&b.max.y>=c.y-half.y&&(two||n(b.min.z)<=n(c.z)+n(half.z)&&n(b.max.z)>=n(c.z)-n(half.z))})())
+     const found=entities().filter(o=>queryable(o,two)&&layerAllowed(o,/** @type {number} */(mask))&&(()=>{const b=two?box2(o):box3(o);return b.min.x<=c.x+half.x&&b.max.x>=c.x-half.x&&b.min.y<=c.y+half.y&&b.max.y>=c.y-half.y&&(two||n(b.min.z)<=n(c.z)+n(half.z)&&n(b.max.z)>=n(c.z)-n(half.z))})())
       .map(o=>component(o,two?'Collider2D':'Collider')||{$native:two?'Collider2D':'Collider',id:o.id,name:String(o.name||'')});
      if(m==='CheckBox')return found.length>0;return {$array:two?'Collider2D':'Collider',items:found}}
     if(m==='OverlapSphere'||m==='OverlapCircleAll'||m==='OverlapCircle'||m==='CheckSphere'||m==='OverlapPoint'||m==='OverlapBox'){

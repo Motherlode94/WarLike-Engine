@@ -1,3 +1,4 @@
+import {captureHierarchyPhysics2d,propagateHierarchyPhysics2d} from './local-transform-editor.js';
 // WarLike 2D Play loop: scripts, physics 2D, Blueprints, cameras. Game behaviour (moving the
 // player, shooting, health, enemies…) belongs to scripts: there is no built-in character here.
 // Play simulation is independent from the canvas currently displayed (2D or 3D).
@@ -56,7 +57,9 @@ function updateGameSystems(dt){
  if(!gameIsRunning()||gameSession.pending){updateSequences(dt,gameSequenceContext());return}
  tickEngineDiagnostics(dt);updateEngineDiagnosticsPanel(state);
  if(gameplayInputBlocked())state.keyPresses?.clear();
+ const hierarchyBefore=captureHierarchyPhysics2d(state.entities);
  profileScope('physics2d',()=>stepPhysics2dFrame(dt));
+ propagateHierarchyPhysics2d(state.entities,hierarchyBefore);
  followPlayer(playerEntity(),canvas,dt);
  updateSequences(dt,gameSequenceContext());
 }

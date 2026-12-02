@@ -39,10 +39,10 @@ html[data-warlike-app="warlike-engine"] body.reference-engine:not(.hub-open):not
  --wl-surface:var(--warlike-palette-panel,#252a32);
  --wl-sidebar:var(--warlike-palette-header,#303844);
  --wl-input:var(--warlike-palette-panel,#252a32);
- --wl-theme-button:var(--warlike-palette-button,#484848)!important;
- --wl-theme-bg:var(--warlike-palette-surface,#292929)!important;
- --wl-theme-fg:var(--wl-text-panel,#dedede)!important;
- --wl-theme-muted:var(--wl-text-muted,#b8b8b8)!important;
+ --wl-theme-button:var(--warlike-palette-button,#484848);
+ --wl-theme-bg:var(--warlike-palette-surface,#292929);
+ --wl-theme-fg:var(--wl-text-panel,#dedede);
+ --wl-theme-muted:var(--wl-text-muted,#b8b8b8);
  --wl-border:var(--warlike-palette-border,#4b5565);
  --wl-theme-panel:var(--warlike-palette-panel,#252a32)!important;
  --wl-theme-header:var(--warlike-palette-header,#303844)!important;

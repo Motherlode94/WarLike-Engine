@@ -381,3 +381,122 @@ Update() {
 Start() { Events.On("lumiere", "Basculer"); }
 void Basculer(bool allumee) { light.enabled = allumee; }
 ```
+
+## WS.25 — Programmation orientée objet
+
+Déclare tes propres classes dans un script : des objets avec leurs données et leurs méthodes, comme en C#.
+
+### Classe, champs, constructeur
+
+```csharp
+class Arme {
+    public string nom;
+    private int munitions;
+
+    public Arme(string n, int m) {   // constructeur : même nom que la classe
+        nom = n;
+        munitions = m;
+    }
+
+    public bool Tirer() {
+        if (munitions <= 0) { return false; }
+        munitions--;
+        return true;
+    }
+}
+
+Arme arme;                           // un champ du script qui contient un objet (null au départ)
+
+Start() {
+    arme = new Arme("Pistolet", 6);
+    arme.Tirer();
+    Log(arme.nom);
+}
+```
+
+Les classes se déclarent au niveau du script (avant ou après les champs et méthodes du script, ou dans `public class MonScript : MonoBehaviour { }`). Un champ, une variable ou un paramètre peut avoir le type d'une classe ; sa valeur par défaut est `null`. `var a = new Arme("x", 1);` déduit le type.
+
+### Encapsulation
+
+| Accès | Visible depuis |
+| --- | --- |
+| `public` | partout |
+| `protected` | la classe et ses sous-classes |
+| `private` (par défaut) | la classe seulement |
+
+Les **propriétés** exposent une donnée sans la livrer :
+
+```csharp
+public int Vie { get; private set; } = 100;           // lue partout, modifiée dans la classe
+public bool Mort { get { return Vie <= 0; } }         // calculée
+public int Niveau { get { return niveau; } set { niveau = Mathf.Clamp(value, 1, 99); } }
+```
+
+Le compilateur refuse l'accès à un membre `private` ou `protected` depuis l'extérieur, l'écriture d'une propriété en lecture seule et `new` sur un constructeur `private`.
+
+### Héritage
+
+```csharp
+abstract class Ennemi {
+    protected int pv;
+    public Ennemi(int vie) { pv = vie; }
+    public abstract int Score();                         // à écrire dans chaque sous-classe
+    public virtual void Toucher(int d) { pv = pv - d; }  // peut être redéfinie
+}
+
+class Dragon : Ennemi {
+    private int armure = 2;
+    public Dragon() : base(50) { }                       // appelle le constructeur d'Ennemi
+    public override int Score() { return 100; }
+    public override void Toucher(int d) {
+        if (armure > 0) { armure--; return; }
+        base.Toucher(d);                                 // la version d'Ennemi
+    }
+}
+```
+
+- Héritage simple (`class B : A`), 8 niveaux au plus. Seul le script lui-même hérite de `MonoBehaviour`.
+- Une méthode redéfinie doit être `virtual`, `abstract` ou `override` dans la classe de base, garder la même signature, et porter `override`. L'appel choisit la version de l'objet réel (`Ennemi e = new Dragon(); e.Score()` donne `100`).
+- Une classe `abstract` ne se crée pas avec `new` ; une classe concrète redéfinit toutes les méthodes `abstract`.
+- `objet is Dragon` teste le type, `objet as Dragon` convertit (ou donne `null`). `this.champ` désigne le champ de l'objet.
+
+### Références et sauvegarde
+
+Un objet est une **référence** : `Arme b = a;` puis `b.nom = "x"` modifie aussi `a`. Les objets d'un script sont gardés d'une image à l'autre, dans `Save.Game` / `Save.Load`, dans les champs `[Persist]` et dans `JSON.Stringify` / `JSON.Parse`, avec leurs références partagées et leurs cycles (`$class`, `$id`, `$ref` dans le JSON). Une valeur envoyée par `Events.Emit` est une copie.
+
+Les méthodes d'une classe peuvent appeler l'API WarScript (`Log`, `Events`, `Save`…) ; elles agissent pour l'objet du script. Les champs `public` d'un type objet n'apparaissent pas dans l'Inspector.
+
+Limites : 16 classes par script, 48 membres par classe, 256 `new` par appel de méthode, 4 096 objets en mémoire par script, 16 appels imbriqués. Pas de membres `static`, ni de surcharge (un constructeur et un nom de méthode par classe). La conversion C# ne prend pas encore les classes en charge.
+
+### Exercice gratuit — WarLike Academy
+
+Un inventaire d'objets dont chaque sorte s'utilise différemment.
+
+```csharp
+abstract class Objet {
+    public string Nom { get; private set; }
+    public Objet(string nom) { Nom = nom; }
+    public abstract void Utiliser();
+}
+class Potion : Objet {
+    public Potion() : base("Potion") { }
+    public override void Utiliser() { health = health + 25; }
+}
+class Cle : Objet {
+    private int porte;
+    public Cle(int idPorte) : base("Clé") { porte = idPorte; }
+    public override void Utiliser() { Events.SendTo(porte, "ouvrir"); }
+}
+
+Objet enMain;
+
+Start() { enMain = new Potion(); }
+
+Update() {
+    if (Input.GetKeyDown("e") && enMain != null) {
+        enMain.Utiliser();
+        Log(enMain.Nom + " utilisé");
+        enMain = null;
+    }
+}
+```

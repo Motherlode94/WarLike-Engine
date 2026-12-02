@@ -89,7 +89,7 @@ export function renderGenericComponents(root,entity){
   const fields=commonInspectorFields([view]);
   for(const path of fields){
    if(definition.id==='inputActions'&&path[0]==='customActions')continue;
-   if(definition.id==='camera2d'&&path[0]==='backgroundImage')continue;
+   if(definition.id==='camera2d'&&['backgroundImage','backgroundLayers'].includes(path[0]))continue;
    const value=inspectValue(view,path),missing=path.length===1&&!Object.hasOwn(data,path[0]);
    if(!['boolean','string','number'].includes(typeof value))continue;
    const row=document.createElement('div');row.className='property-row';
@@ -134,6 +134,19 @@ export function renderGenericComponents(root,entity){
    const upload=document.createElement('input'),label=text('label','Image de fond PNG'),clear=text('button','Retirer l’image');upload.type='file';upload.accept='image/png';upload.disabled=clear.disabled=state.playing;clear.type='button';
    upload.onchange=async()=>{const file=upload.files?.[0];if(!file)return;if(file.type!=='image/png'||file.size>1024*1024)return alert('PNG de 1 Mio maximum.');const reader=new FileReader();reader.onload=()=>{if(state.playing||!state.entities.includes(entity)||!entity.camera2d)return;entity.camera2d.backgroundImage=String(reader.result);entity.camera2d.backgroundMode='image';record('Camera 2D : image de fond');notify()};reader.readAsDataURL(file)};
    clear.onclick=()=>{if(state.playing)return;entity.camera2d.backgroundImage='';record('Camera 2D : retirer le fond');notify()};label.append(upload);body.append(label,clear);
+   const section=document.createElement('section');section.append(text('h4','Parallax · couches arrière vers avant'));
+   const layers=Array.isArray(entity.camera2d.backgroundLayers)?entity.camera2d.backgroundLayers:[];
+   const commitLayers=()=>{entity.camera2d.backgroundLayers=layers;record('Camera 2D : parallax');notify()};
+   for(const [index,layer] of layers.entries()){
+    const row=document.createElement('fieldset');row.append(text('legend','Couche '+(index+1)));
+    for(const [key,title,initial] of [['factorX','Facteur X',.2],['factorY','Facteur Y',0],['opacity','Opacité',1],['offsetX','Décalage X',0],['offsetY','Décalage Y',0]]){
+     const input=document.createElement('input'),label=text('label',title);input.type='number';input.step='.1';input.value=String(layer[key]??initial);input.disabled=state.playing;input.onchange=()=>{if(state.playing)return;const value=Number(input.value);if(Number.isFinite(value)){layer[key]=value;commitLayers()}};label.append(input);row.append(label);
+    }
+    const file=document.createElement('input');file.type='file';file.accept='image/png';file.disabled=state.playing;file.onchange=()=>{const image=file.files?.[0];if(!image||image.type!=='image/png'||image.size>1024*1024)return;const reader=new FileReader();reader.onload=()=>{if(state.playing||!state.entities.includes(entity)||entity.camera2d.backgroundLayers!==layers||!layers.includes(layer))return;layer.image=String(reader.result);commitLayers()};reader.readAsDataURL(image)};row.append(file);
+    const remove=text('button','Retirer la couche');remove.type='button';remove.disabled=state.playing;remove.onclick=()=>{if(!state.playing){layers.splice(index,1);commitLayers()}};row.append(remove);section.append(row);
+   }
+   const add=text('button','Ajouter une couche');add.type='button';add.disabled=state.playing||layers.length>=8;add.onclick=()=>{if(state.playing||layers.length>=8)return;layers.push({image:'',factorX:.2,factorY:0,opacity:1,offsetX:0,offsetY:0,fit:'cover'});entity.camera2d.backgroundMode='parallax';commitLayers()};section.append(add);body.append(section);
+
   }
   if(definition.id==='camera2d'&&entity.camera2d.sizeMode!=='orthographic'){
    // Explicit, reversible conversion: same framing as now, then fixed like Unity.

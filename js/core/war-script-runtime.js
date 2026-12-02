@@ -172,6 +172,25 @@ export function createScriptApi(entity,ctx,clock,component){
   * @param {any[]} args
   */
  const call=(name,args)=>{
+  if(name.startsWith('Rigidbody.')){
+   const rb=/** @type {any} */(three?entity.rigidbody3d:entity.rigidbody2d);
+   if(!rb?.enabled)throw Error('Rigidbody actif requis.');
+   const op=name.slice(10), axis=op.slice(-1).toLowerCase();
+   const factor=(/** @type {string} */a)=>three&&a==='y'?1:64;
+   const arity=(/** @type {number} */n)=>{if(args.length!==n)throw Error('Arguments Rigidbody invalides : '+name)};
+   if(op==='IsGrounded'){arity(0);return (three?entity.grounded3d:entity.grounded2d)===true}
+   if(op==='GetMass'){arity(0);return Math.max(.01,Number(rb.mass)||1)}
+   if(/^GetVelocity[XYZ]$/.test(op)){arity(0);if(!three&&axis==='z')throw Error('Axe Z réservé à la 3D.');return Number(rb['v'+axis]||0)/factor(axis)}
+   if(rb.kinematic||rb.bodyType==='static'||rb.bodyType==='kinematic')throw Error('Rigidbody dynamique requis.');
+   if(/^SetVelocity[XYZ]$/.test(op)){arity(1);if(!three&&axis==='z')throw Error('Axe Z réservé à la 3D.');rb['v'+axis]=bounded(args[0],-1000,1000)*factor(axis);return null}
+   if(op==='SetGravityScale'){arity(1);if(three)throw Error('GravityScale disponible en 2D uniquement.');rb.gravityScale=bounded(args[0],0,10);return null}
+   if(op==='AddImpulse'||op==='AddForce'){
+    arity(three?3:2);const values=args.map(v=>bounded(v,-100000,100000)),mass=Math.max(.01,Number(rb.mass)||1),dt=op==='AddForce'?clock.delta:1;
+    for(const [i,a] of (three?['x','y','z']:['x','y']).entries())rb['v'+a]=Math.max(-1000*factor(a),Math.min(1000*factor(a),Number(rb['v'+a]||0)+values[i]*factor(a)*dt/mass));
+    return null;
+   }
+   throw Error('API Rigidbody inconnue : '+name);
+  }
   if(name.startsWith('Save.')||name.startsWith('JSON.'))return callSaveScript(ctx,name,args);
   if(prefabCalls.has(name))return callPrefabScript(entity,ctx,name,args);
   if(eventCalls.has(name))return callEventsScript(entity,ctx,component,name,args);

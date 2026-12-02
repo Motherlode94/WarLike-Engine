@@ -1,4 +1,5 @@
 import {snapshotPose2d,propagatePose2d} from './local-transform-editor.js';
+import {spritePivotUnit2d} from './sprite-pivot-2d.js';
 // @ts-check
 import {uiLayoutTree} from './ui-canvas-layout.js';
 import {applyToggleChange} from './ui-layout-components.js';
@@ -281,14 +282,15 @@ export function createUnityApi(env){
  // ---- Positions (metres). Unity frame: centre, y up in 2D. Historical frame: corner, screen y in 2D.
  const worldOf=(/** @type {any} */o)=>{
   if(three()){const c=unity();return v3((n(o.x)+(c?n(o.w,32)/2:0))/64,n(o.elevation3d)+(c?n(o.h,32)/128:0),(n(o.y)+(c?n(o.depth3d??o.h,32)/2:0))/64)}
-  if(unity())return v3((n(o.x)+n(o.w,32)/2)/64,-(n(o.y)+n(o.h,32)/2)/64,0);
+  // 2D: transform.position is the sprite pivot, as in Unity (rectangle centre by default).
+  if(unity()){const u=spritePivotUnit2d(o);return v3((n(o.x)+n(o.w,32)*u.x)/64,-(n(o.y)+n(o.h,32)*u.y)/64,0)}
   return v3(n(o.x)/64,n(o.y)/64,0);
  };
  const descendants=(/** @type {any} */root)=>{const out=/** @type {any[]} */([]),stack=[root.id];while(stack.length){const id=stack.pop();for(const o of entities())if(o.parentId===id&&!out.includes(o)){out.push(o);stack.push(o.id)}}return out};
  const setWorld=(/** @type {any} */o,/** @type {Vec} */p)=>{
   const before=worldOf(o);
   if(three()){const c=unity();o.x=p.x*64-(c?n(o.w,32)/2:0);o.elevation3d=p.y-(c?n(o.h,32)/128:0);o.y=n(p.z)*64-(c?n(o.depth3d??o.h,32)/2:0)}
-  else if(unity()){o.x=p.x*64-n(o.w,32)/2;o.y=-p.y*64-n(o.h,32)/2}
+  else if(unity()){const u=spritePivotUnit2d(o);o.x=p.x*64-n(o.w,32)*u.x;o.y=-p.y*64-n(o.h,32)*u.y}
   else{o.x=p.x*64;o.y=p.y*64}
   // 2D has no hierarchy pass: children move with their parent, as in Unity.
   if(!three()){const dx=(p.x-before.x)*64,dy=(unity()?-(p.y-before.y):p.y-before.y)*64;for(const child of descendants(o)){child.x=n(child.x)+dx;child.y=n(child.y)+dy}}

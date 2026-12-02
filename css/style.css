@@ -1447,3 +1447,4 @@ body:not(.hub-open) #studioPrimaryActions #play:hover{filter:brightness(1.16)}
 .fps-grenades{position:absolute;right:150px;bottom:22px;background:#0007;padding:8px 12px;border-radius:6px;font-size:15px;font-variant-numeric:tabular-nums}
 .fps-grenades.empty{opacity:.45}
 .fps-notice{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);background:#0008;padding:5px 12px;border-radius:5px;color:#f2c94c;white-space:nowrap}
+.tool-handle-position{margin-left:6px;min-width:74px}.tool-handle-position[aria-pressed="true"]{border-color:#71d6c5}

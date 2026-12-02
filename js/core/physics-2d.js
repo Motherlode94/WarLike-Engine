@@ -122,6 +122,42 @@ export function moveBody2d(body,dx,dy,entities,{preview=false}={}){
  if(!result.grounded){const shape=colliderShape2d(body);result.grounded=obstacles.some(o=>(!isOneWay2d(o)||oneWayBlocks2d(body,o,.05))&&colliderSweep2d(shape,colliderShape2d(o),'y',.05)<.05-1e-7)}
  body.grounded2d=result.grounded;return result;
 }
+// ---- PHY.02: bodies resting on a moving Kinematic Rigidbody 2D travel with it ----
+// A rider is a Dynamic Rigidbody 2D with a solid box/circle/capsule collider whose bottom rests on the
+// top of the platform (or of another rider: stacks travel together). A body moving upward faster
+// than 1 px/s (a jump) has left the platform. The platform's own children follow through the hierarchy.
+const descendantOf2d=(/** @type {SceneObject} */o,/** @type {SceneObject} */root,/** @type {SceneObject[]} */entities)=>{const seen=new Set();let id=o.parentId;while(id!=null&&!seen.has(id)){if(id===root.id)return true;seen.add(id);id=entities.find(e=>e.id===id)?.parentId}return false};
+const riderBody2d=(/** @type {SceneObject} */o)=>{const rb=o.rigidbody2d,c=collider2dOf(o);return !!rb?.enabled&&rb.bodyType!=='static'&&rb.bodyType!=='kinematic'&&o.platformMotion?.enabled!==true&&o.enabled!==false&&!o._sequenceDestroyed&&o.sequenceEnabled!==false&&!!c&&c.enabled!==false&&!c.isTrigger&&n(rb.vy)>=-1};
+/**
+ * Bodies resting on `platform`, stacked riders included. `rect` is where the platform's collider
+ * stood when they rested on it (before it moved).
+ * @param {SceneObject} platform
+ * @param {SceneObject[]} entities
+ * @param {{x:number,y:number,w:number,h:number}} [rect]
+ * @returns {SceneObject[]}
+ */
+export function platformRiders2d(platform,entities,rect=colliderRect2d(platform)){
+ /** @type {SceneObject[]} */
+ const riders=[];const seen=new Set([platform]),queue=[{base:platform,rect}];
+ while(queue.length){const {base,rect:b}=/** @type {{base:SceneObject,rect:{x:number,y:number,w:number,h:number}}} */(queue.shift());
+  for(const o of entities){if(seen.has(o)||!riderBody2d(o)||!collisionLayersAllow2d(o,base)||descendantOf2d(o,platform,entities))continue;
+   const a=colliderRect2d(o);if(a.x<b.x+b.w-1e-6&&a.x+a.w>b.x+1e-6&&Math.abs(a.y+a.h-b.y)<=2){seen.add(o);riders.push(o);queue.push({base:o,rect:a})}}
+ }
+ return riders;
+}
+/**
+ * Moves the riders by the platform's displacement; walls still stop them (they slide off).
+ * @param {SceneObject[]} riders
+ * @param {number} dx
+ * @param {number} dy
+ * @param {SceneObject[]} entities
+ * @param {SceneObject} platform
+ */
+export function carryRiders2d(riders,dx,dy,entities,platform){
+ if(!riders.length||!(Math.abs(dx)+Math.abs(dy)>1e-9))return;
+ const travelling=new Set([platform,...riders]),obstacles=entities.filter(o=>!travelling.has(o));
+ for(const rider of riders)moveBody2d(rider,dx,dy,[rider,...obstacles]);
+}
 /**
  * @param {SceneObject[]} entities
  * @param {number} dt
@@ -135,7 +171,10 @@ export function stepPhysics2d(entities,dt,{exclude=null,only=null}={}){
   rb.vx=clamp(n(rb.vx),-100000,100000);rb.vy=clamp(n(rb.vy),-100000,100000);
   primeUnityJoints2d(o,entities);applyPhysicsTools2d(o,entities,step);applyEffectors2d(o,entities,step);
   if(rb.bodyType!=='kinematic')rb.vy+=clamp(n(rb.gravity,980),-10000,10000)*clamp(n(rb.gravityScale,1),-10,10)*step;
-  const result=moveBody2d(o,rb.vx*step,rb.vy*step,entities),bounce=clamp(n(rb.restitution),0,1);
+  // A Kinematic body moved by its velocity is not stopped by what it carries, and carries it along.
+  const riders=rb.bodyType==='kinematic'&&solidCollider2d(o)?platformRiders2d(o,entities):[],from={x:n(o.x),y:n(o.y)};
+  const result=moveBody2d(o,rb.vx*step,rb.vy*step,riders.length?entities.filter(e=>!riders.includes(e)):entities),bounce=clamp(n(rb.restitution),0,1);
+  if(riders.length)carryRiders2d(riders,n(o.x)-from.x,n(o.y)-from.y,entities,o);
   if(result.blockedX)rb.vx=-rb.vx*bounce;if(result.blockedY)rb.vy=Math.abs(rb.vy)<20?0:-rb.vy*bounce;
   solveJoint2d(o,entities,moveBody2d);solveUnityJoints2d(o,entities,step,moveBody2d);
   const carry=surfaceCarry2d(o,entities,step);if(carry)moveBody2d(o,carry,0,entities);

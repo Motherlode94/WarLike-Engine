@@ -41,4 +41,4 @@ test('pressure plate opens, closes and reopens a linked door in both workspace m
  }
 });
 
-test('authoring library hides legacy templates but preserves their compatibility',()=>{for(const mode of ['2d','3d']){const options=presetsForWorkspace(mode);assert.ok(options.every(p=>p.id.startsWith('BP_')));assert.ok(!options.some(p=>p.id==='interact'));assert.equal(createBlueprintPreset('interact',mode).event,'interact');assert.equal(createBlueprintPreset('BP_Experience',mode).instructions[0].type,'giveExperience')}});
+test('authoring library hides legacy templates but preserves their compatibility',()=>{for(const mode of ['2d','3d']){const options=presetsForWorkspace(mode);assert.ok(options.every(p=>p.id.startsWith('BP_')));assert.ok(!options.some(p=>p.id==='interact'));assert.equal(createBlueprintPreset('interact',mode).event,'interact');assert.ok(createBlueprintPreset('BP_Checkpoint',mode).instructions.length>0)}});

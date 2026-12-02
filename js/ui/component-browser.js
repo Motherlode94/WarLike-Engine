@@ -13,48 +13,37 @@ const countLabel=(count,word)=>count+' '+word+(count>1?'s':'');
 const make=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text)el.textContent=text;return el};
 // The Add Component picker lists every component supported by the current
 // project mode. Existing entities and unknown legacy component data are untouched.
-const featuredKinds=new Set(['collider2d','rigidbody2d','collider3d','rigidbody3d','joint3d','cameraRig','controller2d','controller3d','animatorGraph','ai','sequence','stats','inventory','webScripts','warScripts']);
+const featuredKinds=new Set(['collider2d','rigidbody2d','collider3d','rigidbody3d','joint3d','cameraRig','animatorGraph','sequence','webScripts','warScripts']);
 // Native entries are real components, not prefabs. Web portability is reported per kind.
-const nativePrimaryKinds=new Set(['Weapon','Damageable','Health','Projectile','Rigidbody','Team','Score','Respawn','DeathmatchRules','SpawnPoint','AmmoPickup','HealthPickup','KillZone','ObjectiveZone','AutoRotate','LinearMotion','FollowActor','VehicleController','TacticalSquad','Roleplay','RacingRules','SimulationEconomy','RpgProgression','FourXEmpire']);
-const nativeCategories=Object.freeze({
- Weapon:'Gameplay',Damageable:'Gameplay',Health:'Gameplay',Projectile:'Gameplay',
- Rigidbody:'Physics',Team:'Gameplay',Score:'Gameplay',Respawn:'Gameplay',DeathmatchRules:'Gameplay',
- SpawnPoint:'Gameplay',AmmoPickup:'Gameplay',HealthPickup:'Gameplay',KillZone:'Gameplay',ObjectiveZone:'Gameplay',
- AutoRotate:'Movement',LinearMotion:'Movement',FollowActor:'Navigation',
- VehicleController:'Vehicles',TacticalSquad:'Navigation',
- Roleplay:'Gameplay',RacingRules:'Gameplay',SimulationEconomy:'Gameplay',RpgProgression:'Gameplay',FourXEmpire:'Gameplay'
-});
+const nativePrimaryKinds=new Set(['Rigidbody']);
+const nativeCategories=Object.freeze({Rigidbody:'Physics'});
 const unityCategories=Object.freeze({
  Animation:['animatorGraph','spriteAnimation2d','splineAnimate'],
  Audio:['audio','audioListener','audioReverbZone','audioLowPassFilter','audioHighPassFilter','audioEchoFilter','audioDistortionFilter','audioReverbFilter','audioChorusFilter'],
  Constraints:['positionConstraint','rotationConstraint','scaleConstraint','lookAtConstraint','aimConstraint','parentConstraint'],
  Playables:['playableDirector','timelineTrigger'],
  Effects:['particleSystem','fxEmitter','lineRenderer','trailRenderer','particleSystemForceField','lensFlare','halo'],
- Event:['sequence','adventureInteractable','eventTrigger','physicsRaycaster','eventSystem'],
+ Event:['sequence','eventTrigger','physicsRaycaster','eventSystem'],
  Input:['cameraRig','inputActions'],
- Movement:['controller2d','controller3d'],
  Layout:['uiCanvas','uiRect','uiElement','horizontalLayoutGroup','verticalLayoutGroup','gridLayoutGroup','layoutElement','contentSizeFitter','aspectRatioFitter','canvasGroup'],
  UI:['uiToggle','toggleGroup','uiScrollbar','uiSlider','uiDropdown','uiInputField','uiScrollRect','uiMask','rectMask2d','uiShadow','uiOutline'],
  Mesh:['textMesh'],
  Tilemap:['tilemap2d'],
- Navigation:['ai','navigationAgent','tacticalUnit','rtsResource','rtsHarvester','rtsDepot','rtsProduction','rtsHeadquarters','rtsCommander','rtsMinimap','rtsCamera','rtsBuildable','rtsBuilder','rtsConstruction','rtsTech','data-FollowActor','data-TacticalSquad','navMeshObstacle','navMeshSurface','navMeshLink','vehiclePursuit'],
+ Navigation:['navMeshObstacle','navMeshSurface','navMeshLink'],
  'Physics 2D':['collider2d','rigidbody2d','joint2d','effector2d','constantForce2d','edgeCollider2d','polygonCollider2d','platformEffector2d','surfaceEffector2d','pointEffector2d','buoyancyEffector2d','areaEffector2d','distanceJoint2d','springJoint2d','fixedJoint2d','hingeJoint2d','sliderJoint2d','targetJoint2d','frictionJoint2d','relativeJoint2d','wheelJoint2d'],
  Physics:['collider3d','rigidbody3d','joint3d','grab3d','constantForce','springJoint3d','characterJoint3d','configurableJoint3d','data-Rigidbody'],
  Rendering:['light','sceneCamera3d','camera2d','pixelPerfectCamera2d','environmentProbe3d','spriteRenderer2d','sortingGroup','spriteMask','lodGroup','billboard','meshShadows','volume','sky','weather'],
  Miscellaneous:['windZone'],
  Video:['videoPlayer'],
- Vehicles:['data-VehicleController','vehicleController','groundVehiclePhysics','aircraftPhysics','aircraftSystems','aircraftLandingGear'],
  Scripts:['webScripts','warScripts'],
- Gameplay:['fpsWeapon','fpsLoadout','fpsGrenades','fpsPickup','fpsWaveSpawner','platformerEnemy','platformerHazard','platformerAttack','platformerLives','battleRoyaleZone','battleRoyaleCombatant','simStock','simMachine','simMarket','animalController','characterSelect','stats','inventory','adventureInteractable','superhero','rpgProgression','horrorHideConfig','horrorFearConfig','data-Weapon','data-Damageable','data-Health','data-Projectile','data-Team','data-Score','data-Respawn','data-DeathmatchRules','data-SpawnPoint','data-AmmoPickup','data-HealthPickup','data-KillZone','data-ObjectiveZone','data-Roleplay','data-RacingRules','data-SimulationEconomy','data-RpgProgression','data-FourXEmpire']
 });
 const categoryById=new Map(Object.entries(unityCategories).flatMap(([group,ids])=>ids.map(id=>[id,group])));
 const fallbackComponentCategory=option=>categoryById.get(option.id)||(
- option.id?.startsWith('data-')?(nativeCategories[option.id.slice(5)]||'Miscellaneous'):option.runtime==='dotnet'?'Scripts':option.category==='Personnage'?'Gameplay':option.category==='Intelligence artificielle'?'Navigation':'Miscellaneous'
+ option.id?.startsWith('data-')?(nativeCategories[option.id.slice(5)]||'Miscellaneous'):option.runtime==='dotnet'?'Scripts':'Miscellaneous'
 );
 export const unityComponentCategory=option=>componentMenuPath(option,fallbackComponentCategory(option))[0];
-// Unity's categories first, in Unity's order (Physics 2D before Physics), then the WarLike categories,
-// placed after them the way Unity places the categories added by a package.
-export const componentCategoryOrder=Object.freeze(['Animation','Audio','Constraints','Effects','Event','Input','Layout','Mesh','Miscellaneous','Navigation','Physics 2D','Physics','Playables','Rendering','Scripts','Tilemap','UI','Video','Movement','Vehicles','Gameplay']);
+// Unity's categories, in Unity's order (Physics 2D before Physics).
+export const componentCategoryOrder=Object.freeze(['Animation','Audio','Constraints','Effects','Event','Input','Layout','Mesh','Miscellaneous','Navigation','Physics 2D','Physics','Playables','Rendering','Scripts','Tilemap','UI','Video']);
 // Menu names of the components that have a direct Unity equivalent. The component itself and its
 // Inspector card are unchanged; the search still finds the WarLike name.
 export const unityComponentNames=Object.freeze({
@@ -80,14 +69,11 @@ export const componentSearchAliases=Object.freeze({
  collider3d:'box collider boite collision hitbox','collider3d-sphere':'sphere collider boule','collider3d-capsule':'capsule collider',
  collider2d:'box collider 2d rectangle collision hitbox','collider2d-circle':'circle collider 2d rond','collider2d-capsule':'capsule collider 2d',
  rigidbody3d:'rigid body gravite masse',rigidbody2d:'rigid body 2d gravite masse',
- controller3d:'character controller joueur player fps tps',controller2d:'character controller joueur player plateforme',
  light:'point light spot light directional light lumiere lampe projecteur soleil sun',
  audio:'audio source son musique sound',sceneCamera3d:'camera',camera2d:'camera',cameraRig:'camera follow suivi',
  textMesh:'text texte label',uiElement:'button image text bouton',uiCanvas:'canvas hud interface',
  particleSystem:'particles particules vfx',fxEmitter:'particles particules vfx',animatorGraph:'animator state machine',
- navigationAgent:'navmesh agent pathfinding',ai:'ia enemy ennemi npc pnj',
- webScripts:'script javascript typescript js ts code',warScripts:'script warscript wls code',
- stats:'health vie sante hp',inventory:'items objets sac'
+ webScripts:'script javascript typescript js ts code',warScripts:'script warscript wls code'
 });
 const normalizeComponentSearch=value=>String(value??'').normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase('fr');
 export const componentBrowserMatches=(option,query)=>{
@@ -317,7 +303,7 @@ export function renderComponentBrowser(parent,owner,nativeCatalog,openScript){
 }
 export function finishInspector(root,owner,templates,nativeCatalog,renderNative,openScript){
  renderNative(root,owner);
- const keyByTitle={'Aventure · Journal et quête':'adventure','Aventure · Interaction ciblée':'adventureInteractable','Survie · Besoins et fabrication':'survival','Survie · Ressource ou campement':'survivalNode','Survie · Cycle jour / nuit':'survivalWorld','Animator · Graphe d’états':'animatorGraph','Super-héros · Pouvoirs':'superhero','Progression RPG':'rpgProgression','Émetteur FX':'fxEmitter','Simulation · Réseau et monde':'simulationNode','Unité tactique RTS':'tacticalUnit','Collider 3D':'collider3d','Articulation 3D':'joint3d','Collider 2D':'collider2d','Box Collider 2D':'collider2d','Rigidbody 2D':'rigidbody2d','Articulation 2D':'joint2d','Zone de forces 2D':'effector2d','Contrôleur de personnage 2D':'controller2d','Stats · Santé et endurance':'stats','Inventaire':'inventory','IA · Perception et navigation':'ai','Contrôleur de personnage 3D':'controller3d','Rigidbody 3D':'rigidbody3d'};
+ const keyByTitle={'Animator · Graphe d’états':'animatorGraph','Émetteur FX':'fxEmitter','Collider 3D':'collider3d','Articulation 3D':'joint3d','Collider 2D':'collider2d','Box Collider 2D':'collider2d','Rigidbody 2D':'rigidbody2d','Articulation 2D':'joint2d','Zone de forces 2D':'effector2d','Rigidbody 3D':'rigidbody3d'};
  const cards=[...root.children].filter(el=>el.matches('.inspector-component'));
  for(const card of cards){
   const title=card.dataset.componentTitle||card.querySelector('summary')?.textContent||'';card.dataset.componentTitle=title;

@@ -76,3 +76,6 @@ export function sampleFxCurve(points,time,fallback=1){
  const sorted=(Array.isArray(points)?points:[]).filter(p=>p&&Number.isFinite(Number(p.time))&&Number.isFinite(Number(p.value))).map(p=>({time:clamp(n(p.time),0,1),value:clamp(n(p.value),0,3)})).sort((a,b)=>a.time-b.time).slice(0,8);if(!sorted.length)return fallback;if(time<=sorted[0].time)return sorted[0].value;if(time>=sorted.at(-1).time)return sorted.at(-1).value;const i=sorted.findIndex(p=>p.time>=time),a=sorted[i-1],b=sorted[i];return a.value+(b.value-a.value)*(time-a.time)/Math.max(.00001,b.time-a.time);
 }
 export function mixFxColor(a,b,t){const first=fxColor(a),second=fxColor(b);return '#'+[1,3,5].map(i=>Math.round(parseInt(first.slice(i,i+2),16)+(parseInt(second.slice(i,i+2),16)-parseInt(first.slice(i,i+2),16))*t).toString(16).padStart(2,'0')).join('')}
+
+// Where an object's FX appears: its middle (2D) or the upper middle of its body (3D).
+export const fxCenter=(o,mode='2d')=>{const n=(v,f=0)=>Number.isFinite(Number(v))?Number(v):f;return {x:n(o.x)+n(o.w,32)/2,y:n(o.y)+n(mode==='3d'?o.depth3d??o.h:o.h,32)/2,z:mode==='3d'?n(o.elevation3d)*64+n(o.h,64)*.55:0}};

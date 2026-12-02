@@ -1,10 +1,7 @@
 // WarLike Engine player page (play.html): runs a scene with the Engine runtime,
 // exactly as « Tester » does in the editor. No editor module is started.
-//   play.html?game=warlike-one          official scene (same builder as the editor)
-//   play.html?game=warlike-one&live=1   the scene currently open in the editor,
+//   play.html?game=<name>&live=1        the scene currently open in the editor,
 //                                       handed over by the page that embeds or opened us.
-//   play.html?game=vitrine-2d           the 2D showcase of the editor (Créer → Vitrine 2D), as a game
-//   play.html?game=vitrine-3d           the 3D showcase
 //   …&bench=1                           starts the game and measures the pace it really reaches (/play-bench.js);
 //                                       …&bench=1&start=clean : the atmosphere switched off first, then part by part
 //                                       …&bench=1&start=matrix : several ways of starting, one page load each
@@ -17,24 +14,9 @@ import {prepareGameDefinition} from './core/game-build.js';
 const notice=globalThis.document?.getElementById('playerNotice')??null;
 const say=(text,detail='')=>{if(!notice)return;notice.hidden=false;notice.replaceChildren(document.createTextNode(text));if(detail){const small=document.createElement('small');small.textContent=detail;notice.append(small)}};
 
-// Built-in games: the scene comes from the same module the editor uses, so the
-// player can never drift from the editor's version.
-export const playableGames=Object.freeze({
- 'warlike-one':async()=>{
-  // Same definition as the editor's WARLIKE ONE project: one game, no copy.
-  const {createWarlikeOneGame}=await import('./core/warlike-one-game.js');
-  return createWarlikeOneGame();
- },
- // The showcase scenes, built by the module the editor uses for « Créer → Vitrine » (same origin as there for the 2D run).
- 'vitrine-2d':async()=>{
-  const {showcasePlatformer2d}=await import('./core/showcase-kits.js'),built=showcasePlatformer2d(1,{x:-360,y:-420});
-  return {mode:'2d',title:'Vitrine 2D · Plateforme',genre:'platformer',entities:built.entities,camera:{x:0,y:0,zoom:1},nextId:built.nextId};
- },
- 'vitrine-3d':async()=>{
-  const {showcaseValley3d}=await import('./core/showcase-kits.js'),built=showcaseValley3d(1,{x:0,y:0});
-  return {mode:'3d',title:'Vitrine 3D · Vallée',genre:'sandbox',entities:built.entities,camera:{x:0,y:0,zoom:1},nextId:built.nextId};
- }
-});
+// No built-in game: the player runs the scene the editor hands over (…&live=1).
+export const playableGames=Object.freeze({});
+
 export function gameDefinitionFor({mode,title,genre,entities,camera},id){
  const project={...freshGameProject(),id,title,genre};
  return prepareGameDefinition({entities,camera,mode,project});
@@ -66,10 +48,12 @@ export function receiveLiveGame({win=globalThis.window,timeout=12000}={}){
 }
 
 async function main(){
- const params=new URLSearchParams(location.search),id=params.get('game')||'warlike-one';
- if(!Object.hasOwn(playableGames,id))throw Error('Jeu inconnu : '+id);
+ const params=new URLSearchParams(location.search),id=params.get('game')||'live',wantsLive=params.get('live')==='1';
+ // A live scene can come under any name (the WARLIKE ONE site still opens ?game=warlike-one&live=1).
+ if(!wantsLive&&!Object.hasOwn(playableGames,id))throw Error('Jeu inconnu : '+id);
  let data=null,live=false;
- if(params.get('live')==='1'){say('En attente de la scène de l’éditeur…');data=await receiveLiveGame();live=!!data}
+ if(wantsLive){say('En attente de la scène de l’éditeur…');data=await receiveLiveGame();live=!!data}
+ if(!data&&!Object.hasOwn(playableGames,id))throw Error('Jeu inconnu : '+id);
  // 3D model catalogs on demand: a live game from the editor names the models it uses;
  // a built-in game is built here and needs the full libraries.
  if(data&&Array.isArray(data.bundledModels))registerBundledModels(data.bundledModels);else await ensureBundledModels();

@@ -6,7 +6,6 @@ import {runtimeSession} from '../core/runtime-session.js';
 import {bridgeScene} from '../core/scene-contract.js';
 import {applyCsharpFrame} from '../core/csharp-frame.js';
 import {mountCsharpInspector} from './csharp-inspector.js';
-import {createCsharpSquadDemo} from '../core/csharp-tactical-scene.js';
 import {workspace} from '../core/workspaces.js';
 // WarLike C# local bridge controls. C# executes only in a separately started .NET process.
 import {state,notify} from '../core/state.js';
@@ -35,17 +34,7 @@ export function initCSharpBridge(){
  const canInspect=()=>ui.inspector&&ui.ready&&!busy&&!streaming&&!state.playing;
  const live=document.createElement('button');live.type='button';live.id='csharpRuntimeLive';live.textContent='▶ Aperçu C# continu';second.after(live);
  const restore=document.createElement('button');restore.type='button';restore.id='csharpRuntimeRestore';restore.textContent='Restaurer avant aperçu';restore.disabled=true;live.after(restore);
- const demo=document.createElement('button');demo.type='button';demo.id='csharpTacticalDemo';demo.textContent='＋ Exemple escouade 3D';restore.after(demo);
- demo.addEventListener('click',()=>{
-  if(busy||streaming||state.playing)return;
-  if(workspace.mode!=='3d'){announce('Ouvre un projet 3D pour ajouter cet exemple.');return}
-  const firstId=Math.max(state.nextId,...state.entities.map(o=>o.id+1));
-  const actors=createCsharpSquadDemo(firstId);state.entities.push(...actors);state.nextId=firstId+actors.length;state.selected=[firstId];
-  ui.ready=false;sceneToken++;inspector?.clear('Exemple ajouté : envoie la scène puis inspecte le chef.');
-  record('Ajouter escouade C# et véhicule Kenney');notify();buttons();
-  announce('Chef ID '+firstId+' · 4 soldats · véhicule ID '+(firstId+5)+'. Envoie la scène, inspecte le chef puis choisis Déplacer ou Suivre.',true);
- });
- const buttons=()=>{connect.disabled=busy||streaming;sync.disabled=busy||streaming||!ui.connected||state.playing;tick.disabled=busy||streaming||!ui.connected||!ui.ready||state.playing;second.disabled=tick.disabled;live.disabled=!streaming&&(busy||!ui.connected||!ui.ready||state.playing);live.textContent=streaming?'■ Arrêter l’aperçu C#':'▶ Aperçu C# continu';restore.disabled=busy||streaming||!streamBefore||state.playing;demo.disabled=busy||streaming||state.playing;inspector?.update();for(const control of dialog.querySelectorAll('.csharp-vehicle-controls button,#csharpGenreExecute'))control.disabled=busy||streaming||!ui.ready||state.playing};
+ const buttons=()=>{connect.disabled=busy||streaming;sync.disabled=busy||streaming||!ui.connected||state.playing;tick.disabled=busy||streaming||!ui.connected||!ui.ready||state.playing;second.disabled=tick.disabled;live.disabled=!streaming&&(busy||!ui.connected||!ui.ready||state.playing);live.textContent=streaming?'■ Arrêter l’aperçu C#':'▶ Aperçu C# continu';restore.disabled=busy||streaming||!streamBefore||state.playing;inspector?.update();for(const control of dialog.querySelectorAll('.csharp-vehicle-controls button,#csharpGenreExecute'))control.disabled=busy||streaming||!ui.ready||state.playing};
  const show=()=>{button.closest('details')?.removeAttribute('open');dialog.hidden=false;buttons()};
  button.addEventListener('click',show);
  close.addEventListener('click',()=>{stopStream();dialog.hidden=true;button.focus()});

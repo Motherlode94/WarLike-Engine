@@ -33,10 +33,8 @@ test('valid native WarNode graphs still compile to their executable sequence',()
  applyGraph(sequence);assert.equal(sequence.instructions[0].value,'ok');
  assert.equal(summarizeWarNodeGraph(sequence.graph).disconnected,0);
 });
-test('historical scenes keep native compatibility loaders without iframe game links',()=>{
+test('the production lab stays a native authored scene, without iframe game links',()=>{
  const menu=source('index.html'),scene=source('js/core/scene.js');
  assert.doesNotMatch(menu,/href="\.\/examples\/(?:iron-defiance|worldforge|chambre-07)\/index\.html"/);
- const company=/\.\.\.Object\.fromEntries\(\['rdc','china','russia','usa','france','ukraine','japan'\]/.test(scene);
- assert.equal(company,true,'All faction scenes must be registered through the native builder');
- for(const id of ['productionlab','irondefiancetraining','chambre07native','lastlightnative'])assert.ok(scene.includes(id+':'),id);
+ assert.ok(scene.includes('productionlab:'),'productionlab');
 });

@@ -5,7 +5,6 @@ import {directorFade,cinematic,resetCinematics,updateCinematics,defaultSplineAni
 import {updateStandardComponents,resetStandardComponents,defaultPlayableDirector,inspectPlayableDirector,skipDirector} from '../js/core/unity-standard-components.js';
 import {cinematicHints} from '../js/core/cinematic-hints.js';
 import {signalTimeline,TimelinePreview} from '../js/core/timeline-preview.js';
-import {createWarlikeOneTrailerScene,WARLIKE_ONE_IDS as I} from '../js/core/warlike-one-trailer.js';
 
 const near=(a,b,eps=1e-6)=>assert.ok(Math.abs(a-b)<=eps,a+' ≈ '+b);
 
@@ -81,15 +80,6 @@ test('Inspector hints for cinematic components',()=>{
  assert.match(readFileSync(new URL('../js/ui/component-browser.js',import.meta.url),'utf8'),/cinematicHints\(owner,state\.entities\)/);
 });
 
-test('WARLIKE ONE trailer: no hint, opening fade, gate fade out, Atlas lands on time',()=>{
- const scene=createWarlikeOneTrailerScene(),entities=scene.entities||scene;
- for(const o of entities)assert.deepEqual(cinematicHints(o,entities),[],String(o.name));
- const by=id=>entities.find(o=>o.id===id);
- assert.ok(by(I.directorChase).playableDirector.fadeIn>0);assert.ok(by(I.directorGate).playableDirector.fadeOut>0);
- const atlas=by(I.transport).splineAnimate,landed=splineTravelTime(atlas);
- assert.ok(atlas.acceleration>0);assert.ok(landed>5.5&&landed<7.2,'on the pad around the « Atlas au sol » line: '+landed);
- assert.ok(splinePathLength(atlas)>80);
-});
 
 test('cinematic UI: fade layer, clickable skip and gamepad skip',()=>{
  const ui=readFileSync(new URL('../js/runtime/ui/cinematic-ui.js',import.meta.url),'utf8');

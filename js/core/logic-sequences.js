@@ -1,79 +1,51 @@
 import {playSound,knownSound} from './audio.js';
 import {playParticleSystem,stopParticleSystem,emitParticles} from './particle-system.js';
-import {updateRtsEconomy,resetRtsEconomy,rtsQueueUnits,rtsCancelUnits,rtsGain,rtsTeamOf,rtsStock,rtsSupply,rtsHasTech} from './rts-economy.js';
-import {updateRtsBuild,resetRtsBuild,rtsPlaceBuilding} from './rts-build.js';
-import {updateRtsTech,resetRtsTech,rtsFindTech,rtsStartResearch} from './rts-tech.js';
 import {fadeVolume,updateVolumeFades} from './volume.js';
 import {updateWeather,publishSky,resetAtmosphere,setWeather,weatherOwner,weatherTypes,syncSkyClock} from './atmosphere.js';
 import {lighting,periodAt} from './lighting.js';
-import {updatePlatformerAction,resetPlatformerAction} from './platformer-action.js';
-import {updateBattleRoyale,resetBattleRoyale} from './battle-royale.js';
-import {updateSimulationFactory,resetSimulationFactory} from './simulation-factory.js';
-import {updateFpsExtension,resetFpsExtension,fpsArmed,fpsActiveWeapon,fpsAddAmmo,fpsGiveWeapon,fpsSwitchWeapon,fpsReload,fpsHasWeapon,fpsStartWaves,fpsNotify,fpsPresetIds,fpsPresetLabel,fpsLoadoutOf,fpsAddGrenades} from './fps-extension.js';
 import {raycastScene3d} from './collision-3d.js';
 import {offerLink,resetLinkOffers} from './link-offers.js';
 import {syncActiveHierarchy} from './active-hierarchy.js';
-import {callAi,configureAi} from './ai-authoring.js';
 import {inputActionPressed} from './input-actions.js';
-import {combatAttack,combatReload,defaultCombat,claimCombatActor} from './combat-runtime.js';
 import {resolveObjectReference} from './blueprint-ports.js';
 import {compileGraph} from './blueprint-graph.js';
 import {initializeBlueprintVariables} from './blueprint-variables.js';
 import {typedValue,resolveBlueprintValue,resolveBlueprintAction} from './blueprint-data.js';
 import {entitiesWithTag,countTag,MAX_TAG_TARGETS} from './object-tags.js';
 import {blueprintDebugger,resetBlueprintDebugger,beforeBlueprintAction,afterBlueprintAction} from './blueprint-debugger.js';
-import {questItemCount,consumeQuestItem,consumeHealingItem,transferInventoryItem} from './quest-inventory.js';
-import {adventureTarget} from './adventure-runtime.js';
-import {survivalToolStatus} from './survival-tools.js';
-import {survivalAction,survivalMilestones} from './survival-runtime.js';
 import {playAnimatorState,setAnimatorParameter} from './animator-graph.js';
-import {castHeroPower,ensureHeroState,heroAbilities} from './superhero-runtime.js';
-import {awardExperience,upgradeHeroSkill} from './rpg-progression.js';
 import {emitFx} from './fx-runtime.js';
-import {heroCenter} from './hero-movement.js';
-import {interactSimulationNode,damageSimulationNode} from './simulation-nodes.js';
-import {orderRtsMove,orderRtsGroup} from './rts-orders.js';
 import {gameProject,safeKey} from './game-project.js';
 import {resolveInputKeys} from './input-actions.js';
 import {gameSession,resetGameSession,openGameDialogue,chooseGameDialogue,gameIsRunning,setGamePhase,setObjective,advanceObjective,completeObjective,startTimer,tickGameSession,saveGameSlot,queueLoadGame,hasGameSlot,captureGameSave,queueCheckpointRestore,queueScene,applySessionChange} from './game-session.js';
-import {vehicleComponents,repairVehicle,refuelVehicle,setVehicleEngine,canDriveVehicle,setVehicleGear} from './vehicle-components.js';
-import {fireVehicleWeapon} from './vehicle-weapons-3d.js';
-import {currentVehicle,seatPlayerInVehicle,exitPlayerFromVehicle} from './vehicle.js';
-import {currentVehicle3d,seatPlayerInVehicle3d,exitPlayerFromVehicle3d} from './vehicle-3d.js';
 import {recordEngineEvent} from './engine-diagnostics.js';
 import {coerceVariable} from './blueprint-graph.js';
-import {horror,triggerHorrorJumpscare} from './horror-survival.js';
-import {inventoryAdd,inventoryRemove,inventoryCount,equipItem,damage,setHealth,ensureAi} from './gameplay-components.js';
-import {healthOf,sameFaction,isHostileTo} from './ai-perception.js';
 import {updateEffectRenderers,resetEffectRenderers} from './effect-renderers.js';
 import {resetPhysics2dUnity} from './physics-2d-unity.js';
 import {updateStandardComponents,resetStandardComponents,playDirector,pauseDirector,stopDirector,directorState,skipDirector} from './unity-standard-components.js';
 import {applyImpulse3d} from './physics-3d.js';
 // WarLike Sequences — no-code event, branch, instruction and signal runtime.
 // Independent of the legacy 2D Visual Logic component; works in either workspace.
-export const sequenceEvents=['start','interact','enter','exit','keyDown','actionDown','actionHeld','actionUp','interval','signal','healthChanged','death','variableChanged','objectiveCompleted','timerExpired','triggerEnter2d','triggerStay2d','triggerExit2d','collisionEnter2d','collisionStay2d','collisionExit2d'];
-sequenceEvents.push("damageReceived","healthRestored","revived");
+export const sequenceEvents=['start','interact','enter','exit','keyDown','actionDown','actionHeld','actionUp','interval','signal','variableChanged','objectiveCompleted','timerExpired','triggerEnter2d','triggerStay2d','triggerExit2d','collisionEnter2d','collisionStay2d','collisionExit2d'];
 // Game Creator–style triggers: On Update, On Key Up, On Become Visible / Invisible, On Director Stopped.
 sequenceEvents.push("update","keyUp","becameVisible","becameInvisible","directorStopped");
-export const sequenceConditions=['combatReady','combatAmmoAbove','combatManaAbove','dataBoolean','inventoryHasRoom','questItemAtLeast','survivalToolUsable','survivalToolDurabilityBelow','survivalMilestone','survivalPartyDefeated','survivalNeedBelow','survivalBuilt','survivalNightsAtLeast','animatorStateIs','heroEnergyAbove','heroPowerReady','heroFlightActive','rpgLevelAtLeast','heroReputationAtLeast','simulationPowered','simulationRescued','always','variable','localVariable','distanceLess','distanceGreater','objectEnabled','healthBelow','healthAbove','hasTag','tagCountAtLeast','tagNoneLeft','playerInVehicle','playerOnFoot','randomChance','inventoryHas','inventoryMissing','tagMissing','speedAbove','speedBelow','distanceToPointLess','distanceToPointGreater','horrorThreatAbove','horrorFearAbove','gameTimeAbove','objectType','entityExists','aiStateIs','aiAwarenessAbove','aiCanSeeTarget','aiHasTarget','sameFaction','isHostile','weaponAmmoAbove','weaponReady','vehicleDriveable','vehicleFuelBelow','vehicleHealthBelow','vehicleHasDriver','objectiveActive','objectiveComplete','timerRunning','timerExpired','gamePhaseIs','saveExists'];
+export const sequenceConditions=['dataBoolean','animatorStateIs','always','variable','localVariable','distanceLess','distanceGreater','objectEnabled','hasTag','tagCountAtLeast','tagNoneLeft','randomChance','tagMissing','distanceToPointLess','distanceToPointGreater','gameTimeAbove','objectType','entityExists','objectiveActive','objectiveComplete','timerRunning','timerExpired','gamePhaseIs','saveExists'];
 // Game Creator–style conditions (Has Component, Is Player, Is Key Pressed, Compare Distance…).
-sequenceConditions.push('hasComponent','isVisible','isPlayer','keyHeld','distanceToObjectLess','distanceToObjectGreater','directorPlaying','aboveElevation','rtsStockAtLeast','rtsSupplyAvailable','rtsHasTech','fpsAmmoAtLeast','fpsHasWeapon');
-export const sequenceInstructions=['enterVehicle','exitVehicle','skipDirector','setAiBehavior','setAiRelation','setAiSpeed','followAiTarget','stopAi','combatMelee','combatFire','combatCast','combatReload','callFunction','returnFunction','consumeQuestItem','repairSurvivalTool','survivalInteract','craftSurvivalItem','consumeSurvivalItem','playAnimatorState','setAnimatorParameter','emitOwnedFx','castHeroPower','restoreHeroEnergy','giveExperience','upgradeHeroSkill','emitFx','repairSimulationNode','rtsOrder','message','setVariable','addVariable','setLocal','addLocal','wait','moveObject','teleportObject','setColor','enableObject','setHealth','addHealth','setAnimation','setBehavior','emitSignal','destroyObject','giveItem','removeItem','equipItem','consumeHealingItem','transferItem','damageObject','healObject','setTag','removeTag','setSpeed','addSpeed','setPosition','setRotation','setScale','setVisibility','setCollision','setObjective','completeObjective','setCheckpoint','setTeam','setScore','addScore','setFuel','addFuel','setHunger','addHunger','setThirst','addThirst','setStamina','addStamina','setFear','setThreat','setLight','setAudio','setVehicleState','setAiState','setAiFaction','setAiTarget','setAiDetection','setAiAttackRange','setAiPatrolPoint','setWeaponAmmo','addWeaponAmmo','reloadWeapon','setWeaponDamage','fireVehicleWeapon','repairVehicle','refuelVehicle','setVehicleEngine','setVehicleGear','setVehicleWeapon','clearAiTarget','setAiEnabled','setAiLineOfSight','setAiFieldOfView','setAiMemory','setAiSearchDuration','branch','addObjectiveProgress','startTimer','stopTimer','saveGame','loadGame','restoreCheckpoint','loadScene','winGame','loseGame','pauseGame','resumeGame','showDialogue','closeDialogue','spawnObject'];
+sequenceConditions.push('hasComponent','isVisible','isPlayer','keyHeld','distanceToObjectLess','distanceToObjectGreater','directorPlaying','aboveElevation');
+export const sequenceInstructions=['skipDirector','callFunction','returnFunction','playAnimatorState','setAnimatorParameter','emitOwnedFx','emitFx','message','setVariable','addVariable','setLocal','addLocal','wait','moveObject','teleportObject','setColor','enableObject','setAnimation','emitSignal','destroyObject','setTag','removeTag','setPosition','setRotation','setScale','setVisibility','setCollision','setObjective','completeObjective','setCheckpoint','setScore','addScore','setLight','setAudio','branch','addObjectiveProgress','startTimer','stopTimer','saveGame','loadGame','restoreCheckpoint','loadScene','winGame','loseGame','pauseGame','resumeGame','showDialogue','closeDialogue','spawnObject'];
 // Game Creator–style instructions (Transform, Physics, Debug, Flow) and Timeline control.
-sequenceInstructions.push('openLink','playSound','playVideo','pauseVideo','stopVideo','lookAtObject','rotateBy','translateBy','toggleVisibility','toggleActive','addForce','setVelocity','debugLog','waitRandom','restartSequence','stopSequence','playDirector','pauseDirector','stopDirector','playParticles','stopParticles','emitParticles','rtsTrain','rtsCancelTrain','rtsAddResource','rtsResearch','rtsBuild','volumeWeight','weatherSet','timeSet','fpsGiveAmmo','fpsGiveWeapon','fpsSwitchWeapon','fpsReload','fpsStartWaves','fpsGiveGrenades');
+sequenceInstructions.push('openLink','playSound','playVideo','pauseVideo','stopVideo','lookAtObject','rotateBy','translateBy','toggleVisibility','toggleActive','addForce','setVelocity','debugLog','waitRandom','restartSequence','stopSequence','playDirector','pauseDirector','stopDirector','playParticles','stopParticles','emitParticles','volumeWeight','weatherSet','timeSet');
 export const newSequence=()=>({enabled:true,event:'interact',key:'e',radius:96,interval:2,signal:'',once:false,conditions:[],instructions:[{type:'message',value:'Bienvenue !'}]});
 export const sequenceRuntime={globals:{},messages:[],time:0,pressed:new Set(),inside:new Set(),fired:new Set(),cooldowns:new Map(),jobs:[],signals:[],trace:[],errors:[],observed:new Map(),interactions:[],signalActors:new Map()};
 const number=(n,def=0)=>Number.isFinite(Number(n))?Number(n):def;
 const MAX_ACTIONS=256,MAX_SIGNALS=64,MAX_JOBS=100;
+// Where an FX appears: the middle of the object.
+const fxCenter=(o,mode='2d')=>({x:number(o.x)+number(o.w,32)/2,y:number(o.y)+number(mode==='3d'?o.depth3d??o.h:o.h,32)/2,z:mode==='3d'?number(o.elevation3d)*64+number(o.h,64)*.55:0});
 const distance=(a,b)=>Math.hypot((number(a.x)+number(a.w)/2)-(number(b.x)+number(b.w)/2),(number(a.y)+number(a.h)/2)-(number(b.y)+number(b.h)/2));
 const safeSteps=steps=>Array.isArray(steps)?steps.slice(0,MAX_ACTIONS):[];
 const safeConditions=conditions=>Array.isArray(conditions)?conditions.slice(0,MAX_ACTIONS):[];
 let initializedBlueprints=new WeakSet();
-// FPS extension: the object when it carries a weapon, else the player.
-const fpsOwner=(object,ctx)=>fpsArmed(object)?object:fpsArmed(ctx?.player)?ctx.player:null;
-const fpsClock=owner=>fpsLoadoutOf(owner)?.time;
-const fpsRequired='Arme FPS requise (« FPS · Arme » sur la cible ou le joueur)';
-export function resetSequences(){resetRtsEconomy();resetFpsExtension();resetRtsBuild();resetRtsTech();resetAtmosphere();resetPlatformerAction();resetBattleRoyale();resetSimulationFactory();resetLinkOffers();initializedBlueprints=new WeakSet();resetStandardComponents();resetEffectRenderers();resetPhysics2dUnity();resetBlueprintDebugger();sequenceRuntime.globals={};sequenceRuntime.messages=[];sequenceRuntime.time=0;sequenceRuntime.pressed.clear();sequenceRuntime.inside.clear();sequenceRuntime.fired.clear();sequenceRuntime.cooldowns.clear();sequenceRuntime.jobs=[];sequenceRuntime.signals=[];sequenceRuntime.trace=[];sequenceRuntime.errors=[];sequenceRuntime.observed.clear();sequenceRuntime.interactions=[];sequenceRuntime.signalActors.clear();resetGameSession();for(const v of gameProject.variables)if(safeKey(v.name))sequenceRuntime.globals[v.name]=coerceVariable(v.type,v.value)}
+export function resetSequences(){resetAtmosphere();resetLinkOffers();initializedBlueprints=new WeakSet();resetStandardComponents();resetEffectRenderers();resetPhysics2dUnity();resetBlueprintDebugger();sequenceRuntime.globals={};sequenceRuntime.messages=[];sequenceRuntime.time=0;sequenceRuntime.pressed.clear();sequenceRuntime.inside.clear();sequenceRuntime.fired.clear();sequenceRuntime.cooldowns.clear();sequenceRuntime.jobs=[];sequenceRuntime.signals=[];sequenceRuntime.trace=[];sequenceRuntime.errors=[];sequenceRuntime.observed.clear();sequenceRuntime.interactions=[];sequenceRuntime.signalActors.clear();resetGameSession();for(const v of gameProject.variables)if(safeKey(v.name))sequenceRuntime.globals[v.name]=coerceVariable(v.type,v.value)}
 const signalListeners=new Set();
 /** Observes every signal emitted (WarScript events, tools); returns the function that stops observing. */
 export const addSequenceSignalListener=listener=>{signalListeners.add(listener);return ()=>signalListeners.delete(listener)};
@@ -120,26 +92,8 @@ export function conditionPass(c,o,ctx){
  const compare=(a,b,op)=>op==='>'?number(a)>number(b):op==='<'?number(a)<number(b):op==='>='?number(a)>=number(b):op==='<='?number(a)<=number(b):op==='!='?String(a)!==String(b):String(a)===String(b);
  let pass=false;
  switch(c.type){
- case 'combatReady':pass=!!target&&healthOf(target)>0&&target.enabled!==false&&!(target.combatState?.cooldown>0)&&!(target.combatState?.reloadRemaining>0);break;
- case 'combatAmmoAbove':pass=!!target&&number(target?.combatState?.ammo,target?.combat?.initialAmmo??12)>number(c.value,0);break;
- case 'combatManaAbove':pass=!!target&&number(target?.combatState?.mana,target?.combat?.initialMana??100)>number(c.value,0);break;
  case 'dataBoolean':pass=typedValue('boolean',c.value);break;
- case 'questItemAtLeast':pass=questItemCount(ctx.entities||[],String(c.key||''))>=Math.max(1,number(c.value,1));break;
- case 'survivalToolUsable':pass=survivalToolStatus(target,c.key)?.usable===true;break;
- case 'survivalToolDurabilityBelow':{const tool=survivalToolStatus(target,c.key);pass=!!tool?.owned&&tool.durability/tool.maxDurability*100<number(c.value,25);break}
- case 'survivalNeedBelow':pass=!!target?.survivalState&&['food','water','rest','warmth'].includes(c.key)&&number(target.survivalState[c.key],100)<number(c.value,20);break;
- case 'survivalMilestone':pass=survivalMilestones(ctx.entities||[],{mode:ctx.mode||'2d'})[c.key]===true;break;
- case 'survivalPartyDefeated':pass=survivalMilestones(ctx.entities||[]).defeated;break;
- case 'survivalBuilt':pass=number(target?.survivalState?.builds?.[c.key])>0;break;
- case 'survivalNightsAtLeast':pass=number(target?.survivalState?.nights)>=number(c.value,1);break;
  case 'animatorStateIs':pass=target?._animatorFrame?.stateId===String(c.value);break;
- case 'heroEnergyAbove':pass=!!target?.superhero&&number(target.heroState?.energy,target.superhero.maxEnergy)>=number(c.value,25);break;
- case 'heroPowerReady':{const def=Object.hasOwn(heroAbilities,String(c.value))?heroAbilities[String(c.value)]:null;pass=!!target?.superhero&&target.superhero.enabled!==false&&!!def&&number(target.heroState?.energy,target.superhero.maxEnergy)>=def.cost&&number(target.heroState?.cooldowns?.[c.value])<=0;break}
- case 'heroFlightActive':pass=target?.heroState?.flight===true;break;
- case 'rpgLevelAtLeast':pass=number(target?.rpgProgression?.level,1)>=number(c.value,1);break;
- case 'heroReputationAtLeast':pass=number(target?.heroState?.reputation)>=number(c.value,1);break;
- case 'simulationPowered':pass=target?.simulationNode?.enabled===true&&target.simulationNode.powered===true;break;
- case 'simulationRescued':pass=target?.simulationNode?.rescued===true;break;
  case 'always':pass=true;break;
  case 'objectiveActive':pass=gameSession.objectives[c.key]?.status==='active';break;
  case 'objectiveComplete':pass=gameSession.objectives[c.key]?.status==='complete';break;
@@ -149,48 +103,19 @@ export function conditionPass(c,o,ctx){
  case 'saveExists':pass=hasGameSlot(ctx,c.key||'quick');break;
  case 'variable':pass=compare(sequenceRuntime.globals[c.key],c.value,c.operator||'==');break;
  // RTS extension: stock and population of the team of the tested object.
- case 'rtsStockAtLeast':pass=rtsStock(sequenceRuntime.globals,rtsTeamOf(target||o),String(c.key||'gold'))>=number(c.value);break;
- case 'rtsHasTech':pass=!!String(c.key||'').trim()&&rtsHasTech(sequenceRuntime.globals,rtsTeamOf(target||o),String(c.key));break;
- case 'rtsSupplyAvailable':{const supply=rtsSupply(ctx.entities,rtsTeamOf(target||o));pass=supply.cap<=0||supply.used+Math.max(1,number(c.value,1))<=supply.cap;break}
- // FPS extension: weapon in hand of the tested object, or of the player when it carries none.
- case 'fpsAmmoAtLeast':{const weapon=fpsActiveWeapon(fpsOwner(target||o,ctx));pass=!!weapon&&weapon.ammo>=number(c.value);break}
- case 'fpsHasWeapon':pass=fpsHasWeapon(fpsOwner(target||o,ctx),String(c.key||'shotgun'));break;
  case 'localVariable':pass=compare(o.sequenceLocal?.[c.key],c.value,c.operator||'==');break;
  case 'distanceLess':pass=!!ctx.player&&distance(o,ctx.player)<Math.max(0,number(c.value,96));break;
  case 'distanceGreater':pass=!!ctx.player&&distance(o,ctx.player)>Math.max(0,number(c.value,96));break;
- case 'healthBelow':pass=!!target&&healthOf(target)<number(c.value,50);break;
- case 'healthAbove':pass=!!target&&healthOf(target)>number(c.value,50);break;
  case 'tagCountAtLeast':pass=countTag(ctx.entities,String(c.key??''))>=number(c.value,1);break;
  case 'tagNoneLeft':pass=countTag(ctx.entities,String(c.key??''))===0;break;
  case 'hasTag':pass=Array.isArray(o.tags)&&o.tags.includes(String(c.value??''));break;
- case 'playerInVehicle':pass=!!ctx.player?._hiddenInVehicle;break;
- case 'playerOnFoot':pass=!!ctx.player&&!ctx.player._hiddenInVehicle;break;
  case 'randomChance':pass=Math.random()<Math.max(0,Math.min(1,number(c.value,.5)));break;
  case 'objectEnabled':pass=o.sequenceEnabled!==false;break;
- case 'inventoryHasRoom':{const inv=inventoryTarget?.inventory;pass=!!inv&&Array.isArray(inv.items)&&(inv.items.some(item=>item.id===c.key&&number(item.count)>0)||inv.items.length<Math.max(1,number(inv.capacity,16)));break}
- case 'inventoryHas':pass=inventoryCount(inventoryTarget,c.key)>=Math.max(1,number(c.value,1));break;
- case 'inventoryMissing':pass=inventoryCount(inventoryTarget,c.key)<Math.max(1,number(c.value,1));break;
  case 'tagMissing':pass=!Array.isArray(o.tags)||!o.tags.includes(String(c.value??''));break;
- case 'speedAbove':pass=number(o.aiSpeed??o.maxSpeed)>number(c.value);break;
- case 'speedBelow':pass=number(o.aiSpeed??o.maxSpeed)<number(c.value);break;
  case 'distanceToPointLess':pass=Math.hypot(number(o.x)-number(c.x),number(o.y)-number(c.y))<number(c.value,100);break;
  case 'distanceToPointGreater':pass=Math.hypot(number(o.x)-number(c.x),number(o.y)-number(c.y))>number(c.value,100);break;
- case 'horrorThreatAbove':pass=number(horror.threat)>number(c.value,.5);break;
- case 'horrorFearAbove':pass=number(horror.fear)>number(c.value,50);break;
  case 'gameTimeAbove':pass=number(sequenceRuntime.time)>number(c.value,10);break;
  case 'objectType':pass=String(o.type)===String(c.value);break;
- case 'aiStateIs':pass=!!target&&String(target.ai?.state||target.horrorAI?.state||target.behavior||'idle')===String(c.value);break;
- case 'aiCanSeeTarget':pass=target?.ai?.visible===true;break;
- case 'aiHasTarget':pass=target?.ai?.targetId!=null;break;
- case 'aiAwarenessAbove':pass=number(target?.horrorAI?.awareness??target?.ai?.awareness)>number(c.value,.5);break;
- case 'sameFaction':pass=sameFaction(target,ctx.player);break;
- case 'isHostile':pass=isHostileTo(target,ctx.player,ctx.player);break;
- case 'weaponAmmoAbove':pass=number(o.weaponSystem?.ammo)>number(c.value,0);break;
- case 'weaponReady':pass=number(o.weaponSystem?.ammo)>0&&number(o.weaponSystem?.cooldown)<=0;break;
- case 'vehicleDriveable':pass=!!o.vehicleSystems&&canDriveVehicle(o);break;
- case 'vehicleFuelBelow':pass=number(o.vehicleSystems?.fuel?.amount,100)<number(c.value,25);break;
- case 'vehicleHealthBelow':pass=number(o.vehicleSystems?.engine?.health,100)<number(c.value,50);break;
- case 'vehicleHasDriver':pass=o.vehicleSystems?.seats?.driverId!=null;break;
  case 'hasComponent':pass=!!target&&safeKey(String(c.value||''))&&(c.value==='sequence'?!!target.sequence:target[String(c.value)]!=null&&target[String(c.value)]!==false);break;
  case 'isVisible':pass=!!target&&target.visible!==false&&target.sequenceEnabled!==false&&!target._sequenceDestroyed;break;
  case 'isPlayer':pass=!!target&&target===ctx.player;break;
@@ -248,13 +173,6 @@ function execute(job,ctx,actionsLeft){
   if(!targetObject){traceAction(job,a,'error','Objet cible introuvable');continue}
   traceAction(job,a);
   try{switch(a.type){
-  case 'combatMelee':case 'combatFire':case 'combatCast':case 'combatReload':{
-   const mode=ctx.mode||'2d',aim=number(a.aimId,0)>0?ctx.entities.find(o=>o.id===number(a.aimId)):null,context={...ctx,mode,playing:ctx.playing&&gameIsRunning(),aim:aim?heroCenter(aim,mode):null,targetId:aim?.id};
-   const kind=a.type==='combatFire'?'firearm':a.type==='combatCast'?'magic':'melee',profile={...defaultCombat(kind),...Object.fromEntries(Object.keys(defaultCombat(kind)).filter(k=>a[k]!==undefined).map(k=>[k,a[k]])),mode:kind};
-   const result=a.type==='combatReload'?combatReload(targetObject,context):combatAttack(targetObject,context,profile);
-   if(a.resultVariable){if(!safeKey(a.resultVariable))throw Error('Variable résultat Combat invalide');rt.globals[a.resultVariable]=result.ok;}
-   if(!result.ok&&result.reason==='invalid-profile')throw Error('Configuration de combat invalide');break;
-  }
   case 'callFunction':{
    const f=gameProject.functions?.find(f=>f.id===a.functionId);if(!f)throw Error('Fonction introuvable : '+String(a.functionId));
    job.frames??=[];if(job.frames.length>=16)throw Error('16 appels imbriqués maximum.');
@@ -264,21 +182,10 @@ function execute(job,ctx,actionsLeft){
    job.frames.push({id:f.id,parameters,locals:{},localTypes:{},returnType:f.returnType||'void',resultKey:a.resultKey,steps:job.steps,index:job.index});job.steps=[...steps,{type:'_functionEnd'}];job.index=0;break;
   }
   case 'returnFunction':finishFunction(job,val,entity);break;
-  case 'consumeQuestItem':if(!consumeQuestItem(ctx.entities,key,number(val,1))){traceAction(job,a,'error','Objet de quête manquant.');job.index=job.steps.length;return count}break;
-  case 'repairSurvivalTool':survivalAction(targetObject,'repair:'+String(val||'axe'),ctx.entities,{mode:ctx.mode||'2d'});break;
-  case 'survivalInteract':survivalAction(targetObject,'gather',ctx.entities,{mode:ctx.mode||'2d'});break;
-  case 'craftSurvivalItem':survivalAction(targetObject,'craft:'+String(val||'campfire'),ctx.entities,{mode:ctx.mode||'2d',allocateId:ctx.allocateId});break;
-  case 'consumeSurvivalItem':survivalAction(targetObject,String(val||'drink'),ctx.entities,{mode:ctx.mode||'2d'});break;
   case 'playAnimatorState':playAnimatorState(targetObject,String(val||'motion'),number(a.duration,1));break;
   case 'setAnimatorParameter':setAnimatorParameter(targetObject,String(a.key||''),a.valueType==='boolean'?val===true||val==='true':a.valueType==='string'?String(val):number(val));break;
-  case 'emitOwnedFx':if(targetObject.fxEmitter)emitFx(targetObject.fxEmitter.kind,heroCenter(targetObject,ctx.mode||'2d'),{...targetObject.fxEmitter,mode:ctx.mode||'2d',count:Math.max(1,Math.min(120,number(val,24))),ownerId:targetObject.id});break;
-  case 'castHeroPower':{const result=castHeroPower(targetObject,String(val||'bolt'),{...ctx,mode:ctx.mode|| (targetObject.type==='mesh3d'?'3d':'2d'),yaw:ctx.player===targetObject?ctx.yaw:null});if(!result.ok)rt.messages.push({text:result.reason,ttl:2});break}
-  case 'restoreHeroEnergy':if(targetObject.superhero){const s=ensureHeroState(targetObject);s.energy=Math.max(0,Math.min(targetObject.superhero.maxEnergy,s.energy+number(val,25)))}break;
-  case 'giveExperience':awardExperience(targetObject,number(val,25));break;
-  case 'upgradeHeroSkill':upgradeHeroSkill(targetObject,String(val||'power'));break;
-  case 'emitFx':emitFx(String(val||'energy'),heroCenter(targetObject,ctx.mode|| (targetObject.type==='mesh3d'?'3d':'2d')),{mode:ctx.mode|| (targetObject.type==='mesh3d'?'3d':'2d'),color:a.color,scale:Math.max(.1,Math.min(8,number(a.scale,1))),count:24,ring:true});break;
-  case 'repairSimulationNode':{const result=interactSimulationNode(ctx.player,targetObject,{mode:ctx.mode||'2d'});rt.messages.push({text:result.reason,ttl:2});break}
-  case 'rtsOrder':if(val==='move')orderRtsMove(ctx.entities,[targetObject.id],{x:number(a.x),y:number(a.y)});else orderRtsGroup(ctx.entities,[targetObject.id],String(val||'follow'),a.key&&a.key!=='player'?number(a.key):ctx.player?.id);break;
+  case 'emitOwnedFx':if(targetObject.fxEmitter)emitFx(targetObject.fxEmitter.kind,fxCenter(targetObject,ctx.mode||'2d'),{...targetObject.fxEmitter,mode:ctx.mode||'2d',count:Math.max(1,Math.min(120,number(val,24))),ownerId:targetObject.id});break;
+  case 'emitFx':emitFx(String(val||'energy'),fxCenter(targetObject,ctx.mode|| (targetObject.type==='mesh3d'?'3d':'2d')),{mode:ctx.mode|| (targetObject.type==='mesh3d'?'3d':'2d'),color:a.color,scale:Math.max(.1,Math.min(8,number(a.scale,1))),count:24,ring:true});break;
   case 'message':rt.messages.push({text:String(val||'Action exécutée').slice(0,160),ttl:3});break;
   // Plays a one-shot sound (synthesized tone or recorded asset). Silent until the player has interacted (browser rule).
   case 'playSound':{const name=String(val||'').trim();if(!knownSound(name))throw Error('Son inconnu : '+(name||'(vide)'));playSound(name,{gain:Number.isFinite(Number(a.gain))?Math.max(0,Math.min(2,Number(a.gain))):1});rt.sounds=(rt.sounds||0)+1;break}
@@ -290,25 +197,13 @@ function execute(job,ctx,actionsLeft){
   case 'addLocal':{const frame=job.frames?.at(-1),locals=frame?.locals||(entity.sequenceLocal??={}),types=frame?.localTypes||entity.sequenceLocalTypes||{};writeVariable(locals,key,val,types[key]?[{name:key,type:types[key]}]:[],true);break}
   case 'moveObject':{const target=targetObject;target.x+=number(a.x);target.y+=number(a.y);break}
   case 'teleportObject':{const target=targetObject;target.x=number(a.x,target.x);target.y=number(a.y,target.y);break}
-  case 'giveItem':{const target=targetObject;inventoryAdd(target,key,Math.max(1,number(val,1)));break}
-  case 'removeItem':{const target=targetObject;inventoryRemove(target,key,Math.max(1,number(val,1)));break}
-  case 'consumeHealingItem':{rt.globals.lastItemActionSucceeded=consumeHealingItem(targetObject,key,number(val,25));break}
-  case 'transferItem':{const source=a.sourceId?ctx.entities.find(o=>o.id===number(a.sourceId)):entity;rt.globals.lastItemActionSucceeded=transferInventoryItem(source,targetObject,key,number(val,1));break}
-  case 'equipItem':{const target=targetObject;equipItem(target,key,a.slot||'weapon');break}
-  case 'damageObject':{const target=targetObject;if(target.simulationNode?.kind==='destructible')damageSimulationNode(target,number(val,10),ctx.player,{mode:ctx.mode||'2d'});else damage(target,number(val,10));break}
-  case 'healObject':{const target=targetObject;setHealth(target,healthOf(target)+Math.max(0,number(val,10)));break}
-  case 'setHealth':{const target=targetObject;setHealth(target,number(val,100));break}
-  case 'addHealth':{const target=targetObject;setHealth(target,healthOf(target)+number(val));break}
   case 'setAnimation':{const target=targetObject;target.animation=String(val||'idle').slice(0,64);break}
-  case 'setBehavior':{const target=targetObject;const behavior=String(val||'none');if(['none','patrol','chase','guard','wander','flee','follow'].includes(behavior))target.behavior=behavior;break}
   case 'setColor':if(/^#[a-f0-9]{6}$/i.test(String(val))){entity.color=val;entity.colorCustomized=true}break;
   case 'enableObject':{const target=targetObject;target.sequenceEnabled=val!==false&&String(val)!=='false';break}
-  case 'emitSignal':if(horror.enabled&&String(val||key)==='horror:jumpscare')triggerHorrorJumpscare();emitSequenceSignal(val||key,ctx.player?.id);break;
+  case 'emitSignal':emitSequenceSignal(val||key,ctx.player?.id);break;
   case 'destroyObject':targetObject._sequenceDestroyed=true;break;
   case 'setTag':targetObject.tags=Array.from(new Set([...(Array.isArray(targetObject.tags)?targetObject.tags:[]),String(val??key).slice(0,60)]));break;
   case 'removeTag':targetObject.tags=(targetObject.tags||[]).filter(tag=>tag!==String(val??key));break;
-  case 'setSpeed':targetObject.aiSpeed=Math.max(0,number(val,65));if(targetObject.ai)targetObject.ai.speed=targetObject.aiSpeed;break;
-  case 'addSpeed':targetObject.aiSpeed=Math.max(0,number(targetObject.ai?.speed??targetObject.aiSpeed,65)+number(val));if(targetObject.ai)targetObject.ai.speed=targetObject.aiSpeed;break;
   case 'setPosition':targetObject.x=number(a.x,targetObject.x);targetObject.y=number(a.y,targetObject.y);break;
   case 'setRotation':targetObject.rotation=number(val);break;
   case 'setScale':targetObject.scale=Math.max(.01,number(val,1));break;
@@ -317,49 +212,10 @@ function execute(job,ctx,actionsLeft){
   case 'setObjective':setObjective(key,val,a.total);rt.globals['objective:'+key]=0;rt.messages.push({text:String(val||key).slice(0,160),ttl:3});break;
   case 'completeObjective':{const previous=gameSession.objectives[key]?.status;if(!gameSession.objectives[key])setObjective(key,key);completeObjective(key);rt.globals['objective:'+key]=1;if(previous!=='complete')emitSequenceSignal('objective:'+key);break}
   case 'setCheckpoint':rt.globals.checkpointX=number(targetObject.x);rt.globals.checkpointY=number(targetObject.y);gameSession.checkpoint=captureGameSave({...ctx,globals:rt.globals,fired:rt.fired});break;
-  case 'setTeam':targetObject.team=Math.max(0,Math.trunc(number(val,1)));break;
   case 'setScore':rt.globals.score=number(val);break;
   case 'addScore':rt.globals.score=number(rt.globals.score)+number(val);break;
-  case 'setFuel':targetObject.fuel=Math.max(0,number(val));break;
-  case 'addFuel':targetObject.fuel=Math.max(0,number(targetObject.fuel)+number(val));break;
-  case 'setHunger':rt.globals.hunger=Math.max(0,Math.min(100,number(val)));break;
-  case 'addHunger':rt.globals.hunger=Math.max(0,Math.min(100,number(rt.globals.hunger,100)+number(val)));break;
-  case 'setThirst':rt.globals.thirst=Math.max(0,Math.min(100,number(val)));break;
-  case 'addThirst':rt.globals.thirst=Math.max(0,Math.min(100,number(rt.globals.thirst,100)+number(val)));break;
-  case 'setStamina':rt.globals.stamina=Math.max(0,Math.min(100,number(val)));break;
-  case 'addStamina':rt.globals.stamina=Math.max(0,Math.min(100,number(rt.globals.stamina,100)+number(val)));break;
-  case 'setFear':horror.fear=Math.max(0,Math.min(100,number(val)));break;
-  case 'setThreat':horror.threat=Math.max(0,Math.min(1,number(val)));break;
   case 'setLight':targetObject.lightEnabled=val!==false&&String(val)!=='false';break;
   case 'setAudio':targetObject.audioEnabled=val!==false&&String(val)!=='false';break;
-  case 'setVehicleState':targetObject.vehicleState=String(val??'parked').slice(0,60);break;
-  case 'setAiBehavior':configureAi(targetObject,'behavior',val);break;
-  case 'setAiRelation':configureAi(targetObject,'relation',val);break;
-  case 'setAiSpeed':configureAi(targetObject,'speed',val);break;
-  case 'followAiTarget':callAi(targetObject,ctx,'Follow',[number(val),number(a.stoppingDistance,48)]);break;
-  case 'stopAi':callAi(targetObject,ctx,'Stop',[]);break;
-  case 'setAiState':ensureAi(targetObject).state=String(val||'idle').slice(0,40);break;
-  case 'setAiFaction':targetObject.aiFaction=String(val||'neutral').slice(0,40);break;
-  case 'setAiTarget':ensureAi(targetObject);targetObject.aiTargetId=number(val)>0?number(val):(ctx.player?.id??null);targetObject.ai.path=null;break;
-  case 'clearAiTarget':targetObject.aiTargetId=null;if(targetObject.ai){Object.assign(targetObject.ai,{targetId:null,memoryRemaining:0,searchRemaining:0,path:null})}break;
-  case 'setAiDetection':ensureAi(targetObject).detection=Math.max(0,number(val,300));break;
-  case 'setAiAttackRange':ensureAi(targetObject).attackRange=Math.max(0,number(val,70));break;
-  case 'setAiEnabled':ensureAi(targetObject).enabled=val!==false&&String(val)!=='false'&&String(val)!=='0';break;
-  case 'setAiLineOfSight':ensureAi(targetObject).requireLineOfSight=val!==false&&String(val)!=='false'&&String(val)!=='0';break;
-  case 'setAiFieldOfView':ensureAi(targetObject).fieldOfView=Math.max(0,Math.min(360,number(val,160)));break;
-  case 'setAiMemory':ensureAi(targetObject).memoryDuration=Math.max(0,Math.min(120,number(val,4)));break;
-  case 'setAiSearchDuration':ensureAi(targetObject).searchDuration=Math.max(0,Math.min(120,number(val,2)));break;
-  case 'setAiPatrolPoint':ensureAi(targetObject);targetObject.ai.path=null;targetObject.ai.homeX=number(a.x,targetObject.x);targetObject.ai.homeY=number(a.y,targetObject.y);targetObject.ai.state='patrol';break;
-  case 'setWeaponAmmo':targetObject.weaponSystem??={};targetObject.weaponSystem.ammo=Math.max(0,Math.trunc(number(val)));break;
-  case 'addWeaponAmmo':targetObject.weaponSystem??={};targetObject.weaponSystem.ammo=Math.max(0,Math.trunc(number(targetObject.weaponSystem.ammo)+number(val)));break;
-  case 'reloadWeapon':targetObject.weaponSystem??={};targetObject.weaponSystem.ammo=Math.max(0,Math.trunc(number(targetObject.weaponSystem.magazineSize,30)));break;
-  case 'setWeaponDamage':targetObject.weaponSystem??={};targetObject.weaponSystem.damage=Math.max(0,number(val,20));break;
-  case 'fireVehicleWeapon':{const shot=fireVehicleWeapon(targetObject,ctx.entities);if(shot.fired)emitSequenceSignal(shot.hit?'weapon:hit':'weapon:fired');break}
-  case 'repairVehicle':repairVehicle(targetObject,Math.max(0,number(val,25)));break;
-  case 'refuelVehicle':refuelVehicle(targetObject,Math.max(0,number(val,25)));break;
-  case 'setVehicleEngine':setVehicleEngine(targetObject,val!==false&&String(val)!=='false'&&String(val)!=='0');break;
-  case 'setVehicleGear':setVehicleGear(targetObject,number(val,1));break;
-  case 'setVehicleWeapon':targetObject.vehicleWeapon??={};targetObject.vehicleWeapon.enabled=val!==false&&String(val)!=='false'&&String(val)!=='0';break;
   case 'branch':{const yes=conditionsPass((a.conditions||[]).map(c=>resolveBlueprintAction(c,scopeFor(job,entity,ctx))),{...entity,sequenceLocal:scopeFor(job,entity,ctx).locals},ctx,a.conditionMode);const steps=safeSteps(yes?a.thenInstructions:a.elseInstructions);if(job.steps.length+steps.length>1024)throw Error('Branche trop volumineuse');job.steps.splice(job.index,0,...structuredClone(steps));break}
   case 'addObjectiveProgress':{const was=gameSession.objectives[key]?.status;advanceObjective(key,number(val,1));if(was==='active'&&gameSession.objectives[key]?.status==='complete'){rt.globals['objective:'+key]=1;emitSequenceSignal('objective:'+key)}break}
   case 'startTimer':startTimer(key,number(val,10));break;
@@ -391,27 +247,12 @@ function execute(job,ctx,actionsLeft){
  case 'restartSequence':if(!Array.isArray(job.origin))throw Error('Redémarrage indisponible pour cette séquence');job.steps=structuredClone(job.origin);job.index=0;job.frames=[];job.wait=0;return count;
  case 'stopSequence':job.steps=[];job.index=0;job.frames=[];return count;
  // RTS extension: production queue of a building, stock of the target's team.
- case 'rtsTrain':if(!targetObject.rtsProduction)throw Error('Production RTS requise sur la cible');rtsQueueUnits(targetObject,Math.max(1,Math.min(50,Math.round(Number.isFinite(Number(val))?Number(val):1))));break;
- case 'rtsResearch':{const tech=rtsFindTech(ctx.entities,rtsTeamOf(targetObject),String(a.key||''));if(!tech)throw Error('Technologie introuvable dans l’équipe de la cible : '+String(a.key||''));rtsStartResearch(tech,ctx.entities,rt.globals);break}
- case 'rtsBuild':{if(!targetObject.rtsBuilder||targetObject.rtsBuilder.enabled===false)throw Error('Bâtisseur RTS requis sur la cible');const model=ctx.entities.find(t=>t.id===Math.trunc(Number(val)));if(!model?.rtsBuildable)throw Error('Modèle constructible introuvable (ID '+val+')');rtsPlaceBuilding(ctx.entities,model,{x:number(a.x),y:number(a.y)},{mode:ctx.mode==='3d'?'3d':'2d',globals:rt.globals,ctx,builders:[targetObject]});break}
- case 'rtsCancelTrain':if(!targetObject.rtsProduction)throw Error('Production RTS requise sur la cible');rtsCancelUnits(targetObject,rt.globals);break;
- // FPS extension: weapons of the target, or of the player when the target carries none.
- case 'fpsGiveAmmo':{const owner=fpsOwner(targetObject,ctx),weapon=fpsActiveWeapon(owner);if(!weapon)throw Error(fpsRequired);const added=fpsAddAmmo(owner,Number.isFinite(Number(val))&&Number(val)!==0?Number(val):weapon.def.magazine*2);if(added>0)fpsNotify(owner,'+'+added+' munitions',fpsClock(owner));break}
- case 'fpsGiveWeapon':{const owner=fpsOwner(targetObject,ctx),preset=String(a.key||'shotgun');if(!owner)throw Error(fpsRequired);if(!fpsPresetIds.includes(preset))throw Error('Arme inconnue : '+preset);if(fpsGiveWeapon(owner,preset))fpsNotify(owner,fpsPresetLabel(preset),fpsClock(owner));break}
- case 'fpsSwitchWeapon':{const owner=fpsOwner(targetObject,ctx);if(!owner)throw Error(fpsRequired);fpsSwitchWeapon(owner,Math.round(number(val,1))-1);break}
- case 'fpsReload':{const owner=fpsOwner(targetObject,ctx);if(!owner)throw Error(fpsRequired);fpsReload(owner);break}
- case 'fpsGiveGrenades':{const owner=fpsOwner(targetObject,ctx);if(!owner)throw Error(fpsRequired);if(!owner.fpsGrenades||owner.fpsGrenades.enabled===false)throw Error('« FPS · Grenades » requis sur la cible ou le joueur');const added=fpsAddGrenades(owner,Math.round(number(val,1))||1);if(added>0)fpsNotify(owner,'+'+added+' grenade'+(added>1?'s':''),fpsClock(owner));break}
- case 'fpsStartWaves':if(!targetObject.fpsWaveSpawner)throw Error('« FPS · Vagues d’ennemis » requis sur la cible');fpsStartWaves(targetObject,rt.globals);break;
- case 'rtsAddResource':{const resource=String(a.key||'gold').trim();if(!/^[a-zA-Z][a-zA-Z0-9_]{0,23}$/.test(resource))throw Error('Nom de ressource invalide');rtsGain(rt.globals,rtsTeamOf(targetObject),resource,Number.isFinite(Number(val))?Number(val):0);break}
- // Unity ParticleSystem.Play / Stop / Emit(count) on the target object.
  case 'volumeWeight':if(!targetObject.volume)throw Error('Volume requis sur la cible');fadeVolume(targetObject,number(val),number(a.duration));break;
  // Weather: on the target if it carries the component, else on the scene's weather.
  case 'weatherSet':{const owner=targetObject.weather?targetObject:weatherOwner(ctx.entities);if(!owner)throw Error('Aucun composant Weather dans la scène');if(!weatherTypes.includes(String(a.key)))throw Error('Temps inconnu : '+String(a.key));setWeather(owner,String(a.key),a.value===undefined||a.value===''?null:number(val),a.duration===undefined||a.duration===''||number(a.duration)<0?null:number(a.duration));break}
  case 'timeSet':lighting.hour=((number(val)%24)+24)%24;break;
  case 'playParticles':case 'stopParticles':case 'emitParticles':if(!targetObject.particleSystem)throw Error('Particle System requis sur la cible');if(a.type==='playParticles')playParticleSystem(targetObject);else if(a.type==='stopParticles')stopParticleSystem(targetObject);else emitParticles(targetObject,Math.max(1,Math.min(1600,Math.round(Number.isFinite(Number(val))?Number(val):10))));break;
  case 'playVideo':case 'pauseVideo':case 'stopVideo':if(!targetObject.videoPlayer)throw Error('Video Player requis sur la cible');targetObject._videoCommand=a.type==='playVideo'?'play':a.type==='pauseVideo'?'pause':'stop';break;
- case 'enterVehicle':{const driver=drivingActor(ctx),car=ctx.entities.find(o=>o.id===Math.trunc(number(val))),three=ctx.mode==='3d'||car?.type==='mesh3d';if(!driver||!(three?seatPlayerInVehicle3d(ctx.entities,driver,car,{speed:number(a.speed)}):seatPlayerInVehicle(driver,car,{speed:number(a.speed)*64})))throw Error('Véhicule conduisible requis (ID '+val+')');break}
- case 'exitVehicle':{const driver=drivingActor(ctx);if(driver&&!exitPlayerFromVehicle3d(ctx.entities,driver))exitPlayerFromVehicle(driver);break}
  case 'skipDirector':if(!skipDirector(targetObject,emitSequenceSignal))break;break;
  case 'playDirector':if(!playDirector(targetObject,{restart:val===true||String(val)==='true'}))throw Error('Playable Director requis sur la cible');break;
  case 'pauseDirector':if(!pauseDirector(targetObject))throw Error('Playable Director requis sur la cible');break;
@@ -451,26 +292,10 @@ export function updateSequences(dt,ctx){
  if(ctx?.playing)syncActiveHierarchy(ctx.entities);
  // Unity standard components (Constraints, Constant Force, Playable Director)
  // run before triggers so Timeline signals are observed in the same frame.
- updateStandardComponents(dt,ctx,{emitSignal:emitSequenceSignal,vehicleOf:player=>{const car=currentVehicle3d(ctx.entities||[])||currentVehicle();return car&&player?._hiddenInVehicle?car:null}});
+ updateStandardComponents(dt,ctx,{emitSignal:emitSequenceSignal});
  updateEffectRenderers(dt,ctx);
- // RTS extension: harvesters, production, headquarters, commander.
- updateRtsEconomy(dt,ctx,{globals:rt.globals,emitSignal:emitSequenceSignal,setPhase:setGamePhase});
- updateRtsBuild(dt,ctx,{globals:rt.globals,emitSignal:emitSequenceSignal});updateRtsTech(dt,ctx,{globals:rt.globals,emitSignal:emitSequenceSignal});
  updateVolumeFades(ctx.entities,dt);
  updateWeather(dt,ctx,{globals:rt.globals,emitSignal:emitSequenceSignal});if(ctx.playing)syncSkyClock(ctx.entities,lighting,true,dt);publishSky(ctx,lighting.hour,periodAt(lighting.hour),{globals:rt.globals,emitSignal:emitSequenceSignal});
- // Action-platformer extension: enemies, hazards, the hero's attack and lives.
- updatePlatformerAction(dt,ctx,{globals:rt.globals,emitSignal:emitSequenceSignal,restoreCheckpoint:queueCheckpointRestore});
- // Battle royale extension: the closing zone, who is left, the last one standing.
- updateBattleRoyale(dt,ctx,{globals:rt.globals,emitSignal:emitSequenceSignal,setPhase:setGamePhase});
- // Simulation extension: machines, stocks, sales, the goal.
- updateSimulationFactory(dt,ctx,{globals:rt.globals,emitSignal:emitSequenceSignal,setPhase:setGamePhase});
- // FPS extension: pickups, waves of enemies, weapon variables.
- updateFpsExtension(dt,ctx,{globals:rt.globals,emitSignal:emitSequenceSignal,setPhase:setGamePhase,sound:name=>{if(knownSound(name))playSound(name)},
-  // Grenades: bounce and blast use the scene raycast; the blast is drawn with the existing FX.
-  raycast:raycastScene3d,hurt:(target,amount)=>damage(target,amount),onKill:owner=>{if(owner)awardExperience(owner,40)},
-  fx:(point,radius)=>{emitFx('fire',point,{mode:'3d',count:46,scale:Math.max(1,radius*.45),lifetime:.55,ring:true,shake:.45});emitFx('smoke',point,{mode:'3d',count:22,scale:Math.max(1,radius*.35),lifetime:1.1})}});
- // Shared race clock for racing Blueprints; advances only while a race is active.
- if(number(rt.globals.raceStarted)===1&&number(rt.globals.raceFinished)!==1)rt.globals.raceElapsed=Math.round((number(rt.globals.raceElapsed)+dt)*1000)/1000;
  const keys=ctx.keys instanceof Set?ctx.keys:new Set(),player=ctx.player||null,objects=Array.isArray(ctx.entities)?ctx.entities:[];
  const signals=rt.signals.splice(0,MAX_SIGNALS),signalActors=new Map(rt.signalActors),interactions=rt.interactions.splice(0,8);rt.signalActors.clear();let budget=MAX_ACTIONS;
  for(const owner of objects)if(!initializedBlueprints.has(owner)){initializeBlueprintVariables(owner,{preserveRuntime:true});initializedBlueprints.add(owner)}
@@ -513,7 +338,8 @@ export function updateSequences(dt,ctx){
   let trigger=false,eventPlayer=player;
   switch(s.event){
   case 'start':trigger=!rt.cooldowns.has('start:'+sequenceKey);rt.cooldowns.set('start:'+sequenceKey,Infinity);break;
-  case 'interact':if(o.adventureInteractable){if(gameSession.dialogue)break;const request=interactions.find(r=>r.targetId===o.id);eventPlayer=request?objects.find(p=>p.id===request.actorId):player;trigger=!!(request||newKey&&!player?._vehicleInputConsumed)&&adventureTarget(eventPlayer,objects,{mode:ctx.mode||'2d'})===o}else trigger=isInside&&newKey&&!ctx.player?._vehicleInputConsumed;break;
+  // An explicit request (touch button, co-op partner) fires the interaction of that object for that actor.
+  case 'interact':{const request=interactions.find(r=>r.targetId===o.id);if(request)eventPlayer=objects.find(p=>p.id===request.actorId)||player;trigger=!!request||isInside&&newKey;break}
   case 'keyDown':trigger=newKey;break;
   case 'actionDown':case 'actionHeld':case 'actionUp':{
    const name=String(s.key||''),held=inputActionPressed(o,name,keys),before=inputActionPressed(o,name,rt.pressed),edge=inputActionPressed(o,name,ctx.pressedKeys);
@@ -546,8 +372,6 @@ export function updateSequences(dt,ctx){
   case 'becameVisible':case 'becameInvisible':{const visible=o.visible!==false,key='visible:'+sequenceKey,previous=rt.observed.get(key);trigger=previous!==undefined&&previous!==visible&&visible===(s.event==='becameVisible');rt.observed.set(key,visible);break}
   case 'directorStopped':trigger=signals.includes('director:'+(number(s.signal)>0?number(s.signal):o.id)+':stopped');break;
   case 'signal':trigger=signals.includes(String(s.signal||''));if(trigger&&signalActors.has(String(s.signal||'')))eventPlayer=objects.find(p=>p.id===signalActors.get(String(s.signal||'')))||player;break;
-  case 'healthChanged':case 'death':{const hp=healthOf(o),previous=rt.observed.get(sequenceKey);trigger=previous!==undefined&&(s.event==='death'?previous>0&&hp<=0:previous!==hp);rt.observed.set(sequenceKey,hp);break}
-  case 'damageReceived':case 'healthRestored':case 'revived':{const hp=healthOf(o),previous=rt.observed.get(sequenceKey);trigger=previous!==undefined&&(s.event==='damageReceived'?hp<previous:s.event==='healthRestored'?hp>previous:previous<=0&&hp>0);rt.observed.set(sequenceKey,hp);break}
   case 'variableChanged':{const value=rt.globals[s.variable||'score'],previous=rt.observed.get(sequenceKey);trigger=rt.observed.has(sequenceKey)&&previous!==value;rt.observed.set(sequenceKey,value);break}
   case 'objectiveCompleted':trigger=signals.includes('objective:'+String(s.signal||s.variable||''));break;
   case 'timerExpired':trigger=signals.includes('timer:'+String(s.signal||s.variable||''));break;
@@ -579,14 +403,3 @@ export function drawSequenceMessages(ctx,width,height){
  ctx.restore();
 }
 
-export function prepareCombatBlueprints(ctx){
- const types=new Set(['combatMelee','combatFire','combatCast','combatReload']);
- for(const owner of ctx.entities||[]){if(owner.enabled===false||owner.sequenceEnabled===false||owner._sequenceDestroyed)continue;
-  const walk=(value,seen=new Set(),depth=0)=>{if(!value||typeof value!=='object'||depth>24)return;
-   if(types.has(value.type)){claimCombatActor(resolveSequenceTarget(value,owner,ctx));return;}
-   if(value.type==='callFunction'&&!seen.has(value.functionId)){const next=new Set(seen);next.add(value.functionId);walk(gameProject.functions?.find(f=>f.id===value.functionId),next,depth+1);}
-   for(const child of Object.values(value))if(child&&typeof child==='object')walk(child,seen,depth+1);
-  };
-  for(const {sequence} of sequenceEntries(owner))if(sequence.enabled!==false)walk(sequence);
- }
-}

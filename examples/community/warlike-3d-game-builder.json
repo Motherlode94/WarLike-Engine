@@ -46,7 +46,7 @@
         "conditions": [],
         "instructions": [
           {
-            "type": "giveItem",
+            "type": "addVariable",
             "targetRole": "player",
             "key": "intel",
             "value": 1
@@ -111,7 +111,7 @@
         "conditions": [],
         "instructions": [
           {
-            "type": "giveItem",
+            "type": "addVariable",
             "targetRole": "player",
             "key": "ammo",
             "value": 1

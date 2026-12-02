@@ -10,10 +10,9 @@ import {inspectRuntimeCompatibility} from './runtime-capabilities.js';
 import {inspectBlueprintGame} from './blueprint-validation.js';
 import {applyGraph} from './blueprint-graph.js';
 import {sequenceEntries,resetSequences} from './logic-sequences.js';
-import {resetHeroRuntime} from './superhero-runtime.js';
 import {resetEngineDiagnostics,stopEngineDiagnostics} from './engine-diagnostics.js';
 import {startRuntimeSession,stopRuntimeSession} from './runtime-session.js';
-import {resetGame} from './gameplay.js';
+import {resetGame} from './play-2d.js';
 import {editorServices} from './editor-services.js';
 const renderHistory=()=>editorServices.renderHistory();
 // Keep editor state independent from mutable Play objects. All authoring data
@@ -39,7 +38,7 @@ export function togglePlay(){
  if(state.playing){
   // Always restore the editor copy, even if a runtime cleanup reports an error.
   let error=null;
-  try{error=cleanupPlay([stopRuntimeSession,resetHeroRuntime,stopEngineDiagnostics,resetSequences,stopProfiler])[0]??null}
+  try{error=cleanupPlay([stopRuntimeSession,stopEngineDiagnostics,resetSequences,stopProfiler])[0]??null}
   finally{
    try{restoreEditorAfterPlay()}catch(e){error??=e;state.playing=false;state.keys.clear();state.keyPresses?.clear()}
    if(btn){btn.textContent='▶ Play';btn.classList.remove('active');btn.setAttribute('aria-pressed','false')}
@@ -71,12 +70,12 @@ export function togglePlay(){
   for(const o of state.entities)for(const {sequence} of sequenceEntries(o))if(sequence.enabled!==false&&sequence.graph)applyGraph(sequence);
   state.playing=true;
   // Scene ownership is explicit: Play never invents a temporary character.
-  resetHeroRuntime();resetGame();resetSequences();resetEngineDiagnostics(workspace.mode);startProfiler();startRuntimeSession();
+  resetGame();resetSequences();resetEngineDiagnostics(workspace.mode);startProfiler();startRuntimeSession();
   if(btn){btn.textContent='■ Stop';btn.classList.add('active');btn.setAttribute('aria-pressed','true')}
   document.querySelector('#status')?.replaceChildren(document.createTextNode('Play mode'));
   renderHistory();notify();
  }catch(error){
-  for(const cleanupError of cleanupPlay([stopRuntimeSession,resetHeroRuntime,stopEngineDiagnostics,resetSequences,stopProfiler]))console.error('[WarLike Play] rollback:',cleanupError);
+  for(const cleanupError of cleanupPlay([stopRuntimeSession,stopEngineDiagnostics,resetSequences,stopProfiler]))console.error('[WarLike Play] rollback:',cleanupError);
   restoreEditorAfterPlay();
   if(btn){btn.textContent='▶ Play';btn.classList.remove('active');btn.setAttribute('aria-pressed','false')}
   document.querySelector('#status')?.replaceChildren(document.createTextNode('Erreur Play'));

@@ -8,7 +8,7 @@ const safeText=(v,max=80)=>typeof v==='string'?v.trim().slice(0,max):'';
 const slug=v=>typeof v==='string'&&/^[a-z][a-z0-9-]{2,63}$/.test(v);
 const reserved=new Set(['__proto__','constructor','prototype']);
 const safeKey=v=>typeof v==='string'&&/^[a-zA-Z][a-zA-Z0-9_:-]{0,59}$/.test(v)&&!reserved.has(v);
-const allowedActions=new Set(sequenceInstructions.filter(x=>!['destroyObject','teleportObject','moveObject','damageObject','setHealth','addHealth'].includes(x)));
+const allowedActions=new Set(sequenceInstructions.filter(x=>!['destroyObject','teleportObject','moveObject'].includes(x)));
 const allowedConditions=new Set(sequenceConditions.filter(x=>x!=='randomChance'));
 const keys=new Set(['enabled','event','key','radius','once','interval','signal','conditions','instructions','branches','elseInstructions']);
 const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);

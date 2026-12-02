@@ -46,7 +46,7 @@
         "once": true,
         "instructions": [
           {
-            "type": "giveItem",
+            "type": "addVariable",
             "targetRole": "player",
             "key": "medkit",
             "value": 1

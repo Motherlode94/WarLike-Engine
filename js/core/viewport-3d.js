@@ -6,7 +6,7 @@
 //   viewport-3d-editor-camera.js  Scene View camera, selection and gizmos (editor only)
 // The game player uses initRuntime3d (viewport-3d-runtime.js): the same renderer,
 // game flow and picking, without the editor camera.
-import './gameplay.js';
+import './play-2d.js';
 import {workspace} from './workspaces.js';
 import {createViewport3dContext,startViewportLoop3d,view3d} from './viewport-3d-shared.js';
 import {createRenderer3d} from './viewport-3d-renderer.js';

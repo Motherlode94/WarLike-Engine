@@ -1,7 +1,7 @@
 // WarLike 3D viewport — state and math shared by the renderer, game flow, picking and editor camera.
 // `view3d` is the single view state; every part reads and writes it.
 import {editorServices} from './editor-services.js';
-import {findPlayerActor} from './gameplay-components.js';
+import {findPlayerActor} from './player-actor.js';
 import {get3dAsset} from '../assets/catalog-3d.js';
 import {getAsset} from '../assets/catalog.js';
 import {lanActor} from './lan-state.js';
@@ -10,7 +10,7 @@ export const record=(...args)=>editorServices.record(...args);
 // Scene View zoom-out limit in metres: a 500 m map fits on screen.
 export const EDITOR_MAX_RADIUS_3D=750;
 export const view3d={enabled:false,yaw:-.68,pitch:.62,radius:25,target:[9,0,6],drag:null,gl:null,error:null,followPlayer:true};
-export const playableActor=entities=>lanActor(entities,findPlayerActor(entities,{mode:'3d',isCharacter:o=>o.type==='prefab'&&getAsset(o.assetId)?.category==='Characters'}));
+export const playableActor=entities=>lanActor(entities,findPlayerActor(entities,{mode:'3d'}));
 export const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 export const V={
  add:(a,b)=>a.map((x,i)=>x+b[i]),sub:(a,b)=>a.map((x,i)=>x-b[i]),

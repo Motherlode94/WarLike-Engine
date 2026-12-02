@@ -35,7 +35,6 @@ export function editConditions(parent,conditions,onChange,{parameters=[]}={}){
   const card=element('div','bp-condition-card');
   select(card,'Condition',condition.type,sequenceConditions,v=>{condition.type=v;onChange()},{kind:'condition'});
   for(const schema of conditionFields(condition.type)){if(schema.key==='value'||schema.type==='number')editTypedValue(card,schema.label,condition,schema.key,schema.type==='number'?'number':(condition.type==='localVariable'?objectBlueprintVariables(active()):gameProject.variables).find(v=>v.name===condition.key)?.type||'string',onChange,{parameters});else field(card,schema,condition,onChange)}
-  if(['heroEnergyAbove','heroPowerReady','heroFlightActive','rpgLevelAtLeast','heroReputationAtLeast','simulationPowered','simulationRescued','healthBelow','healthAbove','inventoryHas','inventoryMissing','inventoryHasRoom','aiStateIs','aiCanSeeTarget','aiHasTarget'].includes(condition.type))targetFields(card,condition,onChange,{defaultRole:/inventory/.test(condition.type)?'player':'self'});
   field(card,{key:'negate',label:'Inverser le résultat',type:'boolean',default:false},condition,onChange);
   button(card,'Retirer la condition',()=>{conditions.splice(i,1);onChange()},'bp-text-button bp-danger');parent.append(card);
  }

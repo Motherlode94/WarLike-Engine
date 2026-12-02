@@ -41,7 +41,7 @@
         "conditions": [],
         "instructions": [
           {
-            "type": "giveItem",
+            "type": "addVariable",
             "targetRole": "player",
             "key": "supplies",
             "value": 1

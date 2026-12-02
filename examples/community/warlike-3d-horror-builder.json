@@ -70,7 +70,7 @@
         "conditions": [],
         "instructions": [
           {
-            "type": "giveItem",
+            "type": "addVariable",
             "targetRole": "player",
             "key": "keycard",
             "value": 1

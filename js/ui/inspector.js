@@ -7,8 +7,6 @@ import {gameProject} from '../core/game-project.js';
 import {animatorControllerAssets,createAnimatorControllerAsset,assignAnimatorControllerAsset,saveAnimatorControllerAsset,animatorControllerOutdated,synchronizeAnimatorControllerAsset} from '../core/animator-controller-assets.js';
 import {renderWarScriptInspector} from './war-script-inspector.js';
 import {renderGenericComponents} from './generic-component-inspector.js';
-import {renderLifeInspector} from './life-inspector.js';
-import {renderAdventureInspector} from './adventure-inspector.js';
 import {enhanceInspectorDetails} from './inspector-details.js';
 import {decorateInspectorComponents} from './inspector-components.js';
 import {inspectedObjects,inspectorContext} from './inspector-context.js';
@@ -17,8 +15,6 @@ import {renderInspectorPrefab} from './inspector-prefabs.js';
 import {inspectorNumber} from '../core/inspector-model.js';
 import {renderAssetInspector,inspectedAsset,initAssetInspection,assetInspectorLock} from './inspector-assets.js';
 import {renderBlueprintInstance} from './blueprint-variable-details.js';
-import {renderSurvivalInspector} from './survival-inspector.js';
-import {renderHeroForgeInspector} from './hero-forge-inspector.js';
 import {renderPhysics2d} from './physics-2d-inspector.js';
 import {renderSceneHierarchy} from './hierarchy-view.js';
 import {renderAnimator3d} from './animator-3d.js';
@@ -31,26 +27,19 @@ import {portableComponentKinds} from '../core/runtime-capabilities.js';
 import {resetNativeComponent} from '../core/csharp-inspector.js';
 import {newSequence} from '../core/logic-sequences.js';
 import {finishInspector as finishComponentInspector,openComponentBrowser} from './component-browser.js';
-import {threatFactions,threatRelations,threatProfile} from '../core/threat-intelligence.js';
 import {get3dAsset} from '../assets/catalog-3d.js';
 import {scaleOf,sizeOf,sizeForScale} from '../core/transform-scale.js';
 import {getModelGeometry} from '../assets/real-models-3d.js';
 import {inspectGameObjectAuthoring,configureRealHumanoidOnObject} from '../core/authoring-readiness.js';
 import {listRealGlbAnimationClips,retargetImportedHumanoidClip} from '../core/humanoid-glb-transfer.js';
 import {defaultRigidbody3d,applyImpulse3d} from '../core/physics-3d.js';
-import {defaultStats,defaultInventory,defaultAi,defaultController,inventoryAdd,inventoryRemove,equipItem} from '../core/gameplay-components.js';
 import {renderSequenceEditor} from './logic-sequence-editor.js';
 import {workspace} from '../core/workspaces.js';
 import {lightTypes,validColor} from '../core/lighting.js';
 import {tagsOf,setTags,sceneTags} from '../core/object-tags.js';
 import {soundChoices,importSoundFile,previewSound,audioClips} from '../core/audio-sources.js';
 import {isProceduralLoop,proceduralLoopLabel} from '../core/procedural-loops.js';
-import {isElement,elementDefaults} from '../core/game-elements.js';
-import {isHome} from '../core/housing.js';
-import {modeDefaults,modeNames,roleNames} from '../core/game-modes.js';
-import {defaults as buildingDefaults,getBuilding} from '../assets/buildings.js';
 import {availableClips} from '../assets/animation-vfx.js';
-import {defaultLogic,eventTypes,actionTypes,conditionTypes} from '../core/visual-logic.js';
 import {getAsset} from '../assets/catalog.js';
 import {state,active,notify,replaceEntities} from '../core/state.js';
 import {record} from '../core/history.js';
@@ -182,7 +171,7 @@ function finishInspector(root,o,templates){renderWebScriptInspector(root,o,{comp
  rootMotion.append(toggle,document.createTextNode('Appliquer Root Motion'));body.append(rootMotion);
  const b=document.createElement('button');b.type='button';b.className='inspector-animator-open';b.textContent='Ouvrir Animator';
  b.onclick=()=>document.dispatchEvent(new CustomEvent('warlike:animator-open',{detail:{id:o.id}}));body.append(b);
-});renderLifeInspector(root,o,{component,field,selectField});renderAdventureInspector(root,o,{component,field});renderSurvivalInspector(root,o,{component,field,selectField});renderHeroForgeInspector(root,o,{component,field,selectField,colorPalette});renderUiComponentsInspector(root,o);renderEditorCameraInspector(root,o);renderGenericComponents(root,o);finishComponentInspector(root,o,templates,nativeComponentCatalog,renderNativeComponents,openCSharpEditor);decorateInspectorComponents(root,o);enhanceInspectorDetails(root,o)}
+});renderUiComponentsInspector(root,o);renderEditorCameraInspector(root,o);renderGenericComponents(root,o);finishComponentInspector(root,o,templates,nativeComponentCatalog,renderNativeComponents,openCSharpEditor);decorateInspectorComponents(root,o);enhanceInspectorDetails(root,o)}
 function renderObjectBehaviors(root,owner){
  const entries=[...(owner.sequence?[{index:-1,sequence:owner.sequence}]:[]),...(owner.sequences||[]).map((sequence,index)=>({index,sequence}))];
  for(const entry of entries){
@@ -495,101 +484,7 @@ if(workspace.mode==='3d'&&o.rigidbody3d)component(root,'Rigidbody 3D',body=>{
  const info=document.createElement('p');info.textContent='Rapier : corps dynamiques, colliders orientés, masse, impulsions, CCD et articulations. Le contrôleur du joueur partage le même monde physique.';body.append(info);
 
 });
-if(['horrorAiConfig','horrorHideConfig','horrorFearConfig'].some(key=>o[key]))component(root,'Survival Horror',body=>{
- const configs=[
-  ['Horror AI','horrorAiConfig',{enabled:true,visionRange:230,hearingRange:220,chaseSpeed:75,searchSpeed:33,memorySeconds:5},[['visionRange','Vision (distance)'],['hearingRange','Audition (distance)'],['chaseSpeed','Vitesse poursuite'],['searchSpeed','Vitesse recherche'],['memorySeconds','Durée recherche']]],
-  ['Cachette','horrorHideConfig',{enabled:true,radius:90},[['radius','Rayon cachette']]],
-  ['Zone de peur','horrorFearConfig',{enabled:true,radius:170,strength:12},[['radius','Rayon de peur'],['strength','Intensité']]],
- ];
- for(const [label,key,defaults,properties] of configs){if(!o[key])continue;
-  const sub=document.createElement('details');sub.className='inspector-component';
-  const heading=document.createElement('summary');heading.textContent=label;sub.append(heading);
-  if(!o[key]){const add=document.createElement('button');add.type='button';add.textContent='＋ Ajouter '+label;add.disabled=state.playing;add.onclick=()=>{o[key]={...defaults};record('Game Creator : '+label);notify()};sub.append(add)}
-  else{
-   const config=o[key];
-   const enabled=document.createElement('label');const checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.checked=config.enabled!==false;checkbox.disabled=state.playing;
-   checkbox.onchange=()=>{config.enabled=checkbox.checked;record('Game Creator : '+label);notify()};enabled.append(checkbox,document.createTextNode(' Actif'));sub.append(enabled);
-   for(const [property,title] of properties)field(sub,config,property,title);
-   const remove=document.createElement('button');remove.type='button';remove.textContent='Supprimer '+label;remove.disabled=state.playing;remove.onclick=()=>{delete o[key];record('Supprimer '+label);notify()};sub.append(remove);
-  }
-  body.append(sub);
- }
- const help=document.createElement('p');help.textContent='Ces composants sont enregistrés avec le GameObject et utilisés en mode Survival Horror 2D/3D.';body.append(help);
-});
-if(['worldPoliceConfig','worldInfectedConfig'].some(key=>o[key]))component(root,'Monde ouvert / Survie',body=>{
- const configs=[
- ['Police · Recherche','worldPoliceConfig',{enabled:true,range:450,speed:75},[['range','Distance de poursuite'],['speed','Vitesse patrouille']]],
- ['Infecté · Horde','worldInfectedConfig',{enabled:true,range:300,speed:53},[['range','Distance de détection'],['speed','Vitesse infecté']]],
- ];
- for(const [label,key,defaults,properties] of configs){if(!o[key])continue;
-  const section=document.createElement('details');section.className='inspector-component';
-  const summary=document.createElement('summary');summary.textContent=label;section.append(summary);
-  const cfg=o[key];
-  if(!cfg){const add=document.createElement('button');add.type='button';add.textContent='＋ Ajouter '+label;add.disabled=state.playing;add.onclick=()=>{o[key]={...defaults};record('Ajouter '+label);notify()};section.append(add)}
-  else{
-   const enabled=document.createElement('label');const check=document.createElement('input');check.type='checkbox';check.disabled=state.playing;check.checked=cfg.enabled!==false;check.onchange=()=>{cfg.enabled=check.checked;record('Configurer '+label);notify()};enabled.append(check,document.createTextNode(' Actif'));section.append(enabled);
-   for(const [fieldName,title] of properties)field(section,cfg,fieldName,title);
-   const remove=document.createElement('button');remove.type='button';remove.textContent='Supprimer '+label;remove.disabled=state.playing;remove.onclick=()=>{delete o[key];record('Supprimer '+label);notify()};section.append(remove);
-  }
-  body.append(section);
- }
- const hint=document.createElement('small');hint.textContent='Police : suit le joueur si wantedLevel > 0. Infecté : suit le joueur à proximité. Les modèles Western, commerces, missions et campements se trouvent dans la bibliothèque Blueprint.';body.append(hint);
-});
 renderObjectBehaviors(root,o);
- if(o.stats)component(root,'Stats · Santé et endurance',body=>{
-  const s=o.stats;for(const [key,label] of [['maxHealth','Vie maximale'],['health','Vie actuelle'],['maxStamina','Endurance maximale'],['stamina','Endurance'],['staminaRegen','Régénération']])field(body,s,key,label);
-
- });
- if(o.inventory)component(root,'Inventaire',body=>{
-  const inv=o.inventory;field(body,inv,'capacity','Emplacements');const row=document.createElement('div');row.className='property-row';
-  const item=document.createElement('input');item.placeholder='ID objet (ex: sword)';item.disabled=state.playing;const add=document.createElement('button');add.textContent='＋ Objet';add.disabled=state.playing;add.onclick=()=>{if(inventoryAdd(o,item.value.trim())){record('Inventaire : ajouter');notify()}};row.append(item,add);body.append(row);
-  for(const entry of inv.items){const line=document.createElement('div');line.className='property-row';const label=document.createElement('span');label.textContent=entry.id+' ×'+entry.count;line.append(label);
-   for(const [slot,title] of [['weapon','Arme'],['armor','Armure']]){const btn=document.createElement('button');btn.textContent=title;btn.disabled=state.playing;btn.onclick=()=>{if(equipItem(o,entry.id,slot)){record('Équiper '+slot);notify()}};line.append(btn)}
-   const remove=document.createElement('button');remove.textContent='−';remove.disabled=state.playing;remove.onclick=()=>{inventoryRemove(o,entry.id,1);record('Inventaire : retirer');notify()};line.append(remove);body.append(line)}
-  const equipped=document.createElement('small');equipped.textContent='Équipé : '+JSON.stringify(inv.equipment||{});body.append(equipped);
- });
- if(o.ai&&o.ai.enabled!==false&&o.threatIntel){
-  component(root,'Identité NPC · fiche enregistrée',body=>{
-   const intel=o.threatIntel;
-   const editable=(key,label,kind='text')=>field(body,intel,key,label,kind);
-   editable('className','Classe','text');
-   selectField(body,intel,'faction','Faction',threatFactions);
-   selectField(body,intel,'relation','Relation historique',threatRelations);const note=document.createElement('small');note.textContent='Le réglage Relation du composant IA prime sur cette fiche.';body.append(note);
-   editable('level','Niveau de danger');
-   editable('weakness','Point faible','text');
-   const p=state.entities.find(e=>e!==o&&(e.type==='player'||e.playable3d===true));
-   const profile=threatProfile(o,p);
-   const live=document.createElement('small');
-   live.textContent=profile?'État IA : '+profile.state+' · vision : '+(profile.visible?'visible':'non confirmé')+' · détection : '+(profile.detected?'oui':'non')+' · danger : '+profile.severity+'/100':'Fiche NPC enregistrée dans la scène';
-   body.append(live);
-  });
- }
- if(o.ai)component(root,'IA · Perception et navigation',body=>{
-  const ai=o.ai;
-  selectField(body,ai,'behavior','Comportement',[...(ai.behavior==null?[{value:'',label:'Historique · perception et poursuite'}]:[]),{value:'idle',label:'Repos'},{value:'patrol',label:'Patrouille'},{value:'follow',label:'Suivre une cible'},{value:'guard',label:'Garde'},{value:'autonomous',label:'Perception et poursuite'}]);
-  selectField(body,ai,'relation','Relation',[...(ai.relation==null?[{value:'',label:'Historique · identité / factions'}]:[]),{value:'neutral',label:'Neutre'},{value:'friendly',label:'Allié'},{value:'hostile',label:'Hostile'}]);
-  field(body,ai,'followTargetId','Objet à suivre (ID)');field(body,ai,'stoppingDistance','Distance d’arrêt (unités)');
-  const liveState=document.createElement('small');liveState.textContent='État courant : '+(ai.state||'idle');body.append(liveState);
-  field(body,o,'aiFaction','Faction personnalisée (optionnel)','text');
-  for(const [key,label] of [['detection','Rayon détection'],['fieldOfView','Champ de vision (°)'],['memoryDuration','Mémoire cible (s)'],['searchDuration','Recherche sur place (s)'],['attackRange','Portée attaque'],['attackDamage','Dégâts'],['attackCooldown','Cooldown'],['speed','Vitesse'],['patrolRadius','Rayon patrouille'],['pathCellSize','Taille cellule A*'],['repathInterval','Recalcul chemin (s)']])field(body,ai,key,label);
-  const flag=document.createElement('label');const cb=document.createElement('input');cb.type='checkbox';cb.checked=ai.enabled!==false;cb.disabled=state.playing;cb.onchange=()=>{ai.enabled=cb.checked;record('IA activée');notify()};flag.append(cb,document.createTextNode(' IA activée'));body.append(flag);
-  const sightLabel=document.createElement('label');const sightCb=document.createElement('input');sightCb.type='checkbox';sightCb.checked=ai.requireLineOfSight===true;sightCb.disabled=state.playing;sightCb.onchange=()=>{ai.requireLineOfSight=sightCb.checked;record('IA : détection masquée par obstacles');notify()};sightLabel.append(sightCb,document.createTextNode(' Vision bloquée par les obstacles'));body.append(sightLabel);
-  const pathLabel=document.createElement('label');const pathCb=document.createElement('input');pathCb.type='checkbox';pathCb.checked=ai.pathfinding!==false;pathCb.disabled=state.playing;pathCb.onchange=()=>{ai.pathfinding=pathCb.checked;record('Navigation A*');notify()};pathLabel.append(pathCb,document.createTextNode(' Navigation A*'));body.append(pathLabel);
- });
- if(workspace.mode==='3d'&&o.controller3d)component(root,'Contrôleur de personnage 3D',body=>{
-  for(const [key,label] of [['walkSpeed','Marche'],['sprintSpeed','Sprint'],['jumpForce','Saut'],['gravity','Gravité'],['slopeLimit','Pente maximale (°)'],['slideAngle','Glisser au-delà de (°)'],['snapToGround','Accroche au sol (m)'],['skinWidth','Marge de contact (m)'],['stepMinWidth','Largeur minimale de marche (m)'],['mass','Masse pour pousser (kg)'],['stepHeight','Hauteur de marche (m)'],['coyoteTime','Tolérance après rebord (s)'],['jumpBuffer','Mémorisation du saut (s)'],['dodgeDistance','Distance esquive (m)'],['dodgeCooldown','Recharge esquive (s)'],['staminaCost','Coût endurance']])field(body,o.controller3d,key,label);
-  const facing=document.createElement('label');facing.className='inspector-controller-facing';
-  facing.textContent='Rotation du joueur';
-  const select=document.createElement('select');select.setAttribute('aria-label','Mode de rotation du joueur');
-  for(const [value,label] of [['camera','Suivre la direction de la caméra'],['movement','Suivre la direction du déplacement'],['locked','Conserver la rotation']]){
-   const option=document.createElement('option');option.value=value;option.textContent=label;select.append(option)
-  }
-  select.value=o.controller3d.facingMode||'camera';select.disabled=state.playing;
-  select.onchange=()=>{o.controller3d.facingMode=select.value;record('Rotation du personnage');notify()};
-  facing.append(select);body.append(facing);
-  field(body,o.controller3d,'turnSpeed','Vitesse de rotation (°/s · 0 = immédiate)');
-
- });
 if(o.cameraRig){
  component(root,'Caméra de jeu',body=>{
   const cfg=o.cameraRig||{mode:o.fpsController?'firstPerson':'thirdPerson',distance:4.8,height:.72,followSharpness:10,sensitivity:.0026,collision:true};
@@ -650,16 +545,6 @@ if(o.lightType&&o.lightType!=='none')component(root,'Lighting 3D',body=>{
  }
  const tip=document.createElement('p');tip.textContent=o.lightType==='directional'?'Transform applique la rotation et la couleur du GameObject. Le mode historique conserve le soleil piloté par l’heure.':'Les lumières modifient les volumes dans la vue 3D. 8 lumières proches rendues simultanément.';body.append(tip);
 });
-if(workspace.mode==='3d'&&o.type==='mesh3d'&&(o.vehicleController||o.vehicleConfig||o.groundVehiclePhysics||o.aircraftPhysics)){
- component(root,'Vehicle Controller 3D',body=>{
-  const defaults={maxSpeed:310,acceleration:210,brakeForce:330,turnRate:130,drag:1.35,reverseRatio:.45};
-  for(const [key,label] of [['maxSpeed','Vitesse max (unités/s)'],['acceleration','Accélération'],['brakeForce','Freinage'],['turnRate','Direction (°/s)'],['drag','Résistance'],['reverseRatio','Ratio marche arrière']]){
-   if(!Number.isFinite(Number(o[key]))||Number(o[key])<=0)o[key]=defaults[key];
-   field(body,o,key,label);
-  }
-  const help=document.createElement('p');help.textContent='Play : E entrer/sortir · ZQSD/WASD conduire · Espace frein à main · Maj non nécessaire. Collisions 3D simplifiées.';body.append(help);
- });
-}
 if(!o.collider3d&&o.collision3d!==false&&(o.assetId||!o.audioEnabled&&!o.lightType))component(root,'Box Collider 3D',body=>{
  const label=document.createElement('label'),input=document.createElement('input');label.className='logic-flag';input.type='checkbox';input.checked=o.collision3d!==false;input.disabled=state.playing;input.onchange=()=>{o.collision3d=input.checked;record('Collider 3D');notify()};label.append(input,document.createTextNode('Collisions actives'));body.append(label);
  const note=document.createElement('small');note.textContent='Volume de collision AABB, calculé à partir des dimensions de l’objet.';body.append(note);
@@ -671,78 +556,7 @@ return;
 }
 if(o.assetId||!o.audioEnabled&&!o.lightType)component(root,'Sprite Renderer',body=>{if(!getAsset(o.assetId)?.spriteUrl)colorPalette(body,o,'color','Couleur de l’objet');if(o.type==='prefab'){const label=document.createElement('p');label.textContent='Source : '+(getAsset(o.assetId)?.name||o.assetId);body.append(label);const asset=getAsset(o.assetId);if(asset?.author)body.append(assetCredits(asset))}if(o.type==='character')selectField(body,o,'skin','Character',['scout','soldier'])});
 if(o.animatorGraph||o.animationStudio||o.animationRig)component(root,'Animator 2D',body=>{const kind=o.type==='character'?'actor':getAsset(o.assetId)?.kind||'prop';selectField(body,o,'animation','Clip',getAsset(o.assetId)?.sourceType==='png'?['idle',...Object.keys(getAsset(o.assetId).frames||{}).filter(key=>key!=='idle')]:availableClips(kind,o.assetId));if(o.animationSpeed===undefined)o.animationSpeed=1;field(body,o,'animationSpeed','Playback Speed');const line=document.createElement('label');line.className='logic-flag';const check=document.createElement('input');check.type='checkbox';check.checked=!!o.animationPreview;check.disabled=state.playing;check.onchange=()=>{o.animationPreview=check.checked;record('Prévisualisation animation');notify()};line.append(check,document.createTextNode('Preview animation in Scene'));body.append(line)});
-if(o.type==='prefab'&&Number.isFinite(o.weaponDamage))component(root,'Weapon Configuration',body=>{
- const asset=getAsset(o.assetId);for(const [k,label] of [['weaponDamage','Damage'],['weaponInterval','Seconds between attacks'],['weaponRange','Projectile range']]){if(o[k]===undefined)o[k]=asset[k]??({weaponDamage:34,weaponInterval:.16,weaponRange:650})[k];field(body,o,k,label)}
- const note=document.createElement('p');note.textContent='Play : approche une arme et appuie sur G pour équiper, puis clic gauche/F pour tirer. Armes de mêlée : attaque à courte portée.';body.append(note);
-});
-if(o.type==='prefab'&&getAsset(o.assetId)?.category==='Vehicles'&&(o.vehicleController||Number.isFinite(o.maxSpeed))){component(root,'Vehicle Controller 2D',body=>{for(const [key,label] of [['hp','Vehicle HP'],['maxSpeed','Max Speed'],['acceleration','Acceleration'],['brakeForce','Brake Force'],['turnRate','Turn Rate °/s'],['drag','Drag'],['reverseRatio','Reverse Ratio'],['collisionRadius','Collision Radius']]){if(o[key]===undefined)o[key]=({maxSpeed:250,acceleration:210,brakeForce:310,turnRate:140,drag:1.4,reverseRatio:.45,collisionRadius:25})[key];field(body,o,key,label)}const note=document.createElement('p');note.textContent='Play : E monter/sortir • ZQSD conduite • Espace frein à main';body.append(note)})}
-if(o.type==='prefab'&&getAsset(o.assetId)?.category==='Buildings'&&o.buildState!==undefined)component(root,'Building Controller',body=>{
- const d=buildingDefaults(getAsset(o.assetId));for(const [k,v] of Object.entries(d))if(o[k]===undefined)o[k]=v;
- const note=document.createElement('p');note.textContent='Genre : '+(getBuilding(o.assetId)?.[2]||'Buildings')+' · Bâtiment 2D / RTS';body.append(note);
- selectField(body,o,'buildState','State',['idle','construction','damaged','destroyed','powered_off','burning']);
- for(const [k,label] of [['constructionProgress','Construction %'],['buildHp','Building HP'],['buildMaxHp','Maximum HP'],['buildLevel','Upgrade Level'],['buildTeam','Faction / Team'],['buildGrid','Grid Size'],['buildQueue','Production Queue'],['buildTime','Seconds Per Unit']])field(body,o,k,label);
- selectField(body,o,'buildProduction','Produce Unit',['none','soldier','scout','medic','jeep','tank','buggy']);
- const row=document.createElement('label');row.className='logic-flag';const check=document.createElement('input');check.type='checkbox';check.checked=!!o.buildCollision;check.disabled=state.playing;check.onchange=()=>{o.buildCollision=check.checked;record('Building Collision');notify()};row.append(check,document.createTextNode('Solid collider'));body.append(row);
- const power=document.createElement('label');power.className='logic-flag';const powered=document.createElement('input');powered.type='checkbox';powered.checked=!!o.buildPowered;powered.disabled=state.playing;powered.onchange=()=>{o.buildPowered=powered.checked;o.buildState=powered.checked?'idle':'powered_off';record('Building Power');notify()};power.append(powered,document.createTextNode('Powered'));body.append(power);
- const snap=document.createElement('button');snap.textContent='⌗ Snap to building grid';snap.disabled=state.playing;snap.onclick=()=>{const size=Math.max(8,Number(o.buildGrid)||32);o.x=Math.round(o.x/size)*size;o.y=Math.round(o.y/size)*size;record('Snap building to grid');notify()};body.append(snap)
-});
-if(isHome(o))component(root,'House / Interior',body=>{
- const note=document.createElement('p');note.textContent='Play : E entrer / sortir • ZQSD marcher • L lumière. Porte animée.';body.append(note);
- for(const [key,label] of [['houseDoorProgress','Door Open 0–1']]){if(o[key]===undefined)o[key]=0;field(body,o,key,label)}
- for(const [key,label] of [['houseDoorOpen','Door Open'],['houseLightsOn','Lights On']]){
-  if(o[key]===undefined)o[key]=key==='houseLightsOn';
-  const row=document.createElement('label');row.className='logic-flag',input=document.createElement('input');input.type='checkbox';input.disabled=state.playing;input.checked=!!o[key];input.onchange=()=>{o[key]=input.checked;if(key==='houseDoorOpen')o.houseDoorProgress=input.checked?1:0;record('House : '+label);notify()};row.append(input,document.createTextNode(label));body.append(row)
- }
-});
-if(isElement(o))component(root,'Game Element',body=>{
- const d=elementDefaults();for(const [k,v] of Object.entries(d))if(o[k]===undefined)o[k]=v;
- const note=document.createElement('p');note.textContent='Gameplay : ramassage au contact ou interaction E. Configurer ici la portée, les dégâts ou la destination.';body.append(note);
- for(const [k,label] of [['elementValue','Value / Amount'],['elementDamage','Damage'],['elementRadius','Interaction Radius'],['elementTargetX','Destination X'],['elementTargetY','Destination Y']])field(body,o,k,label);
- field(body,o,'elementKey','Key Item Name','text');
- const row=document.createElement('label');row.className='logic-flag';const check=document.createElement('input');check.type='checkbox';check.disabled=state.playing;check.checked=o.elementEnabled!==false;check.onchange=()=>{o.elementEnabled=check.checked;record('Element enabled');notify()};row.append(check,document.createTextNode('Enabled'));body.append(row)
-});
-if(o.type==='prefab'){if(!o.stats&&Number.isFinite(o.hp))component(root,'Health',body=>field(body,o,'hp','Hit Points'));if(getAsset(o.assetId)?.category==='Monsters'&&o.behavior!==undefined)component(root,'AI Controller',body=>{selectField(body,o,'behavior','Behaviour',['none','patrol','chase','guard','wander','flee','follow']);if(o.aiSpeed===undefined)o.aiSpeed=65;if(o.detectionRadius===undefined)o.detectionRadius=650;field(body,o,'aiSpeed','Move speed');field(body,o,'detectionRadius','Detection range')})}
-if(o.gameMode)component(root,'Game Mode Rules',body=>{
- const m=o.gameMode;for(const [key,value] of Object.entries(modeDefaults()))if(m[key]===undefined)m[key]=value;
- selectField(body,m,'kind','Mode',Object.keys(modeNames));
- const help=document.createElement('p');help.textContent=modeNames[m.kind]+' — simulation locale, sans serveur multijoueur.';body.append(help);
- if(m.kind==='roleplay'){selectField(body,m,'role','Starting Role',roleNames);for(const [k,l] of [['startingMoney','Starting Money'],['roleSalary','Paycheck'],['rolePayInterval','Pay Interval']])field(body,m,k,l)}
- else{for(const [k,l] of [['scoreLimit','Victory Score'],['timeLimit','Match Seconds'],['respawnSeconds','Respawn Seconds']])field(body,m,k,l)}
- if(m.kind==='battleRoyale')for(const [k,l] of [['zoneX','Storm Center X'],['zoneY','Storm Center Y'],['zoneRadius','Start Radius'],['zoneMinRadius','Final Radius'],['zoneShrinkSeconds','Shrink Seconds'],['zoneDamage','Storm DPS']])field(body,m,k,l);
- if(m.kind==='frontline')for(const [k,l] of [['captureX','Capture X'],['captureY','Capture Y'],['captureRadius','Capture Radius'],['captureSeconds','Capture Seconds'],['scorePerCapture','Score Per Tick']])field(body,m,k,l);
- const rm=document.createElement('button');rm.textContent='Remove Game Mode';rm.disabled=state.playing;rm.onclick=()=>{delete o.gameMode;record('Remove Game Mode');notify()};body.append(rm)
-});
-if(o.team!==undefined)component(root,'Game Role / Team',body=>{
- field(body,o,'team','Team (1 / 2)');
- if(o.gameMode)body.append(document.createTextNode('Le Game Mode définit les règles de la partie.'));
-});
 
-if(o.logic){
-const logicSection=document.createElement('details');logicSection.className='inspector-component';logicSection.open=true;const title=document.createElement('summary');title.textContent='⚡ Visual Logic • Triggers / Conditions / Actions';const inner=document.createElement('div');inner.className='component-content logic-editor';logicSection.append(title,inner);root.append(logicSection);
-const saveLogic=msg=>{record(msg);notify()};
-if(!o.logic){const add=document.createElement('button');add.textContent='+ Add Visual Logic';add.disabled=state.playing;add.onclick=()=>{o.logic=defaultLogic();saveLogic('Add Visual Logic')};inner.append(add)}
-else{
-const l=o.logic;selectField(inner,l,'event','Trigger',eventTypes);field(inner,l,'radius','Range');field(inner,l,'prompt','Prompt','text');
-const flag=document.createElement('label');flag.className='logic-flag';const check=document.createElement('input');check.type='checkbox';check.checked=!!l.once;check.disabled=state.playing;check.onchange=()=>{l.once=check.checked;saveLogic('Trigger once')};flag.append(check,document.createTextNode('Run only once'));inner.append(flag);
-for(const [type,arr,options] of [['Condition','conditions',conditionTypes],['Action','actions',actionTypes]]){
-const head=document.createElement('div');head.className='logic-heading';head.textContent=type+'s';inner.append(head);
-for(const [i,item] of (l[arr]||[]).entries()){
-const group=document.createElement('div');group.className='logic-step';selectField(group,item,'type',type,options);
-field(group,item,'key','Variable / Item','text');
-field(group,item,'value','Value','text');
-if(type==='Action'&&item.type==='teleport'){field(group,item,'x','Target X');field(group,item,'y','Target Y')}if(type==='Action'&&item.type==='startQuest'){field(group,item,'goal','Target Count');field(group,item,'description','Description','text')}
-const remove=document.createElement('button');remove.textContent='Remove '+type;remove.disabled=state.playing;remove.onclick=()=>{l[arr].splice(i,1);saveLogic('Remove '+type)};group.append(remove);inner.append(group)
-}
-const add=document.createElement('button');add.textContent='+ Add '+type;add.disabled=state.playing;add.onclick=()=>{l[arr]??=[];l[arr].push(type==='Action'?{type:'message',key:'',value:'Action !'}:{type:'always',key:'',value:''});saveLogic('Add '+type)};inner.append(add)
-}
-component(inner,'Dialogue Tree',body=>{const help=document.createElement('p');help.textContent='Choix et ramifications. Ajoute une action startDialogue au trigger.';body.append(help);if(!o.dialogue){const btn=document.createElement('button');btn.textContent='+ Create Dialogue';btn.disabled=state.playing;btn.onclick=()=>{o.dialogue={title:o.name,nodes:[{text:'Bonjour, aventurier !',choices:[{text:'Continuer',next:-1}]}]};saveLogic('Créer dialogue')};body.append(btn);return}
-field(body,o.dialogue,'title','Speaker','text');
-for(const [idx,node] of o.dialogue.nodes.entries()){const group=document.createElement('div');group.className='logic-step';const heading=document.createElement('strong');heading.textContent='Node '+idx;group.append(heading);field(group,node,'text','Speech','text');for(const [j,choice] of (node.choices||[]).entries()){const line=document.createElement('div');line.className='logic-step';field(line,choice,'text','Answer','text');field(line,choice,'next','Go to node');field(line,choice,'item','Give item','text');field(line,choice,'quest','Start quest','text');const rm=document.createElement('button');rm.textContent='− Choice';rm.onclick=()=>{node.choices.splice(j,1);saveLogic('Remove dialogue choice')};line.append(rm);group.append(line)}const addChoice=document.createElement('button');addChoice.textContent='+ Choice';addChoice.onclick=()=>{node.choices??=[];node.choices.push({text:'Choisir',next:-1});saveLogic('Add dialogue choice')};group.append(addChoice);body.append(group)}
-const addNode=document.createElement('button');addNode.textContent='+ Dialogue Node';addNode.onclick=()=>{o.dialogue.nodes.push({text:'Nouvelle réplique',choices:[{text:'Terminer',next:-1}]});saveLogic('Add dialogue node')};body.append(addNode);
-});
-const removeLogic=document.createElement('button');removeLogic.textContent='Remove Visual Logic component';removeLogic.disabled=state.playing;removeLogic.onclick=()=>{delete o.logic;saveLogic('Remove Visual Logic')};inner.append(removeLogic)
-}
-}
 for(const instance of (o.editorComponents||o.components||[]))renderTypedComponent(root,instance,o);
 renderBoneSocketInspector(root,o);
 renderPhysics2d(root,o,{component,field,selectField});

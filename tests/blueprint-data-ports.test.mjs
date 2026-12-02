@@ -6,13 +6,13 @@ import {restoreGameProject} from '../js/core/game-project.js';
 import {resolveBlueprintValue} from '../js/core/blueprint-data.js';
 const data=(id,op,rest={})=>({id,kind:'data',op,valueType:'number',...rest});
 const wire=(from,to,toPort)=>({kind:'data',from,fromPort:'value',to,toPort});
-const base=()=>({version:3,nodes:[{id:'event',kind:'event',event:'start'},{id:'action',kind:'action',action:{type:'setHealth'}}],links:[{from:'event',to:'action'}]});
+const base=()=>({version:3,nodes:[{id:'event',kind:'event',event:'start'},{id:'action',kind:'action',action:{type:'setLocal',key:'out',valueType:'number'}}],links:[{from:'event',to:'action'}]});
 function run(graph,entities){restoreGameProject({});resetSequences();const sequence={event:'start',graph};applyGraph(sequence);entities[0].sequence=sequence;const ctx={playing:true,entities,keys:new Set(),player:entities[0]};updateSequences(.01,ctx);return ctx}
 const actor=(id=1)=>({id,name:'Actor',type:'player',x:0,y:0,w:32,h:64,hp:100});
-test('a saved health-minus-damage graph reads the object and executes in the shared runtime',()=>{
+test('a saved hp-minus-damage graph reads the object and executes in the shared runtime',()=>{
  const graph=base();graph.nodes.push(data('self','entity',{role:'self'}),data('hp','property',{property:'hp'}),data('damage','constant',{value:25}),data('sub','subtract'));
  graph.links.push(wire('self','hp','source'),wire('hp','sub','a'),wire('damage','sub','b'),wire('sub','action','value'));
- assert.deepEqual(inspectGraph(graph),[]);const entity=actor();run(JSON.parse(JSON.stringify(graph)),[entity]);assert.equal(entity.hp,75);assert.equal(sequenceRuntime.errors.length,0);
+ assert.deepEqual(inspectGraph(graph),[]);const entity=actor();run(JSON.parse(JSON.stringify(graph)),[entity]);assert.equal(entity.sequenceLocal.out,75);assert.equal(entity.hp,100);assert.equal(sequenceRuntime.errors.length,0);
 });
 test('data links reject incompatible types, duplicate inputs, missing ports and data cycles',()=>{
  for(const alter of [g=>g.nodes[2].valueType='string',g=>g.links.push(wire('n','action','value')),g=>g.links[1].toPort='missing']){
@@ -22,12 +22,12 @@ test('data links reject incompatible types, duplicate inputs, missing ports and 
 });
 test('values are read after a Wait, rather than captured when the event fired',()=>{
  const g=base();g.nodes.push({id:'wait',kind:'action',action:{type:'wait',value:.1}},data('hp','property',{property:'hp',inputs:{source:{entityId:1}}}));g.links=[{from:'event',to:'wait'},{from:'wait',to:'action'},wire('hp','action','value')];
- const e=actor(),ctx=run(g,[e]);e.hp=62;updateSequences(.1,ctx);assert.equal(e.hp,62);assert.equal(sequenceRuntime.errors.length,0);
+ const e=actor(),ctx=run(g,[e]);e.hp=62;updateSequences(.1,ctx);assert.equal(e.sequenceLocal.out,62);assert.equal(sequenceRuntime.errors.length,0);
 });
 test('object and component ports remain portable references and resolve real target entities',()=>{
- const g=base();g.nodes[1].action={type:'setHealth',value:55};g.nodes.push(data('other','entity',{entityId:2}),data('component','component',{componentKind:'Health',inputs:{object:{entityId:2}}}),data('amount','property',{sourceType:'component',property:'regen'}));
+ const g=base();g.nodes[1].action={type:'rotateBy',value:55};g.nodes.push(data('other','entity',{entityId:2}),data('component','component',{componentKind:'Health',inputs:{object:{entityId:2}}}),data('amount','property',{sourceType:'component',property:'regen'}));
  g.links.push(wire('other','action','target'),wire('component','amount','source'),wire('amount','action','value'));
- const a=actor(),b={...actor(2),csharpComponents:[{kind:'Health',regen:7}]};run(g,[a,b]);assert.equal(a.hp,100);assert.equal(b.hp,7);
+ const a=actor(),b={...actor(2),csharpComponents:[{kind:'Health',regen:7}]};run(g,[a,b]);assert.equal(a.rotation||0,0);assert.equal(b.rotation,7);
  b.csharpComponents=[];run(g,[a,b]);assert.ok(sequenceRuntime.errors.some(e=>/Composant absent/.test(e.message)));
 });
 test('vector ports feed typed variables and boolean data ports choose control branches',()=>{

@@ -3,8 +3,6 @@ import assert from 'node:assert/strict';
 import {compileWarScript,createWarScriptInstance,warScriptBuiltin} from '../script-editor/warscript.js';
 import {WarScriptRuntime,inspectWarScripts,createScriptApi} from '../js/core/war-script-runtime.js';
 import {applyScriptSave,languageFor} from '../script-editor/core.js';
-import {createTownDemo,createGarageDemo,createNatureDemo} from '../js/core/authored-demo-scenes.js';
-import {createBundledPhysicsScene2d} from '../js/core/bundled-physics-scene.js';
 import {prepareGameDefinition} from '../js/core/game-build.js';
 import {freshGameProject} from '../js/core/game-project.js';
 const object=source=>({id:1,name:'Test',x:0,y:0,w:32,h:64,rotation:0,color:'#ffffff',type:'object',collision3d:true,warScripts:[{scriptId:'test',name:'Test.wls',source,enabled:true,values:{}}]});
@@ -43,16 +41,6 @@ test('saving .wls attaches executable components, preserves overrides and suppor
  const entity={id:1},project={scripts:[]};let save=applyScriptSave(project,{baseRevision:0,script:{id:'source',name:'Mine.wls',source:'public float speed=2;'}},entity);assert.equal(languageFor('Mine.wls'),'warscript');entity.warScripts[0].values.speed=7;
  save=applyScriptSave(project,{baseRevision:save.script.revision,script:{...save.script,source:'public float speed=4;'}},entity);assert.equal(entity.warScripts.length,1);assert.equal(entity.warScripts[0].values.speed,7);assert.equal(entity.warScripts[0].source,save.script.source);
  applyScriptSave(project,{baseRevision:save.script.revision,script:{...save.script,name:'Mine.cs'}},entity);assert.equal(entity.warScripts.length,0);assert.equal(entity.csharpScript.scriptId,'source');
-});
-test('demo scripts affect the relay, car, survival clock and platformer controller and export',()=>{
- for(const mode of ['2d','3d'])for(const factory of [createTownDemo,createGarageDemo,createNatureDemo]){
-  const scene=factory(mode),ctx={...context(scene.entities),mode},runtime=new WarScriptRuntime();assert.deepEqual(inspectWarScripts(scene.entities,ctx.project),[]);ctx.globals.demoPowered=1;runtime.update(.1,ctx);
-  if(factory===createTownDemo)assert.notEqual(scene.entities.find(e=>e.name==='Tableau du relais').lightIntensity,2);
-  if(factory===createGarageDemo)assert.equal(scene.entities.find(e=>e.tags?.includes('race-vehicle')).maxSpeed,270);
-  if(factory===createNatureDemo)assert.equal(scene.entities.find(e=>e.survival).survivalWorld.timeScale,240);
-  const data=prepareGameDefinition({...scene,mode,project:{...freshGameProject(),genre:scene.genre}});assert.equal(data.runtime.warScript,1);assert.ok(data.project.scenes[0].entities.some(e=>e.warScripts?.length));
- }
- const scene=createBundledPhysicsScene2d(),player=scene.entities.find(e=>e.controller2d);player.warScripts[0].values.jump=560;new WarScriptRuntime().update(.02,context(scene.entities));assert.equal(player.controller2d.jumpSpeed,560);
 });
 test('invalid attached WarScript blocks Play and export while other source files remain inert',()=>{
  const e=object('Update(){ DoesNotExist(); }');assert.ok(inspectWarScripts([e],{}).length);assert.throws(()=>prepareGameDefinition({entities:[e],mode:'2d',project:freshGameProject()}),/DoesNotExist/);

@@ -44,7 +44,7 @@
         "conditions": [],
         "instructions": [
           {
-            "type": "giveItem",
+            "type": "addVariable",
             "targetRole": "player",
             "key": "supplies",
             "value": 1
@@ -91,7 +91,7 @@
         "conditions": [],
         "instructions": [
           {
-            "type": "giveItem",
+            "type": "addVariable",
             "targetRole": "player",
             "key": "artifact",
             "value": 1

@@ -20,9 +20,6 @@ import {postLayersSupported2d,postLayersContext2d,hidePostLayers2d} from './js/c
 import {createPost2dGl} from './js/core/post-2d-gl.js';
 import {createSkyPass3d} from './js/core/sky-pass-3d.js';
 import {createPostStack3d} from './js/core/post-process-3d.js';
-import * as sim from './js/core/simulation-factory.js';
-import * as royale from './js/core/battle-royale.js';
-import * as platformer from './js/core/platformer-action.js';
 
 const results=[];
 // status: 'ok', 'fail', or 'info' (a fact about the machine, not a verdict).
@@ -123,13 +120,6 @@ function canvas2d(){
  note('Vitesse','En rafale, sans affichage · détail par effet (ms par image)','info',[cost('scène seule',[]),cost('ciel, horloge qui tourne',[thing({sky:{...defaultSky(),hour:10}})],i=>10+i*.004),cost('ciel et voile de nuit',[thing({sky:{...defaultSky(),hour:0}})],i=>i*.004),cost('brouillard avec hauteur',vol({fog:true,fogDensity:.05,fogHeightFalloff:.4})),cost('exposition seule',vol({colorAdjustments:true,postExposure:-.5})),cost('étalonnage par filtres',vol({colorAdjustments:true,saturation:20,contrast:10})),cost('filtre de couleur',vol({colorAdjustments:true,colorFilter:'#ffd0a0'})),cost('vignette',vol({vignette:true})),cost('bloom',vol({bloom:true})),cost('grain',vol({filmGrain:true})),cost('aberration chromatique',vol({chromaticAberration:true}))].join(' · '));
 }
 
-function logic(){
- check('Jeu','Simulation : la chaîne du kit atteint l’objectif',()=>{sim.resetSimulationFactory();const m=(id,name,c)=>({id,name,color:'#888888',simMachine:{...sim.defaultSimMachine(),...c}}),scene=[{id:1,name:'Entrepôt',simStock:sim.defaultSimStock()},m(2,'Mine',{}),m(3,'Fonderie',{input:'minerai',inputAmount:2,output:'lingot',cycleTime:4}),m(4,'Outils',{input:'lingot',inputAmount:2,output:'outil',cycleTime:5}),{id:5,name:'Vente',simMarket:sim.defaultSimMarket()}];
-  let won=0,repairs=0,t=0;for(;t<600&&!won;t+=.1){sim.updateSimulationFactory(.1,{playing:true,entities:scene},{globals:{},setPhase:()=>{won=1}});for(const o of scene)if(o.simMachine&&sim.machineStatus(o)==='panne'&&sim.simRepair(o,scene))repairs++}
-  sim.resetSimulationFactory();return {ok:won===1&&repairs>=1,detail:'objectif atteint en '+Math.round(t)+' s de jeu, '+repairs+' réparation(s)'}});
- check('Jeu','Battle Royale : la zone attend puis rétrécit',()=>{const c={startRadius:40,endRadius:10,waitTime:10,shrinkTime:5,phases:3},a=royale.zoneAt(c,0).radius,b=royale.zoneAt(c,12.5).radius,d=royale.zoneAt(c,99).radius;return {ok:a===40&&Math.abs(b-35)<1e-6&&d===10,detail:'40 m → '+b+' m → '+d+' m'}});
- check('Jeu','Plateforme : un saut sur la tête, pas un contact de côté',()=>{const enemy={x:100,y:170,w:40,h:30};return {ok:platformer.isStomp({x:105,y:140,w:30,h:40},300,enemy)&&!platformer.isStomp({x:105,y:165,w:30,h:40},300,enemy),detail:'règle du saut respectée'}});
-}
 
 // Real pace. The burst timings above chain images that are never shown, then read one pixel back: that is
 // not what a game does. Here a canvas is shown on the page, one image is drawn per display frame and
@@ -298,7 +288,6 @@ export async function runDiagnostic(root=document.getElementById('diagnostic')){
  try{environment()}catch(error){note('Navigateur','Lecture','fail',error?.message||error)}
  try{gpu()}catch(error){note('Carte graphique','Passes 3D','fail',error?.message||error)}
  try{canvas2d()}catch(error){note('Canvas 2D','Atmosphère 2D','fail',error?.message||error)}
- try{logic()}catch(error){note('Jeu','Logique des genres','fail',error?.message||error)}
  try{await cadence(root)}catch(error){note('Cadence','Mesure','info','erreur : '+(error?.message||error))}
  try{await operations(root)}catch(error){note('Opérations','Mesure','info','erreur : '+(error?.message||error))}
  const fps=await frames();note('Vitesse','Affichage','info',document.visibilityState==='visible'?Math.round(fps)+' images par seconde (page au repos)':Math.round(fps)+' images par seconde, mais l’onglet est en arrière-plan : le navigateur le ralentit exprès');

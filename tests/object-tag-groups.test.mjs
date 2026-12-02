@@ -51,22 +51,22 @@ test('a group is every object carrying the tag; the count ignores disabled and d
 
 test('a Blueprint action aimed at a tag reaches every member, in scene order',()=>{
  resetSequences();
- const chief=owner([{type:'addHealth',targetRole:'tag',targetTag:'ennemis',value:-30},{type:'setBehavior',targetRole:'tag',targetTag:'ennemis',value:'flee'}]);
+ const chief=owner([{type:'rotateBy',targetRole:'tag',targetTag:'ennemis',value:30},{type:'setAnimation',targetRole:'tag',targetTag:'ennemis',value:'flee'}]);
  const a=body(2,['ennemis']),b=body(3,['ennemis','boss']),ally=body(4,['alliés']),off=body(5,['ennemis'],{enabled:false});
  const authored=JSON.stringify(chief.sequence);
  tick([chief,a,b,ally,off]);
- assert.deepEqual([a.hp,b.hp,ally.hp,off.hp],[70,70,100,100]);
- assert.deepEqual([a.behavior,b.behavior,ally.behavior,off.behavior],['flee','flee',undefined,undefined]);
- assert.equal(chief.hp,100,'the owner is not touched: it does not carry the tag');
+ assert.deepEqual([a.rotation||0,b.rotation||0,ally.rotation||0,off.rotation||0],[30,30,0,0]);
+ assert.deepEqual([a.animation,b.animation,ally.animation,off.animation],['flee','flee',undefined,undefined]);
+ assert.equal(chief.rotation||0,0,'the owner is not touched: it does not carry the tag');
  assert.equal(JSON.stringify(chief.sequence),authored,'the authored Blueprint is not modified by the expansion');
 });
 
 test('an empty group does nothing and the rest of the Blueprint still runs',()=>{
  resetSequences();
- const chief=owner([{type:'addHealth',targetRole:'tag',targetTag:'fantômes',value:-30},{type:'setAnimation',value:'done'}]);
+ const chief=owner([{type:'rotateBy',targetRole:'tag',targetTag:'fantômes',value:30},{type:'setAnimation',value:'done'}]);
  const a=body(2,['ennemis']);
  tick([chief,a]);
- assert.equal(a.hp,100);assert.equal(chief.hp,100);
+ assert.equal(a.rotation||0,0);assert.equal(chief.rotation||0,0);
  assert.equal(chief.animation,'done');
 });
 
@@ -81,8 +81,8 @@ test('group conditions: at least N members, and none left',()=>{
  assert.equal(conditionPass({type:'tagNoneLeft',key:'jamais utilisé'},scene[0],ctx),true);
  for(const type of ['tagCountAtLeast','tagNoneLeft']){assert.ok(sequenceConditions.includes(type),type);assert.ok(conditionLabels[type],type)}
  // A condition whose subject is a tag looks at the first member still in play.
- const live=[body(1),body(2,['boss'],{hp:20}),body(3,['boss'],{hp:90})];
- assert.equal(conditionPass({type:'healthBelow',value:50,targetRole:'tag',targetTag:'boss'},live[0],{entities:live,player:null}),true);
+ const live=[body(1),body(2,['boss'],{visible:false}),body(3,['boss'])];
+ assert.equal(conditionPass({type:'isVisible',targetRole:'tag',targetTag:'boss'},live[0],{entities:live,player:null}),false,'the first member decides');
 });
 
 test('win when the last enemy is gone: the whole flow through the Blueprint runtime',()=>{

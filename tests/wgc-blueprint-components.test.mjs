@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {sequenceEntries,sequenceInstructions} from '../js/core/logic-sequences.js';
 import {createGraph,applyGraph} from '../js/core/blueprint-graph.js';
-test('generic component attachments use native graphs across gameplay families',()=>{
- const cases=[['health','setHealth',100],['interaction','setVisibility',false],['enemy','setAiState','patrol'],['vehicle','setVehicleEngine',true]];
+test('generic Blueprint component attachments use native graphs',()=>{
+ const cases=[['spin','rotateBy',90],['interaction','setVisibility',false],['enemy','setAnimation','patrol'],['door','teleportObject',0]];
  const owner={id:42,sequence:{event:'start'},blueprintComponents:cases.map(([id,type,value])=>({id,enabled:true,sequence:{event:'interact',graph:createGraph({event:'interact',instructions:[{type,value}]})}}))};
  const entries=sequenceEntries(owner);
  assert.equal(entries.length,5);

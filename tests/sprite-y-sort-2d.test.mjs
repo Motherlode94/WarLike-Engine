@@ -86,6 +86,6 @@ test('the setting is editable in the Camera 2D component and used by the rendere
  assert.equal(definition.fieldLabels.sortMode,'Tri des sprites');
  assert.deepEqual(definition.fieldOptions.sortMode.map(([value])=>value),['default','yAxis']);
  const read=path=>readFileSync(new URL(path,import.meta.url),'utf8');
- assert.match(read('../js/core/renderer.js'),/sortRenderers2d\(\[\.\.\.state\.entities,.{0,200}?\],\{ySort:ySortActive2d\(state\.entities\)\}\)/);
+ assert.match(read('../js/core/renderer.js'),/sortRenderers2d\(state\.entities,\{ySort:ySortActive2d\(state\.entities\)\}\)/);
  assert.match(read('../js/core/unity-media-events.js'),/\{ySort:ySortActive2d\(entities\|\|\[\]\)\}/);
 });

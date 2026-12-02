@@ -46,7 +46,7 @@
         "conditions": [],
         "instructions": [
           {
-            "type": "giveItem",
+            "type": "addVariable",
             "targetRole": "player",
             "key": "collectible",
             "value": 1
@@ -165,7 +165,7 @@
         "conditions": [],
         "instructions": [
           {
-            "type": "giveItem",
+            "type": "addVariable",
             "targetRole": "player",
             "key": "resource",
             "value": 1
@@ -243,7 +243,7 @@
         "conditions": [],
         "instructions": [
           {
-            "type": "giveItem",
+            "type": "addVariable",
             "targetRole": "player",
             "key": "medkit",
             "value": 1

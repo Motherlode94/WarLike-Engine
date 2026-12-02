@@ -3,7 +3,6 @@ import {freeAudioAssets} from '../assets/free-2d-assets.js';
 import {audio,initAudio,unlockAudio,playSound,recordedSoundAsset,recordedSoundBuffer,loadRecordedSound} from './audio.js';
 import {state} from './state.js';
 import {getAsset} from '../assets/catalog.js';
-import {driving3d} from './vehicle-3d.js';
 import {isProceduralLoop,proceduralLoopBuffer,PROCEDURAL_LOOPS} from './procedural-loops.js';
 import {activeAudioFilters,createFilterChain,audioListenerEntity,reverbZoneMix,reverbImpulse} from './audio-filters.js';
 const chains=new Map(); // entity id → filter chain (Unity Audio Filters)
@@ -37,14 +36,13 @@ export async function importSoundFile(file,o){
  o.audioFileName=file.name;o.audioClip='imported';o.audioEnabled=true;
  return file.name;
 }
+import {findPlayerActor} from './player-actor.js';
 export const listenerPoint=()=>{
  // During a Timeline camera shot the ear is the shot camera, like Unity's
  // Audio Listener on the active camera (a camera's x/y is its eye).
  const shot=state.entities.find(e=>e?._timelineShot&&e.sceneCamera3d);if(shot)return [Number(shot.x)||0,Number(shot.y)||0];
  const ear=audioListenerEntity(state.entities);if(ear)return [ear.x+ear.w/2,ear.y+ear.h/2];
- // Driving: the ear rides in the car (the player is hidden in it, not moved).
- if(driving3d.vehicleId!=null){const car=state.entities.find(e=>e.id===driving3d.vehicleId);if(car)return [car.x+car.w/2,car.y+(car.depth3d??car.h)/2]}
- const player=state.entities.find(e=>e.playable3d===true||e.type==='player'||e.type==='character'||e.type==='prefab'&&getAsset(e.assetId)?.category==='Characters');
+ const player=findPlayerActor(state.entities)||state.entities.find(e=>e.type==='character'||e.type==='prefab'&&getAsset(e.assetId)?.category==='Characters');
  return player?[player.x+player.w/2,player.y+player.h/2]:[0,0];
 };
 export function stopSources(){dopplerState.clear();for(const [id,a] of active){try{a.source.stop()}catch{}try{a.source.disconnect();a.gain.disconnect();a.panner?.disconnect()}catch{}}active.clear();last.clear();for(const chain of chains.values())chain.disconnect();chains.clear();if(zone)zone.wet.gain.value=0}

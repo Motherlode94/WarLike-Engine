@@ -3,7 +3,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {defaultSplineAnimate,cinematicComponentLabels,inspectSplineAnimate,updateCinematics,resetCinematics,splineState,entityPivot3d} from '../js/core/cinematics.js';
-import {createWarlikeOneScene} from '../js/core/warlike-one-scene.js';
 
 const square='0,0 ; 40,0 ; 40,40 ; 0,40';
 const car=(id,x,z,extra={})=>({id,x:x*64-32,y:z*64-32,w:64,h:64,depth3d:64,elevation3d:0,rotation:0,splineAnimate:{...defaultSplineAnimate(),points:square,speed:8,loopMode:'loop',smooth:false,startAtNearest:true,...extra}});
@@ -44,12 +43,3 @@ test('Yield: cars on the same loop keep their distance and never overtake',()=>{
  assert.ok(min>1.5,'never closer than a car length: '+min.toFixed(2));assert.ok(gap()<20,'the fast car stays behind the slow one');
 });
 
-test('WARLIKE ONE hub: four cars drive the road loop from their own places',()=>{
- resetCinematics();const scene=createWarlikeOneScene('3d').entities,cars=scene.filter(o=>(o.tags||[]).includes('warlike-one-traffic'));
- assert.equal(cars.length,4);for(const c of cars){assert.deepEqual(inspectSplineAnimate(c.splineAnimate),[]);assert.equal(c.splineAnimate.loopMode,'loop');assert.equal(c.splineAnimate.yieldSignal,'one:horn')}
- const start=cars.map(c=>entityPivot3d(c));run(scene,.05);
- cars.forEach((c,i)=>{const p=entityPivot3d(c);assert.ok(Math.hypot(p[0]-start[i][0],p[2]-start[i][2])<3.5,c.name+' starts near its authored place')});
- run(scene,6);
- cars.forEach((c,i)=>{const p=entityPivot3d(c),x=p[0]-40,z=p[2]-40;assert.ok(Math.hypot(p[0]-start[i][0],p[2]-start[i][2])>5,c.name+' moved');
-  assert.ok(Math.abs(x)<=13.5&&z>=-22.5&&z<=26.5&&(Math.abs(Math.abs(x)-12)<2.2||Math.abs(z+21)<2.2||Math.abs(z-25)<2.2),c.name+' stays on the road loop: '+x.toFixed(1)+','+z.toFixed(1))});
-});

@@ -3,17 +3,13 @@
 import {V,clamp,objectBounds3d,playableActor,sceneCamera3d,view3d} from './viewport-3d-shared.js';
 import {activeSceneCamera,isFullViewport3d,renderingCameras3d,sceneCameraView,subtractRect,viewportPixels3d} from './scene-camera-3d.js';
 import {affineCorrection3d,boneSocketTransform3d,normalMatrix3d,updateAffineEditorPose3d,updateEditorEntityHierarchy3d} from './scene-graph-v2.js';
-import {aircraftFlightInstruments,nextAircraftCameraMode} from './aircraft-camera.js';
-import {aircraftRigPose} from './aircraft-visual-rig.js';
 import {animationClipForState,deformGlbParts,sampleRigPose} from './gltf-animation.js';
 import {animatorPoseOptions} from './animator-graph.js';
 import {atmosphereFrame} from './atmosphere.js';
-import {battlefieldMatch} from './battlefield-runtime.js';
 import {billboardRotation,lodCulled,receivesShadows,shadowCasting} from './unity-misc-components.js';
 import {cacheAnimationGeometry,hasSkeletalPreview,sampleEntityRigPose,skeletalClips,skeletalFrame} from './skeletal-animation.js';
 import {cameraObstacleForEntity,cameraRigFor,resolveCameraBoom} from './play-camera.js';
 import {cinematic} from './cinematics.js';
-import {companyController} from './company-runtime.js';
 import {createDynamicResolution} from './dynamic-resolution.js';
 import {createEffectRenderer3d} from './effect-renderers.js';
 import {createEnvironmentIbl3d} from './environment-ibl-3d.js';
@@ -24,14 +20,12 @@ import {createPostStack3d} from './post-process-3d.js';
 import {createSkyPass3d} from './sky-pass-3d.js';
 import {createSunShadowMap3d,sunShadowFrame3d} from './shadow-map-3d.js';
 import {cullSphere3d,cullState3d,sphereInShadowFrame3d} from './frustum-culling-3d.js';
-import {currentVehicle3d,driving3d,isDriveable3d} from './vehicle-3d.js';
 import {decodeRadianceHdr} from './hdr-radiance-3d.js';
 import {deleteProjectHdri,loadProjectHdri,storeProjectHdri} from './project-hdri-assets.js';
 import {editorHiddenInactiveIds} from './active-hierarchy.js';
 import {environmentProbeUniforms3d} from './environment-probes-3d.js';
-import {fpsArmed} from './fps-extension.js';
-import {gaiaJunctionSignalPositions,gaiaTrafficSignalSeconds} from './gaia-traffic-ai.js';
 import {gameIsRunning} from './game-session.js';
+import {gaiaJunctionSignalPositions,gaiaTrafficSignalSeconds} from './gaia-road-junctions.js';
 import {gameProject} from './game-project.js';
 import {gameplayInputBlocked,gameplayKeys} from './gameplay-input.js';
 import {get3dAsset} from '../assets/catalog-3d.js';
@@ -39,8 +33,6 @@ import {getAsset} from '../assets/catalog.js';
 import {getModelGeometry,getTextureImage} from '../assets/real-models-3d.js';
 import {glbVisualPlacement3d} from './glb-visual-transform-3d.js';
 import {graphicsProfile3d,isSoftwareRendererName,renderQuality,setSoftwareRenderer3d,viewportPixelSize} from './render-quality.js';
-import {healthOf} from './ai-perception.js';
-import {horror} from './horror-survival.js';
 import {inputActionHint} from './input-actions.js';
 import {installContextRecovery} from './webgl-context-recovery.js';
 import {lighting,sunAt,visibleLights} from './lighting.js';
@@ -56,16 +48,10 @@ import {roadSurfaceBuffers3d,validRoadSpline} from './gaia-road-spline.js';
 import {sequenceRuntime} from './logic-sequences.js';
 import {solidBody3d} from './collision-3d.js';
 import {state} from './state.js';
-import {survivalPlacement} from './survival-building.js';
 import {terrainSurfaceMesh3d} from './gaia-terrain-sculpt.js';
 import {tickFxRuntime} from './fx-runtime.js';
 import {timelinePreview} from './timeline-preview.js';
-import {updateBattlefieldHud} from '../runtime/ui/battlefield-hud.js';
-import {updateCompanyMarkers} from '../runtime/ui/company-ui.js';
-import {updateFpsHud} from '../runtime/ui/fps-hud.js';
-import {updateGenreHud} from '../runtime/ui/genre-hud.js';
 import {validTerrainHeightfield} from './gaia-terrain-physics.js';
-import {vehicleRigPose} from './vehicle-articulation.js';
 import {waterColor,waterSettings,waterSurface3d} from './stylized-water.js';
 import {workspace} from './workspaces.js';
 // Lens uniforms shared by every pass: perspective FOV or orthographic Size.
@@ -592,43 +578,9 @@ export function createRenderer3d(vp){
  const gpuProfiler=createGpuProfiler(gl);vp.previousTime=performance.now();
  // Frame render: HUD and WebGL drawing of one image.
  function renderFrame3d({now,dt,finishProfile}){
-  const endRenderProfile=profileStart('render3d'),endGpuProfile=gpuProfiler.begin();updateGenreHud(state);updateBattlefieldHud(state);{const fp=state.playing?playableActor(state.entities):null;updateFpsHud(fp,{active:fpsArmed(fp)&&vp.isFps()&&healthOf(fp)>0,globals:sequenceRuntime.globals});}vp.updateGizmos();vp.renderSceneCameraMarkers();
-  const activeAircraft=state.playing?currentVehicle3d(state.entities):null;
-  const aircraft=activeAircraft?.aircraftPhysics?.enabled?activeAircraft:null;
-  if(aircraft){
-   if(vp.aircraftViewFor!==aircraft.id){
-    vp.aircraftViewMode=aircraft.aircraftCamera?.mode==='cockpit'?'cockpit':'chase';
-    vp.aircraftViewFor=aircraft.id;vp.aircraftCameraKeyHeld=false;
-   }
-   const keys=gameplayKeys(state.keys),toggle=keys.has('v');
-   if(toggle&&!vp.aircraftCameraKeyHeld&&!gameplayInputBlocked())vp.aircraftViewMode=nextAircraftCameraMode(vp.aircraftViewMode);
-   vp.aircraftCameraKeyHeld=toggle;
-   const info=aircraftFlightInstruments(aircraft);
-   const display=name=>Number.isFinite(name)?name.toFixed(1):'0.0';
-   aircraftHud.textContent=(info.kind==='helicopter'?'HÉLICOPTÈRE':'AVION')+' · '+(vp.aircraftViewMode==='cockpit'?'COCKPIT':'EXTÉRIEUR')+
-    '\nALT '+display(info.altitudeMeters)+' m   V/S '+display(info.verticalSpeedMs)+' m/s'+
-    '\nVITESSE '+display(info.speedKmh)+' km/h   CAP '+Math.round(info.headingDeg)+'°'+
-    '\nTANGAGE '+Math.round(info.pitchDeg)+'°   ROULIS '+Math.round(info.bankDeg)+'°   PUISSANCE '+info.powerPercent+'%'+
-    (aircraft.aircraftSystems?.enabled?'\nTRAIN '+(aircraft.aircraftSystems.gear.deployed?'SORTI':'RENTRÉ')+' · VOLETS '+Math.round(aircraft.aircraftSystems.flaps.position*100)+'% · AÉROFREIN '+(aircraft.aircraftSystems.airbrake.deployed?'ON':'OFF'):'')+'\nV caméra · G train · B volets · X aérofrein · E sortir';
-   aircraftHud.hidden=false;
-  }else{aircraftHud.hidden=true;vp.aircraftViewFor=null;vp.aircraftViewMode=null;vp.aircraftCameraKeyHeld=false}
-  const vehicleHud=document.getElementById('warlikeVehicle3dHud');
-  if(vehicleHud){
-   const car=currentVehicle3d(state.entities);
-   const player=playableActor(state.entities);
-   const nearby=!car&&player?state.entities.filter(isDriveable3d).map(o=>({o,d:Math.hypot((o.x+(o.w||32)/2)-(player.x+(player.w||32)/2),(o.y+(o.depth3d||o.h||32)/2)-(player.y+(player.depth3d||player.h||32)/2))})).sort((a,b)=>a.d-b.d)[0]:null;
-   vehicleHud.hidden=!state.playing||cinematic.active||(!car&&!(nearby&&nearby.d<Math.max(150,(nearby.o.w||64)*.85)));
-   if(car)vehicleHud.textContent=car.aircraftPhysics?.enabled?car.name+' · W/Z gaz ou collectif · S réduire · Flèches/IJKL tangage/roulis · A/D lacet · V caméra · E sortie au sol':car.name+' · '+Math.round(Math.abs(driving3d.speed)*.36)+' km/h · Rapport '+(car.vehicleSystems?.transmission?.gear??1)+' · '+inputActionHint(car.inputActions?car:player,'forward')+'/'+inputActionHint(car.inputActions?car:player,'backward')+' conduire · '+inputActionHint(car.inputActions?car:player,'interact')+' sortir · '+inputActionHint(car.inputActions?car:player,'handbrake')+' frein à main'+(car.vehicleWeapon?.enabled?' · F tirer':'');
-   else if(nearby)vehicleHud.textContent=inputActionHint(player,'interact')+' — Entrer dans '+nearby.o.name;
-  }
-  // No intrusive fixed center reticle; weapon aim is controlled by the camera.
-  const horrorHud=document.getElementById('horror3dHud');
-  if(horrorHud){
-   horrorHud.hidden=!(state.playing&&horror.enabled);
-   if(!horrorHud.hidden)horrorHud.textContent=(horror.jumpscare>0?'⚠ DANGER !  |  ':'☾ SURVIVAL HORROR  |  ')+'L : lampe '+(horror.flashlight?'ON':'OFF')+'  |  Batterie '+Math.round(horror.battery)+'%  |  Peur '+Math.round(horror.fear)+'%';
-  }
-  if(state.playing&&sequenceRuntime.messages.length){const latest=sequenceRuntime.messages.at(-1);buttons.status.textContent='3D PLAY • '+latest.text}else if(state.playing){buttons.status.textContent=companyController(state.entities)?'RTS · clic : escouade · clic droit : ordre · flèches : caméra':vp.rtsCam?'RTS · clic : sélectionner · clic droit : ordre · flèches ou ZQSD : caméra · molette : zoom':'3D PLAY • Souris : regarder • Clic gauche : attaquer • Clic droit : viser • ZQSD/WASD : bouger'}else{buttons.status.textContent='SCÈNE 3D • Alt+gauche : orbite • Molette centrale : déplacer • Clic droit + ZQSD : naviguer • F : cadrer'}if(state.playing&&!companyController(state.entities)&&!vp.rtsCam)buttons.status.textContent+=vp.grabSession.heldId!=null?' · G déposer · T lancer':' · G saisir objet physique';
-  if(state.playing)buttons.status.textContent+=companyController(state.entities)?' · Navigation A* et collisions internes':' · Physique : '+(vp.physicsSession?'Rapier'+(vp.physicsSession.skipped?.size?' · '+vp.physicsSession.skipped.size+' collider(s) incompatible(s)':''):gameProject.physics3d==='builtin'?'interne':rapierStatus().error?(typeof WebAssembly==='undefined'?'interne (WebAssembly désactivé par le navigateur · Edge : mode Sécurité renforcée)':'interne (Rapier indisponible)'):'chargement Rapier');
+  const endRenderProfile=profileStart('render3d'),endGpuProfile=gpuProfiler.begin();vp.updateGizmos();vp.renderSceneCameraMarkers();
+  if(state.playing&&sequenceRuntime.messages.length){const latest=sequenceRuntime.messages.at(-1);buttons.status.textContent='3D PLAY • '+latest.text}else if(state.playing){buttons.status.textContent='3D PLAY'+(playableActor(state.entities)?' • Souris : regarder':'')}else{buttons.status.textContent='SCÈNE 3D • Alt+gauche : orbite • Molette centrale : déplacer • Clic droit + ZQSD : naviguer • F : cadrer'}if(state.playing&&playableActor(state.entities))buttons.status.textContent+=vp.grabSession.heldId!=null?' · G déposer · T lancer':' · G saisir objet physique';
+  if(state.playing)buttons.status.textContent+=' · Physique : '+(vp.physicsSession?'Rapier'+(vp.physicsSession.skipped?.size?' · '+vp.physicsSession.skipped.size+' collider(s) incompatible(s)':''):gameProject.physics3d==='builtin'?'interne':rapierStatus().error?(typeof WebAssembly==='undefined'?'interne (WebAssembly désactivé par le navigateur · Edge : mode Sécurité renforcée)':'interne (Rapier indisponible)'):'chargement Rapier');
   resize();const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
   // Sky and Weather components adjust the sun the scene already has (clouds dim it, lightning
   // lights everything up); Volume components and the weather decide the fog and the post-processing.
@@ -646,10 +598,10 @@ export function createRenderer3d(vp){
   clearCameraAreaWith(gl,liveOutput,mainRect,mainRect,clearSolar,true);
   if(atmosphere.sky&&(liveOutput?.clearFlags||'skybox')==='skybox'&&viewCamera.projection!=='orthographic')skyPass?.draw(atmosphere.sky,viewCamera,mainRect.width/Math.max(1,mainRect.height),{color:sceneFog.color,amount:skyHaze,top:sceneFog.falloff>0?.9:.25});
   if(!liveOutput||isFullViewport3d(liveOutput.rect))gl.disable(gl.SCISSOR_TEST);
-  if(state.playing&&!activeSceneCamera(state.entities)&&!vp.isFps()&&!companyController(state.entities)){const actor=currentVehicle3d(state.entities)||playableActor(state.entities),rig=cameraRigFor(actor,!!currentVehicle3d(state.entities)),desired=sceneCamera3d(view3d.target,view3d.yaw,view3d.pitch,view3d.radius);vp.boomDistance=rig.collision?resolveCameraBoom(view3d.target,desired.eye,state.entities.filter(o=>o!==actor&&solidBody3d(o)).map(cameraObstacleForEntity),{previousDistance:vp.boomDistance,dt:vp.cameraFrame}).distance:view3d.radius}
-  gl.useProgram(program);gl.uniform1i(u.shadowPass,0);gl.uniform1i(u.shadowEnabled,0);let cam=vp.camera();view3d.lastCamera=cam;vp.drawnPose=state.playing?cam:null;view3d.lastViewport={width:w,height:h};updateBattlefieldHud(state,{camera:cam,width:w,height:h,project:project3d});updateCompanyMarkers({camera:cam,width:w,height:h,project:project3d});
+  if(state.playing&&!activeSceneCamera(state.entities)&&!vp.isFps()&&playableActor(state.entities)){const actor=playableActor(state.entities),rig=cameraRigFor(actor),desired=sceneCamera3d(view3d.target,view3d.yaw,view3d.pitch,view3d.radius);vp.boomDistance=rig.collision?resolveCameraBoom(view3d.target,desired.eye,state.entities.filter(o=>o!==actor&&solidBody3d(o)).map(cameraObstacleForEntity),{previousDistance:vp.boomDistance,dt:vp.cameraFrame}).distance:view3d.radius}
+  gl.useProgram(program);gl.uniform1i(u.shadowPass,0);gl.uniform1i(u.shadowEnabled,0);let cam=vp.camera();view3d.lastCamera=cam;vp.drawnPose=state.playing?cam:null;view3d.lastViewport={width:w,height:h};
   gl.uniform3fv(u.flashPos,cam.eye);gl.uniform3fv(u.flashDir,cam.forward);
-  gl.uniform1f(u.flashPower,state.playing&&horror.enabled&&horror.flashlight&&horror.battery>0?3.1:0);
+  gl.uniform1f(u.flashPower,0);
   gl.uniform3fv(u.eye,cam.eye);gl.uniform3fv(u.forward,cam.forward);gl.uniform3fv(u.right,cam.right);gl.uniform3fv(u.up,cam.up);gl.uniform1f(u.aspect,mainRect.width/Math.max(1,mainRect.height));
   setProjectionUniforms(gl,u,cam);
   gl.uniform3fv(u.sunDir,solar.direction);gl.uniform3fv(u.sunColor,solar.color);
@@ -695,7 +647,6 @@ export function createRenderer3d(vp){
    const depth=o=>{let count=0,p=o.socket3d?.targetId,seen=new Set([o.id]);while(order.has(p)&&!seen.has(p)&&count<64){seen.add(p);count++;p=objects[order.get(p)].socket3d?.targetId}return count};
    objects.sort((a,b)=>depth(a)-depth(b)||order.get(a.id)-order.get(b.id));
   }
-  if(state.playing&&survivalPlacement.active&&survivalPlacement.entity)objects.push(survivalPlacement.entity);
   if(!state.playing&&view3d.assetPlacementPreview)objects.push(view3d.assetPlacementPreview);
   // Draw opaque surfaces first, then alpha surfaces across ALL entities.
   // Camera-space depth (not radial distance) keeps side-on surfaces ordered.
@@ -843,7 +794,7 @@ export function createRenderer3d(vp){
     continue;
    }
    // A Text Mesh can be far larger than the bounds of the object that carries it.
-   if((cullActive||cullShadowFrame)&&o!==survivalPlacement.entity&&o!==view3d.assetPlacementPreview&&!textMeshActive(o)){
+   if((cullActive||cullShadowFrame)&&o!==view3d.assetPlacementPreview&&!textMeshActive(o)){
     let correction=null;try{correction=affineCorrection3d(o)}catch{}
     const sphere=cullSphere3d(b,correction);
     if(cullActive&&!socketParents.has(o.id)){
@@ -906,10 +857,6 @@ export function createRenderer3d(vp){
       }
      }
      if(rig&&(hasSkeletalPreview(o)||skeletalFrame(o)?.clip&&(!o.animatorGraph||o.animatorGraph.enabled===false))){let track=animationStates.get(o);if(!track){track={buffers:[]};animationStates.set(o,track)}posed=deformGlbParts(cached.geometry,sampleForSockets(o,cached.geometry,{},state.entities),{buffers:track.buffers})}
-     if(rig&&(o.vehicleArticulation||o.aircraftSystems?.enabled)){
-      const pose=o.aircraftSystems?.enabled?aircraftRigPose(rig,o):vehicleRigPose(rig,o);if(pose)socketPose=pose;
-      if(pose){let track=animationStates.get(o);if(!track){track={buffers:[]};animationStates.set(o,track)}posed=deformGlbParts(cached.geometry,pose,{buffers:track.buffers})}
-     }
      if(rig&&state.entities.some(child=>child.socket3d?.targetId===o.id)){
       socketPose??=sampleRigPose(rig,null,0);
       const normalization=cached.geometry,bounds=objectBounds3d(o),q=rotationQuaternion3d(o);
@@ -1119,16 +1066,6 @@ export function createRenderer3d(vp){
   fxRenderer.draw(cam,w,h,state.playing?state.entities:[],[mainRect.width,mainRect.height]);
   effectRenderer.draw(cam,state.entities,[mainRect.width,mainRect.height],{dt,project:project3d});
   if(!state.playing){gl.useProgram(program);bind(outline);for(const o of objects.filter(o=>state.selected.includes(o.id))){const b=objectBounds3d(o);model([b.x,b.y,b.z],[b.w*1.03,b.h*1.03,b.d*1.03],[.32,1,.8,1],(o.rotation||0)*Math.PI/180,o);profileDraw(outline.count,'lines');gl.drawArrays(gl.LINES,0,outline.count)}}
-  if(vp.isFps()&&gameIsRunning()&&healthOf(playableActor(state.entities))>0){
-   const actor=playableActor(state.entities),id=actor.weaponSystem?.model3dId;
-   if(id){ensureModel(id);const weapon=realGlbBuffers.get(id);if(weapon?.status==='ready'){
-    const recoil=(actor._attackCooldown||0)>.14?.04:0,lower=battlefieldMatch.active&&battlefieldMatch.reloading?.18:0;
-    const at=V.add(cam.eye,V.add(V.mul(cam.forward,.7-recoil),V.add(V.mul(cam.right,.22),V.mul(cam.up,-.22-lower))));
-    gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(program);gl.uniform1f(u.roughness,.65);gl.uniform1f(u.metallic,.4);
-    for(const part of weapon.parts){bind(part.mesh);model(at,[.85,.85,.85],part.color);gl.uniform1i(viewModelUniform,1);gl.uniformMatrix3fv(viewBasisUniform,false,[...cam.forward,...cam.up,...cam.right]);profileDraw(part.mesh.count,'triangles');gl.drawArrays(gl.TRIANGLES,0,part.mesh.count)}
-    gl.uniform1i(viewModelUniform,0);
-   }}
-  }
   // Additional Unity cameras (independent), drawn in Depth order over the live
   // camera. Lower-Depth cameras only show where the live camera does not draw.
   if(cameraStack.length>1){

@@ -20,9 +20,6 @@ test('source copies and ready Animator graphs are retained in the exported game'
 
 test('demo profiles retain exact clip bindings and durations from their bundled source models',async()=>{const {animationDemoProfiles}=await import('../js/assets/animation-demo-profiles.js');assert.deepEqual(animationDemoProfiles.melee,buildAnimationProfile(rigs[1][1].animations,'melee').graph);assert.deepEqual(animationDemoProfiles.interactions,buildAnimationProfile(rigs[0][1].animations,'interactions').graph);});
 
-test('demo contains two interactive animation actors whose Blueprint signals trigger real states',async()=>{
- const {createAnimationDemo}=await import('../js/core/animation-demo.js'),{updateSequences,resetSequences,emitSequenceSignal,sequenceRuntime}=await import('../js/core/logic-sequences.js'),{inspectBlueprintGame}=await import('../js/core/blueprint-validation.js');const demo=createAnimationDemo(),actors=demo.entities.filter(o=>o.hierarchyGroup==='Bibliothèque animée');assert.equal(actors.length,2);assert.deepEqual(inspectBlueprintGame(demo.entities).filter(i=>i.severity==='error'),[]);const player=demo.entities.find(o=>o.playable3d);for(const actor of actors){resetSequences();const binding=actor.sequences[0];emitSequenceSignal(binding.signal);updateSequences(.05,{playing:true,entities:demo.entities,player,mode:'3d',keys:new Set(),pressedKeys:new Set()});const expected=binding.instructions[0].key.replace(/Request$/,'');assert.equal(stepAnimator(actor,.05).stateId,expected);assert.deepEqual(sequenceRuntime.errors,[]);}resetSequences();
-});
 
 
 test('ready profiles keep death stable despite airborne motion, actions and queued triggers',()=>{
@@ -41,12 +38,5 @@ test('standard weapon attack drives the shooter profile and returns after its re
   const frame=stepAnimator(owner,.05);if(!owner.animatorGraph.states.some(s=>s.id==='shoot')){assert.equal(frame.stateId,'motion');assert.ok(buildAnimationProfile(rig.animations,'shooter').missing.includes('Tirer'));continue;}assert.equal(frame.stateId,'shoot',model);assert.ok(rig.animations.some(c=>c.name===frame.clip));
   for(let i=0;i<Math.ceil(frame.duration/.05)+5;i++)stepAnimator(owner,.05);assert.equal(owner._animatorFrame.stateId,'motion');
   setAnimatorTrigger(owner,'shootRequest');assert.equal(stepAnimator(owner,.05).stateId,'shoot');
- }
-});
-test('demo player and profile actors cannot leave death when an action is requested',async()=>{
- const {createAnimationDemo}=await import('../js/core/animation-demo.js');for(const owner of createAnimationDemo().entities.filter(e=>e.animatorGraph?.states.some(s=>s.id==='death'))){
-  if(owner.stats)owner.stats.health=0;owner.hp=0;owner.grounded3d=false;noteAnimatorAction(owner,'attack',1);
-  for(const p of owner.animatorGraph.parameters)if(p.type==='trigger')setAnimatorTrigger(owner,p.name);
-  for(let i=0;i<12;i++)assert.equal(stepAnimator(owner,.05).stateId,'death',owner.name);
  }
 });

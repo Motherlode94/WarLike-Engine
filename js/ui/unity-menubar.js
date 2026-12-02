@@ -252,8 +252,6 @@ function menuSpec(){
   'Fichier':[
    studio('Nouvelle scène','new',{key:'Ctrl+N'}),
    studio('Ouvrir une scène…','open'),
-   action('Ouvrir WARLIKE ONE (le jeu du site)',()=>{import('./warlike-one-demo.js').then(m=>m.openWarlikeOne()).catch(error=>notice('WARLIKE ONE indisponible : '+error.message))},editing,{title:'Ouvre le même jeu que warlike-one.pages.dev dans un seul projet, puis l’affiche avec le lecteur et l’habillage du site'}),
-   action('Ouvrir GOSTOMEL (mission tactique)',()=>{import('./gostomel-demo.js').then(m=>m.openGostomel()).catch(error=>notice('GOSTOMEL indisponible : '+error.message))},editing,{title:'Ouvre la mission GOSTOMEL (défense d’un aérodrome, tactique temps réel) dans son propre projet 3D ; le projet en cours est enregistré et n’est pas modifié'}),
    studio('Récupérer la scène précédente','recoverBackup'),
    sep,
    proxy('Enregistrer le projet','#hubSave',{key:'Ctrl+S'}),

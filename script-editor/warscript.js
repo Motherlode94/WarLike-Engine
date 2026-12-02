@@ -6,8 +6,8 @@ import {isCollectionType,arrayElement,listElement,dictionaryTypes,pairTypes,fore
 import {EVENT_SCRIPT_CALLS,callEventsScript,createEventBus,deliverScriptEvents,beginEventFrame} from '../js/core/script-api-events.js';
 const types=new Set(['float','int','bool','string','var','Vector3']);
 const blocked=new Set(['__proto__','constructor','prototype']);
-export const warScriptCalls=['Scene.Load','Scene.Restart','UI.SetText','UI.SetInteractable','Health.Damage','Health.Heal','Health.IsDead','Interaction.Find','Interaction.Distance','Audio.Play','Audio.Stop','Audio.SetVolume','Audio.SetSpatial','Tags.Has','Tags.Add','Tags.Remove','Tags.Count','Tags.SetActive','AI.Set','AI.Get','AI.Faction','AI.Target','AI.Follow','AI.Patrol','AI.Stop','Combat.Set','Combat.Get','Combat.AimAt','Combat.Melee','Combat.Fire','Combat.Cast','Combat.Reload','Log','Debug.Log','Move','transform.Translate','Rotate','transform.Rotate','SetVisible','SetLight','SetHealth','Get','Set','Signal','gameObject.SetActive','Animator.Play','Animator.SetFloat','Animator.SetInteger','Animator.SetBool','Animator.SetTrigger','Animator.ResetTrigger','Animator.CrossFade','Animator.SetSpeed','Animator.GetFloat','Animator.GetInteger','Animator.GetBool','Animator.IsName','Animator.GetNormalizedTime','Animator.IsInTransition','Animator.GetSpeed','RTS.Team','RTS.Stock','RTS.AddResource','RTS.Pay','RTS.Supply','RTS.SupplyCap','RTS.Train','RTS.CancelTraining','RTS.Queue','RTS.Progress','RTS.MoveTo','RTS.AttackMoveTo','RTS.Attack','RTS.Follow','RTS.Hold','RTS.Stop','RTS.HasTech','RTS.Research','RTS.ResearchProgress','RTS.Build','RTS.IsBuilding','RTS.BuildProgress','Particles.Play','Particles.Stop','Particles.Emit','FPS.Ammo','FPS.Reserve','FPS.Magazine','FPS.Weapon','FPS.Slot','FPS.Weapons','FPS.HasWeapon','FPS.Grenades','FPS.Wave','FPS.Waves','FPS.EnemiesLeft','FPS.Kills','FPS.WaveCountdown','FPS.AddAmmo','FPS.GiveWeapon','FPS.SwitchWeapon','FPS.Reload','FPS.AddGrenades','FPS.StartWaves','Input.GetKey','Input.GetKeyDown','Input.GetAction','Input.GetActionDown','Input.GetActionUp','Mathf.Sin','Mathf.Cos','Mathf.Abs','Mathf.Min','Mathf.Max','Mathf.Clamp','Vector3','Vector2',...SAVE_SCRIPT_CALLS,...PREFAB_SCRIPT_CALLS,...EVENT_SCRIPT_CALLS];
-const readable=new Set(['gameObject.id','Time.deltaTime','Time.fixedDeltaTime','Time.time','transform.position','transform.position.x','transform.position.y','transform.position.z','transform.rotation.x','transform.rotation.y','transform.rotation.z','enabled','isActiveAndEnabled','gameObject.name','gameObject.activeSelf','gameObject.active','health','light.intensity','light.enabled','vehicle.maxSpeed','vehicle.acceleration','vehicle.brakeForce','vehicle.turnRate','controller.walkSpeed','controller.sprintSpeed','controller.jumpSpeed','controller.jumpForce','controller.gravity','controller.isGrounded','camera.mode','camera.distance','camera.height','camera.zoom','camera.orthographicSize','camera.fieldOfView','camera.targetId','sprite.flipX','sprite.flipY','sprite.opacity','sprite.enabled','mesh.visible','world.timeScale','collision.otherId','collision.otherName','trigger.otherId','trigger.otherName','gd.rotation2d','gd.rotation3d.x','gd.rotation3d.y','gd.rotation3d.z','gd.rotationDegrees2d','gd.rotationDegrees3d.x','gd.rotationDegrees3d.y','gd.rotationDegrees3d.z','gd.visible']);
+export const warScriptCalls=['Scene.Load','Scene.Restart','UI.SetText','UI.SetInteractable','Interaction.Find','Interaction.Distance','Audio.Play','Audio.Stop','Audio.SetVolume','Audio.SetSpatial','Tags.Has','Tags.Add','Tags.Remove','Tags.Count','Tags.SetActive','Log','Debug.Log','Move','transform.Translate','Rotate','transform.Rotate','SetVisible','SetLight','Get','Set','Signal','gameObject.SetActive','Animator.Play','Animator.SetFloat','Animator.SetInteger','Animator.SetBool','Animator.SetTrigger','Animator.ResetTrigger','Animator.CrossFade','Animator.SetSpeed','Animator.GetFloat','Animator.GetInteger','Animator.GetBool','Animator.IsName','Animator.GetNormalizedTime','Animator.IsInTransition','Animator.GetSpeed','Particles.Play','Particles.Stop','Particles.Emit','Input.GetKey','Input.GetKeyDown','Input.GetAction','Input.GetActionDown','Input.GetActionUp','Mathf.Sin','Mathf.Cos','Mathf.Abs','Mathf.Min','Mathf.Max','Mathf.Clamp','Vector3','Vector2',...SAVE_SCRIPT_CALLS,...PREFAB_SCRIPT_CALLS,...EVENT_SCRIPT_CALLS];
+const readable=new Set(['gameObject.id','Time.deltaTime','Time.fixedDeltaTime','Time.time','transform.position','transform.position.x','transform.position.y','transform.position.z','transform.rotation.x','transform.rotation.y','transform.rotation.z','enabled','isActiveAndEnabled','gameObject.name','gameObject.activeSelf','gameObject.active','light.intensity','light.enabled','camera.mode','camera.distance','camera.height','camera.zoom','camera.orthographicSize','camera.fieldOfView','camera.targetId','sprite.flipX','sprite.flipY','sprite.opacity','sprite.enabled','mesh.visible','collision.otherId','collision.otherName','trigger.otherId','trigger.otherName','gd.rotation2d','gd.rotation3d.x','gd.rotation3d.y','gd.rotation3d.z','gd.rotationDegrees2d','gd.rotationDegrees3d.x','gd.rotationDegrees3d.y','gd.rotationDegrees3d.z','gd.visible']);
 const writable=new Set([...readable].filter(p=>!p.startsWith('Time.')&&!p.startsWith('collision.')&&!p.startsWith('trigger.')&&p!=='gameObject.name'&&p!=='gameObject.id'&&p!=='isActiveAndEnabled'&&p!=='controller.isGrounded'));
 // WS.24: Events.On/Once/Off("nom", "Méthode") — a literal method name must exist here and take 0 or 1 parameter.
 const eventSubscribeCalls=new Set(['Events.On','Events.Once','Events.Off']);
@@ -514,13 +514,11 @@ export function runWarScriptPreview(source,{frames=60,fps=60,maxLogs=120}={}){
   'isActiveAndEnabled':state.active,
   'gameObject.activeSelf':state.active,
   'gameObject.active':state.active,
-  'gameObject.name':'PreviewObject','gameObject.id':1,
-  'health':state.health
+  'gameObject.name':'PreviewObject','gameObject.id':1
  })[name];
  const api={
   read(name){const value=positionFor(name);if(value===undefined)throw Error('Propriété indisponible en aperçu : '+name);return structuredClone(value);},
   write(name,value){
-   if(name==='health'){state.health=number(value);return;}
    if(name==='gameObject.activeSelf'||name==='gameObject.active'){state.active=Boolean(value);return;}
    if(name==='transform.position'){if(!isVector(value))throw Error('Vector3 attendu.');state.position={...value};return;}
    for(const [prefix,target] of [['transform.position.',state.position],['transform.rotation.',state.rotation]]){
@@ -541,21 +539,17 @@ export function runWarScriptPreview(source,{frames=60,fps=60,maxLogs=120}={}){
     if(v){for(const axis of ['x','y','z'])state.rotation[axis]+=v[axis];emit(name,args);return null;}
    }
    if(name==='SetVisible'){state.visible=Boolean(args[0]);emit(name,args);return null;}
-   if(name==='SetHealth'){state.health=number(args[0]);emit(name,args);return null;}
    if(name==='gameObject.SetActive'){state.active=Boolean(args[0]);emit(name,args);return null;}
-   if(name==='Combat.Get')return 0;
-   if(name==='AI.Get'){if(['state','behavior'].includes(args[0]))return 'idle';if(['relation','faction'].includes(args[0]))return 'neutral';if(['enabled','pathfinding','requireLineOfSight','visible','detected'].includes(args[0]))return false;return 0;}
    if(name==='Get'||['Input.GetKey','Input.GetKeyDown','Input.GetAction','Input.GetActionDown','Input.GetActionUp'].includes(name))return name==='Get'?0:false;
-   if(name==='Signal'||name==='Set'||name.startsWith('Animator.')||name.startsWith('Combat.')||name.startsWith('AI.')||name==='SetLight'){emit('simulated:'+name,args);return null;}
-   // Extensions (RTS, FPS, Particle System): no game runs in the editor preview, so calls are recorded and reads give a neutral value.
+   if(name==='Signal'||name==='Set'||name.startsWith('Animator.')||name==='SetLight'){emit('simulated:'+name,args);return null;}
+   // Particle System: no game runs in the editor preview, so calls are recorded.
    // Tags (groups): the preview has no scene, so reads give a neutral value.
    if(name.startsWith('Tags.')){emit('simulated:'+name,args);return name==='Tags.Has'?false:name==='Tags.Count'?0:null;}
-   if(name.startsWith('RTS.')||name.startsWith('FPS.')||name.startsWith('Particles.')){emit('simulated:'+name,args);return ['FPS.Weapon','RTS.Team'].includes(name)?'':['FPS.HasWeapon','RTS.Pay'].includes(name)?false:0;}
+   if(name.startsWith('Particles.')){emit('simulated:'+name,args);return null;}
    if(['Scene.Load','Scene.Restart'].includes(name)){emit('simulated:'+name,args);return null;}
    if(['UI.SetText','UI.SetInteractable'].includes(name)){emit('simulated:'+name,args);return null;}
    if(['Audio.Play','Audio.Stop','Audio.SetVolume','Audio.SetSpatial'].includes(name)){emit('simulated:'+name,args);return null;}
    if(name==='Interaction.Find'||name==='Interaction.Distance'){emit('simulated:'+name,args);return name==='Interaction.Find'?0:-1;}
-   if(['Health.Damage','Health.Heal','Health.IsDead'].includes(name)){emit('simulated:'+name,args);return name==='Health.IsDead'?false:null;}
    // WS.22: persistent variables and JSON really run in the preview (in memory); game slots are simulated.
    if(['Save.Game','Save.Load','Save.Exists','Save.DeleteSlot','Save.AutoSave','Save.SlotCount','Save.SlotName','Save.SlotDate','Save.SlotAge'].includes(name)){emit('simulated:'+name,args);return ({'Save.Exists':false,'Save.SlotCount':0,'Save.SlotName':'','Save.SlotDate':'','Save.SlotAge':-1})[name]??null;}
    // WS.23: objects are simulated; Instantiate gives new ids from 1000, Find finds nothing.

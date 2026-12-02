@@ -43,7 +43,7 @@
         "once": true,
         "instructions": [
           {
-            "type": "giveItem",
+            "type": "addVariable",
             "targetRole": "player",
             "key": "ration",
             "value": 1

@@ -1,12 +1,9 @@
-import {aiReadableKeys,readAi,authoredAiDefaults} from './ai-authoring.js';
 import {scriptWorkerMain} from './web-script-worker.js';
 import {authorizeScripts} from './script-trust.js';
 import {createScriptApi,scriptActionStates} from './war-script-runtime.js';
-import {fpsPublishWeapon} from './fps-extension.js';
-import {findPlayerActor} from './gameplay-components.js';
 import {tagsOf,cleanTag,MAX_TAGS_PER_OBJECT} from './object-tags.js';
 
-const scalars=['x','y','elevation3d','rotation','rotationX3d','rotationY3d','rotationZ3d','hp','lightIntensity','enabled','visible','lightEnabled'];
+const scalars=['x','y','elevation3d','rotation','rotationX3d','rotationY3d','rotationZ3d','lightIntensity','enabled','visible','lightEnabled'];
 const forbidden=new Set(['__proto__','constructor','prototype']);
 export function boundedScriptData(value,limit=65536){
  let count=0;const seen=new Set();
@@ -14,16 +11,14 @@ export function boundedScriptData(value,limit=65536){
  visit(value,0);if(JSON.stringify(value).length>limit)throw Error('Données JS/TS trop volumineuses.');return value;
 }
 // Deliberately excludes asset blobs, project settings, credentials and source records.
-function entitySnapshot(e){const value={id:e.id,name:String(e.name||'').slice(0,200),type:String(e.type||'').slice(0,80)};for(const k of scalars)if(e[k]!==undefined)value[k]=e[k];for(const k of ['w','h','stats','controller2d','rigidbody3d','combat','combatState','combatScriptProfiles','combatScriptMode','combatScriptAimId','rtsProduction','rtsBuilder','rtsBuildable','rtsConstruction','rtsTech','fpsWaveSpawner'])if(e[k]!==undefined)try{value[k]=structuredClone(boundedScriptData(e[k],8192))}catch{}
- // Team of the object (RTS.Team, RTS.Stock… read it in the worker): short text or number only.
- for(const k of ['team','aiFaction'])if(typeof e[k]==='number'&&Number.isFinite(e[k]))value[k]=e[k];else if(typeof e[k]==='string')value[k]=e[k].slice(0,80);if(e.ai)value.ai=Object.fromEntries(aiReadableKeys.map(key=>[key,readAi(e,key)]));
+function entitySnapshot(e){const value={id:e.id,name:String(e.name||'').slice(0,200),type:String(e.type||'').slice(0,80)};for(const k of scalars)if(e[k]!==undefined)value[k]=e[k];for(const k of ['w','h','rigidbody3d'])if(e[k]!==undefined)try{value[k]=structuredClone(boundedScriptData(e[k],8192))}catch{}
  // Tags (Tags.Has, Tags.Count… read them in the worker): short cleaned names only, and whether the object is out of play.
  const tags=[...new Set(tagsOf(e).map(cleanTag).filter(Boolean))].slice(0,MAX_TAGS_PER_OBJECT);if(tags.length)value.tags=tags;if(e._sequenceDestroyed)value.destroyed=true;return value}
 export function validateScriptReply(reply,entries){
  if(!reply||!Array.isArray(reply.commands)||reply.commands.length>1024||!Array.isArray(reply.states)||reply.states.length>entries.length)throw Error('Réponse du sandbox invalide.');
  boundedScriptData(reply,256*1024);const seen=new Set();
  for(const s of reply.states){if(!Number.isInteger(s.index)||!entries[s.index]||seen.has(s.index)||typeof s.error!=='string'||typeof s.started!=='boolean'||typeof s.awakened!=='boolean'||s.active!==undefined&&typeof s.active!=='boolean')throw Error('État du sandbox invalide.');seen.add(s.index);boundedScriptData(s.fields,16384)}
- const calls=new Set(['AI.Set','AI.Faction','AI.Target','AI.Follow','AI.Patrol','AI.Stop','Combat.Set','Combat.AimAt','Combat.Melee','Combat.Fire','Combat.Cast','Combat.Reload','Move','Rotate','Log','Get','Set','Signal','gameObject.SetActive','Animator.Play','Animator.SetFloat','Animator.SetInteger','Animator.SetBool','Animator.SetTrigger','Animator.ResetTrigger','Animator.CrossFade','Animator.SetSpeed','RTS.AddResource','RTS.Pay','RTS.Train','RTS.CancelTraining','RTS.MoveTo','RTS.AttackMoveTo','RTS.Attack','RTS.Follow','RTS.Hold','RTS.Stop','RTS.Research','RTS.Build','Particles.Play','Particles.Stop','Particles.Emit','FPS.AddAmmo','FPS.GiveWeapon','FPS.SwitchWeapon','FPS.Reload','FPS.AddGrenades','FPS.StartWaves','Tags.Add','Tags.Remove','Tags.SetActive']);
+ const calls=new Set(['Move','Rotate','Log','Get','Set','Signal','gameObject.SetActive','Animator.Play','Animator.SetFloat','Animator.SetInteger','Animator.SetBool','Animator.SetTrigger','Animator.ResetTrigger','Animator.CrossFade','Animator.SetSpeed','Particles.Play','Particles.Stop','Particles.Emit','Tags.Add','Tags.Remove','Tags.SetActive']);
  for(const c of reply.commands){if(!Number.isInteger(c.index)||!entries[c.index]||!Array.isArray(c.args)||c.args.length>3)throw Error('Commande JS/TS invalide.');if(c.op==='entity'){if(!scalars.includes(c.name)||c.args.length!==1)throw Error('Propriété JS/TS interdite : '+c.name);const value=c.args[0];if(['enabled','visible','lightEnabled'].includes(c.name)?typeof value!=='boolean':typeof value!=='number'||!Number.isFinite(value)||Math.abs(value)>1e8)throw Error('Valeur JS/TS invalide.');}else if(c.op==='write'){if(!['enabled','transform.position'].includes(c.name)||c.args.length!==1)throw Error('Écriture JS/TS interdite.');}else if(c.op!=='call'||!calls.has(c.name))throw Error('Capacité JS/TS interdite.');}
  return reply;
 }
@@ -95,10 +90,7 @@ export class IsolatedWebScripts{
   try{await ready;if(generation!==this.generation)return;const payload=this.snapshot();payload.scripts=entries.map((e,index)=>({index,entityIndex:e.entityIndex,source:e.source,enabled:e.component.enabled!==false,values:e.component.values||{},fields:e.component.runtime?.fields||{},started:e.component.runtime?.started===true,awakened:e.component.runtime?.awakened===true,active:wasActive(e.component)===true}));payload.elapsed=this.elapsed;const result=await this.request('prepare',payload,5000);if(generation===this.generation){this.apply(result);this.active=true}}catch(error){this.stop();throw error}
  }
  snapshot(dt=0){
-  // FPS extension: the worker reads the player's weapon from the variables of this snapshot,
-  // so they are refreshed here (first frame included). Nothing is written without a weapon.
-  if(this.ctx.mode==='3d'&&this.ctx.globals)fpsPublishWeapon(this.ctx.globals,this.ctx.player||findPlayerActor(this.ctx.entities||[],{mode:'3d'}));
-  return {aiReadableKeys,aiDefaults:authoredAiDefaults(),actionStates:boundedScriptData(Object.fromEntries(this.entries.map(e=>[e.entity.id,scriptActionStates(e.entity,this.ctx)]))),mode:this.ctx.mode,dt,entities:this.ctx.entities.map(entitySnapshot),globals:structuredClone(boundedScriptData(this.ctx.globals||{},16384)),keys:[...(this.ctx.keys||[])],pressedKeys:[...(this.ctx.pressedKeys||[])],enabled:this.entries.map(e=>{const entity=this.ctx.entities.indexOf(e.entity);return entity>=0&&e.entity.webScripts?.includes(e.component)?{enabled:e.component.enabled!==false,entity}:null})}}
+  return {actionStates:boundedScriptData(Object.fromEntries(this.entries.map(e=>[e.entity.id,scriptActionStates(e.entity,this.ctx)]))),mode:this.ctx.mode,dt,entities:this.ctx.entities.map(entitySnapshot),globals:structuredClone(boundedScriptData(this.ctx.globals||{},16384)),keys:[...(this.ctx.keys||[])],pressedKeys:[...(this.ctx.pressedKeys||[])],enabled:this.entries.map(e=>{const entity=this.ctx.entities.indexOf(e.entity);return entity>=0&&e.entity.webScripts?.includes(e.component)?{enabled:e.component.enabled!==false,entity}:null})}}
  // When the page itself was busy past the deadline (models loading at Play, a slow CI machine),
  // the timer fires late and the worker's answer may already be waiting behind it: the deadline is
  // then extended (3 times at most) instead of stopping a script that answered in time.

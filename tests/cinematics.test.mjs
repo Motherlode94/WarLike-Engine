@@ -6,7 +6,6 @@ import {updateStandardComponents,resetStandardComponents,directorState,skipDirec
 import {activeSceneCamera,defaultSceneCamera} from '../js/core/scene-camera-3d.js';
 import {componentChoices} from '../js/core/component-definitions.js';
 import {sequenceInstructions} from '../js/core/logic-sequences.js';
-import {createWarlikeOneTrailerScene,WARLIKE_ONE_IDS as I,WARLIKE_ONE_ARRIVAL} from '../js/core/warlike-one-trailer.js';
 
 const frames=(entities,seconds,{player=null,signals=[],emitted=[]}={})=>{for(let t=0;t<seconds;t+=1/30)updateStandardComponents(1/30,{playing:true,mode:'3d',entities,player,signals},{emitSignal:s=>emitted.push(s)});return emitted};
 
@@ -69,40 +68,14 @@ test('Timeline Trigger plays its Director when the player vehicle arrives, once'
  const count=emitted.filter(s=>s==='zone').length;car.x=0;run(emitted);car.x=610;run(emitted);assert.equal(emitted.filter(s=>s==='zone').length,count,'once');
 });
 
-test('cinematic components are registered and Blueprint vehicle commands exist',()=>{
+test('cinematic components are registered and the Skip Director command exists',()=>{
  const ids=componentChoices('3d').map(d=>d.id);
  assert.ok(ids.includes('splineAnimate')&&ids.includes('timelineTrigger'));
- for(const type of ['enterVehicle','exitVehicle','skipDirector'])assert.ok(sequenceInstructions.includes(type),type);
+ for(const type of ['skipDirector'])assert.ok(sequenceInstructions.includes(type),type);
  assert.match(readFileSync(new URL('../js/core/gameplay-input.js',import.meta.url),'utf8'),/cinematic\.lockInput/);
 });
 
-test('WARLIKE ONE trailer scene: chase, drive, arrival trigger, disembark, open map',()=>{
- const scene=createWarlikeOneTrailerScene(),byId=new Map(scene.entities.map(e=>[e.id,e]));
- assert.equal(byId.size,scene.entities.length,'unique IDs');
- assert.ok(scene.nextId>Math.max(...scene.entities.map(e=>e.id)));
- const chase=byId.get(I.directorChase).playableDirector,arrival=byId.get(I.directorArrival).playableDirector;
- assert.deepEqual(inspectPlayableDirector(chase),[]);assert.deepEqual(inspectPlayableDirector(arrival),[]);
- assert.ok(chase.playOnAwake&&chase.letterbox&&chase.lockInput&&!arrival.playOnAwake);
- for(const clip of [...chase.cameras.split(';'),...arrival.cameras.split(';')]){const id=Number(clip.split(':')[1]);assert.ok(byId.get(id)?.sceneCamera3d,'camera '+id)}
- const signals=byId.get(I.directorChase).sequences.flatMap(s=>s.instructions.map(i=>i.type));
- assert.ok(signals.includes('enterVehicle'));
- assert.ok(byId.get(I.directorArrival).sequences.flatMap(s=>s.instructions.map(i=>i.type)).includes('exitVehicle'));
- const trigger=byId.get(I.arrivalTrigger);assert.equal(trigger.timelineTrigger.directorId,I.directorArrival);
- assert.deepEqual(entityPivot3d(trigger).filter((_,i)=>i!==1).map(Math.round),[...WARLIKE_ONE_ARRIVAL]);
- assert.ok(byId.get(I.heroCar).vehicleController?.enabled);
- assert.equal(scene.entities.filter(e=>e.ai?.relation==='hostile').length>=5,true,'enemies');
- assert.ok(scene.entities.some(e=>e.assetId==='aircraft-gunship')&&scene.entities.some(e=>e.assetId==='aircraft-fighter')&&scene.entities.some(e=>e.assetId==='aircraft-helicopter'),'aircraft');
- assert.ok(scene.entities.filter(e=>/Barrage|Caisses|Fûts|Camion|Rocher/.test(e.name)).length>=15,'obstacles');
- assert.ok(byId.get(2).solid3d&&byId.get(2).w>=400*64,'solid open map');
-});
 
-test('the demo opens only on request, as a new project',()=>{
- const menu=readFileSync(new URL('../js/ui/unity-menubar.js',import.meta.url),'utf8'),demo=readFileSync(new URL('../js/ui/warlike-one-demo.js',import.meta.url),'utf8');
- // The File menu now opens the game itself; the trailer builder stays for existing trailer projects.
- assert.match(menu,/Ouvrir WARLIKE ONE \(le jeu du site\)/);assert.doesNotMatch(menu,/openWarlikeOneTrailer/);
- assert.match(demo,/createProject\(WARLIKE_ONE_PROJECT,'3d'\)/);
- assert.doesNotMatch(readFileSync(new URL('../js/core/project-hub.js',import.meta.url),'utf8'),/warlike-one/i,'new projects stay empty');
-});
 
 test('Vehicle Pursuit chases the player, brakes at the follow distance, avoids obstacles and signals contact',async()=>{
  const {defaultVehiclePursuit,pursuitState}=await import('../js/core/cinematics.js');
@@ -130,15 +103,7 @@ test('Vehicle Pursuit chases the player, brakes at the follow distance, avoids o
  assert.equal(pursuitState(pursuer).speed,0);
 });
 
-test('WARLIKE ONE trailer: an interceptor pursues the player during the drive',()=>{
- const {entities}=createWarlikeOneTrailerScene();
- const c=entities.find(o=>o.id===I.pursuerC);
- assert.equal(c.vehiclePursuit.startSignal,'chase:end');
- assert.equal(c.vehiclePursuit.stopSignal,'arrival:start');
- assert.ok(componentChoices('3d').some(d=>d.id==='vehiclePursuit'));
-});
-
-test('Procedural audio loops are deterministic, normalized and seamless; the trailer has sound sources',async()=>{
+test('Procedural audio loops are deterministic, normalized and seamless',async()=>{
  const {synthLoop,PROCEDURAL_LOOPS,isProceduralLoop}=await import('../js/core/procedural-loops.js');
  const {soundChoices}=await import('../js/core/audio-sources.js');
  for(const [id] of PROCEDURAL_LOOPS){
@@ -152,9 +117,4 @@ test('Procedural audio loops are deterministic, normalized and seamless; the tra
  const siren=synthLoop('loop-siren',22050,2);let step=0;for(let i=1;i<siren.length;i++)step=Math.max(step,Math.abs(siren[i]-siren[i-1]));
  assert.ok(Math.abs(siren[0]-siren.at(-1))<=step*1.01);
  assert.equal(synthLoop('nope'),null);assert.equal(isProceduralLoop('vehicle'),false);
- const {entities}=createWarlikeOneTrailerScene();
- const sounds=entities.filter(o=>o.audioEnabled&&isProceduralLoop(o.audioClip));
- assert.ok(sounds.length>=9);
- for(const o of sounds.filter(o=>o.positionConstraint))assert.ok(entities.some(e=>e.id===o.positionConstraint.sourceId),'rides on an existing vehicle');
- assert.ok(sounds.some(o=>o.positionConstraint?.sourceId===I.pursuerC&&o.audioClip==='loop-siren'));
 });

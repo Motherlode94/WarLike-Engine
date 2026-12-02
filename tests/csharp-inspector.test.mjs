@@ -1,16 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {parseCsharpValue,parseSquadMembers,persistCsharpProperty} from '../js/core/csharp-inspector.js';
-import {createCsharpSquadDemo} from '../js/core/csharp-tactical-scene.js';
 import {get3dAsset} from '../js/assets/catalog-3d.js';
 
-test('tactical example uses bundled real GLB characters and a vehicle with distinct IDs',()=>{
- const actors=createCsharpSquadDemo(50);
- assert.equal(actors.length,6);assert.equal(new Set(actors.map(a=>a.id)).size,6);
- assert.deepEqual(actors[0].csharpComponents[0].memberIds,[51,52,53,54]);
- assert.equal(actors[5].csharpComponents[0].kind,'VehicleController');
- for(const actor of actors){const model=get3dAsset(actor.model3dId);assert.equal(actor.meshShape,'glb');assert.ok(model?.url.startsWith('./assets/free/kenney/'));}
-});
 
 test('C# typed edits preserve booleans, integers and vectors and reject invalid numbers',()=>{
  assert.equal(parseCsharpValue('bool',false),false);

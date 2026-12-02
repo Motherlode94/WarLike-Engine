@@ -8,17 +8,12 @@
 /** @typedef {{scripts?:Array<{id:string,language?:string,source?:string}>,[key:string]:any}} ScriptProject */
 /** @typedef {{entity:SceneObject,component:WarScriptComponent,clock:{delta:number,elapsed:number},context:ScriptContext,failed:boolean,gd?:boolean,instance?:any,lifecycle?:any,attached:()=>boolean,[key:string]:any}} ScriptEntry */
 /** @typedef {{enter:number[],ready:number[],exit:number[]}} GdOrder */
-import {damage,setHealth,ensureStats} from './gameplay-components.js';
 import {selectObjectInteraction} from './object-interaction-targeting.js';
 import {activeSelf,setActiveSelf} from './active-hierarchy.js';
 import {callTagsScript} from './object-tags.js';
-import {callAi} from './ai-authoring.js';
-import {callCombatScript} from './combat-runtime.js';
 import {inputActionDefaults,inputActionPressed} from './input-actions.js';
 import {setAnimatorParameter,setAnimatorTrigger,resetAnimatorTrigger,playAnimatorState,crossFadeAnimator,getAnimatorParameter,animatorIsName,animatorStateInfo,setAnimatorSpeed} from './animator-graph.js';
 import {compileGDScript,compileWarScript,createWarScriptInstance,warScriptBuiltin,warScriptValue} from '../../script-editor/warscript.js';
-import {callRtsScript} from './rts-script-api.js';
-import {callFpsScript} from './fps-script-api.js';
 import {playParticleSystem,stopParticleSystem,emitParticles} from './particle-system.js';
 import {ScriptLifecycle} from './script-lifecycle.js';
 import {moveBody2d} from './physics-2d.js';
@@ -103,12 +98,6 @@ const bounded=(value,min,max)=>Math.min(max,Math.max(min,numeric(value)));
  */
 export function createScriptApi(entity,ctx,clock,component){
  const three=ctx.mode==='3d',position=()=>({x:entity.x/64,y:three?Number(entity.elevation3d||0):entity.y/64,z:three?entity.y/64:0});
- /** @type {Record<string,Array<any>>} */
- const config={
-  'vehicle.maxSpeed':['maxSpeed',0,10000],'vehicle.acceleration':['acceleration',0,10000],'vehicle.brakeForce':['brakeForce',0,10000],'vehicle.turnRate':['turnRate',0,2000],
-  'controller.walkSpeed':[three?'controller3d':'controller2d','walkSpeed',0,three?100:10000],'controller.sprintSpeed':[three?'controller3d':'controller2d','sprintSpeed',0,three?100:10000],'controller.jumpForce':['controller3d','jumpForce',0,100],'controller.gravity':['controller3d','gravity',0,200],'controller.jumpSpeed':['controller2d','jumpSpeed',0,10000],
-  'world.timeScale':['survivalWorld','timeScale',0,3600]
- };
  const gdRotation=(/** @type {string} */name)=>{const m=/^gd\.rotation(Degrees)?(2d|3d)(?:\.([xyz]))?$/.exec(name);if(!m)return null;const [,degrees,dimension,axis]=m;if((dimension==='3d')!==three)throw Error('Rotation GDScript incompatible avec la dimension de la scène.');return {property:'transform.rotation.'+(axis||'z'),factor:degrees?1:Math.PI/180};};
  const cameraConfig=()=>three?(entity.sceneCamera3d||entity.cameraRig):entity.camera2d;
  /** @type {Record<string,[number,number,number]>} */
@@ -128,9 +117,7 @@ export function createScriptApi(entity,ctx,clock,component){
   if(name==='enabled')return component?.enabled!==false;if(name==='isActiveAndEnabled')return component?.enabled!==false&&entity.enabled!==false;
   if(name==='gameObject.activeSelf')return activeSelf(entity);if(name==='gameObject.activeInHierarchy')return entity.enabled!==false;
   if(name==='gameObject.name')return String(entity.name||'');if(name==='gameObject.id')return entity.id;if(name==='gameObject.active')return activeSelf(entity);
-  if(name==='health')return Number(entity.stats?.health??entity.hp??100);
   if(name==='light.intensity')return Number(entity.lightIntensity??1);if(name==='light.enabled')return entity.lightEnabled!==false;
-  if(name==='controller.isGrounded')return (three?entity.grounded3d:entity.grounded2d)===true;
   if(name==='sprite.flipX'||name==='sprite.flipY')return entity[name.slice(7)]===true;
   if(name==='sprite.opacity')return Number(entity.spriteRenderer2d?.opacity??1);
   if(name==='sprite.enabled')return entity.spriteRenderer2d?.enabled!==false;
@@ -138,7 +125,6 @@ export function createScriptApi(entity,ctx,clock,component){
   if(name.startsWith('camera.')&&Object.hasOwn(cameraFields,name.slice(7))){const field=name.slice(7);return Number(cameraConfig()?.[field]??cameraFields[field][2]);}
   if(name==='camera.mode')return String(cameraConfig()?.mode||(three?'thirdPerson':'follow'));
   if(name==='camera.distance'||name==='camera.height')return Number(cameraConfig()?.[name.slice(7)]??(name==='camera.distance'?4:.75));
-  const cfg=config[name];if(cfg)return Number((cfg.length===3?entity[cfg[0]]:entity[cfg[0]]?.[cfg[1]])??0);
   throw Error('Propriété inconnue : '+name);
  };
  /**
@@ -153,7 +139,6 @@ export function createScriptApi(entity,ctx,clock,component){
   if(name.startsWith('transform.rotation.')){entity[{x:'rotationX3d',y:three?'rotation':'rotationY3d',z:three?'rotationZ3d':'rotation'}[/** @type {'x'|'y'|'z'} */(name.at(-1))]]=numeric(value);return}
   if(name==='enabled'){warScriptValue('bool',value);if(!component)throw Error('Composant de script absent.');component.enabled=value;return}
   if(name==='gameObject.active'||name==='gameObject.activeSelf'){warScriptValue('bool',value);setActiveSelf(entity,value);return}
-  if(name==='health'){const hp=bounded(value,0,Number(entity.stats?.maxHealth??100));entity.hp=hp;if(entity.stats)entity.stats.health=hp;return}
   if(name==='light.intensity'){entity.lightIntensity=bounded(value,0,50);return}
   if(name==='light.enabled'){warScriptValue('bool',value);entity.lightEnabled=value;return}
   if(name.startsWith('sprite.')){
@@ -180,9 +165,6 @@ export function createScriptApi(entity,ctx,clock,component){
     return;
    }
   }
-  if(name==='controller.isGrounded')throw Error('État du sol en lecture seule.');
-  if(three&&name==='controller.jumpSpeed'||!three&&['controller.jumpForce','controller.gravity'].includes(name))throw Error('Propriété incompatible avec la dimension.');
-  const cfg=config[name];if(cfg){if(cfg.length===3)entity[cfg[0]]=bounded(value,cfg[1],cfg[2]);else{if(!entity[cfg[0]])throw Error('Composant absent : '+cfg[0]);entity[cfg[0]][cfg[1]]=bounded(value,cfg[2],cfg[3])}return}
   throw Error('Propriété non modifiable : '+name);
  };
  /**
@@ -208,13 +190,6 @@ export function createScriptApi(entity,ctx,clock,component){
    else{warScriptValue('bool',args[1]);ui.interactable=args[1];}
    return null;
   }
-  if(name.startsWith('Health.')){
-   if(name==='Health.IsDead'){if(args.length)throw Error('Aucun argument attendu.');return read('health')<=0;}
-   if(args.length!==1)throw Error('Montant requis.');
-   const amount=bounded(args[0],0,1000000);
-   if(name==='Health.Damage')return damage(entity,amount);
-   if(name==='Health.Heal'){ensureStats(entity);return setHealth(entity,read('health')+amount);}
-  }
   if(name==='Interaction.Find'||name==='Interaction.Distance'){
    if(args.length!==1)throw Error('Portée en mètres requise.');
    const hit=selectObjectInteraction(entity,ctx.entities,{mode:ctx.mode,maxDistance:bounded(args[0],.01,100)});
@@ -227,8 +202,6 @@ export function createScriptApi(entity,ctx,clock,component){
    if(name==='Audio.SetVolume'){entity.audioGain=bounded(args[0],0,1);return null;}
    if(name==='Audio.SetSpatial'){warScriptValue('bool',args[0]);entity.audioSpatial=args[0];return null;}
   }
-  if(name.startsWith('AI.'))return callAi(entity,{...ctx,playing:ctx.canCombat?ctx.canCombat():ctx.playing!==false},name.slice(3),args);
-  if(name.startsWith('Combat.'))return callCombatScript(entity,{...ctx,playing:ctx.canCombat?ctx.canCombat():ctx.playing!==false},name.slice(7),args);
   if(name.startsWith('Animator.')){const method=name.slice(9);if(!entity.animatorGraph)throw Error('Composant Animator absent.');if(method==='Play'){if(args.length<1||args.length>2||typeof args[0]!=='string'||args.length===2&&!Number.isFinite(args[1]))throw Error('Animator.Play attend un état et une durée facultative.');if(!playAnimatorState(entity,args[0],args[1]))throw Error('État Animator absent : '+args[0]);return null;}if(method==='CrossFade'){if(args.length<1||args.length>3||typeof args[0]!=='string'||args.slice(1).some(v=>!Number.isFinite(v)))throw Error('Animator.CrossFade attend un état, une durée et un décalage facultatifs.');if(!crossFadeAnimator(entity,args[0],args[1]??.25,args[2]??0))throw Error('État Animator absent : '+args[0]);return null;}
    if(['GetFloat','GetInteger','GetBool'].includes(method)){if(args.length!==1)throw Error(method+' attend un nom de paramètre.');const value=getAnimatorParameter(entity,key(args[0]));return method==='GetBool'?value===true:method==='GetInteger'?Math.trunc(Number(value)||0):Number(value)||0;}
    if(method==='IsName'){if(args.length!==1||typeof args[0]!=='string')throw Error('Animator.IsName attend un nom d’état.');return animatorIsName(entity,args[0]);}
@@ -237,10 +210,8 @@ export function createScriptApi(entity,ctx,clock,component){
    if(method==='GetSpeed')return Number(entity.animatorGraph.speed??1);
    if(method==='SetSpeed'){if(args.length!==1||!setAnimatorSpeed(entity,args[0]))throw Error('Animator.SetSpeed attend une vitesse de 0 à 10.');return null;}
    if(['SetTrigger','ResetTrigger'].includes(method)){if(args.length!==1)throw Error(method+' attend un nom de paramètre.');const accepted=(method==='SetTrigger'?setAnimatorTrigger:resetAnimatorTrigger)(entity,key(args[0]));if(!accepted)throw Error('Trigger Animator invalide.');return null;}const valid=method==='SetBool'?typeof args[1]==='boolean':method==='SetInteger'?Number.isInteger(args[1]):method==='SetFloat'&&typeof args[1]==='number'&&Number.isFinite(args[1]);if(args.length!==2||!valid||!setAnimatorParameter(entity,key(args[0]),args[1]))throw Error('Paramètre Animator ou type incompatible.');return null;}
-  // RTS extension and Particle System, same calls from WarScript, JavaScript and TypeScript.
+  // Particle System, same calls from WarScript, JavaScript and TypeScript.
   if(name.startsWith('Tags.'))return callTagsScript(entity,ctx,name.slice(5),args,{setActive:setActiveSelf});
-  if(name.startsWith('RTS.'))return callRtsScript(entity,ctx,name.slice(4),args);
-  if(name.startsWith('FPS.'))return callFpsScript(entity,ctx,name.slice(4),args);
   if(name.startsWith('Particles.')){const method=name.slice(10);if(!entity.particleSystem)throw Error('Composant Particle System absent.');if(method==='Play'){if(args.length)throw Error('Particles.Play n’attend aucun argument.');playParticleSystem(entity);return null}if(method==='Stop'){if(args.length)throw Error('Particles.Stop n’attend aucun argument.');stopParticleSystem(entity);return null}if(method==='Emit'){if(args.length!==1||!Number.isFinite(args[0])||args[0]<1||args[0]>1600)throw Error('Particles.Emit attend un nombre de 1 à 1600.');emitParticles(entity,args[0]);return null}throw Error('Méthode Particles inconnue : '+method)}
   if(name==='gameObject.SetActive'){if(args.length!==1)throw Error('SetActive attend un booléen.');write('gameObject.active',args[0]);return null}
   if(name==='Log'||name==='Debug.Log'){if(args.length!==1)throw Error('Log attend une valeur.');ctx.log?.(String(args[0]),'info',entity);return null}
@@ -255,7 +226,7 @@ export function createScriptApi(entity,ctx,clock,component){
   if(name==='Move'||name==='transform.Translate'){if(args.length!==3)throw Error('Move attend x, y, z en mètres.');const [x,y,z]=args.map(numeric);if(three)moveBody3d(entity,x*64,z*64,y*64,ctx.entities);else moveBody2d(entity,x*64,y*64,ctx.entities);return null}
   if(name==='Rotate'||name==='transform.Rotate'){if(args.length===1){entity.rotation=Number(entity.rotation||0)+numeric(args[0]);return null}if(args.length!==3)throw Error('Rotate attend un angle, ou x, y, z.');for(const [i,axis] of ['x','y','z'].entries())write('transform.rotation.'+axis,read('transform.rotation.'+axis)+numeric(args[i]));return null}
   if(name==='SetVisible'){if(args.length!==1)throw Error('SetVisible attend un booléen.');warScriptValue('bool',args[0]);write('gd.visible',args[0]);return null}
-  if(name==='SetLight'||name==='SetHealth'){if(args.length!==1)throw Error(name+' attend une valeur.');write(name==='SetLight'?'light.enabled':'health',args[0]);return null}
+  if(name==='SetLight'){if(args.length!==1)throw Error(name+' attend une valeur.');write('light.enabled',args[0]);return null}
   return warScriptBuiltin(name,args);
  };
  return {read,write,call};

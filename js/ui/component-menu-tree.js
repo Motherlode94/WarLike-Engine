@@ -6,14 +6,12 @@ const rootByCategory={
  'Miscellaneous':'Miscellaneous','Navigation':'Navigation',
  'Physics 2D':'Physics 2D','Physics':'Physics','Playables':'Playables',
  'Rendering':'Rendering','Scripts':'Scripts','Tilemap':'Tilemap',
- 'UI Toolkit':'UI Toolkit','UI':'UI','Video':'Video','Visual Effects':'Visual Effects',
- 'Movement':'Movement','Gameplay':'Gameplay','Vehicles':'Vehicles'
+ 'UI Toolkit':'UI Toolkit','UI':'UI','Video':'Video','Visual Effects':'Visual Effects'
 };
 export const componentMenuRoots=Object.freeze([
  'Animation','Audio','Constraints','Effects','Event','Input','Layout','Mesh',
  'Miscellaneous','Navigation','Physics 2D','Physics','Playables','Rendering',
- 'Scripts','Tilemap','UI Toolkit','UI','Video','Visual Effects',
- 'Movement','Gameplay','Vehicles'
+ 'Scripts','Tilemap','UI Toolkit','UI','Video','Visual Effects'
 ]);
 const overrides={
  animatorGraph:['Animation','Animator'],spriteAnimation2d:['Animation','2D'],
@@ -37,24 +35,7 @@ const overrides={
  spriteRenderer2d:['Rendering','Sprites'],tilemap2d:['Tilemap','Tilemaps'],
  uiCanvas:['Layout','Canvas'],uiRect:['Layout','Rect Transform'],uiElement:['Layout','Elements'],
  webScripts:['Scripts','Web'],warScripts:['Scripts','WarScript'],
- vehicleController:['Vehicles','Controllers'],groundVehiclePhysics:['Vehicles','Physics'],aircraftPhysics:['Vehicles','Aircraft'],aircraftSystems:['Vehicles','Aircraft'],aircraftLandingGear:['Vehicles','Aircraft'],'data-VehicleController':['Vehicles','Controllers'],
- controller2d:['Movement'],controller3d:['Movement'],platformMotion:['Movement'],'data-AutoRotate':['Movement'],'data-LinearMotion':['Movement'],
- animalController:['Gameplay','Personnage'],stats:['Gameplay','Personnage'],inventory:['Gameplay','Personnage'],characterSelect:['Gameplay','Personnage'],superhero:['Gameplay','Personnage'],rpgProgression:['Gameplay','Personnage'],'data-Roleplay':['Gameplay','Personnage'],'data-RpgProgression':['Gameplay','Personnage'],
- combat:['Gameplay','Combat'],combatDefense:['Gameplay','Combat'],'data-Weapon':['Gameplay','Combat'],'data-Damageable':['Gameplay','Combat'],'data-Health':['Gameplay','Combat'],'data-Projectile':['Gameplay','Combat'],'data-AmmoPickup':['Gameplay','Combat'],'data-HealthPickup':['Gameplay','Combat'],
- spawnPoint:['Gameplay','Règles de partie'],'data-SpawnPoint':['Gameplay','Règles de partie'],'data-Team':['Gameplay','Règles de partie'],'data-Score':['Gameplay','Règles de partie'],'data-Respawn':['Gameplay','Règles de partie'],'data-DeathmatchRules':['Gameplay','Règles de partie'],'data-KillZone':['Gameplay','Règles de partie'],'data-ObjectiveZone':['Gameplay','Règles de partie'],'data-RacingRules':['Gameplay','Règles de partie'],
- adventure:['Gameplay','Aventure'],adventureInteractable:['Gameplay','Aventure'],
- survival:['Gameplay','Survie'],survivalNode:['Gameplay','Survie'],survivalWorld:['Gameplay','Survie'],
- horrorSettings:['Gameplay','Horreur'],horrorHideConfig:['Gameplay','Horreur'],horrorFearConfig:['Gameplay','Horreur'],horrorAiConfig:['Gameplay','Horreur'],
- paranormalDetector:['Gameplay','Paranormal'],paranormalManifestation:['Gameplay','Paranormal'],paranormalPossession:['Gameplay','Paranormal'],paranormalAtmosphere:['Gameplay','Paranormal'],paranormalEvidence:['Gameplay','Paranormal'],paranormalHauntedObject:['Gameplay','Paranormal'],paranormalHunt:['Gameplay','Paranormal'],paranormalSanity:['Gameplay','Paranormal'],paranormalSpirit:['Gameplay','Paranormal'],
- simStock:['Gameplay','Simulation'],simMachine:['Gameplay','Simulation'],simMarket:['Gameplay','Simulation'],simulationNode:['Gameplay','Simulation'],'data-SimulationEconomy':['Gameplay','Simulation'],'data-FourXEmpire':['Gameplay','Simulation'],
- battleRoyaleZone:['Gameplay','Battle Royale'],battleRoyaleCombatant:['Gameplay','Battle Royale'],
- platformerEnemy:['Gameplay','Plateforme'],platformerHazard:['Gameplay','Plateforme'],platformerAttack:['Gameplay','Plateforme'],platformerLives:['Gameplay','Plateforme'],
- fpsWeapon:['Gameplay','FPS'],fpsLoadout:['Gameplay','FPS'],fpsGrenades:['Gameplay','FPS'],fpsPickup:['Gameplay','FPS'],fpsWaveSpawner:['Gameplay','FPS'],
- ai:['Navigation','Agents'],navigationAgent:['Navigation','Agents'],worldPoliceConfig:['Navigation','Agents'],worldInfectedConfig:['Navigation','Agents'],vehiclePursuit:['Navigation','Agents'],
- navMeshSurface:['Navigation','NavMesh'],navMeshObstacle:['Navigation','NavMesh'],navMeshLink:['Navigation','NavMesh'],
- tacticalUnit:['Gameplay','RTS'],'data-TacticalSquad':['Gameplay','RTS'],
- rtsResource:['Gameplay','RTS'],rtsHarvester:['Gameplay','RTS'],rtsDepot:['Gameplay','RTS'],rtsProduction:['Gameplay','RTS'],rtsHeadquarters:['Gameplay','RTS'],rtsCommander:['Gameplay','RTS'],rtsMinimap:['Gameplay','RTS'],rtsCamera:['Gameplay','RTS'],rtsBuildable:['Gameplay','RTS'],rtsBuilder:['Gameplay','RTS'],rtsConstruction:['Gameplay','RTS'],rtsTech:['Gameplay','RTS'],
- 'data-FollowActor':['Navigation','Following']
+ navMeshSurface:['Navigation','NavMesh'],navMeshObstacle:['Navigation','NavMesh'],navMeshLink:['Navigation','NavMesh']
 };
 export function componentMenuPath(option,category){
  if(!option||typeof option.id!=='string')throw new TypeError('Component entry required');
@@ -64,8 +45,7 @@ export function componentMenuPath(option,category){
  return Object.hasOwn(overrides,option.id)?[...overrides[option.id]]:[root];
 }
 // Unity lists the components of a category directly, in alphabetical order, with no folder in between.
-// Only the WarLike game categories, far larger, keep one folder per genre.
-export const componentFolderCategories=Object.freeze(['Gameplay']);
+export const componentFolderCategories=Object.freeze([]);
 // A folder is only worth a click when it holds at least two entries: a lone
 // component is listed directly in its category, in alphabetical order.
 // With {flat:true} every component of the category is listed directly.

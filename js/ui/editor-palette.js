@@ -74,6 +74,7 @@ export function sanitizePalette(value,fallback=defaultPalette){
  }
  return result;
 }
+let switching=0;
 export function initEditorPalette(){
  const select=document.getElementById('editorThemePreset');
  const inputs=Object.fromEntries(Object.entries(fields).map(([key,id])=>[key,document.getElementById(id)]));
@@ -94,6 +95,9 @@ export function initEditorPalette(){
  // Fresh installs always start with Unity Graphite. Old v1 manual colors must not
  // silently override the default; only explicit v2 selections are restored.
  const apply=()=>{
+  // A theme change lands at once: colours fading through transitions would show unreadable mixes
+  // of the old and new themes for a moment (e.g. the light text of the new theme on the old background).
+  root.classList.add('wl-theme-switching');clearTimeout(switching);switching=setTimeout(()=>root.classList.remove('wl-theme-switching'),250);
   for(const [key,input] of Object.entries(inputs)){
    input.value=String(palette[key]);
    if(input.type==='color'){input.dataset.color=input.value;input.title=key+' : '+input.value;}

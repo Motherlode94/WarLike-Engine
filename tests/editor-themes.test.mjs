@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {editorThemePresets,sanitizePalette,defaultPalette,isLightPalette,paletteContrast,contrastRatio,mixColor,readableText} from '../js/ui/editor-palette.js';
+import {editorThemePresets,editorButtonStates,sanitizePalette,defaultPalette,isLightPalette,paletteContrast,contrastRatio,mixColor,readableText} from '../js/ui/editor-palette.js';
 
 const source=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const ids=['graphite','obsidian','midnight','violet','light','tactical','racing','crimson','scifi','fantasy','nature'];
@@ -117,5 +117,13 @@ test('all presets and saved custom palettes get readable text for each actual su
   assert.ok(contrastRatio(resolved.play,mixColor(palette.accent,palette.panel,.25))>=4.5);
   for(const weight of [.15,.18,.22])assert.ok(contrastRatio(resolved.selected,mixColor(palette.accent,palette.panel,weight))>=4.5);
   assert.deepEqual(palette,before,'saved custom settings must remain intact');
+ }
+});
+
+test('all button states have their own readable foreground including custom mixed palettes',()=>{
+ for(const palette of [...Object.values(editorThemePresets),sanitizePalette({button:'#ffffff',panel:'#222222',text:'#dddddd',accent:'#ffffff'})]){
+  const states=editorButtonStates(palette);assert.deepEqual(Object.keys(states),['normal','hover','selected','pressed','disabled']);
+  for(const [key,{bg,fg}] of Object.entries(states))assert.ok(contrastRatio(fg,bg)>=4.5,palette.name+':'+key);
+  assert.equal(states.normal.bg,palette.button);
  }
 });

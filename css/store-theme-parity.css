@@ -152,15 +152,15 @@ body.reference-engine:not(.hub-open) #hierarchyPanel :is(.hierarchy-eye,.hierarc
 body.reference-engine:not(.hub-open) #inspectorPanel #properties .inspector-component>summary,
 body.reference-engine:not(.hub-open) #inspectorPanel #properties :is(button,.inspector-extensions-toggle),
 body.reference-engine:not(.hub-open) :is(.scene-tools,.scene-header,.bottom-tabs) button {
- background-color:var(--warlike-palette-button,#303a43)!important;
- color:var(--wl-text-button,#f1f5f9)!important;
+ background-color:var(--wl-button-normal-bg,var(--warlike-palette-button,#303a43))!important;
+ color:var(--wl-button-normal-fg,var(--wl-text-button,#f1f5f9))!important;
  border-color:var(--warlike-palette-border,#45535b)!important;
 }
 body.reference-engine:not(.hub-open) #inspectorPanel #properties .inspector-component>summary:hover,
 body.reference-engine:not(.hub-open) #inspectorPanel #properties button:not(:disabled):hover,
 body.reference-engine:not(.hub-open) :is(.scene-tools,.scene-header,.bottom-tabs) button:not(:disabled):hover {
- background-color:var(--wl-editor-hover-bg)!important;
- color:var(--wl-text-panel,#f1f5f9)!important;
+ background-color:var(--wl-button-hover-bg,var(--wl-editor-hover-bg))!important;
+ color:var(--wl-button-hover-fg,var(--wl-text-panel,#f1f5f9))!important;
 }
 body.reference-engine:not(.hub-open) #inspectorPanel #properties :is(input,select,textarea){
  background-color:var(--warlike-palette-panel,#1c2228)!important;

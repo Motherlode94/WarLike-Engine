@@ -78,15 +78,15 @@ html[data-warlike-app="warlike-engine"] body.reference-engine:not(.hub-open):not
  --wl-focus:var(--warlike-palette-accent,#48cba9);
 }
 html[data-warlike-app="warlike-engine"] body.reference-engine:not(.hub-open):not(.warlike-game-build) .scene-header .scene-tabs .tab.active{
- background:var(--wl-editor-scene-active-bg,#34434b)!important;
- color:var(--wl-editor-scene-active-fg,#f1f5f9)!important;
+ background:var(--wl-scene-tab-bg,var(--wl-editor-scene-active-bg,#34434b))!important;
+ color:var(--wl-scene-tab-fg,var(--wl-editor-scene-active-fg,#f1f5f9))!important;
  border-top:2px solid var(--warlike-palette-accent,#48cba9)!important;
  border-bottom:2px solid var(--warlike-palette-accent,#48cba9)!important;
  text-shadow:none!important;
 }
 html[data-warlike-app="warlike-engine"] body.reference-engine:not(.hub-open):not(.warlike-game-build) .scene-header .scene-tabs .tab:not(.active){
- background:var(--warlike-palette-header,#303844)!important;
- color:var(--wl-text-header,#f1f5f9)!important;
+ background:var(--wl-scene-tab-bg,var(--warlike-palette-header,#303844))!important;
+ color:var(--wl-scene-tab-fg,var(--wl-text-header,#f1f5f9))!important;
  border-bottom:2px solid transparent!important;
 }
 html[data-warlike-app="warlike-engine"] body.reference-engine:not(.hub-open):not(.warlike-game-build) #hierarchyPanel .unity-hierarchy-row.selected{
@@ -189,4 +189,15 @@ body.reference-engine:not(.hub-open) .editor-appearance-menu #editorThemePreview
 body.reference-engine:not(.hub-open) :is(.scene-header,.bottom-tabs,#hierarchyPanel) :is(button,.tab):focus-visible{
  outline:2px solid var(--warlike-palette-accent,#48cba9)!important;
  outline-offset:-2px;
+}
+
+/* Scene and Game tabs use matching foreground/background pairs even during hover.
+   Do not allow generic hover rules to replace only one half of the pair. */
+html[data-warlike-app="warlike-engine"] body.reference-engine:not(.hub-open):not(.warlike-game-build) .scene-header .scene-tabs :is(#sceneTab,#gameTab):hover:not(:disabled){
+ background:var(--wl-button-hover-bg,#484848)!important;
+ color:var(--wl-button-hover-fg,#f1f5f9)!important;
+}
+html[data-warlike-app="warlike-engine"] body.reference-engine:not(.hub-open):not(.warlike-game-build) .scene-header .scene-tabs :is(#sceneTab,#gameTab):active:not(:disabled){
+ background:var(--wl-button-pressed-bg,#484848)!important;
+ color:var(--wl-button-pressed-fg,#f1f5f9)!important;
 }

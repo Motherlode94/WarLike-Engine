@@ -222,3 +222,86 @@ test('createUnityApi value helpers: Vector3/Quaternion maths and text',()=>{
  const p=ok('public class A : MonoBehaviour { public string s; void Start(){ s = Vector3.one.ToString(); } }');
  const inst=createWarScriptInstance(p,{unity:u,read(){throw Error('read')},write(){},call(){}});inst.run('Start');assert.equal(inst.fields.s,'(1.00, 1.00, 1.00)');
 });
+
+// ---- Bitwise operators, [Flags] enums, generics, Unity export -------------------------------------------
+import {convertWarScriptToUnity} from '../script-editor/warscript-to-unity.js';
+const run=(source,method='Start')=>{const p=ok(source);const i=createWarScriptInstance(p,{read(){throw Error('read')},write(){},call(){}});i.run(method);return i.fields};
+
+test('C# bitwise operators on int and bool, and [Flags] enums (CollisionFlags)',()=>{
+ const f=run(`public class A : MonoBehaviour { public int r; public bool below; public bool side; public string text; public int bits; public bool both;
+  void Start(){ int mask = 1 << 3 | 1; r = (mask & 8) >> 3; r += ~0 + 1; r |= 16; r ^= 1; r <<= 1;
+   CollisionFlags flags = CollisionFlags.Sides | CollisionFlags.Below;
+   below = (flags & CollisionFlags.Below) != 0; side = flags.HasFlag(CollisionFlags.Sides); text = flags.ToString(); bits = (int)flags;
+   both = true & !false | false; List<List<int>> nested = new List<List<int>>(); } }`);
+ assert.equal(f.r,(((1|16)^1)<<1));assert.equal(f.below,true);assert.equal(f.side,true);assert.equal(f.text,'Sides, Below');assert.equal(f.bits,5);assert.equal(f.both,true);
+ bad('public class A : MonoBehaviour { void Start(){ int x = 3 & 1.5f; } }',/entiers/);
+ bad('public class A : MonoBehaviour { void Start(){ KeyCode k = KeyCode.A | KeyCode.B; } }',/drapeaux/);
+ bad('public class A : MonoBehaviour { void Start(){ CollisionFlags f = CollisionFlags.Below | 4; } }',/CollisionFlags/);
+});
+
+test('generics written in the script: generic methods and classes, constraints, default(T)',()=>{
+ const f=run(`using UnityEngine;
+using System.Collections.Generic;
+public class Pool<T> where T : class {
+  private List<T> items = new List<T>();
+  public int Count { get; private set; }
+  public void Add(T item) { items.Add(item); Count = items.Count; }
+  public T Take() { if (items.Count == 0) return default(T); T last = items[items.Count - 1]; items.RemoveAt(items.Count - 1); Count = items.Count; return last; }
+}
+public class Bullet { public int id; public Bullet(int n) { id = n; } }
+public class Pair<A, B> { public A first; public B second; public Pair(A a, B b) { first = a; second = b; } }
+public class Game : MonoBehaviour {
+  public int maxI; public float maxF; public string first; public int taken; public int left; public string pair; public bool empty;
+  T Pick<T>(T a, T b, bool firstWins) { return firstWins ? a : b; }
+  T First<T>(List<T> list) where T : class { return list.Count > 0 ? list[0] : default; }
+  void Start() {
+    maxI = Pick<int>(3, 7, false) + 1; maxF = Pick(2.5f, 1f, true);
+    first = First(new List<string> { "a", "b" });
+    Pool<Bullet> pool = new Pool<Bullet>(); pool.Add(new Bullet(1)); pool.Add(new Bullet(2));
+    Bullet b = pool.Take(); taken = b.id; left = pool.Count; pool.Take(); empty = pool.Take() == null;
+    Pair<string, int> p = new Pair<string, int>("vies", 3); pair = p.first + p.second;
+    Dictionary<string, Pool<Bullet>> pools = new Dictionary<string, Pool<Bullet>>(); pools["a"] = pool;
+  }
+}`);
+ assert.deepEqual({...f},{maxI:8,maxF:2.5,first:'a',taken:2,left:1,pair:'vies3',empty:true});
+});
+
+test('WarScript → Unity: a Unity-style script prints back as Unity C# (attributes, coroutines, generics, flags)',()=>{
+ const source=`using UnityEngine;
+using System.Collections;
+using System.Collections.Generic;
+public class Pool<T> { List<T> items = new List<T>(); public void Add(T x) { items.Add(x); } }
+public class Hero : MonoBehaviour {
+  [Header("Saut")] [Range(0f, 20f)] public float jump = 6f;
+  [SerializeField] private int lives = 3;
+  public static int heroes;
+  public int Score { get; private set; }
+  private Rigidbody2D rb;
+  void Awake() { rb = GetComponent<Rigidbody2D>(); }
+  IEnumerator Start() { yield return new WaitForSeconds(0.5f); yield return new WaitUntil(() => lives > 0); }
+  void Update() {
+    if (Input.GetKeyDown(KeyCode.Space)) rb.velocity = new Vector2(rb.velocity.x, jump);
+    CollisionFlags f = CollisionFlags.Below | CollisionFlags.Sides; bool ground = (f & CollisionFlags.Below) != 0;
+    switch (lives) { case 0: Debug.Log($"Perdu {Score}"); break; default: break; }
+  }
+}`;
+ const r=convertWarScriptToUnity(source);
+ assert.equal(r.ok,true,JSON.stringify(r.diagnostics));
+ for(const piece of ['using UnityEngine;','using System.Collections;','using System.Collections.Generic;','public class Hero : MonoBehaviour','[Header("Saut")]','[Range(0f, 20f)]','[SerializeField]','private int lives = 3;','public static int heroes;','public int Score { get; private set; }',
+  'IEnumerator Start()','yield return new WaitUntil(() => lives > 0);','rb.velocity = new Vector2(rb.velocity.x, jump);','bool ground = (f & CollisionFlags.Below) != 0;','Debug.Log($"Perdu {Score}");','public class Pool<T>'])
+  assert.ok(r.source.includes(piece),piece+'\n'+r.source);
+ // The Unity file is still a valid WarScript: same AST shape.
+ assert.equal(compileWarScript(r.source).ok,true);
+});
+
+test('WarScript → Unity maps the historical API and refuses what Unity lacks',()=>{
+ const legacy=convertWarScriptToUnity('public float speed = 45;\n[Persist] public int best;\nUpdate() {\n Log("x");\n Rotate(speed * Time.deltaTime);\n transform.position.x += 0.5 * Time.deltaTime;\n Save.SetBool("seen", true);\n Animator.SetTrigger("Jump");\n Vector3 v = Vector3(1, 2, 3);\n}',{className:'Spinner'});
+ assert.equal(legacy.ok,true,JSON.stringify(legacy.diagnostics));
+ assert.match(legacy.source,/public class Spinner : MonoBehaviour/);assert.match(legacy.source,/void Update\(\)/);assert.match(legacy.source,/Debug\.Log\("x"\);/);
+ assert.match(legacy.source,/transform\.Rotate\(0f, 0f, speed \* Time\.deltaTime\);/);
+ assert.match(legacy.source,/transform\.position = new Vector3\(transform\.position\.x \+ 0\.5f \* Time\.deltaTime, transform\.position\.y, transform\.position\.z\);/);
+ assert.match(legacy.source,/PlayerPrefs\.SetInt\("seen", true \? 1 : 0\);/);assert.match(legacy.source,/GetComponent<Animator>\(\)\.SetTrigger\("Jump"\);/);assert.match(legacy.source,/new Vector3\(1, 2, 3\)/);
+ assert.ok(legacy.warnings.some(w=>/Persist/.test(w.message)));
+ const refused=convertWarScriptToUnity('Update() { Events.Emit("hit"); Set("a", 1); }');
+ assert.equal(refused.ok,false);assert.equal(refused.diagnostics.length,2);assert.match(refused.diagnostics[0].message,/Events\.Emit/);
+});

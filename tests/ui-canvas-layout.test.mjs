@@ -19,7 +19,8 @@ test('RectTransform supports stretch anchors and layout adapts to parent',()=>{
  assert.deepEqual(resolveUiRect(rect,{x:0,y:0,width:800,height:600}),{x:15,y:10,width:770,height:580,rotation:0});
 });
 test('invalid UI properties fail explicitly without unsafe HTML or scripts',()=>{
- assert.throws(()=>validateUiCanvas({renderMode:'world'}),/pas encore opérationnel/);
+ assert.equal(validateUiCanvas({renderMode:'world'}).worldScale,.01);assert.equal(validateUiCanvas({renderMode:'camera'}).planeDistance,100);
+ assert.throws(()=>validateUiCanvas({renderMode:'hologram'}),/Mode de rendu/);
  assert.throws(()=>validateUiCanvas({referenceResolution:[0,0]}));
  assert.throws(()=>validateUiRect({anchorMin:[1,1],anchorMax:[0,0]}));
  assert.equal(defaultUiElement().kind,'panel');

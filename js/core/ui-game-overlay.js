@@ -1,6 +1,8 @@
 // Native game UI overlay: UI components are Engine scene data, not Editor windows.
 // No HTML markup from projects is interpreted, and buttons emit signals only.
 import {uiLayoutTree,uiCanvasScale} from './ui-canvas-layout.js';
+import {emitUiEvent,takeUiFocus,setUiPointerState} from './ui-events.js';
+import {worldCanvasQuad,quadMatrix3d} from './ui-world-canvas.js';
 import {scenePlayer} from './scene-progress.js';
 import {gameSession} from './game-session.js';
 import {sequenceRuntime} from './logic-sequences.js';
@@ -50,7 +52,7 @@ export function createGameUiOverlay(host,{onSignal=()=>{}}={}){
    if(owner?.uiToggle===c){
     for(const change of applyToggleChange(entitiesRef,owner,value)){
      const t=change.entity.uiToggle;if(safeKey(String(t.variable||'')))sequenceRuntime.globals[t.variable]=change.value;
-     const name=String(t.eventName||'').trim();if(safeSignal.test(name))onSignal(name,change.entity.id);
+     const name=String(t.eventName||'').trim();if(safeSignal.test(name))onSignal(name,change.entity.id);emitUiEvent(change.entity.id,'valueChanged',change.value);
     }
     return;
    }
@@ -58,6 +60,7 @@ export function createGameUiOverlay(host,{onSignal=()=>{}}={}){
   }else if(item.element.kind==='inputField')c.text=value;else c.value=value;
   if(safeKey(String(c.variable||'')))sequenceRuntime.globals[c.variable]=value;
   const signal=String(c.eventName||'').trim();if(safeSignal.test(signal))onSignal(signal,item.id);
+  emitUiEvent(item.id,'valueChanged',value);
  };
  let lastOrder='',firstSelected=false;
  // Event System · Send Navigation Events: arrows move the selection to the
@@ -89,27 +92,31 @@ export function createGameUiOverlay(host,{onSignal=()=>{}}={}){
      event.preventDefault();event.stopPropagation();
      if(root.hidden||element.disabled)return;
      const current=elements.get(item.id)?.item;
-     if(current)onSignal(gameUiSignal(current),current.id);
+     if(current){onSignal(gameUiSignal(current),current.id);emitUiEvent(current.id,'click')}
     });
     element.addEventListener('pointerdown',event=>event.stopPropagation());
     element.addEventListener('keydown',event=>{if(event.key!=='Escape')event.stopPropagation()});
     // Selectable states for Transition = Color Tint (highlighted / pressed).
-    const pointer={hovered:false,pressed:false};element._selectable=pointer;
-    element.addEventListener('pointerenter',()=>{pointer.hovered=true});
-    element.addEventListener('pointerleave',()=>{pointer.hovered=false;pointer.pressed=false});
-    element.addEventListener('pointerdown',()=>{pointer.pressed=true});
-    for(const type of ['pointerup','pointercancel','blur'])element.addEventListener(type,()=>{pointer.pressed=false});
-    element.addEventListener('focus',()=>{pointer.hovered=true});element.addEventListener('blur',()=>{pointer.hovered=false});
+    const pointer={hovered:false,pressed:false};element._selectable=pointer;const share=()=>setUiPointerState(item.id,pointer);
+    element.addEventListener('pointerenter',()=>{pointer.hovered=true;share()});
+    element.addEventListener('pointerleave',()=>{pointer.hovered=false;pointer.pressed=false;share()});
+    element.addEventListener('pointerdown',()=>{pointer.pressed=true;share()});
+    for(const type of ['pointerup','pointercancel','blur'])element.addEventListener(type,()=>{pointer.pressed=false;share()});
+    element.addEventListener('focus',()=>{pointer.hovered=true;share()});element.addEventListener('blur',()=>{pointer.hovered=false;share()});
    }
    elements.set(item.id,entry={element,kind,item});
   }
   entry.item=item;
   return entry;
  };
- const update=(entities,{playing=false,width=host.clientWidth,height=host.clientHeight}={})=>{
-  if(!playing||!Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0){
+ /** World Space canvases: one layer per canvas, placed with a perspective transform. @type {Map<number,HTMLElement>} */
+ const worldLayers=new Map();
+ const update=(entities,{playing=false,edit=false,width=host.clientWidth,height=host.clientHeight,view=null}={})=>{
+  if(!playing&&!edit||!Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0){
    root.hidden=true;firstSelected=false;return [];
   }
+  // Edit mode (Scene view): the same layout, shown but inert — no click, focus or signal.
+  if(root.inert!==!playing){root.inert=!playing;root.dataset.mode=playing?'play':'edit'}
   let items;entitiesRef=entities;
   try{items=gameUiElements(entities,width,height)}catch(error){console.warn('[WarLike UI] Invalid Canvas:',error);root.hidden=true;return [];}
   root.hidden=items.length===0;
@@ -118,6 +125,16 @@ export function createGameUiOverlay(host,{onSignal=()=>{}}={}){
   const effectOwners=entities.some(o=>o?.uiShadow||o?.uiOutline)?new Map(entities.map(o=>[o.id,o])):null,canvasScales=new Map();
   const canvasScaleOf=id=>{if(!canvasScales.has(id)){let scale=1;try{scale=uiCanvasScale(effectOwners.get(id)?.uiCanvas,width,height)}catch{}canvasScales.set(id,scale)}return canvasScales.get(id)};
   for(const [id,entry] of elements)if(!active.has(id)){entry.element.remove();elements.delete(id);}
+  const cameraCanvases=new Set(view?.mode==='3d'?entities.filter(e=>e.uiCanvas?.renderMode==='camera').map(e=>e.id):[]);
+  // World Space: project each canvas's corners with the view's camera (hidden when behind it or unknown).
+  const worldIds=new Set(items.filter(i=>i.world!=null).map(i=>i.world));
+  for(const [id,layer] of worldLayers)if(!worldIds.has(id)){layer.remove();worldLayers.delete(id)}
+  for(const id of worldIds){
+   let layer=worldLayers.get(id);if(!layer){layer=document.createElement('div');layer.dataset.worldCanvas=String(id);layer.style.cssText='position:absolute;left:0;top:0;transform-origin:0 0;overflow:visible';root.append(layer);worldLayers.set(id,layer)}
+   const canvas=entities.find(e=>e.id===id),size=items.find(i=>i.world===id)?.worldSize||[1,1];
+   const quad=canvas&&view?worldCanvasQuad(canvas,size,{...view,width,height}):null,matrix=quad?quadMatrix3d(size[0],size[1],quad):null;
+   layer.style.width=size[0]+'px';layer.style.height=size[1]+'px';layer.style.transform=matrix||'';layer.style.visibility=matrix?'':'hidden';
+  }
   for(const item of items){
    const {element}=ensure(item),{rect}=item,e=item.element;
    element.style.left=rect.x+'px';element.style.top=rect.y+'px';
@@ -155,12 +172,17 @@ export function createGameUiOverlay(host,{onSignal=()=>{}}={}){
    const clip=item.clip;
    element.style.clipPath=clip?`inset(${Math.max(0,clip.y-rect.y)}px ${Math.max(0,rect.x+rect.width-clip.x-clip.width)}px ${Math.max(0,rect.y+rect.height-clip.y-clip.height)}px ${Math.max(0,clip.x-rect.x)}px)`:'';
    if(clip&&(clip.width<=0||clip.height<=0))element.style.visibility='hidden';else element.style.visibility='';
+   // Drawn by the scene renderer (with depth / sorting): here only an invisible layer that takes the clicks.
+   if(view?.rasterized&&(item.world!=null||view.mode==='3d'&&cameraCanvases.has(item.canvasId)))element.style.opacity='0';
   }
-  const next=items.map(x=>String(x.id)).join('|');
-  if(next!==lastOrder){for(const item of items)root.append(elements.get(item.id).element);lastOrder=next;}
+  // The key holds each element's layer too: a Canvas switched between Overlay and World Space moves its elements.
+  const next=items.map(x=>x.id+(x.world!=null?'@'+x.world:'')).join('|');
+  if(next!==lastOrder){for(const item of items)(item.world!=null&&worldLayers.get(item.world)||root).append(elements.get(item.id).element);lastOrder=next;}
+  // Selectable.Select() from a script.
+  if(playing){const want=takeUiFocus();if(want!=null){const entry=elements.get(want),target=entry&&(entry.element.matches('button')?entry.element:entry.element.querySelector('input,select'));if(target&&!target.disabled)target.focus({preventScroll:true})}}
   // Event System: select the First Selected control once it is in the page.
   const events=activeEventSystem(entities);
-  if(!events)firstSelected=false;
+  if(!events||!playing)firstSelected=false;
   else if(!firstSelected){const first=elements.get(Math.trunc(Number(events.firstSelectedId)||0)),target=first&&(first.element.matches('button')?first.element:first.element.querySelector('input,select'));if(target&&!target.disabled&&target.isConnected){target.focus({preventScroll:true});firstSelected=document.activeElement===target}else if(!first)firstSelected=true}
   return items;
  };
@@ -207,7 +229,7 @@ function createControl(kind,item,onValue){
  if(kind==='toggle'){const box=document.createElement('input');box.type='checkbox';const text=document.createElement('span');root.append(box,text);root.style.gap='8px';box.addEventListener('change',()=>onValue(box.checked));}
  else if(kind==='slider'||kind==='scrollbar'){const range=document.createElement('input');range.type='range';range.style.width='100%';root.append(range);range.addEventListener('input',()=>onValue(Number(range.value)));}
  else if(kind==='dropdown'){const select=document.createElement('select');select.style.cssText='width:100%;height:100%;font:inherit;background:inherit;color:inherit;border:0';root.append(select);select.addEventListener('change',()=>onValue(Number(select.value)));}
- else if(kind==='inputField'){const input=document.createElement('input');input.style.cssText='width:100%;height:100%;box-sizing:border-box;font:inherit;background:transparent;color:inherit;border:0;padding:0 8px';root.append(input);input.addEventListener('input',()=>{const v=controlValue('inputField',item.element.control,input.value);if(v!==input.value)input.value=v;onValue(v)});}
+ else if(kind==='inputField'){const input=document.createElement('input');input.style.cssText='width:100%;height:100%;box-sizing:border-box;font:inherit;background:transparent;color:inherit;border:0;padding:0 8px';root.append(input);input.addEventListener('input',()=>{const v=controlValue('inputField',item.element.control,input.value);if(v!==input.value)input.value=v;onValue(v)});input.addEventListener('change',()=>emitUiEvent(item.id,'endEdit',input.value));}
  for(const type of ['pointerdown','keydown','click'])root.addEventListener(type,event=>{if(!(type==='keydown'&&event.key==='Escape'))event.stopPropagation()});
  if(kind!=='scrollRect')root.style.pointerEvents='auto';
  return root;

@@ -19,7 +19,8 @@ import {ScriptLifecycle} from './script-lifecycle.js';
 import {moveBody2d} from './physics-2d.js';
 import {moveBody3d} from './collision-3d.js';
 import {callSaveScript,readPersistedField,writePersistedFields} from './script-api-save.js';
-import {createUnityApi,unityText,isNative,isEnum,isVector} from './script-api-unity.js';
+import {createUnityApi,unityText,isNative,isEnum,isVector,enumFromNumber} from './script-api-unity.js';
+import {emitUiEvent,takeUiEvents,requestUiFocus,resetUiEvents} from './ui-events.js';
 import {instantiateObject,destroyObject,prefabRuntime} from './script-api-prefab.js';
 import {moveCharacter,simpleMoveCharacter} from './character-controller-3d.js';
 import {PREFAB_SCRIPT_CALLS,callPrefabScript} from './script-api-prefab.js';
@@ -322,9 +323,11 @@ export class WarScriptRuntime {
   /** @type {string[]} */this.errors=[];
   /** @type {GdOrder} */this.gdOrder={enter:[],ready:[],exit:[]};
   /** Static fields shared by every instance of a script class. @type {Map<string,Record<string,any>>} */this.statics=new Map();
-  this.crossDepth=0}
+  this.crossDepth=0;
+  /** @type {Array<{id:number,event:string,fn:any,owner:ScriptEntry}>} */this.uiListeners=[]}
  /** The other scripts of the scene, for GetComponent<OtherScript>() and SendMessage. */
- scriptsApi(){
+ /** @param {ScriptEntry|null} [owner] the script that uses the API (UI listeners belong to it) */
+ scriptsApi(owner=null){
   const runtime=this,entries=()=>[...this.instances.values()].filter(e=>!e.failed&&e.instance&&e.attached());
   const entryOf=(/** @type {number} */id,/** @type {string} */script)=>entries().find(e=>e.entity.id===id&&e.program?.className===script)||null;
   const need=(/** @type {number} */id,/** @type {string} */script)=>{const e=entryOf(id,script);if(!e)throw Error('MissingReferenceException : le script '+script+' n’est plus sur l’objet.');return e};
@@ -341,12 +344,18 @@ export class WarScriptRuntime {
     if(ctx?.mode!=='3d'){moveBody2d(o,v.x*64*(name==='SimpleMove'?dt:1),-(v.y)*64*(name==='SimpleMove'?dt:1),/** @type {any} */(ctx?.entities||[]));return name==='SimpleMove'?true:{$enum:'CollisionFlags',value:'None'}}
     if(name==='SimpleMove')return simpleMoveCharacter(o,v.x,Number(v.z)||0,ctx.entities,dt);
     const flags=Number(moveCharacter(o,v.x,v.y,Number(v.z)||0,ctx.entities,dt))||0;
-    return {$enum:'CollisionFlags',value:flags&4?'Below':flags&1?'Sides':flags&2?'Above':'None'}},
+    return enumFromNumber('CollisionFlags',flags&7)},
    instantiate(/** @type {any} */source,/** @type {number|undefined} */parentId){const ctx=runtime.context;if(!ctx)throw Error('Instantiate indisponible hors Play.');const id=instantiateObject(ctx,source.id,{parentId});const copy=ctx.entities.find(o=>o.id===id);if(!copy)throw Error('Instantiate a échoué.');return copy},
    destroy(/** @type {any} */o,/** @type {number} */delay){const ctx=runtime.context;if(delay>0){prefabRuntime.timers.push({id:o.id,remaining:Math.min(3600,delay)});return}destroyObject(/** @type {any} */(ctx?.entities||[]),o.id)},
    destroyScript(/** @type {any} */o,/** @type {string} */script){const e=entries().find(e=>e.entity===o&&e.program?.className===script);if(e&&Array.isArray(o.warScripts))o.warScripts=o.warScripts.filter((/** @type {any} */c)=>c!==e.component)},
    legacy(/** @type {any} */o,/** @type {string} */legacyName,/** @type {any[]} */args){const ctx=runtime.context;if(!ctx)throw Error('Indisponible hors Play.');return createScriptApi(o,ctx,{delta:Number(runtime.frameDelta)||0,elapsed:runtime.elapsed},/** @type {any} */(null)).call(legacyName,args)},
-   createPrimitive(/** @type {any} */type){throw Error('GameObject.CreatePrimitive n’est pas encore disponible : duplique un objet de la scène avec Instantiate.')}
+   createPrimitive(/** @type {any} */type){throw Error('GameObject.CreatePrimitive n’est pas encore disponible : duplique un objet de la scène avec Instantiate.')},
+   // Unity UI events: button.onClick.AddListener(…), slider.onValueChanged…
+   uiListen(/** @type {number} */id,/** @type {string} */event,/** @type {any} */fn){if(!owner)throw Error('AddListener indisponible ici.');if(runtime.uiListeners.length>=512)throw Error('512 écouteurs UI maximum.');runtime.uiListeners.push({id,event,fn,owner})},
+   uiUnlisten(/** @type {number} */id,/** @type {string} */event,/** @type {any} */fn){runtime.uiListeners=runtime.uiListeners.filter(l=>!(l.owner===owner&&l.id===id&&l.event===event&&(fn===null||l.fn===fn||!!fn.name&&l.fn.name===fn.name)))},
+   // From a script (slider.value = …, onClick.Invoke()): the listeners run at once, as in Unity.
+   uiQueue(/** @type {number} */id,/** @type {string} */event,/** @type {any} */value){if(runtime.context)cross(()=>runtime.dispatchUiEvent({id,type:event,value},runtime.context?.entities||[]));else emitUiEvent(id,/** @type {any} */(event),value)},
+   uiSelect(/** @type {number} */id){requestUiFocus(id)}
   };
  }
  /** @param {string} className */
@@ -375,7 +384,7 @@ export class WarScriptRuntime {
   this.context=ctx;const live=new Set();let total=0;
   for(const entity of ctx.entities)for(const component of entity.warScripts||[]){live.add(component);let entry=this.instances.get(component);if(component.enabled!==false&&++total>64)break;if(entry){Object.assign(entry.context,ctx);continue;}
    const clock={delta:0,elapsed:this.elapsed};const created=/** @type {ScriptEntry} */({entity,component,clock,context:{...ctx},failed:false,attached:()=>created.context.entities.includes(entity)&&!entity._sequenceDestroyed&&!!entity.warScripts?.includes(component)});entry=created;component.runtime??={started:false,fields:{},error:''};component.runtime.error='';
-   try{const program=compileAttachedScript(component,ctx.project);if(!program.ok)throw Error('WarScript invalide : '+program.diagnostics.map((/** @type {any} */d)=>d.line+':'+d.column+' '+d.message).join(' ; '));if(program.gdBase&&program.gdBase!=='Node'&&(program.gdBase==='Node3D')!==(ctx.mode==='3d'))throw Error('Type '+program.gdBase+' incompatible avec la scène '+ctx.mode+'.');created.gd=!!program.gdBase;created.program=program;const statics=program.className?(this.statics.get(program.className)||(this.statics.set(program.className,{}),this.statics.get(program.className))):null;created.instance=createWarScriptInstance(program,createScriptApi(entity,created.context,clock,component,this.scriptsApi()),{values:component.values||{},saved:component.runtime.started||component.runtime.awakened?component.runtime.fields:null,...(statics?{statics,staticsOf:(/** @type {string} */name)=>this.staticsOf(name)}:{})});this.restorePersisted(created,program);created.lifecycle=new ScriptLifecycle(created,(/** @type {string} */hook,/** @type {boolean} */cleanup)=>this.invoke(created,hook,cleanup));this.instances.set(component,created);
+   try{const program=compileAttachedScript(component,ctx.project);if(!program.ok)throw Error('WarScript invalide : '+program.diagnostics.map((/** @type {any} */d)=>d.line+':'+d.column+' '+d.message).join(' ; '));if(program.gdBase&&program.gdBase!=='Node'&&(program.gdBase==='Node3D')!==(ctx.mode==='3d'))throw Error('Type '+program.gdBase+' incompatible avec la scène '+ctx.mode+'.');created.gd=!!program.gdBase;created.program=program;const statics=program.className?(this.statics.get(program.className)||(this.statics.set(program.className,{}),this.statics.get(program.className))):null;created.instance=createWarScriptInstance(program,createScriptApi(entity,created.context,clock,component,this.scriptsApi(created)),{values:component.values||{},saved:component.runtime.started||component.runtime.awakened?component.runtime.fields:null,...(statics?{statics,staticsOf:(/** @type {string} */name)=>this.staticsOf(name)}:{})});this.restorePersisted(created,program);created.lifecycle=new ScriptLifecycle(created,(/** @type {string} */hook,/** @type {boolean} */cleanup)=>this.invoke(created,hook,cleanup));this.instances.set(component,created);
    }catch(error){this.instances.set(component,created);this.report(created,error)}
   }
   this.disposeDetached(ctx,entry=>!live.has(entry.component));
@@ -425,6 +434,7 @@ export class WarScriptRuntime {
   */
  update(dt,ctx){
   const delta=Math.min(.1,Math.max(0,Number(dt)||0));this.elapsed+=delta;this.frameDelta=delta;this.sync(ctx);this.fixed+=delta;
+  this.dispatchUiEvents(ctx);
   const entries=[...this.instances.values()],enter=orderGdEntries(entries,this.gdOrder.enter),ready=orderGdEntries(entries,this.gdOrder.ready);
   for(const entry of enter)if(entry.lifecycle){entry.clock.elapsed=this.elapsed;entry.clock.delta=delta;this.phase(entry,'activation')}
   for(const entry of ready)if(entry.lifecycle)this.phase(entry);
@@ -436,6 +446,44 @@ export class WarScriptRuntime {
    try{entry.clock.delta=delta;entry.instance.tick(delta,Number(ctx.time?.unscaledDelta)||delta);entry.component.runtime.fields=snapshotWarScriptFields(entry.instance.fields)}catch(error){this.report(entry,error)}}
   this.deliverEvents(enter);
   this.flushPersisted(ctx);
+ }
+ /**
+  * Unity EventSystem: what the player did on the UI (clicks, new values) runs the Button's « On Click () »
+  * list from the Inspector, then the listeners scripts added with AddListener.
+  * @param {ScriptContext} ctx
+  */
+ dispatchUiEvents(ctx){
+  const events=takeUiEvents();if(!events.length)return;
+  this.uiListeners=this.uiListeners.filter(l=>!l.owner.failed&&l.owner.attached()&&this.instances.get(l.owner.component)===l.owner);
+  for(const ev of events.slice(0,64))this.dispatchUiEvent(ev,ctx.entities);
+ }
+ /**
+  * One UI event: the Button's « On Click () » list, then the scripts' listeners.
+  * @param {{id:number,type:string,value?:any}} ev @param {any[]} entities
+  */
+ dispatchUiEvent(ev,entities){
+  const target=entities.find(o=>o.id===ev.id);if(!target)return;
+  if(ev.type==='click')for(const call of Array.isArray(target.uiElement?.onClick)?target.uiElement.onClick.slice(0,16):[])this.persistentCall(call);
+  for(const l of this.uiListeners.slice()){
+   if(l.id!==ev.id||l.event!==ev.type||l.owner.failed||!this.uiListeners.includes(l))continue;
+   try{l.owner.instance.callLambda(l.fn,ev.type==='click'?[]:[ev.value]);l.owner.component.runtime.fields=snapshotWarScriptFields(l.owner.instance.fields)}catch(error){this.report(l.owner,error)}
+  }
+ }
+ /**
+  * One entry of a Button's « On Click () » list: a method of a script on another object, with an optional
+  * argument converted to the method's parameter type.
+  * @param {{targetId?:number,method?:string,argument?:any}} call
+  */
+ persistentCall(call){
+  const id=Number(call?.targetId),method=String(call?.method||'');if(!Number.isSafeInteger(id)||!/^[A-Za-z_][A-Za-z0-9_]{0,63}$/.test(method))return;
+  for(const entry of this.instances.values()){
+   if(entry.entity.id!==id||entry.failed||!entry.program||!Object.hasOwn(entry.program.methods,method))continue;
+   const params=entry.program.methodSignatures[method].parameters,raw=call.argument;let args=/** @type {any[]} */([]);
+   // An empty argument is a valid string (a button that clears a label); for numbers and bools it means 0 / false.
+   if(params.length&&raw!==undefined&&raw!==null){const t=params[0].type;if(raw!==''||t==='string')args=[t==='int'?Math.trunc(Number(raw)):t==='float'?Number(raw):t==='bool'?raw===true||raw==='true':String(raw)];else args=[t==='bool'?false:0]}
+   if(params.length>args.length)continue;
+   this.invoke(entry,method,false,args);
+  }
  }
  /**
   * WS.24: events emitted this frame reach their handlers after Update, in script order.
@@ -465,6 +513,6 @@ export class WarScriptRuntime {
   }
  }
  late(){this.disposeDetached(this.context);for(const entry of this.instances.values())if(entry.lifecycle){if(!entry.attached()){this.disposeDetached(this.context);continue;}this.phase(entry,'LateUpdate')}this.disposeDetached(this.context)}
- stop(){this.flushPersisted(this.context);for(const entry of orderGdEntries([...this.instances.values()],this.gdOrder.exit))entry.lifecycle?.dispose();this.instances.clear();this.elapsed=0;this.fixed=0;this.context=null;this.errors=[];this.gdOrder={enter:[],ready:[],exit:[]};this.statics=new Map();this.crossDepth=0}
+ stop(){this.flushPersisted(this.context);for(const entry of orderGdEntries([...this.instances.values()],this.gdOrder.exit))entry.lifecycle?.dispose();this.instances.clear();this.elapsed=0;this.fixed=0;this.context=null;this.errors=[];this.gdOrder={enter:[],ready:[],exit:[]};this.statics=new Map();this.crossDepth=0;this.uiListeners=[];resetUiEvents()}
 }
 export const warScriptRuntime=new WarScriptRuntime();

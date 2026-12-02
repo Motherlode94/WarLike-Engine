@@ -9071,6 +9071,7 @@
     "js/ui/editor-camera-inspector.js",
     "js/ui/editor-capture.js",
     "js/ui/editor-palette.js",
+    "js/ui/editor-shortcuts.js",
     "js/ui/engine-diagnostics-panel.js",
     "js/ui/external-asset-library.js",
     "js/ui/focus-menu.js",

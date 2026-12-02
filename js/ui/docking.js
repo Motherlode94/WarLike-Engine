@@ -303,7 +303,7 @@ export function initDocking(){
  if(maxButton)maxButton.onclick=()=>toggleMaximizeScene();
  const sceneSize=document.createElement('button');sceneSize.type='button';sceneSize.className='scene-size-button';sceneSize.dataset.maximizeScene='';sceneSize.textContent='⛶ Agrandir la scène';sceneSize.title='Agrandir / restaurer la scène · Double-clic sur Scene ou Game';sceneSize.setAttribute('aria-pressed','false');sceneSize.onclick=()=>toggleMaximizeScene();document.querySelector('.scene-actions')?.append(sceneSize);
  for(const tab of ['sceneTab','gameTab'])$(tab)?.addEventListener('dblclick',()=>toggleMaximizeScene());
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&maximizedScene){e.preventDefault();e.stopImmediatePropagation();toggleMaximizeScene(false)}},true);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&maximizedScene&&!document.querySelector('dialog[open]')){e.preventDefault();e.stopImmediatePropagation();toggleMaximizeScene(false)}},true);
  document.querySelectorAll('[data-warlike-layout]').forEach(button=>{
   button.addEventListener('click',()=>{
    applyLayoutPreset(button.dataset.warlikeLayout);

@@ -29,7 +29,6 @@ const categoryNames={Characters:'Personnages',Weapons:'Armes et munitions',Vehic
 const groupedPacks=new Map();for(const asset of includedModels){const key=asset.author+' / '+asset.pack;if(!groupedPacks.has(key))groupedPacks.set(key,[]);groupedPacks.get(key).push(asset)}
 const packGroups=[...groupedPacks.values()];
 const PACKS=[
- {id:'slime-quest-scripts',mode:'2d',name:'Slime Quest · WarScript',type:'script',assets:()=>slimeQuestScripts.map((script,index)=>({id:'slime-script-'+index,name:script.name,filename:script.name,exampleSource:script.source}))},
  {id:'project-scenes',mode:'any',name:'Projet · Scènes',type:'scene',assets:()=>gameProject.scenes.length?gameProject.scenes.map(a=>({...a,sceneId:a.id,id:'scene-file-'+a.id,filename:a.id+'.scene.json'})):[{id:'scene-file-'+gameProject.activeSceneId,sceneId:gameProject.activeSceneId,name:'Scène actuelle',filename:gameProject.activeSceneId+'.scene.json'}]},
  {id:'project-scripts',mode:'any',name:'Projet · Scripts',type:'script',assets:()=>[...(gameProject.scripts||[]).map(s=>({id:s.id,scriptId:s.id,name:s.name,filename:s.name,ownerId:state.entities.find(o=>o.scripts?.includes(s.id))?.id})),...state.entities.filter(o=>o.csharpScript&&!o.csharpScript.scriptId).map(o=>({id:'script-file-'+o.id,name:o.csharpScript.name||o.name+'.cs',filename:o.csharpScript.name||o.name+'.cs',ownerId:o.id}))]},
  {id:'project-blueprints',mode:'any',name:'Projet · Blueprints',type:'blueprint',assets:()=>state.entities.flatMap(owner=>[[-1,owner.sequence],...(owner.sequences||[]).map((sequence,index)=>[index,sequence])].filter(([,sequence])=>sequence).map(([index,sequence])=>({id:'blueprint-'+owner.id+'-'+index,name:(sequence.name||sequence.event)+' · '+owner.name,ownerId:owner.id,sequenceIndex:index})))},
@@ -48,6 +47,7 @@ const PACKS=[
  ...packGroups.map(assets=>({id:'pack-'+assets[0].author.toLowerCase()+'-'+assets[0].pack,mode:'3d',name:assets[0].author+' · '+assets[0].packName,type:'3d',assets:()=>assets})),
  {id:'kenney-ui',mode:'any',name:'Kenney · UI Pack',type:'ui',assets:()=>freeUiAssets},
  {id:'kenney-audio',mode:'any',name:'Kenney · Sons d’interface et RPG',type:'audio',assets:()=>freeAudioAssets},
+ {id:'slime-quest-scripts',mode:'2d',name:'Slime Quest · WarScript',type:'script',assets:()=>slimeQuestScripts.map((script,index)=>({id:'slime-script-'+index,name:script.name,filename:script.name,exampleSource:script.source}))},
  {id:'legacy-2d',mode:'2d',name:'Prototypage · SVG historiques',type:'2d',assets:()=>catalog.filter(a=>!a.spriteUrl)},
  {id:'external-3d',mode:'3d',name:'Modèles GLB externes · réseau requis',type:'3d',assets:()=>allAssets3d().filter(a=>a.shape==='glb'&&!['Kenney inclus','Quaternius inclus','KayKit inclus'].includes(a.collection)&&!/test|reference|morph|variant|transmission|texture coordinate|specular|clear coat|normal map/i.test(a.name))},
  {id:'prototype-3d',mode:'3d',name:'Prototypage · Primitives 3D',type:'3d',assets:()=>allAssets3d().filter(a=>a.shape!=='glb')}

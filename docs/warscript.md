@@ -500,3 +500,85 @@ Update() {
     }
 }
 ```
+
+## WS.26 — Collections
+
+Ranger plusieurs valeurs dans une seule variable : tableaux, listes et dictionnaires, comme en C#.
+
+### Tableaux — taille fixe
+
+```csharp
+int[] scores = { 3, 1, 2 };               // valeurs de départ
+string[] noms = new string[] { "Léa", "Tom" };
+float[] vitesses = new float[10];         // 10 cases à 0
+
+scores[0] = 5;                            // les cases commencent à 0
+for (int i = 0; i < scores.Length; i++) { Log(scores[i]); }
+```
+
+### List<T> — taille variable
+
+```csharp
+List<string> sac = new List<string>();
+sac.Add("Potion");
+sac.Insert(0, "Clé");
+if (sac.Contains("Potion")) { sac.Remove("Potion"); }
+Log(sac.Count + " objet(s), premier : " + sac[0]);
+```
+
+| Méthode | Effet |
+| --- | --- |
+| `Add(x)` · `Insert(i, x)` · `AddRange(autreListe)` | Ajoute |
+| `Remove(x)` (rend `bool`) · `RemoveAt(i)` · `Clear()` | Retire |
+| `Contains(x)` · `IndexOf(x)` (`-1` si absent) | Cherche |
+| `Sort()` (nombres, chaînes, booléens) · `Reverse()` | Range |
+| `ToArray()` · `Count` | Copie en tableau · nombre d'éléments |
+
+### Dictionary<K, V> — des valeurs rangées par clé
+
+```csharp
+Dictionary<string, int> stock = new Dictionary<string, int> { { "bois", 3 }, { "pierre", 1 } };
+stock["bois"] += 2;                        // lit puis écrit
+stock["fer"] = 7;                          // ajoute ou remplace
+int or = stock.GetValueOrDefault("or", 0); // 0 si la clé n'existe pas
+if (stock.ContainsKey("pierre")) { stock.Remove("pierre"); }
+```
+
+La clé est un `int` ou un `string`. Lire `stock["x"]` sans clé `"x"` est une erreur : teste avec `ContainsKey` ou utilise `GetValueOrDefault`. `Add(clé, valeur)` refuse une clé déjà présente. `Keys` et `Values` donnent des listes, `Count` le nombre de paires. L'ordre est celui des ajouts.
+
+### foreach
+
+```csharp
+foreach (string objet in sac) { Log(objet); }
+foreach (var paire in stock) { Log(paire.Key + " : " + paire.Value); }
+foreach (string lettre in "WarLike") { }
+```
+
+Modifier une collection pendant qu'on la parcourt est une erreur (comme en C#) : parcours une copie, `foreach (int x in liste.ToArray())`, ou utilise `for`.
+
+### Types et références
+
+- Les éléments ont un type, vérifié par le compilateur et à l'exécution : `List<Arme>`, `Dictionary<int, List<string>>`, `List<int[]>`… Une `List<int>` ne va pas dans une `List<float>`.
+- Une collection est une **référence**, comme un objet : `List<int> b = a;` puis `b.Clear()` vide aussi `a`. Un champ collection vaut `null` tant qu'on ne l'a pas créé avec `new` ou `{ … }`.
+- Les chaînes ont aussi `Length`, `mot[i]` et `foreach`.
+- Les collections sont gardées entre les images, dans `Save.Game`, `[Persist]` et `JSON.Stringify` (avec leur type, `$list` / `$dict`).
+
+Limites : 4 096 éléments par collection, 256 éléments dans `{ … }`, tableaux à une dimension (utilise `List<int[]>` pour une grille). Les champs de type collection n'apparaissent pas dans l'Inspector.
+
+### Exercice gratuit — WarLike Academy
+
+Un tableau des scores qui garde les 5 meilleurs et compte les parties de chaque joueur.
+
+```csharp
+[Persist] Dictionary<string, int> parties = new Dictionary<string, int>();
+List<int> meilleurs = new List<int>();
+
+void FinDePartie(string joueur, int score) {
+    parties[joueur] = parties.GetValueOrDefault(joueur, 0) + 1;
+    meilleurs.Add(score);
+    meilleurs.Sort();
+    meilleurs.Reverse();
+    while (meilleurs.Count > 5) { meilleurs.RemoveAt(meilleurs.Count - 1); }
+    foreach (var p in parties) { Log(p.Key + " : " + p.Value + " partie(s)"); }
+}
+```

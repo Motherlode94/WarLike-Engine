@@ -9,6 +9,8 @@ import {inspectRuntimeCompatibility} from '../core/runtime-capabilities.js';
 import {gameProject} from '../core/game-project.js';
 import {groundHint,referenceHints,createGroundUnder} from '../core/ground-hint.js';
 import {cinematicHints} from '../core/cinematic-hints.js';
+import {applyScriptSave,newId as newScriptId} from '../../script-editor/core.js';
+import {warScriptTemplateFor} from '../../script-editor/warscript.js';
 const countLabel=(count,word)=>count+' '+word+(count>1?'s':'');
 const make=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text)el.textContent=text;return el};
 // The Add Component picker lists every component supported by the current
@@ -109,6 +111,19 @@ export const rankComponentBrowserOptions=(options,query)=>{
 // Unity lists one collider per shape. Box, Circle, Capsule (2D and 3D), Mesh, Composite, Custom and
 // Tilemap colliders are now real components of their own: no preset entries are left. Kept for callers.
 export function componentShapePresets(owner,mode){return []}
+/**
+ * Unity « Add Component › New script »: creates <Name>.wls (a MonoBehaviour class of that name) in the
+ * project's scripts and attaches it to `owner`. Same rules as Unity: a C# class name, unique in the project.
+ */
+export function createAndAddScript(owner,rawName,project=gameProject){
+ const name=String(rawName??'').trim().replace(/\.(wls|cs)$/i,'');
+ if(!name)throw Error('Donne un nom au script.');
+ if(!/^[A-Za-z_][A-Za-z0-9_]*$/.test(name))throw Error('Le nom doit être un nom de classe C# : lettres, chiffres et _, sans espace, sans commencer par un chiffre.');
+ if((project.scripts||[]).some(s=>String(s.name).replace(/\.[^.]+$/,'').toLowerCase()===name.toLowerCase()))throw Error('Un script nommé « '+name+' » existe déjà dans le projet.');
+ if((owner?.warScripts?.length||0)>=8)throw Error('8 WarScripts maximum par objet.');
+ const result=applyScriptSave(project,{script:{id:newScriptId(),name:name+'.wls',source:warScriptTemplateFor(name),revision:0},baseRevision:0},owner);
+ return result.script;
+}
 // Native kinds are stored under their code name ("DeathmatchRules"). The menu shows it in words and says
 // where it runs, so it is not mistaken for the Web component of a similar name.
 export const nativeComponentName=(kind,portable)=>(kind==='FourXEmpire'?'4X Empire':String(kind).replace(/([a-z0-9])([A-Z])/g,'$1 $2'))+(portable?' · natif':' · C# local');
@@ -164,12 +179,15 @@ export function renderComponentBrowser(parent,owner,nativeCatalog,openScript){
  const popup=make('div','unity-component-popup');
  popup.setAttribute('role','dialog');popup.setAttribute('aria-label','Ajouter un composant');
  popup.hidden=true;
- const search=make('input','unity-component-search');search.type='search';search.placeholder='Rechercher : physique, IA, animation, script…';search.setAttribute('aria-label','Rechercher un composant');
- const list=make('div','component-browser-results'),hint=make('small','component-browser-hint');
+ const search=make('input','unity-component-search');search.type='search';search.placeholder='';search.setAttribute('aria-label','Rechercher un composant');search.spellcheck=false;search.autocomplete='off';
+ // Unity 6: search field with a magnifier, a grey band (« Component », « ‹ Physics », « Search »), one line per entry.
+ const searchBox=make('label','unity-component-search-box');searchBox.append(make('span','unity-component-search-icon'),search);
+ const list=make('div','component-browser-results'),hint=make('small','component-browser-hint');hint.setAttribute('role','status');
  const trail=make('nav','component-browser-breadcrumb');trail.setAttribute('aria-label','Navigation catégories');
- let activeCategory=null,activeSubcategory=null;
+ let activeCategory=null,activeSubcategory=null,newScript=false;
  const title=make('div','unity-component-popup-title','Add Component');
- popup.append(title,search,trail,list,hint);
+ popup.classList.add('unity-add-component-v2');
+ popup.append(title,searchBox,trail,list,hint);
  // A body-level popup avoids being clipped by the narrow, scrolling Inspector.
  document.body.append(popup);
  let opened=false;
@@ -178,7 +196,7 @@ export function renderComponentBrowser(parent,owner,nativeCatalog,openScript){
  const position=()=>{
   if(!opened)return;
   if(!heading.isConnected){close();popup.remove();return}
-  const anchor=heading.getBoundingClientRect(),width=Math.min(330,Math.max(240,window.innerWidth-16));
+  const anchor=heading.getBoundingClientRect(),width=Math.min(window.innerWidth-16,Math.min(340,Math.max(260,anchor.width)));
   popup.style.width=width+'px';
   popup.style.left=Math.max(8,Math.min(window.innerWidth-width-8,anchor.left+(anchor.width-width)/2))+'px';
   // Open on the side with more room and never taller than that room, so the
@@ -200,8 +218,16 @@ export function renderComponentBrowser(parent,owner,nativeCatalog,openScript){
   if(heading.isConnected)heading.focus();
  };
  const outside=e=>{if(!popup.contains(e.target)&&!heading.contains(e.target))close()};
+ const goBack=()=>{if(newScript){newScript=false;render();search.focus();return true}if(search.value.trim())return false;if(activeSubcategory){activeSubcategory=null;render();search.focus();return true}if(activeCategory){activeCategory=null;render();search.focus();return true}return false};
  const keyboard=e=>{
-  if(e.key==='Escape'){e.preventDefault();if(activeSubcategory&&!search.value.trim()){activeSubcategory=null;render()}else if(activeCategory&&!search.value.trim()){activeCategory=null;render()}else close()}
+  if(e.key==='Escape'){e.preventDefault();if(!goBack())close();return}
+  if(newScript)return;
+  // Typing anywhere in the window types in the search field, as in Unity.
+  if(e.key.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&document.activeElement!==search){search.focus();return}
+  // Unity: → opens the category under the focus, ← (or ⌫ in an empty search) goes back one level.
+  if(e.key==='ArrowRight'&&document.activeElement?.classList?.contains('component-browser-folder')){e.preventDefault();document.activeElement.click();list.querySelector('button:not(:disabled)')?.focus();return}
+  if(e.key==='ArrowLeft'&&document.activeElement!==search){e.preventDefault();if(goBack())list.querySelector('button:not(:disabled)')?.focus();return}
+  if(e.key==='Backspace'&&document.activeElement===search&&!search.value){if(goBack())e.preventDefault();return}
   const buttons=[...list.querySelectorAll('button:not(:disabled)')],current=buttons.indexOf(document.activeElement);
   if(e.key==='ArrowDown'&&document.activeElement===search){e.preventDefault();buttons[0]?.focus()}
   else if(e.key==='ArrowDown'&&current>=0){e.preventDefault();buttons[Math.min(buttons.length-1,current+1)].focus()}
@@ -220,15 +246,38 @@ export function renderComponentBrowser(parent,owner,nativeCatalog,openScript){
    });
   }
  };
+ // Unity's « New script »: name it, Create and Add makes a MonoBehaviour WarScript (.wls) and attaches it.
+ const newScriptRow=()=>{
+  const row=make('button','component-browser-folder component-browser-new-script');row.type='button';row.disabled=state.playing;
+  row.append(make('span','component-browser-folder-name','New script'),make('span','component-browser-chevron','›'));
+  row.title='Créer un script MonoBehaviour et l’ajouter à cet objet';row.onclick=()=>{newScript=true;render()};return row;
+ };
+ const renderNewScript=()=>{
+  const form=make('form','component-browser-new-script-form');
+  const label=make('label','component-browser-field-label','Name');const input=make('input','component-browser-new-script-name');input.type='text';input.value='NewBehaviourScript';input.spellcheck=false;input.autocomplete='off';label.append(input);
+  const error=make('p','component-browser-error');error.hidden=true;error.setAttribute('role','alert');
+  const create=make('button','component-browser-create','Create and Add');create.type='submit';create.disabled=state.playing;
+  form.append(label,error,create);list.append(form);
+  const say=()=>{hint.textContent='Crée '+(input.value.trim()||'NewBehaviourScript')+'.wls (MonoBehaviour) dans le projet et l’ajoute à cet objet.';hint.dataset.rest=hint.textContent};say();
+  input.oninput=()=>{error.hidden=true;say()};
+  form.onsubmit=e=>{e.preventDefault();error.hidden=true;
+   try{const made=createAndAddScript(owner,input.value);close();record('Ajouter le script '+made.name);notify()}
+   catch(err){error.textContent=err.message;error.hidden=false;input.focus()}};
+  requestAnimationFrame(()=>{input.focus();input.select()});
+ };
  const render=()=>{
   const query=search.value.trim();list.replaceChildren();list.scrollTop=0;trail.replaceChildren();
   const matched=rankComponentBrowserOptions(options.filter(o=>componentBrowserMatches(o,query)),query);
   const hasQuery=!!query;
-  const back=make('button','component-browser-back',activeCategory?'‹  Composants':'Composants');
-  back.type='button';back.disabled=!activeCategory||hasQuery;trail.hidden=hasQuery;
-  back.onclick=()=>{if(activeSubcategory)activeSubcategory=null;else activeCategory=null;render();search.focus()};
-  trail.append(back);
-  if(activeCategory&&!hasQuery)trail.append(make('span','component-browser-current','› '+activeCategory+(activeSubcategory?' › '+activeSubcategory:'')));
+  // The band: « Component » at home, « ‹ Category » inside one (the arrow goes back), « Search » while typing.
+  const level=!hasQuery&&(newScript||activeCategory);
+  const back=make('button','component-browser-back','‹');
+  back.type='button';back.disabled=!level;back.setAttribute('aria-label','Retour');back.title='Retour (← ou Échap)';
+  back.onclick=()=>{goBack();search.focus()};
+  const name=newScript?'New Script':hasQuery?'Search':activeSubcategory||activeCategory||'Component';
+  trail.hidden=false;trail.classList.toggle('is-searching',hasQuery);trail.classList.toggle('is-home',!level);
+  trail.append(back,make('span','component-browser-current',name));
+  if(newScript&&!hasQuery){renderNewScript();return}
   const pathOf=option=>componentMenuPath(option,unityComponentCategory(option));
   const renderOption=option=>{
    const button=make('button','component-browser-option');button.type='button';button.dataset.componentId=option.id;
@@ -237,7 +286,8 @@ export function renderComponentBrowser(parent,owner,nativeCatalog,openScript){
    const runtimeLabel=option.runtime==='dotnet'?' · .NET local':option.runtime==='unverified'?' · Données seules, Play/export non intégrés':' · Web';
    // One line per component, as in Unity. The description shows in the footer for the row under the
    // pointer or the keyboard focus, and stays available as a tooltip.
-   button.append(make('strong','',option.name));
+   const icon=make('span','component-browser-icon');icon.setAttribute('aria-hidden','true');icon.dataset.category=unityComponentCategory(option);
+   button.append(icon,make('strong','',option.name));
    if(option.attached)button.append(make('span','component-browser-tag','ajouté'));
    else if(option.runtime==='dotnet')button.append(make('span','component-browser-tag','.NET local'));
    const describe=()=>{hint.textContent=option.name+' — '+option.description+runtimeLabel};
@@ -255,6 +305,7 @@ export function renderComponentBrowser(parent,owner,nativeCatalog,openScript){
     button.onclick=()=>{activeCategory=category;activeSubcategory=null;render()};
     list.append(button);
    }
+   list.append(newScriptRow());
    hint.textContent=countLabel(matched.length,'composant')+' · Ouvre une catégorie ou tape un nom.';
   }else{
    const categoryItems=activeCategory&&!hasQuery?matched.filter(option=>unityComponentCategory(option)===activeCategory):matched;
@@ -268,6 +319,7 @@ export function renderComponentBrowser(parent,owner,nativeCatalog,openScript){
      folder.onclick=()=>{activeSubcategory=group;render()};list.append(folder)
     }
     for(const item of children.direct)renderOption(item);
+    if(activeCategory==='Scripts')list.append(newScriptRow());
    }else for(const option of items)renderOption(option);
    if(!items.length)list.append(make('p','component-browser-empty','Aucun composant trouvé pour cette recherche.'));
    hint.textContent=hasQuery
@@ -282,7 +334,7 @@ export function renderComponentBrowser(parent,owner,nativeCatalog,openScript){
   if(opened){close();return}
   // Unmount the previous dialog when the Inspector has been redrawn.
   document.querySelectorAll('body > .unity-component-popup').forEach(node=>{if(node!==popup)node.remove()});
-  opened=true;root.open=false;activeCategory=null;activeSubcategory=null;search.value='';render();popup.hidden=false;position();
+  opened=true;root.open=false;activeCategory=null;activeSubcategory=null;newScript=false;search.value='';render();popup.hidden=false;position();
   document.addEventListener('pointerdown',outside,true);
   document.addEventListener('keydown',keyboard,true);
   window.addEventListener('resize',schedulePosition);
@@ -290,7 +342,7 @@ export function renderComponentBrowser(parent,owner,nativeCatalog,openScript){
   window.addEventListener('pointermove',schedulePosition,{passive:true});
   search.focus();
  });
- search.addEventListener('input',()=>{if(search.value.trim()){activeCategory=null;activeSubcategory=null}render()});
+ search.addEventListener('input',()=>{if(search.value.trim()){activeCategory=null;activeSubcategory=null;newScript=false}render()});
  parent.append(root);return root;
 }
 export function finishInspector(root,owner,templates,nativeCatalog,renderNative,openScript){

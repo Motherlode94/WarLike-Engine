@@ -38,5 +38,21 @@ export function sizeForLocalScale(entities,o,mode,key,value){if(!Number.isFinite
 export function resetTransformComplete(entities,o,mode){
  const sizes=Object.fromEntries(Object.keys(scaleBase(o,mode)).map(k=>[k,sizeForLocalScale(entities,o,mode,k,1)]));
  resetLocalTransform(entities,o,mode);
- if(mode==='2d'){const before=snapshotPose2d(o);Object.assign(o,sizes);o.x=before.x-o.w/2;o.y=before.y-o.h/2;propagatePose2d(entities,o,before)}else{Object.assign(o,sizes);updateEditorEntityHierarchy3d(entities)}
+ if(mode==='2d'){const before=snapshotPose2d(o);Object.assign(o,sizes);place(o,before);propagatePose2d(entities,o,before)}else{Object.assign(o,sizes);updateEditorEntityHierarchy3d(entities)}
+}
+
+// Mesh dimensions already scale the object's own geometry. Apply only the
+// dimension ratio to its children's local matrices to avoid double scaling.
+// Multiplication (rather than TRS decomposition) preserves nonuniform shear.
+export function setHierarchySize3d(entities,o,sizes){
+ const keys=['w','h','depth3d'];
+ const ratios=keys.map(k=>Object.hasOwn(sizes,k)?sizes[k]/sizeOf(o,k):1);
+ if(ratios.some(v=>!Number.isFinite(v)||v<=0))throw Error('Échelle 3D invalide');
+ updateEditorEntityHierarchy3d(entities);
+ const delta=composeTransformMatrix([0,0,0],[0,0,0],ratios);
+ for(const child of entities)if(child.parentId===o.id&&Array.isArray(child.localMatrix3d)){
+  child.localMatrix3d=multiplyMatrix4(delta,child.localMatrix3d);
+ }
+ for(const k of keys)if(Object.hasOwn(sizes,k))o[k]=sizes[k];
+ updateEditorEntityHierarchy3d(entities);
 }

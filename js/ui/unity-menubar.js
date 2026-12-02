@@ -18,6 +18,8 @@ import {projectCreateTypes,createProjectDocument,listProjectDocuments,downloadPr
 import {createNativeAnimatorControllerFromSelection} from './project-animator-assets.js';
 import {copySelectedObjects,pasteObjectsFromClipboard} from './clipboard-controls.js';
 import {canSetSibling} from '../core/editor-sibling-order.js';
+import {toggleMaximizeScene} from './docking.js';
+import {openShortcutsWindow} from './editor-shortcuts.js';
 
 const MENU_ORDER=['Fichier','Édition','Assets','GameObject','Component','Game','Outils','Window','Aide'];
 const byId=id=>document.getElementById(id);
@@ -272,11 +274,12 @@ function menuSpec(){
   ],
   'Édition':[
    proxy('Annuler','#undo',{key:'Ctrl+Z',claims:['#undo','[data-studio-action="undo"]']}),
-   proxy('Rétablir','#redo',{key:'Ctrl+Y',claims:['#redo','[data-studio-action="redo"]']}),
+   proxy('Rétablir','#redo',{key:'Ctrl+Y',title:'Rétablir · aussi Ctrl+Maj+Z',claims:['#redo','[data-studio-action="redo"]']}),
    sep,
    action('Couper',()=>cutSelected(),hasSelection,{key:'Ctrl+X'}),
    action('Copier',copySelectedObjects,hasSelection,{key:'Ctrl+C'}),
    action('Coller',pasteObjectsFromClipboard,editing,{key:'Ctrl+V'}),
+   action('Coller comme enfant',pasteAsChild,()=>hasSelection()&&state.selected.length===1,{key:'Ctrl+Shift+V'}),
    studio('Dupliquer','duplicate',{key:'Ctrl+D',enabled:hasSelection}),
    action('Renommer',renameSelected,()=>hasSelection()&&state.selected.length===1,{key:'F2'}),
    studio('Supprimer','delete',{key:'Suppr',enabled:hasSelection}),
@@ -396,16 +399,16 @@ function menuSpec(){
   ],
   'Window':[
    sub('General',[
-    proxy('Scene','#sceneTab',{claims:['#sceneTab','[data-studio-action="scene"]']}),
-    proxy('Game','#gameTab'),
-    action('Hierarchy',()=>focusPanel('hierarchyPanel','#objects [data-object-id],#objects button'),()=>!!byId('hierarchyPanel')),
-    action('Inspector',()=>focusPanel('inspectorPanel'),()=>!!byId('inspectorPanel')),
-    proxy('Project','#projectTab'),
-    proxy('Console','#consoleTab',{claims:['#consoleTab','[data-studio-action="console"]']})
+    proxy('Scene','#sceneTab',{key:'Alt+1',claims:['#sceneTab','[data-studio-action="scene"]']}),
+    proxy('Game','#gameTab',{key:'Alt+2'}),
+    action('Hierarchy',()=>focusPanel('hierarchyPanel','#objects [data-object-id],#objects button'),()=>!!byId('hierarchyPanel'),{key:'Alt+4'}),
+    action('Inspector',()=>focusPanel('inspectorPanel'),()=>!!byId('inspectorPanel'),{key:'Alt+3'}),
+    proxy('Project','#projectTab',{key:'Alt+5'}),
+    proxy('Console','#consoleTab',{key:'Alt+7',claims:['#consoleTab','[data-studio-action="console"]']})
    ]),
    sub('Animation',[
     proxy('Animation Studio','#openAnimationStudio'),
-    proxy('Animation','#animationDockTab'),
+    proxy('Animation','#animationDockTab',{key:'Alt+6'}),
     proxy('SpriteFrames','#spriteFramesTab'),
     proxy('TileSet','#tileSetTab'),
     proxy('TileMap','#tileMapTab')
@@ -426,7 +429,7 @@ function menuSpec(){
     sep,
     proxy('Enregistrer ma disposition','#layoutSaveCustom'),
     proxy('Charger ma disposition','#layoutLoadCustom'),
-    proxy('Maximiser / restaurer la scène','#layoutMaximizeScene'),
+    proxy('Maximiser / restaurer la scène','#layoutMaximizeScene',{key:'Shift+Espace'}),
     sep,
     studio('Réinitialiser la disposition','resetLayout')
    ]),
@@ -436,7 +439,7 @@ function menuSpec(){
   ],
   'Aide':[
    link('Documentation','a[href^="./docs"]'),
-   studio('Raccourcis clavier','shortcuts',{key:'?'}),
+   action('Raccourcis clavier',()=>openShortcutsWindow(),()=>true,{key:'?'}),
    sep,
    link('Diagnostic WebGPU / WGSL','a[href*="webgpu"]'),
    link('Code source sur GitHub','a[href*="github.com"]')
@@ -605,7 +608,7 @@ function hierarchyContextItems(){
   action('Couper',cutSelected,hasSelection,{key:'Ctrl+X'}),
   action('Copier',copySelectedObjects,hasSelection,{key:'Ctrl+C'}),
   action('Coller',pasteObjectsFromClipboard,editing,{key:'Ctrl+V'}),
-  action('Coller comme enfant',pasteAsChild,()=>hasSelection()&&state.selected.length===1),
+  action('Coller comme enfant',pasteAsChild,()=>hasSelection()&&state.selected.length===1,{key:'Ctrl+Shift+V'}),
   sep,
   action('Renommer',renameSelected,()=>hasSelection()&&state.selected.length===1,{key:'F2'}),
   studio('Dupliquer','duplicate',{key:'Ctrl+D',enabled:hasSelection}),
@@ -766,6 +769,19 @@ function shortcuts(event){
  if(ctrl&&event.shiftKey&&key==='a'){event.preventDefault();if(hasSelection())openComponentBrowser();return}
  if(ctrl&&key==='f'&&(event.shiftKey||event.altKey)){event.preventDefault();if(hasSelection())(event.altKey?moveToView:alignWithView)();return}
  if(ctrl&&!event.shiftKey&&key==='b'){event.preventDefault();if(editing())byId('exportGame')?.click();return}
+ // Unity: Ctrl+Shift+V paste as child of the selected object.
+ if(ctrl&&event.shiftKey&&!event.altKey&&key==='v'){if(hasSelection()&&state.selected.length===1){event.preventDefault();pasteAsChild()}return}
+ // Windows: Alt+1…7 (Unity uses Ctrl+1…7, which the browser keeps for its tabs).
+ const windowIndex=event.altKey&&!ctrl&&!event.shiftKey?['Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7'].indexOf(event.code):-1;
+ if(windowIndex>=0){event.preventDefault();openWindowShortcut(windowIndex);return}
+ if(state.playing||ctrl||event.altKey)return;
+ // Unity: Shift+Space maximizes the Scene view; X switches the 3D handle between Local and Global.
+ if(event.shiftKey&&event.code==='Space'&&!flying){event.preventDefault();toggleMaximizeScene();return}
+ if(!event.shiftKey&&key==='x'&&!flying&&workspace.mode==='3d'){const b=byId('gizmoHandleRotation');if(b){event.preventDefault();b.click()}return}
+}
+function openWindowShortcut(index){
+ const open=[()=>byId('sceneTab')?.click(),()=>byId('gameTab')?.click(),()=>focusPanel('inspectorPanel'),()=>focusPanel('hierarchyPanel','#objects [data-object-id],#objects button'),()=>byId('projectTab')?.click(),()=>byId('animationDockTab')?.click(),()=>byId('consoleTab')?.click()];
+ open[index]?.();
 }
 
 export function initUnityMenubar(){

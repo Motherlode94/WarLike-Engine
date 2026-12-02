@@ -46,7 +46,7 @@ export async function loadRecordedSound(name){
 }
 export async function playRecordedSound(name,options={}){
  unlockAudio();if(!audio.enabled||!audio.context)return false;const buffer=await loadRecordedSound(name);if(!audio.enabled)return false;
- const source=audio.context.createBufferSource(),gain=audio.context.createGain();source.buffer=buffer;gain.gain.value=clamp(options.gain??.65,0,1);source.connect(gain);
+ const source=audio.context.createBufferSource(),gain=audio.context.createGain();source.buffer=buffer;gain.gain.value=clamp(options.gain??.65,0,1);if(Number.isFinite(options.pitch)&&source.playbackRate)source.playbackRate.value=clamp(Math.abs(options.pitch),.05,3);source.connect(gain);
  const pan=Number.isFinite(options.pan)&&audio.context.createStereoPanner?audio.context.createStereoPanner():null;
  const out=options.destination||audio.master;if(pan){pan.pan.value=clamp(options.pan,-1,1);gain.connect(pan);pan.connect(out)}else gain.connect(out);
  source.onended=()=>{source.disconnect();gain.disconnect();pan?.disconnect()};source.start();return true;
@@ -60,8 +60,9 @@ export function playSound(name,options={}){
  try{
   const [start,end,duration,type,amp]=preset;
   const osc=audio.context.createOscillator(),gain=audio.context.createGain();
-  osc.type=type;osc.frequency.setValueAtTime(start,now);
-  osc.frequency.exponentialRampToValueAtTime(Math.max(20,end),now+duration);
+  const pitch=Number.isFinite(options.pitch)?clamp(Math.abs(options.pitch),.05,3):1;
+  osc.type=type;osc.frequency.setValueAtTime(start*pitch,now);
+  osc.frequency.exponentialRampToValueAtTime(Math.max(20,end*pitch),now+duration);
   gain.gain.setValueAtTime(Math.max(.0001,amp*(options.gain??1)),now);
   gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
   osc.connect(gain);

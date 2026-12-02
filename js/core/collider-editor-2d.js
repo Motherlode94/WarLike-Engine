@@ -11,3 +11,5 @@ export function setColliderRect(o,key,rect){const c=o[key],shape=key==='circleCo
  c.offsetX=x-o.x;c.offsetY=y-o.y;
 }
 export function drawColliderHandles(ctx,o,zoom){const s=colliderShape2d(o),k=7/Math.max(.01,zoom);ctx.save();ctx.fillStyle='#56ed82';for(const [,x,y] of colliderHandles(s))ctx.fillRect(x-k/2,y-k/2,k,k);ctx.restore()}
+
+export function opaqueBounds(data,width,height){let left=width,top=height,right=-1,bottom=-1;for(let y=0;y<height;y++)for(let x=0;x<width;x++)if(data[(y*width+x)*4+3]>16){left=Math.min(left,x);top=Math.min(top,y);right=Math.max(right,x);bottom=Math.max(bottom,y)}return right<0?null:{x:left/width,y:top/height,w:(right-left+1)/width,h:(bottom-top+1)/height}}

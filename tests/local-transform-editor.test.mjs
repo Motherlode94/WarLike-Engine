@@ -21,3 +21,5 @@ test('complete reset aligns custom child pivot with parent pivot at unit local s
 
 import {setHierarchySize3d} from '../js/core/local-transform-editor.js';
 test('3D parent scale propagates to nested offsets without changing child mesh dimensions',()=>{const p={id:1,x:0,y:0,w:64,h:64,depth3d:64},c={id:2,parentId:1,x:64,y:0,w:64,h:64,depth3d:64},g={id:3,parentId:2,x:128,y:0,w:64,h:64,depth3d:64};setHierarchySize3d([p,c,g],p,{w:128});near(c.x,128);near(g.x,256);near(c.w,64);near(c.worldMatrix3d[0],2);near(g.worldMatrix3d[0],2);setHierarchySize3d([p,c,g],p,{w:64});near(c.x,64);near(g.x,128);near(g.worldMatrix3d[0],1)});
+
+test('serialized affine hierarchy retains inherited scale after rehydration',()=>{const p={id:1,x:0,y:0,w:64,h:64,depth3d:64},c={id:2,parentId:1,x:64,y:0,w:64,h:64,depth3d:64,rotation:45};setHierarchySize3d([p,c],p,{w:128});const saved=JSON.parse(JSON.stringify([p,c]));const before=[...saved[1].worldMatrix3d];setHierarchySize3d(saved,saved[0],{w:128});for(let i=0;i<16;i++)near(saved[1].worldMatrix3d[i],before[i])});

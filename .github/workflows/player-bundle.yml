@@ -4,7 +4,7 @@ name: Player bundle (exported games)
 on:
   pull_request:
   push:
-    branches: [main, feat/ws-phy01-rigidbody, feat/edit-collider-2d, feat/camera-background-2d, feat/bg02-image, feat/bg03-fit, feat/bg04-parallax, feat/bg05-repeat, feat/bg06-certification, fix/local-transform-hierarchy, fix/hierarchy-runtime-inheritance, feat/sprite-pivot-2d]
+    branches: [main, feat/ws-phy01-rigidbody, feat/edit-collider-2d, feat/camera-background-2d, feat/bg02-image, feat/bg03-fit, feat/bg04-parallax, feat/bg05-repeat, feat/bg06-certification, fix/local-transform-hierarchy, fix/hierarchy-runtime-inheritance, feat/sprite-pivot-2d, feat/bg07-main-integration]
     paths-ignore:
       - js/runtime/player.bundle.js
       - runtime-files.json
@@ -51,6 +51,16 @@ jobs:
           if ! git diff --cached --quiet; then
             git commit -m "build(runtime): regenerate hierarchy transform bundle"
             git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+      - name: Rebuild BG.07 integration bundle
+        if: github.event_name == 'push' && github.ref == 'refs/heads/feat/bg07-main-integration' && github.repository == 'Motherlode94/WarLike-Engine'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- js/runtime/player.bundle.js runtime-files.json js/core/player-modules.js
+          if ! git diff --cached --quiet; then
+            git commit -m "build(runtime): regenerate BG.07 runtime"
+            git push origin HEAD:feat/bg07-main-integration
           fi
       - name: Pull request — generated files must be committed
         if: github.event_name == 'pull_request'

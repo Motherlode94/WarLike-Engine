@@ -152,6 +152,7 @@ export const playerModules=[
   "js/core/sky-pass-3d.js",
   "js/core/spatial-index-3d.js",
   "js/core/sprite-2d-unity.js",
+  "js/core/sprite-pivot-2d.js",
   "js/core/sprite-animation-2d.js",
   "js/core/state.js",
   "js/core/stylized-water.js",

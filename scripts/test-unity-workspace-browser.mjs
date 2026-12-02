@@ -256,6 +256,13 @@ try{
   console.log('P0 floating window bounds',JSON.stringify({kind,rect,viewport:{width:1440,height:900}}));
   await page.screenshot({path:path.join(out,'dock-'+kind+'-floating.png')});
   if(kind==='hierarchy'){
+   const tree=page.locator('#objects');await tree.click({button:'right'});
+   const menu=page.locator('.unity-context-host .unity-menu-root');await menu.waitFor({state:'visible'});
+   const front=await menu.evaluate(n=>{const r=n.getBoundingClientRect();const hit=document.elementFromPoint(r.left+r.width/2,r.top+Math.min(16,r.height/2));return !!hit&&n.contains(hit)});
+   assert.ok(front,'Context menu must be hit-testable above a floating Hierarchy');
+   await page.keyboard.press('Escape');await menu.waitFor({state:'detached'});
+  }
+  if(kind==='hierarchy'){
    const title=await page.locator('#hierarchyPanel .dock-title > span').first().boundingBox();
    assert(title&&title.width>0,'Floating Hierarchy keeps a draggable title');
    const startX=title.x+Math.min(35,title.width/2),startY=title.y+title.height/2;

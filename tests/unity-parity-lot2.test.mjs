@@ -49,7 +49,8 @@ test('Editor creates Capsule (1 × 2 × 1 m, capsule collider), Quad and UI Imag
   const g=colliderGeometry3d(capsule);assert.equal(g.shape,'capsule');assert.equal(g.radius,.5);assert.equal(g.halfHeight,.5);
   assert.ok(createSceneItem('quad'));const quad=state.entities.at(-1);
   assert.deepEqual([quad.w,quad.h,quad.depth3d,quad.collision3d],[64,64,2,false]);
-  assert.equal(createSceneItem('ui-image'),false,'Image needs a Canvas');assert.equal(state.entities.length,2);
+  // Unity: GameObject > UI > Image without a Canvas creates the Canvas and an EventSystem.
+  assert.ok(createSceneItem('ui-image'));{const auto=state.entities.at(-1),host=state.entities.find(e=>e.id===auto.parentId);assert.ok(host?.uiCanvas,'parented to a new Canvas');assert.equal(state.entities.filter(e=>e.eventSystem).length,1);assert.equal(state.entities.length,5)}
   assert.ok(createSceneItem('canvas'));const canvas=state.entities.at(-1);
   assert.ok(createSceneItem('ui-image'));const image=state.entities.at(-1);
   assert.deepEqual([image.parentId,image.uiElement.kind,image.uiElement.color,image.uiRect.sizeDelta],[canvas.id,'image','#ffffff',[100,100]]);

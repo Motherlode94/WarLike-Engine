@@ -39,7 +39,7 @@ export function classChain(classes,name){
  return chain;
 }
 /** `name` is `type` or one of its subclasses. @param {ClassTable} classes @param {string} name @param {string} type */
-export const isSubclassOf=(classes,name,type)=>classChain(classes,name).some(c=>c.name===type);
+export const isSubclassOf=(classes,name,type)=>classChain(classes,name).some(c=>c.name===type||(/** @type {any} */(c).interfaces||[]).some((/** @type {string} */i)=>isSubclassOf(classes,i,type)));
 
 /**
  * The field, property or method `member` seen from class `name` (nearest definition first).
@@ -89,6 +89,8 @@ export function countReachable(root,limit=MAX_REACHABLE_OBJECTS){
  */
 export function snapshotScriptValue(value,ids=new Map()){
  if(!value||typeof value!=='object')return value;
+ // Delegates (lambdas, events) hold code: they are not saved (an event field comes back empty).
+ if(value.$native==='Lambda'||value.$native==='Delegate')return null;
  if(ids.has(value))return {$ref:ids.get(value)};
  if(Array.isArray(value))return value.map(v=>snapshotScriptValue(v,ids));
  if(isScriptObject(value)||value.$list||value.$dict){const id=ids.size+1;ids.set(value,id);const out=/** @type {any} */({$id:id});for(const [k,v] of Object.entries(value))out[k]=snapshotScriptValue(v,ids);return out}

@@ -67,7 +67,7 @@ test('inheritance rules: override, abstract, base constructor, cycles, names',()
  assert.match(messageOf('class A:B{}\nclass B:A{}'),/Héritage circulaire/);
  assert.match(messageOf('Start(){}\nclass A:MonoBehaviour{}'),/Seul le script lui-même hérite de MonoBehaviour/);
  assert.match(messageOf('class Events{}\nStart(){}'),/Nom de classe réservé/);
- assert.match(messageOf('class A{public static int n;}\nStart(){}'),/static ne sont pas pris en charge/);
+ assert.match(messageOf('class A{public static int n;}\nStart(){A a=new A();int k=a.n;}'),/n est static : écris A\.n/);
  assert.match(messageOf('class A{}\nclass B{}\nStart(){A a=new B();}'),/B n’est pas un A\./);
  assert.match(messageOf('class A{}\nclass B:A{}\nStart(){A a=new A();B b=a;}'),/utilise « as B »/);
  assert.match(messageOf('class A{}\nStart(){int n=new A();}'),/ne va pas dans une variable int/);

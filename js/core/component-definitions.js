@@ -261,6 +261,10 @@ export function hasObjectComponent(object,id){return id==='sequence'?!!object.se
 export function addObjectComponent(object,id,mode){
  const definition=componentChoices(mode).find(d=>d.id===id);if(!definition)return false;
  if(id==='sequence'&&object.sequence){object.sequences??=[];if(object.sequences.length>=32)return false;object.sequences.push(definition.create());return true}
+ if(['warScripts','webScripts'].includes(id)){
+  const list=object[id]??[];if(!Array.isArray(list)||list.length>=8)return false;
+  object[id]=[...list,...definition.create()];return true;
+ }
  if(hasObjectComponent(object,id))return false;
  object[id]=definition.create();if(id==='platformMotion'){if(mode==='3d'){object.collider3d??=defaultCollider3d();object.rigidbody3d={...defaultRigidbody3d(),...object.rigidbody3d,enabled:true,kinematic:true};object.collision3d=true;}else{object.collider2d??=defaultCollider2d();object.rigidbody2d={...defaultRigidbody2d(),...object.rigidbody2d,enabled:true,bodyType:'kinematic',vx:0,vy:0};object.collision2d=true;}}if(id==='collider2d')object.collision2d=true;if(id==='superhero'){object.rpgProgression??=defaultRpgProgression();object.animatorGraph??=defaultAnimatorGraph();object.stats??=defaultStats()}if(id==='survival'){object.stats??=defaultStats();object.inventory??={capacity:24,items:[],equipment:{weapon:null,armor:null}}}if(id==='controller3d'){object.collider3d??={...defaultCollider3d(),shape:'capsule'};object.collision3d=true;}if(['rigidbody3d','joint3d'].includes(id)){object.collider3d??=defaultCollider3d();object.collision3d=true;if(id==='joint3d')object.rigidbody3d??={...defaultRigidbody3d(),lockRotations:false}}if(id==='aircraftLandingGear'){
   object.aircraftPhysics??={...defaultAirplanePhysics(),enabled:true};

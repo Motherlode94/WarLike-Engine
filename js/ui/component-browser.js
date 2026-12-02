@@ -146,7 +146,7 @@ export function renderComponentBrowser(parent,owner,nativeCatalog,openScript){
  heading.setAttribute('aria-label','Ajouter un composant WarLike');
  root.append(heading);
  const options=componentChoices(workspace.mode)
-  .map(d=>({...d,name:unityComponentNames[d.id]||d.name,cardTitle:d.name,runtime:d.runtime||'web',attached:d.id==='sequence'?false:owner[d.id]!=null,add:()=>addObjectComponent(owner,d.id,workspace.mode)}));
+  .map(d=>({...d,name:unityComponentNames[d.id]||d.name,cardTitle:d.name,runtime:d.runtime||'web',attached:d.id==='sequence'?false:['warScripts','webScripts'].includes(d.id)?(owner[d.id]?.length||0)>=8:owner[d.id]!=null,add:()=>addObjectComponent(owner,d.id,workspace.mode)}));
  if(workspace.mode==='3d')options.push({
   id:'light',name:unityComponentNames.light,cardTitle:'Lighting 3D',category:'Rendu et scène',
   description:'Éclaire la scène 3D. Lumière ponctuelle par défaut ; le type (spot, directionnelle) se choisit dans le composant.',runtime:'web',
@@ -237,7 +237,8 @@ export function renderComponentBrowser(parent,owner,nativeCatalog,openScript){
   if(option.add()){
    record('Ajouter '+option.name);notify();
    requestAnimationFrame(()=>{
-    const card=[...document.querySelectorAll('#properties>.inspector-component')].find(el=>el.dataset.componentKey===(option.cardKey||option.id)||el.dataset.componentTitle===(option.cardTitle||option.name));
+    const matches=[...document.querySelectorAll('#properties>.inspector-component')].filter(el=>el.dataset.componentKey===(option.cardKey||option.id)||el.dataset.componentTitle===(option.cardTitle||option.name));
+    const card=['warScripts','webScripts'].includes(option.id)?matches.at(-1):matches[0];
     if(card){card.open=true;card.scrollIntoView({block:'nearest'})}
    });
   }

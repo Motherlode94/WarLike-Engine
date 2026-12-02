@@ -19,6 +19,9 @@ import {ScriptLifecycle} from './script-lifecycle.js';
 import {moveBody2d} from './physics-2d.js';
 import {moveBody3d} from './collision-3d.js';
 import {callSaveScript,readPersistedField,writePersistedFields} from './script-api-save.js';
+import {createUnityApi,unityText,isNative,isEnum,isVector} from './script-api-unity.js';
+import {instantiateObject,destroyObject,prefabRuntime} from './script-api-prefab.js';
+import {moveCharacter,simpleMoveCharacter} from './character-controller-3d.js';
 import {PREFAB_SCRIPT_CALLS,callPrefabScript} from './script-api-prefab.js';
 const prefabCalls=new Set(PREFAB_SCRIPT_CALLS);
 import {snapshotWarScriptFields,snapshotScriptValue,restoreScriptValue} from './script-api-oop.js';
@@ -97,8 +100,21 @@ const bounded=(value,min,max)=>Math.min(max,Math.max(min,numeric(value)));
  * @param {ScriptContext} ctx
  * @param {{delta:number,elapsed:number}} clock
  * @param {WarScriptComponent} component
+ * @param {any} [scripts] the other scripts of the scene (Unity API)
  */
-export function createScriptApi(entity,ctx,clock,component){
+export function createScriptApi(entity,ctx,clock,component,scripts=null){
+ // MonoBehaviour API (GameObject, Rigidbody, Vector3, Physics.Raycast…). A script created with the Unity axes
+ // (component.unityAxes) also reads transform.* in Unity's frame: object centre, y up in 2D.
+ if(!ctx.prefs)ctx.prefs=(/** @type {string} */name,/** @type {any[]} */args)=>{
+  if(name==='Save')return null;
+  const typed=/^(Set|Get)(Int|Float|String)$/.exec(name);
+  if(typed){const fallback=typed[2]==='String'?'':0;return callSaveScript(ctx,'Save.'+name,typed[1]==='Get'?[args[0],args.length>1?args[1]:fallback]:args)}
+  return callSaveScript(ctx,'Save.'+name,args)};
+ const unity=createUnityApi({entity,ctx,component:component||{},clock,scripts});
+ const unityAxes=component?.unityAxes===true;
+ const transformRef=()=>unity.read('transform');
+ const unityRead=(/** @type {string} */name)=>{const segs=name.split('.');let v=transformRef();for(const k of segs.slice(1))v=unity.get(v,k);return v};
+ const unityWrite=(/** @type {string} */name,/** @type {any} */value)=>{const segs=name.split('.');if(segs.length===2){unity.set(transformRef(),segs[1],value);return}const parent=unity.get(transformRef(),segs[1]);unity.set(parent,segs[2],value);unity.set(transformRef(),segs[1],parent)};
  const three=ctx.mode==='3d',position=()=>({x:entity.x/64,y:three?Number(entity.elevation3d||0):entity.y/64,z:three?entity.y/64:0});
  const gdRotation=(/** @type {string} */name)=>{const m=/^gd\.rotation(Degrees)?(2d|3d)(?:\.([xyz]))?$/.exec(name);if(!m)return null;const [,degrees,dimension,axis]=m;if((dimension==='3d')!==three)throw Error('Rotation GDScript incompatible avec la dimension de la scène.');return {property:'transform.rotation.'+(axis||'z'),factor:degrees?1:Math.PI/180};};
  const cameraConfig=()=>three?(entity.sceneCamera3d||entity.cameraRig):entity.camera2d;
@@ -109,6 +125,7 @@ export function createScriptApi(entity,ctx,clock,component){
   * @returns {any}
   */
  const read=name=>{
+  if(unityAxes&&name.startsWith('transform.'))return unityRead(name);
   const gd=gdRotation(name);if(gd)return read(gd.property)*gd.factor;
   if(name==='gd.visible')return (ctx.entities.find(o=>o.id===entity.godotNode?.visualId&&o.parentId===entity.id&&o.godotVisual===true)||entity).visible!==false;
   if(name==='collision.otherId'||name==='trigger.otherId')return component?.runtime?.physicsContact?.kind===name.split('.')[0]?component.runtime.physicsContact.otherId:0;
@@ -135,6 +152,7 @@ export function createScriptApi(entity,ctx,clock,component){
   * @param {any} value
   */
  const write=(name,value)=>{
+  if(unityAxes&&name.startsWith('transform.')){unityWrite(name,value);return}
   const gd=gdRotation(name);if(gd){write(gd.property,numeric(value)/gd.factor);return}
   if(name==='gd.visible'){warScriptValue('bool',value);const target=ctx.entities.find(o=>o.id===entity.godotNode?.visualId&&o.parentId===entity.id&&o.godotVisual===true)||entity;target.visible=value;return}
   if(name==='transform.position'){warScriptValue('Vector3',value);const x=numeric(value.x),y=numeric(value.y),z=numeric(value.z);entity.x=x*64;if(three){entity.elevation3d=y;entity.y=z*64}else entity.y=y*64;return}
@@ -175,6 +193,14 @@ export function createScriptApi(entity,ctx,clock,component){
   * @param {any[]} args
   */
  const call=(name,args)=>{
+  // Names shared by the historical API and Unity: Unity's form when the arguments are Unity values.
+  if((name==='Instantiate'||name==='Destroy')&&args.some(isNative))return unity.call(name,args);
+  if((name==='Input.GetKey'||name==='Input.GetKeyDown')&&args.some(isEnum))return unity.call(name,args);
+  if((name==='transform.Translate'||name==='transform.Rotate')&&(unityAxes||args.some(isVector)))return unity.invoke(transformRef(),name.slice(10),args);
+  if(unityAxes&&!three&&(name==='Move'||name==='Rotate')){
+   if(name==='Move'){if(args.length!==3)throw Error('Move attend x, y, z en mètres.');const [x,y]=args.map(numeric);moveBody2d(entity,x*64,-y*64,ctx.entities);return null}
+   if(args.length===1){entity.rotation=Number(entity.rotation||0)-numeric(args[0]);return null}}
+  if(name==='Log'||name==='Debug.Log'){if(args.length!==1)throw Error('Log attend une valeur.');ctx.log?.(unityText(args[0])??(args[0]===null?'Null':String(args[0])),'info',entity);return null}
   if(name.startsWith('Save.')||name.startsWith('JSON.'))return callSaveScript(ctx,name,args);
   if(prefabCalls.has(name))return callPrefabScript(entity,ctx,name,args);
   if(eventCalls.has(name))return callEventsScript(entity,ctx,component,name,args);
@@ -233,7 +259,7 @@ export function createScriptApi(entity,ctx,clock,component){
   if(name==='SetLight'){if(args.length!==1)throw Error(name+' attend une valeur.');write('light.enabled',args[0]);return null}
   return warScriptBuiltin(name,args);
  };
- return {read,write,call};
+ return {read,write,call,unity};
 }
 // The native entity hierarchy is authoritative. Order GDScript callbacks
 // without moving legacy WarScript callbacks relative to each other.
@@ -275,7 +301,37 @@ export class WarScriptRuntime {
   /** @type {Map<WarScriptComponent,ScriptEntry>} */this.instances=new Map();this.elapsed=0;this.fixed=0;
   /** @type {ScriptContext|null} */this.context=null;
   /** @type {string[]} */this.errors=[];
-  /** @type {GdOrder} */this.gdOrder={enter:[],ready:[],exit:[]}}
+  /** @type {GdOrder} */this.gdOrder={enter:[],ready:[],exit:[]};
+  /** Static fields shared by every instance of a script class. @type {Map<string,Record<string,any>>} */this.statics=new Map();
+  this.crossDepth=0}
+ /** The other scripts of the scene, for GetComponent<OtherScript>() and SendMessage. */
+ scriptsApi(){
+  const runtime=this,entries=()=>[...this.instances.values()].filter(e=>!e.failed&&e.instance&&e.attached());
+  const entryOf=(/** @type {number} */id,/** @type {string} */script)=>entries().find(e=>e.entity.id===id&&e.program?.className===script)||null;
+  const need=(/** @type {number} */id,/** @type {string} */script)=>{const e=entryOf(id,script);if(!e)throw Error('MissingReferenceException : le script '+script+' n’est plus sur l’objet.');return e};
+  const cross=(/** @type {()=>any} */fn)=>{if(++runtime.crossDepth>8){runtime.crossDepth--;throw Error('Appels entre scripts trop imbriqués (8).')}try{return fn()}finally{runtime.crossDepth--}};
+  const publicField=(/** @type {any} */e,/** @type {string} */name)=>{const f=e.program.fields.find((/** @type {any} */f)=>f.name===name);if(!f)throw Error(e.program.className+' n’a pas de champ '+name+'.');if(!f.public&&!f.property&&!f.static)throw Error(e.program.className+'.'+name+' est privé : ajoute public.');return f};
+  return {
+   find:(/** @type {number} */id,/** @type {string} */script)=>!!entryOf(id,script),
+   getField(/** @type {number} */id,/** @type {string} */script,/** @type {string} */name){const e=need(id,script),f=publicField(e,name);return f.static?runtime.staticsOf(script)?.[name]:e.instance.fields[name]},
+   setField(/** @type {number} */id,/** @type {string} */script,/** @type {string} */name,/** @type {any} */value){const e=need(id,script),f=publicField(e,name);if(f.readonlyOutside||f.readonly||f.constant)throw Error(script+'.'+name+' est en lecture seule.');const v=warScriptValue(f.type,value,e.program.classes);if(f.static)/** @type {any} */(runtime.staticsOf(script))[name]=v;else e.instance.fields[name]=v},
+   call(/** @type {number} */id,/** @type {string} */script,/** @type {string} */name,/** @type {any[]} */args){const e=need(id,script);if(!Object.hasOwn(e.program.methods,name))throw Error(script+' n’a pas de méthode '+name+'.');return cross(()=>{const r=e.instance.run(name,args);e.component.runtime.fields=snapshotWarScriptFields(e.instance.fields);return r})},
+   send(/** @type {number} */id,/** @type {string} */method,/** @type {any[]} */args){for(const e of entries())if(e.entity.id===id&&Object.hasOwn(e.program.methods,method)){const n=e.program.methodSignatures[method].parameters.length;cross(()=>runtime.invoke(e,method,false,args.slice(0,n)))}},
+   characterMove(/** @type {any} */o,/** @type {string} */name,/** @type {any} */v){
+    const ctx=runtime.context,dt=Math.max(1e-4,Number(runtime.frameDelta)||1/60);
+    if(ctx?.mode!=='3d'){moveBody2d(o,v.x*64*(name==='SimpleMove'?dt:1),-(v.y)*64*(name==='SimpleMove'?dt:1),/** @type {any} */(ctx?.entities||[]));return name==='SimpleMove'?true:{$enum:'CollisionFlags',value:'None'}}
+    if(name==='SimpleMove')return simpleMoveCharacter(o,v.x,Number(v.z)||0,ctx.entities,dt);
+    const flags=Number(moveCharacter(o,v.x,v.y,Number(v.z)||0,ctx.entities,dt))||0;
+    return {$enum:'CollisionFlags',value:flags&4?'Below':flags&1?'Sides':flags&2?'Above':'None'}},
+   instantiate(/** @type {any} */source,/** @type {number|undefined} */parentId){const ctx=runtime.context;if(!ctx)throw Error('Instantiate indisponible hors Play.');const id=instantiateObject(ctx,source.id,{parentId});const copy=ctx.entities.find(o=>o.id===id);if(!copy)throw Error('Instantiate a échoué.');return copy},
+   destroy(/** @type {any} */o,/** @type {number} */delay){const ctx=runtime.context;if(delay>0){prefabRuntime.timers.push({id:o.id,remaining:Math.min(3600,delay)});return}destroyObject(/** @type {any} */(ctx?.entities||[]),o.id)},
+   destroyScript(/** @type {any} */o,/** @type {string} */script){const e=entries().find(e=>e.entity===o&&e.program?.className===script);if(e&&Array.isArray(o.warScripts))o.warScripts=o.warScripts.filter((/** @type {any} */c)=>c!==e.component)},
+   legacy(/** @type {any} */o,/** @type {string} */legacyName,/** @type {any[]} */args){const ctx=runtime.context;if(!ctx)throw Error('Indisponible hors Play.');return createScriptApi(o,ctx,{delta:Number(runtime.frameDelta)||0,elapsed:runtime.elapsed},/** @type {any} */(null)).call(legacyName,args)},
+   createPrimitive(/** @type {any} */type){throw Error('GameObject.CreatePrimitive n’est pas encore disponible : duplique un objet de la scène avec Instantiate.')}
+  };
+ }
+ /** @param {string} className */
+ staticsOf(className){return this.statics.get(className)||null}
  /**
   * @param {ScriptEntry} entry
   * @param {any} error
@@ -300,7 +356,7 @@ export class WarScriptRuntime {
   this.context=ctx;const live=new Set();let total=0;
   for(const entity of ctx.entities)for(const component of entity.warScripts||[]){live.add(component);let entry=this.instances.get(component);if(component.enabled!==false&&++total>64)break;if(entry){Object.assign(entry.context,ctx);continue;}
    const clock={delta:0,elapsed:this.elapsed};const created=/** @type {ScriptEntry} */({entity,component,clock,context:{...ctx},failed:false,attached:()=>created.context.entities.includes(entity)&&!entity._sequenceDestroyed&&!!entity.warScripts?.includes(component)});entry=created;component.runtime??={started:false,fields:{},error:''};component.runtime.error='';
-   try{const program=compileAttachedScript(component,ctx.project);if(!program.ok)throw Error('WarScript invalide : '+program.diagnostics.map((/** @type {any} */d)=>d.line+':'+d.column+' '+d.message).join(' ; '));if(program.gdBase&&program.gdBase!=='Node'&&(program.gdBase==='Node3D')!==(ctx.mode==='3d'))throw Error('Type '+program.gdBase+' incompatible avec la scène '+ctx.mode+'.');created.gd=!!program.gdBase;created.program=program;created.instance=createWarScriptInstance(program,createScriptApi(entity,created.context,clock,component),{values:component.values||{},saved:component.runtime.started||component.runtime.awakened?component.runtime.fields:null});this.restorePersisted(created,program);created.lifecycle=new ScriptLifecycle(created,(/** @type {string} */hook,/** @type {boolean} */cleanup)=>this.invoke(created,hook,cleanup));this.instances.set(component,created);
+   try{const program=compileAttachedScript(component,ctx.project);if(!program.ok)throw Error('WarScript invalide : '+program.diagnostics.map((/** @type {any} */d)=>d.line+':'+d.column+' '+d.message).join(' ; '));if(program.gdBase&&program.gdBase!=='Node'&&(program.gdBase==='Node3D')!==(ctx.mode==='3d'))throw Error('Type '+program.gdBase+' incompatible avec la scène '+ctx.mode+'.');created.gd=!!program.gdBase;created.program=program;const statics=program.className?(this.statics.get(program.className)||(this.statics.set(program.className,{}),this.statics.get(program.className))):null;created.instance=createWarScriptInstance(program,createScriptApi(entity,created.context,clock,component,this.scriptsApi()),{values:component.values||{},saved:component.runtime.started||component.runtime.awakened?component.runtime.fields:null,...(statics?{statics,staticsOf:(/** @type {string} */name)=>this.staticsOf(name)}:{})});this.restorePersisted(created,program);created.lifecycle=new ScriptLifecycle(created,(/** @type {string} */hook,/** @type {boolean} */cleanup)=>this.invoke(created,hook,cleanup));this.instances.set(component,created);
    }catch(error){this.instances.set(component,created);this.report(created,error)}
   }
   this.disposeDetached(ctx,entry=>!live.has(entry.component));
@@ -349,12 +405,16 @@ export class WarScriptRuntime {
   * @param {ScriptContext} ctx
   */
  update(dt,ctx){
-  const delta=Math.min(.1,Math.max(0,Number(dt)||0));this.elapsed+=delta;this.sync(ctx);this.fixed+=delta;
+  const delta=Math.min(.1,Math.max(0,Number(dt)||0));this.elapsed+=delta;this.frameDelta=delta;this.sync(ctx);this.fixed+=delta;
   const entries=[...this.instances.values()],enter=orderGdEntries(entries,this.gdOrder.enter),ready=orderGdEntries(entries,this.gdOrder.ready);
   for(const entry of enter)if(entry.lifecycle){entry.clock.elapsed=this.elapsed;entry.clock.delta=delta;this.phase(entry,'activation')}
   for(const entry of ready)if(entry.lifecycle)this.phase(entry);
   while(this.fixed>=.02-1e-8){this.fixed-=.02;for(const entry of enter)if(entry.lifecycle){entry.clock.delta=.02;this.phase(entry,'FixedUpdate')}}
   for(const entry of enter)if(entry.lifecycle){entry.clock.delta=delta;this.phase(entry,'Update')}
+  // Coroutines and Invoke run after Update, like Unity; an inactive GameObject stops them.
+  for(const entry of enter){if(!entry.instance?.tick||entry.failed)continue;
+   if(entry.entity.enabled===false||!entry.attached()||entry.lifecycle&&!entry.lifecycle.awakened){if(entry.entity.enabled===false&&entry.instance.pending)entry.instance.stopCoroutines();continue}
+   try{entry.clock.delta=delta;entry.instance.tick(delta,Number(ctx.time?.unscaledDelta)||delta);entry.component.runtime.fields=snapshotWarScriptFields(entry.instance.fields)}catch(error){this.report(entry,error)}}
   this.deliverEvents(enter);
   this.flushPersisted(ctx);
  }
@@ -380,10 +440,12 @@ export class WarScriptRuntime {
    if(entry.entity.id!==event.ownerId||!entry.lifecycle||entry.failed)continue;
    entry.lifecycle.refresh();if(!entry.lifecycle.active)continue;
    entry.component.runtime.physicsContact={kind:event.kind,otherId:event.otherId,otherName:event.otherName};
-   try{this.invoke(entry,method)}finally{delete entry.component.runtime.physicsContact}
+   const takes=entry.program?.methodSignatures?.[method]?.parameters?.length===1;
+   /** @type {any[]} */let args=[];if(takes)try{args=[entry.instance.unityContact?.(event)??createUnityApi({entity:entry.entity,ctx:entry.context,component:entry.component,clock:entry.clock,scripts:this.scriptsApi()}).contactArgument(event)]}catch(error){this.report(entry,error);continue}
+   try{this.invoke(entry,method,false,args)}finally{delete entry.component.runtime.physicsContact}
   }
  }
  late(){this.disposeDetached(this.context);for(const entry of this.instances.values())if(entry.lifecycle){if(!entry.attached()){this.disposeDetached(this.context);continue;}this.phase(entry,'LateUpdate')}this.disposeDetached(this.context)}
- stop(){this.flushPersisted(this.context);for(const entry of orderGdEntries([...this.instances.values()],this.gdOrder.exit))entry.lifecycle?.dispose();this.instances.clear();this.elapsed=0;this.fixed=0;this.context=null;this.errors=[];this.gdOrder={enter:[],ready:[],exit:[]}}
+ stop(){this.flushPersisted(this.context);for(const entry of orderGdEntries([...this.instances.values()],this.gdOrder.exit))entry.lifecycle?.dispose();this.instances.clear();this.elapsed=0;this.fixed=0;this.context=null;this.errors=[];this.gdOrder={enter:[],ready:[],exit:[]};this.statics=new Map();this.crossDepth=0}
 }
 export const warScriptRuntime=new WarScriptRuntime();

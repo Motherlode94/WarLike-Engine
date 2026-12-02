@@ -1,6 +1,7 @@
 // WarLike 2D Play loop: scripts, physics 2D, Blueprints, cameras. Game behaviour (moving the
 // player, shooting, health, enemies…) belongs to scripts: there is no built-in character here.
 // Play simulation is independent from the canvas currently displayed (2D or 3D).
+import {bindPointerState} from './pointer-state.js';
 import {profileScope} from './runtime-profiler.js';
 import {runRuntimeFrame} from './runtime-session.js';
 import {isLanGuest} from './lan-state.js';
@@ -107,6 +108,7 @@ export function startGameSimulation(){
 /** Mouse position in the world, for scripts (Input.mousePosition). */
 export const pointer={x:0,y:0,down:false};
 export function bindGameInput(canvas){
+ bindPointerState(canvas);
  canvas.addEventListener('pointermove',e=>{const rect=canvas.getBoundingClientRect(),c=state.camera;pointer.x=((e.clientX-rect.left)*canvas.clientWidth/rect.width-c.x)/c.zoom;pointer.y=((e.clientY-rect.top)*canvas.clientHeight/rect.height-c.y)/c.zoom});
  canvas.addEventListener('pointerdown',e=>{if(state.playing&&e.button===0)pointer.down=true});
  const release=()=>{pointer.down=false};globalThis.addEventListener?.('pointerup',release);globalThis.addEventListener?.('blur',release);

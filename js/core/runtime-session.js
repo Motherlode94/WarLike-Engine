@@ -15,6 +15,8 @@ import {playSound} from './audio.js';
 import {webScriptRuntime} from './web-script-runtime.js';
 import {nativeScriptEntities,nativeScriptSources} from './csharp-sources.js';
 import {warScriptRuntime} from './war-script-runtime.js';
+import {gameTime,advanceGameTime,resetGameTime} from './game-time.js';
+import {pointerState,endPointerFrame,resetPointerState} from './pointer-state.js';
 import {physicsContactEvents2d} from './physics-contact-events-2d.js';
 import {physicsContactEvents3d} from './physics-contact-events-3d.js';
 import {activeRapierScene3d} from './rapier-physics-3d.js';
@@ -51,7 +53,7 @@ export function stopRuntimeSession(){
  const errors=cleanupPlay([
   ()=>physicsContactEvents2d.reset(),()=>physicsContactEvents3d.reset(),resetAnimationRuntime,()=>webScriptRuntime.stop(),
   ()=>{if(stopNative)Promise.resolve(requestNative('/stop',{revision:stoppedRevision})).catch(()=>{})},
-  ()=>warScriptRuntime.stop(),resetScriptSaves,resetPrefabRuntime,()=>resetScriptEvents(),announce
+  ()=>warScriptRuntime.stop(),resetGameTime,resetPointerState,resetScriptSaves,resetPrefabRuntime,()=>resetScriptEvents(),announce
  ]);
  resetGamepadInput(state);
  if(errors.length)throw new AggregateError(errors,'Nettoyage du runtime incomplet');
@@ -63,7 +65,7 @@ export function stopRuntimeSession(){
 // WS.24: a Blueprint signal reaches the scripts subscribed to the event of the same name.
 addSequenceSignalListener((name,actorId)=>{if(state.playing)queueSignalEvent(name,actorId)});
 const saveScriptGame=slot=>{saveGameSlot({entities:state.entities,globals:sequenceRuntime.globals,fired:sequenceRuntime.fired,signals:sequenceRuntime.signals,signalActors:sequenceRuntime.signalActors},slot);emitSequenceSignal('game:saved');return true};
-const scriptContext=()=>({entities:state.entities,project:gameProject,mode:workspace.mode,globals:sequenceRuntime.globals,keys:scriptFrameInput?.keys??new Set(gameplayKeys(state.keys)),pressedKeys:scriptFrameInput?.pressedKeys??new Set(gameplayInputBlocked()?[]:state.keyPresses),previousKeys:scriptFrameInput?.previousKeys??scriptPreviousKeys,signal:emitSequenceSignal,requestScene:queueWarScriptScene,saveGame:saveScriptGame,loadGame:slot=>queueLoadGame({},slot),hasSave:slot=>hasGameSlot({},slot),log:(message,level,entity)=>globalThis.document?.dispatchEvent(new CustomEvent('warlike:script-log',{detail:{message:(entity.name||'GameObject')+' · '+message,level}}))});
+const scriptContext=()=>({time:gameTime,pointer:pointerState,camera2d:{x:Number(state.camera?.x)||0,y:Number(state.camera?.y)||0,zoom:Number(state.camera?.zoom)||1,width:pointerState.screenWidth,height:pointerState.screenHeight},entities:state.entities,project:gameProject,mode:workspace.mode,globals:sequenceRuntime.globals,keys:scriptFrameInput?.keys??new Set(gameplayKeys(state.keys)),pressedKeys:scriptFrameInput?.pressedKeys??new Set(gameplayInputBlocked()?[]:state.keyPresses),previousKeys:scriptFrameInput?.previousKeys??scriptPreviousKeys,signal:emitSequenceSignal,requestScene:queueWarScriptScene,saveGame:saveScriptGame,loadGame:slot=>queueLoadGame({},slot),hasSave:slot=>hasGameSlot({},slot),log:(message,level,entity)=>globalThis.document?.dispatchEvent(new CustomEvent('warlike:script-log',{detail:{message:(entity.name||'GameObject')+' · '+message,level}}))});
 // Where an animation FX appears: the middle of the object.
 const fxCenter=(o,mode)=>{const n=(v,f=0)=>Number.isFinite(Number(v))?Number(v):f;return {x:n(o.x)+n(o.w,32)/2,y:n(o.y)+n(mode==='3d'?o.depth3d??o.h:o.h,32)/2,z:mode==='3d'?n(o.elevation3d)*64+n(o.h,64)*.55:0}};
 const animationEvent=(event,owner)=>{if(event.type==='signal')emitSequenceSignal(String(event.value||'animation:event').slice(0,100),owner.id);else if(event.type==='fx')emitFx(event.value||'energy',fxCenter(owner,workspace.mode),{...event.options,color:event.color||event.options?.color,mode:workspace.mode,ownerId:owner.id});else if(event.type==='sound')playSound(String(event.value||'impact'),{gain:.5,cooldown:.08});};
@@ -100,9 +102,11 @@ function finishSampledBrowserFrame(dt,update,run,isolated=false){if(run){if(!isL
    emitSequenceSignal('physics3d:'+event.kind+':'+event.stage+':'+event.ownerId,event.otherId);
   }
  }
- if(run&&!isLanGuest()){profileScope('animation',()=>stepEntityAnimations(state.entities,dt,{mode:workspace.mode,onEvent:animationEvent}));profileScope('warscript',()=>warScriptRuntime.late());if(!isolated)webScriptRuntime.late();}captureWebComponents(state.entities,sequenceRuntime.globals);if(run&&scriptFrameInput){scriptPreviousKeys=new Set(scriptFrameInput.keys);}}
+ if(run&&!isLanGuest()){profileScope('animation',()=>stepEntityAnimations(state.entities,dt,{mode:workspace.mode,onEvent:animationEvent}));profileScope('warscript',()=>warScriptRuntime.late());if(!isolated)webScriptRuntime.late();}captureWebComponents(state.entities,sequenceRuntime.globals);if(run&&scriptFrameInput){scriptPreviousKeys=new Set(scriptFrameInput.keys);}if(run)endPointerFrame()}
 export function runRuntimeFrame(dt,{update,canRun=gameIsRunning}={}){
  if(!state.playing||runtimeSession.phase==='error')return false;
+ // Time.timeScale slows or freezes the whole game (scripts, physics, animation), as in Unity.
+ dt=advanceGameTime(dt);
  pollGamepadInput(state,{enabled:gameIsRunning()&&!gameplayInputBlocked()});
  if(runtimeSession.phase==='stopped'){update?.(dt);return true} // standalone tools/tests
  if((!sameWebScene(state.entities)||webScriptRuntime.needsPrepare(scriptContext()))&&!isLanGuest()){

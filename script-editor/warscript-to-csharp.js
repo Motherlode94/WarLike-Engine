@@ -86,11 +86,12 @@ export function convertWarScriptToCSharp(source,{className='ConvertedWarScript'}
      return 'GetComponent<Animator>()?.'+node.name.slice(9)+'('+a.join(', ')+')';
     return fail(node,'Appel WarScript non pris en charge par le C# natif : '+node.name);
    }
-   default:return fail(node,'Expression WarScript inconnue');
+   default:return fail(node,node.kind.startsWith('unity')||['newNative','vmCall','lambda','interp','ternary','cast','out','scriptStatic'].includes(node.kind)?'API Unity de WarScript non convertible vers le C# natif : garde ce script en WarScript.':'Expression WarScript inconnue');
   }
  };
  const write=(node,scope)=>{
   const name=node.name;
+  if(!name)return {target:fail(node,'Affectation non convertible vers le C# natif (membre d’un objet Unity) : garde ce script en WarScript.')};
   if(scope.has(name)||fields.has(name))return {target:name};
   if(warnUnsupported.has(name))return {target:fail(node,'Écriture sans équivalent natif : '+name)};
   if(name.startsWith('transform.position.')||name.startsWith('transform.rotation.')){

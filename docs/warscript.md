@@ -2,6 +2,8 @@
 
 WarScript est le langage `.wls` de WarLike. Il s’inspire de C# mais s’exécute directement dans le navigateur via un interpréteur dédié, sans traduction en JavaScript ni .NET obligatoire. Le même runtime accompagne le jeu exporté. Le C# natif `.cs` reste disponible en parallèle via le bridge .NET.
 
+> **Nouveau : WarScript parle Unity.** Un nouveau script est une classe `MonoBehaviour` avec l’API Unity (GameObject, Rigidbody, Vector3, Physics.Raycast, coroutines, GetComponent<T>…). Voir [warscript-unity.md](warscript-unity.md). La suite de cette page décrit l’API historique, toujours prise en charge.
+
 ## Créer et utiliser un comportement
 
 1. Sélectionner un GameObject, **Ajouter un composant → Jeu Web → WarScript · C# simplifié**.

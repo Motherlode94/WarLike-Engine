@@ -1,0 +1,15 @@
+import {updateEditorEntityHierarchy3d,composeTransformMatrix,decomposeTransformMatrix,multiplyMatrix4,legacyReferenceMatrix3d} from './scene-graph-v2.js';
+const n=v=>Number(v)||0;
+const center=o=>({x:n(o.x)+n(o.w)/2,y:n(o.y)+n(o.h)/2});
+const rotate=(x,y,a)=>({x:x*Math.cos(a)-y*Math.sin(a),y:x*Math.sin(a)+y*Math.cos(a)});
+const angle=o=>n(o.rotation)*Math.PI/180;
+export function localPose2d(o,p){const a=center(o);if(!p)return {x:n(o.x),y:n(o.y),rotation:n(o.rotation)};const b=center(p),v=rotate(a.x-b.x,a.y-b.y,-angle(p));return {...v,rotation:n(o.rotation)-n(p.rotation)}}
+export function snapshotPose2d(o){return {...center(o),rotation:n(o.rotation)}}
+export function propagatePose2d(entities,o,before,excluded=new Set()){
+ const after=snapshotPose2d(o),delta=(after.rotation-before.rotation)*Math.PI/180,seen=new Set([o.id]),stack=[o.id];
+ while(stack.length){const id=stack.pop();for(const child of entities){if(child.parentId!==id||seen.has(child.id))continue;seen.add(child.id);if(excluded.has(child.id))continue;stack.push(child.id);const c=center(child),r=rotate(c.x-before.x,c.y-before.y,delta);child.x=after.x+r.x-n(child.w)/2;child.y=after.y+r.y-n(child.h)/2;child.rotation=n(child.rotation)+after.rotation-before.rotation}}
+}
+export function setLocalPose2d(entities,o,pose){const before=snapshotPose2d(o),p=entities.find(e=>e.id===o.parentId);if(p){const c=center(p),r=rotate(pose.x,pose.y,angle(p));o.x=c.x+r.x-n(o.w)/2;o.y=c.y+r.y-n(o.h)/2;o.rotation=n(p.rotation)+pose.rotation}else{Object.assign(o,pose)}propagatePose2d(entities,o,before)}
+export function localInspectorPose(entities,o,mode){if(mode!=='3d')return localPose2d(o,entities.find(e=>e.id===o.parentId));updateEditorEntityHierarchy3d(entities);const p=decomposeTransformMatrix(o.localMatrix3d||legacyReferenceMatrix3d(o));return p?{x:p.position[0]*64,elevation3d:p.position[1],y:p.position[2]*64,rotationX3d:p.rotation[0],rotation:-p.rotation[1],rotationZ3d:p.rotation[2]}:null}
+export function setLocalInspectorPose(entities,o,mode,pose){if(mode!=='3d'){setLocalPose2d(entities,o,pose);return}const worlds=updateEditorEntityHierarchy3d(entities),p=worlds.get(o.parentId);if(!p)return;const old=decomposeTransformMatrix(o.localMatrix3d);o.localMatrix3d=composeTransformMatrix([pose.x/64,pose.elevation3d,pose.y/64],[pose.rotationX3d,-pose.rotation,pose.rotationZ3d],old?.scale||[1,1,1]);updateEditorEntityHierarchy3d(entities)}
+export function resetLocalTransform(entities,o,mode){const p=entities.find(e=>e.id===o.parentId);if(mode!=='3d'){setLocalPose2d(entities,o,{x:0,y:0,rotation:0});return}if(p){updateEditorEntityHierarchy3d(entities);const old=decomposeTransformMatrix(o.localMatrix3d);o.localMatrix3d=composeTransformMatrix([0,0,0],[0,0,0],old?.scale||[1,1,1]);updateEditorEntityHierarchy3d(entities)}else{Object.assign(o,{x:0,y:0,elevation3d:0,rotation:0,rotationX3d:0,rotationZ3d:0});updateEditorEntityHierarchy3d(entities,{worldOverrideIds:new Set([o.id])})}}

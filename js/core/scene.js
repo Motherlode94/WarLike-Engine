@@ -1,5 +1,6 @@
 // @ts-check
 /** @typedef {import('../../types/scene-object').SceneObject} SceneObject */
+import {placeOnIso2d} from './isometric-2d.js';
 import {setSiblingEdge} from './editor-sibling-order.js';
 import {createProductionValidationScene} from './production-validation-scene.js';
 import {cleanupPlay} from './play-cleanup.js';
@@ -40,6 +41,8 @@ export function addPrefab(assetId,{position=null}={}){
  const item={id:0,x:0,y:0};const id=state.nextId++;Object.assign(item,{id,name:asset.name+' '+id,type:'prefab',assetId:asset.id,x:120+(id%10)*25,y:100+(id%7)*25,w:asset.width,h:asset.height,color:'#6f9eaf',animation:asset.kind==='effect'?'loop':'idle',animationSpeed:1,animationPreview:false,animationAuto:false});
  if(solidCollider2d(item))item.boxCollider2d=defaultBoxCollider2d();
  if(position&&Number.isFinite(position.x)&&Number.isFinite(position.y)){item.x=Math.round(position.x-(item.w||0)/2);item.y=Math.round(position.y-(item.h||0)/2)}
+ // Dropped on an isometric tilemap: its foot stands on the centre of the diamond under it.
+ placeOnIso2d(item,state.entities);
  state.entities.push(item);state.selected=[id];record('Ajouter '+asset.name);notify();
 }
 export function addLight(type='point'){

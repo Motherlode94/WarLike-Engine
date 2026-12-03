@@ -1,6 +1,7 @@
 import {look2d,drawNatureCells2d,drawVegetation2d,drawCaveBackdrop2d,isIsometric2d,cellCenter2d,cellAtPoint2d,drawIsoCells2d,drawIsoGrid2d,mapBounds2d} from './gaia-2d-look.js';
 export {isIsometric2d,cellCenter2d,cellAtPoint2d,mapBounds2d};
 import {scatterInstances2d} from './gaia-2d.js';
+import {isoCellBoxes2d} from './isometric-2d.js';
 // Serializable Tilemap2D shared by Editor, Canvas2D Play and Web export.
 // Tile indices are stored in sparse cells: { "column,row": "grass" | "wall" | "water" }.
 export const TILE_TYPES=Object.freeze({
@@ -72,7 +73,8 @@ export function tilemapCellRects2d(entity){
   const col=Number(match[1]),row=Number(match[2]);
   if(col>=map.columns||row>=map.rows)continue;
   // Isometric: the box inside the diamond (half its width and height), centred on the cell.
-  if(isIsometric2d(map)){const p=cellCenter2d(map,Number(entity.x)||0,Number(entity.y)||0,col,row);rects.push({x:p.x-size/2,y:p.y-size/4,w:size,h:size/2});continue}
+  // Isometric: four slabs that fill the diamond (bodies slide along its slanted edges).
+  if(isIsometric2d(map)){rects.push(...isoCellBoxes2d(map,Number(entity.x)||0,Number(entity.y)||0,col,row));continue}
   rects.push({x:(Number(entity.x)||0)+col*size,y:(Number(entity.y)||0)+row*size,w:size,h:size});
  }}
  return rects;
@@ -97,15 +99,16 @@ function atlasDrawer(map,ctx){
  return (kind,bx,by,bw,bh)=>{const tile=tileAtlasDefinition2d(map,kind);if(!tile)return false;const image=atlasImage(map.atlas);
   if(image?.complete&&image.naturalWidth){const fw=image.naturalWidth/map.atlas.columns,fh=image.naturalHeight/map.atlas.rows,h=bw*fh/fw;ctx.drawImage(image,tile.index%map.atlas.columns*fw,Math.floor(tile.index/map.atlas.columns)*fh,fw,fh,bx,by+bh-h,bw,h)}return true};
 }
-export function renderTilemap2d(ctx,entity,{editor=false,showGrid=true,view=null,time=0}={}){
+// props: an array to receive the raised blocks and plants of an isometric map (depth-sorted with the objects).
+export function renderTilemap2d(ctx,entity,{editor=false,showGrid=true,view=null,time=0,props=null}={}){
  const map=entity?.tilemap2d;if(!map||map.visible===false)return;
  const size=tileSizeFor(map),x=Number(entity.x)||0,y=Number(entity.y)||0,look=look2d(map.look2d);
  // Gaia 2D look: painted tiles, edges, animated water and vegetation (only maps that ask for it).
  if(look){
   const bounds=mapBounds2d(map),area=view||{left:x,top:y,right:x+bounds.w,bottom:y+bounds.h},solid=kind=>tileSolid2d(map,kind);
   if(isIsometric2d(map)){
-   for(const layer of tilemapLayers2d(map))if(layer.visible!==false)drawIsoCells2d(ctx,{cells:layer.cells,map,x,y,size,look,view:area,time,atlas:atlasDrawer(map,ctx)});
-   drawVegetation2d(ctx,scatterInstances2d(entity),{size,look:{...look,view:'side'},time,view:area});
+   for(const layer of tilemapLayers2d(map))if(layer.visible!==false)drawIsoCells2d(ctx,{cells:layer.cells,map,x,y,size,look,view:area,time,atlas:atlasDrawer(map,ctx),props});
+   drawVegetation2d(ctx,scatterInstances2d(entity),{size,look:{...look,view:'side'},time,view:area,props});
    return;
   }
   if(look.view==='side')drawCaveBackdrop2d(ctx,{map,cells:map.cells||{},x,y,size,view:area,solid});

@@ -65,7 +65,7 @@ test('sorting never reorders or mutates the scene list, and tolerates incomplete
 
 test('Y-sort is a setting of the active Camera 2D and is off for every existing scene',()=>{
  assert.equal(defaultSceneCamera2d().sortMode,'default');
- assert.deepEqual([...spriteSortModes2d],['default','yAxis']);
+ assert.deepEqual([...spriteSortModes2d],['default','yAxis','sceneOrder']);
  const camera=(id,camera2d)=>({id,x:0,y:0,w:32,h:24,camera2d});
  assert.equal(ySortActive2d([]),false);
  assert.equal(ySortActive2d(),false);
@@ -84,8 +84,8 @@ test('Y-sort is a setting of the active Camera 2D and is off for every existing 
 test('the setting is editable in the Camera 2D component and used by the renderer and by clicks',()=>{
  const definition=componentChoices('2d').find(d=>d.id==='camera2d');
  assert.equal(definition.fieldLabels.sortMode,'Tri des sprites');
- assert.deepEqual(definition.fieldOptions.sortMode.map(([value])=>value),['default','yAxis']);
+ assert.deepEqual(definition.fieldOptions.sortMode.map(([value])=>value),['default','yAxis','sceneOrder']);
  const read=path=>readFileSync(new URL(path,import.meta.url),'utf8');
- assert.match(read('../js/core/renderer.js'),/sortRenderers2d\(state\.entities,\{ySort:ySortActive2d\(state\.entities\)\}\)/);
+ assert.match(read('../js/core/renderer.js'),/ySort2d=ySortActive2d\(state\.entities\)[\s\S]*sortRenderers2d\(state\.entities,\{ySort:ySort2d\}\)/);
  assert.match(read('../js/core/unity-media-events.js'),/\{ySort:ySortActive2d\(entities\|\|\[\]\)\}/);
 });

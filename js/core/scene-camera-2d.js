@@ -8,6 +8,7 @@
 //   world unit, so a bigger window shows more world). Kept for saved projects.
 // - pixelPerfectCamera2d: Unity's Pixel Perfect Camera (Assets PPU, Reference
 //   Resolution, Crop Frame, Grid Snapping, integer pixel ratio).
+import {sceneIsIsometric2d} from './isometric-2d.js';
 import {hasTag} from './object-tags.js';
 const num=(v,fallback=0)=>Number.isFinite(Number(v))?Number(v):fallback;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -20,8 +21,10 @@ export const defaultSceneCamera2d=()=>({
 });
 // Sprite draw order chosen on the active Camera 2D, like Unity's Transparency Sort Mode.
 // 'default' (or absent, as in every scene saved before this setting): scene order. 'yAxis': Y-sort.
-export const spriteSortModes2d=Object.freeze(['default','yAxis']);
-export const ySortActive2d=(entities=[])=>activeSceneCamera2d(entities)?.camera2d?.sortMode==='yAxis';
+export const spriteSortModes2d=Object.freeze(['default','yAxis','sceneOrder']);
+// 'default' sorts by Y as soon as the scene has an isometric tilemap (no older scene has one, so
+// their order is unchanged); 'sceneOrder' keeps the scene order even then.
+export const ySortActive2d=(entities=[])=>{const mode=activeSceneCamera2d(entities)?.camera2d?.sortMode;return mode==='yAxis'||mode!=='sceneOrder'&&sceneIsIsometric2d(entities)};
 export const defaultPixelPerfectCamera2d=()=>({
  enabled:true,assetsPPU:1,refResolutionX:320,refResolutionY:180,
  cropFrame:'none',gridSnapping:'pixelSnapping'

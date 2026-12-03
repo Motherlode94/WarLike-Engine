@@ -125,7 +125,10 @@ test('isometric painting, collisions and drawing',()=>{
  assert.equal(paintTileArea2d(e,{col:1,row:1},{col:3,row:2},'rock','rectangle'),6);
  assert.deepEqual(Object.keys(map.cells).sort(),['1,1','1,2','2,1','2,2','3,1','3,2']);
  const rects=tilemapCellRects2d(e),p=cellCenter2d(map,e.x,e.y,1,1);
- assert.equal(rects.length,6);assert(rects.some(r=>r.x===p.x-16&&r.y===p.y-8&&r.w===32&&r.h===16),'a box inside each solid diamond');
+ assert.equal(rects.length,24,'four slabs per solid diamond');
+ const own=rects.filter(r=>Math.abs(r.x+r.w/2-p.x)<1e-6&&r.y>=p.y-16-1e-6&&r.y+r.h<=p.y+16+1e-6);
+ assert.equal(own.length,4);assert.equal(own.reduce((a,r)=>a+r.w*r.h,0),2*32*32/2,'same area as the diamond');
+ for(const r of own)for(const [x,y] of [[r.x,r.y],[r.x+r.w,r.y],[r.x,r.y+r.h],[r.x+r.w,r.y+r.h]])assert(Math.abs(x-p.x)/32+Math.abs(y-p.y)/16<=1.26,'slab corners near the diamond');
  // Flat colours draw diamonds; the painted look draws raised rock blocks; nothing throws.
  const calls=[];const ctx=new Proxy({},{get:(t,k)=>k in t?t[k]:(...a)=>calls.push(k),set:(t,k,v)=>{t[k]=v;return true}});
  renderTilemap2d(ctx,e,{editor:true,view:{left:0,top:0,right:2000,bottom:2000}});

@@ -1,3 +1,6 @@
+import {isoCellAt2d,isoTilemaps2d,isoWalkable2d,isoFindPath2d,isoDirection2d} from './isometric-2d.js';
+import {cellCenter2d} from './gaia-2d-look.js';
+import {tileSolid2d} from './tilemap-2d.js';
 import {scaleBase,sizeOf} from './transform-scale.js';
 import {snapshotPose2d,propagatePose2d,setHierarchySize3d,inspectorLocalScale,sizeForLocalScale} from './local-transform-editor.js';
 import {spritePivotUnit2d} from './sprite-pivot-2d.js';
@@ -123,6 +126,8 @@ export const UNITY_STATICS=Object.freeze({
  Time:{props:{deltaTime:F,fixedDeltaTime:F,time:F,timeSinceLevelLoad:F,unscaledDeltaTime:F,unscaledTime:F,timeScale:F,frameCount:I,realtimeSinceStartup:F,fixedTime:F,fixedUnscaledTime:F},methods:{}},
  Input:{props:{mousePosition:V3,mouseScrollDelta:V2,anyKey:B,anyKeyDown:B},methods:{GetKey:B,GetKeyDown:B,GetKeyUp:B,GetAxis:F,GetAxisRaw:F,GetButton:B,GetButtonDown:B,GetButtonUp:B,GetMouseButton:B,GetMouseButtonDown:B,GetMouseButtonUp:B}},
  Physics:{props:{gravity:V3},methods:{Raycast:B,RaycastAll:'RaycastHit[]',SphereCast:B,OverlapSphere:'Collider[]',OverlapBox:'Collider[]',Linecast:B,CheckSphere:B,CheckBox:B}},
+ // WarLike: isometric grids (ISO.06, ISO.07, ISO.12). World positions in the script's own axes.
+ IsoGrid:{props:{},methods:{WorldToCell:V2,CellToWorld:V2,IsWalkable:B,FindPath:'Vector2[]',Direction:S,DirectionIndex:I,Move:V2}},
  Physics2D:{props:{gravity:V2},methods:{Raycast:'RaycastHit2D',OverlapCircle:'Collider2D',OverlapCircleAll:'Collider2D[]',OverlapPoint:'Collider2D',OverlapBox:'Collider2D',OverlapBoxAll:'Collider2D[]',Linecast:'RaycastHit2D',RaycastAll:'RaycastHit2D[]',CircleCast:'RaycastHit2D'}},
  LayerMask:{props:{},methods:{GetMask:I,NameToLayer:I,LayerToName:S}},
  Debug:{props:{},methods:{Log:'void',LogWarning:'void',LogError:'void',DrawLine:'void',DrawRay:'void',Break:'void'}},
@@ -757,6 +762,21 @@ export function createUnityApi(env){
   switch(cls){
    case 'Object':return call(m,args,generic,outs);
    case 'Mathf':return mathf(m,a);
+   case 'IsoGrid':{
+    // Script axes ↔ scene pixels (Unity axes: y up; WarLike axes: y down), 64 px per unit.
+    const toPx=p=>({x:num(p.x)*64,y:(unity()?-1:1)*num(p.y)*64}),fromPx=p=>v2(p.x/64,(unity()?-1:1)*p.y/64);
+    const list=entities(),solid=(/** @type {any} */map)=>(/** @type {string} */k)=>tileSolid2d(map,k);
+    if(m==='Direction'||m==='DirectionIndex'||m==='Move'){
+     const input=vec(a[0]),d=isoDirection2d({x:input.x,y:input.y},num(a[1]??8)===4?4:8);
+     if(m==='Direction')return d?d.name:'';if(m==='DirectionIndex')return d?d.index:-1;
+     return d?v2(d.vector.x,(unity()?-1:1)*d.vector.y):v2();
+    }
+    if(m==='WorldToCell'){const p=toPx(vec(a[0])),hit=isoCellAt2d(list,p.x,p.y);return hit?v2(hit.col,hit.row):v2(-1,-1)}
+    if(m==='CellToWorld'){const map=isoTilemaps2d(list)[0];if(!map)throw Error('IsoGrid : aucun Tilemap isométrique dans la scène.');const c=vec(a[0]);return fromPx(cellCenter2d(map.tilemap2d,n(map.x),n(map.y),Math.trunc(c.x),Math.trunc(c.y)))}
+    if(m==='IsWalkable'){const p=toPx(vec(a[0])),hit=isoCellAt2d(list,p.x,p.y);return !!hit&&isoWalkable2d(hit.tilemap,hit.col,hit.row,solid(hit.tilemap.tilemap2d))}
+    if(m==='FindPath'){const from=toPx(vec(a[0])),to=toPx(vec(a[1])),hit=isoCellAt2d(list,from.x,from.y);if(!hit)return {$array:'Vector2',items:[]};
+     const path=isoFindPath2d(hit.tilemap,from,to,{diagonal:a[2]===undefined?true:!!a[2],solid:solid(hit.tilemap.tilemap2d)})||[];return {$array:'Vector2',items:path.map(fromPx)}}
+    break}
    case 'Vector3':case 'Vector2':return vectorStatic(cls,m,a);
    case 'Quaternion':{
     if(m==='Euler')return a.length===1?(({x,y,z})=>euler(x,y,n(z)))(vec(a[0])):euler(num(a[0]),num(a[1]),num(a[2]));

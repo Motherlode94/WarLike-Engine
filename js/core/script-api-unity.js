@@ -5,7 +5,7 @@ import {scaleBase,sizeOf} from './transform-scale.js';
 import {snapshotPose2d,propagatePose2d,setHierarchySize3d,inspectorLocalScale,sizeForLocalScale} from './local-transform-editor.js';
 import {spritePivotUnit2d} from './sprite-pivot-2d.js';
 import {lightShadowType,lightShadowStrength} from './lighting.js';
-import {agentState,setAgentDestination,remainingDistance,warpAgent,resetAgentPath,defaultNavMeshAgent} from './nav-mesh-agent.js';
+import {calculateAgentPath,agentState,setAgentDestination,remainingDistance,warpAgent,resetAgentPath,defaultNavMeshAgent} from './nav-mesh-agent.js';
 // @ts-check
 import {uiLayoutTree} from './ui-canvas-layout.js';
 import {applyToggleChange} from './ui-layout-components.js';
@@ -106,7 +106,7 @@ export const UNITY_METHODS=Object.freeze({
  Collider:{...comp,ClosestPoint:V3},Collider2D:{...comp,IsTouching:B,ClosestPoint:V2},
  Animator:{...comp,SetFloat:'void',SetBool:'void',SetInteger:'void',SetTrigger:'void',ResetTrigger:'void',GetFloat:F,GetBool:B,GetInteger:I,Play:'void',CrossFade:'void'},
  AudioSource:{...comp,Play:'void',Stop:'void',Pause:'void',UnPause:'void',PlayOneShot:'void'},
- NavMeshAgent:{...comp,SetDestination:B,ResetPath:'void',Warp:B,Move:'void',Stop:'void',Resume:'void'},
+ NavMeshAgent:{...comp,CanReach:B,GetPathLength:F,SetDestination:B,ResetPath:'void',Warp:B,Move:'void',Stop:'void',Resume:'void'},
  Light:{...comp},Camera:{...comp,ScreenToWorldPoint:V3,WorldToScreenPoint:V3},SpriteRenderer:{...comp},ParticleSystem:{...comp,Play:'void',Stop:'void',Emit:'void',Clear:'void'},
  Collision:{GetContact:'ContactPoint'},Collision2D:{GetContact:'ContactPoint2D'},Scene:{},
  RectTransform:{...comp,GetChild:T,Find:T,SetParent:'void',SetAsFirstSibling:'void',SetAsLastSibling:'void',SetSizeWithCurrentAnchors:'void'},
@@ -686,6 +686,7 @@ export function createUnityApi(env){
   if(t.includes('Collider')&&name==='ClosestPoint'){const p=vec(args[0]),b=t.endsWith('2D')?box2(o):box3(o);return same2(args[0],v3(clamp(p.x,b.min.x,b.max.x),clamp(p.y,b.min.y,b.max.y),t.endsWith('2D')?0:clamp(n(p.z),b.min.z,b.max.z)))}
   if(t==='Collider2D'||t.endsWith('Collider2D')){if(name==='IsTouching'){const a=box2(o),b=box2(live(args[0]));return a.min.x<=b.max.x+.01&&a.max.x>=b.min.x-.01&&a.min.y<=b.max.y+.01&&a.max.y>=b.min.y-.01}}
   if(t==='NavMeshAgent'){
+   if(name==='CanReach'||name==='GetPathLength'){const result=calculateAgentPath(entities(),o,toAgentPx(o,vec(args[0])),agentMode());return name==='CanReach'?result.success:result.success?result.length:-1}
    if(name==='SetDestination')return setAgentDestination(entities(),o,toAgentPx(o,vec(args[0])),agentMode());
    if(name==='ResetPath'){resetAgentPath(o);return null}if(name==='Warp')return warpAgent(o,toAgentPx(o,vec(args[0])),agentMode());
    if(name==='Move'){const d=vec(args[0]);if(three()){o.x=n(o.x)+d.x*64;o.y=n(o.y)+n(d.z)*64}else{o.x=n(o.x)+d.x*64;o.y=n(o.y)+(unity()?-1:1)*d.y*64}return null}

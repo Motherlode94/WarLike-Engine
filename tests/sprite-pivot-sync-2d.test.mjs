@@ -29,10 +29,11 @@ test('a parent turns its children rigidly about its own pivot',()=>{
 });
 
 test('local position is measured between pivots and round-trips',()=>{
- const parent={id:1,x:0,y:0,w:100,h:100,rotation:30,spriteRenderer2d:{pivotX:0,pivotY:1}};
+ const parent={id:1,x:0,y:0,w:100,h:100,scaleBase:{w:100,h:100},rotation:30,spriteRenderer2d:{pivotX:0,pivotY:1}};
  const child={id:2,parentId:1,x:0,y:0,w:20,h:20,rotation:0,spriteRenderer2d:{pivotX:1,pivotY:1}};
  const entities=[parent,child];setLocalPose2d(entities,child,{x:50,y:0,rotation:0});
  const p=spritePivot2d(parent),c=spritePivot2d(child);
+ // This fixture isolates pivot and rotation with an explicit unit-scale parent.
  close(c.x,p.x+50*Math.cos(Math.PI/6));close(c.y,p.y+50*Math.sin(Math.PI/6));close(child.rotation,30);
  const local=localPose2d(child,parent);close(local.x,50);close(local.y,0);close(local.rotation,0);
 });

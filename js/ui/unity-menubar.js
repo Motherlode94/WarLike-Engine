@@ -680,6 +680,8 @@ function installHierarchyContextMenu(){
   if(event.target.closest('input,textarea,select,[contenteditable="true"]'))return;
   event.preventDefault();event.stopImmediatePropagation();
   const row=event.target.closest('[data-object-id]'),id=row?Number(row.dataset.objectId):null;
+  // macOS: Ctrl + click is a right click. In the Hierarchy it adds the object to the selection, as Cmd + click.
+  if(id!=null&&event.ctrlKey&&event.button===0&&/Mac/i.test(navigator.platform||navigator.userAgent||'')){state.selected=state.selected.includes(id)?state.selected.filter(x=>x!==id):[...state.selected,id];notify();return}
   if(id!=null&&!state.selected.includes(id)){state.selected=[id];notify()}
   if(id==null&&state.selected.length){state.selected=[];notify()}
   openUnityContextMenu(event.clientX,event.clientY,hierarchyContextItems(),'Hiérarchie');

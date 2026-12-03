@@ -1,3 +1,4 @@
+import {hierarchyClickSelection} from '../core/hierarchy-selection.js';
 import {inheritedInactiveIds} from '../core/active-hierarchy.js';
 import {state,notify,replaceEntities} from '../core/state.js';
 import {gameProject} from '../core/game-project.js';
@@ -10,6 +11,8 @@ import {installAnimatorControllerDrop} from './project-animator-assets.js';
 import {moveHierarchyEntities} from '../core/editor-hierarchy-drop.js';
 const key='warlike.hierarchy.folds.v1';let folds={};try{folds=JSON.parse(localStorage.getItem(key)||'{}')}catch{}
 const el=(tag,cls,text)=>{const node=document.createElement(tag);node.className=cls;if(text)node.textContent=text;return node};
+// Object ids of the rows shown, top to bottom (folded children and filtered rows are not in the range).
+const visibleHierarchyIds=root=>[...root.querySelectorAll('.unity-hierarchy-row[data-object-id]')].map(row=>Number(row.dataset.objectId));
 export function hierarchyRowMetadata(object){
  const tag=Array.isArray(object?.tags)&&object.tags.length?String(object.tags[0]):'Untagged';
  const layer=typeof object?.layer==='string'&&object.layer.trim()?object.layer.trim():'Default';
@@ -131,7 +134,9 @@ export function renderSceneHierarchy(){
   eye.onclick=()=>{object.editorHidden=!object.editorHidden;record('Visibilité de travail : '+object.name);notify()};
   const button=el('button','hierarchy-object-label');
   button.type='button';button.title=object.name;button.append(objectIcon(object),el('span','hierarchy-object-name',object.name));
-  button.onclick=event=>{state.selected=event.shiftKey||event.ctrlKey||event.metaKey?(state.selected.includes(object.id)?state.selected.filter(id=>id!==object.id):[...state.selected,object.id]):[object.id];notify()};
+  // Unity: click selects one, Ctrl / Cmd adds or removes one, Shift selects the range from the last click
+  // (in the order shown), Ctrl / Cmd + Shift adds that range.
+  button.onclick=event=>{state.selected=hierarchyClickSelection(state.selected,object.id,visibleHierarchyIds(root),{toggle:event.ctrlKey||event.metaKey,range:event.shiftKey});notify()};
   button.setAttribute('aria-label','Sélectionner '+object.name);
   // Unity: double-click frames the object in the Scene view (2D and 3D).
   button.ondblclick=()=>{state.selected=[object.id];notify();document.dispatchEvent(new CustomEvent('warlike:frame-selection'))};

@@ -1,30 +1,49 @@
 import {variableTypes,typedValue,validEntityId} from './blueprint-types.js';
 import {actionFields,targetable} from './blueprint-catalog.js';
+import {flowDataOutputs,flowKey} from './blueprint-flow.js';
+import {blueprintScripts,fromWarScript} from './blueprint-script-bridge.js';
 
 // Data links never carry control flow. Expressions are serialized and evaluated
 // just before an action, so Wait and function calls cannot capture stale values.
 export const dataOperations={
  constant:'Valeur',variable:'Lire une variable',entity:'Objet',component:'Composant',property:'Lire une propriété',
  add:'Addition',subtract:'Soustraction',multiply:'Multiplication',divide:'Division',
- vector2:'Vector2',vector3:'Vector3',vectorComponent:'Coordonnée du vecteur',greater:'Supérieur à',equals:'Égal à',and:'ET',not:'NON'
+ vector2:'Vector2',vector3:'Vector3',vectorComponent:'Coordonnée du vecteur',greater:'Supérieur à',equals:'Égal à',and:'ET',not:'NON',
+ // Lot 1 Unreal: comparisons, logic, math, random, text, objects and WarScript fields.
+ less:'Inférieur à · <',lessEqual:'Inférieur ou égal · <=',greaterEqual:'Supérieur ou égal · >=',notEquals:'Différent de · !=',or:'OU · OR',xor:'OU exclusif · XOR',
+ min:'Min',max:'Max',clamp:'Clamp (borner)',lerp:'Lerp (interpoler)',abs:'Valeur absolue · Abs',negate:'Opposé · Negate',modulo:'Modulo · %',power:'Puissance · Power',sqrt:'Racine carrée · Sqrt',
+ sin:'Sin (degrés)',cos:'Cos (degrés)',floor:'Arrondi inférieur · Floor',round:'Arrondi · Round',randomRange:'Nombre aléatoire · Random Float in Range',randomInt:'Entier aléatoire · Random Integer in Range',
+ select:'Choisir · Select',concat:'Assembler du texte · Append',toText:'Convertir en texte · To String',distance:'Distance entre deux objets',
+ vectorLength:'Longueur du vecteur · Vector Length',scriptField:'Lire un champ WarScript'
 };
 const safeKey=key=>typeof key==='string'&&key.length>0&&key.length<=80&&!['__proto__','constructor','prototype'].includes(key);
-const scalar=new Set(['add','subtract','multiply','divide','greater']);
+const scalar=new Set(['add','subtract','multiply','divide','greater','less','lessEqual','greaterEqual','min','max','modulo','power','randomRange','randomInt']);
+const unary=new Set(['abs','negate','sqrt','sin','cos','floor','round']);
+const comparisons=new Set(['greater','less','lessEqual','greaterEqual']);
 const port=(name,type)=>({name,type});
 export function dataNodePorts(node){
  const type=variableTypes.includes(node.valueType)?node.valueType:'number';
  if(node.kind==='action'){
   const action=node.action||{};
-  const inputs=actionFields(action.type).filter(f=>['number','text','boolean'].includes(f.type)).map(f=>port(f.key,f.key==='value'&&['setVariable','setLocal','returnFunction'].includes(action.type)?action.valueType||'any':f.type==='text'?'string':f.type));
+  const inputs=(action.type==='sequenceFlow'?[]:actionFields(action.type)).filter(f=>['number','text','boolean'].includes(f.type)&&f.key!=='resultKey').map(f=>port(f.key,f.key==='value'&&['setVariable','setLocal','returnFunction','setScriptField','callScriptMethod'].includes(action.type)?action.valueType||'any':f.type==='text'?'string':f.type));
   if(targetable(action.type))inputs.push(port('target','object'));
-  return {inputs,outputs:[]};
+  return {inputs,outputs:flowDataOutputs(node).map(o=>port(o.name,o.type))};
  }
  if(node.kind==='condition')return {inputs:[port('test','boolean')],outputs:[]};
  if(node.kind!=='data')return {inputs:[],outputs:[]};
  let inputs=[],output=type;
- if(scalar.has(node.op)){inputs=[port('a','number'),port('b','number')];output=node.op==='greater'?'boolean':'number'}
- else if(node.op==='equals'){inputs=[port('a',type),port('b',type)];output='boolean'}
- else if(node.op==='and'){inputs=[port('a','boolean'),port('b','boolean')];output='boolean'}
+ if(scalar.has(node.op)){inputs=node.op.startsWith('random')?[port('min','number'),port('max','number')]:[port('a','number'),port('b','number')];output=comparisons.has(node.op)?'boolean':'number'}
+ else if(unary.has(node.op)){inputs=[port('value','number')];output='number'}
+ else if(node.op==='clamp'){inputs=[port('value','number'),port('min','number'),port('max','number')];output='number'}
+ else if(node.op==='lerp'){inputs=[port('a','number'),port('b','number'),port('alpha','number')];output='number'}
+ else if(node.op==='equals'||node.op==='notEquals'){inputs=[port('a',type),port('b',type)];output='boolean'}
+ else if(node.op==='and'||node.op==='or'||node.op==='xor'){inputs=[port('a','boolean'),port('b','boolean')];output='boolean'}
+ else if(node.op==='select'){inputs=[port('pick','boolean'),port('ifTrue',type),port('ifFalse',type)];output=type}
+ else if(node.op==='concat'){inputs=[port('a','string'),port('b','string')];output='string'}
+ else if(node.op==='toText'){inputs=[port('value',type)];output='string'}
+ else if(node.op==='distance'){inputs=[port('a','object'),port('b','object')];output='number'}
+ else if(node.op==='vectorLength'){inputs=[port('value',type==='vector2'?'vector2':'vector3')];output='number'}
+ else if(node.op==='scriptField'){inputs=[port('object','object')];output=type}
  else if(node.op==='not'){inputs=[port('value','boolean')];output='boolean'}
  else if(node.op==='vector2'||node.op==='vector3'){inputs=['x','y',...(node.op==='vector3'?['z']:[])].map(n=>port(n,'number'));output=node.op}
  else if(node.op==='vectorComponent'){inputs=[port('value',type==='vector2'?'vector2':'vector3')];output='number'}
@@ -43,6 +62,7 @@ export function inspectDataGraph(graph){
   if(n.op==='entity'&&!['self','player'].includes(n.role)&&!validEntityId(n.entityId))add('Choisis un objet existant',n.id);
   if(n.op==='property'&&(!safeKey(n.property)||!readableProperties.has(n.property)))add('Propriété non accessible',n.id);
   if(n.op==='component'&&!safeKey(n.componentKind))add('Type de composant requis',n.id);
+  if(n.op==='scriptField'&&(!/^[A-Za-z_]\w{0,79}$/.test(String(n.script||''))||!/^[A-Za-z_]\w{0,79}$/.test(String(n.field||''))))add('Nom du script et du champ requis (ex. Player · health)',n.id);
  }
  for(const e of graph.links.filter(e=>e?.kind==='data')){
   const from=nodes.get(e.from),to=nodes.get(e.to),out=from&&dataNodePorts(from).outputs.find(p=>p.name===e.fromPort),input=to&&dataNodePorts(to).inputs.find(p=>p.name===e.toPort),key=e.to+':'+e.toPort;
@@ -62,15 +82,17 @@ export function inspectDataGraph(graph){
 export function canConnectData(graph,edge){return inspectDataGraph({...graph,links:[...graph.links.filter(e=>!(e.kind==='data'&&e.to===edge.to&&e.toPort===edge.toPort)),{...edge,kind:'data'}]}).filter(i=>!/Entrée de données manquante/.test(i.message)&&(i.nodeId===edge.to||/Boucle/.test(i.message))).length===0}
 export function compileDataInputs(graph,node){
  const byId=new Map(graph.nodes.map(n=>[n.id,n]));let budget=0;
- const expression=(id,depth=0)=>{
+ const expression=(id,depth=0,fromPort='value')=>{
   if(depth>12||++budget>512)throw Error('Expression de données trop complexe.');
   const n=byId.get(id),inputs={};
-  for(const p of dataNodePorts(n).inputs){const e=graph.links.find(e=>e.kind==='data'&&e.to===id&&e.toPort===p.name);inputs[p.name]=e?expression(e.from,depth+1):structuredClone(n.inputs?.[p.name])}
-  return {$expr:n.op,type:dataNodePorts(n).outputs[0].type,value:structuredClone(n.value),name:n.name,scope:n.scope,role:n.role,entityId:n.entityId,componentKind:n.componentKind,property:n.property,axis:n.axis,inputs};
+  // A loop's Index, a For Each's Element, a Flip Flop's Is A: the value the node keeps while it runs.
+  if(n.kind==='action'){const out=dataNodePorts(n).outputs.find(p=>p.name===fromPort);if(!out)throw Error('Port de données absent');return {$expr:'flowValue',type:out.type,name:flowKey(n.id,fromPort),inputs:{}}}
+  for(const p of dataNodePorts(n).inputs){const e=graph.links.find(e=>e.kind==='data'&&e.to===id&&e.toPort===p.name);inputs[p.name]=e?expression(e.from,depth+1,e.fromPort):structuredClone(n.inputs?.[p.name])}
+  return {$expr:n.op,type:dataNodePorts(n).outputs[0].type,value:structuredClone(n.value),name:n.name,scope:n.scope,role:n.role,entityId:n.entityId,componentKind:n.componentKind,property:n.property,axis:n.axis,script:n.script,field:n.field,inputs};
  };
  const action={},conditions=[];
  for(const edge of graph.links.filter(e=>e.kind==='data'&&e.to===node.id)){
-  const value=expression(edge.from);
+  const value=expression(edge.from,0,edge.fromPort);
   if(node.kind==='condition')conditions.push({type:'dataBoolean',value});
   else action[edge.toPort==='target'?'targetRef':edge.toPort]=value;
  }
@@ -103,8 +125,36 @@ export function evaluateDataExpression(expr,scope={},depth=0){
   case 'multiply':result=read('a','number')*read('b','number');break;
   case 'divide':{const a=read('a','number'),b=read('b','number');if(b===0)throw Error('Division par zéro');result=a/b;break}
   case 'greater':result=read('a','number')>read('b','number');break;
+  case 'less':result=read('a','number')<read('b','number');break;
+  case 'lessEqual':result=read('a','number')<=read('b','number');break;
+  case 'greaterEqual':result=read('a','number')>=read('b','number');break;
   case 'equals':result=JSON.stringify(read('a'))===JSON.stringify(read('b'));break;
+  case 'notEquals':result=JSON.stringify(read('a'))!==JSON.stringify(read('b'));break;
   case 'and':result=read('a','boolean')&&read('b','boolean');break;
+  case 'or':result=read('a','boolean')||read('b','boolean');break;
+  case 'xor':result=read('a','boolean')!==read('b','boolean');break;
+  case 'min':result=Math.min(read('a','number'),read('b','number'));break;
+  case 'max':result=Math.max(read('a','number'),read('b','number'));break;
+  case 'clamp':{const v=read('value','number'),lo=read('min','number'),hi=read('max','number');result=Math.min(Math.max(v,Math.min(lo,hi)),Math.max(lo,hi));break}
+  case 'lerp':{const a=read('a','number');result=a+(read('b','number')-a)*read('alpha','number');break}
+  case 'abs':result=Math.abs(read('value','number'));break;
+  case 'negate':result=-read('value','number');break;
+  case 'modulo':{const a=read('a','number'),b=read('b','number');if(b===0)throw Error('Modulo par zéro');result=a%b;break}
+  case 'power':result=Math.pow(read('a','number'),read('b','number'));break;
+  case 'sqrt':{const v=read('value','number');if(v<0)throw Error('Racine carrée d’un nombre négatif');result=Math.sqrt(v);break}
+  case 'sin':result=Math.sin(read('value','number')*Math.PI/180);break;
+  case 'cos':result=Math.cos(read('value','number')*Math.PI/180);break;
+  case 'floor':result=Math.floor(read('value','number'));break;
+  case 'round':result=Math.round(read('value','number'));break;
+  case 'randomRange':{const lo=read('min','number'),hi=read('max','number');result=lo+Math.random()*(hi-lo);break}
+  case 'randomInt':{const lo=Math.ceil(Math.min(read('min','number'),read('max','number'))),hi=Math.floor(Math.max(read('min','number'),read('max','number')));result=lo+Math.floor(Math.random()*(hi-lo+1));break}
+  case 'select':result=read('pick','boolean')?read('ifTrue'):read('ifFalse');break;
+  case 'concat':result=String(read('a','string'))+String(read('b','string'));break;
+  case 'toText':{const v=read('value');result=Array.isArray(v)?'('+v.map(x=>Math.round(x*1000)/1000).join(', ')+')':v&&typeof v==='object'?(scope.entities?.find(e=>e.id===v.entityId)?.name??'Objet '+v.entityId):typeof v==='number'?String(Math.round(v*10000)/10000):String(v);break}
+  case 'distance':{const a=resolveObjectReference(read('a','object'),scope),b=resolveObjectReference(read('b','object'),scope),c=o=>[Number(o.x)+Number(o.w||0)/2,Number(o.y)+Number(o.h||0)/2,Number(o.elevation3d||0)*64];const p=c(a),q=c(b);result=Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2]);break}
+  case 'vectorLength':{const v=read('value');if(!Array.isArray(v)||!v.every(Number.isFinite))throw Error('Vecteur attendu');result=Math.hypot(...v);break}
+  case 'flowValue':{const store=scope.locals;if(!store||!Object.hasOwn(store,expr.name))throw Error('Valeur de boucle lue en dehors de sa boucle');result=store[expr.name];break}
+  case 'scriptField':{const object=resolveObjectReference(read('object','object'),scope),api=blueprintScripts.api;if(!api)throw Error('WarScript n’est pas démarré');result=fromWarScript(api.getField(object.id,String(expr.script),String(expr.field)),expr.type);break}
   case 'not':result=!read('value','boolean');break;
   default:throw Error('Opération de données inconnue : '+expr.$expr);
  }

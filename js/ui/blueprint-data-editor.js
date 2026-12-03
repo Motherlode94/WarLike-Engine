@@ -3,7 +3,9 @@ import {variableTypes,coerceVariable} from '../core/blueprint-types.js';
 import {element,field,select,editTypedValue} from './blueprint-controls.js';
 import {gameProject} from '../core/game-project.js';
 export function editDataNode(host,node,change,{parameters=[]}={}){
- select(host,'Opération',node.op,Object.entries(dataOperations).map(([value,label])=>({value,label})),op=>{node.op=op;node.inputs={};if(op==='property')node.property='hp';if(op==='component')node.componentKind='stats';if(op==='entity')node.role='self';if(op==='variable'){node.scope='global';node.name=gameProject.variables[0]?.name||''}change()});
+ select(host,'Opération',node.op,Object.entries(dataOperations).map(([value,label])=>({value,label})),op=>{node.op=op;node.inputs={};if(op==='property')node.property='hp';if(op==='component')node.componentKind='stats';if(op==='entity')node.role='self';if(op==='variable'){node.scope='global';node.name=gameProject.variables[0]?.name||''}if(op==='scriptField'){node.script='Player';node.field='health'}
+  // Unconnected inputs start with a usable value (Clamp 0–1, Lerp alpha 0.5…), as Unreal's pin defaults.
+  const preset={max:1,alpha:.5,b:op==='power'?2:op==='modulo'?2:undefined};for(const p of dataNodePorts(node).inputs)if(!['object','component'].includes(p.type))node.inputs[p.name]=p.type==='number'&&preset[p.name]!==undefined?preset[p.name]:coerceVariable(p.type,undefined);change()});
  select(host,'Type de donnée',node.valueType||'number',variableTypes,type=>{node.valueType=type;if(node.op==='constant')node.value=coerceVariable(type,node.value);change()});
  if(node.op==='constant')editTypedValue(host,'Valeur',node,'value',node.valueType||'number',change,{literalOnly:true});
  if(node.op==='variable'){
@@ -19,6 +21,7 @@ export function editDataNode(host,node,change,{parameters=[]}={}){
   select(host,'Source de la propriété',node.sourceType||'object',[{value:'object',label:'Objet'},{value:'component',label:'Composant'}],value=>{node.sourceType=value;change()});
   select(host,'Propriété',node.property||'hp',[...readableProperties],value=>{node.property=value;change()});
  }
+ if(node.op==='scriptField'){field(host,{key:'script',label:'Script · nom de la classe (ex. Player)',type:'text'},node,change);field(host,{key:'field',label:'Champ public (ex. health)',type:'text'},node,change);host.append(element('p','bp-hint','Relie l’objet qui porte le script. Le type de donnée choisi plus haut doit correspondre au champ (int / float → number).'))}
  if(node.op==='vectorComponent')field(host,{key:'axis',label:'Coordonnée · 0 = X, 1 = Y, 2 = Z',type:'number',default:0},node,change);
  node.inputs??={};
  for(const port of dataNodePorts(node).inputs)editTypedValue(host,port.name+' · valeur sans câble',node.inputs,port.name,port.type,change,{parameters,literalOnly:true});

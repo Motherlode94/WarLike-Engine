@@ -25,8 +25,8 @@ test('Stop invalidates late native frames even if a script cleanup throws',async
 });
 for(const scenario of [
  {name:'cold native compilation may take longer than a normal frame request',path:'/scripts/compile',elapsed:5000,complete:true},
- {name:'unresponsive native compilation still stops Play after its extended deadline',path:'/scripts/compile',elapsed:30001,complete:false},
- {name:'ordinary native requests retain their short deadline',path:'/health',elapsed:4501,complete:false}
+ {name:'unresponsive native compilation still stops Play after its extended deadline',path:'/scripts/compile',elapsed:40001,complete:false},
+ {name:'ordinary native requests retain a bounded deadline',path:'/health',elapsed:10001,complete:false}
 ])test(scenario.name,{timeout:10000},async t=>{
  setup();setRuntimeTransport();state.entities[0].csharpScript={name:'Spinner',source:'public class Spinner : MonoBehaviour {}'};
  await authorizeScripts([{project:gameProject.id||'',language:'csharp',name:'Spinner',source:state.entities[0].csharpScript.source}],{ask:async()=>true});

@@ -86,3 +86,26 @@ export function instantiateWarComponent(definition,{instanceId,mode,overrides={}
  validateComponentManifest({...def.manifest,defaults:values});
  return {instanceId,componentId:def.manifest.id,version:def.version,enabled:true,values:safeClone(values)};
 }
+
+// Resolve the existing WarComponent exact-version dependency contract without executing payloads.
+// A plan is dependency-first and immutable with respect to the input catalog.
+export function resolveWarComponentDependencies(definitions,roots,{builtinIds=[]}={}){
+ if(!Array.isArray(definitions)||definitions.length>512||!Array.isArray(roots)||roots.length>128)throw Error('Invalid component dependency catalog');
+ const catalog=new Map();
+ for(const source of definitions){const def=validateWarComponent(source,{builtinIds}),key=def.manifest.id+'@'+def.version;if(catalog.has(key))throw Error('Duplicate component version: '+key);catalog.set(key,def)}
+ const visiting=new Set(),done=new Set(),versions=new Map(),ordered=[];
+ function visit(request){
+  if(!request||typeof request.id!=='string'||!idPattern.test(request.id)||!WGC_VERSION.test(request.version||''))throw Error('Invalid component dependency reference');
+  const key=request.id+'@'+request.version;
+  if(versions.has(request.id)&&versions.get(request.id)!==request.version)throw Error('Component version conflict: '+request.id);
+  if(visiting.has(key))throw Error('Component dependency cycle: '+key);
+  if(done.has(key))return;
+  const def=catalog.get(key);if(!def)throw Error('Missing component dependency: '+key);
+  if(visiting.size>=64)throw Error('Component dependency depth exceeded');
+  versions.set(request.id,request.version);visiting.add(key);
+  for(const dependency of def.dependencies)visit(dependency);
+  visiting.delete(key);done.add(key);ordered.push(def);
+ }
+ for(const root of roots)visit(root);
+ return ordered;
+}

@@ -127,17 +127,58 @@ défaut, champ `occlusionFade`, opacité `occlusionAlpha`, 0,3 par défaut). Les
 objet révélé et par-dessus lui deviennent transparents. Objets révélés : tag « Player », type joueur, la
 cible de la Camera 2D en mode Follow et, dans l'éditeur, les objets sélectionnés.
 
+## Lot D — monde Gaia en niveaux, objets transparents en 3D, nœuds Blueprint (ISO.11, ISO.10 3D, ISO.12)
+
+### Gaia isométrique en niveaux (ISO.11)
+Panneau « ⛰ Monde 2D… », vue isométrique, champ **Niveaux de relief (iso, 0 = plat)** :
+- le relief du monde au-dessus des plages est découpé en niveaux (1 à 8). L'eau et les plages restent au
+  niveau 0 ;
+- les petites terrasses (moins de 6 cellules) prennent le niveau de leurs voisines, et deux voisines ne
+  diffèrent jamais de plus d'un niveau ;
+- des escaliers sont posés entre les zones. Là où aucun escalier ne tient (poche étroite entre des rochers),
+  la plus petite zone prend le niveau de sa voisine. Toute zone accessible sur le monde plat reste
+  accessible avec les hauteurs (même règle de passage que les chemins).
+
+0 (valeur par défaut de l'ancien format) donne le monde plat d'avant. Jusqu'à 256 × 256 tuiles.
+
+### Objets transparents devant la cible, en 3D (ISO.10)
+Camera 3D en mode Isométrique ou Stratégie, case **« Objets transparents devant la cible »** (cochée pour
+les caméras créées depuis le menu Créer, décochée pour une caméra enregistrée sans ce réglage) et
+**Opacité** (0,3 par défaut). En Play, chaque objet traversé par la ligne de vue entre la cible et la
+caméra (au centre et vers le haut de la cible) est dessiné transparent. Jamais : la cible et ses enfants,
+le terrain, l'eau, les routes, un objet qui contient la cible. Les boîtes sont alignées sur les axes (la
+rotation d'un objet n'est pas prise en compte).
+
+### Nœuds Blueprint / WarNode de la grille isométrique (ISO.12)
+Nœuds de données « Grille iso · … » (cellules en Vector2 colonne, ligne ; points en unités de scène, comme
+X et Y du Transform) :
+
+| Nœud | Entrées | Sortie |
+|---|---|---|
+| Cellule de l'objet | objet | Vector2 (−1, −1 hors de la carte) |
+| Point → cellule | point | Vector2 |
+| Centre de la cellule | cellule | Vector2 (point au sol) |
+| Position pour poser l'objet sur la cellule | objet, cellule | Vector2 (X, Y à donner à « Définir la position ») |
+| Cellule praticable | cellule | booléen |
+| Hauteur de la cellule | cellule | nombre (niveaux) |
+| Passage possible entre deux cellules | départ, arrivée | booléen |
+| Longueur du chemin | départ, arrivée | nombre de cellules (0 si aucun chemin) |
+| Cellule n du chemin | départ, arrivée, index | Vector2 |
+| Prochaine cellule vers… | départ, arrivée | Vector2 |
+| Direction | entrée (x droite, y haut) | texte N, NE, E… |
+
 ## Limites
 
 - Collisions : quatre bandes par losange, pas un polygone exact.
 - Hauteurs : 8 niveaux au plus ; un corps physique entrant par le côté d'un escalier est arrêté (pas de
-  montée en biais). Le masquage des murs (ISO.10) est fait en 2D ; en 3D, il viendra avec le lot D.
+  montée en biais). Masquage en 3D : boîtes alignées sur les axes.
 
 ## Tests
 
 - `tests/isometric-2d.test.mjs`, `scripts/test-iso-2d-browser.mjs` (workflow `iso-2d-browser.yml`) : lot A.
 - `tests/strategy-camera.test.mjs`, `scripts/test-strategy-camera-browser.mjs` (workflow `strategy-camera-browser.yml`) : lot B.
 - `tests/iso-heights-2d.test.mjs`, `scripts/test-iso-heights-browser.mjs` (workflow `iso-heights-browser.yml`) : lot C.
+- `tests/iso-lot-d.test.mjs`, `scripts/test-iso-lot-d-browser.mjs` (workflow `iso-lot-d-browser.yml`) : lot D.
 
 `tests/gaia-2d.test.mjs` (aller-retour cellule ↔ point, losanges, peinture, collisions, dessin, monde
 isométrique) et `scripts/test-gaia-2d-browser.mjs` (bascule de grille, monde isométrique, pinceau à la souris).

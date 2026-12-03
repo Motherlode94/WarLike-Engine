@@ -26,6 +26,7 @@ export function mountGaia2dPanel({container,bar,canvas,selected,pointerWorld,cre
  const seed=row('Graine',make('input',{type:'number',min:'1',max:'999999',value:'1'}));
  const water=row('Part d’eau',make('input',{type:'range',min:'0',max:'1',step:'.05',value:'.35'}));
  const caves=row('Grottes',make('input',{type:'checkbox'})),rivers=row('Rivières',make('input',{type:'checkbox',checked:true}));
+ const levels=row('Niveaux de relief (iso, 0 = plat)',make('input',{type:'number',min:'0',max:'8',value:'3'}));levels.title='Vue isométrique : le relief en niveaux de hauteur, reliés par des escaliers (256 × 256 tuiles au plus).';
  const temperature=row('Température (°C)',make('input',{type:'number',min:'-40',max:'60',value:'15'}));
  const generate=button('Générer le monde','Remplace la couche de base du Tilemap sélectionné (ou en crée un)');
  heading('Style');
@@ -60,10 +61,10 @@ export function mountGaia2dPanel({container,bar,canvas,selected,pointerWorld,cre
  };
  generate.onclick=()=>run('monde',()=>{
   let entity=selected();if(!entity){entity=createTilemap();if(!entity)throw Error('Passer en scène 2D pour créer un Tilemap');}
-  const result=generateWorld2d(entity,{view:view.value,preset:preset.value,columns:Number(columns.value),rows:Number(rows.value),seed:Number(seed.value),water:Number(water.value),caves:caves.checked,rivers:rivers.checked,temperature:Number(temperature.value)});
+  const result=generateWorld2d(entity,{view:view.value,preset:preset.value,columns:Number(columns.value),rows:Number(rows.value),seed:Number(seed.value),water:Number(water.value),caves:caves.checked,rivers:rivers.checked,temperature:Number(temperature.value),levels:Number(levels.value)});
   entity.tilemap2d.look2d={...entity.tilemap2d.look2d,enabled:look.checked,parallax:parallax.checked};
   frame(entity,result);
-  return WORLD_2D_VIEWS[result.view]+' · '+WORLD_2D_PRESETS[result.view][result.preset]+' · '+result.columns+' × '+result.rows+' tuiles'+(result.rivers?' · '+result.rivers+' rivière(s)':'');
+  return WORLD_2D_VIEWS[result.view]+' · '+WORLD_2D_PRESETS[result.view][result.preset]+' · '+result.columns+' × '+result.rows+' tuiles'+(result.rivers?' · '+result.rivers+' rivière(s)':'')+(result.levels?' · '+result.levels+' niveaux, '+result.stairs+' escalier(s)':'');
  });
  const restyle=()=>run('style',()=>{
   const map=selected()?.tilemap2d;if(!map)throw Error('Sélectionner un Tilemap');
@@ -91,7 +92,7 @@ export function mountGaia2dPanel({container,bar,canvas,selected,pointerWorld,cre
  // Reflect the selected tilemap's world and look.
  function sync(){
   const map=selected()?.tilemap2d,w=map?.world2d,l=map?.look2d;
-  if(w&&WORLD_2D_VIEWS[w.view]){view.value=w.view;presetsFor();preset.value=w.preset;columns.value=String(w.columns);rows.value=String(w.rows);seed.value=String(w.seed);water.value=String(w.water);caves.checked=!!w.caves;rivers.checked=w.rivers!==false;temperature.value=String(w.temperature)}
+  if(w&&WORLD_2D_VIEWS[w.view]){view.value=w.view;presetsFor();preset.value=w.preset;columns.value=String(w.columns);rows.value=String(w.rows);seed.value=String(w.seed);water.value=String(w.water);caves.checked=!!w.caves;rivers.checked=w.rivers!==false;temperature.value=String(w.temperature);levels.value=String(w.levels??0)}
   if(l){look.checked=l.enabled!==false;parallax.checked=l.parallax!==false}
  }
  document.addEventListener('warlike:change',()=>{if(state.playing&&!panel.hidden)open(false)});

@@ -49,9 +49,12 @@ export function runtimeEntities(scene){
   const world=worlds.get(o.id),pose=decomposeTransformMatrix(world);
   // The legacy renderer now consumes exact affine correction matrices where TRS cannot represent shear.
   const position=pose?.position||[world[12],world[13],world[14]],rotation=pose?.rotation||t.rotation,scale=pose?.scale||[1,1,1];
-  Object.assign(e,{x:position[0]*64,y:position[2]*64,elevation3d:position[1],rotation:rotation[1],rotationX3d:rotation[0],rotationZ3d:rotation[2],
+  Object.assign(e,{x:position[0]*64,y:position[2]*64,elevation3d:position[1],rotation:legacy&&Array.isArray(legacy.worldMatrix3d)?-rotation[1]:rotation[1],rotationX3d:rotation[0],rotationZ3d:rotation[2],
    w:Math.max(.001,finite(e.w,64)*Math.abs(scale[0])),h:Math.max(.001,finite(e.h,64)*Math.abs(scale[1])),depth3d:Math.max(.001,finite(e.depth3d,64)*Math.abs(scale[2]))});
-  if(!pose){
+  if(legacy&&Array.isArray(legacy.worldMatrix3d)&&legacy.worldMatrix3d.length===16){
+   Object.assign(e,{w:legacy.w,h:legacy.h,depth3d:legacy.depth3d,rotation:legacy.rotation,rotationX3d:legacy.rotationX3d,rotationZ3d:legacy.rotationZ3d});
+   e.worldMatrix3d=[...world];e.matrixReference3d=legacyReferenceMatrix3d(e);
+  }else if(!pose){
    e.worldMatrix3d=[...world];
    e.matrixReference3d=legacyReferenceMatrix3d(e);
   }else{delete e.worldMatrix3d;delete e.matrixReference3d;}

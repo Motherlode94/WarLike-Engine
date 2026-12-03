@@ -115,6 +115,7 @@ export const playerModules=[
   "js/core/nav-mesh-agent.js",
   "js/core/object-interaction-targeting.js",
   "js/core/object-tags.js",
+  "js/core/occlusion-3d.js",
   "js/core/ocean-system.js",
   "js/core/particle-system.js",
   "js/core/pathfinding.js",

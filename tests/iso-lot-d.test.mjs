@@ -93,3 +93,20 @@ test('ISO.11 — Gaia isometric worlds in height levels, joined by stairs', () =
  generateWorld2d(raised,{view:'iso',preset:'highlands',columns:48,rows:48,seed:7,levels:0});assert.equal(raised.tilemap2d.heights,undefined);
  const top={id:3,type:'tilemap',x:0,y:0,tilemap2d:defaultTilemap2d()};generateWorld2d(top,{view:'top',columns:32,rows:32,levels:4});assert.equal(top.tilemap2d.heights,undefined);
 });
+
+test('review #476 — merged pockets connect through a real edge; CanStep never cuts corners', () => {
+ const flat={id:1,type:'tilemap',x:0,y:0,tilemap2d:defaultTilemap2d()},raised={id:2,type:'tilemap',x:0,y:0,tilemap2d:defaultTilemap2d()};
+ for(const seed of [1,2,3,7,11]){
+  generateWorld2d(flat,{view:'iso',preset:'highlands',columns:48,rows:48,seed});generateWorld2d(raised,{view:'iso',preset:'highlands',columns:48,rows:48,seed,levels:3});
+  assert.equal(regions(raised.tilemap2d),regions(flat.tilemap2d),'seed '+seed);
+ }
+ // Every preset, several seeds and level counts (300 worlds of 40 × 40 and 96 of 64 × 64 checked while fixing this).
+ for(const preset of ['continent','islands','archipelago','highlands'])for(const seed of [1,2,3])for(const levels of [2,8]){
+  generateWorld2d(flat,{view:'iso',preset,columns:32,rows:32,seed});generateWorld2d(raised,{view:'iso',preset,columns:32,rows:32,seed,levels});
+  assert.equal(regions(raised.tilemap2d),regions(flat.tilemap2d),preset+' seed '+seed+' levels '+levels);
+ }
+ const t={id:1,type:'tilemap',x:0,y:0,tilemap2d:{...defaultTilemap2d(),columns:2,rows:2,layout:'isometric',cells:{'0,0':'grass','1,1':'grass','1,0':'wall','0,1':'wall'}}};
+ assert.equal(evaluateDataExpression(expr('isoCanStep',{start:[0,0],goal:[1,1]}),{entities:[t]}),false);
+ t.tilemap2d.cells['1,0']='grass';t.tilemap2d.cells['0,1']='grass';
+ assert.equal(evaluateDataExpression(expr('isoCanStep',{start:[0,0],goal:[1,1]}),{entities:[t]}),true);
+});

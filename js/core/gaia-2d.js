@@ -2,7 +2,8 @@
 // and the vegetation scatter drawn over them. Deterministic from the seed. Writes the tilemap's
 // base layer with the built-in tiles; the painted look is in gaia-2d-look.js.
 import {createNoise2d,seededRandom} from './gaia-terrain-look.js';
-import {MAX_ISO_LEVEL,isoStepAllowed2d,isoCell2d} from './iso-heights-2d.js';
+import {MAX_ISO_LEVEL,isoStepAllowed2d,isoCell2d,isoEdgeHeight2d} from './iso-heights-2d.js';
+const OPPOSITE_DIR={NE:'SW',SW:'NE',SE:'NW',NW:'SE'};
 import {hash2d,look2d,LOOK_2D_SCHEMA,SPRITE_KINDS_2D,isWater2d,cellCenter2d,cellAtPoint2d,mapBounds2d} from './gaia-2d-look.js';
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const num=(v,d)=>Number.isFinite(Number(v))?Number(v):d;
@@ -114,8 +115,9 @@ function isoTerraces2d(map,world,s){
    while(queue.length){const [c,r]=queue.pop();for(const [dc,dr] of steps){const x=c+dc,y=r+dr;if(!inside(x,y)||!walk(x,y))continue;const k=x+','+y;if(H(x,y)!==level){around.set(H(x,y),(around.get(H(x,y))||0)+1);continue}if(seen.has(k))continue;seen.add(k);part.push([x,y]);queue.push([x,y])}}
    if(part.length<6&&around.size){const next=[...around].sort((a,b)=>b[1]-a[1]||a[0]-b[0])[0][0];for(const [c,r] of part)set(c,r,next)}}
  }
- // Neighbours at most one level apart (a stair climbs one level): lower each cell to its lowest neighbour + 1.
- const smooth=()=>{for(let changed=true,guard=0;changed&&guard<16;guard++){changed=false;for(let r=0;r<R;r++)for(let c=0;c<C;c++){if(!walk(c,r))continue;let low=Infinity;for(const [dc,dr] of steps){const x=c+dc,y=r+dr;if(inside(x,y)&&walk(x,y))low=Math.min(low,H(x,y))}if(low+1<H(c,r)){set(c,r,low+1);delete map.stairs?.[c+','+r];changed=true}}}};
+ // Neighbours at most one level apart (a stair climbs one level): lower each cell to its lowest neighbour + 1
+ // (stairs, already joining two levels, do not count).
+ const smooth=()=>{for(let changed=true,guard=0;changed&&guard<16;guard++){changed=false;for(let r=0;r<R;r++)for(let c=0;c<C;c++){if(!walk(c,r))continue;let low=Infinity;for(const [dc,dr] of steps){const x=c+dc,y=r+dr;if(inside(x,y)&&walk(x,y)&&!map.stairs?.[x+','+y])low=Math.min(low,H(x,y))}if(low+1<H(c,r)){set(c,r,low+1);delete map.stairs?.[c+','+r];changed=true}}}};
  smooth();
  map.heights=heights;map.stairs={};map.revision=(Number(map.revision)||0)+1;
  const regions=()=>{const id=new Int32Array(C*R).fill(-1),sizes=[];
@@ -123,13 +125,13 @@ function isoTerraces2d(map,world,s){
    while(queue.length){const [c,r]=queue.pop();size++;for(const [dc,dr] of steps){const nc=c+dc,nr=r+dr;if(!inside(nc,nr)||id[nr*C+nc]>=0||!walk(nc,nr)||!isoStepAllowed2d(map,c,r,dc,dr))continue;id[nr*C+nc]=n;queue.push([nc,nr])}}
    sizes.push(size)}
   return {id,sizes}};
- let stairs=0;
+ let stairs=0;const forbidden=new Set();// stairs removed because their sides cut an area off
  const addStairs=()=>{for(let pass=0;pass<512;pass++){
   const {id,sizes}=regions();if(sizes.length<2)return;const best=new Map();
   // A stair on a lower cell L of one region, rising towards a cell one level up in another region, with
   // its foot (the cell behind) at L's level: it joins the two.
   for(let r=0;r<R;r++)for(let c=0;c<C;c++){
-   const a=id[r*C+c];if(a<0||map.stairs[c+','+r])continue;const h=isoCell2d(map,c,r).height;
+   const a=id[r*C+c];if(a<0||map.stairs[c+','+r]||forbidden.has(c+','+r))continue;const h=isoCell2d(map,c,r).height;
    for(const [dc,dr,dir] of steps){
     const uc=c+dc,ur=r+dr,fc=c-dc,fr=r-dr;if(!inside(uc,ur)||!inside(fc,fr))continue;const b=id[ur*C+uc];
     if(b<0||b===a||isoCell2d(map,uc,ur).height!==h+1||map.stairs[uc+','+ur]||!walk(fc,fr)||isoCell2d(map,fc,fr).height!==h||map.stairs[fc+','+fr]||id[fr*C+fc]!==a)continue;
@@ -143,14 +145,21 @@ function isoTerraces2d(map,world,s){
  }};
  // Where no stair fits (a narrow pocket between rocks), the smaller area takes the level of the area it
  // touches: every place the flat world could reach stays reachable.
- for(let round=0;round<8;round++){
+ // The goal: as many areas as the flat world (step rule ignored).
+ const flatAreas=(()=>{const seen=new Uint8Array(C*R);let n=0;for(let r0=0;r0<R;r0++)for(let c0=0;c0<C;c0++){if(seen[r0*C+c0]||!walk(c0,r0))continue;n++;const q=[[c0,r0]];seen[r0*C+c0]=1;while(q.length){const [c,r]=q.pop();for(const [dc,dr] of steps){const x=c+dc,y=r+dr;if(inside(x,y)&&!seen[y*C+x]&&walk(x,y)){seen[y*C+x]=1;q.push([x,y])}}}}return n})();
+ for(let round=0;round<48;round++){
   addStairs();
-  const {id,sizes}=regions();if(sizes.length<2)break;const main=sizes.indexOf(Math.max(...sizes));let merged=false;
+  const {id,sizes}=regions();if(sizes.length<=flatAreas)break;const main=sizes.indexOf(Math.max(...sizes));let merged=false;
   const order=sizes.map((size,i)=>[size,i]).filter(([,i])=>i!==main).sort((x,y)=>x[0]-y[0]).map(([,i])=>i),done=new Set();
   for(const region of order){
    if(done.has(region))continue;let target=null;
-   for(let k=0;k<C*R&&target===null;k++){if(id[k]!==region)continue;const c=k%C,r=Math.floor(k/C);
-    for(const [dc,dr] of steps){const x=c+dc,y=r+dr;if(inside(x,y)&&id[y*C+x]>=0&&id[y*C+x]!==region&&!done.has(id[y*C+x])){target=H(x,y);break}}}
+   for(let k=0;k<C*R;k++){if(id[k]!==region)continue;const c=k%C,r=Math.floor(k/C);
+    // The level of the neighbour's edge on this side (a stair's side cannot be crossed: skip it).
+    // The lowest such edge: lowering keeps neighbours within one level, so the smoothing will not undo it.
+    for(const [dc,dr,dir] of steps){const x=c+dc,y=r+dr;if(!inside(x,y)||id[y*C+x]<0||id[y*C+x]===region||done.has(id[y*C+x]))continue;const edge=isoEdgeHeight2d(map,x,y,OPPOSITE_DIR[dir]);if(edge!==null&&(target===null||edge<target))target=edge}}
+   // Only stair sides around: that stair goes (its cell keeps its base level) and the pocket joins it.
+   if(target===null)for(let k=0;k<C*R&&target===null;k++){if(id[k]!==region)continue;const c=k%C,r=Math.floor(k/C);
+    for(const [dc,dr] of steps){const x=c+dc,y=r+dr;if(inside(x,y)&&map.stairs[x+','+y]&&id[y*C+x]!==region){delete map.stairs[x+','+y];forbidden.add(x+','+y);target=H(x,y);break}}}
    if(target===null)continue;
    for(let k=0;k<C*R;k++)if(id[k]===region){const c=k%C,r=Math.floor(k/C);set(c,r,target);delete map.stairs[c+','+r]}
    done.add(region);merged=true;

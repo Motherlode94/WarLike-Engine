@@ -200,7 +200,7 @@ export function evaluateDataExpression(expr,scope={},depth=0){
     case 'isoStandAt':{const o=resolveObjectReference(read('object','object'),scope),p=center(cell('cell'));result=[p[0]-(Number(o.w)||32)/2,p[1]-(Number(o.h)||32)];break}
     case 'isoWalkable':{const c=cell('cell');result=onMap(c)&&isoWalkable2d(grid,c[0],c[1],solid);break}
     case 'isoHeight':{const c=cell('cell');result=onMap(c)?isoHeightAt2d([grid],...center(c)):0;break}
-    case 'isoCanStep':{const a=cell('start'),b=cell('goal'),dc=b[0]-a[0],dr=b[1]-a[1];result=onMap(a)&&onMap(b)&&Math.abs(dc)<=1&&Math.abs(dr)<=1&&isoWalkable2d(grid,b[0],b[1],solid)&&isoStepAllowed2d(map,a[0],a[1],dc,dr);break}
+    case 'isoCanStep':{const a=cell('start'),b=cell('goal'),dc=b[0]-a[0],dr=b[1]-a[1];const ok=(c,r)=>isoWalkable2d(grid,c,r,solid);result=onMap(a)&&onMap(b)&&Math.abs(dc)<=1&&Math.abs(dr)<=1&&ok(b[0],b[1])&&(!dc||!dr||ok(a[0]+dc,a[1])&&ok(a[0],a[1]+dr))&&isoStepAllowed2d(map,a[0],a[1],dc,dr);/* no corner cutting, as the paths */break}
     case 'isoPathLength':result=path().length;break;
     case 'isoPathCell':{const p=path(),i=Math.trunc(read('index','number'));if(i<0||i>=p.length)throw Error('Grille iso : index '+i+' hors du chemin ('+p.length+' cellules)');result=p[i];break}
     case 'isoNextCell':{const p=path();result=p[1]||p[0]||cell('start');break}

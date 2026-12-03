@@ -7,6 +7,7 @@ import {toWorld} from '../core/camera.js';
 import {mountGaia2dPanel} from './gaia-2d-panel.js';
 import {defaultTilemap2d,paintTile2d,paintTileArea2d,tileAt,TILE_TYPES,tilemapLayers2d,connectTerrain2d,captureTilePattern2d,stampTilePattern2d,paintRoad2d,stampDistrict2d,generateTerrainLayer2d,TERRAIN_LAYOUTS,terrains2d,addTerrain2d,removeTerrain2d,connectTerrains2d,terrainBrush2d,activeTileCells2d,terrainOf2d,mapBounds2d} from '../core/tilemap-2d.js';
 import {tileTexture2d} from '../core/gaia-2d-look.js';
+import {editIsoHeight2d} from '../core/iso-heights-2d.js';
 
 // The four grass tiles shipped with the engine (Kenney, CC0), in the order of the `platform4` layout.
 export const SAMPLE_TERRAIN_TILES=Object.freeze(['grassLeft','grassMid','grassRight','grassCenter'].map(name=>'./assets/free/kenney/platformer-art-deluxe/Tiles/'+name+'.png'));
@@ -39,7 +40,13 @@ export function initTilemapEditor2d(canvas){
  const erase=document.createElement('option');erase.value='erase';erase.textContent='Effacer';select.append(erase);
  const info=document.createElement('span');info.textContent='Sélectionne un Tilemap';
  const tool=document.createElement('select');tool.setAttribute('aria-label','Outil de peinture Tilemap');
- for(const [value,label] of [['brush','Pinceau'],['pick','Pipette'],['line','Ligne'],['rectangle','Rectangle'],['fill','Remplissage'],['patternCapture','Capturer motif'],['patternStamp','Poser motif'],['road','Route'],['district','Quartier']]){const option=document.createElement('option');option.value=value;option.textContent=label;tool.append(option);}
+ for(const [value,label] of [['brush','Pinceau'],['pick','Pipette'],['line','Ligne'],['rectangle','Rectangle'],['fill','Remplissage'],['patternCapture','Capturer motif'],['patternStamp','Poser motif'],['road','Route'],['district','Quartier'],['raise','Hauteur + (iso)'],['lower','Hauteur − (iso)'],['stairs','Escalier (iso)']]){const option=document.createElement('option');option.value=value;option.textContent=label;tool.append(option);}
+ // ISO.09: direction in which a painted stair rises (grid axes of the isometric map).
+ const stairDir=document.createElement('select');stairDir.setAttribute('aria-label','Sens de montée de l’escalier');
+ for(const [v,l] of [['NE','Monte vers le nord-est ↗'],['SE','Monte vers le sud-est ↘'],['SW','Monte vers le sud-ouest ↙'],['NW','Monte vers le nord-ouest ↖']]){const o=document.createElement('option');o.value=v;o.textContent=l;stairDir.append(o)}
+ // ISO.10: blocks in front of the player drawn see-through (isometric maps).
+ const fade=document.createElement('label');fade.className='tilemap-fade-toggle';const fadeBox=document.createElement('input');fadeBox.type='checkbox';fadeBox.setAttribute('aria-label','Murs transparents devant le joueur');fade.append(fadeBox,document.createTextNode(' Murs transparents devant le joueur'));fade.title='Grille isométrique : les blocs et murs devant le joueur (ou l’objet sélectionné) deviennent transparents.';
+ fadeBox.onchange=()=>{const map=selected()?.tilemap2d;if(!map||state.playing)return;if(fadeBox.checked)map.occlusionFade=true;else delete map.occlusionFade;record('TileMap · Murs transparents');notify()};
  const layerSelect=document.createElement('select');layerSelect.setAttribute('aria-label','Couche TileMap');
  const layerAdd=document.createElement('button');layerAdd.type='button';layerAdd.textContent='＋ Couche';
  const layerVisible=document.createElement('button');layerVisible.type='button';layerVisible.textContent='Visibilité';
@@ -103,9 +110,9 @@ export function initTilemapEditor2d(canvas){
   if(layout.value==='isometric')map.layout='isometric';else delete map.layout;
   if(map.look2d&&map.look2d.view!=='side')map.look2d={...map.look2d,view:layout.value==='isometric'?'iso':'top'};
   const b=mapBounds2d(map);owner.w=b.w;owner.h=b.h;record('TileMap · '+(layout.value==='isometric'?'Grille isométrique':'Grille rectangle'));notify();say(layout.value==='isometric'?'Grille isométrique : les cellules sont des losanges':'Grille rectangle')};
- const syncTool=()=>{districtFields.style.display=tool.value==='district'?'inline-flex':'none';brushSize.disabled=tool.value!=='brush'};
+ const syncTool=()=>{districtFields.style.display=tool.value==='district'?'inline-flex':'none';stairDir.style.display=tool.value==='stairs'?'':'none';brushSize.disabled=tool.value!=='brush'};
  tool.addEventListener('change',syncTool);
- bar.append(create,toggle,layout,tool,brushSize,districtFields,select,layerSelect,layerAdd,layerVisible,layerCollision,terrainLayout,terrainAdd,terrainRemove,terrainSample,connect,patternSelect,urbanWidth,generate,info);
+ bar.append(create,toggle,layout,fade,tool,stairDir,brushSize,districtFields,select,layerSelect,layerAdd,layerVisible,layerCollision,terrainLayout,terrainAdd,terrainRemove,terrainSample,connect,patternSelect,urbanWidth,generate,info);
  syncTool();
  // Questions (names, values) are asked inline under the bar: nothing blocks the editor.
  const askBox=document.createElement('form');askBox.className='wb2d-ask';askBox.hidden=true;askBox.style.cssText='display:none;gap:6px;align-items:center;padding:4px 6px;margin:2px 5px;background:#1d3247;border:1px solid #5b7894;border-radius:6px;color:#e7f2ff;font:12px system-ui';
@@ -176,7 +183,7 @@ export function initTilemapEditor2d(canvas){
  document.addEventListener('warlike:bottom-tab',e=>{if(e.detail.tab!=='tilemap'){editing=false;toggle.textContent='Peindre';drawState();}});
  let editing=false,stroke=null;
  const selected=()=>state.entities.find(e=>state.selected.includes(e.id)&&e.tilemap2d)||null;
- const drawState=()=>{const visible=workspace.mode==='2d'&&!state.playing;bar.hidden=!visible;bar.style.display=visible?'flex':'none';const active=selected();toggle.disabled=!active;layout.disabled=!active||state.playing;if(active&&document.activeElement!==layout)layout.value=active.tilemap2d.layout==='isometric'?'isometric':'rectangle';info.textContent=active?active.name:'Sélectionne un Tilemap';toggle.setAttribute('aria-pressed',String(editing));syncAtlas();syncTerrains(active);refreshLayers(active);refreshPatterns(active);};
+ const drawState=()=>{const visible=workspace.mode==='2d'&&!state.playing;{const map=selected()?.tilemap2d;fadeBox.checked=map?.occlusionFade===true;fade.style.display=map?.layout==='isometric'?'':'none'}bar.hidden=!visible;bar.style.display=visible?'flex':'none';const active=selected();toggle.disabled=!active;layout.disabled=!active||state.playing;if(active&&document.activeElement!==layout)layout.value=active.tilemap2d.layout==='isometric'?'isometric':'rectangle';info.textContent=active?active.name:'Sélectionne un Tilemap';toggle.setAttribute('aria-pressed',String(editing));syncAtlas();syncTerrains(active);refreshLayers(active);refreshPatterns(active);};
  toggle.onclick=()=>{editing=!editing;toggle.textContent=editing?'Peinture : active':'Peindre';drawState()};
  const pointerWorld=e=>{
   const r=canvas.getBoundingClientRect();return toWorld({x:(e.clientX-r.left)*canvas.clientWidth/r.width,y:(e.clientY-r.top)*canvas.clientHeight/r.height});
@@ -193,6 +200,7 @@ export function initTilemapEditor2d(canvas){
   if(changed){stroke.moved=true;reconnect();notify()}
   return changed;
  };
+ const heightAt=cell=>{if(!stroke?.done||stroke.done.has(cell.key))return;stroke.done.add(cell.key);if(editIsoHeight2d(stroke.owner,cell.col,cell.row,stroke.tool,stairDir.value)){stroke.moved=true;notify()}};
  // After any change, every terrain cell re-picks its tile from its neighbours.
  const reconnect=()=>{if(stroke?.owner)connectTerrains2d(stroke.owner.tilemap2d)};
  canvas.addEventListener('pointerdown',e=>{
@@ -204,6 +212,11 @@ export function initTilemapEditor2d(canvas){
    if(!picked){say('Cellule vide');return}const terrain=terrainOf2d(map,picked),value=terrain>=0?'terrain:'+terrain:picked;
    if(![...select.options].some(o=>o.value===value)){say('Tuile inconnue de la palette');return}
    select.value=value;tool.value='brush';syncTool();refreshPalette();say('Pipette : '+(select.selectedOptions[0]?.textContent||value));return}
+  // Heights (ISO.09): each cell of the stroke changes once.
+  if(['raise','lower','stairs'].includes(tool.value)){
+   if(entity.tilemap2d.layout!=='isometric'){say('Hauteurs et escaliers : grille isométrique seulement');return}
+   stroke={pointer:e.pointerId,moved:false,owner:entity,start,last:start,tool:tool.value,kind:null,done:new Set()};canvas.setPointerCapture(e.pointerId);heightAt(start);return;
+  }
   const kind=terrainBrush2d(entity.tilemap2d,select.value);if(!kind)return;
   stroke={pointer:e.pointerId,moved:false,owner:entity,start,last:start,tool:tool.value,kind};
   canvas.setPointerCapture(e.pointerId);
@@ -214,7 +227,7 @@ export function initTilemapEditor2d(canvas){
  },true);
  canvas.addEventListener('pointermove',e=>{
   if(!stroke||e.pointerId!==stroke.pointer)return;
-  e.preventDefault();e.stopImmediatePropagation();if(state.playing||selected()!==stroke.owner)return;const w=pointerWorld(e),cell=tileAt(stroke.owner,w.x,w.y);if(!cell)return;if(stroke.tool==='brush'){if(Number(brushSize.value)>1?stamp(stroke.owner,cell,stroke.kind):paintTileArea2d(stroke.owner,stroke.last,cell,stroke.kind,'line')){stroke.moved=true;reconnect();notify();}}stroke.last=cell;
+  e.preventDefault();e.stopImmediatePropagation();if(state.playing||selected()!==stroke.owner)return;const w=pointerWorld(e),cell=tileAt(stroke.owner,w.x,w.y);if(!cell)return;if(stroke.done){heightAt(cell);stroke.last=cell;return}if(stroke.tool==='brush'){if(Number(brushSize.value)>1?stamp(stroke.owner,cell,stroke.kind):paintTileArea2d(stroke.owner,stroke.last,cell,stroke.kind,'line')){stroke.moved=true;reconnect();notify();}}stroke.last=cell;
  },true);
  const finish=e=>{
   if(!stroke||e.pointerId!==stroke.pointer)return;

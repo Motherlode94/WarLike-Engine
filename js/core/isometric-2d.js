@@ -3,6 +3,7 @@
 // Pure functions (no DOM). Positions are scene units; an object's "foot" is the middle of its
 // bottom edge, the point that stands on a cell and that the depth sort uses.
 import {isIsometric2d,cellCenter2d,cellAtPoint2d,isWater2d} from './gaia-2d-look.js';
+import {isoHasHeights2d,isoPickTop2d,isoStepAllowed2d,isoCell2d,isoTopCorners2d,isoSurfaceHeight2d} from './iso-heights-2d.js';
 const n=(v,d=0)=>Number.isFinite(Number(v))?Number(v):d;
 const sizeOf=map=>Math.max(8,Math.min(128,Math.round(n(map?.tileSize,32))));
 
@@ -20,9 +21,19 @@ export function isoCellAt2d(entities,x,y){
 export const foot2d=o=>({x:n(o.x)+n(o.w,32)/2,y:n(o.y)+n(o.h,32)});
 // Puts an object's foot on the centre of the isometric cell under it. Returns the cell, or null
 // (nothing changes) when no isometric tilemap is under the foot.
-export function placeOnIso2d(o,entities){
+// With heights (ISO.09) the cell is the top seen under the foot as drawn (ground foot raised by `lift`,
+// the object's lift when the drag started): dropping on a raised block puts the object on top of it.
+export function placeOnIso2d(o,entities,{lift=0}={}){
  if(!o||o.tilemap2d)return null;
- const f=foot2d(o),hit=isoCellAt2d(entities.filter(e=>e!==o),f.x,f.y);if(!hit)return null;
+ const others=entities.filter(e=>e!==o),f=foot2d(o);
+ const raised=isoTilemaps2d(others).filter(t=>isoHasHeights2d(t.tilemap2d));
+ for(let i=raised.length-1;i>=0;i--){
+  const t=raised[i],top=isoPickTop2d(t,f.x,f.y-lift);if(!top)continue;
+  const center=cellCenter2d(t.tilemap2d,n(t.x),n(t.y),top.col,top.row);
+  o.x=Math.round(center.x-n(o.w,32)/2);o.y=Math.round(center.y-n(o.h,32));
+  return {tilemap:t,col:top.col,row:top.row,center,height:top.height};
+ }
+ const hit=isoCellAt2d(others,f.x,f.y);if(!hit)return null;
  o.x=Math.round(hit.center.x-n(o.w,32)/2);o.y=Math.round(hit.center.y-n(o.h,32));
  return hit;
 }
@@ -59,6 +70,7 @@ export function isoFindPath2d(tilemap,from,to,{diagonal=true,solid=()=>false,max
   for(const [dc,dr] of steps){
    const nc=c+dc,nr=r+dr;if(!ok(nc,nr))continue;
    if(dc&&dr&&(!ok(c+dc,r)||!ok(c,r+dr)))continue;
+   if(!isoStepAllowed2d(map,c,r,dc,dr))continue;// heights: same level, or a stair from its foot or top
    const cost=g.get(key(c,r))+(dc&&dr?Math.SQRT2:1),k=key(nc,nr);
    if(cost<(g.get(k)??Infinity)){g.set(k,cost);came.set(k,[c,r]);open.push([nc,nr,cost+h(nc,nr)])}
   }
@@ -89,8 +101,16 @@ export function drawIsoSelection2d(ctx,entities,selected=[]){
  for(const o of entities){
   if(!selected.includes(o.id)||o.tilemap2d)continue;
   const f=foot2d(o),hit=isoCellAt2d(entities,f.x,f.y);if(!hit)continue;
-  const s=sizeOf(hit.tilemap.tilemap2d),c=hit.center;
+  const t=hit.tilemap,k=isoTopCorners2d(t.tilemap2d,n(t.x),n(t.y),hit.col,hit.row);
   ctx.save();ctx.strokeStyle='#ffd46b';ctx.lineWidth=2;ctx.fillStyle='rgba(255,212,107,.18)';
-  ctx.beginPath();ctx.moveTo(c.x,c.y-s/2);ctx.lineTo(c.x+s,c.y);ctx.lineTo(c.x,c.y+s/2);ctx.lineTo(c.x-s,c.y);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+  ctx.beginPath();ctx.moveTo(...k.N);ctx.lineTo(...k.E);ctx.lineTo(...k.S);ctx.lineTo(...k.W);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
  }
 }
+
+// ---- Heights for scripts (ISO.09) -------------------------------------------------------------------------
+// Height in levels (fractional on a stair) of the ground under a point, 0 off the isometric maps.
+export function isoHeightAt2d(entities,x,y){
+ const list=isoTilemaps2d(entities);for(let i=list.length-1;i>=0;i--){const h=isoSurfaceHeight2d(list[i],x,y);if(h!==null)return h}
+ return 0;
+}
+export {isoCell2d};

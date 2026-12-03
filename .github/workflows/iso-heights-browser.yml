@@ -1,0 +1,28 @@
+name: Isometric Heights Browser Acceptance
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  iso-heights:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build:runtime
+      - run: node --test tests/iso-heights-2d.test.mjs
+      - name: Heights, stairs, see-through walls, Play, save and export
+        run: node scripts/test-iso-heights-browser.mjs
+      - name: Upload screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: iso-heights-browser
+          path: .validation-tools/iso-heights/
+          if-no-files-found: warn

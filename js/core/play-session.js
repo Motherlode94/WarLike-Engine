@@ -14,6 +14,7 @@ import {resetEngineDiagnostics,stopEngineDiagnostics} from './engine-diagnostics
 import {startRuntimeSession,stopRuntimeSession} from './runtime-session.js';
 import {resetGame} from './play-2d.js';
 import {editorServices} from './editor-services.js';
+import {editorCamera2dAtStop,resetPlayView,applyKeptPlayChanges,clearKeptPlayChanges} from './play-view.js';
 const renderHistory=()=>editorServices.renderHistory();
 // Keep editor state independent from mutable Play objects. All authoring data
 // is snapshotted before graph compilation and runtime component initialization.
@@ -26,6 +27,7 @@ function restoreEditorAfterPlay(){
   Object.assign(gameProject,saved);
  }
  state.nextId=state.playNextId??state.nextId;
+ const sceneCamera=editorCamera2dAtStop();if(sceneCamera)state.playCameraBackup=sceneCamera;
  if(state.playCameraBackup)state.camera=structuredClone(state.playCameraBackup);
  // The hour of the scene too: the day/night cycle or a Blueprint may have moved it during the game.
  if(Number.isFinite(state.playHourBackup))lighting.hour=state.playHourBackup;state.playHourBackup=null;
@@ -41,6 +43,9 @@ export function togglePlay(){
   try{error=cleanupPlay([stopRuntimeSession,stopEngineDiagnostics,resetSequences,stopProfiler])[0]??null}
   finally{
    try{restoreEditorAfterPlay()}catch(e){error??=e;state.playing=false;state.keys.clear();state.keyPresses?.clear()}
+   // Values the user asked to keep (« Garder après Stop »), onto the restored objects, as one undo step.
+   resetPlayView();
+   try{const applied=applyKeptPlayChanges(state.entities);if(applied.length){editorServices.record?.('Garder les changements de Play ('+applied.map(a=>a.name||'#'+a.id).join(', ')+')');console.info('[WarLike] Changements de Play gardés :',applied)}}catch(e){error??=e}
    if(btn){btn.textContent='▶ Play';btn.classList.remove('active');btn.setAttribute('aria-pressed','false')}
    document.querySelector('#status')?.replaceChildren(document.createTextNode('Édition'));
    renderHistory();notify();
@@ -71,7 +76,7 @@ export function togglePlay(){
   // The game returns to, or reloads, the scene as it is edited now (the project is restored at Stop).
   registerPlayedScene(JSON.parse(backup),state.camera);
   for(const o of state.entities)for(const {sequence} of sequenceEntries(o))if(sequence.enabled!==false&&sequence.graph)applyGraph(sequence);
-  state.playing=true;
+  state.playing=true;resetPlayView();clearKeptPlayChanges();
   // Scene ownership is explicit: Play never invents a temporary character.
   resetGame();resetSequences();resetEngineDiagnostics(workspace.mode);startProfiler();startRuntimeSession();
   if(btn){btn.textContent='■ Stop';btn.classList.add('active');btn.setAttribute('aria-pressed','true')}

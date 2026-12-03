@@ -1,0 +1,69 @@
+// Scene and Game views during Play, as in Unity: the game runs either way. The Game view shows it through
+// the game camera; the Scene view shows the same live objects from the editor camera, with the selection,
+// the gizmos and editing (moving a weapon on a character, adjusting an animation while it plays).
+// Changes made during Play are undone at Stop, except those the user asks to keep (keepPlayChanges).
+// Editor state only: never saved in the project, reset at each Play and Stop.
+import {state} from './state.js';
+
+export const playView={mode:'game'};
+export const scenePlayView=()=>state.playing===true&&playView.mode==='scene';
+// Editor overlays and editor input (selection, gizmos, grid, camera navigation): outside Play, or in the
+// Scene view during Play.
+export const editorViewActive=()=>!state.playing||playView.mode==='scene';
+// 2D: state.camera is the camera drawn. In the Scene view it is the editor camera (where it was before Play,
+// then wherever the user pans and zooms it); the game camera keeps following in camera2dViews.game.
+export const camera2dViews={editor:null,game:null};
+const copy=camera=>camera?JSON.parse(JSON.stringify(camera)):null;
+/** The 2D camera the game writes into: the drawn one in the Game view, the hidden one in the Scene view. */
+export const gameCamera2d=()=>scenePlayView()&&camera2dViews.game?camera2dViews.game:state.camera;
+function swapCamera2d(next){
+ if(!state.playing||!state.camera)return;
+ if(next==='scene'){camera2dViews.game=copy(state.camera);const editor=camera2dViews.editor||copy(state.playCameraBackup)||copy(state.camera);Object.assign(state.camera,editor)}
+ else{camera2dViews.editor=copy(state.camera);if(camera2dViews.game)Object.assign(state.camera,camera2dViews.game);camera2dViews.game=null}
+}
+export function setPlayView(mode){
+ const next=mode==='scene'?'scene':'game';if(playView.mode===next)return false;
+ if(state.playing)swapCamera2d(next);
+ playView.mode=next;
+ // Keys held for the game are released: the Scene view does not drive the game.
+ if(next==='scene'){state.keys?.clear?.();state.keyPresses?.clear?.()}
+ globalThis.document?.dispatchEvent(new CustomEvent('warlike:play-view',{detail:{mode:next}}));return true;
+}
+/** At Stop from the Scene view, the 2D editor camera stays where the user left it (as in 3D). */
+export function editorCamera2dAtStop(){return scenePlayView()&&state.camera?copy(state.camera):null}
+export function resetPlayView(){playView.mode='game';camera2dViews.editor=null;camera2dViews.game=null}
+
+// ---- Keeping changes made during Play -----------------------------------------------------------------------------
+// id → {scope:'transform'|'object', data}: the values captured when the user asked to keep them (at that
+// moment, not at Stop, so the simulation running afterwards does not slip into them).
+const kept=new Map();
+export const TRANSFORM_KEYS=Object.freeze(['x','y','w','h','rotation','rotationX3d','rotationZ3d','elevation3d','depth3d','flipX','flipY']);
+// Fields never copied back: identity, hierarchy, scripts and Blueprints (their code and runtime state live
+// elsewhere), and every runtime field (leading underscore).
+const FIXED=new Set(['id','parentId','children','warScripts','csharpScript','csharpComponents','sequence','sequences','webScripts','prefabId','prefabSource']);
+const clean=value=>JSON.parse(JSON.stringify(value,(key,item)=>key.startsWith('_')||key==='runtime'?undefined:item));
+export function keepPlayChanges(object,scope='transform'){
+ if(!state.playing||!object)return false;
+ const data={};
+ if(scope==='transform'){for(const key of TRANSFORM_KEYS)if(Object.hasOwn(object,key))data[key]=clean(object[key])}
+ else for(const [key,value] of Object.entries(object))if(!FIXED.has(key)&&!key.startsWith('_'))data[key]=clean(value);
+ kept.set(object.id,{scope,data,name:String(object.name||'')});return true;
+}
+export const keptPlayChanges=id=>kept.get(id)||null;
+export function forgetPlayChanges(id){return kept.delete(id)}
+export const keptPlayChangeCount=()=>kept.size;
+// At Stop, after the scene was restored: the kept values go onto the authored objects (only the keys the
+// authored object already has, plus the Transform keys), then the list is cleared. Returns what was applied.
+export function applyKeptPlayChanges(entities){
+ const applied=[];
+ for(const [id,{scope,data,name}] of kept){
+  const target=(entities||[]).find(o=>o.id===id);if(!target)continue;
+  for(const [key,value] of Object.entries(data)){
+   if(scope==='object'&&!Object.hasOwn(target,key)&&!TRANSFORM_KEYS.includes(key))continue;
+   target[key]=value;
+  }
+  applied.push({id,name,scope});
+ }
+ kept.clear();return applied;
+}
+export function clearKeptPlayChanges(){kept.clear()}

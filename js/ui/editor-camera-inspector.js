@@ -20,7 +20,7 @@ export function renderEditorCameraInspector(parent,object){
   const caption=document.createElement('span');caption.textContent=label;
   const input=document.createElement('input');input.type='number';input.step=String(step);input.min=String(min);input.max=String(max);
   input.value=String(camera[key]??(key==='nearClip'?config.near:key==='farClip'?config.far:0));
-  input.disabled=state.playing;input.setAttribute('aria-label','Camera · '+label);
+  input.setAttribute('aria-label','Camera · '+label);
   input.onchange=()=>{
    const value=Number(input.value);
    if(!input.value.trim()||!Number.isFinite(value)||value<min||value>max||(key==='farClip'&&value<=Number(object.sceneCamera3d.nearClip??.1))||(key==='nearClip'&&value>=Number(object.sceneCamera3d.farClip??1000))){
@@ -34,14 +34,14 @@ export function renderEditorCameraInspector(parent,object){
  const choice=(key,label,options)=>{
   const row=document.createElement('label');row.className='editor-camera-property';
   const caption=document.createElement('span');caption.textContent=label;
-  const select=document.createElement('select');select.disabled=state.playing;select.setAttribute('aria-label','Camera · '+label);
+  const select=document.createElement('select');select.setAttribute('aria-label','Camera · '+label);
   for(const [value,text] of options){const option=document.createElement('option');option.value=value;option.textContent=text;select.append(option)}
   select.value=camera[key]==='follow'?'thirdPerson':options.some(o=>o[0]===camera[key])?camera[key]:options[0][0];
   select.onchange=()=>commit(key,select.value);row.append(caption,select);fields.append(row);
  };
  const toggle=(key,label,defaultValue=true)=>{
   const row=document.createElement('label');row.className='editor-camera-flag';
-  const box=document.createElement('input');box.type='checkbox';box.checked=camera[key]===undefined?defaultValue:camera[key]!==false;box.disabled=state.playing;
+  const box=document.createElement('input');box.type='checkbox';box.checked=camera[key]===undefined?defaultValue:camera[key]!==false;
   box.onchange=()=>commit(key,box.checked);row.append(box,document.createTextNode(label));fields.append(row);
  };
  // Viewport Rect: X, Y, W, H normalized like Unity (origin bottom-left).
@@ -51,7 +51,7 @@ export function renderEditorCameraInspector(parent,object){
   const caption=document.createElement('span');caption.textContent='Viewport Rect';row.append(caption);
   const box=document.createElement('div');box.className='editor-camera-rect-fields';
   for(const key of ['x','y','w','h']){
-   const input=document.createElement('input');input.type='number';input.step='0.05';input.min='0';input.max='1';input.value=String(rect[key]);input.disabled=state.playing;input.setAttribute('aria-label','Viewport Rect '+key.toUpperCase());input.title=key.toUpperCase();
+   const input=document.createElement('input');input.type='number';input.step='0.05';input.min='0';input.max='1';input.value=String(rect[key]);input.setAttribute('aria-label','Viewport Rect '+key.toUpperCase());input.title=key.toUpperCase();
    input.onchange=()=>{const v=Number(input.value);if(!input.value.trim()||!Number.isFinite(v)||v<0||v>1){input.setCustomValidity('Valeur entre 0 et 1.');input.reportValidity();return}input.setCustomValidity('');commit('viewportRect',{...rect,[key]:v})};
    box.append(input);
   }
@@ -63,10 +63,10 @@ export function renderEditorCameraInspector(parent,object){
   const iso=camera.mode==='isometric',s=strategySettings3d(camera.strategy,camera.mode);
   section(iso?'Isométrique':'Stratégie (RTS)',iso?'Projection orthographique à angle fixe, comme une vue isométrique ; suit la cible si les contrôles sont coupés.':'Perspective vue de haut : déplacement, zoom à la molette, rotation Q / E, inclinaison R / F.');
   const put=(key,value)=>commit('strategy',{...(camera.strategy&&typeof camera.strategy==='object'?camera.strategy:{}),[key]:value});
-  const row=(label,input)=>{const r=document.createElement('label');r.className='editor-camera-property';const c=document.createElement('span');c.textContent=label;input.disabled=state.playing;input.setAttribute('aria-label','Camera · '+label);r.append(c,input);fields.append(r)};
+  const row=(label,input)=>{const r=document.createElement('label');r.className='editor-camera-property';const c=document.createElement('span');c.textContent=label;input.setAttribute('aria-label','Camera · '+label);r.append(c,input);fields.append(r)};
   const number=(key,label,min,max,step)=>{const input=document.createElement('input');input.type='number';input.min=String(min);input.max=String(max);input.step=String(step);input.value=String(s[key]);
    input.onchange=()=>{const v=Number(input.value);if(!input.value.trim()||!Number.isFinite(v)||v<min||v>max){input.setCustomValidity('Valeur entre '+min+' et '+max+'.');input.reportValidity();return}input.setCustomValidity('');put(key,v)};row(label,input)};
-  const flag=(key,label)=>{const r=document.createElement('label');r.className='editor-camera-flag';const box=document.createElement('input');box.type='checkbox';box.checked=s[key]===true;box.disabled=state.playing;box.setAttribute('aria-label','Camera · '+label);box.onchange=()=>put(key,box.checked);r.append(box,document.createTextNode(label));fields.append(r)};
+  const flag=(key,label)=>{const r=document.createElement('label');r.className='editor-camera-flag';const box=document.createElement('input');box.type='checkbox';box.checked=s[key]===true;box.setAttribute('aria-label','Camera · '+label);box.onchange=()=>put(key,box.checked);r.append(box,document.createTextNode(label));fields.append(r)};
   if(iso){const select=document.createElement('select');for(const [v,t] of [['dimetric','Dimétrique 2:1 · 30°'],['isometric','Isométrique vraie · 35,26°'],['custom','Personnalisé']]){const o=document.createElement('option');o.value=v;o.textContent=t;select.append(o)}select.value=s.angle;select.onchange=()=>put('angle',select.value);row('Angle',select)}
   if(!iso||s.angle==='custom')number('pitch',iso?'Inclinaison (°)':'Inclinaison de départ (°)',5,89,1);
   number('yaw','Orientation (°)',-360,360,1);
@@ -90,7 +90,7 @@ export function renderEditorCameraInspector(parent,object){
  if(camera.clearFlags==='solidColor'){
   const row=document.createElement('label');row.className='editor-camera-property';
   const caption=document.createElement('span');caption.textContent='Background';
-  const input=document.createElement('input');input.type='color';input.value=/^#[0-9a-f]{6}$/i.test(camera.backgroundColor||'')?camera.backgroundColor:'#314d79';input.disabled=state.playing;input.setAttribute('aria-label','Camera · Background');
+  const input=document.createElement('input');input.type='color';input.value=/^#[0-9a-f]{6}$/i.test(camera.backgroundColor||'')?camera.backgroundColor:'#314d79';input.setAttribute('aria-label','Camera · Background');
   input.onchange=()=>commit('backgroundColor',input.value);row.append(caption,input);fields.append(row);
  }
  field('depth','Depth · ordre de dessin',-100,100,1);
@@ -104,7 +104,7 @@ export function renderEditorCameraInspector(parent,object){
  const targets=sceneCameraTargets3d(state.entities,object);
  const targetRow=document.createElement('label');targetRow.className='editor-camera-property';
  const targetLabel=document.createElement('span');targetLabel.textContent='Cible suivie';
- const targetSelect=document.createElement('select');targetSelect.disabled=state.playing;targetSelect.setAttribute('aria-label','Camera · Cible suivie');
+ const targetSelect=document.createElement('select');targetSelect.setAttribute('aria-label','Camera · Cible suivie');
  for(const item of targets){const option=document.createElement('option');option.value=String(item.id);option.textContent=item.id===0?item.name:item.name+' · #'+item.id+' ('+item.type+')';targetSelect.append(option)}
  const saved=Number(camera.targetId)||0;
  if(saved!==0&&!targets.some(t=>t.id===saved)){const opt=document.createElement('option');opt.value=String(saved);opt.textContent='Cible introuvable · #'+saved;opt.disabled=true;targetSelect.append(opt)}

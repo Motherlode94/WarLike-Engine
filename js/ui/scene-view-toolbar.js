@@ -5,7 +5,7 @@ import {workspace} from '../core/workspaces.js';
 import {state} from '../core/state.js';
 import {toolsState} from '../core/view-options.js';
 
-const PREF_GIZMOS='warlike.sceneView.gizmos.v1',PREF_GRID='warlike.sceneView.grid.v1';
+const PREF_GIZMOS='warlike.sceneView.gizmos.v1',PREF_GRID='warlike.sceneView.grid.v1',PREF_REST_POSE='warlike.sceneView.restPose.v1';
 const readPref=(key,fallback)=>{try{const v=localStorage.getItem(key);return v===null?fallback:v==='true'}catch{return fallback}};
 const writePref=(key,value)=>{try{localStorage.setItem(key,String(value))}catch{}};
 const ns='http://www.w3.org/2000/svg';
@@ -41,7 +41,10 @@ export function initSceneViewToolbar(){
  const grid=toggle('sceneGridToggle','Grille','Afficher la grille de la vue Scène',PREF_GRID,on=>{view3d.showGrid=on;toolsState.grid=on;if(gridBox)gridBox.checked=on});
  // The older checkbox in the Affichage menu stays in sync with the button.
  gridBox?.addEventListener('change',()=>{if(grid.getAttribute('aria-pressed')!==String(gridBox.checked))grid.click()});
- const menu=actions.querySelector('.reference-scene-menu');actions.insertBefore(gizmos,menu||null);actions.insertBefore(grid,menu||null);
+ // Animated characters shown in the Scene in the pose the game starts with (frame 0 of their entry animation),
+ // so a weapon placed on a hand outside Play sits where it will be in Play. Off: the model's bind pose.
+ const pose=toggle('sceneRestPoseToggle','Pose','Montrer les personnages animés dans leur pose de départ du jeu (image 0 de l’animation d’entrée) au lieu de la pose de liaison du modèle',PREF_REST_POSE,on=>{view3d.editorRestPose=on});
+ const menu=actions.querySelector('.reference-scene-menu');actions.insertBefore(gizmos,menu||null);actions.insertBefore(grid,menu||null);actions.insertBefore(pose,menu||null);
 
  // Orientation gizmo, top right under the Placement menu.
  const size=72,c=size/2,len=24;

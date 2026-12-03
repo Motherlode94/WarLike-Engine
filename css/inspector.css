@@ -182,3 +182,8 @@ body>.unity-component-popup .component-browser-results{flex:1 1 auto;min-height:
 html[data-warlike-app] body>.unity-component-popup.unity-component-popup .component-browser-breadcrumb.component-browser-breadcrumb[hidden]{display:none}
 body>.unity-component-popup :is(.unity-component-popup-title,.unity-component-search,.component-browser-breadcrumb,.component-browser-hint){flex:none}
 body>.unity-component-popup .component-browser-hint{line-height:1.45}
+
+/* Play: keep this object's changes after Stop. */
+#properties .inspector-play-keep{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 10px;border-left:2px solid var(--editor-accent,#51b2c6);background:color-mix(in srgb,var(--editor-accent,#51b2c6) 8%,transparent)}
+#properties .inspector-play-keep-status{flex:1 1 100%;font-size:11px;color:var(--wl-text-muted)}
+#properties .inspector-play-keep button{flex:0 1 auto;width:auto;min-height:0;margin:0;font-size:11px;padding:3px 8px}

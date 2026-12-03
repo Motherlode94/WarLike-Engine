@@ -1,5 +1,6 @@
 // WarLike 3D viewport — editor camera (Scene View only): 2D/3D switch, focus, orbit / pan / dolly / fly
 // navigation, marquee selection, drag to move, gizmos and Scene Camera markers. Never loaded by the player.
+import {editorViewActive} from './play-view.js';
 import {V,clamp,focusScene3d,objectBounds3d,record,view3d,EDITOR_MAX_RADIUS_3D} from './viewport-3d-shared.js';
 import {editorServices} from './editor-services.js';
 import {groundHit3d,project3d} from './viewport-3d-picking.js';
@@ -23,7 +24,7 @@ export function createEditorCamera3d(vp){
  // Hub restores workspace.mode directly; do not leave a 3D project on the 2D canvas.
  // Keep the view renderer synchronized after loading or creating a named project.
  const syncProjectView=()=>{
-  if(state.playing)return;
+  if(!editorViewActive())return;
   const expected=workspace.mode==='3d';
   if(view3d.enabled===expected)return;
   view3d.enabled=expected;focusScene();sync();
@@ -31,7 +32,7 @@ export function createEditorCamera3d(vp){
  document.addEventListener('warlike:project',syncProjectView);
  document.addEventListener('warlike:change',syncProjectView);
  syncProjectView();
- document.addEventListener('keydown',e=>{if(state.playing||!view3d.enabled||view3d.drag?.nav!=='look'||isTypingTarget(e.target))return;if(['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','ShiftLeft','ShiftRight'].includes(e.code)){e.preventDefault();vp.editorKeys.add(e.code)}});document.addEventListener('keyup',e=>vp.editorKeys.delete(e.code));window.addEventListener('blur',()=>{vp.editorKeys.clear();view3d.drag=null;vp.selectionRect.hidden=true});
+ document.addEventListener('keydown',e=>{if(!editorViewActive()||!view3d.enabled||view3d.drag?.nav!=='look'||isTypingTarget(e.target))return;if(['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','ShiftLeft','ShiftRight'].includes(e.code)){e.preventDefault();vp.editorKeys.add(e.code)}});document.addEventListener('keyup',e=>vp.editorKeys.delete(e.code));window.addEventListener('blur',()=>{vp.editorKeys.clear();view3d.drag=null;vp.selectionRect.hidden=true});
  const updateGizmos=vp.updateGizmos=initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBounds3d,getCamera:vp.camera,record,notify});
  const sceneCameraMarkers=document.createElement('div');
  sceneCameraMarkers.className='warlike-scene-camera-markers';
@@ -39,8 +40,8 @@ export function createEditorCamera3d(vp){
  host.append(sceneCameraMarkers);
  const cameraMarkerNodes=new Map();
  const renderSceneCameraMarkers=vp.renderSceneCameraMarkers=()=>{
-  sceneCameraMarkers.style.display=state.playing||!view3d.enabled?'none':'block';
-  if(state.playing||!view3d.enabled)return;
+  sceneCameraMarkers.style.display=!editorViewActive()||!view3d.enabled?'none':'block';
+  if(!editorViewActive()||!view3d.enabled)return;
   const shown=new Set();
   const rect=canvas.getBoundingClientRect(),cam=vp.camera();
   for(const actor of state.entities.filter(o=>o.sceneCamera3d)){
@@ -63,7 +64,7 @@ export function createEditorCamera3d(vp){
  };
  // Scene View input (editor): selection, marquee, orbit / pan / dolly / look, drag to move.
  canvas.addEventListener('pointerdown',e=>{
-  if(!view3d.enabled||state.playing)return;
+  if(!view3d.enabled||!editorViewActive())return;
   const p=vp.rectPoint(e),cam=vp.camera();
   if(![0,1,2].includes(e.button))return;e.preventDefault();
   const hand=document.querySelector('[data-tool="hand"]')?.classList.contains('active');
@@ -78,7 +79,7 @@ export function createEditorCamera3d(vp){
   canvas.setPointerCapture(e.pointerId);
  });
  canvas.addEventListener('pointermove',e=>{
-  if(!view3d.enabled||state.playing)return;const p=vp.rectPoint(e),cam=vp.camera();
+  if(!view3d.enabled||!editorViewActive())return;const p=vp.rectPoint(e),cam=vp.camera();
   const drag=view3d.drag;if(!drag||drag.pointer!==e.pointerId)return;
   const dx=p.x-drag.x,dy=p.y-drag.y;
   if(Math.hypot(dx,dy)>4)drag.moved=true;

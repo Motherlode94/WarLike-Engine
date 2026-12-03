@@ -99,6 +99,7 @@ export const playerModules=[
   "js/core/input-actions.js",
   "js/core/instancing-3d.js",
   "js/core/interaction-range.js",
+  "js/core/iso-heights-2d.js",
   "js/core/isometric-2d.js",
   "js/core/lan-state.js",
   "js/core/light-2d.js",

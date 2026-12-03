@@ -2,6 +2,7 @@ import {look2d,drawNatureCells2d,drawVegetation2d,drawCaveBackdrop2d,isIsometric
 export {isIsometric2d,cellCenter2d,cellAtPoint2d,mapBounds2d};
 import {scatterInstances2d} from './gaia-2d.js';
 import {isoCellBoxes2d} from './isometric-2d.js';
+import {isoHasHeights2d,isoPickTop2d,isoLevelHeight2d,isoSurfaceHeight2d,isoHeightEdgeBoxes2d} from './iso-heights-2d.js';
 // Serializable Tilemap2D shared by Editor, Canvas2D Play and Web export.
 // Tile indices are stored in sparse cells: { "column,row": "grass" | "wall" | "water" }.
 export const TILE_TYPES=Object.freeze({
@@ -39,6 +40,8 @@ export const MAX_TILEMAP_CELLS_2D=1048576;
 export const defaultTilemap2d=()=>({tileSize:32,columns:20,rows:12,cells:{},visible:true});
 export function tileAt(entity,x,y){
  const map=entity?.tilemap2d;if(!map)return null;
+ // Isometric map with heights (ISO.09): the cell whose top is seen under the point.
+ if(isoHasHeights2d(map)){const top=isoPickTop2d(entity,x,y);return top?{col:top.col,row:top.row,key:top.col+','+top.row}:null}
  // Rectangle or isometric grid (Unity Grid Cell Layout).
  const {col,row}=cellAtPoint2d(map,Number(entity.x)||0,Number(entity.y)||0,x,y);
  if(col<0||row<0||col>=map.columns||row>=map.rows)return null;
@@ -77,6 +80,8 @@ export function tilemapCellRects2d(entity){
   if(isIsometric2d(map)){rects.push(...isoCellBoxes2d(map,Number(entity.x)||0,Number(entity.y)||0,col,row));continue}
   rects.push({x:(Number(entity.x)||0)+col*size,y:(Number(entity.y)||0)+row*size,w:size,h:size});
  }}
+ // ISO.09: the cliffs between levels and the sides of the stairs.
+ if(isIsometric2d(map))rects.push(...isoHeightEdgeBoxes2d(map,Number(entity.x)||0,Number(entity.y)||0));
  return rects;
 }
 // One collider per solid tile. Older tilemaps (no Tilemap Collider 2D) always collide, as before;
@@ -107,8 +112,9 @@ export function renderTilemap2d(ctx,entity,{editor=false,showGrid=true,view=null
  if(look){
   const bounds=mapBounds2d(map),area=view||{left:x,top:y,right:x+bounds.w,bottom:y+bounds.h},solid=kind=>tileSolid2d(map,kind);
   if(isIsometric2d(map)){
-   for(const layer of tilemapLayers2d(map))if(layer.visible!==false)drawIsoCells2d(ctx,{cells:layer.cells,map,x,y,size,look,view:area,time,atlas:atlasDrawer(map,ctx),props});
-   drawVegetation2d(ctx,scatterInstances2d(entity),{size,look:{...look,view:'side'},time,view:area,props});
+   tilemapLayers2d(map).forEach((layer,i)=>{if(layer.visible!==false)drawIsoCells2d(ctx,{cells:layer.cells,map,x,y,size,look,view:area,time,atlas:atlasDrawer(map,ctx),props,layer:i})});
+   const lh=isoLevelHeight2d(map),lift=isoHasHeights2d(map)?p=>(isoSurfaceHeight2d(entity,p.x,p.y)||0)*lh:null;
+   drawVegetation2d(ctx,scatterInstances2d(entity),{size,look:{...look,view:'side'},time,view:area,props,lift});
    return;
   }
   if(look.view==='side')drawCaveBackdrop2d(ctx,{map,cells:map.cells||{},x,y,size,view:area,solid});
@@ -123,7 +129,8 @@ export function renderTilemap2d(ctx,entity,{editor=false,showGrid=true,view=null
  }
  if(isIsometric2d(map)){
   const bounds=mapBounds2d(map),area=view||{left:x,top:y,right:x+bounds.w,bottom:y+bounds.h};
-  for(const layer of tilemapLayers2d(map))if(layer.visible!==false)drawIsoCells2d(ctx,{cells:layer.cells,map,x,y,size,flat:kind=>TILE_TYPES[kind]?.color||null,view:area,time,atlas:atlasDrawer(map,ctx)});
+  // Raised cells (ISO.09) go to `props` too, sorted with the objects; flat ones are drawn here as before.
+  tilemapLayers2d(map).forEach((layer,i)=>{if(layer.visible!==false)drawIsoCells2d(ctx,{cells:layer.cells,map,x,y,size,flat:kind=>TILE_TYPES[kind]?.color||null,view:area,time,atlas:atlasDrawer(map,ctx),props,layer:i})});
   if(editor&&showGrid)drawIsoGrid2d(ctx,{map,x,y,size});
   return;
  }

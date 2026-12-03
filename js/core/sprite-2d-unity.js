@@ -24,7 +24,8 @@ export function sortingGroupOf(o,byId){
 // walks in front of a tree when below its foot and behind it when above. The depth is the object's
 // bottom edge, where it touches the ground. Tilemaps are the ground itself: they do not take part and
 // are drawn first among equal orders.
-export const ySortDepth2d=o=>o?.tilemap2d||o?.type==='tilemap'?-Infinity:n(o?.y)+n(o?.h);
+// _isoDepth2d (ISO.09, runtime only): an object standing on a raised isometric cell sorts after its block.
+export const ySortDepth2d=o=>o?.tilemap2d||o?.type==='tilemap'?-Infinity:n(o?.y)+n(o?.h)+n(o?._isoDepth2d);
 // Unity draw order: groups and loose renderers sort by their order; members
 // of a group stay together and sort inside it. Equal orders keep scene order,
 // or, with {ySort:true}, sort by depth first (a group sorts by its root).

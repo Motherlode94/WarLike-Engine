@@ -40,7 +40,10 @@ public class IsoWalker : MonoBehaviour {
         Vector2 here = transform.position;
         Vector2 target = path[next];
         Vector2 step = Vector2.MoveTowards(here, target, speed * Time.deltaTime);
-        facing = IsoGrid.Direction(new Vector2(step.x - here.x, step.y - here.y), 8) == "" ? facing : IsoGrid.Direction(new Vector2(step.x - here.x, step.y - here.y), 8);
+        // Facing towards the next point (a one-frame step can be shorter than Direction's dead zone
+        // when the frame rate is high, which left the facing empty on fast CI runners).
+        string toward = IsoGrid.Direction(new Vector2(target.x - here.x, target.y - here.y), 8);
+        if (toward != "") facing = toward;
         transform.position = step;
         if (!IsoGrid.IsWalkable(step)) onWall++;
         if (Vector2.Distance(step, target) < 0.01f) next++;

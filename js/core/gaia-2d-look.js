@@ -1,6 +1,7 @@
 // Gaia 2D look: painted tiles, edges, animated water, vegetation sprites and parallax
 // mountains, drawn with Canvas 2D. Used only by tilemaps that carry `look2d`; every other
-// tilemap keeps its flat colours. No imports: the tilemap renderer and the generator use it.
+// tilemap keeps its flat colours. Only import: the isometric heights (no imports of their own).
+import {isoHasHeights2d,isoLevelHeight2d,isoCell2d,isoTopCorners2d,MAX_ISO_LEVEL} from './iso-heights-2d.js';
 //   view 'side' (platformer): grass and snow caps on top of the ground, blades hanging over the
 //                             edge, water with a moving surface line, parallax mountains behind.
 //   view 'top'  (RPG, strategy): soft speckled ground, cliffs that cast a shadow on the cell
@@ -172,12 +173,14 @@ export function vegetationSprite2d(kind,size,variant,view){
  return out;
 }
 // Draws vegetation instances ({x,y,kind,variant,scale,sway}) of a tilemap, side view swaying with time.
-export function drawVegetation2d(ctx,instances,{size,look,time=0,view,props=null}){
+// lift (ISO.09): plant => scene units it is raised by (isometric heights), or null.
+export function drawVegetation2d(ctx,instances,{size,look,time=0,view,props=null,lift=null}){
  for(const p of instances){
-  if(p.x<view.left-size*3||p.x>view.right+size*3||p.y<view.top-size*4||p.y>view.bottom+size*3)continue;
+  if(p.x<view.left-size*3||p.x>view.right+size*3||p.y<view.top-size*4-(lift?size*8:0)||p.y>view.bottom+size*3+(lift?size*8:0))continue;
   const s=vegetationSprite2d(p.kind,size,p.variant,look.view);if(!s)continue;
-  if(props){props.push({y:p.y,x:p.x,plant:p.kind,draw:g=>drawVegetation2d(g,[p],{size,look,time,view})});continue}
-  ctx.save();ctx.translate(p.x,p.y);
+  const up=lift?lift(p)||0:0;
+  if(props){props.push({y:p.y+(up>0?size/2+.01:0),x:p.x,plant:p.kind,draw:g=>drawVegetation2d(g,[up?{...p,y:p.y-up}:p],{size,look,time,view:{...view,top:-Infinity,bottom:Infinity}})});continue}
+  ctx.save();ctx.translate(p.x,p.y-up);
   if(look.view==='side'&&p.sway){ctx.transform(1,0,Math.sin(time*1.6+p.x*.05)*.05*p.sway,1,0,0)}
   ctx.scale(p.scale,p.scale);ctx.drawImage(s.canvas,-s.ox,-s.oy);ctx.restore();
  }
@@ -240,36 +243,75 @@ function isoOrder(cells,map){
 const diamond=(ctx,x,y,size)=>{ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+size,y+size/2);ctx.lineTo(x,y+size);ctx.lineTo(x-size,y+size/2);ctx.closePath()};
 // Draws one layer in isometric: flat diamonds, raised blocks for rock and walls, animated water.
 // `flat`: the historical colours (no look); `look`: the painted tiles.
-export function drawIsoCells2d(ctx,{cells,map,x,y,size,look=null,flat=null,view,time=0,atlas=null,props=null}){
- const rows=map.rows||0,at=(c,r)=>cells[c+','+r],block=size*.5;
+export function drawIsoCells2d(ctx,{cells,map,x,y,size,look=null,flat=null,view,time=0,atlas=null,props=null,layer=0}){
+ const rows=map.rows||0,at=(c,r)=>cells[c+','+r],block=size*.5,heights=isoHasHeights2d(map);
+ const maxLift=heights?(MAX_ISO_LEVEL+1)*isoLevelHeight2d(map):0;
+ // ISO.10: map option — its blocks in front of the player (or a selected object) are drawn see-through.
+ const fade=map.occlusionFade===true?Math.min(1,Math.max(.05,Number(map.occlusionAlpha)||.3)):0;
+ // One cell drawn at its ground place; `blockProps`: a raised kind goes to props (sorted with the objects).
+ const paint=(g,c,r,kind,tx,ty,blockProps)=>{
+  if(atlas){const drawn=atlas(kind,tx-size,ty,size*2,size);if(drawn)return}
+  const raised=look&&RAISED.has(kind);
+  if(flat){const color=flat(kind);if(!color)return;g.fillStyle=color;diamond(g,tx,ty,size);g.fill();return}
+  const tile=isoTile2d(kind,size,Math.floor(hash2d(c,r,look.seed)*4));if(!tile)return;
+  if(raised){
+   // Block: two side faces under the raised top. With `props`, it is sorted with the objects (depth = its bottom corner).
+   const base=kind==='wall'?PALETTE_2D.wall:PALETTE_2D.rock,drawBlock=h=>{
+    h.fillStyle=rgb(base,.62);h.beginPath();h.moveTo(tx-size,ty+size/2-block);h.lineTo(tx,ty+size-block);h.lineTo(tx,ty+size);h.lineTo(tx-size,ty+size/2);h.fill();
+    h.fillStyle=rgb(base,.78);h.beginPath();h.moveTo(tx+size,ty+size/2-block);h.lineTo(tx,ty+size-block);h.lineTo(tx,ty+size);h.lineTo(tx+size,ty+size/2);h.fill();
+    h.drawImage(tile,tx-size,ty-block,size*2,size);
+   };
+   if(blockProps){g.drawImage(tile,tx-size,ty,size*2,size);blockProps.push({y:ty+size,x:tx,cell:[c,r],block:true,draw:drawBlock,box:{left:tx-size,right:tx+size,top:ty-block,bottom:ty+size},fade})}else drawBlock(g);
+   return;
+  }
+  if(isWater2d(kind)){
+   g.save();g.globalAlpha=.95;g.drawImage(tile,tx-size,ty,size*2,size);g.restore();
+   const land=k=>k&&!isWater2d(k),pulse=.5+.25*Math.sin(time*1.8+(c+r)*.7);g.strokeStyle=rgba(PALETTE_2D.foam,pulse);g.lineWidth=Math.max(1,size*.08);g.beginPath();
+   if(land(at(c,r-1))){g.moveTo(tx,ty);g.lineTo(tx+size,ty+size/2)}
+   if(land(at(c-1,r))){g.moveTo(tx,ty);g.lineTo(tx-size,ty+size/2)}
+   if(land(at(c+1,r))){g.moveTo(tx+size,ty+size/2);g.lineTo(tx,ty+size)}
+   if(land(at(c,r+1))){g.moveTo(tx-size,ty+size/2);g.lineTo(tx,ty+size)}
+   g.stroke();return;
+  }
+  g.drawImage(tile,tx-size,ty,size*2+.5,size+.5);
+ };
+ // ISO.09: a raised cell (level > 0 or a stair) is a column: two side faces down to the ground and its
+ // top moved up (a stair's top is slanted: an affine map of the diamond onto its parallelogram).
+ const sideColor=kind=>{const p=look?(PALETTE_2D[kind]||PALETTE_2D.earth):null;return p?[rgb(p,.55),rgb(p,.72)]:null};
+ const column=(g,c,r,kind,tx,ty,k)=>{
+  if(layer===0){
+   const faces=[[k.W,k.S,[tx,ty+size],[tx-size,ty+size/2]],[k.S,k.E,[tx+size,ty+size/2],[tx,ty+size]]],colors=sideColor(kind);
+   faces.forEach((f,i)=>{g.beginPath();g.moveTo(...f[0]);g.lineTo(...f[1]);g.lineTo(...f[2]);g.lineTo(...f[3]);g.closePath();
+    g.fillStyle=colors?colors[i]:flat?.(kind)||'#7a6a58';g.fill();
+    if(!colors){g.fillStyle=i?'rgba(0,0,0,.22)':'rgba(0,0,0,.38)';g.fill()}
+    g.strokeStyle='rgba(0,0,0,.25)';g.lineWidth=1;g.stroke()});
+  }
+  // Diamond basis from W: e1 = N − W, e2 = S − W; the same on the lifted corners.
+  const W=[tx-size,ty+size/2],e1=[size,-size/2],e2=[size,size/2],f1=[k.N[0]-k.W[0],k.N[1]-k.W[1]],f2=[k.S[0]-k.W[0],k.S[1]-k.W[1]];
+  const det=e1[0]*e2[1]-e1[1]*e2[0],inv=[[e2[1]/det,-e2[0]/det],[-e1[1]/det,e1[0]/det]];
+  const m=[f1[0]*inv[0][0]+f2[0]*inv[1][0],f1[1]*inv[0][0]+f2[1]*inv[1][0],f1[0]*inv[0][1]+f2[0]*inv[1][1],f1[1]*inv[0][1]+f2[1]*inv[1][1]];
+  g.save();g.transform(m[0],m[1],m[2],m[3],k.W[0]-(m[0]*W[0]+m[2]*W[1]),k.W[1]-(m[1]*W[0]+m[3]*W[1]));paint(g,c,r,kind,tx,ty,null);g.restore();
+  if(k.cell.stair&&layer===0){
+   // Steps: four lines across the ramp, parallel to its rising edge.
+   // Corners clockwise from the rising edge X–Y: the side edges run Z→Y and T→X (low to high).
+   const order=['N','E','S','W'],i={NE:0,SE:1,SW:2,NW:3}[k.cell.stair],[X,Y,Z,T]=[0,1,2,3].map(j=>order[(i+j)%4]);
+   const a0=k[Z],a1=k[Y],b0=k[T],b1=k[X];
+   g.save();g.strokeStyle='rgba(30,24,18,.45)';g.lineWidth=Math.max(1,size*.04);g.beginPath();
+   for(let i=1;i<5;i++){const t=i/5;g.moveTo(a0[0]+(a1[0]-a0[0])*t,a0[1]+(a1[1]-a0[1])*t);g.lineTo(b0[0]+(b1[0]-b0[0])*t,b0[1]+(b1[1]-b0[1])*t)}
+   g.stroke();g.restore();
+  }
+ };
  for(const [c,r,kind] of isoOrder(cells,map)){
   if(c>=map.columns||r>=map.rows)continue;
   const tx=x+rows*size+(c-r)*size,ty=y+(c+r)*size/2;
-  if(tx<view.left-size*2||tx>view.right+size*2||ty<view.top-size*2||ty>view.bottom+size)continue;
-  if(atlas){const drawn=atlas(kind,tx-size,ty,size*2,size);if(drawn)continue}
-  const raised=look&&RAISED.has(kind);
-  if(flat){const color=flat(kind);if(!color)continue;ctx.fillStyle=color;diamond(ctx,tx,ty,size);ctx.fill();continue}
-  const tile=isoTile2d(kind,size,Math.floor(hash2d(c,r,look.seed)*4));if(!tile)continue;
-  if(raised){
-   // Block: two side faces under the raised top. With `props`, it is sorted with the objects (depth = its bottom corner).
-   const base=kind==='wall'?PALETTE_2D.wall:PALETTE_2D.rock,drawBlock=g=>{
-    g.fillStyle=rgb(base,.62);g.beginPath();g.moveTo(tx-size,ty+size/2-block);g.lineTo(tx,ty+size-block);g.lineTo(tx,ty+size);g.lineTo(tx-size,ty+size/2);g.fill();
-    g.fillStyle=rgb(base,.78);g.beginPath();g.moveTo(tx+size,ty+size/2-block);g.lineTo(tx,ty+size-block);g.lineTo(tx,ty+size);g.lineTo(tx+size,ty+size/2);g.fill();
-    g.drawImage(tile,tx-size,ty-block,size*2,size);
-   };
-   if(props){ctx.drawImage(tile,tx-size,ty,size*2,size);props.push({y:ty+size,x:tx,cell:[c,r],block:true,draw:drawBlock})}else drawBlock(ctx);
+  if(tx<view.left-size*2||tx>view.right+size*2||ty<view.top-size*2||ty-maxLift>view.bottom+size)continue;
+  const info=heights?isoCell2d(map,c,r):null;
+  if(info&&(info.height>0||info.stair)){
+   const k=isoTopCorners2d(map,x,y,c,r),draw=g=>column(g,c,r,kind,tx,ty,k);
+   if(props)props.push({y:ty+size+layer*1e-3,x:tx,cell:[c,r],block:true,draw,box:{left:tx-size,right:tx+size,top:Math.min(k.N[1],k.E[1],k.W[1])-(look&&RAISED.has(kind)?block:0),bottom:ty+size},fade});else draw(ctx);
    continue;
   }
-  if(isWater2d(kind)){
-   ctx.save();ctx.globalAlpha=.95;ctx.drawImage(tile,tx-size,ty,size*2,size);ctx.restore();
-   const land=k=>k&&!isWater2d(k),pulse=.5+.25*Math.sin(time*1.8+(c+r)*.7);ctx.strokeStyle=rgba(PALETTE_2D.foam,pulse);ctx.lineWidth=Math.max(1,size*.08);ctx.beginPath();
-   if(land(at(c,r-1))){ctx.moveTo(tx,ty);ctx.lineTo(tx+size,ty+size/2)}
-   if(land(at(c-1,r))){ctx.moveTo(tx,ty);ctx.lineTo(tx-size,ty+size/2)}
-   if(land(at(c+1,r))){ctx.moveTo(tx+size,ty+size/2);ctx.lineTo(tx,ty+size)}
-   if(land(at(c,r+1))){ctx.moveTo(tx-size,ty+size/2);ctx.lineTo(tx,ty+size)}
-   ctx.stroke();continue;
-  }
-  ctx.drawImage(tile,tx-size,ty,size*2+.5,size+.5);
+  paint(ctx,c,r,kind,tx,ty,props);
  }
 }
 // Editor grid of an isometric tilemap: the diamond lines of every row and column.

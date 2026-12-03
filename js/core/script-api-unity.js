@@ -1,4 +1,5 @@
-import {isoCellAt2d,isoTilemaps2d,isoWalkable2d,isoFindPath2d,isoDirection2d} from './isometric-2d.js';
+import {isoCellAt2d,isoTilemaps2d,isoWalkable2d,isoFindPath2d,isoDirection2d,isoHeightAt2d} from './isometric-2d.js';
+import {isoStepAllowed2d} from './iso-heights-2d.js';
 import {cellCenter2d} from './gaia-2d-look.js';
 import {tileSolid2d} from './tilemap-2d.js';
 import {scaleBase,sizeOf} from './transform-scale.js';
@@ -127,7 +128,7 @@ export const UNITY_STATICS=Object.freeze({
  Input:{props:{mousePosition:V3,mouseScrollDelta:V2,anyKey:B,anyKeyDown:B},methods:{GetKey:B,GetKeyDown:B,GetKeyUp:B,GetAxis:F,GetAxisRaw:F,GetButton:B,GetButtonDown:B,GetButtonUp:B,GetMouseButton:B,GetMouseButtonDown:B,GetMouseButtonUp:B}},
  Physics:{props:{gravity:V3},methods:{Raycast:B,RaycastAll:'RaycastHit[]',SphereCast:B,OverlapSphere:'Collider[]',OverlapBox:'Collider[]',Linecast:B,CheckSphere:B,CheckBox:B,HasLineOfSight:B,IsInViewCone:B}},
  // WarLike: isometric grids (ISO.06, ISO.07, ISO.12). World positions in the script's own axes.
- IsoGrid:{props:{},methods:{WorldToCell:V2,CellToWorld:V2,IsWalkable:B,FindPath:'Vector2[]',Direction:S,DirectionIndex:I,Move:V2}},
+ IsoGrid:{props:{},methods:{WorldToCell:V2,CellToWorld:V2,IsWalkable:B,FindPath:'Vector2[]',Direction:S,DirectionIndex:I,Move:V2,HeightAt:F,CanStep:B}},
  Physics2D:{props:{gravity:V2},methods:{Raycast:'RaycastHit2D',OverlapCircle:'Collider2D',OverlapCircleAll:'Collider2D[]',OverlapPoint:'Collider2D',OverlapBox:'Collider2D',OverlapBoxAll:'Collider2D[]',Linecast:'RaycastHit2D',RaycastAll:'RaycastHit2D[]',CircleCast:'RaycastHit2D',HasLineOfSight:B,IsInViewCone:B}},
  LayerMask:{props:{},methods:{GetMask:I,NameToLayer:I,LayerToName:S}},
  Debug:{props:{},methods:{Log:'void',LogWarning:'void',LogError:'void',DrawLine:'void',DrawRay:'void',Break:'void'}},
@@ -774,6 +775,9 @@ export function createUnityApi(env){
     }
     if(m==='WorldToCell'){const p=toPx(vec(a[0])),hit=isoCellAt2d(list,p.x,p.y);return hit?v2(hit.col,hit.row):v2(-1,-1)}
     if(m==='CellToWorld'){const map=isoTilemaps2d(list)[0];if(!map)throw Error('IsoGrid : aucun Tilemap isométrique dans la scène.');const c=vec(a[0]);return fromPx(cellCenter2d(map.tilemap2d,n(map.x),n(map.y),Math.trunc(c.x),Math.trunc(c.y)))}
+    // ISO.09: height (levels, fractional on a stair) of the ground under a point; can a walker step from a cell to the next one?
+    if(m==='HeightAt'){const p=toPx(vec(a[0]));return isoHeightAt2d(list,p.x,p.y)}
+    if(m==='CanStep'){const p=toPx(vec(a[0])),q=toPx(vec(a[1])),h=isoCellAt2d(list,p.x,p.y),k=isoCellAt2d(list,q.x,q.y);if(!h||!k||h.tilemap!==k.tilemap)return false;const dc=k.col-h.col,dr=k.row-h.row;if(Math.abs(dc)>1||Math.abs(dr)>1)return false;return isoWalkable2d(k.tilemap,k.col,k.row,solid(k.tilemap.tilemap2d))&&isoStepAllowed2d(k.tilemap.tilemap2d,h.col,h.row,dc,dr)}
     if(m==='IsWalkable'){const p=toPx(vec(a[0])),hit=isoCellAt2d(list,p.x,p.y);return !!hit&&isoWalkable2d(hit.tilemap,hit.col,hit.row,solid(hit.tilemap.tilemap2d))}
     if(m==='FindPath'){const from=toPx(vec(a[0])),to=toPx(vec(a[1])),hit=isoCellAt2d(list,from.x,from.y);if(!hit)return {$array:'Vector2',items:[]};
      const path=isoFindPath2d(hit.tilemap,from,to,{diagonal:a[2]===undefined?true:!!a[2],solid:solid(hit.tilemap.tilemap2d)})||[];return {$array:'Vector2',items:path.map(fromPx)}}

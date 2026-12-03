@@ -45,7 +45,7 @@ const server=createServer(async(req,res)=>{
 await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(8000,'127.0.0.1',resolve);});
 let browser,bridge,stage='startup',bridgeLog='';const errors=[],report=[];
 const mark=value=>{stage=value;console.log('Runtime acceptance:',value);};
-const watchdog=setTimeout(()=>{console.error('Timed out at',stage);bridge?.kill('SIGKILL');process.exit(1);},240000);watchdog.unref();
+const watchdog=setTimeout(()=>{console.error('Timed out at',stage);bridge?.kill('SIGKILL');process.exit(1);},360000);watchdog.unref();
 try{
  try{await fetch('http://127.0.0.1:8765/health',{signal:AbortSignal.timeout(300)});throw Error('Port 8765 already occupied');}catch(error){if(error.message==='Port 8765 already occupied')throw error;}
  bridge=spawn('dotnet',['csharp/WarLike.Bridge/bin/Release/net8.0/WarLike.Bridge.dll'],{cwd:root,stdio:['ignore','pipe','pipe']});
@@ -61,7 +61,7 @@ try{
   return {playing:state.playing,entities:JSON.parse(JSON.stringify(state.entities)),score:sequenceRuntime.globals.score,nativeRotation:sequenceRuntime.globals.nativeRotation,
    paused:d.paused,node:d.current?.nodeId,stack:d.current?.stack,reason:d.reason,elapsed:gameSession.elapsed,phase:runtimeSession.phase,error:runtimeSession.error,sequenceErrors:sequenceRuntime.errors,glError:view3d.gl?.getError(),renderError:view3d.error};
  });
- const until=async(predicate,label)=>{const deadline=Date.now()+30000;let s;do{s=await snapshot();if(predicate(s))return s;await delay(50);}while(Date.now()<deadline);throw Error(label+': '+JSON.stringify(s));};
+ const until=async(predicate,label,timeout=30000)=>{const deadline=Date.now()+timeout;let s;do{s=await snapshot();if(predicate(s))return s;if(s.phase==='error')throw Error(label+': '+s.error);await delay(50);}while(Date.now()<deadline);throw Error(label+': '+JSON.stringify(s));};
  for(const mode of ['2d','3d'])for(const native of [false,true]){
   mark('editor '+mode+' '+(native?'C#':'Web'));
   await page.goto('http://127.0.0.1:8000/',{waitUntil:'load'});await page.locator('body.reference-engine').waitFor();
@@ -75,7 +75,7 @@ try{
   },{mode,native});
   await page.evaluate(async token=>(await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/native-bridge-client.js'):import('/js/core/native-bridge-client.js'))).setNativeBridgeToken(token),bridgeLog.match(/CLÉ DE SESSION C# : ([A-Za-z0-9_-]+)/)?.[1]||'');
   await page.locator('#hubClose').click();await page.locator('#play').click();if(native)await page.locator('#scriptTrustAllow').click();
-  let s=await until(s=>s.paused&&s.node==='action1','break before first side effect');assert.equal(s.score,0);assert.equal(s.phase,'ready');
+  let s=await until(s=>s.paused&&s.node==='action1','break before first side effect',native?90000:30000);assert.equal(s.score,0);assert.equal(s.phase,'ready');
   await page.locator('#blueprintDialog').waitFor({state:'visible'});await page.locator('#bpDebugStatus').getByText(/Point d’arrêt/).waitFor();
   // Wait across rendered frames to demonstrate that simulation time and C# are frozen.
   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))));

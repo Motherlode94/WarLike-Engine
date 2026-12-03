@@ -125,10 +125,10 @@ export const UNITY_STATICS=Object.freeze({
  Random:{props:{value:F,insideUnitCircle:V2,insideUnitSphere:V3,onUnitSphere:V3,rotation:Q},methods:{Range:'*',InitState:'void'}},
  Time:{props:{deltaTime:F,fixedDeltaTime:F,time:F,timeSinceLevelLoad:F,unscaledDeltaTime:F,unscaledTime:F,timeScale:F,frameCount:I,realtimeSinceStartup:F,fixedTime:F,fixedUnscaledTime:F},methods:{}},
  Input:{props:{mousePosition:V3,mouseScrollDelta:V2,anyKey:B,anyKeyDown:B},methods:{GetKey:B,GetKeyDown:B,GetKeyUp:B,GetAxis:F,GetAxisRaw:F,GetButton:B,GetButtonDown:B,GetButtonUp:B,GetMouseButton:B,GetMouseButtonDown:B,GetMouseButtonUp:B}},
- Physics:{props:{gravity:V3},methods:{Raycast:B,RaycastAll:'RaycastHit[]',SphereCast:B,OverlapSphere:'Collider[]',OverlapBox:'Collider[]',Linecast:B,CheckSphere:B,CheckBox:B}},
+ Physics:{props:{gravity:V3},methods:{Raycast:B,RaycastAll:'RaycastHit[]',SphereCast:B,OverlapSphere:'Collider[]',OverlapBox:'Collider[]',Linecast:B,CheckSphere:B,CheckBox:B,HasLineOfSight:B,IsInViewCone:B}},
  // WarLike: isometric grids (ISO.06, ISO.07, ISO.12). World positions in the script's own axes.
  IsoGrid:{props:{},methods:{WorldToCell:V2,CellToWorld:V2,IsWalkable:B,FindPath:'Vector2[]',Direction:S,DirectionIndex:I,Move:V2}},
- Physics2D:{props:{gravity:V2},methods:{Raycast:'RaycastHit2D',OverlapCircle:'Collider2D',OverlapCircleAll:'Collider2D[]',OverlapPoint:'Collider2D',OverlapBox:'Collider2D',OverlapBoxAll:'Collider2D[]',Linecast:'RaycastHit2D',RaycastAll:'RaycastHit2D[]',CircleCast:'RaycastHit2D'}},
+ Physics2D:{props:{gravity:V2},methods:{Raycast:'RaycastHit2D',OverlapCircle:'Collider2D',OverlapCircleAll:'Collider2D[]',OverlapPoint:'Collider2D',OverlapBox:'Collider2D',OverlapBoxAll:'Collider2D[]',Linecast:'RaycastHit2D',RaycastAll:'RaycastHit2D[]',CircleCast:'RaycastHit2D',HasLineOfSight:B,IsInViewCone:B}},
  LayerMask:{props:{},methods:{GetMask:I,NameToLayer:I,LayerToName:S}},
  Debug:{props:{},methods:{Log:'void',LogWarning:'void',LogError:'void',DrawLine:'void',DrawRay:'void',Break:'void'}},
  GameObject:{props:{},methods:{Find:GO,FindWithTag:GO,FindGameObjectWithTag:GO,FindGameObjectsWithTag:'GameObject[]',CreatePrimitive:GO}},
@@ -346,7 +346,7 @@ export function createUnityApi(env){
  function rayBoxes(origin,dir,max,two,mask,{inflate=0,all=null}={}){
   const d=normalize(dir);if(len(d)<1e-9)return null;let best=null;
   for(const o of entities()){
-   if(o===self()&&!includeSelf||!(two?solid2d(o):solid3d(o))||isTrigger(o)||!layerAllowed(o,mask))continue;
+   if(o===self()&&!includeSelf||!activeInHierarchy(o)||!(two?solid2d(o):solid3d(o))||isTrigger(o)||!layerAllowed(o,mask))continue;
    const raw=two?box2(o):box3(o),b=inflate>0?{min:v3(raw.min.x-inflate,raw.min.y-inflate,n(raw.min.z)-(two?0:inflate)),max:v3(raw.max.x+inflate,raw.max.y+inflate,n(raw.max.z)+(two?0:inflate))}:raw;let t0=0,t1=max,axisHit=-1,sign=0;
    for(const [i,k] of /** @type {Array<[number,'x'|'y'|'z']>} */([[0,'x'],[1,'y'],[2,'z']])){
     if(two&&k==='z')continue;
@@ -801,6 +801,19 @@ export function createUnityApi(env){
     break}
    case 'Physics':case 'Physics2D':{
     const two=cls==='Physics2D';
+    if(m==='HasLineOfSight'||m==='IsInViewCone'){
+     const plane=(/** @type {Vec} */v)=>two?v3(v.x,v.y,0):v;
+     const origin=plane(vec(a[0])),target=plane(vec(a[1])),direction=sub(target,origin),distance=len(direction);
+     if(m==='HasLineOfSight'){
+      const mask=typeof a[2]==='number'?a[2]:-1;
+      if(distance<1e-9)return true;
+      const hit=raycast(origin,direction,distance,two,mask);
+      return !hit||hit.distance>=distance-1e-6;
+     }
+     const forward=plane(vec(a[2])),angle=clamp(num(a[3]),0,360),range=a[4]===undefined?Infinity:Math.max(0,num(a[4]));
+     if(distance>range||len(forward)<1e-9)return false;
+     return distance<1e-9||dot(normalize(forward),normalize(direction))>=Math.cos(angle*deg/2)-1e-9;
+    }
     if(m==='Raycast'||m==='Linecast'){
      let origin,dir,max,mask,outIndex=-1;
      if(isNative(a[0])&&a[0].$native==='Ray'){origin=a[0].origin;dir=a[0].direction;outIndex=a[1]?.$out?1:-1;max=num(a[outIndex<0?1:2]??Infinity);mask=a[outIndex<0?2:3]}

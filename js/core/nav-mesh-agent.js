@@ -289,3 +289,43 @@ export function updateNavMeshAgents(entities,dt,mode){
 export function warpAgent(o,point,mode){const p=agentPoint(o,mode);moveAgent(o,point.x-p.x,point.y-p.y);const s=agentState(o);s.path=[];s.vx=0;s.vy=0;s.destination=null;return true}
 /** @param {any} o */
 export function resetAgentPath(o){const s=agentState(o);s.path=[];s.destination=null;s.failed=false}
+
+/** Deterministic destination slots on the existing navigation plane, in scene pixels.
+ * @param {number} count @param {{x:number,y:number}} center @param {{x:number,y:number}} forward @param {string} shape @param {number} spacing
+ */
+export function formationSlots(count,center,forward,shape='grid',spacing=96){
+ const total=Math.max(0,Math.min(128,Math.floor(n(count)))),gap=Math.max(1,n(spacing,96));
+ const length=Math.hypot(forward.x,forward.y),fx=length>1e-6?forward.x/length:0,fy=length>1e-6?forward.y/length:1;
+ const columns=shape==='column'?1:shape==='line'?Math.max(1,total):Math.ceil(Math.sqrt(total));
+ const rows=Math.ceil(total/columns),slots=[];
+ for(let i=0;i<total;i++){
+  const row=Math.floor(i/columns),col=i%columns,width=Math.min(columns,total-row*columns);
+  let lateral=(col-(width-1)/2)*gap,depth=((rows-1)/2-row)*gap;
+  if(shape==='wedge'){const rank=Math.ceil(i/2);lateral=i===0?0:(i%2?1:-1)*rank*gap;depth=-rank*gap}
+  slots.push({x:center.x+fy*lateral+fx*depth,y:center.y-fx*lateral+fy*depth});
+ }
+ return slots;
+}
+/** Assign distinct reachable slots greedily, trying alternative slots when navigation fails.
+ * All agents retain their individual travel profile, obstacle handling and terrain costs.
+ * @param {any[]} entities @param {any[]} members @param {{x:number,y:number}} center @param {string} mode @param {{shape?:string,spacing?:number}} options
+ */
+export function setGroupDestination(entities,members,center,mode,options={}){
+ const group=[...new Set(members)].filter(o=>entities.includes(o)&&on(o)).slice(0,128);
+ if(!group.length||!Number.isFinite(center.x)||!Number.isFinite(center.y))return [];
+ const origin=group.reduce((p,o)=>{const a=agentPoint(o,mode);return {x:p.x+a.x/group.length,y:p.y+a.y/group.length}},{x:0,y:0});
+ const clearance=Math.max(...group.map(o=>Math.max(0,n(o.navMeshAgent.radius,.5))*PX));
+ const slots=formationSlots(group.length,center,{x:center.x-origin.x,y:center.y-origin.y},options.shape,Math.max(clearance*2+16,n(options.spacing,96)));
+ const free=new Set(slots),results=[];
+ for(const o of group){
+  const p=agentPoint(o,mode),ordered=[...free].sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y));
+  const state=agentState(o),snapshot={...state};
+  let assigned=null;
+  for(const slot of ordered.slice(0,8)){
+   if(setAgentDestination(entities,o,slot,mode)){assigned=slot;free.delete(slot);state.stopped=false;break}
+  }
+  if(!assigned)Object.assign(state,snapshot);
+  results.push({id:o.id,accepted:assigned!==null,destination:assigned});
+ }
+ return results;
+}

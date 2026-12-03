@@ -22,6 +22,8 @@ export const navMeshAgentLabels=Object.freeze({enabled:'Actif',speed:'Speed (m/s
 /** @typedef {{destination:{x:number,y:number}|null,path:{x:number,y:number,offMeshLink?:number}[],vx:number,vy:number,stopped:boolean,failed:boolean}} AgentState */
 /** @type {WeakMap<object,AgentState>} */
 const states=new WeakMap();
+/** @type {WeakMap<object,number>} */
+const retryDelay=new WeakMap();
 const on=(/** @type {any} */o)=>!!o?.navMeshAgent&&o.navMeshAgent.enabled!==false&&o.enabled!==false&&!o._sequenceDestroyed;
 /** @param {any} o @returns {AgentState} */
 export function agentState(o){let s=states.get(o);if(!s){s={destination:null,path:[],vx:0,vy:0,stopped:false,failed:false};states.set(o,s)}return s}
@@ -73,6 +75,43 @@ export function navDrySegment(query,terrains,a,b,radius=0){
  return true;
 }
 
+/** Dynamic obstacle footprints, in scene pixels; ignore vertically separated bodies.
+ * @param {any[]} entities @param {any} agent @param {string} mode
+ */
+export function navDynamicObstacles(entities,agent,mode){
+ const rects=[];
+ for(const o of entities){
+  if(o===agent||!activeBody3d(o))continue;
+  const moving=on(o)||(mode==='3d'?o.rigidbody3d?.enabled&&!o.rigidbody3d.kinematic:o.rigidbody2d?.enabled&&o.rigidbody2d.bodyType==='dynamic');
+  if(!moving)continue;
+  if(mode==='3d'){
+   if(!on(o)&&!solidBody3d(o))continue;
+   if(n(o.elevation3d)>=n(agent.elevation3d)+n(agent.navMeshAgent?.height,2)||n(o.elevation3d)+n(o.h,64)/PX<=n(agent.elevation3d))continue;
+   rects.push({id:o.id,x:n(o.x),y:n(o.y),w:n(o.w,32),h:n(o.depth3d,n(o.h,32))});
+  }else if(on(o)||solidCollider2d(o))rects.push({id:o.id,...colliderRect2d(o)});
+ }
+ return rects;
+}
+/** Swept point against inflated rectangles; permit recovery from existing overlaps.
+ * @param {{x:number,y:number}} a @param {{x:number,y:number}} b @param {{x:number,y:number,w:number,h:number}[]} rects @param {number} pad
+ */
+export function navDynamicClear(a,b,rects,pad){
+ for(const r of rects){
+  const loX=r.x-pad,hiX=r.x+r.w+pad,loY=r.y-pad,hiY=r.y+r.h+pad;
+  if(a.x>loX&&a.x<hiX&&a.y>loY&&a.y<hiY){
+   const depth=(/** @type {{x:number,y:number}} */p)=>Math.max(0,Math.min(p.x-loX,hiX-p.x,p.y-loY,hiY-p.y));
+   if(depth(b)>=depth(a)-1e-6)return false;continue;
+  }
+  let enter=0,exit=1;
+  for(const [start,delta,lo,hi] of [[a.x,b.x-a.x,loX,hiX],[a.y,b.y-a.y,loY,hiY]]){
+   if(Math.abs(delta)<1e-9){if(start<=lo||start>=hi){enter=2;break}continue}
+   const t1=(lo-start)/delta,t2=(hi-start)/delta;enter=Math.max(enter,Math.min(t1,t2));exit=Math.min(exit,Math.max(t1,t2));
+  }
+  if(enter<exit&&exit>0&&enter<1)return false;
+ }
+ return true;
+}
+
 /** What blocks the agents of this scene (rectangles on the ground plane, scene pixels). */
 /** @param {any[]} entities @param {any} agent @param {string} mode */
 export function navObstacles(entities,agent,mode){
@@ -100,7 +139,7 @@ export function navObstacles(entities,agent,mode){
 /** @param {any[]} entities @param {any} o @param {{x:number,y:number}} target @param {string} mode */
 export function setAgentDestination(entities,o,target,mode){
  const s=agentState(o),c=o.navMeshAgent||defaultNavMeshAgent(),start=agentPoint(o,mode),radius=Math.max(0,n(c.radius,.5))*PX;
- const obstacles=navObstacles(entities,o,mode),options={cellSize:Math.max(16,Math.min(64,radius*2||32)),padding:radius*.8,maxNodes:4000};
+ const obstacles=[...navObstacles(entities,o,mode),...navDynamicObstacles(entities,o,mode)],options={cellSize:Math.max(16,Math.min(64,radius*2||32)),padding:radius*.8,maxNodes:4000};
  const terrains=mode==='3d'?navTerrains(entities):[],slope=n(o.characterController?.slopeLimit,45);
  const water=mode==='3d'?createWaterQuery(entities):null;
  const find=(/** @type {{x:number,y:number}} */a,/** @type {{x:number,y:number}} */b)=>{
@@ -133,6 +172,8 @@ export function updateNavMeshAgents(entities,dt,mode){
   if(!on(o))continue;const s=states.get(o);if(!s)continue;const c=o.navMeshAgent;
   const speed=Math.max(0,n(c.speed,3.5))*PX,accel=Math.max(.01,n(c.acceleration,8))*PX,stop=Math.max(0,n(c.stoppingDistance))*PX;
   let p=agentPoint(o,mode);
+  const cooldown=Math.max(0,(retryDelay.get(o)||0)-frame);retryDelay.set(o,cooldown);
+  if(!s.stopped&&s.failed&&s.destination&&cooldown===0){retryDelay.set(o,.5);setAgentDestination(entities,o,s.destination,mode)}
   // Corners reached this frame are passed.
   while(s.path.length&&Math.hypot(s.path[0].x-p.x,s.path[0].y-p.y)<Math.max(2,speed*frame*.5))s.path.shift();
   const remaining=remainingDistance(o,mode)*PX;
@@ -147,6 +188,11 @@ export function updateNavMeshAgents(entities,dt,mode){
   const ddx=tx-s.vx,ddy=ty-s.vy,dl=Math.hypot(ddx,ddy),maxStep=accel*frame;
   if(dl<=maxStep){s.vx=tx;s.vy=ty}else{s.vx+=ddx/dl*maxStep;s.vy+=ddy/dl*maxStep}
   if(Math.hypot(s.vx,s.vy)<.01){s.vx=0;s.vy=0;continue}
+  if(!navDynamicClear(p,{x:p.x+s.vx*frame,y:p.y+s.vy*frame},navDynamicObstacles(entities,o,mode),Math.max(0,n(c.radius,.5))*PX)){
+   s.vx=0;s.vy=0;
+   if(!s.stopped&&s.destination&&cooldown===0){retryDelay.set(o,.5);setAgentDestination(entities,o,s.destination,mode)}
+   continue;
+  }
   if(mode==='3d'){
    const terrains=navTerrains(entities),next={x:p.x+s.vx*frame,y:p.y+s.vy*frame};
    if((terrains.length&&!navTerrainSegment(terrains,p,next,n(o.characterController?.slopeLimit,45)))||!navDrySegment(water,terrains,p,next,Math.max(0,n(c.radius,.5))*PX)){s.path=[];s.vx=0;s.vy=0;s.failed=true;continue}

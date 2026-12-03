@@ -24,7 +24,8 @@ const selectionOrder=()=>state.selected.map(id=>state.entities.find(o=>o.id===id
 // Click picking follows the drawn (rotated about its pivot) sprite.
 // A world point in the object's unturned frame (where its collider rectangle is defined).
 const unturned2d=(o,p)=>{if(gameProject.physics2d!=='rapier')return p;const l=spriteWorldToLocal2d(o,p);return {x:l.x+(Number(o.x)||0),y:l.y+(Number(o.y)||0)}};
-export const pickEntity2d=(entities,point)=>[...entities].reverse().find(o=>!o.editorHidden&&spriteContains2d(o,point))||null;
+// An object on a raised isometric cell is drawn higher by its lift (ISO.09): it is picked where it is seen.
+export const pickEntity2d=(entities,point)=>[...entities].reverse().find(o=>!o.editorHidden&&spriteContains2d(o,o._isoLift2d?{...point,y:point.y+o._isoLift2d}:point))||null;
 export const selectInRect=(entities,rect,contain=false)=>entities.filter(e=>!e.editorHidden&&touchesSelection(e,rect,contain)).map(e=>e.id);
 export function attachInput(canvas,host){
  let drag=null,space=false;
@@ -54,7 +55,7 @@ export function attachInput(canvas,host){
   if(handle){
    const handleMode=toolsState.tool==='transform'?(handle==='rotate'?'rotate':handle==='uniform'?'scale':'move'):toolsState.tool==='rect'?'scale':toolsState.tool;
    drag={mode:handleMode,axis:handle,pointer:e.pointerId,start:w,center:gizmoCenter(current),handlePosition:toolsState.handlePosition,
-    starting:current.map(o=>({id:o.id,x:o.x,y:o.y,w:o.w,h:o.h,rotation:o.rotation||0})),moved:false};
+    starting:current.map(o=>({id:o.id,x:o.x,y:o.y,w:o.w,h:o.h,rotation:o.rotation||0,lift:o._isoLift2d||0})),moved:false};
    canvas.setPointerCapture(e.pointerId);e.preventDefault();return;
   }
   const object=pickEntity2d(state.entities,w);
@@ -71,7 +72,7 @@ export function attachInput(canvas,host){
   if(!state.selected.includes(object.id))state.selected=[object.id];
   drag={mode:toolsState.tool==='rotate'?'rotate':toolsState.tool==='scale'?'scale':toolsState.tool==='rect'?'rect':'move',
    pointer:e.pointerId,start:w,center:gizmoCenter(selectionOrder()),handlePosition:toolsState.handlePosition,starting:state.entities.filter(i=>state.selected.includes(i.id))
-   .map(i=>({id:i.id,x:i.x,y:i.y,w:i.w,h:i.h,rotation:i.rotation||0})),moved:false};
+   .map(i=>({id:i.id,x:i.x,y:i.y,w:i.w,h:i.h,rotation:i.rotation||0,lift:i._isoLift2d||0})),moved:false};
   canvas.setPointerCapture(e.pointerId);notify();
  });
  canvas.addEventListener('pointermove',e=>{
@@ -107,7 +108,7 @@ export function attachInput(canvas,host){
     o.y=Math.round(start.y+(drag.axis==='x'?0:dy));
    }
    // Isometric tilemap under the object: Snap puts its foot on the centre of the diamond cell.
-   if(toolsState.snap&&drag.mode==='move'&&placeOnIso2d(o,state.entities)){}
+   if(toolsState.snap&&drag.mode==='move'&&placeOnIso2d(o,state.entities,{lift:start.lift||0})){}
    else if(toolsState.snap){
     for(const axis of drag.mode==='move'?['x','y']:drag.mode==='rotate'?['rotation']:['w','h'])
      o[axis]=Math.round(o[axis]/(axis==='rotation'?15:16))*(axis==='rotation'?15:16);

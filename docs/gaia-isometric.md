@@ -59,14 +59,52 @@ public class Marcheur : MonoBehaviour {
 }
 ```
 
+## Lot C — hauteurs, escaliers et murs transparents (ISO.09, ISO.10)
+
+### Hauteurs et escaliers (ISO.09)
+Dans la barre TileMap, sur une grille isométrique :
+- **Hauteur + (iso)** et **Hauteur − (iso)** : chaque cellule parcourue par le trait monte ou descend d'un
+  niveau (0 à 8). On vise le dessus de la cellule tel qu'il est dessiné.
+- **Escalier (iso)** : pose une rampe qui monte d'un niveau dans le sens choisi (↗ NE, ↘ SE, ↙ SW, ↖ NW).
+  Recliquer dans le même sens la retire.
+
+Rendu : une cellule haute est une colonne (dessus relevé, deux faces latérales plus sombres). Le dessus
+d'un escalier est incliné et marqué de marches. Les colonnes sont triées en profondeur avec les objets.
+
+Les objets gardent leur position **au sol** (comme le mode « Z as Y » des tilemaps isométriques de Unity) :
+le moteur les dessine relevés de la hauteur du sol sous leurs pieds, et les trie après le bloc sur lequel ils
+se tiennent. Déplacer un objet avec Snap sur le dessus d'un plateau le pose sur la cellule haute.
+
+Règle de passage (chemins et collisions) : on passe d'une cellule à sa voisine si leurs bords sont à la même
+hauteur ; un escalier s'emprunte par son pied ou par son sommet, jamais par ses côtés ; pas de diagonale
+au-dessus d'un changement de hauteur.
+- `IsoGrid.FindPath` suit cette règle (il monte par les escaliers).
+- Les collisions 2D (moteur intégré et Rapier 2D) ajoutent des murs le long des falaises et des côtés
+  d'escalier : un corps physique ne monte pas sur un plateau, n'en tombe pas, et prend l'escalier.
+- WarScript : `IsoGrid.HeightAt(position)` (hauteur en niveaux, fractionnaire sur un escalier) et
+  `IsoGrid.CanStep(depuis, vers)` (deux cellules voisines).
+
+Données (facultatives, sur le tilemap) : `heights` `{"col,row": niveau}`, `stairs` `{"col,row": "NE"|"SE"|"SW"|"NW"}`,
+`levelHeight` (unités par niveau, par défaut une demi-tuile). Un tilemap sans ces champs est dessiné,
+parcouru et traversé exactement comme avant. La hauteur dessinée des objets est un état de rendu non
+enregistré.
+
+### Murs transparents devant le joueur (ISO.10)
+Case **« Murs transparents devant le joueur »** dans la barre TileMap (grilles isométriques ; désactivée par
+défaut, champ `occlusionFade`, opacité `occlusionAlpha`, 0,3 par défaut). Les blocs et murs dessinés devant un
+objet révélé et par-dessus lui deviennent transparents. Objets révélés : tag « Player », type joueur, la
+cible de la Camera 2D en mode Follow et, dans l'éditeur, les objets sélectionnés.
+
 ## Limites
 
 - Collisions : quatre bandes par losange, pas un polygone exact.
-- Pas encore de hauteur par cellule (empilement « Z as Y » de Unity).
+- Hauteurs : 8 niveaux au plus ; un corps physique entrant par le côté d'un escalier est arrêté (pas de
+  montée en biais). Le masquage des murs (ISO.10) est fait en 2D ; en 3D, il viendra avec le lot D.
 
 ## Tests
 
 - `tests/isometric-2d.test.mjs`, `scripts/test-iso-2d-browser.mjs` (workflow `iso-2d-browser.yml`) : lot A.
+- `tests/iso-heights-2d.test.mjs`, `scripts/test-iso-heights-browser.mjs` (workflow `iso-heights-browser.yml`) : lot C.
 
 `tests/gaia-2d.test.mjs` (aller-retour cellule ↔ point, losanges, peinture, collisions, dessin, monde
 isométrique) et `scripts/test-gaia-2d-browser.mjs` (bascule de grille, monde isométrique, pinceau à la souris).

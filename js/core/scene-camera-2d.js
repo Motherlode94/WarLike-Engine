@@ -10,6 +10,7 @@
 //   Resolution, Crop Frame, Grid Snapping, integer pixel ratio).
 import {sceneIsIsometric2d} from './isometric-2d.js';
 import {hasTag} from './object-tags.js';
+import {strategyState2d,defaultStrategyCamera2d} from './strategy-camera.js';
 const num=(v,fallback=0)=>Number.isFinite(Number(v))?Number(v):fallback;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 export const defaultSceneCamera2d=()=>({
@@ -17,7 +18,9 @@ export const defaultSceneCamera2d=()=>({
  sizeMode:'orthographic',orthographicSize:360,zoom:1,
  followSharpness:9,offsetX:0,offsetY:0,pixelPerfect:false,
  backgroundMode:'legacy',backgroundImage:'',backgroundFit:'cover',backgroundLayers:[],backgroundColor:'#87bce8',backgroundBottomColor:'#dcefff',
- sortMode:'default'
+ sortMode:'default',
+ // ISO.08: only read in mode 'strategy'.
+ ...defaultStrategyCamera2d()
 });
 // Sprite draw order chosen on the active Camera 2D, like Unity's Transparency Sort Mode.
 // 'default' (or absent, as in every scene saved before this setting): scene order. 'yAxis': Y-sort.
@@ -84,8 +87,10 @@ export function cameraWorldSize2d(camera,viewport){
 }
 export function cameraView2d(camera,entities,viewport,dt,{snap=false,previous=null}={}){
  const layout=cameraLayout2d(camera,viewport);if(!layout)return null;
- const settings=camera.camera2d,zoom=layout.zoom;
+ const settings=camera.camera2d;let zoom=layout.zoom;
  let cx=num(camera.x)+num(camera.w)/2,cy=num(camera.y)+num(camera.h)/2;
+ // ISO.08 « Stratégie (RTS) » : centre and zoom moved by the player (strategy-camera.js).
+ if(settings.mode==='strategy'){const st=strategyState2d(camera);cx=st.x;cy=st.y;zoom*=st.zoom}
  if(settings.mode==='follow'){
   const player=targetForCamera2d(camera,entities);
   if(player){cx=num(player.x)+num(player.w)/2;cy=num(player.y)+num(player.h)/2;}

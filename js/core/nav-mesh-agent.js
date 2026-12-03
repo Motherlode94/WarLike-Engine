@@ -17,8 +17,8 @@ import {spritePivot2d} from './sprite-pivot-2d.js';
 const PX=64;
 const n=(/** @type {any} */v,/** @type {number} */d=0)=>Number.isFinite(Number(v))?Number(v):d;
 const clamp=(/** @type {number} */v,/** @type {number} */a,/** @type {number} */b)=>Math.min(b,Math.max(a,v));
-export const defaultNavMeshAgent=()=>({enabled:true,speed:3.5,angularSpeed:120,acceleration:8,stoppingDistance:0,autoBraking:true,radius:.5,height:2,baseOffset:0,updateRotation:true});
-export const navMeshAgentLabels=Object.freeze({enabled:'Actif',speed:'Speed (m/s)',angularSpeed:'Angular Speed (°/s)',acceleration:'Acceleration (m/s²)',stoppingDistance:'Stopping Distance (m)',autoBraking:'Auto Braking',radius:'Radius (m)',height:'Height (m)',baseOffset:'Base Offset (m)',updateRotation:'Update Rotation · tourner vers la marche'});
+export const defaultNavMeshAgent=()=>({enabled:true,travelMode:'land',swimSpeed:2,waterDraft:.3,speed:3.5,angularSpeed:120,acceleration:8,stoppingDistance:0,autoBraking:true,radius:.5,height:2,baseOffset:0,updateRotation:true});
+export const navMeshAgentLabels=Object.freeze({enabled:'Actif',travelMode:'Milieu de déplacement',swimSpeed:'Vitesse de nage (m/s)',waterDraft:'Tirant d’eau (m)',speed:'Speed (m/s)',angularSpeed:'Angular Speed (°/s)',acceleration:'Acceleration (m/s²)',stoppingDistance:'Stopping Distance (m)',autoBraking:'Auto Braking',radius:'Radius (m)',height:'Height (m)',baseOffset:'Base Offset (m)',updateRotation:'Update Rotation · tourner vers la marche'});
 /** @typedef {{destination:{x:number,y:number}|null,path:{x:number,y:number,offMeshLink?:number}[],vx:number,vy:number,stopped:boolean,failed:boolean}} AgentState */
 /** @type {WeakMap<object,AgentState>} */
 const states=new WeakMap();
@@ -105,6 +105,43 @@ export function navDrySegment(query,terrains,a,b,radius=0){
  return true;
 }
 
+/** @param {any} c */
+export function navTravelMode(c){return c?.travelMode==='amphibious'||c?.travelMode==='aquatic'?c.travelMode:'land'}
+/** @param {ReturnType<typeof createWaterQuery>|null} query @param {any[]} terrains @param {{x:number,y:number}} p @param {any} c */
+export function navSwimSurface(query,terrains,p,c){
+ const wet=query?.at(p.x/PX,p.y/PX),ground=navGroundHeight(terrains,p);
+ if(!wet||wet.phase.frozen)return null;
+ const draft=Math.max(.15,n(c?.waterDraft,.3));
+ return ground===null||wet.level-ground>=draft?wet.level-draft:null;
+}
+/** @param {ReturnType<typeof createWaterQuery>|null} query @param {any[]} terrains @param {{x:number,y:number}} a @param {{x:number,y:number}} b @param {number} radius @param {number} slope @param {any} c */
+export function navMediumSegment(query,terrains,a,b,radius,slope,c){
+ const mode=navTravelMode(c);
+ if(mode==='land')return (!terrains.length||navTerrainSegment(terrains,a,b,slope))&&navDrySegment(query,terrains,a,b,radius);
+ const count=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/(PX*.25)));if(count>4096)return false;
+ let previous=a,swimming=navSwimSurface(query,terrains,a,c)!==null;
+ for(let i=0;i<=count;i++){
+  const p={x:a.x+(b.x-a.x)*i/count,y:a.y+(b.y-a.y)*i/count};
+  const swim=navSwimSurface(query,terrains,p,c)!==null;
+  if(mode==='aquatic'){
+   if(!swim)return false;
+   for(const [dx,dy] of [[radius,0],[-radius,0],[0,radius],[0,-radius]])if(navSwimSurface(query,terrains,{x:p.x+dx,y:p.y+dy},c)===null)return false;
+  }else if(!swim){
+   const wet=query?.at(p.x/PX,p.y/PX),ground=navGroundHeight(terrains,p);
+   // Amphibious agents wade on the bed before reaching swimming depth.
+   if(wet&&!wet.phase.frozen&&ground===null)return false;
+   if(!swimming&&terrains.length&&!navTerrainSegment(terrains,previous,p,slope))return false;
+  }
+  if(mode==='amphibious'&&i>0&&swim!==swimming){
+   const h1=navSwimSurface(query,terrains,previous,c)??navGroundHeight(terrains,previous);
+   const h2=navSwimSurface(query,terrains,p,c)??navGroundHeight(terrains,p);
+   if(h1===null||h2===null||Math.abs(h2-h1)>.4)return false;
+  }
+  previous=p;swimming=swim;
+ }
+ return true;
+}
+
 /** Dynamic obstacle footprints, in scene pixels; ignore vertically separated bodies.
  * @param {any[]} entities @param {any} agent @param {string} mode
  */
@@ -173,8 +210,8 @@ export function setAgentDestination(entities,o,target,mode){
  const terrains=mode==='3d'?navTerrains(entities):[],slope=n(o.characterController?.slopeLimit,45);
  const water=mode==='3d'?createWaterQuery(entities):null;
  const find=(/** @type {{x:number,y:number}} */a,/** @type {{x:number,y:number}} */b)=>{
-  const path=findEnginePath(a,b,obstacles,options);if(!terrains.length&&!water?.count)return path;
-  const allowed=(/** @type {{x:number,y:number}} */from,/** @type {{x:number,y:number}} */to)=>(!terrains.length||navTerrainSegment(terrains,from,to,slope))&&navDrySegment(water,terrains,from,to,radius);
+  const path=findEnginePath(a,b,obstacles,options);if(!terrains.length&&!water?.count&&(mode!=='3d'||navTravelMode(c)==='land'))return path;
+  const allowed=(/** @type {{x:number,y:number}} */from,/** @type {{x:number,y:number}} */to)=>mode!=='3d'||navMediumSegment(water,terrains,from,to,radius,slope,c);
   let previous=a,valid=path.length>0;
   for(const point of path){if(!allowed(previous,point)){valid=false;break}previous=point}
   // Keep the native fast path for uniform flat travel. Weighted terrain needs JS A*.
@@ -209,7 +246,8 @@ export function updateNavMeshAgents(entities,dt,mode){
   let p=agentPoint(o,mode);
   const surfaces=mode==='3d'?navTerrains(entities):[],heading=s.path[0]||p,dist=Math.hypot(heading.x-p.x,heading.y-p.y)||1;
   const look={x:p.x+(heading.x-p.x)*Math.min(16,dist)/dist,y:p.y+(heading.y-p.y)*Math.min(16,dist)/dist};
-  const speed=baseSpeed*navTravelFactor(surfaces,p,look);
+  const swim=mode==='3d'&&navTravelMode(c)!=='land'&&navSwimSurface(water,surfaces,p,c)!==null;
+  const speed=swim?Math.max(0,n(c.swimSpeed,2))*PX:baseSpeed*navTravelFactor(surfaces,p,look);
   const cooldown=Math.max(0,(retryDelay.get(o)||0)-frame);retryDelay.set(o,cooldown);
   if(!s.stopped&&s.failed&&s.destination&&cooldown===0){retryDelay.set(o,.5);setAgentDestination(entities,o,s.destination,mode)}
   // Corners reached this frame are passed.
@@ -233,9 +271,10 @@ export function updateNavMeshAgents(entities,dt,mode){
   }
   if(mode==='3d'){
    const terrains=navTerrains(entities),next={x:p.x+s.vx*frame,y:p.y+s.vy*frame};
-   if((terrains.length&&!navTerrainSegment(terrains,p,next,n(o.characterController?.slopeLimit,45)))||!navDrySegment(water,terrains,p,next,Math.max(0,n(c.radius,.5))*PX)){s.path=[];s.vx=0;s.vy=0;s.failed=true;continue}
+   if(!navMediumSegment(water,terrains,p,next,Math.max(0,n(c.radius,.5))*PX,n(o.characterController?.slopeLimit,45),c)){s.path=[];s.vx=0;s.vy=0;s.failed=true;continue}
    const ground=navGroundHeight(terrains,next),wet=water?.at(next.x/PX,next.y/PX);
-   const height=wet?.phase.frozen?Math.max(ground??-Infinity,wet.level):ground;
+   const swimHeight=navTravelMode(c)!=='land'?navSwimSurface(water,terrains,next,c):null;
+   const height=swimHeight??(wet?.phase.frozen?Math.max(ground??-Infinity,wet.level):ground);
    if(height!==null)o.elevation3d=height+n(c.baseOffset);
   }
   moveAgent(o,s.vx*frame,s.vy*frame);

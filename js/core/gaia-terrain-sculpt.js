@@ -1,8 +1,9 @@
 // Authoring primitives for the existing Gaia heightfield schema.
 // All brush coordinates are world metres, and all samples are normalized 0..1.
 import {GAIA_TERRAIN_SCHEMA,validTerrainHeightfield} from './gaia-terrain-physics.js';
+import {createNoise2d,terrainNatureLook,natureVertexColor} from './gaia-terrain-look.js';
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
-export const terrainLayers=Object.freeze(['grass','soil','rock','sand']);
+export const terrainLayers=Object.freeze(['grass','soil','rock','sand','snow']);
 export const terrainBrushModes=Object.freeze(['raise','lower','smooth','flatten','paint']);
 
 // Sculpt resolution follows the terrain: about one height sample every 2 m, from 33 up to
@@ -60,19 +61,35 @@ export function applyTerrainBrush(entity,{mode='raise',x,z,radius=2,strength=.8,
  if(changed)entity.terrainRevision3d=(Number(entity.terrainRevision3d)||0)+1;
  return changed;
 }
-export function terrainSurfaceMesh3d(t){
+// `look` (optional, entity.terrainNature3d): smooth shading and nature colours.
+// Without it the mesh is exactly the historical one (flat faces, one colour per layer).
+export function terrainSurfaceMesh3d(t,lookInput=null){
  if(!validTerrainHeightfield(t))throw Error('Invalid terrain heightfield');
+ const look=terrainNatureLook(lookInput);
  const n=t.resolution,points=[],colors=[],layerColors={
-  grass:[.38,.61,.30,1],soil:[.44,.31,.22,1],rock:[.53,.55,.59,1],sand:[.81,.72,.49,1]
+  grass:[.38,.61,.30,1],soil:[.44,.31,.22,1],rock:[.53,.55,.59,1],sand:[.81,.72,.49,1],snow:[.92,.94,.97,1]
  };
  const get=(x,z)=>[t.size*(x/(n-1)-.5),t.heights[z*n+x]*t.height,t.size*(z/(n-1)-.5)];
+ let normals=null,vertexColors=null;
+ if(look){
+  // Per-sample normals from central differences, and one colour per sample.
+  const spacing=t.size/(n-1),H=(x,z)=>t.heights[Math.min(n-1,Math.max(0,z))*n+Math.min(n-1,Math.max(0,x))]*t.height;
+  const noise=createNoise2d(look.seed);normals=new Array(n*n);vertexColors=new Array(n*n);
+  for(let z=0;z<n;z++)for(let x=0;x<n;x++){
+   const gx=(H(x+1,z)-H(x-1,z))/(2*spacing),gz=(H(x,z+1)-H(x,z-1))/(2*spacing),len=Math.hypot(gx,1,gz),i=z*n+x;
+   const normal=[-gx/len,1/len,-gz/len];normals[i]=normal;
+   const wx=t.offsetX+t.size*(x/(n-1)-.5),wz=t.offsetZ+t.size*(z/(n-1)-.5);
+   // Strata thinner than the vertical step between samples on a cliff would alias into noise.
+   vertexColors[i]=natureVertexColor(t.paint?.[i]||'grass',H(x,z),normal[1],wx,wz,look,noise,spacing*3.5);
+  }
+ }
  const addTriangle=(a,b,c,ia,ib,ic)=>{
   const u=b.map((v,i)=>v-a[i]),v=c.map((val,i)=>val-a[i]);
   const normal=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
   const len=Math.hypot(...normal)||1,sign=normal[1]<0?-1:1;
   for(const [p,i] of [[a,ia],[b,ib],[c,ic]]){
-   points.push(...p,...normal.map(v=>v/len*sign));
-   colors.push(...(layerColors[t.paint?.[i]]||layerColors.grass));
+   if(look&&!look.smooth||!look)points.push(...p,...normal.map(v=>v/len*sign));else points.push(...p,...normals[i]);
+   colors.push(...(look?vertexColors[i]:layerColors[t.paint?.[i]]||layerColors.grass));
   }
  };
  for(let z=0;z<n-1;z++)for(let x=0;x<n-1;x++){

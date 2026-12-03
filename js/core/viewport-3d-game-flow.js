@@ -1,6 +1,7 @@
 // WarLike 3D viewport — game flow: Play entry/exit, game cameras (Camera objects, the follow rig of the
 // object tagged « Player »), Rapier physics session, Play input and the per-image tick (tickFrame3d).
 // Game behaviour (moving, shooting, health…) belongs to scripts: there is no built-in character here.
+import {bindStrategyInput,updateStrategyCamera3d,STRATEGY_MODES_3D} from './strategy-camera.js';
 import {transportMovedPlatforms3d,rememberPlatforms3d} from './platform-transport.js';
 import {updateNavMeshAgents} from './nav-mesh-agent.js';
 import {CameraTransition3d} from './camera-transition-3d.js';
@@ -53,8 +54,12 @@ export function createGameFlow3d(vp){
  // drawnPose: the camera that drew the previous image of this game (null outside Play and on its first image).
  let transitionPose=null;let frameShake=null;vp.drawnPose=null;
  const currentSceneCameraPose=()=>transitionPose||sceneCameraView(activeSceneCamera(state.entities),state.entities,{yaw:view3d.yaw,pitch:view3d.pitch});
+ bindStrategyInput(canvas);
+ // ISO.08: the isometric / strategy camera of the scene, moved by its controls; kept over the Gaia terrain.
+ const strategyBounds=()=>{let b=null;for(const t of state.entities){const h=t.terrainHeightfield;if(!h||t.enabled===false||!Number.isFinite(h.size))continue;const x0=h.offsetX-h.size/2,z0=h.offsetZ-h.size/2;b=b?{minX:Math.min(b.minX,x0),maxX:Math.max(b.maxX,x0+h.size),minZ:Math.min(b.minZ,z0),maxZ:Math.max(b.maxZ,z0+h.size)}:{minX:x0,maxX:x0+h.size,minZ:z0,maxZ:z0+h.size}}return b};
  const update3dPlay=dt=>{
   if(!gameIsRunning())return;
+  {const cam=activeSceneCamera(state.entities);if(cam&&STRATEGY_MODES_3D.includes(cam.sceneCamera3d?.mode))updateStrategyCamera3d(cam,{keys:state.keys,dt,bounds:strategyBounds()})}
   tickEngineDiagnostics(dt);
   if(gameplayInputBlocked())state.keyPresses?.clear();
   // PHY.02: platforms moved by scripts or animations carry what rests on them, whatever the solver.
@@ -155,7 +160,7 @@ export function createGameFlow3d(vp){
   view3d.drag=null;editorKeys.clear();selectionRect.hidden=true;notify();
  };
  canvas.addEventListener('pointerup',stop);canvas.addEventListener('pointercancel',stop);canvas.addEventListener('lostpointercapture',stop);
- canvas.addEventListener('wheel',e=>{if(!view3d.enabled||e.defaultPrevented)return;e.preventDefault();if(state.playing&&(isFps()||!gameIsRunning()))return;view3d.radius=clamp(view3d.radius*Math.exp(e.deltaY*.001),state.playing?1.2:3,state.playing?16:EDITOR_MAX_RADIUS_3D)},{passive:false});
+ canvas.addEventListener('wheel',e=>{if(!view3d.enabled||e.defaultPrevented)return;e.preventDefault();if(state.playing&&(isFps()||!gameIsRunning()))return;if(state.playing&&STRATEGY_MODES_3D.includes(activeSceneCamera(state.entities)?.sceneCamera3d?.mode))return;view3d.radius=clamp(view3d.radius*Math.exp(e.deltaY*.001),state.playing?1.2:3,state.playing?16:EDITOR_MAX_RADIUS_3D)},{passive:false});
 
  // Third-person yaw looks along -Z at 0: yaw = -rotation.
  document.addEventListener('warlike:align-play-camera',event=>{const r=Number(event.detail?.rotation);if(Number.isFinite(r))view3d.yaw=-r*Math.PI/180});

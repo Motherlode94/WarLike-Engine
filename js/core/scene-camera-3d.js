@@ -1,6 +1,7 @@
 // Native Camera component: mouse yaw/pitch are shared by first- and third-person play.
 // A scene without a Camera continues to use WarLike's existing legacy camera rig.
 import {cameraPose} from './play-camera.js';
+import {STRATEGY_MODES_3D,strategyView3d} from './strategy-camera.js';
 import {rotationQuaternion3d} from './collider-3d.js';
 import {quaternionRotate3} from './math-kernel.js';
 import {hasTag} from './object-tags.js';
@@ -136,6 +137,13 @@ export function sceneCameraView(camera,entities,{yaw=0,pitch=0}={}){
   -Math.sin(safePitch),
   -Math.cos(safeYaw)*Math.cos(safePitch)
  ];
+ // Isometric (orthographic) and strategy (perspective) rigs: a pivot seen from a heading and an angle.
+ if(STRATEGY_MODES_3D.includes(settings.mode)){
+  const actor=Number(settings.targetId)>0?cameraTargetEntity(camera,entities):null;
+  const center=actor?[finite(actor.x,0)/64+finite(actor.w,0)/128,finite(actor.elevation3d,0)+finite(actor.h,0)/128,finite(actor.y,0)/64+finite(actor.depth3d??actor.h,0)/128]:null;
+  const rig=strategyView3d(camera,center),lens=cameraLens3d(settings);
+  return {...cameraPose(rig.target,rig.eye),headingYaw:null,...lens,projection:rig.orthographic?'orthographic':'perspective',orthographicSize:rig.orthographicSize,farClip:Math.max(lens.farClip,rig.distance+800)};
+ }
  const position=[finite(camera.x,0)/64,finite(camera.elevation3d,0),finite(camera.y,0)/64];
  let target=null;
  const mode=settings.mode==='follow'?'thirdPerson':settings.mode; // migration alias

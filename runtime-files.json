@@ -9013,6 +9013,7 @@
     "js/core/sprite-2d-unity.js",
     "js/core/sprite-animation-2d.js",
     "js/core/sprite-pivot-2d.js",
+    "js/core/state-machine.js",
     "js/core/state.js",
     "js/core/storage.js",
     "js/core/strategy-camera.js",

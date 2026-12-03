@@ -8,6 +8,13 @@ import {isTypingTarget} from './editor-clipboard.js';
 import {notify,state} from './state.js';
 import {switchWorkspace,workspace} from './workspaces.js';
 import {updateAffineEditorPose3d,updateEditorEntityHierarchy3d} from './scene-graph-v2.js';
+
+// Transform only the topmost selected ancestors; descendants inherit the edit.
+function transformSelectionRoots(entities,ids){
+ const selected=new Set(ids),parents=new Map(entities.map(o=>[o.id,o.parentId]));
+ return [...selected].filter(id=>{if(!parents.has(id))return false;const seen=new Set([id]);let p=parents.get(id);while(p!=null&&!seen.has(p)){if(selected.has(p))return false;seen.add(p);p=parents.get(p)}return true});
+}
+
 export const initSceneGizmo3d=(...args)=>editorServices.initSceneGizmo3d(...args);
 
 /** Installs the Scene View camera and editor input. Editor only.
@@ -75,7 +82,7 @@ export function createEditorCamera3d(vp){
    else {if(!state.selected.includes(selected.id))state.selected=[selected.id];notify()}
   }else if(!nav&&e.button===0&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey){state.selected=[];notify()}
   const point=groundHit3d(p.x,p.y,cam,p.w,p.h);
-  view3d.drag={button:e.button,nav:nav||(!selected?'marquee':'move'),x:p.x,y:p.y,target:[...view3d.target],eye:cam.eye.slice(),radius:view3d.radius,yaw:view3d.yaw,pitch:view3d.pitch,start:point,baseSelection,add:e.shiftKey||e.ctrlKey||e.metaKey,selected:selected&&e.button===0?state.entities.filter(o=>state.selected.includes(o.id)).map(o=>({id:o.id,x:o.x,y:o.y,z:o.z||0,worldMatrix3d:Array.isArray(o.worldMatrix3d)?[...o.worldMatrix3d]:null,matrixReference3d:Array.isArray(o.matrixReference3d)?[...o.matrixReference3d]:null})):null,moved:false,pointer:e.pointerId};
+  view3d.drag={button:e.button,nav:nav||(!selected?'marquee':'move'),x:p.x,y:p.y,target:[...view3d.target],eye:cam.eye.slice(),radius:view3d.radius,yaw:view3d.yaw,pitch:view3d.pitch,start:point,baseSelection,add:e.shiftKey||e.ctrlKey||e.metaKey,selected:selected&&e.button===0?state.entities.filter(o=>transformSelectionRoots(state.entities,state.selected).includes(o.id)).map(o=>({id:o.id,x:o.x,y:o.y,z:o.z||0,worldMatrix3d:Array.isArray(o.worldMatrix3d)?[...o.worldMatrix3d]:null,matrixReference3d:Array.isArray(o.matrixReference3d)?[...o.matrixReference3d]:null})):null,moved:false,pointer:e.pointerId};
   canvas.setPointerCapture(e.pointerId);
  });
  canvas.addEventListener('pointermove',e=>{

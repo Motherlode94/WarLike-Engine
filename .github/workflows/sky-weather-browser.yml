@@ -1,0 +1,28 @@
+name: Sky and Weather Browser Acceptance
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sky-weather:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build:runtime
+      - run: node --test tests/sky-weather-controls.test.mjs
+      - name: Rays, haze, clouds, global temperature, Inspector, WarScript, Blueprint, Play and export
+        run: node scripts/test-sky-weather-browser.mjs
+      - name: Upload screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sky-weather-browser
+          path: .validation-tools/sky-weather/
+          if-no-files-found: warn

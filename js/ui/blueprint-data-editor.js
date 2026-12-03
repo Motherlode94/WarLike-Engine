@@ -2,8 +2,9 @@ import {dataOperations,dataNodePorts,readableProperties} from '../core/blueprint
 import {variableTypes,coerceVariable} from '../core/blueprint-types.js';
 import {element,field,select,editTypedValue} from './blueprint-controls.js';
 import {gameProject} from '../core/game-project.js';
+import {ENVIRONMENT_NUMBERS,ENVIRONMENT_SWITCHES,ENVIRONMENT_LABELS} from '../core/environment-controls.js';
 export function editDataNode(host,node,change,{parameters=[]}={}){
- select(host,'Opération',node.op,Object.entries(dataOperations).map(([value,label])=>({value,label})),op=>{node.op=op;node.inputs={};if(op==='property')node.property='hp';if(op==='component')node.componentKind='stats';if(op==='entity')node.role='self';if(op==='variable'){node.scope='global';node.name=gameProject.variables[0]?.name||''}if(op==='scriptField'){node.script='Player';node.field='health'}
+ select(host,'Opération',node.op,Object.entries(dataOperations).map(([value,label])=>({value,label})),op=>{node.op=op;node.inputs={};if(op==='property')node.property='hp';if(op==='environmentValue')node.property='hour';if(op==='component')node.componentKind='stats';if(op==='entity')node.role='self';if(op==='variable'){node.scope='global';node.name=gameProject.variables[0]?.name||''}if(op==='scriptField'){node.script='Player';node.field='health'}
   // Unconnected inputs start with a usable value (Clamp 0–1, Lerp alpha 0.5…), as Unreal's pin defaults.
   const preset={max:1,alpha:.5,b:op==='power'?2:op==='modulo'?2:undefined};for(const p of dataNodePorts(node).inputs)if(!['object','component'].includes(p.type))node.inputs[p.name]=p.type==='number'&&preset[p.name]!==undefined?preset[p.name]:coerceVariable(p.type,undefined);change()});
  select(host,'Type de donnée',node.valueType||'number',variableTypes,type=>{node.valueType=type;if(node.op==='constant')node.value=coerceVariable(type,node.value);change()});
@@ -21,6 +22,7 @@ export function editDataNode(host,node,change,{parameters=[]}={}){
   select(host,'Source de la propriété',node.sourceType||'object',[{value:'object',label:'Objet'},{value:'component',label:'Composant'}],value=>{node.sourceType=value;change()});
   select(host,'Propriété',node.property||'hp',[...readableProperties],value=>{node.property=value;change()});
  }
+ if(node.op==='environmentValue')select(host,'Paramètre',node.property||'hour',[...Object.keys(ENVIRONMENT_NUMBERS),...Object.keys(ENVIRONMENT_SWITCHES)].map(value=>({value,label:ENVIRONMENT_LABELS[value]||value})),value=>{node.property=value;change()});
  if(node.op==='makeArray')field(host,{key:'count',label:'Nombre d’entrées (1 à 6) · une entrée vide est ignorée',type:'number',default:3},node,change);
  if(node.op==='eventPayload')host.append(element('p','bp-hint','La valeur envoyée par « Appeler un événement » ; à utiliser dans un graphe déclenché par « Événement personnalisé ».'));
  if(node.op==='scriptField'){field(host,{key:'script',label:'Script · nom de la classe (ex. Player)',type:'text'},node,change);field(host,{key:'field',label:'Champ public (ex. health)',type:'text'},node,change);host.append(element('p','bp-hint','Relie l’objet qui porte le script. Le type de donnée choisi plus haut doit correspondre au champ (int / float → number).'))}

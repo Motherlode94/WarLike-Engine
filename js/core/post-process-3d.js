@@ -19,7 +19,14 @@ const BLUR=`precision mediump float;varying vec2 vUv;uniform sampler2D uSource;u
 void main(){vec3 c=texture2D(uSource,vUv).rgb*.2270270270;
 c+=texture2D(uSource,vUv+uDirection*1.3846153846).rgb*.3162162162;c+=texture2D(uSource,vUv-uDirection*1.3846153846).rgb*.3162162162;
 c+=texture2D(uSource,vUv+uDirection*3.2307692308).rgb*.0702702703;c+=texture2D(uSource,vUv-uDirection*3.2307692308).rgb*.0702702703;gl_FragColor=vec4(c,1.);}`;
-const COMPOSITE=`precision mediump float;varying vec2 vUv;uniform sampler2D uScene,uBloomA,uBloomB;uniform vec2 uTexel;uniform bool uFxaa;
+// Sun shafts (Sky › Rays): the bright sky around the sun, then a radial blur towards the sun on screen.
+// Dark objects (trunks, leaves, walls) and cloud gaps cut the light into rays.
+const SHAFT_MASK=`precision mediump float;varying vec2 vUv;uniform sampler2D uSource;uniform vec2 uSun;uniform float uAspect,uThreshold;
+void main(){vec3 c=texture2D(uSource,vUv).rgb;float l=dot(c,vec3(.299,.587,.114));float near=1.-smoothstep(0.,1.1,length((vUv-uSun)*vec2(uAspect,1.)));gl_FragColor=vec4(c*smoothstep(uThreshold,uThreshold+.35,l)*near,1.);}`;
+const SHAFT_BLUR=`precision mediump float;varying vec2 vUv;uniform sampler2D uSource;uniform vec2 uSun;uniform float uLength;
+void main(){vec2 step=(uSun-vUv)*uLength/40.;vec2 uv=vUv;vec3 sum=vec3(0.);float weight=1.,total=0.;
+for(int i=0;i<40;i++){sum+=texture2D(uSource,uv).rgb*weight;total+=weight;weight*=.965;uv+=step;}gl_FragColor=vec4(sum/total*1.6,1.);}`;
+const COMPOSITE=`precision mediump float;varying vec2 vUv;uniform sampler2D uScene,uBloomA,uBloomB,uShafts;uniform vec2 uTexel;uniform bool uFxaa;uniform float uShaftIntensity;uniform vec3 uShaftColor;
 uniform float uBloomIntensity,uScatter,uPostExposure,uContrast,uSaturation,uVignette,uVignetteSmooth,uChroma,uGrain,uGrainResponse,uSeed;uniform vec3 uTint,uVignetteColor;uniform bool uGrade;uniform mat3 uColorMatrix;
 float luma(vec3 c){return dot(c,vec3(.299,.587,.114));}
 // FXAA 3.11 console-style (Lottes): edge detection on luma, blend along the edge.
@@ -32,6 +39,7 @@ void main(){vec3 c=uFxaa?fxaa(vUv):texture2D(uScene,vUv).rgb;
 if(uChroma>0.){vec2 shift=(vUv-.5)*uChroma*.03;c.r=texture2D(uScene,vUv+shift).r;c.b=texture2D(uScene,vUv-shift).b;}
 // Display-referred stack: linearise, add bloom, grade, back to sRGB-ish gamma.
 vec3 lin=pow(c,vec3(2.2));vec3 bloom=mix(texture2D(uBloomA,vUv).rgb,texture2D(uBloomB,vUv).rgb,uScatter);lin+=pow(bloom,vec3(2.2))*uTint*uBloomIntensity;
+if(uShaftIntensity>0.)lin+=pow(texture2D(uShafts,vUv).rgb,vec3(2.2))*uShaftColor*uShaftIntensity;
 lin*=exp2(uPostExposure);
 // White Balance, Color Filter and Hue Shift, folded into one matrix on linear colour.
 if(uGrade)lin=max(uColorMatrix*lin,0.);
@@ -78,7 +86,7 @@ export function createPostStack3d(gl){
  const compile=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s)||'post shader');return s;};
  const vs=compile(gl.VERTEX_SHADER,VS);
  const program=src=>{const p=gl.createProgram();gl.attachShader(p,vs);gl.attachShader(p,compile(gl.FRAGMENT_SHADER,src));gl.bindAttribLocation(p,0,'aQuad');gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p)||'post link');const u={};const count=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);for(let i=0;i<count;i++){const info=gl.getActiveUniform(p,i);u[info.name]=gl.getUniformLocation(p,info.name);}return {p,u};};
- const bright=program(BRIGHT),blur=program(BLUR),composite=program(COMPOSITE);
+ const bright=program(BRIGHT),blur=program(BLUR),composite=program(COMPOSITE),shaftMask=program(SHAFT_MASK),shaftBlur=program(SHAFT_BLUR);
  const quad=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
  const targets=new Map();
  // The canvas has no alpha channel (alpha:false), so copies must use RGB or WebGL raises INVALID_OPERATION.
@@ -86,11 +94,15 @@ export function createPostStack3d(gl){
  const texture=(w,h,format)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,format,w,h,0,format,gl.UNSIGNED_BYTE,null);for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);return t;};
  const target=(name,w,h)=>{let t=targets.get(name);if(t&&t.w===w&&t.h===h)return t;if(t){gl.deleteTexture(t.tex);if(t.fb)gl.deleteFramebuffer(t.fb);}const tex=texture(w,h,name==='scene'?gl.RGB:gl.RGBA),fb=name==='scene'?null:gl.createFramebuffer();if(fb){gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex,0);}t={tex,fb,w,h};targets.set(name,t);return t;};
  let disabled=false,frame=0;
- function apply(settings,width,height){
-  const s=postSettings(settings);if(!s.enabled||disabled||width<8||height<8)return false;
+ // shafts: null or {sun:[u,v] on screen, visible 0–1, intensity, length 0–1, color}. Without the post stack
+ // (graphics level), they still run over an ungraded image.
+ function apply(settings,width,height,shafts=null){
+  const wanted=shafts&&shafts.visible>0&&shafts.intensity>0;
+  let s=postSettings(settings);if(disabled||width<8||height<8||!s.enabled&&!wanted)return false;
+  if(!s.enabled)s={...postSettings({}),fxaa:false,bloom:false,postExposure:0,contrast:1,saturation:1,vignette:0,chromaticAberration:0,grain:0,temperature:0,tint:0,colorFilter:[1,1,1],hueShift:0};
   // Save the GL state the main renderer relies on.
   const saved={program:gl.getParameter(gl.CURRENT_PROGRAM),buffer:gl.getParameter(gl.ARRAY_BUFFER_BINDING),fb:gl.getParameter(gl.FRAMEBUFFER_BINDING),active:gl.getParameter(gl.ACTIVE_TEXTURE),viewport:gl.getParameter(gl.VIEWPORT),depth:gl.isEnabled(gl.DEPTH_TEST),blend:gl.isEnabled(gl.BLEND),scissor:gl.isEnabled(gl.SCISSOR_TEST),cull:gl.isEnabled(gl.CULL_FACE),depthMask:gl.getParameter(gl.DEPTH_WRITEMASK),tex:[],attribs:[]};
-  for(let unit=0;unit<3;unit++){gl.activeTexture(gl.TEXTURE0+unit);saved.tex.push(gl.getParameter(gl.TEXTURE_BINDING_2D));}
+  for(let unit=0;unit<4;unit++){gl.activeTexture(gl.TEXTURE0+unit);saved.tex.push(gl.getParameter(gl.TEXTURE_BINDING_2D));}
   const maxAttribs=gl.getParameter(gl.MAX_VERTEX_ATTRIBS);
   for(let i=0;i<maxAttribs;i++)if(gl.getVertexAttrib(i,gl.VERTEX_ATTRIB_ARRAY_ENABLED)){saved.attribs.push({i,buffer:gl.getVertexAttrib(i,gl.VERTEX_ATTRIB_ARRAY_BUFFER_BINDING),size:gl.getVertexAttrib(i,gl.VERTEX_ATTRIB_ARRAY_SIZE),type:gl.getVertexAttrib(i,gl.VERTEX_ATTRIB_ARRAY_TYPE),normalized:gl.getVertexAttrib(i,gl.VERTEX_ATTRIB_ARRAY_NORMALIZED),stride:gl.getVertexAttrib(i,gl.VERTEX_ATTRIB_ARRAY_STRIDE),offset:gl.getVertexAttribOffset(i,gl.VERTEX_ATTRIB_ARRAY_POINTER)});gl.disableVertexAttribArray(i);}
   try{
@@ -111,7 +123,17 @@ export function createPostStack3d(gl){
     pass(q1,e0,...eighth,1,0);pass(e0,e1,...eighth,0,1);pass(e1,e0,...eighth,1,0);pass(e0,e1,...eighth,0,1);
     bloomA=q1;bloomB=e1;
    }
+   let shaftTex=null;
+   if(wanted){
+    const m=target('shaftMask',...quarter),r=target('shaftRays',...quarter);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.useProgram(shaftMask.p);gl.uniform1i(shaftMask.u.uSource,0);gl.uniform2f(shaftMask.u.uSun,shafts.sun[0],shafts.sun[1]);gl.uniform1f(shaftMask.u.uAspect,width/height);gl.uniform1f(shaftMask.u.uThreshold,.3);
+    gl.bindTexture(gl.TEXTURE_2D,scene.tex);draw(m.fb,...quarter);
+    gl.useProgram(shaftBlur.p);gl.uniform1i(shaftBlur.u.uSource,0);gl.uniform2f(shaftBlur.u.uSun,shafts.sun[0],shafts.sun[1]);gl.uniform1f(shaftBlur.u.uLength,Math.min(1,Math.max(.05,shafts.length)));
+    gl.bindTexture(gl.TEXTURE_2D,m.tex);draw(r.fb,...quarter);shaftTex=r.tex;
+   }
    gl.useProgram(composite.p);const u=composite.u;
+   gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,shaftTex||scene.tex);gl.uniform1i(u.uShafts,3);gl.uniform1f(u.uShaftIntensity,shaftTex?shafts.intensity*shafts.visible:0);gl.uniform3fv(u.uShaftColor,shafts?.color||[1,1,1]);
    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,scene.tex);gl.uniform1i(u.uScene,0);
    gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,bloomA?.tex||scene.tex);gl.uniform1i(u.uBloomA,1);
    gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,bloomB?.tex||scene.tex);gl.uniform1i(u.uBloomB,2);
@@ -127,7 +149,7 @@ export function createPostStack3d(gl){
    gl.disableVertexAttribArray(0);
    for(const a of saved.attribs){gl.bindBuffer(gl.ARRAY_BUFFER,a.buffer);gl.enableVertexAttribArray(a.i);gl.vertexAttribPointer(a.i,a.size,a.type,a.normalized,a.stride,a.offset);}
    gl.bindBuffer(gl.ARRAY_BUFFER,saved.buffer);gl.bindFramebuffer(gl.FRAMEBUFFER,saved.fb);
-   for(let unit=0;unit<3;unit++){gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,saved.tex[unit]);}
+   for(let unit=0;unit<4;unit++){gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,saved.tex[unit]);}
    gl.activeTexture(saved.active);gl.useProgram(saved.program);gl.viewport(...saved.viewport);
    saved.depth?gl.enable(gl.DEPTH_TEST):gl.disable(gl.DEPTH_TEST);saved.blend?gl.enable(gl.BLEND):gl.disable(gl.BLEND);saved.scissor?gl.enable(gl.SCISSOR_TEST):gl.disable(gl.SCISSOR_TEST);saved.cull?gl.enable(gl.CULL_FACE):gl.disable(gl.CULL_FACE);gl.depthMask(saved.depthMask);
   }

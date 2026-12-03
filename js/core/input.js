@@ -21,6 +21,12 @@ export const rectFromPoints=(a,b)=>({x:Math.min(a.x,b.x),y:Math.min(a.y,b.y),w:M
 export const touchesSelection=(entity,rect,contain=false)=>{const b=spriteBounds2d(entity);return contain
  ?b.x>=rect.x&&b.y>=rect.y&&b.x+b.w<=rect.x+rect.w&&b.y+b.h<=rect.y+rect.h
  :b.x<rect.x+rect.w&&b.x+b.w>rect.x&&b.y<rect.y+rect.h&&b.y+b.h>rect.y};
+
+// Transform only the topmost selected ancestors; descendants inherit the edit.
+export function transformSelectionRoots(entities,ids){
+ const selected=new Set(ids),parents=new Map(entities.map(o=>[o.id,o.parentId]));
+ return [...selected].filter(id=>{if(!parents.has(id))return false;const seen=new Set([id]);let p=parents.get(id);while(p!=null&&!seen.has(p)){if(selected.has(p))return false;seen.add(p);p=parents.get(p)}return true});
+}
 const selectionOrder=()=>state.selected.map(id=>state.entities.find(o=>o.id===id)).filter(Boolean);
 // Click picking follows the drawn (rotated about its pivot) sprite.
 // A world point in the object's unturned frame (where its collider rectangle is defined).
@@ -56,7 +62,7 @@ export function attachInput(canvas,host){
   if(handle){
    const handleMode=toolsState.tool==='transform'?(handle==='rotate'?'rotate':handle==='uniform'?'scale':'move'):toolsState.tool==='rect'?'scale':toolsState.tool;
    drag={mode:handleMode,axis:handle,pointer:e.pointerId,start:w,center:gizmoCenter(current),handlePosition:toolsState.handlePosition,
-    starting:current.map(o=>({id:o.id,x:o.x,y:o.y,w:o.w,h:o.h,rotation:o.rotation||0,lift:o._isoLift2d||0})),moved:false};
+    starting:current.filter(o=>transformSelectionRoots(state.entities,state.selected).includes(o.id)).map(o=>({id:o.id,x:o.x,y:o.y,w:o.w,h:o.h,rotation:o.rotation||0,lift:o._isoLift2d||0})),moved:false};
    canvas.setPointerCapture(e.pointerId);e.preventDefault();return;
   }
   const object=pickEntity2d(state.entities,w);
@@ -72,7 +78,7 @@ export function attachInput(canvas,host){
   }
   if(!state.selected.includes(object.id))state.selected=[object.id];
   drag={mode:toolsState.tool==='rotate'?'rotate':toolsState.tool==='scale'?'scale':toolsState.tool==='rect'?'rect':'move',
-   pointer:e.pointerId,start:w,center:gizmoCenter(selectionOrder()),handlePosition:toolsState.handlePosition,starting:state.entities.filter(i=>state.selected.includes(i.id))
+   pointer:e.pointerId,start:w,center:gizmoCenter(selectionOrder()),handlePosition:toolsState.handlePosition,starting:state.entities.filter(i=>transformSelectionRoots(state.entities,state.selected).includes(i.id))
    .map(i=>({id:i.id,x:i.x,y:i.y,w:i.w,h:i.h,rotation:i.rotation||0,lift:i._isoLift2d||0})),moved:false};
   canvas.setPointerCapture(e.pointerId);notify();
  });

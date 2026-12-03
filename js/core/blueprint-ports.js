@@ -1,3 +1,4 @@
+import {getEnvironment,getWeatherType,ENVIRONMENT_NUMBERS,ENVIRONMENT_SWITCHES} from './environment-controls.js';
 import {isoTilemaps2d,isoCellAt2d,isoFindPath2d,isoWalkable2d,isoDirection2d,isoHeightAt2d,foot2d} from './isometric-2d.js';
 import {isoStepAllowed2d} from './iso-heights-2d.js';
 import {cellCenter2d} from './gaia-2d-look.js';
@@ -24,6 +25,8 @@ export const dataOperations={
  isoCellOf:'Grille iso · Cellule de l’objet',isoPointToCell:'Grille iso · Point → cellule',isoCellCenter:'Grille iso · Centre de la cellule',isoStandAt:'Grille iso · Position pour poser l’objet sur la cellule',
  isoWalkable:'Grille iso · Cellule praticable',isoHeight:'Grille iso · Hauteur de la cellule',isoCanStep:'Grille iso · Passage possible entre deux cellules',
  isoPathLength:'Grille iso · Longueur du chemin (cellules)',isoPathCell:'Grille iso · Cellule n du chemin',isoNextCell:'Grille iso · Prochaine cellule vers…',isoDirection:'Grille iso · Direction (N, NE, E…)',
+ // Sky and weather (environment-controls.js: the same parameters as WarScript Sky.Get / Weather.Get).
+ environmentValue:'Ciel et météo · Lire une valeur',weatherTypeValue:'Météo · Temps actuel (clear, rain…)',
  makeArray:'Make Array (créer un array)',arrayLength:'Array · Length',arrayGet:'Array · Get (élément à l’index)',arrayContains:'Array · Contains',arrayFind:'Array · Find (index ou −1)',eventPayload:'Valeur de l’événement · Custom Event',isValid:'Is Valid (l’objet existe)'
 };
 const safeKey=key=>typeof key==='string'&&key.length>0&&key.length<=80&&!['__proto__','constructor','prototype'].includes(key);
@@ -56,6 +59,8 @@ export function dataNodePorts(node){
  else if(node.op==='distance'){inputs=[port('a','object'),port('b','object')];output='number'}
  else if(node.op==='vectorLength'){inputs=[port('value',type==='vector2'?'vector2':'vector3')];output='number'}
  else if(node.op==='scriptField'){inputs=[port('object','object')];output=type}
+ else if(node.op==='environmentValue')output='number';
+ else if(node.op==='weatherTypeValue')output='string';
  else if(node.op==='isoCellOf'){inputs=[port('object','object')];output='vector2'}
  else if(['isoPointToCell','isoCellCenter','isoWalkable','isoHeight','isoDirection'].includes(node.op)){inputs=[port(node.op==='isoPointToCell'?'point':node.op==='isoDirection'?'input':'cell','vector2')];output=node.op==='isoWalkable'?'boolean':node.op==='isoHeight'?'number':node.op==='isoDirection'?'string':'vector2'}
  else if(node.op==='isoStandAt'){inputs=[port('object','object'),port('cell','vector2')];output='vector2'}
@@ -85,6 +90,7 @@ export function inspectDataGraph(graph){
   if(n.op==='entity'&&!['self','player'].includes(n.role)&&!validEntityId(n.entityId))add('Choisis un objet existant',n.id);
   if(n.op==='property'&&(!safeKey(n.property)||!readableProperties.has(n.property)))add('Propriété non accessible',n.id);
   if(n.op==='component'&&!safeKey(n.componentKind))add('Type de composant requis',n.id);
+  if(n.op==='environmentValue'&&!Object.hasOwn(ENVIRONMENT_NUMBERS,n.property)&&!Object.hasOwn(ENVIRONMENT_SWITCHES,n.property))add('Choisis un paramètre de ciel ou de météo',n.id);
   if(n.op==='scriptField'&&(!/^[A-Za-z_]\w{0,79}$/.test(String(n.script||''))||!/^[A-Za-z_]\w{0,79}$/.test(String(n.field||''))))add('Nom du script et du champ requis (ex. Player · health)',n.id);
  }
  for(const e of graph.links.filter(e=>e?.kind==='data')){
@@ -186,6 +192,8 @@ export function evaluateDataExpression(expr,scope={},depth=0){
   case 'flowValue':{const store=scope.locals;if(!store||!Object.hasOwn(store,expr.name))throw Error('Valeur de boucle lue en dehors de sa boucle');result=store[expr.name];break}
   case 'scriptField':{const object=resolveObjectReference(read('object','object'),scope),api=blueprintScripts.api;if(!api)throw Error('WarScript n’est pas démarré');result=fromWarScript(api.getField(object.id,String(expr.script),String(expr.field)),expr.type);break}
   case 'not':result=!read('value','boolean');break;
+  case 'environmentValue':result=getEnvironment(scope.entities||[],String(expr.property||''),{playing:true});break;
+  case 'weatherTypeValue':result=getWeatherType(scope.entities||[]);break;
   case 'isoCellOf':case 'isoPointToCell':case 'isoCellCenter':case 'isoStandAt':case 'isoWalkable':case 'isoHeight':case 'isoCanStep':case 'isoPathLength':case 'isoPathCell':case 'isoNextCell':case 'isoDirection':{
    if(expr.$expr==='isoDirection'){const v=read('input','vector2');result=isoDirection2d({x:v[0],y:v[1]},8)?.name||'';break}
    const entities=scope.entities||[],grid=isoTilemaps2d(entities).at(-1);if(!grid)throw Error('Grille iso : aucun Tilemap isométrique dans la scène');

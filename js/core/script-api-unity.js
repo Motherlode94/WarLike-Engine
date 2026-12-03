@@ -1,4 +1,5 @@
-import {snapshotPose2d,propagatePose2d} from './local-transform-editor.js';
+import {scaleBase,sizeOf} from './transform-scale.js';
+import {snapshotPose2d,propagatePose2d,setHierarchySize3d,inspectorLocalScale,sizeForLocalScale} from './local-transform-editor.js';
 import {spritePivotUnit2d} from './sprite-pivot-2d.js';
 import {lightShadowType,lightShadowStrength} from './lighting.js';
 import {agentState,setAgentDestination,remainingDistance,warpAgent,resetAgentPath,defaultNavMeshAgent} from './nav-mesh-agent.js';
@@ -525,7 +526,7 @@ export function createUnityApi(env){
    if(name==='localPosition'){const p=o.parentId!=null?byId(o.parentId):null;return p?rotateVec({x:-rotationOf(p).x,y:-rotationOf(p).y,z:-rotationOf(p).z,w:rotationOf(p).w},sub(worldOf(o),worldOf(p))):worldOf(o)}
    if(name==='localEulerAngles'){const p=o.parentId!=null?byId(o.parentId):null;return p?sub(eulerOf(o),eulerOf(p)):eulerOf(o)}
    if(name==='localRotation'){const p=o.parentId!=null?byId(o.parentId):null;if(!p)return rotationOf(o);const q=rotationOf(p);return qmul({x:-q.x,y:-q.y,z:-q.z,w:q.w},rotationOf(o))}
-   if(name==='localScale'||name==='lossyScale')return v3(n(o.scaleX,1),n(o.scaleY,1),n(o.scaleZ,1));
+   if(name==='localScale'||name==='lossyScale'){if(!unity())return v3(n(o.scaleX,1),n(o.scaleY,1),n(o.scaleZ,1));const mode=three()?'3d':'2d';const base=scaleBase(o,mode);const local=three()||name==='lossyScale'?{w:sizeOf(o,'w')/base.w,h:sizeOf(o,'h')/base.h,depth3d:three()?sizeOf(o,'depth3d')/base.depth3d:1}:inspectorLocalScale(entities(),o,mode);const m=o.worldMatrix3d;const k=three()&&name==='lossyScale'&&Array.isArray(m)?[Math.hypot(m[0],m[1],m[2]),Math.hypot(m[4],m[5],m[6]),Math.hypot(m[8],m[9],m[10])]:[1,1,1];return v3(local.w*k[0],local.h*k[1],(three()?local.depth3d:1)*k[2]);}
    if(name==='forward')return dirOf(o,three()?v3(0,0,1):v3(0,0,1));if(name==='right')return dirOf(o,v3(1,0,0));if(name==='up')return dirOf(o,v3(0,1,0));
    if(name==='parent')return o.parentId!=null?ref('Transform',byId(o.parentId)):null;
    if(name==='root'){let p=o;while(p.parentId!=null&&byId(p.parentId))p=byId(p.parentId);return ref('Transform',p)}
@@ -576,7 +577,7 @@ export function createUnityApi(env){
    if(name==='localPosition'){const p=o.parentId!=null?byId(o.parentId):null;setWorld(o,p?add(worldOf(p),rotateVec(rotationOf(p),vec(value))):vec(value));return}
    if(name==='eulerAngles'||name==='localEulerAngles'){const p=name==='localEulerAngles'&&o.parentId!=null?byId(o.parentId):null;setEuler(o,p?add(eulerOf(p),vec(value)):vec(value));return}
    if(name==='rotation'||name==='localRotation'){if(!isQuaternion(value))throw Error('Quaternion attendu.');const p=name==='localRotation'&&o.parentId!=null?byId(o.parentId):null;setEuler(o,toEuler(p?qmul(rotationOf(p),value):value));return}
-   if(name==='localScale'){const s=vec(value);o.scaleX=s.x;o.scaleY=s.y;o.scaleZ=n(s.z,1);return}
+   if(name==='localScale'){const s=vec(value);if(!unity()){o.scaleX=s.x;o.scaleY=s.y;o.scaleZ=n(s.z,1);return}const mode=three()?'3d':'2d';const base=scaleBase(o,mode);if(s.x<=0||s.y<=0||(three()&&s.z<=0))throw Error('Échelle positive requise.');if(three())setHierarchySize3d(entities(),o,{w:base.w*s.x,h:base.h*s.y,depth3d:base.depth3d*s.z});else{const before=snapshotPose2d(o),pivot=spritePivotUnit2d(o);const w=sizeForLocalScale(entities(),o,mode,'w',s.x),h=sizeForLocalScale(entities(),o,mode,'h',s.y);Object.assign(o,{w,h,x:before.x-w*pivot.x,y:before.y-h*pivot.y});propagatePose2d(entities(),o,before)}return}
    if(name==='parent'){if(value===null){o.parentId=null;return}const p=live(value);if(p===o||descendants(o).includes(p))throw Error('Un objet ne peut pas devenir l’enfant de lui-même ou de son descendant.');o.parentId=p.id;return}
    if(name==='forward'){setEuler(o,toEuler(lookRotation(vec(value))));return}
    if(name==='right'&&!three()){const v=vec(value);setEuler(o,v3(0,0,Math.atan2(v.y,v.x)/deg));return}

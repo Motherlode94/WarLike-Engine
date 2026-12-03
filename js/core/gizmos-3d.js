@@ -1,3 +1,4 @@
+import {setHierarchySize3d} from './local-transform-editor.js';
 import {timelinePreview} from './timeline-preview.js';
 import {toolsState,onToolHandlePosition} from './view-options.js';
 import {lightGizmoSegments3d} from './lighting.js';
@@ -12,6 +13,8 @@ import {heightfieldAt3d,validTerrainHeightfield} from './gaia-terrain-physics.js
 import {createRoadSpline,sampleRoadSpline,roadSplineEntity,editRoadSpline} from './gaia-road-spline.js';
 import {previewRoadGrade,applyRoadGradePlan} from './gaia-road-grading.js';
 import {cityBuildingsAlongRoad} from './gaia-city-builder.js';
+import {createGaiaNaturePanel} from './gaia-nature-panel.js';
+import {paintTerrainScatter} from './gaia-scatter.js';
 import {findGaiaRoadJunctions,roadJunctionEntity,roadJunctionBuffers3d} from './gaia-road-junctions.js';
 
 // Lightweight scene-view transform gizmo: works in the existing WebGL 3D workspace.
@@ -86,7 +89,7 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
  terrainTools.className='warlike-gaia-terrain-tools';
  terrainTools.style.cssText='position:absolute;left:12px;bottom:58px;z-index:15;display:flex;gap:5px;align-items:center;flex-wrap:wrap;max-width:min(720px,90%);background:#202d34ed;border:1px solid #5d827c;border-radius:7px;padding:6px;color:#eaf5ed;font:12px system-ui';
  const terrainMode=document.createElement('select');terrainMode.setAttribute('aria-label','Outil de sculpture terrain 3D');
- for(const [value,label] of [['off','Déplacer'],['raise','Monter'],['lower','Creuser'],['smooth','Lisser'],['flatten','Aplatir'],['paint','Peindre']]){
+ for(const [value,label] of [['off','Déplacer'],['raise','Monter'],['lower','Creuser'],['smooth','Lisser'],['flatten','Aplatir'],['paint','Peindre'],['scatter','Végétation'],['scatter-erase','Effacer végétation']]){
   const opt=document.createElement('option');opt.value=value;opt.textContent=label;terrainMode.append(opt)
  }
  terrainMode.style.cssText='background:#293c43;color:inherit;border:1px solid #66837a;padding:4px';
@@ -100,6 +103,8 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
  terrainTools.append(field('Gaia ·',terrainMode),field('Rayon',radiusControl),field('Force',strengthControl),layerControl);
  host.append(terrainTools);
  const selectedTerrain=()=>state.entities.find(o=>state.selected.includes(o.id)&&(o.name==='Terrain'||o.terrainHeightfield||o.type==='terrain3d'));
+ const nature=createGaiaNaturePanel({selectedTerrain,record,notify,isPlaying:()=>state.playing,entities:()=>state.entities,anchor:terrainTools});
+ terrainTools.prepend(nature.toggle);host.append(nature.panel);
  const selectedRoad=()=>state.entities.find(o=>state.selected.includes(o.id)&&o.roadSpline);
 
  const roadOverlay=el('svg',{class:'warlike-gaia-road-overlay','aria-label':'Tracé Road Editor sur Gaia'});
@@ -307,17 +312,38 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
  };
  canvas.addEventListener('pointerup',finishRoadDrag,true);
  canvas.addEventListener('pointercancel',finishRoadDrag,true);
+ // The brush lands where the pointer ray meets the sculpted surface, not the flat
+ // base plane: on mountains the stroke stays under the cursor.
+ const terrainRayHit=(ray,o)=>{
+  const t=o.terrainHeightfield,base=Number(o.elevation3d)||0;
+  const plane=()=>{const k=(base-ray.origin[1])/ray.direction[1];return k>0&&k<=1000?{x:ray.origin[0]+ray.direction[0]*k,z:ray.origin[2]+ray.direction[2]*k}:null};
+  if(!validTerrainHeightfield(t)||!t.heights.some(h=>h>0))return Math.abs(ray.direction[1])<1e-6?null:plane();
+  const above=k=>{const x=ray.origin[0]+ray.direction[0]*k,z=ray.origin[2]+ray.direction[2]*k,h=heightfieldAt3d(t,x,z);return h===null?null:ray.origin[1]+ray.direction[1]*k-(h+base)};
+  const step=Math.max(.1,t.size/(t.resolution-1)*.5),limit=Math.min(3000,t.size*4+2000);let previous=0;
+  for(let k=step;k<=limit;k+=step){
+   const d=above(k);
+   if(d!==null&&d<=0){let a=previous,b=k;for(let i=0;i<20;i++){const m=(a+b)/2,dm=above(m);if(dm!==null&&dm<=0)b=m;else a=m}return {x:ray.origin[0]+ray.direction[0]*b,z:ray.origin[2]+ray.direction[2]*b}}
+   previous=k;
+  }
+  return null;
+ };
  let painting=false,painted=false;
  const terrainStroke=event=>{
   if(state.playing||roadMode||terrainMode.value==='off'||event.button!==0&&!painting)return;
   const o=selectedTerrain();if(!o)return;
   const rect=canvas.getBoundingClientRect(),ray=gizmoPointerRay(event.clientX,event.clientY,rect,getCamera());
-  if(!ray||Math.abs(ray.direction[1])<1e-6)return;
-  const y=Number(o.elevation3d)||0,t=(y-ray.origin[1])/ray.direction[1];
-  if(t<=0||t>1000)return;
-  const x=ray.origin[0]+ray.direction[0]*t,z=ray.origin[2]+ray.direction[2]*t;
-  const terrain=initializeEditableTerrain(o);
+  if(!ray)return;
+  const terrain=initializeEditableTerrain(o),hit=terrainRayHit(ray,o);
+  if(!hit)return;
+  const {x,z}=hit;
   if(Math.abs(x-terrain.offsetX)>terrain.size/2||Math.abs(z-terrain.offsetZ)>terrain.size/2)return;
+  if(terrainMode.value==='scatter'||terrainMode.value==='scatter-erase'){
+   let changed=0;
+   try{changed=paintTerrainScatter(o,{kind:nature.scatterKind(),x,z,radius:Number(radiusControl.value)||2,density:nature.scatterDensity(),erase:terrainMode.value==='scatter-erase'})}
+   catch(error){console.warn('Gaia végétation :',error.message)}
+   if(changed){painted=true;notify()}
+   event.preventDefault();event.stopImmediatePropagation();return;
+  }
   const changed=applyTerrainBrush(o,{mode:terrainMode.value,x,z,
    radius:Number(radiusControl.value)||2,strength:Number(strengthControl.value)||.8,
    targetHeight:terrain.height/2,layer:layerControl.value});
@@ -326,7 +352,7 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
  };
  canvas.addEventListener('pointerdown',event=>{if(roadMode||!selectedTerrain()||terrainMode.value==='off'||event.button!==0)return;painting=true;painted=false;terrainStroke(event)},true);
  canvas.addEventListener('pointermove',event=>{if(painting&&(event.buttons&1))terrainStroke(event)},true);
- const endTerrainStroke=()=>{if(painting&&painted)record('Gaia Terrain · '+terrainMode.value);painting=false;painted=false};
+ const endTerrainStroke=()=>{if(painting&&painted)record((terrainMode.value.startsWith('scatter')?'Gaia Végétation · ':'Gaia Terrain · ')+terrainMode.value);painting=false;painted=false};
  canvas.addEventListener('pointerup',endTerrainStroke,true);
  canvas.addEventListener('pointercancel',endTerrainStroke,true);
  window.addEventListener('pointerup',endTerrainStroke);
@@ -352,6 +378,7 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
   placement.hidden=!view3d.enabled||state.playing;if(placement.hidden)placement.open=false;
   const selected=center(),selectedObject=state.entities.find(o=>state.selected.includes(o.id)&&o.sceneCamera3d);
   terrainTools.hidden=!view3d.enabled||state.playing||(!selectedTerrain()&&!selectedRoad());
+  if(terrainTools.hidden||!selectedTerrain())nature.close();
   syncRoadControls();redrawRoad();
   terrainTools.style.display=terrainTools.hidden?'none':'flex';
   const showingCamera=!!selectedObject&&selectedObject.sceneCamera3d.showFrustum!==false;
@@ -475,7 +502,8 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
     return ray?axisRayParameter(ray.origin,ray.direction,pivot,direction):null;
    })(),
    rustPivot:pivot,rustAxis:direction,handlePosition:toolsState.handlePosition,
-   objects:selected.map(o=>({original:Object.fromEntries(['x','y','elevation3d','w','h','depth3d','rotation','rotationX3d','rotationZ3d','worldMatrix3d','matrixReference3d'].filter(k=>Object.hasOwn(o,k)).map(k=>[k,structuredClone(o[k])])),id:o.id,centre:(b=>b&&[b.x,b.y,b.z])(objectBounds3d(o)),x:o.x,y:o.y,elevation3d:o.elevation3d||0,w:o.w,h:o.h,depth3d:o.depth3d??o.h,rotation:o.rotation||0,rotationX3d:o.rotationX3d||0,rotationZ3d:o.rotationZ3d||0,worldMatrix3d:Array.isArray(o.worldMatrix3d)?[...o.worldMatrix3d]:null,matrixReference3d:Array.isArray(o.matrixReference3d)?[...o.matrixReference3d]:null}))};
+   scaleSnapshot:dragMode==='scale'||dragMode==='rect'?state.entities.map(o=>({id:o.id,original:Object.fromEntries(['x','y','elevation3d','w','h','depth3d','rotation','rotationX3d','rotationZ3d','localMatrix3d','worldMatrix3d','matrixReference3d'].filter(k=>Object.hasOwn(o,k)).map(k=>[k,structuredClone(o[k])]))})):null,
+   objects:selected.map(o=>({original:Object.fromEntries(['x','y','elevation3d','w','h','depth3d','rotation','rotationX3d','rotationZ3d','localMatrix3d','worldMatrix3d','matrixReference3d'].filter(k=>Object.hasOwn(o,k)).map(k=>[k,structuredClone(o[k])])),id:o.id,centre:(b=>b&&[b.x,b.y,b.z])(objectBounds3d(o)),x:o.x,y:o.y,elevation3d:o.elevation3d||0,w:o.w,h:o.h,depth3d:o.depth3d??o.h,rotation:o.rotation||0,rotationX3d:o.rotationX3d||0,rotationZ3d:o.rotationZ3d||0,worldMatrix3d:Array.isArray(o.worldMatrix3d)?[...o.worldMatrix3d]:null,matrixReference3d:Array.isArray(o.matrixReference3d)?[...o.matrixReference3d]:null}))};
   event.target.setPointerCapture(event.pointerId);
  });
  layer.addEventListener('pointermove',event=>{
@@ -488,6 +516,7 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
   const surfaceHit=snap.checked&&drag.mode==='move'&&snapMode.value!=='grid'?
    view3d.surfaceAt?.(event.clientX,event.clientY,{excludeIds:drag.objects.map(o=>o.id),groundFallback:snapMode.value==='surface'}):null;
   const quant=(value,increment)=>snapStep?snap3d(value,increment??snapStep):value;
+  if(drag.scaleSnapshot){for(const start of drag.scaleSnapshot){const o=state.entities.find(e=>e.id===start.id);if(!o)continue;for(const key of ['x','y','elevation3d','w','h','depth3d','rotation','rotationX3d','rotationZ3d','localMatrix3d','worldMatrix3d','matrixReference3d']){if(Object.hasOwn(start.original,key))o[key]=structuredClone(start.original[key]);else delete o[key]}}}
   for(const start of drag.objects){
    const o=state.entities.find(o=>o.id===start.id);if(!o)continue;
    if(drag.mode==='rotate'){
@@ -509,9 +538,9 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
     const scaled=value=>gizmoScaledDimension3d(value,factor,snapStep);
     // Horizontal dimensions are stored from a corner; keep the visual centre fixed.
     // Vertical scaling preserves the base (ground contact) rather than sinking it.
-    if(drag.axis==='x'){o.w=scaled(start.w);o.x=start.x+(start.w-o.w)/2}
-    else if(drag.axis==='y'){o.h=scaled(start.h);o.elevation3d=start.elevation3d}
-    else{o.depth3d=scaled(start.depth3d);o.y=start.y+(start.depth3d-o.depth3d)/2}
+    if(drag.axis==='x'){setHierarchySize3d(state.entities,o,{w:scaled(start.w)});o.x=start.x+(start.w-o.w)/2}
+    else if(drag.axis==='y'){setHierarchySize3d(state.entities,o,{h:scaled(start.h)});o.elevation3d=start.elevation3d}
+    else{setHierarchySize3d(state.entities,o,{depth3d:scaled(start.depth3d)});o.y=start.y+(start.depth3d-o.depth3d)/2}
    }else{
     const direction=drag.rustAxis;
     if(surfaceHit){
@@ -545,9 +574,9 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
  const cancel=event=>{
   if(!drag||event.pointerId!==drag.pointer)return;
   const transaction=drag;drag=null;
-  for(const start of transaction.objects){
+  for(const start of transaction.scaleSnapshot||transaction.objects){
    const o=state.entities.find(o=>o.id===start.id);if(!o)continue;
-   for(const key of ['x','y','elevation3d','w','h','depth3d','rotation','rotationX3d','rotationZ3d','worldMatrix3d','matrixReference3d']){
+   for(const key of ['x','y','elevation3d','w','h','depth3d','rotation','rotationX3d','rotationZ3d','localMatrix3d','worldMatrix3d','matrixReference3d']){
     if(Object.hasOwn(start.original,key))o[key]=structuredClone(start.original[key]);else delete o[key];
    }
   }

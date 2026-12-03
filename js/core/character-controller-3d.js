@@ -62,7 +62,7 @@ export function moveCharacter(object,x,y,z,entities,dt=1/60){
  if(!settings.detectCollisions){object.x=before.x+motion.x*64;object.y=before.y+motion.z*64;object.elevation3d=before.z+motion.y;result={grounded:false,ceiling:false,blockedX:false,blockedY:false}}
  else{
   let side=motion.x||motion.z?moveBody3d(object,motion.x*64,motion.z*64,0,entities):null;
-  if(side&&(side.blockedX||side.blockedY)&&settings.stepOffset>0&&state.isGrounded&&motion.y<=0)side=stepUp(object,motion,settings,entities,side);
+  if(side&&(side.blockedX||side.blockedY)&&settings.stepOffset>0&&state.isGrounded&&motion.y<=0)side=stepUp(object,{...motion,x:motion.x-(n(object.x)-before.x)/64,z:motion.z-(n(object.y)-before.y)/64},settings,entities,side);
   let vertical=motion.y?moveBody3d(object,0,0,motion.y*64,entities,{slide:false}):null;
   // Steeper than Slope Limit: the character is not standing; it slides down the slope (Unity behaviour).
   const normal=vertical?.groundNormal;
@@ -108,7 +108,7 @@ function stepUp(object,motion,settings,entities,plain){
  const gained=Math.hypot(n(object.x)-before.x,n(object.y)-before.y);
  const down=moveBody3d(object,0,0,-(lifted+settings.skinWidth+.02)*64,entities,{slide:false});
  const climbed=n(object.elevation3d)-start;
- if(!down?.grounded||climbed>settings.stepOffset+.01||climbed<-.01||gained<Math.hypot(motion.x,motion.z)*64*.5)return restore();
+ if(!down?.grounded||(down.groundNormal&&Math.acos(Math.max(-1,Math.min(1,down.groundNormal.y)))*180/Math.PI>settings.slopeLimit+.5)||climbed>settings.stepOffset+.01||climbed<-.01||gained<Math.hypot(motion.x,motion.z)*64*.5)return restore();
  return {...side,grounded:true};
 }
 

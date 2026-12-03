@@ -114,3 +114,21 @@ test('sun shafts follow the sun on screen; shaders carry the new inputs', () => 
  const post=readFileSync(new URL('../js/core/post-process-3d.js',import.meta.url),'utf8');
  for(const name of ['SHAFT_MASK','SHAFT_BLUR','uShafts'])assert.ok(post.includes(name),name);
 });
+
+test('review #484 — the water tools keep the authored °C; shafts follow the sky sun (none at night)', async () => {
+ const {authoredWaterTemperature}=await import('../js/core/gaia-water.js');
+ const river={temperature:25};setGlobalWaterTemperature(-5);
+ assert.equal(waterTemperature(river),-5);assert.equal(authoredWaterTemperature(river),25,'what the tools show and write back');
+ setGlobalWaterTemperature(null);
+ const tools=readFileSync(new URL('../js/core/gaia-water-tools.js',import.meta.url),'utf8');
+ assert.ok(!/temperature\.value=String\(waterTemperature\(/.test(tools),'the °C field shows the authored value');
+ // At midnight the sky's sun is below the horizon: no shafts even facing its direction.
+ const {atmosphereFrame}=await import('../js/core/atmosphere.js');
+ const solar={direction:[0,.08,1],color:[1,1,1],intensity:1,ambient:.3,sky:[.2,.3,.5]};
+ const night=atmosphereFrame([skyObj({rays:true,rayIntensity:1})],solar,0,{playing:false});
+ assert.ok(night.sky.sunDirection[1]<0);
+ const cam={forward:night.sky.sunDirection.map((v,i)=>i===1?0:v),right:[1,0,0],up:[0,1,0],fieldOfView:60,projection:'perspective'};
+ assert.equal(sunShafts3d(night.effects.rays,night.sky.sunDirection,cam,1),null);
+ const renderer=readFileSync(new URL('../js/core/viewport-3d-renderer.js',import.meta.url),'utf8');
+ assert.ok(renderer.includes('sunShafts3d(atmosphere.effects?.rays,atmosphere.sky?.sunDirection||atmosphere.solar.direction,'));
+});

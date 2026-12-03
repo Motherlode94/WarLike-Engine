@@ -67,7 +67,7 @@ try{
   createProject('Ciel et météo','3d');state.entities=createCleanStarterScene3d();state.nextId=20;notify();
   for(let i=0;i<10;i++){createSceneItem('cube');const c=state.entities.at(-1);Object.assign(c,{name:'Tronc '+i,x:-300+i*64,y:-200,w:18,h:520,depth3d:18,elevation3d:0,color:'#3a2a20',colorCustomized:true})}
   createSceneItem('weather');const w=state.entities.at(-1);Object.assign(w.weather,{type:'cloudy',intensity:.1});
-  createSceneItem('sky');const s=state.entities.at(-1);s.sky.hour=16.8;
+  createSceneItem('sky');const s=state.entities.at(-1);s.sky.hour=16.8;s.sky.cloudSpeed=0;
   const cam=state.entities.find(o=>o.sceneCamera3d);Object.assign(cam,{x:0,y:600,elevation3d:2.5});cam.sceneCamera3d.mode='fixed';
   state.selected=[s.id];notify()})()`));
  await page.locator('#hubClose').click().catch(()=>{});
@@ -95,7 +95,7 @@ try{
  const stopPlay=async()=>{await page.locator('#play').click();await until(page,new Function(`return (async()=>{const {state}=await ${load('core/state.js')};return !state.playing})()`))};
  const frame=new Function(`return (async()=>{const {view3d}=await ${load('core/viewport-3d-shared.js')};return {shafts:view3d.lastShafts,clouds:view3d.lastSkyEffects?.clouds,haze:view3d.lastSkyEffects?.haze,temperature:view3d.globalTemperature}})()`);
  await startPlay();
- const off=await page.evaluate(frame),offLight=await topBrightness(page);
+ const off=await page.evaluate(frame);
  await page.screenshot({path:path.join(output,'rays-off.png'),timeout:180000});
  assert.equal(off.shafts,null,'rays at 0: no shafts');assert.ok(off.clouds&&off.clouds.cover>0,'clouds in the sky');
  assert.deepEqual(off.haze.color.map(v=>Math.round(v*255)),[208,160,112],'custom haze colour used');
@@ -104,10 +104,13 @@ try{
  await page.evaluate(new Function('args',`return (async()=>{const [{state,notify},{applyGraph},{gameProject}]=await Promise.all([${load('core/state.js')},${load('core/blueprint-graph.js')},${load('core/game-project.js')}]);
   const s=state.entities.find(o=>o.sky);const seq={enabled:true,event:'start',graph:args.graph};applyGraph(seq);s.sequence=seq;
   gameProject.scripts=[...(gameProject.scripts||[]).filter(x=>x.id!=='climate'),{id:'climate',name:'Climate.wls',language:'warscript',source:args.source}];
-  const w=state.entities.find(o=>o.weather);w.warScripts=[{scriptId:'climate',name:'Climate.wls',enabled:true,values:{startAfter:20},unityAxes:true}];notify()})()`),{graph:raysGraph,source:envScript});
+  const w=state.entities.find(o=>o.weather);w.warScripts=[{scriptId:'climate',name:'Climate.wls',enabled:true,values:{startAfter:40},unityAxes:true}];notify()})()`),{graph:raysGraph,source:envScript});
  const authored=JSON.stringify(await page.evaluate(sky));
  await startPlay();
- const on=await until(page,new Function(`return (${frame.toString()})().then(f=>f.shafts?f:null)`),null,{timeout:60000}),onLight=await topBrightness(page);
+ const on=await until(page,new Function(`return (${frame.toString()})().then(f=>f.shafts?f:null)`),null,{timeout:60000});
+ // Same session, same moment (the clouds do not drift: speed 0): with the rays, then without, then back.
+ const setRays=new Function('v',`return (async()=>{const [{state},{setEnvironment}]=await Promise.all([${load('core/state.js')},${load('core/environment-controls.js')}]);setEnvironment(state.entities,'rayIntensity',v)})()`);
+ const onLight=await topBrightness(page);await page.evaluate(setRays,0);await page.waitForTimeout(700);const offLight=await topBrightness(page);await page.evaluate(setRays,1.6);await page.waitForTimeout(700);
 assert.equal((await page.evaluate(new Function(`return (async()=>(await ${load('core/state.js')}).state.entities.find(o=>o.weather).weather.type)()`))),'cloudy','measured before the snow');
 
  await page.screenshot({path:path.join(output,'rays-on.png'),timeout:180000});

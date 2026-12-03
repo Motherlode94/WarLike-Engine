@@ -1344,7 +1344,8 @@ export function createRenderer3d(vp){
    gl.uniform1f(u.aspect,w/h);setProjectionUniforms(gl,u,cam);gl.uniform3fv(u.flashPos,cam.eye);gl.uniform3fv(u.flashDir,cam.forward);
   }else if(liveOutput&&!isFullViewport3d(liveOutput.rect)){gl.disable(gl.SCISSOR_TEST);gl.viewport(0,0,canvas.width,canvas.height)}
   // Post-processing (Unity URP-style Volume stack) on the finished frame of every camera.
-  {const shafts=sunShafts3d(atmosphere.effects?.rays,atmosphere.solar.direction,view3d.lastCamera,canvas.width/Math.max(1,canvas.height),atmosphere.solar.color);view3d.lastShafts=shafts;view3d.lastSunDirection=atmosphere.solar.direction;view3d.lastPostApplied=postStack?.apply(volumeFrame.post,canvas.width,canvas.height,shafts)??false}
+  {// The sun of the sky (below the horizon at night), not the lighting's direction, which never goes under it.
+  const shafts=sunShafts3d(atmosphere.effects?.rays,atmosphere.sky?.sunDirection||atmosphere.solar.direction,view3d.lastCamera,canvas.width/Math.max(1,canvas.height),atmosphere.solar.color);view3d.lastShafts=shafts;view3d.lastSunDirection=atmosphere.sky?.sunDirection||atmosphere.solar.direction;view3d.lastPostApplied=postStack?.apply(volumeFrame.post,canvas.width,canvas.height,shafts)??false}
   // Render the selected Main Camera through the SAME WebGL material pipeline.
   // This is a 320x180 offscreen pass: no duplicate renderer, no editor layout change.
   // Throttled so large authored scenes remain responsive.

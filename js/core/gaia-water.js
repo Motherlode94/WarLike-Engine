@@ -26,7 +26,9 @@ const validTemperature=t=>t===undefined||finite(t)&&t>=-60&&t<=100;
 let globalWaterTemperature=null;
 export function setGlobalWaterTemperature(t){globalWaterTemperature=finite(t)?t:null;return globalWaterTemperature}
 export const globalTemperatureOfWater=()=>globalWaterTemperature;
-export const waterTemperature=w=>globalWaterTemperature!==null?globalWaterTemperature:finite(w?.temperature)?w.temperature:DEFAULT_WATER_TEMPERATURE;
+// The water's own °C (what the tools edit and save), whatever the global temperature says.
+export const authoredWaterTemperature=w=>finite(w?.temperature)?w.temperature:DEFAULT_WATER_TEMPERATURE;
+export const waterTemperature=w=>globalWaterTemperature!==null?globalWaterTemperature:authoredWaterTemperature(w);
 export function waterPhase(temperature){
  const t=finite(temperature)?temperature:DEFAULT_WATER_TEMPERATURE;
  return {frozen:t<=0,ice:t<=0?1:clamp((4-t)/4,0,1)*.55,steam:clamp((t-60)/40,0,1)};

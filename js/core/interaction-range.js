@@ -11,3 +11,16 @@ export function interactionBlocked(actor,node,entities,mode='2d'){
   return segmentBox3d(from,to,{x:r.x,y:r.y,z:0,w:r.w,d:r.h,h:1})!==null;
  });
 }
+
+/** Pure geometry query between explicit entities. No input, events or rules executed.
+ * @param {any} actor @param {any} target @param {any[]} entities
+ * @param {{mode?:string,maxDistance?:number,checkObstruction?:boolean}} options
+ */
+export function queryEntityInteraction(actor,target,entities,options={}){
+ const mode=options.mode??'3d',maxDistance=options.maxDistance??Infinity;
+ if(!actor||!target||actor===target||!Array.isArray(entities)||!['2d','3d'].includes(mode)||!(maxDistance>=0))return null;
+ const a=interactionCenter(actor,mode),b=interactionCenter(target,mode);
+ const distance=Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z)/64;
+ const blocked=options.checkObstruction!==false&&interactionBlocked(actor,target,entities,mode);
+ return {distance,blocked,inRange:distance<=maxDistance,accessible:distance<=maxDistance&&!blocked};
+}

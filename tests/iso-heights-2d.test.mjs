@@ -132,3 +132,24 @@ public class W : MonoBehaviour {
  const f=o.warScripts[0].runtime?.fields||{};
  assert.equal(f.top,1);assert.equal(f.mid,.5);assert.equal(f.cliff,false);assert.equal(f.foot,true);
 });
+
+test('review #475 — picking follows the drawn ramp of NE / NW stairs', () => {
+ const t=map({heights:false});t.tilemap2d.stairs={'3,3':'NE'};
+ const top=isoPickTop2d(t,248,100);assert.deepEqual(top&&[top.col,top.row],[3,3]);
+ // Every point of each drawn stair top picks its stair (sampled inside the parallelogram).
+ for(const dir of ['NE','SE','SW','NW']){
+  const m=map({heights:false});m.tilemap2d.stairs={'3,3':dir};const k=isoTopCorners2d(m.tilemap2d,0,0,3,3);
+  for(let i=1;i<10;i++)for(let j=1;j<10;j++){const a=i/10,b=j/10;// W + a(N−W) + b(S−W)
+   const x=k.W[0]+a*(k.N[0]-k.W[0])+b*(k.S[0]-k.W[0]),y=k.W[1]+a*(k.N[1]-k.W[1])+b*(k.S[1]-k.W[1]);
+   const p=isoPickTop2d(m,x,y);assert.deepEqual(p&&[p.col,p.row],[3,3],dir+' at '+a+','+b)}
+ }
+});
+
+test('review #475 — edge walls stay fast on large raised maps and are cached', () => {
+ const t={id:1,type:'tilemap',x:0,y:0,tilemap2d:{...defaultTilemap2d(),columns:64,rows:64,layout:'isometric',cells:{},heights:{}}};
+ for(let c=0;c<64;c++)for(let r=0;r<64;r++){t.tilemap2d.cells[c+','+r]='grass';t.tilemap2d.heights[c+','+r]=1}
+ let start=performance.now();const boxes=isoHeightEdgeBoxes2d(t.tilemap2d,0,0);const first=performance.now()-start;
+ assert.equal(boxes.length,0,'one level everywhere: no wall');assert.ok(first<300,'first build '+first.toFixed(0)+' ms');
+ start=performance.now();for(let i=0;i<100;i++)isoHeightEdgeBoxes2d(t.tilemap2d,0,0);assert.ok(performance.now()-start<20,'cached');
+ editIsoHeight2d(t,5,5,'raise');assert.ok(isoHeightEdgeBoxes2d(t.tilemap2d,0,0).length>0,'rebuilt after an edit');
+});

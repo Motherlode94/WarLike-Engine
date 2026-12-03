@@ -17,7 +17,16 @@ export const ISO_GRID_STEP=Object.freeze({NE:[0,-1],SE:[1,0],SW:[0,1],NW:[-1,0]}
 const OPPOSITE=Object.freeze({NE:'SW',SW:'NE',SE:'NW',NW:'SE'});
 const sizeOf=map=>Math.max(8,Math.min(128,Math.round(n(map?.tileSize,32))));
 const isIso=map=>map?.layout==='isometric';
-export const isoHasHeights2d=map=>isIso(map)&&(Object.keys(map.heights||{}).length>0||Object.keys(map.stairs||{}).length>0);
+// Cached per map (revision and data objects): asked for every cell step and every edge, and listing the
+// keys of a large heights object each time would make those loops quadratic.
+const presence=new WeakMap();
+const hasKey=o=>{if(!o||typeof o!=='object')return false;for(const _ in o)return true;return false};
+export function isoHasHeights2d(map){
+ if(!isIso(map))return false;
+ const p=presence.get(map),rev=n(map.revision);
+ if(p&&p.rev===rev&&p.h===map.heights&&p.s===map.stairs)return p.value;
+ const value=hasKey(map.heights)||hasKey(map.stairs);presence.set(map,{rev,h:map.heights,s:map.stairs,value});return value;
+}
 export const isoLevelHeight2d=map=>clamp(n(map?.levelHeight,sizeOf(map)/2),1,sizeOf(map)*4);
 const dirOf=(dc,dr)=>dc===1&&!dr?'SE':dc===-1&&!dr?'NW':!dc&&dr===1?'SW':!dc&&dr===-1?'NE':null;
 
@@ -68,15 +77,29 @@ export function isoTopCorners2d(map,ox,oy,col,row){
 // Surface picking for the editor: the cell whose drawn top is under a screen point, the highest first
 // (what the user sees). Returns {col,row,height} or null.
 export function isoPickTop2d(tilemap,x,y){
- const map=tilemap?.tilemap2d;if(!isIso(map))return null;const lh=isoLevelHeight2d(map),ox=n(tilemap.x),oy=n(tilemap.y);
- for(let level=MAX_ISO_LEVEL+1;level>=0;level--){
-  const gy=y+level*lh,{u,v}=gridCoords(map,ox,oy,x,gy),col=Math.floor(u),row=Math.floor(v);
-  if(col<0||row<0||col>=n(map.columns)||row>=n(map.rows))continue;
-  const c=isoCell2d(map,col,row);
-  if(!c.stair){if(c.height===level)return {col,row,height:c.height};continue}
-  if(level===c.height||level===c.height+1){const h=isoSurfaceHeight2d(tilemap,x,gy);if(h!==null&&Math.abs(h-level)<=.5)return {col,row,height:c.height}}
+ const map=tilemap?.tilemap2d;if(!isIso(map))return null;const lh=isoLevelHeight2d(map),ox=n(tilemap.x),oy=n(tilemap.y),s=sizeOf(map);
+ const C=n(map.columns),R=n(map.rows),inside=(c,r)=>c>=0&&r>=0&&c<C&&r<R;
+ // Raised tops (columns, stairs) are drawn after the flat ground, in depth order (column + row): the
+ // visible one is the deepest raised hit; the ground cell only when no raised top covers the point.
+ let best=null,ground=null;const stairs=new Set();
+ const take=(col,row,height,raised)=>{const found={col,row,height};if(!raised){ground??=found;return}
+  if(!best||col+row>best.col+best.row||col+row===best.col+best.row&&height>best.height)best=found};
+ for(let level=0;level<=MAX_ISO_LEVEL+1;level++){
+  const {u,v}=gridCoords(map,ox,oy,x,y+level*lh),col=Math.floor(u),row=Math.floor(v);
+  if(inside(col,row)){const c=isoCell2d(map,col,row);if(!c.stair&&c.height===level)take(col,row,level,level>0)}
+  // A ramp's top is between two levels: its cell may not be under any whole level, look around.
+  for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){const cc=col+dc,rr=row+dr;if(inside(cc,rr)&&map.stairs?.[cc+','+rr])stairs.add(cc+','+rr)}
  }
- return null;
+ for(const key of stairs){
+  const [col,row]=key.split(',').map(Number),c=isoCell2d(map,col,row);if(!c.stair)continue;
+  // Exact: the rise t is linear in the ground point, whose y is the screen y + (H + t) · lh.
+  const k={SE:1,SW:1,NW:-1,NE:-1}[c.stair]/s,g0=gridCoords(map,ox,oy,x,y+c.height*lh);
+  const t0={SE:g0.u-col,NW:1-(g0.u-col),SW:g0.v-row,NE:1-(g0.v-row)}[c.stair],t=t0/(1-k*lh);
+  if(t<0||t>1)continue;
+  const g=gridCoords(map,ox,oy,x,y+(c.height+t)*lh);
+  if(Math.floor(g.u)===col&&Math.floor(g.v)===row)take(col,row,c.height,true);
+ }
+ return best||ground;
 }
 
 // Height editing (tile editor brushes). tool: 'raise' | 'lower' | 'stairs'. Returns true when it changed.
@@ -122,8 +145,15 @@ export function prepareIsoHeights2d(entities){
 // Physics: walls along the edges a walker cannot cross (a cliff between two levels, the sides of a stair),
 // on the ground plane, as small boxes in steps along the slanted edge (the same rule as the paths, so the
 // built-in collisions and Rapier 2D both use them, whatever the body).
+const edgeCache=new WeakMap();
 export function isoHeightEdgeBoxes2d(map,ox,oy){
  if(!isoHasHeights2d(map))return [];
+ // Rebuilt only when the map changes (revision, data objects, place): moveBody2d asks on every move.
+ const key=[n(map.revision),ox,oy,n(map.columns),n(map.rows),sizeOf(map)].join('|'),hit=edgeCache.get(map);
+ if(hit&&hit.key===key&&hit.heights===map.heights&&hit.stairs===map.stairs)return hit.boxes;
+ const boxes=buildEdgeBoxes(map,ox,oy);edgeCache.set(map,{key,heights:map.heights,stairs:map.stairs,boxes});return boxes;
+}
+function buildEdgeBoxes(map,ox,oy){
  const s=sizeOf(map),C=n(map.columns),R=n(map.rows),pieces=8,out=[];
  const wall=(a,b)=>{for(let i=0;i<pieces;i++){const x0=a[0]+(b[0]-a[0])*i/pieces,y0=a[1]+(b[1]-a[1])*i/pieces,x1=a[0]+(b[0]-a[0])*(i+1)/pieces,y1=a[1]+(b[1]-a[1])*(i+1)/pieces;
   out.push({x:Math.min(x0,x1)-1,y:Math.min(y0,y1)-1,w:Math.abs(x1-x0)+2,h:Math.abs(y1-y0)+2})}};

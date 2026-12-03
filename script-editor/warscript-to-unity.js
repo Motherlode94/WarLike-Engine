@@ -37,7 +37,7 @@ export function convertWarScriptToUnity(source,{className='ConvertedWarScript',m
  if(!/^[A-Za-z_][A-Za-z0-9_]*$/.test(name)||KEYWORDS.has(name))return {ok:false,source:'',className:null,diagnostics:[{severity:'error',line:1,column:1,message:'Nom de classe C# invalide : '+name}],warnings:[]};
  const fieldNames=new Set(ast.fields.map(f=>f.name)),methods=new Set(Object.keys(ast.methods));
  // ---- types ----------------------------------------------------------------------------------------------
- const type=(t,rawType)=>{const v=rawType||t;if(/\b(List|Dictionary)</.test(v))usings.add('System.Collections.Generic');if(v==='IEnumerator')usings.add('System.Collections');return v};
+ const type=(t,rawType)=>{const v=rawType||t;if(/\b(List|Dictionary)</.test(v))usings.add('System.Collections.Generic');if(/^(Action|Func)\b/.test(v))usings.add('System');if(v==='IEnumerator')usings.add('System.Collections');return v};
  const typeOf=(n)=>type(n.type,n.rawType);
  // ---- expressions ------------------------------------------------------------------------------------------
  const P={'??':1,'||':2,'&&':3,'|':4,'^':5,'&':6,'==':7,'!=':7,'<':8,'>':8,'<=':8,'>=':8,is:8,as:8,'<<':9,'>>':9,'+':10,'-':10,'*':11,'/':11,'%':11};
@@ -89,13 +89,24 @@ export function convertWarScriptToUnity(source,{className='ConvertedWarScript',m
    case 'literal':return literal(n);
    case 'read':{if(n.name.includes('.')&&!fieldNames.has(n.name.split('.')[0])&&!scope?.has?.(n.name.split('.')[0]))return legacyRead(n);return n.name}
    case 'this':return 'this';
-   case 'member':case 'unityMember':return wrapPrimary(n.object)+'.'+n.name;
-   case 'invoke':case 'unityInvoke':return wrapPrimary(n.object)+'.'+n.name+gen(n)+args(n.args,scope);
+   case 'member':case 'unityMember':return wrapPrimary(n.object)+dot(n)+n.name;
+   case 'invoke':case 'unityInvoke':case 'textInvoke':return wrapPrimary(n.object)+dot(n)+n.name+gen(n)+args(n.args,scope);
+   case 'linqInvoke':usings.add('System.Linq');return wrapPrimary(n.object)+dot(n)+n.name+args(n.args,scope);
+   case 'tryGetValue':return wrapPrimary(n.object)+'.TryGetValue'+args(n.args,scope);
+   case 'sysCall':if(n.cls==='Math')usings.add('System');return n.cls+'.'+n.method+args(n.args,scope);
+   case 'sysStatic':if(n.cls==='Math')usings.add('System');return n.cls+'.'+n.name;
+   case 'enumValue':return n.type+'.'+n.value.value;
+   case 'exceptionMember':return wrapPrimary(n.object)+'.'+(n.name==='ToString'?'ToString()':n.name);
+   case 'localCall':return n.name+args(n.args,scope);
+   case 'delegateInvoke':return wrapPrimary(n.object)+dot(n)+'Invoke'+args(n.args,scope);
+   case 'classStatic':return n.cls+'.'+n.name;
+   case 'staticInvoke':return n.cls+'.'+n.method+args(n.args,scope);
+   case 'switchExpr':return wrapPrimary(n.value)+' switch { '+n.arms.map(a=>(a.pattern?(a.pattern.op==='=='?'':a.pattern.op+' ')+expr(a.pattern.value):'_')+(a.guard?' when '+expr(a.guard):'')+' => '+expr(a.result)).join(', ')+' }';
    case 'baseInvoke':return 'base.'+n.name+args(n.args,scope);
    case 'unitySelf':case 'unityStatic':return n.name;
    case 'scriptStatic':return n.script+'.'+n.name;
    case 'unityCall':case 'vmCall':return n.name+gen(n)+args(n.args,scope);
-   case 'call':{if(methods.has(n.name))return n.name+gen(n)+args(n.args,scope);return legacyCall(n,scope)}
+   case 'call':{const acc=ast.methodSignatures[n.name]?.accessor;if(acc)return n.name.startsWith('get_')?acc:acc+' = '+expr(n.args[0],scope);if(methods.has(n.name))return n.name+gen(n)+args(n.args,scope);return legacyCall(n,scope)}
    case 'newNative':return 'new '+n.type+args(n.args,scope);
    case 'new':{
     if(n.collection){const t=type(n.collection,n.rawType);if(n.size)return 'new '+t.replace(/\[\]$/,'')+'['+expr(n.size)+']';return 'new '+t+(t.endsWith('[]')?'':'()')+(n.items?.length||t.endsWith('[]')?' { '+items(n.collection,n.items)+' }':'')}
@@ -106,12 +117,13 @@ export function convertWarScriptToUnity(source,{className='ConvertedWarScript',m
    case 'binary':{if(n.op==='is'||n.op==='as')return wrap(n.left,8)+' '+n.op+' '+n.type;return wrap(n.left,P[n.op])+' '+n.op+' '+wrap(n.right,P[n.op],true)}
    case 'ternary':return wrap(n.condition,1)+' ? '+expr(n.yes)+' : '+expr(n.no);
    case 'cast':return '('+n.type+')'+wrapUnary(n.value);
-   case 'interp':return '$"'+n.parts.map(p=>typeof p==='string'?p.replace(/\\/g,'\\\\').replace(/"/g,'\\"').replace(/\{/g,'{{').replace(/\}/g,'}}').replace(/\n/g,'\\n'):'{'+(p.kind==='ternary'?'('+expr(p)+')':expr(p))+'}').join('')+'"';
-   case 'lambda':return '() => '+expr(n.body);
-   case 'out':return 'out '+(n.declare?(n.type==='var'?'var':typeOf(n))+' ':'')+n.name;
+   case 'interp':return '$"'+n.parts.map(p=>typeof p==='string'?p.replace(/\\/g,'\\\\').replace(/"/g,'\\"').replace(/\{/g,'{{').replace(/\}/g,'}}').replace(/\n/g,'\\n'):(p.kind==='formatted'?'{'+(p.value.kind==='ternary'?'('+expr(p.value)+')':expr(p.value))+':'+p.format+'}':'{'+(p.kind==='ternary'?'('+expr(p)+')':expr(p))+'}')).join('')+'"';
+   case 'lambda':{const ps=(n.params||[]).map(p=>p.type==='var'?p.name:type(p.type,p.rawType)+' '+p.name),head=ps.length===1&&!ps[0].includes(' ')?ps[0]:'('+ps.join(', ')+')';return head+' => '+(n.block?'{ '+n.block.map(x=>statement(x,0)).join(' ')+' }':expr(n.body))}
+   case 'out':return 'out '+(n.declare?(n.type==='var'&&!n.rawType?'var':typeOf(n))+' ':'')+n.name;
    default:return fail(n,'Expression non convertible : '+n.kind);
   }
  }
+ const dot=n=>n.nullSafe?'?.':'.';
  const wrapPrimary=n=>['binary','ternary','unary','cast','lambda'].includes(n.kind)?'('+expr(n)+')':n.kind==='literal'&&typeof n.value==='number'&&n.value<0?'('+expr(n)+')':expr(n);
  const wrapUnary=n=>['binary','ternary','lambda'].includes(n.kind)?'('+expr(n)+')':expr(n);
  function items(t,list){const pair=/^Dictionary</.test(t);return (list||[]).map(i=>pair&&i.kind==='collection'?'{ '+i.items.map(x=>expr(x)).join(', ')+' }':expr(i)).join(', ')}
@@ -133,7 +145,7 @@ export function convertWarScriptToUnity(source,{className='ConvertedWarScript',m
  function statement(n,d){
   const P0=pad(d);
   switch(n.kind){
-   case 'declare':return P0+(n.constant?'const ':'')+(n.type==='var'?'var':typeOf(n))+' '+n.name+' = '+expr(n.value)+';'; // a C# local must be assigned before use: keep WarScript's default
+   case 'declare':return P0+(n.constant?'const ':'')+(n.type==='var'&&!n.rawType?'var':typeOf(n))+' '+n.name+' = '+expr(n.value)+';'; // a C# local must be assigned before use: keep WarScript's default
    case 'assign':{
     const t=target(n),op=n.op==='++'||n.op==='--'?null:n.op,value=op?expr(n.value):null;
     // transform.position.x += 1 does not compile in Unity (a struct copy): rebuild the vector.
@@ -143,6 +155,11 @@ export function convertWarScriptToUnity(source,{className='ConvertedWarScript',m
     return P0+t.text+' '+op+' '+value+';';
    }
    case 'expression':return P0+expr(n.value)+';';
+   case 'multi':return P0+(n.list[0].type==='var'&&!n.list[0].rawType?'var':typeOf(n.list[0]))+' '+n.list.map(x=>x.name+(x.value&&!x.value.implicit?' = '+expr(x.value):'')).join(', ')+';';
+   case 'throw':usings.add('System');return P0+'throw '+(n.value.kind==='newException'?'new '+n.value.type+args(n.value.args):expr(n.value))+';';
+   case 'rethrow':return P0+'throw;';
+   case 'try':{usings.add('System');let t=P0+'try\n'+block(n.body,d);for(const c of n.catches)t+='\n'+P0+'catch ('+c.type+(c.name?' '+c.name:'')+')'+(c.when?' when ('+expr(c.when)+')':'')+'\n'+block(c.body,d);if(n.fin)t+='\n'+P0+'finally\n'+block(n.fin,d);return t}
+   case 'localFn':return P0+type(n.returnType)+' '+n.name+'('+params(n.parameters)+')\n'+block(n.body,d);
    case 'return':return P0+'return'+(n.value?' '+expr(n.value):'')+';';
    case 'break':case 'continue':return P0+n.kind+';';
    case 'yield':return P0+'yield return '+expr(n.value)+';';
@@ -151,7 +168,7 @@ export function convertWarScriptToUnity(source,{className='ConvertedWarScript',m
    case 'while':return P0+'while ('+expr(n.condition)+')\n'+block(n.body,d);
    case 'doWhile':return P0+'do\n'+block(n.body,d)+'\n'+P0+'while ('+expr(n.condition)+');';
    case 'for':{const init=n.init?statement(n.init,0).replace(/;$/,''):'',update=n.update?statement(n.update,0).replace(/;$/,''):'';return P0+'for ('+init+'; '+(n.condition?expr(n.condition):'')+'; '+update+')\n'+block(n.body,d)}
-   case 'foreach':return P0+'foreach ('+(n.type==='var'?'var':typeOf(n))+' '+n.name+' in '+expr(n.source)+')\n'+block(n.body,d);
+   case 'foreach':return P0+'foreach ('+(n.type==='var'&&!n.rawType?'var':typeOf(n))+' '+n.name+' in '+expr(n.source)+')\n'+block(n.body,d);
    case 'switch':{const lines=[P0+'switch ('+expr(n.value)+')',P0+'{'];
     for(const sec of n.sections){for(const l of sec.labels)lines.push(pad(d+1)+'case '+expr(l)+':');if(sec===n.fallback)lines.push(pad(d+1)+'default:');
      const body=sec.body.map(x=>statement(x,d+2));const last=sec.body.at(-1);if(!last||!['break','return','continue','yieldBreak'].includes(last.kind))body.push(pad(d+2)+'break;');lines.push(...body)}
@@ -159,6 +176,7 @@ export function convertWarScriptToUnity(source,{className='ConvertedWarScript',m
    default:return P0+fail(n,'Instruction non convertible : '+n.kind)+';';
   }
  }
+ const params=list=>list.map(p=>(p.params?'params ':'')+typeOf(p)+' '+p.name+(p.default?' = '+expr(p.default):'')).join(', ');
  const block=(body,d)=>[pad(d)+'{',...body.map(x=>statement(x,d+1)),pad(d)+'}'].join('\n');
  // ---- fields, methods, classes ----------------------------------------------------------------------------
  const out=[];
@@ -166,32 +184,39 @@ export function convertWarScriptToUnity(source,{className='ConvertedWarScript',m
  const initial=f=>{const v=f.value;if(!v||v.implicit)return '';return ' = '+expr(v)};
  for(const f of ast.fields){
   if(f.persist)warn(f,'[Persist] '+f.name+' : Unity n’a pas d’équivalent automatique ; sauvegarde la valeur avec PlayerPrefs.');
-  if(f.type==='var')fail(f,'Le champ '+f.name+' doit avoir un type explicite en C#.');
+  if(f.type==='var'&&!f.rawType)fail(f,'Le champ '+f.name+' doit avoir un type explicite en C#.');
   for(const a of attributes(f))out.push(pad(1)+a);
   const access=f.public||f.hidden?'public':'private',mods=[access,f.constant?'const':f.static?'static':'',f.readonly&&!f.constant?'readonly':''].filter(Boolean).join(' ');
   if(f.property)out.push(pad(1)+mods+' '+typeOf(f)+' '+f.name+' { get; '+(f.readonlyOutside?'private ':'')+'set; }'+initial(f).replace(/^ = (.*)$/,' = $1;'));
   else out.push(pad(1)+mods+' '+typeOf(f)+' '+f.name+initial(f)+';');
  }
  if(ast.fields.length)out.push('');
+ // Enums of the script.
+ for(const [e,def] of Object.entries(ast.enums||{})){if(def.flags){usings.add('System');out.push(pad(1)+'[Flags]')}out.push(pad(1)+'public enum '+e+' { '+def.members.map((m,i)=>m+' = '+def.values[i]).join(', ')+' }','')}
+ // Computed properties (get_X / set_X).
+ const props={};for(const [m,sig] of Object.entries(ast.methodSignatures))if(sig.accessor)(props[sig.accessor]??={type:sig.returnType,static:sig.static})[m.startsWith('get_')?'get':'set']=m;
+ for(const [p,info] of Object.entries(props)){const t=ast.methodSignatures[info.get].returnType;out.push(pad(1)+'public '+type(t)+' '+p,pad(1)+'{');if(info.get)out.push(pad(2)+'get',block(ast.methods[info.get],2));if(info.set)out.push(pad(2)+'set',block(ast.methods[info.set],2));out.push(pad(1)+'}','')}
  for(const [m,body] of Object.entries(ast.methods)){
-  const sig=ast.methodSignatures[m];const returnType=sig.explicit?type(sig.returnType,sig.rawReturn):'void';
-  const params=sig.parameters.map(p=>typeOf(p)+' '+p.name).join(', ');
-  const head=(LIFECYCLE.has(m)?'':'public ')+(sig.static?'static ':'')+returnType+' '+m+(sig.typeParams?'<'+sig.typeParams.join(', ')+'>':'')+'('+params+')'+(sig.where?' '+sig.where:'');
+  const sig=ast.methodSignatures[m];if(sig.accessor)continue;const returnType=sig.explicit?type(sig.returnType,sig.rawReturn):'void';
+  const paramText=params(sig.parameters);
+  const head=(LIFECYCLE.has(m)?'':'public ')+(sig.static?'static ':'')+returnType+' '+m+(sig.typeParams?'<'+sig.typeParams.join(', ')+'>':'')+'('+paramText+')'+(sig.where?' '+sig.where:'');
   out.push(pad(1)+head,block(body,1),'');
  }
  const classes=Object.values(ast.classes||{}).map(cls=>{
   const lines=[];
-  lines.push('public '+(cls.abstract?'abstract ':'')+'class '+cls.name+(cls.typeParamsText||'')+(cls.base?' : '+cls.base+(cls.baseArgs||''):'')+(cls.where?' '+cls.where:''),'{');
+  if(cls.isInterface){lines.push('public interface '+cls.name+(cls.base?' : '+cls.base:''),'{');for(const m of Object.values(cls.methods))lines.push(pad(1)+type(m.returnType,m.rawReturn)+' '+m.name+'('+params(m.parameters)+');');lines.push('}','');return lines.join('\n')}
+  const parents=[...(cls.base?[cls.base+(cls.baseArgs||'')]:[]),...(cls.interfaces||[])];
+  lines.push('public '+(cls.static?'static ':cls.abstract?'abstract ':'')+(cls.struct?'struct ':'class ')+cls.name+(cls.typeParamsText||'')+(parents.length?' : '+parents.join(', '):'')+(cls.where?' '+cls.where:''),'{');
   for(const f of cls.fields){
    const p=f.property;
    if(p&&(p.getter||p.setter)){const g=p.getter&&cls.methods[p.getter],s=p.setter&&cls.methods[p.setter];
     lines.push(pad(1)+f.access+' '+typeOf(f)+' '+f.name,pad(1)+'{');if(g)lines.push(pad(2)+(p.get!==f.access?p.get+' ':'')+'get',block(g.body,2));if(s)lines.push(pad(2)+(p.set!==f.access?p.set+' ':'')+'set',block(s.body,2));lines.push(pad(1)+'}');continue}
    if(p){lines.push(pad(1)+f.access+' '+typeOf(f)+' '+f.name+' { '+(p.get!==f.access?p.get+' ':'')+'get; '+(p.set?(p.set!==f.access?p.set+' ':'')+'set; ':'')+'}'+initial(f).replace(/^ = (.*)$/,' = $1;'));continue}
-   lines.push(pad(1)+f.access+' '+typeOf(f)+' '+f.name+initial(f)+';');
+   lines.push(pad(1)+f.access+(f.constant?' const':f.static?' static':'')+' '+typeOf(f)+' '+f.name+initial(f)+';');
   }
-  if(cls.ctor){const c=cls.ctor;lines.push(pad(1)+c.access+' '+cls.name+'('+c.parameters.map(p=>typeOf(p)+' '+p.name).join(', ')+')'+(c.baseArgs?' : base('+c.baseArgs.map(a=>expr(a)).join(', ')+')':''),block(c.body,1))}
+  if(cls.ctor){const c=cls.ctor;lines.push(pad(1)+c.access+' '+cls.name+'('+params(c.parameters)+')'+(c.baseArgs?' : base('+c.baseArgs.map(a=>expr(a)).join(', ')+')':''),block(c.body,1))}
   for(const m of Object.values(cls.methods)){if(m.accessor)continue;
-   const head=m.access+' '+(m.abstract?'abstract ':m.override?'override ':m.virtual?'virtual ':'')+type(m.returnType,m.rawReturn)+' '+m.name+(m.typeParams?'<'+m.typeParams.join(', ')+'>':'')+'('+m.parameters.map(p=>typeOf(p)+' '+p.name).join(', ')+')'+(m.where?' '+m.where:'');
+   const head=m.access+' '+(m.static?'static ':m.abstract?'abstract ':m.override?'override ':m.virtual?'virtual ':'')+type(m.returnType,m.rawReturn)+' '+m.name+(m.typeParams?'<'+m.typeParams.join(', ')+'>':'')+'('+params(m.parameters)+')'+(m.where?' '+m.where:'');
    if(m.abstract)lines.push(pad(1)+head+';');else lines.push(pad(1)+head,block(m.body,1));
   }
   lines.push('}','');return lines.join('\n');

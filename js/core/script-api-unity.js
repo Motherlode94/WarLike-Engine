@@ -41,6 +41,7 @@ export const UNITY_ENUMS=Object.freeze({
 export const UNITY_FLAG_ENUMS=Object.freeze(/** @type {Record<string,Record<string,number>>} */({CollisionFlags:{None:0,Sides:1,Above:2,Below:4,CollidedSides:1,CollidedAbove:2,CollidedBelow:4}}));
 /** Numeric value of an enum value: its bits for a [Flags] enum ("Sides, Below"), its position otherwise. @param {any} e */
 export function enumNumber(e){
+ if(typeof e.index==='number')return e.index;
  const flags=UNITY_FLAG_ENUMS[e.$enum];
  if(flags)return String(e.value).split(',').map(s=>s.trim()).reduce((bits,name)=>bits|(flags[name]??0),0);
  const list=/** @type {Record<string,string[]>} */(UNITY_ENUMS)[e.$enum];return list?Math.max(0,list.indexOf(e.value)):0;

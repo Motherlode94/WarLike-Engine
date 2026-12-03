@@ -1,3 +1,4 @@
+import {placeOnIso2d} from './isometric-2d.js';
 import {gameProject} from './game-project.js';
 import {snapshotPose2d,propagatePose2d} from './local-transform-editor.js';
 import {colliderEdit,editedCollider,hitColliderHandle,resizeColliderRect,setColliderRect} from './collider-editor-2d.js';
@@ -105,7 +106,9 @@ export function attachInput(canvas,host){
     o.x=Math.round(start.x+(drag.axis==='y'?0:dx));
     o.y=Math.round(start.y+(drag.axis==='x'?0:dy));
    }
-   if(toolsState.snap){
+   // Isometric tilemap under the object: Snap puts its foot on the centre of the diamond cell.
+   if(toolsState.snap&&drag.mode==='move'&&placeOnIso2d(o,state.entities)){}
+   else if(toolsState.snap){
     for(const axis of drag.mode==='move'?['x','y']:drag.mode==='rotate'?['rotation']:['w','h'])
      o[axis]=Math.round(o[axis]/(axis==='rotation'?15:16))*(axis==='rotation'?15:16);
    }

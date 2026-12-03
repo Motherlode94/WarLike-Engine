@@ -28,14 +28,45 @@ que haut (2:1).
 Le Tilemap garde `columns`, `rows` et `cells` ; sa boîte (`w`, `h`) devient (colonnes + lignes) × taille sur
 (colonnes + lignes) × taille / 2.
 
+## Lot A — placement, profondeur, déplacements, collisions, chemins (ISO.02, 04, 05, 06, 07)
+
+- **Placement (ISO.02, ISO.04)** : un objet créé ou déposé sur une carte isométrique pose ses pieds (milieu du
+  bas) au centre du losange visé. Avec **Snap** activé, un objet déplacé à la souris se cale au centre du
+  losange sous ses pieds. L’objet sélectionné montre son losange en jaune.
+- **Profondeur (ISO.05)** : une scène avec une carte isométrique trie par les pieds (Y-sort) : personnages,
+  arbres, rochers, blocs de roche et murs passent devant ou derrière selon leur position. Camera 2D ›
+  « Ordre de la scène, toujours » garde l’ancien ordre. Pour un personnage, mettre le pivot en bas
+  (Sprite Renderer › Pivot Y = 1) : sa position est alors celle de ses pieds.
+- **Collisions (ISO.07)** : chaque tuile solide est remplie par quatre bandes qui épousent le losange ; un corps
+  glisse le long des bords obliques.
+- **WarScript `IsoGrid` (ISO.06, ISO.07, ISO.12)** — positions dans les axes du script :
+  - `IsoGrid.Direction(Vector2 entrée, int 4|8)` → `"N"`, `"NE"`… `"NW"` (vide si pas d’entrée) ;
+    `DirectionIndex` → 0 à 7 ; `Move(entrée, 4|8)` → direction de déplacement à l’écran (pente 2:1 pour les
+    diagonales). En 4 directions, on suit les axes de la grille (NE, SE, SW, NW).
+  - `WorldToCell(position)`, `CellToWorld(cellule)`, `IsWalkable(position)`.
+  - `FindPath(départ, arrivée[, diagonales])` → `Vector2[]` des centres de losanges, en contournant les tuiles
+    solides et l’eau, sans couper les coins.
+
+```csharp
+public class Marcheur : MonoBehaviour {
+    public float speed = 3f; Vector2[] path; int next = 1;
+    void Start() { path = IsoGrid.FindPath(transform.position, IsoGrid.CellToWorld(new Vector2(3, 9))); }
+    void Update() {
+        if (path == null || next >= path.Length) return;
+        transform.position = Vector2.MoveTowards(transform.position, path[next], speed * Time.deltaTime);
+        if (Vector2.Distance(transform.position, path[next]) < 0.01f) next++;
+    }
+}
+```
+
 ## Limites
 
-- Collisions : chaque tuile solide est une boîte au centre de son losange (moitié de sa largeur et de sa
-  hauteur), pas un losange exact.
-- La végétation est dessinée avec la couche de tuiles : un personnage passe devant elle, pas derrière.
+- Collisions : quatre bandes par losange, pas un polygone exact.
 - Pas encore de hauteur par cellule (empilement « Z as Y » de Unity).
 
 ## Tests
+
+- `tests/isometric-2d.test.mjs`, `scripts/test-iso-2d-browser.mjs` (workflow `iso-2d-browser.yml`) : lot A.
 
 `tests/gaia-2d.test.mjs` (aller-retour cellule ↔ point, losanges, peinture, collisions, dessin, monde
 isométrique) et `scripts/test-gaia-2d-browser.mjs` (bascule de grille, monde isométrique, pinceau à la souris).

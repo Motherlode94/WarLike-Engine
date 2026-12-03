@@ -1458,3 +1458,14 @@ body:not(.hub-open) #studioPrimaryActions #play:hover{filter:brightness(1.16)}
 .editor-shortcut{display:flex;gap:10px;align-items:baseline;padding:2px 0}.editor-shortcut kbd{flex:none;min-width:170px;font:12px ui-monospace,monospace;color:#f3d88a}
 .editor-shortcut[hidden],.editor-shortcuts-list section[hidden]{display:none}
 html.wl-theme-switching *,html.wl-theme-switching *::before,html.wl-theme-switching *::after{transition:none!important}
+
+/* Window › Rendering › Lighting (non-modal, like Unity's window) */
+.lighting-window{position:fixed;right:24px;top:72px;left:auto;margin:0;width:min(380px,92vw);max-height:80vh;overflow:auto;padding:0;border:1px solid #455363;border-radius:8px;background:#1f252d;color:#e5eaf1;font:13px system-ui,sans-serif;z-index:60;box-shadow:0 12px 32px #0008}
+.lighting-window header{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-bottom:1px solid #394552;position:sticky;top:0;background:#1f252d}
+.lighting-window header button{background:none;border:0;color:inherit;cursor:pointer;font-size:14px}
+.lighting-body{padding:8px 12px 12px;display:flex;flex-direction:column;gap:6px}
+.lighting-body h4{margin:10px 0 2px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#9fb0c2}
+.lighting-row{display:grid;grid-template-columns:150px 1fr;gap:8px;align-items:center}
+.lighting-row select,.lighting-row input[type=number]{width:100%;box-sizing:border-box}
+.lighting-status,.lighting-note{margin:0;color:#9fb0c2;font-size:12px;line-height:1.4}
+.lighting-body button{align-self:flex-start}

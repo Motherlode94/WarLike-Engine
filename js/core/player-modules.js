@@ -91,6 +91,7 @@ export const playerModules=[
   "js/core/instancing-3d.js",
   "js/core/interaction-range.js",
   "js/core/lan-state.js",
+  "js/core/light-2d.js",
   "js/core/lighting.js",
   "js/core/link-offers.js",
   "js/core/local-asset-library.js",

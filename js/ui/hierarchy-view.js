@@ -26,7 +26,7 @@ function objectIcon(object){
  const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');
  icon.setAttribute('viewBox','0 0 16 16');icon.setAttribute('aria-hidden','true');icon.classList.add('hierarchy-object-icon');
  const character=(workspace.mode==='3d'?get3dAsset(object.model3dId||object.assetId):getAsset(object.assetId))?.category==='Characters';
- const path=object.sceneCamera3d||object.camera2d?'M2 4h8v8H2z M10 6l4-2v8l-4-2':object.lightType?'M8 1v2 M8 13v2 M1 8h2 M13 8h2 M3 3l1 1 M12 12l1 1 M3 13l1-1 M12 4l1-1 M11 8a3 3 0 1 1-6 0 3 3 0 0 1 6 0':object.audioEnabled?'M3 6h3l4-3v10l-4-3H3z M12 5q4 3 0 6':character?'M10 3a2 2 0 1 1-4 0 2 2 0 0 1 4 0 M4 8l4-2 4 2 M8 6v5 M5 15l3-4 3 4':'M8 1l6 3v8l-6 3-6-3V4z M2 4l6 3 6-3 M8 7v8';
+ const path=object.sceneCamera3d||object.camera2d?'M2 4h8v8H2z M10 6l4-2v8l-4-2':(object.lightType||object.light2d)?'M8 1v2 M8 13v2 M1 8h2 M13 8h2 M3 3l1 1 M12 12l1 1 M3 13l1-1 M12 4l1-1 M11 8a3 3 0 1 1-6 0 3 3 0 0 1 6 0':object.audioEnabled?'M3 6h3l4-3v10l-4-3H3z M12 5q4 3 0 6':character?'M10 3a2 2 0 1 1-4 0 2 2 0 0 1 4 0 M4 8l4-2 4 2 M8 6v5 M5 15l3-4 3 4':'M8 1l6 3v8l-6 3-6-3V4z M2 4l6 3 6-3 M8 7v8';
  const line=document.createElementNS(icon.namespaceURI,'path');line.setAttribute('d',path);line.setAttribute('fill','none');line.setAttribute('stroke','currentColor');line.setAttribute('stroke-width','1.2');line.setAttribute('stroke-linejoin','round');icon.append(line);return icon;
 }
 export function renderSceneHierarchy(){

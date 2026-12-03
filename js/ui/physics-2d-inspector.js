@@ -8,7 +8,7 @@ import {state,notify} from '../core/state.js';
 import {record} from '../core/history.js';
 import {gameProject} from '../core/game-project.js';
 export function renderPhysics2d(root,o,{component,field,selectField}){
- if(o.lightType||o.audioEnabled)return;
+ if(o.lightType||o.audioEnabled||o.light2d&&!o.assetId&&o.visible===false)return;
  const flag=(parent,data,key,label,attach)=>{const row=document.createElement('label'),input=document.createElement('input');row.className='logic-flag';input.type='checkbox';input.checked=!!data[key];input.disabled=state.playing;input.onchange=()=>{attach?.();data[key]=input.checked;record('Physique 2D : '+label);notify()};row.append(input,document.createTextNode(label));parent.append(row)};
  const numbers=(parent,data,fields,attach)=>{for(const [key,label] of fields){field(parent,data,key,label);parent.lastElementChild.querySelector('input')?.addEventListener('change',()=>attach?.(),{capture:true})}};
  // The WarLike Collider 2D card: older objects, and objects solid by their asset that have no 2D collider yet.

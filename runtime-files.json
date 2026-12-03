@@ -9094,6 +9094,7 @@
     "js/ui/inspector-prefabs.js",
     "js/ui/inspector-window.js",
     "js/ui/inspector.js",
+    "js/ui/lighting-window.js",
     "js/ui/logic-sequence-editor.js",
     "js/ui/mcp-bridge.js",
     "js/ui/object-reference-drag-drop.js",

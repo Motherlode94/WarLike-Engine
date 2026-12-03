@@ -14,8 +14,7 @@ export const defaultRenderSettings=()=>({version:1,
  sunSourceId:0,
  ambientSource:'skybox',ambientIntensity:1,ambientSkyColor:HISTORICAL_SKY,ambientEquatorColor:HISTORICAL_EQUATOR,ambientGroundColor:HISTORICAL_GROUND,ambientColor:'#5b6575',
  fog:false,fogMode:'exponentialSquared',fogColor:'#8a96a3',fogDensity:.01,fogStart:0,fogEnd:300,
- shadowDistance:65,
- global2dColor:'#ffffff',global2dIntensity:1});
+ shadowDistance:65});
 /**
  * Validated copy (unknown keys dropped, values clamped). null or a non-object gives null (no settings).
  * @param {any} value
@@ -32,8 +31,7 @@ export function sanitizeRenderSettings(value){
   fog:value.fog===true,fogMode:FOG_MODES.includes(value.fogMode)?value.fogMode:d.fogMode,fogColor:color(value.fogColor,d.fogColor),
   fogDensity:clamp(value.fogDensity,0,1,d.fogDensity),fogStart:clamp(value.fogStart,0,5000,d.fogStart),
   fogEnd:Math.max(clamp(value.fogStart,0,5000,d.fogStart)+.01,clamp(value.fogEnd,0,10000,d.fogEnd)),
-  shadowDistance:clamp(value.shadowDistance,5,500,d.shadowDistance),
-  global2dColor:color(value.global2dColor,d.global2dColor),global2dIntensity:clamp(value.global2dIntensity,0,10,d.global2dIntensity)};
+  shadowDistance:clamp(value.shadowDistance,5,500,d.shadowDistance)};
 }
 const rgb=(/** @type {string} */hex)=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255);
 /**
@@ -43,11 +41,11 @@ const rgb=(/** @type {string} */hex)=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),1
  */
 export function ambientColors3d(settings){
  const s=sanitizeRenderSettings(settings);
- if(!s||s.ambientSource==='skybox')return {sky:[.60,.73,.91],ground:[.24,.27,.32],intensity:s?s.ambientIntensity:1};
- if(s.ambientSource==='color'){const c=rgb(s.ambientColor);return {sky:c,ground:c,intensity:s.ambientIntensity}}
+ if(!s||s.ambientSource==='skybox')return {sky:[.60,.73,.91],ground:[.24,.27,.32],intensity:s?s.ambientIntensity:1,custom:false};
+ if(s.ambientSource==='color'){const c=rgb(s.ambientColor);return {sky:c,ground:c,intensity:s.ambientIntensity,custom:true}}
  // Gradient: Unity's sky / equator / ground; the equator lifts both ends a little.
  const sky=rgb(s.ambientSkyColor),eq=rgb(s.ambientEquatorColor),ground=rgb(s.ambientGroundColor);
- return {sky:sky.map((v,i)=>v*.8+eq[i]*.2),ground:ground.map((v,i)=>v*.8+eq[i]*.2),intensity:s.ambientIntensity};
+ return {sky:sky.map((v,i)=>v*.8+eq[i]*.2),ground:ground.map((v,i)=>v*.8+eq[i]*.2),intensity:s.ambientIntensity,custom:true};
 }
 /**
  * Scene fog of the Lighting window, in the shape the 3D renderer reads (volume.js), or null.

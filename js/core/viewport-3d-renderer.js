@@ -99,7 +99,7 @@ export const program3d=gl=>{
  vec3 worldPosition=q+iPosition;
  if(uUseAffine)worldPosition=(uAffineMatrix*vec4(worldPosition,1.0)).xyz;
  vec3 rel=worldPosition-uEye;
- vWorld=worldPosition;if(uShadowPass){vec3 ray=worldPosition-uShadowEye;float d=dot(ray,uShadowForward);vShadowDepth=(d-uShadowNear)/(uShadowFar-uShadowNear);if(uShadowPerspective){float sd=max(d,.0001);gl_Position=vec4(dot(ray,uShadowRight)*uShadowFactor,dot(ray,uShadowUp)*uShadowFactor,sd*(uShadowFar+uShadowNear)/(uShadowFar-uShadowNear)-2.*uShadowFar*uShadowNear/(uShadowFar-uShadowNear),d);return;}gl_Position=vec4(dot(ray,uShadowRight)/uShadowExtent,dot(ray,uShadowUp)/uShadowExtent,2.*(d-uShadowNear)/(uShadowFar-uShadowNear)-1.,1.);return;}vec3 scaledNormal=aNormal/max(abs(iScale),vec3(.0001));vec3 worldNormal=uViewModel?uViewBasis*scaledNormal:rotateQ(scaledNormal);vNormal=normalize(uUseAffine?uAffineNormal*worldNormal:worldNormal);
+ vWorld=worldPosition;if(uShadowPass){vec3 ray=worldPosition-uShadowEye;float d=dot(ray,uShadowForward);vShadowDepth=(d-uShadowNear)/(uShadowFar-uShadowNear);if(uShadowPerspective){gl_Position=vec4(dot(ray,uShadowRight)*uShadowFactor,dot(ray,uShadowUp)*uShadowFactor,d*(uShadowFar+uShadowNear)/(uShadowFar-uShadowNear)-2.*uShadowFar*uShadowNear/(uShadowFar-uShadowNear),d);return;}gl_Position=vec4(dot(ray,uShadowRight)/uShadowExtent,dot(ray,uShadowUp)/uShadowExtent,2.*(d-uShadowNear)/(uShadowFar-uShadowNear)-1.,1.);return;}vec3 scaledNormal=aNormal/max(abs(iScale),vec3(.0001));vec3 worldNormal=uViewModel?uViewBasis*scaledNormal:rotateQ(scaledNormal);vNormal=normalize(uUseAffine?uAffineNormal*worldNormal:worldNormal);
  if(uOrthographic){
   // Orthographic Camera (Unity): half height = Size, linear depth near to far.
   float od=dot(rel,uForward);
@@ -133,7 +133,7 @@ export const program3d=gl=>{
  // Shadow of each light: x = first atlas tile (−1: none), y = Strength, z = 1 soft / 0 hard, w = 1/tan(half angle) of a spot.
  uniform vec4 uLightShadow[8];uniform sampler2D uLocalShadowAtlas;uniform float uLocalShadowTexel;uniform bool uLocalShadows;
  // Ambient of the Lighting window (sky / ground blended by the normal); historical values by default.
- uniform vec3 uAmbientSky,uAmbientGround;uniform float uSunShadowStrength;
+ uniform vec3 uAmbientSky,uAmbientGround;uniform bool uAmbientCustom;uniform float uAmbientScale;uniform float uSunShadowStrength;
  varying float vShadowDepth;
  varying vec3 vNormal,vWorld;
  // glTF metallic-roughness: GGX specular distribution, correlated Smith visibility,
@@ -195,15 +195,18 @@ export const program3d=gl=>{
   if(spot)F=normalize(lightDir);
   else{vec3 a=abs(r);if(a.x>=a.y&&a.x>=a.z){F=vec3(sign(r.x),0.,0.);tile+=r.x>0.?0.:1.;}else if(a.y>=a.z){F=vec3(0.,sign(r.y),0.);tile+=r.y>0.?2.:3.;}else{F=vec3(0.,0.,sign(r.z));tile+=r.z>0.?4.:5.;}f=1.;}
   vec3 g=abs(F.y)>.97?vec3(0.,0.,1.):vec3(0.,1.,0.);vec3 R=normalize(cross(F,g));vec3 U=cross(R,F);
-  // Receiver pushed a little along its normal against acne.
-  vec3 q=position+normal*(.006+.004*length(r))-lightPos;float d=dot(q,F);
+  // Against acne: the receiver is pushed along its normal by about one shadow texel, and the depth bias grows
+  // with the slope (a ground seen at a grazing angle from a cube face covers many depths in one texel).
+  float d0=max(dot(r,F),.05),texel=2.*d0*uLocalShadowTexel/max(f,.05);
+  float cosT=clamp(dot(normal,-normalize(r)),.08,1.),tanT=min(sqrt(1.-cosT*cosT)/cosT,12.);
+  vec3 q=position+normal*(.004+texel*1.5)-lightPos;float d=dot(q,F);
   if(d<=.05)return 1.;
   vec2 uv=vec2(dot(q,R),dot(q,U))*f/d*.5+.5;
   float depth=(d-.05)/max(range-.05,.01);
   if(depth>=1.||uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.)return 1.;
   vec2 cell=vec2(mod(tile,4.),floor(tile/4.));
   float margin=uLocalShadowTexel*4.;vec2 inner=clamp(uv,vec2(margin*1.5),vec2(1.-margin*1.5));
-  float bias=.002+.004*(1.-max(dot(normal,-normalize(r)),0.));float visible=0.;
+  float bias=(.01+texel*(1.+(info.z>.5?2.5:1.)*tanT))/max(range-.05,.01);float visible=0.;
   if(info.z>.5){for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++){vec2 at=(cell+clamp(inner+vec2(float(x),float(y))*uLocalShadowTexel*1.5,vec2(margin),vec2(1.-margin)))/vec2(4.,2.);visible+=depth-bias<=unpackShadowDepth(texture2D(uLocalShadowAtlas,at))?1.:0.;}visible/=9.;}
   else visible=depth-bias<=unpackShadowDepth(texture2D(uLocalShadowAtlas,(cell+inner)/vec2(4.,2.)))?1.:0.;
   return mix(1.,visible,info.y);
@@ -257,7 +260,8 @@ export const program3d=gl=>{
   vec3 environmentDiffuse=rgbmEnvironment(textureCube(uEnvironmentDiffuse,normal))*probeTint;
   float environmentLod=roughness*uEnvironmentMaxLod;
   vec3 environmentSpecular=rgbmEnvironment(${explicitLod?'textureCubeLodEXT(uEnvironmentSharp,reflected,environmentLod)':'textureCube(uEnvironmentSharp,reflected,environmentLod)'})*probeTint;
-  indirectDiffuse=environmentDiffuse*uAmbient*ao*baseColor.rgb*(1.-metallic)*(vec3(1.)-environmentReflectance);
+  // Lighting window: Ambient Source Gradient / Color replaces the sky's diffuse light; Skybox keeps it, × Intensity Multiplier.
+  indirectDiffuse=uAmbientCustom?ambientLight*baseColor.rgb*(1.-metallic)*(vec3(1.)-environmentReflectance):environmentDiffuse*uAmbient*uAmbientScale*ao*baseColor.rgb*(1.-metallic)*(vec3(1.)-environmentReflectance);
   indirectSpecular=environmentSpecular*uAmbient*ao*environmentReflectance;
  }
  vec3 indirect=indirectDiffuse+indirectSpecular;
@@ -423,7 +427,7 @@ export function createRenderer3d(vp){
  let program;
  try{program=program3d(gl)}catch(err){renderFailure('Compilation shader : '+String(err.message||err));{vp.failureApi={setEnabled:()=>false,focus:()=>{},syncToWorkspace:()=>renderFailure(view3d.error)};return false}}
  const loc=n=>gl.getUniformLocation(program,n);
- const u={fogColor:loc('uFogColor'),fogStart:loc('uFogStart'),fogEnd:loc('uFogEnd'),fogBlend:loc('uFogBlend'),fogVolumeDensity:loc('uFogVolumeDensity'),fogMode:loc('uFogMode'),fogBase:loc('uFogBase'),fogFalloff:loc('uFogFalloff'),fogSun:loc('uFogSun'),toneMapping:loc('uToneMapping'),softShadows:loc('uSoftShadows'),eye:loc('uEye'),right:loc('uRight'),up:loc('uUp'),forward:loc('uForward'),pos:loc('uPosition'),scale:loc('uScale'),rotation:loc('uRotation'),aspect:loc('uAspect'),projectionFactor:loc('uProjectionFactor'),nearClip:loc('uNearClip'),farClip:loc('uFarClip'),orthographic:loc('uOrthographic'),orthoSize:loc('uOrthoSize'),color:loc('uColor'),roughness:loc('uRoughness'),metallic:loc('uMetallic'),exposure:loc('uExposure'),fogDensity:loc('uFogDensity'),flashPos:loc('uFlashPos'),flashDir:loc('uFlashDir'),flashPower:loc('uFlashPower'),sunDir:loc('uSunDir'),sunColor:loc('uSunColor'),sunIntensity:loc('uSunIntensity'),ambient:loc('uAmbient'),lightCount:loc('uLightCount'),lightPos:loc('uLightPos[0]'),lightColor:loc('uLightColor[0]'),lightDir:loc('uLightDir[0]'),lightPower:loc('uLightPower[0]'),lightRange:loc('uLightRange[0]'),lightCone:loc('uLightCone[0]'),lightSpot:loc('uLightSpot[0]'),lightInner:loc('uLightInner[0]'),lightShadow:loc('uLightShadow[0]'),localShadowAtlas:loc('uLocalShadowAtlas'),localShadowTexel:loc('uLocalShadowTexel'),localShadows:loc('uLocalShadows'),ambientSky:loc('uAmbientSky'),ambientGround:loc('uAmbientGround'),sunShadowStrength:loc('uSunShadowStrength'),shadowPerspective:loc('uShadowPerspective'),shadowFactor:loc('uShadowFactor'),shadowPass:loc('uShadowPass'),shadowEnabled:loc('uShadowsEnabled'),shadowMap:loc('uShadowMap'),shadowTexel:loc('uShadowTexelSize'),shadowBias:loc('uShadowBias'),shadowEye:loc('uShadowEye'),shadowRight:loc('uShadowRight'),shadowUp:loc('uShadowUp'),shadowForward:loc('uShadowForward'),shadowExtent:loc('uShadowExtent'),shadowNear:loc('uShadowNear'),shadowFar:loc('uShadowFar'),environmentMaxLod:loc('uEnvironmentMaxLod'),environmentEnabled:loc('uEnvironmentEnabled'),environmentSharp:loc('uEnvironmentSharp'),environmentDiffuse:loc('uEnvironmentDiffuse'),probeCount:loc('uProbeCount'),probePositions:loc('uProbePositions[0]'),probeTints:loc('uProbeTints[0]'),probeRadius:loc('uProbeRadius[0]'),probeStrength:loc('uProbeStrength[0]')};
+ const u={fogColor:loc('uFogColor'),fogStart:loc('uFogStart'),fogEnd:loc('uFogEnd'),fogBlend:loc('uFogBlend'),fogVolumeDensity:loc('uFogVolumeDensity'),fogMode:loc('uFogMode'),fogBase:loc('uFogBase'),fogFalloff:loc('uFogFalloff'),fogSun:loc('uFogSun'),toneMapping:loc('uToneMapping'),softShadows:loc('uSoftShadows'),eye:loc('uEye'),right:loc('uRight'),up:loc('uUp'),forward:loc('uForward'),pos:loc('uPosition'),scale:loc('uScale'),rotation:loc('uRotation'),aspect:loc('uAspect'),projectionFactor:loc('uProjectionFactor'),nearClip:loc('uNearClip'),farClip:loc('uFarClip'),orthographic:loc('uOrthographic'),orthoSize:loc('uOrthoSize'),color:loc('uColor'),roughness:loc('uRoughness'),metallic:loc('uMetallic'),exposure:loc('uExposure'),fogDensity:loc('uFogDensity'),flashPos:loc('uFlashPos'),flashDir:loc('uFlashDir'),flashPower:loc('uFlashPower'),sunDir:loc('uSunDir'),sunColor:loc('uSunColor'),sunIntensity:loc('uSunIntensity'),ambient:loc('uAmbient'),lightCount:loc('uLightCount'),lightPos:loc('uLightPos[0]'),lightColor:loc('uLightColor[0]'),lightDir:loc('uLightDir[0]'),lightPower:loc('uLightPower[0]'),lightRange:loc('uLightRange[0]'),lightCone:loc('uLightCone[0]'),lightSpot:loc('uLightSpot[0]'),lightInner:loc('uLightInner[0]'),lightShadow:loc('uLightShadow[0]'),localShadowAtlas:loc('uLocalShadowAtlas'),localShadowTexel:loc('uLocalShadowTexel'),localShadows:loc('uLocalShadows'),ambientSky:loc('uAmbientSky'),ambientCustom:loc('uAmbientCustom'),ambientScale:loc('uAmbientScale'),ambientGround:loc('uAmbientGround'),sunShadowStrength:loc('uSunShadowStrength'),shadowPerspective:loc('uShadowPerspective'),shadowFactor:loc('uShadowFactor'),shadowPass:loc('uShadowPass'),shadowEnabled:loc('uShadowsEnabled'),shadowMap:loc('uShadowMap'),shadowTexel:loc('uShadowTexelSize'),shadowBias:loc('uShadowBias'),shadowEye:loc('uShadowEye'),shadowRight:loc('uShadowRight'),shadowUp:loc('uShadowUp'),shadowForward:loc('uShadowForward'),shadowExtent:loc('uShadowExtent'),shadowNear:loc('uShadowNear'),shadowFar:loc('uShadowFar'),environmentMaxLod:loc('uEnvironmentMaxLod'),environmentEnabled:loc('uEnvironmentEnabled'),environmentSharp:loc('uEnvironmentSharp'),environmentDiffuse:loc('uEnvironmentDiffuse'),probeCount:loc('uProbeCount'),probePositions:loc('uProbePositions[0]'),probeTints:loc('uProbeTints[0]'),probeRadius:loc('uProbeRadius[0]'),probeStrength:loc('uProbeStrength[0]')};
  let environmentIbl=null,lastIblSignature='',importedHdr=null;
  let hdrOperation=0;
  const announceHdri=(event,detail)=>globalThis.window?.dispatchEvent(new CustomEvent(event,{detail}));
@@ -683,7 +687,7 @@ export function createRenderer3d(vp){
   const localTiles=localShadowAtlas&&renderQuality.shadows3d?planLocalShadows3d(lamps):lamps.map(()=>-1);
   gl.uniform4fv(u.lightShadow,new Float32Array(Array.from({length:8},(_,i)=>{const l=lamps[i],t=localTiles[i]??-1;return t<0?[-1,0,0,1]:[t,l.shadowStrength,l.shadows==='soft'?1:0,l.spot?localShadowViews3d(l,t)[0].factor:1]}).flat()));
   gl.uniform1i(u.localShadows,0);
-  {const ambient=ambientColors3d(gameProject.lighting);gl.uniform3fv(u.ambientSky,ambient.sky.map(v=>v*ambient.intensity));gl.uniform3fv(u.ambientGround,ambient.ground.map(v=>v*ambient.intensity))}
+  {const ambient=ambientColors3d(gameProject.lighting);gl.uniform3fv(u.ambientSky,ambient.sky.map(v=>v*ambient.intensity));gl.uniform3fv(u.ambientGround,ambient.ground.map(v=>v*ambient.intensity));gl.uniform1i(u.ambientCustom,ambient.custom?1:0);gl.uniform1f(u.ambientScale,ambient.intensity)}
   gl.uniform1f(u.sunShadowStrength,solar.shadows==='none'?0:solar.shadowStrength);
   gl.uniform1i(u.shadowPerspective,0);
   gl.disable(gl.CULL_FACE);
@@ -1129,7 +1133,7 @@ export function createRenderer3d(vp){
    gl.uniform3fv(u.shadowForward,lightFrame.forward);
    gl.uniform1f(u.shadowExtent,lightFrame.extent);
    gl.uniform1f(u.shadowNear,lightFrame.near);
-   gl.uniform1f(u.shadowFar,lightFrame.far);
+   gl.uniform1f(u.shadowFar,lightFrame.far);u.sunFrame=lightFrame;
    for(const entry of opaqueDraws)if(entry.object?.castShadows!==false&&entry.inShadow!==false)entry.draw();
    gl.bindFramebuffer(gl.FRAMEBUFFER,null);
    // Back to the live camera's Viewport Rect.
@@ -1165,6 +1169,8 @@ export function createRenderer3d(vp){
    gl.viewport(mainRect.x,mainRect.y,mainRect.width,mainRect.height);
    if(liveOutput&&!isFullViewport3d(liveOutput.rect)){gl.enable(gl.SCISSOR_TEST);gl.scissor(mainRect.x,mainRect.y,mainRect.width,mainRect.height)}
    gl.uniform1i(u.shadowPass,0);gl.uniform1i(u.shadowPerspective,0);if(shadowsLive)gl.uniform1i(u.shadowEnabled,1);
+   // The sun's shadow lookup reads the same uniforms: give them back the sun's view, not the last cube face.
+   {const f=u.sunFrame;if(f){gl.uniform3fv(u.shadowEye,f.eye);gl.uniform3fv(u.shadowRight,f.right);gl.uniform3fv(u.shadowUp,f.up);gl.uniform3fv(u.shadowForward,f.forward);gl.uniform1f(u.shadowExtent,f.extent);gl.uniform1f(u.shadowNear,f.near);gl.uniform1f(u.shadowFar,f.far)}}
    gl.activeTexture(gl.TEXTURE8);gl.bindTexture(gl.TEXTURE_2D,localShadowAtlas.texture);gl.uniform1i(u.localShadowAtlas,8);
    gl.uniform1f(u.localShadowTexel,1/tile);gl.uniform1i(u.localShadows,1);gl.activeTexture(gl.TEXTURE0);
   }

@@ -17,12 +17,13 @@ import {defaultSky,defaultWeather} from './atmosphere.js';import {lighting} from
 import {defaultSpriteAnimation2d} from './sprite-animation-2d.js';
 import {defaultRigidbody2d} from './physics-2d.js';
 import {defaultBoxCollider2d} from './unity-physics-2d.js';
+import {defaultLight2d} from './light-2d.js';
 
 export const sceneCreateItems=[
  {group:'Essentiels',items:[['empty','GameObject vide'],['text-mesh','Text Mesh · texte dans le monde'],['main-camera','Main Camera'],['camera','Rig de caméra (suit l’objet « Player »)']]},
  {group:'Objets 2D',items:[['camera-2d','Main Camera 2D'],['sprite-2d','Sprite / Rectangle'],['platform-2d','Physics · Static Sprite'],['physics-2d','Physics · Dynamic Sprite'],['tilemap-2d','Tilemap 2D']]},
  {group:'Objets 3D',items:[['cube','Cube'],['sphere','Sphère'],['capsule','Capsule'],['cylinder','Cylindre'],['plane','Plan / Sol'],['quad','Quad']]},
- {group:'Éclairage et audio',items:[['directional-light','Directional Light'],['point-light','Point Light'],['spot-light','Spot Light'],['audio-source','Audio Source']]},
+ {group:'Éclairage et audio',items:[['directional-light','Directional Light'],['point-light','Point Light'],['spot-light','Spot Light'],['global-light-2d','Global Light 2D'],['spot-light-2d','Spot Light 2D'],['audio-source','Audio Source']]},
  {group:'Rendu de la scène · volumes, ciel, météo',items:[['global-volume','Global Volume'],['box-volume','Box Volume'],['sky','Ciel · soleil, lune, étoiles'],['weather','Météo']]},
  {group:'Interface du jeu (uGUI)',items:[['canvas','Canvas'],['ui-panel','Panel'],['ui-text','Text'],['ui-image','Image'],['ui-button','Button'],['ui-toggle','Toggle'],['ui-slider','Slider'],['ui-dropdown','Dropdown'],['ui-input-field','Input Field'],['ui-scroll-view','Scroll View'],['ui-scrollbar','Scrollbar'],['ui-raw-image','Raw Image'],['event-system','Event System']]},
  {group:'Outils',items:[['blueprint','Ouvrir WarNode / Blueprint']]}
@@ -69,7 +70,7 @@ export function createSceneItem(kind,{openBlueprint=()=>{}}={}){
  if(!createKinds.has(kind))return false;
  if(state.playing)return false;
  if(primitiveIds[kind]&&workspace.mode!=='3d')return false;
- if(['camera-2d','sprite-2d','platform-2d','physics-2d','tilemap-2d'].includes(kind)&&workspace.mode!=='2d')return false;
+ if(['camera-2d','sprite-2d','platform-2d','physics-2d','tilemap-2d','global-light-2d','spot-light-2d'].includes(kind)&&workspace.mode!=='2d')return false;
  const id=state.nextId++;
  let o;
  if(primitiveIds[kind]){
@@ -99,6 +100,11 @@ export function createSceneItem(kind,{openBlueprint=()=>{}}={}){
   if(kind==='sky'){Object.assign(o,{name:'Ciel '+id,visible:false,collision3d:false,solid3d:false,solid2d:false,sky:skyFromScene()})}
   if(kind==='weather'){Object.assign(o,{name:'Météo '+id,visible:false,collision3d:false,solid3d:false,solid2d:false,weather:defaultWeather()})}
   if(kind==='box-volume'){Object.assign(o,{name:'Box Volume '+id,w:384,h:256,depth3d:384,visible:false,collision3d:false,solid3d:false,solid2d:false,volume:{...defaultVolume(),mode:'local',blendDistance:2}});if(workspace.mode==='2d')o.spriteRenderer2d={enabled:true,sortingOrder:0,opacity:.18}}
+  // URP Light 2D: Global lights the whole scene (one ambient colour), Spot lights a disc or a cone.
+  if(kind==='global-light-2d'){Object.assign(o,{name:'Global Light 2D',w:32,h:32,visible:false,collision3d:false,solid2d:false,light2d:defaultLight2d('global')})}
+  if(kind==='spot-light-2d'){Object.assign(o,{name:'Spot Light 2D',w:32,h:32,visible:false,collision3d:false,solid2d:false,light2d:defaultLight2d('spot')});
+   // Without a Global Light 2D the scene would be black around the spot (as in URP): add a dim one, like Unity's 2D template.
+   if(!state.entities.some(e=>e.light2d?.lightType==='global'))state.entities.push({id:state.nextId++,name:'Global Light 2D',type:'object',x:o.x,y:o.y-48,w:32,h:32,depth3d:32,elevation3d:0,color:'#8195ef',visible:false,collision3d:false,solid2d:false,light2d:{...defaultLight2d('global'),intensity:.35}})}
   if(kind==='audio-source'){Object.assign(o,{name:'Audio Source',visible:false,collision3d:false,audioEnabled:true,audioClip:'vehicle',audioGain:.55,audioRange:18,audioInterval:3,audioLoop:true,audioSpatial:true})}
   if(kind==='canvas'){Object.assign(o,{name:'Canvas '+id,uiCanvas:defaultUiCanvas(),uiRect:defaultUiRect(),visible:false,collision3d:false});
    // Unity adds an EventSystem with the first Canvas so its buttons receive clicks.

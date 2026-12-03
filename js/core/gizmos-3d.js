@@ -1,5 +1,6 @@
 import {timelinePreview} from './timeline-preview.js';
 import {toolsState,onToolHandlePosition} from './view-options.js';
+import {lightGizmoSegments3d} from './lighting.js';
 import {updateAffineEditorPose3d,updateEditorEntityHierarchy3d,gizmoAxis3d,snap3d} from './scene-graph-v2.js';
 import {rotationQuaternion3d,quaternionEuler3d} from './collider-3d.js';
 import {gizmoScaledDimension3d,projectedAxisDrag3d,projectedAxisScale3d,projectedAxisRotation3d,alignSceneObjects3d,snapSelected3d} from './scene-editing-3d-tools.js';
@@ -39,6 +40,8 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
   return [{axis,kind:'scale',node:scale},{axis,kind:'rotate',node:rotate}];
  });
  const frustum=el('g',{'data-scene-camera-frustum':'true','stroke':'#8bd8e6','stroke-width':1.7,'fill':'none','stroke-dasharray':'6 4'});layer.append(frustum);
+ // Unity Light gizmos of the selected lights: range sphere, spot cone, sun rays.
+ const lightGizmo=el('g',{'data-light-gizmo':'true','stroke':'#f4dc72','stroke-width':1.3,'fill':'none','opacity':.9});layer.append(lightGizmo);
  const hub=el('circle',{r:7,fill:'#ffe48b',stroke:'#14202a','stroke-width':2});layer.append(hub);
  host.append(layer);
  const preview=document.createElement('canvas');
@@ -409,6 +412,10 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
     ctx.strokeStyle='#b1d8e6';ctx.beginPath();ctx.moveTo(w/2-6,h/2);ctx.lineTo(w/2+6,h/2);ctx.moveTo(w/2,h/2-6);ctx.lineTo(w/2,h/2+6);ctx.stroke();
    }
    ctx.fillStyle='#e1eff4';ctx.font='11px system-ui';ctx.fillText('CAMERA · APERÇU GÉOMÉTRIQUE',9,16);
+  }
+  lightGizmo.replaceChildren();
+  for(const light of state.entities.filter(o=>state.selected.includes(o.id)&&o.lightType&&o.lightType!=='none')){
+   for(const [a,b] of lightGizmoSegments3d(light)){const pa=project3d(a,cam,rect.width,rect.height),pb=project3d(b,cam,rect.width,rect.height);if(pa&&pb&&[pa.x,pa.y,pb.x,pb.y].every(Number.isFinite))lightGizmo.append(el('line',{x1:pa.x,y1:pa.y,x2:pb.x,y2:pb.y,'data-light-id':light.id}))}
   }
   frustum.replaceChildren();
   if(showingCamera){

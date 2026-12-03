@@ -26,6 +26,8 @@ export function checkSunShadowPixels(){
  i1('uEnvironmentEnabled',0);i1('uEnvironmentSharp',6);i1('uEnvironmentDiffuse',7);
  v3('uShadowEye',[0,0,4]);v3('uShadowRight',[1,0,0]);v3('uShadowUp',[0,1,0]);v3('uShadowForward',[0,0,-1]);
  u1('uShadowExtent',2);u1('uShadowNear',.1);u1('uShadowFar',10);
+ // Production defaults of the uniforms added with the Lighting window: full sun shadow, sky ambient.
+ u1('uSunShadowStrength',1);u1('uAmbientScale',1);i1('uAmbientCustom',0);v3('uAmbientSky',[.60,.73,.91]);v3('uAmbientGround',[.24,.27,.32]);
  u1('uShadowBias',.0018);u1('uShadowTexelSize',1/map.size);
  const triangles=new Float32Array([-2,-2,0,2,-2,0,0,2,0]);
  const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);

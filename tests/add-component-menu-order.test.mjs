@@ -6,7 +6,7 @@ import {componentMenuPath,componentMenuChildren,componentMenuGroupItems,componen
 
 const nativeKinds=['Rigidbody'];
 // The same entries the picker builds, without the DOM.
-const menu=mode=>[...componentChoices(mode).filter(d=>!d.legacy).map(d=>({...d,name:unityComponentNames[d.id]||d.name,cardTitle:d.name})),...(mode==='3d'?[{id:'light',name:'Light'}]:[]),{id:'audio',name:'Audio Source'},...componentShapePresets({},mode),...nativeKinds.map(kind=>({id:'data-'+kind,name:nativeComponentName(kind,true)}))];
+const menu=mode=>[...componentChoices(mode).filter(d=>!d.legacy).map(d=>({...d,name:unityComponentNames[d.id]||d.name,cardTitle:d.name})),...(mode==='3d'?[{id:'light',name:'Light'}]:[{id:'light2d',name:'Light 2D'}]),{id:'audio',name:'Audio Source'},...componentShapePresets({},mode),...nativeKinds.map(kind=>({id:'data-'+kind,name:nativeComponentName(kind,true)}))];
 const pathOf=option=>componentMenuPath(option,unityComponentCategory(option));
 
 test('Miscellaneous only holds what Unity files there',()=>{
@@ -33,7 +33,7 @@ test('Unity categories list their components directly, in alphabetical order, un
  for(const name of ['Box Collider 2D','Circle Collider 2D','Capsule Collider 2D','Edge Collider 2D','Polygon Collider 2D','Rigidbody 2D','Hinge Joint 2D','Platform Effector 2D','Constant Force 2D'])assert.ok(physics2d.includes(name),name);
  const rendering=names('3d','Rendering');
  for(const name of ['Camera','Light','LOD Group','Reflection Probe'])assert.ok(rendering.includes(name),name);
- for(const name of ['Camera','Sprite Renderer','Sprite Mask','Sorting Group'])assert.ok(names('2d','Rendering').includes(name),name);
+ for(const name of ['Camera','Light 2D','Sprite Renderer','Sprite Mask','Sorting Group'])assert.ok(names('2d','Rendering').includes(name),name);
  assert.ok(names('2d','Audio').includes('Audio Source')&&names('2d','Audio').includes('Audio Listener'));
  assert.deepEqual(names('2d','Tilemap'),['Tilemap']);
  assert.ok(names('3d','Animation').includes('Animator'));

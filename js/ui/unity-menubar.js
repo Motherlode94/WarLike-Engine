@@ -20,6 +20,7 @@ import {copySelectedObjects,pasteObjectsFromClipboard} from './clipboard-control
 import {canSetSibling} from '../core/editor-sibling-order.js';
 import {toggleMaximizeScene} from './docking.js';
 import {openShortcutsWindow} from './editor-shortcuts.js';
+import {openLightingWindow} from './lighting-window.js';
 
 const MENU_ORDER=['Fichier','Édition','Assets','GameObject','Component','Game','Outils','Window','Aide'];
 const byId=id=>document.getElementById(id);
@@ -338,7 +339,9 @@ function menuSpec(){
    sub('Light',[
     createItem('Directional Light','directional-light','3d'),
     {...createItem('Point Light','point-light'),claims:['#newPointLight']},
-    {...createItem('Spot Light','spot-light'),claims:['#newSpotLight']}
+    {...createItem('Spot Light','spot-light'),claims:['#newSpotLight']},
+    createItem('Global Light 2D','global-light-2d','2d'),
+    createItem('Spot Light 2D','spot-light-2d','2d')
    ]),
    sub('Audio',[
     {...createItem('Audio Source','audio-source'),claims:['#newAudioSource']},
@@ -415,6 +418,9 @@ function menuSpec(){
    ]),
    sub('Sequencing',[
     proxy('Timeline','#timelineDockTab')
+   ]),
+   sub('Rendering',[
+    action('Lighting',()=>openLightingWindow(),()=>true)
    ]),
    sub('Scene View',[
     proxy('Gizmos','#sceneGizmosToggle',{checked:()=>byId('sceneGizmosToggle')?.getAttribute('aria-pressed')==='true'}),

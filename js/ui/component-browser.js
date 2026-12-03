@@ -1,3 +1,4 @@
+import {defaultLight2d} from '../core/light-2d.js';
 import {componentChoices,addObjectComponent,resetObjectComponent,removeObjectComponent,webDataComponentKinds,inspectorComponentRank} from '../core/component-definitions.js';
 import {state,notify} from '../core/state.js';
 import {record} from '../core/history.js';
@@ -34,7 +35,7 @@ const unityCategories=Object.freeze({
  Navigation:['navMeshAgent','navMeshObstacle','navMeshSurface','navMeshLink'],
  'Physics 2D':['boxCollider2d','circleCollider2d','capsuleCollider2d','compositeCollider2d','customCollider2d','tilemapCollider2d','rigidbody2d','constantForce2d','edgeCollider2d','polygonCollider2d','collider2d','joint2d','effector2d','platformEffector2d','surfaceEffector2d','pointEffector2d','buoyancyEffector2d','areaEffector2d','distanceJoint2d','springJoint2d','fixedJoint2d','hingeJoint2d','sliderJoint2d','targetJoint2d','frictionJoint2d','relativeJoint2d','wheelJoint2d'],
  Physics:['boxCollider','sphereCollider','capsuleCollider','meshCollider','wheelCollider','terrainCollider','characterController','rigidbody3d','articulationBody','constantForce','hingeJoint3d','fixedJoint3d','springJoint3d','characterJoint3d','configurableJoint3d','cloth','collider3d','joint3d','data-Rigidbody'],
- Rendering:['light','sceneCamera3d','camera2d','pixelPerfectCamera2d','environmentProbe3d','spriteRenderer2d','sortingGroup','spriteMask','lodGroup','billboard','meshShadows','volume','sky','weather'],
+ Rendering:['light','light2d','sceneCamera3d','camera2d','pixelPerfectCamera2d','environmentProbe3d','spriteRenderer2d','sortingGroup','spriteMask','lodGroup','billboard','meshShadows','volume','sky','weather'],
  Miscellaneous:['windZone'],
  Video:['videoPlayer'],
  Scripts:['webScripts','warScripts'],
@@ -49,7 +50,7 @@ export const componentCategoryOrder=Object.freeze(['Animation','Audio','Constrai
 // Menu names of the components that have a direct Unity equivalent. The component itself and its
 // Inspector card are unchanged; the search still finds the WarLike name.
 export const unityComponentNames=Object.freeze({
- rigidbody3d:'Rigidbody',light:'Light',audio:'Audio Source',
+ rigidbody3d:'Rigidbody',light:'Light',light2d:'Light 2D',audio:'Audio Source',
  sceneCamera3d:'Camera',camera2d:'Camera',environmentProbe3d:'Reflection Probe',spriteRenderer2d:'Sprite Renderer',
  tilemap2d:'Tilemap',animatorGraph:'Animator',uiCanvas:'Canvas',uiRect:'Rect Transform',playableDirector:'Playable Director'
 });
@@ -140,10 +141,16 @@ export function renderComponentBrowser(parent,owner,nativeCatalog,openScript){
  const options=componentChoices(workspace.mode).filter(d=>!d.legacy)
   .map(d=>({...d,name:unityComponentNames[d.id]||d.name,cardTitle:d.name,runtime:d.runtime||'web',attached:d.id==='sequence'?false:['warScripts','webScripts'].includes(d.id)?(owner[d.id]?.length||0)>=8:owner[d.id]!=null,add:()=>addObjectComponent(owner,d.id,workspace.mode)}));
  if(workspace.mode==='3d')options.push({
-  id:'light',name:unityComponentNames.light,cardTitle:'Lighting 3D',category:'Rendu et scène',
+  id:'light',name:unityComponentNames.light,cardTitle:'Light',category:'Rendu et scène',
   description:'Éclaire la scène 3D. Lumière ponctuelle par défaut ; le type (spot, directionnelle) se choisit dans le composant.',runtime:'web',
   attached:!!owner.lightType&&owner.lightType!=='none',
   add:()=>{Object.assign(owner,{lightType:'point',lightEnabled:true,lightColor:'#ffd48b',lightIntensity:3,lightRange:13,lightAngle:45});return true}
+ });
+ if(workspace.mode==='2d')options.push({
+  id:'light2d',name:unityComponentNames.light2d,cardTitle:'Light 2D',category:'Rendu et scène',
+  description:'Éclaire les sprites (URP 2D) : Global pour toute la scène, Spot pour un disque ou un cône.',runtime:'web',
+  attached:!!owner.light2d,
+  add:()=>{owner.light2d=defaultLight2d('spot');return true}
  });
  options.push({
   id:'audio',name:'Audio Source',category:'Rendu et scène',

@@ -29,7 +29,7 @@ test('Sky and Weather are components; a scene without them is drawn exactly as b
  const clear=atmo.atmosphereFrame([weatherObject()],solar,14);assert.equal(clear.solar,solar);assert.equal(clear.fog,null);assert.deepEqual([clear.weather.cloud,clear.weather.rain,clear.weather.snow,clear.weather.fog],[0,0,0,0]);
  // Switched off, on an object switched off: nothing.
  assert.equal(atmo.atmosphereFrame([thing('Off',{enabled:false,sky:atmo.defaultSky()}),thing('Off',{weather:{...atmo.defaultWeather(),enabled:false,type:'storm'}})],solar,14).solar,solar);
- const view=viewport3dSource();assert.match(view,/const atmosphere=atmosphereFrame\(state\.entities,sunAt\(undefined,state\.entities\),lighting\.hour,/);assert.match(view,/if\(atmosphere\.sky&&\(liveOutput\?\.clearFlags\|\|'skybox'\)==='skybox'/);
+ const view=viewport3dSource();assert.match(view,/const atmosphere=atmosphereFrame\(state\.entities,sunAt\(undefined,state\.entities,\{sunSource:sunSourceId\(gameProject\.lighting\)\}\),lighting\.hour,/);assert.match(view,/if\(atmosphere\.sky&&\(liveOutput\?\.clearFlags\|\|'skybox'\)==='skybox'/);
  for(const file of ['js/editor.js','js/runtime/bootstrap.js'])assert.match(read(file),/initLinkOfferUi\(\);initWeatherOverlay\(\);/,file);
  const modules=read('js/core/player-modules.js');for(const file of ['js/core/atmosphere.js','js/core/sky-pass-3d.js','js/runtime/ui/weather-overlay.js'])assert.ok(modules.includes('"'+file+'"'),file+' is shipped with exported games');
  const menu=read('js/ui/unity-menubar.js');assert.match(menu,/sub\('Environnement',\[createItem\('Ciel · soleil, lune, étoiles','sky'\),createItem\('Météo','weather'\)\]\)/);

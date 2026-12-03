@@ -65,9 +65,10 @@ const untouched=s=>!(s.bloom&&s.bloomIntensity>0)&&s.postExposure===0&&s.contras
 //   post       : settings of the graphics level chosen by the player (the starting point)
 //   weatherFog : fog asked by the Weather component, if any ({amount 0–1, color}); volumes come over it
 // Without any volume in reach, `post` is returned as given and `fog.blend` is 0: nothing changes.
-export function resolveVolumes(entities,eye,{post={},weatherFog=null}={}){
- let fog=noFog();const volumes=activeVolumes(entities,eye);
- if(weatherFog&&weatherFog.amount>0){const a=clamp(weatherFog.amount,0,1);fog={...fog,blend:Math.min(1,a*2.5),mode:3,color:[...weatherFog.color],density:.006+a*.07,sky:1}}
+export function resolveVolumes(entities,eye,{post={},weatherFog=null,sceneFog=null}={}){
+ // Lighting window fog first (the scene's own), then Weather, then Volumes over them.
+ let fog=sceneFog&&sceneFog.blend>0?{...noFog(),...sceneFog,color:[...sceneFog.color]}:noFog();const volumes=activeVolumes(entities,eye);
+ if(weatherFog&&weatherFog.amount>0){const a=clamp(weatherFog.amount,0,1);fog={...fog,blend:Math.max(fog.blend||0,Math.min(1,a*2.5)),mode:3,color:[...weatherFog.color],density:.006+a*.07,sky:1}}
  if(!volumes.length)return {post,fog,count:0};
  const base=postSettings(post);
  // A graphics level without post-processing starts from an untouched image; volumes add to it.

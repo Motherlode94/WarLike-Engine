@@ -1,5 +1,6 @@
 import {snapshotPose2d,propagatePose2d} from './local-transform-editor.js';
 import {spritePivotUnit2d} from './sprite-pivot-2d.js';
+import {lightShadowType,lightShadowStrength} from './lighting.js';
 import {agentState,setAgentDestination,remainingDistance,warpAgent,resetAgentPath,defaultNavMeshAgent} from './nav-mesh-agent.js';
 // @ts-check
 import {uiLayoutTree} from './ui-canvas-layout.js';
@@ -33,7 +34,8 @@ const KEYS=['None','Backspace','Tab','Return','Escape','Space','Delete','UpArrow
  ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''),...[0,1,2,3,4,5,6,7,8,9].map(n=>'Alpha'+n),...[0,1,2,3,4,5,6,7,8,9].map(n=>'Keypad'+n),...[1,2,3,4,5,6,7,8,9,10,11,12].map(n=>'F'+n),'Mouse0','Mouse1','Mouse2','KeypadEnter','Comma','Period','Slash','Minus','Equals'];
 export const UNITY_ENUMS=Object.freeze({
  KeyCode:KEYS,ForceMode:['Force','Acceleration','Impulse','VelocityChange'],ForceMode2D:['Force','Impulse'],Space:['World','Self'],
- RigidbodyType2D:['Dynamic','Kinematic','Static'],CollisionFlags:['None','Sides','Above','Below','CollidedSides','CollidedAbove','CollidedBelow'],PrimitiveType:['Cube','Sphere','Capsule','Cylinder','Plane','Quad']
+ RigidbodyType2D:['Dynamic','Kinematic','Static'],CollisionFlags:['None','Sides','Above','Below','CollidedSides','CollidedAbove','CollidedBelow'],PrimitiveType:['Cube','Sphere','Capsule','Cylinder','Plane','Quad'],
+ LightType:['Spot','Directional','Point'],LightShadows:['None','Hard','Soft']
 });
 /** [Flags] enums: their values combine with | and test with &. */
 export const UNITY_FLAG_ENUMS=Object.freeze(/** @type {Record<string,Record<string,number>>} */({CollisionFlags:{None:0,Sides:1,Above:2,Below:4,CollidedSides:1,CollidedAbove:2,CollidedBelow:4}}));
@@ -67,7 +69,7 @@ export const UNITY_MEMBERS=Object.freeze({
  Collider:{...common,isTrigger:B,attachedRigidbody:'Rigidbody'},Collider2D:{...common,isTrigger:B,attachedRigidbody:'Rigidbody2D'},
  Animator:{...common,speed:F},AudioSource:{...common,volume:F,pitch:F,isPlaying:B,mute:B,loop:B,spatialBlend:F},
  NavMeshAgent:{...common,destination:V3,speed:F,angularSpeed:F,acceleration:F,stoppingDistance:F,remainingDistance:F,isStopped:B,hasPath:B,pathPending:B,velocity:V3,desiredVelocity:V3,updateRotation:B,updatePosition:B,autoBraking:B,radius:F,height:F,isOnNavMesh:B,nextPosition:V3,baseOffset:F},
- Light:{...common,intensity:F,range:F,color:'Color',spotAngle:F},Camera:{...common,orthographicSize:F,fieldOfView:F,orthographic:B},
+ Light:{...common,intensity:F,range:F,color:'Color',spotAngle:F,innerSpotAngle:F,type:'LightType',shadows:'LightShadows',shadowStrength:F},Camera:{...common,orthographicSize:F,fieldOfView:F,orthographic:B},
  SpriteRenderer:{...common,flipX:B,flipY:B,color:'Color',sortingOrder:I},ParticleSystem:{...common,isPlaying:B,isStopped:B},
  Collision:{gameObject:GO,transform:T,collider:'Collider',rigidbody:'Rigidbody',relativeVelocity:V3,contactCount:I,impulse:V3},
  Collision2D:{gameObject:GO,transform:T,collider:'Collider2D',otherCollider:'Collider2D',rigidbody:'Rigidbody2D',relativeVelocity:V2,contactCount:I},
@@ -551,7 +553,7 @@ export function createUnityApi(env){
    if(name==='velocity'||name==='desiredVelocity')return three()?v3(st.vx/64,0,st.vy/64):v3(st.vx/64,(unity()?-1:1)*st.vy/64,0);
    if(['speed','angularSpeed','acceleration','stoppingDistance','radius','height','baseOffset'].includes(name))return n(c[name],/** @type {any} */(defaultNavMeshAgent())[name]);
    if(name==='autoBraking'||name==='updateRotation')return c[name]!==false;if(name==='updatePosition')return true}
-  if(t==='Light'){if(name==='intensity')return n(o.lightIntensity,1);if(name==='range')return n(o.lightRange,10);if(name==='color')return hexColor(o.lightColor);if(name==='spotAngle')return n(o.lightAngle,45)}
+  if(t==='Light'){if(name==='type')return {$enum:'LightType',value:o.lightType==='directional'?'Directional':o.lightType==='spot'?'Spot':'Point'};if(name==='shadows'){const k=lightShadowType(o);return {$enum:'LightShadows',value:k==='hard'?'Hard':k==='soft'?'Soft':'None'}}if(name==='shadowStrength')return lightShadowStrength(o);if(name==='innerSpotAngle')return Number.isFinite(Number(o.lightInnerAngle))&&o.lightInnerAngle!==null?Number(o.lightInnerAngle):n(o.lightAngle,45)*.7;if(name==='intensity')return n(o.lightIntensity,1);if(name==='range')return n(o.lightRange,10);if(name==='color')return hexColor(o.lightColor);if(name==='spotAngle')return n(o.lightAngle,45)}
   if(t==='Camera'){const c=three()?o.sceneCamera3d:o.camera2d;if(name==='orthographicSize')return n(c?.orthographicSize,5);if(name==='fieldOfView')return n(c?.fieldOfView,60);if(name==='orthographic')return !three()||c?.projection==='orthographic'}
   if(t==='SpriteRenderer'){if(name==='flipX'||name==='flipY')return o[name]===true;if(name==='color')return {...hexColor(o.color),a:n(o.spriteRenderer2d?.opacity,1)};if(name==='sortingOrder')return n(o.spriteRenderer2d?.sortingOrder)}
   if(t==='ParticleSystem'){if(name==='isPlaying')return o.particleSystem?.playing!==false;if(name==='isStopped')return o.particleSystem?.playing===false}
@@ -600,7 +602,7 @@ export function createUnityApi(env){
    if(name==='destination'){setAgentDestination(entities(),o,toAgentPx(o,vec(value)),agentMode());return}if(name==='isStopped'){agentState(o).stopped=value===true;return}
    if(['speed','angularSpeed','acceleration','stoppingDistance','radius','height','baseOffset'].includes(name)){c[name]=Math.max(0,num(value));return}
    if(name==='autoBraking'||name==='updateRotation'){c[name]=value===true;return}if(name==='updatePosition')return}
-  if(t==='Light'){if(name==='intensity'){o.lightIntensity=clamp(num(value),0,50);return}if(name==='range'){o.lightRange=clamp(num(value),0,1000);return}if(name==='color'){if(!isColor(value))throw Error('Color attendue.');o.lightColor=toHex(value);return}if(name==='spotAngle'){o.lightAngle=clamp(num(value),1,179);return}}
+  if(t==='Light'){if(name==='type'){if(!isEnum(value)||value.$enum!=='LightType')throw Error('LightType attendu.');o.lightType=value.value.toLowerCase();return}if(name==='shadows'){if(!isEnum(value)||value.$enum!=='LightShadows')throw Error('LightShadows attendu.');o.lightShadows=value.value.toLowerCase();return}if(name==='shadowStrength'){o.lightShadowStrength=clamp(num(value),0,1);return}if(name==='innerSpotAngle'){o.lightInnerAngle=clamp(num(value),0,179);return}if(name==='intensity'){o.lightIntensity=clamp(num(value),0,50);return}if(name==='range'){o.lightRange=clamp(num(value),0,1000);return}if(name==='color'){if(!isColor(value))throw Error('Color attendue.');o.lightColor=toHex(value);return}if(name==='spotAngle'){o.lightAngle=clamp(num(value),1,179);return}}
   if(t==='Camera'){const c=three()?o.sceneCamera3d:o.camera2d;if(!c)throw Error('Camera absente.');if(name==='orthographicSize'){c.orthographicSize=clamp(num(value),.01,100000);if(!three())c.sizeMode='orthographic';return}if(name==='fieldOfView'){c.fieldOfView=clamp(num(value),1,179);return}}
   if(t==='SpriteRenderer'){if(name==='flipX'||name==='flipY'){o[name]=value===true;return}if(name==='color'){if(!isColor(value))throw Error('Color attendue.');o.color=toHex(value);o.spriteRenderer2d??={enabled:true};o.spriteRenderer2d.opacity=clamp(n(value.a,1),0,1);return}if(name==='sortingOrder'){o.spriteRenderer2d??={enabled:true};o.spriteRenderer2d.sortingOrder=Math.trunc(num(value));return}}
   throw Error(t+'.'+name+' n’est pas modifiable.');

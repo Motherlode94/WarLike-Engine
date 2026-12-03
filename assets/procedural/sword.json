@@ -1,0 +1,8 @@
+{"schema":"warlike.procedural.v1","name":"Épée","category":"Weapons",
+ "params":[{"id":"blade","label":"Longueur de lame (m)","value":0.75,"min":0.2,"max":2,"step":0.05},{"id":"width","label":"Largeur de lame (m)","value":0.06,"min":0.02,"max":0.2,"step":0.005},{"id":"guard","label":"Garde (m)","value":0.22,"min":0.05,"max":0.5,"step":0.01}],
+ "parts":[
+  {"type":"cylinder","radius":0.018,"height":0.16,"segments":8,"color":"#4a3424"},
+  {"type":"sphere","radius":0.03,"segments":8,"rings":5,"at":[0,-0.01,0],"color":"#b39a4c"},
+  {"type":"box","size":["guard",0.035,0.05],"at":[0,0.175,0],"color":"#b39a4c"},
+  {"type":"extrude","shape":{"points":[["-width/2",0],[0,"-width*0.18"],["width/2",0],[0,"width*0.18"]]},"path":[[0,0.19,0],[0,"0.19+blade*0.85",0],[0,"0.19+blade",0]],"taper":[1,0.05],"color":"#c9ced6"}
+ ]}

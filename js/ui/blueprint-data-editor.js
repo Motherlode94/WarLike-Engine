@@ -23,6 +23,7 @@ export function editDataNode(host,node,change,{parameters=[]}={}){
   select(host,'Propriété',node.property||'hp',[...readableProperties],value=>{node.property=value;change()});
  }
  if(node.op==='environmentValue')select(host,'Paramètre',node.property||'hour',[...Object.keys(ENVIRONMENT_NUMBERS),...Object.keys(ENVIRONMENT_SWITCHES)].map(value=>({value,label:ENVIRONMENT_LABELS[value]||value})),value=>{node.property=value;change()});
+ if(node.op==='proceduralValue')field(host,{key:'property',label:'Paramètre de la recette (ex. height)',type:'text'},node,change);
  if(node.op==='makeArray')field(host,{key:'count',label:'Nombre d’entrées (1 à 6) · une entrée vide est ignorée',type:'number',default:3},node,change);
  if(node.op==='eventPayload')host.append(element('p','bp-hint','La valeur envoyée par « Appeler un événement » ; à utiliser dans un graphe déclenché par « Événement personnalisé ».'));
  if(node.op==='scriptField'){field(host,{key:'script',label:'Script · nom de la classe (ex. Player)',type:'text'},node,change);field(host,{key:'field',label:'Champ public (ex. health)',type:'text'},node,change);host.append(element('p','bp-hint','Relie l’objet qui porte le script. Le type de donnée choisi plus haut doit correspondre au champ (int / float → number).'))}

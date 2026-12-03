@@ -1,5 +1,6 @@
 import {getEnvironment,getWeatherType,ENVIRONMENT_NUMBERS,ENVIRONMENT_SWITCHES} from './environment-controls.js';
 import {isoTilemaps2d,isoCellAt2d,isoFindPath2d,isoWalkable2d,isoDirection2d,isoHeightAt2d,foot2d} from './isometric-2d.js';
+import {getProceduralValue} from './procedural-runtime.js';
 import {isoStepAllowed2d} from './iso-heights-2d.js';
 import {cellCenter2d} from './gaia-2d-look.js';
 import {tileSolid2d} from './tilemap-2d.js';
@@ -27,6 +28,7 @@ export const dataOperations={
  isoPathLength:'Grille iso · Longueur du chemin (cellules)',isoPathCell:'Grille iso · Cellule n du chemin',isoNextCell:'Grille iso · Prochaine cellule vers…',isoDirection:'Grille iso · Direction (N, NE, E…)',
  // Sky and weather (environment-controls.js: the same parameters as WarScript Sky.Get / Weather.Get).
  environmentValue:'Ciel et météo · Lire une valeur',weatherTypeValue:'Météo · Temps actuel (clear, rain…)',
+ proceduralValue:'Modèle procédural · Lire un paramètre',
  makeArray:'Make Array (créer un array)',arrayLength:'Array · Length',arrayGet:'Array · Get (élément à l’index)',arrayContains:'Array · Contains',arrayFind:'Array · Find (index ou −1)',eventPayload:'Valeur de l’événement · Custom Event',isValid:'Is Valid (l’objet existe)'
 };
 const safeKey=key=>typeof key==='string'&&key.length>0&&key.length<=80&&!['__proto__','constructor','prototype'].includes(key);
@@ -61,6 +63,7 @@ export function dataNodePorts(node){
  else if(node.op==='scriptField'){inputs=[port('object','object')];output=type}
  else if(node.op==='environmentValue')output='number';
  else if(node.op==='weatherTypeValue')output='string';
+ else if(node.op==='proceduralValue'){inputs=[port('object','object')];output='number'}
  else if(node.op==='isoCellOf'){inputs=[port('object','object')];output='vector2'}
  else if(['isoPointToCell','isoCellCenter','isoWalkable','isoHeight','isoDirection'].includes(node.op)){inputs=[port(node.op==='isoPointToCell'?'point':node.op==='isoDirection'?'input':'cell','vector2')];output=node.op==='isoWalkable'?'boolean':node.op==='isoHeight'?'number':node.op==='isoDirection'?'string':'vector2'}
  else if(node.op==='isoStandAt'){inputs=[port('object','object'),port('cell','vector2')];output='vector2'}
@@ -194,6 +197,7 @@ export function evaluateDataExpression(expr,scope={},depth=0){
   case 'not':result=!read('value','boolean');break;
   case 'environmentValue':result=getEnvironment(scope.entities||[],String(expr.property||''),{playing:true});break;
   case 'weatherTypeValue':result=getWeatherType(scope.entities||[]);break;
+  case 'proceduralValue':result=getProceduralValue(resolveObjectReference(read('object','object'),scope),String(expr.property||''));break;
   case 'isoCellOf':case 'isoPointToCell':case 'isoCellCenter':case 'isoStandAt':case 'isoWalkable':case 'isoHeight':case 'isoCanStep':case 'isoPathLength':case 'isoPathCell':case 'isoNextCell':case 'isoDirection':{
    if(expr.$expr==='isoDirection'){const v=read('input','vector2');result=isoDirection2d({x:v[0],y:v[1]},8)?.name||'';break}
    const entities=scope.entities||[],grid=isoTilemaps2d(entities).at(-1);if(!grid)throw Error('Grille iso : aucun Tilemap isométrique dans la scène');

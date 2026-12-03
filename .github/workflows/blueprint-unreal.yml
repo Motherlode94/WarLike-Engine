@@ -15,8 +15,9 @@ jobs:
       - run: npm install --no-package-lock
       - run: npx playwright install --with-deps chromium
       - run: npm run build:runtime
-      - run: node --test tests/blueprint-unreal-lot1.test.mjs
+      - run: node --test tests/blueprint-unreal-lot1.test.mjs tests/blueprint-unreal-lot2.test.mjs
       - run: node scripts/test-blueprint-unreal-browser.mjs
+      - run: node scripts/test-blueprint-unreal-lot2-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -24,3 +25,5 @@ jobs:
           path: |
             .validation-tools/blueprint-unreal/*.png
             .validation-tools/blueprint-unreal/report.json
+            .validation-tools/blueprint-unreal-lot2/*.png
+            .validation-tools/blueprint-unreal-lot2/report.json

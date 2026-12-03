@@ -208,8 +208,9 @@ body.reference-engine #blueprintDialog .bp-node-v2 .bp-exec-pin::before{content:
 body.reference-engine #blueprintDialog .bp-node-v2 .bp-exec-pin.bp-input-port{left:9px}
 body.reference-engine #blueprintDialog .bp-node-v2 .bp-exec-pin.bp-output-port{right:9px}
 body.reference-engine #blueprintDialog .bp-node-v2 .bp-exec-pin.port-false{top:72px}
-body.reference-engine #blueprintDialog .bp-node-v2 .bp-exec-pin:hover,
-body.reference-engine #blueprintDialog .bp-node-v2 .bp-data-port:hover{filter:brightness(1.35);transform:scale(1.15)}
+/* Hover highlights the pin itself, never its name: labels keep one size. */
+body.reference-engine #blueprintDialog .bp-node-v2 .bp-exec-pin:hover::before{filter:brightness(1.35);transform:scale(1.2)}
+body.reference-engine #blueprintDialog .bp-node-v2 .bp-data-port:hover{filter:brightness(1.35);box-shadow:0 0 0 2px currentColor}
 body.reference-engine #blueprintDialog .bp-node-v2 .bp-data-port{border:2px solid currentColor!important;border-radius:50%!important;background:#1c1e20!important;color:#a7b0bb!important}
 body.reference-engine #blueprintDialog .bp-node-v2 .bp-data-port.is-input{left:9px}
 body.reference-engine #blueprintDialog .bp-node-v2 .bp-data-port.is-output{right:9px;top:96px}
@@ -236,3 +237,10 @@ body.reference-engine:not(.hub-open) #hierarchyPanel .dock-title-actions>.hierar
 body.reference-engine:not(.hub-open) #hierarchyPanel .panel-title .dock-title-actions{gap:3px}
 body.reference-engine:not(.hub-open) #hierarchyPanel .panel-title .dock-title-actions>button{min-width:22px;width:22px;padding:0}
 body.reference-engine:not(.hub-open) #hierarchyPanel .panel-title .dock-title-actions>.hierarchy-history>summary{padding:2px 5px}
+
+/* Flow nodes (Sequence, loops, Gate…): title and description on one line each, pins below in rows. */
+body.reference-engine #blueprintDialog .bp-node-v2.is-flow .bp-node-label,
+body.reference-engine #blueprintDialog .bp-node-v2.is-flow .bp-node-description{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+body.reference-engine #blueprintDialog .bp-node-v2.is-flow .bp-node-description{margin-top:4px}
+body.reference-engine #blueprintDialog .bp-node-v2 [data-pin-label]:focus-visible::after,
+body.reference-engine #blueprintDialog .bp-node-v2 [data-pin-label]:active::after{font-size:11px;font-weight:500}

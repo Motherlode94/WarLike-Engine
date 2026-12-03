@@ -1,5 +1,5 @@
 import {validateFunctionDefinitions} from './blueprint-data.js';
-import {sequenceEntries,sequenceEvents,sequenceInstructions} from './logic-sequences.js';
+import {sequenceEntries,sequenceEvents,sequenceInstructions,internalInstructions} from './logic-sequences.js';
 import {removedBlueprintNode,removedBlueprintMessage} from './removed-blueprint-nodes.js';
 import {inspectGraph,compileGraph} from './blueprint-graph.js';
 const requiredKey=new Set(['setVariable','addVariable','setLocal','addLocal','startTimer','stopTimer']);
@@ -24,7 +24,7 @@ export function inspectBlueprintGame(entities,{project=gameProject,requirePlayer
   for(const a of steps.slice(0,1024)){
    if(!a||a.disabled)continue;
    if(removedBlueprintNode(a.type,'action')){add('warning',removedBlueprintMessage(a.type,'action'),owner.id);continue}
-   if(!sequenceInstructions.includes(a.type))add('error','Instruction inconnue : '+String(a.type),owner.id);
+   if(!sequenceInstructions.includes(a.type)&&!internalInstructions.includes(a.type))add('error','Instruction inconnue : '+String(a.type),owner.id);
    if(a.type==='callFunction'&&!project.functions?.some(f=>f.id===a.functionId))add('error','Fonction absente : '+String(a.functionId),owner.id);
    if(a.type==='emitSignal'&&String(a.value||a.key||''))emitted.add(String(a.value||a.key));
    if(requiredKey.has(a.type)&&!String(a.key??'').trim())add('warning','« '+a.type+' » n’a pas d’identifiant : renseigne le champ clé.',owner.id);

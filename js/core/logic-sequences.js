@@ -19,7 +19,8 @@ import {gameProject,safeKey} from './game-project.js';
 import {resolveInputKeys} from './input-actions.js';
 import {removedBlueprintNode,removedBlueprintMessage} from './removed-blueprint-nodes.js';
 import {FLOW_TYPES,startFlow,loopNext} from './blueprint-flow.js';
-import {withScripts,scriptIdentifier,toWarScript,fromWarScript} from './blueprint-script-bridge.js';
+import {withScripts,scriptIdentifier,toWarScript,fromWarScript,blueprintScripts} from './blueprint-script-bridge.js';
+import {MAX_ARRAY_ITEMS} from './blueprint-types.js';
 import {gameSession,resetGameSession,chooseGameDialogue,gameIsRunning,setGamePhase,startTimer,tickGameSession,saveGameSlot,queueLoadGame,hasGameSlot,queueScene,applySessionChange} from './game-session.js';
 import {recordEngineEvent} from './engine-diagnostics.js';
 import {coerceVariable} from './blueprint-graph.js';
@@ -39,9 +40,13 @@ export const sequenceInstructions=['skipDirector','callFunction','returnFunction
 // Game Creator–style instructions (Transform, Physics, Debug, Flow) and Timeline control.
 sequenceInstructions.push('openLink','playSound','playVideo','pauseVideo','stopVideo','lookAtObject','rotateBy','translateBy','toggleVisibility','toggleActive','addForce','setVelocity','debugLog','waitRandom','restartSequence','stopSequence','playDirector','pauseDirector','stopDirector','playParticles','stopParticles','emitParticles','volumeWeight','weatherSet','timeSet');
 // Unreal-style flow control (blueprint-flow.js) and the bridge to WarScript (blueprint-script-bridge.js).
-sequenceInstructions.push(...FLOW_TYPES,'setScriptField','callScriptMethod');
+sequenceInstructions.push(...FLOW_TYPES,'setScriptField','callScriptMethod','callCustomEvent','arrayAdd','arrayRemoveAt','arraySetAt','arrayClear');
+// Compiled forms of Gate Open / Close / Toggle and Do Once Reset (never placed by hand).
+export const internalInstructions=['gateControl','doOnceReset'];
+// A Custom Event of this object, called by « Appeler un événement » (Unreal Custom Event / Event Dispatcher).
+sequenceEvents.push('customEvent');
 export const newSequence=()=>({enabled:true,event:'interact',key:'e',radius:96,interval:2,signal:'',once:false,conditions:[],instructions:[{type:'message',value:'Bienvenue !'}]});
-export const sequenceRuntime={globals:{},messages:[],time:0,pressed:new Set(),inside:new Set(),fired:new Set(),cooldowns:new Map(),jobs:[],signals:[],trace:[],errors:[],observed:new Map(),interactions:[],signalActors:new Map()};
+export const sequenceRuntime={globals:{},messages:[],time:0,pressed:new Set(),inside:new Set(),fired:new Set(),cooldowns:new Map(),jobs:[],signals:[],trace:[],errors:[],observed:new Map(),interactions:[],signalActors:new Map(),customPayloads:new Map()};
 const number=(n,def=0)=>Number.isFinite(Number(n))?Number(n):def;
 const MAX_ACTIONS=256,MAX_SIGNALS=64,MAX_JOBS=100;
 // Where an FX appears: the middle of the object.
@@ -50,7 +55,7 @@ const distance=(a,b)=>Math.hypot((number(a.x)+number(a.w)/2)-(number(b.x)+number
 const safeSteps=steps=>Array.isArray(steps)?steps.slice(0,MAX_ACTIONS):[];
 const safeConditions=conditions=>Array.isArray(conditions)?conditions.slice(0,MAX_ACTIONS):[];
 let initializedBlueprints=new WeakSet();
-export function resetSequences(){resetAtmosphere();resetLinkOffers();initializedBlueprints=new WeakSet();resetStandardComponents();resetEffectRenderers();resetPhysics2dUnity();resetBlueprintDebugger();sequenceRuntime.globals={};sequenceRuntime.messages=[];sequenceRuntime.time=0;sequenceRuntime.pressed.clear();sequenceRuntime.inside.clear();sequenceRuntime.fired.clear();sequenceRuntime.cooldowns.clear();sequenceRuntime.jobs=[];sequenceRuntime.signals=[];sequenceRuntime.trace=[];sequenceRuntime.errors=[];sequenceRuntime.observed.clear();sequenceRuntime.interactions=[];sequenceRuntime.signalActors.clear();resetGameSession();for(const v of gameProject.variables)if(safeKey(v.name))sequenceRuntime.globals[v.name]=coerceVariable(v.type,v.value)}
+export function resetSequences(){resetAtmosphere();resetLinkOffers();initializedBlueprints=new WeakSet();resetStandardComponents();resetEffectRenderers();resetPhysics2dUnity();resetBlueprintDebugger();sequenceRuntime.globals={};sequenceRuntime.messages=[];sequenceRuntime.time=0;sequenceRuntime.pressed.clear();sequenceRuntime.inside.clear();sequenceRuntime.fired.clear();sequenceRuntime.cooldowns.clear();sequenceRuntime.jobs=[];sequenceRuntime.signals=[];sequenceRuntime.trace=[];sequenceRuntime.errors=[];sequenceRuntime.observed.clear();sequenceRuntime.interactions=[];sequenceRuntime.signalActors.clear();sequenceRuntime.customPayloads.clear();resetGameSession();for(const v of gameProject.variables)if(safeKey(v.name))sequenceRuntime.globals[v.name]=coerceVariable(v.type,v.value)}
 const signalListeners=new Set();
 /** Observes every signal emitted (WarScript events, tools); returns the function that stops observing. */
 export const addSequenceSignalListener=listener=>{signalListeners.add(listener);return ()=>signalListeners.delete(listener)};
@@ -149,10 +154,25 @@ function finishFunction(job,value,owner){
 }
 // What a flow node needs at run time: insert steps next (consumed steps are dropped so that a loop keeps a short
 // list), the locals that carry Index / Element / Is A, and the object's memory for Do Once / Flip Flop.
+// Sequence: a Wait inside Then N (not the last) moves the rest of Then N to its own job, so that Then N+1 starts
+// at once as in Unreal. Inside a function call the outputs stay one after the other.
+// A value typed in a text field (not wired): « 12 » is a number, « true » / « false » booleans, the rest text.
+const literalValue=(value,stored)=>stored?.$expr||stored?.$ref||typeof value!=='string'?value:value.trim()==='true'?true:value.trim()==='false'?false:value.trim()!==''&&Number.isFinite(Number(value))?Number(value):value;
+function detachSequenceOutput(job){
+ if(job.frames?.length||!(job.wait>0))return false;
+ const end=job.steps.findIndex((step,i)=>i>=job.index&&step?.type==='_sequenceEnd');if(end<0)return false;
+ const rt=sequenceRuntime;if(rt.jobs.length>=MAX_JOBS)return false;
+ const rest=job.steps.slice(job.index,end);job.steps.splice(job.index,end-job.index+1);
+ rt.jobs.push({objectId:job.objectId,playerId:job.playerId,sequenceKey:job.sequenceKey,runWhenPaused:job.runWhenPaused,steps:rest,origin:job.origin,index:0,wait:job.wait});
+ job.wait=0;return true;
+}
 function flowEnv(job,entity,ctx){
  const insert=steps=>{job.steps.splice(0,job.index);job.index=0;if(job.steps.length+steps.length>1024)throw Error('Boucle trop volumineuse (1024 étapes en attente).');job.steps.splice(0,0,...steps)};
  return {insert,locals:job.frames?.at(-1)?.locals||(entity.sequenceLocal??={}),memory:(entity.sequenceLocal??={}),
   taggedIds:tag=>entitiesWithTag(ctx.entities,tag,{activeOnly:true}).slice(0,MAX_TAG_TARGETS).map(o=>o.id),truthy:v=>v===true,
+  // Cast To: the object has the tag, carries the WarScript class, or has the component.
+  cast:a=>{const id=a.object?.entityId,o=Number.isSafeInteger(id)?ctx.entities.find(e=>e.id===id&&!e._sequenceDestroyed):null;if(!o)return false;const name=String(a.value??'').trim();if(!name)return false;
+   if(a.castKind==='script')return !!blueprintScripts.api?.find(o.id,name);if(a.castKind==='component')return safeKey(name)&&(o[name]!=null&&o[name]!==false||!!o.csharpComponents?.some(c=>c.kind===name));return hasTag(o,name)},
   test:condition=>resolveBlueprintValue(condition,scopeFor(job,entity,ctx))===true};
 }
 function execute(job,ctx,actionsLeft){
@@ -165,6 +185,7 @@ function execute(job,ctx,actionsLeft){
   const raw=job.steps[job.index];
   if(raw?.type==='_functionEnd'){job.index++;try{finishFunction(job,undefined,entity)}catch(error){traceAction(job,raw,'error',error.message);job.steps=[];job.index=0}continue}
   // Next turn of a For Loop / While Loop / For Each: counts in the budget, so a long loop goes on next frame.
+  if(raw?.type==='_sequenceEnd'){job.index++;continue}
   if(raw?.type==='_loopNext'){job.index++;count++;try{loopNext(raw,flowEnv(job,entity,ctx))}catch(error){traceAction(job,raw,'error',error.message)}continue}
   const debugGraph=job.frames?.length?gameProject.functions.find(f=>f.id===job.frames.at(-1).id)?.graph:jobSequence(entity,job)?.graph;
   if(beforeBlueprintAction(job,raw,entity,{graph:debugGraph}))return count;
@@ -196,7 +217,21 @@ function execute(job,ctx,actionsLeft){
    job.frames.push({id:f.id,parameters,locals:{},localTypes:{},returnType:f.returnType||'void',resultKey:a.resultKey,steps:job.steps,index:job.index});job.steps=[...steps,{type:'_functionEnd'}];job.index=0;break;
   }
   case 'returnFunction':finishFunction(job,val,entity);break;
-  case 'sequenceFlow':case 'forLoop':case 'whileLoop':case 'forEachWithTag':case 'doOnce':case 'flipFlop':startFlow(a,raw,flowEnv(job,entity,ctx));break;
+  case 'sequenceFlow':case 'forLoop':case 'whileLoop':case 'forEachWithTag':case 'doOnce':case 'flipFlop':case 'gate':case 'gateControl':case 'doOnceReset':case 'forEachArray':case 'castTo':startFlow(a,raw,flowEnv(job,entity,ctx));break;
+  case 'callCustomEvent':{
+   const name=String(val??'').trim();if(!name||name.length>40||!safeKey(name))throw Error('Nom d’événement invalide (40 caractères max).');
+   const signal='custom:'+targetObject.id+':'+name,payload=literalValue(a.payload,raw.payload);if(payload!==''&&payload!==undefined&&payload!==null)rt.customPayloads.set(signal,structuredClone(payload));else rt.customPayloads.delete(signal);emitSequenceSignal(signal,ctx.player?.id);break;
+  }
+  case 'arrayAdd':case 'arrayRemoveAt':case 'arraySetAt':case 'arrayClear':{
+   const store=a.scope==='global'?rt.globals:(job.frames?.at(-1)?.locals||(entity.sequenceLocal??={}));
+   const list=Object.hasOwn(store,key)?store[key]:[];if(!Array.isArray(list))throw Error(key+' n’est pas un array.');
+   const next=list.slice(),index=Math.trunc(number(a.index,0));
+   const item=literalValue(val,raw.value);
+   if(a.type==='arrayAdd'){if(next.length>=MAX_ARRAY_ITEMS)throw Error('Array limité à '+MAX_ARRAY_ITEMS+' éléments.');next.push(structuredClone(item))}
+   if(a.type==='arrayRemoveAt'||a.type==='arraySetAt'){if(index<0||index>=next.length)throw Error('Index '+index+' hors de l’array ('+next.length+' éléments).');if(a.type==='arrayRemoveAt')next.splice(index,1);else next[index]=structuredClone(item)}
+   if(a.type==='arrayClear')next.length=0;
+   store[key]=typedValue('array',next,key);break;
+  }
   case 'setScriptField':{const v=a.valueType==='number'&&typeof val==='string'?Number(val):a.valueType==='boolean'&&typeof val==='string'?val==='true':val;const script=scriptIdentifier(a.script,'Script'),name=scriptIdentifier(a.field,'Champ');withScripts(api=>api.setField(targetObject.id,script,name,toWarScript(v)));break}
   case 'callScriptMethod':{
    const args=val===undefined||val===null||val===''?[]:[toWarScript(val)];
@@ -254,7 +289,7 @@ function execute(job,ctx,actionsLeft){
   break;
  }
  case 'debugLog':{const text=String(val??'').slice(0,240);globalThis.console?.info?.('[WarLike Blueprint]',entity.name||entity.id,text);rt.trace.at(-1).message=text;break}
- case 'waitRandom':{const lo=Math.max(0,number(a.min,.5)),hi=Math.max(lo,number(a.max,2));job.wait=Math.min(120,lo+Math.random()*(hi-lo));afterBlueprintAction(job,entity);return count}
+ case 'waitRandom':{const lo=Math.max(0,number(a.min,.5)),hi=Math.max(lo,number(a.max,2));job.wait=Math.min(120,lo+Math.random()*(hi-lo));if(detachSequenceOutput(job))continue;afterBlueprintAction(job,entity);return count}
  case 'restartSequence':if(!Array.isArray(job.origin))throw Error('Redémarrage indisponible pour cette séquence');job.steps=structuredClone(job.origin);job.index=0;job.frames=[];job.wait=0;return count;
  case 'stopSequence':job.steps=[];job.index=0;job.frames=[];return count;
  // RTS extension: production queue of a building, stock of the target's team.
@@ -268,7 +303,7 @@ function execute(job,ctx,actionsLeft){
  case 'playDirector':if(!playDirector(targetObject,{restart:val===true||String(val)==='true'}))throw Error('Playable Director requis sur la cible');break;
  case 'pauseDirector':if(!pauseDirector(targetObject))throw Error('Playable Director requis sur la cible');break;
  case 'stopDirector':if(!stopDirector(targetObject))throw Error('Playable Director requis sur la cible');break;
-  case 'wait':job.wait=Math.min(120,Math.max(0,number(val,.5)));afterBlueprintAction(job,entity);return count;
+  case 'wait':job.wait=Math.min(120,Math.max(0,number(val,.5)));if(detachSequenceOutput(job))continue;afterBlueprintAction(job,entity);return count;
   default:traceAction(job,a,'error','Instruction inconnue : '+a.type);
   }}catch(error){traceAction(job,a,'error',String(error.message||error))}
   if(afterBlueprintAction(job,entity)||blueprintDebugger.paused)return count;
@@ -309,6 +344,8 @@ export function updateSequences(dt,ctx){
  updateWeather(dt,ctx,{globals:rt.globals,emitSignal:emitSequenceSignal});if(ctx.playing)syncSkyClock(ctx.entities,lighting,true,dt);publishSky(ctx,lighting.hour,periodAt(lighting.hour),{globals:rt.globals,emitSignal:emitSequenceSignal});
  const keys=ctx.keys instanceof Set?ctx.keys:new Set(),player=ctx.player||null,objects=Array.isArray(ctx.entities)?ctx.entities:[];
  const signals=rt.signals.splice(0,MAX_SIGNALS),signalActors=new Map(rt.signalActors),interactions=rt.interactions.splice(0,8);rt.signalActors.clear();let budget=MAX_ACTIONS;
+ // Values sent with this frame's Custom Events (a call made during this frame waits for the next one).
+ const payloads=new Map();for(const signal of signals)if(signal.startsWith('custom:')&&rt.customPayloads.has(signal)){payloads.set(signal,rt.customPayloads.get(signal));rt.customPayloads.delete(signal)}
  for(const owner of objects)if(!initializedBlueprints.has(owner)){initializeBlueprintVariables(owner,{preserveRuntime:true});initializedBlueprints.add(owner)}
  // Only jobs suspended before this frame spend dt. Newly started Wait actions
  // must receive their full requested delay, even on the first frame.
@@ -382,6 +419,10 @@ export function updateSequences(dt,ctx){
   case 'keyUp':{const name=k==='space'?' ':k;trigger=rt.pressed.has(name)&&!keys.has(name);break}
   case 'becameVisible':case 'becameInvisible':{const visible=o.visible!==false,key='visible:'+sequenceKey,previous=rt.observed.get(key);trigger=previous!==undefined&&previous!==visible&&visible===(s.event==='becameVisible');rt.observed.set(key,visible);break}
   case 'directorStopped':trigger=signals.includes('director:'+(number(s.signal)>0?number(s.signal):o.id)+':stopped');break;
+  case 'customEvent':{const name='custom:'+o.id+':'+String(s.signal||'');trigger=signals.includes(name);
+   // Its value (« Valeur de l’événement ») goes to the object's locals before the event runs.
+   if(trigger)(o.sequenceLocal??={})['flow:event:payload']=payloads.has(name)?structuredClone(payloads.get(name)):null;
+   if(trigger&&signalActors.has(name))eventPlayer=objects.find(p=>p.id===signalActors.get(name))||player;break}
   case 'signal':trigger=signals.includes(String(s.signal||''));if(trigger&&signalActors.has(String(s.signal||'')))eventPlayer=objects.find(p=>p.id===signalActors.get(String(s.signal||'')))||player;break;
   case 'variableChanged':{const value=rt.globals[s.variable||'score'],previous=rt.observed.get(sequenceKey);trigger=rt.observed.has(sequenceKey)&&previous!==value;rt.observed.set(sequenceKey,value);break}
   case 'timerExpired':trigger=signals.includes('timer:'+String(s.signal||s.variable||''));break;

@@ -2,7 +2,7 @@
 // Grid toggles. Display preferences only (warlike.sceneView.*): never written into projects.
 import {view3d} from '../core/viewport-3d.js';
 import {workspace} from '../core/workspaces.js';
-import {state} from '../core/state.js';
+import {state,notify} from '../core/state.js';
 import {toolsState} from '../core/view-options.js';
 
 const PREF_GIZMOS='warlike.sceneView.gizmos.v1',PREF_GRID='warlike.sceneView.grid.v1',PREF_REST_POSE='warlike.sceneView.restPose.v1';
@@ -43,7 +43,7 @@ export function initSceneViewToolbar(){
  gridBox?.addEventListener('change',()=>{if(grid.getAttribute('aria-pressed')!==String(gridBox.checked))grid.click()});
  // Animated characters shown in the Scene in the pose the game starts with (frame 0 of their entry animation),
  // so a weapon placed on a hand outside Play sits where it will be in Play. Off: the model's bind pose.
- const pose=toggle('sceneRestPoseToggle','Pose','Montrer les personnages animés dans leur pose de départ du jeu (image 0 de l’animation d’entrée) au lieu de la pose de liaison du modèle',PREF_REST_POSE,on=>{view3d.editorRestPose=on});
+ const pose=toggle('sceneRestPoseToggle','Pose','Montrer les personnages animés dans leur pose de départ du jeu (image 0 de l’animation d’entrée) au lieu de la pose de liaison du modèle',PREF_REST_POSE,on=>{const changed=view3d.editorRestPose!==on;view3d.editorRestPose=on;if(changed)notify()});
  const menu=actions.querySelector('.reference-scene-menu');actions.insertBefore(gizmos,menu||null);actions.insertBefore(grid,menu||null);actions.insertBefore(pose,menu||null);
 
  // Orientation gizmo, top right under the Placement menu.

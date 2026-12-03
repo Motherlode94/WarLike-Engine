@@ -68,10 +68,11 @@ try{
  await until(page,`const {state}=await L('core/state.js');const w=state.entities.find(e=>e.id===5);return w.socket3d.bone===arg&&(w.x!==0||w.y!==0||w.elevation3d!==0)`,handBone);
  await page.waitForTimeout(600);
  const rest=await weaponAt(page);
- await run(page,`const {view3d}=await L('core/viewport-3d.js');view3d.editorRestPose=false`);await page.waitForTimeout(600);
- const bind=await weaponAt(page);
- await run(page,`const {view3d}=await L('core/viewport-3d.js');view3d.editorRestPose=true`);await page.waitForTimeout(600);
- assert.deepEqual(await weaponAt(page),rest,'the rest pose is stable outside Play');
+ // Through the « Pose » button of the Scene header, as a user.
+ await page.locator('#sceneRestPoseToggle').click();
+ const bind=await until(page,`const {state}=await L('core/state.js');const o=state.entities.find(e=>e.id===5);const p=[o.x,o.y,o.elevation3d];return JSON.stringify(p)!==JSON.stringify(arg)?p:null`,rest,20000);
+ await page.locator('#sceneRestPoseToggle').click();
+ await until(page,`const {state}=await L('core/state.js');const o=state.entities.find(e=>e.id===5);return JSON.stringify([o.x,o.y,o.elevation3d])===JSON.stringify(arg)`,rest,20000);// the rest pose comes back exactly
  await page.screenshot({path:path.join(output,'3d-editor-rest-pose.png')});
  const authored=await run(page,`const {state}=await L('core/state.js');return JSON.parse(JSON.stringify(state.entities))`);
  await startPlay(page);
@@ -79,7 +80,7 @@ try{
  await page.waitForTimeout(250);
  const inPlay=await weaponAt(page);
  const dRest=dist(rest,inPlay),dBind=dist(bind,inPlay);
- assert(dRest<dBind/3&&dBind>8,`the editor shows the weapon where the game starts it: rest→play ${dRest.toFixed(1)}, bind→play ${dBind.toFixed(1)}`);
+ assert(dRest<dBind/3&&dBind>8,`the editor shows the weapon where the game starts it: rest→play ${dRest.toFixed(1)}, bind→play ${dBind.toFixed(1)} rest=${rest} bind=${bind} play=${inPlay}`);
  checks.push(`3D: weapon on « ${handBone} » — Scene outside Play ${dRest.toFixed(1)} units from Play (bind pose: ${dBind.toFixed(1)})`);
  // Scene tab during Play: the game keeps running; editor camera; Inspector edits the socket.
  const gameCam=await run(page,`const {view3d}=await L('core/viewport-3d.js');return {yaw:view3d.yaw,radius:view3d.radius,target:view3d.target.slice()}`);

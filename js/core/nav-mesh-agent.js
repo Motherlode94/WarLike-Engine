@@ -204,8 +204,8 @@ export function navObstacles(entities,agent,mode){
  * Returns false when no path exists (the agent then stops, like Unity's partial path to nowhere).
  */
 /** @param {any[]} entities @param {any} o @param {{x:number,y:number}} target @param {string} mode */
-export function setAgentDestination(entities,o,target,mode){
- const s=agentState(o),c=o.navMeshAgent||defaultNavMeshAgent(),start=agentPoint(o,mode),radius=Math.max(0,n(c.radius,.5))*PX;
+export function calculateAgentPath(entities,o,target,mode){
+ const c=o.navMeshAgent||defaultNavMeshAgent(),start=agentPoint(o,mode),radius=Math.max(0,n(c.radius,.5))*PX;
  const obstacles=[...navObstacles(entities,o,mode),...navDynamicObstacles(entities,o,mode)],options={cellSize:Math.max(16,Math.min(64,radius*2||32)),padding:radius*.8,maxNodes:4000};
  const terrains=mode==='3d'?navTerrains(entities):[],slope=n(o.characterController?.slopeLimit,45);
  const water=mode==='3d'?createWaterQuery(entities):null;
@@ -226,8 +226,14 @@ export function setAgentDestination(entities,o,target,mode){
  };
  let path=Math.hypot(target.x-start.x,target.y-start.y)<1?[]:find(start,target);
  if(!path?.length&&Math.hypot(target.x-start.x,target.y-start.y)>=1){const links=navLinks(entities);path=links.length?routeThroughLinks(start,target,links,find)||[]:[]}
- s.destination={x:target.x,y:target.y};s.path=path||[];s.failed=!s.path.length&&Math.hypot(target.x-start.x,target.y-start.y)>=1;
- return !s.failed;
+ const points=path||[];let length=0,previous=start;
+ for(const point of points){length+=Math.hypot(point.x-previous.x,point.y-previous.y);previous=point}
+ return {success:points.length>0||Math.hypot(target.x-start.x,target.y-start.y)<1,points,length:length/PX};
+}
+/** @param {any[]} entities @param {any} o @param {{x:number,y:number}} target @param {string} mode */
+export function setAgentDestination(entities,o,target,mode){
+ const result=calculateAgentPath(entities,o,target,mode),s=agentState(o);
+ s.destination={x:target.x,y:target.y};s.path=result.points;s.failed=!result.success;return result.success;
 }
 /** Remaining distance along the path, in metres. */
 /** @param {any} o @param {string} mode */

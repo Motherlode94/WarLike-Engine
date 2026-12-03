@@ -58,6 +58,36 @@ export function navTerrainSegment(terrains,a,b,slope=45){
  return true;
 }
 
+// Conservative locomotion defaults: unknown/legacy surfaces keep their original speed.
+/** @type {Readonly<Record<string,number>>} */
+export const navSurfaceSpeed=Object.freeze({grass:1,soil:.9,sand:.65,snow:.55,rock:.8,mud:.5,road:1});
+/** @param {any[]} terrains @param {{x:number,y:number}} p */
+export function navSurfaceFactor(terrains,p){
+ let top=-Infinity,factor=1;
+ for(const o of terrains){
+  const t=o.terrainHeightfield,h=heightfieldAt3d(t,p.x/PX,p.y/PX);
+  if(h===null||h+n(o.elevation3d)<top)continue;
+  top=h+n(o.elevation3d);
+  const x=Math.round(clamp((p.x/PX-t.offsetX)/t.size+.5,0,1)*(t.resolution-1)),z=Math.round(clamp((p.y/PX-t.offsetZ)/t.size+.5,0,1)*(t.resolution-1));
+  const layer=t.paint?.[z*t.resolution+x];
+  factor=Object.prototype.hasOwnProperty.call(navSurfaceSpeed,layer)?n(navSurfaceSpeed[layer],1):1;
+ }
+ return factor;
+}
+/** @param {any[]} terrains @param {{x:number,y:number}} a @param {{x:number,y:number}} b */
+export function navTravelFactor(terrains,a,b){
+ const h1=navGroundHeight(terrains,a),h2=navGroundHeight(terrains,b),distance=Math.hypot(b.x-a.x,b.y-a.y)/PX;
+ const grade=h1===null||h2===null||distance<.0001?0:Math.abs(h2-h1)/distance;
+ return Math.min(navSurfaceFactor(terrains,a),navSurfaceFactor(terrains,b),navSurfaceFactor(terrains,{x:(a.x+b.x)/2,y:(a.y+b.y)/2}))/Math.sqrt(1+grade*grade);
+}
+/** @param {any[]} terrains @param {{x:number,y:number}} a @param {{x:number,y:number}} b */
+export function navTravelCost(terrains,a,b){
+ const length=Math.hypot(b.x-a.x,b.y-a.y),count=Math.max(1,Math.ceil(length/(PX*.25)));if(count>4096)return Infinity;
+ let sum=0,previous=a;
+ for(let i=1;i<=count;i++){const p={x:a.x+(b.x-a.x)*i/count,y:a.y+(b.y-a.y)*i/count};sum+=1/navTravelFactor(terrains,previous,p);previous=p}
+ return sum/count;
+}
+
 /** A land agent may wade in very shallow water, or walk on solid ice.
  * @param {ReturnType<typeof createWaterQuery>|null} query @param {any[]} terrains
  * @param {{x:number,y:number}} a @param {{x:number,y:number}} b @param {number} radius
@@ -147,10 +177,15 @@ export function setAgentDestination(entities,o,target,mode){
   const allowed=(/** @type {{x:number,y:number}} */from,/** @type {{x:number,y:number}} */to)=>(!terrains.length||navTerrainSegment(terrains,from,to,slope))&&navDrySegment(water,terrains,from,to,radius);
   let previous=a,valid=path.length>0;
   for(const point of path){if(!allowed(previous,point)){valid=false;break}previous=point}
-  if(valid)return path;
+  // Keep the native fast path for uniform flat travel. Weighted terrain needs JS A*.
+  const weighted=terrains.some(t=>Array.isArray(t.terrainHeightfield.paint)&&t.terrainHeightfield.paint.some((/** @type {string} */layer)=>Object.prototype.hasOwnProperty.call(navSurfaceSpeed,layer)&&navSurfaceSpeed[layer]<1)||t.terrainHeightfield.heights.some((/** @type {number} */h)=>h!==t.terrainHeightfield.heights[0]));
+  if(valid&&!weighted)return path;
   // A terrain-aware A* explores alternative edges instead of rejecting the planar route.
   // Native pathfinding currently accepts rectangles only, so use the shared JS search for this fallback.
-  return findPath(a,b,obstacles,{...options,smooth:false,edgeAllowed:allowed});
+  const alternative=findPath(a,b,obstacles,{...options,smooth:false,edgeAllowed:allowed,...(weighted?{edgeCost:(/** @type {{x:number,y:number}} */from,/** @type {{x:number,y:number}} */to)=>navTravelCost(terrains,from,to)}:{})});
+  if(!valid)return alternative;if(!alternative.length)return path;
+  const total=(/** @type {{x:number,y:number}[]} */points)=>{let from=a,sum=0;for(const to of points){sum+=Math.hypot(to.x-from.x,to.y-from.y)*navTravelCost(terrains,from,to);from=to}return sum};
+  return total(alternative)<total(path)?alternative:path;
  };
  let path=Math.hypot(target.x-start.x,target.y-start.y)<1?[]:find(start,target);
  if(!path?.length&&Math.hypot(target.x-start.x,target.y-start.y)>=1){const links=navLinks(entities);path=links.length?routeThroughLinks(start,target,links,find)||[]:[]}
@@ -170,8 +205,11 @@ export function updateNavMeshAgents(entities,dt,mode){
  const water=mode==='3d'?(activeWaterQuery()||createWaterQuery(entities)):null;
  for(const o of entities){
   if(!on(o))continue;const s=states.get(o);if(!s)continue;const c=o.navMeshAgent;
-  const speed=Math.max(0,n(c.speed,3.5))*PX,accel=Math.max(.01,n(c.acceleration,8))*PX,stop=Math.max(0,n(c.stoppingDistance))*PX;
+  const baseSpeed=Math.max(0,n(c.speed,3.5))*PX,accel=Math.max(.01,n(c.acceleration,8))*PX,stop=Math.max(0,n(c.stoppingDistance))*PX;
   let p=agentPoint(o,mode);
+  const surfaces=mode==='3d'?navTerrains(entities):[],heading=s.path[0]||p,dist=Math.hypot(heading.x-p.x,heading.y-p.y)||1;
+  const look={x:p.x+(heading.x-p.x)*Math.min(16,dist)/dist,y:p.y+(heading.y-p.y)*Math.min(16,dist)/dist};
+  const speed=baseSpeed*navTravelFactor(surfaces,p,look);
   const cooldown=Math.max(0,(retryDelay.get(o)||0)-frame);retryDelay.set(o,cooldown);
   if(!s.stopped&&s.failed&&s.destination&&cooldown===0){retryDelay.set(o,.5);setAgentDestination(entities,o,s.destination,mode)}
   // Corners reached this frame are passed.

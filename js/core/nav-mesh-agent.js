@@ -59,6 +59,7 @@ export function navTerrainSegment(terrains,a,b,slope=45){
 }
 
 // Conservative locomotion defaults: unknown/legacy surfaces keep their original speed.
+/** @type {Readonly<Record<string,number>>} */
 export const navSurfaceSpeed=Object.freeze({grass:1,soil:.9,sand:.65,snow:.55,rock:.8,mud:.5,road:1});
 /** @param {any[]} terrains @param {{x:number,y:number}} p */
 export function navSurfaceFactor(terrains,p){
@@ -177,7 +178,7 @@ export function setAgentDestination(entities,o,target,mode){
   let previous=a,valid=path.length>0;
   for(const point of path){if(!allowed(previous,point)){valid=false;break}previous=point}
   // Keep the native fast path for uniform flat travel. Weighted terrain needs JS A*.
-  const weighted=terrains.some(t=>Array.isArray(t.terrainHeightfield.paint)&&t.terrainHeightfield.paint.some(layer=>Object.prototype.hasOwnProperty.call(navSurfaceSpeed,layer)&&navSurfaceSpeed[layer]<1)||t.terrainHeightfield.heights.some(h=>h!==t.terrainHeightfield.heights[0]));
+  const weighted=terrains.some(t=>Array.isArray(t.terrainHeightfield.paint)&&t.terrainHeightfield.paint.some((/** @type {string} */layer)=>Object.prototype.hasOwnProperty.call(navSurfaceSpeed,layer)&&navSurfaceSpeed[layer]<1)||t.terrainHeightfield.heights.some((/** @type {number} */h)=>h!==t.terrainHeightfield.heights[0]));
   if(valid&&!weighted)return path;
   // A terrain-aware A* explores alternative edges instead of rejecting the planar route.
   // Native pathfinding currently accepts rectangles only, so use the shared JS search for this fallback.

@@ -61,6 +61,41 @@ douce, changement automatique et éclairs. La pluie et la neige sont un calque p
 en jeu seulement. Blueprint « Météo » pour changer de temps ; variables `weather_type`,
 `weather_cloud`, `weather_rain`, `weather_snow`, `weather_fog`, `weather_wind`.
 
+## Rayons, brume, nuages, température globale (3D) — gérables par toutes les méthodes
+
+Champs ajoutés au **Sky** (tous neutres : un Sky enregistré avant les ignore et s'affiche comme avant) :
+
+| Réglage | Effet |
+|---|---|
+| Rayons de lumière, intensité (0–3), longueur (part de l'écran) | Rayons du soleil à l'écran : le ciel clair autour du soleil, étiré vers lui ; troncs, feuillages, murs et trous des nuages les découpent. Caméras en perspective, soleil dans le champ ou juste au bord. Marchent même au niveau graphique sans post-traitement. |
+| Brume : Automatique / Personnalisée / Aucune ; densité, couleur, début (m), épaisseur en hauteur (m) | Automatique = la brume d'origine (22 m, gris-bleu). Personnalisée : densité × (0 = aucune), couleur, distance où elle commence, et amincissement en altitude (0 = partout). |
+| Nuages dans le ciel, couverture sans Weather, taille, vitesse, ombres | Couche de nuages à 600 m dans le ciel 3D ; avec un Weather, la couverture suit la météo (dégagé → orage) et la dérive suit le vent. Leurs ombres passent sur le sol. Un Sky créé depuis le menu les a activés. |
+
+Champs ajoutés au **Weather** : **Température globale** (désactivée par défaut), **Température de base** (°C),
+**Écart jour / nuit** (°C). Activée, la température suit l'heure (plus chaud à 15 h, plus froid à 3 h), baisse
+sous les nuages, la pluie et l'orage, reste sous 0 °C quand il neige — et **remplace le °C de chaque rivière et
+lac Gaia** : l'eau gèle (glace praticable), porte des plaques de glace ou fume avec elle, en éditeur et en jeu.
+
+### Les mêmes réglages partout
+`js/core/environment-controls.js` est la seule porte d'entrée ; l'Inspector, WarScript et Blueprint règlent les
+mêmes champs, avec les mêmes bornes.
+
+- **Inspector** : composants Sky et Weather.
+- **WarScript** :
+  - `Sky.Set("rayIntensity", 1.2f)`, `Sky.Get("hazeDensity")`, `Sky.SetEnabled("clouds", true)`, `Sky.IsEnabled("rays")`,
+    `Sky.SetHour(18.5f)`, `Sky.GetHour()`, `Sky.SetHazeColor(new Color(1f, .6f, .3f))` ;
+  - `Weather.SetType("rain", 0.8f, 3f)`, `Weather.GetType()`, `Weather.Set("windStrength", 1f)`, `Weather.Temperature()`.
+- **Blueprint / WarNode** : actions « Ciel et météo · Régler une valeur », « Ciel et météo · Activer / désactiver »,
+  « Ciel · Couleur de la brume » (en plus de « Weather · Changer le temps » et « Ciel · Régler l'heure ») ; données
+  « Ciel et météo · Lire une valeur » et « Météo · Temps actuel ».
+
+Noms des valeurs : `hour`, `dayMinutes`, `sunSize`, `glow`, `rayIntensity`, `rayLength`, `hazeDensity`, `hazeStart`,
+`hazeHeight`, `cloudCover`, `cloudScale`, `cloudSpeed`, `weatherIntensity`, `windDirection`, `windStrength`,
+`transition`, `temperature`, `dayNightSwing` ; en lecture seule : `currentTemperature`, `cloud`, `rain`, `snow`,
+`fog`, `storm`. Options : `rays`, `clouds`, `cloudShadows`, `cycle`, `sun`, `moon`, `stars`, `lightning`,
+`globalTemperature`. Monter `rayIntensity` allume les rayons ; régler une valeur de brume la passe en
+Personnalisée ; régler `temperature` active la température globale.
+
 ## En 2D
 
 Mêmes composants, mêmes champs, dessinés avec ce qu'un canvas 2D sait faire

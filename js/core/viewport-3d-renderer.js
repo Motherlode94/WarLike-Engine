@@ -5,7 +5,7 @@ import {activeSceneCamera,isFullViewport3d,renderingCameras3d,sceneCameraView,su
 import {affineCorrection3d,boneSocketTransform3d,normalMatrix3d,updateAffineEditorPose3d,updateEditorEntityHierarchy3d} from './scene-graph-v2.js';
 import {animationClipForState,deformGlbParts,sampleRigPose} from './gltf-animation.js';
 import {animatorPoseOptions} from './animator-graph.js';
-import {atmosphereFrame} from './atmosphere.js';
+import {atmosphereFrame,skyEffects,cloudDrift3d,environmentTemperature,sunShafts3d} from './atmosphere.js';
 import {occlusionFades3d} from './occlusion-3d.js';
 import {billboardRotation,lodCulled,receivesShadows,shadowCasting} from './unity-misc-components.js';
 import {cacheAnimationGeometry,hasSkeletalPreview,sampleEntityRigPose,skeletalClips,skeletalFrame} from './skeletal-animation.js';
@@ -54,7 +54,7 @@ import {solidBody3d} from './collision-3d.js';
 import {state} from './state.js';
 import {terrainSurfaceMesh3d} from './gaia-terrain-sculpt.js';
 import {createWaterPass3d} from './gaia-water-pass.js';
-import {validRiver,validLake,riverMesh,lakeMesh,waterStyles,waterPhase,waterTemperature,createWaterQuery,waterSignature,setActiveWaterQuery} from './gaia-water.js';
+import {validRiver,validLake,riverMesh,lakeMesh,waterStyles,waterPhase,waterTemperature,createWaterQuery,waterSignature,setActiveWaterQuery,setGlobalWaterTemperature} from './gaia-water.js';
 import {validTerrainScatter,scatterInstances,scatterObstacleSignature,scatterMesh,scatterKinds} from './gaia-scatter.js';
 import {tickFxRuntime,emitFx} from './fx-runtime.js';
 import {createWaterInteraction} from './gaia-water-interaction.js';
@@ -133,6 +133,8 @@ export const program3d=gl=>{
  uniform vec3 uFlashPos,uFlashDir;
  uniform float uFlashPower;
  uniform vec3 uSunDir,uSunColor;
+ // Sky › haze (legacy values without a Sky), clouds (cover, scale, shadows 0/1, unused) and their drift.
+ uniform vec3 uHazeColor;uniform float uHazeDensity,uHazeStart,uHazeHeight;uniform vec4 uClouds;uniform vec2 uCloudDrift;
  uniform float uSunIntensity,uAmbient;
  uniform float uEnvironmentMaxLod;uniform bool uEnvironmentEnabled;uniform samplerCube uEnvironmentSharp,uEnvironmentDiffuse;uniform int uProbeCount;uniform vec3 uProbePositions[4],uProbeTints[4];uniform float uProbeRadius[4],uProbeStrength[4];
  uniform bool uShadowPass,uShadowsEnabled,uViewModel;uniform sampler2D uShadowMap;uniform float uShadowTexelSize,uShadowBias;uniform vec3 uShadowEye,uShadowRight,uShadowUp,uShadowForward;uniform float uShadowExtent,uShadowNear,uShadowFar;
@@ -167,6 +169,16 @@ export const program3d=gl=>{
  vec3 packShadowDepth(float depth){vec3 e=fract(depth*vec3(1.,255.,65025.));e.xy-=e.yz/255.;return e;}
  float unpackShadowDepth(vec4 p){return dot(p.rgb,vec3(1.,1./255.,1./65025.));}
  vec3 rgbmEnvironment(vec4 texel){return texel.rgb*texel.a*8.;}
+ // Clouds (shared with the sky pass): value noise on a layer 600 m up, seen along the sun's direction.
+ float cloudHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+ float cloudNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(cloudHash(i),cloudHash(i+vec2(1.,0.)),f.x),mix(cloudHash(i+vec2(0.,1.)),cloudHash(i+vec2(1.,1.)),f.x),f.y);}
+ float cloudDensity(vec2 uv,float cover){float v=0.,a=.5;for(int i=0;i<4;i++){v+=cloudNoise(uv)*a;uv=uv*2.03+vec2(17.1,9.2);a*=.5;}return smoothstep(1.-cover,1.-cover+.28,v*1.07);}
+ float cloudShadowAt(vec3 p){
+  if(uClouds.x<=0.||uClouds.z<.5)return 1.;
+  vec3 L=normalize(uSunDir);if(L.y<=.02)return 1.;
+  vec2 onLayer=p.xz+L.xz*(600.-p.y)/L.y;
+  return 1.-.7*cloudDensity(onLayer/(320.*uClouds.y)+uCloudDrift,uClouds.x);
+ }
  float sunShadowVisibility(vec3 position,vec3 normal,vec3 sunDirection){
   if(!uShadowsEnabled||uViewModel)return 1.;
   vec3 toLight=position-uShadowEye;
@@ -275,7 +287,7 @@ export const program3d=gl=>{
   indirectSpecular=environmentSpecular*uAmbient*ao*environmentReflectance;
  }
  vec3 indirect=indirectDiffuse+indirectSpecular;
- vec3 direct=directBRDF(baseColor.rgb,metallic,roughness,normal,viewDir,normalize(uSunDir))*uSunColor*uSunIntensity*mix(1.,sunShadowVisibility(vWorld,normal,uSunDir),uSunShadowStrength);
+ vec3 direct=directBRDF(baseColor.rgb,metallic,roughness,normal,viewDir,normalize(uSunDir))*uSunColor*uSunIntensity*mix(1.,sunShadowVisibility(vWorld,normal,uSunDir),uSunShadowStrength)*cloudShadowAt(vWorld);
  for(int i=0;i<8;i++){
   if(i>=uLightCount)break;
   vec3 displacement=uLightPos[i]-vWorld;
@@ -303,8 +315,10 @@ export const program3d=gl=>{
  vec3 emissive=uEmissive;if(uHasEmissiveMap)emissive*=pow(texture2D(uEmissiveMap,vMaterialUV1.zw).rgb,vec3(2.2));
  vec3 lit=(uUnlit?baseColor.rgb:indirect+direct)+emissive;
  float eyeDistance=length(uEye-vWorld);
- float fog=1.-exp(-pow(max(0.,eyeDistance-22.)*uFogDensity,2.));
- float fogAmount=clamp(fog,0.,.87);vec3 fogTint=vec3(.24,.34,.43);
+ // Haze: the historical one by default; the Sky can set its density, colour, start and height.
+ float hazeThin=uHazeHeight>0.?exp(-max((uEye.y+vWorld.y)*.5,0.)/uHazeHeight):1.;
+ float fog=1.-exp(-pow(max(0.,eyeDistance-uHazeStart)*uFogDensity*uHazeDensity,2.));
+ float fogAmount=clamp(fog*hazeThin,0.,.87);vec3 fogTint=uHazeColor;
  // Fog of a Volume or of the weather (Unity's modes), laid over the haze above.
  if(uFogBlend>0.){
   float amount=uFogMode==1?clamp((eyeDistance-uFogStart)/max(uFogEnd-uFogStart,.001),0.,1.):uFogMode==2?1.-exp(-eyeDistance*uFogVolumeDensity):1.-exp(-pow(eyeDistance*uFogVolumeDensity,2.));
@@ -437,7 +451,7 @@ export function createRenderer3d(vp){
  let program;
  try{program=program3d(gl)}catch(err){renderFailure('Compilation shader : '+String(err.message||err));{vp.failureApi={setEnabled:()=>false,focus:()=>{},syncToWorkspace:()=>renderFailure(view3d.error)};return false}}
  const loc=n=>gl.getUniformLocation(program,n);
- const u={fogColor:loc('uFogColor'),fogStart:loc('uFogStart'),fogEnd:loc('uFogEnd'),fogBlend:loc('uFogBlend'),fogVolumeDensity:loc('uFogVolumeDensity'),fogMode:loc('uFogMode'),fogBase:loc('uFogBase'),fogFalloff:loc('uFogFalloff'),fogSun:loc('uFogSun'),toneMapping:loc('uToneMapping'),softShadows:loc('uSoftShadows'),eye:loc('uEye'),right:loc('uRight'),up:loc('uUp'),forward:loc('uForward'),pos:loc('uPosition'),scale:loc('uScale'),rotation:loc('uRotation'),aspect:loc('uAspect'),projectionFactor:loc('uProjectionFactor'),nearClip:loc('uNearClip'),farClip:loc('uFarClip'),orthographic:loc('uOrthographic'),orthoSize:loc('uOrthoSize'),color:loc('uColor'),roughness:loc('uRoughness'),metallic:loc('uMetallic'),exposure:loc('uExposure'),fogDensity:loc('uFogDensity'),flashPos:loc('uFlashPos'),flashDir:loc('uFlashDir'),flashPower:loc('uFlashPower'),sunDir:loc('uSunDir'),sunColor:loc('uSunColor'),sunIntensity:loc('uSunIntensity'),ambient:loc('uAmbient'),lightCount:loc('uLightCount'),lightPos:loc('uLightPos[0]'),lightColor:loc('uLightColor[0]'),lightDir:loc('uLightDir[0]'),lightPower:loc('uLightPower[0]'),lightRange:loc('uLightRange[0]'),lightCone:loc('uLightCone[0]'),lightSpot:loc('uLightSpot[0]'),lightInner:loc('uLightInner[0]'),lightShadow:loc('uLightShadow[0]'),localShadowAtlas:loc('uLocalShadowAtlas'),localShadowTexel:loc('uLocalShadowTexel'),localShadows:loc('uLocalShadows'),ambientSky:loc('uAmbientSky'),ambientCustom:loc('uAmbientCustom'),ambientScale:loc('uAmbientScale'),ambientGround:loc('uAmbientGround'),sunShadowStrength:loc('uSunShadowStrength'),shadowPerspective:loc('uShadowPerspective'),shadowFactor:loc('uShadowFactor'),shadowPass:loc('uShadowPass'),shadowEnabled:loc('uShadowsEnabled'),shadowMap:loc('uShadowMap'),shadowTexel:loc('uShadowTexelSize'),shadowBias:loc('uShadowBias'),shadowEye:loc('uShadowEye'),shadowRight:loc('uShadowRight'),shadowUp:loc('uShadowUp'),shadowForward:loc('uShadowForward'),shadowExtent:loc('uShadowExtent'),shadowNear:loc('uShadowNear'),shadowFar:loc('uShadowFar'),environmentMaxLod:loc('uEnvironmentMaxLod'),environmentEnabled:loc('uEnvironmentEnabled'),environmentSharp:loc('uEnvironmentSharp'),environmentDiffuse:loc('uEnvironmentDiffuse'),probeCount:loc('uProbeCount'),probePositions:loc('uProbePositions[0]'),probeTints:loc('uProbeTints[0]'),probeRadius:loc('uProbeRadius[0]'),probeStrength:loc('uProbeStrength[0]'),wind:loc('uWind'),foliage:loc('uFoliage')};
+ const u={hazeColor:loc('uHazeColor'),hazeDensity:loc('uHazeDensity'),hazeStart:loc('uHazeStart'),hazeHeight:loc('uHazeHeight'),clouds:loc('uClouds'),cloudDrift:loc('uCloudDrift'),fogColor:loc('uFogColor'),fogStart:loc('uFogStart'),fogEnd:loc('uFogEnd'),fogBlend:loc('uFogBlend'),fogVolumeDensity:loc('uFogVolumeDensity'),fogMode:loc('uFogMode'),fogBase:loc('uFogBase'),fogFalloff:loc('uFogFalloff'),fogSun:loc('uFogSun'),toneMapping:loc('uToneMapping'),softShadows:loc('uSoftShadows'),eye:loc('uEye'),right:loc('uRight'),up:loc('uUp'),forward:loc('uForward'),pos:loc('uPosition'),scale:loc('uScale'),rotation:loc('uRotation'),aspect:loc('uAspect'),projectionFactor:loc('uProjectionFactor'),nearClip:loc('uNearClip'),farClip:loc('uFarClip'),orthographic:loc('uOrthographic'),orthoSize:loc('uOrthoSize'),color:loc('uColor'),roughness:loc('uRoughness'),metallic:loc('uMetallic'),exposure:loc('uExposure'),fogDensity:loc('uFogDensity'),flashPos:loc('uFlashPos'),flashDir:loc('uFlashDir'),flashPower:loc('uFlashPower'),sunDir:loc('uSunDir'),sunColor:loc('uSunColor'),sunIntensity:loc('uSunIntensity'),ambient:loc('uAmbient'),lightCount:loc('uLightCount'),lightPos:loc('uLightPos[0]'),lightColor:loc('uLightColor[0]'),lightDir:loc('uLightDir[0]'),lightPower:loc('uLightPower[0]'),lightRange:loc('uLightRange[0]'),lightCone:loc('uLightCone[0]'),lightSpot:loc('uLightSpot[0]'),lightInner:loc('uLightInner[0]'),lightShadow:loc('uLightShadow[0]'),localShadowAtlas:loc('uLocalShadowAtlas'),localShadowTexel:loc('uLocalShadowTexel'),localShadows:loc('uLocalShadows'),ambientSky:loc('uAmbientSky'),ambientCustom:loc('uAmbientCustom'),ambientScale:loc('uAmbientScale'),ambientGround:loc('uAmbientGround'),sunShadowStrength:loc('uSunShadowStrength'),shadowPerspective:loc('uShadowPerspective'),shadowFactor:loc('uShadowFactor'),shadowPass:loc('uShadowPass'),shadowEnabled:loc('uShadowsEnabled'),shadowMap:loc('uShadowMap'),shadowTexel:loc('uShadowTexelSize'),shadowBias:loc('uShadowBias'),shadowEye:loc('uShadowEye'),shadowRight:loc('uShadowRight'),shadowUp:loc('uShadowUp'),shadowForward:loc('uShadowForward'),shadowExtent:loc('uShadowExtent'),shadowNear:loc('uShadowNear'),shadowFar:loc('uShadowFar'),environmentMaxLod:loc('uEnvironmentMaxLod'),environmentEnabled:loc('uEnvironmentEnabled'),environmentSharp:loc('uEnvironmentSharp'),environmentDiffuse:loc('uEnvironmentDiffuse'),probeCount:loc('uProbeCount'),probePositions:loc('uProbePositions[0]'),probeTints:loc('uProbeTints[0]'),probeRadius:loc('uProbeRadius[0]'),probeStrength:loc('uProbeStrength[0]'),wind:loc('uWind'),foliage:loc('uFoliage')};
  let environmentIbl=null,lastIblSignature='',importedHdr=null;
  let hdrOperation=0;
  const announceHdri=(event,detail)=>globalThis.window?.dispatchEvent(new CustomEvent(event,{detail}));
@@ -683,6 +697,8 @@ export function createRenderer3d(vp){
   // Sky and Weather components adjust the sun the scene already has (clouds dim it, lightning
   // lights everything up); Volume components and the weather decide the fog and the post-processing.
   // Without any of them, everything below is exactly what it was.
+  // Weather › global temperature: the water of the scene freezes, thaws or steams with it (every frame, editor and game).
+  view3d.globalTemperature=setGlobalWaterTemperature(environmentTemperature(state.entities,lighting.hour,{playing:state.playing}));
   const atmosphere=atmosphereFrame(state.entities,sunAt(undefined,state.entities,{sunSource:sunSourceId(gameProject.lighting)}),lighting.hour,{playing:state.playing,manualSun:state.entities.some(o=>o?.lightType==='directional'&&o.lightDirectionMode==='transform'&&o.enabled!==false&&o.lightEnabled!==false)}),solar=atmosphere.solar;
   const viewCamera=vp.camera();view3d.lastCamera=viewCamera;const volumeFrame=resolveVolumes(state.entities,viewCamera.eye,{sceneFog:renderSettingsFog(gameProject.lighting),post:graphicsProfile3d().post,weatherFog:atmosphere.fog}),sceneFog=underwaterFog(volumeFrame.fog,viewCamera);const waterRipples=updateWaterRipples(now/1000);view3d.waterRipples=waterRipples.length;view3d.volumes=volumeFrame.count;
   // The share of the sky taken by the fog; with a Sky component the sky pass does it per pixel.
@@ -694,7 +710,7 @@ export function createRenderer3d(vp){
   gl.disable(gl.SCISSOR_TEST);gl.depthMask(true);
   if(liveOutput&&!isFullViewport3d(liveOutput.rect)){gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)}
   clearCameraAreaWith(gl,liveOutput,mainRect,mainRect,clearSolar,true);
-  if(atmosphere.sky&&(liveOutput?.clearFlags||'skybox')==='skybox'&&viewCamera.projection!=='orthographic')skyPass?.draw(atmosphere.sky,viewCamera,mainRect.width/Math.max(1,mainRect.height),{color:sceneFog.color,amount:skyHaze,top:sceneFog.falloff>0?.9:.25});
+  if(atmosphere.sky&&(liveOutput?.clearFlags||'skybox')==='skybox'&&viewCamera.projection!=='orthographic')skyPass?.draw(atmosphere.sky,viewCamera,mainRect.width/Math.max(1,mainRect.height),{color:sceneFog.color,amount:skyHaze,top:sceneFog.falloff>0?.9:.25},atmosphere.effects?.clouds||null,cloudDrift3d(atmosphere.effects?.clouds,now/1000));
   if(!liveOutput||isFullViewport3d(liveOutput.rect))gl.disable(gl.SCISSOR_TEST);
   if(state.playing&&!activeSceneCamera(state.entities)&&!vp.isFps()&&playableActor(state.entities)){const actor=playableActor(state.entities),rig=cameraRigFor(actor),desired=sceneCamera3d(view3d.target,view3d.yaw,view3d.pitch,view3d.radius);vp.boomDistance=rig.collision?resolveCameraBoom(view3d.target,desired.eye,state.entities.filter(o=>o!==actor&&solidBody3d(o)).map(cameraObstacleForEntity),{previousDistance:vp.boomDistance,dt:vp.cameraFrame}).distance:view3d.radius}
   gl.useProgram(program);gl.uniform1i(u.shadowPass,0);gl.uniform1i(u.shadowEnabled,0);let cam=vp.camera();view3d.lastCamera=cam;vp.drawnPose=state.playing?cam:null;view3d.lastViewport={width:w,height:h};
@@ -704,6 +720,10 @@ export function createRenderer3d(vp){
   setProjectionUniforms(gl,u,cam);
   gl.uniform3fv(u.sunDir,solar.direction);gl.uniform3fv(u.sunColor,solar.color);
   gl.uniform1f(u.exposure,renderQuality.exposure3d);gl.uniform1f(u.fogDensity,renderQuality.fog3d);
+  // Sky › haze, rays and clouds (legacy haze and none of the others without a Sky that asks for them).
+  {const fx=atmosphere.effects||skyEffects([]),hz=fx.haze,cl=fx.clouds,drift=cloudDrift3d(cl,now/1000);view3d.lastSkyEffects={rays:fx.rays,haze:hz,clouds:cl,drift};
+   gl.uniform3fv(u.hazeColor,hz.color);gl.uniform1f(u.hazeDensity,hz.density);gl.uniform1f(u.hazeStart,hz.start);gl.uniform1f(u.hazeHeight,hz.height);
+   gl.uniform4f(u.clouds,cl?cl.cover:0,cl?cl.scale:1,cl&&cl.shadows?1:0,0);gl.uniform2f(u.cloudDrift,drift[0],drift[1]);}
   gl.uniform1f(u.fogBlend,sceneFog.blend);if(sceneFog.blend>0){gl.uniform1i(u.fogMode,sceneFog.mode);gl.uniform3fv(u.fogColor,sceneFog.color);gl.uniform1f(u.fogVolumeDensity,sceneFog.density);gl.uniform1f(u.fogStart,sceneFog.start);gl.uniform1f(u.fogEnd,sceneFog.end);gl.uniform1f(u.fogBase,sceneFog.base);gl.uniform1f(u.fogFalloff,sceneFog.falloff);gl.uniform1f(u.fogSun,sceneFog.sun)}
   {const level=graphicsProfile3d();gl.uniform1i(u.toneMapping,level.toneMapping);gl.uniform1i(u.softShadows,level.softShadows&&solar.shadows!=='hard'?1:0);}
   gl.uniform1f(u.sunIntensity,solar.intensity);gl.uniform1f(u.ambient,solar.ambient);
@@ -1324,7 +1344,7 @@ export function createRenderer3d(vp){
    gl.uniform1f(u.aspect,w/h);setProjectionUniforms(gl,u,cam);gl.uniform3fv(u.flashPos,cam.eye);gl.uniform3fv(u.flashDir,cam.forward);
   }else if(liveOutput&&!isFullViewport3d(liveOutput.rect)){gl.disable(gl.SCISSOR_TEST);gl.viewport(0,0,canvas.width,canvas.height)}
   // Post-processing (Unity URP-style Volume stack) on the finished frame of every camera.
-  postStack?.apply(volumeFrame.post,canvas.width,canvas.height);
+  {const shafts=sunShafts3d(atmosphere.effects?.rays,atmosphere.solar.direction,view3d.lastCamera,canvas.width/Math.max(1,canvas.height),atmosphere.solar.color);view3d.lastShafts=shafts;view3d.lastSunDirection=atmosphere.solar.direction;view3d.lastPostApplied=postStack?.apply(volumeFrame.post,canvas.width,canvas.height,shafts)??false}
   // Render the selected Main Camera through the SAME WebGL material pipeline.
   // This is a 320x180 offscreen pass: no duplicate renderer, no editor layout change.
   // Throttled so large authored scenes remain responsive.

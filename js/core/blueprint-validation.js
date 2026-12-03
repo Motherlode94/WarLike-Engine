@@ -33,6 +33,8 @@ export function inspectBlueprintGame(entities,{project=gameProject,requirePlayer
    if(a.type==='loadScene'&&!knownScenes.has(String(a.value||a.key)))add('error','Scène de destination absente : '+String(a.value||a.key),owner.id);
    if(a.type==='spawnObject'&&!ids.has(Number(a.value)))add('error','Modèle d’instance absent : '+a.value,owner.id);
    if(a.type==='branch'){checkConditions(a.conditions,owner);scan(a.thenInstructions,owner,depth+1);scan(a.elseInstructions,owner,depth+1)}
+   // Flow nodes: Sequence outputs, loop bodies, Flip Flop A / B.
+   if(a.flow&&typeof a.flow==='object')for(const steps of [...(Array.isArray(a.flow.outs)?a.flow.outs:[]),a.flow.body,a.flow.a,a.flow.b])scan(steps,owner,depth+1);
   }
  };
  for(const f of project.functions||[]){if(!f||typeof f!=='object')continue;if(f.graph){try{scan(compileGraph(f.graph).instructions,{id:null})}catch(error){add('error',error.message)}}else scan(f.instructions,{id:null})}

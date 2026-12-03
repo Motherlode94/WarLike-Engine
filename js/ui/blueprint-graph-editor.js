@@ -1,6 +1,7 @@
 import {connectBlueprintPorts} from '../core/blueprint-connections.js';
 import {duplicateWarNode,removeWarNode,summarizeWarNodeGraph} from '../core/warnode-editor-operations.js';
 import {dataOperations,dataNodePorts,canConnectData} from '../core/blueprint-ports.js';
+import {execOutputs,isFlowType} from '../core/blueprint-flow.js';
 import {editDataNode} from './blueprint-data-editor.js';
 import {installBlueprintGraphMenu} from './blueprint-graph-menu.js';
 import {gameProject} from '../core/game-project.js';
@@ -29,14 +30,14 @@ export function renderBlueprintGraph(host,sequence,save,options={}){
  // moved down to the first free slot instead of being stacked on an existing node.
  const freeSpot=(x,y,ignore=null)=>{for(let guard=0;guard<50&&graph.nodes.some(o=>o!==ignore&&Math.abs((o.x||0)-x)<250&&Math.abs((o.y||0)-y)<150);guard++)y+=170;return {x,y}};
  const add=(kind,actionType='message',position=null)=>{
-  const chosen=node(pending?.from||selected),source=chosen?.kind!=='data'&&chosen||graph.nodes.findLast(n=>n.kind==='action')||graph.nodes.find(n=>n.kind==='event'),port=pending?.port||(source?.kind==='condition'?'true':'next');
+  const chosen=node(pending?.from||selected),source=chosen?.kind!=='data'&&chosen||graph.nodes.findLast(n=>n.kind==='action')||graph.nodes.find(n=>n.kind==='event'),port=pending?.port||execOutputs(source)[0]?.port||'next';
   if(!source)return;
   const id='node-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,6),next={id,kind,x:source.x+310,y:source.y+(port==='false'?220:0)};
-  if(kind==='action')next.action={type:actionType,...(actionType==='message'?{value:'Nouvelle action'}:{})};else next.conditions=[{type:'variable',key:'score',operator:'>=',value:1}];
+  if(kind==='action')next.action={type:actionType,...(actionType==='message'?{value:'Nouvelle action'}:actionType==='forLoop'?{first:0,last:3}:actionType==='sequenceFlow'?{value:2}:actionType==='whileLoop'?{condition:false}:actionType==='forEachWithTag'?{value:'Ennemi'}:actionType==='setScriptField'?{script:'Player',field:'health',valueType:'number',value:'0'}:actionType==='callScriptMethod'?{script:'Player',method:'Jump',value:'',resultKey:''}:{})};else next.conditions=[{type:'variable',key:'score',operator:'>=',value:1}];
   if(position){next.x=Math.max(20,position.x);next.y=Math.max(20,position.y);}else Object.assign(next,freeSpot(next.x,next.y));
   const connect=!position||!!pending&&pending.kind!=='data';
   const old=connect&&graph.links.find(edge=>edge.kind!=='data'&&edge.from===source.id&&graphPort(edge)===port);
-  graph.nodes.push(next);if(connect){graph.links=graph.links.filter(edge=>edge!==old);graph.links.push({from:source.id,to:id,port});if(old)graph.links.push({from:id,to:old.to,port:kind==='condition'?'true':'next'});}pending=null;
+  graph.nodes.push(next);if(connect){graph.links=graph.links.filter(edge=>edge!==old);graph.links.push({from:source.id,to:id,port});if(old)graph.links.push({from:id,to:old.to,port:execOutputs(next).at(-1)?.port||'next'});}pending=null;
   options.onSelect?.(id);selected=id;update('Ajouter un nœud');
  };
  button(toolbar,'＋ Donnée',()=>{const anchor=node(selected)||graph.nodes[0],id='data-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,6);graph.version=3;graph.nodes.push({id,kind:'data',op:'constant',valueType:'number',value:0,...freeSpot(anchor.x,anchor.y+260),inputs:{}});selected=id;options.onSelect?.(id);update('Ajouter un nœud de données')},'bp-secondary');
@@ -92,20 +93,21 @@ export function renderBlueprintGraph(host,sequence,save,options={}){
  function selectNode(id){selected=id;options.onSelect?.(id);for(const [key,box] of boxes)box.classList.toggle('is-selected',id===key);details()}
  function removeSelected(){if(state.playing)return;const result=removeWarNode(graph,selected);if(!result.ok){validation.textContent=result.error;return}selected=graph.nodes[0]?.id;options.onSelect?.(selected);update('Supprimer le nœud')}
  for(const n of graph.nodes){
-  const box=element('article','bp-node-v2'),header=element('div','bp-node-drag'),kind=element('span','bp-node-kind',n.kind==='data'?'DONNÉE':n.kind==='event'?'ÉVÉNEMENT':n.kind==='condition'?'CONDITION':'ACTION');box.classList.toggle('has-breakpoint',!!n.breakpoint);box.dataset.nodeId=n.id;box.dataset.kind=n.kind;box.style.left=n.x+'px';box.style.top=n.y+'px';header.append(kind,element('span','bp-node-menu','⠿'));box.append(header);
+  const box=element('article','bp-node-v2'),header=element('div','bp-node-drag'),kind=element('span','bp-node-kind',n.kind==='data'?'DONNÉE':n.kind==='event'?'ÉVÉNEMENT':n.kind==='condition'?'CONDITION':isFlowType(n.action?.type)?'FLUX':'ACTION');box.classList.toggle('has-breakpoint',!!n.breakpoint);box.dataset.nodeId=n.id;box.dataset.kind=n.kind;box.style.left=n.x+'px';box.style.top=n.y+'px';header.append(kind,element('span','bp-node-menu','⠿'));box.append(header);
   box.append(element('strong','bp-node-label',n.kind==='data'?dataOperations[n.op]:n.kind==='condition'?'Si / Sinon':labelFor(n.kind==='event'?n.event:n.action?.type,n.kind)),element('span','bp-node-description',n.kind==='data'?dataNodePorts(n).outputs[0]?.type:n.kind==='condition'?(n.conditions?.length||0)+' condition(s)':n.kind==='event'?(sequence.signal?'Signal : '+sequence.signal:sequence.key?'Touche '+String(sequence.key).toUpperCase():'Début du comportement'):summaryValue((n.action?.functionId?gameProject.functions?.find(f=>f.id===n.action.functionId)?.name||n.action.functionId:null)||n.action?.key||n.action?.value).slice(0,60)));
   box.classList.toggle('is-selected',n.id===selected);box.onclick=e=>{if(!e.target.closest('button'))selectNode(n.id)};
   if(n.kind!=='event'&&n.kind!=='data'){
    const input=button(box,'',()=>{if(!pending){selectNode(n.id);return}if(pending.kind==='data'){validation.textContent='Choisis une entrée de données colorée.';return}if(pending.from===n.id)return;connect({nodeId:pending.from,kind:'exec',port:pending.port},{nodeId:n.id,kind:'exec',port:'in'})},'bp-node-port bp-input-port bp-exec-pin');tagPort(input,n.id,'exec','in','input');input.title='Entrée : glisser depuis une sortie ou cliquer après une sortie';input.setAttribute('aria-label','Entrée du nœud '+n.id);
   }
-  for(const port of n.kind==='data'?[]:n.kind==='condition'?['true','false']:['next']){
-   const output=button(box,'',()=>{pending={from:n.id,port};selectNode(n.id);validation.textContent='Choisis une entrée ● ou ajoute une action.'},'bp-node-port bp-output-port bp-exec-pin port-'+port);if(port!=='next')output.dataset.pinLabel=port==='true'?'Oui':'Non';tagPort(output,n.id,'exec',port,'output');output.title='Glisser vers une entrée ou cliquer pour connecter';output.setAttribute('aria-label','Sortie '+(port==='true'?'Oui':port==='false'?'Non':'suivante')+' du nœud '+n.id);
+  const outs=execOutputs(n),flow=outs.length>1&&n.kind==='action';if(flow){box.classList.add('is-flow');box.style.minHeight=Math.max(Number.parseFloat(box.style.minHeight)||0,110+outs.length*26)+'px'}
+  for(const [i,{port,label}] of outs.entries()){
+   const output=button(box,'',()=>{pending={from:n.id,port};selectNode(n.id);validation.textContent='Choisis une entrée ● ou ajoute une action.'},'bp-node-port bp-output-port bp-exec-pin port-'+port);if(label)output.dataset.pinLabel=label;if(flow)output.style.top=(84+i*26)+'px';output.dataset.port=port;tagPort(output,n.id,'exec',port,'output');output.title='Glisser vers une entrée ou cliquer pour connecter';output.setAttribute('aria-label','Sortie '+(label||'suivante')+' du nœud '+n.id);
   }
-  const ports=dataNodePorts(n);if(ports.inputs.length)box.style.minHeight=(120+ports.inputs.length*24)+'px';
+  const ports=dataNodePorts(n);if(ports.inputs.length)box.style.minHeight=Math.max(Number.parseFloat(box.style.minHeight)||0,120+ports.inputs.length*24)+'px';
   for(const [i,p] of ports.inputs.entries()){
    const input=button(box,'',()=>{if(!pending||pending.kind!=='data'){validation.textContent='Choisis une sortie de données colorée.';return}connect({nodeId:pending.from,kind:'data',port:pending.fromPort},{nodeId:n.id,kind:'data',port:p.name})},'bp-data-port is-input data-'+p.type);input.dataset.pinLabel=p.name;tagPort(input,n.id,'data',p.name,'input');input.style.top=(96+i*24)+'px';input.title='Entrée de données '+p.name+' ('+p.type+')';input.setAttribute('aria-label',input.title);
   }
-  for(const p of ports.outputs){const output=button(box,'',()=>{pending={kind:'data',from:n.id,fromPort:p.name};selectNode(n.id);validation.textContent='Choisis une entrée compatible : '+p.type},'bp-data-port is-output data-'+p.type);output.dataset.pinLabel=p.name||p.type;tagPort(output,n.id,'data',p.name,'output');output.title='Sortie de données '+(p.name?p.name+' ':'')+'('+p.type+')';output.setAttribute('aria-label',output.title)}
+  for(const [i,p] of ports.outputs.entries()){const output=button(box,'',()=>{pending={kind:'data',from:n.id,fromPort:p.name};selectNode(n.id);validation.textContent='Choisis une entrée compatible : '+p.type},'bp-data-port is-output data-'+p.type);output.dataset.pinLabel=p.name||p.type;tagPort(output,n.id,'data',p.name,'output');output.title='Sortie de données '+(p.name?p.name+' ':'')+'('+p.type+')';output.setAttribute('aria-label',output.title);if(flow){output.style.top=(88+(outs.length+i)*26)+'px';box.style.minHeight=Math.max(Number.parseFloat(box.style.minHeight)||0,110+(outs.length+i+1)*26)+'px'}}
   header.addEventListener('pointerdown',event=>{if(state.playing||event.button!==0)return;event.preventDefault();selectNode(n.id);const sx=event.clientX,sy=event.clientY,x=n.x,y=n.y,displayScale=zoom*board.getBoundingClientRect().width/Math.max(1,board.offsetWidth);header.setPointerCapture(event.pointerId);const move=e=>{n.x=Math.max(20,x+(e.clientX-sx)/displayScale);n.y=Math.max(20,y+(e.clientY-sy)/displayScale);box.style.left=n.x+'px';box.style.top=n.y+'px';wires();size()};const done=()=>{header.removeEventListener('pointermove',move);header.removeEventListener('pointerup',done);header.removeEventListener('pointercancel',done);update('Déplacer le nœud')};header.addEventListener('pointermove',move);header.addEventListener('pointerup',done);header.addEventListener('pointercancel',done)});
   world.append(box);boxes.set(n.id,box);
  }

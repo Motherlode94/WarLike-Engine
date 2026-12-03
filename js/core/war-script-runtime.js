@@ -27,6 +27,7 @@ import {instantiateObject,destroyObject,prefabRuntime} from './script-api-prefab
 import {moveCharacter,simpleMoveCharacter} from './character-controller-3d.js';
 import {PREFAB_SCRIPT_CALLS,callPrefabScript} from './script-api-prefab.js';
 const prefabCalls=new Set(PREFAB_SCRIPT_CALLS);
+import {setBlueprintScriptApi} from './blueprint-script-bridge.js';
 import {snapshotWarScriptFields,snapshotScriptValue,restoreScriptValue} from './script-api-oop.js';
 import {EVENT_SCRIPT_CALLS,callEventsScript,deliverScriptEvents,beginEventFrame} from './script-api-events.js';
 import {PHYSICS3D_SCRIPT_CALLS,PHYSICS3D_SCRIPT_READS,callPhysics3dScript,readPhysics3dScript} from './script-api-physics-3d.js';
@@ -328,7 +329,8 @@ export class WarScriptRuntime {
   /** @type {GdOrder} */this.gdOrder={enter:[],ready:[],exit:[]};
   /** Static fields shared by every instance of a script class. @type {Map<string,Record<string,any>>} */this.statics=new Map();
   this.crossDepth=0;
-  /** @type {Array<{id:number,event:string,fn:any,owner:ScriptEntry}>} */this.uiListeners=[]}
+  /** @type {Array<{id:number,event:string,fn:any,owner:ScriptEntry}>} */this.uiListeners=[];
+  /** @type {any} */this.blueprintApi=null}
  /** The other scripts of the scene, for GetComponent<OtherScript>() and SendMessage. */
  /** @param {ScriptEntry|null} [owner] the script that uses the API (UI listeners belong to it) */
  scriptsApi(owner=null){
@@ -437,6 +439,8 @@ export class WarScriptRuntime {
   * @param {ScriptContext} ctx
   */
  update(dt,ctx){
+  // Blueprints read / write / call this runtime's scripts (blueprint-script-bridge.js).
+  setBlueprintScriptApi(this.blueprintApi??=this.scriptsApi());
   const delta=Math.min(.1,Math.max(0,Number(dt)||0));this.elapsed+=delta;this.frameDelta=delta;this.sync(ctx);this.fixed+=delta;
   this.dispatchUiEvents(ctx);this.dispatchMouseEvents();
   const entries=[...this.instances.values()],enter=orderGdEntries(entries,this.gdOrder.enter),ready=orderGdEntries(entries,this.gdOrder.ready);

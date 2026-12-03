@@ -18,6 +18,8 @@ import {emitFx} from './fx-runtime.js';
 import {gameProject,safeKey} from './game-project.js';
 import {resolveInputKeys} from './input-actions.js';
 import {removedBlueprintNode,removedBlueprintMessage} from './removed-blueprint-nodes.js';
+import {FLOW_TYPES,startFlow,loopNext} from './blueprint-flow.js';
+import {withScripts,scriptIdentifier,toWarScript,fromWarScript} from './blueprint-script-bridge.js';
 import {gameSession,resetGameSession,chooseGameDialogue,gameIsRunning,setGamePhase,startTimer,tickGameSession,saveGameSlot,queueLoadGame,hasGameSlot,queueScene,applySessionChange} from './game-session.js';
 import {recordEngineEvent} from './engine-diagnostics.js';
 import {coerceVariable} from './blueprint-graph.js';
@@ -36,6 +38,8 @@ sequenceConditions.push('hasComponent','isVisible','isPlayer','keyHeld','distanc
 export const sequenceInstructions=['skipDirector','callFunction','returnFunction','playAnimatorState','setAnimatorParameter','emitOwnedFx','emitFx','message','setVariable','addVariable','setLocal','addLocal','wait','moveObject','teleportObject','setColor','enableObject','setAnimation','emitSignal','destroyObject','setTag','removeTag','setPosition','setRotation','setScale','setVisibility','setCollision','setLight','setAudio','branch','startTimer','stopTimer','saveGame','loadGame','loadScene','pauseGame','resumeGame','spawnObject'];
 // Game Creator–style instructions (Transform, Physics, Debug, Flow) and Timeline control.
 sequenceInstructions.push('openLink','playSound','playVideo','pauseVideo','stopVideo','lookAtObject','rotateBy','translateBy','toggleVisibility','toggleActive','addForce','setVelocity','debugLog','waitRandom','restartSequence','stopSequence','playDirector','pauseDirector','stopDirector','playParticles','stopParticles','emitParticles','volumeWeight','weatherSet','timeSet');
+// Unreal-style flow control (blueprint-flow.js) and the bridge to WarScript (blueprint-script-bridge.js).
+sequenceInstructions.push(...FLOW_TYPES,'setScriptField','callScriptMethod');
 export const newSequence=()=>({enabled:true,event:'interact',key:'e',radius:96,interval:2,signal:'',once:false,conditions:[],instructions:[{type:'message',value:'Bienvenue !'}]});
 export const sequenceRuntime={globals:{},messages:[],time:0,pressed:new Set(),inside:new Set(),fired:new Set(),cooldowns:new Map(),jobs:[],signals:[],trace:[],errors:[],observed:new Map(),interactions:[],signalActors:new Map()};
 const number=(n,def=0)=>Number.isFinite(Number(n))?Number(n):def;
@@ -143,6 +147,14 @@ function finishFunction(job,value,owner){
  job.frames.pop();job.steps=frame.steps;job.index=frame.index;
  if(frame.resultKey&&frame.returnType!=='void'){if(!safeKey(frame.resultKey))throw Error('Nom de résultat invalide.');const local=job.frames?.at(-1)?.locals||(owner.sequenceLocal??={});const types=job.frames?.at(-1)?.localTypes||(owner.sequenceLocalTypes??={});writeVariable(local,frame.resultKey,result,types[frame.resultKey]?[{name:frame.resultKey,type:types[frame.resultKey]}]:[]);types[frame.resultKey]=frame.returnType}
 }
+// What a flow node needs at run time: insert steps next (consumed steps are dropped so that a loop keeps a short
+// list), the locals that carry Index / Element / Is A, and the object's memory for Do Once / Flip Flop.
+function flowEnv(job,entity,ctx){
+ const insert=steps=>{job.steps.splice(0,job.index);job.index=0;if(job.steps.length+steps.length>1024)throw Error('Boucle trop volumineuse (1024 étapes en attente).');job.steps.splice(0,0,...steps)};
+ return {insert,locals:job.frames?.at(-1)?.locals||(entity.sequenceLocal??={}),memory:(entity.sequenceLocal??={}),
+  taggedIds:tag=>entitiesWithTag(ctx.entities,tag,{activeOnly:true}).slice(0,MAX_TAG_TARGETS).map(o=>o.id),truthy:v=>v===true,
+  test:condition=>resolveBlueprintValue(condition,scopeFor(job,entity,ctx))===true};
+}
 function execute(job,ctx,actionsLeft){
  if(job.playerId!=null){const player=ctx.entities.find(o=>o.id===job.playerId);if(!player){job.index=job.steps.length;return 0}ctx={...ctx,player}}
  const rt=sequenceRuntime,entity=ctx.entities.find(o=>o.id===job.objectId);
@@ -152,6 +164,8 @@ function execute(job,ctx,actionsLeft){
   if(gameSession.phase!=='playing'&&!job.runWhenPaused)return count;
   const raw=job.steps[job.index];
   if(raw?.type==='_functionEnd'){job.index++;try{finishFunction(job,undefined,entity)}catch(error){traceAction(job,raw,'error',error.message);job.steps=[];job.index=0}continue}
+  // Next turn of a For Loop / While Loop / For Each: counts in the budget, so a long loop goes on next frame.
+  if(raw?.type==='_loopNext'){job.index++;count++;try{loopNext(raw,flowEnv(job,entity,ctx))}catch(error){traceAction(job,raw,'error',error.message)}continue}
   const debugGraph=job.frames?.length?gameProject.functions.find(f=>f.id===job.frames.at(-1).id)?.graph:jobSequence(entity,job)?.graph;
   if(beforeBlueprintAction(job,raw,entity,{graph:debugGraph}))return count;
   job.index++;count++;let a;try{a=resolveBlueprintAction(raw,scopeFor(job,entity,ctx))}catch(error){traceAction(job,raw,'error',error.message);if(afterBlueprintAction(job,entity))return count;continue}
@@ -182,6 +196,14 @@ function execute(job,ctx,actionsLeft){
    job.frames.push({id:f.id,parameters,locals:{},localTypes:{},returnType:f.returnType||'void',resultKey:a.resultKey,steps:job.steps,index:job.index});job.steps=[...steps,{type:'_functionEnd'}];job.index=0;break;
   }
   case 'returnFunction':finishFunction(job,val,entity);break;
+  case 'sequenceFlow':case 'forLoop':case 'whileLoop':case 'forEachWithTag':case 'doOnce':case 'flipFlop':startFlow(a,raw,flowEnv(job,entity,ctx));break;
+  case 'setScriptField':{const v=a.valueType==='number'&&typeof val==='string'?Number(val):a.valueType==='boolean'&&typeof val==='string'?val==='true':val;const script=scriptIdentifier(a.script,'Script'),name=scriptIdentifier(a.field,'Champ');withScripts(api=>api.setField(targetObject.id,script,name,toWarScript(v)));break}
+  case 'callScriptMethod':{
+   const args=val===undefined||val===null||val===''?[]:[toWarScript(val)];
+   const script=scriptIdentifier(a.script,'Script'),method=scriptIdentifier(a.method,'Méthode'),result=withScripts(api=>api.call(targetObject.id,script,method,args));
+   if(String(a.resultKey||'').trim()){const name=String(a.resultKey).trim();if(!safeKey(name))throw Error('Nom de résultat invalide.');const frame=job.frames?.at(-1),locals=frame?.locals||(entity.sequenceLocal??={});locals[name]=result===undefined||result===null?null:fromWarScript(result)}
+   break;
+  }
   case 'playAnimatorState':playAnimatorState(targetObject,String(val||'motion'),number(a.duration,1));break;
   case 'setAnimatorParameter':setAnimatorParameter(targetObject,String(a.key||''),a.valueType==='boolean'?val===true||val==='true':a.valueType==='string'?String(val):number(val));break;
   case 'emitOwnedFx':if(targetObject.fxEmitter)emitFx(targetObject.fxEmitter.kind,fxCenter(targetObject,ctx.mode||'2d'),{...targetObject.fxEmitter,mode:ctx.mode||'2d',count:Math.max(1,Math.min(120,number(val,24))),ownerId:targetObject.id});break;

@@ -3,6 +3,8 @@ import {REMOVED_BLUEPRINT_EVENTS,REMOVED_BLUEPRINT_CONDITIONS,REMOVED_BLUEPRINT_
 const groups={
  'Animation & FX':['playAnimatorState','setAnimatorParameter','setAnimation','emitOwnedFx','emitFx'],
  'Fonctions':['callFunction','returnFunction'],
+ 'Flux · Unreal':['sequenceFlow','forLoop','whileLoop','forEachWithTag','doOnce','flipFlop'],
+ 'WarScript':['setScriptField','callScriptMethod'],
  'Logique':['branch','wait','waitRandom','restartSequence','stopSequence','emitSignal','enableObject','toggleActive'],
  'Transform':['lookAtObject','rotateBy','translateBy'],
  'Physique':['addForce','setVelocity'],
@@ -18,6 +20,8 @@ const groups={
  'Monde & objets':['spawnObject','destroyObject','moveObject','teleportObject','setPosition','setRotation','setScale','setColor','setVisibility','toggleVisibility','setCollision','setTag','removeTag','setLight','setAudio'],
 };
 export const instructionLabels={
+ sequenceFlow:'Sequence · plusieurs sorties dans l’ordre',forLoop:'For Loop · répéter de First à Last',whileLoop:'While Loop · tant que la condition est vraie',forEachWithTag:'For Each · chaque objet avec un tag',doOnce:'Do Once · une seule fois',flipFlop:'Flip Flop · alterner A et B',
+ setScriptField:'WarScript · Modifier un champ',callScriptMethod:'WarScript · Appeler une méthode',
  lookAtObject:'Regarder un objet · Look At',rotateBy:'Tourner de… · Rotate',translateBy:'Déplacer en local · Translate',toggleVisibility:'Basculer la visibilité',toggleActive:'Basculer actif / inactif',
  addForce:'Ajouter une force · Add Force',setVelocity:'Définir la vélocité · Change Velocity',debugLog:'Journal de débogage · Debug Log',waitRandom:'Attendre un délai aléatoire',
  
@@ -50,8 +54,15 @@ const keyConditions=new Set(['variable','localVariable','timerRunning','timerExp
 const bools=new Set(['enableObject','setVisibility','setCollision','setLight','setAudio']);
 const texts=new Set(['message','openLink','playSound','setVariable','setLocal','setAnimation','emitSignal','setTag','removeTag','loadScene']);
 const noValue=new Set(['branch','destroyObject','stopTimer','saveGame','loadGame','pauseGame','resumeGame']);
-export const targetable=type=>!['debugLog','waitRandom','restartSequence','stopSequence','callFunction','returnFunction','branch','wait','message','openLink','playSound','emitSignal','setVariable','addVariable','setLocal','addLocal','startTimer','stopTimer','saveGame','loadGame','loadScene','pauseGame','resumeGame','spawnObject'].includes(type);
+export const targetable=type=>!['sequenceFlow','forLoop','whileLoop','forEachWithTag','doOnce','flipFlop','debugLog','waitRandom','restartSequence','stopSequence','callFunction','returnFunction','branch','wait','message','openLink','playSound','emitSignal','setVariable','addVariable','setLocal','addLocal','startTimer','stopTimer','saveGame','loadGame','loadScene','pauseGame','resumeGame','spawnObject'].includes(type);
 export function actionFields(type){
+ if(type==='sequenceFlow')return [{key:'value',label:'Nombre de sorties (2 à 6)',type:'number',default:2}];
+ if(type==='forLoop')return [{key:'first',label:'First Index',type:'number',default:0},{key:'last',label:'Last Index (inclus)',type:'number',default:3}];
+ if(type==='whileLoop')return [{key:'condition',label:'Condition · relie un booléen',type:'boolean',default:false}];
+ if(type==='forEachWithTag')return [{key:'value',label:'Tag des objets',type:'text',default:'Ennemi'}];
+ if(type==='doOnce'||type==='flipFlop')return [];
+ if(type==='setScriptField')return [{key:'script',label:'Script · nom de la classe',type:'text',default:'Player'},{key:'field',label:'Champ public',type:'text',default:'health'},{key:'valueType',label:'Type de la valeur',type:'select',choices:['number','boolean','string','vector3']},{key:'value',label:'Valeur',type:'text',default:'0'}];
+ if(type==='callScriptMethod')return [{key:'script',label:'Script · nom de la classe',type:'text',default:'Player'},{key:'method',label:'Méthode',type:'text',default:'Jump'},{key:'value',label:'Argument · optionnel',type:'text',default:''},{key:'resultKey',label:'Résultat dans la variable locale · optionnel',type:'text',default:''}];
  if(type==='lookAtObject')return [{key:'otherId',label:'ID de l’objet à regarder · 0 = joueur',type:'number',default:0},{key:'value',label:'Décalage · degrés',type:'number',default:0}];
  if(type==='rotateBy')return [{key:'value',label:'Angle · degrés (sens horaire)',type:'number',default:90}];
  if(type==='translateBy')return [{key:'x',label:'Vers la droite (local)',type:'number',default:0},{key:'y',label:'Vers l’avant (local)',type:'number',default:32}];

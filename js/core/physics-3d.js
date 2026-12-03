@@ -3,6 +3,8 @@
 import {createSpatialIndex3d} from './spatial-index-3d.js';
 import {moveBody3d,activeBody3d,solidBody3d} from './collision-3d.js';
 import {overlapNative3d} from './native-3d.js';
+import {activeWaterQuery} from './gaia-water.js';
+import {buoyancy3d} from './gaia-water-interaction.js';
 // WarLike 3D lightweight rigidbody simulation on the horizontal x/y plane plus elevation.
 // Intended for prototyping, not a substitute for an industrial physics engine.
 /**
@@ -41,6 +43,12 @@ export function stepPhysics3d(entities,dt){
   for(let j=0;j<bodies.length;j++){
    const o=bodies[j],rb=o.rigidbody3d,bounce=Math.min(1,Math.max(0,finite(rb.restitution,.2))),gravity=Math.max(0,finite(rb.gravity,15));
    rb.vx=finite(rb.vx);rb.vz=finite(rb.vz);rb.vy=finite(rb.vy)-gravity*t;
+   // Gaia water: lift for the submerged share of the body and water drag.
+   const water=activeWaterQuery(),wet=water?.count?water.at((finite(o.x)+finite(o.w,32)/2)/64,(finite(o.y)+finite(o.depth3d,o.h||32)/2)/64):null;
+   if(wet&&!wet.phase.frozen){
+    const height=Math.max(.01,finite(o.h,32)/64),k=buoyancy3d((wet.level-finite(o.elevation3d))/height,gravity,rb.buoyancy);
+    if(k.lift>0){rb.vy+=k.lift*t;rb.vy*=Math.exp(-k.verticalDrag*t);const drag=Math.exp(-k.horizontalDrag*t);rb.vx*=drag;rb.vz*=drag}
+   }
    const initial=finite(o.elevation3d),proposal=initial+rb.vy*t;
    const dx=rb.vx*t,dy=rb.vz*t,swept={...o,x:Math.min(o.x,o.x+dx),y:Math.min(o.y,o.y+dy),w:Math.max(1,finite(o.w,32))+Math.abs(dx),depth3d:Math.max(1,finite(o.depth3d,o.h||32))+Math.abs(dy)},candidates=[...index.query(swept),...bodies];
    const contact=moveBody3d(o,dx,dy,(proposal-initial)*64,candidates);

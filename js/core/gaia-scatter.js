@@ -5,6 +5,7 @@
 import {validTerrainHeightfield,heightfieldAt3d} from './gaia-terrain-physics.js';
 import {seededRandom} from './gaia-terrain-look.js';
 import {sampleRoadSpline,validRoadSpline} from './gaia-road-spline.js';
+import {validRiver,validLake,riverProfile,lakeFloods} from './gaia-water.js';
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const finite=(v,fallback)=>Number.isFinite(Number(v))?Number(v):fallback;
 
@@ -69,12 +70,13 @@ export function fillTerrainScatter(entity,{kind='grass',density=5}={}){
 }
 
 // Places where nothing grows: roads (with a margin) and the footprint of scene objects.
-const blocksScatter=o=>o&&o.enabled!==false&&!o.terrainHeightfield&&!o.roadSpline&&!o.roadJunction3d&&!o.lightType&&!o.sceneCamera3d&&!o.water3d&&!o.uiCanvas
+const blocksScatter=o=>o&&o.enabled!==false&&!o.terrainHeightfield&&!o.gaiaRiver3d&&!o.gaiaLake3d&&!o.roadSpline&&!o.roadJunction3d&&!o.lightType&&!o.sceneCamera3d&&!o.water3d&&!o.uiCanvas
  &&Number.isFinite(Number(o.x))&&Number.isFinite(Number(o.y))&&Number(o.w)>0&&o.collision3d!==false;
 export function scatterObstacleSignature(entities=[]){
  const parts=[];
  for(const o of entities){
   if(o?.roadSpline&&o.enabled!==false)parts.push('r'+JSON.stringify(o.roadSpline));
+  else if((o?.gaiaRiver3d||o?.gaiaLake3d)&&o.enabled!==false)parts.push('w'+JSON.stringify(o.gaiaRiver3d||o.gaiaLake3d));
   else if(blocksScatter(o))parts.push([o.id,Math.round(o.x),Math.round(o.y),Math.round(o.w),Math.round(o.depth3d??o.h??0),Math.round(o.rotation||0)].join(':'));
  }
  return parts.join('|');
@@ -94,6 +96,12 @@ function exclusionMask(t,entities){
     const a=samples[i],b=samples[i+1]||a,steps=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/(cell*.8)));
     for(let k=0;k<steps;k++)mark(a.x+(b.x-a.x)*k/steps,a.z+(b.z-a.z)*k/steps,r);
    }
+  }else if(validRiver(o?.gaiaRiver3d)&&o.enabled!==false){
+   // Nothing grows in the river bed; reeds and rocks can still line its banks.
+   let profile=[];try{profile=riverProfile(o.gaiaRiver3d,entities)}catch{}
+   for(const p of profile)mark(p.x,p.z,o.gaiaRiver3d.width/2+.3);
+  }else if(validLake(o?.gaiaLake3d)&&o.enabled!==false){
+   for(const f of lakeFloods(o.gaiaLake3d,entities)){if(!f?.count)continue;for(let i=0;i<f.wet.length;i++)if(f.wet[i])mark(f.x0+(i%f.n)*f.spacing,f.z0+Math.floor(i/f.n)*f.spacing,f.spacing*.5)}
   }else if(blocksScatter(o)){
    const w=Number(o.w)/64,d=Number(o.depth3d??o.h??o.w)/64,cx=Number(o.x)/64+w/2,cz=Number(o.y)/64+d/2,r=Math.hypot(w,d)/2;
    if(r>t.size)continue;mark(cx,cz,r+.4);

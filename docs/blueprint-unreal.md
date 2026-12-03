@@ -1,4 +1,4 @@
-# Blueprint · lot 1 « comme Unreal »
+# Blueprint « comme Unreal » (lots 1 et 2)
 
 ## Nœuds de flux (palette › groupe « Flux · Unreal »)
 
@@ -18,9 +18,25 @@
 
 - **Budget par image** : une boucle partage le budget des Blueprints (256 actions par image). Une longue boucle continue donc sur les images suivantes au lieu de figer le jeu.
 - **Limite de tours** : 10 000 au maximum par boucle. Un While Loop qui ne s’arrête jamais est stoppé avec le message « boucle infinie détectée ».
-- **Attendre dans une Sequence** : un « Attendre » placé dans Then 0 retarde aussi Then 1. Dans Unreal, Then 1 partirait tout de suite.
-- **Do Once** n’a pas encore d’entrée Reset.
-- **Gate** n’existe pas encore.
+- **Attendre dans une Sequence** : un « Attendre » placé dans Then 0 laisse partir Then 1 aussitôt, comme dans Unreal (lot 2). Exception : dans une fonction du projet, les sorties restent l’une après l’autre.
+
+## Lot 2
+
+| Nœud | Entrées / sorties |
+|---|---|
+| **Gate** | entrées Enter, Open, Close, Toggle ; sortie Exit ; option Start Closed |
+| **Do Once** | entrée **Reset** en plus |
+| **For Each Loop (array)** | entrée array ; sorties element, index |
+| **Cast To** | entrée object ; vérifie un tag, une classe WarScript ou un composant ; sorties Cast Succeeded / Cast Failed et l’objet |
+| **Appeler un événement** | déclenche l’**Événement personnalisé** du même nom sur l’objet ciblé seulement, avec une valeur facultative |
+
+- **Entrées d’état** : Open, Close, Toggle et Reset changent seulement l’état du nœud. Relier la sortie d’un nœud à l’une d’elles (par exemple Exit d’une Gate vers son propre Close) n’est donc pas une boucle.
+- **Événement personnalisé** : déclencheur « Événement personnalisé » (nom de l’événement). La donnée **Valeur de l’événement** lit la valeur reçue. Contrairement aux signaux, qui vont à toute la scène, l’appel ne touche que l’objet ciblé.
+- **Arrays** :
+  - type de variable **array** (nombres, booléens, textes ou objets, 256 éléments au plus) ;
+  - actions Add, Remove Index, Set Array Elem, Clear, sur une variable locale ou globale ;
+  - données Make Array, Length, Get, Contains, Find, Is Valid.
+- **Valeur saisie à la main** : « 12 » donne un nombre, « true » / « false » des booléens, le reste du texte.
 
 ## Nœuds de données (bouton « ＋ Donnée », champ Opération)
 
@@ -55,5 +71,9 @@ Une entrée non câblée prend une valeur par défaut utilisable dès la créati
 
 ## Vérification
 
-- `tests/blueprint-unreal-lot1.test.mjs`
+- `tests/blueprint-unreal-lot1.test.mjs`, `tests/blueprint-unreal-lot2.test.mjs`
 - `scripts/test-blueprint-unreal-browser.mjs` : graphe construit à la souris (dépôt de câble, palette, câble de données), Play, Stop et jeu exporté.
+- `scripts/test-blueprint-unreal-lot2-browser.mjs` :
+  - les entrées de la Gate et un câble Exit → Close posé à la souris ;
+  - Sequence qui ne bloque pas, Custom Event avec valeur, array ;
+  - Play, Stop et jeu exporté.

@@ -21,6 +21,8 @@ export function editDataNode(host,node,change,{parameters=[]}={}){
   select(host,'Source de la propriété',node.sourceType||'object',[{value:'object',label:'Objet'},{value:'component',label:'Composant'}],value=>{node.sourceType=value;change()});
   select(host,'Propriété',node.property||'hp',[...readableProperties],value=>{node.property=value;change()});
  }
+ if(node.op==='makeArray')field(host,{key:'count',label:'Nombre d’entrées (1 à 6) · une entrée vide est ignorée',type:'number',default:3},node,change);
+ if(node.op==='eventPayload')host.append(element('p','bp-hint','La valeur envoyée par « Appeler un événement » ; à utiliser dans un graphe déclenché par « Événement personnalisé ».'));
  if(node.op==='scriptField'){field(host,{key:'script',label:'Script · nom de la classe (ex. Player)',type:'text'},node,change);field(host,{key:'field',label:'Champ public (ex. health)',type:'text'},node,change);host.append(element('p','bp-hint','Relie l’objet qui porte le script. Le type de donnée choisi plus haut doit correspondre au champ (int / float → number).'))}
  if(node.op==='vectorComponent')field(host,{key:'axis',label:'Coordonnée · 0 = X, 1 = Y, 2 = Z',type:'number',default:0},node,change);
  node.inputs??={};

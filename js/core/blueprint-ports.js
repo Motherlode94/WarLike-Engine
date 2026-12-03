@@ -14,7 +14,9 @@ export const dataOperations={
  min:'Min',max:'Max',clamp:'Clamp (borner)',lerp:'Lerp (interpoler)',abs:'Valeur absolue · Abs',negate:'Opposé · Negate',modulo:'Modulo · %',power:'Puissance · Power',sqrt:'Racine carrée · Sqrt',
  sin:'Sin (degrés)',cos:'Cos (degrés)',floor:'Arrondi inférieur · Floor',round:'Arrondi · Round',randomRange:'Nombre aléatoire · Random Float in Range',randomInt:'Entier aléatoire · Random Integer in Range',
  select:'Choisir · Select',concat:'Assembler du texte · Append',toText:'Convertir en texte · To String',distance:'Distance entre deux objets',
- vectorLength:'Longueur du vecteur · Vector Length',scriptField:'Lire un champ WarScript'
+ vectorLength:'Longueur du vecteur · Vector Length',scriptField:'Lire un champ WarScript',
+ // Lot 2: arrays and the value of a Custom Event.
+ makeArray:'Make Array (créer un array)',arrayLength:'Array · Length',arrayGet:'Array · Get (élément à l’index)',arrayContains:'Array · Contains',arrayFind:'Array · Find (index ou −1)',eventPayload:'Valeur de l’événement · Custom Event',isValid:'Is Valid (l’objet existe)'
 };
 const safeKey=key=>typeof key==='string'&&key.length>0&&key.length<=80&&!['__proto__','constructor','prototype'].includes(key);
 const scalar=new Set(['add','subtract','multiply','divide','greater','less','lessEqual','greaterEqual','min','max','modulo','power','randomRange','randomInt']);
@@ -25,7 +27,9 @@ export function dataNodePorts(node){
  const type=variableTypes.includes(node.valueType)?node.valueType:'number';
  if(node.kind==='action'){
   const action=node.action||{};
-  const inputs=(action.type==='sequenceFlow'?[]:actionFields(action.type)).filter(f=>['number','text','boolean'].includes(f.type)&&f.key!=='resultKey').map(f=>port(f.key,f.key==='value'&&['setVariable','setLocal','returnFunction','setScriptField','callScriptMethod'].includes(action.type)?action.valueType||'any':f.type==='text'?'string':f.type));
+  const inputs=(action.type==='sequenceFlow'?[]:actionFields(action.type)).filter(f=>['number','text','boolean'].includes(f.type)&&!['resultKey','key'].includes(f.key)||f.key==='key'&&!/^array/.test(action.type)&&['number','text','boolean'].includes(f.type)).map(f=>port(f.key,f.key==='payload'||f.key==='value'&&['setVariable','setLocal','returnFunction','setScriptField','callScriptMethod','arrayAdd','arraySetAt'].includes(action.type)?action.valueType||'any':f.type==='text'?'string':f.type));
+  if(action.type==='forEachArray')inputs.push(port('array','array'));
+  if(action.type==='castTo')inputs.unshift(port('object','object'));
   if(targetable(action.type))inputs.push(port('target','object'));
   return {inputs,outputs:flowDataOutputs(node).map(o=>port(o.name,o.type))};
  }
@@ -44,6 +48,12 @@ export function dataNodePorts(node){
  else if(node.op==='distance'){inputs=[port('a','object'),port('b','object')];output='number'}
  else if(node.op==='vectorLength'){inputs=[port('value',type==='vector2'?'vector2':'vector3')];output='number'}
  else if(node.op==='scriptField'){inputs=[port('object','object')];output=type}
+ else if(node.op==='makeArray'){const n=Math.min(6,Math.max(1,Math.trunc(Number(node.count))||3));inputs=Array.from({length:n},(_,i)=>port('item'+i,'any'));output='array'}
+ else if(node.op==='arrayLength'){inputs=[port('array','array')];output='number'}
+ else if(node.op==='arrayGet'){inputs=[port('array','array'),port('index','number')];output=['number','boolean','string','object'].includes(type)?type:'number'}
+ else if(node.op==='arrayContains'||node.op==='arrayFind'){inputs=[port('array','array'),port('item','any')];output=node.op==='arrayFind'?'number':'boolean'}
+ else if(node.op==='eventPayload')output=type==='array'||type==='component'?'number':type;
+ else if(node.op==='isValid'){inputs=[port('value','any')];output='boolean'}
  else if(node.op==='not'){inputs=[port('value','boolean')];output='boolean'}
  else if(node.op==='vector2'||node.op==='vector3'){inputs=['x','y',...(node.op==='vector3'?['z']:[])].map(n=>port(n,'number'));output=node.op}
  else if(node.op==='vectorComponent'){inputs=[port('value',type==='vector2'?'vector2':'vector3')];output='number'}
@@ -153,6 +163,13 @@ export function evaluateDataExpression(expr,scope={},depth=0){
   case 'toText':{const v=read('value');result=Array.isArray(v)?'('+v.map(x=>Math.round(x*1000)/1000).join(', ')+')':v&&typeof v==='object'?(scope.entities?.find(e=>e.id===v.entityId)?.name??'Objet '+v.entityId):typeof v==='number'?String(Math.round(v*10000)/10000):String(v);break}
   case 'distance':{const a=resolveObjectReference(read('a','object'),scope),b=resolveObjectReference(read('b','object'),scope),c=o=>[Number(o.x)+Number(o.w||0)/2,Number(o.y)+Number(o.h||0)/2,Number(o.elevation3d||0)*64];const p=c(a),q=c(b);result=Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2]);break}
   case 'vectorLength':{const v=read('value');if(!Array.isArray(v)||!v.every(Number.isFinite))throw Error('Vecteur attendu');result=Math.hypot(...v);break}
+  case 'makeArray':result=Object.keys(expr.inputs||{}).sort().map(k=>read(k)).filter(v=>v!==undefined&&v!==null&&v!=='');break;
+  case 'arrayLength':result=read('array','array').length;break;
+  case 'arrayGet':{const list=read('array','array'),i=Math.trunc(read('index','number'));if(i<0||i>=list.length)throw Error('Index '+i+' hors de l’array ('+list.length+' éléments)');result=list[i];break}
+  case 'arrayContains':{const item=JSON.stringify(read('item'));result=read('array','array').some(v=>JSON.stringify(v)===item);break}
+  case 'arrayFind':{const item=JSON.stringify(read('item'));result=read('array','array').findIndex(v=>JSON.stringify(v)===item);break}
+  case 'eventPayload':{const store=scope.locals;if(!store||!Object.hasOwn(store,'flow:event:payload')||store['flow:event:payload']===null)throw Error('Aucune valeur reçue avec cet événement');result=store['flow:event:payload'];break}
+  case 'isValid':{const v=read('value');result=!!v&&typeof v==='object'&&Number.isSafeInteger(v.entityId)&&!!scope.entities?.some(e=>e.id===v.entityId&&!e._sequenceDestroyed);break}
   case 'flowValue':{const store=scope.locals;if(!store||!Object.hasOwn(store,expr.name))throw Error('Valeur de boucle lue en dehors de sa boucle');result=store[expr.name];break}
   case 'scriptField':{const object=resolveObjectReference(read('object','object'),scope),api=blueprintScripts.api;if(!api)throw Error('WarScript n’est pas démarré');result=fromWarScript(api.getField(object.id,String(expr.script),String(expr.field)),expr.type);break}
   case 'not':result=!read('value','boolean');break;

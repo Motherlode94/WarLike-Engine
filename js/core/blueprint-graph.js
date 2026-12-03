@@ -1,7 +1,7 @@
 // A bounded execution graph compiled into the shared sequence runtime.
 export {variableTypes,coerceVariable} from './blueprint-types.js';
 import {inspectDataGraph,compileDataInputs} from './blueprint-ports.js';
-import {execOutputs,isFlowType,compileFlowNode} from './blueprint-flow.js';
+import {execOutputs,execInputs,controlInput,isFlowType,compileFlowNode} from './blueprint-flow.js';
 export const graphPort=edge=>edge.port||'next';
 export function createGraph(sequence={}){
  const nodes=[{id:'event',kind:'event',x:48,y:150,event:sequence.event||'interact'}],links=[];
@@ -37,12 +37,14 @@ export function inspectGraphDetailed(graph){
   const node=byId.get(edge?.from),port=graphPort(edge||{}),key=edge?.from+':'+port;
   if(node?.kind==='data'||byId.get(edge?.to)?.kind==='data'||!ids.has(edge?.from)||!ids.has(edge?.to)||edge.from===edge.to||outputs.has(key)||!execOutputs(node).some(o=>o.port===port)){add('Connexion invalide ou sortie déjà utilisée',ids.has(edge?.from)?edge.from:null);continue}
   if(byId.get(edge.to)?.kind==='event'){add('Event ne peut pas recevoir de connexion',edge.from);continue}
+  if(!execInputs(byId.get(edge.to)).some(i=>i.port===(edge.toPort||'in'))){add('Entrée d’exécution inconnue : '+String(edge.toPort),edge.to);continue}
   outputs.add(key);inbound.set(edge.to,(inbound.get(edge.to)||0)+1);
-  const list=edges.get(edge.from)||[];list.push(edge.to);edges.set(edge.from,list);
+  // Gate Open / Close / Toggle and Do Once Reset only change a state: the chain stops there (no loop).
+  const list=edges.get(edge.from)||[];list.push({to:edge.to,through:!controlInput(byId.get(edge.to),edge.toPort)});edges.set(edge.from,list);
  }
  for(const node of graph.nodes)if(node?.kind!=='event'&&node?.kind!=='data'&&!inbound.has(node?.id))add('Graphe déconnecté : relie toutes les actions et conditions à Event',node?.id??null);
  const visiting=new Set(),visited=new Set();
- const visit=id=>{if(visiting.has(id)){add('Boucle de connexion détectée',id);return}if(visited.has(id))return;visiting.add(id);for(const next of edges.get(id)||[])visit(next);visiting.delete(id);visited.add(id)};
+ const visit=id=>{if(visiting.has(id)){add('Boucle de connexion détectée',id);return}if(visited.has(id))return;visiting.add(id);for(const next of edges.get(id)||[]){if(next.through)visit(next.to);else visited.add(next.to)}visiting.delete(id);visited.add(id)};
  if(events[0])visit(events[0].id);
  for(const id of ids)if(byId.get(id)?.kind!=='data'&&!visited.has(id))add('Graphe déconnecté : certains nœuds ne sont pas exécutables',id);
  issues.push(...inspectDataGraph(graph));
@@ -52,26 +54,27 @@ export function inspectGraph(graph){return [...new Set(inspectGraphDetailed(grap
 export function compileGraph(graph,{nodeIds=false}={}){
  const errors=inspectGraph(graph);if(errors.length)throw Error(errors.join(' · '));
  const byId=new Map(graph.nodes.map(node=>[node.id,node]));
- const next=(id,port='next')=>graph.links.find(edge=>edge.kind!=='data'&&edge.from===id&&graphPort(edge)===port)?.to;
+ const nextEdge=(id,port='next')=>graph.links.find(edge=>edge.kind!=='data'&&edge.from===id&&graphPort(edge)===port);
  let expanded=0;
- const compile=id=>{
-  const steps=[];
+ const compile=edge=>{
+  const steps=[];let id=edge?.to,entry=edge?.toPort||'in';
+  const follow=e=>{id=e?.to;entry=e?.toPort||'in'};
   while(id){
    if(++expanded>1024)throw Error('Graphe trop complexe après compilation ; sépare les comportements.');
    const node=byId.get(id);
    if(node.kind==='condition'){
-    const branch={type:'branch',conditions:[...structuredClone(node.conditions||[]),...compileDataInputs(graph,node).conditions],conditionMode:node.conditionMode||'all',thenInstructions:compile(next(id,'true')),elseInstructions:compile(next(id,'false'))};
+    const branch={type:'branch',conditions:[...structuredClone(node.conditions||[]),...compileDataInputs(graph,node).conditions],conditionMode:node.conditionMode||'all',thenInstructions:compile(nextEdge(id,'true')),elseInstructions:compile(nextEdge(id,'false'))};
     if(node.breakpoint)branch.breakpoint=true;if(nodeIds)branch._nodeId=id;steps.push(branch);return steps;
    }
    const action={...structuredClone(node.action||{type:'message',value:'Action'}),...compileDataInputs(graph,node).action};if(node.breakpoint)action.breakpoint=true;if(nodeIds)action._nodeId=id;
    // Sequence, loops, Do Once, Flip Flop: each output compiles into the instruction; the chain may go on after « Completed ».
-   if(isFlowType(action.type)){const from=id,flow=compileFlowNode(node,action,compile,port=>next(from,port));steps.push(flow.instruction);if(!flow.continueWith)return steps;id=next(from,flow.continueWith);continue}
-   steps.push(action);id=next(id);
+   if(isFlowType(action.type)){const from=id,flow=compileFlowNode(node,action,compile,port=>nextEdge(from,port),entry);steps.push(flow.instruction);if(!flow.continueWith)return steps;follow(nextEdge(from,flow.continueWith));continue}
+   steps.push(action);follow(nextEdge(id));
   }
   return steps;
  };
  const event=graph.nodes.find(node=>node.kind==='event');
- return {event:event.event||'interact',instructions:compile(next(event.id))};
+ return {event:event.event||'interact',instructions:compile(nextEdge(event.id))};
 }
 export function applyGraph(sequence){
  const compiled=compileGraph(sequence.graph,{nodeIds:true});sequence.event=compiled.event;sequence.instructions=compiled.instructions;delete sequence.branches;delete sequence.elseInstructions;return sequence;

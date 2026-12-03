@@ -9,7 +9,7 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 export const LOOK_2D_SCHEMA='warlike.tilemap.look.v1';
 export function look2d(raw){
  if(!raw||typeof raw!=='object'||raw.enabled===false)return null;
- return {schema:LOOK_2D_SCHEMA,enabled:true,view:raw.view==='top'?'top':'side',seed:Math.round(clamp(Number(raw.seed)||1,1,999999)),parallax:raw.parallax!==false};
+ return {schema:LOOK_2D_SCHEMA,enabled:true,view:raw.view==='top'||raw.view==='iso'?raw.view:'side',seed:Math.round(clamp(Number(raw.seed)||1,1,999999)),parallax:raw.parallax!==false};
 }
 export function hash2d(a,b,seed=1){let h=(Math.imul(a|0,374761393)+Math.imul(b|0,668265263)+Math.imul(seed|0,1274126177))|0;h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967296}
 const rgb=(c,k=1)=>'rgb('+c.map(v=>Math.round(clamp(v*k,0,1)*255)).join(',')+')';
@@ -53,6 +53,27 @@ export function tileTexture2d(kind,size,variant,view){
  return c;
 }
 const WATER=new Set(['water','deepWater']);
+// ---- Grid geometry: rectangle (historical) or isometric (Unity Grid « Isometric », cells 2:1) ------------
+// Isometric: a cell is a diamond 2 × size wide and size tall. The tilemap's x/y is the top-left corner of
+// its bounding box; cell (0,0) has its top corner at x + rows × size. Columns go down-right, rows down-left.
+export const isIsometric2d=map=>map?.layout==='isometric';
+export function cellCenter2d(map,ox,oy,c,r){
+ const size=Math.max(8,Math.min(128,Math.round(Number(map?.tileSize)||32)));
+ if(!isIsometric2d(map))return {x:ox+(c+.5)*size,y:oy+(r+.5)*size};
+ return {x:ox+(map.rows||0)*size+(c-r)*size,y:oy+(c+r+1)*size/2};
+}
+export function cellAtPoint2d(map,ox,oy,x,y){
+ const size=Math.max(8,Math.min(128,Math.round(Number(map?.tileSize)||32)));
+ if(!isIsometric2d(map))return {col:Math.floor((x-ox)/size),row:Math.floor((y-oy)/size)};
+ const a=(x-ox-(map.rows||0)*size)/size,b=(y-oy)/(size/2);
+ return {col:Math.floor((a+b)/2),row:Math.floor((b-a)/2)};
+}
+// Size of the drawn map in world units.
+export function mapBounds2d(map){
+ const size=Math.max(8,Math.min(128,Math.round(Number(map?.tileSize)||32))),c=map?.columns||0,r=map?.rows||0;
+ return isIsometric2d(map)?{w:(c+r)*size,h:(c+r)*size/2}:{w:c*size,h:r*size};
+}
+
 export const isWater2d=kind=>WATER.has(kind);
 // Draws the cells of one layer. `cells` sparse {"col,row": kind}; solid(kind) says what is ground.
 export function drawNatureCells2d(ctx,{cells,x,y,size,columns,rows,look,view,time=0,solid}){
@@ -192,4 +213,66 @@ export function drawCaveBackdrop2d(ctx,{map,cells,x,y,size,view,solid}){
   const from=Math.max(entry.top[c]+1,Math.floor((view.top-y)/size));
   for(let r=from;r<=bottom;r++)if(!cells[c+','+r])ctx.fillRect(x+c*size,y+r*size,size+.5,size+.5);
  }
+}
+
+// ---- Isometric drawing -----------------------------------------------------------------------------------
+const isoTiles=new Map();
+const RAISED=new Set(['rock','wall']);
+// Diamond version of a tile texture (2 × size by size), built once.
+function isoTile2d(kind,size,variant){
+ const key=kind+'|'+size+'|'+variant;if(isoTiles.has(key))return isoTiles.get(key);
+ const tex=tileTexture2d(kind,size,variant,'top'),c=tex&&canvasOf(size*2,size);if(!c)return null;
+ const g=c.getContext('2d');g.beginPath();g.moveTo(size,0);g.lineTo(size*2,size/2);g.lineTo(size,size);g.lineTo(0,size/2);g.closePath();g.clip();
+ g.drawImage(tex,0,0,size*2,size);
+ isoTiles.set(key,c);if(isoTiles.size>400)isoTiles.delete(isoTiles.keys().next().value);return c;
+}
+const order=new WeakMap();
+// Cells of a layer from back to front (column + row, then column).
+function isoOrder(cells,map){
+ let entry=order.get(cells);const signature=(map.revision||0)+'|'+Object.keys(cells).length;
+ if(!entry||entry.signature!==signature){
+  const list=[];for(const [key,kind] of Object.entries(cells)){const m=/^(\d+),(\d+)$/.exec(key);if(m)list.push([+m[1],+m[2],kind])}
+  list.sort((p,q)=>p[0]+p[1]-q[0]-q[1]||p[0]-q[0]);entry={signature,list};order.set(cells,entry);
+ }
+ return entry.list;
+}
+const diamond=(ctx,x,y,size)=>{ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+size,y+size/2);ctx.lineTo(x,y+size);ctx.lineTo(x-size,y+size/2);ctx.closePath()};
+// Draws one layer in isometric: flat diamonds, raised blocks for rock and walls, animated water.
+// `flat`: the historical colours (no look); `look`: the painted tiles.
+export function drawIsoCells2d(ctx,{cells,map,x,y,size,look=null,flat=null,view,time=0,atlas=null}){
+ const rows=map.rows||0,at=(c,r)=>cells[c+','+r],block=size*.5;
+ for(const [c,r,kind] of isoOrder(cells,map)){
+  if(c>=map.columns||r>=map.rows)continue;
+  const tx=x+rows*size+(c-r)*size,ty=y+(c+r)*size/2;
+  if(tx<view.left-size*2||tx>view.right+size*2||ty<view.top-size*2||ty>view.bottom+size)continue;
+  if(atlas){const drawn=atlas(kind,tx-size,ty,size*2,size);if(drawn)continue}
+  const raised=look&&RAISED.has(kind);
+  if(flat){const color=flat(kind);if(!color)continue;ctx.fillStyle=color;diamond(ctx,tx,ty,size);ctx.fill();continue}
+  const tile=isoTile2d(kind,size,Math.floor(hash2d(c,r,look.seed)*4));if(!tile)continue;
+  if(raised){
+   // Block: two side faces under the raised top.
+   const base=kind==='wall'?PALETTE_2D.wall:PALETTE_2D.rock;
+   ctx.fillStyle=rgb(base,.62);ctx.beginPath();ctx.moveTo(tx-size,ty+size/2-block);ctx.lineTo(tx,ty+size-block);ctx.lineTo(tx,ty+size);ctx.lineTo(tx-size,ty+size/2);ctx.fill();
+   ctx.fillStyle=rgb(base,.78);ctx.beginPath();ctx.moveTo(tx+size,ty+size/2-block);ctx.lineTo(tx,ty+size-block);ctx.lineTo(tx,ty+size);ctx.lineTo(tx+size,ty+size/2);ctx.fill();
+   ctx.drawImage(tile,tx-size,ty-block,size*2,size);continue;
+  }
+  if(isWater2d(kind)){
+   ctx.save();ctx.globalAlpha=.95;ctx.drawImage(tile,tx-size,ty,size*2,size);ctx.restore();
+   const land=k=>k&&!isWater2d(k),pulse=.5+.25*Math.sin(time*1.8+(c+r)*.7);ctx.strokeStyle=rgba(PALETTE_2D.foam,pulse);ctx.lineWidth=Math.max(1,size*.08);ctx.beginPath();
+   if(land(at(c,r-1))){ctx.moveTo(tx,ty);ctx.lineTo(tx+size,ty+size/2)}
+   if(land(at(c-1,r))){ctx.moveTo(tx,ty);ctx.lineTo(tx-size,ty+size/2)}
+   if(land(at(c+1,r))){ctx.moveTo(tx+size,ty+size/2);ctx.lineTo(tx,ty+size)}
+   if(land(at(c,r+1))){ctx.moveTo(tx-size,ty+size/2);ctx.lineTo(tx,ty+size)}
+   ctx.stroke();continue;
+  }
+  ctx.drawImage(tile,tx-size,ty,size*2+.5,size+.5);
+ }
+}
+// Editor grid of an isometric tilemap: the diamond lines of every row and column.
+export function drawIsoGrid2d(ctx,{map,x,y,size}){
+ const C=map.columns||0,R=map.rows||0,ox=x+R*size;
+ ctx.save();ctx.strokeStyle='rgba(140,205,226,.27)';ctx.lineWidth=1;ctx.beginPath();
+ for(let c=0;c<=C;c++){ctx.moveTo(ox+c*size,y+c*size/2);ctx.lineTo(ox+(c-R)*size,y+(c+R)*size/2)}
+ for(let r=0;r<=R;r++){ctx.moveTo(ox-r*size,y+r*size/2);ctx.lineTo(ox+(C-r)*size,y+(C+r)*size/2)}
+ ctx.stroke();ctx.restore();
 }

@@ -4,7 +4,7 @@
 import {state,notify} from '../core/state.js';
 import {record} from '../core/history.js';
 import {WORLD_2D_VIEWS,WORLD_2D_PRESETS,generateWorld2d,SCATTER_KINDS_2D,SCATTER_KIND_IDS_2D,fillScatter2d,paintScatter2d,validScatter2d} from '../core/gaia-2d.js';
-import {look2d} from '../core/gaia-2d-look.js';
+import {look2d,cellCenter2d} from '../core/gaia-2d-look.js';
 import {tileSizeFor} from '../core/tilemap-2d.js';
 
 export function mountGaia2dPanel({container,bar,canvas,selected,pointerWorld,createTilemap}){
@@ -40,8 +40,8 @@ export function mountGaia2dPanel({container,bar,canvas,selected,pointerWorld,cre
  panel.append(status);
  bar.after(panel);
  const presetsFor=()=>{const current=preset.value;preset.replaceChildren(...Object.entries(WORLD_2D_PRESETS[view.value]).map(([id,label])=>make('option',{value:id,textContent:label})));if([...preset.options].some(o=>o.value===current))preset.value=current;
-  caves.parentElement;caves.disabled=view.value!=='side';rivers.disabled=view.value!=='top';parallax.disabled=view.value!=='side'};
- view.onchange=()=>{presetsFor();if(view.value==='top'){columns.value='128';rows.value='128'}else{columns.value='240';rows.value='64'}};
+  caves.disabled=view.value!=='side';rivers.disabled=view.value==='side';parallax.disabled=view.value!=='side'};
+ view.onchange=()=>{presetsFor();if(view.value==='top'){columns.value='128';rows.value='128'}else if(view.value==='iso'){columns.value='64';rows.value='64'}else{columns.value='240';rows.value='64'}};
  presetsFor();
  const say=t=>{status.textContent=t};
  const run=(label,action)=>{
@@ -52,6 +52,7 @@ export function mountGaia2dPanel({container,bar,canvas,selected,pointerWorld,cre
  // The camera shows the start of a side world (left, around the ground) or the centre of a top world.
  const frame=(entity,result)=>{
   const size=tileSizeFor(entity.tilemap2d),w=canvas.clientWidth||960,h=canvas.clientHeight||540,c=state.camera;
+  if(result.view==='iso'){const p=cellCenter2d(entity.tilemap2d,Number(entity.x)||0,Number(entity.y)||0,result.columns/2,result.rows/2);c.zoom=Math.max(.15,Math.min(1,Math.min(w,h)/(size*40)));c.x=w/2-p.x*c.zoom;c.y=h/2-p.y*c.zoom;return}
   const zoom=Math.max(.15,Math.min(1,result.view==='side'?h/(size*28):Math.min(w,h)/(size*48)));
   const col=result.view==='side'?Math.max(10,result.surface?.findIndex(t=>t<result.sea-1)??10):result.columns/2;
   const rowY=result.view==='side'?(result.surface?.[Math.min(result.surface.length-1,col)]??result.rows/2):result.rows/2;

@@ -335,3 +335,30 @@ export function setGroupDestination(entities,members,center,mode,options={}){
  }
  return results;
 }
+
+/** Read-only Gaia environment snapshot. Public coordinates and distances are metres.
+ * Recreate after terrain or water changes. No movement orders or agent state.
+ * @param {any[]} entities
+ */
+export function createEnvironmentQuery(entities){
+ const terrains=navTerrains(entities),water=createWaterQuery(entities);
+ /** @param {{x:number,z:number}} p */
+ const point=p=>{if(!Number.isFinite(p?.x)||!Number.isFinite(p?.z))throw RangeError('Invalid environment point');return {x:p.x*PX,y:p.z*PX}};
+ /** @param {{x:number,z:number}} p @param {number} [step] */
+ function sample(p,step=.25){
+  const q=point(p);
+  if(!Number.isFinite(step)||step<=0||step>64)throw RangeError('Invalid slope sampling step');
+  const height=navGroundHeight(terrains,q),wet=water.at(p.x,p.z);
+  const derivative=(/** @type {number|null} */ a,/** @type {number|null} */ b)=>a!==null&&b!==null?(b-a)/(2*step):height!==null&&b!==null?(b-height)/step:height!==null&&a!==null?(height-a)/step:null;
+  const dx=derivative(navGroundHeight(terrains,{x:q.x-step*PX,y:q.y}),navGroundHeight(terrains,{x:q.x+step*PX,y:q.y}));
+  const dz=derivative(navGroundHeight(terrains,{x:q.x,y:q.y-step*PX}),navGroundHeight(terrains,{x:q.x,y:q.y+step*PX}));
+  return {height,slopeDegrees:height===null||dx===null||dz===null?null:Math.atan(Math.hypot(dx,dz))*180/Math.PI,surfaceFactor:height===null?null:navSurfaceFactor(terrains,q),waterLevel:wet?.level??null,waterDepth:wet&&height!==null?Math.max(0,wet.level-height):null,frozen:wet?.phase.frozen??false,waterEntityId:wet?.body.id??null};
+ }
+ /** @param {{x:number,z:number}} a @param {{x:number,z:number}} b @param {{radius?:number,slopeLimit?:number,travelMode?:string,waterDraft?:number}} [options] */
+ function segment(a,b,options={}){
+  const start=point(a),end=point(b),radius=options.radius??0,slope=options.slopeLimit??45,draft=options.waterDraft??.3,mode=options.travelMode??'land';
+  if(!Number.isFinite(radius)||radius<0||!Number.isFinite(slope)||slope<0||slope>89||!Number.isFinite(draft)||draft<0||!['land','aquatic','amphibious'].includes(mode))throw RangeError('Invalid environment traversal options');
+  return navMediumSegment(water,terrains,start,end,radius*PX,slope,{travelMode:mode,waterDraft:draft});
+ }
+ return {sample,segment};
+}

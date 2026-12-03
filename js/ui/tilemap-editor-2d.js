@@ -5,7 +5,7 @@ import {workspace} from '../core/workspaces.js';
 import {record} from '../core/history.js';
 import {toWorld} from '../core/camera.js';
 import {mountGaia2dPanel} from './gaia-2d-panel.js';
-import {defaultTilemap2d,paintTile2d,paintTileArea2d,tileAt,TILE_TYPES,tilemapLayers2d,connectTerrain2d,captureTilePattern2d,stampTilePattern2d,paintRoad2d,stampDistrict2d,generateTerrainLayer2d,TERRAIN_LAYOUTS,terrains2d,addTerrain2d,removeTerrain2d,connectTerrains2d,terrainBrush2d,activeTileCells2d,terrainOf2d} from '../core/tilemap-2d.js';
+import {defaultTilemap2d,paintTile2d,paintTileArea2d,tileAt,TILE_TYPES,tilemapLayers2d,connectTerrain2d,captureTilePattern2d,stampTilePattern2d,paintRoad2d,stampDistrict2d,generateTerrainLayer2d,TERRAIN_LAYOUTS,terrains2d,addTerrain2d,removeTerrain2d,connectTerrains2d,terrainBrush2d,activeTileCells2d,terrainOf2d,mapBounds2d} from '../core/tilemap-2d.js';
 import {tileTexture2d} from '../core/gaia-2d-look.js';
 
 // The four grass tiles shipped with the engine (Kenney, CC0), in the order of the `platform4` layout.
@@ -96,9 +96,16 @@ export function initTilemapEditor2d(canvas){
  const brushSize=number('Taille du pinceau en tuiles',1,9,1,'Taille du pinceau (tuiles de côté)');
  const districtCols=number('Colonnes du quartier',1,8,2,'Motifs par ligne'),districtRows=number('Lignes du quartier',1,8,2,'Motifs par colonne'),districtGap=number('Espacement du quartier',0,16,1,'Tuiles entre deux motifs');
  const districtFields=document.createElement('span');districtFields.style.cssText='display:none;gap:4px;align-items:center';districtFields.append('Quartier',districtCols,'×',districtRows,'écart',districtGap);
+ // Grid of the selected Tilemap (Unity Grid Cell Layout): rectangle or isometric. The cells are kept.
+ const layout=document.createElement('select');layout.setAttribute('aria-label','Grille du Tilemap');layout.title='Disposition des cellules : rectangle ou isométrique (losanges 2:1)';
+ for(const [value,label] of [['rectangle','Grille rectangle'],['isometric','Grille isométrique']]){const option=document.createElement('option');option.value=value;option.textContent=label;layout.append(option)}
+ layout.onchange=()=>{const owner=selected(),map=owner?.tilemap2d;if(!map||state.playing||stroke){layout.value=map?.layout==='isometric'?'isometric':'rectangle';return}
+  if(layout.value==='isometric')map.layout='isometric';else delete map.layout;
+  if(map.look2d&&map.look2d.view!=='side')map.look2d={...map.look2d,view:layout.value==='isometric'?'iso':'top'};
+  const b=mapBounds2d(map);owner.w=b.w;owner.h=b.h;record('TileMap · '+(layout.value==='isometric'?'Grille isométrique':'Grille rectangle'));notify();say(layout.value==='isometric'?'Grille isométrique : les cellules sont des losanges':'Grille rectangle')};
  const syncTool=()=>{districtFields.style.display=tool.value==='district'?'inline-flex':'none';brushSize.disabled=tool.value!=='brush'};
  tool.addEventListener('change',syncTool);
- bar.append(create,toggle,tool,brushSize,districtFields,select,layerSelect,layerAdd,layerVisible,layerCollision,terrainLayout,terrainAdd,terrainRemove,terrainSample,connect,patternSelect,urbanWidth,generate,info);
+ bar.append(create,toggle,layout,tool,brushSize,districtFields,select,layerSelect,layerAdd,layerVisible,layerCollision,terrainLayout,terrainAdd,terrainRemove,terrainSample,connect,patternSelect,urbanWidth,generate,info);
  syncTool();
  // Questions (names, values) are asked inline under the bar: nothing blocks the editor.
  const askBox=document.createElement('form');askBox.className='wb2d-ask';askBox.hidden=true;askBox.style.cssText='display:none;gap:6px;align-items:center;padding:4px 6px;margin:2px 5px;background:#1d3247;border:1px solid #5b7894;border-radius:6px;color:#e7f2ff;font:12px system-ui';
@@ -169,7 +176,7 @@ export function initTilemapEditor2d(canvas){
  document.addEventListener('warlike:bottom-tab',e=>{if(e.detail.tab!=='tilemap'){editing=false;toggle.textContent='Peindre';drawState();}});
  let editing=false,stroke=null;
  const selected=()=>state.entities.find(e=>state.selected.includes(e.id)&&e.tilemap2d)||null;
- const drawState=()=>{const visible=workspace.mode==='2d'&&!state.playing;bar.hidden=!visible;bar.style.display=visible?'flex':'none';const active=selected();toggle.disabled=!active;info.textContent=active?active.name:'Sélectionne un Tilemap';toggle.setAttribute('aria-pressed',String(editing));syncAtlas();syncTerrains(active);refreshLayers(active);refreshPatterns(active);};
+ const drawState=()=>{const visible=workspace.mode==='2d'&&!state.playing;bar.hidden=!visible;bar.style.display=visible?'flex':'none';const active=selected();toggle.disabled=!active;layout.disabled=!active||state.playing;if(active&&document.activeElement!==layout)layout.value=active.tilemap2d.layout==='isometric'?'isometric':'rectangle';info.textContent=active?active.name:'Sélectionne un Tilemap';toggle.setAttribute('aria-pressed',String(editing));syncAtlas();syncTerrains(active);refreshLayers(active);refreshPatterns(active);};
  toggle.onclick=()=>{editing=!editing;toggle.textContent=editing?'Peinture : active':'Peindre';drawState()};
  const pointerWorld=e=>{
   const r=canvas.getBoundingClientRect();return toWorld({x:(e.clientX-r.left)*canvas.clientWidth/r.width,y:(e.clientY-r.top)*canvas.clientHeight/r.height});

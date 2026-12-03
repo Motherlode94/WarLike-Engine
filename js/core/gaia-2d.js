@@ -2,22 +2,23 @@
 // and the vegetation scatter drawn over them. Deterministic from the seed. Writes the tilemap's
 // base layer with the built-in tiles; the painted look is in gaia-2d-look.js.
 import {createNoise2d,seededRandom} from './gaia-terrain-look.js';
-import {hash2d,look2d,LOOK_2D_SCHEMA,SPRITE_KINDS_2D,isWater2d} from './gaia-2d-look.js';
+import {hash2d,look2d,LOOK_2D_SCHEMA,SPRITE_KINDS_2D,isWater2d,cellCenter2d,cellAtPoint2d,mapBounds2d} from './gaia-2d-look.js';
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const num=(v,d)=>Number.isFinite(Number(v))?Number(v):d;
 
-export const WORLD_2D_VIEWS=Object.freeze({side:'Vue de côté (plateforme)',top:'Vue de dessus (RPG, stratégie)'});
+export const WORLD_2D_VIEWS=Object.freeze({side:'Vue de côté (plateforme)',top:'Vue de dessus (RPG, stratégie)',iso:'Vue isométrique'});
 export const WORLD_2D_PRESETS=Object.freeze({
  side:{hills:'Collines',mountains:'Montagnes',plateaus:'Plateaux et falaises',islands:'Îles et mer'},
- top:{continent:'Continent',islands:'Île',archipelago:'Archipel',highlands:'Hautes terres et lacs'}
+ top:{continent:'Continent',islands:'Île',archipelago:'Archipel',highlands:'Hautes terres et lacs'},
+ iso:{continent:'Continent',islands:'Île',archipelago:'Archipel',highlands:'Hautes terres et lacs'}
 });
 // Ground that collides in a side-view world (top-view worlds keep the usual tile rules: rock and walls).
 export const SIDE_SOLID_KINDS=Object.freeze(['grass','earth','stone','rock','sand','snow','ice','wall']);
 const MAX_CELLS=1048576;
 export function world2dSettings(input={}){
- const view=input.view==='top'?'top':'side',presets=WORLD_2D_PRESETS[view];
+ const view=input.view==='top'||input.view==='iso'?input.view:'side',presets=WORLD_2D_PRESETS[view];
  const preset=Object.hasOwn(presets,input.preset)?input.preset:Object.keys(presets)[0];
- let columns=Math.round(clamp(num(input.columns,view==='side'?240:128),16,1024)),rows=Math.round(clamp(num(input.rows,view==='side'?64:128),12,1024));
+ let columns=Math.round(clamp(num(input.columns,view==='side'?240:view==='iso'?64:128),16,1024)),rows=Math.round(clamp(num(input.rows,view==='side'?64:view==='iso'?64:128),12,1024));
  if(columns*rows>MAX_CELLS)rows=Math.floor(MAX_CELLS/columns);
  return {view,preset,columns,rows,seed:Math.round(clamp(num(input.seed,1),1,999999)),water:clamp(num(input.water,.35),0,1),
   caves:input.caves===true,rivers:input.rivers!==false,temperature:clamp(num(input.temperature,15),-40,60)};
@@ -98,11 +99,13 @@ export function generateWorld2d(entity,input={}){
  const s=world2dSettings(input),size=Math.max(8,Math.min(128,Math.round(num(map.tileSize,32))));
  const world=s.view==='side'?sideWorld(s):topWorld(s);
  map.columns=s.columns;map.rows=s.rows;map.cells=world.cells;map.activeLayer=0;
+ // Isometric view: the top-view world on an isometric grid (Unity Grid Cell Layout « Isometric »).
+ if(s.view==='iso')map.layout='isometric';else delete map.layout;
  map.look2d={...(look2d(map.look2d)||{}),schema:LOOK_2D_SCHEMA,enabled:true,view:s.view,seed:s.seed,parallax:map.look2d?.parallax!==false};
  if(s.view==='side')map.solidKinds=[...SIDE_SOLID_KINDS];else delete map.solidKinds;
  map.world2d={schema:'warlike.tilemap.world.v1',...s,...(world.surface?{groundRow:[...world.surface].sort((a,b)=>a-b)[Math.floor(world.surface.length/2)]}:{})};
  map.revision=(Number(map.revision)||0)+1;
- entity.w=s.columns*size;entity.h=s.rows*size;
+ {const b=mapBounds2d(map);entity.w=b.w;entity.h=b.h}
  return {view:s.view,preset:s.preset,columns:s.columns,rows:s.rows,cells:Object.keys(world.cells).length,rivers:world.rivers?.length||0,surface:world.surface,sea:world.sea};
 }
 
@@ -137,7 +140,7 @@ export function fillScatter2d(map,kind,density){
 export function paintScatter2d(entity,{kind,x,y,radius=2,density=6,erase=false}){
  const map=entity?.tilemap2d;if(!map)throw Error('Tilemap 2D requis');
  if(!SCATTER_KIND_IDS_2D.includes(kind))throw Error('Élément inconnu');
- const s=scatterOf(map),size=Math.max(8,Math.min(128,Math.round(num(map.tileSize,32)))),c0=Math.floor((x-(Number(entity.x)||0))/size),r0=Math.floor((y-(Number(entity.y)||0))/size),d=erase?0:Math.round(clamp(num(density,6),1,9));
+ const s=scatterOf(map),{col:c0,row:r0}=cellAtPoint2d(map,Number(entity.x)||0,Number(entity.y)||0,x,y),d=erase?0:Math.round(clamp(num(density,6),1,9));
  const rad=Math.max(0,Math.round(num(radius,2)));let changed=0;const o=(s.overrides??={})[kind]??={};
  for(let r=r0-rad;r<=r0+rad;r++)for(let c=c0-rad;c<=c0+rad;c++){
   if(c<0||r<0||c>=map.columns||r>=map.rows||Math.hypot(c-c0,r-r0)>rad+.25)continue;
@@ -151,7 +154,7 @@ const cache=new WeakMap();
 export function scatterInstances2d(entity){
  const map=entity?.tilemap2d,look=look2d(map?.look2d);if(!map||!look||!validScatter2d(map.scatter2d))return [];
  const s=map.scatter2d,size=Math.max(8,Math.min(128,Math.round(num(map.tileSize,32)))),ox=Number(entity.x)||0,oy=Number(entity.y)||0;
- const signature=[map.revision||0,map.columns,map.rows,size,ox,oy,look.view,JSON.stringify(s)].join('|'),hit=cache.get(map);
+ const signature=[map.revision||0,map.columns,map.rows,size,ox,oy,look.view,map.layout||'',JSON.stringify(s)].join('|'),hit=cache.get(map);
  if(hit&&hit.signature===signature)return hit.list;
  const cells=map.cells||{},list=[];
  const kinds=SCATTER_KIND_IDS_2D.filter(k=>s.kinds[k]||s.overrides?.[k]);
@@ -163,8 +166,10 @@ export function scatterInstances2d(entity){
   for(const [ki,kind] of kinds.entries()){
    const def=SCATTER_KINDS_2D[kind];if(!def.on.includes(ground))continue;
    const density=s.overrides?.[kind]?.[key]??s.kinds[kind]??0;if(!density)continue;
-   if(hash2d(c,r,s.seed*31+ki*977)>def.chance[look.view]*density/9*1.6)continue;
+   if(hash2d(c,r,s.seed*31+ki*977)>def.chance[look.view==='side'?'side':'top']*density/9*1.6)continue;
    const a=hash2d(c,r,s.seed*7+ki*11),b=hash2d(r,c,s.seed*5+ki*3);
+   // Isometric: standing at a point inside the diamond of its cell.
+   if(map.layout==='isometric'){const p=cellCenter2d(map,ox,oy,c,r),u=a-.5,v=b-.5;list.push({x:p.x+(u-v)*size*.6,y:p.y+(u+v)*size*.3,kind,variant:Math.floor(b*4),scale:(.75+a*.5)*.8,sway:kind==='rock'?0:kind==='tree'||kind==='pine'?.6:1});continue}
    list.push({x:ox+(c+.15+a*.7)*size,y:look.view==='side'?oy+r*size+1:oy+(r+.2+b*.6)*size,kind,variant:Math.floor(b*4),scale:.75+a*.5,sway:kind==='rock'?0:kind==='tree'||kind==='pine'?.6:1});
   }
  }

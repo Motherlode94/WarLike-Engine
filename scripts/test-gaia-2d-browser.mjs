@@ -6,7 +6,9 @@
 //  5. The same Tilemap regenerated in top view (continent): water, sand, rock; saved, reloaded, reopened identical.
 //  6. The existing tile tools, improved: « ＋ Couche » asks its name inline (no dialog box), a 3-tile brush,
 //     the pipette.
-//  7. The exported Web game has the same tile colliders and vegetation.
+//  7. Isometric: the Tilemap's grid switched to isometric keeps its cells; « Vue isométrique » generates an
+//     isometric world, and the brush paints the diamond under the mouse.
+//  8. The exported Web game has the same tile colliders and vegetation.
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
@@ -135,6 +137,30 @@ try{
  assert.equal(await bar.locator('select[aria-label="Outil de peinture Tilemap"]').inputValue(),'brush','and goes back to the brush');
  await bar.getByRole('button',{name:/^Peinture/}).click();
  checks.push('tile tools: layer named inline (no dialog box), 3 × 3 brush (9 cells), pipette');
+ // ---- 7. Isometric --------------------------------------------------------------------------------------------
+ const flatCells=await page.evaluate(cellsOf,0);
+ await bar.getByLabel('Grille du Tilemap').selectOption('isometric');
+ const switched=await page.evaluate(new Function(`return (async()=>{const {state}=await ${load('core/state.js')};const o=state.entities.find(e=>e.tilemap2d);return {layout:o.tilemap2d.layout,w:o.w,h:o.h,view:o.tilemap2d.look2d.view}})()`));
+ assert.deepEqual(switched,{layout:'isometric',w:(96+96)*32,h:(96+96)*16,view:'iso'});
+ assert.deepEqual(await page.evaluate(cellsOf,0),flatCells,'the cells are kept');
+ await panel.getByLabel('Vue',{exact:true}).selectOption('iso');await panel.getByLabel('Type',{exact:true}).selectOption('highlands');
+ await panel.getByLabel('Colonnes').fill('48');await panel.getByLabel('Lignes').fill('48');
+ await panel.getByRole('button',{name:'Générer le monde'}).click();
+ assert.match(await status.textContent(),/Vue isométrique.*48 × 48/);
+ const isoWorld=await page.evaluate(world);assert.equal(isoWorld.look.view,'iso');assert(isoWorld.instances>5);
+ await page.waitForTimeout(600);await page.screenshot({path:path.join(output,'isometric.png')});
+ // Brush on the diamond of cell (20, 24).
+ const isoPoint=new Function('cell',`return (async()=>{const [{state},{cellCenter2d}]=await Promise.all([${load('core/state.js')},${load('core/tilemap-2d.js')}]);const o=state.entities.find(e=>e.tilemap2d),p=cellCenter2d(o.tilemap2d,o.x,o.y,cell[0],cell[1]),canvas=document.getElementById('canvas'),r=canvas.getBoundingClientRect(),c=state.camera,k=r.width/canvas.clientWidth;
+  return {x:r.left+(p.x*c.zoom+c.x)*k,y:r.top+(p.y*c.zoom+c.y)*k}})()`);
+ await bar.locator('select[aria-label="Couche TileMap"]').selectOption('0');
+ await bar.getByRole('button',{name:/^Peindre/}).click();
+ await bar.locator('select[aria-label="Outil de peinture Tilemap"]').selectOption('brush');await bar.getByLabel('Taille du pinceau en tuiles').fill('1');
+ await bar.locator('select[title="Palette de tuiles"]').selectOption('wall');
+ const target=await page.evaluate(isoPoint,[20,24]);await page.mouse.click(target.x,target.y);
+ const afterIso=await page.evaluate(cellsOf,0);
+ assert.equal(afterIso['20,24'],'wall','the diamond under the mouse is painted');
+ await bar.getByRole('button',{name:/^Peinture/}).click();
+ checks.push('isometric: grid switch keeps the cells, « Vue isométrique » world, brush paints the diamond under the mouse');
  const top2=await page.evaluate(world);
  await page.evaluate(new Function(`return (async()=>{(await ${load('core/project-hub.js')}).saveProject()})()`));
  await page.reload({waitUntil:'load'});await page.locator('body.reference-engine').waitFor();

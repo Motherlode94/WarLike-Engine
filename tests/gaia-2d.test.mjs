@@ -12,7 +12,7 @@ test('every world preset, side and top, is deterministic and survives save and r
  for(const [view,presets] of Object.entries(WORLD_2D_PRESETS))for(const preset of Object.keys(presets)){
   const a=tilemap(),b=tilemap(),r=generateWorld2d(a,{view,preset,seed:9,columns:96,rows:48});generateWorld2d(b,{view,preset,seed:9,columns:96,rows:48});
   assert.deepEqual(a.tilemap2d.cells,b.tilemap2d.cells,view+' '+preset);
-  assert.equal(a.w,96*32);assert.equal(a.h,48*32);assert.equal(r.columns,96);
+  assert.equal(a.w,view==='iso'?(96+48)*32:96*32);assert.equal(a.h,view==='iso'?(96+48)*16:48*32);assert.equal(r.columns,96);
   assert(Object.values(a.tilemap2d.cells).every(k=>Object.hasOwn(TILE_TYPES,k)),'only built-in tiles');
   assert(Object.keys(a.tilemap2d.cells).every(k=>{const [c,row]=k.split(',').map(Number);return c<96&&row<48}));
   const reopened=JSON.parse(JSON.stringify(a));
@@ -101,4 +101,48 @@ test('unreadable vegetation data is kept; maps without the look render exactly a
  const ctx=new Proxy({},{get:(t,k)=>k==='fillRect'?(...a)=>fills.push([t.fillStyle,...a]):k in t?t[k]:()=>{},set:(t,k,v)=>{t[k]=v;return true}});
  renderTilemap2d(ctx,old,{editor:false});
  assert.deepEqual(fills.map(f=>f[0]),[TILE_TYPES.grass.color,TILE_TYPES.water.color]);
+});
+
+import {cellCenter2d,cellAtPoint2d,mapBounds2d,isIsometric2d,tileAt,paintTileArea2d} from '../js/core/tilemap-2d.js';
+const iso=()=>{const e=tilemap();e.x=100;e.y=50;Object.assign(e.tilemap2d,{columns:12,rows:8,layout:'isometric'});return e};
+
+test('isometric grid: every cell centre maps back to its cell, diamond corners stay inside',()=>{
+ const e=iso(),map=e.tilemap2d;
+ assert(isIsometric2d(map));assert.deepEqual(mapBounds2d(map),{w:20*32,h:20*16});
+ for(let c=0;c<12;c++)for(let r=0;r<8;r++){
+  const p=cellCenter2d(map,e.x,e.y,c,r);assert.deepEqual(cellAtPoint2d(map,e.x,e.y,p.x,p.y),{col:c,row:r});
+  for(const [dx,dy] of [[0,-15],[31,0],[0,15],[-31,0]])assert.deepEqual(cellAtPoint2d(map,e.x,e.y,p.x+dx,p.y+dy),{col:c,row:r},'inside the diamond of '+c+','+r);
+ }
+ // The top corner of the map is cell (0,0); the far right corner is the last column.
+ assert.deepEqual(tileAt(e,e.x+8*32,e.y+4),{col:0,row:0,key:'0,0'});
+ assert.equal(tileAt(e,e.x+2,e.y+2),null,'outside the diamond map');
+ // Rectangle grids are unchanged.
+ const flat=tilemap();assert.deepEqual(cellCenter2d(flat.tilemap2d,0,0,2,3),{x:80,y:112});assert.deepEqual(cellAtPoint2d(flat.tilemap2d,0,0,80,112),{col:2,row:3});
+});
+
+test('isometric painting, collisions and drawing',()=>{
+ const e=iso(),map=e.tilemap2d;
+ assert.equal(paintTileArea2d(e,{col:1,row:1},{col:3,row:2},'rock','rectangle'),6);
+ assert.deepEqual(Object.keys(map.cells).sort(),['1,1','1,2','2,1','2,2','3,1','3,2']);
+ const rects=tilemapCellRects2d(e),p=cellCenter2d(map,e.x,e.y,1,1);
+ assert.equal(rects.length,6);assert(rects.some(r=>r.x===p.x-16&&r.y===p.y-8&&r.w===32&&r.h===16),'a box inside each solid diamond');
+ // Flat colours draw diamonds; the painted look draws raised rock blocks; nothing throws.
+ const calls=[];const ctx=new Proxy({},{get:(t,k)=>k in t?t[k]:(...a)=>calls.push(k),set:(t,k,v)=>{t[k]=v;return true}});
+ renderTilemap2d(ctx,e,{editor:true,view:{left:0,top:0,right:2000,bottom:2000}});
+ assert(calls.filter(k=>k==='fill').length>=6&&calls.includes('lineTo'));
+ // Switching an existing map to isometric keeps its cells.
+ const old=tilemap();old.tilemap2d.cells={'0,0':'grass','3,2':'water'};const kept=JSON.stringify(old.tilemap2d.cells);
+ old.tilemap2d.layout='isometric';assert.equal(JSON.stringify(old.tilemap2d.cells),kept);assert.equal(tileAt(old,cellCenter2d(old.tilemap2d,0,0,3,2).x,cellCenter2d(old.tilemap2d,0,0,3,2).y).key,'3,2');
+});
+
+test('isometric world: top-view generator on an isometric grid, plants standing inside their diamond',()=>{
+ const e=tilemap(),r=generateWorld2d(e,{view:'iso',preset:'islands',seed:3,columns:48,rows:48});
+ assert.equal(r.view,'iso');assert.equal(e.tilemap2d.layout,'isometric');assert.equal(e.tilemap2d.look2d.view,'iso');
+ assert.equal(e.w,96*32);assert.equal(e.h,96*16);
+ for(const kind of ['tree','pine','rock'])fillScatter2d(e.tilemap2d,kind,8);
+ const plants=scatterInstances2d(e);assert(plants.length>20);
+ for(const p of plants){const cell=cellAtPoint2d(e.tilemap2d,0,0,p.x,p.y);assert(e.tilemap2d.cells[cell.col+','+cell.row],'on a tile');assert(!['water','deepWater'].includes(e.tilemap2d.cells[cell.col+','+cell.row]))}
+ assert.deepEqual(plants.map(p=>p.y),[...plants.map(p=>p.y)].sort((a,b)=>a-b),'drawn back to front');
+ // Generating a side view on the same map goes back to a rectangle grid.
+ generateWorld2d(e,{view:'side',seed:3,columns:48,rows:24});assert.equal(e.tilemap2d.layout,undefined);
 });

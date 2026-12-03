@@ -1,3 +1,7 @@
+import {isoTilemaps2d,isoCellAt2d,isoFindPath2d,isoWalkable2d,isoDirection2d,isoHeightAt2d,foot2d} from './isometric-2d.js';
+import {isoStepAllowed2d} from './iso-heights-2d.js';
+import {cellCenter2d} from './gaia-2d-look.js';
+import {tileSolid2d} from './tilemap-2d.js';
 import {variableTypes,typedValue,validEntityId} from './blueprint-types.js';
 import {actionFields,targetable} from './blueprint-catalog.js';
 import {flowDataOutputs,flowKey} from './blueprint-flow.js';
@@ -16,6 +20,10 @@ export const dataOperations={
  select:'Choisir · Select',concat:'Assembler du texte · Append',toText:'Convertir en texte · To String',distance:'Distance entre deux objets',
  vectorLength:'Longueur du vecteur · Vector Length',scriptField:'Lire un champ WarScript',
  // Lot 2: arrays and the value of a Custom Event.
+ // ISO.12: the isometric grid of the scene (cells are Vector2 column, row; points are scene units).
+ isoCellOf:'Grille iso · Cellule de l’objet',isoPointToCell:'Grille iso · Point → cellule',isoCellCenter:'Grille iso · Centre de la cellule',isoStandAt:'Grille iso · Position pour poser l’objet sur la cellule',
+ isoWalkable:'Grille iso · Cellule praticable',isoHeight:'Grille iso · Hauteur de la cellule',isoCanStep:'Grille iso · Passage possible entre deux cellules',
+ isoPathLength:'Grille iso · Longueur du chemin (cellules)',isoPathCell:'Grille iso · Cellule n du chemin',isoNextCell:'Grille iso · Prochaine cellule vers…',isoDirection:'Grille iso · Direction (N, NE, E…)',
  makeArray:'Make Array (créer un array)',arrayLength:'Array · Length',arrayGet:'Array · Get (élément à l’index)',arrayContains:'Array · Contains',arrayFind:'Array · Find (index ou −1)',eventPayload:'Valeur de l’événement · Custom Event',isValid:'Is Valid (l’objet existe)'
 };
 const safeKey=key=>typeof key==='string'&&key.length>0&&key.length<=80&&!['__proto__','constructor','prototype'].includes(key);
@@ -48,6 +56,11 @@ export function dataNodePorts(node){
  else if(node.op==='distance'){inputs=[port('a','object'),port('b','object')];output='number'}
  else if(node.op==='vectorLength'){inputs=[port('value',type==='vector2'?'vector2':'vector3')];output='number'}
  else if(node.op==='scriptField'){inputs=[port('object','object')];output=type}
+ else if(node.op==='isoCellOf'){inputs=[port('object','object')];output='vector2'}
+ else if(['isoPointToCell','isoCellCenter','isoWalkable','isoHeight','isoDirection'].includes(node.op)){inputs=[port(node.op==='isoPointToCell'?'point':node.op==='isoDirection'?'input':'cell','vector2')];output=node.op==='isoWalkable'?'boolean':node.op==='isoHeight'?'number':node.op==='isoDirection'?'string':'vector2'}
+ else if(node.op==='isoStandAt'){inputs=[port('object','object'),port('cell','vector2')];output='vector2'}
+ else if(['isoCanStep','isoPathLength','isoNextCell'].includes(node.op)){inputs=[port('start','vector2'),port('goal','vector2')];output=node.op==='isoCanStep'?'boolean':node.op==='isoPathLength'?'number':'vector2'}
+ else if(node.op==='isoPathCell'){inputs=[port('start','vector2'),port('goal','vector2'),port('index','number')];output='vector2'}
  else if(node.op==='makeArray'){const n=Math.min(6,Math.max(1,Math.trunc(Number(node.count))||3));inputs=Array.from({length:n},(_,i)=>port('item'+i,'any'));output='array'}
  else if(node.op==='arrayLength'){inputs=[port('array','array')];output='number'}
  else if(node.op==='arrayGet'){inputs=[port('array','array'),port('index','number')];output=['number','boolean','string','object'].includes(type)?type:'number'}
@@ -173,6 +186,26 @@ export function evaluateDataExpression(expr,scope={},depth=0){
   case 'flowValue':{const store=scope.locals;if(!store||!Object.hasOwn(store,expr.name))throw Error('Valeur de boucle lue en dehors de sa boucle');result=store[expr.name];break}
   case 'scriptField':{const object=resolveObjectReference(read('object','object'),scope),api=blueprintScripts.api;if(!api)throw Error('WarScript n’est pas démarré');result=fromWarScript(api.getField(object.id,String(expr.script),String(expr.field)),expr.type);break}
   case 'not':result=!read('value','boolean');break;
+  case 'isoCellOf':case 'isoPointToCell':case 'isoCellCenter':case 'isoStandAt':case 'isoWalkable':case 'isoHeight':case 'isoCanStep':case 'isoPathLength':case 'isoPathCell':case 'isoNextCell':case 'isoDirection':{
+   if(expr.$expr==='isoDirection'){const v=read('input','vector2');result=isoDirection2d({x:v[0],y:v[1]},8)?.name||'';break}
+   const entities=scope.entities||[],grid=isoTilemaps2d(entities).at(-1);if(!grid)throw Error('Grille iso : aucun Tilemap isométrique dans la scène');
+   const map=grid.tilemap2d,ox=Number(grid.x)||0,oy=Number(grid.y)||0,solid=k=>tileSolid2d(map,k);
+   const cell=key=>{const v=read(key,'vector2');return [Math.trunc(v[0]),Math.trunc(v[1])]},center=([c,r])=>{const p=cellCenter2d(map,ox,oy,c,r);return [p.x,p.y]};
+   const onMap=([c,r])=>c>=0&&r>=0&&c<map.columns&&r<map.rows;
+   const path=()=>{const a=cell('start'),b=cell('goal');if(!onMap(a)||!onMap(b))return [];const pts=isoFindPath2d(grid,{x:center(a)[0],y:center(a)[1]},{x:center(b)[0],y:center(b)[1]},{solid})||[];return pts.map(p=>{const k=isoCellAt2d([grid],p.x,p.y);return [k.col,k.row]})};
+   switch(expr.$expr){
+    case 'isoCellOf':{const o=resolveObjectReference(read('object','object'),scope),f=foot2d(o),k=isoCellAt2d([grid],f.x,f.y);result=k?[k.col,k.row]:[-1,-1];break}
+    case 'isoPointToCell':{const v=read('point','vector2'),k=isoCellAt2d([grid],v[0],v[1]);result=k?[k.col,k.row]:[-1,-1];break}
+    case 'isoCellCenter':result=center(cell('cell'));break;
+    case 'isoStandAt':{const o=resolveObjectReference(read('object','object'),scope),p=center(cell('cell'));result=[p[0]-(Number(o.w)||32)/2,p[1]-(Number(o.h)||32)];break}
+    case 'isoWalkable':{const c=cell('cell');result=onMap(c)&&isoWalkable2d(grid,c[0],c[1],solid);break}
+    case 'isoHeight':{const c=cell('cell');result=onMap(c)?isoHeightAt2d([grid],...center(c)):0;break}
+    case 'isoCanStep':{const a=cell('start'),b=cell('goal'),dc=b[0]-a[0],dr=b[1]-a[1];const ok=(c,r)=>isoWalkable2d(grid,c,r,solid);result=onMap(a)&&onMap(b)&&Math.abs(dc)<=1&&Math.abs(dr)<=1&&ok(b[0],b[1])&&(!dc||!dr||ok(a[0]+dc,a[1])&&ok(a[0],a[1]+dr))&&isoStepAllowed2d(map,a[0],a[1],dc,dr);/* no corner cutting, as the paths */break}
+    case 'isoPathLength':result=path().length;break;
+    case 'isoPathCell':{const p=path(),i=Math.trunc(read('index','number'));if(i<0||i>=p.length)throw Error('Grille iso : index '+i+' hors du chemin ('+p.length+' cellules)');result=p[i];break}
+    case 'isoNextCell':{const p=path();result=p[1]||p[0]||cell('start');break}
+   }
+   break}
   default:throw Error('Opération de données inconnue : '+expr.$expr);
  }
  return typedValue(expr.type,result,'Résultat '+expr.$expr);

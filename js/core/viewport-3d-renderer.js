@@ -6,6 +6,7 @@ import {affineCorrection3d,boneSocketTransform3d,normalMatrix3d,updateAffineEdit
 import {animationClipForState,deformGlbParts,sampleRigPose} from './gltf-animation.js';
 import {animatorPoseOptions} from './animator-graph.js';
 import {atmosphereFrame} from './atmosphere.js';
+import {occlusionFades3d} from './occlusion-3d.js';
 import {billboardRotation,lodCulled,receivesShadows,shadowCasting} from './unity-misc-components.js';
 import {cacheAnimationGeometry,hasSkeletalPreview,sampleEntityRigPose,skeletalClips,skeletalFrame} from './skeletal-animation.js';
 import {cameraObstacleForEntity,cameraRigFor,resolveCameraBoom} from './play-camera.js';
@@ -857,6 +858,8 @@ export function createRenderer3d(vp){
    for(const [id,tex] of uiTextures)if(!live.has(id)){gl.deleteTexture(tex.texture);uiTextures.delete(id)}
   }
   bind(cubes);
+  // ISO.10 (3D): objects between the followed object and an isometric / strategy camera, see-through in Play.
+  const occlusionFade=state.playing?occlusionFades3d(state.entities,cam,objectBounds3d):null;view3d.lastOcclusionFades=occlusionFade?[...occlusionFade.keys()]:[];
   for(const o of objects){
    // Keep transform-only objects in the hierarchy without submitting fallback geometry.
    if(o.visible===false&&!o.sceneCamera3d&&!o.cameraRig&&!o.lightType&&!o.audioEnabled&&!o.terrainHeightfield)continue;
@@ -1006,8 +1009,8 @@ export function createRenderer3d(vp){
     // Shared GLB buffers may belong to differently posed instances. Upload the
     // captured pose at draw time, including in the delayed transparency pass.
     // Static, opaque, unparented meshes are grouped: one draw call per mesh and material.
-    const unshadowed=!receivesShadows(o);
-    if(instancingActive&&!vertices&&mesh.alphaMode!=='BLEND'&&!o._survivalPreview&&o.parentId==null&&!Array.isArray(o.worldMatrix3d)){
+    const unshadowed=!receivesShadows(o),fade=o._survivalPreview?.5:occlusionFade?.get(o.id)||0;
+    if(instancingActive&&!vertices&&mesh.alphaMode!=='BLEND'&&!fade&&o.parentId==null&&!Array.isArray(o.worldMatrix3d)){
      let free=false;try{free=!helper&&!affineCorrection3d(o)}catch{}
      if(free){const q=rotationQuaternion3d(o);instanceBatches.add(mesh,clamp(Number(roughness),.04,1),clamp(Number(metallic),0,1),o.castShadows!==false&&inShadow,shadowOnly,p,scale,[q.x,q.y,q.z,q.w],shade,()=>drawSingle(),unshadowed);return}
     }
@@ -1015,12 +1018,12 @@ export function createRenderer3d(vp){
     function drawSingle(){submit(p,()=>{
      if(vertices){gl.bindBuffer(gl.ARRAY_BUFFER,mesh.buffer);gl.bufferSubData(gl.ARRAY_BUFFER,0,vertices)}
      gl.uniform1f(u.roughness,clamp(Number(roughness),.04,1));gl.uniform1f(u.metallic,clamp(Number(metallic),0,1));
-     bind(mesh);if(o._survivalPreview){gl.uniform1f(alphaCutoff,.01);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false)}
+     bind(mesh);if(fade){gl.uniform1f(alphaCutoff,.01);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false)}
      // Receive Shadows off: this mesh is lit as if nothing stood between it and the sun.
      const lit=unshadowed&&shadowsLive;if(lit)gl.uniform1i(u.shadowEnabled,0);
-     model(p,scale,o._survivalPreview?[...shade.slice(0,3),.5]:shade,angle,o);profileDraw(mesh.count,'triangles');gl.drawArrays(gl.TRIANGLES,0,mesh.count);
+     model(p,scale,fade?[...shade.slice(0,3),(shade[3]??1)*fade]:shade,angle,o);profileDraw(mesh.count,'triangles');gl.drawArrays(gl.TRIANGLES,0,mesh.count);
      if(lit)gl.uniform1i(u.shadowEnabled,1);
-    },mesh.alphaMode==='BLEND'||!!o._survivalPreview,o)}
+    },mesh.alphaMode==='BLEND'||!!fade,o)}
    };
    // Unity Text Mesh: a textured quad at the object's position, turned with it.
    if(textMeshActive(o)){

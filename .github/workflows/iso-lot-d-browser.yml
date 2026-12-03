@@ -1,0 +1,28 @@
+name: Isometric Lot D Browser Acceptance
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  iso-lot-d:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build:runtime
+      - run: node --test tests/iso-lot-d.test.mjs
+      - name: Gaia levels, Blueprint grid nodes, 3D see-through, Play and export
+        run: node scripts/test-iso-lot-d-browser.mjs
+      - name: Upload screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: iso-lot-d-browser
+          path: .validation-tools/iso-lot-d/
+          if-no-files-found: warn

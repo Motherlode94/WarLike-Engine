@@ -14,9 +14,10 @@
 // Bridge with Blueprints: Events.Emit("door") also emits the Blueprint signal « door », and a
 // Blueprint signal « door » reaches the scripts subscribed to "door" (Events.Sender() = its actor).
 
+import {entitiesWithTag,cleanTag,MAX_TAG_TARGETS} from './object-tags.js';
 import {snapshotScriptValue} from './script-api-oop.js';
 
-export const EVENT_SCRIPT_CALLS=Object.freeze(['Events.Emit','Events.SendTo','Events.On','Events.Once','Events.Off','Events.Value','Events.Name','Events.Sender','SendMessage']);
+export const EVENT_SCRIPT_CALLS=Object.freeze(['Events.Emit','Events.SendTo','Events.SendToGroup','Events.On','Events.Once','Events.Off','Events.Value','Events.Name','Events.Sender','SendMessage']);
 export const MAX_EVENTS_PER_FRAME=1024,MAX_EVENT_ROUNDS=8,MAX_SUBSCRIPTIONS=32;
 const namePattern=/^[A-Za-z0-9_.:-]{1,60}$/;
 const methodPattern=/^[A-Za-z_][A-Za-z0-9_]{0,63}$/;
@@ -62,6 +63,14 @@ export function callEventsScript(entity,ctx,component,name,args,bus=scriptEvents
    const event=eventName(args[0]);enqueue(bus,{name:event,value:eventValue(args[1]),sender:entity.id,target:0});
    // Blueprints listening to the signal of the same name react too.
    if(typeof ctx.signal==='function'){bus.echo=true;try{ctx.signal(event,entity.id)}finally{bus.echo=false}}
+   return null;
+  }
+  case 'Events.SendToGroup':{
+   if(args.length<2||args.length>3||!cleanTag(args[0]))throw Error('Events.SendToGroup(tag, nom, valeur) attendu.');
+   const event=eventName(args[1]),value=eventValue(args[2]);
+   const ids=[...new Set(entitiesWithTag(ctx.entities,args[0],{activeOnly:true}).map(o=>o.id).filter(id=>Number.isSafeInteger(id)&&id>0))];
+   if(ids.length>MAX_TAG_TARGETS||bus.queue.length+ids.length>MAX_EVENTS_PER_FRAME)throw Error('Limite d’événements de groupe dépassée.');
+   for(const target of ids)enqueue(bus,{name:event,value:structuredClone(value),sender:entity.id,target});
    return null;
   }
   case 'Events.SendTo':{

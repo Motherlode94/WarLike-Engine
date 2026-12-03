@@ -67,6 +67,7 @@ export const playerModules=[
   "js/core/editor-services.js",
   "js/core/effect-renderers.js",
   "js/core/engine-diagnostics.js",
+  "js/core/environment-controls.js",
   "js/core/environment-ibl-3d.js",
   "js/core/environment-probes-3d.js",
   "js/core/frame-pacing.js",

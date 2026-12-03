@@ -1,6 +1,6 @@
 // Scene View tools of Gaia water: trace a river point by point on the terrain, drop a
 // lake in a basin, and edit the selected river or lake. Each change is one Undo step.
-import {createRiver,editRiver,riverEntity,carveRiverBed,createLake,lakeEntity,lakeMesh,riverMesh,validRiver,validLake,waterStyles,waterStyleIds,waterGroundAt,refreshWaterFootprint,waterTemperature,waterPhase} from './gaia-water.js';
+import {createRiver,editRiver,riverEntity,carveRiverBed,createLake,lakeEntity,lakeMesh,riverMesh,validRiver,validLake,waterStyles,waterStyleIds,waterGroundAt,refreshWaterFootprint,waterTemperature,authoredWaterTemperature,globalTemperatureOfWater,waterPhase} from './gaia-water.js';
 
 export function createGaiaWaterTools({host,canvas,toolbar,state,record,notify,pointerOnGaia,project,tiles,field,inputCss,beforeActivate=()=>{}}){
  const ns='http://www.w3.org/2000/svg',svg=(tag,props={})=>{const node=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(props))node.setAttribute(k,String(v));return node};
@@ -26,7 +26,7 @@ export function createGaiaWaterTools({host,canvas,toolbar,state,record,notify,po
  let mode=null,draft=[];
  const selected=()=>state.entities.find(o=>state.selected.includes(o.id)&&(validRiver(o.gaiaRiver3d)||validLake(o.gaiaLake3d)));
  const say=text=>{status.textContent=text};
- const phaseText=data=>{const p=waterPhase(waterTemperature(data));return p.frozen?' · gelé : glace praticable en Play':p.ice>0?' · plaques de glace au bord':p.steam>0?' · vapeur':''};
+ const phaseText=data=>{const p=waterPhase(waterTemperature(data)),g=globalTemperatureOfWater();return (g!==null?' · température globale '+g+' °C (Weather)':'')+(p.frozen?' · gelé : glace praticable en Play':p.ice>0?' · plaques de glace au bord':p.steam>0?' · vapeur':'')};
  const sync=()=>{
   const o=selected(),river=o&&validRiver(o.gaiaRiver3d)?o.gaiaRiver3d:null,lake=o&&validLake(o.gaiaLake3d)?o.gaiaLake3d:null;
   riverButton.textContent=mode==='river'?'Annuler le tracé':'＋ Rivière';lakeButton.textContent=mode==='lake'?'Annuler':'＋ Lac';
@@ -36,8 +36,8 @@ export function createGaiaWaterTools({host,canvas,toolbar,state,record,notify,po
   levelField.style.display=river&&!mode?'none':'inline-flex';
   levelField.firstChild.textContent=lake?'Niveau (m)':'Eau (m)';
   const busy=document.activeElement;
-  if(river&&!mode){if(busy!==width)width.value=String(river.width);if(busy!==depth)depth.value=String(river.depth);if(busy!==flow)flow.value=String(river.flow);if(busy!==style)style.value=river.style;if(busy!==temperature)temperature.value=String(waterTemperature(river))}
-  if(lake&&!mode){if(busy!==level)level.value=String(Math.round(lake.level*10)/10);if(busy!==radius)radius.value=String(lake.radius);if(busy!==style)style.value=lake.style;if(busy!==temperature)temperature.value=String(waterTemperature(lake))}
+  if(river&&!mode){if(busy!==width)width.value=String(river.width);if(busy!==depth)depth.value=String(river.depth);if(busy!==flow)flow.value=String(river.flow);if(busy!==style)style.value=river.style;if(busy!==temperature)temperature.value=String(authoredWaterTemperature(river))}
+  if(lake&&!mode){if(busy!==level)level.value=String(Math.round(lake.level*10)/10);if(busy!==radius)radius.value=String(lake.radius);if(busy!==style)style.value=lake.style;if(busy!==temperature)temperature.value=String(authoredWaterTemperature(lake))}
   for(const b of [riverButton,lakeButton])b.disabled=state.playing||!tiles().length;
  };
  const redraw=()=>{

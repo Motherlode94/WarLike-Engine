@@ -22,7 +22,13 @@ export const waterStyleIds=Object.freeze(Object.keys(waterStyles));
 // ice floes along the shores; from 60 °C: steam rising from the surface.
 export const DEFAULT_WATER_TEMPERATURE=15;
 const validTemperature=t=>t===undefined||finite(t)&&t>=-60&&t<=100;
-export const waterTemperature=w=>finite(w?.temperature)?w.temperature:DEFAULT_WATER_TEMPERATURE;
+// Weather › global temperature (when on) replaces every water body's own °C; null: each keeps its own.
+let globalWaterTemperature=null;
+export function setGlobalWaterTemperature(t){globalWaterTemperature=finite(t)?t:null;return globalWaterTemperature}
+export const globalTemperatureOfWater=()=>globalWaterTemperature;
+// The water's own °C (what the tools edit and save), whatever the global temperature says.
+export const authoredWaterTemperature=w=>finite(w?.temperature)?w.temperature:DEFAULT_WATER_TEMPERATURE;
+export const waterTemperature=w=>globalWaterTemperature!==null?globalWaterTemperature:authoredWaterTemperature(w);
 export function waterPhase(temperature){
  const t=finite(temperature)?temperature:DEFAULT_WATER_TEMPERATURE;
  return {frozen:t<=0,ice:t<=0?1:clamp((4-t)/4,0,1)*.55,steam:clamp((t-60)/40,0,1)};

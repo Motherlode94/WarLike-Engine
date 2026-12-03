@@ -8862,6 +8862,7 @@
     "js/core/engine-diagnostics.js",
     "js/core/engine-version.js",
     "js/core/entity-selection.js",
+    "js/core/environment-controls.js",
     "js/core/environment-ibl-3d.js",
     "js/core/environment-probes-3d.js",
     "js/core/frame-pacing.js",

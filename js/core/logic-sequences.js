@@ -3,6 +3,7 @@ import {playParticleSystem,stopParticleSystem,emitParticles} from './particle-sy
 import {fadeVolume,updateVolumeFades} from './volume.js';
 import {updateWeather,publishSky,resetAtmosphere,setWeather,weatherOwner,weatherTypes,syncSkyClock} from './atmosphere.js';
 import {lighting,periodAt} from './lighting.js';
+import {setEnvironment,setEnvironmentSwitch,setHazeColor} from './environment-controls.js';
 import {raycastScene3d} from './collision-3d.js';
 import {offerLink,resetLinkOffers} from './link-offers.js';
 import {syncActiveHierarchy} from './active-hierarchy.js';
@@ -38,6 +39,7 @@ export const sequenceConditions=['dataBoolean','animatorStateIs','always','varia
 sequenceConditions.push('hasComponent','isVisible','isPlayer','keyHeld','distanceToObjectLess','distanceToObjectGreater','directorPlaying','aboveElevation');
 export const sequenceInstructions=['skipDirector','callFunction','returnFunction','playAnimatorState','setAnimatorParameter','emitOwnedFx','emitFx','message','setVariable','addVariable','setLocal','addLocal','wait','moveObject','teleportObject','setColor','enableObject','setAnimation','emitSignal','destroyObject','setTag','removeTag','setPosition','setRotation','setScale','setVisibility','setCollision','setLight','setAudio','branch','startTimer','stopTimer','saveGame','loadGame','loadScene','pauseGame','resumeGame','spawnObject'];
 // Game Creator–style instructions (Transform, Physics, Debug, Flow) and Timeline control.
+sequenceInstructions.push('environmentSet','environmentSwitch','hazeColorSet');
 sequenceInstructions.push('openLink','playSound','playVideo','pauseVideo','stopVideo','lookAtObject','rotateBy','translateBy','toggleVisibility','toggleActive','addForce','setVelocity','debugLog','waitRandom','restartSequence','stopSequence','playDirector','pauseDirector','stopDirector','playParticles','stopParticles','emitParticles','volumeWeight','weatherSet','timeSet');
 // Unreal-style flow control (blueprint-flow.js) and the bridge to WarScript (blueprint-script-bridge.js).
 sequenceInstructions.push(...FLOW_TYPES,'setScriptField','callScriptMethod','callCustomEvent','arrayAdd','arrayRemoveAt','arraySetAt','arrayClear');
@@ -297,6 +299,9 @@ function execute(job,ctx,actionsLeft){
  // Weather: on the target if it carries the component, else on the scene's weather.
  case 'weatherSet':{const owner=targetObject.weather?targetObject:weatherOwner(ctx.entities);if(!owner)throw Error('Aucun composant Weather dans la scène');if(!weatherTypes.includes(String(a.key)))throw Error('Temps inconnu : '+String(a.key));setWeather(owner,String(a.key),a.value===undefined||a.value===''?null:number(val),a.duration===undefined||a.duration===''||number(a.duration)<0?null:number(a.duration));break}
  case 'timeSet':lighting.hour=((number(val)%24)+24)%24;break;
+ case 'environmentSet':setEnvironment(ctx.entities,String(a.key),number(val),{clock:lighting,playing:!!ctx.playing});break;
+ case 'environmentSwitch':setEnvironmentSwitch(ctx.entities,String(a.key),val===true||val==='true'||number(val)===1);break;
+ case 'hazeColorSet':setHazeColor(ctx.entities,String(val));break;
  case 'playParticles':case 'stopParticles':case 'emitParticles':if(!targetObject.particleSystem)throw Error('Particle System requis sur la cible');if(a.type==='playParticles')playParticleSystem(targetObject);else if(a.type==='stopParticles')stopParticleSystem(targetObject);else emitParticles(targetObject,Math.max(1,Math.min(1600,Math.round(Number.isFinite(Number(val))?Number(val):10))));break;
  case 'playVideo':case 'pauseVideo':case 'stopVideo':if(!targetObject.videoPlayer)throw Error('Video Player requis sur la cible');targetObject._videoCommand=a.type==='playVideo'?'play':a.type==='pauseVideo'?'pause':'stop';break;
  case 'skipDirector':if(!skipDirector(targetObject,emitSequenceSignal))break;break;

@@ -1,4 +1,5 @@
 // Volume component (Unity URP Volume framework): scene-owned post-processing and fog.
+import {LEGACY_HAZE,skyEffects} from '../js/core/atmosphere.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -71,12 +72,15 @@ test('a scene without a volume in reach is rendered exactly as before',()=>{
  for(const post of [legacy,high]){const r=volume.resolveVolumes(scene,[0,2,0],{post});assert.equal(r.post,post,'the very same settings object');assert.equal(r.fog.blend,0,'no fog laid over the engine’s own haze');assert.equal(r.count,0)}
  // The haze the shader always had is still computed first, with the same numbers; a volume's fog is mixed over it only when asked.
  const view=viewport3dSource();
- assert.match(view,/float fog=1\.-exp\(-pow\(max\(0\.,eyeDistance-22\.\)\*uFogDensity,2\.\)\);\n float fogAmount=clamp\(fog,0\.,\.87\);vec3 fogTint=vec3\(\.24,\.34,\.43\);/);
+ // Since the Sky's haze settings, its numbers are uniforms; without a Sky (or « Automatique ») they are the
+ // historical ones: start 22 m, density × 1, tint (.24, .34, .43), no height thinning.
+ assert.match(view,/float hazeThin=uHazeHeight>0\.\?exp\(-max\(\(uEye\.y\+vWorld\.y\)\*\.5,0\.\)\/uHazeHeight\):1\.;\n float fog=1\.-exp\(-pow\(max\(0\.,eyeDistance-uHazeStart\)\*uFogDensity\*uHazeDensity,2\.\)\);\n float fogAmount=clamp\(fog\*hazeThin,0\.,\.87\);vec3 fogTint=uHazeColor;/);
+ assert.deepEqual(LEGACY_HAZE,{density:1,color:[.24,.34,.43],start:22,height:0});assert.deepEqual(skyEffects([]).haze,{...LEGACY_HAZE,color:[.24,.34,.43]});
  assert.match(view,/if\(uFogBlend>0\.\)\{/);assert.match(view,/vec3 fogged=mix\(lit,fogTint,fogAmount\);/);
- assert.match(view,/gl\.uniform1f\(u\.exposure,renderQuality\.exposure3d\);gl\.uniform1f\(u\.fogDensity,renderQuality\.fog3d\);\n  gl\.uniform1f\(u\.fogBlend,sceneFog\.blend\);/,'the display preference still feeds the haze');
+ assert.match(view,/gl\.uniform1f\(u\.exposure,renderQuality\.exposure3d\);gl\.uniform1f\(u\.fogDensity,renderQuality\.fog3d\);\n[\s\S]{0,1200}?gl\.uniform1f\(u\.fogBlend,sceneFog\.blend\);/,'the display preference still feeds the haze');
  assert.match(view,/resolveVolumes\(state\.entities,viewCamera\.eye,\{sceneFog:renderSettingsFog\(gameProject\.lighting\),post:graphicsProfile3d\(\)\.post,weatherFog:atmosphere\.fog\}\)/);
  assert.equal(volume.resolveVolumes([],[0,2,0],{post:{},sceneFog:null}).fog.blend,0,'no Lighting-window fog: unchanged');
- assert.match(view,/postStack\?\.apply\(volumeFrame\.post,canvas\.width,canvas\.height\)/);
+ assert.match(view,/postStack\?\.apply\(volumeFrame\.post,canvas\.width,canvas\.height,shafts\)/);assert.equal(skyEffects([]).rays,null,'no shafts without a Sky that asks for them');
  // A volume out of reach, switched off, with weight 0, or under an inactive parent: same thing.
  const parent=thing('Parent',{enabled:false}),child=global({colorAdjustments:true,saturation:-100},{parentId:parent.id});
  for(const idle of [[box({colorAdjustments:true,saturation:-100})],[global({colorAdjustments:true,saturation:-100,weight:0})],[global({colorAdjustments:true,saturation:-100},{enabled:false})],[parent,child]])assert.equal(volume.resolveVolumes(idle,[50,2,50],{post:high}).post,high);

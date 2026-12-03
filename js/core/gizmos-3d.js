@@ -2,7 +2,7 @@ import {setHierarchySize3d} from './local-transform-editor.js';
 import {timelinePreview} from './timeline-preview.js';
 import {toolsState,onToolHandlePosition} from './view-options.js';
 import {lightGizmoSegments3d} from './lighting.js';
-import {updateAffineEditorPose3d,updateEditorEntityHierarchy3d,gizmoAxis3d,snap3d} from './scene-graph-v2.js';
+import {updateAffineEditorPose3d,updateEditorEntityHierarchy3d,gizmoAxis3d,snap3d,descendants} from './scene-graph-v2.js';
 import {rotationQuaternion3d,quaternionEuler3d} from './collider-3d.js';
 import {gizmoScaledDimension3d,projectedAxisDrag3d,projectedAxisScale3d,projectedAxisRotation3d,alignSceneObjects3d,snapSelected3d} from './scene-editing-3d-tools.js';
 import {cameraFrustumCorners3d,sceneCameraFrustum3d} from './editor-camera-frustum-3d.js';
@@ -516,7 +516,7 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
    })(),
    rustPivot:pivot,rustAxis:direction,handlePosition:toolsState.handlePosition,
    scaleSnapshot:dragMode==='scale'||dragMode==='rect'?state.entities.map(o=>({id:o.id,original:Object.fromEntries(['x','y','elevation3d','w','h','depth3d','rotation','rotationX3d','rotationZ3d','localMatrix3d','worldMatrix3d','matrixReference3d'].filter(k=>Object.hasOwn(o,k)).map(k=>[k,structuredClone(o[k])]))})):null,
-   objects:selected.map(o=>({original:Object.fromEntries(['x','y','elevation3d','w','h','depth3d','rotation','rotationX3d','rotationZ3d','localMatrix3d','worldMatrix3d','matrixReference3d'].filter(k=>Object.hasOwn(o,k)).map(k=>[k,structuredClone(o[k])])),id:o.id,centre:(b=>b&&[b.x,b.y,b.z])(objectBounds3d(o)),x:o.x,y:o.y,elevation3d:o.elevation3d||0,w:o.w,h:o.h,depth3d:o.depth3d??o.h,rotation:o.rotation||0,rotationX3d:o.rotationX3d||0,rotationZ3d:o.rotationZ3d||0,worldMatrix3d:Array.isArray(o.worldMatrix3d)?[...o.worldMatrix3d]:null,matrixReference3d:Array.isArray(o.matrixReference3d)?[...o.matrixReference3d]:null}))};
+   objects:selected.filter(o=>!selected.some(parent=>parent.id!==o.id&&descendants(state.entities,parent.id).has(o.id))).map(o=>({original:Object.fromEntries(['x','y','elevation3d','w','h','depth3d','rotation','rotationX3d','rotationZ3d','localMatrix3d','worldMatrix3d','matrixReference3d'].filter(k=>Object.hasOwn(o,k)).map(k=>[k,structuredClone(o[k])])),id:o.id,centre:(b=>b&&[b.x,b.y,b.z])(objectBounds3d(o)),x:o.x,y:o.y,elevation3d:o.elevation3d||0,w:o.w,h:o.h,depth3d:o.depth3d??o.h,rotation:o.rotation||0,rotationX3d:o.rotationX3d||0,rotationZ3d:o.rotationZ3d||0,worldMatrix3d:Array.isArray(o.worldMatrix3d)?[...o.worldMatrix3d]:null,matrixReference3d:Array.isArray(o.matrixReference3d)?[...o.matrixReference3d]:null}))};
   event.target.setPointerCapture(event.pointerId);
  });
  layer.addEventListener('pointermove',event=>{

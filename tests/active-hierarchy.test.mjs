@@ -64,3 +64,5 @@ test('Play, scripts and the Hierarchy are wired to the module',()=>{
  const war=read('js/core/war-script-runtime.js');assert.match(war,/setActiveSelf\(entity,value\)/);assert.match(war,/gameObject\.activeInHierarchy/);
  assert.match(read('js/ui/hierarchy-view.js'),/inactiveByParent\.has\(object\.id\)/);
 });
+
+test('inactive branch reparented to an active root restores descendants but not explicitly inactive children',()=>{const scene=tree();setActiveSelf(scene[0],false);syncActiveHierarchy(scene);scene[1].parentId=5;syncActiveHierarchy(scene);assert.equal(activeSelf(scene[1]),true);assert.equal(activeInHierarchy(scene[2],scene),true);assert.equal(scene[2].enabled!==false,true);assert.equal(scene[3].enabled,false);assert.equal(syncActiveHierarchy(scene),0)});

@@ -8904,6 +8904,7 @@
     "js/core/godot-scene-import.js",
     "js/core/ground-hint.js",
     "js/core/hdr-radiance-3d.js",
+    "js/core/hierarchy-selection.js",
     "js/core/history.js",
     "js/core/host-storage.js",
     "js/core/humanoid-avatar.js",

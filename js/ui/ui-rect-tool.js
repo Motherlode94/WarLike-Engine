@@ -53,7 +53,7 @@ export function createUiRectTool(host,api){
    for(const [x,y,dx,dy] of [[ax[0],ay[0],-1,-1],[ax[1],ay[0],1,-1],[ax[0],ay[1],-1,1],[ax[1],ay[1],1,1]]){const s=toScreen(sel,{x,y});el('path',{d:`M${s.x} ${s.y} l${dx*9} ${dy*3} l${-dx*6} ${dy*6} z`,fill:'#ffffff',stroke:'#1b2530','stroke-width':1,'data-ui-anchor':'1'})}
    const pv=toScreen(sel,at(sel,u.pivot[0],1-u.pivot[1]));el('circle',{cx:pv.x,cy:pv.y,r:5,fill:'none',stroke:'#4aa8ff','stroke-width':2,'data-ui-pivot':'1'});
   }
-  if(!sel.driven)for(const [name,a,b] of HANDLES){const s=toScreen(sel,at(sel,a,b));el('rect',{x:s.x-4,y:s.y-4,width:8,height:8,fill:'#ffffff',stroke:'#4aa8ff','stroke-width':1.5,'data-ui-handle':name})}
+  if(!sel.driven&&rectMode)for(const [name,a,b] of HANDLES){const s=toScreen(sel,at(sel,a,b));el('rect',{x:s.x-4,y:s.y-4,width:8,height:8,fill:'#ffffff',stroke:'#4aa8ff','stroke-width':1.5,'data-ui-handle':name})}
  }
  function update(){
   const visible=api.editing()&&sceneUiVisible();
@@ -84,19 +84,22 @@ export function createUiRectTool(host,api){
   if(event.button!==0||layer.hidden||!api.editing())return;
   const tool=api.tool();if(tool==='hand')return;
   const p=local(event),sel=selectedItem();let target=null,handle='move';
-  if(sel&&!sel.driven&&['rect','move','scale','transform'].includes(tool)){const hit=HANDLES.find(([,a,b])=>{const s=toScreen(sel,at(sel,a,b));return Math.abs(p.x-s.x)<=6&&Math.abs(p.y-s.y)<=6});if(hit){target=sel;handle=hit[0]}}
+  if(sel&&!sel.driven&&['rect','scale','transform'].includes(tool)){const hit=HANDLES.find(([,a,b])=>{const s=toScreen(sel,at(sel,a,b));return Math.abs(p.x-s.x)<=6&&Math.abs(p.y-s.y)<=6});if(hit){target=sel;handle=hit[0]}}
   // The Rect Tool picks the top-most UI rectangle; other tools keep dragging the selected one.
-  if(!target&&tool==='rect')target=[...items].reverse().find(i=>!i.empty&&inside(i,p))||[...items].reverse().find(i=>inside(i,p))||null;
+  if(!target&&['rect','move','rotate','scale','transform'].includes(tool))target=[...items].reverse().find(i=>!i.empty&&inside(i,p))||null;
   if(!target&&sel&&inside(sel,p)&&['move','rect','transform'].includes(tool))target=sel;
   if(!target)return;
-  event.preventDefault();event.stopPropagation();
+  event.preventDefault();event.stopImmediatePropagation();
   if(!api.selected().includes(target.id))api.select(target.id);
   const entity=target.entity;if(!entity?.uiRect||target.driven)return;
-  drag={item:target,entity,handle,startScreen:p,startCanvas:target.invert(p.x,p.y),startRect:{...target.local},parent:{...target.parentLocal},before:JSON.stringify(entity.uiRect)};
+  if(handle==='move'&&tool==='rotate')handle='rotate';
+  if(handle==='move'&&tool==='scale')handle='se';
+  drag={item:target,entity,handle,startScreen:p,startCanvas:target.invert(p.x,p.y),startRect:{...target.local},parent:{...target.parentLocal},before:JSON.stringify(entity.uiRect),pointerId:event.pointerId};
   host.setPointerCapture?.(event.pointerId);
  },true);
  globalThis.addEventListener?.('pointermove',event=>{
-  if(!drag)return;const e=/** @type {PointerEvent} */(event),p=local(e),i=drag.item,start=drag.startRect;
+  if(!drag)return;const e=/** @type {PointerEvent} */(event);if(e.pointerId!==drag.pointerId)return;const p=local(e),i=drag.item,start=drag.startRect;
+  if(drag.handle==='rotate'){const c=centre(start),a=drag.startCanvas,b=i.invert(p.x,p.y);const delta=(Math.atan2(b.y-c.y,b.x-c.x)-Math.atan2(a.y-c.y,a.x-c.x))*180/Math.PI;drag.entity.uiRect={...JSON.parse(drag.before),rotation:i.rotation+delta};api.changed();return}
   if(drag.handle==='move'){const c=i.invert(p.x,p.y);drag.entity.uiRect=dragUiRect(drag.entity.uiRect,drag.parent,start,'move',c.x-drag.startCanvas.x,c.y-drag.startCanvas.y);api.changed();return}
   // Resize in the element's own frame, then keep the opposite corner where it was (rotation about the centre).
   const a=inFrame(i,drag.startScreen,start),b=inFrame(i,p,start);
@@ -108,7 +111,7 @@ export function createUiRectTool(host,api){
   }
   drag.entity.uiRect=next;api.changed();
  });
- const end=()=>{if(!drag)return;const moved=JSON.stringify(drag.entity.uiRect)!==drag.before;const label=drag.handle==='move'?'Déplacer':'Redimensionner';drag=null;if(moved)api.changed('Rect Tool · '+label)};
+ const end=()=>{if(!drag)return;const moved=JSON.stringify(drag.entity.uiRect)!==drag.before;const label=drag.handle==='move'?'Déplacer':drag.handle==='rotate'?'Rotation':'Redimensionner';drag=null;if(moved)api.changed('Rect Tool · '+label)};
  globalThis.addEventListener?.('pointerup',end);globalThis.addEventListener?.('pointercancel',end);
  return {layer,update,get items(){return items},get dragging(){return !!drag}};
 }

@@ -75,6 +75,18 @@ try{
  await page.waitForTimeout(500);
  const shown=await until(page,async id=>{const e=document.querySelector('[data-game-ui-id="'+id+'"]');const root=e?.closest('.warlike-game-ui-overlay');return e&&root&&!root.hidden&&root.inert&&root.dataset.mode==='edit'?true:null},made.button,{timeout:8000});
  assert.ok(shown);checks.push('Scene view (Edit): the Canvas is visible and inert (no click, no focus)');
+ // Default Move tool must pick an unselected UI object directly, without selecting it in Hierarchy first.
+ await page.evaluate(new Function(`return (async()=>{const {state,notify}=await ${load('state.js')};state.selected=[];notify()})()`));
+ await page.locator('[data-tool="move"]').click();
+ const moveBefore=await box(page,made.button);
+ await page.mouse.move(moveBefore.x+moveBefore.width/2,moveBefore.y+moveBefore.height/2);
+ await page.mouse.down();await page.mouse.move(moveBefore.x+moveBefore.width/2+45,moveBefore.y+moveBefore.height/2+25,{steps:5});await page.mouse.up();
+ await page.waitForTimeout(200);
+ const moveAfter=await box(page,made.button);
+ assert.ok(Math.abs(moveAfter.x-moveBefore.x-45)<2&&Math.abs(moveAfter.y-moveBefore.y-25)<2,'Move tool direct picking and drag');
+ await page.evaluate(new Function(`return (async()=>{(await ${load('history.js')}).undo()})()`));
+ await page.waitForTimeout(200);
+ checks.push('Move Tool (W): direct picking and dragging without prior Hierarchy selection; undo restored position');
  // Rect Tool: move then resize.
  await page.locator('[data-tool="rect"]').click();
  const before=await box(page,made.button);

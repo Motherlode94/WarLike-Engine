@@ -1,3 +1,4 @@
+import {getEnvironment,setEnvironment,setEnvironmentSwitch,getWeatherType,setWeatherType,setHazeColor} from './environment-controls.js';
 import {isoCellAt2d,isoTilemaps2d,isoWalkable2d,isoFindPath2d,isoDirection2d,isoHeightAt2d} from './isometric-2d.js';
 import {isoStepAllowed2d} from './iso-heights-2d.js';
 import {cellCenter2d} from './gaia-2d-look.js';
@@ -128,6 +129,9 @@ export const UNITY_STATICS=Object.freeze({
  Input:{props:{mousePosition:V3,mouseScrollDelta:V2,anyKey:B,anyKeyDown:B},methods:{GetKey:B,GetKeyDown:B,GetKeyUp:B,GetAxis:F,GetAxisRaw:F,GetButton:B,GetButtonDown:B,GetButtonUp:B,GetMouseButton:B,GetMouseButtonDown:B,GetMouseButtonUp:B}},
  Physics:{props:{gravity:V3},methods:{Raycast:B,RaycastAll:'RaycastHit[]',SphereCast:B,OverlapSphere:'Collider[]',OverlapBox:'Collider[]',Linecast:B,CheckSphere:B,CheckBox:B,HasLineOfSight:B,IsInViewCone:B}},
  // WarLike: isometric grids (ISO.06, ISO.07, ISO.12). World positions in the script's own axes.
+ // WarLike: the sky and the weather of the scene (environment-controls.js: the same as Blueprint and the Inspector).
+ Sky:{props:{},methods:{Get:F,Set:'void',SetEnabled:'void',IsEnabled:B,GetHour:F,SetHour:'void',SetHazeColor:'void'}},
+ Weather:{props:{},methods:{Get:F,Set:'void',SetEnabled:'void',IsEnabled:B,GetType:S,SetType:'void',Temperature:F}},
  IsoGrid:{props:{},methods:{WorldToCell:V2,CellToWorld:V2,IsWalkable:B,FindPath:'Vector2[]',Direction:S,DirectionIndex:I,Move:V2,HeightAt:F,CanStep:B}},
  Physics2D:{props:{gravity:V2},methods:{Raycast:'RaycastHit2D',OverlapCircle:'Collider2D',OverlapCircleAll:'Collider2D[]',OverlapPoint:'Collider2D',OverlapBox:'Collider2D',OverlapBoxAll:'Collider2D[]',Linecast:'RaycastHit2D',RaycastAll:'RaycastHit2D[]',CircleCast:'RaycastHit2D',HasLineOfSight:B,IsInViewCone:B}},
  LayerMask:{props:{},methods:{GetMask:I,NameToLayer:I,LayerToName:S}},
@@ -764,6 +768,20 @@ export function createUnityApi(env){
   switch(cls){
    case 'Object':return call(m,args,generic,outs);
    case 'Mathf':return mathf(m,a);
+   case 'Sky':case 'Weather':{
+    // Names are the parameters of environment-controls.js (« rayIntensity », « hazeDensity », « windStrength »…).
+    const list=entities(),opts={playing:true};
+    if(m==='Get')return getEnvironment(list,String(a[0]),opts);
+    if(m==='Set'){setEnvironment(list,String(a[0]),num(a[1]),opts);return null}
+    if(m==='SetEnabled'){setEnvironmentSwitch(list,String(a[0]),!!a[1]);return null}
+    if(m==='IsEnabled')return getEnvironment(list,String(a[0]),opts)===1;
+    if(m==='GetHour')return getEnvironment(list,'hour',opts);
+    if(m==='SetHour'){setEnvironment(list,'hour',num(a[0]),opts);return null}
+    if(m==='SetHazeColor'){const c=a[0],hex=typeof c==='string'?c:'#'+['r','g','b'].map(k=>Math.round(Math.min(1,Math.max(0,num(c?.[k])))*255).toString(16).padStart(2,'0')).join('');setHazeColor(list,hex);return null}
+    if(m==='GetType')return getWeatherType(list);
+    if(m==='SetType'){setWeatherType(list,String(a[0]),a[1]===undefined?-1:num(a[1]),a[2]===undefined?-1:num(a[2]));return null}
+    if(m==='Temperature')return getEnvironment(list,'currentTemperature',opts);
+    break}
    case 'IsoGrid':{
     // Script axes ↔ scene pixels (Unity axes: y up; WarLike axes: y down), 64 px per unit.
     const toPx=p=>({x:num(p.x)*64,y:(unity()?-1:1)*num(p.y)*64}),fromPx=p=>v2(p.x/64,(unity()?-1:1)*p.y/64);

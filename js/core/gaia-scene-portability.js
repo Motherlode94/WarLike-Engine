@@ -3,6 +3,7 @@
 import {validRoadSpline,roadSplineEntity} from './gaia-road-spline.js';
 import {validTerrainHeightfield} from './gaia-terrain-physics.js';
 import {validRoadJunction,roadJunctionEntity} from './gaia-road-junctions.js';
+import {validRiver,validLake,refreshWaterFootprint} from './gaia-water.js';
 
 export function portableGaiaSceneEntity(entity,id=entity?.id){
  if(!entity||!Number.isSafeInteger(id)||id<1)throw Error('Invalid Gaia scene entity id');
@@ -27,6 +28,14 @@ export function portableGaiaSceneEntity(entity,id=entity?.id){
    h:Number.isFinite(entity.h)&&entity.h>0?entity.h:defaults.h,
    color:typeof entity.color==='string'&&/^#[0-9a-f]{6}$/i.test(entity.color)?entity.color:defaults.color,
    roadSpline:structuredClone(entity.roadSpline)};
+ }
+ // Gaia rivers and lakes; unreadable water data is kept as it is (not drawn, with a warning).
+ if(entity.type==='water'||entity.gaiaRiver3d||entity.gaiaLake3d){
+  const copy={...structuredClone(entity),id,type:'water',collision3d:false,color:typeof entity.color==='string'&&/^#[0-9a-f]{6}$/i.test(entity.color)?entity.color:'#2c8fbf'};
+  if(!['x','y','w','h'].every(k=>Number.isFinite(copy[k]))||copy.w<=0||copy.h<=0){
+   if(validRiver(copy.gaiaRiver3d)||validLake(copy.gaiaLake3d))refreshWaterFootprint(copy);else Object.assign(copy,{x:0,y:0,w:64,h:64});
+  }
+  return copy;
  }
  if(entity.type==='terrain3d'||entity.terrainHeightfield){
   if(!validTerrainHeightfield(entity.terrainHeightfield))throw Error('Invalid saved Gaia terrain heightfield');

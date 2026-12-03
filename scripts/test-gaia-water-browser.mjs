@@ -3,8 +3,9 @@
 //  2. « ＋ Rivière »: three clicks on the terrain, « Terminer la rivière »: a river entity is created and its bed
 //     is carved into Gaia. Undo removes both, Redo brings them back.
 //  3. « ＋ Lac »: a click in the valley fills the basin; changing « Niveau » in the toolbar raises the lake.
-//  4. The water shader draws both (no WebGL error); save, reload and reopen keep them identical.
-//  5. Play draws them, Stop restores the scene, the exported Web game draws them too.
+//  4. Under the lake surface the view turns underwater; « °C » 80 adds steam, -5 freezes the lake into ice.
+//  5. The water shader draws both (no WebGL error); save, reload and reopen keep them identical.
+//  6. Play draws them, Stop restores the scene, the exported Web game draws them too (the lake still frozen).
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
@@ -38,7 +39,7 @@ try{
  const context=await browser.newContext({viewport:{width:1440,height:960}}),page=await context.newPage();
  page.setDefaultTimeout(120000);
  page.on('pageerror',e=>errors.push('editor: '+e.message));page.on('dialog',d=>d.accept());
- page.on('console',m=>{if(m.type()==='error'&&!/404|Failed to load resource/.test(m.text()))errors.push('console: '+m.text().slice(0,200))});
+ page.on('console',m=>{if(m.type()==='error'&&!/404|Failed to load resource/.test(m.text()))errors.push('console: '+m.text().slice(0,200));if(m.type()==='warning'&&/Eau|eau/.test(m.text()))errors.push('warning: '+m.text().slice(0,300))});
  await page.goto('http://127.0.0.1:'+editorServer.address().port,{waitUntil:'load'});
  await page.locator('body.reference-engine').waitFor();
  await page.evaluate(new Function(`return (async()=>{const [{createProject,saveProject},{state,notify},{createCleanStarterScene3d}]=await Promise.all([${load('core/project-hub.js')},${load('core/state.js')},${load('core/clean-starter-scene.js')}]);
@@ -97,7 +98,38 @@ try{
  const raised=JSON.parse((await page.evaluate(waterState)).lakes[0]);
  assert(Math.abs(raised.level-(lake.level+1.5))<.11,'level raised from the toolbar');
  checks.push('lake level raised to '+raised.level.toFixed(1)+' m: '+(await status.textContent()));
- // ---- 4. Rendering, save, reload ----------------------------------------------------------------------------
+ // ---- 4. Underwater, steam and ice -----------------------------------------------------------------------------
+ await page.evaluate(new Function('lake',`return (async()=>{const {view3d}=await ${load('core/viewport-3d-shared.js')};const {notify}=await ${load('core/state.js')};
+  Object.assign(view3d,{yaw:.4,pitch:.05,radius:.6,target:[lake.x,lake.level-1.6,lake.z]});notify()})()`),raised);
+ const under=await until(page,new Function(`return (async()=>{const {view3d}=await ${load('core/viewport-3d-shared.js')};return view3d.underwater})()`),null,{timeout:120000});
+ assert(under.depth>.5&&under.depth<3,'camera '+under.depth.toFixed(2)+' m under the surface');
+ await page.screenshot({path:path.join(output,'underwater.png'),timeout:180000});
+ checks.push('underwater view '+under.depth.toFixed(2)+' m under the lake');
+ await page.evaluate(new Function(`return (async()=>{const {view3d}=await ${load('core/viewport-3d-shared.js')};const {notify}=await ${load('core/state.js')};Object.assign(view3d,{yaw:0,pitch:.75,radius:105,target:[0,4,0]});notify()})()`));
+ const degrees=tools.getByLabel('Température de l’eau (°C)');
+ await degrees.fill('80');await degrees.press('Enter');await degrees.blur();
+ assert.match(await status.textContent(),/vapeur/);
+ await page.evaluate(resetStats);
+ const steaming=await until(page,waterStats,null,{timeout:120000});
+ assert(Object.values(steaming.stats).some(s=>s.steam>0),'steam drawn over the hot lake');
+ await page.screenshot({path:path.join(output,'steam.png'),timeout:180000});
+ // An object put into the water makes rings (editor view); it is kept for Play below.
+ await page.evaluate(new Function('lake',`return (async()=>{const {state,notify}=await ${load('core/state.js')};
+  state.entities.push({id:50,name:'Caisse',type:'mesh3d',assetId:'primitive-cube',meshShape:'cube',x:lake.x*64-32,y:lake.z*64-32,w:64,h:64,depth3d:64,elevation3d:lake.level+3,color:'#a0703c',collision3d:true,rigidbody3d:{enabled:true,kinematic:false,mass:1,gravity:15,vx:0,vy:0,vz:0}});notify()})()`),raised);
+ await page.waitForTimeout(800);
+ await page.evaluate(new Function('lake',`return (async()=>{const {state,notify}=await ${load('core/state.js')};state.entities.find(e=>e.id===50).elevation3d=lake.level-.4;notify()})()`),raised);
+ const rings=await until(page,new Function(`return (async()=>{const {view3d}=await ${load('core/viewport-3d-shared.js')};return view3d.waterRipples>0?view3d.waterRipples:0})()`),null,{timeout:120000});
+ checks.push('a crate put into the hot lake makes '+rings+' ring(s)');
+ await page.evaluate(new Function('lake',`return (async()=>{const {state,notify}=await ${load('core/state.js')};state.entities.find(e=>e.id===50).elevation3d=lake.level+3;notify()})()`),raised);
+ await degrees.fill('-5');await degrees.press('Enter');await degrees.blur();
+ assert.match(await status.textContent(),/gelé/);
+ await page.evaluate(resetStats);
+ const frozen=await until(page,waterStats,null,{timeout:120000});
+ assert(Object.values(frozen.stats).some(s=>s.frozen),'the lake is drawn frozen');
+ assert.equal(JSON.parse((await page.evaluate(waterState)).lakes[0]).temperature,-5);
+ await page.screenshot({path:path.join(output,'frozen.png'),timeout:180000});
+ checks.push('80 °C: steam; -5 °C: frozen lake ('+(await status.textContent())+')');
+ // ---- 5. Rendering, save, reload ----------------------------------------------------------------------------
  await page.evaluate(resetStats);
  const drawn=await until(page,waterStats,null,{timeout:120000});
  assert.equal(drawn.glError,0);
@@ -112,12 +144,17 @@ try{
  const reopened=await until(page,new Function(`return (${waterState.toString()})().then(s=>s.rivers.length?s:null)`));
  assert.deepEqual({...reopened,selected:[]},{...before,selected:[]});
  checks.push('save, reload and reopen keep river, lake and carved ground identical');
- // ---- 5. Play / Stop, export ---------------------------------------------------------------------------------
+ // ---- 6. Play / Stop, export ---------------------------------------------------------------------------------
  await page.evaluate(resetStats);
  await page.locator('#play').click();
  await until(page,new Function(`return (async()=>{const {state}=await ${load('core/state.js')};return state.playing})()`));
  const inPlay=await until(page,waterStats,null,{timeout:120000});
  checks.push('Play draws '+Object.keys(inPlay.stats).length+' water bodies');
+ // The crate dropped over the frozen lake lands on the ice instead of sinking to the bottom.
+ await page.waitForTimeout(2500);
+ const crate=await page.evaluate(new Function(`return (async()=>{const {state}=await ${load('core/state.js')};return state.entities.find(e=>e.id===50).elevation3d})()`));
+ assert(Math.abs(crate-raised.level)<.35,'crate on the ice at '+crate.toFixed(2)+' (lake level '+raised.level.toFixed(2)+')');
+ checks.push('Play: the crate rests on the ice at '+crate.toFixed(2)+' m (level '+raised.level.toFixed(2)+' m)');
  await page.locator('#play').click();
  await until(page,new Function(`return (async()=>{const {state}=await ${load('core/state.js')};return !state.playing})()`));
  assert.deepEqual({...(await page.evaluate(waterState)),selected:[]},{...before,selected:[]});
@@ -128,6 +165,7 @@ try{
  const gameErrors=[],gamePage=await play(context,game.origin,{errors:gameErrors});
  const exported=await until(gamePage,async()=>{const {view3d}=await globalThis.__WARLIKE_IMPORT__('js/core/viewport-3d-shared.js');const s=view3d.lastWaterStats;return s&&Object.keys(s).length>=2?s:null},null,{timeout:120000});
  assert.deepEqual(Object.values(exported).map(s=>s.triangles).sort(),Object.values(inPlay.stats).map(s=>s.triangles).sort(),'same water meshes in the exported game');
+ assert(Object.values(exported).some(s=>s.frozen),'the exported lake is frozen too');
  await gamePage.screenshot({path:path.join(output,'exported-game.png'),timeout:180000});
  assert.deepEqual(gameErrors,[]);
  checks.push('exported game draws the same river and lake');

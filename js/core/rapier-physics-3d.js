@@ -2,6 +2,8 @@ import {solidBody3d,activeBody3d,supportBody3d} from './collision-3d.js';
 import {configurableJointKind} from './unity-misc-components.js';
 import {validTerrainHeightfield} from './gaia-terrain-physics.js';
 import {validTerrainScatter,scatterInstances,scatterColliders} from './gaia-scatter.js';
+import {validRiver,validLake,riverMesh,lakeMesh,waterPhase,waterTemperature,WATER_STRIDE,activeWaterQuery} from './gaia-water.js';
+import {buoyancy3d} from './gaia-water-interaction.js';
 import {terrainSurfaceMesh3d} from './gaia-terrain-sculpt.js';
 import {validRoadSpline,roadSurfaceBuffers3d} from './gaia-road-spline.js';
 import {roadStreetscapeBuffers3d} from './gaia-road-streetscape.js';
@@ -23,7 +25,9 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,n(v)));
 const on=c=>!!c&&typeof c==='object'&&c.enabled!==false;
 // Unity: a Wheel Collider is a suspension ray of its chassis, never a body of its own; a Terrain
 // Collider that is turned off removes the terrain's collision.
-const included=o=>(o.roadSpline||o.roadJunction3d)?o.enabled!==false&&o.collision3d!==false:activeBody3d(o)&&o.collision3d!==false&&o.collider3d?.enabled!==false&&!on(o.wheelCollider)&&!(o.terrainCollider&&o.terrainCollider.enabled===false)&&(solidBody3d(o)||characterBody3d(o)||hasUnityCollider3d(o)||on(o.articulationBody));
+// Gaia water is not solid, except frozen: then its ice can be walked on.
+const frozenWater=o=>(validRiver(o.gaiaRiver3d)||validLake(o.gaiaLake3d))&&waterPhase(waterTemperature(o.gaiaRiver3d||o.gaiaLake3d)).frozen;
+const included=o=>(o.gaiaRiver3d||o.gaiaLake3d)?o.enabled!==false&&frozenWater(o):(o.roadSpline||o.roadJunction3d)?o.enabled!==false&&o.collision3d!==false:activeBody3d(o)&&o.collision3d!==false&&o.collider3d?.enabled!==false&&!on(o.wheelCollider)&&!(o.terrainCollider&&o.terrainCollider.enabled===false)&&(solidBody3d(o)||characterBody3d(o)||hasUnityCollider3d(o)||on(o.articulationBody));
 // An Articulation Body moves under physics, except the immovable root of its chain.
 const articulated=o=>on(o.articulationBody)&&!(o.articulationBody.immovable===true);
 // Unity Rigidbody rotates freely; WarLike's legacy body locks its rotation unless asked. A Hinge Joint needs it to turn.
@@ -37,9 +41,9 @@ function wheelChassisIds(entities){
  return ids;
 }
 const dynamic=o=>(!!o.rigidbody3d?.enabled&&!o.rigidbody3d.kinematic||articulated(o))&&!characterBody3d(o)&&!o.ai?.enabled;
-const bodyConfig=o=>JSON.stringify([dynamic(o),characterBody3d(o),o.rigidbody3d,o.collider3d,o.characterController,o.boxCollider,o.sphereCollider,o.capsuleCollider,o.meshCollider,o.terrainCollider,o.hingeJoint3d,o.fixedJoint3d,o.articulationBody,o.controller3d,o.joint3d??o.characterJoint3d??o.configurableJoint3d,!!o.ai?.enabled,o.terrainHeightfield?o.terrainRevision3d||0:null,o.terrainHeightfield&&o.terrainScatter3d?o.terrainScatter3d.revision??0:null,o.roadSpline?o.roadSpline:null,o.roadJunction3d?o.roadJunction3d:null,o.roadStreetscape3d||null].map((v,i)=>i===2&&v?Object.fromEntries(Object.entries(v).filter(([k])=>!['vx','vy','vz'].includes(k))):v));
+const bodyConfig=o=>JSON.stringify([dynamic(o),characterBody3d(o),o.rigidbody3d,o.collider3d,o.characterController,o.boxCollider,o.sphereCollider,o.capsuleCollider,o.meshCollider,o.terrainCollider,o.hingeJoint3d,o.fixedJoint3d,o.articulationBody,o.controller3d,o.joint3d??o.characterJoint3d??o.configurableJoint3d,!!o.ai?.enabled,o.terrainHeightfield?o.terrainRevision3d||0:null,o.terrainHeightfield&&o.terrainScatter3d?o.terrainScatter3d.revision??0:null,o.roadSpline?o.roadSpline:null,o.roadJunction3d?o.roadJunction3d:null,o.roadStreetscape3d||null,o.gaiaRiver3d||o.gaiaLake3d||null].map((v,i)=>i===2&&v?Object.fromEntries(Object.entries(v).filter(([k])=>!['vx','vy','vz'].includes(k))):v));
 const scenePosition=o=>({x:n(o.x),y:n(o.y),z:n(o.elevation3d)});
-const terrainPose=o=>(o.roadSpline||o.roadJunction3d)?{x:0,y:0,z:0}:o.terrainHeightfield&&validTerrainHeightfield(o.terrainHeightfield)?{x:o.terrainHeightfield.offsetX,y:n(o.elevation3d),z:o.terrainHeightfield.offsetZ}:colliderPosition3d(o);
+const terrainPose=o=>(o.roadSpline||o.roadJunction3d||o.gaiaRiver3d||o.gaiaLake3d)?{x:0,y:0,z:0}:o.terrainHeightfield&&validTerrainHeightfield(o.terrainHeightfield)?{x:o.terrainHeightfield.offsetX,y:n(o.elevation3d),z:o.terrainHeightfield.offsetZ}:colliderPosition3d(o);
 const velocity=o=>({x:n(o.rigidbody3d?.vx),y:n(o.rigidbody3d?.vy),z:n(o.rigidbody3d?.vz)});
 const changed=(a,b)=>Object.keys(a).some(k=>Math.abs(a[k]-n(b?.[k]))>1e-5);
 const skippedColliderSignature=o=>bodyConfig(o)+'|'+JSON.stringify(affineCorrection3d(o)?.map(v=>Math.round(v*1e5)/1e5)||null);
@@ -104,6 +108,20 @@ export function createRapierScene(RAPIER,entities,gravity=15){
  chassisIds=wheelChassisIds(entities);
  for(const o of entities){
   if(!included(o))continue;
+  if(o.gaiaRiver3d||o.gaiaLake3d){
+   try{
+    const tiles=entities.filter(t=>validTerrainHeightfield(t.terrainHeightfield)&&t.enabled!==false);
+    const mesh=validRiver(o.gaiaRiver3d)?riverMesh(o.gaiaRiver3d,tiles):lakeMesh(o.gaiaLake3d,tiles);
+    if(!mesh.count){skipped.set(o.id,{entity:o,signature:skippedColliderSignature(o)});continue}
+    const positions=new Float32Array(mesh.count*3),indices=new Uint32Array(mesh.count);
+    for(let i=0;i<mesh.count;i++){positions[i*3]=mesh.data[i*WATER_STRIDE];positions[i*3+1]=mesh.data[i*WATER_STRIDE+1];positions[i*3+2]=mesh.data[i*WATER_STRIDE+2];indices[i]=i}
+    const body=world.createRigidBody(RAPIER.RigidBodyDesc.fixed().setTranslation(0,0,0));
+    const colliderDesc=RAPIER.ColliderDesc.trimesh(positions,indices);colliderDesc.setFriction?.(.05);colliderDesc.setRestitution?.(0);
+    const collider=world.createCollider(colliderDesc,body);
+    actors.set(o.id,{body,collider,controller:null,entity:o,geometry:null,width:n(o.w,32)/64,depth:n(o.h,32)/64,height:n(o.h,32)/64,isDynamic:false,isKinematic:false,isCharacter:false,config:bodyConfig(o),affineHullSignature:null,lastPosition:scenePosition(o),lastVelocity:velocity(o),lastRotation:{x:0,y:0,z:0,w:1}});
+   }catch(error){errors.push(o.name+' : glace sans collision — '+String(error.message||error));skipped.set(o.id,{entity:o,signature:skippedColliderSignature(o)})}
+   continue;
+  }
   if(o.roadJunction3d){
    if(!validRoadJunction(o.roadJunction3d)){errors.push(o.name+' : carrefour invalide');skipped.set(o.id,{entity:o,signature:skippedColliderSignature(o)});continue}
    try{
@@ -309,7 +327,7 @@ export function synchronizeRapierScene(scene,entities){
  const current=new Map(entities.map(o=>[o.id,o]));if(current.size!==scene.entityCount||entities.filter(included).length!==scene.actors.size+(scene.skipped?.size||0))return false;
  for(const [id,r] of scene.skipped||[]){const o=current.get(id);if(o!==r.entity||!included(o)||skippedColliderSignature(o)!==r.signature)return false;}
  for(const [id,r] of scene.actors){const o=current.get(id);if(o!==r.entity||!included(o)||bodyConfig(o)!==r.config)return false;
-  if(o.roadSpline||o.roadJunction3d)continue;
+  if(o.roadSpline||o.roadJunction3d||o.gaiaRiver3d||o.gaiaLake3d)continue;
   if(Math.abs(n(o.w,32)/64-r.width)+Math.abs(n(o.h,32)/64-r.height)+Math.abs(n(o.depth3d,o.h||32)/64-r.depth)>1e-5)return false;
   const pos=terrainPose(o),rotation=rotationQuaternion3d(o);
   let affine=null;
@@ -495,6 +513,16 @@ export function stepRapierScene(scene,dt){
   v.controller.updateVehicle(t);
  }
  for(const a of scene.articulations||[])driveArticulation(a,t);
+ // Gaia water: dynamic bodies float (lift for their submerged share) and are slowed by the water.
+ const water=activeWaterQuery();
+ if(water?.count)for(const r of scene.actors.values()){
+  if(!r.isDynamic||r.isCharacter||!r.body)continue;
+  const p=r.body.translation(),wet=water.at(p.x,p.z);if(!wet||wet.phase.frozen)continue;
+  const half=Math.max(.05,r.height/2),submerged=(wet.level-(p.y-half))/(half*2);if(submerged<=0)continue;
+  const mass=n(r.body.mass?.(),1),v=r.body.linvel(),g=Math.abs(n(scene.world.gravity?.y,-15))*n(r.body.gravityScale?.(),1);
+  const k=buoyancy3d(submerged,g,r.entity.rigidbody3d?.buoyancy);
+  r.body.applyImpulse({x:-v.x*k.horizontalDrag*mass*t,y:(k.lift-v.y*k.verticalDrag)*mass*t,z:-v.z*k.horizontalDrag*mass*t},true);
+ }
  scene.world.step();
  for(const v of scene.vehicles||[])v.wheels.forEach((w,i)=>{
   const state=wheelState(w),rotation=n(v.controller.wheelRotation(i)),radius=Math.max(.01,n(w.wheelCollider.radius,.5));

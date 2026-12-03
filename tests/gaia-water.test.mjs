@@ -98,3 +98,127 @@ test('vegetation does not grow in the river bed nor in the lake',()=>{
   assert(wet.every(([wx,wz])=>Math.hypot(wx-px,wz-pz)>.3),'nothing in the lake');
  }
 });
+
+import {waterPhase,waterTemperature,createWaterQuery,setActiveWaterQuery,DEFAULT_WATER_TEMPERATURE} from '../js/core/gaia-water.js';
+import {moveBody3d,SWIM_SPEED} from '../js/core/collision-3d.js';
+import {portableGaiaSceneEntity} from '../js/core/gaia-scene-portability.js';
+const basin=()=>{const o=valley(),t=o.terrainHeightfield,n=t.resolution;let lo=0;for(let i=0;i<n*n;i++)if(t.heights[i]<t.heights[lo])lo=i;
+ const x=t.offsetX-t.size/2+(lo%n)*t.size/(n-1),z=t.offsetZ-t.size/2+Math.floor(lo/n)*t.size/(n-1);return {o,x,z,ground:waterGroundAt([o],x,z)}};
+
+test('water temperature: older data is 15 °C; ice at 0 °C, floes up to 4 °C, steam from 60 °C',()=>{
+ const old={...createRiver(line)};delete old.temperature;
+ assert(validRiver(old),'rivers saved before temperatures stay valid');assert.equal(waterTemperature(old),DEFAULT_WATER_TEMPERATURE);
+ assert.deepEqual(waterPhase(15),{frozen:false,ice:0,steam:0});
+ assert.equal(waterPhase(0).frozen,true);assert.equal(waterPhase(-10).ice,1);
+ assert(waterPhase(2).ice>0&&!waterPhase(2).frozen);
+ assert(waterPhase(80).steam>0&&waterPhase(100).steam===1);
+ assert.equal(editRiver(createRiver(line),{action:'settings',temperature:-500}).temperature,-60);
+ assert.equal(createLake({x:0,z:0,level:1,temperature:90}).temperature,90);
+ assert(!validRiver({...createRiver(line),temperature:'cold'}));
+});
+
+test('the water query finds the surface over rivers and lakes, and nothing on dry land',()=>{
+ const {o,x,z,ground}=basin(),lake=createLake({x,z,level:ground+2,radius:30});
+ const river=createRiver(line,{width:8});carveRiverBed(river,[o]);
+ const q=createWaterQuery([o,lakeEntity(5,lake),riverEntity(6,river)]);
+ assert.equal(q.count,2);
+ assert.equal(q.at(x,z).level,lake.level);
+ const mid=riverProfile(river,[o])[20];assert(Math.abs(q.at(mid.x,mid.z).level-mid.surface)<.05);
+ assert.equal(q.at(mid.x-mid.tangent.z*20,mid.z+mid.tangent.x*20),null);
+});
+
+test('a character in deep water swims: slower, floats with its head out, can jump out; frozen water is ice',()=>{
+ const {o,x,z,ground}=basin(),lake=createLake({x,z,level:ground+3,radius:30}),water=lakeEntity(5,lake);
+ const player={id:9,name:'Joueur',type:'player',x:x*64-16,y:z*64-16,w:32,h:115,depth3d:32,elevation3d:ground,collision3d:true};
+ const entities=[o,water,player];
+ setActiveWaterQuery(createWaterQuery(entities));
+ try{
+  const start=player.x,result=moveBody3d(player,64,0,-30,entities);
+  assert(result.swimming,'swimming');assert(Math.abs(player.x-start-64*SWIM_SPEED)<1e-6,'slower in water');
+  assert(player.elevation3d>ground,'pushed up instead of sinking');
+  for(let i=0;i<60;i++)moveBody3d(player,0,0,-20,entities);
+  const float=lake.level-115/64*.6;assert(Math.abs(player.elevation3d-float)<.3,'floats at the surface');
+  assert(moveBody3d(player,0,0,-20,entities).grounded,'can jump from the surface');
+  const jump=player.elevation3d;moveBody3d(player,0,0,40,entities);assert(player.elevation3d>jump);
+  // Ice: no swimming.
+  water.gaiaLake3d={...lake,temperature:-5};setActiveWaterQuery(createWaterQuery(entities));
+  assert(!moveBody3d(player,10,0,-5,entities).swimming);assert.equal(player.swimming3d,false);
+ }finally{setActiveWaterQuery(null)}
+});
+
+test('scene files keep rivers and lakes, including unreadable water data',()=>{
+ const river=riverEntity(4,createRiver(line)),copy=portableGaiaSceneEntity(JSON.parse(JSON.stringify(river)),4);
+ assert.deepEqual(copy.gaiaRiver3d,river.gaiaRiver3d);assert.equal(copy.type,'water');assert.equal(copy.collision3d,false);
+ const strange={id:3,name:'Eau future',type:'water',gaiaRiver3d:{schema:'warlike.water.river.v9',spline:'?'}};
+ const kept=portableGaiaSceneEntity(strange,3);
+ assert.deepEqual(kept.gaiaRiver3d,strange.gaiaRiver3d);assert(kept.w>0&&kept.h>0);
+});
+
+import {loadRapier3d,createRapierScene,disposeRapierScene} from '../js/core/rapier-physics-3d.js';
+test('a frozen lake is solid ice in Play (Rapier); liquid water has no collider',async()=>{
+ const rapier=await loadRapier3d();assert(rapier);
+ const {o,x,z,ground}=basin(),lake=createLake({x,z,level:ground+2,radius:30,temperature:-8}),water=lakeEntity(5,lake);
+ const scene=createRapierScene(rapier,[o,water]);
+ try{
+  assert(scene.actors.get(water.id),'ice collider');
+  scene.world.step?.();
+  const hit=scene.world.castRayAndGetNormal(new rapier.Ray({x,y:lake.level+5,z},{x:0,y:-1,z:0}),20,true);
+  assert(hit&&Math.abs((hit.toi??hit.timeOfImpact)-5)<.05,'the ray stops on the ice');
+ }finally{disposeRapierScene(scene)}
+ const liquid=createRapierScene(rapier,[o,lakeEntity(5,{...lake,temperature:12})]);
+ try{assert(!liquid.actors.get(5))}finally{disposeRapierScene(liquid)}
+});
+
+import {waterContact,createWaterInteraction,MAX_RIPPLES,buoyancy3d} from '../js/core/gaia-water-interaction.js';
+import {stepPhysics3d} from '../js/core/physics-3d.js';
+const crate=(x,z,elevation,extra={})=>({id:30,name:'Caisse',type:'mesh3d',x:x*64-32,y:z*64-32,w:64,h:64,depth3d:64,elevation3d:elevation,collision3d:true,...extra});
+
+test('objects make rings: a splash when they fall in, a wake when they move, nothing when ice',()=>{
+ const {o,x,z,ground}=basin(),lake=lakeEntity(5,createLake({x,z,level:ground+3,radius:30}));
+ const q=createWaterQuery([o,lake]),box=crate(x,z,ground+5);
+ assert.equal(waterContact(box,q),null,'above the water');
+ box.elevation3d=lake.gaiaLake3d.level-.5;assert(waterContact(box,q).submerged>.4);
+ assert.equal(waterContact({...box,lightType:'point'},q),null,'lights do not touch water');
+ const fx=createWaterInteraction(),splashes=[];
+ box.elevation3d=ground+5;fx.update([box],q,0);
+ box.elevation3d=lake.gaiaLake3d.level-.5;
+ let ripples=fx.update([box],q,.1,{onSplash:(object,contact,strength)=>splashes.push(strength)});
+ assert.equal(ripples.length,1);assert.equal(splashes.length,1);assert(splashes[0]>.45);
+ for(let i=1;i<=20;i++){box.x+=64*.1;ripples=fx.update([box],q,.1+i*.05)}
+ assert(ripples.length>=3,'wake behind a moving object');
+ assert(ripples.length<=MAX_RIPPLES);
+ assert.equal(fx.update([box],q,10).length,0,'rings fade out');
+ const frozen=lakeEntity(5,{...lake.gaiaLake3d,temperature:-3});assert.equal(waterContact(box,createWaterQuery([o,frozen])),null);
+ // An object already in the water when the scene loads does not splash.
+ const quiet=createWaterInteraction(),none=[];quiet.update([crate(x,z,lake.gaiaLake3d.level-.5)],q,0,{onSplash:()=>none.push(1)});assert.equal(none.length,0);
+ assert.deepEqual(buoyancy3d(0,15),{lift:0,horizontalDrag:0,verticalDrag:0});
+});
+
+test('a Rigidbody floats on a lake, sinks with buoyancy 0, and stands on ice',()=>{
+ const {o,x,z,ground}=basin(),level=ground+4,lake=lakeEntity(5,createLake({x,z,level,radius:30}));
+ const floating=crate(x,z,level+1,{rigidbody3d:{enabled:true,kinematic:false,mass:1,gravity:15,vx:0,vy:0,vz:0}});
+ const stone=crate(x+.01,z,level+1,{id:31,collision3d:false,rigidbody3d:{enabled:true,kinematic:false,mass:1,gravity:15,buoyancy:0,vx:0,vy:0,vz:0}});
+ const entities=[o,lake,floating,stone];
+ setActiveWaterQuery(createWaterQuery(entities));
+ try{
+  for(let i=0;i<300;i++)stepPhysics3d(entities,1/60);
+  const submerged=level-floating.elevation3d;
+  assert(submerged>.4&&submerged<.8,'floats about 60 % under: '+submerged.toFixed(2));
+  assert(Math.abs(floating.rigidbody3d.vy)<.2,'settled');
+  assert(stone.elevation3d<level-1.5,'a stone sinks');
+ }finally{setActiveWaterQuery(null)}
+});
+
+test('in Rapier too, a dynamic body floats on the water',async()=>{
+ const rapier=await loadRapier3d();
+ const {o,x,z,ground}=basin(),level=ground+4,lake=lakeEntity(5,createLake({x,z,level,radius:30}));
+ const box=crate(x,z,level+1.5,{rigidbody3d:{enabled:true,kinematic:false,mass:1,gravity:15,vx:0,vy:0,vz:0}});
+ const entities=[o,lake,box],scene=createRapierScene(rapier,entities);
+ setActiveWaterQuery(createWaterQuery(entities));
+ try{
+  const {stepRapierScene}=await import('../js/core/rapier-physics-3d.js');
+  for(let i=0;i<360;i++)stepRapierScene(scene,1/60);
+  const y=scene.actors.get(box.id).body.translation().y;
+  assert(y>level-1&&y<level+.5,'floating at '+y.toFixed(2)+' for a level of '+level.toFixed(2));
+ }finally{setActiveWaterQuery(null);disposeRapierScene(scene)}
+});

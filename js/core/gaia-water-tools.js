@@ -1,6 +1,6 @@
 // Scene View tools of Gaia water: trace a river point by point on the terrain, drop a
 // lake in a basin, and edit the selected river or lake. Each change is one Undo step.
-import {createRiver,editRiver,riverEntity,carveRiverBed,createLake,lakeEntity,lakeMesh,riverMesh,validRiver,validLake,waterStyles,waterStyleIds,waterGroundAt,refreshWaterFootprint} from './gaia-water.js';
+import {createRiver,editRiver,riverEntity,carveRiverBed,createLake,lakeEntity,lakeMesh,riverMesh,validRiver,validLake,waterStyles,waterStyleIds,waterGroundAt,refreshWaterFootprint,waterTemperature,waterPhase} from './gaia-water.js';
 
 export function createGaiaWaterTools({host,canvas,toolbar,state,record,notify,pointerOnGaia,project,tiles,field,inputCss,beforeActivate=()=>{}}){
  const ns='http://www.w3.org/2000/svg',svg=(tag,props={})=>{const node=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(props))node.setAttribute(k,String(v));return node};
@@ -13,18 +13,20 @@ export function createGaiaWaterTools({host,canvas,toolbar,state,record,notify,po
  const width=make('input',{type:'number',min:'1',max:'80',step:'.5',value:'7'}),depth=make('input',{type:'number',min:'.2',max:'12',step:'.1',value:'1.6'});
  const flow=make('input',{type:'number',min:'0',max:'4',step:'.1',value:'1'}),level=make('input',{type:'number',step:'.1',value:'2'});
  const radius=make('input',{type:'number',min:'2',max:'1000',step:'1',value:'60'}),style=make('select');
+ const temperature=make('input',{type:'number',min:'-60',max:'100',step:'1',value:'15'});
  for(const id of waterStyleIds)style.append(make('option',{value:id,textContent:waterStyles[id].label}));
- for(const [control,label] of [[width,'Largeur rivière (m)'],[depth,'Profondeur (m)'],[flow,'Courant'],[level,'Niveau / hauteur d’eau (m)'],[radius,'Étendue max du lac (m)'],[style,'Style d’eau']]){control.style.cssText=inputCss+(control===style?'':';width:58px');control.setAttribute('aria-label',label)}
+ for(const [control,label] of [[width,'Largeur rivière (m)'],[depth,'Profondeur (m)'],[flow,'Courant'],[level,'Niveau / hauteur d’eau (m)'],[radius,'Étendue max du lac (m)'],[temperature,'Température de l’eau (°C)'],[style,'Style d’eau']]){control.style.cssText=inputCss+(control===style?'':';width:58px');control.setAttribute('aria-label',label)}
  const carve=make('button',{type:'button',textContent:'Creuser le lit',title:'Recreuser le lit de la rivière sélectionnée dans le terrain'});
  const status=make('span',{role:'status'});status.dataset.gaiaWaterStatus='';status.style.maxWidth='240px';
  const group=make('span');group.style.cssText='display:contents';
  const levelField=field('Eau (m)',level),riverFields=[field('Largeur',width),field('Prof.',depth),field('Courant',flow)],lakeFields=[field('Étendue',radius)];
- group.append(riverButton,lakeButton,finish,...riverFields,levelField,...lakeFields,field('Style',style),carve,status);
+ group.append(riverButton,lakeButton,finish,...riverFields,levelField,...lakeFields,field('°C',temperature),field('Style',style),carve,status);
  toolbar.append(group);
 
  let mode=null,draft=[];
  const selected=()=>state.entities.find(o=>state.selected.includes(o.id)&&(validRiver(o.gaiaRiver3d)||validLake(o.gaiaLake3d)));
  const say=text=>{status.textContent=text};
+ const phaseText=data=>{const p=waterPhase(waterTemperature(data));return p.frozen?' · gelé : glace praticable en Play':p.ice>0?' · plaques de glace au bord':p.steam>0?' · vapeur':''};
  const sync=()=>{
   const o=selected(),river=o&&validRiver(o.gaiaRiver3d)?o.gaiaRiver3d:null,lake=o&&validLake(o.gaiaLake3d)?o.gaiaLake3d:null;
   riverButton.textContent=mode==='river'?'Annuler le tracé':'＋ Rivière';lakeButton.textContent=mode==='lake'?'Annuler':'＋ Lac';
@@ -34,8 +36,8 @@ export function createGaiaWaterTools({host,canvas,toolbar,state,record,notify,po
   levelField.style.display=river&&!mode?'none':'inline-flex';
   levelField.firstChild.textContent=lake?'Niveau (m)':'Eau (m)';
   const busy=document.activeElement;
-  if(river&&!mode){if(busy!==width)width.value=String(river.width);if(busy!==depth)depth.value=String(river.depth);if(busy!==flow)flow.value=String(river.flow);if(busy!==style)style.value=river.style}
-  if(lake&&!mode){if(busy!==level)level.value=String(Math.round(lake.level*10)/10);if(busy!==radius)radius.value=String(lake.radius);if(busy!==style)style.value=lake.style}
+  if(river&&!mode){if(busy!==width)width.value=String(river.width);if(busy!==depth)depth.value=String(river.depth);if(busy!==flow)flow.value=String(river.flow);if(busy!==style)style.value=river.style;if(busy!==temperature)temperature.value=String(waterTemperature(river))}
+  if(lake&&!mode){if(busy!==level)level.value=String(Math.round(lake.level*10)/10);if(busy!==radius)radius.value=String(lake.radius);if(busy!==style)style.value=lake.style;if(busy!==temperature)temperature.value=String(waterTemperature(lake))}
   for(const b of [riverButton,lakeButton])b.disabled=state.playing||!tiles().length;
  };
  const redraw=()=>{
@@ -59,7 +61,7 @@ export function createGaiaWaterTools({host,canvas,toolbar,state,record,notify,po
  finish.onclick=()=>{
   const points=draft.slice();setMode(null);
   commit('rivière',()=>{
-   const river=createRiver(points,{width:Number(width.value),depth:Number(depth.value),flow:Number(flow.value),style:style.value});
+   const river=createRiver(points,{width:Number(width.value),depth:Number(depth.value),flow:Number(flow.value),style:style.value,temperature:Number(temperature.value)});
    const carved=carveRiverBed(river,tiles());
    const entity=refreshWaterFootprint(riverEntity(state.nextId++,river),tiles());
    state.entities.push(entity);state.selected=[entity.id];
@@ -71,14 +73,14 @@ export function createGaiaWaterTools({host,canvas,toolbar,state,record,notify,po
  const editSelected=()=>{
   const o=selected();if(!o||mode||state.playing)return;
   commit('réglages',()=>{
-   if(validRiver(o.gaiaRiver3d)){o.gaiaRiver3d=editRiver(o.gaiaRiver3d,{action:'settings',width:Number(width.value),depth:Number(depth.value),flow:Number(flow.value),style:style.value});refreshWaterFootprint(o,tiles());return 'Rivière modifiée'}
-   const lake={...o.gaiaLake3d,level:Number(level.value),radius:Math.max(2,Math.min(1000,Number(radius.value)||60)),style:style.value};
+   if(validRiver(o.gaiaRiver3d)){o.gaiaRiver3d=editRiver(o.gaiaRiver3d,{action:'settings',width:Number(width.value),depth:Number(depth.value),flow:Number(flow.value),style:style.value,temperature:Number(temperature.value)});refreshWaterFootprint(o,tiles());return 'Rivière modifiée'+phaseText(o.gaiaRiver3d)}
+   const lake={...o.gaiaLake3d,level:Number(level.value),radius:Math.max(2,Math.min(1000,Number(radius.value)||60)),style:style.value,temperature:Math.max(-60,Math.min(100,Number.isFinite(Number(temperature.value))?Number(temperature.value):15))};
    if(!validLake(lake))throw Error('Réglage de lac invalide');
    o.gaiaLake3d=lake;refreshWaterFootprint(o,tiles());const mesh=lakeMesh(lake,tiles());
-   return mesh.flooded?'Lac : '+Math.round(mesh.area)+' m²'+(mesh.touchesEdge?' · déborde jusqu’au bord du terrain':''):'Niveau sous le sol : aucun creux rempli';
+   return (mesh.flooded?'Lac : '+Math.round(mesh.area)+' m²'+(mesh.touchesEdge?' · déborde jusqu’au bord du terrain':''):'Niveau sous le sol : aucun creux rempli')+phaseText(lake);
   });
  };
- for(const control of [width,depth,flow,level,radius,style])control.addEventListener('change',editSelected);
+ for(const control of [width,depth,flow,level,radius,style,temperature])control.addEventListener('change',editSelected);
  canvas.addEventListener('pointerdown',event=>{
   if(!mode||state.playing||event.button!==0||event.altKey)return;
   const point=pointerOnGaia(event);
@@ -90,7 +92,7 @@ export function createGaiaWaterTools({host,canvas,toolbar,state,record,notify,po
   }
   const ground=waterGroundAt(tiles(),point.x,point.z);setMode(null);
   commit('lac',()=>{
-   const lake=createLake({x:point.x,z:point.z,level:ground+Math.max(.2,Number(level.value)||2),radius:Number(radius.value)||60,style:style.value});
+   const lake=createLake({x:point.x,z:point.z,level:ground+Math.max(.2,Number(level.value)||2),radius:Number(radius.value)||60,style:style.value,temperature:Number(temperature.value)});
    const mesh=lakeMesh(lake,tiles());if(!mesh.flooded)throw Error('Aucun creux à remplir ici');
    const entity=refreshWaterFootprint(lakeEntity(state.nextId++,lake),tiles());
    state.entities.push(entity);state.selected=[entity.id];

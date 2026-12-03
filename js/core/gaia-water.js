@@ -18,16 +18,25 @@ export const waterStyles=Object.freeze({
 });
 export const waterStyleIds=Object.freeze(Object.keys(waterStyles));
 
+// Water temperature in °C (absent on older data = 15 °C). 0 °C or less: frozen; up to 4 °C:
+// ice floes along the shores; from 60 °C: steam rising from the surface.
+export const DEFAULT_WATER_TEMPERATURE=15;
+const validTemperature=t=>t===undefined||finite(t)&&t>=-60&&t<=100;
+export const waterTemperature=w=>finite(w?.temperature)?w.temperature:DEFAULT_WATER_TEMPERATURE;
+export function waterPhase(temperature){
+ const t=finite(temperature)?temperature:DEFAULT_WATER_TEMPERATURE;
+ return {frozen:t<=0,ice:t<=0?1:clamp((4-t)/4,0,1)*.55,steam:clamp((t-60)/40,0,1)};
+}
 // ---- Rivers ------------------------------------------------------------------------------------------
 export function validRiver(r){
  return !!r&&r.schema===RIVER_SCHEMA&&Array.isArray(r.points)&&r.points.length>=2&&r.points.length<=256
   &&r.points.every(p=>finite(p?.x)&&finite(p?.z))&&r.points.some((p,i)=>i>0&&Math.hypot(p.x-r.points[i-1].x,p.z-r.points[i-1].z)>1e-4)
   &&finite(r.width)&&r.width>=1&&r.width<=80&&finite(r.depth)&&r.depth>=.2&&r.depth<=12
-  &&finite(r.flow)&&r.flow>=0&&r.flow<=4&&waterStyleIds.includes(r.style);
+  &&finite(r.flow)&&r.flow>=0&&r.flow<=4&&waterStyleIds.includes(r.style)&&validTemperature(r.temperature);
 }
-export function createRiver(points,{width=6,depth=1.4,flow=1,style='clear'}={}){
+export function createRiver(points,{width=6,depth=1.4,flow=1,style='clear',temperature=DEFAULT_WATER_TEMPERATURE}={}){
  const river={schema:RIVER_SCHEMA,points:(points||[]).map(p=>({x:Number(p.x),z:Number(p.z)})),
-  width:clamp(num(width,6),1,80),depth:clamp(num(depth,1.4),.2,12),flow:clamp(num(flow,1),0,4),style:waterStyleIds.includes(style)?style:'clear'};
+  width:clamp(num(width,6),1,80),depth:clamp(num(depth,1.4),.2,12),flow:clamp(num(flow,1),0,4),style:waterStyleIds.includes(style)?style:'clear',temperature:clamp(num(temperature,DEFAULT_WATER_TEMPERATURE),-60,100)};
  if(!validRiver(river))throw Error('Rivière invalide : au moins deux points distincts');
  return river;
 }
@@ -41,6 +50,7 @@ export function editRiver(river,{action,index,point,...settings}){
   if(settings.depth!==undefined)next.depth=clamp(num(settings.depth,next.depth),.2,12);
   if(settings.flow!==undefined)next.flow=clamp(num(settings.flow,next.flow),0,4);
   if(waterStyleIds.includes(settings.style))next.style=settings.style;
+  if(settings.temperature!==undefined)next.temperature=clamp(num(settings.temperature,waterTemperature(next)),-60,100);
  }else throw Error('Modification de rivière inconnue');
  if(!validRiver(next))throw Error('Géométrie de rivière invalide');
  return next;
@@ -165,10 +175,10 @@ export function riverMesh(river,tiles){
 // ---- Lakes ---------------------------------------------------------------------------------------------
 export function validLake(l){
  return !!l&&l.schema===LAKE_SCHEMA&&finite(l.x)&&finite(l.z)&&finite(l.level)&&l.level>=-1000&&l.level<=5000
-  &&finite(l.radius)&&l.radius>=2&&l.radius<=1000&&waterStyleIds.includes(l.style);
+  &&finite(l.radius)&&l.radius>=2&&l.radius<=1000&&waterStyleIds.includes(l.style)&&validTemperature(l.temperature);
 }
-export function createLake({x,z,level,radius=60,style='clear'}={}){
- const lake={schema:LAKE_SCHEMA,x:Number(x),z:Number(z),level:Number(level),radius:clamp(num(radius,60),2,1000),style:waterStyleIds.includes(style)?style:'clear'};
+export function createLake({x,z,level,radius=60,style='clear',temperature=DEFAULT_WATER_TEMPERATURE}={}){
+ const lake={schema:LAKE_SCHEMA,x:Number(x),z:Number(z),level:Number(level),radius:clamp(num(radius,60),2,1000),style:waterStyleIds.includes(style)?style:'clear',temperature:clamp(num(temperature,DEFAULT_WATER_TEMPERATURE),-60,100)};
  if(!validLake(lake))throw Error('Lac invalide');
  return lake;
 }
@@ -226,3 +236,41 @@ export function waterCoverage(entities){
 export function waterSignature(entities){
  const {rivers,lakes}=waterCoverage(entities);return rivers.length||lakes.length?JSON.stringify([rivers,lakes]):'';
 }
+
+// ---- Where the water is: the surface over a point, for the underwater view and swimming ---------------
+// Built once per set of water bodies and terrain revisions; sampling is cheap.
+export function createWaterQuery(entities){
+ const tiles=(entities||[]).filter(o=>validTerrainHeightfield(o?.terrainHeightfield)&&o.enabled!==false),bodies=[];
+ for(const o of entities||[]){
+  if(o?.enabled===false)continue;
+  if(validRiver(o?.gaiaRiver3d)){let profile=[];try{profile=riverProfile(o.gaiaRiver3d,tiles)}catch{}if(profile.length)bodies.push({kind:'river',entity:o,data:o.gaiaRiver3d,profile})}
+  else if(validLake(o?.gaiaLake3d)){const floods=tiles.map(t=>lakeFlood(o.gaiaLake3d,t)).filter(f=>f?.count);if(floods.length)bodies.push({kind:'lake',entity:o,data:o.gaiaLake3d,floods})}
+ }
+ // Water surface (level, body) over x/z, or null on dry land.
+ const at=(x,z)=>{
+  let best=null;
+  for(const b of bodies){
+   let level=null;
+   if(b.kind==='river'){
+    let near=Infinity;
+    for(let k=0;k<b.profile.length-1;k++){
+     const a=b.profile[k],c=b.profile[k+1],dx=c.x-a.x,dz=c.z-a.z,l2=dx*dx+dz*dz||1,s=clamp(((x-a.x)*dx+(z-a.z)*dz)/l2,0,1),d=Math.hypot(x-(a.x+dx*s),z-(a.z+dz*s));
+     if(d<near){near=d;level=a.surface+(c.surface-a.surface)*s}
+    }
+    if(near>b.data.width/2)level=null;
+   }else for(const f of b.floods){
+    const ix=Math.round((x-f.x0)/f.spacing),iz=Math.round((z-f.z0)/f.spacing);
+    if(ix>=0&&iz>=0&&ix<f.n&&iz<f.n&&f.wet[iz*f.n+ix]){level=b.data.level;break}
+   }
+   if(level!==null&&(!best||level>best.level))best={level,body:b.entity,data:b.data,phase:waterPhase(waterTemperature(b.data))};
+  }
+  return best;
+ };
+ return {at,count:bodies.length};
+}
+
+// The query of the scene being played or edited, set by the 3D view each frame; read by the
+// character movement (swimming) without walking the scene again.
+let activeQuery=null;
+export const setActiveWaterQuery=query=>{activeQuery=query||null};
+export const activeWaterQuery=()=>activeQuery;

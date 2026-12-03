@@ -80,6 +80,7 @@ export const playerModules=[
   "js/core/gaia-terrain-look.js",
   "js/core/gaia-terrain-physics.js",
   "js/core/gaia-terrain-sculpt.js",
+  "js/core/gaia-water-interaction.js",
   "js/core/gaia-water-pass.js",
   "js/core/gaia-water.js",
   "js/core/game-dialogue.js",

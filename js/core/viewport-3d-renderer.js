@@ -52,6 +52,7 @@ import {sequenceRuntime} from './logic-sequences.js';
 import {solidBody3d} from './collision-3d.js';
 import {state} from './state.js';
 import {terrainSurfaceMesh3d} from './gaia-terrain-sculpt.js';
+import {validTerrainScatter,scatterInstances,scatterObstacleSignature,scatterMesh,scatterKinds} from './gaia-scatter.js';
 import {tickFxRuntime} from './fx-runtime.js';
 import {timelinePreview} from './timeline-preview.js';
 import {validTerrainHeightfield} from './gaia-terrain-physics.js';
@@ -87,6 +88,8 @@ export const program3d=gl=>{
  // GPU instancing: per-instance transform and colour replace the uniforms.
  attribute vec3 aInstPosition,aInstScale;attribute vec4 aInstRotation,aInstColor;uniform bool uInstanced;vec3 iPosition,iScale;vec4 iRotation;
  uniform vec3 uEye,uRight,uUp,uForward,uPosition,uScale;
+ // Gaia vegetation wind: x = time, y = strength, z = sway of this kind (0 = none).
+ uniform vec3 uWind;
  uniform vec4 uRotation;uniform float uAspect,uProjectionFactor,uNearClip,uFarClip,uOrthoSize;uniform bool uOrthographic;uniform bool uViewModel,uUseAffine;uniform mat3 uViewBasis,uAffineNormal;uniform mat4 uAffineMatrix;
  uniform bool uShadowPass;uniform vec3 uShadowEye,uShadowRight,uShadowUp,uShadowForward;uniform float uShadowExtent,uShadowNear,uShadowFar;
  // Point / Spot light shadows: a perspective view from the light (uShadowFactor = 1/tan(half angle)).
@@ -97,6 +100,7 @@ export const program3d=gl=>{
  vMaterialUV0=aMaterialUV0;vMaterialUV1=aMaterialUV1;vTexcoord=aTexcoord;if(uInstanced){iPosition=aInstPosition;iScale=aInstScale;iRotation=aInstRotation;vVertexColor=aVertexColor*aInstColor;}else{iPosition=uPosition;iScale=uScale;iRotation=uRotation;vVertexColor=aVertexColor;}vec3 q=aPosition*iScale;
  q=uViewModel?uViewBasis*q:rotateQ(q);
  vec3 worldPosition=q+iPosition;
+ if(uInstanced&&uWind.z>0.){float h=max(aPosition.y,0.)*iScale.y;float w=sin(uWind.x*1.7+iPosition.x*.37+iPosition.z*.23)+.45*sin(uWind.x*3.1+iPosition.z*.61);worldPosition.xz+=vec2(w,w*.55)*uWind.y*uWind.z*h*.12;}
  if(uUseAffine)worldPosition=(uAffineMatrix*vec4(worldPosition,1.0)).xyz;
  vec3 rel=worldPosition-uEye;
  vWorld=worldPosition;if(uShadowPass){vec3 ray=worldPosition-uShadowEye;float d=dot(ray,uShadowForward);vShadowDepth=(d-uShadowNear)/(uShadowFar-uShadowNear);if(uShadowPerspective){gl_Position=vec4(dot(ray,uShadowRight)*uShadowFactor,dot(ray,uShadowUp)*uShadowFactor,d*(uShadowFar+uShadowNear)/(uShadowFar-uShadowNear)-2.*uShadowFar*uShadowNear/(uShadowFar-uShadowNear),d);return;}gl_Position=vec4(dot(ray,uShadowRight)/uShadowExtent,dot(ray,uShadowUp)/uShadowExtent,2.*(d-uShadowNear)/(uShadowFar-uShadowNear)-1.,1.);return;}vec3 scaledNormal=aNormal/max(abs(iScale),vec3(.0001));vec3 worldNormal=uViewModel?uViewBasis*scaledNormal:rotateQ(scaledNormal);vNormal=normalize(uUseAffine?uAffineNormal*worldNormal:worldNormal);
@@ -117,6 +121,7 @@ export const program3d=gl=>{
  uniform sampler2D uNormalMap,uMetallicRoughnessMap,uOcclusionMap,uEmissiveMap;
  uniform bool uHasNormalMap,uHasMetallicRoughnessMap,uHasOcclusionMap,uHasEmissiveMap;
  uniform float uNormalScale,uOcclusionStrength;
+ uniform bool uFoliage;
  varying vec4 vVertexColor;uniform bool uUnlit;uniform bool uRawColor;uniform vec3 uEmissive;
  uniform vec4 uColor;uniform sampler2D uBaseColorTexture;uniform bool uUseTexture;uniform float uAlphaCutoff;varying vec2 vTexcoord;
  uniform vec3 uEye;
@@ -219,7 +224,8 @@ export const program3d=gl=>{
  if(uHasMetallicRoughnessMap){vec4 mr=texture2D(uMetallicRoughnessMap,vMaterialUV0.xy);roughness*=mr.g;metallic*=mr.b;}
  roughness=clamp(roughness,.04,1.);metallic=clamp(metallic,0.,1.);
  vec3 normal=normalize(vNormal);
- if(!gl_FrontFacing)normal=-normal;
+ // Gaia foliage keeps its authored normals on both sides (grass blades, soft crowns).
+ if(!gl_FrontFacing&&!uFoliage)normal=-normal;
  ${derivatives?`if(uHasNormalMap){
   vec3 dp1=dFdx(vWorld),dp2=dFdy(vWorld);vec2 duv1=dFdx(vMaterialUV0.zw),duv2=dFdy(vMaterialUV0.zw);
   vec3 dp2perp=cross(dp2,normal),dp1perp=cross(normal,dp1);
@@ -427,7 +433,7 @@ export function createRenderer3d(vp){
  let program;
  try{program=program3d(gl)}catch(err){renderFailure('Compilation shader : '+String(err.message||err));{vp.failureApi={setEnabled:()=>false,focus:()=>{},syncToWorkspace:()=>renderFailure(view3d.error)};return false}}
  const loc=n=>gl.getUniformLocation(program,n);
- const u={fogColor:loc('uFogColor'),fogStart:loc('uFogStart'),fogEnd:loc('uFogEnd'),fogBlend:loc('uFogBlend'),fogVolumeDensity:loc('uFogVolumeDensity'),fogMode:loc('uFogMode'),fogBase:loc('uFogBase'),fogFalloff:loc('uFogFalloff'),fogSun:loc('uFogSun'),toneMapping:loc('uToneMapping'),softShadows:loc('uSoftShadows'),eye:loc('uEye'),right:loc('uRight'),up:loc('uUp'),forward:loc('uForward'),pos:loc('uPosition'),scale:loc('uScale'),rotation:loc('uRotation'),aspect:loc('uAspect'),projectionFactor:loc('uProjectionFactor'),nearClip:loc('uNearClip'),farClip:loc('uFarClip'),orthographic:loc('uOrthographic'),orthoSize:loc('uOrthoSize'),color:loc('uColor'),roughness:loc('uRoughness'),metallic:loc('uMetallic'),exposure:loc('uExposure'),fogDensity:loc('uFogDensity'),flashPos:loc('uFlashPos'),flashDir:loc('uFlashDir'),flashPower:loc('uFlashPower'),sunDir:loc('uSunDir'),sunColor:loc('uSunColor'),sunIntensity:loc('uSunIntensity'),ambient:loc('uAmbient'),lightCount:loc('uLightCount'),lightPos:loc('uLightPos[0]'),lightColor:loc('uLightColor[0]'),lightDir:loc('uLightDir[0]'),lightPower:loc('uLightPower[0]'),lightRange:loc('uLightRange[0]'),lightCone:loc('uLightCone[0]'),lightSpot:loc('uLightSpot[0]'),lightInner:loc('uLightInner[0]'),lightShadow:loc('uLightShadow[0]'),localShadowAtlas:loc('uLocalShadowAtlas'),localShadowTexel:loc('uLocalShadowTexel'),localShadows:loc('uLocalShadows'),ambientSky:loc('uAmbientSky'),ambientCustom:loc('uAmbientCustom'),ambientScale:loc('uAmbientScale'),ambientGround:loc('uAmbientGround'),sunShadowStrength:loc('uSunShadowStrength'),shadowPerspective:loc('uShadowPerspective'),shadowFactor:loc('uShadowFactor'),shadowPass:loc('uShadowPass'),shadowEnabled:loc('uShadowsEnabled'),shadowMap:loc('uShadowMap'),shadowTexel:loc('uShadowTexelSize'),shadowBias:loc('uShadowBias'),shadowEye:loc('uShadowEye'),shadowRight:loc('uShadowRight'),shadowUp:loc('uShadowUp'),shadowForward:loc('uShadowForward'),shadowExtent:loc('uShadowExtent'),shadowNear:loc('uShadowNear'),shadowFar:loc('uShadowFar'),environmentMaxLod:loc('uEnvironmentMaxLod'),environmentEnabled:loc('uEnvironmentEnabled'),environmentSharp:loc('uEnvironmentSharp'),environmentDiffuse:loc('uEnvironmentDiffuse'),probeCount:loc('uProbeCount'),probePositions:loc('uProbePositions[0]'),probeTints:loc('uProbeTints[0]'),probeRadius:loc('uProbeRadius[0]'),probeStrength:loc('uProbeStrength[0]')};
+ const u={fogColor:loc('uFogColor'),fogStart:loc('uFogStart'),fogEnd:loc('uFogEnd'),fogBlend:loc('uFogBlend'),fogVolumeDensity:loc('uFogVolumeDensity'),fogMode:loc('uFogMode'),fogBase:loc('uFogBase'),fogFalloff:loc('uFogFalloff'),fogSun:loc('uFogSun'),toneMapping:loc('uToneMapping'),softShadows:loc('uSoftShadows'),eye:loc('uEye'),right:loc('uRight'),up:loc('uUp'),forward:loc('uForward'),pos:loc('uPosition'),scale:loc('uScale'),rotation:loc('uRotation'),aspect:loc('uAspect'),projectionFactor:loc('uProjectionFactor'),nearClip:loc('uNearClip'),farClip:loc('uFarClip'),orthographic:loc('uOrthographic'),orthoSize:loc('uOrthoSize'),color:loc('uColor'),roughness:loc('uRoughness'),metallic:loc('uMetallic'),exposure:loc('uExposure'),fogDensity:loc('uFogDensity'),flashPos:loc('uFlashPos'),flashDir:loc('uFlashDir'),flashPower:loc('uFlashPower'),sunDir:loc('uSunDir'),sunColor:loc('uSunColor'),sunIntensity:loc('uSunIntensity'),ambient:loc('uAmbient'),lightCount:loc('uLightCount'),lightPos:loc('uLightPos[0]'),lightColor:loc('uLightColor[0]'),lightDir:loc('uLightDir[0]'),lightPower:loc('uLightPower[0]'),lightRange:loc('uLightRange[0]'),lightCone:loc('uLightCone[0]'),lightSpot:loc('uLightSpot[0]'),lightInner:loc('uLightInner[0]'),lightShadow:loc('uLightShadow[0]'),localShadowAtlas:loc('uLocalShadowAtlas'),localShadowTexel:loc('uLocalShadowTexel'),localShadows:loc('uLocalShadows'),ambientSky:loc('uAmbientSky'),ambientCustom:loc('uAmbientCustom'),ambientScale:loc('uAmbientScale'),ambientGround:loc('uAmbientGround'),sunShadowStrength:loc('uSunShadowStrength'),shadowPerspective:loc('uShadowPerspective'),shadowFactor:loc('uShadowFactor'),shadowPass:loc('uShadowPass'),shadowEnabled:loc('uShadowsEnabled'),shadowMap:loc('uShadowMap'),shadowTexel:loc('uShadowTexelSize'),shadowBias:loc('uShadowBias'),shadowEye:loc('uShadowEye'),shadowRight:loc('uShadowRight'),shadowUp:loc('uShadowUp'),shadowForward:loc('uShadowForward'),shadowExtent:loc('uShadowExtent'),shadowNear:loc('uShadowNear'),shadowFar:loc('uShadowFar'),environmentMaxLod:loc('uEnvironmentMaxLod'),environmentEnabled:loc('uEnvironmentEnabled'),environmentSharp:loc('uEnvironmentSharp'),environmentDiffuse:loc('uEnvironmentDiffuse'),probeCount:loc('uProbeCount'),probePositions:loc('uProbePositions[0]'),probeTints:loc('uProbeTints[0]'),probeRadius:loc('uProbeRadius[0]'),probeStrength:loc('uProbeStrength[0]'),wind:loc('uWind'),foliage:loc('uFoliage')};
  let environmentIbl=null,lastIblSignature='',importedHdr=null;
  let hdrOperation=0;
  const announceHdri=(event,detail)=>globalThis.window?.dispatchEvent(new CustomEvent(event,{detail}));
@@ -501,6 +507,23 @@ export function createRenderer3d(vp){
   profileDraw(mesh.count*count,'triangles');instancedArrays.drawArraysInstancedANGLE(gl.TRIANGLES,0,mesh.count,count);
   for(const a of instanceAttributes){instancedArrays.vertexAttribDivisorANGLE(a.location,0);gl.disableVertexAttribArray(a.location)}
   gl.uniform1i(instancedUniform,0);
+ };
+ // Gaia scatter: the instance data of a chunk stays on the GPU between frames.
+ const drawInstanceBuffer=(mesh,buffer,count,roughness,sway,time,foliage=false)=>{
+  gl.uniform1f(u.roughness,roughness);gl.uniform1f(u.metallic,0);bind(mesh);
+  gl.uniform1i(viewModelUniform,0);gl.uniform1i(useAffineUniform,0);gl.uniform4fv(u.color,[1,1,1,1]);gl.uniform1i(instancedUniform,1);
+  if(u.wind)gl.uniform3fv(u.wind,[time,view3d.windStrength??1,sway]);if(u.foliage)gl.uniform1i(u.foliage,foliage?1:0);
+  gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+  for(const a of instanceAttributes){gl.enableVertexAttribArray(a.location);gl.vertexAttribPointer(a.location,a.size,gl.FLOAT,false,instanceStride3d*4,a.offset);instancedArrays.vertexAttribDivisorANGLE(a.location,1)}
+  profileDraw(mesh.count*count,'triangles');instancedArrays.drawArraysInstancedANGLE(gl.TRIANGLES,0,mesh.count,count);
+  for(const a of instanceAttributes){instancedArrays.vertexAttribDivisorANGLE(a.location,0);gl.disableVertexAttribArray(a.location)}
+  gl.uniform1i(instancedUniform,0);if(u.wind)gl.uniform3fv(u.wind,[0,0,0]);if(u.foliage)gl.uniform1i(u.foliage,0);
+ };
+ const scatterCache=new Map(),scatterMeshes=new Map();
+ const scatterMeshBuffer=kind=>{
+  let mesh=scatterMeshes.get(kind);
+  if(!mesh){const data=scatterMesh(kind);mesh=makeBuffer(data.vertices);mesh.colorBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,mesh.colorBuffer);gl.bufferData(gl.ARRAY_BUFFER,data.colors,gl.STATIC_DRAW);scatterMeshes.set(kind,mesh)}
+  return mesh;
  };
  const aVertexColor=gl.getAttribLocation(program,'aVertexColor'),unlitUniform=loc('uUnlit'),rawColorUniform=loc('uRawColor'),emissiveUniform=loc('uEmissive');
  const textureUniform=loc('uBaseColorTexture'),useTexture=loc('uUseTexture'),alphaCutoff=loc('uAlphaCutoff');
@@ -706,6 +729,29 @@ export function createRenderer3d(vp){
   // Draw opaque surfaces first, then alpha surfaces across ALL entities.
   // Camera-space depth (not radial distance) keeps side-on surfaces ordered.
   const opaqueDraws=[],transparentDraws=[];
+  // Gaia scatter (vegetation and rocks): instances rebuilt only when the terrain, the
+  // painted density or the roads and objects they avoid change; frozen while playing.
+  const drawTerrainScatter=(o,terrainSignature)=>{
+   let cached=scatterCache.get(o.id);
+   const signature=state.playing&&cached?cached.signature:terrainSignature+'|'+(o.terrainScatter3d.revision||0)+'|'+(Number(o.elevation3d)||0)+'|'+scatterObstacleSignature(state.entities);
+   if(!cached||cached.signature!==signature){
+    for(const chunk of cached?.chunks||[])gl.deleteBuffer(chunk.buffer);
+    const instances=scatterInstances(o,state.entities),chunks=[];
+    for(const [kind,list] of Object.entries(instances.kinds))for(const chunk of list){
+     const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,chunk.data,gl.STATIC_DRAW);
+     chunks.push({kind,center:chunk.center,radius:chunk.radius,count:chunk.count,buffer});
+    }
+    cached={signature,chunks,total:instances.total,limited:instances.limited};scatterCache.set(o.id,cached);
+   }
+   const reach=Math.max(.1,Number(view3d.vegetationDistance)||1),time=now/1000;let drawn=0;
+   for(const chunk of cached.chunks){
+    const kind=scatterKinds[chunk.kind],distance=Math.hypot(chunk.center[0]-cam.eye[0],chunk.center[1]-cam.eye[2])-chunk.radius;
+    if(distance>kind.draw*reach)continue;
+    const mesh=scatterMeshBuffer(chunk.kind);drawn+=chunk.count;
+    opaqueDraws.push({draw:()=>drawInstanceBuffer(mesh,chunk.buffer,chunk.count,chunk.kind==='rock'?.85:.75,kind.sway,time,chunk.kind!=='rock'),object:kind.shadows?null:{castShadows:false},shadowOnly:false,inShadow:kind.shadows});
+   }
+   view3d.lastScatterStats={total:cached.total,drawn,limited:cached.limited};
+  };
   const submit=(position,draw,transparent=false,object=null)=>{
    if(transparent){
     if(shadowOnly)return;
@@ -843,11 +889,11 @@ export function createRenderer3d(vp){
     continue;
    }
    if(o.terrainHeightfield&&validTerrainHeightfield(o.terrainHeightfield)){
-    const terrain=o.terrainHeightfield,signature=(o.terrainRevision3d||0)+'|'+terrain.resolution+'|'+terrain.size;
+    const terrain=o.terrainHeightfield,signature=(o.terrainRevision3d||0)+'|'+terrain.resolution+'|'+terrain.size+'|'+JSON.stringify(o.terrainNature3d||null);
     let cached=terrainMeshes.get(o.id);
     if(!cached||cached.signature!==signature){
      if(cached){gl.deleteBuffer(cached.mesh.buffer);gl.deleteBuffer(cached.mesh.colorBuffer)}
-     const surface=terrainSurfaceMesh3d(terrain);
+     const surface=terrainSurfaceMesh3d(terrain,o.terrainNature3d||null);
      const mesh=makeBuffer(surface.vertices);
      mesh.colorBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,mesh.colorBuffer);
      gl.bufferData(gl.ARRAY_BUFFER,surface.colors,gl.STATIC_DRAW);
@@ -861,6 +907,7 @@ export function createRenderer3d(vp){
      profileDraw(cached.mesh.count,'triangles');
      gl.drawArrays(gl.TRIANGLES,0,cached.mesh.count);
     },false,o);
+    if(instancingReady&&validTerrainScatter(o.terrainScatter3d))drawTerrainScatter(o,signature);
     continue;
    }
    if(o.water3d?.enabled){

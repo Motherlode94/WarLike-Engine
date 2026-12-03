@@ -14,6 +14,6 @@ test('3D shader maps HDR lighting into display output with gamma conversion',()=
  assert.match(source,/vec3\(1\.\/2\.2\)/);
 });
 test('3D renderer handles two-sided mesh faces',()=>{
- assert.match(source,/if\(!gl_FrontFacing\)normal=-normal/);
+ assert.match(source,/if\(!gl_FrontFacing(&&!uFoliage)?\)normal=-normal/);
  assert.match(source,/gl\.disable\(gl\.CULL_FACE\)/);
 });

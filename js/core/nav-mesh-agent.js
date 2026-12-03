@@ -6,6 +6,7 @@
 // it, Nav Mesh Links join separate areas. Units: metres in the component (64 scene pixels = 1 m).
 import {findEnginePath} from './native-3d.js';
 import {findPath} from './pathfinding.js';
+import {createWaterQuery,activeWaterQuery} from './gaia-water.js';
 import {navBlockers,navLinks,routeThroughLinks} from './unity-misc-components.js';
 import {solidBody3d,activeBody3d} from './collision-3d.js';
 import {solidCollider2d,colliderRect2d} from './physics-2d.js';
@@ -55,6 +56,23 @@ export function navTerrainSegment(terrains,a,b,slope=45){
  return true;
 }
 
+/** A land agent may wade in very shallow water, or walk on solid ice.
+ * @param {ReturnType<typeof createWaterQuery>|null} query @param {any[]} terrains
+ * @param {{x:number,y:number}} a @param {{x:number,y:number}} b @param {number} radius
+ */
+export function navDrySegment(query,terrains,a,b,radius=0){
+ if(!query?.count)return true;
+ const count=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/(PX*.25)));if(count>4096)return false;
+ const r=Math.max(0,radius)/PX, offsets=[[0,0],[r,0],[-r,0],[0,r],[0,-r]];
+ for(let i=0;i<=count;i++)for(const [dx,dz] of offsets){
+  const x=(a.x+(b.x-a.x)*i/count)/PX+dx,z=(a.y+(b.y-a.y)*i/count)/PX+dz;
+  const wet=query.at(x,z);if(!wet||wet.phase.frozen)continue;
+  const ground=navGroundHeight(terrains,{x:x*PX,y:z*PX});
+  if(ground===null||wet.level-ground>.15)return false;
+ }
+ return true;
+}
+
 /** What blocks the agents of this scene (rectangles on the ground plane, scene pixels). */
 /** @param {any[]} entities @param {any} agent @param {string} mode */
 export function navObstacles(entities,agent,mode){
@@ -84,9 +102,10 @@ export function setAgentDestination(entities,o,target,mode){
  const s=agentState(o),c=o.navMeshAgent||defaultNavMeshAgent(),start=agentPoint(o,mode),radius=Math.max(0,n(c.radius,.5))*PX;
  const obstacles=navObstacles(entities,o,mode),options={cellSize:Math.max(16,Math.min(64,radius*2||32)),padding:radius*.8,maxNodes:4000};
  const terrains=mode==='3d'?navTerrains(entities):[],slope=n(o.characterController?.slopeLimit,45);
+ const water=mode==='3d'?createWaterQuery(entities):null;
  const find=(/** @type {{x:number,y:number}} */a,/** @type {{x:number,y:number}} */b)=>{
-  const path=findEnginePath(a,b,obstacles,options);if(!terrains.length)return path;
-  const allowed=(/** @type {{x:number,y:number}} */from,/** @type {{x:number,y:number}} */to)=>navTerrainSegment(terrains,from,to,slope);
+  const path=findEnginePath(a,b,obstacles,options);if(!terrains.length&&!water?.count)return path;
+  const allowed=(/** @type {{x:number,y:number}} */from,/** @type {{x:number,y:number}} */to)=>(!terrains.length||navTerrainSegment(terrains,from,to,slope))&&navDrySegment(water,terrains,from,to,radius);
   let previous=a,valid=path.length>0;
   for(const point of path){if(!allowed(previous,point)){valid=false;break}previous=point}
   if(valid)return path;
@@ -109,6 +128,7 @@ export function remainingDistance(o,mode){
 /** @param {any[]} entities @param {number} dt @param {string} mode */
 export function updateNavMeshAgents(entities,dt,mode){
  const frame=clamp(n(dt),0,.1);if(!frame)return;
+ const water=mode==='3d'?(activeWaterQuery()||createWaterQuery(entities)):null;
  for(const o of entities){
   if(!on(o))continue;const s=states.get(o);if(!s)continue;const c=o.navMeshAgent;
   const speed=Math.max(0,n(c.speed,3.5))*PX,accel=Math.max(.01,n(c.acceleration,8))*PX,stop=Math.max(0,n(c.stoppingDistance))*PX;
@@ -129,8 +149,9 @@ export function updateNavMeshAgents(entities,dt,mode){
   if(Math.hypot(s.vx,s.vy)<.01){s.vx=0;s.vy=0;continue}
   if(mode==='3d'){
    const terrains=navTerrains(entities),next={x:p.x+s.vx*frame,y:p.y+s.vy*frame};
-   if(!navTerrainSegment(terrains,p,next,n(o.characterController?.slopeLimit,45))){s.path=[];s.vx=0;s.vy=0;s.failed=true;continue}
-   const height=navGroundHeight(terrains,next);
+   if((terrains.length&&!navTerrainSegment(terrains,p,next,n(o.characterController?.slopeLimit,45)))||!navDrySegment(water,terrains,p,next,Math.max(0,n(c.radius,.5))*PX)){s.path=[];s.vx=0;s.vy=0;s.failed=true;continue}
+   const ground=navGroundHeight(terrains,next),wet=water?.at(next.x/PX,next.y/PX);
+   const height=wet?.phase.frozen?Math.max(ground??-Infinity,wet.level):ground;
    if(height!==null)o.elevation3d=height+n(c.baseOffset);
   }
   moveAgent(o,s.vx*frame,s.vy*frame);

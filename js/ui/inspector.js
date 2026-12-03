@@ -58,10 +58,10 @@ function playKeepBar(root,o){
  const current=keptPlayChanges(o.id);
  const status=document.createElement('span');status.className='inspector-play-keep-status';
  status.textContent=current?(current.scope==='object'?'✓ Objet gardé après Stop':'✓ Transform gardé après Stop'):'Rétabli à Stop';
- const keep=(scope,label,title)=>{const button=document.createElement('button');button.type='button';button.dataset.playKeep=scope;button.textContent=current?.scope===scope?label+' (mettre à jour)':label;button.title=title;button.onclick=()=>{keepPlayChanges(o,scope);notify()};return button};
+ const keep=(scope,label,title)=>{const button=document.createElement('button');button.type='button';button.dataset.playKeep=scope;button.textContent=current?.scope===scope?label+' (mettre à jour)':label;button.title=title;button.onclick=()=>{keepPlayChanges(o,scope,gameProject.activeSceneId);notify()};return button};
  bar.append(status,keep('transform','Garder le Transform','Position, rotation et taille actuelles gardées après Stop'),keep('object','Garder tout l’objet','Toutes les valeurs actuelles de cet objet (composants, sockets, matériaux…) gardées après Stop ; pas ses scripts ni sa hiérarchie'));
  // Ids repeat between scenes: keeping works in the scene where Play started.
- if(!canKeepPlayChanges()){status.textContent='Garder n’est possible que dans la scène où Play a commencé';for(const b of bar.querySelectorAll('button'))b.disabled=true}
+ if(!canKeepPlayChanges(gameProject.activeSceneId)){status.textContent='Garder n’est possible que dans la scène où Play a commencé';for(const b of bar.querySelectorAll('button'))b.disabled=true}
  if(current){const forget=document.createElement('button');forget.type='button';forget.dataset.playKeep='forget';forget.textContent='Ne pas garder';forget.onclick=()=>{forgetPlayChanges(o.id);notify()};bar.append(forget)}
  root.append(bar);
 }

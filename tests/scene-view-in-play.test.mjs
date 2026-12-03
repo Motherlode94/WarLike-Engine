@@ -4,7 +4,6 @@ import {readFileSync} from 'node:fs';
 import {state} from '../js/core/state.js';
 import {playView,setPlayView,resetPlayView,scenePlayView,editorViewActive,gameCamera2d,editorCamera2dAtStop,
  keepPlayChanges,keptPlayChanges,forgetPlayChanges,keptPlayChangeCount,applyKeptPlayChanges,clearKeptPlayChanges,startKeepingPlayChanges,canKeepPlayChanges} from '../js/core/play-view.js';
-import {gameProject} from '../js/core/game-project.js';
 import {strategyInput,updateStrategyCamera2d} from '../js/core/strategy-camera.js';
 import {gameplayInputBlocked} from '../js/core/gameplay-input.js';
 
@@ -46,7 +45,7 @@ test('2D: the Scene view draws the editor camera while the game camera keeps fol
 test('Keep after Stop: Transform or the whole object, captured when asked, applied onto the restored scene', () => {
  reset();
  assert.equal(keepPlayChanges({id:1}),false,'only during Play');
- state.playing=true;state.playBackup=null;startKeepingPlayChanges();
+ state.playing=true;state.playBackup=null;startKeepingPlayChanges('main');
  const live={id:7,name:'Héros',x:10,y:4,elevation3d:2,rotation:90,w:64,h:64,color:'#ff0000',parentId:3,warScripts:[{id:'s'}],_runtime:{v:1},
   boneSocket3d:{bone:'hand_r',offset:[.1,0,0],_cache:{}},extraRuntimeOnly:5};
  assert.equal(keepPlayChanges(live,'transform'),true);
@@ -67,14 +66,14 @@ test('Keep after Stop: Transform or the whole object, captured when asked, appli
  assert.equal(authored[1].color,'#00ff00');assert.deepEqual(authored[1].boneSocket3d,{bone:'hand_l',offset:[0,0,0]});
  assert.equal(authored[1].parentId,2,'hierarchy kept');assert.deepEqual(authored[1].warScripts,[{id:'old'}],'scripts kept');
  assert.equal(Object.hasOwn(authored[1],'newField'),false,'fields created by the game are not added');
- state.playing=true;startKeepingPlayChanges();keepPlayChanges(live);assert.equal(forgetPlayChanges(7),true);assert.equal(keptPlayChangeCount(),0);
+ state.playing=true;startKeepingPlayChanges('main');keepPlayChanges(live);assert.equal(forgetPlayChanges(7),true);assert.equal(keptPlayChangeCount(),0);
  reset();
 });
 
 test('Play session wiring: view reset at each Play/Stop, kept changes applied as one undo step', () => {
  const session=readFileSync(new URL('../js/core/play-session.js',import.meta.url),'utf8');
- assert.match(session,/applyKeptPlayChanges\(state\.entities\)/);
- assert.match(session,/state\.playing=true;resetPlayView\(\);startKeepingPlayChanges\(\);/);
+ assert.match(session,/applyKeptPlayChanges\(state\.entities,gameProject\.activeSceneId\)/);
+ assert.match(session,/state\.playing=true;resetPlayView\(\);startKeepingPlayChanges\(gameProject\.activeSceneId\);/);
  assert.match(session,/editorCamera2dAtStop\(\)/);
  const input=readFileSync(new URL('../js/core/input.js',import.meta.url),'utf8');
  assert.match(input,/if\(!editorViewActive\(\)\)return;/,'2D editor pointer works in the Scene view during Play');
@@ -86,27 +85,26 @@ test('Play session wiring: view reset at each Play/Stop, kept changes applied as
 });
 
 test('Keep after Stop: only in the scene where Play started; editable fields added or removed are kept', () => {
- reset();gameProject.activeSceneId='main';
+ reset();
  const authored=[{id:1,name:'Porte',x:0,y:0,w:64,h:64,enabled:false},{id:2,name:'Lampe',x:0,y:0,w:32,h:32}];
- state.playing=true;state.playBackup=JSON.stringify(authored);startKeepingPlayChanges();
- assert.equal(canKeepPlayChanges(),true);
+ state.playing=true;state.playBackup=JSON.stringify(authored);startKeepingPlayChanges('main');
+ assert.equal(canKeepPlayChanges('main'),true);
  // « Actif » checked on the door (enabled removed), unchecked on the lamp (enabled:false added); the game added `speed`.
  const door={id:1,name:'Porte',x:0,y:0,w:64,h:64},lamp={id:2,name:'Lampe',x:5,y:0,w:32,h:32,enabled:false,speed:3,light2d:{intensity:2}};
- keepPlayChanges(door,'object');keepPlayChanges(lamp,'object');
+ keepPlayChanges(door,'object','main');keepPlayChanges(lamp,'object','main');
  // Play went to another scene: same ids there, « Garder » is refused.
- gameProject.activeSceneId='level-2';
- assert.equal(canKeepPlayChanges(),false);assert.equal(keepPlayChanges({id:1,name:'Autre',x:99,y:0,w:1,h:1},'object'),false);
- gameProject.activeSceneId='main';state.playing=false;// Stop restored the editor scene
- const restored=structuredClone(authored);applyKeptPlayChanges(restored);
+ assert.equal(canKeepPlayChanges('level-2'),false);assert.equal(keepPlayChanges({id:1,name:'Autre',x:99,y:0,w:1,h:1},'object','level-2'),false);
+ state.playing=false;// Stop restored the editor scene
+ const restored=structuredClone(authored);applyKeptPlayChanges(restored,'main');
  assert.equal(Object.hasOwn(restored[0],'enabled'),false,'the door stays active');
  assert.equal(restored[1].enabled,false,'the lamp stays inactive');assert.deepEqual(restored[1].light2d,{intensity:2},'a component added in the Inspector is kept');
  assert.equal(Object.hasOwn(restored[1],'speed'),false,'plain runtime values of the game are not added');
  assert.equal(restored[1].x,5);
  // Kept in one scene, Stop seen from another: nothing is applied there.
- state.playing=true;startKeepingPlayChanges();keepPlayChanges({id:2,name:'Lampe',x:40,y:0,w:32,h:32},'transform');
- gameProject.activeSceneId='level-2';state.playing=false;const other=[{id:2,name:'Autre',x:0,y:0,w:8,h:8}];
- assert.deepEqual(applyKeptPlayChanges(other),[]);assert.equal(other[0].x,0);
- gameProject.activeSceneId='main';reset();
+ state.playing=true;startKeepingPlayChanges('main');keepPlayChanges({id:2,name:'Lampe',x:40,y:0,w:32,h:32},'transform','main');
+ state.playing=false;const other=[{id:2,name:'Autre',x:0,y:0,w:8,h:8}];
+ assert.deepEqual(applyKeptPlayChanges(other,'level-2'),[]);assert.equal(other[0].x,0);
+ reset();
 });
 
 test('Scene view during Play: the mouse never pans or zooms a strategy camera', () => {
@@ -117,4 +115,9 @@ test('Scene view during Play: the mouse never pans or zooms a strategy camera', 
  assert.equal(strategyInput.inside,false);assert.equal(strategyInput.wheel,0);
  assert.deepEqual([cam._strategy2d?.x??0,cam._strategy2d?.y??0],[0,0],'no edge scrolling');
  reset();
+});
+
+test('play-view stays free of the project module (the exported player loads it early: no Jouer button otherwise)', () => {
+ const source=readFileSync(new URL('../js/core/play-view.js',import.meta.url),'utf8');
+ assert.doesNotMatch(source,/from '\.\/game-project\.js'/);
 });

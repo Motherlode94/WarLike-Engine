@@ -114,3 +114,6 @@ test('real Rapier ray contact follows the sheared face instead of the original A
   assert.ok(Math.abs(hit.timeOfImpact-2.6)<.03,`expected 2.6m, got ${hit.timeOfImpact}`);
  }finally{world.free()}
 });
+
+import {setHierarchySize3d} from '../js/core/local-transform-editor.js';
+test('parent scaling rebuilds the child Rapier hull without changing authored dimensions',()=>{const p={id:1,x:0,y:0,w:64,h:64,depth3d:64},c={...makeEntity(),id:2,parentId:1,x:64,y:0,elevation3d:0,w:64,h:64,depth3d:64};delete c.worldMatrix3d;delete c.matrixReference3d;const all=[p,c];setHierarchySize3d(all,p,{w:128});const {api,shapes}=physics();const scene=createRapierScene(api,[c]);assert.equal(scene.errors.length,0);assert.equal(c.w,64);assert.equal(shapes.length,1);const xs=Array.from(shapes[0]).filter((_,i)=>i%3===0);near(Math.max(...xs)-Math.min(...xs),2);setHierarchySize3d(all,p,{w:192});assert.equal(synchronizeRapierScene(scene,[c]),false);disposeRapierScene(scene)});

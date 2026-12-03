@@ -172,10 +172,11 @@ export function vegetationSprite2d(kind,size,variant,view){
  return out;
 }
 // Draws vegetation instances ({x,y,kind,variant,scale,sway}) of a tilemap, side view swaying with time.
-export function drawVegetation2d(ctx,instances,{size,look,time=0,view}){
+export function drawVegetation2d(ctx,instances,{size,look,time=0,view,props=null}){
  for(const p of instances){
   if(p.x<view.left-size*3||p.x>view.right+size*3||p.y<view.top-size*4||p.y>view.bottom+size*3)continue;
   const s=vegetationSprite2d(p.kind,size,p.variant,look.view);if(!s)continue;
+  if(props){props.push({y:p.y,x:p.x,plant:p.kind,draw:g=>drawVegetation2d(g,[p],{size,look,time,view})});continue}
   ctx.save();ctx.translate(p.x,p.y);
   if(look.view==='side'&&p.sway){ctx.transform(1,0,Math.sin(time*1.6+p.x*.05)*.05*p.sway,1,0,0)}
   ctx.scale(p.scale,p.scale);ctx.drawImage(s.canvas,-s.ox,-s.oy);ctx.restore();
@@ -239,7 +240,7 @@ function isoOrder(cells,map){
 const diamond=(ctx,x,y,size)=>{ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+size,y+size/2);ctx.lineTo(x,y+size);ctx.lineTo(x-size,y+size/2);ctx.closePath()};
 // Draws one layer in isometric: flat diamonds, raised blocks for rock and walls, animated water.
 // `flat`: the historical colours (no look); `look`: the painted tiles.
-export function drawIsoCells2d(ctx,{cells,map,x,y,size,look=null,flat=null,view,time=0,atlas=null}){
+export function drawIsoCells2d(ctx,{cells,map,x,y,size,look=null,flat=null,view,time=0,atlas=null,props=null}){
  const rows=map.rows||0,at=(c,r)=>cells[c+','+r],block=size*.5;
  for(const [c,r,kind] of isoOrder(cells,map)){
   if(c>=map.columns||r>=map.rows)continue;
@@ -250,11 +251,14 @@ export function drawIsoCells2d(ctx,{cells,map,x,y,size,look=null,flat=null,view,
   if(flat){const color=flat(kind);if(!color)continue;ctx.fillStyle=color;diamond(ctx,tx,ty,size);ctx.fill();continue}
   const tile=isoTile2d(kind,size,Math.floor(hash2d(c,r,look.seed)*4));if(!tile)continue;
   if(raised){
-   // Block: two side faces under the raised top.
-   const base=kind==='wall'?PALETTE_2D.wall:PALETTE_2D.rock;
-   ctx.fillStyle=rgb(base,.62);ctx.beginPath();ctx.moveTo(tx-size,ty+size/2-block);ctx.lineTo(tx,ty+size-block);ctx.lineTo(tx,ty+size);ctx.lineTo(tx-size,ty+size/2);ctx.fill();
-   ctx.fillStyle=rgb(base,.78);ctx.beginPath();ctx.moveTo(tx+size,ty+size/2-block);ctx.lineTo(tx,ty+size-block);ctx.lineTo(tx,ty+size);ctx.lineTo(tx+size,ty+size/2);ctx.fill();
-   ctx.drawImage(tile,tx-size,ty-block,size*2,size);continue;
+   // Block: two side faces under the raised top. With `props`, it is sorted with the objects (depth = its bottom corner).
+   const base=kind==='wall'?PALETTE_2D.wall:PALETTE_2D.rock,drawBlock=g=>{
+    g.fillStyle=rgb(base,.62);g.beginPath();g.moveTo(tx-size,ty+size/2-block);g.lineTo(tx,ty+size-block);g.lineTo(tx,ty+size);g.lineTo(tx-size,ty+size/2);g.fill();
+    g.fillStyle=rgb(base,.78);g.beginPath();g.moveTo(tx+size,ty+size/2-block);g.lineTo(tx,ty+size-block);g.lineTo(tx,ty+size);g.lineTo(tx+size,ty+size/2);g.fill();
+    g.drawImage(tile,tx-size,ty-block,size*2,size);
+   };
+   if(props){ctx.drawImage(tile,tx-size,ty,size*2,size);props.push({y:ty+size,x:tx,cell:[c,r],block:true,draw:drawBlock})}else drawBlock(ctx);
+   continue;
   }
   if(isWater2d(kind)){
    ctx.save();ctx.globalAlpha=.95;ctx.drawImage(tile,tx-size,ty,size*2,size);ctx.restore();

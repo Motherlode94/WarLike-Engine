@@ -501,7 +501,8 @@ export function createRenderer3d(vp){
  let waterQueryCache={signature:null,query:null};
  const gaiaWaterQuery=()=>{
   const signature=waterSignature(state.entities);if(!signature){waterQueryCache={signature:null,query:null};return null}
-  const full=signature+'|'+state.entities.filter(t=>t.terrainHeightfield).map(t=>t.id+':'+(t.terrainRevision3d||0)).join(',');
+  // Every terrain property the query reads: revision, activation and height of the tile.
+  const full=signature+'|'+state.entities.filter(t=>t.terrainHeightfield).map(t=>t.id+':'+(t.terrainRevision3d||0)+':'+(t.enabled!==false)+':'+(Number(t.elevation3d)||0)).join(',');
   if(waterQueryCache.signature!==full)waterQueryCache={signature:full,query:createWaterQuery(state.entities)};
   return waterQueryCache.query;
  };

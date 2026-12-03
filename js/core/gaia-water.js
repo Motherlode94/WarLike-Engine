@@ -69,7 +69,7 @@ export function refreshWaterFootprint(entity,tiles=[]){
   try{const profile=riverProfile(r,tiles);entity.elevation3d=Math.round((profile.reduce((s,p)=>s+p.surface,0)/profile.length-.5)*100)/100}catch{}
  }else if(validLake(entity?.gaiaLake3d)){
   const l=entity.gaiaLake3d,xs=[l.x],zs=[l.z];
-  for(const tile of tiles){const f=lakeFlood(l,tile);if(!f?.count)continue;for(let i=0;i<f.wet.length;i++)if(f.wet[i]){xs.push(f.x0+(i%f.n)*f.spacing);zs.push(f.z0+Math.floor(i/f.n)*f.spacing)}}
+  for(const f of lakeFloods(l,tiles)){if(!f?.count)continue;for(let i=0;i<f.wet.length;i++)if(f.wet[i]){xs.push(f.x0+(i%f.n)*f.spacing);zs.push(f.z0+Math.floor(i/f.n)*f.spacing)}}
   Object.assign(entity,footprint([Math.min(...xs),Math.max(...xs)],[Math.min(...zs),Math.max(...zs)],xs.length>1?1:Math.max(2,Math.min(l.radius,6))));entity.elevation3d=Math.round((l.level-.5)*100)/100;
  }
  return entity;
@@ -187,28 +187,42 @@ export function lakeEntity(id,lake,{name='Lac'}={}){
  return {id,name,type:'water',...footprint([lake.x],[lake.z],Math.max(2,lake.radius)),color:'#2c8fbf',collision3d:false,gaiaLake3d:structuredClone(lake),enabled:true,visible:true};
 }
 // Grid samples of one tile flooded from the lake's point: connected, under the level, inside the radius.
-export function lakeFlood(lake,tile){
- const t=tile?.terrainHeightfield;if(!validLake(lake)||!validTerrainHeightfield(t))return null;
- const n=t.resolution,spacing=t.size/(n-1),x0=t.offsetX-t.size/2,z0=t.offsetZ-t.size/2,base=Number(tile.elevation3d)||0;
- const sx=Math.round((lake.x-x0)/spacing),sz=Math.round((lake.z-z0)/spacing);
- if(sx<0||sz<0||sx>=n||sz>=n)return null;
- const wet=new Uint8Array(n*n),under=i=>t.heights[i]*t.height+base<lake.level,inside=(ix,iz)=>Math.hypot(x0+ix*spacing-lake.x,z0+iz*spacing-lake.z)<=lake.radius;
- const start=sz*n+sx;if(!under(start))return {wet,n,spacing,x0,z0,base,count:0,touchesEdge:false,t};
- const stack=[start];wet[start]=1;let count=0,touchesEdge=false;
+// Flood of a lake over every Gaia tile, from its point: connected samples under the level and inside
+// the reach, continuing across tile borders (adjacent tiles form one basin). One entry per input
+// entity (null for anything that is not a terrain); `touchesEdge` = the water reaches the outer edge
+// of the terrain, not a border shared with another tile.
+export function lakeFloods(lake,tiles){
+ const list=(tiles||[]).map(tile=>{
+  const t=tile?.terrainHeightfield;if(!validLake(lake)||!validTerrainHeightfield(t)||tile.enabled===false)return null;
+  const n=t.resolution;return {wet:new Uint8Array(n*n),n,spacing:t.size/(n-1),x0:t.offsetX-t.size/2,z0:t.offsetZ-t.size/2,base:Number(tile.elevation3d)||0,count:0,touchesEdge:false,t};
+ });
+ const live=list.filter(Boolean);if(!live.length)return list;
+ const under=(f,i)=>f.t.heights[i]*f.t.height+f.base<lake.level;
+ // Samples of any tile at a world position (a border point belongs to both tiles).
+ const samplesAt=(x,z)=>{const out=[];for(const f of live){const ix=Math.round((x-f.x0)/f.spacing),iz=Math.round((z-f.z0)/f.spacing);if(ix>=0&&iz>=0&&ix<f.n&&iz<f.n&&Math.abs(f.x0+ix*f.spacing-x)<=f.spacing*.5+1e-6&&Math.abs(f.z0+iz*f.spacing-z)<=f.spacing*.5+1e-6)out.push([f,iz*f.n+ix])}return out};
+ const stack=[];
+ const visit=(f,i)=>{if(f.wet[i]||!under(f,i))return;const ix=i%f.n,iz=(i-ix)/f.n;if(Math.hypot(f.x0+ix*f.spacing-lake.x,f.z0+iz*f.spacing-lake.z)>lake.radius)return;f.wet[i]=1;f.count++;stack.push([f,i])};
+ const start=samplesAt(lake.x,lake.z);if(!start.length)return list;
+ visit(...start[0]);
  while(stack.length){
-  const i=stack.pop(),ix=i%n,iz=(i-ix)/n;count++;
-  if(ix===0||iz===0||ix===n-1||iz===n-1)touchesEdge=true;
+  const [f,i]=stack.pop(),ix=i%f.n,iz=(i-ix)/f.n,x=f.x0+ix*f.spacing,z=f.z0+iz*f.spacing;
+  const onBorder=ix===0||iz===0||ix===f.n-1||iz===f.n-1;
+  if(onBorder)for(const [g,j] of samplesAt(x,z))if(g!==f)visit(g,j);
   for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){
-   const jx=ix+dx,jz=iz+dz;if(jx<0||jz<0||jx>=n||jz>=n)continue;
-   const j=jz*n+jx;if(!wet[j]&&under(j)&&inside(jx,jz)){wet[j]=1;stack.push(j)}
+   const jx=ix+dx,jz=iz+dz;
+   if(jx>=0&&jz>=0&&jx<f.n&&jz<f.n){visit(f,jz*f.n+jx);continue}
+   const beyond=samplesAt(x+dx*f.spacing,z+dz*f.spacing).filter(([g])=>g!==f);
+   if(beyond.length)for(const [g,j] of beyond)visit(g,j);else f.touchesEdge=true;
   }
  }
- return {wet,n,spacing,x0,z0,base,count,touchesEdge,t};
+ return list;
 }
+// Flood of one tile only (kept for callers that work tile by tile).
+export function lakeFlood(lake,tile){return lakeFloods(lake,[tile])[0]}
 export function lakeMesh(lake,tiles){
- const style=lake,data=[];let count=0,touchesEdge=false,area=0;
- for(const tile of tiles){
-  const f=lakeFlood(style,tile);if(!f||!f.count)continue;
+ const data=[];let count=0,touchesEdge=false,area=0;
+ for(const f of lakeFloods(lake,tiles)){
+  if(!f||!f.count)continue;
   count+=f.count;touchesEdge||=f.touchesEdge;
   const {wet,n,spacing,x0,z0,base,t}=f,cellWet=(ix,iz)=>wet[iz*n+ix]||wet[iz*n+ix+1]||wet[(iz+1)*n+ix]||wet[(iz+1)*n+ix+1];
   const v=(ix,iz)=>{const x=x0+ix*spacing,z=z0+iz*spacing,ground=t.heights[iz*n+ix]*t.height+base;return [x,lake.level,z,0,1,0,x,z,lake.level-ground,-1]};
@@ -244,7 +258,7 @@ export function createWaterQuery(entities){
  for(const o of entities||[]){
   if(o?.enabled===false)continue;
   if(validRiver(o?.gaiaRiver3d)){let profile=[];try{profile=riverProfile(o.gaiaRiver3d,tiles)}catch{}if(profile.length)bodies.push({kind:'river',entity:o,data:o.gaiaRiver3d,profile})}
-  else if(validLake(o?.gaiaLake3d)){const floods=tiles.map(t=>lakeFlood(o.gaiaLake3d,t)).filter(f=>f?.count);if(floods.length)bodies.push({kind:'lake',entity:o,data:o.gaiaLake3d,floods})}
+  else if(validLake(o?.gaiaLake3d)){const floods=lakeFloods(o.gaiaLake3d,tiles).filter(f=>f?.count);if(floods.length)bodies.push({kind:'lake',entity:o,data:o.gaiaLake3d,floods})}
  }
  // Water surface (level, body) over x/z, or null on dry land.
  const at=(x,z)=>{

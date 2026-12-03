@@ -5,7 +5,7 @@
 import {validTerrainHeightfield,heightfieldAt3d} from './gaia-terrain-physics.js';
 import {seededRandom} from './gaia-terrain-look.js';
 import {sampleRoadSpline,validRoadSpline} from './gaia-road-spline.js';
-import {validRiver,validLake,riverProfile,lakeFlood} from './gaia-water.js';
+import {validRiver,validLake,riverProfile,lakeFloods} from './gaia-water.js';
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const finite=(v,fallback)=>Number.isFinite(Number(v))?Number(v):fallback;
 
@@ -101,7 +101,7 @@ function exclusionMask(t,entities){
    let profile=[];try{profile=riverProfile(o.gaiaRiver3d,entities)}catch{}
    for(const p of profile)mark(p.x,p.z,o.gaiaRiver3d.width/2+.3);
   }else if(validLake(o?.gaiaLake3d)&&o.enabled!==false){
-   for(const tile of entities){const f=lakeFlood(o.gaiaLake3d,tile);if(!f?.count)continue;for(let i=0;i<f.wet.length;i++)if(f.wet[i])mark(f.x0+(i%f.n)*f.spacing,f.z0+Math.floor(i/f.n)*f.spacing,f.spacing*.5)}
+   for(const f of lakeFloods(o.gaiaLake3d,entities)){if(!f?.count)continue;for(let i=0;i<f.wet.length;i++)if(f.wet[i])mark(f.x0+(i%f.n)*f.spacing,f.z0+Math.floor(i/f.n)*f.spacing,f.spacing*.5)}
   }else if(blocksScatter(o)){
    const w=Number(o.w)/64,d=Number(o.depth3d??o.h??o.w)/64,cx=Number(o.x)/64+w/2,cz=Number(o.y)/64+d/2,r=Math.hypot(w,d)/2;
    if(r>t.size)continue;mark(cx,cz,r+.4);

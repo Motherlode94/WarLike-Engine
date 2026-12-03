@@ -222,3 +222,18 @@ test('in Rapier too, a dynamic body floats on the water',async()=>{
   assert(y>level-1&&y<level+.5,'floating at '+y.toFixed(2)+' for a level of '+level.toFixed(2));
  }finally{setActiveWaterQuery(null);disposeRapierScene(scene)}
 });
+
+import {lakeFloods} from '../js/core/gaia-water.js';
+test('a lake floods across the border of adjacent terrain tiles',()=>{
+ const a={...terrain(20),id:2},b={...terrain(20),id:3,x:-640+1280};initializeEditableTerrain(a);initializeEditableTerrain(b);
+ const lake=createLake({x:0,z:0,level:.5,radius:30});
+ const [fa,fb]=lakeFloods(lake,[a,b]);
+ assert(fa.count>0&&fb.count>0,'both tiles are under water');
+ assert(fb.count>fb.wet.length*.9,'the flat second tile is flooded up to the reach');
+ assert(fa.touchesEdge||fb.touchesEdge,'the water reaches the outer edge');
+ const q=createWaterQuery([a,b,lakeEntity(5,lake)]);
+ assert.equal(q.at(25,0).level,.5,'swimming and underwater work on the second tile');
+ assert(lakeMesh(lake,[a,b]).flooded===fa.count+fb.count);
+ // A disabled tile is not flooded.
+ assert.equal(lakeFloods(lake,[a,{...b,enabled:false}])[1],null);
+});

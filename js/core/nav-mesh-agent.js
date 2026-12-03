@@ -8,6 +8,8 @@ import {findEnginePath} from './native-3d.js';
 import {navBlockers,navLinks,routeThroughLinks} from './unity-misc-components.js';
 import {solidBody3d,activeBody3d} from './collision-3d.js';
 import {solidCollider2d,colliderRect2d} from './physics-2d.js';
+import {heightfieldAt3d,validTerrainHeightfield} from './gaia-terrain-physics.js';
+import {scatterInstances,scatterColliders} from './gaia-scatter.js';
 import {spritePivot2d} from './sprite-pivot-2d.js';
 
 const PX=64;
@@ -26,6 +28,26 @@ export function agentState(o){let s=states.get(o);if(!s){s={destination:null,pat
 export function agentPoint(o,mode){return mode==='3d'?{x:n(o.x)+n(o.w,32)/2,y:n(o.y)+n(o.depth3d,n(o.h,32))/2}:spritePivot2d(o)}
 /** @param {any} o @param {number} dx @param {number} dy */
 function moveAgent(o,dx,dy){o.x=n(o.x)+dx;o.y=n(o.y)+dy}
+/** @param {any[]} entities */
+function navTerrains(entities){return entities.filter(o=>activeBody3d(o)&&solidBody3d(o)&&validTerrainHeightfield(o.terrainHeightfield));}
+/** @param {any[]} terrains @param {{x:number,y:number}} p */
+export function navGroundHeight(terrains,p){
+ let top=null;
+ for(const o of terrains){const h=heightfieldAt3d(o.terrainHeightfield,p.x/PX,p.y/PX);if(h!==null){const y=h+n(o.elevation3d);top=top===null?y:Math.max(top,y)}}
+ return top;
+}
+/** @param {any[]} terrains @param {{x:number,y:number}} a @param {{x:number,y:number}} b @param {number} slope */
+export function navTerrainSegment(terrains,a,b,slope=45){
+ const start=navGroundHeight(terrains,a),end=navGroundHeight(terrains,b);
+ if(start===null&&end===null)return true;
+ if(start===null||end===null)return false;
+ const length=Math.hypot(b.x-a.x,b.y-a.y)/PX;if(!length)return true;
+ const count=Math.max(1,Math.ceil(length/.25));if(count>4096)return false;
+ let previous=start;const limit=Math.tan(clamp(slope,0,89)*Math.PI/180)*length/count+.0001;
+ for(let i=1;i<=count;i++){const t=i/count,h=navGroundHeight(terrains,{x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});if(h===null||Math.abs(h-previous)>limit)return false;previous=h}
+ return true;
+}
+
 /** What blocks the agents of this scene (rectangles on the ground plane, scene pixels). */
 /** @param {any[]} entities @param {any} agent @param {string} mode */
 export function navObstacles(entities,agent,mode){
@@ -40,6 +62,10 @@ export function navObstacles(entities,agent,mode){
    rects.push({id:o.id,x:n(o.x),y:n(o.y),w:n(o.w,32),h:n(o.depth3d,n(o.h,32))});
   }else{if(!solidCollider2d(o))continue;const r=colliderRect2d(o);rects.push({id:o.id,...r})}
  }
+ if(mode==='3d')for(const terrain of navTerrains(entities)){
+  if(!terrain.terrainScatter3d)continue;
+  for(const c of scatterColliders(scatterInstances(terrain,entities)).slice(0,8000))rects.push({id:terrain.id,x:(c.x-c.radius)*PX,y:(c.z-c.radius)*PX,w:c.radius*2*PX,h:c.radius*2*PX});
+ }
  return rects;
 }
 /**
@@ -50,7 +76,11 @@ export function navObstacles(entities,agent,mode){
 export function setAgentDestination(entities,o,target,mode){
  const s=agentState(o),c=o.navMeshAgent||defaultNavMeshAgent(),start=agentPoint(o,mode),radius=Math.max(0,n(c.radius,.5))*PX;
  const obstacles=navObstacles(entities,o,mode),options={cellSize:Math.max(16,Math.min(64,radius*2||32)),padding:radius*.8,maxNodes:4000};
- const find=(/** @type {{x:number,y:number}} */a,/** @type {{x:number,y:number}} */b)=>findEnginePath(a,b,obstacles,options);
+ const terrains=mode==='3d'?navTerrains(entities):[],slope=n(o.characterController?.slopeLimit,45);
+ const find=(/** @type {{x:number,y:number}} */a,/** @type {{x:number,y:number}} */b)=>{
+  const path=findEnginePath(a,b,obstacles,options);if(!terrains.length)return path;
+  let previous=a;for(const point of path){if(!navTerrainSegment(terrains,previous,point,slope))return [];previous=point}return path;
+ };
  let path=Math.hypot(target.x-start.x,target.y-start.y)<1?[]:find(start,target);
  if(!path?.length&&Math.hypot(target.x-start.x,target.y-start.y)>=1){const links=navLinks(entities);path=links.length?routeThroughLinks(start,target,links,find)||[]:[]}
  s.destination={x:target.x,y:target.y};s.path=path||[];s.failed=!s.path.length&&Math.hypot(target.x-start.x,target.y-start.y)>=1;
@@ -84,6 +114,12 @@ export function updateNavMeshAgents(entities,dt,mode){
   const ddx=tx-s.vx,ddy=ty-s.vy,dl=Math.hypot(ddx,ddy),maxStep=accel*frame;
   if(dl<=maxStep){s.vx=tx;s.vy=ty}else{s.vx+=ddx/dl*maxStep;s.vy+=ddy/dl*maxStep}
   if(Math.hypot(s.vx,s.vy)<.01){s.vx=0;s.vy=0;continue}
+  if(mode==='3d'){
+   const terrains=navTerrains(entities),next={x:p.x+s.vx*frame,y:p.y+s.vy*frame};
+   if(!navTerrainSegment(terrains,p,next,n(o.characterController?.slopeLimit,45))){s.path=[];s.vx=0;s.vy=0;s.failed=true;continue}
+   const height=navGroundHeight(terrains,next);
+   if(height!==null)o.elevation3d=height+n(c.baseOffset);
+  }
   moveAgent(o,s.vx*frame,s.vy*frame);
   if(c.updateRotation!==false&&mode==='3d'){
    // Turn towards the walking direction at Angular Speed (Unity: forward = +Z, yaw = eulerAngles.y).

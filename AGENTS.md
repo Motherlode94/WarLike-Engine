@@ -64,3 +64,34 @@ Les préférences d’interface sont distinctes : `warlike.workspace.layout.v1`,
 ### Lever le gel
 
 Le gel est levé lorsque chaque priorité structurelle est cochée dans `ARCHITECTURE.md` avec le lien des tests navigateur qui la valident. Une demande de nouveau genre pendant le gel est notée dans `docs/` comme idée, sans code.
+
+## Règle WL-ENGINE-001 : le moteur fournit des outils, pas du gameplay
+
+**Le code du moteur (`js/core/`, `js/runtime/`) et de l'éditeur (`js/ui/`, `js/editor.js`) ne contient aucune logique propre à un jeu.** Le gameplay — règles, unités, ordres, ennemis, armes, scores, objectifs, IA d'un jeu — s'écrit dans les scripts du projet (WarScript, Blueprint / WarNode), jamais dans le moteur.
+
+### Penser « genre », coder « outil »
+
+Quand une demande touche aux jeux, la question à se poser est : *qu'est-ce qui manque au moteur pour que ce genre soit simple à réaliser ?* La réponse est un outil générique, utilisable par plusieurs genres et par des jeux que l'on n'a pas imaginés.
+
+| Besoin d'un genre | Outil moteur / éditeur (oui) | Code de jeu (non) |
+|---|---|---|
+| Stratégie, city-builder | Caméra stratégie (déplacer, zoomer, tourner), requêtes de sélection par rectangle exposées aux scripts | Sélection d'unités, ordres, ressources, bâtiments d'un RTS |
+| RPG isométrique, tactique | Grille isométrique, chemins `IsoGrid.FindPath`, hauteurs et escaliers, masquage des murs | Combat au tour par tour, classes, inventaire d'un RPG |
+| Plateforme, action | Physique, collisions, Animator, Input Actions | Double saut, ennemis, power-ups d'un jeu |
+| Monde ouvert | Gaia (terrain, eau, végétation, ciel, météo), outil de placement | Quêtes, PNJ, économie |
+
+### Critères d'un outil acceptable
+
+1. **Générique** : nommé d'après ce qu'il fait (caméra, grille, chemin, requête), pas d'après un jeu ou un genre.
+2. **Piloté par des données** : réglages dans l'Inspector ou dans un composant, aucune valeur de jeu codée en dur.
+3. **Accessible aux scripts** : API WarScript et, quand c'est utile, nœuds Blueprint / WarNode, pour que le gameplay se construise par-dessus.
+4. **Neutre par défaut** : sans réglage, l'outil ne change pas le comportement des projets existants (WL-COMPAT-001).
+5. **Testé** : tests unitaires et test en navigateur réel, Play et export Web.
+
+### Interdit
+
+- Ajouter dans le moteur ou l'éditeur des composants, systèmes ou panneaux qui implémentent les règles d'un jeu (unités, ordres, armes, ennemis, quêtes, scores…).
+- Créer des jeux, démos ou modèles de jeu préfabriqués depuis le moteur.
+- Contourner cette règle en nommant « générique » un code qui ne sert qu'un seul jeu.
+
+Cette règle complète WL-SCOPE-001 : le gel interdit les nouveaux genres ; WL-ENGINE-001 précise que, même hors gel, le moteur sert les genres par des outils et ne code jamais leur gameplay.

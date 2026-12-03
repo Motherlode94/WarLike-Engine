@@ -1,3 +1,6 @@
+import {look2d,drawNatureCells2d,drawVegetation2d,drawCaveBackdrop2d,isIsometric2d,cellCenter2d,cellAtPoint2d,drawIsoCells2d,drawIsoGrid2d,mapBounds2d} from './gaia-2d-look.js';
+export {isIsometric2d,cellCenter2d,cellAtPoint2d,mapBounds2d};
+import {scatterInstances2d} from './gaia-2d.js';
 // Serializable Tilemap2D shared by Editor, Canvas2D Play and Web export.
 // Tile indices are stored in sparse cells: { "column,row": "grass" | "wall" | "water" }.
 export const TILE_TYPES=Object.freeze({
@@ -5,8 +8,17 @@ export const TILE_TYPES=Object.freeze({
  earth:{label:'Terre',color:'#ac8051',solid:false},
  wall:{label:'Mur',color:'#657187',solid:true},
  stone:{label:'Pierre',color:'#8494a5',solid:true},
- water:{label:'Eau',color:'#3877a5',solid:false}
+ water:{label:'Eau',color:'#3877a5',solid:false},
+ // Gaia 2D (added after the five historical tiles; older maps never contain them).
+ deepWater:{label:'Eau profonde',color:'#24558c',solid:false},
+ sand:{label:'Sable',color:'#ddc68c',solid:false},
+ snow:{label:'Neige',color:'#eef4fa',solid:false},
+ ice:{label:'Glace',color:'#b2daf0',solid:false},
+ rock:{label:'Roche (falaise)',color:'#736b63',solid:true}
 });
+// A tilemap can list the tile kinds that collide (`solidKinds`, written by the side-view world
+// generator: its grass and earth are ground). Without it, each tile's own `solid` decides, as before.
+export const tileSolid2d=(map,kind)=>Array.isArray(map?.solidKinds)?map.solidKinds.includes(kind)||!!tileAtlasDefinition2d(map,kind)?.solid:!!TILE_TYPES[kind]?.solid||!!tileAtlasDefinition2d(map,kind)?.solid;
 const atlasCache=new Map();
 export function tileAtlasDefinition2d(map,kind){
  const atlas=map?.atlas,m=/^atlas:(\d+)$/.exec(kind);
@@ -26,8 +38,8 @@ export const MAX_TILEMAP_CELLS_2D=1048576;
 export const defaultTilemap2d=()=>({tileSize:32,columns:20,rows:12,cells:{},visible:true});
 export function tileAt(entity,x,y){
  const map=entity?.tilemap2d;if(!map)return null;
- const size=tileSizeFor(map);
- const col=Math.floor((x-(Number(entity.x)||0))/size),row=Math.floor((y-(Number(entity.y)||0))/size);
+ // Rectangle or isometric grid (Unity Grid Cell Layout).
+ const {col,row}=cellAtPoint2d(map,Number(entity.x)||0,Number(entity.y)||0,x,y);
  if(col<0||row<0||col>=map.columns||row>=map.rows)return null;
  return {col,row,key:col+','+row};
 }
@@ -47,6 +59,7 @@ export function paintTile2d(entity,x,y,kind='grass'){
  // Painting a terrain over a cell that already belongs to it changes nothing: its variant is chosen by its neighbours.
  if(next&&previous){const terrain=terrainOf2d(entity.tilemap2d,next);if(terrain>=0&&terrain===terrainOf2d(entity.tilemap2d,previous))return false;}
  if(next)cells[tile.key]=next;else delete cells[tile.key];
+ entity.tilemap2d.revision=(Number(entity.tilemap2d.revision)||0)+1;
  return true;
 }
 /** Rectangles of the solid tiles of one tilemap (world px), whatever collides with them. */
@@ -54,10 +67,12 @@ export function tilemapCellRects2d(entity){
  const map=entity?.tilemap2d;if(!map)return [];
  const size=tileSizeFor(map),rects=[];
  for(const layer of tilemapLayers2d(map)){if(layer.collision===false)continue;for(const [key,tile] of Object.entries(layer.cells)){
-  if(!TILE_TYPES[tile]?.solid&&!tileAtlasDefinition2d(map,tile)?.solid)continue;
+  if(!tileSolid2d(map,tile))continue;
   const match=/^(\d+),(\d+)$/.exec(key);if(!match)continue;
   const col=Number(match[1]),row=Number(match[2]);
   if(col>=map.columns||row>=map.rows)continue;
+  // Isometric: the box inside the diamond (half its width and height), centred on the cell.
+  if(isIsometric2d(map)){const p=cellCenter2d(map,Number(entity.x)||0,Number(entity.y)||0,col,row);rects.push({x:p.x-size/2,y:p.y-size/4,w:size,h:size/2});continue}
   rects.push({x:(Number(entity.x)||0)+col*size,y:(Number(entity.y)||0)+row*size,w:size,h:size});
  }}
  return rects;
@@ -77,9 +92,38 @@ export function tilemapColliders2d(entities){
  }
  return colliders;
 }
-export function renderTilemap2d(ctx,entity,{editor=false,showGrid=true}={}){
+// Draws an atlas tile into a box (isometric: the diamond's bounding box, bottom-aligned). False when not an atlas tile.
+function atlasDrawer(map,ctx){
+ return (kind,bx,by,bw,bh)=>{const tile=tileAtlasDefinition2d(map,kind);if(!tile)return false;const image=atlasImage(map.atlas);
+  if(image?.complete&&image.naturalWidth){const fw=image.naturalWidth/map.atlas.columns,fh=image.naturalHeight/map.atlas.rows,h=bw*fh/fw;ctx.drawImage(image,tile.index%map.atlas.columns*fw,Math.floor(tile.index/map.atlas.columns)*fh,fw,fh,bx,by+bh-h,bw,h)}return true};
+}
+export function renderTilemap2d(ctx,entity,{editor=false,showGrid=true,view=null,time=0}={}){
  const map=entity?.tilemap2d;if(!map||map.visible===false)return;
- const size=tileSizeFor(map),x=Number(entity.x)||0,y=Number(entity.y)||0;
+ const size=tileSizeFor(map),x=Number(entity.x)||0,y=Number(entity.y)||0,look=look2d(map.look2d);
+ // Gaia 2D look: painted tiles, edges, animated water and vegetation (only maps that ask for it).
+ if(look){
+  const bounds=mapBounds2d(map),area=view||{left:x,top:y,right:x+bounds.w,bottom:y+bounds.h},solid=kind=>tileSolid2d(map,kind);
+  if(isIsometric2d(map)){
+   for(const layer of tilemapLayers2d(map))if(layer.visible!==false)drawIsoCells2d(ctx,{cells:layer.cells,map,x,y,size,look,view:area,time,atlas:atlasDrawer(map,ctx)});
+   drawVegetation2d(ctx,scatterInstances2d(entity),{size,look:{...look,view:'side'},time,view:area});
+   return;
+  }
+  if(look.view==='side')drawCaveBackdrop2d(ctx,{map,cells:map.cells||{},x,y,size,view:area,solid});
+  for(const layer of tilemapLayers2d(map)){if(layer.visible===false)continue;
+   const atlasCells={},nature={};
+   for(const [key,kind] of Object.entries(layer.cells))(tileAtlasDefinition2d(map,kind)?atlasCells:nature)[key]=kind;
+   drawNatureCells2d(ctx,{cells:nature,x,y,size,columns:map.columns,rows:map.rows,look,view:area,time,solid});
+   if(Object.keys(atlasCells).length)renderTilemap2d(ctx,{...entity,tilemap2d:{...map,look2d:null,cells:atlasCells,layers:[]}},{editor:false});
+  }
+  drawVegetation2d(ctx,scatterInstances2d(entity),{size,look,time,view:area});
+  return;
+ }
+ if(isIsometric2d(map)){
+  const bounds=mapBounds2d(map),area=view||{left:x,top:y,right:x+bounds.w,bottom:y+bounds.h};
+  for(const layer of tilemapLayers2d(map))if(layer.visible!==false)drawIsoCells2d(ctx,{cells:layer.cells,map,x,y,size,flat:kind=>TILE_TYPES[kind]?.color||null,view:area,time,atlas:atlasDrawer(map,ctx)});
+  if(editor&&showGrid)drawIsoGrid2d(ctx,{map,x,y,size});
+  return;
+ }
  for(const layer of tilemapLayers2d(map)){if(layer.visible===false)continue;for(const [key,kind] of Object.entries(layer.cells)){
   const atlasTile=tileAtlasDefinition2d(map,kind),type=TILE_TYPES[kind],m=/^(\d+),(\d+)$/.exec(key);
   if((!type&&!atlasTile)||!m)continue;const col=Number(m[1]),row=Number(m[2]);
@@ -107,7 +151,7 @@ export function paintTileArea2d(entity,from,to,kind,tool='rectangle'){
  if(!inside(from.col,from.row)||!inside(to.col,to.row))return 0;
  const size=tileSizeFor(map),ox=Number(entity.x)||0,oy=Number(entity.y)||0;
  let changed=0;
- const paint=(x,y)=>{if(paintTile2d(entity,ox+(x+.5)*size,oy+(y+.5)*size,kind))changed++;};
+ const paint=(x,y)=>{const p=cellCenter2d(map,ox,oy,x,y);if(paintTile2d(entity,p.x,p.y,kind))changed++;};
  if(tool==='rectangle'){
   for(let y=Math.min(from.row,to.row);y<=Math.max(from.row,to.row);y++)for(let x=Math.min(from.col,to.col);x<=Math.max(from.col,to.col);x++)paint(x,y);
  }else if(tool==='line'){
@@ -137,7 +181,7 @@ export function connectTerrain2d(map,variants){
  if(!map||!Array.isArray(variants)||variants.length!==16||variants.some(v=>typeof v!=='string'||!tileAtlasDefinition2d(map,v)))return 0;
  const cells=activeTileCells2d(map),kinds=new Set(variants),updates=[];
  for(const [key,kind] of Object.entries(cells)){if(!kinds.has(kind)||!/^\d+,\d+$/.test(key))continue;const [x,y]=key.split(',').map(Number);if(x>=map.columns||y>=map.rows)continue;const next=variants[terrainMask2d(map,x,y,variants)];if(next!==kind)updates.push([key,next]);}
- for(const [key,kind] of updates)cells[key]=kind;return updates.length;
+ for(const [key,kind] of updates)cells[key]=kind;if(updates.length)map.revision=(Number(map.revision)||0)+1;return updates.length;
 }
 
 /**
@@ -219,7 +263,7 @@ export function stampTilePattern2d(map,origin,pattern){
  if(!map||!origin||!pattern||![origin.col,origin.row,pattern.width,pattern.height].every(Number.isInteger)||pattern.width<1||pattern.height<1||pattern.width*pattern.height>4096||origin.col<0||origin.row<0||origin.col+pattern.width>map.columns||origin.row+pattern.height>map.rows||!pattern.tiles||typeof pattern.tiles!=='object')return 0;
  const updates=[];
  for(const [key,kind] of Object.entries(pattern.tiles)){if(!/^\d+,\d+$/.test(key)||!Object.hasOwn(TILE_TYPES,kind)&&!tileAtlasDefinition2d(map,kind))return 0;const [x,y]=key.split(',').map(Number);if(x>=pattern.width||y>=pattern.height)return 0;updates.push([(origin.col+x)+','+(origin.row+y),kind]);}
- const cells=activeTileCells2d(map);let changed=0;for(const [key,kind] of updates)if(cells[key]!==kind){cells[key]=kind;changed++;}return changed;
+ const cells=activeTileCells2d(map);let changed=0;for(const [key,kind] of updates)if(cells[key]!==kind){cells[key]=kind;changed++;}if(changed)map.revision=(Number(map.revision)||0)+1;return changed;
 }
 
 /** Paint a bounded road corridor using an existing tile kind, with clipped edges. */
@@ -230,7 +274,7 @@ export function paintRoad2d(entity,from,to,kind,width=1){
  if(!inside(from.col,from.row)||!inside(to.col,to.row))return 0;
  let x=from.col,y=from.row,changed=0;const dx=Math.abs(to.col-x),dy=-Math.abs(to.row-y),sx=x<to.col?1:-1,sy=y<to.row?1:-1;let err=dx+dy;
  const size=tileSizeFor(map),ox=Number(entity.x)||0,oy=Number(entity.y)||0,lo=-Math.floor((width-1)/2),hi=lo+width;
- for(;;){for(let a=lo;a<hi;a++)for(let b=lo;b<hi;b++)if(inside(x+a,y+b)&&paintTile2d(entity,ox+(x+a+.5)*size,oy+(y+b+.5)*size,kind))changed++;if(x===to.col&&y===to.row)break;const e=2*err;if(e>=dy){err+=dy;x+=sx;}if(e<=dx){err+=dx;y+=sy;}}
+ for(;;){for(let a=lo;a<hi;a++)for(let b=lo;b<hi;b++)if(inside(x+a,y+b)){const p=cellCenter2d(map,ox,oy,x+a,y+b);if(paintTile2d(entity,p.x,p.y,kind))changed++;}if(x===to.col&&y===to.row)break;const e=2*err;if(e>=dy){err+=dy;x+=sx;}if(e<=dx){err+=dx;y+=sy;}}
  return changed;
 }
 /** Repeat an authored pattern on a district grid without overwriting empty pattern cells. */

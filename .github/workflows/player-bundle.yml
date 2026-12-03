@@ -4,7 +4,7 @@ name: Player bundle (exported games)
 on:
   pull_request:
   push:
-    branches: [main, feat/ws-phy01-rigidbody, feat/edit-collider-2d, feat/camera-background-2d, feat/bg02-image, feat/bg03-fit, feat/bg04-parallax, feat/bg05-repeat, feat/bg06-certification, fix/local-transform-hierarchy, fix/hierarchy-runtime-inheritance, feat/sprite-pivot-2d, feat/bg07-main-integration, fix/hub-grid-header, feat/tr04-hierarchy-certification, fix/tr06-custom-pivot-reset, feat/tr05-affine-scale-3d, fix/rt01-affine-roundtrip, fix/ws30-transform-scale, fix/game01-game02-terrain-character, feat/nav02-gaia-ground, feat/nav04-terrain-aware-path, feat/gaia-water, feat/nav05-gaia-water-avoidance]
+    branches: [main, feat/ws-phy01-rigidbody, feat/edit-collider-2d, feat/camera-background-2d, feat/bg02-image, feat/bg03-fit, feat/bg04-parallax, feat/bg05-repeat, feat/bg06-certification, fix/local-transform-hierarchy, fix/hierarchy-runtime-inheritance, feat/sprite-pivot-2d, feat/bg07-main-integration, fix/hub-grid-header, feat/tr04-hierarchy-certification, fix/tr06-custom-pivot-reset, feat/tr05-affine-scale-3d, fix/rt01-affine-roundtrip, fix/ws30-transform-scale, fix/game01-game02-terrain-character, feat/nav02-gaia-ground, feat/nav04-terrain-aware-path, feat/gaia-water, feat/nav05-gaia-water-avoidance, feat/gaia-2d]
     paths-ignore:
       - js/runtime/player.bundle.js
       - runtime-files.json
@@ -93,7 +93,7 @@ jobs:
             git push origin HEAD:fix/tr06-custom-pivot-reset
           fi
       - name: Rebuild TR.05, RT.01 and WS.30 runtime
-        if: github.event_name == 'push' && (github.ref == 'refs/heads/feat/tr05-affine-scale-3d' || github.ref == 'refs/heads/fix/rt01-affine-roundtrip' || github.ref == 'refs/heads/fix/ws30-transform-scale' || github.ref == 'refs/heads/fix/game01-game02-terrain-character' || github.ref == 'refs/heads/feat/nav02-gaia-ground' || github.ref == 'refs/heads/feat/nav04-terrain-aware-path' || github.ref == 'refs/heads/feat/gaia-water' || github.ref == 'refs/heads/feat/nav05-gaia-water-avoidance') && github.repository == 'Motherlode94/WarLike-Engine'
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/feat/tr05-affine-scale-3d' || github.ref == 'refs/heads/fix/rt01-affine-roundtrip' || github.ref == 'refs/heads/fix/ws30-transform-scale' || github.ref == 'refs/heads/fix/game01-game02-terrain-character' || github.ref == 'refs/heads/feat/nav02-gaia-ground' || github.ref == 'refs/heads/feat/nav04-terrain-aware-path' || github.ref == 'refs/heads/feat/gaia-water' || github.ref == 'refs/heads/feat/nav05-gaia-water-avoidance' || github.ref == 'refs/heads/feat/gaia-2d') && github.repository == 'Motherlode94/WarLike-Engine'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

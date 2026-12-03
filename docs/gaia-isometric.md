@@ -89,8 +89,8 @@ les réglages ou le Transform changent, donc Stop rend exactement la caméra d�
 (fixed, follow, thirdPerson, firstPerson) ne changent pas. WarScript accepte `camera.mode = "isometric"`,
 `"strategy"` (3D) et `"strategy"` (Camera 2D).
 
-Note : la sélection d’unités et les ordres de type RTS ne font pas partie de ce lot ; ils seraient à faire
-en composants génériques (règle WL-SCOPE-001), pas en genre.
+Ces caméras sont des outils du moteur, sans logique de jeu : la sélection d’unités, les ordres ou tout
+autre comportement propre à un jeu restent dans les scripts du projet (WarScript, Blueprint).
 
 ## Limites
 

@@ -1,3 +1,4 @@
+import {setHierarchySize3d} from './local-transform-editor.js';
 import {timelinePreview} from './timeline-preview.js';
 import {toolsState,onToolHandlePosition} from './view-options.js';
 import {lightGizmoSegments3d} from './lighting.js';
@@ -501,7 +502,8 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
     return ray?axisRayParameter(ray.origin,ray.direction,pivot,direction):null;
    })(),
    rustPivot:pivot,rustAxis:direction,handlePosition:toolsState.handlePosition,
-   objects:selected.map(o=>({original:Object.fromEntries(['x','y','elevation3d','w','h','depth3d','rotation','rotationX3d','rotationZ3d','worldMatrix3d','matrixReference3d'].filter(k=>Object.hasOwn(o,k)).map(k=>[k,structuredClone(o[k])])),id:o.id,centre:(b=>b&&[b.x,b.y,b.z])(objectBounds3d(o)),x:o.x,y:o.y,elevation3d:o.elevation3d||0,w:o.w,h:o.h,depth3d:o.depth3d??o.h,rotation:o.rotation||0,rotationX3d:o.rotationX3d||0,rotationZ3d:o.rotationZ3d||0,worldMatrix3d:Array.isArray(o.worldMatrix3d)?[...o.worldMatrix3d]:null,matrixReference3d:Array.isArray(o.matrixReference3d)?[...o.matrixReference3d]:null}))};
+   scaleSnapshot:dragMode==='scale'||dragMode==='rect'?state.entities.map(o=>({id:o.id,original:Object.fromEntries(['x','y','elevation3d','w','h','depth3d','rotation','rotationX3d','rotationZ3d','localMatrix3d','worldMatrix3d','matrixReference3d'].filter(k=>Object.hasOwn(o,k)).map(k=>[k,structuredClone(o[k])]))})):null,
+   objects:selected.map(o=>({original:Object.fromEntries(['x','y','elevation3d','w','h','depth3d','rotation','rotationX3d','rotationZ3d','localMatrix3d','worldMatrix3d','matrixReference3d'].filter(k=>Object.hasOwn(o,k)).map(k=>[k,structuredClone(o[k])])),id:o.id,centre:(b=>b&&[b.x,b.y,b.z])(objectBounds3d(o)),x:o.x,y:o.y,elevation3d:o.elevation3d||0,w:o.w,h:o.h,depth3d:o.depth3d??o.h,rotation:o.rotation||0,rotationX3d:o.rotationX3d||0,rotationZ3d:o.rotationZ3d||0,worldMatrix3d:Array.isArray(o.worldMatrix3d)?[...o.worldMatrix3d]:null,matrixReference3d:Array.isArray(o.matrixReference3d)?[...o.matrixReference3d]:null}))};
   event.target.setPointerCapture(event.pointerId);
  });
  layer.addEventListener('pointermove',event=>{
@@ -514,6 +516,7 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
   const surfaceHit=snap.checked&&drag.mode==='move'&&snapMode.value!=='grid'?
    view3d.surfaceAt?.(event.clientX,event.clientY,{excludeIds:drag.objects.map(o=>o.id),groundFallback:snapMode.value==='surface'}):null;
   const quant=(value,increment)=>snapStep?snap3d(value,increment??snapStep):value;
+  if(drag.scaleSnapshot){for(const start of drag.scaleSnapshot){const o=state.entities.find(e=>e.id===start.id);if(!o)continue;for(const key of ['x','y','elevation3d','w','h','depth3d','rotation','rotationX3d','rotationZ3d','localMatrix3d','worldMatrix3d','matrixReference3d']){if(Object.hasOwn(start.original,key))o[key]=structuredClone(start.original[key]);else delete o[key]}}}
   for(const start of drag.objects){
    const o=state.entities.find(o=>o.id===start.id);if(!o)continue;
    if(drag.mode==='rotate'){
@@ -535,9 +538,9 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
     const scaled=value=>gizmoScaledDimension3d(value,factor,snapStep);
     // Horizontal dimensions are stored from a corner; keep the visual centre fixed.
     // Vertical scaling preserves the base (ground contact) rather than sinking it.
-    if(drag.axis==='x'){o.w=scaled(start.w);o.x=start.x+(start.w-o.w)/2}
-    else if(drag.axis==='y'){o.h=scaled(start.h);o.elevation3d=start.elevation3d}
-    else{o.depth3d=scaled(start.depth3d);o.y=start.y+(start.depth3d-o.depth3d)/2}
+    if(drag.axis==='x'){setHierarchySize3d(state.entities,o,{w:scaled(start.w)});o.x=start.x+(start.w-o.w)/2}
+    else if(drag.axis==='y'){setHierarchySize3d(state.entities,o,{h:scaled(start.h)});o.elevation3d=start.elevation3d}
+    else{setHierarchySize3d(state.entities,o,{depth3d:scaled(start.depth3d)});o.y=start.y+(start.depth3d-o.depth3d)/2}
    }else{
     const direction=drag.rustAxis;
     if(surfaceHit){
@@ -571,9 +574,9 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
  const cancel=event=>{
   if(!drag||event.pointerId!==drag.pointer)return;
   const transaction=drag;drag=null;
-  for(const start of transaction.objects){
+  for(const start of transaction.scaleSnapshot||transaction.objects){
    const o=state.entities.find(o=>o.id===start.id);if(!o)continue;
-   for(const key of ['x','y','elevation3d','w','h','depth3d','rotation','rotationX3d','rotationZ3d','worldMatrix3d','matrixReference3d']){
+   for(const key of ['x','y','elevation3d','w','h','depth3d','rotation','rotationX3d','rotationZ3d','localMatrix3d','worldMatrix3d','matrixReference3d']){
     if(Object.hasOwn(start.original,key))o[key]=structuredClone(start.original[key]);else delete o[key];
    }
   }

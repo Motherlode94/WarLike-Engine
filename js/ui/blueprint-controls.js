@@ -1,4 +1,5 @@
 import {variableTypes,coerceVariable} from '../core/blueprint-graph.js';
+import {parseArrayText} from '../core/blueprint-types.js';
 import {sceneTags,countTag} from '../core/object-tags.js';
 import {valueType} from '../core/blueprint-data.js';
 import {gameProject} from '../core/game-project.js';
@@ -51,6 +52,10 @@ export function editTypedValue(parent,label,data,key,type,onChange,{parameters=[
  }else if(type==='boolean')field(parent,{key,label,type:'boolean',default:false},data,onChange);
  else if(type.startsWith('vector')){
   const row={text:Array.isArray(current)?current.join(', '):''};field(parent,{key:'text',label:label+' · '+(type==='vector2'?'X, Y':'X, Y, Z'),type:'text'},row,()=>{const values=row.text.split(',').map(Number);if(values.length!==Number(type.slice(-1))||!values.every(Number.isFinite))return;data[key]=values;onChange()});
+ }else if(type==='array'){
+  const row={text:Array.isArray(current)?current.map(v=>v&&typeof v==='object'?'#'+v.entityId:String(v)).join(', '):''};field(parent,{key:'text',label:label+' · valeurs séparées par des virgules',type:'text'},row,()=>{data[key]=parseArrayText(row.text);onChange()});
+ }else if(type==='any'){
+  const row={text:current===undefined||current===null?'':String(current)};field(parent,{key:'text',label:label+' · nombre, true / false ou texte',type:'text'},row,()=>{const t=row.text.trim();data[key]=t==='true'?true:t==='false'?false:t!==''&&Number.isFinite(Number(t))?Number(t):row.text;onChange()});
  }else if(type==='object'||type==='component'){
   select(parent,label+' · objet',String(current?.entityId||0),[{value:'0',label:'Choisir un objet'},...state.entities.map(o=>({value:String(o.id),label:o.name}))],v=>{data[key]={entityId:Number(v),...(type==='component'?{kind:current?.kind||'stats'}:{})};onChange()});
   if(type==='component'&&current&&typeof current==='object')field(parent,{key:'kind',label:label+' · composant',type:'text'},current,onChange);

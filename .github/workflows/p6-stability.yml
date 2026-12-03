@@ -13,14 +13,14 @@ permissions:
 jobs:
   p6-repeated:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: npm install --no-package-lock
-      - run: npx playwright install --with-deps chromium
+      - run: bash .github/scripts/install-chromium.sh
       - name: Repeat real FPS/TPS standalone browser certification
         env:
           WARLIKE_P6_REPEAT_COUNT: ${{ inputs.iterations }}

@@ -146,9 +146,10 @@ try{
   for(const row of rows){if(!row.created||row.dotnet)continue;const id=10+rows.indexOf(row),a=reopened.find(e=>e.id===id),b=stopped.find(e=>e.id===id);row.playStop=!!b&&JSON.stringify(a)===JSON.stringify(b);if(!row.playStop)row.notes.push('Stop ne restaure pas l’objet à l’identique')}
   // Web export: the game definition carries the data.
   const exported=await run(page,`const [{state},{gameProject},{prepareGameDefinition}]=await Promise.all([L('core/state.js'),L('core/game-project.js'),L('core/game-build.js')]);const d=await prepareGameDefinition({entities:state.entities,camera:state.camera,mode:arg,project:gameProject});const s=d.project.scenes.find(x=>x.id===d.project.activeSceneId)||d.project.scenes[0];return JSON.parse(JSON.stringify(s.entities))`,mode).catch(e=>({error:String(e.message||e)}));
-  for(const row of rows){if(!row.created||row.dotnet)continue;const id=10+rows.indexOf(row);if(exported.error){row.exported=null;continue}const o=exported.find(e=>e.id===id);row.exported=!!o&&row.keys.every(k=>o[k]!==undefined);if(!row.exported)row.notes.push('absent de la définition exportée')}
+  for(const row of rows){if(!row.created||row.dotnet)continue;const id=10+rows.indexOf(row);if(exported.error){row.exported=false;row.notes.push('export Web impossible : '+exported.error);continue}const o=exported.find(e=>e.id===id);row.exported=!!o&&row.keys.every(k=>o[k]!==undefined);if(!row.exported)row.notes.push('absent de la définition exportée')}
   report.modes[mode]={options:options.length,playErrors,exportError:exported.error||null,rows};
-  const ok=r=>r.created&&r.card&&r.controls>0&&r.edited!==false&&r.saved&&!!r.playStop&&r.exported!==false;
+  // Web export must succeed for every Web component; only the « .NET local » ones are exempt ('n/a').
+  const ok=r=>r.created&&r.card&&r.controls>0&&r.edited!==false&&r.saved&&!!r.playStop&&(r.exported===true||r.exported==='n/a');
   report.summary[mode]={components:rows.length,complete:rows.filter(ok).length,gaps:rows.filter(r=>!ok(r)).map(r=>r.name+' ['+r.id+'] : '+r.notes.join(' ; '))};
  }
 }catch(error){report.errors.push(String(error?.stack||error));await globalThis.__auditPage?.screenshot({path:path.join(output,'failure.png')}).catch(()=>{})}

@@ -107,6 +107,21 @@ try{
  list=await entities(page);placed=placedOf(list,groupOf(list));
  assert.equal(placed.length,afterStroke-1,'Shift + click erased the copy under the cursor');
  assert.ok(list.some(o=>o.name==='Main Camera'||o.sceneCamera3d),'the eraser leaves other objects alone');
+ // A prefab whose root is an invisible container: painted, then erased through its visible child.
+ const prefabId=await run(page,`const [{state},{savePrefabHierarchy},{prefab3d}]=await Promise.all([L('core/state.js'),L('core/prefab-library.js'),L('assets/catalog-3d.js')]);
+  const root={id:9001,name:'Lot de caisses',type:'object',x:0,y:0,w:64,h:64,depth3d:64,elevation3d:0,visible:false,collision3d:false};
+  const child={...prefab3d('primitive-cube',9002,0,0),name:'Caisse du lot',parentId:9001,w:64,h:64,depth3d:64};
+  return savePrefabHierarchy(root,[root,child],undefined,{mode:'3d'}).id`);
+ await page.locator('#placementPanel select[aria-label="Prefab à placer"]').selectOption(prefabId);
+ await set('spacing',0);
+ const spot={x:cx+200,y:cy-40};
+ await page.mouse.move(spot.x,spot.y);await page.mouse.click(spot.x,spot.y);
+ const lot=await until(page,`const {state}=await L('core/state.js');const r=state.entities.find(o=>o.prefabSourceId===arg&&o.prefabInstanceRootId===o.id);return r?{root:r.id,members:state.entities.filter(o=>o.prefabInstanceRootId===r.id).length}:null`,prefabId);
+ assert.equal(lot.members,2,'root and child placed');
+ await set('eraseRadius',1.2);
+ await page.keyboard.down('Shift');await page.mouse.click(spot.x,spot.y);await page.keyboard.up('Shift');
+ await until(page,`const {state}=await L('core/state.js');return !state.entities.some(o=>o.prefabInstanceRootId===arg)`,lot.root,10000);
+ checks.push('Prefab with an invisible root: painted, then Shift + click erased the whole instance through its visible child');
  // Inspector: a placed object is an ordinary GameObject with an editable Transform.
  await page.locator('#sceneObjectBrushToggle').click();
  await run(page,`const {state,notify}=await L('core/state.js');state.selected=[arg];notify()`,placed[0].id);

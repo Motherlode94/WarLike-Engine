@@ -102,9 +102,13 @@ function eraseAt(event){
  const at=pointerTarget(event);if(!at)return;
  const radius=workspace.mode==='3d'?placementTool.eraseRadius:placementTool.eraseRadius*32;
  const point=workspace.mode==='3d'?{x:at.key.x,y:at.key.y,z:at.key.z}:at.key;
- const hits=objectsInRadius(state.entities,point,radius,workspace.mode,o=>sameSource(o,placementTool.source));
+ // A prefab instance is hit through its visible members (its root may be an invisible container) and is
+ // erased whole, from its root.
+ const source=placementTool.source,member=o=>source?.kind==='prefab'?o.prefabSourceId===source.id&&o.prefabInstanceRootId!=null:sameSource(o,source);
+ const hits=objectsInRadius(state.entities,point,radius,workspace.mode,member);
  if(!hits.length)return;
- const result=deleteEntitySubtrees(state.entities,hits.map(o=>o.id));replaceEntities(result.entities,'placement-tool');
+ const roots=[...new Set(hits.map(o=>source?.kind==='prefab'?o.prefabInstanceRootId:o.id))].filter(id=>state.entities.some(o=>o.id===id));
+ const result=deleteEntitySubtrees(state.entities,roots);replaceEntities(result.entities,'placement-tool');
  state.selected=state.selected.filter(id=>!result.removed.has(id));stroke.erased+=result.removed.size;status(stroke.erased+' effacé(s)');notify();
 }
 function finishStroke(){
@@ -245,6 +249,8 @@ export function initPlacementTool(){
   if(event.key==='Escape'){setPlacementActive(false);return}
   if(event.key==='['||event.key===']'){event.preventDefault();placementTool.yaw=(placementTool.yaw+(event.key===']'?1:-1)*placementTool.brush.rotationStep+360)%360;status('Rotation '+placementTool.yaw+'°');if(hover)preview(hover)}
  });
+ // A prefab saved or deleted in the project appears in (or leaves) the list at once.
+ document.addEventListener('warlike:prefabs',()=>refreshPanel());
  document.addEventListener('warlike:workspace',()=>{placementTool.source=null;placementTool.brush=readBrush();setPlacementActive(false)});
  document.addEventListener('warlike:change',()=>{if(state.playing&&placementTool.active)setPlacementActive(false);else if(placementTool.active){refreshPanel();if(workspace.mode==='2d')drawOverlay2d()}});
 }

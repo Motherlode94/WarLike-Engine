@@ -30,14 +30,20 @@ export function strategySettings3d(raw={},mode='isometric'){
 }
 
 // ---- Input (wheel, pointer inside the canvas), shared by 2D and 3D ------------------------------------------
-export const strategyInput={x:0,y:0,w:1,h:1,inside:false,wheel:0};
+export const strategyInput={x:0,y:0,w:1,h:1,inside:false,wheel:0,lastUpdate:-Infinity};
+const now=()=>globalThis.performance?.now?.()??Date.now();
+// The wheel only counts while a strategy camera is being driven (updated in the last half second):
+// scrolling in Edit mode, while paused or with another camera never zooms the next Play view.
+const driving=()=>now()-strategyInput.lastUpdate<500;
+// Called at the start of each update: a pause (new Play, camera switch) discards pending input.
+function takeInput(pointer){if(pointer===strategyInput){if(!driving())pointer.wheel=0;pointer.lastUpdate=now()}}
 const bound=new WeakSet();
 export function bindStrategyInput(canvas){
  if(!canvas||bound.has(canvas))return;bound.add(canvas);
  const place=e=>{const r=canvas.getBoundingClientRect();strategyInput.w=r.width||1;strategyInput.h=r.height||1;strategyInput.x=e.clientX-r.left;strategyInput.y=e.clientY-r.top;strategyInput.inside=true};
  canvas.addEventListener('pointermove',place);canvas.addEventListener('pointerenter',place);
  canvas.addEventListener('pointerleave',()=>{strategyInput.inside=false});
- canvas.addEventListener('wheel',e=>{strategyInput.wheel+=Number(e.deltaY)||0},{passive:true});
+ canvas.addEventListener('wheel',e=>{if(driving())strategyInput.wheel+=Number(e.deltaY)||0},{passive:true});
 }
 const has=(keys,...names)=>names.some(k=>keys?.has?.(k));
 // Pan direction from the keys and the screen edges: x right, y up the screen.
@@ -60,6 +66,7 @@ export function strategyState3d(camera){
 export function updateStrategyCamera3d(camera,{keys,dt,pointer=strategyInput,bounds=null,rotate=null}={}){
  const mode=camera?.sceneCamera3d?.mode;if(!STRATEGY_MODES_3D.includes(mode))return false;
  const s=strategySettings3d(camera.sceneCamera3d.strategy,mode),st=strategyState3d(camera),t=clamp(n(dt),0,.1);
+ takeInput(pointer);
  const before=JSON.stringify(st);
  if(s.controls){
   const p=panInput(keys,s,pointer);
@@ -100,6 +107,7 @@ export function strategyState2d(camera){
 // bounds: {minX,maxX,minY,maxY} in scene units or null; zoom: the camera's own zoom (px per unit).
 export function updateStrategyCamera2d(camera,{keys,dt,pointer=strategyInput,bounds=null,zoom=1}={}){
  if(camera?.camera2d?.mode!=='strategy')return false;
+ takeInput(pointer);
  const s=strategySettings2d(camera.camera2d),st=strategyState2d(camera),t=clamp(n(dt),0,.1),before=st.x+','+st.y+','+st.zoom;
  if(s.controls){
   const p=panInput(keys,s,pointer),speed=s.panSpeed*500*t/Math.max(.05,zoom*st.zoom);

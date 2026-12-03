@@ -82,13 +82,18 @@ try{
  const before3d=await page.evaluate(new Function(`return (async()=>{const {state}=await ${load('core/state.js')};const c=state.entities.find(o=>o.name.startsWith('Strategy Camera'));return {strategy:c.sceneCamera3d.strategy,json:JSON.stringify(c)}})()`));
  assert.equal(before3d.strategy.zoom,20,'Inspector edit stored');
  await page.evaluate(()=>document.activeElement?.blur());
+ // Scrolling in Edit mode (Scene view navigation) must not zoom the Play view.
+ await wheel(page,'#canvas3d',-600);
  await page.locator('#play').click();
  if(await allow.isVisible({timeout:1500}).catch(()=>false))await allow.click();
  await until(page,new Function(`return (async()=>{const {state}=await ${load('core/state.js')};return state.playing})()`));
  await page.locator('#canvas3d').click({position:{x:400,y:300}}).catch(()=>{});
  await page.waitForTimeout(1200);
+ const hint3d=await page.locator('#gameHint').textContent();
+ assert(/^Vue stratégie .*Molette : zoom.*Q \/ E : tourner.*R \/ F : incliner/.test(hint3d),'Play hint shows the strategy controls: '+hint3d);
  const a=await redBlob(page,'#canvas3d'),rigA=await page.evaluate(rig3d,'Strategy Camera');
  assert(a.count>50,'cube visible in strategy view: '+JSON.stringify(a));
+ assert.equal(rigA.zoom,20,'Play starts at the saved distance despite the Edit-mode wheel');
  // Zoom first (the cube is centred), then pan.
  await wheel(page,'#canvas3d',-300);await page.waitForTimeout(400);
  const b=await redBlob(page,'#canvas3d'),rigB=await page.evaluate(rig3d,'Strategy Camera');
@@ -145,6 +150,7 @@ try{
  await until(page,new Function(`return (async()=>{const {state}=await ${load('core/state.js')};return state.playing})()`));
  await page.waitForTimeout(600);
  const cam2d=new Function(`return (async()=>{const {state}=await ${load('core/state.js')};const c=state.entities.find(o=>o.camera2d);return {view:{...state.camera},rig:c._strategy2d?{x:c._strategy2d.x,y:c._strategy2d.y,zoom:c._strategy2d.zoom}:null}})()`);
+ assert(/^Vue stratégie 2D/.test(await page.locator('#gameHint').textContent()),'2D Play hint shows the strategy controls');
  const p0=await page.evaluate(cam2d);
  await hold(page,'ArrowRight',600);await page.waitForTimeout(200);
  const p1=await page.evaluate(cam2d);

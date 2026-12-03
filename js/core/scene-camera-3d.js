@@ -139,7 +139,8 @@ export function sceneCameraView(camera,entities,{yaw=0,pitch=0}={}){
  ];
  // Isometric (orthographic) and strategy (perspective) rigs: a pivot seen from a heading and an angle.
  if(STRATEGY_MODES_3D.includes(settings.mode)){
-  const actor=Number(settings.targetId)>0?cameraTargetEntity(camera,entities):null;
+  // Target 0 = « Auto · joueur », resolved like the other modes.
+  const actor=cameraTargetEntity(camera,entities);
   const center=actor?[finite(actor.x,0)/64+finite(actor.w,0)/128,finite(actor.elevation3d,0)+finite(actor.h,0)/128,finite(actor.y,0)/64+finite(actor.depth3d??actor.h,0)/128]:null;
   const rig=strategyView3d(camera,center),lens=cameraLens3d(settings);
   return {...cameraPose(rig.target,rig.eye),headingYaw:null,...lens,projection:rig.orthographic?'orthographic':'perspective',orthographicSize:rig.orthographicSize,farClip:Math.max(lens.farClip,rig.distance+800)};

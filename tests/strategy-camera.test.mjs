@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {ISO_PITCHES,defaultStrategyCamera3d,strategySettings3d,strategyState3d,updateStrategyCamera3d,strategyView3d,strategyState2d,updateStrategyCamera2d,strategySettings2d} from '../js/core/strategy-camera.js';
+import {strategyInput,ISO_PITCHES,defaultStrategyCamera3d,strategySettings3d,strategyState3d,updateStrategyCamera3d,strategyView3d,strategyState2d,updateStrategyCamera2d,strategySettings2d} from '../js/core/strategy-camera.js';
 import {sceneCameraView,defaultSceneCamera} from '../js/core/scene-camera-3d.js';
 import {cameraView2d,defaultSceneCamera2d} from '../js/core/scene-camera-2d.js';
 
@@ -97,4 +97,25 @@ test('ISO.08 2D — Camera 2D « Stratégie » pans, zooms and stays over the ma
  // Older Camera 2D modes ignore the strategy fields.
  const follow={...cam,id:4,camera2d:{...cam.camera2d,mode:'fixed'}};
  assert.equal(updateStrategyCamera2d(follow,{keys:new Set(['d']),dt:.1,pointer:p}),false);
+});
+
+test('review #469 — target 0 (« Auto · joueur ») follows the player', () => {
+ const c=cam3d('isometric',{controls:false});
+ const hero={id:7,x:1280,y:640,w:64,h:64,elevation3d:0,type:'player'};
+ const v=sceneCameraView(c,[c,hero]);
+ const target=v.eye.map((e,i)=>e+v.forward[i]*60);
+ close(target[0],20.5,1e-6);close(target[2],10.5,1e-6);
+});
+
+test('review #469 — wheel input from Edit mode never zooms the next Play view', () => {
+ strategyInput.wheel=0;strategyInput.lastUpdate=-Infinity;
+ // Scrolling while no strategy camera is driven: discarded at the first update.
+ strategyInput.wheel=-600;
+ const c=cam3d('strategy');const z=strategyState3d(c).zoom;
+ updateStrategyCamera3d(c,{keys:new Set(),dt:.016});
+ assert.equal(strategyState3d(c).zoom,z);assert.equal(strategyInput.wheel,0);
+ // While it is driven, the wheel zooms.
+ strategyInput.wheel=-600;updateStrategyCamera3d(c,{keys:new Set(),dt:.016});
+ assert.ok(strategyState3d(c).zoom<z);
+ strategyInput.lastUpdate=-Infinity;strategyInput.wheel=0;
 });

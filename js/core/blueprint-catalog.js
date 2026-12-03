@@ -1,3 +1,4 @@
+import {ENVIRONMENT_NUMBERS,ENVIRONMENT_SWITCHES} from './environment-controls.js';
 import {REMOVED_BLUEPRINT_EVENTS,REMOVED_BLUEPRINT_CONDITIONS,REMOVED_BLUEPRINT_ACTIONS} from './removed-blueprint-nodes.js';
 // French authoring labels and parameter schemas. Runtime opcodes stay stable.
 const groups={
@@ -12,7 +13,7 @@ const groups={
  'Timeline':['playDirector','pauseDirector','stopDirector','skipDirector'],
  'Vidéo':['playVideo','pauseVideo','stopVideo'],
  'Particules':['playParticles','stopParticles','emitParticles'],
- 'Rendu':['volumeWeight','weatherSet','timeSet'],
+ 'Rendu':['volumeWeight','weatherSet','timeSet','environmentSet','environmentSwitch','hazeColorSet'],
  'Débogage':['debugLog'],
  'Variables':['setVariable','addVariable','setLocal','addLocal'],
  'Partie & sauvegarde':['pauseGame','resumeGame','saveGame','loadGame','loadScene'],
@@ -28,7 +29,7 @@ export const instructionLabels={
  lookAtObject:'Regarder un objet · Look At',rotateBy:'Tourner de… · Rotate',translateBy:'Déplacer en local · Translate',toggleVisibility:'Basculer la visibilité',toggleActive:'Basculer actif / inactif',
  addForce:'Ajouter une force · Add Force',setVelocity:'Définir la vélocité · Change Velocity',debugLog:'Journal de débogage · Debug Log',waitRandom:'Attendre un délai aléatoire',
  
- volumeWeight:'Volume · Weight (fondu du rendu)',weatherSet:'Weather · Changer le temps',timeSet:'Ciel · Régler l’heure du jour',playParticles:'Particle System · Play',stopParticles:'Particle System · Stop',emitParticles:'Particle System · Emit (nombre)',playVideo:'Vidéo · Lire',pauseVideo:'Vidéo · Pause',stopVideo:'Vidéo · Arrêter',restartSequence:'Redémarrer les instructions',stopSequence:'Arrêter les instructions',playDirector:'Timeline · Lire',skipDirector:'Timeline · Passer la cinématique',pauseDirector:'Timeline · Pause',stopDirector:'Timeline · Arrêter',
+ volumeWeight:'Volume · Weight (fondu du rendu)',weatherSet:'Weather · Changer le temps',environmentSet:'Ciel et météo · Régler une valeur',environmentSwitch:'Ciel et météo · Activer / désactiver',hazeColorSet:'Ciel · Couleur de la brume',timeSet:'Ciel · Régler l’heure du jour',playParticles:'Particle System · Play',stopParticles:'Particle System · Stop',emitParticles:'Particle System · Emit (nombre)',playVideo:'Vidéo · Lire',pauseVideo:'Vidéo · Pause',stopVideo:'Vidéo · Arrêter',restartSequence:'Redémarrer les instructions',stopSequence:'Arrêter les instructions',playDirector:'Timeline · Lire',skipDirector:'Timeline · Passer la cinématique',pauseDirector:'Timeline · Pause',stopDirector:'Timeline · Arrêter',
  
  callFunction:'Appeler une fonction',returnFunction:'Retourner de la fonction',
  
@@ -78,6 +79,10 @@ export function actionFields(type){
  if(type==='emitParticles')return [{key:'value',label:'Nombre de particules',type:'number',default:10}];
  if(type==='weatherSet')return [{key:'key',label:'Temps',type:'select',choices:['clear','cloudy','rain','storm','snow','fog'],default:'rain'},{key:'value',label:'Intensité (0–1)',type:'number',default:.6},{key:'duration',label:'Transition (s, −1 = celle du composant)',type:'number',default:-1}];
  if(type==='timeSet')return [{key:'value',label:'Heure (0–24)',type:'number',default:12}];
+ // The same parameters as WarScript Sky.Set / Weather.Set and the Inspector (environment-controls.js).
+ if(type==='environmentSet')return [{key:'key',label:'Paramètre',type:'select',choices:Object.keys(ENVIRONMENT_NUMBERS).filter(k=>ENVIRONMENT_NUMBERS[k]),default:'rayIntensity'},{key:'value',label:'Valeur',type:'number',default:1}];
+ if(type==='environmentSwitch')return [{key:'key',label:'Option',type:'select',choices:Object.keys(ENVIRONMENT_SWITCHES),default:'rays'},{key:'value',label:'Activée',type:'boolean',default:true}];
+ if(type==='hazeColorSet')return [{key:'value',label:'Couleur #RRGGBB',type:'text',default:'#9fb4c8'}];
  if(type==='volumeWeight')return [{key:'value',label:'Weight visé (0–1)',type:'number',default:1},{key:'duration',label:'Durée du fondu (s, 0 = tout de suite)',type:'number',default:1}];
  if(type==='addForce'||type==='setVelocity')return [{key:'x',label:type==='addForce'?'X · 2D px/s, 3D m/s':'Vélocité X',type:'number',default:0},{key:'y',label:'Y / Z au sol',type:'number',default:0},{key:'up',label:'Vers le haut · 3D, m/s',type:'number',default:type==='addForce'?5:0},...(type==='addForce'?[{key:'forceMode',label:'Mode',type:'select',choices:['impulse','velocityChange']}]:[])];
  if(type==='debugLog')return [{key:'value',label:'Message',type:'text',default:'Blueprint exécuté'}];

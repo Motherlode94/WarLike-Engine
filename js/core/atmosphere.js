@@ -16,12 +16,22 @@ const unit=v=>{const l=Math.hypot(v[0],v[1],v[2])||1;return [v[0]/l,v[1]/l,v[2]/
 const safeSignal=/^[a-zA-Z][a-zA-Z0-9_.:-]{0,95}$/;
 
 export const weatherTypes=Object.freeze(['clear','cloudy','rain','storm','snow','fog']);
-export const defaultSky=()=>({enabled:true,hour:14,cycle:false,dayMinutes:24,sun:true,sunSize:1,moon:true,stars:true,glow:.6,eventName:''});
-export const defaultWeather=()=>({enabled:true,type:'clear',intensity:.6,windDirection:20,windStrength:.3,transition:4,lightning:true,auto:false,autoTypes:'clear ; cloudy ; rain',autoInterval:60,eventName:'',thunderEvent:''});
+// New fields (rays, haze, clouds) are neutral: a Sky saved without them draws exactly as before.
+export const defaultSky=()=>({enabled:true,hour:14,cycle:false,dayMinutes:24,sun:true,sunSize:1,moon:true,stars:true,glow:.6,eventName:'',
+ rays:false,rayIntensity:.6,rayLength:.6,
+ haze:'auto',hazeDensity:1,hazeColor:'#3d576e',hazeStart:22,hazeHeight:0,
+ clouds:false,cloudCover:.4,cloudScale:1,cloudSpeed:1,cloudShadows:true});
+export const defaultWeather=()=>({enabled:true,type:'clear',intensity:.6,windDirection:20,windStrength:.3,transition:4,lightning:true,auto:false,autoTypes:'clear ; cloudy ; rain',autoInterval:60,eventName:'',thunderEvent:'',
+ // Global temperature (off: every river and lake keeps its own °C, as before).
+ globalTemperature:false,temperature:15,dayNightSwing:8});
 export const atmosphereLabels=Object.freeze({
- sky:{enabled:'Actif',hour:'Heure de la scène (0–24)',cycle:'Cycle jour / nuit pendant le jeu',dayMinutes:'Durée d’une journée entière (minutes)',sun:'Disque du soleil',sunSize:'Taille du soleil (1 = normale)',moon:'Lune la nuit',stars:'Étoiles la nuit',glow:'Halo autour du soleil (0–1)',eventName:'Signal émis à chaque changement de période (aube, jour, crépuscule, nuit)'},
- weather:{enabled:'Actif',type:'Temps',intensity:'Intensité (0–1)',windDirection:'Vent · direction (degrés)',windStrength:'Vent · force (0–1)',transition:'Durée de transition (s)',lightning:'Éclairs pendant l’orage',auto:'Changer de temps tout seul',autoTypes:'Temps possibles « clear ; cloudy ; rain »',autoInterval:'Durée de chaque temps (s)',eventName:'Signal émis quand le temps change',thunderEvent:'Signal émis à chaque éclair'}});
-export const atmosphereOptions=Object.freeze({weather:{type:[['clear','Dégagé'],['cloudy','Nuageux'],['rain','Pluie'],['storm','Orage'],['snow','Neige'],['fog','Brouillard']]}});
+ sky:{enabled:'Actif',hour:'Heure de la scène (0–24)',cycle:'Cycle jour / nuit pendant le jeu',dayMinutes:'Durée d’une journée entière (minutes)',sun:'Disque du soleil',sunSize:'Taille du soleil (1 = normale)',moon:'Lune la nuit',stars:'Étoiles la nuit',glow:'Halo autour du soleil (0–1)',eventName:'Signal émis à chaque changement de période (aube, jour, crépuscule, nuit)',
+  rays:'Rayons de lumière (à travers les nuages et les arbres)',rayIntensity:'Rayons · intensité (0–3)',rayLength:'Rayons · longueur (0,05–1, part de l’écran)',
+  haze:'Brume',hazeDensity:'Brume · densité (0 = aucune, 1 = d’origine)',hazeColor:'Brume · couleur',hazeStart:'Brume · commence à (m)',hazeHeight:'Brume · épaisseur en hauteur (m, 0 = partout)',
+  clouds:'Nuages dans le ciel',cloudCover:'Nuages · couverture sans Weather (0–1)',cloudScale:'Nuages · taille',cloudSpeed:'Nuages · vitesse (× vent)',cloudShadows:'Nuages · ombres et rayons au sol'},
+ weather:{enabled:'Actif',type:'Temps',intensity:'Intensité (0–1)',windDirection:'Vent · direction (degrés)',windStrength:'Vent · force (0–1)',transition:'Durée de transition (s)',lightning:'Éclairs pendant l’orage',auto:'Changer de temps tout seul',autoTypes:'Temps possibles « clear ; cloudy ; rain »',autoInterval:'Durée de chaque temps (s)',eventName:'Signal émis quand le temps change',thunderEvent:'Signal émis à chaque éclair',globalTemperature:'Température globale (pilote l’eau Gaia : glace, vapeur)',temperature:'Température de base (°C)',dayNightSwing:'Écart jour / nuit (°C)'}});
+export const atmosphereOptions=Object.freeze({weather:{type:[['clear','Dégagé'],['cloudy','Nuageux'],['rain','Pluie'],['storm','Orage'],['snow','Neige'],['fog','Brouillard']]},
+ sky:{haze:[['auto','Automatique · celle d’origine'],['custom','Personnalisée · densité, couleur, hauteur'],['off','Aucune']]}});
 const calm=()=>({cloud:0,rain:0,snow:0,fog:0,storm:0});
 // What a kind of weather asks for at a given intensity: cloud cover, rain, snow, fog, storm (each 0–1).
 export function weatherTargets(type,intensity=.6){
@@ -94,7 +104,48 @@ export function atmosphereFrame(entities,solar,hour,{playing=false,manualSun=fal
    sunOn:c.sun!==false&&sunDirection[1]>-.06?(1-cloud)*(manualSun?1:Math.min(1,solar.intensity+.25)):0,sunCos:Math.cos(1.6*clamp(c.sunSize??1,.2,6,1)*Math.PI/180),glow:clamp(c.glow??.6,0,1,.6)*(1-cloud*.8),
    moonOn:c.moon!==false&&-path[1]>-.06?(1-cloud)*night:0,stars:c.stars!==false?night*(1-cloud):0};
  }
- return {solar:s,sky,weather,fog};
+ return {solar:s,sky,weather,fog,effects:skyEffects(entities,weather)};
+}
+const hex3=(value,fallback)=>{const m=/^#([0-9a-f]{6})$/i.exec(String(value||''));return m?[0,2,4].map(i=>parseInt(m[1].slice(i,i+2),16)/255):fallback};
+export const LEGACY_HAZE=Object.freeze({density:1,color:[.24,.34,.43],start:22,height:0});
+// Rays, haze and clouds asked by the Sky (and the weather): what the renderer and the sky pass draw.
+//   rays   : null or {intensity, length (m)}
+//   haze   : {density, color, start (m), height (m, 0 = uniform)}; legacy values without a Sky
+//   clouds : null or {cover, scale, speed, windDirection, windStrength, shadows, storm}
+export function skyEffects(entities,weather=null){
+ const owner=skyOwner(entities||[]),c=owner?.sky;
+ const haze=!c||c.haze!=='custom'&&c.haze!=='off'?{...LEGACY_HAZE,color:[...LEGACY_HAZE.color]}:c.haze==='off'?{...LEGACY_HAZE,density:0,color:[...LEGACY_HAZE.color]}
+  :{density:clamp(c.hazeDensity,0,10,1),color:hex3(c.hazeColor,[...LEGACY_HAZE.color]),start:clamp(c.hazeStart,0,100000,22),height:clamp(c.hazeHeight,0,100000,0)};
+ const rays=c&&c.rays===true&&clamp(c.rayIntensity,0,3,.6)>0?{intensity:clamp(c.rayIntensity,0,3,.6),length:clamp(c.rayLength,.05,1,.6)}:null;
+ const cover=weather?clamp(weather.cloud,0,1,0):clamp(c?.cloudCover,0,1,.4);
+ const clouds=c&&c.clouds===true?{cover,scale:clamp(c.cloudScale,.1,10,1),speed:clamp(c.cloudSpeed,0,20,1),windDirection:weather?n(weather.windDirection,20):20,windStrength:weather?clamp(weather.windStrength,0,1,.3):.3,shadows:c.cloudShadows!==false,storm:weather?clamp(weather.storm,0,1,0):0}:null;
+ return {rays,haze,clouds};
+}
+// Drift of the cloud layer (noise units) after `seconds`, with the wind: shared by the sky and the ground
+// shadows so both move together. Wrapped to keep the shader's precision.
+export function cloudDrift3d(clouds,seconds){
+ if(!clouds)return [0,0];
+ const a=n(clouds.windDirection,20)*Math.PI/180,speed=(.03+clouds.windStrength*.12)*clouds.speed/clouds.scale,d=(n(seconds)*speed)%997;
+ return [Math.sin(a)*d,Math.cos(a)*d];
+}
+// Sun shafts for the post stack: where the sun is on screen and how much of it shows (behind the camera
+// or below the horizon: none). Perspective cameras only (an orthographic view has no vanishing point).
+export function sunShafts3d(rays,sunDirection,cam,aspect,color=[1,1,1]){
+ if(!rays||!cam?.forward||!cam.right||!cam.up||cam.projection==='orthographic'||!Array.isArray(sunDirection))return null;
+ const d=unit(sunDirection),dot=v=>v[0]*d[0]+v[1]*d[1]+v[2]*d[2],z=dot(cam.forward);if(z<=.02)return null;
+ const proj=1/Math.tan(n(cam.fieldOfView,60)*Math.PI/360),x=dot(cam.right)/z*proj/Math.max(.01,aspect),y=dot(cam.up)/z*proj;
+ const visible=clamp(z*3,0,1,0)*clamp(d[1]*5+.25,0,1,0)*clamp(2.2-Math.max(Math.abs(x),Math.abs(y)),0,1,0);
+ return visible>0?{sun:[x*.5+.5,y*.5+.5],visible,intensity:rays.intensity,length:rays.length,color:[...color]}:null;
+}
+// Global temperature (°C) from the Weather: base, warmest at 15 h and coldest at 3 h by the day / night
+// swing, colder under clouds, rain and storms; snow keeps it below freezing. null when it is off.
+export function environmentTemperature(entities,hour,{playing=false}={}){
+ const o=weatherOwner(entities||[]);if(!o||o.weather.globalTemperature!==true)return null;
+ const c=o.weather,w=weatherFrame(entities,playing)||{cloud:0,rain:0,snow:0,storm:0};
+ let t=clamp(c.temperature,-60,100,15)+clamp(c.dayNightSwing,0,60,8)/2*Math.cos((n(hour,12)-15)/24*Math.PI*2);
+ t-=2*w.cloud*(1-w.rain)+4*w.rain+2*w.storm;
+ if(w.snow>.2)t=Math.min(t,-1-3*w.snow);
+ return Math.round(t*100)/100;
 }
 // The Sky carries the hour of its scene. In the editor the clock shows that hour; in the game
 // it starts from it and runs when the cycle is on (Blueprint « Heure » can still move it).

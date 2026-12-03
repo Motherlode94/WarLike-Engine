@@ -63,7 +63,7 @@ export function placeAtCreationPivot(o){
  const depth=workspace.mode==='3d'?(o.depth3d||o.h||0):(o.h||0);
  o.x=Math.round(p.x-(o.w||0)/2);o.y=Math.round(p.y-depth/2);return true;
 }
-const skyFromScene=()=>{const running=lighting.dayNight===true&&lighting.speed>0;return {...defaultSky(),hour:Math.round((((Number(lighting.hour)||0)%24+24)%24)*100)/100,cycle:running,dayMinutes:running?Math.max(.1,Math.round(144000/lighting.speed)/100):24}};
+const skyFromScene=()=>{const running=lighting.dayNight===true&&lighting.speed>0;return {...defaultSky(),clouds:true,hour:Math.round((((Number(lighting.hour)||0)%24+24)%24)*100)/100,cycle:running,dayMinutes:running?Math.max(.1,Math.round(144000/lighting.speed)/100):24}};
 // Every kind this function creates. An unknown kind (an old menu entry, a removed kit) creates nothing.
 const createKinds=new Set([...sceneCreateItems.flatMap(group=>group.items.map(([kind])=>kind)),'event-system','ui-raw-image',...Object.keys(uiControls)]);
 export function createSceneItem(kind,{openBlueprint=()=>{}}={}){

@@ -48,7 +48,7 @@ import {getAsset} from '../assets/catalog.js';
 import {state,active,notify,replaceEntities} from '../core/state.js';
 import {record} from '../core/history.js';
 import {removedComponentsOf,dropRemovedComponent} from '../core/removed-components.js';
-import {keepPlayChanges,keptPlayChanges,forgetPlayChanges} from '../core/play-view.js';
+import {keepPlayChanges,keptPlayChanges,forgetPlayChanges,canKeepPlayChanges} from '../core/play-view.js';
 import {updateAffineEditorPose3d,updateEditorEntityHierarchy3d,deleteEntitySubtrees,validateBoneSocketTarget3d} from '../core/scene-graph-v2.js';
 let inspectorFieldSerial=0;
 // Play: changes are undone at Stop, as in Unity, unless the user keeps them for this object (« Garder après Stop »).
@@ -60,6 +60,8 @@ function playKeepBar(root,o){
  status.textContent=current?(current.scope==='object'?'✓ Objet gardé après Stop':'✓ Transform gardé après Stop'):'Rétabli à Stop';
  const keep=(scope,label,title)=>{const button=document.createElement('button');button.type='button';button.dataset.playKeep=scope;button.textContent=current?.scope===scope?label+' (mettre à jour)':label;button.title=title;button.onclick=()=>{keepPlayChanges(o,scope);notify()};return button};
  bar.append(status,keep('transform','Garder le Transform','Position, rotation et taille actuelles gardées après Stop'),keep('object','Garder tout l’objet','Toutes les valeurs actuelles de cet objet (composants, sockets, matériaux…) gardées après Stop ; pas ses scripts ni sa hiérarchie'));
+ // Ids repeat between scenes: keeping works in the scene where Play started.
+ if(!canKeepPlayChanges()){status.textContent='Garder n’est possible que dans la scène où Play a commencé';for(const b of bar.querySelectorAll('button'))b.disabled=true}
  if(current){const forget=document.createElement('button');forget.type='button';forget.dataset.playKeep='forget';forget.textContent='Ne pas garder';forget.onclick=()=>{forgetPlayChanges(o.id);notify()};bar.append(forget)}
  root.append(bar);
 }

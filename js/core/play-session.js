@@ -14,7 +14,7 @@ import {resetEngineDiagnostics,stopEngineDiagnostics} from './engine-diagnostics
 import {startRuntimeSession,stopRuntimeSession} from './runtime-session.js';
 import {resetGame} from './play-2d.js';
 import {editorServices} from './editor-services.js';
-import {editorCamera2dAtStop,resetPlayView,applyKeptPlayChanges,clearKeptPlayChanges} from './play-view.js';
+import {editorCamera2dAtStop,resetPlayView,applyKeptPlayChanges,clearKeptPlayChanges,startKeepingPlayChanges} from './play-view.js';
 const renderHistory=()=>editorServices.renderHistory();
 // Keep editor state independent from mutable Play objects. All authoring data
 // is snapshotted before graph compilation and runtime component initialization.
@@ -76,7 +76,7 @@ export function togglePlay(){
   // The game returns to, or reloads, the scene as it is edited now (the project is restored at Stop).
   registerPlayedScene(JSON.parse(backup),state.camera);
   for(const o of state.entities)for(const {sequence} of sequenceEntries(o))if(sequence.enabled!==false&&sequence.graph)applyGraph(sequence);
-  state.playing=true;resetPlayView();clearKeptPlayChanges();
+  state.playing=true;resetPlayView();startKeepingPlayChanges();
   // Scene ownership is explicit: Play never invents a temporary character.
   resetGame();resetSequences();resetEngineDiagnostics(workspace.mode);startProfiler();startRuntimeSession();
   if(btn){btn.textContent='■ Stop';btn.classList.add('active');btn.setAttribute('aria-pressed','true')}

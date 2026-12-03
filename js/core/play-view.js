@@ -4,6 +4,7 @@
 // Changes made during Play are undone at Stop, except those the user asks to keep (keepPlayChanges).
 // Editor state only: never saved in the project, reset at each Play and Stop.
 import {state} from './state.js';
+import {gameProject} from './game-project.js';
 
 export const playView={mode:'game'};
 export const scenePlayView=()=>state.playing===true&&playView.mode==='scene';
@@ -34,20 +35,40 @@ export function editorCamera2dAtStop(){return scenePlayView()&&state.camera?copy
 export function resetPlayView(){playView.mode='game';camera2dViews.editor=null;camera2dViews.game=null}
 
 // ---- Keeping changes made during Play -----------------------------------------------------------------------------
-// id → {scope:'transform'|'object', data}: the values captured when the user asked to keep them (at that
-// moment, not at Stop, so the simulation running afterwards does not slip into them).
+// id → {scope:'transform'|'object', data, removed, sceneId}: the values captured when the user asked to keep them
+// (at that moment, not at Stop, so the simulation running afterwards does not slip into them). Ids are unique
+// only within a scene: changes are kept only in the scene where Play started, and applied to that scene only.
 const kept=new Map();
+let playScene=null;
+/** The scene where the current Play started (set at each Play). */
+export function startKeepingPlayChanges(){kept.clear();playScene=gameProject.activeSceneId??null}
+/** True when « Garder » can be used for objects of the scene shown now. */
+export const canKeepPlayChanges=()=>state.playing===true&&(gameProject.activeSceneId??null)===playScene;
+// Object properties the Inspector edits that may be added or removed on an object (« Actif » removes `enabled`,
+// a component added in the Inspector adds its data). Other new plain values are runtime state of the game.
+const EDITABLE_FLAGS=new Set(['enabled','visible','name','tags','layer','color','isStatic','persistAcrossScenes','hierarchyGroup']);
+const keepable=(/** @type {string} */key,/** @type {any} */value)=>TRANSFORM_KEYS.includes(key)||EDITABLE_FLAGS.has(key)||(!!value&&typeof value==='object'&&!Array.isArray(value));
+const authoredObject=(/** @type {number} */id)=>{try{return JSON.parse(state.playBackup||'[]').find((/** @type {any} */o)=>o?.id===id)||null}catch{return null}};
 export const TRANSFORM_KEYS=Object.freeze(['x','y','w','h','rotation','rotationX3d','rotationZ3d','elevation3d','depth3d','flipX','flipY']);
 // Fields never copied back: identity, hierarchy, scripts and Blueprints (their code and runtime state live
 // elsewhere), and every runtime field (leading underscore).
 const FIXED=new Set(['id','parentId','children','warScripts','csharpScript','csharpComponents','sequence','sequences','webScripts','prefabId','prefabSource']);
 const clean=value=>JSON.parse(JSON.stringify(value,(key,item)=>key.startsWith('_')||key==='runtime'?undefined:item));
 export function keepPlayChanges(object,scope='transform'){
- if(!state.playing||!object)return false;
- const data={};
+ if(!object||!canKeepPlayChanges())return false;
+ const data={},removed=[],authored=authoredObject(object.id);
  if(scope==='transform'){for(const key of TRANSFORM_KEYS)if(Object.hasOwn(object,key))data[key]=clean(object[key])}
- else for(const [key,value] of Object.entries(object))if(!FIXED.has(key)&&!key.startsWith('_'))data[key]=clean(value);
- kept.set(object.id,{scope,data,name:String(object.name||'')});return true;
+ else{
+  for(const [key,value] of Object.entries(object)){
+   if(FIXED.has(key)||key.startsWith('_'))continue;
+   // Keys the authored object already had, or editable ones added during Play.
+   if(authored&&!Object.hasOwn(authored,key)&&!keepable(key,value))continue;
+   data[key]=clean(value);
+  }
+  // Editable keys removed during Play (« Actif » checked again, a component removed): removed at Stop too.
+  if(authored)for(const key of Object.keys(authored))if(!Object.hasOwn(object,key)&&!FIXED.has(key)&&!key.startsWith('_')&&keepable(key,authored[key]))removed.push(key);
+ }
+ kept.set(object.id,{scope,data,removed,known:!!authored,sceneId:playScene,name:String(object.name||'')});return true;
 }
 export const keptPlayChanges=id=>kept.get(id)||null;
 export function forgetPlayChanges(id){return kept.delete(id)}
@@ -56,14 +77,15 @@ export const keptPlayChangeCount=()=>kept.size;
 // authored object already has, plus the Transform keys), then the list is cleared. Returns what was applied.
 export function applyKeptPlayChanges(entities){
  const applied=[];
- for(const [id,{scope,data,name}] of kept){
+ for(const [id,{scope,data,removed=[],known=false,sceneId,name}] of kept){
+  // Only onto the scene they were captured in (ids repeat between scenes).
+  if((sceneId??null)!==(gameProject.activeSceneId??null))continue;
   const target=(entities||[]).find(o=>o.id===id);if(!target)continue;
-  for(const [key,value] of Object.entries(data)){
-   if(scope==='object'&&!Object.hasOwn(target,key)&&!TRANSFORM_KEYS.includes(key))continue;
-   target[key]=value;
-  }
+  // Without the authored copy (unknown origin), only keys the object already has, as a safe fallback.
+  for(const [key,value] of Object.entries(data)){if(scope==='object'&&!known&&!Object.hasOwn(target,key)&&!TRANSFORM_KEYS.includes(key))continue;target[key]=value}
+  for(const key of removed)delete target[key];
   applied.push({id,name,scope});
  }
  kept.clear();return applied;
 }
-export function clearKeptPlayChanges(){kept.clear()}
+export function clearKeptPlayChanges(){kept.clear();playScene=null}

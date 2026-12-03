@@ -11,6 +11,7 @@ import {initSceneGizmo3d} from './core/gizmos-3d.js';
 import {makeWindowResizable} from './ui/resizable-window.js';
 import {initReferenceWorkspace} from './ui/reference-workspace.js';
 import {initSceneViewToolbar} from './ui/scene-view-toolbar.js';
+import {initPlacementTool} from './ui/placement-tool.js';
 import {restoreLocalModels} from './core/local-asset-library.js';
 import {initSkeletalStudio} from './ui/skeletal-studio.js';
 import {initScriptStudio} from './ui/script-studio.js';
@@ -454,6 +455,6 @@ initCreativeStudios();initSkeletalStudio();
 
 document.addEventListener('warlike:script-log',event=>log(event.detail.message,event.detail.level));
 
-initReferenceWorkspace();initSceneViewToolbar();
+initReferenceWorkspace();initSceneViewToolbar();initPlacementTool();
 
 initRuntimeProfilerUi();

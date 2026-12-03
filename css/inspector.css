@@ -182,3 +182,14 @@ body>.unity-component-popup .component-browser-results{flex:1 1 auto;min-height:
 html[data-warlike-app] body>.unity-component-popup.unity-component-popup .component-browser-breadcrumb.component-browser-breadcrumb[hidden]{display:none}
 body>.unity-component-popup :is(.unity-component-popup-title,.unity-component-search,.component-browser-breadcrumb,.component-browser-hint){flex:none}
 body>.unity-component-popup .component-browser-hint{line-height:1.45}
+
+/* Placement tool (Scene view). */
+#viewport .placement-panel{position:absolute;left:10px;top:44px;z-index:14;width:236px;max-height:calc(100% - 60px);overflow:auto;display:flex;flex-direction:column;gap:5px;padding:9px 10px;border:1px solid var(--wl-border,#3a4654);border-radius:6px;background:color-mix(in srgb,var(--wl-panel,#1c232c) 94%,transparent);font-size:11px;color:var(--wl-text,#dfe6ee);box-shadow:0 6px 18px #0006}
+#viewport .placement-panel[hidden]{display:none}
+#viewport .placement-panel :is(button,select){font-size:11px;width:100%}
+#viewport .placement-panel .placement-field{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#viewport .placement-panel .placement-field input[type=number]{width:64px}
+#viewport .placement-panel .placement-source,#viewport .placement-panel .placement-status{margin:0;overflow-wrap:anywhere;color:var(--wl-text-muted,#9fb0c0)}
+#viewport .placement-panel .placement-status:empty{display:none}
+#viewport .placement-overlay-2d{position:absolute;pointer-events:none;z-index:9}
+body.placement-tool-active #canvas,body.placement-tool-active #canvas3d{cursor:copy}

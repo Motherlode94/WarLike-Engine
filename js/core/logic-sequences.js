@@ -142,7 +142,7 @@ export function chooseSequenceBranch(sequence,obj,ctx){
  for(const branch of sequence.branches.slice(0,MAX_ACTIONS)){if(!branch||typeof branch!=='object')continue;if(conditionsPass(branch.conditions,obj,ctx,branch.conditionMode))return safeSteps(branch.instructions)}
  return safeSteps(sequence.elseInstructions);
 }
-const scopeFor=(job,owner,ctx={})=>({entities:ctx.entities,owner,player:ctx.player,globals:sequenceRuntime.globals,locals:job.frames?.at(-1)?.locals||owner.sequenceLocal||{},parameters:job.frames?.at(-1)?.parameters||{}});
+const scopeFor=(job,owner,ctx={})=>({entities:ctx.entities,mode:ctx.mode,owner,player:ctx.player,globals:sequenceRuntime.globals,locals:job.frames?.at(-1)?.locals||owner.sequenceLocal||{},parameters:job.frames?.at(-1)?.parameters||{}});
 function writeVariable(store,key,value,definitions,add=false){
  const type=definitions?.find(v=>v.name===key)?.type;
  if(add){if(type&&type!=='number')throw Error(key+' : addition réservée aux nombres.');value=number(store[key])+number(type?typedValue('number',value,key):value)}

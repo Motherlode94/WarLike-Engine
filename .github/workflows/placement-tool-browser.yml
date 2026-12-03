@@ -1,0 +1,32 @@
+name: Placement Tool Browser Acceptance
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  placement-tool:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build:runtime
+      - run: node --test tests/placement.test.mjs tests/component-field-options.test.mjs
+      - name: Object brush in 2D, 2.5D and 3D (create, settings, Scene, Play/Stop, save/reopen, export)
+        run: node scripts/test-placement-tool-browser.mjs
+      - name: Every Add Component entry in 2D and 3D (Inspector, edit, save/reopen, Play/Stop, export)
+        run: node scripts/audit-component-access-browser.mjs --strict
+      - name: Upload screenshots and reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: placement-tool-browser
+          path: |
+            .validation-tools/placement-tool/
+            .validation-tools/component-access/
+          if-no-files-found: warn

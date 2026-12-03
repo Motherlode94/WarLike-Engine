@@ -59,6 +59,39 @@ public class Marcheur : MonoBehaviour {
 }
 ```
 
+## Lot B — caméras isométrique et stratégie (ISO.01, ISO.08)
+
+Trois objets dans **Créer** :
+
+| Objet | Mode | Rendu | Contrôles en Play |
+|---|---|---|---|
+| **Caméra isométrique 3D** | `sceneCamera3d.mode = 'isometric'` | orthographique, angle fixe | coupés par défaut : suit sa cible |
+| **Caméra stratégie (RTS) 3D** | `sceneCamera3d.mode = 'strategy'` | perspective vue de haut | déplacer, zoomer, tourner, incliner |
+| **Caméra stratégie (RTS) 2D** | `camera2d.mode = 'strategy'` | Camera 2D | déplacer, zoomer |
+
+Réglages 3D (Inspector, section « Isométrique » ou « Stratégie (RTS) », stockés dans `sceneCamera3d.strategy`) :
+
+- **Angle** (isométrique) : dimétrique 2:1 (30°, celui des jeux en pixel art), isométrique vraie (35,26°)
+  ou personnalisé.
+- **Orientation** (cap, 45° par défaut), **Zoom** (demi-hauteur visible en mètres) ou **Distance** (stratégie).
+- **Contrôles en Play** : ZQSD/WASD et flèches déplacent dans le sens de la vue, les bords de l’écran aussi
+  (désactivable), la molette zoome entre un minimum et un maximum, **Q / E** tournent d’un pas (90° par
+  défaut, 0 = aucun) avec un fondu, **R / F** inclinent (stratégie, entre deux limites).
+- Contrôles coupés : la caméra suit sa **Cible** (action-RPG isométrique).
+- Sur un terrain Gaia, le pivot reste dans les limites du terrain.
+
+Camera 2D « Stratégie » : champs `rtsPanSpeed`, `rtsEdgeScroll`, `rtsZoomMin`, `rtsZoomMax`, `rtsControls`
+(visibles dans l’Inspector seulement dans ce mode). Le centre reste au-dessus des tilemaps de la scène.
+
+Compatibilité : l’état de la caméra en Play (pivot, cap, zoom) est attaché à l’objet sans être enregistré
+(propriété non énumérable, absente du JSON, des sauvegardes et de l’export) ; il est recalculé dès que
+les réglages ou le Transform changent, donc Stop rend exactement la caméra d’avant. Les caméras existantes
+(fixed, follow, thirdPerson, firstPerson) ne changent pas. WarScript accepte `camera.mode = "isometric"`,
+`"strategy"` (3D) et `"strategy"` (Camera 2D).
+
+Ces caméras sont des outils du moteur, sans logique de jeu : la sélection d’unités, les ordres ou tout
+autre comportement propre à un jeu restent dans les scripts du projet (WarScript, Blueprint).
+
 ## Limites
 
 - Collisions : quatre bandes par losange, pas un polygone exact.
@@ -67,6 +100,7 @@ public class Marcheur : MonoBehaviour {
 ## Tests
 
 - `tests/isometric-2d.test.mjs`, `scripts/test-iso-2d-browser.mjs` (workflow `iso-2d-browser.yml`) : lot A.
+- `tests/strategy-camera.test.mjs`, `scripts/test-strategy-camera-browser.mjs` (workflow `strategy-camera-browser.yml`) : lot B.
 
 `tests/gaia-2d.test.mjs` (aller-retour cellule ↔ point, losanges, peinture, collisions, dessin, monde
 isométrique) et `scripts/test-gaia-2d-browser.mjs` (bascule de grille, monde isométrique, pinceau à la souris).

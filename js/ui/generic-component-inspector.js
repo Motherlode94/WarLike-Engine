@@ -90,6 +90,7 @@ export function renderGenericComponents(root,entity){
   for(const path of fields){
    if(definition.id==='inputActions'&&path[0]==='customActions')continue;
    if(definition.id==='camera2d'&&['backgroundImage','backgroundLayers'].includes(path[0]))continue;
+   if(definition.id==='camera2d'&&path[0].startsWith('rts')&&view.mode!=='strategy')continue;
    const value=inspectValue(view,path),missing=path.length===1&&!Object.hasOwn(data,path[0]);
    if(!['boolean','string','number'].includes(typeof value))continue;
    const row=document.createElement('div');row.className='property-row';
@@ -107,7 +108,7 @@ export function renderGenericComponents(root,entity){
     for(const object of objects){const option=document.createElement('option');option.value=String(object.id);option.textContent=object.name+' · #'+object.id;input.append(option)}
     bindObjectReferenceDrop(input);
    }else if(cameraMode){
-    const modes=Array.isArray(fieldOptions)?fieldOptions:definition.id==='camera2d'?[['fixed','Fixed · position dans la scène'],['follow','Follow · suivre la cible']]:[['fixed','Fixed · caméra libre'],['thirdPerson','Third Person · orbite / souris'],['follow','Follow (ancien mode)'],['firstPerson','First Person · joueur']];
+    const modes=Array.isArray(fieldOptions)?fieldOptions:definition.id==='camera2d'?[['fixed','Fixed · position dans la scène'],['follow','Follow · suivre la cible'],['strategy','Stratégie (RTS) · déplacer et zoomer en Play']]:[['fixed','Fixed · caméra libre'],['thirdPerson','Third Person · orbite / souris'],['follow','Follow (ancien mode)'],['firstPerson','First Person · joueur']];
     for(const [kind,label] of modes){
      const option=document.createElement('option');option.value=kind;option.textContent=label;input.append(option);
     }

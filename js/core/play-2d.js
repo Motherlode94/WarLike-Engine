@@ -19,6 +19,8 @@ import {tickEngineDiagnostics} from './engine-diagnostics.js';
 import {updateEngineDiagnosticsPanel} from '../runtime/ui/engine-diagnostics-panel.js';
 import {updateSequences,drawSequenceMessages} from './logic-sequences.js';
 import {followCamera2d} from './play-camera.js';
+import {bindStrategyInput,updateStrategyCamera2d} from './strategy-camera.js';
+import {mapBounds2d} from './gaia-2d-look.js';
 import {activeSceneCamera2d,cameraView2d,cameraLayout2d,setCameraOutput2d,clearCameraOutput2d} from './scene-camera-2d.js';
 import {workspace} from './workspaces.js';
 import {state,notify} from './state.js';
@@ -28,6 +30,8 @@ export const motion={cameraFollow:true,cameraInitialized:false,lastCameraId:null
 const playerEntity=()=>findPlayerActor(state.entities,{mode:'2d'});
 export function resetGame(){motion.cameraInitialized=false;motion.lastCameraId=null;stopPhysics2d()}
 
+// The strategy camera stays over the tilemaps (their drawn rectangles), or is free when there is none.
+function strategyBounds2d(entities){let b=null;for(const t of entities){if(!t?.tilemap2d||t.enabled===false)continue;const m=mapBounds2d(t.tilemap2d),x=Number(t.x)||0,y=Number(t.y)||0;b=b?{minX:Math.min(b.minX,x),maxX:Math.max(b.maxX,x+m.w),minY:Math.min(b.minY,y),maxY:Math.max(b.maxY,y+m.h)}:{minX:x,maxX:x+m.w,minY:y,maxY:y+m.h}}return b}
 /** The 2D camera: a Camera 2D object when the scene has one, else it follows the « Player » object. */
 export function followPlayer(player,canvas,dt){
  if(!canvas)return;
@@ -35,7 +39,8 @@ export function followPlayer(player,canvas,dt){
  if(cam){
   // Device pixel ratio matches the renderer (capped at 2) for Pixel Perfect.
   const viewport={width:canvas.clientWidth,height:canvas.clientHeight,pixelRatio:Math.min(2,globalThis.devicePixelRatio||1)};
-  setCameraOutput2d(cam,cameraLayout2d(cam,viewport));
+  const layout=cameraLayout2d(cam,viewport);setCameraOutput2d(cam,layout);
+  if(cam.camera2d?.mode==='strategy'&&state.playing)updateStrategyCamera2d(cam,{keys:gameplayInputBlocked()?new Set():state.keys,dt,bounds:strategyBounds2d(state.entities),zoom:layout?.zoom||1});
   const target=cameraView2d(cam,state.entities,viewport,dt,{snap:!motion.cameraInitialized||motion.lastCameraId!==cam.id,previous:state.camera});
   if(target)Object.assign(state.camera,target);
   motion.lastCameraId=cam.id;motion.cameraInitialized=true;
@@ -120,7 +125,7 @@ export function startGameSimulation(){
 /** Mouse position in the world, for scripts (Input.mousePosition). */
 export const pointer={x:0,y:0,down:false};
 export function bindGameInput(canvas){
- bindPointerState(canvas);
+ bindPointerState(canvas);bindStrategyInput(canvas);
  canvas.addEventListener('pointermove',e=>{const rect=canvas.getBoundingClientRect(),c=state.camera;pointer.x=((e.clientX-rect.left)*canvas.clientWidth/rect.width-c.x)/c.zoom;pointer.y=((e.clientY-rect.top)*canvas.clientHeight/rect.height-c.y)/c.zoom});
  canvas.addEventListener('pointerdown',e=>{if(state.playing&&e.button===0)pointer.down=true});
  const release=()=>{pointer.down=false};globalThis.addEventListener?.('pointerup',release);globalThis.addEventListener?.('blur',release);

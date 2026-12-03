@@ -17,7 +17,10 @@ export const STRATEGY_MODES_3D=Object.freeze(['isometric','strategy']);
 export const defaultStrategyCamera3d=(mode='isometric')=>({
  angle:'dimetric',pitch:mode==='strategy'?50:30,yaw:45,zoom:mode==='strategy'?24:10,controls:mode==='strategy',
  panSpeed:1,edgeScroll:true,rotateStep:90,zoomMin:mode==='strategy'?6:3,zoomMax:mode==='strategy'?80:40,
- tilt:mode==='strategy',tiltMin:25,tiltMax:75,follow:true
+ tilt:mode==='strategy',tiltMin:25,tiltMax:75,follow:true,
+ // ISO.10 (3D): objects in front of the target drawn see-through. On for cameras created from the menu;
+ // a camera saved without the field keeps every object opaque (see strategySettings3d).
+ fadeOccluders:true,fadeAlpha:.3
 });
 export function strategySettings3d(raw={},mode='isometric'){
  const d=defaultStrategyCamera3d(mode),s={...d,...(raw&&typeof raw==='object'?raw:{})};
@@ -26,7 +29,8 @@ export function strategySettings3d(raw={},mode='isometric'){
  const tiltMin=clamp(n(s.tiltMin,25),5,89),tiltMax=Math.max(tiltMin,clamp(n(s.tiltMax,75),5,89));
  return {angle,pitch:angle==='custom'||mode==='strategy'?clamp(n(s.pitch,mode==='strategy'?50:30),5,89):ISO_PITCHES[angle],yaw:n(s.yaw,45),zoom:clamp(n(s.zoom,d.zoom),zoomMin,zoomMax),
   controls:s.controls===true,panSpeed:clamp(n(s.panSpeed,1),0,20),edgeScroll:s.edgeScroll!==false,rotateStep:clamp(n(s.rotateStep,90),0,180),zoomMin,zoomMax,
-  tilt:s.tilt===true,tiltMin,tiltMax,follow:s.follow!==false};
+  tilt:s.tilt===true,tiltMin,tiltMax,follow:s.follow!==false,
+  fadeOccluders:raw?.fadeOccluders===true,fadeAlpha:clamp(n(s.fadeAlpha,.3),.05,1)};
 }
 
 // ---- Input (wheel, pointer inside the canvas), shared by 2D and 3D ------------------------------------------

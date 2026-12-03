@@ -2,6 +2,7 @@
 // and the vegetation scatter drawn over them. Deterministic from the seed. Writes the tilemap's
 // base layer with the built-in tiles; the painted look is in gaia-2d-look.js.
 import {createNoise2d,seededRandom} from './gaia-terrain-look.js';
+import {MAX_ISO_LEVEL,isoStepAllowed2d,isoCell2d} from './iso-heights-2d.js';
 import {hash2d,look2d,LOOK_2D_SCHEMA,SPRITE_KINDS_2D,isWater2d,cellCenter2d,cellAtPoint2d,mapBounds2d} from './gaia-2d-look.js';
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const num=(v,d)=>Number.isFinite(Number(v))?Number(v):d;
@@ -21,7 +22,10 @@ export function world2dSettings(input={}){
  let columns=Math.round(clamp(num(input.columns,view==='side'?240:view==='iso'?64:128),16,1024)),rows=Math.round(clamp(num(input.rows,view==='side'?64:view==='iso'?64:128),12,1024));
  if(columns*rows>MAX_CELLS)rows=Math.floor(MAX_CELLS/columns);
  return {view,preset,columns,rows,seed:Math.round(clamp(num(input.seed,1),1,999999)),water:clamp(num(input.water,.35),0,1),
-  caves:input.caves===true,rivers:input.rivers!==false,temperature:clamp(num(input.temperature,15),-40,60)};
+  caves:input.caves===true,rivers:input.rivers!==false,temperature:clamp(num(input.temperature,15),-40,60),
+  // ISO.11: isometric worlds can be built in height levels (0 = flat, as before), with stairs between them.
+  // (Up to 256 × 256 cells: the stair pass visits the map once per stair.)
+  levels:view==='iso'&&columns*rows<=65536?Math.round(clamp(num(input.levels,0),0,MAX_ISO_LEVEL)):0};
 }
 const fbm=(noise,x,y,octaves=4,gain=.5)=>{let s=0,a=1,f=1,n=0;for(let i=0;i<octaves;i++){s+=noise(x*f,y*f)*a;n+=a;a*=gain;f*=2.03}return s/n};
 
@@ -91,7 +95,71 @@ function topWorld(s){
    rivers.push(path.length);
   }
  }
- return {cells,rivers};
+ return {cells,rivers,grid,landFrom:sandT};
+}
+
+// ISO.11: terraces of an isometric world. The land above the shore is cut into `levels` bands of its own
+// relief (water and beaches stay at level 0); then stairs are added, one at a time, until every walkable
+// cell that a stair can reach is connected to the largest area (the paths' own step rule decides).
+function isoTerraces2d(map,world,s){
+ const {columns:C,rows:R}=s,grid=world.grid,cells=map.cells,heights={},walk=(c,r)=>{const k=cells[c+','+r];return !!k&&!isWater2d(k)&&k!=='rock'&&k!=='wall'};
+ let lo=Infinity,hi=-Infinity;for(let i=0;i<C*R;i++)if(grid[i]>=world.landFrom){lo=Math.min(lo,grid[i]);hi=Math.max(hi,grid[i])}
+ if(!(hi>lo))return {levels:0,stairs:0};
+ for(let r=0;r<R;r++)for(let c=0;c<C;c++){const h=grid[r*C+c];if(h<world.landFrom||isWater2d(cells[c+','+r]))continue;const level=Math.min(s.levels,Math.floor((h-lo)/(hi-lo)*(s.levels+1)));if(level>0)heights[c+','+r]=level}
+ const steps=[[1,0,'SE'],[-1,0,'NW'],[0,1,'SW'],[0,-1,'NE']],inside=(c,r)=>c>=0&&r>=0&&c<C&&r<R,H=(c,r)=>heights[c+','+r]||0;
+ const set=(c,r,v)=>{if(v>0)heights[c+','+r]=v;else delete heights[c+','+r]};
+ // Terraces small enough to be noise (under 6 cells) take the level most of their neighbours have.
+ for(let pass=0;pass<3;pass++){const seen=new Set();
+  for(let r0=0;r0<R;r0++)for(let c0=0;c0<C;c0++){const k0=c0+','+r0;if(seen.has(k0)||!walk(c0,r0))continue;const level=H(c0,r0),part=[[c0,r0]],queue=[[c0,r0]],around=new Map();seen.add(k0);
+   while(queue.length){const [c,r]=queue.pop();for(const [dc,dr] of steps){const x=c+dc,y=r+dr;if(!inside(x,y)||!walk(x,y))continue;const k=x+','+y;if(H(x,y)!==level){around.set(H(x,y),(around.get(H(x,y))||0)+1);continue}if(seen.has(k))continue;seen.add(k);part.push([x,y]);queue.push([x,y])}}
+   if(part.length<6&&around.size){const next=[...around].sort((a,b)=>b[1]-a[1]||a[0]-b[0])[0][0];for(const [c,r] of part)set(c,r,next)}}
+ }
+ // Neighbours at most one level apart (a stair climbs one level): lower each cell to its lowest neighbour + 1.
+ const smooth=()=>{for(let changed=true,guard=0;changed&&guard<16;guard++){changed=false;for(let r=0;r<R;r++)for(let c=0;c<C;c++){if(!walk(c,r))continue;let low=Infinity;for(const [dc,dr] of steps){const x=c+dc,y=r+dr;if(inside(x,y)&&walk(x,y))low=Math.min(low,H(x,y))}if(low+1<H(c,r)){set(c,r,low+1);delete map.stairs?.[c+','+r];changed=true}}}};
+ smooth();
+ map.heights=heights;map.stairs={};map.revision=(Number(map.revision)||0)+1;
+ const regions=()=>{const id=new Int32Array(C*R).fill(-1),sizes=[];
+  for(let r0=0;r0<R;r0++)for(let c0=0;c0<C;c0++){if(id[r0*C+c0]>=0||!walk(c0,r0))continue;const n=sizes.length,queue=[[c0,r0]];id[r0*C+c0]=n;let size=0;
+   while(queue.length){const [c,r]=queue.pop();size++;for(const [dc,dr] of steps){const nc=c+dc,nr=r+dr;if(!inside(nc,nr)||id[nr*C+nc]>=0||!walk(nc,nr)||!isoStepAllowed2d(map,c,r,dc,dr))continue;id[nr*C+nc]=n;queue.push([nc,nr])}}
+   sizes.push(size)}
+  return {id,sizes}};
+ let stairs=0;
+ const addStairs=()=>{for(let pass=0;pass<512;pass++){
+  const {id,sizes}=regions();if(sizes.length<2)return;const best=new Map();
+  // A stair on a lower cell L of one region, rising towards a cell one level up in another region, with
+  // its foot (the cell behind) at L's level: it joins the two.
+  for(let r=0;r<R;r++)for(let c=0;c<C;c++){
+   const a=id[r*C+c];if(a<0||map.stairs[c+','+r])continue;const h=isoCell2d(map,c,r).height;
+   for(const [dc,dr,dir] of steps){
+    const uc=c+dc,ur=r+dr,fc=c-dc,fr=r-dr;if(!inside(uc,ur)||!inside(fc,fr))continue;const b=id[ur*C+uc];
+    if(b<0||b===a||isoCell2d(map,uc,ur).height!==h+1||map.stairs[uc+','+ur]||!walk(fc,fr)||isoCell2d(map,fc,fr).height!==h||map.stairs[fc+','+fr]||id[fr*C+fc]!==a)continue;
+    // One stair per pair of areas and per pass (the best by a stable hash), then the areas are recounted.
+    const pair=Math.min(a,b)+':'+Math.max(a,b),score=hash2d(c,r,s.seed+31),known=best.get(pair);if(!known||score<known.score)best.set(pair,{c,r,dir,score,cells:[c+','+r,uc+','+ur,fc+','+fr]});
+   }
+  }
+  if(!best.size)return;const used=new Set();
+  for(const b of best.values()){if(b.cells.some(k=>used.has(k)))continue;for(const k of b.cells)used.add(k);map.stairs[b.c+','+b.r]=b.dir}
+  map.revision++;
+ }};
+ // Where no stair fits (a narrow pocket between rocks), the smaller area takes the level of the area it
+ // touches: every place the flat world could reach stays reachable.
+ for(let round=0;round<8;round++){
+  addStairs();
+  const {id,sizes}=regions();if(sizes.length<2)break;const main=sizes.indexOf(Math.max(...sizes));let merged=false;
+  const order=sizes.map((size,i)=>[size,i]).filter(([,i])=>i!==main).sort((x,y)=>x[0]-y[0]).map(([,i])=>i),done=new Set();
+  for(const region of order){
+   if(done.has(region))continue;let target=null;
+   for(let k=0;k<C*R&&target===null;k++){if(id[k]!==region)continue;const c=k%C,r=Math.floor(k/C);
+    for(const [dc,dr] of steps){const x=c+dc,y=r+dr;if(inside(x,y)&&id[y*C+x]>=0&&id[y*C+x]!==region&&!done.has(id[y*C+x])){target=H(x,y);break}}}
+   if(target===null)continue;
+   for(let k=0;k<C*R;k++)if(id[k]===region){const c=k%C,r=Math.floor(k/C);set(c,r,target);delete map.stairs[c+','+r]}
+   done.add(region);merged=true;
+  }
+  if(!merged)break;
+  smooth();map.revision++;
+ }
+ stairs=Object.keys(map.stairs).length;if(!stairs)delete map.stairs;
+ return {levels:s.levels,stairs};
 }
 
 export function generateWorld2d(entity,input={}){
@@ -99,14 +167,17 @@ export function generateWorld2d(entity,input={}){
  const s=world2dSettings(input),size=Math.max(8,Math.min(128,Math.round(num(map.tileSize,32))));
  const world=s.view==='side'?sideWorld(s):topWorld(s);
  map.columns=s.columns;map.rows=s.rows;map.cells=world.cells;map.activeLayer=0;
+ // Heights belong to the generated world: a new world replaces them (flat when levels = 0).
+ delete map.heights;delete map.stairs;
  // Isometric view: the top-view world on an isometric grid (Unity Grid Cell Layout « Isometric »).
  if(s.view==='iso')map.layout='isometric';else delete map.layout;
+ const relief=s.view==='iso'&&s.levels>0?isoTerraces2d(map,world,s):null;
  map.look2d={...(look2d(map.look2d)||{}),schema:LOOK_2D_SCHEMA,enabled:true,view:s.view,seed:s.seed,parallax:map.look2d?.parallax!==false};
  if(s.view==='side')map.solidKinds=[...SIDE_SOLID_KINDS];else delete map.solidKinds;
  map.world2d={schema:'warlike.tilemap.world.v1',...s,...(world.surface?{groundRow:[...world.surface].sort((a,b)=>a-b)[Math.floor(world.surface.length/2)]}:{})};
  map.revision=(Number(map.revision)||0)+1;
  {const b=mapBounds2d(map);entity.w=b.w;entity.h=b.h}
- return {view:s.view,preset:s.preset,columns:s.columns,rows:s.rows,cells:Object.keys(world.cells).length,rivers:world.rivers?.length||0,surface:world.surface,sea:world.sea};
+ return {view:s.view,preset:s.preset,columns:s.columns,rows:s.rows,cells:Object.keys(world.cells).length,rivers:world.rivers?.length||0,surface:world.surface,sea:world.sea,levels:relief?.levels||0,stairs:relief?.stairs||0};
 }
 
 // ---- Vegetation -----------------------------------------------------------------------------------------

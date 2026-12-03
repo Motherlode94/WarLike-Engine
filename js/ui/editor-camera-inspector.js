@@ -75,6 +75,8 @@ export function renderEditorCameraInspector(parent,object){
   if(s.controls){number('panSpeed','Vitesse de déplacement',0,20,.1);flag('edgeScroll','Défilement par les bords de l’écran');number('rotateStep','Pas de rotation Q / E (°, 0 = aucun)',0,180,5);number('zoomMin','Zoom minimum',.5,1000,.5);number('zoomMax','Zoom maximum',.5,5000,.5);
    if(!iso){flag('tilt','Inclinaison R / F');if(s.tilt){number('tiltMin','Inclinaison min (°)',5,89,1);number('tiltMax','Inclinaison max (°)',5,89,1)}}}
   else flag('follow','Suivre la cible');
+  // ISO.10 (3D): what stands between the target and the camera is drawn see-through in Play.
+  flag('fadeOccluders','Objets transparents devant la cible');if(s.fadeOccluders)number('fadeAlpha','Opacité des objets devant (0,05 – 1)',.05,1,.05);
  };
  const L=cameraLensLimits3d,lens=cameraLens3d(camera);
  // Unity Camera: lens and output of the image.

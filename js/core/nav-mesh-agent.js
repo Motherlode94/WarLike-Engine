@@ -5,6 +5,7 @@
 // static solid colliders taller than a step, Nav Mesh Obstacles (Carve) block it, Nav Mesh Surfaces bound
 // it, Nav Mesh Links join separate areas. Units: metres in the component (64 scene pixels = 1 m).
 import {findEnginePath} from './native-3d.js';
+import {findPath} from './pathfinding.js';
 import {navBlockers,navLinks,routeThroughLinks} from './unity-misc-components.js';
 import {solidBody3d,activeBody3d} from './collision-3d.js';
 import {solidCollider2d,colliderRect2d} from './physics-2d.js';
@@ -39,7 +40,13 @@ export function navGroundHeight(terrains,p){
 /** @param {any[]} terrains @param {{x:number,y:number}} a @param {{x:number,y:number}} b @param {number} slope */
 export function navTerrainSegment(terrains,a,b,slope=45){
  const start=navGroundHeight(terrains,a),end=navGroundHeight(terrains,b);
- if(start===null&&end===null)return true;
+ if(start===null&&end===null){
+  // Flat scenes outside Gaia remain supported, but do not skip a terrain crossed in between.
+  const dx=b.x-a.x,dy=b.y-a.y,count=Math.ceil(Math.hypot(dx,dy)/(PX*.25));
+  if(count>4096)return false;
+  for(let i=1;i<count;i++)if(navGroundHeight(terrains,{x:a.x+dx*i/count,y:a.y+dy*i/count})!==null)return false;
+  return true;
+ }
  if(start===null||end===null)return false;
  const length=Math.hypot(b.x-a.x,b.y-a.y)/PX;if(!length)return true;
  const count=Math.max(1,Math.ceil(length/.25));if(count>4096)return false;
@@ -79,7 +86,13 @@ export function setAgentDestination(entities,o,target,mode){
  const terrains=mode==='3d'?navTerrains(entities):[],slope=n(o.characterController?.slopeLimit,45);
  const find=(/** @type {{x:number,y:number}} */a,/** @type {{x:number,y:number}} */b)=>{
   const path=findEnginePath(a,b,obstacles,options);if(!terrains.length)return path;
-  let previous=a;for(const point of path){if(!navTerrainSegment(terrains,previous,point,slope))return [];previous=point}return path;
+  const allowed=(/** @type {{x:number,y:number}} */from,/** @type {{x:number,y:number}} */to)=>navTerrainSegment(terrains,from,to,slope);
+  let previous=a,valid=path.length>0;
+  for(const point of path){if(!allowed(previous,point)){valid=false;break}previous=point}
+  if(valid)return path;
+  // A terrain-aware A* explores alternative edges instead of rejecting the planar route.
+  // Native pathfinding currently accepts rectangles only, so use the shared JS search for this fallback.
+  return findPath(a,b,obstacles,{...options,smooth:false,edgeAllowed:allowed});
  };
  let path=Math.hypot(target.x-start.x,target.y-start.y)<1?[]:find(start,target);
  if(!path?.length&&Math.hypot(target.x-start.x,target.y-start.y)>=1){const links=navLinks(entities);path=links.length?routeThroughLinks(start,target,links,find)||[]:[]}

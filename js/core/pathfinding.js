@@ -82,6 +82,9 @@ export function findPath(start,goal,obstacles=[],options={}){
  const xg=Math.floor(goal.x/cell),yg=Math.floor(goal.y/cell);
  const minX=Math.min(x0,xg)-16,maxX=Math.max(x0,xg)+16;
  const minY=Math.min(y0,yg)-16,maxY=Math.max(y0,yg)+16;
+ const edgeAllowed=typeof options.edgeAllowed==='function'?options.edgeAllowed:null;
+ const point=(x,y)=>x===x0&&y===y0?start:x===xg&&y===yg?goal:{x:(x+.5)*cell,y:(y+.5)*cell};
+ if(edgeAllowed&&x0===xg&&y0===yg)return edgeAllowed(start,goal)?[{x:goal.x,y:goal.y}]:[];
  const blocked=new Set();
  for(const o of obstacles){
   if(!o||!Number.isFinite(o.x)||!Number.isFinite(o.y)||!Number.isFinite(o.w)||!Number.isFinite(o.h))continue;
@@ -97,12 +100,13 @@ export function findPath(start,goal,obstacles=[],options={}){
   if(node.g!==best.get(key(node.x,node.y)))continue;
   if(node.x===xg&&node.y===yg){
    const path=[];let n=node;while(n){path.push({x:(n.x+.5)*cell,y:(n.y+.5)*cell});n=n.prev}
-   path.reverse();path.shift();path.push({x:goal.x,y:goal.y});
-   return options.smooth===false?path:smoothPath(start,path,obstacles,{padding:smoothingPadding(options)});
+   path.reverse();path.shift();if(edgeAllowed)path.pop();path.push({x:goal.x,y:goal.y});
+   return edgeAllowed||options.smooth===false?path:smoothPath(start,path,obstacles,{padding:smoothingPadding(options)});
   }
   for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
    const x=node.x+dx,y=node.y+dy,k=key(x,y),g=node.g+1;
    if(x<minX||x>maxX||y<minY||y>maxY||blocked.has(k)||g>= (best.get(k)??Infinity))continue;
+   if(edgeAllowed&&!edgeAllowed(point(node.x,node.y),point(x,y)))continue;
    best.set(k,g);open.push({x,y,g,f:g+heuristic(x,y),prev:node});
   }
  }

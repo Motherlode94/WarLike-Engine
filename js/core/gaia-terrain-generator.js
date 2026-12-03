@@ -123,13 +123,16 @@ export function generateTerrainRelief(entity,input={}){
  // Terraces last, so erosion does not wash the ledges away.
  const steps=s.terraces||(s.preset==='cliffs'?6:0);
  if(steps){const jitter=createNoise2d(s.seed+31);terrace(h,steps,i=>jitter((i%n)/n*4,Math.floor(i/n)/n*4)*.25);normalize(h)}
+ // The lowest ground keeps a few metres above the heightfield base, so rivers and
+ // lakes can still dig their bed there.
+ const floor=clamp(4/s.height,0,.15);
  t.height=s.height;
- for(let i=0;i<h.length;i++)t.heights[i]=Math.round(clamp(h[i],0,1)*1e4)/1e4;
+ for(let i=0;i<h.length;i++)t.heights[i]=Math.round(clamp(floor+h[i]*(1-floor),0,1)*1e4)/1e4;
  if(!Array.isArray(t.paint)||t.paint.length!==n*n)t.paint=Array(n*n).fill('grass');
  entity.terrainNature3d=terrainNatureLook(entity.terrainNature3d)||terrainNatureLook({seed:s.seed});
  entity.terrainRevision3d=(Number(entity.terrainRevision3d)||0)+1;
  entity.visible=true;
- return {resolution:n,size:t.size,height:t.height,settings:s};
+ return {resolution:n,size:t.size,height:t.height,floor:floor*s.height,settings:s};
 }
 
 // Slope in degrees at a grid sample, from central differences in metres.

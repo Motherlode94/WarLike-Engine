@@ -20,7 +20,8 @@ test('every relief preset writes a valid, deterministic Gaia heightfield that su
   assert(validTerrainHeightfield(t),preset);
   assert.equal(t.size,120);assert.equal(t.height,30);assert.equal(result.resolution,61);
   assert.deepEqual(t.heights,b.terrainHeightfield.heights,preset+' must be deterministic');
-  assert(Math.max(...t.heights)===1&&Math.min(...t.heights)===0,preset+' uses the full height');
+  assert(Math.max(...t.heights)===1,preset+' reaches the full height');
+  assert(Math.abs(Math.min(...t.heights)*30-4)<.01,preset+' keeps 4 m under the lowest ground for river beds');
   assert(a.terrainRevision3d>0);
   const reopened=JSON.parse(JSON.stringify(a));
   assert(validTerrainHeightfield(reopened.terrainHeightfield));

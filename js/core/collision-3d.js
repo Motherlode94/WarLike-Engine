@@ -3,6 +3,7 @@
 import {traceNativeSegments3d} from './native-3d.js';
 import {terrainFloorAt3d} from './gaia-terrain-physics.js';
 import {collisionBackend3d} from './collision-backend-3d.js';
+import {activeWaterQuery} from './gaia-water.js';
 const n=(v,d=0)=>Number.isFinite(Number(v))?Number(v):d;
 const epsilon=.00001;
 const axes=[['x','w'],['y','d'],['z','h']];
@@ -28,7 +29,25 @@ export function supportBody3d(o,entities,tolerance=2.3){
  const box=collisionBox3d(o);return entities.filter(e=>e!==o&&solidBody3d(e)&&!e.terrainHeightfield).find(e=>{const b=collisionBox3d(e);return overlapAxis(box,b,'x','w')&&overlapAxis(box,b,'y','d')&&Math.abs(box.z-b.z-b.h)<=tolerance})||null;
 }
 // Axis sweeps prevent tunnelling independently of frame time or obstacle thickness.
-export function moveBody3d(body,dx,dy,dz,entities,{recover=true,ignore=null,preview=false,slide=true}={}){
+// Gaia water (rivers, lakes): a character with the water above its hips swims. It moves at
+// SWIM_SPEED of its walking speed and floats with its head out instead of sinking to the
+// bottom; it counts as grounded at the surface, so jumping lifts it out. Frozen water is ice.
+export const SWIM_SPEED=.55;
+const swimmer3d=o=>o.type==='player'||o.type==='character'||!!o.controller3d||!!o.characterController||o.playable3d===true;
+export function moveBody3d(body,dx,dy,dz,entities,options={}){
+ const water=!options.preview&&swimmer3d(body)?activeWaterQuery()?.at((n(body.x)+n(body.w,32)/2)/64,(n(body.y)+n(body.depth3d,body.h||32)/2)/64):null;
+ const height=n(body.h,32)/64,base=n(body.elevation3d);
+ if(water&&!water.phase.frozen&&water.level>base+height*.35){
+  const float=water.level-height*.6;
+  if(n(dz)<=0)dz=Math.max(n(dz),(float-base)*64*.35);
+  const result=moveBodyOnce3d(body,n(dx)*SWIM_SPEED,n(dy)*SWIM_SPEED,dz,entities,options);
+  if(Math.abs(n(body.elevation3d)-float)<.3)result.grounded=true;
+  result.swimming=true;body.swimming3d=true;return result;
+ }
+ if(body.swimming3d)body.swimming3d=false;
+ return moveBodyOnce3d(body,dx,dy,dz,entities,options);
+}
+function moveBodyOnce3d(body,dx,dy,dz,entities,{recover=true,ignore=null,preview=false,slide=true}={}){
  const backend=collisionBackend3d();
  // slide:false stops at the first contact (a character standing on a ledge does not slide off its corner).
  if(backend?.owns(body)&&entities.includes(body))return backend.move(body,dx,dy,dz,{ignore,entities,preview,slide});

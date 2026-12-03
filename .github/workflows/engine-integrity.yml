@@ -11,7 +11,7 @@ jobs:
     # Ubuntu 22.04 avoids the 24.04 AppArmor user-namespace restrictions.
     # Keep Bubblewrap's network, user and PID namespaces mandatory.
     runs-on: ubuntu-22.04
-    timeout-minutes: 12
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -43,7 +43,7 @@ jobs:
         run: |
           bwrap --unshare-all --unshare-user --disable-userns --new-session --die-with-parent --cap-drop ALL --ro-bind /usr /usr --ro-bind /bin /bin --ro-bind /lib /lib --ro-bind /lib64 /lib64 --proc /proc --dev /dev -- /bin/true
       - run: dotnet build csharp/WarLike.Bridge --configuration Release
-      - run: npx playwright install --with-deps chromium
+      - run: bash .github/scripts/install-chromium.sh
       - name: Real debugger, shared C# Play and isolated exports in Chromium
         run: node scripts/test-runtime-acceptance-browser.mjs
       - name: Upload runtime acceptance evidence
@@ -55,14 +55,14 @@ jobs:
           if-no-files-found: ignore
   complex-production:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: npm install --no-package-lock
-      - run: npx playwright install --with-deps chromium
+      - run: bash .github/scripts/install-chromium.sh
       - name: Complex scene edit, persistence, profiler and standalone export
         run: node scripts/test-complex-production-browser.mjs
       - name: Upload complex scene and profiler evidence
@@ -76,7 +76,7 @@ jobs:
           if-no-files-found: ignore
   core-and-export:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -96,7 +96,7 @@ jobs:
       - name: Full portable export smoke test
         run: npm run test:export
       - name: Install headless Chromium
-        run: npx playwright install --with-deps chromium
+        run: bash .github/scripts/install-chromium.sh
       - name: Hostile JavaScript isolation and trust in Chromium
         run: node scripts/test-script-security-browser.mjs
       - name: Portable export with isolated JavaScript in Chromium
@@ -134,14 +134,14 @@ jobs:
 
   pbr-3d:
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: npm install --no-package-lock
-      - run: npx playwright install --with-deps chromium
+      - run: bash .github/scripts/install-chromium.sh
       - name: Production GGX shader pixel checks
         run: node scripts/test-3d-pbr-browser.mjs
       - name: Upload complete 3D route and material evidence

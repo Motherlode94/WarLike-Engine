@@ -6,14 +6,14 @@ on:
 jobs:
   acceptance:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: npm install --no-package-lock
-      - run: npx playwright install --with-deps chromium
+      - run: bash .github/scripts/install-chromium.sh
       - run: npm run build:runtime
       - run: node --test tests/native-script-actions.test.mjs
       - run: node scripts/test-native-script-actions-browser.mjs

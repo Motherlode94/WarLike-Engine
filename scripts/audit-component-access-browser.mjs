@@ -135,7 +135,12 @@ try{
   page.off('console',onConsole);
   await page.waitForTimeout(1500);
   const playErrors=[...pageErrors];
-  await page.locator('#play').click();
+  // Match the editor's existing mouse-release workflow before a real Stop click.
+  // Some components capture the pointer during Play; wait until it is released.
+  await page.evaluate(()=>{if(document.pointerLockElement)document.exitPointerLock()});
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(()=>document.pointerLockElement===null);
+  if(await run(page,`const {state}=await L('core/state.js');return state.playing===true`))await page.locator('#play').click();
   await until(page,`const {state}=await L('core/state.js');return state.playing===false`,60000);
   const stopped=await run(page,`const {state}=await L('core/state.js');return JSON.parse(JSON.stringify(state.entities))`);
   for(const row of rows){if(!row.created||row.dotnet)continue;const id=10+rows.indexOf(row),a=reopened.find(e=>e.id===id),b=stopped.find(e=>e.id===id);row.playStop=!!b&&JSON.stringify(a)===JSON.stringify(b);if(!row.playStop)row.notes.push('Stop ne restaure pas l’objet à l’identique')}

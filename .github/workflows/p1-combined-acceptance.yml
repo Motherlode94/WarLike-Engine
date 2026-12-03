@@ -10,7 +10,7 @@ concurrency:
 jobs:
   camera-terrain-legacy:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -19,7 +19,7 @@ jobs:
       - name: Install browser dependencies
         run: |
           npm install --no-package-lock
-          npx playwright install --with-deps chromium
+          bash .github/scripts/install-chromium.sh
       - name: Confirm clean starter has only 3 objects
         run: node --test tests/clean-starter-scene.test.mjs
       - name: Main Camera real WebGL preview

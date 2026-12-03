@@ -7,14 +7,14 @@ permissions:
 jobs:
   strategy-camera:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: npm install --no-package-lock
-      - run: npx playwright install --with-deps chromium
+      - run: bash .github/scripts/install-chromium.sh
       - run: npm run build:runtime
       - run: node --test tests/strategy-camera.test.mjs
       - name: Isometric / strategy cameras 3D and 2D, Play and export

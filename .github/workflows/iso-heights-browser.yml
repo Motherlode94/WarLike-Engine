@@ -7,14 +7,14 @@ permissions:
 jobs:
   iso-heights:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: npm install --no-package-lock
-      - run: npx playwright install --with-deps chromium
+      - run: bash .github/scripts/install-chromium.sh
       - run: npm run build:runtime
       - run: node --test tests/iso-heights-2d.test.mjs
       - name: Heights, stairs, see-through walls, Play, save and export

@@ -52,6 +52,8 @@ import {sequenceRuntime} from './logic-sequences.js';
 import {solidBody3d} from './collision-3d.js';
 import {state} from './state.js';
 import {terrainSurfaceMesh3d} from './gaia-terrain-sculpt.js';
+import {createWaterPass3d} from './gaia-water-pass.js';
+import {validRiver,validLake,riverMesh,lakeMesh,waterStyles} from './gaia-water.js';
 import {validTerrainScatter,scatterInstances,scatterObstacleSignature,scatterMesh,scatterKinds} from './gaia-scatter.js';
 import {tickFxRuntime} from './fx-runtime.js';
 import {timelinePreview} from './timeline-preview.js';
@@ -492,6 +494,8 @@ export function createRenderer3d(vp){
  try{if(gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS)>=9){const tile=graphicsProfile3d().shadowSize>=2048?512:256;localShadowAtlas=createSunShadowMap3d(gl,{width:tile*LOCAL_SHADOW_COLUMNS,height:tile*LOCAL_SHADOW_ROWS});localShadowAtlas.tile=tile}}catch{localShadowAtlas=null}
  let postStack=null;try{postStack=createPostStack3d(gl);}catch(error){console.warn('Post-processing 3D indisponible :',error.message);}
  let skyPass=null;try{skyPass=createSkyPass3d(gl);}catch(error){console.warn('Ciel 3D indisponible :',error.message);}
+ let waterPass=null;try{waterPass=createWaterPass3d(gl);}catch(error){console.warn('Eau Gaia indisponible :',error.message);}
+ const waterMeshes=new Map();
  const viewModelUniform=loc('uViewModel'),viewBasisUniform=loc('uViewBasis');
  const useAffineUniform=loc('uUseAffine'),affineMatrixUniform=loc('uAffineMatrix'),affineNormalUniform=loc('uAffineNormal');
  const aPos=gl.getAttribLocation(program,'aPosition'),aNormal=gl.getAttribLocation(program,'aNormal'),aTexcoord=gl.getAttribLocation(program,'aTexcoord');
@@ -731,6 +735,28 @@ export function createRenderer3d(vp){
   const opaqueDraws=[],transparentDraws=[];
   // Gaia scatter (vegetation and rocks): instances rebuilt only when the terrain, the
   // painted density or the roads and objects they avoid change; frozen while playing.
+  // Gaia water: the mesh follows the river or lake data and the terrain revisions.
+  const drawGaiaWater=o=>{
+   const tiles=state.entities.filter(t=>validTerrainHeightfield(t.terrainHeightfield)&&t.enabled!==false);
+   const data=o.gaiaRiver3d||o.gaiaLake3d,signature=JSON.stringify(data)+'|'+tiles.map(t=>t.id+':'+(t.terrainRevision3d||0)+':'+(Number(t.elevation3d)||0)).join(',');
+   let cached=waterMeshes.get(o.id);
+   if(!cached||cached.signature!==signature){
+    if(cached?.mesh.buffer)waterPass.release(cached.mesh.buffer);
+    let built={data:new Float32Array(0),count:0};
+    try{built=validRiver(o.gaiaRiver3d)?riverMesh(o.gaiaRiver3d,tiles):lakeMesh(o.gaiaLake3d,tiles)}catch(error){if(!o._waterWarning){console.warn('[WarLike] Eau '+o.name+' :',error.message);o._waterWarning=true}}
+    cached={signature,mesh:{buffer:built.count?waterPass.upload(built.data):null,count:built.count},info:built,center:[(Number(o.x)+(Number(o.w)||0)/2)/64,Number(o.elevation3d)||0,(Number(o.y)+(Number(o.depth3d??o.h)||0)/2)/64]};
+    waterMeshes.set(o.id,cached);
+   }
+   if(!cached.mesh.count)return;
+   const style=waterStyles[data.style]||waterStyles.clear,look={shallow:style.shallow,deep:style.deep,foam:style.foam,flow:o.gaiaRiver3d?o.gaiaRiver3d.flow:0,depthScale:o.gaiaRiver3d?Math.max(.5,o.gaiaRiver3d.depth/1.4):1};
+   view3d.lastWaterStats={...(view3d.lastWaterStats||{}),[o.id]:{triangles:cached.mesh.count/3,falls:cached.info.falls||0,flooded:cached.info.flooded||0}};
+   submit(cached.center,()=>{
+    // The camera of the pass being drawn (main view, camera stack or preview) is read back from the main program.
+    const get=uniform=>gl.getUniform(program,uniform);
+    const camera={eye:get(u.eye),right:get(u.right),up:get(u.up),forward:get(u.forward),aspect:get(u.aspect),projectionFactor:get(u.projectionFactor),near:get(u.nearClip),far:get(u.farClip),orthographic:u.orthographic?get(u.orthographic):false,orthoSize:u.orthoSize?get(u.orthoSize):5};
+    waterPass.draw(cached.mesh,look,{camera,sunDir:solar.direction,sunColor:solar.color,sunIntensity:solar.intensity,ambient:solar.ambient,sky:solar.sky.map(v=>Math.pow(v,2.2)),exposure:renderQuality.exposure3d,fogDensity:renderQuality.fog3d,toneMapping:graphicsProfile3d().toneMapping,time:now/1000});
+   },true,null);
+  };
   const drawTerrainScatter=(o,terrainSignature)=>{
    let cached=scatterCache.get(o.id);
    const signature=state.playing&&cached?cached.signature:terrainSignature+'|'+(o.terrainScatter3d.revision||0)+'|'+(Number(o.elevation3d)||0)+'|'+scatterObstacleSignature(state.entities);
@@ -908,6 +934,13 @@ export function createRenderer3d(vp){
      gl.drawArrays(gl.TRIANGLES,0,cached.mesh.count);
     },false,o);
     if(instancingReady&&validTerrainScatter(o.terrainScatter3d))drawTerrainScatter(o,signature);
+    continue;
+   }
+   // Gaia rivers and lakes: their own water shader, in the transparent pass.
+   // Unreadable water data (a later version, a damaged file) is kept and simply not drawn.
+   if(o.gaiaRiver3d||o.gaiaLake3d){
+    if(waterPass&&!shadowOnly&&(validRiver(o.gaiaRiver3d)||validLake(o.gaiaLake3d)))drawGaiaWater(o);
+    else if(!o._waterWarning&&!validRiver(o.gaiaRiver3d)&&!validLake(o.gaiaLake3d)){console.warn('[WarLike] Eau '+o.name+' : données illisibles, conservées sans affichage');o._waterWarning=true}
     continue;
    }
    if(o.water3d?.enabled){

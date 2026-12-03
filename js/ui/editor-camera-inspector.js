@@ -3,6 +3,7 @@ import {cameraLens3d,cameraLensLimits3d} from '../core/scene-camera-3d.js';
 import {sceneCameraTargets3d} from '../core/camera-transition-3d.js';
 import {state,notify} from '../core/state.js';
 import {record} from '../core/history.js';
+import {strategySettings3d,STRATEGY_MODES_3D} from '../core/strategy-camera.js';
 // Unity-like dedicated Inspector for the actual scene Camera used in Game/Play.
 // The viewport frustum is editor-only, but lens changes affect runtime WebGL.
 export function renderEditorCameraInspector(parent,object){
@@ -57,6 +58,24 @@ export function renderEditorCameraInspector(parent,object){
   row.append(box);fields.append(row);
  };
  const section=(label,note)=>{const h=document.createElement('h4');h.className='editor-camera-section';h.textContent=label;fields.append(h);if(note){const p=document.createElement('p');p.className='editor-camera-hint';p.textContent=note;fields.append(p)}};
+ // ISO.01 / ISO.08: angle, zoom and Play controls of the isometric / strategy rig (sceneCamera3d.strategy).
+ const strategyEditor=()=>{
+  const iso=camera.mode==='isometric',s=strategySettings3d(camera.strategy,camera.mode);
+  section(iso?'Isométrique':'Stratégie (RTS)',iso?'Projection orthographique à angle fixe, comme une vue isométrique ; suit la cible si les contrôles sont coupés.':'Perspective vue de haut : déplacement, zoom à la molette, rotation Q / E, inclinaison R / F.');
+  const put=(key,value)=>commit('strategy',{...(camera.strategy&&typeof camera.strategy==='object'?camera.strategy:{}),[key]:value});
+  const row=(label,input)=>{const r=document.createElement('label');r.className='editor-camera-property';const c=document.createElement('span');c.textContent=label;input.disabled=state.playing;input.setAttribute('aria-label','Camera · '+label);r.append(c,input);fields.append(r)};
+  const number=(key,label,min,max,step)=>{const input=document.createElement('input');input.type='number';input.min=String(min);input.max=String(max);input.step=String(step);input.value=String(s[key]);
+   input.onchange=()=>{const v=Number(input.value);if(!input.value.trim()||!Number.isFinite(v)||v<min||v>max){input.setCustomValidity('Valeur entre '+min+' et '+max+'.');input.reportValidity();return}input.setCustomValidity('');put(key,v)};row(label,input)};
+  const flag=(key,label)=>{const r=document.createElement('label');r.className='editor-camera-flag';const box=document.createElement('input');box.type='checkbox';box.checked=s[key]===true;box.disabled=state.playing;box.setAttribute('aria-label','Camera · '+label);box.onchange=()=>put(key,box.checked);r.append(box,document.createTextNode(label));fields.append(r)};
+  if(iso){const select=document.createElement('select');for(const [v,t] of [['dimetric','Dimétrique 2:1 · 30°'],['isometric','Isométrique vraie · 35,26°'],['custom','Personnalisé']]){const o=document.createElement('option');o.value=v;o.textContent=t;select.append(o)}select.value=s.angle;select.onchange=()=>put('angle',select.value);row('Angle',select)}
+  if(!iso||s.angle==='custom')number('pitch',iso?'Inclinaison (°)':'Inclinaison de départ (°)',5,89,1);
+  number('yaw','Orientation (°)',-360,360,1);
+  number('zoom',iso?'Zoom · demi-hauteur (m)':'Distance (m)',.5,5000,.5);
+  flag('controls','Contrôles en Play (déplacer, zoomer, tourner)');
+  if(s.controls){number('panSpeed','Vitesse de déplacement',0,20,.1);flag('edgeScroll','Défilement par les bords de l’écran');number('rotateStep','Pas de rotation Q / E (°, 0 = aucun)',0,180,5);number('zoomMin','Zoom minimum',.5,1000,.5);number('zoomMax','Zoom maximum',.5,5000,.5);
+   if(!iso){flag('tilt','Inclinaison R / F');if(s.tilt){number('tiltMin','Inclinaison min (°)',5,89,1);number('tiltMax','Inclinaison max (°)',5,89,1)}}}
+  else flag('follow','Suivre la cible');
+ };
  const L=cameraLensLimits3d,lens=cameraLens3d(camera);
  // Unity Camera: lens and output of the image.
  section('Camera','Comme le composant Camera de Unity : objectif et sortie de l’image.');
@@ -78,7 +97,7 @@ export function renderEditorCameraInspector(parent,object){
  toggle('enabled','Camera active');
  // Cinemachine-like controller: which camera is live and how it moves.
  section('Contrôleur virtuel','Comme une Cinemachine Camera : la priorité la plus haute pilote l’image.');
- choice('mode','Mode',[['fixed','Fixed · Transform'],['thirdPerson','Third Person · souris'],['firstPerson','First Person · souris']]);
+ choice('mode','Mode',[['fixed','Fixed · Transform'],['thirdPerson','Third Person · souris'],['firstPerson','First Person · souris'],['isometric','Isométrique · orthographique'],['strategy','Stratégie (RTS) · perspective']]);
  field('priority','Priority',-100,100,1);
  const targets=sceneCameraTargets3d(state.entities,object);
  const targetRow=document.createElement('label');targetRow.className='editor-camera-property';
@@ -95,6 +114,7 @@ export function renderEditorCameraInspector(parent,object){
   field('distance','Distance (m)',.3,40,.1);field('height','Hauteur (m)',-5,12,.1);
   field('shoulderOffset','Épaule (m)',-3,3,.1);
  }
+ if(STRATEGY_MODES_3D.includes(camera.mode))strategyEditor();
  section('Scene View');
  toggle('showFrustum','Afficher le frustum dans Scene');
  toggle('showPreview','Afficher l’aperçu du cadrage dans Scene');

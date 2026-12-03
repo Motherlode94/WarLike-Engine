@@ -179,7 +179,7 @@ export function createScriptApi(entity,ctx,clock,component,scripts=null){
   if(name==='mesh.visible'){if(!three)throw Error('Mesh Renderer 3D requis.');warScriptValue('bool',value);entity.visible=value;return;}
   if(name.startsWith('camera.')){
    const camera=cameraConfig(),field=name.slice(7);if(!camera)throw Error('Composant caméra absent.');
-   if(field==='mode'){if(!(three?['firstPerson','thirdPerson',...(entity.sceneCamera3d?['fixed','follow']:[])]:['fixed','follow']).includes(value))throw Error('Mode caméra invalide.');camera.mode=value;return;}
+   if(field==='mode'){if(!(three?['firstPerson','thirdPerson',...(entity.sceneCamera3d?['fixed','follow','isometric','strategy']:[])]:['fixed','follow',...(entity.camera2d?['strategy']:[])]).includes(value))throw Error('Mode caméra invalide.');camera.mode=value;return;}
    if(field==='distance'||field==='height'){if(!three)throw Error('Propriété caméra 3D requise.');camera[field]=bounded(value,field==='height'?-10:.1,100);return;}
    if(Object.hasOwn(cameraFields,field)){
     if(three&&field==='zoom'||!three&&field==='fieldOfView')throw Error('Propriété caméra incompatible avec la dimension.');

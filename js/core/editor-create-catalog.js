@@ -9,6 +9,7 @@ import {defaultUiCanvas,defaultUiRect,defaultUiElement} from './ui-canvas-layout
 import {defaultUiToggle,defaultUiSlider,defaultUiDropdown,defaultUiInputField,defaultUiScrollRect,defaultUiScrollbar,defaultEventSystem} from './ui-layout-components.js';
 import {defaultSceneCamera} from './scene-camera-3d.js';
 import {defaultSceneCamera2d} from './scene-camera-2d.js';
+import {defaultStrategyCamera3d} from './strategy-camera.js';
 import {defaultTilemap2d} from './tilemap-2d.js';
 import {defaultTextMesh} from './text-mesh.js';
 import {defaultVolume} from './volume.js';
@@ -20,8 +21,8 @@ import {defaultBoxCollider2d} from './unity-physics-2d.js';
 import {defaultLight2d} from './light-2d.js';
 
 export const sceneCreateItems=[
- {group:'Essentiels',items:[['empty','GameObject vide'],['text-mesh','Text Mesh · texte dans le monde'],['main-camera','Main Camera'],['camera','Rig de caméra (suit l’objet « Player »)']]},
- {group:'Objets 2D',items:[['camera-2d','Main Camera 2D'],['sprite-2d','Sprite / Rectangle'],['platform-2d','Physics · Static Sprite'],['physics-2d','Physics · Dynamic Sprite'],['tilemap-2d','Tilemap 2D']]},
+ {group:'Essentiels',items:[['empty','GameObject vide'],['text-mesh','Text Mesh · texte dans le monde'],['main-camera','Main Camera'],['iso-camera','Caméra isométrique 3D'],['strategy-camera','Caméra stratégie (RTS) 3D'],['camera','Rig de caméra (suit l’objet « Player »)']]},
+ {group:'Objets 2D',items:[['camera-2d','Main Camera 2D'],['strategy-camera-2d','Caméra stratégie (RTS) 2D'],['sprite-2d','Sprite / Rectangle'],['platform-2d','Physics · Static Sprite'],['physics-2d','Physics · Dynamic Sprite'],['tilemap-2d','Tilemap 2D']]},
  {group:'Objets 3D',items:[['cube','Cube'],['sphere','Sphère'],['capsule','Capsule'],['cylinder','Cylindre'],['plane','Plan / Sol'],['quad','Quad']]},
  {group:'Éclairage et audio',items:[['directional-light','Directional Light'],['point-light','Point Light'],['spot-light','Spot Light'],['global-light-2d','Global Light 2D'],['spot-light-2d','Spot Light 2D'],['audio-source','Audio Source']]},
  {group:'Rendu de la scène · volumes, ciel, météo',items:[['global-volume','Global Volume'],['box-volume','Box Volume'],['sky','Ciel · soleil, lune, étoiles'],['weather','Météo']]},
@@ -70,7 +71,8 @@ export function createSceneItem(kind,{openBlueprint=()=>{}}={}){
  if(!createKinds.has(kind))return false;
  if(state.playing)return false;
  if(primitiveIds[kind]&&workspace.mode!=='3d')return false;
- if(['camera-2d','sprite-2d','platform-2d','physics-2d','tilemap-2d','global-light-2d','spot-light-2d'].includes(kind)&&workspace.mode!=='2d')return false;
+ if(['iso-camera','strategy-camera'].includes(kind)&&workspace.mode!=='3d')return false;
+ if(['camera-2d','strategy-camera-2d','sprite-2d','platform-2d','physics-2d','tilemap-2d','global-light-2d','spot-light-2d'].includes(kind)&&workspace.mode!=='2d')return false;
  const id=state.nextId++;
  let o;
  if(primitiveIds[kind]){
@@ -90,6 +92,8 @@ export function createSceneItem(kind,{openBlueprint=()=>{}}={}){
   if(kind==='platform-2d'){Object.assign(o,{name:'Static Sprite '+id,w:256,h:28,color:'#657486',solid2d:true,boxCollider2d:defaultBoxCollider2d()})}
   if(kind==='physics-2d'){Object.assign(o,{name:'Dynamic Sprite '+id,boxCollider2d:defaultBoxCollider2d(),rigidbody2d:defaultRigidbody2d(),color:'#e5ab68'})}
   if(kind==='empty'){Object.assign(o,{name:'GameObject '+id,visible:false,collision3d:false,solid2d:false,solid3d:false})}
+  if(kind==='iso-camera'||kind==='strategy-camera'){const mode=kind==='iso-camera'?'isometric':'strategy';Object.assign(o,{name:(mode==='isometric'?'Iso Camera ':'Strategy Camera ')+id,x:0,y:0,elevation3d:0,visible:false,collision3d:false,sceneCamera3d:{...defaultSceneCamera(),mode,priority:10,strategy:defaultStrategyCamera3d(mode)}})}
+  if(kind==='strategy-camera-2d'){Object.assign(o,{name:'Strategy Camera 2D '+id,x:120,y:120,w:32,h:24,visible:false,collision3d:false,camera2d:{...defaultSceneCamera2d(),mode:'strategy',priority:10}})}
   if(kind==='main-camera'){Object.assign(o,{name:'Main Camera '+id,x:0,y:320,elevation3d:2,rotation:180,rotationX3d:0,visible:false,collision3d:false,sceneCamera3d:defaultSceneCamera()})}
   if(kind==='camera'){Object.assign(o,{name:'Camera Rig '+id,visible:false,collision3d:false,cameraRig:{mode:'thirdPerson',distance:5,height:.75,collision:true}})}
   if(kind==='point-light'||kind==='spot-light'){Object.assign(o,{name:kind==='spot-light'?'Spot Light':'Point Light',lightType:kind==='spot-light'?'spot':'point',lightEnabled:true,lightColor:'#ffcd8a',lightIntensity:3,lightRange:13,lightAngle:45,elevation3d:2.5})}

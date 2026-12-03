@@ -14,6 +14,7 @@ import {createRoadSpline,sampleRoadSpline,roadSplineEntity,editRoadSpline} from 
 import {previewRoadGrade,applyRoadGradePlan} from './gaia-road-grading.js';
 import {cityBuildingsAlongRoad} from './gaia-city-builder.js';
 import {createGaiaNaturePanel} from './gaia-nature-panel.js';
+import {createGaiaWaterTools} from './gaia-water-tools.js';
 import {paintTerrainScatter} from './gaia-scatter.js';
 import {findGaiaRoadJunctions,roadJunctionEntity,roadJunctionBuffers3d} from './gaia-road-junctions.js';
 
@@ -105,6 +106,16 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
  const selectedTerrain=()=>state.entities.find(o=>state.selected.includes(o.id)&&(o.name==='Terrain'||o.terrainHeightfield||o.type==='terrain3d'));
  const nature=createGaiaNaturePanel({selectedTerrain,record,notify,isPlaying:()=>state.playing,entities:()=>state.entities,anchor:terrainTools});
  terrainTools.prepend(nature.toggle);host.append(nature.panel);
+ // Rivers and lakes: traced on any Gaia terrain under the pointer.
+ const pointerOnGaia=event=>{
+  const rect=canvas.getBoundingClientRect(),ray=gizmoPointerRay(event.clientX,event.clientY,rect,getCamera());if(!ray)return null;
+  for(const tile of gaiaTiles()){const hit=terrainRayHit(ray,tile);if(hit&&heightfieldAt3d(tile.terrainHeightfield,hit.x,hit.z)!==null)return hit}
+  return null;
+ };
+ const water=createGaiaWaterTools({host,canvas,toolbar:terrainTools,state,record,notify,pointerOnGaia,tiles:()=>gaiaTiles(),field,inputCss:'background:#293c43;color:#eaf5ed;border:1px solid #66837a;padding:4px',
+  project:p=>{const rect=canvas.getBoundingClientRect();return project3d(p,getCamera(),rect.width,rect.height)},
+  beforeActivate:()=>{terrainMode.value='off';roadMode=false;roadDraft=null;roadDrag=null}});
+ terrainMode.addEventListener('change',()=>{if(terrainMode.value!=='off')water.cancel()});
  const selectedRoad=()=>state.entities.find(o=>state.selected.includes(o.id)&&o.roadSpline);
 
  const roadOverlay=el('svg',{class:'warlike-gaia-road-overlay','aria-label':'Tracé Road Editor sur Gaia'});
@@ -265,7 +276,7 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
  roadButton.onclick=()=>{
   if(state.playing)return;
   if(!roadMode&&!selectedRoad()&&!gaiaTiles().length)return;
-  invalidateGrade();roadMode=!roadMode;roadDraft=null;roadDrag=null;terrainMode.value='off';syncRoadControls();redrawRoad();
+  invalidateGrade();water.cancel();roadMode=!roadMode;roadDraft=null;roadDrag=null;terrainMode.value='off';syncRoadControls();redrawRoad();
  };
  roadFinish.onclick=()=>{invalidateGrade();roadMode=false;roadDraft=null;roadDrag=null;syncRoadControls();redrawRoad()};
  roadWidth.onchange=()=>{
@@ -359,7 +370,8 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
  let drag=null,lastTool='';
  const tool=()=>document.querySelector('.scene-tools [data-tool].active')?.dataset.tool||'move';
  const center=()=>{
-  const all=state.entities.filter(o=>state.selected.includes(o.id)&&!o.roadSpline);
+  // Roads, rivers and lakes are edited through their own points and settings, not the Transform gizmo.
+  const all=state.entities.filter(o=>state.selected.includes(o.id)&&!o.roadSpline&&!o.gaiaRiver3d&&!o.gaiaLake3d);
   if(!all.length)return null;
   // Unity Tool Handle Position: Pivot = the active (last selected) object, Center = the whole selection.
   const active=[...state.selected].reverse().map(id=>all.find(o=>o.id===id)).find(Boolean)||all[0];
@@ -377,7 +389,8 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
  const redraw=()=>{
   placement.hidden=!view3d.enabled||state.playing;if(placement.hidden)placement.open=false;
   const selected=center(),selectedObject=state.entities.find(o=>state.selected.includes(o.id)&&o.sceneCamera3d);
-  terrainTools.hidden=!view3d.enabled||state.playing||(!selectedTerrain()&&!selectedRoad());
+  terrainTools.hidden=!view3d.enabled||state.playing||(!selectedTerrain()&&!selectedRoad()&&!water.selected()&&!water.active());
+  water.sync();
   if(terrainTools.hidden||!selectedTerrain())nature.close();
   syncRoadControls();redrawRoad();
   terrainTools.style.display=terrainTools.hidden?'none':'flex';

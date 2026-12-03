@@ -116,3 +116,21 @@ public class Grow : MonoBehaviour {
  const expr={$expr:'proceduralValue',type:dataNodePorts({kind:'data',op:'proceduralValue'}).outputs[0].type,property:'height',inputs:{object:{entityId:1}}};
  assert.equal(evaluateDataExpression(expr,{entities:[o]}),5);
 });
+
+import {carryRegisteredComponents} from '../js/core/component-import.js';
+test('scene JSON import keeps a valid procedural recipe, drops an invalid one', () => {
+ const ok={},bad={};
+ carryRegisteredComponents({proceduralModel:{recipe:column(),values:{height:3}}},ok);
+ assert.deepEqual(ok.proceduralModel,{recipe:column(),values:{height:3}});
+ carryRegisteredComponents({proceduralModel:{recipe:{schema:'x'}}},bad);
+ assert.equal(bad.proceduralModel,undefined);
+});
+
+import {importedModels3d} from '../js/assets/real-models-3d.js';
+test('a script animating a parameter keeps a bounded number of models (older ones are released)', () => {
+ const r=column();r.params[0].max=1000;const o={id:5,name:'Animé',type:'mesh3d',x:0,y:0,w:64,h:64,depth3d:64,proceduralModel:{recipe:r,values:{height:2}}};
+ const session=()=>[...importedModels3d.values()].filter(a=>a.sessionOnly).length,before=session();
+ for(let i=0;i<100;i++)setProceduralValue(o,'height',3+i*.5);
+ assert.ok(session()-before<=65,'models kept: '+(session()-before));
+ assert.ok(model3dById(o.model3dId),'the model in use is never released');
+});

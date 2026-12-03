@@ -4,11 +4,16 @@
 // Blueprint (« Modèle procédural · Régler un paramètre »). Changes made while the game runs are undone at Stop,
 // like any other change of the scene.
 import {buildProceduralMesh,proceduralMeshToGlb,validateRecipe,recipeValues} from './procedural-mesh.js';
-import {registerLocalModel} from '../assets/real-models-3d.js';
+import {registerLocalModel,forgetSessionModel} from '../assets/real-models-3d.js';
 
 // Same recipe and values → same model (no new GLB when a script sets the same value every frame).
+// Models built here live for the session: a model leaves the cache when 64 newer ones were built, and is
+// released (list, geometry, GPU buffers) once no object built here still uses it.
 const built=new Map();
 const MAX_BUILT=64;
+const users=new Map();// model id → objects using it (set by applyProceduralModel)
+const cachedIds=()=>new Set([...built.values()].map(b=>b.asset.id));
+function release(/** @type {string} */id){if(!users.get(id)&&!cachedIds().has(id)){users.delete(id);forgetSessionModel(id)}}
 /** The procedural data of an object, checked, or null. @param {any} o */
 export function proceduralModelOf(o){
  const data=o?.proceduralModel;if(!data||typeof data!=='object')return null;
@@ -19,16 +24,19 @@ export function proceduralModelAsset(recipe,values,{name=recipe.name}={}){
  const key=JSON.stringify([recipe,values]);if(built.has(key))return built.get(key);
  const mesh=buildProceduralMesh(recipe,values),glb=proceduralMeshToGlb(mesh,{recipe,name});
  const asset=registerLocalModel(new File([glb],'procedural.glb',{type:'model/gltf-binary'}),{license:'Généré dans WarLike (recette procédurale)'});
- asset.name=name;asset.category=recipe.category||'Props';
+ asset.name=name;asset.category=recipe.category||'Props';asset.sessionOnly=true;
  const result={asset,mesh};built.set(key,result);
- if(built.size>MAX_BUILT)built.delete(built.keys().next().value);
+ if(built.size>MAX_BUILT){const [oldest,entry]=built.entries().next().value;built.delete(oldest);release(entry.asset.id)}
  return result;
 }
 /** Gives an object a generated model of its real size, standing on the same spot. @param {any} o @param {{asset:any,mesh:any}} made */
 export function applyProceduralModel(o,made){
  const cx=(Number(o.x)||0)+(Number(o.w)||0)/2,cz=(Number(o.y)||0)+(Number(o.depth3d??o.h)||0)/2,size=made.mesh.bounds.size;
  o.w=Math.max(4,size[0]*64);o.h=Math.max(4,size[1]*64);o.depth3d=Math.max(4,size[2]*64);o.x=cx-o.w/2;o.y=cz-o.depth3d/2;
+ const previous=o.model3dId;
  o.model3dId=made.asset.id;o.meshShape='glb';
+ if(made.asset.sessionOnly)users.set(made.asset.id,(users.get(made.asset.id)||0)+1);
+ if(previous&&previous!==made.asset.id&&users.has(previous)){users.set(previous,users.get(previous)-1);release(previous)}
  o.proceduralModel={...o.proceduralModel,values:made.mesh.values};
  return o;
 }

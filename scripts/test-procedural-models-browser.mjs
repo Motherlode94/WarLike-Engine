@@ -100,6 +100,10 @@ try{
  if(await page.locator('#hubOverlay').isVisible())await page.locator('#hubClose').click();
  const reopened=await generated(page);
  assert.equal(reopened?.model3dId,applied.model3dId,'the object is in the reopened scene');
+ assert.equal(reopened.proceduralModel?.recipe?.name,'Clôture','its recipe is kept with the scene');
+ // Scene JSON export / import keeps the recipe too (importScene).
+ const imported=await run(page,`const [{state},{importScene}]=await Promise.all([L('core/state.js'),L('core/scene.js')]);const data=JSON.stringify({entities:state.entities,camera:state.camera});await importScene({text:async()=>data});return state.entities.find(o=>o.model3dId===arg)?.proceduralModel?.values?.height??null`,applied.model3dId);
+ assert.equal(imported,2,'scene JSON import keeps proceduralModel');
  await until(page,`const {model3dById}=await L('assets/real-models-3d.js');return !!model3dById(arg)?.file`,applied.model3dId,30000);
  await until(page,`const [{view3d},{state}]=await Promise.all([L('core/viewport-3d.js'),L('core/state.js')]);const o=state.entities.find(e=>e.id===arg);return !!view3d.placementGeometryFor?.(o)`,placed.id,60000);
  checks.push('Saved, page reloaded, project reopened: the model is restored from the local library and drawn');

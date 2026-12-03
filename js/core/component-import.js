@@ -5,6 +5,8 @@
 // silently on a load path.
 import {componentChoices} from './component-definitions.js';
 import {componentRegistryVersion} from './component-registry.js';
+import {validateRecipe} from './procedural-mesh.js';
+const CARRIED_DATA=new Map([['proceduralModel',(/** @type {any} */v)=>{try{validateRecipe(v.recipe);return !v.values||plain(v.values)}catch{return false}}]]);
 const plain=value=>value!==null&&typeof value==='object'&&!Array.isArray(value)&&(Object.getPrototypeOf(value)===Object.prototype||Object.getPrototypeOf(value)===null);
 const FORBIDDEN=new Set(['__proto__','prototype','constructor','id','name','type','x','y','w','h','color','parentId']);
 // Cached, but refreshed when an extension registers or unregisters a component:
@@ -32,6 +34,15 @@ export function carryRegisteredComponents(source,target,{maxBytes=262144}={}){
   let size;try{size=JSON.stringify(value).length}catch{continue}
   if(size>maxBytes)continue;
   target[id]=structuredClone(value);carried.push(id);
+ }
+ // Object data that is not a component but belongs to the scene: a procedural model's recipe and values
+ // (procedural-runtime.js), kept only when the recipe is valid.
+ for(const [key,valid] of CARRIED_DATA){
+  if(!Object.hasOwn(source,key)||Object.hasOwn(target,key))continue;
+  const value=source[key];if(!plain(value)||!jsonSafe(value))continue;
+  let size;try{size=JSON.stringify(value).length}catch{continue}
+  if(size>maxBytes||!valid(value))continue;
+  target[key]=structuredClone(value);carried.push(key);
  }
  // GameObject active state (SetActive): absent means active.
  if(source.enabled===false&&!Object.hasOwn(target,'enabled'))target.enabled=false;

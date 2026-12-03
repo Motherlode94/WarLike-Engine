@@ -121,6 +121,13 @@ if(!globalThis.__WARLIKE_RUNTIME__)await ensureBundledModels();
 // Exported catalog entries override built-in remote links so packaged games load
 // their locally bundled GLB rather than fetching the original URL.
 export const model3dById=id=>importedModels3d.get(id)||bundledModelLookup.get(id)||null;
+// Models made while the game runs (procedural models) can be released: the session list and the geometry
+// cache forget them, and the viewers that registered a listener free their GPU buffers.
+const forgottenListeners=new Set();
+/** @param {(id:string)=>void} listener */
+export function onModelForgotten(listener){forgottenListeners.add(listener);return ()=>forgottenListeners.delete(listener)}
+/** Forgets a model registered in this session (never a bundled or persisted one). @param {string} id */
+export function forgetSessionModel(id){if(!importedModels3d.get(id)?.sessionOnly)return false;importedModels3d.delete(id);modelCache.delete(id);for(const listener of forgottenListeners){try{listener(id)}catch{}}return true}
 const identity=()=>[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
 const mul=(a,b)=>{const o=new Array(16).fill(0);for(let c=0;c<4;c++)for(let r=0;r<4;r++)for(let k=0;k<4;k++)o[c*4+r]+=a[k*4+r]*b[c*4+k];return o};
 const transform=(m,p,w=1)=>[m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12]*w,m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13]*w,m[2]*p[0]+m[6]*p[1]+m[10]*p[2]+m[14]*w];

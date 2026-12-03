@@ -31,5 +31,27 @@ export function createSpatialIndex3d(entities,{cellSize=128,filter=()=>true}={})
   for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++)for(const item of cells.get(key(x,z))||[])found.add(item);
   return [...found];
  };
- return {query,cellCount:cells.size};
+ /**
+  * Horizontal rectangle distance, optionally including elevation in scene pixels.
+  * @param {{x:number,y:number,z?:number}} point @param {number} radius
+  * @param {{vertical?:boolean,limit?:number,filter?:(object:any)=>boolean}} options
+  */
+ const queryRadius=(point,radius,options={})=>{
+  if(!Number.isFinite(point?.x)||!Number.isFinite(point?.y)||!Number.isFinite(radius)||radius<0)throw RangeError('Invalid spatial query');
+  const vertical=options.vertical===true;
+  if(vertical&&!Number.isFinite(point.z))throw RangeError('Invalid elevation');
+  const limit=options.limit===undefined?Infinity:Math.max(0,Math.floor(finite(options.limit)));
+  const candidates=query({x:point.x-radius,y:point.y-radius,w:radius*2,depth3d:radius*2});
+  const result=[];
+  for(const o of candidates){
+   if(options.filter&&!options.filter(o))continue;
+   const x=finite(o.x),y=finite(o.y),w=Math.max(1,finite(o.w,32)),d=Math.max(1,finite(o.depth3d,o.h||32));
+   const dx=Math.max(x-point.x,0,point.x-x-w),dy=Math.max(y-point.y,0,point.y-y-d);
+   const z=finite(o.elevation3d)*64,h=Math.max(1,finite(o.h,32)),pz=finite(point.z);
+   const dz=vertical?Math.max(z-pz,0,pz-z-h):0,distance=Math.hypot(dx,dy,dz);
+   if(distance<=radius)result.push({entity:o,distance});
+  }
+  return result.sort((a,b)=>a.distance-b.distance).slice(0,limit);
+ };
+ return {query,queryRadius,cellCount:cells.size};
 }

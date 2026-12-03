@@ -73,6 +73,8 @@ export const playerModules=[
   "js/core/frustum-culling-3d.js",
   "js/core/fx-renderer-3d.js",
   "js/core/fx-runtime.js",
+  "js/core/gaia-2d-look.js",
+  "js/core/gaia-2d.js",
   "js/core/gaia-road-junctions.js",
   "js/core/gaia-road-spline.js",
   "js/core/gaia-road-streetscape.js",

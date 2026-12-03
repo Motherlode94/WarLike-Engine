@@ -1,0 +1,28 @@
+name: Gaia 2D Browser Acceptance
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  gaia-2d:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build:runtime
+      - run: node --test tests/gaia-2d.test.mjs
+      - name: Side and top worlds, vegetation, tile tools, Play, save and export in the editor
+        run: node scripts/test-gaia-2d-browser.mjs
+      - name: Upload screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gaia-2d-browser
+          path: .validation-tools/gaia-2d/
+          if-no-files-found: warn

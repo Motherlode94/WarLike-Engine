@@ -1,0 +1,28 @@
+name: Gaia Nature Browser Acceptance
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  gaia-nature:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build:runtime
+      - run: node --test tests/gaia-nature.test.mjs
+      - name: Relief, colours, vegetation, save, Play and export in the editor
+        run: node scripts/test-gaia-nature-browser.mjs
+      - name: Upload screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gaia-nature-browser
+          path: .validation-tools/gaia-nature/
+          if-no-files-found: warn

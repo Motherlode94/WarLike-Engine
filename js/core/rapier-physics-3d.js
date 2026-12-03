@@ -1,6 +1,7 @@
 import {solidBody3d,activeBody3d,supportBody3d} from './collision-3d.js';
 import {configurableJointKind} from './unity-misc-components.js';
 import {validTerrainHeightfield} from './gaia-terrain-physics.js';
+import {validTerrainScatter,scatterInstances,scatterColliders} from './gaia-scatter.js';
 import {terrainSurfaceMesh3d} from './gaia-terrain-sculpt.js';
 import {validRoadSpline,roadSurfaceBuffers3d} from './gaia-road-spline.js';
 import {roadStreetscapeBuffers3d} from './gaia-road-streetscape.js';
@@ -36,7 +37,7 @@ function wheelChassisIds(entities){
  return ids;
 }
 const dynamic=o=>(!!o.rigidbody3d?.enabled&&!o.rigidbody3d.kinematic||articulated(o))&&!characterBody3d(o)&&!o.ai?.enabled;
-const bodyConfig=o=>JSON.stringify([dynamic(o),characterBody3d(o),o.rigidbody3d,o.collider3d,o.characterController,o.boxCollider,o.sphereCollider,o.capsuleCollider,o.meshCollider,o.terrainCollider,o.hingeJoint3d,o.fixedJoint3d,o.articulationBody,o.controller3d,o.joint3d??o.characterJoint3d??o.configurableJoint3d,!!o.ai?.enabled,o.terrainHeightfield?o.terrainRevision3d||0:null,o.roadSpline?o.roadSpline:null,o.roadJunction3d?o.roadJunction3d:null,o.roadStreetscape3d||null].map((v,i)=>i===2&&v?Object.fromEntries(Object.entries(v).filter(([k])=>!['vx','vy','vz'].includes(k))):v));
+const bodyConfig=o=>JSON.stringify([dynamic(o),characterBody3d(o),o.rigidbody3d,o.collider3d,o.characterController,o.boxCollider,o.sphereCollider,o.capsuleCollider,o.meshCollider,o.terrainCollider,o.hingeJoint3d,o.fixedJoint3d,o.articulationBody,o.controller3d,o.joint3d??o.characterJoint3d??o.configurableJoint3d,!!o.ai?.enabled,o.terrainHeightfield?o.terrainRevision3d||0:null,o.terrainHeightfield&&o.terrainScatter3d?o.terrainScatter3d.revision??0:null,o.roadSpline?o.roadSpline:null,o.roadJunction3d?o.roadJunction3d:null,o.roadStreetscape3d||null].map((v,i)=>i===2&&v?Object.fromEntries(Object.entries(v).filter(([k])=>!['vx','vy','vz'].includes(k))):v));
 const scenePosition=o=>({x:n(o.x),y:n(o.y),z:n(o.elevation3d)});
 const terrainPose=o=>(o.roadSpline||o.roadJunction3d)?{x:0,y:0,z:0}:o.terrainHeightfield&&validTerrainHeightfield(o.terrainHeightfield)?{x:o.terrainHeightfield.offsetX,y:n(o.elevation3d),z:o.terrainHeightfield.offsetZ}:colliderPosition3d(o);
 const velocity=o=>({x:n(o.rigidbody3d?.vx),y:n(o.rigidbody3d?.vy),z:n(o.rigidbody3d?.vz)});
@@ -185,6 +186,15 @@ export function createRapierScene(RAPIER,entities,gravity=15){
    if(!affine&&!terrainGeometry)colliderDesc.setTranslation?.(g.offset.x,g.offset.y,g.offset.z);
    colliderDesc.setRestitution?.(clamp(o.rigidbody3d?.restitution??.2,0,1));colliderDesc.setFriction?.(clamp(o.terrainCollider?.friction??o.rigidbody3d?.friction??.82,0,2));if(isDynamic)colliderDesc.setMass?.(mass);
    collider=world.createCollider(colliderDesc,body);
+   // Gaia scatter: tree trunks and rocks block characters and vehicles in Play.
+   if(terrainGeometry&&validTerrainScatter(o.terrainScatter3d)&&typeof RAPIER.ColliderDesc.cylinder==='function'){
+    const pose=terrainPose(o);
+    for(const c of scatterColliders(scatterInstances(o,entities)).slice(0,8000)){
+     const desc=RAPIER.ColliderDesc.cylinder(c.height/2,Math.max(.05,c.radius));
+     desc.setTranslation?.(c.x-pose.x,c.y-pose.y+c.height/2,c.z-pose.z);desc.setFriction?.(.7);
+     extraColliders.push(world.createCollider(desc,body));
+    }
+   }
   }
   const controller=isCharacter||o.ai?.enabled?controllerFor(world,o):null;
   actors.set(o.id,{body,collider,extraColliders,controller,entity:o,geometry:g,width:n(o.w,32)/64,depth:n(o.depth3d,o.h||32)/64,height:n(o.h,32)/64,isDynamic,isKinematic,isCharacter,config:bodyConfig(o),affineHullSignature:affine?.signature||null,lastPosition:scenePosition(o),lastVelocity:velocity(o),lastRotation:rotation});

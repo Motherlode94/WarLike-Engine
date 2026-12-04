@@ -1,0 +1,28 @@
+name: Real 3D Project Browser Acceptance
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  real-project-3d:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock
+      - run: bash .github/scripts/install-chromium.sh
+      - run: npm run build:runtime
+      - run: node --test tests/creative-runtime.test.mjs tests/character-controller-support.test.mjs
+      - name: Animated GLB + Animator + Rigidbody + WarNode, and Character Controller + WarScript — editor Play, Stop, save/reopen, Web export
+        run: node scripts/test-real-project-3d-browser.mjs
+      - name: Upload screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: real-project-3d-browser
+          path: .validation-tools/real-project-3d/
+          if-no-files-found: warn

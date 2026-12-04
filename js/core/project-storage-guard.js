@@ -10,10 +10,11 @@ const isWorkspaceSnapshot=value=>value&&typeof value==='object'&&
  });
 
 export function saveProjectSafely(storage,key,data,writeIndex){
- let original;
- try{original=storage.getItem(key)}catch{return false}
+ let original,serialized;
+ try{original=storage.getItem(key);serialized=JSON.stringify(data)}catch{return false}
  // Do not replace a known-good backup with malformed or partial JSON.
- if(original!==null){
+ // An unchanged autosave must not rotate away the previous distinct recovery snapshot.
+ if(original!==null&&original!==serialized){
   try{
    if(isWorkspaceSnapshot(JSON.parse(original))){
     storage.setItem(projectBackupKey(key),original);
@@ -21,7 +22,7 @@ export function saveProjectSafely(storage,key,data,writeIndex){
   }catch{ /* A full localStorage quota must not block an otherwise valid save. */ }
  }
  try{
-  storage.setItem(key,JSON.stringify(data));
+  if(original!==serialized)storage.setItem(key,serialized);
   writeIndex();
   return true;
  }catch(error){

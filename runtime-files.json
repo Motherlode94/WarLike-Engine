@@ -8792,6 +8792,7 @@
     "js/assets/unity-obj-export.js",
     "js/assets/warlike-original-models.js",
     "js/core/active-hierarchy.js",
+    "js/core/animated-sprites.js",
     "js/core/animation-clips.js",
     "js/core/animation-library.js",
     "js/core/animation-mask.js",

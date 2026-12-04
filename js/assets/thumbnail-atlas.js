@@ -18,7 +18,8 @@ const loadSheet=src=>{
 async function crop(dir,index,name){
  const [sheet,x,y,w,h]=index.items[name],image=await loadSheet(dir+index.sheets[sheet]);
  const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
- canvas.getContext('2d').drawImage(image,x,y,w,h,0,0,w,h);
+ // CPU-backed canvas: the crop is read back at once (toBlob); a GPU canvas would force a slow readback.
+ canvas.getContext('2d',{willReadFrequently:true}).drawImage(image,x,y,w,h,0,0,w,h);
  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
  return blob?URL.createObjectURL(blob):canvas.toDataURL('image/png');
 }

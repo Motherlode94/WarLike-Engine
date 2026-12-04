@@ -41,7 +41,6 @@ try{
  await inPage(page,`const {view3d}=await ${L('core/viewport-3d-shared.js')};Object.assign(view3d,{target:[0,0,0],yaw:.4,pitch:.6,radius:22})`);
  await inPage(page,`(await ${L('core/project-hub.js')}).saveProject()`);
  const projectData=()=>page.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('warlike.hub.project.')).sort().map(k=>[k,localStorage.getItem(k)]));
- const projectBefore=await projectData();
  const counter=page.locator('#perfCounter');
  assert.equal(await counter.isHidden(),true,'off by default');
  // ---- Affichage › Statistiques ------------------------------------------------------------------------------------
@@ -91,11 +90,18 @@ try{
  await page.locator('#play').click();await until(page,new Function(`return ${L('core/state.js')}.then(m=>!m.state.playing)`));
  const after=await settle(v=>v.fps>0);assert.ok(after.fps>0,'still measuring after Stop');
  // ---- Off, then remembered ----------------------------------------------------------------------------------------
+ // The editor autosaves the scene on its own schedule (after the scene edit and after Stop): wait until the stored
+ // project holds the scene and stays unchanged, so the comparison below sees only what toggling the counter writes.
+ await inPage(page,`(await ${L('core/project-hub.js')}).saveProject()`);
+ let projectBefore=await projectData();
+ for(let i=0;i<30;i++){await page.waitForTimeout(500);const now=await projectData();if(JSON.stringify(now)===JSON.stringify(projectBefore)&&JSON.stringify(now).includes('Cube 5'))break;projectBefore=now}
+ assert.ok(JSON.stringify(projectBefore).includes('Cube 5'),'the stored project holds the scene before the comparison');
  await options.locator('summary').click();await options.locator('#perfCounterToggle').uncheck();await options.locator('summary').click();
  await counter.waitFor({state:'hidden'});
  await page.waitForTimeout(400);
  assert.equal(await inPage(page,`return (await ${L('core/runtime-profiler.js')}).runtimeProfiler.enabled`),false,'off: no editor capture left running');
  await options.locator('summary').click();await options.locator('#perfCounterToggle').check();await options.locator('summary').click();
+ await page.waitForTimeout(1500);
  assert.deepEqual(await projectData(),projectBefore,'the counter never writes the project');
  await page.reload({waitUntil:'load'});await page.locator('body.reference-engine').waitFor();
  await page.locator('#perfCounter').waitFor();

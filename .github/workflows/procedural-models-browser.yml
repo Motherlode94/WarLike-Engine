@@ -1,0 +1,28 @@
+name: Procedural Models Browser Acceptance
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  procedural-models:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock
+      - run: bash .github/scripts/install-chromium.sh
+      - run: npm run build:runtime
+      - run: node --test tests/procedural-mesh.test.mjs
+      - name: Procedural models (create, settings, Scene, Play/Stop, save/reload, export)
+        run: node scripts/test-procedural-models-browser.mjs
+      - name: Upload screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: procedural-models-browser
+          path: .validation-tools/procedural-models/
+          if-no-files-found: warn

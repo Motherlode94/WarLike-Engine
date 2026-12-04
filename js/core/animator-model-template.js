@@ -2,21 +2,50 @@
 // Never silently invent missing animations: return explicit diagnostics instead.
 import {inspectAnimatorGraph} from './animator-graph.js';
 const LABELS={
- idle:{name:'Repos',words:/\b(idle|stand|rest|breath|wait)\b/i},
- walk:{name:'Marche',words:/\b(walk|walking|stride)\b/i},
- run:{name:'Course',words:/\b(run|running|jog|sprint)\b/i},
- jump:{name:'Saut',words:/\b(jump|leap|hop)\b/i},
- fall:{name:'Chute',words:/\b(fall|falling|drop)\b/i},
- attack:{name:'Attaque',words:/\b(attack|slash|punch|hit|strike|shoot)\b/i},
- death:{name:'Mort',words:/\b(death|die|dead)\b/i}
+ idle:{name:'Repos'},walk:{name:'Marche'},run:{name:'Course'},jump:{name:'Saut'},fall:{name:'Chute'},attack:{name:'Attaque'},death:{name:'Mort'}
 };
-const clean=s=>String(s||'').replace(/([a-z])([A-Z])/g,'$1 $2').replace(/[_-]/g,' ');
+// How a clip name is read: armature prefixes dropped (« Armature|Armature|TRex_Idle »), camelCase, digits,
+// « _ », « - », « . » and spaces split into lower-case words.
+const words=name=>String(name||'').split('|').at(-1).replace(/([a-z])([A-Z])/g,'$1 $2').replace(/([A-Za-z])(\d)/g,'$1 $2').replace(/(\d)([A-Za-z])/g,'$1 $2').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+// Each state: the words that name it (best first), words that make a clip a variant of it (carrying,
+// crouched, holding a weapon, strafing…) and words that make it something else entirely. A hit
+// *reaction* (HitReact, RecieveHit, Hit_Chest) is never an attack. Words common to every clip of a pack
+// (« Alien », « TRex ») cost the same everywhere, so the plainest clip of each state wins.
+const VARIANT=['crouch','formal','carry','holding','hold','torch','talking','talk','pistol','gun','sword','staff','spell','swim','swimming','sitting','sit','fold','arms','injured','back','left','right','strafe','aim','weapon','tall','drive','driving','wheelchair','skate','slow','ninja','push','bow','dagger','flying','fly','eating','zombie','lantern','shield','phone','rail','yes','no'];
+// The weapon is what an attack is about: it does not make an attack clip a variant.
+const WEAPONS=['sword','staff','dagger','bow','gun','pistol','shield'];
+const RULES={
+ idle:{names:['idle','stand','standing','neutral','rest','breath','breathing','wait'],not:['attack','attacking','jump','walk','run','death','hit','closed','open']},
+ walk:{names:['walk','walking','stride'],not:['jump','run','attack','death','hit']},
+ run:{names:['run','running','jog','sprint','gallop'],not:['jump','attack','shoot','death','hit']},
+ jump:{names:['jump','leap','hop'],prefer:['start','up','begin','takeoff'],avoid:['land','landing','idle','loop','air'],not:['attack','death','hit']},
+ fall:{names:['fall','falling','drop','air','airborne'],also:[['jump','loop'],['jump','idle'],['jump','air']],avoid:['land','start'],not:['attack','death','hit','to']},
+ attack:{names:['attack','melee','slash','punch','strike','swing','stab','jab','kick','bite','headbutt','cross','shoot'],avoid:['run','jump','rec','recovery','combo'],not:['hit','react','recieve','receive','knockback','hurt','damage','impact','idle','attacking','aim','reload','draw','holding','hold','death']},
+ death:{names:['death','die','dead','dying'],not:['hit']}
+};
+const NEUTRAL=new Set(['loop','cycle','fwd','forward','anim','animation','a','b','c','in','place']);
+function clipScore(key,tokens){
+ const rule=RULES[key];if(tokens.some(t=>rule.not?.includes(t)))return null;
+ let index=rule.names.findIndex(word=>tokens.includes(word)),score;
+ if(index>=0)score=100-index*3;
+ else if(rule.also?.some(pair=>pair.every(word=>tokens.includes(word))))score=70;
+ else return null;
+ for(const t of tokens){
+  if(rule.names.includes(t))continue;
+  if(rule.prefer?.includes(t))score+=8;
+  else if(rule.avoid?.includes(t))score-=12;
+  else if(VARIANT.includes(t)&&!(key==='attack'&&WEAPONS.includes(t)))score-=20;
+  else if(!NEUTRAL.has(t)&&!/^\d+$/.test(t))score-=2;
+ }
+ return score;
+}
 export function matchModelAnimationClips(clips=[]){
  const candidates=(Array.isArray(clips)?clips:[]).filter(c=>typeof(c?.name??c)==='string').map(c=>typeof c==='string'?{name:c,duration:1}:c);
  const found={};
- for(const [key,spec] of Object.entries(LABELS)){
-  const item=candidates.find(c=>spec.words.test(clean(c.name)));
-  if(item)found[key]={name:item.name,duration:Number.isFinite(item.duration)&&item.duration>.05?item.duration:1};
+ for(const key of Object.keys(LABELS)){
+  let best=null,bestScore=-Infinity;
+  for(const item of candidates){const score=clipScore(key,words(item.name));if(score!==null&&score>bestScore){best=item;bestScore=score}}
+  if(best)found[key]={name:best.name,duration:Number.isFinite(best.duration)&&best.duration>.05?best.duration:1};
  }
  return found;
 }

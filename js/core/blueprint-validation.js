@@ -13,7 +13,7 @@ export function inspectBlueprintGame(entities,{project=gameProject,requirePlayer
  const names=new Set();for(const v of project.variables||[]){if(!safeKey(v.name)||names.has(v.name))add('error','Nom de variable globale invalide ou dupliqué : '+String(v.name));names.add(v.name)}
  const ids=new Set(entities.map(o=>o.id)),knownScenes=new Set([project.activeSceneId,...project.scenes.map(s=>s.id)]);
  if(!knownScenes.has(project.startupSceneId))add('error','La scène de démarrage est absente.');
- if(requirePlayer&&!entities.some(o=>hasTag(o,'Player')||o.type==='player'||o.type==='character'||o.playable3d||o.type==='prefab'&&getAsset(o.assetId)?.category==='Characters'))add('error','Ajoute un personnage jouable.');
+ if(requirePlayer&&!entities.some(o=>hasTag(o,'Player')||o.type==='player'||o.type==='character'||o.playable3d||o.type==='prefab'&&getAsset(o.assetId)?.category==='Characters'))add('warning','Aucun personnage jouable (objet tagué « Player ») : les caméras et changements de scène qui suivent le joueur n’auront pas de cible.');// a warning: a game may have no player (puzzle, visit, cinematic); Play and export run it
  for(const o of entities)if(o.joint3d?.enabled!==false&&o.joint3d){if(!ids.has(Number(o.joint3d.targetId))||Number(o.joint3d.targetId)===o.id)add('error','Articulation : choisis un autre corps existant pour '+o.name,o.id);if(project.physics3d==='builtin')add('warning','Les articulations nécessitent Rapier.',o.id)}
  const emitted=new Set(),listened=new Map();
  // A removed node is kept in the graph and never runs: a warning, not an error, so Play and export go on.

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {defaultAnimatorGraph,inspectAnimatorGraph,animatorBlendSamples,stepAnimator,noteAnimatorAction,playAnimatorState,setAnimatorParameter,animatorPoseOptions,resetAnimators} from '../js/core/animator-graph.js';
+import {ANIMATOR_AIRBORNE_3D,defaultAnimatorGraph,inspectAnimatorGraph,animatorBlendSamples,stepAnimator,noteAnimatorAction,playAnimatorState,setAnimatorParameter,animatorPoseOptions,resetAnimators} from '../js/core/animator-graph.js';
 import {sampleRigPose} from '../js/core/gltf-animation.js';
 import {defaultFxEmitter,emitFx,tickFxRuntime,resetFxRuntime,fxRuntime,sampleFxCurve,mixFxColor,setFxQuality} from '../js/core/fx-runtime.js';
 import {sequenceInstructions,sequenceConditions,resetSequences,updateSequences,sequenceRuntime} from '../js/core/logic-sequences.js';
@@ -10,7 +10,7 @@ test('Animator locomotion uses real movement and true continuous blend weights',
  resetAnimators();const o=actor();stepAnimator(o,.05);o.x+=4.2*64*.05;const frame=stepAnimator(o,.05);assert.equal(frame.stateId,'motion');assert.ok(Math.abs(frame.parameters.speed-4.2)<.00001);const mix=animatorBlendSamples(o.animatorGraph.states[0],{speed:5.6});assert.equal(mix.length,2);assert.ok(Math.abs(mix[0].weight-.5)<.00001);assert.equal(mix[1].clip,'run');
 });
 test('Animator transitions cover powers, flight, jump, fall, death and forced states',()=>{
- const o=actor();stepAnimator(o,.05);noteAnimatorAction(o,'nova',.1);assert.equal(stepAnimator(o,.05).stateId,'cast');stepAnimator(o,.05);o.heroState={flight:true};assert.equal(stepAnimator(o,.05).stateId,'flight');o.heroState.flight=false;o.grounded3d=false;o.elevation3d=.2;assert.equal(stepAnimator(o,.05).stateId,'jump');o.elevation3d=.1;assert.equal(stepAnimator(o,.05).stateId,'fall');assert.equal(playAnimatorState(o,'attack',.5),true);assert.equal(stepAnimator(o,.05).stateId,'attack');o.stats.health=0;assert.equal(stepAnimator(o,.05).stateId,'death');assert.equal(playAnimatorState(o,'missing'),false);
+ const o=actor();stepAnimator(o,.05);noteAnimatorAction(o,'nova',.1);assert.equal(stepAnimator(o,.05).stateId,'cast');stepAnimator(o,.05);o.heroState={flight:true};assert.equal(stepAnimator(o,.05).stateId,'flight');o.heroState.flight=false;o.grounded3d=false;o.elevation3d=.2;assert.equal(stepAnimator(o,.05).stateId,'jump');o.elevation3d=-.05;assert.equal(stepAnimator(o,.05).stateId,'fall');assert.equal(playAnimatorState(o,'attack',.5),true);assert.equal(stepAnimator(o,.05).stateId,'attack');o.stats.health=0;assert.equal(stepAnimator(o,.05).stateId,'death');assert.equal(playAnimatorState(o,'missing'),false);
 });
 test('Animator events fire at normalized times once, and loops repeat deliberately',()=>{
  const o=actor(),events=[];o.animatorGraph.states[0].events=[{time:.25,type:'fx',value:'energy'}];for(let i=0;i<10;i++)stepAnimator(o,.05,{onEvent:e=>events.push(e)});assert.equal(events.filter(e=>e.type==='fx').length,1);for(let i=0;i<20;i++)stepAnimator(o,.05,{onEvent:e=>events.push(e)});assert.equal(events.filter(e=>e.type==='fx').length,2);
@@ -58,4 +58,27 @@ test('default Animator remains dead during flight, falling, powers and attacks u
  for(let i=0;i<20;i++){o.elevation3d+=i%2?.1:-.1;assert.equal(stepAnimator(o,.05).stateId,'death');}
  noteAnimatorAction(o,'attack',1);for(let i=0;i<20;i++)assert.equal(stepAnimator(o,.05).stateId,'death');
  o.stats.health=100;o.grounded3d=true;o.heroState.flight=false;assert.equal(stepAnimator(o,.05).stateId,'motion');
+});
+
+test('3D: a landing bounce of a few centimetres plays neither « jump » nor « fall »; real jumps and falls do; 2D unchanged',async()=>{
+ const {createCharacterAnimatorGraph}=await import('../js/core/animator-model-template.js');
+ const clips=['idle','walk','run','jump','fall'].map(name=>({name,duration:1}));
+ assert.deepEqual(ANIMATOR_AIRBORNE_3D,{speed:2.5,time:.25});
+ for(const make of [()=>defaultAnimatorGraph(),()=>createCharacterAnimatorGraph(clips).graph]){
+  // Rigidbody (gravity 15, restitution 0.2) dropped from 1.75 m: back up at 1.45 m/s, 0.19 s in the air.
+  const o={id:1,x:0,y:0,elevation3d:.25,grounded3d:true,animatorGraph:make()},dt=1/60,step=()=>stepAnimator(o,dt).stateId;
+  assert.equal(step(),'motion');
+  let v=1.45,z=.25;o.grounded3d=false;const air=[];
+  while(true){v-=15*dt;z+=v*dt;if(z<=.25){o.elevation3d=.25;o.grounded3d=true;air.push(step());break}o.elevation3d=z;air.push(step())}
+  assert.ok(air.length>=10,'about 0.19 s in the air: '+air.length+' frames');
+  assert.ok(air.every(s=>s==='motion'),'no « jump » / « fall » for a bounce: '+air.join(','));
+  // A real jump (5 m/s up) plays « jump » at once.
+  o.grounded3d=false;o.elevation3d+=5*dt;assert.equal(step(),'jump');
+  // Walking off a ledge: « fall » once it is really falling (about 0.17 s at gravity 15).
+  const p={id:2,x:0,y:0,elevation3d:2,grounded3d:true,animatorGraph:make()};stepAnimator(p,dt);p.grounded3d=false;
+  let w=0,frames=0,state='motion';while(state!=='fall'&&frames<60){w-=15*dt;p.elevation3d+=w*dt;state=stepAnimator(p,dt).stateId;frames++}
+  assert.equal(state,'fall');assert.ok(frames*dt<.2,'falls after '+(frames*dt).toFixed(2)+' s');
+  // 2D keeps its own grounded flag, as before.
+  const q={id:3,x:0,y:0,grounded2d:true,animatorGraph:make()};stepAnimator(q,dt,{mode:'2d'});q.grounded2d=false;assert.equal(stepAnimator(q,dt,{mode:'2d'}).stateId,'fall');
+ }
 });

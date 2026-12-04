@@ -5,6 +5,12 @@ import {animationEventsBetween} from './animation-clips.js';
 import {resolveAnimationClip} from './gltf-animation.js';
 const n=(v,d=0)=>Number.isFinite(Number(v))?Number(v):d,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const condition=(parameter,value,operator='==')=>({parameter,operator,value});
+// 3D: the Animator's « grounded » ignores short hops that are not a jump or a fall. A Rigidbody that bounces
+// a few centimetres on landing (restitution) is briefly off the ground; without this every landing played
+// « jump » then « fall ». It counts as airborne when it moves vertically faster than `speed` m/s, or stays in
+// the air longer than `time` s (like GroundedOffset / FallTimeout in Unity's Starter Assets). Physics
+// (IsGrounded, grounded3d) is unchanged; the time in the air is also given to graphs as « airTime ».
+export const ANIMATOR_AIRBORNE_3D=Object.freeze({speed:2.5,time:.25});
 export function defaultAnimatorGraph(){
  const states=[['motion','Locomotion','idle',true],['jump','Saut','jump',false],['fall','Chute','fall',true],['attack','Attaque','attack',false],['cast','Pouvoir','attack',false],['flight','Vol','fly',true],['death','Mort','death',false]].map(([id,name,clip,loop],i)=>({id,name,clip,loop,speed:1,duration:id==='cast'?.55:id==='attack'?.4:1,x:i?400+((i-1)%2)*270:70,y:i?45+Math.floor((i-1)/2)*145:240,events:[]}));
  states[0].blend=[{clip:'idle',threshold:0},{clip:'walk',threshold:4.2},{clip:'run',threshold:7}];states[0].parameter='speed';
@@ -66,7 +72,9 @@ export function stepAnimator(owner,dt,{mode='3d',preview=false,parameters={},onE
  const action=owner._animatorAction;const speed=frame?Math.hypot(n(owner.x)-track.lastX,n(owner.y)-track.lastY)/(64*frame):0,vertical=frame?(n(owner.elevation3d)-track.lastZ)/frame:0;
  const declared=Object.fromEntries((graph.parameters||[]).map(p=>[p.name,p.default]));
  const localYaw=n(owner.rotation)*Math.PI/180,vx=frame?(n(owner.x)-track.lastX)/(64*frame):0,vz=frame?(n(owner.y)-track.lastY)/(64*frame):0;
- const p={...declared,moveX:vx*Math.cos(localYaw)+vz*Math.sin(localYaw),moveY:-vx*Math.sin(localYaw)+vz*Math.cos(localYaw),speed:Math.min(60,speed),vertical,grounded:mode==='2d'?owner.controller2d?.mode==='topDown'||owner.grounded2d!==false:owner.grounded3d!==false,flight:!!owner.heroState?.flight,dead:n(owner.stats?.health??owner.hp,100)<=0,casting:!!action&&action.remaining>0&&action.action!=='attack',attacking:!!action&&action.remaining>0&&action.action==='attack',action:action?.action||'',...owner.animatorParameters,...parameters};
+ const touching=mode==='2d'?owner.controller2d?.mode==='topDown'||owner.grounded2d!==false:owner.grounded3d!==false;track.air=touching?0:n(track.air)+frame;
+ const onGround=touching||mode!=='2d'&&track.air<=ANIMATOR_AIRBORNE_3D.time&&Math.abs(vertical)<=ANIMATOR_AIRBORNE_3D.speed;
+ const p={...declared,airTime:track.air,moveX:vx*Math.cos(localYaw)+vz*Math.sin(localYaw),moveY:-vx*Math.sin(localYaw)+vz*Math.cos(localYaw),speed:Math.min(60,speed),vertical,grounded:onGround,flight:!!owner.heroState?.flight,dead:n(owner.stats?.health??owner.hp,100)<=0,casting:!!action&&action.remaining>0&&action.action!=='attack',attacking:!!action&&action.remaining>0&&action.action==='attack',action:action?.action||'',...owner.animatorParameters,...parameters};
  if(preview){p.moveX=n(graph.previewX);p.moveY=n(graph.previewY);p.speed=n(graph.previewSpeed,4.2);p.grounded=true;p.vertical=0}
  // Animator.speed scales the whole controller; a state's Speed can be multiplied by a parameter.
  const animatorSpeed=clamp(n(graph.speed,1),0,10),tick=frame*animatorSpeed;

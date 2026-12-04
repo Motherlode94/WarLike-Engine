@@ -11,7 +11,9 @@ const mime={'.html':'text/html','.js':'text/javascript','.json':'application/jso
 const server=createServer(async(req,res)=>{try{const name=decodeURIComponent(new URL(req.url,'http://local').pathname),file=path.resolve(root,'.'+name),base=path.resolve(root);if(file!==base&&!file.startsWith(base+path.sep)){res.writeHead(403).end();return;}const target=path.extname(file)?file:path.join(file,'index.html');res.setHeader('Content-Type',mime[path.extname(target)]||'application/octet-stream');res.end(await readFile(target));}catch{res.writeHead(404).end();}});
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const browser=await chromium.launch({headless:true,...(process.env.WARLIKE_CHROMIUM_EXECUTABLE?{executablePath:process.env.WARLIKE_CHROMIUM_EXECUTABLE}:{}),args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--in-process-gpu']});
-const watchdog=setTimeout(()=>{console.error('Authoring integrity watchdog');browser.close();server.closeAllConnections();server.close();},150000);watchdog.unref();
+// Four independent browser scenarios on software-rendered CI: allow 90 seconds per case.
+// Individual locator and condition deadlines remain unchanged; the global watchdog still bounds hangs.
+const watchdog=setTimeout(()=>{console.error('Authoring integrity watchdog');browser.close();server.closeAllConnections();server.close();},4*90000);watchdog.unref();
 const base='http://127.0.0.1:'+server.address().port,report=[],errors=[];let page;
 const snapshot=()=>page.evaluate(async()=>{const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));return structuredClone(state.entities);});
 const preview=async()=>{

@@ -16,6 +16,7 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --no-package-lock
+      - run: npm run build:runtime   # WL-CI-001: test the bundle of these sources
       - run: bash .github/scripts/install-chromium.sh
       - name: Inspector, 2D/3D overlays, update notice and Blueprint nodes
         run: node scripts/test-editor-layout-browser.mjs

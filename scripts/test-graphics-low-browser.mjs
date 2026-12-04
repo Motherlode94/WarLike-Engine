@@ -44,7 +44,11 @@ try{
  // The project bodies must stay byte-identical; in the hub index only the autosave timestamp « updated » may move (Play/Stop autosaves).
  const projectData=()=>page.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('warlike.hub.project')).sort().map(k=>[k,k==='warlike.hub.projects.v1'?JSON.stringify(JSON.parse(localStorage.getItem(k)).map(({updated,...p})=>p)):localStorage.getItem(k)]));
  await inPage(page,`(await ${L('core/project-hub.js')}).saveProject()`);
- const projectBefore=await projectData();
+ // The editor autosaves on its own schedule: wait until the stored project holds the scene and stays unchanged,
+ // so the comparison below sees only what changing the level writes.
+ let projectBefore=await projectData();
+ for(let i=0;i<30;i++){await page.waitForTimeout(500);const now=await projectData();if(JSON.stringify(now)===JSON.stringify(projectBefore)&&JSON.stringify(now).includes('Caisse'))break;projectBefore=now}
+ assert.ok(JSON.stringify(projectBefore).includes('Caisse'),'the stored project holds the scene before the comparison');
  // ---- Window › Rendering › Qualité graphique ------------------------------------------------------------------------
  await page.locator('#studioMenus>details>summary').filter({hasText:/^Window$/}).click();
  await page.locator('.unity-menu-item').filter({has:page.locator('.unity-menu-label',{hasText:/^Rendering$/})}).hover();

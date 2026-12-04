@@ -1,0 +1,28 @@
+name: Real Project Imported GLB Browser Acceptance
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  real-project-imported-glb:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock
+      - run: bash .github/scripts/install-chromium.sh
+      - run: npm run build:runtime
+      - run: node --test tests/warnode-character-animator.test.mjs tests/creative-runtime.test.mjs
+      - name: User's own animated GLB — import field, Animator, Rigidbody, WarNode, reload from IndexedDB, editor export button
+        run: node scripts/test-real-project-imported-glb-browser.mjs
+      - name: Upload screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: real-project-imported-glb-browser
+          path: .validation-tools/real-project-imported-glb/
+          if-no-files-found: warn

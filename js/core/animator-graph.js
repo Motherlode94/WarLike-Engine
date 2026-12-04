@@ -76,8 +76,11 @@ export function stepAnimator(owner,dt,{mode='3d',preview=false,parameters={},onE
  const touching=mode==='2d'?owner.controller2d?.mode==='topDown'||owner.grounded2d!==false:owner.grounded3d!==false;
  // A body that was falling and now moves up bounced off something below, even when physics reports the
  // contact a frame late (it bounced off within one step): for the Animator, it landed.
- const landed=mode!=='2d'&&!touching&&frame>0&&n(track.vertical)<-1&&vertical>0;
- track.air=touching||landed?0:n(track.air)+frame;if(frame>0)track.vertical=vertical;
+ // « Falling » is remembered until the body rises or is on the ground: a frame without any movement
+ // between the fall and the bounce (contact resolved, nothing moved) does not hide the fall.
+ const landed=mode!=='2d'&&!touching&&frame>0&&track.falling===true&&vertical>0;
+ track.air=touching||landed?0:n(track.air)+frame;
+ if(frame>0)track.falling=!touching&&(vertical<-1||track.falling===true&&vertical<=0);
  const onGround=touching||landed||mode!=='2d'&&track.air<=ANIMATOR_AIRBORNE_3D.time&&Math.abs(vertical)<=ANIMATOR_AIRBORNE_3D.speed;
  const p={...declared,airTime:track.air,moveX:vx*Math.cos(localYaw)+vz*Math.sin(localYaw),moveY:-vx*Math.sin(localYaw)+vz*Math.cos(localYaw),speed:Math.min(60,speed),vertical,grounded:onGround,flight:!!owner.heroState?.flight,dead:n(owner.stats?.health??owner.hp,100)<=0,casting:!!action&&action.remaining>0&&action.action!=='attack',attacking:!!action&&action.remaining>0&&action.action==='attack',action:action?.action||'',...owner.animatorParameters,...parameters};
  if(preview){p.moveX=n(graph.previewX);p.moveY=n(graph.previewY);p.speed=n(graph.previewSpeed,4.2);p.grounded=true;p.vertical=0}

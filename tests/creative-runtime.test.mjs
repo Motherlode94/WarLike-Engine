@@ -78,6 +78,12 @@ test('3D: a landing bounce of a few centimetres plays neither « jump » nor « 
   fv-=15*dt;d.elevation3d+=fv*dt;assert.equal(stepAnimator(d,dt).stateId,'fall');
   d.elevation3d+=.8*dt;const after=[stepAnimator(d,dt).stateId];for(let i=0;i<6;i++){d.elevation3d+=(.8-15*dt*i)*dt;after.push(stepAnimator(d,dt).stateId)}
   assert.ok(!after.includes('jump'),'a bounce reported late is a landing, not a jump: '+after.join(','));
+  // Same, with one frame where nothing moved between the fall and the bounce (seen in an exported game).
+  const s5={id:5,x:0,y:0,elevation3d:3,grounded3d:true,animatorGraph:make()};stepAnimator(s5,dt);s5.grounded3d=false;
+  let zv=0;for(let i=0;i<40;i++){zv-=15*dt;s5.elevation3d+=zv*dt;stepAnimator(s5,dt)}
+  assert.equal(stepAnimator(s5,dt).stateId,'fall','a still frame keeps « fall »');
+  const still=[];for(let i=0;i<6;i++){s5.elevation3d+=(.4-15*dt*i)*dt;still.push(stepAnimator(s5,dt).stateId)}
+  assert.ok(!still.includes('jump'),'still frame, then bounce: a landing: '+still.join(','));
   // A real jump (5 m/s up) plays « jump » at once.
   o.grounded3d=false;o.elevation3d+=5*dt;assert.equal(step(),'jump');
   // Walking off a ledge: « fall » once it is really falling (about 0.17 s at gravity 15).

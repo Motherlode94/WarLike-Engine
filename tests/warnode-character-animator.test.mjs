@@ -59,3 +59,33 @@ test('Animator visual connection writes an executable transition to the existing
  graph.transitions.push({from:'attack',to:'motion',conditions:[{parameter:'action',operator:'==',value:'motion'}],blend:.18});
  assert.deepEqual(inspectAnimatorGraph(graph),[]);
 });
+
+test('real catalogue packs: each state gets its plain clip, never a variant, a landing or a hit reaction',async()=>{
+ const {realModels3d,ensureBundledModels}=await import('../js/assets/real-models-3d.js');await ensureBundledModels?.();
+ const clipsOf=id=>{const model=realModels3d.find(m=>m.id===id);assert.ok(model,id);return model.animationClips.map(c=>({name:c.name||c,duration:1}))};
+ const pick=(id,keys=['idle','walk','run','jump','fall','attack','death'])=>{const found=matchModelAnimationClips(clipsOf(id));return Object.fromEntries(keys.map(k=>[k,found[k]?.name??null]))};
+ // Quaternius Universal Animation Library: Idle_Loop (not Crouch_Idle_Loop), Walk_Loop (not Walk_Formal_Loop),
+ // Jump_Start (not Jump_Land), Jump_Loop as the fall, Death01, and an attack, not Hit_Chest.
+ assert.deepEqual(pick('quaternius-ual1-mannequin'),{idle:'Idle_Loop',walk:'Walk_Loop',run:'Jog_Fwd_Loop',jump:'Jump_Start',fall:'Jump_Loop',attack:'Sword_Attack',death:'Death01'});
+ // Kenney characters: a melee attack, not « holding-right-shoot ».
+ assert.deepEqual(pick('free-platformer-kit-character-oobi'),{idle:'idle',walk:'walk',run:'sprint',jump:'jump',fall:'fall',attack:'attack-melee-right',death:'die'});
+ // Quaternius characters: HitReact / RecieveHit are reactions, Jump_Idle is the airborne loop, the weapon attack wins.
+ assert.deepEqual(pick('quaternius-piratekit-characters-anne',['jump','fall','attack']),{jump:'Jump',fall:'Jump_Idle',attack:'Punch'});
+ assert.equal(pick('quaternius-rpgcharacters-warrior').attack,'Sword_Attack');
+ assert.equal(pick('quaternius-rpgcharacters-rogue').idle,'Idle');
+ assert.equal(pick('quaternius-cyberpunkgamekit-character').idle,'Idle_Neutral');
+ assert.equal(pick('quaternius-ultimateanimatedanimals-fox').fall,null,'Jump_ToIdle is a landing, not a fall');
+ for(const model of realModels3d.filter(m=>(m.animationClips||[]).length>3)){
+  const found=matchModelAnimationClips(model.animationClips.map(c=>({name:c.name||c,duration:1})));
+  if(found.attack)assert.ok(!/hit|recieve|receive|react|knockback/i.test(found.attack.name),model.id+': '+found.attack.name+' is a hit reaction');
+  if(found.jump)assert.ok(!/land/i.test(found.jump.name),model.id+': '+found.jump.name+' is a landing');
+ }
+});
+
+test('a scene without a player is a warning, never an error that blocks the editor export',async()=>{
+ const {inspectBlueprintGame}=await import('../js/core/blueprint-validation.js');
+ const issues=inspectBlueprintGame([{id:1,name:'Décor',type:'object',x:0,y:0,w:32,h:32}]);
+ const player=issues.filter(i=>/personnage jouable/.test(i.message));
+ assert.equal(player.length,1);assert.equal(player[0].severity,'warning');
+ assert.ok(!issues.some(i=>i.severity==='error'),JSON.stringify(issues));
+});

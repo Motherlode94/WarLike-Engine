@@ -130,16 +130,26 @@ try{
   pageErrors=[];
   const consoleErrors=[];const onConsole=m=>{if(m.type()==='error'||m.type()==='warning')consoleErrors.push(m.text().slice(0,300))};page.on('console',onConsole);
   await page.locator('#play').click();
-  const allow=page.locator('#scriptTrustAllow');if(await allow.isVisible({timeout:800}).catch(()=>false))await allow.click();
+  // The script trust dialog (modal) can open a moment after the click, once the scripts are read: until Play
+  // has started, accept it whenever it shows. A dialog left open covers the whole editor, Stop included.
+  const allow=page.locator('#scriptTrustAllow');
+  for(const end=Date.now()+150000;Date.now()<end;){
+   if(await allow.isVisible().catch(()=>false)){await allow.click();continue}
+   if(await run(page,`const {state}=await L('core/state.js');return state.playing===true`))break;
+   await page.waitForTimeout(100);
+  }
   await until(page,`const {state}=await L('core/state.js');return state.playing===true`,150000).catch(async error=>{await page.screenshot({path:path.join(output,mode+'-play-failure.png')}).catch(()=>{});throw Error(error.message+' · Play : '+await page.locator('#play').textContent()+' · console : '+consoleErrors.slice(-6).join(' | ')+' · page : '+pageErrors.slice(-3).join(' | '))});
   page.off('console',onConsole);
-  await page.waitForTimeout(1500);
+  // JS / TS script components ask for trust when they start, which can be after Play has begun: accept every
+  // dialog that shows during the first seconds of Play, so the scripts really run and nothing covers « ■ Arrêter ».
+  for(const end=Date.now()+2500;Date.now()<end;){if(await allow.isVisible().catch(()=>false))await allow.click();else await page.waitForTimeout(100)}
   const playErrors=[...pageErrors];
   // Match the editor's existing mouse-release workflow before a real Stop click.
   // Some components capture the pointer during Play; wait until it is released.
   await page.evaluate(()=>{if(document.pointerLockElement)document.exitPointerLock()});
   await page.keyboard.press('Escape');
   await page.waitForFunction(()=>document.pointerLockElement===null);
+  if(await allow.isVisible().catch(()=>false))await allow.click();
   if(await run(page,`const {state}=await L('core/state.js');return state.playing===true`))await page.locator('#play').click();
   await until(page,`const {state}=await L('core/state.js');return state.playing===false`,60000);
   const stopped=await run(page,`const {state}=await L('core/state.js');return JSON.parse(JSON.stringify(state.entities))`);

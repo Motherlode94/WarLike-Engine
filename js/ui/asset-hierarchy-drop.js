@@ -1,3 +1,4 @@
+import {planEditorCreation} from '../core/editor-creation-plan.js';
 import {durableStorage} from '../core/durable-storage.js';
 // Unity: "drag the asset from the Project view to the Hierarchy or Scene view".
 // Scene view drops already exist (workspace.js); this adds the Hierarchy:
@@ -53,14 +54,15 @@ export function entityFromLibraryAsset(assetId,id,mode){
 export function dropAssetInHierarchy(entities,nextId,assetId,{mode,parentId=null,place=null}={}){
  const o=entityFromLibraryAsset(assetId,nextId,mode);
  if(!o)throw Error('Asset absent ou incompatible avec un projet '+String(mode).toUpperCase()+'.');
- if(entities.length>=10000)throw Error('La scène est limitée à 10 000 objets.');
+
  if(parentId!=null&&!entities.some(e=>e.id===parentId))throw Error('Parent de dépôt absent.');
  const taken=new Set(entities.map(e=>e.name));
  if(taken.has(o.name)){let i=1;while(taken.has(o.name+' ('+i+')'))i++;o.name+=' ('+i+')'}
  place?.(o);
- let next=[...entities,o];
+ const plan=planEditorCreation(entities,nextId+1,[o],o.id);
+ let next=plan.entities;
  if(parentId!=null)next=moveHierarchyEntities(next,[o.id],{targetId:parentId,placement:'inside',mode}).entities;
- return {entities:next,nextId:nextId+1,selected:[o.id],entity:o};
+ return {...plan,entities:next,entity:o};
 }
 // Roots of a dragged selection: a child dragged with its parent is not a prefab of its own.
 export function draggedRoots(entities,ids){

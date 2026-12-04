@@ -143,7 +143,7 @@ try{
    const make=(kind,x,y)=>{state.selected=[canvasId];createSceneItem(kind);const o=state.entities.at(-1);o.uiRect.anchoredPosition=[x,y];return o};
    const a=make('ui-toggle',-300,-250),b=make('ui-toggle',-300,-210),button=make('ui-button',-300,-150),label=make('ui-text',-300,-90);
    a.uiToggle.groupId=b.uiToggle.groupId=canvasId;a.uiToggle.isOn=true;
-   Object.assign(label.uiElement,{text:'Titre',fontSize:28,fontStyle:'italic',alignment:'upperLeft'});
+   Object.assign(label.uiElement,{text:'Titre',fontSize:28,fontStyle:'italic',alignment:'upperLeft'});label.uiRect.sizeDelta=[220,90];// room under the text, so « upper » is visible
    record('UI lot 5');notify();return {a:a.id,b:b.id,button:button.id,label:label.id};
   },canvas.id);
   const authored=await entities();
@@ -156,8 +156,13 @@ try{
    assert.deepEqual([isOn(ui.a),isOn(ui.b)],[false,true],'Toggle Group keeps one toggle on');
    await node(ui.b).locator('input').uncheck({force:true}).catch(()=>{});await page.waitForTimeout(150);now=await entities();
    assert.equal(isOn(ui.b),true,'the last toggle cannot be switched off without Allow Switch Off');
-   const style=await node(ui.label).evaluate(e=>{const c=getComputedStyle(e);return [c.fontSize,c.fontStyle,c.textAlign,c.alignItems]});
-   assert.deepEqual(style,['28px','italic','left','flex-start'],'Text font size, style and alignment');
+   // align-items: newer Chromium reports « flex-start » as « flow-start » (the same start alignment in a row flex box),
+   // so the alignment is also checked on the laid-out text: upper left of its box.
+   const style=await node(ui.label).evaluate(e=>{const c=getComputedStyle(e),range=document.createRange();range.selectNodeContents(e);const box=e.getBoundingClientRect(),text=range.getBoundingClientRect();
+    return {font:[c.fontSize,c.fontStyle,c.textAlign],align:c.alignItems,top:Math.round(text.top-box.top-parseFloat(c.paddingTop)-parseFloat(c.borderTopWidth)),left:Math.round(text.left-box.left-parseFloat(c.paddingLeft)-parseFloat(c.borderLeftWidth)),room:Math.round(box.height-text.height)}});
+   assert.deepEqual(style.font,['28px','italic','left'],'Text font size, style and alignment');
+   assert.ok(['flex-start','flow-start','start'].includes(style.align),'Text vertical alignment « upper »: '+style.align);
+   assert.ok(style.room>4&&Math.abs(style.top)<=1&&Math.abs(style.left)<=1,'the text is laid out at the upper left of its box: '+JSON.stringify(style));
    const rgb=()=>node(ui.button).evaluate(e=>getComputedStyle(e).backgroundColor);
    assert.equal(await rgb(),'rgb(255, 255, 255)','Normal Color');
    await node(ui.button).hover();await page.waitForTimeout(350);

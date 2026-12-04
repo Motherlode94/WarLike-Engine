@@ -1,0 +1,7 @@
+{"schema":"warlike.procedural.v1","name":"Colonne","category":"Buildings",
+ "params":[{"id":"height","label":"Hauteur (m)","value":4,"min":1,"max":15,"step":0.25},{"id":"radius","label":"Rayon (m)","value":0.3,"min":0.1,"max":2,"step":0.05},{"id":"sides","label":"Côtés","value":16,"min":4,"max":48,"step":1}],
+ "parts":[
+  {"type":"box","size":["radius*3",0.25,"radius*3"],"at":[0,0.125,0],"color":"#c9c2b2"},
+  {"type":"revolve","segments":"sides","at":[0,0.25,0],"profile":[[0,0],["radius*1.2",0],["radius*1.2",0.12],["radius",0.25],["radius*0.88","height-0.75"],["radius*1.15","height-0.6"],[0,"height-0.6"]],"color":"#ddd6c6"},
+  {"type":"box","size":["radius*3.2",0.3,"radius*3.2"],"at":[0,"height-0.2",0],"color":"#c9c2b2"}
+ ]}

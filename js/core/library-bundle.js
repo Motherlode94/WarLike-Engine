@@ -42,6 +42,17 @@ export function planBundlePrefabs(bundle,storage=durableStorage){
  if(existing.length+newPrefabs.length-conflicts.length>2000)throw Error('Bibliothèque de prefabs pleine.');
  return {conflicts,newPrefabs,existing};
 }
+// Script identity is already a verified SHA-256 digest in the bundle contract.
+// No semantic version is invented for legacy bundles.
+export function planBundleScripts(bundle,installed){
+ const byId=new Map(installed.map(script=>[script.id,script])),conflicts=[],unchanged=[];
+ for(const script of bundle.scripts){
+  const old=byId.get(script.id);if(!old)continue;
+  if(old.sha256===script.sha256&&old.filename===script.filename)unchanged.push(script.id);
+  else conflicts.push({old,new:script});
+ }
+ return {conflicts,unchanged};
+}
 function database(){return new Promise((resolve,reject)=>{
  const request=indexedDB.open(DB,2);
  request.onupgradeneeded=()=>{for(const name of ['models','scripts'])if(!request.result.objectStoreNames.contains(name))request.result.createObjectStore(name,{keyPath:'id'});};
@@ -54,9 +65,19 @@ export async function installLibraryBundle(bundle,{replace=false,storage=durable
  try{
   await new Promise((resolve,reject)=>{
    const tx=db.transaction(['models','scripts'],'readwrite'),models=tx.objectStore('models'),scripts=tx.objectStore('scripts');
-   for(const model of bundle.models)models.put({id:model.id,sha256:model.sha256,blob:model.blob,metadata:model.metadata});
-   for(const script of bundle.scripts)scripts.put(script);
-   tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error||Error('Installation impossible'));tx.onabort=()=>reject(tx.error||Error('Installation annulée'));
+   let refusal=null;
+   tx.oncomplete=()=>resolve();tx.onerror=()=>reject(refusal||tx.error||Error('Installation impossible'));tx.onabort=()=>reject(refusal||tx.error||Error('Installation annulée'));
+   // Check inside the same read/write transaction, so concurrent tabs cannot silently overwrite a script.
+   const request=scripts.getAll();
+   request.onsuccess=()=>{
+    try{
+     const versions=planBundleScripts(bundle,request.result);
+     if(versions.conflicts.length&&!replace){refusal=Error('Conflit de versions : confirmation requise pour '+versions.conflicts.length+' script(s).');tx.abort();return}
+     for(const model of bundle.models)models.put({id:model.id,sha256:model.sha256,blob:model.blob,metadata:model.metadata});
+     const unchanged=new Set(versions.unchanged);
+     for(const script of bundle.scripts)if(!unchanged.has(script.id))scripts.put(script);
+    }catch(error){refusal=error;tx.abort()}
+   };
   });
  }finally{db.close();}
  const sourceIds=new Set(plan.newPrefabs.map(p=>p.origin.sourcePrefabId));

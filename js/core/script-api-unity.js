@@ -1,6 +1,7 @@
 import {getEnvironment,setEnvironment,setEnvironmentSwitch,getWeatherType,setWeatherType,setHazeColor} from './environment-controls.js';
 import {isoCellAt2d,isoTilemaps2d,isoWalkable2d,isoFindPath2d,isoDirection2d,isoHeightAt2d} from './isometric-2d.js';
 import {placementBlockedBy} from './placement.js';
+import {setProceduralValue,getProceduralValue} from './procedural-runtime.js';
 import {isoStepAllowed2d} from './iso-heights-2d.js';
 import {cellCenter2d} from './gaia-2d-look.js';
 import {tileSolid2d} from './tilemap-2d.js';
@@ -134,6 +135,7 @@ export const UNITY_STATICS=Object.freeze({
  Sky:{props:{},methods:{Get:F,Set:'void',SetEnabled:'void',IsEnabled:B,GetHour:F,SetHour:'void',SetHazeColor:'void'}},
  Weather:{props:{},methods:{Get:F,Set:'void',SetEnabled:'void',IsEnabled:B,GetType:S,SetType:'void',Temperature:F}},
  Placement:{props:{},methods:{Snap:V3,CanPlace:B,BlockedBy:GO}},
+ Procedural:{props:{},methods:{Set:F,Get:F}},
  IsoGrid:{props:{},methods:{WorldToCell:V2,CellToWorld:V2,IsWalkable:B,FindPath:'Vector2[]',Direction:S,DirectionIndex:I,Move:V2,HeightAt:F,CanStep:B}},
  Physics2D:{props:{gravity:V2},methods:{Raycast:'RaycastHit2D',OverlapCircle:'Collider2D',OverlapCircleAll:'Collider2D[]',OverlapPoint:'Collider2D',OverlapBox:'Collider2D',OverlapBoxAll:'Collider2D[]',Linecast:'RaycastHit2D',RaycastAll:'RaycastHit2D[]',CircleCast:'RaycastHit2D',HasLineOfSight:B,IsInViewCone:B}},
  LayerMask:{props:{},methods:{GetMask:I,NameToLayer:I,LayerToName:S}},
@@ -804,6 +806,14 @@ export function createUnityApi(env){
      const blocker=placementBlockedBy(list.filter(o=>!o._sequenceDestroyed),probe,{mode:three()?'3d':'2d',ignore:[source.id]});
      return m==='CanPlace'?!blocker:ref('GameObject',blocker);
     }
+    break}
+   case 'Procedural':{
+    // An object made from a procedural recipe (Project › Créer un asset › Modèle procédural 3D): Set rebuilds its
+    // model with a new parameter value (same spot, real size); Get reads it. Undone at Stop like any change.
+    if(!isNative(a[0]))throw Error('Procedural.'+m+' attend un GameObject.');
+    const o=live(a[0]);
+    if(m==='Set')return setProceduralValue(o,String(a[1]),num(a[2]));
+    if(m==='Get')return getProceduralValue(o,String(a[1]));
     break}
    case 'IsoGrid':{
     // Script axes ↔ scene pixels (Unity axes: y up; WarLike axes: y down), 64 px per unit.

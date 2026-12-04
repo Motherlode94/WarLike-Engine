@@ -2,7 +2,7 @@
 <link rel="stylesheet" href="./design-system/warlike-foundation.css?v=1.1">
 <link rel="stylesheet" href="./design-system/warlike-shell.css?v=1.1">
 </head><body><main><nav><a href="./">← Engine</a> · <a href="https://warlike-library.pages.dev/pack-builder.html" target="_blank" rel="noopener">Library Bundle Builder</a></nav><h1>Installer un lot Library</h1><section><p>Importer simultanément des prefabs GLB et PNG, plus des scripts WarScript / JavaScript / TypeScript / C#. Toutes les empreintes SHA-256 sont vérifiées avant la moindre écriture. Les scripts sont conservés dans Engine sans exécution automatique.</p><label for="file">Choisir un fichier .warlike-bundle.json</label><input type="file" id="file" accept=".json,application/json"><button id="install">Vérifier puis installer</button><p id="status" role="status">Prêt.</p><ul id="resources"></ul></section><p class="warning">Les scripts ne sont pas exécutés automatiquement. Pour les utiliser, télécharge le fichier depuis la liste puis importe-le explicitement dans Script Studio. Les dépendances d'exécution et les objets déjà placés dans les scènes ne sont pas mis à jour automatiquement.</p><a href="./index.html">Ouvrir Engine →</a></main><script type="module">
-import {parseLibraryBundle,planBundlePrefabs,installLibraryBundle,readInstalledLibraryScripts} from './js/core/library-bundle.js';
+import {parseLibraryBundle,planBundlePrefabs,planBundleScripts,installLibraryBundle,readInstalledLibraryScripts} from './js/core/library-bundle.js';
 const $=id=>document.getElementById(id),status=message=>$('status').textContent=message;
 let busy=false;
 async function refreshScripts(){
@@ -19,8 +19,10 @@ async function handle(raw){
  try{
   status('Vérification des ressources, licences et empreintes…');
   const bundle=await parseLibraryBundle(raw),plan=planBundlePrefabs(bundle);
-  const replace=plan.conflicts.length?window.confirm(plan.conflicts.length+' conflit(s) de prefab détecté(s). Remplacer les versions précédentes ? Les objets de scènes déjà instanciés ne seront pas modifiés.'):false;
-  if(plan.conflicts.length&&!replace)throw Error('Installation annulée : versions précédentes conservées.');
+  const scriptPlan=planBundleScripts(bundle,await readInstalledLibraryScripts());
+  const conflicts=plan.conflicts.length+scriptPlan.conflicts.length;
+  const replace=conflicts?window.confirm(plan.conflicts.length+' conflit(s) de prefab et '+scriptPlan.conflicts.length+' conflit(s) de script. Remplacer les versions précédentes ? Les scènes et sources déjà importées dans les projets ne seront pas modifiées.'):false;
+  if(conflicts&&!replace)throw Error('Installation annulée : versions précédentes conservées.');
   status('Installation locale des '+bundle.models.length+' prefabs et '+bundle.scripts.length+' scripts…');
   const result=await installLibraryBundle(bundle,{replace});
   status('Installation terminée : '+result.models+' prefabs, '+result.scripts+' scripts archivés, '+result.replaced+' versions remplacées. Recharge Engine pour retrouver les prefabs.');

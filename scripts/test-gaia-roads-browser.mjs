@@ -185,10 +185,14 @@ try{
   assert.ok(end.bottom-end.ground>.3,where+': on the raised road, not on Gaia: '+JSON.stringify(ride(list)));
  };
  checkRide(rides,'editor');
-assert.ok(Math.hypot(rides.at(-1).x-rides[0].x,rides.at(-1).z-rides[0].z)>1,'the car moves along the road: '+JSON.stringify(rides.map(r=>[+r.x.toFixed(2),+r.z.toFixed(2),+(r.bottom-r.ground).toFixed(2)])));
+// Pushed at 3 m/s along the road: measured from where the car was placed, in the push direction (the first sample
+// is taken at a frame-dependent moment). Road friction 1.1 with the car's 0.05 stops it after about 0.8 m.
+const pushDir=[(p0.x-p1.x)/Math.hypot(p0.x-p1.x,p0.z-p1.z),(p0.z-p1.z)/Math.hypot(p0.x-p1.x,p0.z-p1.z)];
+const pushed=list=>(list.at(-1).x-mid.x)*pushDir[0]+(list.at(-1).z-mid.z)*pushDir[1];
+assert.ok(pushed(rides)>.4,'the car moves along the road, '+pushed(rides).toFixed(2)+' m from where it was placed: '+JSON.stringify(rides.map(r=>[+r.x.toFixed(2),+r.z.toFixed(2),+(r.bottom-r.ground).toFixed(2)])));
  await page.locator('#play').click();await until(page,new Function(`return ${L('core/state.js')}.then(m=>!m.state.playing)`));
  assert.equal(JSON.stringify((await scene()).entities),snapshot,'Stop gives the scene back exactly');
- checks.push(`Play: the car rolls ${Math.hypot(rides.at(-1).x-rides[0].x,rides.at(-1).z-rides[0].z).toFixed(2)} m down the road, never below the road or junction surface (lowest ${Math.min(...rides.map(r=>r.bottom-r.surface)).toFixed(3)} m), rests on it (${(rides.at(-1).bottom-rides.at(-1).surface).toFixed(3)} m) ${(rides.at(-1).bottom-rides.at(-1).ground).toFixed(2)} m above Gaia; Stop restores the scene`);
+ checks.push(`Play: the car slides ${pushed(rides).toFixed(2)} m along the road from where it was placed, never below the road or junction surface (lowest ${Math.min(...rides.map(r=>r.bottom-r.surface)).toFixed(3)} m), rests on it (${(rides.at(-1).bottom-rides.at(-1).surface).toFixed(3)} m) ${(rides.at(-1).bottom-rides.at(-1).ground).toFixed(2)} m above Gaia; Stop restores the scene`);
 
  // ---- 5. Save, reload, reopen ------------------------------------------------------------------------------------
  const saved=(await scene()).entities;
@@ -211,8 +215,9 @@ assert.ok(Math.hypot(rides.at(-1).x-rides[0].x,rides.at(-1).z-rides[0].z)>1,'the
  const gameRide=await collectPhysicsRide({read:()=>gamePage.evaluate(gameSample),clock:()=>readObservedPhysicsClock(gamePage),wait:ms=>gamePage.waitForTimeout(ms)});
  await gamePage.screenshot({path:path.join(output,'exported-game.png')});
  checkRide(gameRide,'exported game');
+ assert.ok(pushed(gameRide)>.4,'exported game: the car moves along the road, '+pushed(gameRide).toFixed(2)+' m');
  assert.deepEqual(gameErrors,[]);
- checks.push(`exported game: 2 roads, the junction, the terrain; the car rolls ${Math.hypot(gameRide.at(-1).x-gameRide[0].x,gameRide.at(-1).z-gameRide[0].z).toFixed(2)} m, never below the surface (lowest ${Math.min(...gameRide.map(r=>r.bottom-r.surface)).toFixed(3)} m), rests on it`);
+ checks.push(`exported game: 2 roads, the junction, the terrain; the car slides ${pushed(gameRide).toFixed(2)} m along the road, never below the surface (lowest ${Math.min(...gameRide.map(r=>r.bottom-r.surface)).toFixed(3)} m), rests on it`);
  assert.deepEqual(errors,[]);
  report.physicsObservation={editor:{seconds:rides.at(-1).physicsSeconds,frames:rides.at(-1).physicsFrame,samples:rides.length},export:{seconds:gameRide.at(-1).physicsSeconds,frames:gameRide.at(-1).physicsFrame,samples:gameRide.length}};
  report.result='PASS';

@@ -366,3 +366,15 @@ test('PM.04 camera examples compile and execute with existing Transform APIs',as
   assert.ok([camera.x,camera.y,camera.elevation3d].every(Number.isFinite));
  }
 });
+
+test('PM.05 Unity-style named actions use per-entity bindings and stable frame edges',()=>{
+ const source="using UnityEngine;\npublic class RemappedInput : MonoBehaviour {\n void Update(){\n  if(Input.GetActionDown(\"use\")) transform.Translate(1f,0f,0f);\n  if(Input.GetAction(\"use\")) transform.Translate(0f,0f,1f);\n  if(Input.GetActionUp(\"use\")) transform.Translate(-1f,0f,0f);\n }\n}";ok(source);
+ const owner={id:1,name:'Owner',x:0,y:0,w:64,h:64,depth3d:64,elevation3d:0,rotation:0,inputActions:{enabled:true,customActions:{use:'v,gamepad0:button2'}},warScripts:[attach('input')]};
+ const s=scene([owner],{mode:'3d',scripts:{input:source}});
+ s.ctx.keys.add('e');s.step();assert.equal(owner.x,0);
+ s.ctx.keys.clear();s.ctx.keys.add('v');s.ctx.pressedKeys.add('v');s.step();assert.equal(owner.x,64);
+ s.ctx.previousKeys.add('v');s.ctx.pressedKeys.clear();s.step();assert.equal(owner.x,64);assert.equal(owner.y,128);
+ s.ctx.keys.clear();s.step();assert.equal(owner.x,0);
+ s.ctx.previousKeys.clear();s.ctx.keys.add('gamepad0:button2');s.step();assert.equal(owner.x,64);
+ owner.inputActions.enabled=false;s.ctx.previousKeys.clear();s.step();assert.equal(owner.x,64);
+});

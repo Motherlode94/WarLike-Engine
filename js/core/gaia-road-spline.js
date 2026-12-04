@@ -92,19 +92,36 @@ export function roadPolyline2d(road,{segmentsPerSpan=12,unitsPerMeter=64}={}){
 }
 export function roadSplineEntity(id,road,{name='Gaia Road'}={}){
  if(!Number.isSafeInteger(id)||id<1||!validRoadSpline(road))throw Error('Invalid Gaia road entity');
- const xs=road.points.map(p=>p.x),zs=road.points.map(p=>p.z),half=road.width/2;
- const minX=Math.min(...xs)-half,maxX=Math.max(...xs)+half,minZ=Math.min(...zs)-half,maxZ=Math.max(...zs)+half;
  // The existing scene/project contract requires finite x/y/w/h and a color.
  // This footprint is metadata only: the spline remains authoritative in metres.
- return {id,name,type:'road',x:minX*64,y:minZ*64,w:(maxX-minX)*64,h:(maxZ-minZ)*64,
+ return {id,name,type:'road',...roadFootprint(road),
   color:'#444a50',collision3d:true,roadSpline:structuredClone(road),enabled:true,visible:true};
 }
 
+/** The road's footprint in scene units (64 per metre): the entity's x / y / w / h, kept in step with its points. */
+export function roadFootprint(road){
+ const xs=road.points.map(p=>p.x),zs=road.points.map(p=>p.z),half=road.width/2;
+ const minX=Math.min(...xs)-half,maxX=Math.max(...xs)+half,minZ=Math.min(...zs)-half,maxZ=Math.max(...zs)+half;
+ return {x:minX*64,y:minZ*64,w:(maxX-minX)*64,h:(maxZ-minZ)*64};
+}
+/** Replaces a road entity's spline (checked) and refreshes its footprint. */
+export function setRoadEntitySpline(entity,road){if(!validRoadSpline(road))throw Error('Invalid road spline');entity.roadSpline=structuredClone(road);Object.assign(entity,roadFootprint(road));return entity}
+
 /** Edit an authored road without altering any Gaia height samples. */
-export function editRoadSpline(road,{action,index,point,width}){
+export function editRoadSpline(road,{action,index,point,width,elevationOffset,dx=0,dz=0}={}){
  if(!validRoadSpline(road))throw Error('Invalid road spline');
  const next=structuredClone(road);
  if(action==='width')next.width=width;
+ else if(action==='elevation')next.elevationOffset=elevationOffset;
+ else if(action==='translate'){
+  // The whole road moves on Gaia; its heights still come from the terrain under it.
+  if(!finite(dx)||!finite(dz))throw Error('Invalid road translation');
+  next.points=next.points.map(p=>({x:p.x+dx,z:p.z+dz}));
+ }else if(action==='remove'){
+  if(!Number.isInteger(index)||index<0||index>=next.points.length)throw Error('Invalid control point');
+  if(next.points.length<=2)throw Error('A road keeps at least two control points');
+  next.points.splice(index,1);
+ }
  else if(action==='append'){
   if(next.points.length>=256)throw Error('Road control point limit reached');
   next.points.push(point);

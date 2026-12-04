@@ -11,7 +11,8 @@ import {sceneCameraView} from './scene-camera-3d.js';
 import {initializeEditableTerrain,applyTerrainBrush,terrainBrushModes,terrainLayers} from './gaia-terrain-sculpt.js';
 import {initializeRustGizmo,axisRayParameter,gizmoPointerRay} from './rust-gizmo-acceleration.js';
 import {heightfieldAt3d,validTerrainHeightfield} from './gaia-terrain-physics.js';
-import {createRoadSpline,sampleRoadSpline,roadSplineEntity,editRoadSpline} from './gaia-road-spline.js';
+import {createRoadSpline,sampleRoadSpline,roadSplineEntity,editRoadSpline,setRoadEntitySpline} from './gaia-road-spline.js';
+import {ROAD_STREETSCAPE_FIELDS,setRoadStreetscape} from './gaia-road-streetscape.js';
 import {previewRoadGrade,applyRoadGradePlan} from './gaia-road-grading.js';
 import {cityBuildingsAlongRoad} from './gaia-city-builder.js';
 import {createGaiaNaturePanel} from './gaia-nature-panel.js';
@@ -129,11 +130,7 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
  terrainTools.append(roadButton,field('Largeur (m)',roadWidth),roadFinish);
  // WB 2.6: editable road-owned streetscape settings; no duplicate geometry source.
  const streetscapeInputs={};
- for(const [key,label,min,max,step,fallback] of [
-  ['sidewalkWidth','Trottoir (m)',.6,6,.1,1.8],
-  ['curbHeight','Bordure (m)',.04,.35,.01,.12],
-  ['stripeWidth','Passage (m)',.15,.7,.01,.48]
- ]){
+ for(const {key,label,min,max,step,fallback} of ROAD_STREETSCAPE_FIELDS){
   const control=document.createElement('input');control.type='number';
   Object.assign(control,{min:String(min),max:String(max),step:String(step),value:String(fallback)});
   control.style.cssText=radiusControl.style.cssText;
@@ -142,12 +139,8 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
   terrainTools.append(field(label,control));
   control.onchange=()=>{
    const road=selectedRoad();if(!road||state.playing)return;
-   const value=Number(control.value);
-   if(!Number.isFinite(value)||value<min||value>max){control.value=String(road.roadStreetscape3d?.[key]??fallback);return;}
-   if(value===(road.roadStreetscape3d?.[key]??fallback))return;
-   invalidateGrade();
-   road.roadStreetscape3d={...road.roadStreetscape3d,[key]:value};
-   record('Road Editor · '+label);notify();redrawRoad();
+   if(!setRoadStreetscape(road,key,Number(control.value))){control.value=String(road.roadStreetscape3d?.[key]??fallback);return;}
+   invalidateGrade();record('Road Editor · '+label);notify();redrawRoad();
   };
  }
  const gradePreview=document.createElement('button');gradePreview.type='button';gradePreview.textContent='Aperçu terrassement';gradePreview.title='Calculer les modifications Gaia sans modifier le relief';
@@ -210,14 +203,9 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
   }
   return null;
  };
- const roadPointer=event=>{
-  const rect=canvas.getBoundingClientRect(),ray=gizmoPointerRay(event.clientX,event.clientY,rect,getCamera());
-  if(!ray||Math.abs(ray.direction[1])<1e-6)return null;
-  const t=-ray.origin[1]/ray.direction[1];
-  if(t<=0||t>1000)return null;
-  const x=ray.origin[0]+ray.direction[0]*t,z=ray.origin[2]+ray.direction[2]*t;
-  return terrainAt(x,z)===null?null:{x,z};
- };
+ // Road points land where the pointer ray meets the sculpted Gaia surface (as the brush and the water tools do),
+ // not the flat y=0 plane: on a slope the point stays under the cursor.
+ const roadPointer=event=>{const hit=pointerOnGaia(event);return hit&&terrainAt(hit.x,hit.z)!==null?{x:hit.x,z:hit.z}:null};
  const redrawRoad=()=>{
   roadOverlay.replaceChildren();
   roadOverlay.style.display=view3d.enabled&&!state.playing?'block':'none';
@@ -283,7 +271,7 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
  roadWidth.onchange=()=>{
   const road=selectedRoad();if(!road||state.playing)return;
   const width=Number(roadWidth.value);if(!Number.isFinite(width)||width<1||width>60){roadWidth.value=String(road.roadSpline.width);return}
-  if(width!==road.roadSpline.width){invalidateGrade();road.roadSpline=editRoadSpline(road.roadSpline,{action:'width',width});record('Road Editor · largeur');notify();redrawRoad()}
+  if(width!==road.roadSpline.width){invalidateGrade();setRoadEntitySpline(road,editRoadSpline(road.roadSpline,{action:'width',width}));record('Road Editor · largeur');notify();redrawRoad()}
  };
  const roadControlHit=event=>{
   const road=selectedRoad();if(!road)return -1;
@@ -302,7 +290,7 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
   const point=roadPointer(event);if(!point)return;
   invalidateGrade();const road=selectedRoad(),hit=roadControlHit(event);
   if(road&&hit>=0){roadDrag={id:road.id,index:hit,pointer:event.pointerId,changed:false};canvas.setPointerCapture(event.pointerId)}
-  else if(road){try{road.roadSpline=editRoadSpline(road.roadSpline,{action:'append',point});record('Road Editor · ajouter point');notify()}catch(error){console.warn('Road Editor:',error.message)}}
+  else if(road){try{setRoadEntitySpline(road,editRoadSpline(road.roadSpline,{action:'append',point}));record('Road Editor · ajouter point');notify()}catch(error){console.warn('Road Editor:',error.message)}}
   else if(roadDraft){
    if(Math.hypot(point.x-roadDraft.x,point.z-roadDraft.z)<.01){event.preventDefault();event.stopImmediatePropagation();return}
    const created=roadSplineEntity(state.nextId++,createRoadSpline([roadDraft,point],{width:Number(roadWidth.value)||6}));
@@ -314,7 +302,7 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
  canvas.addEventListener('pointermove',event=>{
   if(!roadDrag||roadDrag.pointer!==event.pointerId)return;
   const road=state.entities.find(o=>o.id===roadDrag.id),point=roadPointer(event);
-  if(road&&point){try{invalidateGrade();road.roadSpline=editRoadSpline(road.roadSpline,{action:'move',index:roadDrag.index,point});roadDrag.changed=true;notify();redrawRoad()}catch{ /* Ignore degenerate overlapping control points. */ }}
+  if(road&&point){try{invalidateGrade();setRoadEntitySpline(road,editRoadSpline(road.roadSpline,{action:'move',index:roadDrag.index,point}));roadDrag.changed=true;notify();redrawRoad()}catch{ /* Ignore degenerate overlapping control points. */ }}
   event.preventDefault();event.stopImmediatePropagation();
  },true);
  const finishRoadDrag=event=>{

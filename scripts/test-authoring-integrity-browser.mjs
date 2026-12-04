@@ -11,9 +11,10 @@ const mime={'.html':'text/html','.js':'text/javascript','.json':'application/jso
 const server=createServer(async(req,res)=>{try{const name=decodeURIComponent(new URL(req.url,'http://local').pathname),file=path.resolve(root,'.'+name),base=path.resolve(root);if(file!==base&&!file.startsWith(base+path.sep)){res.writeHead(403).end();return;}const target=path.extname(file)?file:path.join(file,'index.html');res.setHeader('Content-Type',mime[path.extname(target)]||'application/octet-stream');res.end(await readFile(target));}catch{res.writeHead(404).end();}});
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const browser=await chromium.launch({headless:true,...(process.env.WARLIKE_CHROMIUM_EXECUTABLE?{executablePath:process.env.WARLIKE_CHROMIUM_EXECUTABLE}:{}),args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--in-process-gpu']});
-// Four independent browser scenarios on software-rendered CI: allow 90 seconds per case.
-// Individual locator and condition deadlines remain unchanged; the global watchdog still bounds hangs.
-const watchdog=setTimeout(()=>{console.error('Authoring integrity watchdog');browser.close();server.closeAllConnections();server.close();},4*90000);watchdog.unref();
+let watchdog;
+// Each legacy/current 2D/3D round trip has the same bounded budget. A single
+// shared timer used to kill the fourth case after the first three succeeded.
+const armWatchdog=name=>{clearTimeout(watchdog);watchdog=setTimeout(()=>{console.error('Authoring integrity watchdog:',name);browser.close();server.closeAllConnections();server.close();},150000);watchdog.unref()};
 const base='http://127.0.0.1:'+server.address().port,report=[],errors=[];let page;
 const snapshot=()=>page.evaluate(async()=>{const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));return structuredClone(state.entities);});
 const preview=async()=>{
@@ -23,7 +24,7 @@ const preview=async()=>{
 };
 try{
  for(const age of ['legacy','new'])for(const mode of ['2d','3d']){
-  console.log('Authoring integrity:',age,mode);const context=await browser.newContext({viewport:{width:1440,height:1000}});page=await context.newPage();page.on('pageerror',error=>{errors.push(error.stack||error.message);console.error('Page error:',error.stack||error.message);});page.setDefaultTimeout(30000);
+  armWatchdog(age+' '+mode);console.log('Authoring integrity:',age,mode);const context=await browser.newContext({viewport:{width:1440,height:1000}});page=await context.newPage();page.on('pageerror',error=>{errors.push(error.stack||error.message);console.error('Page error:',error.stack||error.message);});page.setDefaultTimeout(30000);
   if(age==='legacy')await page.addInitScript(({mode})=>{
    if(localStorage.getItem('warlike.hub.projects.v1'))return;
    const slot={entities:[{id:1,name:'Legacy player',type:'player',playable3d:true,x:10,y:0,w:64,h:64,legacyExtension:{keep:'unaltered'}},{id:2,name:'Legacy door',type:'object',x:20,y:0,w:64,h:64}],selected:[1,2],nextId:3,camera:{x:0,y:0,zoom:1}};

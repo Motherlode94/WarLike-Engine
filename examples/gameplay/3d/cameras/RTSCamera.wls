@@ -14,7 +14,8 @@ public class RTSCamera : MonoBehaviour {
   Vector3 right = new Vector3(forward.z,0f,-forward.x);
   Vector3 move = forward*Input.GetAxis("Vertical") + right*Input.GetAxis("Horizontal");
   if(move.magnitude > 1f) move = move.normalized;
-  Vector3 p = transform.position + move*panSpeed*Time.deltaTime;
+  Vector3 position = transform.position;
+  Vector3 p = position + move*panSpeed*Time.deltaTime;
   p.y = Mathf.Clamp(p.y-Input.mouseScrollDelta.y*zoomSpeed,minHeight,maxHeight);
   transform.position = p;
   float turn = 0f;

@@ -90,3 +90,23 @@ test('Avatar and layer masks survive canonical and exported scenes; Play refuses
  owner.animationRig=before.animationRig;owner.animationRig.avatar.enabled=false;
  assert.ok(inspectRuntimeCompatibility([owner]).some(e=>e.message.includes('Avatar actif')));
 });
+
+test('PM.07 numbered Mixamo namespaces and hierarchy paths resolve without altering authored names',()=>{
+ for(const prefix of ['mixamorig1:','Armature|mixamorig12:','Scene/Armature/mixamorig:']){
+  const rig=humanoid(1,prefix),avatar=createHumanoidAvatar(rig);
+  assert.deepEqual(inspectHumanoidAvatar(avatar,rig),[]);
+  assert.equal(avatar.bones.leftHand,prefix+'LeftHand');
+  assert.equal(avatar.bones.hips,prefix+'Hips');
+ }
+ const rig=humanoid(),avatar=createHumanoidAvatar(rig,{bones:{rightHand:'LeftHand'}});
+ assert.equal(avatar.bones.leftHand,undefined,'automatic mapping cannot consume an explicitly reserved bone');
+ assert.equal(avatar.bones.rightHand,'LeftHand');
+ assert.ok(inspectHumanoidAvatar(avatar,rig).length);
+});
+test('PM.07 cyclic rigs are rejected even when the cycle is outside required bones',()=>{
+ const rig=humanoid(),avatar=createHumanoidAvatar(rig);
+ const n=rig.nodes.length;
+ rig.nodes.push({...rig.nodes[0],name:'HelperA'},{...rig.nodes[0],name:'HelperB'});
+ rig.parents.push(n+1,n);
+ assert.ok(inspectHumanoidAvatar(avatar,rig).some(e=>e.includes('cyclique')));
+});

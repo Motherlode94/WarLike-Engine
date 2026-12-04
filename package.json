@@ -27,7 +27,9 @@
     "test:lan:browser": "node scripts/test-lan-coop-browser.mjs",
     "test:parity:browser": "node scripts/test-unity-parity-browser.mjs",
     "bench:physics": "node scripts/physics-stress-report.mjs",
-    "test:ws:browser": "node scripts/run-ws-browser-tests.mjs"
+    "test:ws:browser": "node scripts/run-ws-browser-tests.mjs",
+    "test:tactical": "node scripts/check-tactical-pack.mjs",
+    "test:tactical:browser": "node scripts/test-tactical-pack-browser.mjs"
   },
   "devDependencies": {
     "esbuild": "0.28.2",

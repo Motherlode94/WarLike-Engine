@@ -1,0 +1,59 @@
+{
+  "schema": "warlike.tactical.prefab-recipe.v1",
+  "id": "heavy_asf_fighter_jet_r37m",
+  "modelPath": "./assets/free/warlike/tactical-pack/heavy-asf-fighter-jet-r37m.glb",
+  "sha256": "01b70f8e2d9b9c4b72a4ae155be0207c8cea489636598bf1c8a1fca22b395da0",
+  "category": "Aircraft",
+  "transform": {
+    "position": [
+      0,
+      0,
+      0
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ]
+  },
+  "componentSuggestions": {
+    "MeshRenderer": {},
+    "Animator": {
+      "clips": [
+        "AirframeBankPreview"
+      ],
+      "defaultClip": null
+    },
+    "Collider": {
+      "shape": "box",
+      "size": [
+        0.9497079849243164,
+        0.19433599710464478,
+        0.620606005191803
+      ],
+      "center": [
+        0,
+        0.09716799855232239,
+        0
+      ],
+      "requiresCalibration": true
+    },
+    "Rigidbody": {
+      "requiresConfiguration": true
+    }
+  },
+  "validation": {
+    "nativePrefabImport": false,
+    "visual": false,
+    "physics": false,
+    "scaleCalibrated": false
+  },
+  "status": "recipe_not_native_prefab",
+  "sourceModelPath": "Assets/WarLike Tactical Pack/Vehicles/Aircraft/FixedWing/Heavy_ASF_Fighter_Jet_R37M.glb",
+  "model3dId": "warlike-tactical-heavy-asf-fighter-jet-r37m"
+}

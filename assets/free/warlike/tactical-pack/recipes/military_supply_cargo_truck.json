@@ -1,0 +1,59 @@
+{
+  "schema": "warlike.tactical.prefab-recipe.v1",
+  "id": "military_supply_cargo_truck",
+  "modelPath": "./assets/free/warlike/tactical-pack/military-supply-cargo-truck.glb",
+  "sha256": "a1012597130297d4634e41cd5e592769f0b843ee7404822b9ff227d37bf96349",
+  "category": "Ground",
+  "transform": {
+    "position": [
+      0,
+      0,
+      0
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ]
+  },
+  "componentSuggestions": {
+    "MeshRenderer": {},
+    "Animator": {
+      "clips": [
+        "WheelSpinPreview"
+      ],
+      "defaultClip": null
+    },
+    "Collider": {
+      "shape": "box",
+      "size": [
+        0.9541020393371582,
+        0.374023973941803,
+        0.3354499936103821
+      ],
+      "center": [
+        0,
+        0.1870119869709015,
+        0
+      ],
+      "requiresCalibration": true
+    },
+    "Rigidbody": {
+      "requiresConfiguration": true
+    }
+  },
+  "validation": {
+    "nativePrefabImport": false,
+    "visual": false,
+    "physics": false,
+    "scaleCalibrated": false
+  },
+  "status": "recipe_not_native_prefab",
+  "sourceModelPath": "Assets/WarLike Tactical Pack/Vehicles/Ground/Logistics/Military_Supply_Cargo_Truck.glb",
+  "model3dId": "warlike-tactical-military-supply-cargo-truck"
+}

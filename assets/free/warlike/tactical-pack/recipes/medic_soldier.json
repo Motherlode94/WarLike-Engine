@@ -1,0 +1,68 @@
+{
+  "schema": "warlike.tactical.prefab-recipe.v1",
+  "id": "medic_soldier",
+  "modelPath": "./assets/free/warlike/tactical-pack/medic-soldier.glb",
+  "sha256": "cf7f7b798fa3ca704b972300b8da2eb7001c7fca1bec11698a1eb7aea968525b",
+  "category": "Characters",
+  "transform": {
+    "position": [
+      0,
+      0,
+      0
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ]
+  },
+  "componentSuggestions": {
+    "MeshRenderer": {},
+    "Animator": {
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run",
+        "Sprint",
+        "Crouch",
+        "CrouchWalk",
+        "Jump",
+        "TurnLeft",
+        "TurnRight",
+        "Interact"
+      ],
+      "defaultClip": "Idle"
+    },
+    "Collider": {
+      "shape": "capsule",
+      "size": [
+        0.77248615026474,
+        1.7999999523162842,
+        0.8759759664535522
+      ],
+      "center": [
+        0,
+        0.8999999761581421,
+        0
+      ],
+      "requiresCalibration": true
+    },
+    "Rigidbody": {
+      "requiresConfiguration": true
+    }
+  },
+  "validation": {
+    "nativePrefabImport": false,
+    "visual": false,
+    "physics": false,
+    "scaleCalibrated": true
+  },
+  "status": "recipe_not_native_prefab",
+  "sourceModelPath": "Assets/WarLike Tactical Pack/Characters/Specialists/Medic_Soldier.glb",
+  "model3dId": "warlike-tactical-medic-soldier"
+}

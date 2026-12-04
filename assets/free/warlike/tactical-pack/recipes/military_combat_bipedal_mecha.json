@@ -1,0 +1,61 @@
+{
+  "schema": "warlike.tactical.prefab-recipe.v1",
+  "id": "military_combat_bipedal_mecha",
+  "modelPath": "./assets/free/warlike/tactical-pack/military-combat-bipedal-mecha.glb",
+  "sha256": "5af913d25d82ea9c11559ee2c0cafa9c7bf31c8599340930eb2bd1c9c00336d4",
+  "category": "Mechas",
+  "transform": {
+    "position": [
+      0,
+      0,
+      0
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ]
+  },
+  "componentSuggestions": {
+    "MeshRenderer": {},
+    "Animator": {
+      "clips": [
+        "MechanicalIdlePreview",
+        "MechanicalLegMotionPreview",
+        "MechanicalStridePreview"
+      ],
+      "defaultClip": null
+    },
+    "Collider": {
+      "shape": "box",
+      "size": [
+        0.9482430219650269,
+        0.8212890028953552,
+        0.5712890028953552
+      ],
+      "center": [
+        0,
+        0.4106445014476776,
+        0
+      ],
+      "requiresCalibration": true
+    },
+    "Rigidbody": {
+      "requiresConfiguration": true
+    }
+  },
+  "validation": {
+    "nativePrefabImport": false,
+    "visual": false,
+    "physics": false,
+    "scaleCalibrated": false
+  },
+  "status": "recipe_not_native_prefab",
+  "sourceModelPath": "Assets/WarLike Tactical Pack/Vehicles/Mechas/Military_Combat_Bipedal_Mecha.glb",
+  "model3dId": "warlike-tactical-military-combat-bipedal-mecha"
+}

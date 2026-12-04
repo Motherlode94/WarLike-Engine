@@ -1,0 +1,59 @@
+{
+  "id": "warlike-tactical-cas-attack-plane-a10-prefab",
+  "name": "CAS Attack Plane A10",
+  "mode": "3d",
+  "version": 1,
+  "components": {
+    "type": "mesh3d",
+    "assetId": "warlike-tactical-cas-attack-plane-a10",
+    "model3dId": "warlike-tactical-cas-attack-plane-a10",
+    "meshShape": "glb",
+    "x": 0,
+    "y": 0,
+    "w": 59.406272888183594,
+    "h": 13.750016212463379,
+    "depth3d": 61.062530517578125,
+    "elevation3d": 0,
+    "rotation": 0,
+    "color": "#ffffff",
+    "animationAuto": false,
+    "animationPreview": false,
+    "collision3d": false,
+    "collider3d": {
+      "enabled": false,
+      "shape": "box",
+      "width": 0.9282230138778687,
+      "height": 0.2148440033197403,
+      "depth": 0.9541020393371582,
+      "offsetX": 0,
+      "offsetY": 0,
+      "offsetZ": 0
+    },
+    "animatorGraph": {
+      "enabled": true,
+      "entry": "clip-0",
+      "states": [
+        {
+          "id": "clip-0",
+          "name": "AirframeBankPreview",
+          "clip": "AirframeBankPreview",
+          "duration": 4,
+          "loop": true,
+          "speed": 1,
+          "x": 60,
+          "y": 60,
+          "events": []
+        }
+      ],
+      "transitions": [],
+      "layers": [],
+      "parameters": []
+    }
+  },
+  "validation": {
+    "nativeFormat": true,
+    "visual": false,
+    "physics": false,
+    "scaleCalibrated": false
+  }
+}

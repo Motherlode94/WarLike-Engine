@@ -1,0 +1,59 @@
+{
+  "schema": "warlike.tactical.prefab-recipe.v1",
+  "id": "mlrs_rocket_launcher_vehicle",
+  "modelPath": "./assets/free/warlike/tactical-pack/mlrs-rocket-launcher-vehicle.glb",
+  "sha256": "22281f24f35e3f13a29e83d848ed4b972205a77be0518ea59cd39a0188bff400",
+  "category": "Ground",
+  "transform": {
+    "position": [
+      0,
+      0,
+      0
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ]
+  },
+  "componentSuggestions": {
+    "MeshRenderer": {},
+    "Animator": {
+      "clips": [
+        "WheelSpinPreview"
+      ],
+      "defaultClip": null
+    },
+    "Collider": {
+      "shape": "box",
+      "size": [
+        0.9541020393371582,
+        0.5566409826278687,
+        0.421875
+      ],
+      "center": [
+        0,
+        0.2783204913139343,
+        0
+      ],
+      "requiresCalibration": true
+    },
+    "Rigidbody": {
+      "requiresConfiguration": true
+    }
+  },
+  "validation": {
+    "nativePrefabImport": false,
+    "visual": false,
+    "physics": false,
+    "scaleCalibrated": false
+  },
+  "status": "recipe_not_native_prefab",
+  "sourceModelPath": "Assets/WarLike Tactical Pack/Vehicles/Ground/Artillery/MLRS_Rocket_Launcher_Vehicle.glb",
+  "model3dId": "warlike-tactical-mlrs-rocket-launcher-vehicle"
+}

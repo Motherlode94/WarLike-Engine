@@ -1,0 +1,59 @@
+{
+  "schema": "warlike.tactical.prefab-recipe.v1",
+  "id": "mobile_mortar_carrier",
+  "modelPath": "./assets/free/warlike/tactical-pack/mobile-mortar-carrier.glb",
+  "sha256": "5cb3e5ec6dd3003a7946b157a9146327b1fc513bd644bb4fbc5c01d1136f495e",
+  "category": "Ground",
+  "transform": {
+    "position": [
+      0,
+      0,
+      0
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ]
+  },
+  "componentSuggestions": {
+    "MeshRenderer": {},
+    "Animator": {
+      "clips": [
+        "WheelSpinPreview"
+      ],
+      "defaultClip": null
+    },
+    "Collider": {
+      "shape": "box",
+      "size": [
+        0.9497079849243164,
+        0.5834959745407104,
+        0.47851601243019104
+      ],
+      "center": [
+        0,
+        0.2917479872703552,
+        0
+      ],
+      "requiresCalibration": true
+    },
+    "Rigidbody": {
+      "requiresConfiguration": true
+    }
+  },
+  "validation": {
+    "nativePrefabImport": false,
+    "visual": false,
+    "physics": false,
+    "scaleCalibrated": false
+  },
+  "status": "recipe_not_native_prefab",
+  "sourceModelPath": "Assets/WarLike Tactical Pack/Vehicles/Ground/Artillery/Mobile_Mortar_Carrier.glb",
+  "model3dId": "warlike-tactical-mobile-mortar-carrier"
+}

@@ -1,0 +1,385 @@
+{
+  "schema": "warlike.tactical.audit.v1",
+  "models": 23,
+  "recipes": 23,
+  "families": {
+    "Characters": 7,
+    "Aircraft": 7,
+    "Ground": 8,
+    "Mechas": 1
+  },
+  "clips": 94,
+  "bytes": 111224540,
+  "warnings": [
+    "cas_attack_plane_a10: preparation manifest is stale; actual GLB hash/size/clips used",
+    "combat_drone_uav: preparation manifest is stale; actual GLB hash/size/clips used",
+    "heavy_asf_fighter_jet_r37m: preparation manifest is stale; actual GLB hash/size/clips used",
+    "heavy_tactical_bomber_aircraft: preparation manifest is stale; actual GLB hash/size/clips used",
+    "light_tactical_4x4_vehicle: preparation manifest is stale; actual GLB hash/size/clips used",
+    "military_combat_bipedal_mecha: preparation manifest is stale; actual GLB hash/size/clips used",
+    "military_supply_cargo_truck: preparation manifest is stale; actual GLB hash/size/clips used",
+    "mlrs_rocket_launcher_vehicle: preparation manifest is stale; actual GLB hash/size/clips used",
+    "mobile_mortar_carrier: preparation manifest is stale; actual GLB hash/size/clips used",
+    "mobile_sam_launcher_vehicle: preparation manifest is stale; actual GLB hash/size/clips used",
+    "modern_attack_helicopter: preparation manifest is stale; actual GLB hash/size/clips used",
+    "modern_battle_tank: preparation manifest is stale; actual GLB hash/size/clips used",
+    "modern_fighter_jet: preparation manifest is stale; actual GLB hash/size/clips used",
+    "modern_ifv_vehicle: preparation manifest is stale; actual GLB hash/size/clips used",
+    "modern_self_propelled_howitzer: preparation manifest is stale; actual GLB hash/size/clips used",
+    "transport_helicopter: preparation manifest is stale; actual GLB hash/size/clips used"
+  ],
+  "assets": [
+    {
+      "id": "anti_tank_soldier",
+      "path": "Assets/WarLike Tactical Pack/Characters/Specialists/Anti_Tank_Soldier.glb",
+      "sha256": "77caebb29d5f9e4e0bc3d0c8af7272615ab4a270075b5048cf1c068b5abbade2",
+      "bytes": 4508832,
+      "family": "Characters",
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run",
+        "Sprint",
+        "Crouch",
+        "CrouchWalk",
+        "Jump",
+        "TurnLeft",
+        "TurnRight",
+        "Interact"
+      ],
+      "skins": 1,
+      "images": 1
+    },
+    {
+      "id": "cas_attack_plane_a10",
+      "path": "Assets/WarLike Tactical Pack/Vehicles/Aircraft/FixedWing/CAS_Attack_Plane_A10.glb",
+      "sha256": "28460b8870200610cc939ba0e0fc5d38235599c93005cad742722491ec18fe8e",
+      "bytes": 4747304,
+      "family": "Aircraft",
+      "clips": [
+        "AirframeBankPreview"
+      ],
+      "skins": 0,
+      "images": 1
+    },
+    {
+      "id": "combat_drone_uav",
+      "path": "Assets/WarLike Tactical Pack/Vehicles/Aircraft/Drones/Combat_Drone_UAV.glb",
+      "sha256": "16d97c2fa300cb70273e6a7bbc530f2219d800eb9476628a64dcd4f9f2b8baf2",
+      "bytes": 4023008,
+      "family": "Aircraft",
+      "clips": [
+        "AirframeBankPreview"
+      ],
+      "skins": 0,
+      "images": 1
+    },
+    {
+      "id": "heavy_asf_fighter_jet_r37m",
+      "path": "Assets/WarLike Tactical Pack/Vehicles/Aircraft/FixedWing/Heavy_ASF_Fighter_Jet_R37M.glb",
+      "sha256": "01b70f8e2d9b9c4b72a4ae155be0207c8cea489636598bf1c8a1fca22b395da0",
+      "bytes": 4758788,
+      "family": "Aircraft",
+      "clips": [
+        "AirframeBankPreview"
+      ],
+      "skins": 0,
+      "images": 1
+    },
+    {
+      "id": "heavy_tactical_bomber_aircraft",
+      "path": "Assets/WarLike Tactical Pack/Vehicles/Aircraft/FixedWing/Heavy_Tactical_Bomber_Aircraft.glb",
+      "sha256": "2f8c61dd6019e7e338133477105974c6603f3f7a72707792b25a6558ab9fa2b7",
+      "bytes": 4692920,
+      "family": "Aircraft",
+      "clips": [
+        "AirframeBankPreview",
+        "LandingWheelSpinPreview"
+      ],
+      "skins": 0,
+      "images": 1
+    },
+    {
+      "id": "light_tactical_4x4_vehicle",
+      "path": "Assets/WarLike Tactical Pack/Vehicles/Ground/Tactical/Light_Tactical_4x4_Vehicle.glb",
+      "sha256": "23f3865a83b60d3e129d122b4616317b5e4a27a780076349675f3e0470f32eed",
+      "bytes": 5050316,
+      "family": "Ground",
+      "clips": [
+        "WheelSpinPreview"
+      ],
+      "skins": 0,
+      "images": 1
+    },
+    {
+      "id": "machine_gunner_soldier",
+      "path": "Assets/WarLike Tactical Pack/Characters/Specialists/Machine_Gunner_Soldier.glb",
+      "sha256": "43163b122fb0372b7fe23bd81200c69b22600abdc28637b47a381dfe7a4fa0b5",
+      "bytes": 4637288,
+      "family": "Characters",
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run",
+        "Sprint",
+        "Crouch",
+        "CrouchWalk",
+        "Jump",
+        "TurnLeft",
+        "TurnRight",
+        "Interact"
+      ],
+      "skins": 1,
+      "images": 1
+    },
+    {
+      "id": "mechanic_combat_engineer_soldier",
+      "path": "Assets/WarLike Tactical Pack/Characters/Specialists/Mechanic_Combat_Engineer_Soldier.glb",
+      "sha256": "b7af23f22a578c7808c003f2e4001f5c9d6f334c94ca6e1548274dc17dd4c8e1",
+      "bytes": 4782440,
+      "family": "Characters",
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run",
+        "Sprint",
+        "Crouch",
+        "CrouchWalk",
+        "Jump",
+        "TurnLeft",
+        "TurnRight",
+        "Interact"
+      ],
+      "skins": 1,
+      "images": 1
+    },
+    {
+      "id": "medic_soldier",
+      "path": "Assets/WarLike Tactical Pack/Characters/Specialists/Medic_Soldier.glb",
+      "sha256": "cf7f7b798fa3ca704b972300b8da2eb7001c7fca1bec11698a1eb7aea968525b",
+      "bytes": 5116480,
+      "family": "Characters",
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run",
+        "Sprint",
+        "Crouch",
+        "CrouchWalk",
+        "Jump",
+        "TurnLeft",
+        "TurnRight",
+        "Interact"
+      ],
+      "skins": 1,
+      "images": 1
+    },
+    {
+      "id": "military_combat_bipedal_mecha",
+      "path": "Assets/WarLike Tactical Pack/Vehicles/Mechas/Military_Combat_Bipedal_Mecha.glb",
+      "sha256": "5af913d25d82ea9c11559ee2c0cafa9c7bf31c8599340930eb2bd1c9c00336d4",
+      "bytes": 5771968,
+      "family": "Mechas",
+      "clips": [
+        "MechanicalIdlePreview",
+        "MechanicalLegMotionPreview",
+        "MechanicalStridePreview"
+      ],
+      "skins": 0,
+      "images": 1
+    },
+    {
+      "id": "military_supply_cargo_truck",
+      "path": "Assets/WarLike Tactical Pack/Vehicles/Ground/Logistics/Military_Supply_Cargo_Truck.glb",
+      "sha256": "a1012597130297d4634e41cd5e592769f0b843ee7404822b9ff227d37bf96349",
+      "bytes": 5018240,
+      "family": "Ground",
+      "clips": [
+        "WheelSpinPreview"
+      ],
+      "skins": 0,
+      "images": 1
+    },
+    {
+      "id": "mlrs_rocket_launcher_vehicle",
+      "path": "Assets/WarLike Tactical Pack/Vehicles/Ground/Artillery/MLRS_Rocket_Launcher_Vehicle.glb",
+      "sha256": "22281f24f35e3f13a29e83d848ed4b972205a77be0518ea59cd39a0188bff400",
+      "bytes": 4635684,
+      "family": "Ground",
+      "clips": [
+        "WheelSpinPreview"
+      ],
+      "skins": 0,
+      "images": 1
+    },
+    {
+      "id": "mobile_mortar_carrier",
+      "path": "Assets/WarLike Tactical Pack/Vehicles/Ground/Artillery/Mobile_Mortar_Carrier.glb",
+      "sha256": "5cb3e5ec6dd3003a7946b157a9146327b1fc513bd644bb4fbc5c01d1136f495e",
+      "bytes": 4885868,
+      "family": "Ground",
+      "clips": [
+        "WheelSpinPreview"
+      ],
+      "skins": 0,
+      "images": 1
+    },
+    {
+      "id": "mobile_sam_launcher_vehicle",
+      "path": "Assets/WarLike Tactical Pack/Vehicles/Ground/Artillery/Mobile_SAM_Launcher_Vehicle.glb",
+      "sha256": "0cfdb7809f1230a3ce1fd1f4bbf9fb2e438ea3acd8b5008121e0476c9daba028",
+      "bytes": 5231244,
+      "family": "Ground",
+      "clips": [
+        "WheelSpinPreview"
+      ],
+      "skins": 0,
+      "images": 1
+    },
+    {
+      "id": "modern_attack_helicopter",
+      "path": "Assets/WarLike Tactical Pack/Vehicles/Aircraft/Helicopters/Modern_Attack_Helicopter.glb",
+      "sha256": "9f351cdc3e7577765ddde40b0264158c4219cea4fd6f479a5335644d475656b0",
+      "bytes": 4957520,
+      "family": "Aircraft",
+      "clips": [
+        "MainRotorSpinPreview",
+        "AirframeBankPreview",
+        "TailRotorSpinPreview"
+      ],
+      "skins": 0,
+      "images": 1
+    },
+    {
+      "id": "modern_battle_tank",
+      "path": "Assets/WarLike Tactical Pack/Vehicles/Ground/Tactical/Modern_Battle_Tank.glb",
+      "sha256": "c7a9c4cc102a27ed0e2521e41cafcef0ce63ff56520c7b800467dd8fbbea4349",
+      "bytes": 4898324,
+      "family": "Ground",
+      "clips": [
+        "WheelSpinPreview"
+      ],
+      "skins": 0,
+      "images": 1
+    },
+    {
+      "id": "modern_fighter_jet",
+      "path": "Assets/WarLike Tactical Pack/Vehicles/Aircraft/FixedWing/Modern_Fighter_Jet.glb",
+      "sha256": "16af4c0acb780f01d48d05a79d565501331f7d34f6573fa421c6e3d1870309c2",
+      "bytes": 4227568,
+      "family": "Aircraft",
+      "clips": [
+        "AirframeBankPreview"
+      ],
+      "skins": 0,
+      "images": 1
+    },
+    {
+      "id": "modern_ifv_vehicle",
+      "path": "Assets/WarLike Tactical Pack/Vehicles/Ground/Tactical/Modern_IFV_Vehicle.glb",
+      "sha256": "b7088401245ee314ad30aab005cabce12145b3420a8b86acbb28d61cc99aafce",
+      "bytes": 4890736,
+      "family": "Ground",
+      "clips": [
+        "WheelSpinPreview"
+      ],
+      "skins": 0,
+      "images": 1
+    },
+    {
+      "id": "modern_infantry_soldier",
+      "path": "Assets/WarLike Tactical Pack/Characters/Infantry/Modern_Infantry_Soldier.glb",
+      "sha256": "b3423e4d81f49a699f5585c4d6f337f41a2dd0d15c4bedd62abca7f8afdd500b",
+      "bytes": 4448960,
+      "family": "Characters",
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run",
+        "Sprint",
+        "Crouch",
+        "CrouchWalk",
+        "Jump",
+        "TurnLeft",
+        "TurnRight",
+        "Interact"
+      ],
+      "skins": 1,
+      "images": 1
+    },
+    {
+      "id": "modern_self_propelled_howitzer",
+      "path": "Assets/WarLike Tactical Pack/Vehicles/Ground/Artillery/Modern_Self_Propelled_Howitzer.glb",
+      "sha256": "454113261a92c85b5c68a542bcb0cdea016037e65349ee7addb4e3cd2fc329a2",
+      "bytes": 4760044,
+      "family": "Ground",
+      "clips": [
+        "WheelSpinPreview"
+      ],
+      "skins": 0,
+      "images": 1
+    },
+    {
+      "id": "sniper_marksman_soldier",
+      "path": "Assets/WarLike Tactical Pack/Characters/Specialists/Sniper_Marksman_Soldier.glb",
+      "sha256": "e1718c4db574bc3d8d75f66f002d2c6ddb79ac6f5dd072a0c31e185bff93c28a",
+      "bytes": 5283216,
+      "family": "Characters",
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run",
+        "Sprint",
+        "Crouch",
+        "CrouchWalk",
+        "Jump",
+        "TurnLeft",
+        "TurnRight",
+        "Interact"
+      ],
+      "skins": 1,
+      "images": 1
+    },
+    {
+      "id": "transport_helicopter",
+      "path": "Assets/WarLike Tactical Pack/Vehicles/Aircraft/Helicopters/Transport_Helicopter.glb",
+      "sha256": "20115307c98e183d5e8c6359c5d1c44f989df7976fa61726be8b2f32fa2f1915",
+      "bytes": 4969248,
+      "family": "Aircraft",
+      "clips": [
+        "MainRotorSpinPreview",
+        "AirframeBankPreview",
+        "TailRotorSpinPreview",
+        "LandingWheelSpinPreview"
+      ],
+      "skins": 0,
+      "images": 1
+    },
+    {
+      "id": "vehicle_crew_driver_pilot_soldier",
+      "path": "Assets/WarLike Tactical Pack/Characters/Crew/Vehicle_Crew_Driver_Pilot_Soldier.glb",
+      "sha256": "b38360126091faae37b9f8a60aa0b1db5ffbe9d82a919ebc704d43b082757f70",
+      "bytes": 4928544,
+      "family": "Characters",
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run",
+        "Sprint",
+        "Crouch",
+        "CrouchWalk",
+        "Jump",
+        "TurnLeft",
+        "TurnRight",
+        "Interact"
+      ],
+      "skins": 1,
+      "images": 1
+    }
+  ],
+  "redistributionVerified": false,
+  "nativePrefabs": true,
+  "visualValidated": false,
+  "publicationAuthorized": true,
+  "localPreview": false
+}

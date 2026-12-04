@@ -1,0 +1,92 @@
+{
+  "id": "warlike-tactical-transport-helicopter-prefab",
+  "name": "Transport Helicopter",
+  "mode": "3d",
+  "version": 1,
+  "components": {
+    "type": "mesh3d",
+    "assetId": "warlike-tactical-transport-helicopter",
+    "model3dId": "warlike-tactical-transport-helicopter",
+    "meshShape": "glb",
+    "x": 0,
+    "y": 0,
+    "w": 61.12499237060547,
+    "h": 21.3437442779541,
+    "depth3d": 42.21875,
+    "elevation3d": 0,
+    "rotation": 0,
+    "color": "#ffffff",
+    "animationAuto": false,
+    "animationPreview": false,
+    "collision3d": false,
+    "collider3d": {
+      "enabled": false,
+      "shape": "box",
+      "width": 0.9550780057907104,
+      "height": 0.33349600434303284,
+      "depth": 0.65966796875,
+      "offsetX": 0,
+      "offsetY": 0,
+      "offsetZ": 0
+    },
+    "animatorGraph": {
+      "enabled": true,
+      "entry": "clip-0",
+      "states": [
+        {
+          "id": "clip-0",
+          "name": "MainRotorSpinPreview",
+          "clip": "MainRotorSpinPreview",
+          "duration": 1.0,
+          "loop": true,
+          "speed": 1,
+          "x": 60,
+          "y": 60,
+          "events": []
+        },
+        {
+          "id": "clip-1",
+          "name": "AirframeBankPreview",
+          "clip": "AirframeBankPreview",
+          "duration": 4,
+          "loop": true,
+          "speed": 1,
+          "x": 300,
+          "y": 60,
+          "events": []
+        },
+        {
+          "id": "clip-2",
+          "name": "TailRotorSpinPreview",
+          "clip": "TailRotorSpinPreview",
+          "duration": 1.0,
+          "loop": true,
+          "speed": 1,
+          "x": 540,
+          "y": 60,
+          "events": []
+        },
+        {
+          "id": "clip-3",
+          "name": "LandingWheelSpinPreview",
+          "clip": "LandingWheelSpinPreview",
+          "duration": 1.0,
+          "loop": true,
+          "speed": 1,
+          "x": 780,
+          "y": 60,
+          "events": []
+        }
+      ],
+      "transitions": [],
+      "layers": [],
+      "parameters": []
+    }
+  },
+  "validation": {
+    "nativeFormat": true,
+    "visual": false,
+    "physics": false,
+    "scaleCalibrated": false
+  }
+}

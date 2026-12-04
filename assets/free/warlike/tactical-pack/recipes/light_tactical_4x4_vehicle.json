@@ -1,0 +1,59 @@
+{
+  "schema": "warlike.tactical.prefab-recipe.v1",
+  "id": "light_tactical_4x4_vehicle",
+  "modelPath": "./assets/free/warlike/tactical-pack/light-tactical-4x4-vehicle.glb",
+  "sha256": "23f3865a83b60d3e129d122b4616317b5e4a27a780076349675f3e0470f32eed",
+  "category": "Ground",
+  "transform": {
+    "position": [
+      0,
+      0,
+      0
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ]
+  },
+  "componentSuggestions": {
+    "MeshRenderer": {},
+    "Animator": {
+      "clips": [
+        "WheelSpinPreview"
+      ],
+      "defaultClip": null
+    },
+    "Collider": {
+      "shape": "box",
+      "size": [
+        0.9560550451278687,
+        0.5571290254592896,
+        0.4370110034942627
+      ],
+      "center": [
+        0,
+        0.2785645127296448,
+        0
+      ],
+      "requiresCalibration": true
+    },
+    "Rigidbody": {
+      "requiresConfiguration": true
+    }
+  },
+  "validation": {
+    "nativePrefabImport": false,
+    "visual": false,
+    "physics": false,
+    "scaleCalibrated": false
+  },
+  "status": "recipe_not_native_prefab",
+  "sourceModelPath": "Assets/WarLike Tactical Pack/Vehicles/Ground/Tactical/Light_Tactical_4x4_Vehicle.glb",
+  "model3dId": "warlike-tactical-light-tactical-4x4-vehicle"
+}

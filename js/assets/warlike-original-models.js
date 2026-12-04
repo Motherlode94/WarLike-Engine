@@ -171,3 +171,4156 @@ export const warlikeOriginalModels3d=[
   "textureFiles": []
  }
 ];
+
+// BEGIN TP10 GENERATED
+warlikeOriginalModels3d.push(...[
+  {
+    "id": "warlike-tactical-anti-tank-soldier",
+    "name": "Anti Tank Soldier",
+    "category": "Characters",
+    "shape": "glb",
+    "url": "./assets/free/warlike/tactical-pack/anti-tank-soldier.glb",
+    "author": "WarLike",
+    "sourceUrl": "./assets/free/warlike/tactical-pack/LICENSE.md",
+    "collection": "WarLike Originals",
+    "pack": "tactical-pack",
+    "packName": "WarLike Tactical Pack",
+    "animationClips": [
+      "Idle",
+      "Walk",
+      "Run",
+      "Sprint",
+      "Crouch",
+      "CrouchWalk",
+      "Jump",
+      "TurnLeft",
+      "TurnRight",
+      "Interact"
+    ],
+    "textureFiles": [],
+    "sha256": "77caebb29d5f9e4e0bc3d0c8af7272615ab4a270075b5048cf1c068b5abbade2",
+    "bytes": 4508832,
+    "normalizedSize": [
+      0.5300160058343677,
+      1.0,
+      0.5269371609406249
+    ],
+    "recipeUrl": "./assets/free/warlike/tactical-pack/recipes/anti_tank_soldier.json",
+    "tacticalFamily": "Characters",
+    "preparation": {
+      "id": "anti_tank_soldier",
+      "path": "Assets/WarLike Tactical Pack/Characters/Specialists/Anti_Tank_Soldier.glb",
+      "source": "Tactical Pack/Meshy_AI_Anti_Tank_Soldier_20261116_texture.glb",
+      "sha256": "77caebb29d5f9e4e0bc3d0c8af7272615ab4a270075b5048cf1c068b5abbade2",
+      "bytes": 4508832,
+      "triangles": 11752,
+      "meshes": 1,
+      "skins": 1,
+      "animations": 10,
+      "images": 1,
+      "extensions_required": [],
+      "bounds": {
+        "min": [
+          -0.4770143926143646,
+          0.0,
+          -0.4742434322834015
+        ],
+        "max": [
+          0.4770143926143646,
+          1.7999999523162842,
+          0.4742434322834015
+        ],
+        "size": [
+          0.9540287852287292,
+          1.7999999523162842,
+          0.948486864566803
+        ]
+      },
+      "rig_type": "humanoid",
+      "rig_status": "prototype_needs_pose_validation",
+      "suggested_ground_pivot": [
+        0.0009765028953552246,
+        -0.47582998871803284,
+        0.0004885047674179077
+      ],
+      "suggested_uniform_scale": 1.8914318587291095,
+      "scale_status": "applied_1.8m",
+      "forward_axis": "unverified",
+      "source_sha256_tp01": "2fde395e6bbed2ff3c2ca5c32393ec3fb8d310707d95351ece8a203761964ff7",
+      "normalization": {
+        "baked_translation_before_scale": [
+          -0.0009765028953552246,
+          0.47582998871803284,
+          -0.0004885047674179077
+        ],
+        "uniform_scale": 1.8914318587291095,
+        "ground_pivot_applied": true
+      },
+      "joints": 19
+    },
+    "validation": {
+      "nativePrefabImport": false,
+      "visual": false,
+      "physics": false,
+      "scaleCalibrated": true
+    },
+    "nativePrefab": {
+      "id": "warlike-tactical-anti-tank-soldier-prefab",
+      "name": "Anti Tank Soldier",
+      "mode": "3d",
+      "version": 1,
+      "components": {
+        "type": "mesh3d",
+        "assetId": "warlike-tactical-anti-tank-soldier",
+        "model3dId": "warlike-tactical-anti-tank-soldier",
+        "meshShape": "glb",
+        "x": 0,
+        "y": 0,
+        "w": 61.05784225463867,
+        "h": 115.19999694824219,
+        "depth3d": 60.70315933227539,
+        "elevation3d": 0,
+        "rotation": 0,
+        "color": "#ffffff",
+        "animationAuto": false,
+        "animationPreview": false,
+        "collision3d": false,
+        "collider3d": {
+          "enabled": false,
+          "shape": "capsule",
+          "width": 0.9540287852287292,
+          "height": 1.7999999523162842,
+          "depth": 0.948486864566803,
+          "offsetX": 0,
+          "offsetY": 0,
+          "offsetZ": 0
+        },
+        "animatorGraph": {
+          "enabled": true,
+          "entry": "clip-0",
+          "states": [
+            {
+              "id": "clip-0",
+              "name": "Idle",
+              "clip": "Idle",
+              "duration": 2.0,
+              "loop": true,
+              "speed": 1,
+              "x": 60,
+              "y": 60,
+              "events": []
+            },
+            {
+              "id": "clip-1",
+              "name": "Walk",
+              "clip": "Walk",
+              "duration": 1.2000000476837158,
+              "loop": true,
+              "speed": 1,
+              "x": 300,
+              "y": 60,
+              "events": []
+            },
+            {
+              "id": "clip-2",
+              "name": "Run",
+              "clip": "Run",
+              "duration": 0.800000011920929,
+              "loop": true,
+              "speed": 1,
+              "x": 540,
+              "y": 60,
+              "events": []
+            },
+            {
+              "id": "clip-3",
+              "name": "Sprint",
+              "clip": "Sprint",
+              "duration": 0.6499999761581421,
+              "loop": true,
+              "speed": 1,
+              "x": 780,
+              "y": 60,
+              "events": []
+            },
+            {
+              "id": "clip-4",
+              "name": "Crouch",
+              "clip": "Crouch",
+              "duration": 1.399999976158142,
+              "loop": true,
+              "speed": 1,
+              "x": 60,
+              "y": 200,
+              "events": []
+            },
+            {
+              "id": "clip-5",
+              "name": "CrouchWalk",
+              "clip": "CrouchWalk",
+              "duration": 1.399999976158142,
+              "loop": true,
+              "speed": 1,
+              "x": 300,
+              "y": 200,
+              "events": []
+            },
+            {
+              "id": "clip-6",
+              "name": "Jump",
+              "clip": "Jump",
+              "duration": 1.0,
+              "loop": true,
+              "speed": 1,
+              "x": 540,
+              "y": 200,
+              "events": []
+            },
+            {
+              "id": "clip-7",
+              "name": "TurnLeft",
+              "clip": "TurnLeft",
+              "duration": 1.0,
+              "loop": true,
+              "speed": 1,
+              "x": 780,
+              "y": 200,
+              "events": []
+            },
+            {
+              "id": "clip-8",
+              "name": "TurnRight",
+              "clip": "TurnRight",
+              "duration": 1.0,
+              "loop": true,
+              "speed": 1,
+              "x": 60,
+              "y": 340,
+              "events": []
+            },
+            {
+              "id": "clip-9",
+              "name": "Interact",
+              "clip": "Interact",
+              "duration": 1.5,
+              "loop": true,
+              "speed": 1,
+              "x": 300,
+              "y": 340,
+              "events": []
+            }
+          ],
+          "transitions": [],
+          "layers": [],
+          "parameters": []
+        }
+      },
+      "validation": {
+        "nativeFormat": true,
+        "visual": false,
+        "physics": false,
+        "scaleCalibrated": true
+      }
+    },
+    "nativePrefabUrl": "./assets/free/warlike/tactical-pack/prefabs/anti_tank_soldier.json",
+    "license": "Droits r\u00e9serv\u00e9s \u00b7 WarLike",
+    "licenseIdentifier": "LicenseRef-WarLike-Tactical-Pack-Reserved"
+  },
+  {
+    "id": "warlike-tactical-cas-attack-plane-a10",
+    "name": "CAS Attack Plane A10",
+    "category": "Vehicles",
+    "shape": "glb",
+    "url": "./assets/free/warlike/tactical-pack/cas-attack-plane-a10.glb",
+    "author": "WarLike",
+    "sourceUrl": "./assets/free/warlike/tactical-pack/LICENSE.md",
+    "collection": "WarLike Originals",
+    "pack": "tactical-pack",
+    "packName": "WarLike Tactical Pack",
+    "animationClips": [
+      "AirframeBankPreview"
+    ],
+    "textureFiles": [],
+    "sha256": "28460b8870200610cc939ba0e0fc5d38235599c93005cad742722491ec18fe8e",
+    "bytes": 4747304,
+    "normalizedSize": [
+      0.9728760400960169,
+      0.22517927272118454,
+      1.0
+    ],
+    "recipeUrl": "./assets/free/warlike/tactical-pack/recipes/cas_attack_plane_a10.json",
+    "tacticalFamily": "Aircraft",
+    "preparation": {
+      "id": "cas_attack_plane_a10",
+      "path": "Assets/WarLike Tactical Pack/Vehicles/Aircraft/FixedWing/CAS_Attack_Plane_A10.glb",
+      "source": "Tactical Pack/Meshy_AI_CAS_Attack_Plane_A10_20261116_texture.glb",
+      "sha256": "99e3b884e3c2e85446ff27ed9f94aea30fc04207c3a879dd92fcef74be93c019",
+      "bytes": 4746736,
+      "triangles": 14076,
+      "meshes": 18,
+      "skins": 0,
+      "animations": 0,
+      "images": 1,
+      "extensions_required": [],
+      "bounds": {
+        "min": [
+          -0.4641115069389343,
+          0.0,
+          -0.4770510196685791
+        ],
+        "max": [
+          0.4641115069389343,
+          0.2148440033197403,
+          0.4770510196685791
+        ],
+        "size": [
+          0.9282230138778687,
+          0.2148440033197403,
+          0.9541020393371582
+        ]
+      },
+      "rig_type": "mechanical_aircraft",
+      "rig_status": "topological_parts_unassigned",
+      "suggested_ground_pivot": [
+        -0.00976550579071045,
+        -0.10913100093603134,
+        0.00024400651454925537
+      ],
+      "suggested_uniform_scale": null,
+      "scale_status": "requires_dimensions",
+      "forward_axis": "unverified",
+      "source_sha256_tp01": "6efa6579e15b44158fb75b7e75d5e905ef760125034795e5635a0c83b7907997",
+      "normalization": {
+        "baked_translation_before_scale": [
+          0.00976550579071045,
+          0.10913100093603134,
+          -0.00024400651454925537
+        ],
+        "uniform_scale": 1.0,
+        "ground_pivot_applied": true
+      }
+    },
+    "validation": {
+      "nativePrefabImport": false,
+      "visual": false,
+      "physics": false,
+      "scaleCalibrated": false
+    },
+    "nativePrefab": {
+      "id": "warlike-tactical-cas-attack-plane-a10-prefab",
+      "name": "CAS Attack Plane A10",
+      "mode": "3d",
+      "version": 1,
+      "components": {
+        "type": "mesh3d",
+        "assetId": "warlike-tactical-cas-attack-plane-a10",
+        "model3dId": "warlike-tactical-cas-attack-plane-a10",
+        "meshShape": "glb",
+        "x": 0,
+        "y": 0,
+        "w": 59.406272888183594,
+        "h": 13.750016212463379,
+        "depth3d": 61.062530517578125,
+        "elevation3d": 0,
+        "rotation": 0,
+        "color": "#ffffff",
+        "animationAuto": false,
+        "animationPreview": false,
+        "collision3d": false,
+        "collider3d": {
+          "enabled": false,
+          "shape": "box",
+          "width": 0.9282230138778687,
+          "height": 0.2148440033197403,
+          "depth": 0.9541020393371582,
+          "offsetX": 0,
+          "offsetY": 0,
+          "offsetZ": 0
+        },
+        "animatorGraph": {
+          "enabled": true,
+          "entry": "clip-0",
+          "states": [
+            {
+              "id": "clip-0",
+              "name": "AirframeBankPreview",
+              "clip": "AirframeBankPreview",
+              "duration": 4,
+              "loop": true,
+              "speed": 1,
+              "x": 60,
+              "y": 60,
+              "events": []
+            }
+          ],
+          "transitions": [],
+          "layers": [],
+          "parameters": []
+        }
+      },
+      "validation": {
+        "nativeFormat": true,
+        "visual": false,
+        "physics": false,
+        "scaleCalibrated": false
+      }
+    },
+    "nativePrefabUrl": "./assets/free/warlike/tactical-pack/prefabs/cas_attack_plane_a10.json",
+    "license": "Droits r\u00e9serv\u00e9s \u00b7 WarLike",
+    "licenseIdentifier": "LicenseRef-WarLike-Tactical-Pack-Reserved"
+  },
+  {
+    "id": "warlike-tactical-combat-drone-uav",
+    "name": "Combat Drone UAV",
+    "category": "Vehicles",
+    "shape": "glb",
+    "url": "./assets/free/warlike/tactical-pack/combat-drone-uav.glb",
+    "author": "WarLike",
+    "sourceUrl": "./assets/free/warlike/tactical-pack/LICENSE.md",
+    "collection": "WarLike Originals",
+    "pack": "tactical-pack",
+    "packName": "WarLike Tactical Pack",
+    "animationClips": [
+      "AirframeBankPreview"
+    ],
+    "textureFiles": [],
+    "sha256": "16d97c2fa300cb70273e6a7bbc530f2219d800eb9476628a64dcd4f9f2b8baf2",
+    "bytes": 4023008,
+    "normalizedSize": [
+      0.8350416089667648,
+      0.22079896145179623,
+      1.0
+    ],
+    "recipeUrl": "./assets/free/warlike/tactical-pack/recipes/combat_drone_uav.json",
+    "tacticalFamily": "Aircraft",
+    "preparation": {
+      "id": "combat_drone_uav",
+      "path": "Assets/WarLike Tactical Pack/Vehicles/Aircraft/Drones/Combat_Drone_UAV.glb",
+      "source": "Tactical Pack/Meshy_AI_Combat_Drone_UAV_20261116_texture.glb",
+      "sha256": "4648acccf4e01b2dbb012da6e98c9c631a4247cf987edd0a028cb12436521e43",
+      "bytes": 4022436,
+      "triangles": 11619,
+      "meshes": 20,
+      "skins": 0,
+      "animations": 0,
+      "images": 1,
+      "extensions_required": [],
+      "bounds": {
+        "min": [
+          -0.3979495167732239,
+          0.0,
+          -0.4765625
+        ],
+        "max": [
+          0.3979495167732239,
+          0.2104490101337433,
+          0.4765625
+        ],
+        "size": [
+          0.7958990335464478,
+          0.2104490101337433,
+          0.953125
+        ]
+      },
+      "rig_type": "mechanical_aircraft",
+      "rig_status": "topological_parts_unassigned",
+      "suggested_ground_pivot": [
+        -0.0007324963808059692,
+        -0.10473600029945374,
+        0.0017085075378417969
+      ],
+      "suggested_uniform_scale": null,
+      "scale_status": "requires_dimensions",
+      "forward_axis": "unverified",
+      "source_sha256_tp01": "6a8cc88cb57edf33e2ab83b3932985c4c94d82b0965fb4586ad629f5e87648cc",
+      "normalization": {
+        "baked_translation_before_scale": [
+          0.0007324963808059692,
+          0.10473600029945374,
+          -0.0017085075378417969
+        ],
+        "uniform_scale": 1.0,
+        "ground_pivot_applied": true
+      }
+    },
+    "validation": {
+      "nativePrefabImport": false,
+      "visual": false,
+      "physics": false,
+      "scaleCalibrated": false
+    },
+    "nativePrefab": {
+      "id": "warlike-tactical-combat-drone-uav-prefab",
+      "name": "Combat Drone UAV",
+      "mode": "3d",
+      "version": 1,
+      "components": {
+        "type": "mesh3d",
+        "assetId": "warlike-tactical-combat-drone-uav",
+        "model3dId": "warlike-tactical-combat-drone-uav",
+        "meshShape": "glb",
+        "x": 0,
+        "y": 0,
+        "w": 50.937538146972656,
+        "h": 13.46873664855957,
+        "depth3d": 61.0,
+        "elevation3d": 0,
+        "rotation": 0,
+        "color": "#ffffff",
+        "animationAuto": false,
+        "animationPreview": false,
+        "collision3d": false,
+        "collider3d": {
+          "enabled": false,
+          "shape": "box",
+          "width": 0.7958990335464478,
+          "height": 0.2104490101337433,
+          "depth": 0.953125,
+          "offsetX": 0,
+          "offsetY": 0,
+          "offsetZ": 0
+        },
+        "animatorGraph": {
+          "enabled": true,
+          "entry": "clip-0",
+          "states": [
+            {
+              "id": "clip-0",
+              "name": "AirframeBankPreview",
+              "clip": "AirframeBankPreview",
+              "duration": 4,
+              "loop": true,
+              "speed": 1,
+              "x": 60,
+              "y": 60,
+              "events": []
+            }
+          ],
+          "transitions": [],
+          "layers": [],
+          "parameters": []
+        }
+      },
+      "validation": {
+        "nativeFormat": true,
+        "visual": false,
+        "physics": false,
+        "scaleCalibrated": false
+      }
+    },
+    "nativePrefabUrl": "./assets/free/warlike/tactical-pack/prefabs/combat_drone_uav.json",
+    "license": "Droits r\u00e9serv\u00e9s \u00b7 WarLike",
+    "licenseIdentifier": "LicenseRef-WarLike-Tactical-Pack-Reserved"
+  },
+  {
+    "id": "warlike-tactical-heavy-asf-fighter-jet-r37m",
+    "name": "Heavy ASF Fighter Jet R37M",
+    "category": "Vehicles",
+    "shape": "glb",
+    "url": "./assets/free/warlike/tactical-pack/heavy-asf-fighter-jet-r37m.glb",
+    "author": "WarLike",
+    "sourceUrl": "./assets/free/warlike/tactical-pack/LICENSE.md",
+    "collection": "WarLike Originals",
+    "pack": "tactical-pack",
+    "packName": "WarLike Tactical Pack",
+    "animationClips": [
+      "AirframeBankPreview"
+    ],
+    "textureFiles": [],
+    "sha256": "01b70f8e2d9b9c4b72a4ae155be0207c8cea489636598bf1c8a1fca22b395da0",
+    "bytes": 4758788,
+    "normalizedSize": [
+      1.0,
+      0.20462710663650122,
+      0.6534703456676316
+    ],
+    "recipeUrl": "./assets/free/warlike/tactical-pack/recipes/heavy_asf_fighter_jet_r37m.json",
+    "tacticalFamily": "Aircraft",
+    "preparation": {
+      "id": "heavy_asf_fighter_jet_r37m",
+      "path": "Assets/WarLike Tactical Pack/Vehicles/Aircraft/FixedWing/Heavy_ASF_Fighter_Jet_R37M.glb",
+      "source": "Tactical Pack/Meshy_AI_Heavy_ASF_Fighter_Jet_R37M_20261116_texture.glb",
+      "sha256": "524f0157e43ef102eb53e3a4e0b3d57647c8c15403c5caf9ca6ca7eb7dac0fd9",
+      "bytes": 4758216,
+      "triangles": 15244,
+      "meshes": 13,
+      "skins": 0,
+      "animations": 0,
+      "images": 1,
+      "extensions_required": [],
+      "bounds": {
+        "min": [
+          -0.4748539924621582,
+          0.0,
+          -0.3103030025959015
+        ],
+        "max": [
+          0.4748539924621582,
+          0.19433599710464478,
+          0.3103030025959015
+        ],
+        "size": [
+          0.9497079849243164,
+          0.19433599710464478,
+          0.620606005191803
+        ]
+      },
+      "rig_type": "mechanical_aircraft",
+      "rig_status": "topological_parts_unassigned",
+      "suggested_ground_pivot": [
+        0.0,
+        -0.10180699825286865,
+        0.0
+      ],
+      "suggested_uniform_scale": null,
+      "scale_status": "requires_dimensions",
+      "forward_axis": "unverified",
+      "source_sha256_tp01": "2ab2e4bfd793c1de6ab5db804ea32beb7a80ab263a6289717bcc2215863d9976",
+      "normalization": {
+        "baked_translation_before_scale": [
+          -0.0,
+          0.10180699825286865,
+          -0.0
+        ],
+        "uniform_scale": 1.0,
+        "ground_pivot_applied": true
+      }
+    },
+    "validation": {
+      "nativePrefabImport": false,
+      "visual": false,
+      "physics": false,
+      "scaleCalibrated": false
+    },
+    "nativePrefab": {
+      "id": "warlike-tactical-heavy-asf-fighter-jet-r37m-prefab",
+      "name": "Heavy ASF Fighter Jet R37M",
+      "mode": "3d",
+      "version": 1,
+      "components": {
+        "type": "mesh3d",
+        "assetId": "warlike-tactical-heavy-asf-fighter-jet-r37m",
+        "model3dId": "warlike-tactical-heavy-asf-fighter-jet-r37m",
+        "meshShape": "glb",
+        "x": 0,
+        "y": 0,
+        "w": 60.78131103515625,
+        "h": 12.437503814697266,
+        "depth3d": 39.71878433227539,
+        "elevation3d": 0,
+        "rotation": 0,
+        "color": "#ffffff",
+        "animationAuto": false,
+        "animationPreview": false,
+        "collision3d": false,
+        "collider3d": {
+          "enabled": false,
+          "shape": "box",
+          "width": 0.9497079849243164,
+          "height": 0.19433599710464478,
+          "depth": 0.620606005191803,
+          "offsetX": 0,
+          "offsetY": 0,
+          "offsetZ": 0
+        },
+        "animatorGraph": {
+          "enabled": true,
+          "entry": "clip-0",
+          "states": [
+            {
+              "id": "clip-0",
+              "name": "AirframeBankPreview",
+              "clip": "AirframeBankPreview",
+              "duration": 4,
+              "loop": true,
+              "speed": 1,
+              "x": 60,
+              "y": 60,
+              "events": []
+            }
+          ],
+          "transitions": [],
+          "layers": [],
+          "parameters": []
+        }
+      },
+      "validation": {
+        "nativeFormat": true,
+        "visual": false,
+        "physics": false,
+        "scaleCalibrated": false
+      }
+    },
+    "nativePrefabUrl": "./assets/free/warlike/tactical-pack/prefabs/heavy_asf_fighter_jet_r37m.json",
+    "license": "Droits r\u00e9serv\u00e9s \u00b7 WarLike",
+    "licenseIdentifier": "LicenseRef-WarLike-Tactical-Pack-Reserved"
+  },
+  {
+    "id": "warlike-tactical-heavy-tactical-bomber-aircraft",
+    "name": "Heavy Tactical Bomber Aircraft",
+    "category": "Vehicles",
+    "shape": "glb",
+    "url": "./assets/free/warlike/tactical-pack/heavy-tactical-bomber-aircraft.glb",
+    "author": "WarLike",
+    "sourceUrl": "./assets/free/warlike/tactical-pack/LICENSE.md",
+    "collection": "WarLike Originals",
+    "pack": "tactical-pack",
+    "packName": "WarLike Tactical Pack",
+    "animationClips": [
+      "AirframeBankPreview",
+      "LandingWheelSpinPreview"
+    ],
+    "textureFiles": [],
+    "sha256": "2f8c61dd6019e7e338133477105974c6603f3f7a72707792b25a6558ab9fa2b7",
+    "bytes": 4692920,
+    "normalizedSize": [
+      1.0,
+      0.2205646408412588,
+      0.7203077599737308
+    ],
+    "recipeUrl": "./assets/free/warlike/tactical-pack/recipes/heavy_tactical_bomber_aircraft.json",
+    "tacticalFamily": "Aircraft",
+    "preparation": {
+      "id": "heavy_tactical_bomber_aircraft",
+      "path": "Assets/WarLike Tactical Pack/Vehicles/Aircraft/FixedWing/Heavy_Tactical_Bomber_Aircraft.glb",
+      "source": "Tactical Pack/Meshy_AI_Heavy_Tactical_Bomber_Aircraft_20261116_texture.glb",
+      "sha256": "94485fedd58865aeddc98f4df636b23d771c0678c6a9574fd1ad6f088ce97447",
+      "bytes": 4690540,
+      "triangles": 14975,
+      "meshes": 25,
+      "skins": 0,
+      "animations": 0,
+      "images": 1,
+      "extensions_required": [],
+      "bounds": {
+        "min": [
+          -0.4748539924621582,
+          0.0,
+          -0.342041015625
+        ],
+        "max": [
+          0.4748539924621582,
+          0.20947200059890747,
+          0.342041015625
+        ],
+        "size": [
+          0.9497079849243164,
+          0.20947200059890747,
+          0.68408203125
+        ]
+      },
+      "rig_type": "mechanical_aircraft",
+      "rig_status": "topological_parts_unassigned",
+      "suggested_ground_pivot": [
+        0.0,
+        -0.10620100051164627,
+        0.008301004767417908
+      ],
+      "suggested_uniform_scale": null,
+      "scale_status": "requires_dimensions",
+      "forward_axis": "unverified",
+      "source_sha256_tp01": "45f05e7b100ce018e57d942bad9de758c576b380a6916b26a4aaa0bf7ab9e2c1",
+      "normalization": {
+        "baked_translation_before_scale": [
+          -0.0,
+          0.10620100051164627,
+          -0.008301004767417908
+        ],
+        "uniform_scale": 1.0,
+        "ground_pivot_applied": true
+      }
+    },
+    "validation": {
+      "nativePrefabImport": false,
+      "visual": false,
+      "physics": false,
+      "scaleCalibrated": false
+    },
+    "nativePrefab": {
+      "id": "warlike-tactical-heavy-tactical-bomber-aircraft-prefab",
+      "name": "Heavy Tactical Bomber Aircraft",
+      "mode": "3d",
+      "version": 1,
+      "components": {
+        "type": "mesh3d",
+        "assetId": "warlike-tactical-heavy-tactical-bomber-aircraft",
+        "model3dId": "warlike-tactical-heavy-tactical-bomber-aircraft",
+        "meshShape": "glb",
+        "x": 0,
+        "y": 0,
+        "w": 60.78131103515625,
+        "h": 13.406208038330078,
+        "depth3d": 43.78125,
+        "elevation3d": 0,
+        "rotation": 0,
+        "color": "#ffffff",
+        "animationAuto": false,
+        "animationPreview": false,
+        "collision3d": false,
+        "collider3d": {
+          "enabled": false,
+          "shape": "box",
+          "width": 0.9497079849243164,
+          "height": 0.20947200059890747,
+          "depth": 0.68408203125,
+          "offsetX": 0,
+          "offsetY": 0,
+          "offsetZ": 0
+        },
+        "animatorGraph": {
+          "enabled": true,
+          "entry": "clip-0",
+          "states": [
+            {
+              "id": "clip-0",
+              "name": "AirframeBankPreview",
+              "clip": "AirframeBankPreview",
+              "duration": 4,
+              "loop": true,
+              "speed": 1,
+              "x": 60,
+              "y": 60,
+              "events": []
+            },
+            {
+              "id": "clip-1",
+              "name": "LandingWheelSpinPreview",
+              "clip": "LandingWheelSpinPreview",
+              "duration": 1.0,
+              "loop": true,
+              "speed": 1,
+              "x": 300,
+              "y": 60,
+              "events": []
+            }
+          ],
+          "transitions": [],
+          "layers": [],
+          "parameters": []
+        }
+      },
+      "validation": {
+        "nativeFormat": true,
+        "visual": false,
+        "physics": false,
+        "scaleCalibrated": false
+      }
+    },
+    "nativePrefabUrl": "./assets/free/warlike/tactical-pack/prefabs/heavy_tactical_bomber_aircraft.json",
+    "license": "Droits r\u00e9serv\u00e9s \u00b7 WarLike",
+    "licenseIdentifier": "LicenseRef-WarLike-Tactical-Pack-Reserved"
+  },
+  {
+    "id": "warlike-tactical-light-tactical-4x4-vehicle",
+    "name": "Light Tactical 4x4 Vehicle",
+    "category": "Vehicles",
+    "shape": "glb",
+    "url": "./assets/free/warlike/tactical-pack/light-tactical-4x4-vehicle.glb",
+    "author": "WarLike",
+    "sourceUrl": "./assets/free/warlike/tactical-pack/LICENSE.md",
+    "collection": "WarLike Originals",
+    "pack": "tactical-pack",
+    "packName": "WarLike Tactical Pack",
+    "animationClips": [
+      "WheelSpinPreview"
+    ],
+    "textureFiles": [],
+    "sha256": "23f3865a83b60d3e129d122b4616317b5e4a27a780076349675f3e0470f32eed",
+    "bytes": 5050316,
+    "normalizedSize": [
+      1.0,
+      0.5827373939382076,
+      0.4570981615768935
+    ],
+    "recipeUrl": "./assets/free/warlike/tactical-pack/recipes/light_tactical_4x4_vehicle.json",
+    "tacticalFamily": "Ground",
+    "preparation": {
+      "id": "light_tactical_4x4_vehicle",
+      "path": "Assets/WarLike Tactical Pack/Vehicles/Ground/Tactical/Light_Tactical_4x4_Vehicle.glb",
+      "source": "Tactical Pack/Meshy_AI_Light_Tactical_4x4_Vehicle_20261116_texture.glb",
+      "sha256": "f0af46c67c60c3d7e30f5d82fbdef4fe1cb9ee42c80c6e10af7cb05c562f6196",
+      "bytes": 5048088,
+      "triangles": 14430,
+      "meshes": 15,
+      "skins": 0,
+      "animations": 0,
+      "images": 1,
+      "extensions_required": [],
+      "bounds": {
+        "min": [
+          -0.4780275225639343,
+          0.0,
+          -0.21850550174713135
+        ],
+        "max": [
+          0.4780275225639343,
+          0.5571290254592896,
+          0.21850550174713135
+        ],
+        "size": [
+          0.9560550451278687,
+          0.5571290254592896,
+          0.4370110034942627
+        ]
+      },
+      "rig_type": "mechanical_ground",
+      "rig_status": "topological_parts_unassigned",
+      "suggested_ground_pivot": [
+        0.0007324963808059692,
+        -0.2761229872703552,
+        -0.0009765028953552246
+      ],
+      "suggested_uniform_scale": null,
+      "scale_status": "requires_dimensions",
+      "forward_axis": "unverified",
+      "source_sha256_tp01": "0d540834bb2cf6134f944a3e75be39f6b8e15a1bb660d04a88150a7f25a6038f",
+      "normalization": {
+        "baked_translation_before_scale": [
+          -0.0007324963808059692,
+          0.2761229872703552,
+          0.0009765028953552246
+        ],
+        "uniform_scale": 1.0,
+        "ground_pivot_applied": true
+      }
+    },
+    "validation": {
+      "nativePrefabImport": false,
+      "visual": false,
+      "physics": false,
+      "scaleCalibrated": false
+    },
+    "nativePrefab": {
+      "id": "warlike-tactical-light-tactical-4x4-vehicle-prefab",
+      "name": "Light Tactical 4x4 Vehicle",
+      "mode": "3d",
+      "version": 1,
+      "components": {
+        "type": "mesh3d",
+        "assetId": "warlike-tactical-light-tactical-4x4-vehicle",
+        "model3dId": "warlike-tactical-light-tactical-4x4-vehicle",
+        "meshShape": "glb",
+        "x": 0,
+        "y": 0,
+        "w": 61.187522888183594,
+        "h": 35.65625762939453,
+        "depth3d": 27.968704223632812,
+        "elevation3d": 0,
+        "rotation": 0,
+        "color": "#ffffff",
+        "animationAuto": false,
+        "animationPreview": false,
+        "collision3d": false,
+        "collider3d": {
+          "enabled": false,
+          "shape": "box",
+          "width": 0.9560550451278687,
+          "height": 0.5571290254592896,
+          "depth": 0.4370110034942627,
+          "offsetX": 0,
+          "offsetY": 0,
+          "offsetZ": 0
+        },
+        "animatorGraph": {
+          "enabled": true,
+          "entry": "clip-0",
+          "states": [
+            {
+              "id": "clip-0",
+              "name": "WheelSpinPreview",
+              "clip": "WheelSpinPreview",
+              "duration": 2.0,
+              "loop": true,
+              "speed": 1,
+              "x": 60,
+              "y": 60,
+              "events": []
+            }
+          ],
+          "transitions": [],
+          "layers": [],
+          "parameters": []
+        }
+      },
+      "validation": {
+        "nativeFormat": true,
+        "visual": false,
+        "physics": false,
+        "scaleCalibrated": false
+      }
+    },
+    "nativePrefabUrl": "./assets/free/warlike/tactical-pack/prefabs/light_tactical_4x4_vehicle.json",
+    "license": "Droits r\u00e9serv\u00e9s \u00b7 WarLike",
+    "licenseIdentifier": "LicenseRef-WarLike-Tactical-Pack-Reserved"
+  },
+  {
+    "id": "warlike-tactical-machine-gunner-soldier",
+    "name": "Machine Gunner Soldier",
+    "category": "Characters",
+    "shape": "glb",
+    "url": "./assets/free/warlike/tactical-pack/machine-gunner-soldier.glb",
+    "author": "WarLike",
+    "sourceUrl": "./assets/free/warlike/tactical-pack/LICENSE.md",
+    "collection": "WarLike Originals",
+    "pack": "tactical-pack",
+    "packName": "WarLike Tactical Pack",
+    "animationClips": [
+      "Idle",
+      "Walk",
+      "Run",
+      "Sprint",
+      "Crouch",
+      "CrouchWalk",
+      "Jump",
+      "TurnLeft",
+      "TurnRight",
+      "Interact"
+    ],
+    "textureFiles": [],
+    "sha256": "43163b122fb0372b7fe23bd81200c69b22600abdc28637b47a381dfe7a4fa0b5",
+    "bytes": 4637288,
+    "normalizedSize": [
+      0.5304975120358337,
+      1.0,
+      0.4577141790314298
+    ],
+    "recipeUrl": "./assets/free/warlike/tactical-pack/recipes/machine_gunner_soldier.json",
+    "tacticalFamily": "Characters",
+    "preparation": {
+      "id": "machine_gunner_soldier",
+      "path": "Assets/WarLike Tactical Pack/Characters/Specialists/Machine_Gunner_Soldier.glb",
+      "source": "Tactical Pack/Meshy_AI_Machine_Gunner_Soldier_20261116_texture.glb",
+      "sha256": "43163b122fb0372b7fe23bd81200c69b22600abdc28637b47a381dfe7a4fa0b5",
+      "bytes": 4637288,
+      "triangles": 12407,
+      "meshes": 1,
+      "skins": 1,
+      "animations": 10,
+      "images": 1,
+      "extensions_required": [],
+      "bounds": {
+        "min": [
+          -0.4774477481842041,
+          0.0,
+          -0.4119427502155304
+        ],
+        "max": [
+          0.4774477481842041,
+          1.7999999523162842,
+          0.4119427502155304
+        ],
+        "size": [
+          0.9548954963684082,
+          1.7999999523162842,
+          0.8238855004310608
+        ]
+      },
+      "rig_type": "humanoid",
+      "rig_status": "prototype_needs_pose_validation",
+      "suggested_ground_pivot": [
+        -0.003906503319740295,
+        -0.47631800174713135,
+        -0.00244150310754776
+      ],
+      "suggested_uniform_scale": 1.8894939865778868,
+      "scale_status": "applied_1.8m",
+      "forward_axis": "unverified",
+      "source_sha256_tp01": "de6ad5ed97ad855a26daccc6eb39c3af12e5c92e485edc9e1b6fce931466df57",
+      "normalization": {
+        "baked_translation_before_scale": [
+          0.003906503319740295,
+          0.47631800174713135,
+          0.00244150310754776
+        ],
+        "uniform_scale": 1.8894939865778868,
+        "ground_pivot_applied": true
+      },
+      "joints": 19
+    },
+    "validation": {
+      "nativePrefabImport": false,
+      "visual": false,
+      "physics": false,
+      "scaleCalibrated": true
+    },
+    "nativePrefab": {
+      "id": "warlike-tactical-machine-gunner-soldier-prefab",
+      "name": "Machine Gunner Soldier",
+      "mode": "3d",
+      "version": 1,
+      "components": {
+        "type": "mesh3d",
+        "assetId": "warlike-tactical-machine-gunner-soldier",
+        "model3dId": "warlike-tactical-machine-gunner-soldier",
+        "meshShape": "glb",
+        "x": 0,
+        "y": 0,
+        "w": 61.113311767578125,
+        "h": 115.19999694824219,
+        "depth3d": 52.72867202758789,
+        "elevation3d": 0,
+        "rotation": 0,
+        "color": "#ffffff",
+        "animationAuto": false,
+        "animationPreview": false,
+        "collision3d": false,
+        "collider3d": {
+          "enabled": false,
+          "shape": "capsule",
+          "width": 0.9548954963684082,
+          "height": 1.7999999523162842,
+          "depth": 0.8238855004310608,
+          "offsetX": 0,
+          "offsetY": 0,
+          "offsetZ": 0
+        },
+        "animatorGraph": {
+          "enabled": true,
+          "entry": "clip-0",
+          "states": [
+            {
+              "id": "clip-0",
+              "name": "Idle",
+              "clip": "Idle",
+              "duration": 2.0,
+              "loop": true,
+              "speed": 1,
+              "x": 60,
+              "y": 60,
+              "events": []
+            },
+            {
+              "id": "clip-1",
+              "name": "Walk",
+              "clip": "Walk",
+              "duration": 1.2000000476837158,
+              "loop": true,
+              "speed": 1,
+              "x": 300,
+              "y": 60,
+              "events": []
+            },
+            {
+              "id": "clip-2",
+              "name": "Run",
+              "clip": "Run",
+              "duration": 0.800000011920929,
+              "loop": true,
+              "speed": 1,
+              "x": 540,
+              "y": 60,
+              "events": []
+            },
+            {
+              "id": "clip-3",
+              "name": "Sprint",
+              "clip": "Sprint",
+              "duration": 0.6499999761581421,
+              "loop": true,
+              "speed": 1,
+              "x": 780,
+              "y": 60,
+              "events": []
+            },
+            {
+              "id": "clip-4",
+              "name": "Crouch",
+              "clip": "Crouch",
+              "duration": 1.399999976158142,
+              "loop": true,
+              "speed": 1,
+              "x": 60,
+              "y": 200,
+              "events": []
+            },
+            {
+              "id": "clip-5",
+              "name": "CrouchWalk",
+              "clip": "CrouchWalk",
+              "duration": 1.399999976158142,
+              "loop": true,
+              "speed": 1,
+              "x": 300,
+              "y": 200,
+              "events": []
+            },
+            {
+              "id": "clip-6",
+              "name": "Jump",
+              "clip": "Jump",
+              "duration": 1.0,
+              "loop": true,
+              "speed": 1,
+              "x": 540,
+              "y": 200,
+              "events": []
+            },
+            {
+              "id": "clip-7",
+              "name": "TurnLeft",
+              "clip": "TurnLeft",
+              "duration": 1.0,
+              "loop": true,
+              "speed": 1,
+              "x": 780,
+              "y": 200,
+              "events": []
+            },
+            {
+              "id": "clip-8",
+              "name": "TurnRight",
+              "clip": "TurnRight",
+              "duration": 1.0,
+              "loop": true,
+              "speed": 1,
+              "x": 60,
+              "y": 340,
+              "events": []
+            },
+            {
+              "id": "clip-9",
+              "name": "Interact",
+              "clip": "Interact",
+              "duration": 1.5,
+              "loop": true,
+              "speed": 1,
+              "x": 300,
+              "y": 340,
+              "events": []
+            }
+          ],
+          "transitions": [],
+          "layers": [],
+          "parameters": []
+        }
+      },
+      "validation": {
+        "nativeFormat": true,
+        "visual": false,
+        "physics": false,
+        "scaleCalibrated": true
+      }
+    },
+    "nativePrefabUrl": "./assets/free/warlike/tactical-pack/prefabs/machine_gunner_soldier.json",
+    "license": "Droits r\u00e9serv\u00e9s \u00b7 WarLike",
+    "licenseIdentifier": "LicenseRef-WarLike-Tactical-Pack-Reserved"
+  },
+  {
+    "id": "warlike-tactical-mechanic-combat-engineer-soldier",
+    "name": "Mechanic Combat Engineer Soldier",
+    "category": "Characters",
+    "shape": "glb",
+    "url": "./assets/free/warlike/tactical-pack/mechanic-combat-engineer-soldier.glb",
+    "author": "WarLike",
+    "sourceUrl": "./assets/free/warlike/tactical-pack/LICENSE.md",
+    "collection": "WarLike Originals",
+    "pack": "tactical-pack",
+    "packName": "WarLike Tactical Pack",
+    "animationClips": [
+      "Idle",
+      "Walk",
+      "Run",
+      "Sprint",
+      "Crouch",
+      "CrouchWalk",
+      "Jump",
+      "TurnLeft",
+      "TurnRight",
+      "Interact"
+    ],
+    "textureFiles": [],
+    "sha256": "b7af23f22a578c7808c003f2e4001f5c9d6f334c94ca6e1548274dc17dd4c8e1",
+    "bytes": 4782440,
+    "normalizedSize": [
+      0.4902467923759564,
+      1.0,
+      0.36858317901248877
+    ],
+    "recipeUrl": "./assets/free/warlike/tactical-pack/recipes/mechanic_combat_engineer_soldier.json",
+    "tacticalFamily": "Characters",
+    "preparation": {
+      "id": "mechanic_combat_engineer_soldier",
+      "path": "Assets/WarLike Tactical Pack/Characters/Specialists/Mechanic_Combat_Engineer_Soldier.glb",
+      "source": "Tactical Pack/Meshy_AI_Mechanic_Combat_Engineer_Soldier_texture.glb",
+      "sha256": "b7af23f22a578c7808c003f2e4001f5c9d6f334c94ca6e1548274dc17dd4c8e1",
+      "bytes": 4782440,
+      "triangles": 15538,
+      "meshes": 1,
+      "skins": 1,
+      "animations": 10,
+      "images": 1,
+      "extensions_required": [],
+      "bounds": {
+        "min": [
+          -0.44122210144996643,
+          0.0,
+          -0.3317248523235321
+        ],
+        "max": [
+          0.44122210144996643,
+          1.7999999523162842,
+          0.3317248523235321
+        ],
+        "size": [
+          0.8824442028999329,
+          1.7999999523162842,
+          0.6634497046470642
+        ]
+      },
+      "rig_type": "humanoid",
+      "rig_status": "prototype_needs_pose_validation",
+      "suggested_ground_pivot": [
+        -0.002929501235485077,
+        -0.4753420054912567,
+        -0.0017089992761611938
+      ],
+      "suggested_uniform_scale": 1.8924022268930891,
+      "scale_status": "applied_1.8m",
+      "forward_axis": "unverified",
+      "source_sha256_tp01": "3ec5413149d41f540b5ed29c0754183b18c1ea6449a2ab84a18f9323720cc5b4",
+      "normalization": {
+        "baked_translation_before_scale": [
+          0.002929501235485077,
+          0.4753420054912567,
+          0.0017089992761611938
+        ],
+        "uniform_scale": 1.8924022268930891,
+        "ground_pivot_applied": true
+      },
+      "joints": 19
+    },
+    "validation": {
+      "nativePrefabImport": false,
+      "visual": false,
+      "physics": false,
+      "scaleCalibrated": true
+    },
+    "nativePrefab": {
+      "id": "warlike-tactical-mechanic-combat-engineer-soldier-prefab",
+      "name": "Mechanic Combat Engineer Soldier",
+      "mode": "3d",
+      "version": 1,
+      "components": {
+        "type": "mesh3d",
+        "assetId": "warlike-tactical-mechanic-combat-engineer-soldier",
+        "model3dId": "warlike-tactical-mechanic-combat-engineer-soldier",
+        "meshShape": "glb",
+        "x": 0,
+        "y": 0,
+        "w": 56.4764289855957,
+        "h": 115.19999694824219,
+        "depth3d": 42.46078109741211,
+        "elevation3d": 0,
+        "rotation": 0,
+        "color": "#ffffff",
+        "animationAuto": false,
+        "animationPreview": false,
+        "collision3d": false,
+        "collider3d": {
+          "enabled": false,
+          "shape": "capsule",
+          "width": 0.8824442028999329,
+          "height": 1.7999999523162842,
+          "depth": 0.6634497046470642,
+          "offsetX": 0,
+          "offsetY": 0,
+          "offsetZ": 0
+        },
+        "animatorGraph": {
+          "enabled": true,
+          "entry": "clip-0",
+          "states": [
+            {
+              "id": "clip-0",
+              "name": "Idle",
+              "clip": "Idle",
+              "duration": 2.0,
+              "loop": true,
+              "speed": 1,
+              "x": 60,
+              "y": 60,
+              "events": []
+            },
+            {
+              "id": "clip-1",
+              "name": "Walk",
+              "clip": "Walk",
+              "duration": 1.2000000476837158,
+              "loop": true,
+              "speed": 1,
+              "x": 300,
+              "y": 60,
+              "events": []
+            },
+            {
+              "id": "clip-2",
+              "name": "Run",
+              "clip": "Run",
+              "duration": 0.800000011920929,
+              "loop": true,
+              "speed": 1,
+              "x": 540,
+              "y": 60,
+              "events": []
+            },
+            {
+              "id": "clip-3",
+              "name": "Sprint",
+              "clip": "Sprint",
+              "duration": 0.6499999761581421,
+              "loop": true,
+              "speed": 1,
+              "x": 780,
+              "y": 60,
+              "events": []
+            },
+            {
+              "id": "clip-4",
+              "name": "Crouch",
+              "clip": "Crouch",
+              "duration": 1.399999976158142,
+              "loop": true,
+              "speed": 1,
+              "x": 60,
+              "y": 200,
+              "events": []
+            },
+            {
+              "id": "clip-5",
+              "name": "CrouchWalk",
+              "clip": "CrouchWalk",
+              "duration": 1.399999976158142,
+              "loop": true,
+              "speed": 1,
+              "x": 300,
+              "y": 200,
+              "events": []
+            },
+            {
+              "id": "clip-6",
+              "name": "Jump",
+              "clip": "Jump",
+              "duration": 1.0,
+              "loop": true,
+              "speed": 1,
+              "x": 540,
+              "y": 200,
+              "events": []
+            },
+            {
+              "id": "clip-7",
+              "name": "TurnLeft",
+              "clip": "TurnLeft",
+              "duration": 1.0,
+              "loop": true,
+              "speed": 1,
+              "x": 780,
+              "y": 200,
+              "events": []
+            },
+            {
+              "id": "clip-8",
+              "name": "TurnRight",
+              "clip": "TurnRight",
+              "duration": 1.0,
+              "loop": true,
+              "speed": 1,
+              "x": 60,
+              "y": 340,
+              "events": []
+            },
+            {
+              "id": "clip-9",
+              "name": "Interact",
+              "clip": "Interact",
+              "duration": 1.5,
+              "loop": true,
+              "speed": 1,
+              "x": 300,
+              "y": 340,
+              "events": []
+            }
+          ],
+          "transitions": [],
+          "layers": [],
+          "parameters": []
+        }
+      },
+      "validation": {
+        "nativeFormat": true,
+        "visual": false,
+        "physics": false,
+        "scaleCalibrated": true
+      }
+    },
+    "nativePrefabUrl": "./assets/free/warlike/tactical-pack/prefabs/mechanic_combat_engineer_soldier.json",
+    "license": "Droits r\u00e9serv\u00e9s \u00b7 WarLike",
+    "licenseIdentifier": "LicenseRef-WarLike-Tactical-Pack-Reserved"
+  },
+  {
+    "id": "warlike-tactical-medic-soldier",
+    "name": "Medic Soldier",
+    "category": "Characters",
+    "shape": "glb",
+    "url": "./assets/free/warlike/tactical-pack/medic-soldier.glb",
+    "author": "WarLike",
+    "sourceUrl": "./assets/free/warlike/tactical-pack/LICENSE.md",
+    "collection": "WarLike Originals",
+    "pack": "tactical-pack",
+    "packName": "WarLike Tactical Pack",
+    "animationClips": [
+      "Idle",
+      "Walk",
+      "Run",
+      "Sprint",
+      "Crouch",
+      "CrouchWalk",
+      "Jump",
+      "TurnLeft",
+      "TurnRight",
+      "Interact"
+    ],
+    "textureFiles": [],
+    "sha256": "cf7f7b798fa3ca704b972300b8da2eb7001c7fca1bec11698a1eb7aea968525b",
+    "bytes": 5116480,
+    "normalizedSize": [
+      0.42915898373813055,
+      1.0,
+      0.48665332758832847
+    ],
+    "recipeUrl": "./assets/free/warlike/tactical-pack/recipes/medic_soldier.json",
+    "tacticalFamily": "Characters",
+    "preparation": {
+      "id": "medic_soldier",
+      "path": "Assets/WarLike Tactical Pack/Characters/Specialists/Medic_Soldier.glb",
+      "source": "Tactical Pack/Meshy_AI_Medic_Soldier_texture.glb",
+      "sha256": "cf7f7b798fa3ca704b972300b8da2eb7001c7fca1bec11698a1eb7aea968525b",
+      "bytes": 5116480,
+      "triangles": 15426,
+      "meshes": 1,
+      "skins": 1,
+      "animations": 10,
+      "images": 1,
+      "extensions_required": [],
+      "bounds": {
+        "min": [
+          -0.38624307513237,
+          0.0,
+          -0.4379879832267761
+        ],
+        "max": [
+          0.38624307513237,
+          1.7999999523162842,
+          0.4379879832267761
+        ],
+        "size": [
+          0.77248615026474,
+          1.7999999523162842,
+          0.8759759664535522
+        ]
+      },
+      "rig_type": "humanoid",
+      "rig_status": "prototype_needs_pose_validation",
+      "suggested_ground_pivot": [
+        -0.0017089992761611938,
+        -0.47582998871803284,
+        -0.001220501959323883
+      ],
+      "suggested_uniform_scale": 1.8924022268930891,
+      "scale_status": "applied_1.8m",
+      "forward_axis": "unverified",
+      "source_sha256_tp01": "dc9146d5a76fb82e20fd12892ebd30cf49cecbfbbe8467f84c9fcde0558eebc1",
+      "normalization": {
+        "baked_translation_before_scale": [
+          0.0017089992761611938,
+          0.47582998871803284,
+          0.001220501959323883
+        ],
+        "uniform_scale": 1.8924022268930891,
+        "ground_pivot_applied": true
+      },
+      "joints": 19
+    },
+    "validation": {
+      "nativePrefabImport": false,
+      "visual": false,
+      "physics": false,
+      "scaleCalibrated": true
+    },
+    "nativePrefab": {
+      "id": "warlike-tactical-medic-soldier-prefab",
+      "name": "Medic Soldier",
+      "mode": "3d",
+      "version": 1,
+      "components": {
+        "type": "mesh3d",
+        "assetId": "warlike-tactical-medic-soldier",
+        "model3dId": "warlike-tactical-medic-soldier",
+        "meshShape": "glb",
+        "x": 0,
+        "y": 0,
+        "w": 49.43911361694336,
+        "h": 115.19999694824219,
+        "depth3d": 56.062461853027344,
+        "elevation3d": 0,
+        "rotation": 0,
+        "color": "#ffffff",
+        "animationAuto": false,
+        "animationPreview": false,
+        "collision3d": false,
+        "collider3d": {
+          "enabled": false,
+          "shape": "capsule",
+          "width": 0.77248615026474,
+          "height": 1.7999999523162842,
+          "depth": 0.8759759664535522,
+          "offsetX": 0,
+          "offsetY": 0,
+          "offsetZ": 0
+        },
+        "animatorGraph": {
+          "enabled": true,
+          "entry": "clip-0",
+          "states": [
+            {
+              "id": "clip-0",
+              "name": "Idle",
+              "clip": "Idle",
+              "duration": 2.0,
+              "loop": true,
+              "speed": 1,
+              "x": 60,
+              "y": 60,
+              "events": []
+            },
+            {
+              "id": "clip-1",
+              "name": "Walk",
+              "clip": "Walk",
+              "duration": 1.2000000476837158,
+              "loop": true,
+              "speed": 1,
+              "x": 300,
+              "y": 60,
+              "events": []
+            },
+            {
+              "id": "clip-2",
+              "name": "Run",
+              "clip": "Run",
+              "duration": 0.800000011920929,
+              "loop": true,
+              "speed": 1,
+              "x": 540,
+              "y": 60,
+              "events": []
+            },
+            {
+              "id": "clip-3",
+              "name": "Sprint",
+              "clip": "Sprint",
+              "duration": 0.6499999761581421,
+              "loop": true,
+              "speed": 1,
+              "x": 780,
+              "y": 60,
+              "events": []
+            },
+            {
+              "id": "clip-4",
+              "name": "Crouch",
+              "clip": "Crouch",
+              "duration": 1.399999976158142,
+              "loop": true,
+              "speed": 1,
+              "x": 60,
+              "y": 200,
+              "events": []
+            },
+            {
+              "id": "clip-5",
+              "name": "CrouchWalk",
+              "clip": "CrouchWalk",
+              "duration": 1.399999976158142,
+              "loop": true,
+              "speed": 1,
+              "x": 300,
+              "y": 200,
+              "events": []
+            },
+            {
+              "id": "clip-6",
+              "name": "Jump",
+              "clip": "Jump",
+              "duration": 1.0,
+              "loop": true,
+              "speed": 1,
+              "x": 540,
+              "y": 200,
+              "events": []
+            },
+            {
+              "id": "clip-7",
+              "name": "TurnLeft",
+              "clip": "TurnLeft",
+              "duration": 1.0,
+              "loop": true,
+              "speed": 1,
+              "x": 780,
+              "y": 200,
+              "events": []
+            },
+            {
+              "id": "clip-8",
+              "name": "TurnRight",
+              "clip": "TurnRight",
+              "duration": 1.0,
+              "loop": true,
+              "speed": 1,
+              "x": 60,
+              "y": 340,
+              "events": []
+            },
+            {
+              "id": "clip-9",
+              "name": "Interact",
+              "clip": "Interact",
+              "duration": 1.5,
+              "loop": true,
+              "speed": 1,
+              "x": 300,
+              "y": 340,
+              "events": []
+            }
+          ],
+          "transitions": [],
+          "layers": [],
+          "parameters": []
+        }
+      },
+      "validation": {
+        "nativeFormat": true,
+        "visual": false,
+        "physics": false,
+        "scaleCalibrated": true
+      }
+    },
+    "nativePrefabUrl": "./assets/free/warlike/tactical-pack/prefabs/medic_soldier.json",
+    "license": "Droits r\u00e9serv\u00e9s \u00b7 WarLike",
+    "licenseIdentifier": "LicenseRef-WarLike-Tactical-Pack-Reserved"
+  },
+  {
+    "id": "warlike-tactical-military-combat-bipedal-mecha",
+    "name": "Military Combat Bipedal Mecha",
+    "category": "Vehicles",
+    "shape": "glb",
+    "url": "./assets/free/warlike/tactical-pack/military-combat-bipedal-mecha.glb",
+    "author": "WarLike",
+    "sourceUrl": "./assets/free/warlike/tactical-pack/LICENSE.md",
+    "collection": "WarLike Originals",
+    "pack": "tactical-pack",
+    "packName": "WarLike Tactical Pack",
+    "animationClips": [
+      "MechanicalIdlePreview",
+      "MechanicalLegMotionPreview",
+      "MechanicalStridePreview"
+    ],
+    "textureFiles": [],
+    "sha256": "5af913d25d82ea9c11559ee2c0cafa9c7bf31c8599340930eb2bd1c9c00336d4",
+    "bytes": 5771968,
+    "normalizedSize": [
+      1.0,
+      0.8661165796858835,
+      0.6024710856416147
+    ],
+    "recipeUrl": "./assets/free/warlike/tactical-pack/recipes/military_combat_bipedal_mecha.json",
+    "tacticalFamily": "Mechas",
+    "preparation": {
+      "id": "military_combat_bipedal_mecha",
+      "path": "Assets/WarLike Tactical Pack/Vehicles/Mechas/Military_Combat_Bipedal_Mecha.glb",
+      "source": "Tactical Pack/Meshy_AI_Military_Combat_Bipedal_Mecha_texture.glb",
+      "sha256": "651d8196c21fdec59251a881135b192cbd13c462791e9a6ddbd8407a55fc2093",
+      "bytes": 5765524,
+      "triangles": 15049,
+      "meshes": 25,
+      "skins": 0,
+      "animations": 0,
+      "images": 1,
+      "extensions_required": [],
+      "bounds": {
+        "min": [
+          -0.4741215109825134,
+          0.0,
+          -0.2856445014476776
+        ],
+        "max": [
+          0.4741215109825134,
+          0.8212890028953552,
+          0.2856445014476776
+        ],
+        "size": [
+          0.9482430219650269,
+          0.8212890028953552,
+          0.5712890028953552
+        ]
+      },
+      "rig_type": "mechanical_biped",
+      "rig_status": "topological_parts_unassigned",
+      "suggested_ground_pivot": [
+        -0.0007324963808059692,
+        -0.4113770127296448,
+        0.0007325112819671631
+      ],
+      "suggested_uniform_scale": null,
+      "scale_status": "requires_dimensions",
+      "forward_axis": "unverified",
+      "source_sha256_tp01": "9dba7f1931ac685835af3acbb3aaf9bf83e57385ca74be440ebc94964cf4ea76",
+      "normalization": {
+        "baked_translation_before_scale": [
+          0.0007324963808059692,
+          0.4113770127296448,
+          -0.0007325112819671631
+        ],
+        "uniform_scale": 1.0,
+        "ground_pivot_applied": true
+      }
+    },
+    "validation": {
+      "nativePrefabImport": false,
+      "visual": false,
+      "physics": false,
+      "scaleCalibrated": false
+    },
+    "nativePrefab": {
+      "id": "warlike-tactical-military-combat-bipedal-mecha-prefab",
+      "name": "Military Combat Bipedal Mecha",
+      "mode": "3d",
+      "version": 1,
+      "components": {
+        "type": "mesh3d",
+        "assetId": "warlike-tactical-military-combat-bipedal-mecha",
+        "model3dId": "warlike-tactical-military-combat-bipedal-mecha",
+        "meshShape": "glb",
+        "x": 0,
+        "y": 0,
+        "w": 60.68755340576172,
+        "h": 52.562496185302734,
+        "depth3d": 36.562496185302734,
+        "elevation3d": 0,
+        "rotation": 0,
+        "color": "#ffffff",
+        "animationAuto": false,
+        "animationPreview": false,
+        "collision3d": false,
+        "collider3d": {
+          "enabled": false,
+          "shape": "box",
+          "width": 0.9482430219650269,
+          "height": 0.8212890028953552,
+          "depth": 0.5712890028953552,
+          "offsetX": 0,
+          "offsetY": 0,
+          "offsetZ": 0
+        },
+        "animatorGraph": {
+          "enabled": true,
+          "entry": "clip-0",
+          "states": [
+            {
+              "id": "clip-0",
+              "name": "MechanicalIdlePreview",
+              "clip": "MechanicalIdlePreview",
+              "duration": 2.0,
+              "loop": true,
+              "speed": 1,
+              "x": 60,
+              "y": 60,
+              "events": []
+            },
+            {
+              "id": "clip-1",
+              "name": "MechanicalLegMotionPreview",
+              "clip": "MechanicalLegMotionPreview",
+              "duration": 1.3999999999999997,
+              "loop": true,
+              "speed": 1,
+              "x": 300,
+              "y": 60,
+              "events": []
+            },
+            {
+              "id": "clip-2",
+              "name": "MechanicalStridePreview",
+              "clip": "MechanicalStridePreview",
+              "duration": 0.9,
+              "loop": true,
+              "speed": 1,
+              "x": 540,
+              "y": 60,
+              "events": []
+            }
+          ],
+          "transitions": [],
+          "layers": [],
+          "parameters": []
+        }
+      },
+      "validation": {
+        "nativeFormat": true,
+        "visual": false,
+        "physics": false,
+        "scaleCalibrated": false
+      }
+    },
+    "nativePrefabUrl": "./assets/free/warlike/tactical-pack/prefabs/military_combat_bipedal_mecha.json",
+    "license": "Droits r\u00e9serv\u00e9s \u00b7 WarLike",
+    "licenseIdentifier": "LicenseRef-WarLike-Tactical-Pack-Reserved"
+  },
+  {
+    "id": "warlike-tactical-military-supply-cargo-truck",
+    "name": "Military Supply Cargo Truck",
+    "category": "Vehicles",
+    "shape": "glb",
+    "url": "./assets/free/warlike/tactical-pack/military-supply-cargo-truck.glb",
+    "author": "WarLike",
+    "sourceUrl": "./assets/free/warlike/tactical-pack/LICENSE.md",
+    "collection": "WarLike Originals",
+    "pack": "tactical-pack",
+    "packName": "WarLike Tactical Pack",
+    "animationClips": [
+      "WheelSpinPreview"
+    ],
+    "textureFiles": [],
+    "sha256": "a1012597130297d4634e41cd5e592769f0b843ee7404822b9ff227d37bf96349",
+    "bytes": 5018240,
+    "normalizedSize": [
+      1.0,
+      0.39201674299076866,
+      0.35158712567413514
+    ],
+    "recipeUrl": "./assets/free/warlike/tactical-pack/recipes/military_supply_cargo_truck.json",
+    "tacticalFamily": "Ground",
+    "preparation": {
+      "id": "military_supply_cargo_truck",
+      "path": "Assets/WarLike Tactical Pack/Vehicles/Ground/Logistics/Military_Supply_Cargo_Truck.glb",
+      "source": "Tactical Pack/Meshy_AI_Military_Supply_Cargo_Truck_20261116_texture.glb",
+      "sha256": "e45a6bdc58cd60a9c404ead9dc21adc17721c4381b2cb251b947658e1009a692",
+      "bytes": 5015492,
+      "triangles": 14952,
+      "meshes": 19,
+      "skins": 0,
+      "animations": 0,
+      "images": 1,
+      "extensions_required": [],
+      "bounds": {
+        "min": [
+          -0.4770510196685791,
+          0.0,
+          -0.16772499680519104
+        ],
+        "max": [
+          0.4770510196685791,
+          0.374023973941803,
+          0.16772499680519104
+        ],
+        "size": [
+          0.9541020393371582,
+          0.374023973941803,
+          0.3354499936103821
+        ]
+      },
+      "rig_type": "mechanical_ground",
+      "rig_status": "topological_parts_unassigned",
+      "suggested_ground_pivot": [
+        -0.0017089992761611938,
+        -0.18725599348545074,
+        0.0
+      ],
+      "suggested_uniform_scale": null,
+      "scale_status": "requires_dimensions",
+      "forward_axis": "unverified",
+      "source_sha256_tp01": "01e9499db25ba22211577c26c9289abca56208da9f200fb1809b0459df08ad4a",
+      "normalization": {
+        "baked_translation_before_scale": [
+          0.0017089992761611938,
+          0.18725599348545074,
+          -0.0
+        ],
+        "uniform_scale": 1.0,
+        "ground_pivot_applied": true
+      }
+    },
+    "validation": {
+      "nativePrefabImport": false,
+      "visual": false,
+      "physics": false,
+      "scaleCalibrated": false
+    },
+    "nativePrefab": {
+      "id": "warlike-tactical-military-supply-cargo-truck-prefab",
+      "name": "Military Supply Cargo Truck",
+      "mode": "3d",
+      "version": 1,
+      "components": {
+        "type": "mesh3d",
+        "assetId": "warlike-tactical-military-supply-cargo-truck",
+        "model3dId": "warlike-tactical-military-supply-cargo-truck",
+        "meshShape": "glb",
+        "x": 0,
+        "y": 0,
+        "w": 61.062530517578125,
+        "h": 23.93753433227539,
+        "depth3d": 21.468799591064453,
+        "elevation3d": 0,
+        "rotation": 0,
+        "color": "#ffffff",
+        "animationAuto": false,
+        "animationPreview": false,
+        "collision3d": false,
+        "collider3d": {
+          "enabled": false,
+          "shape": "box",
+          "width": 0.9541020393371582,
+          "height": 0.374023973941803,
+          "depth": 0.3354499936103821,
+          "offsetX": 0,
+          "offsetY": 0,
+          "offsetZ": 0
+        },
+        "animatorGraph": {
+          "enabled": true,
+          "entry": "clip-0",
+          "states": [
+            {
+              "id": "clip-0",
+              "name": "WheelSpinPreview",
+              "clip": "WheelSpinPreview",
+              "duration": 2.0,
+              "loop": true,
+              "speed": 1,
+              "x": 60,
+              "y": 60,
+              "events": []
+            }
+          ],
+          "transitions": [],
+          "layers": [],
+          "parameters": []
+        }
+      },
+      "validation": {
+        "nativeFormat": true,
+        "visual": false,
+        "physics": false,
+        "scaleCalibrated": false
+      }
+    },
+    "nativePrefabUrl": "./assets/free/warlike/tactical-pack/prefabs/military_supply_cargo_truck.json",
+    "license": "Droits r\u00e9serv\u00e9s \u00b7 WarLike",
+    "licenseIdentifier": "LicenseRef-WarLike-Tactical-Pack-Reserved"
+  },
+  {
+    "id": "warlike-tactical-mlrs-rocket-launcher-vehicle",
+    "name": "MLRS Rocket Launcher Vehicle",
+    "category": "Vehicles",
+    "shape": "glb",
+    "url": "./assets/free/warlike/tactical-pack/mlrs-rocket-launcher-vehicle.glb",
+    "author": "WarLike",
+    "sourceUrl": "./assets/free/warlike/tactical-pack/LICENSE.md",
+    "collection": "WarLike Originals",
+    "pack": "tactical-pack",
+    "packName": "WarLike Tactical Pack",
+    "animationClips": [
+      "WheelSpinPreview"
+    ],
+    "textureFiles": [],
+    "sha256": "22281f24f35e3f13a29e83d848ed4b972205a77be0518ea59cd39a0188bff400",
+    "bytes": 4635684,
+    "normalizedSize": [
+      1.0,
+      0.583418711707799,
+      0.4421696868954274
+    ],
+    "recipeUrl": "./assets/free/warlike/tactical-pack/recipes/mlrs_rocket_launcher_vehicle.json",
+    "tacticalFamily": "Ground",
+    "preparation": {
+      "id": "mlrs_rocket_launcher_vehicle",
+      "path": "Assets/WarLike Tactical Pack/Vehicles/Ground/Artillery/MLRS_Rocket_Launcher_Vehicle.glb",
+      "source": "Tactical Pack/Meshy_AI_MLRS_Rocket_Launcher_Vehicle_20261116_texture.glb",
+      "sha256": "3035a224f2798d21e100f3572d9563dff32b5c4f733ab0724f0aef75b6baaa50",
+      "bytes": 4630160,
+      "triangles": 14152,
+      "meshes": 25,
+      "skins": 0,
+      "animations": 0,
+      "images": 1,
+      "extensions_required": [],
+      "bounds": {
+        "min": [
+          -0.4770510196685791,
+          0.0,
+          -0.2109375
+        ],
+        "max": [
+          0.4770510196685791,
+          0.5566409826278687,
+          0.2109375
+        ],
+        "size": [
+          0.9541020393371582,
+          0.5566409826278687,
+          0.421875
+        ]
+      },
+      "rig_type": "mechanical_ground",
+      "rig_status": "topological_parts_unassigned",
+      "suggested_ground_pivot": [
+        -0.0017089992761611938,
+        -0.2805179953575134,
+        -0.00024449825286865234
+      ],
+      "suggested_uniform_scale": null,
+      "scale_status": "requires_dimensions",
+      "forward_axis": "unverified",
+      "source_sha256_tp01": "9a482c5d2de65e628ad2b9fd4000ff491ae085627552268d400f15a8b44c1ea8",
+      "normalization": {
+        "baked_translation_before_scale": [
+          0.0017089992761611938,
+          0.2805179953575134,
+          0.00024449825286865234
+        ],
+        "uniform_scale": 1.0,
+        "ground_pivot_applied": true
+      }
+    },
+    "validation": {
+      "nativePrefabImport": false,
+      "visual": false,
+      "physics": false,
+      "scaleCalibrated": false
+    },
+    "nativePrefab": {
+      "id": "warlike-tactical-mlrs-rocket-launcher-vehicle-prefab",
+      "name": "MLRS Rocket Launcher Vehicle",
+      "mode": "3d",
+      "version": 1,
+      "components": {
+        "type": "mesh3d",
+        "assetId": "warlike-tactical-mlrs-rocket-launcher-vehicle",
+        "model3dId": "warlike-tactical-mlrs-rocket-launcher-vehicle",
+        "meshShape": "glb",
+        "x": 0,
+        "y": 0,
+        "w": 61.062530517578125,
+        "h": 35.625022888183594,
+        "depth3d": 27.0,
+        "elevation3d": 0,
+        "rotation": 0,
+        "color": "#ffffff",
+        "animationAuto": false,
+        "animationPreview": false,
+        "collision3d": false,
+        "collider3d": {
+          "enabled": false,
+          "shape": "box",
+          "width": 0.9541020393371582,
+          "height": 0.5566409826278687,
+          "depth": 0.421875,
+          "offsetX": 0,
+          "offsetY": 0,
+          "offsetZ": 0
+        },
+        "animatorGraph": {
+          "enabled": true,
+          "entry": "clip-0",
+          "states": [
+            {
+              "id": "clip-0",
+              "name": "WheelSpinPreview",
+              "clip": "WheelSpinPreview",
+              "duration": 1.0,
+              "loop": true,
+              "speed": 1,
+              "x": 60,
+              "y": 60,
+              "events": []
+            }
+          ],
+          "transitions": [],
+          "layers": [],
+          "parameters": []
+        }
+      },
+      "validation": {
+        "nativeFormat": true,
+        "visual": false,
+        "physics": false,
+        "scaleCalibrated": false
+      }
+    },
+    "nativePrefabUrl": "./assets/free/warlike/tactical-pack/prefabs/mlrs_rocket_launcher_vehicle.json",
+    "license": "Droits r\u00e9serv\u00e9s \u00b7 WarLike",
+    "licenseIdentifier": "LicenseRef-WarLike-Tactical-Pack-Reserved"
+  },
+  {
+    "id": "warlike-tactical-mobile-mortar-carrier",
+    "name": "Mobile Mortar Carrier",
+    "category": "Vehicles",
+    "shape": "glb",
+    "url": "./assets/free/warlike/tactical-pack/mobile-mortar-carrier.glb",
+    "author": "WarLike",
+    "sourceUrl": "./assets/free/warlike/tactical-pack/LICENSE.md",
+    "collection": "WarLike Originals",
+    "pack": "tactical-pack",
+    "packName": "WarLike Tactical Pack",
+    "animationClips": [
+      "WheelSpinPreview"
+    ],
+    "textureFiles": [],
+    "sha256": "5cb3e5ec6dd3003a7946b157a9146327b1fc513bd644bb4fbc5c01d1136f495e",
+    "bytes": 4885868,
+    "normalizedSize": [
+      1.0,
+      0.6143951444055828,
+      0.5038559431174253
+    ],
+    "recipeUrl": "./assets/free/warlike/tactical-pack/recipes/mobile_mortar_carrier.json",
+    "tacticalFamily": "Ground",
+    "preparation": {
+      "id": "mobile_mortar_carrier",
+      "path": "Assets/WarLike Tactical Pack/Vehicles/Ground/Artillery/Mobile_Mortar_Carrier.glb",
+      "source": "Tactical Pack/Meshy_AI_Mobile_Mortar_Carrier_20261116_texture.glb",
+      "sha256": "5de4415c7ef8616a4e13878d303067e933bb2f6d14364c81caee4b58a37d179b",
+      "bytes": 4884044,
+      "triangles": 13760,
+      "meshes": 8,
+      "skins": 0,
+      "animations": 0,
+      "images": 1,
+      "extensions_required": [],
+      "bounds": {
+        "min": [
+          -0.4748539924621582,
+          0.0,
+          -0.23925800621509552
+        ],
+        "max": [
+          0.4748539924621582,
+          0.5834959745407104,
+          0.23925800621509552
+        ],
+        "size": [
+          0.9497079849243164,
+          0.5834959745407104,
+          0.47851601243019104
+        ]
+      },
+      "rig_type": "mechanical_ground",
+      "rig_status": "topological_parts_unassigned",
+      "suggested_ground_pivot": [
+        0.0,
+        -0.28491199016571045,
+        -0.0017089992761611938
+      ],
+      "suggested_uniform_scale": null,
+      "scale_status": "requires_dimensions",
+      "forward_axis": "unverified",
+      "source_sha256_tp01": "8df9212546597ced9c92b75ec3ce26070897ce699db192b4f963931b49b1d9a5",
+      "normalization": {
+        "baked_translation_before_scale": [
+          -0.0,
+          0.28491199016571045,
+          0.0017089992761611938
+        ],
+        "uniform_scale": 1.0,
+        "ground_pivot_applied": true
+      }
+    },
+    "validation": {
+      "nativePrefabImport": false,
+      "visual": false,
+      "physics": false,
+      "scaleCalibrated": false
+    },
+    "nativePrefab": {
+      "id": "warlike-tactical-mobile-mortar-carrier-prefab",
+      "name": "Mobile Mortar Carrier",
+      "mode": "3d",
+      "version": 1,
+      "components": {
+        "type": "mesh3d",
+        "assetId": "warlike-tactical-mobile-mortar-carrier",
+        "model3dId": "warlike-tactical-mobile-mortar-carrier",
+        "meshShape": "glb",
+        "x": 0,
+        "y": 0,
+        "w": 60.78131103515625,
+        "h": 37.34374237060547,
+        "depth3d": 30.625024795532227,
+        "elevation3d": 0,
+        "rotation": 0,
+        "color": "#ffffff",
+        "animationAuto": false,
+        "animationPreview": false,
+        "collision3d": false,
+        "collider3d": {
+          "enabled": false,
+          "shape": "box",
+          "width": 0.9497079849243164,
+          "height": 0.5834959745407104,
+          "depth": 0.47851601243019104,
+          "offsetX": 0,
+          "offsetY": 0,
+          "offsetZ": 0
+        },
+        "animatorGraph": {
+          "enabled": true,
+          "entry": "clip-0",
+          "states": [
+            {
+              "id": "clip-0",
+              "name": "WheelSpinPreview",
+              "clip": "WheelSpinPreview",
+              "duration": 1.0,
+              "loop": true,
+              "speed": 1,
+              "x": 60,
+              "y": 60,
+              "events": []
+            }
+          ],
+          "transitions": [],
+          "layers": [],
+          "parameters": []
+        }
+      },
+      "validation": {
+        "nativeFormat": true,
+        "visual": false,
+        "physics": false,
+        "scaleCalibrated": false
+      }
+    },
+    "nativePrefabUrl": "./assets/free/warlike/tactical-pack/prefabs/mobile_mortar_carrier.json",
+    "license": "Droits r\u00e9serv\u00e9s \u00b7 WarLike",
+    "licenseIdentifier": "LicenseRef-WarLike-Tactical-Pack-Reserved"
+  },
+  {
+    "id": "warlike-tactical-mobile-sam-launcher-vehicle",
+    "name": "Mobile SAM Launcher Vehicle",
+    "category": "Vehicles",
+    "shape": "glb",
+    "url": "./assets/free/warlike/tactical-pack/mobile-sam-launcher-vehicle.glb",
+    "author": "WarLike",
+    "sourceUrl": "./assets/free/warlike/tactical-pack/LICENSE.md",
+    "collection": "WarLike Originals",
+    "pack": "tactical-pack",
+    "packName": "WarLike Tactical Pack",
+    "animationClips": [
+      "WheelSpinPreview"
+    ],
+    "textureFiles": [],
+    "sha256": "0cfdb7809f1230a3ce1fd1f4bbf9fb2e438ea3acd8b5008121e0476c9daba028",
+    "bytes": 5231244,
+    "normalizedSize": [
+      1.0,
+      0.6451604313972858,
+      0.5145929230023799
+    ],
+    "recipeUrl": "./assets/free/warlike/tactical-pack/recipes/mobile_sam_launcher_vehicle.json",
+    "tacticalFamily": "Ground",
+    "preparation": {
+      "id": "mobile_sam_launcher_vehicle",
+      "path": "Assets/WarLike Tactical Pack/Vehicles/Ground/Artillery/Mobile_SAM_Launcher_Vehicle.glb",
+      "source": "Tactical Pack/Meshy_AI_Mobile_SAM_Launcher_Vehicle_20261116_texture.glb",
+      "sha256": "a421c050e8dc636f2c55bf9dcd6546c462c871672c1f0eaf9d8566741b7847b2",
+      "bytes": 5229244,
+      "triangles": 13862,
+      "meshes": 10,
+      "skins": 0,
+      "animations": 0,
+      "images": 1,
+      "extensions_required": [],
+      "bounds": {
+        "min": [
+          -0.47680699825286865,
+          0.0,
+          -0.24536150693893433
+        ],
+        "max": [
+          0.47680699825286865,
+          0.6152340173721313,
+          0.24536150693893433
+        ],
+        "size": [
+          0.9536139965057373,
+          0.6152340173721313,
+          0.49072301387786865
+        ]
+      },
+      "rig_type": "mechanical_ground",
+      "rig_status": "topological_parts_unassigned",
+      "suggested_ground_pivot": [
+        -0.0019530057907104492,
+        -0.3063960075378418,
+        -0.002929501235485077
+      ],
+      "suggested_uniform_scale": null,
+      "scale_status": "requires_dimensions",
+      "forward_axis": "unverified",
+      "source_sha256_tp01": "6d88026f17865293e3fedb2b9ebdd513a3d30379358881caa4ee4b1e18386585",
+      "normalization": {
+        "baked_translation_before_scale": [
+          0.0019530057907104492,
+          0.3063960075378418,
+          0.002929501235485077
+        ],
+        "uniform_scale": 1.0,
+        "ground_pivot_applied": true
+      }
+    },
+    "validation": {
+      "nativePrefabImport": false,
+      "visual": false,
+      "physics": false,
+      "scaleCalibrated": false
+    },
+    "nativePrefab": {
+      "id": "warlike-tactical-mobile-sam-launcher-vehicle-prefab",
+      "name": "Mobile SAM Launcher Vehicle",
+      "mode": "3d",
+      "version": 1,
+      "components": {
+        "type": "mesh3d",
+        "assetId": "warlike-tactical-mobile-sam-launcher-vehicle",
+        "model3dId": "warlike-tactical-mobile-sam-launcher-vehicle",
+        "meshShape": "glb",
+        "x": 0,
+        "y": 0,
+        "w": 61.03129577636719,
+        "h": 39.374977111816406,
+        "depth3d": 31.406272888183594,
+        "elevation3d": 0,
+        "rotation": 0,
+        "color": "#ffffff",
+        "animationAuto": false,
+        "animationPreview": false,
+        "collision3d": false,
+        "collider3d": {
+          "enabled": false,
+          "shape": "box",
+          "width": 0.9536139965057373,
+          "height": 0.6152340173721313,
+          "depth": 0.49072301387786865,
+          "offsetX": 0,
+          "offsetY": 0,
+          "offsetZ": 0
+        },
+        "animatorGraph": {
+          "enabled": true,
+          "entry": "clip-0",
+          "states": [
+            {
+              "id": "clip-0",
+              "name": "WheelSpinPreview",
+              "clip": "WheelSpinPreview",
+              "duration": 1.0,
+              "loop": true,
+              "speed": 1,
+              "x": 60,
+              "y": 60,
+              "events": []
+            }
+          ],
+          "transitions": [],
+          "layers": [],
+          "parameters": []
+        }
+      },
+      "validation": {
+        "nativeFormat": true,
+        "visual": false,
+        "physics": false,
+        "scaleCalibrated": false
+      }
+    },
+    "nativePrefabUrl": "./assets/free/warlike/tactical-pack/prefabs/mobile_sam_launcher_vehicle.json",
+    "license": "Droits r\u00e9serv\u00e9s \u00b7 WarLike",
+    "licenseIdentifier": "LicenseRef-WarLike-Tactical-Pack-Reserved"
+  },
+  {
+    "id": "warlike-tactical-modern-attack-helicopter",
+    "name": "Modern Attack Helicopter",
+    "category": "Vehicles",
+    "shape": "glb",
+    "url": "./assets/free/warlike/tactical-pack/modern-attack-helicopter.glb",
+    "author": "WarLike",
+    "sourceUrl": "./assets/free/warlike/tactical-pack/LICENSE.md",
+    "collection": "WarLike Originals",
+    "pack": "tactical-pack",
+    "packName": "WarLike Tactical Pack",
+    "animationClips": [
+      "MainRotorSpinPreview",
+      "AirframeBankPreview",
+      "TailRotorSpinPreview"
+    ],
+    "textureFiles": [],
+    "sha256": "9f351cdc3e7577765ddde40b0264158c4219cea4fd6f479a5335644d475656b0",
+    "bytes": 4957520,
+    "normalizedSize": [
+      1.0,
+      0.2721195243880599,
+      0.724793742667306
+    ],
+    "recipeUrl": "./assets/free/warlike/tactical-pack/recipes/modern_attack_helicopter.json",
+    "tacticalFamily": "Aircraft",
+    "preparation": {
+      "id": "modern_attack_helicopter",
+      "path": "Assets/WarLike Tactical Pack/Vehicles/Aircraft/Helicopters/Modern_Attack_Helicopter.glb",
+      "source": "Tactical Pack/Meshy_AI_Modern_Attack_Helicopter_20261116_texture.glb",
+      "sha256": "3f2064ca809d22736b8a21132f599a621c49bed20ba904792cf1b50ecc08917f",
+      "bytes": 4955280,
+      "triangles": 16180,
+      "meshes": 25,
+      "skins": 0,
+      "animations": 0,
+      "images": 1,
+      "extensions_required": [],
+      "bounds": {
+        "min": [
+          -0.47460949420928955,
+          0.0,
+          -0.34399399161338806
+        ],
+        "max": [
+          0.47460949420928955,
+          0.2583010196685791,
+          0.34399399161338806
+        ],
+        "size": [
+          0.9492189884185791,
+          0.2583010196685791,
+          0.6879879832267761
+        ]
+      },
+      "rig_type": "mechanical_aircraft",
+      "rig_status": "topological_parts_unassigned",
+      "suggested_ground_pivot": [
+        -0.00024449825286865234,
+        -0.13208000361919403,
+        0.0
+      ],
+      "suggested_uniform_scale": null,
+      "scale_status": "requires_dimensions",
+      "forward_axis": "unverified",
+      "source_sha256_tp01": "c6ef6d42bc72105df8238645ebdb5de59a406bf48ac9efad486aa56bb703455a",
+      "normalization": {
+        "baked_translation_before_scale": [
+          0.00024449825286865234,
+          0.13208000361919403,
+          -0.0
+        ],
+        "uniform_scale": 1.0,
+        "ground_pivot_applied": true
+      }
+    },
+    "validation": {
+      "nativePrefabImport": false,
+      "visual": false,
+      "physics": false,
+      "scaleCalibrated": false
+    },
+    "nativePrefab": {
+      "id": "warlike-tactical-modern-attack-helicopter-prefab",
+      "name": "Modern Attack Helicopter",
+      "mode": "3d",
+      "version": 1,
+      "components": {
+        "type": "mesh3d",
+        "assetId": "warlike-tactical-modern-attack-helicopter",
+        "model3dId": "warlike-tactical-modern-attack-helicopter",
+        "meshShape": "glb",
+        "x": 0,
+        "y": 0,
+        "w": 60.75001525878906,
+        "h": 16.531265258789062,
+        "depth3d": 44.03123092651367,
+        "elevation3d": 0,
+        "rotation": 0,
+        "color": "#ffffff",
+        "animationAuto": false,
+        "animationPreview": false,
+        "collision3d": false,
+        "collider3d": {
+          "enabled": false,
+          "shape": "box",
+          "width": 0.9492189884185791,
+          "height": 0.2583010196685791,
+          "depth": 0.6879879832267761,
+          "offsetX": 0,
+          "offsetY": 0,
+          "offsetZ": 0
+        },
+        "animatorGraph": {
+          "enabled": true,
+          "entry": "clip-0",
+          "states": [
+            {
+              "id": "clip-0",
+              "name": "MainRotorSpinPreview",
+              "clip": "MainRotorSpinPreview",
+              "duration": 1.0,
+              "loop": true,
+              "speed": 1,
+              "x": 60,
+              "y": 60,
+              "events": []
+            },
+            {
+              "id": "clip-1",
+              "name": "AirframeBankPreview",
+              "clip": "AirframeBankPreview",
+              "duration": 4,
+              "loop": true,
+              "speed": 1,
+              "x": 300,
+              "y": 60,
+              "events": []
+            },
+            {
+              "id": "clip-2",
+              "name": "TailRotorSpinPreview",
+              "clip": "TailRotorSpinPreview",
+              "duration": 1.0,
+              "loop": true,
+              "speed": 1,
+              "x": 540,
+              "y": 60,
+              "events": []
+            }
+          ],
+          "transitions": [],
+          "layers": [],
+          "parameters": []
+        }
+      },
+      "validation": {
+        "nativeFormat": true,
+        "visual": false,
+        "physics": false,
+        "scaleCalibrated": false
+      }
+    },
+    "nativePrefabUrl": "./assets/free/warlike/tactical-pack/prefabs/modern_attack_helicopter.json",
+    "license": "Droits r\u00e9serv\u00e9s \u00b7 WarLike",
+    "licenseIdentifier": "LicenseRef-WarLike-Tactical-Pack-Reserved"
+  },
+  {
+    "id": "warlike-tactical-modern-battle-tank",
+    "name": "Modern Battle Tank",
+    "category": "Vehicles",
+    "shape": "glb",
+    "url": "./assets/free/warlike/tactical-pack/modern-battle-tank.glb",
+    "author": "WarLike",
+    "sourceUrl": "./assets/free/warlike/tactical-pack/LICENSE.md",
+    "collection": "WarLike Originals",
+    "pack": "tactical-pack",
+    "packName": "WarLike Tactical Pack",
+    "animationClips": [
+      "WheelSpinPreview"
+    ],
+    "textureFiles": [],
+    "sha256": "c7a9c4cc102a27ed0e2521e41cafcef0ce63ff56520c7b800467dd8fbbea4349",
+    "bytes": 4898324,
+    "normalizedSize": [
+      1.0,
+      0.38236849119478833,
+      0.3521281920691153
+    ],
+    "recipeUrl": "./assets/free/warlike/tactical-pack/recipes/modern_battle_tank.json",
+    "tacticalFamily": "Ground",
+    "preparation": {
+      "id": "modern_battle_tank",
+      "path": "Assets/WarLike Tactical Pack/Vehicles/Ground/Tactical/Modern_Battle_Tank.glb",
+      "source": "Tactical Pack/Meshy_AI_Modern_Battle_Tank_20261116_texture.glb",
+      "sha256": "5f17579b0cdcd8520875f2acd98d088efbdc9ac4b32293c6517ff00b52a14f89",
+      "bytes": 4892620,
+      "triangles": 14307,
+      "meshes": 25,
+      "skins": 0,
+      "animations": 0,
+      "images": 1,
+      "extensions_required": [],
+      "bounds": {
+        "min": [
+          -0.47631800174713135,
+          0.0,
+          -0.16772499680519104
+        ],
+        "max": [
+          0.47631800174713135,
+          0.3642579913139343,
+          0.16772499680519104
+        ],
+        "size": [
+          0.9526360034942627,
+          0.3642579913139343,
+          0.3354499936103821
+        ]
+      },
+      "rig_type": "mechanical_ground",
+      "rig_status": "topological_parts_unassigned",
+      "suggested_ground_pivot": [
+        -0.0019530057907104492,
+        -0.17993199825286865,
+        0.0
+      ],
+      "suggested_uniform_scale": null,
+      "scale_status": "requires_dimensions",
+      "forward_axis": "unverified",
+      "source_sha256_tp01": "049ef634da912eb573e1c183e3557e0de1324530d4d36b4d268e1470d715ebcb",
+      "normalization": {
+        "baked_translation_before_scale": [
+          0.0019530057907104492,
+          0.17993199825286865,
+          -0.0
+        ],
+        "uniform_scale": 1.0,
+        "ground_pivot_applied": true
+      }
+    },
+    "validation": {
+      "nativePrefabImport": false,
+      "visual": false,
+      "physics": false,
+      "scaleCalibrated": false
+    },
+    "nativePrefab": {
+      "id": "warlike-tactical-modern-battle-tank-prefab",
+      "name": "Modern Battle Tank",
+      "mode": "3d",
+      "version": 1,
+      "components": {
+        "type": "mesh3d",
+        "assetId": "warlike-tactical-modern-battle-tank",
+        "model3dId": "warlike-tactical-modern-battle-tank",
+        "meshShape": "glb",
+        "x": 0,
+        "y": 0,
+        "w": 60.96870422363281,
+        "h": 23.312511444091797,
+        "depth3d": 21.468799591064453,
+        "elevation3d": 0,
+        "rotation": 0,
+        "color": "#ffffff",
+        "animationAuto": false,
+        "animationPreview": false,
+        "collision3d": false,
+        "collider3d": {
+          "enabled": false,
+          "shape": "box",
+          "width": 0.9526360034942627,
+          "height": 0.3642579913139343,
+          "depth": 0.3354499936103821,
+          "offsetX": 0,
+          "offsetY": 0,
+          "offsetZ": 0
+        },
+        "animatorGraph": {
+          "enabled": true,
+          "entry": "clip-0",
+          "states": [
+            {
+              "id": "clip-0",
+              "name": "WheelSpinPreview",
+              "clip": "WheelSpinPreview",
+              "duration": 1.0,
+              "loop": true,
+              "speed": 1,
+              "x": 60,
+              "y": 60,
+              "events": []
+            }
+          ],
+          "transitions": [],
+          "layers": [],
+          "parameters": []
+        }
+      },
+      "validation": {
+        "nativeFormat": true,
+        "visual": false,
+        "physics": false,
+        "scaleCalibrated": false
+      }
+    },
+    "nativePrefabUrl": "./assets/free/warlike/tactical-pack/prefabs/modern_battle_tank.json",
+    "license": "Droits r\u00e9serv\u00e9s \u00b7 WarLike",
+    "licenseIdentifier": "LicenseRef-WarLike-Tactical-Pack-Reserved"
+  },
+  {
+    "id": "warlike-tactical-modern-fighter-jet",
+    "name": "Modern Fighter Jet",
+    "category": "Vehicles",
+    "shape": "glb",
+    "url": "./assets/free/warlike/tactical-pack/modern-fighter-jet.glb",
+    "author": "WarLike",
+    "sourceUrl": "./assets/free/warlike/tactical-pack/LICENSE.md",
+    "collection": "WarLike Originals",
+    "pack": "tactical-pack",
+    "packName": "WarLike Tactical Pack",
+    "animationClips": [
+      "AirframeBankPreview"
+    ],
+    "textureFiles": [],
+    "sha256": "16af4c0acb780f01d48d05a79d565501331f7d34f6573fa421c6e3d1870309c2",
+    "bytes": 4227568,
+    "normalizedSize": [
+      1.0,
+      0.23855963828562993,
+      0.712595936499903
+    ],
+    "recipeUrl": "./assets/free/warlike/tactical-pack/recipes/modern_fighter_jet.json",
+    "tacticalFamily": "Aircraft",
+    "preparation": {
+      "id": "modern_fighter_jet",
+      "path": "Assets/WarLike Tactical Pack/Vehicles/Aircraft/FixedWing/Modern_Fighter_Jet.glb",
+      "source": "Tactical Pack/Meshy_AI_Modern_Fighter_Jet_20261116_texture.glb",
+      "sha256": "df974c20ca462fbba4dff7dc7b62e98ec3e711eca5b29ee5066ff0eb6eda2efc",
+      "bytes": 4226996,
+      "triangles": 15201,
+      "meshes": 19,
+      "skins": 0,
+      "animations": 0,
+      "images": 1,
+      "extensions_required": [],
+      "bounds": {
+        "min": [
+          -0.4748539924621582,
+          0.0,
+          -0.33837902545928955
+        ],
+        "max": [
+          0.4748539924621582,
+          0.2265619933605194,
+          0.33837902545928955
+        ],
+        "size": [
+          0.9497079849243164,
+          0.2265619933605194,
+          0.6767580509185791
+        ]
+      },
+      "rig_type": "mechanical_aircraft",
+      "rig_status": "topological_parts_unassigned",
+      "suggested_ground_pivot": [
+        0.0,
+        -0.11157199740409851,
+        0.0017089992761611938
+      ],
+      "suggested_uniform_scale": null,
+      "scale_status": "requires_dimensions",
+      "forward_axis": "unverified",
+      "source_sha256_tp01": "e49e25869dc66eb24a1543badc65925adca5649b54ec02323df9737809078fd6",
+      "normalization": {
+        "baked_translation_before_scale": [
+          -0.0,
+          0.11157199740409851,
+          -0.0017089992761611938
+        ],
+        "uniform_scale": 1.0,
+        "ground_pivot_applied": true
+      }
+    },
+    "validation": {
+      "nativePrefabImport": false,
+      "visual": false,
+      "physics": false,
+      "scaleCalibrated": false
+    },
+    "nativePrefab": {
+      "id": "warlike-tactical-modern-fighter-jet-prefab",
+      "name": "Modern Fighter Jet",
+      "mode": "3d",
+      "version": 1,
+      "components": {
+        "type": "mesh3d",
+        "assetId": "warlike-tactical-modern-fighter-jet",
+        "model3dId": "warlike-tactical-modern-fighter-jet",
+        "meshShape": "glb",
+        "x": 0,
+        "y": 0,
+        "w": 60.78131103515625,
+        "h": 14.499967575073242,
+        "depth3d": 43.31251525878906,
+        "elevation3d": 0,
+        "rotation": 0,
+        "color": "#ffffff",
+        "animationAuto": false,
+        "animationPreview": false,
+        "collision3d": false,
+        "collider3d": {
+          "enabled": false,
+          "shape": "box",
+          "width": 0.9497079849243164,
+          "height": 0.2265619933605194,
+          "depth": 0.6767580509185791,
+          "offsetX": 0,
+          "offsetY": 0,
+          "offsetZ": 0
+        },
+        "animatorGraph": {
+          "enabled": true,
+          "entry": "clip-0",
+          "states": [
+            {
+              "id": "clip-0",
+              "name": "AirframeBankPreview",
+              "clip": "AirframeBankPreview",
+              "duration": 4,
+              "loop": true,
+              "speed": 1,
+              "x": 60,
+              "y": 60,
+              "events": []
+            }
+          ],
+          "transitions": [],
+          "layers": [],
+          "parameters": []
+        }
+      },
+      "validation": {
+        "nativeFormat": true,
+        "visual": false,
+        "physics": false,
+        "scaleCalibrated": false
+      }
+    },
+    "nativePrefabUrl": "./assets/free/warlike/tactical-pack/prefabs/modern_fighter_jet.json",
+    "license": "Droits r\u00e9serv\u00e9s \u00b7 WarLike",
+    "licenseIdentifier": "LicenseRef-WarLike-Tactical-Pack-Reserved"
+  },
+  {
+    "id": "warlike-tactical-modern-ifv-vehicle",
+    "name": "Modern IFV Vehicle",
+    "category": "Vehicles",
+    "shape": "glb",
+    "url": "./assets/free/warlike/tactical-pack/modern-ifv-vehicle.glb",
+    "author": "WarLike",
+    "sourceUrl": "./assets/free/warlike/tactical-pack/LICENSE.md",
+    "collection": "WarLike Originals",
+    "pack": "tactical-pack",
+    "packName": "WarLike Tactical Pack",
+    "animationClips": [
+      "WheelSpinPreview"
+    ],
+    "textureFiles": [],
+    "sha256": "b7088401245ee314ad30aab005cabce12145b3420a8b86acbb28d61cc99aafce",
+    "bytes": 4890736,
+    "normalizedSize": [
+      1.0,
+      0.4866253293825429,
+      0.47016442816729054
+    ],
+    "recipeUrl": "./assets/free/warlike/tactical-pack/recipes/modern_ifv_vehicle.json",
+    "tacticalFamily": "Ground",
+    "preparation": {
+      "id": "modern_ifv_vehicle",
+      "path": "Assets/WarLike Tactical Pack/Vehicles/Ground/Tactical/Modern_IFV_Vehicle.glb",
+      "source": "Tactical Pack/Meshy_AI_Modern_IFV_Vehicle_20261116_texture.glb",
+      "sha256": "7bf2def02c6dd3b34222b6a1e041bbf907dc492bb19738e623130c6a47f87508",
+      "bytes": 4884716,
+      "triangles": 14123,
+      "meshes": 25,
+      "skins": 0,
+      "animations": 0,
+      "images": 1,
+      "extensions_required": [],
+      "bounds": {
+        "min": [
+          -0.47460949420928955,
+          0.0,
+          -0.2231445014476776
+        ],
+        "max": [
+          0.47460949420928955,
+          0.4619140028953552,
+          0.2231445014476776
+        ],
+        "size": [
+          0.9492189884185791,
+          0.4619140028953552,
+          0.4462890028953552
+        ]
+      },
+      "rig_type": "mechanical_ground",
+      "rig_status": "topological_parts_unassigned",
+      "suggested_ground_pivot": [
+        -0.0012204945087432861,
+        -0.2287600040435791,
+        0.0012204945087432861
+      ],
+      "suggested_uniform_scale": null,
+      "scale_status": "requires_dimensions",
+      "forward_axis": "unverified",
+      "source_sha256_tp01": "da93233824f4d31879a1079865061d0b0b982ca0e241ebf50523c3fce2da8536",
+      "normalization": {
+        "baked_translation_before_scale": [
+          0.0012204945087432861,
+          0.2287600040435791,
+          -0.0012204945087432861
+        ],
+        "uniform_scale": 1.0,
+        "ground_pivot_applied": true
+      }
+    },
+    "validation": {
+      "nativePrefabImport": false,
+      "visual": false,
+      "physics": false,
+      "scaleCalibrated": false
+    },
+    "nativePrefab": {
+      "id": "warlike-tactical-modern-ifv-vehicle-prefab",
+      "name": "Modern IFV Vehicle",
+      "mode": "3d",
+      "version": 1,
+      "components": {
+        "type": "mesh3d",
+        "assetId": "warlike-tactical-modern-ifv-vehicle",
+        "model3dId": "warlike-tactical-modern-ifv-vehicle",
+        "meshShape": "glb",
+        "x": 0,
+        "y": 0,
+        "w": 60.75001525878906,
+        "h": 29.562496185302734,
+        "depth3d": 28.562496185302734,
+        "elevation3d": 0,
+        "rotation": 0,
+        "color": "#ffffff",
+        "animationAuto": false,
+        "animationPreview": false,
+        "collision3d": false,
+        "collider3d": {
+          "enabled": false,
+          "shape": "box",
+          "width": 0.9492189884185791,
+          "height": 0.4619140028953552,
+          "depth": 0.4462890028953552,
+          "offsetX": 0,
+          "offsetY": 0,
+          "offsetZ": 0
+        },
+        "animatorGraph": {
+          "enabled": true,
+          "entry": "clip-0",
+          "states": [
+            {
+              "id": "clip-0",
+              "name": "WheelSpinPreview",
+              "clip": "WheelSpinPreview",
+              "duration": 1.0,
+              "loop": true,
+              "speed": 1,
+              "x": 60,
+              "y": 60,
+              "events": []
+            }
+          ],
+          "transitions": [],
+          "layers": [],
+          "parameters": []
+        }
+      },
+      "validation": {
+        "nativeFormat": true,
+        "visual": false,
+        "physics": false,
+        "scaleCalibrated": false
+      }
+    },
+    "nativePrefabUrl": "./assets/free/warlike/tactical-pack/prefabs/modern_ifv_vehicle.json",
+    "license": "Droits r\u00e9serv\u00e9s \u00b7 WarLike",
+    "licenseIdentifier": "LicenseRef-WarLike-Tactical-Pack-Reserved"
+  },
+  {
+    "id": "warlike-tactical-modern-infantry-soldier",
+    "name": "Modern Infantry Soldier",
+    "category": "Characters",
+    "shape": "glb",
+    "url": "./assets/free/warlike/tactical-pack/modern-infantry-soldier.glb",
+    "author": "WarLike",
+    "sourceUrl": "./assets/free/warlike/tactical-pack/LICENSE.md",
+    "collection": "WarLike Originals",
+    "pack": "tactical-pack",
+    "packName": "WarLike Tactical Pack",
+    "animationClips": [
+      "Idle",
+      "Walk",
+      "Run",
+      "Sprint",
+      "Crouch",
+      "CrouchWalk",
+      "Jump",
+      "TurnLeft",
+      "TurnRight",
+      "Interact"
+    ],
+    "textureFiles": [],
+    "sha256": "b3423e4d81f49a699f5585c4d6f337f41a2dd0d15c4bedd62abca7f8afdd500b",
+    "bytes": 4448960,
+    "normalizedSize": [
+      0.46023581982283646,
+      1.0,
+      0.4191886165192026
+    ],
+    "recipeUrl": "./assets/free/warlike/tactical-pack/recipes/modern_infantry_soldier.json",
+    "tacticalFamily": "Characters",
+    "preparation": {
+      "id": "modern_infantry_soldier",
+      "path": "Assets/WarLike Tactical Pack/Characters/Infantry/Modern_Infantry_Soldier.glb",
+      "source": "Tactical Pack/Modern_Infantry_Soldier.glb",
+      "sha256": "b3423e4d81f49a699f5585c4d6f337f41a2dd0d15c4bedd62abca7f8afdd500b",
+      "bytes": 4448960,
+      "triangles": 12521,
+      "meshes": 1,
+      "skins": 1,
+      "animations": 10,
+      "images": 1,
+      "extensions_required": [],
+      "bounds": {
+        "min": [
+          -0.4142122268676758,
+          0.0,
+          -0.3772697448730469
+        ],
+        "max": [
+          0.4142122268676758,
+          1.7999999523162842,
+          0.3772697448730469
+        ],
+        "size": [
+          0.8284244537353516,
+          1.7999999523162842,
+          0.7545394897460938
+        ]
+      },
+      "rig_type": "humanoid",
+      "rig_status": "prototype_needs_pose_validation",
+      "suggested_ground_pivot": [
+        -0.0039060041308403015,
+        -0.47582998871803284,
+        -0.0009765028953552246
+      ],
+      "suggested_uniform_scale": 1.8914318587291095,
+      "scale_status": "applied_1.8m",
+      "forward_axis": "unverified",
+      "source_sha256_tp01": "aeccd7966130540fc1a019b182c2434c064f4be6ba16aba3a9feba30ecda058c",
+      "normalization": {
+        "baked_translation_before_scale": [
+          0.0039060041308403015,
+          0.47582998871803284,
+          0.0009765028953552246
+        ],
+        "uniform_scale": 1.8914318587291095,
+        "ground_pivot_applied": true
+      },
+      "joints": 19
+    },
+    "validation": {
+      "nativePrefabImport": false,
+      "visual": false,
+      "physics": false,
+      "scaleCalibrated": true
+    },
+    "nativePrefab": {
+      "id": "warlike-tactical-modern-infantry-soldier-prefab",
+      "name": "Modern Infantry Soldier",
+      "mode": "3d",
+      "version": 1,
+      "components": {
+        "type": "mesh3d",
+        "assetId": "warlike-tactical-modern-infantry-soldier",
+        "model3dId": "warlike-tactical-modern-infantry-soldier",
+        "meshShape": "glb",
+        "x": 0,
+        "y": 0,
+        "w": 53.0191650390625,
+        "h": 115.19999694824219,
+        "depth3d": 48.29052734375,
+        "elevation3d": 0,
+        "rotation": 0,
+        "color": "#ffffff",
+        "animationAuto": false,
+        "animationPreview": false,
+        "collision3d": false,
+        "collider3d": {
+          "enabled": false,
+          "shape": "capsule",
+          "width": 0.8284244537353516,
+          "height": 1.7999999523162842,
+          "depth": 0.7545394897460938,
+          "offsetX": 0,
+          "offsetY": 0,
+          "offsetZ": 0
+        },
+        "animatorGraph": {
+          "enabled": true,
+          "entry": "clip-0",
+          "states": [
+            {
+              "id": "clip-0",
+              "name": "Idle",
+              "clip": "Idle",
+              "duration": 2.0,
+              "loop": true,
+              "speed": 1,
+              "x": 60,
+              "y": 60,
+              "events": []
+            },
+            {
+              "id": "clip-1",
+              "name": "Walk",
+              "clip": "Walk",
+              "duration": 1.2000000476837158,
+              "loop": true,
+              "speed": 1,
+              "x": 300,
+              "y": 60,
+              "events": []
+            },
+            {
+              "id": "clip-2",
+              "name": "Run",
+              "clip": "Run",
+              "duration": 0.800000011920929,
+              "loop": true,
+              "speed": 1,
+              "x": 540,
+              "y": 60,
+              "events": []
+            },
+            {
+              "id": "clip-3",
+              "name": "Sprint",
+              "clip": "Sprint",
+              "duration": 0.6499999761581421,
+              "loop": true,
+              "speed": 1,
+              "x": 780,
+              "y": 60,
+              "events": []
+            },
+            {
+              "id": "clip-4",
+              "name": "Crouch",
+              "clip": "Crouch",
+              "duration": 1.399999976158142,
+              "loop": true,
+              "speed": 1,
+              "x": 60,
+              "y": 200,
+              "events": []
+            },
+            {
+              "id": "clip-5",
+              "name": "CrouchWalk",
+              "clip": "CrouchWalk",
+              "duration": 1.399999976158142,
+              "loop": true,
+              "speed": 1,
+              "x": 300,
+              "y": 200,
+              "events": []
+            },
+            {
+              "id": "clip-6",
+              "name": "Jump",
+              "clip": "Jump",
+              "duration": 1.0,
+              "loop": true,
+              "speed": 1,
+              "x": 540,
+              "y": 200,
+              "events": []
+            },
+            {
+              "id": "clip-7",
+              "name": "TurnLeft",
+              "clip": "TurnLeft",
+              "duration": 1.0,
+              "loop": true,
+              "speed": 1,
+              "x": 780,
+              "y": 200,
+              "events": []
+            },
+            {
+              "id": "clip-8",
+              "name": "TurnRight",
+              "clip": "TurnRight",
+              "duration": 1.0,
+              "loop": true,
+              "speed": 1,
+              "x": 60,
+              "y": 340,
+              "events": []
+            },
+            {
+              "id": "clip-9",
+              "name": "Interact",
+              "clip": "Interact",
+              "duration": 1.5,
+              "loop": true,
+              "speed": 1,
+              "x": 300,
+              "y": 340,
+              "events": []
+            }
+          ],
+          "transitions": [],
+          "layers": [],
+          "parameters": []
+        }
+      },
+      "validation": {
+        "nativeFormat": true,
+        "visual": false,
+        "physics": false,
+        "scaleCalibrated": true
+      }
+    },
+    "nativePrefabUrl": "./assets/free/warlike/tactical-pack/prefabs/modern_infantry_soldier.json",
+    "license": "Droits r\u00e9serv\u00e9s \u00b7 WarLike",
+    "licenseIdentifier": "LicenseRef-WarLike-Tactical-Pack-Reserved"
+  },
+  {
+    "id": "warlike-tactical-modern-self-propelled-howitzer",
+    "name": "Modern Self Propelled Howitzer",
+    "category": "Vehicles",
+    "shape": "glb",
+    "url": "./assets/free/warlike/tactical-pack/modern-self-propelled-howitzer.glb",
+    "author": "WarLike",
+    "sourceUrl": "./assets/free/warlike/tactical-pack/LICENSE.md",
+    "collection": "WarLike Originals",
+    "pack": "tactical-pack",
+    "packName": "WarLike Tactical Pack",
+    "animationClips": [
+      "WheelSpinPreview"
+    ],
+    "textureFiles": [],
+    "sha256": "454113261a92c85b5c68a542bcb0cdea016037e65349ee7addb4e3cd2fc329a2",
+    "bytes": 4760044,
+    "normalizedSize": [
+      1.0,
+      0.4205650676162158,
+      0.3861186800904964
+    ],
+    "recipeUrl": "./assets/free/warlike/tactical-pack/recipes/modern_self_propelled_howitzer.json",
+    "tacticalFamily": "Ground",
+    "preparation": {
+      "id": "modern_self_propelled_howitzer",
+      "path": "Assets/WarLike Tactical Pack/Vehicles/Ground/Artillery/Modern_Self_Propelled_Howitzer.glb",
+      "source": "Tactical Pack/Meshy_AI_Modern_Self_Propelled_Howitzer_20261116_texture.glb",
+      "sha256": "5de7da04b0bcfdf82640c1a9a64bdcaa5df18332ac09b4c5781594cb7379eda1",
+      "bytes": 4753232,
+      "triangles": 14235,
+      "meshes": 25,
+      "skins": 0,
+      "animations": 0,
+      "images": 1,
+      "extensions_required": [],
+      "bounds": {
+        "min": [
+          -0.4748539924621582,
+          0.0,
+          -0.18334999680519104
+        ],
+        "max": [
+          0.4748539924621582,
+          0.3994140028953552,
+          0.18334999680519104
+        ],
+        "size": [
+          0.9497079849243164,
+          0.3994140028953552,
+          0.3666999936103821
+        ]
+      },
+      "rig_type": "mechanical_ground",
+      "rig_status": "topological_parts_unassigned",
+      "suggested_ground_pivot": [
+        0.0,
+        -0.1970209926366806,
+        0.0
+      ],
+      "suggested_uniform_scale": null,
+      "scale_status": "requires_dimensions",
+      "forward_axis": "unverified",
+      "source_sha256_tp01": "2625f3d2e97a0c16b6baf0ff5988531f1e0dccc6cd45af29672425b5c6f7bfb5",
+      "normalization": {
+        "baked_translation_before_scale": [
+          -0.0,
+          0.1970209926366806,
+          -0.0
+        ],
+        "uniform_scale": 1.0,
+        "ground_pivot_applied": true
+      }
+    },
+    "validation": {
+      "nativePrefabImport": false,
+      "visual": false,
+      "physics": false,
+      "scaleCalibrated": false
+    },
+    "nativePrefab": {
+      "id": "warlike-tactical-modern-self-propelled-howitzer-prefab",
+      "name": "Modern Self Propelled Howitzer",
+      "mode": "3d",
+      "version": 1,
+      "components": {
+        "type": "mesh3d",
+        "assetId": "warlike-tactical-modern-self-propelled-howitzer",
+        "model3dId": "warlike-tactical-modern-self-propelled-howitzer",
+        "meshShape": "glb",
+        "x": 0,
+        "y": 0,
+        "w": 60.78131103515625,
+        "h": 25.562496185302734,
+        "depth3d": 23.468799591064453,
+        "elevation3d": 0,
+        "rotation": 0,
+        "color": "#ffffff",
+        "animationAuto": false,
+        "animationPreview": false,
+        "collision3d": false,
+        "collider3d": {
+          "enabled": false,
+          "shape": "box",
+          "width": 0.9497079849243164,
+          "height": 0.3994140028953552,
+          "depth": 0.3666999936103821,
+          "offsetX": 0,
+          "offsetY": 0,
+          "offsetZ": 0
+        },
+        "animatorGraph": {
+          "enabled": true,
+          "entry": "clip-0",
+          "states": [
+            {
+              "id": "clip-0",
+              "name": "WheelSpinPreview",
+              "clip": "WheelSpinPreview",
+              "duration": 1.0,
+              "loop": true,
+              "speed": 1,
+              "x": 60,
+              "y": 60,
+              "events": []
+            }
+          ],
+          "transitions": [],
+          "layers": [],
+          "parameters": []
+        }
+      },
+      "validation": {
+        "nativeFormat": true,
+        "visual": false,
+        "physics": false,
+        "scaleCalibrated": false
+      }
+    },
+    "nativePrefabUrl": "./assets/free/warlike/tactical-pack/prefabs/modern_self_propelled_howitzer.json",
+    "license": "Droits r\u00e9serv\u00e9s \u00b7 WarLike",
+    "licenseIdentifier": "LicenseRef-WarLike-Tactical-Pack-Reserved"
+  },
+  {
+    "id": "warlike-tactical-sniper-marksman-soldier",
+    "name": "Sniper Marksman Soldier",
+    "category": "Characters",
+    "shape": "glb",
+    "url": "./assets/free/warlike/tactical-pack/sniper-marksman-soldier.glb",
+    "author": "WarLike",
+    "sourceUrl": "./assets/free/warlike/tactical-pack/LICENSE.md",
+    "collection": "WarLike Originals",
+    "pack": "tactical-pack",
+    "packName": "WarLike Tactical Pack",
+    "animationClips": [
+      "Idle",
+      "Walk",
+      "Run",
+      "Sprint",
+      "Crouch",
+      "CrouchWalk",
+      "Jump",
+      "TurnLeft",
+      "TurnRight",
+      "Interact"
+    ],
+    "textureFiles": [],
+    "sha256": "e1718c4db574bc3d8d75f66f002d2c6ddb79ac6f5dd072a0c31e185bff93c28a",
+    "bytes": 5283216,
+    "normalizedSize": [
+      0.6199273300151648,
+      1.0,
+      0.5382630040450362
+    ],
+    "recipeUrl": "./assets/free/warlike/tactical-pack/recipes/sniper_marksman_soldier.json",
+    "tacticalFamily": "Characters",
+    "preparation": {
+      "id": "sniper_marksman_soldier",
+      "path": "Assets/WarLike Tactical Pack/Characters/Specialists/Sniper_Marksman_Soldier.glb",
+      "source": "Tactical Pack/Meshy_AI_Sniper_Marksman_Soldier_20261116_texture.glb",
+      "sha256": "e1718c4db574bc3d8d75f66f002d2c6ddb79ac6f5dd072a0c31e185bff93c28a",
+      "bytes": 5283216,
+      "triangles": 12082,
+      "meshes": 1,
+      "skins": 1,
+      "animations": 10,
+      "images": 1,
+      "extensions_required": [],
+      "bounds": {
+        "min": [
+          -0.557934582233429,
+          0.0,
+          -0.48443669080734253
+        ],
+        "max": [
+          0.557934582233429,
+          1.7999999523162842,
+          0.48443669080734253
+        ],
+        "size": [
+          1.115869164466858,
+          1.7999999523162842,
+          0.9688733816146851
+        ]
+      },
+      "rig_type": "humanoid",
+      "rig_status": "prototype_needs_pose_validation",
+      "suggested_ground_pivot": [
+        -0.002441495656967163,
+        -0.4753420054912567,
+        -0.0017089992761611938
+      ],
+      "suggested_uniform_scale": 1.8933735912311547,
+      "scale_status": "applied_1.8m",
+      "forward_axis": "unverified",
+      "source_sha256_tp01": "a52b42990208481128760b8b8c58f9c699e984262817c18f2a1b8876978859ea",
+      "normalization": {
+        "baked_translation_before_scale": [
+          0.002441495656967163,
+          0.4753420054912567,
+          0.0017089992761611938
+        ],
+        "uniform_scale": 1.8933735912311547,
+        "ground_pivot_applied": true
+      },
+      "joints": 19
+    },
+    "validation": {
+      "nativePrefabImport": false,
+      "visual": false,
+      "physics": false,
+      "scaleCalibrated": true
+    },
+    "nativePrefab": {
+      "id": "warlike-tactical-sniper-marksman-soldier-prefab",
+      "name": "Sniper Marksman Soldier",
+      "mode": "3d",
+      "version": 1,
+      "components": {
+        "type": "mesh3d",
+        "assetId": "warlike-tactical-sniper-marksman-soldier",
+        "model3dId": "warlike-tactical-sniper-marksman-soldier",
+        "meshShape": "glb",
+        "x": 0,
+        "y": 0,
+        "w": 71.4156265258789,
+        "h": 115.19999694824219,
+        "depth3d": 62.007896423339844,
+        "elevation3d": 0,
+        "rotation": 0,
+        "color": "#ffffff",
+        "animationAuto": false,
+        "animationPreview": false,
+        "collision3d": false,
+        "collider3d": {
+          "enabled": false,
+          "shape": "capsule",
+          "width": 1.115869164466858,
+          "height": 1.7999999523162842,
+          "depth": 0.9688733816146851,
+          "offsetX": 0,
+          "offsetY": 0,
+          "offsetZ": 0
+        },
+        "animatorGraph": {
+          "enabled": true,
+          "entry": "clip-0",
+          "states": [
+            {
+              "id": "clip-0",
+              "name": "Idle",
+              "clip": "Idle",
+              "duration": 2.0,
+              "loop": true,
+              "speed": 1,
+              "x": 60,
+              "y": 60,
+              "events": []
+            },
+            {
+              "id": "clip-1",
+              "name": "Walk",
+              "clip": "Walk",
+              "duration": 1.2000000476837158,
+              "loop": true,
+              "speed": 1,
+              "x": 300,
+              "y": 60,
+              "events": []
+            },
+            {
+              "id": "clip-2",
+              "name": "Run",
+              "clip": "Run",
+              "duration": 0.800000011920929,
+              "loop": true,
+              "speed": 1,
+              "x": 540,
+              "y": 60,
+              "events": []
+            },
+            {
+              "id": "clip-3",
+              "name": "Sprint",
+              "clip": "Sprint",
+              "duration": 0.6499999761581421,
+              "loop": true,
+              "speed": 1,
+              "x": 780,
+              "y": 60,
+              "events": []
+            },
+            {
+              "id": "clip-4",
+              "name": "Crouch",
+              "clip": "Crouch",
+              "duration": 1.399999976158142,
+              "loop": true,
+              "speed": 1,
+              "x": 60,
+              "y": 200,
+              "events": []
+            },
+            {
+              "id": "clip-5",
+              "name": "CrouchWalk",
+              "clip": "CrouchWalk",
+              "duration": 1.399999976158142,
+              "loop": true,
+              "speed": 1,
+              "x": 300,
+              "y": 200,
+              "events": []
+            },
+            {
+              "id": "clip-6",
+              "name": "Jump",
+              "clip": "Jump",
+              "duration": 1.0,
+              "loop": true,
+              "speed": 1,
+              "x": 540,
+              "y": 200,
+              "events": []
+            },
+            {
+              "id": "clip-7",
+              "name": "TurnLeft",
+              "clip": "TurnLeft",
+              "duration": 1.0,
+              "loop": true,
+              "speed": 1,
+              "x": 780,
+              "y": 200,
+              "events": []
+            },
+            {
+              "id": "clip-8",
+              "name": "TurnRight",
+              "clip": "TurnRight",
+              "duration": 1.0,
+              "loop": true,
+              "speed": 1,
+              "x": 60,
+              "y": 340,
+              "events": []
+            },
+            {
+              "id": "clip-9",
+              "name": "Interact",
+              "clip": "Interact",
+              "duration": 1.5,
+              "loop": true,
+              "speed": 1,
+              "x": 300,
+              "y": 340,
+              "events": []
+            }
+          ],
+          "transitions": [],
+          "layers": [],
+          "parameters": []
+        }
+      },
+      "validation": {
+        "nativeFormat": true,
+        "visual": false,
+        "physics": false,
+        "scaleCalibrated": true
+      }
+    },
+    "nativePrefabUrl": "./assets/free/warlike/tactical-pack/prefabs/sniper_marksman_soldier.json",
+    "license": "Droits r\u00e9serv\u00e9s \u00b7 WarLike",
+    "licenseIdentifier": "LicenseRef-WarLike-Tactical-Pack-Reserved"
+  },
+  {
+    "id": "warlike-tactical-transport-helicopter",
+    "name": "Transport Helicopter",
+    "category": "Vehicles",
+    "shape": "glb",
+    "url": "./assets/free/warlike/tactical-pack/transport-helicopter.glb",
+    "author": "WarLike",
+    "sourceUrl": "./assets/free/warlike/tactical-pack/LICENSE.md",
+    "collection": "WarLike Originals",
+    "pack": "tactical-pack",
+    "packName": "WarLike Tactical Pack",
+    "animationClips": [
+      "MainRotorSpinPreview",
+      "AirframeBankPreview",
+      "TailRotorSpinPreview",
+      "LandingWheelSpinPreview"
+    ],
+    "textureFiles": [],
+    "sha256": "20115307c98e183d5e8c6359c5d1c44f989df7976fa61726be8b2f32fa2f1915",
+    "bytes": 4969248,
+    "normalizedSize": [
+      1.0,
+      0.34918195406136593,
+      0.690695382733539
+    ],
+    "recipeUrl": "./assets/free/warlike/tactical-pack/recipes/transport_helicopter.json",
+    "tacticalFamily": "Aircraft",
+    "preparation": {
+      "id": "transport_helicopter",
+      "path": "Assets/WarLike Tactical Pack/Vehicles/Aircraft/Helicopters/Transport_Helicopter.glb",
+      "source": "Tactical Pack/Meshy_AI_Transport_Helicopter_20261116_texture.glb",
+      "sha256": "f4bb180759684878457ec1c59ad78952c55764449489e1973e5507876300f257",
+      "bytes": 4965832,
+      "triangles": 14690,
+      "meshes": 15,
+      "skins": 0,
+      "animations": 0,
+      "images": 1,
+      "extensions_required": [],
+      "bounds": {
+        "min": [
+          -0.4775390028953552,
+          0.0,
+          -0.329833984375
+        ],
+        "max": [
+          0.4775390028953552,
+          0.33349600434303284,
+          0.329833984375
+        ],
+        "size": [
+          0.9550780057907104,
+          0.33349600434303284,
+          0.65966796875
+        ]
+      },
+      "rig_type": "mechanical_aircraft",
+      "rig_status": "topological_parts_unassigned",
+      "suggested_ground_pivot": [
+        -0.001221001148223877,
+        -0.16723600029945374,
+        -0.002441003918647766
+      ],
+      "suggested_uniform_scale": null,
+      "scale_status": "requires_dimensions",
+      "forward_axis": "unverified",
+      "source_sha256_tp01": "294ed6e118d629192aa338d272d12096e5470b0b28225b95f5aa2aeaa06c44c0",
+      "normalization": {
+        "baked_translation_before_scale": [
+          0.001221001148223877,
+          0.16723600029945374,
+          0.002441003918647766
+        ],
+        "uniform_scale": 1.0,
+        "ground_pivot_applied": true
+      }
+    },
+    "validation": {
+      "nativePrefabImport": false,
+      "visual": false,
+      "physics": false,
+      "scaleCalibrated": false
+    },
+    "nativePrefab": {
+      "id": "warlike-tactical-transport-helicopter-prefab",
+      "name": "Transport Helicopter",
+      "mode": "3d",
+      "version": 1,
+      "components": {
+        "type": "mesh3d",
+        "assetId": "warlike-tactical-transport-helicopter",
+        "model3dId": "warlike-tactical-transport-helicopter",
+        "meshShape": "glb",
+        "x": 0,
+        "y": 0,
+        "w": 61.12499237060547,
+        "h": 21.3437442779541,
+        "depth3d": 42.21875,
+        "elevation3d": 0,
+        "rotation": 0,
+        "color": "#ffffff",
+        "animationAuto": false,
+        "animationPreview": false,
+        "collision3d": false,
+        "collider3d": {
+          "enabled": false,
+          "shape": "box",
+          "width": 0.9550780057907104,
+          "height": 0.33349600434303284,
+          "depth": 0.65966796875,
+          "offsetX": 0,
+          "offsetY": 0,
+          "offsetZ": 0
+        },
+        "animatorGraph": {
+          "enabled": true,
+          "entry": "clip-0",
+          "states": [
+            {
+              "id": "clip-0",
+              "name": "MainRotorSpinPreview",
+              "clip": "MainRotorSpinPreview",
+              "duration": 1.0,
+              "loop": true,
+              "speed": 1,
+              "x": 60,
+              "y": 60,
+              "events": []
+            },
+            {
+              "id": "clip-1",
+              "name": "AirframeBankPreview",
+              "clip": "AirframeBankPreview",
+              "duration": 4,
+              "loop": true,
+              "speed": 1,
+              "x": 300,
+              "y": 60,
+              "events": []
+            },
+            {
+              "id": "clip-2",
+              "name": "TailRotorSpinPreview",
+              "clip": "TailRotorSpinPreview",
+              "duration": 1.0,
+              "loop": true,
+              "speed": 1,
+              "x": 540,
+              "y": 60,
+              "events": []
+            },
+            {
+              "id": "clip-3",
+              "name": "LandingWheelSpinPreview",
+              "clip": "LandingWheelSpinPreview",
+              "duration": 1.0,
+              "loop": true,
+              "speed": 1,
+              "x": 780,
+              "y": 60,
+              "events": []
+            }
+          ],
+          "transitions": [],
+          "layers": [],
+          "parameters": []
+        }
+      },
+      "validation": {
+        "nativeFormat": true,
+        "visual": false,
+        "physics": false,
+        "scaleCalibrated": false
+      }
+    },
+    "nativePrefabUrl": "./assets/free/warlike/tactical-pack/prefabs/transport_helicopter.json",
+    "license": "Droits r\u00e9serv\u00e9s \u00b7 WarLike",
+    "licenseIdentifier": "LicenseRef-WarLike-Tactical-Pack-Reserved"
+  },
+  {
+    "id": "warlike-tactical-vehicle-crew-driver-pilot-soldier",
+    "name": "Vehicle Crew Driver Pilot Soldier",
+    "category": "Characters",
+    "shape": "glb",
+    "url": "./assets/free/warlike/tactical-pack/vehicle-crew-driver-pilot-soldier.glb",
+    "author": "WarLike",
+    "sourceUrl": "./assets/free/warlike/tactical-pack/LICENSE.md",
+    "collection": "WarLike Originals",
+    "pack": "tactical-pack",
+    "packName": "WarLike Tactical Pack",
+    "animationClips": [
+      "Idle",
+      "Walk",
+      "Run",
+      "Sprint",
+      "Crouch",
+      "CrouchWalk",
+      "Jump",
+      "TurnLeft",
+      "TurnRight",
+      "Interact"
+    ],
+    "textureFiles": [],
+    "sha256": "b38360126091faae37b9f8a60aa0b1db5ffbe9d82a919ebc704d43b082757f70",
+    "bytes": 4928544,
+    "normalizedSize": [
+      0.4019504560881312,
+      1.0,
+      0.2140653852374126
+    ],
+    "recipeUrl": "./assets/free/warlike/tactical-pack/recipes/vehicle_crew_driver_pilot_soldier.json",
+    "tacticalFamily": "Characters",
+    "preparation": {
+      "id": "vehicle_crew_driver_pilot_soldier",
+      "path": "Assets/WarLike Tactical Pack/Characters/Crew/Vehicle_Crew_Driver_Pilot_Soldier.glb",
+      "source": "Tactical Pack/Meshy_AI_Vehicle_Crew_Driver_Pilot_Soldier_texture.glb",
+      "sha256": "b38360126091faae37b9f8a60aa0b1db5ffbe9d82a919ebc704d43b082757f70",
+      "bytes": 4928544,
+      "triangles": 15541,
+      "meshes": 1,
+      "skins": 1,
+      "animations": 10,
+      "images": 1,
+      "extensions_required": [],
+      "bounds": {
+        "min": [
+          -0.3617554008960724,
+          0.0,
+          -0.19265884160995483
+        ],
+        "max": [
+          0.3617554008960724,
+          1.7999999523162842,
+          0.19265884160995483
+        ],
+        "size": [
+          0.7235108017921448,
+          1.7999999523162842,
+          0.38531768321990967
+        ]
+      },
+      "rig_type": "humanoid",
+      "rig_status": "prototype_needs_pose_validation",
+      "suggested_ground_pivot": [
+        0.0,
+        -0.4753420054912567,
+        -0.004394501447677612
+      ],
+      "suggested_uniform_scale": 1.8924022268930891,
+      "scale_status": "applied_1.8m",
+      "forward_axis": "unverified",
+      "source_sha256_tp01": "f8e6bd7ed2e2af1e8d6e7b1bd20f48068901e7fe6709bc26e25ee0db9d840791",
+      "normalization": {
+        "baked_translation_before_scale": [
+          -0.0,
+          0.4753420054912567,
+          0.004394501447677612
+        ],
+        "uniform_scale": 1.8924022268930891,
+        "ground_pivot_applied": true
+      },
+      "joints": 19
+    },
+    "validation": {
+      "nativePrefabImport": false,
+      "visual": false,
+      "physics": false,
+      "scaleCalibrated": true
+    },
+    "nativePrefab": {
+      "id": "warlike-tactical-vehicle-crew-driver-pilot-soldier-prefab",
+      "name": "Vehicle Crew Driver Pilot Soldier",
+      "mode": "3d",
+      "version": 1,
+      "components": {
+        "type": "mesh3d",
+        "assetId": "warlike-tactical-vehicle-crew-driver-pilot-soldier",
+        "model3dId": "warlike-tactical-vehicle-crew-driver-pilot-soldier",
+        "meshShape": "glb",
+        "x": 0,
+        "y": 0,
+        "w": 46.304691314697266,
+        "h": 115.19999694824219,
+        "depth3d": 24.66033172607422,
+        "elevation3d": 0,
+        "rotation": 0,
+        "color": "#ffffff",
+        "animationAuto": false,
+        "animationPreview": false,
+        "collision3d": false,
+        "collider3d": {
+          "enabled": false,
+          "shape": "capsule",
+          "width": 0.7235108017921448,
+          "height": 1.7999999523162842,
+          "depth": 0.38531768321990967,
+          "offsetX": 0,
+          "offsetY": 0,
+          "offsetZ": 0
+        },
+        "animatorGraph": {
+          "enabled": true,
+          "entry": "clip-0",
+          "states": [
+            {
+              "id": "clip-0",
+              "name": "Idle",
+              "clip": "Idle",
+              "duration": 2.0,
+              "loop": true,
+              "speed": 1,
+              "x": 60,
+              "y": 60,
+              "events": []
+            },
+            {
+              "id": "clip-1",
+              "name": "Walk",
+              "clip": "Walk",
+              "duration": 1.2000000476837158,
+              "loop": true,
+              "speed": 1,
+              "x": 300,
+              "y": 60,
+              "events": []
+            },
+            {
+              "id": "clip-2",
+              "name": "Run",
+              "clip": "Run",
+              "duration": 0.800000011920929,
+              "loop": true,
+              "speed": 1,
+              "x": 540,
+              "y": 60,
+              "events": []
+            },
+            {
+              "id": "clip-3",
+              "name": "Sprint",
+              "clip": "Sprint",
+              "duration": 0.6499999761581421,
+              "loop": true,
+              "speed": 1,
+              "x": 780,
+              "y": 60,
+              "events": []
+            },
+            {
+              "id": "clip-4",
+              "name": "Crouch",
+              "clip": "Crouch",
+              "duration": 1.399999976158142,
+              "loop": true,
+              "speed": 1,
+              "x": 60,
+              "y": 200,
+              "events": []
+            },
+            {
+              "id": "clip-5",
+              "name": "CrouchWalk",
+              "clip": "CrouchWalk",
+              "duration": 1.399999976158142,
+              "loop": true,
+              "speed": 1,
+              "x": 300,
+              "y": 200,
+              "events": []
+            },
+            {
+              "id": "clip-6",
+              "name": "Jump",
+              "clip": "Jump",
+              "duration": 1.0,
+              "loop": true,
+              "speed": 1,
+              "x": 540,
+              "y": 200,
+              "events": []
+            },
+            {
+              "id": "clip-7",
+              "name": "TurnLeft",
+              "clip": "TurnLeft",
+              "duration": 1.0,
+              "loop": true,
+              "speed": 1,
+              "x": 780,
+              "y": 200,
+              "events": []
+            },
+            {
+              "id": "clip-8",
+              "name": "TurnRight",
+              "clip": "TurnRight",
+              "duration": 1.0,
+              "loop": true,
+              "speed": 1,
+              "x": 60,
+              "y": 340,
+              "events": []
+            },
+            {
+              "id": "clip-9",
+              "name": "Interact",
+              "clip": "Interact",
+              "duration": 1.5,
+              "loop": true,
+              "speed": 1,
+              "x": 300,
+              "y": 340,
+              "events": []
+            }
+          ],
+          "transitions": [],
+          "layers": [],
+          "parameters": []
+        }
+      },
+      "validation": {
+        "nativeFormat": true,
+        "visual": false,
+        "physics": false,
+        "scaleCalibrated": true
+      }
+    },
+    "nativePrefabUrl": "./assets/free/warlike/tactical-pack/prefabs/vehicle_crew_driver_pilot_soldier.json",
+    "license": "Droits r\u00e9serv\u00e9s \u00b7 WarLike",
+    "licenseIdentifier": "LicenseRef-WarLike-Tactical-Pack-Reserved"
+  }
+]);
+// END TP10 GENERATED

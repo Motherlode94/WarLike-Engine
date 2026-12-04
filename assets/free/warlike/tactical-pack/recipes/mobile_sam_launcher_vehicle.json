@@ -1,0 +1,59 @@
+{
+  "schema": "warlike.tactical.prefab-recipe.v1",
+  "id": "mobile_sam_launcher_vehicle",
+  "modelPath": "./assets/free/warlike/tactical-pack/mobile-sam-launcher-vehicle.glb",
+  "sha256": "0cfdb7809f1230a3ce1fd1f4bbf9fb2e438ea3acd8b5008121e0476c9daba028",
+  "category": "Ground",
+  "transform": {
+    "position": [
+      0,
+      0,
+      0
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ]
+  },
+  "componentSuggestions": {
+    "MeshRenderer": {},
+    "Animator": {
+      "clips": [
+        "WheelSpinPreview"
+      ],
+      "defaultClip": null
+    },
+    "Collider": {
+      "shape": "box",
+      "size": [
+        0.9536139965057373,
+        0.6152340173721313,
+        0.49072301387786865
+      ],
+      "center": [
+        0,
+        0.3076170086860657,
+        0
+      ],
+      "requiresCalibration": true
+    },
+    "Rigidbody": {
+      "requiresConfiguration": true
+    }
+  },
+  "validation": {
+    "nativePrefabImport": false,
+    "visual": false,
+    "physics": false,
+    "scaleCalibrated": false
+  },
+  "status": "recipe_not_native_prefab",
+  "sourceModelPath": "Assets/WarLike Tactical Pack/Vehicles/Ground/Artillery/Mobile_SAM_Launcher_Vehicle.glb",
+  "model3dId": "warlike-tactical-mobile-sam-launcher-vehicle"
+}

@@ -1,0 +1,59 @@
+{
+  "id": "warlike-tactical-modern-battle-tank-prefab",
+  "name": "Modern Battle Tank",
+  "mode": "3d",
+  "version": 1,
+  "components": {
+    "type": "mesh3d",
+    "assetId": "warlike-tactical-modern-battle-tank",
+    "model3dId": "warlike-tactical-modern-battle-tank",
+    "meshShape": "glb",
+    "x": 0,
+    "y": 0,
+    "w": 60.96870422363281,
+    "h": 23.312511444091797,
+    "depth3d": 21.468799591064453,
+    "elevation3d": 0,
+    "rotation": 0,
+    "color": "#ffffff",
+    "animationAuto": false,
+    "animationPreview": false,
+    "collision3d": false,
+    "collider3d": {
+      "enabled": false,
+      "shape": "box",
+      "width": 0.9526360034942627,
+      "height": 0.3642579913139343,
+      "depth": 0.3354499936103821,
+      "offsetX": 0,
+      "offsetY": 0,
+      "offsetZ": 0
+    },
+    "animatorGraph": {
+      "enabled": true,
+      "entry": "clip-0",
+      "states": [
+        {
+          "id": "clip-0",
+          "name": "WheelSpinPreview",
+          "clip": "WheelSpinPreview",
+          "duration": 1.0,
+          "loop": true,
+          "speed": 1,
+          "x": 60,
+          "y": 60,
+          "events": []
+        }
+      ],
+      "transitions": [],
+      "layers": [],
+      "parameters": []
+    }
+  },
+  "validation": {
+    "nativeFormat": true,
+    "visual": false,
+    "physics": false,
+    "scaleCalibrated": false
+  }
+}

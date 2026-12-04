@@ -1,0 +1,59 @@
+{
+  "schema": "warlike.tactical.prefab-recipe.v1",
+  "id": "cas_attack_plane_a10",
+  "modelPath": "./assets/free/warlike/tactical-pack/cas-attack-plane-a10.glb",
+  "sha256": "28460b8870200610cc939ba0e0fc5d38235599c93005cad742722491ec18fe8e",
+  "category": "Aircraft",
+  "transform": {
+    "position": [
+      0,
+      0,
+      0
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ]
+  },
+  "componentSuggestions": {
+    "MeshRenderer": {},
+    "Animator": {
+      "clips": [
+        "AirframeBankPreview"
+      ],
+      "defaultClip": null
+    },
+    "Collider": {
+      "shape": "box",
+      "size": [
+        0.9282230138778687,
+        0.2148440033197403,
+        0.9541020393371582
+      ],
+      "center": [
+        0,
+        0.10742200165987015,
+        0
+      ],
+      "requiresCalibration": true
+    },
+    "Rigidbody": {
+      "requiresConfiguration": true
+    }
+  },
+  "validation": {
+    "nativePrefabImport": false,
+    "visual": false,
+    "physics": false,
+    "scaleCalibrated": false
+  },
+  "status": "recipe_not_native_prefab",
+  "sourceModelPath": "Assets/WarLike Tactical Pack/Vehicles/Aircraft/FixedWing/CAS_Attack_Plane_A10.glb",
+  "model3dId": "warlike-tactical-cas-attack-plane-a10"
+}

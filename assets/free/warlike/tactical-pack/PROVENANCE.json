@@ -1,0 +1,239 @@
+{
+  "schema": "warlike.tactical.provenance.v1",
+  "pack": "WarLike Tactical Pack",
+  "ownerDeclared": "WarLike Engine",
+  "generation": {
+    "provider": "Meshy AI",
+    "dateDeclared": "2026-11-16",
+    "planDeclared": "Pro",
+    "verification": "owner_statement_and_library_screenshot"
+  },
+  "modifications": {
+    "rigging": "Created specifically for WarLike, as declared by owner",
+    "animationClips": 94
+  },
+  "evidence": {
+    "libraryScreenshot": {
+      "received": true,
+      "sha256": "76fe567c633d847028006d4698b9b8092a8d659884763f3edc89e581c9a95d6f",
+      "limitations": "Shows models in personal Meshy library; does not show generation dates, task IDs or billing coverage"
+    },
+    "subscriptionScreenshot": {
+      "received": true,
+      "sha256": "19dd4e6d6d78cadc404de13ac516d210e72aa77b7e402106fe6b992506ed5a4d",
+      "observedPlan": "Pro",
+      "observedRenewal": "2026-12-09 16:28",
+      "limitations": "Confirms current Pro plan; invoice not reviewed"
+    },
+    "invoice": {
+      "received": false,
+      "coverageStart": null,
+      "coverageEnd": null
+    },
+    "renewalDeclared": "2026-12-09 16:28 (timezone not established)"
+  },
+  "rightsReview": {
+    "subscriptionAtGeneration": {
+      "status": "owner_statement_supported_by_current_pro_screenshot"
+    },
+    "sourceReferences": {
+      "status": "owner_authorization_no_independent_review"
+    },
+    "communityPublication": {
+      "status": "not_established"
+    },
+    "termsAtGeneration": {
+      "status": "pending_historical_terms",
+      "note": "Terms currently accessible were updated 2026-12-04; they do not prove the terms applicable on 2026-11-16."
+    }
+  },
+  "publicRedistributionApproved": true,
+  "localPreviewAuthorized": true,
+  "licenseIdentifier": "LicenseRef-WarLike-Tactical-Pack-Reserved",
+  "intendedUse": "Video games and fictional simulations in WarLike Engine",
+  "officialSources": [
+    {
+      "url": "https://help.meshy.ai/en/articles/10137554-what-is-the-ownership-of-the-generated-models",
+      "checked": "2026-12-04"
+    },
+    {
+      "url": "https://help.meshy.ai/en/articles/9992022-can-i-sell-meshy-models-marketplaces-stores-licensing",
+      "checked": "2026-12-04"
+    },
+    {
+      "url": "https://www.meshy.ai/terms-of-use",
+      "checked": "2026-12-04",
+      "lastUpdated": "2026-12-04"
+    }
+  ],
+  "assets": [
+    {
+      "id": "anti_tank_soldier",
+      "sha256": "77caebb29d5f9e4e0bc3d0c8af7272615ab4a270075b5048cf1c068b5abbade2",
+      "sourceTaskId": null,
+      "referenceInputs": null,
+      "referenceRightsStatus": "pending"
+    },
+    {
+      "id": "cas_attack_plane_a10",
+      "sha256": "28460b8870200610cc939ba0e0fc5d38235599c93005cad742722491ec18fe8e",
+      "sourceTaskId": null,
+      "referenceInputs": null,
+      "referenceRightsStatus": "pending"
+    },
+    {
+      "id": "combat_drone_uav",
+      "sha256": "16d97c2fa300cb70273e6a7bbc530f2219d800eb9476628a64dcd4f9f2b8baf2",
+      "sourceTaskId": null,
+      "referenceInputs": null,
+      "referenceRightsStatus": "pending"
+    },
+    {
+      "id": "heavy_asf_fighter_jet_r37m",
+      "sha256": "01b70f8e2d9b9c4b72a4ae155be0207c8cea489636598bf1c8a1fca22b395da0",
+      "sourceTaskId": null,
+      "referenceInputs": null,
+      "referenceRightsStatus": "pending"
+    },
+    {
+      "id": "heavy_tactical_bomber_aircraft",
+      "sha256": "2f8c61dd6019e7e338133477105974c6603f3f7a72707792b25a6558ab9fa2b7",
+      "sourceTaskId": null,
+      "referenceInputs": null,
+      "referenceRightsStatus": "pending"
+    },
+    {
+      "id": "light_tactical_4x4_vehicle",
+      "sha256": "23f3865a83b60d3e129d122b4616317b5e4a27a780076349675f3e0470f32eed",
+      "sourceTaskId": null,
+      "referenceInputs": null,
+      "referenceRightsStatus": "pending"
+    },
+    {
+      "id": "machine_gunner_soldier",
+      "sha256": "43163b122fb0372b7fe23bd81200c69b22600abdc28637b47a381dfe7a4fa0b5",
+      "sourceTaskId": null,
+      "referenceInputs": null,
+      "referenceRightsStatus": "pending"
+    },
+    {
+      "id": "mechanic_combat_engineer_soldier",
+      "sha256": "b7af23f22a578c7808c003f2e4001f5c9d6f334c94ca6e1548274dc17dd4c8e1",
+      "sourceTaskId": null,
+      "referenceInputs": null,
+      "referenceRightsStatus": "pending"
+    },
+    {
+      "id": "medic_soldier",
+      "sha256": "cf7f7b798fa3ca704b972300b8da2eb7001c7fca1bec11698a1eb7aea968525b",
+      "sourceTaskId": null,
+      "referenceInputs": null,
+      "referenceRightsStatus": "pending"
+    },
+    {
+      "id": "military_combat_bipedal_mecha",
+      "sha256": "5af913d25d82ea9c11559ee2c0cafa9c7bf31c8599340930eb2bd1c9c00336d4",
+      "sourceTaskId": null,
+      "referenceInputs": null,
+      "referenceRightsStatus": "pending"
+    },
+    {
+      "id": "military_supply_cargo_truck",
+      "sha256": "a1012597130297d4634e41cd5e592769f0b843ee7404822b9ff227d37bf96349",
+      "sourceTaskId": null,
+      "referenceInputs": null,
+      "referenceRightsStatus": "pending"
+    },
+    {
+      "id": "mlrs_rocket_launcher_vehicle",
+      "sha256": "22281f24f35e3f13a29e83d848ed4b972205a77be0518ea59cd39a0188bff400",
+      "sourceTaskId": null,
+      "referenceInputs": null,
+      "referenceRightsStatus": "pending"
+    },
+    {
+      "id": "mobile_mortar_carrier",
+      "sha256": "5cb3e5ec6dd3003a7946b157a9146327b1fc513bd644bb4fbc5c01d1136f495e",
+      "sourceTaskId": null,
+      "referenceInputs": null,
+      "referenceRightsStatus": "pending"
+    },
+    {
+      "id": "mobile_sam_launcher_vehicle",
+      "sha256": "0cfdb7809f1230a3ce1fd1f4bbf9fb2e438ea3acd8b5008121e0476c9daba028",
+      "sourceTaskId": null,
+      "referenceInputs": null,
+      "referenceRightsStatus": "pending"
+    },
+    {
+      "id": "modern_attack_helicopter",
+      "sha256": "9f351cdc3e7577765ddde40b0264158c4219cea4fd6f479a5335644d475656b0",
+      "sourceTaskId": null,
+      "referenceInputs": null,
+      "referenceRightsStatus": "pending"
+    },
+    {
+      "id": "modern_battle_tank",
+      "sha256": "c7a9c4cc102a27ed0e2521e41cafcef0ce63ff56520c7b800467dd8fbbea4349",
+      "sourceTaskId": null,
+      "referenceInputs": null,
+      "referenceRightsStatus": "pending"
+    },
+    {
+      "id": "modern_fighter_jet",
+      "sha256": "16af4c0acb780f01d48d05a79d565501331f7d34f6573fa421c6e3d1870309c2",
+      "sourceTaskId": null,
+      "referenceInputs": null,
+      "referenceRightsStatus": "pending"
+    },
+    {
+      "id": "modern_ifv_vehicle",
+      "sha256": "b7088401245ee314ad30aab005cabce12145b3420a8b86acbb28d61cc99aafce",
+      "sourceTaskId": null,
+      "referenceInputs": null,
+      "referenceRightsStatus": "pending"
+    },
+    {
+      "id": "modern_infantry_soldier",
+      "sha256": "b3423e4d81f49a699f5585c4d6f337f41a2dd0d15c4bedd62abca7f8afdd500b",
+      "sourceTaskId": null,
+      "referenceInputs": null,
+      "referenceRightsStatus": "pending"
+    },
+    {
+      "id": "modern_self_propelled_howitzer",
+      "sha256": "454113261a92c85b5c68a542bcb0cdea016037e65349ee7addb4e3cd2fc329a2",
+      "sourceTaskId": null,
+      "referenceInputs": null,
+      "referenceRightsStatus": "pending"
+    },
+    {
+      "id": "sniper_marksman_soldier",
+      "sha256": "e1718c4db574bc3d8d75f66f002d2c6ddb79ac6f5dd072a0c31e185bff93c28a",
+      "sourceTaskId": null,
+      "referenceInputs": null,
+      "referenceRightsStatus": "pending"
+    },
+    {
+      "id": "transport_helicopter",
+      "sha256": "20115307c98e183d5e8c6359c5d1c44f989df7976fa61726be8b2f32fa2f1915",
+      "sourceTaskId": null,
+      "referenceInputs": null,
+      "referenceRightsStatus": "pending"
+    },
+    {
+      "id": "vehicle_crew_driver_pilot_soldier",
+      "sha256": "b38360126091faae37b9f8a60aa0b1db5ffbe9d82a919ebc704d43b082757f70",
+      "sourceTaskId": null,
+      "referenceInputs": null,
+      "referenceRightsStatus": "pending"
+    }
+  ],
+  "publicationAuthorization": {
+    "confirmed": true,
+    "basis": "Explicit owner instruction to send all pack files to the public GitHub repository after supplying personal-library and Pro-subscription screenshots",
+    "date": "2026-12-04",
+    "independentRightsCertification": false
+  },
+  "creatorDeclared": "HardieBay / WarLike"
+}

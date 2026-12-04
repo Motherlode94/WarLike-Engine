@@ -1,7 +1,7 @@
 import {inputActionPressed} from './input-actions.js';
 import {getEnvironment,setEnvironment,setEnvironmentSwitch,getWeatherType,setWeatherType,setHazeColor} from './environment-controls.js';
 import {isoCellAt2d,isoTilemaps2d,isoWalkable2d,isoFindPath2d,isoDirection2d,isoHeightAt2d} from './isometric-2d.js';
-import {placementBlockedBy} from './placement.js';
+import {placementBlockedBy,objectsInRadius} from './placement.js';
 import {setProceduralValue,getProceduralValue} from './procedural-runtime.js';
 import {isoStepAllowed2d} from './iso-heights-2d.js';
 import {cellCenter2d} from './gaia-2d-look.js';
@@ -136,7 +136,7 @@ export const UNITY_STATICS=Object.freeze({
  Sky:{props:{},methods:{Get:F,Set:'void',SetEnabled:'void',IsEnabled:B,GetHour:F,SetHour:'void',SetHazeColor:'void'}},
  Weather:{props:{},methods:{Get:F,Set:'void',SetEnabled:'void',IsEnabled:B,GetType:S,SetType:'void',Temperature:F}},
  Navigation:{props:{},methods:{SetGroupDestination:I}},
- Placement:{props:{},methods:{Snap:V3,CanPlace:B,BlockedBy:GO}},
+ Placement:{props:{},methods:{Snap:V3,CanPlace:B,BlockedBy:GO,ObjectsInRadius:'GameObject[]'}},
  Procedural:{props:{},methods:{Set:F,Get:F}},
  IsoGrid:{props:{},methods:{WorldToCell:V2,CellToWorld:V2,IsWalkable:B,FindPath:'Vector2[]',Direction:S,DirectionIndex:I,Move:V2,HeightAt:F,CanStep:B}},
  Physics2D:{props:{gravity:V2},methods:{Raycast:'RaycastHit2D',OverlapCircle:'Collider2D',OverlapCircleAll:'Collider2D[]',OverlapPoint:'Collider2D',OverlapBox:'Collider2D',OverlapBoxAll:'Collider2D[]',Linecast:'RaycastHit2D',RaycastAll:'RaycastHit2D[]',CircleCast:'RaycastHit2D',HasLineOfSight:B,IsInViewCone:B}},
@@ -810,6 +810,13 @@ export function createUnityApi(env){
      const px={x:p.x*64,y:(unity()?-1:1)*p.y*64},hit=isoCellAt2d(list,px.x,px.y);
      if(hit)return v2(hit.center.x/64,(unity()?-1:1)*hit.center.y/64);
      return v2(round(p.x),round(p.y));
+    }
+    if(m==='ObjectsInRadius'){
+     const p=vec(a[0]),radius=num(a[1]);
+     if(!Number.isFinite(radius)||radius<0)throw Error('Placement.ObjectsInRadius : rayon positif ou nul requis.');
+     const point=three()?{x:p.x,y:p.y,z:n(p.z)}:{x:p.x*64,y:(unity()?-1:1)*p.y*64};
+     const found=objectsInRadius(list,point,three()?radius:radius*64,three()?'3d':'2d',o=>activeInHierarchy(o));
+     return {$array:'GameObject',items:found.map(o=>ref('GameObject',o))};
     }
     if(m==='CanPlace'||m==='BlockedBy'){
      if(!isNative(a[0]))throw Error('Placement.'+m+' attend un GameObject (le modèle à placer).');

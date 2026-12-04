@@ -71,6 +71,9 @@ try{
   await inPage(page,`(await ${L('core/runtime-profiler.js')}).startProfiler()`);
   await page.locator('#play').click();await until(page,new Function(`return ${L('core/state.js')}.then(m=>m.state.playing)`));
   await page.waitForTimeout(3500);
+  // The crate must have come to rest: on a busy machine frames are slower and the simulation needs more real time.
+  const crateHeight=()=>inPage(page,`const {state}=await ${L('core/state.js')};return state.entities.find(e=>e.name==='Caisse').elevation3d`);
+  for(let i=0,last=await crateHeight();i<60;i++){await page.waitForTimeout(500);const now=await crateHeight();if(Math.abs(now-last)<1e-3)break;last=now}
   const result=await inPage(page,`const {runtimeProfiler,stopProfiler}=await ${L('core/runtime-profiler.js')},{state}=await ${L('core/state.js')};const r=runtimeProfiler.report();stopProfiler();
    const crate=state.entities.find(e=>e.name==='Caisse');return {frameMs:r.frameMs.p50,fps:r.averageFps,drawCalls:r.last?.drawCalls,triangles:r.last?.triangles,crate:[crate.x,crate.elevation3d,crate.y]}`);
   const size=await canvasSize();

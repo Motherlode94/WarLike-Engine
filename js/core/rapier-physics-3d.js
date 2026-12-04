@@ -7,7 +7,7 @@ import {buoyancy3d} from './gaia-water-interaction.js';
 import {terrainSurfaceMesh3d} from './gaia-terrain-sculpt.js';
 import {validRoadSpline,roadSurfaceBuffers3d} from './gaia-road-spline.js';
 import {roadStreetscapeBuffers3d} from './gaia-road-streetscape.js';
-import {validRoadJunction,roadJunctionBuffers3d} from './gaia-road-junctions.js';
+import {validRoadJunction,roadJunctionBuffers3d,roadJunctionPlateaus3d} from './gaia-road-junctions.js';
 import {updateAffineEditorPose3d,affineCorrection3d,legacyReferenceMatrix3d,hasAffinePose} from './scene-graph-v2.js';
 import {characterBody3d,colliderGeometry3d,colliderPosition3d,rotationQuaternion3d,quaternionEuler3d,affineBoxHull3d,affineHullSignature3d} from './collider-3d.js';
 import {installCollisionBackend3d,releaseCollisionBackend3d} from './collision-backend-3d.js';
@@ -140,14 +140,15 @@ export function createRapierScene(RAPIER,entities,gravity=15){
    if(typeof RAPIER.ColliderDesc.trimesh!=='function'){errors.push(o.name+' : trimesh Rapier indisponible');skipped.set(o.id,{entity:o,signature:skippedColliderSignature(o)});continue}
    try{
     const tiles=entities.filter(t=>validTerrainHeightfield(t.terrainHeightfield)&&t.enabled!==false);
-    const mesh=roadSurfaceBuffers3d(o.roadSpline,tiles);
+    // Same plateaus as the renderer: the collider is the triangles that are drawn.
+    const plateaus=roadJunctionPlateaus3d(o,entities),mesh=roadSurfaceBuffers3d(o.roadSpline,tiles,{plateaus});
     const desc=RAPIER.RigidBodyDesc.fixed().setTranslation(0,0,0);
     const body=world.createRigidBody(desc);
     const colliderDesc=RAPIER.ColliderDesc.trimesh(mesh.positions,mesh.indices);
     colliderDesc.setFriction?.(clamp(o.roadFriction??1.1,0,2));colliderDesc.setRestitution?.(0);
     const collider=world.createCollider(colliderDesc,body);
     const junctions=entities.filter(e=>e.enabled!==false&&e.roadJunction3d?.roadIds?.includes(o.id)).map(e=>e.roadJunction3d);
-    const street=roadStreetscapeBuffers3d(o.roadSpline,tiles,junctions,o.roadStreetscape3d||{});
+    const street=roadStreetscapeBuffers3d(o.roadSpline,tiles,junctions,{...o.roadStreetscape3d,plateaus});
     // Raised pedestrian pavement and the curb are physical surfaces; painted
     // crosswalk stripes are intentionally visual-only, not separate colliders.
     const streetColliders=[street.sidewalks,street.curbs].filter(m=>m.indices.length).map(mesh=>{

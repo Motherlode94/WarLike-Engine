@@ -8883,6 +8883,7 @@
     "js/core/gaia-2d.js",
     "js/core/gaia-city-builder.js",
     "js/core/gaia-nature-panel.js",
+    "js/core/gaia-road-follow.js",
     "js/core/gaia-road-grading.js",
     "js/core/gaia-road-junctions.js",
     "js/core/gaia-road-spline.js",

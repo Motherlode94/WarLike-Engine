@@ -47,7 +47,7 @@ import {rasterizeTextMesh,textMeshActive,textMeshKey,textMeshQuad,textMeshStyle}
 import {worldCanvasRasters,cameraCanvasRasters} from './ui-world-raster.js';
 import {worldCanvasCenter3d} from './ui-world-canvas.js';
 import {resolveVolumes} from './volume.js';
-import {roadJunctionBuffers3d,validRoadJunction} from './gaia-road-junctions.js';
+import {roadJunctionBuffers3d,validRoadJunction,roadJunctionPlateaus3d} from './gaia-road-junctions.js';
 import {roadStreetscapeBuffers3d} from './gaia-road-streetscape.js';
 import {roadSurfaceBuffers3d,validRoadSpline} from './gaia-road-spline.js';
 import {sequenceRuntime} from './logic-sequences.js';
@@ -952,7 +952,9 @@ export function createRenderer3d(vp){
    if(o.roadSpline&&validRoadSpline(o.roadSpline)){
     const tiles=state.entities.filter(t=>validTerrainHeightfield(t.terrainHeightfield)&&t.enabled!==false);
     const junctions=state.entities.filter(e=>e.enabled!==false&&e.roadJunction3d?.roadIds?.includes(o.id)).map(e=>e.roadJunction3d);
-    const signature=JSON.stringify([o.roadSpline,o.roadStreetscape3d,tiles.map(t=>[t.id,t.terrainRevision3d||0]),junctions]);
+    // The road ramps into its junction plateaus: the plateau height depends on both roads, so both are in the key.
+    const plateaus=roadJunctionPlateaus3d(o,state.entities);
+    const signature=JSON.stringify([o.roadSpline,o.roadStreetscape3d,tiles.map(t=>[t.id,t.terrainRevision3d||0]),junctions,plateaus]);
     let cached=terrainMeshes.get(o.id);
     if(!cached||cached.signature!==signature){
      if(cached){
@@ -960,8 +962,8 @@ export function createRenderer3d(vp){
       if(cached.mesh?.colorBuffer)gl.deleteBuffer(cached.mesh.colorBuffer);
      }
      try{
-      const road=roadSurfaceBuffers3d(o.roadSpline,tiles),mesh=makeBuffer(road.renderVertices),
-       street=roadStreetscapeBuffers3d(o.roadSpline,tiles,junctions,o.roadStreetscape3d||{});
+      const road=roadSurfaceBuffers3d(o.roadSpline,tiles,{plateaus}),mesh=makeBuffer(road.renderVertices),
+       street=roadStreetscapeBuffers3d(o.roadSpline,tiles,junctions,{...o.roadStreetscape3d,plateaus});
       cached={mesh,signature,streetMeshes:[
        makeBuffer(street.sidewalks.renderVertices),makeBuffer(street.curbs.renderVertices),
        makeBuffer(street.crosswalks.renderVertices)]};

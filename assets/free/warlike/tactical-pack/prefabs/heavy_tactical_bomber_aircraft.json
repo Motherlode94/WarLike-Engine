@@ -1,0 +1,70 @@
+{
+  "id": "warlike-tactical-heavy-tactical-bomber-aircraft-prefab",
+  "name": "Heavy Tactical Bomber Aircraft",
+  "mode": "3d",
+  "version": 1,
+  "components": {
+    "type": "mesh3d",
+    "assetId": "warlike-tactical-heavy-tactical-bomber-aircraft",
+    "model3dId": "warlike-tactical-heavy-tactical-bomber-aircraft",
+    "meshShape": "glb",
+    "x": 0,
+    "y": 0,
+    "w": 60.78131103515625,
+    "h": 13.406208038330078,
+    "depth3d": 43.78125,
+    "elevation3d": 0,
+    "rotation": 0,
+    "color": "#ffffff",
+    "animationAuto": false,
+    "animationPreview": false,
+    "collision3d": false,
+    "collider3d": {
+      "enabled": false,
+      "shape": "box",
+      "width": 0.9497079849243164,
+      "height": 0.20947200059890747,
+      "depth": 0.68408203125,
+      "offsetX": 0,
+      "offsetY": 0,
+      "offsetZ": 0
+    },
+    "animatorGraph": {
+      "enabled": true,
+      "entry": "clip-0",
+      "states": [
+        {
+          "id": "clip-0",
+          "name": "AirframeBankPreview",
+          "clip": "AirframeBankPreview",
+          "duration": 4,
+          "loop": true,
+          "speed": 1,
+          "x": 60,
+          "y": 60,
+          "events": []
+        },
+        {
+          "id": "clip-1",
+          "name": "LandingWheelSpinPreview",
+          "clip": "LandingWheelSpinPreview",
+          "duration": 1.0,
+          "loop": true,
+          "speed": 1,
+          "x": 300,
+          "y": 60,
+          "events": []
+        }
+      ],
+      "transitions": [],
+      "layers": [],
+      "parameters": []
+    }
+  },
+  "validation": {
+    "nativeFormat": true,
+    "visual": false,
+    "physics": false,
+    "scaleCalibrated": false
+  }
+}

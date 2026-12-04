@@ -1,0 +1,59 @@
+{
+  "id": "warlike-tactical-light-tactical-4x4-vehicle-prefab",
+  "name": "Light Tactical 4x4 Vehicle",
+  "mode": "3d",
+  "version": 1,
+  "components": {
+    "type": "mesh3d",
+    "assetId": "warlike-tactical-light-tactical-4x4-vehicle",
+    "model3dId": "warlike-tactical-light-tactical-4x4-vehicle",
+    "meshShape": "glb",
+    "x": 0,
+    "y": 0,
+    "w": 61.187522888183594,
+    "h": 35.65625762939453,
+    "depth3d": 27.968704223632812,
+    "elevation3d": 0,
+    "rotation": 0,
+    "color": "#ffffff",
+    "animationAuto": false,
+    "animationPreview": false,
+    "collision3d": false,
+    "collider3d": {
+      "enabled": false,
+      "shape": "box",
+      "width": 0.9560550451278687,
+      "height": 0.5571290254592896,
+      "depth": 0.4370110034942627,
+      "offsetX": 0,
+      "offsetY": 0,
+      "offsetZ": 0
+    },
+    "animatorGraph": {
+      "enabled": true,
+      "entry": "clip-0",
+      "states": [
+        {
+          "id": "clip-0",
+          "name": "WheelSpinPreview",
+          "clip": "WheelSpinPreview",
+          "duration": 2.0,
+          "loop": true,
+          "speed": 1,
+          "x": 60,
+          "y": 60,
+          "events": []
+        }
+      ],
+      "transitions": [],
+      "layers": [],
+      "parameters": []
+    }
+  },
+  "validation": {
+    "nativeFormat": true,
+    "visual": false,
+    "physics": false,
+    "scaleCalibrated": false
+  }
+}

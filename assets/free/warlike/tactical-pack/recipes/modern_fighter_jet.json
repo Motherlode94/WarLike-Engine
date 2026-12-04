@@ -1,0 +1,59 @@
+{
+  "schema": "warlike.tactical.prefab-recipe.v1",
+  "id": "modern_fighter_jet",
+  "modelPath": "./assets/free/warlike/tactical-pack/modern-fighter-jet.glb",
+  "sha256": "16af4c0acb780f01d48d05a79d565501331f7d34f6573fa421c6e3d1870309c2",
+  "category": "Aircraft",
+  "transform": {
+    "position": [
+      0,
+      0,
+      0
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ]
+  },
+  "componentSuggestions": {
+    "MeshRenderer": {},
+    "Animator": {
+      "clips": [
+        "AirframeBankPreview"
+      ],
+      "defaultClip": null
+    },
+    "Collider": {
+      "shape": "box",
+      "size": [
+        0.9497079849243164,
+        0.2265619933605194,
+        0.6767580509185791
+      ],
+      "center": [
+        0,
+        0.1132809966802597,
+        0
+      ],
+      "requiresCalibration": true
+    },
+    "Rigidbody": {
+      "requiresConfiguration": true
+    }
+  },
+  "validation": {
+    "nativePrefabImport": false,
+    "visual": false,
+    "physics": false,
+    "scaleCalibrated": false
+  },
+  "status": "recipe_not_native_prefab",
+  "sourceModelPath": "Assets/WarLike Tactical Pack/Vehicles/Aircraft/FixedWing/Modern_Fighter_Jet.glb",
+  "model3dId": "warlike-tactical-modern-fighter-jet"
+}

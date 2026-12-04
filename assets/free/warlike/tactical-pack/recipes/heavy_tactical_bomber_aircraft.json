@@ -1,0 +1,60 @@
+{
+  "schema": "warlike.tactical.prefab-recipe.v1",
+  "id": "heavy_tactical_bomber_aircraft",
+  "modelPath": "./assets/free/warlike/tactical-pack/heavy-tactical-bomber-aircraft.glb",
+  "sha256": "2f8c61dd6019e7e338133477105974c6603f3f7a72707792b25a6558ab9fa2b7",
+  "category": "Aircraft",
+  "transform": {
+    "position": [
+      0,
+      0,
+      0
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ]
+  },
+  "componentSuggestions": {
+    "MeshRenderer": {},
+    "Animator": {
+      "clips": [
+        "AirframeBankPreview",
+        "LandingWheelSpinPreview"
+      ],
+      "defaultClip": null
+    },
+    "Collider": {
+      "shape": "box",
+      "size": [
+        0.9497079849243164,
+        0.20947200059890747,
+        0.68408203125
+      ],
+      "center": [
+        0,
+        0.10473600029945374,
+        0
+      ],
+      "requiresCalibration": true
+    },
+    "Rigidbody": {
+      "requiresConfiguration": true
+    }
+  },
+  "validation": {
+    "nativePrefabImport": false,
+    "visual": false,
+    "physics": false,
+    "scaleCalibrated": false
+  },
+  "status": "recipe_not_native_prefab",
+  "sourceModelPath": "Assets/WarLike Tactical Pack/Vehicles/Aircraft/FixedWing/Heavy_Tactical_Bomber_Aircraft.glb",
+  "model3dId": "warlike-tactical-heavy-tactical-bomber-aircraft"
+}

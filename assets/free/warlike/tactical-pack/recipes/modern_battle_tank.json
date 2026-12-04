@@ -1,0 +1,59 @@
+{
+  "schema": "warlike.tactical.prefab-recipe.v1",
+  "id": "modern_battle_tank",
+  "modelPath": "./assets/free/warlike/tactical-pack/modern-battle-tank.glb",
+  "sha256": "c7a9c4cc102a27ed0e2521e41cafcef0ce63ff56520c7b800467dd8fbbea4349",
+  "category": "Ground",
+  "transform": {
+    "position": [
+      0,
+      0,
+      0
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ]
+  },
+  "componentSuggestions": {
+    "MeshRenderer": {},
+    "Animator": {
+      "clips": [
+        "WheelSpinPreview"
+      ],
+      "defaultClip": null
+    },
+    "Collider": {
+      "shape": "box",
+      "size": [
+        0.9526360034942627,
+        0.3642579913139343,
+        0.3354499936103821
+      ],
+      "center": [
+        0,
+        0.18212899565696716,
+        0
+      ],
+      "requiresCalibration": true
+    },
+    "Rigidbody": {
+      "requiresConfiguration": true
+    }
+  },
+  "validation": {
+    "nativePrefabImport": false,
+    "visual": false,
+    "physics": false,
+    "scaleCalibrated": false
+  },
+  "status": "recipe_not_native_prefab",
+  "sourceModelPath": "Assets/WarLike Tactical Pack/Vehicles/Ground/Tactical/Modern_Battle_Tank.glb",
+  "model3dId": "warlike-tactical-modern-battle-tank"
+}

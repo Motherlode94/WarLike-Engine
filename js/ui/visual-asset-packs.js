@@ -1,3 +1,4 @@
+import {warlikeOriginalModels3d} from '../assets/warlike-original-models.js';
 import {slimeQuestScripts} from '../../script-editor/slime-quest-scripts.js';
 import {applyScriptSave,newId} from '../../script-editor/core.js';
 import {bindPrefabDrag} from './prefab-drag-drop.js';
@@ -25,11 +26,14 @@ import {assignModelThumbnail} from './real-model-thumbnail.js';
 import {assetCredits} from './asset-credits.js';
 import {makeWindowResizable} from './resizable-window.js';
 const universal=()=>quaterniusModels3d.find(a=>a.id==='quaternius-ual1-mannequin');
-const includedModels=[...freeModels3d,...quaterniusModels3d,...kaykitModels3d];
+const includedModels=[...freeModels3d,...quaterniusModels3d,...kaykitModels3d,...warlikeOriginalModels3d];
 const categoryNames={Characters:'Personnages',Weapons:'Armes et munitions',Vehicles:'Véhicules',Monsters:'Monstres',Animals:'Animaux',Nature:'Nature',Buildings:'Bâtiments et modules',Food:'Nourriture',Props:'Accessoires'};
-const groupedPacks=new Map();for(const asset of includedModels){const key=asset.author+' / '+asset.pack;if(!groupedPacks.has(key))groupedPacks.set(key,[]);groupedPacks.get(key).push(asset)}
+const groupedPacks=new Map();for(const asset of includedModels){if(asset.collection==='WarLike Originals')continue;const key=asset.author+' / '+asset.pack;if(!groupedPacks.has(key))groupedPacks.set(key,[]);groupedPacks.get(key).push(asset)}
 const packGroups=[...groupedPacks.values()];
 const PACKS=[
+ {id:'warlike-all-3d',mode:'3d',name:'WarLike',type:'3d',assets:()=>warlikeOriginalModels3d},
+ {id:'warlike-tactical-pack',mode:'3d',name:'WarLike · Tactical Pack',type:'3d',assets:()=>warlikeOriginalModels3d.filter(a=>a.pack==='tactical-pack')},
+ ...[['Characters','Personnages'],['Ground','Véhicules terrestres'],['Aircraft','Aéronefs'],['Mechas','Mecha']].map(([family,label])=>({id:'warlike-tactical-'+family,mode:'3d',name:'WarLike · Tactical Pack · '+label,type:'3d',assets:()=>warlikeOriginalModels3d.filter(a=>a.pack==='tactical-pack'&&a.tacticalFamily===family)})),
  {id:'project-scenes',mode:'any',name:'Projet · Scènes',type:'scene',assets:()=>gameProject.scenes.length?gameProject.scenes.map(a=>({...a,sceneId:a.id,id:'scene-file-'+a.id,filename:a.id+'.scene.json'})):[{id:'scene-file-'+gameProject.activeSceneId,sceneId:gameProject.activeSceneId,name:'Scène actuelle',filename:gameProject.activeSceneId+'.scene.json'}]},
  {id:'project-scripts',mode:'any',name:'Projet · Scripts',type:'script',assets:()=>[...(gameProject.scripts||[]).map(s=>({id:s.id,scriptId:s.id,name:s.name,filename:s.name,ownerId:state.entities.find(o=>o.scripts?.includes(s.id))?.id})),...state.entities.filter(o=>o.csharpScript&&!o.csharpScript.scriptId).map(o=>({id:'script-file-'+o.id,name:o.csharpScript.name||o.name+'.cs',filename:o.csharpScript.name||o.name+'.cs',ownerId:o.id}))]},
  {id:'project-blueprints',mode:'any',name:'Projet · Blueprints',type:'blueprint',assets:()=>state.entities.flatMap(owner=>[[-1,owner.sequence],...(owner.sequences||[]).map((sequence,index)=>[index,sequence])].filter(([,sequence])=>sequence).map(([index,sequence])=>({id:'blueprint-'+owner.id+'-'+index,name:(sequence.name||sequence.event)+' · '+owner.name,ownerId:owner.id,sequenceIndex:index})))},
@@ -50,7 +54,7 @@ const PACKS=[
  {id:'kenney-audio',mode:'any',name:'Kenney · Sons d’interface et RPG',type:'audio',assets:()=>freeAudioAssets},
  {id:'slime-quest-scripts',mode:'2d',name:'Slime Quest · WarScript',type:'script',assets:()=>slimeQuestScripts.map((script,index)=>({id:'slime-script-'+index,name:script.name,filename:script.name,exampleSource:script.source}))},
  {id:'legacy-2d',mode:'2d',name:'Prototypage · SVG historiques',type:'2d',assets:()=>catalog.filter(a=>!a.spriteUrl)},
- {id:'external-3d',mode:'3d',name:'Modèles GLB externes · réseau requis',type:'3d',assets:()=>allAssets3d().filter(a=>a.shape==='glb'&&!['Kenney inclus','Quaternius inclus','KayKit inclus'].includes(a.collection)&&!/test|reference|morph|variant|transmission|texture coordinate|specular|clear coat|normal map/i.test(a.name))},
+ {id:'external-3d',mode:'3d',name:'Modèles GLB externes · réseau requis',type:'3d',assets:()=>allAssets3d().filter(a=>a.shape==='glb'&&/^https:/.test(a.url||'')&&!['Kenney inclus','Quaternius inclus','KayKit inclus'].includes(a.collection)&&!/test|reference|morph|variant|transmission|texture coordinate|specular|clear coat|normal map/i.test(a.name))},
  {id:'prototype-3d',mode:'3d',name:'Prototypage · Primitives 3D',type:'3d',assets:()=>allAssets3d().filter(a=>a.shape!=='glb')}
 ];
 const element=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text)el.textContent=text;return el};
@@ -61,7 +65,7 @@ export function initVisualAssetPacks(){
  expand.type='button';expand.id='visualPackExpand';expand.setAttribute('aria-pressed','false');select.id='visualPackSelect';select.setAttribute('aria-label','Pack visuel');search.id='visualPackSearch';search.type='search';search.placeholder='Rechercher une ressource…';search.setAttribute('aria-label','Rechercher dans le pack');toolbar.append(title,expand,select,search);
  const filters=element('div','free-asset-filters'),author=element('select'),category=element('select'),animated=element('label'),animatedInput=element('input');
  author.id='visualPackAuthor';author.setAttribute('aria-label','Auteur des modèles');category.id='visualPackCategory';category.setAttribute('aria-label','Catégorie des modèles');
- for(const name of ['Tous les auteurs','Kenney','Quaternius','KayKit']){const option=element('option','',name);option.value=name==='Tous les auteurs'?'':name;author.append(option)}
+ for(const name of ['Tous les auteurs','Kenney','Quaternius','KayKit','WarLike']){const option=element('option','',name);option.value=name==='Tous les auteurs'?'':name;author.append(option)}
  for(const [value,name] of [['','Toutes les catégories'],...Object.entries(categoryNames)]){const option=element('option','',name);option.value=value;category.append(option)}
  animatedInput.type='checkbox';animatedInput.id='visualPackAnimated';animated.append(animatedInput,document.createTextNode('Avec animations'));filters.append(author,category,animated);
  const info=element('p');info.id='visualPackInfo';const actions=element('div','free-asset-actions'),grid=element('div','free-asset-grid');grid.id='visualPackItems';
@@ -100,6 +104,11 @@ export function initVisualAssetPacks(){
   const section=(id,label,open=false)=>{const group=element('details','project-folder-group'),heading=element('summary','',label);heading.dataset.folderId='group-'+id;group.open=folderFolds[id]??open;group.append(heading);group.addEventListener('toggle',()=>{if(!group.isConnected)return;folderFolds[id]=group.open;savePreferences()});return group};
   const project=section('project','Assets',true);
   for(const [id,label] of [['project-scenes','Scènes'],['project-scripts','Scripts'],['project-blueprints','Blueprints'],['project-prefabs','Prefabs'],['project-documents','Documents'],['project-imports','Imports']]){const filePack=packs.find(p=>p.id===id);if(filePack)project.append(folderButton(id,label,()=>choose(id),pack.id===id,uniqueAssets(filePack.assets()).length))}
+  if(workspace.mode==='3d'){
+   const group=section('warlike','WarLike',true);
+   for(const p of packs.filter(p=>p.id.startsWith('warlike-')))group.append(folderButton(p.id,p.name.replace('WarLike · ',''),()=>choose(p.id),pack.id===p.id,uniqueAssets(p.assets()).length));
+   project.append(group);
+  }
   folders.append(project);
   const library=section('library','Bibliothèque intégrée',true);
   if(workspace.mode==='2d')library.append(folderButton('slime-quest-scripts','Slime Quest · WarScript',()=>choose('slime-quest-scripts'),pack.id==='slime-quest-scripts',slimeQuestScripts.length));
@@ -113,7 +122,7 @@ export function initVisualAssetPacks(){
   const other=packs.filter(p=>['legacy-2d','external-3d','prototype-3d'].includes(p.id));
   const tools=section('other','Prototypage et sources',false);for(const p of other)tools.append(folderButton(p.id,p.name,()=>choose(p.id),pack.id===p.id,uniqueAssets(p.assets()).length));library.append(tools);folders.append(library);
   // The breadcrumb reflects the actual selected pack and filters, never a second asset list.
-  breadcrumb.textContent=(pack.id.startsWith('project-')?'Assets / ':'Bibliothèque / ')+pack.name.replace('Projet · ','')+(category.value?' / '+categoryNames[category.value]:'');
+  breadcrumb.textContent=(pack.id.startsWith('project-')||pack.id.startsWith('warlike-')?'Assets / ':'Bibliothèque / ')+pack.name.replace('Projet · ','')+(category.value?' / '+categoryNames[category.value]:'');
   breadcrumb.title=breadcrumb.textContent;resultCount.textContent=result.total+' '+noun;
   folders.scrollTop=folderScroll;
   if(focusedFolder){const target=[...folders.querySelectorAll('[data-folder-id]')].find(node=>node.dataset.folderId===focusedFolder);target?.focus({preventScroll:true})}
@@ -177,7 +186,7 @@ export function initVisualAssetPacks(){
    preview.addEventListener('warlike:delete-asset',deleteAsset);
    preview.onclick=()=>{grid.querySelectorAll('.free-asset-preview').forEach(node=>node.setAttribute('aria-pressed',String(node===preview)));document.dispatchEvent(new CustomEvent('warlike:inspect-asset',{detail:{id:asset.id,asset,kind:pack.type,open:openAsset}}))};
    preview.ondblclick=openAsset;preview.onkeydown=event=>{if(event.key==='Enter'){event.preventDefault();openAsset()}else if(event.key==='Delete'||event.key==='Backspace'){event.preventDefault();event.stopPropagation();if(deletable)deleteAsset()}};
-   card.append(preview);if(asset.author)preview.append(element('small','free-asset-meta',asset.author+' · CC0'));
+   card.append(preview);if(asset.author)preview.append(element('small','free-asset-meta',asset.author+' · '+(asset.license||'Licence à vérifier')));
    if(pack.type==='audio')button(card,'Ajouter une Audio Source',()=>{if(state.playing)return;const object={id:state.nextId++,name:asset.name,type:'object',x:160,y:140,w:28,h:28,color:'#78aebf',collision3d:false,visible:false,audioEnabled:true,audioClip:asset.id,audioGain:.6,audioRange:18,audioInterval:3,audioLoop:false,audioSpatial:true};state.entities.push(object);state.selected=[object.id];record('Ajouter Audio Source Kenney');notify()});
    fragment.append(card);
   }

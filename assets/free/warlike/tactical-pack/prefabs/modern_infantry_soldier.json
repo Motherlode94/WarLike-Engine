@@ -1,0 +1,158 @@
+{
+  "id": "warlike-tactical-modern-infantry-soldier-prefab",
+  "name": "Modern Infantry Soldier",
+  "mode": "3d",
+  "version": 1,
+  "components": {
+    "type": "mesh3d",
+    "assetId": "warlike-tactical-modern-infantry-soldier",
+    "model3dId": "warlike-tactical-modern-infantry-soldier",
+    "meshShape": "glb",
+    "x": 0,
+    "y": 0,
+    "w": 53.0191650390625,
+    "h": 115.19999694824219,
+    "depth3d": 48.29052734375,
+    "elevation3d": 0,
+    "rotation": 0,
+    "color": "#ffffff",
+    "animationAuto": false,
+    "animationPreview": false,
+    "collision3d": false,
+    "collider3d": {
+      "enabled": false,
+      "shape": "capsule",
+      "width": 0.8284244537353516,
+      "height": 1.7999999523162842,
+      "depth": 0.7545394897460938,
+      "offsetX": 0,
+      "offsetY": 0,
+      "offsetZ": 0
+    },
+    "animatorGraph": {
+      "enabled": true,
+      "entry": "clip-0",
+      "states": [
+        {
+          "id": "clip-0",
+          "name": "Idle",
+          "clip": "Idle",
+          "duration": 2.0,
+          "loop": true,
+          "speed": 1,
+          "x": 60,
+          "y": 60,
+          "events": []
+        },
+        {
+          "id": "clip-1",
+          "name": "Walk",
+          "clip": "Walk",
+          "duration": 1.2000000476837158,
+          "loop": true,
+          "speed": 1,
+          "x": 300,
+          "y": 60,
+          "events": []
+        },
+        {
+          "id": "clip-2",
+          "name": "Run",
+          "clip": "Run",
+          "duration": 0.800000011920929,
+          "loop": true,
+          "speed": 1,
+          "x": 540,
+          "y": 60,
+          "events": []
+        },
+        {
+          "id": "clip-3",
+          "name": "Sprint",
+          "clip": "Sprint",
+          "duration": 0.6499999761581421,
+          "loop": true,
+          "speed": 1,
+          "x": 780,
+          "y": 60,
+          "events": []
+        },
+        {
+          "id": "clip-4",
+          "name": "Crouch",
+          "clip": "Crouch",
+          "duration": 1.399999976158142,
+          "loop": true,
+          "speed": 1,
+          "x": 60,
+          "y": 200,
+          "events": []
+        },
+        {
+          "id": "clip-5",
+          "name": "CrouchWalk",
+          "clip": "CrouchWalk",
+          "duration": 1.399999976158142,
+          "loop": true,
+          "speed": 1,
+          "x": 300,
+          "y": 200,
+          "events": []
+        },
+        {
+          "id": "clip-6",
+          "name": "Jump",
+          "clip": "Jump",
+          "duration": 1.0,
+          "loop": true,
+          "speed": 1,
+          "x": 540,
+          "y": 200,
+          "events": []
+        },
+        {
+          "id": "clip-7",
+          "name": "TurnLeft",
+          "clip": "TurnLeft",
+          "duration": 1.0,
+          "loop": true,
+          "speed": 1,
+          "x": 780,
+          "y": 200,
+          "events": []
+        },
+        {
+          "id": "clip-8",
+          "name": "TurnRight",
+          "clip": "TurnRight",
+          "duration": 1.0,
+          "loop": true,
+          "speed": 1,
+          "x": 60,
+          "y": 340,
+          "events": []
+        },
+        {
+          "id": "clip-9",
+          "name": "Interact",
+          "clip": "Interact",
+          "duration": 1.5,
+          "loop": true,
+          "speed": 1,
+          "x": 300,
+          "y": 340,
+          "events": []
+        }
+      ],
+      "transitions": [],
+      "layers": [],
+      "parameters": []
+    }
+  },
+  "validation": {
+    "nativeFormat": true,
+    "visual": false,
+    "physics": false,
+    "scaleCalibrated": true
+  }
+}

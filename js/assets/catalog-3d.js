@@ -1,3 +1,4 @@
+import {instantiatePrefab} from '../core/prefab-library.js';
 import {defaultCollider3d} from '../core/collider-3d.js';
 import {realModels3d,importedModels3d,model3dById} from './real-models-3d.js';
 // Native WarLike 3D Beta library: procedural mesh kits, not 2D sprites.
@@ -127,6 +128,11 @@ export const defaultRealModelFor=id=>{
 };
 export function prefab3d(id,nextId=1,x=120,y=120){
  const a=get3dAsset(id);if(!a)return null;
+ if(a.nativePrefab?.components){
+  const object=instantiatePrefab(a.nativePrefab,nextId,x,y);
+  // Built-in templates have no writable user-library source until explicitly saved.
+  delete object.prefabSourceId;delete object.prefabOverrides;return object;
+ }
  const collision=!['Characters','Monsters','Weapons','VFX'].includes(a.category)&&!['water','ground','road','lamp','bush'].includes(a.shape);
  const size=dimensions3d(a),realId=defaultRealModelFor(a.id),real=realId&&model3dById(realId);return {id:nextId,name:a.name+' '+nextId,type:'mesh3d',assetId:a.id,
  x,y,w:size.w,h:size.h,depth3d:size.d,meshShape:real?'glb':a.shape,elevation3d:0,color:a.color||'#ffffff',rotation:0,animationAuto:false,animationPreview:false,

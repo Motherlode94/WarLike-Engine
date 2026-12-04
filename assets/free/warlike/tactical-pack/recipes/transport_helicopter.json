@@ -1,0 +1,62 @@
+{
+  "schema": "warlike.tactical.prefab-recipe.v1",
+  "id": "transport_helicopter",
+  "modelPath": "./assets/free/warlike/tactical-pack/transport-helicopter.glb",
+  "sha256": "20115307c98e183d5e8c6359c5d1c44f989df7976fa61726be8b2f32fa2f1915",
+  "category": "Aircraft",
+  "transform": {
+    "position": [
+      0,
+      0,
+      0
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ]
+  },
+  "componentSuggestions": {
+    "MeshRenderer": {},
+    "Animator": {
+      "clips": [
+        "MainRotorSpinPreview",
+        "AirframeBankPreview",
+        "TailRotorSpinPreview",
+        "LandingWheelSpinPreview"
+      ],
+      "defaultClip": null
+    },
+    "Collider": {
+      "shape": "box",
+      "size": [
+        0.9550780057907104,
+        0.33349600434303284,
+        0.65966796875
+      ],
+      "center": [
+        0,
+        0.16674800217151642,
+        0
+      ],
+      "requiresCalibration": true
+    },
+    "Rigidbody": {
+      "requiresConfiguration": true
+    }
+  },
+  "validation": {
+    "nativePrefabImport": false,
+    "visual": false,
+    "physics": false,
+    "scaleCalibrated": false
+  },
+  "status": "recipe_not_native_prefab",
+  "sourceModelPath": "Assets/WarLike Tactical Pack/Vehicles/Aircraft/Helicopters/Transport_Helicopter.glb",
+  "model3dId": "warlike-tactical-transport-helicopter"
+}

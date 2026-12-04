@@ -1,0 +1,59 @@
+{
+  "schema": "warlike.tactical.prefab-recipe.v1",
+  "id": "combat_drone_uav",
+  "modelPath": "./assets/free/warlike/tactical-pack/combat-drone-uav.glb",
+  "sha256": "16d97c2fa300cb70273e6a7bbc530f2219d800eb9476628a64dcd4f9f2b8baf2",
+  "category": "Aircraft",
+  "transform": {
+    "position": [
+      0,
+      0,
+      0
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ]
+  },
+  "componentSuggestions": {
+    "MeshRenderer": {},
+    "Animator": {
+      "clips": [
+        "AirframeBankPreview"
+      ],
+      "defaultClip": null
+    },
+    "Collider": {
+      "shape": "box",
+      "size": [
+        0.7958990335464478,
+        0.2104490101337433,
+        0.953125
+      ],
+      "center": [
+        0,
+        0.10522450506687164,
+        0
+      ],
+      "requiresCalibration": true
+    },
+    "Rigidbody": {
+      "requiresConfiguration": true
+    }
+  },
+  "validation": {
+    "nativePrefabImport": false,
+    "visual": false,
+    "physics": false,
+    "scaleCalibrated": false
+  },
+  "status": "recipe_not_native_prefab",
+  "sourceModelPath": "Assets/WarLike Tactical Pack/Vehicles/Aircraft/Drones/Combat_Drone_UAV.glb",
+  "model3dId": "warlike-tactical-combat-drone-uav"
+}

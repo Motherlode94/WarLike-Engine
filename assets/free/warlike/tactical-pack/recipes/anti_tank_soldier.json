@@ -1,0 +1,68 @@
+{
+  "schema": "warlike.tactical.prefab-recipe.v1",
+  "id": "anti_tank_soldier",
+  "modelPath": "./assets/free/warlike/tactical-pack/anti-tank-soldier.glb",
+  "sha256": "77caebb29d5f9e4e0bc3d0c8af7272615ab4a270075b5048cf1c068b5abbade2",
+  "category": "Characters",
+  "transform": {
+    "position": [
+      0,
+      0,
+      0
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ]
+  },
+  "componentSuggestions": {
+    "MeshRenderer": {},
+    "Animator": {
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run",
+        "Sprint",
+        "Crouch",
+        "CrouchWalk",
+        "Jump",
+        "TurnLeft",
+        "TurnRight",
+        "Interact"
+      ],
+      "defaultClip": "Idle"
+    },
+    "Collider": {
+      "shape": "capsule",
+      "size": [
+        0.9540287852287292,
+        1.7999999523162842,
+        0.948486864566803
+      ],
+      "center": [
+        0,
+        0.8999999761581421,
+        0
+      ],
+      "requiresCalibration": true
+    },
+    "Rigidbody": {
+      "requiresConfiguration": true
+    }
+  },
+  "validation": {
+    "nativePrefabImport": false,
+    "visual": false,
+    "physics": false,
+    "scaleCalibrated": true
+  },
+  "status": "recipe_not_native_prefab",
+  "sourceModelPath": "Assets/WarLike Tactical Pack/Characters/Specialists/Anti_Tank_Soldier.glb",
+  "model3dId": "warlike-tactical-anti-tank-soldier"
+}

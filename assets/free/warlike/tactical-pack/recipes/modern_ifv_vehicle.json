@@ -1,0 +1,59 @@
+{
+  "schema": "warlike.tactical.prefab-recipe.v1",
+  "id": "modern_ifv_vehicle",
+  "modelPath": "./assets/free/warlike/tactical-pack/modern-ifv-vehicle.glb",
+  "sha256": "b7088401245ee314ad30aab005cabce12145b3420a8b86acbb28d61cc99aafce",
+  "category": "Ground",
+  "transform": {
+    "position": [
+      0,
+      0,
+      0
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ]
+  },
+  "componentSuggestions": {
+    "MeshRenderer": {},
+    "Animator": {
+      "clips": [
+        "WheelSpinPreview"
+      ],
+      "defaultClip": null
+    },
+    "Collider": {
+      "shape": "box",
+      "size": [
+        0.9492189884185791,
+        0.4619140028953552,
+        0.4462890028953552
+      ],
+      "center": [
+        0,
+        0.2309570014476776,
+        0
+      ],
+      "requiresCalibration": true
+    },
+    "Rigidbody": {
+      "requiresConfiguration": true
+    }
+  },
+  "validation": {
+    "nativePrefabImport": false,
+    "visual": false,
+    "physics": false,
+    "scaleCalibrated": false
+  },
+  "status": "recipe_not_native_prefab",
+  "sourceModelPath": "Assets/WarLike Tactical Pack/Vehicles/Ground/Tactical/Modern_IFV_Vehicle.glb",
+  "model3dId": "warlike-tactical-modern-ifv-vehicle"
+}

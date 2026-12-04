@@ -1,0 +1,59 @@
+{
+  "id": "warlike-tactical-mobile-mortar-carrier-prefab",
+  "name": "Mobile Mortar Carrier",
+  "mode": "3d",
+  "version": 1,
+  "components": {
+    "type": "mesh3d",
+    "assetId": "warlike-tactical-mobile-mortar-carrier",
+    "model3dId": "warlike-tactical-mobile-mortar-carrier",
+    "meshShape": "glb",
+    "x": 0,
+    "y": 0,
+    "w": 60.78131103515625,
+    "h": 37.34374237060547,
+    "depth3d": 30.625024795532227,
+    "elevation3d": 0,
+    "rotation": 0,
+    "color": "#ffffff",
+    "animationAuto": false,
+    "animationPreview": false,
+    "collision3d": false,
+    "collider3d": {
+      "enabled": false,
+      "shape": "box",
+      "width": 0.9497079849243164,
+      "height": 0.5834959745407104,
+      "depth": 0.47851601243019104,
+      "offsetX": 0,
+      "offsetY": 0,
+      "offsetZ": 0
+    },
+    "animatorGraph": {
+      "enabled": true,
+      "entry": "clip-0",
+      "states": [
+        {
+          "id": "clip-0",
+          "name": "WheelSpinPreview",
+          "clip": "WheelSpinPreview",
+          "duration": 1.0,
+          "loop": true,
+          "speed": 1,
+          "x": 60,
+          "y": 60,
+          "events": []
+        }
+      ],
+      "transitions": [],
+      "layers": [],
+      "parameters": []
+    }
+  },
+  "validation": {
+    "nativeFormat": true,
+    "visual": false,
+    "physics": false,
+    "scaleCalibrated": false
+  }
+}

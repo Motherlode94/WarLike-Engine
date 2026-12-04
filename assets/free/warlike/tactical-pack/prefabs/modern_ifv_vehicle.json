@@ -1,0 +1,59 @@
+{
+  "id": "warlike-tactical-modern-ifv-vehicle-prefab",
+  "name": "Modern IFV Vehicle",
+  "mode": "3d",
+  "version": 1,
+  "components": {
+    "type": "mesh3d",
+    "assetId": "warlike-tactical-modern-ifv-vehicle",
+    "model3dId": "warlike-tactical-modern-ifv-vehicle",
+    "meshShape": "glb",
+    "x": 0,
+    "y": 0,
+    "w": 60.75001525878906,
+    "h": 29.562496185302734,
+    "depth3d": 28.562496185302734,
+    "elevation3d": 0,
+    "rotation": 0,
+    "color": "#ffffff",
+    "animationAuto": false,
+    "animationPreview": false,
+    "collision3d": false,
+    "collider3d": {
+      "enabled": false,
+      "shape": "box",
+      "width": 0.9492189884185791,
+      "height": 0.4619140028953552,
+      "depth": 0.4462890028953552,
+      "offsetX": 0,
+      "offsetY": 0,
+      "offsetZ": 0
+    },
+    "animatorGraph": {
+      "enabled": true,
+      "entry": "clip-0",
+      "states": [
+        {
+          "id": "clip-0",
+          "name": "WheelSpinPreview",
+          "clip": "WheelSpinPreview",
+          "duration": 1.0,
+          "loop": true,
+          "speed": 1,
+          "x": 60,
+          "y": 60,
+          "events": []
+        }
+      ],
+      "transitions": [],
+      "layers": [],
+      "parameters": []
+    }
+  },
+  "validation": {
+    "nativeFormat": true,
+    "visual": false,
+    "physics": false,
+    "scaleCalibrated": false
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "schema": "warlike.tactical.prefab-recipe.v1",
+  "id": "modern_self_propelled_howitzer",
+  "modelPath": "./assets/free/warlike/tactical-pack/modern-self-propelled-howitzer.glb",
+  "sha256": "454113261a92c85b5c68a542bcb0cdea016037e65349ee7addb4e3cd2fc329a2",
+  "category": "Ground",
+  "transform": {
+    "position": [
+      0,
+      0,
+      0
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ]
+  },
+  "componentSuggestions": {
+    "MeshRenderer": {},
+    "Animator": {
+      "clips": [
+        "WheelSpinPreview"
+      ],
+      "defaultClip": null
+    },
+    "Collider": {
+      "shape": "box",
+      "size": [
+        0.9497079849243164,
+        0.3994140028953552,
+        0.3666999936103821
+      ],
+      "center": [
+        0,
+        0.1997070014476776,
+        0
+      ],
+      "requiresCalibration": true
+    },
+    "Rigidbody": {
+      "requiresConfiguration": true
+    }
+  },
+  "validation": {
+    "nativePrefabImport": false,
+    "visual": false,
+    "physics": false,
+    "scaleCalibrated": false
+  },
+  "status": "recipe_not_native_prefab",
+  "sourceModelPath": "Assets/WarLike Tactical Pack/Vehicles/Ground/Artillery/Modern_Self_Propelled_Howitzer.glb",
+  "model3dId": "warlike-tactical-modern-self-propelled-howitzer"
+}

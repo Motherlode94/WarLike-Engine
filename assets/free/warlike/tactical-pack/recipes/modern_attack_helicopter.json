@@ -1,0 +1,61 @@
+{
+  "schema": "warlike.tactical.prefab-recipe.v1",
+  "id": "modern_attack_helicopter",
+  "modelPath": "./assets/free/warlike/tactical-pack/modern-attack-helicopter.glb",
+  "sha256": "9f351cdc3e7577765ddde40b0264158c4219cea4fd6f479a5335644d475656b0",
+  "category": "Aircraft",
+  "transform": {
+    "position": [
+      0,
+      0,
+      0
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ]
+  },
+  "componentSuggestions": {
+    "MeshRenderer": {},
+    "Animator": {
+      "clips": [
+        "MainRotorSpinPreview",
+        "AirframeBankPreview",
+        "TailRotorSpinPreview"
+      ],
+      "defaultClip": null
+    },
+    "Collider": {
+      "shape": "box",
+      "size": [
+        0.9492189884185791,
+        0.2583010196685791,
+        0.6879879832267761
+      ],
+      "center": [
+        0,
+        0.12915050983428955,
+        0
+      ],
+      "requiresCalibration": true
+    },
+    "Rigidbody": {
+      "requiresConfiguration": true
+    }
+  },
+  "validation": {
+    "nativePrefabImport": false,
+    "visual": false,
+    "physics": false,
+    "scaleCalibrated": false
+  },
+  "status": "recipe_not_native_prefab",
+  "sourceModelPath": "Assets/WarLike Tactical Pack/Vehicles/Aircraft/Helicopters/Modern_Attack_Helicopter.glb",
+  "model3dId": "warlike-tactical-modern-attack-helicopter"
+}

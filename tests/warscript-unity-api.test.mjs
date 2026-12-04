@@ -352,3 +352,17 @@ test('PM.03 3D movement script compiles and moves a native CharacterController',
  assert.ok(Math.abs(hero.x-3*64*.1)<.01,'configured movement speed: '+hero.x);
  s.ctx.keys.clear();const x=hero.x;s.step(.02,5);assert.equal(hero.x,x,'released input stops horizontal movement');
 });
+
+test('PM.04 camera examples compile and execute with existing Transform APIs',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ for(const name of ['FPSCamera','TPSCamera','RTSCamera']){
+  const source=await readFile(new URL('../examples/gameplay/3d/cameras/'+name+'.wls',import.meta.url),'utf8');ok(source);
+  const target={id:1,name:'Target',x:0,y:0,w:64,h:64,depth3d:64,elevation3d:0,rotation:0};
+  const camera={id:2,name:'Camera',x:0,y:0,w:32,h:32,depth3d:32,elevation3d:10,rotation:0,sceneCamera3d:{enabled:true,mode:'free',orientation:'unity'},warScripts:[attach(name,{values:{player:1,target:1}})]};
+  const s=scene([target,camera],{mode:'3d',scripts:{[name]:source}});
+  const before=JSON.stringify([camera.x,camera.y,camera.elevation3d]);
+  s.ctx.keys.add('d');s.step(.02,5);
+  assert.notEqual(JSON.stringify([camera.x,camera.y,camera.elevation3d]),before,name+' moves the camera');
+  assert.ok([camera.x,camera.y,camera.elevation3d].every(Number.isFinite));
+ }
+});

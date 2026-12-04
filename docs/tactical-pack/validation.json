@@ -1,0 +1,50 @@
+{
+  "status": "PASS",
+  "checks": [
+    "WarLike folder, count and cards include 23 Tactical Pack assets in a legacy-format project",
+    "Native humanoid template instantiated with its 10 Animator states; old entity unchanged; save, project switch and reopen preserve exact entities",
+    "Refresh preserves native model, clips, transforms, IDs and unknown legacy component",
+    "2D project hides the 3D WarLike folder",
+    "23 native thumbnails rendered from actual GLB geometry",
+    "Standalone Web export runs offline with four actual native prefabs (humanoid, ground, helicopter, Mecha)"
+  ],
+  "errors": [],
+  "runtime": [
+    {
+      "id": 1,
+      "model": "warlike-tactical-modern-infantry-soldier",
+      "parts": 1,
+      "clips": 10
+    },
+    {
+      "id": 2,
+      "model": "warlike-tactical-modern-battle-tank",
+      "parts": 25,
+      "clips": 1
+    },
+    {
+      "id": 3,
+      "model": "warlike-tactical-modern-attack-helicopter",
+      "parts": 25,
+      "clips": 3
+    },
+    {
+      "id": 4,
+      "model": "warlike-tactical-military-combat-bipedal-mecha",
+      "parts": 25,
+      "clips": 3
+    }
+  ],
+  "date": "2026-12-04",
+  "automatedNodeTests": {
+    "passed": 1961,
+    "failed": 0
+  },
+  "typecheck": "PASS",
+  "runtimeBuild": "PASS",
+  "limitations": [
+    "Static thumbnail rendering and finite sampled animation poses do not certify deformation quality or mechanical axes.",
+    "Vehicle scales and physics remain uncalibrated; native colliders are disabled.",
+    "The legacy browser fixture uses supported project format version 3 and preserves an unknown component."
+  ]
+}

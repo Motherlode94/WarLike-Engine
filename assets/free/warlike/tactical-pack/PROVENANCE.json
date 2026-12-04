@@ -1,7 +1,7 @@
 {
   "schema": "warlike.tactical.provenance.v1",
   "pack": "WarLike Tactical Pack",
-  "ownerDeclared": "HardieBay / WarLike",
+  "ownerDeclared": "WarLike Engine",
   "generation": {
     "provider": "Meshy AI",
     "dateDeclared": "2026-11-16",
@@ -234,5 +234,6 @@
     "basis": "Explicit owner instruction to send all pack files to the public GitHub repository after supplying personal-library and Pro-subscription screenshots",
     "date": "2026-12-04",
     "independentRightsCertification": false
-  }
+  },
+  "creatorDeclared": "HardieBay / WarLike"
 }

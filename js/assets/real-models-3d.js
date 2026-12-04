@@ -185,6 +185,7 @@ export function parseGlb(buffer,{baseUrl,allowStaticRig=false}={}){
  if(!json||!binary||!Array.isArray(json.meshes))throw Error('GLB sans géométrie intégrée');
  const supported=new Set(['KHR_materials_unlit','KHR_texture_transform','KHR_mesh_quantization','KHR_materials_emissive_strength']);
  for(const extension of json.extensionsRequired||[])if(!supported.has(extension))throw Error('Extension GLB requise non prise en charge : '+extension);
+ const textureResources=new Map();
  const accessorCache=new Map();const accessor=index=>{if(!accessorCache.has(index))accessorCache.set(index,readAccessor(json,binary,index));return accessorCache.get(index)};
  const rig=readAnimationRig(json,accessor,{allowStatic:allowStaticRig});
  const childNodes=new Set((json.nodes||[]).flatMap(n=>n.children||[]));
@@ -235,8 +236,10 @@ export function parseGlb(buffer,{baseUrl,allowStaticRig=false}={}){
     const transform=info.extensions?.KHR_texture_transform,uvIndex=transform?.texCoord??info.texCoord??0;
     const uvId=primitive.attributes['TEXCOORD_'+uvIndex],uv=uvId===undefined?null:accessor(uvId);
     const descriptor=json.textures?.[info.index],image=json.images?.[descriptor?.source],sampler=json.samplers?.[descriptor?.sampler]||{};
-    let texture=null;
-    if(image&&uv&&uv.count===pos.count&&uv.components===2){
+    const textureKey=descriptor?.source+':'+(sampler.wrapS||10497)+':'+(sampler.wrapT||10497);
+    const validUv=image&&uv&&uv.count===pos.count&&uv.components===2;
+    let texture=validUv?textureResources.get(textureKey):null;
+    if(!texture&&validUv){
      const imageView=json.bufferViews?.[image.bufferView];
      if(imageView&&(!imageView.buffer||imageView.buffer===0)&&['image/png','image/jpeg','image/webp'].includes(image.mimeType)){
       const start=imageView.byteOffset||0,end=start+imageView.byteLength;
@@ -250,6 +253,7 @@ export function parseGlb(buffer,{baseUrl,allowStaticRig=false}={}){
      materialWarnings.push('Matériau '+String(primitive.material??0)+' : texture '+label+' non chargée — '+detail);return null;
     }
     Object.assign(texture,{wrapS:sampler.wrapS||10497,wrapT:sampler.wrapT||10497});
+    textureResources.set(textureKey,texture);
     const texcoords=[];
     for(const vi of idxs){
      const u=uv.data[vi*2],v=uv.data[vi*2+1],scale=transform?.scale||[1,1],offset=transform?.offset||[0,0],angle=transform?.rotation||0;

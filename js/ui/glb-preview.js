@@ -3,14 +3,14 @@ import {getModelGeometry,getTextureImage} from '../assets/real-models-3d.js';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 export async function renderGlbPreview(canvas,id){
  const ctx=canvas.getContext('2d');if(!ctx)return;
- const width=canvas.width,height=canvas.height,data=await getModelGeometry(id),faces=[];
+ const width=canvas.width,height=canvas.height,data=await getModelGeometry(id),faces=[],textureSamples=new Map();
  ctx.clearRect(0,0,width,height);
  const stride=Math.max(1,Math.ceil(data.triangleCount/6000));let index=0;
  const yaw=-.65,pitch=.38,cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
  const project=(x,y,z)=>{const xr=x*cy-z*sy,zr=x*sy+z*cy,yr=y*cp-zr*sp;return [width/2+xr*width*.83,height*.54-yr*height*.83,y*sp+zr*cp]};
  for(const part of data.parts){
   const a=part.vertices,base=part.color||[.75,.8,.85,1];let texture=null;
-  if(part.texture){const image=await getTextureImage(part.texture);const sample=document.createElement('canvas');sample.width=image.width;sample.height=image.height;const context=sample.getContext('2d',{willReadFrequently:true});context.drawImage(image,0,0);texture={image,pixels:context.getImageData(0,0,image.width,image.height).data,width:image.width,height:image.height}}
+  if(part.texture){const image=await getTextureImage(part.texture);texture=textureSamples.get(image);if(!texture){const sample=document.createElement('canvas');sample.width=image.width;sample.height=image.height;const context=sample.getContext('2d',{willReadFrequently:true});context.drawImage(image,0,0);texture={image,pixels:context.getImageData(0,0,image.width,image.height).data,width:image.width,height:image.height};textureSamples.set(image,texture);sample.width=sample.height=1}}
   const wrapped=(value,mode)=>mode===33071?clamp(value,0,.999999):mode===33648?1-Math.abs(((value%2)+2)%2-1):((value%1)+1)%1;
   for(let i=0;i+17<a.length;i+=18){if(index++%stride)continue;
    const p=[project(a[i],a[i+1],a[i+2]),project(a[i+6],a[i+7],a[i+8]),project(a[i+12],a[i+13],a[i+14])];

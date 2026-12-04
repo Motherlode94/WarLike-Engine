@@ -50,21 +50,31 @@ try{
  report.checks.push('Native humanoid template instantiated with its 10 Animator states; old entity unchanged; save, project switch and reopen preserve exact entities');
  await page.reload({waitUntil:'load'});
  await page.locator('body.reference-engine').waitFor();
- await page.locator('.hub-project-card[data-project-id="'+initial.id+'"]').getByRole('button',{name:'Ouvrir',exact:true}).click();
+ await page.locator('.hub-project-card[data-project-id="'+initial.id+'"]').locator('.hub-project-open').click();
  const reopened=await page.evaluate(async()=>{const load=p=>globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__(p):import(p);return structuredClone((await load('/js/core/state.js')).state.entities)});
  assert.deepEqual(reopened,stored.expected);report.checks.push('Refresh preserves native model, clips, transforms, IDs and unknown legacy component');
  await page.evaluate(async()=>{const load=p=>globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__(p):import(p);(await load('/js/core/project-hub.js')).createProject('TP12 2D isolation','2d')});
  assert.equal(await folder.isVisible(),false);report.checks.push('2D project hides the 3D WarLike folder');
- // Render actual thumbnails for every installed model through the native software rasterizer.
- const thumbnails=await page.evaluate(async()=>{
-  const load=p=>globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__(p):import(p);
-  const {warlikeOriginalModels3d}=await load('/js/assets/warlike-original-models.js'),{realModelThumbnail}=await load('/js/ui/real-model-thumbnail.js');
-  const result=[];for(const model of warlikeOriginalModels3d.filter(a=>a.pack==='tactical-pack')){const data=await realModelThumbnail(model.id);if(!data.startsWith('data:image/png'))throw Error('Thumbnail unavailable: '+model.id);result.push({id:model.id,data})}return result;
- });
- assert.equal(thumbnails.length,23);report.checks.push('23 native thumbnails rendered from actual GLB geometry');
- await page.evaluate(rows=>{document.body.replaceChildren();document.body.style.cssText='background:#141c25;color:#ddd;display:grid;grid-template-columns:repeat(6,1fr);gap:8px;font:12px sans-serif';for(const row of rows){const figure=document.createElement('figure'),img=new Image(),label=document.createElement('figcaption');img.src=row.data;img.width=160;label.textContent=row.id.replace('warlike-tactical-','');figure.style.margin='0';figure.append(img,label);document.body.append(figure)}},thumbnails);
- await page.screenshot({path:path.join(output,'actual-model-thumbnails.png'),fullPage:true});
+ // Use short-lived contexts so a software-rendering CI browser need not retain
+ // the full editor and all 111 MB of source textures at once.
  await context.close();
+ const thumbnails=[];
+ for(let offset=0;offset<installed.length;offset+=3){
+  const previewContext=await browser.newContext(),previewPage=await previewContext.newPage();
+  await previewPage.route(origin+'/_tactical-preview',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><title>Tactical preview validation</title>'}));
+  await previewPage.goto(origin+'/_tactical-preview');
+  const rows=await previewPage.evaluate(async ids=>{
+   const {realModelThumbnail}=await import('/js/ui/real-model-thumbnail.js'),result=[];
+   for(const id of ids){const data=await realModelThumbnail(id);if(!data.startsWith('data:image/png'))throw Error('Thumbnail unavailable: '+id);result.push({id,data})}return result;
+  },installed.slice(offset,offset+3).map(a=>a.id));
+  thumbnails.push(...rows);await previewContext.close();
+ }
+ assert.equal(thumbnails.length,23);report.checks.push('23 native thumbnails rendered from actual GLB geometry');
+ const galleryContext=await browser.newContext({viewport:{width:1440,height:1000}}),gallery=await galleryContext.newPage();
+ await gallery.setContent('<!doctype html><title>Tactical Pack actual geometry</title>');
+ await gallery.evaluate(rows=>{document.body.style.cssText='background:#141c25;color:#ddd;display:grid;grid-template-columns:repeat(6,1fr);gap:8px;font:12px sans-serif';for(const row of rows){const figure=document.createElement('figure'),img=new Image(),label=document.createElement('figcaption');img.src=row.data;img.width=160;label.textContent=row.id.replace('warlike-tactical-','');figure.style.margin='0';figure.append(img,label);document.body.append(figure)}},thumbnails);
+ await gallery.screenshot({path:path.join(output,'actual-model-thumbnails.png'),fullPage:true});
+ await galleryContext.close();
  const chosen=['modern-infantry-soldier','modern-battle-tank','modern-attack-helicopter','military-combat-bipedal-mecha'];
  const entities=chosen.map((s,i)=>prefab3d('warlike-tactical-'+s,i+1,i*220,0));
  const folderPath=await exportScene({entities,mode:'3d',id:'tp12-native',title:'TP12 Local Native Pack'});

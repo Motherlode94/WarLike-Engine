@@ -16,6 +16,8 @@ export function createFramePacer({activeMs=1500,idleIntervalMs=100}={}){
    if(busy||now-(lastRender.get(view)??-Infinity)>=idleIntervalMs){lastRender.set(view,now);rendered++;return true}
    skipped++;return false;
   },
+  // true when no input or scene change for `activeMs`: the idle views are throttled.
+  quiet:now=>!(now-lastActivity<activeMs),
   stats:()=>({rendered,skipped,idle:Number.isFinite(lastActivity)}),
   reset(){rendered=0;skipped=0}
  };

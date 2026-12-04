@@ -6,6 +6,7 @@ import {activeSceneCamera2d as activeStrategyCamera2d} from './core/scene-camera
 import {initToolHandlePosition} from './ui/tool-handle-position.js';
 import {initEditorShortcuts} from './ui/editor-shortcuts.js';
 import {initRuntimeProfilerUi} from './runtime/ui/profiler.js';
+import './ui/perf-counter.js';
 import {installEditorServices} from './core/editor-services.js';
 import {drawOverlay2d} from './ui/scene-overlay-2d.js';
 import {initSceneGizmo3d} from './core/gizmos-3d.js';

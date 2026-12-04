@@ -1,0 +1,3 @@
+/* Performance counter of the Scene and Game views: small, read-only, never catches the pointer. */
+#viewport>.perf-counter{position:absolute;right:8px;bottom:8px;z-index:8;display:flex;flex-direction:column;gap:1px;padding:4px 7px;border-radius:4px;background:#0b1320c4;border:1px solid #ffffff1f;color:#cfe3f0;font:11px/1.3 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;pointer-events:none;user-select:none;white-space:nowrap}
+#viewport>.perf-counter[hidden]{display:none}

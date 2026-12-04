@@ -133,10 +133,19 @@ try{
  await page.evaluate(()=>{const card=document.querySelector('[data-war-script-index="0"]');const head=card?.querySelector('summary,button,[role="button"]');if(card?.tagName==='DETAILS')card.open=true;else head?.click()});await page.waitForTimeout(200);
  await page.locator('[data-war-script-index="0"]').scrollIntoViewIfNeeded().catch(()=>{});
  await page.screenshot({path:path.join(output,'editor-inspector.png')});
+ // Edit the actual Inspector field; never inject the override directly into state.
+ await page.locator('input[aria-label="WarScript jumpSpeed"]').fill('9');
+ await page.locator('input[aria-label="WarScript jumpSpeed"]').press('Tab');
+ await page.evaluate(new Function(`return (async()=>{const {saveProject}=await ${load('project-hub.js')};if(!saveProject())throw Error('save override')})()`));
+ await page.reload({waitUntil:'load'});await page.locator('body.reference-engine').waitFor();
+ await page.evaluate(new Function('id',`return (async()=>{const {openProject}=await ${load('project-hub.js')};openProject(id);const {state,notify}=await ${load('state.js')};state.selected=[2];notify()})()`),created.id);
+ if(await page.locator('#hubOverlay').isVisible())await page.locator('#hubClose').click();
+ assert.equal(await page.locator('input[aria-label="WarScript jumpSpeed"]').inputValue(),'9','Inspector override persists after reopening');
  const authored=await page.evaluate(new Function(`return (async()=>structuredClone((await ${load('state.js')}).state.entities))()`));
  await page.locator('#play').click();
  const allow=page.locator('#scriptTrustAllow');if(await allow.isVisible({timeout:1500}).catch(()=>false))await allow.click();
  const started=await until(page,new Function(`return (async()=>{const s=await ${fields2d};return s.player&&s.player.countdown===0&&s.legacy?.frames>=10?s:null})()`),null,{timeout:20000}).catch(async error=>{console.log('STATE',JSON.stringify(await page.evaluate(new Function('return '+fields2d))));throw error});
+ assert.equal(started.player.jumpSpeed,9,'Inspector override applied to runtime');
  assert.equal(started.player.enemyHp,75,'GetComponent<Health>().TakeDamage(25)');assert.equal(started.player.bits,5,'generic Counter<int> and 1 << 2 | 1');
  checks.push('generic helper class Counter<T> declared after the MonoBehaviour, bitwise 1 << 2 | 1 = '+started.player.bits);assert.equal(started.enemy.hp,75);
  assert.ok(Math.abs(started.player.startY-(-(176+32)/64))<1e-6,'Unity axes: centre, y up: '+started.player.startY);
@@ -151,14 +160,15 @@ try{
  await page.keyboard.down('Space');await page.waitForTimeout(120);await page.keyboard.up('Space');
  const jumped=await until(page,new Function(`return (async()=>{const s=await ${fields2d};return s.player.jumps>=1?s:null})()`),null,{timeout:5000});
  const peak=await until(page,new Function('y0',`return (async()=>{const s=await ${fields2d};return s.y<y0-20?s:null})()`),before.y,{timeout:5000});
- checks.push('Input.GetKeyDown(KeyCode.Space) → rb.velocity = new Vector2(…, 6): the player rose '+Math.round(before.y-peak.y)+' px');
+ checks.push('Input.GetKeyDown(KeyCode.Space) → rb.velocity = new Vector2(…, 9): the player rose '+Math.round(before.y-peak.y)+' px');
  assert.equal(jumped.playerError,'');
- assert.ok(logs.some(l=>l.includes('Décompte fini, saut = 6'))||true);
+ assert.equal(jumped.player.jumpSpeed,9);
  await page.screenshot({path:path.join(output,'editor-play.png')});
  await page.locator('#play').click();
  await until(page,new Function(`return (async()=>!(await ${load('state.js')}).state.playing)()`));
  const stopped=await page.evaluate(new Function(`return (async()=>structuredClone((await ${load('state.js')}).state.entities))()`));
  for(const id of [2,3,4]){const a=authored.find(e=>e.id===id),b=stopped.find(e=>e.id===id);assert.deepEqual([b.x,b.y],[a.x,a.y],'Stop restores #'+id);assert.equal(b.warScripts[0].unityAxes,a.warScripts[0].unityAxes)}
+ assert.equal(stopped.find(e=>e.id===2).warScripts[0].values.jumpSpeed,9,'Stop preserves the authored override');
  assert.equal(stopped.find(e=>e.id===4).warScripts[0].unityAxes,undefined,'the old component was not migrated');
  checks.push('Stop restores the scene; the old component is left as saved (no unityAxes added)');
  // ---- 2. 3D project ----------------------------------------------------------------------------------
@@ -189,13 +199,13 @@ try{
   checks.push('Script Studio: new Mover.wls is « public class Mover : MonoBehaviour »; « WarScript → Unity » opened Mover.cs');
   await studio.close()}
  // ---- 3. Exported 2D game ------------------------------------------------------------------------
- const folder=await exportScene({entities:scene2d(),mode:'2d',id:'warscript-unity',title:'WarScript Unity',camera:{x:560,y:120,zoom:1},project:{scripts:scripts2d,physics2d:'rapier'}});
+ const folder=await exportScene({entities:authored,mode:'2d',id:'warscript-unity',title:'WarScript Unity',camera:{x:560,y:120,zoom:1},project:{scripts:scripts2d,physics2d:'rapier'}});
  const {server,origin}=await serve(folder);
  try{
   const gameContext=await browser.newContext({viewport:{width:1280,height:800}});
   const game=await play(gameContext,origin,{errors});
   const result=await until(game,async()=>{const {state}=await globalThis.__WARLIKE_IMPORT__('js/core/state.js');const f=id=>state.entities.find(o=>o.id===id)?.warScripts?.[0]?.runtime;const p=f(2);return p?.fields?.countdown===0?{player:p.fields,error:p.error,enemy:f(3).fields}:null},null,{timeout:20000});
-  assert.equal(result.error,'');assert.equal(result.enemy.hp,75);
+  assert.equal(result.error,'');assert.equal(result.enemy.hp,75);assert.equal(result.player.jumpSpeed,9,'Export uses the authored Inspector override');
   await game.keyboard.down('Space');await game.waitForTimeout(120);await game.keyboard.up('Space');
   await until(game,async()=>{const {state}=await globalThis.__WARLIKE_IMPORT__('js/core/state.js');return state.entities.find(o=>o.id===2).warScripts[0].runtime.fields.jumps>=1},null,{timeout:5000});
   await game.screenshot({path:path.join(output,'game-play.png')});

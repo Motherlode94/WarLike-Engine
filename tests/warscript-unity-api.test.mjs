@@ -317,3 +317,27 @@ test('PM.02 reusable movement scripts compile and respect configured speed',asyn
   s.ctx.keys.clear();s.step();assert.equal(hero.rigidbody2d.vx,0);
  }
 });
+
+test('PM.02b jump script: authored speed, one airborne jump, landing resets budget',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const source=await readFile(new URL('../examples/gameplay/2d/PlatformerJump.wls',import.meta.url),'utf8');ok(source);
+ const hero={id:1,name:'Hero',x:0,y:0,w:64,h:64,rigidbody2d:{enabled:true,bodyType:'dynamic',mass:1,gravityScale:1,vx:0,vy:0},boxCollider2d:{enabled:true},warScripts:[attach('Jump',{values:{jumpSpeed:5,maxJumps:2}})]};
+ const floor={id:2,name:'Floor',x:-128,y:64,w:320,h:32,boxCollider2d:{enabled:true}};
+ const s=scene([hero,floor],{scripts:{Jump:source}});
+ const press=()=>{s.ctx.keys.add(' ');s.ctx.pressedKeys.add(' ');s.step();s.ctx.keys.clear();s.ctx.pressedKeys.clear();s.step()};
+ s.step();press();assert.equal(hero.rigidbody2d.vy,-320);
+ hero.y=-128;hero.rigidbody2d.vy=0;press();assert.equal(hero.rigidbody2d.vy,-320);
+ hero.rigidbody2d.vy=0;press();assert.equal(hero.rigidbody2d.vy,0,'third jump rejected');
+ hero.y=0;s.step();press();assert.equal(hero.rigidbody2d.vy,-320,'landing restores jump budget');
+});
+test('PM.02b coyote time and buffered landing with single jump',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const source=await readFile(new URL('../examples/gameplay/2d/PlatformerJump.wls',import.meta.url),'utf8');
+ const hero={id:1,name:'Hero',x:0,y:0,w:64,h:64,rigidbody2d:{enabled:true,bodyType:'dynamic',mass:1,vx:0,vy:0},boxCollider2d:{enabled:true},warScripts:[attach('Jump',{values:{maxJumps:1,coyoteTime:.1,jumpBuffer:.12}})]};
+ const floor={id:2,name:'Floor',x:-128,y:64,w:320,h:32,boxCollider2d:{enabled:true}};
+ const s=scene([hero,floor],{scripts:{Jump:source}});
+ const press=()=>{s.ctx.keys.add(' ');s.ctx.pressedKeys.add(' ');s.step();s.ctx.keys.clear();s.ctx.pressedKeys.clear();s.step()};
+ s.step();hero.x=400;press();assert.equal(hero.rigidbody2d.vy,-448,'coyote jump');
+ hero.rigidbody2d.vy=0;s.step(.02,10);press();assert.equal(hero.rigidbody2d.vy,0,'airborne request waits');
+ hero.x=0;hero.y=0;s.step();assert.equal(hero.rigidbody2d.vy,-448,'buffered jump on landing');
+});

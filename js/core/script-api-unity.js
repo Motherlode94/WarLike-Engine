@@ -1,3 +1,4 @@
+import {inputActionPressed} from './input-actions.js';
 import {getEnvironment,setEnvironment,setEnvironmentSwitch,getWeatherType,setWeatherType,setHazeColor} from './environment-controls.js';
 import {isoCellAt2d,isoTilemaps2d,isoWalkable2d,isoFindPath2d,isoDirection2d,isoHeightAt2d} from './isometric-2d.js';
 import {placementBlockedBy} from './placement.js';
@@ -128,7 +129,7 @@ export const UNITY_STATICS=Object.freeze({
  Mathf:{props:{PI:F,Infinity:F,NegativeInfinity:F,Epsilon:F,Deg2Rad:F,Rad2Deg:F},methods:{Sin:F,Cos:F,Tan:F,Asin:F,Acos:F,Atan:F,Atan2:F,Sqrt:F,Pow:F,Exp:F,Log:F,Log10:F,Abs:F,Min:F,Max:F,Clamp:F,Clamp01:F,Lerp:F,LerpUnclamped:F,InverseLerp:F,MoveTowards:F,MoveTowardsAngle:F,LerpAngle:F,DeltaAngle:F,Round:F,Floor:F,Ceil:F,RoundToInt:I,FloorToInt:I,CeilToInt:I,Sign:F,Repeat:F,PingPong:F,SmoothDamp:F,SmoothDampAngle:F,Approximately:B,SmoothStep:F,PerlinNoise:F}},
  Random:{props:{value:F,insideUnitCircle:V2,insideUnitSphere:V3,onUnitSphere:V3,rotation:Q},methods:{Range:'*',InitState:'void'}},
  Time:{props:{deltaTime:F,fixedDeltaTime:F,time:F,timeSinceLevelLoad:F,unscaledDeltaTime:F,unscaledTime:F,timeScale:F,frameCount:I,realtimeSinceStartup:F,fixedTime:F,fixedUnscaledTime:F},methods:{}},
- Input:{props:{mousePosition:V3,mouseScrollDelta:V2,anyKey:B,anyKeyDown:B},methods:{GetKey:B,GetKeyDown:B,GetKeyUp:B,GetAxis:F,GetAxisRaw:F,GetButton:B,GetButtonDown:B,GetButtonUp:B,GetMouseButton:B,GetMouseButtonDown:B,GetMouseButtonUp:B}},
+ Input:{props:{mousePosition:V3,mouseScrollDelta:V2,anyKey:B,anyKeyDown:B},methods:{GetKey:B,GetKeyDown:B,GetKeyUp:B,GetAction:B,GetActionDown:B,GetActionUp:B,GetAxis:F,GetAxisRaw:F,GetButton:B,GetButtonDown:B,GetButtonUp:B,GetMouseButton:B,GetMouseButtonDown:B,GetMouseButtonUp:B}},
  Physics:{props:{gravity:V3},methods:{Raycast:B,RaycastAll:'RaycastHit[]',SphereCast:B,OverlapSphere:'Collider[]',OverlapBox:'Collider[]',Linecast:B,CheckSphere:B,CheckBox:B,HasLineOfSight:B,IsInViewCone:B}},
  // WarLike: isometric grids (ISO.06, ISO.07, ISO.12). World positions in the script's own axes.
  // WarLike: the sky and the weather of the scene (environment-controls.js: the same as Blueprint and the Inspector).
@@ -850,6 +851,11 @@ export function createUnityApi(env){
    case 'Debug':if(m==='Log')return log(a[0]);if(m==='LogWarning')return log(a[0],'warning');if(m==='LogError')return log(a[0],'error');if(['DrawLine','DrawRay','Break'].includes(m))return null;break;
    case 'Input':{
     if(m==='GetKey')return keyHeld(a[0]);if(m==='GetKeyDown')return keyDown(a[0]);if(m==='GetKeyUp')return keyUp(a[0]);
+    if(m==='GetAction'||m==='GetActionDown'||m==='GetActionUp'){
+     if(a.length!==1||typeof a[0]!=='string')throw Error('Input action attend un nom entre guillemets.');
+     const held=inputActionPressed(env.entity,a[0],env.ctx?.keys),before=inputActionPressed(env.entity,a[0],env.ctx?.previousKeys),edge=inputActionPressed(env.entity,a[0],env.ctx?.pressedKeys);
+     return m==='GetAction'?held:m==='GetActionDown'?!before&&(held||edge):!held&&(before||edge);
+    }
     if(m==='GetAxis'||m==='GetAxisRaw')return axis(String(a[0]));
     if(m==='GetButton')return button(String(a[0]),'held');if(m==='GetButtonDown')return button(String(a[0]),'down');if(m==='GetButtonUp')return button(String(a[0]),'up');
     if(m.startsWith('GetMouseButton')){const k={$enum:'KeyCode',value:'Mouse'+Math.trunc(num(a[0]))};return m==='GetMouseButton'?keyHeld(k):m==='GetMouseButtonDown'?keyDown(k):keyUp(k)}

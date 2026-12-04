@@ -24,15 +24,17 @@ function preserve(){try{persist()}catch{status('Brouillon en mémoire · stockag
 function labelName(d){return (d.dirty?'● ':'')+d.name}
 function tabs(){
  $('tabs').replaceChildren();$('fileList').replaceChildren();
- for(const d of docs.values()){
-  const row=document.createElement('button');row.className='file-row'+(d.id===activeId?' active':'');row.title=d.name;row.onclick=()=>activate(d.id);row.oncontextmenu=e=>{e.preventDefault();activate(d.id);deleteDocument(d)};
+ let lastFolder=null;
+ for(const d of [...docs.values()].sort((a,b)=>(a.folder||'').localeCompare(b.folder||'')||a.name.localeCompare(b.name))){
+  const folder=d.folder||'';if(folder!==lastFolder){const heading=document.createElement('div');heading.className='file-row';heading.textContent=folder||'Scripts';heading.setAttribute('role','heading');heading.style.fontWeight='bold';$('fileList').append(heading);lastFolder=folder;}
+  const row=document.createElement('button');row.className='file-row'+(d.id===activeId?' active':'');row.title=d.name;row.onclick=()=>activate(d.id);row.oncontextmenu=e=>{e.preventDefault();activate(d.id);deleteDocument(d)};row.ondblclick=()=>{const value=prompt('Dossier (ex. Client/Camera, Server/Rules, Shared/Math). Vide = racine.',d.folder||'');if(value===null)return;try{const checked=new ScriptDocument({...d.record(),folder:value});d.folder=checked.folder||'';preserve();tabs();publishSave(d,d.source)}catch(error){status(error.message,true)}};row.title='Double-clic : déplacer dans un dossier · '+d.name;
   const icon=document.createElement('span');icon.className='file-icon '+d.language;icon.textContent={javascript:'JS',typescript:'TS',csharp:'C#',warscript:'W#',gdscript:'GD',python:'PY',cpp:'C++',json:'{}'}[d.language]||'▤';
   const name=document.createElement('span');name.className='file-name';name.textContent=d.name;row.append(icon,name);if(d.dirty){const dot=document.createElement('span');dot.className='dirty-dot';dot.textContent='●';row.append(dot)}$('fileList').append(row);
   const tab=document.createElement('button');tab.className='tab'+(d.id===activeId?' active':'');tab.title=d.name;tab.onclick=()=>activate(d.id);tab.append(icon.cloneNode(true),document.createTextNode(labelName(d)));
   const close=document.createElement('span');close.className='close-tab';close.textContent='×';close.setAttribute('role','button');close.tabIndex=0;close.setAttribute('aria-label','Fermer '+d.name);const action=e=>{e.stopPropagation();closeDocument(d)};close.onclick=action;close.onkeydown=e=>{if(e.key==='Enter')action(e)};tab.append(close);$('tabs').append(tab);
  }
  const d=current();$('saveFile').disabled=!d||d.saving;$('deleteFile').disabled=!d||d.saving||!!session&&!connected;$('saveAs').disabled=!d;$('downloadFile').disabled=!d;$('refreshFile').disabled=!d?.handle;
- $('breadcrumb').textContent='Scripts  ›  '+(d?.name||'');$('language').value=d?.language||'plaintext';
+ $('breadcrumb').textContent='Scripts  ›  '+(d?.folder?d.folder+'  ›  ':'')+(d?.name||'');$('language').value=d?.language||'plaintext';
  $('executionHint').textContent=d?.language==='gdscript'?'GDScript v0.1 · Play Web / export Web':d?.language==='warscript'?'WarScript · exécution dans Play et l’export Web':d?.language==='csharp'?'C# natif · compilation .NET locale':d?.language==='typescript'?'TypeScript → JavaScript · Play et export Web':d?.language==='javascript'?'JavaScript natif · Play et export Web':'Fichier source · exécution selon son runtime';
  $('conflict').hidden=d?.external===null||!d;
  $('fileLinkState').textContent=d?.handle?d.handle.name+' · suivi des sauvegardes externes actif':d?'Source conservée dans cet espace. « Enregistrer sous » permet de lier un fichier sur ton PC.':'Ouvre un fichier pour suivre ses sauvegardes externes.';
@@ -54,7 +56,7 @@ function createDefault(){return addRecord({id:newId(),name:'NewBehaviourScript.w
 function ready(){safePost({type:'ready'})}
 function applyIncoming(script){
  let d=docs.get(script.id);if(!d){d=new ScriptDocument(script);docs.set(d.id,d)}
- else{if(script.revision<d.revision)return d;const result=d.externalSave(script.source);if(result!=='conflict'){d.compiledFrom=script.compiledFrom;d.compiledSource=script.compiledSource;}if(result==='conflict')d.pendingRevision=script.revision;else d.revision=script.revision;d.name=script.name;d.language=script.language||languageFor(script.name)}
+ else{if(script.revision<d.revision)return d;const result=d.externalSave(script.source);if(result!=='conflict'){d.compiledFrom=script.compiledFrom;d.compiledSource=script.compiledSource;}if(result==='conflict')d.pendingRevision=script.revision;else d.revision=script.revision;d.name=script.name;d.folder=script.folder||'';d.language=script.language||languageFor(script.name)}
  return d;
 }
 const pendingSaves=new Map(),pendingDeletes=new Map();

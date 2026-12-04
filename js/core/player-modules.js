@@ -139,6 +139,8 @@ export const playerModules=[
   "js/core/post-2d-layers.js",
   "js/core/post-process-3d.js",
   "js/core/procedural-loops.js",
+  "js/core/procedural-mesh.js",
+  "js/core/procedural-runtime.js",
   "js/core/project-hdri-assets.js",
   "js/core/rapier-physics-2d.js",
   "js/core/rapier-physics-3d.js",

@@ -132,7 +132,7 @@ Deux fichiers sont **générés** et ne se modifient pas à la main :
 - `runtime-files.json` — manifeste des fichiers du runtime ;
 - `js/core/player-modules.js` — fermeture des modules du lecteur.
 
-Après l'ajout, le renommage ou la suppression d'un module du moteur, lancer `npm run build:runtime` et committer le résultat : la CI échoue si ces fichiers diffèrent de leur version régénérée. `tests/player-runtime-boundary.test.mjs` vérifie que le lecteur n'embarque ni `js/ui/`, ni `js/editor.js`, ni le Hub. `scripts/check-runtime-module-closure.mjs` vérifie que chaque module importé figure dans le manifeste.
+Après l'ajout, le renommage ou la suppression d'un module du moteur, lancer `npm run build:runtime` et committer le résultat : la CI échoue si ces fichiers diffèrent de leur version régénérée. Le bundle du lecteur `js/runtime/player.bundle.js`, lui, n'est **jamais** commité dans une pull request : chaque job de CI le reconstruit, et `main` le commite après la fusion (règle WL-CI-001 d'`AGENTS.md`). `tests/player-runtime-boundary.test.mjs` vérifie que le lecteur n'embarque ni `js/ui/`, ni `js/editor.js`, ni le Hub. `scripts/check-runtime-module-closure.mjs` vérifie que chaque module importé figure dans le manifeste.
 
 L'export ne crée pas d'exécutable natif.
 

@@ -43,6 +43,7 @@ jobs:
           WARLIKE_REQUIRE_NATIVE_QUERIES: '1'
         run: |
           npm install --no-audit --no-fund
+          npm run build:runtime   # WL-CI-001
           npm test
           npm run typecheck
           node scripts/bench-native-queries.mjs

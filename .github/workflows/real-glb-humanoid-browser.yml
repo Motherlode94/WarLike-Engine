@@ -14,6 +14,7 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --no-package-lock
+      - run: npm run build:runtime   # WL-CI-001: test the bundle of these sources
       - run: bash .github/scripts/install-chromium.sh
       - name: Real humanoid GLB source-to-target retarget tests
         run: node --test tests/real-glb-humanoid-transfer.test.mjs

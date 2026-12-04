@@ -1,3 +1,4 @@
+import {openProceduralModelWindow} from './procedural-model-window.js';
 import {installPrefabDrops} from './prefab-drag-drop.js';
 import {installAssetHierarchyDrops,materialDragType} from './asset-hierarchy-drop.js';
 // WarLike Editor project documents. Authoring assets are versioned project-local
@@ -63,6 +64,11 @@ export function mountProjectCreateBrowser(){
   catch(error){window.alert('Création impossible : '+error.message)}
  };
  options.prepend(animator);
+ // A 3D model built from a recipe of parameters (procedural-model-window.js): a GLB asset and its prefab.
+ const procedural=document.createElement('button');procedural.type='button';procedural.textContent='Modèle procédural 3D…';procedural.dataset.createKind='procedural-model';
+ procedural.title='Générer un modèle 3D à partir d’une recette paramétrable (clôture, colonne, arbre, rocher…)';
+ procedural.onclick=()=>{closeMenu();openProceduralModelWindow().catch(error=>window.alert('Modèle procédural : '+error.message))};
+ options.prepend(procedural);
  // The Project dock clips overflow; a top-layer popover keeps the native
  // menu interactive without changing dock dimensions or breaking other panels.
  options.hidden=true;let open=false;

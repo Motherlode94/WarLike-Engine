@@ -1,3 +1,4 @@
+import {renderModelCalibration} from './model-calibration-inspector.js';
 import {visiblePivot2d,setSpritePivot2d} from '../core/sprite-pivot-2d.js';
 import {spriteFrameFor} from '../assets/catalog.js';
 import {setHierarchySize3d,inspectorLocalScale,sizeForLocalScale,localInspectorPose,setLocalInspectorPose,snapshotPose2d,propagatePose2d} from '../core/local-transform-editor.js';
@@ -533,6 +534,7 @@ component(root,'Transform',body=>{
  });
 });
 if(workspace.mode==='3d'){
+ renderModelCalibration(root,o,component);
  if(o.collider3d)component(root,'Collider 3D',body=>{
   const enabledRow=document.createElement('label');enabledRow.className='logic-flag';const enabledCheckbox=document.createElement('input');enabledCheckbox.type='checkbox';enabledCheckbox.checked=o.collider3d.enabled!==false;enabledCheckbox.onchange=()=>{o.collider3d.enabled=enabledCheckbox.checked;record('Collider 3D : actif');notify()};enabledRow.append(enabledCheckbox,document.createTextNode(' Collider actif'));body.append(enabledRow);
   selectField(body,o.collider3d,'shape','Forme',[{value:'box',label:'Boîte orientée'},{value:'capsule',label:'Capsule verticale'},{value:'sphere',label:'Sphère'}]);

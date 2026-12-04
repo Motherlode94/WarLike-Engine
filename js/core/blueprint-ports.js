@@ -1,5 +1,6 @@
 import {getEnvironment,getWeatherType,ENVIRONMENT_NUMBERS,ENVIRONMENT_SWITCHES} from './environment-controls.js';
 import {isoTilemaps2d,isoCellAt2d,isoFindPath2d,isoWalkable2d,isoDirection2d,isoHeightAt2d,foot2d} from './isometric-2d.js';
+import {placementBlockedBy,placeAt2d,snapPoint3d,snapValue} from './placement.js';
 import {getProceduralValue} from './procedural-runtime.js';
 import {isoStepAllowed2d} from './iso-heights-2d.js';
 import {cellCenter2d} from './gaia-2d-look.js';
@@ -28,6 +29,8 @@ export const dataOperations={
  isoPathLength:'Grille iso · Longueur du chemin (cellules)',isoPathCell:'Grille iso · Cellule n du chemin',isoNextCell:'Grille iso · Prochaine cellule vers…',isoDirection:'Grille iso · Direction (N, NE, E…)',
  // Sky and weather (environment-controls.js: the same parameters as WarScript Sky.Get / Weather.Get).
  environmentValue:'Ciel et météo · Lire une valeur',weatherTypeValue:'Météo · Temps actuel (clear, rain…)',
+ // Placement (placement.js: the rules of the editor's object brush). 3D: metres, point on the ground; 2D: scene units, foot point.
+ placementSnap:'Placement · Aligner un point (grille ou losange iso)',placementCanPlace:'Placement · Place libre pour une copie de l’objet',
  proceduralValue:'Modèle procédural · Lire un paramètre',
  makeArray:'Make Array (créer un array)',arrayLength:'Array · Length',arrayGet:'Array · Get (élément à l’index)',arrayContains:'Array · Contains',arrayFind:'Array · Find (index ou −1)',eventPayload:'Valeur de l’événement · Custom Event',isValid:'Is Valid (l’objet existe)'
 };
@@ -63,6 +66,8 @@ export function dataNodePorts(node){
  else if(node.op==='scriptField'){inputs=[port('object','object')];output=type}
  else if(node.op==='environmentValue')output='number';
  else if(node.op==='weatherTypeValue')output='string';
+ else if(node.op==='placementSnap'){inputs=[port('point','vector3'),port('grid','number')];output='vector3'}
+ else if(node.op==='placementCanPlace'){inputs=[port('object','object'),port('point','vector3'),port('rotation','number')];output='boolean'}
  else if(node.op==='proceduralValue'){inputs=[port('object','object')];output='number'}
  else if(node.op==='isoCellOf'){inputs=[port('object','object')];output='vector2'}
  else if(['isoPointToCell','isoCellCenter','isoWalkable','isoHeight','isoDirection'].includes(node.op)){inputs=[port(node.op==='isoPointToCell'?'point':node.op==='isoDirection'?'input':'cell','vector2')];output=node.op==='isoWalkable'?'boolean':node.op==='isoHeight'?'number':node.op==='isoDirection'?'string':'vector2'}
@@ -197,6 +202,13 @@ export function evaluateDataExpression(expr,scope={},depth=0){
   case 'not':result=!read('value','boolean');break;
   case 'environmentValue':result=getEnvironment(scope.entities||[],String(expr.property||''),{playing:true});break;
   case 'weatherTypeValue':result=getWeatherType(scope.entities||[]);break;
+  case 'placementSnap':{const p=read('point','vector3'),grid=Math.max(0,Number(read('grid','number'))||0),entities=scope.entities||[];
+   if(scope.mode==='3d'){result=snapPoint3d(p,{grid});break}
+   const k=isoCellAt2d(entities,p[0],p[1]);result=k?[k.center.x,k.center.y,p[2]||0]:[snapValue(p[0],grid),snapValue(p[1],grid),p[2]||0];break}
+  case 'placementCanPlace':{const o=resolveObjectReference(read('object','object'),scope),p=read('point','vector3'),probe={...o,id:-1,parentId:null},entities=(scope.entities||[]).filter(e=>!e._sequenceDestroyed);
+   if(scope.mode==='3d'){probe.x=p[0]*64-(Number(o.w)||64)/2;probe.y=p[2]*64-(Number(o.depth3d??o.h)||64)/2;probe.elevation3d=p[1];probe.rotation=Number(read('rotation','number'))||0}
+   else placeAt2d(probe,{x:p[0],y:p[1]},entities,{snapIso:false});
+   result=!placementBlockedBy(entities,probe,{mode:scope.mode==='3d'?'3d':'2d',ignore:[o.id]});break}
   case 'proceduralValue':result=getProceduralValue(resolveObjectReference(read('object','object'),scope),String(expr.property||''));break;
   case 'isoCellOf':case 'isoPointToCell':case 'isoCellCenter':case 'isoStandAt':case 'isoWalkable':case 'isoHeight':case 'isoCanStep':case 'isoPathLength':case 'isoPathCell':case 'isoNextCell':case 'isoDirection':{
    if(expr.$expr==='isoDirection'){const v=read('input','vector2');result=isoDirection2d({x:v[0],y:v[1]},8)?.name||'';break}

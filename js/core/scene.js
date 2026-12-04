@@ -32,14 +32,25 @@ import {record,renderHistory} from './history.js';
 import {setCamera} from './camera.js';
 export function addEntity(type='object'){if(state.playing)return;const id=state.nextId++;state.entities.push({id,name:(type==='player'?'Player ':type==='character'?'Character ':'Object ')+id,type,x:80+id*20,y:80+id*15,w:type==='character'?64:type==='player'?38:64,h:type==='character'?96:type==='player'?38:64,color:type==='player'?'#41cdb5':'#8195ef',...(type==='character'?{skin:'scout',animation:'idle'}:{})});state.selected=[id];record('Créer '+type);notify()}
 /**
+ * The scene object a 2D catalog asset creates (not added to the scene), or null for an unknown asset.
+ * @param {string} assetId
+ * @param {number} id
+ * @returns {SceneObject|null}
+ */
+export function prefab2dEntity(assetId,id){
+ const asset=getAsset(assetId);if(!asset)return null;
+ /** @type {SceneObject} */
+ const item={id:0,x:0,y:0};Object.assign(item,{id,name:asset.name+' '+id,type:'prefab',assetId:asset.id,x:120+(id%10)*25,y:100+(id%7)*25,w:asset.width,h:asset.height,color:'#6f9eaf',animation:asset.kind==='effect'?'loop':'idle',animationSpeed:1,animationPreview:false,animationAuto:false});
+ if(solidCollider2d(item))item.boxCollider2d=defaultBoxCollider2d();
+ return item;
+}
+/**
  * @param {string} assetId
  * @param {{position?:{x:number,y:number}|null}} [options]
  */
 export function addPrefab(assetId,{position=null}={}){
  if(state.playing)return;const asset=getAsset(assetId);if(!asset)return;
- /** @type {SceneObject} */
- const item={id:0,x:0,y:0};const id=state.nextId++;Object.assign(item,{id,name:asset.name+' '+id,type:'prefab',assetId:asset.id,x:120+(id%10)*25,y:100+(id%7)*25,w:asset.width,h:asset.height,color:'#6f9eaf',animation:asset.kind==='effect'?'loop':'idle',animationSpeed:1,animationPreview:false,animationAuto:false});
- if(solidCollider2d(item))item.boxCollider2d=defaultBoxCollider2d();
+ const id=state.nextId++;const item=/** @type {SceneObject} */(prefab2dEntity(assetId,id));
  if(position&&Number.isFinite(position.x)&&Number.isFinite(position.y)){item.x=Math.round(position.x-(item.w||0)/2);item.y=Math.round(position.y-(item.h||0)/2)}
  // Dropped on an isometric tilemap: its foot stands on the centre of the diamond under it.
  placeOnIso2d(item,state.entities);

@@ -1,5 +1,6 @@
 import {getEnvironment,setEnvironment,setEnvironmentSwitch,getWeatherType,setWeatherType,setHazeColor} from './environment-controls.js';
 import {isoCellAt2d,isoTilemaps2d,isoWalkable2d,isoFindPath2d,isoDirection2d,isoHeightAt2d} from './isometric-2d.js';
+import {placementBlockedBy} from './placement.js';
 import {setProceduralValue,getProceduralValue} from './procedural-runtime.js';
 import {isoStepAllowed2d} from './iso-heights-2d.js';
 import {cellCenter2d} from './gaia-2d-look.js';
@@ -133,6 +134,7 @@ export const UNITY_STATICS=Object.freeze({
  // WarLike: the sky and the weather of the scene (environment-controls.js: the same as Blueprint and the Inspector).
  Sky:{props:{},methods:{Get:F,Set:'void',SetEnabled:'void',IsEnabled:B,GetHour:F,SetHour:'void',SetHazeColor:'void'}},
  Weather:{props:{},methods:{Get:F,Set:'void',SetEnabled:'void',IsEnabled:B,GetType:S,SetType:'void',Temperature:F}},
+ Placement:{props:{},methods:{Snap:V3,CanPlace:B,BlockedBy:GO}},
  Procedural:{props:{},methods:{Set:F,Get:F}},
  IsoGrid:{props:{},methods:{WorldToCell:V2,CellToWorld:V2,IsWalkable:B,FindPath:'Vector2[]',Direction:S,DirectionIndex:I,Move:V2,HeightAt:F,CanStep:B}},
  Physics2D:{props:{gravity:V2},methods:{Raycast:'RaycastHit2D',OverlapCircle:'Collider2D',OverlapCircleAll:'Collider2D[]',OverlapPoint:'Collider2D',OverlapBox:'Collider2D',OverlapBoxAll:'Collider2D[]',Linecast:'RaycastHit2D',RaycastAll:'RaycastHit2D[]',CircleCast:'RaycastHit2D',HasLineOfSight:B,IsInViewCone:B}},
@@ -783,6 +785,27 @@ export function createUnityApi(env){
     if(m==='GetType')return getWeatherType(list);
     if(m==='SetType'){setWeatherType(list,String(a[0]),a[1]===undefined?-1:num(a[1]),a[2]===undefined?-1:num(a[2]));return null}
     if(m==='Temperature')return getEnvironment(list,'currentTemperature',opts);
+    break}
+   case 'Placement':{
+    // The rules of the editor's object brush, for games that place things while they run (building, decor…):
+    // Snap(position, grid) — on the grid (3D: X and Z; 2D: on the centre of the isometric diamond under it when
+    // there is one); CanPlace / BlockedBy(source, position[, rotationY]) — would a copy of `source` there overlap
+    // an object (ground, cameras, lights, UI and hidden objects never block)? The copy itself is made with Instantiate.
+    const list=entities();
+    if(m==='Snap'){
+     const p=vec(a[0]),grid=Math.max(0,num(a[1]??0)),round=(/** @type {number} */v)=>grid>0?Math.round(v/grid)*grid:v;
+     if(three())return v3(round(p.x),p.y,round(n(p.z)));
+     const px={x:p.x*64,y:(unity()?-1:1)*p.y*64},hit=isoCellAt2d(list,px.x,px.y);
+     if(hit)return v2(hit.center.x/64,(unity()?-1:1)*hit.center.y/64);
+     return v2(round(p.x),round(p.y));
+    }
+    if(m==='CanPlace'||m==='BlockedBy'){
+     if(!isNative(a[0]))throw Error('Placement.'+m+' attend un GameObject (le modèle à placer).');
+     const source=live(a[0]),probe={...source,id:-1,parentId:null};
+     setWorld(probe,vec(a[1]));if(a[2]!==undefined){if(three())probe.rotation=num(a[2]);else probe.rotation=unity()?-num(a[2]):num(a[2])}
+     const blocker=placementBlockedBy(list.filter(o=>!o._sequenceDestroyed),probe,{mode:three()?'3d':'2d',ignore:[source.id]});
+     return m==='CanPlace'?!blocker:ref('GameObject',blocker);
+    }
     break}
    case 'Procedural':{
     // An object made from a procedural recipe (Project › Créer un asset › Modèle procédural 3D): Set rebuilds its

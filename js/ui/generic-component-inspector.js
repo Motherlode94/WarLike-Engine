@@ -42,7 +42,7 @@ const dedicated=new Set([
  'collider2d','rigidbody2d','joint2d','effector2d','controller2d','collider3d','rigidbody3d','joint3d',
  'controller3d','cameraRig','sceneCamera3d','uiCanvas','uiRect','uiElement','stats','inventory','ai',
  'adventure','adventureInteractable','survival','survivalNode','survivalWorld',
- 'superhero','rpgProgression','fxEmitter','simulationNode','tacticalUnit'
+ 'superhero','rpgProgression','simulationNode','tacticalUnit'
 ]);
 // Extension components declare a typed schema in their manifest. The fallback
 // Inspector honours it (enum choices, number limits, colour format) so an edit
@@ -85,6 +85,8 @@ export function renderGenericComponents(root,entity){
   // written until the user edits one (WL-COMPAT-001).
   let defaults={};try{defaults=definition.create?.()||{}}catch{}
   const data=entity[definition.id],view=defaults&&typeof defaults==='object'&&!Array.isArray(defaults)?{...defaults,...data}:data;
+  // The curves (size, opacity) are edited in the FX Studio; the plain values stay in this card.
+  if(definition.id==='fxEmitter'){const open=document.createElement('button');open.type='button';open.textContent='Courbes et préréglages · FX Studio';open.onclick=()=>document.dispatchEvent(new CustomEvent('warlike:fx-open',{detail:{id:entity.id}}));body.append(open)}
   if(editableCollider(entity,definition.id)){const edit=document.createElement('button');edit.type='button';edit.textContent='Edit Collider';edit.disabled=state.playing;edit.setAttribute('aria-pressed',String(colliderEdit.id===entity.id&&colliderEdit.key===definition.id));edit.onclick=()=>{if(state.playing)return;const active=colliderEdit.id===entity.id&&colliderEdit.key===definition.id;colliderEdit.id=active?null:entity.id;colliderEdit.key=active?null:definition.id;notify()};body.append(edit);}
   const fields=commonInspectorFields([view]);
   for(const path of fields){

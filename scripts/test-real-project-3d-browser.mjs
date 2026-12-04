@@ -146,6 +146,8 @@ try{
  assert.deepEqual(gameErrors,[]);
  checks.push(`exported game: Animator ${exported.seen.join(' → ')}; rest at ${exported.last.hero} m; WarNode speed ${exported.last.speed} → blend ${exported.last.samples.map(s=>s.join(' ')).join(', ')}; skinned mesh animates`);
  await gamePage.screenshot({path:path.join(output,'exported-game.png')});
+ // One exported game at a time: the next one starts on a machine that is not still rendering this one.
+ await gamePage.close();game.server.close();game=null;
 
  // ---- B. Character Controller + WarScript driving the Animator --------------------------------------------------------
  await page.bringToFront();

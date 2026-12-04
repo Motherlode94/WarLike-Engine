@@ -72,6 +72,12 @@ test('3D: a landing bounce of a few centimetres plays neither « jump » nor « 
   while(true){v-=15*dt;z+=v*dt;if(z<=.25){o.elevation3d=.25;o.grounded3d=true;air.push(step());break}o.elevation3d=z;air.push(step())}
   assert.ok(air.length>=10,'about 0.19 s in the air: '+air.length+' frames');
   assert.ok(air.every(s=>s==='motion'),'no « jump » / « fall » for a bounce: '+air.join(','));
+  // Long fall, then a bounce off the ground before physics reports the contact (grounded3d still false).
+  const d={id:4,x:0,y:0,elevation3d:3,grounded3d:true,animatorGraph:make()};stepAnimator(d,dt);d.grounded3d=false;
+  let fv=0;for(let i=0;i<40;i++){fv-=15*dt;d.elevation3d+=fv*dt;stepAnimator(d,dt)}
+  fv-=15*dt;d.elevation3d+=fv*dt;assert.equal(stepAnimator(d,dt).stateId,'fall');
+  d.elevation3d+=.8*dt;const after=[stepAnimator(d,dt).stateId];for(let i=0;i<6;i++){d.elevation3d+=(.8-15*dt*i)*dt;after.push(stepAnimator(d,dt).stateId)}
+  assert.ok(!after.includes('jump'),'a bounce reported late is a landing, not a jump: '+after.join(','));
   // A real jump (5 m/s up) plays « jump » at once.
   o.grounded3d=false;o.elevation3d+=5*dt;assert.equal(step(),'jump');
   // Walking off a ledge: « fall » once it is really falling (about 0.17 s at gravity 15).

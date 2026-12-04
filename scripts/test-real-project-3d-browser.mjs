@@ -6,6 +6,10 @@
 //     WarNode drives the locomotion blend (walk / sprint) and sees the « motion » state; the skinned mesh moves.
 //  2. Stop gives the scene back exactly; save, reload, reopen: the project is identical.
 //  3. Web export: the same checks in the exported game.
+//  B. A second project: the same character with a Character Controller (as Add Component sets it up) moved 3 m by a
+//     WarScript (controller.Move) that also sets and reads an Animator bool (GetComponent<Animator>()): the
+//     Animator blends « walk » while it walks and goes back to « idle » when it stops, on the ground, in the
+//     editor and in the exported game.
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
@@ -57,7 +61,44 @@ async function followGame(page,where){
  return {seen,last};
 }
 
-let browser,game;
+const WALKER=`public float walked = 0;
+public string seen = "";
+Update() {
+    Animator anim = GetComponent<Animator>();
+    if (walked < 3) {
+        controller.Move(2 * Time.deltaTime, -3 * Time.deltaTime, 0);
+        walked = walked + 2 * Time.deltaTime;
+        anim.SetBool("walking", true);
+    } else {
+        controller.Move(0, -3 * Time.deltaTime, 0);
+        anim.SetBool("walking", false);
+    }
+    seen = anim.GetBool("walking") ? "walking" : "stopped";
+}`;
+const READ_B=`const {state}=await ${L('core/state.js')};const h=state.entities.find(e=>e.name==='Marcheur'),f=h?._animatorFrame,r=h?.warScripts?.[0]?.runtime;
+ return {x:+(h.x/64).toFixed(2),z:+(+h.elevation3d).toFixed(3),state:f?.stateId||null,walking:f?.parameters?.walking??null,
+  samples:(f?.samples||[]).map(s=>[s.clip,+(+s.weight).toFixed(2)]),fields:r?.fields||null,error:r?.error||null}`;
+async function followWalker(page,where){
+ const allow=page.locator('#scriptTrustAllow'),log=[];let last;const deadline=Date.now()+150000;
+ while(Date.now()<deadline){
+  if(await allow.isVisible().catch(()=>false))await allow.click();
+  last=await inPage(page,READ_B);log.push(last);
+  if(last.fields?.seen==='stopped'&&last.samples.length===1&&last.samples[0][0]==='idle'&&last.samples[0][1]===1)break;
+  await page.waitForTimeout(250);
+ }
+ assert.equal(last.error??null,null,where+': WarScript error');
+ const walking=log.filter(r=>r.fields?.seen==='walking'&&r.state==='motion');
+ assert.ok(walking.some(r=>r.walking===true&&r.samples.some(([clip,w])=>clip==='walk'&&w>.5)),where+': while the WarScript walks, the Animator blends « walk »: '+JSON.stringify(walking.slice(-3)));
+ assert.equal(last.fields?.seen,'stopped',where+': the WarScript stopped and read its Animator bool back: '+JSON.stringify(last));
+ assert.deepEqual(last.samples,[['idle',1]],where+': stopped, the Animator is back to « idle »: '+JSON.stringify(last));
+ assert.equal(last.walking,false,where+': WarScript set the Animator bool « walking » to false');
+ assert.ok(Math.abs(last.x-3)<.25,where+': walked 3 m: x = '+last.x);
+ assert.ok(log.every(r=>r.z>.2)&&Math.abs(last.z-.25)<.05,where+': on the ground all along (lowest '+Math.min(...log.map(r=>r.z))+' m): '+JSON.stringify(log.map(r=>[r.x,r.z])));
+ const walkWeight=r=>r.samples.find(([clip])=>clip==='walk')?.[1]||0;
+ return {last,walkBlend:walking.reduce((best,r)=>walkWeight(r)>walkWeight(best)?r:best,walking[0])?.samples||[]};
+}
+
+let browser,game,gameB;
 try{
  browser=await launch();
  const context=await browser.newContext({viewport:{width:1440,height:900}}),page=await context.newPage();page.setDefaultTimeout(60000);
@@ -105,11 +146,37 @@ try{
  assert.deepEqual(gameErrors,[]);
  checks.push(`exported game: Animator ${exported.seen.join(' → ')}; rest at ${exported.last.hero} m; WarNode speed ${exported.last.speed} → blend ${exported.last.samples.map(s=>s.join(' ')).join(', ')}; skinned mesh animates`);
  await gamePage.screenshot({path:path.join(output,'exported-game.png')});
+
+ // ---- B. Character Controller + WarScript driving the Animator --------------------------------------------------------
+ await page.bringToFront();
+ const projectB=await inPage(page,`const {createProject,saveProject}=await ${L('core/project-hub.js')};createProject('Vrai projet 3D · marche','3d');
+  const {state,notify}=await ${L('core/state.js')},{createCleanStarterScene3d}=await ${L('core/clean-starter-scene.js')},{prefab3d}=await ${L('assets/catalog-3d.js')},
+   {addObjectComponent}=await ${L('core/component-definitions.js')},{getModelGeometry}=await ${L('assets/real-models-3d.js')},{createCharacterAnimatorGraph}=await ${L('core/animator-model-template.js')};
+  state.entities=createCleanStarterScene3d();state.nextId=10;
+  const hero=prefab3d('free-platformer-kit-character-oobi',state.nextId++,0,0);Object.assign(hero,{name:'Marcheur',elevation3d:.5});
+  // Add Component › Character Controller, as in the editor (fits the capsule, makes the object collide).
+  addObjectComponent(hero,'characterController','3d');
+  hero.warScripts=[{scriptId:'walker',name:'Walker.wls',source:arg}];
+  const geometry=await getModelGeometry(hero.model3dId);hero.animatorGraph=createCharacterAnimatorGraph(geometry.rig.animations).graph;
+  hero.animatorGraph.parameters=[{name:'walking',type:'bool',default:false}];
+  state.entities.push(hero);notify();if(!saveProject())throw Error('save');return JSON.parse(JSON.stringify(state.entities))`,WALKER);
+ await page.locator('#play').click();await until(page,new Function(`return ${L('core/state.js')}.then(m=>m.state.playing)`));
+ const walkerEditor=await followWalker(page,'editor B');
+ await page.screenshot({path:path.join(output,'editor-walker.png')});
+ await page.locator('#play').click();await until(page,new Function(`return ${L('core/state.js')}.then(m=>!m.state.playing)`));
+ assert.deepEqual(await scene(),projectB,'B: Stop gives the scene back exactly');
+ checks.push(`B editor Play: Character Controller + WarScript walks ${walkerEditor.last.x} m on the ground; Animator blends ${walkerEditor.walkBlend.map(s=>s.join(' ')).join(', ')} while walking, back to idle 1 when stopped; WarScript set and read the Animator bool; Stop restores the scene`);
+ const folderB=await exportScene({entities:projectB,mode:'3d',id:'real-project-3d-walker',title:'Vrai projet 3D · marche'});gameB=await serve(folderB);
+ const gameErrorsB=[],walkerPage=await play(context,gameB.origin,{errors:gameErrorsB});
+ const walkerGame=await followWalker(walkerPage,'exported game B');
+ assert.deepEqual(gameErrorsB,[]);
+ checks.push(`B exported game: walks ${walkerGame.last.x} m on the ground, Animator ${walkerGame.walkBlend.map(s=>s.join(' ')).join(', ')} then idle 1`);
+ await walkerPage.screenshot({path:path.join(output,'exported-walker.png')});
  assert.deepEqual(errors,[]);
  report.result='PASS';
 }catch(error){report.failure=String(error.stack||error);throw error}
 finally{
  await writeFile(path.join(output,'report.json'),JSON.stringify(report,null,2));
  console.log(JSON.stringify(report,null,1));
- await browser?.close();game?.server.close();server.closeAllConnections();server.close();
+ await browser?.close();game?.server.close();gameB?.server.close();server.closeAllConnections();server.close();
 }

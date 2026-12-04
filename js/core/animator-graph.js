@@ -9,7 +9,8 @@ const condition=(parameter,value,operator='==')=>({parameter,operator,value});
 // a few centimetres on landing (restitution) is briefly off the ground; without this every landing played
 // « jump » then « fall ». It counts as airborne when it moves vertically faster than `speed` m/s, or stays in
 // the air longer than `time` s (like GroundedOffset / FallTimeout in Unity's Starter Assets). Physics
-// (IsGrounded, grounded3d) is unchanged; the time in the air is also given to graphs as « airTime ».
+// (IsGrounded, grounded3d) is unchanged; the time in the air is also given to graphs as « airTime ». A falling
+// body whose descent stops has landed, even if the physics reports the contact one frame late.
 export const ANIMATOR_AIRBORNE_3D=Object.freeze({speed:2.5,time:.25});
 export function defaultAnimatorGraph(){
  const states=[['motion','Locomotion','idle',true],['jump','Saut','jump',false],['fall','Chute','fall',true],['attack','Attaque','attack',false],['cast','Pouvoir','attack',false],['flight','Vol','fly',true],['death','Mort','death',false]].map(([id,name,clip,loop],i)=>({id,name,clip,loop,speed:1,duration:id==='cast'?.55:id==='attack'?.4:1,x:i?400+((i-1)%2)*270:70,y:i?45+Math.floor((i-1)/2)*145:240,events:[]}));
@@ -72,8 +73,12 @@ export function stepAnimator(owner,dt,{mode='3d',preview=false,parameters={},onE
  const action=owner._animatorAction;const speed=frame?Math.hypot(n(owner.x)-track.lastX,n(owner.y)-track.lastY)/(64*frame):0,vertical=frame?(n(owner.elevation3d)-track.lastZ)/frame:0;
  const declared=Object.fromEntries((graph.parameters||[]).map(p=>[p.name,p.default]));
  const localYaw=n(owner.rotation)*Math.PI/180,vx=frame?(n(owner.x)-track.lastX)/(64*frame):0,vz=frame?(n(owner.y)-track.lastY)/(64*frame):0;
- const touching=mode==='2d'?owner.controller2d?.mode==='topDown'||owner.grounded2d!==false:owner.grounded3d!==false;track.air=touching?0:n(track.air)+frame;
- const onGround=touching||mode!=='2d'&&track.air<=ANIMATOR_AIRBORNE_3D.time&&Math.abs(vertical)<=ANIMATOR_AIRBORNE_3D.speed;
+ const touching=mode==='2d'?owner.controller2d?.mode==='topDown'||owner.grounded2d!==false:owner.grounded3d!==false;
+ // A body that was falling and now moves up bounced off something below, even when physics reports the
+ // contact a frame late (it bounced off within one step): for the Animator, it landed.
+ const landed=mode!=='2d'&&!touching&&frame>0&&n(track.vertical)<-1&&vertical>0;
+ track.air=touching||landed?0:n(track.air)+frame;if(frame>0)track.vertical=vertical;
+ const onGround=touching||landed||mode!=='2d'&&track.air<=ANIMATOR_AIRBORNE_3D.time&&Math.abs(vertical)<=ANIMATOR_AIRBORNE_3D.speed;
  const p={...declared,airTime:track.air,moveX:vx*Math.cos(localYaw)+vz*Math.sin(localYaw),moveY:-vx*Math.sin(localYaw)+vz*Math.cos(localYaw),speed:Math.min(60,speed),vertical,grounded:onGround,flight:!!owner.heroState?.flight,dead:n(owner.stats?.health??owner.hp,100)<=0,casting:!!action&&action.remaining>0&&action.action!=='attack',attacking:!!action&&action.remaining>0&&action.action==='attack',action:action?.action||'',...owner.animatorParameters,...parameters};
  if(preview){p.moveX=n(graph.previewX);p.moveY=n(graph.previewY);p.speed=n(graph.previewSpeed,4.2);p.grounded=true;p.vertical=0}
  // Animator.speed scales the whole controller; a state's Speed can be multiplied by a parameter.

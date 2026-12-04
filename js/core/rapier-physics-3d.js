@@ -368,8 +368,11 @@ export function moveRapierCharacter3d(scene,o,dx,dy,dz,{ignore=null,entities=nul
  // kinematic capsule. Correct only against a real support under the destination;
  // sloped/rotated surfaces remain entirely under Rapier's control.
  if(requested.y<=0&&v.y<0){
-  const destination={...o,x:n(o.x)+v.x*64,y:n(o.y)+v.z*64};
-  const support=supportBody3d(destination,entities||[...scene.actors.values()].map(actor=>actor.entity));
+  // Look for a support whose top lies anywhere between where the character stands and where Rapier would
+  // put it: a large step (slow frame, or the first move before Rapier's queries know the scene) must not
+  // carry it through the top of a flat support, where it would stay embedded.
+  const drop=-v.y,destination={...o,x:n(o.x)+v.x*64,y:n(o.y)+v.z*64,elevation3d:n(o.elevation3d)-drop/2};
+  const support=supportBody3d(destination,entities||[...scene.actors.values()].map(actor=>actor.entity),drop*32+2.3);
   if(support&&!n(support.rotationX3d)&&!n(support.rotationZ3d)&&!hasAffinePose(support)){
    const top=n(support.elevation3d)+n(support.h,32)/64;
    v.y=Math.max(v.y,top-n(o.elevation3d));

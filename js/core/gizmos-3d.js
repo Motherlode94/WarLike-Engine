@@ -11,7 +11,7 @@ import {sceneCameraView} from './scene-camera-3d.js';
 import {initializeEditableTerrain,applyTerrainBrush,terrainBrushModes,terrainLayers} from './gaia-terrain-sculpt.js';
 import {initializeRustGizmo,axisRayParameter,gizmoPointerRay} from './rust-gizmo-acceleration.js';
 import {heightfieldAt3d,validTerrainHeightfield} from './gaia-terrain-physics.js';
-import {createRoadSpline,sampleRoadSpline,roadSplineEntity,editRoadSpline,setRoadEntitySpline} from './gaia-road-spline.js';
+import {createRoadSpline,sampleRoadSpline,roadSplineEntity,editRoadSpline,setRoadEntitySpline,roadSurfaceGeometry3d} from './gaia-road-spline.js';
 import {ROAD_STREETSCAPE_FIELDS,setRoadStreetscape} from './gaia-road-streetscape.js';
 import {previewRoadGrade,applyRoadGradePlan} from './gaia-road-grading.js';
 import {cityBuildingsAlongRoad} from './gaia-city-builder.js';
@@ -358,7 +358,10 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
  window.addEventListener('pointerup',endTerrainStroke);
  let drag=null,lastTool='';
  const tool=()=>document.querySelector('.scene-tools [data-tool].active')?.dataset.tool||'move';
+ const gizmoRoad=()=>!state.playing&&!roadMode&&state.selected.length===1?selectedRoad():null;
  const center=()=>{
+  const road=gizmoRoad();if(road){const x=(road.x+road.w/2)/64,z=(road.y+road.h/2)/64;return [x,(terrainAt(x,z)??0)+road.roadSpline.elevationOffset,z]}
+
   // Roads, rivers and lakes are edited through their own points and settings, not the Transform gizmo.
   const all=state.entities.filter(o=>state.selected.includes(o.id)&&!o.roadSpline&&!o.gaiaRiver3d&&!o.gaiaLake3d);
   if(!all.length)return null;
@@ -373,7 +376,7 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
   return point;
  };
  const axes={x:[1,0,0],y:[0,1,0],z:[0,0,1]};
- const axisVector=(axis,o)=>gizmoAxis3d(axis,rotationQuaternion3d(o||{}),{local:mode.textContent==='Local'});
+ const axisVector=(axis,o)=>gizmoRoad()?axes[axis]:gizmoAxis3d(axis,rotationQuaternion3d(o||{}),{local:mode.textContent==='Local'});
  const colors={x:'#f36868',y:'#68d781',z:'#64a9ff'};
  const redraw=()=>{
   placement.hidden=!view3d.enabled||state.playing;if(placement.hidden)placement.open=false;
@@ -459,17 +462,18 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
    }catch{/* A malformed camera preview must never interrupt Scene editing. */}
   }
   const mode=tool();lastTool=mode;
+  const road=gizmoRoad();
   hub.setAttribute('cx',p.x);hub.setAttribute('cy',p.y);
   hub.setAttribute('fill',mode==='rotate'?'#f2c66b':mode==='scale'||mode==='rect'?'#ffffff':'#ffe48b');
   for(let i=0;i<3;i++){
    const axis=['x','y','z'][i],line=lines[i],o=state.entities.find(x=>state.selected.includes(x.id)),v=axisVector(axis,o);
    const end=project3d(selected.map((n,j)=>n+v[j]*Math.max(.4,p.depth*.08)),cam,rect.width,rect.height);
    if(!end){line.style.display='none';continue}
-   line.style.display='block';
+   line.style.display=road&&(mode==='scale'||mode==='rect'||mode==='rotate'&&axis!=='y')?'none':'block';
    const dx=end.x-p.x,dy=end.y-p.y,len=Math.hypot(dx,dy)||1;
    const scale=mode==='rotate'?1.2:1;
    for(const knob of transformKnobs.filter(k=>k.axis===axis)){
-    knob.node.style.display=mode==='transform'?'block':'none';if(mode!=='transform')continue;
+    knob.node.style.display=mode==='transform'&&(!road||knob.kind==='rotate'&&axis==='y')?'block':'none';if(mode!=='transform')continue;
     const at=knob.kind==='scale'?40:84,x=p.x+dx/len*at,y=p.y+dy/len*at;
     knob.node.setAttribute('fill',colors[axis]);
     if(knob.kind==='scale'){knob.node.setAttribute('x',x-5.5);knob.node.setAttribute('y',y-5.5)}else{knob.node.setAttribute('cx',x);knob.node.setAttribute('cy',y)}
@@ -484,7 +488,9 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
   if(drag||!axis||event.button!==0||event.altKey||!editorViewActive())return;
   // Transform tool: arrows move, boxes scale, knobs rotate.
   const dragMode=lastTool==='transform'?(event.target.getAttribute('data-gizmo-mode')||'move'):lastTool;
-  const selected=state.entities.filter(o=>state.selected.includes(o.id)&&!o.roadSpline);
+  const road=gizmoRoad();
+  if(road&&(dragMode==='scale'||dragMode==='rect'||dragMode==='rotate'&&axis!=='y'))return;
+  const selected=road?[road]:state.entities.filter(o=>state.selected.includes(o.id)&&!o.roadSpline&&!o.gaiaRiver3d&&!o.gaiaLake3d);
   if(!selected.length)return;
   event.preventDefault();event.stopPropagation();
   const cam=getCamera(),rect=canvas.getBoundingClientRect(),pivot=center(),first=selected[0];
@@ -504,6 +510,7 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
     const ray=gizmoPointerRay(event.clientX,event.clientY,rect,cam);
     return ray?axisRayParameter(ray.origin,ray.direction,pivot,direction):null;
    })(),
+   road:road?{id:road.id,spline:structuredClone(road.roadSpline)}:null,
    rustPivot:pivot,rustAxis:direction,handlePosition:toolsState.handlePosition,
    scaleSnapshot:dragMode==='scale'||dragMode==='rect'?state.entities.map(o=>({id:o.id,original:Object.fromEntries(['x','y','elevation3d','w','h','depth3d','rotation','rotationX3d','rotationZ3d','localMatrix3d','worldMatrix3d','matrixReference3d'].filter(k=>Object.hasOwn(o,k)).map(k=>[k,structuredClone(o[k])]))})):null,
    objects:selected.filter(o=>!selected.some(parent=>parent.id!==o.id&&descendants(state.entities,parent.id).has(o.id))).map(o=>({original:Object.fromEntries(['x','y','elevation3d','w','h','depth3d','rotation','rotationX3d','rotationZ3d','localMatrix3d','worldMatrix3d','matrixReference3d'].filter(k=>Object.hasOwn(o,k)).map(k=>[k,structuredClone(o[k])])),id:o.id,centre:(b=>b&&[b.x,b.y,b.z])(objectBounds3d(o)),x:o.x,y:o.y,elevation3d:o.elevation3d||0,w:o.w,h:o.h,depth3d:o.depth3d??o.h,rotation:o.rotation||0,rotationX3d:o.rotationX3d||0,rotationZ3d:o.rotationZ3d||0,worldMatrix3d:Array.isArray(o.worldMatrix3d)?[...o.worldMatrix3d]:null,matrixReference3d:Array.isArray(o.matrixReference3d)?[...o.matrixReference3d]:null}))};
@@ -516,6 +523,15 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
   const ray=drag.rustStart!==null&&drag.rustPivot?gizmoPointerRay(event.clientX,event.clientY,rect,cam):null;
   const current=ray?axisRayParameter(ray.origin,ray.direction,drag.rustPivot,drag.rustAxis):null;
   const amount=current!==null&&drag.rustStart!==null?current-drag.rustStart:projectedAxisDrag3d(drag.pivotScreen,drag.endScreen,dx,dy),snapStep=snap.checked?Math.max(.01,Number(step.value)||.5):0;
+  if(drag.road){
+   const road=state.entities.find(o=>o.id===drag.road.id);if(!road||state.playing)return;
+   const original=drag.road.spline;
+   try{
+    const next=roadGizmoSpline(original,{axis:drag.axis,mode:drag.mode,amount,angle:drag.mode==='rotate'?projectedAxisRotation3d(drag.pivotScreen,drag.startPointer,{x:event.clientX-rect.left,y:event.clientY-rect.top},{directionSign:drag.axisFacing}):0,pivot:drag.rustPivot,snapStep});
+    roadSurfaceGeometry3d(next,gaiaTiles());setRoadEntitySpline(road,next);invalidateGrade();redraw();
+   }catch{/* Keep the last valid road inside Gaia coverage. */}
+   return;
+  }
   const surfaceHit=snap.checked&&drag.mode==='move'&&snapMode.value!=='grid'?
    view3d.surfaceAt?.(event.clientX,event.clientY,{excludeIds:drag.objects.map(o=>o.id),groundFallback:snapMode.value==='surface'}):null;
   const quant=(value,increment)=>snapStep?snap3d(value,increment??snapStep):value;
@@ -569,6 +585,7 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
  });
  const finish=event=>{
   if(!drag||event.pointerId!==drag.pointer)return;
+  if(drag.road){const road=state.entities.find(o=>o.id===drag.road.id);if(road&&JSON.stringify(road.roadSpline)!==JSON.stringify(drag.road.spline))record('Gizmo 3D : route Gaia');drag=null;notify();redraw();return}
   const changed=drag.objects.some(start=>{const o=state.entities.find(o=>o.id===start.id);return o&&(o.x!==start.x||o.y!==start.y||o.elevation3d!==start.elevation3d||o.w!==start.w||o.h!==start.h||o.depth3d!==start.depth3d||o.rotation!==start.rotation||o.rotationX3d!==start.rotationX3d||o.rotationZ3d!==start.rotationZ3d)});
   if(changed){document.dispatchEvent(new CustomEvent('warlike:transform-committed',{detail:{ids:drag.objects.map(o=>o.id)}}));record('Gizmo 3D : '+drag.mode);}
   drag=null;notify();
@@ -577,6 +594,7 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
  const cancel=event=>{
   if(!drag||event.pointerId!==drag.pointer)return;
   const transaction=drag;drag=null;
+  if(transaction.road){const road=state.entities.find(o=>o.id===transaction.road.id);if(road)setRoadEntitySpline(road,transaction.road.spline);invalidateGrade();notify();redraw();return}
   for(const start of transaction.scaleSnapshot||transaction.objects){
    const o=state.entities.find(o=>o.id===start.id);if(!o)continue;
    for(const key of ['x','y','elevation3d','w','h','depth3d','rotation','rotationX3d','rotationZ3d','localMatrix3d','worldMatrix3d','matrixReference3d']){
@@ -589,4 +607,19 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
  layer.addEventListener('pointercancel',cancel);
  layer.addEventListener('lostpointercapture',cancel);
  return redraw;
+}
+
+// Road transforms edit the authoritative spline, never a detached mesh transform.
+export function roadGizmoSpline(road,{axis,mode,amount=0,angle=0,pivot,snapStep=0}){
+ const quant=(v,step)=>step?snap3d(v,step):v;
+ if(mode==='move'){
+  const d=quant(amount,snapStep);
+  if(axis==='y')return editRoadSpline(road,{action:'elevation',elevationOffset:clamp(road.elevationOffset+d,0,10)});
+  if(axis==='x'||axis==='z')return editRoadSpline(road,{action:'translate',dx:axis==='x'?d:0,dz:axis==='z'?d:0});
+ }
+ if(mode==='rotate'&&axis==='y'&&Array.isArray(pivot)&&pivot.every(Number.isFinite)&&Number.isFinite(angle)){
+  const a=quant(angle,snapStep?Math.max(1,snapStep*30):0)*Math.PI/180,cs=Math.cos(a),sn=Math.sin(a);
+  return {...structuredClone(road),points:road.points.map(p=>{const x=p.x-pivot[0],z=p.z-pivot[2];return {x:pivot[0]+x*cs-z*sn,z:pivot[2]+x*sn+z*cs}})};
+ }
+ throw Error('Unsupported Gaia road transform');
 }

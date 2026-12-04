@@ -10,6 +10,8 @@ import {resolveGameGenre,genreCompatible} from './game-genres.js';
 import {gameProject,validEntities} from './game-project.js';
 import {inspectBlueprintGame} from './blueprint-validation.js';
 import {get3dAsset,prefab3d} from '../assets/catalog-3d.js';
+import {survivalSprites2d} from '../assets/survival-sprites-2d.js';
+import {lifeArt,lifeTownSprites} from '../assets/life-sprites-2d.js';
 const encoder=new TextEncoder();
 const crcTable=Array.from({length:256},(_,i)=>{let c=i;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;return c>>>0});
 export function crc32(bytes){let c=0xffffffff;for(const byte of bytes)c=crcTable[(c^byte)&255]^(c>>>8);return (c^0xffffffff)>>>0}
@@ -91,11 +93,24 @@ export function gameRuntimeFiles(files,data){
   return packedPreview||toolPreviews.has(name)||!name.startsWith('assets/free/')||!name.includes('/previews/')&&!/\/(models|textures)\.json$/.test(name)&&(!(name.endsWith('.glb')||name.startsWith('assets/free/textures/'))||usedModels.has(name));
  });
 }
+// 2D sprites (embedded images) a game uses: an id anywhere in the project, also inside a script's
+// text (Instantiate("…") by name), keeps the sprite.
+export function gameRuntimeSprites2d(data,sprites){
+ const texts=[];const visit=value=>{if(typeof value==='string')texts.push(value);else if(Array.isArray(value))value.forEach(visit);else if(value&&typeof value==='object')Object.values(value).forEach(visit)};
+ visit(data.project);
+ const exact=new Set(texts);
+ return sprites.filter(sprite=>exact.has(sprite.id)||texts.some(text=>text.length>sprite.id.length&&text.includes(sprite.id)));
+}
+// Catalog files an export rewrites for its game (see gameBuildModelCatalog).
+export const GAME_BUILD_CATALOGS=Object.freeze(['js/assets/free-game-assets.js','js/assets/quaternius-game-assets.js','js/assets/kaykit-game-assets.js','js/assets/warlike-original-models.js','js/assets/survival-sprites-2d.js','js/assets/life-sprites-2d.js']);
 export function gameBuildModelCatalog(name,source,data){
  const replacements=new Map((data.packagedRemoteModels||[]).map(model=>[model.id,model]));
  const models=gameRuntimeModels(data).map(model=>replacements.get(model.id)||model);
  if(name==='js/assets/kaykit-game-assets.js')return 'export const kaykitModels3d='+JSON.stringify(models.filter(a=>a.author==='KayKit'))+';\n';
  if(name==='js/assets/quaternius-game-assets.js')return 'export const quaterniusModels3d='+JSON.stringify(models.filter(a=>a.author==='Quaternius'))+';\n';
+ if(name==='js/assets/warlike-original-models.js')return 'export const warlikeOriginalModels3d='+JSON.stringify(models.filter(a=>a.collection==='WarLike Originals'))+';\n';
+ if(name==='js/assets/survival-sprites-2d.js')return 'export const survivalSprites2d='+JSON.stringify(gameRuntimeSprites2d(data,survivalSprites2d))+';\n';
+ if(name==='js/assets/life-sprites-2d.js')return 'export const lifeArt='+JSON.stringify(lifeArt)+';\nexport const lifeTownSprites='+JSON.stringify(gameRuntimeSprites2d(data,lifeTownSprites))+';\n';
  if(name==='js/assets/free-game-assets.js'){
   const start=[source.indexOf('export {freeSprites2d'),source.indexOf('export const freeSprites2d=')].filter(i=>i>=0).sort((a,b)=>a-b)[0]??-1;if(start<0)throw Error('Catalogue 2D incompatible');
   return 'export const freeModels3d='+JSON.stringify(models.filter(a=>a.author==='Kenney'))+';\n'+source.slice(start);
@@ -135,7 +150,7 @@ export async function exportGamePackage(input,{fetcher=fetch,onProgress=()=>{}}=
  const sharedStyles=['design-system/warlike-foundation.css','design-system/warlike-shell.css'];
  const files=gameRuntimeFiles([...new Set([...manifest.files,...sharedStyles])],data);
  const entries=new Array(files.length);let cursor=0,completed=0;
- const worker=async()=>{while(cursor<files.length){const i=cursor++,name=files[i];const response=await get(name);entries[i]={name,data:name==='js/assets/imported-models-3d.js'?importedCatalog:name==='index.html'?gameBuildHtml(await response.text(),data):['js/assets/free-game-assets.js','js/assets/quaternius-game-assets.js','js/assets/kaykit-game-assets.js'].includes(name)?gameBuildModelCatalog(name,await response.text(),data):await response.arrayBuffer()};onProgress(++completed,files.length)}};
+ const worker=async()=>{while(cursor<files.length){const i=cursor++,name=files[i];const response=await get(name);entries[i]={name,data:name==='js/assets/imported-models-3d.js'?importedCatalog:name==='index.html'?gameBuildHtml(await response.text(),data):GAME_BUILD_CATALOGS.includes(name)?gameBuildModelCatalog(name,await response.text(),data):await response.arrayBuffer()};onProgress(++completed,files.length)}};
  await Promise.all(Array.from({length:6},worker));
  // Ship HDRI bytes with the portable game, so post-export rendering stays offline.
  if(hdri)importedEntries.push({name:'assets/environment.hdr',data:hdri.bytes});

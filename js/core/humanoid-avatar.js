@@ -12,9 +12,9 @@ for(const side of ['left','right'])for(const finger of fingerNames)for(const [in
  aliases[slot]=[slot.toLowerCase(),...names.flatMap(name=>[side+'hand'+name+(index+1),name+'0'+(index+1)+prefix,name+(index+1)+prefix])];
 }
 Object.assign(aliases,{leftToes:['lefttoebase','lefttoes','balll','toel'],rightToes:['righttoebase','righttoes','ballr','toer'],leftEye:['lefteye','eyel'],rightEye:['righteye','eyer'],jaw:['jaw','lowerjaw']});
-const key=name=>String(name||'').toLowerCase().replace(/^(?:(?:mixamorig|armature|skeleton)[.:_\s-]*|rig[.:_\s-]+)+/,'').replace(/[^a-z0-9]/g,'');
+const key=name=>String(name||'').toLowerCase().split(/[|/]/).at(-1).replace(/^(?:(?:mixamorig\d*|armature|skeleton)[.:_\s-]*|rig[.:_\s-]+)+/,'').replace(/[^a-z0-9]/g,'');
 export function createHumanoidAvatar(rig,{bones={}}={}){
- const mapped={},used=new Set();
+ const mapped={},used=new Set(Object.entries(bones).filter(([slot,name])=>humanoidBones.includes(slot)&&name).map(([,name])=>String(name)));
  for(const slot of humanoidBones){
   if(Object.hasOwn(bones,slot)){if(bones[slot]){mapped[slot]=String(bones[slot]);used.add(mapped[slot])}continue}
   for(const alias of aliases[slot]||[]){const matches=(rig?.nodes||[]).filter(n=>key(n.name)===alias);if(matches.length){if(matches.length===1&&!used.has(matches[0].name)){mapped[slot]=matches[0].name;used.add(matches[0].name);break}if(matches.length>1)break}}
@@ -29,6 +29,7 @@ export function inspectHumanoidAvatar(avatar,rig=null){
  for(const slot of requiredHumanoidBones)if(!avatar.bones[slot])errors.push('Avatar : correspondance manquante : '+slot);
  if(!rig?.nodes)return errors;
  if(!rig.parents||rig.parents.length!==rig.nodes.length||Array.from(rig.parents).some((p,i)=>!Number.isInteger(p)||p< -1||p>=rig.nodes.length||p===i))return [...errors,'Avatar : parents du squelette invalides.'];
+ for(let i=0;i<rig.nodes.length;i++){let p=i;const visited=new Set();while(p>=0){if(visited.has(p))return [...errors,'Avatar : squelette cyclique.'];visited.add(p);p=rig.parents[p];}}
  const indices={};
  for(const slot of humanoidBones)if(avatar.bones[slot]){const matches=rig.nodes.map((n,i)=>n.name===avatar.bones[slot]?i:-1).filter(i=>i>=0);if(matches.length!==1)errors.push('Avatar : os absent ou ambigu : '+avatar.bones[slot]);else indices[slot]=matches[0]}
  const below=(child,parent)=>{let index=rig.parents[child];for(let k=0;k<rig.nodes.length&&index>=0;k++,index=rig.parents[index])if(index===parent)return true;return false};

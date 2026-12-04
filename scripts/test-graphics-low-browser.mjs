@@ -7,6 +7,7 @@
 //  - an exported game honours it too.
 // Measured (Play, same scene, profiler of the engine): frame time, draw calls and triangles, « Élevé » vs « Bas ».
 import assert from 'node:assert/strict';
+import {readObservedPhysicsClock} from './physics-observation.mjs';
 import {createServer} from 'node:http';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import path from 'node:path';
@@ -70,7 +71,20 @@ try{
   const look=await colourOf([0,.9,0]);
   await inPage(page,`(await ${L('core/runtime-profiler.js')}).startProfiler()`);
   await page.locator('#play').click();await until(page,new Function(`return ${L('core/state.js')}.then(m=>m.state.playing)`));
-  await page.waitForTimeout(3500);
+  // Compare settled rigidbodies after actual physics time, not GPU-dependent wall time.
+  const start=await readObservedPhysicsClock(page),deadline=Date.now()+120000;
+  let previous=null,stable=0,lastFrame=start.frames,settled=false;
+  while(Date.now()<deadline){
+   const clock=await readObservedPhysicsClock(page);
+   if(clock.frames>lastFrame){
+    const pose=await inPage(page,`const {state}=await ${L('core/state.js')};const e=state.entities.find(e=>e.name==='Caisse');return [e.x,e.elevation3d,e.y]`);
+    stable=previous&&pose.every((v,i)=>Math.abs(v-previous[i])<0.0005)?stable+1:0;
+    previous=pose;lastFrame=clock.frames;
+    if(clock.seconds-start.seconds>=4&&stable>=5&&pose[1]<1){settled=true;break}
+   }
+   await page.waitForTimeout(100);
+  }
+  assert.ok(settled,name+' crate did not settle after observed physics steps: '+JSON.stringify(previous));
   const result=await inPage(page,`const {runtimeProfiler,stopProfiler}=await ${L('core/runtime-profiler.js')},{state}=await ${L('core/state.js')};const r=runtimeProfiler.report();stopProfiler();
    const crate=state.entities.find(e=>e.name==='Caisse');return {frameMs:r.frameMs.p50,fps:r.averageFps,drawCalls:r.last?.drawCalls,triangles:r.last?.triangles,crate:[crate.x,crate.elevation3d,crate.y]}`);
   const size=await canvasSize();

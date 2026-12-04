@@ -317,3 +317,52 @@ test('PM.02 reusable movement scripts compile and respect configured speed',asyn
   s.ctx.keys.clear();s.step();assert.equal(hero.rigidbody2d.vx,0);
  }
 });
+
+test('PM.02b jump script: authored speed, one airborne jump, landing resets budget',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const source=await readFile(new URL('../examples/gameplay/2d/PlatformerJump.wls',import.meta.url),'utf8');ok(source);
+ const hero={id:1,name:'Hero',x:0,y:0,w:64,h:64,rigidbody2d:{enabled:true,bodyType:'dynamic',mass:1,gravityScale:1,vx:0,vy:0},boxCollider2d:{enabled:true},warScripts:[attach('Jump',{values:{jumpSpeed:5,maxJumps:2}})]};
+ const floor={id:2,name:'Floor',x:-128,y:64,w:320,h:32,boxCollider2d:{enabled:true}};
+ const s=scene([hero,floor],{scripts:{Jump:source}});
+ const press=()=>{s.ctx.keys.add(' ');s.ctx.pressedKeys.add(' ');s.step();s.ctx.keys.clear();s.ctx.pressedKeys.clear();s.step()};
+ s.step();press();assert.equal(hero.rigidbody2d.vy,-320);
+ hero.y=-128;hero.rigidbody2d.vy=0;press();assert.equal(hero.rigidbody2d.vy,-320);
+ hero.rigidbody2d.vy=0;press();assert.equal(hero.rigidbody2d.vy,0,'third jump rejected');
+ hero.y=0;s.step();press();assert.equal(hero.rigidbody2d.vy,-320,'landing restores jump budget');
+});
+test('PM.02b coyote time and buffered landing with single jump',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const source=await readFile(new URL('../examples/gameplay/2d/PlatformerJump.wls',import.meta.url),'utf8');
+ const hero={id:1,name:'Hero',x:0,y:0,w:64,h:64,rigidbody2d:{enabled:true,bodyType:'dynamic',mass:1,vx:0,vy:0},boxCollider2d:{enabled:true},warScripts:[attach('Jump',{values:{maxJumps:1,coyoteTime:.1,jumpBuffer:.12}})]};
+ const floor={id:2,name:'Floor',x:-128,y:64,w:320,h:32,boxCollider2d:{enabled:true}};
+ const s=scene([hero,floor],{scripts:{Jump:source}});
+ const press=()=>{s.ctx.keys.add(' ');s.ctx.pressedKeys.add(' ');s.step();s.ctx.keys.clear();s.ctx.pressedKeys.clear();s.step()};
+ s.step();hero.x=400;press();assert.equal(hero.rigidbody2d.vy,-448,'coyote jump');
+ hero.rigidbody2d.vy=0;s.step(.02,10);press();assert.equal(hero.rigidbody2d.vy,0,'airborne request waits');
+ hero.x=0;hero.y=0;s.step();assert.equal(hero.rigidbody2d.vy,-448,'buffered jump on landing');
+});
+
+test('PM.03 3D movement script compiles and moves a native CharacterController',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const {defaultCharacterController}=await import('../js/core/character-controller-3d.js');
+ const source=await readFile(new URL('../examples/gameplay/3d/PlayerMovement3D.wls',import.meta.url),'utf8');ok(source);
+ const hero={id:1,name:'Hero',type:'player',x:0,y:0,w:32,h:96,depth3d:32,elevation3d:0,rotation:0,characterController:defaultCharacterController(),warScripts:[attach('Move',{values:{walkSpeed:3,gravity:0,faceMovement:false}})]};
+ const s=scene([hero],{mode:'3d',scripts:{Move:source}});
+ s.ctx.keys.add('d');s.step(.02,5);
+ assert.ok(Math.abs(hero.x-3*64*.1)<.01,'configured movement speed: '+hero.x);
+ s.ctx.keys.clear();const x=hero.x;s.step(.02,5);assert.equal(hero.x,x,'released input stops horizontal movement');
+});
+
+test('PM.04 camera examples compile and execute with existing Transform APIs',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ for(const name of ['FPSCamera','TPSCamera','RTSCamera']){
+  const source=await readFile(new URL('../examples/gameplay/3d/cameras/'+name+'.wls',import.meta.url),'utf8');ok(source);
+  const target={id:1,name:'Target',x:0,y:0,w:64,h:64,depth3d:64,elevation3d:0,rotation:0};
+  const camera={id:2,name:'Camera',x:0,y:0,w:32,h:32,depth3d:32,elevation3d:10,rotation:0,sceneCamera3d:{enabled:true,mode:'free',orientation:'unity'},warScripts:[attach(name,{values:{player:1,target:1}})]};
+  const s=scene([target,camera],{mode:'3d',scripts:{[name]:source}});
+  const before=JSON.stringify([camera.x,camera.y,camera.elevation3d]);
+  s.ctx.keys.add('d');s.step(.02,5);
+  assert.notEqual(JSON.stringify([camera.x,camera.y,camera.elevation3d]),before,name+' moves the camera');
+  assert.ok([camera.x,camera.y,camera.elevation3d].every(Number.isFinite));
+ }
+});

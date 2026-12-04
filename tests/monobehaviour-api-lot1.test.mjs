@@ -135,3 +135,29 @@ test('AudioSource.pitch reaches the playback (rate of the clip, PlayOneShot incl
  assert.match(sources,/source\.playbackRate\.value=pitch/);assert.match(sources,/smooth\*pitch/);
  assert.match(audio,/options\.pitch/);assert.match(runtime,/pitch:Number\.isFinite\(Number\(entity\.audioPitch\)\)/);
 });
+
+test('PM.09 RTS unit selection gates orders and allows selected units to stop',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const source=await readFile(new URL('../examples/gameplay/3d/rts/RTSUnitOrders.wls',import.meta.url),'utf8');
+ const compiled=compileWarScript(source);assert.equal(compiled.ok,true,JSON.stringify(compiled.diagnostics));
+ const hero={id:1,name:'Unit',type:'object',x:-32,y:-32,w:64,h:128,depth3d:64,elevation3d:0,navMeshAgent:defaultNavMeshAgent(),warScripts:[attach('RTSUnitOrders'),attach('CommandProbe')]};
+ const s=scene([hero],{scripts:{RTSUnitOrders:source,CommandProbe:`using UnityEngine;
+public class CommandProbe : MonoBehaviour {
+ public bool rejected; public bool accepted;
+ void Start(){
+  RTSUnitOrders unit = GetComponent<RTSUnitOrders>();
+  unit.SetSelected(false);
+  rejected = !unit.MoveTo(new Vector3(3f,0f,0f));
+  unit.SetSelected(true);
+  accepted = unit.MoveTo(new Vector3(3f,0f,0f));
+ }
+ void Update(){ if(Input.GetKeyDown(KeyCode.Space)) GetComponent<RTSUnitOrders>().StopOrder(); }
+}`}});
+ s.step(.02,1,true);
+ assert.equal(hero.warScripts[1].runtime.fields.rejected,true);
+ assert.equal(hero.warScripts[1].runtime.fields.accepted,true);
+ s.step(.02,20,true);assert.ok(hero.x>-32);
+ s.ctx.keys.add('space');s.ctx.pressedKeys.add('space');s.step(.02,1,true);
+ const x=hero.x;s.ctx.keys.clear();s.ctx.pressedKeys.clear();s.step(.02,20,true);
+ assert.equal(hero.x,x,'stop cancels the navigation path');
+});

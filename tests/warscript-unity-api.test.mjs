@@ -305,3 +305,15 @@ test('WarScript → Unity maps the historical API and refuses what Unity lacks',
  const refused=convertWarScriptToUnity('Update() { Events.Emit("hit"); Set("a", 1); }');
  assert.equal(refused.ok,false);assert.equal(refused.diagnostics.length,2);assert.match(refused.diagnostics[0].message,/Events\.Emit/);
 });
+
+test('PM.02 reusable movement scripts compile and respect configured speed',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ for(const name of ['PlatformerMovement','TopDownMovement']){
+  const source=await readFile(new URL('../examples/gameplay/2d/'+name+'.wls',import.meta.url),'utf8');ok(source);
+  const hero={id:1,name:'Hero',x:0,y:0,w:64,h:64,rigidbody2d:{enabled:true,bodyType:'dynamic',mass:1,gravityScale:0,vx:0,vy:0},boxCollider2d:{enabled:true},warScripts:[attach(name,{values:{walkSpeed:3,speed:3}})]};
+  const s=scene([hero],{scripts:{[name]:source}});
+  s.ctx.keys.add('d');s.step();
+  assert.equal(hero.rigidbody2d.vx,3*64);
+  s.ctx.keys.clear();s.step();assert.equal(hero.rigidbody2d.vx,0);
+ }
+});

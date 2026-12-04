@@ -10,7 +10,7 @@ import {scaleBase,sizeOf} from './transform-scale.js';
 import {snapshotPose2d,propagatePose2d,setHierarchySize3d,inspectorLocalScale,sizeForLocalScale} from './local-transform-editor.js';
 import {spritePivotUnit2d} from './sprite-pivot-2d.js';
 import {lightShadowType,lightShadowStrength} from './lighting.js';
-import {calculateAgentPath,agentState,setAgentDestination,remainingDistance,warpAgent,resetAgentPath,defaultNavMeshAgent} from './nav-mesh-agent.js';
+import {calculateAgentPath,agentState,setAgentDestination,remainingDistance,warpAgent,resetAgentPath,defaultNavMeshAgent,setGroupDestination} from './nav-mesh-agent.js';
 // @ts-check
 import {uiLayoutTree} from './ui-canvas-layout.js';
 import {applyToggleChange} from './ui-layout-components.js';
@@ -135,6 +135,7 @@ export const UNITY_STATICS=Object.freeze({
  // WarLike: the sky and the weather of the scene (environment-controls.js: the same as Blueprint and the Inspector).
  Sky:{props:{},methods:{Get:F,Set:'void',SetEnabled:'void',IsEnabled:B,GetHour:F,SetHour:'void',SetHazeColor:'void'}},
  Weather:{props:{},methods:{Get:F,Set:'void',SetEnabled:'void',IsEnabled:B,GetType:S,SetType:'void',Temperature:F}},
+ Navigation:{props:{},methods:{SetGroupDestination:I}},
  Placement:{props:{},methods:{Snap:V3,CanPlace:B,BlockedBy:GO}},
  Procedural:{props:{},methods:{Set:F,Get:F}},
  IsoGrid:{props:{},methods:{WorldToCell:V2,CellToWorld:V2,IsWalkable:B,FindPath:'Vector2[]',Direction:S,DirectionIndex:I,Move:V2,HeightAt:F,CanStep:B}},
@@ -786,6 +787,16 @@ export function createUnityApi(env){
     if(m==='GetType')return getWeatherType(list);
     if(m==='SetType'){setWeatherType(list,String(a[0]),a[1]===undefined?-1:num(a[1]),a[2]===undefined?-1:num(a[2]));return null}
     if(m==='Temperature')return getEnvironment(list,'currentTemperature',opts);
+    break}
+   case 'Navigation':{
+    if(m==='SetGroupDestination'){
+     if(!unity())throw Error('Navigation.SetGroupDestination requiert les axes Unity.');
+     if(!a[0]||!Array.isArray(a[0].items)||a[0].$list!=='GameObject')throw Error('Navigation : GameObject[] requis.');
+     const p=vec(a[1]),shape=String(a[2]??'grid'),spacing=num(a[3]??1.5);
+     if(!['grid','line','column','wedge'].includes(shape)||!Number.isFinite(spacing)||spacing<=0||spacing>100)throw Error('Navigation : formation ou espacement invalide.');
+     const members=a[0].items.filter((/** @type {any} */r)=>isNative(r)&&r.$native==='GameObject').map((/** @type {any} */r)=>byId(r.id)).filter((/** @type {any} */o)=>o&&activeInHierarchy(o));
+     return setGroupDestination(entities(),members,toAgentPx(self(),p),agentMode(),{shape,spacing:spacing*64}).filter(r=>r.accepted).length;
+    }
     break}
    case 'Placement':{
     // The rules of the editor's object brush, for games that place things while they run (building, decor…):

@@ -162,6 +162,36 @@ public class CommandProbe : MonoBehaviour {
  assert.equal(hero.x,x,'stop cancels the navigation path');
 });
 
+test('PM.09b scripted group orders select tagged units and assign distinct destinations',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const scripts={};
+ for(const name of ['RTSUnitOrders','RTSGroupOrders']){
+  scripts[name]=await readFile(new URL('../examples/gameplay/3d/rts/'+name+'.wls',import.meta.url),'utf8');
+  const compiled=compileWarScript(scripts[name]);assert.equal(compiled.ok,true,JSON.stringify(compiled.diagnostics));
+ }
+ scripts.GroupProbe=`using UnityEngine;
+public class GroupProbe : MonoBehaviour {
+ void Update(){
+  RTSGroupOrders group = GetComponent<RTSGroupOrders>();
+  if(Input.GetKeyDown(KeyCode.G)){ group.SelectAll(true); group.MoveSelected(new Vector3(8f,0f,5f)); }
+  if(Input.GetKeyDown(KeyCode.Space)) group.StopSelected();
+ }
+}`;
+ const units=[1,2,3].map((id,i)=>({id,name:'Unit'+id,type:'object',tags:[id===3?'Other':'RTSUnit'],x:i*192,y:0,w:64,h:128,depth3d:64,elevation3d:0,navMeshAgent:defaultNavMeshAgent(),warScripts:[attach('RTSUnitOrders')]}));
+ const manager={id:4,name:'Orders',x:0,y:0,w:16,h:16,warScripts:[attach('RTSGroupOrders'),attach('GroupProbe')]};
+ const s=scene([...units,manager],{scripts});
+ s.step();s.ctx.keys.add('g');s.ctx.pressedKeys.add('g');s.step(.02,1,true);
+ assert.equal(manager.warScripts[0].runtime.fields.accepted,2);
+ assert.equal(units[0].warScripts[0].runtime.fields.selected,true);
+ assert.equal(units[1].warScripts[0].runtime.fields.selected,true);
+ assert.equal(units[2].warScripts[0].runtime.fields.selected,false);
+ s.ctx.keys.clear();s.ctx.pressedKeys.clear();
+ s.step(.02,400,true);
+ assert.ok(Math.abs((units[0].x+32)/64-7)<.3);
+ assert.ok(Math.abs((units[1].x+32)/64-9)<.3);
+ assert.equal(units[2].x,384);
+});
+
 test('PM.10 generic group navigation accepts tagged objects and assigns distinct slots',()=>{
  const units=[1,2].map((id,i)=>({id,name:'Agent'+id,type:'object',tags:['Travel'],x:i*192,y:0,w:32,h:64,depth3d:32,elevation3d:0,navMeshAgent:defaultNavMeshAgent()}));
  const manager={id:3,name:'Manager',x:0,y:0,w:16,h:16,warScripts:[attach('Group')]};

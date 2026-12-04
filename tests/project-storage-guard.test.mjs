@@ -47,3 +47,11 @@ test('missing files, old single workspace and unrelated local UI settings are le
  assert.equal(storage.getItem(key),old);
  assert.equal(storage.getItem('warlike.workspace.layout.v1'),'{"leftWidth":900}');
 });
+
+test('unchanged autosaves preserve the previous distinct recovery snapshot',()=>{
+ const old=sample(),updated=sample('Edited');const storage=memory({[key]:JSON.stringify(old)});
+ assert.equal(saveProjectSafely(storage,key,updated,()=>{}),true);
+ for(let i=0;i<3;i++)assert.equal(saveProjectSafely(storage,key,updated,()=>{}),true);
+ assert.deepEqual(JSON.parse(storage.getItem(projectBackupKey(key))),old);
+ assert.deepEqual(JSON.parse(storage.getItem(key)),updated);
+});

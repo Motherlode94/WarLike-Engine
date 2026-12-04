@@ -64,15 +64,13 @@ export function addPrefab(assetId,{position=null}={}){
 }
 export function addLight(type='point'){
  if(state.playing)return;
- const id=state.nextId++;state.entities.push({id,name:type==='spot'?'Spot Light':'Point Light',type:'object',x:320,y:220,w:28,h:28,elevation3d:2.5,color:'#ffe5a3',
- lightType:type,lightEnabled:true,lightColor:type==='spot'?'#d7eaff':'#ffcd8a',lightIntensity:3,lightRange:13,lightAngle:45,rotation:0});
- state.selected=[id];record('Ajouter '+type+' light');notify();
+ const id=state.nextId;commitCreatedEntity({id,name:type==='spot'?'Spot Light':'Point Light',type:'object',x:320,y:220,w:28,h:28,elevation3d:2.5,color:'#ffe5a3',
+ lightType:type,lightEnabled:true,lightColor:type==='spot'?'#d7eaff':'#ffcd8a',lightIntensity:3,lightRange:13,lightAngle:45,rotation:0},'Ajouter '+type+' light');
 }
 export function addAudioEmitter(){
  if(state.playing)return;
- const id=state.nextId++;state.entities.push({id,name:'Audio Source',type:'object',x:410,y:260,w:28,h:28,elevation3d:1,color:'#84dcee',collision3d:false,visible:false,
- audioEnabled:true,audioClip:'vehicle',audioGain:.55,audioRange:18,audioInterval:3,audioLoop:true,audioSpatial:true});
- state.selected=[id];record('Ajouter Audio Source');notify();
+ const id=state.nextId;commitCreatedEntity({id,name:'Audio Source',type:'object',x:410,y:260,w:28,h:28,elevation3d:1,color:'#84dcee',collision3d:false,visible:false,
+ audioEnabled:true,audioClip:'vehicle',audioGain:.55,audioRange:18,audioInterval:3,audioLoop:true,audioSpatial:true},'Ajouter Audio Source');
 }
 export function deleteSelected(){
  if(state.playing||!state.selected.length)return;

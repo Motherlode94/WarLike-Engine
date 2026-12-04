@@ -378,3 +378,21 @@ test('PM.05 Unity-style named actions use per-entity bindings and stable frame e
  s.ctx.previousKeys.clear();s.ctx.keys.add('gamepad0:button2');s.step();assert.equal(owner.x,64);
  owner.inputActions.enabled=false;s.ctx.previousKeys.clear();s.step();assert.equal(owner.x,64);
 });
+
+test('PM.06 locomotion adapters compile and publish actual body velocity to Animator parameters',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const parameters=[{name:'Speed',type:'float',default:0},{name:'VerticalSpeed',type:'float',default:0},{name:'Moving',type:'bool',default:false},{name:'Grounded',type:'bool',default:false}];
+ for(const mode of ['2d','3d']){
+  const name=mode==='2d'?'LocomotionAnimator2D':'LocomotionAnimator3D';
+  const source=await readFile(new URL('../examples/gameplay/'+mode+'/'+name+'.wls',import.meta.url),'utf8');ok(source);
+  const owner={id:1,name:'Hero',x:0,y:0,w:64,h:64,depth3d:64,elevation3d:0,rotation:0,animatorGraph:{entry:'idle',states:[{id:'idle',clip:'Idle',duration:1}],transitions:[],parameters:structuredClone(parameters)},warScripts:[attach(name)]};
+  if(mode==='2d')owner.rigidbody2d={enabled:true,bodyType:'dynamic',mass:1,gravityScale:0,vx:192,vy:0};
+  else{owner.characterController={enabled:true};owner._characterController={isGrounded:true,velocity:{x:3,y:0,z:4},collisionFlags:0,verticalSpeed:0};}
+  const s=scene([owner],{mode,scripts:{[name]:source}});s.step();
+  assert.equal(owner.animatorParameters.Speed,mode==='2d'?3:5);
+  assert.equal(owner.animatorParameters.Moving,true);
+  if(mode==='3d')assert.equal(owner.animatorParameters.Grounded,true);
+  if(mode==='2d')owner.rigidbody2d.vx=0;else owner._characterController.velocity={x:0,y:0,z:0};
+  s.step();assert.equal(owner.animatorParameters.Speed,0);assert.equal(owner.animatorParameters.Moving,false);
+ }
+});

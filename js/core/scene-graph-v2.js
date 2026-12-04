@@ -176,6 +176,18 @@ export function reparentEntities(entities,id,parentId){
 export function deleteEntitySubtrees(entities,ids){
  const removed=new Set();
  for(const id of ids)for(const child of descendants(entities,id))removed.add(child);
+ // Junctions depend on every source road, independently of hierarchy parenting.
+ // Iterate to closure because a removed junction can itself own a road subtree.
+ let changed=true;
+ while(changed){
+  changed=false;
+  const removedRoads=new Set(entities.filter(o=>removed.has(o.id)&&o.roadSpline).map(o=>o.id));
+  for(const o of entities){
+   if(removed.has(o.id)||!Array.isArray(o.roadJunction3d?.roadIds)||!o.roadJunction3d.roadIds.some(id=>removedRoads.has(id)))continue;
+   for(const child of descendants(entities,o.id))removed.add(child);
+   changed=true;
+  }
+ }
  return {entities:entities.filter(o=>!removed.has(o.id)),removed};
 }
 // Unity naming for duplicates: "Cube" -> "Cube (1)", "Cube (1)" -> "Cube (2)",

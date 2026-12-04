@@ -44,3 +44,15 @@ test('clipboard paste never retains an orphaned parent',()=>{
  const joinedResult=pasteEntitiesPayload(joined,{entities:scene,mode:'3d',nextId:5});
  assert.deepEqual(joinedResult.entities.slice(4).map(o=>o.parentId),[null,5,6]);
 });
+
+test('deleting Gaia roads removes dependent junctions and their children only',()=>{
+ const scene=[{id:1},{id:2,parentId:1,roadSpline:{}},{id:3,roadSpline:{}},{id:4,roadSpline:{}},{id:5,roadJunction3d:{roadIds:[2,3]}},{id:6,parentId:5},{id:7,roadJunction3d:{roadIds:[3,4]}}];
+ const before=structuredClone(scene);
+ for(const ids of [[1],[2],[1,2,5]]){
+  const result=deleteEntitySubtrees(scene,ids);
+  assert.ok(result.removed.has(2));assert.ok(result.removed.has(5));assert.ok(result.removed.has(6));
+  assert.deepEqual(result.entities.filter(o=>o.id>=3).map(o=>o.id),[3,4,7]);
+ }
+ assert.deepEqual(deleteEntitySubtrees(scene,[5]).entities.map(o=>o.id),[1,2,3,4,7]);
+ assert.deepEqual(scene,before);
+});

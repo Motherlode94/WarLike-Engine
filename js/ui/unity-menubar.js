@@ -21,6 +21,7 @@ import {canSetSibling} from '../core/editor-sibling-order.js';
 import {toggleMaximizeScene} from './docking.js';
 import {openShortcutsWindow} from './editor-shortcuts.js';
 import {openLightingWindow} from './lighting-window.js';
+import {openGraphicsQualityWindow} from './render-quality-low.js';
 
 const MENU_ORDER=['Fichier','Édition','Assets','GameObject','Component','Game','Outils','Window','Aide'];
 const byId=id=>document.getElementById(id);
@@ -420,7 +421,8 @@ function menuSpec(){
     proxy('Timeline','#timelineDockTab')
    ]),
    sub('Rendering',[
-    action('Lighting',()=>openLightingWindow(),()=>true)
+    action('Lighting',()=>openLightingWindow(),()=>true),
+    action('Qualité graphique',()=>openGraphicsQualityWindow(),()=>!!document.querySelector('.render-quality-panel'))
    ]),
    sub('Scene View',[
     proxy('Gizmos','#sceneGizmosToggle',{checked:()=>byId('sceneGizmosToggle')?.getAttribute('aria-pressed')==='true'}),

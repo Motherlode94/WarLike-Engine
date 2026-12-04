@@ -1,6 +1,7 @@
 import {slimeQuestScripts} from '../../script-editor/slime-quest-scripts.js';
 import {applyScriptSave,newId} from '../../script-editor/core.js';
 import {bindPrefabDrag} from './prefab-drag-drop.js';
+import {animatedSpriteObject,storedZipFiles} from '../core/animated-sprites.js';
 import {bindBehaviorDrag} from './editor-behavior-drag-drop.js';
 import {listProjectDocuments,projectCreateTypes,removeProjectDocument} from './project-create-browser.js';
 import {kaykitModels3d} from '../assets/kaykit-game-assets.js';
@@ -187,8 +188,22 @@ export function initVisualAssetPacks(){
  const resetPage=()=>{page=1;render();root.scrollTop=0;grid.scrollTop=0};
  select.onchange=()=>{search.value='';author.value='';category.value='';animatedInput.checked=false;resetPage()};search.oninput=resetPage;author.onchange=category.onchange=animatedInput.onchange=resetPage;
  previousPage.onclick=()=>{page--;render();root.scrollTop=0;grid.scrollTop=0};nextPage.onclick=()=>{page++;render();root.scrollTop=0;grid.scrollTop=0};
- const upload=element('details','free-sprite-import'),summary=element('summary','','Importer mes sprites PNG'),input=element('input'),status=element('small');input.type='file';input.accept='image/png';input.multiple=true;input.setAttribute('aria-label','Importer de vrais sprites PNG');upload.append(summary,input,status);results.append(upload);
- input.onchange=async()=>{if(state.playing||workspace.mode!=='2d'){status.textContent='Ouvre un projet 2D en édition.';return}let count=0;for(const file of [...input.files].slice(0,24)){if(file.type!=='image/png'||file.size>1024*1024)continue;const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file)});state.entities.push({id:state.nextId++,name:file.name.replace(/\.png$/i,''),type:'object',x:120+count*30,y:100,w:64,h:64,color:'#96a5b8',spriteDataUrl:data});count++}if(count){state.selected=[state.entities.at(-1).id];record('Importer '+count+' PNG');notify()}status.textContent=count+' PNG ajoutés et intégrés au projet.';input.value=''};
+ const upload=element('details','free-sprite-import'),summary=element('summary','','Importer mes sprites PNG (ou une feuille WarLike ANIMATED)'),input=element('input'),status=element('small');input.type='file';input.accept='image/png,.zip,application/zip,.json,application/json';input.multiple=true;input.setAttribute('aria-label','Importer de vrais sprites PNG ou une feuille de sprites WarLike ANIMATED (zip, ou PNG + .sprites.json)');upload.append(summary,input,status);results.append(upload);
+ // Plain PNGs become sprites; a WarLike ANIMATED sheet (its zip, or its PNG with its .sprites.json) becomes a sprite
+ // with its Sprite Animation 2D clips.
+ const dataUrl=bytes=>{let text='';for(let i=0;i<bytes.length;i+=32768)text+=String.fromCharCode(...bytes.subarray(i,i+32768));return 'data:image/png;base64,'+btoa(text)};
+ input.onchange=async()=>{if(state.playing||workspace.mode!=='2d'){status.textContent='Ouvre un projet 2D en édition.';return}
+  let count=0,sheets=0;const problems=[],files=[...input.files].slice(0,24),used=new Set();
+  const sheet=(json,png,label)=>{if(!png)throw Error(label+' : image '+(json?.image||'PNG')+' introuvable.');if(png.length>1024*1024)throw Error(label+' : image de plus de 1 Mo.');
+   state.entities.push(animatedSpriteObject({json,dataUrl:dataUrl(png),id:state.nextId++,x:120+count*30,y:100}));count++;sheets++};
+  for(const file of files){const lower=file.name.toLowerCase();try{
+   if(lower.endsWith('.zip')){const entries=storedZipFiles(await file.arrayBuffer()),jsonName=[...entries.keys()].find(n=>/\.sprites\.json$/i.test(n));if(!jsonName)throw Error(file.name+' : pas de .sprites.json');
+    const json=JSON.parse(new TextDecoder().decode(entries.get(jsonName)));sheet(json,entries.get(json.image)||[...entries].find(([n,b])=>b&&/\.png$/i.test(n))?.[1],file.name);used.add(file)}
+   else if(lower.endsWith('.json')){const json=JSON.parse(await file.text()),png=files.find(f=>f.name===json.image)||files.find(f=>f.type==='image/png'&&!used.has(f));if(png)used.add(png);
+    sheet(json,png?new Uint8Array(await png.arrayBuffer()):null,file.name);used.add(file)}}catch(e){problems.push(e.message);used.add(file)}}
+  for(const file of files){if(used.has(file)||file.type!=='image/png'||file.size>1024*1024)continue;const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file)});state.entities.push({id:state.nextId++,name:file.name.replace(/\.png$/i,''),type:'object',x:120+count*30,y:100,w:64,h:64,color:'#96a5b8',spriteDataUrl:data});count++}
+  if(count){state.selected=[state.entities.at(-1).id];record('Importer '+count+' sprite(s)');notify()}
+  status.textContent=count+' sprite(s) ajouté(s) et intégré(s) au projet'+(sheets?', dont '+sheets+' feuille(s) animée(s) WarLike ANIMATED':'')+'.'+(problems.length?' '+problems.join(' · '):'');input.value=''};
  document.querySelectorAll('[data-warlike-open-pack]').forEach(b=>b.addEventListener('click',()=>{const requested=b.dataset.warlikeOpenPack;if(workspace.mode!==requested){const switcher=document.getElementById(requested==='3d'?'workspace3d':'workspace2d');if(!switcher?.disabled)switcher?.click();if(workspace.mode!==requested){document.getElementById('hubOpen')?.click();return}}document.getElementById('projectTab')?.click();document.querySelectorAll('.studio-menubar details[open]').forEach(d=>d.open=false);search.value='';render();root.scrollIntoView({block:'nearest'});search.focus()}));
  document.addEventListener('warlike:workspace',()=>{if(mode!==workspace.mode)select.value='';mode=workspace.mode;search.value='';render()});document.addEventListener('warlike:change',()=>{if(mode!==workspace.mode){select.value='';mode=workspace.mode;search.value='';render()}else if(projectSignature()!==lastProjectSignature)render()});document.addEventListener('warlike:project',render);document.addEventListener('warlike:project-documents-changed',render);document.addEventListener('warlike:prefabs',render);window.addEventListener('storage',event=>{if(event.key==='warlike.prefabs.library.v1')render()});render();
 }

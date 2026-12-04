@@ -30,7 +30,13 @@ import {solidCollider2d} from './physics-2d.js';
 import {defaultBoxCollider2d} from './unity-physics-2d.js';
 import {record,renderHistory} from './history.js';
 import {setCamera} from './camera.js';
-export function addEntity(type='object'){if(state.playing)return;const id=state.nextId++;state.entities.push({id,name:(type==='player'?'Player ':type==='character'?'Character ':'Object ')+id,type,x:80+id*20,y:80+id*15,w:type==='character'?64:type==='player'?38:64,h:type==='character'?96:type==='player'?38:64,color:type==='player'?'#41cdb5':'#8195ef',...(type==='character'?{skin:'scout',animation:'idle'}:{})});state.selected=[id];record('Créer '+type);notify()}
+import {planEditorCreation} from './editor-creation-plan.js';
+/** @param {SceneObject} item @param {string} label */
+function commitCreatedEntity(item,label){
+ const plan=planEditorCreation(state.entities,item.id+1,[item],item.id);
+ replaceEntities(plan.entities,'scene');state.nextId=plan.nextId;state.selected=plan.selected;record(label);notify();
+}
+export function addEntity(type='object'){if(state.playing)return;const id=state.nextId;commitCreatedEntity({id,name:(type==='player'?'Player ':type==='character'?'Character ':'Object ')+id,type,x:80+id*20,y:80+id*15,w:type==='character'?64:type==='player'?38:64,h:type==='character'?96:type==='player'?38:64,color:type==='player'?'#41cdb5':'#8195ef',...(type==='character'?{skin:'scout',animation:'idle'}:{})},'Créer '+type)}
 /**
  * The scene object a 2D catalog asset creates (not added to the scene), or null for an unknown asset.
  * @param {string} assetId
@@ -50,11 +56,11 @@ export function prefab2dEntity(assetId,id){
  */
 export function addPrefab(assetId,{position=null}={}){
  if(state.playing)return;const asset=getAsset(assetId);if(!asset)return;
- const id=state.nextId++;const item=/** @type {SceneObject} */(prefab2dEntity(assetId,id));
+ const id=state.nextId;const item=/** @type {SceneObject} */(prefab2dEntity(assetId,id));
  if(position&&Number.isFinite(position.x)&&Number.isFinite(position.y)){item.x=Math.round(position.x-(item.w||0)/2);item.y=Math.round(position.y-(item.h||0)/2)}
  // Dropped on an isometric tilemap: its foot stands on the centre of the diamond under it.
  placeOnIso2d(item,state.entities);
- state.entities.push(item);state.selected=[id];record('Ajouter '+asset.name);notify();
+ commitCreatedEntity(item,'Ajouter '+asset.name);
 }
 export function addLight(type='point'){
  if(state.playing)return;

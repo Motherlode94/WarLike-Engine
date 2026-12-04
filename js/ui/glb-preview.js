@@ -2,7 +2,9 @@
 import {getModelGeometry,getTextureImage} from '../assets/real-models-3d.js';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 export async function renderGlbPreview(canvas,id){
- const ctx=canvas.getContext('2d');if(!ctx)return;
+ // CPU-backed canvas: thousands of small triangles, then read back as an image (toDataURL); on a GPU
+ // canvas that readback stalls the editor (≈0.6 s per thumbnail on a software GPU).
+ const ctx=canvas.getContext('2d',{willReadFrequently:true});if(!ctx)return;
  const width=canvas.width,height=canvas.height,data=await getModelGeometry(id),faces=[],textureSamples=new Map();
  ctx.clearRect(0,0,width,height);
  const stride=Math.max(1,Math.ceil(data.triangleCount/6000));let index=0;

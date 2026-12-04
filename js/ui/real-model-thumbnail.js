@@ -18,6 +18,24 @@ const thumbnailPlaceholder=(title,subtitle)=>{
  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" rx="10" fill="#1a2e3f"/><text x="60" y="54" fill="#b9d8e7" font-size="12" text-anchor="middle" font-family="Arial">'+title+'</text><text x="60" y="74" fill="#86a7ba" font-size="10" text-anchor="middle" font-family="Arial">'+subtitle+'</text></svg>';
  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
 };
+// Geometry previews parse a GLB and raster it on the main thread: run them one by one in idle time,
+// so a panel full of cards never freezes the editor.
+const previewQueue=[];let previewRunning=false;
+const idle=()=>new Promise(resolve=>typeof requestIdleCallback==='function'?requestIdleCallback(()=>resolve(),{timeout:500}):setTimeout(resolve,16));
+function queueGeometryPreview(wanted,run){
+ return new Promise((resolve,reject)=>{previewQueue.push({wanted,run,resolve,reject});pumpPreviews()});
+}
+async function pumpPreviews(){
+ if(previewRunning)return;previewRunning=true;
+ try{while(previewQueue.length){const job=previewQueue.shift();if(!job.wanted()){job.resolve(null);continue}await idle();if(!job.wanted()){job.resolve(null);continue}try{job.resolve(await job.run())}catch(error){job.reject(error)}}}
+ finally{previewRunning=false}
+}
+const pending=new WeakMap();let observer=null;
+function whenNearView(image,start){
+ if(typeof IntersectionObserver!=='function'){start();return}
+ observer??=new IntersectionObserver(entries=>{for(const entry of entries){if(!entry.isIntersecting)continue;observer.unobserve(entry.target);const run=pending.get(entry.target);pending.delete(entry.target);run?.()}},{rootMargin:'200px'});
+ pending.set(image,start);observer.unobserve(image);observer.observe(image);
+}
 export function assignModelThumbnail(image,id){
  const entry=model3dById(id);
  const official=entry?.url?.match(/\/Models\/([^/]+)\/glTF-Binary\/[^/]+\.glb(?:\?.*)?$/);
@@ -34,7 +52,9 @@ export function assignModelThumbnail(image,id){
   image.onerror=null;
   image.dataset.modelStatus='loading';
   image.src=thumbnailPlaceholder('GLB','Calcul aperçu…');
-  realModelThumbnail(id).then(src=>{
+  // One preview at a time, when the editor is idle; a card replaced or removed meanwhile is skipped.
+  queueGeometryPreview(()=>current()&&image.isConnected,()=>realModelThumbnail(id)).then(src=>{
+   if(src==null)return;
    if(!current())return;
    image.onerror=null;
    image.src=src;
@@ -64,6 +84,7 @@ export function assignModelThumbnail(image,id){
   };
   image.src=url;
  };
+ const start=()=>{if(!current())return;
  if(entry?.thumbnailUrl)resolveThumbnailUrl(entry.thumbnailUrl).then(src=>{
   // Resolved asynchronously from the pack sheet: attach handlers only now, so the placeholder's
   // own load event cannot be mistaken for the thumbnail's.
@@ -78,4 +99,8 @@ export function assignModelThumbnail(image,id){
   image.onerror=()=>{image.onload=null;renderGeometry()};
   image.src=src;
  });else tryScreenshot();
+ };
+ // Off-screen cards (other pages, folded lists) wait until they come near the view: opening a project
+ // no longer crops or computes a hundred thumbnails nobody sees.
+ whenNearView(image,start);
 }

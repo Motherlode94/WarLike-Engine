@@ -95,3 +95,13 @@ Quand une demande touche aux jeux, la question à se poser est : *qu'est-ce qui 
 - Contourner cette règle en nommant « générique » un code qui ne sert qu'un seul jeu.
 
 Cette règle complète WL-SCOPE-001 : le gel interdit les nouveaux genres ; WL-ENGINE-001 précise que, même hors gel, le moteur sert les genres par des outils et ne code jamais leur gameplay.
+
+## Règle WL-CI-001 : aucun fichier que deux pull requests modifient au même endroit
+
+Deux pull requests ouvertes en même temps ne doivent jamais entrer en conflit à cause de la CI ou d'un fichier généré.
+
+1. **`js/runtime/player.bundle.js` n'est jamais commité dans une pull request.** C'est un fichier généré d'une seule ligne : deux PR qui le commitent sont toujours en conflit. Chaque job de CI le reconstruit (`npm run build:runtime`) avant de tester, et `main` le reconstruit et le commite après la fusion. Si une PR le modifie, la CI l'arrête et donne la commande à lancer : `git fetch origin && git checkout origin/main -- js/runtime/player.bundle.js`.
+2. **Aucun workflow ne nomme une branche de travail.** Pas de liste `branches: [main, feat/…]`, pas de `refs/heads/feat/…`, pas de `git push origin HEAD:feat/…` : chaque PR ajoutait son nom à la même ligne, d'où un conflit à chaque fois. Seule `main` peut être nommée.
+3. `runtime-files.json` et `js/core/player-modules.js` restent commités (`npm run build:runtime`) : ce sont des listes ligne par ligne qui se fusionnent sans conflit.
+
+`tests/ci-generated-files.test.mjs` fait respecter ces trois points.

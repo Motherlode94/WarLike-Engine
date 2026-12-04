@@ -19,6 +19,7 @@ jobs:
       - name: Install browser dependencies
         run: |
           npm install --no-package-lock
+          npm run build:runtime   # WL-CI-001
           bash .github/scripts/install-chromium.sh
       - name: Confirm clean starter has only 3 objects
         run: node --test tests/clean-starter-scene.test.mjs

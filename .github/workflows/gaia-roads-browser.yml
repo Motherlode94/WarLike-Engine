@@ -1,0 +1,28 @@
+name: Gaia Roads Browser Acceptance (#159)
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  gaia-roads:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock
+      - run: bash .github/scripts/install-chromium.sh
+      - run: npm run build:runtime
+      - run: node --test tests/gaia-road-*.test.mjs
+      - name: Hill, road on the slope, junction, Inspector, Undo, car in Play, save and reopen, Web export
+        run: node scripts/test-gaia-roads-browser.mjs
+      - name: Upload screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gaia-roads-browser
+          path: .validation-tools/gaia-roads/
+          if-no-files-found: warn

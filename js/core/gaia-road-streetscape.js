@@ -49,6 +49,19 @@ function sectionAt(sections,distances,distance){
  }
  return sections.at(-1);
 }
+/** The streetscape settings a road owns (Gaia toolbar and Inspector share this list). */
+export const ROAD_STREETSCAPE_FIELDS=Object.freeze([
+ Object.freeze({key:'sidewalkWidth',label:'Trottoir (m)',min:.6,max:6,step:.1,fallback:1.8}),
+ Object.freeze({key:'curbHeight',label:'Bordure (m)',min:.04,max:.35,step:.01,fallback:.12}),
+ Object.freeze({key:'stripeWidth',label:'Passage (m)',min:.15,max:.7,step:.01,fallback:.48})
+]);
+/** Sets one streetscape value on a road entity. Returns false when the value is out of range or unchanged. */
+export function setRoadStreetscape(entity,key,value){
+ const field=ROAD_STREETSCAPE_FIELDS.find(f=>f.key===key);if(!field)throw Error('Unknown streetscape setting');
+ if(typeof value!=='number'||!Number.isFinite(value)||value<field.min||value>field.max)return false;
+ if(value===(entity.roadStreetscape3d?.[key]??field.fallback))return false;
+ entity.roadStreetscape3d={...entity.roadStreetscape3d,[key]:value};return true;
+}
 export function roadStreetscapeBuffers3d(road,terrains,junctions=[],{sidewalkWidth=1.8,curbHeight=.12,stripeWidth=.48}={}){
  if(!validRoadSpline(road)||!Array.isArray(terrains)||!Array.isArray(junctions))throw Error('Invalid Gaia streetscape sources');
  if(!Number.isFinite(sidewalkWidth)||sidewalkWidth<.6||sidewalkWidth>6||

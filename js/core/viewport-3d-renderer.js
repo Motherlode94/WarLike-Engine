@@ -35,7 +35,7 @@ import {get3dAsset} from '../assets/catalog-3d.js';
 import {getAsset} from '../assets/catalog.js';
 import {getModelGeometry,getTextureImage,onModelForgotten} from '../assets/real-models-3d.js';
 import {glbVisualPlacement3d} from './glb-visual-transform-3d.js';
-import {graphicsProfile3d,isSoftwareRendererName,renderQuality,setSoftwareRenderer3d,viewportPixelSize} from './render-quality.js';
+import {graphicsProfile3d,isSoftwareRendererName,renderQuality,setSoftwareRenderer3d,viewportPixelSize,shadows3dEnabled,qualityRenderScale3d,levelPost3d} from './render-quality.js';
 import {inputActionHint} from './input-actions.js';
 import {installContextRecovery} from './webgl-context-recovery.js';
 import {lighting,sunAt,visibleLights} from './lighting.js';
@@ -701,7 +701,7 @@ export function createRenderer3d(vp){
  view3d.enabled=workspace.mode==='3d';
  installContextRecovery(canvas,{build:!!globalThis.__WARLIKE_BUILD__,onLost(){view3d.contextLost=true;document.dispatchEvent(new Event('warlike:webgl-context-lost'))}});
  const dynamicResolution=vp.dynamicResolution=createDynamicResolution();view3d.renderScale=1;view3d.dynamicResolutionStats=()=>dynamicResolution.stats();
- const resize=vp.resize=()=>{const {width:w,height:h}=viewportPixelSize(host.clientWidth,host.clientHeight,(window.devicePixelRatio||1)*(view3d.renderScale||1));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}gl.viewport(0,0,w,h)};
+ const resize=vp.resize=()=>{const {width:w,height:h}=viewportPixelSize(host.clientWidth,host.clientHeight,(window.devicePixelRatio||1)*(view3d.renderScale||1)*qualityRenderScale3d());if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}gl.viewport(0,0,w,h)};
  const fxRenderer=createFxRenderer3d(gl);view3d.fxStats=fxRenderer.stats;
  // Line / Trail Renderer ribbons and Lens Flares (Unity Effects).
  const effectRenderer=createEffectRenderer3d(gl);
@@ -719,7 +719,7 @@ export function createRenderer3d(vp){
   // Weather › global temperature: the water of the scene freezes, thaws or steams with it (every frame, editor and game).
   view3d.globalTemperature=setGlobalWaterTemperature(environmentTemperature(state.entities,lighting.hour,{playing:state.playing}));
   const atmosphere=atmosphereFrame(state.entities,sunAt(undefined,state.entities,{sunSource:sunSourceId(gameProject.lighting)}),lighting.hour,{playing:state.playing,manualSun:state.entities.some(o=>o?.lightType==='directional'&&o.lightDirectionMode==='transform'&&o.enabled!==false&&o.lightEnabled!==false)}),solar=atmosphere.solar;
-  const viewCamera=vp.camera();view3d.lastCamera=viewCamera;const volumeFrame=resolveVolumes(state.entities,viewCamera.eye,{sceneFog:renderSettingsFog(gameProject.lighting),post:graphicsProfile3d().post,weatherFog:atmosphere.fog}),sceneFog=underwaterFog(volumeFrame.fog,viewCamera);const waterRipples=updateWaterRipples(now/1000);view3d.waterRipples=waterRipples.length;view3d.volumes=volumeFrame.count;
+  const viewCamera=vp.camera();view3d.lastCamera=viewCamera;const volumeFrame=resolveVolumes(state.entities,viewCamera.eye,{sceneFog:renderSettingsFog(gameProject.lighting),post:graphicsProfile3d().post,weatherFog:atmosphere.fog});volumeFrame.post=levelPost3d(volumeFrame.post);const sceneFog=underwaterFog(volumeFrame.fog,viewCamera);const waterRipples=updateWaterRipples(now/1000);view3d.waterRipples=waterRipples.length;view3d.volumes=volumeFrame.count;
   // The share of the sky taken by the fog; with a Sky component the sky pass does it per pixel.
   const skyHaze=sceneFog.blend*sceneFog.sky,clearSolar=skyHaze>0&&!atmosphere.sky?{...solar,sky:solar.sky.map((v,i)=>v+(sceneFog.color[i]-v)*skyHaze)}:solar;
   // Unity camera output: Viewport Rect, Clear Flags, Background, Depth order.
@@ -777,7 +777,7 @@ export function createRenderer3d(vp){
   gl.uniform1fv(u.lightSpot,new Float32Array(lamps.map(l=>l.spot?1:0).concat(Array(8-lamps.length).fill(0))));
   gl.uniform1fv(u.lightInner,new Float32Array(padded('inner',-2)));
   // Shadowed Point / Spot lights of this frame (only with the 3D shadows quality option).
-  const localTiles=localShadowAtlas&&renderQuality.shadows3d?planLocalShadows3d(lamps):lamps.map(()=>-1);
+  const localTiles=localShadowAtlas&&shadows3dEnabled()?planLocalShadows3d(lamps):lamps.map(()=>-1);
   gl.uniform4fv(u.lightShadow,new Float32Array(Array.from({length:8},(_,i)=>{const l=lamps[i],t=localTiles[i]??-1;return t<0?[-1,0,0,1]:[t,l.shadowStrength,l.shadows==='soft'?1:0,l.spot?localShadowViews3d(l,t)[0].factor:1]}).flat()));
   gl.uniform1i(u.localShadows,0);
   {const ambient=ambientColors3d(gameProject.lighting);gl.uniform3fv(u.ambientSky,ambient.sky.map(v=>v*ambient.intensity));gl.uniform3fv(u.ambientGround,ambient.ground.map(v=>v*ambient.intensity));gl.uniform1i(u.ambientCustom,ambient.custom?1:0);gl.uniform1f(u.ambientScale,ambient.intensity)}
@@ -861,7 +861,7 @@ export function createRenderer3d(vp){
   const cullActive=view3d.frustumCulling!==false&&cameraStack.length<=1&&(state.playing||!timelinePreview.cameraId&&!state.entities.some(e=>e.sceneCamera3d&&state.selected.includes(e.id)));
   // The sun's shadow volume is the same for every camera: an object outside it
   // is left out of the shadow pass even when frustum culling itself is off.
-  const cullShadowFrame=view3d.frustumCulling!==false&&shadowMap&&renderQuality.shadows3d&&solar.intensity>.035&&solar.shadows!=='none'?sunShadowFrame3d(cam,solar.direction,sunShadowOptions):null;
+  const cullShadowFrame=view3d.frustumCulling!==false&&shadowMap&&shadows3dEnabled()&&solar.intensity>.035&&solar.shadows!=='none'?sunShadowFrame3d(cam,solar.direction,sunShadowOptions):null;
   // Shadowed Point / Spot lights: an object outside the camera but in their reach still casts into view.
   const localShadowSpheres=lamps.filter((l,i)=>localTiles[i]>=0).map(l=>({c:l.position,r:l.range}));
   const socketParents=cullActive?new Set(state.entities.map(e=>e.socket3d?.targetId).filter(id=>id!==undefined&&id!==null)):null;
@@ -1274,7 +1274,7 @@ export function createRenderer3d(vp){
   // Render all opaque geometry from the sun before drawing its lit version.
   // Reusing the exact draw commands ensures GLB animation, scale and affine
   // transforms cast in the same places that their meshes appear.
-  const lightFrame=shadowMap&&renderQuality.shadows3d&&solar.intensity>.035&&solar.shadows!=='none'&&opaqueDraws.length
+  const lightFrame=shadowMap&&shadows3dEnabled()&&solar.intensity>.035&&solar.shadows!=='none'&&opaqueDraws.length
    ?sunShadowFrame3d(cam,solar.direction,sunShadowOptions):null;
   if(lightFrame){
    // Detach the previous frame's sampling binding before writing to this texture.

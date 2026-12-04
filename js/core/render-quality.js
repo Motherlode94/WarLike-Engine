@@ -1,9 +1,15 @@
 // WarLike rendering controls shared by the existing 2D/3D workspaces.
 const KEY='warlike.render.quality.v1';
-const defaults={lighting2d:true,ambient2d:.72,lightRadius2d:210,shadows2d:true,shadows3d:true,exposure3d:1.15,fog3d:.01,graphics3d:'auto'};
+const defaults={lighting2d:true,ambient2d:.72,lightRadius2d:210,shadows2d:true,shadows3d:true,exposure3d:1.15,fog3d:.01,graphics3d:'auto',lowResolution3d:.75};
+/** Render resolutions offered by the « Bas » level (share of the view's pixels on each axis). */
+export const LOW_RESOLUTIONS_3D=Object.freeze([.5,.67,.75,1]);
 // 3D graphics levels (like Unity Quality Settings). A per-browser display preference:
 // it never touches project or save data. 'legacy' reproduces the previous renderer exactly.
 export const GRAPHICS_LEVELS_3D=Object.freeze({
+ // « Bas » (low): for modest computers. No dynamic 3D shadows (sun and lamps), no post-processing, the image
+ // drawn at a reduced resolution (setting lowResolution3d) then scaled to the view. Textures, materials, fog,
+ // lights and colours are kept, and nothing of the game changes (physics, collisions, scripts).
+ low:{label:'Bas',toneMapping:1,softShadows:false,shadowSize:1024,shadows:false,post:{enabled:false}},
  legacy:{label:'Classique (ancien rendu)',toneMapping:0,softShadows:false,shadowSize:1024,post:{enabled:false}},
  high:{label:'Élevé',toneMapping:1,softShadows:true,shadowSize:2048,post:{enabled:true,fxaa:true,bloom:true,bloomIntensity:.45,vignette:.18}},
  ultra:{label:'Ultra',toneMapping:1,softShadows:true,shadowSize:4096,post:{enabled:true,fxaa:true,bloom:true,bloomIntensity:.6,bloomScatter:.7,vignette:.24,contrast:1.06,saturation:1.08}}
@@ -15,6 +21,13 @@ export const isSoftwareRendererName=name=>/swiftshader|llvmpipe|softpipe|softwar
 export function setSoftwareRenderer3d(flag){softwareRenderer3d=!!flag;return softwareRenderer3d;}
 export function resolvedGraphicsLevel3d(level=renderQuality.graphics3d){return level==='auto'||!Object.hasOwn(GRAPHICS_LEVELS_3D,level)?(softwareRenderer3d?'legacy':'high'):level;}
 export function graphicsProfile3d(level=renderQuality.graphics3d){return GRAPHICS_LEVELS_3D[resolvedGraphicsLevel3d(level)];}
+/** Dynamic 3D shadows this frame: the « Ombres du soleil 3D » option, unless the level has no shadows (« Bas »). */
+export function shadows3dEnabled(){return !!renderQuality.shadows3d&&graphicsProfile3d().shadows!==false}
+/** Post-processing of a frame at the « Bas » level: what Volume components ask for is kept (colour grading,
+ *  vignette) except bloom, the costly multi-pass effect. Other levels: unchanged. */
+export function levelPost3d(post){return resolvedGraphicsLevel3d()==='low'&&post&&post.bloom?{...post,bloom:false,bloomIntensity:0}:post}
+/** Share of the view's pixels drawn on each axis by the level (« Bas »: lowResolution3d, others: 1). */
+export function qualityRenderScale3d(){return resolvedGraphicsLevel3d()==='low'?renderQuality.lowResolution3d:1}
 const clamp=(v,a,b,d)=>Number.isFinite(Number(v))?Math.min(b,Math.max(a,Number(v))):d;
 export const renderQuality={...defaults};
 // Keep the 3D drawing buffer bounded on high-DPI and large screens while preserving aspect ratio.
@@ -37,6 +50,7 @@ export function setRenderQuality(next){
  if('exposure3d'in next)renderQuality.exposure3d=clamp(next.exposure3d,.4,2.5,1.15);
  if('fog3d'in next)renderQuality.fog3d=clamp(next.fog3d,0,.045,.01);
  if('graphics3d'in next&&(next.graphics3d==='auto'||Object.hasOwn(GRAPHICS_LEVELS_3D,next.graphics3d)))renderQuality.graphics3d=next.graphics3d;
+ if('lowResolution3d'in next){const v=Number(next.lowResolution3d);if(LOW_RESOLUTIONS_3D.includes(v))renderQuality.lowResolution3d=v}
  return renderQuality;
 }
 export function loadRenderQuality(storage=globalThis.localStorage){

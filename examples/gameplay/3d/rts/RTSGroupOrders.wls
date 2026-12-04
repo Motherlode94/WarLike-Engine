@@ -24,7 +24,7 @@ public class RTSGroupOrders : MonoBehaviour {
   foreach(GameObject unit in units){
    RTSUnitOrders orders = unit.GetComponent<RTSUnitOrders>();
    if(orders != null && orders.selected){
-    int row = index / width;
+    int row = Mathf.FloorToInt(index / (float)width);
     int col = index % width;
     int rowCount = Mathf.Min(width,count-row*width);
     Vector3 offset = new Vector3((col-(rowCount-1)*0.5f)*spacing,0f,-row*spacing);

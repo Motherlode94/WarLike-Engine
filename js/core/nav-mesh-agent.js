@@ -294,7 +294,7 @@ export function updateNavMeshAgents(entities,dt,mode){
 /** @param {any} o @param {{x:number,y:number}} point @param {string} mode */
 export function warpAgent(o,point,mode){const p=agentPoint(o,mode);moveAgent(o,point.x-p.x,point.y-p.y);const s=agentState(o);s.path=[];s.vx=0;s.vy=0;s.destination=null;return true}
 /** @param {any} o */
-export function resetAgentPath(o){const s=agentState(o);s.path=[];s.destination=null;s.failed=false}
+export function resetAgentPath(o){const s=agentState(o);s.path=[];s.destination=null;s.failed=false;s.vx=0;s.vy=0;retryDelay.delete(o)}
 
 /** Deterministic destination slots on the existing navigation plane, in scene pixels.
  * @param {number} count @param {{x:number,y:number}} center @param {{x:number,y:number}} forward @param {string} shape @param {number} spacing

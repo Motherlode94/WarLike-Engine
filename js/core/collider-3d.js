@@ -1,6 +1,7 @@
 // Physics dimensions are meters; scene positions and visual sizes use 64 px/m.
 const n=(v,d=0)=>Number.isFinite(Number(v))?Number(v):d;
 const positive=(v,d)=>n(v)>0?n(v):d;
+export const MIN_AUTO_COLLIDER_SIZE_3D=1/64;
 export const defaultCollider3d=()=>({enabled:true,shape:'box',width:0,height:0,depth:0,radius:0,offsetX:0,offsetY:0,offsetZ:0});
 export const defaultJoint3d=()=>({enabled:true,kind:'hinge',targetId:0,anchorX:0,anchorY:0,anchorZ:0,targetAnchorX:0,targetAnchorY:0,targetAnchorZ:0,axisX:0,axisY:1,axisZ:0,limitsEnabled:false,minAngle:-90,maxAngle:90});
 // A Unity Character Controller makes the object a kinematic capsule. Older scenes keep their markers.
@@ -12,7 +13,7 @@ export function colliderGeometry3d(o){
   const height=Math.max(.02,n(cc.height,2)),radius=Math.max(.01,Math.min(n(cc.radius,.5),height/2));
   return {shape:'capsule',w:radius*2,h:height,d:radius*2,radius,halfHeight:Math.max(0,height/2-radius),offset:{x:n(cc.centerX),y:n(cc.centerY),z:n(cc.centerZ)}};
  }
- const c=o.collider3d||{},w=positive(c.width,Math.max(.015625,n(o.w,32)/64)),h=positive(c.height,Math.max(.015625,n(o.h,32)/64)),d=positive(c.depth,Math.max(.015625,n(o.depth3d,o.h||32)/64));
+ const c=o.collider3d||{},w=positive(c.width,Math.max(MIN_AUTO_COLLIDER_SIZE_3D,n(o.w,32)/64)),h=positive(c.height,Math.max(MIN_AUTO_COLLIDER_SIZE_3D,n(o.h,32)/64)),d=positive(c.depth,Math.max(MIN_AUTO_COLLIDER_SIZE_3D,n(o.depth3d,o.h||32)/64));
  const shape=['box','capsule','sphere'].includes(c.shape)?c.shape:characterBody3d(o)?'capsule':'box',radius=Math.max(.005,Math.min(positive(c.radius,Math.min(w,d,h)/2),shape==='capsule'?h/2:10000));
  return {shape,w,h,d,radius,halfHeight:Math.max(0,h/2-radius),offset:{x:n(c.offsetX),y:n(c.offsetY),z:n(c.offsetZ)}};
 }

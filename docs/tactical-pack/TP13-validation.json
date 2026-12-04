@@ -3,7 +3,7 @@
   "checks": [
     "Legacy 3D scene unchanged when opening the tool; explicit 8 m calibration restores proportions and enables an automatic box",
     "One Undo restores the original template; Redo restores calibration without changing IDs or unknown components",
-    "Invalid dimensions leave the scene untouched",
+    "Invalid dimensions and active boxes below the physics minimum leave the scene untouched",
     "Refresh and project reopen preserve calibrated dimensions, collider settings, clips and unknown data",
     "Rapier Play lands the actual tank on the floor; Stop restores the authored scene exactly",
     "2D projects do not expose or run the 3D calibration tool",
@@ -26,14 +26,14 @@
         "z": 0
       }
     },
-    "base": 0.24816315928243116,
+    "base": 0.2486290291859956,
     "custom": {
       "preserve": "exact"
     }
   },
   "date": "2026-12-04",
   "automatedNodeTests": {
-    "passed": 1971,
+    "passed": 1976,
     "failed": 0
   },
   "typecheck": "PASS",

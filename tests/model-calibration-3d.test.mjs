@@ -61,3 +61,17 @@ test('Rapier uses the calibrated box: actual tank falls and rests on the floor a
  const R=await loadRapier3d(),scene=createRapierScene(R,[floor,entity]);
  try{for(let i=0;i<240;i++)stepRapierScene(scene,1/60);assert.ok(Math.abs(entity.elevation3d)<.05,'base '+entity.elevation3d);assert.equal(entity.model3dId,asset.id);near(colliderGeometry3d(entity).w,8)}finally{disposeRapierScene(scene)}
 });
+
+test('tiny calibrated models reject an active box below the physics minimum without changing the source',()=>{
+ const asset=models.find(a=>a.id==='warlike-tactical-modern-battle-tank'),g=geometry(asset),source=prefab3d(asset.id),before=structuredClone(source);
+ assert.throws(()=>calibrateModelScene3d([source],source.id,g,{metres:.01,enableCollider:true}),/0,015625/);
+ assert.deepEqual(source,before);
+ const disabled=calibrateModelScene3d([source],source.id,g,{metres:.01,enableCollider:false}).entities[0];assert.equal(disabled.collision3d,false);near(disabled.w/64,.01);
+ const minimum=calibrateModelScene3d([source],source.id,g,{axis:'depth',metres:1/64,enableCollider:true}).entities[0];near(colliderGeometry3d(minimum).d,minimum.depth3d/64);near(lowest(minimum,{}),lowest(source,g));
+});
+test('resizing a legacy tiny automatic box preserves the actual clamped physical contact plane',()=>{
+ const asset=models.find(a=>a.id==='warlike-tactical-modern-battle-tank'),g=geometry(asset),source=prefab3d(asset.id);Object.assign(source,{w:.64,h:.24,depth3d:.23,elevation3d:2,collision3d:true,rotationX3d:15});
+ source.collider3d={enabled:true,shape:'box',width:0,height:0,depth:0,offsetX:0,offsetY:0,offsetZ:0};
+ const before=source.elevation3d+source.h/128+placementSupport3d(source,[0,1,0],{box:colliderGeometry3d(source)}).minimum;
+ const next=calibrateModelScene3d([source],source.id,g,{metres:4}).entities[0];near(lowest(next,{}),before);
+});

@@ -1,3 +1,4 @@
+import {collectPhysicsRide,readObservedPhysicsClock} from './physics-observation.mjs';
 // #159 — Gaia Road Editor, certified in a real browser (Chromium) on the 7 criteria:
 //  1. Creation from the editor: a hill sculpted with the Gaia brush, a road traced with the mouse from the plain up
 //     the slope (points land under the cursor), a point added, a second road across it, « ＋ Carrefours ».
@@ -81,7 +82,11 @@ try{
  await inPage(page,`const {state,notify}=await ${L('core/state.js')};state.selected=[];notify()`);
  await page.getByRole('button',{name:'Sélectionner Terrain',exact:true}).click();
  await page.getByRole('button',{name:'＋ Route'}).click();
- const D=await onGaia(-4,-9),E=await onGaia(-3,1);await page.mouse.click(D.x,D.y);await page.mouse.click(E.x,E.y);
+ // Keep the near endpoint clear of the floating Gaia toolbar.
+ await inPage(page,`const {view3d}=await ${L('core/viewport-3d-shared.js')};view3d.target=[0,0,0]`);await page.waitForTimeout(300);
+ const D=await onGaia(-4,-9),E=await onGaia(-3,1);
+ for(const point of [D,E])assert.ok(await page.evaluate(p=>document.elementFromPoint(p.x,p.y)?.id==='canvas3d',point),'road click must reach the canvas, not the floating Gaia toolbar');
+ await page.mouse.click(D.x,D.y);await page.mouse.click(E.x,E.y);
  await page.getByRole('button',{name:'Terminer'}).click().catch(()=>{});
  assert.equal((await roads()).length,2,'second road');
  // ---- 2. Inspector -----------------------------------------------------------------------------------------------
@@ -152,7 +157,7 @@ try{
  const rides=[];
  const sample=`const {state}=await ${L('core/state.js')},{roadSurfaceBuffers3d}=await ${L('core/gaia-road-spline.js')},{roadJunctionBuffers3d}=await ${L('core/gaia-road-junctions.js')},{heightfieldAt3d}=await ${L('core/gaia-terrain-physics.js')};${SURFACE}
   const o=state.entities.find(e=>e.name==='Voiture'),x=(o.x+o.w/2)/64,z=(o.y+o.depth3d/2)/64,t=tiles[0].terrainHeightfield;return {x,z,bottom:o.elevation3d,ground:heightfieldAt3d(t,x,z),surface:under(x,z)}`;
- for(let i=0;i<40;i++){await page.waitForTimeout(100);if(await allow.isVisible().catch(()=>false))await allow.click();rides.push(await inPage(page,sample))}
+ rides.push(...await collectPhysicsRide({read:()=>inPage(page,sample),clock:()=>readObservedPhysicsClock(page),wait:ms=>page.waitForTimeout(ms),beforeSample:async()=>{if(await allow.isVisible().catch(()=>false))await allow.click()}}));
  // Never below the road or junction surface under it (it would have gone through), and at rest exactly on it.
  const ride=list=>list.map(r=>[+r.x.toFixed(2),+r.z.toFixed(2),r.surface===null?null:+(r.bottom-r.surface).toFixed(3),+(r.bottom-r.ground).toFixed(2)]);
  const checkRide=(list,where)=>{
@@ -185,12 +190,13 @@ assert.ok(Math.hypot(rides.at(-1).x-rides[0].x,rides.at(-1).z-rides[0].z)>1,'the
  assert.ok(inGame);
  const gameSample=new Function(`return (async()=>{const I=m=>globalThis.__WARLIKE_IMPORT__('js/'+m);const {state}=await I('core/state.js'),{roadSurfaceBuffers3d}=await I('core/gaia-road-spline.js'),{roadJunctionBuffers3d}=await I('core/gaia-road-junctions.js'),{heightfieldAt3d}=await I('core/gaia-terrain-physics.js');${SURFACE}
   const o=state.entities.find(e=>e.name==='Voiture'),x=(o.x+o.w/2)/64,z=(o.y+o.depth3d/2)/64,t=tiles[0].terrainHeightfield;return {x,z,bottom:o.elevation3d,ground:heightfieldAt3d(t,x,z),surface:under(x,z)}})()`);
- const gameRide=[];for(let i=0;i<40;i++){await gamePage.waitForTimeout(100);gameRide.push(await gamePage.evaluate(gameSample))}
+ const gameRide=await collectPhysicsRide({read:()=>gamePage.evaluate(gameSample),clock:()=>readObservedPhysicsClock(gamePage),wait:ms=>gamePage.waitForTimeout(ms)});
  await gamePage.screenshot({path:path.join(output,'exported-game.png')});
  checkRide(gameRide,'exported game');
  assert.deepEqual(gameErrors,[]);
  checks.push(`exported game: 2 roads, the junction, the terrain; the car rolls ${Math.hypot(gameRide.at(-1).x-gameRide[0].x,gameRide.at(-1).z-gameRide[0].z).toFixed(2)} m, never below the surface (lowest ${Math.min(...gameRide.map(r=>r.bottom-r.surface)).toFixed(3)} m), rests on it`);
  assert.deepEqual(errors,[]);
+ report.physicsObservation={editor:{seconds:rides.at(-1).physicsSeconds,frames:rides.at(-1).physicsFrame,samples:rides.length},export:{seconds:gameRide.at(-1).physicsSeconds,frames:gameRide.at(-1).physicsFrame,samples:gameRide.length}};
  report.result='PASS';
 }catch(error){report.failure=String(error.stack||error);throw error}
 finally{

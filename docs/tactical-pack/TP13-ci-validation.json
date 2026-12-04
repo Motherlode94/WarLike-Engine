@@ -1,0 +1,108 @@
+{
+  "date": "2026-12-04",
+  "node": {
+    "passed": 1976,
+    "failed": 0
+  },
+  "gaiaRoadUnitTests": {
+    "passed": 43,
+    "failed": 0
+  },
+  "gaiaRoadBrowser": {
+    "test": "gaia-roads-browser",
+    "result": "PASS",
+    "checks": [
+      "creation: hill 2.98 m, road traced from the plain to the slope (point at 3.00, -4.00 for a click at 3, -4), third point added",
+      "Inspector: width 4 m, height over Gaia 0.5 m, sidewalk 2.4 m, whole road moved 1 m (then undone), point 3 at x 7",
+      "scene: point dragged with the mouse (Ctrl+Z / Ctrl+Y), \u00ab 275 \u00e9chantillons Gaia \u00e0 modifier \u00bb, 275 of 1089 samples changed, all within 3.92 m of the road (limit 4.63 m), Ctrl+Z restores them exactly",
+      "junction: \u00ab Gaia Junction 6 \u00bb joins the two roads at -3.18, -0.81",
+      "Play: the car rolls 1.85 m down the road, never below the road or junction surface (lowest -0.006 m), rests on it (-0.000 m) 0.95 m above Gaia; Stop restores the scene",
+      "save, reload, reopen: 2 roads, the junction and every terrain sample identical",
+      "exported game: 2 roads, the junction, the terrain; the car rolls 1.82 m, never below the surface (lowest -0.000 m), rests on it"
+    ],
+    "errors": [],
+    "physicsObservation": {
+      "editor": {
+        "seconds": 4.450000232085586,
+        "frames": 267,
+        "samples": 40
+      },
+      "export": {
+        "seconds": 4.100000213831663,
+        "frames": 246,
+        "samples": 40
+      }
+    }
+  },
+  "authoringIntegrityBrowser": {
+    "passed": true,
+    "renderer": "Chromium / SwiftShader; functional checks, not a hardware benchmark",
+    "cases": [
+      {
+        "age": "legacy",
+        "mode": "2d",
+        "objects": 2,
+        "save": true,
+        "exportDefinition": true,
+        "playStop": true,
+        "reopen": true,
+        "gl": null
+      },
+      {
+        "age": "legacy",
+        "mode": "3d",
+        "objects": 2,
+        "save": true,
+        "exportDefinition": true,
+        "playStop": true,
+        "reopen": true,
+        "gl": {
+          "error": 0,
+          "rendererError": null
+        }
+      },
+      {
+        "age": "new",
+        "mode": "2d",
+        "objects": 2,
+        "save": true,
+        "exportDefinition": true,
+        "playStop": true,
+        "reopen": true,
+        "gl": null
+      },
+      {
+        "age": "new",
+        "mode": "3d",
+        "objects": 2,
+        "save": true,
+        "exportDefinition": true,
+        "playStop": true,
+        "reopen": true,
+        "gl": {
+          "error": 0,
+          "rendererError": null
+        }
+      }
+    ]
+  },
+  "modelCalibrationBrowser": {
+    "status": "PASS",
+    "checks": [
+      "Legacy 3D scene unchanged when opening the tool; explicit 8 m calibration restores proportions and enables an automatic box",
+      "One Undo restores the original template; Redo restores calibration without changing IDs or unknown components",
+      "Invalid dimensions and active boxes below the physics minimum leave the scene untouched",
+      "Refresh and project reopen preserve calibrated dimensions, collider settings, clips and unknown data",
+      "Rapier Play lands the actual tank on the floor; Stop restores the authored scene exactly",
+      "2D projects do not expose or run the 3D calibration tool",
+      "Offline standalone Web export retains the calibrated 8 m tank and its working Rapier collider"
+    ]
+  },
+  "parallelJunctionPullRequest503": "merge-tree succeeded without conflicts",
+  "fixes": [
+    "Observe at least four actual Rapier seconds and distinct simulation frames before accepting road contact; retain strict surface and penetration assertions.",
+    "Keep the second road endpoint clear of the floating Gaia toolbar and assert that pointer clicks reach the canvas.",
+    "Keep a bounded 150-second watchdog per legacy/current 2D/3D case instead of one shared timer.",
+    "Reject active automatic boxes with any dimension below the physics minimum and preserve clamped support of legacy tiny boxes."
+  ]
+}

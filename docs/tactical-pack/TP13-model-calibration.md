@@ -13,6 +13,9 @@ conservant les proportions de leur géométrie source.
 L'action ajuste les trois dimensions proportionnellement, conserve le centre
 horizontal et le plan de contact inférieur. Une boîte active prend appui sur ce
 plan ; pour un modèle incliné, son enveloppe peut dépasser la géométrie réelle.
+Une boîte active impose au moins **0,015625 m sur chaque axe**, conformément au
+minimum du moteur physique. Une taille inférieure est refusée avant modification ;
+les miniatures restent possibles avec la boîte désactivée.
 Les dimensions de collider utilisent le mode automatique existant : elles
 suivent les redimensionnements suivants du Transform. Aucun Rigidbody n'est
 créé ; la masse, les règles de jeu et les scripts restent ceux du projet.

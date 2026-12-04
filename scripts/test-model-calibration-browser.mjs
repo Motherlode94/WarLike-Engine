@@ -38,7 +38,11 @@ try{
  check('One Undo restores the original template; Redo restores calibration without changing IDs or unknown components');
  if(await card.getAttribute('open')===null)await card.locator('summary').click();
  await card.getByLabel('Dimension cible en mètres').fill('-2');await card.locator('[data-model-calibration="apply"]').click();assert.match(await card.locator('[role=status]').textContent(),/0,01/);
- const unchanged=await page.evaluate(async()=>{const L=p=>globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__(p):import(p);return structuredClone((await L('/js/core/state.js')).state.entities)});assert.deepEqual(unchanged,authored);check('Invalid dimensions leave the scene untouched');
+ const unchanged=await page.evaluate(async()=>{const L=p=>globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__(p):import(p);return structuredClone((await L('/js/core/state.js')).state.entities)});assert.deepEqual(unchanged,authored);
+ await card.getByLabel('Dimension cible en mètres').fill('0.01');await card.locator('[data-model-calibration="apply"]').click();
+ await until(page,()=>document.querySelector('[data-component-title="Taille et collision du modèle"] [role=status]')?.textContent.includes('0,015625'));
+ const tinyRejected=await page.evaluate(async()=>{const L=p=>globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__(p):import(p);return structuredClone((await L('/js/core/state.js')).state.entities)});assert.deepEqual(tinyRejected,authored);
+ check('Invalid dimensions and active boxes below the physics minimum leave the scene untouched');
  await page.evaluate(async()=>{const L=p=>globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__(p):import(p);(await L('/js/core/project-hub.js')).saveProject()});
  await page.reload({waitUntil:'load'});await page.locator('body.reference-engine').waitFor();
  await page.locator('.hub-project-card[data-project-id="'+initial.id+'"]').locator('.hub-project-open').click();

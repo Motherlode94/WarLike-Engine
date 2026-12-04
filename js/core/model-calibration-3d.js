@@ -1,3 +1,4 @@
+import {colliderGeometry3d,MIN_AUTO_COLLIDER_SIZE_3D} from './collider-3d.js';
 import {setHierarchySize3d} from './local-transform-editor.js';
 import {affineCorrection3d,placementSupport3d,updateEditorEntityHierarchy3d} from './scene-graph-v2.js';
 const axes={width:0,height:1,depth:2};
@@ -20,8 +21,10 @@ export function calibrateModelScene3d(entities,id,geometry,{axis='longest',metre
  for(const part of geometry.parts){if(!part.vertices?.length||part.vertices.length%6||!part.vertices.every(Number.isFinite))throw Error('Sommets du modèle invalides.');}
  const reference=axis==='longest'?Math.max(...size):size[axes[axis]],dimensions=size.map(v=>v/reference*metres);
  if(dimensions.some(v=>!Number.isFinite(v)||v<.001||v>10000))throw Error('Dimensions résultantes hors limites.');
+ if(enableCollider&&dimensions.some(v=>v<MIN_AUTO_COLLIDER_SIZE_3D))throw Error('Boîte automatique : chaque dimension doit mesurer au moins 0,015625 m. Augmente la taille ou laisse la boîte désactivée.');
  const autoBox=source.collision3d!==false&&source.collider3d?.enabled!==false&&source.collider3d?.shape==='box'&&['width','height','depth','offsetX','offsetY','offsetZ'].every(k=>source.collider3d[k]===0);
- const next=structuredClone(entities),object=next.find(o=>o.id===id),oldSupport=placementSupport3d(source,[0,1,0],autoBox?{}:geometry);
+ const oldCollider=autoBox?colliderGeometry3d(source):null;
+ const next=structuredClone(entities),object=next.find(o=>o.id===id),oldSupport=placementSupport3d(source,[0,1,0],oldCollider?{box:oldCollider}:geometry);
  const centerX=source.x+source.w/2,centerZ=source.y+(source.depth3d??source.h)/2;
  const bottom=(source.elevation3d||0)+source.h/128+oldSupport.minimum;
  setHierarchySize3d(next,object,{w:dimensions[0]*64,h:dimensions[1]*64,depth3d:dimensions[2]*64});

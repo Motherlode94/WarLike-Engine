@@ -9047,6 +9047,7 @@
     "js/core/play-session.js",
     "js/core/play-view.js",
     "js/core/player-actor.js",
+    "js/core/player-boundary.js",
     "js/core/player-bundle-files.js",
     "js/core/player-look-rotation.js",
     "js/core/player-modules.js",

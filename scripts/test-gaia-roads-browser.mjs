@@ -185,7 +185,21 @@ assert.ok(Math.hypot(rides.at(-1).x-rides[0].x,rides.at(-1).z-rides[0].z)>1,'the
  assert.ok(inGame);
  const gameSample=new Function(`return (async()=>{const I=m=>globalThis.__WARLIKE_IMPORT__('js/'+m);const {state}=await I('core/state.js'),{roadSurfaceBuffers3d}=await I('core/gaia-road-spline.js'),{roadJunctionBuffers3d}=await I('core/gaia-road-junctions.js'),{heightfieldAt3d}=await I('core/gaia-terrain-physics.js');${SURFACE}
   const o=state.entities.find(e=>e.name==='Voiture'),x=(o.x+o.w/2)/64,z=(o.y+o.depth3d/2)/64,t=tiles[0].terrainHeightfield;return {x,z,bottom:o.elevation3d,ground:heightfieldAt3d(t,x,z),surface:under(x,z)}})()`);
- const gameRide=[];for(let i=0;i<40;i++){await gamePage.waitForTimeout(100);gameRide.push(await gamePage.evaluate(gameSample))}
+ // Software-rendered CI can advance far fewer physics frames than wall-clock samples.
+ // Keep every sample for the collision assertions; require actual contact and a
+ // sustained stationary position before concluding the exported ride.
+ const gameRide=[],deadline=Date.now()+90000;
+ let stableSince=null;
+ while(Date.now()<deadline){
+  await gamePage.waitForTimeout(100);
+  const current=await gamePage.evaluate(gameSample),previous=gameRide.at(-1);
+  gameRide.push(current);
+  const onRoad=current.surface!==null&&Math.abs(current.bottom-current.surface)<.05;
+  const stationary=previous&&Math.hypot(current.x-previous.x,current.z-previous.z,current.bottom-previous.bottom)<.001;
+  if(onRoad&&stationary){stableSince??=Date.now()}else stableSince=null;
+  if(gameRide.length>=40&&stableSince!==null&&Date.now()-stableSince>=1500)break;
+ }
+ assert.ok(stableSince!==null&&Date.now()-stableSince>=1500,'Exported Rigidbody did not settle on the road within the bounded observation window');
  await gamePage.screenshot({path:path.join(output,'exported-game.png')});
  checkRide(gameRide,'exported game');
  assert.deepEqual(gameErrors,[]);

@@ -46,7 +46,8 @@ export function roadJunctionEntity(id,j){
  * It is bounded to junctions with reasonably matched levels; overpasses
  * cannot be silently joined into a drivable junction.
  */
-export function roadJunctionBuffers3d(j,roads,terrains,{clearance=.035}={}){
+/** The junction plateau: its corners and its height (highest Gaia point of its footprint + road height). */
+export function junctionPlateau3d(j,roads,terrains,{clearance=.035}={}){
  if(!validRoadJunction(j)||!Array.isArray(roads)||!Array.isArray(terrains))throw Error('Invalid junction geometry');
  if(!finite(clearance)||clearance<.005||clearance>.2)throw Error('Invalid junction clearance');
  const pair=j.roadIds.map(id=>roads.find(r=>r.id===id&&r.enabled!==false&&validRoadSpline(r.roadSpline)));
@@ -78,6 +79,10 @@ export function roadJunctionBuffers3d(j,roads,terrains,{clearance=.035}={}){
  const roadOffsets=pair.map(r=>r.roadSpline.elevationOffset);
  if(Math.max(...roadOffsets)-Math.min(...roadOffsets)>.4)throw Error('Separated road levels need an overpass, not a junction');
  const y=height+Math.max(...roadOffsets)+clearance;
+ return {y,corners};
+}
+export function roadJunctionBuffers3d(j,roads,terrains,options={}){
+ const {y,corners}=junctionPlateau3d(j,roads,terrains,options);
  const vertices=[{x:j.center.x,y,z:j.center.z},...corners.map(p=>({x:p.x,y,z:p.z}))];
  const positions=new Float32Array(vertices.length*3);
  for(let i=0;i<vertices.length;i++)positions.set([vertices[i].x,vertices[i].y,vertices[i].z],3*i);
@@ -133,4 +138,33 @@ export function gaiaJunctionSignalPositions(junction,roadEntities,seconds=gaiaTr
   }
  }
  return signals;
+}
+
+/** Junction plateaus a road meets ({center, radius, y}), for its surface to ramp into them. */
+export function roadJunctionPlateaus3d(road,entities){
+ const roads=entities.filter(e=>e.roadSpline),tiles=entities.filter(e=>validTerrainHeightfield(e.terrainHeightfield)&&e.enabled!==false),out=[];
+ for(const e of entities){
+  const j=e.roadJunction3d;if(e.enabled===false||!validRoadJunction(j)||!j.roadIds.includes(road.id))continue;
+  try{out.push({center:{...j.center},radius:j.radius,y:junctionPlateau3d(j,roads,tiles).y})}catch{/* A junction that cannot be built does not reshape the road. */}
+ }
+ return out;
+}
+/**
+ * Keeps junctions on their roads after the roads change: each junction of a changed road moves to where its two
+ * roads now cross (the crossing nearest to its previous centre); a junction whose roads no longer cross is removed.
+ * Mutates `entities`; returns {updated, removed} junction ids.
+ */
+export function syncRoadJunctions3d(entities,changedRoadIds){
+ const changed=new Set(changedRoadIds),updated=[],removed=[];
+ for(let i=entities.length-1;i>=0;i--){
+  const e=entities[i],j=e.roadJunction3d;if(!validRoadJunction(j)||!j.roadIds.some(id=>changed.has(id)))continue;
+  const pair=j.roadIds.map(id=>entities.find(r=>r.id===id&&r.roadSpline));
+  const candidates=pair.every(Boolean)?findGaiaRoadJunctions(pair):[];
+  const next=candidates.sort((a,b)=>Math.hypot(a.center.x-j.center.x,a.center.z-j.center.z)-Math.hypot(b.center.x-j.center.x,b.center.z-j.center.z))[0];
+  if(!next){entities.splice(i,1);removed.push(e.id);continue}
+  if(Math.hypot(next.center.x-j.center.x,next.center.z-j.center.z)<1e-9&&Math.abs(next.radius-j.radius)<1e-9)continue;
+  e.roadJunction3d={...structuredClone(j),center:next.center,radius:next.radius};
+  Object.assign(e,{x:(next.center.x-next.radius)*64,y:(next.center.z-next.radius)*64,w:next.radius*128,h:next.radius*128});updated.push(e.id);
+ }
+ return {updated,removed};
 }

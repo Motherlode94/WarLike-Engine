@@ -5,6 +5,10 @@ import {state,notify} from '../core/state.js';
 import {record} from '../core/history.js';
 import {editRoadSpline,setRoadEntitySpline,sampleRoadSpline} from '../core/gaia-road-spline.js';
 import {ROAD_STREETSCAPE_FIELDS,setRoadStreetscape} from '../core/gaia-road-streetscape.js';
+import {installRoadJunctionFollower3d} from '../core/gaia-road-follow.js';
+
+// Junctions follow their roads after every edit (toolbar, handles, Inspector, Undo / Redo).
+installRoadJunctionFollower3d({state,notify});
 
 const element=(tag,className,text)=>{const node=document.createElement(tag);if(className)node.className=className;if(text!==undefined)node.textContent=text;return node};
 const round=v=>String(Math.round(v*1000)/1000);

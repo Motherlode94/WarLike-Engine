@@ -62,12 +62,12 @@ export function setRoadStreetscape(entity,key,value){
  if(value===(entity.roadStreetscape3d?.[key]??field.fallback))return false;
  entity.roadStreetscape3d={...entity.roadStreetscape3d,[key]:value};return true;
 }
-export function roadStreetscapeBuffers3d(road,terrains,junctions=[],{sidewalkWidth=1.8,curbHeight=.12,stripeWidth=.48}={}){
+export function roadStreetscapeBuffers3d(road,terrains,junctions=[],{sidewalkWidth=1.8,curbHeight=.12,stripeWidth=.48,plateaus=[]}={}){
  if(!validRoadSpline(road)||!Array.isArray(terrains)||!Array.isArray(junctions))throw Error('Invalid Gaia streetscape sources');
  if(!Number.isFinite(sidewalkWidth)||sidewalkWidth<.6||sidewalkWidth>6||
     !Number.isFinite(curbHeight)||curbHeight<.04||curbHeight>.35||
     !Number.isFinite(stripeWidth)||stripeWidth<.15||stripeWidth>.7)throw Error('Invalid streetscape geometry settings');
- const sections=roadSurfaceGeometry3d(road,terrains).crossSections,sidewalk=accumulator(),crosswalk=accumulator();
+ const sections=roadSurfaceGeometry3d(road,terrains,{plateaus}).crossSections,sidewalk=accumulator(),crosswalk=accumulator();
  const curbPanels=accumulator(),distances=arclength(sections);
  for(const side of ['left','right']){
   const crossSections=sections.map(section=>{
@@ -78,6 +78,8 @@ export function roadStreetscapeBuffers3d(road,terrains,junctions=[],{sidewalkWid
   });
   for(let i=1;i<crossSections.length;i++){
    const a=crossSections[i-1],b=crossSections[i];
+   // Sidewalks and curbs stop at the junction plateau: the crossing road drives through.
+   if(sections[i-1].onPlateau||sections[i].onPlateau)continue;
    sidewalk.quad(a.inner,a.outside,b.outside,b.inner,true);
    curbPanels.quad(a.foot,b.foot,b.inner,a.inner);
   }

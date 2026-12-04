@@ -56,7 +56,24 @@ function roadHeightAt(terrains,x,z){
  }
  return height;
 }
-export function roadSurfaceGeometry3d(road,terrains,{segmentsPerSpan=12}={}){
+const smooth=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
+/** Ramp length (m) over which a road meets a junction plateau. */
+export const roadJunctionBlend=road=>Math.max(3,road.width);
+/**
+ * Height of a road cross-section next to junction plateaus ({center, radius, y}): on the plateau inside its radius,
+ * then a smooth ramp back to the road's own height over roadJunctionBlend(road). Returns {y, inside} where inside
+ * means well within a plateau (the plateau's own triangles cover it).
+ */
+export function roadHeightNearJunctions(road,x,z,natural,plateaus=[]){
+ let y=natural,inside=false,onPlateau=false,best=Infinity;
+ for(const p of plateaus){
+  const d=Math.hypot(x-p.center.x,z-p.center.z),blend=roadJunctionBlend(road);
+  if(d>=p.radius+blend||d-p.radius>=best)continue;best=d-p.radius;
+  if(d<=p.radius){y=p.y;inside=d<p.radius*.9;onPlateau=true}else{const s=smooth((d-p.radius)/blend);y=p.y*(1-s)+natural*s;inside=false;onPlateau=false}
+ }
+ return {y,inside,onPlateau};
+}
+export function roadSurfaceGeometry3d(road,terrains,{segmentsPerSpan=12,plateaus=[]}={}){
  if(!Array.isArray(terrains))throw Error('Gaia terrain list required');
  const samples=sampleRoadSpline(road,{segmentsPerSpan}),crossSections=[];
  for(let i=0;i<samples.length;i++){
@@ -71,14 +88,17 @@ export function roadSurfaceGeometry3d(road,terrains,{segmentsPerSpan=12}={}){
   if(ly===null||ry===null||cy===null)throw Error('Road crosses outside Gaia terrain coverage');
   // A peaked Gaia ridge can be taller at the centreline than both shoulders.
   // Keep the drivable triangle above the centre as well as both edges.
-  const surfaceHeight=Math.max(ly,ry,cy)+road.elevationOffset;
-  crossSections.push({left:{...left,y:surfaceHeight},right:{...right,y:surfaceHeight}});
+  // Next to a junction the section meets the junction plateau: no step between the road and the crossing.
+  const {y:surfaceHeight,inside,onPlateau}=roadHeightNearJunctions(road,p.x,p.z,Math.max(ly,ry,cy)+road.elevationOffset,plateaus);
+  crossSections.push({left:{...left,y:surfaceHeight},right:{...right,y:surfaceHeight},inJunction:inside,onPlateau});
  }
  if(crossSections.length<2)throw Error('Road requires two non-degenerate sections');
  const vertices=[],triangles=[];
  for(const {left,right} of crossSections)vertices.push(left,right);
  for(let i=0;i<crossSections.length-1;i++){
   const a=2*i,b=a+1,c=a+2,d=a+3;
+  // Under a junction plateau the plateau is the surface (no overlapping, flickering triangles).
+  if(crossSections[i].inJunction&&crossSections[i+1].inJunction)continue;
   // Upward-facing winding in Y-up world coordinates for the road surface.
   triangles.push([a,c,b],[b,c,d]);
  }

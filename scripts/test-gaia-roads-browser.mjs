@@ -33,7 +33,7 @@ const near=(a,b,e,what)=>assert.ok(Math.abs(a-b)<=e,what+': '+a+' ≠ '+b+' (± 
 
 // The drivable surface under a point: the highest road or junction triangle (the very meshes Rapier collides with).
 const SURFACE=`const roads=state.entities.filter(e=>e.roadSpline&&e.collision3d!==false),tiles=state.entities.filter(e=>e.terrainHeightfield&&e.enabled!==false);
- const meshes=[...roads.map(r=>roadSurfaceBuffers3d(r.roadSpline,tiles)),...state.entities.filter(e=>e.roadJunction3d&&e.collision3d!==false).map(j=>roadJunctionBuffers3d(j.roadJunction3d,roads,tiles))];
+ const meshes=[...roads.map(r=>roadSurfaceBuffers3d(r.roadSpline,tiles,{plateaus:roadJunctionPlateaus3d(r,state.entities)})),...state.entities.filter(e=>e.roadJunction3d&&e.collision3d!==false).map(j=>roadJunctionBuffers3d(j.roadJunction3d,roads,tiles))];
  const under=(x,z)=>{let best=null;for(const m of meshes)for(let i=0;i<m.indices.length;i+=3){const [a,b,c]=[0,1,2].map(k=>{const v=m.indices[i+k]*3;return [m.positions[v],m.positions[v+1],m.positions[v+2]]});
   const d=(b[2]-c[2])*(a[0]-c[0])+(c[0]-b[0])*(a[2]-c[2]);if(Math.abs(d)<1e-12)continue;const u=((b[2]-c[2])*(x-c[0])+(c[0]-b[0])*(z-c[2]))/d,v=((c[2]-a[2])*(x-c[0])+(a[0]-c[0])*(z-c[2]))/d,w=1-u-v;
   if(u<-1e-6||v<-1e-6||w<-1e-6)continue;const y=u*a[1]+v*b[1]+w*c[1];if(best===null||y>best)best=y}return best};`;
@@ -138,6 +138,24 @@ try{
 
  await select(junction.id);await page.waitForTimeout(200);
  assert.match(await page.locator('.gaia-road-inspector').textContent(),/Carrefour Gaia[\s\S]*Relie : /,'the Inspector names the roads of the junction');
+ // Regression (no step): along each road, the surface reaches the plateau height at its edge and ramps gently.
+ const meet=await inPage(page,`const {state}=await ${L('core/state.js')},{roadSurfaceGeometry3d}=await ${L('core/gaia-road-spline.js')},{roadJunctionPlateaus3d,junctionPlateau3d}=await ${L('core/gaia-road-junctions.js')};
+  const tiles=state.entities.filter(e=>e.terrainHeightfield),roads=state.entities.filter(e=>e.roadSpline),j=state.entities.find(e=>e.roadJunction3d).roadJunction3d,top=junctionPlateau3d(j,roads,tiles).y;
+  return roads.map(r=>{const s=roadSurfaceGeometry3d(r.roadSpline,tiles,{plateaus:roadJunctionPlateaus3d(r,state.entities)}).crossSections,mid=c=>({x:(c.left.x+c.right.x)/2,z:(c.left.z+c.right.z)/2,y:c.left.y});
+   const plainS=roadSurfaceGeometry3d(r.roadSpline,tiles).crossSections;let natural=0;for(let i=1;i<plainS.length;i++){const a=mid(plainS[i-1]),b=mid(plainS[i]),da=Math.hypot(a.x-j.center.x,a.z-j.center.z),db=Math.hypot(b.x-j.center.x,b.z-j.center.z);if(Math.min(da,db)>=j.radius&&Math.max(da,db)<=j.radius+Math.max(3,r.roadSpline.width))natural=Math.max(natural,Math.abs(b.y-a.y)/Math.hypot(b.x-a.x,b.z-a.z))}
+   let edge=0,steep=0;for(let i=1;i<s.length;i++){const a=mid(s[i-1]),b=mid(s[i]),da=Math.hypot(a.x-j.center.x,a.z-j.center.z),db=Math.hypot(b.x-j.center.x,b.z-j.center.z);
+    if((da<=j.radius)!==(db<=j.radius))edge=Math.max(edge,Math.abs(b.y-a.y));if(Math.min(da,db)>=j.radius&&Math.max(da,db)<=j.radius+Math.max(3,r.roadSpline.width))steep=Math.max(steep,Math.abs(b.y-a.y)/Math.hypot(b.x-a.x,b.z-a.z))}
+   return {edge,steep,natural,onTop:s.filter(c=>Math.hypot(mid(c).x-j.center.x,mid(c).z-j.center.z)<=j.radius).every(c=>Math.abs(c.left.y-top)<1e-6)}})`);
+ for(const m of meet){assert.ok(m.onTop&&m.edge<.12&&m.steep<=Math.max(.6,m.natural+.25),'road meets the junction without a step: '+JSON.stringify(meet))}
+ checks.push('junction edge: no step (largest jump across the plateau edge '+Math.max(...meet.map(m=>m.edge)).toFixed(3)+' m between two road sections, slope on the ramp '+meet.map(m=>m.steep.toFixed(2)+' (road itself there '+m.natural.toFixed(2)+')').join(', ')+')');
+ // The junction follows its road: move the second road 0.5 m with the Inspector, the junction moves; Ctrl+Z puts both back.
+ await select(second.id);await page.waitForTimeout(150);
+ await set('Route Gaia · Décalage X',.5);await unfold();await page.locator('.gaia-road-inspector button',{hasText:'Déplacer'}).click();await page.waitForTimeout(200);
+ const moved=(await scene()).entities.find(e=>e.roadJunction3d);
+ assert.ok(moved&&Math.hypot(moved.roadJunction3d.center.x-junction.roadJunction3d.center.x,moved.roadJunction3d.center.z-junction.roadJunction3d.center.z)>.2,'the junction follows the moved road: '+JSON.stringify([junction.roadJunction3d.center,moved?.roadJunction3d.center]));
+ await key('Control+z');const back=(await scene()).entities.find(e=>e.roadJunction3d);
+ assert.deepEqual(back.roadJunction3d.center,junction.roadJunction3d.center,'Ctrl+Z puts the road and its junction back');
+ checks.push(`junction follows its road: moved to ${moved.roadJunction3d.center.x.toFixed(2)}, ${moved.roadJunction3d.center.z.toFixed(2)} with the road, back after Ctrl+Z`);
  await page.screenshot({path:path.join(output,'editor.png')});
 
  // ---- 4. Play: the car stays on the raised road -------------------------------------------------------------------
@@ -150,7 +168,7 @@ try{
  const allow=page.locator('#scriptTrustAllow');
  await until(page,new Function(`return ${L('core/state.js')}.then(m=>m.state.playing)`));
  const rides=[];
- const sample=`const {state}=await ${L('core/state.js')},{roadSurfaceBuffers3d}=await ${L('core/gaia-road-spline.js')},{roadJunctionBuffers3d}=await ${L('core/gaia-road-junctions.js')},{heightfieldAt3d}=await ${L('core/gaia-terrain-physics.js')};${SURFACE}
+ const sample=`const {state}=await ${L('core/state.js')},{roadSurfaceBuffers3d}=await ${L('core/gaia-road-spline.js')},{roadJunctionBuffers3d,roadJunctionPlateaus3d}=await ${L('core/gaia-road-junctions.js')},{heightfieldAt3d}=await ${L('core/gaia-terrain-physics.js')};${SURFACE}
   const o=state.entities.find(e=>e.name==='Voiture'),x=(o.x+o.w/2)/64,z=(o.y+o.depth3d/2)/64,t=tiles[0].terrainHeightfield;return {x,z,bottom:o.elevation3d,ground:heightfieldAt3d(t,x,z),surface:under(x,z)}`;
  for(let i=0;i<40;i++){await page.waitForTimeout(100);if(await allow.isVisible().catch(()=>false))await allow.click();rides.push(await inPage(page,sample))}
  // Never below the road or junction surface under it (it would have gone through), and at rest exactly on it.
@@ -183,7 +201,7 @@ assert.ok(Math.hypot(rides.at(-1).x-rides[0].x,rides.at(-1).z-rides[0].z)>1,'the
  game=await serve(folder);const gameErrors=[],gamePage=await play(context,game.origin,{errors:gameErrors});
  const inGame=await until(gamePage,async()=>{const {state}=await globalThis.__WARLIKE_IMPORT__('js/core/state.js');return state.playing&&state.entities.some(e=>e.name==='Voiture')&&state.entities.filter(e=>e.roadSpline).length===2&&state.entities.some(e=>e.roadJunction3d)});
  assert.ok(inGame);
- const gameSample=new Function(`return (async()=>{const I=m=>globalThis.__WARLIKE_IMPORT__('js/'+m);const {state}=await I('core/state.js'),{roadSurfaceBuffers3d}=await I('core/gaia-road-spline.js'),{roadJunctionBuffers3d}=await I('core/gaia-road-junctions.js'),{heightfieldAt3d}=await I('core/gaia-terrain-physics.js');${SURFACE}
+ const gameSample=new Function(`return (async()=>{const I=m=>globalThis.__WARLIKE_IMPORT__('js/'+m);const {state}=await I('core/state.js'),{roadSurfaceBuffers3d}=await I('core/gaia-road-spline.js'),{roadJunctionBuffers3d,roadJunctionPlateaus3d}=await I('core/gaia-road-junctions.js'),{heightfieldAt3d}=await I('core/gaia-terrain-physics.js');${SURFACE}
   const o=state.entities.find(e=>e.name==='Voiture'),x=(o.x+o.w/2)/64,z=(o.y+o.depth3d/2)/64,t=tiles[0].terrainHeightfield;return {x,z,bottom:o.elevation3d,ground:heightfieldAt3d(t,x,z),surface:under(x,z)}})()`);
  const gameRide=[];for(let i=0;i<40;i++){await gamePage.waitForTimeout(100);gameRide.push(await gamePage.evaluate(gameSample))}
  await gamePage.screenshot({path:path.join(output,'exported-game.png')});

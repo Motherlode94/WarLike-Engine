@@ -341,3 +341,14 @@ test('PM.02b coyote time and buffered landing with single jump',async()=>{
  hero.rigidbody2d.vy=0;s.step(.02,10);press();assert.equal(hero.rigidbody2d.vy,0,'airborne request waits');
  hero.x=0;hero.y=0;s.step();assert.equal(hero.rigidbody2d.vy,-448,'buffered jump on landing');
 });
+
+test('PM.03 3D movement script compiles and moves a native CharacterController',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const {defaultCharacterController}=await import('../js/core/character-controller-3d.js');
+ const source=await readFile(new URL('../examples/gameplay/3d/PlayerMovement3D.wls',import.meta.url),'utf8');ok(source);
+ const hero={id:1,name:'Hero',type:'player',x:0,y:0,w:32,h:96,depth3d:32,elevation3d:0,rotation:0,characterController:defaultCharacterController(),warScripts:[attach('Move',{values:{walkSpeed:3,gravity:0,faceMovement:false}})]};
+ const s=scene([hero],{mode:'3d',scripts:{Move:source}});
+ s.ctx.keys.add('d');s.step(.02,5);
+ assert.ok(Math.abs(hero.x-3*64*.1)<.01,'configured movement speed: '+hero.x);
+ s.ctx.keys.clear();const x=hero.x;s.step(.02,5);assert.equal(hero.x,x,'released input stops horizontal movement');
+});

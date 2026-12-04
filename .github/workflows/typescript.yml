@@ -12,7 +12,7 @@ jobs:
         with:
           node-version: '22'
       - name: Install TypeScript
-        run: npm install --no-audit --no-fund
+        run: npm install --no-audit --no-fund && npm run build:runtime   # WL-CI-001
       - name: Check type contracts and systems
         run: npm run typecheck
       - name: Refresh runtime file manifest

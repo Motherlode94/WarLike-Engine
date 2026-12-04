@@ -32,7 +32,7 @@ import {gameProject} from './game-project.js';
 import {gameplayInputBlocked,gameplayKeys} from './gameplay-input.js';
 import {get3dAsset} from '../assets/catalog-3d.js';
 import {getAsset} from '../assets/catalog.js';
-import {getModelGeometry,getTextureImage} from '../assets/real-models-3d.js';
+import {getModelGeometry,getTextureImage,onModelForgotten} from '../assets/real-models-3d.js';
 import {glbVisualPlacement3d} from './glb-visual-transform-3d.js';
 import {graphicsProfile3d,isSoftwareRendererName,renderQuality,setSoftwareRenderer3d,viewportPixelSize} from './render-quality.js';
 import {inputActionHint} from './input-actions.js';
@@ -610,6 +610,9 @@ export function createRenderer3d(vp){
  const terrainMeshes=new Map();
  const realGlbBuffers=vp.realGlbBuffers=new Map();const animationStates=new WeakMap();const animatedHitVertices=vp.animatedHitVertices=new WeakMap();const animationModels=new WeakMap();
  view3d.modelDiagnostics=()=>[...realGlbBuffers].map(([id,value])=>({id,status:value.status,triangles:value.triangles||0,warnings:value.materialWarnings||[],message:value.message||null,maps:value.parts?.map(p=>Object.keys(p.mesh.materialMaps||{}))||[]}));
+ // A model forgotten by its owner (procedural models rebuilt by a script) frees its GPU buffers and textures.
+ onModelForgotten(id=>{const entry=realGlbBuffers.get(id);realGlbBuffers.delete(id);if(entry?.status!=='ready')return;
+  for(const {mesh} of entry.parts){for(const b of [mesh.buffer,mesh.colorBuffer,mesh.uvBuffer,...(mesh.materialUVBuffers||[])])if(b)gl.deleteBuffer(b);for(const t of [mesh.texture,...Object.values(mesh.materialMaps||{})])if(t)gl.deleteTexture(t)}});
  const ensureModel=vp.ensureModel=id=>{
   if(realGlbBuffers.has(id))return;
   realGlbBuffers.set(id,{status:'loading'});

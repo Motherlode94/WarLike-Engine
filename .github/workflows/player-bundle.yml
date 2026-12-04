@@ -1,10 +1,15 @@
 name: Player bundle (exported games)
 # Exported games load js/runtime/player.bundle.js, built by esbuild from the Engine sources.
-# Pull requests must ship an up-to-date bundle; main rebuilds and commits it when needed.
+#
+# WL-CI-001 — the bundle is generated, and only main stores it:
+#  - a pull request never commits js/runtime/player.bundle.js (one minified line: two pull requests that both
+#    commit it always conflict). Every CI job rebuilds it with `npm run build:runtime` before testing.
+#  - after a merge, main rebuilds it and the bot commits it.
+#  - no branch name is ever listed here: nothing for two pull requests to edit at the same place.
 on:
   pull_request:
   push:
-    branches: [main, feat/ws-phy01-rigidbody, feat/edit-collider-2d, feat/camera-background-2d, feat/bg02-image, feat/bg03-fit, feat/bg04-parallax, feat/bg05-repeat, feat/bg06-certification, fix/local-transform-hierarchy, fix/hierarchy-runtime-inheritance, feat/sprite-pivot-2d, feat/bg07-main-integration, fix/hub-grid-header, feat/tr04-hierarchy-certification, fix/tr06-custom-pivot-reset, feat/tr05-affine-scale-3d, fix/rt01-affine-roundtrip, fix/ws30-transform-scale, fix/game01-game02-terrain-character, feat/nav02-gaia-ground, feat/nav04-terrain-aware-path, feat/gaia-water, feat/nav05-gaia-water-avoidance, feat/gaia-2d, feat/nav06-dynamic-obstacles, feat/nav07-terrain-costs, feat/nav08-amphibious-agents, feat/nav09-group-formations, feat/ai01-navigation-queries, feat/ai02-perception-queries, feat/ai05-spatial-radius-queries, feat/core02-group-events, feat/ai06-interaction-queries, feat/ai07-environment-queries]
+    branches: [main]
     paths-ignore:
       - js/runtime/player.bundle.js
       - runtime-files.json
@@ -17,97 +22,27 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: npm install --no-package-lock
-      - run: npm run build:runtime
-      - name: Publish regenerated bundle on integration branches
-        if: github.event_name == 'push' && (github.ref == 'refs/heads/feat/ws-phy01-rigidbody' || github.ref == 'refs/heads/feat/edit-collider-2d' || github.ref == 'refs/heads/feat/sprite-pivot-2d' || startsWith(github.ref, 'refs/heads/feat/bg')) && github.repository == 'Motherlode94/WarLike-Engine'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- js/runtime/player.bundle.js runtime-files.json js/core/player-modules.js
-          if ! git diff --cached --quiet; then
-            git commit -m "build(runtime): regenerate integration player bundle"
-            git push origin "HEAD:${GITHUB_REF_NAME}"
-          fi
-      - name: Publish regenerated Camera 2D background bundle
-        if: github.event_name == 'push' && github.ref == 'refs/heads/feat/camera-background-2d' && github.repository == 'Motherlode94/WarLike-Engine'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- js/runtime/player.bundle.js runtime-files.json js/core/player-modules.js
-          if ! git diff --cached --quiet; then
-            git commit -m "build(runtime): regenerate camera background player bundle"
-            git push origin HEAD:feat/camera-background-2d
-          fi
-      - name: Rebuild hierarchy integration bundle
-        if: github.event_name == 'push' && (github.ref == 'refs/heads/fix/local-transform-hierarchy' || github.ref == 'refs/heads/fix/hierarchy-runtime-inheritance') && github.repository == 'Motherlode94/WarLike-Engine'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- js/runtime/player.bundle.js runtime-files.json js/core/player-modules.js
-          if ! git diff --cached --quiet; then
-            git commit -m "build(runtime): regenerate hierarchy transform bundle"
-            git push origin "HEAD:${GITHUB_REF_NAME}"
-          fi
-      - name: Rebuild BG.07 integration bundle
-        if: github.event_name == 'push' && github.ref == 'refs/heads/feat/bg07-main-integration' && github.repository == 'Motherlode94/WarLike-Engine'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- js/runtime/player.bundle.js runtime-files.json js/core/player-modules.js
-          if ! git diff --cached --quiet; then
-            git commit -m "build(runtime): regenerate BG.07 runtime"
-            git push origin HEAD:feat/bg07-main-integration
-          fi
-      - name: Rebuild Hub integration runtime
-        if: github.event_name == 'push' && github.ref == 'refs/heads/fix/hub-grid-header' && github.repository == 'Motherlode94/WarLike-Engine'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- js/runtime/player.bundle.js runtime-files.json js/core/player-modules.js
-          if ! git diff --cached --quiet; then
-            git commit -m "build(runtime): regenerate Hub integration bundle"
-            git push origin HEAD:fix/hub-grid-header
-          fi
-      - name: Rebuild TR.04 runtime
-        if: github.event_name == 'push' && github.ref == 'refs/heads/feat/tr04-hierarchy-certification' && github.repository == 'Motherlode94/WarLike-Engine'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- js/runtime/player.bundle.js runtime-files.json js/core/player-modules.js
-          if ! git diff --cached --quiet; then
-            git commit -m "build(runtime): regenerate hierarchy certification bundle"
-            git push origin HEAD:feat/tr04-hierarchy-certification
-          fi
-      - name: Rebuild custom pivot reset bundle
-        if: github.event_name == 'push' && github.ref == 'refs/heads/fix/tr06-custom-pivot-reset' && github.repository == 'Motherlode94/WarLike-Engine'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- js/runtime/player.bundle.js runtime-files.json js/core/player-modules.js
-          if ! git diff --cached --quiet; then
-            git commit -m "build(runtime): regenerate custom pivot reset bundle"
-            git push origin HEAD:fix/tr06-custom-pivot-reset
-          fi
-      - name: Rebuild TR.05, RT.01 and WS.30 runtime
-        if: github.event_name == 'push' && (github.ref == 'refs/heads/feat/tr05-affine-scale-3d' || github.ref == 'refs/heads/fix/rt01-affine-roundtrip' || github.ref == 'refs/heads/fix/ws30-transform-scale' || github.ref == 'refs/heads/fix/game01-game02-terrain-character' || github.ref == 'refs/heads/feat/nav02-gaia-ground' || github.ref == 'refs/heads/feat/nav04-terrain-aware-path' || github.ref == 'refs/heads/feat/gaia-water' || github.ref == 'refs/heads/feat/nav05-gaia-water-avoidance' || github.ref == 'refs/heads/feat/gaia-2d' || github.ref == 'refs/heads/feat/nav06-dynamic-obstacles' || github.ref == 'refs/heads/feat/nav07-terrain-costs' || github.ref == 'refs/heads/feat/nav08-amphibious-agents' || github.ref == 'refs/heads/feat/nav09-group-formations' || github.ref == 'refs/heads/feat/ai01-navigation-queries' || github.ref == 'refs/heads/feat/ai02-perception-queries' || github.ref == 'refs/heads/feat/ai05-spatial-radius-queries' || github.ref == 'refs/heads/feat/core02-group-events' || github.ref == 'refs/heads/feat/ai06-interaction-queries' || github.ref == 'refs/heads/feat/ai07-environment-queries') && github.repository == 'Motherlode94/WarLike-Engine'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- js/runtime/player.bundle.js runtime-files.json js/core/player-modules.js
-          if ! git diff --cached --quiet; then
-            git commit -m "build(runtime): regenerate transform bundle"
-            git push origin "HEAD:${GITHUB_REF_NAME}"
-          fi
-      - name: Pull request — generated files must be committed
+      - name: Pull request — leave the generated bundle to main
         if: github.event_name == 'pull_request'
         run: |
-          if ! git diff --quiet -- js/runtime/player.bundle.js runtime-files.json js/core/player-modules.js; then
-            git diff --stat -- js/runtime/player.bundle.js runtime-files.json js/core/player-modules.js
-            echo "::error::Run 'npm run build:runtime' and commit the player bundle and manifests."
+          if ! git diff --quiet "origin/${{ github.base_ref }}...HEAD" -- js/runtime/player.bundle.js; then
+            echo "::error::This pull request changes js/runtime/player.bundle.js. The bundle is generated and committed by main after the merge (WL-CI-001)."
+            echo "::error::Fix: git fetch origin && git checkout origin/${{ github.base_ref }} -- js/runtime/player.bundle.js && git commit -m 'build: leave the player bundle to main'"
+            exit 1
+          fi
+      - run: npm run build:runtime
+      - name: Pull request — the bundle builds, manifests are committed
+        if: github.event_name == 'pull_request'
+        run: |
+          if ! git diff --quiet -- runtime-files.json js/core/player-modules.js; then
+            git diff --stat -- runtime-files.json js/core/player-modules.js
+            echo "::error::Run 'npm run build:runtime' and commit runtime-files.json and js/core/player-modules.js (not the bundle)."
             exit 1
           fi
       - name: Main — commit the rebuilt bundle and manifests

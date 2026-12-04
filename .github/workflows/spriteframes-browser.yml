@@ -6,12 +6,13 @@ on:
 jobs:
   spriteframes:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: npm install --no-package-lock
-      - run: npx playwright install --with-deps chromium
+      - run: npm run build:runtime   # WL-CI-001: test the bundle of these sources
+      - run: bash .github/scripts/install-chromium.sh
       - run: node scripts/test-spriteframes-browser.mjs

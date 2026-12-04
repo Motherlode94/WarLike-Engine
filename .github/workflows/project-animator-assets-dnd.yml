@@ -7,14 +7,15 @@ permissions:
 jobs:
   project-animator-assets:
     runs-on: ubuntu-latest
-    timeout-minutes: 18
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: npm install --no-package-lock
-      - run: npx playwright install --with-deps chromium
+      - run: npm run build:runtime   # WL-CI-001: test the bundle of these sources
+      - run: bash .github/scripts/install-chromium.sh
       - name: Native assets, isolation and drag contract
         run: node --test tests/project-animator-assets.test.mjs tests/animator-controller-assets.test.mjs tests/animator-controller-explicit-sync.test.mjs tests/editor-create-catalog.test.mjs
       - name: Playwright editor create, drag, reopen and export

@@ -48,38 +48,53 @@ import {getAsset} from '../assets/catalog.js';
 import {state,active,notify,replaceEntities} from '../core/state.js';
 import {record} from '../core/history.js';
 import {removedComponentsOf,dropRemovedComponent} from '../core/removed-components.js';
+import {keepPlayChanges,keptPlayChanges,forgetPlayChanges,canKeepPlayChanges} from '../core/play-view.js';
 import {updateAffineEditorPose3d,updateEditorEntityHierarchy3d,deleteEntitySubtrees,validateBoneSocketTarget3d} from '../core/scene-graph-v2.js';
 let inspectorFieldSerial=0;
+// Play: changes are undone at Stop, as in Unity, unless the user keeps them for this object (« Garder après Stop »).
+// The values are taken when the button is clicked; clicking again takes the newer values.
+function playKeepBar(root,o){
+ const bar=document.createElement('div');bar.className='inspector-play-keep';bar.setAttribute('role','group');bar.setAttribute('aria-label','Garder les changements de Play');
+ const current=keptPlayChanges(o.id);
+ const status=document.createElement('span');status.className='inspector-play-keep-status';
+ status.textContent=current?(current.scope==='object'?'✓ Objet gardé après Stop':'✓ Transform gardé après Stop'):'Rétabli à Stop';
+ const keep=(scope,label,title)=>{const button=document.createElement('button');button.type='button';button.dataset.playKeep=scope;button.textContent=current?.scope===scope?label+' (mettre à jour)':label;button.title=title;button.onclick=()=>{keepPlayChanges(o,scope,gameProject.activeSceneId);notify()};return button};
+ bar.append(status,keep('transform','Garder le Transform','Position, rotation et taille actuelles gardées après Stop'),keep('object','Garder tout l’objet','Toutes les valeurs actuelles de cet objet (composants, sockets, matériaux…) gardées après Stop ; pas ses scripts ni sa hiérarchie'));
+ // Ids repeat between scenes: keeping works in the scene where Play started.
+ if(!canKeepPlayChanges(gameProject.activeSceneId)){status.textContent='Garder n’est possible que dans la scène où Play a commencé';for(const b of bar.querySelectorAll('button'))b.disabled=true}
+ if(current){const forget=document.createElement('button');forget.type='button';forget.dataset.playKeep='forget';forget.textContent='Ne pas garder';forget.onclick=()=>{forgetPlayChanges(o.id);notify()};bar.append(forget)}
+ root.append(bar);
+}
 function deleteInspectedObject(object){if(state.playing)return;const result=deleteEntitySubtrees(state.entities,[object.id]);if(!result.removed.size)return;replaceEntities(result.entities,'inspector');state.selected=state.selected.filter(id=>!result.removed.has(id));record('Supprimer '+object.name+' et ses enfants');notify()}
-function field(parent,o,key,label,type='number'){const line=document.createElement('div');line.className='property-row';const name=document.createElement('label');name.textContent=label;const input=document.createElement('input');input.id='inspector-field-'+(++inspectorFieldSerial);name.htmlFor=input.id;input.type=type==='number'?'text':type;if(type==='number')input.inputMode='decimal';input.value=o[key]??(type==='number'?0:'');input.disabled=state.playing;input.onchange=()=>{let v;try{v=type==='number'?inspectorNumber(input.value):input.value;if(['w','h'].includes(key)&&v<=0)throw Error('La dimension doit être positive.');input.setCustomValidity('')}catch(error){input.setCustomValidity(error.message);input.reportValidity();return}o[key]=v;record('Inspector : '+label);notify()};input.oninput=()=>input.setCustomValidity('');line.append(name,input);if(type==='number'&&animationFields.includes(key)){const k=document.createElement('button');k.type='button';k.textContent='◆';k.title='Insérer une image clé dans le clip actif';k.setAttribute('aria-label','Image clé '+label);k.disabled=state.playing;k.onclick=()=>insertInspectorAnimationKey(o,key);line.append(k);line.style.gridTemplateColumns='minmax(0,1fr) minmax(0,1fr) 26px';}parent.append(line)}
+function field(parent,o,key,label,type='number'){const line=document.createElement('div');line.className='property-row';const name=document.createElement('label');name.textContent=label;const input=document.createElement('input');input.id='inspector-field-'+(++inspectorFieldSerial);name.htmlFor=input.id;input.type=type==='number'?'text':type;if(type==='number')input.inputMode='decimal';input.value=o[key]??(type==='number'?0:'');input.onchange=()=>{let v;try{v=type==='number'?inspectorNumber(input.value):input.value;if(['w','h'].includes(key)&&v<=0)throw Error('La dimension doit être positive.');input.setCustomValidity('')}catch(error){input.setCustomValidity(error.message);input.reportValidity();return}o[key]=v;record('Inspector : '+label);notify()};input.oninput=()=>input.setCustomValidity('');line.append(name,input);if(type==='number'&&animationFields.includes(key)){const k=document.createElement('button');k.type='button';k.textContent='◆';k.title='Insérer une image clé dans le clip actif';k.setAttribute('aria-label','Image clé '+label);k.onclick=()=>insertInspectorAnimationKey(o,key);line.append(k);line.style.gridTemplateColumns='minmax(0,1fr) minmax(0,1fr) 26px';}parent.append(line)}
 const colorsPreset=['#41cdb5','#ffffff','#1b2535','#ef5350','#ff9f43','#ffd166','#74c96c','#4f9ce9','#9b78ef','#e667b4','#926b4c','#9daab5'];
 const normalizedHex=value=>/^#[0-9a-f]{6}$/i.test(String(value||''))?String(value).toLowerCase():'#8195ef';
 function colorPalette(parent,o,key,label='Couleur'){
  const root=document.createElement('div');root.className='warlike-color-editor';
  const title=document.createElement('label');title.textContent=label;root.append(title);
  const controls=document.createElement('div');controls.className='warlike-color-controls';
- const picker=document.createElement('input');picker.type='color';picker.value=normalizedHex(o[key]);picker.disabled=state.playing;picker.title='Choisir une couleur';
- const hex=document.createElement('input');hex.type='text';hex.maxLength=7;hex.value=picker.value;hex.disabled=state.playing;hex.spellcheck=false;hex.placeholder='#RRGGBB';hex.setAttribute('aria-label','Couleur hexadécimale');
+ const picker=document.createElement('input');picker.type='color';picker.value=normalizedHex(o[key]);picker.title='Choisir une couleur';
+ const hex=document.createElement('input');hex.type='text';hex.maxLength=7;hex.value=picker.value;hex.spellcheck=false;hex.placeholder='#RRGGBB';hex.setAttribute('aria-label','Couleur hexadécimale');
  const apply=value=>{const candidate=normalizedHex(value);o[key]=candidate;if(key==='color')o.colorCustomized=true;picker.value=candidate;hex.value=candidate;record('Inspector : '+label);notify()};
  picker.addEventListener('input',()=>{o[key]=picker.value;if(key==='color')o.colorCustomized=true;hex.value=picker.value});
  picker.addEventListener('change',()=>apply(picker.value));
  hex.addEventListener('change',()=>{if(!/^#[0-9a-f]{6}$/i.test(hex.value.trim())){hex.value=normalizedHex(o[key]);return}apply(hex.value.trim())});
  controls.append(picker,hex);root.append(controls);
  const palette=document.createElement('div');palette.className='warlike-color-swatches';
- for(const color of colorsPreset){const btn=document.createElement('button');btn.type='button';btn.className='warlike-color-swatch';btn.dataset.color=color;btn.style.setProperty('background-color',color,'important');btn.style.setProperty('--swatch-color',color);btn.title=color;btn.setAttribute('aria-label','Appliquer '+color);btn.disabled=state.playing;btn.onclick=()=>apply(color);palette.append(btn)}
+ for(const color of colorsPreset){const btn=document.createElement('button');btn.type='button';btn.className='warlike-color-swatch';btn.dataset.color=color;btn.style.setProperty('background-color',color,'important');btn.style.setProperty('--swatch-color',color);btn.title=color;btn.setAttribute('aria-label','Appliquer '+color);btn.onclick=()=>apply(color);palette.append(btn)}
  root.append(palette);parent.append(root);
 }
-function selectField(parent,o,key,label,opts){const line=document.createElement('div');line.className='property-row';const title=document.createElement('label');title.textContent=label;const select=document.createElement('select');select.id='inspector-select-'+(++inspectorFieldSerial);title.htmlFor=select.id;select.disabled=state.playing;for(const value of opts){const option=document.createElement('option');option.value=typeof value==='object'?value.value:value;option.textContent=typeof value==='object'?value.label:value;select.append(option)}select.value=o[key]||(typeof opts[0]==='object'?opts[0].value:opts[0]);select.onchange=()=>{o[key]=typeof o[key]==='number'?Number(select.value):select.value;record('Inspector : '+label);notify()};if(objectReferenceKeys.includes(key))bindObjectReferenceDrop(select);line.append(title,select);parent.append(line)}
+function selectField(parent,o,key,label,opts){const line=document.createElement('div');line.className='property-row';const title=document.createElement('label');title.textContent=label;const select=document.createElement('select');select.id='inspector-select-'+(++inspectorFieldSerial);title.htmlFor=select.id;for(const value of opts){const option=document.createElement('option');option.value=typeof value==='object'?value.value:value;option.textContent=typeof value==='object'?value.label:value;select.append(option)}select.value=o[key]||(typeof opts[0]==='object'?opts[0].value:opts[0]);select.onchange=()=>{o[key]=typeof o[key]==='number'?Number(select.value):select.value;record('Inspector : '+label);notify()};if(objectReferenceKeys.includes(key))bindObjectReferenceDrop(select);line.append(title,select);parent.append(line)}
 
 // Unity Light (3D): Type, Color, Intensity, Range, Spot Angle / Inner Spot Angle, Shadow Type and Strength.
 // Values a saved scene does not have are shown with the behaviour it keeps (sun: Soft Shadows; point/spot: No Shadows).
 function renderLight3d(body,o){
  const row=(label,control)=>{const line=document.createElement('div');line.className='property-row';const title=document.createElement('label');title.textContent=label;control.id='inspector-light-'+(++inspectorFieldSerial);title.htmlFor=control.id;line.append(title,control);body.append(line);return control};
- const choose=(label,options,value,apply)=>{const select=document.createElement('select');select.disabled=state.playing;for(const [v,t] of options){const option=document.createElement('option');option.value=v;option.textContent=t;select.append(option)}select.value=value;select.onchange=()=>{apply(select.value);record('Light : '+label);notify()};return row(label,select)};
- const number=(label,key,value,{min=-Infinity,max=Infinity}={})=>{const input=document.createElement('input');input.type='text';input.inputMode='decimal';input.value=String(value);input.disabled=state.playing;input.dataset.lightField=key;input.onchange=()=>{let v;try{v=inspectorNumber(input.value);input.setCustomValidity('')}catch(error){input.setCustomValidity(error.message);input.reportValidity();return}o[key]=Math.min(max,Math.max(min,v));record('Light : '+label);notify()};return row(label,input)};
+ const choose=(label,options,value,apply)=>{const select=document.createElement('select');for(const [v,t] of options){const option=document.createElement('option');option.value=v;option.textContent=t;select.append(option)}select.value=value;select.onchange=()=>{apply(select.value);record('Light : '+label);notify()};return row(label,select)};
+ const number=(label,key,value,{min=-Infinity,max=Infinity}={})=>{const input=document.createElement('input');input.type='text';input.inputMode='decimal';input.value=String(value);input.dataset.lightField=key;input.onchange=()=>{let v;try{v=inspectorNumber(input.value);input.setCustomValidity('')}catch(error){input.setCustomValidity(error.message);input.reportValidity();return}o[key]=Math.min(max,Math.max(min,v));record('Light : '+label);notify()};return row(label,input)};
  choose('Type',[['directional','Directional'],['point','Point'],['spot','Spot'],['none','Aucune (retirer la lumière)']],o.lightType,value=>{o.lightType=value});
  if(!o.lightType||o.lightType==='none')return;
- const flag=document.createElement('label');flag.className='logic-flag';const cb=document.createElement('input');cb.type='checkbox';cb.checked=o.lightEnabled!==false;cb.disabled=state.playing;cb.onchange=()=>{o.lightEnabled=cb.checked;record('Light On/Off');notify()};flag.append(cb,document.createTextNode(' Enabled'));body.append(flag);
+ const flag=document.createElement('label');flag.className='logic-flag';const cb=document.createElement('input');cb.type='checkbox';cb.checked=o.lightEnabled!==false;cb.onchange=()=>{o.lightEnabled=cb.checked;record('Light On/Off');notify()};flag.append(cb,document.createTextNode(' Enabled'));body.append(flag);
  if(o.lightColor===undefined)o.lightColor='#ffd48b';
  if(o.lightType==='directional')selectField(body,o,'lightDirectionMode','Direction',[{value:'dayNight',label:'Cycle jour/nuit (historique)'},{value:'transform',label:'Transform · rotation et couleur'}]);
  if(o.lightType!=='directional'||o.lightDirectionMode==='transform')colorPalette(body,o,'lightColor','Couleur de la lumière');
@@ -100,11 +115,11 @@ function renderLight3d(body,o){
 function renderLight2d(body,o){
  const c=o.light2d,row=(label,control)=>{const line=document.createElement('div');line.className='property-row';const title=document.createElement('label');title.textContent=label;control.id='inspector-light2d-'+(++inspectorFieldSerial);title.htmlFor=control.id;line.append(title,control);body.append(line);return control};
  const commit=label=>{o.light2d=light2dSettings(o.light2d);record('Light 2D : '+label);notify()};
- const number=(label,key,value,{min=0,max=Infinity,scale=1}={})=>{const input=document.createElement('input');input.type='text';input.inputMode='decimal';input.value=String(Math.round(value/scale*1000)/1000);input.disabled=state.playing;input.dataset.light2dField=key;
+ const number=(label,key,value,{min=0,max=Infinity,scale=1}={})=>{const input=document.createElement('input');input.type='text';input.inputMode='decimal';input.value=String(Math.round(value/scale*1000)/1000);input.dataset.light2dField=key;
   input.onchange=()=>{let v;try{v=inspectorNumber(input.value);input.setCustomValidity('')}catch(error){input.setCustomValidity(error.message);input.reportValidity();return}c[key]=Math.min(max,Math.max(min,v))*scale;commit(label)};return row(label,input)};
- const enabled=document.createElement('input');enabled.type='checkbox';enabled.checked=c.enabled!==false;enabled.disabled=state.playing;enabled.onchange=()=>{c.enabled=enabled.checked;commit('Enabled')};row('Enabled',enabled);
- const type=document.createElement('select');type.disabled=state.playing;for(const [v,t] of [['global','Global'],['spot','Spot']]){const option=document.createElement('option');option.value=v;option.textContent=t;type.append(option)}type.value=c.lightType==='global'?'global':'spot';type.onchange=()=>{c.lightType=type.value;commit('Light Type')};row('Light Type',type);
- const color=document.createElement('input');color.type='color';color.disabled=state.playing;color.value=light2dSettings(c).color;color.setAttribute('aria-label','Couleur de la lumière 2D');color.onchange=()=>{c.color=color.value;commit('Color')};row('Color',color);
+ const enabled=document.createElement('input');enabled.type='checkbox';enabled.checked=c.enabled!==false;enabled.onchange=()=>{c.enabled=enabled.checked;commit('Enabled')};row('Enabled',enabled);
+ const type=document.createElement('select');for(const [v,t] of [['global','Global'],['spot','Spot']]){const option=document.createElement('option');option.value=v;option.textContent=t;type.append(option)}type.value=c.lightType==='global'?'global':'spot';type.onchange=()=>{c.lightType=type.value;commit('Light Type')};row('Light Type',type);
+ const color=document.createElement('input');color.type='color';color.value=light2dSettings(c).color;color.setAttribute('aria-label','Couleur de la lumière 2D');color.onchange=()=>{c.color=color.value;commit('Color')};row('Color',color);
  number('Intensity','intensity',light2dSettings(c).intensity,{max:20});
  if(c.lightType!=='global'){const s=light2dSettings(c);
   number('Radius Inner (m)','innerRadius',s.innerRadius,{max:s.outerRadius/64,scale:64});number('Radius Outer (m)','outerRadius',s.outerRadius,{max:1500,scale:64});
@@ -220,7 +235,7 @@ function finishInspector(root,o,templates){removedComponentCards(root,o);renderW
 
  row('Avatar',o.animationRig?.avatar?'Humanoid':'Aucun · choisir un rig');
  const rootMotion=document.createElement('label');rootMotion.className='inspector-animator-root-motion';
- const toggle=document.createElement('input');toggle.type='checkbox';toggle.checked=!!o.animationRig?.rootMotion?.enabled;toggle.disabled=state.playing;
+ const toggle=document.createElement('input');toggle.type='checkbox';toggle.checked=!!o.animationRig?.rootMotion?.enabled;
  toggle.onchange=()=>{o.animationRig??={enabled:true,clips:[],activeClip:'',playOnStart:false,rootMotion:{enabled:false}};
    o.animationRig.rootMotion??={enabled:false};o.animationRig.rootMotion.enabled=toggle.checked;record('Animator : Root Motion');notify()};
  rootMotion.append(toggle,document.createTextNode('Appliquer Root Motion'));body.append(rootMotion);
@@ -254,11 +269,11 @@ function renderBoneSocketInspector(root,object){
   details.append(btn);root.append(details);return;
  }
  const socket=object.socket3d;
- const source=document.createElement('select');source.disabled=state.playing;source.setAttribute('aria-label','GameObject parent du socket');
+ const source=document.createElement('select');source.setAttribute('aria-label','GameObject parent du socket');
  const no=document.createElement('option');no.value='';no.textContent='Choisir un personnage riggé';source.append(no);
  for(const e of state.entities.filter(e=>e.id!==object.id&&(e.model3dId||e.assetId))){const opt=document.createElement('option');opt.value=String(e.id);opt.textContent=e.name;source.append(opt)}
  source.value=socket.targetId===null?'':String(socket.targetId);bindObjectReferenceDrop(source);
- const bone=document.createElement('select');bone.disabled=state.playing;bone.setAttribute('aria-label','Os du squelette pour le socket');
+ const bone=document.createElement('select');bone.setAttribute('aria-label','Os du squelette pour le socket');
  const label=document.createElement('label');label.textContent='GameObject animé';label.append(source);details.append(label);
  const boneLabel=document.createElement('label');boneLabel.textContent='Os de fixation';boneLabel.append(bone);details.append(boneLabel);
  const load=async()=>{
@@ -280,19 +295,19 @@ function renderBoneSocketInspector(root,object){
  bone.onchange=()=>{socket.bone=bone.value;record('Bone Socket : os');notify()};
  const offsets=document.createElement('div');offsets.className='property-row';offsets.textContent='Offset (m)';
  for(const [i,axis] of ['X','Y','Z'].entries()){
-  const input=document.createElement('input');input.type='number';input.step='.01';input.value=String(socket.offset?.[i]??0);input.disabled=state.playing;input.style.width='30%';input.setAttribute('aria-label','Socket offset '+axis);
+  const input=document.createElement('input');input.type='number';input.step='.01';input.value=String(socket.offset?.[i]??0);input.style.width='30%';input.setAttribute('aria-label','Socket offset '+axis);
   input.onchange=()=>{const value=Number(input.value);if(!Number.isFinite(value))return;socket.offset??=[0,0,0];socket.offset[i]=value;record('Bone Socket : offset '+axis);notify()};
   offsets.append(input);
  }
  details.append(offsets);
  const followLabel=document.createElement('label');followLabel.className='property-row';
- const follow=document.createElement('input');follow.type='checkbox';follow.checked=socket.followRotation!==false;follow.disabled=state.playing;
+ const follow=document.createElement('input');follow.type='checkbox';follow.checked=socket.followRotation!==false;
  follow.setAttribute('aria-label','Hériter de la rotation de l’os');
  follow.onchange=()=>{socket.followRotation=follow.checked;record('Bone Socket : suivre rotation');notify()};
  followLabel.append(follow,document.createTextNode(' Suivre rotation de l’os'));details.append(followLabel);
  const rotation=document.createElement('div');rotation.className='property-row';rotation.textContent='Rotation offset (degrés)';
  for(const [i,axis] of ['X','Y','Z'].entries()){
-  const input=document.createElement('input');input.type='number';input.step='1';input.value=String(socket.rotationOffset?.[i]??0);input.disabled=state.playing;
+  const input=document.createElement('input');input.type='number';input.step='1';input.value=String(socket.rotationOffset?.[i]??0);
   input.style.width='30%';input.setAttribute('aria-label','Socket rotation '+axis);
   input.onchange=()=>{const value=Number(input.value);if(!Number.isFinite(value))return;socket.rotationOffset??=[0,0,0];socket.rotationOffset[i]=value;record('Bone Socket : rotation '+axis);notify()};
   rotation.append(input);
@@ -318,7 +333,7 @@ function renderTypedComponent(root,componentInstance,owner){
   if(meta.type==='vector3'){
    const group=document.createElement('div');group.style.cssText='display:flex;gap:4px;min-width:0';
    for(const axis of ['x','y','z']){
-    const input=document.createElement('input');input.type='number';input.step='any';input.value=String(value?.[axis]??0);input.disabled=state.playing;
+    const input=document.createElement('input');input.type='number';input.step='any';input.value=String(value?.[axis]??0);
     input.setAttribute('aria-label',(meta.label||key)+' '+axis.toUpperCase());input.style.width='33%';
     input.onchange=()=>apply({...value,...componentInstance.values?.[key],[axis]:Number(input.value)});
     group.append(input);
@@ -334,7 +349,7 @@ function renderTypedComponent(root,componentInstance,owner){
     else input.value=String(value??(meta.type==='color'?'#ffffff':''));
     if(meta.type==='number'){input.step='any';if(Number.isFinite(meta.min))input.min=meta.min;if(Number.isFinite(meta.max))input.max=meta.max}
    }
-   input.disabled=state.playing;input.setAttribute('aria-label',meta.label||key);
+   input.setAttribute('aria-label',meta.label||key);
    input.onchange=()=>apply(meta.type==='boolean'?input.checked:input.value);
    line.append(input);
   }
@@ -433,13 +448,15 @@ function mountAuthoringAudit(root,object){
  transferGroup.append(transferTitle,sourceInput,loadClips,clipsSelect,clipName,fpsInput,transfer);
  scroll.append(heading,button,avatarButton,transferGroup,results);
 }
-export function renderInspector(){initAssetInspection(renderInspector);const root=document.querySelector('#properties');const objects=inspectedObjects(),o=objects.at(-1),asset=inspectedAsset();const signature=inspectorContext()+':'+(asset?'asset:'+asset.id:objects.map(object=>object.id).join(','));const scroll=root.dataset.inspection===signature?root.scrollTop:0;root.dataset.inspection=signature;root.replaceChildren();inspectorWindowHeader(root,asset?[asset]:objects,asset?assetInspectorLock():{});requestAnimationFrame(()=>{root.scrollTop=scroll});if(asset){if(inspectorDebug())renderInspectorDebug(root,[asset]);else renderAssetInspector(root,asset);return}if(!o){const empty=document.createElement('p');empty.className='inspector-empty';empty.textContent='Sélectionne un GameObject dans Hierarchy ou une ressource dans Project pour afficher ses propriétés.';root.append(empty);return}if(inspectorDebug()){renderInspectorDebug(root,objects);return}if(objects.length>1){renderMultipleInspector(root,objects);return}
+export function renderInspector(){initAssetInspection(renderInspector);const root=document.querySelector('#properties');const objects=inspectedObjects(),o=objects.at(-1),asset=inspectedAsset();const signature=inspectorContext()+':'+(asset?'asset:'+asset.id:objects.map(object=>object.id).join(','));
+// During Play the values stay editable: a field being typed in is not rebuilt under the cursor.
+if(state.playing&&root.dataset.inspection===signature&&root.contains(document.activeElement)&&document.activeElement?.matches?.('input,select,textarea'))return;liveTransformFields.length=0;const scroll=root.dataset.inspection===signature?root.scrollTop:0;root.dataset.inspection=signature;root.replaceChildren();inspectorWindowHeader(root,asset?[asset]:objects,asset?assetInspectorLock():{});requestAnimationFrame(()=>{root.scrollTop=scroll});if(asset){if(inspectorDebug())renderInspectorDebug(root,[asset]);else renderAssetInspector(root,asset);return}if(!o){const empty=document.createElement('p');empty.className='inspector-empty';empty.textContent='Sélectionne un GameObject dans Hierarchy ou une ressource dans Project pour afficher ses propriétés.';root.append(empty);return}if(inspectorDebug()){renderInspectorDebug(root,objects);return}if(objects.length>1){renderMultipleInspector(root,objects);return}
 
 const header=document.createElement('div');header.className='inspector-object';
 const identity=document.createElement('div');identity.className='unity-object-identity';
 const icon=document.createElement('span');icon.className='unity-object-icon';icon.textContent=workspace.mode==='3d'?'◇':'▧';
-const visible=document.createElement('input');visible.type='checkbox';visible.checked=o.visible!==false;visible.disabled=state.playing;visible.title='Afficher le rendu de cet objet en Play';visible.setAttribute('aria-label','Afficher le rendu en Play');visible.onchange=()=>{o.visible=visible.checked;record('Rendu en jeu : '+o.name);notify()};
-const name=document.createElement('input');name.className='inspector-object-name';name.value=o.name;name.disabled=state.playing;name.title='Nom du GameObject';name.setAttribute('aria-label','Nom du GameObject');name.onchange=()=>{o.name=name.value.trim()||o.name;record('Renommer GameObject');notify()};identity.append(icon,visible,name);
+const visible=document.createElement('input');visible.type='checkbox';visible.checked=o.visible!==false;visible.title='Afficher le rendu de cet objet en Play';visible.setAttribute('aria-label','Afficher le rendu en Play');visible.onchange=()=>{o.visible=visible.checked;record('Rendu en jeu : '+o.name);notify()};
+const name=document.createElement('input');name.className='inspector-object-name';name.value=o.name;name.title='Nom du GameObject';name.setAttribute('aria-label','Nom du GameObject');name.onchange=()=>{o.name=name.value.trim()||o.name;record('Renommer GameObject');notify()};identity.append(icon,visible,name);
 const meta=document.createElement('small');meta.className='unity-object-meta';meta.textContent=o.type+' · #'+o.id;
 const labels=document.createElement('div');labels.className='unity-object-labels';
 // Tags are the object's groups: several are allowed, separated by commas. Blueprints and WarScript can target a whole tag.
@@ -448,7 +465,7 @@ for(const [key,label,value] of [['tags','Tag',tagsOf(o).join(', ')],['layer','La
  const title=document.createElement('span');title.textContent=label;
  const input=document.createElement('input');input.type='text';input.value=value;
  input.placeholder=key==='tags'?'Untagged':key==='layer'?'Default':'Aucun';
- input.disabled=state.playing;input.maxLength=key==='tags'?400:80;input.setAttribute('aria-label',label+' du GameObject');
+ input.maxLength=key==='tags'?400:80;input.setAttribute('aria-label',label+' du GameObject');
  if(key==='tags'){input.title='Un ou plusieurs tags séparés par des virgules (ex. ennemis, ramassables). Ils servent de groupes : un Blueprint ou un script peut cibler tous les objets d’un tag.';const known=sceneTags(state.entities);if(known.length){const list=document.createElement('datalist');list.id='inspectorTagSuggestions';for(const tag of known){const option=document.createElement('option');option.value=tag;list.append(option)}control.append(list);input.setAttribute('list',list.id)}}
  if(key==='hierarchyGroup')input.title='Dossier de rangement dans la Hierarchy. Pour cibler plusieurs objets depuis un Blueprint ou un script, utilise les tags.';
  input.onchange=()=>{
@@ -478,12 +495,12 @@ persistField.append(persistToggle,document.createTextNode('Persistant'));
 // Unity's active checkbox: the runtime `enabled` flag (gameObject.SetActive). Absent = active.
 const activeField=document.createElement('label');activeField.className='unity-object-static-field unity-object-active-field';
 const activeToggle=document.createElement('input');activeToggle.type='checkbox';
-activeToggle.checked=o.enabled!==false;activeToggle.disabled=state.playing;
+activeToggle.checked=o.enabled!==false;
 activeToggle.setAttribute('aria-label','GameObject actif');
 activeToggle.title='Actif (SetActive) : même drapeau que gameObject.SetActive dans les scripts ; un objet inactif est ignoré par le jeu · Alt+Shift+A';
 activeToggle.onchange=()=>{if(activeToggle.checked)delete o.enabled;else o.enabled=false;record((activeToggle.checked?'Activer ':'Désactiver ')+o.name);notify()};
 activeField.append(activeToggle,document.createTextNode('Actif'));labels.append(activeField,staticField,persistField);
-header.append(identity,labels,meta);root.append(header);renderInspectorPrefab(root,o);
+header.append(identity,labels,meta);root.append(header);if(state.playing)playKeepBar(root,o);renderInspectorPrefab(root,o);
 component(root,'Transform',body=>{
  const vector=(title,axes,io=null)=>{
   const local=o.parentId!=null&&['Position','Rotation'].includes(title)?localInspectorPose(state.entities,o,workspace.mode):null;
@@ -493,7 +510,7 @@ component(root,'Transform',body=>{
   for(const [axis,key] of axes){
    const item=document.createElement('label');item.className='inspector-axis';
    const tag=document.createElement('span');tag.textContent=axis;tag.dataset.axis=axis;
-   const input=document.createElement('input');input.type='text';input.inputMode='decimal';const divisor=workspace.mode==='3d'&&!['elevation3d','rotation','rotationX3d','rotationZ3d'].includes(key)?64:1;input.value=io?io.value(key):String(Number((((local||o)[key]??(key==='depth3d'?o.w:0))/divisor).toFixed(3)));input.disabled=state.playing;input.setAttribute('aria-label',title+' '+axis);input.title=io?io.title(key):title==='Rotation'?'Degrés':workspace.mode==='3d'?'Mètres':'Unités de scène';
+   const input=document.createElement('input');input.type='text';input.inputMode='decimal';const divisor=workspace.mode==='3d'&&!['elevation3d','rotation','rotationX3d','rotationZ3d'].includes(key)?64:1;input.value=io?io.value(key):String(Number((((local||o)[key]??(key==='depth3d'?o.w:0))/divisor).toFixed(3)));input.setAttribute('aria-label',title+' '+axis);if(!io)liveTransformFields.push({input,read:()=>{const pose=o.parentId!=null&&['Position','Rotation'].includes(title)?localInspectorPose(state.entities,o,workspace.mode):null;return String(Number((((pose||o)[key]??(key==='depth3d'?o.w:0))/divisor).toFixed(3)))}});input.title=io?io.title(key):title==='Rotation'?'Degrés':workspace.mode==='3d'?'Mètres':'Unités de scène';
    input.onchange=()=>{let value;try{value=io?io.parse(key,inspectorNumber(input.value)):inspectorNumber(input.value)*divisor;if(title==='Dimensions'&&value<=0)throw Error('La dimension doit être positive.');input.setCustomValidity('')}catch(error){input.setCustomValidity(error.message);input.reportValidity();return}if(local){const pose=localInspectorPose(state.entities,o,workspace.mode);if(pose){pose[key]=value;setLocalInspectorPose(state.entities,o,workspace.mode,pose);record('Transform local '+title+' '+axis);notify();return}}if(o[key]===value)return;if(workspace.mode==='3d'&&title==='Scale'){setHierarchySize3d(state.entities,o,{[key]:value});document.dispatchEvent(new CustomEvent('warlike:transform-committed',{detail:{ids:[o.id]}}));record('Transform Scale '+axis);notify();return}const before2d=snapshotPose2d(o);const previous=Array.isArray(o.worldMatrix3d)?[...o.worldMatrix3d]:null,reference=Array.isArray(o.matrixReference3d)?[...o.matrixReference3d]:null;o[key]=value;if(workspace.mode==='3d'){if(previous&&reference)updateAffineEditorPose3d(o,previous,reference);updateEditorEntityHierarchy3d(state.entities,{worldOverrideIds:new Set([o.id])});document.dispatchEvent(new CustomEvent('warlike:transform-committed',{detail:{ids:[o.id]}}))}else propagatePose2d(state.entities,o,before2d);record('Transform '+title+' '+axis);notify()};
    input.oninput=()=>input.setCustomValidity('');item.append(tag,input);group.append(item);
   }
@@ -516,7 +533,7 @@ component(root,'Transform',body=>{
 });
 if(workspace.mode==='3d'){
  if(o.collider3d)component(root,'Collider 3D',body=>{
-  const enabledRow=document.createElement('label');enabledRow.className='logic-flag';const enabledCheckbox=document.createElement('input');enabledCheckbox.type='checkbox';enabledCheckbox.checked=o.collider3d.enabled!==false;enabledCheckbox.disabled=state.playing;enabledCheckbox.onchange=()=>{o.collider3d.enabled=enabledCheckbox.checked;record('Collider 3D : actif');notify()};enabledRow.append(enabledCheckbox,document.createTextNode(' Collider actif'));body.append(enabledRow);
+  const enabledRow=document.createElement('label');enabledRow.className='logic-flag';const enabledCheckbox=document.createElement('input');enabledCheckbox.type='checkbox';enabledCheckbox.checked=o.collider3d.enabled!==false;enabledCheckbox.onchange=()=>{o.collider3d.enabled=enabledCheckbox.checked;record('Collider 3D : actif');notify()};enabledRow.append(enabledCheckbox,document.createTextNode(' Collider actif'));body.append(enabledRow);
   selectField(body,o.collider3d,'shape','Forme',[{value:'box',label:'Boîte orientée'},{value:'capsule',label:'Capsule verticale'},{value:'sphere',label:'Sphère'}]);
   for(const [key,label] of [['width','Largeur (m, 0 = auto)'],['height','Hauteur (m, 0 = auto)'],['depth','Profondeur (m, 0 = auto)'],['radius','Rayon (m, 0 = auto)'],['offsetX','Décalage X (m)'],['offsetY','Décalage vertical (m)'],['offsetZ','Décalage Z (m)']])field(body,o.collider3d,key,label);
   const note=document.createElement('p');note.textContent='Rapier utilise la rotation de Transform. En moteur interne, les formes avancées utilisent une boîte de secours.';body.append(note);
@@ -535,7 +552,7 @@ if(workspace.mode==='3d'&&o.rigidbody3d)component(root,'Rigidbody 3D',body=>{
  const rb=o.rigidbody3d;
  for(const [key,label] of [['mass','Mass'],['gravity','Gravity'],['restitution','Bounciness (0-1)'],['friction','Friction (0-1)'],['vx','Velocity X'],['vy','Velocity Y'],['vz','Velocity Z']])field(body,rb,key,label);
  for(const [key,label] of [['enabled','Enabled'],['kinematic','Cinématique'],['lockRotations','Verrouiller les rotations'],['ccd','Collision continue (CCD)']]){
-  const row=document.createElement('label');row.className='logic-flag';const input=document.createElement('input');input.type='checkbox';input.checked=rb[key]===true;input.disabled=state.playing;input.onchange=()=>{rb[key]=input.checked;record('Rigidbody '+key);notify()};row.append(input,document.createTextNode(label));body.append(row);
+  const row=document.createElement('label');row.className='logic-flag';const input=document.createElement('input');input.type='checkbox';input.checked=rb[key]===true;input.onchange=()=>{rb[key]=input.checked;record('Rigidbody '+key);notify()};row.append(input,document.createTextNode(label));body.append(row);
  }
  const info=document.createElement('p');info.textContent='Rapier : corps dynamiques, colliders orientés, masse, impulsions, CCD et articulations. Le contrôleur du joueur partage le même monde physique.';body.append(info);
 
@@ -547,17 +564,17 @@ if(o.cameraRig){
   const note=document.createElement('p');note.textContent='Caméra utilisée en Play. La vue de travail est restaurée à l’arrêt.';body.append(note);
   const store=()=>{o.cameraRig=cfg;record('Caméra de jeu');notify()};
   if(workspace.mode==='3d'){
-   const collision=document.createElement('label'),check=document.createElement('input');collision.className='logic-flag';check.type='checkbox';check.checked=cfg.collision!==false;check.disabled=state.playing;check.onchange=()=>{cfg.collision=check.checked;store()};collision.append(check,document.createTextNode('Éviter les obstacles'));body.append(collision);
+   const collision=document.createElement('label'),check=document.createElement('input');collision.className='logic-flag';check.type='checkbox';check.checked=cfg.collision!==false;check.onchange=()=>{cfg.collision=check.checked;store()};collision.append(check,document.createTextNode('Éviter les obstacles'));body.append(collision);
    const mode=document.createElement('select');mode.setAttribute('aria-label','Mode de caméra');
-   for(const [value,label] of [['thirdPerson','Troisième personne'],['firstPerson','Première personne'],['orbit','Vue orbitale']]){const option=document.createElement('option');option.value=value;option.textContent=label;mode.append(option)}mode.value=cfg.mode;mode.disabled=state.playing;mode.onchange=()=>{cfg.mode=mode.value;if(mode.value!=='firstPerson')delete o.fpsController;store()};body.append(mode);
-   for(const [key,label] of [['distance','Distance (m)'],['height','Hauteur de visée (× taille)'],['sensitivity','Sensibilité souris']]){const row=document.createElement('label');row.textContent=label;const input=document.createElement('input');input.type='number';input.step='any';input.value=cfg[key];input.disabled=state.playing;input.onchange=()=>{const value=Number(input.value);if(Number.isFinite(value)&&value>0){cfg[key]=value;store()}};row.append(input);body.append(row)}
+   for(const [value,label] of [['thirdPerson','Troisième personne'],['firstPerson','Première personne'],['orbit','Vue orbitale']]){const option=document.createElement('option');option.value=value;option.textContent=label;mode.append(option)}mode.value=cfg.mode;mode.onchange=()=>{cfg.mode=mode.value;if(mode.value!=='firstPerson')delete o.fpsController;store()};body.append(mode);
+   for(const [key,label] of [['distance','Distance (m)'],['height','Hauteur de visée (× taille)'],['sensitivity','Sensibilité souris']]){const row=document.createElement('label');row.textContent=label;const input=document.createElement('input');input.type='number';input.step='any';input.value=cfg[key];input.onchange=()=>{const value=Number(input.value);if(Number.isFinite(value)&&value>0){cfg[key]=value;store()}};row.append(input);body.append(row)}
   }
-  const row=document.createElement('label');row.textContent='Réactivité du suivi';const input=document.createElement('input');input.type='number';input.min='1';input.max='30';input.value=cfg.followSharpness;input.disabled=state.playing;input.onchange=()=>{cfg.followSharpness=Math.max(1,Math.min(30,Number(input.value)||10));store()};row.append(input);body.append(row);
+  const row=document.createElement('label');row.textContent='Réactivité du suivi';const input=document.createElement('input');input.type='number';input.min='1';input.max='30';input.value=cfg.followSharpness;input.onchange=()=>{cfg.followSharpness=Math.max(1,Math.min(30,Number(input.value)||10));store()};row.append(input);body.append(row);
  });
 }
 if(o.audioEnabled!==undefined||o.audioClip)component(root,'Audio Source',body=>{
  const flag=document.createElement('label');flag.className='logic-flag';const cb=document.createElement('input');
- cb.type='checkbox';cb.checked=o.audioEnabled===true;cb.disabled=state.playing;
+ cb.type='checkbox';cb.checked=o.audioEnabled===true;
  cb.onchange=()=>{o.audioEnabled=cb.checked;record('Audio Enabled');notify()};
  flag.append(cb,document.createTextNode(' Active'));body.append(flag);
  if(o.audioClip===undefined)o.audioClip='none';
@@ -572,12 +589,12 @@ if(o.audioEnabled!==undefined||o.audioClip)component(root,'Audio Source',body=>{
  for(const [key,label,def] of [['audioLoop','Loop',true],['audioSpatial','Spatial Stereo',true]]){
   if(o[key]===undefined)o[key]=def;
   const row=document.createElement('label');row.className='logic-flag';
-  const box=document.createElement('input');box.type='checkbox';box.checked=o[key]!==false;box.disabled=state.playing;
+  const box=document.createElement('input');box.type='checkbox';box.checked=o[key]!==false;
   box.onchange=()=>{o[key]=box.checked;record('Audio '+label);notify()};
   row.append(box,document.createTextNode(' '+label));flags.append(row);
  }
  // Doppler is opt-in: absent stays absent, so viewing an old source rewrites nothing.
- {const row=document.createElement('label');row.className='logic-flag';const box=document.createElement('input');box.type='checkbox';box.checked=o.audioDoppler===true;box.disabled=state.playing;
+ {const row=document.createElement('label');row.className='logic-flag';const box=document.createElement('input');box.type='checkbox';box.checked=o.audioDoppler===true;
   box.onchange=()=>{if(box.checked)o.audioDoppler=true;else delete o.audioDoppler;record('Audio Doppler');notify()};row.append(box,document.createTextNode(' Doppler'));flags.append(row)}
  body.append(flags);
  const upload=document.createElement('input');upload.type='file';upload.accept='.wav,.mp3,.ogg,audio/*';upload.disabled=state.playing;
@@ -590,11 +607,13 @@ if(o.light2d&&typeof o.light2d==='object')component(root,'Light 2D',body=>render
 if(workspace.mode==='3d'){
 if(o.lightType&&o.lightType!=='none')component(root,'Light',body=>renderLight3d(body,o));
 if(!o.collider3d&&o.collision3d!==false&&(o.assetId||!o.audioEnabled&&!o.lightType&&!o.light2d))component(root,'Box Collider 3D',body=>{
- const label=document.createElement('label'),input=document.createElement('input');label.className='logic-flag';input.type='checkbox';input.checked=o.collision3d!==false;input.disabled=state.playing;input.onchange=()=>{o.collision3d=input.checked;record('Collider 3D');notify()};label.append(input,document.createTextNode('Collisions actives'));body.append(label);
+ const label=document.createElement('label'),input=document.createElement('input');label.className='logic-flag';input.type='checkbox';input.checked=o.collision3d!==false;input.onchange=()=>{o.collision3d=input.checked;record('Collider 3D');notify()};label.append(input,document.createTextNode('Collisions actives'));body.append(label);
  const note=document.createElement('small');note.textContent='Volume de collision AABB, calculé à partir des dimensions de l’objet.';body.append(note);
 });
 if(o.animatorGraph||o.animationRig||o.animationStudio)renderAnimator3d(root,o);
-if(o.assetId||!o.audioEnabled&&!o.lightType&&!o.light2d)component(root,'Mesh Renderer · Matériau',body=>{const isGlb=!!o.model3dId||get3dAsset(o.assetId)?.shape==='glb';if(isGlb){const label=document.createElement('label'),check=document.createElement('input');label.className='logic-flag';check.type='checkbox';check.checked=o.colorCustomized===true;check.disabled=state.playing;check.onchange=()=>{o.colorCustomized=check.checked;o.color??='#ffffff';record('Teinte personnalisée');notify()};label.append(check,document.createTextNode('Teinte personnalisée'));body.append(label)}if(!isGlb||o.colorCustomized)colorPalette(body,o,'color','Couleur du matériau');field(body,o,'materialRoughness','Rugosité 0–1');field(body,o,'materialMetallic','Métal 0–1');const hint=document.createElement('p');hint.textContent='Les GLB conservent leurs textures et couleurs. Une couleur personnalisée teinte le matériau.';body.append(hint);const asset=get3dAsset(o.model3dId||o.assetId);if(asset?.author)body.append(assetCredits(asset));for(const [i,key] of ['materialRoughness','materialMetallic'].entries()){const input=body.querySelectorAll('.property-row input')[i];if(o[key]===undefined){input.value='';input.placeholder='Matériau du GLB'}input.addEventListener('change',()=>{if(!input.value.trim()){delete o[key];record('Matériau d’origine');notify()}})}});
+if(o.assetId||!o.audioEnabled&&!o.lightType&&!o.light2d)component(root,'Mesh Renderer · Matériau',body=>{const isGlb=!!o.model3dId||get3dAsset(o.assetId)?.shape==='glb';if(isGlb){const label=document.createElement('label'),check=document.createElement('input');label.className='logic-flag';check.type='checkbox';check.checked=o.colorCustomized===true;check.onchange=()=>{o.colorCustomized=check.checked;o.color??='#ffffff';record('Teinte personnalisée');notify()};label.append(check,document.createTextNode('Teinte personnalisée'));body.append(label)}if(!isGlb||o.colorCustomized)colorPalette(body,o,'color','Couleur du matériau');field(body,o,'materialRoughness','Rugosité 0–1');field(body,o,'materialMetallic','Métal 0–1');const hint=document.createElement('p');hint.textContent='Les GLB conservent leurs textures et couleurs. Une couleur personnalisée teinte le matériau.';body.append(hint);const asset=get3dAsset(o.model3dId||o.assetId);if(asset?.author)body.append(assetCredits(asset));for(const [i,key] of ['materialRoughness','materialMetallic'].entries()){const input=body.querySelectorAll('.property-row input')[i];if(o[key]===undefined){input.value='';input.placeholder='Matériau du GLB'}input.addEventListener('change',()=>{if(!input.value.trim()){delete o[key];record('Matériau d’origine');notify()}})}});
+// Bone Socket (weapon, prop on a hand…): a 3D tool, it was only reached after the 3D branch had returned.
+renderBoneSocketInspector(root,o);
 const del3d=document.createElement('button');del3d.className='delete-object';del3d.textContent='Supprimer objet 3D';del3d.disabled=state.playing;del3d.onclick=()=>deleteInspectedObject(o);root.append(del3d);mountAuthoringAudit(root,o);finishInspector(root,o);
 return;
 }
@@ -606,4 +625,8 @@ renderBoneSocketInspector(root,o);
 renderPhysics2d(root,o,{component,field,selectField});
 const del=document.createElement('button');del.className='delete-object';del.textContent='Supprimer GameObject';del.disabled=state.playing;del.onclick=()=>deleteInspectedObject(o);root.append(del);mountAuthoringAudit(root,o);finishInspector(root,o)}
 export function renderUI(){renderHierarchy();renderInspector()}
+// During Play the Transform fields follow the running game (what scripts, physics and animation move), without
+// rebuilding the Inspector: a field being edited keeps its text.
+const liveTransformFields=[];
+setInterval(()=>{if(!state.playing)return;for(const {input,read} of liveTransformFields){if(!input.isConnected||document.activeElement===input)continue;try{const value=read();if(input.value!==value)input.value=value}catch{}}},200);
 document.addEventListener('warlike:change',renderUI);

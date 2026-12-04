@@ -1,0 +1,3 @@
+# AI.07 — Environmental queries
+
+`createEnvironmentQuery(entities)` uses existing active solid Gaia terrains and water query. `sample({x,z},step=.25)` returns height, estimated local slope in degrees, locomotion surface factor, water level/depth, frozen state and water entity ID. Unknown values are null. `segment(a,b,{radius,slopeLimit,travelMode,waterDraft})` checks terrain and water traversal only, not obstacle clearance or full path reachability. Coordinates and distances are metres. Rebuild after scene terrain/water edits; terrain descriptors are referenced, not cloned. No gameplay, no automatic behavior, no weather changes. Script bindings, visual nodes and editor diagnostics pending.

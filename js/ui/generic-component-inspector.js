@@ -118,7 +118,7 @@ export function renderGenericComponents(root,entity){
    if(!cameraMode&&typeof value==='number')input.inputMode='decimal';
    if(typeof value==='boolean')input.checked=value;else input.value=String(value);
    const hint=extensionNumberHint(meta);if(hint)input.title=hint;
-   input.setAttribute('aria-label',name.textContent);input.disabled=state.playing;if(definition.id==='inputActions')input.setAttribute('aria-label',inputLabels[path[0]]||path.join(' · '));
+   input.setAttribute('aria-label',name.textContent);if(definition.id==='inputActions')input.setAttribute('aria-label',inputLabels[path[0]]||path.join(' · '));
    input.onchange=()=>{
     try{
      let next=typeof value==='boolean'?input.checked:
@@ -143,9 +143,9 @@ export function renderGenericComponents(root,entity){
    for(const [index,layer] of layers.entries()){
     const row=document.createElement('fieldset');row.append(text('legend','Couche '+(index+1)));
     for(const [key,title,initial] of [['factorX','Facteur X',.2],['factorY','Facteur Y',0],['opacity','Opacité',1],['offsetX','Décalage X',0],['offsetY','Décalage Y',0],['scrollX','Défilement X · px/s',0],['scrollY','Défilement Y · px/s',0]]){
-     const input=document.createElement('input'),label=text('label',title);input.type='number';input.step='.1';input.value=String(layer[key]??initial);input.disabled=state.playing;input.onchange=()=>{if(state.playing)return;const value=Number(input.value);if(Number.isFinite(value)){layer[key]=value;commitLayers()}};label.append(input);row.append(label);
+     const input=document.createElement('input'),label=text('label',title);input.type='number';input.step='.1';input.value=String(layer[key]??initial);input.onchange=()=>{const value=Number(input.value);if(Number.isFinite(value)){layer[key]=value;commitLayers()}};label.append(input);row.append(label);
     }
-    for(const [key,title] of [['repeatX','Répéter X'],['repeatY','Répéter Y']]){const input=document.createElement('input'),label=text('label',title);input.type='checkbox';input.checked=!!layer[key];input.disabled=state.playing;input.onchange=()=>{if(!state.playing){layer[key]=input.checked;commitLayers()}};label.append(input);row.append(label)}
+    for(const [key,title] of [['repeatX','Répéter X'],['repeatY','Répéter Y']]){const input=document.createElement('input'),label=text('label',title);input.type='checkbox';input.checked=!!layer[key];input.onchange=()=>{layer[key]=input.checked;commitLayers()};label.append(input);row.append(label)}
     const file=document.createElement('input');file.type='file';file.accept='image/png';file.disabled=state.playing;file.onchange=()=>{const image=file.files?.[0];if(!image||image.type!=='image/png'||image.size>1024*1024)return;const reader=new FileReader();reader.onload=()=>{if(state.playing||!state.entities.includes(entity)||entity.camera2d.backgroundLayers!==layers||!layers.includes(layer))return;layer.image=String(reader.result);commitLayers()};reader.readAsDataURL(image)};row.append(file);
     const remove=text('button','Retirer la couche');remove.type='button';remove.disabled=state.playing;remove.onclick=()=>{if(!state.playing){layers.splice(index,1);commitLayers()}};row.append(remove);section.append(row);
    }

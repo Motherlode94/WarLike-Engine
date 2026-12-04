@@ -133,6 +133,7 @@ export const playerModules=[
   "js/core/play-camera.js",
   "js/core/play-cleanup.js",
   "js/core/play-session.js",
+  "js/core/play-view.js",
   "js/core/player-actor.js",
   "js/core/pointer-state.js",
   "js/core/portable-models.js",

@@ -36,7 +36,7 @@ test('the editor viewport is assembled from the renderer, game flow, picking and
  const runtime=readFileSync(path.join(root,'js/core/viewport-3d-runtime.js'),'utf8');
  assert.doesNotMatch(runtime,/from '\.\/viewport-3d-editor-camera\.js'/);
  const editorCamera=readFileSync(path.join(root,'js/core/viewport-3d-editor-camera.js'),'utf8');
- assert.match(editorCamera,/if\(!view3d\.enabled\|\|state\.playing\)return;/,'Scene View input never runs during Play');
+ assert.match(editorCamera,/if\(!view3d\.enabled\|\|!editorViewActive\(\)\)return;/,'Scene View input never runs during Play, except in the Scene view');
 });
 
 test('model catalogs: same list as before when loaded, nothing loaded in the player until asked',async()=>{

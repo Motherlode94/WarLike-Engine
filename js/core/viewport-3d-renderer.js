@@ -1,5 +1,6 @@
 // WarLike 3D viewport — WebGL renderer: shaders, meshes, GLB buffers, HDRI/IBL, shadows, post-processing
 // and the drawing of one image (renderFrame3d). Used by the editor and by the game player.
+import {editorViewActive,scenePlayView} from './play-view.js';
 import {V,clamp,objectBounds3d,playableActor,sceneCamera3d,view3d} from './viewport-3d-shared.js';
 import {activeSceneCamera,isFullViewport3d,renderingCameras3d,sceneCameraView,subtractRect,viewportPixels3d} from './scene-camera-3d.js';
 import {affineCorrection3d,boneSocketTransform3d,normalMatrix3d,updateAffineEditorPose3d,updateEditorEntityHierarchy3d} from './scene-graph-v2.js';
@@ -62,6 +63,21 @@ import {timelinePreview} from './timeline-preview.js';
 import {validTerrainHeightfield} from './gaia-terrain-physics.js';
 import {waterColor,waterSettings,waterSurface3d} from './stylized-water.js';
 import {workspace} from './workspaces.js';
+
+// The pose a character shows in the Scene view outside Play: time 0 of the clip the game starts with.
+function editorRestPoseOptions(o,rig){
+ const graph=o.animatorGraph;
+ if(graph&&graph.enabled!==false&&Array.isArray(graph.states)){
+  const entry=graph.states.find(st=>st.id===graph.entry)||graph.states[0];if(!entry)return null;
+  const clip=Array.isArray(entry.blend)&&entry.blend.length?[...entry.blend].sort((a,b)=>(Number(a.threshold)||0)-(Number(b.threshold)||0))[0].clip:entry.clip;
+  if(!clip)return null;
+  const options=animatorPoseOptions({samples:[{clip,weight:1}],time:0,loop:true,layers:[]},skeletalClips(o,rig),o.animationMap||{});
+  return options?.samples?.some(x=>x.clip)?options:null;
+ }
+ const desired=o.animationAuto===false?o.animation3dClip||'idle':(o.animation==='dead'?'death':o.animation||'idle');
+ const clip=animationClipForState(rig.animations,desired,o.animationMap||{},null,{automatic:o.animationAuto!==false});
+ return clip?{samples:[{clip,time:0,weight:1,loop:true}]}:null;
+}
 import {clothActive,clothVertices} from './cloth-3d.js';
 // Lens uniforms shared by every pass: perspective FOV or orthographic Size.
 export function setProjectionUniforms(gl,u,cam){
@@ -707,7 +723,8 @@ export function createRenderer3d(vp){
   // The share of the sky taken by the fog; with a Sky component the sky pass does it per pixel.
   const skyHaze=sceneFog.blend*sceneFog.sky,clearSolar=skyHaze>0&&!atmosphere.sky?{...solar,sky:solar.sky.map((v,i)=>v+(sceneFog.color[i]-v)*skyHaze)}:solar;
   // Unity camera output: Viewport Rect, Clear Flags, Background, Depth order.
-  const cameraStack=state.playing?renderingCameras3d(state.entities):[];
+  // The Scene view during Play draws from the editor camera only (no game camera stack, viewport rects).
+  const cameraStack=state.playing&&!scenePlayView()?renderingCameras3d(state.entities):[];
   const liveOutput=cameraStack.find(c=>c.live)||null;
   const mainRect=liveOutput?viewportPixels3d(liveOutput.rect,canvas.width,canvas.height):{x:0,y:0,width:canvas.width,height:canvas.height};
   gl.disable(gl.SCISSOR_TEST);gl.depthMask(true);
@@ -715,8 +732,8 @@ export function createRenderer3d(vp){
   clearCameraAreaWith(gl,liveOutput,mainRect,mainRect,clearSolar,true);
   if(atmosphere.sky&&(liveOutput?.clearFlags||'skybox')==='skybox'&&viewCamera.projection!=='orthographic')skyPass?.draw(atmosphere.sky,viewCamera,mainRect.width/Math.max(1,mainRect.height),{color:sceneFog.color,amount:skyHaze,top:sceneFog.falloff>0?.9:.25},atmosphere.effects?.clouds||null,cloudDrift3d(atmosphere.effects?.clouds,now/1000));
   if(!liveOutput||isFullViewport3d(liveOutput.rect))gl.disable(gl.SCISSOR_TEST);
-  if(state.playing&&!activeSceneCamera(state.entities)&&!vp.isFps()&&playableActor(state.entities)){const actor=playableActor(state.entities),rig=cameraRigFor(actor),desired=sceneCamera3d(view3d.target,view3d.yaw,view3d.pitch,view3d.radius);vp.boomDistance=rig.collision?resolveCameraBoom(view3d.target,desired.eye,state.entities.filter(o=>o!==actor&&solidBody3d(o)).map(cameraObstacleForEntity),{previousDistance:vp.boomDistance,dt:vp.cameraFrame}).distance:view3d.radius}
-  gl.useProgram(program);gl.uniform1i(u.shadowPass,0);gl.uniform1i(u.shadowEnabled,0);let cam=vp.camera();view3d.lastCamera=cam;vp.drawnPose=state.playing?cam:null;view3d.lastViewport={width:w,height:h};
+  if(state.playing&&!scenePlayView()&&!activeSceneCamera(state.entities)&&!vp.isFps()&&playableActor(state.entities)){const actor=playableActor(state.entities),rig=cameraRigFor(actor),desired=sceneCamera3d(view3d.target,view3d.yaw,view3d.pitch,view3d.radius);vp.boomDistance=rig.collision?resolveCameraBoom(view3d.target,desired.eye,state.entities.filter(o=>o!==actor&&solidBody3d(o)).map(cameraObstacleForEntity),{previousDistance:vp.boomDistance,dt:vp.cameraFrame}).distance:view3d.radius}
+  gl.useProgram(program);gl.uniform1i(u.shadowPass,0);gl.uniform1i(u.shadowEnabled,0);let cam=vp.camera();view3d.lastCamera=cam;vp.drawnPose=state.playing?(scenePlayView()?vp.drawnPose:cam):null;view3d.lastViewport={width:w,height:h};
   gl.uniform3fv(u.flashPos,cam.eye);gl.uniform3fv(u.flashDir,cam.forward);
   gl.uniform1f(u.flashPower,0);
   gl.uniform3fv(u.eye,cam.eye);gl.uniform3fv(u.forward,cam.forward);gl.uniform3fv(u.right,cam.right);gl.uniform3fv(u.up,cam.up);gl.uniform1f(u.aspect,mainRect.width/Math.max(1,mainRect.height));
@@ -767,7 +784,7 @@ export function createRenderer3d(vp){
   gl.uniform1f(u.sunShadowStrength,solar.shadows==='none'?0:solar.shadowStrength);
   gl.uniform1i(u.shadowPerspective,0);
   gl.disable(gl.CULL_FACE);
-  if(!state.playing&&!globalThis.__WARLIKE_BUILD__&&view3d.showGrid!==false){bind(grid);model([0,-.02,0],[1,1,1],[.22,.34,.42,1]);profileDraw(grid.count,'lines');gl.drawArrays(gl.LINES,0,grid.count)}
+  if(editorViewActive()&&!globalThis.__WARLIKE_BUILD__&&view3d.showGrid!==false){bind(grid);model([0,-.02,0],[1,1,1],[.22,.34,.42,1]);profileDraw(grid.count,'lines');gl.drawArrays(gl.LINES,0,grid.count)}
   // Update attached child world matrices after gizmos, scripts and physics.
   if(state.entities.some(o=>o.parentId!==null&&o.parentId!==undefined||Array.isArray(o.worldMatrix3d)))try{updateEditorEntityHierarchy3d(state.entities,{physicsOwnsDynamics:state.playing})}catch(error){if(!view3d._hierarchyWarned){console.warn('[WarLike] Hiérarchie 3D',error);view3d._hierarchyWarned=true}}
   // Scene view: inactive GameObjects (and their children) are not drawn, unless selected.
@@ -882,7 +899,7 @@ export function createRenderer3d(vp){
   }
   bind(cubes);
   // ISO.10 (3D): objects between the followed object and an isometric / strategy camera, see-through in Play.
-  const occlusionFade=state.playing?occlusionFades3d(state.entities,cam,objectBounds3d):null;view3d.lastOcclusionFades=occlusionFade?[...occlusionFade.keys()]:[];
+  const occlusionFade=state.playing&&!scenePlayView()?occlusionFades3d(state.entities,cam,objectBounds3d):null;view3d.lastOcclusionFades=occlusionFade?[...occlusionFade.keys()]:[];
   for(const o of objects){
    // Keep transform-only objects in the hierarchy without submitting fallback geometry.
    if(o.visible===false&&!o.sceneCamera3d&&!o.cameraRig&&!o.lightType&&!o.audioEnabled&&!o.terrainHeightfield)continue;
@@ -1079,6 +1096,13 @@ export function createRenderer3d(vp){
       }
       }
      }
+     // Scene view at rest (outside Play, no preview): the first image of the animation the game starts with
+     // (the Animator's entry state, else the object's own state), still. The character stands in the Scene
+     // as it does on the first frame of the game, so a weapon on a hand socket sits where it will in Play.
+     if(!posed&&rig&&!state.playing&&view3d.editorRestPose!==false&&(rig.animations.length||o.animationRig?.clips?.length)&&!o.animationPreview&&!o.animatorPreview&&!hasSkeletalPreview(o)){
+      const rest=editorRestPoseOptions(o,rig);
+      if(rest){let track=animationStates.get(o);if(!track||!track.rest){track={rest:true,buffers:[]};animationStates.set(o,track)}posed=deformGlbParts(cached.geometry,sampleForSockets(o,cached.geometry,rest,state.entities),{buffers:track.buffers})}
+     }else if(animationStates.get(o)?.rest)animationStates.delete(o);
      if(rig&&(hasSkeletalPreview(o)||skeletalFrame(o)?.clip&&(!o.animatorGraph||o.animatorGraph.enabled===false))){let track=animationStates.get(o);if(!track){track={buffers:[]};animationStates.set(o,track)}posed=deformGlbParts(cached.geometry,sampleForSockets(o,cached.geometry,{},state.entities),{buffers:track.buffers})}
      if(rig&&state.entities.some(child=>child.socket3d?.targetId===o.id)){
       socketPose??=sampleRigPose(rig,null,0);
@@ -1316,7 +1340,7 @@ export function createRenderer3d(vp){
   if(!state.playing)tickFxRuntime(state.entities.filter(o=>o.fxEmitter?.preview||o.particleSystem?.preview),dt,'3d');
   fxRenderer.draw(cam,w,h,state.playing?state.entities:[],[mainRect.width,mainRect.height]);
   effectRenderer.draw(cam,state.entities,[mainRect.width,mainRect.height],{dt,project:project3d});
-  if(!state.playing){gl.useProgram(program);bind(outline);for(const o of objects.filter(o=>state.selected.includes(o.id))){const b=objectBounds3d(o);model([b.x,b.y,b.z],[b.w*1.03,b.h*1.03,b.d*1.03],[.32,1,.8,1],(o.rotation||0)*Math.PI/180,o);profileDraw(outline.count,'lines');gl.drawArrays(gl.LINES,0,outline.count)}}
+  if(editorViewActive()&&!globalThis.__WARLIKE_BUILD__){gl.useProgram(program);bind(outline);for(const o of objects.filter(o=>state.selected.includes(o.id))){const b=objectBounds3d(o);model([b.x,b.y,b.z],[b.w*1.03,b.h*1.03,b.d*1.03],[.32,1,.8,1],(o.rotation||0)*Math.PI/180,o);profileDraw(outline.count,'lines');gl.drawArrays(gl.LINES,0,outline.count)}}
   // Additional Unity cameras (independent), drawn in Depth order over the live
   // camera. Lower-Depth cameras only show where the live camera does not draw.
   if(cameraStack.length>1){

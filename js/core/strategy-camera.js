@@ -7,6 +7,7 @@
 // Controls in Play (when enabled): WASD (Z also goes up) and the arrows pan, the screen edges pan, the
 // wheel zooms, Q / E turn by the rotation step (3D, smoothly), R / F tilt (3D strategy).
 // Runtime state lives on the camera object (`_strategy3d`, `_strategy2d`), never in the saved data.
+import {scenePlayView} from './play-view.js';
 const n=(v,d=0)=>Number.isFinite(Number(v))?Number(v):d;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const rad=Math.PI/180;
@@ -40,14 +41,15 @@ const now=()=>globalThis.performance?.now?.()??Date.now();
 // scrolling in Edit mode, while paused or with another camera never zooms the next Play view.
 const driving=()=>now()-strategyInput.lastUpdate<500;
 // Called at the start of each update: a pause (new Play, camera switch) discards pending input.
-function takeInput(pointer){if(pointer===strategyInput){if(!driving())pointer.wheel=0;pointer.lastUpdate=now()}}
+// The Scene view during Play edits the scene: its mouse never pans or zooms the game camera (edges, wheel).
+function takeInput(pointer){if(pointer===strategyInput){if(!driving()||scenePlayView())pointer.wheel=0;if(scenePlayView())pointer.inside=false;pointer.lastUpdate=now()}}
 const bound=new WeakSet();
 export function bindStrategyInput(canvas){
  if(!canvas||bound.has(canvas))return;bound.add(canvas);
- const place=e=>{const r=canvas.getBoundingClientRect();strategyInput.w=r.width||1;strategyInput.h=r.height||1;strategyInput.x=e.clientX-r.left;strategyInput.y=e.clientY-r.top;strategyInput.inside=true};
+ const place=e=>{if(scenePlayView()){strategyInput.inside=false;return}const r=canvas.getBoundingClientRect();strategyInput.w=r.width||1;strategyInput.h=r.height||1;strategyInput.x=e.clientX-r.left;strategyInput.y=e.clientY-r.top;strategyInput.inside=true};
  canvas.addEventListener('pointermove',place);canvas.addEventListener('pointerenter',place);
  canvas.addEventListener('pointerleave',()=>{strategyInput.inside=false});
- canvas.addEventListener('wheel',e=>{if(driving())strategyInput.wheel+=Number(e.deltaY)||0},{passive:true});
+ canvas.addEventListener('wheel',e=>{if(driving()&&!scenePlayView())strategyInput.wheel+=Number(e.deltaY)||0},{passive:true});
 }
 const has=(keys,...names)=>names.some(k=>keys?.has?.(k));
 // Pan direction from the keys and the screen edges: x right, y up the screen.

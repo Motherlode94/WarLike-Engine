@@ -3,6 +3,7 @@ import {captureHierarchyPhysics2d,propagateHierarchyPhysics2d} from './local-tra
 // player, shooting, health, enemies…) belongs to scripts: there is no built-in character here.
 // Play simulation is independent from the canvas currently displayed (2D or 3D).
 import {bindPointerState} from './pointer-state.js';
+import {gameCamera2d,scenePlayView} from './play-view.js';
 import {profileScope} from './runtime-profiler.js';
 import {runRuntimeFrame} from './runtime-session.js';
 import {isLanGuest} from './lan-state.js';
@@ -41,14 +42,16 @@ export function followPlayer(player,canvas,dt){
   const viewport={width:canvas.clientWidth,height:canvas.clientHeight,pixelRatio:Math.min(2,globalThis.devicePixelRatio||1)};
   const layout=cameraLayout2d(cam,viewport);setCameraOutput2d(cam,layout);
   if(cam.camera2d?.mode==='strategy'&&state.playing)updateStrategyCamera2d(cam,{keys:gameplayInputBlocked()?new Set():state.keys,dt,bounds:strategyBounds2d(state.entities),zoom:layout?.zoom||1});
-  const target=cameraView2d(cam,state.entities,viewport,dt,{snap:!motion.cameraInitialized||motion.lastCameraId!==cam.id,previous:state.camera});
-  if(target)Object.assign(state.camera,target);
+  // In the Scene view during Play the game camera keeps moving, hidden; the editor camera is drawn.
+  const gameCamera=gameCamera2d();
+  const target=cameraView2d(cam,state.entities,viewport,dt,{snap:!motion.cameraInitialized||motion.lastCameraId!==cam.id,previous:gameCamera});
+  if(target)Object.assign(gameCamera,target);
   motion.lastCameraId=cam.id;motion.cameraInitialized=true;
   return;
  }
  motion.lastCameraId=null;clearCameraOutput2d();
  if(!motion.cameraFollow||!player)return;
- Object.assign(state.camera,followCamera2d(state.camera,player,{width:canvas.clientWidth,height:canvas.clientHeight},dt,{snap:!motion.cameraInitialized}));motion.cameraInitialized=true;
+ const gameCamera=gameCamera2d();Object.assign(gameCamera,followCamera2d(gameCamera,player,{width:canvas.clientWidth,height:canvas.clientHeight},dt,{snap:!motion.cameraInitialized}));motion.cameraInitialized=true;
 }
 
 function gameSequenceContext(){return {mode:'2d',playing:state.playing,entities:state.entities,keys:gameplayKeys(state.keys),pressedKeys:gameplayInputBlocked()?new Set():state.keyPresses,player:playerEntity(),allocateId(){state.nextId=Math.max(state.nextId,...state.entities.map(o=>o.id+1));return state.nextId++},onSceneChange(change){state.nextId=Math.max(0,...state.entities.map(o=>o.id))+1;if(change.camera)Object.assign(state.camera,change.camera);
@@ -127,6 +130,6 @@ export const pointer={x:0,y:0,down:false};
 export function bindGameInput(canvas){
  bindPointerState(canvas);bindStrategyInput(canvas);
  canvas.addEventListener('pointermove',e=>{const rect=canvas.getBoundingClientRect(),c=state.camera;pointer.x=((e.clientX-rect.left)*canvas.clientWidth/rect.width-c.x)/c.zoom;pointer.y=((e.clientY-rect.top)*canvas.clientHeight/rect.height-c.y)/c.zoom});
- canvas.addEventListener('pointerdown',e=>{if(state.playing&&e.button===0)pointer.down=true});
+ canvas.addEventListener('pointerdown',e=>{if(state.playing&&!scenePlayView()&&e.button===0)pointer.down=true});
  const release=()=>{pointer.down=false};globalThis.addEventListener?.('pointerup',release);globalThis.addEventListener?.('blur',release);
 }

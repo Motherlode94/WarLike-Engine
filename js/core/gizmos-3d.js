@@ -1,3 +1,4 @@
+import {editorViewActive} from './play-view.js';
 import {setHierarchySize3d} from './local-transform-editor.js';
 import {timelinePreview} from './timeline-preview.js';
 import {toolsState,onToolHandlePosition} from './view-options.js';
@@ -404,7 +405,8 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
   preview.style.display=preview.hidden?'none':'block';
   options.hidden=!view3d.enabled||state.playing;
   options.style.display=options.hidden?'none':'flex';
-  const active=view3d.enabled&&!state.playing&&!!selected&&(tool()!=='hand'||showingCamera);
+  // The Scene view during Play has its gizmo too (play-view.js); the Game view never.
+  const active=view3d.enabled&&editorViewActive()&&!!selected&&(tool()!=='hand'||showingCamera);
   layer.style.display=active?'block':'none';if(!active)return;
   const rect=canvas.getBoundingClientRect();if(rect.width<1||rect.height<1)return;
   layer.setAttribute('viewBox','0 0 '+rect.width+' '+rect.height);
@@ -491,7 +493,7 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
  };
  layer.addEventListener('pointerdown',event=>{
   const axis=event.target.getAttribute('data-gizmo-axis');
-  if(drag||!axis||event.button!==0||event.altKey||state.playing)return;
+  if(drag||!axis||event.button!==0||event.altKey||!editorViewActive())return;
   // Transform tool: arrows move, boxes scale, knobs rotate.
   const dragMode=lastTool==='transform'?(event.target.getAttribute('data-gizmo-mode')||'move'):lastTool;
   const selected=state.entities.filter(o=>state.selected.includes(o.id)&&!o.roadSpline);

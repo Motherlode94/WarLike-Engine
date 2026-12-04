@@ -45,7 +45,7 @@ test('the shake moves the eye only, within its amplitude, and is the same for on
 test('the 3D view hands the drawn view to the blend and shakes the default camera too',()=>{
  const view=viewport3dSource();
  assert.match(view,/cameraTransition\.update\(selectedCamera,desired,dt,\{previous:(?:vp\.)?drawnPose\}\)/);
- assert.match(view,/view3d\.lastCamera=cam;(?:vp\.)?drawnPose=state\.playing\?cam:null;/,'only a view drawn by the game counts');
+ assert.match(view,/view3d\.lastCamera=cam;(?:vp\.)?drawnPose=state\.playing\?\(scenePlayView\(\)\?vp\.drawnPose:cam\):null;/,'only a view drawn by the game counts');
  assert.match(view,/\}else\{cameraTransition\.reset\(\);transitionPose=null;frameShake=null;(?:vp\.)?drawnPose=null\}/,'nothing is carried into the editor or the next game');
  assert.match(view,/const camera=(?:vp\.camera=)?\(\)=>\{const pose=gameCamera\(\);return frameShake&&pose\?\.eye&&pose!==transitionPose\?shakeCameraPose3d\(pose,frameShake\.amplitude,frameShake\.seconds\):pose\};/,'the default camera is shaken once, a Scene Camera is not shaken twice');
  assert.match(view,/frameShake=cinematic\.shake>0&&gameIsRunning\(\)&&!\(typeof matchMedia==='function'&&matchMedia\('\(prefers-reduced-motion:reduce\)'\)\.matches\)\?/,'no shake while paused or when the player asks for reduced motion');

@@ -1,6 +1,7 @@
 // WarLike 3D viewport — game flow: Play entry/exit, game cameras (Camera objects, the follow rig of the
 // object tagged « Player »), Rapier physics session, Play input and the per-image tick (tickFrame3d).
 // Game behaviour (moving, shooting, health…) belongs to scripts: there is no built-in character here.
+import {scenePlayView} from './play-view.js';
 import {bindStrategyInput,updateStrategyCamera3d,STRATEGY_MODES_3D} from './strategy-camera.js';
 import {transportMovedPlatforms3d,rememberPlatforms3d} from './platform-transport.js';
 import {updateNavMeshAgents} from './nav-mesh-agent.js';
@@ -83,18 +84,19 @@ export function createGameFlow3d(vp){
   rememberPlatforms3d(state.entities);
   profileScope('cloth3d',()=>stepCloth3d(state.entities,dt));
  };
- const isFps=vp.isFps=()=>state.playing&&workspace.mode==='3d'&&(activeSceneCamera(state.entities)?.sceneCamera3d?.mode==='firstPerson'||!activeSceneCamera(state.entities)&&!!playableActor(state.entities)&&cameraRigFor(playableActor(state.entities)).mode==='firstPerson');
+ const isFps=vp.isFps=()=>state.playing&&!scenePlayView()&&workspace.mode==='3d'&&(activeSceneCamera(state.entities)?.sceneCamera3d?.mode==='firstPerson'||!activeSceneCamera(state.entities)&&!!playableActor(state.entities)&&cameraRigFor(playableActor(state.entities)).mode==='firstPerson');
  vp.boomDistance=null;vp.cameraFrame=1/60;let lastCameraActor=null;let lastCameraScene=null;let cameraHandoffRemaining=0;
  // The camera of the image. The Timeline shake track wobbles whichever camera draws it: a Scene Camera
  // (already shaken in transitionPose) or the default game camera, first person included.
  const camera=vp.camera=()=>{const pose=gameCamera();return frameShake&&pose?.eye&&pose!==transitionPose?shakeCameraPose3d(pose,frameShake.amplitude,frameShake.seconds):pose};
  function gameCamera(){
-  if(state.playing){const sceneCam=currentSceneCameraPose();if(sceneCam)return sceneCam}
+  // Scene view during Play: the editor camera, as outside Play (play-view.js).
+  if(state.playing&&!scenePlayView()){const sceneCam=currentSceneCameraPose();if(sceneCam)return sceneCam}
   if(!isFps()){
    const desired=sceneCamera3d(view3d.target,view3d.yaw,view3d.pitch,view3d.radius);
    // Orbit views (Scene View, a game without a player object): draw at least four times the zoom distance.
    const actor=playableActor(state.entities);
-   if(!state.playing||!actor)return {...desired,farClip:Math.max(300,view3d.radius*4)};
+   if(!state.playing||!actor||scenePlayView())return {...desired,farClip:Math.max(300,view3d.radius*4)};
    const rig=cameraRigFor(actor);
    const obstacles=state.entities.filter(o=>o!==actor&&solidBody3d(o)).map(cameraObstacleForEntity);
    const boom=rig.collision?resolveCameraBoom(view3d.target,desired.eye,obstacles,{previousDistance:vp.boomDistance,dt:0}):{eye:desired.eye,distance:view3d.radius};
@@ -129,12 +131,14 @@ export function createGameFlow3d(vp){
   try{if(document.pointerLockElement===canvas)document.exitPointerLock?.()}finally{stopRapier()}
  }});
  document.addEventListener('warlike:change',()=>syncPlayCamera(state.playing&&workspace.mode==='3d'));
+ // Scene / Game view during Play: swap the editor camera and the game camera (editor-play-camera.js).
+ document.addEventListener('warlike:play-view',()=>{syncPlayCamera(state.playing&&workspace.mode==='3d');syncPlayCamera.setSceneView(scenePlayView());if(scenePlayView()){try{if(document.pointerLockElement===canvas)document.exitPointerLock?.()}catch{}}});
 
  const selectionRect=vp.selectionRect=document.createElement('div');selectionRect.className='scene-selection-rectangle';selectionRect.hidden=true;host.append(selectionRect);const editorKeys=vp.editorKeys=new Set();
  canvas.addEventListener('contextmenu',e=>e.preventDefault());
  // Play input: a click gives the game the keyboard and captures the cursor for free look.
  canvas.addEventListener('pointerdown',e=>{
-  if(!view3d.enabled||!state.playing||!gameIsRunning()||gameplayInputBlocked())return;
+  if(!view3d.enabled||!state.playing||scenePlayView()||!gameIsRunning()||gameplayInputBlocked())return;
   if((e.button===0||e.button===2)&&shouldMouseLook()){
    // Re-enter the game after a HUD click: key events must leave the button.
    if(!canvas.hasAttribute('tabindex'))canvas.tabIndex=0;
@@ -145,7 +149,7 @@ export function createGameFlow3d(vp){
   }
  });
  // Free mouse look in Play around the player object (no click or pointer lock required).
- const shouldMouseLook=()=>state.playing&&workspace.mode==='3d'&&view3d.enabled&&gameIsRunning()&&!gameplayInputBlocked()&&!!playableActor(state.entities)&&!activeSceneCamera(state.entities);
+ const shouldMouseLook=()=>state.playing&&!scenePlayView()&&workspace.mode==='3d'&&view3d.enabled&&gameIsRunning()&&!gameplayInputBlocked()&&!!playableActor(state.entities)&&!activeSceneCamera(state.entities);
  const applyMouseLook=e=>{
   if(!shouldMouseLook()||e.pointerType==='touch')return;
   const rig=cameraRigFor(playableActor(state.entities));
@@ -160,7 +164,7 @@ export function createGameFlow3d(vp){
   view3d.drag=null;editorKeys.clear();selectionRect.hidden=true;notify();
  };
  canvas.addEventListener('pointerup',stop);canvas.addEventListener('pointercancel',stop);canvas.addEventListener('lostpointercapture',stop);
- canvas.addEventListener('wheel',e=>{if(!view3d.enabled||e.defaultPrevented)return;e.preventDefault();if(state.playing&&(isFps()||!gameIsRunning()))return;if(state.playing&&STRATEGY_MODES_3D.includes(activeSceneCamera(state.entities)?.sceneCamera3d?.mode))return;view3d.radius=clamp(view3d.radius*Math.exp(e.deltaY*.001),state.playing?1.2:3,state.playing?16:EDITOR_MAX_RADIUS_3D)},{passive:false});
+ canvas.addEventListener('wheel',e=>{if(!view3d.enabled||e.defaultPrevented)return;e.preventDefault();const gameView=state.playing&&!scenePlayView();if(gameView&&(isFps()||!gameIsRunning()))return;if(gameView&&STRATEGY_MODES_3D.includes(activeSceneCamera(state.entities)?.sceneCamera3d?.mode))return;view3d.radius=clamp(view3d.radius*Math.exp(e.deltaY*.001),gameView?1.2:3,gameView?16:EDITOR_MAX_RADIUS_3D)},{passive:false});
 
  // Third-person yaw looks along -Z at 0: yaw = -rotation.
  document.addEventListener('warlike:align-play-camera',event=>{const r=Number(event.detail?.rotation);if(Number.isFinite(r))view3d.yaw=-r*Math.PI/180});
@@ -187,11 +191,11 @@ export function createGameFlow3d(vp){
   // A scene loaded during Play may or may not have its own Camera: decide again
   // whether the legacy follow rig drives the view (it was only decided at enterPlay).
   if(state.playing&&workspace.mode==='3d'&&lastFollowScene!==gameSession.currentSceneId){
-   if(lastFollowScene!==null){const p=playableActor(state.entities);view3d.followPlayer=!!playerTarget()&&!activeSceneCamera(state.entities);if(view3d.followPlayer&&p)view3d.yaw=Math.PI-(Number(p.rotation)||0)*Math.PI/180}
+   if(lastFollowScene!==null&&!scenePlayView()){const p=playableActor(state.entities);view3d.followPlayer=!!playerTarget()&&!activeSceneCamera(state.entities);if(view3d.followPlayer&&p)view3d.yaw=Math.PI-(Number(p.rotation)||0)*Math.PI/180}
    lastFollowScene=gameSession.currentSceneId;
   }
   if(!state.playing)lastFollowScene=null;
-  if(state.playing&&gameIsRunning()&&view3d.followPlayer){
+  if(state.playing&&!scenePlayView()&&gameIsRunning()&&view3d.followPlayer){
    const actor=playableActor(state.entities),pt=playerTarget();
    if(pt){
     const sceneChanged=lastCameraScene!==null&&gameSession.currentSceneId!==lastCameraScene;

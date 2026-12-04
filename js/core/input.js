@@ -9,6 +9,7 @@ import {isTypingTarget} from './editor-clipboard.js';
 import {toolsState} from './view-options.js';
 import {hitGizmo2d,gizmoCenter} from './gizmos-2d.js';
 import {state,notify} from './state.js';
+import {editorViewActive,scenePlayView} from './play-view.js';
 import {toWorld,zoomAt} from './camera.js';
 import {record,undo,redo} from './history.js';
 import {deleteSelected,duplicateSelected} from './scene.js';
@@ -36,13 +37,13 @@ export const selectInRect=(entities,rect,contain=false)=>entities.filter(e=>!e.e
 export function attachInput(canvas,host){
  let drag=null,space=false;
  const screen=e=>{const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.clientWidth/r.width,y:(e.clientY-r.top)*canvas.clientHeight/r.height}};
- document.addEventListener('warlike:change',()=>{if(!state.playing)return;const pointer=drag?.pointer;drag=null;space=false;clearBox();if(pointer!==undefined&&canvas.hasPointerCapture?.(pointer))canvas.releasePointerCapture(pointer)});
+ document.addEventListener('warlike:change',()=>{if(editorViewActive())return;const pointer=drag?.pointer;drag=null;space=false;clearBox();if(pointer!==undefined&&canvas.hasPointerCapture?.(pointer))canvas.releasePointerCapture(pointer)});
  const additive=e=>e.shiftKey||e.ctrlKey||e.metaKey;
  const clearBox=()=>{selectionBox.active=false;selectionBox.start=null;selectionBox.end=null};
  canvas.addEventListener('contextmenu',e=>e.preventDefault());
  canvas.addEventListener('pointerdown',e=>{
-  // In Play the game (scripts) owns the pointer.
-  if(state.playing)return;
+  // In Play the game (scripts) owns the pointer, except in the Scene view (editor camera, selection, gizmos).
+  if(!editorViewActive())return;
   if(e.button!==0&&e.button!==1&&e.button!==2)return;
   if(e.button===2){const point=toWorld(screen(e)),object=pickEntity2d(state.entities,point);if(object&&!state.selected.includes(object.id)){state.selected=[object.id];notify()}return}
   const p=screen(e);
@@ -82,7 +83,7 @@ export function attachInput(canvas,host){
   canvas.setPointerCapture(e.pointerId);notify();
  });
  canvas.addEventListener('pointermove',e=>{
-  if(!drag||state.playing||e.pointerId!==drag.pointer)return;
+  if(!drag||!editorViewActive()||e.pointerId!==drag.pointer)return;
   const p=screen(e);
   if(drag.mode==='pan'){state.camera.x=drag.x+p.x-drag.p.x;state.camera.y=drag.y+p.y-drag.p.y;return}
   const w=toWorld(p),dx=w.x-drag.start.x,dy=w.y-drag.start.y;
@@ -149,7 +150,7 @@ export function attachInput(canvas,host){
   const key=e.key.toLowerCase();
   // During Play, prevent Space / arrows from activating focused editor controls
   // or scrolling the page while they are used for walking, sprint and jump.
-  if(state.playing&&[' ','arrowup','arrowdown','arrowleft','arrowright'].includes(key)&&!e.ctrlKey&&!e.metaKey)e.preventDefault();
+  if(state.playing&&!scenePlayView()&&[' ','arrowup','arrowdown','arrowleft','arrowright'].includes(key)&&!e.ctrlKey&&!e.metaKey)e.preventDefault();
   if((e.ctrlKey||e.metaKey)&&key==='a'&&!state.playing){
    e.preventDefault();state.selected=state.entities.map(o=>o.id);notify();return;
   }
@@ -160,6 +161,8 @@ export function attachInput(canvas,host){
   if(!state.playing&&(key==='delete'||key==='backspace')){e.preventDefault();deleteSelected();return}
   if((e.ctrlKey||e.metaKey)&&key!=='control')return;
   if(e.code==='Space')space=true;
+  // The Scene view during Play does not drive the game (Space still pans the editor view).
+  if(scenePlayView())return;
   state.keys.add(key);
   if(state.playing&&!e.repeat)state.keyPresses?.add(key);
   if(key.startsWith('arrow'))e.preventDefault();

@@ -193,3 +193,8 @@ body>.unity-component-popup .component-browser-hint{line-height:1.45}
 #viewport .placement-panel .placement-status:empty{display:none}
 #viewport .placement-overlay-2d{position:absolute;pointer-events:none;z-index:9}
 body.placement-tool-active #canvas,body.placement-tool-active #canvas3d{cursor:copy}
+
+/* Play: keep this object's changes after Stop. */
+#properties .inspector-play-keep{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 10px;border-left:2px solid var(--editor-accent,#51b2c6);background:color-mix(in srgb,var(--editor-accent,#51b2c6) 8%,transparent)}
+#properties .inspector-play-keep-status{flex:1 1 100%;font-size:11px;color:var(--wl-text-muted)}
+#properties .inspector-play-keep button{flex:0 1 auto;width:auto;min-height:0;margin:0;font-size:11px;padding:3px 8px}

@@ -1,4 +1,5 @@
 import {state,notify,replaceEntities} from '../core/state.js';
+import {planEditorCreation} from '../core/editor-creation-plan.js';
 import {workspace} from '../core/workspaces.js';
 import {gameProject} from '../core/game-project.js';
 import {readPrefabs,prefabMode} from '../core/prefab-library.js';
@@ -50,11 +51,10 @@ export function installPrefabDrops(){
    }
    if(cancellation!==epoch||state.playing||context()!==activeContext||state.entities!==entities){status('Dépôt du prefab annulé');return}
    const result=instantiatePlacedPrefab(prefab,state.nextId,{mode:workspace.mode,point,hit,geometries});
-   if(entities.length+result.entities.length>10000)throw Error('La scène est limitée à 10 000 objets.');
-   if(result.entities.some(o=>entities.some(existing=>existing.id===o.id)))throw Error('Identifiants de la scène incompatibles.');
-   let next=[...entities,...result.entities];
+   const plan=planEditorCreation(entities,result.nextId,result.entities,result.rootId);
+   let next=plan.entities;
    if(parentId!==null)next=moveHierarchyEntities(next,[result.rootId],{targetId:parentId,mode:workspace.mode}).entities;
-   replaceEntities(next,'prefab-drag-drop');state.nextId=result.nextId;state.selected=[result.rootId];record('Déposer le prefab '+prefab.name);notify();status('Prefab déposé : '+prefab.name);
+   replaceEntities(next,'prefab-drag-drop');state.nextId=plan.nextId;state.selected=plan.selected;record('Déposer le prefab '+prefab.name);notify();status('Prefab déposé : '+prefab.name);
   }catch(error){if(cancellation===epoch)status('Dépôt refusé : '+error.message)}
  });
  document.addEventListener('keydown',event=>{if(event.key==='Escape'){cancellation++;clear()}});

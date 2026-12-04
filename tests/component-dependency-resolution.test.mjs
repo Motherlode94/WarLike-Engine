@@ -1,0 +1,7 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {resolveWarComponentDependencies} from '../js/core/component-registry.js';
+const ref=(id,version='1.0.0')=>({id,version});
+const def=(id,dependencies=[],version='1.0.0')=>({schema:'warlike.component.v1',kind:'script',version,manifest:{id,name:id,category:'Test',defaults:{},properties:{}},payload:{},dependencies});
+test('resolve exact versions dependency first, without mutation or duplicate modules',()=>{const catalog=[def('rootOne',[ref('sharedLib')]),def('rootTwo',[ref('sharedLib')]),def('sharedLib')];const before=JSON.stringify(catalog);const result=resolveWarComponentDependencies(catalog,[ref('rootOne'),ref('rootTwo')]);assert.deepEqual(result.map(d=>d.manifest.id),['sharedLib','rootOne','rootTwo']);assert.equal(JSON.stringify(catalog),before);assert.ok(result.every(d=>d.certification==='unverified'))});
+test('missing dependencies, cycles, duplicate versions and conflicting requirements fail',()=>{assert.throws(()=>resolveWarComponentDependencies([def('rootOne',[ref('sharedLib')])],[ref('rootOne')]),/Missing/);assert.throws(()=>resolveWarComponentDependencies([def('rootOne',[ref('sharedLib')]),def('sharedLib',[ref('rootOne')])],[ref('rootOne')]),/cycle/);assert.throws(()=>resolveWarComponentDependencies([def('rootOne'),def('rootOne')],[ref('rootOne')]),/Duplicate/);assert.throws(()=>resolveWarComponentDependencies([def('sharedLib'),def('sharedLib',[],'2.0.0')],[ref('sharedLib'),ref('sharedLib','2.0.0')]),/conflict/)});

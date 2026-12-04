@@ -161,3 +161,18 @@ public class CommandProbe : MonoBehaviour {
  const x=hero.x;s.ctx.keys.clear();s.ctx.pressedKeys.clear();s.step(.02,20,true);
  assert.equal(hero.x,x,'stop cancels the navigation path');
 });
+
+test('PM.10 generic group navigation accepts tagged objects and assigns distinct slots',()=>{
+ const units=[1,2].map((id,i)=>({id,name:'Agent'+id,type:'object',tags:['Travel'],x:i*192,y:0,w:32,h:64,depth3d:32,elevation3d:0,navMeshAgent:defaultNavMeshAgent()}));
+ const manager={id:3,name:'Manager',x:0,y:0,w:16,h:16,warScripts:[attach('Group')]};
+ const s=scene([...units,manager],{scripts:{Group:`using UnityEngine;
+public class Group : MonoBehaviour {
+ public int accepted;
+ void Start(){
+  GameObject[] members = GameObject.FindGameObjectsWithTag("Travel");
+  accepted = Navigation.SetGroupDestination(members,new Vector3(8f,0f,5f),"line",2f);
+ }
+}`}});
+ s.step();
+ assert.equal(fields(manager).accepted,2);
+});

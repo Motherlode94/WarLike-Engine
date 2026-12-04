@@ -185,3 +185,31 @@ export function sampleEntityRigPose(owner,g,options={},entities=[]){
  // Foot IK of the Animator state applies to the animated pose, not to a clip previewed in the Skeletal Studio.
  return preview?constrained:footIk(constrained);
 }
+
+// Author a generic humanoid hand IK constraint against a scene marker.
+// A marker attached to this actor's animated socket cannot be used here:
+// that would feed a previous/render-order-dependent pose back into the solver.
+export function configureHumanoidHandIK(owner,rig,entities,{side='left',targetId,target=[0,0,0],pole,weight=1,replace=false}={}){
+ if(!['left','right'].includes(side)||!owner||!Array.isArray(entities)||!entities.includes(owner))throw Error('Main IK : acteur ou côté invalide.');
+ const marker=entities.find(e=>e.id===targetId);
+ if(!marker||marker===owner||!Number.isSafeInteger(targetId)||targetId<=0)throw Error('Main IK : cible invalide.');
+ const byId=new Map(entities.map(e=>[e.id,e])),seen=new Set([owner.id]);
+ for(let current=marker;current;){
+  if(seen.has(current.id))throw Error('Main IK : dépendance cyclique ou cible attachée à l’acteur.');
+  seen.add(current.id);
+  const next=(current.socket3d?.enabled!==false?current.socket3d?.targetId:null)??current.parentId;
+  if(next==null)break;
+  current=byId.get(next);if(!current)throw Error('Main IK : parent de cible absent.');
+ }
+ const config=structuredClone(owner.animationRig||defaultAnimationRig()),avatar=config.avatar;
+ if(!avatar||avatar.enabled===false||inspectHumanoidAvatar(avatar,rig).length)throw Error('Main IK : Avatar humanoïde valide requis.');
+ const [bone,mid,tip]=['UpperArm','LowerArm','Hand'].map(slot=>avatar.bones[side+slot]);
+ const indices=[bone,mid,tip].map(name=>rig.nodes.findIndex(n=>n.name===name));
+ if(indices.some(i=>i<0)||rig.parents[indices[1]]!==indices[0]||rig.parents[indices[2]]!==indices[1])throw Error('Main IK : chaîne directe bras, avant-bras, main requise.');
+ const goal={type:'twoBone',enabled:true,bone,mid,tip,targetId,target:[...target],weight,...(pole==null?{}:{pole:[...pole]})};
+ const ik=[...(config.ik||[])],index=ik.findIndex(c=>c.type==='twoBone'&&c.tip===tip);
+ if(index>=0&&!replace)throw Error('Main IK : remplacement explicite requis.');
+ if(index>=0)ik[index]=goal;else ik.push(goal);
+ config.ik=ik;const errors=inspectAnimationRig(config);if(errors.length)throw Error(errors.join('; '));
+ owner.animationRig=config;return goal;
+}

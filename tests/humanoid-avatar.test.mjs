@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHumanoidAvatar,inspectHumanoidAvatar,humanoidMaskRoots,retargetHumanoidClip,requiredHumanoidBones} from '../js/core/humanoid-avatar.js';
-import {compileSkeletalClip,defaultAnimationRig,sampleEntityRigPose,cacheAnimationGeometry,prepareSkeletalAssets} from '../js/core/skeletal-animation.js';
+import {configureHumanoidHandIK,compileSkeletalClip,defaultAnimationRig,sampleEntityRigPose,cacheAnimationGeometry,prepareSkeletalAssets} from '../js/core/skeletal-animation.js';
 import {sampleRigPose} from '../js/core/gltf-animation.js';
 import {defaultAnimatorGraph} from '../js/core/animator-graph.js';
 import {inspectRuntimeCompatibility} from '../js/core/runtime-capabilities.js';
@@ -109,4 +109,24 @@ test('PM.07 cyclic rigs are rejected even when the cycle is outside required bon
  rig.nodes.push({...rig.nodes[0],name:'HelperA'},{...rig.nodes[0],name:'HelperB'});
  rig.parents.push(n+1,n);
  assert.ok(inspectHumanoidAvatar(avatar,rig).some(e=>e.includes('cyclique')));
+});
+
+test('PM.08 hand IK uses semantic arm bones and rejects cyclic targets without mutation',()=>{
+ const rig=humanoid(1,'mixamorig:');
+ const owner={id:1,animationRig:{...defaultAnimationRig(),avatar:createHumanoidAvatar(rig)}};
+ const marker={id:2},attached={id:3,socket3d:{enabled:true,targetId:1}};
+ const entities=[owner,marker,attached];
+ const goal=configureHumanoidHandIK(owner,rig,entities,{side:'left',targetId:2,pole:[0,0,1]});
+ assert.equal(goal.bone,'mixamorig:LeftArm');
+ assert.equal(goal.mid,'mixamorig:LeftForeArm');
+ assert.equal(goal.tip,'mixamorig:LeftHand');
+ assert.equal(goal.targetId,2);
+ const before=structuredClone(owner.animationRig);
+ assert.throws(()=>configureHumanoidHandIK(owner,rig,entities,{side:'left',targetId:2}),/remplacement explicite/);
+ assert.throws(()=>configureHumanoidHandIK(owner,rig,entities,{side:'right',targetId:3}),/cyclique/);
+ assert.throws(()=>configureHumanoidHandIK(owner,rig,entities,{side:'right',targetId:2,weight:2}),/IK invalide/);
+ assert.deepEqual(owner.animationRig,before);
+ configureHumanoidHandIK(owner,rig,entities,{side:'left',targetId:2,weight:.5,replace:true});
+ assert.equal(owner.animationRig.ik.length,1);
+ assert.equal(owner.animationRig.ik[0].weight,.5);
 });

@@ -1,0 +1,60 @@
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {serve,launch,until,exportScene,play} from './ws-export-browser.mjs';
+const root=path.resolve(import.meta.dirname,'..'),output=path.join(root,'.validation-tools/model-calibration');
+await mkdir(output,{recursive:true});
+const {server,origin}=await serve(root),report={status:'FAIL',checks:[],errors:[]};let browser,gameServer;
+const check=message=>{report.checks.push(message);console.log(message)};
+try{
+ browser=await launch();const context=await browser.newContext({viewport:{width:1440,height:1000}}),page=await context.newPage();
+ page.on('pageerror',e=>report.errors.push(e.message));
+ await page.route('**/*',route=>{const u=new URL(route.request().url());return u.origin===origin||['data:','blob:'].includes(u.protocol)?route.continue():route.abort()});
+ await page.goto(origin,{waitUntil:'load'});await page.locator('body.reference-engine').waitFor();
+ const initial=await page.evaluate(async()=>{
+  const L=p=>globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__(p):import(p);
+  const [{createProject,saveProject,openProject},{state,notify},{prefab3d},{defaultRigidbody3d},{createCleanStarterScene3d},{gameProject},{durableStorage}]=await Promise.all([
+   L('/js/core/project-hub.js'),L('/js/core/state.js'),L('/js/assets/catalog-3d.js'),L('/js/core/physics-3d.js'),L('/js/core/clean-starter-scene.js'),L('/js/core/game-project.js'),L('/js/core/durable-storage.js')]);
+  const id=createProject('TP13 calibration legacy','3d'),model=prefab3d('warlike-tactical-modern-battle-tank',71,120,240);
+  model.elevation3d=3;model.rigidbody3d={...defaultRigidbody3d(),restitution:0};model.customLegacyComponent={preserve:'exact'};
+  state.entities=[...createCleanStarterScene3d(),model];state.nextId=72;gameProject.physics3d='rapier';saveProject();
+  const key='warlike.hub.project.'+id,data=JSON.parse(durableStorage.getItem(key));data.version=3;durableStorage.setItem(key,JSON.stringify(data));openProject(id);
+  state.selected=[71];notify();return {id,entities:structuredClone(state.entities)};
+ });
+ const ground=initial.entities.find(o=>o.name==='Terrain'),floorTop=ground.elevation3d+ground.h/64;
+ await page.locator('#hubClose').click();
+ const card=page.locator('details[data-component-title="Taille et collision du modèle"]');await card.locator('summary').click();
+ const before=await page.evaluate(async()=>{const L=p=>globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__(p):import(p);return structuredClone((await L('/js/core/state.js')).state.entities)});
+ assert.deepEqual(before,initial.entities,'opening calibration controls does not rewrite an old scene');
+ await card.getByLabel('Dimension cible en mètres').fill('8');await card.getByLabel('Activer la boîte de collision',{exact:true}).check();
+ await card.locator('[data-model-calibration="apply"]').click();
+ await until(page,async()=>{const L=p=>globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__(p):import(p);const o=(await L('/js/core/state.js')).state.entities.find(o=>o.id===71);return o?.collision3d&&Math.abs(Math.max(o.w,o.h,o.depth3d)/64-8)<1e-8});
+ const authored=await page.evaluate(async()=>{const L=p=>globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__(p):import(p);return structuredClone((await L('/js/core/state.js')).state.entities)});
+ const calibrated=authored.find(o=>o.id===71);assert.equal(calibrated.collider3d.width,0);assert.equal(calibrated.collider3d.height,0);assert.deepEqual(calibrated.customLegacyComponent,{preserve:'exact'});
+ check('Legacy 3D scene unchanged when opening the tool; explicit 8 m calibration restores proportions and enables an automatic box');
+ await page.keyboard.press('Control+z');const undo=await page.evaluate(async()=>{const L=p=>globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__(p):import(p);return structuredClone((await L('/js/core/state.js')).state.entities)});
+ assert.deepEqual(undo,before);await page.keyboard.press('Control+y');
+ const redo=await page.evaluate(async()=>{const L=p=>globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__(p):import(p);return structuredClone((await L('/js/core/state.js')).state.entities)});assert.deepEqual(redo,authored);
+ check('One Undo restores the original template; Redo restores calibration without changing IDs or unknown components');
+ if(await card.getAttribute('open')===null)await card.locator('summary').click();
+ await card.getByLabel('Dimension cible en mètres').fill('-2');await card.locator('[data-model-calibration="apply"]').click();assert.match(await card.locator('[role=status]').textContent(),/0,01/);
+ const unchanged=await page.evaluate(async()=>{const L=p=>globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__(p):import(p);return structuredClone((await L('/js/core/state.js')).state.entities)});assert.deepEqual(unchanged,authored);check('Invalid dimensions leave the scene untouched');
+ await page.evaluate(async()=>{const L=p=>globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__(p):import(p);(await L('/js/core/project-hub.js')).saveProject()});
+ await page.reload({waitUntil:'load'});await page.locator('body.reference-engine').waitFor();
+ await page.locator('.hub-project-card[data-project-id="'+initial.id+'"]').locator('.hub-project-open').click();
+ const reopened=await page.evaluate(async()=>{const L=p=>globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__(p):import(p);return structuredClone((await L('/js/core/state.js')).state.entities)});assert.deepEqual(reopened,authored);check('Refresh and project reopen preserve calibrated dimensions, collider settings, clips and unknown data');
+ await page.locator('#play').click();await until(page,async top=>{const L=p=>globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__(p):import(p);const s=(await L('/js/core/state.js')).state,o=s.entities.find(o=>o.id===71);return s.playing&&o&&Math.abs(o.elevation3d-top)<.05},floorTop,{timeout:60000});
+ await page.waitForTimeout(300);
+ const landed=await page.evaluate(async()=>{const L=p=>globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__(p):import(p);return (await L('/js/core/state.js')).state.entities.find(o=>o.id===71).elevation3d});assert.ok(Math.abs(landed-floorTop)<.05);
+ await page.locator('#play').click();await until(page,async()=>{const L=p=>globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__(p):import(p);return !(await L('/js/core/state.js')).state.playing});
+ const stopped=await page.evaluate(async()=>{const L=p=>globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__(p):import(p);return structuredClone((await L('/js/core/state.js')).state.entities)});assert.deepEqual(stopped,authored);check('Rapier Play lands the actual tank on the floor; Stop restores the authored scene exactly');
+ await page.evaluate(async()=>{const L=p=>globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__(p):import(p);(await L('/js/core/project-hub.js')).createProject('TP13 2D isolation','2d')});
+ assert.equal(await card.count(),0);check('2D projects do not expose or run the 3D calibration tool');await context.close();
+ const folder=await exportScene({entities:authored,mode:'3d',id:'tp13-model-calibration',title:'TP13 Calibrated Model',project:{physics3d:'rapier'}}),game=await serve(folder);gameServer=game.server;
+ const gamePage=await play(await browser.newContext(),game.origin,{errors:report.errors});
+ await until(gamePage,async top=>{const {state}=await globalThis.__WARLIKE_IMPORT__('js/core/state.js');const o=state.entities.find(o=>o.id===71);return o&&Math.abs(o.elevation3d-top)<.05},floorTop);await gamePage.waitForTimeout(300);
+ const result=await gamePage.evaluate(async()=>{const {state}=await globalThis.__WARLIKE_IMPORT__('js/core/state.js'),{colliderGeometry3d}=await globalThis.__WARLIKE_IMPORT__('js/core/collider-3d.js');const o=state.entities.find(o=>o.id===71);return {model:o.model3dId,width:o.w/64,collider:colliderGeometry3d(o),base:o.elevation3d,custom:o.customLegacyComponent}});
+ assert.equal(result.width,8);assert.equal(result.collider.w,8);assert.ok(Math.abs(result.base-floorTop)<.05);assert.deepEqual(result.custom,{preserve:'exact'});report.exported=result;check('Offline standalone Web export retains the calibrated 8 m tank and its working Rapier collider');
+ assert.deepEqual(report.errors,[]);report.status='PASS';
+}catch(error){report.error=String(error.stack||error);process.exitCode=1}
+finally{await browser?.close();server.close();gameServer?.close();await writeFile(path.join(output,'report.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2))}

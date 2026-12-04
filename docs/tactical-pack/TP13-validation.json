@@ -1,0 +1,42 @@
+{
+  "status": "PASS",
+  "checks": [
+    "Legacy 3D scene unchanged when opening the tool; explicit 8 m calibration restores proportions and enables an automatic box",
+    "One Undo restores the original template; Redo restores calibration without changing IDs or unknown components",
+    "Invalid dimensions leave the scene untouched",
+    "Refresh and project reopen preserve calibrated dimensions, collider settings, clips and unknown data",
+    "Rapier Play lands the actual tank on the floor; Stop restores the authored scene exactly",
+    "2D projects do not expose or run the 3D calibration tool",
+    "Offline standalone Web export retains the calibrated 8 m tank and its working Rapier collider"
+  ],
+  "errors": [],
+  "exported": {
+    "model": "warlike-tactical-modern-battle-tank",
+    "width": 8,
+    "collider": {
+      "shape": "box",
+      "w": 8,
+      "h": 3.0589479295583066,
+      "d": 2.817025536552922,
+      "radius": 1.408512768276461,
+      "halfHeight": 0.12096119650269221,
+      "offset": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      }
+    },
+    "base": 0.24816315928243116,
+    "custom": {
+      "preserve": "exact"
+    }
+  },
+  "date": "2026-12-04",
+  "automatedNodeTests": {
+    "passed": 1971,
+    "failed": 0
+  },
+  "typecheck": "PASS",
+  "runtimeBuild": "PASS",
+  "scope": "Explicit per-instance GLB size and automatic box calibration; template defaults and existing scenes are unchanged until applied."
+}

@@ -791,7 +791,7 @@ export function createUnityApi(env){
    case 'Navigation':{
     if(m==='SetGroupDestination'){
      if(!unity())throw Error('Navigation.SetGroupDestination requiert les axes Unity.');
-     if(!a[0]||!Array.isArray(a[0].items)||a[0].$array!=='GameObject')throw Error('Navigation : GameObject[] requis.');
+     if(!a[0]||!Array.isArray(a[0].items)||a[0].$list!=='GameObject')throw Error('Navigation : GameObject[] requis.');
      const p=vec(a[1]),shape=String(a[2]??'grid'),spacing=num(a[3]??1.5);
      if(!['grid','line','column','wedge'].includes(shape)||!Number.isFinite(spacing)||spacing<=0||spacing>100)throw Error('Navigation : formation ou espacement invalide.');
      const members=a[0].items.filter((/** @type {any} */r)=>isNative(r)&&r.$native==='GameObject').map((/** @type {any} */r)=>byId(r.id)).filter((/** @type {any} */o)=>o&&activeInHierarchy(o));

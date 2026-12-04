@@ -57,3 +57,9 @@ test('editor wiring: drop targets, shared prefab command, context menu',()=>{
  assert.doesNotMatch(menu,/state\.entities\s*=/);
  assert.doesNotMatch(drop,/localStorage\.(clear|removeItem)/);
 });
+
+test('asset creation rejects an occupied ID without mutating the scene',()=>{
+ const base=scene(),before=structuredClone(base);
+ assert.throws(()=>dropAssetInHierarchy(base,3,'primitive-cube',{mode:'3d'}),/Identifiants/);
+ assert.deepEqual(base,before);
+});

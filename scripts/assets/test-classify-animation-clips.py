@@ -1,0 +1,42 @@
+import importlib.util
+import pathlib
+import unittest
+
+spec = importlib.util.spec_from_file_location("classify", pathlib.Path(__file__).with_name("classify-animation-clips.py"))
+mod = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(mod)
+
+class ClassificationTests(unittest.TestCase):
+    def row(self, source="Rifle Walk.fbx"):
+        return dict(pack="Rifle.zip", source=source, sourceSha256="a"*64, sha256="b"*64,
+                    output="rifle/walk.glb", status="converted", reference=False,
+                    clips=[dict(name="mixamo.com", duration=1.2, channels=20)])
+    def build(self, *rows):
+        return mod.build(dict(schema="warlike.animation.conversion.v1", files=rows))
+    def test_variants(self):
+        a,b=self.row(),self.row("Rifle Walk (2).fbx")
+        result=self.build(a,b)
+        self.assertEqual(len(result["clips"]),2)
+        self.assertNotEqual(result["clips"][0]["id"],result["clips"][1]["id"])
+        self.assertEqual(result,self.build(b,a))
+        self.assertTrue(all(c["originalClipName"]=="mixamo.com" for c in result["clips"]))
+        self.assertFalse(result["publicationAuthorized"])
+    def test_failed_conversion(self):
+        result=self.build(dict(pack="P",source="X.fbx",status="failed"))
+        self.assertFalse(result["clips"])
+        self.assertEqual(len(result["unresolved"]),1)
+    def test_duplicate(self):
+        with self.assertRaises(ValueError):
+            self.build(self.row(),self.row())
+    def test_invalid_path(self):
+        row=self.row()
+        row["output"]="../bad.glb"
+        with self.assertRaises(ValueError):
+            self.build(row)
+    def test_unknown(self):
+        self.assertEqual(mod.classify("mystery"),"unclassified")
+        self.assertEqual(mod.classify("WalkForward"),"locomotion")
+        self.assertEqual(mod.classify("RifleReload"),"combat")
+
+if __name__ == "__main__":
+    unittest.main()

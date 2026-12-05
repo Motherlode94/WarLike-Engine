@@ -83,3 +83,43 @@ export function createCharacterAnimatorGraph(clips=[]){
  const issues=inspectAnimatorGraph(graph);if(issues.length)throw Error('Animator généré invalide : '+issues.join(' · '));
  return {graph,warnings,mapping:clipsFound};
 }
+
+// Exact clip names only: do not rely on runtime fallback matching when authoring
+// a controller against a known source library.
+export function inspectAnimatorClipBindings(graph,clips){
+ const issues=inspectAnimatorGraph(graph);
+ if(issues.length)return issues;
+ const counts=new Map();
+ for(const c of clips||[]){
+  if(typeof c?.name!=='string'||!Number.isFinite(c.duration)||c.duration<=0||!c.channels?.length)continue;
+  counts.set(c.name,(counts.get(c.name)||0)+1);
+ }
+ const check=(name,where)=>{
+  const count=counts.get(name)||0;
+  if(count!==1)issues.push(where+' : clip '+(count?'ambigu':'absent')+' — '+name);
+ };
+ for(const state of graph.states){
+  check(state.clip,'État '+state.id);
+  for(const p of state.blend||[])check(p.clip,'Blend 1D '+state.id);
+  for(const p of state.blend2d||[])check(p.clip,'Blend 2D '+state.id);
+ }
+ for(const [i,layer] of (graph.layers||[]).entries()){
+  check(layer.clip,'Couche '+i);
+  if(layer.referenceClip)check(layer.referenceClip,'Référence additive '+i);
+ }
+ return [...new Set(issues)];
+}
+// Build a neutral controller from explicit clip selections. No gameplay rules,
+// inferred loop semantics or replacement of an existing authored graph.
+export function createExplicitAnimatorGraph(clips,{states,entry,transitions=[],parameters=[],layers=[]}={}){
+ if(!Array.isArray(states)||!states.length)throw Error('Sélection d’états requise.');
+ const graph={enabled:true,entry,states:states.map((s,i)=>{
+  const matches=(clips||[]).filter(c=>c?.name===s.clip&&Number.isFinite(c.duration)&&c.duration>0&&c.channels?.length);
+  if(matches.length!==1)throw Error('Clip absent ou ambigu : '+s.clip);
+  if(typeof s.loop!=='boolean')throw Error('Boucle explicite requise : '+s.clip);
+  return {...structuredClone(s),name:s.name||s.id,duration:Math.max(.05,matches[0].duration),speed:s.speed??1,x:s.x??80+(i%4)*240,y:s.y??80+Math.floor(i/4)*150,events:structuredClone(s.events||[])};
+ }),transitions:structuredClone(transitions),parameters:structuredClone(parameters),layers:structuredClone(layers)};
+ const errors=inspectAnimatorClipBindings(graph,clips);
+ if(errors.length)throw Error(errors.join(' · '));
+ return graph;
+}

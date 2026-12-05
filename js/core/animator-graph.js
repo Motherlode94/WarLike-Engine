@@ -58,7 +58,7 @@ export function animatorBlendSamples(state,parameters){
  if(state.blend2d?.length)return blendSamples2d(state.blend2d,n(parameters[state.parameterX]),n(parameters[state.parameterY]));
  const points=(state.blend||[]).filter(p=>p&&typeof p.clip==='string'&&Number.isFinite(Number(p.threshold))).sort((a,b)=>a.threshold-b.threshold).slice(0,16);
  if(!points.length)return [{clip:state.clip||'idle',weight:1}];const value=n(parameters[state.parameter||'speed']);if(value<=points[0].threshold)return [{clip:points[0].clip,weight:1}];if(value>=points.at(-1).threshold)return [{clip:points.at(-1).clip,weight:1}];
- const upper=points.findIndex(p=>p.threshold>=value),a=points[upper-1],b=points[upper],weight=(value-a.threshold)/Math.max(.001,b.threshold-a.threshold);return [{clip:a.clip,weight:1-weight},{clip:b.clip,weight}];
+ const upper=points.findIndex(p=>p.threshold>=value),a=points[upper-1],b=points[upper],weight=clamp((value-a.threshold)/(b.threshold-a.threshold),0,1);return [{clip:a.clip,weight:1-weight},{clip:b.clip,weight}];
 }
 const matches=(c,p)=>{if(c.operator==='trigger')return p[c.parameter]===true;const a=p[c.parameter];if(a===undefined||typeof a==='number'&&!Number.isFinite(Number(c.value)))return false;const b=typeof a==='number'?n(c.value):typeof a==='boolean'?c.value===true||c.value==='true':String(c.value);switch(c.operator){case '!=':return a!==b;case '>':return a>b;case '>=':return a>=b;case '<':return a<b;case '<=':return a<=b;default:return a===b}};
 // Mirror: the state's checkbox, or the parameter when one is named (true, or a number other than 0).

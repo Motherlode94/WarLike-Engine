@@ -82,6 +82,28 @@ try{
  await inspector.click();
  await page.waitForFunction(()=>document.querySelector('#modelRigImportWindow .inspector-authoring-results')?.textContent?.includes('clips GLB'),null,{timeout:30000});
  report.checks.push('Inspector loaded actual GLB and evaluated geometry/skin');
+ // AN.16: drive the new Inspector controls against real registered GLBs.
+ const panel=page.locator('#modelRigImportWindow');
+ await panel.getByRole('button',{name:'Diagnostiquer la pose de repos',exact:true}).click();
+ await page.waitForFunction(()=>document.querySelector('#modelRigImportWindow .inspector-authoring-results')?.textContent?.startsWith('Pose de repos : '),null,{timeout:30000});
+ const poseReport=await panel.locator('.inspector-authoring-results').textContent();
+ assert.match(poseReport,/Pose de repos : (t-pose|a-pose|other)/);
+ report.checks.push('AN.16 real target rest pose diagnosed through Inspector');
+ await panel.getByRole('textbox',{name:'Identifiant GLB source',exact:true}).fill(authored.sourceId);
+ await panel.getByRole('button',{name:'Lire animations GLB',exact:true}).click();
+ const batchSelect=panel.getByLabel('Animations GLB à transférer par lots',{exact:true});
+ await batchSelect.waitFor({state:'visible'});
+ await page.waitForFunction(()=>{const s=document.querySelector('[aria-label="Animations GLB à transférer par lots"]');return s&&!s.disabled&&Array.from(s.options).filter(o=>!o.disabled).length>=2},null,{timeout:30000});
+ const selection=await batchSelect.locator('option:not(:disabled)').evaluateAll(options=>options.filter(o=>o.value!=='Walk_Formal_Loop').slice(0,2).map(o=>o.value));
+ assert.equal(selection.length,2);
+ await panel.getByLabel('Cadence du retargeting',{exact:true}).fill('10');
+ await batchSelect.selectOption(selection);
+ await panel.getByRole('button',{name:'Transférer la sélection GLB',exact:true}).click();
+ await page.waitForFunction(()=>document.querySelector('#modelRigImportWindow .inspector-authoring-results')?.textContent?.includes('2 clips transférés'),null,{timeout:60000});
+ const expectedBatch=selection.map(n=>n+' · retarget');
+ const batchNames=await page.evaluate(async()=>{const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));return state.entities.find(o=>o.id===4).animationRig.clips.map(c=>c.name)});
+ assert.deepEqual(batchNames,[authored.clip,...expectedBatch]);
+ report.checks.push('AN.16 Inspector batch transfer retains previous authored clip and adds two real clips');
  await page.getByRole('button',{name:'Fermer import du modèle'}).click();
  await page.locator('#play').click();
  await waitForBrowserCondition(page,async()=>{const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));return state.playing===true},null,{timeout:60000});
@@ -89,10 +111,11 @@ try{
  const play=await page.evaluate(async()=>{
   const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));
   const actor=state.entities.find(x=>x.id===4);
-  return {playing:state.playing,clip:actor?.animationRig?.activeClip,pose:actor?._animatorFrame?.time??null};
+  return {playing:state.playing,clip:actor?.animationRig?.activeClip,clips:actor?.animationRig?.clips?.map(c=>c.name),pose:actor?._animatorFrame?.time??null};
  });
  assert.equal(play.playing,true);
  assert.equal(play.clip,authored.clip);
+ assert.deepEqual(play.clips,batchNames);
  await page.screenshot({path:path.join(out,'play-real-glb.png')});
  await page.locator('#play').click();
  await waitForBrowserCondition(page,async()=>{const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));return !state.playing},null,{timeout:60000});
@@ -103,9 +126,9 @@ try{
   ]);
   const ready=prepareGameDefinition({entities:state.entities,camera:state.camera,mode:'3d',project:gameProject});
   const actor=ready.project.scenes.find(s=>s.id===ready.project.activeSceneId).entities.find(x=>x.id===4);
-  return {model:actor.model3dId,clip:actor.animationRig.clips[0].name,avatar:actor.animationRig.avatar?.schema};
+  return {model:actor.model3dId,clip:actor.animationRig.clips[0].name,clips:actor.animationRig.clips.map(c=>c.name),avatar:actor.animationRig.avatar?.schema};
  });
- assert.deepEqual(exportData,{model:authored.modelId,clip:authored.clip,avatar:'warlike.avatar.v1'});
+ assert.deepEqual(exportData,{model:authored.modelId,clip:authored.clip,clips:batchNames,avatar:'warlike.avatar.v1'});
  report.checks.push('Web export preparation retains target GLB, imported clip and humanoid avatar');
  const built=await page.evaluate(async()=>{
   const [{state},{gameProject},{exportGamePackage}]=await Promise.all([
@@ -140,9 +163,9 @@ try{
   await player.route('**/*',route=>{const url=new URL(route.request().url());return url.origin===game.origin||['data:','blob:'].includes(url.protocol)?route.continue():route.abort()});
   await player.goto(game.origin+'/',{waitUntil:'domcontentloaded'});
   await player.getByRole('button',{name:'Jouer',exact:true}).click();
-  const snapshot=async()=>{const {state}=await globalThis.__WARLIKE_IMPORT__('js/core/state.js');const {runtimeSession}=await globalThis.__WARLIKE_IMPORT__('js/core/runtime-session.js');const actor=state.entities.find(o=>o.id===4);return {phase:runtimeSession.phase,error:runtimeSession.error,frame:runtimeSession.frame,playing:state.playing,clip:actor?.animationRig?.activeClip,avatar:actor?.animationRig?.avatar?.schema}};
+  const snapshot=async()=>{const {state}=await globalThis.__WARLIKE_IMPORT__('js/core/state.js');const {runtimeSession}=await globalThis.__WARLIKE_IMPORT__('js/core/runtime-session.js');const actor=state.entities.find(o=>o.id===4);return {phase:runtimeSession.phase,error:runtimeSession.error,frame:runtimeSession.frame,playing:state.playing,clip:actor?.animationRig?.activeClip,clips:actor?.animationRig?.clips?.map(c=>c.name),avatar:actor?.animationRig?.avatar?.schema}};
   const first=await until(player, new Function('return ('+snapshot.toString()+')().then(s=>{if(s.error)throw Error(s.error);return s.playing&&s.phase==="ready"?s:null})'),null,{timeout:120000});
-  assert.equal(first.clip,authored.clip);assert.equal(first.avatar,'warlike.avatar.v1');
+  assert.equal(first.clip,authored.clip);assert.equal(first.avatar,'warlike.avatar.v1');assert.deepEqual(first.clips,batchNames);
   await player.locator('#canvas3d').waitFor({state:'visible'});
   const before=await player.locator('#canvas3d').screenshot();
   await player.waitForTimeout(1000);

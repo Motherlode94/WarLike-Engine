@@ -168,7 +168,14 @@ requestAnimationFrame(audioFrame);
 
 $('#undo').onclick=undo;
 $('#redo').onclick=redo;
-$('#play').onclick=()=>{try{togglePlay()}catch(error){console.error('[WarLike Play]',error);const message='Play impossible : '+(error?.message||String(error));log(message);window.alert(message)}};
+// Play refused: every blocking problem goes to the Console, each line selects its object.
+$('#play').onclick=()=>{try{const started=togglePlay();for(const issue of started?.warnings?.slice(0,20)||[])log(issue.message,'warn',{entityId:issue.entityId})}catch(error){console.error('[WarLike Play]',error);reportPlayBlocked(error)}};
+function reportPlayBlocked(/** @type {any} */error){
+ const issues=Array.isArray(error?.issues)&&error.issues.length?error.issues:[{message:error?.message||String(error),entityId:null}];
+ log('Play impossible : '+issues.length+' problème'+(issues.length>1?'s':'')+' à corriger.','error');
+ for(const issue of issues)log(issue.message,'error',{entityId:issue.entityId});
+ $('#consoleTab')?.click();$('#status')?.replaceChildren(document.createTextNode('Play impossible : voir la Console'));
+}
 $('#save').onclick=()=>exportScene().catch(error=>alert('Export impossible : '+error.message));
 // Gaia remains a native WarLike Engine module. Preview first, import only on confirmation.
 const gaiaDialog=$('#gaiaDialog'),gaiaFeedback=$('#gaiaFeedback'),gaiaConfirm=$('#gaiaConfirm'),gaiaTiles=$('#gaiaTileList');

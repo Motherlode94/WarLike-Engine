@@ -1,0 +1,28 @@
+name: Web Diagnostics Browser Acceptance
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  web-diagnostics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock
+      - run: bash .github/scripts/install-chromium.sh
+      - run: npm run build:runtime
+      - run: node --test tests/web-script-diagnostics.test.mjs
+      - name: Play refused → every blocking problem in the Console, linked to its object; export panel problems linked
+        run: node scripts/test-web-diagnostics-browser.mjs
+      - name: Upload screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-diagnostics-browser
+          path: .validation-tools/web-diagnostics/
+          if-no-files-found: warn

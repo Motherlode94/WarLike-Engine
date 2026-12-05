@@ -189,6 +189,9 @@ export function compileWarScript(source){
   // that is not a WarScript type, a class of this script, a Unity static class or an API namespace.
   const legacyNamespaces=new Set([...warScriptCalls.map(n=>n.split('.')[0]),...[...readable].map(n=>n.split('.')[0])]);
   const externalTypes=new Set();
+  // First place each name of another script (or unknown type) appears, for project diagnostics.
+  /** @type {Map<string,{line:number,column:number}>} */
+  const externalRefs=new Map();const noteExternal=(name,token)=>{externalTypes.add(name);if(!externalRefs.has(name)&&!/^(List|Dictionary|HashSet|Queue|Stack|KeyValuePair|IEnumerable|IEnumerator|IList|IDictionary|Action|Func|UnityAction)$/.test(name))externalRefs.set(name,{line:token?.line||1,column:token?.column||1})};
   const isExternal=v=>typeof v==='string'&&/^[A-Z][A-Za-z0-9_]*$/.test(v)&&!genericParams.has(v)&&!types.has(v)&&!classNames.has(v)&&!unityNamespaces.has(v)&&!legacyNamespaces.has(v)&&!Object.hasOwn(typeAliases,v)&&!Object.hasOwn(enums,v)&&v!=='MonoBehaviour'&&v!==className;
   const isType=v=>types.has(v)||Object.hasOwn(enums,v)||classNames.has(v)||genericParams.has(v)||Object.hasOwn(typeAliases,v)||isExternal(v);
   // WS.26: int[], List<T>, Dictionary<K,V> (types are kept as text, e.g. "List<Arme>").
@@ -200,7 +203,7 @@ export function compileWarScript(source){
    else if(!isType(t.value))return -1;
    if((tokens[j]?.value==='?'&&tokens[j]?.kind!=='literal')&&tokens[j+1]?.kind==='id'&&['=',';',',',')'].includes(tokens[j+2]?.value))j++;
    if((tokens[j]?.value==='['&&tokens[j]?.kind!=='literal')&&(tokens[j+1]?.value===']'&&tokens[j+1]?.kind!=='literal'))j+=2;return j};
-  const parseType=()=>{const end=typeAt(cursor);if(end<0)throw failure(peek(),'Type attendu : int, float, bool, string, Vector3, un type Unity (GameObject, Rigidbody…), une classe, un tableau, List<…> ou Dictionary<…>.');let text='';while(cursor<end){const t=take();if(t.kind==='id'&&isExternal(t.value))externalTypes.add(t.value);text+=t.kind==='id'&&Object.hasOwn(typeAliases,t.value)?typeAliases[t.value]:t.value}lastRawType=text;if(/^(Action|Func|UnityAction)\b/.test(text))return 'Delegate';if(text.endsWith('?')){const base=text.slice(0,-1);return ['int','float','bool','Vector2','Vector3','Quaternion','Color'].includes(base)||Object.hasOwn(enums,base)||Object.hasOwn(UNITY_ENUMS,base)?'var':eraseGenerics(base)}return eraseGenerics(text)};
+  const parseType=()=>{const end=typeAt(cursor);if(end<0)throw failure(peek(),'Type attendu : int, float, bool, string, Vector3, un type Unity (GameObject, Rigidbody…), une classe, un tableau, List<…> ou Dictionary<…>.');let text='';while(cursor<end){const t=take();if(t.kind==='id'&&isExternal(t.value))noteExternal(t.value,t);text+=t.kind==='id'&&Object.hasOwn(typeAliases,t.value)?typeAliases[t.value]:t.value}lastRawType=text;if(/^(Action|Func|UnityAction)\b/.test(text))return 'Delegate';if(text.endsWith('?')){const base=text.slice(0,-1);return ['int','float','bool','Vector2','Vector3','Quaternion','Color'].includes(base)||Object.hasOwn(enums,base)||Object.hasOwn(UNITY_ENUMS,base)?'var':eraseGenerics(base)}return eraseGenerics(text)};
   let lastRawType='';const raw=type=>lastRawType!==type?{rawType:lastRawType}:{};
   // The default value of a declaration without = (an enum starts at its 0 value, or its first one).
   const implicitValue=(type,token)=>{if(Object.hasOwn(enums,type)){const d=enums[type],i=d.values.includes(0)?d.values.indexOf(0):0;return {kind:'enumValue',type,value:{$enum:type,value:d.members[i],index:d.values[i]},token,implicit:true}}return {kind:'literal',value:defaultValue(type),token,implicit:true}};
@@ -604,7 +607,7 @@ if(at('while')){take();expect('(');const condition=expression();expect(')');cons
      else if(Object.hasOwn(UNITY_ENUMS,first)&&segs.length>=2){if(!UNITY_ENUMS[first].includes(segs[1]))throw failure(node.token,first+'.'+segs[1]+' n’existe pas.');start={kind:'unityStatic',name:first+'.'+segs[1],type:first,token:node.token};rest=segs.slice(2)}
      else if(Object.hasOwn(SYSTEM_STATICS,first)&&segs.length===2&&!scope.has(first)){const t=SYSTEM_STATICS[first].props[segs[1]];if(t===undefined)throw failure(node.token,first+'.'+segs[1]+(SYSTEM_STATICS[first].methods[segs[1]]!==undefined?' est une méthode : ajoute des parenthèses.':' n’existe pas.'));rewrite(node,{kind:'sysStatic',cls:first,name:segs[1],token:node.token});return t}
      else if(Object.hasOwn(UNITY_STATICS,first)&&segs.length>=2){const t=UNITY_STATICS[first].props[segs[1]];if(t===undefined)throw failure(node.token,first+'.'+segs[1]+(UNITY_STATICS[first].methods[segs[1]]!==undefined?' est une méthode : ajoute des parenthèses.':' n’existe pas.'));start={kind:'unityStatic',name:first+'.'+segs[1],type:t,token:node.token,...(node.write&&segs.length===2?{write:true}:{})};rest=segs.slice(2)}
-     else if(isExternal(first)&&segs.length>=2){externalTypes.add(first);start={kind:'scriptStatic',script:first,name:segs[1],token:node.token,...(node.write&&segs.length===2?{write:true}:{})};rest=segs.slice(2)}
+     else if(isExternal(first)&&segs.length>=2){noteExternal(first,node.token);start={kind:'scriptStatic',script:first,name:segs[1],token:node.token,...(node.write&&segs.length===2?{write:true}:{})};rest=segs.slice(2)}
      else throw failure(node.token,'Variable ou propriété inconnue : '+node.name);
      let next=start;rest.forEach((name,i)=>{next={kind:'member',object:next,name,token:node.token,...(node.write&&i===rest.length-1?{write:true}:{})}});
      rewrite(node,next);return resolve(node,scope,ctx);
@@ -785,7 +788,7 @@ if(at('while')){take();expect('(');const condition=expression();expect(')');cons
    if(cls.ctor){const scope=paramScope(new Map(),cls.ctor.parameters);if(cls.ctor.baseArgs){const parent=classes[cls.base].ctor;checkArgs(parent?.parameters||[],cls.ctor.baseArgs,cls.ctor.baseArgs.map(a=>resolve(a,scope,ctx)),cls.ctor.token,'base')}checkBody(cls.ctor.body,scope,{...ctx,signature:{explicit:true,returnType:'void'}})}
    for(const m of Object.values(cls.methods))if(m.body){const signature={explicit:true,returnType:m.returnType};checkBody(m.body,paramScope(new Map(),m.parameters),{...ctx,signature,...(m.static?{static:true}:{})});if(m.returnType!=='void'&&!returns(m.body))throw failure(m.token,'Toutes les branches doivent retourner une valeur : '+cls.name+'.'+m.name)}
   }
-  const program={ok:true,version:2,className,fields,methods,methodSignatures,classes,diagnostics:[],...(Object.keys(enums).length?{enums}:{}),...(genericParams.size?{genericParams:[...genericParams]}:{})};createWarScriptInstance(program,warScriptStaticApi);return program;
+  const program={ok:true,version:2,className,fields,methods,methodSignatures,classes,diagnostics:[],...(Object.keys(enums).length?{enums}:{}),...(genericParams.size?{genericParams:[...genericParams]}:{}),...(externalRefs.size?{externalRefs:Object.fromEntries(externalRefs)}:{})};createWarScriptInstance(program,warScriptStaticApi);return program;
  }catch(error){return {ok:false,fields:[],methods:{},diagnostics:[{severity:'error',line:error.line||1,column:error.column||1,message:error.message}]}}
 }
 /** Values known before Play (compiler, Inspector): constants and builtins; other API calls give null. */

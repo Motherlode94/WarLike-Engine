@@ -1,0 +1,5 @@
+/* Console and export-panel problems linked to an object: one click selects it. */
+.console-line.console-link,.bp-issue.bp-issue-link{cursor:pointer}
+.console-line.console-link::after,.bp-issue.bp-issue-link::after{content:' ↗';opacity:.65}
+.console-line.console-link:hover,.bp-issue.bp-issue-link:hover{text-decoration:underline}
+.console-line.console-link:focus-visible,.bp-issue.bp-issue-link:focus-visible{outline:2px solid #6fb5ff;outline-offset:-2px}

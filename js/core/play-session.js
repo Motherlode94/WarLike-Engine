@@ -35,6 +35,16 @@ function restoreEditorAfterPlay(){
  state.playSelectedBackup=null;state.playProjectBackup=null;
  state.playing=false;state.keys.clear();state.keyPresses?.clear();
 }
+
+/**
+ * Error that keeps every blocking problem (`error.issues`), so the editor can list
+ * them all in the Console, each one linked to its object, instead of only the first.
+ * @param {Array<{severity?:string,message:string,entityId?:number|null}>} issues
+ */
+export function playBlocked(issues){
+ const error=/** @type {Error & {issues:typeof issues}} */(Error(issues[0].message+(issues.length>1?' (+ '+(issues.length-1)+' autre'+(issues.length>2?'s':'')+' problème'+(issues.length>2?'s':'')+' dans la Console)':'')));
+ error.issues=issues;return error;
+}
 export function togglePlay(){
  const btn=document.querySelector('#play');
  if(state.playing){
@@ -59,10 +69,11 @@ export function togglePlay(){
  const compatibility=inspectRuntimeCompatibility(state.entities,{target:gameProject.runtimeBackend==='native'?'native':'web',backend:gameProject.runtimeBackend,project:gameProject});
  // Errors stop Play; warnings (a removed component kept in an old project) only inform.
  const compatibilityErrors=compatibility.filter(issue=>issue.severity!=='warning');
- if(compatibilityErrors.length)throw Error(compatibilityErrors[0].message);
- for(const issue of compatibility.filter(issue=>issue.severity==='warning').slice(0,20))console.warn('[WarLike Play]',issue.message);
+ if(compatibilityErrors.length)throw playBlocked(compatibilityErrors);
+ const warnings=compatibility.filter(issue=>issue.severity==='warning');
+ for(const issue of warnings.slice(0,20))console.warn('[WarLike Play]',issue.message);
  const blueprintErrors=inspectBlueprintGame(state.entities,{requirePlayer:false}).filter(issue=>issue.severity==='error');
- if(blueprintErrors.length)throw Error(blueprintErrors[0].message);
+ if(blueprintErrors.length)throw playBlocked(blueprintErrors);
  const backup=JSON.stringify(state.entities),nextId=state.nextId;
  const selectedBackup=JSON.stringify(state.selected),projectBackup=JSON.stringify(gameProject);
  state.playBackup=backup;state.playSelectedBackup=selectedBackup;state.playProjectBackup=projectBackup;
@@ -82,6 +93,8 @@ export function togglePlay(){
   if(btn){btn.textContent='■ Stop';btn.classList.add('active');btn.setAttribute('aria-pressed','true')}
   document.querySelector('#status')?.replaceChildren(document.createTextNode('Play mode'));
   renderHistory();notify();
+  // Non-blocking problems, for the editor Console (each one linked to its object).
+  return {warnings};
  }catch(error){
   for(const cleanupError of cleanupPlay([stopRuntimeSession,stopEngineDiagnostics,resetSequences,stopProfiler]))console.error('[WarLike Play] rollback:',cleanupError);
   restoreEditorAfterPlay();

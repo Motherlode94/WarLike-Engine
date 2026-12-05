@@ -5,6 +5,7 @@ import {inspectAnimationStudio} from './animation-clips.js';
 import {inspectAnimatorGraph} from './animator-graph.js';
 import {inspectWebScripts} from './web-script-runtime.js';
 import {inspectWarScripts} from './war-script-runtime.js';
+import {editorServices} from './editor-services.js';
 import {inspectRemovedComponents,REMOVED_NATIVE_KINDS} from './removed-components.js';
 // One ownership table is used by Play, the Inspector and the Web exporter.
 // One ownership table is used by Play, the Inspector and the Web exporter. The gameplay kinds
@@ -39,9 +40,18 @@ export function inspectRuntimeCompatibility(entities,{target='web',backend='web'
    if(target==='native'&&nativeComponentKinds.has(c.kind))continue;
    add((e.name||'#'+e.id)+' · '+c.kind+' : '+(nativeComponentKinds.has(c.kind)?'nécessite le runtime C# local ; indisponible dans le jeu Web.':'composant non enregistré dans ce runtime.'),e.id);
   }
-  if(e.csharpScript?.enabled!==false&&e.csharpScript?.source?.trim()&&target!=='native')add((e.name||'#'+e.id)+' · script '+e.csharpScript.name+' : ce script doit être compilé par Play C# local (.NET 8) ; utilise WarScript pour l’export Web.',e.id);
+  if(e.csharpScript&&e.csharpScript.enabled!==false&&target!=='native'){const source=csharpScriptSource(e.csharpScript,project);if(source.trim())add((e.name||'#'+e.id)+' · script '+e.csharpScript.name+' : '+csharpWebVerdict(source),e.id)}
  }
  return [...issues,...inspectRemovedComponents(entities),...inspectWarScripts(entities,project),...inspectWebScripts(entities,project)];
+}
+/** The C# source Play and export would use: the project's saved script first, as the Web copy does. */
+export const csharpScriptSource=(component,project)=>{const saved=project?.scripts?.find(s=>s.id===component?.scriptId&&s.language==='csharp');return String(saved?.source??component?.source??'')};
+/**
+ * Why a C# script does not run in the Web game. In the editor, the conversion service adds the way out
+ * (the Inspector conversion, or the first line that prevents it); the exported player has no converter.
+ */
+export function csharpWebVerdict(source){
+ return 'le C# (.NET) ne s’exécute pas dans le jeu Web ; seul Play C# natif (local, sans export Web) le compile.'+editorServices.csharpConversionHint(source);
 }
 export function nativePlayEntities(entities){
  return entities.map(e=>({...structuredClone(e),csharpComponents:(e.csharpComponents||[]).filter(c=>c.enabled!==false&&!REMOVED_NATIVE_KINDS.has(c.kind)),...(REMOVED_NATIVE_KINDS.has(e.csharpComponent?.kind)?{csharpComponent:null}:{})}));

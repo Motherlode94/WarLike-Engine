@@ -1,0 +1,28 @@
+name: C# to Web Conversion Browser Acceptance
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  csharp-web-conversion:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock
+      - run: bash .github/scripts/install-chromium.sh
+      - run: npm run build:runtime
+      - run: node --test tests/csharp-web-diagnostics.test.mjs tests/csharp-web-copy.test.mjs
+      - name: Unity C# on objects → Play Web refused with the conversion verdict, Inspector conversion, Play Web runs the copy
+        run: node scripts/test-csharp-web-conversion-browser.mjs
+      - name: Upload screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: csharp-web-conversion-browser
+          path: .validation-tools/csharp-web-conversion/
+          if-no-files-found: warn

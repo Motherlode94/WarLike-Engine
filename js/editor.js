@@ -8,6 +8,7 @@ import {initEditorShortcuts} from './ui/editor-shortcuts.js';
 import {initRuntimeProfilerUi} from './runtime/ui/profiler.js';
 import './ui/render-quality-low.js'; // « Bas » 3D level option (before the Qualité 3D control is read)
 import {installEditorServices} from './core/editor-services.js';
+import {csharpConversionHint} from './core/csharp-web-copy.js';
 import {drawOverlay2d} from './ui/scene-overlay-2d.js';
 import {initSceneGizmo3d} from './core/gizmos-3d.js';
 import {makeWindowResizable} from './ui/resizable-window.js';
@@ -83,7 +84,7 @@ import {workspace as uiWorkspace} from './core/workspaces.js';
 import {view3d as uiView3d} from './core/viewport-3d-shared.js';
 import {emitSequenceSignal} from './core/logic-sequences.js';
 import {createUnityMediaRuntime} from './core/unity-media-events.js';
-installEditorServices({record,renderHistory,drawOverlay2d,initSceneGizmo3d,makeWindowResizable});
+installEditorServices({record,renderHistory,drawOverlay2d,initSceneGizmo3d,makeWindowResizable,csharpConversionHint});
 const $=s=>document.querySelector(s),canvas=$('#canvas'),host=$('#viewport');
 // One gameplay overlay serves both 2D Canvas and 3D WebGL views.
 const gameUiOverlay=createGameUiOverlay(host,{onSignal:signal=>emitSequenceSignal(signal)});

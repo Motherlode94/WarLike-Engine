@@ -234,3 +234,20 @@ export function inspectClipRootMotion(rig,clip,bone,{samples=60,tolerance=.01}={
  return {bone,duration:clip.duration,displacement,horizontalDistance:distance,maxHorizontalOffset:maxOffset,
   classification:maxOffset<=tolerance?'in-place-candidate':'moving-root',samples,tolerance};
 }
+
+// Author a ground-following foot constraint using the existing two-bone solver.
+// No default gameplay behavior; the author explicitly chooses side and weight.
+export function configureHumanoidFootIK(owner,rig,{side='left',weight=1,maxStep=.6,footOffset=.04,pole,replace=false}={}){
+ if(!owner||!['left','right'].includes(side))throw Error('Pied IK : acteur ou côté invalide.');
+ const config=structuredClone(owner.animationRig||defaultAnimationRig()),avatar=config.avatar;
+ if(!avatar||avatar.enabled===false||inspectHumanoidAvatar(avatar,rig).length)throw Error('Pied IK : Avatar humanoïde valide requis.');
+ const [bone,mid,tip]=['UpperLeg','LowerLeg','Foot'].map(slot=>avatar.bones[side+slot]);
+ const indices=[bone,mid,tip].map(name=>rig.nodes.findIndex(n=>n.name===name));
+ if(indices.some(i=>i<0)||rig.parents[indices[1]]!==indices[0]||rig.parents[indices[2]]!==indices[1])throw Error('Pied IK : chaîne directe cuisse, jambe, pied requise.');
+ const goal={type:'twoBone',enabled:true,bone,mid,tip,target:[0,0,0],ground:true,weight,maxStep,footOffset,...(pole==null?{}:{pole:[...pole]})};
+ const ik=[...(config.ik||[])],index=ik.findIndex(c=>c.type==='twoBone'&&c.tip===tip);
+ if(index>=0&&!replace)throw Error('Pied IK : remplacement explicite requis.');
+ if(index>=0)ik[index]=goal;else ik.push(goal);
+ config.ik=ik;const errors=inspectAnimationRig(config);if(errors.length)throw Error(errors.join('; '));
+ owner.animationRig=config;return goal;
+}

@@ -1,8 +1,10 @@
 // Browser certification of authored, real, rigged GLB assets — not a demo game.
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
-import {readFile,mkdir,writeFile} from 'node:fs/promises';
+import {readFile,mkdir,writeFile,mkdtemp,rm} from 'node:fs/promises';
 import path from 'node:path';
+import {tmpdir} from 'node:os';
+import {serve,until} from './ws-export-browser.mjs';
 import {chromium} from 'playwright';
 import {waitForBrowserCondition} from './browser-condition.mjs';
 const root=path.resolve(import.meta.dirname,'..'),out=path.join(root,'.validation-tools/real-glb-retarget');
@@ -114,13 +116,42 @@ try{
   const tail=new Uint8Array(await archive.blob.slice(-65557).arrayBuffer());
   const tailText=new TextDecoder('latin1').decode(tail);
   return {signature:[...sig],bytes:archive.blob.size,files:archive.files,
-   containsModel:tailText.includes(state.entities.find(o=>o.id===4).model3dId)};
+   containsModel:tailText.includes(state.entities.find(o=>o.id===4).model3dId),base64:await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=reject;reader.readAsDataURL(archive.blob)})};
  });
  assert.deepEqual(built.signature,[80,75,3,4],'Export ZIP header must be valid');
  assert(built.bytes>10000&&built.files>10,'Portable Web export must include runtime files');
  assert(built.containsModel,'Portable archive must include imported target GLB bytes');
  report.checks.push('Actual offline Web ZIP created with its imported target rigged model');
- report.archive=built;
+ const {base64,...archiveInfo}=built;report.archive=archiveInfo;
+ const folder=await mkdtemp(path.join(tmpdir(),'pm12c-glb-'));
+ let exportedServer,exportedContext;
+ try{
+  const zip=Buffer.from(base64,'base64');let offset=0;
+  while(offset+30<=zip.length&&zip.readUInt32LE(offset)===0x04034b50){
+   assert.equal(zip.readUInt16LE(offset+8),0,'stored ZIP entry required');
+   const size=zip.readUInt32LE(offset+18),length=zip.readUInt16LE(offset+26),extra=zip.readUInt16LE(offset+28);
+   const name=zip.toString('utf8',offset+30,offset+30+length),begin=offset+30+length+extra;
+   const file=path.resolve(folder,name);assert.ok(file.startsWith(folder+path.sep));
+   await mkdir(path.dirname(file),{recursive:true});await writeFile(file,zip.subarray(begin,begin+size));offset=begin+size;
+  }
+  const game=await serve(folder);exportedServer=game.server;
+  exportedContext=await browser.newContext({viewport:{width:1440,height:960}});
+  const player=await exportedContext.newPage();player.on('pageerror',e=>report.errors.push(e.message));
+  await player.route('**/*',route=>{const url=new URL(route.request().url());return url.origin===game.origin||['data:','blob:'].includes(url.protocol)?route.continue():route.abort()});
+  await player.goto(game.origin+'/',{waitUntil:'domcontentloaded'});
+  await player.getByRole('button',{name:'Jouer',exact:true}).click();
+  const snapshot=async()=>{const {state}=await globalThis.__WARLIKE_IMPORT__('js/core/state.js');const {runtimeSession}=await globalThis.__WARLIKE_IMPORT__('js/core/runtime-session.js');const actor=state.entities.find(o=>o.id===4);return {phase:runtimeSession.phase,error:runtimeSession.error,frame:runtimeSession.frame,playing:state.playing,clip:actor?.animationRig?.activeClip,avatar:actor?.animationRig?.avatar?.schema}};
+  const first=await until(player, new Function('return ('+snapshot.toString()+')().then(s=>{if(s.error)throw Error(s.error);return s.playing&&s.phase==="ready"?s:null})'),null,{timeout:120000});
+  assert.equal(first.clip,authored.clip);assert.equal(first.avatar,'warlike.avatar.v1');
+  await player.locator('#canvas3d').waitFor({state:'visible'});
+  const before=await player.locator('#canvas3d').screenshot();
+  await player.waitForTimeout(1000);
+  const after=await player.locator('#canvas3d').screenshot();
+  assert.ok(!before.equals(after),'Retargeted GLB must visibly animate in the standalone player');
+  await player.screenshot({path:path.join(out,'exported-real-glb.png')});
+  report.checks.push('Actual standalone ZIP launched offline in fresh Chromium context; imported avatar/clip retained and rendered image changes');
+ }finally{await exportedContext?.close();if(exportedServer){exportedServer.closeAllConnections();await new Promise(r=>exportedServer.close(r))}await rm(folder,{recursive:true,force:true})}
+
  assert.deepEqual(report.errors,[]);
  report.status='PASS';report.asset=authored;report.play=play;
  await ctx.close();

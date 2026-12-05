@@ -1,13 +1,28 @@
 // Transfer a genuine glTF animation to an authored humanoid GameObject.
 // Source and target must be real GLB rigs; no synthetic fallback clip or asset.
-import {getModelGeometry} from '../assets/real-models-3d.js';
+import {getModelGeometry,parseGlb} from '../assets/real-models-3d.js';
 import {createHumanoidAvatar,inspectHumanoidAvatar,retargetHumanoidClip} from './humanoid-avatar.js';
 import {compileSkeletalClip,defaultAnimationRig,inspectAnimationRig} from './skeletal-animation.js';
 const safeName=v=>typeof v==='string'&&v.length>0&&v.length<=160;
+// Session-only source registry: never add meshless files to the renderable catalog.
+const animationSources=new Map();
+let nextSource=0;
+export async function registerLocalAnimationSource(file){
+ if(!file||!/\.glb$/i.test(file.name)||file.size>64*1024*1024)throw Error('Source GLB locale requise (64 Mo maximum).');
+ const geometry=parseGlb(await file.arrayBuffer(),{animationSourceOnly:true});
+ const avatar=createHumanoidAvatar(geometry.rig),errors=inspectHumanoidAvatar(avatar,geometry.rig);
+ if(errors.length)throw Error('Source humanoïde invalide : '+errors.slice(0,8).join('; '));
+ const id='animation-source-'+(++nextSource);
+ animationSources.set(id,geometry);
+ // Bound session memory; older source IDs require reimport.
+ while(animationSources.size>4)animationSources.delete(animationSources.keys().next().value);
+ return {id,name:file.name};
+}
+const sourceGeometry=id=>animationSources.has(id)?Promise.resolve(animationSources.get(id)):getModelGeometry(id);
 export async function listRealGlbAnimationClips(modelId){
  if(!safeName(modelId))throw Error('Identifiant GLB source absent.');
- const geometry=await getModelGeometry(modelId);
- if(!geometry.rig?.skins?.length)throw Error('Modèle source sans rig skinné.');
+ const geometry=await sourceGeometry(modelId);
+ if(!geometry.rig?.nodes?.length||!geometry.rig.animations?.length)throw Error('Modèle source sans squelette animé.');
  return geometry.rig.animations.map(c=>({name:c.name,duration:c.duration,channels:c.channels.length}));
 }
 export async function retargetImportedHumanoidClip(owner,{
@@ -16,9 +31,10 @@ export async function retargetImportedHumanoidClip(owner,{
  if(!owner||!safeName(owner.model3dId))throw Error('GameObject cible sans vrai modèle GLB.');
  if(!safeName(sourceModelId)||!safeName(sourceClipName))throw Error('Source GLB et nom de clip requis.');
  if(!Number.isInteger(fps)||fps<1||fps>60)throw Error('Cadence de transfert invalide : 1–60 FPS.');
- const [source,target]=await Promise.all([getModelGeometry(sourceModelId),getModelGeometry(owner.model3dId)]);
- if(!source.rig?.skins?.length||!target.rig?.skins?.length)throw Error('Deux vrais modèles GLB skinnés sont requis.');
- const clip=source.rig.animations.find(c=>c.name===sourceClipName);
+ const [source,target]=await Promise.all([sourceGeometry(sourceModelId),getModelGeometry(owner.model3dId)]);
+ if(!source.rig?.nodes?.length||!target.rig?.skins?.some(s=>s.joints?.length))throw Error('Squelette source et cible GLB skinnée requis.');
+ const matches=source.rig.animations.filter(c=>c.name===sourceClipName),clip=matches[0];
+ if(matches.length>1)throw Error('Clip source ambigu.');
  if(!clip)throw Error('Clip glTF absent du modèle source : '+sourceClipName);
  const sourceAvatar=createHumanoidAvatar(source.rig);
  const targetAvatar=owner.animationRig?.avatar||createHumanoidAvatar(target.rig);
@@ -61,7 +77,7 @@ export async function retargetImportedHumanoidBatch(owner,requests){
   if(!safeName(name)||names.has(name))throw Error('Nom de clip cible invalide ou dupliqué.');
   names.add(name);
   // Reject ambiguous source names instead of silently choosing the first take.
-  const source=await getModelGeometry(request.sourceModelId);
+  const source=await sourceGeometry(request.sourceModelId);
   if(source.rig?.animations?.filter(c=>c.name===request.sourceClipName).length!==1)throw Error('Clip source absent ou ambigu.');
   results.push(await retargetImportedHumanoidClip(staged,{...request,name}));
  }

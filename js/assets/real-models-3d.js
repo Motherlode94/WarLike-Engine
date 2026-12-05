@@ -174,7 +174,7 @@ export function resolveGlbTextureUrl(uri,baseUrl){
   return url.href;
  }catch{return null}
 }
-export function parseGlb(buffer,{baseUrl,allowStaticRig=false}={}){
+export function parseGlb(buffer,{baseUrl,allowStaticRig=false,animationSourceOnly=false}={}){
  if(buffer.byteLength>maxBytes)throw Error('GLB supérieur à 64 Mo');
  const v=new DataView(buffer);if(buffer.byteLength<20||v.getUint32(0,true)!==0x46546c67||v.getUint32(4,true)!==2||v.getUint32(8,true)!==buffer.byteLength)throw Error('GLB 2.0 invalide');
  let offset=12,json=null,binary=null;
@@ -182,12 +182,16 @@ export function parseGlb(buffer,{baseUrl,allowStaticRig=false}={}){
  if(type===0x4e4f534a)json=JSON.parse(new TextDecoder().decode(new Uint8Array(buffer,offset,length)));
  if(type===0x004e4942)binary=new Uint8Array(buffer,offset,length);offset+=length;
  }
- if(!json||!binary||!Array.isArray(json.meshes))throw Error('GLB sans géométrie intégrée');
+ if(!json||!binary||(!animationSourceOnly&&!Array.isArray(json.meshes)))throw Error('GLB sans géométrie intégrée');
  const supported=new Set(['KHR_materials_unlit','KHR_texture_transform','KHR_mesh_quantization','KHR_materials_emissive_strength']);
  for(const extension of json.extensionsRequired||[])if(!supported.has(extension))throw Error('Extension GLB requise non prise en charge : '+extension);
  const textureResources=new Map();
  const accessorCache=new Map();const accessor=index=>{if(!accessorCache.has(index))accessorCache.set(index,readAccessor(json,binary,index));return accessorCache.get(index)};
  const rig=readAnimationRig(json,accessor,{allowStatic:allowStaticRig});
+ if(animationSourceOnly){
+  if(!rig?.nodes?.length||!rig.animations.some(c=>Number.isFinite(c.duration)&&c.duration>0&&c.channels.length))throw Error('GLB source sans animation exploitable.');
+  return {rig,animationSourceOnly:true};
+ }
  const childNodes=new Set((json.nodes||[]).flatMap(n=>n.children||[]));
  const roots=json.scenes?.[json.scene||0]?.nodes||(json.nodes||[]).map((_,i)=>i).filter(i=>!childNodes.has(i)),parts=[],visiting=new Set(),materialWarnings=[];
  const walk=(idx,parent,depth)=>{

@@ -36,7 +36,8 @@ import {get3dAsset} from '../assets/catalog-3d.js';
 import {scaleOf,sizeOf,sizeForScale} from '../core/transform-scale.js';
 import {getModelGeometry} from '../assets/real-models-3d.js';
 import {inspectGameObjectAuthoring,configureRealHumanoidOnObject} from '../core/authoring-readiness.js';
-import {listRealGlbAnimationClips,retargetImportedHumanoidClip} from '../core/humanoid-glb-transfer.js';
+import {inspectHumanoidRestPose} from '../core/humanoid-avatar.js';
+import {listRealGlbAnimationClips,retargetImportedHumanoidClip,retargetImportedHumanoidBatch,registerLocalAnimationSource} from '../core/humanoid-glb-transfer.js';
 import {defaultRigidbody3d,applyImpulse3d} from '../core/physics-3d.js';
 import {renderSequenceEditor} from './logic-sequence-editor.js';
 import {workspace} from '../core/workspaces.js';
@@ -446,9 +447,76 @@ function mountAuthoringAudit(root,object){
   }catch(error){results.textContent='Transfert refusé : '+error.message}
   finally{transfer.disabled=state.playing||clipsSelect.disabled||!object.model3dId}
  };
+ const poseButton=document.createElement('button');poseButton.type='button';poseButton.textContent='Diagnostiquer la pose de repos';
+ poseButton.onclick=async()=>{
+  if(poseButton.disabled)return;poseButton.disabled=true;
+  const modelId=object.model3dId;
+  try{
+   const geometry=await getModelGeometry(modelId);
+   if(!section.isConnected||object.model3dId!==modelId)return;
+   if(!geometry.rig)throw Error('Squelette absent.');
+   const report=inspectHumanoidRestPose(geometry.rig,object.animationRig?.avatar);
+   results.textContent=['Pose de repos : '+report.pose,...report.errors,...report.warnings].join(' · ');
+  }catch(error){if(section.isConnected)results.textContent='Diagnostic de pose : '+error.message}
+  finally{poseButton.disabled=false}
+ };
+ const batch=document.createElement('button');batch.type='button';batch.textContent='Transférer la sélection GLB';
+ batch.disabled=true;
+ const batchSelect=document.createElement('select');batchSelect.multiple=true;batchSelect.size=5;batchSelect.disabled=true;
+ batchSelect.setAttribute('aria-label','Animations GLB à transférer par lots');
+ let loadedSource='';
+ const originalLoad=loadClips.onclick;
+ loadClips.onclick=async()=>{
+  batch.disabled=true;batchSelect.disabled=true;batchSelect.replaceChildren();loadedSource='';
+  const source=sourceInput.value.trim();await originalLoad();
+  if(!section.isConnected||sourceInput.value.trim()!==source||clipsSelect.disabled)return;
+  loadedSource=source;
+  const counts=new Map();
+  for(const item of clipsSelect.options)counts.set(item.value,(counts.get(item.value)||0)+1);
+  for(const item of clipsSelect.options){const option=item.cloneNode(true);option.disabled=counts.get(item.value)!==1;option.selected=false;batchSelect.append(option)}
+  batchSelect.disabled=false;
+ };
+ sourceInput.addEventListener('input',()=>{loadedSource='';batch.disabled=true;batchSelect.disabled=true;clipsSelect.disabled=true;transfer.disabled=true});
+ batchSelect.onchange=()=>{batch.disabled=state.playing||!loadedSource||!batchSelect.selectedOptions.length||batchSelect.selectedOptions.length>32};
+ batch.onclick=async()=>{
+  if(state.playing||!section.isConnected||!state.entities.includes(object)||!loadedSource||sourceInput.value.trim()!==loadedSource||batch.disabled)return;
+  const names=Array.from(batchSelect.selectedOptions).map(option=>option.value);
+  const requests=names.map(sourceClipName=>({sourceModelId:loadedSource,sourceClipName,fps:Number(fpsInput.value)}));
+  const existing=new Set((object.animationRig?.clips||[]).map(c=>c.name));
+  if(requests.some(r=>existing.has(r.sourceClipName+' · retarget'))){
+   if(!window.confirm('Remplacer les clips transférés déjà présents ?'))return;
+   for(const r of requests)r.replace=existing.has(r.sourceClipName+' · retarget');
+  }
+  batch.disabled=true;loadClips.disabled=true;transfer.disabled=true;batchSelect.disabled=true;
+  try{
+   // Stage independently so a scene change or Play start cannot commit stale UI edits.
+   const modelId=object.model3dId,baseline=object.animationRig,snapshot=JSON.stringify(baseline);
+   const staged={model3dId:modelId,animationRig:baseline?structuredClone(baseline):undefined};
+   const transferred=await retargetImportedHumanoidBatch(staged,requests);
+   if(state.playing||!section.isConnected||!state.entities.includes(object)||object.model3dId!==modelId||object.animationRig!==baseline||JSON.stringify(object.animationRig)!==snapshot)throw Error('GameObject ou contexte modifié pendant le transfert.');
+   object.animationRig=staged.animationRig;
+   record('Animator : transfert groupé de '+transferred.length+' clips');
+   results.textContent=transferred.length+' clips transférés. Configure leurs états dans Animator.';
+   notify();
+  }catch(error){if(section.isConnected)results.textContent='Transfert groupé refusé : '+error.message}
+  finally{loadClips.disabled=false;batchSelect.disabled=!loadedSource;batchSelect.onchange();transfer.disabled=state.playing||clipsSelect.disabled}
+ };
+ const sourceFile=document.createElement('input');sourceFile.type='file';sourceFile.accept='.glb';
+ sourceFile.setAttribute('aria-label','Importer un GLB animation source local');
+ sourceFile.onchange=async()=>{
+  const file=sourceFile.files?.[0];if(!file)return;
+  sourceFile.disabled=true;
+  try{
+   const imported=await registerLocalAnimationSource(file);
+   if(!section.isConnected)return;
+   sourceInput.value=imported.id;sourceInput.dispatchEvent(new Event('input'));
+   await loadClips.onclick();
+  }catch(error){if(section.isConnected)results.textContent='Source animation refusée : '+error.message}
+  finally{sourceFile.value='';sourceFile.disabled=false}
+ };
  const transferTitle=document.createElement('strong');transferTitle.textContent='Retargeting entre modèles GLB';
- transferGroup.append(transferTitle,sourceInput,loadClips,clipsSelect,clipName,fpsInput,transfer);
- scroll.append(heading,button,avatarButton,transferGroup,results);
+ transferGroup.append(transferTitle,sourceFile,sourceInput,loadClips,clipsSelect,clipName,fpsInput,transfer,batchSelect,batch);
+ scroll.append(heading,button,poseButton,avatarButton,transferGroup,results);
 }
 export function renderInspector(){initAssetInspection(renderInspector);const root=document.querySelector('#properties');const objects=inspectedObjects(),o=objects.at(-1),asset=inspectedAsset();const signature=inspectorContext()+':'+(asset?'asset:'+asset.id:objects.map(object=>object.id).join(','));
 // During Play the values stay editable: a field being typed in is not rebuilt under the cursor.

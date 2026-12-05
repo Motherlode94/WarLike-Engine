@@ -551,3 +551,21 @@ export function nearestMeshSnapFeature3d(index,point,mode,{radius=.15}={}){
  }
  return nearest;
 }
+
+// Explicit authoring of an equipment socket; resolve a semantic slot against
+// the actual imported rig, without changing the model or hierarchy.
+export function configureHumanoidSocket3d(entities,sourceId,targetId,rig,{slot,offset=[0,0,0],rotationOffset=[0,0,0],followRotation=true,replace=false}={}){
+ validateBoneSocketTarget3d(entities,sourceId,targetId);
+ const source=entities.find(e=>e.id===sourceId),target=entities.find(e=>e.id===targetId);
+ if(!source||!target||source===target)throw Error('GameObject du socket invalide.');
+ const avatar=target.animationRig?.avatar;
+ if(!avatar||avatar.enabled===false||avatar.schema!=='warlike.avatar.v1'||typeof slot!=='string'||!Object.hasOwn(avatar.bones||{},slot))throw Error('Correspondance Avatar du socket absente.');
+ const bone=avatar.bones[slot];
+ if(typeof bone!=='string'||!bone||rig?.nodes?.filter(n=>n.name===bone).length!==1)throw Error('Os du socket absent ou ambigu.');
+ const validVector=v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite);
+ if(!validVector(offset)||!validVector(rotationOffset)||typeof followRotation!=='boolean')throw Error('Transform du socket invalide.');
+ if(source.socket3d&&!replace)throw Error('Socket existant : remplacement explicite requis.');
+ const socket={enabled:true,targetId,bone,offset:[...offset],rotationOffset:[...rotationOffset],followRotation};
+ source.socket3d=socket;
+ return socket;
+}

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {parseGlb,importedModels3d} from '../js/assets/real-models-3d.js';
-import {listRealGlbAnimationClips,retargetImportedHumanoidClip} from '../js/core/humanoid-glb-transfer.js';
+import {listRealGlbAnimationClips,retargetImportedHumanoidClip,registerLocalAnimationSource} from '../js/core/humanoid-glb-transfer.js';
 import {compileSkeletalClip,sampleEntityRigPose,prepareSkeletalAssets,skeletalClips} from '../js/core/skeletal-animation.js';
 import {sampleRigPose,deformGlbParts} from '../js/core/gltf-animation.js';
 import {canonicalScene,runtimeEntities} from '../js/core/scene-contract.js';
@@ -106,4 +106,32 @@ test('two distinct real Quaternius GLB humanoid rigs retarget a source walk onto
   const exported=prepareGameDefinition({entities:[owner],mode:'3d'});
   assert.deepEqual(exported.project.scenes[0].entities[0].animationRig,owner.animationRig);
  }finally{importedModels3d.delete(sourceId);importedModels3d.delete(targetId)}
+});
+
+test('AN.18 real animation data without mesh or skin can retarget but cannot become a render model',async()=>{
+ const raw=await readFile(new URL('../assets/free/quaternius/universal-animation-library/ual1-standard.glb',import.meta.url));
+ const jsonLength=raw.readUInt32LE(12);
+ const json=JSON.parse(raw.subarray(20,20+jsonLength).toString('utf8'));
+ delete json.meshes;delete json.skins;
+ for(const node of json.nodes){delete node.mesh;delete node.skin;}
+ const body=Buffer.from(JSON.stringify(json),'utf8'),padding=(4-body.length%4)%4;
+ const chunk=Buffer.concat([body,Buffer.alloc(padding,32)]);
+ const tail=raw.subarray(20+jsonLength);
+ const header=Buffer.alloc(20);header.writeUInt32LE(0x46546c67,0);header.writeUInt32LE(2,4);
+ header.writeUInt32LE(20+chunk.length+tail.length,8);header.writeUInt32LE(chunk.length,12);header.writeUInt32LE(0x4e4f534a,16);
+ const packed=Buffer.concat([header,chunk,tail]),buffer=packed.buffer.slice(packed.byteOffset,packed.byteOffset+packed.byteLength);
+ assert.throws(()=>parseGlb(buffer),/sans géométrie/);
+ const source=await registerLocalAnimationSource(new File([buffer],'animation-only.glb'));
+ assert(!importedModels3d.has(source.id));
+ assert((await listRealGlbAnimationClips(source.id)).some(c=>c.name==='Walk_Formal_Loop'));
+ const target=await installRealRig();
+ try{
+  const owner={model3dId:id};
+  const result=await retargetImportedHumanoidClip(owner,{sourceModelId:source.id,sourceClipName:'Walk_Formal_Loop',fps:10});
+  assert(result.channels>=15);
+  const compiled=compileSkeletalClip(target.rig,owner.animationRig.clips[0]);
+  const a=deformGlbParts(target,sampleRigPose(target.rig,compiled,0));
+  const b=deformGlbParts(target,sampleRigPose(target.rig,compiled,.3));
+  assert(a.some((part,i)=>part.some((v,j)=>Math.abs(v-b[i][j])>.005)));
+ }finally{importedModels3d.delete(id)}
 });

@@ -33,6 +33,24 @@ class ClassificationTests(unittest.TestCase):
         row["output"]="../bad.glb"
         with self.assertRaises(ValueError):
             self.build(row)
+    def test_original_indices(self):
+        row=self.row()
+        row["clips"]=[dict(name="Walk", duration=1, channels=20, clipIndex=2),
+                      dict(name="Run", duration=1, channels=20, clipIndex=5)]
+        result=self.build(row)
+        self.assertEqual({c["clipIndex"] for c in result["clips"]},{2,5})
+        self.assertTrue(all(c["clipIndexVerified"] for c in result["clips"]))
+        row["clips"][1]["clipIndex"]=2
+        with self.assertRaises(ValueError):
+            self.build(row)
+    def test_legacy_index_is_provisional(self):
+        self.assertFalse(self.build(self.row())["clips"][0]["clipIndexVerified"])
+    def test_invalid_index(self):
+        for index in [-1, True, 1.5, "1"]:
+            row=self.row()
+            row["clips"][0]["clipIndex"]=index
+            with self.assertRaises(ValueError):
+                self.build(row)
     def test_unknown(self):
         self.assertEqual(mod.classify("mystery"),"unclassified")
         self.assertEqual(mod.classify("WalkForward"),"locomotion")

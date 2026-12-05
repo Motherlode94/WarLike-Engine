@@ -213,3 +213,41 @@ export function configureHumanoidHandIK(owner,rig,entities,{side='left',targetId
  config.ik=ik;const errors=inspectAnimationRig(config);if(errors.length)throw Error(errors.join('; '));
  owner.animationRig=config;return goal;
 }
+
+// Read-only root trajectory analysis in model space. Classification describes
+// sampled horizontal motion, not whether an animation is semantically looping.
+export function inspectClipRootMotion(rig,clip,bone,{samples=60,tolerance=.01}={}){
+ if(!Number.isInteger(samples)||samples<2||samples>240||!Number.isFinite(tolerance)||tolerance<0)throw Error('Échantillonnage root motion invalide.');
+ if(!Number.isFinite(clip?.duration)||clip.duration<=0)throw Error('Durée root motion invalide.');
+ const matches=rig.nodes.map((n,i)=>n.name===bone?i:-1).filter(i=>i>=0);
+ if(matches.length!==1)throw Error('Os root motion absent ou ambigu.');
+ const index=matches[0],read=t=>Array.from(sampleRigPose(rig,clip,t,{loop:false}).world[index].slice(12,15));
+ const first=read(0);let last=first,distance=0,maxOffset=0;
+ for(let i=1;i<=samples;i++){
+  const p=read(clip.duration*i/samples);
+  if(!p.every(Number.isFinite)||!first.every(Number.isFinite))throw Error('Trajectoire root motion invalide.');
+  distance+=Math.hypot(p[0]-last[0],p[2]-last[2]);
+  maxOffset=Math.max(maxOffset,Math.hypot(p[0]-first[0],p[2]-first[2]));
+  last=p;
+ }
+ const displacement=last.map((v,i)=>v-first[i]);
+ return {bone,duration:clip.duration,displacement,horizontalDistance:distance,maxHorizontalOffset:maxOffset,
+  classification:maxOffset<=tolerance?'in-place-candidate':'moving-root',samples,tolerance};
+}
+
+// Author a ground-following foot constraint using the existing two-bone solver.
+// No default gameplay behavior; the author explicitly chooses side and weight.
+export function configureHumanoidFootIK(owner,rig,{side='left',weight=1,maxStep=.6,footOffset=.04,pole,replace=false}={}){
+ if(!owner||!['left','right'].includes(side))throw Error('Pied IK : acteur ou côté invalide.');
+ const config=structuredClone(owner.animationRig||defaultAnimationRig()),avatar=config.avatar;
+ if(!avatar||avatar.enabled===false||inspectHumanoidAvatar(avatar,rig).length)throw Error('Pied IK : Avatar humanoïde valide requis.');
+ const [bone,mid,tip]=['UpperLeg','LowerLeg','Foot'].map(slot=>avatar.bones[side+slot]);
+ const indices=[bone,mid,tip].map(name=>rig.nodes.findIndex(n=>n.name===name));
+ if(indices.some(i=>i<0)||rig.parents[indices[1]]!==indices[0]||rig.parents[indices[2]]!==indices[1])throw Error('Pied IK : chaîne directe cuisse, jambe, pied requise.');
+ const goal={type:'twoBone',enabled:true,bone,mid,tip,target:[0,0,0],ground:true,weight,maxStep,footOffset,...(pole==null?{}:{pole:[...pole]})};
+ const ik=[...(config.ik||[])],index=ik.findIndex(c=>c.type==='twoBone'&&c.tip===tip);
+ if(index>=0&&!replace)throw Error('Pied IK : remplacement explicite requis.');
+ if(index>=0)ik[index]=goal;else ik.push(goal);
+ config.ik=ik;const errors=inspectAnimationRig(config);if(errors.length)throw Error(errors.join('; '));
+ owner.animationRig=config;return goal;
+}

@@ -2,14 +2,28 @@
 // independently of row order; missing/ambiguous bones fail closed.
 export function inspectTransformMask(mask,rig=null){
  if(!mask||mask.schema!=='warlike.avatar-mask.v1'||!Number.isFinite(mask.defaultWeight)||mask.defaultWeight<0||mask.defaultWeight>1||!Array.isArray(mask.transforms)||mask.transforms.length>128)return ['Masque de transformations invalide.'];
- const errors=[],seen=new Set();for(const row of mask.transforms){
+ const errors=[],seen=new Set(),counts=new Map();if(rig)for(const node of rig.nodes)counts.set(node.name,(counts.get(node.name)||0)+1);for(const row of mask.transforms){
   if(!row||typeof row.bone!=='string'||!row.bone||row.bone.length>160||!Number.isFinite(row.weight)||row.weight<0||row.weight>1||row.recursive!=null&&typeof row.recursive!=='boolean'||seen.has(row.bone)){errors.push('Os ou poids de masque invalide ou dupliqué.');continue}seen.add(row.bone);
-  if(rig&&rig.nodes.filter(n=>n.name===row.bone).length!==1)errors.push('Os du masque absent ou ambigu : '+row.bone);
+  if(rig&&counts.get(row.bone)!==1)errors.push('Os du masque absent ou ambigu : '+row.bone);
  }return errors;
 }
 export function resolveTransformMask(mask,rig){
  const errors=[...inspectMaskHierarchy(rig),...inspectTransformMask(mask,rig)];if(errors.length)throw Error(errors.join(' '));
- return rig.nodes.map((node,index)=>{let current=index;const seen=new Set();while(current>=0){if(seen.has(current)||!rig.nodes[current])throw Error('Squelette du masque invalide.');seen.add(current);const row=mask.transforms.find(r=>r.bone===rig.nodes[current].name&&(current===index||r.recursive!==false));if(row)return row.weight;current=rig.parents[current]}return mask.defaultWeight});
+ // Resolve each inherited subtree weight once, even for unordered nodes.
+ // Keep local-only overrides separate so children inherit the ancestor weight.
+ const rows=new Map(mask.transforms.map(row=>[row.bone,row]));
+ const inherited=new Array(rig.nodes.length),result=new Array(rig.nodes.length);
+ for(let i=0;i<rig.nodes.length;i++){
+  const pending=[];let current=i;
+  while(current>=0&&inherited[current]===undefined){pending.push(current);current=rig.parents[current]}
+  let weight=current<0?mask.defaultWeight:inherited[current];
+  while(pending.length){
+   const index=pending.pop(),row=rows.get(rig.nodes[index].name);
+   if(row&&row.recursive!==false)weight=row.weight;
+   inherited[index]=weight;result[index]=row?row.weight:weight;
+  }
+ }
+ return result;
 }
 export const defaultTransformMask=()=>({schema:'warlike.avatar-mask.v1',defaultWeight:1,transforms:[]});
 

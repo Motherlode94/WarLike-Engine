@@ -1,3 +1,4 @@
+import {animatorStateInfo} from './animator-graph.js';
 import {inputActionPressed} from './input-actions.js';
 import {getEnvironment,setEnvironment,setEnvironmentSwitch,getWeatherType,setWeatherType,setHazeColor} from './environment-controls.js';
 import {isoCellAt2d,isoTilemaps2d,isoWalkable2d,isoFindPath2d,isoDirection2d,isoHeightAt2d} from './isometric-2d.js';
@@ -38,7 +39,7 @@ export const UNITY_VALUE_TYPES=Object.freeze(['Vector2','Vector3','Quaternion','
 export const UNITY_COMPONENT_TYPES=Object.freeze(['Transform','Rigidbody','Rigidbody2D','CharacterController','Collider','BoxCollider','SphereCollider','CapsuleCollider','MeshCollider','Collider2D','BoxCollider2D','CircleCollider2D','CapsuleCollider2D','PolygonCollider2D','EdgeCollider2D','Animator','AudioSource','Light','Camera','SpriteRenderer','ParticleSystem','NavMeshAgent','MonoBehaviour','Component','Behaviour',
  // Unity UI (UnityEngine.UI, TextMeshPro)
  'RectTransform','Canvas','CanvasGroup','Text','TMP_Text','TextMeshProUGUI','Image','RawImage','Button','Toggle','Slider','Scrollbar','Dropdown','TMP_Dropdown','InputField','TMP_InputField','ScrollRect']);
-export const UNITY_OBJECT_TYPES=Object.freeze(['GameObject',...UNITY_COMPONENT_TYPES,'Collision','Collision2D','ContactPoint','ContactPoint2D','RaycastHit','RaycastHit2D','Scene','Coroutine','IEnumerator','WaitForSeconds','WaitForSecondsRealtime','WaitForFixedUpdate','WaitForEndOfFrame','WaitUntil','WaitWhile','Object','Bounds','Ray','UnityEvent','Rect']);
+export const UNITY_OBJECT_TYPES=Object.freeze(['GameObject',...UNITY_COMPONENT_TYPES,'Collision','Collision2D','ContactPoint','ContactPoint2D','RaycastHit','RaycastHit2D','Scene','Coroutine','IEnumerator','WaitForSeconds','WaitForSecondsRealtime','WaitForFixedUpdate','WaitForEndOfFrame','WaitUntil','WaitWhile','Object','Bounds','Ray','UnityEvent','Rect','AnimatorStateInfo']);
 const KEYS=['None','Backspace','Tab','Return','Escape','Space','Delete','UpArrow','DownArrow','RightArrow','LeftArrow','LeftShift','RightShift','LeftControl','RightControl','LeftAlt','RightAlt','Insert','Home','End','PageUp','PageDown',
  ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''),...[0,1,2,3,4,5,6,7,8,9].map(n=>'Alpha'+n),...[0,1,2,3,4,5,6,7,8,9].map(n=>'Keypad'+n),...[1,2,3,4,5,6,7,8,9,10,11,12].map(n=>'F'+n),'Mouse0','Mouse1','Mouse2','KeypadEnter','Comma','Period','Slash','Minus','Equals'];
 export const UNITY_ENUMS=Object.freeze({
@@ -76,6 +77,7 @@ export const UNITY_MEMBERS=Object.freeze({
  Rigidbody2D:{...common,velocity:V2,linearVelocity:V2,angularVelocity:F,mass:F,gravityScale:F,isKinematic:B,bodyType:'RigidbodyType2D',freezeRotation:B,drag:F,linearDamping:F,angularDrag:F,angularDamping:F,position:V2,rotation:F},
  CharacterController:{...common,isGrounded:B,velocity:V3,collisionFlags:I,height:F,radius:F,slopeLimit:F,stepOffset:F,skinWidth:F,center:V3},
  Collider:{...common,isTrigger:B,attachedRigidbody:'Rigidbody'},Collider2D:{...common,isTrigger:B,attachedRigidbody:'Rigidbody2D'},
+ AnimatorStateInfo:{normalizedTime:F,length:F,loop:B,speed:F},
  Animator:{...common,speed:F},AudioSource:{...common,volume:F,pitch:F,isPlaying:B,mute:B,loop:B,spatialBlend:F},
  NavMeshAgent:{...common,destination:V3,speed:F,angularSpeed:F,acceleration:F,stoppingDistance:F,remainingDistance:F,isStopped:B,hasPath:B,pathPending:B,velocity:V3,desiredVelocity:V3,updateRotation:B,updatePosition:B,autoBraking:B,radius:F,height:F,isOnNavMesh:B,nextPosition:V3,baseOffset:F},
  Light:{...common,intensity:F,range:F,color:'Color',spotAngle:F,innerSpotAngle:F,type:'LightType',shadows:'LightShadows',shadowStrength:F},Camera:{...common,orthographicSize:F,fieldOfView:F,orthographic:B},
@@ -109,7 +111,8 @@ export const UNITY_METHODS=Object.freeze({
  Rigidbody2D:{...comp,AddForce:'void',AddRelativeForce:'void',AddTorque:'void',MovePosition:'void',MoveRotation:'void',Sleep:'void',WakeUp:'void',IsTouching:B},
  CharacterController:{...comp,Move:'CollisionFlags',SimpleMove:B},
  Collider:{...comp,ClosestPoint:V3},Collider2D:{...comp,IsTouching:B,ClosestPoint:V2},
- Animator:{...comp,SetFloat:'void',SetBool:'void',SetInteger:'void',SetTrigger:'void',ResetTrigger:'void',GetFloat:F,GetBool:B,GetInteger:I,Play:'void',CrossFade:'void'},
+ Animator:{...comp,SetFloat:'void',SetBool:'void',SetInteger:'void',SetTrigger:'void',ResetTrigger:'void',GetFloat:F,GetBool:B,GetInteger:I,Play:'void',CrossFade:'void',GetCurrentAnimatorStateInfo:'AnimatorStateInfo',IsInTransition:B},
+ AnimatorStateInfo:{IsName:B},
  AudioSource:{...comp,Play:'void',Stop:'void',Pause:'void',UnPause:'void',PlayOneShot:'void'},
  NavMeshAgent:{...comp,CanReach:B,GetPathLength:F,SetDestination:B,ResetPath:'void',Warp:B,Move:'void',Stop:'void',Resume:'void'},
  Light:{...comp},Camera:{...comp,ScreenToWorldPoint:V3,WorldToScreenPoint:V3},SpriteRenderer:{...comp},ParticleSystem:{...comp,Play:'void',Stop:'void',Emit:'void',Clear:'void'},
@@ -513,6 +516,7 @@ export function createUnityApi(env){
  /** @param {any} r @param {string} name */
  function getNative(r,name){
   const t=r.$native;
+  if(t==='AnimatorStateInfo'){if(['normalizedTime','length','loop','speed'].includes(name))return r[name];throw Error('AnimatorStateInfo n’a pas de membre '+name+'.')}
   if(t==='Rect'){if(['x','y','width','height'].includes(name))return r[name];if(name==='xMin')return r.x;if(name==='yMin')return r.y;if(name==='xMax')return r.x+r.width;if(name==='yMax')return r.y+r.height;if(name==='center')return v2(r.x+r.width/2,r.y+r.height/2);if(name==='size')return v2(r.width,r.height);throw Error('Rect n’a pas de membre '+name+'.')}
   if(t==='Collision'||t==='Collision2D'||t==='RaycastHit'||t==='RaycastHit2D'||t==='ContactPoint'||t==='ContactPoint2D'||t==='Scene'){
    if(Object.hasOwn(r,name))return structuredClone(r[name]);
@@ -631,6 +635,7 @@ export function createUnityApi(env){
   if(isEnum(obj)){if(name==='ToString')return unityText(obj);if(name==='HasFlag'){if(!isEnum(args[0])||args[0].$enum!==obj.$enum)throw Error('HasFlag attend un '+obj.$enum+'.');const f=enumNumber(args[0]);return (enumNumber(obj)&f)===f}if(name==='Equals')return isEnum(args[0])&&args[0].$enum===obj.$enum&&enumNumber(args[0])===enumNumber(obj)}
   if(!isNative(obj))throw Error('Pas de méthode '+name+' sur cette valeur.');
   const r=obj,t=r.$native;
+  if(t==='AnimatorStateInfo'){if(name==='IsName')return typeof args[0]==='string'&&args[0]!==''&&(r.stateId===args[0]||r.name===args[0]);throw Error('AnimatorStateInfo n’a pas de méthode '+name+'.')}
   if(t==='Rect'){if(name==='Contains'){const p=vec(args[0]);return p.x>=r.x&&p.x<=r.x+r.width&&p.y>=r.y&&p.y<=r.y+r.height}throw Error('Rect n’a pas de méthode '+name+'.')}
   if(t==='UnityEvent')return uiEvent(r,name,args);
   if(t==='Collision'||t==='Collision2D'){if(name==='GetContact')return {$native:t==='Collision'?'ContactPoint':'ContactPoint2D',point:r.point,normal:r.normal,separation:0};throw Error(t+' n’a pas de méthode '+name+'.')}
@@ -702,6 +707,11 @@ export function createUnityApi(env){
    if(name==='ResetPath'){resetAgentPath(o);return null}if(name==='Warp')return warpAgent(o,toAgentPx(o,vec(args[0])),agentMode());
    if(name==='Move'){const d=vec(args[0]);if(three()){o.x=n(o.x)+d.x*64;o.y=n(o.y)+n(d.z)*64}else{o.x=n(o.x)+d.x*64;o.y=n(o.y)+(unity()?-1:1)*d.y*64}return null}
    if(name==='Stop'||name==='Resume'){agentState(o).stopped=name==='Stop';return null}
+  }
+  if(t==='Animator'&&(name==='GetCurrentAnimatorStateInfo'||name==='IsInTransition')){
+   if(args.length>1||args.length===1&&args[0]!==0)throw Error('Animator : seule la couche de base 0 est prise en charge.');
+   const info=animatorStateInfo(o);if(name==='IsInTransition')return info?.inTransition===true;
+   return {$native:'AnimatorStateInfo',...(info||{stateId:'',name:'',normalizedTime:0,length:0,loop:false,speed:0})};
   }
   if(t==='Animator'||t==='AudioSource'||t==='ParticleSystem'){if(!env.scripts?.legacy)throw Error(t+' indisponible ici.');
    const legacyName=(t==='Animator'?'Animator.':t==='AudioSource'?'Audio.':'Particles.')+(t==='AudioSource'&&name==='Pause'?'Stop':t==='AudioSource'&&name==='UnPause'?'Play':name);

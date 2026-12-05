@@ -289,6 +289,8 @@ export function buildNativeModel(shape,assetId,body=[.8,.8,.8,1]){
 export function packRotor(blades=2,phase=0){return pack(rotorMesh(blades,phase),NATIVE_DESIGN_SIZE.helicopter)}
 function pack(m,size){
  const count=m.p.length,vertices=new Float32Array(count*6),colors=new Float32Array(count*4);
- for(let k=0;k<count;k++){const p=m.p[k],n=m.n[k],c=m.c[k];vertices.set([p[0]/size[0],p[1]/size[1],p[2]/size[2],n[0],n[1],n[2]],k*6);colors.set([c[0],c[1],c[2],c[3]??1],k*4)}
+ // Positions are divided by the design size; normals take the inverse-transpose of that (× size), so that the
+ // renderer, which divides normals by the object scale, gives back the design normal at the default size.
+ for(let k=0;k<count;k++){const p=m.p[k],c=m.c[k],n=norm([m.n[k][0]*size[0],m.n[k][1]*size[1],m.n[k][2]*size[2]]);vertices.set([p[0]/size[0],p[1]/size[1],p[2]/size[2],n[0],n[1],n[2]],k*6);colors.set([c[0],c[1],c[2],c[3]??1],k*4)}
  return {vertices,colors,count,triangles:count/3};
 }

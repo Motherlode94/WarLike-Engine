@@ -601,13 +601,17 @@ export function createRenderer3d(vp){
  };
  const makeBuffer=(data,dynamic=false)=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,data,dynamic?gl.DYNAMIC_DRAW:gl.STATIC_DRAW);return {buffer:b,count:data.length/6}};
  // Native polygon models (native-models-3d.js), built once per shape, variant and body colour.
- const nativeMeshes=new Map(),NATIVE_MESH_LIMIT=256;
+ const nativeMeshes=new Map(),NATIVE_MESH_LIMIT=256;let nativeFrame=0;
  const uploadNative=data=>{const mesh=makeBuffer(data.vertices);mesh.colorBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,mesh.colorBuffer);gl.bufferData(gl.ARRAY_BUFFER,data.colors,gl.STATIC_DRAW);return mesh};
  const nativeMesh=(shape,assetId,color)=>{
   const key=shape+'|'+assetId+'|'+color.slice(0,3).map(v=>Math.round(v*255)).join(',');let mesh=nativeMeshes.get(key);
   if(mesh===undefined){const data=buildNativeModel(shape,assetId,[color[0],color[1],color[2],1]);mesh=data?uploadNative(data):null;
-   if(nativeMeshes.size>=NATIVE_MESH_LIMIT){const [oldKey,old]=nativeMeshes.entries().next().value;if(old){gl.deleteBuffer(old.buffer);gl.deleteBuffer(old.colorBuffer)}nativeMeshes.delete(oldKey)}
+   // Evict the oldest mesh that the current frame does not use: draws are queued and run after the entity
+   // loop, so a mesh used this frame must live until the frame ends (the cache may exceed its limit meanwhile).
+   if(nativeMeshes.size>=NATIVE_MESH_LIMIT)for(const [oldKey,old] of nativeMeshes){if(old&&old.frame===nativeFrame)continue;if(old){gl.deleteBuffer(old.buffer);gl.deleteBuffer(old.colorBuffer)}nativeMeshes.delete(oldKey);break}
    nativeMeshes.set(key,mesh)}
+  else if(mesh){nativeMeshes.delete(key);nativeMeshes.set(key,mesh)}
+  if(mesh)mesh.frame=nativeFrame;
   return mesh;
  };
  const rotors=new Map(),nativeRotor=(blades,phase)=>{const key=blades+'|'+phase;if(!rotors.has(key))rotors.set(key,uploadNative(packRotor(blades,phase*Math.PI/4/(blades/2))));return rotors.get(key)};
@@ -721,6 +725,7 @@ export function createRenderer3d(vp){
  const gpuProfiler=createGpuProfiler(gl);vp.previousTime=performance.now();
  // Frame render: HUD and WebGL drawing of one image.
  function renderFrame3d({now,dt,finishProfile}){
+  nativeFrame++;
   const endRenderProfile=profileStart('render3d'),endGpuProfile=gpuProfiler.begin();vp.updateGizmos();vp.renderSceneCameraMarkers();
   if(state.playing&&sequenceRuntime.messages.length){const latest=sequenceRuntime.messages.at(-1);buttons.status.textContent='3D PLAY • '+latest.text}else if(state.playing){buttons.status.textContent='3D PLAY'+(playableActor(state.entities)?' • Souris : regarder':'')}else{buttons.status.textContent='SCÈNE 3D • Alt+gauche : orbite • Molette centrale : déplacer • Clic droit + ZQSD : naviguer • F : cadrer'}
   if(state.playing)buttons.status.textContent+=' · Physique : '+(vp.physicsSession?'Rapier'+(vp.physicsSession.skipped?.size?' · '+vp.physicsSession.skipped.size+' collider(s) incompatible(s)':''):gameProject.physics3d==='builtin'?'interne':rapierStatus().error?(typeof WebAssembly==='undefined'?'interne (WebAssembly désactivé par le navigateur · Edge : mode Sécurité renforcée)':'interne (Rapier indisponible)'):'chargement Rapier');

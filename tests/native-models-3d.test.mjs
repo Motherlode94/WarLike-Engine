@@ -15,6 +15,9 @@ test('each model fits its box, has valid geometry, its own colours and a bounded
   for(let k=0;k<r.count;k++){const p=r.vertices.slice(k*6,k*6+3),n=r.vertices.slice(k*6+3,k*6+6);
    for(const v of p)assert.ok(Number.isFinite(v)&&Math.abs(v)<=.53,a.id+' vertex '+Array.from(p));
    assert.ok(Math.abs(Math.hypot(...n)-1)<1e-4,a.id+' normal')}
+  // Lit as designed: the renderer divides normals by the object scale; at the default size each normal is then
+  // perpendicular to its triangle (Codex review: sloped faces were lit up to 42° off).
+  const size=a.shape==='airplane'?[760,150,640]:null;if(size)for(let t=0;t<r.count;t+=3){const P=[0,1,2].map(j=>Array.from(r.vertices.slice((t+j)*6,(t+j)*6+3)).map((v,i)=>v*size[i]));const N=Array.from(r.vertices.slice(t*6+3,t*6+6)).map((v,i)=>v/size[i]);const e1=P[1].map((v,i)=>v-P[0][i]),e2=P[2].map((v,i)=>v-P[0][i]);const l=Math.hypot(...N);assert.ok(Math.abs(e1.reduce((s,v,i)=>s+v*N[i],0)/l)<1e-3*Math.hypot(...e1)+1e-6&&Math.abs(e2.reduce((s,v,i)=>s+v*N[i],0)/l)<1e-3*Math.hypot(...e2)+1e-6,a.id+' normal perpendicular to its face')}
   assert.ok(r.triangles<=1200,a.id+' triangles '+r.triangles);
   const c=colours(r);assert.ok(c.has(BODY.slice(0,3).map(v=>v.toFixed(3)).join())||a.id==='prop-cone','the body takes the object colour: '+a.id);
   if(['car','truck','tank','bike','airplane','helicopter','house','hangar','tower','tree','pine'].includes(a.shape))assert.ok(c.size>=3,a.id+' has its own materials: '+c.size);

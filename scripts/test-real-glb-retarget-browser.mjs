@@ -104,6 +104,26 @@ try{
  const batchNames=await page.evaluate(async()=>{const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));return state.entities.find(o=>o.id===4).animationRig.clips.map(c=>c.name)});
  assert.deepEqual(batchNames,[authored.clip,...expectedBatch]);
  report.checks.push('AN.16 Inspector batch transfer retains previous authored clip and adds two real clips');
+ // AN.20 author, replace and remove a relative grip via the actual Inspector.
+ await panel.getByLabel('Main principale',{exact:true}).selectOption('right');
+ await panel.getByLabel('Offset prise X',{exact:true}).fill('0.2');
+ await panel.getByLabel('Offset prise Y',{exact:true}).fill('0.05');
+ await panel.getByLabel('Offset prise Z',{exact:true}).fill('0.35');
+ await panel.getByLabel('Poids IK prise',{exact:true}).fill('0.75');
+ await panel.getByRole('button',{name:'Appliquer prise deux mains',exact:true}).click();
+ await page.waitForFunction(()=>document.querySelector('#modelRigImportWindow .inspector-authoring-results')?.textContent?.includes('Prise à deux mains enregistrée'),null,{timeout:30000});
+ const readGrip=()=>page.evaluate(async()=>{const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));const actor=state.entities.find(o=>o.id===4);const goal=actor.animationRig.ik.find(g=>g.anchorBone);return {goal:goal||null,bones:actor.animationRig.avatar.bones}});
+ const grip=await readGrip();
+ assert.equal(grip.goal.anchorBone,grip.bones.rightHand);assert.equal(grip.goal.tip,grip.bones.leftHand);
+ assert.deepEqual(grip.goal.target,[.2,.05,.35]);assert.equal(grip.goal.weight,.75);
+ await panel.getByLabel('Poids IK prise',{exact:true}).fill('0.5');
+ await panel.getByRole('button',{name:'Appliquer prise deux mains',exact:true}).click();
+ await page.waitForFunction(()=>document.querySelector('#modelRigImportWindow .inspector-authoring-results')?.textContent?.includes('Prise à deux mains enregistrée'),null,{timeout:30000});
+ // Wait for the async application, not just the previous success text.
+ await waitForBrowserCondition(page,async()=>{const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));return state.entities.find(o=>o.id===4)?.animationRig?.ik?.find(g=>g.anchorBone)?.weight===.5},null,{timeout:30000});
+ await panel.getByRole('button',{name:'Supprimer prise deux mains',exact:true}).click();
+ assert.equal((await readGrip()).goal,null);
+ report.checks.push('AN.20 real Inspector authors, replaces and removes a relative hand grip');
  await page.getByRole('button',{name:'Fermer import du modèle'}).click();
  await page.locator('#play').click();
  await waitForBrowserCondition(page,async()=>{const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));return state.playing===true},null,{timeout:60000});

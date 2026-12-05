@@ -1,8 +1,24 @@
 import {compileWarScript,tokenizeWarScript} from './warscript.js';
 // Explicit source conversion, NOT a C# compiler or a .NET Web runtime.
 // Only the shared, bounded gameplay grammar is accepted; never eval native code.
+// Unity-style C# (`using UnityEngine;`) is already WarScript's language: it is checked by the WarScript
+// compiler itself (its diagnostics refuse unknown APIs), never by the small WarLike.Runtime allow-list below.
+const UNITY_USINGS=new Set(['UnityEngine','System','System.Collections','System.Collections.Generic']);
+const DOTNET_ROOTS=new Set(['System','Microsoft','UnityEditor','Mono','Windows']);
+function convertUnityCSharp(source,tokens){
+ const fail=(at,message)=>({ok:false,source:'',diagnostics:[{severity:'error',line:at?.line||1,column:at?.column||1,message}]});
+ for(let i=0;i<tokens.length-1;i++){const t=tokens[i];if(t.kind!=='id'||t.value!=='using'||tokens[i-1]?.value==='('||tokens[i+1]?.value==='(')continue;
+  let name='';let j=i+1;while(j<tokens.length-1&&tokens[j].value!==';')name+=tokens[j++].value;
+  if(!UNITY_USINGS.has(name))return fail(t,'Import non disponible dans le jeu Web : '+name);i=j}
+ const ast=compileWarScript(source);if(!ast.ok)return {ok:false,source:'',diagnostics:ast.diagnostics};
+ if(!ast.className)return fail(null,'Une classe C# MonoBehaviour explicite est requise.');
+ for(const [name,at] of Object.entries(ast.externalRefs||{}))if(DOTNET_ROOTS.has(name))return fail(at,'API .NET non disponible dans le jeu Web : '+name+'.…');
+ return {ok:true,source:'// Copie WarScript convertie du C# ; original conserve.\n'+source,diagnostics:[],className:ast.className};
+}
 export function convertCSharpToWarScript(source){
  try{
+  {const tokens=tokenizeWarScript(source),usings=[];for(let i=0;i<tokens.length-2;i++)if(tokens[i].value==='using'&&tokens[i+1].kind==='id')usings.push(tokens[i+1].value);
+   if(usings.includes('UnityEngine')&&!usings.includes('WarLike'))return convertUnityCSharp(source,tokens)}
   const tokens=tokenizeWarScript(source),out=[];
   for(let i=0;i<tokens.length-1;i++){
    const t=tokens[i];

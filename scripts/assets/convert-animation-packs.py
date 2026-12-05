@@ -33,7 +33,7 @@ def inspect_glb(path, reference):
     if reference and not any(s.get("joints") for s in skins):
         raise ValueError("Reference character has no skin")
     clips = []
-    for anim in animations:
+    for index, anim in enumerate(animations):
         channels = anim.get("channels", [])
         samplers = anim.get("samplers", [])
         duration = 0
@@ -45,7 +45,7 @@ def inspect_glb(path, reference):
             times = doc["accessors"][sampler["input"]]
             duration = max(duration, times.get("max", [0])[0]-times.get("min", [0])[0])
         if channels and duration > 0:
-            clips.append({"name": anim.get("name", ""), "duration": duration,
+            clips.append({"clipIndex": index, "name": anim.get("name", ""), "duration": duration,
                           "channels": len(channels)})
     if not reference and not clips:
         raise ValueError("No positive-duration animation survived conversion")

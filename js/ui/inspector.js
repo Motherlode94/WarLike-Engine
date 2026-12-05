@@ -532,7 +532,13 @@ function mountAuthoringAudit(root,object){
  gripGroup.append(gripTitle,primary);
  const offsets=['X','Y','Z'].map((axis,i)=>numeric('Offset prise '+axis,existing?.target?.[i]??0,'0.01'));
  const weight=numeric('Poids IK prise',existing?.weight??1,'0.05');weight.min='0';weight.max='1';
- const hint=document.createElement('small');hint.textContent='Offsets dans les unités locales de l’os de la main principale. Calibrer selon le modèle ; la rotation du poignet reste indépendante.';
+ const orientLabel=document.createElement('label');orientLabel.textContent='Orienter le poignet secondaire';
+ const orient=document.createElement('input');orient.type='checkbox';orient.checked=Array.isArray(existing?.gripRotation);orient.setAttribute('aria-label','Orienter le poignet secondaire');orientLabel.append(orient);gripGroup.append(orientLabel);
+ const rotations=['X','Y','Z'].map((axis,i)=>numeric('Rotation prise '+axis,existing?.gripRotation?.[i]??0,'1'));
+ const rotationWeight=numeric('Poids rotation prise',existing?.rotationWeight??1,'0.05');rotationWeight.min='0';rotationWeight.max='1';
+ const refreshOrientation=()=>{for(const input of [...rotations,rotationWeight])input.disabled=!orient.checked};
+ orient.onchange=refreshOrientation;refreshOrientation();
+ const hint=document.createElement('small');hint.textContent='Offsets dans les unités locales de l’os principal ; rotations XYZ relatives en degrés. Calibrer selon le modèle.';
  const applyGrip=document.createElement('button');applyGrip.type='button';applyGrip.textContent='Appliquer prise deux mains';
  const removeGrip=document.createElement('button');removeGrip.type='button';removeGrip.textContent='Supprimer prise deux mains';
  const refreshGrip=()=>{applyGrip.disabled=state.playing;removeGrip.disabled=state.playing||!currentGrip()};
@@ -542,6 +548,8 @@ function mountAuthoringAudit(root,object){
   if(!isLive()||applyGrip.disabled)return;
   const values=[...offsets,weight].map(input=>input.valueAsNumber);
   if(!values.every(Number.isFinite)||values[3]<0||values[3]>1){results.textContent='Offsets et poids IK invalides.';return}
+  const wrist=orient.checked?{gripRotation:rotations.map(input=>input.valueAsNumber),rotationWeight:rotationWeight.valueAsNumber}:{};
+  if(orient.checked&&(!wrist.gripRotation.every(Number.isFinite)||!Number.isFinite(wrist.rotationWeight)||wrist.rotationWeight<0||wrist.rotationWeight>1)){results.textContent='Orientation de prise invalide.';return}
   const hand=primary.value,baseline=object.animationRig,snapshot=JSON.stringify(baseline),modelId=object.model3dId;
   const secondary=hand==='right'?'left':'right',tip=baseline?.avatar?.bones?.[secondary+'Hand'];
   const needsReplace=Boolean(baseline?.ik?.some(goal=>goal.anchorBone||goal.type==='twoBone'&&goal.tip===tip));
@@ -553,7 +561,7 @@ function mountAuthoringAudit(root,object){
    if(!geometry.rig?.skins?.some(s=>s.joints?.length))throw Error('Personnage skinné requis.');
    const staged={animationRig:structuredClone(baseline)};
    if(needsReplace&&staged.animationRig)staged.animationRig.ik=(staged.animationRig.ik||[]).filter(goal=>!goal.anchorBone);
-   configureHumanoidTwoHandGrip(staged,geometry.rig,{primary:hand,offset:values.slice(0,3),weight:values[3],replace:needsReplace});
+   configureHumanoidTwoHandGrip(staged,geometry.rig,{primary:hand,offset:values.slice(0,3),weight:values[3],...wrist,replace:needsReplace});
    object.animationRig=staged.animationRig;
    record('Inspector : prise à deux mains');results.textContent='Prise à deux mains enregistrée.';notify();
   }catch(error){if(section.isConnected)results.textContent='Prise IK refusée : '+error.message}

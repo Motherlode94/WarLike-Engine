@@ -99,3 +99,43 @@ export function retargetHumanoidClip(source,target,clip,sourceAvatar,targetAvata
  if(translateHips)channels.push(translation);
  return {name,duration:clip.duration,loop:true,channels};
 }
+
+// Inspect the imported rest pose, never an animation frame. A valid humanoid
+// need not be T-pose; A-pose and other poses remain available for manual review.
+export function inspectHumanoidRestPose(rig,avatar=createHumanoidAvatar(rig)){
+ const errors=inspectHumanoidAvatar(avatar,rig),warnings=[];
+ const result={avatar,errors,warnings,pose:'unverified',armAngles:null,skinned:false};
+ if(!rig?.nodes?.length||!Array.isArray(rig.skins)){errors.push('Squelette importé absent.');return result}
+ if(errors.length)return result;
+ const joints=new Set();
+ for(const skin of rig.skins){
+  if(!skin.joints?.length||skin.inverseBinds?.length!==skin.joints.length||
+   Array.from(skin.joints).some((j,i)=>!Number.isInteger(j)||j<0||j>=rig.nodes.length||skin.inverseBinds[i]?.length!==16||!Array.from(skin.inverseBinds[i]).every(Number.isFinite))){
+   errors.push('Skin : indices ou matrices de liaison invalides.');continue;
+  }
+  for(const j of skin.joints)joints.add(j);
+ }
+ result.skinned=joints.size>0;
+ if(!result.skinned)errors.push('Personnage : skin absent.');
+ if(rig.nodes.some(n=>!['translation','rotation','scale'].every(k=>n[k]?.length===(k==='rotation'?4:3)&&Array.from(n[k]).every(Number.isFinite))||Math.hypot(...n.rotation)<1e-7||n.scale.some(v=>Math.abs(v)<1e-7)))errors.push('Pose de repos : transform invalide.');
+ if(errors.length)return result;
+ const index=slot=>rig.nodes.findIndex(n=>n.name===avatar.bones[slot]);
+ for(const slot of requiredHumanoidBones)if(!joints.has(index(slot)))warnings.push('Os humanoïde hors skin : '+slot);
+ const {world}=sampleRigPose(rig,null,0),pos=slot=>Array.from(world[index(slot)].slice(12,15));
+ const diff=(a,b)=>a.map((v,i)=>v-b[i]),unit=v=>{const len=Math.hypot(...v);return len>1e-7&&Number.isFinite(len)?v.map(x=>x/len):null};
+ const up=unit(diff(pos('head'),pos('hips'))),lateral=unit(diff(pos('leftUpperArm'),pos('rightUpperArm')));
+ if(!up||!lateral){errors.push('Pose de repos : axe du corps dégénéré.');return result}
+ const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),degrees=x=>Math.acos(Math.max(-1,Math.min(1,x)))*180/Math.PI;
+ const angles={};
+ for(const [side,sign] of [['left',1],['right',-1]]){
+  const upper=unit(diff(pos(side+'LowerArm'),pos(side+'UpperArm'))),lower=unit(diff(pos(side+'Hand'),pos(side+'LowerArm')));
+  if(!upper||!lower){errors.push('Pose de repos : bras dégénéré '+side);return result}
+  angles[side]={lateral:degrees(dot(upper,lateral)*sign),bend:degrees(dot(upper,lower)),vertical:dot(upper,up)};
+ }
+ result.armAngles=angles;
+ const both=Object.values(angles);
+ result.pose=both.every(a=>a.lateral<=15&&a.bend<=20&&Math.abs(a.vertical)<=.26)?'t-pose':
+  both.every(a=>a.lateral>15&&a.lateral<=65&&a.bend<=25&&a.vertical<-.15)?'a-pose':'other';
+ if(result.pose!=='t-pose')warnings.push('Pose de repos non T-Pose : validation manuelle recommandée.');
+ return result;
+}

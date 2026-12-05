@@ -48,13 +48,27 @@ public class GroupProbe : MonoBehaviour {
    },null,{timeout:120000});
    const result=await until(page,async()=>{const {state}=await globalThis.__WARLIKE_IMPORT__('js/core/state.js');const f=state.entities.find(o=>o.id===3)?.warScripts?.[0]?.runtime?.fields;return f?.ready?f:null},null,{timeout:60000});
    assert.equal(result.accepted,2,'both group members accepted');
-   const positions=async()=>{const {state}=await globalThis.__WARLIKE_IMPORT__('js/core/state.js');return [1,2].map(id=>{const o=state.entities.find(e=>e.id===id);return {x:(o.x+o.w/2)/64,z:(o.y+o.depth3d/2)/64}})};
-   const arrived=await until(page,new Function('return ('+positions.toString()+')().then(p=>p.every(a=>Math.abs(Math.hypot(a.x-8,a.z-5)-1)<.35)&&Math.hypot(p[0].x-p[1].x,p[0].z-p[1].z)>1.5?p:null)'),null,{timeout:60000});
+   const positions=async()=>{
+    const {state}=await globalThis.__WARLIKE_IMPORT__('js/core/state.js');
+    const {agentState}=await globalThis.__WARLIKE_IMPORT__('js/core/nav-mesh-agent.js');
+    return [1,2].map(id=>{
+     const o=state.entities.find(e=>e.id===id),a=agentState(o);
+     return {x:(o.x+o.w/2)/64,z:(o.y+o.depth3d/2)/64,goal:a.destination?{x:a.destination.x/64,z:a.destination.y/64}:null,speed:Math.hypot(a.vx,a.vy)/64,path:a.path.length,failed:a.failed};
+    });
+   };
+   const assigned=await page.evaluate(positions);
+   assert.ok(assigned.every(a=>a.goal&&!a.failed),'each agent has an assigned destination');
+   assert.ok(Math.abs(Math.hypot(assigned[0].goal.x-assigned[1].goal.x,assigned[0].goal.z-assigned[1].goal.z)-2)<.01,'assigned line spacing is 2 m');
+   const arrived=await until(page,new Function('return ('+positions.toString()+')().then(p=>p.every(a=>a.goal&&!a.failed&&a.path===0&&a.speed<.02&&Math.hypot(a.x-a.goal.x,a.z-a.goal.z)<.25)?p:null)'),null,{timeout:60000});
    assert.ok(Math.abs((arrived[0].x+arrived[1].x)/2-8)<.35);
    assert.ok(Math.abs((arrived[0].z+arrived[1].z)/2-5)<.35);
+   assert.ok(Math.hypot(arrived[0].x-arrived[1].x,arrived[0].z-arrived[1].z)>1.5);
    await page.waitForTimeout(1000);
    const settled=await page.evaluate(positions);
-   for(let i=0;i<2;i++)assert.ok(Math.hypot(settled[i].x-arrived[i].x,settled[i].z-arrived[i].z)<.35,'agent settles near its assigned slot');
+   for(let i=0;i<2;i++){
+    assert.deepEqual(settled[i].goal,assigned[i].goal,'assigned slot unchanged');
+    assert.ok(settled[i].speed<.02&&Math.hypot(settled[i].x-arrived[i].x,settled[i].z-arrived[i].z)<.05,'agent remains stopped at its assigned slot');
+   }
    report.checks.push('3D standalone: two agents accept a line formation and settle at distinct slots');
    await page.screenshot({path:output+'/'+mode+'.png'});
   }finally{await context.close();server.closeAllConnections();await new Promise(r=>server.close(r));await rm(folder,{recursive:true,force:true})}

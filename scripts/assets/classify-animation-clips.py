@@ -36,7 +36,12 @@ def build(report):
         path = PurePosixPath(source["output"])
         if path.is_absolute() or ".." in path.parts or chr(92) in str(path):
             raise ValueError("Unsafe output path")
-        for index, clip in enumerate(source["clips"]):
+        indices = set()
+        for ordinal, clip in enumerate(source["clips"]):
+            index = clip.get("clipIndex", ordinal)
+            if type(index) is not int or index < 0 or index in indices:
+                raise ValueError("Invalid or duplicate original clip index")
+            indices.add(index)
             duration = clip["duration"]
             if not isinstance(duration, (int, float)) or not math.isfinite(duration) or duration <= 0 or clip["channels"] <= 0:
                 raise ValueError("Invalid clip metadata")
@@ -53,7 +58,8 @@ def build(report):
                          "category": category, "classificationStatus": "provisional",
                          "pack": source["pack"], "source": source["source"],
                          "sourceSha256": source["sourceSha256"], "glbSha256": source["sha256"],
-                         "glb": str(path), "clipIndex": index, "originalClipName": original,
+                         "glb": str(path), "clipIndex": index, "clipIndexVerified": "clipIndex" in clip,
+                         "originalClipName": original,
                          "duration": duration, "channels": clip["channels"],
                          "referenceCandidate": bool(source.get("reference")),
                          "rootMotion": "unverified", "loop": "unverified", "rigValidated": False})

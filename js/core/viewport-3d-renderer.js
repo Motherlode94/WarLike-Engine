@@ -79,6 +79,7 @@ function editorRestPoseOptions(o,rig){
  return clip?{samples:[{clip,time:0,weight:1,loop:true}]}:null;
 }
 import {clothActive,clothVertices} from './cloth-3d.js';
+import {buildNativeModel,packRotor} from './native-models-3d.js';
 // Lens uniforms shared by every pass: perspective FOV or orthographic Size.
 export function setProjectionUniforms(gl,u,cam){
  gl.uniform1f(u.projectionFactor,1/Math.tan((cam.fieldOfView||60)*Math.PI/360));
@@ -599,6 +600,17 @@ export function createRenderer3d(vp){
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);return texture;
  };
  const makeBuffer=(data,dynamic=false)=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,data,dynamic?gl.DYNAMIC_DRAW:gl.STATIC_DRAW);return {buffer:b,count:data.length/6}};
+ // Native polygon models (native-models-3d.js), built once per shape, variant and body colour.
+ const nativeMeshes=new Map(),NATIVE_MESH_LIMIT=256;
+ const uploadNative=data=>{const mesh=makeBuffer(data.vertices);mesh.colorBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,mesh.colorBuffer);gl.bufferData(gl.ARRAY_BUFFER,data.colors,gl.STATIC_DRAW);return mesh};
+ const nativeMesh=(shape,assetId,color)=>{
+  const key=shape+'|'+assetId+'|'+color.slice(0,3).map(v=>Math.round(v*255)).join(',');let mesh=nativeMeshes.get(key);
+  if(mesh===undefined){const data=buildNativeModel(shape,assetId,[color[0],color[1],color[2],1]);mesh=data?uploadNative(data):null;
+   if(nativeMeshes.size>=NATIVE_MESH_LIMIT){const [oldKey,old]=nativeMeshes.entries().next().value;if(old){gl.deleteBuffer(old.buffer);gl.deleteBuffer(old.colorBuffer)}nativeMeshes.delete(oldKey)}
+   nativeMeshes.set(key,mesh)}
+  return mesh;
+ };
+ const rotors=new Map(),nativeRotor=(blades,phase)=>{const key=blades+'|'+phase;if(!rotors.has(key))rotors.set(key,uploadNative(packRotor(blades,phase*Math.PI/4/(blades/2))));return rotors.get(key)};
  // Text Mesh: one textured quad per distinct text, freed when no object uses it any more.
  const textMeshes=new Map();let textMeshFrame=0;
  const textMeshFor=style=>{
@@ -1159,6 +1171,13 @@ export function createRenderer3d(vp){
     continue;
    }
    if(shape){
+    // Native models: one polygon mesh with its own materials, turned as a whole with the object.
+    const native=nativeMesh(shape,o.assetId,color);
+    if(native){
+     drawShape(native,[b.x,b.y,b.z],[b.w,b.h,b.d],[1,1,1,color[3]??1]);
+     if(shape==='helicopter'){const blades=o.assetId==='aircraft-gunship'?4:2,phase=state.playing&&o.enabled!==false?Math.floor(now*.03)%4:0;drawShape(nativeRotor(blades,phase),[b.x,b.y,b.z],[b.w,b.h,b.d],[1,1,1,color[3]??1])}
+     continue;
+    }
     if(['sphere','rock','bush'].includes(shape))round([b.x,b.y,b.z],[b.w,b.h,b.d],color);
     else if(['cylinder','barrel','log'].includes(shape))cyl([b.x,b.y,b.z],[b.w,b.h,b.d],color);
     else if(['cone','cactus'].includes(shape))drawShape(cone,[b.x,b.y,b.z],[b.w,b.h,b.d],color);

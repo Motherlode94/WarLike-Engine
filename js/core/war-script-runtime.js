@@ -74,7 +74,7 @@ export const DOTNET_ROOTS=new Set(['System','Microsoft','UnityEditor','Mono','Wi
 export function projectScriptClassNames(entities,project){
  const names=new Set();const scan=(/** @type {unknown} */source)=>{if(typeof source!=='string')return;for(const m of source.matchAll(/\b(?:class|struct|interface|enum|class_name)\s+([A-Za-z_][A-Za-z0-9_]*)/g))names.add(m[1])};
  for(const record of project?.scripts||[])if(['warscript','gdscript'].includes(record?.language||''))scan(record.source);
- for(const entity of entities||[])for(const component of Array.isArray(entity?.warScripts)?entity.warScripts:[])scan(warScriptSource(component,project));
+ for(const entity of entities||[])for(const component of Array.isArray(entity?.warScripts)?entity.warScripts:[])if(component&&typeof component==='object')scan(warScriptSource(component,project));// malformed entries are reported by inspectWarScripts
  return names;
 }
 /**

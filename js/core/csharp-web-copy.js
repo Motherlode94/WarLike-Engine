@@ -15,3 +15,10 @@ export function createCSharpWebCopy(entity,project,entities=[entity]){
  nextEntity.csharpScript.enabled=false;nextProject.runtimeBackend='web';
  return {entity:nextEntity,project:nextProject};
 }
+
+/** Editor diagnostic suffix: does the Inspector conversion of this C# source work, and if not, where does it stop. */
+export function csharpConversionHint(source){
+ const result=convertCSharpToWarScript(String(source||''));
+ if(result.ok)return ' Conversion possible : Inspector › Script C# › « Convertir et utiliser WarScript Web ».';
+ const d=result.diagnostics[0];return ' Conversion impossible telle quelle — '+d.line+':'+d.column+' · '+d.message+'. Réécris cette partie en WarScript.';
+}

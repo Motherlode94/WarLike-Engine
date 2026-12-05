@@ -29,7 +29,7 @@ test('Web export blocks native-only and free C# code in every scene; removed com
  const native=actor({csharpComponents:[{kind:'Rigidbody'}]});assert.throws(()=>prepareGameDefinition({entities:[native],project}),/Rigidbody/);
  project.scenes=[{id:'hidden',name:'Other scene',entities:[native]}];assert.throws(()=>prepareGameDefinition({entities:[e],project}),/Other scene/);
  assert.equal(inspectRuntimeCompatibility([native],{target:'native',backend:'native'}).length,0);
- assert.ok(inspectRuntimeCompatibility([actor({csharpScript:{name:'Custom',source:'class Custom {}'}})]).some(i=>/compilé/.test(i.message)));
+ assert.ok(inspectRuntimeCompatibility([actor({csharpScript:{name:'Custom',source:'class Custom {}'}})]).some(i=>/ne s’exécute pas dans le jeu Web/.test(i.message)&&i.severity==='error'));
 });
 
 test('removed genre and vehicle components keep their data and never run, in Web or .NET',()=>{

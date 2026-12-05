@@ -37,7 +37,7 @@ import {scaleOf,sizeOf,sizeForScale} from '../core/transform-scale.js';
 import {getModelGeometry} from '../assets/real-models-3d.js';
 import {inspectGameObjectAuthoring,configureRealHumanoidOnObject} from '../core/authoring-readiness.js';
 import {inspectHumanoidRestPose} from '../core/humanoid-avatar.js';
-import {listRealGlbAnimationClips,retargetImportedHumanoidClip,retargetImportedHumanoidBatch} from '../core/humanoid-glb-transfer.js';
+import {listRealGlbAnimationClips,retargetImportedHumanoidClip,retargetImportedHumanoidBatch,registerLocalAnimationSource} from '../core/humanoid-glb-transfer.js';
 import {defaultRigidbody3d,applyImpulse3d} from '../core/physics-3d.js';
 import {renderSequenceEditor} from './logic-sequence-editor.js';
 import {workspace} from '../core/workspaces.js';
@@ -501,8 +501,21 @@ function mountAuthoringAudit(root,object){
   }catch(error){if(section.isConnected)results.textContent='Transfert groupé refusé : '+error.message}
   finally{loadClips.disabled=false;batchSelect.disabled=!loadedSource;batchSelect.onchange();transfer.disabled=state.playing||clipsSelect.disabled}
  };
+ const sourceFile=document.createElement('input');sourceFile.type='file';sourceFile.accept='.glb';
+ sourceFile.setAttribute('aria-label','Importer un GLB animation source local');
+ sourceFile.onchange=async()=>{
+  const file=sourceFile.files?.[0];if(!file)return;
+  sourceFile.disabled=true;
+  try{
+   const imported=await registerLocalAnimationSource(file);
+   if(!section.isConnected)return;
+   sourceInput.value=imported.id;sourceInput.dispatchEvent(new Event('input'));
+   await loadClips.onclick();
+  }catch(error){if(section.isConnected)results.textContent='Source animation refusée : '+error.message}
+  finally{sourceFile.value='';sourceFile.disabled=false}
+ };
  const transferTitle=document.createElement('strong');transferTitle.textContent='Retargeting entre modèles GLB';
- transferGroup.append(transferTitle,sourceInput,loadClips,clipsSelect,clipName,fpsInput,transfer,batchSelect,batch);
+ transferGroup.append(transferTitle,sourceFile,sourceInput,loadClips,clipsSelect,clipName,fpsInput,transfer,batchSelect,batch);
  scroll.append(heading,button,poseButton,avatarButton,transferGroup,results);
 }
 export function renderInspector(){initAssetInspection(renderInspector);const root=document.querySelector('#properties');const objects=inspectedObjects(),o=objects.at(-1),asset=inspectedAsset();const signature=inspectorContext()+':'+(asset?'asset:'+asset.id:objects.map(object=>object.id).join(','));

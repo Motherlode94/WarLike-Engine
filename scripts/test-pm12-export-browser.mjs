@@ -18,9 +18,9 @@ public class Probe : MonoBehaviour {
   ready = true;
  }
 }`;
-  const near={id:1,name:'Near',type:'object',assetId:'primitive-cube',x:0,y:0,w:64,h:64,depth3d:64,elevation3d:0};
-  const entities=[near,{...near,id:2,name:'Far',x:640},{...near,id:3,name:'Probe',visible:false,warScripts:[{scriptId:'probe',name:'Probe.wls',enabled:true,values:{},unityAxes:true}]}];
-  const folder=await exportScene({entities,mode,id:'pm12-'+mode,project:{scripts:[{id:'probe',name:'Probe.wls',language:'warscript',source}]}});
+  const near={id:1,name:'Near',type:'object',...(mode==='3d'?{assetId:'primitive-cube'}:{}),x:0,y:0,w:64,h:64,depth3d:64,elevation3d:0};
+  const entities=[near,{...near,id:2,name:'Far',x:640},{...near,id:3,name:'Probe',visible:false,warScripts:[{scriptId:'probe',name:'Probe.wls',source,enabled:true,values:{},unityAxes:true}]}];
+  const folder=await exportScene({entities,mode,id:'pm12-'+mode,project:{scripts:[{id:'probe',name:'Probe.wls',language:'warscript',source,revision:1}]}});
   const {server,origin}=await serve(folder);
   const context=await browser.newContext();
   try{
@@ -30,7 +30,17 @@ public class Probe : MonoBehaviour {
    await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
    await page.getByRole('button',{name:'Jouer',exact:true}).click();
    // This fixture always contains a script: wait for explicit authorization.
-   await page.locator('#scriptTrustAllow').click({timeout:60000});
+   // Trust may be requested after startup; handle it while polling the actual session.
+   const deadline=Date.now()+120000;
+   let startup;
+   do {
+    if(await page.locator('#scriptTrustAllow').isVisible())await page.locator('#scriptTrustAllow').click();
+    startup=await page.evaluate(async()=>{const {runtimeSession}=await globalThis.__WARLIKE_IMPORT__('js/core/runtime-session.js');const {gameSession}=await globalThis.__WARLIKE_IMPORT__('js/core/game-session.js');const {state}=await globalThis.__WARLIKE_IMPORT__('js/core/state.js');return {phase:runtimeSession.phase,error:runtimeSession.error,notice:gameSession.notice,playing:state.playing}});
+    if(startup.error||(!startup.playing&&startup.notice))throw Error('Startup '+mode+': '+JSON.stringify(startup));
+    if(startup.phase==='ready')break;
+    await page.waitForTimeout(100);
+   }while(Date.now()<deadline);
+   assert.equal(startup.phase,'ready',JSON.stringify(startup));
    await until(page,async()=>{
     const {runtimeSession}=await globalThis.__WARLIKE_IMPORT__('js/core/runtime-session.js');
     if(runtimeSession.error)throw Error(runtimeSession.error);

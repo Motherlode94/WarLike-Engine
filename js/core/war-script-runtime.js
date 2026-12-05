@@ -63,6 +63,20 @@ export const warScriptSource=(component,project)=>project?.scripts?.find(s=>s.id
  * @returns {any}
  */
 export const compileAttachedScript=(component,project)=>{const record=project?.scripts?.find(s=>s.id===component.scriptId);const gd=record?record.language==='gdscript':/\.gd$/i.test(component.name||'');return (gd?compileGDScript:compileWarScript)(warScriptSource(component,project));};
+/** C# namespaces a WarScript can name but that do not exist in the Web game. */
+export const DOTNET_ROOTS=new Set(['System','Microsoft','UnityEditor','Mono','Windows']);
+/**
+ * Class names declared by the scripts the game can run (project WarScripts, GDScripts and scripts stored on objects).
+ * @param {SceneObject[]|null|undefined} entities
+ * @param {ScriptProject|null|undefined} project
+ * @returns {Set<string>}
+ */
+export function projectScriptClassNames(entities,project){
+ const names=new Set();const scan=(/** @type {unknown} */source)=>{if(typeof source!=='string')return;for(const m of source.matchAll(/\b(?:class|struct|interface|enum|class_name)\s+([A-Za-z_][A-Za-z0-9_]*)/g))names.add(m[1])};
+ for(const record of project?.scripts||[])if(['warscript','gdscript'].includes(record?.language||''))scan(record.source);
+ for(const entity of entities||[])for(const component of Array.isArray(entity?.warScripts)?entity.warScripts:[])scan(warScriptSource(component,project));
+ return names;
+}
 /**
  * @param {SceneObject[]|null|undefined} entities
  * @param {ScriptProject|null|undefined} project
@@ -70,6 +84,7 @@ export const compileAttachedScript=(component,project)=>{const record=project?.s
 export function inspectWarScripts(entities,project){
  /** @type {Array<{severity:string,entityId:number,message:string}>} */
  const issues=[];let total=0;
+ const known=projectScriptClassNames(entities,project);
  for(const entity of entities||[]){if(!Array.isArray(entity.warScripts)&&entity.warScripts!=null){issues.push({severity:'error',entityId:entity.id,message:'Liste WarScript invalide.'});continue}
   const ids=new Set();for(const component of entity.warScripts||[]){
    if(component?.enabled===false)continue;total++;
@@ -77,6 +92,9 @@ export function inspectWarScripts(entities,project){
    if(!component||typeof component.scriptId!=='string'||ids.has(component.scriptId)){add('Référence de script absente ou dupliquée.');continue}ids.add(component.scriptId);
    const program=compileAttachedScript(component,project);
    if(!program.ok){for(const d of program.diagnostics)add(d.line+':'+d.column+' · '+d.message);continue}
+   for(const [name,at] of Object.entries(program.externalRefs||{})){if(known.has(name))continue;const where=at.line+':'+at.column+' · ';
+    if(DOTNET_ROOTS.has(name))add(where+name+'.… : API .NET non disponible dans le jeu Web (fichiers, réseau, processus…). Utilise l’API WarLike (PlayerPrefs, Debug.Log…).');
+    else issues.push({severity:'warning',entityId:entity.id,message:(entity.name||'#'+entity.id)+' · '+(component?.name||'WarScript')+' : '+where+name+' : aucun script du projet ne définit cette classe ; l’appel échouera pendant le jeu.'})}
    try{createWarScriptInstance(program,{read(){throw Error('Valeur initiale inconnue.');},call:warScriptBuiltin},{values:component.values||{}})}catch(error){add(error instanceof Error?error.message:String(error))}
   }
  }

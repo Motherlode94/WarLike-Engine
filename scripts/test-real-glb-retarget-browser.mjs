@@ -120,7 +120,7 @@ try{
  await panel.getByRole('button',{name:'Appliquer prise deux mains',exact:true}).click();
  await page.waitForFunction(()=>document.querySelector('#modelRigImportWindow .inspector-authoring-results')?.textContent?.includes('Prise à deux mains enregistrée'),null,{timeout:30000});
  // Wait for the async application, not just the previous success text.
- await page.waitForFunction(async()=>{const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));return state.entities.find(o=>o.id===4)?.animationRig?.ik?.find(g=>g.anchorBone)?.weight===.5},null,{timeout:30000});
+ await waitForBrowserCondition(page,async()=>{const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));return state.entities.find(o=>o.id===4)?.animationRig?.ik?.find(g=>g.anchorBone)?.weight===.5},null,{timeout:30000});
  await panel.getByRole('button',{name:'Supprimer prise deux mains',exact:true}).click();
  assert.equal((await readGrip()).goal,null);
  report.checks.push('AN.20 real Inspector authors, replaces and removes a relative hand grip');

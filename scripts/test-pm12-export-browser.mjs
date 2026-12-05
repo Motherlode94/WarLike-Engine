@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {mkdir,writeFile,rm} from 'node:fs/promises';
-import {exportScene,serve,launch,play,until,scriptFields} from './ws-export-browser.mjs';
+import {exportScene,serve,launch,until} from './ws-export-browser.mjs';
 const output='.validation-tools/pm12-export';
 await mkdir(output,{recursive:true});
 const report={result:'FAIL',checks:[],errors:[]};
@@ -24,7 +24,18 @@ public class Probe : MonoBehaviour {
   const {server,origin}=await serve(folder);
   const context=await browser.newContext();
   try{
-   const page=await play(context,origin,{errors:report.errors});
+   const page=await context.newPage();
+   page.on('pageerror',e=>report.errors.push(e.message));
+   await page.route('**/*',route=>{const url=new URL(route.request().url());return url.origin===origin||['data:','blob:'].includes(url.protocol)?route.continue():route.abort()});
+   await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
+   await page.getByRole('button',{name:'Jouer',exact:true}).click();
+   // This fixture always contains a script: wait for explicit authorization.
+   await page.locator('#scriptTrustAllow').click({timeout:60000});
+   await until(page,async()=>{
+    const {runtimeSession}=await globalThis.__WARLIKE_IMPORT__('js/core/runtime-session.js');
+    if(runtimeSession.error)throw Error(runtimeSession.error);
+    return runtimeSession.phase==='ready';
+   },null,{timeout:120000});
    const result=await until(page,async()=>{const {state}=await globalThis.__WARLIKE_IMPORT__('js/core/state.js');const f=state.entities.find(o=>o.id===3)?.warScripts?.[0]?.runtime?.fields;return f?.ready?f:null},null,{timeout:60000});
    assert.equal(result.count,1,mode+' placement query in standalone export');
    report.checks.push(mode+' standalone export: placement query returned exactly one object');

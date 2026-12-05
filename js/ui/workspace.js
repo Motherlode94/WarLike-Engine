@@ -41,15 +41,18 @@ const saveConsolePrefs=()=>{try{localStorage.setItem(CONSOLE_PREFS,JSON.stringif
  * @param {'info'|'warn'|'error'} [level]
  * @param {{entityId?:number|null}} [source] the object concerned: clicking the line selects it
  */
-export function log(message,level='info',source={}){const entityId=Number.isInteger(source?.entityId)?source.entityId:null;lines.push({message,time:new Date().toLocaleTimeString(),level,...(entityId!==null?{entityId}:{})});if(lines.length>160)lines.shift();
+export function log(message,level='info',source={}){const entityId=Number.isInteger(source?.entityId)?source.entityId:null;lines.push({message,time:new Date().toLocaleTimeString(),level,...(entityId!==null?{entityId,scene:logScene()}:{})});if(lines.length>160)lines.shift();
  // Error Pause: the first error while playing pauses the game, like Unity.
  if(level==='error'&&consolePrefs.errorPause&&state.playing){const pause=document.getElementById('editorPause');if(pause&&!pause.disabled&&pause.getAttribute('aria-pressed')!=='true')pause.click()}
  drawLogs()}
 // A Console line about an object selects it (like a Unity log with a context object).
-function linkLogToEntity(/** @type {HTMLElement} */div,/** @type {number} */id){
- div.classList.add('console-link');div.dataset.entityId=String(id);div.tabIndex=0;div.setAttribute('role','button');
- const exists=()=>state.entities.some(o=>o.id===id);div.title=exists()?'Sélectionner l’objet concerné':'Objet introuvable dans la scène';
- const go=()=>{if(!exists()){div.title='Objet introuvable dans la scène';return}selectEntities([id])};
+// Ids are numbered per scene: a link only works in the project, workspace (2D/3D) and scene it was logged in.
+const logScene=()=>[hub.projectId??'',workspace.mode,gameProject.activeSceneId??''].join('|');
+function linkLogToEntity(/** @type {HTMLElement} */div,/** @type {number} */id,/** @type {string} */scene){
+ div.dataset.entityId=String(id);if(logScene()!==scene){div.title='Objet d’une autre scène ou d’un autre projet';return}
+ div.classList.add('console-link');div.tabIndex=0;div.setAttribute('role','button');
+ const exists=()=>logScene()===scene&&state.entities.some(o=>o.id===id);div.title=exists()?'Sélectionner l’objet concerné':'Objet introuvable dans la scène';
+ const go=()=>{if(!exists()){div.title=logScene()===scene?'Objet introuvable dans la scène':'Objet d’une autre scène ou d’un autre projet';return}selectEntities([id])};
  div.onclick=go;div.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}};
 }
 function drawLogs(){const root=$('#consoleEntries');if(!root)return;root.replaceChildren();const filters={info:$('#showInfo')?.checked,warn:$('#showWarn')?.checked,error:$('#showError')?.checked};
@@ -57,7 +60,7 @@ function drawLogs(){const root=$('#consoleEntries');if(!root)return;root.replace
  const counts={info:0,warn:0,error:0};for(const entry of lines)counts[entry.level]=(counts[entry.level]||0)+1;
  let shown=lines.filter(x=>filters[x.level]&&(!query||String(x.message).toLocaleLowerCase('fr').includes(query)));
  if(consolePrefs.collapse){const groups=new Map();for(const entry of shown){const key=entry.level+'\u0000'+entry.message+'\u0000'+(entry.entityId??'');const group=groups.get(key);if(group){group.count++;group.time=entry.time}else groups.set(key,{...entry,count:1})}shown=[...groups.values()]}
- for(const entry of shown){const div=document.createElement('div');div.className='console-line '+entry.level;div.textContent='['+entry.time+'] '+entry.message;if(entry.entityId!=null)linkLogToEntity(div,entry.entityId);if(entry.count>1){const badge=document.createElement('span');badge.className='console-collapse-count';badge.textContent=String(entry.count);div.append(badge)}root.append(div)}
+ for(const entry of shown){const div=document.createElement('div');div.className='console-line '+entry.level;div.textContent='['+entry.time+'] '+entry.message;if(entry.entityId!=null)linkLogToEntity(div,entry.entityId,entry.scene);if(entry.count>1){const badge=document.createElement('span');badge.className='console-collapse-count';badge.textContent=String(entry.count);div.append(badge)}root.append(div)}
  for(const [id,level] of [['consoleInfoCount','info'],['consoleWarnCount','warn'],['consoleErrorCount','error']]){const node=$('#'+id);if(node)node.textContent=String(counts[level]>999?'999+':counts[level])}
  $('#consoleCount').textContent=counts.error||lines.length}
 export function initWorkspace(){

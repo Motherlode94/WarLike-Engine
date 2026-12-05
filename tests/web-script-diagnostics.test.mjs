@@ -50,3 +50,12 @@ test('Play keeps every blocking problem, not only the first',()=>{
  assert.equal(error.message,'A (+ 2 autres problèmes dans la Console)');
  assert.equal(playBlocked(issues.slice(0,1)).message,'A');
 });
+
+test('a corrupted save (warScripts: [null]) is still reported, not a crash',()=>{
+ const broken={id:3,name:'Cassé',type:'object',x:0,y:0,w:1,h:1,warScripts:[null,{scriptId:'hero',name:'hero.cs'}]};
+ const scripts={hero:hero('  Debug.Log("ok");')};
+ assert.doesNotThrow(()=>projectScriptClassNames([broken],project(scripts)));
+ const issues=inspectWarScripts([broken],project(scripts));
+ assert.ok(issues.length>=1&&issues.every(i=>i.entityId===3),JSON.stringify(issues));
+ assert.doesNotThrow(()=>inspectRuntimeCompatibility([broken],{target:'web',project:project(scripts)}));
+});

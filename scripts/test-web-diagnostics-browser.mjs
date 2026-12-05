@@ -100,6 +100,17 @@ try{
  checks.push('fixed scripts: Play starts; the unknown class stays a linked Console warning: '+warn.replace(/^\[[^\]]+\] /,''));
  await page.screenshot({path:path.join(output,'console-play-warning.png')});
  await page.locator('#play').click();await until(page,new Function(`return ${L('core/state.js')}.then(m=>!m.state.playing)`));
+ // ---- 4. Ids are numbered per scene: a line logged in another project must not select its namesake -------------
+ await inPage(page,`const {createProject}=await ${L('core/project-hub.js')};createProject('Autre projet','2d');
+  const {state,notify}=await ${L('core/state.js')};state.entities.splice(0);state.selected=[];state.nextId=1;
+  for(let n=0;n<4;n++){const id=state.nextId++;state.entities.push({id,name:'Autre '+id,type:'object',x:80*id,y:120,w:48,h:48,color:'#c76a6a'})}notify()`);
+ await page.locator('#hubClose').click().catch(()=>{});await page.locator('#hubOverlay').waitFor({state:'hidden'}).catch(()=>{});
+ const stale=page.locator(`#consoleEntries .console-line.warn[data-entity-id="${ids.friend}"]`).first();
+ assert.equal(await stale.count(),1,'the old Console line is still there');
+ await inPage(page,`const {state,notify}=await ${L('core/state.js')};state.selected=[];notify()`);
+ await stale.click();
+ assert.deepEqual(await selected(),[],'a line from another project does not select an object with the same id');
+ checks.push('after opening another project, an old Console line no longer selects the object with the same id');
  assert.deepEqual(dialogs,[]);
  assert.deepEqual(errors,[]);
  report.result='PASS';

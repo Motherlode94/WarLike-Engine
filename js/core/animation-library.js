@@ -19,3 +19,21 @@ export function importSourceAnimations(owner,rig,animations,modelId=''){
  for(const source of animations){const existing=next.find(c=>c.source?.modelId===modelId&&c.source?.clip===source.name);if(existing){imported.push(existing);continue}if(next.length>=32)throw Error('32 copies éditables maximum par objet. Les autres clips restent accessibles en aperçu.');const clip=editableSourceClip(rig,source,{name:uniqueAnimationName(next,source.name+' · éditable'),modelId});next.push(clip);imported.push(clip);}
  owner.animationRig??=config;config.clips=next;return imported;
 }
+
+// A read-only catalogue over already loaded native GLB rigs. No asset registration,
+// network access or mutation; callers supply the models available in their project.
+export function buildReusableAnimationLibrary(models,{query='',category='Tous'}={}){
+ const ids=new Set(),rows=[],needle=String(query).trim().toLowerCase();
+ for(const {modelId,rig} of models){
+  if(typeof modelId!=='string'||!modelId.trim()||ids.has(modelId))throw Error('Identifiant de modèle absent ou dupliqué.');
+  ids.add(modelId);
+  for(const [clipIndex,clip] of (rig?.animations||[]).entries()){
+   const row=sourceAnimationLibrary({animations:[clip]})[0];if(!row)continue;
+   if(category!=='Tous'&&row.category!==category)continue;
+   if(needle&&!(modelId+' '+row.name).toLowerCase().includes(needle))continue;
+   rows.push({...row,key:JSON.stringify([modelId,clipIndex]),modelId,clipIndex,
+    loopVerified:false,retargetVerified:false,skinned:!!rig.skins?.some(s=>s.joints?.length)});
+  }
+ }
+ return rows.sort((a,b)=>a.name.localeCompare(b.name)||a.modelId.localeCompare(b.modelId)||a.clipIndex-b.clipIndex);
+}

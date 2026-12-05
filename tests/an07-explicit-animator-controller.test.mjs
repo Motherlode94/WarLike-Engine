@@ -1,0 +1,30 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {parseGlb} from '../js/assets/real-models-3d.js';
+import {createExplicitAnimatorGraph,inspectAnimatorClipBindings} from '../js/core/animator-model-template.js';
+import {stepAnimator,setAnimatorTrigger} from '../js/core/animator-graph.js';
+const bytes=readFileSync(new URL('../assets/free/quaternius/universal-animation-library/ual1-standard.glb',import.meta.url));
+const clips=parseGlb(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length)).rig.animations.filter(c=>c.duration>=.05&&c.channels.length);
+test('AN.07 explicit controller uses actual clip durations and trigger transitions',()=>{
+ const unique=clips.filter(c=>clips.filter(x=>x.name===c.name).length===1);
+ const [a,b]=unique;
+ const options={entry:'a',states:[{id:'a',clip:a.name,loop:true},{id:'b',clip:b.name,loop:false}],parameters:[{name:'go',type:'trigger',default:false}],transitions:[{from:'a',to:'b',conditions:[{parameter:'go',operator:'trigger'}],blend:.1}]};
+ const before=structuredClone(options),graph=createExplicitAnimatorGraph(clips,options);
+ assert.deepEqual(options,before);assert.equal(graph.states[0].duration,a.duration);
+ assert.deepEqual(inspectAnimatorClipBindings(graph,clips),[]);
+ const owner={animatorGraph:graph};
+ assert.equal(stepAnimator(owner,.02).stateId,'a');
+ setAnimatorTrigger(owner,'go');
+ assert.equal(stepAnimator(owner,.02).stateId,'b');
+ assert.equal(owner.animatorParameters.go,false);
+});
+test('AN.07 rejects absent and ambiguous bindings and preserves explicit loop choice',()=>{
+ const a=clips[0],options={entry:'a',states:[{id:'a',clip:a.name,loop:false}]};
+ assert.throws(()=>createExplicitAnimatorGraph([],options),/absent/);
+ assert.throws(()=>createExplicitAnimatorGraph([a,a],options),/ambigu/);
+ const graph=createExplicitAnimatorGraph([a],options);
+ assert.equal(graph.states[0].loop,false);
+ graph.states[0].blend=[{clip:'Missing',threshold:0}];
+ assert.ok(inspectAnimatorClipBindings(graph,[a]).some(e=>e.includes('Missing')));
+});

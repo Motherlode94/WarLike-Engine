@@ -45,3 +45,27 @@ export async function retargetImportedHumanoidClip(owner,{
  // The transferred clip is available to its states; do not replace user's graph.
  return {name:clipName,sourceModelId,targetModelId:owner.model3dId,duration:transferred.duration,channels:transferred.channels.length,sourceClipName};
 }
+
+// Stage the complete selection before committing any changes to the GameObject.
+// Reject stale edits while asynchronous model loading is in progress.
+export async function retargetImportedHumanoidBatch(owner,requests){
+ if(!owner||!safeName(owner.model3dId))throw Error('GameObject cible invalide.');
+ if(!Array.isArray(requests)||requests.length<1||requests.length>32)throw Error('Sélection de 1 à 32 clips requise.');
+ const baseline=owner.animationRig,modelId=owner.model3dId;
+ const snapshot=JSON.stringify(baseline),selection=structuredClone(requests);
+ const staged={model3dId:modelId,animationRig:baseline?structuredClone(baseline):undefined};
+ const names=new Set(),results=[];
+ for(const request of selection){
+  if(!request||typeof request!=='object'||!safeName(request.sourceClipName))throw Error('Clip source invalide.');
+  const name=request.name==null?request.sourceClipName+' · retarget':typeof request.name==='string'?request.name.trim():'';
+  if(!safeName(name)||names.has(name))throw Error('Nom de clip cible invalide ou dupliqué.');
+  names.add(name);
+  // Reject ambiguous source names instead of silently choosing the first take.
+  const source=await getModelGeometry(request.sourceModelId);
+  if(source.rig?.animations?.filter(c=>c.name===request.sourceClipName).length!==1)throw Error('Clip source absent ou ambigu.');
+  results.push(await retargetImportedHumanoidClip(staged,{...request,name}));
+ }
+ if(owner.model3dId!==modelId||owner.animationRig!==baseline||JSON.stringify(owner.animationRig)!==snapshot)throw Error('GameObject modifié pendant le transfert ; recommencer.');
+ owner.animationRig=staged.animationRig;
+ return results;
+}

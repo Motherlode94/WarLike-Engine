@@ -114,6 +114,7 @@ export const playerModules=[
   "js/core/mouse-events.js",
   "js/core/native-3d.js",
   "js/core/native-bridge-client.js",
+  "js/core/native-models-3d.js",
   "js/core/nav-mesh-agent.js",
   "js/core/object-interaction-targeting.js",
   "js/core/object-tags.js",

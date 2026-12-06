@@ -43,6 +43,11 @@ export function initCreativeStudios(){
  function renderAnimator(){
   const {body,o}=heading(animator);if(!o)return;loadClips(o);
   if(!o.animatorGraph){
+   const zone=el('div','creative-card','Déposer un clip .anim ici pour créer Animator');zone.setAttribute('aria-label','Créer Animator par dépôt de clip natif');body.append(zone);
+   zone.ondragover=e=>{if(!state.playing&&workspace.mode==='3d'&&Array.from(e.dataTransfer?.types||[]).includes(nativeAnimationDragType)){e.preventDefault();e.dataTransfer.dropEffect='copy';}};
+   zone.ondrop=async e=>{if(state.playing||workspace.mode!=='3d'||!Array.from(e.dataTransfer?.types||[]).includes(nativeAnimationDragType))return;e.preventDefault();e.stopPropagation();
+    try{const result=await dropNativeAnimationOnObject(o,e.dataTransfer.getData(nativeAnimationDragType),{addState:true,valid:()=>owner()===o&&!animator.hidden&&!o.animatorGraph});if(result){selectedState=result.state.id;renderAnimator();}}catch(error){window.alert(error.message);}
+   };
    body.append(el('p','creative-status','Associe un Animator à ce GameObject à partir de ses vrais clips GLB. Aucun état fictif ne sera créé.'));
    const available=[...new Set([...clipsFor(o),...(o.animationRig?.clips||[]).map(clip=>clip.name)])];
    if(available.length){

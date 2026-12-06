@@ -161,12 +161,53 @@ try{
  await waitForBrowserCondition(page,async()=>{const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));return !state.playing},null,{timeout:60000});
  assert.deepEqual((await readGrip()).goal,authoredGrip,'Stop must restore authored grip settings');
  report.checks.push('Play/Stop completed with real rigged actor and authored clip; authored grip restored');
+ // MC.27: use the real authored clip as a reusable native Project asset, then
+ // drop it onto a second real model and verify its generated Animator graph.
+ const nativeFixture=await page.evaluate(async()=>{
+  const load=p=>globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/'+p):import('/js/'+p);
+  const [{state,notify},{gameProject},{createNativeAnimationAsset},{getModelGeometry}]=await Promise.all([load('core/state.js'),load('core/game-project.js'),load('core/native-animation-assets.js'),load('assets/real-models-3d.js')]);
+  const actor=state.entities.find(o=>o.id===4),asset=createNativeAnimationAsset(gameProject,actor.animationRig.clips[0],actor.model3dId);
+  const target={id:state.nextId++,name:'MC27 Native target',type:'mesh3d',shape:'glb',model3dId:actor.model3dId,x:160,y:0,elevation3d:0,w:128,h:192,depth3d:128,visible:true,color:'#ffffff'};
+  state.entities.push(target);notify();
+  const g=await getModelGeometry(target.model3dId);if(!g.rig?.skins?.length)throw Error('Missing target skin');
+  return {id:target.id,assetId:asset.id,name:asset.clip.name};
+ });
+ await page.locator('#projectTab').click();
+ const nativeCard=page.locator('.native-animation-drag[draggable="true"]').filter({hasText:nativeFixture.name});
+ await nativeCard.waitFor({state:'visible',timeout:30000});
+ const destination=page.locator('.unity-hierarchy-row[data-object-id="'+nativeFixture.id+'"]');
+ await destination.scrollIntoViewIfNeeded();
+ await nativeCard.scrollIntoViewIfNeeded();
+ // Keep the pointer over the destination for a second dragover (Chromium HTML DnD).
+ const sourceBox=await nativeCard.boundingBox(),targetBox=await destination.boundingBox();
+ assert(sourceBox&&targetBox,'Both native asset and target row must have a visible layout');
+ await page.mouse.move(sourceBox.x+sourceBox.width/2,sourceBox.y+sourceBox.height/2);
+ await page.mouse.down();
+ await page.mouse.move(targetBox.x+targetBox.width/2,targetBox.y+targetBox.height/2,{steps:20});
+ await page.mouse.move(targetBox.x+targetBox.width/2+1,targetBox.y+targetBox.height/2,{steps:2});
+ await page.mouse.up();
+ await waitForBrowserCondition(page,async id=>{const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));return state.entities.find(o=>o.id===id)?.nativeAnimationLinks?.length===1},nativeFixture.id,{timeout:30000});
+ report.checks.push('MC.27 real Project Assets drag to Hierarchy creates a linked clip on a rigged GLB');
+ const nativeGraph=await page.evaluate(async({id,assetId})=>{
+  const load=p=>globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/'+p):import('/js/'+p);
+  const [{state,notify},{gameProject},{applyNativeAnimationDrop},{getModelGeometry},{saveProject}]=await Promise.all([load('core/state.js'),load('core/game-project.js'),load('core/native-animation-assets.js'),load('assets/real-models-3d.js'),load('core/project-hub.js')]);
+  const o=state.entities.find(o=>o.id===id),g=await getModelGeometry(o.model3dId),result=applyNativeAnimationDrop(gameProject,o,assetId,g.rig,{addState:true});
+  const first=result.state.id;
+  const second=applyNativeAnimationDrop(gameProject,o,assetId,g.rig,{addState:true}).state.id;
+  o.animatorGraph.transitions.push({from:first,to:second,conditions:[],blend:.1});
+  notify();if(!saveProject())throw Error('Native fixture save failed');
+  return {entry:first,next:second,assetId,clips:o.animationRig.clips.map(c=>c.name)};
+ },nativeFixture);
+ assert.equal(nativeGraph.clips.length,3);
+ report.checks.push('MC.27 real GLB native clips build a two-state Animator graph with a transition');
  const exportData=await page.evaluate(async()=>{
   const [{state},{gameProject},{prepareGameDefinition}]=await Promise.all([
    (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js')),(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/game-project.js'):import('/js/core/game-project.js')),(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/game-build.js'):import('/js/core/game-build.js'))
   ]);
   const ready=prepareGameDefinition({entities:state.entities,camera:state.camera,mode:'3d',project:gameProject});
   const actor=ready.project.scenes.find(s=>s.id===ready.project.activeSceneId).entities.find(x=>x.id===4);
+  const native=ready.project.scenes.find(s=>s.id===ready.project.activeSceneId).entities.find(x=>x.name==='MC27 Native target');
+  if(!native?.animatorGraph?.transitions?.length||native.nativeAnimationLinks?.length!==3)throw Error('Native animation graph or references missing from export definition');
   return {model:actor.model3dId,clip:actor.animationRig.clips[0].name,clips:actor.animationRig.clips.map(c=>c.name),avatar:actor.animationRig.avatar?.schema,grip:actor.animationRig.ik.find(g=>g.anchorBone)};
  });
  assert.deepEqual(exportData,{model:authored.modelId,clip:authored.clip,clips:batchNames,avatar:'warlike.avatar.v1',grip:authoredGrip});
@@ -206,6 +247,11 @@ try{
   await player.getByRole('button',{name:'Jouer',exact:true}).click();
   const snapshot=async()=>{const {state}=await globalThis.__WARLIKE_IMPORT__('js/core/state.js');const {runtimeSession}=await globalThis.__WARLIKE_IMPORT__('js/core/runtime-session.js');const actor=state.entities.find(o=>o.id===4);return {phase:runtimeSession.phase,error:runtimeSession.error,frame:runtimeSession.frame,playing:state.playing,clip:actor?.animationRig?.activeClip,clips:actor?.animationRig?.clips?.map(c=>c.name),avatar:actor?.animationRig?.avatar?.schema,grip:actor?.animationRig?.ik?.find(g=>g.anchorBone)}};
   const first=await until(player, new Function('return ('+snapshot.toString()+')().then(s=>{if(s.error)throw Error(s.error);return s.playing&&s.phase==="ready"&&s.grip?.weight===.65&&s.grip?.rotationWeight===.4?s:null})'),null,{timeout:120000});
+  const nativeRuntime=await player.evaluate(async()=>{const {state}=await globalThis.__WARLIKE_IMPORT__('js/core/state.js');const o=state.entities.find(o=>o.name==='MC27 Native target');return {clips:o?.animationRig?.clips?.map(c=>c.name),graph:o?.animatorGraph};});
+  assert.deepEqual(nativeRuntime.clips,nativeGraph.clips);
+  assert.equal(nativeRuntime.graph.entry,nativeGraph.entry);
+  assert.ok(nativeRuntime.graph.transitions.some(t=>t.to===nativeGraph.next));
+  report.checks.push('MC.27 offline player loads native reusable clips and authored Animator transition');
   assert.equal(first.clip,authored.clip);assert.equal(first.avatar,'warlike.avatar.v1');assert.deepEqual(first.clips,batchNames);
   assert.deepEqual(first.grip,{...authoredGrip,weight:.65,rotationWeight:.4});
   report.checks.push('AN.26 offline exported runtime executes grip weight actions and preserves wrist orientation');

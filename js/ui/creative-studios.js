@@ -1,14 +1,16 @@
 import {defaultTransformMask} from '../core/animation-mask.js';
-import {humanoidMasks} from '../core/humanoid-avatar.js';
+import {defaultAnimationRig,inspectAnimationRig} from '../core/skeletal-animation.js';
+import {humanoidMasks,createHumanoidAvatar,retargetHumanoidClip} from '../core/humanoid-avatar.js';
 import {machineAncestors} from '../core/animator-advanced.js';
 import {renderAdvancedAnimator} from './animator-advanced.js';
 import {state,active,notify} from '../core/state.js';
 import {record} from '../core/history.js';
 import {workspace} from '../core/workspaces.js';
 import {defaultAnimatorGraph,inspectAnimatorGraph,playAnimatorState,setAnimatorParameter,setAnimatorTrigger} from '../core/animator-graph.js';
+import {sourceAnimationLibrary,animationCategories,uniqueAnimationName} from '../core/animation-library.js';
 import {createCharacterAnimatorGraph} from '../core/animator-model-template.js';
 import {defaultFxEmitter,fxPresets,emitFx,fxRuntime,fxCenter} from '../core/fx-runtime.js';
-import {getModelGeometry} from '../assets/real-models-3d.js';
+import {getModelGeometry,realModels3d,importedModels3d} from '../assets/real-models-3d.js';
 import {makeWindowResizable} from './resizable-window.js';
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n};
 const clipCache=new Map(),boneCache=new Map(),durationCache=new Map(),profileClipCache=new Map();
@@ -85,6 +87,95 @@ export function initCreativeStudios(){
   body.append(toolbar,advanced);
   const mappingNote=el('p','creative-status');mappingNote.id='animatorModelMapping';mappingNote.textContent='Associe les clips réels du modèle à Repos, Marche, Course et actions. Les états absents seront signalés.';body.append(mappingNote);
   const layout=el('div','creative-layout animator-workbench'),board=el('div','animator-board'),world=el('div','animator-world'),details=el('aside','creative-details'),svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.classList.add('animator-wires');world.append(svg);board.append(world);layout.append(board,details);body.append(layout);
+  // Same-model source clips only: no implicit retarget or cross-object transfer.
+  const sourceRows=sourceAnimationLibrary({animations:profileClipCache.get(o.model3dId||o.assetId)||[]});
+  const uniqueRows=sourceRows.filter(row=>sourceRows.filter(other=>other.name===row.name).length===1);
+  const clipPanel=el('details','animation-model-library');clipPanel.append(el('summary','','Clips GLB · glisser vers Animator'));
+  const search=el('input');search.type='search';search.placeholder='Rechercher un clip…';search.setAttribute('aria-label','Rechercher un clip Animator');
+  const filter=el('select');filter.setAttribute('aria-label','Catégorie Animator');for(const category of animationCategories){const option=el('option','',category);option.value=category;filter.append(option);}
+  const list=el('div','animation-model-clip-list'),feedback=el('p','creative-status');feedback.setAttribute('role','status');clipPanel.append(search,filter,list,feedback);body.insertBefore(clipPanel,layout);
+  const mime='application/x-warlike-animator-source-clip';
+  const modelId=o.model3dId||o.assetId;
+  const addClip=(row,x=60,y=60)=>{
+   if(state.playing||owner()!==o||o.animatorGraph!==graph||graph.states.length>=32||!uniqueRows.includes(row))return false;
+   let id='state-'+Date.now().toString(36),i=2;while(graph.states.some(s=>s.id===id))id='state-'+Date.now().toString(36)+'-'+i++;
+   const item={id,name:row.name,clip:row.name,loop:row.loop,speed:1,duration:row.duration,x,y,events:[]};
+   graph.states.push(item);const errors=inspectAnimatorGraph(graph);if(errors.length){graph.states.pop();feedback.textContent=errors.join(' · ');return false;}
+   selectedState=id;save('Ajouter clip GLB : '+row.name);renderAnimator();return true;
+  };
+  const drawClips=()=>{list.replaceChildren();for(const row of uniqueRows.filter(row=>(filter.value==='Tous'||row.category===filter.value)&&row.name.toLowerCase().includes(search.value.trim().toLowerCase()))){
+   const card=el('div','animation-model-clip');card.append(el('strong','',row.name),el('small','',row.category+' · '+row.duration.toFixed(2)+' s'));
+   card.draggable=!state.playing;card.ondragstart=e=>{if(state.playing||!e.dataTransfer){e.preventDefault();return;}e.dataTransfer.setData(mime,JSON.stringify({ownerId:o.id,modelId,key:row.key}));e.dataTransfer.effectAllowed='copy';};
+   button(card,'Ajouter au graphe',()=>addClip(row),state.playing||graph.states.length>=32);list.append(card);
+  }if(!list.children.length)list.append(el('p','','Aucun clip source unique correspondant.'));};
+  search.oninput=filter.onchange=drawClips;drawClips();
+  board.addEventListener('dragover',e=>{if(!state.playing&&Array.from(e.dataTransfer?.types||[]).includes(mime)){e.preventDefault();e.dataTransfer.dropEffect='copy';}});
+  board.addEventListener('drop',e=>{if(state.playing||!Array.from(e.dataTransfer?.types||[]).includes(mime))return;e.preventDefault();try{
+   const token=JSON.parse(e.dataTransfer.getData(mime));if(token.ownerId!==o.id||token.modelId!==modelId)throw Error('Transfert entre objets non autorisé.');
+   const row=uniqueRows.find(r=>r.key===token.key);if(!row)throw Error('Clip absent ou ambigu.');
+   const rect=world.getBoundingClientRect(),scale=rect.width/world.offsetWidth||1;
+   addClip(row,Math.max(0,Math.min(1100,(e.clientX-rect.left)/scale)),Math.max(0,Math.min(1000,(e.clientY-rect.top)/scale)));
+  }catch(error){feedback.textContent=error.message;}});
+  // Explicit transfer from catalog, imported assets or another scene model.
+  const transfer=el('details','animation-model-library');transfer.append(el('summary','','Animations réutilisables · transfert humanoïde'));
+  const sourceSelect=el('select'),clipSelect=el('select'),transferStatus=el('p','creative-status');
+  sourceSelect.setAttribute('aria-label','Modèle source du clip Animator');clipSelect.setAttribute('aria-label','Clip à transférer');transferStatus.setAttribute('role','status');
+  const sourceObjects=state.entities.filter(e=>e.id!==o.id&&(e.model3dId||e.assetId));
+  const sources=new Map();for(const a of realModels3d)if(a.id!==modelId&&a.animationClips?.length)sources.set(a.id,{name:a.name,origin:'Bibliothèque'});
+  for(const [id,a] of importedModels3d)if(id!==modelId)sources.set(id,{name:a.name,origin:'Import local'});
+  for(const e of sourceObjects){const id=e.model3dId||e.assetId;if(id!==modelId&&!sources.has(id))sources.set(id,{name:e.name,origin:'Scène'});}
+  const assetSearch=el('input');assetSearch.type='search';assetSearch.placeholder='Rechercher un modèle animé…';assetSearch.setAttribute('aria-label','Rechercher un asset animation');assetSearch.disabled=state.playing;
+  const drawSources=()=>{const previous=sourceSelect.value;sourceSelect.replaceChildren();const empty=el('option','','Choisir un modèle source');empty.value='';sourceSelect.append(empty);
+   for(const [id,a] of [...sources].sort((a,b)=>a[1].name.localeCompare(b[1].name))){if(id!==previous&&!(a.name+' '+a.origin).toLowerCase().includes(assetSearch.value.trim().toLowerCase()))continue;const option=el('option','',a.name+' · '+a.origin);option.value=id;sourceSelect.append(option);}
+   sourceSelect.value=previous||'';
+  };drawSources();assetSearch.oninput=drawSources;
+  transfer.append(assetSearch,sourceSelect,clipSelect,transferStatus);body.insertBefore(transfer,layout);
+  let generation=0,sourceGeometry=null,busy=false;
+  const valid=()=>transfer.isConnected&&!animator.hidden&&!state.playing&&owner()===o&&o.animatorGraph===graph&&(o.model3dId||o.assetId)===modelId;
+  const applyTransfer=async(x=60,y=120)=>{
+   if(!valid()||busy||!sourceGeometry||!clipSelect.value)return;
+   const request=generation,sourceId=sourceSelect.value,source=sourceGeometry,clipName=clipSelect.value;
+   busy=true;apply.disabled=true;
+   try{
+    const target=await getModelGeometry(modelId);
+    if(!valid()||request!==generation)return;
+    const original=source.rig.animations.filter(c=>c.name===clipName);
+    if(original.length!==1||!target.rig?.skins?.length)throw Error('Clip ambigu ou cible sans skin.');
+    const config=o.animationRig||defaultAnimationRig();
+    if(config.clips.length>=32||graph.states.length>=32)throw Error('Limite de 32 clips ou états atteinte.');
+    const name=uniqueAnimationName([...config.clips,...(target.rig.animations||[])],clipName+' · humanoïde');
+    const sourceAvatar=createHumanoidAvatar(source.rig),targetAvatar=o.animationRig?.avatar||createHumanoidAvatar(target.rig);
+    const clip=retargetHumanoidClip(source.rig,target.rig,original[0],sourceAvatar,targetAvatar,{name,fps:Math.min(30,Math.floor(511/original[0].duration))});
+    clip.loop=sourceAnimationLibrary({animations:original})[0]?.loop??false;
+    const next={...config,clips:[...config.clips,clip]};
+    const errors=inspectAnimationRig(next);if(errors.length)throw Error(errors.join(' · '));
+    let id='state-'+Date.now().toString(36),i=2;while(graph.states.some(s=>s.id===id))id='state-'+Date.now().toString(36)+'-'+i++;
+    const item={id,name,clip:name,loop:clip.loop,speed:1,duration:clip.duration,x,y,events:[]};
+    const graphErrors=inspectAnimatorGraph({...graph,states:[...graph.states,item]});if(graphErrors.length)throw Error(graphErrors.join(' · '));
+    o.animationRig=next;graph.states.push(item);selectedState=id;save('Transférer animation humanoïde depuis '+sourceId);renderAnimator();
+   }catch(error){transferStatus.textContent=error.message;}finally{busy=false;apply.disabled=!valid()||!clipSelect.value;}
+  };
+  const apply=button(transfer,'Transférer et ajouter au graphe',()=>applyTransfer(),true);
+  sourceSelect.disabled=state.playing;clipSelect.disabled=true;
+  sourceSelect.onchange=async()=>{const request=++generation,id=sourceSelect.value;sourceGeometry=null;clipSelect.replaceChildren();clipSelect.disabled=apply.disabled=true;if(!id)return;
+   try{const g=await getModelGeometry(id);if(!valid()||request!==generation)return;if(!g.rig)throw Error('Squelette source absent.');
+    sourceGeometry=g;for(const row of sourceAnimationLibrary(g.rig)){if(g.rig.animations.filter(c=>c.name===row.name).length!==1)continue;const option=el('option','',row.name);option.value=row.name;clipSelect.append(option);}
+    clipSelect.disabled=!clipSelect.value;apply.disabled=!clipSelect.value;transferStatus.textContent='Vérifier la pose transférée avant utilisation.';
+   }catch(error){if(request===generation)transferStatus.textContent=error.message;}
+  };
+  const transferMime='application/x-warlike-retarget-clip';
+  const dragClip=el('button','','Glisser le clip transféré vers le graphe');dragClip.type='button';dragClip.draggable=true;dragClip.disabled=true;transfer.append(dragClip);
+  const refreshDrag=()=>dragClip.disabled=!valid()||busy||!sourceGeometry||!clipSelect.value;
+  clipSelect.addEventListener('change',refreshDrag);sourceSelect.addEventListener('change',refreshDrag);
+  const originalLoad=sourceSelect.onchange;sourceSelect.onchange=async()=>{dragClip.disabled=true;await originalLoad();refreshDrag();};
+  dragClip.onclick=()=>applyTransfer();
+  dragClip.ondragstart=e=>{if(dragClip.disabled||!valid()||!e.dataTransfer){e.preventDefault();return;}e.dataTransfer.setData(transferMime,JSON.stringify({target:o.id,modelId,sourceId:sourceSelect.value,clip:clipSelect.value,generation}));e.dataTransfer.effectAllowed='copy';};
+  board.addEventListener('dragover',e=>{if(valid()&&Array.from(e.dataTransfer?.types||[]).includes(transferMime)){e.preventDefault();e.dataTransfer.dropEffect='copy';}});
+  board.addEventListener('drop',e=>{if(!valid()||!Array.from(e.dataTransfer?.types||[]).includes(transferMime))return;e.preventDefault();try{const token=JSON.parse(e.dataTransfer.getData(transferMime));
+   if(token.target!==o.id||token.modelId!==modelId||token.generation!==generation||token.sourceId!==sourceSelect.value||token.clip!==clipSelect.value)throw Error('Sélection du transfert périmée.');
+   const rect=world.getBoundingClientRect(),scale=rect.width/world.offsetWidth||1;
+   void applyTransfer(Math.max(0,Math.min(1100,(e.clientX-rect.left)/scale)),Math.max(0,Math.min(1000,(e.clientY-rect.top)/scale)));
+  }catch(error){transferStatus.textContent=error.message;}});
   // Visual connections edit the existing executable graph, not a parallel UI model.
   let transitionSource=null;
   const connect=button(toolbar,'Connecter deux états',()=>{transitionSource=selectedState;connect.textContent='Choisir la destination';connect.setAttribute('aria-pressed','true')});

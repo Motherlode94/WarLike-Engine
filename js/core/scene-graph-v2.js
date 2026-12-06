@@ -569,3 +569,18 @@ export function configureHumanoidSocket3d(entities,sourceId,targetId,rig,{slot,o
  source.socket3d=socket;
  return socket;
 }
+
+
+// Bind a separate scene object to an explicitly marked Modeliser node.
+// Reuse the existing name-based socket renderer and serialized component.
+export function configureImportedSocket3d(entities,sourceId,targetId,rig,{name,offset=[0,0,0],rotationOffset=[0,0,0],followRotation=true,replace=false}={}){
+ validateBoneSocketTarget3d(entities,sourceId,targetId);
+ const source=entities.find(e=>e.id===sourceId),target=entities.find(e=>e.id===targetId);
+ if(!source||!target||source===target)throw Error('GameObject du socket invalide.');
+ const matches=(rig?.sockets||[]).filter(s=>s.name===name);
+ if(typeof name!=='string'||!name||matches.length!==1||rig.nodes?.filter(n=>n.name===name).length!==1||rig.nodes[matches[0].node]?.name!==name)throw Error('Socket importé absent ou ambigu.');
+ const validVector=v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite);
+ if(!validVector(offset)||!validVector(rotationOffset)||typeof followRotation!=='boolean')throw Error('Transform du socket invalide.');
+ if(source.socket3d&&!replace)throw Error('Socket existant : remplacement explicite requis.');
+ return source.socket3d={enabled:true,targetId,bone:name,offset:[...offset],rotationOffset:[...rotationOffset],followRotation};
+}

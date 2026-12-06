@@ -9023,6 +9023,7 @@
     "js/core/mouse-events.js",
     "js/core/narrative-director.js",
     "js/core/native-3d.js",
+    "js/core/native-animation-assets.js",
     "js/core/native-bridge-client.js",
     "js/core/native-models-3d.js",
     "js/core/nav-mesh-agent.js",

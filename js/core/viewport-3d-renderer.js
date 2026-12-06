@@ -1,3 +1,4 @@
+// @ts-check
 // WarLike 3D viewport — WebGL renderer: shaders, meshes, GLB buffers, HDRI/IBL, shadows, post-processing
 // and the drawing of one image (renderFrame3d). Used by the editor and by the game player.
 import {editorViewActive,scenePlayView} from './play-view.js';
@@ -446,7 +447,7 @@ export function createRenderer3d(vp){
  drivingHud.setAttribute('aria-live','off');
  host.append(drivingHud);
 
- let gl=null;try{gl=canvas.getContext('webgl',{antialias:true,alpha:false})}catch(err){view3d.error=String(err.message||err)}
+ let context=null;try{context=canvas.getContext('webgl',{antialias:true,alpha:false})}catch(/** @type {any} */err){view3d.error=String(err.message||err)}
  const renderFailure=message=>{
   view3d.error=message;
   const show=workspace.mode==='3d';
@@ -458,15 +459,16 @@ export function createRenderer3d(vp){
   document.querySelector('#viewport')?.classList.toggle('view-3d-active',show);
   canvas.style.background='#182534';
   const host=document.getElementById('viewport');
-  let warning=host.querySelector('#webglFailure');
+  let warning=/** @type {HTMLElement|null} */(host.querySelector('#webglFailure'));
   if(!warning){warning=document.createElement('div');warning.id='webglFailure';warning.setAttribute('role','alert');warning.style.cssText='position:absolute;inset:15% 12%;z-index:8;padding:22px;background:#2d1e2a;color:#ffe5e5;border:2px solid #ff7a7a;border-radius:10px;overflow:auto;font:14px system-ui';host.append(warning)}
   warning.hidden=!show;
   warning.textContent='Le rendu 3D WebGL ne peut pas démarrer : '+message+'. Ouvre la console F12 et vérifie l’accélération graphique / WebGL.';
  };
- if(!gl){renderFailure(view3d.error||'WebGL indisponible');{vp.failureApi={setEnabled:()=>false,focus:()=>{},syncToWorkspace:()=>renderFailure(view3d.error)};return false}}
- view3d.gl=gl;
+ if(!context){renderFailure(view3d.error||'WebGL indisponible');{vp.failureApi={setEnabled:()=>false,focus:()=>{},syncToWorkspace:()=>renderFailure(view3d.error)};return false}}
+ const gl=context;view3d.gl=gl;
+ /** @type {WebGLProgram} */
  let program;
- try{program=program3d(gl)}catch(err){renderFailure('Compilation shader : '+String(err.message||err));{vp.failureApi={setEnabled:()=>false,focus:()=>{},syncToWorkspace:()=>renderFailure(view3d.error)};return false}}
+ try{program=program3d(gl)}catch(/** @type {any} */err){renderFailure('Compilation shader : '+String(err.message||err));{vp.failureApi={setEnabled:()=>false,focus:()=>{},syncToWorkspace:()=>renderFailure(view3d.error)};return false}}
  const loc=n=>gl.getUniformLocation(program,n);
  const u={hazeColor:loc('uHazeColor'),hazeDensity:loc('uHazeDensity'),hazeStart:loc('uHazeStart'),hazeHeight:loc('uHazeHeight'),clouds:loc('uClouds'),cloudDrift:loc('uCloudDrift'),fogColor:loc('uFogColor'),fogStart:loc('uFogStart'),fogEnd:loc('uFogEnd'),fogBlend:loc('uFogBlend'),fogVolumeDensity:loc('uFogVolumeDensity'),fogMode:loc('uFogMode'),fogBase:loc('uFogBase'),fogFalloff:loc('uFogFalloff'),fogSun:loc('uFogSun'),toneMapping:loc('uToneMapping'),softShadows:loc('uSoftShadows'),eye:loc('uEye'),right:loc('uRight'),up:loc('uUp'),forward:loc('uForward'),pos:loc('uPosition'),scale:loc('uScale'),rotation:loc('uRotation'),aspect:loc('uAspect'),projectionFactor:loc('uProjectionFactor'),nearClip:loc('uNearClip'),farClip:loc('uFarClip'),orthographic:loc('uOrthographic'),orthoSize:loc('uOrthoSize'),color:loc('uColor'),roughness:loc('uRoughness'),metallic:loc('uMetallic'),exposure:loc('uExposure'),fogDensity:loc('uFogDensity'),flashPos:loc('uFlashPos'),flashDir:loc('uFlashDir'),flashPower:loc('uFlashPower'),sunDir:loc('uSunDir'),sunColor:loc('uSunColor'),sunIntensity:loc('uSunIntensity'),ambient:loc('uAmbient'),lightCount:loc('uLightCount'),lightPos:loc('uLightPos[0]'),lightColor:loc('uLightColor[0]'),lightDir:loc('uLightDir[0]'),lightPower:loc('uLightPower[0]'),lightRange:loc('uLightRange[0]'),lightCone:loc('uLightCone[0]'),lightSpot:loc('uLightSpot[0]'),lightInner:loc('uLightInner[0]'),lightShadow:loc('uLightShadow[0]'),localShadowAtlas:loc('uLocalShadowAtlas'),localShadowTexel:loc('uLocalShadowTexel'),localShadows:loc('uLocalShadows'),ambientSky:loc('uAmbientSky'),ambientCustom:loc('uAmbientCustom'),ambientScale:loc('uAmbientScale'),ambientGround:loc('uAmbientGround'),sunShadowStrength:loc('uSunShadowStrength'),shadowPerspective:loc('uShadowPerspective'),shadowFactor:loc('uShadowFactor'),shadowPass:loc('uShadowPass'),shadowEnabled:loc('uShadowsEnabled'),shadowMap:loc('uShadowMap'),shadowTexel:loc('uShadowTexelSize'),shadowBias:loc('uShadowBias'),shadowEye:loc('uShadowEye'),shadowRight:loc('uShadowRight'),shadowUp:loc('uShadowUp'),shadowForward:loc('uShadowForward'),shadowExtent:loc('uShadowExtent'),shadowNear:loc('uShadowNear'),shadowFar:loc('uShadowFar'),environmentMaxLod:loc('uEnvironmentMaxLod'),environmentEnabled:loc('uEnvironmentEnabled'),environmentSharp:loc('uEnvironmentSharp'),environmentDiffuse:loc('uEnvironmentDiffuse'),probeCount:loc('uProbeCount'),probePositions:loc('uProbePositions[0]'),probeTints:loc('uProbeTints[0]'),probeRadius:loc('uProbeRadius[0]'),probeStrength:loc('uProbeStrength[0]'),wind:loc('uWind'),foliage:loc('uFoliage')};
  let environmentIbl=null,lastIblSignature='',importedHdr=null;
@@ -501,7 +503,7 @@ export function createRenderer3d(vp){
   return true;
  };
  globalThis.window?.addEventListener('warlike:hdri-import',event=>{
-  const operation=++hdrOperation,projectId=gameProject.id,file=event.detail;
+  const operation=++hdrOperation,projectId=gameProject.id,file=/** @type {CustomEvent} */(event).detail;
   Promise.resolve(file?.arrayBuffer()).then(data=>applyHdrBytes(new Uint8Array(data),{name:file.name,persist:true,projectId}))
    .then(detail=>{if(operation===hdrOperation&&detail)announceHdri('warlike:hdri-ready',detail)})
    .catch(error=>announceHdri('warlike:hdri-error',{message:error.message}));
@@ -512,12 +514,12 @@ export function createRenderer3d(vp){
    .catch(error=>announceHdri('warlike:hdri-error',{message:error.message}));
  });
  globalThis.window?.addEventListener('warlike:hdri-project',event=>{
-  restoreHdr(event.detail?.projectId||gameProject.id).catch(error=>announceHdri('warlike:hdri-error',{message:error.message}));
+  restoreHdr(/** @type {CustomEvent} */(event).detail?.projectId||gameProject.id).catch(error=>announceHdri('warlike:hdri-error',{message:error.message}));
  });
  Promise.resolve().then(async()=>{if(!await loadBundledHdr())await restoreHdr()})
   .catch(error=>announceHdri('warlike:hdri-error',{message:error.message}));
  if((gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS)||0)>=8)try{environmentIbl=createEnvironmentIbl3d(gl)}
- catch(error){console.warn('[WarLike IBL]',error)}
+ catch(/** @type {any} */error){console.warn('[WarLike IBL]',error)}
  let shadowMap=null;
  // Shadow resolution follows the 3D graphics level (fallback to 1024 if the GPU refuses).
  try{const info=gl.getExtension('WEBGL_debug_renderer_info');setSoftwareRenderer3d(isSoftwareRendererName(info?gl.getParameter(info.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)));}catch{}
@@ -525,9 +527,9 @@ export function createRenderer3d(vp){
  // Point / Spot shadows: one 4 × 2 atlas, on texture unit 8 (needs 9 units; else these lights cast no shadow).
  let localShadowAtlas=null;
  try{if(gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS)>=9){const tile=graphicsProfile3d().shadowSize>=2048?512:256;localShadowAtlas=createSunShadowMap3d(gl,{width:tile*LOCAL_SHADOW_COLUMNS,height:tile*LOCAL_SHADOW_ROWS});localShadowAtlas.tile=tile}}catch{localShadowAtlas=null}
- let postStack=null;try{postStack=createPostStack3d(gl);}catch(error){console.warn('Post-processing 3D indisponible :',error.message);}
- let skyPass=null;try{skyPass=createSkyPass3d(gl);}catch(error){console.warn('Ciel 3D indisponible :',error.message);}
- let waterPass=null;try{waterPass=createWaterPass3d(gl);}catch(error){console.warn('Eau Gaia indisponible :',error.message);}
+ let postStack=null;try{postStack=createPostStack3d(gl);}catch(/** @type {any} */error){console.warn('Post-processing 3D indisponible :',error.message);}
+ let skyPass=null;try{skyPass=createSkyPass3d(gl);}catch(/** @type {any} */error){console.warn('Ciel 3D indisponible :',error.message);}
+ let waterPass=null;try{waterPass=createWaterPass3d(gl);}catch(/** @type {any} */error){console.warn('Eau Gaia indisponible :',error.message);}
  const waterMeshes=new Map();
  // Where the Gaia water is, rebuilt when a river, a lake or a terrain changes.
  let waterQueryCache={signature:null,query:null};
@@ -558,7 +560,7 @@ export function createRenderer3d(vp){
  const aPos=gl.getAttribLocation(program,'aPosition'),aNormal=gl.getAttribLocation(program,'aNormal'),aTexcoord=gl.getAttribLocation(program,'aTexcoord');
  // GPU instancing (ANGLE_instanced_arrays): identical static meshes are drawn in one call.
  const instancedArrays=gl.getExtension('ANGLE_instanced_arrays'),instancedUniform=loc('uInstanced'),instanceBuffer=gl.createBuffer();
- const instanceAttributes=[['aInstPosition',3,0],['aInstScale',3,12],['aInstRotation',4,24],['aInstColor',4,40]].map(([name,size,offset])=>({location:gl.getAttribLocation(program,name),size,offset}));
+ const instanceAttributes=/** @type {[string,number,number][]} */([['aInstPosition',3,0],['aInstScale',3,12],['aInstRotation',4,24],['aInstColor',4,40]]).map(([name,size,offset])=>({location:gl.getAttribLocation(program,name),size,offset}));
  const instancingReady=!!instancedArrays&&!!instancedUniform&&instanceAttributes.every(a=>a.location>=0);
  const drawInstances=(mesh,data,count,roughness,metallic)=>{
   gl.uniform1f(u.roughness,roughness);gl.uniform1f(u.metallic,metallic);bind(mesh);
@@ -628,7 +630,7 @@ export function createRenderer3d(vp){
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
     gl.bindBuffer(gl.ARRAY_BUFFER,uvBuffer);gl.bufferData(gl.ARRAY_BUFFER,quad.uvs,gl.STATIC_DRAW);
     entry={mesh:{...mesh,texture,uvBuffer,alphaMode:'BLEND',unlit:true},widthEm:raster.widthEm,heightEm:raster.heightEm};
-   }catch(error){console.warn('[WarLike Text Mesh]',error);entry={mesh:null}}
+   }catch(/** @type {any} */error){console.warn('[WarLike Text Mesh]',error);entry={mesh:null}}
    textMeshes.set(key,entry);
   }
   entry.frame=textMeshFrame;return entry;
@@ -661,7 +663,7 @@ export function createRenderer3d(vp){
       if(key==='base'){
        const uvBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,uvBuffer);gl.bufferData(gl.ARRAY_BUFFER,map.texcoords,gl.STATIC_DRAW);Object.assign(mesh,{texture,uvBuffer});
       }else mesh.materialMaps[key]=texture;
-     }catch(error){textureWarnings.push('Texture '+key+' : '+String(error?.message||error));}
+     }catch(/** @type {any} */error){textureWarnings.push('Texture '+key+' : '+String(error?.message||error));}
     }
     mesh.materialUVBuffers=[['metallicRoughness','normal'],['occlusion','emissive']].map(keys=>{
      if(!keys.some(key=>mesh.materialMaps[key]))return null;
@@ -678,7 +680,7 @@ export function createRenderer3d(vp){
    }));
    if(textureWarnings.length){
     console.warn('[WarLike GLB] Matériaux incomplets :',id,textureWarnings.join(' ; '));
-    const status=document.querySelector('#view3dStatus');
+    const status=/** @type {HTMLElement|null} */(document.querySelector('#view3dStatus'));
     if(status&&workspace.mode==='3d'){status.textContent='GLB : textures manquantes — '+id;status.title=textureWarnings.join('\n')}
    }
    realGlbBuffers.set(id,{status:'ready',parts,geometry:data,normalizedSize:data.normalizedSize,triangles:data.triangleCount,materialWarnings:textureWarnings});
@@ -686,7 +688,7 @@ export function createRenderer3d(vp){
    const message=String(error.message||error);
    realGlbBuffers.set(id,{status:'error',message});
    console.warn('[WarLike GLB]',id,error);
-   const status=document.querySelector('#view3dStatus');
+   const status=/** @type {HTMLElement|null} */(document.querySelector('#view3dStatus'));
    if(status&&workspace.mode==='3d'){status.textContent='GLB indisponible : '+id+' — '+message;status.title=message}
   });
  };
@@ -713,7 +715,7 @@ export function createRenderer3d(vp){
   gl.depthMask(mesh.alphaMode!=='BLEND');
   if(mesh.alphaMode==='BLEND'){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)}else gl.disable(gl.BLEND);
  };
- const model=(pos,scale,color,angle=0,object=null)=>{gl.uniform1i(viewModelUniform,0);let correction=null;try{if(object)correction=affineCorrection3d(object)}catch(error){if(!object._affineWarning){console.warn('[WarLike] Affine 3D '+object.name,error);object._affineWarning=true}}gl.uniform1i(useAffineUniform,!!correction);if(correction){gl.uniformMatrix4fv(affineMatrixUniform,false,new Float32Array(correction));gl.uniformMatrix3fv(affineNormalUniform,false,new Float32Array(normalMatrix3d(correction)))}const q=object?rotationQuaternion3d(object):{x:0,y:-Math.sin(angle/2),z:0,w:Math.cos(angle/2)};gl.uniform3fv(u.pos,pos);gl.uniform3fv(u.scale,scale);gl.uniform4fv(u.rotation,[q.x,q.y,q.z,q.w]);gl.uniform4fv(u.color,color)};
+ const model=(pos,scale,color,angle=0,object=null)=>{gl.uniform1i(viewModelUniform,0);let correction=null;try{if(object)correction=affineCorrection3d(object)}catch(/** @type {any} */error){if(!object._affineWarning){console.warn('[WarLike] Affine 3D '+object.name,error);object._affineWarning=true}}gl.uniform1i(useAffineUniform,correction?1:0);if(correction){gl.uniformMatrix4fv(affineMatrixUniform,false,new Float32Array(correction));gl.uniformMatrix3fv(affineNormalUniform,false,new Float32Array(normalMatrix3d(correction)))}const q=object?rotationQuaternion3d(object):{x:0,y:-Math.sin(angle/2),z:0,w:Math.cos(angle/2)};gl.uniform3fv(u.pos,pos);gl.uniform3fv(u.scale,scale);gl.uniform4fv(u.rotation,[q.x,q.y,q.z,q.w]);gl.uniform4fv(u.color,color)};
  view3d.enabled=workspace.mode==='3d';
  installContextRecovery(canvas,{build:!!globalThis.__WARLIKE_BUILD__,onLost(){view3d.contextLost=true;document.dispatchEvent(new Event('warlike:webgl-context-lost'))}});
  const dynamicResolution=vp.dynamicResolution=createDynamicResolution();view3d.renderScale=1;view3d.dynamicResolutionStats=()=>dynamicResolution.stats();
@@ -721,7 +723,7 @@ export function createRenderer3d(vp){
  const fxRenderer=createFxRenderer3d(gl);view3d.fxStats=fxRenderer.stats;
  // Line / Trail Renderer ribbons and Lens Flares (Unity Effects).
  const effectRenderer=createEffectRenderer3d(gl);
- let captureFrame=null;document.addEventListener('warlike:capture-frame',event=>{captureFrame=event.detail?.resolve});
+ let captureFrame=null;document.addEventListener('warlike:capture-frame',event=>{captureFrame=/** @type {CustomEvent} */(event).detail?.resolve});
  const gpuProfiler=createGpuProfiler(gl);vp.previousTime=performance.now();
  // Frame render: HUD and WebGL drawing of one image.
  function renderFrame3d({now,dt,finishProfile}){
@@ -803,7 +805,7 @@ export function createRenderer3d(vp){
   gl.disable(gl.CULL_FACE);
   if(editorViewActive()&&!globalThis.__WARLIKE_BUILD__&&view3d.showGrid!==false){bind(grid);model([0,-.02,0],[1,1,1],[.22,.34,.42,1]);profileDraw(grid.count,'lines');gl.drawArrays(gl.LINES,0,grid.count)}
   // Update attached child world matrices after gizmos, scripts and physics.
-  if(state.entities.some(o=>o.parentId!==null&&o.parentId!==undefined||Array.isArray(o.worldMatrix3d)))try{updateEditorEntityHierarchy3d(state.entities,{physicsOwnsDynamics:state.playing})}catch(error){if(!view3d._hierarchyWarned){console.warn('[WarLike] Hiérarchie 3D',error);view3d._hierarchyWarned=true}}
+  if(state.entities.some(o=>o.parentId!==null&&o.parentId!==undefined||Array.isArray(o.worldMatrix3d)))try{updateEditorEntityHierarchy3d(state.entities,{physicsOwnsDynamics:state.playing})}catch(/** @type {any} */error){if(!view3d._hierarchyWarned){console.warn('[WarLike] Hiérarchie 3D',error);view3d._hierarchyWarned=true}}
   // Scene view: inactive GameObjects (and their children) are not drawn, unless selected.
   const inactiveHidden=state.playing?null:editorHiddenInactiveIds(state.entities,state.selected);
   const objects=[...state.entities].filter(o=>(state.playing||!o.editorHidden&&!inactiveHidden.has(o.id))&&(!state.playing||!((o.audioEnabled||o.lightType)&&!o.assetId)&&o.enabled!==false&&o.visible!==false&&o.sequenceEnabled!==false&&!o._hiddenInVehicle&&!o._hiddenInHouse&&!o._modeEliminated&&!o._fogHidden)&&(!vp.isFps()||o!==playableActor(state.entities)));
@@ -815,7 +817,10 @@ export function createRenderer3d(vp){
   if(!state.playing&&view3d.assetPlacementPreview)objects.push(view3d.assetPlacementPreview);
   // Draw opaque surfaces first, then alpha surfaces across ALL entities.
   // Camera-space depth (not radial distance) keeps side-on surfaces ordered.
-  const opaqueDraws=[],transparentDraws=[];
+  /** @type {{draw:()=>void,object?:any,shadowOnly?:any,inShadow?:boolean,[key:string]:any}[]} */
+  const opaqueDraws=[];
+  /** @type {any[]} */
+  const transparentDraws=[];
   // Gaia scatter (vegetation and rocks): instances rebuilt only when the terrain, the
   // painted density or the roads and objects they avoid change; frozen while playing.
   // Gaia water: the mesh follows the river or lake data and the terrain revisions.
@@ -826,7 +831,7 @@ export function createRenderer3d(vp){
    if(!cached||cached.signature!==signature){
     if(cached?.mesh.buffer)waterPass.release(cached.mesh.buffer);
     let built={data:new Float32Array(0),count:0};
-    try{built=validRiver(o.gaiaRiver3d)?riverMesh(o.gaiaRiver3d,tiles):lakeMesh(o.gaiaLake3d,tiles)}catch(error){if(!o._waterWarning){console.warn('[WarLike] Eau '+o.name+' :',error.message);o._waterWarning=true}}
+    try{built=validRiver(o.gaiaRiver3d)?riverMesh(o.gaiaRiver3d,tiles):lakeMesh(o.gaiaLake3d,tiles)}catch(/** @type {any} */error){if(!o._waterWarning){console.warn('[WarLike] Eau '+o.name+' :',error.message);o._waterWarning=true}}
     cached={signature,mesh:{buffer:built.count?waterPass.upload(built.data):null,count:built.count},info:built,center:[(Number(o.x)+(Number(o.w)||0)/2)/64,Number(o.elevation3d)||0,(Number(o.y)+(Number(o.depth3d??o.h)||0)/2)/64]};
     waterMeshes.set(o.id,cached);
    }
@@ -939,7 +944,7 @@ export function createRenderer3d(vp){
     if(!cached||cached.signature!==signature){
      if(cached){gl.deleteBuffer(cached.mesh.buffer);if(cached.mesh.colorBuffer)gl.deleteBuffer(cached.mesh.colorBuffer)}
      try{const patch=roadJunctionBuffers3d(o.roadJunction3d,roads,tiles);cached={mesh:makeBuffer(patch.renderVertices),surfaceY:patch.positions[1],signature};terrainMeshes.set(o.id,cached)}
-     catch(error){console.warn('[WarLike Junction]',o.name,error.message);continue}
+     catch(/** @type {any} */error){console.warn('[WarLike Junction]',o.name,error.message);continue}
     }
     submit([0,0,0],()=>{
      gl.uniform1f(u.roughness,.92);gl.uniform1f(u.metallic,0);
@@ -985,14 +990,14 @@ export function createRenderer3d(vp){
        makeBuffer(street.sidewalks.renderVertices),makeBuffer(street.curbs.renderVertices),
        makeBuffer(street.crosswalks.renderVertices)]};
       terrainMeshes.set(o.id,cached);
-     }catch(error){console.warn('[WarLike Road Editor]',o.name,error.message);continue}
+     }catch(/** @type {any} */error){console.warn('[WarLike Road Editor]',o.name,error.message);continue}
     }
     submit([0,0,0],()=>{
      gl.uniform1f(u.roughness,.92);gl.uniform1f(u.metallic,0);
      bind(cached.mesh);model([0,0,0],[1,1,1],[.21,.24,.28,1]);
      profileDraw(cached.mesh.count,'triangles');gl.drawArrays(gl.TRIANGLES,0,cached.mesh.count);
     },false,o);
-    for(const [index,color] of [[0,[.44,.46,.47,1]],[1,[.35,.36,.38,1]],[2,[.9,.86,.68,1]]]){
+    for(const [index,color] of /** @type {[number,number[]][]} */([[0,[.44,.46,.47,1]],[1,[.35,.36,.38,1]],[2,[.9,.86,.68,1]]])){
      const mesh=cached.streetMeshes[index];if(!mesh?.count)continue;
      submit([0,0,0],()=>{
       gl.uniform1f(u.roughness,.86);gl.uniform1f(u.metallic,0);
@@ -1157,7 +1162,7 @@ export function createRenderer3d(vp){
          child.rotationZ3d=euler.rotationZ3d;
         }
         if(previous&&reference)updateAffineEditorPose3d(child,previous,reference);
-       }catch(error){if(!child._socketWarning){console.warn('[WarLike Socket]',child.name,error);child._socketWarning=true}}
+       }catch(/** @type {any} */error){if(!child._socketWarning){console.warn('[WarLike Socket]',child.name,error);child._socketWarning=true}}
       }
      }
      if(posed){animatedHitVertices.set(o,posed);vp.meshSnapCache.delete(o)}else animatedHitVertices.delete(o);
@@ -1404,7 +1409,7 @@ export function createRenderer3d(vp){
   // Throttled so large authored scenes remain responsive.
   if(!state.playing&&now-(view3d._cameraPreviewAt||0)>300){
    const selectedCamera=(timelinePreview.cameraId&&state.entities.find(o=>o.id===timelinePreview.cameraId&&o.sceneCamera3d))||state.entities.find(o=>state.selected.includes(o.id)&&o.sceneCamera3d);
-   const preview=document.querySelector('.warlike-camera-frame-preview');
+   const preview=/** @type {HTMLCanvasElement|null} */(document.querySelector('.warlike-camera-frame-preview'));
    if(preview&&!preview.hidden&&selectedCamera?.sceneCamera3d?.showPreview!==false){
     const previewCam=sceneCameraView(selectedCamera,state.entities,{yaw:view3d.yaw,pitch:view3d.pitch});
     if(previewCam){
@@ -1432,7 +1437,7 @@ export function createRenderer3d(vp){
       gl.disable(gl.SCISSOR_TEST);
       gl.viewport(0,0,pw,ph);
       gl.depthMask(true);gl.disable(gl.BLEND);
-      gl.clearColor(...solar.sky,1);
+      gl.clearColor(solar.sky[0],solar.sky[1],solar.sky[2],1);
       gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
       gl.useProgram(program);
       gl.uniform1i(u.shadowPass,0);
@@ -1471,7 +1476,7 @@ export function createRenderer3d(vp){
       gl.uniform1f(u.aspect,w/h);
       setProjectionUniforms(gl,u,cam);
       gl.uniform3fv(u.flashPos,cam.eye);gl.uniform3fv(u.flashDir,cam.forward);
-     }catch(error){
+     }catch(/** @type {any} */error){
       cam=vp.camera();
       gl.bindFramebuffer(gl.FRAMEBUFFER,null);
       gl.viewport(0,0,canvas.width,canvas.height);

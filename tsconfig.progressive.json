@@ -1,0 +1,1 @@
+{"extends":"./tsconfig.json","compilerOptions":{"noImplicitAny":false,"strictNullChecks":false},"include":["types/**/*.ts","js/core/viewport-3d-renderer.js"]}

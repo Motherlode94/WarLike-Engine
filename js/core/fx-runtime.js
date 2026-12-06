@@ -16,6 +16,11 @@ export function setFxQuality(value){fxRuntime.quality=['low','standard','high'].
 export function resetFxRuntime(){fxRuntime.particles.length=0;fxRuntime.rings.length=0;fxRuntime.clock=0;fxRuntime.shake=0;fxRuntime.sequence=1}
 export const fxColor=value=>/^#[0-9a-f]{6}$/i.test(String(value))?value:'#64e9ff';
 const random=seed=>{let x=seed|0;return ()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return (x>>>0)/4294967296}};
+/**
+ * @param {string} kind
+ * @param {any} position
+ * @param {{color?:string,scale?:number,count?:number,lifetime?:number,speed?:number,gravity?:number,mode?:string,ring?:boolean,shake?:number,endColor?:string,sizeCurve?:any,alphaCurve?:any,trail?:boolean,collision?:boolean,ownerId?:string|null,shape?:string,direction?:number,spread?:number,drag?:number}} [options]
+ */
 export function emitFx(kind,position,{color,scale=1,count=18,lifetime=.65,speed,gravity,mode='2d',ring=false,shake=0,endColor,sizeCurve,alphaCurve,trail=false,collision=false,ownerId=null,shape='burst',direction=0,spread=360,drag=0}={}){
  const preset=Object.hasOwn(fxPresets,kind)?fxPresets[kind]:fxPresets.energy,tint=fxColor(color||preset.color),factor=clamp(n(scale,1),.1,12),rng=random(fxRuntime.sequence++*17923),amount=Math.min(Math.max(0,Math.floor(n(count))),limits()-fxRuntime.particles.length);
  for(let i=0;i<amount;i++){const angle=shape==='cone'?(n(direction)-clamp(n(spread,45),0,360)/2+rng()*clamp(n(spread,45),0,360))*Math.PI/180:rng()*Math.PI*2,velocity=Math.max(0,n(speed,preset.speed))*factor*(.35+rng()*.65),life=clamp(n(lifetime,.65),.06,8)*(.6+rng()*.4);fxRuntime.particles.push({x:n(position.x),y:n(position.y),z:n(position.z),vx:Math.cos(angle)*velocity,vy:Math.sin(angle)*velocity,vz:mode==='3d'?(rng()-.3)*velocity:0,gravity:n(gravity,preset.gravity),age:0,life,size:(kind==='smoke'?14:4+rng()*5)*factor,color:tint,endColor:fxColor(endColor||tint),sizeCurve,alphaCurve,trail:trail?[]:null,collision:!!collision,ownerId,drag:clamp(n(drag),0,10),kind,mode})}

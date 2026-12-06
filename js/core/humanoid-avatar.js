@@ -139,3 +139,27 @@ export function inspectHumanoidRestPose(rig,avatar=createHumanoidAvatar(rig)){
  if(result.pose!=='t-pose')warnings.push('Pose de repos non T-Pose : validation manuelle recommandée.');
  return result;
 }
+
+// Read-only rest-pose measurements in imported rig units, not scene metres.
+export function inspectHumanoidCalibration(rig,avatar=createHumanoidAvatar(rig)){
+ const report=inspectHumanoidRestPose(rig,avatar);
+ const result={...report,segments:null,asymmetry:null};
+ if(report.errors.length)return result;
+ const {world}=sampleRigPose(rig,null,0);
+ const position=slot=>Array.from(world[rig.nodes.findIndex(n=>n.name===avatar.bones[slot])].slice(12,15));
+ const distance=(a,b)=>Math.hypot(...position(a).map((v,i)=>v-position(b)[i]));
+ const pairs={upperArm:['UpperArm','LowerArm'],forearm:['LowerArm','Hand'],thigh:['UpperLeg','LowerLeg'],shin:['LowerLeg','Foot']};
+ const segments={left:{},right:{}},asymmetry={};
+ for(const [name,[start,end]] of Object.entries(pairs)){
+  for(const side of ['left','right']){
+   const length=distance(side+start,side+end);
+   if(!Number.isFinite(length)||length<=1e-7){result.errors.push('Segment dégénéré : '+side+' '+name);return result;}
+   segments[side][name]=length;
+  }
+  const a=segments.left[name],b=segments.right[name];
+  asymmetry[name]=Math.abs(a-b)/Math.max(a,b);
+  if(asymmetry[name]>.1)result.warnings.push('Asymétrie supérieure à 10 % : '+name+' (contrôle manuel).');
+ }
+ result.segments=segments;result.asymmetry=asymmetry;
+ return result;
+}

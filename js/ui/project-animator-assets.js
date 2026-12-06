@@ -209,7 +209,7 @@ export function mountAnimatorControllerProjectAssets(host){
    });
   }
   for(const asset of nativeAnimationAssets(gameProject)){
-   const row=document.createElement('div');row.className='warlike-project-animator-item';const title=document.createElement('span');title.textContent=asset.clip.name+' · '+asset.clip.duration.toFixed(2)+' s · v'+(asset.revision||1);row.append(title);
+   const row=document.createElement('div');row.className='warlike-project-animator-item';const title=document.createElement('button');title.type='button';title.className='warlike-project-animator-drag native-animation-drag';title.disabled=state.playing;title.textContent=asset.clip.name+' · '+asset.clip.duration.toFixed(2)+' s · v'+(asset.revision||1);row.append(title);
    title.draggable=!state.playing;title.title='Glisser vers Animator, Inspector ou Scene 3D';title.ondragstart=e=>{if(state.playing||!e.dataTransfer){e.preventDefault();return;}e.dataTransfer.setData(nativeAnimationDragType,asset.id);e.dataTransfer.effectAllowed='copy';};
    action(row,'Assigner',async()=>{const owner=state.entities.find(o=>o.id===state.selected.at(-1)),projectId=gameProject.id;if(!owner)throw Error('Sélectionne un GameObject.');
     const modelId=owner.model3dId||owner.assetId,g=await getModelGeometry(modelId);if(state.playing||gameProject.id!==projectId||!state.entities.includes(owner)||(owner.model3dId||owner.assetId)!==modelId)return;

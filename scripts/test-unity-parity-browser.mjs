@@ -165,7 +165,9 @@ try{
    assert.ok(style.room>4&&Math.abs(style.top)<=1&&Math.abs(style.left)<=1,'the text is laid out at the upper left of its box: '+JSON.stringify(style));
    const rgb=()=>node(ui.button).evaluate(e=>getComputedStyle(e).backgroundColor);
    assert.equal(await rgb(),'rgb(255, 255, 255)','Normal Color');
-   await node(ui.button).hover();await page.waitForTimeout(350);
+   await node(ui.button).hover();
+   // Wait for the exact highlighted color instead of assuming a fixed transition duration.
+   await page.waitForFunction(id=>{const e=document.querySelector('.warlike-game-ui-overlay [data-game-ui-id="'+id+'"]');return e&&getComputedStyle(e).backgroundColor==='rgb(245, 245, 245)'},ui.button,{timeout:10000});
    assert.equal(await rgb(),'rgb(245, 245, 245)','Highlighted Color on hover');
    assert.equal(await node(ui.button).evaluate(e=>getComputedStyle(e).color),'rgb(50, 50, 50)','readable default text');
    done.uiRuntime=true;

@@ -436,16 +436,6 @@ export const assetColor=o=>{
 export function createRenderer3d(vp){
  const {canvas,host,buttons}=vp;
  vp.renderFrame3d=renderFrame3d;
- const aircraftHud=document.createElement('div');
- aircraftHud.id='warlikeAircraft3dHud';aircraftHud.hidden=true;
- aircraftHud.setAttribute('aria-live','off');
- aircraftHud.style.cssText='position:absolute;left:16px;bottom:58px;z-index:11;pointer-events:none;white-space:pre-line;padding:10px 14px;max-width:min(420px,90vw);border-radius:10px;background:rgba(10,20,34,.83);border:1px solid rgba(180,220,255,.32);color:#e2f4ff;font:600 13px/1.65 ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums;box-shadow:0 4px 18px rgba(0,0,0,.26)';
- host.append(aircraftHud);
- vp.aircraftViewMode=null;vp.aircraftViewFor=null;vp.aircraftCameraKeyHeld=false;
- const drivingHud=document.createElement('div');
- drivingHud.id='warlikeVehicle3dHud';drivingHud.hidden=true;
- drivingHud.setAttribute('aria-live','off');
- host.append(drivingHud);
 
  let context=null;try{context=canvas.getContext('webgl',{antialias:true,alpha:false})}catch(/** @type {any} */err){view3d.error=String(err.message||err)}
  const renderFailure=message=>{

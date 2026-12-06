@@ -4,7 +4,8 @@ import {readFileSync} from 'node:fs';
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 test('Clean theme links after latest editor CSS and never restores demo UI',()=>{
  const index=read('index.html');
- assert.match(index,/clean-editor-no-demos\.css[^"]*"\s*><link rel="stylesheet" href="\.\/design-system\/warlike-clean\.css/);
+ // The retired-demo stylesheet is gone: no demo surface exists any more to hide.
+ assert.doesNotMatch(index,/clean-editor-no-demos\.css/);assert.match(index,/<link rel="stylesheet" href="\.\/design-system\/warlike-clean\.css/);
  assert.doesNotMatch(index,/id="horror3dDemo"|id="rpgDemo"|id="warlikeDemoTools"|id="fpsScene"/);
  assert.match(index,/id="menuAddComponent"/);
  assert.doesNotMatch(index,/id="gameModeSelect"/);

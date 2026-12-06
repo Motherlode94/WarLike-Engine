@@ -173,9 +173,19 @@ try{
   return {id:target.id,assetId:asset.id,name:asset.clip.name};
  });
  await page.locator('#projectTab').click();
- const nativeCard=page.locator('.warlike-project-animator-item span[draggable="true"]').filter({hasText:nativeFixture.name});
+ const nativeCard=page.locator('.native-animation-drag[draggable="true"]').filter({hasText:nativeFixture.name});
  await nativeCard.waitFor({state:'visible',timeout:30000});
- await nativeCard.dragTo(page.locator('.unity-hierarchy-row[data-object-id="'+nativeFixture.id+'"]'));
+ const destination=page.locator('.unity-hierarchy-row[data-object-id="'+nativeFixture.id+'"]');
+ await destination.scrollIntoViewIfNeeded();
+ await nativeCard.scrollIntoViewIfNeeded();
+ // Keep the pointer over the destination for a second dragover (Chromium HTML DnD).
+ const sourceBox=await nativeCard.boundingBox(),targetBox=await destination.boundingBox();
+ assert(sourceBox&&targetBox,'Both native asset and target row must have a visible layout');
+ await page.mouse.move(sourceBox.x+sourceBox.width/2,sourceBox.y+sourceBox.height/2);
+ await page.mouse.down();
+ await page.mouse.move(targetBox.x+targetBox.width/2,targetBox.y+targetBox.height/2,{steps:20});
+ await page.mouse.move(targetBox.x+targetBox.width/2+1,targetBox.y+targetBox.height/2,{steps:2});
+ await page.mouse.up();
  await waitForBrowserCondition(page,async id=>{const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));return state.entities.find(o=>o.id===id)?.nativeAnimationLinks?.length===1},nativeFixture.id,{timeout:30000});
  report.checks.push('MC.27 real Project Assets drag to Hierarchy creates a linked clip on a rigged GLB');
  const nativeGraph=await page.evaluate(async({id,assetId})=>{

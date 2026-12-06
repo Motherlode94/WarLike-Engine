@@ -7,6 +7,7 @@ const clone=v=>structuredClone(v);
 export const nativeAnimationSchema='warlike.animation.asset.v1';
 export function validateNativeAnimationAsset(a){
  if(!a||a.schema!==nativeAnimationSchema||typeof a.id!=='string'||!/^clip-[a-zA-Z0-9_-]{1,74}$/.test(a.id)||typeof a.modelId!=='string'||!a.modelId||a.modelId.length>240)return ['Ressource animation invalide.'];
+ if(a.revision!==undefined&&(!Number.isSafeInteger(a.revision)||a.revision<1))return ['Révision invalide.'];
  if(!a.clip?.channels?.length)return ['Clip sans piste.'];
  try{return inspectAnimationRig({...defaultAnimationRig(),clips:[a.clip]});}catch{return ['Structure de clip invalide.'];}
 }
@@ -20,7 +21,7 @@ export function createNativeAnimationAsset(project,clip,modelId){
  const rows=project.nativeAnimationAssets||[];
  if(rows.length>=64)throw Error('64 ressources maximum.');
  let id;do{id='clip-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);}while(rows.some(a=>a?.id===id));
- const asset={schema:nativeAnimationSchema,id,modelId,clip:clone(clip)};
+ const asset={schema:nativeAnimationSchema,id,modelId,revision:1,clip:clone(clip)};
  const errors=validateNativeAnimationAsset(asset);if(errors.length)throw Error(errors.join(' · '));
  project.nativeAnimationAssets??=[];project.nativeAnimationAssets.push(asset);return asset;
 }
@@ -40,7 +41,7 @@ export function assignNativeAnimationAsset(project,owner,id,rig){
  const config=owner.animationRig||defaultAnimationRig();if(config.clips.length>=32)throw Error('32 clips maximum par objet.');
  const clip=clone(asset.clip);clip.name=uniqueAnimationName([...config.clips,...(rig.animations||[])],clip.name);
  const next={...config,clips:[...config.clips,clip]};const errors=inspectAnimationRig(next);if(errors.length)throw Error(errors.join(' · '));
- owner.animationRig=next;return clip;
+ owner.animationRig=next;linkNativeClip(owner,asset,clip);return clip;
 }
 
 export const nativeAnimationDragType='application/x-warlike-native-animation';
@@ -71,6 +72,51 @@ export function applyNativeAnimationDrop(project,owner,id,targetRig,{sourceRig=n
   if(graph.states.length===1)graph.entry=key;
   const issues=inspectAnimatorGraph(graph);if(issues.length)throw Error(issues.join(' · '));
  }
- owner.animationRig=next;if(graph)owner.animatorGraph=graph;
+ owner.animationRig=next;if(graph)owner.animatorGraph=graph;linkNativeClip(owner,asset,clip);
  return {clip,state:item};
+}
+
+function clipSignature(clip){return JSON.stringify(clip);}
+function linkNativeClip(owner,asset,clip){
+ const links=Array.isArray(owner.nativeAnimationLinks)?owner.nativeAnimationLinks:[];
+ owner.nativeAnimationLinks=[...links.filter(l=>l.clipName!==clip.name),{assetId:asset.id,revision:asset.revision||1,clipName:clip.name,signature:clipSignature(clip)}];
+}
+export function renameNativeAnimationAsset(project,id,name){
+ const asset=nativeAnimationAssets(project).find(a=>a.id===id);
+ if(!asset||typeof name!=='string'||!name.trim()||name.trim().length>160)throw Error('Nom ou animation invalide.');
+ if(asset.clip.name===name.trim())return asset;
+ asset.clip={...asset.clip,name:name.trim()};asset.revision=(asset.revision||1)+1;return asset;
+}
+export function removeNativeAnimationAsset(project,id){
+ const asset=nativeAnimationAssets(project).find(a=>a.id===id);if(!asset)return false;
+ project.nativeAnimationAssets.splice(project.nativeAnimationAssets.indexOf(asset),1);return true;
+}
+export function nativeAnimationLinkStatus(project,owner,link){
+ const asset=nativeAnimationAssets(project).find(a=>a.id===link.assetId),clip=owner.animationRig?.clips?.find(c=>c.name===link.clipName);
+ if(!asset)return 'missing-asset';
+ if(!clip)return 'missing-clip';
+ if(clipSignature(clip)!==link.signature)return 'local-edit';
+ return (asset.revision||1)===link.revision?'current':'outdated';
+}
+export function synchronizeNativeAnimationLink(project,owner,clipName,targetRig,{sourceRig=null}={}){
+ const link=owner.nativeAnimationLinks?.find(l=>l.clipName===clipName);if(!link)throw Error('Référence absente.');
+ const status=nativeAnimationLinkStatus(project,owner,link);if(status==='current')return false;
+ if(status!=='outdated')throw Error('Synchronisation refusée : '+status);
+ const config=owner.animationRig,index=config.clips.findIndex(c=>c.name===clipName);
+ // Stage on a detached object. Keep the existing clip name and graph references.
+ const staged={...owner,animationRig:{...config,clips:config.clips.filter((_,i)=>i!==index),playOnStart:false},nativeAnimationLinks:[]};
+ const result=applyNativeAnimationDrop(project,staged,link.assetId,targetRig,{sourceRig});
+ const clip={...result.clip,name:clipName},clips=[...config.clips];clips[index]=clip;
+ const next={...config,clips},errors=inspectAnimationRig(next);if(errors.length)throw Error(errors.join(' · '));
+ const graph=owner.animatorGraph?clone(owner.animatorGraph):null;
+ if(graph){for(const state of graph.states)if(state.clip===clipName)state.duration=clip.duration;const issues=inspectAnimatorGraph(graph);if(issues.length)throw Error(issues.join(' · '));}
+ owner.animationRig=next;if(graph)owner.animatorGraph=graph;
+ linkNativeClip(owner,nativeAnimationAssets(project).find(a=>a.id===link.assetId),clip);return true;
+}
+export function updateNativeAnimationAsset(project,id,owner,clipName){
+ const asset=nativeAnimationAssets(project).find(a=>a.id===id),clip=owner?.animationRig?.clips?.find(c=>c.name===clipName);
+ if(!asset||!clip||(owner.model3dId||owner.assetId)!==asset.modelId)throw Error('Clip ou modèle source incompatible.');
+ const candidate={...asset,revision:(asset.revision||1)+1,clip:{...clone(clip),name:asset.clip.name}};
+ const issues=validateNativeAnimationAsset(candidate);if(issues.length)throw Error(issues.join(' · '));
+ Object.assign(asset,candidate);return asset;
 }

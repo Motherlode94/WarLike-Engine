@@ -307,3 +307,20 @@ export function configureHumanoidTwoHandGrip(owner,rig,{primary='right',offset,p
  const errors=inspectAnimationRig(config);if(errors.length)throw Error(errors.join('; '));
  owner.animationRig=config;return goal;
 }
+
+ // Script commands edit an existing authored grip, never create a new rig.
+ export function applyGripCommand(owner,method,value){
+  const config=owner.animationRig,goals=config?.ik?.filter(g=>g.anchorBone)||[];
+  if(config?.enabled===false||goals.length!==1)throw Error('Prise IK relative unique requise.');
+  const goal=goals[0],next={...goal};
+  if(method==='SetGripEnabled'){if(typeof value!=='boolean')throw Error('Booléen requis.');next.enabled=value;}
+  else if(method==='SetGripOffset'||method==='SetGripRotation'){
+   if(!vector(value))throw Error('Vecteur de prise invalide.');
+   next[method==='SetGripOffset'?'target':'gripRotation']=[...value];
+  }else if(method==='SetGripWeight'||method==='SetGripRotationWeight'){
+   if(!Number.isFinite(value)||value<0||value>1)throw Error('Poids IK entre 0 et 1 requis.');
+   if(method==='SetGripRotationWeight'&&!goal.gripRotation)throw Error('Orientation de prise non configurée.');
+   next[method==='SetGripWeight'?'weight':'rotationWeight']=value;
+  }else throw Error('Commande de prise inconnue.');
+  Object.assign(goal,next);
+ }

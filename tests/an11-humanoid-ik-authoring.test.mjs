@@ -1,3 +1,4 @@
+import {inspectGripReach} from '../js/core/skeletal-animation.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHumanoidAvatar} from '../js/core/humanoid-avatar.js';
@@ -66,5 +67,16 @@ test('AN.21 wrist follows primary hand orientation with explicit relative rotati
  assert(dot(positional.rotations[left],expected)<.999);
  const saved=structuredClone(owner);
  assert.throws(()=>configureHumanoidTwoHandGrip(owner,rig,{offset:[0,0,0],gripRotation:[0,0,0],rotationWeight:2,replace:true}),/IK invalide/);
+ assert.deepEqual(owner,saved);
+});
+
+test('AN.30 diagnoses reachable and unreachable grips without editing the rig',()=>{
+ const {rig,owner}=setup();
+ const goal=configureHumanoidTwoHandGrip(owner,rig,{offset:[1.15,.1,.15]});
+ const pose=poseFromNodes(rig,structuredClone(rig.nodes)),saved=structuredClone(owner);
+ const report=inspectGripReach(rig,pose,goal);
+ assert.equal(report.classification,'geometrically-reachable');
+ assert.ok(Math.abs(report.maximum-.55)<1e-6);
+ assert.equal(inspectGripReach(rig,pose,{...goal,target:[100,0,0]}).classification,'too-far');
  assert.deepEqual(owner,saved);
 });

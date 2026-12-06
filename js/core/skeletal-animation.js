@@ -324,3 +324,24 @@ export function configureHumanoidTwoHandGrip(owner,rig,{primary='right',offset,p
   }else throw Error('Commande de prise inconnue.');
   Object.assign(goal,next);
  }
+
+// Read-only geometric reach diagnostic for a sampled pose.
+// Distances use rig space, not normalized scene metres.
+export function inspectGripReach(rig,pose,goal){
+ if(!goal?.anchorBone||!vector(goal.target))throw Error('Prise relative invalide.');
+ const indices=[goal.anchorBone,goal.bone,goal.mid,goal.tip].map(name=>{
+  const matches=rig.nodes.map((n,i)=>n.name===name?i:-1).filter(i=>i>=0);
+  if(matches.length!==1)throw Error('Os absent ou ambigu.');
+  return matches[0];
+ });
+ const [anchor,root,mid,tip]=indices;
+ if(rig.parents[mid]!==root||rig.parents[tip]!==mid)throw Error('Chaîne de bras invalide.');
+ const matrix=pose.world[anchor],[x,y,z]=goal.target;
+ const target=[matrix[0]*x+matrix[4]*y+matrix[8]*z+matrix[12],matrix[1]*x+matrix[5]*y+matrix[9]*z+matrix[13],matrix[2]*x+matrix[6]*y+matrix[10]*z+matrix[14]];
+ const position=i=>Array.from(pose.world[i].slice(12,15));
+ const distance=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
+ const upper=distance(position(root),position(mid)),lower=distance(position(mid),position(tip));
+ const reach=distance(position(root),target),minimum=Math.abs(upper-lower),maximum=upper+lower;
+ if(![upper,lower,reach,...target].every(Number.isFinite)||upper<=1e-8||lower<=1e-8)throw Error('Géométrie de bras invalide.');
+ return {target,upper,lower,minimum,maximum,reach,error:distance(position(tip),target),classification:reach>maximum+1e-6?'too-far':reach<minimum-1e-6?'too-close':'geometrically-reachable'};
+}

@@ -1,5 +1,7 @@
 // Project-owned, immutable-by-assignment skeletal clip snapshots.
-import {defaultAnimationRig,inspectAnimationRig} from './skeletal-animation.js';
+import {defaultAnimationRig,inspectAnimationRig,compileSkeletalClip} from './skeletal-animation.js';
+import {createHumanoidAvatar,retargetHumanoidClip} from './humanoid-avatar.js';
+import {inspectAnimatorGraph} from './animator-graph.js';
 import {uniqueAnimationName} from './animation-library.js';
 const clone=v=>structuredClone(v);
 export const nativeAnimationSchema='warlike.animation.asset.v1';
@@ -39,4 +41,36 @@ export function assignNativeAnimationAsset(project,owner,id,rig){
  const clip=clone(asset.clip);clip.name=uniqueAnimationName([...config.clips,...(rig.animations||[])],clip.name);
  const next={...config,clips:[...config.clips,clip]};const errors=inspectAnimationRig(next);if(errors.length)throw Error(errors.join(' · '));
  owner.animationRig=next;return clip;
+}
+
+export const nativeAnimationDragType='application/x-warlike-native-animation';
+export function applyNativeAnimationDrop(project,owner,id,targetRig,{sourceRig=null,addState=false,x=60,y=120}={}){
+ const asset=nativeAnimationAssets(project).find(a=>a.id===id);
+ if(!asset||!owner||!targetRig?.nodes)throw Error('Animation ou cible absente.');
+ const modelId=owner.model3dId||owner.assetId,config=owner.animationRig||defaultAnimationRig();
+ if(!modelId||config.clips.length>=32)throw Error('Modèle absent ou limite de 32 clips.');
+ const name=uniqueAnimationName([...config.clips,...(targetRig.animations||[])],asset.clip.name);
+ let clip;
+ if(modelId===asset.modelId){clip=clone(asset.clip);clip.name=name;}
+ else{
+  if(!sourceRig?.nodes||!targetRig.skins?.length)throw Error('Rig source ou skin cible absent.');
+  if(asset.clip.channels.some(c=>sourceRig.nodes.filter(n=>n.name===c.bone).length!==1))throw Error('Os source absent ou ambigu.');
+  const compiled=compileSkeletalClip(sourceRig,asset.clip);
+  clip=retargetHumanoidClip(sourceRig,targetRig,compiled,createHumanoidAvatar(sourceRig),config.avatar||createHumanoidAvatar(targetRig),{name,fps:Math.min(30,Math.floor(511/compiled.duration))});
+  clip.loop=asset.clip.loop!==false;
+ }
+ if(clip.channels.some(c=>targetRig.nodes.filter(n=>n.name===c.bone).length!==1))throw Error('Os cible absent ou ambigu.');
+ const next={...config,enabled:true,clips:[...config.clips,clip]};
+ const errors=inspectAnimationRig(next);if(errors.length)throw Error(errors.join(' · '));
+ let graph=null,item=null;
+ if(addState){
+  graph=owner.animatorGraph?clone(owner.animatorGraph):{enabled:true,entry:'main',states:[],transitions:[],layers:[],parameters:[]};
+  if(graph.states.length>=32)throw Error('32 états Animator maximum.');
+  let key=graph.states.length?'state-'+Date.now().toString(36):'main',i=2;while(graph.states.some(s=>s.id===key))key='state-'+Date.now().toString(36)+'-'+i++;
+  item={id:key,name,clip:name,loop:clip.loop!==false,speed:1,duration:clip.duration,x,y,events:[]};graph.states.push(item);
+  if(graph.states.length===1)graph.entry=key;
+  const issues=inspectAnimatorGraph(graph);if(issues.length)throw Error(issues.join(' · '));
+ }
+ owner.animationRig=next;if(graph)owner.animatorGraph=graph;
+ return {clip,state:item};
 }

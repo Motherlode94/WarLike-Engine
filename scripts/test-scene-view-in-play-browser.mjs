@@ -15,9 +15,17 @@ import {launch} from './ws-export-browser.mjs';
 const root=path.resolve(import.meta.dirname,'..'),output=path.join(root,'.validation-tools/scene-view-in-play');
 await mkdir(output,{recursive:true});
 const checks=[],errors=[],report={test:'scene-view-in-play-browser',result:'FAIL',checks,errors};
+// Optional real Modeliser export, served only from this loopback test server.
+const modeliserPath=process.env.MC14_MODELISER_GLB;
+const modeliserBytes=modeliserPath?await readFile(path.resolve(modeliserPath)):null;
+const socketName=process.env.MC14_SOCKET_NAME;
+if(modeliserBytes&&(!socketName||modeliserBytes.length>64*1024*1024))throw Error('MC14 requires a named socket and GLB <=64 MiB');
+report.fixture=modeliserBytes?'private Modeliser GLB':'bundled regression fixture';
 const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.wasm':'application/wasm','.svg':'image/svg+xml','.glb':'model/gltf-binary','.webp':'image/webp'};
 const server=createServer(async(req,res)=>{
- const pathname=decodeURIComponent(new URL(req.url,'http://local').pathname),file=path.resolve(root,'.'+pathname);
+ const pathname=decodeURIComponent(new URL(req.url,'http://local').pathname);
+ if(pathname==='/__mc14_fixture.glb'&&modeliserBytes){res.writeHead(200,{'Content-Type':'model/gltf-binary'});res.end(modeliserBytes);return;}
+ const file=path.resolve(root,'.'+pathname);
  if(file!==root&&!file.startsWith(root+path.sep)){res.writeHead(403).end();return}
  const target=path.extname(file)?file:path.join(file,'index.html');
  try{res.writeHead(200,{'Content-Type':mime[path.extname(target)]||'application/octet-stream'});res.end(await readFile(target))}catch{res.writeHead(404).end()}
@@ -51,20 +59,22 @@ try{
 
  // ---- 3D: rigged GLB, weapon on a hand socket ----------------------------------------------------------------------
  await run(page,`const [{createProject},{registerLocalModel},{state,notify},{createCleanStarterScene3d},{gameProject}]=await Promise.all([L('core/project-hub.js'),L('assets/real-models-3d.js'),L('core/state.js'),L('core/clean-starter-scene.js'),L('core/game-project.js')]);
-  const res=await fetch('/assets/free/quaternius/universal-animation-library/ual1-standard.glb');const model=registerLocalModel(new File([await res.arrayBuffer()],'ual1-standard.glb',{type:'model/gltf-binary'}));
+  const res=await fetch(arg.fixture||'/assets/free/quaternius/universal-animation-library/ual1-standard.glb');const model=registerLocalModel(new File([await res.arrayBuffer()],'ual1-standard.glb',{type:'model/gltf-binary'}));
   createProject('Scène en Play 3D','3d');state.entities=createCleanStarterScene3d();
-  gameProject.scripts=[{id:'frame-counter',name:'FrameCounter.wls',language:'warscript',source:arg}];
+  gameProject.scripts=[{id:'frame-counter',name:'FrameCounter.wls',language:'warscript',source:arg.counter}];
   state.entities.push({id:4,name:'Personnage',type:'mesh3d',shape:'glb',model3dId:model.id,x:-64,y:-64,elevation3d:0,w:128,h:192,depth3d:128,color:'#ffffff',visible:true,animation:'idle',
    warScripts:[{scriptId:'frame-counter',name:'FrameCounter.wls',enabled:true,values:{},unityAxes:true}]});
   state.entities.push({id:5,name:'Arme',type:'mesh3d',shape:'cube',x:0,y:0,elevation3d:0,w:12,h:12,depth3d:48,color:'#ff3030',visible:true,collision3d:false,socket3d:{enabled:true,targetId:4,bone:'',offset:[0,0,0],followRotation:true}});
-  state.selected=[5];state.nextId=6;notify()`,counter);
+  state.selected=[5];state.nextId=6;notify()`,{counter,fixture:modeliserBytes?'/__mc14_fixture.glb':null});
  if(await page.locator('#hubOverlay').isVisible())await page.locator('#hubClose').click();
  // The hand bone, chosen in the Inspector's Bone Socket like a user (the list comes from the loaded rig).
  const boneSelect=page.locator('#properties select[aria-label="Os du squelette pour le socket"]');
  const handBone=await (async()=>{const end=Date.now()+30000;for(;;){const names=await boneSelect.evaluate(s=>[...s.options].map(o=>o.value).filter(Boolean)).catch(()=>[]);
-  const pick=names.find(n=>/hand/i.test(n)&&/(^|[^a-z])r($|[^a-z])|right/i.test(n))||names.find(n=>/hand/i.test(n));if(pick)return pick;if(Date.now()>end)throw Error('no hand bone in '+names.slice(0,40)+' · '+await page.locator('#properties').innerText().catch(e=>e.message).then(t=>t.slice(0,900)));await page.waitForTimeout(300)}})();
+  const pick=modeliserBytes?(names.includes(socketName)?socketName:null):names.find(n=>/hand/i.test(n)&&/(^|[^a-z])r($|[^a-z])|right/i.test(n))||names.find(n=>/hand/i.test(n));if(pick)return pick;if(Date.now()>end)throw Error('no hand bone in '+names.slice(0,40)+' · '+await page.locator('#properties').innerText().catch(e=>e.message).then(t=>t.slice(0,900)));await page.waitForTimeout(300)}})();
  const openSocket=async()=>{const d=page.locator('#properties details',{has:page.locator('summary',{hasText:'Bone Socket'})});if(!await d.evaluate(e=>e.open))await d.locator('summary').click()};
- await openSocket();await boneSelect.selectOption(handBone);
+ await openSocket();
+ if(modeliserBytes){assert.equal(await boneSelect.evaluate((select,name)=>Array.from(select.options).find(o=>o.value===name)?.parentElement?.label,handBone),'Sockets Modeliser');checks.push('MC14: imported socket group and exact name');}
+ await boneSelect.selectOption(handBone);
  await until(page,`const {state}=await L('core/state.js');const w=state.entities.find(e=>e.id===5);return w.socket3d.bone===arg&&(w.x!==0||w.y!==0||w.elevation3d!==0)`,handBone);
  await page.waitForTimeout(600);
  const rest=await weaponAt(page);

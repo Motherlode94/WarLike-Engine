@@ -12,7 +12,7 @@ const fixture=mode=>{
 };
 const verify=async(page,mode,exported)=>{
  if(!exported)assert.equal(await page.locator('#visualPackItems .free-asset-preview').first().isDisabled(),true,'Project drag sources are disabled during Play');
- await page.waitForFunction(()=>{const a=window.__nativeState.entities.find(o=>o.id===10),b=window.__nativeState.entities.find(o=>o.id===30);return Math.abs(a.rotation-17)<.01&&Math.abs(b.rotation-23)<.01&&a.color==='#abcdef'&&b.color==='#abcdef'&&Math.abs(window.__nativeState.entities.find(o=>o.id===40).rotation-23)<.01});
+ await page.waitForFunction(()=>{const a=window.__nativeState.entities.find(o=>o.id===10),b=window.__nativeState.entities.find(o=>o.id===30);return Math.abs(a.rotation-17)<.01&&Math.abs(b.rotation-23)<.01&&a.color==='#abcdef'&&b.color==='#abcdef'&&Math.abs(window.__nativeState.entities.find(o=>o.id===40).rotation-40)<.01});
  assert.equal(await page.evaluate(()=>window.__nativeState.entities.some(o=>o.controller2d||o.controller3d||o.playable3d)),false,'A drop must not create a controller or player');
 };
 verify.beforePlay=async(page,mode,exported)=>{
@@ -59,6 +59,13 @@ verify.beforePlay=async(page,mode,exported)=>{
  await select([30]);await page.locator('.inspector-lock').click();await select([10]);
  await source('drag-js').dragTo(page.locator('#properties'));
  data=await snapshot();assert.equal(data.find(o=>o.id===30).webScripts[0].scriptId,'drag-js');assert.equal(data.find(o=>o.id===10).webScripts,undefined);await page.locator('.inspector-lock').click();
+ // Clicking a script first opens asset metadata, but dragging it must restore
+ // the selected GameObject Inspector instead of refusing the drop.
+ await select([40]);await source('drag-wls').click();
+ await page.locator('#properties .inspector-asset-metadata').waitFor();
+ await source('drag-wls').dragTo(page.locator('#properties'));
+ data=await snapshot();assert.equal(data.find(o=>o.id===40).warScripts[0].scriptId,'drag-wls');
+ assert.equal(await page.locator('#properties .inspector-asset-metadata').count(),0);
  await folder('project-blueprints');const blueprintId='blueprint-20--1';
  await source(blueprintId).dragTo(row(10));await source(blueprintId).dragTo(row(30));
  data=await snapshot();for(const id of [10,30])assert.equal(data.find(o=>o.id===id).sequence.name,'Couleur utilisateur');

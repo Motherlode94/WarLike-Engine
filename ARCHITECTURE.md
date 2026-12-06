@@ -72,7 +72,6 @@ L'ancienne description **V0.3** ci-dessous est conservée comme référence hist
 - `js/core/renderer.js` : rendu 2D Canvas et jeu de démonstration
 - `js/ui/inspector.js` : hiérarchie et édition des propriétés
 - `types/engine.ts` : interfaces TS préparatoires (non exécutées)
-- `vendor/phaser/` : code source original Phaser et licence MIT (un utilitaire uniquement pour le moment)
 
 ## Tester
 Cloudflare Pages sert le dossier racine sans compilation. Le serveur doit gérer les modules ES (`type="module"`). Lors du déploiement, vérifier que `js/editor.js` et les imports relatifs renvoient HTTP 200.

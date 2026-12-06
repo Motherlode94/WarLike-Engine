@@ -37,7 +37,7 @@ import {get3dAsset} from '../assets/catalog-3d.js';
 import {scaleOf,sizeOf,sizeForScale} from '../core/transform-scale.js';
 import {getModelGeometry} from '../assets/real-models-3d.js';
 import {inspectGameObjectAuthoring,configureRealHumanoidOnObject} from '../core/authoring-readiness.js';
-import {inspectHumanoidRestPose} from '../core/humanoid-avatar.js';
+import {inspectHumanoidCalibration} from '../core/humanoid-avatar.js';
 import {listRealGlbAnimationClips,retargetImportedHumanoidClip,retargetImportedHumanoidBatch,registerLocalAnimationSource} from '../core/humanoid-glb-transfer.js';
 import {defaultRigidbody3d,applyImpulse3d} from '../core/physics-3d.js';
 import {renderSequenceEditor} from './logic-sequence-editor.js';
@@ -456,8 +456,9 @@ function mountAuthoringAudit(root,object){
    const geometry=await getModelGeometry(modelId);
    if(!section.isConnected||object.model3dId!==modelId)return;
    if(!geometry.rig)throw Error('Squelette absent.');
-   const report=inspectHumanoidRestPose(geometry.rig,object.animationRig?.avatar);
-   results.textContent=['Pose de repos : '+report.pose,...report.errors,...report.warnings].join(' · ');
+   const report=inspectHumanoidCalibration(geometry.rig,object.animationRig?.avatar);
+   const lengths=report.segments?Object.entries(report.segments.left).map(([name,value])=>name+' G/D : '+value.toFixed(3)+' / '+report.segments.right[name].toFixed(3)+' (unités du rig), écart '+(report.asymmetry[name]*100).toFixed(1)+' %'):[];
+   results.textContent=['Pose de repos : '+report.pose,...lengths,...report.errors,...report.warnings].join(' · ');
   }catch(error){if(section.isConnected)results.textContent='Diagnostic de pose : '+error.message}
   finally{poseButton.disabled=false}
  };

@@ -1,3 +1,8 @@
+import {applyScriptSave,newId} from '../../script-editor/core.js';
+import {compileWarScript} from '../../script-editor/warscript.js';
+import {state,notify} from '../core/state.js';
+import {record} from '../core/history.js';
+import {saveProject} from '../core/project-hub.js';
 import {openProceduralModelWindow} from './procedural-model-window.js';
 import {installPrefabDrops} from './prefab-drag-drop.js';
 import {installAssetHierarchyDrops,materialDragType} from './asset-hierarchy-drop.js';
@@ -6,6 +11,30 @@ import {installAssetHierarchyDrops,materialDragType} from './asset-hierarchy-dro
 import {gameProject} from '../core/game-project.js';
 import {mountEditorBehaviorAssets} from './editor-behavior-drag-drop.js';
 import {mountAnimatorControllerProjectAssets,createNativeAnimatorControllerFromSelection} from './project-animator-assets.js';
+// Editor-only copies of the tested example sources; parity checked by unit tests.
+export const animationScriptExamples=[
+ {
+  "name": "AnimatorParameters.wls",
+  "source": "using UnityEngine;\npublic class AnimatorParameters : MonoBehaviour {\n public float pace = 0f;\n public bool active = false;\n void Update() {\n  Animator a = GetComponent<Animator>();\n  a.SetFloat(\"pace\", pace);\n  a.SetBool(\"active\", active);\n }\n}\n"
+ },
+ {
+  "name": "AnimatorStateMonitor.wls",
+  "source": "using UnityEngine;\npublic class AnimatorStateMonitor : MonoBehaviour {\n public bool idle;\n public float progress;\n public float duration;\n public bool looping;\n public bool transition;\n void Update() {\n  Animator a = GetComponent<Animator>();\n  AnimatorStateInfo info = a.GetCurrentAnimatorStateInfo(0);\n  idle = info.IsName(\"idle\");\n  progress = info.normalizedTime;\n  duration = info.length;\n  looping = info.loop;\n  transition = a.IsInTransition(0);\n }\n}\n"
+ },
+ {
+  "name": "GripSettings.wls",
+  "source": "using UnityEngine;\npublic class GripSettings : MonoBehaviour {\n public bool gripEnabled = false;\n public Vector3 gripOffset = new Vector3(0f, 0f, 0f);\n public Vector3 gripRotation = new Vector3(0f, 0f, 0f);\n public float gripWeight = 1f;\n public float rotationWeight = 1f;\n void Start() {\n  Animator a = GetComponent<Animator>();\n  a.SetGripOffset(gripOffset);\n  a.SetGripRotation(gripRotation);\n  a.SetGripWeight(gripWeight);\n  a.SetGripRotationWeight(rotationWeight);\n  a.SetGripEnabled(gripEnabled);\n }\n}\n"
+ }
+];
+export function importAnimationScriptExample(project,name){
+ const example=animationScriptExamples.find(e=>e.name===name);
+ if(!example)throw Error('Exemple inconnu.');
+ const folder='Animation';
+ if(project.scripts?.some(s=>s.name===name&&s.folder===folder))throw Error('Ce script existe déjà dans Animation ; aucune donnée écrasée.');
+ const compiled=compileWarScript(example.source);
+ if(!compiled.ok)throw Error('Exemple non compilable.');
+ return applyScriptSave(project,{baseRevision:0,script:{id:newId(),name,folder,source:example.source}}).script;
+}
 const types={
  folder:{label:'Dossier',data:{children:[]}},
  scene:{label:'Scène',data:{entities:[],camera:{x:0,y:0,zoom:1},mode:'3d'}},
@@ -64,6 +93,22 @@ export function mountProjectCreateBrowser(){
   catch(error){window.alert('Création impossible : '+error.message)}
  };
  options.prepend(animator);
+ for(const example of animationScriptExamples){
+  const button=document.createElement('button');button.type='button';button.textContent='Animation / '+example.name;
+  button.onclick=()=>{
+   closeMenu();
+   if(state.playing){window.alert('Arrêter Play avant de créer un script.');return}
+   const previous=gameProject.scripts;
+   try{
+    gameProject.scripts=[...(previous||[])];
+    importAnimationScriptExample(gameProject,example.name);
+    if(!saveProject())throw Error('Sauvegarde impossible.');
+    record('Importer '+example.name);notify();
+    document.dispatchEvent(new Event('warlike:project-documents-changed'));
+   }catch(error){gameProject.scripts=previous;window.alert(error.message)}
+  };
+  options.append(button);
+ }
  // A 3D model built from a recipe of parameters (procedural-model-window.js): a GLB asset and its prefab.
  const procedural=document.createElement('button');procedural.type='button';procedural.textContent='Modèle procédural 3D…';procedural.dataset.createKind='procedural-model';
  procedural.title='Générer un modèle 3D à partir d’une recette paramétrable (clôture, colonne, arbre, rocher…)';

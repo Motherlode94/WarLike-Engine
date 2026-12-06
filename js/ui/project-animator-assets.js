@@ -1,5 +1,7 @@
 // Project/Assets lists the canonical project-owned Animator Controllers, not
 // editor-only placeholder documents. Scene objects keep their runtime snapshots.
+import {nativeAnimationAssets,createNativeAnimationAsset,duplicateNativeAnimationAsset,importNativeAnimationAsset,assignNativeAnimationAsset} from '../core/native-animation-assets.js';
+import {getModelGeometry} from '../assets/real-models-3d.js';
 import {gameProject} from '../core/game-project.js';
 import {state,notify} from '../core/state.js';
 import {record} from '../core/history.js';
@@ -163,5 +165,33 @@ export function mountAnimatorControllerProjectAssets(host){
  // The Inspector element is stable even when its inner controls are replaced.
  const inspector=document.querySelector('#properties');
  if(inspector)installAnimatorControllerDrop(inspector,()=>state.entities.find(o=>o.id===state.selected.at(-1)));
- redraw();return section;
+ const clips=document.createElement('section');clips.className='warlike-project-animator-assets';host.append(clips);
+ const renderClips=()=>{
+  // Skeletal GLB authoring belongs to the 3D workspace; do not resize the 2D tile editor.
+  clips.hidden=workspace.mode!=='3d';
+  if(clips.hidden){clips.replaceChildren();return;}
+  clips.replaceChildren();const h=document.createElement('h4');h.textContent='Animation / Clips natifs';clips.append(h);
+  const action=(parent,label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.disabled=state.playing;b.onclick=async()=>{if(state.playing)return;try{await fn()}catch(error){window.alert(error.message)}};parent.append(b);return b;};
+  action(clips,'Créer depuis un clip de la sélection',()=>{
+   const owner=state.entities.find(o=>o.id===state.selected.at(-1)),rows=owner?.animationRig?.clips||[];
+   if(!rows.length)throw Error('Sélectionne un GameObject avec un clip squelettique modifiable.');
+   const name=window.prompt('Nom exact du clip à sauvegarder : '+rows.map(c=>c.name).join(' · '),rows[0].name);if(name===null)return;
+   const clip=rows.find(c=>c.name===name);if(!clip)throw Error('Clip introuvable.');
+   createNativeAnimationAsset(gameProject,clip,owner.model3dId||owner.assetId);record('Créer clip natif');notify();
+  });
+  const input=document.createElement('input');input.type='file';input.accept='.anim,.json';input.hidden=true;clips.append(input);
+  action(clips,'Importer .anim',()=>input.click());
+  input.onchange=async()=>{const file=input.files?.[0],projectId=gameProject.id;try{if(!file||state.playing)return;if(file.size>8*1024*1024)throw Error('Fichier animation supérieur à 8 Mo.');const data=JSON.parse(await file.text());if(state.playing||gameProject.id!==projectId||!input.isConnected)return;importNativeAnimationAsset(gameProject,data);record('Importer clip natif');notify();}catch(e){window.alert(e.message);}finally{input.value='';}};
+  for(const asset of nativeAnimationAssets(gameProject)){
+   const row=document.createElement('div');row.className='warlike-project-animator-item';const title=document.createElement('span');title.textContent=asset.clip.name+' · '+asset.clip.duration.toFixed(2)+' s';row.append(title);
+   action(row,'Assigner',async()=>{const owner=state.entities.find(o=>o.id===state.selected.at(-1)),projectId=gameProject.id;if(!owner)throw Error('Sélectionne un GameObject.');
+    const modelId=owner.model3dId||owner.assetId,g=await getModelGeometry(modelId);if(state.playing||gameProject.id!==projectId||!state.entities.includes(owner)||(owner.model3dId||owner.assetId)!==modelId)return;
+    assignNativeAnimationAsset(gameProject,owner,asset.id,g.rig);record('Assigner clip natif');notify();});
+   action(row,'Dupliquer',()=>{duplicateNativeAnimationAsset(gameProject,asset.id);record('Dupliquer clip natif');notify();});
+   action(row,'Exporter .anim',()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(asset,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=asset.clip.name.replace(/[^a-zA-Z0-9_-]/g,'_')+'.anim';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+   clips.append(row);
+  }
+ };
+ document.addEventListener('warlike:change',renderClips);document.addEventListener('warlike:project-opened',renderClips);document.addEventListener('warlike:project-documents-changed',renderClips);
+ renderClips();redraw();return section;
 }

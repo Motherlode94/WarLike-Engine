@@ -124,10 +124,30 @@ try{
  await panel.getByRole('button',{name:'Supprimer prise deux mains',exact:true}).click();
  assert.equal((await readGrip()).goal,null);
  report.checks.push('AN.20 real Inspector authors, replaces and removes a relative hand grip');
+ // AN.26 leave an authored grip in the scene and drive it with a generic sequence.
+ await panel.getByLabel('Orienter le poignet secondaire',{exact:true}).check();
+ await panel.getByLabel('Rotation prise X',{exact:true}).fill('10');
+ await panel.getByLabel('Rotation prise Y',{exact:true}).fill('20');
+ await panel.getByLabel('Rotation prise Z',{exact:true}).fill('30');
+ await panel.getByLabel('Poids rotation prise',{exact:true}).fill('0.8');
+ await panel.getByRole('button',{name:'Appliquer prise deux mains',exact:true}).click();
+ await waitForBrowserCondition(page,async()=>{const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));return state.entities.find(o=>o.id===4)?.animationRig?.ik?.some(g=>g.anchorBone&&g.gripRotation?.[2]===30)},null,{timeout:30000});
+ const authoredGrip=(await readGrip()).goal;
+ assert.deepEqual(authoredGrip.gripRotation,[10,20,30]);assert.equal(authoredGrip.rotationWeight,.8);
+ await page.evaluate(async()=>{
+  const [{state,notify},{saveProject}]=await Promise.all([
+   (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js')),
+   (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/project-hub.js'):import('/js/core/project-hub.js'))
+  ]);
+  const actor=state.entities.find(o=>o.id===4);
+  actor.sequence={enabled:true,event:'start',once:true,instructions:[{type:'gripWeight',value:.65},{type:'gripRotationWeight',value:.4}]};
+  notify();if(!saveProject())throw Error('Grip scene save failed');
+ });
  await page.getByRole('button',{name:'Fermer import du modèle'}).click();
  await page.locator('#play').click();
  await waitForBrowserCondition(page,async()=>{const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));return state.playing===true},null,{timeout:60000});
- await page.waitForTimeout(550);
+ await waitForBrowserCondition(page,async()=>{const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));const g=state.entities.find(o=>o.id===4)?.animationRig?.ik?.find(g=>g.anchorBone);return g?.weight===.65&&g?.rotationWeight===.4},null,{timeout:30000});
+ report.checks.push('AN.26 shared Blueprint sequence changes live grip weights in Play');
  const play=await page.evaluate(async()=>{
   const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));
   const actor=state.entities.find(x=>x.id===4);
@@ -139,16 +159,17 @@ try{
  await page.screenshot({path:path.join(out,'play-real-glb.png')});
  await page.locator('#play').click();
  await waitForBrowserCondition(page,async()=>{const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));return !state.playing},null,{timeout:60000});
- report.checks.push('Play/Stop completed with real rigged actor and authored clip');
+ assert.deepEqual((await readGrip()).goal,authoredGrip,'Stop must restore authored grip settings');
+ report.checks.push('Play/Stop completed with real rigged actor and authored clip; authored grip restored');
  const exportData=await page.evaluate(async()=>{
   const [{state},{gameProject},{prepareGameDefinition}]=await Promise.all([
    (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js')),(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/game-project.js'):import('/js/core/game-project.js')),(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/game-build.js'):import('/js/core/game-build.js'))
   ]);
   const ready=prepareGameDefinition({entities:state.entities,camera:state.camera,mode:'3d',project:gameProject});
   const actor=ready.project.scenes.find(s=>s.id===ready.project.activeSceneId).entities.find(x=>x.id===4);
-  return {model:actor.model3dId,clip:actor.animationRig.clips[0].name,clips:actor.animationRig.clips.map(c=>c.name),avatar:actor.animationRig.avatar?.schema};
+  return {model:actor.model3dId,clip:actor.animationRig.clips[0].name,clips:actor.animationRig.clips.map(c=>c.name),avatar:actor.animationRig.avatar?.schema,grip:actor.animationRig.ik.find(g=>g.anchorBone)};
  });
- assert.deepEqual(exportData,{model:authored.modelId,clip:authored.clip,clips:batchNames,avatar:'warlike.avatar.v1'});
+ assert.deepEqual(exportData,{model:authored.modelId,clip:authored.clip,clips:batchNames,avatar:'warlike.avatar.v1',grip:authoredGrip});
  report.checks.push('Web export preparation retains target GLB, imported clip and humanoid avatar');
  const built=await page.evaluate(async()=>{
   const [{state},{gameProject},{exportGamePackage}]=await Promise.all([
@@ -183,9 +204,11 @@ try{
   await player.route('**/*',route=>{const url=new URL(route.request().url());return url.origin===game.origin||['data:','blob:'].includes(url.protocol)?route.continue():route.abort()});
   await player.goto(game.origin+'/',{waitUntil:'domcontentloaded'});
   await player.getByRole('button',{name:'Jouer',exact:true}).click();
-  const snapshot=async()=>{const {state}=await globalThis.__WARLIKE_IMPORT__('js/core/state.js');const {runtimeSession}=await globalThis.__WARLIKE_IMPORT__('js/core/runtime-session.js');const actor=state.entities.find(o=>o.id===4);return {phase:runtimeSession.phase,error:runtimeSession.error,frame:runtimeSession.frame,playing:state.playing,clip:actor?.animationRig?.activeClip,clips:actor?.animationRig?.clips?.map(c=>c.name),avatar:actor?.animationRig?.avatar?.schema}};
-  const first=await until(player, new Function('return ('+snapshot.toString()+')().then(s=>{if(s.error)throw Error(s.error);return s.playing&&s.phase==="ready"?s:null})'),null,{timeout:120000});
+  const snapshot=async()=>{const {state}=await globalThis.__WARLIKE_IMPORT__('js/core/state.js');const {runtimeSession}=await globalThis.__WARLIKE_IMPORT__('js/core/runtime-session.js');const actor=state.entities.find(o=>o.id===4);return {phase:runtimeSession.phase,error:runtimeSession.error,frame:runtimeSession.frame,playing:state.playing,clip:actor?.animationRig?.activeClip,clips:actor?.animationRig?.clips?.map(c=>c.name),avatar:actor?.animationRig?.avatar?.schema,grip:actor?.animationRig?.ik?.find(g=>g.anchorBone)}};
+  const first=await until(player, new Function('return ('+snapshot.toString()+')().then(s=>{if(s.error)throw Error(s.error);return s.playing&&s.phase==="ready"&&s.grip?.weight===.65&&s.grip?.rotationWeight===.4?s:null})'),null,{timeout:120000});
   assert.equal(first.clip,authored.clip);assert.equal(first.avatar,'warlike.avatar.v1');assert.deepEqual(first.clips,batchNames);
+  assert.deepEqual(first.grip,{...authoredGrip,weight:.65,rotationWeight:.4});
+  report.checks.push('AN.26 offline exported runtime executes grip weight actions and preserves wrist orientation');
   await player.locator('#canvas3d').waitFor({state:'visible'});
   const before=await player.locator('#canvas3d').screenshot();
   await player.waitForTimeout(1000);

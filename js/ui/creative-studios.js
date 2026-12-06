@@ -1,12 +1,13 @@
 import {defaultTransformMask} from '../core/animation-mask.js';
-import {humanoidMasks} from '../core/humanoid-avatar.js';
+import {defaultAnimationRig,inspectAnimationRig} from '../core/skeletal-animation.js';
+import {humanoidMasks,createHumanoidAvatar,retargetHumanoidClip} from '../core/humanoid-avatar.js';
 import {machineAncestors} from '../core/animator-advanced.js';
 import {renderAdvancedAnimator} from './animator-advanced.js';
 import {state,active,notify} from '../core/state.js';
 import {record} from '../core/history.js';
 import {workspace} from '../core/workspaces.js';
 import {defaultAnimatorGraph,inspectAnimatorGraph,playAnimatorState,setAnimatorParameter,setAnimatorTrigger} from '../core/animator-graph.js';
-import {sourceAnimationLibrary,animationCategories} from '../core/animation-library.js';
+import {sourceAnimationLibrary,animationCategories,uniqueAnimationName} from '../core/animation-library.js';
 import {createCharacterAnimatorGraph} from '../core/animator-model-template.js';
 import {defaultFxEmitter,fxPresets,emitFx,fxRuntime,fxCenter} from '../core/fx-runtime.js';
 import {getModelGeometry} from '../assets/real-models-3d.js';
@@ -115,6 +116,48 @@ export function initCreativeStudios(){
    const rect=world.getBoundingClientRect(),scale=rect.width/world.offsetWidth||1;
    addClip(row,Math.max(0,Math.min(1100,(e.clientX-rect.left)/scale)),Math.max(0,Math.min(1000,(e.clientY-rect.top)/scale)));
   }catch(error){feedback.textContent=error.message;}});
+  // Explicit transfer from another model already present in the scene.
+  const transfer=el('details','animation-model-library');transfer.append(el('summary','','Animations réutilisables · transfert humanoïde'));
+  const sourceSelect=el('select'),clipSelect=el('select'),transferStatus=el('p','creative-status');
+  sourceSelect.setAttribute('aria-label','Modèle source du clip Animator');clipSelect.setAttribute('aria-label','Clip à transférer');transferStatus.setAttribute('role','status');
+  const sourceObjects=state.entities.filter(e=>e.id!==o.id&&(e.model3dId||e.assetId));
+  const sources=new Map();for(const e of sourceObjects){const id=e.model3dId||e.assetId;if(id!==modelId&&!sources.has(id))sources.set(id,e);}
+  const empty=el('option','','Choisir un modèle source');empty.value='';sourceSelect.append(empty);
+  for(const [id,e] of sources){const option=el('option','',e.name);option.value=id;sourceSelect.append(option);}
+  transfer.append(sourceSelect,clipSelect,transferStatus);body.insertBefore(transfer,layout);
+  let generation=0,sourceGeometry=null,busy=false;
+  const valid=()=>transfer.isConnected&&!animator.hidden&&!state.playing&&owner()===o&&o.animatorGraph===graph&&(o.model3dId||o.assetId)===modelId;
+  const applyTransfer=async()=>{
+   if(!valid()||busy||!sourceGeometry||!clipSelect.value)return;
+   const request=generation,sourceId=sourceSelect.value,source=sourceGeometry,clipName=clipSelect.value;
+   busy=true;apply.disabled=true;
+   try{
+    const target=await getModelGeometry(modelId);
+    if(!valid()||request!==generation)return;
+    const original=source.rig.animations.filter(c=>c.name===clipName);
+    if(original.length!==1||!target.rig?.skins?.length)throw Error('Clip ambigu ou cible sans skin.');
+    const config=o.animationRig||defaultAnimationRig();
+    if(config.clips.length>=32||graph.states.length>=32)throw Error('Limite de 32 clips ou états atteinte.');
+    const name=uniqueAnimationName([...config.clips,...(target.rig.animations||[])],clipName+' · humanoïde');
+    const sourceAvatar=createHumanoidAvatar(source.rig),targetAvatar=o.animationRig?.avatar||createHumanoidAvatar(target.rig);
+    const clip=retargetHumanoidClip(source.rig,target.rig,original[0],sourceAvatar,targetAvatar,{name,fps:Math.min(30,Math.floor(511/original[0].duration))});
+    clip.loop=sourceAnimationLibrary({animations:original})[0]?.loop??false;
+    const next={...config,clips:[...config.clips,clip]};
+    const errors=inspectAnimationRig(next);if(errors.length)throw Error(errors.join(' · '));
+    let id='state-'+Date.now().toString(36),i=2;while(graph.states.some(s=>s.id===id))id='state-'+Date.now().toString(36)+'-'+i++;
+    const item={id,name,clip:name,loop:clip.loop,speed:1,duration:clip.duration,x:60,y:120,events:[]};
+    const graphErrors=inspectAnimatorGraph({...graph,states:[...graph.states,item]});if(graphErrors.length)throw Error(graphErrors.join(' · '));
+    o.animationRig=next;graph.states.push(item);selectedState=id;save('Transférer animation humanoïde depuis '+sourceId);renderAnimator();
+   }catch(error){transferStatus.textContent=error.message;}finally{busy=false;apply.disabled=!valid()||!clipSelect.value;}
+  };
+  const apply=button(transfer,'Transférer et ajouter au graphe',applyTransfer,true);
+  sourceSelect.disabled=state.playing;clipSelect.disabled=true;
+  sourceSelect.onchange=async()=>{const request=++generation,id=sourceSelect.value;sourceGeometry=null;clipSelect.replaceChildren();clipSelect.disabled=apply.disabled=true;if(!id)return;
+   try{const g=await getModelGeometry(id);if(!valid()||request!==generation)return;if(!g.rig)throw Error('Squelette source absent.');
+    sourceGeometry=g;for(const row of sourceAnimationLibrary(g.rig)){if(g.rig.animations.filter(c=>c.name===row.name).length!==1)continue;const option=el('option','',row.name);option.value=row.name;clipSelect.append(option);}
+    clipSelect.disabled=!clipSelect.value;apply.disabled=!clipSelect.value;transferStatus.textContent='Vérifier la pose transférée avant utilisation.';
+   }catch(error){if(request===generation)transferStatus.textContent=error.message;}
+  };
   // Visual connections edit the existing executable graph, not a parallel UI model.
   let transitionSource=null;
   const connect=button(toolbar,'Connecter deux états',()=>{transitionSource=selectedState;connect.textContent='Choisir la destination';connect.setAttribute('aria-pressed','true')});

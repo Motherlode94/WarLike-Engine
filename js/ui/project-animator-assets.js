@@ -1,6 +1,6 @@
 // Project/Assets lists the canonical project-owned Animator Controllers, not
 // editor-only placeholder documents. Scene objects keep their runtime snapshots.
-import {nativeAnimationDragType,applyNativeAnimationDrop,nativeAnimationAssets,createNativeAnimationAsset,duplicateNativeAnimationAsset,importNativeAnimationAsset,assignNativeAnimationAsset} from '../core/native-animation-assets.js';
+import {renameNativeAnimationAsset,removeNativeAnimationAsset,nativeAnimationLinkStatus,synchronizeNativeAnimationLink,updateNativeAnimationAsset,nativeAnimationDragType,applyNativeAnimationDrop,nativeAnimationAssets,createNativeAnimationAsset,duplicateNativeAnimationAsset,importNativeAnimationAsset,assignNativeAnimationAsset} from '../core/native-animation-assets.js';
 import {getModelGeometry} from '../assets/real-models-3d.js';
 import {gameProject} from '../core/game-project.js';
 import {state,notify} from '../core/state.js';
@@ -198,12 +198,25 @@ export function mountAnimatorControllerProjectAssets(host){
   const input=document.createElement('input');input.type='file';input.accept='.anim,.json';input.hidden=true;clips.append(input);
   action(clips,'Importer .anim',()=>input.click());
   input.onchange=async()=>{const file=input.files?.[0],projectId=gameProject.id;try{if(!file||state.playing)return;if(file.size>8*1024*1024)throw Error('Fichier animation supérieur à 8 Mo.');const data=JSON.parse(await file.text());if(state.playing||gameProject.id!==projectId||!input.isConnected)return;importNativeAnimationAsset(gameProject,data);record('Importer clip natif');notify();}catch(e){window.alert(e.message);}finally{input.value='';}};
+  const selected=state.entities.find(o=>o.id===state.selected.at(-1));
+  for(const link of selected?.nativeAnimationLinks||[]){
+   const status=nativeAnimationLinkStatus(gameProject,selected,link),line=document.createElement('div');line.textContent=link.clipName+' · '+({'current':'À jour','outdated':'Révision disponible','local-edit':'Modifié localement','missing-asset':'Source supprimée','missing-clip':'Clip absent'}[status]);clips.append(line);
+   if(status==='outdated')action(line,'Synchroniser',async()=>{
+    const projectId=gameProject.id,sceneId=gameProject.activeSceneId,modelId=selected.model3dId||selected.assetId,asset=nativeAnimationAssets(gameProject).find(a=>a.id===link.assetId);
+    if(!asset)return;const target=await getModelGeometry(modelId),source=asset.modelId===modelId?null:await getModelGeometry(asset.modelId);
+    if(state.playing||gameProject.id!==projectId||gameProject.activeSceneId!==sceneId||!state.entities.includes(selected)||(selected.model3dId||selected.assetId)!==modelId)return;
+    if(synchronizeNativeAnimationLink(gameProject,selected,link.clipName,target.rig,{sourceRig:source?.rig})){record('Synchroniser animation native');notify();}
+   });
+  }
   for(const asset of nativeAnimationAssets(gameProject)){
-   const row=document.createElement('div');row.className='warlike-project-animator-item';const title=document.createElement('span');title.textContent=asset.clip.name+' · '+asset.clip.duration.toFixed(2)+' s';row.append(title);
+   const row=document.createElement('div');row.className='warlike-project-animator-item';const title=document.createElement('span');title.textContent=asset.clip.name+' · '+asset.clip.duration.toFixed(2)+' s · v'+(asset.revision||1);row.append(title);
    title.draggable=!state.playing;title.title='Glisser vers Animator, Inspector ou Scene 3D';title.ondragstart=e=>{if(state.playing||!e.dataTransfer){e.preventDefault();return;}e.dataTransfer.setData(nativeAnimationDragType,asset.id);e.dataTransfer.effectAllowed='copy';};
    action(row,'Assigner',async()=>{const owner=state.entities.find(o=>o.id===state.selected.at(-1)),projectId=gameProject.id;if(!owner)throw Error('Sélectionne un GameObject.');
     const modelId=owner.model3dId||owner.assetId,g=await getModelGeometry(modelId);if(state.playing||gameProject.id!==projectId||!state.entities.includes(owner)||(owner.model3dId||owner.assetId)!==modelId)return;
     assignNativeAnimationAsset(gameProject,owner,asset.id,g.rig);record('Assigner clip natif');notify();});
+   action(row,'Renommer',()=>{const name=window.prompt('Nom de la ressource',asset.clip.name);if(name===null)return;renameNativeAnimationAsset(gameProject,asset.id,name);record('Renommer animation native');notify();});
+   action(row,'Supprimer',()=>{if(!window.confirm('Supprimer la ressource ? Les copies locales restent intactes.'))return;if(removeNativeAnimationAsset(gameProject,asset.id)){record('Supprimer animation native');notify();}});
+   action(row,'Publier depuis sélection',()=>{const owner=state.entities.find(o=>o.id===state.selected.at(-1)),names=owner?.animationRig?.clips?.map(c=>c.name)||[];if(!names.length)throw Error('Aucun clip local.');const name=window.prompt('Clip source : '+names.join(' · '),names[0]);if(name===null||!window.confirm('Publier une nouvelle révision de la ressource ?'))return;updateNativeAnimationAsset(gameProject,asset.id,owner,name);record('Publier révision animation');notify();});
    action(row,'Dupliquer',()=>{duplicateNativeAnimationAsset(gameProject,asset.id);record('Dupliquer clip natif');notify();});
    action(row,'Exporter .anim',()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(asset,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=asset.clip.name.replace(/[^a-zA-Z0-9_-]/g,'_')+'.anim';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
    clips.append(row);

@@ -1,3 +1,4 @@
+import {applyGripCommand} from './skeletal-animation.js';
 import {setProceduralValue} from './procedural-runtime.js';
 import {playSound,knownSound} from './audio.js';
 import {playParticleSystem,stopParticleSystem,emitParticles} from './particle-system.js';
@@ -38,7 +39,7 @@ sequenceEvents.push("update","keyUp","becameVisible","becameInvisible","director
 export const sequenceConditions=['dataBoolean','animatorStateIs','always','variable','localVariable','distanceLess','distanceGreater','objectEnabled','hasTag','tagCountAtLeast','tagNoneLeft','randomChance','tagMissing','distanceToPointLess','distanceToPointGreater','gameTimeAbove','objectType','entityExists','timerRunning','timerExpired','saveExists'];
 // Game Creator–style conditions (Has Component, Is Player, Is Key Pressed, Compare Distance…).
 sequenceConditions.push('hasComponent','isVisible','isPlayer','keyHeld','distanceToObjectLess','distanceToObjectGreater','directorPlaying','aboveElevation');
-export const sequenceInstructions=['skipDirector','callFunction','returnFunction','playAnimatorState','setAnimatorParameter','emitOwnedFx','emitFx','message','setVariable','addVariable','setLocal','addLocal','wait','moveObject','teleportObject','setColor','enableObject','setAnimation','emitSignal','destroyObject','setTag','removeTag','setPosition','setRotation','setScale','setVisibility','setCollision','setLight','setAudio','branch','startTimer','stopTimer','saveGame','loadGame','loadScene','pauseGame','resumeGame','spawnObject'];
+export const sequenceInstructions=['skipDirector','callFunction','returnFunction','playAnimatorState','setAnimatorParameter','gripEnabled','gripOffset','gripRotation','gripWeight','gripRotationWeight','emitOwnedFx','emitFx','message','setVariable','addVariable','setLocal','addLocal','wait','moveObject','teleportObject','setColor','enableObject','setAnimation','emitSignal','destroyObject','setTag','removeTag','setPosition','setRotation','setScale','setVisibility','setCollision','setLight','setAudio','branch','startTimer','stopTimer','saveGame','loadGame','loadScene','pauseGame','resumeGame','spawnObject'];
 // Game Creator–style instructions (Transform, Physics, Debug, Flow) and Timeline control.
 sequenceInstructions.push('environmentSet','environmentSwitch','hazeColorSet','proceduralSet');
 sequenceInstructions.push('openLink','playSound','playVideo','pauseVideo','stopVideo','lookAtObject','rotateBy','translateBy','toggleVisibility','toggleActive','addForce','setVelocity','debugLog','waitRandom','restartSequence','stopSequence','playDirector','pauseDirector','stopDirector','playParticles','stopParticles','emitParticles','volumeWeight','weatherSet','timeSet');
@@ -244,6 +245,9 @@ function execute(job,ctx,actionsLeft){
   }
   case 'playAnimatorState':playAnimatorState(targetObject,String(val||'motion'),number(a.duration,1));break;
   case 'setAnimatorParameter':setAnimatorParameter(targetObject,String(a.key||''),a.valueType==='boolean'?val===true||val==='true':a.valueType==='string'?String(val):number(val));break;
+  case 'gripEnabled':{if(![true,false,'true','false'].includes(val))throw Error('Booléen de prise requis.');applyGripCommand(targetObject,'SetGripEnabled',val===true||val==='true');break}
+  case 'gripOffset':case 'gripRotation':{const values=[a.x,a.y,a.z].map(v=>typeof v==='number'||typeof v==='string'&&v.trim()?Number(v):NaN);applyGripCommand(targetObject,a.type==='gripOffset'?'SetGripOffset':'SetGripRotation',values);break}
+  case 'gripWeight':case 'gripRotationWeight':{const value=typeof val==='number'||typeof val==='string'&&val.trim()?Number(val):NaN;applyGripCommand(targetObject,a.type==='gripWeight'?'SetGripWeight':'SetGripRotationWeight',value);break}
   case 'emitOwnedFx':if(targetObject.fxEmitter)emitFx(targetObject.fxEmitter.kind,fxCenter(targetObject,ctx.mode||'2d'),{...targetObject.fxEmitter,mode:ctx.mode||'2d',count:Math.max(1,Math.min(120,number(val,24))),ownerId:targetObject.id});break;
   case 'emitFx':emitFx(String(val||'energy'),fxCenter(targetObject,ctx.mode|| (targetObject.type==='mesh3d'?'3d':'2d')),{mode:ctx.mode|| (targetObject.type==='mesh3d'?'3d':'2d'),color:a.color,scale:Math.max(.1,Math.min(8,number(a.scale,1))),count:24,ring:true});break;
   case 'message':rt.messages.push({text:String(val||'Action exécutée').slice(0,160),ttl:3});break;

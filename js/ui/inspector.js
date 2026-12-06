@@ -266,7 +266,7 @@ function renderBoneSocketInspector(root,object){
  if(workspace.mode!=='3d')return;
  const details=document.createElement('details');details.className='inspector-component';details.open=Boolean(object.socket3d);
  const heading=document.createElement('summary');heading.textContent='Bone Socket · Attachement animé';details.append(heading);
- const help=document.createElement('p');help.className='notice';help.textContent='Attache cet objet à un os d’un personnage GLB riggé. Les positions sont actualisées depuis l’Animator pendant la lecture.';details.append(help);
+ const help=document.createElement('p');help.className='notice';help.textContent='Attache cet objet à un os ou à un socket Modeliser d’un personnage GLB riggé. Les positions sont actualisées depuis l’Animator pendant la lecture.';details.append(help);
  if(!object.socket3d){
   const btn=document.createElement('button');btn.type='button';btn.textContent='+ Ajouter Bone Socket';btn.disabled=state.playing;
   btn.onclick=()=>{object.socket3d={enabled:true,targetId:null,bone:'',offset:[0,0,0],followRotation:true};record('Ajouter Bone Socket');notify()};
@@ -279,7 +279,7 @@ function renderBoneSocketInspector(root,object){
  source.value=socket.targetId===null?'':String(socket.targetId);bindObjectReferenceDrop(source);
  const bone=document.createElement('select');bone.setAttribute('aria-label','Os du squelette pour le socket');
  const label=document.createElement('label');label.textContent='GameObject animé';label.append(source);details.append(label);
- const boneLabel=document.createElement('label');boneLabel.textContent='Os de fixation';boneLabel.append(bone);details.append(boneLabel);
+ const boneLabel=document.createElement('label');boneLabel.textContent='Os / socket de fixation';boneLabel.append(bone);details.append(boneLabel);
  const load=async()=>{
   bone.replaceChildren();const selected=state.entities.find(x=>String(x.id)===String(source.value));
   if(!selected){bone.append(new Option('Sélectionner un modèle',''));return}
@@ -290,7 +290,13 @@ function renderBoneSocketInspector(root,object){
    bone.replaceChildren();
    const nodes=data.rig?.nodes||[];
    if(!nodes.length){bone.append(new Option('Ce GLB ne possède pas de rig',''));return}
-   for(const node of nodes){if(!node?.name)continue;const option=new Option(node.name,node.name);bone.append(option)}
+   const counts=new Map();for(const node of nodes)if(node?.name)counts.set(node.name,(counts.get(node.name)||0)+1);
+   const imported=new Set((data.rig?.sockets||[]).filter(s=>nodes[s.node]?.name===s.name&&counts.get(s.name)===1).map(s=>s.name));
+   const socketsGroup=document.createElement('optgroup');socketsGroup.label='Sockets Modeliser';
+   const bonesGroup=document.createElement('optgroup');bonesGroup.label='Os et nœuds du squelette';
+   bone.append(new Option('Choisir un point de fixation',''));
+   for(const node of nodes){if(!node?.name||counts.get(node.name)!==1)continue;const option=new Option(node.name,node.name);(imported.has(node.name)?socketsGroup:bonesGroup).append(option);}
+   if(socketsGroup.children.length)bone.append(socketsGroup);if(bonesGroup.children.length)bone.append(bonesGroup);
    bone.value=socket.bone||bone.options[0]?.value||'';
    if(!bone.value&&bone.options.length)bone.selectedIndex=0;
   }catch(error){bone.replaceChildren();bone.append(new Option('Os indisponibles : '+error.message,''))}

@@ -29,16 +29,27 @@ La réorganisation future éventuelle en `packages/runtime`, `packages/editor` e
 
 ## Priorités structurelles
 
-1. Corriger le mouvement des gizmos et le lien Transform / géométrie / Collider / hiérarchie.
-2. Unifier document de scène, Play/Stop, Inspector, historique et sérialisation.
-3. Séparer sans ambiguïté les dépendances Editor des dépendances Engine au build.
-4. Renforcer le rendu des GLB, Animator, physique et WarNode contre les vrais projets.
-5. Fournir des diagnostics clairs pour les fonctions non exportables, notamment C# natif.
-6. Conserver les anciens projets et appliquer les règles de `AGENTS.md`.
+Une priorité est cochée quand les tests navigateur qui la valident existent, tournent en CI (workflow indiqué) et couvrent tout son énoncé. Chaque case non cochée dit ce qui manque. Le gel WL-SCOPE-001 est levé quand les six sont cochées ; `tests/structural-priorities.test.mjs` vérifie ce format et les fichiers cités.
+
+- [ ] **1. Corriger le mouvement des gizmos et le lien Transform / géométrie / Collider / hiérarchie.**
+  - Couvert : `tests/scene-graph-transforms.test.mjs`, `tests/local-transform-editor.test.mjs`, `tests/transform-selection-roots.test.mjs` ; en navigateur, `scripts/test-editor-shortcuts-browser.mjs` (déplacement au clavier, les enfants suivent, Ctrl+Z), lancé par aucun workflow.
+  - Manque : un test navigateur en CI qui fait glisser les gizmos (déplacer, tourner, échelle) en 2D et en 3D et vérifie Transform, géométrie, Collider et enfants, puis Ctrl+Z.
+- [ ] **2. Unifier document de scène, Play/Stop, Inspector, historique et sérialisation.**
+  - Couvert : `scripts/test-real-project-3d-browser.mjs` (`real-project-3d-browser.yml`) et `scripts/test-real-project-2d-browser.mjs` (`real-project-2d-browser.yml`) pour Play, Stop, sauvegarde, rechargement, réouverture et export ; `scripts/test-scene-view-in-play-browser.mjs` (`scene-view-in-play-browser.yml`) pour l'Inspector pendant Play et ce qui reste après Stop ; `scripts/test-removed-components-browser.mjs` (`legacy-project-validation.yml`) pour Stop qui restaure la scène et Undo ; `tests/play-edit-isolation.test.mjs`.
+  - Manque : un test navigateur qui enchaîne, en 2D et en 3D, une modification dans l'Inspector, Ctrl+Z / Ctrl+Y, Play, Stop, puis vérifie que l'historique est intact et que la sauvegarde est identique.
+- [x] **3. Séparer sans ambiguïté les dépendances Editor des dépendances Engine au build.**
+  - `tests/player-runtime-boundary.test.mjs` ; `npm run build:runtime` refuse un lecteur qui franchit `js/core/player-boundary.js` ; en navigateur, `scripts/test-runtime-acceptance-browser.mjs` (`engine-integrity.yml`) joue un export qui ne contient pas `js/editor.js`.
+- [x] **4. Renforcer le rendu des GLB, Animator, physique et WarNode contre les vrais projets.**
+  - `scripts/test-real-project-3d-browser.mjs` (`real-project-3d-browser.yml`), `scripts/test-real-project-imported-glb-browser.mjs` (`real-project-imported-glb-browser.yml`), `scripts/test-real-project-2d-browser.mjs` (`real-project-2d-browser.yml`).
+- [ ] **5. Fournir des diagnostics clairs pour les fonctions non exportables, notamment C# natif.**
+  - Couvert : `scripts/test-web-diagnostics-browser.mjs` (`web-diagnostics-browser.yml`) pour Play refusé et les WarScript qui appellent .NET ; `scripts/test-csharp-web-conversion-browser.mjs` (`csharp-web-conversion-browser.yml`) pour le C# natif.
+  - Manque : aucun test navigateur ne montre le diagnostic des autres fonctions locales non exportables (outils Python, modules C++ / WASM natifs, LAN) quand un projet les utilise et qu'on joue ou exporte pour le Web.
+- [x] **6. Conserver les anciens projets et appliquer les règles de `AGENTS.md`.**
+  - `scripts/test-legacy-scene-reopen-browser.mjs` et `scripts/test-removed-components-browser.mjs` (`legacy-project-validation.yml`, 2D et 3D), `scripts/test-authoring-integrity-browser.mjs` (`engine-integrity.yml`, anciens et nouveaux projets 2D et 3D), `tests/legacy-editor-layout-migration.test.mjs`. La règle reste à appliquer à chaque PR.
 
 ### Gel des nouveaux genres (règle WL-SCOPE-001, 1er décembre 2026)
 
-Tant que les six priorités ci-dessus ne sont pas terminées et validées, **aucun nouveau genre, kit de genre ou système de gameplay spécifique** (nouveau module `js/core/<genre>-*.js`, nouvelle démo, nouveau HUD de genre) n'est ajouté. Sont autorisés : corrections de bugs dans les genres existants, tests, réduction de code, et travaux qui servent directement une priorité structurelle. Le détail et la procédure de levée du gel sont dans `AGENTS.md`.
+Tant que les six priorités ci-dessus ne sont pas toutes cochées, **aucun nouveau genre, kit de genre ou système de gameplay spécifique** (nouveau module `js/core/<genre>-*.js`, nouvelle démo, nouveau HUD de genre) n'est ajouté. Sont autorisés : corrections de bugs dans les genres existants, tests, réduction de code, et travaux qui servent directement une priorité structurelle. Le détail et la procédure de levée du gel sont dans `AGENTS.md`.
 
 ### État du découpage (1er décembre 2026)
 

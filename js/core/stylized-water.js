@@ -1,6 +1,6 @@
 // Shared WarLike stylized water: editor-safe visual water, not fluid physics.
 import {oceanSettings,oceanSample} from './ocean-system.js';
-export const waterDefaults=Object.freeze({enabled:true,style:'lagoon',color:'#238fbb',deepColor:'#114e87',foamColor:'#d9faff',opacity:.8,amplitude:.15,frequency:1.3,speed:1,foam:.65,segments:24});
+export const waterDefaults=Object.freeze({enabled:true,style:/** @type {'lagoon'|'ocean'|'river'|'magic'} */('lagoon'),color:'#238fbb',deepColor:'#114e87',foamColor:'#d9faff',opacity:.8,amplitude:.15,frequency:1.3,speed:1,foam:.65,segments:24});
 export const waterSettings=(input={})=>{
  const o={...waterDefaults,...(input&&typeof input==='object'?input:{})};
  for(const [key,min,max] of [['opacity',.05,1],['amplitude',0,2],['frequency',.1,8],['speed',0,8],['foam',0,1],['segments',4,80]]){const n=Number(o[key]);o[key]=Number.isFinite(n)?Math.max(min,Math.min(max,n)):waterDefaults[key]}

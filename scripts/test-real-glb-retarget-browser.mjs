@@ -200,6 +200,16 @@ try{
  },nativeFixture);
  assert.equal(nativeGraph.clips.length,3);
  report.checks.push('MC.27 real GLB native clips build a two-state Animator graph with a transition');
+ // MC.28: execute the authored graph in the editor's actual Play loop.
+ await page.locator('#play').click();
+ await waitForBrowserCondition(page,async id=>{const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));return state.playing&&state.entities.find(o=>o.id===id)?._animatorFrame?.stateId===state.entities.find(o=>o.id===id)?.animatorGraph?.transitions[0]?.to},nativeFixture.id,{timeout:60000});
+ const editorNativeFrame=await page.evaluate(async id=>{const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));const o=state.entities.find(e=>e.id===id);return {stateId:o._animatorFrame.stateId,clip:o._animatorFrame.clip};},nativeFixture.id);
+ assert.equal(editorNativeFrame.stateId,nativeGraph.next);
+ await page.locator('#play').click();
+ await waitForBrowserCondition(page,async()=>{const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));return !state.playing},null,{timeout:60000});
+ const restoredNative=await page.evaluate(async id=>{const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));const o=state.entities.find(e=>e.id===id);return {entry:o.animatorGraph.entry,clips:o.animationRig.clips.map(c=>c.name)};},nativeFixture.id);
+ assert.deepEqual(restoredNative,{entry:nativeGraph.entry,clips:nativeGraph.clips});
+ report.checks.push('MC.28 editor Play executes the native transition; Stop restores authored entry and clips');
  const exportData=await page.evaluate(async()=>{
   const [{state},{gameProject},{prepareGameDefinition}]=await Promise.all([
    (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js')),(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/game-project.js'):import('/js/core/game-project.js')),(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/game-build.js'):import('/js/core/game-build.js'))
@@ -252,6 +262,11 @@ try{
   assert.equal(nativeRuntime.graph.entry,nativeGraph.entry);
   assert.ok(nativeRuntime.graph.transitions.some(t=>t.to===nativeGraph.next));
   report.checks.push('MC.27 offline player loads native reusable clips and authored Animator transition');
+  await waitForBrowserCondition(player,async id=>{const {state}=await globalThis.__WARLIKE_IMPORT__('js/core/state.js');return state.entities.find(o=>o.id===id)?._animatorFrame?.stateId===state.entities.find(o=>o.id===id)?.animatorGraph?.transitions[0]?.to},nativeFixture.id,{timeout:60000});
+  const exportedNativeFrame=await player.evaluate(async id=>{const {state}=await globalThis.__WARLIKE_IMPORT__('js/core/state.js');const o=state.entities.find(e=>e.id===id);return {stateId:o._animatorFrame.stateId,clip:o._animatorFrame.clip};},nativeFixture.id);
+  assert.deepEqual(exportedNativeFrame,editorNativeFrame,'Native Animator transition must execute identically in Play and offline export');
+  report.checks.push('MC.28 offline runtime executes the same native transition and clip as editor Play');
+
   assert.equal(first.clip,authored.clip);assert.equal(first.avatar,'warlike.avatar.v1');assert.deepEqual(first.clips,batchNames);
   assert.deepEqual(first.grip,{...authoredGrip,weight:.65,rotationWeight:.4});
   report.checks.push('AN.26 offline exported runtime executes grip weight actions and preserves wrist orientation');

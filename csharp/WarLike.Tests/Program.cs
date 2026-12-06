@@ -160,6 +160,23 @@ Test("Animator receives browser state and is available to native components", ()
     Check(animator!.GetCurrentAnimatorStateInfo().IsName("idle") && animator.IsInTransition() && animator.GetFloat("speed") == 2, "Shared Animator snapshot missing.");
     animator.CrossFade("idle", .2f); Check(animator.DrainCommands()[0].Method == "CrossFade", "CrossFade missing.");
 });
+Test("AN.25 native animation examples execute their actual source files", () => {
+    using var world = GameWorld.FromWarLikeJson("""{"entities":[{"id":1,"name":"Actor","x":0,"y":0,"animatorGraph":{"states":[{"id":"idle"}],"parameters":[{"name":"pace","type":"float","default":0},{"name":"active","type":"bool","default":false}]}}]}""");
+    var actor = world.Actors[0];
+    var animator = actor.GetComponent<Animator>()!;
+    animator.ApplySnapshot(Json("""{"stateId":"idle","normalizedTime":0.5,"transition":true}"""));
+    world.AddComponent(actor,new AnimatorParameters { pace=2.5f,active=true });
+    var monitor = world.AddComponent(actor,new AnimatorStateMonitor());
+    world.AddComponent(actor,new GripSettings { gripOffset=new Vector3(1,2,3),gripRotation=new Vector3(10,20,30),gripWeight=.5f,rotationWeight=.75f,gripEnabled=true });
+    world.Tick(.05f);
+    Check(animator.GetFloat("pace")==2.5f && animator.GetBool("active"),"Example parameter writes missing.");
+    Check(monitor.idle && monitor.progress==.5f && monitor.transition,"Example state snapshot missing.");
+    var commands=animator.DrainCommands();
+    var grip=commands.Where(c=>c.Method.StartsWith("SetGrip")).ToArray();
+    Check(grip.Length==5 && grip[0].Value is float[] offset && offset.SequenceEqual(new float[]{1,2,3}) && grip[4].Value is true,"Example grip commands missing.");
+    world.Tick(.05f);
+    Check(!animator.DrainCommands().Any(c=>c.Method.StartsWith("SetGrip")),"Start grip commands unexpectedly repeated.");
+});
 Test("invalid Animator snapshots do not partially change a native scene", () => {
     using var world = GameWorld.FromWarLikeJson("""{"entities":[{"id":1,"x":0,"y":0}]}""");
     Reject(() => world.ApplySharedFrame(Json("""[{"id":1,"x":64,"y":0,"elevation3d":0,"rotation":0,"hp":100,"enabled":true,"animator":{"parameters":{"speed":{}}}}]""")));

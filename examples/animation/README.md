@@ -12,3 +12,6 @@ GripSettings defaults to disabled: calibrate the offset in primary bone local un
 Native C# supports the grip setters but the native state snapshot currently exposes only Name and normalizedTime, not all the WarScript monitor fields. These .wls sources target the Web runtime; no native Unity compatibility is claimed.
 
 The regression test compiles and executes these actual files using the WarScript runtime. Browser and export integration certification are separate.
+
+## Native C# counterparts (AN.25)
+The `native/` folder contains hand-authored equivalents for the three examples, compiled directly by WarLike.Tests. Use these in the native .NET runtime; the monitor deliberately omits duration and looping because the current native snapshot does not expose them. The strict WarScript-to-native converter still rejects unsupported typed Unity expressions rather than silently dropping behavior. No claim of automatic conversion is made.

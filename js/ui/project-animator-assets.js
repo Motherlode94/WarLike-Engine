@@ -167,6 +167,9 @@ export function mountAnimatorControllerProjectAssets(host){
  if(inspector)installAnimatorControllerDrop(inspector,()=>state.entities.find(o=>o.id===state.selected.at(-1)));
  const clips=document.createElement('section');clips.className='warlike-project-animator-assets';host.append(clips);
  const renderClips=()=>{
+  // Skeletal GLB authoring belongs to the 3D workspace; do not resize the 2D tile editor.
+  clips.hidden=workspace.mode!=='3d';
+  if(clips.hidden){clips.replaceChildren();return;}
   clips.replaceChildren();const h=document.createElement('h4');h.textContent='Animation / Clips natifs';clips.append(h);
   const action=(parent,label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.disabled=state.playing;b.onclick=async()=>{if(state.playing)return;try{await fn()}catch(error){window.alert(error.message)}};parent.append(b);return b;};
   action(clips,'Créer depuis un clip de la sélection',()=>{

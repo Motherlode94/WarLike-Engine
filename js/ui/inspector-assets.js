@@ -8,6 +8,7 @@ import {assignModelThumbnail} from './real-model-thumbnail.js';
 import {assetCredits} from './asset-credits.js';
 import {inspectorSelection,inspectorContext} from './inspector-context.js';
 let selection=null,installed=false,selectionAtClick='';
+export function clearAssetInspection(){if(selection&&!selection.locked){selection=null;notify();}}
 export function inspectedAsset(){
  if(!selection)return null;
  if(selection.context!==inspectorContext()||!selection.locked&&selectionAtClick!==state.selected.join(',')){selection=null;return null}

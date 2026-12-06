@@ -107,14 +107,14 @@ export function createNativeAnimatorControllerFromSelection(){
 
 export async function dropNativeAnimationOnObject(owner,id,{addState=false,x=60,y=120,valid=()=>true}={}){
  if(state.playing||workspace.mode!=='3d'||!owner||!valid())return null;
- const projectId=gameProject.id,modelId=owner.model3dId||owner.assetId,asset=nativeAnimationAssets(gameProject).find(a=>a.id===id);
+ const projectId=gameProject.id,sceneId=gameProject.activeSceneId,modelId=owner.model3dId||owner.assetId,asset=nativeAnimationAssets(gameProject).find(a=>a.id===id);
  if(!asset||!modelId)throw Error('Animation ou modèle absent.');
  const target=await getModelGeometry(modelId),source=asset.modelId===modelId?null:await getModelGeometry(asset.modelId);
- if(state.playing||workspace.mode!=='3d'||gameProject.id!==projectId||!state.entities.includes(owner)||(owner.model3dId||owner.assetId)!==modelId||!valid()||!nativeAnimationAssets(gameProject).includes(asset))return null;
+ if(state.playing||workspace.mode!=='3d'||gameProject.id!==projectId||gameProject.activeSceneId!==sceneId||!state.entities.includes(owner)||(owner.model3dId||owner.assetId)!==modelId||!valid()||!nativeAnimationAssets(gameProject).includes(asset))return null;
  const result=applyNativeAnimationDrop(gameProject,owner,id,target.rig,{sourceRig:source?.rig,addState,x,y});
  record('Déposer animation native');notify();return result;
 }
-function installNativeClipDrop(target,resolve){
+export function installNativeClipDrop(target,resolve){
  if(!target)return;
  target.addEventListener('dragover',e=>{if(!state.playing&&workspace.mode==='3d'&&Array.from(e.dataTransfer?.types||[]).includes(nativeAnimationDragType)&&resolve(e)){e.preventDefault();e.dataTransfer.dropEffect='copy';}});
  target.addEventListener('drop',e=>{if(state.playing||workspace.mode!=='3d'||!Array.from(e.dataTransfer?.types||[]).includes(nativeAnimationDragType))return;e.preventDefault();e.stopPropagation();const owner=resolve(e);if(owner)void dropNativeAnimationOnObject(owner,e.dataTransfer.getData(nativeAnimationDragType)).catch(error=>window.alert(error.message));});

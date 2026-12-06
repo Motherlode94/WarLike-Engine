@@ -1,3 +1,10 @@
+import {buildReusableAnimationLibrary,animationCategories} from '../core/animation-library.js';
+import {getModelGeometry,model3dById} from '../assets/real-models-3d.js';
+import {applyScriptSave,newId} from '../../script-editor/core.js';
+import {compileWarScript} from '../../script-editor/warscript.js';
+import {state,notify} from '../core/state.js';
+import {record} from '../core/history.js';
+import {saveProject} from '../core/project-hub.js';
 import {openProceduralModelWindow} from './procedural-model-window.js';
 import {installPrefabDrops} from './prefab-drag-drop.js';
 import {installAssetHierarchyDrops,materialDragType} from './asset-hierarchy-drop.js';
@@ -6,6 +13,30 @@ import {installAssetHierarchyDrops,materialDragType} from './asset-hierarchy-dro
 import {gameProject} from '../core/game-project.js';
 import {mountEditorBehaviorAssets} from './editor-behavior-drag-drop.js';
 import {mountAnimatorControllerProjectAssets,createNativeAnimatorControllerFromSelection} from './project-animator-assets.js';
+// Editor-only copies of the tested example sources; parity checked by unit tests.
+export const animationScriptExamples=[
+ {
+  "name": "AnimatorParameters.wls",
+  "source": "using UnityEngine;\npublic class AnimatorParameters : MonoBehaviour {\n public float pace = 0f;\n public bool active = false;\n void Update() {\n  Animator a = GetComponent<Animator>();\n  a.SetFloat(\"pace\", pace);\n  a.SetBool(\"active\", active);\n }\n}\n"
+ },
+ {
+  "name": "AnimatorStateMonitor.wls",
+  "source": "using UnityEngine;\npublic class AnimatorStateMonitor : MonoBehaviour {\n public bool idle;\n public float progress;\n public float duration;\n public bool looping;\n public bool transition;\n void Update() {\n  Animator a = GetComponent<Animator>();\n  AnimatorStateInfo info = a.GetCurrentAnimatorStateInfo(0);\n  idle = info.IsName(\"idle\");\n  progress = info.normalizedTime;\n  duration = info.length;\n  looping = info.loop;\n  transition = a.IsInTransition(0);\n }\n}\n"
+ },
+ {
+  "name": "GripSettings.wls",
+  "source": "using UnityEngine;\npublic class GripSettings : MonoBehaviour {\n public bool gripEnabled = false;\n public Vector3 gripOffset = new Vector3(0f, 0f, 0f);\n public Vector3 gripRotation = new Vector3(0f, 0f, 0f);\n public float gripWeight = 1f;\n public float rotationWeight = 1f;\n void Start() {\n  Animator a = GetComponent<Animator>();\n  a.SetGripOffset(gripOffset);\n  a.SetGripRotation(gripRotation);\n  a.SetGripWeight(gripWeight);\n  a.SetGripRotationWeight(rotationWeight);\n  a.SetGripEnabled(gripEnabled);\n }\n}\n"
+ }
+];
+export function importAnimationScriptExample(project,name){
+ const example=animationScriptExamples.find(e=>e.name===name);
+ if(!example)throw Error('Exemple inconnu.');
+ const folder='Animation';
+ if(project.scripts?.some(s=>s.name===name&&s.folder===folder))throw Error('Ce script existe déjà dans Animation ; aucune donnée écrasée.');
+ const compiled=compileWarScript(example.source);
+ if(!compiled.ok)throw Error('Exemple non compilable.');
+ return applyScriptSave(project,{baseRevision:0,script:{id:newId(),name,folder,source:example.source}}).script;
+}
 const types={
  folder:{label:'Dossier',data:{children:[]}},
  scene:{label:'Scène',data:{entities:[],camera:{x:0,y:0,zoom:1},mode:'3d'}},
@@ -47,6 +78,51 @@ export function downloadProjectDocument(asset){
  const blob=new Blob([JSON.stringify(asset,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download=asset.name.replace(/[^a-z0-9_.-]+/gi,'-')+'.warlike.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
+// Read-only catalogue of models referenced by the current scene; no automatic asset imports.
+export function animationSceneModelIds(entities,isRegistered=model3dById){
+ return [...new Set(entities.map(o=>o.model3dId||(typeof o.assetId==='string'&&isRegistered(o.assetId)?o.assetId:null)).filter(id=>typeof id==='string'&&id.trim()))];
+}
+function openAnimationCatalogue(){
+ if(document.getElementById('animationCatalogueDialog'))return;
+ const dialog=document.createElement('dialog');dialog.id='animationCatalogueDialog';dialog.style.cssText='width:min(760px,90vw);max-height:80vh;overflow:auto;color:inherit;background:var(--panel-bg,#292929);border:1px solid #666;padding:12px';
+ const heading=document.createElement('h3');heading.textContent='Bibliothèque d’animations GLB · scène actuelle';
+ const close=document.createElement('button');close.type='button';close.textContent='Fermer';close.onclick=()=>dialog.close();
+ const search=document.createElement('input');search.type='search';search.placeholder='Rechercher un clip ou un modèle';search.setAttribute('aria-label','Rechercher une animation');
+ const category=document.createElement('select');category.setAttribute('aria-label','Catégorie animation');
+ for(const name of animationCategories){const option=document.createElement('option');option.value=name;option.textContent=name;category.append(option)}
+ const status=document.createElement('p');status.setAttribute('role','status');
+ const list=document.createElement('div');list.style.cssText='max-height:52vh;overflow:auto';
+ const models=[],errors=[];let loading=true;
+ const draw=()=>{
+  const rows=buildReusableAnimationLibrary(models,{query:search.value,category:category.value});
+  status.textContent=(loading?'Chargement… · ':'')+rows.length+' clips · '+errors.length+' modèles indisponibles. Catégories et boucles indicatives, retargeting non vérifié.';
+  list.replaceChildren();
+  for(const row of rows.slice(0,500)){
+   const line=document.createElement('div');line.style.cssText='padding:5px;border-bottom:1px solid #555';
+   line.textContent=row.name+' · '+row.modelId+' · '+row.duration.toFixed(2)+' s · '+row.category;
+   list.append(line);
+  }
+  if(rows.length>500){const more=document.createElement('p');more.textContent='500 premiers résultats ; affinez la recherche.';list.append(more)}
+  if(errors.length){const detail=document.createElement('p');detail.textContent='Indisponibles : '+errors.join(', ');list.append(detail)}
+ };
+ search.oninput=draw;category.onchange=draw;
+ dialog.append(heading,close,search,category,status,list);
+ document.body.append(dialog);
+ const cancel=()=>{if(dialog.open)dialog.close()};
+ document.addEventListener('warlike:project-opened',cancel);
+ dialog.addEventListener('close',()=>{document.removeEventListener('warlike:project-opened',cancel);dialog.remove()},{once:true});
+ dialog.showModal();draw();
+ const ids=animationSceneModelIds(state.entities);
+ void (async()=>{
+  for(const modelId of ids){
+   if(!dialog.isConnected||!dialog.open)return;
+   try{if(!model3dById(modelId))throw Error('Modèle absent');const geometry=await getModelGeometry(modelId);if(geometry.rig)models.push({modelId,rig:geometry.rig});}
+   catch{errors.push(modelId)}
+   if(dialog.isConnected&&dialog.open)draw();
+  }
+  loading=false;if(dialog.isConnected&&dialog.open)draw();
+ })();
+}
 export function mountProjectCreateBrowser(){
  const host=document.querySelector('#projectContent'),toolbar=document.querySelector('#projectPanel > .bottom-tabs');if(!toolbar||!host)return;
  const menu=document.createElement('button');menu.type='button';menu.id='warlikeProjectCreateTrigger';menu.className='warlike-project-create';menu.textContent='＋ Créer un asset';menu.setAttribute('aria-expanded','false');
@@ -64,6 +140,24 @@ export function mountProjectCreateBrowser(){
   catch(error){window.alert('Création impossible : '+error.message)}
  };
  options.prepend(animator);
+ const catalogue=document.createElement('button');catalogue.type='button';catalogue.textContent='Bibliothèque d’animations GLB…';
+ catalogue.onclick=()=>{closeMenu();openAnimationCatalogue()};options.prepend(catalogue);
+ for(const example of animationScriptExamples){
+  const button=document.createElement('button');button.type='button';button.textContent='Animation / '+example.name;
+  button.onclick=()=>{
+   closeMenu();
+   if(state.playing){window.alert('Arrêter Play avant de créer un script.');return}
+   const previous=gameProject.scripts;
+   try{
+    gameProject.scripts=[...(previous||[])];
+    importAnimationScriptExample(gameProject,example.name);
+    if(!saveProject())throw Error('Sauvegarde impossible.');
+    record('Importer '+example.name);notify();
+    document.dispatchEvent(new Event('warlike:project-documents-changed'));
+   }catch(error){gameProject.scripts=previous;window.alert(error.message)}
+  };
+  options.append(button);
+ }
  // A 3D model built from a recipe of parameters (procedural-model-window.js): a GLB asset and its prefab.
  const procedural=document.createElement('button');procedural.type='button';procedural.textContent='Modèle procédural 3D…';procedural.dataset.createKind='procedural-model';
  procedural.title='Générer un modèle 3D à partir d’une recette paramétrable (clôture, colonne, arbre, rocher…)';

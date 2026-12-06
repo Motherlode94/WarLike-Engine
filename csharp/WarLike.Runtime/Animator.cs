@@ -54,6 +54,21 @@ public sealed class Animator : MonoBehaviour {
     }
     public AnimatorStateInfo GetCurrentAnimatorStateInfo(int layerIndex = 0) { if (layerIndex != 0) throw new ArgumentException("Only the base graph has native state information."); return _state; }
     public bool IsInTransition(int layerIndex = 0) { if (layerIndex != 0) throw new ArgumentException("Only the base graph has native state information."); return _transition; }
+    private void GripVector(string method, System.Numerics.Vector3 value) {
+        if (!float.IsFinite(value.X) || !float.IsFinite(value.Y) || !float.IsFinite(value.Z) ||
+            Math.Abs(value.X) >= 1e8f || Math.Abs(value.Y) >= 1e8f || Math.Abs(value.Z) >= 1e8f)
+            throw new ArgumentException("Invalid grip vector.");
+        Enqueue(new(method, "grip", new float[] { value.X, value.Y, value.Z }));
+    }
+    private void GripWeight(string method, float value) {
+        if (!float.IsFinite(value) || value < 0 || value > 1) throw new ArgumentException("Invalid grip weight.");
+        Enqueue(new(method, "grip", value));
+    }
+    public void SetGripEnabled(bool enabled) => Enqueue(new("SetGripEnabled", "grip", enabled));
+    public void SetGripOffset(System.Numerics.Vector3 offset) => GripVector("SetGripOffset", offset);
+    public void SetGripRotation(System.Numerics.Vector3 degrees) => GripVector("SetGripRotation", degrees);
+    public void SetGripWeight(float weight) => GripWeight("SetGripWeight", weight);
+    public void SetGripRotationWeight(float weight) => GripWeight("SetGripRotationWeight", weight);
     public AnimatorCommand[] DrainCommands() { var commands = _commands.ToArray(); _commands.Clear(); return commands; }
     public void ApplySnapshot(JsonElement snapshot) {
         if (snapshot.ValueKind != JsonValueKind.Object) throw new ArgumentException("Animator snapshot must be an object.");

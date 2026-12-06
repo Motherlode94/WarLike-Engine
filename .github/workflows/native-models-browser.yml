@@ -1,0 +1,28 @@
+name: Native 3D Models Browser Acceptance
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-models:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock
+      - run: bash .github/scripts/install-chromium.sh
+      - run: npm run build:runtime
+      - run: node --test tests/native-models-3d.test.mjs
+      - name: Every native model drawn as a polygon mesh with its colours; scene data unchanged
+        run: node scripts/test-native-models-browser.mjs
+      - name: Upload screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-models-browser
+          path: .validation-tools/native-models/
+          if-no-files-found: warn

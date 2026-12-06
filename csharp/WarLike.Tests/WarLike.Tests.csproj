@@ -7,4 +7,5 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup><ProjectReference Include="../WarLike.Runtime/WarLike.Runtime.csproj" /></ItemGroup>
+  <ItemGroup><Compile Include="../../examples/animation/native/*.cs" Link="AnimationExamples/%(Filename)%(Extension)" /></ItemGroup>
 </Project>

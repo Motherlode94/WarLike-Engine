@@ -1,3 +1,4 @@
+import {configureHumanoidTwoHandGrip,inspectAnimationRig} from '../core/skeletal-animation.js';
 import {renderModelCalibration} from './model-calibration-inspector.js';
 import {visiblePivot2d,setSpritePivot2d} from '../core/sprite-pivot-2d.js';
 import {spriteFrameFor} from '../assets/catalog.js';
@@ -516,7 +517,65 @@ function mountAuthoringAudit(root,object){
  };
  const transferTitle=document.createElement('strong');transferTitle.textContent='Retargeting entre modèles GLB';
  transferGroup.append(transferTitle,sourceFile,sourceInput,loadClips,clipsSelect,clipName,fpsInput,transfer,batchSelect,batch);
- scroll.append(heading,button,poseButton,avatarButton,transferGroup,results);
+ const gripGroup=document.createElement('div');gripGroup.className='warlike-glb-retarget-controls';
+ const gripTitle=document.createElement('strong');gripTitle.textContent='IK · Prise à deux mains';
+ const primary=document.createElement('select');primary.setAttribute('aria-label','Main principale');
+ for(const [value,name] of [['right','Droite'],['left','Gauche']]){const option=document.createElement('option');option.value=value;option.textContent=name;primary.append(option)}
+ const currentGrip=()=>object.animationRig?.ik?.find(goal=>goal.anchorBone);
+ const existing=currentGrip();
+ if(existing&&existing.anchorBone===object.animationRig?.avatar?.bones?.leftHand)primary.value='left';
+ const numeric=(label,value,step)=>{
+  const field=document.createElement('label');field.textContent=label;
+  const input=document.createElement('input');input.type='number';input.step=step;input.value=String(value);input.setAttribute('aria-label',label);
+  field.append(input);gripGroup.append(field);return input;
+ };
+ gripGroup.append(gripTitle,primary);
+ const offsets=['X','Y','Z'].map((axis,i)=>numeric('Offset prise '+axis,existing?.target?.[i]??0,'0.01'));
+ const weight=numeric('Poids IK prise',existing?.weight??1,'0.05');weight.min='0';weight.max='1';
+ const orientLabel=document.createElement('label');orientLabel.textContent='Orienter le poignet secondaire';
+ const orient=document.createElement('input');orient.type='checkbox';orient.checked=Array.isArray(existing?.gripRotation);orient.setAttribute('aria-label','Orienter le poignet secondaire');orientLabel.append(orient);gripGroup.append(orientLabel);
+ const rotations=['X','Y','Z'].map((axis,i)=>numeric('Rotation prise '+axis,existing?.gripRotation?.[i]??0,'1'));
+ const rotationWeight=numeric('Poids rotation prise',existing?.rotationWeight??1,'0.05');rotationWeight.min='0';rotationWeight.max='1';
+ const refreshOrientation=()=>{for(const input of [...rotations,rotationWeight])input.disabled=!orient.checked};
+ orient.onchange=refreshOrientation;refreshOrientation();
+ const hint=document.createElement('small');hint.textContent='Offsets dans les unités locales de l’os principal ; rotations XYZ relatives en degrés. Calibrer selon le modèle.';
+ const applyGrip=document.createElement('button');applyGrip.type='button';applyGrip.textContent='Appliquer prise deux mains';
+ const removeGrip=document.createElement('button');removeGrip.type='button';removeGrip.textContent='Supprimer prise deux mains';
+ const refreshGrip=()=>{applyGrip.disabled=state.playing;removeGrip.disabled=state.playing||!currentGrip()};
+ refreshGrip();
+ const isLive=()=>section.isConnected&&!state.playing&&state.entities.includes(object)&&workspace.mode==='3d';
+ applyGrip.onclick=async()=>{
+  if(!isLive()||applyGrip.disabled)return;
+  const values=[...offsets,weight].map(input=>input.valueAsNumber);
+  if(!values.every(Number.isFinite)||values[3]<0||values[3]>1){results.textContent='Offsets et poids IK invalides.';return}
+  const wrist=orient.checked?{gripRotation:rotations.map(input=>input.valueAsNumber),rotationWeight:rotationWeight.valueAsNumber}:{};
+  if(orient.checked&&(!wrist.gripRotation.every(Number.isFinite)||!Number.isFinite(wrist.rotationWeight)||wrist.rotationWeight<0||wrist.rotationWeight>1)){results.textContent='Orientation de prise invalide.';return}
+  const hand=primary.value,baseline=object.animationRig,snapshot=JSON.stringify(baseline),modelId=object.model3dId;
+  const secondary=hand==='right'?'left':'right',tip=baseline?.avatar?.bones?.[secondary+'Hand'];
+  const needsReplace=Boolean(baseline?.ik?.some(goal=>goal.anchorBone||goal.type==='twoBone'&&goal.tip===tip));
+  if(needsReplace&&!window.confirm('Remplacer la prise relative ou la contrainte de la main secondaire ?'))return;
+  applyGrip.disabled=true;removeGrip.disabled=true;
+  try{
+   const geometry=await getModelGeometry(modelId);
+   if(!isLive()||object.model3dId!==modelId||object.animationRig!==baseline||JSON.stringify(object.animationRig)!==snapshot)throw Error('Contexte modifié pendant le chargement.');
+   if(!geometry.rig?.skins?.some(s=>s.joints?.length))throw Error('Personnage skinné requis.');
+   const staged={animationRig:structuredClone(baseline)};
+   if(needsReplace&&staged.animationRig)staged.animationRig.ik=(staged.animationRig.ik||[]).filter(goal=>!goal.anchorBone);
+   configureHumanoidTwoHandGrip(staged,geometry.rig,{primary:hand,offset:values.slice(0,3),weight:values[3],...wrist,replace:needsReplace});
+   object.animationRig=staged.animationRig;
+   record('Inspector : prise à deux mains');results.textContent='Prise à deux mains enregistrée.';notify();
+  }catch(error){if(section.isConnected)results.textContent='Prise IK refusée : '+error.message}
+  finally{refreshGrip()}
+ };
+ removeGrip.onclick=()=>{
+  if(!isLive()||removeGrip.disabled||!currentGrip())return;
+  if(!window.confirm('Supprimer la prise à deux mains ?'))return;
+  const config=structuredClone(object.animationRig);config.ik=config.ik.filter(goal=>!goal.anchorBone);
+  const errors=inspectAnimationRig(config);if(errors.length){results.textContent=errors.join('; ');return}
+  object.animationRig=config;record('Inspector : supprimer prise à deux mains');results.textContent='Prise à deux mains supprimée.';refreshGrip();notify();
+ };
+ gripGroup.append(hint,applyGrip,removeGrip);
+ scroll.append(heading,button,poseButton,avatarButton,transferGroup,gripGroup,results);
 }
 export function renderInspector(){initAssetInspection(renderInspector);const root=document.querySelector('#properties');const objects=inspectedObjects(),o=objects.at(-1),asset=inspectedAsset();const signature=inspectorContext()+':'+(asset?'asset:'+asset.id:objects.map(object=>object.id).join(','));
 // During Play the values stay editable: a field being typed in is not rebuilt under the cursor.

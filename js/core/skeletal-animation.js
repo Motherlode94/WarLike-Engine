@@ -27,7 +27,7 @@ export function inspectAnimationRig(config){
  }
  if(new Set(config.clips.map(c=>c?.name)).size!==config.clips.length)errors.push('Noms de clips squelettiques dupliqués.');
  if(config.playOnStart&&!config.clips.some(c=>c.name===config.activeClip))errors.push('Clip squelettique de démarrage absent.');
- if(config.ik!=null&&(!Array.isArray(config.ik)||config.ik.length>12||config.ik.some(c=>!c||!['twoBone','lookAt'].includes(c.type)||typeof c.bone!=='string'||!c.bone||!Number.isFinite(c.weight)||c.weight<0||c.weight>1||!vector(c.target)||c.pole!=null&&!vector(c.pole)||c.type==='twoBone'&&(typeof c.mid!=='string'||typeof c.tip!=='string')||c.forward!=null&&(!vector(c.forward)||Math.hypot(...c.forward)<1e-8)||c.maxStep!=null&&(!Number.isFinite(c.maxStep)||c.maxStep<0||c.maxStep>5)||c.footOffset!=null&&(!Number.isFinite(c.footOffset)||Math.abs(c.footOffset)>2)||c.targetId!=null&&(!Number.isSafeInteger(c.targetId)||c.targetId<=0)||c.maxAngle!=null&&(!Number.isFinite(c.maxAngle)||c.maxAngle<0||c.maxAngle>180))))errors.push('Contrainte IK invalide.');
+ if(config.ik!=null&&(!Array.isArray(config.ik)||config.ik.length>12||config.ik.some(c=>!c||!['twoBone','lookAt'].includes(c.type)||typeof c.bone!=='string'||!c.bone||!Number.isFinite(c.weight)||c.weight<0||c.weight>1||!vector(c.target)||c.pole!=null&&!vector(c.pole)||c.type==='twoBone'&&(typeof c.mid!=='string'||typeof c.tip!=='string')||c.forward!=null&&(!vector(c.forward)||Math.hypot(...c.forward)<1e-8)||c.maxStep!=null&&(!Number.isFinite(c.maxStep)||c.maxStep<0||c.maxStep>5)||c.footOffset!=null&&(!Number.isFinite(c.footOffset)||Math.abs(c.footOffset)>2)||c.targetId!=null&&(!Number.isSafeInteger(c.targetId)||c.targetId<=0)||c.anchorBone!=null&&(c.type!=='twoBone'||typeof c.anchorBone!=='string'||!c.anchorBone||c.anchorBone.length>160||c.targetId!=null||c.ground||[c.bone,c.mid,c.tip].includes(c.anchorBone))||c.gripRotation!=null&&(!c.anchorBone||!vector(c.gripRotation))||c.rotationWeight!=null&&(!c.gripRotation||!Number.isFinite(c.rotationWeight)||c.rotationWeight<0||c.rotationWeight>1)||c.maxAngle!=null&&(!Number.isFinite(c.maxAngle)||c.maxAngle<0||c.maxAngle>180))))errors.push('Contrainte IK invalide.');
  const root=config.rootMotion;if(root&&(typeof root.bone!=='string'||root.enabled&&!root.bone||root.axes!=null&&(!Array.isArray(root.axes)||root.axes.some(a=>!['x','y','z'].includes(a)))||root.rotation!=null&&typeof root.rotation!=='boolean'))errors.push('Root motion : os ou axes invalides.');
  return [...new Set(errors)];
 }
@@ -181,9 +181,10 @@ export function sampleEntityRigPose(owner,g,options={},entities=[]){
  else if((!owner.animatorGraph||owner.animatorGraph.enabled===false)&&frame?.clip)pose=sampleRigPose(rig,clips.find(c=>c.name===frame.clip),frame.time,{loop:frame.loop});else pose=sampleRigPose(rig,null,0,options);
  if(config?.enabled===false||!config)return pose;
  if(!preview&&config.rootMotion?.enabled){const root=config.rootMotion,index=rig.nodes.findIndex(n=>n.name===root.bone);if(index>=0){const node=pose.nodes[index],rest=sampleRigPose(rig,null,0),world=position(pose,index),baseline=position(rest,index);for(const axis of root.axes||['x','z'])world[['x','y','z'].indexOf(axis)]=baseline[['x','y','z'].indexOf(axis)];const parent=rig.parents[index];if(root.rotation){const worldPose=poseFromNodes(rig,pose.nodes),restPose=poseFromNodes(rig,rest.nodes),amount=wrapAngle(yaw(worldPose.rotations[index])-yaw(restPose.rotations[index])),corrected=quaternionMultiply(axisAngle([0,1,0],-amount),worldPose.rotations[index]);node.rotation=parent>=0?quaternionMultiply(inverse(worldPose.rotations[parent]),corrected):corrected;}node.translation=parent>=0?inverseTransformPoint(pose.world[parent],world):world;delete node.matrix;pose=poseFromNodes(rig,pose.nodes);}}
- const goals=(config.ik||[]).map(goal=>{let target=goal.target;if(goal.targetId){const entity=entities.find(o=>o.id===goal.targetId);if(!entity)return {...goal,enabled:false};target=worldToModel(owner,g,add([(entity.x+entity.w/2)/64,entity.elevation3d||0,(entity.y+(entity.depth3d||entity.h)/2)/64],goal.target));}else if(goal.ground&&goal.type==='twoBone'){const tip=rig.nodes.findIndex(n=>n.name===goal.tip);if(tip<0)return {...goal,enabled:false};let world=modelToWorld(owner,g,position(pose,tip)),height=0;for(const entity of entities){if(entity===owner||!solidBody3d(entity))continue;const b=collisionBox3d(entity);if(world[0]*64>=b.x&&world[0]*64<=b.x+b.w&&world[2]*64>=b.y&&world[2]*64<=b.y+b.d){const top=(b.z+b.h)/64;if(top<world[1]+(goal.maxStep??.6))height=Math.max(height,top)}}world[1]=height+(goal.footOffset??.04);target=worldToModel(owner,g,world);}return {...goal,target};});const constrained=constrainRigPose(rig,pose,goals);
+ const goals=(config.ik||[]).filter(goal=>!goal.anchorBone).map(goal=>{let target=goal.target;if(goal.targetId){const entity=entities.find(o=>o.id===goal.targetId);if(!entity)return {...goal,enabled:false};target=worldToModel(owner,g,add([(entity.x+entity.w/2)/64,entity.elevation3d||0,(entity.y+(entity.depth3d||entity.h)/2)/64],goal.target));}else if(goal.ground&&goal.type==='twoBone'){const tip=rig.nodes.findIndex(n=>n.name===goal.tip);if(tip<0)return {...goal,enabled:false};let world=modelToWorld(owner,g,position(pose,tip)),height=0;for(const entity of entities){if(entity===owner||!solidBody3d(entity))continue;const b=collisionBox3d(entity);if(world[0]*64>=b.x&&world[0]*64<=b.x+b.w&&world[2]*64>=b.y&&world[2]*64<=b.y+b.d){const top=(b.z+b.h)/64;if(top<world[1]+(goal.maxStep??.6))height=Math.max(height,top)}}world[1]=height+(goal.footOffset??.04);target=worldToModel(owner,g,world);}return {...goal,target};});const constrained=constrainRigPose(rig,pose,goals);
  // Foot IK of the Animator state applies to the animated pose, not to a clip previewed in the Skeletal Studio.
- return preview?constrained:footIk(constrained);
+ const base=preview?constrained:footIk(constrained);
+ return applyRelativeHandIK(rig,base,config.ik);
 }
 
 // Author a generic humanoid hand IK constraint against a scene marker.
@@ -250,4 +251,97 @@ export function configureHumanoidFootIK(owner,rig,{side='left',weight=1,maxStep=
  if(index>=0)ik[index]=goal;else ik.push(goal);
  config.ik=ik;const errors=inspectAnimationRig(config);if(errors.length)throw Error(errors.join('; '));
  owner.animationRig=config;return goal;
+}
+
+// Resolve the support grip from the current primary-hand pose, not from a
+// socket GameObject updated by the renderer. Offset is in primary bone units.
+export function applyRelativeHandIK(rig,pose,goals=[]){
+ let result=pose;
+ for(const goal of goals||[]){
+  if(!goal.anchorBone||goal.enabled===false||!(goal.weight>0))continue;
+  const matches=name=>rig.nodes.map((n,i)=>n.name===name?i:-1).filter(i=>i>=0);
+  const a=matches(goal.anchorBone),r=matches(goal.bone),m=matches(goal.mid),t=matches(goal.tip);
+  if([a,r,m,t].some(x=>x.length!==1)||!vector(goal.target))continue;
+  if(rig.parents[m[0]]!==r[0]||rig.parents[t[0]]!==m[0])continue;
+  // Reject anchors within the constrained subtree, including helper bones.
+  let current=a[0],cycle=false;
+  for(let i=0;current>=0&&i<=rig.nodes.length;i++,current=rig.parents[current]){
+   if(current===r[0]||i===rig.nodes.length){cycle=true;break;}
+  }
+  if(cycle)continue;
+  const matrix=result.world[a[0]],[x,y,z]=goal.target;
+  const target=[matrix[0]*x+matrix[4]*y+matrix[8]*z+matrix[12],matrix[1]*x+matrix[5]*y+matrix[9]*z+matrix[13],matrix[2]*x+matrix[6]*y+matrix[10]*z+matrix[14]];
+  if(!target.every(Number.isFinite))continue;
+  result=constrainRigPose(rig,result,[{...goal,target}]);
+  // The secondary wrist follows the current anchor orientation independently
+  // of position, preserving the original rotation when not explicitly enabled.
+  if(vector(goal.gripRotation)){
+   const blend=clamp(goal.weight*(goal.rotationWeight??1),0,1);
+   if(blend>0){
+    const tip=t[0],parent=rig.parents[tip];
+    const desired=quaternionMultiply(qnorm(result.rotations[a[0]]),eulerQuaternion(goal.gripRotation));
+    const local=parent>=0?quaternionMultiply(inverse(qnorm(result.rotations[parent])),desired):desired;
+    const nodes=result.nodes.slice(),node={...nodes[tip],rotation:slerpQuaternion(nodes[tip].rotation,qnorm(local),blend)};
+    delete node.matrix;nodes[tip]=node;
+    const diagnostics=result.diagnostics;
+    result={...poseFromNodes(rig,nodes),diagnostics};
+   }
+  }
+ }
+ return result;
+}
+export function configureHumanoidTwoHandGrip(owner,rig,{primary='right',offset,pole,weight=1,gripRotation,rotationWeight,replace=false}={}){
+ if(!owner||!['left','right'].includes(primary)||!vector(offset))throw Error('Prise deux mains invalide.');
+ const config=structuredClone(owner.animationRig||defaultAnimationRig()),avatar=config.avatar;
+ if(!avatar||avatar.enabled===false||inspectHumanoidAvatar(avatar,rig).length)throw Error('Avatar humanoïde valide requis.');
+ const secondary=primary==='right'?'left':'right';
+ const [bone,mid,tip]=['UpperArm','LowerArm','Hand'].map(slot=>avatar.bones[secondary+slot]);
+ const anchorBone=avatar.bones[primary+'Hand'],indices=[bone,mid,tip].map(name=>rig.nodes.findIndex(n=>n.name===name));
+ if(indices.some(i=>i<0)||rig.parents[indices[1]]!==indices[0]||rig.parents[indices[2]]!==indices[1])throw Error('Chaîne directe bras, avant-bras, main requise.');
+ const ik=[...(config.ik||[])],previous=ik.findIndex(c=>c.type==='twoBone'&&c.tip===tip);
+ if(ik.some((c,i)=>i!==previous&&c.anchorBone))throw Error('Une seule prise relative par Avatar est autorisée.');
+ if(previous>=0&&!replace)throw Error('Remplacement explicite requis.');
+ const goal={type:'twoBone',enabled:true,bone,mid,tip,anchorBone,target:[...offset],weight,...(pole==null?{}:{pole:[...pole]}),...(gripRotation==null?{}:{gripRotation:structuredClone(gripRotation)}),...(rotationWeight==null?{}:{rotationWeight})};
+ if(previous>=0)ik[previous]=goal;else ik.push(goal);
+ config.ik=ik;
+ const errors=inspectAnimationRig(config);if(errors.length)throw Error(errors.join('; '));
+ owner.animationRig=config;return goal;
+}
+
+ // Script commands edit an existing authored grip, never create a new rig.
+ export function applyGripCommand(owner,method,value){
+  const config=owner.animationRig,goals=config?.ik?.filter(g=>g.anchorBone)||[];
+  if(config?.enabled===false||goals.length!==1)throw Error('Prise IK relative unique requise.');
+  const goal=goals[0],next={...goal};
+  if(method==='SetGripEnabled'){if(typeof value!=='boolean')throw Error('Booléen requis.');next.enabled=value;}
+  else if(method==='SetGripOffset'||method==='SetGripRotation'){
+   if(!vector(value))throw Error('Vecteur de prise invalide.');
+   next[method==='SetGripOffset'?'target':'gripRotation']=[...value];
+  }else if(method==='SetGripWeight'||method==='SetGripRotationWeight'){
+   if(!Number.isFinite(value)||value<0||value>1)throw Error('Poids IK entre 0 et 1 requis.');
+   if(method==='SetGripRotationWeight'&&!goal.gripRotation)throw Error('Orientation de prise non configurée.');
+   next[method==='SetGripWeight'?'weight':'rotationWeight']=value;
+  }else throw Error('Commande de prise inconnue.');
+  Object.assign(goal,next);
+ }
+
+// Read-only geometric reach diagnostic for a sampled pose.
+// Distances use rig space, not normalized scene metres.
+export function inspectGripReach(rig,pose,goal){
+ if(!goal?.anchorBone||!vector(goal.target))throw Error('Prise relative invalide.');
+ const indices=[goal.anchorBone,goal.bone,goal.mid,goal.tip].map(name=>{
+  const matches=rig.nodes.map((n,i)=>n.name===name?i:-1).filter(i=>i>=0);
+  if(matches.length!==1)throw Error('Os absent ou ambigu.');
+  return matches[0];
+ });
+ const [anchor,root,mid,tip]=indices;
+ if(rig.parents[mid]!==root||rig.parents[tip]!==mid)throw Error('Chaîne de bras invalide.');
+ const matrix=pose.world[anchor],[x,y,z]=goal.target;
+ const target=[matrix[0]*x+matrix[4]*y+matrix[8]*z+matrix[12],matrix[1]*x+matrix[5]*y+matrix[9]*z+matrix[13],matrix[2]*x+matrix[6]*y+matrix[10]*z+matrix[14]];
+ const position=i=>Array.from(pose.world[i].slice(12,15));
+ const distance=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
+ const upper=distance(position(root),position(mid)),lower=distance(position(mid),position(tip));
+ const reach=distance(position(root),target),minimum=Math.abs(upper-lower),maximum=upper+lower;
+ if(![upper,lower,reach,...target].every(Number.isFinite)||upper<=1e-8||lower<=1e-8)throw Error('Géométrie de bras invalide.');
+ return {target,upper,lower,minimum,maximum,reach,error:distance(position(tip),target),classification:reach>maximum+1e-6?'too-far':reach<minimum-1e-6?'too-close':'geometrically-reachable'};
 }

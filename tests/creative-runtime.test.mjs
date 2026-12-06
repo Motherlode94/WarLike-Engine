@@ -94,3 +94,12 @@ test('3D: a landing bounce of a few centimetres plays neither « jump » nor « 
   const q={id:3,x:0,y:0,grounded2d:true,animatorGraph:make()};stepAnimator(q,dt,{mode:'2d'});q.grounded2d=false;assert.equal(stepAnimator(q,dt,{mode:'2d'}).stateId,'fall');
  }
 });
+
+test('AN.23 Blueprint and WarNode shared runtime applies authored grip actions',()=>{
+ const o=actor();o.animationRig={enabled:true,clips:[],ik:[{type:'twoBone',bone:'Arm',mid:'Forearm',tip:'Hand',anchorBone:'OtherHand',target:[0,0,0],weight:1,enabled:false}]};
+ const instructions=[{type:'gripEnabled',value:'true'},{type:'gripOffset',x:.25,y:.5,z:.75},{type:'gripRotation',x:10,y:20,z:30},{type:'gripWeight',value:.5},{type:'gripRotationWeight',value:.75}];
+ for(const a of instructions){assert.ok(sequenceInstructions.includes(a.type));assert.ok(instructionLabels[a.type]);assert.ok(actionFields(a.type).length)}
+ o.sequence={enabled:true,event:'start',once:true,instructions};
+ resetSequences();updateSequences(.05,{playing:true,entities:[o],player:o,mode:'3d',keys:new Set()});
+ const g=o.animationRig.ik[0];assert.equal(g.enabled,true);assert.deepEqual(g.target,[.25,.5,.75]);assert.deepEqual(g.gripRotation,[10,20,30]);assert.equal(g.weight,.5);assert.equal(g.rotationWeight,.75);
+});

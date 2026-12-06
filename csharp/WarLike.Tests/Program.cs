@@ -142,6 +142,14 @@ Test("native Animator typed values, triggers and command consumption", () => {
     animator.SetFloat("pace", 2.5f); animator.SetTrigger("attackRequest"); animator.Play("attack", 0, .25f);
     Check(animator.GetFloat("pace") == 2.5f && animator.GetBool("attackRequest"), "Native Animator values were not shared.");
     var commands = animator.DrainCommands(); Check(commands.Length == 3 && commands[2].Method == "Play", "Commands missing or reordered.");
+    animator.SetGripOffset(new System.Numerics.Vector3(1, 2, 3));
+    animator.SetGripRotation(new System.Numerics.Vector3(10, 20, 30));
+    animator.SetGripWeight(.5f);
+    animator.SetGripRotationWeight(.75f);
+    animator.SetGripEnabled(false);
+    var grips = animator.DrainCommands();
+    Check(grips.Length == 5 && grips[0].Method == "SetGripOffset" && grips[0].Value is float[] offset && offset.SequenceEqual(new float[] { 1, 2, 3 }), "Grip vector payload invalid.");
+    Check(grips[4].Method == "SetGripEnabled" && grips[4].Value is false, "Grip enable payload invalid.");
     Check(animator.DrainCommands().Length == 0, "Commands replayed.");
     Reject(() => animator.SetFloat("pace", float.NaN)); Reject(() => animator.SetBool("pace", true)); Reject(() => animator.Play("missing"));
 });
@@ -151,6 +159,23 @@ Test("Animator receives browser state and is available to native components", ()
     world.ApplySharedFrame(Json("""[{"id":1,"x":0,"y":0,"elevation3d":0,"rotation":0,"hp":100,"enabled":true,"animator":{"stateId":"idle","normalizedTime":0.5,"transition":true,"parameters":{"speed":2}}}]"""));
     Check(animator!.GetCurrentAnimatorStateInfo().IsName("idle") && animator.IsInTransition() && animator.GetFloat("speed") == 2, "Shared Animator snapshot missing.");
     animator.CrossFade("idle", .2f); Check(animator.DrainCommands()[0].Method == "CrossFade", "CrossFade missing.");
+});
+Test("AN.25 native animation examples execute their actual source files", () => {
+    using var world = GameWorld.FromWarLikeJson("""{"entities":[{"id":1,"name":"Actor","x":0,"y":0,"animatorGraph":{"states":[{"id":"idle"}],"parameters":[{"name":"pace","type":"float","default":0},{"name":"active","type":"bool","default":false}]}}]}""");
+    var actor = world.Actors[0];
+    var animator = actor.GetComponent<Animator>()!;
+    animator.ApplySnapshot(Json("""{"stateId":"idle","normalizedTime":0.5,"transition":true}"""));
+    world.AddComponent(actor,new AnimatorParameters { pace=2.5f,active=true });
+    var monitor = world.AddComponent(actor,new AnimatorStateMonitor());
+    world.AddComponent(actor,new GripSettings { gripOffset=new Vector3(1,2,3),gripRotation=new Vector3(10,20,30),gripWeight=.5f,rotationWeight=.75f,gripEnabled=true });
+    world.Tick(.05f);
+    Check(animator.GetFloat("pace")==2.5f && animator.GetBool("active"),"Example parameter writes missing.");
+    Check(monitor.idle && monitor.progress==.5f && monitor.transition,"Example state snapshot missing.");
+    var commands=animator.DrainCommands();
+    var grip=commands.Where(c=>c.Method.StartsWith("SetGrip")).ToArray();
+    Check(grip.Length==5 && grip[0].Value is float[] offset && offset.SequenceEqual(new float[]{1,2,3}) && grip[4].Value is true,"Example grip commands missing.");
+    world.Tick(.05f);
+    Check(!animator.DrainCommands().Any(c=>c.Method.StartsWith("SetGrip")),"Start grip commands unexpectedly repeated.");
 });
 Test("invalid Animator snapshots do not partially change a native scene", () => {
     using var world = GameWorld.FromWarLikeJson("""{"entities":[{"id":1,"x":0,"y":0}]}""");

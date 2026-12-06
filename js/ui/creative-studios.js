@@ -10,7 +10,7 @@ import {defaultAnimatorGraph,inspectAnimatorGraph,playAnimatorState,setAnimatorP
 import {sourceAnimationLibrary,animationCategories,uniqueAnimationName} from '../core/animation-library.js';
 import {createCharacterAnimatorGraph} from '../core/animator-model-template.js';
 import {defaultFxEmitter,fxPresets,emitFx,fxRuntime,fxCenter} from '../core/fx-runtime.js';
-import {getModelGeometry} from '../assets/real-models-3d.js';
+import {getModelGeometry,realModels3d,importedModels3d} from '../assets/real-models-3d.js';
 import {makeWindowResizable} from './resizable-window.js';
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n};
 const clipCache=new Map(),boneCache=new Map(),durationCache=new Map(),profileClipCache=new Map();
@@ -116,18 +116,23 @@ export function initCreativeStudios(){
    const rect=world.getBoundingClientRect(),scale=rect.width/world.offsetWidth||1;
    addClip(row,Math.max(0,Math.min(1100,(e.clientX-rect.left)/scale)),Math.max(0,Math.min(1000,(e.clientY-rect.top)/scale)));
   }catch(error){feedback.textContent=error.message;}});
-  // Explicit transfer from another model already present in the scene.
+  // Explicit transfer from catalog, imported assets or another scene model.
   const transfer=el('details','animation-model-library');transfer.append(el('summary','','Animations réutilisables · transfert humanoïde'));
   const sourceSelect=el('select'),clipSelect=el('select'),transferStatus=el('p','creative-status');
   sourceSelect.setAttribute('aria-label','Modèle source du clip Animator');clipSelect.setAttribute('aria-label','Clip à transférer');transferStatus.setAttribute('role','status');
   const sourceObjects=state.entities.filter(e=>e.id!==o.id&&(e.model3dId||e.assetId));
-  const sources=new Map();for(const e of sourceObjects){const id=e.model3dId||e.assetId;if(id!==modelId&&!sources.has(id))sources.set(id,e);}
-  const empty=el('option','','Choisir un modèle source');empty.value='';sourceSelect.append(empty);
-  for(const [id,e] of sources){const option=el('option','',e.name);option.value=id;sourceSelect.append(option);}
-  transfer.append(sourceSelect,clipSelect,transferStatus);body.insertBefore(transfer,layout);
+  const sources=new Map();for(const a of realModels3d)if(a.id!==modelId&&a.animationClips?.length)sources.set(a.id,{name:a.name,origin:'Bibliothèque'});
+  for(const [id,a] of importedModels3d)if(id!==modelId)sources.set(id,{name:a.name,origin:'Import local'});
+  for(const e of sourceObjects){const id=e.model3dId||e.assetId;if(id!==modelId&&!sources.has(id))sources.set(id,{name:e.name,origin:'Scène'});}
+  const assetSearch=el('input');assetSearch.type='search';assetSearch.placeholder='Rechercher un modèle animé…';assetSearch.setAttribute('aria-label','Rechercher un asset animation');assetSearch.disabled=state.playing;
+  const drawSources=()=>{const previous=sourceSelect.value;sourceSelect.replaceChildren();const empty=el('option','','Choisir un modèle source');empty.value='';sourceSelect.append(empty);
+   for(const [id,a] of [...sources].sort((a,b)=>a[1].name.localeCompare(b[1].name))){if(id!==previous&&!(a.name+' '+a.origin).toLowerCase().includes(assetSearch.value.trim().toLowerCase()))continue;const option=el('option','',a.name+' · '+a.origin);option.value=id;sourceSelect.append(option);}
+   sourceSelect.value=previous||'';
+  };drawSources();assetSearch.oninput=drawSources;
+  transfer.append(assetSearch,sourceSelect,clipSelect,transferStatus);body.insertBefore(transfer,layout);
   let generation=0,sourceGeometry=null,busy=false;
   const valid=()=>transfer.isConnected&&!animator.hidden&&!state.playing&&owner()===o&&o.animatorGraph===graph&&(o.model3dId||o.assetId)===modelId;
-  const applyTransfer=async()=>{
+  const applyTransfer=async(x=60,y=120)=>{
    if(!valid()||busy||!sourceGeometry||!clipSelect.value)return;
    const request=generation,sourceId=sourceSelect.value,source=sourceGeometry,clipName=clipSelect.value;
    busy=true;apply.disabled=true;
@@ -145,12 +150,12 @@ export function initCreativeStudios(){
     const next={...config,clips:[...config.clips,clip]};
     const errors=inspectAnimationRig(next);if(errors.length)throw Error(errors.join(' · '));
     let id='state-'+Date.now().toString(36),i=2;while(graph.states.some(s=>s.id===id))id='state-'+Date.now().toString(36)+'-'+i++;
-    const item={id,name,clip:name,loop:clip.loop,speed:1,duration:clip.duration,x:60,y:120,events:[]};
+    const item={id,name,clip:name,loop:clip.loop,speed:1,duration:clip.duration,x,y,events:[]};
     const graphErrors=inspectAnimatorGraph({...graph,states:[...graph.states,item]});if(graphErrors.length)throw Error(graphErrors.join(' · '));
     o.animationRig=next;graph.states.push(item);selectedState=id;save('Transférer animation humanoïde depuis '+sourceId);renderAnimator();
    }catch(error){transferStatus.textContent=error.message;}finally{busy=false;apply.disabled=!valid()||!clipSelect.value;}
   };
-  const apply=button(transfer,'Transférer et ajouter au graphe',applyTransfer,true);
+  const apply=button(transfer,'Transférer et ajouter au graphe',()=>applyTransfer(),true);
   sourceSelect.disabled=state.playing;clipSelect.disabled=true;
   sourceSelect.onchange=async()=>{const request=++generation,id=sourceSelect.value;sourceGeometry=null;clipSelect.replaceChildren();clipSelect.disabled=apply.disabled=true;if(!id)return;
    try{const g=await getModelGeometry(id);if(!valid()||request!==generation)return;if(!g.rig)throw Error('Squelette source absent.');
@@ -158,6 +163,19 @@ export function initCreativeStudios(){
     clipSelect.disabled=!clipSelect.value;apply.disabled=!clipSelect.value;transferStatus.textContent='Vérifier la pose transférée avant utilisation.';
    }catch(error){if(request===generation)transferStatus.textContent=error.message;}
   };
+  const transferMime='application/x-warlike-retarget-clip';
+  const dragClip=el('button','','Glisser le clip transféré vers le graphe');dragClip.type='button';dragClip.draggable=true;dragClip.disabled=true;transfer.append(dragClip);
+  const refreshDrag=()=>dragClip.disabled=!valid()||busy||!sourceGeometry||!clipSelect.value;
+  clipSelect.addEventListener('change',refreshDrag);sourceSelect.addEventListener('change',refreshDrag);
+  const originalLoad=sourceSelect.onchange;sourceSelect.onchange=async()=>{dragClip.disabled=true;await originalLoad();refreshDrag();};
+  dragClip.onclick=()=>applyTransfer();
+  dragClip.ondragstart=e=>{if(dragClip.disabled||!valid()||!e.dataTransfer){e.preventDefault();return;}e.dataTransfer.setData(transferMime,JSON.stringify({target:o.id,modelId,sourceId:sourceSelect.value,clip:clipSelect.value,generation}));e.dataTransfer.effectAllowed='copy';};
+  board.addEventListener('dragover',e=>{if(valid()&&Array.from(e.dataTransfer?.types||[]).includes(transferMime)){e.preventDefault();e.dataTransfer.dropEffect='copy';}});
+  board.addEventListener('drop',e=>{if(!valid()||!Array.from(e.dataTransfer?.types||[]).includes(transferMime))return;e.preventDefault();try{const token=JSON.parse(e.dataTransfer.getData(transferMime));
+   if(token.target!==o.id||token.modelId!==modelId||token.generation!==generation||token.sourceId!==sourceSelect.value||token.clip!==clipSelect.value)throw Error('Sélection du transfert périmée.');
+   const rect=world.getBoundingClientRect(),scale=rect.width/world.offsetWidth||1;
+   void applyTransfer(Math.max(0,Math.min(1100,(e.clientX-rect.left)/scale)),Math.max(0,Math.min(1000,(e.clientY-rect.top)/scale)));
+  }catch(error){transferStatus.textContent=error.message;}});
   // Visual connections edit the existing executable graph, not a parallel UI model.
   let transitionSource=null;
   const connect=button(toolbar,'Connecter deux états',()=>{transitionSource=selectedState;connect.textContent='Choisir la destination';connect.setAttribute('aria-pressed','true')});

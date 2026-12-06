@@ -88,6 +88,36 @@ verify.beforePlay=async(page,mode,exported)=>{
   for(let y=8;y<r.height;y+=30)for(let x=8;x<r.width;x+=30)if(!resolveAnimatorSceneTarget({clientX:r.left+x,clientY:r.top+y},canvas,mode))return {x,y};
   throw Error('No empty scene drop point available');
  },mode);
+ // Exercise each supported language on every destination without executing
+ // these temporary scripts in the Web export (native C# needs its own backend).
+ await folder('project-scripts');
+ const matrix=[
+  ['matrix-wls','Matrix.wls','Start() {}','warScripts'],
+  ['matrix-gd','Matrix.gd','extends Node3D\\nfunc _ready() -> void:\\n    pass','warScripts'],
+  ['matrix-js','Matrix.js','export function Start(ctx) {}','webScripts'],
+  ['matrix-ts','Matrix.ts','export function Start(ctx) {}','webScripts'],
+  ['matrix-cs','Matrix.cs','using WarLike.Runtime; public class Matrix : MonoBehaviour {}','csharpScript']
+ ];
+ await page.evaluate(async rows=>{
+  const load=p=>globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__(p):import(p);
+  const [{gameProject},{notify}]=await Promise.all([load('/js/core/game-project.js'),load('/js/core/state.js')]);
+  for(const [id,name,source] of rows)gameProject.scripts.push({id,name,source,revision:1});
+  notify();document.dispatchEvent(new Event('warlike:project-documents-changed'));
+ },matrix);
+ const beforeMatrix=await snapshot();
+ for(const [id,name,sourceText,component] of matrix){
+  const has=(objects,target)=>{const value=objects.find(o=>o.id===target)[component];return component==='csharpScript'?value?.scriptId===id:value?.some(s=>s.scriptId===id)};
+  await source(id).dragTo(row(10));assert(has(await snapshot(),10),name+' Hierarchy');
+  await select([30]);await source(id).click();await page.locator('#properties .inspector-asset-metadata').waitFor();
+  await source(id).dragTo(page.locator('#properties'));assert(has(await snapshot(),30),name+' Inspector');
+  await source(id).dragTo(canvas,{targetPosition:scenePoint});assert(has(await snapshot(),40),name+' Scene');
+ }
+ await page.evaluate(async ({rows,entities})=>{
+  const load=p=>globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__(p):import(p);
+  const [{gameProject},{state,notify},{record}]=await Promise.all([load('/js/core/game-project.js'),load('/js/core/state.js'),load('/js/core/history.js')]);
+  const ids=new Set(rows.map(r=>r[0]));gameProject.scripts=gameProject.scripts.filter(s=>!ids.has(s.id));
+  state.entities.splice(0,state.entities.length,...entities);state.selected=[40];record('Remove temporary language matrix');notify();document.dispatchEvent(new Event('warlike:project-documents-changed'));
+ },{rows:matrix,entities:beforeMatrix});
  await folder('project-scripts');const beforeEmpty=await snapshot();await source('drag-js').dragTo(canvas,{targetPosition:empty});assert.deepEqual(await snapshot(),beforeEmpty,'Empty Scene drop preserves all objects');
  await captureBrowserFrame(page,new URL('../.validation-tools/native-editor-drag-drop/'+mode+'-authored.png',import.meta.url).pathname);
 };

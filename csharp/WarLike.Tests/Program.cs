@@ -142,6 +142,14 @@ Test("native Animator typed values, triggers and command consumption", () => {
     animator.SetFloat("pace", 2.5f); animator.SetTrigger("attackRequest"); animator.Play("attack", 0, .25f);
     Check(animator.GetFloat("pace") == 2.5f && animator.GetBool("attackRequest"), "Native Animator values were not shared.");
     var commands = animator.DrainCommands(); Check(commands.Length == 3 && commands[2].Method == "Play", "Commands missing or reordered.");
+    animator.SetGripOffset(new System.Numerics.Vector3(1, 2, 3));
+    animator.SetGripRotation(new System.Numerics.Vector3(10, 20, 30));
+    animator.SetGripWeight(.5f);
+    animator.SetGripRotationWeight(.75f);
+    animator.SetGripEnabled(false);
+    var grips = animator.DrainCommands();
+    Check(grips.Length == 5 && grips[0].Method == "SetGripOffset" && grips[0].Value is float[] offset && offset.SequenceEqual(new float[] { 1, 2, 3 }), "Grip vector payload invalid.");
+    Check(grips[4].Method == "SetGripEnabled" && grips[4].Value is false, "Grip enable payload invalid.");
     Check(animator.DrainCommands().Length == 0, "Commands replayed.");
     Reject(() => animator.SetFloat("pace", float.NaN)); Reject(() => animator.SetBool("pace", true)); Reject(() => animator.Play("missing"));
 });

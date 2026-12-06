@@ -1,3 +1,4 @@
+import {applyGripCommand} from './skeletal-animation.js';
 import {animatorStateInfo} from './animator-graph.js';
 import {inputActionPressed} from './input-actions.js';
 import {getEnvironment,setEnvironment,setEnvironmentSwitch,getWeatherType,setWeatherType,setHazeColor} from './environment-controls.js';
@@ -111,7 +112,7 @@ export const UNITY_METHODS=Object.freeze({
  Rigidbody2D:{...comp,AddForce:'void',AddRelativeForce:'void',AddTorque:'void',MovePosition:'void',MoveRotation:'void',Sleep:'void',WakeUp:'void',IsTouching:B},
  CharacterController:{...comp,Move:'CollisionFlags',SimpleMove:B},
  Collider:{...comp,ClosestPoint:V3},Collider2D:{...comp,IsTouching:B,ClosestPoint:V2},
- Animator:{...comp,SetFloat:'void',SetBool:'void',SetInteger:'void',SetTrigger:'void',ResetTrigger:'void',GetFloat:F,GetBool:B,GetInteger:I,Play:'void',CrossFade:'void',GetCurrentAnimatorStateInfo:'AnimatorStateInfo',IsInTransition:B},
+ Animator:{...comp,SetGripEnabled:'void',SetGripOffset:'void',SetGripRotation:'void',SetGripWeight:'void',SetGripRotationWeight:'void',SetFloat:'void',SetBool:'void',SetInteger:'void',SetTrigger:'void',ResetTrigger:'void',GetFloat:F,GetBool:B,GetInteger:I,Play:'void',CrossFade:'void',GetCurrentAnimatorStateInfo:'AnimatorStateInfo',IsInTransition:B},
  AnimatorStateInfo:{IsName:B},
  AudioSource:{...comp,Play:'void',Stop:'void',Pause:'void',UnPause:'void',PlayOneShot:'void'},
  NavMeshAgent:{...comp,CanReach:B,GetPathLength:F,SetDestination:B,ResetPath:'void',Warp:B,Move:'void',Stop:'void',Resume:'void'},
@@ -707,6 +708,10 @@ export function createUnityApi(env){
    if(name==='ResetPath'){resetAgentPath(o);return null}if(name==='Warp')return warpAgent(o,toAgentPx(o,vec(args[0])),agentMode());
    if(name==='Move'){const d=vec(args[0]);if(three()){o.x=n(o.x)+d.x*64;o.y=n(o.y)+n(d.z)*64}else{o.x=n(o.x)+d.x*64;o.y=n(o.y)+(unity()?-1:1)*d.y*64}return null}
    if(name==='Stop'||name==='Resume'){agentState(o).stopped=name==='Stop';return null}
+  }
+  if(t==='Animator'&&['SetGripEnabled','SetGripOffset','SetGripRotation','SetGripWeight','SetGripRotationWeight'].includes(name)){
+   if(args.length!==1)throw Error('Une valeur de prise requise.');
+   const value=args[0];applyGripCommand(o,name,name==='SetGripOffset'||name==='SetGripRotation'?[value?.x,value?.y,value?.z]:value);return null;
   }
   if(t==='Animator'&&(name==='GetCurrentAnimatorStateInfo'||name==='IsInTransition')){
    if(args.length>1||args.length===1&&args[0]!==0)throw Error('Animator : seule la couche de base 0 est prise en charge.');

@@ -26,8 +26,6 @@ export function initSimpleHub(){
  const systems=make('dl','hub-source-systems');
  for(const [name,description,url] of [
   ['WarLike Engine','Éditeur, Blueprint, contrôleurs, IA, caméra, navigation et runtime Web : code WarLike.','https://github.com/Motherlode94/WarLike-Engine'],
-  ['Phaser · MIT','Utilitaire Clamp 3.90.0 adapté en module ES. Phaser est aussi déclaré pour les vues expérimentales.','https://github.com/phaserjs/phaser'],
-  ['Three.js · MIT','Dépendance déclarée pour la vue 3D expérimentale ; le viewport principal utilise le renderer WebGL WarLike.','https://github.com/mrdoob/three.js'],
   ['Rapier · Apache-2.0','Physique 3D optionnelle, activable dans le moteur.','https://github.com/dimforge/rapier.js']
  ]){systems.append(make('dt','',name));const value=make('dd','',description+' ');value.append(external(url,'Source officielle'));systems.append(value)}about.append(systems);
  about.append(make('h3','','Prefabs et ressources intégrés'),make('p','','Les ressources ci-dessous sont livrées avec le moteur. Les noms des auteurs, les licences et les liens vers chaque pack restent accessibles ici et dans l’Inspecteur.'));

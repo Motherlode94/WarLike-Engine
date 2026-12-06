@@ -2,7 +2,7 @@ import {ENVIRONMENT_NUMBERS,ENVIRONMENT_SWITCHES} from './environment-controls.j
 import {REMOVED_BLUEPRINT_EVENTS,REMOVED_BLUEPRINT_CONDITIONS,REMOVED_BLUEPRINT_ACTIONS} from './removed-blueprint-nodes.js';
 // French authoring labels and parameter schemas. Runtime opcodes stay stable.
 const groups={
- 'Animation & FX':['playAnimatorState','setAnimatorParameter','setAnimation','emitOwnedFx','emitFx'],
+ 'Animation & FX':['playAnimatorState','setAnimatorParameter','gripEnabled','gripOffset','gripRotation','gripWeight','gripRotationWeight','setAnimation','emitOwnedFx','emitFx'],
  'Fonctions':['callFunction','returnFunction'],
  'Flux · Unreal':['sequenceFlow','forLoop','whileLoop','forEachWithTag','forEachArray','doOnce','flipFlop','gate','castTo','callCustomEvent'],
  'Arrays':['arrayAdd','arrayRemoveAt','arraySetAt','arrayClear'],
@@ -33,6 +33,7 @@ export const instructionLabels={
  
  callFunction:'Appeler une fonction',returnFunction:'Retourner de la fonction',
  
+ gripEnabled:'IK · Activer la prise',gripOffset:'IK · Position locale de prise',gripRotation:'IK · Orientation du poignet',gripWeight:'IK · Poids de prise',gripRotationWeight:'IK · Poids de rotation',
  playAnimatorState:'Activer un état Animator',setAnimatorParameter:'Définir un paramètre Animator',emitOwnedFx:'Déclencher le FX de l’objet',
  emitFx:'Émettre un effet visuel',
  branch:'Si / Sinon',wait:'Attendre',emitSignal:'Envoyer un signal',enableObject:'Activer un objet',
@@ -95,6 +96,9 @@ export function actionFields(type){
  if(type==='loadScene')return [{key:'value',label:'Identifiant de la scène',type:'text'},{key:'preserveProgress',label:'Conserver le groupe et l’état des scènes visitées',type:'boolean'},{key:'spawnId',label:'ID point d’apparition · 0 = coordonnées',type:'number',default:0},{key:'entryElevation',label:'Hauteur d’entrée · m · optionnel',type:'number'},{key:'entryX',label:'Entrée X · optionnel',type:'number'},{key:'entryY',label:'Entrée Y · optionnel',type:'number'}];
  if(type==='playAnimatorState')return [{key:'value',label:'Identifiant de l’état',type:'text',default:'motion'},{key:'duration',label:'Durée · s',type:'number',default:1}];
  if(type==='setAnimatorParameter')return [{key:'key',label:'Nom du paramètre',type:'text'},{key:'value',label:'Valeur',type:'text'},{key:'valueType',label:'Type',type:'select',choices:['number','boolean','string']}];
+ if(type==='gripEnabled')return [{key:'value',label:'Activée',type:'select',choices:['true','false'],default:'true'}];
+ if(type==='gripOffset'||type==='gripRotation')return ['x','y','z'].map(key=>({key,label:key.toUpperCase()+(type==='gripRotation'?' · degrés':' · unités locales'),type:'number',default:0}));
+ if(type==='gripWeight'||type==='gripRotationWeight')return [{key:'value',label:'Poids · 0 à 1',type:'number',default:1}];
  if(type==='emitOwnedFx')return [{key:'value',label:'Nombre de particules',type:'number',default:24}];
  if(type==='emitFx')return [{key:'value',label:'Effet',type:'select',choices:['energy','fire','electric','smoke','heal','portal']},{key:'color',label:'Couleur #RRGGBB',type:'text',default:'#64e9ff'},{key:'scale',label:'Échelle',type:'number',default:1}];
  const fields=[];

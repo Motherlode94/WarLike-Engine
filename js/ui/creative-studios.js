@@ -1,3 +1,5 @@
+import {nativeAnimationDragType} from '../core/native-animation-assets.js';
+import {dropNativeAnimationOnObject} from './project-animator-assets.js';
 import {defaultTransformMask} from '../core/animation-mask.js';
 import {defaultAnimationRig,inspectAnimationRig} from '../core/skeletal-animation.js';
 import {humanoidMasks,createHumanoidAvatar,retargetHumanoidClip} from '../core/humanoid-avatar.js';
@@ -176,6 +178,10 @@ export function initCreativeStudios(){
    const rect=world.getBoundingClientRect(),scale=rect.width/world.offsetWidth||1;
    void applyTransfer(Math.max(0,Math.min(1100,(e.clientX-rect.left)/scale)),Math.max(0,Math.min(1000,(e.clientY-rect.top)/scale)));
   }catch(error){transferStatus.textContent=error.message;}});
+  board.addEventListener('dragover',e=>{if(!state.playing&&workspace.mode==='3d'&&Array.from(e.dataTransfer?.types||[]).includes(nativeAnimationDragType)){e.preventDefault();e.dataTransfer.dropEffect='copy';}});
+  board.addEventListener('drop',async e=>{if(state.playing||!Array.from(e.dataTransfer?.types||[]).includes(nativeAnimationDragType))return;e.preventDefault();const rect=world.getBoundingClientRect(),scale=rect.width/world.offsetWidth||1,id=e.dataTransfer.getData(nativeAnimationDragType);
+   try{const result=await dropNativeAnimationOnObject(o,id,{addState:true,x:Math.max(0,Math.min(1100,(e.clientX-rect.left)/scale)),y:Math.max(0,Math.min(1000,(e.clientY-rect.top)/scale)),valid:()=>owner()===o&&!animator.hidden&&o.animatorGraph===graph});if(result){selectedState=result.state.id;renderAnimator();}}catch(error){window.alert(error.message);}
+  });
   // Visual connections edit the existing executable graph, not a parallel UI model.
   let transitionSource=null;
   const connect=button(toolbar,'Connecter deux états',()=>{transitionSource=selectedState;connect.textContent='Choisir la destination';connect.setAttribute('aria-pressed','true')});

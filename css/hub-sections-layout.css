@@ -39,6 +39,4 @@
  #hubOverlay .simple-hub-toolbar #hubProjectSearch{min-width:0!important;flex:1 1 120px!important}
 }
 /* Hub Créer: Blueprint library summary (informational, nothing is installed). */
-#hubOverlay .hub-template-kits{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:10px 0 0;padding:0}
-#hubOverlay .hub-template-kits li{padding:4px 9px;border:1px solid #4b5563;border-radius:999px;font-size:12px;color:#e5e7eb;background:#1f2937}
 #hubOverlay .hub-template-tile[aria-pressed=true]{outline:2px solid #2dd4bf;outline-offset:2px}

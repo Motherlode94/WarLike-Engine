@@ -9,3 +9,9 @@ test('AN.28 catalogue scans unique current-scene model IDs without changing the 
  assert.deepEqual(scene,before);
  assert.deepEqual(animationSceneModelIds([]),[]);
 });
+
+test('AN.28 includes registered GLB assetId fallback without treating primitive assets as models',()=>{
+ const registered=id=>['legacy-glb','other-glb'].includes(id);
+ const scene=[{assetId:'legacy-glb'},{model3dId:'legacy-glb'},{assetId:'primitive-cube'},{model3dId:'explicit-missing',assetId:'other-glb'},{assetId:'other-glb'}];
+ assert.deepEqual(animationSceneModelIds(scene,registered),['legacy-glb','explicit-missing','other-glb']);
+});

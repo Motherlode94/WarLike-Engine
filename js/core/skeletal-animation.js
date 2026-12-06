@@ -27,7 +27,7 @@ export function inspectAnimationRig(config){
  }
  if(new Set(config.clips.map(c=>c?.name)).size!==config.clips.length)errors.push('Noms de clips squelettiques dupliqués.');
  if(config.playOnStart&&!config.clips.some(c=>c.name===config.activeClip))errors.push('Clip squelettique de démarrage absent.');
- if(config.ik!=null&&(!Array.isArray(config.ik)||config.ik.length>12||config.ik.some(c=>!c||!['twoBone','lookAt'].includes(c.type)||typeof c.bone!=='string'||!c.bone||!Number.isFinite(c.weight)||c.weight<0||c.weight>1||!vector(c.target)||c.pole!=null&&!vector(c.pole)||c.type==='twoBone'&&(typeof c.mid!=='string'||typeof c.tip!=='string')||c.forward!=null&&(!vector(c.forward)||Math.hypot(...c.forward)<1e-8)||c.maxStep!=null&&(!Number.isFinite(c.maxStep)||c.maxStep<0||c.maxStep>5)||c.footOffset!=null&&(!Number.isFinite(c.footOffset)||Math.abs(c.footOffset)>2)||c.targetId!=null&&(!Number.isSafeInteger(c.targetId)||c.targetId<=0)||c.anchorBone!=null&&(c.type!=='twoBone'||typeof c.anchorBone!=='string'||!c.anchorBone||c.anchorBone.length>160||c.targetId!=null||c.ground||[c.bone,c.mid,c.tip].includes(c.anchorBone))||c.maxAngle!=null&&(!Number.isFinite(c.maxAngle)||c.maxAngle<0||c.maxAngle>180))))errors.push('Contrainte IK invalide.');
+ if(config.ik!=null&&(!Array.isArray(config.ik)||config.ik.length>12||config.ik.some(c=>!c||!['twoBone','lookAt'].includes(c.type)||typeof c.bone!=='string'||!c.bone||!Number.isFinite(c.weight)||c.weight<0||c.weight>1||!vector(c.target)||c.pole!=null&&!vector(c.pole)||c.type==='twoBone'&&(typeof c.mid!=='string'||typeof c.tip!=='string')||c.forward!=null&&(!vector(c.forward)||Math.hypot(...c.forward)<1e-8)||c.maxStep!=null&&(!Number.isFinite(c.maxStep)||c.maxStep<0||c.maxStep>5)||c.footOffset!=null&&(!Number.isFinite(c.footOffset)||Math.abs(c.footOffset)>2)||c.targetId!=null&&(!Number.isSafeInteger(c.targetId)||c.targetId<=0)||c.anchorBone!=null&&(c.type!=='twoBone'||typeof c.anchorBone!=='string'||!c.anchorBone||c.anchorBone.length>160||c.targetId!=null||c.ground||[c.bone,c.mid,c.tip].includes(c.anchorBone))||c.gripRotation!=null&&(!c.anchorBone||!vector(c.gripRotation))||c.rotationWeight!=null&&(!c.gripRotation||!Number.isFinite(c.rotationWeight)||c.rotationWeight<0||c.rotationWeight>1)||c.maxAngle!=null&&(!Number.isFinite(c.maxAngle)||c.maxAngle<0||c.maxAngle>180))))errors.push('Contrainte IK invalide.');
  const root=config.rootMotion;if(root&&(typeof root.bone!=='string'||root.enabled&&!root.bone||root.axes!=null&&(!Array.isArray(root.axes)||root.axes.some(a=>!['x','y','z'].includes(a)))||root.rotation!=null&&typeof root.rotation!=='boolean'))errors.push('Root motion : os ou axes invalides.');
  return [...new Set(errors)];
 }
@@ -273,10 +273,24 @@ export function applyRelativeHandIK(rig,pose,goals=[]){
   const target=[matrix[0]*x+matrix[4]*y+matrix[8]*z+matrix[12],matrix[1]*x+matrix[5]*y+matrix[9]*z+matrix[13],matrix[2]*x+matrix[6]*y+matrix[10]*z+matrix[14]];
   if(!target.every(Number.isFinite))continue;
   result=constrainRigPose(rig,result,[{...goal,target}]);
+  // The secondary wrist follows the current anchor orientation independently
+  // of position, preserving the original rotation when not explicitly enabled.
+  if(vector(goal.gripRotation)){
+   const blend=clamp(goal.weight*(goal.rotationWeight??1),0,1);
+   if(blend>0){
+    const tip=t[0],parent=rig.parents[tip];
+    const desired=quaternionMultiply(qnorm(result.rotations[a[0]]),eulerQuaternion(goal.gripRotation));
+    const local=parent>=0?quaternionMultiply(inverse(qnorm(result.rotations[parent])),desired):desired;
+    const nodes=result.nodes.slice(),node={...nodes[tip],rotation:slerpQuaternion(nodes[tip].rotation,qnorm(local),blend)};
+    delete node.matrix;nodes[tip]=node;
+    const diagnostics=result.diagnostics;
+    result={...poseFromNodes(rig,nodes),diagnostics};
+   }
+  }
  }
  return result;
 }
-export function configureHumanoidTwoHandGrip(owner,rig,{primary='right',offset,pole,weight=1,replace=false}={}){
+export function configureHumanoidTwoHandGrip(owner,rig,{primary='right',offset,pole,weight=1,gripRotation,rotationWeight,replace=false}={}){
  if(!owner||!['left','right'].includes(primary)||!vector(offset))throw Error('Prise deux mains invalide.');
  const config=structuredClone(owner.animationRig||defaultAnimationRig()),avatar=config.avatar;
  if(!avatar||avatar.enabled===false||inspectHumanoidAvatar(avatar,rig).length)throw Error('Avatar humanoïde valide requis.');
@@ -287,7 +301,7 @@ export function configureHumanoidTwoHandGrip(owner,rig,{primary='right',offset,p
  const ik=[...(config.ik||[])],previous=ik.findIndex(c=>c.type==='twoBone'&&c.tip===tip);
  if(ik.some((c,i)=>i!==previous&&c.anchorBone))throw Error('Une seule prise relative par Avatar est autorisée.');
  if(previous>=0&&!replace)throw Error('Remplacement explicite requis.');
- const goal={type:'twoBone',enabled:true,bone,mid,tip,anchorBone,target:[...offset],weight,...(pole==null?{}:{pole:[...pole]})};
+ const goal={type:'twoBone',enabled:true,bone,mid,tip,anchorBone,target:[...offset],weight,...(pole==null?{}:{pole:[...pole]}),...(gripRotation==null?{}:{gripRotation:structuredClone(gripRotation)}),...(rotationWeight==null?{}:{rotationWeight})};
  if(previous>=0)ik[previous]=goal;else ik.push(goal);
  config.ik=ik;
  const errors=inspectAnimationRig(config);if(errors.length)throw Error(errors.join('; '));

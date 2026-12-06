@@ -79,8 +79,8 @@ export function downloadProjectDocument(asset){
  a.href=url;a.download=asset.name.replace(/[^a-z0-9_.-]+/gi,'-')+'.warlike.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 // Read-only catalogue of models referenced by the current scene; no automatic asset imports.
-export function animationSceneModelIds(entities){
- return [...new Set(entities.map(o=>o.model3dId).filter(id=>typeof id==='string'&&id.trim()))];
+export function animationSceneModelIds(entities,isRegistered=model3dById){
+ return [...new Set(entities.map(o=>o.model3dId||(typeof o.assetId==='string'&&isRegistered(o.assetId)?o.assetId:null)).filter(id=>typeof id==='string'&&id.trim()))];
 }
 function openAnimationCatalogue(){
  if(document.getElementById('animationCatalogueDialog'))return;

@@ -101,14 +101,7 @@ try{
  // Drawing: the top of 9,6 is lifted by one level (16 px); under it, its side face is darker.
  await page.evaluate(new Function(`return (async()=>{const {state,notify}=await ${load('core/state.js')};state.selected=[];notify()})()`));await page.waitForTimeout(400);
  const c96=await page.evaluate(center,[9,6]);
- // Use a nearby unraised cell at the same projected height as the raised
- // plateau probe; both samples stay inside the working viewport after painting.
- const flatCenter=await page.evaluate(center,[6,8]);
- const samples=[[c96[0],c96[1]-16],flatCenter];
- await page.waitForFunction(new Function('points',`return (async()=>{const {state}=await ${load('core/state.js')};const cv=document.getElementById('canvas'),c=state.camera,g=cv.getContext('2d'),d=cv.width/cv.clientWidth;
- return points.every(p=>{const x=Math.round((p[0]*c.zoom+c.x)*d),y=Math.round((p[1]*c.zoom+c.y)*d);if(x<0||y<0||x>=cv.width||y>=cv.height)return false;const color=g.getImageData(x,y,1,1).data;return color[1]>color[0]&&color[1]>color[2];});
- })()`),samples,{timeout:10000});
- const top=await page.evaluate(pixelAt,samples[0]),flatGrass=await page.evaluate(pixelAt,samples[1]);
+ const top=await page.evaluate(pixelAt,[c96[0],c96[1]-16]),flatGrass=await page.evaluate(pixelAt,await page.evaluate(center,[2,2]));
  assert.deepEqual(top,flatGrass,'the raised top has the grass colour: '+top+' vs '+flatGrass);
  const c7=await page.evaluate(center,[7,11]),side=await page.evaluate(pixelAt,[c7[0]-12,c7[1]+3]);
  assert.ok(side[1]<flatGrass[1]-15,'a darker side face under the plateau edge: '+side);

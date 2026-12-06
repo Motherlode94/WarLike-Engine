@@ -2,27 +2,29 @@
    The Hub is a modal project manager, not an editor dock or a Store theme panel.
    Never apply these styles to Scene, Game, canvas, or inspector content. */
 #hubOverlay {
-  --hub-ui-bg:#22272e;
-  --hub-ui-surface:#2d343d;
-  --hub-ui-elevated:#38424e;
-  --hub-ui-input:#202832;
-  --hub-ui-fg:#f3f6fa;
-  --hub-ui-muted:#c5d1dd;
-  --hub-ui-border:#657586;
-  color-scheme:dark;
+  /* The Hub follows the editor theme (editor-palette.js sets the --wl-* tokens). */
+  --hub-ui-bg:var(--wl-bg,#191919);
+  --hub-ui-surface:var(--wl-surface,#2c2c2c);
+  --hub-ui-elevated:var(--wl-surface-raised,#3b3b3b);
+  --hub-ui-input:var(--wl-input,#232323);
+  --hub-ui-fg:var(--wl-fg,#d6d6d6);
+  --hub-ui-muted:var(--wl-fg-muted,#a3a3a3);
+  --hub-ui-border:var(--wl-border,#151515);
+  --hub-accent:var(--wl-accent,#4a8ad8);
+  color-scheme:inherit;
 }
 #hubOverlay .hub-window{
   background:var(--hub-ui-bg)!important;
   color:var(--hub-ui-fg)!important;
   border-color:var(--hub-ui-border)!important;
-  color-scheme:dark;
+  color-scheme:inherit;
 }
 #hubOverlay :is(.hub-heading,.hub-suite,.hub-create,.hub-list,.hub-appearance,.hub-diagnostics,.hub-stats>div){
   background:var(--hub-ui-surface)!important;
   color:var(--hub-ui-fg)!important;
   border-color:var(--hub-ui-border)!important;
 }
-#hubOverlay .hub-heading{background:linear-gradient(120deg,#303c49,#252d37)!important}
+#hubOverlay .hub-heading{background:var(--hub-ui-surface)!important}
 #hubOverlay :is(h1,h2,h3,h4,legend,summary,.hub-project-card strong,.hub-app-card strong,.hub-stats strong){
   color:var(--hub-ui-fg)!important;
   opacity:1!important;
@@ -52,10 +54,10 @@
 #hubOverlay select option{background:#202832!important;color:#f3f6fa!important}
 #hubOverlay :is(button,.hub-app-card):hover:not(:disabled):not(.hub-theme-swatch){
   background:var(--hub-ui-elevated)!important;
-  border-color:#91b6cd!important;
+  border-color:var(--hub-accent)!important;
 }
 #hubOverlay :is(button,input,select,textarea,a):focus-visible{
-  outline:2px solid var(--hub-accent,#48cba9)!important;
+  outline:2px solid var(--hub-accent)!important;
   outline-offset:3px;
 }
 #hubOverlay :is(.hub-theme-swatch,input[type=color]){
@@ -77,7 +79,7 @@
 #hubOverlay :is(a,.hub-doc-link a){color:#a9d9ff!important;text-decoration:underline}
 #hubOverlay a:hover{color:#e5f3ff!important}
 #hubOverlay #hubProjectCount{color:var(--hub-ui-muted)!important}
-#hubOverlay .hub-project-card button:first-of-type{border-color:var(--hub-accent,#48cba9)!important}
+#hubOverlay .hub-project-card button:first-of-type{border-color:var(--hub-accent)!important}
 @media(max-width:700px){
   #hubOverlay .hub-layout{grid-template-columns:minmax(0,1fr)}
   #hubOverlay :is(.hub-create,.hub-list){min-width:0}

@@ -1,18 +1,18 @@
-/* WarLike ecosystem update notice: accessible, theme-independent and non-blocking. */
-.warlike-update-notice{position:fixed;bottom:14px;right:14px;z-index:900;max-width:min(360px,calc(100vw - 28px));font:600 14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;color:#f7fcff;background:linear-gradient(135deg,#193f48,#17312f);border:1px solid #8bbfae;border-radius:14px;box-shadow:0 5px 18px #0005;overflow:hidden}
-.warlike-update-notice summary{list-style:none;cursor:pointer;display:flex;gap:10px;align-items:center;min-height:44px;padding:9px 15px;color:#fff}
+/* WarLike ecosystem update notice: accessible and non-blocking, in the editor theme (--wl-* tokens). */
+.warlike-update-notice{position:fixed;bottom:14px;right:14px;z-index:900;max-width:min(360px,calc(100vw - 28px));font:600 14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;color:var(--wl-fg,#d6d6d6);background:var(--wl-surface,#2c2c2c);border:1px solid var(--wl-border,#151515);border-radius:6px;box-shadow:0 5px 18px #0005;overflow:hidden}
+.warlike-update-notice summary{list-style:none;cursor:pointer;display:flex;gap:10px;align-items:center;min-height:44px;padding:9px 15px;color:inherit}
 .warlike-update-notice summary::-webkit-details-marker{display:none}
-.warlike-update-notice summary::before{content:"✦";color:#b8f5cc;font-size:18px}
+.warlike-update-notice summary::before{content:"✦";color:var(--wl-accent,#4a8ad8);font-size:18px}
 .warlike-update-notice summary::after{content:"▾";margin-left:auto}
 .warlike-update-notice[open] summary::after{content:"▴"}
-.warlike-update-notice p{margin:0;padding:0 15px 15px;color:#ebf5f0;font-weight:400}
-.warlike-update-notice summary:focus-visible{outline:3px solid #fff;outline-offset:-4px}
+.warlike-update-notice p{margin:0;padding:0 15px 15px;color:var(--wl-fg-muted,#a3a3a3);font-weight:400}
+.warlike-update-notice summary:focus-visible{outline:1px solid var(--wl-focus,#4a8ad8);outline-offset:-2px}
 @media(max-width:480px){.warlike-update-notice{bottom:8px;right:8px;max-width:min(300px,calc(100vw - 16px))}}
 @media print{.warlike-update-notice{display:none!important}}
 /* Inside the editor the floating card covered the bottom of the Inspector
    (« Supprimer GameObject »). Dock it as a compact chip in the status footer;
    it still opens upward with the full message. The Hub keeps the card. */
-body.reference-engine:not(.hub-open) .warlike-update-notice{bottom:4px;right:10px;border-radius:8px;font-size:12px;box-shadow:none}
+body.reference-engine:not(.hub-open) .warlike-update-notice{bottom:4px;right:10px;border-radius:4px;font-size:11px;font-weight:500;box-shadow:none}
 body.reference-engine:not(.hub-open) .warlike-update-notice summary{min-height:24px;padding:2px 10px;gap:6px}
 body.reference-engine:not(.hub-open) .warlike-update-notice summary::before{font-size:12px}
-body.reference-engine:not(.hub-open) .warlike-update-notice p{padding:0 10px 10px;font-size:12px}
+body.reference-engine:not(.hub-open) .warlike-update-notice p{padding:0 10px 10px;font-size:11px}

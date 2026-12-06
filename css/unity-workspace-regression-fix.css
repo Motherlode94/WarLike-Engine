@@ -171,7 +171,7 @@ body.reference-engine:not(.hub-open) #inspectorPanel #properties{min-height:0;ov
 #hubOverlay .hub-window[data-simple-hub] .simple-hub-nav{grid-column:1!important;grid-row:2!important;display:flex!important;flex-direction:column!important;gap:4px!important;min-width:0;min-height:0;overflow-y:auto!important;padding:12px 8px!important}
 #hubOverlay .hub-window[data-simple-hub] .simple-hub-main{grid-column:2!important;grid-row:2!important;min-width:0!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;padding:18px 22px!important}
 #hubOverlay .simple-hub-nav-item{display:block!important;flex:0 0 auto!important;min-height:35px!important;text-align:left!important;white-space:normal!important}
-#hubOverlay .simple-hub-nav-item.active{box-shadow:inset 3px 0 var(--hub-accent,#48cba9)}
+#hubOverlay .simple-hub-nav-item.active{box-shadow:inset 3px 0 var(--hub-accent)}
 #hubOverlay .simple-hub-main>:not([hidden]){max-width:100%;min-width:0;margin:0!important}
 
 /* Keep live Scene menu actions visible after reference-workspace relocates them. */

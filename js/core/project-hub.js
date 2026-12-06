@@ -22,10 +22,8 @@ export const normalizeHubAccent=value=>/^#[0-9a-f]{6}$/i.test(String(value||''))
 export function setHubAccent(value,{persist=true}={}){
  const color=normalizeHubAccent(value);
  if(!color)return false;
- const rgb=[1,3,5].map(i=>parseInt(color.slice(i,i+2),16));
- const highlight=rgb.map(n=>Math.round(n*.78)).map(n=>n.toString(16).padStart(2,'0')).join('');
- const target=document.querySelector('#hubOverlay');
- if(target?.style){target.style.setProperty('--hub-accent',color);target.style.setProperty('--hub-accent-dark','#'+highlight)}
+ // The Hub's colours follow the editor theme (--hub-accent is var(--wl-accent) in hub-contrast.css);
+ // the accent picker edits that theme accent (simple-hub.js). Only the project accent is set here.
  if(hub.projectId)document.body?.style?.setProperty('--project-accent',color)
  if(persist){hub.accent=color;if(hub.projectId&&!state.playing)saveProject();else try{durableStorage.setItem(THEME_KEY,color)}catch{}}
  return true;

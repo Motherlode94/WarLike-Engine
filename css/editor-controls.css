@@ -1,0 +1,6 @@
+/* Editor controls, Unity 6 style: one corner radius, native fields at the editor type size, and a thin
+   accent focus ring. Colours come from the editor theme tokens (editor-palette.js). Disabled controls
+   are faded (olive-editor-refinement.css), never dashed. */
+html[data-warlike-app="warlike-engine"] body.reference-engine:not(.hub-open):not(.warlike-game-build) :is(#hierarchyPanel,#inspectorPanel,#properties,#projectPanel,#viewport,.studio-menubar,.project-panel) :is(button,select,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),textarea){border-radius:3px!important}
+html[data-warlike-app="warlike-engine"] body.reference-engine:not(.hub-open) :is(select,input,textarea){font-size:inherit}
+html[data-warlike-app="warlike-engine"] :is(button,select,input,textarea,summary,a,[tabindex]):focus-visible{outline:1px solid var(--wl-focus,var(--editor-accent))!important;outline-offset:1px!important}

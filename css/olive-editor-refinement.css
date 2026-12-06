@@ -65,7 +65,7 @@ html[data-warlike-app="warlike-engine"] body.reference-engine:not(.hub-open):not
  background:var(--wl-control-bg,var(--wl-button-selected-bg,#34434b))!important;color:var(--wl-control-fg,var(--wl-button-selected-fg,#eef3fa))!important;border-color:var(--warlike-palette-accent,#48cba9)!important;
 }
 html[data-warlike-app="warlike-engine"] body.reference-engine:not(.hub-open):not(.warlike-game-build) :is(#hierarchyPanel,#inspectorPanel,#inspectorPanel #properties,#properties,#projectPanel,#viewport,.studio-menubar,.project-panel) :is(button,input,select,textarea):disabled{
- opacity:1!important;filter:none!important;border-style:dashed!important;cursor:not-allowed;
+ opacity:.45!important;filter:none!important;border-style:solid!important;cursor:default;
 }
 html[data-warlike-app="warlike-engine"] body.reference-engine:not(.hub-open):not(.warlike-game-build) :is(input,textarea)::placeholder{color:var(--wl-text-muted,#bcc8d6)!important;opacity:1}
 html[data-warlike-app="warlike-engine"] body.reference-engine:not(.hub-open):not(.warlike-game-build) :is(.panel-title,.project-header,.scene-header,.unity-scene-root,.unity-hierarchy-group-title) :is(span,strong,small){color:inherit!important}

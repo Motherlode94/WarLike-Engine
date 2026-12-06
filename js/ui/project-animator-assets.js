@@ -1,6 +1,6 @@
 // Project/Assets lists the canonical project-owned Animator Controllers, not
 // editor-only placeholder documents. Scene objects keep their runtime snapshots.
-import {nativeAnimationAssets,createNativeAnimationAsset,duplicateNativeAnimationAsset,importNativeAnimationAsset,assignNativeAnimationAsset} from '../core/native-animation-assets.js';
+import {nativeAnimationDragType,applyNativeAnimationDrop,nativeAnimationAssets,createNativeAnimationAsset,duplicateNativeAnimationAsset,importNativeAnimationAsset,assignNativeAnimationAsset} from '../core/native-animation-assets.js';
 import {getModelGeometry} from '../assets/real-models-3d.js';
 import {gameProject} from '../core/game-project.js';
 import {state,notify} from '../core/state.js';
@@ -105,6 +105,20 @@ export function createNativeAnimatorControllerFromSelection(){
  return asset;
 }
 
+export async function dropNativeAnimationOnObject(owner,id,{addState=false,x=60,y=120,valid=()=>true}={}){
+ if(state.playing||workspace.mode!=='3d'||!owner||!valid())return null;
+ const projectId=gameProject.id,modelId=owner.model3dId||owner.assetId,asset=nativeAnimationAssets(gameProject).find(a=>a.id===id);
+ if(!asset||!modelId)throw Error('Animation ou modèle absent.');
+ const target=await getModelGeometry(modelId),source=asset.modelId===modelId?null:await getModelGeometry(asset.modelId);
+ if(state.playing||workspace.mode!=='3d'||gameProject.id!==projectId||!state.entities.includes(owner)||(owner.model3dId||owner.assetId)!==modelId||!valid()||!nativeAnimationAssets(gameProject).includes(asset))return null;
+ const result=applyNativeAnimationDrop(gameProject,owner,id,target.rig,{sourceRig:source?.rig,addState,x,y});
+ record('Déposer animation native');notify();return result;
+}
+function installNativeClipDrop(target,resolve){
+ if(!target)return;
+ target.addEventListener('dragover',e=>{if(!state.playing&&workspace.mode==='3d'&&Array.from(e.dataTransfer?.types||[]).includes(nativeAnimationDragType)&&resolve(e)){e.preventDefault();e.dataTransfer.dropEffect='copy';}});
+ target.addEventListener('drop',e=>{if(state.playing||workspace.mode!=='3d'||!Array.from(e.dataTransfer?.types||[]).includes(nativeAnimationDragType))return;e.preventDefault();e.stopPropagation();const owner=resolve(e);if(owner)void dropNativeAnimationOnObject(owner,e.dataTransfer.getData(nativeAnimationDragType)).catch(error=>window.alert(error.message));});
+}
 export function mountAnimatorControllerProjectAssets(host){
  if(!host)return;
  const section=document.createElement('section');section.className='warlike-project-animator-assets';
@@ -165,6 +179,8 @@ export function mountAnimatorControllerProjectAssets(host){
  // The Inspector element is stable even when its inner controls are replaced.
  const inspector=document.querySelector('#properties');
  if(inspector)installAnimatorControllerDrop(inspector,()=>state.entities.find(o=>o.id===state.selected.at(-1)));
+ installNativeClipDrop(inspector,()=>state.entities.find(o=>o.id===state.selected.at(-1)));
+ const sceneCanvas=document.querySelector('#canvas3d');installNativeClipDrop(sceneCanvas,e=>resolveAnimatorSceneTarget(e,sceneCanvas,'3d'));
  const clips=document.createElement('section');clips.className='warlike-project-animator-assets';host.append(clips);
  const renderClips=()=>{
   // Skeletal GLB authoring belongs to the 3D workspace; do not resize the 2D tile editor.
@@ -184,6 +200,7 @@ export function mountAnimatorControllerProjectAssets(host){
   input.onchange=async()=>{const file=input.files?.[0],projectId=gameProject.id;try{if(!file||state.playing)return;if(file.size>8*1024*1024)throw Error('Fichier animation supérieur à 8 Mo.');const data=JSON.parse(await file.text());if(state.playing||gameProject.id!==projectId||!input.isConnected)return;importNativeAnimationAsset(gameProject,data);record('Importer clip natif');notify();}catch(e){window.alert(e.message);}finally{input.value='';}};
   for(const asset of nativeAnimationAssets(gameProject)){
    const row=document.createElement('div');row.className='warlike-project-animator-item';const title=document.createElement('span');title.textContent=asset.clip.name+' · '+asset.clip.duration.toFixed(2)+' s';row.append(title);
+   title.draggable=!state.playing;title.title='Glisser vers Animator, Inspector ou Scene 3D';title.ondragstart=e=>{if(state.playing||!e.dataTransfer){e.preventDefault();return;}e.dataTransfer.setData(nativeAnimationDragType,asset.id);e.dataTransfer.effectAllowed='copy';};
    action(row,'Assigner',async()=>{const owner=state.entities.find(o=>o.id===state.selected.at(-1)),projectId=gameProject.id;if(!owner)throw Error('Sélectionne un GameObject.');
     const modelId=owner.model3dId||owner.assetId,g=await getModelGeometry(modelId);if(state.playing||gameProject.id!==projectId||!state.entities.includes(owner)||(owner.model3dId||owner.assetId)!==modelId)return;
     assignNativeAnimationAsset(gameProject,owner,asset.id,g.rig);record('Assigner clip natif');notify();});

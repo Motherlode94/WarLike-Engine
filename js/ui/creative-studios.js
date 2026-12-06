@@ -6,6 +6,7 @@ import {state,active,notify} from '../core/state.js';
 import {record} from '../core/history.js';
 import {workspace} from '../core/workspaces.js';
 import {defaultAnimatorGraph,inspectAnimatorGraph,playAnimatorState,setAnimatorParameter,setAnimatorTrigger} from '../core/animator-graph.js';
+import {sourceAnimationLibrary,animationCategories} from '../core/animation-library.js';
 import {createCharacterAnimatorGraph} from '../core/animator-model-template.js';
 import {defaultFxEmitter,fxPresets,emitFx,fxRuntime,fxCenter} from '../core/fx-runtime.js';
 import {getModelGeometry} from '../assets/real-models-3d.js';
@@ -85,6 +86,35 @@ export function initCreativeStudios(){
   body.append(toolbar,advanced);
   const mappingNote=el('p','creative-status');mappingNote.id='animatorModelMapping';mappingNote.textContent='Associe les clips réels du modèle à Repos, Marche, Course et actions. Les états absents seront signalés.';body.append(mappingNote);
   const layout=el('div','creative-layout animator-workbench'),board=el('div','animator-board'),world=el('div','animator-world'),details=el('aside','creative-details'),svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.classList.add('animator-wires');world.append(svg);board.append(world);layout.append(board,details);body.append(layout);
+  // Same-model source clips only: no implicit retarget or cross-object transfer.
+  const sourceRows=sourceAnimationLibrary({animations:profileClipCache.get(o.model3dId||o.assetId)||[]});
+  const uniqueRows=sourceRows.filter(row=>sourceRows.filter(other=>other.name===row.name).length===1);
+  const clipPanel=el('details','animation-model-library');clipPanel.append(el('summary','','Clips GLB · glisser vers Animator'));
+  const search=el('input');search.type='search';search.placeholder='Rechercher un clip…';search.setAttribute('aria-label','Rechercher un clip Animator');
+  const filter=el('select');filter.setAttribute('aria-label','Catégorie Animator');for(const category of animationCategories){const option=el('option','',category);option.value=category;filter.append(option);}
+  const list=el('div','animation-model-clip-list'),feedback=el('p','creative-status');feedback.setAttribute('role','status');clipPanel.append(search,filter,list,feedback);body.insertBefore(clipPanel,layout);
+  const mime='application/x-warlike-animator-source-clip';
+  const modelId=o.model3dId||o.assetId;
+  const addClip=(row,x=60,y=60)=>{
+   if(state.playing||owner()!==o||o.animatorGraph!==graph||graph.states.length>=32||!uniqueRows.includes(row))return false;
+   let id='state-'+Date.now().toString(36),i=2;while(graph.states.some(s=>s.id===id))id='state-'+Date.now().toString(36)+'-'+i++;
+   const item={id,name:row.name,clip:row.name,loop:row.loop,speed:1,duration:row.duration,x,y,events:[]};
+   graph.states.push(item);const errors=inspectAnimatorGraph(graph);if(errors.length){graph.states.pop();feedback.textContent=errors.join(' · ');return false;}
+   selectedState=id;save('Ajouter clip GLB : '+row.name);renderAnimator();return true;
+  };
+  const drawClips=()=>{list.replaceChildren();for(const row of uniqueRows.filter(row=>(filter.value==='Tous'||row.category===filter.value)&&row.name.toLowerCase().includes(search.value.trim().toLowerCase()))){
+   const card=el('div','animation-model-clip');card.append(el('strong','',row.name),el('small','',row.category+' · '+row.duration.toFixed(2)+' s'));
+   card.draggable=!state.playing;card.ondragstart=e=>{if(state.playing||!e.dataTransfer){e.preventDefault();return;}e.dataTransfer.setData(mime,JSON.stringify({ownerId:o.id,modelId,key:row.key}));e.dataTransfer.effectAllowed='copy';};
+   button(card,'Ajouter au graphe',()=>addClip(row),state.playing||graph.states.length>=32);list.append(card);
+  }if(!list.children.length)list.append(el('p','','Aucun clip source unique correspondant.'));};
+  search.oninput=filter.onchange=drawClips;drawClips();
+  board.addEventListener('dragover',e=>{if(!state.playing&&Array.from(e.dataTransfer?.types||[]).includes(mime)){e.preventDefault();e.dataTransfer.dropEffect='copy';}});
+  board.addEventListener('drop',e=>{if(state.playing||!Array.from(e.dataTransfer?.types||[]).includes(mime))return;e.preventDefault();try{
+   const token=JSON.parse(e.dataTransfer.getData(mime));if(token.ownerId!==o.id||token.modelId!==modelId)throw Error('Transfert entre objets non autorisé.');
+   const row=uniqueRows.find(r=>r.key===token.key);if(!row)throw Error('Clip absent ou ambigu.');
+   const rect=world.getBoundingClientRect(),scale=rect.width/world.offsetWidth||1;
+   addClip(row,Math.max(0,Math.min(1100,(e.clientX-rect.left)/scale)),Math.max(0,Math.min(1000,(e.clientY-rect.top)/scale)));
+  }catch(error){feedback.textContent=error.message;}});
   // Visual connections edit the existing executable graph, not a parallel UI model.
   let transitionSource=null;
   const connect=button(toolbar,'Connecter deux états',()=>{transitionSource=selectedState;connect.textContent='Choisir la destination';connect.setAttribute('aria-pressed','true')});

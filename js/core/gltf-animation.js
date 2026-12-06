@@ -50,7 +50,14 @@ export function readAnimationRig(json,accessor,{allowStatic=false}={}){
   for(const c of a.channels||[]){if(!['translation','rotation','scale'].includes(c.target?.path)||!nodes[c.target.node])continue;const sampler=a.samplers[c.sampler],input=accessor(sampler.input),output=accessor(sampler.output);if(!input.count)continue;const times=new Float32Array(input.data);duration=Math.max(duration,times.at(-1));channels.push({node:c.target.node,path:c.target.path,times,values:new Float32Array(output.data),components:output.components,interpolation:sampler.interpolation||'LINEAR'})}
   return {name:a.name||'Animation '+(i+1),duration,channels};
  });
- return {nodes,parents,skins,animations};
+ // Modeliser exports named attachment nodes with this explicit extras marker.
+ const jointSet=new Set(skins.flatMap(s=>s.joints));
+ const sockets=[];
+ for(let i=0;i<nodes.length;i++){
+  if(json.nodes[i].extras?.warlikeSocket!==true||!jointSet.has(parents[i]))continue;
+  sockets.push({name:nodes[i].name,node:i,parent:parents[i]});
+ }
+ return {nodes,parents,skins,animations,...(sockets.length?{sockets}:{})};
 }
 // ---- Mirror (Animator state · Mirror) ---------------------------------------------
 // The pose is reflected left ↔ right across the character's sagittal plane

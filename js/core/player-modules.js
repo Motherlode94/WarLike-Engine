@@ -179,6 +179,7 @@ export const playerModules=[
   "js/core/script-lifecycle.js",
   "js/core/script-trust.js",
   "js/core/shadow-map-3d.js",
+  "js/core/shared-animation-source.js",
   "js/core/skeletal-animation.js",
   "js/core/sky-pass-3d.js",
   "js/core/spatial-index-3d.js",

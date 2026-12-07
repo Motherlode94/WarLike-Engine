@@ -41,8 +41,9 @@ export function writeCharacterGlb({name,mesh,sk,clips,extras}){
   // Optional translation tracks (a prop bone leaving the hand): offsets from the rest translation.
   for(const [bone,offsets] of Object.entries(c.translations||{})){const node=jointIndex.get(bone),r=nodes[node].translation;
    samplers.push({input,output:accessor(new Float32Array(offsets.flatMap(o=>o.map((v,i)=>v+r[i]))),'VEC3',5126),interpolation:'LINEAR'});channels.push({sampler:samplers.length-1,target:{node,path:'translation'}})}
-  const hips=jointIndex.get(sk.prefix+'Hips'),rest=nodes[hips].translation;
-  samplers.push({input,output:accessor(new Float32Array(c.hips.flatMap(o=>o.map((v,i)=>v+rest[i]))),'VEC3',5126),interpolation:'LINEAR'});channels.push({sampler:samplers.length-1,target:{node:hips,path:'translation'}});
+  // A face-only clip has no hips track: it must not author any body channel.
+  if(c.hips){const hips=jointIndex.get(sk.prefix+'Hips'),rest=nodes[hips].translation;
+  samplers.push({input,output:accessor(new Float32Array(c.hips.flatMap(o=>o.map((v,i)=>v+rest[i]))),'VEC3',5126),interpolation:'LINEAR'});channels.push({sampler:samplers.length-1,target:{node:hips,path:'translation'}})}
   return {name:c.name,samplers,channels,extras:{loop:c.loop}}});
  const root={name:'WarLike_'+name,children:[jointIndex.get(sk.prefix+'Hips'),...meshNodes]};nodes.push(root);
  const json={asset:{version:'2.0',generator:'WarLike Originals character builder',extras},scene:0,scenes:[{name,nodes:[nodes.length-1]}],nodes,meshes,materials,skins:[skin],animations,accessors,bufferViews:views,buffers:[{byteLength:offset}]};

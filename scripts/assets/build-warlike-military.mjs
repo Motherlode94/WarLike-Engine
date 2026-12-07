@@ -10,16 +10,17 @@ import {MILITARY,WEAPONS,gun} from './warlike-characters/military.mjs';
 import {sampleMilitaryClips,MILITARY_CLIP_NAMES,WEAPON_CLIPS} from './warlike-characters/military-clips.mjs';
 import {writeCharacterGlb,writeStaticGlb} from './warlike-characters/gltf.mjs';
 import {SkinnedMesh} from './warlike-characters/mesh.mjs';
+import {withFace,faceClips,FACE_CLIP_NAMES} from './warlike-characters/face.mjs';
 const arg=name=>{const i=process.argv.indexOf(name);return i<0?null:process.argv[i+1]};
 const root=join(dirname(fileURLToPath(import.meta.url)),'..','..'),DIR='assets/free/warlike/military',out=arg('--out')||join(root,DIR),check=process.argv.includes('--check'),only=arg('--only');
 // Polygon budget: these are RTS and FPS/TPS infantry, several dozen on screen (see docs/warlike-military.md).
 export const TRIANGLE_BUDGET=9000;
 export function buildAll(specs=MILITARY){
- const cache=new Map(),clipsFor=spec=>{const key=spec.base+'|'+spec.weaponBone+'|'+spec.slingDepth;if(!cache.has(key))cache.set(key,sampleMilitaryClips({base:spec.base,armed:spec.weaponBone,depth:spec.slingDepth}));return cache.get(key)};
- return specs.map(spec=>{const clips=clipsFor(spec),CLIP_NAMES=MILITARY_CLIP_NAMES(spec.weaponBone);const {sk,mesh}=buildCharacter(spec);const garments=[...new Set([...mesh.groups.values()].filter(g=>g.indices.length).map(g=>g.garment))];
+ const cache=new Map(),clipsFor=spec=>{const key=spec.base+'|'+spec.weaponBone+'|'+spec.slingDepth;if(!cache.has(key))cache.set(key,[...withFace(sampleMilitaryClips({base:spec.base,armed:spec.weaponBone,depth:spec.slingDepth})),...faceClips()]);return cache.get(key)};
+ return specs.map(spec=>{const clips=clipsFor(spec),CLIP_NAMES=[...MILITARY_CLIP_NAMES(spec.weaponBone),...FACE_CLIP_NAMES];const {sk,mesh}=buildCharacter(spec);const garments=[...new Set([...mesh.groups.values()].filter(g=>g.indices.length).map(g=>g.garment))];
   const extras={warlikeCharacter:{schema:'warlike.character.v1',id:spec.id,name:spec.name,base:spec.base,theme:spec.theme,height:sk.height,
    rig:'humanoid',boneNaming:'mixamo',restPose:'t-pose',facing:'+Z',units:'metres',bones:sk.bones.length,sockets:sk.sockets.map(s=>s.name),
-   garments,materials:[...mesh.materials.keys()],clips:CLIP_NAMES,military:spec.military,
+   garments,materials:[...mesh.materials.keys()],clips:CLIP_NAMES,face:{bones:sk.bones.filter(b=>b.name.startsWith('Face_')).map(b=>b.name),expressions:FACE_CLIP_NAMES,layer:'override'},military:spec.military,
    ...(spec.weaponBone?{weapon:{prop:'warlike-military-weapon-'+WEAPONS.find(w=>w.style===spec.weapon.replace('-suppressed','')&&!!w.suppressed===spec.weapon.endsWith('-suppressed')).id,bone:'Prop_Weapon',mesh:'Weapon',socket:'Socket_Weapon',slingSocket:'Socket_Sling',clips:WEAPON_CLIPS}}:{}),recipe:'scripts/assets/warlike-characters/military.mjs',license:'CC0-1.0',author:'WarLike Originals'}};
   const {triangles}=writeCharacterGlb({name:spec.id,mesh,sk,clips,extras});extras.warlikeCharacter.triangles=triangles;
   const again=writeCharacterGlb({name:spec.id,mesh,sk,clips,extras});
@@ -35,7 +36,7 @@ function catalogEntry({spec,triangles,json,primitives}){
   sourceUrl:'https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-characters',
   normalizedSize:size.map(v=>+(v/longest).toFixed(4)),placeSize:size.map(v=>Math.round(v*64)),triangles,
   ...(preview?{thumbnailUrl:'./'+DIR+'/previews/'+spec.id+'.webp'}:{}),
-  animationClips:info.clips,textureFiles:[],...(info.weapon?{weapon:{...info.weapon,clips:undefined}}:{}),
+  animationClips:info.clips,textureFiles:[],faceExpressions:info.face.expressions,...(info.weapon?{weapon:{...info.weapon,clips:undefined}}:{}),
   // Catalogue axes: game, universe, family, faction, role, variant, level of detail.
   taxonomy:{games:['iron-defiance','broken-front'],universe:'modern-military',family:'infantry',faction:m.army,role:m.role,variant:m.environment,lod:0},
   rig:{humanoid:true,boneNaming:'mixamo',restPose:'t-pose',bones:info.bones,sockets:info.sockets,garments:info.garments,materials:info.materials,base:info.base,height:info.height,primitives},};

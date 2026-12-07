@@ -24,7 +24,7 @@ export const warlikeCharacterModels3d=[
    119,
    26
   ],
-  "triangles": 5072,
+  "triangles": 5384,
   "thumbnailUrl": "./assets/free/warlike/characters/previews/soldier.webp",
   "animationClips": [
    "Idle",
@@ -38,14 +38,36 @@ export const warlikeCharacterModels3d=[
    "Aim",
    "Carry",
    "Interact",
-   "Death"
+   "Death",
+   "Face_Neutral",
+   "Face_Happy",
+   "Face_Angry",
+   "Face_Sad",
+   "Face_Surprised",
+   "Face_Fear",
+   "Face_Pain",
+   "Face_Blink",
+   "Face_EyesClosed",
+   "Face_Talk"
   ],
   "textureFiles": [],
+  "faceExpressions": [
+   "Face_Neutral",
+   "Face_Happy",
+   "Face_Angry",
+   "Face_Sad",
+   "Face_Surprised",
+   "Face_Fear",
+   "Face_Pain",
+   "Face_Blink",
+   "Face_EyesClosed",
+   "Face_Talk"
+  ],
   "rig": {
    "humanoid": true,
    "boneNaming": "mixamo",
    "restPose": "t-pose",
-   "bones": 29,
+   "bones": 36,
    "sockets": [
     "Socket_RightHand",
     "Socket_LeftHand",
@@ -80,6 +102,7 @@ export const warlikeCharacterModels3d=[
     "Iris",
     "Lips",
     "Brows",
+    "MouthInside",
     "Hair",
     "Gun",
     "GunWood",
@@ -112,7 +135,7 @@ export const warlikeCharacterModels3d=[
    110,
    23
   ],
-  "triangles": 4054,
+  "triangles": 4366,
   "thumbnailUrl": "./assets/free/warlike/characters/previews/civilian-woman.webp",
   "animationClips": [
    "Idle",
@@ -126,14 +149,36 @@ export const warlikeCharacterModels3d=[
    "Aim",
    "Carry",
    "Interact",
-   "Death"
+   "Death",
+   "Face_Neutral",
+   "Face_Happy",
+   "Face_Angry",
+   "Face_Sad",
+   "Face_Surprised",
+   "Face_Fear",
+   "Face_Pain",
+   "Face_Blink",
+   "Face_EyesClosed",
+   "Face_Talk"
   ],
   "textureFiles": [],
+  "faceExpressions": [
+   "Face_Neutral",
+   "Face_Happy",
+   "Face_Angry",
+   "Face_Sad",
+   "Face_Surprised",
+   "Face_Fear",
+   "Face_Pain",
+   "Face_Blink",
+   "Face_EyesClosed",
+   "Face_Talk"
+  ],
   "rig": {
    "humanoid": true,
    "boneNaming": "mixamo",
    "restPose": "t-pose",
-   "bones": 29,
+   "bones": 36,
    "sockets": [
     "Socket_RightHand",
     "Socket_LeftHand",
@@ -164,6 +209,7 @@ export const warlikeCharacterModels3d=[
     "Iris",
     "Lips",
     "Brows",
+    "MouthInside",
     "Hair"
    ],
    "base": "female",
@@ -193,7 +239,7 @@ export const warlikeCharacterModels3d=[
    119,
    29
   ],
-  "triangles": 4880,
+  "triangles": 5192,
   "thumbnailUrl": "./assets/free/warlike/characters/previews/worker.webp",
   "animationClips": [
    "Idle",
@@ -207,14 +253,36 @@ export const warlikeCharacterModels3d=[
    "Aim",
    "Carry",
    "Interact",
-   "Death"
+   "Death",
+   "Face_Neutral",
+   "Face_Happy",
+   "Face_Angry",
+   "Face_Sad",
+   "Face_Surprised",
+   "Face_Fear",
+   "Face_Pain",
+   "Face_Blink",
+   "Face_EyesClosed",
+   "Face_Talk"
   ],
   "textureFiles": [],
+  "faceExpressions": [
+   "Face_Neutral",
+   "Face_Happy",
+   "Face_Angry",
+   "Face_Sad",
+   "Face_Surprised",
+   "Face_Fear",
+   "Face_Pain",
+   "Face_Blink",
+   "Face_EyesClosed",
+   "Face_Talk"
+  ],
   "rig": {
    "humanoid": true,
    "boneNaming": "mixamo",
    "restPose": "t-pose",
-   "bones": 29,
+   "bones": 36,
    "sockets": [
     "Socket_RightHand",
     "Socket_LeftHand",
@@ -252,6 +320,7 @@ export const warlikeCharacterModels3d=[
     "Iris",
     "Lips",
     "Brows",
+    "MouthInside",
     "Hair"
    ],
    "base": "male",
@@ -281,7 +350,7 @@ export const warlikeCharacterModels3d=[
    123,
    71
   ],
-  "triangles": 5948,
+  "triangles": 6260,
   "thumbnailUrl": "./assets/free/warlike/characters/previews/knight.webp",
   "animationClips": [
    "Idle",
@@ -295,14 +364,36 @@ export const warlikeCharacterModels3d=[
    "Aim",
    "Carry",
    "Interact",
-   "Death"
+   "Death",
+   "Face_Neutral",
+   "Face_Happy",
+   "Face_Angry",
+   "Face_Sad",
+   "Face_Surprised",
+   "Face_Fear",
+   "Face_Pain",
+   "Face_Blink",
+   "Face_EyesClosed",
+   "Face_Talk"
   ],
   "textureFiles": [],
+  "faceExpressions": [
+   "Face_Neutral",
+   "Face_Happy",
+   "Face_Angry",
+   "Face_Sad",
+   "Face_Surprised",
+   "Face_Fear",
+   "Face_Pain",
+   "Face_Blink",
+   "Face_EyesClosed",
+   "Face_Talk"
+  ],
   "rig": {
    "humanoid": true,
    "boneNaming": "mixamo",
    "restPose": "t-pose",
-   "bones": 29,
+   "bones": 36,
    "sockets": [
     "Socket_RightHand",
     "Socket_LeftHand",
@@ -335,7 +426,8 @@ export const warlikeCharacterModels3d=[
     "Eye",
     "Iris",
     "Lips",
-    "Brows"
+    "Brows",
+    "MouthInside"
    ],
    "base": "male",
    "height": 1.83
@@ -364,7 +456,7 @@ export const warlikeCharacterModels3d=[
    118,
    21
   ],
-  "triangles": 4204,
+  "triangles": 4516,
   "thumbnailUrl": "./assets/free/warlike/characters/previews/officer.webp",
   "animationClips": [
    "Idle",
@@ -378,14 +470,36 @@ export const warlikeCharacterModels3d=[
    "Aim",
    "Carry",
    "Interact",
-   "Death"
+   "Death",
+   "Face_Neutral",
+   "Face_Happy",
+   "Face_Angry",
+   "Face_Sad",
+   "Face_Surprised",
+   "Face_Fear",
+   "Face_Pain",
+   "Face_Blink",
+   "Face_EyesClosed",
+   "Face_Talk"
   ],
   "textureFiles": [],
+  "faceExpressions": [
+   "Face_Neutral",
+   "Face_Happy",
+   "Face_Angry",
+   "Face_Sad",
+   "Face_Surprised",
+   "Face_Fear",
+   "Face_Pain",
+   "Face_Blink",
+   "Face_EyesClosed",
+   "Face_Talk"
+  ],
   "rig": {
    "humanoid": true,
    "boneNaming": "mixamo",
    "restPose": "t-pose",
-   "bones": 29,
+   "bones": 36,
    "sockets": [
     "Socket_RightHand",
     "Socket_LeftHand",
@@ -418,6 +532,7 @@ export const warlikeCharacterModels3d=[
     "Iris",
     "Lips",
     "Brows",
+    "MouthInside",
     "Hair"
    ],
    "base": "male",
@@ -447,7 +562,7 @@ export const warlikeCharacterModels3d=[
    117,
    23
   ],
-  "triangles": 4160,
+  "triangles": 4472,
   "thumbnailUrl": "./assets/free/warlike/characters/previews/sniper.webp",
   "animationClips": [
    "Idle",
@@ -461,14 +576,36 @@ export const warlikeCharacterModels3d=[
    "Aim",
    "Carry",
    "Interact",
-   "Death"
+   "Death",
+   "Face_Neutral",
+   "Face_Happy",
+   "Face_Angry",
+   "Face_Sad",
+   "Face_Surprised",
+   "Face_Fear",
+   "Face_Pain",
+   "Face_Blink",
+   "Face_EyesClosed",
+   "Face_Talk"
   ],
   "textureFiles": [],
+  "faceExpressions": [
+   "Face_Neutral",
+   "Face_Happy",
+   "Face_Angry",
+   "Face_Sad",
+   "Face_Surprised",
+   "Face_Fear",
+   "Face_Pain",
+   "Face_Blink",
+   "Face_EyesClosed",
+   "Face_Talk"
+  ],
   "rig": {
    "humanoid": true,
    "boneNaming": "mixamo",
    "restPose": "t-pose",
-   "bones": 29,
+   "bones": 36,
    "sockets": [
     "Socket_RightHand",
     "Socket_LeftHand",
@@ -503,6 +640,7 @@ export const warlikeCharacterModels3d=[
     "Iris",
     "Lips",
     "Brows",
+    "MouthInside",
     "Hair",
     "Gun",
     "GunWood",
@@ -535,7 +673,7 @@ export const warlikeCharacterModels3d=[
    119,
    22
   ],
-  "triangles": 4820,
+  "triangles": 5132,
   "thumbnailUrl": "./assets/free/warlike/characters/previews/machine-gunner.webp",
   "animationClips": [
    "Idle",
@@ -549,14 +687,36 @@ export const warlikeCharacterModels3d=[
    "Aim",
    "Carry",
    "Interact",
-   "Death"
+   "Death",
+   "Face_Neutral",
+   "Face_Happy",
+   "Face_Angry",
+   "Face_Sad",
+   "Face_Surprised",
+   "Face_Fear",
+   "Face_Pain",
+   "Face_Blink",
+   "Face_EyesClosed",
+   "Face_Talk"
   ],
   "textureFiles": [],
+  "faceExpressions": [
+   "Face_Neutral",
+   "Face_Happy",
+   "Face_Angry",
+   "Face_Sad",
+   "Face_Surprised",
+   "Face_Fear",
+   "Face_Pain",
+   "Face_Blink",
+   "Face_EyesClosed",
+   "Face_Talk"
+  ],
   "rig": {
    "humanoid": true,
    "boneNaming": "mixamo",
    "restPose": "t-pose",
-   "bones": 29,
+   "bones": 36,
    "sockets": [
     "Socket_RightHand",
     "Socket_LeftHand",
@@ -591,6 +751,7 @@ export const warlikeCharacterModels3d=[
     "Iris",
     "Lips",
     "Brows",
+    "MouthInside",
     "Hair",
     "Gun",
     "GunWood",
@@ -623,7 +784,7 @@ export const warlikeCharacterModels3d=[
    119,
    27
   ],
-  "triangles": 4288,
+  "triangles": 4600,
   "thumbnailUrl": "./assets/free/warlike/characters/previews/medic.webp",
   "animationClips": [
    "Idle",
@@ -637,14 +798,36 @@ export const warlikeCharacterModels3d=[
    "Aim",
    "Carry",
    "Interact",
-   "Death"
+   "Death",
+   "Face_Neutral",
+   "Face_Happy",
+   "Face_Angry",
+   "Face_Sad",
+   "Face_Surprised",
+   "Face_Fear",
+   "Face_Pain",
+   "Face_Blink",
+   "Face_EyesClosed",
+   "Face_Talk"
   ],
   "textureFiles": [],
+  "faceExpressions": [
+   "Face_Neutral",
+   "Face_Happy",
+   "Face_Angry",
+   "Face_Sad",
+   "Face_Surprised",
+   "Face_Fear",
+   "Face_Pain",
+   "Face_Blink",
+   "Face_EyesClosed",
+   "Face_Talk"
+  ],
   "rig": {
    "humanoid": true,
    "boneNaming": "mixamo",
    "restPose": "t-pose",
-   "bones": 29,
+   "bones": 36,
    "sockets": [
     "Socket_RightHand",
     "Socket_LeftHand",
@@ -677,6 +860,7 @@ export const warlikeCharacterModels3d=[
     "Iris",
     "Lips",
     "Brows",
+    "MouthInside",
     "Hair"
    ],
    "base": "male",
@@ -706,7 +890,7 @@ export const warlikeCharacterModels3d=[
    111,
    21
   ],
-  "triangles": 4240,
+  "triangles": 4552,
   "thumbnailUrl": "./assets/free/warlike/characters/previews/engineer.webp",
   "animationClips": [
    "Idle",
@@ -720,14 +904,36 @@ export const warlikeCharacterModels3d=[
    "Aim",
    "Carry",
    "Interact",
-   "Death"
+   "Death",
+   "Face_Neutral",
+   "Face_Happy",
+   "Face_Angry",
+   "Face_Sad",
+   "Face_Surprised",
+   "Face_Fear",
+   "Face_Pain",
+   "Face_Blink",
+   "Face_EyesClosed",
+   "Face_Talk"
   ],
   "textureFiles": [],
+  "faceExpressions": [
+   "Face_Neutral",
+   "Face_Happy",
+   "Face_Angry",
+   "Face_Sad",
+   "Face_Surprised",
+   "Face_Fear",
+   "Face_Pain",
+   "Face_Blink",
+   "Face_EyesClosed",
+   "Face_Talk"
+  ],
   "rig": {
    "humanoid": true,
    "boneNaming": "mixamo",
    "restPose": "t-pose",
-   "bones": 29,
+   "bones": 36,
    "sockets": [
     "Socket_RightHand",
     "Socket_LeftHand",
@@ -764,6 +970,7 @@ export const warlikeCharacterModels3d=[
     "Iris",
     "Lips",
     "Brows",
+    "MouthInside",
     "Hair"
    ],
    "base": "female",
@@ -793,7 +1000,7 @@ export const warlikeCharacterModels3d=[
    118,
    24
   ],
-  "triangles": 4202,
+  "triangles": 4514,
   "thumbnailUrl": "./assets/free/warlike/characters/previews/doctor.webp",
   "animationClips": [
    "Idle",
@@ -807,14 +1014,36 @@ export const warlikeCharacterModels3d=[
    "Aim",
    "Carry",
    "Interact",
-   "Death"
+   "Death",
+   "Face_Neutral",
+   "Face_Happy",
+   "Face_Angry",
+   "Face_Sad",
+   "Face_Surprised",
+   "Face_Fear",
+   "Face_Pain",
+   "Face_Blink",
+   "Face_EyesClosed",
+   "Face_Talk"
   ],
   "textureFiles": [],
+  "faceExpressions": [
+   "Face_Neutral",
+   "Face_Happy",
+   "Face_Angry",
+   "Face_Sad",
+   "Face_Surprised",
+   "Face_Fear",
+   "Face_Pain",
+   "Face_Blink",
+   "Face_EyesClosed",
+   "Face_Talk"
+  ],
   "rig": {
    "humanoid": true,
    "boneNaming": "mixamo",
    "restPose": "t-pose",
-   "bones": 29,
+   "bones": 36,
    "sockets": [
     "Socket_RightHand",
     "Socket_LeftHand",
@@ -849,6 +1078,7 @@ export const warlikeCharacterModels3d=[
     "Iris",
     "Lips",
     "Brows",
+    "MouthInside",
     "Hair"
    ],
    "base": "male",
@@ -878,7 +1108,7 @@ export const warlikeCharacterModels3d=[
    110,
    21
   ],
-  "triangles": 3738,
+  "triangles": 4050,
   "thumbnailUrl": "./assets/free/warlike/characters/previews/nurse.webp",
   "animationClips": [
    "Idle",
@@ -892,14 +1122,36 @@ export const warlikeCharacterModels3d=[
    "Aim",
    "Carry",
    "Interact",
-   "Death"
+   "Death",
+   "Face_Neutral",
+   "Face_Happy",
+   "Face_Angry",
+   "Face_Sad",
+   "Face_Surprised",
+   "Face_Fear",
+   "Face_Pain",
+   "Face_Blink",
+   "Face_EyesClosed",
+   "Face_Talk"
   ],
   "textureFiles": [],
+  "faceExpressions": [
+   "Face_Neutral",
+   "Face_Happy",
+   "Face_Angry",
+   "Face_Sad",
+   "Face_Surprised",
+   "Face_Fear",
+   "Face_Pain",
+   "Face_Blink",
+   "Face_EyesClosed",
+   "Face_Talk"
+  ],
   "rig": {
    "humanoid": true,
    "boneNaming": "mixamo",
    "restPose": "t-pose",
-   "bones": 29,
+   "bones": 36,
    "sockets": [
     "Socket_RightHand",
     "Socket_LeftHand",
@@ -929,6 +1181,7 @@ export const warlikeCharacterModels3d=[
     "Iris",
     "Lips",
     "Brows",
+    "MouthInside",
     "Hair"
    ],
    "base": "female",
@@ -958,7 +1211,7 @@ export const warlikeCharacterModels3d=[
    118,
    21
   ],
-  "triangles": 4096,
+  "triangles": 4408,
   "thumbnailUrl": "./assets/free/warlike/characters/previews/police-officer.webp",
   "animationClips": [
    "Idle",
@@ -972,14 +1225,36 @@ export const warlikeCharacterModels3d=[
    "Aim",
    "Carry",
    "Interact",
-   "Death"
+   "Death",
+   "Face_Neutral",
+   "Face_Happy",
+   "Face_Angry",
+   "Face_Sad",
+   "Face_Surprised",
+   "Face_Fear",
+   "Face_Pain",
+   "Face_Blink",
+   "Face_EyesClosed",
+   "Face_Talk"
   ],
   "textureFiles": [],
+  "faceExpressions": [
+   "Face_Neutral",
+   "Face_Happy",
+   "Face_Angry",
+   "Face_Sad",
+   "Face_Surprised",
+   "Face_Fear",
+   "Face_Pain",
+   "Face_Blink",
+   "Face_EyesClosed",
+   "Face_Talk"
+  ],
   "rig": {
    "humanoid": true,
    "boneNaming": "mixamo",
    "restPose": "t-pose",
-   "bones": 29,
+   "bones": 36,
    "sockets": [
     "Socket_RightHand",
     "Socket_LeftHand",
@@ -1013,6 +1288,7 @@ export const warlikeCharacterModels3d=[
     "Iris",
     "Lips",
     "Brows",
+    "MouthInside",
     "Hair"
    ],
    "base": "male",
@@ -1042,7 +1318,7 @@ export const warlikeCharacterModels3d=[
    118,
    22
   ],
-  "triangles": 3504,
+  "triangles": 3816,
   "thumbnailUrl": "./assets/free/warlike/characters/previews/civilian-man.webp",
   "animationClips": [
    "Idle",
@@ -1056,14 +1332,36 @@ export const warlikeCharacterModels3d=[
    "Aim",
    "Carry",
    "Interact",
-   "Death"
+   "Death",
+   "Face_Neutral",
+   "Face_Happy",
+   "Face_Angry",
+   "Face_Sad",
+   "Face_Surprised",
+   "Face_Fear",
+   "Face_Pain",
+   "Face_Blink",
+   "Face_EyesClosed",
+   "Face_Talk"
   ],
   "textureFiles": [],
+  "faceExpressions": [
+   "Face_Neutral",
+   "Face_Happy",
+   "Face_Angry",
+   "Face_Sad",
+   "Face_Surprised",
+   "Face_Fear",
+   "Face_Pain",
+   "Face_Blink",
+   "Face_EyesClosed",
+   "Face_Talk"
+  ],
   "rig": {
    "humanoid": true,
    "boneNaming": "mixamo",
    "restPose": "t-pose",
-   "bones": 29,
+   "bones": 36,
    "sockets": [
     "Socket_RightHand",
     "Socket_LeftHand",
@@ -1092,6 +1390,7 @@ export const warlikeCharacterModels3d=[
     "Iris",
     "Lips",
     "Brows",
+    "MouthInside",
     "Hair"
    ],
    "base": "male",
@@ -1121,7 +1420,7 @@ export const warlikeCharacterModels3d=[
    118,
    127
   ],
-  "triangles": 4588,
+  "triangles": 4900,
   "thumbnailUrl": "./assets/free/warlike/characters/previews/farmer.webp",
   "animationClips": [
    "Idle",
@@ -1135,14 +1434,36 @@ export const warlikeCharacterModels3d=[
    "Aim",
    "Carry",
    "Interact",
-   "Death"
+   "Death",
+   "Face_Neutral",
+   "Face_Happy",
+   "Face_Angry",
+   "Face_Sad",
+   "Face_Surprised",
+   "Face_Fear",
+   "Face_Pain",
+   "Face_Blink",
+   "Face_EyesClosed",
+   "Face_Talk"
   ],
   "textureFiles": [],
+  "faceExpressions": [
+   "Face_Neutral",
+   "Face_Happy",
+   "Face_Angry",
+   "Face_Sad",
+   "Face_Surprised",
+   "Face_Fear",
+   "Face_Pain",
+   "Face_Blink",
+   "Face_EyesClosed",
+   "Face_Talk"
+  ],
   "rig": {
    "humanoid": true,
    "boneNaming": "mixamo",
    "restPose": "t-pose",
-   "bones": 29,
+   "bones": 36,
    "sockets": [
     "Socket_RightHand",
     "Socket_LeftHand",
@@ -1176,6 +1497,7 @@ export const warlikeCharacterModels3d=[
     "Iris",
     "Lips",
     "Brows",
+    "MouthInside",
     "Hair"
    ],
    "base": "male",
@@ -1205,7 +1527,7 @@ export const warlikeCharacterModels3d=[
    118,
    26
   ],
-  "triangles": 4740,
+  "triangles": 5052,
   "thumbnailUrl": "./assets/free/warlike/characters/previews/adventurer.webp",
   "animationClips": [
    "Idle",
@@ -1219,14 +1541,36 @@ export const warlikeCharacterModels3d=[
    "Aim",
    "Carry",
    "Interact",
-   "Death"
+   "Death",
+   "Face_Neutral",
+   "Face_Happy",
+   "Face_Angry",
+   "Face_Sad",
+   "Face_Surprised",
+   "Face_Fear",
+   "Face_Pain",
+   "Face_Blink",
+   "Face_EyesClosed",
+   "Face_Talk"
   ],
   "textureFiles": [],
+  "faceExpressions": [
+   "Face_Neutral",
+   "Face_Happy",
+   "Face_Angry",
+   "Face_Sad",
+   "Face_Surprised",
+   "Face_Fear",
+   "Face_Pain",
+   "Face_Blink",
+   "Face_EyesClosed",
+   "Face_Talk"
+  ],
   "rig": {
    "humanoid": true,
    "boneNaming": "mixamo",
    "restPose": "t-pose",
-   "bones": 29,
+   "bones": 36,
    "sockets": [
     "Socket_RightHand",
     "Socket_LeftHand",
@@ -1261,6 +1605,7 @@ export const warlikeCharacterModels3d=[
     "Iris",
     "Lips",
     "Brows",
+    "MouthInside",
     "Hair"
    ],
    "base": "male",
@@ -1290,7 +1635,7 @@ export const warlikeCharacterModels3d=[
    111,
    30
   ],
-  "triangles": 4368,
+  "triangles": 4680,
   "thumbnailUrl": "./assets/free/warlike/characters/previews/explorer.webp",
   "animationClips": [
    "Idle",
@@ -1304,14 +1649,36 @@ export const warlikeCharacterModels3d=[
    "Aim",
    "Carry",
    "Interact",
-   "Death"
+   "Death",
+   "Face_Neutral",
+   "Face_Happy",
+   "Face_Angry",
+   "Face_Sad",
+   "Face_Surprised",
+   "Face_Fear",
+   "Face_Pain",
+   "Face_Blink",
+   "Face_EyesClosed",
+   "Face_Talk"
   ],
   "textureFiles": [],
+  "faceExpressions": [
+   "Face_Neutral",
+   "Face_Happy",
+   "Face_Angry",
+   "Face_Sad",
+   "Face_Surprised",
+   "Face_Fear",
+   "Face_Pain",
+   "Face_Blink",
+   "Face_EyesClosed",
+   "Face_Talk"
+  ],
   "rig": {
    "humanoid": true,
    "boneNaming": "mixamo",
    "restPose": "t-pose",
-   "bones": 29,
+   "bones": 36,
    "sockets": [
     "Socket_RightHand",
     "Socket_LeftHand",
@@ -1348,6 +1715,7 @@ export const warlikeCharacterModels3d=[
     "Iris",
     "Lips",
     "Brows",
+    "MouthInside",
     "Hair"
    ],
    "base": "female",
@@ -1377,7 +1745,7 @@ export const warlikeCharacterModels3d=[
    111,
    28
   ],
-  "triangles": 4739,
+  "triangles": 5051,
   "thumbnailUrl": "./assets/free/warlike/characters/previews/archer.webp",
   "animationClips": [
    "Idle",
@@ -1391,14 +1759,36 @@ export const warlikeCharacterModels3d=[
    "Aim",
    "Carry",
    "Interact",
-   "Death"
+   "Death",
+   "Face_Neutral",
+   "Face_Happy",
+   "Face_Angry",
+   "Face_Sad",
+   "Face_Surprised",
+   "Face_Fear",
+   "Face_Pain",
+   "Face_Blink",
+   "Face_EyesClosed",
+   "Face_Talk"
   ],
   "textureFiles": [],
+  "faceExpressions": [
+   "Face_Neutral",
+   "Face_Happy",
+   "Face_Angry",
+   "Face_Sad",
+   "Face_Surprised",
+   "Face_Fear",
+   "Face_Pain",
+   "Face_Blink",
+   "Face_EyesClosed",
+   "Face_Talk"
+  ],
   "rig": {
    "humanoid": true,
    "boneNaming": "mixamo",
    "restPose": "t-pose",
-   "bones": 29,
+   "bones": 36,
    "sockets": [
     "Socket_RightHand",
     "Socket_LeftHand",
@@ -1433,6 +1823,7 @@ export const warlikeCharacterModels3d=[
     "Iris",
     "Lips",
     "Brows",
+    "MouthInside",
     "Hair"
    ],
    "base": "female",
@@ -1462,7 +1853,7 @@ export const warlikeCharacterModels3d=[
    139,
    128
   ],
-  "triangles": 4332,
+  "triangles": 4644,
   "thumbnailUrl": "./assets/free/warlike/characters/previews/mage.webp",
   "animationClips": [
    "Idle",
@@ -1476,14 +1867,36 @@ export const warlikeCharacterModels3d=[
    "Aim",
    "Carry",
    "Interact",
-   "Death"
+   "Death",
+   "Face_Neutral",
+   "Face_Happy",
+   "Face_Angry",
+   "Face_Sad",
+   "Face_Surprised",
+   "Face_Fear",
+   "Face_Pain",
+   "Face_Blink",
+   "Face_EyesClosed",
+   "Face_Talk"
   ],
   "textureFiles": [],
+  "faceExpressions": [
+   "Face_Neutral",
+   "Face_Happy",
+   "Face_Angry",
+   "Face_Sad",
+   "Face_Surprised",
+   "Face_Fear",
+   "Face_Pain",
+   "Face_Blink",
+   "Face_EyesClosed",
+   "Face_Talk"
+  ],
   "rig": {
    "humanoid": true,
    "boneNaming": "mixamo",
    "restPose": "t-pose",
-   "bones": 29,
+   "bones": 36,
    "sockets": [
     "Socket_RightHand",
     "Socket_LeftHand",
@@ -1516,6 +1929,7 @@ export const warlikeCharacterModels3d=[
     "Iris",
     "Lips",
     "Brows",
+    "MouthInside",
     "Hair"
    ],
    "base": "male",
@@ -1545,7 +1959,7 @@ export const warlikeCharacterModels3d=[
    117,
    20
   ],
-  "triangles": 3614,
+  "triangles": 3926,
   "thumbnailUrl": "./assets/free/warlike/characters/previews/zombie.webp",
   "animationClips": [
    "Idle",
@@ -1559,14 +1973,36 @@ export const warlikeCharacterModels3d=[
    "Aim",
    "Carry",
    "Interact",
-   "Death"
+   "Death",
+   "Face_Neutral",
+   "Face_Happy",
+   "Face_Angry",
+   "Face_Sad",
+   "Face_Surprised",
+   "Face_Fear",
+   "Face_Pain",
+   "Face_Blink",
+   "Face_EyesClosed",
+   "Face_Talk"
   ],
   "textureFiles": [],
+  "faceExpressions": [
+   "Face_Neutral",
+   "Face_Happy",
+   "Face_Angry",
+   "Face_Sad",
+   "Face_Surprised",
+   "Face_Fear",
+   "Face_Pain",
+   "Face_Blink",
+   "Face_EyesClosed",
+   "Face_Talk"
+  ],
   "rig": {
    "humanoid": true,
    "boneNaming": "mixamo",
    "restPose": "t-pose",
-   "bones": 29,
+   "bones": 36,
    "sockets": [
     "Socket_RightHand",
     "Socket_LeftHand",
@@ -1595,6 +2031,7 @@ export const warlikeCharacterModels3d=[
     "Iris",
     "Lips",
     "Brows",
+    "MouthInside",
     "Hair"
    ],
    "base": "male",

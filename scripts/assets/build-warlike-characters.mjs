@@ -8,12 +8,13 @@ import {buildCharacter} from './warlike-characters/builder.mjs';
 import {CHARACTERS} from './warlike-characters/characters.mjs';
 import {sampleClips,CLIP_NAMES} from './warlike-characters/animations.mjs';
 import {writeCharacterGlb} from './warlike-characters/gltf.mjs';
+import {withFace,faceClips,FACE_CLIP_NAMES} from './warlike-characters/face.mjs';
 const root=join(dirname(fileURLToPath(import.meta.url)),'..','..'),out=join(root,'assets/free/warlike/characters'),check=process.argv.includes('--check');
 export function buildAll(){
- return CHARACTERS.map(spec=>{const clips=sampleClips(spec.grip);const {sk,mesh}=buildCharacter(spec);const garments=[...new Set([...mesh.groups.values()].filter(g=>g.indices.length).map(g=>g.garment))];
+ return CHARACTERS.map(spec=>{const face=spec.face!==false,clips=face?[...withFace(sampleClips(spec.grip)),...faceClips()]:sampleClips(spec.grip);const {sk,mesh}=buildCharacter(spec);const garments=[...new Set([...mesh.groups.values()].filter(g=>g.indices.length).map(g=>g.garment))];
   const extras={warlikeCharacter:{schema:'warlike.character.v1',id:spec.id,name:spec.name,base:spec.base,theme:spec.theme,height:sk.height,
    rig:'humanoid',boneNaming:'mixamo',restPose:'t-pose',facing:'+Z',units:'metres',bones:sk.bones.length,sockets:sk.sockets.map(s=>s.name),
-   garments,materials:[...mesh.materials.keys()],clips:CLIP_NAMES,license:'CC0-1.0',author:'WarLike Originals'}};
+   garments,materials:[...mesh.materials.keys()],clips:face?[...CLIP_NAMES,...FACE_CLIP_NAMES]:CLIP_NAMES,...(face?{face:{bones:sk.bones.filter(b=>b.name.startsWith('Face_')).map(b=>b.name),expressions:FACE_CLIP_NAMES,layer:'override'}}:{}),license:'CC0-1.0',author:'WarLike Originals'}};
   const {glb,triangles}=writeCharacterGlb({name:spec.id,mesh,sk,clips,extras});extras.warlikeCharacter.triangles=triangles;
   const again=writeCharacterGlb({name:spec.id,mesh,sk,clips,extras});
   return {spec,glb:again.glb,triangles,json:again.json}});
@@ -29,7 +30,7 @@ function catalogEntry({spec,glb,triangles,json}){
   sourceUrl:'https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-characters',
   normalizedSize:size.map(v=>+(v/longest).toFixed(4)),placeSize:size.map(v=>Math.round(v*64)),triangles,
   ...(preview?{thumbnailUrl:'./assets/free/warlike/characters/previews/'+spec.id+'.webp'}:{}),
-  animationClips:info.clips,textureFiles:[],
+  animationClips:info.clips,textureFiles:[],...(info.face?{faceExpressions:info.face.expressions}:{}),
   rig:{humanoid:true,boneNaming:'mixamo',restPose:'t-pose',bones:info.bones,sockets:info.sockets,garments:info.garments,materials:info.materials,base:info.base,height:info.height},};
 }
 if(process.argv[1]===fileURLToPath(import.meta.url)){

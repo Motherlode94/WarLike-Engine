@@ -33,9 +33,12 @@ const SOCKETS=[
 ];
 // weapon:true adds Prop_Weapon, a bone that carries a held weapon. It rests on the right hand (identity),
 // so any clip keeps the weapon in the hand; clips may move it to the back (slung) or let it fall (death).
-export function skeleton(base='male',{weapon=false}={}){
+import {faceBones} from './face.mjs';
+export function skeleton(base='male',{weapon=false,face=false}={}){
  const k=base==='female'?3:2;
  const bones=ALL.map(row=>({name:M+row[0],short:row[0],parent:row[1]?M+row[1]:null,world:row[k]}));
+ // face:true adds the seven face bones (brows, eyelids, jaw, mouth corners) under the head.
+ if(face)for(const [name,world] of faceBones(base))bones.push({name,short:name,parent:M+'Head',world});
  if(weapon)bones.push({name:'Prop_Weapon',short:'Prop_Weapon',parent:M+'RightHand',world:bones.find(b=>b.short==='RightHand').world});
  const byShort=Object.fromEntries(bones.map(b=>[b.short,b]));
  const sockets=SOCKETS.map(([name,bone,off])=>{const b=byShort[bone],s=base==='female'?.935:1;return {name,parent:b.name,world:[b.world[0]+off[0]*s,b.world[1]+off[1]*s,b.world[2]+off[2]*s]}});

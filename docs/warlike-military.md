@@ -44,7 +44,24 @@ L'arme n'est plus soudée à la main. Elle suit un os à elle, `Prop_Weapon`, po
 - La position dans le dos tient compte du sac de chaque rôle.
 - Sockets ajoutés : `Socket_Weapon` (sur l'arme) et `Socket_Sling` (dans le dos).
 - **Perdre vraiment l'arme** (ramassage, désarmement) : masquer le nœud `Weapon` du soldat et faire apparaître l'objet correspondant, `assets/free/warlike/military/weapons/<arme>.glb`. Le catalogue donne le lien (`weapon.prop`). L'objet a son origine dans la paume, comme `Socket_RightHand` : attaché à ce socket, il se place exactement comme l'arme d'origine. C'est le jeu qui décide ; le moteur ne le fait pas à sa place.
-- Les soldats sans arme longue (officier, infirmier, pilote…) n'ont pas cet os. Ils ont treize clips (les douze et Climb).
+- Les soldats sans arme longue (officier, infirmier, pilote…) n'ont pas cet os. Ils ont treize clips de corps (les douze et Climb).
+
+## Expressions du visage
+
+Sept petits os sous la tête portent les sourcils, les paupières, la lèvre inférieure et les coins de la bouche : `Face_BrowL/R`, `Face_LidL/R`, `Face_Jaw`, `Face_MouthL/R`. Ils existent sur les soldats **et** sur les personnages existants (sauf le robot, sans visage).
+
+| Clip | Effet |
+|---|---|
+| `Face_Neutral` | visage au repos |
+| `Face_Happy`, `Face_Angry`, `Face_Sad`, `Face_Surprised`, `Face_Fear`, `Face_Pain` | l'expression est atteinte en 0,2 s puis tenue |
+| `Face_Blink` | un clignement |
+| `Face_EyesClosed` | yeux fermés |
+| `Face_Talk` | parole en boucle (mâchoire et coins, sans synchronisation labiale) |
+
+- Ces clips n'animent **que** les os du visage. Joués dans une **couche** de l'Animator (mode `override`, sans boucle), ils se posent sur n'importe quel clip du corps : la marche, la visée ou la course continuent. Le poids de la couche règle l'intensité.
+- Sans rien faire : `Idle` cligne des yeux une fois par boucle, `Death` grimace puis ferme les yeux.
+- Planche : `docs/warlike-military/expressions.webp`. Source : `scripts/assets/warlike-characters/face.mjs`. Tests : `tests/warlike-face.test.mjs`.
+- Limites : pas d'os pour les yeux (le regard ne bouge pas), pas de synchronisation labiale, bouche faite de pièces rigides. Sous une cagoule, une visière ou un heaume, seuls les sourcils et les paupières se voient, ou rien.
 
 ## Animations
 
@@ -77,7 +94,7 @@ Un identifiant d'armée ne doit pas commencer par `atlas-` : l'outil de vignette
 
 - **Navigateur réel** : non fait. Les vignettes et planches sont posées par le code du moteur (`parseGlb`, `sampleRigPose`, `deformGlbParts`) puis dessinées hors navigateur. L'import dans l'éditeur, Play, la sauvegarde et l'export Web restent à vérifier.
 - **Niveaux de détail** : un seul niveau. À 18–41 matériaux par soldat, une armée RTS de plusieurs centaines d'unités demandera un LOD à matériaux fusionnés.
-- **Poids** : 82 Mo pour la collection (≈ 600 Ko par soldat, clips inclus dans chaque fichier).
+- **Poids** : 93 Mo pour la collection (≈ 680 Ko par soldat, clips inclus dans chaque fichier).
 - **Camouflage** : motif à la taille des facettes (5 à 10 cm), pas de texture. Lisible en RTS, simple de près.
 - **Mains** : toujours des moufles ; les doigts ne s'enroulent pas sur la poignée.
 - **Tenues à deux mains** : calculées sur la base masculine ; sur la base féminine la crosse est à 2–3 cm de l'épaule.

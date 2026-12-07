@@ -105,6 +105,7 @@ Les vignettes et les planches sont posées par le code du moteur lui-même (`par
 
 ## Limites connues
 
-- **Doigts** : un seul os par main. Pas de doigts séparés ni d'os du visage.
+- **Doigts** : un seul os par main, pas de doigts séparés.
+- **Visage** : sept os et dix clips d'expression (`Face_*`), décrits dans [Forces armées](warlike-military.md#expressions-du-visage). Pas d'os pour les yeux.
 - **Armes** : le fusil a ses tenues dédiées. Les autres armes et outils (épée, clé) suivent les clips partagés et restent approximatifs dans Carry et Interact. Les mains sont des moufles : les doigts ne s'enroulent pas autour de la poignée.
 - **Mixamo** : la compatibilité est vérifiée par l'Avatar humanoïde du moteur, pas encore avec un clip Mixamo réel téléchargé.

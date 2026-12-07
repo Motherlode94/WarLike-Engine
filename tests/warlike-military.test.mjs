@@ -41,7 +41,7 @@ test('every soldier is a skinned humanoid in T-pose that the engine Avatar maps 
   assert.deepEqual(report.errors,[],entry.id);assert.deepEqual(report.warnings,[],entry.id);assert.equal(report.pose,'t-pose',entry.id);assert.ok(report.skinned,entry.id);
   for(const socket of entry.rig.sockets)assert.ok(g.rig.nodes.some(n=>n.name===socket),entry.id+' socket '+socket);
   assert.ok(entry.triangles<TRIANGLE_BUDGET,entry.id+' triangles '+entry.triangles);assert.ok(entry.rig.primitives<=44,entry.id+' draw calls '+entry.rig.primitives);
-  const armed=!!entry.weapon;assert.deepEqual(g.rig.animations.map(c=>c.name),MILITARY_CLIP_NAMES(armed),entry.id);
+  const armed=!!entry.weapon;assert.deepEqual(g.rig.animations.map(c=>c.name).filter(n=>!n.startsWith('Face_')),MILITARY_CLIP_NAMES(armed),entry.id);
   for(const [state,name] of [['idle','Idle'],['walk','Walk'],['jump','Jump'],['attack','Attack'],['death','Death']])assert.equal(resolveAnimationClip(g.rig.animations,state)?.name,name);
   const head=boneAt(g,clipOf(g,'Idle'),0,'mixamorig:Head')[1];assert.ok(head>1.4&&head<1.7,entry.id+' head height');
   assert.ok(boneAt(g,clipOf(g,'Death'),1,'mixamorig:Head')[1]<.45,entry.id+' death ends lying down');

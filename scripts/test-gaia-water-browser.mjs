@@ -151,9 +151,22 @@ try{
  const inPlay=await until(page,waterStats,null,{timeout:120000});
  checks.push('Play draws '+Object.keys(inPlay.stats).length+' water bodies');
  // The crate dropped over the frozen lake lands on the ice instead of sinking to the bottom.
- await page.waitForTimeout(2500);
- const crate=await page.evaluate(new Function(`return (async()=>{const {state}=await ${load('core/state.js')};return state.entities.find(e=>e.id===50).elevation3d})()`));
- assert(Math.abs(crate-raised.level)<.35,'crate on the ice at '+crate.toFixed(2)+' (lake level '+raised.level.toFixed(2)+')');
+ // Software WebGL on a busy runner may advance much less simulation time than wall time.
+ // Wait for actual physical settlement, not for an arbitrary rendering delay.
+ const readCrate=new Function(`return (async()=>{const {state}=await ${load('core/state.js')};const {runtimeSession}=await ${load('core/runtime-session.js')};const o=state.entities.find(e=>e.id===50);if(!o||!state.playing)throw Error('Missing crate or stopped Play');if(runtimeSession.error)throw Error(runtimeSession.error);return {height:o.elevation3d,vy:o.rigidbody3d?.vy,frame:runtimeSession.frame}})()`);
+ let sample,firstSettledFrame=null;
+ const deadline=Date.now()+60000;
+ do{
+  sample=await page.evaluate(readCrate);
+  const settled=Math.abs(sample.height-raised.level)<.35&&Number.isFinite(sample.vy)&&Math.abs(sample.vy)<3.2;
+  if(settled){
+   if(firstSettledFrame===null)firstSettledFrame=sample.frame;
+   if(sample.frame-firstSettledFrame>=3)break;
+  }else firstSettledFrame=null;
+  await page.waitForTimeout(100);
+ }while(Date.now()<deadline);
+ const crate=sample.height;
+ assert(firstSettledFrame!==null&&sample.frame-firstSettledFrame>=3&&Math.abs(crate-raised.level)<.35,'crate must settle on ice across simulation frames: '+JSON.stringify(sample)+' (lake level '+raised.level.toFixed(2)+')');
  checks.push('Play: the crate rests on the ice at '+crate.toFixed(2)+' m (level '+raised.level.toFixed(2)+' m)');
  await page.locator('#play').click();
  await until(page,new Function(`return (async()=>{const {state}=await ${load('core/state.js')};return !state.playing})()`));

@@ -1,0 +1,48 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
+import {parseGlb} from '../js/assets/real-models-3d.js';
+import {realModels3d} from '../js/assets/real-models-3d.js';
+import {createHumanoidAvatar,inspectHumanoidRestPose} from '../js/core/humanoid-avatar.js';
+import {sampleRigPose,deformGlbParts,resolveAnimationClip} from '../js/core/gltf-animation.js';
+import {warlikeCharacterModels3d} from '../js/assets/warlike-characters.js';
+import {CHARACTERS} from '../scripts/assets/warlike-characters/characters.mjs';
+import {CLIP_NAMES} from '../scripts/assets/warlike-characters/animations.mjs';
+
+const load=async entry=>{const b=readFileSync(new URL('../'+entry.url.slice(2),import.meta.url));return parseGlb(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength))};
+const bounds=(g,clip,phase)=>{const pose=sampleRigPose(g.rig,clip,clip?clip.duration*phase:0,{loop:false}),parts=deformGlbParts(g,pose),min=[1e9,1e9,1e9],max=[-1e9,-1e9,-1e9];
+ for(const v of parts)for(let i=0;i<v.length;i+=6)for(let a=0;a<3;a++){const x=v[i+a]*g.normalizationScale+g.normalizationCenter[a];assert.ok(Number.isFinite(x));min[a]=Math.min(min[a],x);max[a]=Math.max(max[a],x)}return {min,max}};
+
+test('the character GLB files and their catalog are up to date with their recipes',()=>{
+ execFileSync(process.execPath,['scripts/assets/build-warlike-characters.mjs','--check'],{cwd:new URL('..',import.meta.url)});
+ assert.deepEqual(warlikeCharacterModels3d.map(e=>e.id),CHARACTERS.map(c=>'warlike-character-'+c.id));
+ for(const e of warlikeCharacterModels3d)assert.ok(realModels3d.includes(e),e.id+' is in the 3D catalog');
+ const atlas=JSON.parse(readFileSync(new URL('../assets/free/warlike/characters/previews/atlas.json',import.meta.url),'utf8')).items;
+ for(const c of CHARACTERS)assert.ok(atlas[c.id+'.webp'],c.id+' has a thumbnail');
+});
+
+test('every character is a skinned humanoid in T-pose that the engine Avatar maps without errors',async()=>{
+ for(const entry of warlikeCharacterModels3d){const g=await load(entry);
+  const avatar=createHumanoidAvatar(g.rig),report=inspectHumanoidRestPose(g.rig,avatar);
+  assert.deepEqual(report.errors,[],entry.id);assert.deepEqual(report.warnings,[],entry.id);assert.equal(report.pose,'t-pose',entry.id);assert.ok(report.skinned,entry.id);
+  for(const name of g.rig.nodes.map(n=>n.name).filter(n=>/^mixamorig:/.test(n)))assert.match(name,/^mixamorig:[A-Z][A-Za-z0-9_]+$/);
+  for(const socket of entry.rig.sockets)assert.ok(g.rig.nodes.some(n=>n.name===socket),entry.id+' socket '+socket);
+  assert.ok(entry.triangles<8000,entry.id+' stays light enough for dozens on screen ('+entry.triangles+')');
+  assert.ok(entry.rig.garments.includes('Body'));
+ }
+});
+
+test('the twelve shared clips are present, picked by the Animator and keep the body sane',async()=>{
+ for(const entry of warlikeCharacterModels3d){const g=await load(entry),clips=g.rig.animations;
+  assert.deepEqual(clips.map(c=>c.name),CLIP_NAMES);assert.equal(CLIP_NAMES.length,12);
+  for(const [state,name] of [['idle','Idle'],['walk','Walk'],['jump','Jump'],['attack','Attack'],['death','Death']])assert.equal(resolveAnimationClip(clips,state)?.name,name);
+  const rest=bounds(g,null,0),height=rest.max[1]-rest.min[1],clip=n=>clips.find(c=>c.name===n);
+  assert.ok(height>1.6&&height<2.1,entry.id+' height '+height);
+  const idle=bounds(g,clip('Idle'),.3);assert.ok(idle.min[1]>-.03,entry.id+' idle feet on the ground');assert.ok(idle.max[0]-idle.min[0]<1.2,entry.id+' idle arms down');
+  assert.ok(bounds(g,clip('Crouch'),0).max[1]<height-.25,entry.id+' crouch is lower');
+  assert.ok(bounds(g,clip('Jump'),.6).min[1]>.15,entry.id+' jump leaves the ground');
+  assert.ok(bounds(g,clip('Death'),1).max[1]<.75,entry.id+' death ends lying down');
+  for(const c of clips)for(const phase of [0,.5,1])bounds(g,c,phase);
+ }
+});

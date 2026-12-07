@@ -69,7 +69,7 @@ export const SLIMES=[
    const w=s.bone('Bubble','Top',[.13,s.H*1.3,.02],{bob:.12,pulse:.1});s.m.ellipsoid('Body','Bubble',[.13,s.H*1.3,.02],[.045,.045,.045],w,{segments:10,rings:6})}},
  {id:'fire-slime',name:'Slime de feu',element:'fire',tier:'elemental',H:.6,R:.34,profile:'drop',
   silhouette:'goutte coiffée de cinq flammes, braises autour',
-  materials:{Gel:gel('#f0693a',{alpha:.86}),Core:glow('#ffd36b',2.4),Flame:glow('#ff8a2a',2.2,{alpha:.9}),FlameCore:glow('#ffe27a',2.6),Ember:glow('#ffb347',2),...EYES},
+  materials:{Gel:gel('#f0653a',{alpha:.86}),Core:glow('#ffd36b',2.4),Flame:glow('#ff8a2a',2.2,{alpha:.9}),FlameCore:glow('#ffe27a',2.6),Ember:glow('#ffb347',2),...EYES},
   build(s){s.body();s.face({slant:9,eyeT:.46});const {H}=s;
    const flame=(name,base,h,r,lean,motion)=>{const w=s.bone(name,'Top',base,motion),mid=V.add(base,[lean[0]*.5,h*.55,lean[1]*.5]),tip=V.add(base,[lean[0],h,lean[1]]);
     s.chain('Flames','Flame',[base,mid,tip],[r,r*.72,.006],w,7);s.chain('Flames','FlameCore',[V.add(base,[0,h*.05,0]),V.add(mid,[0,-h*.12,0])],[r*.5,.006],w,6)};
@@ -79,7 +79,7 @@ export const SLIMES=[
    const e=s.bone('Embers','Root',[0,H*.9,0],{bob:.1,spin:1});for(const [x,y,z] of [[.36,.5,.1],[-.33,.75,-.12],[.1,1.25,.3],[-.2,1.4,-.25]])s.m.bevelBox('Flames','Ember',[x,H*y,z],[.03,.03,.03],e,{rotate:[30,40,20],bevel:.2})}},
  {id:'water-slime',name:'Slime d\'eau',element:'water',tier:'elemental',H:.62,R:.36,profile:'drop',
   silhouette:'goutte à pointe recourbée, couronne d\'éclaboussures, bulles',
-  materials:{Gel:gel('#3fa7e0',{alpha:.62,roughness:.1}),Core:glow('#c8f1ff',1.3),Foam:gel('#bfe6fa',{alpha:.8,roughness:.1}),Bubble:{color:'#dff6ff',alpha:.4,roughness:.08},...EYES},
+  materials:{Gel:gel('#3f9be8',{alpha:.62,roughness:.1}),Core:glow('#c8f1ff',1.3),Foam:gel('#bfe6fa',{alpha:.8,roughness:.1}),Bubble:{color:'#dff6ff',alpha:.4,roughness:.08},...EYES},
   build(s){s.body({sides:18,stacks:11});s.face({eyeT:.44,mouthT:.26});const {H}=s;
    const tip=s.bone('Tip','Top',[0,H*.95,0],{sway:{axis:'x',amp:16}});s.chain('Body','Gel',[[0,H*.9,0],[0,H*1.1,.01],[0,H*1.24,.07],[0,H*1.26,.14]],[.075,.05,.03,.01],tip,8);
    // Splash crown: droplets thrown up around the waist.
@@ -88,7 +88,7 @@ export const SLIMES=[
    const b=s.bone('Bubbles','Root',[0,H,0],{bob:.14,spin:1});for(const [x,y,z,r] of [[.34,1.05,.12,.05],[-.3,1.3,-.1,.035],[.08,1.5,-.28,.028]])s.m.ellipsoid('Splash','Bubble',[x,H*y,z],[r,r,r],b,{segments:10,rings:6})}},
  {id:'ice-slime',name:'Slime de glace',element:'ice',tier:'elemental',H:.58,R:.36,profile:'dome',mod:(th,t)=>1+.06*Math.cos(th*7)*(1-t),
   silhouette:'bloc à facettes, éclats de glace dressés sur le dos',
-  materials:{Gel:{color:'#a8dcf2',alpha:.9,roughness:.12,metallic:.1,texture:'ice'},Core:glow('#f1fbff',1.4),Shard:{color:'#d8f3ff',alpha:.85,roughness:.08,metallic:.15,texture:'ice'},Frost:{color:'#f4fbff',roughness:.6},...EYES},
+  materials:{Gel:{color:'#8fd6f2',alpha:.9,roughness:.12,metallic:.1,texture:'ice'},Core:glow('#f1fbff',1.4),Shard:{color:'#d8f3ff',alpha:.85,roughness:.08,metallic:.15,texture:'ice'},Frost:{color:'#f4fbff',roughness:.6},...EYES},
   build(s){s.body({sides:7,stacks:4,smoothShade:false});s.face({eyeT:.48,eyeTh:.42,slant:-4});const {H}=s;
    const shard=(name,base,tip,r)=>{const w=s.bone(name,'Top',base,{stretch:.08});s.m.tube('Shards','Shard',base,V.add(base,V.mul(V.sub(tip,base),.35)),r*.7,r,w,{sides:5,smooth:false});s.m.tube('Shards','Shard',V.add(base,V.mul(V.sub(tip,base),.35)),tip,r,.004,w,{sides:5,smooth:false,capStart:false})};
    shard('Shard0',[0,H*.8,-.08],[0,H*1.55,-.2],.085);shard('Shard1',[.14,H*.72,-.1],[.3,H*1.25,-.24],.06);shard('Shard2',[-.15,H*.72,-.08],[-.34,H*1.18,-.18],.06);
@@ -96,7 +96,7 @@ export const SLIMES=[
    s.m.ellipsoid('Body','Frost',[0,H*.93,.04],[.17,.05,.15],{Top:1},{segments:7,rings:3,smooth:false})}},
  {id:'earth-slime',name:'Slime de terre',element:'earth',tier:'elemental',H:.42,R:.54,profile:'squat',mod:(th,t)=>1+.07*Math.cos(th*5+1)*(1-t),
   silhouette:'galette large et basse, gros blocs de roche qui dépassent, touffe d\'herbe et grand champignon',
-  materials:{Gel:{color:'#8a6a45',roughness:.9,texture:'rock'},Rock:{color:'#8d8a82',roughness:.95,texture:'rock'},Moss:{color:'#5f8f3a',roughness:.9},Cap:{color:'#c8553a',roughness:.7},Stem:{color:'#e8dcc0',roughness:.8},...EYES},
+  materials:{Gel:{color:'#a07a4e',roughness:.9,texture:'rock'},Rock:{color:'#7a6a5c',roughness:.95,texture:'rock'},Moss:{color:'#5f8f3a',roughness:.9},Cap:{color:'#c8553a',roughness:.7},Stem:{color:'#e8dcc0',roughness:.8},...EYES},
   build(s){s.body({sides:12,stacks:7});s.face({eyeT:.5,eyeTh:.3,size:.9,slant:-5,mouthT:.3});const {H}=s;
    for(const [x,y,z,r,rot] of [[0,1.0,-.08,.24,[10,20,0]],[.34,.8,-.1,.22,[0,50,25]],[-.36,.78,-.02,.24,[0,-30,-25]],[.06,.8,-.36,.2,[-30,10,0]],[-.5,.42,-.2,.2,[-20,-40,-30]],[.56,.4,-.12,.19,[-10,60,30]]])
     s.m.ellipsoid('Rocks','Rock',[x,H*y,z],[r,r*.6,r*.9],s.weights(H*y),{segments:5,rings:3,smooth:false,rotate:rot});
@@ -104,32 +104,54 @@ export const SLIMES=[
    const c=s.bone('Mushroom','Top',[-.16,H*1.0,.1],{sway:{axis:'x',amp:8}});s.m.tube('Rocks','Stem',[-.16,H*.96,.1],[-.18,H*1.5,.1],.035,.028,c,{sides:6});s.m.ellipsoid('Rocks','Cap',[-.18,H*1.54,.1],[.13,.06,.13],c,{segments:8,rings:4})}},
  {id:'lightning-slime',name:'Slime de foudre',element:'lightning',tier:'elemental',H:.56,R:.33,profile:'dome',mod:(th,t)=>1+.16*Math.abs(Math.sin(th*4))**3*Math.sin(Math.min(1,t*1.6)*PI),
   silhouette:'corps en étoile à huit pointes, deux antennes en zigzag',
-  materials:{Gel:gel('#f5d23c',{alpha:.88}),Core:glow('#fffbe0',2.6),Spark:glow('#fff27a',2.8),...EYES},
+  materials:{Gel:gel('#f2c62e',{alpha:.88}),Core:glow('#fffbe0',2.6),Spark:glow('#fff27a',2.8),...EYES},
   build(s){s.body({sides:24,stacks:9});s.face({slant:11,eyeT:.5,eyeTh:.3});const {H}=s;
    for(let i=0;i<8;i++){const th=(i+.5)/8*TAU,p=s.surf(th,.42,-.03),o=s.out(th);s.cone('Sparks','Spark',p,V.add(p,[o[0]*.17,.03,o[2]*.17]),.035,s.weights(p[1]),5)}
    for(const x of [1,-1]){const w=s.bone(x>0?'AntennaL':'AntennaR','Top',[x*.09,H*.9,0],{sway:{axis:'z',amp:18,freq:4,phase:x>0?0:.5}});
     s.chain('Sparks','Spark',[[x*.09,H*.9,0],[x*.2,H*1.12,0],[x*.11,H*1.26,0],[x*.25,H*1.5,0]],[.03,.026,.022,.006],w,5)}}},
  {id:'poison-slime',name:'Slime de poison',element:'poison',tier:'elemental',H:.5,R:.36,profile:'melt',
   silhouette:'corps qui fond en flaque, coulures, pustules, yeux tombants',
-  materials:{Gel:gel('#8d5bb8',{alpha:.86}),Core:glow('#c7f24a',1.8),Pustule:glow('#c7f24a',1.5,{alpha:.9}),Drip:gel('#7a49a6',{alpha:.9}),...EYES},
+  materials:{Gel:gel('#9a5ad0',{alpha:.86}),Core:glow('#8af05a',1.8),Pustule:glow('#8af05a',1.5,{alpha:.9}),Drip:gel('#7a49a6',{alpha:.9}),...EYES},
   build(s){s.body({sides:18,stacks:12});s.face({slant:-12,eyeT:.56,eyeTh:.34,mouthT:.36,mouth:1.2});const {H}=s;
    [[.95,.64,.055],[-1.3,.5,.045],[2.4,.66,.05],[-2.6,.46,.04],[.15,.9,.045],[3.3,.8,.04]].forEach(([th,t,r],i)=>{const p=s.surf(th,t,-r*.3),w=s.bone('Pustule'+i,t>.55?'Top':'Body',p,{pulse:.22,phase:i/6});s.m.ellipsoid('Pustules','Pustule',p,[r,r,r],w,{segments:8,rings:5})});
    // Drips hanging from the brow of the body.
    for(const [th,t,l] of [[.75,.44,.12],[-.9,.4,.1],[1.9,.42,.14],[-2.2,.38,.09],[3.0,.42,.11]]){const p=s.surf(th,t,-.01);s.chain('Body','Drip',[p,V.add(p,[0,-l*.6,0]),V.add(p,[0,-l,0])],[.035,.022,.03],s.weights(p[1]),6)}}},
  {id:'light-slime',name:'Slime de lumière',element:'light',tier:'elemental',H:.56,R:.34,profile:'dome',
   silhouette:'boule lisse, auréole flottante, deux petites ailes',
-  materials:{Gel:gel('#fff6cf',{alpha:.93,emissive:'#ffe9a0',glow:.5}),Core:glow('#ffffff',2.6),Halo:glow('#ffe9a0',2.6),Wing:{color:'#ffffff',roughness:.6,emissive:'#fff4d6',glow:.3},...EYES},
+  materials:{Gel:gel('#ffe9a8',{alpha:.93,emissive:'#ffe9a0',glow:.5}),Core:glow('#ffffff',2.6),Halo:glow('#ffe9a0',2.6),Wing:{color:'#ffffff',roughness:.6,emissive:'#fff4d6',glow:.3},...EYES},
   build(s){s.body();s.face({eyeT:.5});const {H}=s,halo=s.bone('Halo','Top',[0,H*1.3,0],{bob:.05,tilt:6});
    for(let i=0;i<14;i++){const a=i/14*TAU,b=(i+1)/14*TAU,r=.2;s.m.tube('Halo','Halo',[Math.sin(a)*r,H*1.3,Math.cos(a)*r],[Math.sin(b)*r,H*1.3,Math.cos(b)*r],.022,.022,halo,{sides:6,capStart:false,capEnd:false})}
    for(const x of [1,-1]){const root=[x*.26,H*.55,-.1],w=s.bone(x>0?'WingL':'WingR','Body',root,{flap:{amp:26,side:x}});
     for(const [dx,dy,l,r] of [[.2,.14,.2,.07],[.24,.03,.17,.06],[.2,-.07,.13,.05]])s.m.ellipsoid('Wings','Wing',V.add(root,[x*dx,dy,-.03]),[l,r,.025],w,{segments:8,rings:4,rotate:[0,0,x*(dy*120)]})}}},
  {id:'dark-slime',name:'Slime des ténèbres',element:'dark',tier:'elemental',H:.6,R:.36,profile:'tall',
   silhouette:'corps haut, deux cornes courbes, jupe de lambeaux pointus, feux follets',
-  materials:{Gel:gel('#3a2a55',{alpha:.94,roughness:.35}),Core:glow('#b04cff',2.2),Horn:{color:'#1c1626',roughness:.4},Eye:glow('#ff4c7a',2.4),Glint:{color:'#ffd0dc',emissive:'#ffd0dc'},Mouth:{color:'#120c1a'},Wisp:glow('#b04cff',2.4,{alpha:.85})},
+  materials:{Gel:gel('#4a3a6e',{alpha:.94,roughness:.35}),Core:glow('#d04aa0',2.2),Horn:{color:'#1c1626',roughness:.4},Eye:glow('#ff4c7a',2.4),Glint:{color:'#ffd0dc',emissive:'#ffd0dc'},Mouth:{color:'#120c1a'},Wisp:glow('#b04cff',2.4,{alpha:.85})},
   build(s){s.body();s.face({slant:16,eyeT:.56,eyeTh:.32,mouthT:.36,mouth:1.3});const {H}=s;
    for(const x of [1,-1]){const w=s.bone(x>0?'HornL':'HornR','Top',[x*.14,H*.88,0]);s.chain('Horns','Horn',[[x*.14,H*.86,0],[x*.27,H*1.02,-.02],[x*.3,H*1.24,.0],[x*.22,H*1.4,.04]],[.055,.045,.03,.006],w,7)}
    for(let i=0;i<9;i++){const th=i/9*TAU+.2,p=s.surf(th,.14,-.03),o=s.out(th),w=s.bone('Tatter'+i,'Body',p,{sway:{axis:Math.abs(o[0])>Math.abs(o[2])?'z':'x',amp:10,freq:2,phase:i/9}});s.cone('Body','Gel',p,V.add(p,[o[0]*.2,-.06,o[2]*.2]),.06,w,5)}
    const wisp=s.bone('Wisps','Root',[0,H*.8,0],{spin:1,bob:.1});for(const [x,y,z] of [[.42,.9,0],[-.3,1.2,.3],[-.2,.6,-.4]]){s.m.ellipsoid('Wisps','Wisp',[x,H*y,z],[.045,.06,.045],wisp,{segments:8,rings:5});s.cone('Wisps','Wisp',[x,H*y+.04,z],[x,H*y+.15,z],.03,wisp,5)}}},
+ {id:'wind-slime',name:'Slime de vent',element:'wind',tier:'elemental',H:.56,R:.32,profile:'drop',
+  silhouette:'goutte penchée à pointe en spirale, rubans de vent enroulés autour du corps, deux nuages',
+  materials:{Gel:gel('#7fd8b8',{alpha:.7,roughness:.12}),Core:glow('#e2fff2',1.4),Gust:{color:'#ffffff',alpha:.75,roughness:.3,emissive:'#c8fff0',glow:.5},Cloud:{color:'#f4fffb',alpha:.9,roughness:.9},...EYES},
+  build(s){s.body();s.face({eyeT:.46});const {H,R}=s;
+   const tip=s.bone('Tip','Top',[0,H*.95,0],{sway:{axis:'z',amp:18,freq:2}}),curl=[];for(let i=0;i<=9;i++){const a=i/9*TAU*1.25,r=.02+.085*Math.sin(i/9*PI);curl.push([Math.sin(a)*r+.02*i/9,H*(.9+.5*i/9),-.01-Math.cos(a)*r-.05*i/9])}
+   s.chain('Body','Gel',curl,curl.map((_,i)=>.075*(1-i/9)+.008),tip,7);
+   // Two ribbons of wind winding around the body; they turn on themselves.
+   for(const [k,y0,turns] of [[0,.2,1.15],[1,.5,1.0]]){const w=s.bone('Gust'+k,'Root',[0,H*y0,0],{spin:k?-1:1,bob:.04,phase:k*.5}),pts=[];
+    for(let i=0;i<=14;i++){const u=i/14,a=u*TAU*turns+k*2.1,r=R*(1.35-.35*u)+.03;pts.push([Math.sin(a)*r,H*(y0+.42*u),Math.cos(a)*r])}
+    s.chain('Wind','Gust',pts,pts.map((_,i)=>.006+.03*Math.sin(i/14*PI)),w,5)}
+   const c=s.bone('Clouds','Root',[0,H*.4,-R],{bob:.06,sway:{axis:'y',amp:10}});for(const [x,y,z,r] of [[-.2,.42,-.44,.09],[-.3,.38,-.5,.07],[-.1,.36,-.52,.075],[.24,.72,-.4,.07],[.32,.7,-.46,.055]])s.m.ellipsoid('Wind','Cloud',[x,H*y,z],[r*1.2,r,r],c,{segments:8,rings:5})}},
+ {id:'nature-slime',name:'Slime de nature',element:'nature',tier:'elemental',H:.54,R:.36,profile:'dome',
+  silhouette:'dôme coiffé de trois grandes feuilles et d\'un bouton de fleur, lianes à la base',
+  materials:{Gel:gel('#6cc04a'),Core:glow('#c8f29a',1.3),Leaf:{color:'#3e8a2e',roughness:.7,texture:'membrane'},Vine:{color:'#2e6a22',roughness:.8},Petal:{color:'#ff8fb3',roughness:.6},Pollen:glow('#ffd84a',1.6),...EYES},
+  build(s){s.body();s.face({eyeT:.5});const {H,R}=s;
+   [[0,-.02,.36,0],[.16,.02,.28,34],[-.16,.02,.28,-34]].forEach(([x,z,l,tilt],i)=>{const base=[x,H*.92,z],w=s.bone('Leaf'+i,'Top',base,{sway:{axis:'z',amp:9,freq:2,phase:i/3}});
+    const t=tilt*DEG,d=[Math.sin(t),Math.cos(t),-.12],at=u=>V.add(base,V.mul(d,l*u)),side=[Math.cos(t),-Math.sin(t),0];
+    s.chain('Leaves','Vine',[base,at(.95)],[.012,.004],w,4);for(const u of [.3,.55,.8]){const half=l*.3*Math.sin(u*PI)+.02;s.m.ellipsoid('Leaves','Leaf',at(u),[half,l*.2,.014],w,{segments:8,rings:4,rotate:[-8,0,-tilt]})}void side});
+   const bud=s.bone('Bud','Top',[.02,H*1.0,.1],{sway:{axis:'x',amp:10,freq:2},pulse:.05});s.chain('Leaves','Vine',[[.02,H*.9,.08],[.03,H*1.12,.14]],[.012,.008],bud,4);
+   for(let i=0;i<5;i++){const a=i/5*TAU;s.m.ellipsoid('Leaves','Petal',[.03+Math.sin(a)*.04,H*1.14+Math.cos(a)*.04,.15],[.03,.03,.012],bud,{segments:6,rings:3})}s.m.ellipsoid('Leaves','Pollen',[.03,H*1.14,.158],[.02,.02,.014],bud,{segments:6,rings:3});
+   for(let i=0;i<5;i++){const th=i/5*TAU+.5,p=s.surf(th,.2,-.02),o=s.out(th),w=s.bone('Vine'+i,'Body',p,{sway:{axis:Math.abs(o[0])>Math.abs(o[2])?'z':'x',amp:8,phase:i/5}});
+    s.chain('Leaves','Vine',[p,V.add(p,[o[0]*.12,-.05,o[2]*.12]),V.add(p,[o[0]*.22,-.09,o[2]*.22]),V.add(p,[o[0]*.3,-.04,o[2]*.3])],[.026,.02,.014,.006],w,5);s.m.ellipsoid('Leaves','Leaf',V.add(p,[o[0]*.3,-.02,o[2]*.3]),[.04,.012,.03],w,{segments:6,rings:3})}}},
  {id:'metal-slime',name:'Slime de mercure',element:'metal',tier:'rare',H:.3,R:.3,profile:'squat',
   silhouette:'petite goutte chromée aplatie, clé de remontoir dans le dos',
   materials:{Gel:{color:'#c9d2da',metallic:1,roughness:.18,texture:'metal'},Rivet:{color:'#8d98a3',metallic:1,roughness:.35},Key:{color:'#d9a72e',metallic:.9,roughness:.3},...EYES},

@@ -24,7 +24,7 @@ test('the creature GLB files, catalogues, sprites and identity sheet are up to d
  assert.deepEqual(warlikeCreatureModels3d.map(e=>e.id),SLIMES.map(s=>'warlike-creature-'+s.id));assert.equal(new Set(SLIMES.map(s=>s.id)).size,SLIMES.length);
  const atlas=JSON.parse(readFileSync(file('assets/free/warlike/creatures/previews/atlas.json'),'utf8')).items;
  for(const e of warlikeCreatureModels3d){assert.ok(realModels3d.includes(e),e.id+' is in the 3D catalogue');assert.ok(atlas[e.thumbnailUrl?.split('/').pop()],e.id+' has a thumbnail');assert.equal(e.category,'Monsters');assert.deepEqual(e.taxonomy.games,['slime-adventure'])}
- for(const element of ['fire','water','ice','earth','lightning','poison','light','dark'])assert.equal(warlikeCreatureModels3d.filter(e=>e.taxonomy.element===element&&e.taxonomy.tier==='elemental').length,1,element);
+ for(const element of ['fire','water','ice','earth','wind','nature','lightning','poison','light','dark'])assert.equal(warlikeCreatureModels3d.filter(e=>e.taxonomy.element===element&&e.taxonomy.tier==='elemental').length,1,element);
  for(const tier of ['rare','evolved','legendary'])assert.ok(warlikeCreatureModels3d.some(e=>e.taxonomy.tier===tier),tier);assert.ok(warlikeCreatureModels3d.some(e=>e.taxonomy.role==='boss'));assert.ok(warlikeCreatureModels3d.some(e=>e.taxonomy.role==='mini-boss'));
 });
 
@@ -90,4 +90,15 @@ test('materials can be recoloured without touching the model, and palettes only 
   assert.equal(materialColorOverride(o,g.parts.find(p=>p.materialName!=='Gel')),null);
   if(Object.keys(palettes).length){const first=Object.values(palettes)[0],x={};assert.equal(applyMaterialPalette(x,first),Object.keys(first).length)}}
  assert.ok(Object.keys(assetMaterialPalettes(warlikeCreatureModels3d[0])).length>=4,'the common slime comes in several colours — one species');
+});
+
+test('the 2D ↔ 3D correspondence table is up to date, names real 3D models and removes nothing',()=>{
+ execFileSync(process.execPath,['scripts/assets/build-warlike-correspondence.mjs','--check'],{cwd:new URL('..',import.meta.url),stdio:'pipe'});
+ const table=JSON.parse(readFileSync(file('assets/free/warlike/correspondence.json'),'utf8')),ids=new Set(realModels3d.map(e=>e.id)),known=new Set(JSON.parse(readFileSync(file('scripts/assets/warlike-originals-2d-ids.json'),'utf8')).ids);
+ for(const row of table.rows){if(row.model3d)assert.ok(ids.has(row.model3d),row.key+' → '+row.model3d);for(const id of row.sprite2d||[])assert.ok(known.has(id),row.key+' → '+id);assert.ok(row.model3d||row.sprite2d.length,row.key)}
+ // Every 3D creature and soldier is in the table, and every 2D slime and soldier too.
+ for(const e of warlikeCreatureModels3d)assert.ok(table.rows.some(r=>r.model3d===e.id),e.id);
+ for(const id of known)if(/^free-wlo2d-(military-|slime-adventure-slime-)/.test(id))assert.ok(table.rows.some(r=>r.sprite2d?.includes(id)),id);
+ // The ten elemental slimes are paired with their three 2D stages, the adult first.
+ for(const [en,fr] of Object.entries(table.elements)){const row=table.rows.find(r=>r.model3d==='warlike-creature-'+en+'-slime');assert.equal(row.status,'paired',en);assert.deepEqual(row.sprite2d,[2,1,3].map(n=>'free-wlo2d-slime-adventure-slime-'+fr+'-'+n))}
 });

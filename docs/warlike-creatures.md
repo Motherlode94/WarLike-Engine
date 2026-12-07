@@ -1,6 +1,6 @@
 # WarLike Originals · Créatures — les slimes (Slime Adventure)
 
-Première famille de créatures : 17 slimes originaux, sous licence **CC0**. Chacun est un GLB autonome, avec sa propre armature, ses matériaux nommés, ses textures intégrées et neuf clips. Ce ne sont que des ressources : aucun gameplay (WL-ENGINE-001).
+Première famille de créatures : 19 slimes originaux, sous licence **CC0**. Chacun est un GLB autonome, avec sa propre armature, ses matériaux nommés, ses textures intégrées et neuf clips. Ce ne sont que des ressources : aucun gameplay (WL-ENGINE-001).
 
 Direction : `docs/warlike-originals-art-direction.md`, univers Slime Adventure (formes rondes, couleurs claires et saturées, aucune usure réaliste).
 
@@ -16,6 +16,8 @@ Une espèce se reconnaît à sa **silhouette**. La couleur n'est qu'une palette.
 | Slime d'eau (`water-slime`) | élémentaire | 0,95 m | goutte à pointe recourbée, couronne d'éclaboussures, bulles |
 | Slime de glace (`ice-slime`) | élémentaire | 0,90 m | bloc à facettes, éclats de glace dressés sur le dos |
 | Slime de terre (`earth-slime`) | élémentaire | 0,69 m | galette large et basse, gros blocs de roche, touffe d'herbe et champignon |
+| Slime de vent (`wind-slime`) | élémentaire | 0,79 m | goutte penchée à pointe en spirale, rubans de vent enroulés autour du corps, deux nuages |
+| Slime de nature (`nature-slime`) | élémentaire | 0,84 m | dôme coiffé de trois grandes feuilles et d'un bouton de fleur, lianes à la base |
 | Slime de foudre (`lightning-slime`) | élémentaire | 0,84 m | corps en étoile à huit pointes, deux antennes en zigzag |
 | Slime de poison (`poison-slime`) | élémentaire | 0,50 m | corps qui fond en flaque, coulures, pustules, yeux tombants |
 | Slime de lumière (`light-slime`) | élémentaire | 0,75 m | boule lisse, auréole flottante, deux petites ailes |
@@ -70,7 +72,7 @@ Chaque créature a deux sprites transparents rendus depuis son modèle 3D, à la
 
 Chaque sprite renvoie à son modèle (`model3dId`), comme ceux du Kit 2.
 
-`assets/free/warlike/creatures/identity.json` est la **fiche d'identité commune** aux versions 3D, 2D et 2.5D : identifiant, taille en mètres, silhouette décrite, couleurs par matériau, parties lumineuses et translucides, palettes, clips. Une version 2D dessinée à la main (Opus) doit reprendre ces identifiants et ces proportions.
+`assets/free/warlike/creatures/identity.json` est la **fiche d'identité commune** aux versions 3D, 2D et 2.5D : identifiant, taille en mètres, silhouette décrite, couleurs par matériau, parties lumineuses et translucides, palettes, clips. La collection 2D dessinée de l'Asset Store (`free-wlo2d-slime-adventure-…`, dix éléments × trois stades) garde ses identifiants : la table `docs/warlike-originals-correspondence.md` relie chaque slime élémentaire 3D à ses trois stades 2D. Les couleurs de corps des dix slimes élémentaires sont celles de cette collection 2D.
 
 ## Budgets
 
@@ -81,7 +83,7 @@ Chaque sprite renvoie à son modèle (`model3dId`), comme ceux du Kit 2.
 | évolué | 9 000 | 1 540 à 2 410 |
 | légendaire | 14 000 | 1 890 à 3 460 |
 
-5 à 12 matériaux par créature, 100 à 300 Ko par GLB, 3,7 Mo pour la famille. Le script de construction refuse un modèle hors budget.
+5 à 12 matériaux par créature, 100 à 300 Ko par GLB, 4,2 Mo pour la famille. Le script de construction refuse un modèle hors budget.
 
 ## Régénérer
 
@@ -98,10 +100,10 @@ Sources, dans `scripts/assets/warlike-creatures/` : `slimes.mjs` (corps, espèce
 ## Limites et validations restantes
 
 - **Navigateur réel** : non fait. Les vignettes, planches et sprites sont posés par le code du moteur (`parseGlb`, `sampleRigPose`, `deformGlbParts`) puis dessinés hors navigateur. Restent à vérifier dans l'éditeur : la transparence du corps, l'émission, Play, la sauvegarde et l'export.
-- **Transparence** : le moteur dessine les parties translucides sans les trier entre elles ; selon l'angle, un appendice translucide peut passer devant ou derrière le corps.
+- **Transparence** : les défauts attendus du rendu (tri des parties translucides, faces arrière, ombres) sont décrits pour correction dans `docs/glb-transparency-report.md`.
 - **Sprites** : une seule pose par vue. Pas de planches d'animation 2D.
 - **Un seul niveau de détail**, suffisant à ces poids.
 - **Textures** : petites et procédurales, sans carte de normales.
-- **Identifiants communs avec Opus** : aucune convention Opus n'existe dans les dépôts. La fiche d'identité est la proposition de référence commune ; elle reste à confronter aux visuels 2D d'Opus.
+- **Stades d'évolution** : la collection 2D a trois stades par élément (bébé, adulte, ancien) ; la 3D n'a que l'équivalent du stade adulte.
 - **Autres familles** (gobelins, squelettes, golems, loups, créatures végétales, esprits, dragons, autres boss) : à venir, une PR par famille. L'export `gltf.mjs` est déjà générique ; chaque famille demandera son corps et ses clips.
 - **Asset Store et Library** : pas encore synchronisés.

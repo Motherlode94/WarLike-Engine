@@ -127,7 +127,7 @@
    "bodyRadiusMetres": 0.34,
    "silhouette": "goutte coiffée de cinq flammes, braises autour",
    "colours": {
-    "Gel": "#f0693a",
+    "Gel": "#f0653a",
     "Core": "#ffd36b",
     "Flame": "#ff8a2a",
     "FlameCore": "#ffe27a",
@@ -177,7 +177,7 @@
    "bodyRadiusMetres": 0.36,
    "silhouette": "goutte à pointe recourbée, couronne d'éclaboussures, bulles",
    "colours": {
-    "Gel": "#3fa7e0",
+    "Gel": "#3f9be8",
     "Core": "#c8f1ff",
     "Foam": "#bfe6fa",
     "Bubble": "#dff6ff",
@@ -224,7 +224,7 @@
    "bodyRadiusMetres": 0.36,
    "silhouette": "bloc à facettes, éclats de glace dressés sur le dos",
    "colours": {
-    "Gel": "#a8dcf2",
+    "Gel": "#8fd6f2",
     "Core": "#f1fbff",
     "Shard": "#d8f3ff",
     "Frost": "#f4fbff",
@@ -270,8 +270,8 @@
    "bodyRadiusMetres": 0.54,
    "silhouette": "galette large et basse, gros blocs de roche qui dépassent, touffe d'herbe et grand champignon",
    "colours": {
-    "Gel": "#8a6a45",
-    "Rock": "#8d8a82",
+    "Gel": "#a07a4e",
+    "Rock": "#7a6a5c",
     "Moss": "#5f8f3a",
     "Cap": "#c8553a",
     "Stem": "#e8dcc0",
@@ -313,7 +313,7 @@
    "bodyRadiusMetres": 0.33,
    "silhouette": "corps en étoile à huit pointes, deux antennes en zigzag",
    "colours": {
-    "Gel": "#f5d23c",
+    "Gel": "#f2c62e",
     "Core": "#fffbe0",
     "Spark": "#fff27a",
     "Eye": "#1b1a22",
@@ -358,9 +358,9 @@
    "bodyRadiusMetres": 0.36,
    "silhouette": "corps qui fond en flaque, coulures, pustules, yeux tombants",
    "colours": {
-    "Gel": "#8d5bb8",
-    "Core": "#c7f24a",
-    "Pustule": "#c7f24a",
+    "Gel": "#9a5ad0",
+    "Core": "#8af05a",
+    "Pustule": "#8af05a",
     "Drip": "#7a49a6",
     "Eye": "#1b1a22",
     "Glint": "#ffffff",
@@ -406,7 +406,7 @@
    "bodyRadiusMetres": 0.34,
    "silhouette": "boule lisse, auréole flottante, deux petites ailes",
    "colours": {
-    "Gel": "#fff6cf",
+    "Gel": "#ffe9a8",
     "Core": "#ffffff",
     "Halo": "#ffe9a0",
     "Wing": "#ffffff",
@@ -454,8 +454,8 @@
    "bodyRadiusMetres": 0.36,
    "silhouette": "corps haut, deux cornes courbes, jupe de lambeaux pointus, feux follets",
    "colours": {
-    "Gel": "#3a2a55",
-    "Core": "#b04cff",
+    "Gel": "#4a3a6e",
+    "Core": "#d04aa0",
     "Horn": "#1c1626",
     "Eye": "#ff4c7a",
     "Glint": "#ffd0dc",
@@ -486,6 +486,102 @@
    "sprites": {
     "iso": "./assets/free/warlike/creatures/iso/dark-slime.png",
     "side": "./assets/free/warlike/creatures/side/dark-slime.png"
+   }
+  },
+  {
+   "id": "wind-slime",
+   "model3dId": "warlike-creature-wind-slime",
+   "name": "Slime de vent",
+   "family": "slime",
+   "element": "wind",
+   "tier": "elemental",
+   "heightMetres": 0.789,
+   "widthMetres": 0.909,
+   "depthMetres": 1.059,
+   "bodyHeightMetres": 0.56,
+   "bodyRadiusMetres": 0.32,
+   "silhouette": "goutte penchée à pointe en spirale, rubans de vent enroulés autour du corps, deux nuages",
+   "colours": {
+    "Gel": "#7fd8b8",
+    "Core": "#e2fff2",
+    "Gust": "#ffffff",
+    "Cloud": "#f4fffb",
+    "Eye": "#1b1a22",
+    "Glint": "#ffffff",
+    "Mouth": "#3a1622"
+   },
+   "glowing": [
+    "Core",
+    "Gust",
+    "Glint"
+   ],
+   "translucent": [
+    "Gel",
+    "Gust",
+    "Cloud"
+   ],
+   "clips": [
+    "Idle",
+    "Walk",
+    "Run",
+    "Jump",
+    "Attack",
+    "Cast",
+    "Hit",
+    "Death",
+    "Spawn"
+   ],
+   "sprites": {
+    "iso": "./assets/free/warlike/creatures/iso/wind-slime.png",
+    "side": "./assets/free/warlike/creatures/side/wind-slime.png"
+   }
+  },
+  {
+   "id": "nature-slime",
+   "model3dId": "warlike-creature-nature-slime",
+   "name": "Slime de nature",
+   "family": "slime",
+   "element": "nature",
+   "tier": "elemental",
+   "heightMetres": 0.839,
+   "widthMetres": 1.266,
+   "depthMetres": 1.231,
+   "bodyHeightMetres": 0.54,
+   "bodyRadiusMetres": 0.36,
+   "silhouette": "dôme coiffé de trois grandes feuilles et d'un bouton de fleur, lianes à la base",
+   "colours": {
+    "Gel": "#6cc04a",
+    "Core": "#c8f29a",
+    "Leaf": "#3e8a2e",
+    "Vine": "#2e6a22",
+    "Petal": "#ff8fb3",
+    "Pollen": "#ffd84a",
+    "Eye": "#1b1a22",
+    "Glint": "#ffffff",
+    "Mouth": "#3a1622"
+   },
+   "glowing": [
+    "Core",
+    "Pollen",
+    "Glint"
+   ],
+   "translucent": [
+    "Gel"
+   ],
+   "clips": [
+    "Idle",
+    "Walk",
+    "Run",
+    "Jump",
+    "Attack",
+    "Cast",
+    "Hit",
+    "Death",
+    "Spawn"
+   ],
+   "sprites": {
+    "iso": "./assets/free/warlike/creatures/iso/nature-slime.png",
+    "side": "./assets/free/warlike/creatures/side/nature-slime.png"
    }
   },
   {

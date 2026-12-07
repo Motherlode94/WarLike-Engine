@@ -46,3 +46,18 @@ test('the twelve shared clips are present, picked by the Animator and keep the b
   for(const c of clips)for(const phase of [0,.5,1])bounds(g,c,phase);
  }
 });
+
+test('the soldier holds his rifle like a shooter: stock in the shoulder, barrel ahead, left hand on the handguard',async()=>{
+ const {RIFLE_POSES}=await import('../scripts/assets/warlike-characters/animations.mjs');
+ const {forward,handPoint,handDir,RIFLE}=await import('../scripts/assets/warlike-characters/rifle-grip.mjs');
+ const dist=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
+ const check=(hold,{butt,barrel,tolerance})=>{const fk=forward({armDown:74,grip:55,...RIFLE_POSES[hold]});
+  assert.ok(dist(handPoint(fk,'Right',RIFLE.butt),butt)<.03,hold+' stock in the shoulder');
+  const axis=handDir(fk,'Right',RIFLE.axis),n=Math.hypot(...barrel);assert.ok(dist(axis,barrel.map(v=>v/n))<tolerance,hold+' barrel direction');
+  assert.ok(handDir(fk,'Right',RIFLE.up)[1]>.5,hold+' rifle upright');
+  const a=handPoint(fk,'Right',RIFLE.guardFrom),b=handPoint(fk,'Right',RIFLE.guardTo),palm=handPoint(fk,'Left',[.075,-.03,0]);
+  const near=Math.min(...[0,.25,.5,.75,1].map(t=>dist(palm,a.map((v,i)=>v+(b[i]-v)*t))));assert.ok(near<.1,hold+' left hand on the handguard ('+near.toFixed(3)+')');};
+ check('aim',{butt:[-.13,1.45,.09],barrel:[.03,0,1],tolerance:.05});
+ check('ready',{butt:[-.13,1.4,.1],barrel:[.12,-.5,.86],tolerance:.15});
+ const soldier=CHARACTERS.find(c=>c.id==='soldier');assert.equal(soldier.grip,'rifle');
+});

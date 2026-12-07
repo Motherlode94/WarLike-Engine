@@ -42,6 +42,24 @@ Douze clips sont partagés par tous les personnages : **Idle, Walk, Run, Sprint,
 - L'Animator retrouve seul Idle, Walk, Jump, Attack et Death.
 - L'état « run » prend `Sprint` en premier, comme pour les autres packs. Pour la course légère, associer `Run` dans l'Animator.
 
+## Armes à feu
+
+Le fusil est tenu comme un vrai fusil :
+- la poignée pistolet traverse le poing droit, côté pouce vers le haut ;
+- la carcasse passe au-dessus de l'index, le canon prolonge les doigts et la crosse longe l'avant-bras.
+
+Les tenues à deux mains sont calculées par cinématique directe dans `scripts/assets/warlike-characters/rifle-grip.mjs`, avec des limites articulaires : pas de coude en hyperextension ni de bras vrillé.
+
+| Tenue | Clips | Position |
+|---|---|---|
+| Visée | Aim, Attack (tir avec recul) | crosse au creux de l'épaule, canon droit devant, tête inclinée vers la crosse, main gauche sous le garde-main |
+| Prêt bas | Idle, Walk, Crouch, Sit, Jump | crosse à l'épaule, canon incliné vers le sol devant les pieds |
+| Port d'arme | Run, Sprint | fusil en travers de la poitrine, canon vers le haut à gauche |
+
+Un personnage sans arme à feu garde les bras libres des clips partagés. Avec `grip:'rifle'` dans sa définition, il prend ces tenues : seuls les bras et le buste changent, les jambes gardent le mouvement commun.
+
+`tests/warlike-characters.test.mjs` vérifie trois points pour la visée et le prêt bas : la crosse à moins de 3 cm de l'épaule, la direction du canon et la main gauche sur le garde-main.
+
 ## Régénérer
 
 ```sh
@@ -66,5 +84,5 @@ Les vignettes et les planches sont posées par le code du moteur lui-même (`par
 
 - **Prototypes** : le reste du catalogue (ingénieur, officier, infirmière, policier, civil masculin, aventurier, agriculteur, archer, mage, zombie, robot, explorateur) attend la validation de cette direction artistique.
 - **Doigts** : un seul os par main. Pas de doigts séparés ni d'os du visage.
-- **Armes et outils** : ils sont skinnés à la main. Dans les clips partagés, leur angle est juste pour Idle, Walk, Run et Aim, mais reste approximatif dans Carry et Interact. Pour une prise précise, accrocher l'arme à `Socket_RightHand` et utiliser la prise à deux mains de l'Animator.
+- **Armes** : le fusil a ses tenues dédiées. Les autres armes et outils (épée, clé) suivent les clips partagés et restent approximatifs dans Carry et Interact. Les mains sont des moufles : les doigts ne s'enroulent pas autour de la poignée.
 - **Mixamo** : la compatibilité est vérifiée par l'Avatar humanoïde du moteur, pas encore avec un clip Mixamo réel téléchargé.

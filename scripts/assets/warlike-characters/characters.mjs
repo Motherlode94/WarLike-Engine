@@ -7,7 +7,7 @@ const HALF=Math.PI/2;
 const metal=(color,roughness=.42,metallic=.5)=>({color,metallic,roughness});
 
 export const CHARACTERS=[
- {id:'soldier',name:'Soldat',base:'male',theme:'military',eyes:'#4a3524',lips:'#9a6a52',
+ {id:'soldier',name:'Soldat',base:'male',theme:'military',grip:'rifle',eyes:'#4a3524',lips:'#9a6a52',
   materials:{Skin:'#c99a6e',Uniform:'#5d6639',UniformDark:'#4a5130',Vest:'#7a7150',Strap:'#3a3d2a',Boots:'#3a3029',Gloves:'#2f302c',Helmet:'#525a37',Metal:metal('#3c3f44',.5,.4),Pouch:'#6a6244'},
   hair:{style:'crop',color:'#2f241c'},
   outfit:(tag,t)=>({torso:t<.99?['Bottom','UniformDark']:['Top','Uniform'],neck:['Body','Skin'],head:['Body','Skin'],arm:t<.665?['Top','Uniform']:['Body','Skin'],hand:['Gloves','Gloves'],
@@ -25,15 +25,18 @@ export const CHARACTERS=[
    c.box('Gear','Vest',[0,1.26,-.16],[.28,.32,.11],W({Spine2:.6,Spine1:.4}),{bevel:.25});c.box('Gear','Strap',[0,1.32,-.218],[.2,.03,.012],W({Spine2:1}),{bevel:.3});
    c.shell('head',headFrac(c,.53),c.parts.head.keys.at(-1).t,.03,'Hat','Helmet',{capEnd:true,sides:16,clamp:(th,t)=>Math.max(t,headFrac(c,.6+.08*Math.max(0,Math.sin(th))))});
    c.band('head',headFrac(c,.58),.018,.036,'Hat','Helmet',{clamp:(th,t)=>t+headFrac(c,.08*Math.max(0,Math.sin(th)))-headFrac(c,0),sides:16});
-   // Rifle in the right hand: pistol grip under the palm, barrel along the fingers (like a real grip, the
-   // gun lines up with the forearm), stock back along the forearm. Muzzle down at rest, forward in Aim.
-   const h=c.sk.pos('RightHand'),x=h[0]-.065,y=h[1]-.03,z=h[2],w=W({RightHand:1}),G='Weapon',f=d=>x-d;
+   // Rifle in the right hand, as a real pistol grip: the grip runs through the fist across the palm (thumb
+   // side up), the receiver sits above the index finger, the barrel follows the fingers and the stock the
+   // forearm. Hand frame in T-pose: fingers -X, palm -Y, thumb +Z (the rifle's top). See rifle-grip.mjs.
+   const h=c.sk.pos('RightHand'),w=W({RightHand:1}),G='Weapon',R=(x,y,z)=>[h[0]+x,h[1]+y,h[2]+z];
    c.mesh.material('Gun','#2c2e31',{roughness:.55,metallic:.35});c.mesh.material('GunWood','#5b3d26');
-   c.box(G,'Gun',[x,y-.035,z],[.034,.07,.03],w,{bevel:.25,rotate:[0,0,-12]});
-   c.box(G,'Gun',[f(.07),y-.09,z],[.36,.07,.05],w,{bevel:.2});c.box(G,'Gun',[f(.32),y-.093,z],[.16,.052,.046],w,{bevel:.3});
-   c.tube(G,'Gun',[f(.39),y-.085,z],[f(.62),y-.085,z],.011,.011,w,{sides:6});
-   c.box(G,'Gun',[f(.14),y-.16,z],[.05,.1,.034],w,{bevel:.2,rotate:[0,0,12]});
-   c.box(G,'GunWood',[x+.2,y-.1,z],[.22,.085,.042],w,{bevel:.25});c.box(G,'Gun',[f(.13),y-.047,z],[.08,.024,.022],w,{bevel:.25});}},
+   c.box(G,'Gun',R(-.072,-.04,.005),[.032,.032,.11],w,{bevel:.25,rotate:[0,-14,0]});
+   c.box(G,'Gun',R(-.12,-.035,.085),[.36,.048,.07],w,{bevel:.2});
+   c.box(G,'Gun',R(-.38,-.035,.085),[.18,.046,.058],w,{bevel:.3});
+   c.tube(G,'Gun',R(-.47,-.035,.092),R(-.66,-.035,.092),.011,.011,w,{sides:6});c.tube(G,'Gun',R(-.64,-.035,.092),R(-.68,-.035,.092),.017,.017,w,{sides:6});
+   c.box(G,'Gun',R(-.2,-.035,.015),[.05,.034,.1],w,{bevel:.2,rotate:[0,-12,0]});
+   c.box(G,'GunWood',R(.14,-.035,.072),[.2,.042,.085],w,{bevel:.25});
+   c.box(G,'Gun',R(-.16,-.035,.13),[.08,.022,.024],w,{bevel:.25});}},
 
  {id:'civilian-woman',name:'Civile',base:'female',theme:'city',eyes:'#3f5a2e',lips:'#b5585a',
   materials:{Skin:'#e2b28c',Top:'#b4485a',Jeans:'#3d5a86',JeansDark:'#33496d',Shoes:'#efebe3',Sole:'#c9c3b6',Accent:'#d0574b',Bag:'#7a4b2a',Gold:metal('#d9a72e',.35,.6)},

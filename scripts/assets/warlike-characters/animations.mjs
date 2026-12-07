@@ -14,7 +14,7 @@ const track=(keys,p)=>{let i=1;while(i<keys.length-1&&keys[i][0]<p)i++;const [p0
  const out={};for(const k of new Set([...Object.keys(a),...Object.keys(b)]))out[k]=(a[k]??0)+((b[k]??0)-(a[k]??0))*t;return out};
 
 // A body pose from readable parameters → bone rotations and a hips offset.
-function pose(o){
+export function pose(o){
  const v=k=>o[k]??0,r={};
  r.Hips=Q(['y',v('hipsYaw')],['x',v('hipsPitch')],['z',v('hipsRoll')]);
  r.Spine=Q(['x',v('lean')*.4],['y',v('twist')*.3]);r.Spine1=Q(['x',v('lean')*.3+v('breath')],['y',v('twist')*.35]);r.Spine2=Q(['x',v('lean')*.3],['y',v('twist')*.35]);
@@ -23,8 +23,8 @@ function pose(o){
   const L=k=>o[s[0]+k]??o[k]??0;
   r[s+'Shoulder']=Q(['z',sg*-L('shrug')]);
   r[s+'Arm']=Q(['z',sg*L('armDown')],['y',sg*L('swing')],['x',L('armRoll')]);
-  r[s+'ForeArm']=Q(['y',sg*L('elbow')]);
-  r[s+'Hand']=Q(['z',sg*L('wrist')]);
+  r[s+'ForeArm']=Q(['y',sg*L('elbow')],['x',L('foreRoll')]);
+  r[s+'Hand']=Q(['z',sg*L('wrist')],['y',sg*L('wristYaw')]);
   r[s+'HandIndex1']=Q(['z',sg*L('grip')]);
   r[s+'UpLeg']=Q(['x',-L('leg')],['z',-sg*L('legOut')]);
   r[s+'Leg']=Q(['x',L('knee')]);
@@ -60,10 +60,30 @@ export const CLIPS=[
  {name:'Death',duration:1.6,loop:false,frames:32,at:p=>track([[0,{...base}],[.25,{...base,dy:-.12,knee:45,leg:20,lean:15,armDown:40,nod:15}],
   [.6,{...base,hipsPitch:-55,dy:-.55,dz:-.25,knee:40,leg:30,armDown:30,swing:-20,elbow:30,nod:-15}],[1,{...base,hipsPitch:-88,dy:-.84,dz:-.42,knee:6,leg:4,armDown:12,swing:-15,elbow:20,nod:-20,look:20,RarmRoll:-90,LarmRoll:-90}]],p)},
 ];
+// Two-handed rifle holds, solved by rifle-grip.mjs (pistol grip in the right fist, stock in the shoulder,
+// left hand under the handguard).
+// aim: sights at cheek height, barrel straight ahead; ready: muzzle down in front; port: across the chest.
+export const RIFLE_POSES={
+ aim:{twist:-34,look:20,nod:20,RarmDown:115,Rswing:48,Relbow:65,RarmRoll:54,RwristYaw:-24,RforeRoll:-16,Rwrist:-6,LarmDown:110,Lswing:73,Lelbow:26,LarmRoll:-31,LforeRoll:-41,Lwrist:0,LwristYaw:13},
+ ready:{twist:-34,RarmDown:111,Rswing:25,Relbow:64,RarmRoll:36,RwristYaw:-31,Rwrist:6,RforeRoll:0,LarmDown:88,Lswing:50,Lelbow:14,LarmRoll:-51,LforeRoll:-48,Lwrist:30,LwristYaw:0},
+ port:{twist:0,RarmDown:65,Rswing:28,Relbow:98,RforeRoll:109,RarmRoll:40,RwristYaw:-27,Rwrist:-17,LarmDown:90,Lswing:36,Lelbow:77,LforeRoll:-90,LwristYaw:-48,Lwrist:-23},
+};
+// Which hold each clip uses when the character carries a rifle (the legs and body keep the shared motion).
+const RIFLE_CLIPS={Idle:'ready',Walk:'ready',Crouch:'ready',Sit:'ready',Jump:'ready',Run:'port',Sprint:'port',Aim:'aim',Attack:'aim'};
+const ARM_KEY=/^[LR](arm|swing|elbow|foreRoll|wrist|shrug)/;
+function holdRifle(name,o,p){const hold=RIFLE_POSES[RIFLE_CLIPS[name]];if(!hold)return o;
+ const out=Object.fromEntries(Object.entries(o).filter(([k])=>!ARM_KEY.test(k)));
+ for(const k of ['armDown','swing','elbow'])delete out[k];
+ Object.assign(out,hold,{twist:hold.twist+(o.twist||0)*.3,look:(hold.look||0)+(o.look||0),nod:(hold.nod||0)+(o.nod||0),grip:60});
+ // Firing: a short recoil kick of the shoulders and head, then back on target.
+ if(name==='Attack'){const kick=Math.max(0,Math.sin(Math.min(1,p*3)*Math.PI))*(p<.34?1:0);Object.assign(out,{lean:-4*kick,nod:-3*kick,RarmDown:hold.RarmDown-6*kick,LarmDown:hold.LarmDown-4*kick,dy:0})}
+ return out;
+}
 // Samples every clip into bone tracks: {name, duration, loop, times, tracks:{Bone:[quats]}, hips:[offsets]}.
-export function sampleClips(){
+// grip='rifle' swaps the arms for the two-handed rifle holds.
+export function sampleClips(grip=null){
  return CLIPS.map(c=>{const n=c.frames,times=[],tracks={},hips=[];
-  for(let i=0;i<=n;i++){const p=i/n;times.push(+(p*c.duration).toFixed(5));const {rotations,offset}=pose(c.at(c.loop?p%1:p));
+  for(let i=0;i<=n;i++){const p=i/n;times.push(+(p*c.duration).toFixed(5));const ph=c.loop?p%1:p;let params=c.at(ph);if(grip==='rifle')params=holdRifle(c.name,params,ph);const {rotations,offset}=pose(params);
    for(const [b,q] of Object.entries(rotations))(tracks[b]??=[]).push(q);hips.push(offset)}
   return {name:c.name,duration:c.duration,loop:c.loop,times,tracks,hips}});
 }

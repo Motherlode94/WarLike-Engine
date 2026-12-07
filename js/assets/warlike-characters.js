@@ -16,15 +16,15 @@ export const warlikeCharacterModels3d=[
   "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-characters",
   "normalizedSize": [
    1,
-   0.807,
-   0.1778
+   0.8087,
+   0.1782
   ],
   "placeSize": [
    147,
    119,
    26
   ],
-  "triangles": 5000,
+  "triangles": 5024,
   "thumbnailUrl": "./assets/free/warlike/characters/previews/soldier.webp",
   "animationClips": [
    "Idle",

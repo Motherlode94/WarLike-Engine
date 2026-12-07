@@ -9,9 +9,8 @@ import {CHARACTERS} from './warlike-characters/characters.mjs';
 import {sampleClips,CLIP_NAMES} from './warlike-characters/animations.mjs';
 import {writeCharacterGlb} from './warlike-characters/gltf.mjs';
 const root=join(dirname(fileURLToPath(import.meta.url)),'..','..'),out=join(root,'assets/free/warlike/characters'),check=process.argv.includes('--check');
-const clips=sampleClips();
 export function buildAll(){
- return CHARACTERS.map(spec=>{const {sk,mesh}=buildCharacter(spec);const garments=[...new Set([...mesh.groups.values()].filter(g=>g.indices.length).map(g=>g.garment))];
+ return CHARACTERS.map(spec=>{const clips=sampleClips(spec.grip);const {sk,mesh}=buildCharacter(spec);const garments=[...new Set([...mesh.groups.values()].filter(g=>g.indices.length).map(g=>g.garment))];
   const extras={warlikeCharacter:{schema:'warlike.character.v1',id:spec.id,name:spec.name,base:spec.base,theme:spec.theme,height:sk.height,
    rig:'humanoid',boneNaming:'mixamo',restPose:'t-pose',facing:'+Z',units:'metres',bones:sk.bones.length,sockets:sk.sockets.map(s=>s.name),
    garments,materials:[...mesh.materials.keys()],clips:CLIP_NAMES,license:'CC0-1.0',author:'WarLike Originals'}};

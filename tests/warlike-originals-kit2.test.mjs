@@ -9,6 +9,10 @@ import {warlikeOriginals} from '../scripts/assets/warlike-originals-recipes.mjs'
 import {proceduralRecipeOfGlb} from '../js/core/procedural-mesh.js';
 import {parseGlb} from '../js/assets/real-models-3d.js';
 import {getAsset} from '../js/assets/catalog.js';
+import {createHash} from 'node:crypto';
+import {sampleRigPose,deformGlbParts} from '../js/core/gltf-animation.js';
+import {buildProceduralMesh} from '../js/core/procedural-mesh.js';
+import {KIT2_UPGRADES} from '../scripts/assets/warlike-vehicles/kit2.mjs';
 const root=new URL('../',import.meta.url),file=p=>new URL(p.replace(/^\.\//,''),root);
 const kit=warlikeOriginalModels3d.filter(a=>a.pack==='originals-kit2');
 
@@ -23,6 +27,8 @@ test('at least 100 models across ten themes, CC0, each GLB loads and keeps its e
   assert.equal(a.license,'CC0-1.0');assert.equal(a.collection,'WarLike Originals');
   const b=readFileSync(file(a.url)),buffer=b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength);
   const model=parseGlb(buffer);assert.ok(model.parts.length>0,a.id);
+  // Vehicles rebuilt with the vehicle kit are no longer a recipe: their old recipe stays on disk, unlinked.
+  if(a.rebuiltFrom){assert.equal(proceduralRecipeOfGlb(buffer),null,a.id+' is not a procedural recipe any more');assert.equal(a.proceduralRecipe,undefined);assert.ok(existsSync(file(a.formerRecipe)),a.formerRecipe);continue}
   assert.ok(model.parts.every(p=>p.metallic===0&&!p.exportDefaultMetal),a.id+' non-metal materials');
   assert.equal(proceduralRecipeOfGlb(buffer)?.recipe?.name,a.name,a.id+' recipe kept in the GLB');
   assert.ok(existsSync(file(a.proceduralRecipe)),a.proceduralRecipe);
@@ -56,4 +62,22 @@ test('vehicles have real-world sizes next to a 1.83 m character',async()=>{
   bicycle:[[1.6,1.9],[.45,.7],[.95,1.15]],'box-truck':[[7,9],[2.4,2.7],[3.3,4]],ambulance:[[5.3,6.5],[2,2.3],[2.5,3]],'attack-helicopter':[[14,18],[12,15],[3,4.2]]};
  for(const [id,[L,W,H]] of Object.entries(real)){const r=warlikeOriginals.find(x=>x.id===id),[w,h,l]=buildProceduralMesh(r.recipe).bounds.size;
   for(const [v,[lo,hi],name] of [[l,L,'length'],[w,W,'width'],[h,H,'height']])assert.ok(v>=lo&&v<=hi,id+' '+name+' '+v.toFixed(2)+' m');}
+});
+
+test('Kit 2 vehicles rebuilt in place keep their identifier, path, origin, orientation and footprint',()=>{
+ const rebuilt=kit.filter(a=>a.rebuiltFrom);assert.deepEqual(rebuilt.map(a=>a.id.replace('warlike-kit2-','')).sort(),Object.keys(KIT2_UPGRADES).sort());assert.ok(rebuilt.length>=10);
+ for(const a of rebuilt){const id=a.id.replace('warlike-kit2-','');assert.equal(a.url,'./assets/free/warlike/originals-kit2/'+id+'.glb');assert.equal(a.pack,'originals-kit2');assert.equal(a.category,'Vehicles');
+  const b=readFileSync(file(a.url)),g=parseGlb(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength)),old=buildProceduralMesh(warlikeOriginals.find(x=>x.id===id).recipe).bounds;
+  // The file is the one the catalogue describes: a loader can tell it from a cached copy of the old model.
+  assert.equal(a.bytes,b.length);assert.equal(a.sha256,createHash('sha256').update(b).digest('hex'),a.id+' sha256');
+  // Same box on the ground: length and width to the centimetre, origin where the old model had it, height close.
+  const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(const v of deformGlbParts(g,sampleRigPose(g.rig,null,0,{loop:false})))for(let i=0;i<v.length;i+=6)for(let k=0;k<3;k++){const p=v[i+k]*g.normalizationScale+g.normalizationCenter[k];lo[k]=Math.min(lo[k],p);hi[k]=Math.max(hi[k],p)}
+  for(const k of [0,2]){assert.ok(Math.abs(lo[k]-old.min[k])<.02,a.id+' min '+'xyz'[k]+' '+lo[k].toFixed(3)+' / '+old.min[k].toFixed(3));assert.ok(Math.abs(hi[k]-lo[k]-old.size[k])<.02,a.id+' size '+'xyz'[k])}
+  assert.ok(Math.abs(lo[1]-old.min[1])<.03,a.id+' stands where the old model stood');const h=(hi[1]-lo[1])/old.size[1];assert.ok(h>.65&&h<1.4,a.id+' height ratio '+h.toFixed(2));
+  // The new model: independent parts, clips, sockets.
+  const names=g.rig.animations.map(c=>c.name);assert.deepEqual(names,a.animationClips);assert.ok(names.includes('Drive')&&names.includes('Reverse'),a.id);assert.ok(a.parts.some(p=>p.startsWith('Wheel_'))&&a.sockets.includes('Socket_Driver'),a.id);
+  assert.ok(a.triangles>3000&&a.triangles<=12000,a.id+' '+a.triangles);
+  const at=name=>{const i=g.rig.nodes.findIndex(n=>n.name===name);assert.ok(i>=0,a.id+' '+name);const m=sampleRigPose(g.rig,null,0,{loop:false}).world[i];return [m[12],m[13],m[14]]};
+  const wheel=a.parts.find(p=>p.startsWith('Wheel_')),w0=at(wheel),c=g.rig.animations.find(x=>x.name==='Drive'),i=g.rig.nodes.findIndex(n=>n.name===wheel),m1=sampleRigPose(g.rig,c,c.duration*.125,{loop:false}).world[i];
+  assert.ok(Math.hypot(m1[12]-w0[0],m1[13]-w0[1],m1[14]-w0[2])<1e-5,a.id+' the wheel spins on its axle')}
 });

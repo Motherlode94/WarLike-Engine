@@ -4,7 +4,7 @@
   - side/<id>.png  2D sprite seen from the front, slightly from above (pitch 12°), for side-view and top-down 2D;
   - previews/<id>.webp  catalog thumbnail (the iso view on a neutral background).
 Flat-shaded like the engine's low-poly look: sun from the upper left, soft ambient, thin dark outline.
-  python3 scripts/assets/render-warlike-sprites.py
+  python3 scripts/assets/render-warlike-sprites.py [--only id,id]
 """
 import json, math, os, struct, sys
 import numpy as np
@@ -19,13 +19,33 @@ def read_glb(path):
     gltf = json.loads(data[20:20 + n])
     binary = data[20 + n + 8:]
     tris = []
-    for prim in gltf['meshes'][0]['primitives']:
-        acc = gltf['accessors'][prim['attributes']['POSITION']]
-        view = gltf['bufferViews'][acc['bufferView']]
-        pos = np.frombuffer(binary, dtype='<f4', count=acc['count'] * 3, offset=view.get('byteOffset', 0) + acc.get('byteOffset', 0)).reshape(-1, 3, 3)
-        lin = gltf['materials'][prim['material']]['pbrMetallicRoughness']['baseColorFactor'][:3]
-        srgb = [c ** (1 / 2.2) for c in lin]
-        tris.append((pos, np.array(srgb)))
+    def quat(q):
+        x, y, z, w = q
+        return np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)], [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)], [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]])
+    def mesh(index, R, T):
+        for prim in gltf['meshes'][index]['primitives']:
+            acc = gltf['accessors'][prim['attributes']['POSITION']]
+            view = gltf['bufferViews'][acc['bufferView']]
+            pts = np.frombuffer(binary, dtype='<f4', count=acc['count'] * 3, offset=view.get('byteOffset', 0) + acc.get('byteOffset', 0)).reshape(-1, 3)
+            if 'indices' in prim:
+                ia = gltf['accessors'][prim['indices']]; iv = gltf['bufferViews'][ia['bufferView']]
+                idx = np.frombuffer(binary, dtype={5123: '<u2', 5125: '<u4', 5121: 'u1'}[ia['componentType']], count=ia['count'], offset=iv.get('byteOffset', 0) + ia.get('byteOffset', 0))
+                pts = pts[idx]
+            pos = (pts @ R.T + T).astype('<f4').reshape(-1, 3, 3)
+            lin = gltf['materials'][prim['material']]['pbrMetallicRoughness']['baseColorFactor'][:3]
+            srgb = [c ** (1 / 2.2) for c in lin]
+            tris.append((pos, np.array(srgb)))
+    # Models made of several nodes (vehicles in independent parts) are read through their node tree, at rest.
+    def walk(i, R, T):
+        node = gltf['nodes'][i]
+        T = T + R @ np.array(node.get('translation', [0, 0, 0]), dtype=float)
+        if 'rotation' in node: R = R @ quat(node['rotation'])
+        if 'mesh' in node: mesh(node['mesh'], R, T)
+        for child in node.get('children', []): walk(child, R, T)
+    if any('translation' in n or 'children' in n for n in gltf.get('nodes', [])):
+        for root in gltf['scenes'][gltf.get('scene', 0)]['nodes']: walk(root, np.eye(3), np.zeros(3))
+    else:
+        mesh(0, np.eye(3), np.zeros(3))
     return tris
 
 def view_matrix(yaw, pitch):
@@ -102,8 +122,10 @@ def main():
     ids = sorted(f[:-4] for f in os.listdir(SRC) if f.endswith('.glb'))
     for sub in ('iso', 'side', 'previews'):
         os.makedirs(os.path.join(SRC, sub), exist_ok=True)
-    meta = {}
-    for model in ids:
+    # --only a,b,c renders these models only and keeps the other entries of sprites.json.
+    only = sys.argv[sys.argv.index('--only') + 1].split(',') if '--only' in sys.argv else None
+    meta = json.load(open(os.path.join(SRC, 'sprites.json'))) if only else {}
+    for model in (only or ids):
         tris = read_glb(os.path.join(SRC, model + '.glb'))
         iso, iso_ppm = render(tris, 45, 30, 256)
         # Vehicles drive and characters walk along Z: a side-view game sees them in profile.

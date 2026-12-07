@@ -32,7 +32,7 @@ test('every biped is a T-pose humanoid the engine Avatar maps, with sockets, nam
   assert.ok(node(g,'Jaw')>=0,entry.id+' has a jaw');if(entry.taxonomy.family==='goblin')for(const ear of ['EarL','EarR'])assert.ok(node(g,ear)>=0,entry.id+' '+ear);
   assert.deepEqual(modelMaterials(g).map(m=>m.name).sort(),entry.rig.materials.slice().sort(),entry.id+' every declared material is used');
   assert.ok(g.parts.some(p=>p.texture&&p.texcoords.length/2===p.vertices.length/6),entry.id+' has an embedded texture with UVs');
-  assert.ok(entry.triangles<=BIPED_BUDGETS[entry.taxonomy.tier],entry.id+' '+entry.triangles+' triangles');assert.ok(entry.rig.primitives<=18,entry.id+' draw calls '+entry.rig.primitives);
+  assert.ok(entry.triangles<=BIPED_BUDGETS[entry.taxonomy.tier],entry.id+' '+entry.triangles+' triangles');assert.ok(entry.rig.primitives<=32,entry.id+' draw calls '+entry.rig.primitives);
   // Detachable equipment: each piece is its own mesh node, so it can be hidden.
   const b=readFileSync(file(entry.url)),json=JSON.parse(b.subarray(20,20+b.readUInt32LE(12)).toString('utf8')),meshNodes=json.nodes.filter(n=>n.mesh!==undefined).map(n=>n.name);
   assert.ok(entry.rig.equipment.length>0,entry.id+' wears something');for(const piece of entry.rig.equipment)assert.ok(meshNodes.includes(piece),entry.id+' '+piece);assert.ok(meshNodes.includes('Body'));

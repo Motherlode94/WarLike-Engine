@@ -6,7 +6,10 @@ const srgbToLinear=c=>c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4);
 const hex=h=>{if(!/^#[0-9a-f]{6}$/i.test(h))throw Error('Couleur invalide : '+h);return [1,3,5].map(i=>srgbToLinear(parseInt(h.slice(i,i+2),16)/255))};
 const round=(v,d=5)=>+v.toFixed(d),same=(list,rest)=>list.every(v=>v.every((x,i)=>Math.abs(x-rest[i])<1e-6));
 // bones = null writes a static prop (no skin, no clips); origin moves the model's origin.
-export function writeCreatureGlb({name,mesh,bones,materials,clips=[],extras,origin=[0,0,0]}){const rigged=!!bones;bones=bones||[];
+// shade(p, normal, material, weights) → [r,g,b] multiplies the material colour per vertex (COLOR_0): contact
+// shadows, lighter bellies, darker hands… without one more material. uv:'world' maps textures in metres
+// (uvScale tiles per metre) instead of wrapping them once around the creature: even detail on limbs.
+export function writeCreatureGlb({name,mesh,bones,materials,clips=[],extras,origin=[0,0,0],shade=null,uv:uvMode='wrap',uvScale=2.2}){const rigged=!!bones;bones=bones||[];
  const chunks=[],views=[],accessors=[];let offset=0;
  const push=(bytes,target)=>{const pad=(4-bytes.length%4)%4;chunks.push(bytes,new Uint8Array(pad));views.push({buffer:0,byteOffset:offset,byteLength:bytes.length,...(target?{target}:{})});offset+=bytes.length+pad;return views.length-1};
  const accessor=(typed,type,componentType,target,extra={})=>{const view=push(new Uint8Array(typed.buffer,typed.byteOffset,typed.byteLength),target),size={SCALAR:1,VEC2:2,VEC3:3,VEC4:4,MAT4:16}[type];accessors.push({bufferView:view,componentType,count:typed.length/size,type,...extra});return accessors.length-1};
@@ -29,14 +32,15 @@ export function writeCreatureGlb({name,mesh,bones,materials,clips=[],extras,orig
  const parts=new Map();for(const g of mesh.groups.values())if(g.indices.length)(parts.get(g.garment)??parts.set(g.garment,[]).get(g.garment)).push(g);
  const meshes=[],meshNodes=[];let triangles=0,vertices=0;
  for(const [part,groups] of parts){
-  const primitives=groups.map(g=>{const n=g.positions.length,pos=new Float32Array(n*3),nor=new Float32Array(n*3),uv=new Float32Array(n*2),jo=new Uint16Array(n*4),we=new Float32Array(n*4),min=[1e9,1e9,1e9],max=[-1e9,-1e9,-1e9];
+  const primitives=groups.map(g=>{const n=g.positions.length,pos=new Float32Array(n*3),nor=new Float32Array(n*3),uv=new Float32Array(n*2),col=shade?new Float32Array(n*3):null,jo=new Uint16Array(n*4),we=new Float32Array(n*4),min=[1e9,1e9,1e9],max=[-1e9,-1e9,-1e9];
    if(!materialIndex.has(g.material))throw Error(name+' : matériau non déclaré '+g.material);
    g.positions.forEach((p,i)=>{pos.set(p,i*3);nor.set(g.normals[i],i*3);for(let a=0;a<3;a++){min[a]=Math.min(min[a],p[a]);max[a]=Math.max(max[a],p[a])}
-    uv[i*2]=Math.abs(Math.atan2(p[0]-cx,p[2]-cz))/Math.PI;uv[i*2+1]=1-(p[1]-lo[1])/((hi[1]-lo[1])||1);
+    if(uvMode==='world'){uv[i*2]=(p[0]+.62*p[2])*uvScale;uv[i*2+1]=-(p[1]+.37*p[2])*uvScale}else{uv[i*2]=Math.abs(Math.atan2(p[0]-cx,p[2]-cz))/Math.PI;uv[i*2+1]=1-(p[1]-lo[1])/((hi[1]-lo[1])||1)}
+    if(col)col.set(shade(p,g.normals[i],g.material,g.weights[i]).map(v=>Math.max(0,Math.min(1.6,v))),i*3);
     const top=Object.entries(g.weights[i]).filter(([,w])=>w>1e-4).sort((a,b)=>b[1]-a[1]).slice(0,4),sum=top.reduce((s,[,w])=>s+w,0);
     if(rigged)top.forEach(([bone,w],k)=>{if(!index.has(bone))throw Error(name+' : os inconnu '+bone);jo[i*4+k]=index.get(bone);we[i*4+k]=w/sum})});
    triangles+=g.indices.length/3;vertices+=n;
-   return {attributes:{POSITION:accessor(pos,'VEC3',5126,34962,{min,max}),NORMAL:accessor(nor,'VEC3',5126,34962),...(materials[g.material].texture?{TEXCOORD_0:accessor(uv,'VEC2',5126,34962)}:{}),...(rigged?{JOINTS_0:accessor(jo,'VEC4',5123,34962),WEIGHTS_0:accessor(we,'VEC4',5126,34962)}:{})},
+   return {attributes:{POSITION:accessor(pos,'VEC3',5126,34962,{min,max}),NORMAL:accessor(nor,'VEC3',5126,34962),...(materials[g.material].texture?{TEXCOORD_0:accessor(uv,'VEC2',5126,34962)}:{}),...(col?{COLOR_0:accessor(col,'VEC3',5126,34962)}:{}),...(rigged?{JOINTS_0:accessor(jo,'VEC4',5123,34962),WEIGHTS_0:accessor(we,'VEC4',5126,34962)}:{})},
     indices:accessor(n>65535?new Uint32Array(g.indices):new Uint16Array(g.indices),'SCALAR',n>65535?5125:5123,34963),material:materialIndex.get(g.material)}});
   meshes.push({name:part,primitives});nodes.push({name:part,mesh:meshes.length-1,...(rigged?{skin:0}:{})});meshNodes.push(nodes.length-1)}
  // Clips. A channel that never leaves the rest value is not written.
@@ -48,7 +52,7 @@ export function writeCreatureGlb({name,mesh,bones,materials,clips=[],extras,orig
   return {name:c.name,samplers,channels,extras:{loop:c.loop}}});
  nodes.push({name:'WarLike_'+name,children:rigged?[0,...meshNodes]:meshNodes});
  const json={asset:{version:'2.0',generator:'WarLike Originals creature builder',extras},scene:0,scenes:[{name,nodes:[nodes.length-1]}],nodes,meshes,materials:gltfMaterials,
-  ...(images.length?{images,textures,samplers:[{magFilter:9729,minFilter:9729,wrapS:10497,wrapT:33071}]}:{}),...(gltfMaterials.some(m=>m.extensions)?{extensionsUsed:['KHR_materials_emissive_strength']}:{}),
+  ...(images.length?{images,textures,samplers:[{magFilter:9729,minFilter:9729,wrapS:10497,wrapT:uvMode==='world'?10497:33071}]}:{}),...(gltfMaterials.some(m=>m.extensions)?{extensionsUsed:['KHR_materials_emissive_strength']}:{}),
   ...(rigged?{skins:[skin],animations}:{}),accessors,bufferViews:views,buffers:[{byteLength:offset}]};
  const bin=new Uint8Array(offset);let o=0;for(const c of chunks){bin.set(c,o);o+=c.length}
  let text=JSON.stringify(json);while(text.length%4)text+=' ';const jsonBytes=new TextEncoder().encode(text);

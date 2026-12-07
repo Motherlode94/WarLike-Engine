@@ -85,7 +85,7 @@ Chaque sprite renvoie à son modèle (`model3dId`), comme ceux du Kit 2.
 | évolué | 9 000 | 1 540 à 2 410 |
 | légendaire | 14 000 | 1 890 à 3 460 |
 
-5 à 12 matériaux par slime, 100 à 300 Ko par GLB. Gobelins : 2 400 à 3 500 triangles ; squelettes : 4 100 à 5 900 (limites : 6 000 à 10 000 selon le rang). 15 Mo pour les trois familles, LOD et sprites compris. Le script de construction refuse un modèle hors budget.
+5 à 12 matériaux par slime, 100 à 300 Ko par GLB. Gobelins : 5 300 à 8 200 triangles ; squelettes : 5 100 à 9 600 (limites : 6 500 à 12 000 selon le rang). 15 à 30 matériaux nommés pour un gobelin, donc autant d'appels de dessin : c'est le prix des pièces recolorables une à une. 15 Mo pour les trois familles, LOD et sprites compris. Le script de construction refuse un modèle hors budget.
 
 ## Gobelins et squelettes
 
@@ -95,25 +95,27 @@ Deux familles à deux jambes. Dans chacune, six **corps** différents : tailles 
 
 | Espèce (id) | Rang, rôle | Taille | Silhouette | Clips propres | Triangles (LOD 0 / LOD 1) |
 |---|---|---|---|---|---|
-| Gobelin éclaireur (`goblin-scout`) | commun, mêlée | 1,01 m | petit, grosse tête, oreilles immenses, bras longs, dague | Taunt, Sneak | 2374 / 937 |
-| Gobelin brute (`goblin-brute`) | évolué, mêlée | 1,45 m | massif et voûté, épaules énormes, bras jusqu'aux genoux, petite tête à défenses, massue cloutée | Taunt, Sneak | 2766 / 873 |
-| Gobelin chaman (`goblin-shaman`) | rare, lanceur de sorts | 1,20 m | grand et maigre, voûté, masque de bois à plumes, long nez, bâton à crâne | Taunt, Sneak | 2780 / 1099 |
-| Gobelin archer (`goblin-archer`) | commun, distance | 1,14 m | sec et haut sur jambes, capuche pointue, arc, carquois dans le dos | Taunt, Sneak, Shoot | 2850 / 1093 |
-| Gobelin artificier (`goblin-bomber`) | rare, distance | 0,99 m | court et rond, gros ventre, lunettes, tonnelet de poudre dans le dos, bombe à la main | Taunt, Sneak, Throw | 2884 / 1143 |
-| Chef gobelin (`goblin-chief`) | légendaire, mini-boss | 1,70 m | grand et ventru, couronne d'os, cape de fourrure, épaulières à crânes, hachoir géant | Taunt, Sneak | 3484 / 1185 |
+| Gobelin éclaireur (`goblin-scout`) | commun, mêlée | 1,01 m | petit, grosse tête, yeux immenses, oreilles en lames, bandeau rouge, dague | Taunt, Sneak | 5694 / 2169 |
+| Gobelin brute (`goblin-brute`) | évolué, mêlée | 1,52 m | massif et voûté, épaules énormes, bras jusqu'aux genoux, mâchoire à défenses, harnais de fer, massue cloutée | Taunt, Sneak | 6116 / 2257 |
+| Gobelin chaman (`goblin-shaman`) | rare, lanceur de sorts | 1,20 m | grand et maigre, voûté, coiffe de plumes et de cornes, long nez crochu, mantelet de plumes, bâton à crâne | Taunt, Sneak | 6092 / 2509 |
+| Gobelin archer (`goblin-archer`) | commun, distance | 1,14 m | sec et haut sur jambes, capuche pointue, cache-œil, arc, carquois dans le dos | Taunt, Sneak, Shoot | 5298 / 2157 |
+| Gobelin artificier (`goblin-bomber`) | rare, distance | 0,99 m | court et rond, gros ventre, lunettes de cuivre, tablier à poches, tonnelet de poudre dans le dos, bombe à la main | Taunt, Sneak, Throw | 6096 / 2437 |
+| Chef gobelin (`goblin-chief`) | légendaire, boss | 2,37 m | colosse ventru de 2,3 m, couronne d'os et d'or, cape de fourrure à grand col, épaulières à crânes et défenses, étendard de trophées dans le dos, hachoir géant | Taunt, Sneak | 8216 / 3187 |
 
-Corps de chair, peau texturée, mâchoire articulée, longues oreilles mobiles. Palettes de peau : forêt, marais, caverne, cendre (une tribu, pas une espèce).
+Corps de chair, mâchoire articulée, longues oreilles mobiles, paupières qui clignent (`LidL`, `LidR`). Chaque gobelin a son visage : taille et inclinaison des yeux, arcade, pommettes, nez (crochu, en boule, pointu), dents (rangée, crocs, chicots, défenses), oreilles entaillées ou percées d'anneaux, cheveux, cicatrices, peintures de guerre, cache-œil. Mains à trois doigts de deux phalanges et pouce opposé, griffes, coudes, genoux, chevilles marqués.
+
+Vêtements en couches : pagne, plastron ou tablier, ceinture à boucle et sacoches, brassards, jambières, épaulières, colliers. Matières : peau, tissu, cuir, fer, rouille, fourrure, os, or, bois, chacune avec sa texture 64 px répétée, et une couleur par sommet (creux assombris, ventre plus clair, mains et pieds plus sombres, légère dérive de teinte) pour que la même matière ne soit jamais uniforme. Le chef mesure 2,35 m et le Seigneur des os 3,04 m. Palettes de peau : forêt, marais, caverne, cendre (une tribu, pas une espèce).
 
 ### Squelettes
 
 | Espèce (id) | Rang, rôle | Taille | Silhouette | Clips propres | Triangles (LOD 0 / LOD 1) |
 |---|---|---|---|---|---|
-| Squelette guerrier (`skeleton-warrior`) | commun, mêlée | 1,67 m | squelette droit, casque cabossé, épée rouillée levée, bouclier rond au bras gauche | Rattle, Rise | 5274 / 2334 |
-| Squelette archer (`skeleton-archer`) | commun, distance | 1,66 m | squelette élancé, capuchon en lambeaux, arc long, carquois | Rattle, Rise, Shoot | 5104 / 2122 |
-| Squelette mage (`skeleton-mage`) | rare, lanceur de sorts | 1,65 m | longue robe en lambeaux jusqu'au sol, grand col dressé, bâton à cristal, yeux bleus | Rattle, Rise, Cast | 4971 / 2149 |
-| Squelette colosse (`skeleton-brute`) | évolué, mêlée | 2,24 m | colosse voûté de 2,3 m, crâne de bête à cornes, cage thoracique énorme, massue d'os | Rattle, Rise | 5348 / 2188 |
-| Squelette rampant (`skeleton-crawler`) | commun, mêlée | 0,97 m | demi-squelette sans jambes, ventre à terre, se hisse sur ses bras, colonne traînante | Rattle, Rise | 4128 / 1884 |
-| Seigneur des os (`bone-lord`) | légendaire, boss | 2,09 m | grand squelette en armure, heaume à cornes et visière lumineuse, épaulières à pointes, cape déchirée, espadon | Rattle, Rise, Cast | 5850 / 2606 |
+| Squelette guerrier (`skeleton-warrior`) | commun, mêlée | 1,67 m | squelette droit, casque cabossé, épée rouillée levée, bouclier rond au bras gauche | Rattle, Rise | 6354 / 3054 |
+| Squelette archer (`skeleton-archer`) | commun, distance | 1,66 m | squelette élancé, capuchon en lambeaux, arc long, carquois | Rattle, Rise, Shoot | 6184 / 2842 |
+| Squelette mage (`skeleton-mage`) | rare, lanceur de sorts | 1,65 m | longue robe en lambeaux jusqu'au sol, grand col dressé, bâton à cristal, yeux bleus | Rattle, Rise, Cast | 6051 / 2869 |
+| Squelette colosse (`skeleton-brute`) | évolué, mêlée | 2,24 m | colosse voûté de 2,3 m, crâne de bête à cornes, cage thoracique énorme, massue d'os | Rattle, Rise | 6428 / 2908 |
+| Squelette rampant (`skeleton-crawler`) | commun, mêlée | 0,97 m | demi-squelette sans jambes, ventre à terre, se hisse sur ses bras, colonne traînante | Rattle, Rise | 5104 / 2556 |
+| Seigneur des os (`bone-lord`) | légendaire, boss | 3,04 m | géant de 3 m en armure noire et or, heaume couronné de cornes, feu d'âme dans la cage thoracique, épaulières à crânes et pointes, col de fourrure, cape déchirée, espadon de 2,5 m | Rattle, Rise, Cast | 9626 / 4720 |
 
 Corps en os rigides : chaque os du modèle suit un seul os de l'armature, rien ne s'étire. Palettes d'os : ossuaire, crypte, cendre, ambre. La mort est un effondrement en tas ; `Rise` est le même tas qui se relève. Le rampant n'a pas de jambes : il se traîne sur les bras et n'a pas de saut.
 

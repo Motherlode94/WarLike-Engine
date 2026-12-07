@@ -18,10 +18,10 @@ def posed(cid, clip='Idle', phase=0.0, sub=''):
     subprocess.run(['node', DUMP, os.path.join(DIR, sub, cid + '.glb'), clip, str(phase), out], check=True)
     meta = json.load(open(out + '.json')); posed.clips = meta['clips']; data = np.fromfile(out + '.bin', dtype='<f4'); parts = []; o = 0; textures = {}
     for p in meta['index']:
-        n = p['count']; v = data[o:o + n * 6].reshape(-1, 3, 6); o += n * 6; uv = data[o:o + n * 2].reshape(-1, 3, 2); o += n * 2
+        n = p['count']; v = data[o:o + n * 6].reshape(-1, 3, 6); o += n * 6; uv = data[o:o + n * 2].reshape(-1, 3, 2); o += n * 2; vc = data[o:o + n * 3].reshape(-1, 3, 3); o += n * 3
         if p['texture'] >= 0 and p['texture'] not in textures:
             textures[p['texture']] = (np.asarray(Image.open(out + '.tex%d.png' % p['texture']).convert('RGB'), dtype=np.float64) / 255.0) ** 2.2
-        parts.append(dict(pos=v[..., :3] * meta['scale'] + np.array(meta['center']), nor=v[..., 3:], uv=uv, color=np.array(p['color']), emissive=np.array(p['emissive']),
+        parts.append(dict(pos=v[..., :3] * meta['scale'] + np.array(meta['center']), nor=v[..., 3:], uv=uv, vc=vc, repeat_v=p.get('repeatV', False), color=np.array(p['color']), emissive=np.array(p['emissive']),
                           blend=p['alphaMode'] == 'BLEND', texture=textures.get(p['texture']), name=p['name']))
     return parts
 
@@ -54,9 +54,10 @@ def render(parts, yaw, pitch=10, size=320, frame=None, ss=2, background=True, mo
             z = w0 * sz[i, 0] + w1 * sz[i, 1] + w2 * sz[i, 2]; reg = depth[miny:maxy + 1, minx:maxx + 1]; closer = inside & (z > reg)
             if not closer.any(): continue
             s = (w0 * shade[i, 0] + w1 * shade[i, 1] + w2 * shade[i, 2])[closer]; lin = np.tile(base, (len(s), 1))
+            if mode == 'colour': lin = lin * (w0[closer][:, None] * part['vc'][i, 0] + w1[closer][:, None] * part['vc'][i, 1] + w2[closer][:, None] * part['vc'][i, 2])
             if tex is not None:
                 uu = (w0 * part['uv'][i, 0, 0] + w1 * part['uv'][i, 1, 0] + w2 * part['uv'][i, 2, 0])[closer]; vv = (w0 * part['uv'][i, 0, 1] + w1 * part['uv'][i, 1, 1] + w2 * part['uv'][i, 2, 1])[closer]
-                th, tw = tex.shape[:2]; lin = lin * tex[np.clip((vv * th).astype(int), 0, th - 1), (uu * tw).astype(int) % tw]
+                th, tw = tex.shape[:2]; rows = np.floor(vv * th).astype(int) % th if part['repeat_v'] else np.clip((vv * th).astype(int), 0, th - 1); lin = lin * tex[rows, np.floor(uu * tw).astype(int) % tw]
             col = np.clip(np.clip(lin, 0, None) ** (1 / 2.2) * s[:, None] + np.clip(glow, 0, 1) ** (1 / 2.2) * .55, 0, 1)
             target = img[miny:maxy + 1, minx:maxx + 1]; target[closer] = target[closer] * (1 - a) + col * a
             al = alpha[miny:maxy + 1, minx:maxx + 1]; al[closer] = al[closer] + (1 - al[closer]) * a

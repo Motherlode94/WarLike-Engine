@@ -51,15 +51,31 @@ export class Biped{
     [legs*.76,l[1],l[1],l[1],k('UpLeg')],[hipY,l[0],l[0],l[0],{[s+'UpLeg']:.6,Hips:.4}]],8);
    this.loft(P['leg'+s],'Body',skin,{capStart:true})}
   return P}
- // Hands with claws or fingers, feet with toes.
- extremities({skin='Skin',claw='Claw',fingers=3,toes=3,handScale=1,footScale=1}={}){const {sk,m}=this,{hand,foot,hipW,shoulder,arm}=sk.P,h=hand*handScale;
-  for(const [s,x] of [['Left',1],['Right',-1]]){const c=[x*(shoulder+arm+h*.42),sk.shY,0],w=this.W({[s+'Hand']:1}),wf=this.W({[s+'HandIndex1']:1});
-   m.ellipsoid('Body',skin,c,[h*.5,h*.22,h*.4],w,{segments:this.n(8),rings:this.n(5)});
-   if(!this.lod){for(let i=0;i<fingers;i++){const z=(i-(fingers-1)/2)*h*.26,a=[x*(shoulder+arm+h*.8),sk.shY,z];m.tube('Body',skin,a,[a[0]+x*h*.5,a[1]-h*.06,z*1.2],h*.09,h*.06,wf,{sides:5});m.tube('Body',claw,[a[0]+x*h*.5,a[1]-h*.06,z*1.2],[a[0]+x*h*.8,a[1]-h*.18,z*1.25],h*.06,.003,wf,{sides:4,capStart:false})}
-    m.tube('Body',skin,[c[0],c[1]-h*.05,h*.3],[c[0]+x*h*.25,c[1]-h*.1,h*.72],h*.1,h*.06,w,{sides:5})}
-   const f=foot*footScale,fc=[x*hipW,sk.ankle*.55,f*.28],wfoot=this.W({[s+'Foot']:.7,[s+'ToeBase']:.3});
-   m.ellipsoid('Body',skin,fc,[f*.3,sk.ankle*.62,f*.62],wfoot,{segments:this.n(8),rings:this.n(5)});
-   if(!this.lod)for(let i=0;i<toes;i++){const dx=(i-(toes-1)/2)*f*.2;m.tube('Body',claw,[fc[0]+dx,sk.ankle*.4,f*.78],[fc[0]+dx*1.3,sk.ankle*.25,f*1.05],f*.07,.004,this.W({[s+'ToeBase']:1}),{sides:4})}}}
+ // Joints of a flesh body: rounded shoulders, elbows and knee caps, wrist and ankle bones.
+ joints(B,{skin='Skin'}={}){const {sk,m}=this,{shoulder,arm,hipW}=sk.P,{shY,ua,knee,ankle}=sk,r=B.arm,l=B.leg;
+  for(const [s,x] of [['Left',1],['Right',-1]]){const seg=this.n(8),rg=this.n(5);
+   m.ellipsoid('Body',skin,[x*(shoulder+r[0]*.1),shY+r[0]*.22,0],[r[0]*1.38,r[0]*1.2,r[0]*1.3],this.W({[s+'Shoulder']:.4,[s+'Arm']:.6}),{segments:seg,rings:rg});
+   m.ellipsoid('Body',skin,[x*(shoulder+ua),shY,-r[2]*.45],[r[2]*1.15,r[2]*1.12,r[2]*1.2],this.W({[s+'Arm']:.5,[s+'ForeArm']:.5}),{segments:seg,rings:rg});
+   m.ellipsoid('Body',skin,[x*hipW,knee,l[2]*.62],[l[2]*.82,l[2]*1.05,l[2]*.66],this.W({[s+'Leg']:.55,[s+'UpLeg']:.45}),{segments:seg,rings:rg});
+   if(this.lod)continue;
+   m.ellipsoid('Body',skin,[x*(shoulder+arm-r[4]*.3),shY+r[4]*.5,-r[4]*.5],[r[4]*.7,r[4]*.6,r[4]*.6],this.W({[s+'ForeArm']:1}),{segments:6,rings:4});
+   for(const e of [1,-1])m.ellipsoid('Body',skin,[x*hipW+e*l[4]*.85,ankle*1.05,-.01],[l[4]*.5,l[4]*.6,l[4]*.6],this.W({[s+'Leg']:.6,[s+'Foot']:.4}),{segments:6,rings:4})}}
+ // Hands: palm, knuckles, two-jointed fingers ending in a claw, opposed thumb. Feet: heel, forefoot, clawed toes.
+ extremities({skin='Skin',claw='Claw',fingers=3,toes=3,handScale=1,footScale=1}={}){const {sk,m}=this,{foot,hipW,shoulder,arm}=sk.P,h=sk.P.hand*handScale,X0=shoulder+arm;
+  for(const [s,x] of [['Left',1],['Right',-1]]){const w=this.W({[s+'Hand']:1}),wf=this.W({[s+'HandIndex1']:1}),at=(dx,dy,dz)=>[x*(X0+h*dx),sk.shY+h*dy,h*dz];
+   m.ellipsoid('Body',skin,at(.4,-.02,0),[h*.44,h*.18,h*.42],w,{segments:this.n(8),rings:this.n(5)});
+   for(let i=0;i<fingers;i++){const z=(fingers===1?0:(i/(fingers-1)-.5))*.62,len=1-.12*Math.abs(i-(fingers-1)/2);
+    if(this.lod){m.tube('Body',skin,at(.72,-.02,z),at(.72+.72*len,-.2,z*1.1),h*.09,h*.03,wf,{sides:4});continue}
+    m.ellipsoid('Body',skin,at(.74,0,z),[h*.1,h*.095,h*.1],w,{segments:6,rings:4});m.tube('Body',skin,at(.74,0,z),at(.74+.38*len,-.05,z*1.06),h*.082,h*.07,wf,{sides:5});
+    m.ellipsoid('Body',skin,at(.74+.38*len,-.05,z*1.06),[h*.078,h*.075,h*.078],wf,{segments:5,rings:3});m.tube('Body',skin,at(.74+.38*len,-.05,z*1.06),at(.74+.68*len,-.19,z*1.1),h*.066,h*.05,wf,{sides:5,capStart:false});
+    m.tube('Body',claw,at(.74+.66*len,-.18,z*1.1),at(.74+.9*len,-.34,z*1.12),h*.05,.003,wf,{sides:4,capStart:false})}
+   if(!this.lod){m.ellipsoid('Body',skin,at(.3,-.05,.36),[h*.13,h*.11,h*.13],w,{segments:6,rings:4});m.tube('Body',skin,at(.3,-.05,.36),at(.56,-.1,.62),h*.09,h*.07,w,{sides:5});m.tube('Body',skin,at(.56,-.1,.62),at(.76,-.2,.72),h*.07,h*.05,w,{sides:5,capStart:false});m.tube('Body',claw,at(.75,-.19,.72),at(.88,-.3,.76),h*.05,.003,w,{sides:4,capStart:false})}
+   const f=foot*footScale,fx=x*hipW,a=sk.ankle,wfoot=this.W({[s+'Foot']:1}),wtoe=this.W({[s+'ToeBase']:1});
+   m.ellipsoid('Body',skin,[fx,a*.55,-f*.06],[f*.2,a*.6,f*.22],wfoot,{segments:this.n(7),rings:this.n(4)});m.ellipsoid('Body',skin,[fx,a*.42,f*.36],[f*.29,a*.5,f*.4],this.W({[s+'Foot']:.7,[s+'ToeBase']:.3}),{segments:this.n(8),rings:this.n(5)});
+   if(!this.lod)for(let i=0;i<toes;i++){const dx=(toes===1?0:(i/(toes-1)-.5))*f*.44;m.ellipsoid('Body',skin,[fx+dx,a*.34,f*.74],[f*.085,a*.34,f*.12],wtoe,{segments:5,rings:3});m.tube('Body',claw,[fx+dx,a*.3,f*.8],[fx+dx*1.25,a*.12,f*1.06],f*.06,.004,wtoe,{sides:4,capStart:false})}}}
+ // A thin plate from an outline (ear, banner, blade of cloth): two faces and the rim.
+ plate(garment,material,points,thickness,w){const n=V.norm(V.cross(V.sub(points[1],points[0]),V.sub(points[2],points[0]))),h=V.mul(n,thickness/2),A=points.map(p=>V.add(p,h)),B=points.map(p=>V.sub(p,h));
+  for(let i=1;i<points.length-1;i++){this.m.tri(garment,material,A[0],A[i],A[i+1],w);this.m.tri(garment,material,B[0],B[i+1],B[i],w)}for(let i=0;i<points.length;i++){const k=(i+1)%points.length;this.m.tri(garment,material,A[i],B[i],B[k],w);this.m.tri(garment,material,A[i],B[k],A[k],w)}}
  // Rigid bone between two points, with a knob at each end (skeleton creatures).
  bone(garment,material,a,b,r,w,{knob=1.6,sides=6}={}){this.m.tube(garment,material,a,b,r,r*.85,w,{sides:this.n(sides)});if(!this.lod||knob>1.5)for(const p of [a,b])this.m.ellipsoid(garment,material,p,[r*knob,r*knob,r*knob],w,{segments:this.n(6),rings:this.n(4)})}
  // A cloth shell around a part (tunic, loincloth, armour plate).
@@ -120,6 +136,8 @@ export function sampleBipedClips(creature,list){const {sk,spec}=creature,k=sk.sc
   for(let i=0;i<=c.frames;i++){const p=i/c.frames;times.push(+(p*c.duration).toFixed(5));const ph=reverse?1-p:c.loop?p%1:p,o=params(ph),{rotations,offset}=pose(o),set=(map,bone,value)=>(map[bone]??=[]).push(value.map(x=>+x.toFixed(6)));
    for(const [b,q] of Object.entries(rotations))set(rotation,M+b,q);set(translation,M+'Hips',offset);
    if(sk.byShort.Jaw)set(rotation,'Jaw',Q(['x',(c.jaw?.(ph)??0)+(name==='Idle'?2+2*cyc(ph):0)]));
+   // Eyelids: a blink in Idle and Taunt, shut when hit and in death.
+   if(sk.byShort.LidL){const b=c.blink?c.blink(ph):name==='Idle'?(ph>.45&&ph<.55?Math.sin((ph-.45)/.1*PI):0):name==='Death'?smooth(ph*3):name==='Hit'?Math.sin(Math.min(1,ph*1.6)*PI):0;for(const lid of ['LidL','LidR'])set(translation,lid,[0,-(spec.lidDrop||.02)*b,(spec.lidDrop||.02)*.25*b])}
    for(const [e,sign] of [['EarL',1],['EarR',-1]])if(sk.byShort[e])set(rotation,e,Q(['z',sign*((c.ears?.(ph)??0)+4*cyc(ph*(c.loop?2:1),.1))]));
    for(const [b,f] of Object.entries(spec.motion||{}))if(sk.byShort[b]){const v=f(ph,name,c);if(v.r)set(rotation,b,v.r);if(v.t)set(translation,b,v.t);if(v.s)set(scale,b,v.s)}
    if(armed){let q=[0,0,0,1],t=[0,0,0];if(drop&&ph>.2){const hand=forward(o,sk).RightHand,s=Math.min(1,(ph-.2)/.3),world={q:slerp(release.q,ground.q,smooth(s)),p:[release.p[0]+(ground.p[0]-release.p[0])*s,release.p[1]+(ground.p[1]-release.p[1])*s*s,release.p[2]+(ground.p[2]-release.p[2])*s]};
@@ -127,4 +145,16 @@ export function sampleBipedClips(creature,list){const {sk,spec}=creature,k=sk.sc
     if(last&&q[0]*last[0]+q[1]*last[1]+q[2]*last[2]+q[3]*last[3]<0)q=q.map(v=>-v);last=q;set(rotation,'Prop_Weapon',q);set(translation,'Prop_Weapon',t)}}
   return {name,duration:c.duration,loop:c.loop,times,rotation,translation,scale}});
 }
+// Per-vertex colour of a biped (multiplies the material colour): faces turned down and the lower body are
+// darker, everything is slightly mottled; skin is lighter and warmer on the belly, darker and cooler on hands,
+// feet and ears; cloth, leather, fur and bone drift a little in hue from place to place.
+const h3=(x,y,z,s)=>{let h=Math.imul(x,374761393)^Math.imul(y,668265263)^Math.imul(z,1440662683)^Math.imul(s,1274126177);h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967296};
+const n3=(p,f,s)=>{const q=p.map(v=>v*f+50),i0=q.map(Math.floor),t=q.map((v,i)=>{const u=v-i0[i];return u*u*(3-2*u)});let out=0;for(let c=0;c<8;c++){const d=[c&1,c>>1&1,c>>2&1];out+=h3(i0[0]+d[0],i0[1]+d[1],i0[2]+d[2],s)*d.reduce((w,b,i)=>w*(b?t[i]:1-t[i]),1)}return out};
+export function bipedShade(creature){const H=creature.sk.headY+creature.sk.P.head,sum=(w,re)=>Object.entries(w).reduce((s,[b,x])=>s+(re.test(b)?x:0),0);
+ return (p,n,material,w)=>{const k=(.78+.22*smooth((n[1]+1)/1.3))*(.86+.14*smooth(p[1]/H))*(.9+.2*n3(p,8,3));
+  if(material==='Skin'){const ext=sum(w,/Hand|Foot|Toe|Ear/),belly=sum(w,/Spine|Hips/)*smooth(n[2]*1.5),drift=n3(p,3,11);return [k*(1+.16*belly-.22*ext)*(.93+.14*drift),k*(1+.1*belly-.13*ext),k*(1-.08*belly-.05*ext)*(1.05-.1*drift)]}
+  if(/Cloth|Fur|Leather|Robe|Hood|Banner/.test(material)){const d=n3(p,5,17);return [k*(.88+.24*d),k*(.92+.16*d),k*(.97+.06*d)]}
+  if(/Bone|Skull|Tooth/.test(material)){const d=n3(p,6,23);return [k*(.97+.06*d),k*(.92+.1*d),k*(.84+.16*d)]}
+  if(/Iron|Rust|Steel|Brass|Gold/.test(material)){const d=n3(p,9,29);return [k*(.9+.2*d),k*(.9+.2*d),k*(.94+.14*d)]}
+  return [k,k,k]}}
 export {M as MIXAMO,V,HALF,PI,TAU,smooth,Q};

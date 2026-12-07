@@ -368,12 +368,12 @@
   {
    "collection": "slime-adventure",
    "family": "goblin",
-   "key": "goblin/goblin-brute",
-   "name": "Gobelin brute",
-   "model3d": "warlike-creature-goblin-brute",
+   "key": "goblin/goblin-archer",
+   "name": "Gobelin archer",
+   "model3d": "warlike-creature-goblin-archer",
    "rendered2d": [
-    "warlike-creature-side-goblin-brute",
-    "warlike-creature-iso-goblin-brute"
+    "warlike-creature-side-goblin-archer",
+    "warlike-creature-iso-goblin-archer"
    ],
    "sprite2d": [],
    "note": "Famille sans collection 2D dessinée à ce jour : la fiche identity.json sert de référence.",
@@ -396,12 +396,12 @@
   {
    "collection": "slime-adventure",
    "family": "goblin",
-   "key": "goblin/goblin-archer",
-   "name": "Gobelin archer",
-   "model3d": "warlike-creature-goblin-archer",
+   "key": "goblin/goblin-bomber",
+   "name": "Gobelin artificier",
+   "model3d": "warlike-creature-goblin-bomber",
    "rendered2d": [
-    "warlike-creature-side-goblin-archer",
-    "warlike-creature-iso-goblin-archer"
+    "warlike-creature-side-goblin-bomber",
+    "warlike-creature-iso-goblin-bomber"
    ],
    "sprite2d": [],
    "note": "Famille sans collection 2D dessinée à ce jour : la fiche identity.json sert de référence.",
@@ -410,12 +410,12 @@
   {
    "collection": "slime-adventure",
    "family": "goblin",
-   "key": "goblin/goblin-bomber",
-   "name": "Gobelin artificier",
-   "model3d": "warlike-creature-goblin-bomber",
+   "key": "goblin/goblin-brute",
+   "name": "Gobelin brute",
+   "model3d": "warlike-creature-goblin-brute",
    "rendered2d": [
-    "warlike-creature-side-goblin-bomber",
-    "warlike-creature-iso-goblin-bomber"
+    "warlike-creature-side-goblin-brute",
+    "warlike-creature-iso-goblin-brute"
    ],
    "sprite2d": [],
    "note": "Famille sans collection 2D dessinée à ce jour : la fiche identity.json sert de référence.",

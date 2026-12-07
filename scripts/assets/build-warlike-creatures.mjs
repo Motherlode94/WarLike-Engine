@@ -9,18 +9,18 @@ import {fileURLToPath} from 'node:url';
 import {SLIMES,buildSlime,sampleSlimeClips,SLIME_CLIP_NAMES} from './warlike-creatures/slimes.mjs';
 import {GOBLINS,buildGoblin,sampleGoblinClips,goblinClipList,WEAPONS as GOBLIN_WEAPONS} from './warlike-creatures/goblins.mjs';
 import {SKELETONS,buildSkeleton,sampleSkeletonClips,skeletonClipList,WEAPONS as SKELETON_WEAPONS} from './warlike-creatures/skeletons.mjs';
-import {Biped} from './warlike-creatures/biped.mjs';
+import {Biped,bipedShade} from './warlike-creatures/biped.mjs';
 import {writeCreatureGlb} from './warlike-creatures/gltf.mjs';
 const arg=name=>{const i=process.argv.indexOf(name);return i<0?null:process.argv[i+1]};
 const root=join(dirname(fileURLToPath(import.meta.url)),'..','..'),DIR='assets/free/warlike/creatures',out=arg('--out')||join(root,DIR),check=process.argv.includes('--check'),only=arg('--only');
 // Triangle budgets for a Web game: a common creature is on screen by the dozen, a boss alone.
 // Two-legged creatures have limbs, hands and equipment: their budgets are those of the humanoid characters.
 export const BUDGETS={common:4000,elemental:6000,rare:6000,evolved:9000,legendary:14000};
-export const BIPED_BUDGETS={common:6000,rare:7000,evolved:8000,legendary:10000};
+export const BIPED_BUDGETS={common:6500,rare:7500,evolved:8500,legendary:12000};
 export const LOD1_DETAIL=.55;
 const TIERS={common:'commun',elemental:'élémentaire',rare:'rare',evolved:'évolué',legendary:'légendaire'};
 const biped=(build,sample,clipList)=>(spec,detail)=>{const g=build(spec,{detail}),sk=g.sk,P=spec.P,height=P.legs+P.torso+P.neck+P.head;
- return {mesh:g.m,bones:sk.bones,clips:sample(g),clipNames:clipList(spec).map(([n])=>n),sockets:sk.bones.filter(b=>b.name.startsWith('Socket_')).map(b=>b.name),
+ return {look:{shade:bipedShade(g),uv:'world'},mesh:g.m,bones:sk.bones,clips:sample(g),clipNames:clipList(spec).map(([n])=>n),sockets:sk.bones.filter(b=>b.name.startsWith('Socket_')).map(b=>b.name),
   // A capsule around the body (not the weapon, the ears or a cape), feet on the ground.
   collider:{shape:'capsule',radius:+Math.max(P.shoulder,P.hipR0||P.hipW+.06).toFixed(3),height:+(spec.frame?.legs===false?P.shoulder*2:height).toFixed(3),centerY:+((spec.frame?.legs===false?P.shoulder*2:height)/2).toFixed(3)},
   proportions:{...P,height:+height.toFixed(3)},equipment:[...new Set([...g.m.groups.values()].filter(x=>x.indices.length).map(x=>x.garment))].filter(n=>n!=='Body'),
@@ -49,10 +49,10 @@ export function buildAll(filter=()=>true){const built=[];
   const info={schema:'warlike.creature.v1',id:spec.id,name:spec.name,family:family.id,...(spec.element?{element:spec.element}:{}),tier:spec.tier,...(spec.role?{role:spec.role}:{}),rig:family.rig,...(family.humanoid?{boneNaming:'mixamo',restPose:'t-pose'}:{}),facing:'+Z',units:'metres',
    bones:made.bones.map(b=>b.name),materials:Object.keys(spec.materials),clips:made.clipNames,...(spec.palettes?{palettes:spec.palettes}:{}),
    ...(slime?{}:{sockets:made.sockets,collider:made.collider,equipment:made.equipment,...(made.weapon?{weapon:made.weapon}:{}),...(made.leftHand?{leftHand:made.leftHand}:{})}),recipe:'scripts/assets/warlike-creatures/'+family.recipe,license:'CC0-1.0',author:'WarLike Originals'};
-  const extras={warlikeCreature:info},first=writeCreatureGlb({name:spec.id,mesh:made.mesh,bones:made.bones,materials:spec.materials,clips:made.clips,extras});info.triangles=first.triangles;
-  const main=writeCreatureGlb({name:spec.id,mesh:made.mesh,bones:made.bones,materials:spec.materials,clips:made.clips,extras});let lod1=null;
-  if(family.lod){const low=family.build(spec,LOD1_DETAIL),lowInfo={...info,lod:1,lodOf:spec.id},t=writeCreatureGlb({name:spec.id,mesh:low.mesh,bones:low.bones,materials:spec.materials,clips:low.clips,extras:{warlikeCreature:lowInfo}});lowInfo.triangles=t.triangles;
-   lod1=writeCreatureGlb({name:spec.id,mesh:low.mesh,bones:low.bones,materials:spec.materials,clips:low.clips,extras:{warlikeCreature:lowInfo}})}
+  const extras={warlikeCreature:info},first=writeCreatureGlb({name:spec.id,mesh:made.mesh,bones:made.bones,materials:spec.materials,clips:made.clips,extras,...made.look});info.triangles=first.triangles;
+  const main=writeCreatureGlb({name:spec.id,mesh:made.mesh,bones:made.bones,materials:spec.materials,clips:made.clips,extras,...made.look});let lod1=null;
+  if(family.lod){const low=family.build(spec,LOD1_DETAIL),lowInfo={...info,lod:1,lodOf:spec.id},t=writeCreatureGlb({name:spec.id,mesh:low.mesh,bones:low.bones,materials:spec.materials,clips:low.clips,extras:{warlikeCreature:lowInfo},...low.look});lowInfo.triangles=t.triangles;
+   lod1=writeCreatureGlb({name:spec.id,mesh:low.mesh,bones:low.bones,materials:spec.materials,clips:low.clips,extras:{warlikeCreature:lowInfo},...low.look})}
   built.push({family,spec,made,lod1,...main})}
  return built}
 const atlasItems=()=>{const file=join(root,DIR,'previews/atlas.json');return existsSync(file)?JSON.parse(readFileSync(file,'utf8')).items||{}:{}};

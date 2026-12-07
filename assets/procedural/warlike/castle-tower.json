@@ -1,0 +1,97 @@
+{
+ "schema": "warlike.procedural.v1",
+ "name": "Castle Tower",
+ "category": "Buildings",
+ "seed": 1,
+ "params": [
+  {
+   "id": "height",
+   "label": "Hauteur (m)",
+   "value": 9,
+   "min": 4,
+   "max": 20,
+   "step": 0.5
+  },
+  {
+   "id": "radius",
+   "label": "Rayon (m)",
+   "value": 2.2,
+   "min": 1.2,
+   "max": 4,
+   "step": 0.1
+  }
+ ],
+ "parts": [
+  {
+   "type": "cylinder",
+   "radius": "radius",
+   "radiusTop": "radius*0.92",
+   "height": "height",
+   "segments": 12,
+   "color": "#9a958a"
+  },
+  {
+   "type": "cylinder",
+   "radius": "radius*1.12",
+   "height": 0.6,
+   "segments": 12,
+   "at": [
+    0,
+    "height",
+    0
+   ],
+   "color": "#77736a"
+  },
+  {
+   "type": "repeat",
+   "count": 8,
+   "path": {
+    "circle": 1,
+    "radius": "radius*1.05",
+    "segments": 8
+   },
+   "align": true,
+   "part": {
+    "type": "box",
+    "size": [
+     0.5,
+     0.6,
+     0.4
+    ],
+    "at": [
+     0,
+     "height+0.9",
+     0
+    ],
+    "color": "#77736a"
+   }
+  },
+  {
+   "type": "cylinder",
+   "radius": "radius*1.1",
+   "radiusTop": 0,
+   "height": "radius*1.6",
+   "segments": 12,
+   "at": [
+    0,
+    "height+1.2",
+    0
+   ],
+   "color": "#7b3b2e"
+  },
+  {
+   "type": "box",
+   "size": [
+    1,
+    2,
+    0.1
+   ],
+   "at": [
+    0,
+    1,
+    "radius-0.02"
+   ],
+   "color": "#7a5230"
+  }
+ ]
+}

@@ -1,0 +1,232 @@
+{
+ "schema": "warlike.procedural.v1",
+ "name": "Motorbike",
+ "category": "Vehicles",
+ "seed": 1,
+ "params": [],
+ "parts": [
+  {
+   "type": "cylinder",
+   "radius": 0.33,
+   "height": 0.14,
+   "segments": 14,
+   "rotate": [
+    0,
+    0,
+    90
+   ],
+   "at": [
+    0.07,
+    0.33,
+    0.75
+   ],
+   "color": "#2c2e31"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.18150000000000002,
+   "height": 0.17,
+   "segments": 10,
+   "rotate": [
+    0,
+    0,
+    90
+   ],
+   "at": [
+    0.085,
+    0.33,
+    0.75
+   ],
+   "color": "#6f7780"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.33,
+   "height": 0.16,
+   "segments": 14,
+   "rotate": [
+    0,
+    0,
+    90
+   ],
+   "at": [
+    0.08,
+    0.33,
+    -0.75
+   ],
+   "color": "#2c2e31"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.18150000000000002,
+   "height": 0.19,
+   "segments": 10,
+   "rotate": [
+    0,
+    0,
+    90
+   ],
+   "at": [
+    0.095,
+    0.33,
+    -0.75
+   ],
+   "color": "#6f7780"
+  },
+  {
+   "type": "box",
+   "size": [
+    0.16,
+    0.22,
+    1.1
+   ],
+   "rotate": [
+    -8,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0.62,
+    0
+   ],
+   "color": "#4c535b"
+  },
+  {
+   "type": "box",
+   "size": [
+    0.3,
+    0.3,
+    0.42
+   ],
+   "at": [
+    0,
+    0.48,
+    -0.05
+   ],
+   "color": "#3f4247"
+  },
+  {
+   "type": "sphere",
+   "radius": 0.2,
+   "segments": 10,
+   "rings": 6,
+   "squash": [
+    0.9,
+    0.7,
+    1.4
+   ],
+   "at": [
+    0,
+    0.86,
+    0.25
+   ],
+   "color": "#c23b2a"
+  },
+  {
+   "type": "box",
+   "size": [
+    0.26,
+    0.1,
+    0.6
+   ],
+   "at": [
+    0,
+    0.86,
+    -0.36
+   ],
+   "color": "#2c2e31"
+  },
+  {
+   "type": "repeat",
+   "count": 2,
+   "step": [
+    0.16,
+    0,
+    0
+   ],
+   "at": [
+    -0.08,
+    0.33,
+    0.75
+   ],
+   "part": {
+    "type": "cylinder",
+    "radius": 0.025,
+    "height": 0.75,
+    "segments": 5,
+    "rotate": [
+     -25,
+     0,
+     0
+    ],
+    "color": "#6f7780"
+   }
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.022,
+   "height": 0.7,
+   "segments": 5,
+   "rotate": [
+    0,
+    0,
+    90
+   ],
+   "at": [
+    0.35,
+    1.03,
+    0.44
+   ],
+   "color": "#3f4247"
+  },
+  {
+   "type": "sphere",
+   "radius": 0.08,
+   "segments": 7,
+   "rings": 5,
+   "at": [
+    0,
+    0.94,
+    0.6
+   ],
+   "color": "#efe3c6"
+  },
+  {
+   "type": "box",
+   "size": [
+    0.16,
+    0.05,
+    0.45
+   ],
+   "rotate": [
+    15,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0.72,
+    -0.8
+   ],
+   "color": "#c23b2a"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.04,
+   "height": 0.75,
+   "segments": 6,
+   "rotate": [
+    95,
+    0,
+    0
+   ],
+   "at": [
+    0.16,
+    0.35,
+    -0.45
+   ],
+   "color": "#6f7780"
+  }
+ ]
+}

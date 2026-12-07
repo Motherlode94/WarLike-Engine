@@ -1,0 +1,109 @@
+{
+ "schema": "warlike.procedural.v1",
+ "name": "Sandbag Wall",
+ "category": "Props",
+ "seed": 6,
+ "params": [
+  {
+   "id": "length",
+   "label": "Longueur (m)",
+   "value": 2.5,
+   "min": 0.6,
+   "max": 8,
+   "step": 0.1
+  },
+  {
+   "id": "rows",
+   "label": "Rangées",
+   "value": 3,
+   "min": 1,
+   "max": 6,
+   "step": 1
+  }
+ ],
+ "parts": [
+  {
+   "type": "repeat",
+   "count": "rows",
+   "step": [
+    0,
+    0.21,
+    0
+   ],
+   "part": {
+    "type": "repeat",
+    "count": "length/0.56",
+    "step": [
+     0.56,
+     0,
+     0
+    ],
+    "at": [
+     "-length/2+0.28",
+     0.11,
+     0
+    ],
+    "jitter": {
+     "rotate": 5,
+     "scale": 0.05
+    },
+    "part": {
+     "type": "sphere",
+     "radius": 0.34,
+     "segments": 8,
+     "rings": 4,
+     "squash": [
+      1,
+      0.34,
+      0.6
+     ],
+     "color": "#c2a878"
+    }
+   }
+  },
+  {
+   "type": "repeat",
+   "count": "rows-1",
+   "step": [
+    0,
+    0.21,
+    0
+   ],
+   "at": [
+    0,
+    0.21,
+    0
+   ],
+   "part": {
+    "type": "repeat",
+    "count": "length/0.56-1",
+    "step": [
+     0.56,
+     0,
+     0
+    ],
+    "at": [
+     "-length/2+0.56",
+     0.11,
+     0
+    ],
+    "jitter": {
+     "rotate": 5,
+     "scale": 0.05
+    },
+    "part": {
+     "type": "sphere",
+     "radius": 0.34,
+     "segments": 8,
+     "rings": 4,
+     "squash": [
+      1,
+      0.34,
+      0.6
+     ],
+     "color": "#a39468"
+    }
+   }
+  }
+ ]
+}

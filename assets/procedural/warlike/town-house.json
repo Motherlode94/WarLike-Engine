@@ -1,0 +1,142 @@
+{
+ "schema": "warlike.procedural.v1",
+ "name": "Town House",
+ "category": "Buildings",
+ "seed": 1,
+ "params": [
+  {
+   "id": "width",
+   "label": "Largeur (m)",
+   "value": 7,
+   "min": 4,
+   "max": 14,
+   "step": 0.5
+  },
+  {
+   "id": "depth",
+   "label": "Profondeur (m)",
+   "value": 8,
+   "min": 5,
+   "max": 16,
+   "step": 0.5
+  },
+  {
+   "id": "floors",
+   "label": "Étages",
+   "value": 2,
+   "min": 1,
+   "max": 4,
+   "step": 1
+  }
+ ],
+ "parts": [
+  {
+   "type": "box",
+   "size": [
+    "width",
+    "floors*2.9",
+    "depth"
+   ],
+   "at": [
+    0,
+    "floors*1.45",
+    0
+   ],
+   "color": "#e3d6b8"
+  },
+  {
+   "type": "extrude",
+   "shape": {
+    "points": [
+     [
+      "-width/2-0.3",
+      0
+     ],
+     [
+      "width/2+0.3",
+      0
+     ],
+     [
+      0,
+      2.2
+     ]
+    ]
+   },
+   "path": {
+    "line": "depth+0.4",
+    "axis": "z"
+   },
+   "at": [
+    0,
+    "floors*2.9",
+    "-depth/2-0.2"
+   ],
+   "color": "#7b3b2e"
+  },
+  {
+   "type": "box",
+   "size": [
+    1.1,
+    2.2,
+    0.08
+   ],
+   "at": [
+    0,
+    1.1,
+    "depth/2+0.02"
+   ],
+   "color": "#7a5230"
+  },
+  {
+   "type": "repeat",
+   "count": "floors",
+   "step": [
+    0,
+    2.9,
+    0
+   ],
+   "at": [
+    0,
+    1.7,
+    "depth/2+0.03"
+   ],
+   "part": {
+    "type": "repeat",
+    "count": 2,
+    "step": [
+     "width*0.55",
+     0,
+     0
+    ],
+    "at": [
+     "-width*0.275",
+     0,
+     0
+    ],
+    "part": {
+     "type": "box",
+     "size": [
+      1,
+      1.1,
+      0.06
+     ],
+     "color": "#7fa6c2"
+    }
+   }
+  },
+  {
+   "type": "box",
+   "size": [
+    0.6,
+    1.4,
+    0.6
+   ],
+   "at": [
+    "width*0.3",
+    "floors*2.9+1",
+    0
+   ],
+   "color": "#a65e45"
+  }
+ ]
+}

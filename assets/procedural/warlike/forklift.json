@@ -1,0 +1,347 @@
+{
+ "schema": "warlike.procedural.v1",
+ "name": "Forklift",
+ "category": "Vehicles",
+ "seed": 1,
+ "params": [],
+ "parts": [
+  {
+   "type": "cylinder",
+   "radius": 0.35,
+   "height": 0.25,
+   "segments": 14,
+   "rotate": [
+    0,
+    0,
+    90
+   ],
+   "at": [
+    -0.42500000000000004,
+    0.35,
+    0.6
+   ],
+   "color": "#2c2e31"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.1925,
+   "height": 0.28,
+   "segments": 10,
+   "rotate": [
+    0,
+    0,
+    90
+   ],
+   "at": [
+    -0.41000000000000003,
+    0.35,
+    0.6
+   ],
+   "color": "#6f7780"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.35,
+   "height": 0.25,
+   "segments": 14,
+   "rotate": [
+    0,
+    0,
+    90
+   ],
+   "at": [
+    0.675,
+    0.35,
+    0.6
+   ],
+   "color": "#2c2e31"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.1925,
+   "height": 0.28,
+   "segments": 10,
+   "rotate": [
+    0,
+    0,
+    90
+   ],
+   "at": [
+    0.6900000000000001,
+    0.35,
+    0.6
+   ],
+   "color": "#6f7780"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.28,
+   "height": 0.22,
+   "segments": 14,
+   "rotate": [
+    0,
+    0,
+    90
+   ],
+   "at": [
+    -0.39,
+    0.28,
+    -0.75
+   ],
+   "color": "#2c2e31"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.15400000000000003,
+   "height": 0.25,
+   "segments": 10,
+   "rotate": [
+    0,
+    0,
+    90
+   ],
+   "at": [
+    -0.375,
+    0.28,
+    -0.75
+   ],
+   "color": "#6f7780"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.28,
+   "height": 0.22,
+   "segments": 14,
+   "rotate": [
+    0,
+    0,
+    90
+   ],
+   "at": [
+    0.61,
+    0.28,
+    -0.75
+   ],
+   "color": "#2c2e31"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.15400000000000003,
+   "height": 0.25,
+   "segments": 10,
+   "rotate": [
+    0,
+    0,
+    90
+   ],
+   "at": [
+    0.625,
+    0.28,
+    -0.75
+   ],
+   "color": "#6f7780"
+  },
+  {
+   "type": "box",
+   "size": [
+    1.1,
+    0.6,
+    1.8
+   ],
+   "at": [
+    0,
+    0.65,
+    -0.1
+   ],
+   "color": "#e0b832"
+  },
+  {
+   "type": "box",
+   "size": [
+    1.1,
+    0.55,
+    0.45
+   ],
+   "at": [
+    0,
+    0.85,
+    -0.95
+   ],
+   "color": "#3f4247"
+  },
+  {
+   "type": "box",
+   "size": [
+    0.5,
+    0.4,
+    0.45
+   ],
+   "at": [
+    0,
+    1.15,
+    -0.35
+   ],
+   "color": "#2c2e31"
+  },
+  {
+   "type": "repeat",
+   "count": 2,
+   "step": [
+    1,
+    0,
+    0
+   ],
+   "at": [
+    -0.5,
+    0.95,
+    0
+   ],
+   "part": {
+    "type": "repeat",
+    "count": 2,
+    "step": [
+     0,
+     0,
+     1
+    ],
+    "at": [
+     0,
+     0,
+     -0.7
+    ],
+    "part": {
+     "type": "cylinder",
+     "radius": 0.035,
+     "height": 1.25,
+     "segments": 5,
+     "color": "#3f4247"
+    }
+   }
+  },
+  {
+   "type": "box",
+   "size": [
+    1.06,
+    0.06,
+    1.1
+   ],
+   "at": [
+    0,
+    2.2,
+    -0.2
+   ],
+   "color": "#3f4247"
+  },
+  {
+   "type": "repeat",
+   "count": 2,
+   "step": [
+    0.7,
+    0,
+    0
+   ],
+   "at": [
+    -0.35,
+    1.25,
+    1
+   ],
+   "part": {
+    "type": "box",
+    "size": [
+     0.09,
+     2.5,
+     0.12
+    ],
+    "color": "#4c535b"
+   }
+  },
+  {
+   "type": "repeat",
+   "count": 3,
+   "step": [
+    0,
+    0.8,
+    0
+   ],
+   "at": [
+    0,
+    0.6,
+    1
+   ],
+   "part": {
+    "type": "box",
+    "size": [
+     0.8,
+     0.07,
+     0.08
+    ],
+    "color": "#4c535b"
+   }
+  },
+  {
+   "type": "box",
+   "size": [
+    0.8,
+    0.42,
+    0.06
+   ],
+   "at": [
+    0,
+    0.4,
+    1.1
+   ],
+   "color": "#4c535b"
+  },
+  {
+   "type": "repeat",
+   "count": 2,
+   "step": [
+    0.5,
+    0,
+    0
+   ],
+   "at": [
+    -0.25,
+    0.12,
+    1.65
+   ],
+   "part": {
+    "type": "box",
+    "size": [
+     0.1,
+     0.05,
+     1.05
+    ],
+    "color": "#6f7780"
+   }
+  },
+  {
+   "type": "box",
+   "size": [
+    1,
+    0.12,
+    1.1
+   ],
+   "at": [
+    0,
+    0.2,
+    1.65
+   ],
+   "color": "#b98a52"
+  },
+  {
+   "type": "box",
+   "size": [
+    0.8,
+    0.6,
+    0.8
+   ],
+   "at": [
+    0,
+    0.56,
+    1.65
+   ],
+   "color": "#a0703f"
+  }
+ ]
+}

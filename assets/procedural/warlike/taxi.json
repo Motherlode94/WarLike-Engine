@@ -1,0 +1,303 @@
+{
+ "schema": "warlike.procedural.v1",
+ "name": "Taxi",
+ "category": "Vehicles",
+ "seed": 1,
+ "params": [],
+ "parts": [
+  {
+   "type": "cylinder",
+   "radius": 0.34,
+   "height": 0.24,
+   "segments": 14,
+   "rotate": [
+    0,
+    0,
+    90
+   ],
+   "at": [
+    -0.73,
+    0.34,
+    -1.45
+   ],
+   "color": "#2c2e31"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.18700000000000003,
+   "height": 0.27,
+   "segments": 10,
+   "rotate": [
+    0,
+    0,
+    90
+   ],
+   "at": [
+    -0.715,
+    0.34,
+    -1.45
+   ],
+   "color": "#6f7780"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.34,
+   "height": 0.24,
+   "segments": 14,
+   "rotate": [
+    0,
+    0,
+    90
+   ],
+   "at": [
+    0.97,
+    0.34,
+    -1.45
+   ],
+   "color": "#2c2e31"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.18700000000000003,
+   "height": 0.27,
+   "segments": 10,
+   "rotate": [
+    0,
+    0,
+    90
+   ],
+   "at": [
+    0.985,
+    0.34,
+    -1.45
+   ],
+   "color": "#6f7780"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.34,
+   "height": 0.24,
+   "segments": 14,
+   "rotate": [
+    0,
+    0,
+    90
+   ],
+   "at": [
+    -0.73,
+    0.34,
+    1.45
+   ],
+   "color": "#2c2e31"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.18700000000000003,
+   "height": 0.27,
+   "segments": 10,
+   "rotate": [
+    0,
+    0,
+    90
+   ],
+   "at": [
+    -0.715,
+    0.34,
+    1.45
+   ],
+   "color": "#6f7780"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.34,
+   "height": 0.24,
+   "segments": 14,
+   "rotate": [
+    0,
+    0,
+    90
+   ],
+   "at": [
+    0.97,
+    0.34,
+    1.45
+   ],
+   "color": "#2c2e31"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.18700000000000003,
+   "height": 0.27,
+   "segments": 10,
+   "rotate": [
+    0,
+    0,
+    90
+   ],
+   "at": [
+    0.985,
+    0.34,
+    1.45
+   ],
+   "color": "#6f7780"
+  },
+  {
+   "type": "box",
+   "size": [
+    1.82,
+    0.62,
+    4.6
+   ],
+   "at": [
+    0,
+    0.62,
+    0
+   ],
+   "color": "#e0b832"
+  },
+  {
+   "type": "extrude",
+   "shape": {
+    "points": [
+     [
+      -0.84,
+      0
+     ],
+     [
+      0.84,
+      0
+     ],
+     [
+      0.66,
+      0.55
+     ],
+     [
+      -0.66,
+      0.55
+     ]
+    ]
+   },
+   "path": {
+    "line": 2.3,
+    "axis": "z"
+   },
+   "at": [
+    0,
+    0.93,
+    -1.35
+   ],
+   "color": "#7fa6c2"
+  },
+  {
+   "type": "box",
+   "size": [
+    1.32,
+    0.05,
+    2.15
+   ],
+   "at": [
+    0,
+    1.5,
+    -0.2
+   ],
+   "color": "#e0b832"
+  },
+  {
+   "type": "box",
+   "size": [
+    0.5,
+    0.2,
+    0.22
+   ],
+   "at": [
+    0,
+    1.62,
+    -0.2
+   ],
+   "color": "#e8e6df"
+  },
+  {
+   "type": "repeat",
+   "count": 8,
+   "step": [
+    0,
+    0,
+    0.5
+   ],
+   "at": [
+    0.92,
+    0.72,
+    -1.75
+   ],
+   "part": {
+    "type": "box",
+    "size": [
+     0.02,
+     0.12,
+     0.25
+    ],
+    "color": "#2c2e31"
+   }
+  },
+  {
+   "type": "repeat",
+   "count": 2,
+   "step": [
+    1.24,
+    0,
+    0
+   ],
+   "at": [
+    -0.62,
+    0.72,
+    2.31
+   ],
+   "part": {
+    "type": "box",
+    "size": [
+     0.3,
+     0.12,
+     0.03
+    ],
+    "color": "#efe3c6"
+   }
+  },
+  {
+   "type": "repeat",
+   "count": 2,
+   "step": [
+    1.24,
+    0,
+    0
+   ],
+   "at": [
+    -0.62,
+    0.72,
+    -2.31
+   ],
+   "part": {
+    "type": "box",
+    "size": [
+     0.35,
+     0.12,
+     0.03
+    ],
+    "color": "#b3402f"
+   }
+  },
+  {
+   "type": "box",
+   "size": [
+    1.8,
+    0.16,
+    0.08
+   ],
+   "at": [
+    0,
+    0.38,
+    2.3
+   ],
+   "color": "#2c2e31"
+  }
+ ]
+}

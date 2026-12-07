@@ -1,0 +1,65 @@
+{
+ "schema": "warlike.procedural.v1",
+ "name": "Stump with Axe",
+ "category": "Props",
+ "seed": 1,
+ "params": [],
+ "parts": [
+  {
+   "type": "cylinder",
+   "radius": 0.4,
+   "radiusTop": 0.36,
+   "height": 0.5,
+   "segments": 9,
+   "color": "#6b4a2b"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.35,
+   "height": 0.01,
+   "segments": 9,
+   "at": [
+    0,
+    0.5,
+    0
+   ],
+   "color": "#b98a52"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.03,
+   "height": 0.75,
+   "segments": 5,
+   "rotate": [
+    0,
+    0,
+    -30
+   ],
+   "at": [
+    0.05,
+    0.5,
+    0
+   ],
+   "color": "#a0703f"
+  },
+  {
+   "type": "box",
+   "size": [
+    0.04,
+    0.18,
+    0.22
+   ],
+   "rotate": [
+    0,
+    0,
+    -30
+   ],
+   "at": [
+    0.38,
+    1.05,
+    0
+   ],
+   "color": "#6f7780"
+  }
+ ]
+}

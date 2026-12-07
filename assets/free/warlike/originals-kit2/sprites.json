@@ -1,0 +1,1502 @@
+{
+ "alchemy-table": {
+  "iso": {
+   "height": 218,
+   "pixelsPerMetre": 130.0426,
+   "width": 230
+  },
+  "side": {
+   "height": 186,
+   "pixelsPerMetre": 137.931,
+   "width": 230
+  }
+ },
+ "ambulance": {
+  "iso": {
+   "height": 202,
+   "pixelsPerMetre": 40.6913,
+   "width": 230
+  },
+  "side": {
+   "height": 132,
+   "pixelsPerMetre": 39.0256,
+   "width": 230
+  }
+ },
+ "ammo-box": {
+  "iso": {
+   "height": 220,
+   "pixelsPerMetre": 300.0984,
+   "width": 230
+  },
+  "side": {
+   "height": 150,
+   "pixelsPerMetre": 306.5134,
+   "width": 230
+  }
+ },
+ "ancient-gate": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 29.7284,
+   "width": 148
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 32.2025,
+   "width": 184
+  }
+ },
+ "anvil": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 233.4212,
+   "width": 168
+  },
+  "side": {
+   "height": 228,
+   "pixelsPerMetre": 259.6349,
+   "width": 230
+  }
+ },
+ "apc": {
+  "iso": {
+   "height": 204,
+   "pixelsPerMetre": 34.1648,
+   "width": 230
+  },
+  "side": {
+   "height": 136,
+   "pixelsPerMetre": 32.5261,
+   "width": 230
+  }
+ },
+ "armored-car": {
+  "iso": {
+   "height": 214,
+   "pixelsPerMetre": 40.7977,
+   "width": 230
+  },
+  "side": {
+   "height": 172,
+   "pixelsPerMetre": 41.9562,
+   "width": 230
+  }
+ },
+ "artillery-gun": {
+  "iso": {
+   "height": 122,
+   "pixelsPerMetre": 50.8981,
+   "width": 230
+  },
+  "side": {
+   "height": 106,
+   "pixelsPerMetre": 39.8246,
+   "width": 230
+  }
+ },
+ "attack-helicopter": {
+  "iso": {
+   "height": 123,
+   "pixelsPerMetre": 16.5887,
+   "width": 230
+  },
+  "side": {
+   "height": 72,
+   "pixelsPerMetre": 13.2901,
+   "width": 230
+  }
+ },
+ "banner-pole": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 83.3933,
+   "width": 66
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 74.748,
+   "width": 76
+  }
+ },
+ "barbed-wire-fence": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 96.2467,
+   "width": 220
+  },
+  "side": {
+   "height": 116,
+   "pixelsPerMetre": 71.8306,
+   "width": 230
+  }
+ },
+ "barracks": {
+  "iso": {
+   "height": 188,
+   "pixelsPerMetre": 27.3774,
+   "width": 230
+  },
+  "side": {
+   "height": 132,
+   "pixelsPerMetre": 30.6513,
+   "width": 230
+  }
+ },
+ "barrel": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 206.4062,
+   "width": 160
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 219.5743,
+   "width": 176
+  }
+ },
+ "berry-bush": {
+  "iso": {
+   "height": 220,
+   "pixelsPerMetre": 210.7225,
+   "width": 230
+  },
+  "side": {
+   "height": 194,
+   "pixelsPerMetre": 184.3685,
+   "width": 230
+  }
+ },
+ "bicycle": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 175.1436,
+   "width": 228
+  },
+  "side": {
+   "height": 146,
+   "pixelsPerMetre": 127.5663,
+   "width": 230
+  }
+ },
+ "blacksmith-forge": {
+  "iso": {
+   "height": 216,
+   "pixelsPerMetre": 45.977,
+   "width": 230
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 50.9214,
+   "width": 196
+  }
+ },
+ "bookshelf": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 93.1791,
+   "width": 128
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 108.2099,
+   "width": 160
+  }
+ },
+ "boulder": {
+  "iso": {
+   "height": 218,
+   "pixelsPerMetre": 113.8997,
+   "width": 230
+  },
+  "side": {
+   "height": 132,
+   "pixelsPerMetre": 89.241,
+   "width": 230
+  }
+ },
+ "box-truck": {
+  "iso": {
+   "height": 208,
+   "pixelsPerMetre": 31.7661,
+   "width": 230
+  },
+  "side": {
+   "height": 130,
+   "pixelsPerMetre": 29.2692,
+   "width": 230
+  }
+ },
+ "broken-pillar": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 78.7021,
+   "width": 120
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 80.7169,
+   "width": 136
+  }
+ },
+ "bus-stop": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 63.1994,
+   "width": 206
+  },
+  "side": {
+   "height": 198,
+   "pixelsPerMetre": 73.5632,
+   "width": 230
+  }
+ },
+ "bush": {
+  "iso": {
+   "height": 200,
+   "pixelsPerMetre": 150.7968,
+   "width": 230
+  },
+  "side": {
+   "height": 142,
+   "pixelsPerMetre": 126.0854,
+   "width": 230
+  }
+ },
+ "campfire": {
+  "iso": {
+   "height": 130,
+   "pixelsPerMetre": 103.5903,
+   "width": 230
+  },
+  "side": {
+   "height": 126,
+   "pixelsPerMetre": 141.2805,
+   "width": 230
+  }
+ },
+ "castle-tower": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 17.0491,
+   "width": 92
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 15.8954,
+   "width": 90
+  }
+ },
+ "cave-entrance": {
+  "iso": {
+   "height": 182,
+   "pixelsPerMetre": 31.1045,
+   "width": 230
+  },
+  "side": {
+   "height": 158,
+   "pixelsPerMetre": 29.9306,
+   "width": 230
+  }
+ },
+ "cement-mixer": {
+  "iso": {
+   "height": 186,
+   "pixelsPerMetre": 32.5107,
+   "width": 230
+  },
+  "side": {
+   "height": 118,
+   "pixelsPerMetre": 27.7753,
+   "width": 230
+  }
+ },
+ "checkpoint-flag": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 103.6934,
+   "width": 112
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 98.4215,
+   "width": 128
+  }
+ },
+ "city-bus": {
+  "iso": {
+   "height": 170,
+   "pixelsPerMetre": 22.915,
+   "width": 230
+  },
+  "side": {
+   "height": 84,
+   "pixelsPerMetre": 19.8462,
+   "width": 230
+  }
+ },
+ "command-center": {
+  "iso": {
+   "height": 184,
+   "pixelsPerMetre": 19.5064,
+   "width": 230
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 26.2004,
+   "width": 222
+  }
+ },
+ "compact-car": {
+  "iso": {
+   "height": 156,
+   "pixelsPerMetre": 55.7326,
+   "width": 230
+  },
+  "side": {
+   "height": 104,
+   "pixelsPerMetre": 55.5893,
+   "width": 230
+  }
+ },
+ "concrete-barrier": {
+  "iso": {
+   "height": 196,
+   "pixelsPerMetre": 120.0393,
+   "width": 230
+  },
+  "side": {
+   "height": 108,
+   "pixelsPerMetre": 110.3448,
+   "width": 230
+  }
+ },
+ "cottage": {
+  "iso": {
+   "height": 198,
+   "pixelsPerMetre": 28.8984,
+   "width": 230
+  },
+  "side": {
+   "height": 218,
+   "pixelsPerMetre": 38.0499,
+   "width": 230
+  }
+ },
+ "cover-wall": {
+  "iso": {
+   "height": 208,
+   "pixelsPerMetre": 87.9161,
+   "width": 230
+  },
+  "side": {
+   "height": 94,
+   "pixelsPerMetre": 67.9045,
+   "width": 230
+  }
+ },
+ "crafting-bench": {
+  "iso": {
+   "height": 218,
+   "pixelsPerMetre": 130.0426,
+   "width": 230
+  },
+  "side": {
+   "height": 170,
+   "pixelsPerMetre": 137.931,
+   "width": 230
+  }
+ },
+ "dead-tree": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 70.517,
+   "width": 130
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 68.1686,
+   "width": 137
+  }
+ },
+ "defense-tower": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 28.8374,
+   "width": 98
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 27.158,
+   "width": 94
+  }
+ },
+ "delivery-van": {
+  "iso": {
+   "height": 184,
+   "pixelsPerMetre": 40.5328,
+   "width": 230
+  },
+  "side": {
+   "height": 110,
+   "pixelsPerMetre": 37.8541,
+   "width": 230
+  }
+ },
+ "excavator": {
+  "iso": {
+   "height": 148,
+   "pixelsPerMetre": 34.0019,
+   "width": 230
+  },
+  "side": {
+   "height": 140,
+   "pixelsPerMetre": 30.5285,
+   "width": 230
+  }
+ },
+ "explorer-tent": {
+  "iso": {
+   "height": 182,
+   "pixelsPerMetre": 51.5569,
+   "width": 230
+  },
+  "side": {
+   "height": 150,
+   "pixelsPerMetre": 56.5871,
+   "width": 230
+  }
+ },
+ "explosive-barrel": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 206.4062,
+   "width": 138
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 219.5743,
+   "width": 146
+  }
+ },
+ "fallen-log": {
+  "iso": {
+   "height": 150,
+   "pixelsPerMetre": 99.0332,
+   "width": 230
+  },
+  "side": {
+   "height": 80,
+   "pixelsPerMetre": 84.7177,
+   "width": 230
+  }
+ },
+ "farm-field": {
+  "iso": {
+   "height": 125,
+   "pixelsPerMetre": 26.0085,
+   "width": 230
+  },
+  "side": {
+   "height": 79,
+   "pixelsPerMetre": 36.7816,
+   "width": 230
+  }
+ },
+ "farm-tractor": {
+  "iso": {
+   "height": 224,
+   "pixelsPerMetre": 57.3332,
+   "width": 230
+  },
+  "side": {
+   "height": 184,
+   "pixelsPerMetre": 59.0869,
+   "width": 230
+  }
+ },
+ "field-bunker": {
+  "iso": {
+   "height": 180,
+   "pixelsPerMetre": 40.7211,
+   "width": 230
+  },
+  "side": {
+   "height": 138,
+   "pixelsPerMetre": 51.3232,
+   "width": 230
+  }
+ },
+ "fighter-jet": {
+  "iso": {
+   "height": 161,
+   "pixelsPerMetre": 17.6929,
+   "width": 230
+  },
+  "side": {
+   "height": 88,
+   "pixelsPerMetre": 15.0129,
+   "width": 230
+  }
+ },
+ "fire-hydrant": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 308.8868,
+   "width": 104
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 299.2272,
+   "width": 106
+  }
+ },
+ "fire-truck": {
+  "iso": {
+   "height": 172,
+   "pixelsPerMetre": 28.1554,
+   "width": 230
+  },
+  "side": {
+   "height": 90,
+   "pixelsPerMetre": 25.199,
+   "width": 230
+  }
+ },
+ "fishing-dock": {
+  "iso": {
+   "height": 172,
+   "pixelsPerMetre": 63.4354,
+   "width": 230
+  },
+  "side": {
+   "height": 158,
+   "pixelsPerMetre": 56.4811,
+   "width": 230
+  }
+ },
+ "flag-pole": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 48.4347,
+   "width": 66
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 43.8628,
+   "width": 76
+  }
+ },
+ "forklift": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 68.5982,
+   "width": 224
+  },
+  "side": {
+   "height": 184,
+   "pixelsPerMetre": 65.3895,
+   "width": 230
+  }
+ },
+ "fuel-drum": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 211.7494,
+   "width": 132
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 224.8818,
+   "width": 144
+  }
+ },
+ "fuel-tanker": {
+  "iso": {
+   "height": 180,
+   "pixelsPerMetre": 31.055,
+   "width": 230
+  },
+  "side": {
+   "height": 104,
+   "pixelsPerMetre": 28.1492,
+   "width": 230
+  }
+ },
+ "garbage-truck": {
+  "iso": {
+   "height": 190,
+   "pixelsPerMetre": 31.2102,
+   "width": 230
+  },
+  "side": {
+   "height": 120,
+   "pixelsPerMetre": 28.8861,
+   "width": 230
+  }
+ },
+ "gold-mine": {
+  "iso": {
+   "height": 194,
+   "pixelsPerMetre": 36.3533,
+   "width": 230
+  },
+  "side": {
+   "height": 160,
+   "pixelsPerMetre": 34.2471,
+   "width": 230
+  }
+ },
+ "harvester-truck": {
+  "iso": {
+   "height": 202,
+   "pixelsPerMetre": 35.6831,
+   "width": 230
+  },
+  "side": {
+   "height": 138,
+   "pixelsPerMetre": 35.2283,
+   "width": 230
+  }
+ },
+ "health-station": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 145.6946,
+   "width": 122
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 162.8999,
+   "width": 124
+  }
+ },
+ "helicopter": {
+  "iso": {
+   "height": 152,
+   "pixelsPerMetre": 19.7347,
+   "width": 230
+  },
+  "side": {
+   "height": 96,
+   "pixelsPerMetre": 16.8879,
+   "width": 230
+  }
+ },
+ "idol-statue": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 74.5882,
+   "width": 136
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 80.5231,
+   "width": 106
+  }
+ },
+ "jump-pad": {
+  "iso": {
+   "height": 132,
+   "pixelsPerMetre": 114.2374,
+   "width": 230
+  },
+  "side": {
+   "height": 70,
+   "pixelsPerMetre": 110.3448,
+   "width": 230
+  }
+ },
+ "ladder": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 78.3343,
+   "width": 44
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 74.8883,
+   "width": 52
+  }
+ },
+ "lean-to-shelter": {
+  "iso": {
+   "height": 174,
+   "pixelsPerMetre": 68.94,
+   "width": 230
+  },
+  "side": {
+   "height": 142,
+   "pixelsPerMetre": 80.8387,
+   "width": 230
+  }
+ },
+ "log-pile": {
+  "iso": {
+   "height": 176,
+   "pixelsPerMetre": 96.3279,
+   "width": 230
+  },
+  "side": {
+   "height": 214,
+   "pixelsPerMetre": 153.2567,
+   "width": 230
+  }
+ },
+ "magic-crystal": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 101.7635,
+   "width": 152
+  },
+  "side": {
+   "height": 229,
+   "pixelsPerMetre": 100.3295,
+   "width": 150
+  }
+ },
+ "market-stall": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 62.8689,
+   "width": 190
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 79.1422,
+   "width": 216
+  }
+ },
+ "metal-crate": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 139.9405,
+   "width": 214
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 186.0697,
+   "width": 200
+  }
+ },
+ "military-truck": {
+  "iso": {
+   "height": 186,
+   "pixelsPerMetre": 31.75,
+   "width": 230
+  },
+  "side": {
+   "height": 108,
+   "pixelsPerMetre": 29.2692,
+   "width": 230
+  }
+ },
+ "motorbike": {
+  "iso": {
+   "height": 198,
+   "pixelsPerMetre": 136.0841,
+   "width": 230
+  },
+  "side": {
+   "height": 124,
+   "pixelsPerMetre": 102.9599,
+   "width": 230
+  }
+ },
+ "moving-platform": {
+  "iso": {
+   "height": 138,
+   "pixelsPerMetre": 50.9971,
+   "width": 230
+  },
+  "side": {
+   "height": 88,
+   "pixelsPerMetre": 72.1208,
+   "width": 230
+  }
+ },
+ "mushroom-cluster": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 389.0949,
+   "width": 230
+  },
+  "side": {
+   "height": 166,
+   "pixelsPerMetre": 334.3292,
+   "width": 230
+  }
+ },
+ "oak-tree": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 47.0306,
+   "width": 208
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 44.3051,
+   "width": 220
+  }
+ },
+ "palisade-wall": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 64.8309,
+   "width": 159
+  },
+  "side": {
+   "height": 210,
+   "pixelsPerMetre": 73.5632,
+   "width": 230
+  }
+ },
+ "park-bench": {
+  "iso": {
+   "height": 218,
+   "pixelsPerMetre": 135.1092,
+   "width": 230
+  },
+  "side": {
+   "height": 130,
+   "pixelsPerMetre": 122.6054,
+   "width": 230
+  }
+ },
+ "patrol-4x4": {
+  "iso": {
+   "height": 170,
+   "pixelsPerMetre": 44.2698,
+   "width": 230
+  },
+  "side": {
+   "height": 134,
+   "pixelsPerMetre": 44.2264,
+   "width": 230
+  }
+ },
+ "patrol-boat": {
+  "iso": {
+   "height": 172,
+   "pixelsPerMetre": 27.7424,
+   "width": 230
+  },
+  "side": {
+   "height": 119,
+   "pixelsPerMetre": 22.5194,
+   "width": 230
+  }
+ },
+ "pine-tree": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 38.8093,
+   "width": 132
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 34.7879,
+   "width": 118
+  }
+ },
+ "police-car": {
+  "iso": {
+   "height": 147,
+   "pixelsPerMetre": 46.7219,
+   "width": 230
+  },
+  "side": {
+   "height": 98,
+   "pixelsPerMetre": 44.8101,
+   "width": 230
+  }
+ },
+ "quad-bike": {
+  "iso": {
+   "height": 186,
+   "pixelsPerMetre": 100.0328,
+   "width": 230
+  },
+  "side": {
+   "height": 168,
+   "pixelsPerMetre": 112.0252,
+   "width": 230
+  }
+ },
+ "quicksand-sign": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 148.0669,
+   "width": 90
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 142.0305,
+   "width": 114
+  }
+ },
+ "radio-antenna": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 95.7417,
+   "width": 66
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 86.2061,
+   "width": 52
+  }
+ },
+ "rally-flag": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 118.1671,
+   "width": 98
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 109.9467,
+   "width": 114
+  }
+ },
+ "resource-depot": {
+  "iso": {
+   "height": 226,
+   "pixelsPerMetre": 31.2102,
+   "width": 230
+  },
+  "side": {
+   "height": 152,
+   "pixelsPerMetre": 27.5862,
+   "width": 230
+  }
+ },
+ "rocket-launcher": {
+  "iso": {
+   "height": 166,
+   "pixelsPerMetre": 33.4694,
+   "width": 230
+  },
+  "side": {
+   "height": 132,
+   "pixelsPerMetre": 31.7997,
+   "width": 230
+  }
+ },
+ "rope-bridge": {
+  "iso": {
+   "height": 164,
+   "pixelsPerMetre": 31.9345,
+   "width": 230
+  },
+  "side": {
+   "height": 62,
+   "pixelsPerMetre": 27.0016,
+   "width": 230
+  }
+ },
+ "rowboat": {
+  "iso": {
+   "height": 126,
+   "pixelsPerMetre": 99.7578,
+   "width": 230
+  },
+  "side": {
+   "height": 68,
+   "pixelsPerMetre": 78.8177,
+   "width": 230
+  }
+ },
+ "rune-stone": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 94.6772,
+   "width": 98
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 97.0878,
+   "width": 98
+  }
+ },
+ "rusty-pickup": {
+  "iso": {
+   "height": 162,
+   "pixelsPerMetre": 44.585,
+   "width": 230
+  },
+  "side": {
+   "height": 102,
+   "pixelsPerMetre": 42.6706,
+   "width": 230
+  }
+ },
+ "sandbag-wall": {
+  "iso": {
+   "height": 174,
+   "pixelsPerMetre": 126.878,
+   "width": 230
+  },
+  "side": {
+   "height": 70,
+   "pixelsPerMetre": 93.2304,
+   "width": 230
+  }
+ },
+ "scaffold-tower": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 32.5601,
+   "width": 106
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 32.1798,
+   "width": 76
+  }
+ },
+ "scooter": {
+  "iso": {
+   "height": 228,
+   "pixelsPerMetre": 150.4605,
+   "width": 230
+  },
+  "side": {
+   "height": 182,
+   "pixelsPerMetre": 118.2642,
+   "width": 230
+  }
+ },
+ "scout-jeep": {
+  "iso": {
+   "height": 178,
+   "pixelsPerMetre": 56.7459,
+   "width": 230
+  },
+  "side": {
+   "height": 132,
+   "pixelsPerMetre": 56.8788,
+   "width": 230
+  }
+ },
+ "skeleton-remains": {
+  "iso": {
+   "height": 126,
+   "pixelsPerMetre": 291.8517,
+   "width": 230
+  },
+  "side": {
+   "height": 66,
+   "pixelsPerMetre": 237.0605,
+   "width": 230
+  }
+ },
+ "sleeping-bag": {
+  "iso": {
+   "height": 144,
+   "pixelsPerMetre": 111.0684,
+   "width": 230
+  },
+  "side": {
+   "height": 62,
+   "pixelsPerMetre": 109.7958,
+   "width": 230
+  }
+ },
+ "speedboat": {
+  "iso": {
+   "height": 134,
+   "pixelsPerMetre": 46.1485,
+   "width": 230
+  },
+  "side": {
+   "height": 58,
+   "pixelsPerMetre": 35.4522,
+   "width": 230
+  }
+ },
+ "spike-trap": {
+  "iso": {
+   "height": 145,
+   "pixelsPerMetre": 97.532,
+   "width": 230
+  },
+  "side": {
+   "height": 118,
+   "pixelsPerMetre": 137.931,
+   "width": 230
+  }
+ },
+ "sports-car": {
+  "iso": {
+   "height": 154,
+   "pixelsPerMetre": 50.3391,
+   "width": 230
+  },
+  "side": {
+   "height": 84,
+   "pixelsPerMetre": 50.9676,
+   "width": 230
+  }
+ },
+ "stone-bridge": {
+  "iso": {
+   "height": 142,
+   "pixelsPerMetre": 31.2102,
+   "width": 230
+  },
+  "side": {
+   "height": 66,
+   "pixelsPerMetre": 29.8229,
+   "width": 230
+  }
+ },
+ "stone-furnace": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 100.2587,
+   "width": 158
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 102.9267,
+   "width": 164
+  }
+ },
+ "stone-pile": {
+  "iso": {
+   "height": 183,
+   "pixelsPerMetre": 161.2885,
+   "width": 230
+  },
+  "side": {
+   "height": 128,
+   "pixelsPerMetre": 131.519,
+   "width": 230
+  }
+ },
+ "stone-wall": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 46.6757,
+   "width": 168
+  },
+  "side": {
+   "height": 208,
+   "pixelsPerMetre": 55.1724,
+   "width": 230
+  }
+ },
+ "stone-well": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 72.9945,
+   "width": 184
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 72.8375,
+   "width": 170
+  }
+ },
+ "street-lamp": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 49.2557,
+   "width": 64
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 44.4073,
+   "width": 68
+  }
+ },
+ "stump-axe": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 204.4407,
+   "width": 170
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 180.6212,
+   "width": 158
+  }
+ },
+ "survival-raft": {
+  "iso": {
+   "height": 208,
+   "pixelsPerMetre": 56.2241,
+   "width": 230
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 70.4776,
+   "width": 230
+  }
+ },
+ "survival-tent": {
+  "iso": {
+   "height": 178,
+   "pixelsPerMetre": 65.0213,
+   "width": 230
+  },
+  "side": {
+   "height": 212,
+   "pixelsPerMetre": 100.3135,
+   "width": 230
+  }
+ },
+ "suv": {
+  "iso": {
+   "height": 176,
+   "pixelsPerMetre": 45.7628,
+   "width": 230
+  },
+  "side": {
+   "height": 114,
+   "pixelsPerMetre": 44.8556,
+   "width": 230
+  }
+ },
+ "tank": {
+  "iso": {
+   "height": 186,
+   "pixelsPerMetre": 26.4157,
+   "width": 230
+  },
+  "side": {
+   "height": 124,
+   "pixelsPerMetre": 23.6355,
+   "width": 230
+  }
+ },
+ "tavern": {
+  "iso": {
+   "height": 220,
+   "pixelsPerMetre": 19.2656,
+   "width": 230
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 23.0257,
+   "width": 222
+  }
+ },
+ "taxi": {
+  "iso": {
+   "height": 150,
+   "pixelsPerMetre": 48.388,
+   "width": 230
+  },
+  "side": {
+   "height": 100,
+   "pixelsPerMetre": 47.3075,
+   "width": 230
+  }
+ },
+ "temple-ruins": {
+  "iso": {
+   "height": 196,
+   "pixelsPerMetre": 22.293,
+   "width": 230
+  },
+  "side": {
+   "height": 158,
+   "pixelsPerMetre": 26.5891,
+   "width": 230
+  }
+ },
+ "throne": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 71.758,
+   "width": 162
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 78.1413,
+   "width": 134
+  }
+ },
+ "torch-post": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 107.8209,
+   "width": 36
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 96.3758,
+   "width": 34
+  }
+ },
+ "town-house": {
+  "iso": {
+   "height": 226,
+   "pixelsPerMetre": 19.5064,
+   "width": 230
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 23.127,
+   "width": 186
+  }
+ },
+ "traffic-cone": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 274.4328,
+   "width": 172
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 285.3416,
+   "width": 130
+  }
+ },
+ "trash-bin": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 193.0266,
+   "width": 132
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 203.3236,
+   "width": 144
+  }
+ },
+ "treasure-chest": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 178.646,
+   "width": 212
+  },
+  "side": {
+   "height": 216,
+   "pixelsPerMetre": 220.6897,
+   "width": 230
+  }
+ },
+ "treasure-pile": {
+  "iso": {
+   "height": 148,
+   "pixelsPerMetre": 135.7409,
+   "width": 230
+  },
+  "side": {
+   "height": 112,
+   "pixelsPerMetre": 126.4345,
+   "width": 230
+  }
+ },
+ "turret-base": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 110.7402,
+   "width": 210
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 125.7328,
+   "width": 186
+  }
+ },
+ "wall-gate": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 33.5185,
+   "width": 190
+  },
+  "side": {
+   "height": 184,
+   "pixelsPerMetre": 36.7816,
+   "width": 230
+  }
+ },
+ "wall-segment": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 38.9686,
+   "width": 208
+  },
+  "side": {
+   "height": 148,
+   "pixelsPerMetre": 36.7816,
+   "width": 230
+  }
+ },
+ "watchtower": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 34.1643,
+   "width": 114
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 32.5173,
+   "width": 80
+  }
+ },
+ "water-well-bucket": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 100.5649,
+   "width": 130
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 109.0954,
+   "width": 192
+  }
+ },
+ "waterfall-rock": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 39.1859,
+   "width": 204
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 40.4299,
+   "width": 200
+  }
+ },
+ "weapon-rack": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 101.9439,
+   "width": 140
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 115.5909,
+   "width": 182
+  }
+ },
+ "wooden-cart": {
+  "iso": {
+   "height": 150,
+   "pixelsPerMetre": 67.4087,
+   "width": 230
+  },
+  "side": {
+   "height": 98,
+   "pixelsPerMetre": 61.3027,
+   "width": 230
+  }
+ },
+ "wooden-crate": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 152.8179,
+   "width": 208
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 202.6903,
+   "width": 196
+  }
+ }
+}

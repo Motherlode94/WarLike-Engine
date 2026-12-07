@@ -1,6 +1,7 @@
 import {demoMaps} from './demo-maps.js';
 import {lifeTownSprites} from './life-sprites-2d.js';
 import {survivalSprites2d} from './survival-sprites-2d.js';
+import {warlikeOriginalSprites2d} from './warlike-originals-2d.js';
 import {freeSprites2d,freeUiAssets} from './free-2d-assets.js';
 import {newWeaponEntries,newVehicleEntries,armoryGarageSvg,weaponStats,vehicleStats} from './armory-garage.js';
 import {genrePack,genreSvg} from './genre-essentials.js';
@@ -21,7 +22,7 @@ defs.Buildings=buildings.map(([id,name])=>[id,name]);
 defs.Elements=elements.map(([id,name])=>[id,name]);
 for(const [category,items] of Object.entries(genrePack))defs[category].push(...items);
 defs.Weapons.push(...newWeaponEntries);defs.Vehicles.push(...newVehicleEntries);
-export const catalog=[...demoMaps,...lifeTownSprites,...survivalSprites2d,...freeSprites2d,...freeUiAssets,...Object.entries(defs).flatMap(([category,items])=>items.map(([id,name],index)=>({id,category,name,index,kind:category==='Elements'?'element':category==='Buildings'?'building':category==='Characters'||category==='Monsters'?'actor':category==='Vehicles'?'vehicle':category==='Weapons'?'weapon':category==='VFX'?'effect':'prop',width:category==='Elements'?48:category==='Buildings'?128:category==='Vehicles'?110:category==='Weapons'?76:category==='Props'?64:category==='VFX'?90:56,height:category==='Elements'?48:category==='Buildings'?112:category==='Vehicles'?66:category==='Weapons'?40:category==='Props'?64:category==='VFX'?90:80,hp:category==='Buildings'?600:category==='Monsters'?65:category==='Vehicles'?180:100,animation:'idle',...(category==='Weapons'?weaponStats(id)||{}:{}),...(category==='Vehicles'?vehicleStats(id)||{}:{})})))];
+export const catalog=[...demoMaps,...lifeTownSprites,...survivalSprites2d,...warlikeOriginalSprites2d,...freeSprites2d,...freeUiAssets,...Object.entries(defs).flatMap(([category,items])=>items.map(([id,name],index)=>({id,category,name,index,kind:category==='Elements'?'element':category==='Buildings'?'building':category==='Characters'||category==='Monsters'?'actor':category==='Vehicles'?'vehicle':category==='Weapons'?'weapon':category==='VFX'?'effect':'prop',width:category==='Elements'?48:category==='Buildings'?128:category==='Vehicles'?110:category==='Weapons'?76:category==='Props'?64:category==='VFX'?90:56,height:category==='Elements'?48:category==='Buildings'?112:category==='Vehicles'?66:category==='Weapons'?40:category==='Props'?64:category==='VFX'?90:80,hp:category==='Buildings'?600:category==='Monsters'?65:category==='Vehicles'?180:100,animation:'idle',...(category==='Weapons'?weaponStats(id)||{}:{}),...(category==='Vehicles'?vehicleStats(id)||{}:{})})))];
 export const categories=['All',...new Set(catalog.map(asset=>asset.category))];
 /** @type {(id:any)=>(import('../../types/scene-object').CatalogAsset|undefined)} */
 export const getAsset=id=>catalog.find(a=>a.id===id);

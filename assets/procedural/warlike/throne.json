@@ -1,0 +1,97 @@
+{
+ "schema": "warlike.procedural.v1",
+ "name": "Throne",
+ "category": "Props",
+ "seed": 1,
+ "params": [],
+ "parts": [
+  {
+   "type": "box",
+   "size": [
+    1.6,
+    0.3,
+    1.4
+   ],
+   "at": [
+    0,
+    0.15,
+    0
+   ],
+   "color": "#77736a"
+  },
+  {
+   "type": "box",
+   "size": [
+    1,
+    0.5,
+    0.9
+   ],
+   "at": [
+    0,
+    0.55,
+    0
+   ],
+   "color": "#8f3b3b"
+  },
+  {
+   "type": "box",
+   "size": [
+    1.1,
+    2.2,
+    0.15
+   ],
+   "at": [
+    0,
+    1.4,
+    -0.4
+   ],
+   "color": "#a87b1c"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.55,
+   "radiusTop": 0,
+   "height": 0.5,
+   "segments": 3,
+   "rotate": [
+    90,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    2.5,
+    -0.45
+   ],
+   "scale": [
+    1,
+    1,
+    0.3
+   ],
+   "color": "#d9a72e"
+  },
+  {
+   "type": "repeat",
+   "count": 2,
+   "step": [
+    1,
+    0,
+    0
+   ],
+   "at": [
+    -0.5,
+    0.8,
+    0
+   ],
+   "part": {
+    "type": "box",
+    "size": [
+     0.12,
+     0.5,
+     0.9
+    ],
+    "color": "#a87b1c"
+   }
+  }
+ ]
+}

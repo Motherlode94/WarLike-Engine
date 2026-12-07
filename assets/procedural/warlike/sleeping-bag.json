@@ -1,0 +1,54 @@
+{
+ "schema": "warlike.procedural.v1",
+ "name": "Bedroll",
+ "category": "Props",
+ "seed": 1,
+ "params": [],
+ "parts": [
+  {
+   "type": "box",
+   "size": [
+    0.8,
+    0.12,
+    2
+   ],
+   "at": [
+    0,
+    0.06,
+    0
+   ],
+   "color": "#3b5a8f"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.16,
+   "height": 0.8,
+   "segments": 8,
+   "rotate": [
+    0,
+    0,
+    90
+   ],
+   "at": [
+    0.4,
+    0.16,
+    -0.85
+   ],
+   "color": "#8f3b3b"
+  },
+  {
+   "type": "box",
+   "size": [
+    0.8,
+    0.13,
+    0.5
+   ],
+   "at": [
+    0,
+    0.07,
+    0.75
+   ],
+   "color": "#c9b98a"
+  }
+ ]
+}

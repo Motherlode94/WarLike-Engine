@@ -1,0 +1,81 @@
+{
+ "schema": "warlike.procedural.v1",
+ "name": "Treasure Pile",
+ "category": "Props",
+ "seed": 12,
+ "params": [],
+ "parts": [
+  {
+   "type": "sphere",
+   "radius": 0.8,
+   "segments": 9,
+   "rings": 5,
+   "noise": 0.12,
+   "squash": [
+    1.2,
+    0.45,
+    1
+   ],
+   "at": [
+    0,
+    0.05,
+    0
+   ],
+   "color": "#d9a72e"
+  },
+  {
+   "type": "repeat",
+   "count": 9,
+   "path": {
+    "circle": 0.9,
+    "radius": 0.75,
+    "segments": 9
+   },
+   "align": true,
+   "jitter": {
+    "rotate": 40
+   },
+   "part": {
+    "type": "cylinder",
+    "radius": 0.08,
+    "height": 0.02,
+    "segments": 8,
+    "rotate": [
+     70,
+     0,
+     0
+    ],
+    "at": [
+     0,
+     0.12,
+     0
+    ],
+    "color": "#a87b1c"
+   }
+  },
+  {
+   "type": "sphere",
+   "radius": 0.12,
+   "segments": 6,
+   "rings": 4,
+   "at": [
+    0.2,
+    0.4,
+    0.1
+   ],
+   "color": "#b3203a"
+  },
+  {
+   "type": "sphere",
+   "radius": 0.1,
+   "segments": 6,
+   "rings": 4,
+   "at": [
+    -0.25,
+    0.35,
+    -0.1
+   ],
+   "color": "#5fc6d9"
+  }
+ ]
+}

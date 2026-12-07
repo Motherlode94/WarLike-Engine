@@ -1,0 +1,72 @@
+{
+ "schema": "warlike.procedural.v1",
+ "name": "Bush",
+ "category": "Nature",
+ "seed": 9,
+ "params": [
+  {
+   "id": "size",
+   "label": "Taille (m)",
+   "value": 1.2,
+   "min": 0.4,
+   "max": 3,
+   "step": 0.1
+  }
+ ],
+ "parts": [
+  {
+   "type": "sphere",
+   "radius": "size*0.55",
+   "segments": 8,
+   "rings": 5,
+   "noise": 0.2,
+   "squash": [
+    1,
+    0.75,
+    1
+   ],
+   "at": [
+    0,
+    "size*0.35",
+    0
+   ],
+   "color": "#2f6b35"
+  },
+  {
+   "type": "sphere",
+   "radius": "size*0.4",
+   "segments": 7,
+   "rings": 5,
+   "noise": 0.2,
+   "squash": [
+    1,
+    0.8,
+    1
+   ],
+   "at": [
+    "size*0.4",
+    "size*0.3",
+    "size*0.1"
+   ],
+   "color": "#4f8f3a"
+  },
+  {
+   "type": "sphere",
+   "radius": "size*0.38",
+   "segments": 7,
+   "rings": 5,
+   "noise": 0.2,
+   "squash": [
+    1,
+    0.8,
+    1
+   ],
+   "at": [
+    "-size*0.35",
+    "size*0.28",
+    "-size*0.15"
+   ],
+   "color": "#79b04a"
+  }
+ ]
+}

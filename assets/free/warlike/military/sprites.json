@@ -1,0 +1,1892 @@
+{
+ "akatsu-antiair": {
+  "iso": [
+   53,
+   130
+  ],
+  "side": [
+   43,
+   138
+  ]
+ },
+ "akatsu-antitank": {
+  "iso": [
+   70,
+   118
+  ],
+  "side": [
+   94,
+   125
+  ]
+ },
+ "akatsu-commander": {
+  "iso": [
+   43,
+   116
+  ],
+  "side": [
+   29,
+   125
+  ]
+ },
+ "akatsu-crew": {
+  "iso": [
+   39,
+   106
+  ],
+  "side": [
+   26,
+   117
+  ]
+ },
+ "akatsu-droneop": {
+  "iso": [
+   68,
+   115
+  ],
+  "side": [
+   95,
+   127
+  ]
+ },
+ "akatsu-engineer": {
+  "iso": [
+   62,
+   112
+  ],
+  "side": [
+   86,
+   125
+  ]
+ },
+ "akatsu-eod": {
+  "iso": [
+   53,
+   113
+  ],
+  "side": [
+   35,
+   126
+  ]
+ },
+ "akatsu-grenadier": {
+  "iso": [
+   58,
+   112
+  ],
+  "side": [
+   76,
+   125
+  ]
+ },
+ "akatsu-heavy": {
+  "iso": [
+   67,
+   112
+  ],
+  "side": [
+   85,
+   125
+  ]
+ },
+ "akatsu-heavygunner": {
+  "iso": [
+   77,
+   112
+  ],
+  "side": [
+   105,
+   125
+  ]
+ },
+ "akatsu-light": {
+  "iso": [
+   62,
+   115
+  ],
+  "side": [
+   83,
+   125
+  ]
+ },
+ "akatsu-logistics": {
+  "iso": [
+   48,
+   115
+  ],
+  "side": [
+   38,
+   125
+  ]
+ },
+ "akatsu-marksman": {
+  "iso": [
+   71,
+   115
+  ],
+  "side": [
+   93,
+   125
+  ]
+ },
+ "akatsu-medic": {
+  "iso": [
+   46,
+   112
+  ],
+  "side": [
+   36,
+   125
+  ]
+ },
+ "akatsu-mortar": {
+  "iso": [
+   66,
+   115
+  ],
+  "side": [
+   92,
+   125
+  ]
+ },
+ "akatsu-officer": {
+  "iso": [
+   39,
+   108
+  ],
+  "side": [
+   31,
+   117
+  ]
+ },
+ "akatsu-para": {
+  "iso": [
+   62,
+   112
+  ],
+  "side": [
+   87,
+   125
+  ]
+ },
+ "akatsu-pilot": {
+  "iso": [
+   43,
+   113
+  ],
+  "side": [
+   27,
+   125
+  ]
+ },
+ "akatsu-radio": {
+  "iso": [
+   62,
+   158
+  ],
+  "side": [
+   86,
+   170
+  ]
+ },
+ "akatsu-recruit": {
+  "iso": [
+   62,
+   115
+  ],
+  "side": [
+   78,
+   125
+  ]
+ },
+ "akatsu-rifleman": {
+  "iso": [
+   62,
+   112
+  ],
+  "side": [
+   86,
+   125
+  ]
+ },
+ "akatsu-rifleman-desert": {
+  "iso": [
+   62,
+   112
+  ],
+  "side": [
+   86,
+   125
+  ]
+ },
+ "akatsu-rifleman-urban": {
+  "iso": [
+   62,
+   112
+  ],
+  "side": [
+   86,
+   125
+  ]
+ },
+ "akatsu-rifleman-winter": {
+  "iso": [
+   62,
+   112
+  ],
+  "side": [
+   86,
+   125
+  ]
+ },
+ "akatsu-scout": {
+  "iso": [
+   62,
+   131
+  ],
+  "side": [
+   85,
+   139
+  ]
+ },
+ "akatsu-special": {
+  "iso": [
+   66,
+   112
+  ],
+  "side": [
+   83,
+   127
+  ]
+ },
+ "akatsu-support": {
+  "iso": [
+   68,
+   105
+  ],
+  "side": [
+   91,
+   117
+  ]
+ },
+ "boreal-antiair": {
+  "iso": [
+   53,
+   130
+  ],
+  "side": [
+   43,
+   138
+  ]
+ },
+ "boreal-antitank": {
+  "iso": [
+   70,
+   118
+  ],
+  "side": [
+   94,
+   125
+  ]
+ },
+ "boreal-commander": {
+  "iso": [
+   43,
+   112
+  ],
+  "side": [
+   29,
+   125
+  ]
+ },
+ "boreal-crew": {
+  "iso": [
+   43,
+   113
+  ],
+  "side": [
+   27,
+   125
+  ]
+ },
+ "boreal-droneop": {
+  "iso": [
+   68,
+   112
+  ],
+  "side": [
+   95,
+   127
+  ]
+ },
+ "boreal-engineer": {
+  "iso": [
+   62,
+   112
+  ],
+  "side": [
+   86,
+   125
+  ]
+ },
+ "boreal-eod": {
+  "iso": [
+   53,
+   113
+  ],
+  "side": [
+   35,
+   126
+  ]
+ },
+ "boreal-grenadier": {
+  "iso": [
+   58,
+   112
+  ],
+  "side": [
+   76,
+   125
+  ]
+ },
+ "boreal-heavy": {
+  "iso": [
+   67,
+   112
+  ],
+  "side": [
+   85,
+   125
+  ]
+ },
+ "boreal-heavygunner": {
+  "iso": [
+   77,
+   112
+  ],
+  "side": [
+   105,
+   125
+  ]
+ },
+ "boreal-light": {
+  "iso": [
+   62,
+   112
+  ],
+  "side": [
+   83,
+   125
+  ]
+ },
+ "boreal-logistics": {
+  "iso": [
+   48,
+   112
+  ],
+  "side": [
+   38,
+   125
+  ]
+ },
+ "boreal-marksman": {
+  "iso": [
+   69,
+   108
+  ],
+  "side": [
+   89,
+   117
+  ]
+ },
+ "boreal-medic": {
+  "iso": [
+   43,
+   105
+  ],
+  "side": [
+   34,
+   117
+  ]
+ },
+ "boreal-mortar": {
+  "iso": [
+   66,
+   115
+  ],
+  "side": [
+   92,
+   125
+  ]
+ },
+ "boreal-officer": {
+  "iso": [
+   43,
+   112
+  ],
+  "side": [
+   28,
+   125
+  ]
+ },
+ "boreal-para": {
+  "iso": [
+   62,
+   112
+  ],
+  "side": [
+   87,
+   125
+  ]
+ },
+ "boreal-pilot": {
+  "iso": [
+   43,
+   113
+  ],
+  "side": [
+   27,
+   125
+  ]
+ },
+ "boreal-radio": {
+  "iso": [
+   62,
+   158
+  ],
+  "side": [
+   86,
+   170
+  ]
+ },
+ "boreal-recruit": {
+  "iso": [
+   62,
+   112
+  ],
+  "side": [
+   78,
+   125
+  ]
+ },
+ "boreal-rifleman": {
+  "iso": [
+   66,
+   112
+  ],
+  "side": [
+   89,
+   125
+  ]
+ },
+ "boreal-rifleman-desert": {
+  "iso": [
+   66,
+   112
+  ],
+  "side": [
+   89,
+   125
+  ]
+ },
+ "boreal-rifleman-forest": {
+  "iso": [
+   66,
+   112
+  ],
+  "side": [
+   89,
+   125
+  ]
+ },
+ "boreal-rifleman-urban": {
+  "iso": [
+   66,
+   112
+  ],
+  "side": [
+   89,
+   125
+  ]
+ },
+ "boreal-scout": {
+  "iso": [
+   62,
+   131
+  ],
+  "side": [
+   85,
+   139
+  ]
+ },
+ "boreal-special": {
+  "iso": [
+   66,
+   112
+  ],
+  "side": [
+   83,
+   127
+  ]
+ },
+ "boreal-support": {
+  "iso": [
+   71,
+   112
+  ],
+  "side": [
+   95,
+   125
+  ]
+ },
+ "coalition-antiair": {
+  "iso": [
+   53,
+   130
+  ],
+  "side": [
+   43,
+   138
+  ]
+ },
+ "coalition-antitank": {
+  "iso": [
+   70,
+   118
+  ],
+  "side": [
+   94,
+   125
+  ]
+ },
+ "coalition-commander": {
+  "iso": [
+   44,
+   116
+  ],
+  "side": [
+   29,
+   125
+  ]
+ },
+ "coalition-crew": {
+  "iso": [
+   41,
+   106
+  ],
+  "side": [
+   26,
+   117
+  ]
+ },
+ "coalition-droneop": {
+  "iso": [
+   68,
+   115
+  ],
+  "side": [
+   95,
+   127
+  ]
+ },
+ "coalition-engineer": {
+  "iso": [
+   60,
+   105
+  ],
+  "side": [
+   83,
+   117
+  ]
+ },
+ "coalition-eod": {
+  "iso": [
+   53,
+   113
+  ],
+  "side": [
+   35,
+   126
+  ]
+ },
+ "coalition-grenadier": {
+  "iso": [
+   58,
+   112
+  ],
+  "side": [
+   76,
+   125
+  ]
+ },
+ "coalition-heavy": {
+  "iso": [
+   67,
+   112
+  ],
+  "side": [
+   85,
+   125
+  ]
+ },
+ "coalition-heavygunner": {
+  "iso": [
+   77,
+   112
+  ],
+  "side": [
+   105,
+   125
+  ]
+ },
+ "coalition-light": {
+  "iso": [
+   62,
+   115
+  ],
+  "side": [
+   83,
+   125
+  ]
+ },
+ "coalition-logistics": {
+  "iso": [
+   45,
+   108
+  ],
+  "side": [
+   36,
+   117
+  ]
+ },
+ "coalition-marksman": {
+  "iso": [
+   69,
+   108
+  ],
+  "side": [
+   89,
+   117
+  ]
+ },
+ "coalition-medic": {
+  "iso": [
+   46,
+   112
+  ],
+  "side": [
+   36,
+   125
+  ]
+ },
+ "coalition-mortar": {
+  "iso": [
+   66,
+   115
+  ],
+  "side": [
+   92,
+   125
+  ]
+ },
+ "coalition-officer": {
+  "iso": [
+   44,
+   115
+  ],
+  "side": [
+   27,
+   125
+  ]
+ },
+ "coalition-para": {
+  "iso": [
+   62,
+   112
+  ],
+  "side": [
+   87,
+   125
+  ]
+ },
+ "coalition-pilot": {
+  "iso": [
+   44,
+   113
+  ],
+  "side": [
+   27,
+   125
+  ]
+ },
+ "coalition-radio": {
+  "iso": [
+   62,
+   158
+  ],
+  "side": [
+   86,
+   170
+  ]
+ },
+ "coalition-recruit": {
+  "iso": [
+   62,
+   115
+  ],
+  "side": [
+   78,
+   125
+  ]
+ },
+ "coalition-rifleman": {
+  "iso": [
+   62,
+   112
+  ],
+  "side": [
+   86,
+   125
+  ]
+ },
+ "coalition-rifleman-forest": {
+  "iso": [
+   62,
+   112
+  ],
+  "side": [
+   86,
+   125
+  ]
+ },
+ "coalition-rifleman-urban": {
+  "iso": [
+   62,
+   112
+  ],
+  "side": [
+   86,
+   125
+  ]
+ },
+ "coalition-rifleman-winter": {
+  "iso": [
+   62,
+   112
+  ],
+  "side": [
+   86,
+   125
+  ]
+ },
+ "coalition-scout": {
+  "iso": [
+   62,
+   131
+  ],
+  "side": [
+   85,
+   139
+  ]
+ },
+ "coalition-special": {
+  "iso": [
+   66,
+   112
+  ],
+  "side": [
+   83,
+   127
+  ]
+ },
+ "coalition-support": {
+  "iso": [
+   71,
+   112
+  ],
+  "side": [
+   95,
+   125
+  ]
+ },
+ "fluvia-antiair": {
+  "iso": [
+   53,
+   130
+  ],
+  "side": [
+   43,
+   138
+  ]
+ },
+ "fluvia-antitank": {
+  "iso": [
+   70,
+   118
+  ],
+  "side": [
+   94,
+   125
+  ]
+ },
+ "fluvia-commander": {
+  "iso": [
+   43,
+   113
+  ],
+  "side": [
+   29,
+   124
+  ]
+ },
+ "fluvia-crew": {
+  "iso": [
+   43,
+   113
+  ],
+  "side": [
+   27,
+   125
+  ]
+ },
+ "fluvia-droneop": {
+  "iso": [
+   68,
+   113
+  ],
+  "side": [
+   95,
+   127
+  ]
+ },
+ "fluvia-engineer": {
+  "iso": [
+   62,
+   112
+  ],
+  "side": [
+   86,
+   125
+  ]
+ },
+ "fluvia-eod": {
+  "iso": [
+   53,
+   113
+  ],
+  "side": [
+   35,
+   126
+  ]
+ },
+ "fluvia-grenadier": {
+  "iso": [
+   58,
+   112
+  ],
+  "side": [
+   76,
+   125
+  ]
+ },
+ "fluvia-heavy": {
+  "iso": [
+   67,
+   112
+  ],
+  "side": [
+   85,
+   125
+  ]
+ },
+ "fluvia-heavygunner": {
+  "iso": [
+   77,
+   112
+  ],
+  "side": [
+   105,
+   125
+  ]
+ },
+ "fluvia-light": {
+  "iso": [
+   62,
+   113
+  ],
+  "side": [
+   83,
+   124
+  ]
+ },
+ "fluvia-logistics": {
+  "iso": [
+   45,
+   107
+  ],
+  "side": [
+   36,
+   116
+  ]
+ },
+ "fluvia-marksman": {
+  "iso": [
+   71,
+   115
+  ],
+  "side": [
+   93,
+   125
+  ]
+ },
+ "fluvia-medic": {
+  "iso": [
+   43,
+   105
+  ],
+  "side": [
+   34,
+   117
+  ]
+ },
+ "fluvia-mortar": {
+  "iso": [
+   66,
+   115
+  ],
+  "side": [
+   92,
+   125
+  ]
+ },
+ "fluvia-officer": {
+  "iso": [
+   43,
+   113
+  ],
+  "side": [
+   28,
+   124
+  ]
+ },
+ "fluvia-para": {
+  "iso": [
+   62,
+   112
+  ],
+  "side": [
+   87,
+   125
+  ]
+ },
+ "fluvia-pilot": {
+  "iso": [
+   43,
+   113
+  ],
+  "side": [
+   27,
+   125
+  ]
+ },
+ "fluvia-radio": {
+  "iso": [
+   62,
+   158
+  ],
+  "side": [
+   86,
+   170
+  ]
+ },
+ "fluvia-recruit": {
+  "iso": [
+   62,
+   113
+  ],
+  "side": [
+   78,
+   124
+  ]
+ },
+ "fluvia-rifleman": {
+  "iso": [
+   62,
+   112
+  ],
+  "side": [
+   83,
+   125
+  ]
+ },
+ "fluvia-rifleman-desert": {
+  "iso": [
+   62,
+   112
+  ],
+  "side": [
+   83,
+   125
+  ]
+ },
+ "fluvia-rifleman-urban": {
+  "iso": [
+   62,
+   112
+  ],
+  "side": [
+   83,
+   125
+  ]
+ },
+ "fluvia-rifleman-winter": {
+  "iso": [
+   62,
+   112
+  ],
+  "side": [
+   83,
+   125
+  ]
+ },
+ "fluvia-scout": {
+  "iso": [
+   60,
+   125
+  ],
+  "side": [
+   82,
+   132
+  ]
+ },
+ "fluvia-special": {
+  "iso": [
+   66,
+   112
+  ],
+  "side": [
+   83,
+   127
+  ]
+ },
+ "fluvia-support": {
+  "iso": [
+   71,
+   112
+  ],
+  "side": [
+   95,
+   125
+  ]
+ },
+ "hexa-antiair": {
+  "iso": [
+   53,
+   130
+  ],
+  "side": [
+   43,
+   138
+  ]
+ },
+ "hexa-antitank": {
+  "iso": [
+   68,
+   118
+  ],
+  "side": [
+   90,
+   125
+  ]
+ },
+ "hexa-commander": {
+  "iso": [
+   43,
+   113
+  ],
+  "side": [
+   29,
+   124
+  ]
+ },
+ "hexa-crew": {
+  "iso": [
+   43,
+   113
+  ],
+  "side": [
+   27,
+   125
+  ]
+ },
+ "hexa-droneop": {
+  "iso": [
+   66,
+   113
+  ],
+  "side": [
+   91,
+   127
+  ]
+ },
+ "hexa-engineer": {
+  "iso": [
+   57,
+   105
+  ],
+  "side": [
+   80,
+   117
+  ]
+ },
+ "hexa-eod": {
+  "iso": [
+   53,
+   113
+  ],
+  "side": [
+   35,
+   126
+  ]
+ },
+ "hexa-grenadier": {
+  "iso": [
+   58,
+   112
+  ],
+  "side": [
+   76,
+   125
+  ]
+ },
+ "hexa-heavy": {
+  "iso": [
+   67,
+   112
+  ],
+  "side": [
+   85,
+   125
+  ]
+ },
+ "hexa-heavygunner": {
+  "iso": [
+   77,
+   112
+  ],
+  "side": [
+   105,
+   125
+  ]
+ },
+ "hexa-light": {
+  "iso": [
+   60,
+   113
+  ],
+  "side": [
+   79,
+   124
+  ]
+ },
+ "hexa-logistics": {
+  "iso": [
+   48,
+   113
+  ],
+  "side": [
+   38,
+   124
+  ]
+ },
+ "hexa-marksman": {
+  "iso": [
+   71,
+   115
+  ],
+  "side": [
+   93,
+   125
+  ]
+ },
+ "hexa-medic": {
+  "iso": [
+   46,
+   112
+  ],
+  "side": [
+   36,
+   125
+  ]
+ },
+ "hexa-mortar": {
+  "iso": [
+   64,
+   115
+  ],
+  "side": [
+   88,
+   125
+  ]
+ },
+ "hexa-officer": {
+  "iso": [
+   39,
+   107
+  ],
+  "side": [
+   31,
+   116
+  ]
+ },
+ "hexa-para": {
+  "iso": [
+   60,
+   112
+  ],
+  "side": [
+   83,
+   125
+  ]
+ },
+ "hexa-pilot": {
+  "iso": [
+   39,
+   105
+  ],
+  "side": [
+   26,
+   117
+  ]
+ },
+ "hexa-radio": {
+  "iso": [
+   60,
+   158
+  ],
+  "side": [
+   82,
+   170
+  ]
+ },
+ "hexa-recruit": {
+  "iso": [
+   60,
+   113
+  ],
+  "side": [
+   74,
+   124
+  ]
+ },
+ "hexa-rifleman": {
+  "iso": [
+   60,
+   112
+  ],
+  "side": [
+   82,
+   125
+  ]
+ },
+ "hexa-rifleman-desert": {
+  "iso": [
+   60,
+   112
+  ],
+  "side": [
+   82,
+   125
+  ]
+ },
+ "hexa-rifleman-urban": {
+  "iso": [
+   60,
+   112
+  ],
+  "side": [
+   82,
+   125
+  ]
+ },
+ "hexa-rifleman-winter": {
+  "iso": [
+   60,
+   112
+  ],
+  "side": [
+   82,
+   125
+  ]
+ },
+ "hexa-scout": {
+  "iso": [
+   60,
+   131
+  ],
+  "side": [
+   81,
+   139
+  ]
+ },
+ "hexa-special": {
+  "iso": [
+   64,
+   112
+  ],
+  "side": [
+   79,
+   127
+  ]
+ },
+ "hexa-support": {
+  "iso": [
+   71,
+   112
+  ],
+  "side": [
+   95,
+   125
+  ]
+ },
+ "jade-antiair": {
+  "iso": [
+   53,
+   130
+  ],
+  "side": [
+   43,
+   138
+  ]
+ },
+ "jade-antitank": {
+  "iso": [
+   68,
+   118
+  ],
+  "side": [
+   90,
+   125
+  ]
+ },
+ "jade-commander": {
+  "iso": [
+   44,
+   116
+  ],
+  "side": [
+   29,
+   125
+  ]
+ },
+ "jade-crew": {
+  "iso": [
+   44,
+   113
+  ],
+  "side": [
+   27,
+   125
+  ]
+ },
+ "jade-droneop": {
+  "iso": [
+   66,
+   115
+  ],
+  "side": [
+   91,
+   127
+  ]
+ },
+ "jade-engineer": {
+  "iso": [
+   60,
+   112
+  ],
+  "side": [
+   82,
+   125
+  ]
+ },
+ "jade-eod": {
+  "iso": [
+   53,
+   113
+  ],
+  "side": [
+   35,
+   126
+  ]
+ },
+ "jade-grenadier": {
+  "iso": [
+   58,
+   112
+  ],
+  "side": [
+   76,
+   125
+  ]
+ },
+ "jade-heavy": {
+  "iso": [
+   67,
+   112
+  ],
+  "side": [
+   85,
+   125
+  ]
+ },
+ "jade-heavygunner": {
+  "iso": [
+   77,
+   112
+  ],
+  "side": [
+   105,
+   125
+  ]
+ },
+ "jade-light": {
+  "iso": [
+   60,
+   115
+  ],
+  "side": [
+   79,
+   125
+  ]
+ },
+ "jade-logistics": {
+  "iso": [
+   45,
+   108
+  ],
+  "side": [
+   36,
+   117
+  ]
+ },
+ "jade-marksman": {
+  "iso": [
+   71,
+   115
+  ],
+  "side": [
+   93,
+   125
+  ]
+ },
+ "jade-medic": {
+  "iso": [
+   43,
+   105
+  ],
+  "side": [
+   34,
+   117
+  ]
+ },
+ "jade-mortar": {
+  "iso": [
+   64,
+   115
+  ],
+  "side": [
+   88,
+   125
+  ]
+ },
+ "jade-officer": {
+  "iso": [
+   44,
+   115
+  ],
+  "side": [
+   27,
+   125
+  ]
+ },
+ "jade-para": {
+  "iso": [
+   60,
+   112
+  ],
+  "side": [
+   83,
+   125
+  ]
+ },
+ "jade-pilot": {
+  "iso": [
+   41,
+   105
+  ],
+  "side": [
+   26,
+   117
+  ]
+ },
+ "jade-radio": {
+  "iso": [
+   60,
+   158
+  ],
+  "side": [
+   82,
+   170
+  ]
+ },
+ "jade-recruit": {
+  "iso": [
+   60,
+   115
+  ],
+  "side": [
+   74,
+   125
+  ]
+ },
+ "jade-rifleman": {
+  "iso": [
+   60,
+   112
+  ],
+  "side": [
+   79,
+   125
+  ]
+ },
+ "jade-rifleman-desert": {
+  "iso": [
+   60,
+   112
+  ],
+  "side": [
+   79,
+   125
+  ]
+ },
+ "jade-rifleman-forest": {
+  "iso": [
+   60,
+   112
+  ],
+  "side": [
+   79,
+   125
+  ]
+ },
+ "jade-rifleman-winter": {
+  "iso": [
+   60,
+   112
+  ],
+  "side": [
+   79,
+   125
+  ]
+ },
+ "jade-scout": {
+  "iso": [
+   60,
+   131
+  ],
+  "side": [
+   81,
+   139
+  ]
+ },
+ "jade-special": {
+  "iso": [
+   64,
+   112
+  ],
+  "side": [
+   79,
+   127
+  ]
+ },
+ "jade-support": {
+  "iso": [
+   71,
+   112
+  ],
+  "side": [
+   95,
+   125
+  ]
+ },
+ "steppe-antiair": {
+  "iso": [
+   49,
+   125
+  ],
+  "side": [
+   41,
+   132
+  ]
+ },
+ "steppe-antitank": {
+  "iso": [
+   70,
+   118
+  ],
+  "side": [
+   94,
+   125
+  ]
+ },
+ "steppe-commander": {
+  "iso": [
+   40,
+   109
+  ],
+  "side": [
+   29,
+   117
+  ]
+ },
+ "steppe-crew": {
+  "iso": [
+   43,
+   113
+  ],
+  "side": [
+   27,
+   125
+  ]
+ },
+ "steppe-droneop": {
+  "iso": [
+   68,
+   115
+  ],
+  "side": [
+   95,
+   127
+  ]
+ },
+ "steppe-engineer": {
+  "iso": [
+   62,
+   112
+  ],
+  "side": [
+   86,
+   125
+  ]
+ },
+ "steppe-eod": {
+  "iso": [
+   53,
+   113
+  ],
+  "side": [
+   35,
+   126
+  ]
+ },
+ "steppe-grenadier": {
+  "iso": [
+   58,
+   112
+  ],
+  "side": [
+   76,
+   125
+  ]
+ },
+ "steppe-heavy": {
+  "iso": [
+   67,
+   112
+  ],
+  "side": [
+   85,
+   125
+  ]
+ },
+ "steppe-heavygunner": {
+  "iso": [
+   77,
+   112
+  ],
+  "side": [
+   105,
+   125
+  ]
+ },
+ "steppe-light": {
+  "iso": [
+   62,
+   115
+  ],
+  "side": [
+   83,
+   125
+  ]
+ },
+ "steppe-logistics": {
+  "iso": [
+   48,
+   115
+  ],
+  "side": [
+   38,
+   125
+  ]
+ },
+ "steppe-marksman": {
+  "iso": [
+   71,
+   115
+  ],
+  "side": [
+   93,
+   125
+  ]
+ },
+ "steppe-medic": {
+  "iso": [
+   43,
+   105
+  ],
+  "side": [
+   34,
+   117
+  ]
+ },
+ "steppe-mortar": {
+  "iso": [
+   66,
+   115
+  ],
+  "side": [
+   92,
+   125
+  ]
+ },
+ "steppe-officer": {
+  "iso": [
+   43,
+   115
+  ],
+  "side": [
+   27,
+   125
+  ]
+ },
+ "steppe-para": {
+  "iso": [
+   62,
+   112
+  ],
+  "side": [
+   87,
+   125
+  ]
+ },
+ "steppe-pilot": {
+  "iso": [
+   43,
+   113
+  ],
+  "side": [
+   27,
+   125
+  ]
+ },
+ "steppe-radio": {
+  "iso": [
+   62,
+   158
+  ],
+  "side": [
+   86,
+   170
+  ]
+ },
+ "steppe-recruit": {
+  "iso": [
+   62,
+   115
+  ],
+  "side": [
+   78,
+   125
+  ]
+ },
+ "steppe-rifleman": {
+  "iso": [
+   62,
+   112
+  ],
+  "side": [
+   86,
+   125
+  ]
+ },
+ "steppe-rifleman-desert": {
+  "iso": [
+   62,
+   112
+  ],
+  "side": [
+   86,
+   125
+  ]
+ },
+ "steppe-rifleman-urban": {
+  "iso": [
+   62,
+   112
+  ],
+  "side": [
+   86,
+   125
+  ]
+ },
+ "steppe-rifleman-winter": {
+  "iso": [
+   62,
+   112
+  ],
+  "side": [
+   86,
+   125
+  ]
+ },
+ "steppe-scout": {
+  "iso": [
+   60,
+   125
+  ],
+  "side": [
+   82,
+   132
+  ]
+ },
+ "steppe-special": {
+  "iso": [
+   66,
+   112
+  ],
+  "side": [
+   83,
+   127
+  ]
+ },
+ "steppe-support": {
+  "iso": [
+   71,
+   112
+  ],
+  "side": [
+   95,
+   125
+  ]
+ }
+}

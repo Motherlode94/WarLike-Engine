@@ -8,10 +8,12 @@ import {sampleRigPose,deformGlbParts,resolveAnimationClip} from '../js/core/gltf
 import {warlikeMilitaryModels3d,warlikeMilitaryPalettes,warlikeMilitaryWeaponClips} from '../js/assets/warlike-military.js';
 import {warlikeCharacterModels3d} from '../js/assets/warlike-characters.js';
 import {MILITARY,ARMIES,ROLES,ROLES_MIL01,WEAPONS} from '../scripts/assets/warlike-characters/military.mjs';
+import {warlikeMilitarySprites2d} from '../js/assets/warlike-military-2d.js';
+import {catalog} from '../js/assets/catalog.js';
 import {MILITARY_CLIP_NAMES} from '../scripts/assets/warlike-characters/military-clips.mjs';
 import {TRIANGLE_BUDGET} from '../scripts/assets/build-warlike-military.mjs';
 
-const soldiers=warlikeMilitaryModels3d.filter(e=>e.category==='Characters'),props=warlikeMilitaryModels3d.filter(e=>e.category==='Props');
+const soldiers=warlikeMilitaryModels3d.filter(e=>e.category==='Characters'),props=warlikeMilitaryModels3d.filter(e=>e.category==='Props'&&e.taxonomy.family==='weapon'),gear=warlikeMilitaryModels3d.filter(e=>e.category==='Props'&&e.taxonomy.family!=='weapon');
 const cache=new Map(),load=async entry=>{if(!cache.has(entry.id)){const b=readFileSync(new URL('../'+entry.url.slice(2),import.meta.url));cache.set(entry.id,await parseGlb(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength)))}return cache.get(entry.id)};
 const clipOf=(g,name)=>g.rig.animations.find(c=>c.name===name);
 const boneAt=(g,clip,phase,name)=>{const pose=sampleRigPose(g.rig,clip,clip.duration*phase,{loop:false}),i=g.rig.nodes.findIndex(n=>n.name===name);assert.ok(i>=0,name);return [pose.world[i][12],pose.world[i][13],pose.world[i][14]]};
@@ -77,8 +79,10 @@ test('Interact starts and ends with the arms down (no T-pose frame), for soldier
 
 test('uniform palettes: Camo1..Camo4 exist on every camouflaged soldier and each environment variant uses its palette',async()=>{
  const hex=c=>'#'+c.slice(0,3).map(v=>Math.round(255*(v<=.0031308?v*12.92:1.055*v**(1/2.4)-.055)).toString(16).padStart(2,'0')).join('');
- for(const entry of soldiers){const p=entry.materialPalettes;assert.deepEqual(Object.keys(p),['forest','desert','urban','winter'],entry.id);
-  for(const env of Object.keys(p))assert.deepEqual(Object.keys(p[env]),['Camo1','Camo2','Camo3','Camo4']);
+ for(const entry of soldiers){const p=entry.materialPalettes;assert.deepEqual(Object.keys(p),['forest','desert','urban','winter','état · usé','état · boue','état · brûlé'],entry.id);
+  for(const env of ['forest','desert','urban','winter'])assert.deepEqual(Object.keys(p[env]),['Camo1','Camo2','Camo3','Camo4']);
+  // Wear states are palettes too: they darken or soil the uniform and the gear, without a second geometry.
+  for(const state of ['état · usé','état · boue','état · brûlé']){assert.ok(Object.keys(p[state]).length>=8,entry.id+' '+state);for(const c of Object.values(p[state]))assert.match(c,/^#[0-9a-f]{6}$/)}
   if(!['crew','pilot'].includes(entry.taxonomy.role))assert.ok(entry.rig.materials.includes('Camo1'),entry.id)}
  for(const army of ARMIES)for(const env of ['forest','desert','urban','winter']){
   const entry=soldiers.find(e=>e.taxonomy.faction===army.id&&e.taxonomy.role==='rifleman'&&e.taxonomy.variant===env),b=readFileSync(new URL('../'+entry.url.slice(2),import.meta.url));
@@ -116,4 +120,26 @@ test('lot MIL.01: the eight new roles carry their own equipment, and every soldi
  for(const e of soldiers.filter(e=>!ROLES_MIL01.some(r=>r.id===e.taxonomy.role)))for(const m of ['BombSuit','Drone','Canopy'])assert.ok(!e.rig.materials.includes(m),e.id+' '+m);
  for(const e of soldiers){const c=e.collider;assert.equal(c.shape,'capsule',e.id);assert.ok(c.radius>.2&&c.radius<.35&&c.height>1.5&&c.height<2&&Math.abs(c.centerY-c.height/2)<1e-3,e.id+' collider')}
  const g=await load(of('eod')[0]);assert.ok(g.rig.animations.some(c=>c.name==='Walk')&&g.rig.animations.some(c=>c.name==='Face_Talk'));
+});
+
+test('independent equipment: head gear, packs, launchers and tools exist alone, pivot on their socket, with both previews',async()=>{
+ const atlas=JSON.parse(readFileSync(new URL('../assets/free/warlike/military/previews/atlas.json',import.meta.url),'utf8')).items;
+ assert.ok(gear.length>=170);assert.equal(new Set(gear.map(e=>e.id)).size,gear.length);
+ for(const army of ARMIES){const mine=gear.filter(e=>e.taxonomy.faction===army.id);for(const family of ['headgear','pack','launcher','tool'])assert.ok(mine.some(e=>e.taxonomy.family===family),army.id+' '+family);
+  for(const kind of ['helmet','soft','eod','jump','pilot'])assert.ok(mine.some(e=>e.id.endsWith('-head-'+kind)),army.id+' '+kind);for(const kind of ['radio','radio-long','medic','drone','parachute','mortar','ammo'])assert.ok(mine.some(e=>e.id.endsWith('-pack-'+kind)),army.id+' '+kind)}
+ for(const entry of gear){const owner=soldiers.find(e=>e.id===entry.madeFor);assert.ok(owner,entry.id);assert.ok(owner.rig.sockets.includes(entry.attach.socket),entry.id+' '+entry.attach.socket);assert.equal(entry.attach.pivot,'socket');
+  assert.ok(atlas[entry.thumbnailUrl?.split('/').pop()],entry.id+' preview alone');assert.ok(atlas[entry.wornPreviewUrl?.split('/').pop()],entry.id+' preview worn');assert.ok(entry.triangles<2600,entry.id+' '+entry.triangles)}
+ // Sample of real files: static, in metres, placed where the socket expects them.
+ for(const entry of gear.filter((e,i)=>i%9===0)){const g=await load(entry),b=readFileSync(new URL('../'+entry.url.slice(2),import.meta.url)),info=JSON.parse(b.subarray(20,20+b.readUInt32LE(12)).toString('utf8')).asset.extras.warlikeProp;
+  assert.ok(!g.rig?.animations?.length,entry.id+' is static');assert.deepEqual(g.materialWarnings,[],entry.id);const {min,max}=info.bounds,cx=(min[0]+max[0])/2;
+  if(entry.taxonomy.family==='headgear'){assert.ok(Math.abs(cx)<.06,entry.id+' centred on the head');assert.ok(max[1]>-.12&&min[1]<.05,entry.id+' sits on Socket_Head')}
+  if(entry.taxonomy.family==='pack'){assert.ok(Math.abs(cx)<.12,entry.id+' centred on the back');assert.ok(max[2]<.16,entry.id+' stays behind the back')}
+  for(let a=0;a<3;a++)assert.ok(max[a]-min[a]<1.5,entry.id+' no stray fragment far from the piece')}
+});
+
+test('lot MIL.01 sprites: every soldier has a 2D side sprite and a 2.5D isometric sprite at 64 px per metre',()=>{
+ assert.equal(warlikeMilitarySprites2d.length,soldiers.length*2);
+ for(const e of soldiers)for(const view of ['side','iso']){const s=warlikeMilitarySprites2d.find(x=>x.model3dId===e.id&&x.view===view);assert.ok(s,e.id+' '+view);
+  const png=readFileSync(new URL('../'+s.spriteUrl.slice(2),import.meta.url));assert.equal(png.readUInt32BE(0),0x89504e47);assert.equal(png.readUInt32BE(16),s.width);assert.equal(png.readUInt32BE(20),s.height);
+  assert.ok(s.height>100&&s.height<190,e.id+' '+view+' height '+s.height);assert.ok(catalog.includes(s),s.id+' is in the 2D catalogue')}
 });

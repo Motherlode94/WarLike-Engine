@@ -39,6 +39,26 @@ Deux armes de plus en objets séparés : `grenade-launcher`, `heavy-machine-gun`
 
 Planche : `docs/warlike-military/mil01.webp` (armée Coalition Atlas, face et dos).
 
+## Équipement indépendant
+
+179 pièces en objets séparés dans `gear/` (paquet « Équipement militaire »), une par armée et par type : 10 coiffures et casques, 12 sacs et paquetages, 2 lance-roquettes, la télécommande de drone et le détecteur de mines. Elles s'attachent et se détachent une à une sur un socket, sans toucher au personnage.
+
+- **Pivot** : l'origine de chaque pièce est le socket où elle s'accroche (`attach.socket`, `attach.pivot: "socket"`). Posée sur ce socket sans décalage, elle tombe exactement où le soldat d'origine la porte. Les coiffures vont sur `Socket_Head`, les sacs, lance-roquettes et outils sur `Socket_Back`.
+- **Rien ne flotte** : ce qui n'a de sens que sur un corps (bretelles autour des épaules, goulotte vers la hanche, harnais, coquilles d'écoute, cagoule) reste sur le soldat et n'est pas dans la pièce seule.
+- **Détail propre aux pièces** : bretelles et boucles sur le sac lui-même, poignée, sangles de compression, façade des radios (boutons, écran, grille), manettes, boutons et antennes de la télécommande, boucle de jugulaire, molette et vis des casques. Ce détail n'existe que dans les pièces : les fichiers des soldats ne changent pas.
+- **Deux vignettes** par pièce : seule (`thumbnailUrl`) et portée (`wornPreviewUrl`). Planche : `docs/warlike-military/gear.webp`.
+- **Matériaux** nommés comme sur le soldat (`Helmet`, `Pack`, `Webbing`, `Radio`…), donc recolorables de la même façon.
+- **Sockets des soldats** : `Socket_Head`, `Socket_Back`, `Socket_RightHand`, `Socket_LeftHand`, `Socket_RightHip`, `Socket_LeftHip`, `Socket_Weapon`, `Socket_Sling`. Il n'y a pas de `Socket_Chest` : l'ajouter changerait les 189 fichiers. La télécommande, portée sur la poitrine, a donc son pivot sur `Socket_Back`.
+- **Intersections pendant les clips** : `node scripts/assets/check-warlike-military-gear.mjs` compare, pour chaque clip, la position des coudes, poignets et doigts à la boîte de chaque sac et lance-roquettes. Résultat : le coude gauche frôle les poches latérales du sac médical en `Run` et `Sprint` (jusqu'à 1,9 cm) et entre de 4 cm dans la boîte englobante du lance-missile antiaérien en `Sprint` (boîte large autour d'un tube en biais). Rien d'autre.
+
+## États d'usure
+
+Pas de seconde géométrie pour un soldat « endommagé » : trois palettes de plus par soldat, à choisir dans l'Inspector comme les camouflages : `état · usé`, `état · boue`, `état · brûlé`. Elles salissent ou noircissent l'uniforme et l'équipement.
+
+## Sprites 2D et 2.5D
+
+Chaque soldat a un sprite de côté (`side/<id>.png`) et un sprite isométrique (`iso/<id>.png`), rendus depuis son modèle en pose `Idle`, à 64 px par mètre, fond transparent. Catalogue : `js/assets/warlike-military-2d.js` (`model3dId` renvoie au modèle 3D). Ce sont des images fixes : pas de sprites animés. Planche : `docs/warlike-military/sprites.webp`.
+
 ## Camouflage et matériaux interchangeables
 
 L'uniforme est découpé en vraies zones de matériaux, `Camo1` à `Camo4`, par un bruit 3D propre à chaque armée. Il n'y a pas de texture. Changer ces quatre couleurs recolore donc tout l'uniforme.
@@ -100,6 +120,8 @@ Sept petits os sous la tête portent les sourcils, les paupières, la lèvre inf
 ```sh
 node scripts/assets/build-warlike-military.mjs                                    # GLB, armes, catalogue js/assets/warlike-military.js
 python3 scripts/assets/render-warlike-characters.py --dir assets/free/warlike/military   # vignettes
+python3 scripts/assets/render-warlike-characters.py --dir assets/free/warlike/military --gear     # vignettes de l'équipement, seul et porté
+python3 scripts/assets/render-warlike-characters.py --dir assets/free/warlike/military --sprites  # sprites 2D et 2.5D
 python3 scripts/assets/build-thumbnail-atlases.py                                 # vignettes regroupées
 node scripts/assets/build-warlike-military.mjs                                    # catalogue avec vignettes
 python3 scripts/assets/render-warlike-characters.py --dir assets/free/warlike/military --sheets /tmp/planches --only hexa
@@ -113,7 +135,7 @@ Un identifiant d'armée ne doit pas commencer par `atlas-` : l'outil de vignette
 
 - **Navigateur réel** : non fait. Les vignettes et planches sont posées par le code du moteur (`parseGlb`, `sampleRigPose`, `deformGlbParts`) puis dessinées hors navigateur. L'import dans l'éditeur, Play, la sauvegarde et l'export Web restent à vérifier.
 - **Niveaux de détail** : un seul niveau. À 18–41 matériaux par soldat, une armée RTS de plusieurs centaines d'unités demandera un LOD à matériaux fusionnés.
-- **Poids** : 134 Mo pour la collection (≈ 700 Ko par soldat, clips inclus dans chaque fichier). C'est le coût d'un fichier par armée et par rôle ; aucun n'est téléchargé avant d'être posé dans une scène.
+- **Poids** : 153 Mo pour la collection : 134 Mo de soldats (≈ 700 Ko chacun, clips inclus), 9 Mo d'équipement, 4 Mo de sprites, 8 Mo de vignettes. Aucun fichier n'est téléchargé avant d'être posé dans une scène.
 - **LOD 1 et LOD 2** : pas encore produits pour les soldats (voir le lot MIL.01).
 - **Camouflage** : motif à la taille des facettes (5 à 10 cm), pas de texture. Lisible en RTS, simple de près.
 - **Mains** : toujours des moufles ; les doigts ne s'enroulent pas sur la poignée.

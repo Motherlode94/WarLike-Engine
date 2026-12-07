@@ -12,7 +12,7 @@ def load(path):
         pos = v[..., :3] * meta['scale'] + np.array(meta['center']); nor = v[..., 3:]
         col = np.array(p['color'][:3]) ** (1 / 2.2); out.append((pos, nor, col))
     return out
-def render(parts, yaw, pitch=8, size=380, frame=(-.62, .62, -.04, 1.96), ss=2):
+def render(parts, yaw, pitch=8, size=380, frame=(-.62, .62, -.04, 1.96), ss=2, transparent=False):
     y, p = math.radians(yaw), math.radians(pitch)
     ry = np.array([[math.cos(y), 0, math.sin(y)], [0, 1, 0], [-math.sin(y), 0, math.cos(y)]])
     rx = np.array([[1, 0, 0], [0, math.cos(p), -math.sin(p)], [0, math.sin(p), math.cos(p)]])
@@ -53,6 +53,9 @@ def render(parts, yaw, pitch=8, size=380, frame=(-.62, .62, -.04, 1.96), ss=2):
     from PIL import ImageFilter as F
     a = np.array(Image.fromarray((alpha * 255).astype(np.uint8)).filter(F.MaxFilter(3))) / 255.0
     edge = a * (1 - alpha); img = img * (1 - edge[..., None] * .8)
+    if transparent:  # sprite: the figure and its outline on a transparent background
+        rgba = np.dstack([np.clip(img, 0, 1), np.where(alpha > 0, 1.0, a)])
+        return Image.fromarray((rgba * 255).astype(np.uint8), 'RGBA').resize((size, int(size * H / W)), Image.LANCZOS)
     return Image.fromarray((np.clip(img, 0, 1) * 255).astype(np.uint8)).resize((size, int(size * H / W)), Image.LANCZOS)
 
 import os, subprocess, tempfile
@@ -83,6 +86,28 @@ if __name__ == '__main__':
             if '--views-only' in sys.argv: continue
             clips = [('Idle', 0), ('Walk', .25), ('Run', .25), ('Sprint', .3), ('Jump', .55), ('Crouch', 0), ('Sit', 0), ('Attack', .5), ('Aim', 0), ('Carry', 0), ('Interact', .45), ('Death', 1)]
             sheet([tile(posed(cid, c, ph), 40, c, frame=(-.9, .9, -.04, 2.2), size=300) for c, ph in clips], cid + ' - animations').save(os.path.join(out, cid + '-animations.png'))
+    elif '--sprites' in sys.argv:
+        # 2D (side view) and 2.5D (isometric) sprites at 64 px per metre, in the Idle pose: side/<id>.png, iso/<id>.png, sprites.json.
+        meta_file = os.path.join(DIR, 'sprites.json'); sizes = json.load(open(meta_file)) if os.path.exists(meta_file) else {}
+        frame = (-1.5, 1.5, -.1, 2.9); px = int((frame[1] - frame[0]) * 64)
+        for view in ('iso', 'side'): os.makedirs(os.path.join(DIR, view), exist_ok=True)
+        for cid in ids:
+            p = posed(cid, 'Idle', 0)
+            for view, yaw, pitch in (('iso', 45, 30), ('side', 90, 8)):
+                im = render(p, yaw, pitch=pitch, size=px, frame=frame, ss=3, transparent=True); im = im.crop(im.getbbox())
+                im.save(os.path.join(DIR, view, cid + '.png'), optimize=True); sizes.setdefault(cid, {})[view] = [im.width, im.height]
+        json.dump(dict(sorted(sizes.items())), open(meta_file, 'w'), indent=1, sort_keys=True); open(meta_file, 'a').write('\n')
+    elif '--gear' in sys.argv:
+        # Thumbnails of the independent equipment (gear/*.glb), framed on each piece.
+        gear = os.path.join(DIR, 'gear'); os.makedirs(os.path.join(DIR, 'previews'), exist_ok=True)
+        for pid in sorted(f[:-4] for f in os.listdir(gear) if f.endswith('.glb') and f.startswith(opt('--only', ''))):
+            p = posed(pid, 'rest', 0, gear); pts = np.concatenate([q[0].reshape(-1, 3) for q in p]); lo, hi = pts.min(0), pts.max(0); c = (lo + hi) / 2; rad = max(hi - lo) * .72 + .02; p = [(q[0] - c, q[1], q[2]) for q in p]
+            render(p, 150 if '-pack-' in pid or '-launcher-' in pid or 'detector' in pid else 30, pitch=14, size=256, frame=(-rad, rad, -rad, rad)).save(os.path.join(DIR, 'previews', 'gear-' + pid + '.webp'), quality=88)
+            # The same piece worn by the soldier it comes from.
+            raw = open(os.path.join(gear, pid + '.glb'), 'rb').read(); info = json.loads(raw[20:20 + int.from_bytes(raw[12:16], 'little')])['asset']['extras']['warlikeProp']; who = info['madeFor']; top = 1.83 if who['base'] == 'male' else 1.69
+            back = info['kind'] in ('pack', 'launcher') or 'detector' in pid; tall = 'radio-long' in pid or 'launcher' in pid or 'mortar' in pid
+            fr = (-.34, .34, top - .5, top + .18) if info['kind'] == 'headgear' else (-.9, .9, .75, 2.55) if tall else (-.6, .6, .75, 1.95) if back else (-.45, .45, .85, 1.75)
+            render(posed(who['from']), 150 if back else 28, pitch=10, size=256, frame=fr).save(os.path.join(DIR, 'previews', 'gear-' + pid + '-worn.webp'), quality=88)
     else:
         os.makedirs(os.path.join(DIR, 'previews'), exist_ok=True)
         for cid in ids:

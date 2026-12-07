@@ -7,12 +7,12 @@ export const W=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[P+k,v]));
 const HALF=Math.PI/2;
 
 export function buildCharacter(spec){
- const sk=skeleton(spec.base),parts=bodyParts(spec.base,sk),mesh=new SkinnedMesh();
+ const sk=skeleton(spec.base,{weapon:!!spec.weaponBone,face:spec.face!==false}),parts=bodyParts(spec.base,sk),mesh=new SkinnedMesh();
  for(const [name,m] of Object.entries(spec.materials)){const o=typeof m==='string'?{color:m}:m;mesh.material(name,o.color,o)}
- const look=(tag,t,side)=>spec.outfit(tag,t,side);
+ const look=(tag,t,side,mid)=>spec.outfit(tag,t,side,mid);
  // ---- Body surface: every quad takes the garment of its region.
  const surface=(name,tag,side,{capStart=false,capEnd=false,t0,t1}={})=>{const part=parts[name];const {ts,rings}=part.rings(t0??part.keys[0].t,t1??part.keys.at(-1).t);
-  mesh.loft(rings,{pick:i=>look(tag,(ts[i]+ts[i+1])/2,side),capStart,capEnd})};
+  mesh.loft(rings,{pick:(i,j,mid)=>look(tag,(ts[i]+ts[i+1])/2,side,mid),capStart,capEnd})};
  surface('torso','torso');surface('neck','neck');surface('head','head',null,{capStart:true,capEnd:true});
  for(const s of ['Left','Right']){
   surface('arm'+s,'arm',s);surface('hand'+s,'hand',s,{capEnd:true});surface('leg'+s,'leg',s);surface('foot'+s,'foot',s,{capStart:true,capEnd:true});
@@ -25,7 +25,8 @@ export function buildCharacter(spec){
   shell(name,t0,t1,grow,garment,material,{arc=null,clamp=null,lip=true,capEnd=false,sides,shape=null}={}){const part=parts[name];
    const o={grow,arc,clamp,sides:sides??part.sides,shape};const {rings}=part.rings(t0,t1,o);
    if(lip){rings.unshift(part.ring(t0,{...o,grow:grow*.2}));if(!capEnd)rings.push(part.ring(t1,{...o,grow:grow*.2}))}
-   mesh.loft(rings,{pick:()=>[garment,material],open:!!arc,capEnd,capLift:grow})},
+   // material may be a function of the quad centre (camouflage patches on a vest or a helmet cover).
+   mesh.loft(rings,{pick:typeof material==='function'?(i,j,mid)=>[garment,material(mid)]:()=>[garment,material],open:!!arc,capEnd,capLift:grow})},
   band(name,t,width,grow,garment,material,o={}){ctx.shell(name,t-width/2,t+width/2,grow,garment,material,o)},
   point:(name,t,th,grow=0)=>parts[name].point(t,th,grow),
   weights:(name,t)=>parts[name].key(t).weights,
@@ -68,14 +69,22 @@ function face(ctx,spec){
   const th=Math.acos(Math.min(.95,F.eyeX/head.key(F.eyeY).w)),theta=x>0?th:Math.PI-th,s=head.point(F.eyeY,theta);
   const eye=V.add(s,[0,0,-.005]);mesh.ellipsoid(G,'Eye',eye,[.016,.0115,.008],w,{segments:12,rings:6});
   mesh.ellipsoid(G,'Iris',V.add(eye,[0,-.0005,.0066]),[.0078,.0088,.0032],w,{segments:10,rings:4});
-  mesh.ellipsoid(G,'Brows',V.add(eye,[0,.0095,.0035]),[.0175,spec.base==='female'?.0035:.0025,.006],w,{segments:10,rings:3});
-  const b=head.point(F.brow,x>0?th*1.02:Math.PI-th*1.02);mesh.bevelBox(G,'Brows',V.add(b,[0,0,.002]),[.034,.008,.012],w,{rotate:[0,x*-12,x*-7],bevel:.3});
+  // Upper eyelid (skin) and lash line ride Face_Lid; the brow rides Face_Brow.
+  const side=x>0?'L':'R',lid={['Face_Lid'+side]:1},brow={['Face_Brow'+side]:1};
+  mesh.ellipsoid(G,skin,V.add(eye,[0,.0142,.0002]),[.0185,.0062,.0085],lid,{segments:10,rings:4});
+  mesh.ellipsoid(G,'Brows',V.add(eye,[0,.0095,.0035]),[.0175,spec.base==='female'?.0035:.0025,.006],lid,{segments:10,rings:3});
+  const b=head.point(F.brow,x>0?th*1.02:Math.PI-th*1.02);mesh.bevelBox(G,'Brows',V.add(b,[0,0,.002]),[.034,.008,.012],brow,{rotate:[0,x*-12,x*-7],bevel:.3});
+  if(spec.face==='eyes')continue;
   const ear=head.point(F.ear[1],x>0?0:Math.PI);mesh.ellipsoid(G,skin,V.add(ear,[x*.004,0,-.004]),[.011,.026,.02],w,{segments:7,rings:4,rotate:[0,x*-15,0]});
  }
+ if(spec.face==='eyes')return;
  const top=head.point(F.nose[0],HALF,-.003),tipY=F.nose[1],base=head.point(tipY,HALF,-.004),tip=[0,tipY+.008,base[2]+.017];
  const L=head.point(tipY+.003,HALF-.16,-.002),R=head.point(tipY+.003,HALF+.16,-.002),under=[0,tipY-.002,base[2]+.007];
  mesh.hull(G,skin,[[top,tip,L],[top,R,tip],[L,tip,under],[tip,R,under],[top,L,base],[top,base,R],[L,under,base],[base,under,R]],w);
- const m=head.point(F.mouthY,HALF,-.004);const fem=spec.base==='female';mesh.bevelBox(G,'Lips',V.add(m,[0,.003,0]),[fem?.032:.038,fem?.007:.006,.012],w,{bevel:.4});mesh.bevelBox(G,'Lips',V.add(m,[0,-.0035,-.001]),[fem?.028:.032,fem?.008:.006,.012],w,{bevel:.45});
+ const m=head.point(F.mouthY,HALF,-.004);const fem=spec.base==='female';mesh.bevelBox(G,'Lips',V.add(m,[0,.003,0]),[fem?.032:.038,fem?.007:.006,.012],w,{bevel:.4});mesh.bevelBox(G,'Lips',V.add(m,[0,-.0035,-.001]),[fem?.028:.032,fem?.008:.006,.012],{Face_Jaw:1},{bevel:.45});
+ // Inside of the mouth (seen when the jaw opens) and the two corners that make a smile or a frown.
+ mesh.material('MouthInside','#3a1418');mesh.bevelBox(G,'MouthInside',V.add(m,[0,-.002,-.0035]),[fem?.024:.028,.0105,.006],w,{bevel:.3});
+ for(const x of [-1,1])mesh.bevelBox(G,'Lips',V.add(m,[x*(fem?.0165:.0195),-.0005,-.002]),[.007,.0095,.01],{['Face_Mouth'+(x>0?'L':'R')]:1},{bevel:.45});
 }
 
 function hair(ctx,o){

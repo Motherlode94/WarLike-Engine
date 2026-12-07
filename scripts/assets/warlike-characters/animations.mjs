@@ -11,7 +11,10 @@ export const Q=(...rots)=>rots.reduce((q,[axis,deg])=>qmul(q,axisQ(axis,deg)),[0
 const smooth=t=>t*t*(3-2*t);
 // Interpolates numeric key poses: keys=[[phase, {param:value}], ...].
 const track=(keys,p)=>{let i=1;while(i<keys.length-1&&keys[i][0]<p)i++;const [p0,a]=keys[i-1],[p1,b]=keys[i],t=smooth(Math.min(1,Math.max(0,(p-p0)/((p1-p0)||1))));
- const out={};for(const k of new Set([...Object.keys(a),...Object.keys(b)]))out[k]=(a[k]??0)+((b[k]??0)-(a[k]??0))*t;return out};
+ // A key pose that sets only one side (RarmDown) blends with the shared value (armDown) of the other key
+ // pose, not with zero: otherwise the arm starts and ends the clip stretched out as in the T-pose.
+ const get=(o,k)=>o[k]??o[k.replace(/^[LR](?=[a-z])/,'')]??0;
+ const out={};for(const k of new Set([...Object.keys(a),...Object.keys(b)]))out[k]=get(a,k)+(get(b,k)-get(a,k))*t;return out};
 
 // A body pose from readable parameters → bone rotations and a hips offset.
 export function pose(o){
@@ -99,3 +102,5 @@ export function sampleClips(grip=null){
   return {name:c.name,duration:c.duration,loop:c.loop,times,tracks,hips}});
 }
 export const CLIP_NAMES=CLIPS.map(c=>c.name);
+// For collections that add their own clips on the same rig (military-clips.mjs).
+export {holdRifle,track,base as BASE_POSE};

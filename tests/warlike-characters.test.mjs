@@ -34,7 +34,7 @@ test('every character is a skinned humanoid in T-pose that the engine Avatar map
 });
 
 test('the twelve shared clips are present, picked by the Animator and keep the body sane',async()=>{
- for(const entry of warlikeCharacterModels3d){const g=await load(entry),clips=g.rig.animations;
+ for(const entry of warlikeCharacterModels3d){const g=await load(entry),clips=g.rig.animations.filter(c=>!c.name.startsWith('Face_'));
   assert.deepEqual(clips.map(c=>c.name),CLIP_NAMES);assert.equal(CLIP_NAMES.length,12);
   for(const [state,name] of [['idle','Idle'],['walk','Walk'],['jump','Jump'],['attack','Attack'],['death','Death']])assert.equal(resolveAnimationClip(clips,state)?.name,name);
   const rest=bounds(g,null,0),height=rest.max[1]-rest.min[1],clip=n=>clips.find(c=>c.name===n);

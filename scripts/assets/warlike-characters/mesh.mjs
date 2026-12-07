@@ -41,11 +41,12 @@ export class SkinnedMesh{
    const P=([x,y])=>rings[x][y].p,mid=V.mul(V.add(V.add(P(a),P(b)),V.add(P(c),P(d))),.25);
    let quad=[a,b,c,d];const n=V.cross(V.sub(P(c),P(a)),V.sub(P(d),P(b)));
    const out=V.sub(mid,V.lerp(centers[i],centers[i+1],.5));if(V.dot(n,out)<0)quad=[a,d,c,b];
-   faces.push({i,quad});
+   faces.push({i,quad,j,mid});
    const fn=V.cross(V.sub(P(quad[2]),P(quad[0])),V.sub(P(quad[3]),P(quad[1])));for(const q of quad)normals[q[0]][q[1]]=V.add(normals[q[0]][q[1]],fn);
   }
-  for(const {i,quad} of faces){
-   const [garment,material]=pick(i);const g=this.group(garment,material);
+  for(const {i,quad,j,mid} of faces){
+   // pick(i) chooses by ring; j and the quad centre let an outfit vary across a ring (camouflage patches).
+   const [garment,material]=pick(i,j,mid);const g=this.group(garment,material);
    const idx=quad.map(([x,y])=>{const r=rings[x][y];const n=smooth?normals[x][y]:V.cross(V.sub(rings[quad[2][0]][quad[2][1]].p,rings[quad[0][0]][quad[0][1]].p),V.sub(rings[quad[3][0]][quad[3][1]].p,rings[quad[1][0]][quad[1][1]].p));
     return this.vertex(g,r.p,n,r.w,smooth?id+':'+x+':'+y:null)});
    g.indices.push(idx[0],idx[1],idx[2],idx[0],idx[2],idx[3]);

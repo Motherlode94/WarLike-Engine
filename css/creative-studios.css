@@ -56,6 +56,13 @@
 #spriteFramesContent .sf-frame{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px;border:1px solid transparent;background:transparent;color:inherit}
 #spriteFramesContent .sf-frame.active{background:#8884;border-color:#8888}
 #spriteFramesContent canvas{image-rendering:pixelated}
+/* AN.2D.03 Socket Editor: below the frames; the detail column scrolls when the dock is short. */
+#spriteFramesContent .sf-detail{overflow:auto}
+#spriteFramesContent .sf-frames{flex:0 0 auto;max-height:200px}
+#spriteFramesContent .sf-sockets{flex:0 0 auto;display:flex;flex-direction:column;gap:4px;border-top:1px solid #7775;padding-top:5px}
+#spriteFramesContent .sf-sockets select{max-width:140px}
+#spriteFramesContent .sf-sockets input[type=text]{width:120px}
+#spriteFramesContent .sf-sockets .inspector-note{margin:0;font-size:11px;opacity:.8}
 
 /* World Builder 2D dock, separate from Gaia. */
 #tileMapContent:not([hidden]),#tileSetContent:not([hidden]){flex:1;min-height:0;overflow:auto;padding:6px}

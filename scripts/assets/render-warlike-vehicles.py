@@ -13,6 +13,10 @@ from PIL import Image, ImageDraw
 argv = sys.argv[:]; COLLECTION = argv[argv.index('--collection') + 1] if '--collection' in argv else 'military-vehicles'
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, '..', '..')); DIR = os.path.join(ROOT, 'assets/free/warlike', COLLECTION)
 sys.argv = ['x', '--dir', 'assets/free/warlike/' + COLLECTION]
+# Half-size of the square frame, in longest dimensions of the model: wide, tall installations need more room than vehicles.
+FRAME = .62 if COLLECTION == 'military-vehicles' else .9
+# Supersampling of sprites and masks: large installations are rendered at 2x to keep memory reasonable.
+SS = 4 if COLLECTION == 'military-vehicles' else 2
 spec = importlib.util.spec_from_file_location('characters', os.path.join(HERE, 'render-warlike-characters.py')); R = importlib.util.module_from_spec(spec); spec.loader.exec_module(R)
 opt = lambda name, default=None: argv[argv.index(name) + 1] if name in argv else default
 def bounds(parts):
@@ -20,7 +24,7 @@ def bounds(parts):
 def centred(parts):
     lo, hi = bounds(parts); c = np.array([(lo[0] + hi[0]) / 2, 0, (lo[2] + hi[2]) / 2]); return [(q[0] - c, q[1], q[2]) for q in parts], max(hi - lo)
 def view(parts, yaw, pitch, size=256, extent=None, transparent=False, ss=2):
-    p, ext = centred(parts); ext = extent or ext; lo, hi = bounds(p); r = ext * .62
+    p, ext = centred(parts); ext = extent or ext; lo, hi = bounds(p); r = ext * FRAME
     cy = 0 if pitch > 80 else (lo[1] + hi[1]) / 2
     frame = (-r, r, cy - r, cy + r); im = R.render(p, yaw, pitch=pitch, size=size, frame=frame, ss=ss)
     if not transparent: return im
@@ -57,13 +61,13 @@ if __name__ == '__main__':
             return R.load(out), [p.get('name') for p in json.load(open(out + '.json'))['index']]
         for v in ('side', 'top', 'iso'): os.makedirs(os.path.join(DIR, 'masks', v), exist_ok=True)
         for cid in ids:
-            rest, names = named(cid); ext = centred(rest)[1]; px = int(round(ext * 1.24 * 32))
+            rest, names = named(cid); ext = centred(rest)[1]; px = int(round(ext * 2 * FRAME * 32))
             for v, yaw, pitch in (('side', 90, 4), ('top', 0, 89.9), ('iso', 45, 30)):
-                box = view(rest, yaw, pitch, px, ext, transparent=True, ss=4).getbbox(); chans = []
+                box = view(rest, yaw, pitch, px, ext, transparent=True, ss=SS).getbbox(); chans = []
                 for target in ('Paint1', 'Paint2', 'Paint3', 'Insignia'):
                     # The target material in magenta, every other part in green: where red beats green, the material shows.
                     keyed = [(q[0], q[1], np.array([1.0, 0.0, 1.0]) if n == target else np.array([0.0, 1.0, 0.0])) for q, n in zip(rest, names)]
-                    im = np.array(view(keyed, yaw, pitch, px, ext, transparent=True, ss=4)).astype(float) / 255
+                    im = np.array(view(keyed, yaw, pitch, px, ext, transparent=True, ss=SS)).astype(float) / 255
                     r, g, a = im[..., 0], im[..., 1], im[..., 3]; chans.append(np.clip((r - g) / np.maximum(r + g, 1e-3) * 4 + .5, 0, 1) * (r + g > .08) * a)
                 p1, p2, p3, ins = chans; rgb = np.clip(np.dstack([p1, p2, p3]) + ins[..., None], 0, 1)
                 Image.fromarray((rgb * 255).astype(np.uint8), 'RGB').crop(box).save(os.path.join(DIR, 'masks', v, cid + '.png'), optimize=True)
@@ -72,9 +76,9 @@ if __name__ == '__main__':
         meta_file = os.path.join(DIR, 'sprites.json'); sizes = json.load(open(meta_file)) if os.path.exists(meta_file) else {}
         for v in ('side', 'top', 'iso'): os.makedirs(os.path.join(DIR, v), exist_ok=True)
         for cid in ids:
-            rest = posed(cid); ext = centred(rest)[1]; px = int(round(ext * 1.24 * 32))
+            rest = posed(cid); ext = centred(rest)[1]; px = int(round(ext * 2 * FRAME * 32))
             for v, yaw, pitch in (('side', 90, 4), ('top', 0, 89.9), ('iso', 45, 30)):
-                im = view(rest, yaw, pitch, px, ext, transparent=True, ss=4); im = im.crop(im.getbbox()); im.save(os.path.join(DIR, v, cid + '.png'), optimize=True); sizes.setdefault(cid, {})[v] = [im.width, im.height]
+                im = view(rest, yaw, pitch, px, ext, transparent=True, ss=SS); im = im.crop(im.getbbox()); im.save(os.path.join(DIR, v, cid + '.png'), optimize=True); sizes.setdefault(cid, {})[v] = [im.width, im.height]
         json.dump(dict(sorted(sizes.items())), open(meta_file, 'w'), indent=1, sort_keys=True); open(meta_file, 'a').write('\n')
     else:
         os.makedirs(os.path.join(DIR, 'previews'), exist_ok=True)

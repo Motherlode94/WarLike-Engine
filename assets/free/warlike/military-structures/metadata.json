@@ -241,6 +241,202 @@
      "default": false
     }
    ]
+  },
+  {
+   "id": "warlike-structure-controller-headquarters",
+   "states": [
+    "Idle",
+    "DishScan",
+    "FlagWave"
+   ],
+   "parameters": [
+    {
+     "name": "dishScan",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "flagWave",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-structure-controller-armor-factory",
+   "states": [
+    "Idle",
+    "DoorsOpen",
+    "GantryMove"
+   ],
+   "parameters": [
+    {
+     "name": "doorsOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "gantryMove",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-structure-controller-repair-workshop",
+   "states": [
+    "Idle",
+    "LiftRaise",
+    "HoistTurn"
+   ],
+   "parameters": [
+    {
+     "name": "liftRaise",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "hoistTurn",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-structure-controller-drone-production-center",
+   "states": [
+    "Idle",
+    "ShutterOpen",
+    "DishScan"
+   ],
+   "parameters": [
+    {
+     "name": "shutterOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "dishScan",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-structure-controller-aircraft-hangar",
+   "states": [
+    "Idle",
+    "DoorsOpen",
+    "WindsockSwing"
+   ],
+   "parameters": [
+    {
+     "name": "doorsOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "windsockSwing",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-structure-controller-airfield-tower",
+   "states": [
+    "Idle",
+    "RadarSpin"
+   ],
+   "parameters": [
+    {
+     "name": "radarSpin",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-structure-controller-helipad",
+   "states": [
+    "Idle",
+    "WindsockSwing"
+   ],
+   "parameters": [
+    {
+     "name": "windsockSwing",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-structure-controller-shipyard",
+   "states": [
+    "Idle",
+    "GantryMove",
+    "GateOpen"
+   ],
+   "parameters": [
+    {
+     "name": "gantryMove",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "gateOpen",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-structure-controller-military-port",
+   "states": [
+    "Idle",
+    "CraneTurn",
+    "CraneLift"
+   ],
+   "parameters": [
+    {
+     "name": "craneTurn",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "craneLift",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-structure-controller-logistics-warehouse",
+   "states": [
+    "Idle",
+    "DocksOpen"
+   ],
+   "parameters": [
+    {
+     "name": "docksOpen",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-structure-controller-mobile-bridge",
+   "states": [
+    "Idle",
+    "RampsRaise"
+   ],
+   "parameters": [
+    {
+     "name": "rampsRaise",
+     "type": "bool",
+     "default": false
+    }
+   ]
   }
  ],
  "models": [
@@ -422,7 +618,7 @@
     "iso": {
      "url": "./assets/free/warlike/military-structures/iso/watchtower.png",
      "width": 191,
-     "height": 304,
+     "height": 312,
      "mask": "./assets/free/warlike/military-structures/masks/iso/watchtower.png"
     }
    }
@@ -594,20 +790,20 @@
    "sprites": {
     "side": {
      "url": "./assets/free/warlike/military-structures/side/bunker.png",
-     "width": 199,
-     "height": 140,
+     "width": 198,
+     "height": 141,
      "mask": "./assets/free/warlike/military-structures/masks/side/bunker.png"
     },
     "top": {
      "url": "./assets/free/warlike/military-structures/top/bunker.png",
-     "width": 295,
-     "height": 199,
+     "width": 294,
+     "height": 198,
      "mask": "./assets/free/warlike/military-structures/masks/top/bunker.png"
     },
     "iso": {
      "url": "./assets/free/warlike/military-structures/iso/bunker.png",
      "width": 317,
-     "height": 207,
+     "height": 208,
      "mask": "./assets/free/warlike/military-structures/masks/iso/bunker.png"
     }
    }
@@ -799,20 +995,20 @@
    "sprites": {
     "side": {
      "url": "./assets/free/warlike/military-structures/side/checkpoint.png",
-     "width": 235,
-     "height": 143,
+     "width": 234,
+     "height": 142,
      "mask": "./assets/free/warlike/military-structures/masks/side/checkpoint.png"
     },
     "top": {
      "url": "./assets/free/warlike/military-structures/top/checkpoint.png",
-     "width": 347,
-     "height": 235,
+     "width": 346,
+     "height": 234,
      "mask": "./assets/free/warlike/military-structures/masks/top/checkpoint.png"
     },
     "iso": {
      "url": "./assets/free/warlike/military-structures/iso/checkpoint.png",
      "width": 313,
-     "height": 178,
+     "height": 179,
      "mask": "./assets/free/warlike/military-structures/masks/iso/checkpoint.png"
     }
    }
@@ -1011,18 +1207,18 @@
     "side": {
      "url": "./assets/free/warlike/military-structures/side/sandbag-nest.png",
      "width": 125,
-     "height": 77,
+     "height": 78,
      "mask": "./assets/free/warlike/military-structures/masks/side/sandbag-nest.png"
     },
     "top": {
      "url": "./assets/free/warlike/military-structures/top/sandbag-nest.png",
      "width": 129,
-     "height": 125,
+     "height": 126,
      "mask": "./assets/free/warlike/military-structures/masks/top/sandbag-nest.png"
     },
     "iso": {
      "url": "./assets/free/warlike/military-structures/iso/sandbag-nest.png",
-     "width": 151,
+     "width": 154,
      "height": 131,
      "mask": "./assets/free/warlike/military-structures/masks/iso/sandbag-nest.png"
     }
@@ -1175,14 +1371,14 @@
    "sprites": {
     "side": {
      "url": "./assets/free/warlike/military-structures/side/barracks-tent.png",
-     "width": 205,
-     "height": 169,
+     "width": 207,
+     "height": 170,
      "mask": "./assets/free/warlike/military-structures/masks/side/barracks-tent.png"
     },
     "top": {
      "url": "./assets/free/warlike/military-structures/top/barracks-tent.png",
      "width": 375,
-     "height": 205,
+     "height": 207,
      "mask": "./assets/free/warlike/military-structures/masks/top/barracks-tent.png"
     },
     "iso": {
@@ -1358,20 +1554,20 @@
    "sprites": {
     "side": {
      "url": "./assets/free/warlike/military-structures/side/command-post.png",
-     "width": 286,
-     "height": 298,
+     "width": 287,
+     "height": 299,
      "mask": "./assets/free/warlike/military-structures/masks/side/command-post.png"
     },
     "top": {
      "url": "./assets/free/warlike/military-structures/top/command-post.png",
-     "width": 340,
-     "height": 286,
+     "width": 341,
+     "height": 287,
      "mask": "./assets/free/warlike/military-structures/masks/top/command-post.png"
     },
     "iso": {
      "url": "./assets/free/warlike/military-structures/iso/command-post.png",
      "width": 340,
-     "height": 306,
+     "height": 325,
      "mask": "./assets/free/warlike/military-structures/masks/iso/command-post.png"
     }
    }
@@ -1569,20 +1765,20 @@
    "sprites": {
     "side": {
      "url": "./assets/free/warlike/military-structures/side/radar-station.png",
-     "width": 189,
+     "width": 188,
      "height": 230,
      "mask": "./assets/free/warlike/military-structures/masks/side/radar-station.png"
     },
     "top": {
      "url": "./assets/free/warlike/military-structures/top/radar-station.png",
      "width": 314,
-     "height": 189,
+     "height": 188,
      "mask": "./assets/free/warlike/military-structures/masks/top/radar-station.png"
     },
     "iso": {
      "url": "./assets/free/warlike/military-structures/iso/radar-station.png",
      "width": 276,
-     "height": 284,
+     "height": 285,
      "mask": "./assets/free/warlike/military-structures/masks/iso/radar-station.png"
     }
    }
@@ -1756,20 +1952,20 @@
    "sprites": {
     "side": {
      "url": "./assets/free/warlike/military-structures/side/fuel-depot.png",
-     "width": 267,
-     "height": 126,
+     "width": 268,
+     "height": 127,
      "mask": "./assets/free/warlike/military-structures/masks/side/fuel-depot.png"
     },
     "top": {
      "url": "./assets/free/warlike/military-structures/top/fuel-depot.png",
-     "width": 297,
-     "height": 267,
+     "width": 298,
+     "height": 268,
      "mask": "./assets/free/warlike/military-structures/masks/top/fuel-depot.png"
     },
     "iso": {
      "url": "./assets/free/warlike/military-structures/iso/fuel-depot.png",
-     "width": 369,
-     "height": 229,
+     "width": 384,
+     "height": 230,
      "mask": "./assets/free/warlike/military-structures/masks/iso/fuel-depot.png"
     }
    }
@@ -1917,20 +2113,20 @@
    "sprites": {
     "side": {
      "url": "./assets/free/warlike/military-structures/side/ammo-depot.png",
-     "width": 203,
+     "width": 202,
      "height": 106,
      "mask": "./assets/free/warlike/military-structures/masks/side/ammo-depot.png"
     },
     "top": {
      "url": "./assets/free/warlike/military-structures/top/ammo-depot.png",
-     "width": 247,
-     "height": 203,
+     "width": 248,
+     "height": 202,
      "mask": "./assets/free/warlike/military-structures/masks/top/ammo-depot.png"
     },
     "iso": {
      "url": "./assets/free/warlike/military-structures/iso/ammo-depot.png",
-     "width": 292,
-     "height": 195,
+     "width": 293,
+     "height": 196,
      "mask": "./assets/free/warlike/military-structures/masks/iso/ammo-depot.png"
     }
    }
@@ -2141,9 +2337,3199 @@
     },
     "iso": {
      "url": "./assets/free/warlike/military-structures/iso/vehicle-hangar.png",
-     "width": 612,
+     "width": 611,
      "height": 371,
      "mask": "./assets/free/warlike/military-structures/masks/iso/vehicle-hangar.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-structure-headquarters",
+   "name": "Quartier général",
+   "category": "Buildings",
+   "role": "headquarters",
+   "glb": {
+    "url": "./assets/free/warlike/military-structures/headquarters.glb",
+    "bytes": 356412,
+    "sha256": "c358609384bcc9766fbcbf0a2779edfcabeb082d317d034d7c51e68517bc2b37",
+    "triangles": 6156
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/military-structures/lod1/headquarters.glb",
+     "bytes": 352108,
+     "sha256": "fabe1c5379e74976a83591d026c18224880a81a4ed896ecf9f6651544323cfdb",
+     "triangles": 6068
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/military-structures/lod2/headquarters.glb",
+     "bytes": 98248,
+     "sha256": "22bb0f148fb3ca2a65c4fd3a3863adb09487ee288c8407d2d04bc374c0fbd1e3",
+     "triangles": 1548
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/military-structures/damaged/headquarters.glb",
+    "bytes": 335512,
+    "sha256": "6602bd709b426db561120413a156942c78c9397f9212227f1e660f39454119a5"
+   },
+   "size": {
+    "width": 19,
+    "height": 13.72,
+    "length": 12
+   },
+   "bounds": {
+    "min": [
+     -8.5,
+     0,
+     -6
+    ],
+    "max": [
+     10.5,
+     13.72,
+     6
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Flag",
+     "parent": "Hull",
+     "pivot": [
+      10.4,
+      7.2,
+      3.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Dish",
+     "parent": "Hull",
+     "pivot": [
+      -1.5,
+      8.6,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Entrance",
+     "parent": "Hull",
+     "pivot": [
+      9.6,
+      0,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Guard",
+     "parent": "Hull",
+     "pivot": [
+      9.8,
+      0,
+      3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Commander",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.2,
+      0
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "DishScan",
+     "duration": 8,
+     "loop": true,
+     "nodes": [
+      "Dish"
+     ]
+    },
+    {
+     "name": "FlagWave",
+     "duration": 2,
+     "loop": true,
+     "nodes": [
+      "Flag"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#5a6240"
+    },
+    {
+     "name": "Paint3",
+     "color": "#7a7450"
+    },
+    {
+     "name": "Paint2",
+     "color": "#3d452c"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "ConcreteDark",
+     "color": "#6d7073"
+    },
+    {
+     "name": "Concrete",
+     "color": "#8a8d8f"
+    },
+    {
+     "name": "Sandbag",
+     "color": "#a39468"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    },
+    {
+     "name": "Insignia",
+     "color": "#c9c4b0"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    }
+   ],
+   "animatorController": "warlike-structure-controller-headquarters",
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/military-structures/side/headquarters.png",
+     "width": 384,
+     "height": 462,
+     "mask": "./assets/free/warlike/military-structures/masks/side/headquarters.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/military-structures/top/headquarters.png",
+     "width": 608,
+     "height": 384,
+     "mask": "./assets/free/warlike/military-structures/masks/top/headquarters.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/military-structures/iso/headquarters.png",
+     "width": 702,
+     "height": 585,
+     "mask": "./assets/free/warlike/military-structures/masks/iso/headquarters.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-structure-comms-center",
+   "name": "Centre de communication",
+   "category": "Buildings",
+   "role": "communications",
+   "glb": {
+    "url": "./assets/free/warlike/military-structures/comms-center.glb",
+    "bytes": 126256,
+    "sha256": "39bd258adc2d78b11a8b589d119ec5e7e4ee21cf74a57d4486627428d345c7b7",
+    "triangles": 2212
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/military-structures/lod1/comms-center.glb",
+     "bytes": 119376,
+     "sha256": "b15c6d9a680e07da191e242813aed326677fbc04be2219302cebfafd4e2ac8a9",
+     "triangles": 2040
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/military-structures/lod2/comms-center.glb",
+     "bytes": 34560,
+     "sha256": "26a6083470317300e1c6a49a9904527aaea6751ac7d0968454677ee7276eab11",
+     "triangles": 468
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/military-structures/damaged/comms-center.glb",
+    "bytes": 123944,
+    "sha256": "a4be04d4363e956f74a9b0cbf603bff36db9bd01b4ce2d553c851d7fa47fa735"
+   },
+   "size": {
+    "width": 12,
+    "height": 14.124,
+    "length": 14.151
+   },
+   "bounds": {
+    "min": [
+     -6,
+     -0.004,
+     -9.151
+    ],
+    "max": [
+     6,
+     14.12,
+     5
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Dish",
+     "parent": "Hull",
+     "pivot": [
+      -2,
+      3.4,
+      1.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Entrance",
+     "parent": "Hull",
+     "pivot": [
+      5,
+      0,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Operator",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      -5.4,
+      1.65,
+      2
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "DishScan",
+     "duration": 7,
+     "loop": true,
+     "nodes": [
+      "Dish"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint2",
+     "color": "#3d452c"
+    },
+    {
+     "name": "Paint1",
+     "color": "#5a6240"
+    },
+    {
+     "name": "Paint3",
+     "color": "#7a7450"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "ConcreteDark",
+     "color": "#6d7073"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Insignia",
+     "color": "#c9c4b0"
+    },
+    {
+     "name": "Concrete",
+     "color": "#8a8d8f"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    }
+   ],
+   "animatorController": "warlike-structure-controller-command-post",
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/military-structures/side/comms-center.png",
+     "width": 453,
+     "height": 459,
+     "mask": "./assets/free/warlike/military-structures/masks/side/comms-center.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/military-structures/top/comms-center.png",
+     "width": 385,
+     "height": 453,
+     "mask": "./assets/free/warlike/military-structures/masks/top/comms-center.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/military-structures/iso/comms-center.png",
+     "width": 561,
+     "height": 551,
+     "mask": "./assets/free/warlike/military-structures/masks/iso/comms-center.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-structure-light-vehicle-factory",
+   "name": "Usine de véhicules légers",
+   "category": "Buildings",
+   "role": "factory",
+   "glb": {
+    "url": "./assets/free/warlike/military-structures/light-vehicle-factory.glb",
+    "bytes": 269996,
+    "sha256": "b62a9dbb48dfa1448a042381160cc1805f105c6ad0f5213068d5b45cae5ac8f2",
+    "triangles": 4584
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/military-structures/lod1/light-vehicle-factory.glb",
+     "bytes": 244260,
+     "sha256": "5ea795b6fd03a01ec41ec529e7c4269bc42abce3346b987a4716c7d743d9c354",
+     "triangles": 4078
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/military-structures/lod2/light-vehicle-factory.glb",
+     "bytes": 63800,
+     "sha256": "d321714b0c7b55145fb15998ae254ced29456f9d1680868bc2a935d9057fda36",
+     "triangles": 932
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/military-structures/damaged/light-vehicle-factory.glb",
+    "bytes": 209644,
+    "sha256": "d6be41e3944a2f8547365c050c15c99fc7364bc8707281edf16c6ae22728d413"
+   },
+   "size": {
+    "width": 21,
+    "height": 10.01,
+    "length": 14.04
+   },
+   "bounds": {
+    "min": [
+     -9,
+     -0.01,
+     -8.32
+    ],
+    "max": [
+     12,
+     10,
+     5.72
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_L",
+     "parent": "Hull",
+     "pivot": [
+      8.06,
+      0,
+      1.9
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_R",
+     "parent": "Hull",
+     "pivot": [
+      8.06,
+      0,
+      -1.9
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Vehicle",
+     "parent": "Hull",
+     "pivot": [
+      10.5,
+      0,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Spawn",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Entrance",
+     "parent": "Hull",
+     "pivot": [
+      9,
+      0,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      -5,
+      10.1,
+      3.6
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "DoorsOpen",
+     "duration": 2.4,
+     "loop": false,
+     "nodes": [
+      "Door_L",
+      "Door_R"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#5a6240"
+    },
+    {
+     "name": "Paint2",
+     "color": "#3d452c"
+    },
+    {
+     "name": "Paint3",
+     "color": "#7a7450"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "ConcreteDark",
+     "color": "#6d7073"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Wood",
+     "color": "#6b4a2a"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    },
+    {
+     "name": "Insignia",
+     "color": "#c9c4b0"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    }
+   ],
+   "animatorController": "warlike-structure-controller-vehicle-hangar",
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/military-structures/side/light-vehicle-factory.png",
+     "width": 450,
+     "height": 330,
+     "mask": "./assets/free/warlike/military-structures/masks/side/light-vehicle-factory.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/military-structures/top/light-vehicle-factory.png",
+     "width": 672,
+     "height": 450,
+     "mask": "./assets/free/warlike/military-structures/masks/top/light-vehicle-factory.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/military-structures/iso/light-vehicle-factory.png",
+     "width": 725,
+     "height": 450,
+     "mask": "./assets/free/warlike/military-structures/masks/iso/light-vehicle-factory.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-structure-armor-factory",
+   "name": "Usine de blindés",
+   "category": "Buildings",
+   "role": "factory",
+   "glb": {
+    "url": "./assets/free/warlike/military-structures/armor-factory.glb",
+    "bytes": 311460,
+    "sha256": "594a9fb542abfec9109625dc87a51728ee940a47547a33d2a088459bf6609fa3",
+    "triangles": 5208
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/military-structures/lod1/armor-factory.glb",
+     "bytes": 296096,
+     "sha256": "2e9f3f40136005bc0e06336436ed645551735c62cb06adfc9e2820e343b5b884",
+     "triangles": 4916
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/military-structures/lod2/armor-factory.glb",
+     "bytes": 95132,
+     "sha256": "e907fe9e31a22a0a102666608294e3e4b6dd73fc3feb90bc44017b0d3570876b",
+     "triangles": 1456
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/military-structures/damaged/armor-factory.glb",
+    "bytes": 293780,
+    "sha256": "a1a460246ee0ed6d7f399170d7d2c3e063282d2e1f772631fce5bb91d9329ca5"
+   },
+   "size": {
+    "width": 31.5,
+    "height": 13.01,
+    "length": 14.8
+   },
+   "bounds": {
+    "min": [
+     -11,
+     -0.01,
+     -7.4
+    ],
+    "max": [
+     20.5,
+     13,
+     7.4
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_L",
+     "parent": "Hull",
+     "pivot": [
+      10.06,
+      0,
+      2.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_R",
+     "parent": "Hull",
+     "pivot": [
+      10.06,
+      0,
+      -2.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Gantry",
+     "parent": "Hull",
+     "pivot": [
+      14.5,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Hook",
+     "parent": "Gantry",
+     "pivot": [
+      14.5,
+      2.4,
+      1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Vehicle",
+     "parent": "Hull",
+     "pivot": [
+      14.5,
+      0,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Spawn",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Entrance",
+     "parent": "Hull",
+     "pivot": [
+      11,
+      0,
+      0
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "DoorsOpen",
+     "duration": 2.4,
+     "loop": false,
+     "nodes": [
+      "Door_L",
+      "Door_R"
+     ]
+    },
+    {
+     "name": "GantryMove",
+     "duration": 8,
+     "loop": true,
+     "nodes": [
+      "Gantry"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint3",
+     "color": "#7a7450"
+    },
+    {
+     "name": "Paint1",
+     "color": "#5a6240"
+    },
+    {
+     "name": "Paint2",
+     "color": "#3d452c"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "ConcreteDark",
+     "color": "#6d7073"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    },
+    {
+     "name": "Insignia",
+     "color": "#c9c4b0"
+    },
+    {
+     "name": "Concrete",
+     "color": "#8a8d8f"
+    },
+    {
+     "name": "Wood",
+     "color": "#6b4a2a"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    }
+   ],
+   "animatorController": "warlike-structure-controller-armor-factory",
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/military-structures/side/armor-factory.png",
+     "width": 474,
+     "height": 425,
+     "mask": "./assets/free/warlike/military-structures/masks/side/armor-factory.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/military-structures/top/armor-factory.png",
+     "width": 1008,
+     "height": 474,
+     "mask": "./assets/free/warlike/military-structures/masks/top/armor-factory.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/military-structures/iso/armor-factory.png",
+     "width": 975,
+     "height": 608,
+     "mask": "./assets/free/warlike/military-structures/masks/iso/armor-factory.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-structure-repair-workshop",
+   "name": "Atelier de réparation",
+   "category": "Buildings",
+   "role": "workshop",
+   "glb": {
+    "url": "./assets/free/warlike/military-structures/repair-workshop.glb",
+    "bytes": 147772,
+    "sha256": "31e8b443e2f21275c07e71d474624bac3ef3c91d51b29f1883f310d6f2e02ad3",
+    "triangles": 2472
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/military-structures/lod1/repair-workshop.glb",
+     "bytes": 130808,
+     "sha256": "bbc8a4e055fef85c03a41420eaafaf42b226a9fac6012b5fe6ecd7ae9f5768f9",
+     "triangles": 2140
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/military-structures/lod2/repair-workshop.glb",
+     "bytes": 62232,
+     "sha256": "f808786e45451b4e605a17ac1be9ad8c34d69a91882af17b06f97ed2cef05ce6",
+     "triangles": 946
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/military-structures/damaged/repair-workshop.glb",
+    "bytes": 134108,
+    "sha256": "89ab1b20112cedf0df0dcf829830343c65aee668e3d145870855a105ff824490"
+   },
+   "size": {
+    "width": 15.126,
+    "height": 5,
+    "length": 11.42
+   },
+   "bounds": {
+    "min": [
+     -5.5,
+     0,
+     -5.72
+    ],
+    "max": [
+     9.626,
+     5,
+     5.7
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Lift",
+     "parent": "Hull",
+     "pivot": [
+      5.6,
+      0.1,
+      2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Hoist",
+     "parent": "Hull",
+     "pivot": [
+      8.2,
+      0,
+      -4.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Hook",
+     "parent": "Hoist",
+     "pivot": [
+      8.2,
+      2,
+      -1.7
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Vehicle",
+     "parent": "Lift",
+     "pivot": [
+      5.6,
+      0.22,
+      2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Workbench",
+     "parent": "Hull",
+     "pivot": [
+      4.2,
+      0,
+      4.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Entrance",
+     "parent": "Hull",
+     "pivot": [
+      5.5,
+      0,
+      0
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "LiftRaise",
+     "duration": 3,
+     "loop": false,
+     "nodes": [
+      "Lift"
+     ]
+    },
+    {
+     "name": "HoistTurn",
+     "duration": 6,
+     "loop": true,
+     "nodes": [
+      "Hoist"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint2",
+     "color": "#3d452c"
+    },
+    {
+     "name": "Paint3",
+     "color": "#7a7450"
+    },
+    {
+     "name": "Paint1",
+     "color": "#5a6240"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "ConcreteDark",
+     "color": "#6d7073"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Wood",
+     "color": "#6b4a2a"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Insignia",
+     "color": "#c9c4b0"
+    }
+   ],
+   "animatorController": "warlike-structure-controller-repair-workshop",
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/military-structures/side/repair-workshop.png",
+     "width": 365,
+     "height": 183,
+     "mask": "./assets/free/warlike/military-structures/masks/side/repair-workshop.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/military-structures/top/repair-workshop.png",
+     "width": 485,
+     "height": 367,
+     "mask": "./assets/free/warlike/military-structures/masks/top/repair-workshop.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/military-structures/iso/repair-workshop.png",
+     "width": 585,
+     "height": 385,
+     "mask": "./assets/free/warlike/military-structures/masks/iso/repair-workshop.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-structure-drone-production-center",
+   "name": "Centre de production de drones",
+   "category": "Buildings",
+   "role": "factory",
+   "glb": {
+    "url": "./assets/free/warlike/military-structures/drone-production-center.glb",
+    "bytes": 196320,
+    "sha256": "3c688fc3954e4d5b58bd7ddd41fa0fba471196085dfb46d4fa66ed7cdc186188",
+    "triangles": 3324
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/military-structures/lod1/drone-production-center.glb",
+     "bytes": 181512,
+     "sha256": "23e9f723c3a2f7186e72db2fd22a186814dfeedf1900d6e669cd75cbd89a4395",
+     "triangles": 3044
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/military-structures/lod2/drone-production-center.glb",
+     "bytes": 44600,
+     "sha256": "2a767c866d684442a6c0d4ed7aec23a11d1077c8311b9241e8e05c14b25eeb78",
+     "triangles": 604
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/military-structures/damaged/drone-production-center.glb",
+    "bytes": 179024,
+    "sha256": "e6a8a06c417c35e8ad0170571ad387925092fbd847e077dd2c7f3df854b9d456"
+   },
+   "size": {
+    "width": 14,
+    "height": 10.53,
+    "length": 10
+   },
+   "bounds": {
+    "min": [
+     -6,
+     -0.01,
+     -5
+    ],
+    "max": [
+     8,
+     10.52,
+     5
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Shutter",
+     "parent": "Hull",
+     "pivot": [
+      5.03,
+      3.2,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Dish",
+     "parent": "Hull",
+     "pivot": [
+      3.4,
+      4.4,
+      2.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Launch",
+     "parent": "Hull",
+     "pivot": [
+      -1,
+      4.6,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Spawn",
+     "parent": "Hull",
+     "pivot": [
+      6.5,
+      0,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Entrance",
+     "parent": "Hull",
+     "pivot": [
+      5.6,
+      0,
+      0
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "ShutterOpen",
+     "duration": 2,
+     "loop": false,
+     "nodes": [
+      "Shutter"
+     ]
+    },
+    {
+     "name": "DishScan",
+     "duration": 7,
+     "loop": true,
+     "nodes": [
+      "Dish"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint2",
+     "color": "#3d452c"
+    },
+    {
+     "name": "Paint1",
+     "color": "#5a6240"
+    },
+    {
+     "name": "Paint3",
+     "color": "#7a7450"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "ConcreteDark",
+     "color": "#6d7073"
+    },
+    {
+     "name": "Concrete",
+     "color": "#8a8d8f"
+    },
+    {
+     "name": "Insignia",
+     "color": "#c9c4b0"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Wood",
+     "color": "#6b4a2a"
+    }
+   ],
+   "animatorController": "warlike-structure-controller-drone-production-center",
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/military-structures/side/drone-production-center.png",
+     "width": 320,
+     "height": 358,
+     "mask": "./assets/free/warlike/military-structures/masks/side/drone-production-center.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/military-structures/top/drone-production-center.png",
+     "width": 448,
+     "height": 320,
+     "mask": "./assets/free/warlike/military-structures/masks/top/drone-production-center.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/military-structures/iso/drone-production-center.png",
+     "width": 544,
+     "height": 488,
+     "mask": "./assets/free/warlike/military-structures/masks/iso/drone-production-center.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-structure-aircraft-hangar",
+   "name": "Hangar aéronautique",
+   "category": "Buildings",
+   "role": "hangar",
+   "glb": {
+    "url": "./assets/free/warlike/military-structures/aircraft-hangar.glb",
+    "bytes": 153440,
+    "sha256": "11300866072f2ca41af3e60961adb9b61a785daf5f6151aa1a9b891bc67210d3",
+    "triangles": 2482
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/military-structures/lod1/aircraft-hangar.glb",
+     "bytes": 140408,
+     "sha256": "4c098d3fe8d05811c383b237c75ab2237ea2f54ff757addb9ea019b08e583a71",
+     "triangles": 2234
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/military-structures/lod2/aircraft-hangar.glb",
+     "bytes": 49324,
+     "sha256": "4e70d70e85b0b345107eb19412d0e74b215f7f150a004607202ea202a207f2d1",
+     "triangles": 674
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/military-structures/damaged/aircraft-hangar.glb",
+    "bytes": 124120,
+    "sha256": "1e2b95b5e7c978abae33f93ed33c282ebf5465ed94e632b74a17ed67b37ba817"
+   },
+   "size": {
+    "width": 27,
+    "height": 8.21,
+    "length": 20.607
+   },
+   "bounds": {
+    "min": [
+     -11,
+     -0.01,
+     -10
+    ],
+    "max": [
+     16,
+     8.2,
+     10.606
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_L",
+     "parent": "Hull",
+     "pivot": [
+      9.06,
+      0,
+      3.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_R",
+     "parent": "Hull",
+     "pivot": [
+      9.06,
+      0,
+      -3.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Windsock",
+     "parent": "Hull",
+     "pivot": [
+      14,
+      5,
+      9.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Aircraft",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Entrance",
+     "parent": "Hull",
+     "pivot": [
+      11,
+      0,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Guard",
+     "parent": "Hull",
+     "pivot": [
+      12,
+      0,
+      9
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "DoorsOpen",
+     "duration": 2.4,
+     "loop": false,
+     "nodes": [
+      "Door_L",
+      "Door_R"
+     ]
+    },
+    {
+     "name": "WindsockSwing",
+     "duration": 4,
+     "loop": true,
+     "nodes": [
+      "Windsock"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint2",
+     "color": "#3d452c"
+    },
+    {
+     "name": "Paint3",
+     "color": "#7a7450"
+    },
+    {
+     "name": "Paint1",
+     "color": "#5a6240"
+    },
+    {
+     "name": "ConcreteDark",
+     "color": "#6d7073"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Insignia",
+     "color": "#c9c4b0"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    },
+    {
+     "name": "Wood",
+     "color": "#6b4a2a"
+    }
+   ],
+   "animatorController": "warlike-structure-controller-aircraft-hangar",
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/military-structures/side/aircraft-hangar.png",
+     "width": 659,
+     "height": 305,
+     "mask": "./assets/free/warlike/military-structures/masks/side/aircraft-hangar.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/military-structures/top/aircraft-hangar.png",
+     "width": 865,
+     "height": 659,
+     "mask": "./assets/free/warlike/military-structures/masks/top/aircraft-hangar.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/military-structures/iso/aircraft-hangar.png",
+     "width": 1041,
+     "height": 597,
+     "mask": "./assets/free/warlike/military-structures/masks/iso/aircraft-hangar.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-structure-airfield-tower",
+   "name": "Tour de contrôle",
+   "category": "Buildings",
+   "role": "control-tower",
+   "glb": {
+    "url": "./assets/free/warlike/military-structures/airfield-tower.glb",
+    "bytes": 157596,
+    "sha256": "2a19449cd323eb67ea255cd030432fe4eb3258f8457939618c52b24cc51fe067",
+    "triangles": 2564
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/military-structures/lod1/airfield-tower.glb",
+     "bytes": 153944,
+     "sha256": "bf990c661d6939f3706f8f05dd1d63725f0704d688945e9b54316695e6eb8f17",
+     "triangles": 2496
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/military-structures/lod2/airfield-tower.glb",
+     "bytes": 36376,
+     "sha256": "3c357d7711929995f4a93d99c42284d558ae7639817087917224fceecca04cdd",
+     "triangles": 428
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/military-structures/damaged/airfield-tower.glb",
+    "bytes": 155836,
+    "sha256": "b42286748004553af2f6d9cba2e88b1834a5c4fbe138ed143875acea05f416e0"
+   },
+   "size": {
+    "width": 16,
+    "height": 16.82,
+    "length": 10
+   },
+   "bounds": {
+    "min": [
+     -5,
+     0,
+     -5
+    ],
+    "max": [
+     11,
+     16.82,
+     5
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Radar",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      13.7,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Controller",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      11.4,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Entrance",
+     "parent": "Hull",
+     "pivot": [
+      9.8,
+      0,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Beam",
+     "parent": "Radar",
+     "pivot": [
+      1.7,
+      14.6,
+      0
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "RadarSpin",
+     "duration": 4,
+     "loop": true,
+     "nodes": [
+      "Radar"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Concrete",
+     "color": "#8a8d8f"
+    },
+    {
+     "name": "ConcreteDark",
+     "color": "#6d7073"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Paint1",
+     "color": "#5a6240"
+    },
+    {
+     "name": "Paint3",
+     "color": "#7a7450"
+    },
+    {
+     "name": "Paint2",
+     "color": "#3d452c"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Insignia",
+     "color": "#c9c4b0"
+    }
+   ],
+   "animatorController": "warlike-structure-controller-airfield-tower",
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/military-structures/side/airfield-tower.png",
+     "width": 321,
+     "height": 553,
+     "mask": "./assets/free/warlike/military-structures/masks/side/airfield-tower.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/military-structures/top/airfield-tower.png",
+     "width": 513,
+     "height": 321,
+     "mask": "./assets/free/warlike/military-structures/masks/top/airfield-tower.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/military-structures/iso/airfield-tower.png",
+     "width": 589,
+     "height": 621,
+     "mask": "./assets/free/warlike/military-structures/masks/iso/airfield-tower.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-structure-helipad",
+   "name": "Héliport",
+   "category": "Buildings",
+   "role": "helipad",
+   "glb": {
+    "url": "./assets/free/warlike/military-structures/helipad.glb",
+    "bytes": 185820,
+    "sha256": "6a4d5db42b1620332d6dfa8600d1168564c24735f513f95d0ece4649235be157",
+    "triangles": 3364
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/military-structures/lod1/helipad.glb",
+     "bytes": 137924,
+     "sha256": "cce78f17b31e00c1679e04d508d98c699a63ff10b636a9708dc6ffe72cb912f3",
+     "triangles": 2476
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/military-structures/lod2/helipad.glb",
+     "bytes": 68108,
+     "sha256": "e80f5984ccba35078b66188769e72c749a269143c1b1a83ad5e83e6038ca93f0",
+     "triangles": 1148
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/military-structures/damaged/helipad.glb",
+    "bytes": 182364,
+    "sha256": "ac49c7cbee7981a5763c619d76afec6710394d19fc164f17bde56290b88db126"
+   },
+   "size": {
+    "width": 18.7,
+    "height": 5.094,
+    "length": 18
+   },
+   "bounds": {
+    "min": [
+     -9,
+     0,
+     -9
+    ],
+    "max": [
+     9.7,
+     5.094,
+     9
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Windsock",
+     "parent": "Hull",
+     "pivot": [
+      8.6,
+      5,
+      -6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Aircraft",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.24,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Hose",
+     "parent": "Hull",
+     "pivot": [
+      -8.2,
+      0.5,
+      8.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Guard",
+     "parent": "Hull",
+     "pivot": [
+      9,
+      0.2,
+      7
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "WindsockSwing",
+     "duration": 4,
+     "loop": true,
+     "nodes": [
+      "Windsock"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "ConcreteDark",
+     "color": "#6d7073"
+    },
+    {
+     "name": "Concrete",
+     "color": "#8a8d8f"
+    },
+    {
+     "name": "Insignia",
+     "color": "#c9c4b0"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Paint1",
+     "color": "#5a6240"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    }
+   ],
+   "animatorController": "warlike-structure-controller-helipad",
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/military-structures/side/helipad.png",
+     "width": 577,
+     "height": 202,
+     "mask": "./assets/free/warlike/military-structures/masks/side/helipad.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/military-structures/top/helipad.png",
+     "width": 599,
+     "height": 577,
+     "mask": "./assets/free/warlike/military-structures/masks/top/helipad.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/military-structures/iso/helipad.png",
+     "width": 822,
+     "height": 511,
+     "mask": "./assets/free/warlike/military-structures/masks/iso/helipad.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-structure-shipyard",
+   "name": "Chantier naval",
+   "category": "Buildings",
+   "role": "shipyard",
+   "glb": {
+    "url": "./assets/free/warlike/military-structures/shipyard.glb",
+    "bytes": 350252,
+    "sha256": "0b1802c375a4bb92925fc94c9345fd92f78bac7048fb8f18902c387daa0ccd00",
+    "triangles": 6088
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/military-structures/lod1/shipyard.glb",
+     "bytes": 333844,
+     "sha256": "313016d3242a45b2ab0338967bdbc024dfc9d883667f0468e4cbd2d5c02585ad",
+     "triangles": 5780
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/military-structures/lod2/shipyard.glb",
+     "bytes": 107864,
+     "sha256": "4eb9acc154b6535a24c6f04fb885155f038dbd9e995340b294cab54d1d2641f3",
+     "triangles": 1728
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/military-structures/damaged/shipyard.glb",
+    "bytes": 327764,
+    "sha256": "efb673df29850fdea054ab34820d2f65f070367b874d6888c1c577a161026ee5"
+   },
+   "size": {
+    "width": 28.49,
+    "height": 10.81,
+    "length": 16.62
+   },
+   "bounds": {
+    "min": [
+     -15,
+     -0.01,
+     -5.9
+    ],
+    "max": [
+     13.49,
+     10.8,
+     10.72
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Gate",
+     "parent": "Hull",
+     "pivot": [
+      13.2,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Gantry",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Hook",
+     "parent": "Gantry",
+     "pivot": [
+      0,
+      5.3,
+      1.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Ship",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.3,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Spawn",
+     "parent": "Hull",
+     "pivot": [
+      16,
+      0,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Entrance",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0,
+      8.6
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "GantryMove",
+     "duration": 10,
+     "loop": true,
+     "nodes": [
+      "Gantry"
+     ]
+    },
+    {
+     "name": "GateOpen",
+     "duration": 4,
+     "loop": false,
+     "nodes": [
+      "Gate"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "ConcreteDark",
+     "color": "#6d7073"
+    },
+    {
+     "name": "Concrete",
+     "color": "#8a8d8f"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Wood",
+     "color": "#6b4a2a"
+    },
+    {
+     "name": "Paint1",
+     "color": "#5a6240"
+    },
+    {
+     "name": "Paint3",
+     "color": "#7a7450"
+    },
+    {
+     "name": "Paint2",
+     "color": "#3d452c"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Insignia",
+     "color": "#c9c4b0"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    }
+   ],
+   "animatorController": "warlike-structure-controller-shipyard",
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/military-structures/side/shipyard.png",
+     "width": 533,
+     "height": 380,
+     "mask": "./assets/free/warlike/military-structures/masks/side/shipyard.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/military-structures/top/shipyard.png",
+     "width": 913,
+     "height": 532,
+     "mask": "./assets/free/warlike/military-structures/masks/top/shipyard.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/military-structures/iso/shipyard.png",
+     "width": 933,
+     "height": 621,
+     "mask": "./assets/free/warlike/military-structures/masks/iso/shipyard.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-structure-military-port",
+   "name": "Port militaire (quai)",
+   "category": "Buildings",
+   "role": "port",
+   "glb": {
+    "url": "./assets/free/warlike/military-structures/military-port.glb",
+    "bytes": 163844,
+    "sha256": "467685ca339b5fc9d99adb8eb2423e1ebd17c9b483beeebf37dd2aaea8261259",
+    "triangles": 3000
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/military-structures/lod1/military-port.glb",
+     "bytes": 136180,
+     "sha256": "b386e9c8f1f56ecc419e9ff08348e9218cd1f2118faee314637f389f2ece8760",
+     "triangles": 2416
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/military-structures/lod2/military-port.glb",
+     "bytes": 69736,
+     "sha256": "884df1eae51db66ce5c810c6b19f8d43f4f820bbf58ca39627d133cb6cde58fe",
+     "triangles": 1212
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/military-structures/damaged/military-port.glb",
+    "bytes": 132636,
+    "sha256": "c2868f6e9821972061a499adc15461f37b46645a6bb15620d0c479cf950d53f0"
+   },
+   "size": {
+    "width": 24,
+    "height": 12.703,
+    "length": 10.004
+   },
+   "bounds": {
+    "min": [
+     -12,
+     0,
+     -4
+    ],
+    "max": [
+     12,
+     12.703,
+     6.004
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "CraneBase",
+     "parent": "Hull",
+     "pivot": [
+      -5,
+      1.9,
+      -1.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "CraneBoom",
+     "parent": "CraneBase",
+     "pivot": [
+      -5,
+      8.2,
+      -1.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Hook",
+     "parent": "CraneBoom",
+     "pivot": [
+      -5,
+      5.8,
+      5.9
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Ship",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0,
+      7
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.9,
+      1.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Entrance",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.9,
+      -4.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Guard",
+     "parent": "Hull",
+     "pivot": [
+      10,
+      1.9,
+      -3
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "CraneTurn",
+     "duration": 8,
+     "loop": true,
+     "nodes": [
+      "CraneBase"
+     ]
+    },
+    {
+     "name": "CraneLift",
+     "duration": 3,
+     "loop": false,
+     "nodes": [
+      "CraneBoom"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Concrete",
+     "color": "#8a8d8f"
+    },
+    {
+     "name": "ConcreteDark",
+     "color": "#6d7073"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Paint1",
+     "color": "#5a6240"
+    },
+    {
+     "name": "Paint2",
+     "color": "#3d452c"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    },
+    {
+     "name": "Paint3",
+     "color": "#7a7450"
+    },
+    {
+     "name": "Wood",
+     "color": "#6b4a2a"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Insignia",
+     "color": "#c9c4b0"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    }
+   ],
+   "animatorController": "warlike-structure-controller-military-port",
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/military-structures/side/military-port.png",
+     "width": 320,
+     "height": 421,
+     "mask": "./assets/free/warlike/military-structures/masks/side/military-port.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/military-structures/top/military-port.png",
+     "width": 768,
+     "height": 320,
+     "mask": "./assets/free/warlike/military-structures/masks/top/military-port.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/military-structures/iso/military-port.png",
+     "width": 725,
+     "height": 559,
+     "mask": "./assets/free/warlike/military-structures/masks/iso/military-port.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-structure-field-hospital",
+   "name": "Hôpital de campagne",
+   "category": "Buildings",
+   "role": "hospital",
+   "glb": {
+    "url": "./assets/free/warlike/military-structures/field-hospital.glb",
+    "bytes": 294824,
+    "sha256": "67d00b6e5819941746134dcec17b29eccc8dde080f14235b42c13f24d8ebd589",
+    "triangles": 5252
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/military-structures/lod1/field-hospital.glb",
+     "bytes": 208748,
+     "sha256": "7f1bb5c81409c9ef702035309fe7f0feb58cd12f3bc90b8bab482b33f830fdee",
+     "triangles": 3700
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/military-structures/lod2/field-hospital.glb",
+     "bytes": 83960,
+     "sha256": "9f86e4995626664a0b5efa6cad152081d961839655d7b46695b979563c8d0d49",
+     "triangles": 1352
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/military-structures/damaged/field-hospital.glb",
+    "bytes": 237676,
+    "sha256": "1d190e813070dd71b62ec7399ddc8004027d976ba7cc85b0613e00dc8ca84df6"
+   },
+   "size": {
+    "width": 16.9,
+    "height": 4.01,
+    "length": 14.7
+   },
+   "bounds": {
+    "min": [
+     -8.4,
+     -0.01,
+     -7.35
+    ],
+    "max": [
+     8.5,
+     4,
+     7.35
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Entrance",
+     "parent": "Hull",
+     "pivot": [
+      7.4,
+      0,
+      -3.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Stretcher",
+     "parent": "Hull",
+     "pivot": [
+      7.4,
+      0.32,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Vehicle",
+     "parent": "Hull",
+     "pivot": [
+      10,
+      0,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      -8,
+      1.65,
+      -2.4
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint3",
+     "color": "#7a7450"
+    },
+    {
+     "name": "Paint1",
+     "color": "#5a6240"
+    },
+    {
+     "name": "Paint2",
+     "color": "#3d452c"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Insignia",
+     "color": "#c9c4b0"
+    },
+    {
+     "name": "MedicMark",
+     "color": "#2f8f5b"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    },
+    {
+     "name": "Canvas",
+     "color": "#6a6a4a"
+    },
+    {
+     "name": "Wood",
+     "color": "#6b4a2a"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    }
+   ],
+   "animatorController": "warlike-structure-controller-barracks-tent",
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/military-structures/side/field-hospital.png",
+     "width": 471,
+     "height": 163,
+     "mask": "./assets/free/warlike/military-structures/masks/side/field-hospital.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/military-structures/top/field-hospital.png",
+     "width": 541,
+     "height": 471,
+     "mask": "./assets/free/warlike/military-structures/masks/top/field-hospital.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/military-structures/iso/field-hospital.png",
+     "width": 635,
+     "height": 364,
+     "mask": "./assets/free/warlike/military-structures/masks/iso/field-hospital.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-structure-logistics-warehouse",
+   "name": "Entrepôt logistique",
+   "category": "Buildings",
+   "role": "warehouse",
+   "glb": {
+    "url": "./assets/free/warlike/military-structures/logistics-warehouse.glb",
+    "bytes": 254368,
+    "sha256": "8ce47c139f66281f9b4ada376b02c2d40105e00b95c92705e3939ea1264f605e",
+    "triangles": 4366
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/military-structures/lod1/logistics-warehouse.glb",
+     "bytes": 218240,
+     "sha256": "e0dea8ce407dea62b0b22d83dd8a4bc2f24a4cd7a6de12e96b888f69fcb771ed",
+     "triangles": 3686
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/military-structures/lod2/logistics-warehouse.glb",
+     "bytes": 72752,
+     "sha256": "8527c5bc9dd62607915f70825fc6daafc7fdc8457a74e1f810da01f153f56415",
+     "triangles": 1140
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/military-structures/damaged/logistics-warehouse.glb",
+    "bytes": 176864,
+    "sha256": "2ff1deae6e7be22ab7f05faa4a7b993a0894779c813cb339944eb72d7813730e"
+   },
+   "size": {
+    "width": 22,
+    "height": 5.61,
+    "length": 11
+   },
+   "bounds": {
+    "min": [
+     -9,
+     -0.01,
+     -5.5
+    ],
+    "max": [
+     13,
+     5.6,
+     5.5
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Dock1",
+     "parent": "Hull",
+     "pivot": [
+      7.03,
+      3.3,
+      -2.8
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Dock2",
+     "parent": "Hull",
+     "pivot": [
+      7.03,
+      3.3,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Dock3",
+     "parent": "Hull",
+     "pivot": [
+      7.03,
+      3.3,
+      2.8
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Vehicle",
+     "parent": "Hull",
+     "pivot": [
+      11.5,
+      0,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      8,
+      1.1,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Entrance",
+     "parent": "Hull",
+     "pivot": [
+      9,
+      0,
+      3.5
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "DocksOpen",
+     "duration": 2,
+     "loop": false,
+     "nodes": [
+      "Dock1",
+      "Dock2",
+      "Dock3"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#5a6240"
+    },
+    {
+     "name": "Paint2",
+     "color": "#3d452c"
+    },
+    {
+     "name": "Paint3",
+     "color": "#7a7450"
+    },
+    {
+     "name": "ConcreteDark",
+     "color": "#6d7073"
+    },
+    {
+     "name": "Concrete",
+     "color": "#8a8d8f"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Insignia",
+     "color": "#c9c4b0"
+    },
+    {
+     "name": "Wood",
+     "color": "#6b4a2a"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    }
+   ],
+   "animatorController": "warlike-structure-controller-logistics-warehouse",
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/military-structures/side/logistics-warehouse.png",
+     "width": 353,
+     "height": 215,
+     "mask": "./assets/free/warlike/military-structures/masks/side/logistics-warehouse.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/military-structures/top/logistics-warehouse.png",
+     "width": 705,
+     "height": 353,
+     "mask": "./assets/free/warlike/military-structures/masks/top/logistics-warehouse.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/military-structures/iso/logistics-warehouse.png",
+     "width": 747,
+     "height": 422,
+     "mask": "./assets/free/warlike/military-structures/masks/iso/logistics-warehouse.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-structure-modular-fortification",
+   "name": "Fortification modulaire",
+   "category": "Props",
+   "role": "fortification",
+   "glb": {
+    "url": "./assets/free/warlike/military-structures/modular-fortification.glb",
+    "bytes": 69692,
+    "sha256": "0b67b61fdbce5529d612c4de3b393946a243f2a757341dc230a382b139414fc2",
+    "triangles": 1296
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/military-structures/lod1/modular-fortification.glb",
+     "bytes": 66120,
+     "sha256": "684b2c87faaf55d9f4c8fe5ff666f5082190a3d92bbfb5f767c1884d49b45f6d",
+     "triangles": 1176
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/military-structures/lod2/modular-fortification.glb",
+     "bytes": 33060,
+     "sha256": "2591a27c9474981e65ed1e6fe721b0f825d13a24e01361aefd56c51d5d9625fc",
+     "triangles": 480
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/military-structures/damaged/modular-fortification.glb",
+    "bytes": 61812,
+    "sha256": "f7f44c79ff6bb9be55ecc04d588cec24d82d5483dc84848257e32732f089d8b0"
+   },
+   "size": {
+    "width": 6.24,
+    "height": 3.617,
+    "length": 2.5
+   },
+   "bounds": {
+    "min": [
+     -3.12,
+     0,
+     -1.6
+    ],
+    "max": [
+     3.12,
+     3.617,
+     0.9
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Gunner",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.8,
+      -1.1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cover",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0,
+      -2
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Concrete",
+     "color": "#8a8d8f"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    },
+    {
+     "name": "ConcreteDark",
+     "color": "#6d7073"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "Wood",
+     "color": "#6b4a2a"
+    },
+    {
+     "name": "Sandbag",
+     "color": "#a39468"
+    }
+   ],
+   "animatorController": "warlike-structure-controller-barracks-tent",
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/military-structures/side/modular-fortification.png",
+     "width": 81,
+     "height": 129,
+     "mask": "./assets/free/warlike/military-structures/masks/side/modular-fortification.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/military-structures/top/modular-fortification.png",
+     "width": 199,
+     "height": 81,
+     "mask": "./assets/free/warlike/military-structures/masks/top/modular-fortification.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/military-structures/iso/modular-fortification.png",
+     "width": 196,
+     "height": 179,
+     "mask": "./assets/free/warlike/military-structures/masks/iso/modular-fortification.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-structure-trench-section",
+   "name": "Tranchée modulaire",
+   "category": "Props",
+   "role": "trench",
+   "glb": {
+    "url": "./assets/free/warlike/military-structures/trench-section.glb",
+    "bytes": 352204,
+    "sha256": "fe3b979fc2b8fd646900adb4c8ce3ca0416409dd39357e2f90617961b17cf0a5",
+    "triangles": 6280
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/military-structures/lod1/trench-section.glb",
+     "bytes": 348084,
+     "sha256": "a8a50157d48ac580b5fd4da14a7a9a5d11ade55d8ab880c96e10a040e9aac778",
+     "triangles": 6216
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/military-structures/lod2/trench-section.glb",
+     "bytes": 141476,
+     "sha256": "e4fb2e241339ed585e8e1464847cb9a5d85ee32309d6af96f2751e4062923953",
+     "triangles": 2496
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/military-structures/damaged/trench-section.glb",
+    "bytes": 319632,
+    "sha256": "f97d8d4b5f6ceded99e4664f5c182e28acd490edc974587ae493348a3a85e183"
+   },
+   "size": {
+    "width": 8.1,
+    "height": 1.946,
+    "length": 6.4
+   },
+   "bounds": {
+    "min": [
+     -4.05,
+     0,
+     -3.2
+    ],
+    "max": [
+     4.05,
+     1.946,
+     3.2
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Gunner",
+     "parent": "Hull",
+     "pivot": [
+      -1,
+      0.1,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cover",
+     "parent": "Hull",
+     "pivot": [
+      1,
+      0.1,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Entrance",
+     "parent": "Hull",
+     "pivot": [
+      4.2,
+      0.1,
+      0
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Earth",
+     "color": "#6b5a3c"
+    },
+    {
+     "name": "Wood",
+     "color": "#6b4a2a"
+    },
+    {
+     "name": "Sandbag",
+     "color": "#a39468"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "Paint2",
+     "color": "#3d452c"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    }
+   ],
+   "animatorController": "warlike-structure-controller-barracks-tent",
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/military-structures/side/trench-section.png",
+     "width": 205,
+     "height": 79,
+     "mask": "./assets/free/warlike/military-structures/masks/side/trench-section.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/military-structures/top/trench-section.png",
+     "width": 259,
+     "height": 205,
+     "mask": "./assets/free/warlike/military-structures/masks/top/trench-section.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/military-structures/iso/trench-section.png",
+     "width": 327,
+     "height": 190,
+     "mask": "./assets/free/warlike/military-structures/masks/iso/trench-section.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-structure-mobile-bridge",
+   "name": "Pont militaire mobile",
+   "category": "Buildings",
+   "role": "bridge",
+   "glb": {
+    "url": "./assets/free/warlike/military-structures/mobile-bridge.glb",
+    "bytes": 168544,
+    "sha256": "cfd18cb54cb134501d7353035475b4152ba3718325c4c38b953ea2e5023b8be5",
+    "triangles": 2922
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/military-structures/lod1/mobile-bridge.glb",
+     "bytes": 115980,
+     "sha256": "b85b7f6006e00f29ad0306204b92f8dd24d83e88cf7e7db8c6b67a9e87713db6",
+     "triangles": 1962
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/military-structures/lod2/mobile-bridge.glb",
+     "bytes": 35056,
+     "sha256": "672695e63505ae66ad9a8b3e1a66244badce56f0affad6f0fad82c9eadc221e2",
+     "triangles": 424
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/military-structures/damaged/mobile-bridge.glb",
+    "bytes": 153732,
+    "sha256": "b774c280a17ceaed6b5f90039b9e56a559a2c21726e5c6f343c61d4dc1118ea4"
+   },
+   "size": {
+    "width": 22.648,
+    "height": 2.376,
+    "length": 7.8
+   },
+   "bounds": {
+    "min": [
+     -11.022,
+     -0.016,
+     -3.9
+    ],
+    "max": [
+     11.626,
+     2.36,
+     3.9
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Ramp_A",
+     "parent": "Hull",
+     "pivot": [
+      7,
+      1.3,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Ramp_B",
+     "parent": "Hull",
+     "pivot": [
+      -7,
+      1.3,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Vehicle",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.3,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_EndA",
+     "parent": "Hull",
+     "pivot": [
+      11.2,
+      0,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_EndB",
+     "parent": "Hull",
+     "pivot": [
+      -11.2,
+      0,
+      0
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "RampsRaise",
+     "duration": 3,
+     "loop": false,
+     "nodes": [
+      "Ramp_A",
+      "Ramp_B"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#5a6240"
+    },
+    {
+     "name": "Paint3",
+     "color": "#7a7450"
+    },
+    {
+     "name": "Paint2",
+     "color": "#3d452c"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Insignia",
+     "color": "#c9c4b0"
+    }
+   ],
+   "animatorController": "warlike-structure-controller-mobile-bridge",
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/military-structures/side/mobile-bridge.png",
+     "width": 251,
+     "height": 116,
+     "mask": "./assets/free/warlike/military-structures/masks/side/mobile-bridge.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/military-structures/top/mobile-bridge.png",
+     "width": 725,
+     "height": 251,
+     "mask": "./assets/free/warlike/military-structures/masks/top/mobile-bridge.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/military-structures/iso/mobile-bridge.png",
+     "width": 621,
+     "height": 311,
+     "mask": "./assets/free/warlike/military-structures/masks/iso/mobile-bridge.png"
     }
    }
   },
@@ -2252,7 +5638,7 @@
     },
     "top": {
      "url": "./assets/free/warlike/military-structures/top/hesco-wall.png",
-     "width": 49,
+     "width": 50,
      "height": 154,
      "mask": "./assets/free/warlike/military-structures/masks/top/hesco-wall.png"
     },
@@ -2371,20 +5757,20 @@
    "sprites": {
     "side": {
      "url": "./assets/free/warlike/military-structures/side/concrete-barrier.png",
-     "width": 26,
-     "height": 47,
+     "width": 27,
+     "height": 48,
      "mask": "./assets/free/warlike/military-structures/masks/side/concrete-barrier.png"
     },
     "top": {
      "url": "./assets/free/warlike/military-structures/top/concrete-barrier.png",
-     "width": 196,
-     "height": 26,
+     "width": 195,
+     "height": 27,
      "mask": "./assets/free/warlike/military-structures/masks/top/concrete-barrier.png"
     },
     "iso": {
      "url": "./assets/free/warlike/military-structures/iso/concrete-barrier.png",
-     "width": 156,
-     "height": 102,
+     "width": 157,
+     "height": 103,
      "mask": "./assets/free/warlike/military-structures/masks/iso/concrete-barrier.png"
     }
    }
@@ -2494,14 +5880,14 @@
     },
     "top": {
      "url": "./assets/free/warlike/military-structures/top/tank-trap.png",
-     "width": 187,
+     "width": 188,
      "height": 77,
      "mask": "./assets/free/warlike/military-structures/masks/top/tank-trap.png"
     },
     "iso": {
      "url": "./assets/free/warlike/military-structures/iso/tank-trap.png",
-     "width": 143,
-     "height": 101,
+     "width": 144,
+     "height": 102,
      "mask": "./assets/free/warlike/military-structures/masks/iso/tank-trap.png"
     }
    }
@@ -2614,7 +6000,7 @@
     "side": {
      "url": "./assets/free/warlike/military-structures/side/barbed-wire.png",
      "width": 48,
-     "height": 57,
+     "height": 58,
      "mask": "./assets/free/warlike/military-structures/masks/side/barbed-wire.png"
     },
     "top": {
@@ -2625,7 +6011,7 @@
     },
     "iso": {
      "url": "./assets/free/warlike/military-structures/iso/barbed-wire.png",
-     "width": 167,
+     "width": 168,
      "height": 120,
      "mask": "./assets/free/warlike/military-structures/masks/iso/barbed-wire.png"
     }

@@ -172,3 +172,5 @@ export const ARMOR=[
     {name:'ArmDig',duration:4,loop:true,tracks:[swing('Arm1','x',[[0,0],[.5,24],[1,0]]),swing('Arm2','x',[[0,0],[.5,-30],[1,0]]),swing('Bucket','x',[[0,0],[.4,50],[.7,-20],[1,0]])]},hatchClip(['Hatch_Commander','Hatch_Driver'])]}},
 ];
 void PI;
+// Shared with the other families (land.mjs).
+export {SIDES,cupola,aerials,drive,turretClips,hatchClip};

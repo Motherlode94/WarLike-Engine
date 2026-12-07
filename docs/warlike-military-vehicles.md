@@ -58,3 +58,28 @@ Sources dans `scripts/assets/warlike-vehicles/` : `kit.mjs` (nœuds, peinture, c
 - **Pas de textures** : couleurs de matériaux seulement, comme le reste de la collection militaire.
 - 30 à 105 appels de dessin par véhicule au LOD 0 (un par pièce et par matériau) : c'est le prix des pièces indépendantes.
 - Les épaves ne sont pas animées et n'ont pas de LOD.
+
+## Lot MIL.03 — Véhicules terrestres (12)
+
+Recette : `scripts/assets/warlike-vehicles/land.mjs`, même kit et mêmes sorties que le lot MIL.02 (GLB, LOD 1 et 2, épave, profil / dessus / isométrie à 32 px par mètre). Pack `warlike-military-land`.
+
+| Identifiant | Véhicule | Pièces mobiles propres | Clips en plus de `Drive`, `Reverse`, `Steer` |
+|---|---|---|---|
+| `military-jeep` | Jeep militaire | `Windshield` | `WindshieldFold` |
+| `light-tactical-vehicle` | Véhicule tactique léger | quatre portes, `Hatch_Commander` | `DoorsOpen`, `HatchOpen` |
+| `military-motorbike` | Moto militaire | `Fork`, `Wheel_F`, `Wheel_B` | — |
+| `military-quad` | Quad militaire | `Handlebar` | — |
+| `transport-truck` | Camion de transport 6×6 bâché | `Door_L/R`, `Tailgate` | `DoorsOpen`, `TailgateOpen` |
+| `tanker-truck` | Camion-citerne 6×6 | `HoseReel`, `Manhole1…3` | `DoorsOpen`, `HoseUnreel`, `ManholesOpen` |
+| `military-ambulance` | Ambulance militaire | `RearDoor_L/R` | `DoorsOpen`, `RearDoorsOpen` |
+| `armored-jeep` | Jeep blindée | `Cupola`, `Barrel`, quatre portes | `DoorsOpen`, `TurretSweep`, `GunElevate`, `Fire`, `HatchOpen` |
+| `military-pickup` | Pickup militaire armé | `Mount`, `Barrel`, `Tailgate` | `DoorsOpen`, `TailgateOpen`, `TurretSweep`, `GunElevate`, `Fire` |
+| `mrap` | MRAP à coque en V | `Cupola`, `Barrel`, `RearDoor` | `DoorsOpen`, `TurretSweep`, `GunElevate`, `Fire`, `HatchOpen` |
+| `supply-truck` | Camion de ravitaillement 8×8 | `CraneBase`, `CraneBoom`, `Tailgate` | `DoorsOpen`, `TailgateOpen`, `CraneTurn`, `CraneLift` |
+| `workshop-truck` | Camion-atelier 6×6 | `Shutter_L/R`, `RearDoor`, `LampMast` | `DoorsOpen`, `ShuttersOpen`, `LampSweep` |
+
+- Direction : les roues avant pendent d'un nœud `Steer_L` / `Steer_R` (la fourche `Fork` sur la moto) qui tourne autour de Y ; `Drive` fait tourner les roues, `Steer` les braque. Le jeu déplace le véhicule.
+- Sockets communs : `Socket_Driver`, `Socket_Exhaust` ; selon le rôle `Socket_Commander`, `Socket_Passengers`, `Socket_Cargo`, `Socket_Gunner`, `Socket_Muzzle`, `Socket_Hose`, `Socket_Hook`, `Socket_Stretcher`, `Socket_Workbench`, `Socket_Lamp`.
+- L'ambulance porte un marquage médical fictif (croix verte sur fond blanc, matériau `MedicMark`), pas un emblème protégé.
+- Les modèles Kit 2 correspondants (`scout-jeep`, `patrol-4x4`, `motorbike`, `quad-bike`, `military-truck`, `fuel-tanker`, `ambulance`) restent en place, identifiants et chemins inchangés.
+- Non vérifié en navigateur : rendu, lecture des clips et échange de palettes dans l'éditeur.

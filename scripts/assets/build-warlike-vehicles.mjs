@@ -7,10 +7,11 @@ import {join,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {Vehicle,writeVehicleGlb,MATERIALS} from './warlike-vehicles/kit.mjs';
 import {ARMOR} from './warlike-vehicles/armor.mjs';
+import {LAND} from './warlike-vehicles/land.mjs';
 import {ARMIES,palette} from './warlike-characters/military.mjs';
 const arg=name=>{const i=process.argv.indexOf(name);return i<0?null:process.argv[i+1]};
 const root=join(dirname(fileURLToPath(import.meta.url)),'..','..'),DIR='assets/free/warlike/military-vehicles',check=process.argv.includes('--check'),only=arg('--only');
-export const FAMILIES=[{id:'armor',lot:'MIL.02',name:'Chars et blindés',vehicles:ARMOR}];
+export const FAMILIES=[{id:'armor',lot:'MIL.02',name:'Chars et blindés',vehicles:ARMOR},{id:'land',lot:'MIL.03',name:'Véhicules terrestres',vehicles:LAND}];
 export const LOD_DETAILS=[.55,.3],LOD_DISTANCES=[40,110],TRIANGLE_BUDGET=12000;
 // One geometry, many liveries: the seven factions and four neutral environments as palettes of Paint1..3 and Insignia.
 const ENV={forêt:'forest',désert:'desert',urbain:'urban',hiver:'winter'};

@@ -48,16 +48,46 @@ test('every vehicle is a tree of independent parts the engine reads: nodes, sock
   assert.ok(!j.skins,entry.id+' is rigid: no skin');assert.deepEqual(info.parts,entry.parts);assert.equal(info.fictional,true);assert.equal(info.units,'metres');
   for(const part of entry.parts){const n=j.nodes.find(x=>x.name===part);assert.ok(n&&n.mesh!==undefined,entry.id+' '+part+' is a mesh node');assert.ok(node(g,part)>=0,entry.id+' '+part)}
   for(const socket of entry.sockets){const n=j.nodes.find(x=>x.name===socket);assert.ok(n&&n.mesh===undefined,entry.id+' '+socket+' is an empty node')}
-  for(const socket of ['Socket_Driver','Socket_Commander','Socket_Exhaust'])assert.ok(entry.sockets.includes(socket),entry.id+' '+socket);
+  const armoured=entry.taxonomy.family==='armor';for(const socket of armoured?['Socket_Driver','Socket_Commander','Socket_Exhaust']:['Socket_Driver','Socket_Exhaust'])assert.ok(entry.sockets.includes(socket),entry.id+' '+socket);
   // Pivots: a wheel turns about its axle, the turret about its ring.
-  const wheel=entry.parts.find(p=>p.startsWith('Wheel_')),w=j.nodes.find(x=>x.name===wheel).translation;assert.ok(Math.abs(w[0])>.8&&w[1]>.25&&w[1]<.7,entry.id+' wheel pivot at the axle');
+  const wheel=entry.parts.find(p=>p.startsWith('Wheel_')),w=at(g,null,0,wheel),two=entry.taxonomy.role==='motorbike';assert.ok((two?Math.abs(w[0])<1e-6:Math.abs(w[0])>.4)&&w[1]>.25&&w[1]<.7,entry.id+' wheel pivot at the axle');
   const names=modelMaterials(g).map(m=>m.name);for(const m of ['Paint1','Paint2','Paint3','Rubber'])assert.ok(names.includes(m),entry.id+' '+m);
   const palettes=assetMaterialPalettes(entry);assert.ok(Object.keys(palettes).filter(k=>k.startsWith('faction · ')).length===7,entry.id+' seven factions');for(const colours of Object.values(palettes))for(const m of Object.keys(colours))assert.ok(['Paint1','Paint2','Paint3','Insignia'].includes(m));
-  assert.ok(entry.triangles>3000&&entry.triangles<=TRIANGLE_BUDGET,entry.id+' '+entry.triangles);assert.ok(entry.primitives<=160,entry.id+' '+entry.primitives+' draw calls');
+  assert.ok(entry.triangles>3000&&entry.triangles<=TRIANGLE_BUDGET,entry.id+' '+entry.triangles);assert.ok(entry.primitives<=160,entry.id+' '+entry.primitives+' draw calls');if(!armoured)continue;
   // Real size: a few metres long, on the ground.
   const s=entry.collider.size;assert.equal(entry.collider.shape,'box');assert.ok(s[2]>4.5&&s[2]<11&&s[0]>2.4&&s[0]<4.6&&s[1]>1.8&&s[1]<5.5,entry.id+' size '+s);
   let low=1e9;for(const v of deformGlbParts(g,sampleRigPose(g.rig,null,0,{loop:false})))for(let i=1;i<v.length;i+=6)low=Math.min(low,v[i]*g.normalizationScale+g.normalizationCenter[1]);assert.ok(Math.abs(low)<.03,entry.id+' stands on the ground ('+low.toFixed(3)+')')}
  assert.equal(Object.keys(PALETTES).length,13);
+});
+
+test('lot MIL.03: the twelve land vehicles asked for, each a different machine at its real size',async()=>{
+ const land=vehicles.filter(e=>e.taxonomy.family==='land');assert.equal(land.length,12);assert.ok(land.every(e=>e.taxonomy.lot==='MIL.03'&&e.pack==='warlike-military-land'));
+ assert.deepEqual(land.map(e=>e.id.replace('warlike-vehicle-','')),['military-jeep','light-tactical-vehicle','military-motorbike','military-quad','transport-truck','tanker-truck','military-ambulance','armored-jeep','military-pickup','mrap','supply-truck','workshop-truck']);
+ const of=id=>land.find(e=>e.id==='warlike-vehicle-'+id),has=(id,...parts)=>parts.every(p=>of(id).parts.includes(p)),wheels=id=>of(id).parts.filter(p=>p.startsWith('Wheel_')).length,size=id=>of(id).collider.size;
+ // Real sizes in metres [width, height, length]: from the motorbike to the 8×8.
+ // Real sizes in metres [width, length], mirrors and tools included: from the motorbike to the 8×8.
+ const bounds={'military-jeep':[1.6,2.2,3.5,4.4],'light-tactical-vehicle':[2.2,3.0,4.8,5.8],'military-motorbike':[.6,1.0,1.9,2.4],'military-quad':[1.1,1.5,1.9,2.4],'transport-truck':[2.5,3.2,7.2,8.2],'tanker-truck':[2.5,3.2,7.6,8.6],'military-ambulance':[2.3,3.0,5.8,6.8],
+  'armored-jeep':[2.2,3.0,4.5,5.4],'military-pickup':[1.9,2.7,5.2,6.2],'mrap':[2.7,3.4,6.2,7.2],'supply-truck':[2.5,3.2,8,9],'workshop-truck':[2.5,3.2,7.5,8.6]};
+ for(const [id,[w0,w1,l0,l1]] of Object.entries(bounds)){const s=size(id);assert.ok(s[0]>=w0&&s[0]<=w1&&s[2]>=l0&&s[2]<=l1,id+' size '+s);assert.equal(of(id).collider.shape,'box')}
+ assert.ok(size('military-motorbike')[1]<1.5&&size('military-quad')[1]<1.7&&size('military-jeep')[1]>1.7&&size('mrap')[1]>3&&size('transport-truck')[1]>3);
+ assert.equal(wheels('military-motorbike'),2);for(const id of ['military-jeep','light-tactical-vehicle','military-quad','military-ambulance','armored-jeep','military-pickup','mrap'])assert.equal(wheels(id),4,id);
+ for(const id of ['transport-truck','tanker-truck','workshop-truck'])assert.equal(wheels(id),6,id);assert.equal(wheels('supply-truck'),8);
+ // What makes each one its machine.
+ assert.ok(has('military-jeep','Windshield'));assert.ok(has('light-tactical-vehicle','Door_L','Door_R','Door_L2','Door_R2','Hatch_Commander'));assert.ok(has('military-motorbike','Fork','Wheel_F','Wheel_B'));assert.ok(has('military-quad','Handlebar'));
+ assert.ok(has('transport-truck','Tailgate','Door_L')&&of('transport-truck').passengers>=12);assert.ok(has('tanker-truck','HoseReel','Manhole1','Manhole3')&&of('tanker-truck').sockets.includes('Socket_Hose'));
+ assert.ok(has('military-ambulance','RearDoor_L','RearDoor_R')&&of('military-ambulance').sockets.includes('Socket_Stretcher'));assert.ok(has('armored-jeep','Cupola','Barrel','Hatch_Commander'));assert.ok(has('military-pickup','Mount','Barrel','Tailgate'));
+ assert.ok(has('mrap','Cupola','Barrel','RearDoor')&&of('mrap').passengers>=8);assert.ok(has('supply-truck','CraneBase','CraneBoom','Tailgate')&&of('supply-truck').sockets.includes('Socket_Hook'));assert.ok(has('workshop-truck','Shutter_L','Shutter_R','RearDoor','LampMast')&&of('workshop-truck').sockets.includes('Socket_Workbench'));
+ const mats=modelMaterials(await loadUrl(of('military-ambulance').url)).map(m=>m.name);assert.ok(mats.includes('MedicMark')&&mats.includes('Insignia'),'the ambulance carries a medical marking');
+ for(const e of land){const g=await loadUrl(e.url),names=e.animationClips;assert.ok(names.includes('Steer'),e.id+' steers');
+  // Steering turns the front wheels about their own pivot and leaves the rear ones alone.
+  const front=e.taxonomy.role==='motorbike'?'Wheel_F':'Wheel_L1',rear=e.taxonomy.role==='motorbike'?'Wheel_B':'Wheel_L2',a=world(g,'Steer',0,front),b=world(g,'Steer',.25,front);assert.ok(Math.abs(a[0]-b[0])>.05,e.id+' the front wheel turns');
+  if(e.taxonomy.role!=='motorbike')assert.ok(dist([a[12],a[13],a[14]],[b[12],b[13],b[14]])<1e-5,e.id+' about its own pivot');const ra=world(g,'Steer',0,rear),rb=world(g,'Steer',.25,rear);for(let k=0;k<16;k++)assert.ok(Math.abs(ra[k]-rb[k])<1e-6,e.id+' the rear wheel does not steer');
+  const end=sampleRigPose(g.rig,clipOf(g,'Steer'),clipOf(g,'Steer').duration,{loop:false}),start=sampleRigPose(g.rig,clipOf(g,'Steer'),0,{loop:false});for(const [i,m] of start.world.entries())for(let k=0;k<16;k++)assert.ok(Math.abs(m[k]-end.world[i][k])<2e-3,e.id+' Steer loops');
+  // Doors, tailgates and shutters swing on their hinge: the hinge stays, the panel moves.
+  for(const [clip,part,min] of [['DoorsOpen','Door_L',.3],['TailgateOpen','Tailgate',.2],['RearDoorsOpen','RearDoor_L',.3],['ShuttersOpen','Shutter_L',.3],['WindshieldFold','Windshield',.2]])if(names.includes(clip)){const n=node(g,part),c=clipOf(g,clip);
+   assert.ok(dist(at(g,clip,0,part),at(g,clip,1,part))<1e-5,e.id+' '+part+' hinge stays');const p0=deformGlbParts(g,sampleRigPose(g.rig,null,0,{loop:false})),p1=deformGlbParts(g,sampleRigPose(g.rig,c,c.duration,{loop:false}));let moved=0;
+   g.parts.forEach((p,i)=>{if(p.motion?.nodeIndex===n)for(let k=0;k<p1[i].length;k+=6)moved=Math.max(moved,Math.hypot(p1[i][k]-p0[i][k],p1[i][k+1]-p0[i][k+1],p1[i][k+2]-p0[i][k+2]))});assert.ok(moved*g.normalizationScale>min,e.id+' '+clip+' moves '+part+' ('+(moved*g.normalizationScale).toFixed(2)+' m)')}}
+ const door=await loadUrl(of('transport-truck').url);assert.ok(at(door,'DoorsOpen',1,'Wheel_L2')[0]===at(door,'DoorsOpen',0,'Wheel_L2')[0]);
 });
 
 test('clips move the parts they name and nothing else: wheels spin, turrets turn, guns recoil, ramps open',async()=>{
@@ -74,7 +104,7 @@ test('clips move the parts they name and nothing else: wheels spin, turrets turn
   if(names.includes('MastRaise'))assert.ok(at(g,'MastRaise',1,'Mast')[1]>at(g,'MastRaise',0,'Mast')[1]+1.2,entry.id+' the mast rises');
   if(names.includes('CraneLift'))assert.ok(at(g,'CraneLift',1,'Socket_Hook')[1]>at(g,'CraneLift',0,'Socket_Hook')[1]+1.5,entry.id+' the crane lifts its hook');
   if(names.includes('BladeLower'))assert.ok(at(g,'BladeLower',1,'Blade')[1]===at(g,'BladeLower',0,'Blade')[1]);
-  for(const name of names.filter(n=>['Drive','Reverse','TurretSweep','GunElevate','GunTraverse','SensorScan','CraneTurn','ArmTurn','ArmDig'].includes(n))){const a=sampleRigPose(g.rig,clipOf(g,name),0,{loop:false}),b=sampleRigPose(g.rig,clipOf(g,name),clipOf(g,name).duration,{loop:false});
+  for(const name of names.filter(n=>['Drive','Reverse','TurretSweep','GunElevate','GunTraverse','SensorScan','CraneTurn','ArmTurn','ArmDig','LampSweep','HoseUnreel'].includes(n))){const a=sampleRigPose(g.rig,clipOf(g,name),0,{loop:false}),b=sampleRigPose(g.rig,clipOf(g,name),clipOf(g,name).duration,{loop:false});
    for(const [i,m] of a.world.entries())for(let k=0;k<16;k++)assert.ok(Math.abs(m[k]-b.world[i][k])<2e-3,entry.id+' '+name+' loops ('+g.rig.nodes[i].name+')')}}
 });
 

@@ -2,6 +2,7 @@ import {configureHumanoidTwoHandGrip,inspectAnimationRig} from '../core/skeletal
 import {renderModelCalibration} from './model-calibration-inspector.js';
 import {visiblePivot2d,setSpritePivot2d} from '../core/sprite-pivot-2d.js';
 import {spriteFrameFor} from '../assets/catalog.js';
+import {normalizeSpriteMaterials2d,setSpriteMaterialColor2d} from '../core/sprite-animation-2d.js';
 import {setHierarchySize3d,inspectorLocalScale,sizeForLocalScale,localInspectorPose,setLocalInspectorPose,snapshotPose2d,propagatePose2d} from '../core/local-transform-editor.js';
 import {bindObjectReferenceDrop,objectReferenceKeys} from './object-reference-drag-drop.js';
 import {insertInspectorAnimationKey} from '../core/animation-studio.js';
@@ -55,6 +56,42 @@ import {record} from '../core/history.js';
 import {removedComponentsOf,dropRemovedComponent} from '../core/removed-components.js';
 import {keepPlayChanges,keptPlayChanges,forgetPlayChanges,canKeepPlayChanges} from '../core/play-view.js';
 import {updateAffineEditorPose3d,updateEditorEntityHierarchy3d,deleteEntitySubtrees,validateBoneSocketTarget3d} from '../core/scene-graph-v2.js';
+
+function spriteMaterialMaskEditor(body,o){
+ if(!o.spriteDataUrl)return;
+ const root=document.createElement('div');root.dataset.spriteMaterialMask='';
+ const heading=document.createElement('strong');heading.textContent='Matériaux du sprite';root.append(heading);
+ const hint=document.createElement('p');hint.textContent='Importer le masque PNG et le manifeste JSON associé (mêmes dimensions que le sprite).';root.append(hint);
+ const picker=document.createElement('input');picker.type='file';picker.accept='.png,.json';picker.multiple=true;picker.disabled=state.playing;root.append(picker);
+ const canEdit=()=>!state.playing&&state.entities.includes(o);
+ picker.onchange=async()=>{
+  try{
+   const files=[...picker.files],png=files.find(f=>/\.png$/i.test(f.name)),json=files.find(f=>/\.json$/i.test(f.name));
+   if(!png||!json||png.size>4*1024*1024||json.size>512*1024)throw Error('Sélectionner un PNG (4 Mio maximum) et son JSON.');
+   const doc=JSON.parse(await json.text()),raw=doc.warlikeOriginals?.materials??doc.materials??doc,config=normalizeSpriteMaterials2d(raw);
+   if(!config)throw Error('Métadonnées rgb-slot-weights invalides.');
+   if(raw.mask&&raw.mask.split('/').at(-1)!==png.name)throw Error('Nom du masque différent du manifeste.');
+   const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(png)});
+   const src=new Image(),mask=new Image();src.src=o.spriteDataUrl;mask.src=dataUrl;await Promise.all([src.decode(),mask.decode()]);
+   if(src.naturalWidth!==mask.naturalWidth||src.naturalHeight!==mask.naturalHeight||src.naturalWidth*src.naturalHeight>8*1024*1024)throw Error('Dimensions du masque incompatibles.');
+   if(!canEdit())return;
+   o.spriteRenderer2d??={enabled:true,opacity:1,sortingOrder:0};o.spriteRenderer2d.materialMask={...config,dataUrl,colors:{}};record('Matériaux du sprite : importer');notify();
+  }catch(error){alert(error.message)}finally{picker.value=''}
+ };
+ const material=o.spriteRenderer2d?.materialMask,config=normalizeSpriteMaterials2d(material);
+ for(const slot of config?.slots||[]){
+  const label=document.createElement('label');label.textContent=slot.label;
+  const color=document.createElement('input');color.type='color';color.value=material.colors?.[slot.id]||slot.default;color.disabled=state.playing;
+  color.onchange=()=>{if(canEdit()&&setSpriteMaterialColor2d(o,slot.id,color.value)){record('Matériau sprite : '+slot.label);notify()}};
+  label.append(color);root.append(label);
+ }
+ if(config){
+  const reset=document.createElement('button');reset.type='button';reset.textContent='Rétablir les couleurs';reset.disabled=state.playing;reset.onclick=()=>{if(canEdit()){material.colors={};record('Matériaux sprite : réinitialiser');notify()}};root.append(reset);
+  const remove=document.createElement('button');remove.type='button';remove.textContent='Retirer le masque';remove.disabled=state.playing;remove.onclick=()=>{if(canEdit()){delete o.spriteRenderer2d.materialMask;record('Matériaux sprite : retirer');notify()}};root.append(remove);
+ }
+ body.append(root);
+}
+
 let inspectorFieldSerial=0;
 // Play: changes are undone at Stop, as in Unity, unless the user keeps them for this object (« Garder après Stop »).
 // The values are taken when the button is clicked; clicking again takes the newer values.
@@ -786,7 +823,7 @@ renderBoneSocketInspector(root,o);
 const del3d=document.createElement('button');del3d.className='delete-object';del3d.textContent='Supprimer objet 3D';del3d.disabled=state.playing;del3d.onclick=()=>deleteInspectedObject(o);root.append(del3d);mountAuthoringAudit(root,o);finishInspector(root,o);
 return;
 }
-if(o.assetId||!o.audioEnabled&&!o.lightType&&!o.light2d)component(root,'Sprite Renderer',body=>{const config=o.spriteRenderer2d||{};const row=document.createElement('div');row.className='property-row';const label=document.createElement('label');label.textContent='Pivot';const select=document.createElement('select');select.disabled=state.playing;for(const [v,t] of [['custom','Custom'],['center','Center'],['bottom','Bottom Center'],['visible','Visible Center']]){const opt=document.createElement('option');opt.value=v;opt.textContent=t;select.append(opt)}select.value='custom';const apply=(x,y)=>{if(state.playing||!state.entities.includes(o))return;setSpritePivot2d(o,x,y);record('Sprite Renderer : Pivot');notify()};select.onchange=async()=>{if(select.value==='center')apply(.5,.5);else if(select.value==='bottom')apply(.5,1);else if(select.value==='visible'){try{let img;if(o.spriteDataUrl){img=new Image();img.src=o.spriteDataUrl;await img.decode()}else{img=spriteFrameFor(o.assetId,o.animation,0,false);if(img&&!img.complete)await img.decode()}if(!img?.naturalWidth||!img.naturalHeight)throw Error('Sprite indisponible');const c=document.createElement('canvas');c.width=Math.min(2048,img.naturalWidth);c.height=Math.min(2048,img.naturalHeight);const ctx=c.getContext('2d');ctx.drawImage(img,0,0,c.width,c.height);const p=visiblePivot2d(ctx.getImageData(0,0,c.width,c.height).data,c.width,c.height);if(p)apply(p.x,p.y)}catch(error){alert(error.message)}}};row.append(label,select);body.append(row);for(const [key,title] of [['pivotX','Pivot X'],['pivotY','Pivot Y']]){const input=document.createElement('input');input.type='number';input.min='0';input.max='1';input.step='.01';input.value=String(config[key]??.5);input.disabled=state.playing;const l=document.createElement('label');l.textContent=title;input.onchange=()=>{const v=Math.max(0,Math.min(1,Number(input.value)));if(Number.isFinite(v))apply(key==='pivotX'?v:config.pivotX??.5,key==='pivotY'?v:config.pivotY??.5)};l.append(input);body.append(l)};if(!getAsset(o.assetId)?.spriteUrl)colorPalette(body,o,'color','Couleur de l’objet');if(o.type==='prefab'){const label=document.createElement('p');label.textContent='Source : '+(getAsset(o.assetId)?.name||o.assetId);body.append(label);const asset=getAsset(o.assetId);if(asset?.author)body.append(assetCredits(asset))}if(o.type==='character')selectField(body,o,'skin','Character',['scout','soldier'])});
+if(o.assetId||!o.audioEnabled&&!o.lightType&&!o.light2d)component(root,'Sprite Renderer',body=>{const config=o.spriteRenderer2d||{};const row=document.createElement('div');row.className='property-row';const label=document.createElement('label');label.textContent='Pivot';const select=document.createElement('select');select.disabled=state.playing;for(const [v,t] of [['custom','Custom'],['center','Center'],['bottom','Bottom Center'],['visible','Visible Center']]){const opt=document.createElement('option');opt.value=v;opt.textContent=t;select.append(opt)}select.value='custom';const apply=(x,y)=>{if(state.playing||!state.entities.includes(o))return;setSpritePivot2d(o,x,y);record('Sprite Renderer : Pivot');notify()};select.onchange=async()=>{if(select.value==='center')apply(.5,.5);else if(select.value==='bottom')apply(.5,1);else if(select.value==='visible'){try{let img;if(o.spriteDataUrl){img=new Image();img.src=o.spriteDataUrl;await img.decode()}else{img=spriteFrameFor(o.assetId,o.animation,0,false);if(img&&!img.complete)await img.decode()}if(!img?.naturalWidth||!img.naturalHeight)throw Error('Sprite indisponible');const c=document.createElement('canvas');c.width=Math.min(2048,img.naturalWidth);c.height=Math.min(2048,img.naturalHeight);const ctx=c.getContext('2d');ctx.drawImage(img,0,0,c.width,c.height);const p=visiblePivot2d(ctx.getImageData(0,0,c.width,c.height).data,c.width,c.height);if(p)apply(p.x,p.y)}catch(error){alert(error.message)}}};row.append(label,select);body.append(row);for(const [key,title] of [['pivotX','Pivot X'],['pivotY','Pivot Y']]){const input=document.createElement('input');input.type='number';input.min='0';input.max='1';input.step='.01';input.value=String(config[key]??.5);input.disabled=state.playing;const l=document.createElement('label');l.textContent=title;input.onchange=()=>{const v=Math.max(0,Math.min(1,Number(input.value)));if(Number.isFinite(v))apply(key==='pivotX'?v:config.pivotX??.5,key==='pivotY'?v:config.pivotY??.5)};l.append(input);body.append(l)};if(!getAsset(o.assetId)?.spriteUrl)colorPalette(body,o,'color','Couleur de l’objet');if(o.type==='prefab'){const label=document.createElement('p');label.textContent='Source : '+(getAsset(o.assetId)?.name||o.assetId);body.append(label);const asset=getAsset(o.assetId);if(asset?.author)body.append(assetCredits(asset))}if(o.type==='character')selectField(body,o,'skin','Character',['scout','soldier']);spriteMaterialMaskEditor(body,o)});
 if(o.animatorGraph||o.animationStudio||o.animationRig)component(root,'Animator 2D',body=>{const kind=o.type==='character'?'actor':getAsset(o.assetId)?.kind||'prop';selectField(body,o,'animation','Clip',getAsset(o.assetId)?.sourceType==='png'?['idle',...Object.keys(getAsset(o.assetId).frames||{}).filter(key=>key!=='idle')]:availableClips(kind,o.assetId));if(o.animationSpeed===undefined)o.animationSpeed=1;field(body,o,'animationSpeed','Playback Speed');const line=document.createElement('label');line.className='logic-flag';const check=document.createElement('input');check.type='checkbox';check.checked=!!o.animationPreview;check.disabled=state.playing;check.onchange=()=>{o.animationPreview=check.checked;record('Prévisualisation animation');notify()};line.append(check,document.createTextNode('Preview animation in Scene'));body.append(line)});
 
 for(const instance of (o.editorComponents||o.components||[]))renderTypedComponent(root,instance,o);

@@ -1,0 +1,5 @@
+# RENDER.2D.02 — RGB material masks
+
+Generic per-instance 2D color slots for imported PNG sprites/atlases. In Sprite Renderer choose the matching .materials.png and .sprites.json together; the manifest's warlikeOriginals.materials encoding rgb-slot-weights declares up to three named slots. Source and mask must have identical dimensions. Choose each color independently, reset overrides or detach mask. The source and alpha are preserved; luminance of the original pixel relative to the default slot color preserves shading. Global tint applies after the selective mask. Without overrides, legacy rendering is unchanged. Mask and overrides are serializable component data. Existing bounded tinted-image cache is reused. No game/faction logic.
+
+Scope: imported PNG spriteDataUrl only. Store/Library automatic mask transfer, dedicated WarScript/Blueprint/WarNode bindings, browser and exported player certification remain separate work. Maximum mask file 4 MiB and source 8 Mi pixels. Pixel-level unit tests added; CI not yet verified.

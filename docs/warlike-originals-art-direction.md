@@ -42,10 +42,17 @@ Les planches de validation de chaque PR montrent ces trois vues.
 - **Budget** : unité 1 500 à 3 000 triangles en LOD de jeu, 5 matériaux au plus ; véhicule 3 000 à 6 000.
 - **État** : infanterie livrée (#627), couleurs par matériau (#628). Restent le LOD à matériaux fusionnés et les véhicules.
 
-### BROKEN FRONT · militaire immersif, FPS et TPS
-- Mêmes armées qu'Iron Defiance, vues de près : mains à doigts séparés, sangles, boucles, usure, armes détaillées côté joueur.
-- **Budget** : personnage 8 000 à 15 000 triangles, arme en vue subjective 4 000 à 8 000.
-- **État** : non commencé. Dépend du LOD haut des soldats.
+### BROKEN FRONT · FPS/TPS militaire tactique
+- **Ambiance** : réalisme militaire contemporain, narration immersive (dans l'esprit d'Arma, Ghost Recon, Battlefield, Spec Ops: The Line, sans rien leur reprendre).
+- **Formes** : proportions humaines naturelles, sans stylisation des têtes ni des mains. Mêmes armées qu'Iron Defiance, refaites pour la vue rapprochée : doigts séparés, sangles, boucles, coutures, armes détaillées côté joueur.
+- **Palette** : celle des armées, désaturée ; poussière, boue et suie par-dessus.
+- **Matériaux** : PBR complet (couleur, normale, rugosité, métal, occlusion). Équipements usés : bords éclaircis, tissu râpé, peinture écaillée.
+- **Détails** : équipements modulaires (casques, gilets, poches, sacs interchangeables), intérieurs de véhicules, bâtiments explorables, zones sinistrées.
+- **Interdits** : matériels, emblèmes et unités réels reconnaissables ; propreté de catalogue.
+- **Budget** : personnage 8 000 à 15 000 triangles ; arme en vue subjective 4 000 à 8 000 ; véhicule jouable 15 000 à 30 000 ; textures 1 024 px, 2 048 px pour le joueur.
+- **Ressources attendues** : soldats, forces spéciales, civils, personnels médicaux ; véhicules terrestres, aériens et navals ; équipements modulaires ; bâtiments civils et militaires ; environnements urbains, ruraux, industriels et sinistrés.
+- **Différence avec Iron Defiance** : Iron Defiance est fait pour une caméra stratégique (silhouettes franches, peu de matériaux) ; Broken Front pour la vue rapprochée. Les deux partagent les armées et le squelette, pas les maillages.
+- **État** : non commencé. Demande des textures PBR et un LOD haut, que la chaîne actuelle ne produit pas encore.
 
 ### LAST BASTION · fantasy médiévale, fortifications et défense
 - **Formes** : masses épaisses, bases élargies, créneaux, contreforts, bois chevillé. Tout paraît construit pour tenir un siège.
@@ -90,17 +97,26 @@ Les planches de validation de chaque PR montrent ces trois vues.
 - **Détails** : expressions lisibles de loin, évolutions élémentaires qui changent la forme (pas seulement la couleur).
 - **Interdits** : usure réaliste, gris, proportions réalistes.
 - **Budget** : créature 1 500 à 4 000 triangles ; boss jusqu'à 12 000.
-- **Première collection** : slimes et leurs évolutions, avec une armature propre et des transformations.
+- **Familles** : slimes élémentaires (feu, eau, glace, terre, foudre, poison, lumière, ténèbres), slimes rares, évolués et légendaires, gobelins, squelettes, golems, loups et animaux fantastiques, créatures végétales, esprits et fantômes, dragons, mini-boss et boss.
+- **Règle** : une espèce se reconnaît à sa silhouette ; une nouvelle couleur n'est pas une nouvelle espèce.
+- **Première collection** : les slimes (`docs/warlike-creatures.md`).
 
-### WARLIKE CIVILIZATION · ville et population stylisées
-- **Formes** : bâtiments lisibles de haut, proportions crédibles, familles par époque ou par fonction.
-- **Budget** : bâtiment 500 à 2 500 triangles en vue stratégique ; habitant 1 000 à 2 000.
-- **État** : direction à préciser avec vous.
+### WARLIKE CIVILIZATION · gestion, construction et simulation
+- **Ambiance** : une communauté qui grandit jusqu'à une civilisation développée (dans l'esprit d'Anno, Cities: Skylines, Manor Lords, Workers & Resources, sans rien leur reprendre).
+- **Formes** : semi-réalisme détaillé, toits et volumes lisibles depuis une caméra de gestion. Architecture cohérente par civilisation et par période.
+- **Palette** : naturelle : `#b9a27c` torchis, `#8c5a3c` tuile, `#6b7a4a` champs, `#8f9499` pierre, `#4d6f8f` ardoise et eau.
+- **Matériaux** : bois, chaume, tuile, pierre, brique, puis acier et verre aux périodes tardives.
+- **Détails** : chaque bâtiment existe à plusieurs niveaux de développement (cabane, maison, immeuble), avec la même emprise au sol pour pouvoir évoluer sur place. Routes, ponts et infrastructures modulaires.
+- **Interdits** : bâtiments identiques recolorés d'un niveau à l'autre.
+- **Budget** : bâtiment 500 à 2 500 triangles en vue de gestion ; habitant 1 000 à 2 000 ; véhicule 800 à 2 000.
+- **Ressources attendues** : population civile variée ; habitations, commerces, bâtiments administratifs ; agriculture, élevage, industrie ; routes, ponts, infrastructures ; moyens de transport ; ressources naturelles et manufacturées ; variantes par niveau de développement.
+- **État** : non commencé.
 
 ### LES HUIT FRAGMENTS DE L'ÊTRE UNIQUE · dark fantasy divine
 - **Règle absolue** : les romans font foi. CORVUS, les huit entités, la Mère, les antagonistes et les lieux ne sont ni redéfinis ni complétés par invention.
 - **Méthode** : pour chaque personnage, une fiche tirée du texte (apparence, vêtements, attributs, pouvoirs visibles, passages cités), validée par l'auteur avant toute modélisation ; puis une planche de proportions ; puis le modèle.
-- **État** : en attente des descriptions officielles. Rien n'est modélisé sans elles.
+- **Canon à respecter** : identités, pouvoirs, transformations et relations entre les entités.
+- **État** : collection **suspendue** (décision du 7 décembre 2026). Le principe d'une fiche par personnage validée avant modélisation est acquis. Aucune apparence définitive n'est inventée sans validation.
 
 ## Références visuelles
 

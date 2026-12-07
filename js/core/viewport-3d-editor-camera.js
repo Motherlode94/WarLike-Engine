@@ -8,6 +8,7 @@ import {isTypingTarget} from './editor-clipboard.js';
 import {notify,state} from './state.js';
 import {switchWorkspace,workspace} from './workspaces.js';
 import {updateAffineEditorPose3d,updateEditorEntityHierarchy3d} from './scene-graph-v2.js';
+import {captureEditorTransforms,restoreEditorTransforms} from './editor-transform-snapshot.js';
 
 // Transform only the topmost selected ancestors; descendants inherit the edit.
 function transformSelectionRoots(entities,ids){
@@ -39,7 +40,7 @@ export function createEditorCamera3d(vp){
  document.addEventListener('warlike:project',syncProjectView);
  document.addEventListener('warlike:change',syncProjectView);
  syncProjectView();
- document.addEventListener('keydown',e=>{if(!editorViewActive()||!view3d.enabled||view3d.drag?.nav!=='look'||isTypingTarget(e.target))return;if(['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','ShiftLeft','ShiftRight'].includes(e.code)){e.preventDefault();vp.editorKeys.add(e.code)}});document.addEventListener('keyup',e=>vp.editorKeys.delete(e.code));window.addEventListener('blur',()=>{vp.editorKeys.clear();view3d.drag=null;vp.selectionRect.hidden=true});
+ document.addEventListener('keydown',e=>{if(!editorViewActive()||!view3d.enabled||view3d.drag?.nav!=='look'||isTypingTarget(e.target))return;if(['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','ShiftLeft','ShiftRight'].includes(e.code)){e.preventDefault();vp.editorKeys.add(e.code)}});document.addEventListener('keyup',e=>vp.editorKeys.delete(e.code));window.addEventListener('blur',()=>{vp.editorKeys.clear();cancelEditorDrag();});
  const updateGizmos=vp.updateGizmos=initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBounds3d,getCamera:vp.camera,record,notify});
  const sceneCameraMarkers=document.createElement('div');
  sceneCameraMarkers.className='warlike-scene-camera-markers';
@@ -74,15 +75,16 @@ export function createEditorCamera3d(vp){
   if(!view3d.enabled||!editorViewActive())return;
   const p=vp.rectPoint(e),cam=vp.camera();
   if(![0,1,2].includes(e.button))return;e.preventDefault();
+  document.activeElement?.blur?.();
   const hand=document.querySelector('[data-tool="hand"]')?.classList.contains('active');
   const nav=e.altKey?(e.button===2?'dolly':e.button===1?'pan':'orbit'):e.button===2?'look':e.button===1||hand?'pan':null;
   const baseSelection=state.selected.slice(),selected=!nav&&e.button===0?vp.pick(p,cam):null;
   if(!nav&&e.button===0&&selected){
-   if(e.ctrlKey||e.metaKey||e.shiftKey){state.selected=state.selected.includes(selected.id)?state.selected.filter(i=>i!==selected.id):[...state.selected,selected.id];notify()}
+   if(e.ctrlKey||e.metaKey||e.shiftKey){state.selected=state.selected.includes(selected.id)?state.selected.filter(i=>i!==selected.id):[...state.selected,selected.id];notify();return;}
    else {if(!state.selected.includes(selected.id))state.selected=[selected.id];notify()}
   }else if(!nav&&e.button===0&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey){state.selected=[];notify()}
   const point=groundHit3d(p.x,p.y,cam,p.w,p.h);
-  view3d.drag={button:e.button,nav:nav||(!selected?'marquee':'move'),x:p.x,y:p.y,target:[...view3d.target],eye:cam.eye.slice(),radius:view3d.radius,yaw:view3d.yaw,pitch:view3d.pitch,start:point,baseSelection,add:e.shiftKey||e.ctrlKey||e.metaKey,selected:selected&&e.button===0?state.entities.filter(o=>transformSelectionRoots(state.entities,state.selected).includes(o.id)).map(o=>({id:o.id,x:o.x,y:o.y,z:o.z||0,worldMatrix3d:Array.isArray(o.worldMatrix3d)?[...o.worldMatrix3d]:null,matrixReference3d:Array.isArray(o.matrixReference3d)?[...o.matrixReference3d]:null})):null,moved:false,pointer:e.pointerId};
+  view3d.drag={sceneEntities:state.entities,originalTransforms:!nav&&selected?captureEditorTransforms(state.entities,state.selected):[],selectionBefore:[...state.selected],button:e.button,nav:nav||(!selected?'marquee':'move'),x:p.x,y:p.y,target:[...view3d.target],eye:cam.eye.slice(),radius:view3d.radius,yaw:view3d.yaw,pitch:view3d.pitch,start:point,baseSelection,add:e.shiftKey||e.ctrlKey||e.metaKey,selected:selected&&e.button===0?state.entities.filter(o=>transformSelectionRoots(state.entities,state.selected).includes(o.id)).map(o=>({id:o.id,x:o.x,y:o.y,z:o.z||0,worldMatrix3d:Array.isArray(o.worldMatrix3d)?[...o.worldMatrix3d]:null,matrixReference3d:Array.isArray(o.matrixReference3d)?[...o.matrixReference3d]:null})):null,moved:false,pointer:e.pointerId};
   canvas.setPointerCapture(e.pointerId);
  });
  canvas.addEventListener('pointermove',e=>{
@@ -107,4 +109,20 @@ export function createEditorCamera3d(vp){
    if(hit){for(const start of drag.selected){const obj=state.entities.find(o=>o.id===start.id);if(obj){obj.x=Math.round(start.x+(hit[0]-drag.start[0])*64);obj.y=Math.round(start.y+(hit[2]-drag.start[2])*64);if(start.worldMatrix3d&&start.matrixReference3d)updateAffineEditorPose3d(obj,start.worldMatrix3d,start.matrixReference3d)}}updateEditorEntityHierarchy3d(state.entities,{worldOverrideIds:new Set(drag.selected.map(o=>o.id))})}
   }
  });
+ function cancelEditorDrag(e){
+  const d=view3d.drag;if(!d||e?.pointerId!==undefined&&e.pointerId!==d.pointer)return false;
+  view3d.drag=null;vp.editorKeys.clear();vp.selectionRect.hidden=true;
+  if(d.sceneEntities===state.entities){
+   restoreEditorTransforms(state.entities,d.originalTransforms||[]);
+   state.selected=(d.nav==='marquee'?d.baseSelection:d.selectionBefore).filter(id=>state.entities.some(o=>o.id===id));
+   if(['look','orbit','dolly','pan'].includes(d.nav))Object.assign(view3d,{target:[...d.target],radius:d.radius,yaw:d.yaw,pitch:d.pitch});
+  }
+  if(canvas.hasPointerCapture?.(d.pointer))canvas.releasePointerCapture(d.pointer);
+  notify();return true;
+ }
+ // Capture cancellation before the shared runtime pointerup handler can commit
+ // an editor gesture. The exported player imports no editor cancellation code.
+ canvas.addEventListener('pointercancel',cancelEditorDrag,true);
+ canvas.addEventListener('lostpointercapture',cancelEditorDrag,true);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&view3d.enabled&&editorViewActive()&&!isTypingTarget(document.activeElement)&&cancelEditorDrag()){e.preventDefault();e.stopImmediatePropagation();}},true);
 }

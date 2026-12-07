@@ -1,6 +1,7 @@
 import {placeOnIso2d} from './isometric-2d.js';
 import {gameProject} from './game-project.js';
 import {snapshotPose2d,propagatePose2d} from './local-transform-editor.js';
+import {captureEditorTransforms,restoreEditorTransforms} from './editor-transform-snapshot.js';
 import {colliderEdit,editedCollider,hitColliderHandle,resizeColliderRect,setColliderRect} from './collider-editor-2d.js';
 import {colliderShape2d} from './collider-shapes-2d.js';
 import {spriteBounds2d,spriteContains2d,spriteWorldToLocal2d,spriteVisualCenter2d,spritePivot2d,spritePivotUnit2d,keepSpritePoint2d} from './sprite-pivot-2d.js';
@@ -36,6 +37,7 @@ export const pickEntity2d=(entities,point)=>[...entities].reverse().find(o=>!o.e
 export const selectInRect=(entities,rect,contain=false)=>entities.filter(e=>!e.editorHidden&&touchesSelection(e,rect,contain)).map(e=>e.id);
 export function attachInput(canvas,host){
  let drag=null,space=false;
+ const beginDrag=data=>{drag={entities:state.entities,selectionBefore:[...state.selected],...data};};
  const screen=e=>{const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.clientWidth/r.width,y:(e.clientY-r.top)*canvas.clientHeight/r.height}};
  document.addEventListener('warlike:change',()=>{if(editorViewActive())return;const pointer=drag?.pointer;drag=null;space=false;clearBox();if(pointer!==undefined&&canvas.hasPointerCapture?.(pointer))canvas.releasePointerCapture(pointer)});
  const additive=e=>e.shiftKey||e.ctrlKey||e.metaKey;
@@ -48,27 +50,29 @@ export function attachInput(canvas,host){
   if(e.button===2){const point=toWorld(screen(e)),object=pickEntity2d(state.entities,point);if(object&&!state.selected.includes(object.id)){state.selected=[object.id];notify()}return}
   const p=screen(e);
   if(e.button===1||e.altKey||space||toolsState.tool==='hand'){
-   drag={mode:'pan',pointer:e.pointerId,p,x:state.camera.x,y:state.camera.y};
+   beginDrag({mode:'pan',pointer:e.pointerId,p,x:state.camera.x,y:state.camera.y});
    canvas.setPointerCapture(e.pointerId);return;
   }
   const w=toWorld(p);
   const current=selectionOrder();
   const edited=editedCollider(state.entities,state.selected);
   if(edited){const rect=colliderShape2d(edited),local=unturned2d(edited,w),handle=hitColliderHandle(rect,local,state.camera.zoom);
-   if(handle){drag={mode:'collider',pointer:e.pointerId,start:local,rect,handle,key:colliderEdit.key,object:edited,original:{...edited[colliderEdit.key]},moved:false};canvas.setPointerCapture(e.pointerId);e.preventDefault();return}
+   if(handle){beginDrag({mode:'collider',pointer:e.pointerId,start:local,rect,handle,key:colliderEdit.key,object:edited,original:{...edited[colliderEdit.key]},moved:false});canvas.setPointerCapture(e.pointerId);e.preventDefault();return}
    colliderEdit.id=null;colliderEdit.key=null;
   }
   const handle=hitGizmo2d(w,current,toolsState.tool,state.camera.zoom);
   if(handle){
    const handleMode=toolsState.tool==='transform'?(handle==='rotate'?'rotate':handle==='uniform'?'scale':'move'):toolsState.tool==='rect'?'scale':toolsState.tool;
-   drag={mode:handleMode,axis:handle,pointer:e.pointerId,start:w,center:gizmoCenter(current),handlePosition:toolsState.handlePosition,
-    starting:current.filter(o=>transformSelectionRoots(state.entities,state.selected).includes(o.id)).map(o=>({id:o.id,x:o.x,y:o.y,w:o.w,h:o.h,rotation:o.rotation||0,lift:o._isoLift2d||0})),moved:false};
+   beginDrag({mode:handleMode,axis:handle,pointer:e.pointerId,start:w,center:gizmoCenter(current),handlePosition:toolsState.handlePosition,
+    transforms:captureEditorTransforms(state.entities,state.selected),starting:current.filter(o=>transformSelectionRoots(state.entities,state.selected).includes(o.id)).map(o=>({id:o.id,x:o.x,y:o.y,w:o.w,h:o.h,rotation:o.rotation||0,lift:o._isoLift2d||0})),moved:false});
+   document.activeElement?.blur?.();
    canvas.setPointerCapture(e.pointerId);e.preventDefault();return;
   }
   const object=pickEntity2d(state.entities,w);
   if(!object){
+   const selectionBefore=[...state.selected];
    if(!additive(e)){state.selected=[];notify()}
-   drag={mode:'marquee',pointer:e.pointerId,start:w,current:w,base:state.selected.slice(),add:additive(e),moved:false};
+   beginDrag({mode:'marquee',pointer:e.pointerId,start:w,current:w,base:state.selected.slice(),selectionBefore,add:additive(e),moved:false});
    selectionBox.start=w;selectionBox.end=w;selectionBox.active=false;
    canvas.setPointerCapture(e.pointerId);return;
   }
@@ -77,9 +81,10 @@ export function attachInput(canvas,host){
    notify();return;
   }
   if(!state.selected.includes(object.id))state.selected=[object.id];
-  drag={mode:toolsState.tool==='rotate'?'rotate':toolsState.tool==='scale'?'scale':toolsState.tool==='rect'?'rect':'move',
+  beginDrag({mode:toolsState.tool==='rotate'?'rotate':toolsState.tool==='scale'?'scale':toolsState.tool==='rect'?'rect':'move',
+   transforms:captureEditorTransforms(state.entities,state.selected),
    pointer:e.pointerId,start:w,center:gizmoCenter(selectionOrder()),handlePosition:toolsState.handlePosition,starting:state.entities.filter(i=>transformSelectionRoots(state.entities,state.selected).includes(i.id))
-   .map(i=>({id:i.id,x:i.x,y:i.y,w:i.w,h:i.h,rotation:i.rotation||0,lift:i._isoLift2d||0})),moved:false};
+   .map(i=>({id:i.id,x:i.x,y:i.y,w:i.w,h:i.h,rotation:i.rotation||0,lift:i._isoLift2d||0})),moved:false});
   canvas.setPointerCapture(e.pointerId);notify();
  });
  canvas.addEventListener('pointermove',e=>{
@@ -93,7 +98,7 @@ export function attachInput(canvas,host){
    drag.moved ||=Math.hypot(dx,dy)>3/(state.camera.zoom||1);
    selectionBox.active=drag.moved;selectionBox.end=w;
    if(drag.moved){
-    const box=rectFromPoints(drag.start,w),ids=selectInRect(state.entities,box,dx<0);
+    const box=rectFromPoints(drag.start,w),ids=selectInRect(state.entities,box,dx>=0);
     state.selected=drag.add?[...new Set([...drag.base,...ids])]:ids;
     notify();
    }
@@ -141,9 +146,25 @@ export function attachInput(canvas,host){
    record('Modifier '+state.selected.length+' objet(s) • '+drag.mode);
   clearBox();drag=null;notify();
  };
+ const cancel=e=>{
+  if(!drag||e?.pointerId!==undefined&&e.pointerId!==drag.pointer)return false;
+  // Specialized gestures may own their rollback in finish (e.g. socket
+  // editing). Preserve that path instead of committing or dropping their data.
+  if(!drag.entities){finish({pointerId:drag.pointer,type:'pointercancel'});return true;}
+  const previous=drag;drag=null;clearBox();
+  if(previous.entities===state.entities){
+   restoreEditorTransforms(state.entities,previous.transforms||[]);
+   if(previous.mode==='collider')previous.object[previous.key]=previous.original;
+   if(previous.mode==='pan')Object.assign(state.camera,{x:previous.x,y:previous.y});
+   state.selected=previous.selectionBefore.filter(id=>state.entities.some(o=>o.id===id));
+  }
+  if(canvas.hasPointerCapture?.(previous.pointer))canvas.releasePointerCapture(previous.pointer);
+  notify();return true;
+ };
  canvas.addEventListener('pointerup',finish);
- canvas.addEventListener('pointercancel',finish);
- canvas.addEventListener('lostpointercapture',finish);
+ canvas.addEventListener('pointercancel',cancel);
+ canvas.addEventListener('lostpointercapture',cancel);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!state.playing&&drag?.entities&&!isTypingTarget(document.activeElement)&&cancel()){e.preventDefault();e.stopImmediatePropagation();}},true);
  canvas.addEventListener('wheel',e=>{if(e.defaultPrevented)return;e.preventDefault();zoomAt(e.deltaY<0?1.1:1/1.1,screen(e))},{passive:false});
  window.addEventListener('keydown',e=>{
   if(e.defaultPrevented||isTypingTarget(document.activeElement)||isTypingTarget(e.target)||document.body?.classList.contains('hub-open'))return;
@@ -168,6 +189,6 @@ export function attachInput(canvas,host){
   if(key.startsWith('arrow'))e.preventDefault();
  });
  window.addEventListener('keyup',e=>{state.keys.delete(e.key.toLowerCase());if(e.code==='Space')space=false});
- document.addEventListener('visibilitychange',()=>{if(document.hidden){suspendGamepadInput(state);state.keys.clear();state.keyPresses?.clear()}});
- window.addEventListener('blur',()=>{suspendGamepadInput(state);state.keys.clear();state.keyPresses?.clear();space=false;drag=null;clearBox()});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){suspendGamepadInput(state);state.keys.clear();state.keyPresses?.clear();cancel()}});
+ window.addEventListener('blur',()=>{suspendGamepadInput(state);state.keys.clear();state.keyPresses?.clear();space=false;cancel();clearBox()});
 }

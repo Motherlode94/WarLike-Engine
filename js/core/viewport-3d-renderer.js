@@ -739,7 +739,8 @@ export function createRenderer3d(vp){
   gl.disable(gl.SCISSOR_TEST);gl.depthMask(true);
   if(liveOutput&&!isFullViewport3d(liveOutput.rect)){gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)}
   clearCameraAreaWith(gl,liveOutput,mainRect,mainRect,clearSolar,true);
-  if(!atmosphere.sky&&!liveOutput&&(!state.playing||scenePlayView())&&viewCamera.projection!=='orthographic')skyPass?.draw(editorBackdropSky(clearSolar.sky),viewCamera,mainRect.width/Math.max(1,mainRect.height));
+  // « Classique » (and software rendering, which resolves to it) keeps the historical flat Scene background.
+  if(!atmosphere.sky&&!liveOutput&&(!state.playing||scenePlayView())&&viewCamera.projection!=='orthographic'&&graphicsProfile3d().sceneBackdrop)skyPass?.draw(editorBackdropSky(clearSolar.sky),viewCamera,mainRect.width/Math.max(1,mainRect.height));
   if(atmosphere.sky&&(liveOutput?.clearFlags||'skybox')==='skybox'&&viewCamera.projection!=='orthographic')skyPass?.draw(atmosphere.sky,viewCamera,mainRect.width/Math.max(1,mainRect.height),{color:sceneFog.color,amount:skyHaze,top:sceneFog.falloff>0?.9:.25},atmosphere.effects?.clouds||null,cloudDrift3d(atmosphere.effects?.clouds,now/1000));
   if(!liveOutput||isFullViewport3d(liveOutput.rect))gl.disable(gl.SCISSOR_TEST);
   if(state.playing&&!scenePlayView()&&!activeSceneCamera(state.entities)&&!vp.isFps()&&playableActor(state.entities)){const actor=playableActor(state.entities),rig=cameraRigFor(actor),desired=sceneCamera3d(view3d.target,view3d.yaw,view3d.pitch,view3d.radius);vp.boomDistance=rig.collision?resolveCameraBoom(view3d.target,desired.eye,state.entities.filter(o=>o!==actor&&solidBody3d(o)).map(cameraObstacleForEntity),{previousDistance:vp.boomDistance,dt:vp.cameraFrame}).distance:view3d.radius}

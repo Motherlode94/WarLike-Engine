@@ -15,9 +15,11 @@ test('the backdrop is made from the scene clear colour, without sun, moon, stars
  assert.deepEqual(editorBackdropSky([2,-1,'x']).zenith.map(v=>v>=0&&v<=1),[true,true,true]);
 });
 
-test('drawn only in the editor Scene view, never in the game or over a Sky object',()=>{
+test('drawn only in the editor Scene view, never in the game or over a Sky object, and not at « Classique »',async()=>{
+ const {GRAPHICS_LEVELS_3D}=await import('../js/core/render-quality.js');
+ assert.equal(GRAPHICS_LEVELS_3D.legacy.sceneBackdrop,undefined);for(const l of ['low','high','ultra'])assert.equal(GRAPHICS_LEVELS_3D[l].sceneBackdrop,true);
  const src=readFileSync(new URL('../js/core/viewport-3d-renderer.js',import.meta.url),'utf8');
- assert.match(src,/if\(!atmosphere\.sky&&!liveOutput&&\(!state\.playing\|\|scenePlayView\(\)\)&&viewCamera\.projection!=='orthographic'\)skyPass\?\.draw\(editorBackdropSky\(clearSolar\.sky\)/);
+ assert.match(src,/if\(!atmosphere\.sky&&!liveOutput&&\(!state\.playing\|\|scenePlayView\(\)\)&&viewCamera\.projection!=='orthographic'&&graphicsProfile3d\(\)\.sceneBackdrop\)skyPass\?\.draw\(editorBackdropSky\(clearSolar\.sky\)/);
 });
 
 test('the Hub follows the editor theme: its variables and accent are the editor tokens',()=>{

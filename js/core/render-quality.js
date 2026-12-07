@@ -9,10 +9,10 @@ export const GRAPHICS_LEVELS_3D=Object.freeze({
  // « Bas » (low): for modest computers. No dynamic 3D shadows (sun and lamps), no post-processing, the image
  // drawn at a reduced resolution (setting lowResolution3d) then scaled to the view. Textures, materials, fog,
  // lights and colours are kept, and nothing of the game changes (physics, collisions, scripts).
- low:{label:'Bas',toneMapping:1,softShadows:false,shadowSize:1024,shadows:false,post:{enabled:false}},
+ low:{label:'Bas',toneMapping:1,sceneBackdrop:true,softShadows:false,shadowSize:1024,shadows:false,post:{enabled:false}},
  legacy:{label:'Classique (ancien rendu)',toneMapping:0,softShadows:false,shadowSize:1024,post:{enabled:false}},
- high:{label:'Élevé',toneMapping:1,softShadows:true,shadowSize:2048,post:{enabled:true,fxaa:true,bloom:true,bloomIntensity:.45,vignette:.18}},
- ultra:{label:'Ultra',toneMapping:1,softShadows:true,shadowSize:4096,post:{enabled:true,fxaa:true,bloom:true,bloomIntensity:.6,bloomScatter:.7,vignette:.24,contrast:1.06,saturation:1.08}}
+ high:{label:'Élevé',toneMapping:1,sceneBackdrop:true,softShadows:true,shadowSize:2048,post:{enabled:true,fxaa:true,bloom:true,bloomIntensity:.45,vignette:.18}},
+ ultra:{label:'Ultra',toneMapping:1,sceneBackdrop:true,softShadows:true,shadowSize:4096,post:{enabled:true,fxaa:true,bloom:true,bloomIntensity:.6,bloomScatter:.7,vignette:.24,contrast:1.06,saturation:1.08}}
 });
 // 'auto' (default): 'high' on a GPU, 'legacy' on a software rasteriser (SwiftShader, llvmpipe…)
 // where bloom passes and 12-tap PCF would cut the frame rate and with it gameplay timing.

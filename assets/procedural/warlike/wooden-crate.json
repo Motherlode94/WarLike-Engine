@@ -1,0 +1,88 @@
+{
+ "schema": "warlike.procedural.v1",
+ "name": "Wooden Crate",
+ "category": "Props",
+ "seed": 1,
+ "params": [
+  {
+   "id": "size",
+   "label": "Côté (m)",
+   "value": 0.9,
+   "min": 0.3,
+   "max": 2,
+   "step": 0.05
+  }
+ ],
+ "parts": [
+  {
+   "type": "box",
+   "size": [
+    "size",
+    "size",
+    "size"
+   ],
+   "at": [
+    0,
+    "size/2",
+    0
+   ],
+   "color": "#b98a52"
+  },
+  {
+   "type": "box",
+   "size": [
+    "size*1.02",
+    "size*0.12",
+    "size*1.02"
+   ],
+   "at": [
+    0,
+    "size*0.08",
+    0
+   ],
+   "color": "#7a5230"
+  },
+  {
+   "type": "box",
+   "size": [
+    "size*1.02",
+    "size*0.12",
+    "size*1.02"
+   ],
+   "at": [
+    0,
+    "size*0.92",
+    0
+   ],
+   "color": "#7a5230"
+  },
+  {
+   "type": "box",
+   "size": [
+    "size*0.12",
+    "size*1.02",
+    "size*1.02"
+   ],
+   "at": [
+    "size*0.45",
+    "size/2",
+    0
+   ],
+   "color": "#7a5230"
+  },
+  {
+   "type": "box",
+   "size": [
+    "size*0.12",
+    "size*1.02",
+    "size*1.02"
+   ],
+   "at": [
+    "-size*0.45",
+    "size/2",
+    0
+   ],
+   "color": "#7a5230"
+  }
+ ]
+}

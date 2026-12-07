@@ -9,6 +9,7 @@ import {kaykitModels3d} from '../assets/kaykit-game-assets.js';
 import {lifeTownSprites} from '../assets/life-sprites-2d.js';
 import {uniqueAssets,filterAssetRecords,paginateAssets} from '../core/asset-browser.js';
 import {survivalSprites2d} from '../assets/survival-sprites-2d.js';
+import {warlikeOriginalSprites2d} from '../assets/warlike-originals-2d.js';
 import {prefabsForMode,readPrefabs,instantiatePrefabHierarchy} from '../core/prefab-library.js';
 import {importedModels3d} from '../assets/real-models-3d.js';
 import {captureGameScene,sceneDefinition} from '../core/game-project.js';
@@ -32,6 +33,10 @@ const groupedPacks=new Map();for(const asset of includedModels){if(asset.collect
 const packGroups=[...groupedPacks.values()];
 const PACKS=[
  {id:'warlike-all-3d',mode:'3d',name:'WarLike',type:'3d',assets:()=>warlikeOriginalModels3d},
+ {id:'warlike-kit2-3d',mode:'3d',name:'WarLike · Kit 2 · 3D',type:'3d',assets:()=>warlikeOriginalModels3d.filter(a=>a.pack==='originals-kit2')},
+ ...[['nature','Nature et survie'],['military','Militaire'],['city','Ville moderne'],['medieval','Médiéval']].map(([theme,label])=>({id:'warlike-kit2-3d-'+theme,mode:'3d',name:'WarLike · Kit 2 · 3D · '+label,type:'3d',assets:()=>warlikeOriginalModels3d.filter(a=>a.pack==='originals-kit2'&&a.theme===theme)})),
+ {id:'warlike-kit2-2d',mode:'2d',name:'WarLike · Kit 2 · 2D (vue de côté)',type:'2d',assets:()=>warlikeOriginalSprites2d.filter(a=>a.view==='side')},
+ {id:'warlike-kit2-iso',mode:'2d',name:'WarLike · Kit 2 · 2.5D isométrique',type:'2d',assets:()=>warlikeOriginalSprites2d.filter(a=>a.view==='iso')},
  {id:'warlike-tactical-pack',mode:'3d',name:'WarLike · Tactical Pack',type:'3d',assets:()=>warlikeOriginalModels3d.filter(a=>a.pack==='tactical-pack')},
  ...[['Characters','Personnages'],['Ground','Véhicules terrestres'],['Aircraft','Aéronefs'],['Mechas','Mecha']].map(([family,label])=>({id:'warlike-tactical-'+family,mode:'3d',name:'WarLike · Tactical Pack · '+label,type:'3d',assets:()=>warlikeOriginalModels3d.filter(a=>a.pack==='tactical-pack'&&a.tacticalFamily===family)})),
  {id:'project-scenes',mode:'any',name:'Projet · Scènes',type:'scene',assets:()=>gameProject.scenes.length?gameProject.scenes.map(a=>({...a,sceneId:a.id,id:'scene-file-'+a.id,filename:a.id+'.scene.json'})):[{id:'scene-file-'+gameProject.activeSceneId,sceneId:gameProject.activeSceneId,name:'Scène actuelle',filename:gameProject.activeSceneId+'.scene.json'}]},

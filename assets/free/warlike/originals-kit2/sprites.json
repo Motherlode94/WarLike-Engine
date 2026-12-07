@@ -1,0 +1,398 @@
+{
+ "ammo-box": {
+  "iso": {
+   "height": 220,
+   "pixelsPerMetre": 300.0984,
+   "width": 230
+  },
+  "side": {
+   "height": 150,
+   "pixelsPerMetre": 306.5134,
+   "width": 230
+  }
+ },
+ "barbed-wire-fence": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 96.2467,
+   "width": 220
+  },
+  "side": {
+   "height": 116,
+   "pixelsPerMetre": 71.8306,
+   "width": 230
+  }
+ },
+ "barrel": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 206.4062,
+   "width": 160
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 219.5743,
+   "width": 176
+  }
+ },
+ "boulder": {
+  "iso": {
+   "height": 218,
+   "pixelsPerMetre": 113.8997,
+   "width": 230
+  },
+  "side": {
+   "height": 132,
+   "pixelsPerMetre": 89.241,
+   "width": 230
+  }
+ },
+ "bus-stop": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 63.1994,
+   "width": 206
+  },
+  "side": {
+   "height": 198,
+   "pixelsPerMetre": 73.5632,
+   "width": 230
+  }
+ },
+ "bush": {
+  "iso": {
+   "height": 200,
+   "pixelsPerMetre": 150.7968,
+   "width": 230
+  },
+  "side": {
+   "height": 142,
+   "pixelsPerMetre": 126.0854,
+   "width": 230
+  }
+ },
+ "campfire": {
+  "iso": {
+   "height": 130,
+   "pixelsPerMetre": 103.5903,
+   "width": 230
+  },
+  "side": {
+   "height": 126,
+   "pixelsPerMetre": 141.2805,
+   "width": 230
+  }
+ },
+ "castle-tower": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 17.0491,
+   "width": 92
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 15.8954,
+   "width": 90
+  }
+ },
+ "compact-car": {
+  "iso": {
+   "height": 156,
+   "pixelsPerMetre": 55.7326,
+   "width": 230
+  },
+  "side": {
+   "height": 104,
+   "pixelsPerMetre": 55.5893,
+   "width": 230
+  }
+ },
+ "concrete-barrier": {
+  "iso": {
+   "height": 196,
+   "pixelsPerMetre": 120.0393,
+   "width": 230
+  },
+  "side": {
+   "height": 108,
+   "pixelsPerMetre": 110.3448,
+   "width": 230
+  }
+ },
+ "cottage": {
+  "iso": {
+   "height": 198,
+   "pixelsPerMetre": 28.8984,
+   "width": 230
+  },
+  "side": {
+   "height": 218,
+   "pixelsPerMetre": 38.0499,
+   "width": 230
+  }
+ },
+ "fallen-log": {
+  "iso": {
+   "height": 150,
+   "pixelsPerMetre": 99.0332,
+   "width": 230
+  },
+  "side": {
+   "height": 80,
+   "pixelsPerMetre": 84.7177,
+   "width": 230
+  }
+ },
+ "field-bunker": {
+  "iso": {
+   "height": 180,
+   "pixelsPerMetre": 40.7211,
+   "width": 230
+  },
+  "side": {
+   "height": 138,
+   "pixelsPerMetre": 51.3232,
+   "width": 230
+  }
+ },
+ "fire-hydrant": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 308.8868,
+   "width": 104
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 299.2272,
+   "width": 106
+  }
+ },
+ "flag-pole": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 48.4347,
+   "width": 66
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 43.8628,
+   "width": 76
+  }
+ },
+ "fuel-drum": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 211.7494,
+   "width": 132
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 224.8818,
+   "width": 144
+  }
+ },
+ "market-stall": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 62.8689,
+   "width": 190
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 79.1422,
+   "width": 216
+  }
+ },
+ "oak-tree": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 47.0306,
+   "width": 208
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 44.3051,
+   "width": 220
+  }
+ },
+ "park-bench": {
+  "iso": {
+   "height": 218,
+   "pixelsPerMetre": 135.1092,
+   "width": 230
+  },
+  "side": {
+   "height": 130,
+   "pixelsPerMetre": 122.6054,
+   "width": 230
+  }
+ },
+ "pine-tree": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 38.8093,
+   "width": 132
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 34.7879,
+   "width": 118
+  }
+ },
+ "radio-antenna": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 95.7417,
+   "width": 66
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 86.2061,
+   "width": 52
+  }
+ },
+ "sandbag-wall": {
+  "iso": {
+   "height": 174,
+   "pixelsPerMetre": 126.878,
+   "width": 230
+  },
+  "side": {
+   "height": 70,
+   "pixelsPerMetre": 93.2304,
+   "width": 230
+  }
+ },
+ "stone-wall": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 46.6757,
+   "width": 168
+  },
+  "side": {
+   "height": 208,
+   "pixelsPerMetre": 55.1724,
+   "width": 230
+  }
+ },
+ "stone-well": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 72.9945,
+   "width": 184
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 72.8375,
+   "width": 170
+  }
+ },
+ "street-lamp": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 49.2557,
+   "width": 64
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 44.4073,
+   "width": 68
+  }
+ },
+ "survival-tent": {
+  "iso": {
+   "height": 178,
+   "pixelsPerMetre": 65.0213,
+   "width": 230
+  },
+  "side": {
+   "height": 212,
+   "pixelsPerMetre": 100.3135,
+   "width": 230
+  }
+ },
+ "torch-post": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 107.8209,
+   "width": 36
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 96.3758,
+   "width": 34
+  }
+ },
+ "town-house": {
+  "iso": {
+   "height": 226,
+   "pixelsPerMetre": 19.5064,
+   "width": 230
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 23.127,
+   "width": 186
+  }
+ },
+ "traffic-cone": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 274.4328,
+   "width": 172
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 285.3416,
+   "width": 130
+  }
+ },
+ "trash-bin": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 193.0266,
+   "width": 132
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 203.3236,
+   "width": 144
+  }
+ },
+ "watchtower": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 34.1643,
+   "width": 114
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 32.5173,
+   "width": 80
+  }
+ },
+ "wooden-cart": {
+  "iso": {
+   "height": 150,
+   "pixelsPerMetre": 67.4087,
+   "width": 230
+  },
+  "side": {
+   "height": 98,
+   "pixelsPerMetre": 61.3027,
+   "width": 230
+  }
+ },
+ "wooden-crate": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 152.8179,
+   "width": 208
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 202.6903,
+   "width": 196
+  }
+ }
+}

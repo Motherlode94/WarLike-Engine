@@ -1,0 +1,80 @@
+{
+ "schema": "warlike.procedural.v1",
+ "name": "Pine Tree",
+ "category": "Nature",
+ "seed": 3,
+ "params": [
+  {
+   "id": "height",
+   "label": "Hauteur (m)",
+   "value": 6,
+   "min": 2,
+   "max": 16,
+   "step": 0.5
+  },
+  {
+   "id": "crown",
+   "label": "Rayon des branches (m)",
+   "value": 1.6,
+   "min": 0.5,
+   "max": 4,
+   "step": 0.1
+  },
+  {
+   "id": "trunk",
+   "label": "Rayon du tronc (m)",
+   "value": 0.22,
+   "min": 0.08,
+   "max": 0.6,
+   "step": 0.02
+  },
+  {
+   "id": "layers",
+   "label": "Étages",
+   "value": 3,
+   "min": 2,
+   "max": 6,
+   "step": 1
+  }
+ ],
+ "parts": [
+  {
+   "type": "cylinder",
+   "radius": "trunk",
+   "radiusTop": "trunk*0.6",
+   "height": "height*0.35",
+   "segments": 7,
+   "color": "#6b4a2b"
+  },
+  {
+   "type": "repeat",
+   "count": "layers",
+   "step": [
+    0,
+    "height*0.65/layers",
+    0
+   ],
+   "at": [
+    0,
+    "height*0.22",
+    0
+   ],
+   "jitter": {
+    "rotate": 25
+   },
+   "part": {
+    "type": "cylinder",
+    "radius": "crown",
+    "radiusTop": 0,
+    "height": "height*0.42",
+    "segments": 8,
+    "color": "#2e5f3e",
+    "scale": [
+     1,
+     1,
+     1
+    ]
+   }
+  }
+ ]
+}

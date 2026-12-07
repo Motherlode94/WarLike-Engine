@@ -1,0 +1,172 @@
+{
+ "schema": "warlike.procedural.v1",
+ "name": "Watchtower",
+ "category": "Buildings",
+ "seed": 1,
+ "params": [
+  {
+   "id": "height",
+   "label": "Hauteur de la plateforme (m)",
+   "value": 4.5,
+   "min": 2,
+   "max": 10,
+   "step": 0.5
+  },
+  {
+   "id": "base",
+   "label": "Demi-largeur (m)",
+   "value": 1,
+   "min": 0.7,
+   "max": 2,
+   "step": 0.1
+  }
+ ],
+ "parts": [
+  {
+   "type": "repeat",
+   "count": 2,
+   "step": [
+    "base*1.6",
+    0,
+    0
+   ],
+   "at": [
+    "-base*0.8",
+    0,
+    0
+   ],
+   "part": {
+    "type": "repeat",
+    "count": 2,
+    "step": [
+     0,
+     0,
+     "base*1.6"
+    ],
+    "at": [
+     0,
+     0,
+     "-base*0.8"
+    ],
+    "part": {
+     "type": "cylinder",
+     "radius": 0.1,
+     "height": "height+1.25",
+     "segments": 6,
+     "color": "#7a5230"
+    }
+   }
+  },
+  {
+   "type": "box",
+   "size": [
+    "base*2",
+    0.15,
+    "base*2"
+   ],
+   "at": [
+    0,
+    "height",
+    0
+   ],
+   "color": "#b98a52"
+  },
+  {
+   "type": "box",
+   "size": [
+    "base*2",
+    0.8,
+    0.06
+   ],
+   "at": [
+    0,
+    "height+0.45",
+    "base"
+   ],
+   "color": "#a0703f"
+  },
+  {
+   "type": "box",
+   "size": [
+    "base*2",
+    0.8,
+    0.06
+   ],
+   "at": [
+    0,
+    "height+0.45",
+    "-base"
+   ],
+   "color": "#a0703f"
+  },
+  {
+   "type": "box",
+   "size": [
+    0.06,
+    0.8,
+    "base*2"
+   ],
+   "at": [
+    "base",
+    "height+0.45",
+    0
+   ],
+   "color": "#a0703f"
+  },
+  {
+   "type": "box",
+   "size": [
+    0.06,
+    0.8,
+    "base*1.2"
+   ],
+   "at": [
+    "-base",
+    "height+0.45",
+    "-base*0.4"
+   ],
+   "color": "#a0703f"
+  },
+  {
+   "type": "cylinder",
+   "radius": "base*1.55",
+   "radiusTop": 0,
+   "height": 1,
+   "segments": 4,
+   "rotate": [
+    0,
+    45,
+    0
+   ],
+   "at": [
+    0,
+    "height+1.25",
+    0
+   ],
+   "color": "#5d6168"
+  },
+  {
+   "type": "repeat",
+   "count": "height/0.6",
+   "step": [
+    0,
+    0.6,
+    0
+   ],
+   "at": [
+    "-base-0.05",
+    0.3,
+    "base*0.5"
+   ],
+   "part": {
+    "type": "box",
+    "size": [
+     0.05,
+     0.05,
+     0.5
+    ],
+    "color": "#a0703f"
+   }
+  }
+ ]
+}

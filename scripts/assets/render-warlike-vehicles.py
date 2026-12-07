@@ -63,11 +63,11 @@ if __name__ == '__main__':
         for cid in ids:
             rest, names = named(cid); ext = centred(rest)[1]; px = int(round(ext * 2 * FRAME * 32))
             for v, yaw, pitch in (('side', 90, 4), ('top', 0, 89.9), ('iso', 45, 30)):
-                box = view(rest, yaw, pitch, px, ext, transparent=True, ss=SS).getbbox(); chans = []
+                box = view(rest, yaw, pitch, px, ext, transparent=True, ss=max(1, min(SS, 4096 // px))).getbbox(); chans = []
                 for target in ('Paint1', 'Paint2', 'Paint3', 'Insignia'):
                     # The target material in magenta, every other part in green: where red beats green, the material shows.
                     keyed = [(q[0], q[1], np.array([1.0, 0.0, 1.0]) if n == target else np.array([0.0, 1.0, 0.0])) for q, n in zip(rest, names)]
-                    im = np.array(view(keyed, yaw, pitch, px, ext, transparent=True, ss=SS)).astype(float) / 255
+                    im = np.array(view(keyed, yaw, pitch, px, ext, transparent=True, ss=max(1, min(SS, 4096 // px)))).astype(float) / 255
                     r, g, a = im[..., 0], im[..., 1], im[..., 3]; chans.append(np.clip((r - g) / np.maximum(r + g, 1e-3) * 4 + .5, 0, 1) * (r + g > .08) * a)
                 p1, p2, p3, ins = chans; rgb = np.clip(np.dstack([p1, p2, p3]) + ins[..., None], 0, 1)
                 Image.fromarray((rgb * 255).astype(np.uint8), 'RGB').crop(box).save(os.path.join(DIR, 'masks', v, cid + '.png'), optimize=True)
@@ -78,7 +78,7 @@ if __name__ == '__main__':
         for cid in ids:
             rest = posed(cid); ext = centred(rest)[1]; px = int(round(ext * 2 * FRAME * 32))
             for v, yaw, pitch in (('side', 90, 4), ('top', 0, 89.9), ('iso', 45, 30)):
-                im = view(rest, yaw, pitch, px, ext, transparent=True, ss=SS); im = im.crop(im.getbbox()); im.save(os.path.join(DIR, v, cid + '.png'), optimize=True); sizes.setdefault(cid, {})[v] = [im.width, im.height]
+                im = view(rest, yaw, pitch, px, ext, transparent=True, ss=max(1, min(SS, 4096 // px))); im = im.crop(im.getbbox()); im.save(os.path.join(DIR, v, cid + '.png'), optimize=True); sizes.setdefault(cid, {})[v] = [im.width, im.height]
         json.dump(dict(sorted(sizes.items())), open(meta_file, 'w'), indent=1, sort_keys=True); open(meta_file, 'a').write('\n')
     else:
         os.makedirs(os.path.join(DIR, 'previews'), exist_ok=True)

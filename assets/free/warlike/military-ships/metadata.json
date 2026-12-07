@@ -1,0 +1,1676 @@
+{
+ "schema": "warlike.master-models.v1",
+ "collection": "WarLike Originals",
+ "units": "metres",
+ "facing": "+Z",
+ "up": "+Y",
+ "origin": "on the keel; Socket_Waterline gives the draught",
+ "spritePixelsPerMetre": 32,
+ "bodyMotion": "in place: no clip moves Hull; the engine sails, rolls and pitches the ship; wakes are separate effects",
+ "recolourable": [
+  "Paint1",
+  "Paint2",
+  "Paint3",
+  "Insignia"
+ ],
+ "maskEncoding": "masks/<view>/<id>.png has the size of the sprite: R, G, B = coverage of Paint1, Paint2, Paint3; Insignia = white (min of R, G, B)",
+ "palettes": {
+  "faction · RDC (Garde de Fluvia)": {
+   "Paint1": "#566a3c",
+   "Paint2": "#3d512e",
+   "Paint3": "#767648",
+   "Insignia": "#2a8fd0"
+  },
+  "faction · France (Brigade Hexa)": {
+   "Paint1": "#5c663b",
+   "Paint2": "#434e2d",
+   "Paint3": "#7c7247",
+   "Insignia": "#27408b"
+  },
+  "faction · États-Unis (Coalition Atlas)": {
+   "Paint1": "#baa273",
+   "Paint2": "#997e55",
+   "Paint3": "#d2c196",
+   "Insignia": "#b5412f"
+  },
+  "faction · Russie (Front Boréal)": {
+   "Paint1": "#dbdfdc",
+   "Paint2": "#b0b9b9",
+   "Paint3": "#eceeeb",
+   "Insignia": "#c0392b"
+  },
+  "faction · Chine (Armée du Jade)": {
+   "Paint1": "#6b767b",
+   "Paint2": "#4e595f",
+   "Paint3": "#889399",
+   "Insignia": "#d4a017"
+  },
+  "faction · Ukraine (Garde des Steppes)": {
+   "Paint1": "#656f3c",
+   "Paint2": "#4f5830",
+   "Paint3": "#827947",
+   "Insignia": "#e0b21c"
+  },
+  "faction · Japon (Force Akatsu)": {
+   "Paint1": "#5c6a3a",
+   "Paint2": "#43512c",
+   "Paint3": "#7c7646",
+   "Insignia": "#c8102e"
+  },
+  "terrain · forêt": {
+   "Paint1": "#5d6a3f",
+   "Paint2": "#404d2e",
+   "Paint3": "#84784c"
+  },
+  "terrain · désert": {
+   "Paint1": "#b9a274",
+   "Paint2": "#977d55",
+   "Paint3": "#d3c399"
+  },
+  "terrain · urbain": {
+   "Paint1": "#767b7c",
+   "Paint2": "#54595b",
+   "Paint3": "#999e9f"
+  },
+  "terrain · hiver": {
+   "Paint1": "#dde0dd",
+   "Paint2": "#b2baba",
+   "Paint3": "#eeefec"
+  },
+  "état · usé": {
+   "Paint1": "#6b6a57",
+   "Paint2": "#55564a",
+   "Paint3": "#7d7a66"
+  },
+  "état · boue": {
+   "Paint1": "#5c5138",
+   "Paint2": "#4a4130",
+   "Paint3": "#6b5d42"
+  },
+  "teinte · noir": {
+   "Paint1": "#2a2c2f",
+   "Paint2": "#1a1b1d",
+   "Paint3": "#3b3e42"
+  },
+  "teinte · bleu": {
+   "Paint1": "#2f4a6b",
+   "Paint2": "#1f3550",
+   "Paint3": "#4a6a8c"
+  }
+ },
+ "controllers": [
+  {
+   "id": "warlike-vehicle-controller-patrol-boat",
+   "states": [
+    "Idle",
+    "PropSpin",
+    "RudderTurn",
+    "RadarSpin",
+    "TurretSweep",
+    "GunElevate",
+    "Fire"
+   ],
+   "parameters": [
+    {
+     "name": "propSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "rudderTurn",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "radarSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "turretSweep",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "gunElevate",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "fire",
+     "type": "trigger",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-assault-rib",
+   "states": [
+    "Idle",
+    "OutboardTurn",
+    "TurretSweep",
+    "GunElevate",
+    "Fire"
+   ],
+   "parameters": [
+    {
+     "name": "outboardTurn",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "turretSweep",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "gunElevate",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "fire",
+     "type": "trigger",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-landing-craft",
+   "states": [
+    "Idle",
+    "PropSpin",
+    "RudderTurn",
+    "RadarSpin",
+    "RampOpen"
+   ],
+   "parameters": [
+    {
+     "name": "propSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "rudderTurn",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "radarSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "rampOpen",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-attack-submarine",
+   "states": [
+    "Idle",
+    "PropSpin",
+    "RudderTurn",
+    "PlanesTilt",
+    "PeriscopeRaise"
+   ],
+   "parameters": [
+    {
+     "name": "propSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "rudderTurn",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "planesTilt",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "periscopeRaise",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  }
+ ],
+ "models": [
+  {
+   "id": "warlike-ship-patrol-boat",
+   "name": "Patrouilleur",
+   "category": "Vehicles",
+   "role": "patrol-boat",
+   "glb": {
+    "url": "./assets/free/warlike/military-ships/patrol-boat.glb",
+    "bytes": 152572,
+    "sha256": "154caaf6b00fe79e1b3fb9ea0107d005273727acf9de49418ba4c14b4a9d45b0",
+    "triangles": 2610
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/military-ships/lod1/patrol-boat.glb",
+     "bytes": 131340,
+     "sha256": "43695cc07ad067c319f31a0ca9bde98d988015c24d22b3b477cc70517b8c7cd0",
+     "triangles": 2198
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/military-ships/lod2/patrol-boat.glb",
+     "bytes": 78380,
+     "sha256": "88f6040d96f73f247846add308a039d2ccdce6f4a8a24c7dd96ec230499ebf60",
+     "triangles": 1184
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/military-ships/damaged/patrol-boat.glb",
+    "bytes": 130552,
+    "sha256": "f84dba09bde55af30ed67057e522e63cd5507d80e0ffb8e4dc94ff7e5a29cba2"
+   },
+   "size": {
+    "width": 4.822,
+    "height": 6.5,
+    "length": 16
+   },
+   "bounds": {
+    "min": [
+     -2.42,
+     0,
+     -8.4
+    ],
+    "max": [
+     2.402,
+     6.5,
+     7.6
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Radar",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      4.9,
+      -0.48
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Mount",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.28,
+      4.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Barrel",
+     "parent": "Mount",
+     "pivot": [
+      0,
+      3.23,
+      4.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Muzzle",
+     "parent": "Barrel",
+     "pivot": [
+      0,
+      3.28,
+      5.94
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Gunner",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.28,
+      4.05
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Helm",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.1,
+      0.8
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Waterline",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Wake",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1,
+      -7.8
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      1.9,
+      1.6,
+      -7.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Prop_L",
+     "parent": "Hull",
+     "pivot": [
+      0.9,
+      0.5,
+      -7.05
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Rudder_L",
+     "parent": "Hull",
+     "pivot": [
+      0.9,
+      0.752,
+      -7.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Prop_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.9,
+      0.5,
+      -7.05
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Rudder_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.9,
+      0.752,
+      -7.6
+     ],
+     "kind": "part"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "PropSpin",
+     "duration": 0.5,
+     "loop": true,
+     "nodes": [
+      "Prop_L",
+      "Prop_R"
+     ]
+    },
+    {
+     "name": "RudderTurn",
+     "duration": 4,
+     "loop": true,
+     "nodes": [
+      "Rudder_L",
+      "Rudder_R"
+     ]
+    },
+    {
+     "name": "RadarSpin",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Radar"
+     ]
+    },
+    {
+     "name": "TurretSweep",
+     "duration": 6,
+     "loop": true,
+     "nodes": [
+      "Mount"
+     ]
+    },
+    {
+     "name": "GunElevate",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Barrel"
+     ]
+    },
+    {
+     "name": "Fire",
+     "duration": 0.8,
+     "loop": false,
+     "nodes": [
+      "Barrel"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Paint2",
+     "color": "#3d452c"
+    },
+    {
+     "name": "Paint1",
+     "color": "#5a6240"
+    },
+    {
+     "name": "Paint3",
+     "color": "#7a7450"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Insignia",
+     "color": "#c9c4b0"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-patrol-boat",
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/military-ships/side/patrol-boat.png",
+     "width": 512,
+     "height": 209,
+     "mask": "./assets/free/warlike/military-ships/masks/side/patrol-boat.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/military-ships/top/patrol-boat.png",
+     "width": 154,
+     "height": 513,
+     "mask": "./assets/free/warlike/military-ships/masks/top/patrol-boat.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/military-ships/iso/patrol-boat.png",
+     "width": 389,
+     "height": 243,
+     "mask": "./assets/free/warlike/military-ships/masks/iso/patrol-boat.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-ship-assault-rib",
+   "name": "Semi-rigide d'assaut",
+   "category": "Vehicles",
+   "role": "rib",
+   "glb": {
+    "url": "./assets/free/warlike/military-ships/assault-rib.glb",
+    "bytes": 109224,
+    "sha256": "79068a8102d36ff65dd88cbd0cd93b1f9651e9d25bae5f5586c0064b874c9aba",
+    "triangles": 1842
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/military-ships/lod1/assault-rib.glb",
+     "bytes": 99372,
+     "sha256": "8d674e6045601c73c7894ae8eba94269567968e1f064301b073d9fcfce87cffa",
+     "triangles": 1644
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/military-ships/lod2/assault-rib.glb",
+     "bytes": 44768,
+     "sha256": "b2f59da281bfe5e4eeb27b25e0df8aa803a5b9c1e0e906a172f1998a795db222",
+     "triangles": 656
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/military-ships/damaged/assault-rib.glb",
+    "bytes": 98572,
+    "sha256": "c7de45a59ee9c153c02e04ff8e07935ea546f57b08067a49c03c34b534cdf0ea"
+   },
+   "size": {
+    "width": 2.84,
+    "height": 2.43,
+    "length": 7.788
+   },
+   "bounds": {
+    "min": [
+     -1.42,
+     0,
+     -3.9
+    ],
+    "max": [
+     1.42,
+     2.43,
+     3.888
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Outboard",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1,
+      -3.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Mount",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.85,
+      1.9
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Barrel",
+     "parent": "Mount",
+     "pivot": [
+      0,
+      1.8,
+      1.9
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Muzzle",
+     "parent": "Barrel",
+     "pivot": [
+      0,
+      1.85,
+      3.14
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Gunner",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.85,
+      1.35
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Helm",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.84,
+      -1.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passengers",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.84,
+      -2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Waterline",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.5,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Wake",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.5,
+      -3.9
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.6,
+      -3.9
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "OutboardTurn",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Outboard"
+     ]
+    },
+    {
+     "name": "TurretSweep",
+     "duration": 6,
+     "loop": true,
+     "nodes": [
+      "Mount"
+     ]
+    },
+    {
+     "name": "GunElevate",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Barrel"
+     ]
+    },
+    {
+     "name": "Fire",
+     "duration": 0.8,
+     "loop": false,
+     "nodes": [
+      "Barrel"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Paint1",
+     "color": "#5a6240"
+    },
+    {
+     "name": "Paint2",
+     "color": "#3d452c"
+    },
+    {
+     "name": "Paint3",
+     "color": "#7a7450"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Canvas",
+     "color": "#6a6a4a"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-assault-rib",
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/military-ships/side/assault-rib.png",
+     "width": 249,
+     "height": 80,
+     "mask": "./assets/free/warlike/military-ships/masks/side/assault-rib.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/military-ships/top/assault-rib.png",
+     "width": 91,
+     "height": 250,
+     "mask": "./assets/free/warlike/military-ships/masks/top/assault-rib.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/military-ships/iso/assault-rib.png",
+     "width": 203,
+     "height": 136,
+     "mask": "./assets/free/warlike/military-ships/masks/iso/assault-rib.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-ship-landing-craft",
+   "name": "Barge de débarquement",
+   "category": "Vehicles",
+   "role": "landing-craft",
+   "glb": {
+    "url": "./assets/free/warlike/military-ships/landing-craft.glb",
+    "bytes": 186268,
+    "sha256": "adf1e3f974e68ddd39ed0c0c8d921567d722f6478d789a4427a55fd7fc764bb0",
+    "triangles": 3138
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/military-ships/lod1/landing-craft.glb",
+     "bytes": 149400,
+     "sha256": "b1d98c9b2a056dd36ba55638523d2eddb9978d0fc226a97f31b509347a03f629",
+     "triangles": 2462
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/military-ships/lod2/landing-craft.glb",
+     "bytes": 69552,
+     "sha256": "0c18d60e3731a3bb4e180db69a75e8dc0b02cafde400955a9648c18c7ab4755f",
+     "triangles": 1024
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/military-ships/damaged/landing-craft.glb",
+    "bytes": 166504,
+    "sha256": "23f8abaf44aa9f81f11dd4980656ff3dc2480eabe4c719cefbce2fe9cbdb800d"
+   },
+   "size": {
+    "width": 6.28,
+    "height": 7.404,
+    "length": 21.01
+   },
+   "bounds": {
+    "min": [
+     -3.15,
+     0,
+     -10.85
+    ],
+    "max": [
+     3.13,
+     7.404,
+     10.16
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Ramp",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.3,
+      10
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Radar",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      6,
+      -8.06
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Vehicle",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.3,
+      3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passengers",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.3,
+      -2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Helm",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.5,
+      -8
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Waterline",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Wake",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1,
+      -10.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      1.6,
+      6.3,
+      -9.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Prop_L",
+     "parent": "Hull",
+     "pivot": [
+      1.2,
+      0.6,
+      -9.65
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Rudder_L",
+     "parent": "Hull",
+     "pivot": [
+      1.2,
+      0.9,
+      -10.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Prop_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.2,
+      0.6,
+      -9.65
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Rudder_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.2,
+      0.9,
+      -10.2
+     ],
+     "kind": "part"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "PropSpin",
+     "duration": 0.5,
+     "loop": true,
+     "nodes": [
+      "Prop_L",
+      "Prop_R"
+     ]
+    },
+    {
+     "name": "RudderTurn",
+     "duration": 4,
+     "loop": true,
+     "nodes": [
+      "Rudder_L",
+      "Rudder_R"
+     ]
+    },
+    {
+     "name": "RadarSpin",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Radar"
+     ]
+    },
+    {
+     "name": "RampOpen",
+     "duration": 2.5,
+     "loop": false,
+     "nodes": [
+      "Ramp"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Paint2",
+     "color": "#3d452c"
+    },
+    {
+     "name": "Paint1",
+     "color": "#5a6240"
+    },
+    {
+     "name": "Paint3",
+     "color": "#7a7450"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Insignia",
+     "color": "#c9c4b0"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-landing-craft",
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/military-ships/side/landing-craft.png",
+     "width": 672,
+     "height": 237,
+     "mask": "./assets/free/warlike/military-ships/masks/side/landing-craft.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/military-ships/top/landing-craft.png",
+     "width": 202,
+     "height": 672,
+     "mask": "./assets/free/warlike/military-ships/masks/top/landing-craft.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/military-ships/iso/landing-craft.png",
+     "width": 582,
+     "height": 396,
+     "mask": "./assets/free/warlike/military-ships/masks/iso/landing-craft.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-ship-corvette",
+   "name": "Corvette",
+   "category": "Vehicles",
+   "role": "corvette",
+   "glb": {
+    "url": "./assets/free/warlike/military-ships/corvette.glb",
+    "bytes": 222332,
+    "sha256": "b2460501772cb43edb24018f53aeea7889ea0a9a749aa48e36fd1265165d05a4",
+    "triangles": 3832
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/military-ships/lod1/corvette.glb",
+     "bytes": 198912,
+     "sha256": "ec82fcd7f56b6d08ad0d7ee27a4d2f2abbdc5a2c45f43dd74cd2b3f39904c49e",
+     "triangles": 3362
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/military-ships/lod2/corvette.glb",
+     "bytes": 97608,
+     "sha256": "12b91e1dad58463c3747eb950faea737ef89e783b8e8b309a99347c9448f55b4",
+     "triangles": 1454
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/military-ships/damaged/corvette.glb",
+    "bytes": 197684,
+    "sha256": "a9a1110a712df3e04cfb7ecec0669c82931432b70caa7c863ee4bfcbbe6b1bc1"
+   },
+   "size": {
+    "width": 8.05,
+    "height": 13.65,
+    "length": 44.7
+   },
+   "bounds": {
+    "min": [
+     -4.025,
+     0,
+     -22.7
+    ],
+    "max": [
+     4.025,
+     13.65,
+     22
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Radar",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      11.4,
+      4.75
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Turret",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      4.85,
+      14
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Barrel",
+     "parent": "Turret",
+     "pivot": [
+      0,
+      5.6,
+      15.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Muzzle",
+     "parent": "Barrel",
+     "pivot": [
+      0,
+      5.6,
+      18.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Helm",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      5,
+      7
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Aircraft",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      4.36,
+      -17.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Waterline",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Wake",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2,
+      -22.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      9.3,
+      -3.7
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Missile",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      5.6,
+      -7.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Prop_L",
+     "parent": "Hull",
+     "pivot": [
+      1.6,
+      1,
+      -20.65
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Rudder_L",
+     "parent": "Hull",
+     "pivot": [
+      1.6,
+      1.54,
+      -21.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Prop_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.6,
+      1,
+      -20.65
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Rudder_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.6,
+      1.54,
+      -21.2
+     ],
+     "kind": "part"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "PropSpin",
+     "duration": 0.5,
+     "loop": true,
+     "nodes": [
+      "Prop_L",
+      "Prop_R"
+     ]
+    },
+    {
+     "name": "RudderTurn",
+     "duration": 4,
+     "loop": true,
+     "nodes": [
+      "Rudder_L",
+      "Rudder_R"
+     ]
+    },
+    {
+     "name": "RadarSpin",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Radar"
+     ]
+    },
+    {
+     "name": "TurretSweep",
+     "duration": 6,
+     "loop": true,
+     "nodes": [
+      "Turret"
+     ]
+    },
+    {
+     "name": "GunElevate",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Barrel"
+     ]
+    },
+    {
+     "name": "Fire",
+     "duration": 0.8,
+     "loop": false,
+     "nodes": [
+      "Barrel"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Paint3",
+     "color": "#7a7450"
+    },
+    {
+     "name": "Paint1",
+     "color": "#5a6240"
+    },
+    {
+     "name": "Paint2",
+     "color": "#3d452c"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Insignia",
+     "color": "#c9c4b0"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-patrol-boat",
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/military-ships/side/corvette.png",
+     "width": 1433,
+     "height": 439,
+     "mask": "./assets/free/warlike/military-ships/masks/side/corvette.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/military-ships/top/corvette.png",
+     "width": 259,
+     "height": 1433,
+     "mask": "./assets/free/warlike/military-ships/masks/top/corvette.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/military-ships/iso/corvette.png",
+     "width": 1076,
+     "height": 620,
+     "mask": "./assets/free/warlike/military-ships/masks/iso/corvette.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-ship-attack-submarine",
+   "name": "Sous-marin d'attaque",
+   "category": "Vehicles",
+   "role": "submarine",
+   "glb": {
+    "url": "./assets/free/warlike/military-ships/attack-submarine.glb",
+    "bytes": 108760,
+    "sha256": "207d0eed484b7cbb08b60eba4790077b1304bc64c8de7accded35271312b1c90",
+    "triangles": 1846
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/military-ships/lod1/attack-submarine.glb",
+     "bytes": 66860,
+     "sha256": "bf3063fd4818fd4962e25fcbc26736d34ec2f18cda6ff12f2073a772cf89ce3c",
+     "triangles": 1058
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/military-ships/lod2/attack-submarine.glb",
+     "bytes": 44264,
+     "sha256": "0d7ba0ad5fa2b3848fa7a50b0dd03f7167645c14b9ef27b56f4ed374b4446b25",
+     "triangles": 618
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/military-ships/damaged/attack-submarine.glb",
+    "bytes": 93512,
+    "sha256": "18f284660f33c76f79d2845fd23b0e000d5ac249ded82cb8129516dfd6dd50d8"
+   },
+   "size": {
+    "width": 5.2,
+    "height": 10.2,
+    "length": 37.956
+   },
+   "bounds": {
+    "min": [
+     -2.6,
+     0,
+     -18.956
+    ],
+    "max": [
+     2.6,
+     10.2,
+     19
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Periscope",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      8.3,
+      4.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Periscope",
+     "parent": "Periscope",
+     "pivot": [
+      0,
+      8.95,
+      4.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Rudder",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.6,
+      -16.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Planes",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.6,
+      -16.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Prop",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.6,
+      -18.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Helm",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      8.3,
+      3.8
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Hatch",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      5.4,
+      -6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Torpedo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.6,
+      19.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Waterline",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      4.5,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Wake",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      4.5,
+      -18.8
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "PropSpin",
+     "duration": 0.8,
+     "loop": true,
+     "nodes": [
+      "Prop"
+     ]
+    },
+    {
+     "name": "RudderTurn",
+     "duration": 4,
+     "loop": true,
+     "nodes": [
+      "Rudder"
+     ]
+    },
+    {
+     "name": "PlanesTilt",
+     "duration": 4,
+     "loop": true,
+     "nodes": [
+      "Planes"
+     ]
+    },
+    {
+     "name": "PeriscopeRaise",
+     "duration": 2,
+     "loop": false,
+     "nodes": [
+      "Periscope"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint3",
+     "color": "#7a7450"
+    },
+    {
+     "name": "Paint2",
+     "color": "#3d452c"
+    },
+    {
+     "name": "Paint1",
+     "color": "#5a6240"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "Insignia",
+     "color": "#c9c4b0"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-attack-submarine",
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/military-ships/side/attack-submarine.png",
+     "width": 1216,
+     "height": 322,
+     "mask": "./assets/free/warlike/military-ships/masks/side/attack-submarine.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/military-ships/top/attack-submarine.png",
+     "width": 168,
+     "height": 1216,
+     "mask": "./assets/free/warlike/military-ships/masks/top/attack-submarine.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/military-ships/iso/attack-submarine.png",
+     "width": 900,
+     "height": 514,
+     "mask": "./assets/free/warlike/military-ships/masks/iso/attack-submarine.png"
+    }
+   }
+  }
+ ]
+}

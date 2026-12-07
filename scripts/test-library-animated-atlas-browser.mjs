@@ -56,7 +56,7 @@ try{
  if(await page.locator('#hubOverlay').isVisible())await page.locator('#hubClose').click();
  await page.evaluate(new Function(`return (async()=>{const {state,notify}=await ${load('core/state.js')};state.entities.splice(0);state.selected=[];state.nextId=1;const c=state.camera;c.zoom=1;c.x=0;c.y=0;notify()})()`));
  // ---- 1. Instantiate the installed prefab using the editor's native prefab library.
- await page.evaluate(new Function('prefabId',`return (async()=>{const {state,notify}=await undefined;const {readPrefabs,instantiatePrefab}=await undefined;const p=readPrefabs().find(p=>p.id===prefabId);if(!p)throw Error('Installed Library prefab not found');const o=instantiatePrefab(p,state.nextId++,300,200);state.entities.push(o);state.selected=[o.id];notify()})()`),installed.id);
+ await page.evaluate(new Function('prefabId',`return (async()=>{const {state,notify}=await ${load('core/state.js')};const {readPrefabs,instantiatePrefab}=await ${load('core/prefab-library.js')};const p=readPrefabs().find(p=>p.id===prefabId);if(!p)throw Error('Installed Library prefab not found');const o=instantiatePrefab(p,state.nextId++,300,200);state.entities.push(o);state.selected=[o.id];notify()})()`),installed.id);
  const imported=await until(page,sprite);
  assert.deepEqual(imported.clips,['idle:0/0/1:','walk:2/3:']);assert.match(imported.name,/^Atlas Acceptance/);
  assert.equal(imported.w,16);assert.equal(imported.h,16);

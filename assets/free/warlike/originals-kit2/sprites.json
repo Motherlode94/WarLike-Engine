@@ -529,9 +529,9 @@
  },
  "fighter-jet": {
   "iso": {
-   "height": 604,
+   "height": 559,
    "pixelsPerMetre": 64.0,
-   "width": 880
+   "width": 805
   },
   "side": {
    "height": 345,

@@ -52,6 +52,7 @@ import {availableClips} from '../assets/animation-vfx.js';
 import {getAsset} from '../assets/catalog.js';
 import {state,active,notify,replaceEntities} from '../core/state.js';
 import {record} from '../core/history.js';
+import {spriteSocketNames2d,validSocket2dTarget} from '../core/sprite-sockets-2d.js';
 import {removedComponentsOf,dropRemovedComponent} from '../core/removed-components.js';
 import {keepPlayChanges,keptPlayChanges,forgetPlayChanges,canKeepPlayChanges} from '../core/play-view.js';
 import {updateAffineEditorPose3d,updateEditorEntityHierarchy3d,deleteEntitySubtrees,validateBoneSocketTarget3d} from '../core/scene-graph-v2.js';
@@ -295,6 +296,50 @@ function renderObjectBehaviors(root,owner){
  }
 }
 export function renderHierarchy(){renderSceneHierarchy()}
+// Sprite Socket 2D: attaches this object (a Light 2D, a weapon, an effect…) to an animated point of another
+// object's sprite sheet. The point moves with the frame that is drawn, in Scene and in Play.
+function renderSpriteSocketInspector(root,object){
+ if(workspace.mode!=='2d')return;
+ const details=document.createElement('details');details.className='inspector-component';details.open=Boolean(object.socket2d);
+ const heading=document.createElement('summary');heading.textContent='Sprite Socket 2D · Attachement animé';details.append(heading);
+ const help=document.createElement('p');help.className='notice';help.textContent='Attache cet objet à un point animé (main, tête, buste…) de la feuille de sprites d’un autre objet. Pour une Light 2D, mettez Rotation offset à 90 : la lumière éclaire le long de son axe haut.';details.append(help);
+ if(!object.socket2d){
+  const btn=document.createElement('button');btn.type='button';btn.textContent='+ Ajouter Sprite Socket 2D';btn.disabled=state.playing;
+  btn.onclick=()=>{object.socket2d={enabled:true,targetId:null,socket:'',offset:[0,0],rotationOffset:object.light2d?90:0,followRotation:true};record('Ajouter Sprite Socket 2D');notify()};
+  details.append(btn);root.append(details);return;
+ }
+ const socket=object.socket2d;
+ const source=document.createElement('select');source.setAttribute('aria-label','GameObject animé du socket 2D');
+ source.append(new Option('Choisir un sprite animé avec sockets',''));
+ for(const e of state.entities.filter(e=>e.id!==object.id&&spriteSocketNames2d(e).length))source.append(new Option(e.name,String(e.id)));
+ source.value=socket.targetId===null||socket.targetId===undefined?'':String(socket.targetId);bindObjectReferenceDrop(source);
+ const label=document.createElement('label');label.textContent='GameObject animé';label.append(source);details.append(label);
+ const point=document.createElement('select');point.setAttribute('aria-label','Socket du sprite');
+ const target=state.entities.find(e=>e.id===socket.targetId),names=spriteSocketNames2d(target);
+ point.append(new Option(names.length?'Choisir un socket':'Ce sprite n’a pas de socket',''));for(const n of names)point.append(new Option(n,n));point.value=names.includes(socket.socket)?socket.socket:'';
+ const pointLabel=document.createElement('label');pointLabel.textContent='Socket';pointLabel.append(point);details.append(pointLabel);
+ source.onchange=()=>{const id=source.value?Number(source.value):null;if(!validSocket2dTarget(state.entities,object.id,id)){window.alert('Ce choix créerait une boucle d’attachements.');source.value=socket.targetId===null?'':String(socket.targetId);return}socket.targetId=id;socket.socket='';record('Sprite Socket 2D : objet');notify()};
+ point.onchange=()=>{socket.socket=point.value;record('Sprite Socket 2D : socket');notify()};
+ const offsets=document.createElement('div');offsets.className='property-row';offsets.textContent='Offset (px)';
+ for(const [i,axis] of ['X','Y'].entries()){
+  const input=document.createElement('input');input.type='number';input.step='1';input.value=String(socket.offset?.[i]??0);input.style.width='40%';input.setAttribute('aria-label','Sprite socket offset '+axis);
+  input.onchange=()=>{const value=Number(input.value);if(!Number.isFinite(value))return;socket.offset??=[0,0];socket.offset[i]=value;record('Sprite Socket 2D : offset '+axis);notify()};
+  offsets.append(input);
+ }
+ details.append(offsets);
+ const followLabel=document.createElement('label');followLabel.className='property-row';
+ const follow=document.createElement('input');follow.type='checkbox';follow.checked=socket.followRotation!==false;follow.setAttribute('aria-label','Suivre la direction du socket');
+ follow.onchange=()=>{socket.followRotation=follow.checked;record('Sprite Socket 2D : suivre rotation');notify()};
+ followLabel.append(follow,document.createTextNode(' Suivre la direction du socket'));details.append(followLabel);
+ const rot=document.createElement('label');rot.className='property-row';rot.textContent='Rotation offset (degrés)';
+ const rotInput=document.createElement('input');rotInput.type='number';rotInput.step='1';rotInput.value=String(socket.rotationOffset??0);rotInput.setAttribute('aria-label','Sprite socket rotation offset');
+ rotInput.onchange=()=>{const value=Number(rotInput.value);if(!Number.isFinite(value))return;socket.rotationOffset=value;record('Sprite Socket 2D : rotation');notify()};
+ rot.append(rotInput);details.append(rot);
+ const enabledLabel=document.createElement('label');enabledLabel.className='property-row';const enabled=document.createElement('input');enabled.type='checkbox';enabled.checked=socket.enabled!==false;enabled.setAttribute('aria-label','Sprite socket actif');
+ enabled.onchange=()=>{socket.enabled=enabled.checked;record('Sprite Socket 2D : actif');notify()};enabledLabel.append(enabled,document.createTextNode(' Actif'));details.append(enabledLabel);
+ const remove=document.createElement('button');remove.type='button';remove.textContent='Retirer Sprite Socket 2D';remove.disabled=state.playing;
+ remove.onclick=()=>{delete object.socket2d;record('Retirer Sprite Socket 2D');notify()};details.append(remove);root.append(details);
+}
 function renderBoneSocketInspector(root,object){
  if(workspace.mode!=='3d')return;
  const details=document.createElement('details');details.className='inspector-component';details.open=Boolean(object.socket3d);
@@ -791,6 +836,7 @@ if(o.animatorGraph||o.animationStudio||o.animationRig)component(root,'Animator 2
 
 for(const instance of (o.editorComponents||o.components||[]))renderTypedComponent(root,instance,o);
 renderBoneSocketInspector(root,o);
+renderSpriteSocketInspector(root,o);
 renderPhysics2d(root,o,{component,field,selectField});
 const del=document.createElement('button');del.className='delete-object';del.textContent='Supprimer GameObject';del.disabled=state.playing;del.onclick=()=>deleteInspectedObject(o);root.append(del);mountAuthoringAudit(root,o);finishInspector(root,o)}
 export function renderUI(){renderHierarchy();renderInspector()}

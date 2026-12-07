@@ -4,7 +4,7 @@ public class RTSMinimapMarker : MonoBehaviour {
  public GameObject trackedObject;
  public Vector3 mapMin = new Vector3(-20f,0f,-20f);
  public Vector3 mapMax = new Vector3(20f,0f,20f);
- public Vector2 normalizedPosition;
+ public Vector2 normalizedPosition = new Vector2(0f,0f);
  public bool tracked;
  void Update(){
   tracked = trackedObject != null && trackedObject.activeInHierarchy;

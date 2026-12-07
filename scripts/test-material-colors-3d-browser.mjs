@@ -28,23 +28,27 @@ async function pixelCounts(page){
  return page.evaluate(async data=>{const img=new Image();img.src='data:image/png;base64,'+data;await img.decode();const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const ctx=c.getContext('2d');ctx.drawImage(img,0,0);const a=ctx.getImageData(0,0,c.width,c.height).data;let red=0,blue=0;for(let i=0;i<a.length;i+=4){if(a[i]>65&&a[i]>a[i+1]*1.6&&a[i]>a[i+2]*1.6)red++;if(a[i+2]>65&&a[i+2]>a[i]*1.6&&a[i+2]>a[i+1]*1.6)blue++;}return {red,blue};},png.toString('base64'));
 }
 async function changedPixels(page,before,channel){let last;for(let n=0;n<40;n++){last=await pixelCounts(page);if(last[channel]>before[channel]+20)return last;await page.waitForTimeout(150)}throw Error('Material pixels did not change: '+JSON.stringify({before,last,channel}));}
-let browser,game;
+let browser,game,page;
 try{
- browser=await launch();const context=await browser.newContext({viewport:{width:1440,height:960}}),page=await context.newPage();page.setDefaultTimeout(60000);
+ browser=await launch();const context=await browser.newContext({viewport:{width:1440,height:960}});page=await context.newPage();page.setDefaultTimeout(60000);
  page.on('pageerror',e=>errors.push('editor: '+e.message));page.on('dialog',d=>d.accept());
  await page.goto('http://127.0.0.1:'+server.address().port,{waitUntil:'load'});await page.locator('body.reference-engine').waitFor();
  const defaults=await inPage(page,`const {createProject}=await ${L('core/project-hub.js')};createProject('Material acceptance','3d');const {state,notify}=await ${L('core/state.js')},{createCleanStarterScene3d}=await ${L('core/clean-starter-scene.js')},{prefab3d}=await ${L('assets/catalog-3d.js')},{getModelGeometry}=await ${L('assets/real-models-3d.js')},{modelMaterials}=await ${L('core/model-material-colors.js')};state.entities=createCleanStarterScene3d();state.nextId=10;const a=prefab3d(arg,state.nextId++,0,0),b=prefab3d(arg,state.nextId++,160,0);Object.assign(a,{name:'Material A',animationAuto:false,animationPreview:false});Object.assign(b,{name:'Material B',animationAuto:false,animationPreview:false});state.entities.push(a,b);state.selected=[a.id];notify();return modelMaterials(await getModelGeometry(a.model3dId));`,testModel);
  assert.ok(defaults.some(x=>x.name==='Uniform')&&defaults.some(x=>x.name==='Skin'));
  if(await page.locator('#hubOverlay').isVisible())await page.locator('#hubClose').click();
- const uniform=page.locator('[data-material-name="Uniform"]'),skin=page.locator('[data-material-name="Skin"]');await uniform.waitFor();await page.waitForTimeout(800);
+ const materialSection=page.locator('details[data-component-title="Mesh Renderer · Matériau"]');
+ const uniform=materialSection.locator('[data-material-name="Uniform"]'),skin=materialSection.locator('[data-material-name="Skin"]');
+ // Components start collapsed and can be rebuilt after a change/notify. Open through the real Inspector UI.
+ const openMaterials=async()=>{await materialSection.waitFor();if(!await materialSection.evaluate(el=>el.open))await materialSection.locator('summary').click();await uniform.waitFor({state:'visible'});await skin.waitFor({state:'visible'});};
+ await openMaterials();await page.waitForTimeout(800);
  const skinBefore=await skin.inputValue();const baseline=await pixelCounts(page);
- await uniform.fill('#ff0000');await uniform.dispatchEvent('change');
- const red=await changedPixels(page,baseline,'red');checkColors(await read(page),{Uniform:'#ff0000'});assert.equal(await skin.inputValue(),skinBefore);
+ await openMaterials();await uniform.fill('#ff0000');
+ const red=await changedPixels(page,baseline,'red');checkColors(await read(page),{Uniform:'#ff0000'});await openMaterials();assert.equal(await skin.inputValue(),skinBefore);
  await page.screenshot({path:path.join(output,'red.png')});
- await uniform.fill('#0000ff');await uniform.dispatchEvent('change');const blue=await changedPixels(page,red,'blue');checkColors(await read(page),{Uniform:'#0000ff'});assert.equal(await skin.inputValue(),skinBefore);assert.ok(blue.red<red.red,'the first override is replaced');
+ await openMaterials();await uniform.fill('#0000ff');const blue=await changedPixels(page,red,'blue');checkColors(await read(page),{Uniform:'#0000ff'});await openMaterials();assert.equal(await skin.inputValue(),skinBefore);assert.ok(blue.red<red.red,'the first override is replaced');
  checks.push({inspector:'two overrides change real WebGL pixels, other instance and skin unchanged',baseline,red,blue});
- await page.locator('[data-material-clear="Uniform"]').click();checkColors(await read(page),null);
- await uniform.fill('#ff0000');await uniform.dispatchEvent('change');
+ await openMaterials();await materialSection.locator('[data-material-clear="Uniform"]').click();checkColors(await read(page),null);
+ await openMaterials();await uniform.fill('#ff0000');
  const geometry=await inPage(page,`const {getModelGeometry}=await ${L('assets/real-models-3d.js')},{modelMaterials}=await ${L('core/model-material-colors.js')};return modelMaterials(await getModelGeometry(arg));`,testModel);assert.deepEqual(geometry,defaults,'shared geometry remains unchanged');
  const saved=await inPage(page,`return (await ${L('core/project-hub.js')}).saveProject()`);assert.equal(saved,true);
  await page.locator('#play').click();await until(page,new Function(`return ${L('core/state.js')}.then(m=>m.state.playing)`));checkColors(await read(page),{Uniform:'#ff0000'});
@@ -56,4 +60,4 @@ try{
  const exported=await until(gamePage,new Function(`return (async()=>{${READ}})().then(s=>s.objects.length===2?s:null)`));checkColors(exported,{Uniform:'#ff0000'});
  await gamePage.locator('#canvas3d').waitFor();await gamePage.screenshot({path:path.join(output,'exported-game.png')});
  assert.deepEqual(gameErrors,[]);assert.deepEqual(errors,[]);checks.push('standalone Web player retains the override and the untouched instance');report.result='PASS';
-}catch(error){report.failure=String(error.stack||error);throw error}finally{await writeFile(path.join(output,'report.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report));await browser?.close();game?.server.close();server.closeAllConnections();server.close();}
+}catch(error){report.failure=String(error.stack||error);if(page)await page.screenshot({path:path.join(output,'failure.png'),timeout:5000}).catch(()=>{});throw error}finally{await writeFile(path.join(output,'report.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report));await browser?.close();game?.server.close();server.closeAllConnections();server.close();}

@@ -26,7 +26,7 @@ jobs:
           set -euo pipefail
           head=eff184e17638e259dc0f9368f79ca475d50ed1b7
           base=bcfecb172fd61a7b6111f664db9e15168dece614
-          git fetch origin kit2-sprites-real-scale-lighting feat/warlike-original-assets
+          git fetch origin +refs/heads/kit2-sprites-real-scale-lighting:refs/remotes/origin/kit2-sprites-real-scale-lighting +refs/heads/feat/warlike-original-assets:refs/remotes/origin/feat/warlike-original-assets
           test "$(git rev-parse origin/kit2-sprites-real-scale-lighting)" = "$head"
           test "$(git rev-parse origin/feat/warlike-original-assets)" = "$base"
           git config user.name "github-actions[bot]"
@@ -34,6 +34,8 @@ jobs:
           git checkout --detach "$head"
           if ! git merge --no-ff --no-commit "$base"; then
             test -f "$(git rev-parse --git-path MERGE_HEAD)"
+            conflicts=$(mktemp)
+            git diff --name-only --diff-filter=U -z > "$conflicts"
             while IFS= read -r -d '' file; do
               case "$file" in
                 assets/free/warlike/originals-kit2/iso/*.png|assets/free/warlike/originals-kit2/side/*.png|assets/free/warlike/originals-kit2/previews/*.webp|assets/free/warlike/originals-kit2/sprites.json|js/assets/warlike-originals-2d.js)
@@ -41,7 +43,8 @@ jobs:
                   git add -- "$file" ;;
                 *) echo "Unexpected conflict: $file"; exit 1 ;;
               esac
-            done < <(git diff --name-only --diff-filter=U -z)
+            done < "$conflicts"
+            rm -f "$conflicts"
           fi
           test -z "$(git ls-files -u)"
           node scripts/assets/build-warlike-originals.mjs

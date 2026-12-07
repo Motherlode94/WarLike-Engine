@@ -45,6 +45,8 @@ export function scriptWorkerMain(){
     Remove:(...args)=>{const tag=one('Remove',args);if(tagsOf(e).includes(tag))e.tags=tagsOf(e).filter(t=>t!==tag);command(entry,'call','Tags.Remove',[tag]);return null},
     SetActive:(...args)=>{if(args.length!==2||typeof args[1]!=='boolean')throw Error('Tags.SetActive attend un tag et true ou false.');const tag=tagName('SetActive',args[0]);for(const o of ctx.entities.filter(o=>tagsOf(o).includes(tag)&&!o.destroyed).slice(0,256))o.enabled=args[1];command(entry,'call','Tags.SetActive',[tag,args[1]]);return null}};}
   b.Particles=Object.fromEntries(['Play','Stop','Emit'].map(method=>[method,(...args)=>{command(entry,'call','Particles.'+method,args);return null}]));
+  // Colours per material of this object's model: commands, checked again by the engine.
+  b.Materials=Object.fromEntries(['SetColor','Clear','ApplyPalette'].map(method=>[method,(...args)=>{if(args.length>2||args.some(a=>typeof a!=='string'||a.length>80))throw Error('Materials.'+method+' attend des textes courts (nom de matériau, couleur "#rrggbb").');command(entry,'call','Materials.'+method,args);return null}]));
   b.gameObject={get name(){return String(e.name||'')},get activeSelf(){return e.enabled!==false||e._inactiveByParent===true},get activeInHierarchy(){return e.enabled!==false},SetActive:value=>{e.enabled=value;command(entry,'call','gameObject.SetActive',[value])}};
   b.transform={get position(){return position()},set position(value){writePosition(value)},Translate:b.Move,Rotate:b.Rotate};
   entry.binding=b;

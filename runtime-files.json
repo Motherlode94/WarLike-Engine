@@ -9544,6 +9544,7 @@
     "js/core/look-direction.js",
     "js/core/math-kernel.js",
     "js/core/model-calibration-3d.js",
+    "js/core/model-material-colors.js",
     "js/core/mouse-events.js",
     "js/core/narrative-director.js",
     "js/core/native-3d.js",

@@ -401,7 +401,7 @@ test('PM.06 locomotion adapters compile and publish actual body velocity to Anim
 test('SpriteRenderer.color sets instance tint without mutating texture or legacy rectangle color',()=>{
  const source='data:image/png;base64,AAAA';
  const entity={id:71,name:'Tinted',type:'prefab',x:0,y:0,w:32,h:32,color:'#8899aa',spriteDataUrl:source,spriteRenderer2d:{enabled:true,opacity:1},warScripts:[attach('tint')]};
- const script='public class Tint : MonoBehaviour { public Color readback; void Start(){ SpriteRenderer sr=GetComponent<SpriteRenderer>(); sr.color=new Color(1f,0f,0f,0.5f); readback=sr.color; } }';
+ const script='public class Tint : MonoBehaviour { public Color readback = Color.white; void Start(){ SpriteRenderer sr=GetComponent<SpriteRenderer>(); sr.color=new Color(1f,0f,0f,0.5f); readback=sr.color; } }';
  ok(script);const s=scene([entity],{scripts:{tint:script}});s.step();
  assert.equal(entity.spriteRenderer2d.tint,'#ff0000');assert.equal(entity.spriteRenderer2d.opacity,.5);assert.equal(entity.color,'#8899aa');assert.equal(entity.spriteDataUrl,source);
 });

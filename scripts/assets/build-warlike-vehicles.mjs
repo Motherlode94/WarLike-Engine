@@ -15,11 +15,13 @@ const arg=name=>{const i=process.argv.indexOf(name);return i<0?null:process.argv
 const root=join(dirname(fileURLToPath(import.meta.url)),'..','..'),DIR='assets/free/warlike/military-vehicles',check=process.argv.includes('--check'),only=arg('--only');
 export const FAMILIES=[{id:'armor',lot:'MIL.02',name:'Chars et blindés',vehicles:ARMOR},{id:'land',lot:'MIL.03',name:'Véhicules terrestres',vehicles:LAND}];
 export const LOD_DETAILS=[.55,.3],LOD_DISTANCES=[40,110],TRIANGLE_BUDGET=12000;
-// One geometry, many liveries: the seven factions and four neutral environments as palettes of Paint1..3 and Insignia.
+// One geometry, many liveries: seven factions, four environments, two states and two plain tints as palettes of Paint1..3 and Insignia.
 const ENV={forêt:'forest',désert:'desert',urbain:'urban',hiver:'winter'};
 export const PALETTES={...Object.fromEntries(ARMIES.map(a=>{const p=palette(a,a.home);return ['faction · '+a.from+' ('+a.name+')',{Paint1:p[0],Paint2:p[1],Paint3:p[2],Insignia:a.insignia}]})),
  ...Object.fromEntries(Object.entries(ENV).map(([label,env])=>{const p=palette({tint:'#6a6a50',tintAmount:.08},env);return ['terrain · '+label,{Paint1:p[0],Paint2:p[1],Paint3:p[2]}]})),
- 'état · usé':{Paint1:'#6b6a57',Paint2:'#55564a',Paint3:'#7d7a66'},'état · boue':{Paint1:'#5c5138',Paint2:'#4a4130',Paint3:'#6b5d42'}};
+ 'état · usé':{Paint1:'#6b6a57',Paint2:'#55564a',Paint3:'#7d7a66'},'état · boue':{Paint1:'#5c5138',Paint2:'#4a4130',Paint3:'#6b5d42'},
+ // Plain liveries: night or special forces black, navy or police blue.
+ 'teinte · noir':{Paint1:'#2a2c2f',Paint2:'#1a1b1d',Paint3:'#3b3e42'},'teinte · bleu':{Paint1:'#2f4a6b',Paint2:'#1f3550',Paint3:'#4a6a8c'}};
 // Idle: a real clip that holds the rest pose, so an Animator Controller has a default state that moves nothing.
 const IDLE={name:'Idle',duration:1,loop:true,tracks:[{node:'Hull',rotation:[[0,[0,0,0,1]],[1,[0,0,0,1]]]}]};
 const make=(spec,o)=>{const v=new Vehicle(spec,o),clips=spec.build(v)||[];return {v,clips:o.damaged?[]:[IDLE,...clips]}};

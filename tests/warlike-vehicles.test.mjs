@@ -60,7 +60,7 @@ test('every vehicle is a tree of independent parts the engine reads: nodes, sock
   // Real size: a few metres long, on the ground.
   const s=entry.collider.size;assert.equal(entry.collider.shape,'box');assert.ok(s[2]>4.5&&s[2]<11&&s[0]>2.4&&s[0]<4.6&&s[1]>1.8&&s[1]<5.5,entry.id+' size '+s);
   let low=1e9;for(const v of deformGlbParts(g,sampleRigPose(g.rig,null,0,{loop:false})))for(let i=1;i<v.length;i+=6)low=Math.min(low,v[i]*g.normalizationScale+g.normalizationCenter[1]);assert.ok(Math.abs(low)<.03,entry.id+' stands on the ground ('+low.toFixed(3)+')')}
- assert.equal(Object.keys(PALETTES).length,13);
+ assert.equal(Object.keys(PALETTES).length,15);for(const k of ['teinte · noir','teinte · bleu'])assert.ok(PALETTES[k]?.Paint1&&PALETTES[k].Paint2&&PALETTES[k].Paint3,k);
 });
 
 test('lot MIL.03: the twelve land vehicles asked for, each a different machine at its real size',async()=>{
@@ -159,7 +159,7 @@ test('every vehicle is a native prefab with its own Animator Controller built fr
 });
 
 test('one description of every master model for the 2D production: parts, pivots, clips, materials, masks',()=>{
- const meta=JSON.parse(readFileSync(file('assets/free/warlike/military-vehicles/metadata.json'),'utf8'));assert.equal(meta.schema,'warlike.master-models.v1');assert.equal(meta.models.length,vehicles.length);assert.equal(Object.keys(meta.palettes).length,13);assert.deepEqual(meta.recolourable,['Paint1','Paint2','Paint3','Insignia']);
+ const meta=JSON.parse(readFileSync(file('assets/free/warlike/military-vehicles/metadata.json'),'utf8'));assert.equal(meta.schema,'warlike.master-models.v1');assert.equal(meta.models.length,vehicles.length);assert.equal(Object.keys(meta.palettes).length,15);assert.deepEqual(meta.recolourable,['Paint1','Paint2','Paint3','Insignia']);
  for(const m of meta.models){const e=vehicles.find(x=>x.id===m.id),j=json(e.url);assert.ok(e,m.id);assert.equal(m.glb.sha256,e.sha256);assert.equal(m.glb.url,e.url);assert.deepEqual(m.clips.map(c=>c.name),e.animationClips);assert.equal(m.animatorController,e.animatorController);
   assert.ok(Math.abs(m.size.length-e.collider.size[2])<.01&&Math.abs(m.size.width-e.collider.size[0])<.01);assert.deepEqual(m.nodes.filter(n=>n.kind==='part').map(n=>n.name),e.parts);assert.deepEqual(m.nodes.filter(n=>n.kind==='socket').map(n=>n.name),e.sockets);
   // Pivots are the node positions of the GLB (vehicle space, metres); no clip moves the hull.

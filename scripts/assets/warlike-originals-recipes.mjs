@@ -338,7 +338,9 @@ export const warlikeOriginals=[
   {type:'box',size:[1.1,.3,.03],at:[0,1.0,1.81],color:C.iron},...LIGHTS(1.82,1.15,.6,C.cream,[.16,.16,.04])]),
  R('helicopter','Helicopter','Vehicles','action',SCALED([
   {type:'repeat',count:2,step:[1.6,0,0],at:[-.8,.06,-1.4],part:{type:'cylinder',radius:.05,height:3,segments:6,rotate:[90,0,0],color:C.iron}},
-  {type:'repeat',count:2,step:[1.6,0,0],at:[-.8,.06,0],part:{type:'repeat',count:2,step:[0,0,1.4],at:[0,0,-.7],part:{type:'cylinder',radius:.035,height:.6,segments:5,color:C.iron}}},
+  // Skid struts lean in to the belly (bottom of the fuselage at y .6, about ±.4 m from the centre).
+  ...[[.8,27],[-.8,-27]].flatMap(([x,a])=>[-.7,.7].map(z=>({type:'cylinder',radius:.035,height:.72,segments:5,rotate:[0,0,a],at:[x,.06,z],color:C.iron}))),
+  {type:'repeat',count:2,step:[0,0,1.4],at:[0,.62,-.7],part:{type:'box',size:[.9,.06,.08],color:C.iron}},
   {type:'sphere',radius:1.2,segments:12,rings:8,squash:[.75,.68,1.35],at:[0,1.42,.2],color:C.olive},
   {type:'sphere',radius:.8,segments:10,rings:6,squash:[.85,.62,.9],at:[0,1.55,1.15],color:C.glass},
   {type:'cylinder',radius:.28,radiusTop:.12,height:4,segments:8,rotate:[-90,0,0],at:[0,1.6,-.9],color:C.olive},
@@ -598,13 +600,13 @@ export const warlikeOriginals=[
   {type:'cylinder',radius:.9,radiusTop:.85,height:9,segments:12,rotate:[90,0,0],at:[0,1.75,-5.2],color:C.slate},
   {type:'cylinder',radius:.85,radiusTop:.04,height:3.6,segments:12,rotate:[90,0,0],at:[0,1.75,3.8],color:C.slate},
   {type:'sphere',radius:.6,segments:10,rings:6,squash:[.75,.7,2.2],at:[0,2.4,2.8],color:C.glass},
-  {type:'extrude',shape:{points:[[1.5,0],[-4.6,0],[-5.2,5.0],[-3.6,5.0]]},path:{line:.14,axis:'y'},at:[0,1.45,0],color:C.slate},
-  {type:'extrude',shape:{points:[[1.5,0],[-4.6,0],[-5.2,-5.0],[-3.6,-5.0]]},path:{line:.14,axis:'y'},at:[0,1.45,0],color:C.slate},
+  {type:'extrude',shape:{points:[[-1.5,0],[4.6,0],[5.2,5.0],[3.6,5.0]]},path:{line:.14,axis:'y'},at:[0,1.45,0],color:C.slate},
+  {type:'extrude',shape:{points:[[-1.5,0],[4.6,0],[5.2,-5.0],[3.6,-5.0]]},path:{line:.14,axis:'y'},at:[0,1.45,0],color:C.slate},
   {type:'extrude',shape:{points:[[-6.4,0],[-5.5,0],[-6.6,2.6],[-7.3,2.6]]},path:{line:.12,axis:'x'},at:[-.06,2.4,0],color:C.slate},
   {type:'extrude',shape:{points:[[5.4,0],[6.6,0],[6.9,2.2],[6.3,2.2]]},path:{line:.1,axis:'y'},at:[0,1.6,0],color:C.slate},
   {type:'extrude',shape:{points:[[5.4,0],[6.6,0],[6.9,-2.2],[6.3,-2.2]]},path:{line:.1,axis:'y'},at:[0,1.6,0],color:C.slate},
   {type:'repeat',count:2,step:[1.7,0,0],at:[-.85,1.55,.4],part:{type:'box',size:[.5,.8,1.6],color:C.steelDark}},
-  {type:'cylinder',radius:.7,height:.3,segments:12,rotate:[90,0,0],at:[0,1.75,-5.5],color:C.iron},{type:'box',size:[.35,.04,.35],at:[2.8,1.58,-2.2],color:C.red}]),
+  {type:'cylinder',radius:.7,height:.3,segments:12,rotate:[90,0,0],at:[0,1.75,-5.5],color:C.iron},{type:'box',size:[.12,.08,.3],at:[4.95,1.55,-4.3],color:C.red},{type:'box',size:[.12,.08,.3],at:[-4.95,1.55,-4.3],color:C.green2}]),
  R('patrol-boat','Patrol Boat','Vehicles','military',[
   {type:'extrude',shape:{points:[[-.7,-1.2],[.7,-1.2],[1.6,0],[-1.6,0]]},path:{line:5.5,axis:'z'},taper:[1,.05],at:[0,1.25,0],color:C.steel},
   {type:'extrude',shape:{points:[[-.7,-1.2],[.7,-1.2],[1.6,0],[-1.6,0]]},path:{line:4.3,axis:'z'},taper:[1,.8],rotate:[0,180,0],at:[0,1.25,0],color:C.steel},

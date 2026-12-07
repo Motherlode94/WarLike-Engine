@@ -6351,7 +6351,7 @@ warlikeOriginalModels3d.push(...[
    244,
    836
   ],
-  "triangles": 624,
+  "triangles": 648,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/helicopter.webp",
   "proceduralRecipe": "./assets/procedural/warlike/helicopter.json",
   "animationClips": [],
@@ -7328,16 +7328,16 @@ warlikeOriginalModels3d.push(...[
   "theme": "military",
   "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
   "normalizedSize": [
-   0.6803,
+   0.6816,
    0.3401,
    1
   ],
   "placeSize": [
-   640,
+   641,
    320,
    941
   ],
-  "triangles": 552,
+  "triangles": 564,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/fighter-jet.webp",
   "proceduralRecipe": "./assets/procedural/warlike/fighter-jet.json",
   "animationClips": [],

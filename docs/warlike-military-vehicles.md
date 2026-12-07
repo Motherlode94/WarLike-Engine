@@ -83,3 +83,14 @@ Recette : `scripts/assets/warlike-vehicles/land.mjs`, même kit et mêmes sortie
 - L'ambulance porte un marquage médical fictif (croix verte sur fond blanc, matériau `MedicMark`), pas un emblème protégé.
 - Les modèles Kit 2 correspondants (`scout-jeep`, `patrol-4x4`, `motorbike`, `quad-bike`, `military-truck`, `fuel-tanker`, `ambulance`) restent en place, identifiants et chemins inchangés.
 - Non vérifié en navigateur : rendu, lecture des clips et échange de palettes dans l'éditeur.
+
+## Véhicules Kit 2 reconstruits sur place
+
+`scripts/assets/warlike-vehicles/kit2.mjs` reconstruit des véhicules de WarLike Originals · Kit 2 avec le kit véhicules, **sans changer leur identifiant ni leur chemin** (`warlike-kit2-<id>`, `assets/free/warlike/originals-kit2/<id>.glb`).
+
+- Conservé : identifiant, chemin, pack, orientation (+Z vers l'avant), origine au sol, longueur et largeur de l'ancien modèle (au centimètre) ; la hauteur suit l'échelle de la longueur pour garder des roues rondes.
+- Nouveau : pièces indépendantes sur leurs pivots, clips (`Drive`, `Reverse`, `Steer`…), sockets, peinture en trois matériaux aux couleurs de l'ancien modèle. Les anciens modèles n'avaient ni clip ni socket : rien de référencé ne disparaît.
+- L'ancienne recette procédurale reste dans `assets/procedural/warlike/<id>.json` (champ `formerRecipe`), mais le GLB n'est plus une recette : ces véhicules ne s'ouvrent plus dans « Modèle procédural 3D ».
+- Le même chemin sert désormais un autre fichier : l'entrée du catalogue porte `bytes` et `sha256` pour qu'un chargeur distingue le nouveau fichier d'une copie en cache.
+- Premier lot (10 sur 38) : `tank`, `apc`, `armored-car`, `scout-jeep`, `patrol-4x4`, `military-truck`, `fuel-tanker`, `motorbike`, `quad-bike`, `ambulance`. Sprites profil et isométrie régénérés pour ces dix seulement.
+- Pas de LOD ni d'épave pour ces modèles Kit 2 dans ce lot.

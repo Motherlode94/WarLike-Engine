@@ -81,7 +81,7 @@ function turret(v,{z,y,l,w,h,top=.72,gun,bustle=0,style='cast',roofGun=false,smo
 function cupola(v,{x=0,y,z}){v.node('Cupola','Hull',[x,y,z]);v.tube('Cupola','paint',[x,y,z],[x,y+.22,z],.42,.36,{sides:10});v.node('Hatch_Commander','Cupola',[x,y+.24,z-.3]);v.tube('Hatch_Commander','paint',[x,y+.22,z],[x,y+.27,z],.3,.28,{sides:10});
  v.node('Barrel','Cupola',[x,y+.4,z+.2]);v.tube('Cupola','DarkMetal',[x,y+.2,z+.3],[x,y+.4,z+.3],.04,.04,{sides:6});v.box('Barrel','DarkMetal',[x,y+.42,z+.34],[.1,.12,.4],{bevel:.25});v.tube('Barrel','DarkMetal',[x,y+.44,z+.5],[x,y+.44,z+1.25],.02,.018,{sides:6});
  v.mid(()=>{v.box('Barrel','paint',[x+.13,y+.4,z+.32],[.14,.16,.22],{bevel:.25});v.box('Cupola','paint',[x,y+.42,z+.02],[.7,.34,.04],{bevel:.2})});v.socket('Socket_Muzzle','Barrel',[x,y+.44,z+1.3]);v.socket('Socket_Commander','Cupola',[x,y-.4,z])}
-const aerials=(v,pts,len=1.6)=>v.mid(()=>{for(const [i,p] of pts.entries()){if(v.lost('aerial'+i,.6))continue;v.box('Hull','DarkMetal',V.add(p,[0,.05,0]),[.09,.1,.09],{bevel:.3});v.tube('Hull','DarkMetal',p,V.add(p,[0,len+.3*(i%2),-.12]),.013,.005,{sides:4})}});
+const aerials=(v,pts,len=1.6)=>v.spec.noAerials||v.mid(()=>{for(const [i,p] of pts.entries()){if(v.lost('aerial'+i,.6))continue;v.box('Hull','DarkMetal',V.add(p,[0,.05,0]),[.09,.1,.09],{bevel:.3});v.tube('Hull','DarkMetal',p,V.add(p,[0,len+.3*(i%2),-.12]),.013,.005,{sides:4})}});
 
 // ---------------------------------------------------------------- Clips
 const drive=(names,o)=>[{name:'Drive',duration:1.2,loop:true,tracks:spin(names,o)},{name:'Reverse',duration:1.6,loop:true,tracks:spin(names,{...o,dir:-1})}];

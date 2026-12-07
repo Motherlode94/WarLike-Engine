@@ -1,5 +1,11 @@
 import {dot3} from './math-kernel.js';
 // Editor-only gizmo helpers. A visual guide grid is not a game-world collider.
+// Selection order, rather than entity/storage order, defines the active object.
+// Ignore stale ids and candidates the caller has excluded from Transform tools.
+export function activeGizmoObject3d(entities,ids){
+ for(let i=ids.length-1;i>=0;i--){const object=entities.find(o=>o.id===ids[i]);if(object)return object;}
+ return null;
+}
 export function projectedAxisDrag3d(origin,endpoint,dx,dy,axisLength=1){
  if(!origin||!endpoint||![origin.x,origin.y,endpoint.x,endpoint.y,dx,dy,axisLength].every(Number.isFinite))return 0;
  const sx=endpoint.x-origin.x,sy=endpoint.y-origin.y,length2=sx*sx+sy*sy;

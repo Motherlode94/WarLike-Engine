@@ -74,7 +74,7 @@ export async function registerRemoteModel(address,{category='Imported 3D',licens
  }
  const bytes=new Uint8Array(loaded);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.byteLength}
  const packed=await packageGlb(bytes.buffer,async uri=>{const address=new URL(uri,url);if(address.protocol!=='https:'&&!/^data:image\/(png|jpeg|webp);base64,/i.test(uri))throw Error('URL de texture non autorisée.');return imageResource(await fetch(address.href,{mode:'cors',credentials:'omit'}));});
- parseGlb(packed);
+ await parseGlbAsync(packed,{validateOnly:true});
  const name=decodeURIComponent(url.pathname.split('/').pop()||'external.glb');
  const file=new File([packed],name,{type:'model/gltf-binary'});
  const model=registerLocalModel(file);
@@ -299,18 +299,78 @@ export function parseGlb(buffer,{baseUrl,allowStaticRig=false,animationSourceOnl
  };
  for(const root of roots)walk(root,identity(),0);
  if(!parts.length)throw Error('Aucun triangle compatible dans ce GLB');
- const xyz=[[],[],[]];for(const part of parts)for(let j=0;j<part.vertices.length;j+=6)for(let k=0;k<3;k++)xyz[k].push(part.vertices[j+k]);
- const min=xyz.map(a=>a.reduce((n,v)=>Math.min(n,v),Infinity)),max=xyz.map(a=>a.reduce((n,v)=>Math.max(n,v),-Infinity));
+ // Compute bounds in one pass without duplicating every position in JS arrays.
+ const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
+ for(const part of parts)for(let j=0;j<part.vertices.length;j+=6)for(let k=0;k<3;k++){const v=part.vertices[j+k];min[k]=Math.min(min[k],v);max[k]=Math.max(max[k],v)}
  const size=max.map((n,k)=>Math.max(.0001,n-min[k])),center=max.map((n,k)=>(n+min[k])/2);
  // A single uniform scale preserves proportions. Per-axis normalization turned humans into distorted blocks.
  const longest=Math.max(...size);
  for(const part of parts)for(let j=0;j<part.vertices.length;j+=6)for(let k=0;k<3;k++)part.vertices[j+k]=(part.vertices[j+k]-center[k])/longest;
  return {parts,rig,normalizationCenter:center,normalizationScale:longest,normalizedSize:size.map(value=>value/longest),triangleCount:parts.reduce((sum,p)=>sum+p.vertices.length/18,0),materialWarnings:[...new Set(materialWarnings)],source:json.asset?.generator||'glTF 2.0'};
 }
+
+/** Bounded FIFO queue: a rejected task must release its slot too. */
+export function createAssetTaskQueue(limit=2){
+ if(!Number.isInteger(limit)||limit<1)throw Error('Asset queue limit must be a positive integer');
+ let active=0;const waiting=[];
+ const drain=()=>{
+  while(active<limit&&waiting.length){
+   const {task,resolve,reject}=waiting.shift();active++;
+   Promise.resolve().then(task).then(resolve,reject).finally(()=>{active--;drain()});
+  }
+ };
+ return task=>new Promise((resolve,reject)=>{waiting.push({task,resolve,reject});drain()});
+}
+const modelLoads=createAssetTaskQueue(2),modelDecodes=createAssetTaskQueue(2);
+let workerUnavailable=false;
+// The worker imports this module in the editor, or the self-contained player
+// bundle in exported games. The bundle exposes the very same parser through
+// __WARLIKE_IMPORT__. No additional runtime file or parser implementation.
+function decodeOnWorker(buffer,options,validateOnly){
+ return new Promise((resolve,reject)=>{
+  let worker,url,timer,settled=false;
+  const finish=(result,error,unavailable=false)=>{
+   if(settled)return;settled=true;clearTimeout(timer);
+   if(worker)worker.terminate();if(url)URL.revokeObjectURL(url);
+   if(unavailable){workerUnavailable=true;resolve({unavailable:true});return}
+   if(error)reject(error);else resolve({result});
+  };
+  try{
+   const source='globalThis.__WARLIKE_RUNTIME__=true;\n'+
+    'self.onmessage=async({data})=>{let parser;try{const module=await import('+JSON.stringify(import.meta.url)+');parser=module.parseGlb|| (await globalThis.__WARLIKE_IMPORT__("js/assets/real-models-3d.js")).parseGlb;}catch(error){self.postMessage({unavailable:true});return;}try{const geometry=parser(data.buffer,data.options);if(data.validateOnly){self.postMessage({ok:true,result:null});return;}const buffers=new Set(),seen=new Set();const visit=value=>{if(!value||typeof value!=="object"||seen.has(value))return;seen.add(value);if(ArrayBuffer.isView(value)){buffers.add(value.buffer);return;}if(value instanceof ArrayBuffer){buffers.add(value);return;}for(const entry of Object.values(value))visit(entry);};visit(geometry);self.postMessage({ok:true,result:geometry},[...buffers]);}catch(error){self.postMessage({ok:false,error:String(error?.message||error)});}};';
+   url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));
+   worker=new Worker(url,{type:'module'});
+   worker.onmessage=({data})=>{
+    if(data?.unavailable)finish(null,null,true);
+    else if(data?.ok)finish(data.result);
+    else finish(null,Error(data?.error||'Décodage GLB impossible'));
+   };
+   worker.onerror=event=>{event.preventDefault?.();finish(null,null,true)};
+   worker.onmessageerror=()=>finish(null,null,true);
+   timer=setTimeout(()=>finish(null,Error('Délai de décodage GLB dépassé')),60000);
+   // Keep the original buffer available for the infrastructure-only fallback.
+   worker.postMessage({buffer,options,validateOnly});
+  }catch{finish(null,null,true)}
+ });
+}
+/** Identical validation and geometry in the worker and synchronous fallback. */
+export function parseGlbAsync(buffer,{validateOnly=false,...options}={}){
+ return modelDecodes(async()=>{
+  if(buffer.byteLength>maxBytes)throw Error('GLB supérieur à 64 Mo');
+  if(!workerUnavailable&&typeof Worker==='function'&&typeof Blob==='function'&&typeof URL.createObjectURL==='function'){
+   const decoded=await decodeOnWorker(buffer,options,validateOnly);
+   if(!decoded.unavailable)return decoded.result;
+  }
+  // Older browsers, restricted CSP and Node keep the existing parser.
+  if(typeof document!=='undefined')await new Promise(resolve=>setTimeout(resolve,0));
+  const result=parseGlb(buffer,options);return validateOnly?null:result;
+ });
+}
+
 export async function getModelGeometry(id){
  if(modelCache.has(id))return modelCache.get(id);
  const item=model3dById(id);if(!item)throw Error('Modèle introuvable');
- const task=(async()=>{
+ const task=modelLoads(async()=>{
   let buffer;
   if(item.file)buffer=await item.file.arrayBuffer();
   else{
@@ -333,10 +393,10 @@ export async function getModelGeometry(id){
     buffer=await result.arrayBuffer();
    }
   }
-  return parseGlb(buffer,{baseUrl:item.url?new URL(item.url,new URL('../../',import.meta.url)).href:undefined,allowStaticRig:item.category==='Vehicles'});
- })();
+  return parseGlbAsync(buffer,{baseUrl:item.url?new URL(item.url,new URL('../../',import.meta.url)).href:undefined,allowStaticRig:item.category==='Vehicles'});
+ });
  modelCache.set(id,task);
- try{return await task}catch(e){modelCache.delete(id);throw e}
+ try{return await task}catch(e){if(modelCache.get(id)===task)modelCache.delete(id);throw e}
 }
 
 // Decode once per material image; the same image feeds WebGL and library previews.

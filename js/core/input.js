@@ -2,6 +2,7 @@ import {placeOnIso2d} from './isometric-2d.js';
 import {gameProject} from './game-project.js';
 import {snapshotPose2d,propagatePose2d} from './local-transform-editor.js';
 import {colliderEdit,editedCollider,hitColliderHandle,resizeColliderRect,setColliderRect} from './collider-editor-2d.js';
+import {socketEdit,editedSprite2d,hitSocketHandle2d,dragSocket2d} from './sprite-socket-editor-2d.js';
 import {colliderShape2d} from './collider-shapes-2d.js';
 import {spriteBounds2d,spriteContains2d,spriteWorldToLocal2d,spriteVisualCenter2d,spritePivot2d,spritePivotUnit2d,keepSpritePoint2d} from './sprite-pivot-2d.js';
 import {suspendGamepadInput} from './input-actions.js';
@@ -53,6 +54,10 @@ export function attachInput(canvas,host){
   }
   const w=toWorld(p);
   const current=selectionOrder();
+  // AN.2D.03: in socket edit mode, the points of the sprite take the pointer before the Transform gizmo.
+  const socketOwner=editedSprite2d(state.entities,state.selected);
+  if(socketOwner){const hit=hitSocketHandle2d(socketOwner,w,state.camera.zoom);
+   if(hit){socketEdit.socket=hit.socket;drag={mode:'socket',pointer:e.pointerId,start:w,handle:hit.handle,socket:hit.socket,object:socketOwner,original:structuredClone(socketOwner.spriteAnimation2d.sockets),moved:false};canvas.setPointerCapture(e.pointerId);e.preventDefault();notify();return}}
   const edited=editedCollider(state.entities,state.selected);
   if(edited){const rect=colliderShape2d(edited),local=unturned2d(edited,w),handle=hitColliderHandle(rect,local,state.camera.zoom);
    if(handle){drag={mode:'collider',pointer:e.pointerId,start:local,rect,handle,key:colliderEdit.key,object:edited,original:{...edited[colliderEdit.key]},moved:false};canvas.setPointerCapture(e.pointerId);e.preventDefault();return}
@@ -87,6 +92,7 @@ export function attachInput(canvas,host){
   const p=screen(e);
   if(drag.mode==='pan'){state.camera.x=drag.x+p.x-drag.p.x;state.camera.y=drag.y+p.y-drag.p.y;return}
   const w=toWorld(p),dx=w.x-drag.start.x,dy=w.y-drag.start.y;
+  if(drag.mode==='socket'){try{dragSocket2d(drag.object,drag.socket,drag.handle,w)}catch{}drag.moved ||=Math.abs(dx)+Math.abs(dy)>.1;return}
   if(drag.mode==='collider'){const l=unturned2d(drag.object,w),ldx=l.x-drag.start.x,ldy=l.y-drag.start.y;setColliderRect(drag.object,drag.key,resizeColliderRect(drag.rect,drag.handle,ldx,ldy));drag.moved ||=Math.abs(dx)+Math.abs(dy)>.1;return}
   if(drag.mode==='marquee'){
    drag.current=w;
@@ -136,6 +142,7 @@ export function attachInput(canvas,host){
  const finish=e=>{
   if(!drag||e?.pointerId!==undefined&&e.pointerId!==drag.pointer)return;
   if(drag.mode==='collider'&&e?.type==='pointercancel'){drag.object[drag.key]=drag.original;drag.moved=false}
+  if(drag.mode==='socket'&&e?.type==='pointercancel'){drag.object.spriteAnimation2d.sockets=drag.original;drag.moved=false}
   if(drag.mode==='marquee'&&!drag.moved){state.selected=drag.base.slice()}
   if(drag.mode!=='pan'&&drag.mode!=='marquee'&&drag.moved)
    record('Modifier '+state.selected.length+' objet(s) • '+drag.mode);
@@ -154,7 +161,7 @@ export function attachInput(canvas,host){
   if((e.ctrlKey||e.metaKey)&&key==='a'&&!state.playing){
    e.preventDefault();state.selected=state.entities.map(o=>o.id);notify();return;
   }
-  if(key==='escape'&&!state.playing){e.preventDefault();if(colliderEdit.id!==null){if(drag?.mode==='collider')drag.object[drag.key]=drag.original;drag=null;colliderEdit.id=null;colliderEdit.key=null;notify();return}drag=null;clearBox();state.selected=[];notify();return}
+  if(key==='escape'&&!state.playing){e.preventDefault();if(colliderEdit.id===null&&editedSprite2d(state.entities,state.selected)){if(drag?.mode==='socket')drag.object.spriteAnimation2d.sockets=drag.original;drag=null;socketEdit.id=null;socketEdit.socket=null;notify();return}if(colliderEdit.id!==null){if(drag?.mode==='collider')drag.object[drag.key]=drag.original;drag=null;colliderEdit.id=null;colliderEdit.key=null;notify();return}drag=null;clearBox();state.selected=[];notify();return}
   if((e.ctrlKey||e.metaKey)&&key==='z'){e.preventDefault();e.shiftKey?redo():undo();return}
   if((e.ctrlKey||e.metaKey)&&key==='y'){e.preventDefault();redo();return}
   if(!state.playing&&(e.ctrlKey||e.metaKey)&&key==='d'){e.preventDefault();duplicateSelected();return}

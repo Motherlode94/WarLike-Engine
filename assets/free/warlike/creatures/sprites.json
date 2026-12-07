@@ -1,4 +1,14 @@
 {
+ "bone-lord": {
+  "iso": [
+   101,
+   221
+  ],
+  "side": [
+   79,
+   239
+  ]
+ },
  "crystal-slime": {
   "iso": [
    51,
@@ -57,6 +67,126 @@
   "side": [
    155,
    145
+  ]
+ },
+ "goblin-archer": {
+  "iso": [
+   50,
+   84
+  ],
+  "side": [
+   51,
+   86
+  ]
+ },
+ "goblin-archer-base": {
+  "iso": [
+   39,
+   83
+  ],
+  "side": [
+   28,
+   81
+  ]
+ },
+ "goblin-bomber": {
+  "iso": [
+   49,
+   74
+  ],
+  "side": [
+   52,
+   72
+  ]
+ },
+ "goblin-bomber-base": {
+  "iso": [
+   47,
+   74
+  ],
+  "side": [
+   37,
+   72
+  ]
+ },
+ "goblin-brute": {
+  "iso": [
+   91,
+   106
+  ],
+  "side": [
+   47,
+   109
+  ]
+ },
+ "goblin-brute-base": {
+  "iso": [
+   85,
+   104
+  ],
+  "side": [
+   43,
+   109
+  ]
+ },
+ "goblin-chief": {
+  "iso": [
+   123,
+   193
+  ],
+  "side": [
+   155,
+   204
+  ]
+ },
+ "goblin-chief-base": {
+  "iso": [
+   116,
+   159
+  ],
+  "side": [
+   62,
+   158
+  ]
+ },
+ "goblin-scout": {
+  "iso": [
+   44,
+   74
+  ],
+  "side": [
+   33,
+   71
+  ]
+ },
+ "goblin-scout-base": {
+  "iso": [
+   44,
+   74
+  ],
+  "side": [
+   30,
+   71
+  ]
+ },
+ "goblin-shaman": {
+  "iso": [
+   40,
+   94
+  ],
+  "side": [
+   38,
+   97
+  ]
+ },
+ "goblin-shaman-base": {
+  "iso": [
+   38,
+   80
+  ],
+  "side": [
+   35,
+   82
   ]
  },
  "ice-slime": {
@@ -147,6 +277,56 @@
   "side": [
    64,
    42
+  ]
+ },
+ "skeleton-archer": {
+  "iso": [
+   52,
+   111
+  ],
+  "side": [
+   52,
+   115
+  ]
+ },
+ "skeleton-brute": {
+  "iso": [
+   93,
+   155
+  ],
+  "side": [
+   63,
+   162
+  ]
+ },
+ "skeleton-crawler": {
+  "iso": [
+   62,
+   47
+  ],
+  "side": [
+   64,
+   51
+  ]
+ },
+ "skeleton-mage": {
+  "iso": [
+   46,
+   111
+  ],
+  "side": [
+   41,
+   128
+  ]
+ },
+ "skeleton-warrior": {
+  "iso": [
+   53,
+   108
+  ],
+  "side": [
+   40,
+   116
   ]
  },
  "slime": {

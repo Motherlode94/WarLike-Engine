@@ -8,7 +8,7 @@ Référence 2D : Motherlode94/WarLike-Asset-Stores, assets/free/warlike-original
 
 | Collection | Appariés | 3D seulement | 2D seulement |
 |---|---|---|---|
-| Slime Adventure | 10 | 9 | 0 |
+| Slime Adventure (slimes, gobelins, squelettes) | 10 | 27 | 0 |
 | Militaire | 119 | 14 | 14 |
 
 ## Règles de correspondance
@@ -31,6 +31,8 @@ Référence 2D : Motherlode94/WarLike-Asset-Stores, assets/free/warlike-original
 Les couleurs de corps des dix slimes élémentaires 3D sont celles de la collection 2D (`ELEMENTS` de `scripts/originals2d/slimes.py`).
 
 Slimes 3D sans équivalent 2D : `slime`, `slimelet`, `metal-slime`, `crystal-slime`, `knight-slime`, `mage-slime`, `giant-slime`, `king-slime`, `dragon-slime`.
+
+Autres familles, en 3D seulement pour l'instant : `goblin-scout`, `goblin-archer`, `goblin-shaman`, `goblin-bomber`, `goblin-brute`, `goblin-chief`, `goblin-scout-base`, `goblin-archer-base`, `goblin-shaman-base`, `goblin-bomber-base`, `goblin-brute-base`, `goblin-chief-base`, `skeleton-warrior`, `skeleton-archer`, `skeleton-mage`, `skeleton-brute`, `skeleton-crawler`, `bone-lord`.
 
 **Militaire.** 2D : `free-wlo2d-military-<pays>-<rôle>`. 3D : `warlike-military-<armée>-<rôle>[-<environnement>]`.
 
@@ -59,4 +61,4 @@ Slimes 3D sans équivalent 2D : `slime`, `slimelet`, `metal-slime`, `crystal-sli
 
 - Slimes : les stades 1 et 3 n'existent qu'en 2D ; 9 espèces n'existent qu'en 3D.
 - Les sprites « rendus » (`warlike-creature-side-…`, `warlike-creature-iso-…`) sont des vues du modèle 3D ; ils ne remplacent pas les sprites dessinés et animés de la collection 2D.
-- Familles sans 2D dessinée à ce jour : gobelins, squelettes et suivantes. Leur référence commune est `assets/free/warlike/creatures/identity.json`.
+- Gobelins et squelettes : aucune version 2D dessinée à ce jour. Leur référence commune est `assets/free/warlike/creatures/identity.json` (proportions en mètres, couleurs, équipement, clips).

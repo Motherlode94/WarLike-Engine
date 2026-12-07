@@ -6155,64 +6155,6 @@ warlikeOriginalModels3d.push(...[
   "textureFiles": []
  },
  {
-  "id": "warlike-kit2-worker-unit",
-  "name": "Worker Unit",
-  "category": "Characters",
-  "shape": "glb",
-  "url": "./assets/free/warlike/originals-kit2/worker-unit.glb",
-  "license": "CC0-1.0",
-  "author": "WarLike",
-  "collection": "WarLike Originals",
-  "pack": "originals-kit2",
-  "packName": "WarLike Originals · Kit 2",
-  "theme": "rts",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
-  "normalizedSize": [
-   0.4785,
-   1,
-   0.2809
-  ],
-  "placeSize": [
-   55,
-   114,
-   32
-  ],
-  "triangles": 228,
-  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/worker-unit.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/worker-unit.json",
-  "animationClips": [],
-  "textureFiles": []
- },
- {
-  "id": "warlike-kit2-soldier-unit",
-  "name": "Soldier Unit",
-  "category": "Characters",
-  "shape": "glb",
-  "url": "./assets/free/warlike/originals-kit2/soldier-unit.glb",
-  "license": "CC0-1.0",
-  "author": "WarLike",
-  "collection": "WarLike Originals",
-  "pack": "originals-kit2",
-  "packName": "WarLike Originals · Kit 2",
-  "theme": "rts",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
-  "normalizedSize": [
-   0.3435,
-   1,
-   0.4899
-  ],
-  "placeSize": [
-   39,
-   114,
-   56
-  ],
-  "triangles": 252,
-  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/soldier-unit.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/soldier-unit.json",
-  "animationClips": [],
-  "textureFiles": []
- },
- {
   "id": "warlike-kit2-rally-flag",
   "name": "Rally Flag",
   "category": "Props",

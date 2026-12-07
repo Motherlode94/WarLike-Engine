@@ -271,16 +271,6 @@ export const warlikeOriginals=[
  R('wall-gate','Wall Gate','Buildings','rts',[
   {type:'repeat',count:2,step:[4.4,0,0],at:[-2.2,0,0],part:{type:'box',size:[1.6,4.5,1.6],at:[0,2.25,0],color:C.stone}},{type:'box',size:[6,1,1.4],at:[0,4,0],color:C.stoneDark},
   {type:'box',size:[2.8,3.4,.25],at:[0,1.7,0],color:C.woodDark},{type:'repeat',count:4,step:[.7,0,0],at:[-1.05,1.7,.13],part:{type:'box',size:[.08,3.3,.05],color:C.iron}}]),
- R('worker-unit','Worker Unit','Characters','rts',[
-  {type:'cylinder',radius:.22,radiusTop:.25,height:.9,segments:8,at:[0,.45,0],color:C.clothBlue},
-  {type:'repeat',count:2,step:[.22,0,0],at:[-.11,0,0],part:{type:'cylinder',radius:.08,height:.5,segments:6,color:C.leather}},
-  {type:'sphere',radius:.18,segments:8,rings:6,at:[0,1.55,0],color:'#e0b48c'},{type:'cylinder',radius:.24,radiusTop:.16,height:.12,segments:8,at:[0,1.66,0],color:C.yellow},
-  {type:'cylinder',radius:.03,height:.8,segments:5,rotate:[0,0,-20],at:[.3,.6,.1],color:C.wood}]),
- R('soldier-unit','Soldier Unit','Characters','rts',[
-  {type:'cylinder',radius:.23,radiusTop:.27,height:.9,segments:8,at:[0,.45,0],color:C.olive},
-  {type:'repeat',count:2,step:[.22,0,0],at:[-.11,0,0],part:{type:'cylinder',radius:.08,height:.5,segments:6,color:C.oliveDark}},
-  {type:'sphere',radius:.18,segments:8,rings:6,at:[0,1.55,0],color:'#d6a97f'},{type:'sphere',radius:.21,segments:8,rings:4,squash:[1,.6,1],at:[0,1.65,0],color:C.oliveDark},
-  {type:'box',size:[.08,.12,.8],at:[.3,1,.2],color:C.iron}]),
  R('rally-flag','Rally Flag','Props','rts',[
   {type:'cylinder',radius:.03,height:2,segments:5,color:C.steel},{type:'box',size:[.7,.45,.02],at:[.36,1.75,0],color:C.blue},{type:'cylinder',radius:.25,radiusTop:.2,height:.1,segments:6,color:C.steelDark}]),
  // ---------------------------------------------------------------- Véhicules (avant vers +Z)

@@ -1,6 +1,6 @@
 # WarLike Originals · Kit 2
 
-107 modèles originaux WarLike, sous licence **CC0** (domaine public), en dix thèmes :
+105 modèles originaux WarLike, sous licence **CC0** (domaine public), en dix thèmes :
 
 | Thème | Modèles |
 |---|---|
@@ -12,7 +12,7 @@
 | RPG | coffre au trésor, taverne, forge, enclume, râtelier d'armes, cristal magique, pierre runique, bibliothèque, table d'alchimie, trône, pont de pierre (portée/largeur), bannière |
 | Aventure | ruines de temple, pilier brisé, entrée de grotte, pont de corde, idole, tas de trésor, porte antique, panneau d'avertissement, squelette, camp d'explorateur, cascade |
 | Action | mur de couverture, baril explosif, tremplin, caisse métal, échelle, plateforme, piège à pics, tourelle, station de soin, drapeau de checkpoint, échafaudage, jeep de reconnaissance, hélicoptère, moto, voiture de sport |
-| Stratégie (RTS) | centre de commandement, caserne, dépôt de ressources, champ, mine d'or, tour de défense, mur, porte fortifiée, char de combat, collecteur, blindé de transport, canon d'artillerie, ouvrier, soldat, drapeau de ralliement |
+| Stratégie (RTS) | centre de commandement, caserne, dépôt de ressources, champ, mine d'or, tour de défense, mur, porte fortifiée, char de combat, collecteur, blindé de transport, canon d'artillerie, drapeau de ralliement |
 | Simulation | tracteur, bus, camionnette de livraison, chariot élévateur |
 
 Chaque modèle existe en trois formes :
@@ -26,7 +26,7 @@ Les sprites gardent eux aussi la taille réelle du modèle : un cône fait 0,7 m
 
 Les 18 véhicules ont de vraies roues avec moyeux, des vitres, des phares et des feux arrière. Le char a des chenilles et des galets, l'hélicoptère un rotor et des patins. Leur avant est vers +Z ; en 2D, ils sont vus de profil, tournés vers la droite. Ce sont des modèles statiques.
 
-Les personnages riggés et animables sont un kit à part (refonte en cours).
+Les personnages riggés et animés sont un kit à part : WarLike Originals · Personnages (`docs/warlike-characters.md`).
 
 ## Modifier un modèle
 

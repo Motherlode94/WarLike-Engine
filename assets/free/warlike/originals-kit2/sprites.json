@@ -899,18 +899,6 @@
    "width": 230
   }
  },
- "soldier-unit": {
-  "iso": {
-   "height": 230,
-   "pixelsPerMetre": 133.116,
-   "width": 96
-  },
-  "side": {
-   "height": 230,
-   "pixelsPerMetre": 124.2137,
-   "width": 118
-  }
- },
  "spike-trap": {
   "iso": {
    "height": 145,
@@ -1269,18 +1257,6 @@
    "height": 230,
    "pixelsPerMetre": 202.6903,
    "width": 196
-  }
- },
- "worker-unit": {
-  "iso": {
-   "height": 230,
-   "pixelsPerMetre": 129.8898,
-   "width": 88
-  },
-  "side": {
-   "height": 230,
-   "pixelsPerMetre": 121.6677,
-   "width": 70
   }
  }
 }

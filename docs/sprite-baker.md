@@ -30,4 +30,4 @@ try {
 `node --test tests/sprite-baker-math.test.mjs`
 `node scripts/test-sprite-baker-browser.mjs` (requires installed Playwright Chromium).
 
-The browser test uses a synthetic untextured GLB and checks alpha, scale, recoloration, PNG and unknown clip refusal. Actual MIL.02 pilot, clip motion, glass, all orientations, visual PBR comparison and Chromium execution remain to certify. Do not start full sprite generation until pilot approval.
+The browser test is included in the existing Engine integrity workflow (pbr-3d job). It uses a synthetic untextured animated GLB and checks transparent and half-alpha pixels, straight-alpha RGB, 32/64 px per metre, material recoloration, PNG encoding, exact sampled translation, loop restart, clipping refusal and unknown clip refusal. Actual MIL.02 pilot, real rig and glass, all orientations, visual PBR comparison and Chromium execution remain to certify. Do not start full sprite generation until pilot approval.

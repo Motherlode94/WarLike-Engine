@@ -17,7 +17,7 @@ export function spriteSheetFrame2d(animation,timeSeconds,playing=false){
 }
 export function drawSpriteSheet2d(ctx,image,entity,timeSeconds,playing=false){
  if(!image?.complete||!image.naturalWidth||!image.naturalHeight)return false;
- const source=tintedSpriteImage2d(image,spriteTint2d(entity));
+ const source=tintedSpriteImage2d(image,spriteTint2d(entity),entity.spriteRenderer2d?.materialMask);
  const base=entity.spriteAnimation2d;
  const frameState=playing?entity._animatorFrame:null;
  const named=frameState&&Array.isArray(base?.clips)?base.clips.find(c=>c.name===entity.animation):null;
@@ -90,21 +90,79 @@ export function tintSpritePixels2d(pixels,tint){
 const tintedImages2d=[];
 const tintPixelLimit2d=8*1024*1024;
 let tintPixels2d=0;
-/** @param {HTMLImageElement} image @param {unknown} tint @returns {CanvasImageSource} */
-export function tintedSpriteImage2d(image,tint){
- const c=normalizeSpriteTint2d(tint);
- if(c==='#ffffff'||!image?.complete||!image.naturalWidth||!image.naturalHeight||typeof document==='undefined')return image;
+/** @param {HTMLImageElement} image @param {unknown} tint @param {any} [material] @returns {CanvasImageSource} */
+export function tintedSpriteImage2d(image,tint,material){
+ const c=normalizeSpriteTint2d(tint),config=normalizeSpriteMaterials2d(material);
+ const active=config?.slots.some(s=>typeof material.colors?.[s.id]==='string'&&/^#[0-9a-f]{6}$/i.test(material.colors[s.id])&&material.colors[s.id].toLowerCase()!==s.default);
+ const mask=active?materialImage2d(material):null;
+ const ready=!!mask?.complete&&mask.naturalWidth===image?.naturalWidth&&mask.naturalHeight===image?.naturalHeight;
+ const signature=ready?JSON.stringify([config,config.slots.map(s=>material.colors?.[s.id]||null)]):'';
+ if(c==='#ffffff'&&!ready||!image?.complete||!image.naturalWidth||!image.naturalHeight||typeof document==='undefined')return image;
  const url=image.currentSrc||image.src,w=image.naturalWidth,h=image.naturalHeight,size=w*h;
  if(size>tintPixelLimit2d)return image;
- const i=tintedImages2d.findIndex(x=>x.image===image&&x.url===url&&x.tint===c&&x.w===w&&x.h===h);
+ const i=tintedImages2d.findIndex(x=>x.image===image&&x.url===url&&x.tint===c&&x.mask===(ready?mask:null)&&x.signature===signature&&x.w===w&&x.h===h);
  if(i>=0){const item=tintedImages2d.splice(i,1)[0];tintedImages2d.push(item);return item.canvas||image}
  let canvas=null;
  try{
   const target=document.createElement('canvas');target.width=w;target.height=h;
   const ctx=target.getContext('2d',{willReadFrequently:true});if(!ctx)return image;
-  ctx.drawImage(image,0,0);const data=ctx.getImageData(0,0,w,h);tintSpritePixels2d(data.data,c);ctx.putImageData(data,0,0);canvas=target;
+  ctx.drawImage(image,0,0);const data=ctx.getImageData(0,0,w,h);if(ready){ctx.clearRect(0,0,w,h);ctx.drawImage(mask,0,0);const weights=ctx.getImageData(0,0,w,h);recolorSpritePixels2d(data.data,weights.data,material)}tintSpritePixels2d(data.data,c);ctx.putImageData(data,0,0);canvas=target;
  }catch(error){console.warn('[WarLike Sprite Tint] source non lisible, rendu original conservé',error)}
  const pixels=canvas?size:0;
  while(tintedImages2d.length&&(tintedImages2d.length>=64||tintPixels2d+pixels>tintPixelLimit2d)){tintPixels2d-=tintedImages2d.shift().pixels}
- tintedImages2d.push({image,url,tint:c,w,h,canvas,pixels});tintPixels2d+=pixels;return canvas||image;
+ tintedImages2d.push({image,url,tint:c,mask:ready?mask:null,signature,w,h,canvas,pixels});tintPixels2d+=pixels;return canvas||image;
+}
+
+
+// RGB slot weights, compatible with WarLike Originals .materials.png files.
+// Source alpha and unassigned pixels are never changed by selective recoloring.
+/** @param {any} value */
+export function normalizeSpriteMaterials2d(value){
+ if(value?.encoding!=='rgb-slot-weights'||!Array.isArray(value.slots)||value.slots.length<1||value.slots.length>3)return null;
+ const ids=new Set(),channels=new Set(),slots=[];
+ for(const s of value.slots){
+  if(!s||!['r','g','b'].includes(s.channel)||channels.has(s.channel)||typeof s.id!=='string'||!/^[a-zA-Z0-9_-]{1,60}$/.test(s.id)||ids.has(s.id)||typeof s.default!=='string'||!/^#[0-9a-f]{6}$/i.test(s.default))return null;
+  channels.add(s.channel);ids.add(s.id);slots.push({channel:s.channel,id:s.id,label:String(s.label||s.id).slice(0,120),default:s.default.toLowerCase()});
+ }
+ return {encoding:'rgb-slot-weights',slots};
+}
+/** @param {any} entity @param {string} id @param {string} color */
+export function setSpriteMaterialColor2d(entity,id,color){
+ const m=entity?.spriteRenderer2d?.materialMask,s=normalizeSpriteMaterials2d(m);
+ if(!s?.slots.some(x=>x.id===id)||typeof color!=='string'||!/^#[0-9a-f]{6}$/i.test(color))return false;
+ m.colors={...m.colors,[id]:color.toLowerCase()};return true;
+}
+const luminance2d=rgb=>rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722;
+/** @param {Uint8ClampedArray} pixels @param {Uint8ClampedArray} mask @param {any} material */
+export function recolorSpritePixels2d(pixels,mask,material){
+ const config=normalizeSpriteMaterials2d(material);
+ if(!config||mask.length!==pixels.length)return pixels;
+ const slots=config.slots.map(s=>{
+  const color=material.colors?.[s.id];
+  if(typeof color!=='string'||!/^#[0-9a-f]{6}$/i.test(color)||color.toLowerCase()===s.default)return null;
+  return {channel:'rgb'.indexOf(s.channel),rgb:tintRgb2d(color),lum:Math.max(1,luminance2d(tintRgb2d(s.default)))};
+ }).filter(Boolean);
+ if(!slots.length)return pixels;
+ for(let i=0;i<pixels.length;i+=4){
+  if(!pixels[i+3]||!mask[i+3])continue;
+  const original=[pixels[i],pixels[i+1],pixels[i+2]],lum=luminance2d(original);
+  const weight=slots.reduce((sum,s)=>sum+mask[i+s.channel]/255,0),den=Math.max(1,weight);
+  if(!weight)continue;
+  for(let k=0;k<3;k++){
+   let v=original[k]*(1-weight/den);
+   for(const s of slots)v+=Math.min(255,s.rgb[k]*lum/s.lum)*mask[i+s.channel]/255/den;
+   pixels[i+k]=Math.round(v);
+  }
+ }
+ return pixels;
+}
+const maskImages2d=new Map();
+/** @param {any} material */
+function materialImage2d(material){
+ const src=material?.dataUrl;
+ if(typeof src!=='string'||!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(src)||src.length>6*1024*1024||typeof Image==='undefined')return null;
+ if(maskImages2d.has(src)){const img=maskImages2d.get(src);maskImages2d.delete(src);maskImages2d.set(src,img);return img}
+ const img=new Image();img.src=src;maskImages2d.set(src,img);
+ if(maskImages2d.size>12)maskImages2d.delete(maskImages2d.keys().next().value);
+ return img;
 }

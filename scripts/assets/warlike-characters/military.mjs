@@ -84,7 +84,7 @@ function helmet(c,u,o,material){const top=c.parts.head.keys.at(-1).t,{hf}=u,r=o.
  if(o.brim)c.tube('Hat','Helmet',[0,hf(r.side+.015),-.005],[0,hf(r.side+.04),-.005],.118+g+o.brim,.112+g,u.head,{sides:16,squash:1.12});
  if(o.band)c.band('head',hf(.73),.014,g+.004,'Hat','Webbing',{sides:16});
  if(o.goggles){c.band('head',hf(.8),.012,g+.004,'Hat','Webbing',{sides:16});c.band('head',hf(.8),.04,g+.01,'Hat','Lens',{arc:[HALF-.62,HALF+.62],sides:6})}
- if(o.rails)for(const x of [-1,1])c.box('Hat','Webbing',c.point('head',hf(.72),x>0?.12:PI-.12,g+.004),[.012,.022,.085],u.head,{bevel:.3});
+ if(o.rails)worn(c,()=>{for(const x of [-1,1])c.box('Hat','Webbing',c.point('head',hf(.72),x>0?.12:PI-.12,g+.004),[.012,.022,.085],u.head,{bevel:.3})});
  if(o.shroud)c.box('Hat','Webbing',c.point('head',hf(.82),HALF,g+.002),[.045,.04,.014],u.head,{bevel:.25,rotate:[-20,0,0]});
  if(o.nvg){const p=c.point('head',hf(.9),HALF,g+.012);c.box('Hat','Webbing',V.add(p,[0,.01,0]),[.04,.03,.04],u.head,{bevel:.3});for(const x of [-1,1]){c.tube('Hat','Gun',V.add(p,[x*.03,.02,-.005]),V.add(p,[x*.03,.075,.035]),.017,.02,u.head,{sides:8});c.tube('Hat','Lens',V.add(p,[x*.03,.075,.035]),V.add(p,[x*.03,.079,.038]),.016,.016,u.head,{sides:8})}}
  if(o.earcups)worn(c,()=>{for(const x of [-1,1]){const e=c.point('head',c.parts.face.ear[1],x>0?0:PI,.014);c.ball('Hat','Webbing',e,[.02,.042,.036],u.head,{segments:8,rings:5});
@@ -93,8 +93,14 @@ function helmet(c,u,o,material){const top=c.parts.head.keys.at(-1).t,{hf}=u,r=o.
  if(o.mandible)c.shell('head',hf(.04),hf(.36),g,'Hat','Helmet',{arc:[HALF-1.3,HALF+1.3],sides:10});
  if(o.ridges)for(const x of [-.05,0,.05])c.cord('Hat','Webbing',[.66,.84,.97,.9,.7].map((f,i)=>({p:V.add(c.point('head',hf(f),i<2?HALF:i===2?HALF:-HALF,i===2?g+.02:g+.004),[x*(i===2?.6:1),0,i===2?-.11:0]),w:u.head})),.013,{sides:5});
  if(o.cateyes)for(const x of [-1,1])c.box('Hat','Insignia',c.point('head',hf(.73),-HALF+x*.2,g+.006),[.022,.012,.006],u.head,{bevel:.3});
- if(o.chinstrap!==false)chinstrap(c,u);
- fine(()=>{if(o.chinstrap!==false)c.box('Hat','Steel',c.point('head',c.parts.head.keys[0].t+.012,HALF,.014),[.022,.016,.012],u.head,{bevel:.3});
+ if(o.chinstrap!==false)worn(c,()=>chinstrap(c,u));
+ fine(()=>{const edge=th=>hf(rim(th))+.012;
+  // On the prop the chin strap hangs from the shell itself (two side straps meeting at a buckle), and the rails sit on the shell.
+  if(o.chinstrap!==false){const a=c.point('head',edge(0),0,g*.5),b=c.point('head',edge(PI),PI,g*.5),low=Math.min(a[1],b[1])-.13,fa=c.point('head',edge(.9),.9,g*.5),fb=c.point('head',edge(PI-.9),PI-.9,g*.5);
+   c.cord('Hat','Webbing',[a,[a[0]*.86,low+.06,a[2]+.03],[a[0]*.45,low+.012,a[2]+.05],[0,low,a[2]+.055],[b[0]*.45,low+.012,b[2]+.05],[b[0]*.86,low+.06,b[2]+.03],b].map(p=>({p,w:u.head})),.006,{sides:4});
+   for(const [f,e] of [[fa,a],[fb,b]])c.cord('Hat','Webbing',[{p:f,w:u.head},{p:[e[0]*.86,low+.06,e[2]+.03],w:u.head}],.005,{sides:4});c.box('Hat','Steel',[0,low,a[2]+.058],[.024,.018,.012],u.head,{bevel:.3})}
+  if(o.rails)for(const x of [-1,1]){const th=x>0?.1:PI-.1;c.box('Hat','Webbing',c.point('head',Math.max(hf(.8),edge(th)+.02),th,g+.003),[.01,.022,.08],u.head,{bevel:.3})}
+  if(o.nvg){const p=c.point('head',hf(.9),HALF,g+.012);c.box('Hat','Webbing',V.add(p,[0,.03,.008]),[.022,.05,.022],u.head,{bevel:.3});c.box('Hat','Gun',V.add(p,[0,.05,.016]),[.08,.022,.024],u.head,{bevel:.3})}
   c.ball('Hat','Webbing',c.point('head',hf(r.back+.07),-HALF,g+.006),[.018,.018,.009],u.head,{segments:8,rings:4});c.box('Hat','Webbing',c.point('head',hf(r.back+.07),-HALF,g+.002),[.07,.014,.006],u.head,{bevel:.3});
   for(const th of [.55,PI-.55,-1.0,PI+1.0])c.ball('Hat','Steel',c.point('head',hf(.82),th,g+.002),[.008,.008,.005],u.head,{segments:6,rings:3});
   for(const x of [-1,1])c.box('Hat','Webbing',V.add(c.point('head',hf(.97),HALF,g+.001),[x*.03,0,-.06]),[.012,.006,.05],u.head,{bevel:.4})});
@@ -162,7 +168,10 @@ function pack(c,u,kind,cam){const w=c.W({Spine2:.6,Spine1:.4}),z0=u.back(1.28,.0
  if(kind==='drone'){body(1.24,[.28,.32,.1]);const zc=z0-.13,yc=u.Y(1.28);
   // A folded quadcopter strapped to the pack: body, four arms, rotor discs, camera.
   c.box('Gear','Drone',[0,yc,zc],[.13,.13,.045],w,{bevel:.3});c.ball('Gear','Lens',[0,yc-.075,zc-.005],[.022,.022,.022],w,{segments:6,rings:4});
-  for(const [sx,sy] of [[1,1],[-1,1],[1,-1],[-1,-1]]){const e=[sx*.12*u.sx,yc+sy*.12,zc-.004];c.tube('Gear','Drone',[sx*.05,yc+sy*.05,zc],e,.01,.008,w,{sides:5});c.tube('Gear','Drone',e,V.add(e,[0,0,-.02]),.014,.014,w,{sides:6});c.tube('Gear','Steel',V.add(e,[0,0,-.02]),V.add(e,[0,0,-.026]),.06,.06,w,{sides:10})}
+  for(const [sx,sy] of [[1,1],[-1,1],[1,-1],[-1,-1]]){const e=[sx*.092*u.sx,yc+sy*.1,zc-.004];c.tube('Gear','Drone',[sx*.05,yc+sy*.05,zc],e,.011,.009,w,{sides:5});c.tube('Gear','Drone',e,V.add(e,[0,0,-.03]),.017,.015,w,{sides:8});
+   // Two-blade propeller folded along the arm.
+   c.box('Gear','Steel',V.add(e,[0,0,-.034]),[.1,.014,.004],w,{bevel:.3,rotate:[0,0,sx*sy*45]});c.ball('Gear','Steel',V.add(e,[0,0,-.036]),[.008,.008,.006],w,{segments:6,rings:3})}
+  for(const sx of [-1,1])c.box('Gear','Drone',[sx*.05*u.sx,yc-.06,zc-.02],[.012,.05,.012],w,{bevel:.3});
   for(const y of [1.2,1.36])c.box('Gear','Webbing',[0,u.Y(y),zc+.012],[.3*u.sx,.018,.01],w,{bevel:.3})}
  if(kind==='parachute'){body(1.27,[.3,.42,.12],'Canopy',{bevel:.4});body(1.42,[.26,.1,.03],'Canopy',{z:-.115,bevel:.4});c.box('Gear','Steel',[.1*u.sx,u.Y(1.44),z0-.13],[.03,.03,.02],w,{bevel:.3});
   // Harness: chest strap, leg straps, reserve on the belly with its red handle.
@@ -236,7 +245,8 @@ function bombHelmet(c,u){helmet(c,u,{rim:{front:.64,side:.26,back:.2},grow:.05,c
  c.box('Hat','Pad',c.point('head',u.hf(.2),HALF,.06),[.12,.05,.05],u.head,{bevel:.3});for(const x of [-1,1])c.ball('Hat','Pad',c.point('head',u.hf(.45),x>0?.05:PI-.05,.05),[.03,.05,.05],u.head,{segments:8,rings:4})}
 // Mine detector slung across the back: pole, search coil, handle and control box.
 function detector(c,u){const w=c.W({Spine2:.6,Spine1:.4}),z=u.back(1.3,.06)-.06,a=[-.2*u.sx,u.Y(.74),z],b=[.2*u.sx,u.Y(1.58),z],P=t=>V.add(a,V.mul(V.sub(b,a),t));
- c.tube('Gear','Steel',a,b,.012,.012,w,{sides:6});c.tube('Gear','LauncherDark',V.add(a,[0,0,.012]),V.add(a,[0,0,-.012]),.12,.12,w,{sides:12});c.tube('Gear','Steel',V.add(a,[0,0,-.013]),V.add(a,[0,0,-.02]),.07,.07,w,{sides:10});
+ c.tube('Gear','Steel',a,b,.012,.012,w,{sides:6});{const R=.11,hub=V.add(a,[-.03,-.09,0]),N=12;for(let i=0;i<N;i++){const t0=i/N*2*PI,t1=(i+1)/N*2*PI;c.tube('Gear','LauncherDark',V.add(hub,[Math.cos(t0)*R,Math.sin(t0)*R,0]),V.add(hub,[Math.cos(t1)*R,Math.sin(t1)*R,0]),.014,.014,w,{sides:5})}
+  for(const t of [.5,2.6,4.7])c.tube('Gear','LauncherDark',hub,V.add(hub,[Math.cos(t)*R,Math.sin(t)*R,0]),.008,.008,w,{sides:4});c.ball('Gear','Steel',hub,[.022,.022,.016],w,{segments:8,rings:4});c.box('Gear','Steel',V.lerp?V.lerp(a,hub,.5):V.add(a,[-.015,-.045,0]),[.02,.1,.02],w,{bevel:.3,rotate:[0,0,-18]})}
  c.box('Gear','Radio',P(.72),[.06,.1,.05],w,{bevel:.3,rotate:[0,0,-25]});c.box('Gear','Pad',V.add(b,[.01,.02,0]),[.035,.11,.035],w,{bevel:.4,rotate:[0,0,-25]});
  worn(c,()=>c.cord('Gear','Webbing',[[1.42,HALF-.8],[1.25,HALF-.2],[1.08,HALF+.6]].map(([y,th])=>({p:c.point('torso',u.Y(y),th,.058),w:c.weights('torso',u.Y(y))})),.012,{sides:4}))}
 

@@ -11,10 +11,12 @@ public class PlatformerMovingPlatform : MonoBehaviour {
   if(pointA == null || pointB == null) return;
   if(wait > 0f){ wait -= Time.deltaTime; return; }
   Vector3 goal = towardB ? pointB.transform.position : pointA.transform.position;
-  Vector3 delta = goal-transform.position;
+  // Bind the legacy transform read to an explicit vector for WarScript type checking.
+  Vector3 currentPosition = transform.position;
+  Vector3 delta = goal - currentPosition;
   float step = Mathf.Max(0f,speed)*Time.deltaTime;
   if(delta.magnitude <= step || delta.magnitude < 0.001f){
    transform.position = goal; towardB = !towardB; wait = Mathf.Max(0f,pauseSeconds);
-  } else transform.position += delta.normalized*step;
+  } else transform.position = currentPosition + delta.normalized * step;
  }
 }

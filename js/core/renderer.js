@@ -2,6 +2,7 @@ import {editorViewActive,scenePlayView} from './play-view.js';
 import {spritePivot2d} from './sprite-pivot-2d.js';
 import {gameProject} from './game-project.js';
 import {lights2dActive,lightSegments2d,lightLayerOf2d} from './light-2d.js';
+import {applySpriteSockets2d} from './sprite-sockets-2d.js';
 // Light 2D: the world is drawn on its own layer, lit by the light map, then put on the screen (light-2d.js).
 const lightLayers2d={};
 function lightLayer2d(name,canvas){let c=lightLayers2d[name];if(!c){const el=document.createElement('canvas');c=lightLayers2d[name]=el.getContext('2d')}if(c.canvas.width!==canvas.width||c.canvas.height!==canvas.height){c.canvas.width=canvas.width;c.canvas.height=canvas.height}return c}
@@ -59,6 +60,8 @@ if(editorPacing.enabled&&!state.playing&&!globalThis.__WARLIKE_BUILD__&&!editorP
 // Sky, Weather, Volume: null in a scene that has none of them, and then nothing below changes.
 if(!state.playing)syncSkyClock(state.entities,lighting,false);const air=atmosphereHoldOpen2d()&&holdAtmosphere2d(built,spritesLoading())?null:atmosphere2dFrame(state.entities,{x:(w/2-c.x)/c.zoom,y:(h/2-c.y)/c.zoom,zoom:c.zoom,originY:c.y},lighting.hour,{playing:state.playing});
 if(live&&!backgroundWasPlaying)backgroundElapsed=0;if(live)backgroundElapsed+=dt;else backgroundElapsed=0;backgroundWasPlaying=live;
+// Resolve animated attachments before any light segment, including the background.
+applySpriteSockets2d(state.entities,now/1000,state.playing);
 ctx.clearRect(0,0,w,h);
 // Light 2D (LIGHT.2D.01): each renderer is drawn in its light layer; the lights that target it multiply it.
 const lit2d=lights2dActive(state.entities)&&!(!state.playing&&toolsState.lighting2d===false),light2dLayers=lit2d?lightSegments2d({entities:state.entities,screen,layer:()=>lightLayer2d('world',canvas),light:()=>lightLayer2d('light',canvas),scratch:()=>lightLayer2d('scratch',canvas),view:{x:c.x,y:c.y,zoom:c.zoom,scale:screen.getTransform().a||1,width:canvas.width,height:canvas.height}}):null;

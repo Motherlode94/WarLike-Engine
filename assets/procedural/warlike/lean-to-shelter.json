@@ -75,6 +75,40 @@
    }
   },
   {
+   "type": "cylinder",
+   "radius": 0.045,
+   "height": 2.7,
+   "segments": 5,
+   "rotate": [
+    0,
+    0,
+    90
+   ],
+   "at": [
+    1.35,
+    0.6,
+    -0.36
+   ],
+   "color": "#6b4a2b"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.045,
+   "height": 2.7,
+   "segments": 5,
+   "rotate": [
+    0,
+    0,
+    90
+   ],
+   "at": [
+    1.35,
+    1.14,
+    0.24
+   ],
+   "color": "#6b4a2b"
+  },
+  {
    "type": "repeat",
    "count": 6,
    "step": [
@@ -84,15 +118,15 @@
    ],
    "at": [
     -1.12,
-    0.86,
-    0.02
+    0.93,
+    -0.04
    ],
    "part": {
     "type": "box",
     "size": [
      0.48,
-     0.06,
-     2.35
+     0.1,
+     2.5
     ],
     "rotate": [
      -41.6,

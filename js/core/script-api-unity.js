@@ -12,6 +12,7 @@ import {tileSolid2d} from './tilemap-2d.js';
 import {scaleBase,sizeOf} from './transform-scale.js';
 import {snapshotPose2d,propagatePose2d,setHierarchySize3d,inspectorLocalScale,sizeForLocalScale} from './local-transform-editor.js';
 import {spritePivotUnit2d} from './sprite-pivot-2d.js';
+import {spriteTint2d,multiplySpriteColor2d} from './sprite-animation-2d.js';
 import {lightShadowType,lightShadowStrength} from './lighting.js';
 import {calculateAgentPath,agentState,setAgentDestination,remainingDistance,warpAgent,resetAgentPath,defaultNavMeshAgent,setGroupDestination} from './nav-mesh-agent.js';
 // @ts-check
@@ -578,7 +579,7 @@ export function createUnityApi(env){
    if(name==='autoBraking'||name==='updateRotation')return c[name]!==false;if(name==='updatePosition')return true}
   if(t==='Light'){if(name==='type')return {$enum:'LightType',value:o.lightType==='directional'?'Directional':o.lightType==='spot'?'Spot':'Point'};if(name==='shadows'){const k=lightShadowType(o);return {$enum:'LightShadows',value:k==='hard'?'Hard':k==='soft'?'Soft':'None'}}if(name==='shadowStrength')return lightShadowStrength(o);if(name==='innerSpotAngle')return Number.isFinite(Number(o.lightInnerAngle))&&o.lightInnerAngle!==null?Number(o.lightInnerAngle):n(o.lightAngle,45)*.7;if(name==='intensity')return n(o.lightIntensity,1);if(name==='range')return n(o.lightRange,10);if(name==='color')return hexColor(o.lightColor);if(name==='spotAngle')return n(o.lightAngle,45)}
   if(t==='Camera'){const c=three()?o.sceneCamera3d:o.camera2d;if(name==='orthographicSize')return n(c?.orthographicSize,5);if(name==='fieldOfView')return n(c?.fieldOfView,60);if(name==='orthographic')return !three()||c?.projection==='orthographic'}
-  if(t==='SpriteRenderer'){if(name==='flipX'||name==='flipY')return o[name]===true;if(name==='color')return {...hexColor(o.color),a:n(o.spriteRenderer2d?.opacity,1)};if(name==='sortingOrder')return n(o.spriteRenderer2d?.sortingOrder)}
+  if(t==='SpriteRenderer'){if(name==='flipX'||name==='flipY')return o[name]===true;if(name==='color')return {...hexColor(o.spriteDataUrl||o.assetId||o.type==='character'?spriteTint2d(o):multiplySpriteColor2d(o.color,spriteTint2d(o))),a:n(o.spriteRenderer2d?.opacity,1)};if(name==='sortingOrder')return n(o.spriteRenderer2d?.sortingOrder)}
   if(t==='ParticleSystem'){if(name==='isPlaying')return o.particleSystem?.playing!==false;if(name==='isStopped')return o.particleSystem?.playing===false}
   throw Error(t+' n’a pas de propriété '+name+'.');
  }
@@ -627,7 +628,7 @@ export function createUnityApi(env){
    if(name==='autoBraking'||name==='updateRotation'){c[name]=value===true;return}if(name==='updatePosition')return}
   if(t==='Light'){if(name==='type'){if(!isEnum(value)||value.$enum!=='LightType')throw Error('LightType attendu.');o.lightType=value.value.toLowerCase();return}if(name==='shadows'){if(!isEnum(value)||value.$enum!=='LightShadows')throw Error('LightShadows attendu.');o.lightShadows=value.value.toLowerCase();return}if(name==='shadowStrength'){o.lightShadowStrength=clamp(num(value),0,1);return}if(name==='innerSpotAngle'){o.lightInnerAngle=clamp(num(value),0,179);return}if(name==='intensity'){o.lightIntensity=clamp(num(value),0,50);return}if(name==='range'){o.lightRange=clamp(num(value),0,1000);return}if(name==='color'){if(!isColor(value))throw Error('Color attendue.');o.lightColor=toHex(value);return}if(name==='spotAngle'){o.lightAngle=clamp(num(value),1,179);return}}
   if(t==='Camera'){const c=three()?o.sceneCamera3d:o.camera2d;if(!c)throw Error('Camera absente.');if(name==='orthographicSize'){c.orthographicSize=clamp(num(value),.01,100000);if(!three())c.sizeMode='orthographic';return}if(name==='fieldOfView'){c.fieldOfView=clamp(num(value),1,179);return}}
-  if(t==='SpriteRenderer'){if(name==='flipX'||name==='flipY'){o[name]=value===true;return}if(name==='color'){if(!isColor(value))throw Error('Color attendue.');o.color=toHex(value);o.spriteRenderer2d??={enabled:true};o.spriteRenderer2d.opacity=clamp(n(value.a,1),0,1);return}if(name==='sortingOrder'){o.spriteRenderer2d??={enabled:true};o.spriteRenderer2d.sortingOrder=Math.trunc(num(value));return}}
+  if(t==='SpriteRenderer'){if(name==='flipX'||name==='flipY'){o[name]=value===true;return}if(name==='color'){if(!isColor(value))throw Error('Color attendue.');o.spriteRenderer2d??={enabled:true};if(o.spriteDataUrl||o.assetId||o.type==='character')o.spriteRenderer2d.tint=toHex(value);else{o.color=toHex(value);o.spriteRenderer2d.tint='#ffffff'}o.spriteRenderer2d.opacity=clamp(n(value.a,1),0,1);return}if(name==='sortingOrder'){o.spriteRenderer2d??={enabled:true};o.spriteRenderer2d.sortingOrder=Math.trunc(num(value));return}}
   throw Error(t+'.'+name+' n’est pas modifiable.');
  }
  /** @param {any} obj @param {string} name @param {any[]} args @param {string} [generic] @param {any[]} [outs] */

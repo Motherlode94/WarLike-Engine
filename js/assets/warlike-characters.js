@@ -24,7 +24,7 @@ export const warlikeCharacterModels3d=[
    119,
    26
   ],
-  "triangles": 5024,
+  "triangles": 5072,
   "thumbnailUrl": "./assets/free/warlike/characters/previews/soldier.webp",
   "animationClips": [
    "Idle",
@@ -112,7 +112,7 @@ export const warlikeCharacterModels3d=[
    110,
    23
   ],
-  "triangles": 4030,
+  "triangles": 4054,
   "thumbnailUrl": "./assets/free/warlike/characters/previews/civilian-woman.webp",
   "animationClips": [
    "Idle",
@@ -193,7 +193,7 @@ export const warlikeCharacterModels3d=[
    119,
    29
   ],
-  "triangles": 4856,
+  "triangles": 4880,
   "thumbnailUrl": "./assets/free/warlike/characters/previews/worker.webp",
   "animationClips": [
    "Idle",
@@ -281,7 +281,7 @@ export const warlikeCharacterModels3d=[
    123,
    71
   ],
-  "triangles": 5896,
+  "triangles": 5948,
   "thumbnailUrl": "./assets/free/warlike/characters/previews/knight.webp",
   "animationClips": [
    "Idle",
@@ -364,7 +364,7 @@ export const warlikeCharacterModels3d=[
    118,
    21
   ],
-  "triangles": 4180,
+  "triangles": 4204,
   "thumbnailUrl": "./assets/free/warlike/characters/previews/officer.webp",
   "animationClips": [
    "Idle",
@@ -447,7 +447,7 @@ export const warlikeCharacterModels3d=[
    117,
    23
   ],
-  "triangles": 4120,
+  "triangles": 4160,
   "thumbnailUrl": "./assets/free/warlike/characters/previews/sniper.webp",
   "animationClips": [
    "Idle",
@@ -535,7 +535,7 @@ export const warlikeCharacterModels3d=[
    119,
    22
   ],
-  "triangles": 4772,
+  "triangles": 4820,
   "thumbnailUrl": "./assets/free/warlike/characters/previews/machine-gunner.webp",
   "animationClips": [
    "Idle",
@@ -623,7 +623,7 @@ export const warlikeCharacterModels3d=[
    119,
    27
   ],
-  "triangles": 4264,
+  "triangles": 4288,
   "thumbnailUrl": "./assets/free/warlike/characters/previews/medic.webp",
   "animationClips": [
    "Idle",
@@ -706,7 +706,7 @@ export const warlikeCharacterModels3d=[
    111,
    21
   ],
-  "triangles": 4216,
+  "triangles": 4240,
   "thumbnailUrl": "./assets/free/warlike/characters/previews/engineer.webp",
   "animationClips": [
    "Idle",
@@ -793,7 +793,7 @@ export const warlikeCharacterModels3d=[
    118,
    24
   ],
-  "triangles": 4150,
+  "triangles": 4202,
   "thumbnailUrl": "./assets/free/warlike/characters/previews/doctor.webp",
   "animationClips": [
    "Idle",
@@ -878,7 +878,7 @@ export const warlikeCharacterModels3d=[
    110,
    21
   ],
-  "triangles": 3714,
+  "triangles": 3738,
   "thumbnailUrl": "./assets/free/warlike/characters/previews/nurse.webp",
   "animationClips": [
    "Idle",
@@ -958,7 +958,7 @@ export const warlikeCharacterModels3d=[
    118,
    21
   ],
-  "triangles": 4072,
+  "triangles": 4096,
   "thumbnailUrl": "./assets/free/warlike/characters/previews/police-officer.webp",
   "animationClips": [
    "Idle",
@@ -1042,7 +1042,7 @@ export const warlikeCharacterModels3d=[
    118,
    22
   ],
-  "triangles": 3480,
+  "triangles": 3504,
   "thumbnailUrl": "./assets/free/warlike/characters/previews/civilian-man.webp",
   "animationClips": [
    "Idle",
@@ -1121,7 +1121,7 @@ export const warlikeCharacterModels3d=[
    118,
    127
   ],
-  "triangles": 4564,
+  "triangles": 4588,
   "thumbnailUrl": "./assets/free/warlike/characters/previews/farmer.webp",
   "animationClips": [
    "Idle",
@@ -1205,7 +1205,7 @@ export const warlikeCharacterModels3d=[
    118,
    26
   ],
-  "triangles": 4688,
+  "triangles": 4740,
   "thumbnailUrl": "./assets/free/warlike/characters/previews/adventurer.webp",
   "animationClips": [
    "Idle",
@@ -1290,7 +1290,7 @@ export const warlikeCharacterModels3d=[
    111,
    30
   ],
-  "triangles": 4344,
+  "triangles": 4368,
   "thumbnailUrl": "./assets/free/warlike/characters/previews/explorer.webp",
   "animationClips": [
    "Idle",
@@ -1377,7 +1377,7 @@ export const warlikeCharacterModels3d=[
    111,
    28
   ],
-  "triangles": 4715,
+  "triangles": 4739,
   "thumbnailUrl": "./assets/free/warlike/characters/previews/archer.webp",
   "animationClips": [
    "Idle",
@@ -1462,7 +1462,7 @@ export const warlikeCharacterModels3d=[
    139,
    128
   ],
-  "triangles": 4308,
+  "triangles": 4332,
   "thumbnailUrl": "./assets/free/warlike/characters/previews/mage.webp",
   "animationClips": [
    "Idle",
@@ -1545,7 +1545,7 @@ export const warlikeCharacterModels3d=[
    117,
    20
   ],
-  "triangles": 3590,
+  "triangles": 3614,
   "thumbnailUrl": "./assets/free/warlike/characters/previews/zombie.webp",
   "animationClips": [
    "Idle",
@@ -1624,7 +1624,7 @@ export const warlikeCharacterModels3d=[
    125,
    21
   ],
-  "triangles": 3547,
+  "triangles": 3571,
   "thumbnailUrl": "./assets/free/warlike/characters/previews/robot.webp",
   "animationClips": [
    "Idle",

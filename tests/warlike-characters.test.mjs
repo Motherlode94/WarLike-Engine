@@ -64,3 +64,13 @@ test('the soldier holds his rifle like a shooter: stock in the shoulder, barrel 
  check('ready',{butt:[-.13,1.4,.1],barrel:[.12,-.5,.86],tolerance:.15});
  const soldier=CHARACTERS.find(c=>c.id==='soldier');assert.equal(soldier.grip,'rifle');
 });
+
+test('arms down, the shoulders stay round: nothing pokes above the shoulder line (right side, free of straps)',async()=>{
+ for(const id of ['civilian-man','civilian-woman','nurse','police-officer']){const entry=warlikeCharacterModels3d.find(e=>e.id==='warlike-character-'+id),g=await load(entry);
+  const clip=g.rig.animations.find(c=>c.name==='Idle'),pose=sampleRigPose(g.rig,clip,0,{loop:false}),parts=deformGlbParts(g,pose);
+  const arm=g.rig.nodes.findIndex(n=>n.name==='mixamorig:RightArm'),jy=pose.world[arm][13],jx=pose.world[arm][12];let top=-1;
+  for(const v of parts)for(let i=0;i<v.length;i+=6){const p=[0,1,2].map(a=>v[i+a]*g.normalizationScale+g.normalizationCenter[a]);
+   if(p[0]<0&&Math.abs(Math.abs(p[0])-Math.abs(jx))<.045&&Math.abs(p[2])<.1&&p[1]<jy+.2)top=Math.max(top,p[1])}
+  assert.ok(top<jy+.06,id+' shoulder top '+(top-jy).toFixed(3)+' m above the joint');
+ }
+});

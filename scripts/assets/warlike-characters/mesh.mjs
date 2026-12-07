@@ -99,7 +99,7 @@ export class Part{
    if(k.bust){for(const side of [-1,1]){const d=Math.atan2(Math.sin(th-(Math.PI/2-side*.55)),Math.cos(th-(Math.PI/2-side*.55)));const lobe=Math.max(0,Math.cos(Math.min(Math.PI/2,Math.abs(d)*1.6)));y+=s*k.bust*lobe*lobe*scale;x+=c*k.bust*.25*lobe*lobe*scale}}
    if(shape){const o=shape(th,x,y,k);x=o[0];y=o[1]}
    const p=V.add(V.add(V.add(this.origin,V.mul(this.dir,tt)),V.mul(this.u,x+k.du)),V.mul(this.v,y+k.dv));
-   return {p,w:k.weights}});
+   return {p,w:this.weightFn?this.weightFn(p,k.weights):k.weights}});
   const k=this.key(t);out.center=V.add(V.add(V.add(this.origin,V.mul(this.dir,t)),V.mul(this.u,k.du)),V.mul(this.v,k.dv));return out;
  }
  point(t,th,grow=0){return this.ring(t,{grow,sides:1,arc:[th,th]})[0].p}

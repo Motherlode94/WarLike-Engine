@@ -34,6 +34,7 @@ Les véhicules, bâtiments et objets du Kit 2 ne changent pas.
 - **Visage stylisé** : yeux (blanc, iris, paupière), sourcils, nez, bouche en deux lèvres, oreilles.
 - **Coiffures** (courte, rase, queue-de-cheval, chignon) et **barbe**.
 - **Vêtements en volume** : chaque zone du corps prend le vêtement qui la couvre, sans géométrie cachée dessous. Cols, revers, ceintures, gilets, poches et pièces d'armure ajoutent du relief.
+- **Épaules** : les poids du skinning sont calculés pour chaque sommet autour de l'articulation. Le galbe de l'épaule suit le bras progressivement, de 8 cm à l'intérieur de l'articulation à 7 cm à l'extérieur. Bras baissés, l'épaule reste ronde, sans l'angle de la T-Pose.
 - **Normales** : lissées sur les volumes organiques, nettes sur les pièces dures (biseaux des boîtes, armes, semelles).
 - **Matériaux** : un matériau nommé par couleur (`Skin`, `Uniform`, `Steel`…), modifiable dans l'Inspector. Pas de texture UV : les couleurs passent par les matériaux, ce qui suffit au style low-poly et reste léger.
 - **Coût** : 4 000 à 6 000 triangles par personnage, avec des sommets à 4 influences. Plusieurs dizaines restent affichables dans le moteur Web.

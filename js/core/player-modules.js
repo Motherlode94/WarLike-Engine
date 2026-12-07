@@ -60,6 +60,7 @@ export const playerModules=[
   "js/core/component-registry.js",
   "js/core/csharp-frame.js",
   "js/core/csharp-sources.js",
+  "js/core/data-tables.js",
   "js/core/director-tracks.js",
   "js/core/durable-storage.js",
   "js/core/dynamic-resolution.js",

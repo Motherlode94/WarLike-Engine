@@ -20,6 +20,7 @@ import {moveBody2d} from './physics-2d.js';
 import {playSound} from './audio.js';
 import {moveBody3d} from './collision-3d.js';
 import {callSaveScript,readPersistedField,writePersistedFields} from './script-api-save.js';
+import {callDataScript} from './data-tables.js';
 import {createUnityApi,unityText,isNative,isEnum,isVector,enumFromNumber} from './script-api-unity.js';
 import {emitUiEvent,takeUiEvents,requestUiFocus,resetUiEvents} from './ui-events.js';
 import {takeMouseEvents} from './mouse-events.js';
@@ -243,6 +244,7 @@ export function createScriptApi(entity,ctx,clock,component,scripts=null){
    if(args.length===1){entity.rotation=Number(entity.rotation||0)-numeric(args[0]);return null}}
   if(name==='Log'||name==='Debug.Log'){if(args.length!==1)throw Error('Log attend une valeur.');ctx.log?.(unityText(args[0])??(args[0]===null?'Null':String(args[0])),'info',entity);return null}
   if(name.startsWith('Save.')||name.startsWith('JSON.'))return callSaveScript(ctx,name,args);
+  if(name.startsWith('DataTable.'))return callDataScript(ctx,name,args);
   if(prefabCalls.has(name))return callPrefabScript(entity,ctx,name,args);
   if(eventCalls.has(name))return callEventsScript(entity,ctx,component,name,args);
   if(physicsCalls.has(name))return callPhysics3dScript(entity,ctx,name,args,clock.delta);

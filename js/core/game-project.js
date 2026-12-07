@@ -7,8 +7,9 @@ import {restoreAnimatorControllerAssets} from './animator-controller-assets.js';
 import {validRoadSpline} from './gaia-road-spline.js';
 import {validTerrainHeightfield} from './gaia-terrain-physics.js';
 import {migrateSceneCameras3d} from './scene-camera-3d.js';
+import {sanitizeDataTables} from './data-tables.js';
 // Serializable game configuration, shared by the Hub, Blueprint and exported builds.
-export const freshGameProject=()=>({version:1,id:'untitled',title:'Mon jeu',genre:'sandbox',activeSceneId:'main',startupSceneId:'main',scenes:[],animatorControllers:[],nativeAnimationAssets:[],variables:[],functions:[],scripts:[],runtimeBackend:'web',physics3d:'rapier',physics2d:'rapier',uiSkin:'kenney-blue',lighting:null});
+export const freshGameProject=()=>({version:1,id:'untitled',title:'Mon jeu',genre:'sandbox',activeSceneId:'main',startupSceneId:'main',scenes:[],animatorControllers:[],nativeAnimationAssets:[],dataTables:[],variables:[],functions:[],scripts:[],runtimeBackend:'web',physics3d:'rapier',physics2d:'rapier',uiSkin:'kenney-blue',lighting:null});
 export const gameProject=freshGameProject();
 const clone=value=>structuredClone(value);
 export const safeKey=key=>typeof key==='string'&&key.length>0&&key.length<=80&&!['__proto__','prototype','constructor'].includes(key);
@@ -30,6 +31,8 @@ export function restoreGameProject(value,{entities=null,genre=null}={}){
   next.scenes=next.scenes.filter((s,i,a)=>a.findIndex(other=>other.id===s.id)===i);
   next.animatorControllers=restoreAnimatorControllerAssets(value.animatorControllers);
   next.nativeAnimationAssets=value.nativeAnimationAssets===undefined?[]:clone(value.nativeAnimationAssets);
+  // Data tables (Window › Données): absent in older projects = none.
+  next.dataTables=sanitizeDataTables(value.dataTables);
   if(Array.isArray(value.scripts))next.scripts=value.scripts.slice(0,64).flatMap(s=>{try{return [validateScript(s)]}catch{return []}}).filter((s,i,a)=>a.findIndex(x=>x.id===s.id)===i);
   if(Array.isArray(value.functions))next.functions=clone(value.functions.filter(f=>f&&typeof f==='object'&&Array.isArray(f.parameters)).slice(0,64));
   if(['web','native'].includes(value.runtimeBackend))next.runtimeBackend=value.runtimeBackend;

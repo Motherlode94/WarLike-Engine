@@ -8927,6 +8927,7 @@
     "js/core/csharp-inspector.js",
     "js/core/csharp-sources.js",
     "js/core/csharp-web-copy.js",
+    "js/core/data-tables.js",
     "js/core/director-tracks.js",
     "js/core/durable-storage.js",
     "js/core/dynamic-resolution.js",

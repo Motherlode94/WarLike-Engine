@@ -11,9 +11,14 @@ test('GP.13 actual WarScript runtime: collectible, locked exit, unlocked exit, d
  const entities=[mission,hero,coin,exit],runtime=new WarScriptRuntime();
  const ctx={mode:'2d',entities,project:{id:'gp13',scripts:[{id:'mission',name:'PlatformerMission.wls',language:'warscript',source:source('PlatformerMission')},{id:'picker',name:'PlatformerCollectibles.wls',language:'warscript',source:source('PlatformerCollectibles')}]},globals:{},keys:new Set(),pressedKeys:new Set(),previousKeys:new Set(),time:{scale:1,frame:0,targetFrameRate:-1},log:()=>{}};
  runtime.update(.02,ctx);runtime.late();
- const fields=mission.warScripts[0].runtime.fields;
- const enter=other=>runtime.contact({kind:'trigger',stage:'enter',ownerId:2,otherId:other.id,otherName:other.name,dimension:'2d'});
- enter(exit);assert.equal(fields.completed,false);
- enter(coin);assert.equal(fields.collected,1);assert.equal(coin._sequenceDestroyed,true);
- enter(exit);assert.equal(fields.completed,true);assert.deepEqual(runtime.errors,[]);
+ // The runtime publishes a new fields snapshot after each cross-script call.
+ const fields=()=>mission.warScripts[0].runtime.fields;
+ assert.deepEqual(runtime.errors,[]);
+ const enter=other=>{
+  runtime.contact({kind:'trigger',stage:'enter',ownerId:2,otherId:other.id,otherName:other.name,dimension:'2d'});
+  assert.deepEqual(runtime.errors,[],'trigger '+other.name+' must execute without script errors');
+ };
+ enter(exit);assert.equal(fields().completed,false);
+ enter(coin);assert.equal(fields().collected,1);assert.equal(coin._sequenceDestroyed,true);
+ enter(exit);assert.equal(fields().completed,true);assert.deepEqual(runtime.errors,[]);
 });

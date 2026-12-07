@@ -3,6 +3,7 @@ import {packageGlb,imageResource} from './glb-package.js';
 import {packagedModels3d} from './imported-models-3d.js';
 import {readAnimationRig,normalMatrix3,transformNormal as applyNormal} from '../core/gltf-animation.js';
 import {partMaterialName} from '../core/model-material-colors.js';
+import {bindSharedAnimationRig,sharedAnimationSource} from '../core/shared-animation-source.js';
 import {warlikeOriginalModels3d} from './warlike-original-models.js';
 import {warlikeCharacterModels3d} from './warlike-characters.js';
 import {warlikeMilitaryModels3d} from './warlike-military.js';
@@ -308,6 +309,7 @@ export function parseGlb(buffer,{baseUrl,allowStaticRig=false,animationSourceOnl
 export async function getModelGeometry(id){
  if(modelCache.has(id))return modelCache.get(id);
  const item=model3dById(id);if(!item)throw Error('Modèle introuvable');
+ const source=sharedAnimationSource(item,model3dById);
  const task=(async()=>{
   let buffer;
   if(item.file)buffer=await item.file.arrayBuffer();
@@ -331,7 +333,9 @@ export async function getModelGeometry(id){
     buffer=await result.arrayBuffer();
    }
   }
-  return parseGlb(buffer,{baseUrl:item.url?new URL(item.url,new URL('../../',import.meta.url)).href:undefined,allowStaticRig:item.category==='Vehicles'});
+  const geometry=parseGlb(buffer,{baseUrl:item.url?new URL(item.url,new URL('../../',import.meta.url)).href:undefined,allowStaticRig:item.category==='Vehicles'});
+  if(source){const donor=await getModelGeometry(source.id);return {...geometry,rig:bindSharedAnimationRig(donor.rig,geometry.rig)};}
+  return geometry;
  })();
  modelCache.set(id,task);
  try{return await task}catch(e){modelCache.delete(id);throw e}

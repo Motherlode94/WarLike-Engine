@@ -8,6 +8,8 @@ import {warlikeCharacterModels3d} from './warlike-characters.js';
 import {warlikeMilitaryModels3d} from './warlike-military.js';
 import {warlikeVehicleModels3d} from './warlike-vehicles.js';
 import {warlikeCreatureModels3d} from './warlike-creatures.js';
+// Side effect: every animated WarLike Originals character, soldier and creature receives its native prefab and Animator Controller.
+import './warlike-prefabs.js';
 // WarLike static glTF 2.0 GLB mesh loader. No eval, scripts or external binary executables.
 // Supports embedded GLB, node hierarchy/TRS, material baseColorFactor, triangle indices.
 // The three bundled CC0 libraries (about 5 MB of catalog) are inserted at the front by

@@ -39,6 +39,8 @@ function catalogEntry({spec,triangles,json,primitives}){
   animationClips:info.clips,textureFiles:[],faceExpressions:info.face.expressions,...(info.weapon?{weapon:{...info.weapon,clips:undefined}}:{}),
   // Catalogue axes: game, universe, family, faction, role, variant, level of detail.
   taxonomy:{games:['iron-defiance','broken-front'],universe:'modern-military',family:'infantry',faction:m.army,role:m.role,variant:m.environment,lod:0},
+  // Recommended collider, in metres (the engine does not apply it by itself): a capsule around the body, feet on the ground.
+  collider:{shape:'capsule',radius:info.base==='female'?.26:.29,height:+info.height.toFixed(3),centerY:+(info.height/2).toFixed(3)},
   rig:{humanoid:true,boneNaming:'mixamo',restPose:'t-pose',bones:info.bones,sockets:info.sockets,garments:info.garments,materials:info.materials,base:info.base,height:info.height,primitives},};
 }
 // Standalone weapon props, built by the same gun() as the soldiers' weapons.

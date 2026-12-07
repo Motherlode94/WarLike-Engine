@@ -1,6 +1,6 @@
 # WarLike Originals · Forces armées
 
-Sept armées **fictives**, seize rôles chacune, pour Iron Defiance (RTS) et Broken Front (FPS/TPS). 133 soldats riggés, skinnés et animés, 7 armes en objets séparés, licence **CC0**. Ce ne sont que des ressources : aucun gameplay (WL-ENGINE-001).
+Sept armées **fictives**, vingt-quatre rôles chacune (seize d'origine, huit du lot MIL.01), pour Iron Defiance (RTS) et Broken Front (FPS/TPS). 189 soldats riggés, skinnés et animés, 9 armes en objets séparés, licence **CC0**. Ce ne sont que des ressources : aucun gameplay (WL-ENGINE-001).
 
 Ils sont construits par la même chaîne que [les personnages](warlike-characters.md) : mêmes deux bases, même squelette Mixamo, mêmes sockets, mêmes douze clips, plus ce qui suit.
 
@@ -19,6 +19,25 @@ Les noms, insignes, uniformes et armes sont inventés. Aucun drapeau ni emblème
 **Rôles** : fantassin, infanterie légère, infanterie lourde, officier, commandant, éclaireur, tireur de précision, soutien (mitrailleur), infirmier, sapeur-ingénieur, forces spéciales, équipage de blindé, pilote, antichar, antiaérien, logistique. Chaque rôle change la silhouette : coiffure, protection, sac, arme, accessoires (jumelles, radio à antenne, tube lance-missile dans le dos, sac médical, pelle et touret, casque de pilote à visière et masque…). Hommes et femmes, plusieurs carnations dans chaque armée.
 
 Planches : `docs/warlike-military/<armée>.webp` (tous les rôles) et `docs/warlike-military/clips.webp` (les clips).
+
+## Lot MIL.01 : huit rôles de plus
+
+Ajoutés après les seize premiers, sans changer un seul fichier ni identifiant existant (`<armée>-<rôle>`).
+
+| Rôle (id) | Ce qui le distingue |
+|---|---|
+| Recrue (`recruit`) | tenue seule, coiffure souple, ni gilet ni sac |
+| Grenadier (`grenadier`) | lance-grenades à barillet, cartouchière de grenades en travers du torse |
+| Mitrailleur lourd (`heavygunner`) | mitrailleuse lourde, gilet lourd, sac de munitions avec goulotte d'alimentation, trépied replié sur le sac |
+| Opérateur mortier (`mortar`) | tube en travers du dos, plaque de base contre le sac, bipied replié |
+| Démineur (`eod`) | combinaison lourde (torse, bras, jambes, col haut), casque à grande visière, détecteur en bandoulière ; sans fusil |
+| Opérateur radio (`radio`) | poste dorsal, antenne fouet d'un mètre, antenne courte, combiné sur l'épaule |
+| Opérateur drone (`droneop`) | quadricoptère replié sur le sac, télécommande sur la poitrine, lunettes de pilotage sur la coiffure |
+| Parachutiste (`para`) | casque de saut, sac de parachute, harnais (poitrine et cuisses), ventral de secours à poignée rouge |
+
+Deux armes de plus en objets séparés : `grenade-launcher`, `heavy-machine-gun`. Trois matériaux propres au lot : `BombSuit`, `Drone`, `Canopy`. Chaque soldat du catalogue a désormais un **collider conseillé** (`collider` : capsule en mètres ; le moteur ne l'applique pas tout seul).
+
+Planche : `docs/warlike-military/mil01.webp` (armée Coalition Atlas, face et dos).
 
 ## Camouflage et matériaux interchangeables
 
@@ -94,7 +113,8 @@ Un identifiant d'armée ne doit pas commencer par `atlas-` : l'outil de vignette
 
 - **Navigateur réel** : non fait. Les vignettes et planches sont posées par le code du moteur (`parseGlb`, `sampleRigPose`, `deformGlbParts`) puis dessinées hors navigateur. L'import dans l'éditeur, Play, la sauvegarde et l'export Web restent à vérifier.
 - **Niveaux de détail** : un seul niveau. À 18–41 matériaux par soldat, une armée RTS de plusieurs centaines d'unités demandera un LOD à matériaux fusionnés.
-- **Poids** : 93 Mo pour la collection (≈ 680 Ko par soldat, clips inclus dans chaque fichier).
+- **Poids** : 134 Mo pour la collection (≈ 700 Ko par soldat, clips inclus dans chaque fichier). C'est le coût d'un fichier par armée et par rôle ; aucun n'est téléchargé avant d'être posé dans une scène.
+- **LOD 1 et LOD 2** : pas encore produits pour les soldats (voir le lot MIL.01).
 - **Camouflage** : motif à la taille des facettes (5 à 10 cm), pas de texture. Lisible en RTS, simple de près.
 - **Mains** : toujours des moufles ; les doigts ne s'enroulent pas sur la poignée.
 - **Tenues à deux mains** : calculées sur la base masculine ; sur la base féminine la crosse est à 2–3 cm de l'épaule.

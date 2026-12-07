@@ -721,14 +721,14 @@
  },
  "lean-to-shelter": {
   "iso": {
-   "height": 211,
+   "height": 161,
    "pixelsPerMetre": 64.0,
-   "width": 239
+   "width": 211
   },
   "side": {
-   "height": 144,
+   "height": 115,
    "pixelsPerMetre": 64.0,
-   "width": 182
+   "width": 181
   }
  },
  "log-pile": {
@@ -877,14 +877,14 @@
  },
  "patrol-boat": {
   "iso": {
-   "height": 384,
+   "height": 386,
    "pixelsPerMetre": 64.0,
-   "width": 546
+   "width": 516
   },
   "side": {
    "height": 320,
    "pixelsPerMetre": 64.0,
-   "width": 672
+   "width": 634
   }
  },
  "pine-tree": {
@@ -997,12 +997,12 @@
  },
  "rowboat": {
   "iso": {
-   "height": 98,
+   "height": 84,
    "pixelsPerMetre": 64.0,
-   "width": 164
+   "width": 148
   },
   "side": {
-   "height": 64,
+   "height": 56,
    "pixelsPerMetre": 64.0,
    "width": 186
   }
@@ -1023,12 +1023,12 @@
   "iso": {
    "height": 229,
    "pixelsPerMetre": 64.0,
-   "width": 372
+   "width": 323
   },
   "side": {
-   "height": 161,
+   "height": 148,
    "pixelsPerMetre": 64.0,
-   "width": 345
+   "width": 338
   }
  },
  "sandbag-wall": {
@@ -1105,14 +1105,14 @@
  },
  "speedboat": {
   "iso": {
-   "height": 207,
+   "height": 183,
    "pixelsPerMetre": 64.0,
-   "width": 351
+   "width": 313
   },
   "side": {
    "height": 97,
    "pixelsPerMetre": 64.0,
-   "width": 413
+   "width": 405
   }
  },
  "spike-trap": {
@@ -1453,9 +1453,9 @@
  },
  "waterfall-rock": {
   "iso": {
-   "height": 372,
+   "height": 367,
    "pixelsPerMetre": 64.0,
-   "width": 336
+   "width": 325
   },
   "side": {
    "height": 356,

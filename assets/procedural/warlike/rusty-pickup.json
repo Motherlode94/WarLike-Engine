@@ -41,6 +41,40 @@
   },
   {
    "type": "cylinder",
+   "radius": 0.36,
+   "height": 0.3,
+   "segments": 14,
+   "rotate": [
+    0,
+    0,
+    90
+   ],
+   "at": [
+    -0.73,
+    0.34,
+    1.9
+   ],
+   "color": "#2c2e31"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.198,
+   "height": 0.32999999999999996,
+   "segments": 10,
+   "rotate": [
+    0,
+    0,
+    90
+   ],
+   "at": [
+    -0.715,
+    0.34,
+    1.9
+   ],
+   "color": "#6e3b22"
+  },
+  {
+   "type": "cylinder",
    "radius": 0.4,
    "height": 0.26,
    "segments": 14,
@@ -106,32 +140,6 @@
     -1.4
    ],
    "color": "#6e3b22"
-  },
-  {
-   "type": "cylinder",
-   "radius": 0.4,
-   "height": 0.26,
-   "segments": 14,
-   "at": [
-    -1.7,
-    0,
-    2.4
-   ],
-   "color": "#2c2e31"
-  },
-  {
-   "type": "box",
-   "size": [
-    0.2,
-    0.4,
-    0.2
-   ],
-   "at": [
-    -0.75,
-    0.2,
-    1.9
-   ],
-   "color": "#3f4247"
   },
   {
    "type": "box",

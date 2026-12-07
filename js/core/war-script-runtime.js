@@ -33,7 +33,8 @@ import {setBlueprintScriptApi} from './blueprint-script-bridge.js';
 import {snapshotWarScriptFields,snapshotScriptValue,restoreScriptValue} from './script-api-oop.js';
 import {EVENT_SCRIPT_CALLS,callEventsScript,deliverScriptEvents,beginEventFrame} from './script-api-events.js';
 import {PHYSICS3D_SCRIPT_CALLS,PHYSICS3D_SCRIPT_READS,callPhysics3dScript,readPhysics3dScript} from './script-api-physics-3d.js';
-const physicsCalls=new Set(PHYSICS3D_SCRIPT_CALLS),physicsReads=new Set(PHYSICS3D_SCRIPT_READS);
+import {SOCKET2D_SCRIPT_CALLS,callSocket2dScript} from './script-api-sockets-2d.js';
+const physicsCalls=new Set(PHYSICS3D_SCRIPT_CALLS),physicsReads=new Set(PHYSICS3D_SCRIPT_READS),socket2dCalls=new Set(SOCKET2D_SCRIPT_CALLS);
 const eventCalls=new Set(EVENT_SCRIPT_CALLS);
 /**
  * @param {SceneObject} entity
@@ -258,6 +259,7 @@ export function createScriptApi(entity,ctx,clock,component,scripts=null){
   if(prefabCalls.has(name))return callPrefabScript(entity,ctx,name,args);
   if(eventCalls.has(name))return callEventsScript(entity,ctx,component,name,args);
   if(physicsCalls.has(name))return callPhysics3dScript(entity,ctx,name,args,clock.delta);
+  if(socket2dCalls.has(name))return callSocket2dScript(entity,ctx,name,args);
   if(name==='Scene.Load'||name==='Scene.Restart'){
    if(name==='Scene.Load'&&(args.length!==1||typeof args[0]!=='string')||name==='Scene.Restart'&&args.length)throw Error('Arguments scène invalides.');
    const id=name==='Scene.Load'?args[0]:ctx.project?.activeSceneId;

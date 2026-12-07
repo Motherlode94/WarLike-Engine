@@ -2,7 +2,7 @@
 /* Hub section layout: preserve existing palette and application behavior. */
 #hubOverlay .simple-hub-nav .simple-hub-nav-item:not(:disabled){border:0!important;background:transparent!important;box-shadow:none!important}
 #hubOverlay .simple-hub-nav .simple-hub-nav-item:hover:not(:disabled){background:var(--hub-ui-surface)!important}
-#hubOverlay .simple-hub-nav .simple-hub-nav-item.active:not(:disabled){background:var(--hub-ui-elevated)!important;box-shadow:inset 3px 0 var(--hub-accent,#669fe8)!important}
+#hubOverlay .simple-hub-nav .simple-hub-nav-item.active:not(:disabled){background:var(--hub-ui-elevated)!important;box-shadow:inset 3px 0 var(--hub-accent)!important}
 #hubOverlay .simple-hub-main :is(.hub-create,.hub-appearance,.hub-diagnostics,.simple-hub-cloud){min-width:0;overflow-wrap:anywhere}
 #hubOverlay .simple-hub-main :is(.hub-create,.hub-appearance,.hub-diagnostics,.simple-hub-cloud) :is(input,select,button){max-width:100%;box-sizing:border-box}
 #hubOverlay .hub-create-settings{position:static;min-width:0;box-sizing:border-box}
@@ -13,7 +13,7 @@
 #hubOverlay .hub-design-themes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(135px,100%),1fr));gap:10px}
 #hubOverlay .hub-design-theme{display:flex;flex-direction:column;gap:8px;align-items:stretch;text-align:left;padding:8px;min-width:0}
 #hubOverlay .hub-theme-miniature{display:block;min-height:44px;border-radius:3px;background:linear-gradient(90deg,var(--theme-surface) 75%,var(--theme-accent) 75%)}
-#hubOverlay .hub-design-theme[aria-pressed=true]{outline:2px solid var(--hub-accent,#669fe8);outline-offset:1px}
+#hubOverlay .hub-design-theme[aria-pressed=true]{outline:2px solid var(--hub-accent);outline-offset:1px}
 #hubOverlay .hub-design-choice{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 0}
 #hubOverlay .hub-editor-palette{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:8px 16px}
 #hubOverlay .hub-editor-palette h3{grid-column:1/-1}

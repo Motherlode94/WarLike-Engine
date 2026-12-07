@@ -93,7 +93,24 @@ try{
  assert(restored,'Restored scene must contain a playable character');
  assert(Math.hypot(restored.x-savedHero.x,restored.y-savedHero.y)<.1,JSON.stringify({saved:{x:savedHero.x,y:savedHero.y},restored}));
  assert.equal(restored.assetId,initial.hero.assetId);
- await waitForBrowserCondition(page,async()=>{const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js')),{runtimeSession}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/runtime-session.js'):import('/js/core/runtime-session.js'));return state.playing&&runtimeSession.phase==='ready';});
+ // A restored scene re-prepares its isolated JS runtime and imported assets.
+ // Use the same bounded 60 s startup budget as the other production browser tests,
+ // while reporting runtime errors immediately and retaining the readiness assertion.
+ const restoredStatus=async()=>{
+  const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));
+  const {runtimeSession}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/runtime-session.js'):import('/js/core/runtime-session.js'));
+  return {playing:state.playing,phase:runtimeSession.phase,error:runtimeSession.error,busy:runtimeSession.busy,scriptErrors:state.entities.flatMap(o=>[...(o.warScripts||[]),...(o.webScripts||[])].map(s=>s.runtime?.error).filter(Boolean))};
+ };
+ const restoreDeadline=Date.now()+60000;
+ let resume;
+ do{
+  resume=await page.evaluate(restoredStatus);
+  assert(!resume.error&&resume.phase!=='error','Restored runtime error: '+JSON.stringify(resume));
+  assert.deepEqual(resume.scriptErrors,[]);
+  if(resume.playing&&resume.phase==='ready')break;
+  await page.waitForTimeout(100);
+ }while(Date.now()<restoreDeadline);
+ assert(resume.playing&&resume.phase==='ready','Restored runtime failed to become ready: '+JSON.stringify({resume,errors,failed,external}));
  await page.keyboard.press('Escape');const loaded=await snapshot();
  assert.equal(loaded.hero.assetId,initial.hero.assetId);assert.equal(loaded.glError,0);
  await page.screenshot({path:path.join(output,'restored.png'),timeout:20000});

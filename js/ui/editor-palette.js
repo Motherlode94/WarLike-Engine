@@ -6,19 +6,32 @@ const P=(name,accent,surface,menu,toolbar,panel,header,button,border,muted,scene
  name,accent,surface,menu,toolbar,panel,header,button,border,muted,scene,footer,text,font:'default',fontSize:12,fontWeight:'500'
 });
 export const editorThemePresets={
- graphite:P('Unity Graphite','#c5c5a9','#292929','#222222','#303030','#383838','#303030','#484848','#242424','#b8b8b8','#242424','#292929','#dedede'),
+ // Unity 6 dark: near-black app frame, graphite panels, dark separators, blue accent for selection and focus.
+ graphite:P('Unity 6 · Sombre','#4a8ad8','#191919','#1e1e1e','#262626','#2c2c2c','#232323','#3b3b3b','#151515','#a3a3a3','#303030','#1e1e1e','#d6d6d6'),
  scifi:P('Science-fiction','#50dce9','#0c1720','#09121b','#12232f','#152936','#1c3a4b','#244554','#316375','#a8c6cf','#071119','#09121b','#e2f7fa'),
  fantasy:P('Fantastique','#d3b579','#201b18','#211a18','#302923','#383027','#463a2c','#50412f','#786448','#c6b899','#17140f','#211a18','#f1e6cd'),
  nature:P('Nature','#8aba82','#18221d','#15201a','#223129','#2a3a2f','#354b3b','#3c5541','#56755b','#b2c5ae','#101c14','#15201a','#e4eee0'),
  obsidian:P('WarLike Obsidian','#48cba9','#101316','#101316','#1c2228','#1c2228','#303a43','#303a43','#45535b','#9fadaf','#0c1115','#101316','#f1f5f9'),
  midnight:P('Midnight Blue','#4ca9d9','#101827','#101827','#192638','#192638','#283e57','#283e57','#3f5973','#a4c3d5','#0b1421','#101827','#e2f0ff'),
  violet:P('Cyber Violet','#a784f7','#171322','#171322','#261f37','#261f37','#37304d','#37304d','#574969','#baabd9','#100e1b','#171322','#f0e8ff'),
- light:P('Light Studio','#437db9','#f2f4f7','#e3e8ef','#edf1f5','#ffffff','#d8dfe7','#e9edf2','#b3beca','#536579','#e2e8ef','#e3e8ef','#253347'),
+ light:P('Unity 6 · Clair','#2f6fbe','#b9b9b9','#cbcbcb','#c4c4c4','#d6d6d6','#c2c2c2','#e6e6e6','#9a9a9a','#4a4a4a','#c8c8c8','#c4c4c4','#111111'),
  tactical:P('Military Tactical','#98b67a','#191d1b','#191d1b','#2a302b','#2a302b','#444c3c','#444c3c','#606f57','#abb9a5','#121714','#191d1b','#e1e7d8'),
  racing:P('Racing Carbon','#ff923b','#151719','#151719','#26292d','#26292d','#3d4248','#3d4248','#5b6269','#b6bcc3','#101215','#151719','#edeff2'),
  crimson:P('Crimson Developer','#d15d6a','#171719','#171719','#262528','#262528','#403137','#403137','#63525a','#c5afb5','#110f12','#171719','#f1e7e9')
 };
 export const defaultPalette={...editorThemePresets.graphite};
+// Values of the two presets before the Unity 6 refresh (6 Dec 2026). A saved palette still equal to one
+// of them was never customised: it moves to the refreshed preset once; edited palettes are kept as they are.
+export const previousPresetColors=Object.freeze({
+ graphite:['#c5c5a9','#292929','#222222','#303030','#383838','#303030','#484848','#242424','#b8b8b8','#242424','#292929','#dedede'],
+ light:['#437db9','#f2f4f7','#e3e8ef','#edf1f5','#ffffff','#d8dfe7','#e9edf2','#b3beca','#536579','#e2e8ef','#e3e8ef','#253347']
+});
+const COLOR_KEYS=['accent','surface','menu','toolbar','panel','header','button','border','muted','scene','footer','text'];
+export function upgradeSavedPalette(theme,palette){
+ const previous=previousPresetColors[theme];
+ if(!previous||!palette)return palette;
+ return COLOR_KEYS.every((key,i)=>String(palette[key]).toLowerCase()===previous[i])?{...palette,...Object.fromEntries(COLOR_KEYS.map(key=>[key,editorThemePresets[theme][key]]))}:palette;
+}
 export function isLightPalette(surface){
  if(typeof surface!=='string'||!COLOR.test(surface))return false;
  const components=[1,3,5].map(i=>parseInt(surface.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
@@ -44,6 +57,27 @@ export function mixColor(a,b,weight){
 export function editorButtonStates(palette){
  const backgrounds={normal:palette.button,hover:mixColor(palette.accent,palette.button,.12),selected:mixColor(palette.accent,palette.panel,.19),pressed:mixColor(palette.accent,palette.button,.25),disabled:mixColor(palette.button,palette.panel,.5)};
  return Object.fromEntries(Object.entries(backgrounds).map(([key,bg])=>[key,{bg,fg:readableText(key==='disabled'?palette.muted:palette.text,bg)}]));
+}
+// One theme for the whole editor: the shared design-system tokens (--wl-*, used by the Hub, the
+// Project browser, dialogs…) and the older --wl-theme-* aliases are derived from the editor palette,
+// so no part of the interface keeps the WarLike olive defaults of warlike-palette-v2.css.
+export function designTokens(palette){
+ const light=isLightPalette(palette.panel),text=readableText(palette.text,palette.panel),muted=readableText(palette.muted,palette.panel);
+ const accentText=contrastRatio('#ffffff',palette.accent)>=contrastRatio('#111111',palette.accent)?'#ffffff':'#111111';
+ const input=light?mixColor('#ffffff',palette.panel,.7):mixColor(palette.surface,palette.panel,.55);
+ const selected=mixColor(palette.accent,palette.panel,light?.28:.32);
+ const tokens={
+  bg:palette.surface,surface:palette.panel,'surface-raised':palette.button,'surface-alt':palette.button,
+  'surface-hover':mixColor(palette.accent,palette.button,.14),sidebar:palette.header,input,
+  fg:text,'fg-muted':muted,text,'text-muted':muted,border:palette.border,
+  accent:palette.accent,'accent-contrast':accentText,primary:palette.accent,'primary-text':accentText,
+  selected,focus:palette.accent,
+  'theme-bg':palette.surface,'theme-panel':palette.panel,'theme-header':palette.header,'theme-button':palette.button,
+  'theme-border':palette.border,'theme-fg':text,'theme-text':text,
+  'control-bg':palette.button,'control-fg':readableText(palette.text,palette.button),
+  'editor-selected-bg':selected,'editor-hover-bg':mixColor(palette.accent,palette.panel,.12)
+ };
+ return Object.fromEntries(Object.entries(tokens).map(([key,value])=>['--wl-'+key,value]));
 }
 export function paletteContrast(palette){
  const result={};
@@ -90,9 +124,9 @@ export function initEditorPalette(){
  if(saved?.palette&&saved.theme==='custom'){
   theme='custom';palette=sanitizePalette(saved.palette);
  }else if(saved?.palette&&saved.theme===theme){
-  palette=sanitizePalette(saved.palette,editorThemePresets[theme]);
+  palette=sanitizePalette(upgradeSavedPalette(theme,saved.palette),editorThemePresets[theme]);
  }
- // Fresh installs always start with Unity Graphite. Old v1 manual colors must not
+ // Fresh installs always start with Unity 6 · Sombre (id graphite). Old v1 manual colors must not
  // silently override the default; only explicit v2 selections are restored.
  const apply=()=>{
   // A theme change lands at once: colours fading through transitions would show unreadable mixes
@@ -115,6 +149,7 @@ export function initEditorPalette(){
   root.style.setProperty('--warlike-custom-surface',palette.surface);
   root.style.setProperty('--warlike-custom-text',readable.panel);
   root.style.setProperty('--editor-accent',palette.accent);
+  for(const [name,value] of Object.entries(designTokens(palette)))root.style.setProperty(name,value,'important');
   root.dataset.warlikeFont=palette.font;
   root.dataset.warlikeTheme=theme;root.dataset.warlikeDesign=design;
   root.style.colorScheme=isLightPalette(palette.panel)?'light':'dark';

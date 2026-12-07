@@ -43,6 +43,14 @@ void main(){
  gl_FragColor=vec4(clamp(sky,0.,1.),1.);
 }`;
 export const SKY_SHADER=FS;
+// Scene view backdrop when the scene has no Sky object (Unity's Scene view always shows a sky): a quiet
+// gradient made from the scene's own clear colour — slightly deeper at the zenith, a pale neutral horizon,
+// darker ground — with no sun disc, moon, stars or clouds. Editor only: the game keeps its flat clear colour.
+export function editorBackdropSky(clear=[.29,.45,.66]){
+ const c=[0,1,2].map(i=>Math.max(0,Math.min(1,Number(clear[i])||0)));
+ const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+ return {zenith:mix(c,[.16,.2,.26],.25),horizon:mix(c,[.7,.72,.74],.62),sunDirection:[0,1,0],moonDirection:[0,-1,0],sunColor:[0,0,0],sunCos:1,sunOn:0,moonOn:0,stars:0,glow:0};
+}
 export function createSkyPass3d(gl){
  const compile=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s)||'sky shader');return s;};
  const p=gl.createProgram();gl.attachShader(p,compile(gl.VERTEX_SHADER,VS));gl.attachShader(p,compile(gl.FRAGMENT_SHADER,FS));gl.bindAttribLocation(p,0,'aQuad');gl.linkProgram(p);

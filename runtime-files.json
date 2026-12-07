@@ -8812,6 +8812,7 @@
     "css/create-catalog.css",
     "css/creative-studios.css",
     "css/editor-camera-frustum.css",
+    "css/editor-controls.css",
     "css/editor-hierarchy.css",
     "css/editor-project-browser.css",
     "css/focus-menu.css",

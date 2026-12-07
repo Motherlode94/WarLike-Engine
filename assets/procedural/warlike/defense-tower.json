@@ -1,0 +1,79 @@
+{
+ "schema": "warlike.procedural.v1",
+ "name": "Defense Tower",
+ "category": "Buildings",
+ "seed": 1,
+ "params": [],
+ "parts": [
+  {
+   "type": "cylinder",
+   "radius": 1.4,
+   "radiusTop": 1.1,
+   "height": 6,
+   "segments": 8,
+   "color": "#9a958a"
+  },
+  {
+   "type": "cylinder",
+   "radius": 1.5,
+   "height": 0.4,
+   "segments": 8,
+   "at": [
+    0,
+    6,
+    0
+   ],
+   "color": "#77736a"
+  },
+  {
+   "type": "repeat",
+   "count": 8,
+   "path": {
+    "circle": 1,
+    "radius": 1.4,
+    "segments": 8
+   },
+   "align": true,
+   "part": {
+    "type": "box",
+    "size": [
+     0.4,
+     0.6,
+     0.3
+    ],
+    "at": [
+     0,
+     6.7,
+     0
+    ],
+    "color": "#77736a"
+   }
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.05,
+   "height": 1.6,
+   "segments": 5,
+   "at": [
+    0,
+    6.4,
+    0
+   ],
+   "color": "#6f7780"
+  },
+  {
+   "type": "box",
+   "size": [
+    0.8,
+    0.5,
+    0.03
+   ],
+   "at": [
+    0.42,
+    7.7,
+    0
+   ],
+   "color": "#9c2f2f"
+  }
+ ]
+}

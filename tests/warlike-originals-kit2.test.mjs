@@ -16,9 +16,9 @@ test('the generated files are up to date with the recipes',()=>{
  execFileSync(process.execPath,['scripts/assets/build-warlike-originals.mjs','--check'],{cwd:root,stdio:'pipe'});
 });
 
-test('33 models across four themes, CC0, each GLB loads and keeps its editable recipe',()=>{
- assert.equal(kit.length,warlikeOriginals.length);assert.equal(kit.length,33);
- assert.deepEqual([...new Set(kit.map(a=>a.theme))].sort(),['city','medieval','military','nature']);
+test('at least 90 models across nine themes, CC0, each GLB loads and keeps its editable recipe',()=>{
+ assert.equal(kit.length,warlikeOriginals.length);assert.ok(kit.length>=90);
+ assert.deepEqual([...new Set(kit.map(a=>a.theme))].sort(),['action','adventure','city','medieval','military','nature','rpg','rts','survival']);
  for(const a of kit){
   assert.equal(a.license,'CC0-1.0');assert.equal(a.collection,'WarLike Originals');
   const b=readFileSync(file(a.url)),buffer=b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength);

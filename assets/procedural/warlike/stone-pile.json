@@ -1,0 +1,66 @@
+{
+ "schema": "warlike.procedural.v1",
+ "name": "Stone Resource",
+ "category": "Nature",
+ "seed": 21,
+ "params": [],
+ "parts": [
+  {
+   "type": "sphere",
+   "radius": 0.5,
+   "segments": 8,
+   "rings": 5,
+   "noise": 0.25,
+   "squash": [
+    1.1,
+    0.7,
+    1
+   ],
+   "at": [
+    0,
+    0.3,
+    0
+   ],
+   "color": "#8a8d8f"
+  },
+  {
+   "type": "sphere",
+   "radius": 0.32,
+   "segments": 7,
+   "rings": 5,
+   "noise": 0.25,
+   "at": [
+    0.55,
+    0.2,
+    0.2
+   ],
+   "color": "#6d7073"
+  },
+  {
+   "type": "sphere",
+   "radius": 0.25,
+   "segments": 6,
+   "rings": 4,
+   "noise": 0.3,
+   "at": [
+    -0.45,
+    0.15,
+    0.35
+   ],
+   "color": "#9a958a"
+  },
+  {
+   "type": "sphere",
+   "radius": 0.12,
+   "segments": 6,
+   "rings": 4,
+   "noise": 0.2,
+   "at": [
+    0.1,
+    0.62,
+    0.1
+   ],
+   "color": "#5fc6d9"
+  }
+ ]
+}

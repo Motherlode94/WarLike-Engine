@@ -1,0 +1,78 @@
+{
+ "schema": "warlike.procedural.v1",
+ "name": "Explorer Camp",
+ "category": "Buildings",
+ "seed": 1,
+ "params": [],
+ "parts": [
+  {
+   "type": "extrude",
+   "shape": {
+    "points": [
+     [
+      -1.4,
+      0
+     ],
+     [
+      1.4,
+      0
+     ],
+     [
+      0,
+      1.9
+     ]
+    ]
+   },
+   "path": {
+    "line": 3,
+    "axis": "z"
+   },
+   "at": [
+    0,
+    0,
+    -1.5
+   ],
+   "color": "#c9b98a"
+  },
+  {
+   "type": "box",
+   "size": [
+    1,
+    0.6,
+    0.6
+   ],
+   "at": [
+    2,
+    0.3,
+    0.5
+   ],
+   "color": "#7a4b2a"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.25,
+   "height": 0.5,
+   "segments": 8,
+   "at": [
+    2.2,
+    0,
+    -0.6
+   ],
+   "color": "#a0703f"
+  },
+  {
+   "type": "box",
+   "size": [
+    0.6,
+    0.04,
+    0.4
+   ],
+   "at": [
+    2,
+    0.62,
+    0.5
+   ],
+   "color": "#efe3c6"
+  }
+ ]
+}

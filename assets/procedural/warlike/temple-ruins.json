@@ -1,0 +1,122 @@
+{
+ "schema": "warlike.procedural.v1",
+ "name": "Temple Ruins",
+ "category": "Buildings",
+ "seed": 1,
+ "params": [],
+ "parts": [
+  {
+   "type": "box",
+   "size": [
+    8,
+    0.6,
+    6
+   ],
+   "at": [
+    0,
+    0.3,
+    0
+   ],
+   "color": "#a88757"
+  },
+  {
+   "type": "box",
+   "size": [
+    7,
+    0.4,
+    5
+   ],
+   "at": [
+    0,
+    0.8,
+    0
+   ],
+   "color": "#cfae7a"
+  },
+  {
+   "type": "repeat",
+   "count": 4,
+   "step": [
+    2,
+    0,
+    0
+   ],
+   "at": [
+    -3,
+    1,
+    2
+   ],
+   "part": {
+    "type": "cylinder",
+    "radius": 0.35,
+    "height": 3.6,
+    "segments": 8,
+    "color": "#cfae7a"
+   }
+  },
+  {
+   "type": "repeat",
+   "count": 2,
+   "step": [
+    2,
+    0,
+    0
+   ],
+   "at": [
+    -3,
+    1,
+    -2
+   ],
+   "part": {
+    "type": "cylinder",
+    "radius": 0.35,
+    "height": 3.6,
+    "segments": 8,
+    "color": "#cfae7a"
+   }
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.35,
+   "height": 1.4,
+   "segments": 8,
+   "at": [
+    1,
+    1,
+    -2
+   ],
+   "color": "#cfae7a"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.35,
+   "height": 0.9,
+   "segments": 8,
+   "rotate": [
+    0,
+    0,
+    85
+   ],
+   "at": [
+    2.6,
+    1.35,
+    -1.6
+   ],
+   "color": "#a88757"
+  },
+  {
+   "type": "box",
+   "size": [
+    4.6,
+    0.5,
+    0.9
+   ],
+   "at": [
+    -2,
+    4.85,
+    2
+   ],
+   "color": "#a88757"
+  }
+ ]
+}

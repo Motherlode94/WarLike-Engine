@@ -1,13 +1,18 @@
 # WarLike Originals · Kit 2
 
-33 modèles originaux WarLike, sous licence **CC0** (domaine public), en quatre thèmes :
+93 modèles originaux WarLike, sous licence **CC0** (domaine public), en quatre thèmes :
 
 | Thème | Modèles |
 |---|---|
-| Nature / survie | sapin, chêne, buisson, rocher, tronc couché, feu de camp, tente, caisse en bois |
+| Nature | sapin, chêne, buisson, rocher, tronc couché, feu de camp, tente, caisse en bois |
 | Militaire | sacs de sable, barrière béton, tour de guet, caisse de munitions, barbelés, bunker, mât de drapeau, fût de carburant, radio |
 | Ville moderne | maison de ville, lampadaire, banc, poubelle, borne incendie, cône, abribus, petite voiture |
 | Médiéval | mur de pierre, tour de château, puits, charrette, tonneau, étal de marché, torche, chaumière |
+| Survie | abri en appentis, établi, four en pierre, récupérateur d'eau, pile de bûches, ressource pierre, buisson à baies, arbre mort, champignons, couchage, souche et hache, ponton de pêche, palissade (longueur réglable) |
+| RPG | coffre au trésor, taverne, forge, enclume, râtelier d'armes, cristal magique, pierre runique, bibliothèque, table d'alchimie, trône, pont de pierre (portée/largeur), bannière |
+| Aventure | ruines de temple, pilier brisé, entrée de grotte, pont de corde, idole, tas de trésor, porte antique, panneau d'avertissement, squelette, camp d'explorateur, cascade |
+| Action | mur de couverture, baril explosif, tremplin, caisse métal, échelle, plateforme, piège à pics, tourelle, station de soin, drapeau de checkpoint, échafaudage |
+| Stratégie (RTS) | centre de commandement, caserne, dépôt de ressources, champ, mine d'or, tour de défense, mur, porte fortifiée, char, camion collecteur, ouvrier, soldat, drapeau de ralliement |
 
 Chaque modèle existe en trois formes :
 - **3D** : un GLB à sa taille réelle (64 px = 1 m), dans Project › WarLike · Kit 2 · 3D ;

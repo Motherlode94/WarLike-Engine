@@ -1,0 +1,105 @@
+{
+ "schema": "warlike.procedural.v1",
+ "name": "Skeleton Remains",
+ "category": "Props",
+ "seed": 1,
+ "params": [],
+ "parts": [
+  {
+   "type": "sphere",
+   "radius": 0.12,
+   "segments": 7,
+   "rings": 5,
+   "squash": [
+    1,
+    0.9,
+    1.1
+   ],
+   "at": [
+    0,
+    0.12,
+    0.45
+   ],
+   "color": "#e6dcc3"
+  },
+  {
+   "type": "box",
+   "size": [
+    0.04,
+    0.04,
+    0.5
+   ],
+   "at": [
+    0,
+    0.04,
+    0.1
+   ],
+   "color": "#e6dcc3"
+  },
+  {
+   "type": "repeat",
+   "count": 5,
+   "step": [
+    0,
+    0,
+    0.08
+   ],
+   "at": [
+    0,
+    0.04,
+    0
+   ],
+   "part": {
+    "type": "cylinder",
+    "radius": 0.02,
+    "height": 0.3,
+    "segments": 5,
+    "rotate": [
+     0,
+     0,
+     90
+    ],
+    "at": [
+     0.15,
+     0,
+     0
+    ],
+    "color": "#e6dcc3"
+   }
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.025,
+   "height": 0.6,
+   "segments": 5,
+   "rotate": [
+    90,
+    0,
+    25
+   ],
+   "at": [
+    0.15,
+    0.04,
+    -0.3
+   ],
+   "color": "#e6dcc3"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.025,
+   "height": 0.6,
+   "segments": 5,
+   "rotate": [
+    90,
+    0,
+    -20
+   ],
+   "at": [
+    -0.15,
+    0.04,
+    -0.35
+   ],
+   "color": "#e6dcc3"
+  }
+ ]
+}

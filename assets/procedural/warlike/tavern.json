@@ -1,0 +1,171 @@
+{
+ "schema": "warlike.procedural.v1",
+ "name": "Tavern",
+ "category": "Buildings",
+ "seed": 1,
+ "params": [],
+ "parts": [
+  {
+   "type": "box",
+   "size": [
+    8,
+    3,
+    6
+   ],
+   "at": [
+    0,
+    1.5,
+    0
+   ],
+   "color": "#9a958a"
+  },
+  {
+   "type": "box",
+   "size": [
+    8.4,
+    2.4,
+    6.4
+   ],
+   "at": [
+    0,
+    4.2,
+    0
+   ],
+   "color": "#e3d6b8"
+  },
+  {
+   "type": "repeat",
+   "count": 5,
+   "step": [
+    2,
+    0,
+    0
+   ],
+   "at": [
+    -4,
+    4.2,
+    3.21
+   ],
+   "part": {
+    "type": "box",
+    "size": [
+     0.2,
+     2.4,
+     0.05
+    ],
+    "color": "#7a5230"
+   }
+  },
+  {
+   "type": "extrude",
+   "shape": {
+    "points": [
+     [
+      -4.6,
+      0
+     ],
+     [
+      4.6,
+      0
+     ],
+     [
+      0,
+      3
+     ]
+    ]
+   },
+   "path": {
+    "line": 7,
+    "axis": "z"
+   },
+   "at": [
+    0,
+    5.4,
+    -3.5
+   ],
+   "color": "#7b3b2e"
+  },
+  {
+   "type": "box",
+   "size": [
+    1.4,
+    2.4,
+    0.1
+   ],
+   "at": [
+    0,
+    1.2,
+    3.03
+   ],
+   "color": "#7a5230"
+  },
+  {
+   "type": "repeat",
+   "count": 2,
+   "step": [
+    5,
+    0,
+    0
+   ],
+   "at": [
+    -2.5,
+    1.6,
+    3.03
+   ],
+   "part": {
+    "type": "box",
+    "size": [
+     1.1,
+     0.9,
+     0.06
+    ],
+    "color": "#7fa6c2"
+   }
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.04,
+   "height": 1,
+   "segments": 5,
+   "rotate": [
+    90,
+    0,
+    0
+   ],
+   "at": [
+    1.4,
+    3.4,
+    3.2
+   ],
+   "color": "#3f4247"
+  },
+  {
+   "type": "box",
+   "size": [
+    0.9,
+    0.6,
+    0.05
+   ],
+   "at": [
+    1.4,
+    3,
+    4.1
+   ],
+   "color": "#a0703f"
+  },
+  {
+   "type": "box",
+   "size": [
+    0.8,
+    1.6,
+    0.8
+   ],
+   "at": [
+    2.5,
+    7.2,
+    0
+   ],
+   "color": "#77736a"
+  }
+ ]
+}

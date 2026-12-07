@@ -1,0 +1,49 @@
+{
+ "schema": "warlike.procedural.v1",
+ "name": "Berry Bush",
+ "category": "Nature",
+ "seed": 13,
+ "params": [],
+ "parts": [
+  {
+   "type": "sphere",
+   "radius": 0.6,
+   "segments": 8,
+   "rings": 5,
+   "noise": 0.18,
+   "squash": [
+    1,
+    0.8,
+    1
+   ],
+   "at": [
+    0,
+    0.45,
+    0
+   ],
+   "color": "#2f6b35"
+  },
+  {
+   "type": "repeat",
+   "count": 7,
+   "path": {
+    "circle": 0.55,
+    "radius": 0.5,
+    "segments": 7
+   },
+   "align": true,
+   "part": {
+    "type": "sphere",
+    "radius": 0.07,
+    "segments": 5,
+    "rings": 3,
+    "at": [
+     0,
+     0.55,
+     0
+    ],
+    "color": "#b3203a"
+   }
+  }
+ ]
+}

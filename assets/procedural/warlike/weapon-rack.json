@@ -1,0 +1,108 @@
+{
+ "schema": "warlike.procedural.v1",
+ "name": "Weapon Rack",
+ "category": "Props",
+ "seed": 1,
+ "params": [],
+ "parts": [
+  {
+   "type": "repeat",
+   "count": 2,
+   "step": [
+    1.4,
+    0,
+    0
+   ],
+   "at": [
+    -0.7,
+    0,
+    0
+   ],
+   "part": {
+    "type": "box",
+    "size": [
+     0.1,
+     1.6,
+     0.3
+    ],
+    "at": [
+     0,
+     0.8,
+     0
+    ],
+    "color": "#7a5230"
+   }
+  },
+  {
+   "type": "box",
+   "size": [
+    1.5,
+    0.08,
+    0.3
+   ],
+   "at": [
+    0,
+    0.4,
+    0
+   ],
+   "color": "#a0703f"
+  },
+  {
+   "type": "box",
+   "size": [
+    1.5,
+    0.08,
+    0.1
+   ],
+   "at": [
+    0,
+    1.4,
+    -0.08
+   ],
+   "color": "#a0703f"
+  },
+  {
+   "type": "repeat",
+   "count": 4,
+   "step": [
+    0.35,
+    0,
+    0
+   ],
+   "at": [
+    -0.52,
+    0.45,
+    0
+   ],
+   "part": {
+    "type": "cylinder",
+    "radius": 0.025,
+    "height": 1.25,
+    "segments": 5,
+    "color": "#a0703f"
+   }
+  },
+  {
+   "type": "repeat",
+   "count": 4,
+   "step": [
+    0.35,
+    0,
+    0
+   ],
+   "at": [
+    -0.52,
+    1.7,
+    0
+   ],
+   "part": {
+    "type": "cylinder",
+    "radius": 0.06,
+    "radiusTop": 0,
+    "height": 0.22,
+    "segments": 4,
+    "color": "#6f7780"
+   }
+  }
+ ]
+}

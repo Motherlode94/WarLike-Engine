@@ -84,7 +84,7 @@ def render(tris, yaw, pitch, size, margin=0.08, ss=3):
     # Pixels per metre of the sprite, so the 2D catalog can give it its real size.
     return img, scale / ss
 
-SIDEWAYS = {'compact-car', 'wooden-cart'}
+SIDEWAYS = {'compact-car', 'wooden-cart', 'tank', 'harvester-truck', 'sleeping-bag', 'skeleton-remains', 'rope-bridge', 'fishing-dock'}
 
 def main():
     catalog = os.path.join(ROOT, 'js/assets/warlike-original-models.js')

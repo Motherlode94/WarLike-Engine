@@ -6197,14 +6197,14 @@ warlikeOriginalModels3d.push(...[
   "theme": "rts",
   "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
   "normalizedSize": [
-   0.4629,
-   0.4786,
+   0.3829,
+   0.5002,
    1
   ],
   "placeSize": [
-   208,
-   215,
-   449
+   229,
+   299,
+   598
   ],
   "triangles": 1660,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/tank.webp",
@@ -6255,14 +6255,14 @@ warlikeOriginalModels3d.push(...[
   "theme": "rts",
   "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
   "normalizedSize": [
-   0.513,
-   0.6087,
+   0.4348,
+   0.5674,
    1
   ],
   "placeSize": [
    189,
-   224,
-   368
+   246,
+   434
   ],
   "triangles": 1000,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/apc.webp",
@@ -6347,9 +6347,9 @@ warlikeOriginalModels3d.push(...[
    1
   ],
   "placeSize": [
-   548,
-   181,
-   620
+   740,
+   244,
+   836
   ],
   "triangles": 624,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/helicopter.webp",

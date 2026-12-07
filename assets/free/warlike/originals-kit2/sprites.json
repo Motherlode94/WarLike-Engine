@@ -49,13 +49,13 @@
  },
  "apc": {
   "iso": {
-   "height": 208,
-   "pixelsPerMetre": 38.3067,
+   "height": 204,
+   "pixelsPerMetre": 34.1648,
    "width": 230
   },
   "side": {
-   "height": 146,
-   "pixelsPerMetre": 38.3808,
+   "height": 136,
+   "pixelsPerMetre": 32.5261,
    "width": 230
   }
  },
@@ -542,12 +542,12 @@
  "helicopter": {
   "iso": {
    "height": 152,
-   "pixelsPerMetre": 26.6419,
+   "pixelsPerMetre": 19.7347,
    "width": 230
   },
   "side": {
    "height": 96,
-   "pixelsPerMetre": 22.7987,
+   "pixelsPerMetre": 16.8879,
    "width": 230
   }
  },
@@ -1033,13 +1033,13 @@
  },
  "tank": {
   "iso": {
-   "height": 176,
-   "pixelsPerMetre": 33.1304,
+   "height": 186,
+   "pixelsPerMetre": 26.4157,
    "width": 230
   },
   "side": {
-   "height": 120,
-   "pixelsPerMetre": 31.4352,
+   "height": 124,
+   "pixelsPerMetre": 23.6355,
    "width": 230
   }
  },

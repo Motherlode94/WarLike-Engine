@@ -26,6 +26,20 @@ Les sprites gardent eux aussi la taille réelle du modèle : un cône fait 0,7 m
 
 Les 18 véhicules ont de vraies roues avec moyeux, des vitres, des phares et des feux arrière. Le char a des chenilles et des galets, l'hélicoptère un rotor et des patins. Leur avant est vers +Z ; en 2D, ils sont vus de profil, tournés vers la droite. Ce sont des modèles statiques.
 
+Les tailles sont réelles, cohérentes avec les personnages de 1,83 m :
+
+| Véhicule | Longueur | Largeur | Hauteur |
+|---|---|---|---|
+| Char (canon compris) | 9,3 m | 3,6 m | 2,45 m au toit de tourelle |
+| Blindé de transport | 6,8 m | 3 m | 2,7 m à la tourelle |
+| Hélicoptère | 13 m | rotor de 12 m | 3,8 m |
+| Bus | 11 m | 2,7 m | 3,35 m |
+| Camionnette | 5,8 m | 2,1 m | 2,3 m |
+| Petite voiture | 4 m | 1,8 m | 1,4 m |
+| Moto | 2,1 m | 0,7 m | 1,05 m |
+
+`tests/warlike-originals-kit2.test.mjs` vérifie ces dimensions.
+
 Les personnages riggés et animés sont un kit à part : WarLike Originals · Personnages (`docs/warlike-characters.md`).
 
 ## Modifier un modèle

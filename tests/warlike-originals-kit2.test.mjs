@@ -46,3 +46,12 @@ test('every model has a 2D side sprite and a 2.5D isometric sprite in the 2D cat
  }
  const cone=warlikeOriginalSprites2d.find(s=>s.id==='warlike-kit2-side-traffic-cone');assert.ok(cone.height>40&&cone.height<60,'real size in 2D too: '+cone.height);
 });
+
+test('vehicles have real-world sizes next to a 1.83 m character',async()=>{
+ const {buildProceduralMesh}=await import('../js/core/procedural-mesh.js');
+ // [length, width, height] ranges in metres (height includes antennas and rotors).
+ const real={tank:[[8.5,10.5],[3.3,3.9],[2.8,5]],apc:[[6,8],[2.6,3.3],[2.4,4.2]],helicopter:[[11,15],[10,13],[3.2,4.5]],'city-bus':[[10,13],[2.4,2.8],[3,3.6]],
+  'compact-car':[[3.6,4.4],[1.6,2],[1.3,1.6]],'sports-car':[[4,4.8],[1.8,2.1],[1.1,1.35]],motorbike:[[1.9,2.4],[.6,.9],[.95,1.3]],'farm-tractor':[[3.3,4.3],[2,2.6],[2.4,3]],'delivery-van':[[5,6.5],[1.9,2.3],[2.1,2.8]]};
+ for(const [id,[L,W,H]] of Object.entries(real)){const r=warlikeOriginals.find(x=>x.id===id),[w,h,l]=buildProceduralMesh(r.recipe).bounds.size;
+  for(const [v,[lo,hi],name] of [[l,L,'length'],[w,W,'width'],[h,H,'height']])assert.ok(v>=lo&&v<=hi,id+' '+name+' '+v.toFixed(2)+' m');}
+});

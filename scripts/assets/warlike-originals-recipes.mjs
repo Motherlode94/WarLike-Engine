@@ -15,6 +15,12 @@ const WHEEL=(x,y,z,r,w,tyre=C.rubber,hub=C.steel)=>[
  {type:'cylinder',radius:r,height:w,segments:14,rotate:[0,0,90],at:[x+w/2,y,z],color:tyre},
  {type:'cylinder',radius:r*.55,height:w+.03,segments:10,rotate:[0,0,90],at:[x+w/2+.015,y,z],color:hub}];
 const AXLES=(zs,track,r,w,tyre,hub)=>zs.flatMap(z=>[...WHEEL(-track/2,r,z,r,w,tyre,hub),...WHEEL(track/2,r,z,r,w,tyre,hub)]);
+// Re-scales a whole model on X, Y, Z (real size): positions are scaled, and each part's own scale takes
+// the factors expressed in its rotated frame (exact for the axis-aligned and quarter-turn parts used here).
+const SCALED=(parts,[sx,sy,sz])=>parts.map(part=>{const r=(part.rotate||[0,0,0]).map(d=>d*Math.PI/180),[cx,sxn,cy,syn,cz,szn]=[Math.cos(r[0]),Math.sin(r[0]),Math.cos(r[1]),Math.sin(r[1]),Math.cos(r[2]),Math.sin(r[2])];
+ const Rz=[[cz,-szn,0],[szn,cz,0],[0,0,1]],Rx=[[1,0,0],[0,cx,-sxn],[0,sxn,cx]],Ry=[[cy,0,syn],[0,1,0],[-syn,0,cy]],mm=(A,B)=>A.map(row=>[0,1,2].map(j=>row[0]*B[0][j]+row[1]*B[1][j]+row[2]*B[2][j])),R=mm(Ry,mm(Rx,Rz));
+ const d=[sx,sy,sz],local=[0,1,2].map(i=>[0,1,2].reduce((acc,k)=>acc+R[k][i]*R[k][i]*d[k],0)),own=part.scale||[1,1,1],at=part.at||[0,0,0];
+ return {...part,at:at.map((v,i)=>typeof v==='number'?+(v*d[i]).toFixed(4):v),scale:own.map((v,i)=>+(v*local[i]).toFixed(4))}});
 const LIGHTS=(z,y,x,c=C.cream,s=[.3,.12,.03])=>[{type:'repeat',count:2,step:[2*x,0,0],at:[-x,y,z],part:{type:'box',size:s,color:c}}];
 export const warlikeOriginals=[
  // ---------------------------------------------------------------- Nature / survie
@@ -274,7 +280,7 @@ export const warlikeOriginals=[
  R('rally-flag','Rally Flag','Props','rts',[
   {type:'cylinder',radius:.03,height:2,segments:5,color:C.steel},{type:'box',size:[.7,.45,.02],at:[.36,1.75,0],color:C.blue},{type:'cylinder',radius:.25,radiusTop:.2,height:.1,segments:6,color:C.steelDark}]),
  // ---------------------------------------------------------------- Véhicules (avant vers +Z)
- R('tank','Battle Tank','Vehicles','rts',[
+ R('tank','Battle Tank','Vehicles','rts',SCALED([
   ...[-1.3,1.3].flatMap(x=>[
    {type:'box',size:[.62,.1,5.2],at:[x,.8,0],color:C.rubber},{type:'box',size:[.62,.1,4.6],at:[x,.05,0],color:C.rubber},
    ...WHEEL(x,.42,2.55,.38,.62,C.rubber,C.oliveDark),...WHEEL(x,.42,-2.55,.38,.62,C.rubber,C.oliveDark),
@@ -286,7 +292,7 @@ export const warlikeOriginals=[
   {type:'cylinder',radius:.09,height:3,segments:8,rotate:[90,0,0],at:[0,1.5,.9],color:C.oliveDark},{type:'cylinder',radius:.14,height:.35,segments:8,rotate:[90,0,0],at:[0,1.5,3.75],color:C.iron},
   {type:'cylinder',radius:.28,height:.14,segments:8,at:[.35,1.76,-.7],color:C.oliveDark},{type:'box',size:[.06,.08,.6],at:[.35,1.98,-.5],color:C.iron},
   {type:'cylinder',radius:.015,height:1.6,segments:4,at:[-.55,1.76,-1.3],color:C.iron},
-  {type:'repeat',count:2,step:[0,0,.55],at:[-1.3,1.36,-2.3],part:{type:'cylinder',radius:.18,height:.6,segments:8,rotate:[0,0,90],at:[.3,0,0],color:C.khaki}}]),
+  {type:'repeat',count:2,step:[0,0,.55],at:[-1.3,1.36,-2.3],part:{type:'cylinder',radius:.18,height:.6,segments:8,rotate:[0,0,90],at:[.3,0,0],color:C.khaki}}],[1.1,1.39,1.33])),
  R('harvester-truck','Harvester','Vehicles','rts',[
   ...AXLES([-1.75,0,1.75],2.3,.55,.45,C.rubber,C.steel),
   {type:'box',size:[1.9,.35,5.4],at:[0,.75,0],color:C.steelDark},
@@ -300,7 +306,7 @@ export const warlikeOriginals=[
   {type:'repeat',count:2,step:[2.5,0,0],at:[-1.25,.65,2.55],part:{type:'box',size:[.12,.2,1.1],color:C.steelDark}},
   {type:'cylinder',radius:.08,height:.9,segments:6,at:[.85,2.35,1.2],color:C.iron},{type:'box',size:[.3,.16,.3],at:[-.6,3,-1.1],color:C.red2},
   ...LIGHTS(2.53,1.25,.75)]),
- R('apc','Armored Carrier','Vehicles','rts',[
+ R('apc','Armored Carrier','Vehicles','rts',SCALED([
   ...AXLES([-1.8,-.6,.6,1.8],2.5,.5,.42,C.rubber,C.oliveDark),
   {type:'box',size:[2.4,1.1,5],at:[0,1.25,0],color:C.olive},
   {type:'extrude',shape:{points:[[2.5,.7],[3.2,.9],[3,1.4],[2.5,1.8]]},path:{line:2.4,axis:'x'},at:[-1.2,0,0],color:C.olive},
@@ -309,7 +315,7 @@ export const warlikeOriginals=[
   {type:'box',size:[1.2,.9,.06],at:[0,1.25,-2.52],color:C.oliveDark},{type:'repeat',count:3,step:[0,0,1.3],at:[1.21,1.5,-1.3],part:{type:'box',size:[.03,.18,.4],color:C.glass}},
   {type:'repeat',count:3,step:[0,0,1.3],at:[-1.21,1.5,-1.3],part:{type:'box',size:[.03,.18,.4],color:C.glass}},
   {type:'box',size:[1.6,.14,.04],rotate:[-38,0,0],at:[0,1.55,2.86],color:C.glass},
-  {type:'cylinder',radius:.015,height:1.4,segments:4,at:[-.9,2.1,-1.8],color:C.iron},...LIGHTS(3.12,1.0,.8,C.cream,[.22,.1,.04])]),
+  {type:'cylinder',radius:.015,height:1.4,segments:4,at:[-.9,2.1,-1.8],color:C.iron},...LIGHTS(3.12,1.0,.8,C.cream,[.22,.1,.04])],[1,1.1,1.18])),
  R('artillery-gun','Field Artillery','Vehicles','rts',[
   ...WHEEL(-1,.6,0,.6,.2,C.rubber,C.olive),...WHEEL(1,.6,0,.6,.2,C.rubber,C.olive),
   {type:'cylinder',radius:.06,height:2,segments:6,rotate:[0,0,90],at:[1,.6,0],color:C.iron},
@@ -330,7 +336,7 @@ export const warlikeOriginals=[
   {type:'cylinder',radius:.38,height:.24,segments:12,rotate:[90,0,0],at:[0,.95,-2.04],color:C.rubber},
   {type:'cylinder',radius:.06,height:.6,segments:6,at:[0,1.07,-1.2],color:C.iron},{type:'box',size:[.12,.14,.85],at:[0,1.72,-1.0],color:C.iron},
   {type:'box',size:[1.1,.3,.03],at:[0,1.0,1.81],color:C.iron},...LIGHTS(1.82,1.15,.6,C.cream,[.16,.16,.04])]),
- R('helicopter','Helicopter','Vehicles','action',[
+ R('helicopter','Helicopter','Vehicles','action',SCALED([
   {type:'repeat',count:2,step:[1.6,0,0],at:[-.8,.06,-1.4],part:{type:'cylinder',radius:.05,height:3,segments:6,rotate:[90,0,0],color:C.iron}},
   {type:'repeat',count:2,step:[1.6,0,0],at:[-.8,.06,0],part:{type:'repeat',count:2,step:[0,0,1.4],at:[0,0,-.7],part:{type:'cylinder',radius:.035,height:.6,segments:5,color:C.iron}}},
   {type:'sphere',radius:1.2,segments:12,rings:8,squash:[.75,.68,1.35],at:[0,1.42,.2],color:C.olive},
@@ -341,7 +347,7 @@ export const warlikeOriginals=[
   {type:'box',size:[1,.45,1.6],at:[0,2.2,-.3],color:C.oliveDark},{type:'cylinder',radius:.1,height:.35,segments:6,at:[0,2.4,.1],color:C.iron},
   {type:'cylinder',radius:.2,height:.12,segments:8,at:[0,2.72,.1],color:C.steelDark},
   {type:'box',size:[9,.04,.3],rotate:[0,20,0],at:[0,2.82,.1],color:C.steelDark},{type:'box',size:[9,.04,.3],rotate:[0,110,0],at:[0,2.82,.1],color:C.steelDark},
-  {type:'box',size:[.3,.3,.02],at:[.9,1.5,0],color:C.white}]),
+  {type:'box',size:[.3,.3,.02],at:[.9,1.5,0],color:C.white}],[1.35,1.35,1.35])),
  R('motorbike','Motorbike','Vehicles','action',[
   ...WHEEL(0,.33,.75,.33,.14,C.rubber,C.steel),...WHEEL(0,.33,-.75,.33,.16,C.rubber,C.steel),
   {type:'box',size:[.16,.22,1.1],rotate:[-8,0,0],at:[0,.62,0],color:C.steelDark},{type:'box',size:[.3,.3,.42],at:[0,.48,-.05],color:C.iron},

@@ -1,0 +1,130 @@
+// Two-legged creatures of WarLike Originals (goblins, skeletons…): a humanoid skeleton of any proportions
+// with Mixamo bone names, T-pose and identity rest rotations — so the engine's humanoid Avatar and its
+// retargeting accept it — plus creature bones (Jaw, EarL, EarR), sockets, and a weapon on its own bone
+// (Prop_Weapon) that the Death clip lets fall. Bodies are either flesh (lofted, skinned) or bare bones
+// (rigid pieces, one per bone). detail < 1 builds the same creature with fewer sides and no small parts (LOD).
+import {SkinnedMesh,Part,V} from '../warlike-characters/mesh.mjs';
+import {pose,qmul,Q,track,BASE_POSE as base,STAFF_POSE,CLIPS} from '../warlike-characters/animations.mjs';
+import {forward} from '../warlike-characters/rifle-grip.mjs';
+const M='mixamorig:',PI=Math.PI,TAU=PI*2,HALF=PI/2;
+const smooth=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t)};
+
+// ---------------------------------------------------------------- Skeleton
+// P (metres): legs (hip height), torso (hip to shoulder), neck, head (height of the skull), shoulder (half
+// width), arm (shoulder to wrist), hand, hipW (half distance between the legs), foot (length).
+export function bipedSkeleton(P,{extras=[],weapon=false}={}){
+ const {legs,torso,neck,head,shoulder,arm,hand,hipW,foot}=P,hipY=legs,shY=legs+torso,neckY=shY+.25*neck,headY=neckY+.75*neck,ua=arm*.52,knee=legs*.53,ankle=Math.max(.045,legs*.1);
+ const T=[['Hips',null,[0,hipY,0]],['Spine','Hips',[0,hipY+torso*.2,0]],['Spine1','Spine',[0,hipY+torso*.45,0]],['Spine2','Spine1',[0,hipY+torso*.7,0]],['Neck','Spine2',[0,neckY,0]],['Head','Neck',[0,headY,0]],['HeadTop_End','Head',[0,headY+head,0]],
+  ['LeftShoulder','Spine2',[shoulder*.3,shY,0]],['LeftArm','LeftShoulder',[shoulder,shY,0]],['LeftForeArm','LeftArm',[shoulder+ua,shY,0]],['LeftHand','LeftForeArm',[shoulder+arm,shY,0]],['LeftHandIndex1','LeftHand',[shoulder+arm+hand*.55,shY,0]],['LeftHandIndex4','LeftHandIndex1',[shoulder+arm+hand,shY,0]],
+  ['LeftUpLeg','Hips',[hipW,hipY-.04*legs,0]],['LeftLeg','LeftUpLeg',[hipW,knee,.004]],['LeftFoot','LeftLeg',[hipW,ankle,-.015]],['LeftToeBase','LeftFoot',[hipW,.02,foot*.55]],['LeftToe_End','LeftToeBase',[hipW,.02,foot]]];
+ const mirror=([n,p,w])=>[n.replace('Left','Right'),p&&p.replace('Left','Right'),[-w[0],w[1],w[2]]],all=[...T,...T.filter(([n])=>n.startsWith('Left')).map(mirror)];
+ const bones=all.map(([short,parent,world])=>({name:M+short,short,parent:parent?M+parent:null,world})),at=short=>bones.find(b=>b.short===short).world,isCore=n=>all.some(([s])=>s===n);
+ const add=(name,parent,world)=>bones.push({name,short:name,parent:isCore(parent)?M+parent:parent,world});
+ if(weapon)add('Prop_Weapon','RightHand',at('RightHand'));
+ for(const [name,parent,world] of extras)add(name,parent,world);
+ // Sockets: empty bones to hang equipment on (Socket 3D component).
+ const palm=s=>{const h=at(s+'Hand'),x=s==='Left'?1:-1;return [h[0]+x*hand*.5,h[1]-hand*.25,h[2]]};
+ add('Socket_RightHand','RightHand',palm('Right'));add('Socket_LeftHand','LeftHand',palm('Left'));add('Socket_Head','Head',[0,headY+head,0]);
+ add('Socket_Back','Spine2',[0,hipY+torso*.7,-(P.chestD??.12)-.04]);add('Socket_Hip','Hips',[-(P.hipR??hipW+.08),hipY,0]);
+ if(weapon)add('Socket_Weapon','Prop_Weapon',palm('Right'));
+ return {bones,prefix:M,pos:at,palm,hipY,shY,neckY,headY,knee,ankle,ua,P,scale:legs/.98,byShort:Object.fromEntries(bones.map(b=>[b.short,b]))};
+}
+
+// ---------------------------------------------------------------- Builder
+export class Biped{
+ constructor(spec,{detail=1}={}){this.spec=spec;this.detail=detail;this.sk=bipedSkeleton(spec.P,{extras:spec.extras?.(spec.P)||[],weapon:!!spec.weapon});this.m=new SkinnedMesh();this.lod=detail<1;
+  for(const [name,m] of Object.entries(spec.materials))this.m.material(name,m.color,m)}
+ n(sides){return Math.max(4,Math.round(sides*this.detail))}
+ W(o){return Object.fromEntries(Object.entries(o).map(([k,v])=>[this.sk.byShort[k]?.name||k,v]))}
+ part(origin,dir,u,v,rows,sides){return new Part({origin,dir,u,v,sides:this.n(sides),keys:rows.map(([t,w,f,b,weights,dv=0])=>({t,w,f,b,du:0,dv,weights:this.W(weights),bust:0}))})}
+ loft(part,garment,material,{t0=part.keys[0].t,t1=part.keys.at(-1).t,grow=0,arc=null,capStart=false,capEnd=false,smoothShade=true}={}){const {rings}=part.rings(t0,t1,{grow,arc});this.m.loft(rings,{pick:()=>[garment,material],open:!!arc,capStart,capEnd,smooth:smoothShade})}
+ // Flesh: torso, neck, arms and legs as one skinned surface each. B gives half widths and depths in metres.
+ flesh(B,{skin='Skin'}={}){const {sk}=this,{legs,torso,shoulder,arm,hipW}=sk.P,{hipY,shY,neckY,headY,knee,ankle,ua}=sk,P=this.parts={};
+  P.torso=this.part([0,0,0],[0,1,0],[1,0,0],[0,0,1],[[hipY-.11*legs,hipW*.7,B.hipD*.6,B.hipD*.6,{Hips:1}],[hipY,B.hip,B.hipD,B.hipD*1.1,{Hips:1}],[hipY+torso*.28,B.belly,B.bellyD,B.backD,{Hips:.3,Spine:.7}],
+   [hipY+torso*.6,B.chest,B.chestD,B.backD,{Spine1:.6,Spine2:.4}],[shY-.03*torso,shoulder*.96,B.chestD*.82,B.backD*.95,{Spine2:1}],[shY+.1*torso,shoulder*.5,B.neck*1.2,B.neck*1.25,{Spine2:.6,Neck:.4}],[neckY,B.neck,B.neck,B.neck,{Neck:1}],[headY,B.neck*.92,B.neck*.92,B.neck*.92,{Neck:.4,Head:.6}]],12);
+  this.loft(P.torso,'Body',skin,{capStart:true});
+  for(const [s,x] of [['Left',1],['Right',-1]]){const r=B.arm,k=n=>({[s+n]:1});
+   P['arm'+s]=this.part([0,shY,0],[x,0,0],[0,1,0],[0,0,1],[[shoulder*.7,r[0],r[0],r[0],{[s+'Shoulder']:.6,Spine2:.4}],[shoulder,r[0],r[0],r[0],{[s+'Shoulder']:.4,[s+'Arm']:.6}],[shoulder+ua*.45,r[1],r[1],r[1],k('Arm')],
+    [shoulder+ua,r[2],r[2],r[2],{[s+'Arm']:.5,[s+'ForeArm']:.5}],[shoulder+ua+(arm-ua)*.35,r[3],r[3],r[3],k('ForeArm')],[shoulder+arm,r[4],r[4],r[4],{[s+'ForeArm']:.5,[s+'Hand']:.5}]],8);
+   this.loft(P['arm'+s],'Body',skin,{capEnd:true});
+   const l=B.leg;P['leg'+s]=this.part([x*hipW,0,0],[0,1,0],[x,0,0],[0,0,1],[[ankle,l[4],l[4],l[4],{[s+'Foot']:.5,[s+'Leg']:.5}],[legs*.3,l[3],l[3],l[3]*1.15,k('Leg')],[knee,l[2],l[2],l[2],{[s+'Leg']:.5,[s+'UpLeg']:.5}],
+    [legs*.76,l[1],l[1],l[1],k('UpLeg')],[hipY,l[0],l[0],l[0],{[s+'UpLeg']:.6,Hips:.4}]],8);
+   this.loft(P['leg'+s],'Body',skin,{capStart:true})}
+  return P}
+ // Hands with claws or fingers, feet with toes.
+ extremities({skin='Skin',claw='Claw',fingers=3,toes=3,handScale=1,footScale=1}={}){const {sk,m}=this,{hand,foot,hipW,shoulder,arm}=sk.P,h=hand*handScale;
+  for(const [s,x] of [['Left',1],['Right',-1]]){const c=[x*(shoulder+arm+h*.42),sk.shY,0],w=this.W({[s+'Hand']:1}),wf=this.W({[s+'HandIndex1']:1});
+   m.ellipsoid('Body',skin,c,[h*.5,h*.22,h*.4],w,{segments:this.n(8),rings:this.n(5)});
+   if(!this.lod){for(let i=0;i<fingers;i++){const z=(i-(fingers-1)/2)*h*.26,a=[x*(shoulder+arm+h*.8),sk.shY,z];m.tube('Body',skin,a,[a[0]+x*h*.5,a[1]-h*.06,z*1.2],h*.09,h*.06,wf,{sides:5});m.tube('Body',claw,[a[0]+x*h*.5,a[1]-h*.06,z*1.2],[a[0]+x*h*.8,a[1]-h*.18,z*1.25],h*.06,.003,wf,{sides:4,capStart:false})}
+    m.tube('Body',skin,[c[0],c[1]-h*.05,h*.3],[c[0]+x*h*.25,c[1]-h*.1,h*.72],h*.1,h*.06,w,{sides:5})}
+   const f=foot*footScale,fc=[x*hipW,sk.ankle*.55,f*.28],wfoot=this.W({[s+'Foot']:.7,[s+'ToeBase']:.3});
+   m.ellipsoid('Body',skin,fc,[f*.3,sk.ankle*.62,f*.62],wfoot,{segments:this.n(8),rings:this.n(5)});
+   if(!this.lod)for(let i=0;i<toes;i++){const dx=(i-(toes-1)/2)*f*.2;m.tube('Body',claw,[fc[0]+dx,sk.ankle*.4,f*.78],[fc[0]+dx*1.3,sk.ankle*.25,f*1.05],f*.07,.004,this.W({[s+'ToeBase']:1}),{sides:4})}}}
+ // Rigid bone between two points, with a knob at each end (skeleton creatures).
+ bone(garment,material,a,b,r,w,{knob=1.6,sides=6}={}){this.m.tube(garment,material,a,b,r,r*.85,w,{sides:this.n(sides)});if(!this.lod||knob>1.5)for(const p of [a,b])this.m.ellipsoid(garment,material,p,[r*knob,r*knob,r*knob],w,{segments:this.n(6),rings:this.n(4)})}
+ // A cloth shell around a part (tunic, loincloth, armour plate).
+ shell(part,t0,t1,grow,garment,material,o={}){const {rings}=this.parts[part].rings(t0,t1,{grow,arc:o.arc});rings.unshift(this.parts[part].ring(t0,{grow:grow*.2,arc:o.arc}));rings.push(this.parts[part].ring(t1,{grow:grow*.2,arc:o.arc}));this.m.loft(rings,{pick:()=>[garment,material],open:!!o.arc})}
+ // Hanging cloth from the waist (loincloth, robe, tattered skirt). jag > 0 cuts a ragged hem.
+ skirt(y0,y1,r0,r1,garment,material,{sides=12,arc=null,jag=0,depth=.8,weights=null}={}){const n=this.n(sides),rings=[];
+  for(let i=0;i<=3;i++){const s=i/3,ring=[];for(let j=0;j<(arc?n+1:n);j++){const th=arc?arc[0]+(arc[1]-arc[0])*j/n:j/n*TAU,r=r0+(r1-r0)*s,y=y0+(y1-y0)*s+(i===3&&jag?jag*((j*7)%3-1):0);
+    ring.push({p:[Math.cos(th)*r,y,Math.sin(th)*r*depth],w:weights?weights(s):this.W({Hips:1-.5*s,LeftUpLeg:.25*s,RightUpLeg:.25*s})})}ring.center=[0,y0+(y1-y0)*s,0];rings.push(ring)}
+  this.m.loft(rings,{pick:()=>[garment,material],open:!!arc})}
+ chain(garment,material,points,radii,w,sides=6){const n=points.length,rings=[];let ref=null;
+  for(let i=0;i<n;i++){const t=V.norm(V.sub(points[Math.min(n-1,i+1)],points[Math.max(0,i-1)])),u=V.norm(ref?V.sub(ref,V.mul(t,V.dot(ref,t))):V.cross(t,Math.abs(t[1])>.9?[1,0,0]:[0,1,0])),v=V.cross(t,u),wt=Array.isArray(w)?w[i]:w;ref=u;
+   const ring=Array.from({length:this.n(sides)},(_,k)=>{const a=k/this.n(sides)*TAU;return {p:V.add(points[i],V.add(V.mul(u,Math.cos(a)*radii[i]),V.mul(v,Math.sin(a)*radii[i]))),w:wt}});ring.center=points[i];rings.push(ring)}
+  this.m.loft(rings,{pick:()=>[garment,material],capStart:true,capEnd:true})}
+ // The point where the right fist closes; held weapons are built from here along +Z (the thumb side).
+ grip(side='Right'){return this.sk.palm(side)}
+ heldWeight(){return this.sk.byShort.Prop_Weapon?{Prop_Weapon:1}:this.W({RightHand:1})}
+}
+
+// ---------------------------------------------------------------- Clips
+// Poses use the parameters of warlike-characters/animations.mjs (degrees, metres for a 1.83 m human). A creature
+// adds its stance to every clip (hunch, bent knees…) and scales the hip offsets by its leg length.
+const cyc=(p,shift=0)=>Math.sin((p+shift)*TAU),human=name=>CLIPS.find(c=>c.name===name);
+export const BIPED_CLIPS={
+ Idle:human('Idle'),Walk:human('Walk'),Run:human('Run'),Jump:human('Jump'),Attack:{...human('Attack'),jaw:p=>18*Math.sin(Math.min(1,p*1.6)*PI)},
+ Hit:{name:'Hit',duration:.5,loop:false,frames:14,at:p=>track([[0,{...base}],[.2,{...base,lean:-16,twist:14,nod:-18,dz:-.06,knee:14,leg:8,LarmDown:50,Lswing:-20,RarmDown:56,Rswing:-10,elbow:40}],[.55,{...base,lean:-8,twist:8,nod:-8,dz:-.08,knee:10,leg:5}],[1,{...base}]],p),jaw:p=>25*Math.sin(Math.min(1,p*2)*PI)},
+ Death:{...human('Death'),jaw:p=>30*smooth(p*3)},
+ // Goblins.
+ Taunt:{name:'Taunt',duration:1.6,loop:true,frames:24,at:p=>({...base,dy:.03*Math.abs(cyc(p*2)),knee:16+10*cyc(p*2),leg:8+5*cyc(p*2),lean:-6,nod:-10,LarmDown:-30+10*cyc(p*2),Lswing:20,Lelbow:70,RarmDown:-20-12*cyc(p*2),Rswing:25,Relbow:60+20*cyc(p*2),twist:8*cyc(p)}),jaw:p=>14+12*cyc(p*4),ears:p=>10*cyc(p*2)},
+ Sneak:{name:'Sneak',duration:1.3,loop:true,frames:24,at:p=>{const s=cyc(p),c=cyc(p,.25);return {...base,dy:-.2,lean:26,nod:-22,Lleg:52+20*s,Rleg:52-20*s,Lknee:92+26*Math.max(0,c),Rknee:92+26*Math.max(0,-c),Lfoot:-40,Rfoot:-40,armDown:58,swing:30,elbow:70,look:10*s}}},
+ Throw:{name:'Throw',duration:.9,loop:false,frames:22,at:p=>track([[0,{...base}],[.35,{...base,RarmDown:-50,Rswing:-45,Relbow:70,twist:-26,lean:-8,Lswing:40,LarmDown:50,Lleg:14,Rleg:-10}],[.5,{...base,RarmDown:10,Rswing:70,Relbow:10,twist:24,lean:16,Lswing:-20,Lleg:-6,Rleg:14,Rknee:16}],[.7,{...base,RarmDown:50,Rswing:50,Relbow:20,twist:14,lean:10}],[1,{...base}]],p)},
+ Cast:{name:'Cast',duration:1.4,loop:false,frames:26,at:p=>track([[0,{...base}],[.3,{...base,armDown:40,swing:40,elbow:80,lean:8,nod:10}],[.55,{...base,LarmDown:-50,RarmDown:-50,swing:20,elbow:25,lean:-8,nod:-16,dy:.02}],[.75,{...base,LarmDown:-56,RarmDown:-56,swing:14,elbow:14,lean:-10,nod:-18,dy:.03}],[1,{...base}]],p),jaw:p=>24*Math.sin(Math.min(1,Math.max(0,p-.3)*2)*PI)},
+ // Bow: held in the left hand (along the thumb axis), turned upright by the forearm; the right hand draws to the cheek.
+ Shoot:{name:'Shoot',duration:1.3,loop:false,frames:26,at:p=>track([[0,{...base}],[.25,{...base,twist:-58,look:58,LarmDown:4,Lswing:28,Lelbow:4,LforeRoll:-88,RarmDown:14,Rswing:38,Relbow:96,Lleg:-6,Rleg:6}],[.6,{...base,twist:-66,look:66,LarmDown:2,Lswing:24,Lelbow:2,LforeRoll:-88,RarmDown:6,Rswing:-8,Relbow:128,Lleg:-6,Rleg:6,lean:-3}],
+  [.66,{...base,twist:-64,look:64,LarmDown:4,Lswing:26,Lelbow:6,LforeRoll:-88,RarmDown:12,Rswing:-30,Relbow:70,Lleg:-6,Rleg:6}],[.85,{...base,twist:-40,look:40,LarmDown:20,Lswing:26,Lelbow:10,LforeRoll:-60,RarmDown:40,Rswing:-10,Relbow:40}],[1,{...base}]],p)},
+ // Skeletons.
+ Rattle:{name:'Rattle',duration:1.2,loop:true,frames:24,at:p=>({...base,lean:4*cyc(p*3),twist:6*cyc(p*3,.2),nod:-6+6*cyc(p*6),look:10*cyc(p*2),armDown:66+6*cyc(p*6),elbow:30+14*cyc(p*6,.3),knee:8+5*cyc(p*6),leg:4+3*cyc(p*6),dy:-.005}),jaw:p=>16+16*cyc(p*8)},
+ Collapse:{name:'Death',duration:1.5,loop:false,frames:30,at:p=>track([[0,{...base}],[.18,{...base,lean:-8,nod:-20,knee:10,leg:4,armDown:60}],[.45,{...base,dy:-.4,leg:60,knee:120,foot:-40,lean:30,nod:30,armDown:70,elbow:50,twist:10}],
+  [.75,{...base,dy:-.78,dz:-.05,leg:92,knee:150,foot:-30,lean:62,nod:50,LarmDown:84,RarmDown:60,elbow:80,swing:30,hipsRoll:10,legOut:16}],[1,{...base,dy:-.86,dz:-.06,leg:98,knee:156,foot:-20,lean:74,nod:64,LarmDown:88,RarmDown:66,elbow:96,swing:36,hipsRoll:14,legOut:22,look:30}]],p),jaw:p=>40*smooth(p*2)},
+ Sprawl:{name:'Death',duration:1.2,loop:false,frames:24,at:p=>track([[0,{...base,elbow:86}],[.3,{...base,elbow:40,nod:-20,hipsRoll:8}],[.7,{...base,hipsPitch:14,armDown:20,elbow:20,nod:40,hipsRoll:20,dy:-.05}],[1,{...base,hipsPitch:16,armDown:24,elbow:14,nod:50,hipsRoll:26,look:30,dy:-.06}]],p),jaw:p=>36*smooth(p*2)},
+ // Legless crawlers: the chest drags along the ground, the arms pull in turn.
+ // (their stance already lays the body flat and brings the arms forward)
+ CrawlIdle:{name:'Idle',duration:2.4,loop:true,frames:20,at:p=>({...base,elbow:86,look:14*cyc(p),breath:1.5*cyc(p),nod:3*cyc(p,.3)}),jaw:p=>8+6*cyc(p*2)},
+ Crawl:{name:'Walk',duration:1.4,loop:true,frames:24,at:p=>{const s=cyc(p);return {...base,hipsRoll:7*s,LarmDown:50-26*s,RarmDown:50+26*s,Lelbow:64+50*Math.max(0,-s),Relbow:64+50*Math.max(0,s),twist:12*s,look:-8*s}}},
+ CrawlFast:{name:'Run',duration:.8,loop:true,frames:20,at:p=>{const s=cyc(p);return {...base,hipsRoll:10*s,LarmDown:46-34*s,RarmDown:46+34*s,Lelbow:60+60*Math.max(0,-s),Relbow:60+60*Math.max(0,s),twist:18*s,look:-10*s,nod:-6}},jaw:p=>14+10*cyc(p*2)},
+};
+const STANCE_KEYS=/^(lean|nod|knee|leg|foot|armDown|elbow|swing|shrug|look|twist|legOut|hipsPitch)$/;
+const withStance=(o,stance,amount=1)=>{const out={...o};for(const [k,v] of Object.entries(stance||{})){if(k==='dy'){out.dy=(out.dy||0)+v*amount;continue}if(!STANCE_KEYS.test(k))continue;let hit=false;for(const s of ['L','R'])if(out[s+k]!==undefined){out[s+k]+=v*amount;hit=true}if(out[k]!==undefined||!hit)out[k]=(out[k]||0)+v*amount}return out};
+const conj=q=>[-q[0],-q[1],-q[2],q[3]],rot=(q,v)=>{const u=[q[0],q[1],q[2]],c=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],t=c(u,v).map(k=>2*k),t2=c(u,t);return v.map((k,i)=>k+q[3]*t[i]+t2[i])};
+const slerp=(a,b,t)=>{let d=a[0]*b[0]+a[1]*b[1]+a[2]*b[2]+a[3]*b[3];if(d<0){b=b.map(v=>-v);d=-d}if(d>.9995){const q=a.map((v,i)=>v+(b[i]-v)*t),l=Math.hypot(...q);return q.map(v=>v/l)}const th=Math.acos(d),s=Math.sin(th);return a.map((v,i)=>v*Math.sin((1-t)*th)/s+b[i]*Math.sin(t*th)/s)};
+// Samples the clips of a species: [[output name, library key], …]. hold:'up' keeps the weapon upright in the fist.
+export function sampleBipedClips(creature,list){const {sk,spec}=creature,k=sk.scale,armed=!!sk.byShort.Prop_Weapon,UP=new Set(['Idle','Walk','Run','Jump','Hit','Taunt','Rattle']);
+ return list.map(([name,key,reverse])=>{const c=BIPED_CLIPS[key||name];if(!c)throw Error('Clip inconnu : '+(key||name));const times=[],rotation={},translation={},scale={};let last=null;
+  const params=ph=>{let o=c.at(ph);if(spec.hold==='up'&&UP.has(name)){o=Object.fromEntries(Object.entries(o).filter(([key])=>!/^R(arm|swing|elbow|foreRoll|wrist)/.test(key)));o={...o,RarmDown:o.armDown??74,Rswing:o.swing??0,Relbow:o.elbow??12,...STAFF_POSE,Rgrip:60}}
+   o=withStance(o,spec.stance,name==='Death'&&!spec.deathKeepsStance?1-smooth(ph*2.5):1);for(const d of ['dx','dy','dz'])if(o[d])o[d]*=k;return o};
+  const drop=armed&&name==='Death',release=drop?forward(params(.2),sk).RightHand:null,g=V.sub(sk.palm('Right'),sk.pos('RightHand'));
+  // On the ground: the weapon's length (+Z) lies flat, pointing away to the front right.
+  const ground=(()=>{const ex=[.8,0,-.6],ey=[0,1,0],ez=[.6,0,.8],m=[[ex[0],ey[0],ez[0]],[ex[1],ey[1],ez[1]],[ex[2],ey[2],ez[2]]],tr=m[0][0]+m[1][1]+m[2][2],s=Math.sqrt(tr+1)*2,q=[(m[2][1]-m[1][2])/s,(m[0][2]-m[2][0])/s,(m[1][0]-m[0][1])/s,s/4];return {q,p:V.sub([-.34*k,.05,.3*k],rot(q,g))}})();
+  for(let i=0;i<=c.frames;i++){const p=i/c.frames;times.push(+(p*c.duration).toFixed(5));const ph=reverse?1-p:c.loop?p%1:p,o=params(ph),{rotations,offset}=pose(o),set=(map,bone,value)=>(map[bone]??=[]).push(value.map(x=>+x.toFixed(6)));
+   for(const [b,q] of Object.entries(rotations))set(rotation,M+b,q);set(translation,M+'Hips',offset);
+   if(sk.byShort.Jaw)set(rotation,'Jaw',Q(['x',(c.jaw?.(ph)??0)+(name==='Idle'?2+2*cyc(ph):0)]));
+   for(const [e,sign] of [['EarL',1],['EarR',-1]])if(sk.byShort[e])set(rotation,e,Q(['z',sign*((c.ears?.(ph)??0)+4*cyc(ph*(c.loop?2:1),.1))]));
+   for(const [b,f] of Object.entries(spec.motion||{}))if(sk.byShort[b]){const v=f(ph,name,c);if(v.r)set(rotation,b,v.r);if(v.t)set(translation,b,v.t);if(v.s)set(scale,b,v.s)}
+   if(armed){let q=[0,0,0,1],t=[0,0,0];if(drop&&ph>.2){const hand=forward(o,sk).RightHand,s=Math.min(1,(ph-.2)/.3),world={q:slerp(release.q,ground.q,smooth(s)),p:[release.p[0]+(ground.p[0]-release.p[0])*s,release.p[1]+(ground.p[1]-release.p[1])*s*s,release.p[2]+(ground.p[2]-release.p[2])*s]};
+     q=qmul(conj(hand.q),world.q);t=rot(conj(hand.q),V.sub(world.p,hand.p))}
+    if(last&&q[0]*last[0]+q[1]*last[1]+q[2]*last[2]+q[3]*last[3]<0)q=q.map(v=>-v);last=q;set(rotation,'Prop_Weapon',q);set(translation,'Prop_Weapon',t)}}
+  return {name,duration:c.duration,loop:c.loop,times,rotation,translation,scale}});
+}
+export {M as MIXAMO,V,HALF,PI,TAU,smooth,Q};

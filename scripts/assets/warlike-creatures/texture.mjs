@@ -28,6 +28,14 @@ export const PATTERNS={
  ice:(u,v)=>.86+.12*Math.sin((u*3+v*5)*Math.PI*2)**2*noise(u,v,4,5)+.06*noise(u,v,12,2),
  // Brushed metal: fine horizontal lines.
  metal:(u,v)=>.9+.08*(noise(u*.25,v*4,16,21)-.5)+.04*(1-v),
+ // Hide (goblin skin, beasts): mottled, darker in the folds.
+ hide:(u,v)=>.9+.1*(noise(u,v,7,31)-.5)-.07*(noise(u,v,14,37)>.72?1:0)-.05*v,
+ // Bone: pale with fine cracks and stains.
+ bone:(u,v)=>.95-.08*noise(u,v,5,41)-(Math.abs(noise(u,v,11,43)-.5)<.025?.18:0),
+ // Coarse cloth: a weave of fine lines, worn towards the hem.
+ cloth:(u,v)=>.9+.05*Math.sin(u*Math.PI*48)*Math.sin(v*Math.PI*48)-.1*v*noise(u,v,6,47),
+ // Wood: long grain.
+ wood:(u,v)=>.88+.1*(noise(u*.2,v*3,24,53)-.5)+.04*Math.sin(v*Math.PI*18+6*noise(u,v,3,59)),
  // Membrane (wings, capes): veins fanning from the top.
  membrane:(u,v)=>.92-.14*Math.max(0,Math.sin(u*Math.PI*10))**6-.1*v,
 };

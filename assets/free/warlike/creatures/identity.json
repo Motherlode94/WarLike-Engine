@@ -943,6 +943,933 @@
     "iso": "./assets/free/warlike/creatures/iso/dragon-slime.png",
     "side": "./assets/free/warlike/creatures/side/dragon-slime.png"
    }
+  },
+  {
+   "id": "goblin-scout",
+   "model3dId": "warlike-creature-goblin-scout",
+   "name": "Gobelin éclaireur",
+   "family": "goblin",
+   "tier": "common",
+   "role": "melee",
+   "heightMetres": 0.998,
+   "widthMetres": 1.354,
+   "depthMetres": 0.417,
+   "proportionsMetres": {
+    "legs": 0.4,
+    "torso": 0.3,
+    "neck": 0.04,
+    "head": 0.27,
+    "shoulder": 0.14,
+    "arm": 0.4,
+    "hand": 0.085,
+    "hipW": 0.065,
+    "foot": 0.16,
+    "chestD": 0.09,
+    "hipR0": 0.13,
+    "hipD0": 0.75,
+    "height": 1.01
+   },
+   "silhouette": "petit, grosse tête, oreilles immenses, bras longs, dague",
+   "colours": {
+    "Skin": "#6fa04a",
+    "Cloth": "#7a5a3a",
+    "Leather": "#4a3222",
+    "Iron": "#8d9298",
+    "Eye": "#ffd84a",
+    "Pupil": "#17130c",
+    "Mouth": "#3a1418",
+    "Tooth": "#efe6cf",
+    "Claw": "#2e2a22"
+   },
+   "glowing": [
+    "Eye"
+   ],
+   "translucent": [],
+   "palettes": {
+    "forêt": {
+     "Skin": "#6fa04a"
+    },
+    "marais": {
+     "Skin": "#5f8f7a"
+    },
+    "caverne": {
+     "Skin": "#8a8f9a"
+    },
+    "cendre": {
+     "Skin": "#a0694a"
+    }
+   },
+   "equipment": [
+    "Cloth",
+    "Weapon"
+   ],
+   "weapon": "warlike-creature-prop-goblin-dagger",
+   "clips": [
+    "Idle",
+    "Walk",
+    "Run",
+    "Jump",
+    "Attack",
+    "Hit",
+    "Death",
+    "Taunt",
+    "Sneak"
+   ],
+   "sprites": {
+    "iso": "./assets/free/warlike/creatures/iso/goblin-scout.png",
+    "side": "./assets/free/warlike/creatures/side/goblin-scout.png"
+   }
+  },
+  {
+   "id": "goblin-brute",
+   "model3dId": "warlike-creature-goblin-brute",
+   "name": "Gobelin brute",
+   "family": "goblin",
+   "tier": "evolved",
+   "role": "melee",
+   "heightMetres": 1.438,
+   "widthMetres": 2.746,
+   "depthMetres": 0.87,
+   "proportionsMetres": {
+    "legs": 0.5,
+    "torso": 0.62,
+    "neck": 0.03,
+    "head": 0.3,
+    "shoulder": 0.36,
+    "arm": 0.74,
+    "hand": 0.17,
+    "hipW": 0.15,
+    "foot": 0.28,
+    "chestD": 0.24,
+    "hipR0": 0.27,
+    "hipD0": 0.8,
+    "height": 1.45
+   },
+   "silhouette": "massif et voûté, épaules énormes, bras jusqu'aux genoux, petite tête à défenses, massue cloutée",
+   "colours": {
+    "Skin": "#5a8a3a",
+    "Cloth": "#5a4630",
+    "Leather": "#3f2c1e",
+    "Iron": "#7a7f85",
+    "Wood": "#6b4a2a",
+    "Bone": "#e8dfc8",
+    "Eye": "#ffd84a",
+    "Pupil": "#17130c",
+    "Mouth": "#3a1418",
+    "Tooth": "#efe6cf",
+    "Claw": "#2e2a22"
+   },
+   "glowing": [
+    "Eye"
+   ],
+   "translucent": [],
+   "palettes": {
+    "forêt": {
+     "Skin": "#5a8a3a"
+    },
+    "marais": {
+     "Skin": "#5f8f7a"
+    },
+    "caverne": {
+     "Skin": "#8a8f9a"
+    },
+    "cendre": {
+     "Skin": "#a0694a"
+    }
+   },
+   "equipment": [
+    "Cloth",
+    "Armor",
+    "Weapon"
+   ],
+   "weapon": "warlike-creature-prop-goblin-club",
+   "clips": [
+    "Idle",
+    "Walk",
+    "Run",
+    "Jump",
+    "Attack",
+    "Hit",
+    "Death",
+    "Taunt",
+    "Sneak"
+   ],
+   "sprites": {
+    "iso": "./assets/free/warlike/creatures/iso/goblin-brute.png",
+    "side": "./assets/free/warlike/creatures/side/goblin-brute.png"
+   }
+  },
+  {
+   "id": "goblin-shaman",
+   "model3dId": "warlike-creature-goblin-shaman",
+   "name": "Gobelin chaman",
+   "family": "goblin",
+   "tier": "rare",
+   "role": "caster",
+   "heightMetres": 1.404,
+   "widthMetres": 1.59,
+   "depthMetres": 1.188,
+   "proportionsMetres": {
+    "legs": 0.48,
+    "torso": 0.4,
+    "neck": 0.07,
+    "head": 0.25,
+    "shoulder": 0.15,
+    "arm": 0.5,
+    "hand": 0.09,
+    "hipW": 0.07,
+    "foot": 0.17,
+    "chestD": 0.09,
+    "hipR0": 0.14,
+    "hipD0": 0.8,
+    "height": 1.2
+   },
+   "silhouette": "grand et maigre, voûté, masque de bois à plumes, long nez, bâton à crâne",
+   "colours": {
+    "Skin": "#7aa85a",
+    "Cloth": "#5a3a6a",
+    "Leather": "#4a3222",
+    "Wood": "#7a5a36",
+    "Feather": "#c0453a",
+    "Skull": "#e8dfc8",
+    "Glow": "#7af0c8",
+    "Paint": "#f0e6d0",
+    "Eye": "#ffd84a",
+    "Pupil": "#17130c",
+    "Mouth": "#3a1418",
+    "Tooth": "#efe6cf",
+    "Claw": "#2e2a22"
+   },
+   "glowing": [
+    "Glow",
+    "Eye"
+   ],
+   "translucent": [],
+   "palettes": {
+    "forêt": {
+     "Skin": "#7aa85a"
+    },
+    "marais": {
+     "Skin": "#5f8f7a"
+    },
+    "caverne": {
+     "Skin": "#8a8f9a"
+    },
+    "cendre": {
+     "Skin": "#a0694a"
+    }
+   },
+   "equipment": [
+    "Cloth",
+    "Hat",
+    "Weapon"
+   ],
+   "weapon": "warlike-creature-prop-goblin-staff",
+   "clips": [
+    "Idle",
+    "Walk",
+    "Run",
+    "Jump",
+    "Attack",
+    "Hit",
+    "Death",
+    "Taunt",
+    "Sneak"
+   ],
+   "sprites": {
+    "iso": "./assets/free/warlike/creatures/iso/goblin-shaman.png",
+    "side": "./assets/free/warlike/creatures/side/goblin-shaman.png"
+   }
+  },
+  {
+   "id": "goblin-archer",
+   "model3dId": "warlike-creature-goblin-archer",
+   "name": "Gobelin archer",
+   "family": "goblin",
+   "tier": "common",
+   "role": "ranged",
+   "heightMetres": 1.251,
+   "widthMetres": 1.494,
+   "depthMetres": 0.728,
+   "proportionsMetres": {
+    "legs": 0.5,
+    "torso": 0.34,
+    "neck": 0.05,
+    "head": 0.25,
+    "shoulder": 0.15,
+    "arm": 0.46,
+    "hand": 0.085,
+    "hipW": 0.068,
+    "foot": 0.17,
+    "chestD": 0.09,
+    "hipR0": 0.13,
+    "hipD0": 0.78,
+    "height": 1.14
+   },
+   "silhouette": "sec et haut sur jambes, capuche pointue, arc, carquois dans le dos",
+   "colours": {
+    "Skin": "#6a9a52",
+    "Cloth": "#3f5a34",
+    "Leather": "#5a3a22",
+    "Wood": "#8a6236",
+    "String": "#e8dfc8",
+    "Feather": "#d8c8a0",
+    "Eye": "#ffd84a",
+    "Pupil": "#17130c",
+    "Mouth": "#3a1418",
+    "Tooth": "#efe6cf",
+    "Claw": "#2e2a22"
+   },
+   "glowing": [
+    "Eye"
+   ],
+   "translucent": [],
+   "palettes": {
+    "forêt": {
+     "Skin": "#6a9a52"
+    },
+    "marais": {
+     "Skin": "#5f8f7a"
+    },
+    "caverne": {
+     "Skin": "#8a8f9a"
+    },
+    "cendre": {
+     "Skin": "#a0694a"
+    }
+   },
+   "equipment": [
+    "Cloth",
+    "Hat",
+    "Pack",
+    "Weapon"
+   ],
+   "leftHand": "warlike-creature-prop-short-bow",
+   "clips": [
+    "Idle",
+    "Walk",
+    "Run",
+    "Jump",
+    "Attack",
+    "Hit",
+    "Death",
+    "Taunt",
+    "Sneak",
+    "Shoot"
+   ],
+   "sprites": {
+    "iso": "./assets/free/warlike/creatures/iso/goblin-archer.png",
+    "side": "./assets/free/warlike/creatures/side/goblin-archer.png"
+   }
+  },
+  {
+   "id": "goblin-bomber",
+   "model3dId": "warlike-creature-goblin-bomber",
+   "name": "Gobelin artificier",
+   "family": "goblin",
+   "tier": "rare",
+   "role": "ranged",
+   "heightMetres": 0.978,
+   "widthMetres": 1.41,
+   "depthMetres": 0.659,
+   "proportionsMetres": {
+    "legs": 0.3,
+    "torso": 0.4,
+    "neck": 0.02,
+    "head": 0.27,
+    "shoulder": 0.2,
+    "arm": 0.36,
+    "hand": 0.09,
+    "hipW": 0.1,
+    "foot": 0.17,
+    "chestD": 0.2,
+    "hipR0": 0.24,
+    "hipD0": 0.9,
+    "height": 0.99
+   },
+   "silhouette": "court et rond, gros ventre, lunettes, tonnelet de poudre dans le dos, bombe à la main",
+   "colours": {
+    "Skin": "#7aa04a",
+    "Cloth": "#8a4a2a",
+    "Leather": "#4a3222",
+    "Iron": "#3f4246",
+    "Brass": "#c9a23a",
+    "Lens": "#7ad8f0",
+    "Wood": "#6b4a2a",
+    "String": "#c8b890",
+    "Glow": "#ffb347",
+    "Eye": "#ffd84a",
+    "Pupil": "#17130c",
+    "Mouth": "#3a1418",
+    "Tooth": "#efe6cf",
+    "Claw": "#2e2a22"
+   },
+   "glowing": [
+    "Lens",
+    "Glow",
+    "Eye"
+   ],
+   "translucent": [
+    "Lens"
+   ],
+   "palettes": {
+    "forêt": {
+     "Skin": "#7aa04a"
+    },
+    "marais": {
+     "Skin": "#5f8f7a"
+    },
+    "caverne": {
+     "Skin": "#8a8f9a"
+    },
+    "cendre": {
+     "Skin": "#a0694a"
+    }
+   },
+   "equipment": [
+    "Cloth",
+    "Hat",
+    "Pack",
+    "Weapon"
+   ],
+   "weapon": "warlike-creature-prop-goblin-bomb",
+   "clips": [
+    "Idle",
+    "Walk",
+    "Run",
+    "Jump",
+    "Attack",
+    "Hit",
+    "Death",
+    "Taunt",
+    "Sneak",
+    "Throw"
+   ],
+   "sprites": {
+    "iso": "./assets/free/warlike/creatures/iso/goblin-bomber.png",
+    "side": "./assets/free/warlike/creatures/side/goblin-bomber.png"
+   }
+  },
+  {
+   "id": "goblin-chief",
+   "model3dId": "warlike-creature-goblin-chief",
+   "name": "Chef gobelin",
+   "family": "goblin",
+   "tier": "legendary",
+   "role": "mini-boss",
+   "heightMetres": 1.861,
+   "widthMetres": 2.746,
+   "depthMetres": 1.305,
+   "proportionsMetres": {
+    "legs": 0.62,
+    "torso": 0.7,
+    "neck": 0.04,
+    "head": 0.34,
+    "shoulder": 0.38,
+    "arm": 0.72,
+    "hand": 0.17,
+    "hipW": 0.17,
+    "foot": 0.3,
+    "chestD": 0.26,
+    "hipR0": 0.32,
+    "hipD0": 0.85,
+    "height": 1.7
+   },
+   "silhouette": "grand et ventru, couronne d'os, cape de fourrure, épaulières à crânes, hachoir géant",
+   "colours": {
+    "Skin": "#4f7f3a",
+    "Cloth": "#6a2a2a",
+    "Leather": "#3f2c1e",
+    "Iron": "#8a8f95",
+    "Wood": "#6b4a2a",
+    "Bone": "#e8dfc8",
+    "Fur": "#5a4a3a",
+    "Gold": "#d9a72e",
+    "Eye": "#ffd84a",
+    "Pupil": "#17130c",
+    "Mouth": "#3a1418",
+    "Tooth": "#efe6cf",
+    "Claw": "#2e2a22"
+   },
+   "glowing": [
+    "Eye"
+   ],
+   "translucent": [],
+   "palettes": {
+    "forêt": {
+     "Skin": "#4f7f3a"
+    },
+    "marais": {
+     "Skin": "#5f8f7a"
+    },
+    "caverne": {
+     "Skin": "#8a8f9a"
+    },
+    "cendre": {
+     "Skin": "#a0694a"
+    }
+   },
+   "equipment": [
+    "Cloth",
+    "Hat",
+    "Armor",
+    "Weapon"
+   ],
+   "weapon": "warlike-creature-prop-goblin-cleaver",
+   "clips": [
+    "Idle",
+    "Walk",
+    "Run",
+    "Jump",
+    "Attack",
+    "Hit",
+    "Death",
+    "Taunt",
+    "Sneak"
+   ],
+   "sprites": {
+    "iso": "./assets/free/warlike/creatures/iso/goblin-chief.png",
+    "side": "./assets/free/warlike/creatures/side/goblin-chief.png"
+   }
+  },
+  {
+   "id": "skeleton-warrior",
+   "model3dId": "warlike-creature-skeleton-warrior",
+   "name": "Squelette guerrier",
+   "family": "skeleton",
+   "tier": "common",
+   "role": "melee",
+   "heightMetres": 1.689,
+   "widthMetres": 1.778,
+   "depthMetres": 1.165,
+   "proportionsMetres": {
+    "legs": 0.86,
+    "torso": 0.5,
+    "neck": 0.1,
+    "head": 0.21,
+    "shoulder": 0.19,
+    "arm": 0.56,
+    "hand": 0.095,
+    "hipW": 0.09,
+    "foot": 0.22,
+    "chestD": 0.11,
+    "height": 1.67
+   },
+   "silhouette": "squelette droit, casque cabossé, épée rouillée levée, bouclier rond au bras gauche",
+   "colours": {
+    "Bone": "#e6dcc4",
+    "Socket": "#16120f",
+    "EyeGlow": "#7af0c8",
+    "Rust": "#8a5a3a",
+    "Wood": "#6b4a2a",
+    "Leather": "#4a3222",
+    "Cloth": "#5a2a2a"
+   },
+   "glowing": [
+    "EyeGlow"
+   ],
+   "translucent": [],
+   "palettes": {
+    "ossuaire": {
+     "Bone": "#e6dcc4"
+    },
+    "crypte": {
+     "Bone": "#b9c2b0"
+    },
+    "cendre": {
+     "Bone": "#8f8a84"
+    },
+    "ambre": {
+     "Bone": "#d8b070"
+    }
+   },
+   "equipment": [
+    "Hat",
+    "Cloth",
+    "Shield",
+    "Weapon"
+   ],
+   "weapon": "warlike-creature-prop-rusty-sword",
+   "clips": [
+    "Idle",
+    "Walk",
+    "Run",
+    "Jump",
+    "Attack",
+    "Hit",
+    "Death",
+    "Rattle",
+    "Rise"
+   ],
+   "sprites": {
+    "iso": "./assets/free/warlike/creatures/iso/skeleton-warrior.png",
+    "side": "./assets/free/warlike/creatures/side/skeleton-warrior.png"
+   }
+  },
+  {
+   "id": "skeleton-archer",
+   "model3dId": "warlike-creature-skeleton-archer",
+   "name": "Squelette archer",
+   "family": "skeleton",
+   "tier": "common",
+   "role": "ranged",
+   "heightMetres": 1.709,
+   "widthMetres": 1.69,
+   "depthMetres": 0.728,
+   "proportionsMetres": {
+    "legs": 0.9,
+    "torso": 0.46,
+    "neck": 0.1,
+    "head": 0.2,
+    "shoulder": 0.17,
+    "arm": 0.58,
+    "hand": 0.09,
+    "hipW": 0.085,
+    "foot": 0.21,
+    "chestD": 0.1,
+    "height": 1.66
+   },
+   "silhouette": "squelette élancé, capuchon en lambeaux, arc long, carquois",
+   "colours": {
+    "Bone": "#e6dcc4",
+    "Socket": "#16120f",
+    "EyeGlow": "#ffd84a",
+    "Wood": "#7a5a36",
+    "String": "#d8d0b8",
+    "Leather": "#4a3222",
+    "Cloth": "#3a4a3a",
+    "Feather": "#8a8478"
+   },
+   "glowing": [
+    "EyeGlow"
+   ],
+   "translucent": [],
+   "palettes": {
+    "ossuaire": {
+     "Bone": "#e6dcc4"
+    },
+    "crypte": {
+     "Bone": "#b9c2b0"
+    },
+    "cendre": {
+     "Bone": "#8f8a84"
+    },
+    "ambre": {
+     "Bone": "#d8b070"
+    }
+   },
+   "equipment": [
+    "Hat",
+    "Cloth",
+    "Pack",
+    "Weapon"
+   ],
+   "leftHand": "warlike-creature-prop-short-bow",
+   "clips": [
+    "Idle",
+    "Walk",
+    "Run",
+    "Jump",
+    "Attack",
+    "Hit",
+    "Death",
+    "Rattle",
+    "Rise",
+    "Shoot"
+   ],
+   "sprites": {
+    "iso": "./assets/free/warlike/creatures/iso/skeleton-archer.png",
+    "side": "./assets/free/warlike/creatures/side/skeleton-archer.png"
+   }
+  },
+  {
+   "id": "skeleton-mage",
+   "model3dId": "warlike-creature-skeleton-mage",
+   "name": "Squelette mage",
+   "family": "skeleton",
+   "tier": "rare",
+   "role": "caster",
+   "heightMetres": 1.668,
+   "widthMetres": 1.65,
+   "depthMetres": 1.709,
+   "proportionsMetres": {
+    "legs": 0.84,
+    "torso": 0.5,
+    "neck": 0.11,
+    "head": 0.2,
+    "shoulder": 0.17,
+    "arm": 0.56,
+    "hand": 0.09,
+    "hipW": 0.085,
+    "foot": 0.21,
+    "chestD": 0.1,
+    "height": 1.65
+   },
+   "silhouette": "longue robe en lambeaux jusqu'au sol, grand col dressé, bâton à cristal, yeux bleus",
+   "colours": {
+    "Bone": "#e6dcc4",
+    "Socket": "#16120f",
+    "EyeGlow": "#5ac8ff",
+    "Wood": "#3a2a22",
+    "Crystal": "#5ac8ff",
+    "Cloth": "#2a2a4a",
+    "Trim": "#b89a4a"
+   },
+   "glowing": [
+    "EyeGlow",
+    "Crystal"
+   ],
+   "translucent": [
+    "Crystal"
+   ],
+   "palettes": {
+    "ossuaire": {
+     "Bone": "#e6dcc4"
+    },
+    "crypte": {
+     "Bone": "#b9c2b0"
+    },
+    "cendre": {
+     "Bone": "#8f8a84"
+    },
+    "ambre": {
+     "Bone": "#d8b070"
+    }
+   },
+   "equipment": [
+    "Cloth",
+    "Weapon"
+   ],
+   "weapon": "warlike-creature-prop-crystal-staff",
+   "clips": [
+    "Idle",
+    "Walk",
+    "Run",
+    "Jump",
+    "Attack",
+    "Hit",
+    "Death",
+    "Rattle",
+    "Rise",
+    "Cast"
+   ],
+   "sprites": {
+    "iso": "./assets/free/warlike/creatures/iso/skeleton-mage.png",
+    "side": "./assets/free/warlike/creatures/side/skeleton-mage.png"
+   }
+  },
+  {
+   "id": "skeleton-brute",
+   "model3dId": "warlike-creature-skeleton-brute",
+   "name": "Squelette colosse",
+   "family": "skeleton",
+   "tier": "evolved",
+   "role": "melee",
+   "heightMetres": 2.413,
+   "widthMetres": 3.234,
+   "depthMetres": 1.288,
+   "proportionsMetres": {
+    "legs": 1,
+    "torso": 0.86,
+    "neck": 0.08,
+    "head": 0.3,
+    "shoulder": 0.4,
+    "arm": 0.98,
+    "hand": 0.2,
+    "hipW": 0.18,
+    "foot": 0.36,
+    "chestD": 0.26,
+    "height": 2.24
+   },
+   "silhouette": "colosse voûté de 2,3 m, crâne de bête à cornes, cage thoracique énorme, massue d'os",
+   "colours": {
+    "Bone": "#d8cdb2",
+    "Socket": "#16120f",
+    "EyeGlow": "#ff5a3a",
+    "Leather": "#3f2c1e",
+    "Rust": "#7a4a32",
+    "Cloth": "#4a3a2a"
+   },
+   "glowing": [
+    "EyeGlow"
+   ],
+   "translucent": [],
+   "palettes": {
+    "ossuaire": {
+     "Bone": "#e6dcc4"
+    },
+    "crypte": {
+     "Bone": "#b9c2b0"
+    },
+    "cendre": {
+     "Bone": "#8f8a84"
+    },
+    "ambre": {
+     "Bone": "#d8b070"
+    }
+   },
+   "equipment": [
+    "Cloth",
+    "Armor",
+    "Weapon"
+   ],
+   "weapon": "warlike-creature-prop-bone-club",
+   "clips": [
+    "Idle",
+    "Walk",
+    "Run",
+    "Jump",
+    "Attack",
+    "Hit",
+    "Death",
+    "Rattle",
+    "Rise"
+   ],
+   "sprites": {
+    "iso": "./assets/free/warlike/creatures/iso/skeleton-brute.png",
+    "side": "./assets/free/warlike/creatures/side/skeleton-brute.png"
+   }
+  },
+  {
+   "id": "skeleton-crawler",
+   "model3dId": "warlike-creature-skeleton-crawler",
+   "name": "Squelette rampant",
+   "family": "skeleton",
+   "tier": "common",
+   "role": "melee",
+   "heightMetres": 1.08,
+   "widthMetres": 1.812,
+   "depthMetres": 0.246,
+   "proportionsMetres": {
+    "legs": 0.16,
+    "torso": 0.5,
+    "neck": 0.1,
+    "head": 0.21,
+    "shoulder": 0.19,
+    "arm": 0.6,
+    "hand": 0.11,
+    "hipW": 0.09,
+    "foot": 0.1,
+    "chestD": 0.11,
+    "height": 0.97
+   },
+   "silhouette": "demi-squelette sans jambes, ventre à terre, se hisse sur ses bras, colonne traînante",
+   "colours": {
+    "Bone": "#e6dcc4",
+    "Socket": "#16120f",
+    "EyeGlow": "#b0ff5a",
+    "Cloth": "#4a4a3a"
+   },
+   "glowing": [
+    "EyeGlow"
+   ],
+   "translucent": [],
+   "palettes": {
+    "ossuaire": {
+     "Bone": "#e6dcc4"
+    },
+    "crypte": {
+     "Bone": "#b9c2b0"
+    },
+    "cendre": {
+     "Bone": "#8f8a84"
+    },
+    "ambre": {
+     "Bone": "#d8b070"
+    }
+   },
+   "equipment": [
+    "Cloth"
+   ],
+   "clips": [
+    "Idle",
+    "Walk",
+    "Run",
+    "Attack",
+    "Hit",
+    "Death",
+    "Rattle",
+    "Rise"
+   ],
+   "sprites": {
+    "iso": "./assets/free/warlike/creatures/iso/skeleton-crawler.png",
+    "side": "./assets/free/warlike/creatures/side/skeleton-crawler.png"
+   }
+  },
+  {
+   "id": "bone-lord",
+   "model3dId": "warlike-creature-bone-lord",
+   "name": "Seigneur des os",
+   "family": "skeleton",
+   "tier": "legendary",
+   "role": "boss",
+   "heightMetres": 2.384,
+   "widthMetres": 2.437,
+   "depthMetres": 1.745,
+   "proportionsMetres": {
+    "legs": 1.08,
+    "torso": 0.66,
+    "neck": 0.1,
+    "head": 0.25,
+    "shoulder": 0.3,
+    "arm": 0.74,
+    "hand": 0.13,
+    "hipW": 0.13,
+    "foot": 0.3,
+    "chestD": 0.17,
+    "height": 2.09
+   },
+   "silhouette": "grand squelette en armure, heaume à cornes et visière lumineuse, épaulières à pointes, cape déchirée, espadon",
+   "colours": {
+    "Bone": "#cfc6b0",
+    "Socket": "#16120f",
+    "EyeGlow": "#ff3a5a",
+    "Rust": "#3a3d44",
+    "Leather": "#2a2228",
+    "Trim": "#8a1f2a",
+    "Cloth": "#3a1420"
+   },
+   "glowing": [
+    "EyeGlow"
+   ],
+   "translucent": [],
+   "palettes": {
+    "ossuaire": {
+     "Bone": "#e6dcc4"
+    },
+    "crypte": {
+     "Bone": "#b9c2b0"
+    },
+    "cendre": {
+     "Bone": "#8f8a84"
+    },
+    "ambre": {
+     "Bone": "#d8b070"
+    }
+   },
+   "equipment": [
+    "Hat",
+    "Armor",
+    "Cloth",
+    "Weapon"
+   ],
+   "weapon": "warlike-creature-prop-rusty-sword",
+   "clips": [
+    "Idle",
+    "Walk",
+    "Run",
+    "Jump",
+    "Attack",
+    "Hit",
+    "Death",
+    "Rattle",
+    "Rise",
+    "Cast"
+   ],
+   "sprites": {
+    "iso": "./assets/free/warlike/creatures/iso/bone-lord.png",
+    "side": "./assets/free/warlike/creatures/side/bone-lord.png"
+   }
   }
  ]
 }

@@ -13,10 +13,10 @@ opt = lambda name, default=None: sys.argv[sys.argv.index(name) + 1] if name in s
 DIR = os.path.join(ROOT, opt('--dir', 'assets/free/warlike/creatures'))
 DUMP = os.path.join(ROOT, 'scripts/assets/warlike-creatures/dump.mjs')
 
-def posed(cid, clip='Idle', phase=0.0):
+def posed(cid, clip='Idle', phase=0.0, sub=''):
     out = os.path.join(tempfile.mkdtemp(), 'pose')
-    subprocess.run(['node', DUMP, os.path.join(DIR, cid + '.glb'), clip, str(phase), out], check=True)
-    meta = json.load(open(out + '.json')); data = np.fromfile(out + '.bin', dtype='<f4'); parts = []; o = 0; textures = {}
+    subprocess.run(['node', DUMP, os.path.join(DIR, sub, cid + '.glb'), clip, str(phase), out], check=True)
+    meta = json.load(open(out + '.json')); posed.clips = meta['clips']; data = np.fromfile(out + '.bin', dtype='<f4'); parts = []; o = 0; textures = {}
     for p in meta['index']:
         n = p['count']; v = data[o:o + n * 6].reshape(-1, 3, 6); o += n * 6; uv = data[o:o + n * 2].reshape(-1, 3, 2); o += n * 2
         if p['texture'] >= 0 and p['texture'] not in textures:
@@ -92,7 +92,10 @@ if __name__ == '__main__':
             rest = posed(cid); f = square(rest)
             views = [label(render(rest, y, frame=f), t) for y, t in ((0, 'Face'), (90, 'Profil'), (180, 'Dos'), (35, '3/4'))]
             views += [label(render(rest, 35, frame=f, mode='silhouette'), 'Silhouette'), label(render(rest, 35, frame=f, mode='grey'), 'Sans couleur')]
-            meta_clips = [('Idle', .25), ('Walk', .3), ('Walk', .75), ('Run', .45), ('Jump', .55), ('Attack', .28), ('Attack', .44), ('Cast', .68), ('Hit', .2), ('Death', .45), ('Death', 1), ('Spawn', .62)]
+            if os.path.exists(os.path.join(DIR, 'lod1', cid + '.glb')): views.append(label(render(posed(cid, sub='lod1'), 35, frame=f), 'LOD 1'))
+            # One or two telling moments of every clip the file has.
+            moments = {'Idle': [.25], 'Walk': [.3, .75], 'Run': [.45], 'Jump': [.55], 'Attack': [.3, .5], 'Cast': [.68], 'Hit': [.2], 'Death': [.45, 1], 'Spawn': [.62], 'Shoot': [.6], 'Throw': [.36, .5], 'Rise': [.4]}
+            meta_clips = [(c, ph) for c in posed.clips for ph in moments.get(c, [.5])][:16]
             big = square(rest, extra=1.9); big = (big[0], big[1], -.12 * (big[1] - big[0]), .88 * (big[1] - big[0]))
             clips = [label(render(posed(cid, c, ph), 60, frame=big, size=240), '%s %.2f' % (c, ph)) for c, ph in meta_clips]
             a, b = row(views), row(clips); s = Image.new('RGB', (max(a.width, b.width), a.height + b.height + 30), (235, 236, 238)); s.paste(a, (0, 30)); s.paste(b, (0, a.height + 30)); ImageDraw.Draw(s).text((10, 9), cid, fill=(20, 20, 25))
@@ -108,4 +111,8 @@ if __name__ == '__main__':
             for view, yaw, pitch in (('iso', 45, 30), ('side', 90, 8)):
                 im = render(p, yaw, pitch=pitch, frame=f, size=px(extent), background=False, ss=3); box = im.getbbox(); im = im.crop(box) if box else im
                 im.save(os.path.join(DIR, view, cid + '.png'), optimize=True); sizes.setdefault(cid, {})[view] = [im.width, im.height]
+        # Standalone weapons (props/*.glb): seen from the side, length upwards.
+        props = os.path.join(DIR, 'props')
+        for pid in sorted(f[:-4] for f in os.listdir(props) if f.endswith('.glb')) if os.path.isdir(props) and opt('--only') in (None, 'prop-') else []:
+            p = posed(pid, 'rest', 0, 'props'); render(p, 90, pitch=-58, frame=square(p, margin=.12), size=256).save(os.path.join(DIR, 'previews', 'prop-' + pid + '.webp'), quality=88)
         json.dump(dict(sorted(sizes.items())), open(meta_file, 'w'), indent=1, sort_keys=True); open(meta_file, 'a').write('\n')

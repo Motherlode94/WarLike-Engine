@@ -9,11 +9,15 @@ public class RTSAirWaypoint : MonoBehaviour {
  void Update(){
   if(waypoint == null || !moving) return;
   Vector3 goal = waypoint.transform.position + new Vector3(0f,heightOffset,0f);
-  Vector3 delta = goal - transform.position;
+  Vector3 current = transform.position;
+  Vector3 delta = goal - current;
   float step = Mathf.Max(0f,speed)*Time.deltaTime;
   if(delta.magnitude <= step || delta.magnitude < 0.001f){
    transform.position = goal; moving = false; arrived = true;
-  } else transform.position += delta.normalized*step;
+  } else {
+   Vector3 direction = delta.normalized;
+   transform.position = current + direction*step;
+  }
  }
  public void SetWaypoint(GameObject value){ waypoint = value; arrived = false; moving = value != null; }
  public void Stop(){ moving = false; }

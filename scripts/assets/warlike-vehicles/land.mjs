@@ -254,3 +254,5 @@ export const LAND=[
    v.socket('Socket_Workbench','Hull',[w+.6,y+.72,zm]);v.socket('Socket_Passengers','Hull',[0,y+.6,zm]);v.socket('Socket_Cargo','Hull',[0,y+.02,zm]);v.socket('Socket_Lamp','LampMast',[-.9,top+1.36,z1-.4]);
    return [...drive(t.names),steerClip(),openClip('DoorsOpen',[...t.doors,['RearDoor',-110]]),{name:'ShuttersOpen',duration:1.4,loop:false,tracks:[swing('Shutter_L','z',[[0,0],[1,96]]),swing('Shutter_R','z',[[0,0],[1,-96]])]},{name:'LampSweep',duration:6,loop:true,tracks:[swing('LampMast','y',[[0,0],[.25,60],[.5,0],[.75,-60],[1,0]])]}]}},
 ];
+// Shared with the structures (structures.mjs).
+export {pintle,jerrycan,crate,drum,roll};

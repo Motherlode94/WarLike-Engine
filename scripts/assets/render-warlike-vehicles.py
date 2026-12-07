@@ -9,8 +9,10 @@ Options: --only <id prefix>."""
 import importlib.util, json, os, sys
 import numpy as np
 from PIL import Image, ImageDraw
-HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, '..', '..')); DIR = os.path.join(ROOT, 'assets/free/warlike/military-vehicles')
-argv = sys.argv[:]; sys.argv = ['x', '--dir', 'assets/free/warlike/military-vehicles']
+# --collection <folder under assets/free/warlike> renders another collection built with the same kit (military-structures).
+argv = sys.argv[:]; COLLECTION = argv[argv.index('--collection') + 1] if '--collection' in argv else 'military-vehicles'
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, '..', '..')); DIR = os.path.join(ROOT, 'assets/free/warlike', COLLECTION)
+sys.argv = ['x', '--dir', 'assets/free/warlike/' + COLLECTION]
 spec = importlib.util.spec_from_file_location('characters', os.path.join(HERE, 'render-warlike-characters.py')); R = importlib.util.module_from_spec(spec); spec.loader.exec_module(R)
 opt = lambda name, default=None: argv[argv.index(name) + 1] if name in argv else default
 def bounds(parts):
@@ -41,7 +43,7 @@ if __name__ == '__main__':
             tiles = [label(view(rest, y, p, 300, ext), t) for y, p, t in ((0, 6, 'Face'), (90, 6, 'Profil'), (0, 89, 'Dessus'), (40, 28, 'Isométrie'))]
             tiles += [label(view(posed(cid, sub='lod1'), 40, 28, 300, ext), 'LOD 1'), label(view(posed(cid, sub='lod2'), 40, 28, 300, ext), 'LOD 2'), label(view(posed(cid, sub='damaged'), 40, 28, 300, ext), 'Épave')]
             meta = json.loads(open(os.path.join(DIR, cid + '.glb'), 'rb').read()[20:].split(b'\x00')[0].decode('utf8', 'ignore').rsplit('}', 1)[0] + '}') if False else None
-            raw = open(os.path.join(DIR, cid + '.glb'), 'rb').read(); clips = json.loads(raw[20:20 + int.from_bytes(raw[12:16], 'little')])['asset']['extras']['warlikeVehicle']['clips']
+            raw = open(os.path.join(DIR, cid + '.glb'), 'rb').read(); clips = json.loads(raw[20:20 + int.from_bytes(raw[12:16], 'little')])['asset']['extras'].get('warlikeVehicle', json.loads(raw[20:20 + int.from_bytes(raw[12:16], 'little')])['asset']['extras'].get('warlikeStructure'))['clips']
             moves = [label(view(posed(cid, c, ph), 40, 28, 300, ext * 1.25), '%s %.2f' % (c, ph)) for c in clips if c not in ('Drive', 'Reverse') for ph in ((.25,) if c in ('TurretSweep', 'GunTraverse', 'SensorScan', 'DishScan', 'CraneTurn', 'ArmTurn') else (.08,) if c == 'Fire' else (.5,) if c in ('ArmDig', 'GunElevate') and False else (1.0,) if c not in ('GunElevate', 'ArmDig') else (.3,))]
             a, b = row(tiles), row(moves) if moves else None; s = Image.new('RGB', (max(a.width, b.width if b else 0), a.height + (b.height if b else 0)), (235, 236, 238)); s.paste(a, (0, 0))
             if b: s.paste(b, (0, a.height))
@@ -66,6 +68,7 @@ if __name__ == '__main__':
                 p1, p2, p3, ins = chans; rgb = np.clip(np.dstack([p1, p2, p3]) + ins[..., None], 0, 1)
                 Image.fromarray((rgb * 255).astype(np.uint8), 'RGB').crop(box).save(os.path.join(DIR, 'masks', v, cid + '.png'), optimize=True)
             print('masks', cid, flush=True)
+    elif '--sprites' in argv:
         meta_file = os.path.join(DIR, 'sprites.json'); sizes = json.load(open(meta_file)) if os.path.exists(meta_file) else {}
         for v in ('side', 'top', 'iso'): os.makedirs(os.path.join(DIR, v), exist_ok=True)
         for cid in ids:

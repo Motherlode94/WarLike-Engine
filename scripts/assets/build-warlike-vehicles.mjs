@@ -25,9 +25,9 @@ export const PALETTES={...Object.fromEntries(ARMIES.map(a=>{const p=palette(a,a.
 // Idle: a real clip that holds the rest pose, so an Animator Controller has a default state that moves nothing.
 const IDLE={name:'Idle',duration:1,loop:true,tracks:[{node:'Hull',rotation:[[0,[0,0,0,1]],[1,[0,0,0,1]]]}]};
 const make=(spec,o)=>{const v=new Vehicle(spec,o),clips=spec.build(v)||[];return {v,clips:o.damaged?[]:[IDLE,...clips]}};
-const sha=buffer=>createHash('sha256').update(buffer).digest('hex');
+export const sha=buffer=>createHash('sha256').update(buffer).digest('hex');
 // ---------------------------------------------------------------- Animator Controllers (the engine's own graph format)
-const LOOPING=new Set(['Steer','TurretSweep','GunElevate','GunTraverse','SensorScan','DishScan','CraneTurn','ArmTurn','ArmDig','LampSweep','HoseUnreel']),ONE_SHOT=new Set(['Fire']);
+const LOOPING=new Set(['SearchlightSweep','RadarSpin','Steer','TurretSweep','GunElevate','GunTraverse','SensorScan','DishScan','CraneTurn','ArmTurn','ArmDig','LampSweep','HoseUnreel']),ONE_SHOT=new Set(['Fire']);
 const parameterOf=clip=>clip[0].toLowerCase()+clip.slice(1);
 /**
  * Default Animator Controller of a vehicle, from its real clips: Idle is the entry; Drive and Reverse follow the
@@ -37,19 +37,20 @@ const parameterOf=clip=>clip[0].toLowerCase()+clip.slice(1);
  */
 export function vehicleAnimatorGraph(clips){const id=name=>'state-'+name,states=clips.map((c,i)=>({id:id(c.name),name:c.name,clip:c.name,duration:c.duration,loop:!!c.loop,speed:1,x:60+240*(i%4),y:60+120*Math.floor(i/4),events:[]}));
  const parameters=[{name:'reverse',type:'bool',default:false}],transitions=[],go=(from,to,conditions,extra={})=>transitions.push({from:id(from),to:id(to),conditions,blend:.2,...extra}),is=(parameter,operator,value)=>({parameter,operator,value});
- go('Idle','Reverse',[is('speed','>',.2),is('reverse','==',true)]);go('Idle','Drive',[is('speed','>',.2),is('reverse','==',false)]);go('Drive','Idle',[is('speed','<=',.2)]);go('Reverse','Idle',[is('speed','<=',.2)]);go('Drive','Reverse',[is('reverse','==',true)]);go('Reverse','Drive',[is('reverse','==',false)]);
+ // Things that do not drive (buildings, emplacements) have no Drive clip: their controller starts with Idle alone.
+ if(clips.some(c=>c.name==='Drive')){go('Idle','Reverse',[is('speed','>',.2),is('reverse','==',true)]);go('Idle','Drive',[is('speed','>',.2),is('reverse','==',false)]);go('Drive','Idle',[is('speed','<=',.2)]);go('Reverse','Idle',[is('speed','<=',.2)]);go('Drive','Reverse',[is('reverse','==',true)]);go('Reverse','Drive',[is('reverse','==',false)])}else parameters.length=0;
  for(const c of clips){if(['Idle','Drive','Reverse'].includes(c.name))continue;const p=parameterOf(c.name);
   if(ONE_SHOT.has(c.name)){parameters.push({name:p,type:'trigger',default:false});transitions.push({from:'*',to:id(c.name),conditions:[{parameter:p,operator:'trigger'}],blend:.05});go(c.name,'Idle',[],{hasExitTime:true,exitTime:1,blend:.1})}
   else{parameters.push({name:p,type:'bool',default:false});go('Idle',c.name,[is(p,'==',true)],{blend:LOOPING.has(c.name)?.2:.05});go(c.name,'Idle',[is(p,'==',false)],{blend:.3})}}
  const graph={enabled:true,entry:id('Idle'),states,transitions,layers:[],parameters},errors=inspectAnimatorGraph(graph);if(errors.length)throw Error('Animator Controller invalide : '+errors.join(' '));return graph}
 // Vehicles with the same clips (names, durations, loops) share one controller.
 const controllers=new Map();
-function controllerFor(spec,clips){const key=JSON.stringify(clips.map(c=>[c.name,c.duration,!!c.loop]));if(!controllers.has(key))controllers.set(key,{id:'warlike-vehicle-controller-'+spec.id,name:'Animator · '+spec.name,revision:1,rootMotion:false,graph:vehicleAnimatorGraph(clips)});return controllers.get(key)}
+function controllerFor(spec,clips,kind='vehicle'){const key=JSON.stringify(clips.map(c=>[c.name,c.duration,!!c.loop]));if(!controllers.has(key))controllers.set(key,{id:'warlike-'+kind+'-controller-'+spec.id,name:'Animator · '+spec.name,revision:1,rootMotion:false,graph:vehicleAnimatorGraph(clips)});return controllers.get(key)}
 export function buildVehicle(family,spec){const full=make(spec,{detail:1}),nodes=[...full.v.nodes.values()],meshNodes=new Set([...full.v.m.groups.values()].filter(g=>g.indices.length).map(g=>g.garment));
- const info={schema:'warlike.vehicle.v1',id:spec.id,name:spec.name,lot:family.lot,family:family.id,role:spec.role,fictional:true,units:'metres',facing:'+Z',crew:spec.crew,...(spec.passengers?{passengers:spec.passengers}:{}),
+ const kind=family.kind||'vehicle',info={schema:'warlike.'+kind+'.v1',id:spec.id,name:spec.name,lot:family.lot,family:family.id,role:spec.role,fictional:true,units:'metres',facing:'+Z',crew:spec.crew,...(spec.passengers?{passengers:spec.passengers}:{}),
   parts:nodes.filter(n=>meshNodes.has(n.name)).map(n=>n.name),sockets:nodes.filter(n=>n.name.startsWith('Socket_')).map(n=>n.name),clips:full.clips.map(c=>c.name),recipe:'scripts/assets/warlike-vehicles',license:'CC0-1.0',author:'WarLike Originals'};
- const write=(made,extra)=>writeVehicleGlb({name:spec.id,vehicle:made.v,clips:made.clips,extras:{warlikeVehicle:{...info,...extra}}});
- const controller=controllerFor(spec,full.clips),clipMeta=full.clips.map(c=>({name:c.name,duration:c.duration,loop:!!c.loop,nodes:[...new Set(c.tracks.map(t=>t.node))]})),r3=p=>p.map(x=>+x.toFixed(4));
+ const write=(made,extra)=>writeVehicleGlb({name:spec.id,vehicle:made.v,clips:made.clips,extras:{[kind==='vehicle'?'warlikeVehicle':'warlikeStructure']:{...info,...extra}}});
+ const controller=controllerFor(spec,full.clips,kind),clipMeta=full.clips.map(c=>({name:c.name,duration:c.duration,loop:!!c.loop,nodes:[...new Set(c.tracks.map(t=>t.node))]})),r3=p=>p.map(x=>+x.toFixed(4));
  const nodeMeta=nodes.map(n=>({name:n.name,parent:n.parent||null,pivot:r3(n.pivot),kind:n.name.startsWith('Socket_')?'socket':meshNodes.has(n.name)?'part':'pivot'})),materials=[...new Set([...full.v.m.groups.values()].filter(g=>g.indices.length).map(g=>g.material))].map(name=>({name,color:full.v.matInfo[name].color}));
  const main=write(full,{lod:0}),lods=LOD_DETAILS.map((detail,i)=>write(make(spec,{detail}),{lod:i+1,lodOf:spec.id})),damaged=write(make(spec,{detail:1,damaged:true}),{damaged:true,variantOf:spec.id,clips:[]});
  return {family,spec,info,main,lods,damaged,controller,clipMeta,nodeMeta,materials}}
@@ -68,7 +69,7 @@ function entry({family,spec,info,main,lods,damaged,controller},atlas){const size
   // Exact file a loader must receive at this path, and the default Animator Controller (shared when clips match).
   bytes:main.glb.length,sha256:sha(main.glb),animatorController:controller.id,nativePrefab:prefab('warlike-vehicle-'+spec.id,spec.name,size)}}
 // Prefab in the engine's native format: dropped in a scene, it is the model with its Animator Controller in place.
-const prefab=(id,name,size)=>({id:id+'-prefab',name,mode:'3d',version:1,components:{type:'mesh3d',assetId:id,model3dId:id,meshShape:'glb',x:0,y:0,w:Math.round(size[0]*64),h:Math.round(size[1]*64),depth3d:Math.round(size[2]*64),elevation3d:0,rotation:0,color:'#ffffff',
+export const prefab=(id,name,size)=>({id:id+'-prefab',name,mode:'3d',version:1,components:{type:'mesh3d',assetId:id,model3dId:id,meshShape:'glb',x:0,y:0,w:Math.round(size[0]*64),h:Math.round(size[1]*64),depth3d:Math.round(size[2]*64),elevation3d:0,rotation:0,color:'#ffffff',
   animationAuto:false,animationPreview:false,collision3d:false,collider3d:{enabled:false,shape:'box',width:+size[0].toFixed(2),height:+size[1].toFixed(2),depth:+size[2].toFixed(2),offsetX:0,offsetY:0,offsetZ:0}},validation:{nativeFormat:true,visual:false,physics:false,scaleCalibrated:true}});
 // The wreck is a model of its own in the catalogue (static, same pack).
 const wreckEntry=(b,atlas)=>{const e=entry(b,atlas),size=b.damaged.size,longest=Math.max(...size),name=b.spec.id+'-damaged.webp',has=Object.hasOwn(atlas,name)||existsSync(join(root,DIR,'previews',name));const {lods,damaged,thumbnailUrl,animatorController,nativePrefab,...rest}=e;void lods;void damaged;void thumbnailUrl;void animatorController;void nativePrefab;

@@ -55,3 +55,18 @@ export function callSocket2dScript(entity,ctx,call,args){
  }
  throw Error('Appel de socket inconnu : '+call);
 }
+
+/**
+ * Poses of every sprite socket on the frame drawn, for the sandboxed JS/TS worker (which reads a snapshot):
+ * { objectId: { name: {x, y, angle} | null } }, scene pixels. Empty outside 2D. At most 256 objects × 16 sockets.
+ * @param {any[]} entities @param {string} [mode]
+ */
+export function socketPoseSnapshot2d(entities,mode='2d'){
+ /** @type {Record<string,Record<string,{x:number,y:number,angle:number}|null>>} */
+ const out={};if(mode!=='2d')return out;
+ for(const o of (entities||[]).filter(e=>e?.spriteAnimation2d?.sockets&&!e._destroyed).slice(0,256)){
+  const names=spriteSocketNames2d(o).slice(0,16);if(!names.length)continue;
+  out[o.id]=Object.fromEntries(names.map(n=>{const p=socketPose2d(entities,o.id,n);return [n,p?{x:p.x,y:p.y,angle:p.angle}:null]}));
+ }
+ return out;
+}

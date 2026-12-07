@@ -1,0 +1,16 @@
+// Usage: node dump.mjs <glb file> <clip|rest> <phase 0..1> <out prefix>
+// Poses a creature with the engine's own GLB reader and skinning (parseGlb, sampleRigPose, deformGlbParts)
+// and writes what a renderer needs: positions, normals, UVs, colour, emission, transparency and textures.
+import {readFileSync,writeFileSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';import {dirname,join} from 'node:path';
+const E=join(dirname(fileURLToPath(import.meta.url)),'..','..','..','js');
+const {parseGlb}=await import(E+'/assets/real-models-3d.js');
+const {sampleRigPose,deformGlbParts}=await import(E+'/core/gltf-animation.js');
+const [,,file,clipName,phase,out]=process.argv,buf=readFileSync(file);
+const g=await parseGlb(buf.buffer.slice(buf.byteOffset,buf.byteOffset+buf.byteLength));
+const clip=clipName==='rest'?null:g.rig.animations.find(a=>a.name===clipName);if(clipName!=='rest'&&!clip)throw Error('clip '+clipName);
+const parts=deformGlbParts(g,sampleRigPose(g.rig,clip,clip?Number(phase)*clip.duration:0,{loop:false})),index=[],chunks=[],textures=[];
+parts.forEach((v,i)=>{const p=g.parts[i],n=v.length/6,uv=p.texcoords&&p.texcoords.length===n*2?p.texcoords:new Float32Array(n*2);let tex=-1;
+ if(p.texture?.bytes&&p.texcoords?.length===n*2){tex=textures.findIndex(t=>t===p.texture);if(tex<0){tex=textures.length;textures.push(p.texture);writeFileSync(out+'.tex'+tex+'.png',Buffer.from(p.texture.bytes))}}
+ index.push({name:p.materialName,count:n,color:[...p.color],emissive:[...(p.emissive||[0,0,0])],alphaMode:p.alphaMode||'OPAQUE',texture:tex});chunks.push(Buffer.from(new Float32Array(v).buffer),Buffer.from(new Float32Array(uv).buffer))});
+writeFileSync(out+'.bin',Buffer.concat(chunks));writeFileSync(out+'.json',JSON.stringify({index,scale:g.normalizationScale,center:g.normalizationCenter,clips:g.rig.animations.map(a=>a.name)}));

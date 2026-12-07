@@ -1,0 +1,26 @@
+name: 3D material colors — Browser Acceptance
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  material-colors:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock
+      - run: bash .github/scripts/install-chromium.sh
+      - run: npm run build:runtime
+      - run: node --test tests/model-material-colors.test.mjs tests/render-3d-materials.test.mjs
+      - run: node scripts/test-material-colors-3d-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: material-colors-3d-browser
+          path: .validation-tools/material-colors-3d/
+          if-no-files-found: warn

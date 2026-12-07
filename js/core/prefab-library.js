@@ -88,7 +88,7 @@ const cleanHierarchyNode=object=>{
 // and external scene links retain their original meaning.
 export function prefabReferenceSlots(data){
  const slots=[];
- for(const path of ['joint2d','joint3d','socket3d','sceneCamera3d','camera2d','navigationAgent']){
+ for(const path of ['joint2d','joint3d','socket3d','socket2d','sceneCamera3d','camera2d','navigationAgent']){
   const value=data?.[path];if(value&&typeof value==='object'&&!Array.isArray(value))slots.push({path,value});
  }
  for(const [i,value] of (Array.isArray(data?.animationRig?.ik)?data.animationRig.ik:[]).entries())if(value&&typeof value==='object')slots.push({path:'animationRig.ik.'+i,value});

@@ -1,6 +1,8 @@
 // Sprite sheets made with WarLike ANIMATED (warlike.animated.sprites.v1): a PNG and a JSON that carries the
 // Sprite Animation 2D component (grid, one clip per animation with its cells and their durations). Read, checked
 // against the limits drawSpriteSheet2d accepts, and turned into a sprite object. No gameplay: the clips are data.
+// Optional `sockets` (named animated points, one per frame of each clip) are kept for the Socket 2D component.
+import {normalizeSpriteSockets2d} from './sprite-sockets-2d.js';
 export const ANIMATED_SPRITES_SCHEMA='warlike.animated.sprites.v1';
 const finite=v=>Number.isFinite(Number(v));
 const clip=(c,i)=>{
@@ -19,7 +21,10 @@ export function animatedSpriteComponent(json){
  for(const [i,c] of (Array.isArray(source?.clips)?source.clips:[]).slice(0,64).entries()){const k=clip(c,i);if(seen.has(k.name))continue;seen.add(k.name);clips.push(k)}
  if(!clips.length)throw Error('Feuille de sprites sans animation.');
  const active=clips.find(c=>c.name===source.activeClip)||clips[0];
- return {enabled:true,frames:active.frames,fps:active.fps,loop:active.loop,preview:false,grid:structuredClone(active.grid),clips,activeClip:active.name};
+ const component={enabled:true,frames:active.frames,fps:active.fps,loop:active.loop,preview:false,grid:structuredClone(active.grid),clips,activeClip:active.name};
+ const sockets=normalizeSpriteSockets2d(json.sockets,clips);
+ if(Object.keys(sockets).length){component.sockets=sockets;const c=animatedSpriteCell(json);component.socketCell={width:c.w,height:c.h}}
+ return component;
 }
 /** Size of one cell (the sprite's size in the scene). */
 export function animatedSpriteCell(json){const w=Math.round(Number(json?.cell?.width)),h=Math.round(Number(json?.cell?.height));if(!(w>=1&&w<=4096&&h>=1&&h<=4096))throw Error('Feuille de sprites : taille de case invalide.');return {w,h}}

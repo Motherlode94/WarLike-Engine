@@ -4574,15 +4574,15 @@ warlikeOriginalModels3d.push(...[
   "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
   "normalizedSize": [
    1,
-   0.6219,
-   0.69
+   0.6713,
+   0.7179
   ],
   "placeSize": [
    175,
-   109,
-   121
+   117,
+   125
   ],
-  "triangles": 324,
+  "triangles": 364,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/lean-to-shelter.webp",
   "proceduralRecipe": "./assets/procedural/warlike/lean-to-shelter.json",
   "animationClips": [],
@@ -7366,7 +7366,7 @@ warlikeOriginalModels3d.push(...[
    308,
    627
   ],
-  "triangles": 248,
+  "triangles": 272,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/patrol-boat.webp",
   "proceduralRecipe": "./assets/procedural/warlike/patrol-boat.json",
   "animationClips": [],
@@ -7647,16 +7647,16 @@ warlikeOriginalModels3d.push(...[
   "theme": "simulation",
   "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
   "normalizedSize": [
-   0.3707,
-   0.5703,
+   0.3824,
+   0.5921,
    1
   ],
   "placeSize": [
    172,
-   264,
-   463
+   266,
+   449
   ],
-  "triangles": 1188,
+  "triangles": 1228,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/excavator.webp",
   "proceduralRecipe": "./assets/procedural/warlike/excavator.json",
   "animationClips": [],

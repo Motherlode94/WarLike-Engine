@@ -46,6 +46,10 @@ export function buildProps(){return PROPS.map(prop=>{const g=new Biped({P:{legs:
   const used=new Set([...g.m.groups.values()].filter(x=>x.indices.length).map(x=>x.material)),materials=Object.fromEntries(Object.entries(PROP_MAT).filter(([k])=>used.has(k)));
   const extras={warlikeProp:{schema:'warlike.prop.v1',id:prop.id,name:prop.name,kind:'weapon',fictional:true,units:'metres',attach:{socket:'Socket_RightHand',alsoFits:['Socket_LeftHand','Socket_Weapon','Socket_Back','Socket_Hip']},axes:{length:'+Z'},recipe:'scripts/assets/warlike-creatures',license:'CC0-1.0',author:'WarLike Originals'}};
   return {prop,materials,...writeCreatureGlb({name:prop.id,mesh:g.m,bones:null,materials,extras})}})}
+// LOD clips keep one key in two (LOD 1) or three (LOD 2): same names, same durations, same first and last poses.
+export const LOD_KEY_STEPS=[2,3];
+const thin=(clips,step)=>clips.map(c=>{const n=c.times.length,keep=c.times.map((_,i)=>i%step===0||i===n-1),f=a=>a.filter((_,i)=>keep[i]),map=o=>Object.fromEntries(Object.entries(o||{}).map(([k,v])=>[k,f(v)]));
+ return n<=3?c:{...c,times:f(c.times),rotation:map(c.rotation),translation:map(c.translation),scale:map(c.scale)}});
 // Head gear, packs and shields of the creatures as rigid props: the same pieces, origin on the socket they hang from.
 // Suggested switch distances in metres (the engine has no automatic mesh LOD: a game script swaps the model).
 export const LOD_DISTANCES=[18,40];
@@ -65,7 +69,7 @@ export function buildAll(filter=()=>true){const built=[];
    ...(spec.variantOf?{variantOf:spec.variantOf}:{}),...(made.faceClips?{faceClips:made.faceClips}:{}),...(slime?{}:{sockets:made.sockets,collider:made.collider,equipment:made.equipment,...(made.weapon?{weapon:made.weapon}:{}),...(made.leftHand?{leftHand:made.leftHand}:{})}),recipe:'scripts/assets/warlike-creatures/'+family.recipe,license:'CC0-1.0',author:'WarLike Originals'};
   const extras={warlikeCreature:info},first=writeCreatureGlb({name:spec.id,mesh:made.mesh,bones:made.bones,materials:spec.materials,clips:made.clips,extras,...made.look});info.triangles=first.triangles;
   const main=writeCreatureGlb({name:spec.id,mesh:made.mesh,bones:made.bones,materials:spec.materials,clips:made.clips,extras,...made.look});const lods=[];
-  if(family.lod)for(const [i,detail] of LOD_DETAILS.entries()){const low=family.build(spec,detail),lowInfo={...info,lod:i+1,lodOf:spec.id},args={name:spec.id,mesh:low.mesh,bones:low.bones,materials:spec.materials,clips:low.clips,extras:{warlikeCreature:lowInfo},...low.look};
+  if(family.lod)for(const [i,detail] of LOD_DETAILS.entries()){const low=family.build(spec,detail),lowInfo={...info,lod:i+1,lodOf:spec.id},plain=Object.fromEntries(Object.entries(spec.materials).map(([k,m])=>{const {texture,...rest}=m;return [k,rest]})),args={name:spec.id,mesh:low.mesh,bones:low.bones,materials:i?plain:spec.materials,clips:thin(low.clips,LOD_KEY_STEPS[i]),extras:{warlikeCreature:lowInfo},...low.look};
    lowInfo.triangles=writeCreatureGlb(args).triangles;lods.push(writeCreatureGlb(args))}
   built.push({family,spec,made,lods,...main})}
  return built}

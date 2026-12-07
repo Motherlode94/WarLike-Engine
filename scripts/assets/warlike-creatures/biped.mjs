@@ -38,13 +38,13 @@ export class Biped{
  constructor(spec,{detail=1}={}){this.spec=spec;this.detail=detail;this.sk=bipedSkeleton(spec.P,{extras:spec.extras?.(spec.P)||[],weapon:!!spec.weapon||!!spec.weaponBone});this.m=new SkinnedMesh();this.lod=detail<1;this.far=detail<.45;
   // LOD 2 (seen from far away): coarse rounds, three-sided tubes, plain boxes, and the smallest pieces are left out.
   if(this.far){const m=this.m,S=(spec.P.legs+spec.P.torso+spec.P.head)/1.1,e=m.ellipsoid.bind(m),t=m.tube.bind(m),b=m.bevelBox.bind(m);
-   m.ellipsoid=(g,mat,c,r,w,o={})=>{if(Math.max(...r)<(g==='Body'?.014:.04)*S)return;e(g,mat,c,r,w,{...o,segments:Math.min(o.segments??8,5),rings:Math.min(o.rings??4,3)})};
+   m.ellipsoid=(g,mat,c,r,w,o={})=>{if(Math.max(...r)<(g==='Body'?.014:.04)*S)return;const body=g==='Body';e(g,mat,c,r,w,{...o,segments:body&&Math.max(...r)>.3*spec.P.head?8:Math.min(o.segments??8,5),rings:body&&Math.max(...r)>.3*spec.P.head?5:Math.min(o.rings??4,3)})};
    m.tube=(g,mat,p0,p1,r0,r1,w,o={})=>{if(Math.max(r0,r1)<(g==='Body'?.004:.013)*S&&g!=='Weapon')return;t(g,mat,p0,p1,r0,r1,w,{...o,sides:Math.min(o.sides??6,g==='Weapon'?4:3)})};
-   m.bevelBox=(g,mat,c,size,w,o={})=>{if(Math.max(...size)<(g==='Body'?.025:.05)*S&&g!=='Weapon')return;b(g,mat,c,size,w,{...o,bevel:0})}}
+   m.bevelBox=(g,mat,c,size,w,o={})=>{if(Math.max(...size)<(g==='Body'?.025:.05)*S&&g!=='Weapon')return;b(g,mat,c,size,w,g==='Body'?o:{...o,bevel:0})}}
   for(const [name,m] of Object.entries(spec.materials))this.m.material(name,m.color,m)}
  n(sides){return Math.max(this.far?3:4,Math.round(sides*this.detail))}
  W(o){return Object.fromEntries(Object.entries(o).map(([k,v])=>[this.sk.byShort[k]?.name||k,v]))}
- part(origin,dir,u,v,rows,sides){return new Part({origin,dir,u,v,sides:this.n(sides),keys:rows.map(([t,w,f,b,weights,dv=0])=>({t,w,f,b,du:0,dv,weights:this.W(weights),bust:0}))})}
+ part(origin,dir,u,v,rows,sides){return new Part({origin,dir,u,v,sides:this.far?(sides>=12?7:4):this.n(sides),keys:rows.map(([t,w,f,b,weights,dv=0])=>({t,w,f,b,du:0,dv,weights:this.W(weights),bust:0}))})}
  loft(part,garment,material,{t0=part.keys[0].t,t1=part.keys.at(-1).t,grow=0,arc=null,capStart=false,capEnd=false,smoothShade=true}={}){const {rings}=part.rings(t0,t1,{grow,arc});this.m.loft(rings,{pick:()=>[garment,material],open:!!arc,capStart,capEnd,smooth:smoothShade})}
  // Flesh: torso, neck, arms and legs as one skinned surface each. B gives half widths and depths in metres.
  flesh(B,{skin='Skin'}={}){const {sk}=this,{legs,torso,shoulder,arm,hipW}=sk.P,{hipY,shY,neckY,headY,knee,ankle,ua}=sk,P=this.parts={};
@@ -93,7 +93,7 @@ export class Biped{
   for(let i=0;i<=3;i++){const s=i/3,ring=[];for(let j=0;j<(arc?n+1:n);j++){const th=arc?arc[0]+(arc[1]-arc[0])*j/n:j/n*TAU,r=r0+(r1-r0)*s,y=y0+(y1-y0)*s+(i===3&&jag?jag*((j*7)%3-1):0);
     ring.push({p:[Math.cos(th)*r,y,Math.sin(th)*r*depth],w:weights?weights(s):this.W({Hips:1-.5*s,LeftUpLeg:.25*s,RightUpLeg:.25*s})})}ring.center=[0,y0+(y1-y0)*s,0];rings.push(ring)}
   this.m.loft(rings,{pick:()=>[garment,material],open:!!arc})}
- chain(garment,material,points,radii,w,sides=6){if(this.far){if(Math.max(...radii)<.011*(this.spec.P.legs+this.spec.P.torso+this.spec.P.head)/1.1&&garment!=='Weapon'&&garment!=='Body')return;sides=3;if(points.length>3){const k=[0,points.length>>1,points.length-1];points=k.map(i=>points[i]);radii=k.map(i=>radii[i]);if(Array.isArray(w)&&w.length>3)w=k.map(i=>w[i])}}const n=points.length,rings=[];let ref=null;
+ chain(garment,material,points,radii,w,sides=6){if(this.far){if(Math.max(...radii)<.011*(this.spec.P.legs+this.spec.P.torso+this.spec.P.head)/1.1&&garment!=='Weapon'&&garment!=='Body')return;sides=3;if(points.length>3&&garment!=='Body'){const k=[0,points.length>>1,points.length-1];points=k.map(i=>points[i]);radii=k.map(i=>radii[i]);if(Array.isArray(w)&&w.length>3)w=k.map(i=>w[i])}}const n=points.length,rings=[];let ref=null;
   for(let i=0;i<n;i++){const t=V.norm(V.sub(points[Math.min(n-1,i+1)],points[Math.max(0,i-1)])),u=V.norm(ref?V.sub(ref,V.mul(t,V.dot(ref,t))):V.cross(t,Math.abs(t[1])>.9?[1,0,0]:[0,1,0])),v=V.cross(t,u),wt=Array.isArray(w)?w[i]:w;ref=u;
    const ring=Array.from({length:this.n(sides)},(_,k)=>{const a=k/this.n(sides)*TAU;return {p:V.add(points[i],V.add(V.mul(u,Math.cos(a)*radii[i]),V.mul(v,Math.sin(a)*radii[i]))),w:wt}});ring.center=points[i];rings.push(ring)}
   this.m.loft(rings,{pick:()=>[garment,material],capStart:true,capEnd:true})}

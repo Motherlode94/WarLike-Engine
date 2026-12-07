@@ -83,7 +83,7 @@ test('weapons: in the fist on their own bone, dropped on death, and available as
 
 test('three levels of detail: LOD 1 and LOD 2 keep the rig, the clips and the materials with far fewer triangles',async()=>{
  for(const entry of bipeds){assert.equal(entry.lods.length,2,entry.id);assert.ok(LOD2_DETAIL<LOD1_DETAIL&&LOD1_DETAIL<1);const g=await load(entry);
-  assert.ok(entry.lods[1].triangles<.36*entry.triangles&&entry.lods[1].triangles<.75*entry.lods[0].triangles,entry.id+' LOD 2 '+entry.lods[1].triangles);assert.ok(entry.lods[1].distance>entry.lods[0].distance);
+  assert.ok(entry.lods[1].triangles<.4*entry.triangles&&entry.lods[1].triangles<.82*entry.lods[0].triangles,entry.id+' LOD 2 '+entry.lods[1].triangles);assert.ok(entry.lods[1].distance>entry.lods[0].distance);
   for(const lod of entry.lods){const low=await loadUrl(lod.url);assert.equal(lod.level,entry.lods.indexOf(lod)+1);assert.ok(lod.url.includes('/lod'+lod.level+'/'));
   assert.ok(lod.triangles<.6*entry.triangles,entry.id+' LOD '+lod.triangles+' / '+entry.triangles);
   assert.deepEqual(low.rig.nodes.map(n=>n.name).filter(n=>!['Body','Cloth','Armor','Weapon','Hat','Pack','Shield'].includes(n)&&!n.startsWith('WarLike_')),g.rig.nodes.map(n=>n.name).filter(n=>!['Body','Cloth','Armor','Weapon','Hat','Pack','Shield'].includes(n)&&!n.startsWith('WarLike_')),entry.id+' same bones');

@@ -93,14 +93,14 @@ Deux familles à deux jambes. Dans chacune, six **corps** différents : tailles 
 
 ### Gobelins
 
-| Espèce (id) | Rang, rôle | Taille | Silhouette | Clips propres | Triangles (LOD 0 / LOD 1) |
+| Espèce (id) | Rang, rôle | Taille | Silhouette | Clips propres | Triangles (LOD 0 / 1 / 2) |
 |---|---|---|---|---|---|
-| Gobelin éclaireur (`goblin-scout`) | commun, mêlée | 1,01 m | petit, grosse tête, yeux immenses, oreilles en lames, bandeau rouge, dague | Taunt, Sneak | 5694 / 2169 |
-| Gobelin brute (`goblin-brute`) | évolué, mêlée | 1,52 m | massif et voûté, épaules énormes, bras jusqu'aux genoux, mâchoire à défenses, harnais de fer, massue cloutée | Taunt, Sneak | 6116 / 2257 |
-| Gobelin chaman (`goblin-shaman`) | rare, lanceur de sorts | 1,20 m | grand et maigre, voûté, coiffe de plumes et de cornes, long nez crochu, mantelet de plumes, bâton à crâne | Taunt, Sneak | 6092 / 2509 |
-| Gobelin archer (`goblin-archer`) | commun, distance | 1,14 m | sec et haut sur jambes, capuche pointue, cache-œil, arc, carquois dans le dos | Taunt, Sneak, Shoot | 5298 / 2157 |
-| Gobelin artificier (`goblin-bomber`) | rare, distance | 0,99 m | court et rond, gros ventre, lunettes de cuivre, tablier à poches, tonnelet de poudre dans le dos, bombe à la main | Taunt, Sneak, Throw | 6096 / 2437 |
-| Chef gobelin (`goblin-chief`) | légendaire, boss | 2,37 m | colosse ventru de 2,3 m, couronne d'os et d'or, cape de fourrure à grand col, épaulières à crânes et défenses, étendard de trophées dans le dos, hachoir géant | Taunt, Sneak | 8216 / 3187 |
+| Gobelin éclaireur (`goblin-scout`) | commun, mêlée | 1,01 m | petit, grosse tête, yeux immenses, oreilles en lames, bandeau rouge, dague | Taunt, Sneak | 5694 / 2169 / 1701 |
+| Gobelin brute (`goblin-brute`) | évolué, mêlée | 1,52 m | massif et voûté, épaules énormes, bras jusqu'aux genoux, mâchoire à défenses, harnais de fer, massue cloutée | Taunt, Sneak | 6116 / 2257 / 1731 |
+| Gobelin chaman (`goblin-shaman`) | rare, lanceur de sorts | 1,20 m | grand et maigre, voûté, coiffe de plumes et de cornes, long nez crochu, mantelet de plumes, bâton à crâne | Taunt, Sneak | 6092 / 2509 / 1809 |
+| Gobelin archer (`goblin-archer`) | commun, distance | 1,14 m | sec et haut sur jambes, capuche pointue, cache-œil, arc, carquois dans le dos | Taunt, Sneak, Shoot | 5298 / 2157 / 1611 |
+| Gobelin artificier (`goblin-bomber`) | rare, distance | 0,99 m | court et rond, gros ventre, lunettes de cuivre, tablier à poches, tonnelet de poudre dans le dos, bombe à la main | Taunt, Sneak, Throw | 6096 / 2437 / 1793 |
+| Chef gobelin (`goblin-chief`) | légendaire, boss | 2,37 m | colosse ventru de 2,3 m, couronne d'os et d'or, cape de fourrure à grand col, épaulières à crânes et défenses, étendard de trophées dans le dos, hachoir géant | Taunt, Sneak | 8216 / 3187 / 1937 |
 
 Corps de chair, mâchoire articulée, longues oreilles mobiles, paupières qui clignent (`LidL`, `LidR`). Chaque gobelin a son visage : taille et inclinaison des yeux, arcade, pommettes, nez (crochu, en boule, pointu), dents (rangée, crocs, chicots, défenses), oreilles entaillées ou percées d'anneaux, cheveux, cicatrices, peintures de guerre, cache-œil. Mains à trois doigts de deux phalanges et pouce opposé, griffes, coudes, genoux, chevilles marqués.
 
@@ -108,31 +108,36 @@ Vêtements en couches : pagne, plastron ou tablier, ceinture à boucle et sacoch
 
 ### Squelettes
 
-| Espèce (id) | Rang, rôle | Taille | Silhouette | Clips propres | Triangles (LOD 0 / LOD 1) |
+| Espèce (id) | Rang, rôle | Taille | Silhouette | Clips propres | Triangles (LOD 0 / 1 / 2) |
 |---|---|---|---|---|---|
-| Squelette guerrier (`skeleton-warrior`) | commun, mêlée | 1,67 m | squelette droit, casque cabossé, épée rouillée levée, bouclier rond au bras gauche | Rattle, Rise | 6354 / 3054 |
-| Squelette archer (`skeleton-archer`) | commun, distance | 1,66 m | squelette élancé, capuchon en lambeaux, arc long, carquois | Rattle, Rise, Shoot | 6184 / 2842 |
-| Squelette mage (`skeleton-mage`) | rare, lanceur de sorts | 1,65 m | longue robe en lambeaux jusqu'au sol, grand col dressé, bâton à cristal, yeux bleus | Rattle, Rise, Cast | 6051 / 2869 |
-| Squelette colosse (`skeleton-brute`) | évolué, mêlée | 2,24 m | colosse voûté de 2,3 m, crâne de bête à cornes, cage thoracique énorme, massue d'os | Rattle, Rise | 6428 / 2908 |
-| Squelette rampant (`skeleton-crawler`) | commun, mêlée | 0,97 m | demi-squelette sans jambes, ventre à terre, se hisse sur ses bras, colonne traînante | Rattle, Rise | 5104 / 2556 |
-| Seigneur des os (`bone-lord`) | légendaire, boss | 3,04 m | géant de 3 m en armure noire et or, heaume couronné de cornes, feu d'âme dans la cage thoracique, épaulières à crânes et pointes, col de fourrure, cape déchirée, espadon de 2,5 m | Rattle, Rise, Cast | 9626 / 4720 |
+| Squelette guerrier (`skeleton-warrior`) | commun, mêlée | 1,67 m | squelette droit, casque cabossé, épée rouillée levée, bouclier rond au bras gauche | Rattle, Rise | 6354 / 3054 / 1850 |
+| Squelette archer (`skeleton-archer`) | commun, distance | 1,66 m | squelette élancé, capuchon en lambeaux, arc long, carquois | Rattle, Rise, Shoot | 6184 / 2842 / 1692 |
+| Squelette mage (`skeleton-mage`) | rare, lanceur de sorts | 1,65 m | longue robe en lambeaux jusqu'au sol, grand col dressé, bâton à cristal, yeux bleus | Rattle, Rise, Cast | 6051 / 2869 / 1746 |
+| Squelette colosse (`skeleton-brute`) | évolué, mêlée | 2,24 m | colosse voûté de 2,3 m, crâne de bête à cornes, cage thoracique énorme, massue d'os | Rattle, Rise | 6428 / 2908 / 2012 |
+| Squelette rampant (`skeleton-crawler`) | commun, mêlée | 0,97 m | demi-squelette sans jambes, ventre à terre, se hisse sur ses bras, colonne traînante | Rattle, Rise | 5104 / 2556 / 1968 |
+| Seigneur des os (`bone-lord`) | légendaire, boss | 3,04 m | géant de 3 m en armure noire et or, heaume couronné de cornes, feu d'âme dans la cage thoracique, épaulières à crânes et pointes, col de fourrure, cape déchirée, espadon de 2,5 m | Rattle, Rise, Cast | 9626 / 4720 / 3118 |
 
 Corps en os rigides : chaque os du modèle suit un seul os de l'armature, rien ne s'étire. Palettes d'os : ossuaire, crypte, cendre, ambre. La mort est un effondrement en tas ; `Rise` est le même tas qui se relève. Le rampant n'a pas de jambes : il se traîne sur les bras et n'a pas de saut.
 
 ### Armature
 
 - **Humanoïde aux noms Mixamo**, T-Pose, rotations de repos à l'identité, quelles que soient les proportions. L'Avatar humanoïde du moteur le reconnaît sans erreur ni avertissement (test).
-- Os de créature en plus : `Jaw` (mâchoire), `EarL` et `EarR` (gobelins), `Prop_Weapon` (arme tenue).
-- **Sockets** (os vides, pour le composant Socket 3D) : `Socket_RightHand`, `Socket_LeftHand`, `Socket_Head`, `Socket_Back`, `Socket_Hip`, et `Socket_Weapon` sur l'arme.
+- Os de créature en plus : `Jaw` (mâchoire), `Prop_Weapon` (arme tenue) ; gobelins : `EarL`, `EarR`, `LidL`, `LidR` (paupières), `BrowL`, `BrowR` (sourcils) ; squelettes : `GlowL`, `GlowR` (lueur des orbites).
+- **Sockets** (os vides, pour le composant Socket 3D) : `Socket_RightHand`, `Socket_LeftHand`, `Socket_Head`, `Socket_Back`, `Socket_BackLeft`, `Socket_BackRight` (omoplates : fourreau, carquois), `Socket_Hip`, `Socket_HipLeft`, `Socket_Shield` (avant-bras gauche), et `Socket_Weapon` sur l'os de l'arme.
 - Chaque espèce ajoute sa posture à tous les clips (dos voûté, genoux fléchis) ; les déplacements du bassin sont mis à l'échelle de ses jambes.
 
 ### Clips
 
-- Communs : `Idle`, `Walk`, `Run`, `Jump`, `Attack`, `Hit`, `Death`.
+- Communs : `Idle`, `Jump`, `Hit`, et trois groupes :
+  - **déplacement** : `Walk`, `WalkBack` (à reculons), `StrafeLeft`, `StrafeRight` (pas chassés), `Run`, `Charge` (course arme levée), `Dodge` (esquive) ;
+  - **attaque** : `Attack` (coup simple), `AttackHeavy` (armé au-dessus de la tête puis frappe en fente), `AttackCombo` (trois coups liés), `AttackLunge` (estoc) ;
+  - **mort** : `Death` (sur le dos ; effondrement en tas pour les squelettes), `DeathFront` (à genoux puis face contre terre), `DeathSpin` (vrille et chute sur le flanc). Le corps repose sur le sol quelle que soit sa corpulence, et l'arme est lâchée dans les trois.
+- Boss : `Slam` (saut et frappe au sol), `Roar` (rugissement).
+- **Expressions** : neuf clips de calque qui ne bougent que le visage (`Jaw`, paupières, sourcils, oreilles, lueur des orbites), à jouer sur un calque de l'Animator par-dessus n'importe quel clip du corps : `Face_Neutral`, `Face_Angry`, `Face_Happy`, `Face_Fear`, `Face_Pain`, `Face_Surprise`, `Face_Sleep`, `Face_Talk`, `Face_Blink`. Le catalogue les liste dans `faceClips`.
 - Gobelins : `Taunt` (provocation, mâchoire et oreilles), `Sneak` (marche accroupie).
 - Squelettes : `Rattle` (cliquetis des os et de la mâchoire), `Rise`.
 - Selon le rôle : `Shoot` (arc tenu de la main gauche, redressé pour le tir), `Cast` (bras levés), `Throw` (lancer).
-- `Walk` et `Run` se font sur place : c'est le jeu qui déplace la créature.
+- Tous les déplacements se font sur place : c'est le jeu qui déplace la créature.
 
 ### Équipement détachable
 
@@ -152,13 +157,30 @@ Corps en os rigides : chaque os du modèle suit un seul os de l'armature, rien n
 | Massue d'os | `warlike-creature-prop-bone-club` | 180 |
 | Bâton à cristal | `warlike-creature-prop-crystal-staff` | 119 |
 
+### Corps nus, équipement et couleurs
+
+- **Un corps nu par gobelin** : `goblin-<espèce>-base` (six modèles), le même corps et le même visage avec un pagne pour tout vêtement et sans arme. Il garde l'os `Prop_Weapon` et `Socket_Weapon` : une arme accrochée là est lâchée à la mort. Il a tous les clips de la famille, plus `Throw`, `Cast` et `Shoot`, pour composer ses propres classes dans WarLike Engine.
+- **Équipement en objets séparés** (`props/`, paquet « Équipement des créatures ») : 9 armes (origine dans le poing), et 14 pièces tirées des créatures, origine sur leur socket : coiffes (`<id>-headgear`, sur `Socket_Head`), paquetages (`<id>-pack`, sur `Socket_Back`), bouclier (`skeleton-warrior-shield`, sur `Socket_Shield`). Une coiffe est à la taille de la tête de son espèce (`madeFor` dans le catalogue) : sur une autre, régler l'échelle du socket.
+- **Couleurs dans l'Inspector** : chaque pièce a son matériau nommé (`materialColors`). Les palettes prêtes se combinent, chacune ne touche que ses matériaux : cinq peaux (`peau · forêt`, `marais`, `caverne`, `cendre`, `lune`), cinq teintures de clan pour les tissus (`clan · rouge`, `bleu`, `vert`, `noir`, `ocre`), quatre forges pour le métal (`forge · fer`, `bronze`, `fer noir`, `rouille`) ; quatre teintes d'os pour les squelettes.
+
 ### Niveaux de détail et colliders
 
-- **LOD 1** : `lod1/<id>.glb`, même armature, mêmes clips, mêmes matériaux, 30 à 45 % des triangles (moins de côtés, petites pièces retirées). Le catalogue le donne dans `lods`.
-- Le moteur ne change pas encore de niveau de détail tout seul : il sait seulement masquer un objet trop petit à l'écran (LOD Group). Le LOD 1 est prêt pour le jour où il le fera, ou pour être posé à la main dans les scènes chargées.
-- **Collider conseillé** : une capsule en mètres (`collider` du catalogue et du GLB : rayon, hauteur, centre), autour du corps seul, sans l'arme ni la cape. Le moteur ne l'applique pas de lui-même.
+| Niveau | Fichier | Géométrie | Animations | Textures | Distance conseillée |
+|---|---|---|---|---|---|
+| LOD 0 | `<id>.glb` | complète | toutes les clés | 64 px | jusqu'à 18 m |
+| LOD 1 | `lod1/<id>.glb` | 35 à 50 % des triangles | une clé sur deux | 64 px | 18 à 40 m |
+| LOD 2 | `lod2/<id>.glb` | 24 à 39 % : mains en moufles, tubes à trois côtés, petites pièces retirées, tête et cage thoracique gardées rondes | une clé sur trois | aucune (couleurs seules) | au-delà de 40 m |
 
-Planches : `docs/warlike-creatures/goblins.webp`, `skeletons.webp` (les six corps et leur silhouette), `goblin-chief.webp`, `bone-lord.webp` (vues, silhouette, sans couleur, LOD 1, clips).
+- Les trois niveaux ont la même armature, les mêmes clips (mêmes noms, mêmes durées, mêmes poses de début et de fin), les mêmes matériaux nommés et les neuf expressions.
+- Le catalogue donne les niveaux dans `lods` (`level`, `url`, `triangles`, `distance`).
+- **Le moteur ne change pas encore de maillage tout seul** : il sait seulement masquer un objet trop petit à l'écran (LOD Group). Les LOD sont des fichiers prêts, à échanger par script ou à poser à la main, jusqu'à ce que le moteur sache le faire.
+- **Animations non mutualisées** : le runtime lit les clips dans le fichier du modèle, il ne sait pas faire jouer à un LOD les clips d'un autre fichier. Chaque LOD embarque donc les siens, allégés. Les partager demandera une évolution du moteur.
+- **Chargement** : le catalogue (`js/assets/warlike-creatures.js`) ne contient que des adresses ; un GLB n'est téléchargé que lorsqu'un modèle est posé dans une scène, puis gardé en cache par le chargeur de modèles. Rien de la collection n'est téléchargé au démarrage du moteur.
+- **Collider recommandé** dans le catalogue (`collider`) : une capsule autour du corps, pieds au sol. Le moteur ne l'applique pas tout seul.
+
+Poids : 39 Mo pour les trois familles (LOD 0 : 21 Mo ; LOD 1 : 9 Mo ; LOD 2 : 6 Mo ; le reste en sprites, vignettes et props).
+
+Planches dans `docs/warlike-creatures/` : `goblins.webp`, `skeletons.webp` (les six corps et leur silhouette), `goblin-bases.webp` (corps nus), `expressions.webp`, `biped-clips.webp` (déplacements, attaques, morts), `lods.webp` (trois niveaux côte à côte), `goblin-chief.webp`, `bone-lord.webp` (vues, silhouette, sans couleur, LOD 1 et 2).
 
 ## Régénérer
 
@@ -180,7 +202,7 @@ Sources, dans `scripts/assets/warlike-creatures/` : `slimes.mjs` (corps, espèce
 - **Un seul niveau de détail**, suffisant à ces poids.
 - **Textures** : petites et procédurales, sans carte de normales.
 - **Stades d'évolution** : la collection 2D a trois stades par élément (bébé, adulte, ancien) ; la 3D n'a que l'équivalent du stade adulte.
-- **Slimes** : pas encore de LOD 1 ni de sockets (ils pèsent 1 000 à 3 500 triangles).
+- **Slimes** : pas encore de LOD ni de sockets (ils pèsent 1 000 à 3 500 triangles).
 - **Mains des bipèdes** : trois doigts rigides ; l'arme est posée dans le poing, les doigts ne se referment pas dessus.
 - **Squelette rampant** : ses clips debout hérités (Attack, Hit) sont joués à plat ventre ; à revoir à l'écran.
 - **Autres familles** (loups et quadrupèdes, golems, créatures végétales, esprits, dragons, autres boss) : à venir, une PR par famille.

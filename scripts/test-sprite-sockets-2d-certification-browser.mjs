@@ -44,6 +44,13 @@ const round=v=>v.map(n=>Math.round(n*100)/100);
 const near=(a,b,label)=>assert.ok(a.every((v,i)=>Math.abs(v-b[i])<.05||i===2&&Math.abs(((v-b[i])%360+540)%360-180)<.05),label+': got '+JSON.stringify(a)+' expected '+JSON.stringify(b));
 const pose=page=>inPage(page,`const h=state.entities.find(o=>o.name==='Hero'),t=state.entities.find(o=>o.name==='Torch');return {hero:{x:h.x,y:h.y,w:h.w,h:h.h,rotation:h.rotation||0,flipX:!!h.flipX,flipY:h.flipY===true,clip:h.spriteAnimation2d.activeClip,frame:h.spriteAnimation2d.editorFrame},torch:[t.x,t.y,t.rotation??0].map(n=>Math.round(n*100)/100)}`);
 const settle=page=>page.waitForTimeout(250);
+// In Play, sample inside a requestAnimationFrame callback: it runs after the renderer's callback of the same frame
+// and receives the same timestamp, so the frame computed here is the frame the renderer drew (and moved the torch to).
+const drawnSample=(page,prefix='/js/')=>page.evaluate(async prefix=>{const load=m=>globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__(prefix+m):import(prefix+m);
+ const [{state},{currentSpriteFrame2d}]=await Promise.all([load('core/state.js'),load('core/sprite-sockets-2d.js')]);
+ return new Promise(done=>requestAnimationFrame(now=>{const h=state.entities.find(o=>o.name==='Hero'),t=state.entities.find(o=>o.name==='Torch'),at=currentSpriteFrame2d(h,now/1000,state.playing);
+  done({at,hero:{x:h.x,y:h.y,w:h.w,h:h.h,rotation:h.rotation||0,flipX:!!h.flipX,flipY:h.flipY===true},torch:[t.x,t.y,t.rotation??0].map(n=>Math.round(n*100)/100)})}))},prefix);
+const onDrawnFrame=(q,label)=>{assert.ok(q.at,label+': a frame is drawn');near(q.torch,expected(q.hero,HAND[q.at.clip][q.at.frame]),label+' '+q.at.clip+' frame '+q.at.frame)};
 let browser,game;
 try{
  browser=await launch();
@@ -82,9 +89,8 @@ try{
  // ---- 4. Play, clip change, flips in Play, Stop -----------------------------------------------------------------------
  const before=await inPage(page,`return JSON.stringify(state.entities.map(o=>({id:o.id,x:o.x,y:o.y,r:o.rotation||0,clip:o.spriteAnimation2d?.activeClip,s:o.spriteAnimation2d?.sockets,c:o.socket2d})))`);
  await page.locator('#play').click();await until(page,new Function(`return (async()=>(await ${load('core/state.js')}).state.playing)()`));
- const visit=async(clip,hero=null,n=16)=>{const seen=new Map();for(let i=0;i<n;i++){const q=await pose(page);seen.set(JSON.stringify(q.torch),q);await page.waitForTimeout(70)}
-  const options=HAND[clip];for(const [,q] of seen)assert.ok(options.some(f=>{const e=expected(q.hero,f);return q.torch.every((v,i)=>Math.abs(v-e[i])<.05||i===2&&Math.abs(((v-e[i])%360+540)%360-180)<.05)}),clip+': '+JSON.stringify(q.torch)+' is a '+clip+' point');
-  return seen.size};
+ const visit=async(clip,n=16)=>{const frames=new Set();for(let i=0;i<n;i++){const q=await drawnSample(page);assert.equal(q.at.clip,clip);onDrawnFrame(q,'Play');frames.add(q.at.frame);await page.waitForTimeout(70)}
+  return frames.size};
  assert.equal(await visit('idle'),2,'Play: the torch visits both idle points');
  await inPage(page,`const A=await ${load('core/sprite-animation-2d.js')};A.switchSpriteClip2d(state.entities.find(o=>o.name==='Hero').spriteAnimation2d,'walk');notify()`);await page.waitForTimeout(120);
  assert.equal(await visit('walk'),2,'Play: after the transition, the walk points only');
@@ -121,11 +127,9 @@ try{
  game=await serve(folder);
  const gameErrors=[],gamePage=await play(context,game.origin,{errors:gameErrors});
  await until(gamePage,async()=>{const {state}=await globalThis.__WARLIKE_IMPORT__('js/core/state.js');return state.entities.some(o=>o.socket2d)});
- const seen=new Set();for(let n=0;n<16;n++){const q=await gamePage.evaluate(async()=>{const {state}=await globalThis.__WARLIKE_IMPORT__('js/core/state.js');const h=state.entities.find(o=>o.name==='Hero'),t=state.entities.find(o=>o.name==='Torch');
-   return {hero:{x:h.x,y:h.y,w:h.w,h:h.h,rotation:h.rotation||0,flipX:!!h.flipX,flipY:h.flipY===true},torch:[t.x,t.y,t.rotation??0].map(n=>Math.round(n*100)/100)}});
-  assert.ok(HAND.idle.some(f=>expected(q.hero,f).every((v,i)=>Math.abs(v-q.torch[i])<.05)),'exported game: '+JSON.stringify(q.torch));seen.add(JSON.stringify(q.torch));await gamePage.waitForTimeout(70)}
+ const seen=new Set();for(let n=0;n<16;n++){const q=await drawnSample(gamePage,'js/');onDrawnFrame(q,'exported game');seen.add(q.at.frame);await gamePage.waitForTimeout(70)}
  await gamePage.screenshot({path:path.join(output,'exported-game.png')});
- assert.equal(seen.size,2,'the exported game moves the torch over both idle points');assert.deepEqual(gameErrors,[]);
+ assert.equal(seen.size,2,'the exported game draws both idle frames, the torch on each one');assert.deepEqual(gameErrors,[]);
  checks.push('Web export: the torch follows the idle points ('+[...seen].join(' | ')+')');
  assert.deepEqual(errors,[]);
  report.result='PASS';

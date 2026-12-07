@@ -8,7 +8,7 @@ Référence 2D : Motherlode94/WarLike-Asset-Stores, assets/free/warlike-original
 
 | Collection | Appariés | 3D seulement | 2D seulement |
 |---|---|---|---|
-| Slime Adventure (slimes, gobelins, squelettes) | 10 | 21 | 0 |
+| Slime Adventure (slimes, gobelins, squelettes) | 10 | 27 | 0 |
 | Militaire | 119 | 14 | 14 |
 
 ## Règles de correspondance
@@ -32,7 +32,7 @@ Les couleurs de corps des dix slimes élémentaires 3D sont celles de la collect
 
 Slimes 3D sans équivalent 2D : `slime`, `slimelet`, `metal-slime`, `crystal-slime`, `knight-slime`, `mage-slime`, `giant-slime`, `king-slime`, `dragon-slime`.
 
-Autres familles, en 3D seulement pour l'instant : `goblin-scout`, `goblin-archer`, `goblin-shaman`, `goblin-bomber`, `goblin-brute`, `goblin-chief`, `skeleton-warrior`, `skeleton-archer`, `skeleton-mage`, `skeleton-brute`, `skeleton-crawler`, `bone-lord`.
+Autres familles, en 3D seulement pour l'instant : `goblin-scout`, `goblin-archer`, `goblin-shaman`, `goblin-bomber`, `goblin-brute`, `goblin-chief`, `goblin-scout-base`, `goblin-archer-base`, `goblin-shaman-base`, `goblin-bomber-base`, `goblin-brute-base`, `goblin-chief-base`, `skeleton-warrior`, `skeleton-archer`, `skeleton-mage`, `skeleton-brute`, `skeleton-crawler`, `bone-lord`.
 
 **Militaire.** 2D : `free-wlo2d-military-<pays>-<rôle>`. 3D : `warlike-military-<armée>-<rôle>[-<environnement>]`.
 

@@ -22,7 +22,7 @@ const bounds=(g,clip,phase)=>{const parts=deformGlbParts(g,pose(g,clip,phase)),m
 
 test('the creature GLB files, catalogues, sprites and identity sheet are up to date with their recipes',()=>{
  execFileSync(process.execPath,['scripts/assets/build-warlike-creatures.mjs','--check'],{cwd:new URL('..',import.meta.url),stdio:'pipe'});
- assert.deepEqual(warlikeCreatureModels3d.map(e=>e.id),[...SPECIES.map(s=>'warlike-creature-'+s.id),...PROPS.map(p=>'warlike-creature-prop-'+p.id)]);assert.equal(new Set(warlikeCreatureModels3d.map(e=>e.id)).size,warlikeCreatureModels3d.length);assert.deepEqual(slimes.map(e=>e.id),SLIMES.map(s=>'warlike-creature-'+s.id));
+ assert.deepEqual(warlikeCreatureModels3d.map(e=>e.id),[...SPECIES.map(s=>'warlike-creature-'+s.id),...PROPS.map(p=>'warlike-creature-prop-'+p.id),...warlikeCreatureModels3d.filter(e=>e.madeFor).map(e=>e.id)]);assert.equal(new Set(warlikeCreatureModels3d.map(e=>e.id)).size,warlikeCreatureModels3d.length);assert.deepEqual(slimes.map(e=>e.id),SLIMES.map(s=>'warlike-creature-'+s.id));
  const atlas=JSON.parse(readFileSync(file('assets/free/warlike/creatures/previews/atlas.json'),'utf8')).items;
  for(const e of warlikeCreatureModels3d){assert.ok(realModels3d.includes(e),e.id+' is in the 3D catalogue');assert.ok(atlas[e.thumbnailUrl?.split('/').pop()],e.id+' has a thumbnail');assert.deepEqual(e.taxonomy.games,['slime-adventure'])}
  for(const element of ['fire','water','ice','earth','wind','nature','lightning','poison','light','dark'])assert.equal(slimes.filter(e=>e.taxonomy.element===element&&e.taxonomy.tier==='elemental').length,1,element);
@@ -78,7 +78,7 @@ function silhouette(g){const parts=deformGlbParts(g,pose(g,'Idle',0)),pts=[];for
  const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(const p of pts)for(let a=0;a<3;a++){if(p[a]<lo[a])lo[a]=p[a];if(p[a]>hi[a])hi[a]=p[a]}const ext=Math.max(...hi.map((v,i)=>v-lo[i])),N=20,cells=new Set();
  for(const p of pts){const cell=a=>Math.min(N-1,Math.floor((p[a]-(lo[a]+hi[a])/2)/ext*N+N/2)),y=Math.min(N-1,Math.floor((p[1]-lo[1])/ext*N));cells.add('f'+cell(0)+':'+y);cells.add('s'+cell(2)+':'+y)}return cells}
 test('a species is a shape, not a colour: no two silhouettes are the same',async()=>{
- const shapes=[];for(const entry of creatures)shapes.push([entry.id,silhouette(await load(entry))]);let worst=['',0];
+ const shapes=[];for(const entry of creatures.filter(e=>!e.variantOf))shapes.push([entry.id,silhouette(await load(entry))]);let worst=['',0];
  for(let i=0;i<shapes.length;i++)for(let j=i+1;j<shapes.length;j++){const [a,b]=[shapes[i][1],shapes[j][1]],inter=[...a].filter(c=>b.has(c)).length,iou=inter/(a.size+b.size-inter);if(iou>worst[1])worst=[shapes[i][0]+' / '+shapes[j][0],iou];
   assert.ok(iou<.82,shapes[i][0]+' and '+shapes[j][0]+' are too alike ('+iou.toFixed(2)+')')}
  assert.ok(worst[1]>0,worst[0]);

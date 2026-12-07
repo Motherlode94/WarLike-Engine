@@ -93,10 +93,11 @@ if __name__ == '__main__':
             rest = posed(cid); f = square(rest)
             views = [label(render(rest, y, frame=f), t) for y, t in ((0, 'Face'), (90, 'Profil'), (180, 'Dos'), (35, '3/4'))]
             views += [label(render(rest, 35, frame=f, mode='silhouette'), 'Silhouette'), label(render(rest, 35, frame=f, mode='grey'), 'Sans couleur')]
-            if os.path.exists(os.path.join(DIR, 'lod1', cid + '.glb')): views.append(label(render(posed(cid, sub='lod1'), 35, frame=f), 'LOD 1'))
+            for level in ('lod1', 'lod2'):
+                if os.path.exists(os.path.join(DIR, level, cid + '.glb')): views.append(label(render(posed(cid, sub=level), 35, frame=f), level.upper().replace('LOD', 'LOD ')))
             # One or two telling moments of every clip the file has.
-            moments = {'Idle': [.25], 'Walk': [.3, .75], 'Run': [.45], 'Jump': [.55], 'Attack': [.3, .5], 'Cast': [.68], 'Hit': [.2], 'Death': [.45, 1], 'Spawn': [.62], 'Shoot': [.6], 'Throw': [.36, .5], 'Rise': [.4]}
-            meta_clips = [(c, ph) for c in posed.clips for ph in moments.get(c, [.5])][:16]
+            moments = {'Idle': [.25], 'Walk': [.3, .75], 'Run': [.45], 'Jump': [.55], 'Attack': [.3, .5], 'Cast': [.68], 'Hit': [.2], 'Death': [.45, 1], 'Spawn': [.62], 'Shoot': [.6], 'Throw': [.36, .5], 'Rise': [.4], 'WalkBack': [.3], 'StrafeLeft': [.25], 'StrafeRight': [.25], 'Charge': [.2], 'Dodge': [.5], 'AttackHeavy': [.45, .6], 'AttackCombo': [.24, .5, .76], 'AttackLunge': [.5], 'DeathFront': [.5, 1], 'DeathSpin': [.6, 1], 'Slam': [.42, .58], 'Roar': [.6]}
+            meta_clips = [(c, ph) for c in posed.clips if not c.startswith('Face_') for ph in moments.get(c, [.5])][:34]
             big = square(rest, extra=1.9); big = (big[0], big[1], -.12 * (big[1] - big[0]), .88 * (big[1] - big[0]))
             clips = [label(render(posed(cid, c, ph), 60, frame=big, size=240), '%s %.2f' % (c, ph)) for c, ph in meta_clips]
             a, b = row(views), row(clips); s = Image.new('RGB', (max(a.width, b.width), a.height + b.height + 30), (235, 236, 238)); s.paste(a, (0, 30)); s.paste(b, (0, a.height + 30)); ImageDraw.Draw(s).text((10, 9), cid, fill=(20, 20, 25))
@@ -115,5 +116,5 @@ if __name__ == '__main__':
         # Standalone weapons (props/*.glb): seen from the side, length upwards.
         props = os.path.join(DIR, 'props')
         for pid in sorted(f[:-4] for f in os.listdir(props) if f.endswith('.glb')) if os.path.isdir(props) and opt('--only') in (None, 'prop-') else []:
-            p = posed(pid, 'rest', 0, 'props'); render(p, 90, pitch=-58, frame=square(p, margin=.12), size=256).save(os.path.join(DIR, 'previews', 'prop-' + pid + '.webp'), quality=88)
+            p = posed(pid, 'rest', 0, 'props'); gear = pid.endswith(('-headgear', '-pack', '-shield')); (render(p, 30, frame=square(p, margin=.12), size=256) if gear else render(p, 90, pitch=-58, frame=square(p, margin=.12), size=256)).save(os.path.join(DIR, 'previews', 'prop-' + pid + '.webp'), quality=88)
         json.dump(dict(sorted(sizes.items())), open(meta_file, 'w'), indent=1, sort_keys=True); open(meta_file, 'a').write('\n')

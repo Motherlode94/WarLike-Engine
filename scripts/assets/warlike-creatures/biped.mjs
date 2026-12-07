@@ -26,15 +26,23 @@ export function bipedSkeleton(P,{extras=[],weapon=false}={}){
  const palm=s=>{const h=at(s+'Hand'),x=s==='Left'?1:-1;return [h[0]+x*hand*.5,h[1]-hand*.25,h[2]]};
  add('Socket_RightHand','RightHand',palm('Right'));add('Socket_LeftHand','LeftHand',palm('Left'));add('Socket_Head','Head',[0,headY+head,0]);
  add('Socket_Back','Spine2',[0,hipY+torso*.7,-(P.chestD??.12)-.04]);add('Socket_Hip','Hips',[-(P.hipR??hipW+.08),hipY,0]);
+ // More places to hang things: a shield on the left forearm, the left hip, both shoulder blades (sheaths, quivers).
+ add('Socket_Shield','LeftForeArm',[shoulder+ua+(arm-ua)*.5,shY,0]);add('Socket_HipLeft','Hips',[(P.hipR??hipW+.08),hipY,0]);
+ for(const [n,x] of [['Left',1],['Right',-1]])add('Socket_Back'+n,'Spine2',[x*shoulder*.5,hipY+torso*.82,-(P.chestD??.12)-.03]);
  if(weapon)add('Socket_Weapon','Prop_Weapon',palm('Right'));
  return {bones,prefix:M,pos:at,palm,hipY,shY,neckY,headY,knee,ankle,ua,P,scale:legs/.98,byShort:Object.fromEntries(bones.map(b=>[b.short,b]))};
 }
 
 // ---------------------------------------------------------------- Builder
 export class Biped{
- constructor(spec,{detail=1}={}){this.spec=spec;this.detail=detail;this.sk=bipedSkeleton(spec.P,{extras:spec.extras?.(spec.P)||[],weapon:!!spec.weapon});this.m=new SkinnedMesh();this.lod=detail<1;
+ constructor(spec,{detail=1}={}){this.spec=spec;this.detail=detail;this.sk=bipedSkeleton(spec.P,{extras:spec.extras?.(spec.P)||[],weapon:!!spec.weapon||!!spec.weaponBone});this.m=new SkinnedMesh();this.lod=detail<1;this.far=detail<.45;
+  // LOD 2 (seen from far away): coarse rounds, three-sided tubes, plain boxes, and the smallest pieces are left out.
+  if(this.far){const m=this.m,S=(spec.P.legs+spec.P.torso+spec.P.head)/1.1,e=m.ellipsoid.bind(m),t=m.tube.bind(m),b=m.bevelBox.bind(m);
+   m.ellipsoid=(g,mat,c,r,w,o={})=>{if(Math.max(...r)<(g==='Body'?.014:.04)*S)return;e(g,mat,c,r,w,{...o,segments:Math.min(o.segments??8,5),rings:Math.min(o.rings??4,3)})};
+   m.tube=(g,mat,p0,p1,r0,r1,w,o={})=>{if(Math.max(r0,r1)<(g==='Body'?.004:.013)*S&&g!=='Weapon')return;t(g,mat,p0,p1,r0,r1,w,{...o,sides:Math.min(o.sides??6,g==='Weapon'?4:3)})};
+   m.bevelBox=(g,mat,c,size,w,o={})=>{if(Math.max(...size)<(g==='Body'?.025:.05)*S&&g!=='Weapon')return;b(g,mat,c,size,w,{...o,bevel:0})}}
   for(const [name,m] of Object.entries(spec.materials))this.m.material(name,m.color,m)}
- n(sides){return Math.max(4,Math.round(sides*this.detail))}
+ n(sides){return Math.max(this.far?3:4,Math.round(sides*this.detail))}
  W(o){return Object.fromEntries(Object.entries(o).map(([k,v])=>[this.sk.byShort[k]?.name||k,v]))}
  part(origin,dir,u,v,rows,sides){return new Part({origin,dir,u,v,sides:this.n(sides),keys:rows.map(([t,w,f,b,weights,dv=0])=>({t,w,f,b,du:0,dv,weights:this.W(weights),bust:0}))})}
  loft(part,garment,material,{t0=part.keys[0].t,t1=part.keys.at(-1).t,grow=0,arc=null,capStart=false,capEnd=false,smoothShade=true}={}){const {rings}=part.rings(t0,t1,{grow,arc});this.m.loft(rings,{pick:()=>[garment,material],open:!!arc,capStart,capEnd,smooth:smoothShade})}
@@ -52,7 +60,7 @@ export class Biped{
    this.loft(P['leg'+s],'Body',skin,{capStart:true})}
   return P}
  // Joints of a flesh body: rounded shoulders, elbows and knee caps, wrist and ankle bones.
- joints(B,{skin='Skin'}={}){const {sk,m}=this,{shoulder,arm,hipW}=sk.P,{shY,ua,knee,ankle}=sk,r=B.arm,l=B.leg;
+ joints(B,{skin='Skin'}={}){if(this.far)return;const {sk,m}=this,{shoulder,arm,hipW}=sk.P,{shY,ua,knee,ankle}=sk,r=B.arm,l=B.leg;
   for(const [s,x] of [['Left',1],['Right',-1]]){const seg=this.n(8),rg=this.n(5);
    m.ellipsoid('Body',skin,[x*(shoulder+r[0]*.1),shY+r[0]*.22,0],[r[0]*1.38,r[0]*1.2,r[0]*1.3],this.W({[s+'Shoulder']:.4,[s+'Arm']:.6}),{segments:seg,rings:rg});
    m.ellipsoid('Body',skin,[x*(shoulder+ua),shY,-r[2]*.45],[r[2]*1.15,r[2]*1.12,r[2]*1.2],this.W({[s+'Arm']:.5,[s+'ForeArm']:.5}),{segments:seg,rings:rg});
@@ -64,7 +72,7 @@ export class Biped{
  extremities({skin='Skin',claw='Claw',fingers=3,toes=3,handScale=1,footScale=1}={}){const {sk,m}=this,{foot,hipW,shoulder,arm}=sk.P,h=sk.P.hand*handScale,X0=shoulder+arm;
   for(const [s,x] of [['Left',1],['Right',-1]]){const w=this.W({[s+'Hand']:1}),wf=this.W({[s+'HandIndex1']:1}),at=(dx,dy,dz)=>[x*(X0+h*dx),sk.shY+h*dy,h*dz];
    m.ellipsoid('Body',skin,at(.4,-.02,0),[h*.44,h*.18,h*.42],w,{segments:this.n(8),rings:this.n(5)});
-   for(let i=0;i<fingers;i++){const z=(fingers===1?0:(i/(fingers-1)-.5))*.62,len=1-.12*Math.abs(i-(fingers-1)/2);
+   if(this.far)m.tube('Body',skin,at(.7,-.02,0),at(1.4,-.2,0),h*.3,h*.08,wf,{sides:4});else for(let i=0;i<fingers;i++){const z=(fingers===1?0:(i/(fingers-1)-.5))*.62,len=1-.12*Math.abs(i-(fingers-1)/2);
     if(this.lod){m.tube('Body',skin,at(.72,-.02,z),at(.72+.72*len,-.2,z*1.1),h*.09,h*.03,wf,{sides:4});continue}
     m.ellipsoid('Body',skin,at(.74,0,z),[h*.1,h*.095,h*.1],w,{segments:6,rings:4});m.tube('Body',skin,at(.74,0,z),at(.74+.38*len,-.05,z*1.06),h*.082,h*.07,wf,{sides:5});
     m.ellipsoid('Body',skin,at(.74+.38*len,-.05,z*1.06),[h*.078,h*.075,h*.078],wf,{segments:5,rings:3});m.tube('Body',skin,at(.74+.38*len,-.05,z*1.06),at(.74+.68*len,-.19,z*1.1),h*.066,h*.05,wf,{sides:5,capStart:false});
@@ -85,7 +93,7 @@ export class Biped{
   for(let i=0;i<=3;i++){const s=i/3,ring=[];for(let j=0;j<(arc?n+1:n);j++){const th=arc?arc[0]+(arc[1]-arc[0])*j/n:j/n*TAU,r=r0+(r1-r0)*s,y=y0+(y1-y0)*s+(i===3&&jag?jag*((j*7)%3-1):0);
     ring.push({p:[Math.cos(th)*r,y,Math.sin(th)*r*depth],w:weights?weights(s):this.W({Hips:1-.5*s,LeftUpLeg:.25*s,RightUpLeg:.25*s})})}ring.center=[0,y0+(y1-y0)*s,0];rings.push(ring)}
   this.m.loft(rings,{pick:()=>[garment,material],open:!!arc})}
- chain(garment,material,points,radii,w,sides=6){const n=points.length,rings=[];let ref=null;
+ chain(garment,material,points,radii,w,sides=6){if(this.far){if(Math.max(...radii)<.011*(this.spec.P.legs+this.spec.P.torso+this.spec.P.head)/1.1&&garment!=='Weapon'&&garment!=='Body')return;sides=3;if(points.length>3){const k=[0,points.length>>1,points.length-1];points=k.map(i=>points[i]);radii=k.map(i=>radii[i]);if(Array.isArray(w)&&w.length>3)w=k.map(i=>w[i])}}const n=points.length,rings=[];let ref=null;
   for(let i=0;i<n;i++){const t=V.norm(V.sub(points[Math.min(n-1,i+1)],points[Math.max(0,i-1)])),u=V.norm(ref?V.sub(ref,V.mul(t,V.dot(ref,t))):V.cross(t,Math.abs(t[1])>.9?[1,0,0]:[0,1,0])),v=V.cross(t,u),wt=Array.isArray(w)?w[i]:w;ref=u;
    const ring=Array.from({length:this.n(sides)},(_,k)=>{const a=k/this.n(sides)*TAU;return {p:V.add(points[i],V.add(V.mul(u,Math.cos(a)*radii[i]),V.mul(v,Math.sin(a)*radii[i]))),w:wt}});ring.center=points[i];rings.push(ring)}
   this.m.loft(rings,{pick:()=>[garment,material],capStart:true,capEnd:true})}
@@ -98,10 +106,62 @@ export class Biped{
 // Poses use the parameters of warlike-characters/animations.mjs (degrees, metres for a 1.83 m human). A creature
 // adds its stance to every clip (hunch, bent knees…) and scales the hip offsets by its leg length.
 const cyc=(p,shift=0)=>Math.sin((p+shift)*TAU),human=name=>CLIPS.find(c=>c.name===name);
+// Side step: the leading leg opens, the other closes; the body stays facing forward.
+const strafe=(p,side)=>{const s=cyc(p),c=cyc(p,.25),up=Math.max(0,c),up2=Math.max(0,-c);return {...base,dy:-.03-.02*Math.abs(s),lean:4,hipsRoll:-side*3*s,LlegOut:6+13*s*side,RlegOut:6-13*s*side,Lknee:14+34*up,Lleg:8+16*up,Rknee:14+34*up2,Rleg:8+16*up2,armDown:60,swing:14,elbow:50,look:side*-10}};
+// Faces: layer clips that only move the jaw, the lids, the brows, the ears (and the eye glow of the undead),
+// so an Animator layer can play one over any body clip. Values: jaw (degrees), lid (1 shut, -1 wide open),
+// brow (1 raised, -1 lowered), frown (degrees, inner end down), ears (degrees, + up), glow (scale of the eye glow).
+const hold=v=>()=>v;
+export const BIPED_FACES={
+ Face_Neutral:{duration:.5,frames:2,jaw:hold(1.5)},
+ Face_Angry:{duration:.5,frames:2,jaw:hold(15),lid:hold(.25),brow:hold(-.9),frown:hold(22),ears:hold(-18),glow:hold(1.7)},
+ Face_Happy:{duration:1.2,loop:true,frames:12,jaw:p=>24+6*cyc(p),lid:hold(.35),brow:hold(.7),frown:hold(-8),ears:p=>12+5*cyc(p),glow:p=>1.15+.1*cyc(p)},
+ Face_Fear:{duration:.8,loop:true,frames:12,jaw:p=>30+3*cyc(p*2),lid:hold(-1),brow:hold(1),frown:hold(-20),ears:p=>-30+3*cyc(p*3),glow:p=>.6+.15*cyc(p*3)},
+ Face_Pain:{duration:.5,frames:2,jaw:hold(8),lid:hold(1),brow:hold(-.6),frown:hold(-14),ears:hold(-26),glow:hold(.45)},
+ Face_Surprise:{duration:.5,frames:2,jaw:hold(38),lid:hold(-1),brow:hold(1),ears:hold(16),glow:hold(1.4)},
+ Face_Sleep:{duration:3,loop:true,frames:12,jaw:p=>5+3*cyc(p),lid:hold(1),brow:hold(-.2),ears:p=>-14+2*cyc(p),glow:hold(.05)},
+ Face_Talk:{duration:1.6,loop:true,frames:32,jaw:p=>9+9*cyc(p*4)*(.6+.4*cyc(p*1.5)),brow:p=>.3*cyc(p*2),ears:p=>4*cyc(p*2)},
+ Face_Blink:{duration:.22,frames:6,lid:p=>Math.sin(p*PI),jaw:hold(1.5)},
+};
+export const FACE_CLIPS=Object.keys(BIPED_FACES);
+export function sampleFaceClips(creature){const {sk,spec}=creature,d=spec.lidDrop||.02,out=[];
+ for(const [name,c] of Object.entries(BIPED_FACES)){const times=[],rotation={},translation={},scale={},set=(map,bone,value)=>(map[bone]??=[]).push(value.map(x=>+x.toFixed(6)));
+  for(let i=0;i<=c.frames;i++){const p=i/c.frames,ph=c.loop?p%1:p;times.push(+(p*c.duration).toFixed(5));
+   if(sk.byShort.Jaw&&c.jaw)set(rotation,'Jaw',Q(['x',c.jaw(ph)]));
+   if(sk.byShort.LidL&&c.lid)for(const lid of ['LidL','LidR']){const b=c.lid(ph);set(translation,lid,[0,-d*b*(b<0?.45:1),d*.25*Math.max(0,b)])}
+   if(sk.byShort.BrowL&&(c.brow||c.frown))for(const [b,x] of [['BrowL',1],['BrowR',-1]]){set(translation,b,[0,d*.9*(c.brow?.(ph)??0),0]);set(rotation,b,Q(['z',-x*(c.frown?.(ph)??0)]))}
+   if(c.ears)for(const [e,sign] of [['EarL',1],['EarR',-1]])if(sk.byShort[e])set(rotation,e,Q(['z',sign*c.ears(ph)]));
+   if(c.glow)for(const e of ['GlowL','GlowR'])if(sk.byShort[e]){const g=c.glow(ph);set(scale,e,[g,g,g])}}
+  if(Object.keys(rotation).length+Object.keys(translation).length+Object.keys(scale).length)out.push({name,duration:c.duration,loop:!!c.loop,times,rotation,translation,scale})}
+ return out}
 export const BIPED_CLIPS={
  Idle:human('Idle'),Walk:human('Walk'),Run:human('Run'),Jump:human('Jump'),Attack:{...human('Attack'),jaw:p=>18*Math.sin(Math.min(1,p*1.6)*PI)},
  Hit:{name:'Hit',duration:.5,loop:false,frames:14,at:p=>track([[0,{...base}],[.2,{...base,lean:-16,twist:14,nod:-18,dz:-.06,knee:14,leg:8,LarmDown:50,Lswing:-20,RarmDown:56,Rswing:-10,elbow:40}],[.55,{...base,lean:-8,twist:8,nod:-8,dz:-.08,knee:10,leg:5}],[1,{...base}]],p),jaw:p=>25*Math.sin(Math.min(1,p*2)*PI)},
  Death:{...human('Death'),jaw:p=>30*smooth(p*3)},
+ // Moving: backwards, sideways, a charge with the weapon raised, a hop aside.
+ WalkBack:{name:'WalkBack',duration:1.15,loop:true,frames:24,at:p=>{const o=human('Walk').at(1-p);return {...o,lean:-5,look:0,nod:4}}},
+ StrafeLeft:{name:'StrafeLeft',duration:.9,loop:true,frames:20,at:p=>strafe(p,1)},StrafeRight:{name:'StrafeRight',duration:.9,loop:true,frames:20,at:p=>strafe(p,-1)},
+ Charge:{name:'Charge',duration:.62,loop:true,frames:20,at:p=>{const o=human('Run').at(p);return {...o,lean:(o.lean||0)+9,nod:-12,RarmDown:-58+6*cyc(p*2),Rswing:-18,Relbow:58,LarmDown:40,Lswing:36+10*cyc(p),Lelbow:70}},jaw:p=>22+6*cyc(p*2),ears:()=>-14,blink:()=>-.6},
+ Dodge:{name:'Dodge',duration:.6,loop:false,frames:18,at:p=>track([[0,{...base}],[.2,{...base,dy:-.12,knee:50,leg:26,hipsRoll:-8,lean:10}],[.5,{...base,dx:.16,dy:.1,hipsRoll:16,LlegOut:26,RlegOut:-14,knee:30,leg:14,armDown:40,lean:6,look:-20}],[.78,{...base,dx:.06,dy:-.1,knee:46,leg:24,hipsRoll:4,lean:12,look:-14}],[1,{...base}]],p),ears:()=>-10},
+ // Attacks: a heavy overhead blow with a wind-up, three linked strikes, a lunging thrust.
+ AttackHeavy:{name:'AttackHeavy',duration:1.35,loop:false,frames:30,at:p=>track([[0,{...base}],[.22,{...base,dy:-.06,knee:26,leg:14,lean:-8,twist:-18,RarmDown:-40,Rswing:-10,Relbow:70,LarmDown:20,Lswing:30,Lelbow:40}],
+  [.45,{...base,dy:.03,lean:-16,nod:-14,twist:-8,RarmDown:-84,Rswing:-10,Relbow:96,LarmDown:-60,Lswing:10,Lelbow:80,Lleg:16,Rleg:-10}],[.58,{...base,dy:-.16,dz:.12,lean:34,nod:6,twist:14,RarmDown:44,Rswing:78,Relbow:6,LarmDown:50,Lswing:-10,Lelbow:30,Lleg:34,Lknee:46,Rleg:-22,Rknee:30}],
+  [.76,{...base,dy:-.17,dz:.12,lean:36,nod:10,twist:14,RarmDown:52,Rswing:70,Relbow:10,LarmDown:54,Lswing:-10,Lelbow:30,Lleg:34,Lknee:48,Rleg:-22,Rknee:32}],[1,{...base}]],p),jaw:p=>34*Math.sin(Math.min(1,Math.max(0,p-.3)*2)*PI),ears:p=>-16*Math.sin(Math.min(1,p*1.2)*PI),blink:p=>-.7*Math.sin(Math.min(1,p*1.4)*PI)},
+ AttackCombo:{name:'AttackCombo',duration:1.5,loop:false,frames:34,at:p=>track([[0,{...base}],[.12,{...base,RarmDown:-30,Rswing:-40,Relbow:50,twist:-26,lean:-2,Lswing:25}],[.24,{...base,RarmDown:30,Rswing:80,Relbow:8,twist:26,lean:12,Lleg:12,Rleg:-8,Lswing:-20}],
+  [.38,{...base,RarmDown:20,Rswing:96,Relbow:60,twist:34,lean:8,Lleg:12,Rleg:-8}],[.5,{...base,RarmDown:10,Rswing:-30,Relbow:10,twist:-30,lean:10,Lleg:-6,Rleg:14,Rknee:14}],[.64,{...base,RarmDown:70,Rswing:-20,Relbow:100,twist:-20,lean:-4,dz:-.04,Rleg:-10,Lleg:8}],
+  [.76,{...base,RarmDown:8,Rswing:84,Relbow:2,twist:30,lean:22,dz:.14,Lleg:36,Lknee:40,Rleg:-24,Rknee:14}],[.88,{...base,RarmDown:14,Rswing:80,Relbow:6,twist:26,lean:20,dz:.14,Lleg:34,Lknee:40,Rleg:-22,Rknee:14}],[1,{...base}]],p),jaw:p=>14+12*Math.abs(cyc(p*1.5))},
+ AttackLunge:{name:'AttackLunge',duration:.8,loop:false,frames:22,at:p=>track([[0,{...base}],[.28,{...base,dz:-.08,dy:-.08,knee:30,leg:16,lean:6,twist:-30,RarmDown:60,Rswing:-30,Relbow:110,LarmDown:40,Lswing:50,Lelbow:30}],
+  [.48,{...base,dz:.3,dy:-.14,lean:26,twist:32,RarmDown:6,Rswing:88,Relbow:2,LarmDown:60,Lswing:-40,Lelbow:20,Lleg:44,Lknee:54,Rleg:-34,Rknee:8,Rfoot:-20}],[.7,{...base,dz:.3,dy:-.14,lean:24,twist:28,RarmDown:10,Rswing:84,Relbow:6,LarmDown:60,Lswing:-36,Lelbow:20,Lleg:44,Lknee:54,Rleg:-32,Rknee:10,Rfoot:-20}],[1,{...base}]],p),jaw:p=>20*Math.sin(Math.min(1,p*1.5)*PI)},
+ // Bosses: a leap and a two-handed ground slam; a roar.
+ Slam:{name:'Slam',duration:1.9,loop:false,frames:38,at:p=>track([[0,{...base}],[.2,{...base,dy:-.22,knee:70,leg:38,foot:-20,lean:20,armDown:50,swing:-30,elbow:30}],[.42,{...base,dy:.34,knee:30,leg:26,lean:-18,nod:-16,armDown:-80,swing:-6,elbow:50}],
+  [.56,{...base,dy:-.3,knee:86,leg:52,foot:-26,lean:44,nod:10,armDown:36,swing:80,elbow:6}],[.8,{...base,dy:-.3,knee:86,leg:52,foot:-26,lean:46,nod:14,armDown:40,swing:76,elbow:8}],[1,{...base}]],p),jaw:p=>36*Math.sin(Math.min(1,Math.max(0,p-.3)*1.8)*PI),ears:()=>-16,blink:p=>-.7*Math.sin(p*PI)},
+ Roar:{name:'Roar',duration:2,loop:false,frames:34,at:p=>track([[0,{...base}],[.2,{...base,lean:16,nod:14,armDown:50,swing:30,elbow:70,knee:20,leg:10,dy:-.05}],[.4,{...base,lean:-16,nod:-30,armDown:30,swing:-34,elbow:40,legOut:8,knee:12,leg:4,shrug:10}],
+  [.8,{...base,lean:-14,nod:-28,armDown:32,swing:-36,elbow:44,legOut:8,knee:12,leg:4,shrug:10,look:6*cyc(p*6)}],[1,{...base}]],p),jaw:p=>44*smooth((p-.25)*6)*(1-smooth((p-.82)*6)),ears:p=>-22*smooth((p-.25)*6)*(1-smooth((p-.82)*6)),blink:p=>-.8*smooth((p-.25)*6)*(1-smooth((p-.82)*6))},
+ // Other deaths: on the knees then face down; spun round and dropped on the side.
+ DeathFront:{name:'DeathFront',duration:1.7,loop:false,frames:34,at:p=>track([[0,{...base}],[.16,{...base,lean:-10,nod:-22,armDown:50,elbow:40,twist:8}],[.42,{...base,dy:-.46,knee:118,leg:26,foot:-34,lean:14,nod:20,armDown:60,elbow:20}],[.7,{...base,hipsPitch:52,dy:-.6,dz:.2,knee:96,leg:8,foot:20,lean:20,nod:10,armDown:20,swing:30,elbow:50}],
+  [1,{...base,hipsPitch:86,dy:-.84,dz:.44,knee:14,leg:2,foot:66,lean:2,nod:-16,look:54,LarmDown:-34,Lswing:-4,Lelbow:8,RarmDown:52,Rswing:-4,Relbow:8,legOut:8}]],p),jaw:p=>30*smooth(p*3)},
+ DeathSpin:{name:'DeathSpin',duration:1.5,loop:false,frames:32,at:p=>track([[0,{...base}],[.2,{...base,twist:40,lean:-12,nod:-20,hipsYaw:30,RarmDown:-10,Rswing:-40,Relbow:40,LarmDown:40,Lswing:40,Lleg:10,Rleg:-10,knee:14}],[.5,{...base,hipsYaw:120,hipsRoll:30,dy:-.3,knee:60,leg:30,twist:20,lean:10,armDown:40,elbow:50}],
+  [.78,{...base,hipsYaw:170,hipsRoll:70,dy:-.7,dx:.12,Lknee:70,Lleg:40,Rknee:30,Rleg:10,lean:14,nod:10,armDown:74,elbow:60,swing:24}],[1,{...base,hipsYaw:180,hipsRoll:88,dy:-.82,dx:.16,Lknee:76,Lleg:46,Rknee:24,Rleg:6,lean:12,nod:8,look:-10,LarmDown:70,Lswing:50,Lelbow:60,RarmDown:84,Rswing:30,Relbow:30}]],p),jaw:p=>30*smooth(p*3)},
  // Goblins.
  Taunt:{name:'Taunt',duration:1.6,loop:true,frames:24,at:p=>({...base,dy:.03*Math.abs(cyc(p*2)),knee:16+10*cyc(p*2),leg:8+5*cyc(p*2),lean:-6,nod:-10,LarmDown:-30+10*cyc(p*2),Lswing:20,Lelbow:70,RarmDown:-20-12*cyc(p*2),Rswing:25,Relbow:60+20*cyc(p*2),twist:8*cyc(p)}),jaw:p=>14+12*cyc(p*4),ears:p=>10*cyc(p*2)},
  Sneak:{name:'Sneak',duration:1.3,loop:true,frames:24,at:p=>{const s=cyc(p),c=cyc(p,.25);return {...base,dy:-.2,lean:26,nod:-22,Lleg:52+20*s,Rleg:52-20*s,Lknee:92+26*Math.max(0,c),Rknee:92+26*Math.max(0,-c),Lfoot:-40,Rfoot:-40,armDown:58,swing:30,elbow:70,look:10*s}}},
@@ -126,18 +186,22 @@ const withStance=(o,stance,amount=1)=>{const out={...o};for(const [k,v] of Objec
 const conj=q=>[-q[0],-q[1],-q[2],q[3]],rot=(q,v)=>{const u=[q[0],q[1],q[2]],c=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],t=c(u,v).map(k=>2*k),t2=c(u,t);return v.map((k,i)=>k+q[3]*t[i]+t2[i])};
 const slerp=(a,b,t)=>{let d=a[0]*b[0]+a[1]*b[1]+a[2]*b[2]+a[3]*b[3];if(d<0){b=b.map(v=>-v);d=-d}if(d>.9995){const q=a.map((v,i)=>v+(b[i]-v)*t),l=Math.hypot(...q);return q.map(v=>v/l)}const th=Math.acos(d),s=Math.sin(th);return a.map((v,i)=>v*Math.sin((1-t)*th)/s+b[i]*Math.sin(t*th)/s)};
 // Samples the clips of a species: [[output name, library key], …]. hold:'up' keeps the weapon upright in the fist.
-export function sampleBipedClips(creature,list){const {sk,spec}=creature,k=sk.scale,armed=!!sk.byShort.Prop_Weapon,UP=new Set(['Idle','Walk','Run','Jump','Hit','Taunt','Rattle']);
- return list.map(([name,key,reverse])=>{const c=BIPED_CLIPS[key||name];if(!c)throw Error('Clip inconnu : '+(key||name));const times=[],rotation={},translation={},scale={};let last=null;
+export function sampleBipedClips(creature,list){const {sk,spec}=creature,k=sk.scale,B=spec.body,lying=B?Math.max(B.bellyD,B.backD,B.chestD)*.92:.09*sk.scale,armed=!!sk.byShort.Prop_Weapon,UP=new Set(['Idle','Walk','Run','Jump','Hit','Taunt','Rattle','WalkBack','StrafeLeft','StrafeRight','Dodge']);
+ return list.map(([name,key,reverse])=>{const c=BIPED_CLIPS[key||name],dying=name.startsWith('Death');if(!c)throw Error('Clip inconnu : '+(key||name));const times=[],rotation={},translation={},scale={};let last=null;
   const params=ph=>{let o=c.at(ph);if(spec.hold==='up'&&UP.has(name)){o=Object.fromEntries(Object.entries(o).filter(([key])=>!/^R(arm|swing|elbow|foreRoll|wrist)/.test(key)));o={...o,RarmDown:o.armDown??74,Rswing:o.swing??0,Relbow:o.elbow??12,...STAFF_POSE,Rgrip:60}}
-   o=withStance(o,spec.stance,name==='Death'&&!spec.deathKeepsStance?1-smooth(ph*2.5):1);for(const d of ['dx','dy','dz'])if(o[d])o[d]*=k;return o};
-  const drop=armed&&name==='Death',release=drop?forward(params(.2),sk).RightHand:null,g=V.sub(sk.palm('Right'),sk.pos('RightHand'));
+   o=withStance(o,spec.stance,dying&&!spec.deathKeepsStance?1-smooth(ph*2.5):1);for(const d of ['dx','dy','dz'])if(o[d])o[d]*=k;if(dying&&o.dy<-(sk.hipY-lying))o.dy=-(sk.hipY-lying);
+   // A body on the ground rests on it: lift the hips until the head, the chest, the hands and the feet are above it.
+   if(dying&&!spec.deathKeepsStance){const fk=forward(o,sk),P=sk.P,at=n=>fk[n]?.p[1]??1e9,mid=(fk.Head.p[1]+fk.HeadTop_End.p[1])/2,low=Math.min(mid-P.head*.48,at('Spine2')-lying,at('Hips')-lying,...['Left','Right'].flatMap(s=>[at(s+'Hand')-P.hand*.3,at(s+'HandIndex4')-P.hand*.2,at(s+'ForeArm')-P.hand*.4]));
+    if(low<0)o.dy=(o.dy||0)-low}
+   return o};
+  const drop=armed&&dying,release=drop?forward(params(.2),sk).RightHand:null,g=V.sub(sk.palm('Right'),sk.pos('RightHand'));
   // On the ground: the weapon's length (+Z) lies flat, pointing away to the front right.
-  const ground=(()=>{const ex=[.8,0,-.6],ey=[0,1,0],ez=[.6,0,.8],m=[[ex[0],ey[0],ez[0]],[ex[1],ey[1],ez[1]],[ex[2],ey[2],ez[2]]],tr=m[0][0]+m[1][1]+m[2][2],s=Math.sqrt(tr+1)*2,q=[(m[2][1]-m[1][2])/s,(m[0][2]-m[2][0])/s,(m[1][0]-m[0][1])/s,s/4];return {q,p:V.sub([-.34*k,.05,.3*k],rot(q,g))}})();
+  const ground=(()=>{const flat=spec.weaponLies==='x',ex=flat?[0,1,0]:[.8,0,-.6],ey=flat?[-.8,0,.6]:[0,1,0],ez=[.6,0,.8],m=[[ex[0],ey[0],ez[0]],[ex[1],ey[1],ez[1]],[ex[2],ey[2],ez[2]]],tr=m[0][0]+m[1][1]+m[2][2],s=Math.sqrt(tr+1)*2,q=[(m[2][1]-m[1][2])/s,(m[0][2]-m[2][0])/s,(m[1][0]-m[0][1])/s,s/4];return {q,p:V.sub([-.34*k,.05,.3*k],rot(q,g))}})();
   for(let i=0;i<=c.frames;i++){const p=i/c.frames;times.push(+(p*c.duration).toFixed(5));const ph=reverse?1-p:c.loop?p%1:p,o=params(ph),{rotations,offset}=pose(o),set=(map,bone,value)=>(map[bone]??=[]).push(value.map(x=>+x.toFixed(6)));
    for(const [b,q] of Object.entries(rotations))set(rotation,M+b,q);set(translation,M+'Hips',offset);
    if(sk.byShort.Jaw)set(rotation,'Jaw',Q(['x',(c.jaw?.(ph)??0)+(name==='Idle'?2+2*cyc(ph):0)]));
    // Eyelids: a blink in Idle and Taunt, shut when hit and in death.
-   if(sk.byShort.LidL){const b=c.blink?c.blink(ph):name==='Idle'?(ph>.45&&ph<.55?Math.sin((ph-.45)/.1*PI):0):name==='Death'?smooth(ph*3):name==='Hit'?Math.sin(Math.min(1,ph*1.6)*PI):0;for(const lid of ['LidL','LidR'])set(translation,lid,[0,-(spec.lidDrop||.02)*b,(spec.lidDrop||.02)*.25*b])}
+   if(sk.byShort.LidL){const b=c.blink?c.blink(ph):name==='Idle'?(ph>.45&&ph<.55?Math.sin((ph-.45)/.1*PI):0):dying?smooth(ph*3):name==='Hit'?Math.sin(Math.min(1,ph*1.6)*PI):0;for(const lid of ['LidL','LidR'])set(translation,lid,[0,-(spec.lidDrop||.02)*b*(b<0?.45:1),(spec.lidDrop||.02)*.25*Math.max(0,b)])}
    for(const [e,sign] of [['EarL',1],['EarR',-1]])if(sk.byShort[e])set(rotation,e,Q(['z',sign*((c.ears?.(ph)??0)+4*cyc(ph*(c.loop?2:1),.1))]));
    for(const [b,f] of Object.entries(spec.motion||{}))if(sk.byShort[b]){const v=f(ph,name,c);if(v.r)set(rotation,b,v.r);if(v.t)set(translation,b,v.t);if(v.s)set(scale,b,v.s)}
    if(armed){let q=[0,0,0,1],t=[0,0,0];if(drop&&ph>.2){const hand=forward(o,sk).RightHand,s=Math.min(1,(ph-.2)/.3),world={q:slerp(release.q,ground.q,smooth(s)),p:[release.p[0]+(ground.p[0]-release.p[0])*s,release.p[1]+(ground.p[1]-release.p[1])*s*s,release.p[2]+(ground.p[2]-release.p[2])*s]};

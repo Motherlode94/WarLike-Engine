@@ -7,13 +7,13 @@ import {WEAPONS as GOBLIN_WEAPONS} from './goblins.mjs';
 const bone=(color='#e6dcc4')=>({color,roughness:.55,texture:'bone'}),cloth=(color,o={})=>({color,roughness:.9,texture:'cloth',...o}),metal=(color,o={})=>({color,metallic:.85,roughness:.5,texture:'iron',...o}),rusty=(color,o={})=>({color,metallic:.6,roughness:.7,texture:'rust',...o}),leather=(color='#4a3222')=>({color,roughness:.8,texture:'leather'}),gold=(color='#c9a23a')=>({color,metallic:.92,roughness:.32,texture:'gold'});
 const COMMON=glow=>({Bone:bone(),Socket:{color:'#16120f',roughness:.8},EyeGlow:{color:glow,emissive:glow,glow:2.4,roughness:.3}});
 const TINTS={ossuaire:{Bone:'#e6dcc4'},crypte:{Bone:'#b9c2b0'},cendre:{Bone:'#8f8a84'},ambre:{Bone:'#d8b070'}};
-const extras=o=>P=>[['Jaw','Head',[0,P.legs+P.torso+P.neck+P.head*.3,-o.rz*.3]]];
+const extras=o=>P=>{const cy=P.legs+P.torso+P.neck+P.head*.5*1.05,ry=P.head*.5;return [['Jaw','Head',[0,P.legs+P.torso+P.neck+P.head*.3,-o.rz*.3]],...[1,-1].map(x=>['Glow'+(x>0?'L':'R'),'Head',[x*o.rx*.42,cy-ry*.05,o.rz*.92+(o.snout||0)*.15]])]};
 
 // Skull: cranium, eye sockets with a glow, nose hole, teeth, hinged jaw. snout > 0: beast skull.
 function skull(g,{rx,rz,snout=0,horns=0}){const {sk,m}=g,ry=sk.P.head*.5,cy=sk.headY+ry*1.05,w=g.W({Head:1}),jw={Jaw:1};
  m.ellipsoid('Body','Bone',[0,cy+ry*.1,-.005],[rx,ry*.92,rz],w,{segments:g.n(12),rings:g.n(7)});
  m.bevelBox('Body','Bone',[0,cy-ry*.5,rz*.42+snout*.5],[rx*1.15,ry*.42,rz*.9+snout],w,{bevel:.3});
- for(const x of [1,-1]){const e=[x*rx*.42,cy-ry*.05,rz*.86+snout*.15];m.ellipsoid('Body','Socket',e,[rx*.26,ry*.26,rz*.12],w,{segments:g.n(8),rings:g.n(5)});m.ellipsoid('Body','EyeGlow',V.add(e,[0,0,rz*.06]),[rx*.09,ry*.1,rz*.05],w,{segments:6,rings:4});
+ for(const x of [1,-1]){const e=[x*rx*.42,cy-ry*.05,rz*.86+snout*.15];m.ellipsoid('Body','Socket',e,[rx*.26,ry*.26,rz*.12],w,{segments:g.n(8),rings:g.n(5)});m.ellipsoid('Body','EyeGlow',V.add(e,[0,0,rz*.1]),[rx*.14,ry*.15,rz*.06],{['Glow'+(x>0?'L':'R')]:1},{segments:6,rings:4});
   if(horns)g.chain('Body','Bone',[[x*rx*.8,cy+ry*.5,0],[x*(rx+horns*.5),cy+ry*.9,-horns*.1],[x*(rx+horns*.7),cy+ry*.9+horns*.6,horns*.25]],[rx*.28,rx*.2,.008],w,6)}
  m.bevelBox('Body','Socket',[0,cy-ry*.38,rz*.9+snout],[rx*.16,ry*.2,.02],w,{bevel:.4});
  // Teeth on the skull and on the jaw; the jaw hangs from its hinge.
@@ -122,7 +122,8 @@ export const SKELETONS=[
    tatters(g,sk.hipY+.1,sk.hipY-.75,.28,'Lining',{arc:[HALF-.45,HALF+.45]})}},
 ];
 for(const spec of SKELETONS)spec.palettes=TINTS;
-const BASE=[['Idle'],['Walk'],['Run'],['Jump'],['Attack'],['Hit'],['Death','Collapse'],['Rattle'],['Rise','Collapse',true]];
+const BASE=[['Idle'],['Walk'],['WalkBack'],['StrafeLeft'],['StrafeRight'],['Run'],['Charge'],['Jump'],['Dodge'],['Attack'],['AttackHeavy'],['AttackCombo'],['AttackLunge'],['Hit'],['Death','Collapse'],['DeathFront'],['DeathSpin'],['Rattle'],['Rise','Collapse',true]];
+for(const spec of SKELETONS)if(spec.role==='boss')spec.clips=[...(spec.clips||[]),['Slam'],['Roar']];
 export const skeletonClipList=spec=>spec.clipList||[...BASE,...(spec.clips||[])];
 export function buildSkeleton(spec,options){const g=new Biped({...spec,extras:extras(spec.skull)},options);bones(g,spec.frame);skull(g,spec.skull);spec.dress(g);
  if(spec.weapon)WEAPONS[spec.weapon](g,g.heldWeight(),g.grip('Right'),spec.weaponScale||spec.P.legs/.86);return g}

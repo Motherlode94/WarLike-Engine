@@ -79,6 +79,16 @@
    86
   ]
  },
+ "goblin-archer-base": {
+  "iso": [
+   39,
+   83
+  ],
+  "side": [
+   28,
+   81
+  ]
+ },
  "goblin-bomber": {
   "iso": [
    49,
@@ -86,6 +96,16 @@
   ],
   "side": [
    52,
+   72
+  ]
+ },
+ "goblin-bomber-base": {
+  "iso": [
+   47,
+   74
+  ],
+  "side": [
+   37,
    72
   ]
  },
@@ -99,6 +119,16 @@
    109
   ]
  },
+ "goblin-brute-base": {
+  "iso": [
+   85,
+   104
+  ],
+  "side": [
+   43,
+   109
+  ]
+ },
  "goblin-chief": {
   "iso": [
    123,
@@ -107,6 +137,16 @@
   "side": [
    155,
    204
+  ]
+ },
+ "goblin-chief-base": {
+  "iso": [
+   116,
+   159
+  ],
+  "side": [
+   62,
+   158
   ]
  },
  "goblin-scout": {
@@ -119,6 +159,16 @@
    71
   ]
  },
+ "goblin-scout-base": {
+  "iso": [
+   44,
+   74
+  ],
+  "side": [
+   30,
+   71
+  ]
+ },
  "goblin-shaman": {
   "iso": [
    40,
@@ -127,6 +177,16 @@
   "side": [
    38,
    97
+  ]
+ },
+ "goblin-shaman-base": {
+  "iso": [
+   38,
+   80
+  ],
+  "side": [
+   35,
+   82
   ]
  },
  "ice-slime": {

@@ -41,7 +41,7 @@
  },
  "counts": {
   "paired": 129,
-  "3d-only": 35,
+  "3d-only": 41,
   "2d-only": 14
  },
  "rows": [
@@ -430,6 +430,90 @@
    "rendered2d": [
     "warlike-creature-side-goblin-chief",
     "warlike-creature-iso-goblin-chief"
+   ],
+   "sprite2d": [],
+   "note": "Famille sans collection 2D dessinée à ce jour : la fiche identity.json sert de référence.",
+   "status": "3d-only"
+  },
+  {
+   "collection": "slime-adventure",
+   "family": "goblin",
+   "key": "goblin/goblin-scout-base",
+   "name": "Gobelin éclaireur (corps nu)",
+   "model3d": "warlike-creature-goblin-scout-base",
+   "rendered2d": [
+    "warlike-creature-side-goblin-scout-base",
+    "warlike-creature-iso-goblin-scout-base"
+   ],
+   "sprite2d": [],
+   "note": "Famille sans collection 2D dessinée à ce jour : la fiche identity.json sert de référence.",
+   "status": "3d-only"
+  },
+  {
+   "collection": "slime-adventure",
+   "family": "goblin",
+   "key": "goblin/goblin-archer-base",
+   "name": "Gobelin archer (corps nu)",
+   "model3d": "warlike-creature-goblin-archer-base",
+   "rendered2d": [
+    "warlike-creature-side-goblin-archer-base",
+    "warlike-creature-iso-goblin-archer-base"
+   ],
+   "sprite2d": [],
+   "note": "Famille sans collection 2D dessinée à ce jour : la fiche identity.json sert de référence.",
+   "status": "3d-only"
+  },
+  {
+   "collection": "slime-adventure",
+   "family": "goblin",
+   "key": "goblin/goblin-shaman-base",
+   "name": "Gobelin chaman (corps nu)",
+   "model3d": "warlike-creature-goblin-shaman-base",
+   "rendered2d": [
+    "warlike-creature-side-goblin-shaman-base",
+    "warlike-creature-iso-goblin-shaman-base"
+   ],
+   "sprite2d": [],
+   "note": "Famille sans collection 2D dessinée à ce jour : la fiche identity.json sert de référence.",
+   "status": "3d-only"
+  },
+  {
+   "collection": "slime-adventure",
+   "family": "goblin",
+   "key": "goblin/goblin-bomber-base",
+   "name": "Gobelin artificier (corps nu)",
+   "model3d": "warlike-creature-goblin-bomber-base",
+   "rendered2d": [
+    "warlike-creature-side-goblin-bomber-base",
+    "warlike-creature-iso-goblin-bomber-base"
+   ],
+   "sprite2d": [],
+   "note": "Famille sans collection 2D dessinée à ce jour : la fiche identity.json sert de référence.",
+   "status": "3d-only"
+  },
+  {
+   "collection": "slime-adventure",
+   "family": "goblin",
+   "key": "goblin/goblin-brute-base",
+   "name": "Gobelin brute (corps nu)",
+   "model3d": "warlike-creature-goblin-brute-base",
+   "rendered2d": [
+    "warlike-creature-side-goblin-brute-base",
+    "warlike-creature-iso-goblin-brute-base"
+   ],
+   "sprite2d": [],
+   "note": "Famille sans collection 2D dessinée à ce jour : la fiche identity.json sert de référence.",
+   "status": "3d-only"
+  },
+  {
+   "collection": "slime-adventure",
+   "family": "goblin",
+   "key": "goblin/goblin-chief-base",
+   "name": "Chef gobelin (corps nu)",
+   "model3d": "warlike-creature-goblin-chief-base",
+   "rendered2d": [
+    "warlike-creature-side-goblin-chief-base",
+    "warlike-creature-iso-goblin-chief-base"
    ],
    "sprite2d": [],
    "note": "Famille sans collection 2D dessinée à ce jour : la fiche identity.json sert de référence.",

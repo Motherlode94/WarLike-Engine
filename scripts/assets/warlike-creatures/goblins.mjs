@@ -10,9 +10,16 @@ const iron=(color='#8d9298',o={})=>({color,metallic:.85,roughness:.42,texture:'i
 const boneM=(color='#e8dfc8')=>({color,roughness:.5,texture:'bone'}),fur=(color='#6a563e')=>({color,roughness:.95,texture:'fur'});
 const COMMON={Eye:{color:'#f2c93a',emissive:'#f2c93a',glow:.7,roughness:.25},Pupil:{color:'#15110b',roughness:.3},Mouth:{color:'#4a1620',roughness:.6},Tooth:boneM('#efe6cf'),Claw:{color:'#2e2a22',roughness:.5},Hair:{color:'#1e1a1c',roughness:.8}};
 // Skins shared by every goblin: one species, several tribes.
-const TRIBES=skin=>({forêt:{Skin:skin},marais:{Skin:'#5f8f7a'},caverne:{Skin:'#8a8f9a'},cendre:{Skin:'#a0694a'}});
+const TRIBES=skin=>({'peau · forêt':{Skin:skin},'peau · marais':{Skin:'#5f8f7a'},'peau · caverne':{Skin:'#8a8f9a'},'peau · cendre':{Skin:'#a0694a'},'peau · lune':{Skin:'#b9b4d0'}});
+// Clan colours dye the cloth; forge colours change the metal. A palette only touches its own materials,
+// so a skin, a clan and a forge combine.
+const DYED=['Cloth','Bandana','Hood','Banner','Lining'],FORGED=['Iron','Rust'];
+const CLANS={'clan · rouge':'#a8322a','clan · bleu':'#2f5f9a','clan · vert':'#3f6a34','clan · noir':'#2c2a30','clan · ocre':'#c08a2e'},FORGES={'forge · fer':'#8d9298','forge · bronze':'#b0803a','forge · fer noir':'#3c3e46','forge · rouille':'#8a5a3a'};
+const palettesOf=spec=>{const has=list=>list.filter(k=>spec.materials[k]),out={...TRIBES(spec.materials.Skin.color)};
+ if(has(DYED).length)for(const [n,c] of Object.entries(CLANS))out[n]=Object.fromEntries(has(DYED).map(k=>[k,c]));
+ if(has(FORGED).length)for(const [n,c] of Object.entries(FORGES))out[n]=Object.fromEntries(has(FORGED).map(k=>[k,c]));return out};
 const extras=o=>P=>{const headY=P.legs+P.torso+P.neck,ry=P.head*.5,cy=headY+ry,ex=o.rx*(o.eye?.spacing??.46);
- return [['Jaw','Head',[0,headY+ry*.55,-o.rz*.1]],['EarL','Head',[o.rx*.86,cy+ry*.05,-o.rz*.08]],['EarR','Head',[-o.rx*.86,cy+ry*.05,-o.rz*.08]],['LidL','Head',[ex,cy+ry*.06,o.rz*.8]],['LidR','Head',[-ex,cy+ry*.06,o.rz*.8]]]};
+ return [['Jaw','Head',[0,headY+ry*.55,-o.rz*.1]],['EarL','Head',[o.rx*.86,cy+ry*.05,-o.rz*.08]],['EarR','Head',[-o.rx*.86,cy+ry*.05,-o.rz*.08]],['LidL','Head',[ex,cy+ry*.06,o.rz*.8]],['LidR','Head',[-ex,cy+ry*.06,o.rz*.8]],['BrowL','Head',[ex,cy+ry*.4,o.rz*.85]],['BrowR','Head',[-ex,cy+ry*.4,o.rz*.85]]]};
 
 // ---------------------------------------------------------------- Face
 // eye: size, spacing, slant (degrees, + = angry), squint (0..1), patch ('L' or 'R'). nose: kind (hook, bulb,
@@ -37,9 +44,9 @@ function head(g,h){const {sk,m}=g,{rx,rz}=h,ry=sk.P.head*.5,cy=sk.headY+ry,w=g.W
   m.ellipsoid('Body','Eye',e,[rx*.23*eye.size,ry*.2*eye.size,rz*.13],w,{segments:g.n(10),rings:g.n(6),rotate:[0,yaw,0]});
   m.bevelBox('Body','Pupil',V.add(e,[x*-.003,0,rz*.115]),[rx*.055,ry*.27*eye.size,.012],w,{bevel:.45,rotate:[0,yaw,0]});
   // Upper lid (it blinks), heavier when the goblin squints; lower lid; brow.
-  m.ellipsoid('Body','Skin',V.add(e,[0,ry*(.2-.1*eye.squint)*eye.size,rz*.02]),[rx*.27*eye.size,ry*.13*eye.size,rz*.15],lid,{segments:g.n(8),rings:g.n(4),rotate:[0,yaw,-x*eye.slant]});
+  m.ellipsoid('Body','Skin',V.add(e,[0,ry*(.3-.12*eye.squint)*eye.size,rz*.015]),[rx*.28*eye.size,ry*.2*eye.size,rz*.16],lid,{segments:g.n(8),rings:g.n(4),rotate:[0,yaw,-x*eye.slant]});
   if(!g.lod)m.ellipsoid('Body','Skin',V.add(e,[0,-ry*.2*eye.size,rz*.01]),[rx*.24*eye.size,ry*.07,rz*.13],w,{segments:6,rings:3,rotate:[0,yaw,0]});
-  m.bevelBox('Body','Hair',V.add(e,[0,ry*.34*eye.size,rz*.07]),[rx*.56,ry*.1*(h.brow?.thick||1),rz*.2],w,{bevel:.4,rotate:[0,yaw,-x*(h.brow?.angle??eye.slant*1.4)]})}
+  m.bevelBox('Body','Hair',V.add(e,[0,ry*.34*eye.size,rz*.07]),[rx*.56,ry*.1*(h.brow?.thick||1),rz*.2],{['Brow'+side]:1},{bevel:.4,rotate:[0,yaw,-x*(h.brow?.angle??eye.slant*1.4)]})}
  if(eye.patch){const y=cy+ry*.1;m.tube('Hat','Leather',[0,y-.008,.005],[0,y+.008,.005],rx*1.03,rx*1.03,w,{sides:g.n(12),squash:rz/rx})}
  // Nose.
  const nb=[0,cy-ry*.06,rz*.92];
@@ -52,7 +59,7 @@ function head(g,h){const {sk,m}=g,{rx,rz}=h,ry=sk.P.head*.5,cy=sk.headY+ry,w=g.W
   const pts=ear.notch===(x>0?'L':'R')?[top,mid,V.lerp(mid,tip,.45),V.lerp(V.lerp(mid,tip,.5),low,.5),V.lerp(mid,tip,.62),tip,low,bot]:[top,mid,tip,low,bot];
   for(let i=1;i<pts.length-1;i++)g.plate('Body','Skin',x>0?[pts[0],pts[i],pts[i+1]]:[pts[0],pts[i+1],pts[i]],rx*.11,wt);
   g.chain('Body','Skin',[V.lerp(top,bot,.5),V.lerp(V.lerp(top,bot,.5),tip,.5),tip],[rx*.16,rx*.1,.004],wt,5);
-  if(ear.ring===(x>0?'L':'R')||ear.ring==='both'){const c=V.add(low,[0,-rx*.12,0]);for(let i=0;i<7;i++){const a=i/7*TAU,b=(i+1)/7*TAU,r=rx*.13;m.tube('Hat','Ring',[c[0],c[1]+Math.sin(a)*r,c[2]+Math.cos(a)*r],[c[0],c[1]+Math.sin(b)*r,c[2]+Math.cos(b)*r],rx*.03,rx*.03,wt,{sides:4,capStart:false,capEnd:false})}}}
+  if(ear.ring===(x>0?'L':'R')||ear.ring==='both'){const c=V.add(low,[0,-rx*.12,0]);for(let i=0;i<7;i++){const a=i/7*TAU,b=(i+1)/7*TAU,r=rx*.13;m.tube('Body','Ring',[c[0],c[1]+Math.sin(a)*r,c[2]+Math.cos(a)*r],[c[0],c[1]+Math.sin(b)*r,c[2]+Math.cos(b)*r],rx*.03,rx*.03,wt,{sides:4,capStart:false,capEnd:false})}}}
  // Hair, scars, war paint.
  if(h.hair==='mohawk')for(let i=0;i<(g.lod?3:6);i++){const a=-.5+i*.34,p=[0,cy+ry*Math.cos(a)*.96,rz*Math.sin(-a)*.9+.01];m.tube('Body','Hair',p,V.add(p,[0,ry*(.5+.12*(i%2))*Math.cos(a*.6),-ry*.25*Math.sin(-a)-ry*.1]),rx*.16,.004,w,{sides:4})}
  if(h.hair==='topknot'){m.ellipsoid('Body','Hair',[0,cy+ry*1.08,-rz*.2],[rx*.24,ry*.2,rx*.24],w,{segments:g.n(8),rings:g.n(4)});g.chain('Body','Hair',[[0,cy+ry*1.2,-rz*.2],[0,cy+ry*1.6,-rz*.35],[0,cy+ry*1.5,-rz*.75]],[rx*.16,rx*.14,.006],w,5);m.tube('Hat','Ring',[0,cy+ry*.98,-rz*.2],[0,cy+ry*1.05,-rz*.2],rx*.2,rx*.2,w,{sides:g.n(8)})}
@@ -175,7 +182,7 @@ export const GOBLINS=[
    for(const s of ['Left','Right']){bracer(g,s,'Leather',{band:'Iron',spikes:3,grow:.014});greave(g,s,'Leather',{knee:'Rust',grow:.012,t1:.8})}}},
  {id:'goblin-chief',name:'Chef gobelin',tier:'legendary',role:'boss',P:{legs:.8,torso:.96,neck:.05,head:.56,shoulder:.54,arm:1.0,hand:.2,hipW:.23,foot:.4,chestD:.36,hipR0:.44,hipD0:.85},lidDrop:.03,
   silhouette:'colosse ventru de 2,3 m, couronne d\'os et d\'or, cape de fourrure à grand col, épaulières à crânes et défenses, étendard de trophées dans le dos, hachoir géant',
-  stance:{lean:12,nod:-10,knee:12,leg:7,foot:-5,dy:-.022,armDown:-12,elbow:14,shrug:4},weapon:'cleaver',weaponScale:1.9,clips:[['Taunt']],
+  stance:{lean:12,nod:-10,knee:12,leg:7,foot:-5,dy:-.022,armDown:-12,elbow:14,shrug:4},weapon:'cleaver',weaponScale:1.9,weaponLies:'x',clips:[['Taunt']],
   body:{hip:.37,hipD:.28,belly:.47,bellyD:.45,backD:.31,chest:.47,chestD:.35,neck:.15,arm:[.165,.15,.11,.13,.09],leg:[.19,.17,.125,.12,.085]},
   head:{rx:.27,rz:.285,ear:{len:.3,up:.35,notch:'R',ring:'both'},nose:{kind:'bulb',len:.11},eye:{size:.78,spacing:.42,slant:18,squint:.4},brow:{angle:24,thick:1.6},tusks:.15,teeth:'fangs',scar:'L',paint:'brow',jaw:{chin:1.3,under:.12},cheeks:1.2},
   materials:{Skin:hide('#44703a'),Cloth:cloth('#7a2424'),Leather:leather('#3f2c1e'),Iron:iron('#8a8f95'),Rust:rust('#7a6a5a'),Wood:wood(),Bone:boneM(),Fur:fur('#5a4a3a'),FurLight:fur('#c8b89a'),Gold:gold(),Gem:{color:'#e03a4a',emissive:'#e03a4a',glow:1.6,roughness:.2},Paint:{color:'#c0281e',roughness:.7},Banner:cloth('#8a1f1f'),Ring:gold(),...COMMON},
@@ -202,9 +209,19 @@ export const GOBLINS=[
    for(const x of [1,-1]){g.chain('Pack','Leather',[[px+x*.33,top-.14,pz],[px+x*.34,top-.3,pz+.01]],[.005,.005],back,4);m.ellipsoid('Pack','Bone',[px+x*.34,top-.36,pz+.01],[.055,.065,.06],back,{segments:g.n(7),rings:g.n(4)})}}},
 ];
 // Skin palettes: the same goblin from another tribe (a colour, not a species).
-for(const spec of GOBLINS)spec.palettes=TRIBES(spec.materials.Skin.color);
-const BASE=[['Idle'],['Walk'],['Run'],['Jump'],['Attack'],['Hit'],['Death'],['Taunt'],['Sneak']];
+for(const spec of GOBLINS){spec.palettes=palettesOf(spec);spec.lidDrop=+(spec.P.head*.5*.3*(spec.head.eye?.size??1)).toFixed(4)}
+// Every goblin: moving, three attacks, three deaths. A chief also slams and roars.
+const BASE=[['Idle'],['Walk'],['WalkBack'],['StrafeLeft'],['StrafeRight'],['Run'],['Charge'],['Jump'],['Dodge'],['Sneak'],['Attack'],['AttackHeavy'],['AttackCombo'],['AttackLunge'],['Hit'],['Death'],['DeathFront'],['DeathSpin'],['Taunt']];
 export const goblinClipList=spec=>[...BASE,...(spec.clips||[]).filter(([n])=>!BASE.some(([b])=>b===n))];
+// The same goblin with nothing on but a loincloth and no weapon: the body a game dresses and arms itself
+// (weapons, hats and packs are separate props that hang on the sockets). It has every clip of the family.
+const NAKED=['Skin','Cloth','Eye','Pupil','Mouth','Tooth','Claw','Hair','Ring','Paint'];
+export const GOBLIN_BASES=GOBLINS.map(spec=>{const head={...spec.head,eye:{...spec.head.eye}};delete head.eye.patch;
+ return {...spec,id:spec.id+'-base',name:spec.name+' (corps nu)',variantOf:spec.id,head,weapon:null,weaponBone:true,leftHand:null,hold:null,weaponScale:null,silhouette:'le corps du '+spec.name.toLowerCase()+', pagne seul, sans arme ni équipement',
+  clips:[['Throw'],['Cast'],['Shoot'],...(spec.role==='boss'?[['Slam'],['Roar']]:[])],dress(g){loincloth(g)},
+  materials:Object.fromEntries(Object.entries(spec.materials).filter(([k])=>NAKED.includes(k)))}});
+for(const spec of GOBLIN_BASES)spec.palettes=palettesOf(spec);
+for(const spec of GOBLINS)if(spec.role==='boss')spec.clips=[...(spec.clips||[]),['Slam'],['Roar']];
 export function buildGoblin(spec,options){const g=new Biped({...spec,extras:extras(spec.head)},options);g.flesh(spec.body);g.joints(spec.body);g.extremities();head(g,spec.head);spec.dress(g);
  if(spec.weapon)WEAPONS[spec.weapon](g,g.heldWeight(),g.grip('Right'),spec.weaponScale||spec.P.legs/.42*.75);return g}
 export const sampleGoblinClips=g=>sampleBipedClips(g,goblinClipList(g.spec));

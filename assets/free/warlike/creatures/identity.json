@@ -989,35 +989,89 @@
    ],
    "translucent": [],
    "palettes": {
-    "forêt": {
+    "peau · forêt": {
      "Skin": "#7fae4e"
     },
-    "marais": {
+    "peau · marais": {
      "Skin": "#5f8f7a"
     },
-    "caverne": {
+    "peau · caverne": {
      "Skin": "#8a8f9a"
     },
-    "cendre": {
+    "peau · cendre": {
      "Skin": "#a0694a"
+    },
+    "peau · lune": {
+     "Skin": "#b9b4d0"
+    },
+    "clan · rouge": {
+     "Cloth": "#a8322a",
+     "Bandana": "#a8322a"
+    },
+    "clan · bleu": {
+     "Cloth": "#2f5f9a",
+     "Bandana": "#2f5f9a"
+    },
+    "clan · vert": {
+     "Cloth": "#3f6a34",
+     "Bandana": "#3f6a34"
+    },
+    "clan · noir": {
+     "Cloth": "#2c2a30",
+     "Bandana": "#2c2a30"
+    },
+    "clan · ocre": {
+     "Cloth": "#c08a2e",
+     "Bandana": "#c08a2e"
+    },
+    "forge · fer": {
+     "Iron": "#8d9298"
+    },
+    "forge · bronze": {
+     "Iron": "#b0803a"
+    },
+    "forge · fer noir": {
+     "Iron": "#3c3e46"
+    },
+    "forge · rouille": {
+     "Iron": "#8a5a3a"
     }
    },
    "equipment": [
-    "Hat",
     "Cloth",
+    "Hat",
     "Weapon"
    ],
    "weapon": "warlike-creature-prop-goblin-dagger",
    "clips": [
     "Idle",
     "Walk",
+    "WalkBack",
+    "StrafeLeft",
+    "StrafeRight",
     "Run",
+    "Charge",
     "Jump",
+    "Dodge",
+    "Sneak",
     "Attack",
+    "AttackHeavy",
+    "AttackCombo",
+    "AttackLunge",
     "Hit",
     "Death",
+    "DeathFront",
+    "DeathSpin",
     "Taunt",
-    "Sneak"
+    "Face_Neutral",
+    "Face_Angry",
+    "Face_Happy",
+    "Face_Fear",
+    "Face_Pain",
+    "Face_Surprise",
+    "Face_Sleep",
+    "Face_Talk",
+    "Face_Blink"
    ],
    "sprites": {
     "iso": "./assets/free/warlike/creatures/iso/goblin-scout.png",
@@ -1071,17 +1125,52 @@
    ],
    "translucent": [],
    "palettes": {
-    "forêt": {
+    "peau · forêt": {
      "Skin": "#6f8f4a"
     },
-    "marais": {
+    "peau · marais": {
      "Skin": "#5f8f7a"
     },
-    "caverne": {
+    "peau · caverne": {
      "Skin": "#8a8f9a"
     },
-    "cendre": {
+    "peau · cendre": {
      "Skin": "#a0694a"
+    },
+    "peau · lune": {
+     "Skin": "#b9b4d0"
+    },
+    "clan · rouge": {
+     "Cloth": "#a8322a",
+     "Hood": "#a8322a"
+    },
+    "clan · bleu": {
+     "Cloth": "#2f5f9a",
+     "Hood": "#2f5f9a"
+    },
+    "clan · vert": {
+     "Cloth": "#3f6a34",
+     "Hood": "#3f6a34"
+    },
+    "clan · noir": {
+     "Cloth": "#2c2a30",
+     "Hood": "#2c2a30"
+    },
+    "clan · ocre": {
+     "Cloth": "#c08a2e",
+     "Hood": "#c08a2e"
+    },
+    "forge · fer": {
+     "Iron": "#8d9298"
+    },
+    "forge · bronze": {
+     "Iron": "#b0803a"
+    },
+    "forge · fer noir": {
+     "Iron": "#3c3e46"
+    },
+    "forge · rouille": {
+     "Iron": "#8a5a3a"
     }
    },
    "equipment": [
@@ -1095,14 +1184,33 @@
    "clips": [
     "Idle",
     "Walk",
+    "WalkBack",
+    "StrafeLeft",
+    "StrafeRight",
     "Run",
+    "Charge",
     "Jump",
+    "Dodge",
+    "Sneak",
     "Attack",
+    "AttackHeavy",
+    "AttackCombo",
+    "AttackLunge",
     "Hit",
     "Death",
+    "DeathFront",
+    "DeathSpin",
     "Taunt",
-    "Sneak",
-    "Shoot"
+    "Shoot",
+    "Face_Neutral",
+    "Face_Angry",
+    "Face_Happy",
+    "Face_Fear",
+    "Face_Pain",
+    "Face_Surprise",
+    "Face_Sleep",
+    "Face_Talk",
+    "Face_Blink"
    ],
    "sprites": {
     "iso": "./assets/free/warlike/creatures/iso/goblin-archer.png",
@@ -1160,36 +1268,73 @@
    ],
    "translucent": [],
    "palettes": {
-    "forêt": {
+    "peau · forêt": {
      "Skin": "#86b08a"
     },
-    "marais": {
+    "peau · marais": {
      "Skin": "#5f8f7a"
     },
-    "caverne": {
+    "peau · caverne": {
      "Skin": "#8a8f9a"
     },
-    "cendre": {
+    "peau · cendre": {
      "Skin": "#a0694a"
+    },
+    "peau · lune": {
+     "Skin": "#b9b4d0"
+    },
+    "clan · rouge": {
+     "Cloth": "#a8322a"
+    },
+    "clan · bleu": {
+     "Cloth": "#2f5f9a"
+    },
+    "clan · vert": {
+     "Cloth": "#3f6a34"
+    },
+    "clan · noir": {
+     "Cloth": "#2c2a30"
+    },
+    "clan · ocre": {
+     "Cloth": "#c08a2e"
     }
    },
    "equipment": [
-    "Hat",
     "Cloth",
+    "Hat",
     "Weapon"
    ],
    "weapon": "warlike-creature-prop-goblin-staff",
    "clips": [
     "Idle",
     "Walk",
+    "WalkBack",
+    "StrafeLeft",
+    "StrafeRight",
     "Run",
+    "Charge",
     "Jump",
+    "Dodge",
+    "Sneak",
     "Attack",
+    "AttackHeavy",
+    "AttackCombo",
+    "AttackLunge",
     "Hit",
     "Death",
+    "DeathFront",
+    "DeathSpin",
     "Taunt",
-    "Sneak",
-    "Cast"
+    "Cast",
+    "Face_Neutral",
+    "Face_Angry",
+    "Face_Happy",
+    "Face_Fear",
+    "Face_Pain",
+    "Face_Surprise",
+    "Face_Sleep",
+    "Face_Talk",
+    "Face_Blink"
    ],
    "sprites": {
     "iso": "./assets/free/warlike/creatures/iso/goblin-shaman.png",
@@ -1250,17 +1395,47 @@
     "Lens"
    ],
    "palettes": {
-    "forêt": {
+    "peau · forêt": {
      "Skin": "#9aa648"
     },
-    "marais": {
+    "peau · marais": {
      "Skin": "#5f8f7a"
     },
-    "caverne": {
+    "peau · caverne": {
      "Skin": "#8a8f9a"
     },
-    "cendre": {
+    "peau · cendre": {
      "Skin": "#a0694a"
+    },
+    "peau · lune": {
+     "Skin": "#b9b4d0"
+    },
+    "clan · rouge": {
+     "Cloth": "#a8322a"
+    },
+    "clan · bleu": {
+     "Cloth": "#2f5f9a"
+    },
+    "clan · vert": {
+     "Cloth": "#3f6a34"
+    },
+    "clan · noir": {
+     "Cloth": "#2c2a30"
+    },
+    "clan · ocre": {
+     "Cloth": "#c08a2e"
+    },
+    "forge · fer": {
+     "Iron": "#8d9298"
+    },
+    "forge · bronze": {
+     "Iron": "#b0803a"
+    },
+    "forge · fer noir": {
+     "Iron": "#3c3e46"
+    },
+    "forge · rouille": {
+     "Iron": "#8a5a3a"
     }
    },
    "equipment": [
@@ -1273,14 +1448,33 @@
    "clips": [
     "Idle",
     "Walk",
+    "WalkBack",
+    "StrafeLeft",
+    "StrafeRight",
     "Run",
+    "Charge",
     "Jump",
+    "Dodge",
+    "Sneak",
     "Attack",
+    "AttackHeavy",
+    "AttackCombo",
+    "AttackLunge",
     "Hit",
     "Death",
+    "DeathFront",
+    "DeathSpin",
     "Taunt",
-    "Sneak",
-    "Throw"
+    "Throw",
+    "Face_Neutral",
+    "Face_Angry",
+    "Face_Happy",
+    "Face_Fear",
+    "Face_Pain",
+    "Face_Surprise",
+    "Face_Sleep",
+    "Face_Talk",
+    "Face_Blink"
    ],
    "sprites": {
     "iso": "./assets/free/warlike/creatures/iso/goblin-bomber.png",
@@ -1334,21 +1528,54 @@
    ],
    "translucent": [],
    "palettes": {
-    "forêt": {
+    "peau · forêt": {
      "Skin": "#4f7a3c"
     },
-    "marais": {
+    "peau · marais": {
      "Skin": "#5f8f7a"
     },
-    "caverne": {
+    "peau · caverne": {
      "Skin": "#8a8f9a"
     },
-    "cendre": {
+    "peau · cendre": {
      "Skin": "#a0694a"
+    },
+    "peau · lune": {
+     "Skin": "#b9b4d0"
+    },
+    "clan · rouge": {
+     "Cloth": "#a8322a"
+    },
+    "clan · bleu": {
+     "Cloth": "#2f5f9a"
+    },
+    "clan · vert": {
+     "Cloth": "#3f6a34"
+    },
+    "clan · noir": {
+     "Cloth": "#2c2a30"
+    },
+    "clan · ocre": {
+     "Cloth": "#c08a2e"
+    },
+    "forge · fer": {
+     "Iron": "#8d9298",
+     "Rust": "#8d9298"
+    },
+    "forge · bronze": {
+     "Iron": "#b0803a",
+     "Rust": "#b0803a"
+    },
+    "forge · fer noir": {
+     "Iron": "#3c3e46",
+     "Rust": "#3c3e46"
+    },
+    "forge · rouille": {
+     "Iron": "#8a5a3a",
+     "Rust": "#8a5a3a"
     }
    },
    "equipment": [
-    "Hat",
     "Cloth",
     "Armor",
     "Weapon"
@@ -1357,13 +1584,32 @@
    "clips": [
     "Idle",
     "Walk",
+    "WalkBack",
+    "StrafeLeft",
+    "StrafeRight",
     "Run",
+    "Charge",
     "Jump",
+    "Dodge",
+    "Sneak",
     "Attack",
+    "AttackHeavy",
+    "AttackCombo",
+    "AttackLunge",
     "Hit",
     "Death",
+    "DeathFront",
+    "DeathSpin",
     "Taunt",
-    "Sneak"
+    "Face_Neutral",
+    "Face_Angry",
+    "Face_Happy",
+    "Face_Fear",
+    "Face_Pain",
+    "Face_Surprise",
+    "Face_Sleep",
+    "Face_Talk",
+    "Face_Blink"
    ],
    "sprites": {
     "iso": "./assets/free/warlike/creatures/iso/goblin-brute.png",
@@ -1424,22 +1670,61 @@
    ],
    "translucent": [],
    "palettes": {
-    "forêt": {
+    "peau · forêt": {
      "Skin": "#44703a"
     },
-    "marais": {
+    "peau · marais": {
      "Skin": "#5f8f7a"
     },
-    "caverne": {
+    "peau · caverne": {
      "Skin": "#8a8f9a"
     },
-    "cendre": {
+    "peau · cendre": {
      "Skin": "#a0694a"
+    },
+    "peau · lune": {
+     "Skin": "#b9b4d0"
+    },
+    "clan · rouge": {
+     "Cloth": "#a8322a",
+     "Banner": "#a8322a"
+    },
+    "clan · bleu": {
+     "Cloth": "#2f5f9a",
+     "Banner": "#2f5f9a"
+    },
+    "clan · vert": {
+     "Cloth": "#3f6a34",
+     "Banner": "#3f6a34"
+    },
+    "clan · noir": {
+     "Cloth": "#2c2a30",
+     "Banner": "#2c2a30"
+    },
+    "clan · ocre": {
+     "Cloth": "#c08a2e",
+     "Banner": "#c08a2e"
+    },
+    "forge · fer": {
+     "Iron": "#8d9298",
+     "Rust": "#8d9298"
+    },
+    "forge · bronze": {
+     "Iron": "#b0803a",
+     "Rust": "#b0803a"
+    },
+    "forge · fer noir": {
+     "Iron": "#3c3e46",
+     "Rust": "#3c3e46"
+    },
+    "forge · rouille": {
+     "Iron": "#8a5a3a",
+     "Rust": "#8a5a3a"
     }
    },
    "equipment": [
-    "Hat",
     "Cloth",
+    "Hat",
     "Armor",
     "Pack",
     "Weapon"
@@ -1448,17 +1733,724 @@
    "clips": [
     "Idle",
     "Walk",
+    "WalkBack",
+    "StrafeLeft",
+    "StrafeRight",
     "Run",
+    "Charge",
     "Jump",
+    "Dodge",
+    "Sneak",
     "Attack",
+    "AttackHeavy",
+    "AttackCombo",
+    "AttackLunge",
     "Hit",
     "Death",
+    "DeathFront",
+    "DeathSpin",
     "Taunt",
-    "Sneak"
+    "Slam",
+    "Roar",
+    "Face_Neutral",
+    "Face_Angry",
+    "Face_Happy",
+    "Face_Fear",
+    "Face_Pain",
+    "Face_Surprise",
+    "Face_Sleep",
+    "Face_Talk",
+    "Face_Blink"
    ],
    "sprites": {
     "iso": "./assets/free/warlike/creatures/iso/goblin-chief.png",
     "side": "./assets/free/warlike/creatures/side/goblin-chief.png"
+   }
+  },
+  {
+   "id": "goblin-scout-base",
+   "model3dId": "warlike-creature-goblin-scout-base",
+   "name": "Gobelin éclaireur (corps nu)",
+   "family": "goblin",
+   "tier": "common",
+   "role": "melee",
+   "heightMetres": 1.044,
+   "widthMetres": 1.329,
+   "depthMetres": 0.345,
+   "proportionsMetres": {
+    "legs": 0.4,
+    "torso": 0.3,
+    "neck": 0.04,
+    "head": 0.27,
+    "shoulder": 0.14,
+    "arm": 0.4,
+    "hand": 0.075,
+    "hipW": 0.065,
+    "foot": 0.16,
+    "chestD": 0.09,
+    "hipR0": 0.13,
+    "hipD0": 0.75,
+    "height": 1.01
+   },
+   "silhouette": "le corps du gobelin éclaireur, pagne seul, sans arme ni équipement",
+   "colours": {
+    "Skin": "#7fae4e",
+    "Cloth": "#8a6a44",
+    "Tooth": "#efe6cf",
+    "Ring": "#d9a72e",
+    "Eye": "#f2c93a",
+    "Pupil": "#15110b",
+    "Mouth": "#4a1620",
+    "Claw": "#2e2a22",
+    "Hair": "#1e1a1c"
+   },
+   "glowing": [
+    "Eye"
+   ],
+   "translucent": [],
+   "palettes": {
+    "peau · forêt": {
+     "Skin": "#7fae4e"
+    },
+    "peau · marais": {
+     "Skin": "#5f8f7a"
+    },
+    "peau · caverne": {
+     "Skin": "#8a8f9a"
+    },
+    "peau · cendre": {
+     "Skin": "#a0694a"
+    },
+    "peau · lune": {
+     "Skin": "#b9b4d0"
+    },
+    "clan · rouge": {
+     "Cloth": "#a8322a"
+    },
+    "clan · bleu": {
+     "Cloth": "#2f5f9a"
+    },
+    "clan · vert": {
+     "Cloth": "#3f6a34"
+    },
+    "clan · noir": {
+     "Cloth": "#2c2a30"
+    },
+    "clan · ocre": {
+     "Cloth": "#c08a2e"
+    }
+   },
+   "equipment": [
+    "Cloth"
+   ],
+   "clips": [
+    "Idle",
+    "Walk",
+    "WalkBack",
+    "StrafeLeft",
+    "StrafeRight",
+    "Run",
+    "Charge",
+    "Jump",
+    "Dodge",
+    "Sneak",
+    "Attack",
+    "AttackHeavy",
+    "AttackCombo",
+    "AttackLunge",
+    "Hit",
+    "Death",
+    "DeathFront",
+    "DeathSpin",
+    "Taunt",
+    "Throw",
+    "Cast",
+    "Shoot",
+    "Face_Neutral",
+    "Face_Angry",
+    "Face_Happy",
+    "Face_Fear",
+    "Face_Pain",
+    "Face_Surprise",
+    "Face_Sleep",
+    "Face_Talk",
+    "Face_Blink"
+   ],
+   "sprites": {
+    "iso": "./assets/free/warlike/creatures/iso/goblin-scout-base.png",
+    "side": "./assets/free/warlike/creatures/side/goblin-scout-base.png"
+   }
+  },
+  {
+   "id": "goblin-archer-base",
+   "model3dId": "warlike-creature-goblin-archer-base",
+   "name": "Gobelin archer (corps nu)",
+   "family": "goblin",
+   "tier": "common",
+   "role": "ranged",
+   "heightMetres": 1.13,
+   "widthMetres": 1.469,
+   "depthMetres": 0.318,
+   "proportionsMetres": {
+    "legs": 0.5,
+    "torso": 0.34,
+    "neck": 0.05,
+    "head": 0.25,
+    "shoulder": 0.15,
+    "arm": 0.46,
+    "hand": 0.075,
+    "hipW": 0.068,
+    "foot": 0.17,
+    "chestD": 0.09,
+    "hipR0": 0.13,
+    "hipD0": 0.78,
+    "height": 1.14
+   },
+   "silhouette": "le corps du gobelin archer, pagne seul, sans arme ni équipement",
+   "colours": {
+    "Skin": "#6f8f4a",
+    "Cloth": "#3f5a34",
+    "Eye": "#f2c93a",
+    "Pupil": "#15110b",
+    "Mouth": "#4a1620",
+    "Tooth": "#efe6cf",
+    "Claw": "#2e2a22",
+    "Hair": "#1e1a1c"
+   },
+   "glowing": [
+    "Eye"
+   ],
+   "translucent": [],
+   "palettes": {
+    "peau · forêt": {
+     "Skin": "#6f8f4a"
+    },
+    "peau · marais": {
+     "Skin": "#5f8f7a"
+    },
+    "peau · caverne": {
+     "Skin": "#8a8f9a"
+    },
+    "peau · cendre": {
+     "Skin": "#a0694a"
+    },
+    "peau · lune": {
+     "Skin": "#b9b4d0"
+    },
+    "clan · rouge": {
+     "Cloth": "#a8322a"
+    },
+    "clan · bleu": {
+     "Cloth": "#2f5f9a"
+    },
+    "clan · vert": {
+     "Cloth": "#3f6a34"
+    },
+    "clan · noir": {
+     "Cloth": "#2c2a30"
+    },
+    "clan · ocre": {
+     "Cloth": "#c08a2e"
+    }
+   },
+   "equipment": [
+    "Cloth"
+   ],
+   "clips": [
+    "Idle",
+    "Walk",
+    "WalkBack",
+    "StrafeLeft",
+    "StrafeRight",
+    "Run",
+    "Charge",
+    "Jump",
+    "Dodge",
+    "Sneak",
+    "Attack",
+    "AttackHeavy",
+    "AttackCombo",
+    "AttackLunge",
+    "Hit",
+    "Death",
+    "DeathFront",
+    "DeathSpin",
+    "Taunt",
+    "Throw",
+    "Cast",
+    "Shoot",
+    "Face_Neutral",
+    "Face_Angry",
+    "Face_Happy",
+    "Face_Fear",
+    "Face_Pain",
+    "Face_Surprise",
+    "Face_Sleep",
+    "Face_Talk",
+    "Face_Blink"
+   ],
+   "sprites": {
+    "iso": "./assets/free/warlike/creatures/iso/goblin-archer-base.png",
+    "side": "./assets/free/warlike/creatures/side/goblin-archer-base.png"
+   }
+  },
+  {
+   "id": "goblin-shaman-base",
+   "model3dId": "warlike-creature-goblin-shaman-base",
+   "name": "Gobelin chaman (corps nu)",
+   "family": "goblin",
+   "tier": "rare",
+   "role": "caster",
+   "heightMetres": 1.19,
+   "widthMetres": 1.566,
+   "depthMetres": 0.383,
+   "proportionsMetres": {
+    "legs": 0.48,
+    "torso": 0.4,
+    "neck": 0.07,
+    "head": 0.25,
+    "shoulder": 0.15,
+    "arm": 0.5,
+    "hand": 0.08,
+    "hipW": 0.07,
+    "foot": 0.17,
+    "chestD": 0.09,
+    "hipR0": 0.14,
+    "hipD0": 0.8,
+    "height": 1.2
+   },
+   "silhouette": "le corps du gobelin chaman, pagne seul, sans arme ni équipement",
+   "colours": {
+    "Skin": "#86b08a",
+    "Cloth": "#5a3a7a",
+    "Paint": "#f0e6d0",
+    "Ring": "#d9a72e",
+    "Eye": "#f2c93a",
+    "Pupil": "#15110b",
+    "Mouth": "#4a1620",
+    "Tooth": "#efe6cf",
+    "Claw": "#2e2a22",
+    "Hair": "#1e1a1c"
+   },
+   "glowing": [
+    "Eye"
+   ],
+   "translucent": [],
+   "palettes": {
+    "peau · forêt": {
+     "Skin": "#86b08a"
+    },
+    "peau · marais": {
+     "Skin": "#5f8f7a"
+    },
+    "peau · caverne": {
+     "Skin": "#8a8f9a"
+    },
+    "peau · cendre": {
+     "Skin": "#a0694a"
+    },
+    "peau · lune": {
+     "Skin": "#b9b4d0"
+    },
+    "clan · rouge": {
+     "Cloth": "#a8322a"
+    },
+    "clan · bleu": {
+     "Cloth": "#2f5f9a"
+    },
+    "clan · vert": {
+     "Cloth": "#3f6a34"
+    },
+    "clan · noir": {
+     "Cloth": "#2c2a30"
+    },
+    "clan · ocre": {
+     "Cloth": "#c08a2e"
+    }
+   },
+   "equipment": [
+    "Cloth"
+   ],
+   "clips": [
+    "Idle",
+    "Walk",
+    "WalkBack",
+    "StrafeLeft",
+    "StrafeRight",
+    "Run",
+    "Charge",
+    "Jump",
+    "Dodge",
+    "Sneak",
+    "Attack",
+    "AttackHeavy",
+    "AttackCombo",
+    "AttackLunge",
+    "Hit",
+    "Death",
+    "DeathFront",
+    "DeathSpin",
+    "Taunt",
+    "Throw",
+    "Cast",
+    "Shoot",
+    "Face_Neutral",
+    "Face_Angry",
+    "Face_Happy",
+    "Face_Fear",
+    "Face_Pain",
+    "Face_Surprise",
+    "Face_Sleep",
+    "Face_Talk",
+    "Face_Blink"
+   ],
+   "sprites": {
+    "iso": "./assets/free/warlike/creatures/iso/goblin-shaman-base.png",
+    "side": "./assets/free/warlike/creatures/side/goblin-shaman-base.png"
+   }
+  },
+  {
+   "id": "goblin-bomber-base",
+   "model3dId": "warlike-creature-goblin-bomber-base",
+   "name": "Gobelin artificier (corps nu)",
+   "family": "goblin",
+   "tier": "rare",
+   "role": "ranged",
+   "heightMetres": 1.024,
+   "widthMetres": 1.402,
+   "depthMetres": 0.499,
+   "proportionsMetres": {
+    "legs": 0.3,
+    "torso": 0.4,
+    "neck": 0.02,
+    "head": 0.27,
+    "shoulder": 0.2,
+    "arm": 0.36,
+    "hand": 0.085,
+    "hipW": 0.1,
+    "foot": 0.17,
+    "chestD": 0.2,
+    "hipR0": 0.24,
+    "hipD0": 0.9,
+    "height": 0.99
+   },
+   "silhouette": "le corps du gobelin artificier, pagne seul, sans arme ni équipement",
+   "colours": {
+    "Skin": "#9aa648",
+    "Cloth": "#c8602a",
+    "Eye": "#f2c93a",
+    "Pupil": "#15110b",
+    "Mouth": "#4a1620",
+    "Tooth": "#efe6cf",
+    "Claw": "#2e2a22",
+    "Hair": "#1e1a1c"
+   },
+   "glowing": [
+    "Eye"
+   ],
+   "translucent": [],
+   "palettes": {
+    "peau · forêt": {
+     "Skin": "#9aa648"
+    },
+    "peau · marais": {
+     "Skin": "#5f8f7a"
+    },
+    "peau · caverne": {
+     "Skin": "#8a8f9a"
+    },
+    "peau · cendre": {
+     "Skin": "#a0694a"
+    },
+    "peau · lune": {
+     "Skin": "#b9b4d0"
+    },
+    "clan · rouge": {
+     "Cloth": "#a8322a"
+    },
+    "clan · bleu": {
+     "Cloth": "#2f5f9a"
+    },
+    "clan · vert": {
+     "Cloth": "#3f6a34"
+    },
+    "clan · noir": {
+     "Cloth": "#2c2a30"
+    },
+    "clan · ocre": {
+     "Cloth": "#c08a2e"
+    }
+   },
+   "equipment": [
+    "Cloth"
+   ],
+   "clips": [
+    "Idle",
+    "Walk",
+    "WalkBack",
+    "StrafeLeft",
+    "StrafeRight",
+    "Run",
+    "Charge",
+    "Jump",
+    "Dodge",
+    "Sneak",
+    "Attack",
+    "AttackHeavy",
+    "AttackCombo",
+    "AttackLunge",
+    "Hit",
+    "Death",
+    "DeathFront",
+    "DeathSpin",
+    "Taunt",
+    "Throw",
+    "Cast",
+    "Shoot",
+    "Face_Neutral",
+    "Face_Angry",
+    "Face_Happy",
+    "Face_Fear",
+    "Face_Pain",
+    "Face_Surprise",
+    "Face_Sleep",
+    "Face_Talk",
+    "Face_Blink"
+   ],
+   "sprites": {
+    "iso": "./assets/free/warlike/creatures/iso/goblin-bomber-base.png",
+    "side": "./assets/free/warlike/creatures/side/goblin-bomber-base.png"
+   }
+  },
+  {
+   "id": "goblin-brute-base",
+   "model3dId": "warlike-creature-goblin-brute-base",
+   "name": "Gobelin brute (corps nu)",
+   "family": "goblin",
+   "tier": "evolved",
+   "role": "melee",
+   "heightMetres": 1.627,
+   "widthMetres": 2.695,
+   "depthMetres": 0.527,
+   "proportionsMetres": {
+    "legs": 0.5,
+    "torso": 0.62,
+    "neck": 0.03,
+    "head": 0.37,
+    "shoulder": 0.36,
+    "arm": 0.74,
+    "hand": 0.15,
+    "hipW": 0.15,
+    "foot": 0.28,
+    "chestD": 0.24,
+    "hipR0": 0.27,
+    "hipD0": 0.8,
+    "height": 1.52
+   },
+   "silhouette": "le corps du gobelin brute, pagne seul, sans arme ni équipement",
+   "colours": {
+    "Skin": "#4f7a3c",
+    "Cloth": "#5a4630",
+    "Ring": "#d9a72e",
+    "Eye": "#f2c93a",
+    "Pupil": "#15110b",
+    "Mouth": "#4a1620",
+    "Tooth": "#efe6cf",
+    "Claw": "#2e2a22",
+    "Hair": "#1e1a1c"
+   },
+   "glowing": [
+    "Eye"
+   ],
+   "translucent": [],
+   "palettes": {
+    "peau · forêt": {
+     "Skin": "#4f7a3c"
+    },
+    "peau · marais": {
+     "Skin": "#5f8f7a"
+    },
+    "peau · caverne": {
+     "Skin": "#8a8f9a"
+    },
+    "peau · cendre": {
+     "Skin": "#a0694a"
+    },
+    "peau · lune": {
+     "Skin": "#b9b4d0"
+    },
+    "clan · rouge": {
+     "Cloth": "#a8322a"
+    },
+    "clan · bleu": {
+     "Cloth": "#2f5f9a"
+    },
+    "clan · vert": {
+     "Cloth": "#3f6a34"
+    },
+    "clan · noir": {
+     "Cloth": "#2c2a30"
+    },
+    "clan · ocre": {
+     "Cloth": "#c08a2e"
+    }
+   },
+   "equipment": [
+    "Cloth"
+   ],
+   "clips": [
+    "Idle",
+    "Walk",
+    "WalkBack",
+    "StrafeLeft",
+    "StrafeRight",
+    "Run",
+    "Charge",
+    "Jump",
+    "Dodge",
+    "Sneak",
+    "Attack",
+    "AttackHeavy",
+    "AttackCombo",
+    "AttackLunge",
+    "Hit",
+    "Death",
+    "DeathFront",
+    "DeathSpin",
+    "Taunt",
+    "Throw",
+    "Cast",
+    "Shoot",
+    "Face_Neutral",
+    "Face_Angry",
+    "Face_Happy",
+    "Face_Fear",
+    "Face_Pain",
+    "Face_Surprise",
+    "Face_Sleep",
+    "Face_Talk",
+    "Face_Blink"
+   ],
+   "sprites": {
+    "iso": "./assets/free/warlike/creatures/iso/goblin-brute-base.png",
+    "side": "./assets/free/warlike/creatures/side/goblin-brute-base.png"
+   }
+  },
+  {
+   "id": "goblin-chief-base",
+   "model3dId": "warlike-creature-goblin-chief-base",
+   "name": "Chef gobelin (corps nu)",
+   "family": "goblin",
+   "tier": "legendary",
+   "role": "boss",
+   "heightMetres": 2.348,
+   "widthMetres": 3.739,
+   "depthMetres": 0.846,
+   "proportionsMetres": {
+    "legs": 0.8,
+    "torso": 0.96,
+    "neck": 0.05,
+    "head": 0.56,
+    "shoulder": 0.54,
+    "arm": 1,
+    "hand": 0.2,
+    "hipW": 0.23,
+    "foot": 0.4,
+    "chestD": 0.36,
+    "hipR0": 0.44,
+    "hipD0": 0.85,
+    "height": 2.37
+   },
+   "silhouette": "le corps du chef gobelin, pagne seul, sans arme ni équipement",
+   "colours": {
+    "Skin": "#44703a",
+    "Cloth": "#7a2424",
+    "Paint": "#c0281e",
+    "Ring": "#d9a72e",
+    "Eye": "#f2c93a",
+    "Pupil": "#15110b",
+    "Mouth": "#4a1620",
+    "Tooth": "#efe6cf",
+    "Claw": "#2e2a22",
+    "Hair": "#1e1a1c"
+   },
+   "glowing": [
+    "Eye"
+   ],
+   "translucent": [],
+   "palettes": {
+    "peau · forêt": {
+     "Skin": "#44703a"
+    },
+    "peau · marais": {
+     "Skin": "#5f8f7a"
+    },
+    "peau · caverne": {
+     "Skin": "#8a8f9a"
+    },
+    "peau · cendre": {
+     "Skin": "#a0694a"
+    },
+    "peau · lune": {
+     "Skin": "#b9b4d0"
+    },
+    "clan · rouge": {
+     "Cloth": "#a8322a"
+    },
+    "clan · bleu": {
+     "Cloth": "#2f5f9a"
+    },
+    "clan · vert": {
+     "Cloth": "#3f6a34"
+    },
+    "clan · noir": {
+     "Cloth": "#2c2a30"
+    },
+    "clan · ocre": {
+     "Cloth": "#c08a2e"
+    }
+   },
+   "equipment": [
+    "Cloth"
+   ],
+   "clips": [
+    "Idle",
+    "Walk",
+    "WalkBack",
+    "StrafeLeft",
+    "StrafeRight",
+    "Run",
+    "Charge",
+    "Jump",
+    "Dodge",
+    "Sneak",
+    "Attack",
+    "AttackHeavy",
+    "AttackCombo",
+    "AttackLunge",
+    "Hit",
+    "Death",
+    "DeathFront",
+    "DeathSpin",
+    "Taunt",
+    "Throw",
+    "Cast",
+    "Shoot",
+    "Slam",
+    "Roar",
+    "Face_Neutral",
+    "Face_Angry",
+    "Face_Happy",
+    "Face_Fear",
+    "Face_Pain",
+    "Face_Surprise",
+    "Face_Sleep",
+    "Face_Talk",
+    "Face_Blink"
+   ],
+   "sprites": {
+    "iso": "./assets/free/warlike/creatures/iso/goblin-chief-base.png",
+    "side": "./assets/free/warlike/creatures/side/goblin-chief-base.png"
    }
   },
   {
@@ -1522,13 +2514,32 @@
    "clips": [
     "Idle",
     "Walk",
+    "WalkBack",
+    "StrafeLeft",
+    "StrafeRight",
     "Run",
+    "Charge",
     "Jump",
+    "Dodge",
     "Attack",
+    "AttackHeavy",
+    "AttackCombo",
+    "AttackLunge",
     "Hit",
     "Death",
+    "DeathFront",
+    "DeathSpin",
     "Rattle",
-    "Rise"
+    "Rise",
+    "Face_Neutral",
+    "Face_Angry",
+    "Face_Happy",
+    "Face_Fear",
+    "Face_Pain",
+    "Face_Surprise",
+    "Face_Sleep",
+    "Face_Talk",
+    "Face_Blink"
    ],
    "sprites": {
     "iso": "./assets/free/warlike/creatures/iso/skeleton-warrior.png",
@@ -1597,14 +2608,33 @@
    "clips": [
     "Idle",
     "Walk",
+    "WalkBack",
+    "StrafeLeft",
+    "StrafeRight",
     "Run",
+    "Charge",
     "Jump",
+    "Dodge",
     "Attack",
+    "AttackHeavy",
+    "AttackCombo",
+    "AttackLunge",
     "Hit",
     "Death",
+    "DeathFront",
+    "DeathSpin",
     "Rattle",
     "Rise",
-    "Shoot"
+    "Shoot",
+    "Face_Neutral",
+    "Face_Angry",
+    "Face_Happy",
+    "Face_Fear",
+    "Face_Pain",
+    "Face_Surprise",
+    "Face_Sleep",
+    "Face_Talk",
+    "Face_Blink"
    ],
    "sprites": {
     "iso": "./assets/free/warlike/creatures/iso/skeleton-archer.png",
@@ -1673,14 +2703,33 @@
    "clips": [
     "Idle",
     "Walk",
+    "WalkBack",
+    "StrafeLeft",
+    "StrafeRight",
     "Run",
+    "Charge",
     "Jump",
+    "Dodge",
     "Attack",
+    "AttackHeavy",
+    "AttackCombo",
+    "AttackLunge",
     "Hit",
     "Death",
+    "DeathFront",
+    "DeathSpin",
     "Rattle",
     "Rise",
-    "Cast"
+    "Cast",
+    "Face_Neutral",
+    "Face_Angry",
+    "Face_Happy",
+    "Face_Fear",
+    "Face_Pain",
+    "Face_Surprise",
+    "Face_Sleep",
+    "Face_Talk",
+    "Face_Blink"
    ],
    "sprites": {
     "iso": "./assets/free/warlike/creatures/iso/skeleton-mage.png",
@@ -1746,13 +2795,32 @@
    "clips": [
     "Idle",
     "Walk",
+    "WalkBack",
+    "StrafeLeft",
+    "StrafeRight",
     "Run",
+    "Charge",
     "Jump",
+    "Dodge",
     "Attack",
+    "AttackHeavy",
+    "AttackCombo",
+    "AttackLunge",
     "Hit",
     "Death",
+    "DeathFront",
+    "DeathSpin",
     "Rattle",
-    "Rise"
+    "Rise",
+    "Face_Neutral",
+    "Face_Angry",
+    "Face_Happy",
+    "Face_Fear",
+    "Face_Pain",
+    "Face_Surprise",
+    "Face_Sleep",
+    "Face_Talk",
+    "Face_Blink"
    ],
    "sprites": {
     "iso": "./assets/free/warlike/creatures/iso/skeleton-brute.png",
@@ -1818,7 +2886,16 @@
     "Hit",
     "Death",
     "Rattle",
-    "Rise"
+    "Rise",
+    "Face_Neutral",
+    "Face_Angry",
+    "Face_Happy",
+    "Face_Fear",
+    "Face_Pain",
+    "Face_Surprise",
+    "Face_Sleep",
+    "Face_Talk",
+    "Face_Blink"
    ],
    "sprites": {
     "iso": "./assets/free/warlike/creatures/iso/skeleton-crawler.png",
@@ -1895,14 +2972,35 @@
    "clips": [
     "Idle",
     "Walk",
+    "WalkBack",
+    "StrafeLeft",
+    "StrafeRight",
     "Run",
+    "Charge",
     "Jump",
+    "Dodge",
     "Attack",
+    "AttackHeavy",
+    "AttackCombo",
+    "AttackLunge",
     "Hit",
     "Death",
+    "DeathFront",
+    "DeathSpin",
     "Rattle",
     "Rise",
-    "Cast"
+    "Cast",
+    "Slam",
+    "Roar",
+    "Face_Neutral",
+    "Face_Angry",
+    "Face_Happy",
+    "Face_Fear",
+    "Face_Pain",
+    "Face_Surprise",
+    "Face_Sleep",
+    "Face_Talk",
+    "Face_Blink"
    ],
    "sprites": {
     "iso": "./assets/free/warlike/creatures/iso/bone-lord.png",

@@ -18,10 +18,10 @@ export const ARMY_2D={fluvia:'congo',hexa:'france',coalition:'usa',boreal:'russi
 export const ROLE_2D={rifleman:'fusilier',heavy:'fusilier-lourd',officer:'officier',commander:'commandant',scout:'eclaireur',marksman:'tireur-elite',medic:'medecin',engineer:'sapeur',special:'forces-speciales',crew:'tankiste',pilot:'pilote',antitank:'antichar',antiair:'antiaerien',logistics:'logisticien'};
 const ENV_2D={forest:'foret',desert:'desert',urban:'urbain',winter:'hiver'};
 const rows=[],used=new Set(),pair=(row)=>{for(const id of row.sprite2d||[])used.add(id);rows.push({...row,status:row.model3d&&row.sprite2d?.length?'paired':row.model3d?'3d-only':'2d-only'})};
-for(const e of warlikeCreatureModels3d){const el=ELEMENT_2D[e.taxonomy.element],elemental=e.taxonomy.tier==='elemental'&&el;
+for(const e of warlikeCreatureModels3d.filter(e=>e.category==='Monsters')){const slime=e.taxonomy.family==='slime',el=ELEMENT_2D[e.taxonomy.element],elemental=slime&&e.taxonomy.tier==='elemental'&&el;
  const sprite2d=elemental?[2,1,3].map(stage=>has('free-wlo2d-slime-adventure-slime-'+el+'-'+stage)).filter(Boolean):[];
- pair({collection:'slime-adventure',key:'slime/'+e.id.replace('warlike-creature-',''),name:e.name,model3d:e.id,rendered2d:warlikeCreatureSprites2d.filter(s=>s.model3dId===e.id).map(s=>s.id),sprite2d,
-  note:elemental?'Le modèle 3D correspond au stade 2 (adulte) ; les stades 1 (bébé) et 3 (ancien) n\'existent qu\'en 2D.':'Espèce sans équivalent dans la collection 2D dessinée.'})}
+ pair({collection:'slime-adventure',family:e.taxonomy.family,key:e.taxonomy.family+'/'+e.id.replace('warlike-creature-',''),name:e.name,model3d:e.id,rendered2d:warlikeCreatureSprites2d.filter(s=>s.model3dId===e.id).map(s=>s.id),sprite2d,
+  note:elemental?'Le modèle 3D correspond au stade 2 (adulte) ; les stades 1 (bébé) et 3 (ancien) n\'existent qu\'en 2D.':slime?'Espèce sans équivalent dans la collection 2D dessinée.':'Famille sans collection 2D dessinée à ce jour : la fiche identity.json sert de référence.'})}
 for(const e of warlikeMilitaryModels3d.filter(e=>e.category==='Characters')){const country=ARMY_2D[e.taxonomy.faction],role=ROLE_2D[e.taxonomy.role],home=!e.id.endsWith('-'+e.taxonomy.variant);
  const id=country&&role?has('free-wlo2d-military-'+country+'-'+(home?role:'fusilier-'+ENV_2D[e.taxonomy.variant])):null;
  pair({collection:'military',key:'military/'+e.taxonomy.faction+'/'+e.taxonomy.role+(home?'':'/'+e.taxonomy.variant),name:e.name,model3d:e.id,sprite2d:id?[id]:[],
@@ -42,7 +42,7 @@ Référence 2D : ${snapshot.source}. ${snapshot.ids.length} identifiants relevé
 
 | Collection | Appariés | 3D seulement | 2D seulement |
 |---|---|---|---|
-| Slime Adventure | ${count('slime-adventure','paired')} | ${count('slime-adventure','3d-only')} | ${count('slime-adventure','2d-only')} |
+| Slime Adventure (slimes, gobelins, squelettes) | ${count('slime-adventure','paired')} | ${count('slime-adventure','3d-only')} | ${count('slime-adventure','2d-only')} |
 | Militaire | ${count('military','paired')} | ${count('military','3d-only')} | ${count('military','2d-only')} |
 
 ## Règles de correspondance
@@ -55,7 +55,9 @@ ${list('slime-adventure','paired').map(r=>`| ${r.key.split('/')[1].replace('-sli
 
 Les couleurs de corps des dix slimes élémentaires 3D sont celles de la collection 2D (\`ELEMENTS\` de \`scripts/originals2d/slimes.py\`).
 
-Slimes 3D sans équivalent 2D : ${list('slime-adventure','3d-only').map(r=>'`'+r.model3d.replace('warlike-creature-','')+'`').join(', ')}.
+Slimes 3D sans équivalent 2D : ${list('slime-adventure','3d-only').filter(r=>r.family==='slime').map(r=>'`'+r.model3d.replace('warlike-creature-','')+'`').join(', ')}.
+
+Autres familles, en 3D seulement pour l'instant : ${list('slime-adventure','3d-only').filter(r=>r.family!=='slime').map(r=>'`'+r.model3d.replace('warlike-creature-','')+'`').join(', ')||'aucune'}.
 
 **Militaire.** 2D : \`free-wlo2d-military-<pays>-<rôle>\`. 3D : \`warlike-military-<armée>-<rôle>[-<environnement>]\`.
 
@@ -69,9 +71,9 @@ ${Object.entries(ROLE_2D).map(([r3,r2],i)=>{const a=Object.entries(ARMY_2D)[i];r
 
 ## Écarts à traiter
 
-- Slimes : les stades 1 et 3 n'existent qu'en 2D ; ${count('slime-adventure','3d-only')} espèces n'existent qu'en 3D.
+- Slimes : les stades 1 et 3 n'existent qu'en 2D ; ${list('slime-adventure','3d-only').filter(r=>r.family==='slime').length} espèces n'existent qu'en 3D.
 - Les sprites « rendus » (\`warlike-creature-side-…\`, \`warlike-creature-iso-…\`) sont des vues du modèle 3D ; ils ne remplacent pas les sprites dessinés et animés de la collection 2D.
-- Familles sans 2D dessinée à ce jour : gobelins, squelettes et suivantes. Leur référence commune est \`assets/free/warlike/creatures/identity.json\`.
+- Gobelins et squelettes : aucune version 2D dessinée à ce jour. Leur référence commune est \`assets/free/warlike/creatures/identity.json\` (proportions en mètres, couleurs, équipement, clips).
 `;
 const outputs=[[join(root,'assets/free/warlike/correspondence.json'),json],[join(root,'docs/warlike-originals-correspondence.md'),md]],stale=[];
 for(const [file,content] of outputs){if(check){if(!existsSync(file)||readFileSync(file,'utf8')!==content)stale.push(file)}else writeFileSync(file,content)}

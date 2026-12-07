@@ -11,7 +11,7 @@ import {uniqueAssets,filterAssetRecords,paginateAssets} from '../core/asset-brow
 import {survivalSprites2d} from '../assets/survival-sprites-2d.js';
 import {warlikeOriginalSprites2d} from '../assets/warlike-originals-2d.js';
 import {warlikeCreatureSprites2d} from '../assets/warlike-creatures-2d.js';
-import {warlikeCreatureModels3d} from '../assets/warlike-creatures.js';
+import {warlikeCreatureModels3d,warlikeCreatureFamilies} from '../assets/warlike-creatures.js';
 import {prefabsForMode,readPrefabs,instantiatePrefabHierarchy} from '../core/prefab-library.js';
 import {importedModels3d} from '../assets/real-models-3d.js';
 import {captureGameScene,sceneDefinition} from '../core/game-project.js';
@@ -28,6 +28,7 @@ import {gameProject} from '../core/game-project.js';
 import {assignModelThumbnail} from './real-model-thumbnail.js';
 import {assetCredits} from './asset-credits.js';
 import {makeWindowResizable} from './resizable-window.js';
+import {warlikeVehicleSprites2d} from '../assets/warlike-vehicles-2d.js';
 import {warlikeMilitarySprites2d} from '../assets/warlike-military-2d.js';
 const universal=()=>quaterniusModels3d.find(a=>a.id==='quaternius-ual1-mannequin');
 const includedModels=[...freeModels3d,...quaterniusModels3d,...kaykitModels3d,...warlikeOriginalModels3d];
@@ -40,9 +41,11 @@ const PACKS=[
  ...[['nature','Nature'],['survival','Survie'],['rpg','RPG'],['adventure','Aventure'],['action','Action'],['rts','Stratégie (RTS)'],['simulation','Simulation'],['military','Militaire'],['city','Ville moderne'],['medieval','Médiéval']].map(([theme,label])=>({id:'warlike-kit2-3d-'+theme,mode:'3d',name:'WarLike · Kit 2 · 3D · '+label,type:'3d',assets:()=>warlikeOriginalModels3d.filter(a=>a.pack==='originals-kit2'&&a.theme===theme)})),
  {id:'warlike-kit2-2d',mode:'2d',name:'WarLike · Kit 2 · 2D (vue de côté)',type:'2d',assets:()=>warlikeOriginalSprites2d.filter(a=>a.view==='side')},
  {id:'warlike-kit2-iso',mode:'2d',name:'WarLike · Kit 2 · 2.5D isométrique',type:'2d',assets:()=>warlikeOriginalSprites2d.filter(a=>a.view==='iso')},
- {id:'warlike-slimes-3d',mode:'3d',name:'WarLike · Slimes · 3D',type:'3d',assets:()=>warlikeCreatureModels3d},
- {id:'warlike-slimes-2d',mode:'2d',name:'WarLike · Slimes · 2D (vue de côté)',type:'2d',assets:()=>warlikeCreatureSprites2d.filter(a=>a.view==='side')},
- {id:'warlike-slimes-iso',mode:'2d',name:'WarLike · Slimes · 2.5D isométrique',type:'2d',assets:()=>warlikeCreatureSprites2d.filter(a=>a.view==='iso')},
+ // Creature families (slimes, goblins, skeletons…): 3D models, then the sprites rendered from them.
+ ...warlikeCreatureFamilies.flatMap(f=>[{id:'warlike-'+f.id+'s-3d',mode:'3d',name:'WarLike · '+f.name+' · 3D',type:'3d',assets:()=>warlikeCreatureModels3d.filter(a=>a.pack===f.pack)},
+  {id:'warlike-'+f.id+'s-2d',mode:'2d',name:'WarLike · '+f.name+' · 2D (vue de côté)',type:'2d',assets:()=>warlikeCreatureSprites2d.filter(a=>a.pack===f.pack+'-side')},
+  {id:'warlike-'+f.id+'s-iso',mode:'2d',name:'WarLike · '+f.name+' · 2.5D isométrique',type:'2d',assets:()=>warlikeCreatureSprites2d.filter(a=>a.pack===f.pack+'-iso')}]),
+ {id:'warlike-creature-props-3d',mode:'3d',name:'WarLike · Armes des créatures · 3D',type:'3d',assets:()=>warlikeCreatureModels3d.filter(a=>a.pack==='warlike-creatures-props')},
  {id:'warlike-tactical-pack',mode:'3d',name:'WarLike · Tactical Pack',type:'3d',assets:()=>warlikeOriginalModels3d.filter(a=>a.pack==='tactical-pack')},
  ...[['Characters','Personnages'],['Ground','Véhicules terrestres'],['Aircraft','Aéronefs'],['Mechas','Mecha']].map(([family,label])=>({id:'warlike-tactical-'+family,mode:'3d',name:'WarLike · Tactical Pack · '+label,type:'3d',assets:()=>warlikeOriginalModels3d.filter(a=>a.pack==='tactical-pack'&&a.tacticalFamily===family)})),
  {id:'project-scenes',mode:'any',name:'Projet · Scènes',type:'scene',assets:()=>gameProject.scenes.length?gameProject.scenes.map(a=>({...a,sceneId:a.id,id:'scene-file-'+a.id,filename:a.id+'.scene.json'})):[{id:'scene-file-'+gameProject.activeSceneId,sceneId:gameProject.activeSceneId,name:'Scène actuelle',filename:gameProject.activeSceneId+'.scene.json'}]},
@@ -67,6 +70,9 @@ const PACKS=[
  {id:'legacy-2d',mode:'2d',name:'Prototypage · SVG historiques',type:'2d',assets:()=>catalog.filter(a=>!a.spriteUrl)},
  {id:'warlike-military-2d',mode:'2d',name:'WarLike · Forces armées · 2D (vue de côté)',type:'2d',assets:()=>warlikeMilitarySprites2d.filter(a=>a.view==='side')},
  {id:'warlike-military-iso',mode:'2d',name:'WarLike · Forces armées · 2.5D isométrique',type:'2d',assets:()=>warlikeMilitarySprites2d.filter(a=>a.view==='iso')},
+ {id:'warlike-vehicles-side',mode:'2d',name:'WarLike · Véhicules militaires · 2D (profil)',type:'2d',assets:()=>warlikeVehicleSprites2d.filter(a=>a.view==='side')},
+ {id:'warlike-vehicles-top',mode:'2d',name:'WarLike · Véhicules militaires · 2D (dessus)',type:'2d',assets:()=>warlikeVehicleSprites2d.filter(a=>a.view==='top')},
+ {id:'warlike-vehicles-iso',mode:'2d',name:'WarLike · Véhicules militaires · 2.5D isométrique',type:'2d',assets:()=>warlikeVehicleSprites2d.filter(a=>a.view==='iso')},
  {id:'external-3d',mode:'3d',name:'Modèles GLB externes · réseau requis',type:'3d',assets:()=>allAssets3d().filter(a=>a.shape==='glb'&&/^https:/.test(a.url||'')&&!['Kenney inclus','Quaternius inclus','KayKit inclus'].includes(a.collection)&&!/test|reference|morph|variant|transmission|texture coordinate|specular|clear coat|normal map/i.test(a.name))},
  {id:'prototype-3d',mode:'3d',name:'Prototypage · Primitives 3D',type:'3d',assets:()=>allAssets3d().filter(a=>a.shape!=='glb')}
 ];

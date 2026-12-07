@@ -41,12 +41,13 @@
  },
  "counts": {
   "paired": 129,
-  "3d-only": 79,
+  "3d-only": 97,
   "2d-only": 14
  },
  "rows": [
   {
    "collection": "slime-adventure",
+   "family": "slime",
    "key": "slime/slime",
    "name": "Slime",
    "model3d": "warlike-creature-slime",
@@ -60,6 +61,7 @@
   },
   {
    "collection": "slime-adventure",
+   "family": "slime",
    "key": "slime/slimelet",
    "name": "Slimelet",
    "model3d": "warlike-creature-slimelet",
@@ -73,6 +75,7 @@
   },
   {
    "collection": "slime-adventure",
+   "family": "slime",
    "key": "slime/fire-slime",
    "name": "Slime de feu",
    "model3d": "warlike-creature-fire-slime",
@@ -90,6 +93,7 @@
   },
   {
    "collection": "slime-adventure",
+   "family": "slime",
    "key": "slime/water-slime",
    "name": "Slime d'eau",
    "model3d": "warlike-creature-water-slime",
@@ -107,6 +111,7 @@
   },
   {
    "collection": "slime-adventure",
+   "family": "slime",
    "key": "slime/ice-slime",
    "name": "Slime de glace",
    "model3d": "warlike-creature-ice-slime",
@@ -124,6 +129,7 @@
   },
   {
    "collection": "slime-adventure",
+   "family": "slime",
    "key": "slime/earth-slime",
    "name": "Slime de terre",
    "model3d": "warlike-creature-earth-slime",
@@ -141,6 +147,7 @@
   },
   {
    "collection": "slime-adventure",
+   "family": "slime",
    "key": "slime/lightning-slime",
    "name": "Slime de foudre",
    "model3d": "warlike-creature-lightning-slime",
@@ -158,6 +165,7 @@
   },
   {
    "collection": "slime-adventure",
+   "family": "slime",
    "key": "slime/poison-slime",
    "name": "Slime de poison",
    "model3d": "warlike-creature-poison-slime",
@@ -175,6 +183,7 @@
   },
   {
    "collection": "slime-adventure",
+   "family": "slime",
    "key": "slime/light-slime",
    "name": "Slime de lumière",
    "model3d": "warlike-creature-light-slime",
@@ -192,6 +201,7 @@
   },
   {
    "collection": "slime-adventure",
+   "family": "slime",
    "key": "slime/dark-slime",
    "name": "Slime des ténèbres",
    "model3d": "warlike-creature-dark-slime",
@@ -209,6 +219,7 @@
   },
   {
    "collection": "slime-adventure",
+   "family": "slime",
    "key": "slime/wind-slime",
    "name": "Slime de vent",
    "model3d": "warlike-creature-wind-slime",
@@ -226,6 +237,7 @@
   },
   {
    "collection": "slime-adventure",
+   "family": "slime",
    "key": "slime/nature-slime",
    "name": "Slime de nature",
    "model3d": "warlike-creature-nature-slime",
@@ -243,6 +255,7 @@
   },
   {
    "collection": "slime-adventure",
+   "family": "slime",
    "key": "slime/metal-slime",
    "name": "Slime de mercure",
    "model3d": "warlike-creature-metal-slime",
@@ -256,6 +269,7 @@
   },
   {
    "collection": "slime-adventure",
+   "family": "slime",
    "key": "slime/crystal-slime",
    "name": "Slime de cristal",
    "model3d": "warlike-creature-crystal-slime",
@@ -269,6 +283,7 @@
   },
   {
    "collection": "slime-adventure",
+   "family": "slime",
    "key": "slime/knight-slime",
    "name": "Slime chevalier",
    "model3d": "warlike-creature-knight-slime",
@@ -282,6 +297,7 @@
   },
   {
    "collection": "slime-adventure",
+   "family": "slime",
    "key": "slime/mage-slime",
    "name": "Slime mage",
    "model3d": "warlike-creature-mage-slime",
@@ -295,6 +311,7 @@
   },
   {
    "collection": "slime-adventure",
+   "family": "slime",
    "key": "slime/giant-slime",
    "name": "Slime colossal",
    "model3d": "warlike-creature-giant-slime",
@@ -308,6 +325,7 @@
   },
   {
    "collection": "slime-adventure",
+   "family": "slime",
    "key": "slime/king-slime",
    "name": "Roi slime",
    "model3d": "warlike-creature-king-slime",
@@ -321,6 +339,7 @@
   },
   {
    "collection": "slime-adventure",
+   "family": "slime",
    "key": "slime/dragon-slime",
    "name": "Slime draconique",
    "model3d": "warlike-creature-dragon-slime",
@@ -330,6 +349,258 @@
    ],
    "sprite2d": [],
    "note": "Espèce sans équivalent dans la collection 2D dessinée.",
+   "status": "3d-only"
+  },
+  {
+   "collection": "slime-adventure",
+   "family": "goblin",
+   "key": "goblin/goblin-scout",
+   "name": "Gobelin éclaireur",
+   "model3d": "warlike-creature-goblin-scout",
+   "rendered2d": [
+    "warlike-creature-side-goblin-scout",
+    "warlike-creature-iso-goblin-scout"
+   ],
+   "sprite2d": [],
+   "note": "Famille sans collection 2D dessinée à ce jour : la fiche identity.json sert de référence.",
+   "status": "3d-only"
+  },
+  {
+   "collection": "slime-adventure",
+   "family": "goblin",
+   "key": "goblin/goblin-archer",
+   "name": "Gobelin archer",
+   "model3d": "warlike-creature-goblin-archer",
+   "rendered2d": [
+    "warlike-creature-side-goblin-archer",
+    "warlike-creature-iso-goblin-archer"
+   ],
+   "sprite2d": [],
+   "note": "Famille sans collection 2D dessinée à ce jour : la fiche identity.json sert de référence.",
+   "status": "3d-only"
+  },
+  {
+   "collection": "slime-adventure",
+   "family": "goblin",
+   "key": "goblin/goblin-shaman",
+   "name": "Gobelin chaman",
+   "model3d": "warlike-creature-goblin-shaman",
+   "rendered2d": [
+    "warlike-creature-side-goblin-shaman",
+    "warlike-creature-iso-goblin-shaman"
+   ],
+   "sprite2d": [],
+   "note": "Famille sans collection 2D dessinée à ce jour : la fiche identity.json sert de référence.",
+   "status": "3d-only"
+  },
+  {
+   "collection": "slime-adventure",
+   "family": "goblin",
+   "key": "goblin/goblin-bomber",
+   "name": "Gobelin artificier",
+   "model3d": "warlike-creature-goblin-bomber",
+   "rendered2d": [
+    "warlike-creature-side-goblin-bomber",
+    "warlike-creature-iso-goblin-bomber"
+   ],
+   "sprite2d": [],
+   "note": "Famille sans collection 2D dessinée à ce jour : la fiche identity.json sert de référence.",
+   "status": "3d-only"
+  },
+  {
+   "collection": "slime-adventure",
+   "family": "goblin",
+   "key": "goblin/goblin-brute",
+   "name": "Gobelin brute",
+   "model3d": "warlike-creature-goblin-brute",
+   "rendered2d": [
+    "warlike-creature-side-goblin-brute",
+    "warlike-creature-iso-goblin-brute"
+   ],
+   "sprite2d": [],
+   "note": "Famille sans collection 2D dessinée à ce jour : la fiche identity.json sert de référence.",
+   "status": "3d-only"
+  },
+  {
+   "collection": "slime-adventure",
+   "family": "goblin",
+   "key": "goblin/goblin-chief",
+   "name": "Chef gobelin",
+   "model3d": "warlike-creature-goblin-chief",
+   "rendered2d": [
+    "warlike-creature-side-goblin-chief",
+    "warlike-creature-iso-goblin-chief"
+   ],
+   "sprite2d": [],
+   "note": "Famille sans collection 2D dessinée à ce jour : la fiche identity.json sert de référence.",
+   "status": "3d-only"
+  },
+  {
+   "collection": "slime-adventure",
+   "family": "goblin",
+   "key": "goblin/goblin-scout-base",
+   "name": "Gobelin éclaireur (corps nu)",
+   "model3d": "warlike-creature-goblin-scout-base",
+   "rendered2d": [
+    "warlike-creature-side-goblin-scout-base",
+    "warlike-creature-iso-goblin-scout-base"
+   ],
+   "sprite2d": [],
+   "note": "Famille sans collection 2D dessinée à ce jour : la fiche identity.json sert de référence.",
+   "status": "3d-only"
+  },
+  {
+   "collection": "slime-adventure",
+   "family": "goblin",
+   "key": "goblin/goblin-archer-base",
+   "name": "Gobelin archer (corps nu)",
+   "model3d": "warlike-creature-goblin-archer-base",
+   "rendered2d": [
+    "warlike-creature-side-goblin-archer-base",
+    "warlike-creature-iso-goblin-archer-base"
+   ],
+   "sprite2d": [],
+   "note": "Famille sans collection 2D dessinée à ce jour : la fiche identity.json sert de référence.",
+   "status": "3d-only"
+  },
+  {
+   "collection": "slime-adventure",
+   "family": "goblin",
+   "key": "goblin/goblin-shaman-base",
+   "name": "Gobelin chaman (corps nu)",
+   "model3d": "warlike-creature-goblin-shaman-base",
+   "rendered2d": [
+    "warlike-creature-side-goblin-shaman-base",
+    "warlike-creature-iso-goblin-shaman-base"
+   ],
+   "sprite2d": [],
+   "note": "Famille sans collection 2D dessinée à ce jour : la fiche identity.json sert de référence.",
+   "status": "3d-only"
+  },
+  {
+   "collection": "slime-adventure",
+   "family": "goblin",
+   "key": "goblin/goblin-bomber-base",
+   "name": "Gobelin artificier (corps nu)",
+   "model3d": "warlike-creature-goblin-bomber-base",
+   "rendered2d": [
+    "warlike-creature-side-goblin-bomber-base",
+    "warlike-creature-iso-goblin-bomber-base"
+   ],
+   "sprite2d": [],
+   "note": "Famille sans collection 2D dessinée à ce jour : la fiche identity.json sert de référence.",
+   "status": "3d-only"
+  },
+  {
+   "collection": "slime-adventure",
+   "family": "goblin",
+   "key": "goblin/goblin-brute-base",
+   "name": "Gobelin brute (corps nu)",
+   "model3d": "warlike-creature-goblin-brute-base",
+   "rendered2d": [
+    "warlike-creature-side-goblin-brute-base",
+    "warlike-creature-iso-goblin-brute-base"
+   ],
+   "sprite2d": [],
+   "note": "Famille sans collection 2D dessinée à ce jour : la fiche identity.json sert de référence.",
+   "status": "3d-only"
+  },
+  {
+   "collection": "slime-adventure",
+   "family": "goblin",
+   "key": "goblin/goblin-chief-base",
+   "name": "Chef gobelin (corps nu)",
+   "model3d": "warlike-creature-goblin-chief-base",
+   "rendered2d": [
+    "warlike-creature-side-goblin-chief-base",
+    "warlike-creature-iso-goblin-chief-base"
+   ],
+   "sprite2d": [],
+   "note": "Famille sans collection 2D dessinée à ce jour : la fiche identity.json sert de référence.",
+   "status": "3d-only"
+  },
+  {
+   "collection": "slime-adventure",
+   "family": "skeleton",
+   "key": "skeleton/skeleton-warrior",
+   "name": "Squelette guerrier",
+   "model3d": "warlike-creature-skeleton-warrior",
+   "rendered2d": [
+    "warlike-creature-side-skeleton-warrior",
+    "warlike-creature-iso-skeleton-warrior"
+   ],
+   "sprite2d": [],
+   "note": "Famille sans collection 2D dessinée à ce jour : la fiche identity.json sert de référence.",
+   "status": "3d-only"
+  },
+  {
+   "collection": "slime-adventure",
+   "family": "skeleton",
+   "key": "skeleton/skeleton-archer",
+   "name": "Squelette archer",
+   "model3d": "warlike-creature-skeleton-archer",
+   "rendered2d": [
+    "warlike-creature-side-skeleton-archer",
+    "warlike-creature-iso-skeleton-archer"
+   ],
+   "sprite2d": [],
+   "note": "Famille sans collection 2D dessinée à ce jour : la fiche identity.json sert de référence.",
+   "status": "3d-only"
+  },
+  {
+   "collection": "slime-adventure",
+   "family": "skeleton",
+   "key": "skeleton/skeleton-mage",
+   "name": "Squelette mage",
+   "model3d": "warlike-creature-skeleton-mage",
+   "rendered2d": [
+    "warlike-creature-side-skeleton-mage",
+    "warlike-creature-iso-skeleton-mage"
+   ],
+   "sprite2d": [],
+   "note": "Famille sans collection 2D dessinée à ce jour : la fiche identity.json sert de référence.",
+   "status": "3d-only"
+  },
+  {
+   "collection": "slime-adventure",
+   "family": "skeleton",
+   "key": "skeleton/skeleton-brute",
+   "name": "Squelette colosse",
+   "model3d": "warlike-creature-skeleton-brute",
+   "rendered2d": [
+    "warlike-creature-side-skeleton-brute",
+    "warlike-creature-iso-skeleton-brute"
+   ],
+   "sprite2d": [],
+   "note": "Famille sans collection 2D dessinée à ce jour : la fiche identity.json sert de référence.",
+   "status": "3d-only"
+  },
+  {
+   "collection": "slime-adventure",
+   "family": "skeleton",
+   "key": "skeleton/skeleton-crawler",
+   "name": "Squelette rampant",
+   "model3d": "warlike-creature-skeleton-crawler",
+   "rendered2d": [
+    "warlike-creature-side-skeleton-crawler",
+    "warlike-creature-iso-skeleton-crawler"
+   ],
+   "sprite2d": [],
+   "note": "Famille sans collection 2D dessinée à ce jour : la fiche identity.json sert de référence.",
+   "status": "3d-only"
+  },
+  {
+   "collection": "slime-adventure",
+   "family": "skeleton",
+   "key": "skeleton/bone-lord",
+   "name": "Seigneur des os",
+   "model3d": "warlike-creature-bone-lord",
+   "rendered2d": [
+    "warlike-creature-side-bone-lord",
+    "warlike-creature-iso-bone-lord"
+   ],
+   "sprite2d": [],
+   "note": "Famille sans collection 2D dessinée à ce jour : la fiche identity.json sert de référence.",
    "status": "3d-only"
   },
   {

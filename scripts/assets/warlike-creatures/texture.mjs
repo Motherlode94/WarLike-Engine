@@ -18,6 +18,9 @@ const hash=(x,y,s)=>{let h=Math.imul(x,374761393)^Math.imul(y,668265263)^Math.im
 // Value noise that tiles horizontally (period px cells) so the mirrored wrap of the UVs never shows a seam.
 const noise=(u,v,cells,seed)=>{const x=u*cells,y=v*cells,xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi,sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy),g=(i,j)=>hash(((i%cells)+cells)%cells,j,seed);
  return (g(xi,yi)*(1-sx)+g(xi+1,yi)*sx)*(1-sy)+(g(xi,yi+1)*(1-sx)+g(xi+1,yi+1)*sx)*sy};
+// Value noise that tiles in both directions.
+const tile=(u,v,cells,seed)=>{const x=(u-Math.floor(u))*cells,y=(v-Math.floor(v))*cells,xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi,sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy),g=(i,j)=>hash(i%cells,j%cells,seed);
+ return (g(xi,yi)*(1-sx)+g(xi+1,yi)*sx)*(1-sy)+(g(xi,yi+1)*(1-sx)+g(xi+1,yi+1)*sx)*sy};
 // Each pattern returns a brightness 0..1 for (u, v); v = 0 at the top of the creature.
 export const PATTERNS={
  // Jelly: lighter crown, darker foot, soft blotches and a few bright specks.
@@ -28,10 +31,30 @@ export const PATTERNS={
  ice:(u,v)=>.86+.12*Math.sin((u*3+v*5)*Math.PI*2)**2*noise(u,v,4,5)+.06*noise(u,v,12,2),
  // Brushed metal: fine horizontal lines.
  metal:(u,v)=>.9+.08*(noise(u*.25,v*4,16,21)-.5)+.04*(1-v),
+ // The patterns below tile in both directions (world-space UVs) and tint as well as shade: [r, g, b].
+ // Hide (goblin skin, beasts): warm blotches, cool darker spots, a few freckles.
+ hide:(u,v)=>{const a=tile(u,v,5,31),b=tile(u,v,11,37),f=tile(u,v,24,39)>.9?.82:1,k=(.86+.2*a)*f;return b>.68?[k*.8,k*.9,k*.84]:a>.6?[k*1.08,k*1.02,k*.86]:[k,k,k*.96]},
+ // Bone: ivory, brown stains along fine cracks, yellowed patches.
+ bone:(u,v)=>{const a=tile(u,v,6,41),c=Math.abs(tile(u,v,13,43)-.5)<.03,k=.9+.12*a;return c?[k*.74,k*.62,k*.46]:a<.38?[k*.98,k*.9,k*.72]:[k,k*.98,k*.92]},
+ // Coarse cloth: weave, faded stripes of another hue, stains.
+ cloth:(u,v)=>{const w=.92+.07*Math.sin(u*Math.PI*64)*Math.sin(v*Math.PI*64),st=Math.sin(v*Math.PI*10)>.55?1:0,d=tile(u,v,7,47),k=w*(.9+.14*d);return d<.3?[k*.8,k*.76,k*.7]:st?[k*1.1,k*.98,k*.82]:[k,k,k]},
+ // Wood: long grain, darker knots.
+ wood:(u,v)=>{const gr=.86+.14*Math.sin(v*Math.PI*26+5*tile(u,v,3,59)),kn=tile(u,v,6,53)>.82?.72:1,k=gr*kn;return [k*1.04,k*.98,k*.86]},
+ // Leather: creases, worn pale edges.
+ leather:(u,v)=>{const a=tile(u,v,9,61),c=Math.abs(tile(u,v,5,63)-.5)<.04,k=.84+.2*a;return c?[k*.66,k*.62,k*.58]:a>.7?[k*1.14,k*1.06,k*.92]:[k,k*.97,k*.93]},
+ // Iron: bluish plate, pale scratches, dark pits.
+ iron:(u,v)=>{const a=tile(u,v,8,67),sc=tile(u*.3,v*6,32,69)>.86,k=.86+.16*a;return sc?[k*1.2,k*1.2,k*1.22]:a<.22?[k*.8,k*.8,k*.84]:[k*.96,k*.98,k*1.04]},
+ // Rust: orange and brown blooms eating a grey plate.
+ rust:(u,v)=>{const a=tile(u,v,6,71),b=tile(u,v,15,73),k=.8+.24*b;return a>.56?[k*1.2,k*.74,k*.44]:a>.42?[k*.92,k*.66,k*.5]:[k*.82,k*.86,k*.92]},
+ // Fur: strands running down, paler tips.
+ fur:(u,v)=>{const s1=tile(u*6,v*.6,40,79),a=tile(u,v,4,83),k=.72+.36*s1;return a>.6?[k*1.12,k*1.04,k*.9]:[k,k*.96,k*.9]},
+ // Gold: warm highlights, dull dents.
+ gold:(u,v)=>{const a=tile(u,v,7,89),k=.86+.18*a;return a<.3?[k*.82,k*.74,k*.6]:[k*1.06,k,k*.86]},
  // Membrane (wings, capes): veins fanning from the top.
  membrane:(u,v)=>.92-.14*Math.max(0,Math.sin(u*Math.PI*10))**6-.1*v,
 };
-export const TEXTURE_SIZE=48;
-export function texture(pattern){const f=PATTERNS[pattern];if(!f)throw Error('Texture inconnue : '+pattern);const n=TEXTURE_SIZE,rgb=new Uint8Array(n*n*3);
- for(let y=0;y<n;y++)for(let x=0;x<n;x++){const b=Math.round(255*Math.max(0,Math.min(1,f((x+.5)/n,(y+.5)/n))));rgb.fill(b,(y*n+x)*3,(y*n+x)*3+3)}
+export const TEXTURE_SIZE=48,DETAIL_TEXTURE_SIZE=64;
+const WRAPPED=new Set(['gel','rock','ice','metal','membrane']);
+export function texture(pattern){const f=PATTERNS[pattern];if(!f)throw Error('Texture inconnue : '+pattern);const n=WRAPPED.has(pattern)?TEXTURE_SIZE:DETAIL_TEXTURE_SIZE,rgb=new Uint8Array(n*n*3);
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){const value=f((x+.5)/n,(y+.5)/n),c=Array.isArray(value)?value:[value,value,value];for(let k=0;k<3;k++)rgb[(y*n+x)*3+k]=Math.round(255*Math.max(0,Math.min(1,c[k])))}
  return png(n,n,rgb)}

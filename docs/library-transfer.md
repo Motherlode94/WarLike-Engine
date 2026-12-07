@@ -26,3 +26,7 @@ Cette intégration nécessite toujours une validation visuelle réelle (déforma
 - Les fichiers GLB importés sont restaurés dans l'éditeur à partir d'IndexedDB. Les binaires utilisés sont inclus dans le ZIP Web, sous `assets/imported/`, avec leurs identifiants `library-…` conservés. Voir [Imports et export](imported-assets-and-export.md). Le test `npm run test:export` vérifie également ce parcours dans Chromium.
 - Les sprites 2D, textures externes, dossiers de dépendances et formats glTF multi-fichiers ne sont pas encore acceptés par cet importateur v1.
 - Ce transfert **n'utilise pas de cloud ou compte utilisateur** : il fonctionne uniquement sur le navigateur d'import, via un fichier téléchargé explicitement.
+
+## STORE.P05c — Planche de sprites animés
+
+Le paquet v1 peut contenir `spriteAtlas` : grille régulière, clips et séquences, cadence, pivot et pixels/mètre. Le PNG principal est la planche autonome, maximum 1 Mio (statique : 256 Kio), dimensions maximum 4096 et 1024 cellules. Engine installe les clips natifs `spriteAnimation2d`, conserve le pivot et l'échelle comme métadonnées et utilise les dimensions d'une cellule pour le prefab. Le pivot n'est pas encore appliqué au Transform. La réimportation d'une disposition différente déclenche un conflit de version même à PNG identique. Le récepteur annonce `sprite-atlas-v1`. Pas d'exécution de scripts transmis. L'export navigateur réel doit encore être certifié ; les limites de stockage restent celles du système existant.

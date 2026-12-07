@@ -5,7 +5,7 @@ Ordre de travail demandé le 7 décembre 2026. La liste transmise commence à 02
 | Lot | Chantier | Priorité | Statut |
 |---|---|---|---|
 | 02 | Certification animations importées | P0 | En cours — couverture GLB de référence |
-| 03 | Certification matériaux 3D | P0 | À faire |
+| 03 | Certification matériaux 3D | P0 | En cours — couleurs par instance et matériaux GLB |
 | 04 | Gizmos et Transform | P0 | À faire |
 | 05 | Sélection et manipulation | P0 | À faire |
 | 06 | Parité Editor / Play / Export | P0 | À faire |
@@ -71,3 +71,9 @@ Rapport : `.validation-tools/real-project-imported-glb/report.json`. Un Chromium
 Ce certificat concerne les animations squelettiques TRS du GLB UAL1 fourni. Il ne valide pas tous les fichiers de l'auteur ni tous les rigs. Il ne certifie pas l'import FBX direct, les animations morph targets, ni la qualité visuelle de tous les clips. Les packs Mixamo réellement utilisés doivent encore être parcourus sur leurs propres personnages et projets, avec sauvegarde, réouverture et export ; les ressources natives et le retargeting doivent aussi compléter leur couverture navigateur. Les trois instants contrôlés par clip ne constituent pas une vérification de chaque image clé. Les tests d'Animator, IK, physique et la parité générale gardent leurs propres lots dans le tableau.
 
 Cette feuille ne modifie ni les données des projets, ni les statuts des priorités structurelles d'`ARCHITECTURE.md`.
+
+## 03 — Matériaux 3D
+
+La [PR #635](https://github.com/Motherlode94/WarLike-Engine/pull/635) couvre les couleurs des matériaux par instance et leur édition dans l'Inspector. Le scénario complémentaire `scripts/test-imported-materials-browser.mjs` couvre les matériaux importés : cinq types de textures, facteurs PBR, Unlit, alpha MASK et BLEND, conservation après Play/Stop et restauration IndexedDB, puis lecture de l'archive Web téléchargée depuis l'éditeur avec les requêtes externes bloquées.
+
+Le protocole, ses résultats et ses limites sont dans [imported-materials-certification.md](imported-materials-certification.md). Le lot reste en cours : les sondes contrôlées ne certifient pas tous les matériaux des projets utilisateur, les extensions glTF non prises en charge ou tous les niveaux de qualité.

@@ -25,7 +25,7 @@ async function installPack(raw){
   const p=document.createElement('p');p.textContent=result.updated?'✓ '+record.metadata.name+' : mise à jour confirmée et modèle enregistré.':result.installed?'✓ '+record.metadata.name+' : '+(record.metadata.mode==='2d'?'PNG':'GLB')+' enregistré et prefab installé.':'✓ '+record.metadata.name+' : version identique, prefab conservé.';$('result').append(p);
   const link=document.createElement('a');link.href='../index.html';link.textContent='Ouvrir WarLike Engine →';$('result').append(link);
   $('status').textContent='Installation terminée. Ouvre Engine dans ce navigateur pour retrouver le prefab.';
-  return {installed:result.installed,name:record.metadata.name};
+  return {installed:result.installed,name:record.metadata.name,spriteAtlas:!!record.metadata.spriteAtlas};
  }finally{busy=false;$('install').disabled=!file}
 }
 const channel=new URLSearchParams(location.search).get('libraryTransfer');
@@ -33,7 +33,7 @@ if(channel&&/^[a-zA-Z0-9_-]{16,100}$/.test(channel)&&window.opener){
  window.addEventListener('message',async event=>{
   if(event.origin!==LIBRARY_ORIGIN||event.source!==window.opener||event.data?.channel!==channel)return;
   if(event.data?.type==='warlike-library-ping-v1'){
-   event.source.postMessage({type:'warlike-engine-ready-v1',channel},LIBRARY_ORIGIN);return;
+   event.source.postMessage({type:'warlike-engine-ready-v1',channel,capabilities:['sprite-atlas-v1']},LIBRARY_ORIGIN);return;
   }
   if(event.data?.type!==TRANSFER_TYPE||busy)return;
   try{
@@ -44,7 +44,7 @@ if(channel&&/^[a-zA-Z0-9_-]{16,100}$/.test(channel)&&window.opener){
    event.source.postMessage({type:'warlike-engine-installed-v1',channel,ok:false,error:String(error?.message||error)},LIBRARY_ORIGIN);
   }
  });
- window.opener.postMessage({type:'warlike-engine-ready-v1',channel},LIBRARY_ORIGIN);
+ window.opener.postMessage({type:'warlike-engine-ready-v1',channel,capabilities:['sprite-atlas-v1']},LIBRARY_ORIGIN);
  $('status').textContent='Connexion sécurisée à WarLike Library établie. Réception du prefab…';
 }
 $('file').onchange=()=>{file=$('file').files?.[0]||null;$('install').disabled=!file;$('status').textContent=file?'Fichier sélectionné : '+file.name:'';};

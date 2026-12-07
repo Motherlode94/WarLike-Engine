@@ -2,13 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {bindSharedAnimationRig,sharedAnimationSource} from '../js/core/shared-animation-source.js';
-import {sampleRigPose,deformGlbParts} from '../js/core/gltf-animation.js';
+import {sampleRigPose,deformGlbParts,identityMatrix} from '../js/core/gltf-animation.js';
 import {parseGlb,getModelGeometry,importedModels3d} from '../js/assets/real-models-3d.js';
 import {warlikeMilitaryModels3d} from '../js/assets/warlike-military.js';
 import {gameRuntimeModels,gameRuntimeFiles} from '../js/core/game-build.js';
 const node=(name,children=[],translation=[0,0,0])=>({name,children,translation,rotation:[0,0,0,1],scale:[1,1,1]});
-const rig=()=>({nodes:[node('root',[1]),node('bone',[],[0,1,0])],parents:new Int32Array([-1,0]),skins:[{joints:[1]}],animations:[{name:'Walk',duration:1,channels:[{node:1,path:'translation',times:new Float32Array([0,1]),values:new Float32Array([0,1,0,1,1,0]),components:3,interpolation:'LINEAR'}]}]});
-const target=()=>({nodes:[node('bone',[],[0,1,0]),node('root',[0]),node('mesh')],parents:new Int32Array([1,-1,-1]),skins:[{joints:[0]}],animations:[]});
+const rig=()=>({nodes:[node('root',[1]),node('bone',[],[0,1,0])],parents:new Int32Array([-1,0]),skins:[{joints:[1],inverseBinds:[identityMatrix()]}],animations:[{name:'Walk',duration:1,channels:[{node:1,path:'translation',times:new Float32Array([0,1]),values:new Float32Array([0,1,0,1,1,0]),components:3,interpolation:'LINEAR'}]}]});
+const target=()=>({nodes:[node('bone',[],[0,1,0]),node('root',[0]),node('mesh')],parents:new Int32Array([1,-1,-1]),skins:[{joints:[0],inverseBinds:[identityMatrix()]}],animations:[]});
 test('shared animation remaps indices, shares keyframes, preserves target geometry and samples the same pose',()=>{
  const s=rig(),t=target(),r=bindSharedAnimationRig(s,t);
  assert.equal(r.nodes,t.nodes);assert.equal(r.skins,t.skins);assert.equal(r.animations[0].channels[0].node,0);

@@ -66,6 +66,20 @@ test('renderer: background, renderers, décor and effects each go through their 
  assert.ok(src.indexOf("lightLayer('background');if(live)drawCameraBackground2d")>0);
  assert.match(src,/lightLayer\(lightLayerOf2d\(o,\{hud:worldUi2d\.has\(o\.id\)\}\)\)/);
  assert.match(src,/isoProps\.shift\(\);lightLayer\('props'\)/);
- assert.ok(src.indexOf("lightLayer('effects');drawFx2d(")>0);
- assert.ok(src.indexOf("lightLayer('effects')")<src.indexOf('drawGame(over'),'the screen HUD is drawn after every lit layer');
+ assert.match(src,/lightLayer\(l\);drawFx2d\(ctx,c,w,h,state\.playing\?state\.entities:\[\],\{particle:p=>layerOf\(p\)===l,extras:l==='effects'\}\)/,'particles drawn in their emitter\'s light layer');
+ assert.match(src,/byLightLayer2d\(drawVideoPlayers2d\);byLightLayer2d\(drawEffectRenderers2d\);byLightLayer2d\(drawTextMeshes2d\)/,'deferred passes per object layer, not the last renderer\'s');
+ assert.ok(src.indexOf("lightLayer(l);drawFx2d")<src.indexOf('drawGame(over'),'the screen HUD is drawn after every lit layer');
+});
+
+test('drawFx2d draws only the particles asked for; rings, shields and shake once',async()=>{
+ const {drawFx2d,fxRuntime}=await import('../js/core/fx-runtime.js');
+ const calls=[];const ctx=new Proxy({},{get:(t,k)=>k in t?t[k]:k==='createRadialGradient'?()=>({addColorStop(){}}):(...a)=>calls.push(k),set:(t,k,v)=>{t[k]=v;return true}});
+ const saved={p:fxRuntime.particles,r:fxRuntime.rings,s:fxRuntime.shake};
+ fxRuntime.particles=[{mode:'2d',x:0,y:0,age:0,life:1,size:2,color:'#ffffff',ownerId:1},{mode:'2d',x:5,y:0,age:0,life:1,size:2,color:'#ffffff',ownerId:2}];
+ fxRuntime.rings=[{mode:'2d',x:0,y:0,age:0,life:1,color:'#ffffff',radius:4}];fxRuntime.shake=0;
+ const count=only=>{calls.length=0;drawFx2d(ctx,{x:0,y:0,zoom:1},10,10,[],only);return calls.filter(k=>k==='arc').length};
+ assert.equal(count(null),3,'2 particles + 1 ring');
+ assert.equal(count({particle:p=>p.ownerId===1,extras:false}),1);
+ assert.equal(count({particle:p=>p.ownerId===2,extras:true}),2);
+ Object.assign(fxRuntime,{particles:saved.p,rings:saved.r,shake:saved.s});
 });

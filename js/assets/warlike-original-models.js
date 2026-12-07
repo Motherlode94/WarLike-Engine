@@ -6155,64 +6155,6 @@ warlikeOriginalModels3d.push(...[
   "textureFiles": []
  },
  {
-  "id": "warlike-kit2-tank",
-  "name": "Tank",
-  "category": "Vehicles",
-  "shape": "glb",
-  "url": "./assets/free/warlike/originals-kit2/tank.glb",
-  "license": "CC0-1.0",
-  "author": "WarLike",
-  "collection": "WarLike Originals",
-  "pack": "originals-kit2",
-  "packName": "WarLike Originals · Kit 2",
-  "theme": "rts",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
-  "normalizedSize": [
-   0.5,
-   0.3712,
-   1
-  ],
-  "placeSize": [
-   211,
-   157,
-   422
-  ],
-  "triangles": 112,
-  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/tank.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/tank.json",
-  "animationClips": [],
-  "textureFiles": []
- },
- {
-  "id": "warlike-kit2-harvester-truck",
-  "name": "Harvester Truck",
-  "category": "Vehicles",
-  "shape": "glb",
-  "url": "./assets/free/warlike/originals-kit2/harvester-truck.glb",
-  "license": "CC0-1.0",
-  "author": "WarLike",
-  "collection": "WarLike Originals",
-  "pack": "originals-kit2",
-  "packName": "WarLike Originals · Kit 2",
-  "theme": "rts",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
-  "normalizedSize": [
-   0.4333,
-   0.45,
-   1
-  ],
-  "placeSize": [
-   166,
-   173,
-   384
-  ],
-  "triangles": 320,
-  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/harvester-truck.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/harvester-truck.json",
-  "animationClips": [],
-  "textureFiles": []
- },
- {
   "id": "warlike-kit2-worker-unit",
   "name": "Worker Unit",
   "category": "Characters",
@@ -6296,6 +6238,470 @@ warlikeOriginalModels3d.push(...[
   "triangles": 56,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/rally-flag.webp",
   "proceduralRecipe": "./assets/procedural/warlike/rally-flag.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-tank",
+  "name": "Battle Tank",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/tank.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "rts",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.4629,
+   0.4786,
+   1
+  ],
+  "placeSize": [
+   208,
+   215,
+   449
+  ],
+  "triangles": 1660,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/tank.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/tank.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-harvester-truck",
+  "name": "Harvester",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/harvester-truck.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "rts",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.4438,
+   0.5188,
+   1
+  ],
+  "placeSize": [
+   178,
+   208,
+   401
+  ],
+  "triangles": 1072,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/harvester-truck.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/harvester-truck.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-apc",
+  "name": "Armored Carrier",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/apc.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "rts",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.513,
+   0.6087,
+   1
+  ],
+  "placeSize": [
+   189,
+   224,
+   368
+  ],
+  "triangles": 1000,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/apc.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/apc.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-artillery-gun",
+  "name": "Field Artillery",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/artillery-gun.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "rts",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.4024,
+   0.4103,
+   1
+  ],
+  "placeSize": [
+   143,
+   146,
+   355
+  ],
+  "triangles": 352,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/artillery-gun.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/artillery-gun.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-scout-jeep",
+  "name": "Scout Jeep",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/scout-jeep.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "action",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.5284,
+   0.4794,
+   1
+  ],
+  "placeSize": [
+   131,
+   119,
+   248
+  ],
+  "triangles": 660,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/scout-jeep.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/scout-jeep.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-helicopter",
+  "name": "Helicopter",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/helicopter.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "action",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.8843,
+   0.2917,
+   1
+  ],
+  "placeSize": [
+   548,
+   181,
+   620
+  ],
+  "triangles": 624,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/helicopter.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/helicopter.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-motorbike",
+  "name": "Motorbike",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/motorbike.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "action",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.3266,
+   0.4908,
+   1
+  ],
+  "placeSize": [
+   45,
+   67,
+   137
+  ],
+  "triangles": 514,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/motorbike.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/motorbike.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-sports-car",
+  "name": "Sports Car",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/sports-car.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "action",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.4688,
+   0.2714,
+   1
+  ],
+  "placeSize": [
+   130,
+   75,
+   277
+  ],
+  "triangles": 532,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/sports-car.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/sports-car.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-farm-tractor",
+  "name": "Farm Tractor",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/farm-tractor.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "simulation",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.6426,
+   0.7229,
+   1
+  ],
+  "placeSize": [
+   154,
+   173,
+   239
+  ],
+  "triangles": 664,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/farm-tractor.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/farm-tractor.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-city-bus",
+  "name": "City Bus",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/city-bus.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "simulation",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.241,
+   0.3013,
+   1
+  ],
+  "placeSize": [
+   172,
+   214,
+   712
+  ],
+  "triangles": 564,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/city-bus.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/city-bus.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-delivery-van",
+  "name": "Delivery Van",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/delivery-van.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "simulation",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.3619,
+   0.3945,
+   1
+  ],
+  "placeSize": [
+   135,
+   147,
+   373
+  ],
+  "triangles": 528,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/delivery-van.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/delivery-van.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-forklift",
+  "name": "Forklift",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/forklift.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "simulation",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.4089,
+   0.7407,
+   1
+  ],
+  "placeSize": [
+   88,
+   160,
+   216
+  ],
+  "triangles": 632,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/forklift.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/forklift.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-quad-bike",
+  "name": "Quad Bike",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/quad-bike.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "survival",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.6701,
+   0.6218,
+   1
+  ],
+  "placeSize": [
+   84,
+   78,
+   126
+  ],
+  "triangles": 588,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/quad-bike.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/quad-bike.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-rusty-pickup",
+  "name": "Rusty Pickup",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/rusty-pickup.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "survival",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.5907,
+   0.3528,
+   1
+  ],
+  "placeSize": [
+   200,
+   119,
+   339
+  ],
+  "triangles": 488,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/rusty-pickup.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/rusty-pickup.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-rowboat",
+  "name": "Rowboat",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/rowboat.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "survival",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.5519,
+   0.2393,
+   1
+  ],
+  "placeSize": [
+   99,
+   43,
+   179
+  ],
+  "triangles": 132,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/rowboat.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/rowboat.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-survival-raft",
+  "name": "Survival Raft",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/survival-raft.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "survival",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.8622,
+   0.9446,
+   1
+  ],
+  "placeSize": [
+   173,
+   189,
+   200
+  ],
+  "triangles": 368,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/survival-raft.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/survival-raft.json",
   "animationClips": [],
   "textureFiles": []
  },

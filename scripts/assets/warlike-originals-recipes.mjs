@@ -9,6 +9,13 @@ const C={bark:'#6b4a2b',barkDark:'#4f3720',leaf:'#4f8f3a',leafDark:'#2f6b35',lea
  red:'#b3402f',orange:'#e07b2e',white:'#e8e6df',yellow:'#e0b832',glass:'#7fa6c2',roof:'#7b3b2e',roofGrey:'#5d6168',brick:'#a65e45',plaster:'#e3d6b8',stone:'#9a958a',stoneDark:'#77736a',
  iron:'#3f4247',fire:'#f2a03a',ember:'#d8562a',flag:'#9c2f2f',blue:'#3d6fa3',rubber:'#2c2e31',cream:'#efe3c6',
  gold:'#d9a72e',goldDark:'#a87b1c',purple:'#6d4a8c',moss:'#5f7a3a',straw:'#d8bf6a',hay:'#c9a84a',leather:'#7a4b2a',cloth:'#8f3b3b',clothBlue:'#3b5a8f',bone:'#e6dcc3',crystal:'#5fc6d9',crystalDark:'#2f8ea3',lava:'#e2512a',water:'#3f7fa6',ice:'#bfe3ef',sandstone:'#cfae7a',sandstoneDark:'#a88757',mud:'#5c4632',red2:'#c23b2a',green2:'#3e8f4a',ruby:'#b3203a',slate:'#55606b'};
+// ---- Shared builders for vehicles (metres, Y up, facing +Z).
+// A wheel centred on x, with its hub cap; width along X.
+const WHEEL=(x,y,z,r,w,tyre=C.rubber,hub=C.steel)=>[
+ {type:'cylinder',radius:r,height:w,segments:14,rotate:[0,0,90],at:[x+w/2,y,z],color:tyre},
+ {type:'cylinder',radius:r*.55,height:w+.03,segments:10,rotate:[0,0,90],at:[x+w/2+.015,y,z],color:hub}];
+const AXLES=(zs,track,r,w,tyre,hub)=>zs.flatMap(z=>[...WHEEL(-track/2,r,z,r,w,tyre,hub),...WHEEL(track/2,r,z,r,w,tyre,hub)]);
+const LIGHTS=(z,y,x,c=C.cream,s=[.3,.12,.03])=>[{type:'repeat',count:2,step:[2*x,0,0],at:[-x,y,z],part:{type:'box',size:s,color:c}}];
 export const warlikeOriginals=[
  // ---------------------------------------------------------------- Nature / survie
  R('pine-tree','Pine Tree','Nature','nature',[
@@ -264,14 +271,6 @@ export const warlikeOriginals=[
  R('wall-gate','Wall Gate','Buildings','rts',[
   {type:'repeat',count:2,step:[4.4,0,0],at:[-2.2,0,0],part:{type:'box',size:[1.6,4.5,1.6],at:[0,2.25,0],color:C.stone}},{type:'box',size:[6,1,1.4],at:[0,4,0],color:C.stoneDark},
   {type:'box',size:[2.8,3.4,.25],at:[0,1.7,0],color:C.woodDark},{type:'repeat',count:4,step:[.7,0,0],at:[-1.05,1.7,.13],part:{type:'box',size:[.08,3.3,.05],color:C.iron}}]),
- R('tank','Tank','Vehicles','rts',[
-  {type:'repeat',count:2,step:[2.6,0,0],at:[-1.3,.45,0],part:{type:'box',size:[.7,.9,5.6],color:C.rubber}},
-  {type:'box',size:[2.6,.9,5],at:[0,1.1,0],color:C.olive},{type:'box',size:[1.8,.7,2.2],at:[0,1.9,-.3],color:C.oliveDark},
-  {type:'cylinder',radius:.12,height:3.2,segments:8,rotate:[90,0,0],at:[0,1.95,.6],color:C.oliveDark},{type:'cylinder',radius:.25,height:.2,segments:8,at:[.5,2.25,-.8],color:C.olive}]),
- R('harvester-truck','Harvester Truck','Vehicles','rts',[
-  {type:'repeat',count:3,step:[0,0,1.7],at:[0,.5,-1.7],part:{type:'repeat',count:2,step:[2.2,0,0],at:[-1.1,0,0],part:{type:'cylinder',radius:.5,height:.4,segments:10,rotate:[0,0,90],at:[.2,0,0],color:C.rubber}}},
-  {type:'box',size:[2.2,.4,5],at:[0,.9,0],color:C.steelDark},{type:'box',size:[2,1.4,1.6],at:[0,1.8,1.6],color:C.yellow},{type:'box',size:[1.8,.6,.05],at:[0,2.1,2.42],color:C.glass},
-  {type:'box',size:[2.2,1.6,2.8],at:[0,1.9,-.9],color:C.orange},{type:'cylinder',radius:.5,height:2.4,segments:8,rotate:[0,0,90],at:[1.2,.6,3],color:C.steel}]),
  R('worker-unit','Worker Unit','Characters','rts',[
   {type:'cylinder',radius:.22,radiusTop:.25,height:.9,segments:8,at:[0,.45,0],color:C.clothBlue},
   {type:'repeat',count:2,step:[.22,0,0],at:[-.11,0,0],part:{type:'cylinder',radius:.08,height:.5,segments:6,color:C.leather}},
@@ -284,6 +283,155 @@ export const warlikeOriginals=[
   {type:'box',size:[.08,.12,.8],at:[.3,1,.2],color:C.iron}]),
  R('rally-flag','Rally Flag','Props','rts',[
   {type:'cylinder',radius:.03,height:2,segments:5,color:C.steel},{type:'box',size:[.7,.45,.02],at:[.36,1.75,0],color:C.blue},{type:'cylinder',radius:.25,radiusTop:.2,height:.1,segments:6,color:C.steelDark}]),
+ // ---------------------------------------------------------------- Véhicules (avant vers +Z)
+ R('tank','Battle Tank','Vehicles','rts',[
+  ...[-1.3,1.3].flatMap(x=>[
+   {type:'box',size:[.62,.1,5.2],at:[x,.8,0],color:C.rubber},{type:'box',size:[.62,.1,4.6],at:[x,.05,0],color:C.rubber},
+   ...WHEEL(x,.42,2.55,.38,.62,C.rubber,C.oliveDark),...WHEEL(x,.42,-2.55,.38,.62,C.rubber,C.oliveDark),
+   ...[-1.7,-.85,0,.85,1.7].flatMap(z=>WHEEL(x,.36,z,.33,.56,C.steelDark,C.olive))]),
+  {type:'box',size:[2,.7,5],at:[0,.65,0],color:C.oliveDark},{type:'box',size:[3.05,.32,5.3],at:[0,1,-.1],color:C.olive},
+  {type:'box',size:[3.05,.1,1],rotate:[28,0,0],at:[0,.98,2.9],color:C.olive},
+  {type:'cylinder',radius:1,radiusTop:.82,height:.6,segments:8,at:[0,1.16,-.4],scale:[1,1,1.25],color:C.olive},
+  {type:'box',size:[.75,.45,.35],at:[0,1.47,.78],color:C.oliveDark},
+  {type:'cylinder',radius:.09,height:3,segments:8,rotate:[90,0,0],at:[0,1.5,.9],color:C.oliveDark},{type:'cylinder',radius:.14,height:.35,segments:8,rotate:[90,0,0],at:[0,1.5,3.75],color:C.iron},
+  {type:'cylinder',radius:.28,height:.14,segments:8,at:[.35,1.76,-.7],color:C.oliveDark},{type:'box',size:[.06,.08,.6],at:[.35,1.98,-.5],color:C.iron},
+  {type:'cylinder',radius:.015,height:1.6,segments:4,at:[-.55,1.76,-1.3],color:C.iron},
+  {type:'repeat',count:2,step:[0,0,.55],at:[-1.3,1.36,-2.3],part:{type:'cylinder',radius:.18,height:.6,segments:8,rotate:[0,0,90],at:[.3,0,0],color:C.khaki}}]),
+ R('harvester-truck','Harvester','Vehicles','rts',[
+  ...AXLES([-1.75,0,1.75],2.3,.55,.45,C.rubber,C.steel),
+  {type:'box',size:[1.9,.35,5.4],at:[0,.75,0],color:C.steelDark},
+  {type:'box',size:[2.1,1.3,1.5],at:[0,1.6,1.75],color:C.yellow},{type:'box',size:[2.2,.1,1.6],at:[0,2.3,1.75],color:C.orange},
+  {type:'box',size:[1.9,.55,.05],at:[0,1.85,2.51],color:C.glass},{type:'repeat',count:2,step:[2.12,0,0],at:[-1.06,1.85,1.8],part:{type:'box',size:[.03,.5,1],color:C.glass}},
+  {type:'box',size:[2.4,1.8,3.2],at:[0,1.85,-1.1],color:C.orange},
+  {type:'repeat',count:3,step:[0,0,1],at:[0,1.85,-2.1],part:{type:'box',size:[2.44,.16,.22],color:C.steelDark}},
+  {type:'box',size:[2.44,.3,3.24],at:[0,2.75,-1.1],color:C.yellow},
+  {type:'cylinder',radius:.48,height:2.6,segments:10,rotate:[0,0,90],at:[1.3,.55,3.05],color:C.steel},
+  {type:'repeat',count:6,step:[.44,0,0],at:[-1.1,.55,3.05],part:{type:'cylinder',radius:.52,height:.08,segments:10,rotate:[0,0,90],at:[.04,0,0],color:C.yellow}},
+  {type:'repeat',count:2,step:[2.5,0,0],at:[-1.25,.65,2.55],part:{type:'box',size:[.12,.2,1.1],color:C.steelDark}},
+  {type:'cylinder',radius:.08,height:.9,segments:6,at:[.85,2.35,1.2],color:C.iron},{type:'box',size:[.3,.16,.3],at:[-.6,3,-1.1],color:C.red2},
+  ...LIGHTS(2.53,1.25,.75)]),
+ R('apc','Armored Carrier','Vehicles','rts',[
+  ...AXLES([-1.8,-.6,.6,1.8],2.5,.5,.42,C.rubber,C.oliveDark),
+  {type:'box',size:[2.4,1.1,5],at:[0,1.25,0],color:C.olive},
+  {type:'extrude',shape:{points:[[2.5,.7],[3.2,.9],[3,1.4],[2.5,1.8]]},path:{line:2.4,axis:'x'},at:[-1.2,0,0],color:C.olive},
+  {type:'box',size:[2.2,.3,3.6],at:[0,1.95,-.5],color:C.oliveDark},
+  {type:'cylinder',radius:.48,height:.35,segments:8,at:[0,2.1,.4],color:C.olive},{type:'cylinder',radius:.05,height:1.4,segments:6,rotate:[90,0,0],at:[0,2.3,.7],color:C.iron},
+  {type:'box',size:[1.2,.9,.06],at:[0,1.25,-2.52],color:C.oliveDark},{type:'repeat',count:3,step:[0,0,1.3],at:[1.21,1.5,-1.3],part:{type:'box',size:[.03,.18,.4],color:C.glass}},
+  {type:'repeat',count:3,step:[0,0,1.3],at:[-1.21,1.5,-1.3],part:{type:'box',size:[.03,.18,.4],color:C.glass}},
+  {type:'box',size:[1.6,.14,.04],rotate:[-38,0,0],at:[0,1.55,2.86],color:C.glass},
+  {type:'cylinder',radius:.015,height:1.4,segments:4,at:[-.9,2.1,-1.8],color:C.iron},...LIGHTS(3.12,1.0,.8,C.cream,[.22,.1,.04])]),
+ R('artillery-gun','Field Artillery','Vehicles','rts',[
+  ...WHEEL(-1,.6,0,.6,.2,C.rubber,C.olive),...WHEEL(1,.6,0,.6,.2,C.rubber,C.olive),
+  {type:'cylinder',radius:.06,height:2,segments:6,rotate:[0,0,90],at:[1,.6,0],color:C.iron},
+  {type:'box',size:[1.9,1.1,.08],rotate:[-8,0,0],at:[0,1.25,.35],color:C.olive},
+  {type:'box',size:[.5,.4,1.2],at:[0,1,0],color:C.oliveDark},
+  {type:'cylinder',radius:.11,height:3,segments:8,rotate:[70,0,0],at:[0,1.05,.1],color:C.oliveDark},
+  {type:'cylinder',radius:.15,height:.3,segments:8,rotate:[70,0,0],at:[0,2.03,2.82],color:C.iron},
+  {type:'repeat',count:2,step:[.7,0,0],at:[-.35,.38,-1.2],part:{type:'box',size:[.14,.14,2.4],rotate:[-12,0,0],color:C.oliveDark}},
+  {type:'repeat',count:2,step:[.7,0,0],at:[-.35,.15,-2.35],part:{type:'box',size:[.3,.3,.06],color:C.iron}}]),
+ R('scout-jeep','Scout Jeep','Vehicles','action',[
+  ...AXLES([-1.3,1.3],1.7,.42,.32,C.rubber,C.oliveDark),
+  {type:'box',size:[1.6,.55,3.6],at:[0,.8,0],color:C.olive},{type:'box',size:[1.4,.22,1.1],at:[0,1.18,1.25],color:C.olive},
+  {type:'repeat',count:2,step:[0,0,2.6],at:[0,.93,-1.3],part:{type:'box',size:[1.95,.08,.95],color:C.oliveDark}},
+  {type:'box',size:[1.5,.5,.05],rotate:[-12,0,0],at:[0,1.55,.66],color:C.glass},{type:'box',size:[1.56,.06,.08],at:[0,1.8,.62],color:C.oliveDark},
+  {type:'repeat',count:2,step:[.7,0,0],at:[-.35,1.2,-.1],part:{type:'box',size:[.5,.4,.45],color:C.khaki}},
+  {type:'repeat',count:2,step:[1.4,0,0],at:[-.7,1.07,-.75],part:{type:'cylinder',radius:.04,height:.75,segments:5,color:C.iron}},
+  {type:'cylinder',radius:.04,height:1.4,segments:5,rotate:[0,0,90],at:[.7,1.82,-.75],color:C.iron},
+  {type:'cylinder',radius:.38,height:.24,segments:12,rotate:[90,0,0],at:[0,.95,-2.04],color:C.rubber},
+  {type:'cylinder',radius:.06,height:.6,segments:6,at:[0,1.07,-1.2],color:C.iron},{type:'box',size:[.12,.14,.85],at:[0,1.72,-1.0],color:C.iron},
+  {type:'box',size:[1.1,.3,.03],at:[0,1.0,1.81],color:C.iron},...LIGHTS(1.82,1.15,.6,C.cream,[.16,.16,.04])]),
+ R('helicopter','Helicopter','Vehicles','action',[
+  {type:'repeat',count:2,step:[1.6,0,0],at:[-.8,.06,-1.4],part:{type:'cylinder',radius:.05,height:3,segments:6,rotate:[90,0,0],color:C.iron}},
+  {type:'repeat',count:2,step:[1.6,0,0],at:[-.8,.06,0],part:{type:'repeat',count:2,step:[0,0,1.4],at:[0,0,-.7],part:{type:'cylinder',radius:.035,height:.6,segments:5,color:C.iron}}},
+  {type:'sphere',radius:1.2,segments:12,rings:8,squash:[.75,.68,1.35],at:[0,1.42,.2],color:C.olive},
+  {type:'sphere',radius:.8,segments:10,rings:6,squash:[.85,.62,.9],at:[0,1.55,1.15],color:C.glass},
+  {type:'cylinder',radius:.28,radiusTop:.12,height:4,segments:8,rotate:[-90,0,0],at:[0,1.6,-.9],color:C.olive},
+  {type:'box',size:[.08,.9,.6],at:[0,2.05,-4.7],color:C.oliveDark},{type:'box',size:[1.2,.06,.35],at:[0,1.65,-4.3],color:C.oliveDark},
+  {type:'box',size:[.04,1.1,.12],at:[.1,2.1,-4.75],color:C.iron},{type:'box',size:[.04,.12,1.1],at:[.1,2.1,-4.75],color:C.iron},
+  {type:'box',size:[1,.45,1.6],at:[0,2.2,-.3],color:C.oliveDark},{type:'cylinder',radius:.1,height:.35,segments:6,at:[0,2.4,.1],color:C.iron},
+  {type:'cylinder',radius:.2,height:.12,segments:8,at:[0,2.72,.1],color:C.steelDark},
+  {type:'box',size:[9,.04,.3],rotate:[0,20,0],at:[0,2.82,.1],color:C.steelDark},{type:'box',size:[9,.04,.3],rotate:[0,110,0],at:[0,2.82,.1],color:C.steelDark},
+  {type:'box',size:[.3,.3,.02],at:[.9,1.5,0],color:C.white}]),
+ R('motorbike','Motorbike','Vehicles','action',[
+  ...WHEEL(0,.33,.75,.33,.14,C.rubber,C.steel),...WHEEL(0,.33,-.75,.33,.16,C.rubber,C.steel),
+  {type:'box',size:[.16,.22,1.1],rotate:[-8,0,0],at:[0,.62,0],color:C.steelDark},{type:'box',size:[.3,.3,.42],at:[0,.48,-.05],color:C.iron},
+  {type:'sphere',radius:.2,segments:10,rings:6,squash:[.9,.7,1.4],at:[0,.86,.25],color:C.red2},{type:'box',size:[.26,.1,.6],at:[0,.86,-.36],color:C.rubber},
+  {type:'repeat',count:2,step:[.16,0,0],at:[-.08,.33,.75],part:{type:'cylinder',radius:.025,height:.75,segments:5,rotate:[-25,0,0],color:C.steel}},
+  {type:'cylinder',radius:.022,height:.7,segments:5,rotate:[0,0,90],at:[.35,1.03,.44],color:C.iron},{type:'sphere',radius:.08,segments:7,rings:5,at:[0,.94,.6],color:C.cream},
+  {type:'box',size:[.16,.05,.45],rotate:[15,0,0],at:[0,.72,-.8],color:C.red2},{type:'cylinder',radius:.04,height:.75,segments:6,rotate:[95,0,0],at:[.16,.35,-.45],color:C.steel}]),
+ R('sports-car','Sports Car','Vehicles','action',[
+  ...AXLES([-1.35,1.35],1.72,.34,.28,C.rubber,C.steel),
+  {type:'box',size:[1.9,.45,4.3],at:[0,.5,0],color:C.red2},{type:'box',size:[1.86,.18,1.1],rotate:[10,0,0],at:[0,.74,1.55],color:C.red2},
+  {type:'extrude',shape:{points:[[-.82,0],[.82,0],[.6,.42],[-.6,.42]]},path:{line:1.9,axis:'z'},at:[0,.72,-1.2],color:C.glass},
+  {type:'box',size:[1.22,.05,1.05],at:[0,1.15,-.25],color:C.red2},
+  {type:'box',size:[1.8,.05,.3],at:[0,1.05,-2.0],color:'#2a2c30'},{type:'repeat',count:2,step:[1.2,0,0],at:[-.6,.84,-2.0],part:{type:'box',size:[.06,.22,.12],color:'#2a2c30'}},
+  {type:'box',size:[.3,.012,4.32],at:[0,.728,0],color:C.white},
+  ...LIGHTS(2.15,.6,.6,C.cream,[.35,.08,.03]),...LIGHTS(-2.15,.6,.6,C.red,[.4,.08,.03])]),
+ R('farm-tractor','Farm Tractor','Vehicles','simulation',[
+  ...WHEEL(-.95,.8,-.7,.8,.45,C.rubber,C.yellow),...WHEEL(.95,.8,-.7,.8,.45,C.rubber,C.yellow),
+  ...WHEEL(-.8,.45,1.4,.45,.3,C.rubber,C.yellow),...WHEEL(.8,.45,1.4,.45,.3,C.rubber,C.yellow),
+  {type:'box',size:[.8,.5,3],at:[0,.75,.4],color:C.green2},{type:'box',size:[.85,.75,1.6],at:[0,1.25,1.15],color:C.green2},
+  {type:'box',size:[.75,.6,.04],at:[0,1.2,1.96],color:C.iron},{type:'box',size:[1.3,.15,1.2],at:[0,1.1,-.6],color:C.green2},
+  {type:'repeat',count:2,step:[1.9,0,0],at:[-.95,1.65,-.7],part:{type:'box',size:[.5,.08,1.4],color:C.green2}},
+  {type:'repeat',count:2,step:[1.2,0,0],at:[-.6,1.17,0],part:{type:'repeat',count:2,step:[0,0,1.1],at:[0,0,-1.15],part:{type:'cylinder',radius:.04,height:1.3,segments:5,color:C.iron}}},
+  {type:'box',size:[1.4,.08,1.3],at:[0,2.5,-.6],color:C.white},{type:'box',size:[1.16,.85,.03],at:[0,1.95,-.05],color:C.glass},
+  {type:'box',size:[.5,.45,.4],at:[0,1.4,-.85],color:C.rubber},{type:'cylinder',radius:.15,height:.04,segments:8,rotate:[-50,0,0],at:[0,1.75,-.35],color:C.rubber},
+  {type:'cylinder',radius:.05,height:1.1,segments:6,at:[.3,1.6,1.6],color:C.iron},{type:'box',size:[.4,.15,.4],at:[0,.6,-1.55],color:C.iron},...LIGHTS(1.97,1.4,.3,C.cream,[.12,.1,.03])]),
+ R('city-bus','City Bus','Vehicles','simulation',[
+  ...AXLES([-3,3.2],2.3,.5,.35,C.rubber,C.steel),
+  {type:'box',size:[2.5,2.6,11],at:[0,1.75,0],color:C.white},{type:'box',size:[2.52,.9,9.4],at:[0,2.3,-.5],color:C.glass},
+  {type:'box',size:[2.3,1.4,.04],at:[0,2.05,5.51],color:C.glass},{type:'box',size:[2.53,.25,11.02],at:[0,1.25,0],color:C.blue},
+  {type:'box',size:[.03,1.9,1.1],at:[1.26,1.4,4.3],color:C.glass},{type:'box',size:[.03,1.9,1.1],at:[1.26,1.4,-.5],color:C.glass},
+  {type:'box',size:[1.6,.3,3],at:[0,3.2,-1],color:C.steel},{type:'box',size:[1.7,.28,.03],at:[0,2.9,5.52],color:'#2a2c30'},{type:'box',size:[1.4,.16,.03],at:[0,2.9,5.53],color:C.orange},
+  {type:'box',size:[2.5,.3,.12],at:[0,.6,5.5],color:C.rubber},{type:'box',size:[2.5,.3,.12],at:[0,.6,-5.5],color:C.rubber},
+  ...LIGHTS(5.52,.95,.9,C.cream,[.3,.15,.03]),...LIGHTS(-5.52,.95,.9,C.red,[.3,.15,.03])]),
+ R('delivery-van','Delivery Van','Vehicles','simulation',[
+  ...AXLES([-1.6,1.6],1.8,.4,.28,C.rubber,C.steel),
+  {type:'box',size:[1.9,1.9,5],at:[0,1.35,-.3],color:C.white},{type:'box',size:[1.85,.8,.75],at:[0,.95,2.55],color:C.white},
+  {type:'box',size:[1.7,.62,.04],rotate:[-25,0,0],at:[0,1.72,2.3],color:C.glass},{type:'repeat',count:2,step:[1.92,0,0],at:[-.96,1.8,1.85],part:{type:'box',size:[.02,.5,.65],color:C.glass}},
+  {type:'box',size:[1.92,.45,3],at:[0,1.45,-.9],color:C.orange},{type:'box',size:[.02,1.6,.04],at:[0,1.3,-2.81],color:C.steelDark},
+  {type:'box',size:[1.9,.22,.1],at:[0,.55,2.95],color:C.rubber},...LIGHTS(2.93,.95,.7,C.cream,[.28,.12,.03]),...LIGHTS(-2.81,.9,.8,C.red,[.15,.3,.03])]),
+ R('forklift','Forklift','Vehicles','simulation',[
+  ...AXLES([.6],1.1,.35,.25,C.rubber,C.steel),...AXLES([-.75],1,.28,.22,C.rubber,C.steel),
+  {type:'box',size:[1.1,.6,1.8],at:[0,.65,-.1],color:C.yellow},{type:'box',size:[1.1,.55,.45],at:[0,.85,-.95],color:C.iron},
+  {type:'box',size:[.5,.4,.45],at:[0,1.15,-.35],color:C.rubber},
+  {type:'repeat',count:2,step:[1,0,0],at:[-.5,.95,0],part:{type:'repeat',count:2,step:[0,0,1],at:[0,0,-.7],part:{type:'cylinder',radius:.035,height:1.25,segments:5,color:C.iron}}},
+  {type:'box',size:[1.06,.06,1.1],at:[0,2.2,-.2],color:C.iron},
+  {type:'repeat',count:2,step:[.7,0,0],at:[-.35,1.25,1.0],part:{type:'box',size:[.09,2.5,.12],color:C.steelDark}},
+  {type:'repeat',count:3,step:[0,.8,0],at:[0,.6,1.0],part:{type:'box',size:[.8,.07,.08],color:C.steelDark}},
+  {type:'box',size:[.8,.42,.06],at:[0,.4,1.1],color:C.steelDark},{type:'repeat',count:2,step:[.5,0,0],at:[-.25,.12,1.65],part:{type:'box',size:[.1,.05,1.05],color:C.steel}},
+  {type:'box',size:[1,.12,1.1],at:[0,.2,1.65],color:C.plank},{type:'box',size:[.8,.6,.8],at:[0,.56,1.65],color:C.wood}]),
+ R('quad-bike','Quad Bike','Vehicles','survival',[
+  ...AXLES([-.6,.6],1.02,.3,.26,C.rubber,C.olive),
+  {type:'box',size:[.7,.3,1.4],at:[0,.62,0],color:C.canvasGreen},{type:'box',size:[1.05,.05,.45],at:[0,.85,.75],color:C.iron},{type:'box',size:[1.05,.05,.55],at:[0,.85,-.72],color:C.iron},
+  {type:'repeat',count:2,step:[1,0,0],at:[-.5,.67,.6],part:{type:'box',size:[.32,.06,.6],color:C.canvasGreen}},{type:'repeat',count:2,step:[1,0,0],at:[-.5,.67,-.6],part:{type:'box',size:[.32,.06,.6],color:C.canvasGreen}},
+  {type:'box',size:[.32,.12,.62],at:[0,.83,-.12],color:C.rubber},{type:'cylinder',radius:.03,height:.4,segments:5,rotate:[-25,0,0],at:[0,.72,.42],color:C.iron},
+  {type:'cylinder',radius:.024,height:.8,segments:5,rotate:[0,0,90],at:[.4,1.08,.32],color:C.iron},
+  {type:'box',size:[.25,.35,.15],at:[.27,1.05,-.78],color:C.red2},{type:'cylinder',radius:.12,height:.55,segments:8,rotate:[0,0,90],at:[.18,.99,-.62],color:C.canvas},
+  ...LIGHTS(.85,.75,.18,C.cream,[.1,.08,.03])]),
+ R('rusty-pickup','Rusty Pickup','Vehicles','survival',[
+  ...WHEEL(.88,.4,1.9,.4,.26,C.rubber,'#6e3b22'),...AXLES([-1.4],1.76,.4,.26,C.rubber,'#6e3b22'),
+  {type:'cylinder',radius:.4,height:.26,segments:14,at:[-1.7,0,2.4],color:C.rubber},{type:'box',size:[.2,.4,.2],at:[-.75,.2,1.9],color:C.iron},
+  {type:'box',size:[1.7,.35,5],rotate:[0,0,-3],at:[0,.62,0],color:C.iron},
+  {type:'box',size:[1.8,1,1.6],rotate:[0,0,-3],at:[0,1.32,.55],color:'#8a4b2a'},{type:'box',size:[1.8,.55,1.3],rotate:[-4,0,-4],at:[0,1.05,2],color:'#8a4b2a'},
+  {type:'box',size:[1.6,.4,.04],rotate:[-15,0,-3],at:[0,1.62,1.36],color:C.glass},{type:'box',size:[.5,.3,.05],rotate:[-15,0,10],at:[.4,1.65,1.38],color:'#3c4246'},
+  {type:'box',size:[1.9,.12,2.2],rotate:[0,0,-2],at:[0,.86,-1.35],color:'#6e3b22'},
+  {type:'repeat',count:2,step:[1.84,0,0],at:[-.92,1.1,-1.35],part:{type:'box',size:[.06,.5,2.2],color:'#8a4b2a'}},
+  {type:'box',size:[1.9,.5,.06],at:[0,1.1,-2.44],color:'#8a4b2a'},
+  {type:'box',size:[.6,.3,.02],at:[.3,1.5,1.36],color:'#6e3b22'},{type:'box',size:[.5,.4,.5],at:[.3,1.15,-1.2],color:C.wood}]),
+ R('rowboat','Rowboat','Vehicles','survival',[
+  {type:'extrude',shape:{points:[[-.25,-.5],[.25,-.5],[.62,0],[-.62,0]]},path:{line:1.5,axis:'z'},taper:[1,.08],at:[0,.55,0],color:C.wood},
+  {type:'extrude',shape:{points:[[-.25,-.5],[.25,-.5],[.62,0],[-.62,0]]},path:{line:1.3,axis:'z'},taper:[1,.45],rotate:[0,180,0],at:[0,.55,0],color:C.wood},
+  {type:'box',size:[1.05,.02,2.1],at:[0,.555,-.1],color:C.woodDark},
+  {type:'repeat',count:2,step:[0,0,1],at:[0,.6,-.6],part:{type:'box',size:[1.15,.05,.24],color:C.plank}},
+  {type:'repeat',count:2,step:[1.5,0,0],at:[-.75,.62,-.15],part:{type:'cylinder',radius:.025,height:1.8,segments:5,rotate:[90,0,0],at:[0,0,-.9],color:C.wood}},
+  {type:'repeat',count:2,step:[1.5,0,0],at:[-.75,.62,-.95],part:{type:'box',size:[.04,.2,.4],color:C.plank}}]),
+ R('survival-raft','Survival Raft','Vehicles','survival',[
+  {type:'repeat',count:7,step:[.36,0,0],at:[-1.08,.18,0],jitter:{scale:.05},part:{type:'cylinder',radius:.18,height:3,segments:8,rotate:[90,0,0],at:[0,0,-1.5],color:C.bark}},
+  {type:'repeat',count:2,step:[0,0,2.2],at:[0,.38,-1.1],part:{type:'box',size:[2.7,.08,.14],color:C.barkDark}},
+  {type:'cylinder',radius:.06,height:2.6,segments:6,at:[0,.35,.2],color:C.woodDark},{type:'cylinder',radius:.03,height:1.6,segments:5,rotate:[0,0,90],at:[.8,2.75,.2],color:C.woodDark},
+  {type:'box',size:[1.5,1.6,.03],at:[0,1.95,.25],color:C.canvas},{type:'box',size:[.5,.4,.5],at:[.7,.56,-.9],color:C.wood},
+  {type:'cylinder',radius:.2,height:.4,segments:8,at:[-.7,.36,-.9],color:C.clothBlue},{type:'cylinder',radius:.03,height:1.6,segments:5,rotate:[0,0,-70],at:[-1.2,.4,.9],color:C.wood}],[],9),
  // ---------------------------------------------------------------- Militaire / tactique
  R('sandbag-wall','Sandbag Wall','Props','military',[
   {type:'repeat',count:'rows',step:[0,.21,0],part:{type:'repeat',count:'length/0.56',step:[.56,0,0],at:['-length/2+0.28',.11,0],jitter:{rotate:5,scale:.05},part:{type:'sphere',radius:.34,segments:8,rings:4,squash:[1,.34,.6],color:C.sand}}},

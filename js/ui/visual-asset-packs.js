@@ -34,7 +34,7 @@ const packGroups=[...groupedPacks.values()];
 const PACKS=[
  {id:'warlike-all-3d',mode:'3d',name:'WarLike',type:'3d',assets:()=>warlikeOriginalModels3d},
  {id:'warlike-kit2-3d',mode:'3d',name:'WarLike · Kit 2 · 3D',type:'3d',assets:()=>warlikeOriginalModels3d.filter(a=>a.pack==='originals-kit2')},
- ...[['nature','Nature'],['survival','Survie'],['rpg','RPG'],['adventure','Aventure'],['action','Action'],['rts','Stratégie (RTS)'],['military','Militaire'],['city','Ville moderne'],['medieval','Médiéval']].map(([theme,label])=>({id:'warlike-kit2-3d-'+theme,mode:'3d',name:'WarLike · Kit 2 · 3D · '+label,type:'3d',assets:()=>warlikeOriginalModels3d.filter(a=>a.pack==='originals-kit2'&&a.theme===theme)})),
+ ...[['nature','Nature'],['survival','Survie'],['rpg','RPG'],['adventure','Aventure'],['action','Action'],['rts','Stratégie (RTS)'],['simulation','Simulation'],['military','Militaire'],['city','Ville moderne'],['medieval','Médiéval']].map(([theme,label])=>({id:'warlike-kit2-3d-'+theme,mode:'3d',name:'WarLike · Kit 2 · 3D · '+label,type:'3d',assets:()=>warlikeOriginalModels3d.filter(a=>a.pack==='originals-kit2'&&a.theme===theme)})),
  {id:'warlike-kit2-2d',mode:'2d',name:'WarLike · Kit 2 · 2D (vue de côté)',type:'2d',assets:()=>warlikeOriginalSprites2d.filter(a=>a.view==='side')},
  {id:'warlike-kit2-iso',mode:'2d',name:'WarLike · Kit 2 · 2.5D isométrique',type:'2d',assets:()=>warlikeOriginalSprites2d.filter(a=>a.view==='iso')},
  {id:'warlike-tactical-pack',mode:'3d',name:'WarLike · Tactical Pack',type:'3d',assets:()=>warlikeOriginalModels3d.filter(a=>a.pack==='tactical-pack')},

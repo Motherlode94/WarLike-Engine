@@ -47,6 +47,30 @@
    "width": 230
   }
  },
+ "apc": {
+  "iso": {
+   "height": 208,
+   "pixelsPerMetre": 38.3067,
+   "width": 230
+  },
+  "side": {
+   "height": 146,
+   "pixelsPerMetre": 38.3808,
+   "width": 230
+  }
+ },
+ "artillery-gun": {
+  "iso": {
+   "height": 122,
+   "pixelsPerMetre": 50.8981,
+   "width": 230
+  },
+  "side": {
+   "height": 106,
+   "pixelsPerMetre": 39.8246,
+   "width": 230
+  }
+ },
  "banner-pole": {
   "iso": {
    "height": 230,
@@ -227,6 +251,18 @@
    "width": 128
   }
  },
+ "city-bus": {
+  "iso": {
+   "height": 170,
+   "pixelsPerMetre": 22.915,
+   "width": 230
+  },
+  "side": {
+   "height": 84,
+   "pixelsPerMetre": 19.8462,
+   "width": 230
+  }
+ },
  "command-center": {
   "iso": {
    "height": 184,
@@ -323,6 +359,18 @@
    "width": 94
   }
  },
+ "delivery-van": {
+  "iso": {
+   "height": 184,
+   "pixelsPerMetre": 40.5328,
+   "width": 230
+  },
+  "side": {
+   "height": 110,
+   "pixelsPerMetre": 37.8541,
+   "width": 230
+  }
+ },
  "explorer-tent": {
   "iso": {
    "height": 182,
@@ -371,6 +419,18 @@
    "width": 230
   }
  },
+ "farm-tractor": {
+  "iso": {
+   "height": 224,
+   "pixelsPerMetre": 57.3332,
+   "width": 230
+  },
+  "side": {
+   "height": 184,
+   "pixelsPerMetre": 59.0869,
+   "width": 230
+  }
+ },
  "field-bunker": {
   "iso": {
    "height": 180,
@@ -402,7 +462,7 @@
    "width": 230
   },
   "side": {
-   "height": 144,
+   "height": 158,
    "pixelsPerMetre": 56.4811,
    "width": 230
   }
@@ -417,6 +477,18 @@
    "height": 230,
    "pixelsPerMetre": 43.8628,
    "width": 76
+  }
+ },
+ "forklift": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 68.5982,
+   "width": 224
+  },
+  "side": {
+   "height": 184,
+   "pixelsPerMetre": 65.3895,
+   "width": 230
   }
  },
  "fuel-drum": {
@@ -445,13 +517,13 @@
  },
  "harvester-truck": {
   "iso": {
-   "height": 196,
-   "pixelsPerMetre": 37.6027,
+   "height": 202,
+   "pixelsPerMetre": 35.6831,
    "width": 230
   },
   "side": {
-   "height": 124,
-   "pixelsPerMetre": 36.7816,
+   "height": 138,
+   "pixelsPerMetre": 35.2283,
    "width": 230
   }
  },
@@ -465,6 +537,18 @@
    "height": 230,
    "pixelsPerMetre": 162.8999,
    "width": 124
+  }
+ },
+ "helicopter": {
+  "iso": {
+   "height": 152,
+   "pixelsPerMetre": 26.6419,
+   "width": 230
+  },
+  "side": {
+   "height": 96,
+   "pixelsPerMetre": 22.7987,
+   "width": 230
   }
  },
  "idol-statue": {
@@ -563,6 +647,18 @@
    "width": 200
   }
  },
+ "motorbike": {
+  "iso": {
+   "height": 198,
+   "pixelsPerMetre": 136.0841,
+   "width": 230
+  },
+  "side": {
+   "height": 124,
+   "pixelsPerMetre": 102.9599,
+   "width": 230
+  }
+ },
  "moving-platform": {
   "iso": {
    "height": 138,
@@ -635,6 +731,18 @@
    "width": 118
   }
  },
+ "quad-bike": {
+  "iso": {
+   "height": 186,
+   "pixelsPerMetre": 100.0328,
+   "width": 230
+  },
+  "side": {
+   "height": 168,
+   "pixelsPerMetre": 112.0252,
+   "width": 230
+  }
+ },
  "quicksand-sign": {
   "iso": {
    "height": 230,
@@ -695,6 +803,18 @@
    "width": 230
   }
  },
+ "rowboat": {
+  "iso": {
+   "height": 135,
+   "pixelsPerMetre": 89.9534,
+   "width": 230
+  },
+  "side": {
+   "height": 78,
+   "pixelsPerMetre": 78.8177,
+   "width": 230
+  }
+ },
  "rune-stone": {
   "iso": {
    "height": 230,
@@ -705,6 +825,18 @@
    "height": 230,
    "pixelsPerMetre": 97.0878,
    "width": 98
+  }
+ },
+ "rusty-pickup": {
+  "iso": {
+   "height": 142,
+   "pixelsPerMetre": 38.6164,
+   "width": 230
+  },
+  "side": {
+   "height": 108,
+   "pixelsPerMetre": 41.7185,
+   "width": 230
   }
  },
  "sandbag-wall": {
@@ -729,6 +861,18 @@
    "height": 230,
    "pixelsPerMetre": 32.1798,
    "width": 76
+  }
+ },
+ "scout-jeep": {
+  "iso": {
+   "height": 178,
+   "pixelsPerMetre": 56.7459,
+   "width": 230
+  },
+  "side": {
+   "height": 132,
+   "pixelsPerMetre": 56.8788,
+   "width": 230
   }
  },
  "skeleton-remains": {
@@ -763,8 +907,8 @@
   },
   "side": {
    "height": 230,
-   "pixelsPerMetre": 125.9936,
-   "width": 86
+   "pixelsPerMetre": 124.2137,
+   "width": 118
   }
  },
  "spike-trap": {
@@ -776,6 +920,18 @@
   "side": {
    "height": 118,
    "pixelsPerMetre": 137.931,
+   "width": 230
+  }
+ },
+ "sports-car": {
+  "iso": {
+   "height": 154,
+   "pixelsPerMetre": 50.3391,
+   "width": 230
+  },
+  "side": {
+   "height": 84,
+   "pixelsPerMetre": 50.9676,
    "width": 230
   }
  },
@@ -863,6 +1019,18 @@
    "width": 158
   }
  },
+ "survival-raft": {
+  "iso": {
+   "height": 208,
+   "pixelsPerMetre": 56.2241,
+   "width": 230
+  },
+  "side": {
+   "height": 230,
+   "pixelsPerMetre": 70.4776,
+   "width": 230
+  }
+ },
  "survival-tent": {
   "iso": {
    "height": 178,
@@ -877,13 +1045,13 @@
  },
  "tank": {
   "iso": {
-   "height": 162,
-   "pixelsPerMetre": 35.0677,
+   "height": 176,
+   "pixelsPerMetre": 33.1304,
    "width": 230
   },
   "side": {
-   "height": 100,
-   "pixelsPerMetre": 33.4378,
+   "height": 120,
+   "pixelsPerMetre": 31.4352,
    "width": 230
   }
  },
@@ -1111,8 +1279,8 @@
   },
   "side": {
    "height": 230,
-   "pixelsPerMetre": 123.3749,
-   "width": 114
+   "pixelsPerMetre": 121.6677,
+   "width": 70
   }
  }
 }

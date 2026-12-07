@@ -1,65 +1,224 @@
 {
  "schema": "warlike.procedural.v1",
- "name": "Harvester Truck",
+ "name": "Harvester",
  "category": "Vehicles",
  "seed": 1,
  "params": [],
  "parts": [
   {
-   "type": "repeat",
-   "count": 3,
-   "step": [
+   "type": "cylinder",
+   "radius": 0.55,
+   "height": 0.45,
+   "segments": 14,
+   "rotate": [
     0,
     0,
-    1.7
+    90
    ],
    "at": [
-    0,
-    0.5,
-    -1.7
+    -0.9249999999999999,
+    0.55,
+    -1.75
    ],
-   "part": {
-    "type": "repeat",
-    "count": 2,
-    "step": [
-     2.2,
-     0,
-     0
-    ],
-    "at": [
-     -1.1,
-     0,
-     0
-    ],
-    "part": {
-     "type": "cylinder",
-     "radius": 0.5,
-     "height": 0.4,
-     "segments": 10,
-     "rotate": [
-      0,
-      0,
-      90
-     ],
-     "at": [
-      0.2,
-      0,
-      0
-     ],
-     "color": "#2c2e31"
-    }
-   }
+   "color": "#2c2e31"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.30250000000000005,
+   "height": 0.48,
+   "segments": 10,
+   "rotate": [
+    0,
+    0,
+    90
+   ],
+   "at": [
+    -0.9099999999999999,
+    0.55,
+    -1.75
+   ],
+   "color": "#6f7780"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.55,
+   "height": 0.45,
+   "segments": 14,
+   "rotate": [
+    0,
+    0,
+    90
+   ],
+   "at": [
+    1.375,
+    0.55,
+    -1.75
+   ],
+   "color": "#2c2e31"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.30250000000000005,
+   "height": 0.48,
+   "segments": 10,
+   "rotate": [
+    0,
+    0,
+    90
+   ],
+   "at": [
+    1.39,
+    0.55,
+    -1.75
+   ],
+   "color": "#6f7780"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.55,
+   "height": 0.45,
+   "segments": 14,
+   "rotate": [
+    0,
+    0,
+    90
+   ],
+   "at": [
+    -0.9249999999999999,
+    0.55,
+    0
+   ],
+   "color": "#2c2e31"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.30250000000000005,
+   "height": 0.48,
+   "segments": 10,
+   "rotate": [
+    0,
+    0,
+    90
+   ],
+   "at": [
+    -0.9099999999999999,
+    0.55,
+    0
+   ],
+   "color": "#6f7780"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.55,
+   "height": 0.45,
+   "segments": 14,
+   "rotate": [
+    0,
+    0,
+    90
+   ],
+   "at": [
+    1.375,
+    0.55,
+    0
+   ],
+   "color": "#2c2e31"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.30250000000000005,
+   "height": 0.48,
+   "segments": 10,
+   "rotate": [
+    0,
+    0,
+    90
+   ],
+   "at": [
+    1.39,
+    0.55,
+    0
+   ],
+   "color": "#6f7780"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.55,
+   "height": 0.45,
+   "segments": 14,
+   "rotate": [
+    0,
+    0,
+    90
+   ],
+   "at": [
+    -0.9249999999999999,
+    0.55,
+    1.75
+   ],
+   "color": "#2c2e31"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.30250000000000005,
+   "height": 0.48,
+   "segments": 10,
+   "rotate": [
+    0,
+    0,
+    90
+   ],
+   "at": [
+    -0.9099999999999999,
+    0.55,
+    1.75
+   ],
+   "color": "#6f7780"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.55,
+   "height": 0.45,
+   "segments": 14,
+   "rotate": [
+    0,
+    0,
+    90
+   ],
+   "at": [
+    1.375,
+    0.55,
+    1.75
+   ],
+   "color": "#2c2e31"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.30250000000000005,
+   "height": 0.48,
+   "segments": 10,
+   "rotate": [
+    0,
+    0,
+    90
+   ],
+   "at": [
+    1.39,
+    0.55,
+    1.75
+   ],
+   "color": "#6f7780"
   },
   {
    "type": "box",
    "size": [
-    2.2,
-    0.4,
-    5
+    1.9,
+    0.35,
+    5.4
    ],
    "at": [
     0,
-    0.9,
+    0.75,
     0
    ],
    "color": "#4c535b"
@@ -67,61 +226,238 @@
   {
    "type": "box",
    "size": [
-    2,
-    1.4,
-    1.6
+    2.1,
+    1.3,
+    1.5
    ],
    "at": [
     0,
-    1.8,
-    1.6
+    1.6,
+    1.75
    ],
    "color": "#e0b832"
   },
   {
    "type": "box",
    "size": [
-    1.8,
-    0.6,
-    0.05
-   ],
-   "at": [
-    0,
-    2.1,
-    2.42
-   ],
-   "color": "#7fa6c2"
-  },
-  {
-   "type": "box",
-   "size": [
     2.2,
-    1.6,
-    2.8
+    0.1,
+    1.6
    ],
    "at": [
     0,
-    1.9,
-    -0.9
+    2.3,
+    1.75
    ],
    "color": "#e07b2e"
   },
   {
+   "type": "box",
+   "size": [
+    1.9,
+    0.55,
+    0.05
+   ],
+   "at": [
+    0,
+    1.85,
+    2.51
+   ],
+   "color": "#7fa6c2"
+  },
+  {
+   "type": "repeat",
+   "count": 2,
+   "step": [
+    2.12,
+    0,
+    0
+   ],
+   "at": [
+    -1.06,
+    1.85,
+    1.8
+   ],
+   "part": {
+    "type": "box",
+    "size": [
+     0.03,
+     0.5,
+     1
+    ],
+    "color": "#7fa6c2"
+   }
+  },
+  {
+   "type": "box",
+   "size": [
+    2.4,
+    1.8,
+    3.2
+   ],
+   "at": [
+    0,
+    1.85,
+    -1.1
+   ],
+   "color": "#e07b2e"
+  },
+  {
+   "type": "repeat",
+   "count": 3,
+   "step": [
+    0,
+    0,
+    1
+   ],
+   "at": [
+    0,
+    1.85,
+    -2.1
+   ],
+   "part": {
+    "type": "box",
+    "size": [
+     2.44,
+     0.16,
+     0.22
+    ],
+    "color": "#4c535b"
+   }
+  },
+  {
+   "type": "box",
+   "size": [
+    2.44,
+    0.3,
+    3.24
+   ],
+   "at": [
+    0,
+    2.75,
+    -1.1
+   ],
+   "color": "#e0b832"
+  },
+  {
    "type": "cylinder",
-   "radius": 0.5,
-   "height": 2.4,
-   "segments": 8,
+   "radius": 0.48,
+   "height": 2.6,
+   "segments": 10,
    "rotate": [
     0,
     0,
     90
    ],
    "at": [
-    1.2,
-    0.6,
-    3
+    1.3,
+    0.55,
+    3.05
    ],
    "color": "#6f7780"
+  },
+  {
+   "type": "repeat",
+   "count": 6,
+   "step": [
+    0.44,
+    0,
+    0
+   ],
+   "at": [
+    -1.1,
+    0.55,
+    3.05
+   ],
+   "part": {
+    "type": "cylinder",
+    "radius": 0.52,
+    "height": 0.08,
+    "segments": 10,
+    "rotate": [
+     0,
+     0,
+     90
+    ],
+    "at": [
+     0.04,
+     0,
+     0
+    ],
+    "color": "#e0b832"
+   }
+  },
+  {
+   "type": "repeat",
+   "count": 2,
+   "step": [
+    2.5,
+    0,
+    0
+   ],
+   "at": [
+    -1.25,
+    0.65,
+    2.55
+   ],
+   "part": {
+    "type": "box",
+    "size": [
+     0.12,
+     0.2,
+     1.1
+    ],
+    "color": "#4c535b"
+   }
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.08,
+   "height": 0.9,
+   "segments": 6,
+   "at": [
+    0.85,
+    2.35,
+    1.2
+   ],
+   "color": "#3f4247"
+  },
+  {
+   "type": "box",
+   "size": [
+    0.3,
+    0.16,
+    0.3
+   ],
+   "at": [
+    -0.6,
+    3,
+    -1.1
+   ],
+   "color": "#c23b2a"
+  },
+  {
+   "type": "repeat",
+   "count": 2,
+   "step": [
+    1.5,
+    0,
+    0
+   ],
+   "at": [
+    -0.75,
+    1.25,
+    2.53
+   ],
+   "part": {
+    "type": "box",
+    "size": [
+     0.3,
+     0.12,
+     0.03
+    ],
+    "color": "#efe3c6"
+   }
   }
  ]
 }

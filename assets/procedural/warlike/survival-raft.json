@@ -1,0 +1,152 @@
+{
+ "schema": "warlike.procedural.v1",
+ "name": "Survival Raft",
+ "category": "Vehicles",
+ "seed": 9,
+ "params": [],
+ "parts": [
+  {
+   "type": "repeat",
+   "count": 7,
+   "step": [
+    0.36,
+    0,
+    0
+   ],
+   "at": [
+    -1.08,
+    0.18,
+    0
+   ],
+   "jitter": {
+    "scale": 0.05
+   },
+   "part": {
+    "type": "cylinder",
+    "radius": 0.18,
+    "height": 3,
+    "segments": 8,
+    "rotate": [
+     90,
+     0,
+     0
+    ],
+    "at": [
+     0,
+     0,
+     -1.5
+    ],
+    "color": "#6b4a2b"
+   }
+  },
+  {
+   "type": "repeat",
+   "count": 2,
+   "step": [
+    0,
+    0,
+    2.2
+   ],
+   "at": [
+    0,
+    0.38,
+    -1.1
+   ],
+   "part": {
+    "type": "box",
+    "size": [
+     2.7,
+     0.08,
+     0.14
+    ],
+    "color": "#4f3720"
+   }
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.06,
+   "height": 2.6,
+   "segments": 6,
+   "at": [
+    0,
+    0.35,
+    0.2
+   ],
+   "color": "#7a5230"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.03,
+   "height": 1.6,
+   "segments": 5,
+   "rotate": [
+    0,
+    0,
+    90
+   ],
+   "at": [
+    0.8,
+    2.75,
+    0.2
+   ],
+   "color": "#7a5230"
+  },
+  {
+   "type": "box",
+   "size": [
+    1.5,
+    1.6,
+    0.03
+   ],
+   "at": [
+    0,
+    1.95,
+    0.25
+   ],
+   "color": "#c9b98a"
+  },
+  {
+   "type": "box",
+   "size": [
+    0.5,
+    0.4,
+    0.5
+   ],
+   "at": [
+    0.7,
+    0.56,
+    -0.9
+   ],
+   "color": "#a0703f"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.2,
+   "height": 0.4,
+   "segments": 8,
+   "at": [
+    -0.7,
+    0.36,
+    -0.9
+   ],
+   "color": "#3b5a8f"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.03,
+   "height": 1.6,
+   "segments": 5,
+   "rotate": [
+    0,
+    0,
+    -70
+   ],
+   "at": [
+    -1.2,
+    0.4,
+    0.9
+   ],
+   "color": "#a0703f"
+  }
+ ]
+}

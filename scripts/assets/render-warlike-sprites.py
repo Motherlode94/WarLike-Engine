@@ -84,7 +84,18 @@ def render(tris, yaw, pitch, size, margin=0.08, ss=3):
     # Pixels per metre of the sprite, so the 2D catalog can give it its real size.
     return img, scale / ss
 
-SIDEWAYS = {'compact-car', 'wooden-cart', 'tank', 'harvester-truck', 'sleeping-bag', 'skeleton-remains', 'rope-bridge', 'fishing-dock'}
+# Long props seen from the side in a side-view game; every vehicle and character is added from its recipe category.
+SIDEWAYS = {'sleeping-bag', 'skeleton-remains', 'rope-bridge', 'fishing-dock'}
+PROFILE_CATEGORIES = {'Vehicles', 'Characters'}
+
+def sideways(model):
+    recipe = os.path.join(ROOT, 'assets/procedural/warlike', model + '.json')
+    if model in SIDEWAYS:
+        return True
+    if os.path.exists(recipe):
+        with open(recipe) as f:
+            return json.load(f).get('category') in PROFILE_CATEGORIES
+    return False
 
 def main():
     catalog = os.path.join(ROOT, 'js/assets/warlike-original-models.js')
@@ -95,8 +106,8 @@ def main():
     for model in ids:
         tris = read_glb(os.path.join(SRC, model + '.glb'))
         iso, iso_ppm = render(tris, 45, 30, 256)
-        # Vehicles drive along Z: a side-view game sees them from the side.
-        side, side_ppm = render(tris, 90 if model in SIDEWAYS else 0, 12, 256)
+        # Vehicles drive and characters walk along Z: a side-view game sees them in profile.
+        side, side_ppm = render(tris, -90 if sideways(model) else 0, 12, 256)
         entry = {}
         for name, img, ppm in (('iso', iso, iso_ppm), ('side', side, side_ppm)):
             box = img.getbbox() or (0, 0, img.width, img.height)

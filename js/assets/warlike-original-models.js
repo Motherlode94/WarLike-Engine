@@ -4574,13 +4574,13 @@ warlikeOriginalModels3d.push(...[
   "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
   "normalizedSize": [
    1,
-   0.6143,
-   0.953
+   0.6219,
+   0.69
   ],
   "placeSize": [
-   176,
-   108,
-   168
+   175,
+   109,
+   121
   ],
   "triangles": 324,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/lean-to-shelter.webp",
@@ -5590,14 +5590,14 @@ warlikeOriginalModels3d.push(...[
   "normalizedSize": [
    0.8446,
    1,
-   0.9295
+   0.8879
   ],
   "placeSize": [
    302,
    357,
-   332
+   317
   ],
-  "triangles": 160,
+  "triangles": 460,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/waterfall-rock.webp",
   "proceduralRecipe": "./assets/procedural/warlike/waterfall-rock.json",
   "animationClips": [],
@@ -6574,16 +6574,16 @@ warlikeOriginalModels3d.push(...[
   "theme": "survival",
   "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
   "normalizedSize": [
-   0.5907,
-   0.3528,
+   0.4002,
+   0.3647,
    1
   ],
   "placeSize": [
-   200,
-   119,
-   339
+   132,
+   121,
+   331
   ],
-  "triangles": 488,
+  "triangles": 516,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/rusty-pickup.webp",
   "proceduralRecipe": "./assets/procedural/warlike/rusty-pickup.json",
   "animationClips": [],
@@ -6603,16 +6603,16 @@ warlikeOriginalModels3d.push(...[
   "theme": "survival",
   "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
   "normalizedSize": [
-   0.5519,
-   0.2393,
+   0.4429,
+   0.2263,
    1
   ],
   "placeSize": [
-   99,
-   43,
+   79,
+   41,
    179
   ],
-  "triangles": 132,
+  "triangles": 152,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/rowboat.webp",
   "proceduralRecipe": "./assets/procedural/warlike/rowboat.json",
   "animationClips": [],
@@ -7357,16 +7357,16 @@ warlikeOriginalModels3d.push(...[
   "theme": "military",
   "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
   "normalizedSize": [
-   0.3077,
-   0.4635,
+   0.3265,
+   0.4918,
    1
   ],
   "placeSize": [
    205,
    308,
-   666
+   627
   ],
-  "triangles": 228,
+  "triangles": 248,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/patrol-boat.webp",
   "proceduralRecipe": "./assets/procedural/warlike/patrol-boat.json",
   "animationClips": [],
@@ -7705,16 +7705,16 @@ warlikeOriginalModels3d.push(...[
   "theme": "city",
   "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
   "normalizedSize": [
-   0.3339,
-   0.1929,
+   0.3438,
+   0.1968,
    1
   ],
   "placeSize": [
-   136,
+   137,
    78,
-   406
+   398
   ],
-  "triangles": 140,
+  "triangles": 180,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/speedboat.webp",
   "proceduralRecipe": "./assets/procedural/warlike/speedboat.json",
   "animationClips": [],

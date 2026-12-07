@@ -721,13 +721,13 @@
  },
  "lean-to-shelter": {
   "iso": {
-   "height": 202,
-   "pixelsPerMetre": 60.7651,
+   "height": 174,
+   "pixelsPerMetre": 68.94,
    "width": 230
   },
   "side": {
-   "height": 178,
-   "pixelsPerMetre": 80.2508,
+   "height": 142,
+   "pixelsPerMetre": 80.8387,
    "width": 230
   }
  },
@@ -877,13 +877,13 @@
  },
  "patrol-boat": {
   "iso": {
-   "height": 162,
-   "pixelsPerMetre": 26.1611,
+   "height": 172,
+   "pixelsPerMetre": 27.7424,
    "width": 230
   },
   "side": {
-   "height": 112,
-   "pixelsPerMetre": 21.2202,
+   "height": 119,
+   "pixelsPerMetre": 22.5194,
    "width": 230
   }
  },
@@ -997,12 +997,12 @@
  },
  "rowboat": {
   "iso": {
-   "height": 135,
-   "pixelsPerMetre": 89.9534,
+   "height": 126,
+   "pixelsPerMetre": 99.7578,
    "width": 230
   },
   "side": {
-   "height": 78,
+   "height": 68,
    "pixelsPerMetre": 78.8177,
    "width": 230
   }
@@ -1021,13 +1021,13 @@
  },
  "rusty-pickup": {
   "iso": {
-   "height": 142,
-   "pixelsPerMetre": 38.6164,
+   "height": 162,
+   "pixelsPerMetre": 44.585,
    "width": 230
   },
   "side": {
-   "height": 108,
-   "pixelsPerMetre": 41.7185,
+   "height": 102,
+   "pixelsPerMetre": 42.6706,
    "width": 230
   }
  },
@@ -1105,13 +1105,13 @@
  },
  "speedboat": {
   "iso": {
-   "height": 136,
-   "pixelsPerMetre": 40.9583,
+   "height": 134,
+   "pixelsPerMetre": 46.1485,
    "width": 230
   },
   "side": {
    "height": 58,
-   "pixelsPerMetre": 34.7543,
+   "pixelsPerMetre": 35.4522,
    "width": 230
   }
  },
@@ -1454,8 +1454,8 @@
  "waterfall-rock": {
   "iso": {
    "height": 230,
-   "pixelsPerMetre": 38.6358,
-   "width": 206
+   "pixelsPerMetre": 39.1859,
+   "width": 204
   },
   "side": {
    "height": 230,

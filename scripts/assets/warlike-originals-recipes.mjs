@@ -71,8 +71,8 @@ export const warlikeOriginals=[
  R('lean-to-shelter','Lean-to Shelter','Buildings','survival',[
   {type:'repeat',count:2,step:[2.4,0,0],at:[-1.2,0,.9],part:{type:'cylinder',radius:.06,height:1.6,segments:6,color:C.bark}},
   {type:'cylinder',radius:.06,height:2.6,segments:6,rotate:[0,0,90],at:[1.3,1.6,.9],color:C.bark},
-  {type:'repeat',count:9,step:[.3,0,0],at:[-1.2,0,0],part:{type:'cylinder',radius:.05,height:2,segments:5,rotate:[-38,0,0],at:[0,0,-.4],color:C.barkDark}},
-  {type:'repeat',count:6,step:[.45,0,0],at:[-1.1,.9,-.05],part:{type:'box',size:[.5,.06,1.9],rotate:[-38,0,0],color:C.leafDark}}],[],3),
+  {type:'repeat',count:9,step:[.3,0,0],at:[-1.2,0,0],part:{type:'cylinder',radius:.05,height:2.42,segments:5,rotate:[48,0,0],at:[0,0,-.9],color:C.barkDark}},
+  {type:'repeat',count:6,step:[.45,0,0],at:[-1.12,.86,.02],part:{type:'box',size:[.48,.06,2.35],rotate:[-41.6,0,0],color:C.leafDark}}],[],3),
  R('crafting-bench','Crafting Bench','Props','survival',[
   {type:'box',size:[1.6,.12,.8],at:[0,.85,0],color:C.plank},
   {type:'repeat',count:2,step:[1.4,0,0],at:[-.7,0,0],part:{type:'repeat',count:2,step:[0,0,.6],at:[0,.4,-.3],part:{type:'box',size:[.1,.8,.1],color:C.woodDark}}},
@@ -214,7 +214,9 @@ export const warlikeOriginals=[
   {type:'box',size:[.6,.04,.4],at:[2,.62,.5],color:C.cream}]),
  R('waterfall-rock','Waterfall Rock','Nature','adventure',[
   {type:'sphere',radius:2,segments:9,rings:6,noise:.18,squash:[1.2,1.3,.8],at:[0,1.8,-.5],color:C.rock},
-  {type:'box',size:[1.2,3.4,.3],at:[0,1.7,.9],color:C.water},{type:'cylinder',radius:1.6,height:.15,segments:10,squash:[1,1,.6],at:[0,0,1.6],color:C.water}],[],8),
+  {type:'extrude',shape:{rect:[1.0,.1]},path:[[0,3.45,.78],[0,3.0,1.06],[0,2.3,1.24],[0,1.5,1.3],[0,.8,1.22],[0,.25,1.32],[0,.06,1.7]],color:C.water},
+  {type:'cylinder',radius:1.6,height:.08,segments:14,scale:[1,1,.6],at:[0,0,1.75],color:C.water},
+  {type:'repeat',count:5,path:{circle:1,radius:.35,segments:5},jitter:{scale:.3},part:{type:'sphere',radius:.12,segments:6,rings:4,at:[0,.1,1.75],color:C.ice}}],[],8),
  // ---------------------------------------------------------------- Action
  R('cover-wall','Cover Wall','Props','action',[
   {type:'box',size:['length',1.1,.5],at:[0,.55,0],color:C.concrete},{type:'box',size:['length',.1,.55],at:[0,1.12,0],color:C.concreteDark},
@@ -408,8 +410,7 @@ export const warlikeOriginals=[
   {type:'box',size:[.25,.35,.15],at:[.27,1.05,-.78],color:C.red2},{type:'cylinder',radius:.12,height:.55,segments:8,rotate:[0,0,90],at:[.18,.99,-.62],color:C.canvas},
   ...LIGHTS(.85,.75,.18,C.cream,[.1,.08,.03])]),
  R('rusty-pickup','Rusty Pickup','Vehicles','survival',[
-  ...WHEEL(.88,.4,1.9,.4,.26,C.rubber,'#6e3b22'),...AXLES([-1.4],1.76,.4,.26,C.rubber,'#6e3b22'),
-  {type:'cylinder',radius:.4,height:.26,segments:14,at:[-1.7,0,2.4],color:C.rubber},{type:'box',size:[.2,.4,.2],at:[-.75,.2,1.9],color:C.iron},
+  ...WHEEL(.88,.4,1.9,.4,.26,C.rubber,'#6e3b22'),...WHEEL(-.88,.34,1.9,.36,.3,C.rubber,'#6e3b22'),...AXLES([-1.4],1.76,.4,.26,C.rubber,'#6e3b22'),
   {type:'box',size:[1.7,.35,5],rotate:[0,0,-3],at:[0,.62,0],color:C.iron},
   {type:'box',size:[1.8,1,1.6],rotate:[0,0,-3],at:[0,1.32,.55],color:'#8a4b2a'},{type:'box',size:[1.8,.55,1.3],rotate:[-4,0,-4],at:[0,1.05,2],color:'#8a4b2a'},
   {type:'box',size:[1.6,.4,.04],rotate:[-15,0,-3],at:[0,1.62,1.36],color:C.glass},{type:'box',size:[.5,.3,.05],rotate:[-15,0,10],at:[.4,1.65,1.38],color:'#3c4246'},
@@ -420,10 +421,11 @@ export const warlikeOriginals=[
  R('rowboat','Rowboat','Vehicles','survival',[
   {type:'extrude',shape:{points:[[-.25,-.5],[.25,-.5],[.62,0],[-.62,0]]},path:{line:1.5,axis:'z'},taper:[1,.08],at:[0,.55,0],color:C.wood},
   {type:'extrude',shape:{points:[[-.25,-.5],[.25,-.5],[.62,0],[-.62,0]]},path:{line:1.3,axis:'z'},taper:[1,.45],rotate:[0,180,0],at:[0,.55,0],color:C.wood},
-  {type:'box',size:[1.05,.02,2.1],at:[0,.555,-.1],color:C.woodDark},
-  {type:'repeat',count:2,step:[0,0,1],at:[0,.6,-.6],part:{type:'box',size:[1.15,.05,.24],color:C.plank}},
-  {type:'repeat',count:2,step:[1.5,0,0],at:[-.75,.62,-.15],part:{type:'cylinder',radius:.025,height:1.8,segments:5,rotate:[90,0,0],at:[0,0,-.9],color:C.wood}},
-  {type:'repeat',count:2,step:[1.5,0,0],at:[-.75,.62,-.95],part:{type:'box',size:[.04,.2,.4],color:C.plank}}]),
+  {type:'extrude',shape:{points:[[-.56,-.02],[.56,-.02],[.56,.01],[-.56,.01]]},path:{line:1.35,axis:'z'},taper:[1,.12],at:[0,.555,0],color:C.woodDark},
+  {type:'extrude',shape:{points:[[-.56,-.02],[.56,-.02],[.56,.01],[-.56,.01]]},path:{line:1.2,axis:'z'},taper:[1,.5],rotate:[0,180,0],at:[0,.555,0],color:C.woodDark},
+  {type:'box',size:[1.0,.05,.24],at:[0,.6,.35],color:C.plank},{type:'box',size:[1.08,.05,.24],at:[0,.6,-.45],color:C.plank},
+  {type:'repeat',count:2,step:[.6,0,0],at:[-.3,.66,-.1],part:{type:'cylinder',radius:.025,height:1.9,segments:5,rotate:[90,0,0],at:[0,0,-.95],color:C.wood}},
+  {type:'repeat',count:2,step:[.6,0,0],at:[-.3,.66,.75],part:{type:'box',size:[.1,.02,.3],color:C.wood}}]),
  R('survival-raft','Survival Raft','Vehicles','survival',[
   {type:'repeat',count:7,step:[.36,0,0],at:[-1.08,.18,0],jitter:{scale:.05},part:{type:'cylinder',radius:.18,height:3,segments:8,rotate:[90,0,0],at:[0,0,-1.5],color:C.bark}},
   {type:'repeat',count:2,step:[0,0,2.2],at:[0,.38,-1.1],part:{type:'box',size:[2.7,.08,.14],color:C.barkDark}},
@@ -610,12 +612,13 @@ export const warlikeOriginals=[
  R('patrol-boat','Patrol Boat','Vehicles','military',[
   {type:'extrude',shape:{points:[[-.7,-1.2],[.7,-1.2],[1.6,0],[-1.6,0]]},path:{line:5.5,axis:'z'},taper:[1,.05],at:[0,1.25,0],color:C.steel},
   {type:'extrude',shape:{points:[[-.7,-1.2],[.7,-1.2],[1.6,0],[-1.6,0]]},path:{line:4.3,axis:'z'},taper:[1,.8],rotate:[0,180,0],at:[0,1.25,0],color:C.steel},
-  {type:'box',size:[2.9,.06,8.6],at:[0,1.26,-.6],color:C.steelDark},
+  {type:'extrude',shape:{points:[[-1.6,-.04],[1.6,-.04],[1.6,.02],[-1.6,.02]]},path:{line:5.5,axis:'z'},taper:[1,.05],at:[0,1.25,0],color:C.steelDark},
+  {type:'extrude',shape:{points:[[-1.6,-.04],[1.6,-.04],[1.6,.02],[-1.6,.02]]},path:{line:4.3,axis:'z'},taper:[1,.8],rotate:[0,180,0],at:[0,1.25,0],color:C.steelDark},
   {type:'box',size:[2.0,1.3,3],at:[0,1.92,-1.2],color:C.steel},{type:'box',size:[1.9,.45,.05],at:[0,2.25,.31],color:C.glass},
   {type:'box',size:[1.6,.7,1.6],at:[0,2.92,-1.5],color:C.steel},{type:'box',size:[1.5,.3,.05],at:[0,3.0,-.69],color:C.glass},
   {type:'cylinder',radius:.05,height:1.6,segments:5,at:[0,3.27,-1.8],color:C.iron},{type:'box',size:[.9,.08,.12],at:[0,4.7,-1.8],color:C.iron},
   {type:'cylinder',radius:.35,height:.4,segments:8,at:[0,1.26,2.3],color:C.steelDark},{type:'cylinder',radius:.06,height:1.2,segments:6,rotate:[90,0,0],at:[0,1.75,2.3],color:C.iron},{type:'box',size:[.6,.4,.06],at:[0,1.8,2.5],color:C.steelDark},
-  {type:'repeat',count:2,step:[2.9,0,0],at:[-1.45,1.4,-.6],part:{type:'box',size:[.04,.25,7.8],color:C.steelDark}},{type:'box',size:[3.0,.3,.2],at:[0,.95,-4.25],color:C.flag}]),
+  {type:'repeat',count:2,step:[2.9,0,0],at:[-1.45,1.4,-1.2],part:{type:'box',size:[.04,.25,6.0],color:C.steelDark}},{type:'box',size:[.04,.35,.55],at:[.04,4.6,-2.1],color:C.flag}]),
  // ---------------------------------------------------------------- Véhicules civils
  R('taxi','Taxi','Vehicles','city',[
   ...AXLES([-1.45,1.45],1.7,.34,.24,C.rubber,C.steel),
@@ -706,7 +709,10 @@ export const warlikeOriginals=[
  R('speedboat','Speedboat','Vehicles','city',[
   {type:'extrude',shape:{points:[[-.4,-.75],[.4,-.75],[1.05,0],[-1.05,0]]},path:{line:3.4,axis:'z'},taper:[1,.05],at:[0,.8,-.4],color:C.white},
   {type:'extrude',shape:{points:[[-.4,-.75],[.4,-.75],[1.05,0],[-1.05,0]]},path:{line:2.4,axis:'z'},taper:[1,.85],rotate:[0,180,0],at:[0,.8,-.4],color:C.white},
-  {type:'box',size:[2.12,.25,5.5],at:[0,.55,-.6],color:C.blue},{type:'box',size:[1.9,.04,4.6],at:[0,.81,-.8],color:C.woodDark},
+  {type:'extrude',shape:{points:[[-.8,-.42],[.8,-.42],[1.07,-.17],[-1.07,-.17]]},path:{line:3.4,axis:'z'},taper:[1,.05],at:[0,.8,-.4],color:C.blue},
+  {type:'extrude',shape:{points:[[-.8,-.42],[.8,-.42],[1.07,-.17],[-1.07,-.17]]},path:{line:2.4,axis:'z'},taper:[1,.85],rotate:[0,180,0],at:[0,.8,-.4],color:C.blue},
+  {type:'extrude',shape:{points:[[-.98,-.02],[.98,-.02],[.98,.02],[-.98,.02]]},path:{line:3.0,axis:'z'},taper:[1,.08],at:[0,.81,-.4],color:C.woodDark},
+  {type:'extrude',shape:{points:[[-.98,-.02],[.98,-.02],[.98,.02],[-.98,.02]]},path:{line:2.3,axis:'z'},taper:[1,.85],rotate:[0,180,0],at:[0,.81,-.4],color:C.woodDark},
   {type:'box',size:[1.6,.45,.05],rotate:[-30,0,0],at:[0,1.0,.75],color:C.glass},
   {type:'repeat',count:2,step:[.8,0,0],at:[-.4,1.0,-.4],part:{type:'box',size:[.55,.35,.5],color:C.cream}},{type:'box',size:[1.6,.3,.55],at:[0,.98,-2.2],color:C.cream},
   {type:'box',size:[.4,.65,.45],at:[0,.95,-3.0],color:C.rubber},{type:'cylinder',radius:.06,height:.6,segments:6,at:[0,.15,-3.0],color:C.rubber}]),

@@ -162,7 +162,7 @@ export const program3d=gl=>{
  // Shadow of each light: x = first atlas tile (−1: none), y = Strength, z = 1 soft / 0 hard, w = 1/tan(half angle) of a spot.
  uniform vec4 uLightShadow[8];uniform sampler2D uLocalShadowAtlas;uniform float uLocalShadowTexel;uniform bool uLocalShadows;
  // Ambient of the Lighting window (sky / ground blended by the normal); historical values by default.
- uniform vec3 uAmbientSky,uAmbientGround;uniform bool uAmbientCustom;uniform float uAmbientScale;uniform float uSunShadowStrength;
+ uniform vec3 uAmbientSky,uAmbientGround;uniform bool uAmbientCustom;uniform float uAmbientScale;uniform float uAmbientNeutral,uAmbientBoost;uniform float uSunShadowStrength;
  varying float vShadowDepth;
  varying vec3 vNormal,vWorld;
  // glTF metallic-roughness: GGX specular distribution, correlated Smith visibility,
@@ -250,6 +250,10 @@ export const program3d=gl=>{
   else visible=depth-bias<=unpackShadowDepth(texture2D(uLocalShadowAtlas,(cell+inner)/vec2(4.,2.)))?1.:0.;
   return mix(1.,visible,info.y);
  }
+ // Graphics level « Élevé » / « Ultra »: the sky's light on shaded faces is less saturated and a little
+ // stronger (like Unity's neutral skybox ambient), so a blue sky no longer turns every shadow blue-green.
+ // « Classique » and « Bas » pass 0 and 1: the historical light, unchanged.
+ vec3 neutralAmbient(vec3 light){return mix(light,vec3(dot(light,vec3(.2126,.7152,.0722))),uAmbientNeutral)*uAmbientBoost;}
  void main(){
  vec4 baseColor=uColor*vVertexColor;if(uUseTexture){vec4 texel=texture2D(uBaseColorTexture,vTexcoord);baseColor*=vec4(pow(texel.rgb,vec3(2.2)),texel.a);}if(uAlphaCutoff<0.)baseColor.a=1.;else if(baseColor.a<uAlphaCutoff)discard;if(uShadowPass){gl_FragColor=vec4(packShadowDepth(clamp(vShadowDepth,0.,1.)),1.);return;}
  // Game UI drawn in the scene (World Space canvas): its own colours, depth-tested but not lit, fogged nor tone mapped.
@@ -269,7 +273,7 @@ export const program3d=gl=>{
  }`:''}
  vec3 skyLight=uAmbientSky,groundLight=uAmbientGround;
  float ao=uHasOcclusionMap?mix(1.,texture2D(uOcclusionMap,vMaterialUV1.xy).r,uOcclusionStrength):1.;
- vec3 ambientLight=mix(groundLight,skyLight,clamp(normal.y*.5+.5,0.,1.))*uAmbient*ao;
+ vec3 ambientLight=neutralAmbient(mix(groundLight,skyLight,clamp(normal.y*.5+.5,0.,1.)))*uAmbient*ao;
  vec3 viewDir=(uEye-vWorld)/max(length(uEye-vWorld),.00001);
  vec3 F0=mix(vec3(.04),baseColor.rgb,metallic);
  // Cheap hemispherical reflection for glTF metals. This is *not* prefiltered
@@ -297,7 +301,7 @@ export const program3d=gl=>{
    float influence=clamp(1.-distanceToProbe/max(uProbeRadius[probeIndex],.01),0.,1.);
    probeTint=mix(probeTint,uProbeTints[probeIndex],clamp(influence*uProbeStrength[probeIndex],0.,1.));
   }
-  vec3 environmentDiffuse=rgbmEnvironment(textureCube(uEnvironmentDiffuse,normal))*probeTint;
+  vec3 environmentDiffuse=neutralAmbient(rgbmEnvironment(textureCube(uEnvironmentDiffuse,normal)))*probeTint;
   float environmentLod=roughness*uEnvironmentMaxLod;
   vec3 environmentSpecular=rgbmEnvironment(${explicitLod?'textureCubeLodEXT(uEnvironmentSharp,reflected,environmentLod)':'textureCube(uEnvironmentSharp,reflected,environmentLod)'})*probeTint;
   // Lighting window: Ambient Source Gradient / Color replaces the sky's diffuse light; Skybox keeps it, × Intensity Multiplier.
@@ -460,7 +464,7 @@ export function createRenderer3d(vp){
  let program;
  try{program=program3d(gl)}catch(/** @type {any} */err){renderFailure('Compilation shader : '+String(err.message||err));{vp.failureApi={setEnabled:()=>false,focus:()=>{},syncToWorkspace:()=>renderFailure(view3d.error)};return false}}
  const loc=n=>gl.getUniformLocation(program,n);
- const u={hazeColor:loc('uHazeColor'),hazeDensity:loc('uHazeDensity'),hazeStart:loc('uHazeStart'),hazeHeight:loc('uHazeHeight'),clouds:loc('uClouds'),cloudDrift:loc('uCloudDrift'),fogColor:loc('uFogColor'),fogStart:loc('uFogStart'),fogEnd:loc('uFogEnd'),fogBlend:loc('uFogBlend'),fogVolumeDensity:loc('uFogVolumeDensity'),fogMode:loc('uFogMode'),fogBase:loc('uFogBase'),fogFalloff:loc('uFogFalloff'),fogSun:loc('uFogSun'),toneMapping:loc('uToneMapping'),softShadows:loc('uSoftShadows'),eye:loc('uEye'),right:loc('uRight'),up:loc('uUp'),forward:loc('uForward'),pos:loc('uPosition'),scale:loc('uScale'),rotation:loc('uRotation'),aspect:loc('uAspect'),projectionFactor:loc('uProjectionFactor'),nearClip:loc('uNearClip'),farClip:loc('uFarClip'),orthographic:loc('uOrthographic'),orthoSize:loc('uOrthoSize'),color:loc('uColor'),roughness:loc('uRoughness'),metallic:loc('uMetallic'),exposure:loc('uExposure'),fogDensity:loc('uFogDensity'),flashPos:loc('uFlashPos'),flashDir:loc('uFlashDir'),flashPower:loc('uFlashPower'),sunDir:loc('uSunDir'),sunColor:loc('uSunColor'),sunIntensity:loc('uSunIntensity'),ambient:loc('uAmbient'),lightCount:loc('uLightCount'),lightPos:loc('uLightPos[0]'),lightColor:loc('uLightColor[0]'),lightDir:loc('uLightDir[0]'),lightPower:loc('uLightPower[0]'),lightRange:loc('uLightRange[0]'),lightCone:loc('uLightCone[0]'),lightSpot:loc('uLightSpot[0]'),lightInner:loc('uLightInner[0]'),lightShadow:loc('uLightShadow[0]'),localShadowAtlas:loc('uLocalShadowAtlas'),localShadowTexel:loc('uLocalShadowTexel'),localShadows:loc('uLocalShadows'),ambientSky:loc('uAmbientSky'),ambientCustom:loc('uAmbientCustom'),ambientScale:loc('uAmbientScale'),ambientGround:loc('uAmbientGround'),sunShadowStrength:loc('uSunShadowStrength'),shadowPerspective:loc('uShadowPerspective'),shadowFactor:loc('uShadowFactor'),shadowPass:loc('uShadowPass'),shadowEnabled:loc('uShadowsEnabled'),shadowMap:loc('uShadowMap'),shadowTexel:loc('uShadowTexelSize'),shadowBias:loc('uShadowBias'),shadowEye:loc('uShadowEye'),shadowRight:loc('uShadowRight'),shadowUp:loc('uShadowUp'),shadowForward:loc('uShadowForward'),shadowExtent:loc('uShadowExtent'),shadowNear:loc('uShadowNear'),shadowFar:loc('uShadowFar'),environmentMaxLod:loc('uEnvironmentMaxLod'),environmentEnabled:loc('uEnvironmentEnabled'),environmentSharp:loc('uEnvironmentSharp'),environmentDiffuse:loc('uEnvironmentDiffuse'),probeCount:loc('uProbeCount'),probePositions:loc('uProbePositions[0]'),probeTints:loc('uProbeTints[0]'),probeRadius:loc('uProbeRadius[0]'),probeStrength:loc('uProbeStrength[0]'),wind:loc('uWind'),foliage:loc('uFoliage')};
+ const u={hazeColor:loc('uHazeColor'),hazeDensity:loc('uHazeDensity'),hazeStart:loc('uHazeStart'),hazeHeight:loc('uHazeHeight'),clouds:loc('uClouds'),cloudDrift:loc('uCloudDrift'),fogColor:loc('uFogColor'),fogStart:loc('uFogStart'),fogEnd:loc('uFogEnd'),fogBlend:loc('uFogBlend'),fogVolumeDensity:loc('uFogVolumeDensity'),fogMode:loc('uFogMode'),fogBase:loc('uFogBase'),fogFalloff:loc('uFogFalloff'),fogSun:loc('uFogSun'),toneMapping:loc('uToneMapping'),ambientNeutral:loc('uAmbientNeutral'),ambientBoost:loc('uAmbientBoost'),softShadows:loc('uSoftShadows'),eye:loc('uEye'),right:loc('uRight'),up:loc('uUp'),forward:loc('uForward'),pos:loc('uPosition'),scale:loc('uScale'),rotation:loc('uRotation'),aspect:loc('uAspect'),projectionFactor:loc('uProjectionFactor'),nearClip:loc('uNearClip'),farClip:loc('uFarClip'),orthographic:loc('uOrthographic'),orthoSize:loc('uOrthoSize'),color:loc('uColor'),roughness:loc('uRoughness'),metallic:loc('uMetallic'),exposure:loc('uExposure'),fogDensity:loc('uFogDensity'),flashPos:loc('uFlashPos'),flashDir:loc('uFlashDir'),flashPower:loc('uFlashPower'),sunDir:loc('uSunDir'),sunColor:loc('uSunColor'),sunIntensity:loc('uSunIntensity'),ambient:loc('uAmbient'),lightCount:loc('uLightCount'),lightPos:loc('uLightPos[0]'),lightColor:loc('uLightColor[0]'),lightDir:loc('uLightDir[0]'),lightPower:loc('uLightPower[0]'),lightRange:loc('uLightRange[0]'),lightCone:loc('uLightCone[0]'),lightSpot:loc('uLightSpot[0]'),lightInner:loc('uLightInner[0]'),lightShadow:loc('uLightShadow[0]'),localShadowAtlas:loc('uLocalShadowAtlas'),localShadowTexel:loc('uLocalShadowTexel'),localShadows:loc('uLocalShadows'),ambientSky:loc('uAmbientSky'),ambientCustom:loc('uAmbientCustom'),ambientScale:loc('uAmbientScale'),ambientGround:loc('uAmbientGround'),sunShadowStrength:loc('uSunShadowStrength'),shadowPerspective:loc('uShadowPerspective'),shadowFactor:loc('uShadowFactor'),shadowPass:loc('uShadowPass'),shadowEnabled:loc('uShadowsEnabled'),shadowMap:loc('uShadowMap'),shadowTexel:loc('uShadowTexelSize'),shadowBias:loc('uShadowBias'),shadowEye:loc('uShadowEye'),shadowRight:loc('uShadowRight'),shadowUp:loc('uShadowUp'),shadowForward:loc('uShadowForward'),shadowExtent:loc('uShadowExtent'),shadowNear:loc('uShadowNear'),shadowFar:loc('uShadowFar'),environmentMaxLod:loc('uEnvironmentMaxLod'),environmentEnabled:loc('uEnvironmentEnabled'),environmentSharp:loc('uEnvironmentSharp'),environmentDiffuse:loc('uEnvironmentDiffuse'),probeCount:loc('uProbeCount'),probePositions:loc('uProbePositions[0]'),probeTints:loc('uProbeTints[0]'),probeRadius:loc('uProbeRadius[0]'),probeStrength:loc('uProbeStrength[0]'),wind:loc('uWind'),foliage:loc('uFoliage')};
  let environmentIbl=null,lastIblSignature='',importedHdr=null;
  let hdrOperation=0;
  const announceHdri=(event,detail)=>globalThis.window?.dispatchEvent(new CustomEvent(event,{detail}));
@@ -666,7 +670,7 @@ export function createRenderer3d(vp){
     mesh.normalScale=part.normalScale??1;mesh.occlusionStrength=part.occlusionStrength??1;
     if(part.vertexColors){mesh.colorBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,mesh.colorBuffer);gl.bufferData(gl.ARRAY_BUFFER,part.vertexColors,gl.STATIC_DRAW);}
     Object.assign(mesh,{alphaMode:part.alphaMode,alphaCutoff:part.alphaCutoff,unlit:part.unlit,emissive:part.emissive});
-    return {mesh,color:part.color,roughness:part.roughness,metallic:part.metallic};
+    return {mesh,color:part.color,roughness:part.roughness,metallic:part.metallic,exportDefaultMetal:part.exportDefaultMetal===true};
    }));
    if(textureWarnings.length){
     console.warn('[WarLike GLB] Matériaux incomplets :',id,textureWarnings.join(' ; '));
@@ -756,7 +760,7 @@ export function createRenderer3d(vp){
    gl.uniform3fv(u.hazeColor,hz.color);gl.uniform1f(u.hazeDensity,hz.density);gl.uniform1f(u.hazeStart,hz.start);gl.uniform1f(u.hazeHeight,hz.height);
    gl.uniform4f(u.clouds,cl?cl.cover:0,cl?cl.scale:1,cl&&cl.shadows?1:0,0);gl.uniform2f(u.cloudDrift,drift[0],drift[1]);}
   gl.uniform1f(u.fogBlend,sceneFog.blend);if(sceneFog.blend>0){gl.uniform1i(u.fogMode,sceneFog.mode);gl.uniform3fv(u.fogColor,sceneFog.color);gl.uniform1f(u.fogVolumeDensity,sceneFog.density);gl.uniform1f(u.fogStart,sceneFog.start);gl.uniform1f(u.fogEnd,sceneFog.end);gl.uniform1f(u.fogBase,sceneFog.base);gl.uniform1f(u.fogFalloff,sceneFog.falloff);gl.uniform1f(u.fogSun,sceneFog.sun)}
-  {const level=graphicsProfile3d();gl.uniform1i(u.toneMapping,level.toneMapping);gl.uniform1i(u.softShadows,level.softShadows&&solar.shadows!=='hard'?1:0);}
+  {const level=graphicsProfile3d();gl.uniform1i(u.toneMapping,level.toneMapping);gl.uniform1f(u.ambientNeutral,level.ambientNeutral||0);gl.uniform1f(u.ambientBoost,level.ambientBoost||1);gl.uniform1i(u.softShadows,level.softShadows&&solar.shadows!=='hard'?1:0);}
   gl.uniform1f(u.sunIntensity,solar.intensity);gl.uniform1f(u.ambient,solar.ambient);
   if(environmentIbl){
    const signature=[...solar.direction,...solar.color,solar.intensity].map(v=>Math.round(v*12)/12).join(',');
@@ -1163,7 +1167,7 @@ export function createRenderer3d(vp){
       const material=o.colorCustomized?color:part.color;
       const {position,scale}=glbVisualPlacement3d(b,Number(o.elevation3d)||0,cached.normalizedSize||[1,1,1]);
       drawShape(part.mesh,position,scale,material,{
-       roughness:o.materialRoughness??part.roughness??1,metallic:o.materialMetallic??part.metallic??0,vertices
+       roughness:o.materialRoughness??part.roughness??1,metallic:o.materialMetallic??(part.exportDefaultMetal&&graphicsProfile3d().exportMetalAsPlastic?0:part.metallic)??0,vertices
       });
      }
     }else{

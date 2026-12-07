@@ -6,12 +6,13 @@ import {partMaterialName} from '../core/model-material-colors.js';
 import {warlikeOriginalModels3d} from './warlike-original-models.js';
 import {warlikeCharacterModels3d} from './warlike-characters.js';
 import {warlikeMilitaryModels3d} from './warlike-military.js';
+import {warlikeVehicleModels3d} from './warlike-vehicles.js';
 import {warlikeCreatureModels3d} from './warlike-creatures.js';
 // WarLike static glTF 2.0 GLB mesh loader. No eval, scripts or external binary executables.
 // Supports embedded GLB, node hierarchy/TRS, material baseColorFactor, triangle indices.
 // The three bundled CC0 libraries (about 5 MB of catalog) are inserted at the front by
 // ensureBundledModels(); the WarLike and Khronos reference models are always present.
-export const realModels3d=[...warlikeOriginalModels3d,...warlikeCharacterModels3d,...warlikeMilitaryModels3d,...warlikeCreatureModels3d,
+export const realModels3d=[...warlikeOriginalModels3d,...warlikeCharacterModels3d,...warlikeMilitaryModels3d,...warlikeVehicleModels3d,...warlikeCreatureModels3d,
  {id:'real-specular-test',name:'Specular Material Test',category:'Props',shape:'glb',scale:1,url:'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/SpecularTest/glTF-Binary/SpecularTest.glb',license:'CC-BY-4.0 • Ed Mackey'},
  {id:'real-normal-tangent-test',name:'Normal Map Geometry Reference',category:'Props',shape:'glb',scale:1,url:'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/NormalTangentTest/glTF-Binary/NormalTangentTest.glb',license:'CC0 • Ed Mackey'},
  {id:'real-texture-coordinate-test',name:'Textured Geometry Reference',category:'Props',shape:'glb',scale:1,url:'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/TextureCoordinateTest/glTF-Binary/TextureCoordinateTest.glb',license:'CC0 • Ed Mackey'},

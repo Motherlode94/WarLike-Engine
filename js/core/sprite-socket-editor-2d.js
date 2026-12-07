@@ -85,8 +85,10 @@ export function deleteSpriteSocket2d(o,name){
  return true;
 }
 
-/** Clip and frame the editor shows (the frame picked in SpriteFrames). @param {any} o */
-export const editedSocketFrame2d=o=>currentSpriteFrame2d(o,0,false);
+/** Is the SpriteFrames preview playing this sheet? Points are then shown at the rendered time and cannot be edited. @param {any} o */
+export const socketPreviewing2d=o=>!!o?.spriteAnimation2d?.preview;
+/** Clip and frame the editor shows: the frame picked in SpriteFrames, or the rendered one during the preview. @param {any} o @param {number} [time] */
+export const editedSocketFrame2d=(o,time=0)=>currentSpriteFrame2d(o,time,false);
 
 /** Sets (or hides with null) a socket on one frame. @param {any} o @param {string} name @param {string} clip @param {number} frame @param {{x:number,y:number,angle?:number}|null} point */
 export function setSocketFrame2d(o,name,clip,frame,point){
@@ -119,13 +121,14 @@ export function socketAngleFromWorld2d(o,worldAngle){
 }
 
 /** Where the Scene view draws a socket now: its point and its rotation handle. @param {any} o @param {string} name @param {number} zoom */
-export function socketHandles2d(o,name,zoom=1){
- const at=editedSocketFrame2d(o),p=at&&spriteSocketWorld2d(o,name,0,false);if(!p)return null;
+export function socketHandles2d(o,name,zoom=1,time=0){
+ const at=editedSocketFrame2d(o,time),p=at&&spriteSocketWorld2d(o,name,time,false);if(!p)return null;
  const k=26/Math.max(.01,zoom),a=p.angle*Math.PI/180;
  return {point:{x:p.x,y:p.y},rotate:{x:p.x+Math.cos(a)*k,y:p.y+Math.sin(a)*k},angle:p.angle};
 }
 /** Socket handle under a Scene point (the picked socket first, so its rotate handle wins). @param {any} o @param {{x:number,y:number}} point @param {number} zoom @returns {{socket:string,handle:'move'|'rotate'}|null} */
 export function hitSocketHandle2d(o,point,zoom=1){
+ if(socketPreviewing2d(o))return null;  // the preview is playing: stop it to edit a frame
  const names=Object.keys(o?.spriteAnimation2d?.sockets||{}),r=8/Math.max(.01,zoom);
  const order=socketEdit.socket&&names.includes(socketEdit.socket)?[socketEdit.socket,...names.filter(n=>n!==socketEdit.socket)]:names;
  for(const name of order){const h=socketHandles2d(o,name,zoom);if(!h)continue;
@@ -148,13 +151,13 @@ const COLORS=['#ffcf5a','#6fd3ff','#ff7ab6','#9cf08a','#c59bff','#ff9e5e'];
 /**
  * Scene view: the points of a selected sprite on the frame drawn, with their direction; the picked socket
  * in edit mode gets its name and a round rotation handle. Scene pixels (the 2D overlay's transform).
- * @param {CanvasRenderingContext2D} ctx @param {any} o @param {number} zoom @param {{editing?:boolean}} [opts]
+ * @param {CanvasRenderingContext2D} ctx @param {any} o @param {number} zoom @param {{editing?:boolean,time?:number}} [opts]
  */
-export function drawSpriteSockets2d(ctx,o,zoom=1,{editing=false}={}){
+export function drawSpriteSockets2d(ctx,o,zoom=1,{editing=false,time=0}={}){
  const names=Object.keys(o?.spriteAnimation2d?.sockets||{});if(!names.length)return 0;
  const line=1.3/Math.max(.01,zoom),r=4.5/Math.max(.01,zoom);let drawn=0;
  ctx.save();ctx.lineWidth=line;ctx.font=(11/Math.max(.01,zoom))+'px system-ui';
- names.forEach((name,i)=>{const h=socketHandles2d(o,name,zoom);if(!h)return;drawn++;
+ names.forEach((name,i)=>{const h=socketHandles2d(o,name,zoom,time);if(!h)return;drawn++;
   const picked=editing&&name===socketEdit.socket,color=COLORS[i%COLORS.length];
   ctx.globalAlpha=editing&&!picked?.75:1;ctx.strokeStyle=color;ctx.fillStyle=color;
   ctx.beginPath();ctx.moveTo(h.point.x,h.point.y);ctx.lineTo(h.rotate.x,h.rotate.y);ctx.stroke();

@@ -79,3 +79,22 @@ test('drawing: one marker per visible point; editor wiring in the Scene view, in
  assert.match(input,/drag\.mode==='socket'&&e\?\.type==='pointercancel'/);
  assert.match(ws,/spriteSocketPanel\(owner\)/);assert.match(ws,/remapSocketFrames2d\(owner,/);
 });
+
+test('review: a sheet without named clips keeps its sockets when SpriteFrames creates the « default » clip',async()=>{
+ const {saveSpriteClip2d,renameSpriteClip2d}=await import('../js/core/sprite-animation-2d.js');
+ const o={id:1,x:0,y:0,w:64,h:64,spriteAnimation2d:{enabled:true,editorFrame:0,frames:2,grid:{columns:2,rows:1,sequence:[0,1]},socketCell:{width:64,height:64}}};
+ addSpriteSocket2d(o,'hand');assert.deepEqual(Object.keys(o.spriteAnimation2d.sockets.hand),['']);
+ setSocketFrame2d(o,'hand','',1,{x:10,y:20,angle:30});
+ saveSpriteClip2d(o.spriteAnimation2d);assert.deepEqual(Object.keys(o.spriteAnimation2d.sockets.hand),['default']);
+ assert.equal(renameSpriteClip2d(o.spriteAnimation2d,'marche'),true);assert.deepEqual(o.spriteAnimation2d.sockets.hand.marche[1],{x:10,y:20,angle:30});
+ o.spriteAnimation2d.editorFrame=1;assert.deepEqual(spriteSocketWorld2d(o,'hand',0,false),{x:10,y:20,angle:30},'attached objects keep following');
+});
+
+test('review: while the SpriteFrames preview plays, points follow the rendered time and cannot be dragged',()=>{
+ const o=sprite();addSpriteSocket2d(o,'hand');setSocketFrame2d(o,'hand','walk',2,{x:10,y:10,angle:0});socketEdit.id=1;socketEdit.socket='hand';
+ o.spriteAnimation2d.preview=true;
+ assert.equal(hitSocketHandle2d(o,socketHandles2d(o,'hand',1,0).point,1),null,'no editing during the preview');
+ const t=2/8+.01;  // frame 2 at 8 fps
+ assert.deepEqual(socketHandles2d(o,'hand',1,t).point,{x:100+20,y:50+20},'the marker is on the frame rendered at that time');
+ o.spriteAnimation2d.preview=false;socketEdit.id=null;socketEdit.socket=null;
+});

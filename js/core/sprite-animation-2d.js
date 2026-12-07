@@ -45,9 +45,13 @@ export function drawSpriteSheet2d(ctx,image,entity,timeSeconds,playing=false){
 
 const spriteClipSnapshot=a=>({frames:a.frames??4,fps:a.fps??8,loop:a.loop!==false,...(a.grid?{grid:structuredClone(a.grid)}:{})});
 export function saveSpriteClip2d(animation){
+ const before=String(animation.activeClip||'');
  if(!Array.isArray(animation.clips))animation.clips=[{name:'default',...spriteClipSnapshot(animation)}];
  const clip=animation.clips.find(c=>c.name===animation.activeClip)||animation.clips[0];
- if(!clip)return false;Object.assign(clip,spriteClipSnapshot(animation));if(!animation.grid)delete clip.grid;animation.activeClip=clip.name;return true;
+ if(!clip)return false;Object.assign(clip,spriteClipSnapshot(animation));if(!animation.grid)delete clip.grid;animation.activeClip=clip.name;
+ // A sheet that had no named clip keeps its sprite sockets under '': they move to the clip just created.
+ if(before!==clip.name)for(const socket of Object.values(animation.sockets||{}))if(socket&&Object.hasOwn(socket,before)&&!Object.hasOwn(socket,clip.name)){socket[clip.name]=socket[before];delete socket[before]}
+ return true;
 }
 export function switchSpriteClip2d(animation,name){
  if(!Array.isArray(animation.clips)||!animation.clips.some(c=>c.name===name))return false;

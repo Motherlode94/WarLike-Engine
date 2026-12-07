@@ -23,7 +23,7 @@ export function spriteSocketPanel(owner){
  const editing=editedSprite2d(state.entities,state.selected)===owner;
  const toggle=el('button',{type:'button',textContent:editing?'■ Terminer l’édition':'✥ Éditer dans la Scène',disabled:state.playing});
  toggle.setAttribute('aria-pressed',String(editing));toggle.dataset.socketEditToggle='';
- toggle.onclick=()=>{if(!live())return;socketEdit.id=editing?null:owner.id;notify()};
+ toggle.onclick=()=>{if(!live())return;socketEdit.id=editing?null:owner.id;if(!editing)animation.preview=false;notify()};  // editing works on the frame picked: stop the preview
  head.append(toggle);box.append(head);
 
  // List, create, rename, delete.
@@ -56,11 +56,12 @@ export function spriteSocketPanel(owner){
    row.append(el('label',{},label+' ',input));
   }
   const next=el('button',{type:'button',textContent:'Copier → frame suivante',disabled:state.playing||at.frame>=frames.length-1});
-  next.onclick=()=>run('Copier vers la frame suivante',()=>{copySocketFrame2d(owner,picked,at.clip,at.frame,'next');animation.editorFrame=at.frame+1});
+  next.onclick=()=>run('Copier vers la frame suivante',()=>copySocketFrame2d(owner,picked,at.clip,at.frame,'next'));  // the frame shown (and selected in SpriteFrames) stays the same
   const all=el('button',{type:'button',textContent:'Copier → toutes les frames',disabled:state.playing});
   all.onclick=()=>run('Copier vers toutes les frames',()=>copySocketFrame2d(owner,picked,at.clip,at.frame,'all'));
   row.append(next,all);box.append(row);
  }
+ if(animation.preview&&names.length)status.textContent='Aperçu en cours : les points suivent l’animation. Arrête l’aperçu (ou clique « Éditer dans la Scène ») pour modifier une frame.';
  status.textContent||=names.length?'Choisis une frame ci-dessus, puis déplace le point ou tourne sa poignée dans la Scène (Échap pour terminer).':'Aucun socket : nomme-en un et clique « ＋ Socket ».';
  box.append(status);return box;
 }

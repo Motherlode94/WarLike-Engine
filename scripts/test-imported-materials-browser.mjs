@@ -86,14 +86,6 @@ try{
  await page.goto(editorServer.origin,{waitUntil:'load'});await page.locator('body.reference-engine').waitFor();
  const projectId=await run(page,`return (await ${L('core/project-hub.js')}).createProject('CERT.03 Imported materials','3d');`);
  await page.locator('#hubClose').click();await page.locator('#hubOverlay').waitFor({state:'hidden'});
- const actors=[];
- for(let i=0;i<fixtures.length;i++){
-  const f=fixtures[i];
-  await page.locator('input[aria-label="Importer modèle 3D GLB"]').setInputFiles(path.join(out,f.name+'.glb'));
-  const model=await until(page,new Function('name',`return ${L('assets/real-models-3d.js')}.then(m=>[...m.importedModels3d.values()].find(a=>a.name===name)?.id)`),f.name,{timeout:30000});
-  const center=[(i%3-1)*3.5,7-Math.floor(i/3)*3];
-  actors.push({name:f.name,modelId:model,center});
- }
  // Delay image decoding, not geometry: the production renderer must become
  // drawable before a material image resolves.
  await page.evaluate(()=>{
@@ -102,6 +94,14 @@ try{
   globalThis.createImageBitmap=async(...args)=>{await gate;return original(...args)};
   globalThis.__releaseMaterialStreaming=()=>{globalThis.createImageBitmap=original;release()};
  });
+ const actors=[];
+ for(let i=0;i<fixtures.length;i++){
+  const f=fixtures[i];
+  await page.locator('input[aria-label="Importer modèle 3D GLB"]').setInputFiles(path.join(out,f.name+'.glb'));
+  const model=await until(page,new Function('name',`return ${L('assets/real-models-3d.js')}.then(m=>[...m.importedModels3d.values()].find(a=>a.name===name)?.id)`),f.name,{timeout:30000});
+  const center=[(i%3-1)*3.5,7-Math.floor(i/3)*3];
+  actors.push({name:f.name,modelId:model,center});
+ }
  await run(page,`const [{state,notify},{gameProject},{defaultSceneCamera}]=await Promise.all([${L('core/state.js')},${L('core/game-project.js')},${L('core/scene-camera-3d.js')}]);
   state.entities=[{id:1,name:'Material Camera',type:'object',x:0,y:768,w:32,h:32,depth3d:32,elevation3d:4,rotation:180,visible:false,
    sceneCamera3d:{...defaultSceneCamera(),mode:'free',projection:'orthographic',orthographicSize:6,clearFlags:'solidColor',backgroundColor:'#102030'}},

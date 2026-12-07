@@ -11,6 +11,18 @@
    "width": 230
   }
  },
+ "ambulance": {
+  "iso": {
+   "height": 202,
+   "pixelsPerMetre": 40.6913,
+   "width": 230
+  },
+  "side": {
+   "height": 132,
+   "pixelsPerMetre": 39.0256,
+   "width": 230
+  }
+ },
  "ammo-box": {
   "iso": {
    "height": 220,
@@ -59,6 +71,18 @@
    "width": 230
   }
  },
+ "armored-car": {
+  "iso": {
+   "height": 214,
+   "pixelsPerMetre": 40.7977,
+   "width": 230
+  },
+  "side": {
+   "height": 172,
+   "pixelsPerMetre": 41.9562,
+   "width": 230
+  }
+ },
  "artillery-gun": {
   "iso": {
    "height": 122,
@@ -68,6 +92,18 @@
   "side": {
    "height": 106,
    "pixelsPerMetre": 39.8246,
+   "width": 230
+  }
+ },
+ "attack-helicopter": {
+  "iso": {
+   "height": 123,
+   "pixelsPerMetre": 16.5887,
+   "width": 230
+  },
+  "side": {
+   "height": 72,
+   "pixelsPerMetre": 13.2901,
    "width": 230
   }
  },
@@ -131,6 +167,18 @@
    "width": 230
   }
  },
+ "bicycle": {
+  "iso": {
+   "height": 230,
+   "pixelsPerMetre": 175.1436,
+   "width": 228
+  },
+  "side": {
+   "height": 146,
+   "pixelsPerMetre": 127.5663,
+   "width": 230
+  }
+ },
  "blacksmith-forge": {
   "iso": {
    "height": 216,
@@ -164,6 +212,18 @@
   "side": {
    "height": 132,
    "pixelsPerMetre": 89.241,
+   "width": 230
+  }
+ },
+ "box-truck": {
+  "iso": {
+   "height": 208,
+   "pixelsPerMetre": 31.7661,
+   "width": 230
+  },
+  "side": {
+   "height": 130,
+   "pixelsPerMetre": 29.2692,
    "width": 230
   }
  },
@@ -236,6 +296,18 @@
   "side": {
    "height": 158,
    "pixelsPerMetre": 29.9306,
+   "width": 230
+  }
+ },
+ "cement-mixer": {
+  "iso": {
+   "height": 186,
+   "pixelsPerMetre": 32.5107,
+   "width": 230
+  },
+  "side": {
+   "height": 118,
+   "pixelsPerMetre": 27.7753,
    "width": 230
   }
  },
@@ -371,6 +443,18 @@
    "width": 230
   }
  },
+ "excavator": {
+  "iso": {
+   "height": 148,
+   "pixelsPerMetre": 34.0019,
+   "width": 230
+  },
+  "side": {
+   "height": 140,
+   "pixelsPerMetre": 30.5285,
+   "width": 230
+  }
+ },
  "explorer-tent": {
   "iso": {
    "height": 182,
@@ -443,6 +527,18 @@
    "width": 230
   }
  },
+ "fighter-jet": {
+  "iso": {
+   "height": 160,
+   "pixelsPerMetre": 16.1711,
+   "width": 230
+  },
+  "side": {
+   "height": 88,
+   "pixelsPerMetre": 15.0129,
+   "width": 230
+  }
+ },
  "fire-hydrant": {
   "iso": {
    "height": 230,
@@ -453,6 +549,18 @@
    "height": 230,
    "pixelsPerMetre": 299.2272,
    "width": 106
+  }
+ },
+ "fire-truck": {
+  "iso": {
+   "height": 172,
+   "pixelsPerMetre": 28.1554,
+   "width": 230
+  },
+  "side": {
+   "height": 90,
+   "pixelsPerMetre": 25.199,
+   "width": 230
   }
  },
  "fishing-dock": {
@@ -501,6 +609,30 @@
    "height": 230,
    "pixelsPerMetre": 224.8818,
    "width": 144
+  }
+ },
+ "fuel-tanker": {
+  "iso": {
+   "height": 180,
+   "pixelsPerMetre": 31.055,
+   "width": 230
+  },
+  "side": {
+   "height": 104,
+   "pixelsPerMetre": 28.1492,
+   "width": 230
+  }
+ },
+ "garbage-truck": {
+  "iso": {
+   "height": 190,
+   "pixelsPerMetre": 31.2102,
+   "width": 230
+  },
+  "side": {
+   "height": 120,
+   "pixelsPerMetre": 28.8861,
+   "width": 230
   }
  },
  "gold-mine": {
@@ -647,6 +779,18 @@
    "width": 200
   }
  },
+ "military-truck": {
+  "iso": {
+   "height": 186,
+   "pixelsPerMetre": 31.75,
+   "width": 230
+  },
+  "side": {
+   "height": 108,
+   "pixelsPerMetre": 29.2692,
+   "width": 230
+  }
+ },
  "motorbike": {
   "iso": {
    "height": 198,
@@ -719,6 +863,30 @@
    "width": 230
   }
  },
+ "patrol-4x4": {
+  "iso": {
+   "height": 170,
+   "pixelsPerMetre": 44.2698,
+   "width": 230
+  },
+  "side": {
+   "height": 134,
+   "pixelsPerMetre": 44.2264,
+   "width": 230
+  }
+ },
+ "patrol-boat": {
+  "iso": {
+   "height": 162,
+   "pixelsPerMetre": 26.1611,
+   "width": 230
+  },
+  "side": {
+   "height": 112,
+   "pixelsPerMetre": 21.2202,
+   "width": 230
+  }
+ },
  "pine-tree": {
   "iso": {
    "height": 230,
@@ -729,6 +897,18 @@
    "height": 230,
    "pixelsPerMetre": 34.7879,
    "width": 118
+  }
+ },
+ "police-car": {
+  "iso": {
+   "height": 147,
+   "pixelsPerMetre": 46.7219,
+   "width": 230
+  },
+  "side": {
+   "height": 98,
+   "pixelsPerMetre": 44.8101,
+   "width": 230
   }
  },
  "quad-bike": {
@@ -788,6 +968,18 @@
   "side": {
    "height": 152,
    "pixelsPerMetre": 27.5862,
+   "width": 230
+  }
+ },
+ "rocket-launcher": {
+  "iso": {
+   "height": 166,
+   "pixelsPerMetre": 33.4694,
+   "width": 230
+  },
+  "side": {
+   "height": 132,
+   "pixelsPerMetre": 31.7997,
    "width": 230
   }
  },
@@ -863,6 +1055,18 @@
    "width": 76
   }
  },
+ "scooter": {
+  "iso": {
+   "height": 228,
+   "pixelsPerMetre": 150.4605,
+   "width": 230
+  },
+  "side": {
+   "height": 182,
+   "pixelsPerMetre": 118.2642,
+   "width": 230
+  }
+ },
  "scout-jeep": {
   "iso": {
    "height": 178,
@@ -896,6 +1100,18 @@
   "side": {
    "height": 62,
    "pixelsPerMetre": 109.7958,
+   "width": 230
+  }
+ },
+ "speedboat": {
+  "iso": {
+   "height": 136,
+   "pixelsPerMetre": 40.9583,
+   "width": 230
+  },
+  "side": {
+   "height": 58,
+   "pixelsPerMetre": 34.7543,
    "width": 230
   }
  },
@@ -1031,6 +1247,18 @@
    "width": 230
   }
  },
+ "suv": {
+  "iso": {
+   "height": 176,
+   "pixelsPerMetre": 45.7628,
+   "width": 230
+  },
+  "side": {
+   "height": 114,
+   "pixelsPerMetre": 44.8556,
+   "width": 230
+  }
+ },
  "tank": {
   "iso": {
    "height": 186,
@@ -1053,6 +1281,18 @@
    "height": 230,
    "pixelsPerMetre": 23.0257,
    "width": 222
+  }
+ },
+ "taxi": {
+  "iso": {
+   "height": 150,
+   "pixelsPerMetre": 48.388,
+   "width": 230
+  },
+  "side": {
+   "height": 100,
+   "pixelsPerMetre": 47.3075,
+   "width": 230
   }
  },
  "temple-ruins": {

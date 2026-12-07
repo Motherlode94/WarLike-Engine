@@ -7141,6 +7141,586 @@ warlikeOriginalModels3d.push(...[
   "textureFiles": []
  },
  {
+  "id": "warlike-kit2-military-truck",
+  "name": "Military Truck",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/military-truck.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "military",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.3581,
+   0.3846,
+   1
+  ],
+  "placeSize": [
+   173,
+   186,
+   483
+  ],
+  "triangles": 864,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/military-truck.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/military-truck.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-patrol-4x4",
+  "name": "Patrol 4x4",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/patrol-4x4.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "military",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.4449,
+   0.512,
+   1
+  ],
+  "placeSize": [
+   142,
+   164,
+   319
+  ],
+  "triangles": 628,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/patrol-4x4.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/patrol-4x4.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-rocket-launcher",
+  "name": "Rocket Launcher",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/rocket-launcher.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "military",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.3934,
+   0.4945,
+   1
+  ],
+  "placeSize": [
+   175,
+   220,
+   444
+  ],
+  "triangles": 968,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/rocket-launcher.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/rocket-launcher.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-fuel-tanker",
+  "name": "Fuel Tanker",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/fuel-tanker.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "military",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.3418,
+   0.398,
+   1
+  ],
+  "placeSize": [
+   172,
+   200,
+   502
+  ],
+  "triangles": 960,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/fuel-tanker.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/fuel-tanker.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-armored-car",
+  "name": "Armored Car",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/armored-car.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "military",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.5228,
+   0.7186,
+   1
+  ],
+  "placeSize": [
+   176,
+   242,
+   337
+  ],
+  "triangles": 532,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/armored-car.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/armored-car.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-attack-helicopter",
+  "name": "Attack Helicopter",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/attack-helicopter.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "military",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.8558,
+   0.2035,
+   1
+  ],
+  "placeSize": [
+   910,
+   216,
+   1063
+  ],
+  "triangles": 960,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/attack-helicopter.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/attack-helicopter.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-fighter-jet",
+  "name": "Fighter Jet",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/fighter-jet.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "military",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.6803,
+   0.3401,
+   1
+  ],
+  "placeSize": [
+   640,
+   320,
+   941
+  ],
+  "triangles": 552,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/fighter-jet.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/fighter-jet.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-patrol-boat",
+  "name": "Patrol Boat",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/patrol-boat.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "military",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.3077,
+   0.4635,
+   1
+  ],
+  "placeSize": [
+   205,
+   308,
+   666
+  ],
+  "triangles": 228,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/patrol-boat.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/patrol-boat.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-taxi",
+  "name": "Taxi",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/taxi.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "city",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.4223,
+   0.3687,
+   1
+  ],
+  "placeSize": [
+   126,
+   110,
+   299
+  ],
+  "triangles": 592,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/taxi.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/taxi.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-police-car",
+  "name": "Police Car",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/police-car.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "city",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.4,
+   0.3431,
+   1
+  ],
+  "placeSize": [
+   126,
+   108,
+   315
+  ],
+  "triangles": 532,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/police-car.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/police-car.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-ambulance",
+  "name": "Ambulance",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/ambulance.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "city",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.382,
+   0.5022,
+   1
+  ],
+  "placeSize": [
+   138,
+   182,
+   362
+  ],
+  "triangles": 600,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/ambulance.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/ambulance.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-fire-truck",
+  "name": "Fire Truck",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/fire-truck.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "city",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.306,
+   0.3368,
+   1
+  ],
+  "placeSize": [
+   172,
+   189,
+   561
+  ],
+  "triangles": 1144,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/fire-truck.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/fire-truck.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-suv",
+  "name": "SUV",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/suv.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "city",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.4187,
+   0.4075,
+   1
+  ],
+  "placeSize": [
+   132,
+   128,
+   315
+  ],
+  "triangles": 520,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/suv.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/suv.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-box-truck",
+  "name": "Box Truck",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/box-truck.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "city",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.3462,
+   0.4841,
+   1
+  ],
+  "placeSize": [
+   167,
+   234,
+   483
+  ],
+  "triangles": 720,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/box-truck.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/box-truck.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-garbage-truck",
+  "name": "Garbage Truck",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/garbage-truck.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "city",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.3508,
+   0.4385,
+   1
+  ],
+  "placeSize": [
+   172,
+   214,
+   489
+  ],
+  "triangles": 724,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/garbage-truck.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/garbage-truck.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-bicycle",
+  "name": "Bicycle",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/bicycle.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "city",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.3179,
+   0.5988,
+   1
+  ],
+  "placeSize": [
+   35,
+   66,
+   111
+  ],
+  "triangles": 356,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/bicycle.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/bicycle.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-scooter",
+  "name": "Scooter",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/scooter.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "city",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.3322,
+   0.761,
+   1
+  ],
+  "placeSize": [
+   40,
+   91,
+   119
+  ],
+  "triangles": 352,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/scooter.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/scooter.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-excavator",
+  "name": "Excavator",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/excavator.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "simulation",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.3707,
+   0.5703,
+   1
+  ],
+  "placeSize": [
+   172,
+   264,
+   463
+  ],
+  "triangles": 1188,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/excavator.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/excavator.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-cement-mixer",
+  "name": "Cement Mixer",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/cement-mixer.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "simulation",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.3373,
+   0.4672,
+   1
+  ],
+  "placeSize": [
+   172,
+   238,
+   509
+  ],
+  "triangles": 772,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/cement-mixer.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/cement-mixer.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-speedboat",
+  "name": "Speedboat",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/speedboat.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "city",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.3339,
+   0.1929,
+   1
+  ],
+  "placeSize": [
+   136,
+   78,
+   406
+  ],
+  "triangles": 140,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/speedboat.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/speedboat.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
   "id": "warlike-kit2-stone-wall",
   "name": "Stone Wall",
   "category": "Buildings",

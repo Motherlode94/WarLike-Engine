@@ -51,7 +51,9 @@ test('vehicles have real-world sizes next to a 1.83 m character',async()=>{
  const {buildProceduralMesh}=await import('../js/core/procedural-mesh.js');
  // [length, width, height] ranges in metres (height includes antennas and rotors).
  const real={tank:[[8.5,10.5],[3.3,3.9],[2.8,5]],apc:[[6,8],[2.6,3.3],[2.4,4.2]],helicopter:[[11,15],[10,13],[3.2,4.5]],'city-bus':[[10,13],[2.4,2.8],[3,3.6]],
-  'compact-car':[[3.6,4.4],[1.6,2],[1.3,1.6]],'sports-car':[[4,4.8],[1.8,2.1],[1.1,1.35]],motorbike:[[1.9,2.4],[.6,.9],[.95,1.3]],'farm-tractor':[[3.3,4.3],[2,2.6],[2.4,3]],'delivery-van':[[5,6.5],[1.9,2.3],[2.1,2.8]]};
+  'compact-car':[[3.6,4.4],[1.6,2],[1.3,1.6]],'sports-car':[[4,4.8],[1.8,2.1],[1.1,1.35]],motorbike:[[1.9,2.4],[.6,.9],[.95,1.3]],'farm-tractor':[[3.3,4.3],[2,2.6],[2.4,3]],'delivery-van':[[5,6.5],[1.9,2.3],[2.1,2.8]],
+  'military-truck':[[6.5,8.5],[2.4,2.8],[2.7,3.4]],'fighter-jet':[[13,17],[9,11.5],[4,5.5]],'fire-truck':[[8,10],[2.4,2.8],[2.8,3.5]],taxi:[[4.3,5],[1.7,2.1],[1.4,1.8]],
+  bicycle:[[1.6,1.9],[.45,.7],[.95,1.15]],'box-truck':[[7,9],[2.4,2.7],[3.3,4]],ambulance:[[5.3,6.5],[2,2.3],[2.5,3]],'attack-helicopter':[[14,18],[12,15],[3,4.2]]};
  for(const [id,[L,W,H]] of Object.entries(real)){const r=warlikeOriginals.find(x=>x.id===id),[w,h,l]=buildProceduralMesh(r.recipe).bounds.size;
   for(const [v,[lo,hi],name] of [[l,L,'length'],[w,W,'width'],[h,H,'height']])assert.ok(v>=lo&&v<=hi,id+' '+name+' '+v.toFixed(2)+' m');}
 });

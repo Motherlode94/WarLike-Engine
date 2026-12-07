@@ -6,6 +6,7 @@
 // it with the frame that is drawn, in Scene and in Play. A generic tool: the data says where, nothing is gameplay.
 import {spriteSheetFrame2d} from './sprite-animation-2d.js';
 import {spriteLocalToWorld2d,spritePivotUnit2d} from './sprite-pivot-2d.js';
+import {snapshotPose2d,propagatePose2d} from './local-transform-editor.js';
 
 const MAX_SOCKETS=16,MAX_NAME=40;
 /** Time of the frame last drawn: scripts read the sockets of the image that is on screen. */
@@ -113,9 +114,11 @@ export function applySpriteSockets2d(entities,timeSeconds,playing=false){
   if(!target||target===o||!s.socket||!validSocket2dTarget(entities,o.id,s.targetId))continue;
   const pose=spriteSocketWorld2d(target,s.socket,timeSeconds,playing);if(!pose)continue;
   const a=s.followRotation?pose.angle*Math.PI/180:0,ox=s.offset[0]*Math.cos(a)-s.offset[1]*Math.sin(a),oy=s.offset[0]*Math.sin(a)+s.offset[1]*Math.cos(a);
-  const pu=spritePivotUnit2d(o),w=Number(o.w)||0,h=Number(o.h)||0;
+  const pu=spritePivotUnit2d(o),w=Number(o.w)||0,h=Number(o.h)||0,before=snapshotPose2d(o);
   o.x=pose.x+ox-w*pu.x;o.y=pose.y+oy-h*pu.y;
   if(s.followRotation)o.rotation=pose.angle+s.rotationOffset;
+  // Children keep their place relative to the attached object (2D hierarchy rectangles are world space).
+  propagatePose2d(entities,o,before);
   moved++;
  }
  return moved;

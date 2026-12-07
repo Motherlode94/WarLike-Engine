@@ -60,3 +60,13 @@ test('Socket 2D survives the scene document round trip',()=>{
  const entities=[{id:1,name:'A',x:0,y:0,w:10,h:10},{id:2,name:'B',x:0,y:0,w:4,h:4,socket2d:{enabled:true,targetId:1,socket:'hand',offset:[1,2],rotationOffset:90,followRotation:true}}];
  assert.deepEqual(runtimeEntities(canonicalScene(entities)).find(e=>e.id===2).socket2d,entities[1].socket2d);
 });
+
+test('an attached object carries its children with it (position and rotation)',async()=>{
+ const {applySpriteSockets2d}=await import('../js/core/sprite-sockets-2d.js');
+ const hero={id:1,x:0,y:0,w:64,h:64,spriteAnimation2d:{enabled:true,activeClip:'a',editorFrame:0,grid:{columns:1,rows:1,sequence:[0]},socketCell:{width:64,height:64},sockets:{hand:{a:[{x:48,y:32,angle:90}]}}}};
+ const lamp={id:2,x:0,y:0,w:10,h:10,socket2d:{enabled:true,targetId:1,socket:'hand'}},bulb={id:3,parentId:2,x:20,y:0,w:4,h:4};
+ applySpriteSockets2d([hero,lamp,bulb],0,false);
+ assert.deepEqual([lamp.x,lamp.y,lamp.rotation],[43,27,90]);
+ // the bulb centre was (17, −3) from the lamp centre; the lamp turned 90°: it is now (3, 17) from it
+ assert.deepEqual([Math.round(bulb.x+2),Math.round(bulb.y+2),bulb.rotation],[51,49,90]);
+});

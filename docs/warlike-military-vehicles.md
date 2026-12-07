@@ -83,3 +83,17 @@ Recette : `scripts/assets/warlike-vehicles/land.mjs`, même kit et mêmes sortie
 - L'ambulance porte un marquage médical fictif (croix verte sur fond blanc, matériau `MedicMark`), pas un emblème protégé.
 - Les modèles Kit 2 correspondants (`scout-jeep`, `patrol-4x4`, `motorbike`, `quad-bike`, `military-truck`, `fuel-tanker`, `ambulance`) restent en place, identifiants et chemins inchangés.
 - Non vérifié en navigateur : rendu, lecture des clips et échange de palettes dans l'éditeur.
+
+## Empreintes, Prefabs, Animator Controllers et données pour la 2D
+
+- **SHA-256** : chaque entrée du catalogue (`js/assets/warlike-vehicles.js`) porte `bytes` et `sha256` pour le modèle, ses deux LOD et son épave.
+- **Clip `Idle`** : chaque véhicule a un vrai clip `Idle` qui tient la pose de repos ; c'est l'état par défaut de son Controller.
+- **Prefab natif** : `nativePrefab` au format déjà lu par Engine (`mesh3d`, `model3dId`, `animatorGraph`). Glissé dans une scène, le véhicule arrive avec son Animator configuré.
+- **Animator Controllers** : `warlikeVehicleAnimatorControllers`, au format des Controllers de projet (`{id, name, revision, graph}`). Les véhicules qui ont les mêmes clips partagent un Controller ; chaque Prefab en reçoit une copie modifiable.
+  - Un état par clip réel, aucun clip inventé. `Idle` en entrée.
+  - `Drive` et `Reverse` suivent la vitesse mesurée par le moteur (`speed`) et le Bool `reverse`.
+  - Boucles et poses tenues (`steer`, `turretSweep`, `doorsOpen`, `hatchOpen`…) : un Bool par clip. `fire` : un Trigger, retour automatique à `Idle`.
+  - In-Place (`rootMotion: false`) : aucun clip ne déplace `Hull`.
+  - Limite connue : une seule machine à états, donc un seul clip à la fois (rouler et tourner la tourelle en même temps demande des couches Animator par pièce — besoin transmis à ChatGPT).
+- **Métadonnées communes** : `assets/free/warlike/military-vehicles/metadata.json` (`warlike.master-models.v1`) décrit chaque modèle maître : fichiers et empreintes, dimensions, nœuds avec parent et pivot, clips avec les nœuds animés, matériaux, sprites, Controller, et les 13 palettes une seule fois.
+- **Masques de matériaux** : `masks/<vue>/<id>.png`, même taille que le sprite. Rouge, vert, bleu = Paint1, Paint2, Paint3 ; blanc = Insignia. Une palette se pose par-dessus le sprite sans dupliquer d'image. `python3 scripts/assets/render-warlike-vehicles.py --masks`.

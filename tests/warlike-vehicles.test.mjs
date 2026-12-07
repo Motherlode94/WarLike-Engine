@@ -5,7 +5,10 @@ import {execFileSync} from 'node:child_process';
 import {parseGlb,realModels3d} from '../js/assets/real-models-3d.js';
 import {sampleRigPose,deformGlbParts} from '../js/core/gltf-animation.js';
 import {modelMaterials,assetMaterialPalettes} from '../js/core/model-material-colors.js';
-import {warlikeVehicleModels3d,warlikeVehicleFamilies} from '../js/assets/warlike-vehicles.js';
+import {warlikeVehicleModels3d,warlikeVehicleFamilies,warlikeVehicleAnimatorControllers} from '../js/assets/warlike-vehicles.js';
+import {createHash} from 'node:crypto';
+import {inspectAnimatorGraph,stepAnimator,resetAnimators,setAnimatorParameter,setAnimatorTrigger,animatorStateInfo} from '../js/core/animator-graph.js';
+import {validateAnimatorControllerAsset} from '../js/core/animator-controller-assets.js';
 import {warlikeVehicleSprites2d} from '../js/assets/warlike-vehicles-2d.js';
 import {catalog} from '../js/assets/catalog.js';
 import {FAMILIES,TRIANGLE_BUDGET,PALETTES} from '../scripts/assets/build-warlike-vehicles.mjs';
@@ -127,4 +130,42 @@ test('2D and 2.5D: every vehicle has a side, a top and an isometric sprite at 32
   const png=readFileSync(file(s.spriteUrl));assert.equal(png.readUInt32BE(0),0x89504e47);assert.equal(png.readUInt32BE(16),s.width);assert.equal(png.readUInt32BE(20),s.height);assert.equal(png[25],6,'RGBA');
   if(view==='side'){const want=e.collider.size[2]*32;assert.ok(Math.abs(s.width-want)<.12*want+6,e.id+' side sprite length '+s.width+' for '+want.toFixed(0))}
   if(view==='top'){const want=e.collider.size[0]*32;assert.ok(Math.abs(s.width-want)<.14*want+6,e.id+' top sprite width '+s.width+' for '+want.toFixed(0))}}
+});
+
+test('every file is published with its exact size and SHA-256: model, levels of detail, wreck',()=>{
+ const sha=url=>{const b=readFileSync(file(url));return [b.length,createHash('sha256').update(b).digest('hex')]};
+ for(const e of warlikeVehicleModels3d){assert.deepEqual([e.bytes,e.sha256],sha(e.url),e.id);for(const l of e.lods||[])assert.deepEqual([l.bytes,l.sha256],sha(l.url),e.id+' LOD '+l.level)}
+ assert.equal(new Set(warlikeVehicleModels3d.map(e=>e.sha256)).size,warlikeVehicleModels3d.length);
+});
+
+test('every vehicle is a native prefab with its own Animator Controller built from its real clips',async()=>{
+ assert.ok(warlikeVehicleAnimatorControllers.length<vehicles.length,'vehicles with the same clips share a controller');assert.equal(new Set(warlikeVehicleAnimatorControllers.map(c=>c.id)).size,warlikeVehicleAnimatorControllers.length);
+ for(const c of warlikeVehicleAnimatorControllers){assert.deepEqual(validateAnimatorControllerAsset(c),[],c.id+' is a valid project Animator Controller');assert.equal(c.rootMotion,false,'in place: the engine moves the vehicle')}
+ for(const e of vehicles){const p=e.nativePrefab,c=warlikeVehicleAnimatorControllers.find(x=>x.id===e.animatorController);assert.ok(p&&c,e.id);assert.equal(p.id,e.id+'-prefab');assert.equal(p.mode,'3d');assert.equal(p.components.type,'mesh3d');assert.equal(p.components.model3dId,e.id);assert.equal(p.components.meshShape,'glb');assert.equal(p.validation.nativeFormat,true);
+  const g=p.components.animatorGraph;assert.deepEqual(inspectAnimatorGraph(g),[],e.id);assert.deepEqual(g,c.graph);assert.notEqual(g,c.graph,'the prefab owns its copy');
+  // One state per real clip, nothing invented; Idle is the default state.
+  const glb=await loadUrl(e.url);assert.deepEqual(g.states.map(s=>s.clip),glb.rig.animations.map(a=>a.name),e.id);assert.deepEqual(g.states.map(s=>s.clip),e.animationClips);assert.equal(g.states.find(s=>s.id===g.entry).clip,'Idle');
+  for(const s of g.states){const clip=clipOf(glb,s.clip);assert.ok(Math.abs(clip.duration-s.duration)<1e-3,e.id+' '+s.clip+' duration');assert.equal(typeof s.loop,'boolean')}
+  // Idle holds the rest pose.
+  const rest=sampleRigPose(glb.rig,null,0,{loop:false}),idle=sampleRigPose(glb.rig,clipOf(glb,'Idle'),.5,{loop:false});for(const [i,m] of rest.world.entries())for(let k=0;k<16;k++)assert.ok(Math.abs(m[k]-idle.world[i][k])<1e-6,e.id+' Idle moves nothing');
+  // Every state is reachable and every parameter is declared (speed is measured by the engine).
+  const declared=new Set(g.parameters.map(x=>x.name));for(const t of g.transitions)for(const cnd of t.conditions)assert.ok(cnd.parameter==='speed'||declared.has(cnd.parameter),e.id+' '+cnd.parameter);
+  for(const s of g.states)assert.ok(s.id===g.entry||g.transitions.some(t=>t.to===s.id),e.id+' '+s.name+' is reachable');assert.ok(declared.has('reverse'))}
+ // The controller runs in the engine's Animator: it idles, drives when the object moves, reverses, fires once.
+ const e=vehicles.find(x=>x.id==='warlike-vehicle-medium-tank'),owner={id:1,x:0,y:0,elevation3d:0,rotation:0,grounded3d:true,animatorGraph:structuredClone(e.nativePrefab.components.animatorGraph)};resetAnimators();
+ const run=(n,dx=0)=>{for(let i=0;i<n;i++){owner.y+=dx;stepAnimator(owner,1/60,{mode:'3d'})}return animatorStateInfo(owner)?.name};
+ assert.equal(run(5),'Idle');assert.equal(run(40,2),'Drive');assert.equal(run(40),'Idle');setAnimatorParameter(owner,'reverse',true);assert.equal(run(40,2),'Reverse');setAnimatorParameter(owner,'reverse',false);run(60);
+ setAnimatorTrigger(owner,'fire');assert.equal(run(3),'Fire');assert.equal(run(90),'Idle','Fire returns to Idle by itself');setAnimatorParameter(owner,'turretSweep',true);assert.equal(run(30),'TurretSweep');setAnimatorParameter(owner,'turretSweep',false);assert.equal(run(40),'Idle');
+});
+
+test('one description of every master model for the 2D production: parts, pivots, clips, materials, masks',()=>{
+ const meta=JSON.parse(readFileSync(file('assets/free/warlike/military-vehicles/metadata.json'),'utf8'));assert.equal(meta.schema,'warlike.master-models.v1');assert.equal(meta.models.length,vehicles.length);assert.equal(Object.keys(meta.palettes).length,13);assert.deepEqual(meta.recolourable,['Paint1','Paint2','Paint3','Insignia']);
+ for(const m of meta.models){const e=vehicles.find(x=>x.id===m.id),j=json(e.url);assert.ok(e,m.id);assert.equal(m.glb.sha256,e.sha256);assert.equal(m.glb.url,e.url);assert.deepEqual(m.clips.map(c=>c.name),e.animationClips);assert.equal(m.animatorController,e.animatorController);
+  assert.ok(Math.abs(m.size.length-e.collider.size[2])<.01&&Math.abs(m.size.width-e.collider.size[0])<.01);assert.deepEqual(m.nodes.filter(n=>n.kind==='part').map(n=>n.name),e.parts);assert.deepEqual(m.nodes.filter(n=>n.kind==='socket').map(n=>n.name),e.sockets);
+  // Pivots are the node positions of the GLB (vehicle space, metres); no clip moves the hull.
+  const pos=name=>{let p=[0,0,0],n=j.nodes.find(x=>x.name===name);while(n){p=p.map((v,i)=>v+(n.translation?.[i]||0));const index=j.nodes.indexOf(n);n=j.nodes.find(x=>x.children?.includes(index))}return p};
+  for(const n of m.nodes.filter(n=>!j.nodes.find(x=>x.name===n.name)?.rotation&&!m.nodes.some(q=>q.name===n.parent&&j.nodes.find(x=>x.name===q.name)?.rotation)))for(let k=0;k<3;k++)assert.ok(Math.abs(pos(n.name)[k]-n.pivot[k])<1e-3,m.id+' '+n.name+' pivot');
+  for(const c of m.clips)if(c.name!=='Idle')assert.ok(!c.nodes.includes('Hull'),m.id+' '+c.name+' leaves the hull alone');for(const mat of ['Paint1','Paint2','Paint3','Rubber'])assert.ok(m.materials.some(x=>x.name===mat&&/^#[0-9a-f]{6}$/.test(x.color)),m.id+' '+mat);
+  // A mask per sprite, same size, RGB without alpha: recolouring needs no second copy of the sprite.
+  for(const view of ['side','top','iso']){const s=m.sprites[view];assert.ok(s?.mask,m.id+' '+view);const png=readFileSync(file(s.mask));assert.equal(png.readUInt32BE(16),s.width,m.id+' '+view+' mask width');assert.equal(png.readUInt32BE(20),s.height);assert.equal(png[25],2,'RGB')}}
 });

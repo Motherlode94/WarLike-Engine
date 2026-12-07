@@ -3,6 +3,7 @@
 Each model is read and posed by the engine itself (pose-dump.mjs: parseGlb, sampleRigPose, deformGlbParts).
   python3 scripts/assets/render-warlike-vehicles.py                 -> previews/<id>.webp, previews/<id>-damaged.webp
   python3 scripts/assets/render-warlike-vehicles.py --sprites       -> side/<id>.png, top/<id>.png, iso/<id>.png (32 px per metre), sprites.json
+  python3 scripts/assets/render-warlike-vehicles.py --masks         -> masks/<view>/<id>.png (R, G, B = Paint1, Paint2, Paint3; white = Insignia), same size as the sprites
   python3 scripts/assets/render-warlike-vehicles.py --sheets DIR    -> face, profil, dessus, isométrie, LOD 1, LOD 2, épave, clips
 Options: --only <id prefix>."""
 import importlib.util, json, os, sys
@@ -45,7 +46,26 @@ if __name__ == '__main__':
             a, b = row(tiles), row(moves) if moves else None; s = Image.new('RGB', (max(a.width, b.width if b else 0), a.height + (b.height if b else 0)), (235, 236, 238)); s.paste(a, (0, 0))
             if b: s.paste(b, (0, a.height))
             s.save(os.path.join(out, cid + '.png'))
-    elif '--sprites' in argv:
+    elif '--masks' in argv:
+        # Material identification masks for dynamic recolouring: one PNG per sprite, same size and framing.
+        # R, G, B = coverage of Paint1, Paint2, Paint3; Insignia is white. Nothing else of the vehicle is in the mask.
+        import subprocess, tempfile
+        def named(cid):
+            out = os.path.join(tempfile.mkdtemp(), 'pose'); subprocess.run(['node', R.DUMP, cid, 'rest', '0', out, DIR], check=True)
+            return R.load(out), [p.get('name') for p in json.load(open(out + '.json'))['index']]
+        for v in ('side', 'top', 'iso'): os.makedirs(os.path.join(DIR, 'masks', v), exist_ok=True)
+        for cid in ids:
+            rest, names = named(cid); ext = centred(rest)[1]; px = int(round(ext * 1.24 * 32))
+            for v, yaw, pitch in (('side', 90, 4), ('top', 0, 89.9), ('iso', 45, 30)):
+                box = view(rest, yaw, pitch, px, ext, transparent=True, ss=4).getbbox(); chans = []
+                for target in ('Paint1', 'Paint2', 'Paint3', 'Insignia'):
+                    # The target material in magenta, every other part in green: where red beats green, the material shows.
+                    keyed = [(q[0], q[1], np.array([1.0, 0.0, 1.0]) if n == target else np.array([0.0, 1.0, 0.0])) for q, n in zip(rest, names)]
+                    im = np.array(view(keyed, yaw, pitch, px, ext, transparent=True, ss=4)).astype(float) / 255
+                    r, g, a = im[..., 0], im[..., 1], im[..., 3]; chans.append(np.clip((r - g) / np.maximum(r + g, 1e-3) * 4 + .5, 0, 1) * (r + g > .08) * a)
+                p1, p2, p3, ins = chans; rgb = np.clip(np.dstack([p1, p2, p3]) + ins[..., None], 0, 1)
+                Image.fromarray((rgb * 255).astype(np.uint8), 'RGB').crop(box).save(os.path.join(DIR, 'masks', v, cid + '.png'), optimize=True)
+            print('masks', cid, flush=True)
         meta_file = os.path.join(DIR, 'sprites.json'); sizes = json.load(open(meta_file)) if os.path.exists(meta_file) else {}
         for v in ('side', 'top', 'iso'): os.makedirs(os.path.join(DIR, v), exist_ok=True)
         for cid in ids:

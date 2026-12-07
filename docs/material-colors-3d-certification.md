@@ -1,0 +1,3 @@
+# RENDER.3D.02 — Individual material browser acceptance
+
+The Chromium acceptance uses two instances of the actual WarLike Originals soldier GLB. The Inspector changes Uniform to red and blue, checks rendered canvas pixel counts, checks Skin and the second instance retain original values, resets the override, verifies shared geometry, then checks Play/Stop, save/reopen and state in the standalone exported Web player. Screenshots and JSON report are retained by CI. The export screenshot is evidence, not an automated pixel-parity assertion. Existing unit tests cover material scripts, palettes and alpha. No new gameplay or production runtime changes. Certification remains pending until CI executes successfully.

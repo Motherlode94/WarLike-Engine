@@ -185,6 +185,7 @@ export const playerModules=[
   "js/core/sprite-2d-unity.js",
   "js/core/sprite-animation-2d.js",
   "js/core/sprite-pivot-2d.js",
+  "js/core/sprite-sockets-2d.js",
   "js/core/state.js",
   "js/core/strategy-camera.js",
   "js/core/stylized-water.js",

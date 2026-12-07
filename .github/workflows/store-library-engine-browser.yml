@@ -1,0 +1,56 @@
+name: Store Library Engine — Browser Acceptance
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  store-library-engine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock
+      - run: bash .github/scripts/install-chromium.sh
+      - run: npm run build:runtime
+      - uses: actions/checkout@v4
+        with:
+          repository: Motherlode94/WarLike-Asset-Stores
+          ref: 6bf7d2bba94c5bc11e531a95eeaac3b30bb3c79d
+          path: .validation-tools/p05e-store
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /scripts/
+            /design-system/
+            /css/
+            /extensions/
+            /assets/free/kenney/sprites.json
+            /assets/free/kenney/ui.json
+            /assets/free/warlike-originals/sprites.json
+      - uses: actions/checkout@v4
+        with:
+          repository: Motherlode94/WarLike-Library
+          # Library #19 deep-link fix, pinned until a follow-up updates the tested version.
+          ref: 57d7da56ab27428fb897adb970d06d30df1d0e4b
+          path: .validation-tools/p05e-library
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /js/
+            /design-system/
+            /assets/catalog.json
+      - run: node scripts/test-store-library-engine-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: store-library-engine-browser
+          path: .validation-tools/store-library-engine/
+          if-no-files-found: warn

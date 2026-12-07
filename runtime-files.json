@@ -9814,6 +9814,7 @@
     "js/assets/model-capacity.js",
     "js/assets/quaternius-game-assets.js",
     "js/assets/real-models-3d.js",
+    "js/assets/remote-asset-cache.js",
     "js/assets/survival-sprites-2d.js",
     "js/assets/thumbnail-atlas.js",
     "js/assets/unity-obj-export.js",

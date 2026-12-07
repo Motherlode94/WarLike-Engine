@@ -1,0 +1,74 @@
+name: Repair PR 625 generated assets
+on:
+  push:
+    branches:
+      - repair/pr625-regenerate
+permissions:
+  contents: write
+jobs:
+  regenerate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy Pillow
+      - name: Merge, regenerate and validate
+        shell: bash
+        run: |
+          set -euo pipefail
+          head=eff184e17638e259dc0f9368f79ca475d50ed1b7
+          base=bcfecb172fd61a7b6111f664db9e15168dece614
+          git fetch origin kit2-sprites-real-scale-lighting feat/warlike-original-assets
+          test "$(git rev-parse origin/kit2-sprites-real-scale-lighting)" = "$head"
+          test "$(git rev-parse origin/feat/warlike-original-assets)" = "$base"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --detach "$head"
+          if ! git merge --no-ff --no-commit "$base"; then
+            test -f "$(git rev-parse --git-path MERGE_HEAD)"
+            while IFS= read -r -d '' file; do
+              case "$file" in
+                assets/free/warlike/originals-kit2/iso/*.png|assets/free/warlike/originals-kit2/side/*.png|assets/free/warlike/originals-kit2/previews/*.webp|assets/free/warlike/originals-kit2/sprites.json|js/assets/warlike-originals-2d.js)
+                  git checkout --ours -- "$file"
+                  git add -- "$file" ;;
+                *) echo "Unexpected conflict: $file"; exit 1 ;;
+              esac
+            done < <(git diff --name-only --diff-filter=U -z)
+          fi
+          test -z "$(git ls-files -u)"
+          node scripts/assets/build-warlike-originals.mjs
+          python scripts/assets/render-warlike-sprites.py lean-to-shelter patrol-boat rowboat rusty-pickup speedboat waterfall-rock
+          python - <<'PY'
+          import runpy
+          from pathlib import Path
+          pack = Path('assets/free/warlike/originals-kit2')
+          ns = runpy.run_path('scripts/assets/build-thumbnail-atlases.py')
+          ns['build'](pack / 'previews', False)
+          import json
+          from PIL import Image
+          meta = json.loads((pack / 'sprites.json').read_text())
+          assert len(meta) == 125, len(meta)
+          for model, views in meta.items():
+              for view in ('iso', 'side'):
+                  m = views[view]
+                  assert m['pixelsPerMetre'] == 64, (model, view, m)
+                  with Image.open(pack / view / (model + '.png')) as im:
+                      assert im.size == (m['width'], m['height']), (model, view)
+          PY
+          node scripts/assets/build-warlike-originals.mjs
+          node scripts/assets/build-warlike-originals.mjs --check
+          node --test tests/warlike-originals-kit2.test.mjs tests/ci-generated-files.test.mjs
+          git add -A
+          git commit -m "Merge original assets and regenerate six corrected Kit 2 sprites"
+          git fetch origin kit2-sprites-real-scale-lighting feat/warlike-original-assets
+          test "$(git rev-parse origin/kit2-sprites-real-scale-lighting)" = "$head"
+          test "$(git rev-parse origin/feat/warlike-original-assets)" = "$base"
+          git push origin HEAD:refs/heads/kit2-sprites-real-scale-lighting

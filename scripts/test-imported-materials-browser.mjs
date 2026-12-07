@@ -94,6 +94,14 @@ try{
   const center=[(i%3-1)*3.5,7-Math.floor(i/3)*3];
   actors.push({name:f.name,modelId:model,center});
  }
+ // Delay image decoding, not geometry: the production renderer must become
+ // drawable before a material image resolves.
+ await page.evaluate(()=>{
+  const original=globalThis.createImageBitmap.bind(globalThis);
+  let release;const gate=new Promise(resolve=>{release=resolve});
+  globalThis.createImageBitmap=async(...args)=>{await gate;return original(...args)};
+  globalThis.__releaseMaterialStreaming=()=>{globalThis.createImageBitmap=original;release()};
+ });
  await run(page,`const [{state,notify},{gameProject},{defaultSceneCamera}]=await Promise.all([${L('core/state.js')},${L('core/game-project.js')},${L('core/scene-camera-3d.js')}]);
   state.entities=[{id:1,name:'Material Camera',type:'object',x:0,y:768,w:32,h:32,depth3d:32,elevation3d:4,rotation:180,visible:false,
    sceneCamera3d:{...defaultSceneCamera(),mode:'free',projection:'orthographic',orthographicSize:6,clearFlags:'solidColor',backgroundColor:'#102030'}},
@@ -101,6 +109,12 @@ try{
    ...arg.map((a,i)=>({id:i+10,name:a.name,type:'mesh3d',shape:'glb',meshShape:'glb',model3dId:a.modelId,assetId:a.modelId,x:a.center[0]*64-64,y:-64,elevation3d:a.center[1]-1,w:128,h:128,depth3d:128,visible:true,collision3d:false,color:'#ffffff'}))];
   state.nextId=30;state.selected=[];gameProject.lighting={version:1,ambientSource:'color',ambientColor:'#ffffff',ambientIntensity:1,fog:false};notify();
   if(!(await ${L('core/project-hub.js')}).saveProject())throw Error('Cannot save material project');`,actors);
+ try{
+  const streaming=await until(page,new Function('id',`return ${L('core/viewport-3d-shared.js')}.then(({view3d})=>{const row=view3d.modelDiagnostics?.().find(r=>r.id===id);return row?.geometryReady&&row.textureStatus==='streaming'&&row.texturesTotal>0?row:null;})`),actors.find(a=>a.name==='complete').modelId,{timeout:30000});
+  assert.equal(streaming.texturesLoaded,0,'geometry becomes ready before the gated material images');
+  report.stages.streaming=streaming;
+  mark('GLB geometry is drawable while material images are still pending');
+ }finally{await page.evaluate(()=>globalThis.__releaseMaterialStreaming?.());}
  await quality(page);
  const baseline=await materials(page,actors);
  for(const v of Object.values(baseline))assert.deepEqual(v.warnings,[]);

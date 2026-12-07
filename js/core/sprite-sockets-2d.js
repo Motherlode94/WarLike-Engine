@@ -8,6 +8,9 @@ import {spriteSheetFrame2d} from './sprite-animation-2d.js';
 import {spriteLocalToWorld2d,spritePivotUnit2d} from './sprite-pivot-2d.js';
 
 const MAX_SOCKETS=16,MAX_NAME=40;
+/** Time of the frame last drawn: scripts read the sockets of the image that is on screen. */
+const clock={time:0,playing:false};
+export const spriteSocketClock2d=()=>({...clock});
 const finite=(/** @type {any} */v)=>typeof v==='number'&&Number.isFinite(v);
 /** @typedef {{x:number,y:number,angle:number}} SocketFrame2d */
 /** @typedef {{enabled:boolean,targetId:number|null,socket:string,offset:[number,number],rotationOffset:number,followRotation:boolean}} Socket2d */
@@ -99,6 +102,7 @@ export function validSocket2dTarget(entities,sourceId,targetId){
  * @param {any[]} entities @param {number} timeSeconds @param {boolean} playing
  */
 export function applySpriteSockets2d(entities,timeSeconds,playing=false){
+ clock.time=timeSeconds;clock.playing=playing;
  const followers=(entities||[]).filter(o=>o?.socket2d&&o.socket2d.enabled!==false&&o.socket2d.targetId!==null&&o.socket2d.targetId!==undefined);
  if(!followers.length)return 0;
  const byId=new Map(entities.map(e=>[e.id,e]));

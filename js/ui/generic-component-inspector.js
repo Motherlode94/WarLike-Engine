@@ -93,6 +93,8 @@ export function renderGenericComponents(root,entity){
    if(definition.id==='inputActions'&&path[0]==='customActions')continue;
    if(definition.id==='camera2d'&&['backgroundImage','backgroundLayers'].includes(path[0]))continue;
    if(definition.id==='camera2d'&&path[0].startsWith('rts')&&view.mode!=='strategy')continue;
+   if(definition.id==='camera2d'&&/^(deadZone|lookAhead|bounds)/.test(path[0])&&view.mode!=='follow')continue;
+   if(definition.id==='camera2d'&&/^bounds(Min|Max)/.test(path[0])&&!view.boundsEnabled)continue;
    const value=inspectValue(view,path),missing=path.length===1&&!Object.hasOwn(data,path[0]);
    if(!['boolean','string','number'].includes(typeof value))continue;
    const row=document.createElement('div');row.className='property-row';

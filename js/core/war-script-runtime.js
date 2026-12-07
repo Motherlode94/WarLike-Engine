@@ -142,6 +142,9 @@ export function createScriptApi(entity,ctx,clock,component,scripts=null){
  const cameraConfig=()=>three?(entity.sceneCamera3d||entity.cameraRig):entity.camera2d;
  /** @type {Record<string,[number,number,number]>} */
  const cameraFields={zoom:[.04,5,1],orthographicSize:[.5,100000,360],fieldOfView:[1,179,60],targetId:[0,Number.MAX_SAFE_INTEGER,0]};
+ // Camera 2D follow framing (scene-camera-2d.js): dead zone, look-ahead and world bounds, in world units.
+ /** @type {Record<string,[number,number,number]>} */
+ const cameraFraming2d={deadZoneWidth:[0,100000,0],deadZoneHeight:[0,100000,0],lookAheadX:[-100000,100000,0],lookAheadY:[-100000,100000,0],boundsMinX:[-1e9,1e9,0],boundsMinY:[-1e9,1e9,0],boundsMaxX:[-1e9,1e9,1920],boundsMaxY:[-1e9,1e9,1080]};
  /**
   * @param {string} name
   * @returns {any}
@@ -164,6 +167,8 @@ export function createScriptApi(entity,ctx,clock,component,scripts=null){
   if(name==='sprite.opacity')return Number(entity.spriteRenderer2d?.opacity??1);
   if(name==='sprite.enabled')return entity.spriteRenderer2d?.enabled!==false;
   if(name==='mesh.visible')return entity.visible!==false;
+  if(name.startsWith('camera.')&&Object.hasOwn(cameraFraming2d,name.slice(7))){const field=name.slice(7);return Number(cameraConfig()?.[field]??cameraFraming2d[field][2]);}
+  if(name==='camera.boundsEnabled')return cameraConfig()?.boundsEnabled===true;
   if(name.startsWith('camera.')&&Object.hasOwn(cameraFields,name.slice(7))){const field=name.slice(7);return Number(cameraConfig()?.[field]??cameraFields[field][2]);}
   if(name==='camera.mode')return String(cameraConfig()?.mode||(three?'thirdPerson':'follow'));
   if(name==='camera.distance'||name==='camera.height')return Number(cameraConfig()?.[name.slice(7)]??(name==='camera.distance'?4:.75));
@@ -199,6 +204,11 @@ export function createScriptApi(entity,ctx,clock,component,scripts=null){
    const camera=cameraConfig(),field=name.slice(7);if(!camera)throw Error('Composant caméra absent.');
    if(field==='mode'){if(!(three?['firstPerson','thirdPerson',...(entity.sceneCamera3d?['fixed','follow','isometric','strategy']:[])]:['fixed','follow',...(entity.camera2d?['strategy']:[])]).includes(value))throw Error('Mode caméra invalide.');camera.mode=value;return;}
    if(field==='distance'||field==='height'){if(!three)throw Error('Propriété caméra 3D requise.');camera[field]=bounded(value,field==='height'?-10:.1,100);return;}
+   if(Object.hasOwn(cameraFraming2d,field)||field==='boundsEnabled'){
+    if(three)throw Error('Propriété de la Camera 2D : '+field+'.');
+    if(field==='boundsEnabled'){warScriptValue('bool',value);camera.boundsEnabled=value;return;}
+    camera[field]=bounded(value,cameraFraming2d[field][0],cameraFraming2d[field][1]);return;
+   }
    if(Object.hasOwn(cameraFields,field)){
     if(three&&field==='zoom'||!three&&field==='fieldOfView')throw Error('Propriété caméra incompatible avec la dimension.');
     if(field==='targetId'){if(!Number.isSafeInteger(value)||value<0||value!==0&&!ctx.entities.some(o=>o!==entity&&o.id===value))throw Error('Cible caméra absente.');camera.targetId=value;return;}

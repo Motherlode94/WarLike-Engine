@@ -1,0 +1,28 @@
+name: Camera 2D follow framing (browser)
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  camera-framing-2d:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock
+      - run: bash .github/scripts/install-chromium.sh
+      - run: npm run build:runtime
+      - run: node --test tests/camera-2d-framing.test.mjs tests/scene-camera-2d.test.mjs
+      - name: Dead zone and world bounds in editor Play; nothing saved with the camera
+        run: node scripts/test-camera-framing-2d-browser.mjs
+      - name: Upload screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: camera-framing-2d-browser
+          path: .validation-tools/camera-framing-2d/
+          if-no-files-found: warn

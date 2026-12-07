@@ -1,0 +1,108 @@
+name: Repair PR 625 Kit 2 generated assets
+on:
+  push:
+    branches:
+      - repair/pr625-regenerate-kit2
+    paths:
+      - .github/workflows/repair-pr625-kit2.yml
+permissions:
+  contents: write
+concurrency:
+  group: repair-pr625-kit2
+  cancel-in-progress: false
+jobs:
+  regenerate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TARGET_BRANCH: kit2-sprites-real-scale-lighting
+      BASE_BRANCH: feat/warlike-original-assets
+      EXPECTED_HEAD: eff184e17638e259dc0f9368f79ca475d50ed1b7
+      EXPECTED_BASE: bcfecb172fd61a7b6111f664db9e15168dece614
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.EXPECTED_HEAD }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install renderer dependencies
+        run: python -m pip install numpy==2.2.6 Pillow==11.3.0
+      - name: Merge target and validate exact conflict scope
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin "$BASE_BRANCH" "$TARGET_BRANCH"
+          test "$(git rev-parse "origin/$BASE_BRANCH")" = "$EXPECTED_BASE"
+          test "$(git rev-parse "origin/$TARGET_BRANCH")" = "$EXPECTED_HEAD"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git merge --no-ff --no-commit "$EXPECTED_BASE"; then
+            python - <<'PY'
+          import subprocess
+          prefix = "assets/free/warlike/originals-kit2/"
+          models = ["lean-to-shelter", "patrol-boat", "rowboat", "rusty-pickup", "speedboat", "waterfall-rock"]
+          allowed = {prefix + view + "/" + model + ".png" for model in models for view in ("iso", "side")}
+          allowed |= {prefix + "previews/atlas-0.webp", prefix + "previews/atlas-1.webp", prefix + "sprites.json", "js/assets/warlike-originals-2d.js"}
+          conflicts = set(subprocess.check_output(["git", "diff", "--name-only", "--diff-filter=U"], text=True).splitlines())
+          if not conflicts or not conflicts <= allowed:
+              raise SystemExit("Unexpected conflicts: " + repr(conflicts - allowed))
+          # The high-quality 64px/m branch is the starting point for the generated files only.
+          # All six updated source GLBs and recipes from the target remain intact.
+          subprocess.run(["git", "checkout", "--ours", "--", *sorted(conflicts)], check=True)
+          subprocess.run(["git", "add", "--", *sorted(conflicts)], check=True)
+          PY
+          fi
+          test -z "$(git diff --name-only --diff-filter=U)"
+      - name: Render changed geometry at the new common scale
+        run: |
+          python scripts/assets/render-warlike-sprites.py lean-to-shelter patrol-boat rowboat rusty-pickup speedboat waterfall-rock
+          python - <<'PY'
+          import importlib.util
+          from pathlib import Path
+          spec = importlib.util.spec_from_file_location("atlas", "scripts/assets/build-thumbnail-atlases.py")
+          atlas = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(atlas)
+          count, replaced = atlas.build(Path("assets/free/warlike/originals-kit2/previews"), False)
+          assert count == 125, count
+          assert replaced == 6, replaced
+          PY
+          node scripts/assets/build-warlike-originals.mjs
+      - name: Validate geometry, PNG size, atlas and generated catalog
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from PIL import Image
+          root = Path("assets/free/warlike/originals-kit2")
+          meta = json.loads((root / "sprites.json").read_text())
+          assert len(meta) == 125, len(meta)
+          for model, views in meta.items():
+              for view in ("iso", "side"):
+                  m = views[view]
+                  assert m["pixelsPerMetre"] == 64, (model, view, m)
+                  with Image.open(root / view / (model + ".png")) as img:
+                      assert img.size == (m["width"], m["height"]), (model, view, img.size, m)
+          index = json.loads((root / "previews/atlas.json").read_text())
+          assert len(index["items"]) == 125
+          for name, (s, x, y, w, h) in index["items"].items():
+              with Image.open(root / "previews" / index["sheets"][s]) as sheet:
+                  assert x >= 0 and y >= 0 and x + w <= sheet.width and y + h <= sheet.height, name
+          PY
+          node scripts/assets/build-warlike-originals.mjs --check
+          node --test tests/warlike-originals-kit2.test.mjs tests/ci-generated-files.test.mjs
+      - name: Publish only the validated merge commit to PR 625
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add assets/free/warlike/originals-kit2 js/assets/warlike-originals-2d.js js/assets/warlike-original-models.js assets/procedural/warlike
+          test -z "$(git diff --name-only)"
+          git commit -m "Merge original-assets into Kit 2 and regenerate six updated models at 64 px/m"
+          git fetch origin "$BASE_BRANCH" "$TARGET_BRANCH"
+          test "$(git rev-parse "origin/$BASE_BRANCH")" = "$EXPECTED_BASE"
+          test "$(git rev-parse "origin/$TARGET_BRANCH")" = "$EXPECTED_HEAD"
+          git push origin "HEAD:refs/heads/$TARGET_BRANCH"

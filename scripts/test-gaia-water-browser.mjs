@@ -153,7 +153,8 @@ try{
  // The crate dropped over the frozen lake lands on the ice instead of sinking to the bottom.
  // Software WebGL on a busy runner may advance much less simulation time than wall time.
  // Wait for actual physical settlement, not for an arbitrary rendering delay.
- const readCrate=new Function(`return (async()=>{const {state}=await ${load('core/state.js')};const {runtimeSession}=await ${load('core/runtime-session.js')};const o=state.entities.find(e=>e.id===50);if(!o||!state.playing)throw Error('Missing crate or stopped Play');if(runtimeSession.error)throw Error(runtimeSession.error);return {height:o.elevation3d,vy:o.rigidbody3d?.vy,frame:runtimeSession.frame}})()`);
+ // gameTime.frame advances in the Web Play loop; runtimeSession.frame is native bridge telemetry.
+ const readCrate=new Function(`return (async()=>{const {state}=await ${load('core/state.js')};const {runtimeSession}=await ${load('core/runtime-session.js')};const {gameTime}=await ${load('core/game-time.js')};const o=state.entities.find(e=>e.id===50);if(!o||!state.playing)throw Error('Missing crate or stopped Play');if(runtimeSession.error)throw Error(runtimeSession.error);return {height:o.elevation3d,vy:o.rigidbody3d?.vy,frame:gameTime.frame}})()`);
  let sample,firstSettledFrame=null;
  const deadline=Date.now()+60000;
  do{

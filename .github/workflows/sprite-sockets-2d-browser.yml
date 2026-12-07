@@ -1,0 +1,28 @@
+name: Sprite Sockets 2D — Browser Acceptance
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sprite-sockets-2d:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock
+      - run: bash .github/scripts/install-chromium.sh
+      - run: npm run build:runtime
+      - run: node --test tests/sprite-sockets-2d.test.mjs tests/sprite-socket-editor-2d.test.mjs
+      - name: Socket Editor — SpriteFrames, Scene drag and rotate, frame by frame, undo, rename, Play / Stop
+        run: node scripts/test-sprite-socket-editor-browser.mjs
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sprite-sockets-2d-browser
+          path: .validation-tools/sprite-socket-editor/
+          if-no-files-found: warn

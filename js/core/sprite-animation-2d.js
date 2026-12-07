@@ -62,7 +62,10 @@ export function addSpriteClip2d(animation,name){
 }
 export function renameSpriteClip2d(animation,name){
  name=String(name??'').trim();if(!name||name.length>60||!Array.isArray(animation.clips)||animation.clips.some(c=>c.name===name))return false;
- const clip=animation.clips.find(c=>c.name===animation.activeClip);if(!clip)return false;clip.name=name;animation.activeClip=name;return true;
+ const clip=animation.clips.find(c=>c.name===animation.activeClip);if(!clip)return false;
+ // Sprite sockets are stored per clip name: they follow the renamed clip.
+ for(const socket of Object.values(animation.sockets||{}))if(socket&&Object.hasOwn(socket,clip.name)){socket[name]=socket[clip.name];delete socket[clip.name]}
+ clip.name=name;animation.activeClip=name;return true;
 }
 
 // Non-destructive RGB modulation, independent of renderer opacity.

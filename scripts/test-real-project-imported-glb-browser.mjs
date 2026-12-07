@@ -12,6 +12,7 @@ import {readFile,writeFile,mkdir,mkdtemp} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {serve,launch,play,until} from './ws-export-browser.mjs';
+import {animationCertificate} from './imported-animation-certificate.mjs';
 
 const root=path.resolve(import.meta.dirname,'..'),output=path.join(root,'.validation-tools/real-project-imported-glb');
 await mkdir(output,{recursive:true});
@@ -82,6 +83,10 @@ try{
   return {clips:geometry.rig.animations.length,mapping:Object.fromEntries(Object.entries(mapping).map(([k,v])=>[k,v.name])),warnings}`,imported.id);
  assert.deepEqual(built.mapping,{idle:'Idle_Loop',walk:'Walk_Loop',run:'Jog_Fwd_Loop',jump:'Jump_Start',fall:'Jump_Loop',attack:'Sword_Attack',death:'Death01'});
  checks.push(`import: « ${imported.name} » (${built.clips} clips) through the editor's GLB field, kept in IndexedDB; Animator generated: ${Object.entries(built.mapping).map(([k,v])=>k+' '+v).join(', ')}`);
+ const certificate=await page.evaluate(animationCertificate,imported.id);
+ assert.equal(certificate.clips.length,43);
+ report.animationCertificate=certificate;
+ checks.push('All 43 imported clips: finite joint matrices and skinned vertices at start, 37% and end; bind pose preserved; Walk_Loop deforms the actual mesh; source data unchanged');
  const scene=()=>inPage(page,`const {state}=await ${L('core/state.js')};return JSON.parse(JSON.stringify(state.entities))`);
  const before=await scene();
  // ---- 3. Editor Play -----------------------------------------------------------------------------------------------
@@ -91,6 +96,7 @@ try{
  await page.screenshot({path:path.join(output,'editor-play.png')});
  await page.locator('#play').click();await until(page,new Function(`return ${L('core/state.js')}.then(m=>!m.state.playing)`));
  assert.deepEqual(await scene(),before,'Stop gives the scene back exactly');
+ assert.deepEqual(await page.evaluate(animationCertificate,imported.id),certificate,'Play/Stop preserves every imported clip and deterministic pose');
  // ---- 4. Save, reload: the GLB comes back from IndexedDB -------------------------------------------------------------
  assert.equal(await inPage(page,`return (await ${L('core/project-hub.js')}).saveProject()`),true);
  await page.reload({waitUntil:'load'});await page.locator('body.reference-engine').waitFor();
@@ -98,6 +104,7 @@ try{
  assert.deepEqual(await scene(),before,'reopened: identical project');
  const back=await inPage(page,`const {importedModels3d,getModelGeometry}=await ${L('assets/real-models-3d.js')};const m=importedModels3d.get(arg);if(!m)return null;const g=await getModelGeometry(arg);return {name:m.name,clips:g.rig.animations.length,triangles:g.triangleCount}`,imported.id);
  assert.ok(back&&back.clips===built.clips&&back.triangles>100,'after a reload the imported GLB is restored from IndexedDB: '+JSON.stringify(back));
+ assert.deepEqual(await page.evaluate(animationCertificate,imported.id),certificate,'IndexedDB reload preserves every imported clip and deterministic pose');
  await page.locator('#play').click();await until(page,new Function(`return ${L('core/state.js')}.then(m=>m.state.playing)`));
  const reopened=await followGame(page,'after reload');
  await page.locator('#play').click();await until(page,new Function(`return ${L('core/state.js')}.then(m=>!m.state.playing)`));
@@ -114,6 +121,8 @@ try{
  game=await serve(folder);
  const gameErrors=[],gamePage=await play(context,game.origin,{errors:gameErrors});
  const exported=await followGame(gamePage,'exported game');
+ assert.deepEqual(await gamePage.evaluate(animationCertificate,imported.id),certificate,'Offline exported player preserves all 43 clips and 129 sampled mesh poses');
+ checks.push('Exact SHA-256 parity of all imported channels, bind geometry and 129 sampled poses across Editor, Play/Stop, IndexedDB reload and the extracted offline Web export');
  assert.deepEqual(gameErrors,[]);
  checks.push(`exported game: ${exported.seen.join(' → ')}; rests at ${exported.last.hero} m; ${exported.last.samples.map(s=>s.join(' ')).join(', ')}; the imported mesh animates`);
  await gamePage.screenshot({path:path.join(output,'exported-game.png')});

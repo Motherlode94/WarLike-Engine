@@ -72,7 +72,8 @@ export const warlikeOriginals=[
   {type:'repeat',count:2,step:[2.4,0,0],at:[-1.2,0,.9],part:{type:'cylinder',radius:.06,height:1.6,segments:6,color:C.bark}},
   {type:'cylinder',radius:.06,height:2.6,segments:6,rotate:[0,0,90],at:[1.3,1.6,.9],color:C.bark},
   {type:'repeat',count:9,step:[.3,0,0],at:[-1.2,0,0],part:{type:'cylinder',radius:.05,height:2.42,segments:5,rotate:[48,0,0],at:[0,0,-.9],color:C.barkDark}},
-  {type:'repeat',count:6,step:[.45,0,0],at:[-1.12,.86,.02],part:{type:'box',size:[.48,.06,2.35],rotate:[-41.6,0,0],color:C.leafDark}}],[],3),
+  {type:'cylinder',radius:.045,height:2.7,segments:5,rotate:[0,0,90],at:[1.35,.6,-.36],color:C.bark},{type:'cylinder',radius:.045,height:2.7,segments:5,rotate:[0,0,90],at:[1.35,1.14,.24],color:C.bark},
+  {type:'repeat',count:6,step:[.45,0,0],at:[-1.12,.93,-.04],part:{type:'box',size:[.48,.1,2.5],rotate:[-41.6,0,0],color:C.leafDark}}],[],3),
  R('crafting-bench','Crafting Bench','Props','survival',[
   {type:'box',size:[1.6,.12,.8],at:[0,.85,0],color:C.plank},
   {type:'repeat',count:2,step:[1.4,0,0],at:[-.7,0,0],part:{type:'repeat',count:2,step:[0,0,.6],at:[0,.4,-.3],part:{type:'box',size:[.1,.8,.1],color:C.woodDark}}},
@@ -618,7 +619,7 @@ export const warlikeOriginals=[
   {type:'box',size:[1.6,.7,1.6],at:[0,2.92,-1.5],color:C.steel},{type:'box',size:[1.5,.3,.05],at:[0,3.0,-.69],color:C.glass},
   {type:'cylinder',radius:.05,height:1.6,segments:5,at:[0,3.27,-1.8],color:C.iron},{type:'box',size:[.9,.08,.12],at:[0,4.7,-1.8],color:C.iron},
   {type:'cylinder',radius:.35,height:.4,segments:8,at:[0,1.26,2.3],color:C.steelDark},{type:'cylinder',radius:.06,height:1.2,segments:6,rotate:[90,0,0],at:[0,1.75,2.3],color:C.iron},{type:'box',size:[.6,.4,.06],at:[0,1.8,2.5],color:C.steelDark},
-  {type:'repeat',count:2,step:[2.9,0,0],at:[-1.45,1.4,-1.2],part:{type:'box',size:[.04,.25,6.0],color:C.steelDark}},{type:'box',size:[.04,.35,.55],at:[.04,4.6,-2.1],color:C.flag}]),
+  ...[-1,1].flatMap(x=>[{type:'box',size:[.04,.25,3.95],rotate:[0,x*3.5,0],at:[x*1.4,1.4,-2.25],color:C.steelDark},{type:'box',size:[.04,.25,1.9],rotate:[0,x*-15.5,0],at:[x*1.3,1.4,.9],color:C.steelDark}]),{type:'box',size:[.04,.35,.55],at:[.04,4.6,-2.1],color:C.flag}]),
  // ---------------------------------------------------------------- Véhicules civils
  R('taxi','Taxi','Vehicles','city',[
   ...AXLES([-1.45,1.45],1.7,.34,.24,C.rubber,C.steel),
@@ -695,8 +696,9 @@ export const warlikeOriginals=[
   {type:'box',size:[2.4,1.0,2.8],at:[0,1.6,-.4],color:C.yellow},{type:'box',size:[2.4,.6,.8],at:[0,1.4,-1.9],color:C.iron},
   {type:'box',size:[.95,1.25,1.1],at:[.65,2.65,.25],color:C.yellow},{type:'box',size:[.9,.95,.04],at:[.65,2.65,.82],color:C.glass},{type:'box',size:[.02,.9,.9],at:[1.13,2.65,.25],color:C.glass},
   {type:'box',size:[.35,.35,3.2],rotate:[-38,0,0],at:[-.35,3.0,1.6],color:C.yellow},
-  {type:'box',size:[.3,.3,2.4],rotate:[52,0,0],at:[-.35,2.55,3.85],color:C.yellow},
-  {type:'box',size:[.8,.55,.5],rotate:[-20,0,0],at:[-.35,1.42,4.6],color:C.iron},
+  {type:'box',size:[.3,.3,2.4],rotate:[52,0,0],at:[-.35,3.0,3.6],color:C.yellow},
+  {type:'cylinder',radius:.2,height:.5,segments:10,rotate:[0,0,90],at:[-.1,3.95,2.87],color:C.iron},
+  {type:'box',size:[.8,.55,.5],rotate:[-20,0,0],at:[-.35,1.86,4.38],color:C.iron},
   {type:'cylinder',radius:.06,height:1.6,segments:6,rotate:[-38,0,0],at:[-.35,2.1,1.1],color:C.steel}]),
  R('cement-mixer','Cement Mixer','Vehicles','simulation',[
   ...AXLES([-2.6,-1.3,2.4],2.25,.52,.4,C.rubber,C.steel),

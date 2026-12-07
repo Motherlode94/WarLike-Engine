@@ -36,8 +36,11 @@ export function writeCharacterGlb({name,mesh,sk,clips,extras}){
  }
  // Animations: sampled rotations for every bone, translation for the hips.
  const animations=clips.map(c=>{const input=accessor(new Float32Array(c.times),'SCALAR',5126,undefined,{min:[c.times[0]],max:[c.times.at(-1)]});const samplers=[],channels=[];
-  for(const [bone,quats] of Object.entries(c.tracks)){const node=jointIndex.get(sk.prefix+bone);if(node==null)continue;
+  for(const [bone,quats] of Object.entries(c.tracks)){const node=jointIndex.get(sk.prefix+bone)??jointIndex.get(bone);if(node==null)continue;
    samplers.push({input,output:accessor(new Float32Array(quats.flat()),'VEC4',5126),interpolation:'LINEAR'});channels.push({sampler:samplers.length-1,target:{node,path:'rotation'}})}
+  // Optional translation tracks (a prop bone leaving the hand): offsets from the rest translation.
+  for(const [bone,offsets] of Object.entries(c.translations||{})){const node=jointIndex.get(bone),r=nodes[node].translation;
+   samplers.push({input,output:accessor(new Float32Array(offsets.flatMap(o=>o.map((v,i)=>v+r[i]))),'VEC3',5126),interpolation:'LINEAR'});channels.push({sampler:samplers.length-1,target:{node,path:'translation'}})}
   const hips=jointIndex.get(sk.prefix+'Hips'),rest=nodes[hips].translation;
   samplers.push({input,output:accessor(new Float32Array(c.hips.flatMap(o=>o.map((v,i)=>v+rest[i]))),'VEC3',5126),interpolation:'LINEAR'});channels.push({sampler:samplers.length-1,target:{node:hips,path:'translation'}});
   return {name:c.name,samplers,channels,extras:{loop:c.loop}}});
@@ -46,6 +49,23 @@ export function writeCharacterGlb({name,mesh,sk,clips,extras}){
  const bin=new Uint8Array(offset);let o=0;for(const c of chunks){bin.set(c,o);o+=c.length}
  let text=JSON.stringify(json);while(text.length%4)text+=' ';const jsonBytes=new TextEncoder().encode(text);
  const total=12+8+jsonBytes.length+8+bin.length,out=new Uint8Array(total),dv=new DataView(out.buffer);
+ dv.setUint32(0,0x46546C67,true);dv.setUint32(4,2,true);dv.setUint32(8,total,true);dv.setUint32(12,jsonBytes.length,true);dv.setUint32(16,0x4E4F534A,true);out.set(jsonBytes,20);
+ dv.setUint32(20+jsonBytes.length,bin.length,true);dv.setUint32(24+jsonBytes.length,0x004E4942,true);out.set(bin,28+jsonBytes.length);
+ return {glb:out,triangles,json};
+}
+// A static prop (no skin): one mesh, one primitive per material. `origin` becomes the model origin.
+export function writeStaticGlb({name,mesh,origin=[0,0,0],extras}){
+ const chunks=[],views=[],accessors=[];let offset=0,triangles=0;
+ const accessor=(typed,type,componentType,target,extra={})=>{const bytes=new Uint8Array(typed.buffer,typed.byteOffset,typed.byteLength),pad=(4-bytes.length%4)%4;chunks.push(bytes,new Uint8Array(pad));
+  views.push({buffer:0,byteOffset:offset,byteLength:bytes.length,target});offset+=bytes.length+pad;accessors.push({bufferView:views.length-1,componentType,count:typed.length/(type==='VEC3'?3:1),type,...extra});return accessors.length-1};
+ const materials=[...mesh.materials.values()].map(m=>({name:m.name,pbrMetallicRoughness:{baseColorFactor:[...hex(m.color),1],metallicFactor:m.metallic,roughnessFactor:m.roughness}}));
+ const primitives=[...mesh.groups.values()].filter(g=>g.indices.length).map(g=>{const n=g.positions.length,pos=new Float32Array(n*3),nor=new Float32Array(n*3),min=[1e9,1e9,1e9],max=[-1e9,-1e9,-1e9];
+  g.positions.forEach((p,i)=>{const q=p.map((v,a)=>v-origin[a]);pos.set(q,i*3);nor.set(g.normals[i],i*3);for(let a=0;a<3;a++){min[a]=Math.min(min[a],q[a]);max[a]=Math.max(max[a],q[a])}});triangles+=g.indices.length/3;
+  return {attributes:{POSITION:accessor(pos,'VEC3',5126,34962,{min,max}),NORMAL:accessor(nor,'VEC3',5126,34962)},indices:accessor(new Uint16Array(g.indices),'SCALAR',5123,34963),material:materials.findIndex(m=>m.name===g.material)}});
+ const json={asset:{version:'2.0',generator:'WarLike Originals prop builder',extras},scene:0,scenes:[{name,nodes:[0]}],nodes:[{name:'WarLike_'+name,mesh:0}],meshes:[{name,primitives}],materials,accessors,bufferViews:views,buffers:[{byteLength:offset}]};
+ const bin=new Uint8Array(offset);let o=0;for(const c of chunks){bin.set(c,o);o+=c.length}
+ let text=JSON.stringify(json);while(text.length%4)text+=' ';const jsonBytes=new TextEncoder().encode(text);
+ const total=28+jsonBytes.length+bin.length,out=new Uint8Array(total),dv=new DataView(out.buffer);
  dv.setUint32(0,0x46546C67,true);dv.setUint32(4,2,true);dv.setUint32(8,total,true);dv.setUint32(12,jsonBytes.length,true);dv.setUint32(16,0x4E4F534A,true);out.set(jsonBytes,20);
  dv.setUint32(20+jsonBytes.length,bin.length,true);dv.setUint32(24+jsonBytes.length,0x004E4942,true);out.set(bin,28+jsonBytes.length);
  return {glb:out,triangles,json};

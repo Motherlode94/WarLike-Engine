@@ -63,6 +63,8 @@ Douze clips sont partagés par tous les personnages : **Idle, Walk, Run, Sprint,
 - L'Animator retrouve seul Idle, Walk, Jump, Attack et Death.
 - L'état « run » prend `Sprint` en premier, comme pour les autres packs. Pour la course légère, associer `Run` dans l'Animator.
 
+Interact et Attack ne passent plus par une image bras tendus (pose en T) au début et à la fin : voir [Forces armées](warlike-military.md#animations).
+
 ## Armes à feu
 
 Le fusil est tenu comme un vrai fusil :

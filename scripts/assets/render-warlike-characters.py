@@ -57,11 +57,13 @@ def render(parts, yaw, pitch=8, size=380, frame=(-.62, .62, -.04, 1.96), ss=2):
 
 import os, subprocess, tempfile
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-DIR = os.path.join(ROOT, 'assets/free/warlike/characters')
+# --dir <folder>: another collection built on the same rig (assets/free/warlike/military); --only <id prefix>.
+opt = lambda name, default=None: sys.argv[sys.argv.index(name) + 1] if name in sys.argv else default
+DIR = os.path.join(ROOT, opt('--dir', 'assets/free/warlike/characters'))
 DUMP = os.path.join(ROOT, 'scripts/assets/warlike-characters/pose-dump.mjs')
-def posed(cid, clip='Idle', phase=0.0):
+def posed(cid, clip='Idle', phase=0.0, folder=None):
     out = os.path.join(tempfile.mkdtemp(), 'pose')
-    subprocess.run(['node', DUMP, cid, clip, str(phase), out], check=True)
+    subprocess.run(['node', DUMP, cid, clip, str(phase), out, folder or DIR], check=True)
     return load(out)
 def sheet(tiles, label):
     W = sum(t.width for t in tiles); H = tiles[0].height + 34
@@ -72,11 +74,13 @@ def tile(parts, yaw, text, **kw):
     im = render(parts, yaw, **kw); ImageDraw.Draw(im).text((10, 8), text, fill=(40, 40, 45)); return im
 if __name__ == '__main__':
     ids = sorted(f[:-4] for f in os.listdir(DIR) if f.endswith('.glb'))
+    ids = [i for i in ids if i.startswith(opt('--only', ''))]
     if '--sheets' in sys.argv:
         out = sys.argv[sys.argv.index('--sheets') + 1]; os.makedirs(out, exist_ok=True)
         for cid in ids:
             p = posed(cid)
             sheet([tile(p, y, t) for y, t in ((0, 'Face'), (90, 'Profil'), (180, 'Dos'), (35, '3/4'))], cid).save(os.path.join(out, cid + '-vues.png'))
+            if '--views-only' in sys.argv: continue
             clips = [('Idle', 0), ('Walk', .25), ('Run', .25), ('Sprint', .3), ('Jump', .55), ('Crouch', 0), ('Sit', 0), ('Attack', .5), ('Aim', 0), ('Carry', 0), ('Interact', .45), ('Death', 1)]
             sheet([tile(posed(cid, c, ph), 40, c, frame=(-.9, .9, -.04, 2.2), size=300) for c, ph in clips], cid + ' - animations').save(os.path.join(out, cid + '-animations.png'))
     else:
@@ -84,3 +88,8 @@ if __name__ == '__main__':
         for cid in ids:
             im = render(posed(cid), 30, size=256, frame=(-1.0, 1.0, -.05, 1.95))
             im.save(os.path.join(DIR, 'previews', cid + '.webp'), quality=88)
+        # Standalone props of the collection (weapons/*.glb), seen from the side.
+        props = os.path.join(DIR, 'weapons')
+        for pid in sorted(f[:-4] for f in os.listdir(props) if f.endswith('.glb')) if os.path.isdir(props) and opt('--only') in (None, 'weapon-') else []:
+            im = render(posed(pid, 'rest', 0, props), 12, pitch=-78, size=256, frame=(-.82, .38, -.52, .68))
+            im.save(os.path.join(DIR, 'previews', 'weapon-' + pid + '.webp'), quality=88)

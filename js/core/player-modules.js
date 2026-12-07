@@ -22,6 +22,7 @@ export const playerModules=[
   "js/assets/real-models-3d.js",
   "js/assets/survival-sprites-2d.js",
   "js/assets/warlike-characters.js",
+  "js/assets/warlike-military.js",
   "js/assets/warlike-original-models.js",
   "js/core/active-hierarchy.js",
   "js/core/animation-clips.js",

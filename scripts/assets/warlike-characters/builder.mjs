@@ -7,12 +7,12 @@ export const W=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[P+k,v]));
 const HALF=Math.PI/2;
 
 export function buildCharacter(spec){
- const sk=skeleton(spec.base),parts=bodyParts(spec.base,sk),mesh=new SkinnedMesh();
+ const sk=skeleton(spec.base,{weapon:!!spec.weaponBone}),parts=bodyParts(spec.base,sk),mesh=new SkinnedMesh();
  for(const [name,m] of Object.entries(spec.materials)){const o=typeof m==='string'?{color:m}:m;mesh.material(name,o.color,o)}
- const look=(tag,t,side)=>spec.outfit(tag,t,side);
+ const look=(tag,t,side,mid)=>spec.outfit(tag,t,side,mid);
  // ---- Body surface: every quad takes the garment of its region.
  const surface=(name,tag,side,{capStart=false,capEnd=false,t0,t1}={})=>{const part=parts[name];const {ts,rings}=part.rings(t0??part.keys[0].t,t1??part.keys.at(-1).t);
-  mesh.loft(rings,{pick:i=>look(tag,(ts[i]+ts[i+1])/2,side),capStart,capEnd})};
+  mesh.loft(rings,{pick:(i,j,mid)=>look(tag,(ts[i]+ts[i+1])/2,side,mid),capStart,capEnd})};
  surface('torso','torso');surface('neck','neck');surface('head','head',null,{capStart:true,capEnd:true});
  for(const s of ['Left','Right']){
   surface('arm'+s,'arm',s);surface('hand'+s,'hand',s,{capEnd:true});surface('leg'+s,'leg',s);surface('foot'+s,'foot',s,{capStart:true,capEnd:true});
@@ -25,7 +25,8 @@ export function buildCharacter(spec){
   shell(name,t0,t1,grow,garment,material,{arc=null,clamp=null,lip=true,capEnd=false,sides,shape=null}={}){const part=parts[name];
    const o={grow,arc,clamp,sides:sides??part.sides,shape};const {rings}=part.rings(t0,t1,o);
    if(lip){rings.unshift(part.ring(t0,{...o,grow:grow*.2}));if(!capEnd)rings.push(part.ring(t1,{...o,grow:grow*.2}))}
-   mesh.loft(rings,{pick:()=>[garment,material],open:!!arc,capEnd,capLift:grow})},
+   // material may be a function of the quad centre (camouflage patches on a vest or a helmet cover).
+   mesh.loft(rings,{pick:typeof material==='function'?(i,j,mid)=>[garment,material(mid)]:()=>[garment,material],open:!!arc,capEnd,capLift:grow})},
   band(name,t,width,grow,garment,material,o={}){ctx.shell(name,t-width/2,t+width/2,grow,garment,material,o)},
   point:(name,t,th,grow=0)=>parts[name].point(t,th,grow),
   weights:(name,t)=>parts[name].key(t).weights,
@@ -70,8 +71,10 @@ function face(ctx,spec){
   mesh.ellipsoid(G,'Iris',V.add(eye,[0,-.0005,.0066]),[.0078,.0088,.0032],w,{segments:10,rings:4});
   mesh.ellipsoid(G,'Brows',V.add(eye,[0,.0095,.0035]),[.0175,spec.base==='female'?.0035:.0025,.006],w,{segments:10,rings:3});
   const b=head.point(F.brow,x>0?th*1.02:Math.PI-th*1.02);mesh.bevelBox(G,'Brows',V.add(b,[0,0,.002]),[.034,.008,.012],w,{rotate:[0,x*-12,x*-7],bevel:.3});
+  if(spec.face==='eyes')continue;
   const ear=head.point(F.ear[1],x>0?0:Math.PI);mesh.ellipsoid(G,skin,V.add(ear,[x*.004,0,-.004]),[.011,.026,.02],w,{segments:7,rings:4,rotate:[0,x*-15,0]});
  }
+ if(spec.face==='eyes')return;
  const top=head.point(F.nose[0],HALF,-.003),tipY=F.nose[1],base=head.point(tipY,HALF,-.004),tip=[0,tipY+.008,base[2]+.017];
  const L=head.point(tipY+.003,HALF-.16,-.002),R=head.point(tipY+.003,HALF+.16,-.002),under=[0,tipY-.002,base[2]+.007];
  mesh.hull(G,skin,[[top,tip,L],[top,R,tip],[L,tip,under],[tip,R,under],[top,L,base],[top,base,R],[L,under,base],[base,under,R]],w);

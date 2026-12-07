@@ -79,11 +79,22 @@ function holdRifle(name,o,p){const hold=RIFLE_POSES[RIFLE_CLIPS[name]];if(!hold)
  if(name==='Attack'){const kick=Math.max(0,Math.sin(Math.min(1,p*3)*Math.PI))*(p<.34?1:0);Object.assign(out,{lean:-4*kick,nod:-3*kick,RarmDown:hold.RarmDown-6*kick,LarmDown:hold.LarmDown-4*kick,dy:0})}
  return out;
 }
+// Staff or pole held upright in the right fist (solved by solveStaff in rifle-grip.mjs).
+export const STAFF_POSE={RarmDown:80,Rswing:-17,Relbow:62,RarmRoll:-10,Rwrist:9,RforeRoll:-9,RwristYaw:42};
+const STAFF_CLIPS=new Set(['Idle','Walk','Run','Sprint','Crouch','Jump','Sit']);
+function holdStaff(name,o){if(!STAFF_CLIPS.has(name))return o;const out=Object.fromEntries(Object.entries(o).filter(([k])=>!/^R(arm|swing|elbow|foreRoll|wrist)/.test(k)));
+ return {...out,armDown:o.armDown,swing:o.swing,elbow:o.elbow,...STAFF_POSE,Rgrip:60}}
+// Shambling: arms reaching forward in every movement clip, head and torso hanging forward.
+const ZOMBIE_CLIPS=new Set(['Idle','Walk','Run','Sprint','Crouch','Jump']);
+function reachForward(name,o,p){if(!ZOMBIE_CLIPS.has(name))return o;const out=Object.fromEntries(Object.entries(o).filter(([k])=>!ARM_KEY.test(k)));
+ const sway=Math.sin(p*Math.PI*2);
+ return {...out,LarmDown:18+4*sway,Lswing:78,Lelbow:14,RarmDown:24-4*sway,Rswing:74,Relbow:22,grip:20,lean:(o.lean||0)+10,nod:(o.nod||0)+14,look:(o.look||0)+8*sway,hipsRoll:3*sway};
+}
 // Samples every clip into bone tracks: {name, duration, loop, times, tracks:{Bone:[quats]}, hips:[offsets]}.
 // grip='rifle' swaps the arms for the two-handed rifle holds.
 export function sampleClips(grip=null){
  return CLIPS.map(c=>{const n=c.frames,times=[],tracks={},hips=[];
-  for(let i=0;i<=n;i++){const p=i/n;times.push(+(p*c.duration).toFixed(5));const ph=c.loop?p%1:p;let params=c.at(ph);if(grip==='rifle')params=holdRifle(c.name,params,ph);const {rotations,offset}=pose(params);
+  for(let i=0;i<=n;i++){const p=i/n;times.push(+(p*c.duration).toFixed(5));const ph=c.loop?p%1:p;let params=c.at(ph);if(grip==='rifle')params=holdRifle(c.name,params,ph);else if(grip==='zombie')params=reachForward(c.name,params,ph);else if(grip==='staff')params=holdStaff(c.name,params);const {rotations,offset}=pose(params);
    for(const [b,q] of Object.entries(rotations))(tracks[b]??=[]).push(q);hips.push(offset)}
   return {name:c.name,duration:c.duration,loop:c.loop,times,tracks,hips}});
 }

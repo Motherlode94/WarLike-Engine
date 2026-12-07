@@ -60,3 +60,13 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
  // Port arms (running): rifle across the chest, muzzle up to the left.
  console.log('port',JSON.stringify(solveHold({...base},{butt:[-.17,1.04,.17],barrel:[.6,.62,.5],up:[-.3,.4,.85]})));
 }
+
+// One arm holding a staff or a pole upright in the fist (pole along the thumb axis, local +Z).
+export const POLE={grip:[-.075,-.04,0],axis:[0,0,1]};
+export function solveStaff(base,{hand,up=[0,1,0]}){
+ const R=['RarmDown','Rswing','RarmRoll','Relbow','RforeRoll','Rwrist','RwristYaw'];
+ const cost=p=>{const fk=forward(p);return dist(handPoint(fk,'Right',POLE.grip),hand)*6+dist(handDir(fk,'Right',POLE.axis),norm(up))*1.5+Math.abs(p.RforeRoll||0)/500+Math.abs(p.RwristYaw||0)/400+Math.abs(p.Rwrist||0)/400};
+ const r=solve(base,R,cost,[{RarmDown:80,Rswing:30,Relbow:70},{RarmDown:70,Rswing:10,Relbow:90,RforeRoll:-80},{RarmDown:75,Rswing:20,Relbow:80,RforeRoll:80}]);
+ const fk=forward(r.params);
+ return {params:Object.fromEntries(Object.entries(r.params).filter(([k])=>/^R/.test(k)).map(([k,v])=>[k,Math.round(v)])),errors:{hand:+dist(handPoint(fk,'Right',POLE.grip),hand).toFixed(3),axis:+dist(handDir(fk,'Right',POLE.axis),norm(up)).toFixed(3)}};
+}

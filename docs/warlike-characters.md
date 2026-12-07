@@ -1,13 +1,29 @@
-# WarLike Originals · Personnages (prototypes)
+# WarLike Originals · Personnages
 
-Personnages 3D low-poly stylisés, originaux, sous licence **CC0**. Ils sont riggés, skinnés et animés pour de vrai. Ce sont **quatre prototypes à valider** avant de refaire tout le catalogue de personnages :
+Personnages 3D low-poly stylisés, originaux, sous licence **CC0**. Ils sont riggés, skinnés et animés pour de vrai. Les 19 personnages partagent deux bases humanoïdes, un squelette et douze animations.
 
-| Prototype | Base | Silhouette et accessoires |
+| Personnage | Base | Silhouette et accessoires |
 |---|---|---|
-| Soldat | masculine | casque, gilet tactique à poches, sac à dos, genouillères, gants, fusil |
-| Civile | féminine | queue-de-cheval, pull, jean à revers, baskets, sac en bandoulière, boucles d'oreilles |
-| Ouvrier | masculine | casque de chantier, gilet haute visibilité à bandes, manches retroussées, barbe, ceinture porte-outils, marteau, clé |
-| Chevalier | masculine | heaume à fente et plumet, cuirasse, épaulières, tabard, cotte de mailles, épée, écu |
+| Soldat | masculine | casque, gilet tactique, sac à dos, genouillères, fusil d'assaut |
+| Officier | masculine | casquette à visière, vareuse longue, bottes hautes, épaulettes, médailles, étui |
+| Tireur d'élite | masculine | chapeau de brousse, foulard, camouflage du visage, fusil à lunette |
+| Mitrailleur | masculine | casque, gilet lourd, bande de munitions, mitrailleuse à bipied |
+| Infirmier militaire | masculine | casque et brassards à croix rouge, sac médical, trousse de soins |
+| Ouvrier | masculine | casque de chantier, gilet haute visibilité, barbe, ceinture porte-outils, clé |
+| Ingénieure | féminine | combinaison, casque blanc, lunettes de protection, tablette |
+| Médecin | masculine | blouse ouverte, cravate, stéthoscope, lunettes, porte-documents |
+| Infirmière | féminine | tenue de bloc, calot, badge, montre |
+| Policier | masculine | casquette, ceinturon avec étui, radio, insigne |
+| Civile | féminine | queue-de-cheval, pull, jean, baskets, sac en bandoulière |
+| Civil | masculin | sweat à capuche, jean, baskets |
+| Agriculteur | masculine | chapeau de paille, salopette, chemise retroussée, fourche |
+| Aventurier | masculine | chapeau, blouson de cuir, besace, fouet |
+| Exploratrice | féminine | casque colonial, short, chaussettes hautes, sac à dos, carte |
+| Archère | féminine | capuche et cape, tunique, carquois, arc dans le dos, brassard |
+| Chevalier | masculine | heaume, cuirasse, épaulières, tabard, épée, écu |
+| Mage | masculine | robe, chapeau pointu, longue barbe, bâton à cristal |
+| Zombie | masculine | vêtements déchirés, peau verdâtre, bras tendus en avant |
+| Robot humanoïde | masculine | plaques métalliques, visière lumineuse, cœur lumineux, antenne |
 
 Les véhicules, bâtiments et objets du Kit 2 ne changent pas.
 
@@ -34,6 +50,10 @@ Chaque GLB contient un nœud de maillage par pièce : `Body`, `Hair`, `Top`, `Bo
 - **Avatar humanoïde du moteur** : il reconnaît les 23 os sans réglage, détecte la T-Pose et le skin. C'est vérifié par `tests/warlike-characters.test.mjs` avec `createHumanoidAvatar` et `inspectHumanoidRestPose`. Une animation Mixamo se transfère donc par le reciblage humanoïde de l'Animator.
 - **Sockets**, des nœuds vides enfants d'un os : `Socket_RightHand`, `Socket_LeftHand`, `Socket_Back`, `Socket_Head`, `Socket_RightHip` et `Socket_LeftHip`. On y accroche les armes, outils et accessoires avec un composant Socket 3D.
 
+Deux autres tenues adaptent les bras :
+- le zombie (`grip:'zombie'`) marche bras tendus dans Idle, Walk, Run, Sprint, Crouch et Jump ;
+- l'agriculteur et le mage (`grip:'staff'`) tiennent leur fourche ou leur bâton droit dans le poing, dans l'axe du pouce, sans qu'il traverse l'épaule. La pose est calculée par `solveStaff`.
+
 ## Animations
 
 Douze clips sont partagés par tous les personnages : **Idle, Walk, Run, Sprint, Jump, Crouch, Sit, Attack, Aim, Carry, Interact, Death**.
@@ -56,7 +76,7 @@ Les tenues à deux mains sont calculées par cinématique directe dans `scripts/
 | Prêt bas | Idle, Walk, Crouch, Sit, Jump | crosse à l'épaule, canon incliné vers le sol devant les pieds |
 | Port d'arme | Run, Sprint | fusil en travers de la poitrine, canon vers le haut à gauche |
 
-Un personnage sans arme à feu garde les bras libres des clips partagés. Avec `grip:'rifle'` dans sa définition, il prend ces tenues : seuls les bras et le buste changent, les jambes gardent le mouvement commun.
+Le soldat, le tireur d'élite et le mitrailleur partagent ces tenues. Leurs armes ont la poignée, la crosse et le garde-main aux mêmes endroits. Un personnage sans arme à feu garde les bras libres des clips partagés. Avec `grip:'rifle'` dans sa définition, il prend ces tenues : seuls les bras et le buste changent, les jambes gardent le mouvement commun.
 
 `tests/warlike-characters.test.mjs` vérifie trois points pour la visée et le prêt bas : la crosse à moins de 3 cm de l'épaule, la direction du canon et la main gauche sur le garde-main.
 
@@ -82,7 +102,6 @@ Les vignettes et les planches sont posées par le code du moteur lui-même (`par
 
 ## Limites connues
 
-- **Prototypes** : le reste du catalogue (ingénieur, officier, infirmière, policier, civil masculin, aventurier, agriculteur, archer, mage, zombie, robot, explorateur) attend la validation de cette direction artistique.
 - **Doigts** : un seul os par main. Pas de doigts séparés ni d'os du visage.
 - **Armes** : le fusil a ses tenues dédiées. Les autres armes et outils (épée, clé) suivent les clips partagés et restent approximatifs dans Carry et Interact. Les mains sont des moufles : les doigts ne s'enroulent pas autour de la poignée.
 - **Mixamo** : la compatibilité est vérifiée par l'Avatar humanoïde du moteur, pas encore avec un clip Mixamo réel téléchargé.

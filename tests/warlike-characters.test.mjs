@@ -38,11 +38,14 @@ test('the twelve shared clips are present, picked by the Animator and keep the b
   assert.deepEqual(clips.map(c=>c.name),CLIP_NAMES);assert.equal(CLIP_NAMES.length,12);
   for(const [state,name] of [['idle','Idle'],['walk','Walk'],['jump','Jump'],['attack','Attack'],['death','Death']])assert.equal(resolveAnimationClip(clips,state)?.name,name);
   const rest=bounds(g,null,0),height=rest.max[1]-rest.min[1],clip=n=>clips.find(c=>c.name===n);
-  assert.ok(height>1.6&&height<2.1,entry.id+' height '+height);
+  assert.ok(height>1.6&&height<2.45,entry.id+' height '+height);
   const idle=bounds(g,clip('Idle'),.3);assert.ok(idle.min[1]>-.03,entry.id+' idle feet on the ground');assert.ok(idle.max[0]-idle.min[0]<1.2,entry.id+' idle arms down');
-  assert.ok(bounds(g,clip('Crouch'),0).max[1]<height-.25,entry.id+' crouch is lower');
-  assert.ok(bounds(g,clip('Jump'),.6).min[1]>.15,entry.id+' jump leaves the ground');
-  assert.ok(bounds(g,clip('Death'),1).max[1]<.75,entry.id+' death ends lying down');
+  // Bone heights (tools and hats held up do not count).
+  const bone=(c,phase,name)=>{const pose=sampleRigPose(g.rig,c,c.duration*phase,{loop:false}),i=g.rig.nodes.findIndex(n=>n.name==='mixamorig:'+name);return pose.world[i][13]};
+  const restHead=bone(clip('Idle'),0,'Head');
+  assert.ok(bone(clip('Crouch'),0,'Head')<restHead-.25,entry.id+' crouch is lower');
+  assert.ok(Math.min(bone(clip('Jump'),.6,'LeftFoot'),bone(clip('Jump'),.6,'RightFoot'))>.25,entry.id+' jump leaves the ground');
+  assert.ok(bone(clip('Death'),1,'Head')<.45&&bone(clip('Death'),1,'Hips')<.45,entry.id+' death ends lying down');
   for(const c of clips)for(const phase of [0,.5,1])bounds(g,c,phase);
  }
 });

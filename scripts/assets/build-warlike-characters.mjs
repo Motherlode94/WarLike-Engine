@@ -25,13 +25,12 @@ function catalogEntry({spec,glb,triangles,json}){
  const atlasFile=join(out,'previews/atlas.json'),atlas=existsSync(atlasFile)?JSON.parse(readFileSync(atlasFile,'utf8')).items||{}:{};
  const preview=Object.hasOwn(atlas,spec.id+'.webp')||existsSync(join(out,'previews',spec.id+'.webp'));
  return {id:'warlike-character-'+spec.id,name:spec.name,category:'Characters',shape:'glb',url:'./assets/free/warlike/characters/'+spec.id+'.glb',license:'CC0-1.0',author:'WarLike',
-  collection:'WarLike Originals',pack:'warlike-characters',packName:'WarLike Originals · Personnages (prototypes)',theme:spec.theme,
+  collection:'WarLike Originals',pack:'warlike-characters',packName:'WarLike Originals · Personnages',theme:spec.theme,
   sourceUrl:'https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-characters',
   normalizedSize:size.map(v=>+(v/longest).toFixed(4)),placeSize:size.map(v=>Math.round(v*64)),triangles,
   ...(preview?{thumbnailUrl:'./assets/free/warlike/characters/previews/'+spec.id+'.webp'}:{}),
   animationClips:info.clips,textureFiles:[],
-  rig:{humanoid:true,boneNaming:'mixamo',restPose:'t-pose',bones:info.bones,sockets:info.sockets,garments:info.garments,materials:info.materials,base:info.base,height:info.height},
-  prototype:true};
+  rig:{humanoid:true,boneNaming:'mixamo',restPose:'t-pose',bones:info.bones,sockets:info.sockets,garments:info.garments,materials:info.materials,base:info.base,height:info.height},};
 }
 if(process.argv[1]===fileURLToPath(import.meta.url)){
  mkdirSync(out,{recursive:true});let stale=[];const built=buildAll();

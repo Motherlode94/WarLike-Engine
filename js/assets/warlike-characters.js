@@ -11,7 +11,7 @@ export const warlikeCharacterModels3d=[
   "author": "WarLike",
   "collection": "WarLike Originals",
   "pack": "warlike-characters",
-  "packName": "WarLike Originals · Personnages (prototypes)",
+  "packName": "WarLike Originals · Personnages",
   "theme": "military",
   "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-characters",
   "normalizedSize": [
@@ -82,12 +82,12 @@ export const warlikeCharacterModels3d=[
     "Brows",
     "Hair",
     "Gun",
-    "GunWood"
+    "GunWood",
+    "Lens"
    ],
    "base": "male",
    "height": 1.83
-  },
-  "prototype": true
+  }
  },
  {
   "id": "warlike-character-civilian-woman",
@@ -99,7 +99,7 @@ export const warlikeCharacterModels3d=[
   "author": "WarLike",
   "collection": "WarLike Originals",
   "pack": "warlike-characters",
-  "packName": "WarLike Originals · Personnages (prototypes)",
+  "packName": "WarLike Originals · Personnages",
   "theme": "city",
   "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-characters",
   "normalizedSize": [
@@ -168,8 +168,7 @@ export const warlikeCharacterModels3d=[
    ],
    "base": "female",
    "height": 1.69
-  },
-  "prototype": true
+  }
  },
  {
   "id": "warlike-character-worker",
@@ -181,7 +180,7 @@ export const warlikeCharacterModels3d=[
   "author": "WarLike",
   "collection": "WarLike Originals",
   "pack": "warlike-characters",
-  "packName": "WarLike Originals · Personnages (prototypes)",
+  "packName": "WarLike Originals · Personnages",
   "theme": "city",
   "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-characters",
   "normalizedSize": [
@@ -257,8 +256,7 @@ export const warlikeCharacterModels3d=[
    ],
    "base": "male",
    "height": 1.83
-  },
-  "prototype": true
+  }
  },
  {
   "id": "warlike-character-knight",
@@ -270,7 +268,7 @@ export const warlikeCharacterModels3d=[
   "author": "WarLike",
   "collection": "WarLike Originals",
   "pack": "warlike-characters",
-  "packName": "WarLike Originals · Personnages (prototypes)",
+  "packName": "WarLike Originals · Personnages",
   "theme": "medieval",
   "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-characters",
   "normalizedSize": [
@@ -341,7 +339,1338 @@ export const warlikeCharacterModels3d=[
    ],
    "base": "male",
    "height": 1.83
-  },
-  "prototype": true
+  }
+ },
+ {
+  "id": "warlike-character-officer",
+  "name": "Officier",
+  "category": "Characters",
+  "shape": "glb",
+  "url": "./assets/free/warlike/characters/officer.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "warlike-characters",
+  "packName": "WarLike Originals · Personnages",
+  "theme": "military",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-characters",
+  "normalizedSize": [
+   0.9739,
+   1,
+   0.1824
+  ],
+  "placeSize": [
+   115,
+   118,
+   21
+  ],
+  "triangles": 4180,
+  "thumbnailUrl": "./assets/free/warlike/characters/previews/officer.webp",
+  "animationClips": [
+   "Idle",
+   "Walk",
+   "Run",
+   "Sprint",
+   "Jump",
+   "Crouch",
+   "Sit",
+   "Attack",
+   "Aim",
+   "Carry",
+   "Interact",
+   "Death"
+  ],
+  "textureFiles": [],
+  "rig": {
+   "humanoid": true,
+   "boneNaming": "mixamo",
+   "restPose": "t-pose",
+   "bones": 29,
+   "sockets": [
+    "Socket_RightHand",
+    "Socket_LeftHand",
+    "Socket_Back",
+    "Socket_Head",
+    "Socket_RightHip",
+    "Socket_LeftHip"
+   ],
+   "garments": [
+    "Bottom",
+    "Top",
+    "Body",
+    "Shoes",
+    "Hair",
+    "Gear",
+    "Hat"
+   ],
+   "materials": [
+    "Skin",
+    "Uniform",
+    "Pants",
+    "Boots",
+    "Sole",
+    "Cap",
+    "Band",
+    "Visor",
+    "Leather",
+    "Gold",
+    "Eye",
+    "Iris",
+    "Lips",
+    "Brows",
+    "Hair"
+   ],
+   "base": "male",
+   "height": 1.83
+  }
+ },
+ {
+  "id": "warlike-character-sniper",
+  "name": "Tireur d'élite",
+  "category": "Characters",
+  "shape": "glb",
+  "url": "./assets/free/warlike/characters/sniper.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "warlike-characters",
+  "packName": "WarLike Originals · Personnages",
+  "theme": "military",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-characters",
+  "normalizedSize": [
+   1,
+   0.7347,
+   0.1443
+  ],
+  "placeSize": [
+   160,
+   117,
+   23
+  ],
+  "triangles": 4120,
+  "thumbnailUrl": "./assets/free/warlike/characters/previews/sniper.webp",
+  "animationClips": [
+   "Idle",
+   "Walk",
+   "Run",
+   "Sprint",
+   "Jump",
+   "Crouch",
+   "Sit",
+   "Attack",
+   "Aim",
+   "Carry",
+   "Interact",
+   "Death"
+  ],
+  "textureFiles": [],
+  "rig": {
+   "humanoid": true,
+   "boneNaming": "mixamo",
+   "restPose": "t-pose",
+   "bones": 29,
+   "sockets": [
+    "Socket_RightHand",
+    "Socket_LeftHand",
+    "Socket_Back",
+    "Socket_Head",
+    "Socket_RightHip",
+    "Socket_LeftHip"
+   ],
+   "garments": [
+    "Bottom",
+    "Top",
+    "Body",
+    "Gloves",
+    "Shoes",
+    "Hair",
+    "Gear",
+    "Hat",
+    "Weapon"
+   ],
+   "materials": [
+    "Skin",
+    "Uniform",
+    "Pants",
+    "Boots",
+    "Sole",
+    "Gloves",
+    "Hat",
+    "Scarf",
+    "Paint",
+    "Pouch",
+    "Eye",
+    "Iris",
+    "Lips",
+    "Brows",
+    "Hair",
+    "Gun",
+    "GunWood",
+    "Lens"
+   ],
+   "base": "male",
+   "height": 1.83
+  }
+ },
+ {
+  "id": "warlike-character-machine-gunner",
+  "name": "Mitrailleur",
+  "category": "Characters",
+  "shape": "glb",
+  "url": "./assets/free/warlike/characters/machine-gunner.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "warlike-characters",
+  "packName": "WarLike Originals · Personnages",
+  "theme": "military",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-characters",
+  "normalizedSize": [
+   1,
+   0.7823,
+   0.144
+  ],
+  "placeSize": [
+   152,
+   119,
+   22
+  ],
+  "triangles": 4772,
+  "thumbnailUrl": "./assets/free/warlike/characters/previews/machine-gunner.webp",
+  "animationClips": [
+   "Idle",
+   "Walk",
+   "Run",
+   "Sprint",
+   "Jump",
+   "Crouch",
+   "Sit",
+   "Attack",
+   "Aim",
+   "Carry",
+   "Interact",
+   "Death"
+  ],
+  "textureFiles": [],
+  "rig": {
+   "humanoid": true,
+   "boneNaming": "mixamo",
+   "restPose": "t-pose",
+   "bones": 29,
+   "sockets": [
+    "Socket_RightHand",
+    "Socket_LeftHand",
+    "Socket_Back",
+    "Socket_Head",
+    "Socket_RightHip",
+    "Socket_LeftHip"
+   ],
+   "garments": [
+    "Bottom",
+    "Top",
+    "Body",
+    "Gloves",
+    "Shoes",
+    "Hair",
+    "Gear",
+    "Hat",
+    "Weapon"
+   ],
+   "materials": [
+    "Skin",
+    "Uniform",
+    "UniformDark",
+    "Vest",
+    "Boots",
+    "Sole",
+    "Gloves",
+    "Helmet",
+    "Brass",
+    "Strap",
+    "Eye",
+    "Iris",
+    "Lips",
+    "Brows",
+    "Hair",
+    "Gun",
+    "GunWood",
+    "Lens"
+   ],
+   "base": "male",
+   "height": 1.83
+  }
+ },
+ {
+  "id": "warlike-character-medic",
+  "name": "Infirmier militaire",
+  "category": "Characters",
+  "shape": "glb",
+  "url": "./assets/free/warlike/characters/medic.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "warlike-characters",
+  "packName": "WarLike Originals · Personnages",
+  "theme": "military",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-characters",
+  "normalizedSize": [
+   0.9644,
+   1,
+   0.2306
+  ],
+  "placeSize": [
+   115,
+   119,
+   27
+  ],
+  "triangles": 4264,
+  "thumbnailUrl": "./assets/free/warlike/characters/previews/medic.webp",
+  "animationClips": [
+   "Idle",
+   "Walk",
+   "Run",
+   "Sprint",
+   "Jump",
+   "Crouch",
+   "Sit",
+   "Attack",
+   "Aim",
+   "Carry",
+   "Interact",
+   "Death"
+  ],
+  "textureFiles": [],
+  "rig": {
+   "humanoid": true,
+   "boneNaming": "mixamo",
+   "restPose": "t-pose",
+   "bones": 29,
+   "sockets": [
+    "Socket_RightHand",
+    "Socket_LeftHand",
+    "Socket_Back",
+    "Socket_Head",
+    "Socket_RightHip",
+    "Socket_LeftHip"
+   ],
+   "garments": [
+    "Bottom",
+    "Top",
+    "Body",
+    "Shoes",
+    "Hair",
+    "Gear",
+    "Hat",
+    "Tool"
+   ],
+   "materials": [
+    "Skin",
+    "Uniform",
+    "UniformDark",
+    "Boots",
+    "Sole",
+    "White",
+    "Red",
+    "Bag",
+    "Helmet",
+    "Eye",
+    "Iris",
+    "Lips",
+    "Brows",
+    "Hair"
+   ],
+   "base": "male",
+   "height": 1.83
+  }
+ },
+ {
+  "id": "warlike-character-engineer",
+  "name": "Ingénieure",
+  "category": "Characters",
+  "shape": "glb",
+  "url": "./assets/free/warlike/characters/engineer.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "warlike-characters",
+  "packName": "WarLike Originals · Personnages",
+  "theme": "city",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-characters",
+  "normalizedSize": [
+   0.9479,
+   1,
+   0.191
+  ],
+  "placeSize": [
+   105,
+   111,
+   21
+  ],
+  "triangles": 4216,
+  "thumbnailUrl": "./assets/free/warlike/characters/previews/engineer.webp",
+  "animationClips": [
+   "Idle",
+   "Walk",
+   "Run",
+   "Sprint",
+   "Jump",
+   "Crouch",
+   "Sit",
+   "Attack",
+   "Aim",
+   "Carry",
+   "Interact",
+   "Death"
+  ],
+  "textureFiles": [],
+  "rig": {
+   "humanoid": true,
+   "boneNaming": "mixamo",
+   "restPose": "t-pose",
+   "bones": 29,
+   "sockets": [
+    "Socket_RightHand",
+    "Socket_LeftHand",
+    "Socket_Back",
+    "Socket_Head",
+    "Socket_RightHip",
+    "Socket_LeftHip"
+   ],
+   "garments": [
+    "Top",
+    "Body",
+    "Gloves",
+    "Shoes",
+    "Bottom",
+    "Hair",
+    "Gear",
+    "Hat",
+    "Tool"
+   ],
+   "materials": [
+    "Skin",
+    "Coverall",
+    "CoverallDark",
+    "Boots",
+    "Sole",
+    "Gloves",
+    "HardHat",
+    "Lens",
+    "Belt",
+    "Tablet",
+    "Screen",
+    "Reflect",
+    "Eye",
+    "Iris",
+    "Lips",
+    "Brows",
+    "Hair"
+   ],
+   "base": "female",
+   "height": 1.69
+  }
+ },
+ {
+  "id": "warlike-character-doctor",
+  "name": "Médecin",
+  "category": "Characters",
+  "shape": "glb",
+  "url": "./assets/free/warlike/characters/doctor.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "warlike-characters",
+  "packName": "WarLike Originals · Personnages",
+  "theme": "city",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-characters",
+  "normalizedSize": [
+   0.9739,
+   1,
+   0.2052
+  ],
+  "placeSize": [
+   115,
+   118,
+   24
+  ],
+  "triangles": 4150,
+  "thumbnailUrl": "./assets/free/warlike/characters/previews/doctor.webp",
+  "animationClips": [
+   "Idle",
+   "Walk",
+   "Run",
+   "Sprint",
+   "Jump",
+   "Crouch",
+   "Sit",
+   "Attack",
+   "Aim",
+   "Carry",
+   "Interact",
+   "Death"
+  ],
+  "textureFiles": [],
+  "rig": {
+   "humanoid": true,
+   "boneNaming": "mixamo",
+   "restPose": "t-pose",
+   "bones": 29,
+   "sockets": [
+    "Socket_RightHand",
+    "Socket_LeftHand",
+    "Socket_Back",
+    "Socket_Head",
+    "Socket_RightHip",
+    "Socket_LeftHip"
+   ],
+   "garments": [
+    "Bottom",
+    "Top",
+    "Body",
+    "Shoes",
+    "Hair",
+    "Gear",
+    "Tool"
+   ],
+   "materials": [
+    "Skin",
+    "Shirt",
+    "Coat",
+    "Pants",
+    "Shoes",
+    "Sole",
+    "Tie",
+    "Steth",
+    "Metal",
+    "Frame",
+    "Board",
+    "Paper",
+    "Eye",
+    "Iris",
+    "Lips",
+    "Brows",
+    "Hair"
+   ],
+   "base": "male",
+   "height": 1.83
+  }
+ },
+ {
+  "id": "warlike-character-nurse",
+  "name": "Infirmière",
+  "category": "Characters",
+  "shape": "glb",
+  "url": "./assets/free/warlike/characters/nurse.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "warlike-characters",
+  "packName": "WarLike Originals · Personnages",
+  "theme": "city",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-characters",
+  "normalizedSize": [
+   0.9395,
+   1,
+   0.1919
+  ],
+  "placeSize": [
+   103,
+   110,
+   21
+  ],
+  "triangles": 3714,
+  "thumbnailUrl": "./assets/free/warlike/characters/previews/nurse.webp",
+  "animationClips": [
+   "Idle",
+   "Walk",
+   "Run",
+   "Sprint",
+   "Jump",
+   "Crouch",
+   "Sit",
+   "Attack",
+   "Aim",
+   "Carry",
+   "Interact",
+   "Death"
+  ],
+  "textureFiles": [],
+  "rig": {
+   "humanoid": true,
+   "boneNaming": "mixamo",
+   "restPose": "t-pose",
+   "bones": 29,
+   "sockets": [
+    "Socket_RightHand",
+    "Socket_LeftHand",
+    "Socket_Back",
+    "Socket_Head",
+    "Socket_RightHip",
+    "Socket_LeftHip"
+   ],
+   "garments": [
+    "Top",
+    "Body",
+    "Bottom",
+    "Shoes",
+    "Hair",
+    "Gear",
+    "Hat"
+   ],
+   "materials": [
+    "Skin",
+    "Scrubs",
+    "ScrubsDark",
+    "Shoes",
+    "Sole",
+    "Badge",
+    "Watch",
+    "Eye",
+    "Iris",
+    "Lips",
+    "Brows",
+    "Hair"
+   ],
+   "base": "female",
+   "height": 1.69
+  }
+ },
+ {
+  "id": "warlike-character-police-officer",
+  "name": "Policier",
+  "category": "Characters",
+  "shape": "glb",
+  "url": "./assets/free/warlike/characters/police-officer.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "warlike-characters",
+  "packName": "WarLike Originals · Personnages",
+  "theme": "city",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-characters",
+  "normalizedSize": [
+   0.9739,
+   1,
+   0.1768
+  ],
+  "placeSize": [
+   115,
+   118,
+   21
+  ],
+  "triangles": 4072,
+  "thumbnailUrl": "./assets/free/warlike/characters/previews/police-officer.webp",
+  "animationClips": [
+   "Idle",
+   "Walk",
+   "Run",
+   "Sprint",
+   "Jump",
+   "Crouch",
+   "Sit",
+   "Attack",
+   "Aim",
+   "Carry",
+   "Interact",
+   "Death"
+  ],
+  "textureFiles": [],
+  "rig": {
+   "humanoid": true,
+   "boneNaming": "mixamo",
+   "restPose": "t-pose",
+   "bones": 29,
+   "sockets": [
+    "Socket_RightHand",
+    "Socket_LeftHand",
+    "Socket_Back",
+    "Socket_Head",
+    "Socket_RightHip",
+    "Socket_LeftHip"
+   ],
+   "garments": [
+    "Bottom",
+    "Top",
+    "Body",
+    "Shoes",
+    "Hair",
+    "Gear",
+    "Hat"
+   ],
+   "materials": [
+    "Skin",
+    "Uniform",
+    "Pants",
+    "Shoes",
+    "Sole",
+    "Belt",
+    "Cap",
+    "Band",
+    "Visor",
+    "Gold",
+    "Radio",
+    "Eye",
+    "Iris",
+    "Lips",
+    "Brows",
+    "Hair"
+   ],
+   "base": "male",
+   "height": 1.83
+  }
+ },
+ {
+  "id": "warlike-character-civilian-man",
+  "name": "Civil",
+  "category": "Characters",
+  "shape": "glb",
+  "url": "./assets/free/warlike/characters/civilian-man.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "warlike-characters",
+  "packName": "WarLike Originals · Personnages",
+  "theme": "city",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-characters",
+  "normalizedSize": [
+   0.9739,
+   1,
+   0.1895
+  ],
+  "placeSize": [
+   115,
+   118,
+   22
+  ],
+  "triangles": 3480,
+  "thumbnailUrl": "./assets/free/warlike/characters/previews/civilian-man.webp",
+  "animationClips": [
+   "Idle",
+   "Walk",
+   "Run",
+   "Sprint",
+   "Jump",
+   "Crouch",
+   "Sit",
+   "Attack",
+   "Aim",
+   "Carry",
+   "Interact",
+   "Death"
+  ],
+  "textureFiles": [],
+  "rig": {
+   "humanoid": true,
+   "boneNaming": "mixamo",
+   "restPose": "t-pose",
+   "bones": 29,
+   "sockets": [
+    "Socket_RightHand",
+    "Socket_LeftHand",
+    "Socket_Back",
+    "Socket_Head",
+    "Socket_RightHip",
+    "Socket_LeftHip"
+   ],
+   "garments": [
+    "Bottom",
+    "Top",
+    "Body",
+    "Shoes",
+    "Hair"
+   ],
+   "materials": [
+    "Skin",
+    "Hoodie",
+    "HoodieDark",
+    "Jeans",
+    "JeansDark",
+    "Shoes",
+    "Sole",
+    "Lace",
+    "Eye",
+    "Iris",
+    "Lips",
+    "Brows",
+    "Hair"
+   ],
+   "base": "male",
+   "height": 1.83
+  }
+ },
+ {
+  "id": "warlike-character-farmer",
+  "name": "Agriculteur",
+  "category": "Characters",
+  "shape": "glb",
+  "url": "./assets/free/warlike/characters/farmer.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "warlike-characters",
+  "packName": "WarLike Originals · Personnages",
+  "theme": "simulation",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-characters",
+  "normalizedSize": [
+   0.904,
+   0.9341,
+   1
+  ],
+  "placeSize": [
+   115,
+   118,
+   127
+  ],
+  "triangles": 4564,
+  "thumbnailUrl": "./assets/free/warlike/characters/previews/farmer.webp",
+  "animationClips": [
+   "Idle",
+   "Walk",
+   "Run",
+   "Sprint",
+   "Jump",
+   "Crouch",
+   "Sit",
+   "Attack",
+   "Aim",
+   "Carry",
+   "Interact",
+   "Death"
+  ],
+  "textureFiles": [],
+  "rig": {
+   "humanoid": true,
+   "boneNaming": "mixamo",
+   "restPose": "t-pose",
+   "bones": 29,
+   "sockets": [
+    "Socket_RightHand",
+    "Socket_LeftHand",
+    "Socket_Back",
+    "Socket_Head",
+    "Socket_RightHip",
+    "Socket_LeftHip"
+   ],
+   "garments": [
+    "Bottom",
+    "Top",
+    "Body",
+    "Shoes",
+    "Hair",
+    "Hat",
+    "Tool"
+   ],
+   "materials": [
+    "Skin",
+    "Shirt",
+    "ShirtDark",
+    "Overalls",
+    "Boots",
+    "Sole",
+    "Straw",
+    "StrawDark",
+    "Wood",
+    "Metal",
+    "Brass",
+    "Eye",
+    "Iris",
+    "Lips",
+    "Brows",
+    "Hair"
+   ],
+   "base": "male",
+   "height": 1.83
+  }
+ },
+ {
+  "id": "warlike-character-adventurer",
+  "name": "Aventurier",
+  "category": "Characters",
+  "shape": "glb",
+  "url": "./assets/free/warlike/characters/adventurer.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "warlike-characters",
+  "packName": "WarLike Originals · Personnages",
+  "theme": "adventure",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-characters",
+  "normalizedSize": [
+   0.973,
+   1,
+   0.2174
+  ],
+  "placeSize": [
+   115,
+   118,
+   26
+  ],
+  "triangles": 4688,
+  "thumbnailUrl": "./assets/free/warlike/characters/previews/adventurer.webp",
+  "animationClips": [
+   "Idle",
+   "Walk",
+   "Run",
+   "Sprint",
+   "Jump",
+   "Crouch",
+   "Sit",
+   "Attack",
+   "Aim",
+   "Carry",
+   "Interact",
+   "Death"
+  ],
+  "textureFiles": [],
+  "rig": {
+   "humanoid": true,
+   "boneNaming": "mixamo",
+   "restPose": "t-pose",
+   "bones": 29,
+   "sockets": [
+    "Socket_RightHand",
+    "Socket_LeftHand",
+    "Socket_Back",
+    "Socket_Head",
+    "Socket_RightHip",
+    "Socket_LeftHip"
+   ],
+   "garments": [
+    "Bottom",
+    "Top",
+    "Body",
+    "Shoes",
+    "Hair",
+    "Gear",
+    "Hat"
+   ],
+   "materials": [
+    "Skin",
+    "Shirt",
+    "Jacket",
+    "JacketDark",
+    "Pants",
+    "Boots",
+    "Sole",
+    "Hat",
+    "HatBand",
+    "Leather",
+    "Whip",
+    "Brass",
+    "Eye",
+    "Iris",
+    "Lips",
+    "Brows",
+    "Hair"
+   ],
+   "base": "male",
+   "height": 1.83
+  }
+ },
+ {
+  "id": "warlike-character-explorer",
+  "name": "Exploratrice",
+  "category": "Characters",
+  "shape": "glb",
+  "url": "./assets/free/warlike/characters/explorer.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "warlike-characters",
+  "packName": "WarLike Originals · Personnages",
+  "theme": "adventure",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-characters",
+  "normalizedSize": [
+   0.9394,
+   1,
+   0.2683
+  ],
+  "placeSize": [
+   104,
+   111,
+   30
+  ],
+  "triangles": 4344,
+  "thumbnailUrl": "./assets/free/warlike/characters/previews/explorer.webp",
+  "animationClips": [
+   "Idle",
+   "Walk",
+   "Run",
+   "Sprint",
+   "Jump",
+   "Crouch",
+   "Sit",
+   "Attack",
+   "Aim",
+   "Carry",
+   "Interact",
+   "Death"
+  ],
+  "textureFiles": [],
+  "rig": {
+   "humanoid": true,
+   "boneNaming": "mixamo",
+   "restPose": "t-pose",
+   "bones": 29,
+   "sockets": [
+    "Socket_RightHand",
+    "Socket_LeftHand",
+    "Socket_Back",
+    "Socket_Head",
+    "Socket_RightHip",
+    "Socket_LeftHip"
+   ],
+   "garments": [
+    "Bottom",
+    "Top",
+    "Body",
+    "Shoes",
+    "Hair",
+    "Gear",
+    "Hat",
+    "Tool"
+   ],
+   "materials": [
+    "Skin",
+    "Shirt",
+    "ShirtDark",
+    "Shorts",
+    "Socks",
+    "Boots",
+    "Sole",
+    "Helmet",
+    "HelmetBand",
+    "Pack",
+    "Strap",
+    "Map",
+    "Brass",
+    "Eye",
+    "Iris",
+    "Lips",
+    "Brows",
+    "Hair"
+   ],
+   "base": "female",
+   "height": 1.69
+  }
+ },
+ {
+  "id": "warlike-character-archer",
+  "name": "Archère",
+  "category": "Characters",
+  "shape": "glb",
+  "url": "./assets/free/warlike/characters/archer.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "warlike-characters",
+  "packName": "WarLike Originals · Personnages",
+  "theme": "rpg",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-characters",
+  "normalizedSize": [
+   0.9352,
+   1,
+   0.252
+  ],
+  "placeSize": [
+   103,
+   111,
+   28
+  ],
+  "triangles": 4715,
+  "thumbnailUrl": "./assets/free/warlike/characters/previews/archer.webp",
+  "animationClips": [
+   "Idle",
+   "Walk",
+   "Run",
+   "Sprint",
+   "Jump",
+   "Crouch",
+   "Sit",
+   "Attack",
+   "Aim",
+   "Carry",
+   "Interact",
+   "Death"
+  ],
+  "textureFiles": [],
+  "rig": {
+   "humanoid": true,
+   "boneNaming": "mixamo",
+   "restPose": "t-pose",
+   "bones": 29,
+   "sockets": [
+    "Socket_RightHand",
+    "Socket_LeftHand",
+    "Socket_Back",
+    "Socket_Head",
+    "Socket_RightHip",
+    "Socket_LeftHip"
+   ],
+   "garments": [
+    "Bottom",
+    "Top",
+    "Body",
+    "Shoes",
+    "Hair",
+    "Gear",
+    "Hat"
+   ],
+   "materials": [
+    "Skin",
+    "Tunic",
+    "TunicDark",
+    "Leggings",
+    "Boots",
+    "Sole",
+    "Hood",
+    "Leather",
+    "Bow",
+    "String",
+    "Feather",
+    "Metal",
+    "Eye",
+    "Iris",
+    "Lips",
+    "Brows",
+    "Hair"
+   ],
+   "base": "female",
+   "height": 1.69
+  }
+ },
+ {
+  "id": "warlike-character-mage",
+  "name": "Mage",
+  "category": "Characters",
+  "shape": "glb",
+  "url": "./assets/free/warlike/characters/mage.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "warlike-characters",
+  "packName": "WarLike Originals · Personnages",
+  "theme": "rpg",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-characters",
+  "normalizedSize": [
+   0.8267,
+   1,
+   0.9269
+  ],
+  "placeSize": [
+   115,
+   139,
+   128
+  ],
+  "triangles": 4308,
+  "thumbnailUrl": "./assets/free/warlike/characters/previews/mage.webp",
+  "animationClips": [
+   "Idle",
+   "Walk",
+   "Run",
+   "Sprint",
+   "Jump",
+   "Crouch",
+   "Sit",
+   "Attack",
+   "Aim",
+   "Carry",
+   "Interact",
+   "Death"
+  ],
+  "textureFiles": [],
+  "rig": {
+   "humanoid": true,
+   "boneNaming": "mixamo",
+   "restPose": "t-pose",
+   "bones": 29,
+   "sockets": [
+    "Socket_RightHand",
+    "Socket_LeftHand",
+    "Socket_Back",
+    "Socket_Head",
+    "Socket_RightHip",
+    "Socket_LeftHip"
+   ],
+   "garments": [
+    "Top",
+    "Body",
+    "Bottom",
+    "Shoes",
+    "Hair",
+    "Gear",
+    "Hat",
+    "Tool"
+   ],
+   "materials": [
+    "Skin",
+    "Robe",
+    "RobeDark",
+    "Trim",
+    "Rope",
+    "Shoes",
+    "Sole",
+    "Wood",
+    "Crystal",
+    "Eye",
+    "Iris",
+    "Lips",
+    "Brows",
+    "Hair"
+   ],
+   "base": "male",
+   "height": 1.83
+  }
+ },
+ {
+  "id": "warlike-character-zombie",
+  "name": "Zombie",
+  "category": "Characters",
+  "shape": "glb",
+  "url": "./assets/free/warlike/characters/zombie.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "warlike-characters",
+  "packName": "WarLike Originals · Personnages",
+  "theme": "survival",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-characters",
+  "normalizedSize": [
+   0.9765,
+   1,
+   0.169
+  ],
+  "placeSize": [
+   115,
+   117,
+   20
+  ],
+  "triangles": 3590,
+  "thumbnailUrl": "./assets/free/warlike/characters/previews/zombie.webp",
+  "animationClips": [
+   "Idle",
+   "Walk",
+   "Run",
+   "Sprint",
+   "Jump",
+   "Crouch",
+   "Sit",
+   "Attack",
+   "Aim",
+   "Carry",
+   "Interact",
+   "Death"
+  ],
+  "textureFiles": [],
+  "rig": {
+   "humanoid": true,
+   "boneNaming": "mixamo",
+   "restPose": "t-pose",
+   "bones": 29,
+   "sockets": [
+    "Socket_RightHand",
+    "Socket_LeftHand",
+    "Socket_Back",
+    "Socket_Head",
+    "Socket_RightHip",
+    "Socket_LeftHip"
+   ],
+   "garments": [
+    "Bottom",
+    "Top",
+    "Body",
+    "Shoes",
+    "Hair"
+   ],
+   "materials": [
+    "Skin",
+    "Shirt",
+    "ShirtDark",
+    "Pants",
+    "Shoes",
+    "Sole",
+    "Blood",
+    "Bone",
+    "Eye",
+    "Iris",
+    "Lips",
+    "Brows",
+    "Hair"
+   ],
+   "base": "male",
+   "height": 1.83
+  }
+ },
+ {
+  "id": "warlike-character-robot",
+  "name": "Robot humanoïde",
+  "category": "Characters",
+  "shape": "glb",
+  "url": "./assets/free/warlike/characters/robot.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "warlike-characters",
+  "packName": "WarLike Originals · Personnages",
+  "theme": "action",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-characters",
+  "normalizedSize": [
+   0.9135,
+   1,
+   0.1684
+  ],
+  "placeSize": [
+   115,
+   125,
+   21
+  ],
+  "triangles": 3547,
+  "thumbnailUrl": "./assets/free/warlike/characters/previews/robot.webp",
+  "animationClips": [
+   "Idle",
+   "Walk",
+   "Run",
+   "Sprint",
+   "Jump",
+   "Crouch",
+   "Sit",
+   "Attack",
+   "Aim",
+   "Carry",
+   "Interact",
+   "Death"
+  ],
+  "textureFiles": [],
+  "rig": {
+   "humanoid": true,
+   "boneNaming": "mixamo",
+   "restPose": "t-pose",
+   "bones": 29,
+   "sockets": [
+    "Socket_RightHand",
+    "Socket_LeftHand",
+    "Socket_Back",
+    "Socket_Head",
+    "Socket_RightHip",
+    "Socket_LeftHip"
+   ],
+   "garments": [
+    "Bottom",
+    "Armor",
+    "Body",
+    "Gloves",
+    "Shoes",
+    "Hat"
+   ],
+   "materials": [
+    "Plate",
+    "Dark",
+    "Joint",
+    "Glow",
+    "Warn"
+   ],
+   "base": "male",
+   "height": 1.83
+  }
  }
 ];

@@ -1,7 +1,7 @@
 // Writes a skinned, animated character as a binary glTF (GLB 2.0).
 import {qmul} from './animations.mjs';
 const srgbToLinear=c=>c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4);
-const hex=h=>[1,3,5].map(i=>srgbToLinear(parseInt(h.slice(i,i+2),16)/255));
+const hex=h=>{if(!/^#[0-9a-f]{6}$/i.test(h))throw Error('Couleur invalide : '+h);return [1,3,5].map(i=>srgbToLinear(parseInt(h.slice(i,i+2),16)/255))};
 export function writeCharacterGlb({name,mesh,sk,clips,extras}){
  const chunks=[],views=[],accessors=[];let offset=0;
  const push=(typed,target)=>{const bytes=new Uint8Array(typed.buffer,typed.byteOffset,typed.byteLength);const pad=(4-bytes.length%4)%4;chunks.push(bytes,new Uint8Array(pad));

@@ -33,10 +33,23 @@ export function buildCharacter(spec){
   ball:(garment,material,center,radii,w,o)=>mesh.ellipsoid(garment,material,center,radii,w,o),
   tube:(garment,material,a,b,r0,r1,w,o)=>mesh.tube(garment,material,a,b,r0,r1,w,o),
   hull:(garment,material,faces,w)=>mesh.hull(garment,material,faces,w),
+  // A skirt, robe, coat tail or cape hanging from the torso at y0 down to y1 (arc: part of the ring only).
+  skirt(y0,y1,{grow=.02,flare=.08,garment,material,sides=14,arc=null,weights=null,minWidth=.2}){const T=parts.torso,k=T.key(y0),levels=6,rings=[];
+   const wmap=weights||(s=>W({Hips:1-.6*s,LeftUpLeg:.3*s,RightUpLeg:.3*s}));
+   for(let i=-1;i<=levels;i++){const s=Math.max(0,i)/levels,y=y0+(y1-y0)*s,g=i<0?grow*.2:grow,lift=i<0?0:1;
+    let w=k.w+g+flare*s*lift,f=k.f+g+flare*s*.8*lift,b=k.b+g+flare*s*.9*lift;if(y<.9&&i>=0)w=Math.max(w,minWidth+grow),f=Math.max(f,.12+grow),b=Math.max(b,.13+grow);
+    const n=arc?sides+1:sides,ring=Array.from({length:n},(_,j)=>{const th=arc?arc[0]+(arc[1]-arc[0])*j/sides:j/sides*Math.PI*2,c=Math.cos(th),sn=Math.sin(th);
+     return {p:[c*w,y,k.dv+sn*(sn>=0?f:b)],w:wmap(s)}});ring.center=[0,y,k.dv];rings.push(ring)}
+   mesh.loft(rings,{pick:()=>[garment,material],open:!!arc})},
+  // A rigid pole through the fist, along the thumb axis (+Z in T-pose): upright once the arm takes the
+  // staff hold (grip:'staff'). z > 0 is the top.
+  pole(side,z0,z1,{r=.022,r1=r,garment='Tool',material='Wood',sides=6}={}){mesh.tube(garment,material,ctx.gripAt(side,z0),ctx.gripAt(side,z1),r,r1,W({[side+'Hand']:1}),{sides})},
+  gripAt:(side,z)=>{const h=sk.pos(side+'Hand'),x=side==='Left'?1:-1;return [h[0]+x*.075,h[1]-.04,h[2]+z]},
+  handAt:(side,d,dy=-.03,dz=.045)=>{const h=sk.pos(side+'Hand'),x=side==='Left'?-1:1;return [h[0]+x*d,h[1]+dy,h[2]+dz]},
   // A strap or cord following points [{p,w}] (weights per point).
   cord(garment,material,points,r,{sides=5}={}){for(let i=0;i<points.length-1;i++)mesh.tube(garment,material,points[i].p,points[i+1].p,r,r,[points[i].w,points[i+1].w],{sides,capStart:i===0,capEnd:i===points.length-2})},
  };
- face(ctx,spec);
+ if(spec.face!==false)face(ctx,spec);
  if(spec.hair)hair(ctx,spec.hair);
  spec.dress?.(ctx);
  return {sk,mesh,parts};
@@ -67,7 +80,8 @@ function face(ctx,spec){
 
 function hair(ctx,o){
  const {mesh,parts}=ctx,head=parts.head,G='Hair';mesh.material('Hair',o.color,{roughness:.7});
- const styles={short:{front:.73,side:.52,back:.34,grow:.012},crop:{front:.76,side:.6,back:.42,grow:.007},ponytail:{front:.64,side:.46,back:.3,grow:.013},bun:{front:.7,side:.48,back:.32,grow:.013}};
+ if(o.style==='none'){if(o.beard)beard(ctx,o);return}
+ const styles={long:{front:.7,side:.42,back:.28,grow:.014},short:{front:.73,side:.52,back:.34,grow:.012},crop:{front:.76,side:.6,back:.42,grow:.007},ponytail:{front:.64,side:.46,back:.3,grow:.013},bun:{front:.7,side:.48,back:.32,grow:.013}};
  const s=styles[o.style]||styles.short,line=hairline(head,s),[a,b]=headSpan(head),t0=a+(b-a)*Math.min(s.front,s.side,s.back);
  ctx.shell('head',t0,b,s.grow,G,'Hair',{clamp:(th,t)=>Math.max(t,line(th)),capEnd:true,sides:16,
   // A little volume on top and a fringe that sits forward.
@@ -80,7 +94,15 @@ function hair(ctx,o){
   mesh.tube(G,o.tie||'Hair',V.add(back,[0,-.012,-.03]),V.add(back,[0,-.03,-.04]),.026,.026,ctx.W({Head:1}),{sides:8});
  }
  if(o.style==='bun'){const top=head.point(a+(b-a)*.78,-HALF,s.grow);mesh.ellipsoid(G,'Hair',V.add(top,[0,.02,-.02]),[.05,.045,.045],ctx.W({Head:1}),{segments:10,rings:6})}
- if(o.beard){const F=parts.face,top=th=>{const s=Math.sin(th);return s>.3?F.mouthY-.006:F.ear[1]-.01*(1-Math.max(0,s))};
+ if(o.style==='long'){const k=head.key(a+(b-a)*.5),cz=k.dv,y0=a+(b-a)*.62,n=ctx.sk.base==='female'?.935:1,y1=y0-.3*n,rings=[];
+  for(let i=0;i<=5;i++){const s=i/5,y=y0+(y1-y0)*s,w=(k.w+.02)*(1-.25*s),d=(k.b+.025)*(1-.3*s),wt=s<.3?{Head:1}:s<.7?{Head:.4,Neck:.6}:{Neck:.4,Spine2:.6};
+   const ring=Array.from({length:13},(_,j)=>{const th=Math.PI-.25+(Math.PI+.5)*j/12;return {p:[Math.cos(th)*w,y,cz+Math.sin(th)*d],w:ctx.W(wt)}});ring.center=[0,y,cz];rings.push(ring)}
+  mesh.loft(rings,{pick:()=>[G,'Hair'],open:true})}
+ if(o.beard)beard(ctx,o);
+}
+function beard(ctx,o){const {mesh,parts}=ctx,head=parts.head,G='Hair',[a]=headSpan(head);mesh.material('Hair',o.color,{roughness:.7});
+ {const F=parts.face,top=th=>{const s=Math.sin(th);return s>.3?F.mouthY-.006:F.ear[1]-.01*(1-Math.max(0,s))};
   ctx.shell('head',a,F.ear[1],o.beard,G,'Hair',{arc:[-.35,Math.PI+.35],sides:14,lip:false,clamp:(th,t)=>Math.min(t,top(th))});
-  const m=head.point(F.mouthY+.012,HALF,.002);mesh.bevelBox(G,'Hair',m,[.06,.014,.016],ctx.W({Head:1}),{bevel:.35});}
+  const m=head.point(F.mouthY+.012,HALF,.002);mesh.bevelBox(G,'Hair',m,[.06,.014,.016],ctx.W({Head:1}),{bevel:.35});
+  if(o.longBeard){const chin=head.point(a+.012,HALF,o.beard);mesh.tube(G,'Hair',chin,V.add(chin,[0,-o.longBeard,.03]),.05,.012,ctx.W({Head:.7,Neck:.3}),{sides:8})}}
 }

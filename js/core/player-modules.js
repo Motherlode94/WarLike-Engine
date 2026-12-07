@@ -112,6 +112,7 @@ export const playerModules=[
   "js/core/local-transform-editor.js",
   "js/core/logic-sequences.js",
   "js/core/math-kernel.js",
+  "js/core/model-material-colors.js",
   "js/core/mouse-events.js",
   "js/core/native-3d.js",
   "js/core/native-bridge-client.js",

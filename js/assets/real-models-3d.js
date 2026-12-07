@@ -2,6 +2,7 @@ import {MAX_IMPORTED_GLB_BYTES} from './model-capacity.js';
 import {packageGlb,imageResource} from './glb-package.js';
 import {packagedModels3d} from './imported-models-3d.js';
 import {readAnimationRig,normalMatrix3,transformNormal as applyNormal} from '../core/gltf-animation.js';
+import {partMaterialName} from '../core/model-material-colors.js';
 import {warlikeOriginalModels3d} from './warlike-original-models.js';
 import {warlikeCharacterModels3d} from './warlike-characters.js';
 // WarLike static glTF 2.0 GLB mesh loader. No eval, scripts or external binary executables.
@@ -288,7 +289,7 @@ export function parseGlb(buffer,{baseUrl,allowStaticRig=false,animationSourceOnl
    // glTF without a metal setting, Kenney kits…), not a real metal: such a surface would show no colour, only the
    // sky's reflection. The renderer draws it as the non-metal it was made as (graphics levels other than Classique).
    const exportDefaultMetal=metallic>=1&&roughness>=1&&!pbr.metallicRoughnessTexture;
-   if(vertices.length)parts.push({...(motion?{motion}:{}),vertices:new Float32Array(vertices),color,roughness,metallic,...(exportDefaultMetal?{exportDefaultMetal:true}:{}),unlit:!!json.materials?.[primitive.material]?.extensions?.KHR_materials_unlit,emissive:(json.materials?.[primitive.material]?.emissiveFactor||[0,0,0]).map(v=>v*(json.materials?.[primitive.material]?.extensions?.KHR_materials_emissive_strength?.emissiveStrength??1)),...(colors?{vertexColors:new Float32Array(vertexColors)}:{}),...(baseTexture||{}),materialMaps,normalScale:Number(material.normalTexture?.scale??1),occlusionStrength:Math.max(0,Math.min(1,Number(material.occlusionTexture?.strength??1))),alphaMode:json.materials?.[primitive.material]?.alphaMode||'OPAQUE',alphaCutoff:json.materials?.[primitive.material]?.alphaCutoff??.5});
+   if(vertices.length)parts.push({...(motion?{motion}:{}),vertices:new Float32Array(vertices),materialName:partMaterialName(material,primitive.material),color,roughness,metallic,...(exportDefaultMetal?{exportDefaultMetal:true}:{}),unlit:!!json.materials?.[primitive.material]?.extensions?.KHR_materials_unlit,emissive:(json.materials?.[primitive.material]?.emissiveFactor||[0,0,0]).map(v=>v*(json.materials?.[primitive.material]?.extensions?.KHR_materials_emissive_strength?.emissiveStrength??1)),...(colors?{vertexColors:new Float32Array(vertexColors)}:{}),...(baseTexture||{}),materialMaps,normalScale:Number(material.normalTexture?.scale??1),occlusionStrength:Math.max(0,Math.min(1,Number(material.occlusionTexture?.strength??1))),alphaMode:json.materials?.[primitive.material]?.alphaMode||'OPAQUE',alphaCutoff:json.materials?.[primitive.material]?.alphaCutoff??.5});
   }
   for(const child of node.children||[])walk(child,m,depth+1);
   visiting.delete(idx);

@@ -40,6 +40,7 @@ import {graphicsProfile3d,isSoftwareRendererName,renderQuality,setSoftwareRender
 import {inputActionHint} from './input-actions.js';
 import {installContextRecovery} from './webgl-context-recovery.js';
 import {lighting,sunAt,visibleLights} from './lighting.js';
+import {materialColorOverride} from './model-material-colors.js';
 import {prefilterHdriFace3d} from './ibl-prefilter-3d.js';
 import {project3d} from './viewport-3d-picking.js';
 import {quaternionEuler3d,rotationQuaternion3d} from './collider-3d.js';
@@ -1164,7 +1165,8 @@ export function createRenderer3d(vp){
      if(posed){animatedHitVertices.set(o,posed);vp.meshSnapCache.delete(o)}else animatedHitVertices.delete(o);
      for(const [partIndex,part] of cached.parts.entries()){
       const vertices=posed?.[partIndex]||(rig?cached.geometry.parts[partIndex].vertices:null);
-      const material=o.colorCustomized?color:part.color;
+      // A colour set for this material name wins; otherwise the whole-model tint, otherwise the model's own colour.
+      const material=materialColorOverride(o,cached.geometry.parts[partIndex])||(o.colorCustomized?color:part.color);
       const {position,scale}=glbVisualPlacement3d(b,Number(o.elevation3d)||0,cached.normalizedSize||[1,1,1]);
       drawShape(part.mesh,position,scale,material,{
        roughness:o.materialRoughness??part.roughness??1,metallic:o.materialMetallic??(part.exportDefaultMetal&&graphicsProfile3d().exportMetalAsPlastic?0:part.metallic)??0,vertices

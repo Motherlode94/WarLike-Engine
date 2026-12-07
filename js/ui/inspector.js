@@ -36,6 +36,7 @@ import {finishInspector as finishComponentInspector,openComponentBrowser} from '
 import {get3dAsset} from '../assets/catalog-3d.js';
 import {scaleOf,sizeOf,sizeForScale} from '../core/transform-scale.js';
 import {getModelGeometry} from '../assets/real-models-3d.js';
+import {applyMaterialPalette,assetMaterialPalettes,clearMaterialColors,modelMaterials,normalizeMaterialColors,setMaterialColor} from '../core/model-material-colors.js';
 import {inspectGameObjectAuthoring,configureRealHumanoidOnObject} from '../core/authoring-readiness.js';
 import {inspectHumanoidRestPose} from '../core/humanoid-avatar.js';
 import {listRealGlbAnimationClips,retargetImportedHumanoidClip,retargetImportedHumanoidBatch,registerLocalAnimationSource} from '../core/humanoid-glb-transfer.js';
@@ -73,6 +74,38 @@ function deleteInspectedObject(object){if(state.playing)return;const result=dele
 function field(parent,o,key,label,type='number'){const line=document.createElement('div');line.className='property-row';const name=document.createElement('label');name.textContent=label;const input=document.createElement('input');input.id='inspector-field-'+(++inspectorFieldSerial);name.htmlFor=input.id;input.type=type==='number'?'text':type;if(type==='number')input.inputMode='decimal';input.value=o[key]??(type==='number'?0:'');input.onchange=()=>{let v;try{v=type==='number'?inspectorNumber(input.value):input.value;if(['w','h'].includes(key)&&v<=0)throw Error('La dimension doit être positive.');input.setCustomValidity('')}catch(error){input.setCustomValidity(error.message);input.reportValidity();return}o[key]=v;record('Inspector : '+label);notify()};input.oninput=()=>input.setCustomValidity('');line.append(name,input);if(type==='number'&&animationFields.includes(key)){const k=document.createElement('button');k.type='button';k.textContent='◆';k.title='Insérer une image clé dans le clip actif';k.setAttribute('aria-label','Image clé '+label);k.onclick=()=>insertInspectorAnimationKey(o,key);line.append(k);line.style.gridTemplateColumns='minmax(0,1fr) minmax(0,1fr) 26px';}parent.append(line)}
 const colorsPreset=['#41cdb5','#ffffff','#1b2535','#ef5350','#ff9f43','#ffd166','#74c96c','#4f9ce9','#9b78ef','#e667b4','#926b4c','#9daab5'];
 const normalizedHex=value=>/^#[0-9a-f]{6}$/i.test(String(value||''))?String(value).toLowerCase():'#8195ef';
+// Colours per material of a GLB model (uniform, car body, team stripe…): one row per material name of the
+// model, a named palette when the catalogue offers some, and a way back to the model's own colours.
+// Stored as o.materialColors = {name:'#rrggbb'}; a model without it is drawn as before.
+function materialColorsEditor(parent,o,asset){
+ const root=document.createElement('div');root.className='model-material-colors';root.dataset.materialColors='';
+ const title=document.createElement('label');title.textContent='Couleurs par matériau';root.append(title);
+ const palettes=assetMaterialPalettes(asset),names=Object.keys(palettes);
+ if(names.length){const line=document.createElement('div');line.className='property-row';const label=document.createElement('label');label.textContent='Palette';
+  const select=document.createElement('select');select.id='inspector-material-palette-'+(++inspectorFieldSerial);label.htmlFor=select.id;select.dataset.materialPalette='';
+  select.append(new Option('Choisir…',''),...names.map(name=>new Option(name,name)));
+  select.onchange=()=>{const palette=palettes[select.value];if(!palette)return;applyMaterialPalette(o,palette);record('Palette de matériaux : '+select.value);notify()};
+  line.append(label,select);root.append(line)}
+ const list=document.createElement('div');list.className='model-material-list';list.textContent='Lecture des matériaux du modèle…';root.append(list);
+ const reset=document.createElement('button');reset.type='button';reset.textContent='Rétablir les couleurs du modèle';reset.dataset.materialReset='';reset.hidden=!normalizeMaterialColors(o.materialColors);
+ reset.onclick=()=>{clearMaterialColors(o);record('Couleurs du modèle rétablies');notify()};root.append(reset);
+ parent.append(root);
+ getModelGeometry(o.model3dId||o.assetId).then(geometry=>{
+  const materials=modelMaterials(geometry);list.textContent='';
+  if(!materials.length){list.textContent='Ce modèle ne nomme pas ses matériaux.';return}
+  for(const material of materials.slice(0,64)){const line=document.createElement('div');line.className='property-row';
+   const label=document.createElement('label');label.textContent=material.name;label.title=material.name;
+   const own=normalizeMaterialColors(o.materialColors)?.[material.name],picker=document.createElement('input');picker.type='color';picker.id='inspector-material-color-'+(++inspectorFieldSerial);label.htmlFor=picker.id;
+   picker.value=own||material.color;picker.dataset.materialName=material.name;picker.title=own?'Couleur choisie':'Couleur du modèle';
+   // While dragging in the colour dialog the model follows; the change is recorded once, on close.
+   picker.addEventListener('input',()=>{setMaterialColor(o,material.name,picker.value)});
+   picker.addEventListener('change',()=>{if(setMaterialColor(o,material.name,picker.value)){record('Couleur du matériau '+material.name);notify()}});
+   line.append(label,picker);
+   if(own){const undo=document.createElement('button');undo.type='button';undo.textContent='↺';undo.title='Rétablir la couleur du modèle';undo.setAttribute('aria-label','Rétablir la couleur de '+material.name);undo.dataset.materialClear=material.name;
+    undo.onclick=()=>{clearMaterialColors(o,material.name);record('Couleur du modèle rétablie : '+material.name);notify()};line.append(undo)}
+   list.append(line)}
+ }).catch(()=>{list.textContent='Matériaux du modèle indisponibles.'});
+}
 function colorPalette(parent,o,key,label='Couleur'){
  const root=document.createElement('div');root.className='warlike-color-editor';
  const title=document.createElement('label');title.textContent=label;root.append(title);
@@ -747,7 +780,7 @@ if(!o.collider3d&&o.collision3d!==false&&(o.assetId||!o.audioEnabled&&!o.lightTy
  const note=document.createElement('small');note.textContent='Volume de collision AABB, calculé à partir des dimensions de l’objet.';body.append(note);
 });
 if(o.animatorGraph||o.animationRig||o.animationStudio)renderAnimator3d(root,o);
-if(o.assetId||!o.audioEnabled&&!o.lightType&&!o.light2d)component(root,'Mesh Renderer · Matériau',body=>{const isGlb=!!o.model3dId||get3dAsset(o.assetId)?.shape==='glb';if(isGlb){const label=document.createElement('label'),check=document.createElement('input');label.className='logic-flag';check.type='checkbox';check.checked=o.colorCustomized===true;check.onchange=()=>{o.colorCustomized=check.checked;o.color??='#ffffff';record('Teinte personnalisée');notify()};label.append(check,document.createTextNode('Teinte personnalisée'));body.append(label)}if(!isGlb||o.colorCustomized)colorPalette(body,o,'color','Couleur du matériau');field(body,o,'materialRoughness','Rugosité 0–1');field(body,o,'materialMetallic','Métal 0–1');const hint=document.createElement('p');hint.textContent='Les GLB conservent leurs textures et couleurs. Une couleur personnalisée teinte le matériau.';body.append(hint);const asset=get3dAsset(o.model3dId||o.assetId);if(asset?.author)body.append(assetCredits(asset));for(const [i,key] of ['materialRoughness','materialMetallic'].entries()){const input=body.querySelectorAll('.property-row input')[i];if(o[key]===undefined){input.value='';input.placeholder='Matériau du GLB'}input.addEventListener('change',()=>{if(!input.value.trim()){delete o[key];record('Matériau d’origine');notify()}})}});
+if(o.assetId||!o.audioEnabled&&!o.lightType&&!o.light2d)component(root,'Mesh Renderer · Matériau',body=>{const isGlb=!!o.model3dId||get3dAsset(o.assetId)?.shape==='glb';if(isGlb){const label=document.createElement('label'),check=document.createElement('input');label.className='logic-flag';check.type='checkbox';check.checked=o.colorCustomized===true;check.onchange=()=>{o.colorCustomized=check.checked;o.color??='#ffffff';record('Teinte personnalisée');notify()};label.append(check,document.createTextNode('Teinte personnalisée'));body.append(label)}if(!isGlb||o.colorCustomized)colorPalette(body,o,'color','Couleur du matériau');field(body,o,'materialRoughness','Rugosité 0–1');field(body,o,'materialMetallic','Métal 0–1');const hint=document.createElement('p');hint.textContent='Les GLB conservent leurs textures et couleurs. Une couleur personnalisée teinte le matériau ; une couleur par matériau ne change que ce matériau.';body.append(hint);const asset=get3dAsset(o.model3dId||o.assetId);if(asset?.author)body.append(assetCredits(asset));for(const [i,key] of ['materialRoughness','materialMetallic'].entries()){const input=body.querySelectorAll('.property-row input')[i];if(o[key]===undefined){input.value='';input.placeholder='Matériau du GLB'}input.addEventListener('change',()=>{if(!input.value.trim()){delete o[key];record('Matériau d’origine');notify()}})}if(isGlb)materialColorsEditor(body,o,get3dAsset(o.model3dId||o.assetId))});
 // Bone Socket (weapon, prop on a hand…): a 3D tool, it was only reached after the 3D branch had returned.
 renderBoneSocketInspector(root,o);
 const del3d=document.createElement('button');del3d.className='delete-object';del3d.textContent='Supprimer objet 3D';del3d.disabled=state.playing;del3d.onclick=()=>deleteInspectedObject(o);root.append(del3d);mountAuthoringAudit(root,o);finishInspector(root,o);

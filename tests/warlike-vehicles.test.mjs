@@ -1,0 +1,100 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
+import {parseGlb,realModels3d} from '../js/assets/real-models-3d.js';
+import {sampleRigPose,deformGlbParts} from '../js/core/gltf-animation.js';
+import {modelMaterials,assetMaterialPalettes} from '../js/core/model-material-colors.js';
+import {warlikeVehicleModels3d,warlikeVehicleFamilies} from '../js/assets/warlike-vehicles.js';
+import {warlikeVehicleSprites2d} from '../js/assets/warlike-vehicles-2d.js';
+import {catalog} from '../js/assets/catalog.js';
+import {FAMILIES,TRIANGLE_BUDGET,PALETTES} from '../scripts/assets/build-warlike-vehicles.mjs';
+
+const file=path=>new URL('../'+path.replace(/^\.\//,''),import.meta.url);
+const cache=new Map(),loadUrl=async url=>{if(!cache.has(url)){const b=readFileSync(file(url));cache.set(url,await parseGlb(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength)))}return cache.get(url)};
+const json=url=>{const b=readFileSync(file(url));return JSON.parse(b.subarray(20,20+b.readUInt32LE(12)).toString('utf8'))};
+const vehicles=warlikeVehicleModels3d.filter(e=>!e.variantOf),wrecks=warlikeVehicleModels3d.filter(e=>e.variantOf);
+const node=(g,name)=>g.rig.nodes.findIndex(n=>n.name===name),clipOf=(g,name)=>g.rig.animations.find(c=>c.name===name);
+const world=(g,clip,phase,name)=>{const i=node(g,name);assert.ok(i>=0,name);const c=clip?clipOf(g,clip):null;assert.ok(!clip||c,clip);return sampleRigPose(g.rig,c,c?c.duration*phase:0,{loop:false}).world[i]};
+const at=(g,clip,phase,name)=>{const m=world(g,clip,phase,name);return [m[12],m[13],m[14]]},dist=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
+
+test('the vehicle GLB files, their levels of detail, wrecks and catalogue are up to date with their recipes',()=>{
+ execFileSync(process.execPath,['scripts/assets/build-warlike-vehicles.mjs','--check'],{cwd:new URL('..',import.meta.url),stdio:'pipe'});
+ const specs=FAMILIES.flatMap(f=>f.vehicles);assert.deepEqual(vehicles.map(e=>e.id),specs.map(s=>'warlike-vehicle-'+s.id));assert.deepEqual(wrecks.map(e=>e.id),specs.map(s=>'warlike-vehicle-'+s.id+'-damaged'));
+ assert.equal(new Set(warlikeVehicleModels3d.map(e=>e.id)).size,warlikeVehicleModels3d.length);assert.deepEqual(warlikeVehicleFamilies.map(f=>f.lot),FAMILIES.map(f=>f.lot));
+ const atlas=JSON.parse(readFileSync(file('assets/free/warlike/military-vehicles/previews/atlas.json'),'utf8')).items;
+ for(const e of warlikeVehicleModels3d){assert.ok(realModels3d.includes(e),e.id+' is in the 3D catalogue');assert.ok(atlas[e.thumbnailUrl?.split('/').pop()],e.id+' has a thumbnail');assert.equal(e.category,'Vehicles');assert.equal(e.license,'CC0-1.0')}
+});
+
+test('lot MIL.02: the fourteen tanks and armoured vehicles asked for, each a different machine',()=>{
+ const armor=vehicles.filter(e=>e.taxonomy.family==='armor');assert.equal(armor.length,14);
+ assert.deepEqual(armor.map(e=>e.id.replace('warlike-vehicle-','')),['light-tank','medium-tank','heavy-tank','main-battle-tank','tank-destroyer','ifv-tracked','ifv-wheeled','apc-tracked','apc-wheeled','amphibious-armor','recon-armor','command-armor','recovery-armor','engineer-armor']);
+ const of=id=>armor.find(e=>e.id==='warlike-vehicle-'+id),len=e=>e.placeSize[2],has=(id,part)=>of(id).parts.includes(part);
+ // Size follows the class; running gear and equipment follow the role.
+ assert.ok(of('heavy-tank').collider.size[0]>of('medium-tank').collider.size[0]&&of('medium-tank').collider.size[0]>of('light-tank').collider.size[0]);assert.ok(len(of('main-battle-tank'))>len(of('light-tank')));
+ for(const id of ['light-tank','medium-tank','heavy-tank','main-battle-tank','ifv-tracked','ifv-wheeled','amphibious-armor','recon-armor'])assert.ok(has(id,'Turret')&&has(id,'Barrel'),id+' has a turret and a gun');
+ assert.ok(!has('tank-destroyer','Turret')&&has('tank-destroyer','Mount')&&has('tank-destroyer','Barrel'),'a casemate, not a turret');
+ for(const id of ['ifv-wheeled','apc-wheeled','recon-armor']){assert.ok(!has(id,'Track_L'),id+' has no tracks');assert.ok(of(id).parts.filter(p=>p.startsWith('Wheel_')).length>=6,id)}
+ assert.equal(of('ifv-wheeled').parts.filter(p=>p.startsWith('Wheel_')).length,8);
+ for(const id of ['light-tank','heavy-tank','apc-tracked','command-armor','recovery-armor','engineer-armor'])for(const part of ['Track_L','Track_R','Sprocket_L','Idler_R','Wheel_L1','Wheel_R1'])assert.ok(has(id,part),id+' '+part);
+ assert.equal(of('heavy-tank').parts.filter(p=>/^Wheel_L\d/.test(p)).length,7);assert.equal(of('light-tank').parts.filter(p=>/^Wheel_L\d/.test(p)).length,5);
+ for(const id of ['ifv-tracked','ifv-wheeled','apc-tracked','apc-wheeled','amphibious-armor'])assert.ok(has(id,'Ramp')&&of(id).passengers>=7&&of(id).sockets.includes('Socket_Passengers'),id+' carries troops');
+ assert.ok(has('amphibious-armor','TrimVane'));assert.ok(has('recon-armor','Mast')&&has('recon-armor','Sensor'));assert.ok(has('command-armor','Mast')&&has('command-armor','Dish'));
+ assert.ok(has('recovery-armor','CraneBase')&&has('recovery-armor','CraneBoom')&&has('recovery-armor','Spade'));assert.ok(has('engineer-armor','Blade')&&has('engineer-armor','Arm1')&&has('engineer-armor','Arm2')&&has('engineer-armor','Bucket'));
+});
+
+test('every vehicle is a tree of independent parts the engine reads: nodes, sockets, materials, budget, collider',async()=>{
+ for(const entry of vehicles){const g=await loadUrl(entry.url),j=json(entry.url),info=j.asset.extras.warlikeVehicle;assert.deepEqual(g.materialWarnings,[],entry.id);assert.ok(g.rig,entry.id+' has a rig');
+  assert.ok(!j.skins,entry.id+' is rigid: no skin');assert.deepEqual(info.parts,entry.parts);assert.equal(info.fictional,true);assert.equal(info.units,'metres');
+  for(const part of entry.parts){const n=j.nodes.find(x=>x.name===part);assert.ok(n&&n.mesh!==undefined,entry.id+' '+part+' is a mesh node');assert.ok(node(g,part)>=0,entry.id+' '+part)}
+  for(const socket of entry.sockets){const n=j.nodes.find(x=>x.name===socket);assert.ok(n&&n.mesh===undefined,entry.id+' '+socket+' is an empty node')}
+  for(const socket of ['Socket_Driver','Socket_Commander','Socket_Exhaust'])assert.ok(entry.sockets.includes(socket),entry.id+' '+socket);
+  // Pivots: a wheel turns about its axle, the turret about its ring.
+  const wheel=entry.parts.find(p=>p.startsWith('Wheel_')),w=j.nodes.find(x=>x.name===wheel).translation;assert.ok(Math.abs(w[0])>.8&&w[1]>.25&&w[1]<.7,entry.id+' wheel pivot at the axle');
+  const names=modelMaterials(g).map(m=>m.name);for(const m of ['Paint1','Paint2','Paint3','Rubber'])assert.ok(names.includes(m),entry.id+' '+m);
+  const palettes=assetMaterialPalettes(entry);assert.ok(Object.keys(palettes).filter(k=>k.startsWith('faction · ')).length===7,entry.id+' seven factions');for(const colours of Object.values(palettes))for(const m of Object.keys(colours))assert.ok(['Paint1','Paint2','Paint3','Insignia'].includes(m));
+  assert.ok(entry.triangles>3000&&entry.triangles<=TRIANGLE_BUDGET,entry.id+' '+entry.triangles);assert.ok(entry.primitives<=160,entry.id+' '+entry.primitives+' draw calls');
+  // Real size: a few metres long, on the ground.
+  const s=entry.collider.size;assert.equal(entry.collider.shape,'box');assert.ok(s[2]>4.5&&s[2]<11&&s[0]>2.4&&s[0]<4.6&&s[1]>1.8&&s[1]<5.5,entry.id+' size '+s);
+  let low=1e9;for(const v of deformGlbParts(g,sampleRigPose(g.rig,null,0,{loop:false})))for(let i=1;i<v.length;i+=6)low=Math.min(low,v[i]*g.normalizationScale+g.normalizationCenter[1]);assert.ok(Math.abs(low)<.03,entry.id+' stands on the ground ('+low.toFixed(3)+')')}
+ assert.equal(Object.keys(PALETTES).length,13);
+});
+
+test('clips move the parts they name and nothing else: wheels spin, turrets turn, guns recoil, ramps open',async()=>{
+ for(const entry of vehicles){const g=await loadUrl(entry.url),names=g.rig.animations.map(c=>c.name);assert.deepEqual(names,entry.animationClips,entry.id);for(const c of ['Drive','Reverse'])assert.ok(names.includes(c),entry.id+' '+c);
+  const wheel=entry.parts.find(p=>p.startsWith('Wheel_')),m0=world(g,'Drive',0,wheel),m1=world(g,'Drive',.125,wheel);assert.ok(dist([m0[12],m0[13],m0[14]],[m1[12],m1[13],m1[14]])<1e-5,entry.id+' the wheel stays on its axle');
+  assert.ok(Math.abs(m0[5]-m1[5])>.1,entry.id+' the wheel spins');const r=world(g,'Reverse',.125,wheel);assert.ok(Math.sign(r[6])===-Math.sign(m1[6]),entry.id+' reverse spins the other way');
+  const hull0=world(g,'Drive',.3,'Hull');assert.ok(Math.abs(hull0[12])+Math.abs(hull0[14])<1e-6,entry.id+' the hull does not move: the game moves the vehicle');
+  if(names.includes('TurretSweep')){const top=entry.parts.includes('Turret')?'Turret':'Cupola',a=at(g,'TurretSweep',0,'Socket_Muzzle'),b=at(g,'TurretSweep',.25,'Socket_Muzzle');assert.ok(dist(a,b)>.5,entry.id+' the muzzle swings with the '+top);assert.ok(Math.abs(a[1]-b[1])<1e-4);
+   assert.ok(dist(at(g,'TurretSweep',0,wheel),at(g,'TurretSweep',.25,wheel))<1e-6,entry.id+' the wheels do not follow the turret')}
+  if(names.includes('GunElevate'))assert.ok(at(g,'GunElevate',.3,'Socket_Muzzle')[1]>at(g,'GunElevate',0,'Socket_Muzzle')[1]+.15,entry.id+' the gun rises');
+  if(names.includes('Fire')){const a=at(g,'Fire',0,'Barrel'),b=at(g,'Fire',.08,'Barrel');assert.ok(a[2]-b[2]>.1,entry.id+' recoil');assert.ok(dist(a,at(g,'Fire',1,'Barrel'))<1e-5,entry.id+' the gun returns')}
+  if(names.includes('RampOpen')){const before=deformGlbParts(g,sampleRigPose(g.rig,null,0,{loop:false})),after=deformGlbParts(g,sampleRigPose(g.rig,clipOf(g,'RampOpen'),clipOf(g,'RampOpen').duration,{loop:false}));let moved=0,minZ=1e9;
+   g.parts.forEach((p,i)=>{if(p.motion?.nodeIndex===node(g,'Ramp'))for(let k=0;k<after[i].length;k+=6){moved=Math.max(moved,Math.abs(after[i][k+2]-before[i][k+2]));minZ=Math.min(minZ,after[i][k+1])}});assert.ok(moved*g.normalizationScale>.5,entry.id+' the ramp swings down')}
+  if(names.includes('MastRaise'))assert.ok(at(g,'MastRaise',1,'Mast')[1]>at(g,'MastRaise',0,'Mast')[1]+1.2,entry.id+' the mast rises');
+  if(names.includes('CraneLift'))assert.ok(at(g,'CraneLift',1,'Socket_Hook')[1]>at(g,'CraneLift',0,'Socket_Hook')[1]+1.5,entry.id+' the crane lifts its hook');
+  if(names.includes('BladeLower'))assert.ok(at(g,'BladeLower',1,'Blade')[1]===at(g,'BladeLower',0,'Blade')[1]);
+  for(const name of names.filter(n=>['Drive','Reverse','TurretSweep','GunElevate','GunTraverse','SensorScan','CraneTurn','ArmTurn','ArmDig'].includes(n))){const a=sampleRigPose(g.rig,clipOf(g,name),0,{loop:false}),b=sampleRigPose(g.rig,clipOf(g,name),clipOf(g,name).duration,{loop:false});
+   for(const [i,m] of a.world.entries())for(let k=0;k<16;k++)assert.ok(Math.abs(m[k]-b.world[i][k])<2e-3,entry.id+' '+name+' loops ('+g.rig.nodes[i].name+')')}}
+});
+
+test('three levels of detail and a wreck for every vehicle',async()=>{
+ for(const entry of vehicles){assert.equal(entry.lods.length,2,entry.id);const g=await loadUrl(entry.url);
+  assert.ok(entry.lods[0].triangles<.72*entry.triangles&&entry.lods[1].triangles<.4*entry.triangles&&entry.lods[1].triangles<.62*entry.lods[0].triangles,entry.id+' '+entry.triangles+' / '+entry.lods.map(l=>l.triangles));assert.ok(entry.lods[1].distance>entry.lods[0].distance);
+  for(const lod of entry.lods){const low=await loadUrl(lod.url),lj=json(lod.url);assert.equal(lj.asset.extras.warlikeVehicle.lod,lod.level);assert.deepEqual(low.rig.animations.map(c=>c.name),entry.animationClips,entry.id+' LOD '+lod.level+' same clips');
+   // The main moving parts and every socket survive at every level; only small parts go.
+   for(const part of entry.parts.filter(p=>!p.startsWith('Roller_')))assert.ok(node(low,part)>=0,entry.id+' LOD '+lod.level+' keeps the node '+part);for(const s of entry.sockets)assert.ok(node(low,s)>=0,entry.id+' LOD '+lod.level+' '+s);
+   assert.ok(Math.abs(low.normalizationScale-g.normalizationScale)<.12*g.normalizationScale,entry.id+' LOD '+lod.level+' same size');for(const m of modelMaterials(low))assert.ok(modelMaterials(g).some(x=>x.name===m.name),entry.id+' '+m.name)}
+  const wreck=wrecks.find(e=>e.variantOf===entry.id);assert.equal(entry.damaged.id,wreck.id);assert.equal(entry.damaged.url,wreck.url);const w=await loadUrl(wreck.url),wj=json(wreck.url);
+  assert.ok(!wj.animations,wreck.id+' is static');assert.deepEqual(wreck.animationClips,[]);const mats=modelMaterials(w).map(m=>m.name);assert.ok(mats.includes('Burnt')&&mats.includes('Rust'),wreck.id+' is burnt and rusted');assert.ok(!mats.includes('Glass')&&!mats.includes('Light'),wreck.id+' has no glass or lamp left');
+  assert.ok(wreck.triangles<=entry.triangles,wreck.id+' lost parts');assert.equal(wreck.taxonomy.variant,'damaged');
+  if(entry.parts.includes('Turret')){const t=wj.nodes.find(n=>n.name==='Turret');assert.ok(t.rotation&&Math.abs(t.rotation[1])>.1,wreck.id+' the turret is knocked askew')}}
+});
+
+test('2D and 2.5D: every vehicle has a side, a top and an isometric sprite at 32 px per metre, linked to its model',()=>{
+ assert.equal(warlikeVehicleSprites2d.length,vehicles.length*3);
+ for(const e of vehicles)for(const view of ['side','top','iso']){const s=warlikeVehicleSprites2d.find(x=>x.model3dId===e.id&&x.view===view);assert.ok(s,e.id+' '+view);assert.ok(catalog.includes(s));
+  const png=readFileSync(file(s.spriteUrl));assert.equal(png.readUInt32BE(0),0x89504e47);assert.equal(png.readUInt32BE(16),s.width);assert.equal(png.readUInt32BE(20),s.height);assert.equal(png[25],6,'RGBA');
+  if(view==='side'){const want=e.collider.size[2]*32;assert.ok(Math.abs(s.width-want)<.12*want+6,e.id+' side sprite length '+s.width+' for '+want.toFixed(0))}
+  if(view==='top'){const want=e.collider.size[0]*32;assert.ok(Math.abs(s.width-want)<.14*want+6,e.id+' top sprite width '+s.width+' for '+want.toFixed(0))}}
+});

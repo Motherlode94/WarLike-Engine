@@ -53,7 +53,7 @@ try{
  const zip=storedZipFiles(await readFile(path.join(root,'tests/fixtures/warlike-animated-sprites.zip')));
  const json=JSON.parse(new TextDecoder().decode(zip.get('heros.sprites.json')));
  const png=Buffer.from(zip.get('heros.png'));
- json.image='pivot-heros.png';json.pivot={x:.25,y:.75};
+ json.image='pivot-heros.png';json.pivot={x:.25,y:.75};json.warlikeOriginals={pixelsPerMeter:32};
  await page.evaluate(new Function(`return (async()=>{const {state,notify}=await ${load('core/state.js')};state.entities.splice(0);state.selected=[];notify()})()`));
  await page.locator('.free-sprite-import input[type=file]').setInputFiles([
   {name:'pivot-heros.png',mimeType:'image/png',buffer:png},
@@ -62,6 +62,7 @@ try{
  imported=await until(page,sprite);
  assert.equal(imported.name,'pivot-heros');
  assert.deepEqual(imported.pivot,[.25,.75],'native PNG + JSON import keeps pivot');
+ assert.deepEqual([imported.w,imported.h],[16,16],'8px cell at 32 px/m is 16 scene units');
  checks.push('native import: pivot (0.25, 0.75) applied to Sprite Renderer');
  // ---- 2. Inspector and SpriteFrames ----------------------------------------------------------------------------
  await page.evaluate(new Function('id',`return (async()=>{const {state,notify}=await ${load('core/state.js')};const o=state.entities.find(e=>e.id===id);o.w=96;o.h=96;o.x=300;o.y=200;state.selected=[id];notify()})()`),imported.id);

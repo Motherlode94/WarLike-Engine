@@ -1,0 +1,6502 @@
+{
+ "schema": "warlike.master-models.v1",
+ "collection": "WarLike Originals",
+ "units": "metres",
+ "facing": "+Z",
+ "up": "+Y",
+ "origin": "on the ground, at the centre of the vehicle",
+ "spritePixelsPerMetre": 32,
+ "bodyMotion": "in place: no clip moves Hull; the engine drives the car",
+ "recolourable": [
+  "Paint1",
+  "Paint2",
+  "Paint3",
+  "Insignia"
+ ],
+ "maskEncoding": "masks/<view>/<id>.png has the size of the sprite: R, G, B = coverage of Paint1, Paint2, Paint3; Insignia = white (min of R, G, B)",
+ "palettes": {
+  "livrée · rouge": {
+   "Paint1": "#c2261e",
+   "Paint2": "#f2f0e8",
+   "Paint3": "#1b1c1e"
+  },
+  "livrée · bleu": {
+   "Paint1": "#1f3f8f",
+   "Paint2": "#e0b020",
+   "Paint3": "#1b1c1e"
+  },
+  "livrée · jaune": {
+   "Paint1": "#e0b020",
+   "Paint2": "#1b1c1e",
+   "Paint3": "#1b1c1e"
+  },
+  "livrée · vert": {
+   "Paint1": "#1f5f3f",
+   "Paint2": "#f2f0e8",
+   "Paint3": "#1b1c1e"
+  },
+  "livrée · blanc": {
+   "Paint1": "#e8e6df",
+   "Paint2": "#c2261e",
+   "Paint3": "#1b1c1e"
+  },
+  "livrée · noir": {
+   "Paint1": "#1c1c1e",
+   "Paint2": "#e0b020",
+   "Paint3": "#3a3d42"
+  },
+  "livrée · orange": {
+   "Paint1": "#d9661f",
+   "Paint2": "#1f3f8f",
+   "Paint3": "#1b1c1e"
+  },
+  "livrée · violet": {
+   "Paint1": "#7a2f9a",
+   "Paint2": "#3fd0c0",
+   "Paint3": "#1b1c1e"
+  },
+  "livrée · argent": {
+   "Paint1": "#b9bcc0",
+   "Paint2": "#c2261e",
+   "Paint3": "#1b1c1e"
+  },
+  "livrée · ciel": {
+   "Paint1": "#5fa8d8",
+   "Paint2": "#d9661f",
+   "Paint3": "#e8e6df"
+  }
+ },
+ "controllers": [
+  {
+   "id": "warlike-vehicle-controller-gt-coupe",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse",
+    "Steer",
+    "DoorsOpen",
+    "HoodOpen",
+    "TrunkOpen"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "steer",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "doorsOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "hoodOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "trunkOpen",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-hypercar",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse",
+    "Steer",
+    "DoorsOpen",
+    "HoodOpen",
+    "TrunkOpen",
+    "WingBrake"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "steer",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "doorsOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "hoodOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "trunkOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "wingBrake",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-formula-racer",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse",
+    "Steer",
+    "WingOpen"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "steer",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "wingOpen",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-racing-kart",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse",
+    "Steer"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "steer",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-rallycross-buggy",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse",
+    "Steer"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "steer",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  }
+ ],
+ "models": [
+  {
+   "id": "warlike-racing-gt-coupe",
+   "name": "GT de compétition",
+   "category": "Vehicles",
+   "role": "gt",
+   "glb": {
+    "url": "./assets/free/warlike/racing-vehicles/gt-coupe.glb",
+    "bytes": 731644,
+    "sha256": "4f96f8b2496869ed68d5455051ed9127f997a6d05d9b51ba843adac288e7ef70",
+    "triangles": 16098
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/racing-vehicles/lod1/gt-coupe.glb",
+     "bytes": 482528,
+     "sha256": "8a7e05d84c961225c3ff107618eaf5fd9be3b57643455d37f652203341ceea85",
+     "triangles": 9488
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/racing-vehicles/lod2/gt-coupe.glb",
+     "bytes": 173828,
+     "sha256": "7287adc9da3ec077c462c2ec9003e242e6bfe308396421618f3b732d19b0970d",
+     "triangles": 3200
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/racing-vehicles/damaged/gt-coupe.glb",
+    "bytes": 663408,
+    "sha256": "75f334d21bcbb9aa39bb793a7e8770a08b2d203d3aff5b084b40cf5fea14885b"
+   },
+   "size": {
+    "width": 2.29,
+    "height": 1.381,
+    "length": 4.999
+   },
+   "bounds": {
+    "min": [
+     -1.145,
+     -0.001,
+     -2.429
+    ],
+    "max": [
+     1.145,
+     1.38,
+     2.57
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_L",
+     "parent": "Hull",
+     "pivot": [
+      0.916,
+      0.34,
+      1.38
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_FL",
+     "parent": "Steer_L",
+     "pivot": [
+      0.916,
+      0.34,
+      1.38
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_RL",
+     "parent": "Hull",
+     "pivot": [
+      0.9367,
+      0.34,
+      -1.32
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.916,
+      0.34,
+      1.38
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_FR",
+     "parent": "Steer_R",
+     "pivot": [
+      -0.916,
+      0.34,
+      1.38
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_RR",
+     "parent": "Hull",
+     "pivot": [
+      -0.9367,
+      0.34,
+      -1.32
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "SteeringWheel",
+     "parent": "Hull",
+     "pivot": [
+      0.42,
+      0.79,
+      -0.02
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0.42,
+      0.32,
+      -0.45
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.42,
+      1.08,
+      -0.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Door_FL",
+     "parent": "Hull",
+     "pivot": [
+      1.0005,
+      0.17,
+      0.44
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_FR",
+     "parent": "Hull",
+     "pivot": [
+      -1.0005,
+      0.17,
+      0.44
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Hood",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.8986,
+      0.55
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Trunk",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.9358,
+      -1.67
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_L",
+     "parent": "Hull",
+     "pivot": [
+      0.5508,
+      0.561,
+      2.32
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.5508,
+      0.561,
+      2.32
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      1.04,
+      0.2,
+      -0.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      -0.5004,
+      0.21,
+      -2.36
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Chase",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.16,
+      -5.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.9,
+      -1.8
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 0.6,
+     "loop": true,
+     "nodes": [
+      "Wheel_FL",
+      "Wheel_RL",
+      "Wheel_FR",
+      "Wheel_RR"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.2,
+     "loop": true,
+     "nodes": [
+      "Wheel_FL",
+      "Wheel_RL",
+      "Wheel_FR",
+      "Wheel_RR"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer_L",
+      "Steer_R",
+      "SteeringWheel"
+     ]
+    },
+    {
+     "name": "DoorsOpen",
+     "duration": 1,
+     "loop": false,
+     "nodes": [
+      "Door_FL",
+      "Door_FR"
+     ]
+    },
+    {
+     "name": "HoodOpen",
+     "duration": 1.2,
+     "loop": false,
+     "nodes": [
+      "Hood"
+     ]
+    },
+    {
+     "name": "TrunkOpen",
+     "duration": 1.2,
+     "loop": false,
+     "nodes": [
+      "Trunk"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Carbon",
+     "color": "#1b1c1e"
+    },
+    {
+     "name": "Paint1",
+     "color": "#c2261e"
+    },
+    {
+     "name": "Paint2",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Steel",
+     "color": "#9aa0a6"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Rim",
+     "color": "#c9ccd0"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "Seat",
+     "color": "#2b2b2e"
+    },
+    {
+     "name": "Interior",
+     "color": "#232325"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Cage",
+     "color": "#b9bcc0"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Paint3",
+     "color": "#1b1c1e"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-gt-coupe",
+   "pack": "warlike-racing-vehicles",
+   "packName": "WarLike Originals · Course",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "racing",
+    "arcade",
+    "simulation"
+   ],
+   "tags": [
+    "véhicule",
+    "course",
+    "compétition",
+    "jouable",
+    "gt",
+    "circuit"
+   ],
+   "taxonomy": {
+    "games": [
+     "redline"
+    ],
+    "universe": "redline",
+    "family": "racing-vehicles",
+    "lot": "VEH.02",
+    "role": "gt"
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/racing-vehicles/side/gt-coupe.png",
+     "width": 160,
+     "height": 49,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/racing-vehicles/masks/side/gt-coupe.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/racing-vehicles/top/gt-coupe.png",
+     "width": 74,
+     "height": 160,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/racing-vehicles/masks/top/gt-coupe.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/racing-vehicles/iso/gt-coupe.png",
+     "width": 152,
+     "height": 113,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/racing-vehicles/masks/iso/gt-coupe.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-racing-supercar",
+   "name": "Supercar à moteur central",
+   "category": "Vehicles",
+   "role": "supercar",
+   "glb": {
+    "url": "./assets/free/warlike/racing-vehicles/supercar.glb",
+    "bytes": 690484,
+    "sha256": "396d162d4c9689ceb473fa4f04f9d6b267441c59ea20a710480595acf2ccf483",
+    "triangles": 15286
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/racing-vehicles/lod1/supercar.glb",
+     "bytes": 444688,
+     "sha256": "8f3223841bc239015b7a9f274dce36e24c84497664033c7ba931a278386386d7",
+     "triangles": 8776
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/racing-vehicles/lod2/supercar.glb",
+     "bytes": 161220,
+     "sha256": "36833ba4adc84387daf70a4c0589787c65fec2f33a07c6f362eca88093929bfc",
+     "triangles": 2936
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/racing-vehicles/damaged/supercar.glb",
+    "bytes": 626132,
+    "sha256": "88fa7f7e73e3792ce9418616826ca3abeb680bb5dacbec39bef8696836f6c9db"
+   },
+   "size": {
+    "width": 2.316,
+    "height": 1.179,
+    "length": 4.839
+   },
+   "bounds": {
+    "min": [
+     -1.158,
+     -0.001,
+     -2.379
+    ],
+    "max": [
+     1.158,
+     1.178,
+     2.46
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_L",
+     "parent": "Hull",
+     "pivot": [
+      0.916,
+      0.34,
+      1.27
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_FL",
+     "parent": "Steer_L",
+     "pivot": [
+      0.916,
+      0.34,
+      1.27
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_RL",
+     "parent": "Hull",
+     "pivot": [
+      0.9232,
+      0.36,
+      -1.38
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.916,
+      0.34,
+      1.27
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_FR",
+     "parent": "Steer_R",
+     "pivot": [
+      -0.916,
+      0.34,
+      1.27
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_RR",
+     "parent": "Hull",
+     "pivot": [
+      -0.9232,
+      0.36,
+      -1.38
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "SteeringWheel",
+     "parent": "Hull",
+     "pivot": [
+      0.4242,
+      0.73,
+      0.34
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0.4242,
+      0.32,
+      -0.09
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.4242,
+      1.02,
+      -0.14
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Door_FL",
+     "parent": "Hull",
+     "pivot": [
+      1.0198,
+      0.17,
+      0.8
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_FR",
+     "parent": "Hull",
+     "pivot": [
+      -1.0198,
+      0.17,
+      0.8
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Hood",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.8341,
+      0.91
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Trunk",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.8956,
+      -1.72
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_L",
+     "parent": "Hull",
+     "pivot": [
+      0.5556,
+      0.5205,
+      2.27
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.5556,
+      0.5205,
+      2.27
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      -0.12,
+      0.42,
+      -2.38
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      -0.5067,
+      0.21,
+      -2.31
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Chase",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.06,
+      -5.45
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.86,
+      -1.75
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 0.6,
+     "loop": true,
+     "nodes": [
+      "Wheel_FL",
+      "Wheel_RL",
+      "Wheel_FR",
+      "Wheel_RR"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.2,
+     "loop": true,
+     "nodes": [
+      "Wheel_FL",
+      "Wheel_RL",
+      "Wheel_FR",
+      "Wheel_RR"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer_L",
+      "Steer_R",
+      "SteeringWheel"
+     ]
+    },
+    {
+     "name": "DoorsOpen",
+     "duration": 1,
+     "loop": false,
+     "nodes": [
+      "Door_FL",
+      "Door_FR"
+     ]
+    },
+    {
+     "name": "HoodOpen",
+     "duration": 1.2,
+     "loop": false,
+     "nodes": [
+      "Hood"
+     ]
+    },
+    {
+     "name": "TrunkOpen",
+     "duration": 1.2,
+     "loop": false,
+     "nodes": [
+      "Trunk"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Carbon",
+     "color": "#1b1c1e"
+    },
+    {
+     "name": "Paint1",
+     "color": "#e0a020"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Steel",
+     "color": "#9aa0a6"
+    },
+    {
+     "name": "Paint2",
+     "color": "#1b1c1e"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Rim",
+     "color": "#c9ccd0"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "Seat",
+     "color": "#2b2b2e"
+    },
+    {
+     "name": "Interior",
+     "color": "#232325"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Paint3",
+     "color": "#1b1c1e"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-gt-coupe",
+   "pack": "warlike-racing-vehicles",
+   "packName": "WarLike Originals · Course",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "racing",
+    "arcade",
+    "simulation"
+   ],
+   "tags": [
+    "véhicule",
+    "course",
+    "compétition",
+    "jouable",
+    "supercar",
+    "route"
+   ],
+   "taxonomy": {
+    "games": [
+     "redline"
+    ],
+    "universe": "redline",
+    "family": "racing-vehicles",
+    "lot": "VEH.02",
+    "role": "supercar"
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/racing-vehicles/side/supercar.png",
+     "width": 155,
+     "height": 41,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/racing-vehicles/masks/side/supercar.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/racing-vehicles/top/supercar.png",
+     "width": 75,
+     "height": 155,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/racing-vehicles/masks/top/supercar.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/racing-vehicles/iso/supercar.png",
+     "width": 148,
+     "height": 103,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/racing-vehicles/masks/iso/supercar.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-racing-hypercar",
+   "name": "Hypercar",
+   "category": "Vehicles",
+   "role": "hypercar",
+   "glb": {
+    "url": "./assets/free/warlike/racing-vehicles/hypercar.glb",
+    "bytes": 768040,
+    "sha256": "bd06b86976352ead1c598ff478e746a0dad1899c95b191561ed80050c59ec690",
+    "triangles": 16694
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/racing-vehicles/lod1/hypercar.glb",
+     "bytes": 466152,
+     "sha256": "14260c41ef45faf68c2bd9d6a9f202e901d55c4f623ff480b976471eec4f348b",
+     "triangles": 9156
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/racing-vehicles/lod2/hypercar.glb",
+     "bytes": 163156,
+     "sha256": "9396a3fdb0fa64d2f05265db4c44abcc5cb3e6a50060fc98fb902a126133ec41",
+     "triangles": 2956
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/racing-vehicles/damaged/hypercar.glb",
+    "bytes": 676344,
+    "sha256": "9acf485a8fe8ccd94ecae6916bf979d2ffcbae956c4268266b05350194f225f1"
+   },
+   "size": {
+    "width": 2.356,
+    "height": 1.21,
+    "length": 5.109
+   },
+   "bounds": {
+    "min": [
+     -1.178,
+     -0.001,
+     -2.504
+    ],
+    "max": [
+     1.178,
+     1.209,
+     2.605
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_L",
+     "parent": "Hull",
+     "pivot": [
+      0.952,
+      0.35,
+      1.375
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_FL",
+     "parent": "Steer_L",
+     "pivot": [
+      0.952,
+      0.35,
+      1.375
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_RL",
+     "parent": "Hull",
+     "pivot": [
+      0.9427,
+      0.37,
+      -1.375
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.952,
+      0.35,
+      1.375
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_FR",
+     "parent": "Steer_R",
+     "pivot": [
+      -0.952,
+      0.35,
+      1.375
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_RR",
+     "parent": "Hull",
+     "pivot": [
+      -0.9427,
+      0.37,
+      -1.375
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "SteeringWheel",
+     "parent": "Hull",
+     "pivot": [
+      0.4326,
+      0.67,
+      0.38
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0.4326,
+      0.32,
+      -0.05
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.4326,
+      0.96,
+      -0.1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Door_FL",
+     "parent": "Hull",
+     "pivot": [
+      1.0429,
+      0.17,
+      0.84
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_FR",
+     "parent": "Hull",
+     "pivot": [
+      -1.0429,
+      0.17,
+      0.84
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Hood",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.7821,
+      0.95
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Trunk",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.8359,
+      -1.82
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_L",
+     "parent": "Hull",
+     "pivot": [
+      0.5671,
+      0.479,
+      2.395
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.5671,
+      0.479,
+      2.395
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.5,
+      -2.51
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      -0.5157,
+      0.21,
+      -2.435
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Wing",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.98,
+      -2.075
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Camera_Chase",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2,
+      -5.575
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.8,
+      -1.875
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 0.6,
+     "loop": true,
+     "nodes": [
+      "Wheel_FL",
+      "Wheel_RL",
+      "Wheel_FR",
+      "Wheel_RR"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.2,
+     "loop": true,
+     "nodes": [
+      "Wheel_FL",
+      "Wheel_RL",
+      "Wheel_FR",
+      "Wheel_RR"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer_L",
+      "Steer_R",
+      "SteeringWheel"
+     ]
+    },
+    {
+     "name": "DoorsOpen",
+     "duration": 1,
+     "loop": false,
+     "nodes": [
+      "Door_FL",
+      "Door_FR"
+     ]
+    },
+    {
+     "name": "HoodOpen",
+     "duration": 1.2,
+     "loop": false,
+     "nodes": [
+      "Hood"
+     ]
+    },
+    {
+     "name": "TrunkOpen",
+     "duration": 1.2,
+     "loop": false,
+     "nodes": [
+      "Trunk"
+     ]
+    },
+    {
+     "name": "WingBrake",
+     "duration": 0.4,
+     "loop": false,
+     "nodes": [
+      "Wing"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Carbon",
+     "color": "#1b1c1e"
+    },
+    {
+     "name": "Paint1",
+     "color": "#1f3f8f"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Steel",
+     "color": "#9aa0a6"
+    },
+    {
+     "name": "Paint2",
+     "color": "#e0b020"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Rim",
+     "color": "#c9ccd0"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "Seat",
+     "color": "#2b2b2e"
+    },
+    {
+     "name": "Interior",
+     "color": "#232325"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Paint3",
+     "color": "#1b1c1e"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-hypercar",
+   "pack": "warlike-racing-vehicles",
+   "packName": "WarLike Originals · Course",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "racing",
+    "arcade",
+    "simulation"
+   ],
+   "tags": [
+    "véhicule",
+    "course",
+    "compétition",
+    "jouable",
+    "hypercar",
+    "endurance"
+   ],
+   "taxonomy": {
+    "games": [
+     "redline"
+    ],
+    "universe": "redline",
+    "family": "racing-vehicles",
+    "lot": "VEH.02",
+    "role": "hypercar"
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/racing-vehicles/side/hypercar.png",
+     "width": 164,
+     "height": 42,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/racing-vehicles/masks/side/hypercar.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/racing-vehicles/top/hypercar.png",
+     "width": 76,
+     "height": 164,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/racing-vehicles/masks/top/hypercar.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/racing-vehicles/iso/hypercar.png",
+     "width": 157,
+     "height": 108,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/racing-vehicles/masks/iso/hypercar.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-racing-muscle-car",
+   "name": "Muscle car de course",
+   "category": "Vehicles",
+   "role": "muscle",
+   "glb": {
+    "url": "./assets/free/warlike/racing-vehicles/muscle-car.glb",
+    "bytes": 590904,
+    "sha256": "dc2c23460ea1e474bad1c7fcd0df6c31f549c4760e3d1b19e5e2bd1c40ea9b5b",
+    "triangles": 13862
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/racing-vehicles/lod1/muscle-car.glb",
+     "bytes": 404992,
+     "sha256": "80b015c8bce41cbb9372db8793383fe9dc9054fd3ff919dfed9dbaba8c393aa2",
+     "triangles": 8176
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/racing-vehicles/lod2/muscle-car.glb",
+     "bytes": 157600,
+     "sha256": "c7825820e5b2ab3f9cb945e530277ca4e00ae7cbf6c52af32e0968cbcfbc9aae",
+     "triangles": 2924
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/racing-vehicles/damaged/muscle-car.glb",
+    "bytes": 541348,
+    "sha256": "e2401a7f711d4cb3e8ec702609b1d4f592cda3c5b3c45dafcf4ad438ba396445"
+   },
+   "size": {
+    "width": 2.271,
+    "height": 1.324,
+    "length": 5.16
+   },
+   "bounds": {
+    "min": [
+     -1.136,
+     -0.001,
+     -2.52
+    ],
+    "max": [
+     1.136,
+     1.323,
+     2.64
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_L",
+     "parent": "Hull",
+     "pivot": [
+      0.892,
+      0.35,
+      1.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_FL",
+     "parent": "Steer_L",
+     "pivot": [
+      0.892,
+      0.35,
+      1.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_RL",
+     "parent": "Hull",
+     "pivot": [
+      0.8729,
+      0.35,
+      -1.35
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.892,
+      0.35,
+      1.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_FR",
+     "parent": "Steer_R",
+     "pivot": [
+      -0.892,
+      0.35,
+      1.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_RR",
+     "parent": "Hull",
+     "pivot": [
+      -0.8729,
+      0.35,
+      -1.35
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "SteeringWheel",
+     "parent": "Hull",
+     "pivot": [
+      0.4158,
+      0.85,
+      -0.1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0.4158,
+      0.32,
+      -0.53
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.4158,
+      1.14,
+      -0.58
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Door_FL",
+     "parent": "Hull",
+     "pivot": [
+      0.9901,
+      0.17,
+      0.36
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_FR",
+     "parent": "Hull",
+     "pivot": [
+      -0.9901,
+      0.17,
+      0.36
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Hood",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.9639,
+      0.47
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Trunk",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.9768,
+      -1.54
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_L",
+     "parent": "Hull",
+     "pivot": [
+      0.567,
+      0.68,
+      2.47
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.567,
+      0.68,
+      2.47
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      1.05,
+      0.2,
+      -0.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      -0.5168,
+      0.21,
+      -2.51
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Chase",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.2,
+      -5.65
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.94,
+      -1.95
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 0.6,
+     "loop": true,
+     "nodes": [
+      "Wheel_FL",
+      "Wheel_RL",
+      "Wheel_FR",
+      "Wheel_RR"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.2,
+     "loop": true,
+     "nodes": [
+      "Wheel_FL",
+      "Wheel_RL",
+      "Wheel_FR",
+      "Wheel_RR"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer_L",
+      "Steer_R",
+      "SteeringWheel"
+     ]
+    },
+    {
+     "name": "DoorsOpen",
+     "duration": 1,
+     "loop": false,
+     "nodes": [
+      "Door_FL",
+      "Door_FR"
+     ]
+    },
+    {
+     "name": "HoodOpen",
+     "duration": 1.2,
+     "loop": false,
+     "nodes": [
+      "Hood"
+     ]
+    },
+    {
+     "name": "TrunkOpen",
+     "duration": 1.2,
+     "loop": false,
+     "nodes": [
+      "Trunk"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Carbon",
+     "color": "#1b1c1e"
+    },
+    {
+     "name": "Paint1",
+     "color": "#1c1c1e"
+    },
+    {
+     "name": "Paint2",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Steel",
+     "color": "#9aa0a6"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Rim",
+     "color": "#c9ccd0"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "Seat",
+     "color": "#2b2b2e"
+    },
+    {
+     "name": "Interior",
+     "color": "#232325"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Cage",
+     "color": "#b9bcc0"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Paint3",
+     "color": "#1b1c1e"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-gt-coupe",
+   "pack": "warlike-racing-vehicles",
+   "packName": "WarLike Originals · Course",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "racing",
+    "arcade",
+    "simulation"
+   ],
+   "tags": [
+    "véhicule",
+    "course",
+    "compétition",
+    "jouable",
+    "muscle",
+    "dragster"
+   ],
+   "taxonomy": {
+    "games": [
+     "redline"
+    ],
+    "universe": "redline",
+    "family": "racing-vehicles",
+    "lot": "VEH.02",
+    "role": "muscle"
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/racing-vehicles/side/muscle-car.png",
+     "width": 165,
+     "height": 46,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/racing-vehicles/masks/side/muscle-car.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/racing-vehicles/top/muscle-car.png",
+     "width": 73,
+     "height": 165,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/racing-vehicles/masks/top/muscle-car.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/racing-vehicles/iso/muscle-car.png",
+     "width": 157,
+     "height": 101,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/racing-vehicles/masks/iso/muscle-car.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-racing-rally-car",
+   "name": "Voiture de rallye",
+   "category": "Vehicles",
+   "role": "rally",
+   "glb": {
+    "url": "./assets/free/warlike/racing-vehicles/rally-car.glb",
+    "bytes": 666632,
+    "sha256": "b18d2f4642ae05dfe7ba985c5642c126863eaa8d3999216c5cc483a4d8b9fedb",
+    "triangles": 14790
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/racing-vehicles/lod1/rally-car.glb",
+     "bytes": 475244,
+     "sha256": "537146abc082dbdeb397a7cff55bc119b8e100a52d691311022390d77ef10b30",
+     "triangles": 9372
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/racing-vehicles/lod2/rally-car.glb",
+     "bytes": 185412,
+     "sha256": "08f592409215f8398ebe1241ba76af6ab8137206e6182abaabb0d4add6591ccb",
+     "triangles": 3400
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/racing-vehicles/damaged/rally-car.glb",
+    "bytes": 578012,
+    "sha256": "eab810675db2248692e36f99b59dfbf5e9be220659cbe095a6fe5358dff3f07e"
+   },
+   "size": {
+    "width": 2.161,
+    "height": 1.922,
+    "length": 4.314
+   },
+   "bounds": {
+    "min": [
+     -1.08,
+     -0.001,
+     -2.194
+    ],
+    "max": [
+     1.08,
+     1.921,
+     2.12
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_L",
+     "parent": "Hull",
+     "pivot": [
+      0.84,
+      0.33,
+      1.19
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_FL",
+     "parent": "Steer_L",
+     "pivot": [
+      0.84,
+      0.33,
+      1.19
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_RL",
+     "parent": "Hull",
+     "pivot": [
+      0.8498,
+      0.33,
+      -1.36
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.84,
+      0.33,
+      1.19
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_FR",
+     "parent": "Steer_R",
+     "pivot": [
+      -0.84,
+      0.33,
+      1.19
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_RR",
+     "parent": "Hull",
+     "pivot": [
+      -0.8498,
+      0.33,
+      -1.36
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "SteeringWheel",
+     "parent": "Hull",
+     "pivot": [
+      0.3906,
+      0.91,
+      0.1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0.3906,
+      0.41,
+      -0.33
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.3906,
+      1.2,
+      -0.38
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Door_FL",
+     "parent": "Hull",
+     "pivot": [
+      0.9336,
+      0.26,
+      0.56
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_FR",
+     "parent": "Hull",
+     "pivot": [
+      -0.9336,
+      0.26,
+      0.56
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Hood",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.0153,
+      0.67
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Trunk",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.3585,
+      -1.53
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_L",
+     "parent": "Hull",
+     "pivot": [
+      0.5124,
+      0.721,
+      2.07
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.5124,
+      0.721,
+      2.07
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0.4,
+      0.24,
+      -2.23
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      -0.4919,
+      0.3,
+      -2.11
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Chase",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.32,
+      -5.25
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.98,
+      -1.55
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 0.6,
+     "loop": true,
+     "nodes": [
+      "Wheel_FL",
+      "Wheel_RL",
+      "Wheel_FR",
+      "Wheel_RR"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.2,
+     "loop": true,
+     "nodes": [
+      "Wheel_FL",
+      "Wheel_RL",
+      "Wheel_FR",
+      "Wheel_RR"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer_L",
+      "Steer_R",
+      "SteeringWheel"
+     ]
+    },
+    {
+     "name": "DoorsOpen",
+     "duration": 1,
+     "loop": false,
+     "nodes": [
+      "Door_FL",
+      "Door_FR"
+     ]
+    },
+    {
+     "name": "HoodOpen",
+     "duration": 1.2,
+     "loop": false,
+     "nodes": [
+      "Hood"
+     ]
+    },
+    {
+     "name": "TrunkOpen",
+     "duration": 1.2,
+     "loop": false,
+     "nodes": [
+      "Trunk"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Carbon",
+     "color": "#1b1c1e"
+    },
+    {
+     "name": "Paint1",
+     "color": "#1f4f8f"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Steel",
+     "color": "#9aa0a6"
+    },
+    {
+     "name": "Paint2",
+     "color": "#e0b020"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Rim",
+     "color": "#c9ccd0"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "Paint3",
+     "color": "#1b1c1e"
+    },
+    {
+     "name": "Seat",
+     "color": "#2b2b2e"
+    },
+    {
+     "name": "Interior",
+     "color": "#232325"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Cage",
+     "color": "#b9bcc0"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-gt-coupe",
+   "pack": "warlike-racing-vehicles",
+   "packName": "WarLike Originals · Course",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "racing",
+    "arcade",
+    "simulation"
+   ],
+   "tags": [
+    "véhicule",
+    "course",
+    "compétition",
+    "jouable",
+    "rally",
+    "rallye",
+    "terre"
+   ],
+   "taxonomy": {
+    "games": [
+     "redline"
+    ],
+    "universe": "redline",
+    "family": "racing-vehicles",
+    "lot": "VEH.02",
+    "role": "rally"
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/racing-vehicles/side/rally-car.png",
+     "width": 138,
+     "height": 64,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/racing-vehicles/masks/side/rally-car.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/racing-vehicles/top/rally-car.png",
+     "width": 70,
+     "height": 138,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/racing-vehicles/masks/top/rally-car.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/racing-vehicles/iso/rally-car.png",
+     "width": 127,
+     "height": 100,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/racing-vehicles/masks/iso/rally-car.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-racing-touring-car",
+   "name": "Berline de tourisme",
+   "category": "Vehicles",
+   "role": "touring",
+   "glb": {
+    "url": "./assets/free/warlike/racing-vehicles/touring-car.glb",
+    "bytes": 711456,
+    "sha256": "06a9944738fa65813d59419b0d2976170433be5e7121fa4fb300902910ef07d4",
+    "triangles": 15918
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/racing-vehicles/lod1/touring-car.glb",
+     "bytes": 461168,
+     "sha256": "4ee752c7861237ba6caf36f2513e543c377be923b151a8a3d0ae97d8713e250c",
+     "triangles": 9160
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/racing-vehicles/lod2/touring-car.glb",
+     "bytes": 171964,
+     "sha256": "ac4f2d2a6e0acaa50635bbda3909e477eff717a4db48ecd0f1970bef0b2f4229",
+     "triangles": 3200
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/racing-vehicles/damaged/touring-car.glb",
+    "bytes": 608604,
+    "sha256": "256568f3581accebc43f4d96523cbbda8feff4b595996abc2314357811da74df"
+   },
+   "size": {
+    "width": 2.234,
+    "height": 1.461,
+    "length": 5.029
+   },
+   "bounds": {
+    "min": [
+     -1.117,
+     -0.001,
+     -2.454
+    ],
+    "max": [
+     1.117,
+     1.46,
+     2.575
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_L",
+     "parent": "Hull",
+     "pivot": [
+      0.9,
+      0.33,
+      1.405
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_FL",
+     "parent": "Steer_L",
+     "pivot": [
+      0.9,
+      0.33,
+      1.405
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_RL",
+     "parent": "Hull",
+     "pivot": [
+      0.9008,
+      0.33,
+      -1.345
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.9,
+      0.33,
+      1.405
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_FR",
+     "parent": "Steer_R",
+     "pivot": [
+      -0.9,
+      0.33,
+      1.405
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_RR",
+     "parent": "Hull",
+     "pivot": [
+      -0.9008,
+      0.33,
+      -1.345
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "SteeringWheel",
+     "parent": "Hull",
+     "pivot": [
+      0.4074,
+      0.87,
+      0.06
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0.4074,
+      0.32,
+      -0.37
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.4074,
+      1.16,
+      -0.42
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Door_FL",
+     "parent": "Hull",
+     "pivot": [
+      0.9708,
+      0.17,
+      0.52
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_FR",
+     "parent": "Hull",
+     "pivot": [
+      -0.9708,
+      0.17,
+      0.52
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Hood",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.9766,
+      0.63
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Trunk",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.0156,
+      -1.64
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_L",
+     "parent": "Hull",
+     "pivot": [
+      0.5344,
+      0.621,
+      2.345
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.5344,
+      0.621,
+      2.345
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      1.04,
+      0.2,
+      0.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      -0.4852,
+      0.21,
+      -2.385
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Chase",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.26,
+      -5.525
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.98,
+      -1.825
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 0.6,
+     "loop": true,
+     "nodes": [
+      "Wheel_FL",
+      "Wheel_RL",
+      "Wheel_FR",
+      "Wheel_RR"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.2,
+     "loop": true,
+     "nodes": [
+      "Wheel_FL",
+      "Wheel_RL",
+      "Wheel_FR",
+      "Wheel_RR"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer_L",
+      "Steer_R",
+      "SteeringWheel"
+     ]
+    },
+    {
+     "name": "DoorsOpen",
+     "duration": 1,
+     "loop": false,
+     "nodes": [
+      "Door_FL",
+      "Door_FR"
+     ]
+    },
+    {
+     "name": "HoodOpen",
+     "duration": 1.2,
+     "loop": false,
+     "nodes": [
+      "Hood"
+     ]
+    },
+    {
+     "name": "TrunkOpen",
+     "duration": 1.2,
+     "loop": false,
+     "nodes": [
+      "Trunk"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Carbon",
+     "color": "#1b1c1e"
+    },
+    {
+     "name": "Paint1",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Steel",
+     "color": "#9aa0a6"
+    },
+    {
+     "name": "Paint2",
+     "color": "#c2261e"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Rim",
+     "color": "#c9ccd0"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "Seat",
+     "color": "#2b2b2e"
+    },
+    {
+     "name": "Interior",
+     "color": "#232325"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Cage",
+     "color": "#b9bcc0"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Paint3",
+     "color": "#1b1c1e"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-gt-coupe",
+   "pack": "warlike-racing-vehicles",
+   "packName": "WarLike Originals · Course",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "racing",
+    "arcade",
+    "simulation"
+   ],
+   "tags": [
+    "véhicule",
+    "course",
+    "compétition",
+    "jouable",
+    "touring",
+    "tourisme",
+    "circuit"
+   ],
+   "taxonomy": {
+    "games": [
+     "redline"
+    ],
+    "universe": "redline",
+    "family": "racing-vehicles",
+    "lot": "VEH.02",
+    "role": "touring"
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/racing-vehicles/side/touring-car.png",
+     "width": 162,
+     "height": 51,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/racing-vehicles/masks/side/touring-car.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/racing-vehicles/top/touring-car.png",
+     "width": 72,
+     "height": 162,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/racing-vehicles/masks/top/touring-car.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/racing-vehicles/iso/touring-car.png",
+     "width": 151,
+     "height": 114,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/racing-vehicles/masks/iso/touring-car.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-racing-drift-car",
+   "name": "Voiture de drift",
+   "category": "Vehicles",
+   "role": "drift",
+   "glb": {
+    "url": "./assets/free/warlike/racing-vehicles/drift-car.glb",
+    "bytes": 620124,
+    "sha256": "9c8938f8febc215006dfc76e42cd7fbcd3b681e30ed4ffd5195934c0afee4ea8",
+    "triangles": 14174
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/racing-vehicles/lod1/drift-car.glb",
+     "bytes": 425940,
+     "sha256": "2868e957dd567da8c79714e28574a08bba94068eb9447d273d8f3264124aa77f",
+     "triangles": 8512
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/racing-vehicles/lod2/drift-car.glb",
+     "bytes": 160648,
+     "sha256": "ca72b76349bc0e8afcce700ebd250076bd0e67e3791c410a9be05c8273501de1",
+     "triangles": 2992
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/racing-vehicles/damaged/drift-car.glb",
+    "bytes": 535952,
+    "sha256": "31f8b3031b0efb8aa1390d91728f9a0d1e5b56b3fca870f929098d8880ead1a8"
+   },
+   "size": {
+    "width": 2.229,
+    "height": 1.521,
+    "length": 4.874
+   },
+   "bounds": {
+    "min": [
+     -1.114,
+     -0.001,
+     -2.394
+    ],
+    "max": [
+     1.114,
+     1.52,
+     2.48
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_L",
+     "parent": "Hull",
+     "pivot": [
+      0.904,
+      0.32,
+      1.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_FL",
+     "parent": "Steer_L",
+     "pivot": [
+      0.904,
+      0.32,
+      1.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_RL",
+     "parent": "Hull",
+     "pivot": [
+      0.9245,
+      0.32,
+      -1.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.904,
+      0.32,
+      1.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_FR",
+     "parent": "Steer_R",
+     "pivot": [
+      -0.904,
+      0.32,
+      1.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_RR",
+     "parent": "Hull",
+     "pivot": [
+      -0.9245,
+      0.32,
+      -1.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "SteeringWheel",
+     "parent": "Hull",
+     "pivot": [
+      0.4032,
+      0.81,
+      -0.04
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0.4032,
+      0.32,
+      -0.47
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.4032,
+      1.1,
+      -0.52
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Door_FL",
+     "parent": "Hull",
+     "pivot": [
+      0.9608,
+      0.17,
+      0.42
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_FR",
+     "parent": "Hull",
+     "pivot": [
+      -0.9608,
+      0.17,
+      0.42
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Hood",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.9169,
+      0.53
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Trunk",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.9355,
+      -1.57
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_L",
+     "parent": "Hull",
+     "pivot": [
+      0.5286,
+      0.561,
+      2.27
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.5286,
+      0.561,
+      2.27
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0.5,
+      0.2,
+      -2.43
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      -0.4805,
+      0.21,
+      -2.31
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Chase",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.18,
+      -5.45
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.9,
+      -1.75
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 0.6,
+     "loop": true,
+     "nodes": [
+      "Wheel_FL",
+      "Wheel_RL",
+      "Wheel_FR",
+      "Wheel_RR"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.2,
+     "loop": true,
+     "nodes": [
+      "Wheel_FL",
+      "Wheel_RL",
+      "Wheel_FR",
+      "Wheel_RR"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer_L",
+      "Steer_R",
+      "SteeringWheel"
+     ]
+    },
+    {
+     "name": "DoorsOpen",
+     "duration": 1,
+     "loop": false,
+     "nodes": [
+      "Door_FL",
+      "Door_FR"
+     ]
+    },
+    {
+     "name": "HoodOpen",
+     "duration": 1.2,
+     "loop": false,
+     "nodes": [
+      "Hood"
+     ]
+    },
+    {
+     "name": "TrunkOpen",
+     "duration": 1.2,
+     "loop": false,
+     "nodes": [
+      "Trunk"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Carbon",
+     "color": "#1b1c1e"
+    },
+    {
+     "name": "Paint1",
+     "color": "#7a2f9a"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Steel",
+     "color": "#9aa0a6"
+    },
+    {
+     "name": "Paint2",
+     "color": "#3fd0c0"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Rim",
+     "color": "#c9ccd0"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "Seat",
+     "color": "#2b2b2e"
+    },
+    {
+     "name": "Interior",
+     "color": "#232325"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Cage",
+     "color": "#b9bcc0"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Paint3",
+     "color": "#1b1c1e"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-gt-coupe",
+   "pack": "warlike-racing-vehicles",
+   "packName": "WarLike Originals · Course",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "racing",
+    "arcade",
+    "simulation"
+   ],
+   "tags": [
+    "véhicule",
+    "course",
+    "compétition",
+    "jouable",
+    "drift"
+   ],
+   "taxonomy": {
+    "games": [
+     "redline"
+    ],
+    "universe": "redline",
+    "family": "racing-vehicles",
+    "lot": "VEH.02",
+    "role": "drift"
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/racing-vehicles/side/drift-car.png",
+     "width": 157,
+     "height": 53,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/racing-vehicles/masks/side/drift-car.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/racing-vehicles/top/drift-car.png",
+     "width": 71,
+     "height": 157,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/racing-vehicles/masks/top/drift-car.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/racing-vehicles/iso/drift-car.png",
+     "width": 147,
+     "height": 115,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/racing-vehicles/masks/iso/drift-car.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-racing-stock-car",
+   "name": "Stock-car d'ovale",
+   "category": "Vehicles",
+   "role": "stock-car",
+   "glb": {
+    "url": "./assets/free/warlike/racing-vehicles/stock-car.glb",
+    "bytes": 584664,
+    "sha256": "8700403309f880e63c5e5737aaa80276ff45b2a56b9f2ce54e4de3ea2ef59f5a",
+    "triangles": 13722
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/racing-vehicles/lod1/stock-car.glb",
+     "bytes": 393960,
+     "sha256": "38203f817a06d1aef05256eedf249ef805023b9794e900bc7ab658195b361e47",
+     "triangles": 8036
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/racing-vehicles/lod2/stock-car.glb",
+     "bytes": 156208,
+     "sha256": "8a3e32eab51ee7330b8c9a1ceb31438fd60875844dae0059142f68850d8d60c7",
+     "triangles": 2944
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/racing-vehicles/damaged/stock-car.glb",
+    "bytes": 549916,
+    "sha256": "5ace743ffd1e12b002b8028281cbe60a810867e7f53aff564f993682cff2469f"
+   },
+   "size": {
+    "width": 2.271,
+    "height": 1.369,
+    "length": 5.35
+   },
+   "bounds": {
+    "min": [
+     -1.136,
+     -0.001,
+     -2.62
+    ],
+    "max": [
+     1.136,
+     1.368,
+     2.73
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_L",
+     "parent": "Hull",
+     "pivot": [
+      0.862,
+      0.35,
+      1.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_FL",
+     "parent": "Steer_L",
+     "pivot": [
+      0.862,
+      0.35,
+      1.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_RL",
+     "parent": "Hull",
+     "pivot": [
+      0.8626,
+      0.35,
+      -1.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.862,
+      0.35,
+      1.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_FR",
+     "parent": "Steer_R",
+     "pivot": [
+      -0.862,
+      0.35,
+      1.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_RR",
+     "parent": "Hull",
+     "pivot": [
+      -0.8626,
+      0.35,
+      -1.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "SteeringWheel",
+     "parent": "Hull",
+     "pivot": [
+      0.4158,
+      0.83,
+      -0.02
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0.4158,
+      0.32,
+      -0.45
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.4158,
+      1.12,
+      -0.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Door_FL",
+     "parent": "Hull",
+     "pivot": [
+      0.9901,
+      0.17,
+      0.44
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_FR",
+     "parent": "Hull",
+     "pivot": [
+      -0.9901,
+      0.17,
+      0.44
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Hood",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.9418,
+      0.55
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Trunk",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.9753,
+      -1.92
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_L",
+     "parent": "Hull",
+     "pivot": [
+      0.5687,
+      0.6195,
+      2.57
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.5687,
+      0.6195,
+      2.57
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      1.05,
+      0.18,
+      -0.1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      -0.522,
+      0.21,
+      -2.61
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Chase",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.24,
+      -5.75
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.94,
+      -2.05
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 0.6,
+     "loop": true,
+     "nodes": [
+      "Wheel_FL",
+      "Wheel_RL",
+      "Wheel_FR",
+      "Wheel_RR"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.2,
+     "loop": true,
+     "nodes": [
+      "Wheel_FL",
+      "Wheel_RL",
+      "Wheel_FR",
+      "Wheel_RR"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer_L",
+      "Steer_R",
+      "SteeringWheel"
+     ]
+    },
+    {
+     "name": "DoorsOpen",
+     "duration": 1,
+     "loop": false,
+     "nodes": [
+      "Door_FL",
+      "Door_FR"
+     ]
+    },
+    {
+     "name": "HoodOpen",
+     "duration": 1.2,
+     "loop": false,
+     "nodes": [
+      "Hood"
+     ]
+    },
+    {
+     "name": "TrunkOpen",
+     "duration": 1.2,
+     "loop": false,
+     "nodes": [
+      "Trunk"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Carbon",
+     "color": "#1b1c1e"
+    },
+    {
+     "name": "Paint1",
+     "color": "#e0b020"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Steel",
+     "color": "#9aa0a6"
+    },
+    {
+     "name": "Paint2",
+     "color": "#1f3f8f"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "Seat",
+     "color": "#2b2b2e"
+    },
+    {
+     "name": "Interior",
+     "color": "#232325"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Cage",
+     "color": "#b9bcc0"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Paint3",
+     "color": "#1b1c1e"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-gt-coupe",
+   "pack": "warlike-racing-vehicles",
+   "packName": "WarLike Originals · Course",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "racing",
+    "arcade",
+    "simulation"
+   ],
+   "tags": [
+    "véhicule",
+    "course",
+    "compétition",
+    "jouable",
+    "stock-car",
+    "ovale",
+    "nascar-like"
+   ],
+   "taxonomy": {
+    "games": [
+     "redline"
+    ],
+    "universe": "redline",
+    "family": "racing-vehicles",
+    "lot": "VEH.02",
+    "role": "stock-car"
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/racing-vehicles/side/stock-car.png",
+     "width": 172,
+     "height": 46,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/racing-vehicles/masks/side/stock-car.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/racing-vehicles/top/stock-car.png",
+     "width": 74,
+     "height": 172,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/racing-vehicles/masks/top/stock-car.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/racing-vehicles/iso/stock-car.png",
+     "width": 162,
+     "height": 103,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/racing-vehicles/masks/iso/stock-car.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-racing-hot-hatch",
+   "name": "Compacte time attack",
+   "category": "Vehicles",
+   "role": "hot-hatch",
+   "glb": {
+    "url": "./assets/free/warlike/racing-vehicles/hot-hatch.glb",
+    "bytes": 714956,
+    "sha256": "7a4dd9b8e3119c1da6807b66b6ad04dc429f8af315791c5f88ca3feebf6c8762",
+    "triangles": 15598
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/racing-vehicles/lod1/hot-hatch.glb",
+     "bytes": 472940,
+     "sha256": "6e6f73f7545c74f0d7fd51c468cd13a2868b453f71931c878e95f50f11adf242",
+     "triangles": 9288
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/racing-vehicles/lod2/hot-hatch.glb",
+     "bytes": 170388,
+     "sha256": "3225229d3c84eb3143f70076bc114fc4f362d9d70c79cbc919f2d775c2691121",
+     "triangles": 3120
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/racing-vehicles/damaged/hot-hatch.glb",
+    "bytes": 625084,
+    "sha256": "1e5e9fd756fd220bee83bc190501cf22f581e1ea09fa4a44d8b8930ec7954d9e"
+   },
+   "size": {
+    "width": 2.185,
+    "height": 1.681,
+    "length": 4.429
+   },
+   "bounds": {
+    "min": [
+     -1.093,
+     -0.001,
+     -2.124
+    ],
+    "max": [
+     1.093,
+     1.68,
+     2.305
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_L",
+     "parent": "Hull",
+     "pivot": [
+      0.884,
+      0.32,
+      1.135
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_FL",
+     "parent": "Steer_L",
+     "pivot": [
+      0.884,
+      0.32,
+      1.135
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_RL",
+     "parent": "Hull",
+     "pivot": [
+      0.8929,
+      0.32,
+      -1.365
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.884,
+      0.32,
+      1.135
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_FR",
+     "parent": "Steer_R",
+     "pivot": [
+      -0.884,
+      0.32,
+      1.135
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_RR",
+     "parent": "Hull",
+     "pivot": [
+      -0.8929,
+      0.32,
+      -1.365
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "SteeringWheel",
+     "parent": "Hull",
+     "pivot": [
+      0.3948,
+      0.87,
+      0.14
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0.3948,
+      0.32,
+      -0.29
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.3948,
+      1.16,
+      -0.34
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Door_FL",
+     "parent": "Hull",
+     "pivot": [
+      0.9518,
+      0.17,
+      0.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_FR",
+     "parent": "Hull",
+     "pivot": [
+      -0.9518,
+      0.17,
+      0.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Hood",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.974,
+      0.71
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Trunk",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.3175,
+      -1.45
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_L",
+     "parent": "Hull",
+     "pivot": [
+      0.5192,
+      0.701,
+      1.995
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.5192,
+      0.701,
+      1.995
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.24,
+      -2.16
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      -0.487,
+      0.21,
+      -2.035
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Chase",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.28,
+      -5.175
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.96,
+      -1.475
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 0.6,
+     "loop": true,
+     "nodes": [
+      "Wheel_FL",
+      "Wheel_RL",
+      "Wheel_FR",
+      "Wheel_RR"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.2,
+     "loop": true,
+     "nodes": [
+      "Wheel_FL",
+      "Wheel_RL",
+      "Wheel_FR",
+      "Wheel_RR"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer_L",
+      "Steer_R",
+      "SteeringWheel"
+     ]
+    },
+    {
+     "name": "DoorsOpen",
+     "duration": 1,
+     "loop": false,
+     "nodes": [
+      "Door_FL",
+      "Door_FR"
+     ]
+    },
+    {
+     "name": "HoodOpen",
+     "duration": 1.2,
+     "loop": false,
+     "nodes": [
+      "Hood"
+     ]
+    },
+    {
+     "name": "TrunkOpen",
+     "duration": 1.2,
+     "loop": false,
+     "nodes": [
+      "Trunk"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Carbon",
+     "color": "#1b1c1e"
+    },
+    {
+     "name": "Paint1",
+     "color": "#3fb04a"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Steel",
+     "color": "#9aa0a6"
+    },
+    {
+     "name": "Paint2",
+     "color": "#1b1c1e"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Rim",
+     "color": "#c9ccd0"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "Seat",
+     "color": "#2b2b2e"
+    },
+    {
+     "name": "Interior",
+     "color": "#232325"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Cage",
+     "color": "#b9bcc0"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Paint3",
+     "color": "#1b1c1e"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-gt-coupe",
+   "pack": "warlike-racing-vehicles",
+   "packName": "WarLike Originals · Course",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "racing",
+    "arcade",
+    "simulation"
+   ],
+   "tags": [
+    "véhicule",
+    "course",
+    "compétition",
+    "jouable",
+    "hot-hatch",
+    "time-attack"
+   ],
+   "taxonomy": {
+    "games": [
+     "redline"
+    ],
+    "universe": "redline",
+    "family": "racing-vehicles",
+    "lot": "VEH.02",
+    "role": "hot-hatch"
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/racing-vehicles/side/hot-hatch.png",
+     "width": 143,
+     "height": 59,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/racing-vehicles/masks/side/hot-hatch.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/racing-vehicles/top/hot-hatch.png",
+     "width": 71,
+     "height": 143,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/racing-vehicles/masks/top/hot-hatch.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/racing-vehicles/iso/hot-hatch.png",
+     "width": 138,
+     "height": 113,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/racing-vehicles/masks/iso/hot-hatch.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-racing-classic-roadster",
+   "name": "Roadster de course classique",
+   "category": "Vehicles",
+   "role": "classic",
+   "glb": {
+    "url": "./assets/free/warlike/racing-vehicles/classic-roadster.glb",
+    "bytes": 611016,
+    "sha256": "1981da6c3565f1559c762afd16ce652c1254d7046dbed01b692dc6d6afaaf603",
+    "triangles": 13658
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/racing-vehicles/lod1/classic-roadster.glb",
+     "bytes": 347428,
+     "sha256": "097c20a6a20a519b340950fa75659ec5ab3bd0206e9b6c8186890f9e0b9d7741",
+     "triangles": 6984
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/racing-vehicles/lod2/classic-roadster.glb",
+     "bytes": 125376,
+     "sha256": "dc387d7b072ef517086f5487d1c7c86a3d0d5f515252317da315bed485fc4eb0",
+     "triangles": 2340
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/racing-vehicles/damaged/classic-roadster.glb",
+    "bytes": 601340,
+    "sha256": "fa34d6cdba3e55b16efb93454baf00cb6fe58fd59b815b509b94cb83cad8f607"
+   },
+   "size": {
+    "width": 1.971,
+    "height": 1.202,
+    "length": 4.14
+   },
+   "bounds": {
+    "min": [
+     -0.985,
+     -0.001,
+     -2.07
+    ],
+    "max": [
+     0.985,
+     1.201,
+     2.07
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_L",
+     "parent": "Hull",
+     "pivot": [
+      0.802,
+      0.33,
+      1.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_FL",
+     "parent": "Steer_L",
+     "pivot": [
+      0.802,
+      0.33,
+      1.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_RL",
+     "parent": "Hull",
+     "pivot": [
+      0.8132,
+      0.33,
+      -1.15
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.802,
+      0.33,
+      1.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_FR",
+     "parent": "Steer_R",
+     "pivot": [
+      -0.802,
+      0.33,
+      1.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_RR",
+     "parent": "Hull",
+     "pivot": [
+      -0.8132,
+      0.33,
+      -1.15
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "SteeringWheel",
+     "parent": "Hull",
+     "pivot": [
+      0.3486,
+      0.69,
+      -0.22
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0.3486,
+      0.32,
+      -0.65
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.3486,
+      0.98,
+      -0.7
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Door_FL",
+     "parent": "Hull",
+     "pivot": [
+      0.8305,
+      0.17,
+      0.24
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_FR",
+     "parent": "Hull",
+     "pivot": [
+      -0.8305,
+      0.17,
+      0.24
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Hood",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.8214,
+      0.35
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Trunk",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.778,
+      -1.37
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_L",
+     "parent": "Hull",
+     "pivot": [
+      0.4479,
+      0.52,
+      2.02
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.4479,
+      0.52,
+      2.02
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0.88,
+      0.2,
+      -0.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      -0.3619,
+      0.21,
+      -2.06
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Chase",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.9,
+      -5.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.74,
+      -1.5
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 0.6,
+     "loop": true,
+     "nodes": [
+      "Wheel_FL",
+      "Wheel_RL",
+      "Wheel_FR",
+      "Wheel_RR"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.2,
+     "loop": true,
+     "nodes": [
+      "Wheel_FL",
+      "Wheel_RL",
+      "Wheel_FR",
+      "Wheel_RR"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer_L",
+      "Steer_R",
+      "SteeringWheel"
+     ]
+    },
+    {
+     "name": "DoorsOpen",
+     "duration": 1,
+     "loop": false,
+     "nodes": [
+      "Door_FL",
+      "Door_FR"
+     ]
+    },
+    {
+     "name": "HoodOpen",
+     "duration": 1.2,
+     "loop": false,
+     "nodes": [
+      "Hood"
+     ]
+    },
+    {
+     "name": "TrunkOpen",
+     "duration": 1.2,
+     "loop": false,
+     "nodes": [
+      "Trunk"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Carbon",
+     "color": "#1b1c1e"
+    },
+    {
+     "name": "Paint1",
+     "color": "#1f5f3f"
+    },
+    {
+     "name": "Paint2",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Interior",
+     "color": "#232325"
+    },
+    {
+     "name": "Steel",
+     "color": "#9aa0a6"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "Seat",
+     "color": "#2b2b2e"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-gt-coupe",
+   "pack": "warlike-racing-vehicles",
+   "packName": "WarLike Originals · Course",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "racing",
+    "arcade",
+    "simulation"
+   ],
+   "tags": [
+    "véhicule",
+    "course",
+    "compétition",
+    "jouable",
+    "classic",
+    "classique"
+   ],
+   "taxonomy": {
+    "games": [
+     "redline"
+    ],
+    "universe": "redline",
+    "family": "racing-vehicles",
+    "lot": "VEH.02",
+    "role": "classic"
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/racing-vehicles/side/classic-roadster.png",
+     "width": 132,
+     "height": 42,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/racing-vehicles/masks/side/classic-roadster.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/racing-vehicles/top/classic-roadster.png",
+     "width": 64,
+     "height": 132,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/racing-vehicles/masks/top/classic-roadster.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/racing-vehicles/iso/classic-roadster.png",
+     "width": 118,
+     "height": 79,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/racing-vehicles/masks/iso/classic-roadster.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-racing-endurance-prototype",
+   "name": "Prototype d'endurance",
+   "category": "Vehicles",
+   "role": "prototype",
+   "glb": {
+    "url": "./assets/free/warlike/racing-vehicles/endurance-prototype.glb",
+    "bytes": 669780,
+    "sha256": "1ffc788333f05d72a42c31942a693f090cbee3cd7ca9467fd260412e2cdf0321",
+    "triangles": 14866
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/racing-vehicles/lod1/endurance-prototype.glb",
+     "bytes": 426148,
+     "sha256": "9a2576903ca9bd13e3a025ec7519a6ec436f407a4397626d6ae105d5363218f6",
+     "triangles": 8432
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/racing-vehicles/lod2/endurance-prototype.glb",
+     "bytes": 158140,
+     "sha256": "b1538e29750bc7c26923eda5cdaf165cd7b16f0d46ac3726d2e1d8b4cb7160a9",
+     "triangles": 2916
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/racing-vehicles/damaged/endurance-prototype.glb",
+    "bytes": 542588,
+    "sha256": "5e393d33bdfe5b0aa4d12f1d066589018ae392473ca6c917e51015f07cf5948d"
+   },
+   "size": {
+    "width": 2.287,
+    "height": 1.161,
+    "length": 5.069
+   },
+   "bounds": {
+    "min": [
+     -1.144,
+     -0.001,
+     -2.454
+    ],
+    "max": [
+     1.144,
+     1.16,
+     2.615
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_L",
+     "parent": "Hull",
+     "pivot": [
+      0.936,
+      0.34,
+      1.375
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_FL",
+     "parent": "Steer_L",
+     "pivot": [
+      0.936,
+      0.34,
+      1.375
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_RL",
+     "parent": "Hull",
+     "pivot": [
+      0.8927,
+      0.34,
+      -1.575
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.936,
+      0.34,
+      1.375
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_FR",
+     "parent": "Steer_R",
+     "pivot": [
+      -0.936,
+      0.34,
+      1.375
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_RR",
+     "parent": "Hull",
+     "pivot": [
+      -0.8927,
+      0.34,
+      -1.575
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "SteeringWheel",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.59,
+      0.43
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.3,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.88,
+      -0.05
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Door_FL",
+     "parent": "Hull",
+     "pivot": [
+      1.0115,
+      0.15,
+      0.89
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_FR",
+     "parent": "Hull",
+     "pivot": [
+      -1.0115,
+      0.15,
+      0.89
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Hood",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.7085,
+      1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Trunk",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.7354,
+      -1.82
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_L",
+     "parent": "Hull",
+     "pivot": [
+      0.5459,
+      0.418,
+      2.345
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.5459,
+      0.418,
+      2.345
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0.6,
+      0.62,
+      -1.78
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      -0.4992,
+      0.19,
+      -2.385
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Chase",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.94,
+      -5.525
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.7,
+      -1.825
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 0.6,
+     "loop": true,
+     "nodes": [
+      "Wheel_FL",
+      "Wheel_RL",
+      "Wheel_FR",
+      "Wheel_RR"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.2,
+     "loop": true,
+     "nodes": [
+      "Wheel_FL",
+      "Wheel_RL",
+      "Wheel_FR",
+      "Wheel_RR"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer_L",
+      "Steer_R",
+      "SteeringWheel"
+     ]
+    },
+    {
+     "name": "DoorsOpen",
+     "duration": 1,
+     "loop": false,
+     "nodes": [
+      "Door_FL",
+      "Door_FR"
+     ]
+    },
+    {
+     "name": "HoodOpen",
+     "duration": 1.2,
+     "loop": false,
+     "nodes": [
+      "Hood"
+     ]
+    },
+    {
+     "name": "TrunkOpen",
+     "duration": 1.2,
+     "loop": false,
+     "nodes": [
+      "Trunk"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Carbon",
+     "color": "#1b1c1e"
+    },
+    {
+     "name": "Paint1",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Steel",
+     "color": "#9aa0a6"
+    },
+    {
+     "name": "Paint2",
+     "color": "#c2261e"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "Seat",
+     "color": "#2b2b2e"
+    },
+    {
+     "name": "Interior",
+     "color": "#232325"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Paint3",
+     "color": "#1b1c1e"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-gt-coupe",
+   "pack": "warlike-racing-vehicles",
+   "packName": "WarLike Originals · Course",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "racing",
+    "arcade",
+    "simulation"
+   ],
+   "tags": [
+    "véhicule",
+    "course",
+    "compétition",
+    "jouable",
+    "prototype",
+    "endurance"
+   ],
+   "taxonomy": {
+    "games": [
+     "redline"
+    ],
+    "universe": "redline",
+    "family": "racing-vehicles",
+    "lot": "VEH.02",
+    "role": "prototype"
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/racing-vehicles/side/endurance-prototype.png",
+     "width": 162,
+     "height": 43,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/racing-vehicles/masks/side/endurance-prototype.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/racing-vehicles/top/endurance-prototype.png",
+     "width": 74,
+     "height": 162,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/racing-vehicles/masks/top/endurance-prototype.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/racing-vehicles/iso/endurance-prototype.png",
+     "width": 156,
+     "height": 109,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/racing-vehicles/masks/iso/endurance-prototype.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-racing-formula-racer",
+   "name": "Monoplace",
+   "category": "Vehicles",
+   "role": "formula",
+   "glb": {
+    "url": "./assets/free/warlike/racing-vehicles/formula-racer.glb",
+    "bytes": 626668,
+    "sha256": "d077869abf6b34227bb31a805379b5d16878638b10209b9880a410170bec7697",
+    "triangles": 14350
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/racing-vehicles/lod1/formula-racer.glb",
+     "bytes": 367680,
+     "sha256": "cbd7030d2070e9f1ce91dd59d7e94dd8939dffc6fd7a672527b243b325e87892",
+     "triangles": 7086
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/racing-vehicles/lod2/formula-racer.glb",
+     "bytes": 161024,
+     "sha256": "5f292a7ee671c0d437cc3b36941881a812330b6258c2e42de21c6597ff6e0bf1",
+     "triangles": 3050
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/racing-vehicles/damaged/formula-racer.glb",
+    "bytes": 536748,
+    "sha256": "da9ca3827487a7fba064beb7c1da46376a6b6cb3360acaa549f7ec45e64b19bb"
+   },
+   "size": {
+    "width": 2.052,
+    "height": 1.095,
+    "length": 5.09
+   },
+   "bounds": {
+    "min": [
+     -1.026,
+     -0.001,
+     -2.54
+    ],
+    "max": [
+     1.026,
+     1.095,
+     2.55
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_L",
+     "parent": "Hull",
+     "pivot": [
+      0.81,
+      0.34,
+      1.55
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_FL",
+     "parent": "Steer_L",
+     "pivot": [
+      0.81,
+      0.34,
+      1.55
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_RL",
+     "parent": "Hull",
+     "pivot": [
+      0.78,
+      0.34,
+      -1.75
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.81,
+      0.34,
+      1.55
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_FR",
+     "parent": "Steer_R",
+     "pivot": [
+      -0.81,
+      0.34,
+      1.55
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_RR",
+     "parent": "Hull",
+     "pivot": [
+      -0.78,
+      0.34,
+      -1.75
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "SteeringWheel",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.6,
+      0.28
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "WingFlap",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.04,
+      -2.19
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.42,
+      -0.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.98,
+      -0.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Chase",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.6,
+      -5.35
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.54,
+      -2.35
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_L",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.34,
+      -2.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.2,
+      -2.35
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 0.5,
+     "loop": true,
+     "nodes": [
+      "Wheel_FL",
+      "Wheel_RL",
+      "Wheel_FR",
+      "Wheel_RR"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.2,
+     "loop": true,
+     "nodes": [
+      "Wheel_FL",
+      "Wheel_RL",
+      "Wheel_FR",
+      "Wheel_RR"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer_L",
+      "Steer_R",
+      "SteeringWheel"
+     ]
+    },
+    {
+     "name": "WingOpen",
+     "duration": 0.25,
+     "loop": false,
+     "nodes": [
+      "WingFlap"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#c2261e"
+    },
+    {
+     "name": "Paint2",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Carbon",
+     "color": "#1b1c1e"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "Steel",
+     "color": "#9aa0a6"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Rim",
+     "color": "#c9ccd0"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Interior",
+     "color": "#232325"
+    },
+    {
+     "name": "Seat",
+     "color": "#2b2b2e"
+    },
+    {
+     "name": "Paint3",
+     "color": "#1b1c1e"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-formula-racer",
+   "pack": "warlike-racing-vehicles",
+   "packName": "WarLike Originals · Course",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "racing",
+    "arcade",
+    "simulation"
+   ],
+   "tags": [
+    "véhicule",
+    "course",
+    "compétition",
+    "jouable",
+    "formula",
+    "monoplace",
+    "circuit"
+   ],
+   "taxonomy": {
+    "games": [
+     "redline"
+    ],
+    "universe": "redline",
+    "family": "racing-vehicles",
+    "lot": "VEH.02",
+    "role": "formula"
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/racing-vehicles/side/formula-racer.png",
+     "width": 163,
+     "height": 38,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/racing-vehicles/masks/side/formula-racer.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/racing-vehicles/top/formula-racer.png",
+     "width": 67,
+     "height": 163,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/racing-vehicles/masks/top/formula-racer.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/racing-vehicles/iso/formula-racer.png",
+     "width": 148,
+     "height": 102,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/racing-vehicles/masks/iso/formula-racer.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-racing-racing-kart",
+   "name": "Kart de compétition",
+   "category": "Vehicles",
+   "role": "kart",
+   "glb": {
+    "url": "./assets/free/warlike/racing-vehicles/racing-kart.glb",
+    "bytes": 340644,
+    "sha256": "896921c7b8655a6fdb0c6bbc4608cecd39f60db107c745ff6f565f4bd1feaec6",
+    "triangles": 7876
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/racing-vehicles/lod1/racing-kart.glb",
+     "bytes": 220020,
+     "sha256": "b19a8a4cbb55f83c8cb01d3f530e0425abaf3395454d9befd53a12a9c1455cf0",
+     "triangles": 4300
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/racing-vehicles/lod2/racing-kart.glb",
+     "bytes": 93044,
+     "sha256": "cd345bb08c77af0f56db71fef292c25d7a63a3cf7e670582fbff4b8c9c7a3606",
+     "triangles": 1740
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/racing-vehicles/damaged/racing-kart.glb",
+    "bytes": 335664,
+    "sha256": "ac9098c223a665a53ef74ca16b5579fd9157c1ec0566df5ba3aa4c11c702097a"
+   },
+   "size": {
+    "width": 1.492,
+    "height": 0.621,
+    "length": 1.86
+   },
+   "bounds": {
+    "min": [
+     -0.746,
+     0,
+     -0.84
+    ],
+    "max": [
+     0.746,
+     0.621,
+     1.02
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_L",
+     "parent": "Hull",
+     "pivot": [
+      0.52,
+      0.14,
+      0.52
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_FL",
+     "parent": "Steer_L",
+     "pivot": [
+      0.52,
+      0.14,
+      0.52
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_RL",
+     "parent": "Hull",
+     "pivot": [
+      0.6,
+      0.15,
+      -0.52
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.52,
+      0.14,
+      0.52
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_FR",
+     "parent": "Steer_R",
+     "pivot": [
+      -0.52,
+      0.14,
+      0.52
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_RR",
+     "parent": "Hull",
+     "pivot": [
+      -0.6,
+      0.15,
+      -0.52
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "SteeringWheel",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.5,
+      0.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.17,
+      -0.16
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.85,
+      -0.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Chase",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.2,
+      -2.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0.42,
+      0.22,
+      -0.76
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.12,
+      -0.84
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 0.4,
+     "loop": true,
+     "nodes": [
+      "Wheel_FL",
+      "Wheel_RL",
+      "Wheel_FR",
+      "Wheel_RR"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Wheel_FL",
+      "Wheel_RL",
+      "Wheel_FR",
+      "Wheel_RR"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 2.4,
+     "loop": true,
+     "nodes": [
+      "Steer_L",
+      "Steer_R",
+      "SteeringWheel"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Steel",
+     "color": "#9aa0a6"
+    },
+    {
+     "name": "Carbon",
+     "color": "#1b1c1e"
+    },
+    {
+     "name": "Paint1",
+     "color": "#e0b020"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Rim",
+     "color": "#c9ccd0"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Paint2",
+     "color": "#1f4f8f"
+    },
+    {
+     "name": "Seat",
+     "color": "#2b2b2e"
+    },
+    {
+     "name": "Interior",
+     "color": "#232325"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-racing-kart",
+   "pack": "warlike-racing-vehicles",
+   "packName": "WarLike Originals · Course",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "racing",
+    "arcade",
+    "simulation"
+   ],
+   "tags": [
+    "véhicule",
+    "course",
+    "compétition",
+    "jouable",
+    "kart"
+   ],
+   "taxonomy": {
+    "games": [
+     "redline"
+    ],
+    "universe": "redline",
+    "family": "racing-vehicles",
+    "lot": "VEH.02",
+    "role": "kart"
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/racing-vehicles/side/racing-kart.png",
+     "width": 59,
+     "height": 22,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/racing-vehicles/masks/side/racing-kart.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/racing-vehicles/top/racing-kart.png",
+     "width": 49,
+     "height": 59,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/racing-vehicles/masks/top/racing-kart.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/racing-vehicles/iso/racing-kart.png",
+     "width": 61,
+     "height": 36,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/racing-vehicles/masks/iso/racing-kart.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-racing-rallycross-buggy",
+   "name": "Buggy tout-terrain",
+   "category": "Vehicles",
+   "role": "buggy",
+   "glb": {
+    "url": "./assets/free/warlike/racing-vehicles/rallycross-buggy.glb",
+    "bytes": 620300,
+    "sha256": "3a9797b9ebe7352f86a8f5011cf19f941c481e7975e70e24798e5d9f74f4da0f",
+    "triangles": 12940
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/racing-vehicles/lod1/rallycross-buggy.glb",
+     "bytes": 386052,
+     "sha256": "566822d1b307ed35f112e38ccdeba3d15705df849e1d6c9cec77a2eece0df13b",
+     "triangles": 7476
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/racing-vehicles/lod2/rallycross-buggy.glb",
+     "bytes": 163384,
+     "sha256": "c1d3dd939669fe2b17661c4c4650cd4c782ea26939a05bbdab49d752c00ba927",
+     "triangles": 3068
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/racing-vehicles/damaged/rallycross-buggy.glb",
+    "bytes": 505532,
+    "sha256": "6c17429c8f6501d142f1ec8e6aa8116c4c0216f217874a74a7f4e2892d6d5ffe"
+   },
+   "size": {
+    "width": 2.012,
+    "height": 1.682,
+    "length": 4.03
+   },
+   "bounds": {
+    "min": [
+     -1.006,
+     -0.001,
+     -1.92
+    ],
+    "max": [
+     1.006,
+     1.681,
+     2.11
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_L",
+     "parent": "Hull",
+     "pivot": [
+      0.81,
+      0.4,
+      1.35
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_FL",
+     "parent": "Steer_L",
+     "pivot": [
+      0.81,
+      0.4,
+      1.35
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_RL",
+     "parent": "Hull",
+     "pivot": [
+      0.79,
+      0.4,
+      -1.25
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_L",
+     "parent": "Hull",
+     "pivot": [
+      0.16,
+      0.7,
+      2.15
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Steer_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.81,
+      0.4,
+      1.35
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_FR",
+     "parent": "Steer_R",
+     "pivot": [
+      -0.81,
+      0.4,
+      1.35
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_RR",
+     "parent": "Hull",
+     "pivot": [
+      -0.79,
+      0.4,
+      -1.25
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.16,
+      0.7,
+      2.15
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "SteeringWheel",
+     "parent": "Hull",
+     "pivot": [
+      0.26,
+      0.92,
+      0.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0.26,
+      0.54,
+      -0.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passenger",
+     "parent": "Hull",
+     "pivot": [
+      -0.26,
+      0.54,
+      -0.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.26,
+      1.29,
+      -0.25
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Chase",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.4,
+      -5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0.34,
+      0.68,
+      -1.91
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.48,
+      -1.8
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 0.7,
+     "loop": true,
+     "nodes": [
+      "Wheel_FL",
+      "Wheel_RL",
+      "Wheel_FR",
+      "Wheel_RR"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.3,
+     "loop": true,
+     "nodes": [
+      "Wheel_FL",
+      "Wheel_RL",
+      "Wheel_FR",
+      "Wheel_RR"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer_L",
+      "Steer_R",
+      "SteeringWheel"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Cage",
+     "color": "#b9bcc0"
+    },
+    {
+     "name": "Paint1",
+     "color": "#c2772a"
+    },
+    {
+     "name": "Carbon",
+     "color": "#1b1c1e"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Steel",
+     "color": "#9aa0a6"
+    },
+    {
+     "name": "Paint2",
+     "color": "#1b1c1e"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Rim",
+     "color": "#c9ccd0"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Seat",
+     "color": "#2b2b2e"
+    },
+    {
+     "name": "Interior",
+     "color": "#232325"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-rallycross-buggy",
+   "pack": "warlike-racing-vehicles",
+   "packName": "WarLike Originals · Course",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "racing",
+    "arcade",
+    "simulation"
+   ],
+   "tags": [
+    "véhicule",
+    "course",
+    "compétition",
+    "jouable",
+    "buggy",
+    "terre"
+   ],
+   "taxonomy": {
+    "games": [
+     "redline"
+    ],
+    "universe": "redline",
+    "family": "racing-vehicles",
+    "lot": "VEH.02",
+    "role": "buggy"
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/racing-vehicles/side/rallycross-buggy.png",
+     "width": 130,
+     "height": 57,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/racing-vehicles/masks/side/rallycross-buggy.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/racing-vehicles/top/rallycross-buggy.png",
+     "width": 66,
+     "height": 130,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/racing-vehicles/masks/top/rallycross-buggy.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/racing-vehicles/iso/rallycross-buggy.png",
+     "width": 119,
+     "height": 89,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/racing-vehicles/masks/iso/rallycross-buggy.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-racing-trophy-truck",
+   "name": "Pick-up du désert",
+   "category": "Vehicles",
+   "role": "trophy-truck",
+   "glb": {
+    "url": "./assets/free/warlike/racing-vehicles/trophy-truck.glb",
+    "bytes": 655164,
+    "sha256": "2bdfab7a27c063704a4b29c04ef94b45d44b3d30d9dad0b1df5ba234d2859a6f",
+    "triangles": 15290
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/racing-vehicles/lod1/trophy-truck.glb",
+     "bytes": 455160,
+     "sha256": "66cfaf708db3ec184feadb7b6f68f61f6e537eb1c831a33169bbf3ed1ed0b754",
+     "triangles": 9264
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/racing-vehicles/lod2/trophy-truck.glb",
+     "bytes": 163716,
+     "sha256": "3e0b3b4493dd8e89ae0a3ddaa100bff1287994951656f21f56c0143b118857e6",
+     "triangles": 3072
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/racing-vehicles/damaged/trophy-truck.glb",
+    "bytes": 602796,
+    "sha256": "5cb1e9ef05b25ca785685549ba97513855afcc7d5a655471cd2aa1de6194aa50"
+   },
+   "size": {
+    "width": 2.508,
+    "height": 2.051,
+    "length": 5.464
+   },
+   "bounds": {
+    "min": [
+     -1.254,
+     -0.001,
+     -2.744
+    ],
+    "max": [
+     1.254,
+     2.05,
+     2.72
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_L",
+     "parent": "Hull",
+     "pivot": [
+      0.992,
+      0.5,
+      1.65
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_FL",
+     "parent": "Steer_L",
+     "pivot": [
+      0.992,
+      0.5,
+      1.65
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_RL",
+     "parent": "Hull",
+     "pivot": [
+      0.9843,
+      0.5,
+      -1.45
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.992,
+      0.5,
+      1.65
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_FR",
+     "parent": "Steer_R",
+     "pivot": [
+      -0.992,
+      0.5,
+      1.65
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_RR",
+     "parent": "Hull",
+     "pivot": [
+      -0.9843,
+      0.5,
+      -1.45
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "SteeringWheel",
+     "parent": "Hull",
+     "pivot": [
+      0.462,
+      1.31,
+      0.53
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0.462,
+      0.67,
+      0.1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.462,
+      1.6,
+      0.05
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Door_FL",
+     "parent": "Hull",
+     "pivot": [
+      1.1215,
+      0.52,
+      0.99
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_FR",
+     "parent": "Hull",
+     "pivot": [
+      -1.1215,
+      0.52,
+      0.99
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Hood",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.4096,
+      1.1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Trunk",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.3366,
+      -0.63
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_L",
+     "parent": "Hull",
+     "pivot": [
+      0.6361,
+      1.1005,
+      2.67
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.6361,
+      1.1005,
+      2.67
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0.6,
+      0.6,
+      -2.78
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      -0.5819,
+      0.56,
+      -2.71
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Chase",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.92,
+      -5.85
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.3,
+      -2.15
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 0.6,
+     "loop": true,
+     "nodes": [
+      "Wheel_FL",
+      "Wheel_RL",
+      "Wheel_FR",
+      "Wheel_RR"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.2,
+     "loop": true,
+     "nodes": [
+      "Wheel_FL",
+      "Wheel_RL",
+      "Wheel_FR",
+      "Wheel_RR"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer_L",
+      "Steer_R",
+      "SteeringWheel"
+     ]
+    },
+    {
+     "name": "DoorsOpen",
+     "duration": 1,
+     "loop": false,
+     "nodes": [
+      "Door_FL",
+      "Door_FR"
+     ]
+    },
+    {
+     "name": "HoodOpen",
+     "duration": 1.2,
+     "loop": false,
+     "nodes": [
+      "Hood"
+     ]
+    },
+    {
+     "name": "TrunkOpen",
+     "duration": 1.2,
+     "loop": false,
+     "nodes": [
+      "Trunk"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Carbon",
+     "color": "#1b1c1e"
+    },
+    {
+     "name": "Paint1",
+     "color": "#b9bcc0"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Steel",
+     "color": "#9aa0a6"
+    },
+    {
+     "name": "Paint2",
+     "color": "#c2261e"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "Paint3",
+     "color": "#1b1c1e"
+    },
+    {
+     "name": "Seat",
+     "color": "#2b2b2e"
+    },
+    {
+     "name": "Interior",
+     "color": "#232325"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Cage",
+     "color": "#b9bcc0"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Rim",
+     "color": "#c9ccd0"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-gt-coupe",
+   "pack": "warlike-racing-vehicles",
+   "packName": "WarLike Originals · Course",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "racing",
+    "arcade",
+    "simulation"
+   ],
+   "tags": [
+    "véhicule",
+    "course",
+    "compétition",
+    "jouable",
+    "trophy-truck",
+    "désert",
+    "raid"
+   ],
+   "taxonomy": {
+    "games": [
+     "redline"
+    ],
+    "universe": "redline",
+    "family": "racing-vehicles",
+    "lot": "VEH.02",
+    "role": "trophy-truck"
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/racing-vehicles/side/trophy-truck.png",
+     "width": 175,
+     "height": 70,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/racing-vehicles/masks/side/trophy-truck.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/racing-vehicles/top/trophy-truck.png",
+     "width": 81,
+     "height": 175,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/racing-vehicles/masks/top/trophy-truck.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/racing-vehicles/iso/trophy-truck.png",
+     "width": 167,
+     "height": 109,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/racing-vehicles/masks/iso/trophy-truck.png"
+    }
+   }
+  }
+ ]
+}

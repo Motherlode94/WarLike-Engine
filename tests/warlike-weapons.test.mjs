@@ -51,8 +51,8 @@ test('prefabs, Animator Controllers, sprites, masks and metadata for the 2D prod
 
 test('filters: every weapon is a weapon with genres and tags; every sprite names its perspective and its scale',()=>{
  for(const e of all){assert.equal(e.category,'Weapons',e.id);assert.deepEqual(e.genres,['tactical','battlefield','survival','horror']);for(const t of ['arme',e.taxonomy.role])assert.ok(e.tags.includes(t),e.id+' '+t);
-  assert.equal(e.author,'WarLike');assert.equal(e.license,'CC0-1.0');assert.equal(e.pack,'warlike-weapons');assert.ok(e.packName&&e.taxonomy.family==='weapons'&&e.taxonomy.lot==='WPN.01')}
- for(const s of sprites){assert.equal(s.category,'Weapons',s.id);assert.equal(s.perspective,{side:'side',top:'top',iso:'isometric'}[s.view]);assert.equal(s.dimension,s.view==='iso'?'2.5d':'2d');assert.ok(s.perspectiveLabel&&s.genres.length&&s.tags.includes('arme')&&s.author==='WarLike'&&s.license==='CC0-1.0'&&s.taxonomy.lot==='WPN.01');assert.equal(s.pixelsPerMetre,256)}
+  assert.equal(e.author,'WarLike Originals');assert.equal(e.license,'CC0-1.0');assert.equal(e.pack,'warlike-weapons');assert.ok(e.packName&&e.taxonomy.family==='weapons'&&e.taxonomy.lot==='WPN.01')}
+ for(const s of sprites){assert.equal(s.category,'Weapons',s.id);assert.equal(s.perspective,{side:'side',top:'top',iso:'isometric'}[s.view]);assert.equal(s.dimension,s.view==='iso'?'2.5d':'2d');assert.ok(s.perspectiveLabel&&s.genres.length&&s.tags.includes('arme')&&s.author==='WarLike Originals'&&s.license==='CC0-1.0'&&s.taxonomy.lot==='WPN.01');assert.equal(s.pixelsPerMetre,256)}
  // 256 px/m: the side sprite of a rifle of about one metre is about 256 px long.
  const side=sprites.find(s=>s.model3dId==='warlike-weapon-assault-rifle-k'&&s.view==='side');assert.ok(Math.abs(side.width/256-of('assault-rifle-k').collider.size[2])<.03,String(side.width));
  const meta=JSON.parse(readFileSync(file('assets/free/warlike/weapons/metadata.json'),'utf8'));for(const m of meta.models){assert.equal(m.category,'Weapons');assert.ok(m.genres.length&&m.tags.length&&m.pack&&m.packName&&m.author&&m.license&&m.taxonomy.role);assert.equal(m.sprites.iso.perspective,'isometric')}

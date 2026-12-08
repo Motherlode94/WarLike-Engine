@@ -5,7 +5,7 @@ import {toolsState,onToolHandlePosition} from './view-options.js';
 import {lightGizmoSegments3d} from './lighting.js';
 import {updateAffineEditorPose3d,updateEditorEntityHierarchy3d,gizmoAxis3d,snap3d,descendants} from './scene-graph-v2.js';
 import {rotationQuaternion3d,quaternionEuler3d} from './collider-3d.js';
-import {gizmoScaledDimension3d,projectedAxisDrag3d,projectedAxisScale3d,projectedAxisRotation3d,alignSceneObjects3d,snapSelected3d} from './scene-editing-3d-tools.js';
+import {activeGizmoObject3d,gizmoScaledDimension3d,projectedAxisDrag3d,projectedAxisScale3d,projectedAxisRotation3d,alignSceneObjects3d,snapSelected3d} from './scene-editing-3d-tools.js';
 import {cameraFrustumCorners3d,sceneCameraFrustum3d} from './editor-camera-frustum-3d.js';
 import {sceneCameraView} from './scene-camera-3d.js';
 import {initializeEditableTerrain,applyTerrainBrush,terrainBrushModes,terrainLayers} from './gaia-terrain-sculpt.js';
@@ -359,14 +359,15 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
  let drag=null,lastTool='';
  const tool=()=>document.querySelector('.scene-tools [data-tool].active')?.dataset.tool||'move';
  const gizmoRoad=()=>!state.playing&&!roadMode&&state.selected.length===1?selectedRoad():null;
+ const transformSelection=()=>state.entities.filter(o=>state.selected.includes(o.id)&&!o.roadSpline&&!o.gaiaRiver3d&&!o.gaiaLake3d);
  const center=()=>{
   const road=gizmoRoad();if(road){const x=(road.x+road.w/2)/64,z=(road.y+road.h/2)/64;return [x,(terrainAt(x,z)??0)+road.roadSpline.elevationOffset,z]}
 
   // Roads, rivers and lakes are edited through their own points and settings, not the Transform gizmo.
-  const all=state.entities.filter(o=>state.selected.includes(o.id)&&!o.roadSpline&&!o.gaiaRiver3d&&!o.gaiaLake3d);
+  const all=transformSelection();
   if(!all.length)return null;
   // Unity Tool Handle Position: Pivot = the active (last selected) object, Center = the whole selection.
-  const active=[...state.selected].reverse().map(id=>all.find(o=>o.id===id)).find(Boolean)||all[0];
+  const active=activeGizmoObject3d(all,state.selected);
   const objects=toolsState.handlePosition==='center'?all:[active];
   const pts=objects.map(objectBounds3d);
   const point=pts.reduce((p,b)=>[p[0]+b.x/pts.length,p[1]+b.y/pts.length,p[2]+b.z/pts.length],[0,0,0]);
@@ -463,10 +464,11 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
   }
   const mode=tool();lastTool=mode;
   const road=gizmoRoad();
+  const orientation=activeGizmoObject3d(transformSelection(),state.selected);
   hub.setAttribute('cx',p.x);hub.setAttribute('cy',p.y);
   hub.setAttribute('fill',mode==='rotate'?'#f2c66b':mode==='scale'||mode==='rect'?'#ffffff':'#ffe48b');
   for(let i=0;i<3;i++){
-   const axis=['x','y','z'][i],line=lines[i],o=state.entities.find(x=>state.selected.includes(x.id)),v=axisVector(axis,o);
+   const axis=['x','y','z'][i],line=lines[i],v=axisVector(axis,orientation);
    const end=project3d(selected.map((n,j)=>n+v[j]*Math.max(.4,p.depth*.08)),cam,rect.width,rect.height);
    if(!end){line.style.display='none';continue}
    line.style.display=road&&(mode==='scale'||mode==='rect'||mode==='rotate'&&axis!=='y')?'none':'block';
@@ -490,11 +492,14 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
   const dragMode=lastTool==='transform'?(event.target.getAttribute('data-gizmo-mode')||'move'):lastTool;
   const road=gizmoRoad();
   if(road&&(dragMode==='scale'||dragMode==='rect'||dragMode==='rotate'&&axis!=='y'))return;
-  const selected=road?[road]:state.entities.filter(o=>state.selected.includes(o.id)&&!o.roadSpline&&!o.gaiaRiver3d&&!o.gaiaLake3d);
+  const selected=road?[road]:transformSelection();
   if(!selected.length)return;
   event.preventDefault();event.stopPropagation();
-  const cam=getCamera(),rect=canvas.getBoundingClientRect(),pivot=center(),first=selected[0];
-  const direction=axisVector(axis,first),pivotScreen=pivot&&project3d(pivot,cam,rect.width,rect.height);
+  // preventDefault keeps the previously edited field focused. Release it when
+  // starting a Scene drag so Ctrl+Z/Ctrl+Y target scene history, not that field.
+  document.activeElement?.blur?.();
+  const cam=getCamera(),rect=canvas.getBoundingClientRect(),pivot=center(),active=activeGizmoObject3d(selected,state.selected);
+  const direction=axisVector(axis,active),pivotScreen=pivot&&project3d(pivot,cam,rect.width,rect.height);
   const endScreen=pivot&&project3d(pivot.map((v,i)=>v+direction[i]),cam,rect.width,rect.height);
   drag={pointer:event.pointerId,axis,startX:event.clientX,startY:event.clientY,mode:dragMode,
    pivotScreen,endScreen,

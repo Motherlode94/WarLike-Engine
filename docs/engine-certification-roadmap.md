@@ -6,8 +6,8 @@ Ordre de travail demandé le 7 décembre 2026. La liste transmise commence à 02
 |---|---|---|---|
 | 02 | Certification animations importées | P0 | En cours — couverture GLB de référence |
 | 03 | Certification matériaux 3D | P0 | En cours — couleurs par instance et matériaux GLB |
-| 04 | Gizmos et Transform | P0 | À faire |
-| 05 | Sélection et manipulation | P0 | À faire |
+| 04 | Gizmos et Transform | P0 | En cours — axes locaux actifs et parcours souris 3D |
+| 05 | Sélection et manipulation | P0 | En cours — parcours sélection, manipulation et annulation 2D/3D |
 | 06 | Parité Editor / Play / Export | P0 | À faire |
 | 07 | Animator et transitions | P1 | À faire |
 | 08 | Inverse Kinematics | P1 | À faire |
@@ -77,3 +77,11 @@ Cette feuille ne modifie ni les données des projets, ni les statuts des priorit
 La [PR #635](https://github.com/Motherlode94/WarLike-Engine/pull/635) couvre les couleurs des matériaux par instance et leur édition dans l'Inspector. Le scénario complémentaire `scripts/test-imported-materials-browser.mjs` couvre les matériaux importés : cinq types de textures, facteurs PBR, Unlit, alpha MASK et BLEND, conservation après Play/Stop et restauration IndexedDB, puis lecture de l'archive Web téléchargée depuis l'éditeur avec les requêtes externes bloquées.
 
 Le protocole, ses résultats et ses limites sont dans [imported-materials-certification.md](imported-materials-certification.md). Le lot reste en cours : les sondes contrôlées ne certifient pas tous les matériaux des projets utilisateur, les extensions glTF non prises en charge ou tous les niveaux de qualité.
+
+## 04 — Gizmos et Transform
+
+La sélection multiple utilisait le dernier objet sélectionné comme pivot, mais le premier objet trouvé dans les données pour orienter les axes Local. Ce lot unifie le choix de l'objet actif pour le pivot, l'affichage des axes et le déplacement. Le scénario `scripts/test-gizmos-transform-browser.mjs` éprouve les poignées à la souris, la hiérarchie, l'historique, le snapping, l'annulation et le lecteur exporté. Les contrôles et les limites sont décrits dans [gizmos-transform-certification.md](gizmos-transform-certification.md).
+
+## 05 — Sélection et manipulation
+
+Ce lot corrige l'annulation des manipulations directes 2D/3D, le sens contenu/traversant du rectangle 2D et le déplacement involontaire après un clic de sélection avec modificateur en 3D. Le scénario `scripts/test-selection-manipulation-browser.mjs` couvre les interactions à la souris, les raccourcis Hierarchy, les sous-arbres, l'historique et la persistance. Le protocole et ses limites sont dans [selection-manipulation-certification.md](selection-manipulation-certification.md).

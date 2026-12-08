@@ -29,8 +29,8 @@ test('only enabled lights on enabled objects light the scene; Global lights add 
 test('the 2D renderer lights the world layer only when a Light 2D is active, gizmos stay unlit',()=>{
  const src=read('js/core/renderer.js');
  assert.match(src,/lights2dActive\(state\.entities\)/);
- assert.match(src,/drawLightmap2d\(light,state\.entities/);
- assert.match(src,/lightWorldLayer2d\(layer,light,scratch\(\)\)/);
+ assert.match(src,/lightSegments2d\(\{entities:state\.entities,screen/);
+ assert.match(read('js/core/light-2d.js'),/drawLightmap2d\(map,lights,\{\.\.\.view,scratch\}\);lightWorldLayer2d\(current,map,scratch\(\)\)/);
  assert.ok(src.indexOf('finishLight2d();if(editorOverlay2d){editorServices.drawOverlay2d')>0,'the editor overlay is drawn after the light');
 });
 

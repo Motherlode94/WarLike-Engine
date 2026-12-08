@@ -21,6 +21,8 @@ import {view3d,sceneCamera3d,groundHit3d} from '../core/viewport-3d.js';
 import {workspace} from '../core/workspaces.js';
 import {assets3d,allAssets3d,categories3d,url3d,get3dAsset,prefab3d} from '../assets/catalog-3d.js';
 import {record} from '../core/history.js';
+import {spriteSocketPanel} from './sprite-socket-panel.js';
+import {remapSocketFrames2d} from '../core/sprite-socket-editor-2d.js';
 import {genreKeywords} from '../assets/genre-essentials.js';
 import {state,notify,replaceEntities,select as selectEntities} from '../core/state.js';
 import {catalog,urlFor,categories} from '../assets/catalog.js';
@@ -139,12 +141,12 @@ function renderSpriteFrames(){
  const duration=document.createElement('input');duration.type='number';duration.min='.1';duration.max='100';duration.step='.1';duration.value=String(weights[selectedFrame]);duration.disabled=state.playing;duration.setAttribute('aria-label','Durée de la frame sélectionnée');
  duration.onchange=()=>{if(state.playing||state.entities.find(o=>o.id===state.selected.at(-1))!==owner)return;const v=Number(duration.value);if(!Number.isFinite(v)||v<.1||v>100){duration.value=String(weights[selectedFrame]);return;}const next=[...weights];next[selectedFrame]=v;animation.grid={columns,rows,sequence:[...sequence],durations:next};if(animation.clips)saveSpriteClip2d(animation);record('SpriteFrames · Durée');notify();};
  editFrames.append(document.createTextNode('Durée × '),duration);
- const command=(label,fn)=>{const button=document.createElement('button');button.type='button';button.textContent=label;button.disabled=state.playing;button.onclick=()=>{if(state.playing||state.entities.find(o=>o.id===state.selected.at(-1))!==owner)return;const next=[...sequence],durations=[...weights],index=selectedFrame;if(!fn(next,index,durations))return;animation.grid={columns,rows,sequence:next,durations};animation.frames=next.length;animation.editorFrame=selectedFrame;if(animation.clips)saveSpriteClip2d(animation);record('SpriteFrames · '+label);notify();};editFrames.append(button);};
+ const command=(label,fn)=>{const button=document.createElement('button');button.type='button';button.textContent=label;button.disabled=state.playing;button.onclick=()=>{if(state.playing||state.entities.find(o=>o.id===state.selected.at(-1))!==owner)return;const next=[...sequence],durations=[...weights],index=selectedFrame,order=sequence.map((_,i)=>i);fn(order,index,[...weights]);if(!fn(next,index,durations))return;remapSocketFrames2d(owner,String(animation.activeClip||''),order);animation.grid={columns,rows,sequence:next,durations};animation.frames=next.length;animation.editorFrame=selectedFrame;if(animation.clips)saveSpriteClip2d(animation);record('SpriteFrames · '+label);notify();};editFrames.append(button);};
  command('← Déplacer',(next,i,d)=>{if(i<=0)return false;[next[i-1],next[i]]=[next[i],next[i-1]];[d[i-1],d[i]]=[d[i],d[i-1]];selectedFrame=i-1;return true;});
  command('Déplacer →',(next,i,d)=>{if(i>=next.length-1)return false;[next[i+1],next[i]]=[next[i],next[i+1]];[d[i+1],d[i]]=[d[i],d[i+1]];selectedFrame=i+1;return true;});
  command('Dupliquer',(next,i,d)=>{if(next.length>=256)return false;next.splice(i+1,0,next[i]);d.splice(i+1,0,d[i]);selectedFrame=i+1;return true;});
  command('Supprimer',(next,i,d)=>{if(next.length<=1)return false;next.splice(i,1);d.splice(i,1);selectedFrame=Math.min(i,next.length-1);return true;});
- image.src=owner.spriteDataUrl;right.append(toolbar,editFrames,frames);spritePanel.append(left,right);
+ image.src=owner.spriteDataUrl;right.append(toolbar,editFrames,frames,spriteSocketPanel(owner));spritePanel.append(left,right);
 }
 function tab(which){if(currentTab==='animation'&&which!=='animation')closeAnimationStudio();currentTab=which;animationDock.hidden=which!=='animation';timelineDock.hidden=which!=='timeline';timelineTab.classList.toggle('active',which==='timeline');animationTab.classList.toggle('active',which==='animation');if(which==='animation')openAnimationStudio();project.hidden=which!=='project';consolePanel.hidden=which!=='console';spritePanel.hidden=which!=='spriteframes';tileMapPanel.hidden=which!=='tilemap';tileSetPanel.hidden=which!=='tileset';tileTabs.forEach((button,i)=>button.classList.toggle('active',which===(i===0?'tilemap':'tileset')));document.dispatchEvent(new CustomEvent('warlike:bottom-tab',{detail:{tab:which}}));$('#projectTab').classList.toggle('active',which==='project');$('#consoleTab').classList.toggle('active',which==='console');spriteTab.classList.toggle('active',which==='spriteframes');if(which==='spriteframes')renderSpriteFrames();}
 spriteTab.onclick=()=>tab('spriteframes');

@@ -45,7 +45,7 @@ import {defaultRigidbody3d,applyImpulse3d} from '../core/physics-3d.js';
 import {renderSequenceEditor} from './logic-sequence-editor.js';
 import {workspace} from '../core/workspaces.js';
 import {lightTypes,validColor,lightShadowType,lightShadowStrength} from '../core/lighting.js';
-import {light2dSettings} from '../core/light-2d.js';
+import {light2dSettings,LIGHT2D_LAYERS,LIGHT2D_OBJECT_LAYERS,lightLayerOf2d,lights2dActive} from '../core/light-2d.js';
 import {tagsOf,setTags,sceneTags} from '../core/object-tags.js';
 import {soundChoices,importSoundFile,previewSound,audioClips} from '../core/audio-sources.js';
 import {isProceduralLoop,proceduralLoopLabel} from '../core/procedural-loops.js';
@@ -53,6 +53,7 @@ import {availableClips} from '../assets/animation-vfx.js';
 import {getAsset} from '../assets/catalog.js';
 import {state,active,notify,replaceEntities} from '../core/state.js';
 import {record} from '../core/history.js';
+import {spriteSocketNames2d,validSocket2dTarget} from '../core/sprite-sockets-2d.js';
 import {removedComponentsOf,dropRemovedComponent} from '../core/removed-components.js';
 import {keepPlayChanges,keptPlayChanges,forgetPlayChanges,canKeepPlayChanges} from '../core/play-view.js';
 import {updateAffineEditorPose3d,updateEditorEntityHierarchy3d,deleteEntitySubtrees,validateBoneSocketTarget3d} from '../core/scene-graph-v2.js';
@@ -185,6 +186,15 @@ function renderLight3d(body,o){
   :'8 lumières proches rendues à la fois. Ombres : 8 cases par image (Spot = 1, Point = 6), lumières les plus proches d’abord ; « Ombres 3D » doit être actif dans la qualité.';
  body.append(tip);
 }
+const LIGHT2D_LAYER_LABELS={auto:'Auto',background:'Arrière-plan',tilemaps:'Tilemaps',sprites:'Sprites',props:'Décors',effects:'Effets',hud:'HUD',unlit:'Non éclairé'};
+// LIGHT.2D.01: which light layer a renderer is drawn in (shown when the 2D scene has a Light 2D).
+function renderLightLayer2d(body,o){
+ const line=document.createElement('div');line.className='property-row';const title=document.createElement('label');title.textContent='Light Layer';const select=document.createElement('select');select.id='inspector-light-layer-'+(++inspectorFieldSerial);title.htmlFor=select.id;select.disabled=state.playing;select.setAttribute('aria-label','Couche d’éclairage 2D');
+ for(const v of LIGHT2D_OBJECT_LAYERS){const option=document.createElement('option');option.value=v;option.textContent=v==='auto'?'Auto ('+LIGHT2D_LAYER_LABELS[lightLayerOf2d({...o,lightLayer2d:'auto'})]+')':LIGHT2D_LAYER_LABELS[v];select.append(option)}
+ select.value=LIGHT2D_OBJECT_LAYERS.includes(o.lightLayer2d)?o.lightLayer2d:'auto';
+ select.onchange=()=>{if(select.value==='auto')delete o.lightLayer2d;else o.lightLayer2d=select.value;record('Light Layer 2D');notify()};
+ line.append(title,select);body.append(line);
+}
 // URP Light 2D: radii in metres (64 px = 1 m) as Unity shows them, angles in degrees.
 function renderLight2d(body,o){
  const c=o.light2d,row=(label,control)=>{const line=document.createElement('div');line.className='property-row';const title=document.createElement('label');title.textContent=label;control.id='inspector-light2d-'+(++inspectorFieldSerial);title.htmlFor=control.id;line.append(title,control);body.append(line);return control};
@@ -202,6 +212,12 @@ function renderLight2d(body,o){
  const tip=document.createElement('p');tip.className='inspector-note';
  tip.textContent=c.lightType==='global'?'Global : couleur ambiante de toute la scène 2D. Sans Global Light 2D, ce qui n’est pas éclairé par un Spot reste noir (comme URP). Une intensité 1 laisse les sprites inchangés.':'Spot : part du pivot de l’objet, le cône suit sa rotation (vers le haut à 0°). 360° = tout autour. La lumière ne peut pas rendre un sprite plus clair que sa couleur d’origine : baisse la Global Light 2D pour voir les Spots.';
  body.append(tip);
+ // LIGHT.2D.01: the light layers this light lights (Unity's Target Sorting Layers). HUD off by default.
+ const targets=document.createElement('fieldset');targets.className='light2d-targets';targets.disabled=state.playing;const legend=document.createElement('legend');legend.textContent='Target Layers';targets.append(legend);
+ const on=light2dSettings(c).targets;
+ for(const layer of LIGHT2D_LAYERS){const label=document.createElement('label'),box=document.createElement('input');box.type='checkbox';box.checked=on.includes(layer);box.dataset.light2dTarget=layer;box.setAttribute('aria-label','La lumière 2D éclaire : '+LIGHT2D_LAYER_LABELS[layer]);
+  box.onchange=()=>{const now=light2dSettings(c).targets.filter(v=>v!==layer);c.targets=box.checked?[...now,layer]:now;commit('Target Layers')};label.append(box,' '+LIGHT2D_LAYER_LABELS[layer]);targets.append(label)}
+ body.append(targets);
  const remove=document.createElement('button');remove.type='button';remove.textContent='Retirer Light 2D';remove.disabled=state.playing;remove.onclick=()=>{delete o.light2d;record('Retirer Light 2D');notify()};body.append(remove);
 }
 function component(parent,title,build){
@@ -332,6 +348,50 @@ function renderObjectBehaviors(root,owner){
  }
 }
 export function renderHierarchy(){renderSceneHierarchy()}
+// Sprite Socket 2D: attaches this object (a Light 2D, a weapon, an effect…) to an animated point of another
+// object's sprite sheet. The point moves with the frame that is drawn, in Scene and in Play.
+function renderSpriteSocketInspector(root,object){
+ if(workspace.mode!=='2d')return;
+ const details=document.createElement('details');details.className='inspector-component';details.open=Boolean(object.socket2d);
+ const heading=document.createElement('summary');heading.textContent='Sprite Socket 2D · Attachement animé';details.append(heading);
+ const help=document.createElement('p');help.className='notice';help.textContent='Attache cet objet à un point animé (main, tête, buste…) de la feuille de sprites d’un autre objet. Pour une Light 2D, mettez Rotation offset à 90 : la lumière éclaire le long de son axe haut.';details.append(help);
+ if(!object.socket2d){
+  const btn=document.createElement('button');btn.type='button';btn.textContent='+ Ajouter Sprite Socket 2D';btn.disabled=state.playing;
+  btn.onclick=()=>{object.socket2d={enabled:true,targetId:null,socket:'',offset:[0,0],rotationOffset:object.light2d?90:0,followRotation:true};record('Ajouter Sprite Socket 2D');notify()};
+  details.append(btn);root.append(details);return;
+ }
+ const socket=object.socket2d;
+ const source=document.createElement('select');source.setAttribute('aria-label','GameObject animé du socket 2D');
+ source.append(new Option('Choisir un sprite animé avec sockets',''));
+ for(const e of state.entities.filter(e=>e.id!==object.id&&spriteSocketNames2d(e).length))source.append(new Option(e.name,String(e.id)));
+ source.value=socket.targetId===null||socket.targetId===undefined?'':String(socket.targetId);bindObjectReferenceDrop(source);
+ const label=document.createElement('label');label.textContent='GameObject animé';label.append(source);details.append(label);
+ const point=document.createElement('select');point.setAttribute('aria-label','Socket du sprite');
+ const target=state.entities.find(e=>e.id===socket.targetId),names=spriteSocketNames2d(target);
+ point.append(new Option(names.length?'Choisir un socket':'Ce sprite n’a pas de socket',''));for(const n of names)point.append(new Option(n,n));point.value=names.includes(socket.socket)?socket.socket:'';
+ const pointLabel=document.createElement('label');pointLabel.textContent='Socket';pointLabel.append(point);details.append(pointLabel);
+ source.onchange=()=>{const id=source.value?Number(source.value):null;if(!validSocket2dTarget(state.entities,object.id,id)){window.alert('Ce choix créerait une boucle d’attachements.');source.value=socket.targetId===null?'':String(socket.targetId);return}socket.targetId=id;socket.socket='';record('Sprite Socket 2D : objet');notify()};
+ point.onchange=()=>{socket.socket=point.value;record('Sprite Socket 2D : socket');notify()};
+ const offsets=document.createElement('div');offsets.className='property-row';offsets.textContent='Offset (px)';
+ for(const [i,axis] of ['X','Y'].entries()){
+  const input=document.createElement('input');input.type='number';input.step='1';input.value=String(socket.offset?.[i]??0);input.style.width='40%';input.setAttribute('aria-label','Sprite socket offset '+axis);
+  input.onchange=()=>{const value=Number(input.value);if(!Number.isFinite(value))return;socket.offset??=[0,0];socket.offset[i]=value;record('Sprite Socket 2D : offset '+axis);notify()};
+  offsets.append(input);
+ }
+ details.append(offsets);
+ const followLabel=document.createElement('label');followLabel.className='property-row';
+ const follow=document.createElement('input');follow.type='checkbox';follow.checked=socket.followRotation!==false;follow.setAttribute('aria-label','Suivre la direction du socket');
+ follow.onchange=()=>{socket.followRotation=follow.checked;record('Sprite Socket 2D : suivre rotation');notify()};
+ followLabel.append(follow,document.createTextNode(' Suivre la direction du socket'));details.append(followLabel);
+ const rot=document.createElement('label');rot.className='property-row';rot.textContent='Rotation offset (degrés)';
+ const rotInput=document.createElement('input');rotInput.type='number';rotInput.step='1';rotInput.value=String(socket.rotationOffset??0);rotInput.setAttribute('aria-label','Sprite socket rotation offset');
+ rotInput.onchange=()=>{const value=Number(rotInput.value);if(!Number.isFinite(value))return;socket.rotationOffset=value;record('Sprite Socket 2D : rotation');notify()};
+ rot.append(rotInput);details.append(rot);
+ const enabledLabel=document.createElement('label');enabledLabel.className='property-row';const enabled=document.createElement('input');enabled.type='checkbox';enabled.checked=socket.enabled!==false;enabled.setAttribute('aria-label','Sprite socket actif');
+ enabled.onchange=()=>{socket.enabled=enabled.checked;record('Sprite Socket 2D : actif');notify()};enabledLabel.append(enabled,document.createTextNode(' Actif'));details.append(enabledLabel);
+ const remove=document.createElement('button');remove.type='button';remove.textContent='Retirer Sprite Socket 2D';remove.disabled=state.playing;
+ remove.onclick=()=>{delete object.socket2d;record('Retirer Sprite Socket 2D');notify()};details.append(remove);root.append(details);
+}
 function renderBoneSocketInspector(root,object){
  if(workspace.mode!=='3d')return;
  const details=document.createElement('details');details.className='inspector-component';details.open=Boolean(object.socket3d);
@@ -810,6 +870,7 @@ if(o.audioEnabled!==undefined||o.audioClip)component(root,'Audio Source',body=>{
  const preview=document.createElement('button');preview.textContent='▶ Écouter';preview.onclick=()=>previewSound(o);body.append(preview);
 });
 if(o.light2d&&typeof o.light2d==='object')component(root,'Light 2D',body=>renderLight2d(body,o));
+else if(workspace.mode==='2d'&&lights2dActive(state.entities)&&!o.audioEnabled&&!o.lightType)component(root,'Éclairage 2D',body=>renderLightLayer2d(body,o));
 if(workspace.mode==='3d'){
 if(o.lightType&&o.lightType!=='none')component(root,'Light',body=>renderLight3d(body,o));
 if(!o.collider3d&&o.collision3d!==false&&(o.assetId||!o.audioEnabled&&!o.lightType&&!o.light2d))component(root,'Box Collider 3D',body=>{
@@ -828,6 +889,7 @@ if(o.animatorGraph||o.animationStudio||o.animationRig)component(root,'Animator 2
 
 for(const instance of (o.editorComponents||o.components||[]))renderTypedComponent(root,instance,o);
 renderBoneSocketInspector(root,o);
+renderSpriteSocketInspector(root,o);
 renderPhysics2d(root,o,{component,field,selectField});
 const del=document.createElement('button');del.className='delete-object';del.textContent='Supprimer GameObject';del.disabled=state.playing;del.onclick=()=>deleteInspectedObject(o);root.append(del);mountAuthoringAudit(root,o);finishInspector(root,o)}
 export function renderUI(){renderHierarchy();renderInspector()}

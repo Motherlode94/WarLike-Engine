@@ -39,20 +39,28 @@ function removeAnimations(buffer){
  const j=Buffer.from(JSON.stringify(json)),pad=(4-j.length%4)%4,bin=input.subarray(20+n),out=Buffer.alloc(20+j.length+pad+bin.length,32);
  input.copy(out,0,0,12);out.writeUInt32LE(out.length,8);out.writeUInt32LE(j.length+pad,12);out.writeUInt32LE(0x4e4f534a,16);j.copy(out,20);bin.copy(out,20+j.length+pad);return out;
 }
-test('real soldier GLB without embedded clips loads through model cache, deforms identically and exports its source dependency',async()=>{
+test('real soldier GLB without embedded clips loads through model cache, deforms identically and exports its source dependency',{timeout:30000},async()=>{
  const donor=warlikeMilitaryModels3d.find(a=>a.category==='Characters'&&a.taxonomy?.role==='rifleman');
  assert.ok(donor);const raw=await readFile(new URL('../'+donor.url.slice(2),import.meta.url)),stripped=removeAnimations(raw);
  const bytes=b=>b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength);
  const original=parseGlb(bytes(raw)),bare=parseGlb(bytes(stripped));assert.ok(original.rig.animations.length>=12);assert.equal(bare.rig.animations.length,0);
  const source=asset('p05-lod-shared-test-source'),lod=asset('p05-lod-shared-test-target',{animationSourceId:source.id});
+ const others=[1,2].map(n=>asset('p05-lod-shared-test-target-'+n,{animationSourceId:source.id}));
+ const targets=[lod,...others];
  const fetchBefore=globalThis.fetch,counts=new Map();
- importedModels3d.set(source.id,source);importedModels3d.set(lod.id,lod);
+ importedModels3d.set(source.id,source);for(const target of targets)importedModels3d.set(target.id,target);
  try{
   globalThis.fetch=async url=>{
-   const id=String(url).endsWith(source.url.slice(1))?source.id:String(url).endsWith(lod.url.slice(1))?lod.id:null;
+   const id=String(url).endsWith(source.url.slice(1))?source.id:targets.find(target=>String(url).endsWith(target.url.slice(1)))?.id;
    assert.ok(id,'unexpected fetch '+url);counts.set(id,(counts.get(id)||0)+1);return new Response(id===source.id?raw:stripped);
   };
-  const [g,again,s]=await Promise.all([getModelGeometry(lod.id),getModelGeometry(lod.id),getModelGeometry(source.id)]);
+  // More targets than queue slots; do not pre-load the donor, which could mask a deadlock.
+  const [g,again,...additional]=await Promise.all([getModelGeometry(lod.id),getModelGeometry(lod.id),...others.map(target=>getModelGeometry(target.id))]);
+  const s=await getModelGeometry(source.id);
+  for(const [index,other] of additional.entries()){
+   assert.equal(other.rig.animations[0].channels[0].values,s.rig.animations[0].channels[0].values);
+   assert.equal(counts.get(others[index].id),1);
+  }
   assert.equal(g,again);assert.equal(counts.get(source.id),1);assert.equal(counts.get(lod.id),1);
   assert.deepEqual(g.rig.animations.map(c=>c.name),original.rig.animations.map(c=>c.name));
   assert.equal(g.rig.animations[0].channels[0].values,s.rig.animations[0].channels[0].values);
@@ -64,5 +72,5 @@ test('real soldier GLB without embedded clips loads through model cache, deforms
   const data={project:{scenes:[{entities:[{model3dId:lod.id}]}]}};
   assert.deepEqual(new Set(gameRuntimeModels(data).map(a=>a.id)),new Set([source.id,lod.id]));
   assert.deepEqual(new Set(gameRuntimeFiles([source.url.slice(2),lod.url.slice(2)],data)),new Set([source.url.slice(2),lod.url.slice(2)]));
- }finally{globalThis.fetch=fetchBefore;importedModels3d.delete(source.id);importedModels3d.delete(lod.id)}
+ }finally{globalThis.fetch=fetchBefore;importedModels3d.delete(source.id);for(const target of targets)importedModels3d.delete(target.id)}
 });

@@ -4,6 +4,7 @@ import {packageGlb,imageResource} from './glb-package.js';
 import {packagedModels3d} from './imported-models-3d.js';
 import {readAnimationRig,normalMatrix3,transformNormal as applyNormal} from '../core/gltf-animation.js';
 import {partMaterialName} from '../core/model-material-colors.js';
+import {bindSharedAnimationRig,sharedAnimationSource} from '../core/shared-animation-source.js';
 import {warlikeOriginalModels3d} from './warlike-original-models.js';
 import {warlikeCharacterModels3d} from './warlike-characters.js';
 import {warlikeMilitaryModels3d} from './warlike-military.js';
@@ -371,10 +372,17 @@ export function parseGlbAsync(buffer,{validateOnly=false,...options}={}){
 export async function getModelGeometry(id){
  if(modelCache.has(id))return modelCache.get(id);
  const item=model3dById(id);if(!item)throw Error('Modèle introuvable');
+ const source=sharedAnimationSource(item,model3dById);
  const task=modelLoads(async()=>{
   const options={baseUrl:item.url?new URL(item.url,new URL('../../',import.meta.url)).href:undefined,allowStaticRig:item.category==='Vehicles'};
   if(item.file)return parseGlbAsync(await item.file.arrayBuffer(),options);
   return loadRemoteAsset(item.url,{kind:'GLB',maxBytes,decode:async blob=>parseGlbAsync(await blob.arrayBuffer(),options)});
+ }).then(async geometry=>{
+  // Resolve the donor only after releasing the bounded GLB load slot.
+  // Waiting for another queued model inside a slot can deadlock concurrent LODs.
+  if(!source)return geometry;
+  const donor=await getModelGeometry(source.id);
+  return {...geometry,rig:bindSharedAnimationRig(donor.rig,geometry.rig)};
  });
  modelCache.set(id,task);
  try{return await task}catch(e){if(modelCache.get(id)===task)modelCache.delete(id);throw e}

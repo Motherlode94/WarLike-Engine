@@ -20,6 +20,7 @@ export const playerModules=[
   "js/assets/model-capacity.js",
   "js/assets/quaternius-game-assets.js",
   "js/assets/real-models-3d.js",
+  "js/assets/remote-asset-cache.js",
   "js/assets/survival-sprites-2d.js",
   "js/assets/warlike-characters.js",
   "js/assets/warlike-creatures-2d.js",

@@ -1,3 +1,4 @@
+import {loadRemoteAsset} from './remote-asset-cache.js';
 import {MAX_IMPORTED_GLB_BYTES} from './model-capacity.js';
 import {packageGlb,imageResource} from './glb-package.js';
 import {packagedModels3d} from './imported-models-3d.js';
@@ -373,29 +374,9 @@ export async function getModelGeometry(id){
  const item=model3dById(id);if(!item)throw Error('Modèle introuvable');
  const source=sharedAnimationSource(item,model3dById);
  const task=modelLoads(async()=>{
-  let buffer;
-  if(item.file)buffer=await item.file.arrayBuffer();
-  else{
-   let result;
-   try{result=await fetch(item.url,{mode:'cors',credentials:'omit'})}
-   catch(error){throw Error('Accès réseau/CORS au GLB impossible : '+String(error?.message||error))}
-   if(!result.ok)throw Error('Téléchargement du GLB : HTTP '+result.status);
-   const declared=Number(result.headers.get('content-length')||0);
-   if(declared>maxBytes)throw Error('GLB de plus de 64 Mo — import refusé');
-   if(result.body){
-    const reader=result.body.getReader(),chunks=[];let length=0;
-    try{while(true){const {done,value}=await reader.read();if(done)break;length+=value.byteLength;
-     if(length>maxBytes){await reader.cancel();throw Error('GLB de plus de 64 Mo — import refusé')}
-     chunks.push(value)
-    }}finally{reader.releaseLock()}
-    const bytes=new Uint8Array(length);let offset=0;
-    for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.length}
-    buffer=bytes.buffer;
-   }else{
-    buffer=await result.arrayBuffer();
-   }
-  }
-  return parseGlbAsync(buffer,{baseUrl:item.url?new URL(item.url,new URL('../../',import.meta.url)).href:undefined,allowStaticRig:item.category==='Vehicles'});
+  const options={baseUrl:item.url?new URL(item.url,new URL('../../',import.meta.url)).href:undefined,allowStaticRig:item.category==='Vehicles'};
+  if(item.file)return parseGlbAsync(await item.file.arrayBuffer(),options);
+  return loadRemoteAsset(item.url,{kind:'GLB',maxBytes,decode:async blob=>parseGlbAsync(await blob.arrayBuffer(),options)});
  }).then(async geometry=>{
   // Resolve the donor only after releasing the bounded GLB load slot.
   // Waiting for another queued model inside a slot can deadlock concurrent LODs.
@@ -414,10 +395,7 @@ export async function getTextureImage(texture){
  if(!texture)return null;
  if(textureImages.has(texture))return textureImages.get(texture);
  const task=texture.url?(sharedTextureImages.get(texture.url)|| (async()=>{
-  const response=await fetch(texture.url,{mode:'cors',credentials:'omit'});
-  if(!response.ok)throw Error('Texture du modèle indisponible : HTTP '+response.status);
-  const blob=await response.blob();if(blob.size>8*1024*1024)throw Error('Texture supérieure à 8 Mo');
-  return createImageBitmap(blob);
+  return loadRemoteAsset(texture.url,{kind:'texture',maxBytes:8*1024*1024,decode:blob=>createImageBitmap(blob)});
  })()):createImageBitmap(new Blob([texture.bytes],{type:texture.mimeType}));
  if(texture.url){sharedTextureImages.set(texture.url,task);if(sharedTextureImages.size>256)sharedTextureImages.delete(sharedTextureImages.keys().next().value)}
  textureImages.set(texture,task);

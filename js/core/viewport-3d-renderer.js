@@ -588,8 +588,24 @@ export function createRenderer3d(vp){
  const normalScaleUniform=loc('uNormalScale'),occlusionStrengthUniform=loc('uOcclusionStrength');
  const mapSlots=[['metallicRoughness','uMetallicRoughnessMap','uHasMetallicRoughnessMap'],['normal','uNormalMap','uHasNormalMap'],['occlusion','uOcclusionMap','uHasOcclusionMap'],['emissive','uEmissiveMap','uHasEmissiveMap']].map(([key,sampler,enabled],index)=>({key,unit:index+1,sampler:loc(sampler),enabled:loc(enabled)}));
  const materialUVAttributes=[gl.getAttribLocation(program,'aMaterialUV0'),gl.getAttribLocation(program,'aMaterialUV1')];
- const uploadTexture=async descriptor=>{
-  const image=await getTextureImage(descriptor),texture=gl.createTexture();
+ // A renderer-local queue limits both decode pressure and GPU uploads. One
+ // upload per scheduled turn, base colour before secondary material maps.
+ const textureJobs=[];let activeTextures=0,texturePumpScheduled=false;
+ const pumpTextures=()=>{
+  if(texturePumpScheduled||activeTextures>=2||!textureJobs.length)return;
+  texturePumpScheduled=true;
+  setTimeout(()=>{
+   texturePumpScheduled=false;
+   textureJobs.sort((a,b)=>a.priority-b.priority);
+   const job=textureJobs.shift();if(!job)return;
+   activeTextures++;
+   Promise.resolve().then(job.run).then(job.resolve,job.reject).finally(()=>{activeTextures--;pumpTextures()});
+   pumpTextures();
+  },0);
+ };
+ const queueTexture=(priority,run)=>new Promise((resolve,reject)=>{textureJobs.push({priority,run,resolve,reject});pumpTextures()});
+ const uploadTexture=(descriptor,image)=>{
+  const texture=gl.createTexture();
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texture);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);
   const pot=value=>(value&(value-1))===0,repeat=pot(image.width)&&pot(image.height);
@@ -638,30 +654,37 @@ export function createRenderer3d(vp){
  const waterMesh=makeBuffer(new Float32Array(0),true);
  const terrainMeshes=new Map();
  const realGlbBuffers=vp.realGlbBuffers=new Map();const animationStates=new WeakMap();const animatedHitVertices=vp.animatedHitVertices=new WeakMap();const animationModels=new WeakMap();
- view3d.modelDiagnostics=()=>[...realGlbBuffers].map(([id,value])=>({id,status:value.status,triangles:value.triangles||0,warnings:value.materialWarnings||[],message:value.message||null,maps:value.parts?.map(p=>Object.keys(p.mesh.materialMaps||{}))||[]}));
- // A model forgotten by its owner (procedural models rebuilt by a script) frees its GPU buffers and textures.
- onModelForgotten(id=>{const entry=realGlbBuffers.get(id);realGlbBuffers.delete(id);if(entry?.status!=='ready')return;
-  for(const {mesh} of entry.parts){for(const b of [mesh.buffer,mesh.colorBuffer,mesh.uvBuffer,...(mesh.materialUVBuffers||[])])if(b)gl.deleteBuffer(b);for(const t of [mesh.texture,...Object.values(mesh.materialMaps||{})])if(t)gl.deleteTexture(t)}});
+ view3d.modelDiagnostics=()=>[...realGlbBuffers].map(([id,value])=>({id,status:value.textureStatus==='streaming'?'loading':value.status,geometryReady:value.status==='ready',textureStatus:value.textureStatus||null,texturesLoaded:value.texturesLoaded||0,texturesTotal:value.texturesTotal||0,triangles:value.triangles||0,warnings:value.materialWarnings||[],message:value.message||null,maps:value.parts?.map(p=>Object.keys(p.mesh.materialMaps||{}))||[]}));
+ // Free each shared texture exactly once, including assets removed mid-stream.
+ const disposeModel=entry=>{
+  if(!entry)return;
+  const textures=new Set(entry.uploadedTextures||[]);
+  for(const {mesh} of entry.parts||[]){
+   for(const b of [mesh.buffer,mesh.colorBuffer,mesh.uvBuffer,...(mesh.materialUVBuffers||[])])if(b)gl.deleteBuffer(b);
+   for(const t of [mesh.texture,...Object.values(mesh.materialMaps||{})])if(t)textures.add(t);
+  }
+  for(const texture of textures)gl.deleteTexture(texture);
+  entry.uploadedTextures?.clear();
+ };
+ onModelForgotten(id=>{const entry=realGlbBuffers.get(id);realGlbBuffers.delete(id);disposeModel(entry)});
  const ensureModel=vp.ensureModel=id=>{
   if(realGlbBuffers.has(id))return;
-  realGlbBuffers.set(id,{status:'loading'});
+  const entry={status:'loading',textureStatus:'waiting',parts:[],geometry:null,normalizedSize:null,triangles:0,materialWarnings:[],texturesLoaded:0,texturesTotal:0,uploadedTextures:new Set()};
+  realGlbBuffers.set(id,entry);
+  const alive=()=>realGlbBuffers.get(id)===entry&&!gl.isContextLost();
   getModelGeometry(id).then(async data=>{
-   const textureWarnings=[...(data.materialWarnings||[])];
+   if(!alive())return;
+   const textureWarnings=entry.materialWarnings;textureWarnings.push(...(data.materialWarnings||[]));
    if(!gl.getExtension('OES_standard_derivatives')&&data.parts.some(part=>part.materialMaps?.normal))textureWarnings.push('Normal maps indisponibles : extension WebGL OES_standard_derivatives absente.');
-   const parts=await Promise.all(data.parts.map(async part=>{
+   const jobs=[];
+   for(const part of data.parts){
     const mesh=makeBuffer(part.vertices,!!data.rig);
     mesh.materialMaps={};
+    entry.parts.push({mesh,color:part.color,roughness:part.roughness,metallic:part.metallic,exportDefaultMetal:part.exportDefaultMetal===true});
     const maps={base:part.texture?{texture:part.texture,texcoords:part.texcoords}:null,...part.materialMaps};
-    for(const [key,map] of Object.entries(maps))if(map){
-     try{
-      const texture=await uploadTexture(map.texture);
-      if(key==='base'){
-       const uvBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,uvBuffer);gl.bufferData(gl.ARRAY_BUFFER,map.texcoords,gl.STATIC_DRAW);Object.assign(mesh,{texture,uvBuffer});
-      }else mesh.materialMaps[key]=texture;
-     }catch(/** @type {any} */error){textureWarnings.push('Texture '+key+' : '+String(error?.message||error));}
-    }
+    if(maps.base){const uvBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,uvBuffer);gl.bufferData(gl.ARRAY_BUFFER,maps.base.texcoords,gl.STATIC_DRAW);mesh.uvBuffer=uvBuffer}
     mesh.materialUVBuffers=[['metallicRoughness','normal'],['occlusion','emissive']].map(keys=>{
-     if(!keys.some(key=>mesh.materialMaps[key]))return null;
+     if(!keys.some(key=>maps[key]))return null;
      const values=new Float32Array(mesh.count*4);
      for(let i=0;i<mesh.count;i++)for(let j=0;j<2;j++){
       const uv=part.materialMaps?.[keys[j]]?.texcoords;values[i*4+j*2]=uv?.[i*2]||0;values[i*4+j*2+1]=uv?.[i*2+1]||0;
@@ -671,15 +694,43 @@ export function createRenderer3d(vp){
     mesh.normalScale=part.normalScale??1;mesh.occlusionStrength=part.occlusionStrength??1;
     if(part.vertexColors){mesh.colorBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,mesh.colorBuffer);gl.bufferData(gl.ARRAY_BUFFER,part.vertexColors,gl.STATIC_DRAW);}
     Object.assign(mesh,{alphaMode:part.alphaMode,alphaCutoff:part.alphaCutoff,unlit:part.unlit,emissive:part.emissive});
-    return {mesh,color:part.color,roughness:part.roughness,metallic:part.metallic,exportDefaultMetal:part.exportDefaultMetal===true};
+    for(const [key,map] of Object.entries(maps))if(map)jobs.push({mesh,key,descriptor:map.texture});
+   }
+   Object.assign(entry,{status:'ready',geometry:data,normalizedSize:data.normalizedSize,triangles:data.triangleCount,textureStatus:'streaming',texturesTotal:jobs.length});
+   // The mesh is already drawable with its material factors. UV buffers are
+   // ready before any texture becomes visible. Share uploads within this model.
+   const shared=new Map();
+   const textureFor=(descriptor,priority)=>{
+    if(!shared.has(descriptor))shared.set(descriptor,queueTexture(priority,async()=>{
+     if(!alive())return null;
+     const image=await getTextureImage(descriptor);
+     if(!alive())return null;
+     // Yield to the renderer before expensive texImage2D work.
+     await new Promise(resolve=>setTimeout(resolve,0));
+     if(!alive())return null;
+     const texture=uploadTexture(descriptor,image);entry.uploadedTextures.add(texture);return texture;
+    }));
+    return shared.get(descriptor);
+   };
+   jobs.sort((a,b)=>Number(a.key!=='base')-Number(b.key!=='base'));
+   await Promise.all(jobs.map(async({mesh,key,descriptor})=>{
+    try{
+     const texture=await textureFor(descriptor,key==='base'?0:1);
+     if(!alive()||!texture)return;
+     if(key==='base')mesh.texture=texture;else mesh.materialMaps[key]=texture;
+     entry.texturesLoaded++;
+    }catch(/** @type {any} */error){if(alive())textureWarnings.push('Texture '+key+' : '+String(error?.message||error))}
    }));
+   if(!alive())return;
+   entry.textureStatus=entry.texturesLoaded===entry.texturesTotal?'complete':'partial';
    if(textureWarnings.length){
     console.warn('[WarLike GLB] Matériaux incomplets :',id,textureWarnings.join(' ; '));
     const status=/** @type {HTMLElement|null} */(document.querySelector('#view3dStatus'));
     if(status&&workspace.mode==='3d'){status.textContent='GLB : textures manquantes — '+id;status.title=textureWarnings.join('\n')}
    }
-   realGlbBuffers.set(id,{status:'ready',parts,geometry:data,normalizedSize:data.normalizedSize,triangles:data.triangleCount,materialWarnings:textureWarnings});
   }).catch(error=>{
+   if(!alive())return;
+   disposeModel(entry);
    const message=String(error.message||error);
    realGlbBuffers.set(id,{status:'error',message});
    console.warn('[WarLike GLB]',id,error);

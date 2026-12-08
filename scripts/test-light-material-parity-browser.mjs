@@ -69,14 +69,14 @@ try{
   const file=path.join(out,name+'.glb');await writeFile(file,new Uint8Array(buffer));await page.locator('input[aria-label="Importer modèle 3D GLB"]').setInputFiles(file);
   ids.push(await until(page,new Function('name',`return ${L('assets/real-models-3d.js')}.then(m=>[...m.importedModels3d.values()].find(a=>a.name===name)?.id)`),name,{timeout:30000}));
  }
- await run(page,`const [{state,notify},{gameProject},{defaultSceneCamera},{view3d}]=await Promise.all([${L('core/state.js')},${L('core/game-project.js')},${L('core/scene-camera-3d.js')},${L('core/viewport-3d-shared.js')}]);
+ await run(page,`const [{state,notify},{gameProject},{defaultSceneCamera},{view3d},{defaultRenderSettings}]=await Promise.all([${L('core/state.js')},${L('core/game-project.js')},${L('core/scene-camera-3d.js')},${L('core/viewport-3d-shared.js')},${L('core/render-settings.js')}]);
  const light=(id,name,type)=>({id,name,type:'object',x:-16,y:4*64-16,w:32,h:32,depth3d:32,elevation3d:5.3,rotation:180,visible:false,collision3d:false,lightType:type,lightEnabled:type==='directional',lightDirectionMode:'transform',lightColor:'#ffffff',lightIntensity:type==='directional'?1.5:6,lightRange:12,lightAngle:55,lightInnerAngle:35,lightShadows:'none'});
  const probe=(id,name,model,x)=>({id,name,type:'mesh3d',shape:'glb',meshShape:'glb',model3dId:model,assetId:model,x,y:-64,w:128,h:128,depth3d:128,elevation3d:3,visible:true,collision3d:false,color:'#ffffff',materialColors:{Paint:'#78b9df'},meshShadows:{enabled:true,castShadows:'off',receiveShadows:true}});
  state.entities=[{id:1,name:'Camera',type:'object',x:0,y:768,w:32,h:32,depth3d:32,elevation3d:4,rotation:180,visible:false,sceneCamera3d:{...defaultSceneCamera(),mode:'free',projection:'orthographic',orthographicSize:6,clearFlags:'solidColor',backgroundColor:'#102030'}},
  light(2,'Sun','directional'),light(3,'Point','point'),light(4,'Spot','spot'),
  probe(10,'Lit probe',arg[0],-64),probe(11,'Emissive probe',arg[1],160),
  {id:12,name:'Shadow caster',type:'mesh3d',assetId:'primitive-cube',meshShape:'cube',x:-80,y:112,w:160,h:192,depth3d:32,elevation3d:3.3,visible:false,collision3d:false,color:'#ffffff',meshShadows:{enabled:true,castShadows:'shadowsOnly',receiveShadows:false}}];
- state.nextId=30;state.selected=[];gameProject.lighting={version:1,ambientSource:'color',ambientColor:'#ffffff',ambientIntensity:.15,fog:false,shadowDistance:15,sunSourceId:2};
+ state.nextId=30;state.selected=[];gameProject.lighting={...defaultRenderSettings(),ambientSource:'color',ambientColor:'#ffffff',ambientIntensity:.15,fog:false,shadowDistance:15,sunSourceId:2};
  Object.assign(view3d,{target:[0,4,0],yaw:0,pitch:0,radius:12,showGrid:false});notify();`,ids);
  await quality(page);const baseline=await fingerprint(page,ids);
  assert.ok(baseline[ids[0]][0].base&&baseline[ids[1]][0].emissiveMap);assert.equal(baseline[ids[0]][0].emissiveMap,null);

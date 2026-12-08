@@ -1,0 +1,7257 @@
+{
+ "schema": "warlike.master-models.v1",
+ "collection": "WarLike Originals",
+ "units": "metres",
+ "facing": "+Z",
+ "up": "+Y",
+ "origin": "on the ground, at the centre of the vehicle: on its skids, feet, wheels or landing gear",
+ "spritePixelsPerMetre": 32,
+ "bodyMotion": "in place: no clip moves Hull; the engine hovers, walks, drives or flies the vehicle",
+ "recolourable": [
+  "Paint1",
+  "Paint2",
+  "Paint3",
+  "Insignia"
+ ],
+ "maskEncoding": "masks/<view>/<id>.png has the size of the sprite: R, G, B = coverage of Paint1, Paint2, Paint3; Insignia = white (min of R, G, B)",
+ "palettes": {
+  "flotte · blanc et bleu": {
+   "Paint1": "#e8e6df",
+   "Paint2": "#3f6a8f",
+   "Paint3": "#2a2d31"
+  },
+  "flotte · gris acier": {
+   "Paint1": "#6f7780",
+   "Paint2": "#4a525a",
+   "Paint3": "#23262a"
+  },
+  "flotte · vert olive": {
+   "Paint1": "#5a6b5a",
+   "Paint2": "#3f4a3f",
+   "Paint3": "#23262a"
+  },
+  "flotte · sable": {
+   "Paint1": "#b9a57a",
+   "Paint2": "#8a7a55",
+   "Paint3": "#2a2d31"
+  },
+  "flotte · orange industriel": {
+   "Paint1": "#e0a020",
+   "Paint2": "#2a2d31",
+   "Paint3": "#2a2d31"
+  },
+  "flotte · rouge": {
+   "Paint1": "#c2461e",
+   "Paint2": "#e8e6df",
+   "Paint3": "#2a2d31"
+  },
+  "flotte · noir et cyan": {
+   "Paint1": "#1c1c1e",
+   "Paint2": "#3fd0e8",
+   "Paint3": "#23262a"
+  },
+  "flotte · bleu nuit": {
+   "Paint1": "#1f2f5f",
+   "Paint2": "#c9a23a",
+   "Paint3": "#23262a"
+  },
+  "flotte · blanc et or": {
+   "Paint1": "#e8e6df",
+   "Paint2": "#c9a23a",
+   "Paint3": "#2a2d31"
+  },
+  "flotte · violet": {
+   "Paint1": "#5a3f7a",
+   "Paint2": "#e8e6df",
+   "Paint3": "#23262a"
+  }
+ },
+ "controllers": [
+  {
+   "id": "warlike-vehicle-controller-hover-bike",
+   "states": [
+    "Idle",
+    "PadsTilt",
+    "Steer"
+   ],
+   "parameters": [
+    {
+     "name": "padsTilt",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "steer",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-hover-car",
+   "states": [
+    "Idle",
+    "PadsTilt",
+    "CanopyOpen"
+   ],
+   "parameters": [
+    {
+     "name": "padsTilt",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "canopyOpen",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-hover-truck",
+   "states": [
+    "Idle",
+    "PadsTilt",
+    "DoorsOpen"
+   ],
+   "parameters": [
+    {
+     "name": "padsTilt",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "doorsOpen",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-hover-tank",
+   "states": [
+    "Idle",
+    "PadsTilt",
+    "TurretSweep",
+    "GunElevate",
+    "Fire",
+    "SensorSpin",
+    "HatchOpen"
+   ],
+   "parameters": [
+    {
+     "name": "padsTilt",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "turretSweep",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "gunElevate",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "fire",
+     "type": "trigger",
+     "default": false
+    },
+    {
+     "name": "sensorSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "hatchOpen",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-scout-walker",
+   "states": [
+    "Idle",
+    "Walk",
+    "Crouch",
+    "GunSweep",
+    "SensorSpin",
+    "VisorOpen"
+   ],
+   "parameters": [
+    {
+     "name": "walk",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "crouch",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "gunSweep",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "sensorSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "visorOpen",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-heavy-walker",
+   "states": [
+    "Idle",
+    "Walk",
+    "Crouch",
+    "TurretSweep",
+    "GunElevate",
+    "RampLower"
+   ],
+   "parameters": [
+    {
+     "name": "walk",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "crouch",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "turretSweep",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "gunElevate",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "rampLower",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-loader-exosuit",
+   "states": [
+    "Idle",
+    "Walk",
+    "ArmsRaise",
+    "ArmsReach",
+    "ClampsClose"
+   ],
+   "parameters": [
+    {
+     "name": "walk",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "armsRaise",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "armsReach",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "clampsClose",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-exploration-rover",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse",
+    "RockersFlex",
+    "SolarUnfold",
+    "CameraPan",
+    "ArmReach",
+    "DishRaise"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "rockersFlex",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "solarUnfold",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "cameraPan",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "armReach",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "dishRaise",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-assault-crawler",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse",
+    "Steer",
+    "TurretSweep",
+    "GunElevate",
+    "MissileBoxRaise",
+    "RampOpen"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "steer",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "turretSweep",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "gunElevate",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "missileBoxRaise",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "rampOpen",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-mining-crawler",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse",
+    "BoomSwing",
+    "BoomLower",
+    "DrillSpin",
+    "ChuteLower"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "boomSwing",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "boomLower",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "drillSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "chuteLower",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-gunship-drone",
+   "states": [
+    "Idle",
+    "FansSpin",
+    "DuctsTilt",
+    "TurretSweep",
+    "GunDepress",
+    "LegsFold"
+   ],
+   "parameters": [
+    {
+     "name": "fansSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "ductsTilt",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "turretSweep",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "gunDepress",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "legsFold",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-dropship",
+   "states": [
+    "Idle",
+    "PodsToFlight",
+    "PodsTrim",
+    "RampLower",
+    "DoorsOpen",
+    "GearUp",
+    "ChinGunSweep"
+   ],
+   "parameters": [
+    {
+     "name": "podsToFlight",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "podsTrim",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "rampLower",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "doorsOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "gearUp",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "chinGunSweep",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-starfighter",
+   "states": [
+    "Idle",
+    "CanopyOpen",
+    "WingsFold",
+    "GearUp",
+    "EnginesGimbal"
+   ],
+   "parameters": [
+    {
+     "name": "canopyOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "wingsFold",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "gearUp",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "enginesGimbal",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-orbital-shuttle",
+   "states": [
+    "Idle",
+    "BayDoorsOpen",
+    "ElevonsFlex",
+    "RuddersTurn",
+    "HatchOpen",
+    "GearUp",
+    "EnginesGimbal"
+   ],
+   "parameters": [
+    {
+     "name": "bayDoorsOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "elevonsFlex",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "ruddersTurn",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "hatchOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "gearUp",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "enginesGimbal",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-orbital-lander",
+   "states": [
+    "Idle",
+    "LegsFold",
+    "EngineGimbal",
+    "HatchOpen",
+    "DishRaise"
+   ],
+   "parameters": [
+    {
+     "name": "legsFold",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "engineGimbal",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "hatchOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "dishRaise",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  }
+ ],
+ "models": [
+  {
+   "id": "warlike-scifi-hover-bike",
+   "name": "Moto à sustentation",
+   "category": "Vehicles",
+   "role": "hover-bike",
+   "glb": {
+    "url": "./assets/free/warlike/sci-fi-vehicles/hover-bike.glb",
+    "bytes": 48460,
+    "sha256": "9df2c0d41ce4ac98fe44c5ded4940296c87f2cd782dd83be6256ec1af5ee1a65",
+    "triangles": 772
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/sci-fi-vehicles/lod1/hover-bike.glb",
+     "bytes": 41072,
+     "sha256": "e0c6b90bc70436853755efade351a23091acc190f6e649e4149161d107e39398",
+     "triangles": 588
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/sci-fi-vehicles/lod2/hover-bike.glb",
+     "bytes": 30032,
+     "sha256": "d2615fb7153d34b4d78acd13b8162c93ab8bfb280e736b4579e516eeb8282af0",
+     "triangles": 418
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/sci-fi-vehicles/damaged/hover-bike.glb",
+    "bytes": 27448,
+    "sha256": "2ef8250fef3b57db035eb0c7b72728891f7a8f2ca74d4659e12e4ff763e49eac"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/sci-fi-vehicles/damaged-light/hover-bike.glb",
+    "bytes": 42068,
+    "sha256": "99d3dfba067a5a1e0bf1a06a57e37e8fabd496e1cba9f423888acf311b8e0d00",
+    "triangles": 644
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/hover-bike.glb",
+     "sha256": "9df2c0d41ce4ac98fe44c5ded4940296c87f2cd782dd83be6256ec1af5ee1a65",
+     "triangles": 772
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/damaged-light/hover-bike.glb",
+     "sha256": "99d3dfba067a5a1e0bf1a06a57e37e8fabd496e1cba9f423888acf311b8e0d00",
+     "triangles": 644
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/damaged/hover-bike.glb",
+     "sha256": "2ef8250fef3b57db035eb0c7b72728891f7a8f2ca74d4659e12e4ff763e49eac",
+     "triangles": 436
+    }
+   },
+   "size": {
+    "width": 1,
+    "height": 1.335,
+    "length": 3.82
+   },
+   "bounds": {
+    "min": [
+     -0.5,
+     0.005,
+     -1.85
+    ],
+    "max": [
+     0.5,
+     1.34,
+     1.97
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Pad_F",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.3,
+      1.55
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Pad_F",
+     "parent": "Pad_F",
+     "pivot": [
+      0,
+      0.16,
+      1.55
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Pad_B",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.3,
+      -1.35
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Pad_B",
+     "parent": "Pad_B",
+     "pivot": [
+      0,
+      0.16,
+      -1.35
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Yoke",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.12,
+      0.75
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Thruster",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.82,
+      -1.45
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Thruster",
+     "parent": "Thruster",
+     "pivot": [
+      0,
+      0.82,
+      -1.75
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Pilot",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.1,
+      -0.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.6,
+      -0.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Hover_Centre",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Hand_L",
+     "parent": "Yoke",
+     "pivot": [
+      0.3,
+      1.2,
+      0.68
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Hand_R",
+     "parent": "Yoke",
+     "pivot": [
+      -0.3,
+      1.2,
+      0.68
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "PadsTilt",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Pad_F",
+      "Pad_B"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Yoke"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#c2461e"
+    },
+    {
+     "name": "Carbon",
+     "color": "#1b1c1e"
+    },
+    {
+     "name": "Paint2",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "Paint3",
+     "color": "#2a2d31"
+    },
+    {
+     "name": "Glow",
+     "color": "#3fd0e8"
+    },
+    {
+     "name": "Alloy",
+     "color": "#9aa0a6"
+    },
+    {
+     "name": "GlowHot",
+     "color": "#ff8a2a"
+    },
+    {
+     "name": "Canopy",
+     "color": "#1d3b4a"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-hover-bike",
+   "hover": {
+    "restHeight": 0,
+    "cruiseHeight": 0.6,
+    "pads": [
+     "Pad_F",
+     "Pad_B"
+    ]
+   },
+   "pack": "warlike-scifi-vehicles",
+   "packName": "WarLike Originals · Science-fiction",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "scifi",
+    "tactical",
+    "openworld"
+   ],
+   "tags": [
+    "véhicule",
+    "science-fiction",
+    "hover-bike",
+    "sustentation",
+    "léger"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-frontier"
+    ],
+    "universe": "science-fiction",
+    "family": "sci-fi-vehicles",
+    "lot": "VEH.12",
+    "role": "hover-bike"
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/side/hover-bike.png",
+     "width": 122,
+     "height": 44,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/sci-fi-vehicles/masks/side/hover-bike.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/top/hover-bike.png",
+     "width": 32,
+     "height": 122,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/sci-fi-vehicles/masks/top/hover-bike.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/iso/hover-bike.png",
+     "width": 95,
+     "height": 66,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/sci-fi-vehicles/masks/iso/hover-bike.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-scifi-hover-car",
+   "name": "Voiture à sustentation",
+   "category": "Vehicles",
+   "role": "hover-car",
+   "glb": {
+    "url": "./assets/free/warlike/sci-fi-vehicles/hover-car.glb",
+    "bytes": 64312,
+    "sha256": "f55953b92fec005f6d64690c336c5e4d1c965ab1991c3ff0da3e93694a5c86ed",
+    "triangles": 988
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/sci-fi-vehicles/lod1/hover-car.glb",
+     "bytes": 51472,
+     "sha256": "0f3730f6a940763b91c62f4bcf87a57da6df65bb5bbd508e9c531f04a2800368",
+     "triangles": 676
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/sci-fi-vehicles/lod2/hover-car.glb",
+     "bytes": 34696,
+     "sha256": "0e931c99d7d4be3efbf6267f742f32137868ffb0ae110b9c3ba043a50b61c01b",
+     "triangles": 424
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/sci-fi-vehicles/damaged/hover-car.glb",
+    "bytes": 47620,
+    "sha256": "fecd3309e552943e2d20fe031a2729cbffd5803f9ddd5429ecc31c56a0d28992"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/sci-fi-vehicles/damaged-light/hover-car.glb",
+    "bytes": 58920,
+    "sha256": "a1e08a8a845329d738ab0d6aeb7890bb37c6aa934b7c8e8bbe68602bb9c00c34",
+    "triangles": 848
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/hover-car.glb",
+     "sha256": "f55953b92fec005f6d64690c336c5e4d1c965ab1991c3ff0da3e93694a5c86ed",
+     "triangles": 988
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/damaged-light/hover-car.glb",
+     "sha256": "a1e08a8a845329d738ab0d6aeb7890bb37c6aa934b7c8e8bbe68602bb9c00c34",
+     "triangles": 848
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/damaged/hover-car.glb",
+     "sha256": "fecd3309e552943e2d20fe031a2729cbffd5803f9ddd5429ecc31c56a0d28992",
+     "triangles": 768
+    }
+   },
+   "size": {
+    "width": 2.68,
+    "height": 1.342,
+    "length": 4.725
+   },
+   "bounds": {
+    "min": [
+     -1.34,
+     0.005,
+     -2.4
+    ],
+    "max": [
+     1.34,
+     1.348,
+     2.325
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Canopy",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.95,
+      1.15
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Pad_FL",
+     "parent": "Hull",
+     "pivot": [
+      0.98,
+      0.3,
+      1.45
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Pad_FL",
+     "parent": "Pad_FL",
+     "pivot": [
+      0.98,
+      0.16,
+      1.45
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Pad_BL",
+     "parent": "Hull",
+     "pivot": [
+      0.98,
+      0.3,
+      -1.55
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Pad_BL",
+     "parent": "Pad_BL",
+     "pivot": [
+      0.98,
+      0.16,
+      -1.55
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Pad_FR",
+     "parent": "Hull",
+     "pivot": [
+      -0.98,
+      0.3,
+      1.45
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Pad_FR",
+     "parent": "Pad_FR",
+     "pivot": [
+      -0.98,
+      0.16,
+      1.45
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Pad_BR",
+     "parent": "Hull",
+     "pivot": [
+      -0.98,
+      0.3,
+      -1.55
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Pad_BR",
+     "parent": "Pad_BR",
+     "pivot": [
+      -0.98,
+      0.16,
+      -1.55
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Thruster_L",
+     "parent": "Hull",
+     "pivot": [
+      0.5,
+      0.62,
+      -2.15
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Thruster_L",
+     "parent": "Thruster_L",
+     "pivot": [
+      0.5,
+      0.62,
+      -2.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Thruster_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.5,
+      0.62,
+      -2.15
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Thruster_R",
+     "parent": "Thruster_R",
+     "pivot": [
+      -0.5,
+      0.62,
+      -2.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Pilot",
+     "parent": "Hull",
+     "pivot": [
+      0.36,
+      0.75,
+      0.1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.36,
+      1.25,
+      0.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passengers",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.75,
+      -0.7
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Interior",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.4,
+      -0.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passenger",
+     "parent": "Hull",
+     "pivot": [
+      -0.36,
+      0.75,
+      0.1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Hover_Centre",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "PadsTilt",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Pad_FL",
+      "Pad_BL",
+      "Pad_FR",
+      "Pad_BR"
+     ]
+    },
+    {
+     "name": "CanopyOpen",
+     "duration": 1.4,
+     "loop": false,
+     "nodes": [
+      "Canopy"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#3f6a8f"
+    },
+    {
+     "name": "Paint3",
+     "color": "#2a2d31"
+    },
+    {
+     "name": "Canopy",
+     "color": "#1d3b4a"
+    },
+    {
+     "name": "Glow",
+     "color": "#3fd0e8"
+    },
+    {
+     "name": "Alloy",
+     "color": "#9aa0a6"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "GlowHot",
+     "color": "#ff8a2a"
+    },
+    {
+     "name": "Paint2",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "Carbon",
+     "color": "#1b1c1e"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-hover-car",
+   "hover": {
+    "restHeight": 0,
+    "cruiseHeight": 0.5,
+    "pads": [
+     "Pad_FL",
+     "Pad_BL",
+     "Pad_FR",
+     "Pad_BR"
+    ]
+   },
+   "pack": "warlike-scifi-vehicles",
+   "packName": "WarLike Originals · Science-fiction",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "scifi",
+    "tactical",
+    "openworld"
+   ],
+   "tags": [
+    "véhicule",
+    "science-fiction",
+    "hover-car",
+    "sustentation",
+    "civil"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-frontier"
+    ],
+    "universe": "science-fiction",
+    "family": "sci-fi-vehicles",
+    "lot": "VEH.12",
+    "role": "hover-car"
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/side/hover-car.png",
+     "width": 152,
+     "height": 46,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/sci-fi-vehicles/masks/side/hover-car.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/top/hover-car.png",
+     "width": 88,
+     "height": 152,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/sci-fi-vehicles/masks/top/hover-car.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/iso/hover-car.png",
+     "width": 138,
+     "height": 86,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/sci-fi-vehicles/masks/iso/hover-car.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-scifi-hover-truck",
+   "name": "Camion à sustentation",
+   "category": "Vehicles",
+   "role": "hover-truck",
+   "glb": {
+    "url": "./assets/free/warlike/sci-fi-vehicles/hover-truck.glb",
+    "bytes": 102100,
+    "sha256": "cbc16b9a138458cb7a66fc995df9fdf06a4936c7a50d6cdc0a4cd6c70ce0701d",
+    "triangles": 1460
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/sci-fi-vehicles/lod1/hover-truck.glb",
+     "bytes": 85440,
+     "sha256": "5aee4099e9c99e1bcea152138f0aeba38f76bd15904927e18b2a234a7fbb014c",
+     "triangles": 1060
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/sci-fi-vehicles/lod2/hover-truck.glb",
+     "bytes": 47568,
+     "sha256": "e8ba9be3d81019752197ad4b9c260d0e72f91bf2e03806d0e1c04d21f7d40e29",
+     "triangles": 544
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/sci-fi-vehicles/damaged/hover-truck.glb",
+    "bytes": 67632,
+    "sha256": "5fdf9e47597356f9f5d7b628db09c45bb62d18c267e81595a68a8b6e6c01d62b"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/sci-fi-vehicles/damaged-light/hover-truck.glb",
+    "bytes": 98856,
+    "sha256": "2cbee23fcfeb112977f3cfe62c8fb53ec5942d8066c4236f13d1e17c4fc8ca04",
+    "triangles": 1380
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/hover-truck.glb",
+     "sha256": "cbc16b9a138458cb7a66fc995df9fdf06a4936c7a50d6cdc0a4cd6c70ce0701d",
+     "triangles": 1460
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/damaged-light/hover-truck.glb",
+     "sha256": "2cbee23fcfeb112977f3cfe62c8fb53ec5942d8066c4236f13d1e17c4fc8ca04",
+     "triangles": 1380
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/damaged/hover-truck.glb",
+     "sha256": "5fdf9e47597356f9f5d7b628db09c45bb62d18c267e81595a68a8b6e6c01d62b",
+     "triangles": 1048
+    }
+   },
+   "size": {
+    "width": 3.2,
+    "height": 3.215,
+    "length": 9.225
+   },
+   "bounds": {
+    "min": [
+     -1.6,
+     0.005,
+     -5
+    ],
+    "max": [
+     1.6,
+     3.22,
+     4.225
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.78,
+      -1.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Pad_L1",
+     "parent": "Hull",
+     "pivot": [
+      1.1,
+      0.36,
+      3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Pad_L1",
+     "parent": "Pad_L1",
+     "pivot": [
+      1.1,
+      0.22,
+      3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Pad_L2",
+     "parent": "Hull",
+     "pivot": [
+      1.1,
+      0.36,
+      -0.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Pad_L2",
+     "parent": "Pad_L2",
+     "pivot": [
+      1.1,
+      0.22,
+      -0.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Pad_L3",
+     "parent": "Hull",
+     "pivot": [
+      1.1,
+      0.36,
+      -3.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Pad_L3",
+     "parent": "Pad_L3",
+     "pivot": [
+      1.1,
+      0.22,
+      -3.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Pad_R1",
+     "parent": "Hull",
+     "pivot": [
+      -1.1,
+      0.36,
+      3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Pad_R1",
+     "parent": "Pad_R1",
+     "pivot": [
+      -1.1,
+      0.22,
+      3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Pad_R2",
+     "parent": "Hull",
+     "pivot": [
+      -1.1,
+      0.36,
+      -0.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Pad_R2",
+     "parent": "Pad_R2",
+     "pivot": [
+      -1.1,
+      0.22,
+      -0.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Pad_R3",
+     "parent": "Hull",
+     "pivot": [
+      -1.1,
+      0.36,
+      -3.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Pad_R3",
+     "parent": "Pad_R3",
+     "pivot": [
+      -1.1,
+      0.22,
+      -3.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Thruster_L",
+     "parent": "Hull",
+     "pivot": [
+      0.7,
+      0.62,
+      -4.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Thruster_L",
+     "parent": "Thruster_L",
+     "pivot": [
+      0.7,
+      0.62,
+      -5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Thruster_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.7,
+      0.62,
+      -4.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Thruster_R",
+     "parent": "Thruster_R",
+     "pivot": [
+      -0.7,
+      0.62,
+      -5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Door_L",
+     "parent": "Hull",
+     "pivot": [
+      1.3,
+      0.7,
+      3.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.3,
+      0.7,
+      3.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Pilot",
+     "parent": "Hull",
+     "pivot": [
+      0.5,
+      1.3,
+      3.1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.5,
+      1.8,
+      3.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.8,
+      -1.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Interior",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.8,
+      3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Container_Lock",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.78,
+      -1.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Hover_Centre",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "PadsTilt",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Pad_L1",
+      "Pad_L2",
+      "Pad_L3",
+      "Pad_R1",
+      "Pad_R2",
+      "Pad_R3"
+     ]
+    },
+    {
+     "name": "DoorsOpen",
+     "duration": 1.2,
+     "loop": false,
+     "nodes": [
+      "Door_L",
+      "Door_R"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint3",
+     "color": "#2a2d31"
+    },
+    {
+     "name": "Paint1",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "Canopy",
+     "color": "#1d3b4a"
+    },
+    {
+     "name": "Paint2",
+     "color": "#c9a23a"
+    },
+    {
+     "name": "Carbon",
+     "color": "#1b1c1e"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Alloy",
+     "color": "#9aa0a6"
+    },
+    {
+     "name": "Glow",
+     "color": "#3fd0e8"
+    },
+    {
+     "name": "GlowHot",
+     "color": "#ff8a2a"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-hover-truck",
+   "hover": {
+    "restHeight": 0,
+    "cruiseHeight": 0.7,
+    "pads": [
+     "Pad_L1",
+     "Pad_L2",
+     "Pad_L3",
+     "Pad_R1",
+     "Pad_R2",
+     "Pad_R3"
+    ]
+   },
+   "pack": "warlike-scifi-vehicles",
+   "packName": "WarLike Originals · Science-fiction",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "scifi",
+    "tactical",
+    "openworld"
+   ],
+   "tags": [
+    "véhicule",
+    "science-fiction",
+    "hover-truck",
+    "sustentation",
+    "transport"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-frontier"
+    ],
+    "universe": "science-fiction",
+    "family": "sci-fi-vehicles",
+    "lot": "VEH.12",
+    "role": "hover-truck"
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/side/hover-truck.png",
+     "width": 295,
+     "height": 108,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/sci-fi-vehicles/masks/side/hover-truck.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/top/hover-truck.png",
+     "width": 103,
+     "height": 295,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/sci-fi-vehicles/masks/top/hover-truck.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/iso/hover-truck.png",
+     "width": 247,
+     "height": 199,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/sci-fi-vehicles/masks/iso/hover-truck.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-scifi-hover-tank",
+   "name": "Char à sustentation",
+   "category": "Vehicles",
+   "role": "hover-tank",
+   "glb": {
+    "url": "./assets/free/warlike/sci-fi-vehicles/hover-tank.glb",
+    "bytes": 97732,
+    "sha256": "ee499e182ec9fe40334bd029c2121e64bcf7af319290d94bde4e122201e05a69",
+    "triangles": 1414
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/sci-fi-vehicles/lod1/hover-tank.glb",
+     "bytes": 79856,
+     "sha256": "19bc8289069dfd9179f0ba487ea8b8a63cffe74e0b916609d1a7c8333ba98b9c",
+     "triangles": 986
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/sci-fi-vehicles/lod2/hover-tank.glb",
+     "bytes": 58536,
+     "sha256": "056faace63c292e5ea7bb8a9a205bb7754a90c9e882a307b04517082398b7224",
+     "triangles": 656
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/sci-fi-vehicles/damaged/hover-tank.glb",
+    "bytes": 67528,
+    "sha256": "85349f6239dc2023ffce3720096882eba87949f95f52bbd16945f8ea6cbdb57d"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/sci-fi-vehicles/damaged-light/hover-tank.glb",
+    "bytes": 90648,
+    "sha256": "a9da7075f35f9367dc66ea5895806f7259e58367c36450d2e3caf286843426d1",
+    "triangles": 1262
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/hover-tank.glb",
+     "sha256": "ee499e182ec9fe40334bd029c2121e64bcf7af319290d94bde4e122201e05a69",
+     "triangles": 1414
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/damaged-light/hover-tank.glb",
+     "sha256": "a9da7075f35f9367dc66ea5895806f7259e58367c36450d2e3caf286843426d1",
+     "triangles": 1262
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/damaged/hover-tank.glb",
+     "sha256": "85349f6239dc2023ffce3720096882eba87949f95f52bbd16945f8ea6cbdb57d",
+     "triangles": 1006
+    }
+   },
+   "size": {
+    "width": 4.86,
+    "height": 2.875,
+    "length": 8.5
+   },
+   "bounds": {
+    "min": [
+     -2.43,
+     0.005,
+     -3.8
+    ],
+    "max": [
+     2.43,
+     2.88,
+     4.7
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Pad_L1",
+     "parent": "Hull",
+     "pivot": [
+      1.95,
+      0.42,
+      2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Pad_L1",
+     "parent": "Pad_L1",
+     "pivot": [
+      1.95,
+      0.28,
+      2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Pad_L2",
+     "parent": "Hull",
+     "pivot": [
+      1.95,
+      0.42,
+      -0.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Pad_L2",
+     "parent": "Pad_L2",
+     "pivot": [
+      1.95,
+      0.28,
+      -0.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Pad_L3",
+     "parent": "Hull",
+     "pivot": [
+      1.95,
+      0.42,
+      -2.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Pad_L3",
+     "parent": "Pad_L3",
+     "pivot": [
+      1.95,
+      0.28,
+      -2.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Pad_R1",
+     "parent": "Hull",
+     "pivot": [
+      -1.95,
+      0.42,
+      2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Pad_R1",
+     "parent": "Pad_R1",
+     "pivot": [
+      -1.95,
+      0.28,
+      2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Pad_R2",
+     "parent": "Hull",
+     "pivot": [
+      -1.95,
+      0.42,
+      -0.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Pad_R2",
+     "parent": "Pad_R2",
+     "pivot": [
+      -1.95,
+      0.28,
+      -0.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Pad_R3",
+     "parent": "Hull",
+     "pivot": [
+      -1.95,
+      0.42,
+      -2.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Pad_R3",
+     "parent": "Pad_R3",
+     "pivot": [
+      -1.95,
+      0.28,
+      -2.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Turret",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.5,
+      -0.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Barrel",
+     "parent": "Turret",
+     "pivot": [
+      0,
+      1.9,
+      0.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Muzzle",
+     "parent": "Barrel",
+     "pivot": [
+      0,
+      1.9,
+      4.75
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Sensor",
+     "parent": "Turret",
+     "pivot": [
+      0.8,
+      2.25,
+      -1.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Hatch",
+     "parent": "Turret",
+     "pivot": [
+      -0.6,
+      2.26,
+      -1.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Thruster_L",
+     "parent": "Hull",
+     "pivot": [
+      1,
+      0.95,
+      -3.45
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Thruster_L",
+     "parent": "Thruster_L",
+     "pivot": [
+      1,
+      0.95,
+      -3.8
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Thruster_R",
+     "parent": "Hull",
+     "pivot": [
+      -1,
+      0.95,
+      -3.45
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Thruster_R",
+     "parent": "Thruster_R",
+     "pivot": [
+      -1,
+      0.95,
+      -3.8
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Pilot",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1,
+      1.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.5,
+      1.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Gunner",
+     "parent": "Hull",
+     "pivot": [
+      -0.6,
+      1.6,
+      -1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Hover_Centre",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "PadsTilt",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Pad_L1",
+      "Pad_L2",
+      "Pad_L3",
+      "Pad_R1",
+      "Pad_R2",
+      "Pad_R3"
+     ]
+    },
+    {
+     "name": "TurretSweep",
+     "duration": 6,
+     "loop": true,
+     "nodes": [
+      "Turret"
+     ]
+    },
+    {
+     "name": "GunElevate",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Barrel"
+     ]
+    },
+    {
+     "name": "Fire",
+     "duration": 0.8,
+     "loop": false,
+     "nodes": [
+      "Barrel"
+     ]
+    },
+    {
+     "name": "SensorSpin",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Sensor"
+     ]
+    },
+    {
+     "name": "HatchOpen",
+     "duration": 1,
+     "loop": false,
+     "nodes": [
+      "Hatch"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#5a6b5a"
+    },
+    {
+     "name": "Paint3",
+     "color": "#23262a"
+    },
+    {
+     "name": "Paint2",
+     "color": "#3f4a3f"
+    },
+    {
+     "name": "Glow",
+     "color": "#3fd0e8"
+    },
+    {
+     "name": "Alloy",
+     "color": "#9aa0a6"
+    },
+    {
+     "name": "Carbon",
+     "color": "#1b1c1e"
+    },
+    {
+     "name": "GlowHot",
+     "color": "#ff8a2a"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-hover-tank",
+   "hover": {
+    "restHeight": 0,
+    "cruiseHeight": 0.6,
+    "pads": [
+     "Pad_L1",
+     "Pad_L2",
+     "Pad_L3",
+     "Pad_R1",
+     "Pad_R2",
+     "Pad_R3"
+    ]
+   },
+   "pack": "warlike-scifi-vehicles",
+   "packName": "WarLike Originals · Science-fiction",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "scifi",
+    "tactical",
+    "openworld"
+   ],
+   "tags": [
+    "véhicule",
+    "science-fiction",
+    "hover-tank",
+    "sustentation",
+    "combat"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-frontier"
+    ],
+    "universe": "science-fiction",
+    "family": "sci-fi-vehicles",
+    "lot": "VEH.12",
+    "role": "hover-tank"
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/side/hover-tank.png",
+     "width": 272,
+     "height": 97,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/sci-fi-vehicles/masks/side/hover-tank.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/top/hover-tank.png",
+     "width": 156,
+     "height": 272,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/sci-fi-vehicles/masks/top/hover-tank.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/iso/hover-tank.png",
+     "width": 230,
+     "height": 156,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/sci-fi-vehicles/masks/iso/hover-tank.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-scifi-scout-walker",
+   "name": "Marcheur éclaireur",
+   "category": "Vehicles",
+   "role": "scout-walker",
+   "glb": {
+    "url": "./assets/free/warlike/sci-fi-vehicles/scout-walker.glb",
+    "bytes": 67760,
+    "sha256": "f091db999064b2e258b027acc3852cce242d2c54f2d78c5e2b1bdddba8baff5e",
+    "triangles": 828
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/sci-fi-vehicles/lod1/scout-walker.glb",
+     "bytes": 62728,
+     "sha256": "58a3e0c1a82d76669351ad90d8770a24ee76d8b5a2a018aa1d08bd9051751724",
+     "triangles": 696
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/sci-fi-vehicles/lod2/scout-walker.glb",
+     "bytes": 45028,
+     "sha256": "111a138869f62043c98a0da4f6e5da47846b6246228746f4b77e26847f6c90a8",
+     "triangles": 418
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/sci-fi-vehicles/damaged/scout-walker.glb",
+    "bytes": 43976,
+    "sha256": "382330ab18ab8d2088001e6f65c243759fb16f9843efd711f4daed22b79a65f8"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/sci-fi-vehicles/damaged-light/scout-walker.glb",
+    "bytes": 60760,
+    "sha256": "dc64430efcc288503e4dc59a9d5ee242673c31fb2afe0d82dfd9112741d9c71d",
+    "triangles": 692
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/scout-walker.glb",
+     "sha256": "f091db999064b2e258b027acc3852cce242d2c54f2d78c5e2b1bdddba8baff5e",
+     "triangles": 828
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/damaged-light/scout-walker.glb",
+     "sha256": "dc64430efcc288503e4dc59a9d5ee242673c31fb2afe0d82dfd9112741d9c71d",
+     "triangles": 692
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/damaged/scout-walker.glb",
+     "sha256": "382330ab18ab8d2088001e6f65c243759fb16f9843efd711f4daed22b79a65f8",
+     "triangles": 612
+    }
+   },
+   "size": {
+    "width": 2.542,
+    "height": 3.733,
+    "length": 3.16
+   },
+   "bounds": {
+    "min": [
+     -1.271,
+     0,
+     -1.16
+    ],
+    "max": [
+     1.271,
+     3.733,
+     2
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Visor",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.3,
+      0.75
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Hip_L",
+     "parent": "Hull",
+     "pivot": [
+      1.05,
+      2.3,
+      -0.1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Shin_L",
+     "parent": "Hip_L",
+     "pivot": [
+      1.05,
+      1.4,
+      -0.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Foot_L",
+     "parent": "Shin_L",
+     "pivot": [
+      1.05,
+      0.117,
+      0.02
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Foot_L",
+     "parent": "Foot_L",
+     "pivot": [
+      1.05,
+      0,
+      0.02
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Hip_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.05,
+      2.3,
+      -0.1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Shin_R",
+     "parent": "Hip_R",
+     "pivot": [
+      -1.05,
+      1.4,
+      -0.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Foot_R",
+     "parent": "Shin_R",
+     "pivot": [
+      -1.05,
+      0.117,
+      0.02
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Foot_R",
+     "parent": "Foot_R",
+     "pivot": [
+      -1.05,
+      0,
+      0.02
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Gun",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2,
+      0.9
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Muzzle",
+     "parent": "Gun",
+     "pivot": [
+      0,
+      1.9,
+      2.05
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Sensor",
+     "parent": "Hull",
+     "pivot": [
+      0.5,
+      3.35,
+      -0.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Vent_L",
+     "parent": "Hull",
+     "pivot": [
+      0.4,
+      2.8,
+      -1.02
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Vent_L",
+     "parent": "Vent_L",
+     "pivot": [
+      0.4,
+      2.8,
+      -1.16
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Vent_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.4,
+      2.8,
+      -1.02
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Vent_R",
+     "parent": "Vent_R",
+     "pivot": [
+      -0.4,
+      2.8,
+      -1.16
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Pilot",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.6,
+      0.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.1,
+      0.4
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Walk",
+     "duration": 1.6,
+     "loop": true,
+     "nodes": [
+      "Hip_L",
+      "Shin_L",
+      "Foot_L",
+      "Hip_R",
+      "Shin_R",
+      "Foot_R"
+     ]
+    },
+    {
+     "name": "Crouch",
+     "duration": 1.5,
+     "loop": false,
+     "nodes": [
+      "Hip_L",
+      "Shin_L",
+      "Foot_L",
+      "Hip_R",
+      "Shin_R",
+      "Foot_R"
+     ]
+    },
+    {
+     "name": "GunSweep",
+     "duration": 4,
+     "loop": true,
+     "nodes": [
+      "Gun"
+     ]
+    },
+    {
+     "name": "SensorSpin",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Sensor"
+     ]
+    },
+    {
+     "name": "VisorOpen",
+     "duration": 1,
+     "loop": false,
+     "nodes": [
+      "Visor"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#8a8f7a"
+    },
+    {
+     "name": "Paint3",
+     "color": "#2a2d31"
+    },
+    {
+     "name": "Canopy",
+     "color": "#1d3b4a"
+    },
+    {
+     "name": "Paint2",
+     "color": "#5a5f4a"
+    },
+    {
+     "name": "Carbon",
+     "color": "#1b1c1e"
+    },
+    {
+     "name": "Alloy",
+     "color": "#9aa0a6"
+    },
+    {
+     "name": "Glow",
+     "color": "#3fd0e8"
+    },
+    {
+     "name": "GlowHot",
+     "color": "#ff8a2a"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-scout-walker",
+   "pack": "warlike-scifi-vehicles",
+   "packName": "WarLike Originals · Science-fiction",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "scifi",
+    "tactical",
+    "openworld"
+   ],
+   "tags": [
+    "véhicule",
+    "science-fiction",
+    "scout-walker",
+    "marcheur",
+    "reconnaissance"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-frontier"
+    ],
+    "universe": "science-fiction",
+    "family": "sci-fi-vehicles",
+    "lot": "VEH.12",
+    "role": "scout-walker"
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/side/scout-walker.png",
+     "width": 101,
+     "height": 124,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/sci-fi-vehicles/masks/side/scout-walker.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/top/scout-walker.png",
+     "width": 81,
+     "height": 101,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/sci-fi-vehicles/masks/top/scout-walker.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/iso/scout-walker.png",
+     "width": 95,
+     "height": 139,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/sci-fi-vehicles/masks/iso/scout-walker.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-scifi-heavy-walker",
+   "name": "Marcheur lourd",
+   "category": "Vehicles",
+   "role": "heavy-walker",
+   "glb": {
+    "url": "./assets/free/warlike/sci-fi-vehicles/heavy-walker.glb",
+    "bytes": 108576,
+    "sha256": "7428e749713c103612a0c2bb2ec7232cf87944c8392fa27722ef85c2620b503b",
+    "triangles": 1354
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/sci-fi-vehicles/lod1/heavy-walker.glb",
+     "bytes": 99464,
+     "sha256": "c5bf4c4e759f6927cf9cd212b1fedfbf633ed312135b2e6442421697d4140aa1",
+     "triangles": 1118
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/sci-fi-vehicles/lod2/heavy-walker.glb",
+     "bytes": 67724,
+     "sha256": "85f326fd52d31694ecde87ef21dacabfc1c3d27d18dbad7c241d1ace8c622eef",
+     "triangles": 606
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/sci-fi-vehicles/damaged/heavy-walker.glb",
+    "bytes": 82756,
+    "sha256": "a7c1f6ce1af26ed8eab69e2a286f21503ca995823ebdafeef59fffd21d398ecf"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/sci-fi-vehicles/damaged-light/heavy-walker.glb",
+    "bytes": 109884,
+    "sha256": "9031f9571cefa9196c811a7b439b693e34238d8a3d0acc2cfd91d2281dcdb036",
+    "triangles": 1354
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/heavy-walker.glb",
+     "sha256": "7428e749713c103612a0c2bb2ec7232cf87944c8392fa27722ef85c2620b503b",
+     "triangles": 1354
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/damaged-light/heavy-walker.glb",
+     "sha256": "9031f9571cefa9196c811a7b439b693e34238d8a3d0acc2cfd91d2281dcdb036",
+     "triangles": 1354
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/damaged/heavy-walker.glb",
+     "sha256": "a7c1f6ce1af26ed8eab69e2a286f21503ca995823ebdafeef59fffd21d398ecf",
+     "triangles": 1170
+    }
+   },
+   "size": {
+    "width": 4.746,
+    "height": 4.95,
+    "length": 6.52
+   },
+   "bounds": {
+    "min": [
+     -2.373,
+     0,
+     -2.82
+    ],
+    "max": [
+     2.373,
+     4.95,
+     3.7
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Hip_FL",
+     "parent": "Hull",
+     "pivot": [
+      2.05,
+      2.9,
+      1.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Shin_FL",
+     "parent": "Hip_FL",
+     "pivot": [
+      2.05,
+      1.748,
+      0.8
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Foot_FL",
+     "parent": "Shin_FL",
+     "pivot": [
+      2.05,
+      0.171,
+      1.64
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Foot_FL",
+     "parent": "Foot_FL",
+     "pivot": [
+      2.05,
+      0,
+      1.64
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Hip_BL",
+     "parent": "Hull",
+     "pivot": [
+      2.05,
+      2.9,
+      -1.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Shin_BL",
+     "parent": "Hip_BL",
+     "pivot": [
+      2.05,
+      1.748,
+      -1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Foot_BL",
+     "parent": "Shin_BL",
+     "pivot": [
+      2.05,
+      0.171,
+      -1.84
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Foot_BL",
+     "parent": "Foot_BL",
+     "pivot": [
+      2.05,
+      0,
+      -1.84
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Hip_FR",
+     "parent": "Hull",
+     "pivot": [
+      -2.05,
+      2.9,
+      1.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Shin_FR",
+     "parent": "Hip_FR",
+     "pivot": [
+      -2.05,
+      1.748,
+      0.8
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Foot_FR",
+     "parent": "Shin_FR",
+     "pivot": [
+      -2.05,
+      0.171,
+      1.64
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Foot_FR",
+     "parent": "Foot_FR",
+     "pivot": [
+      -2.05,
+      0,
+      1.64
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Hip_BR",
+     "parent": "Hull",
+     "pivot": [
+      -2.05,
+      2.9,
+      -1.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Shin_BR",
+     "parent": "Hip_BR",
+     "pivot": [
+      -2.05,
+      1.748,
+      -1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Foot_BR",
+     "parent": "Shin_BR",
+     "pivot": [
+      -2.05,
+      0.171,
+      -1.84
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Foot_BR",
+     "parent": "Foot_BR",
+     "pivot": [
+      -2.05,
+      0,
+      -1.84
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Turret",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      4.2,
+      -0.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Barrel",
+     "parent": "Turret",
+     "pivot": [
+      0,
+      4.6,
+      0.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Muzzle",
+     "parent": "Barrel",
+     "pivot": [
+      0.4,
+      4.6,
+      3.75
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Ramp",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.5,
+      -1.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Vent_L",
+     "parent": "Hull",
+     "pivot": [
+      0.8,
+      3.6,
+      -2.62
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Vent_L",
+     "parent": "Vent_L",
+     "pivot": [
+      0.8,
+      3.6,
+      -2.82
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Vent_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.8,
+      3.6,
+      -2.62
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Vent_R",
+     "parent": "Vent_R",
+     "pivot": [
+      -0.8,
+      3.6,
+      -2.82
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Pilot",
+     "parent": "Hull",
+     "pivot": [
+      0.5,
+      3.2,
+      1.9
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.5,
+      3.7,
+      2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passengers",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.7,
+      -0.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Interior",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.7,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Ramp_Foot",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0,
+      2.2
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Walk",
+     "duration": 2.4,
+     "loop": true,
+     "nodes": [
+      "Hip_FL",
+      "Shin_FL",
+      "Foot_FL",
+      "Hip_BL",
+      "Shin_BL",
+      "Foot_BL",
+      "Hip_FR",
+      "Shin_FR",
+      "Foot_FR",
+      "Hip_BR",
+      "Shin_BR",
+      "Foot_BR"
+     ]
+    },
+    {
+     "name": "Crouch",
+     "duration": 1.5,
+     "loop": false,
+     "nodes": [
+      "Hip_FL",
+      "Shin_FL",
+      "Foot_FL",
+      "Hip_BL",
+      "Shin_BL",
+      "Foot_BL",
+      "Hip_FR",
+      "Shin_FR",
+      "Foot_FR",
+      "Hip_BR",
+      "Shin_BR",
+      "Foot_BR"
+     ]
+    },
+    {
+     "name": "TurretSweep",
+     "duration": 6,
+     "loop": true,
+     "nodes": [
+      "Turret"
+     ]
+    },
+    {
+     "name": "GunElevate",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Barrel"
+     ]
+    },
+    {
+     "name": "RampLower",
+     "duration": 2.5,
+     "loop": false,
+     "nodes": [
+      "Ramp"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#6f7780"
+    },
+    {
+     "name": "Paint3",
+     "color": "#23262a"
+    },
+    {
+     "name": "Carbon",
+     "color": "#1b1c1e"
+    },
+    {
+     "name": "Paint2",
+     "color": "#4a525a"
+    },
+    {
+     "name": "Alloy",
+     "color": "#9aa0a6"
+    },
+    {
+     "name": "Canopy",
+     "color": "#1d3b4a"
+    },
+    {
+     "name": "Glow",
+     "color": "#3fd0e8"
+    },
+    {
+     "name": "GlowHot",
+     "color": "#ff8a2a"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-heavy-walker",
+   "pack": "warlike-scifi-vehicles",
+   "packName": "WarLike Originals · Science-fiction",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "scifi",
+    "tactical",
+    "openworld"
+   ],
+   "tags": [
+    "véhicule",
+    "science-fiction",
+    "heavy-walker",
+    "marcheur",
+    "combat"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-frontier"
+    ],
+    "universe": "science-fiction",
+    "family": "sci-fi-vehicles",
+    "lot": "VEH.12",
+    "role": "heavy-walker"
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/side/heavy-walker.png",
+     "width": 210,
+     "height": 166,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/sci-fi-vehicles/masks/side/heavy-walker.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/top/heavy-walker.png",
+     "width": 152,
+     "height": 209,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/sci-fi-vehicles/masks/top/heavy-walker.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/iso/heavy-walker.png",
+     "width": 212,
+     "height": 216,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/sci-fi-vehicles/masks/iso/heavy-walker.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-scifi-loader-exosuit",
+   "name": "Exosquelette de manutention",
+   "category": "Vehicles",
+   "role": "loader-exosuit",
+   "glb": {
+    "url": "./assets/free/warlike/sci-fi-vehicles/loader-exosuit.glb",
+    "bytes": 75408,
+    "sha256": "f3a3f921230856f55d9d0401f7b3dd5f63a7df60743add8892007657fb62dc5c",
+    "triangles": 968
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/sci-fi-vehicles/lod1/loader-exosuit.glb",
+     "bytes": 71872,
+     "sha256": "25f07015498c83f6f58c61bf3f3781830feac23bcd8fbbe803dfe7421cc584b0",
+     "triangles": 864
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/sci-fi-vehicles/lod2/loader-exosuit.glb",
+     "bytes": 51980,
+     "sha256": "26591cb999301b46f7f0778ecbdc42ac2d4cc5c5455baa5ae8277e63ce5f7678",
+     "triangles": 516
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/sci-fi-vehicles/damaged/loader-exosuit.glb",
+    "bytes": 46796,
+    "sha256": "a2fce7ddbd417147ace1a36865fa77ee8935a956eb2e836aea9c64dcffd58ea8"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/sci-fi-vehicles/damaged-light/loader-exosuit.glb",
+    "bytes": 72016,
+    "sha256": "5334fc12544b3e0a5acc08e0cb19f3a344f9c6c93ad7a7376fe8ccf588bcf83b",
+    "triangles": 908
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/loader-exosuit.glb",
+     "sha256": "f3a3f921230856f55d9d0401f7b3dd5f63a7df60743add8892007657fb62dc5c",
+     "triangles": 968
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/damaged-light/loader-exosuit.glb",
+     "sha256": "5334fc12544b3e0a5acc08e0cb19f3a344f9c6c93ad7a7376fe8ccf588bcf83b",
+     "triangles": 908
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/damaged/loader-exosuit.glb",
+     "sha256": "a2fce7ddbd417147ace1a36865fa77ee8935a956eb2e836aea9c64dcffd58ea8",
+     "triangles": 688
+    }
+   },
+   "size": {
+    "width": 2.3,
+    "height": 3,
+    "length": 3.4
+   },
+   "bounds": {
+    "min": [
+     -1.15,
+     0,
+     -0.9
+    ],
+    "max": [
+     1.15,
+     3,
+     2.5
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Hip_L",
+     "parent": "Hull",
+     "pivot": [
+      0.6,
+      1.5,
+      -0.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Shin_L",
+     "parent": "Hip_L",
+     "pivot": [
+      0.6,
+      0.96,
+      -0.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Foot_L",
+     "parent": "Shin_L",
+     "pivot": [
+      0.6,
+      0.099,
+      -0.24
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Foot_L",
+     "parent": "Foot_L",
+     "pivot": [
+      0.6,
+      0,
+      -0.24
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Hip_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.6,
+      1.5,
+      -0.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Shin_R",
+     "parent": "Hip_R",
+     "pivot": [
+      -0.6,
+      0.96,
+      -0.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Foot_R",
+     "parent": "Shin_R",
+     "pivot": [
+      -0.6,
+      0.099,
+      -0.24
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Foot_R",
+     "parent": "Foot_R",
+     "pivot": [
+      -0.6,
+      0,
+      -0.24
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Arm_L",
+     "parent": "Hull",
+     "pivot": [
+      0.95,
+      2.6,
+      -0.1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Forearm_L",
+     "parent": "Arm_L",
+     "pivot": [
+      0.95,
+      2.05,
+      0.75
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Clamp_L",
+     "parent": "Forearm_L",
+     "pivot": [
+      0.95,
+      2.05,
+      1.75
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Grip_L",
+     "parent": "Clamp_L",
+     "pivot": [
+      0.95,
+      2.05,
+      2.35
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Arm_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.95,
+      2.6,
+      -0.1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Forearm_R",
+     "parent": "Arm_R",
+     "pivot": [
+      -0.95,
+      2.05,
+      0.75
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Clamp_R",
+     "parent": "Forearm_R",
+     "pivot": [
+      -0.95,
+      2.05,
+      1.75
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Grip_R",
+     "parent": "Clamp_R",
+     "pivot": [
+      -0.95,
+      2.05,
+      2.35
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Pilot",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.9,
+      -0.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.4,
+      -0.1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Load",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.05,
+      2.3
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Walk",
+     "duration": 1.4,
+     "loop": true,
+     "nodes": [
+      "Hip_L",
+      "Shin_L",
+      "Foot_L",
+      "Hip_R",
+      "Shin_R",
+      "Foot_R"
+     ]
+    },
+    {
+     "name": "ArmsRaise",
+     "duration": 2,
+     "loop": false,
+     "nodes": [
+      "Arm_L",
+      "Arm_R"
+     ]
+    },
+    {
+     "name": "ArmsReach",
+     "duration": 1.5,
+     "loop": false,
+     "nodes": [
+      "Forearm_L",
+      "Forearm_R"
+     ]
+    },
+    {
+     "name": "ClampsClose",
+     "duration": 1,
+     "loop": false,
+     "nodes": [
+      "Clamp_L",
+      "Clamp_R"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Hazard",
+     "color": "#e0b020"
+    },
+    {
+     "name": "Paint1",
+     "color": "#e0a020"
+    },
+    {
+     "name": "Carbon",
+     "color": "#1b1c1e"
+    },
+    {
+     "name": "Paint2",
+     "color": "#2a2d31"
+    },
+    {
+     "name": "Alloy",
+     "color": "#9aa0a6"
+    },
+    {
+     "name": "Paint3",
+     "color": "#2a2d31"
+    },
+    {
+     "name": "GlowHot",
+     "color": "#ff8a2a"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-loader-exosuit",
+   "pack": "warlike-scifi-vehicles",
+   "packName": "WarLike Originals · Science-fiction",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "scifi",
+    "tactical",
+    "openworld"
+   ],
+   "tags": [
+    "véhicule",
+    "science-fiction",
+    "loader-exosuit",
+    "exosquelette",
+    "manutention"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-frontier"
+    ],
+    "universe": "science-fiction",
+    "family": "sci-fi-vehicles",
+    "lot": "VEH.12",
+    "role": "loader-exosuit"
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/side/loader-exosuit.png",
+     "width": 110,
+     "height": 99,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/sci-fi-vehicles/masks/side/loader-exosuit.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/top/loader-exosuit.png",
+     "width": 74,
+     "height": 110,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/sci-fi-vehicles/masks/top/loader-exosuit.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/iso/loader-exosuit.png",
+     "width": 115,
+     "height": 109,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/sci-fi-vehicles/masks/iso/loader-exosuit.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-scifi-exploration-rover",
+   "name": "Rover d'exploration",
+   "category": "Vehicles",
+   "role": "rover",
+   "glb": {
+    "url": "./assets/free/warlike/sci-fi-vehicles/exploration-rover.glb",
+    "bytes": 160608,
+    "sha256": "882b61f9b46fa7c780dc91ded3a5f3915596a0f336f152f861588d55c9418774",
+    "triangles": 2154
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/sci-fi-vehicles/lod1/exploration-rover.glb",
+     "bytes": 120308,
+     "sha256": "0c8ccbc43b1fc805894df0b0e8413882da7f2f7d447d218d3b90d7a2be40c5b0",
+     "triangles": 1442
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/sci-fi-vehicles/lod2/exploration-rover.glb",
+     "bytes": 56576,
+     "sha256": "1096337c4c9e2e636a6500cd4994b38500aa115582feb95fac9d849caa66400f",
+     "triangles": 584
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/sci-fi-vehicles/damaged/exploration-rover.glb",
+    "bytes": 117828,
+    "sha256": "2d206c07601640b4d4783e9dd183b9b467d3fa7b2cfb25a3a52aa6aea2f7a37e"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/sci-fi-vehicles/damaged-light/exploration-rover.glb",
+    "bytes": 153984,
+    "sha256": "5f12915baad196cf8a2a628530259dcba6dbef8d891323075e25ad3739df290c",
+    "triangles": 2058
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/exploration-rover.glb",
+     "sha256": "882b61f9b46fa7c780dc91ded3a5f3915596a0f336f152f861588d55c9418774",
+     "triangles": 2154
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/damaged-light/exploration-rover.glb",
+     "sha256": "5f12915baad196cf8a2a628530259dcba6dbef8d891323075e25ad3739df290c",
+     "triangles": 2058
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/damaged/exploration-rover.glb",
+     "sha256": "2d206c07601640b4d4783e9dd183b9b467d3fa7b2cfb25a3a52aa6aea2f7a37e",
+     "triangles": 1698
+    }
+   },
+   "size": {
+    "width": 5,
+    "height": 2.955,
+    "length": 5.68
+   },
+   "bounds": {
+    "min": [
+     -2.5,
+     -0.025,
+     -2.26
+    ],
+    "max": [
+     2.5,
+     2.93,
+     3.42
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Rocker_L",
+     "parent": "Hull",
+     "pivot": [
+      1,
+      1.05,
+      0.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L1",
+     "parent": "Rocker_L",
+     "pivot": [
+      1.32,
+      0.42,
+      1.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L2",
+     "parent": "Rocker_L",
+     "pivot": [
+      1.32,
+      0.42,
+      -0.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L3",
+     "parent": "Rocker_L",
+     "pivot": [
+      1.32,
+      0.42,
+      -1.8
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "SolarWing_L",
+     "parent": "Hull",
+     "pivot": [
+      0.86,
+      1.58,
+      -0.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Rocker_R",
+     "parent": "Hull",
+     "pivot": [
+      -1,
+      1.05,
+      0.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R1",
+     "parent": "Rocker_R",
+     "pivot": [
+      -1.32,
+      0.42,
+      1.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R2",
+     "parent": "Rocker_R",
+     "pivot": [
+      -1.32,
+      0.42,
+      -0.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R3",
+     "parent": "Rocker_R",
+     "pivot": [
+      -1.32,
+      0.42,
+      -1.8
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "SolarWing_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.86,
+      1.58,
+      -0.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Mast",
+     "parent": "Hull",
+     "pivot": [
+      0.3,
+      1.56,
+      1.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Camera",
+     "parent": "Mast",
+     "pivot": [
+      0.3,
+      2.7,
+      1.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Camera",
+     "parent": "Camera",
+     "pivot": [
+      0.3,
+      2.82,
+      1.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Arm",
+     "parent": "Hull",
+     "pivot": [
+      -0.5,
+      1.2,
+      2.1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Forearm",
+     "parent": "Arm",
+     "pivot": [
+      -0.5,
+      1.75,
+      2.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Tool",
+     "parent": "Forearm",
+     "pivot": [
+      -0.5,
+      0.85,
+      3.36
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Dish",
+     "parent": "Hull",
+     "pivot": [
+      -0.4,
+      1.56,
+      -1.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Pilot",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.3,
+      0.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.8,
+      0.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.56,
+      -0.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Interior",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1,
+      0
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1.2,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_L2",
+      "Wheel_L3",
+      "Wheel_R1",
+      "Wheel_R2",
+      "Wheel_R3"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.6,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_L2",
+      "Wheel_L3",
+      "Wheel_R1",
+      "Wheel_R2",
+      "Wheel_R3"
+     ]
+    },
+    {
+     "name": "RockersFlex",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Rocker_L",
+      "Rocker_R"
+     ]
+    },
+    {
+     "name": "SolarUnfold",
+     "duration": 3,
+     "loop": false,
+     "nodes": [
+      "SolarWing_L",
+      "SolarWing_R"
+     ]
+    },
+    {
+     "name": "CameraPan",
+     "duration": 6,
+     "loop": true,
+     "nodes": [
+      "Camera"
+     ]
+    },
+    {
+     "name": "ArmReach",
+     "duration": 2,
+     "loop": false,
+     "nodes": [
+      "Arm",
+      "Forearm"
+     ]
+    },
+    {
+     "name": "DishRaise",
+     "duration": 2,
+     "loop": false,
+     "nodes": [
+      "Dish"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "Paint2",
+     "color": "#c9a23a"
+    },
+    {
+     "name": "Paint3",
+     "color": "#2a2d31"
+    },
+    {
+     "name": "Alloy",
+     "color": "#9aa0a6"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Glow",
+     "color": "#3fd0e8"
+    },
+    {
+     "name": "Carbon",
+     "color": "#1b1c1e"
+    },
+    {
+     "name": "Solar",
+     "color": "#14254a"
+    },
+    {
+     "name": "Canopy",
+     "color": "#1d3b4a"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-exploration-rover",
+   "pack": "warlike-scifi-vehicles",
+   "packName": "WarLike Originals · Science-fiction",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "scifi",
+    "tactical",
+    "openworld"
+   ],
+   "tags": [
+    "véhicule",
+    "science-fiction",
+    "rover",
+    "exploration"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-frontier"
+    ],
+    "universe": "science-fiction",
+    "family": "sci-fi-vehicles",
+    "lot": "VEH.12",
+    "role": "rover"
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/side/exploration-rover.png",
+     "width": 183,
+     "height": 100,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/sci-fi-vehicles/masks/side/exploration-rover.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/top/exploration-rover.png",
+     "width": 161,
+     "height": 183,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/sci-fi-vehicles/masks/top/exploration-rover.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/iso/exploration-rover.png",
+     "width": 173,
+     "height": 129,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/sci-fi-vehicles/masks/iso/exploration-rover.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-scifi-assault-crawler",
+   "name": "Transport d'assaut à roues",
+   "category": "Vehicles",
+   "role": "assault-crawler",
+   "glb": {
+    "url": "./assets/free/warlike/sci-fi-vehicles/assault-crawler.glb",
+    "bytes": 193828,
+    "sha256": "6266a604681ce63143a2b59b46ef99bb0c3eb97eb5d7e353313f94bf681cd0ae",
+    "triangles": 2588
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/sci-fi-vehicles/lod1/assault-crawler.glb",
+     "bytes": 141028,
+     "sha256": "9593c868da9ab863c6e81a2d66bf4dcb5eaef347b6621967b50ed85457c0bb57",
+     "triangles": 1660
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/sci-fi-vehicles/lod2/assault-crawler.glb",
+     "bytes": 52060,
+     "sha256": "06d52cb23ea1dd189bd24d4fdcaabde18d4413a25b8d844d355cf03c551c6a87",
+     "triangles": 474
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/sci-fi-vehicles/damaged/assault-crawler.glb",
+    "bytes": 99976,
+    "sha256": "314bb3e2f593228cc1b24ba4d39368d653c2949248c903b0950bbbdf1660f9d6"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/sci-fi-vehicles/damaged-light/assault-crawler.glb",
+    "bytes": 174024,
+    "sha256": "b3bccfe5d9c7b18c4901984ccf71f6ed464073b6aaa09baade8aca7cbd26ca9a",
+    "triangles": 2256
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/assault-crawler.glb",
+     "sha256": "6266a604681ce63143a2b59b46ef99bb0c3eb97eb5d7e353313f94bf681cd0ae",
+     "triangles": 2588
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/damaged-light/assault-crawler.glb",
+     "sha256": "b3bccfe5d9c7b18c4901984ccf71f6ed464073b6aaa09baade8aca7cbd26ca9a",
+     "triangles": 2256
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/damaged/assault-crawler.glb",
+     "sha256": "314bb3e2f593228cc1b24ba4d39368d653c2949248c903b0950bbbdf1660f9d6",
+     "triangles": 1356
+    }
+   },
+   "size": {
+    "width": 3.36,
+    "height": 2.859,
+    "length": 7.68
+   },
+   "bounds": {
+    "min": [
+     -1.68,
+     -0.009,
+     -3.88
+    ],
+    "max": [
+     1.68,
+     2.85,
+     3.8
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_L",
+     "parent": "Hull",
+     "pivot": [
+      1.4,
+      0.75,
+      2.7
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_L1",
+     "parent": "Steer_L",
+     "pivot": [
+      1.4,
+      0.75,
+      2.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L2",
+     "parent": "Hull",
+     "pivot": [
+      1.4,
+      0.75,
+      0.9
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L3",
+     "parent": "Hull",
+     "pivot": [
+      1.4,
+      0.75,
+      -0.9
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L4",
+     "parent": "Hull",
+     "pivot": [
+      1.4,
+      0.75,
+      -2.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.4,
+      0.75,
+      2.7
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_R1",
+     "parent": "Steer_R",
+     "pivot": [
+      -1.4,
+      0.75,
+      2.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R2",
+     "parent": "Hull",
+     "pivot": [
+      -1.4,
+      0.75,
+      0.9
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R3",
+     "parent": "Hull",
+     "pivot": [
+      -1.4,
+      0.75,
+      -0.9
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R4",
+     "parent": "Hull",
+     "pivot": [
+      -1.4,
+      0.75,
+      -2.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Turret",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.2,
+      -0.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Barrel",
+     "parent": "Turret",
+     "pivot": [
+      0,
+      2.55,
+      0.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Muzzle",
+     "parent": "Barrel",
+     "pivot": [
+      0.14,
+      2.55,
+      2.95
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "MissileBox",
+     "parent": "Turret",
+     "pivot": [
+      1,
+      2.6,
+      -0.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Ramp",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.95,
+      -3.82
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Pilot",
+     "parent": "Hull",
+     "pivot": [
+      0.5,
+      1.3,
+      2.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.5,
+      1.8,
+      2.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passengers",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1,
+      -1.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Interior",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1,
+      0
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1.2,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_L2",
+      "Wheel_L3",
+      "Wheel_L4",
+      "Wheel_R1",
+      "Wheel_R2",
+      "Wheel_R3",
+      "Wheel_R4"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.6,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_L2",
+      "Wheel_L3",
+      "Wheel_L4",
+      "Wheel_R1",
+      "Wheel_R2",
+      "Wheel_R3",
+      "Wheel_R4"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer_L",
+      "Steer_R"
+     ]
+    },
+    {
+     "name": "TurretSweep",
+     "duration": 6,
+     "loop": true,
+     "nodes": [
+      "Turret"
+     ]
+    },
+    {
+     "name": "GunElevate",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Barrel"
+     ]
+    },
+    {
+     "name": "MissileBoxRaise",
+     "duration": 1.5,
+     "loop": false,
+     "nodes": [
+      "MissileBox"
+     ]
+    },
+    {
+     "name": "RampOpen",
+     "duration": 1.6,
+     "loop": false,
+     "nodes": [
+      "Ramp"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#5a6b5a"
+    },
+    {
+     "name": "Paint3",
+     "color": "#23262a"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Alloy",
+     "color": "#9aa0a6"
+    },
+    {
+     "name": "Glow",
+     "color": "#3fd0e8"
+    },
+    {
+     "name": "Carbon",
+     "color": "#1b1c1e"
+    },
+    {
+     "name": "Paint2",
+     "color": "#3f4a3f"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "Canopy",
+     "color": "#1d3b4a"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-assault-crawler",
+   "pack": "warlike-scifi-vehicles",
+   "packName": "WarLike Originals · Science-fiction",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "scifi",
+    "tactical",
+    "openworld"
+   ],
+   "tags": [
+    "véhicule",
+    "science-fiction",
+    "assault-crawler",
+    "blindé",
+    "combat"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-frontier"
+    ],
+    "universe": "science-fiction",
+    "family": "sci-fi-vehicles",
+    "lot": "VEH.12",
+    "role": "assault-crawler"
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/side/assault-crawler.png",
+     "width": 246,
+     "height": 98,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/sci-fi-vehicles/masks/side/assault-crawler.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/top/assault-crawler.png",
+     "width": 108,
+     "height": 246,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/sci-fi-vehicles/masks/top/assault-crawler.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/iso/assault-crawler.png",
+     "width": 236,
+     "height": 163,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/sci-fi-vehicles/masks/iso/assault-crawler.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-scifi-mining-crawler",
+   "name": "Chenillé minier",
+   "category": "Vehicles",
+   "role": "mining-crawler",
+   "glb": {
+    "url": "./assets/free/warlike/sci-fi-vehicles/mining-crawler.glb",
+    "bytes": 86064,
+    "sha256": "7811ad1979113b5fd33bca2f7ee520c6bb48b948dd47ec585bad2236827d64f0",
+    "triangles": 984
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/sci-fi-vehicles/lod1/mining-crawler.glb",
+     "bytes": 71828,
+     "sha256": "2c0ab0cffaa18e86056a50cd4712c33d5c1e0a0ea014256e02bb4fe7170daaa6",
+     "triangles": 704
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/sci-fi-vehicles/lod2/mining-crawler.glb",
+     "bytes": 54144,
+     "sha256": "30560dc6bfacb1a0154430ff95cc84ff91695c11670e450b5ce6f706c6846973",
+     "triangles": 456
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/sci-fi-vehicles/damaged/mining-crawler.glb",
+    "bytes": 52176,
+    "sha256": "77dc40426172bc3b61a4a1a91d651edb1ac842ed8a6cea67fa1bf23a84af842e"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/sci-fi-vehicles/damaged-light/mining-crawler.glb",
+    "bytes": 68740,
+    "sha256": "5f310ba2d77341305f67633a028d9525c3efd1613c00d4308a118921016632e7",
+    "triangles": 720
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/mining-crawler.glb",
+     "sha256": "7811ad1979113b5fd33bca2f7ee520c6bb48b948dd47ec585bad2236827d64f0",
+     "triangles": 984
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/damaged-light/mining-crawler.glb",
+     "sha256": "5f310ba2d77341305f67633a028d9525c3efd1613c00d4308a118921016632e7",
+     "triangles": 720
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/damaged/mining-crawler.glb",
+     "sha256": "77dc40426172bc3b61a4a1a91d651edb1ac842ed8a6cea67fa1bf23a84af842e",
+     "triangles": 720
+    }
+   },
+   "size": {
+    "width": 4.1,
+    "height": 3.9,
+    "length": 11.573
+   },
+   "bounds": {
+    "min": [
+     -2.05,
+     0,
+     -5.165
+    ],
+    "max": [
+     2.05,
+     3.9,
+     6.408
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Track_L",
+     "parent": "Hull",
+     "pivot": [
+      1.5,
+      0.65,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L1",
+     "parent": "Hull",
+     "pivot": [
+      1.5,
+      0.42,
+      -3.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L2",
+     "parent": "Hull",
+     "pivot": [
+      1.5,
+      0.42,
+      -1.975
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L3",
+     "parent": "Hull",
+     "pivot": [
+      1.5,
+      0.42,
+      -0.45
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L4",
+     "parent": "Hull",
+     "pivot": [
+      1.5,
+      0.42,
+      1.075
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L5",
+     "parent": "Hull",
+     "pivot": [
+      1.5,
+      0.42,
+      2.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Track_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.5,
+      0.65,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R1",
+     "parent": "Hull",
+     "pivot": [
+      -1.5,
+      0.42,
+      -3.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R2",
+     "parent": "Hull",
+     "pivot": [
+      -1.5,
+      0.42,
+      -1.975
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R3",
+     "parent": "Hull",
+     "pivot": [
+      -1.5,
+      0.42,
+      -0.45
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R4",
+     "parent": "Hull",
+     "pivot": [
+      -1.5,
+      0.42,
+      1.075
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R5",
+     "parent": "Hull",
+     "pivot": [
+      -1.5,
+      0.42,
+      2.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Load",
+     "parent": "Hull",
+     "pivot": [
+      -0.2,
+      2.6,
+      -2.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Boom",
+     "parent": "Hull",
+     "pivot": [
+      -0.9,
+      2.4,
+      1.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Drill",
+     "parent": "Boom",
+     "pivot": [
+      -0.9,
+      1.7,
+      5.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Drill_Tip",
+     "parent": "Drill",
+     "pivot": [
+      -0.9,
+      1.7,
+      6.45
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Chute",
+     "parent": "Hull",
+     "pivot": [
+      -0.2,
+      2.7,
+      -4.1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Pilot",
+     "parent": "Hull",
+     "pivot": [
+      0.95,
+      2.6,
+      1.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.95,
+      3.1,
+      1.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      -0.2,
+      2.6,
+      -2.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Interior",
+     "parent": "Hull",
+     "pivot": [
+      0.95,
+      2.3,
+      1.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      1.6,
+      3.95,
+      -3.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Ore_Out",
+     "parent": "Chute",
+     "pivot": [
+      -0.2,
+      2.25,
+      -5.1
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1.6,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_L2",
+      "Wheel_L3",
+      "Wheel_L4",
+      "Wheel_L5",
+      "Wheel_R1",
+      "Wheel_R2",
+      "Wheel_R3",
+      "Wheel_R4",
+      "Wheel_R5"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 2,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_L2",
+      "Wheel_L3",
+      "Wheel_L4",
+      "Wheel_L5",
+      "Wheel_R1",
+      "Wheel_R2",
+      "Wheel_R3",
+      "Wheel_R4",
+      "Wheel_R5"
+     ]
+    },
+    {
+     "name": "BoomSwing",
+     "duration": 8,
+     "loop": true,
+     "nodes": [
+      "Boom"
+     ]
+    },
+    {
+     "name": "BoomLower",
+     "duration": 3,
+     "loop": false,
+     "nodes": [
+      "Boom"
+     ]
+    },
+    {
+     "name": "DrillSpin",
+     "duration": 1.2,
+     "loop": true,
+     "nodes": [
+      "Drill"
+     ]
+    },
+    {
+     "name": "ChuteLower",
+     "duration": 2,
+     "loop": false,
+     "nodes": [
+      "Chute"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Track",
+     "color": "#2b2c2c"
+    },
+    {
+     "name": "Carbon",
+     "color": "#1b1c1e"
+    },
+    {
+     "name": "Hazard",
+     "color": "#e0b020"
+    },
+    {
+     "name": "Paint1",
+     "color": "#c9a23a"
+    },
+    {
+     "name": "Canopy",
+     "color": "#1d3b4a"
+    },
+    {
+     "name": "Paint3",
+     "color": "#2a2d31"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "Paint2",
+     "color": "#8a5a2a"
+    },
+    {
+     "name": "Alloy",
+     "color": "#9aa0a6"
+    },
+    {
+     "name": "GlowHot",
+     "color": "#ff8a2a"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-mining-crawler",
+   "pack": "warlike-scifi-vehicles",
+   "packName": "WarLike Originals · Science-fiction",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "scifi",
+    "tactical",
+    "openworld"
+   ],
+   "tags": [
+    "véhicule",
+    "science-fiction",
+    "mining-crawler",
+    "minier",
+    "industriel"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-frontier"
+    ],
+    "universe": "science-fiction",
+    "family": "sci-fi-vehicles",
+    "lot": "VEH.12",
+    "role": "mining-crawler"
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/side/mining-crawler.png",
+     "width": 371,
+     "height": 134,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/sci-fi-vehicles/masks/side/mining-crawler.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/top/mining-crawler.png",
+     "width": 131,
+     "height": 371,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/sci-fi-vehicles/masks/top/mining-crawler.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/iso/mining-crawler.png",
+     "width": 273,
+     "height": 226,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/sci-fi-vehicles/masks/iso/mining-crawler.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-scifi-gunship-drone",
+   "name": "Drone d'appui",
+   "category": "Vehicles",
+   "role": "gunship-drone",
+   "glb": {
+    "url": "./assets/free/warlike/sci-fi-vehicles/gunship-drone.glb",
+    "bytes": 79360,
+    "sha256": "7a7491c045f2c55c2e08b2d354b21c840d9c970517c39e34367557260a00d4cd",
+    "triangles": 1084
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/sci-fi-vehicles/lod1/gunship-drone.glb",
+     "bytes": 73892,
+     "sha256": "b982cc91209a5ca9c43ffb089942a7c3dcec21b3a480e4e9fb55f24f8be17715",
+     "triangles": 916
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/sci-fi-vehicles/lod2/gunship-drone.glb",
+     "bytes": 64500,
+     "sha256": "d7221dc84adebde1819e5ac6bc39e48ac436b0b3f41403a188837a155e613abc",
+     "triangles": 690
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/sci-fi-vehicles/damaged/gunship-drone.glb",
+    "bytes": 48776,
+    "sha256": "86be7ba9b2214c2e28b9ad30e7594b73642f4e4eab63fe865b881d710f581f50"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/sci-fi-vehicles/damaged-light/gunship-drone.glb",
+    "bytes": 75488,
+    "sha256": "fd5589779ff61401b7b7cc2ee0cea03f5b1857bcd50a58d77fa9b9fa864f26a6",
+    "triangles": 1012
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/gunship-drone.glb",
+     "sha256": "7a7491c045f2c55c2e08b2d354b21c840d9c970517c39e34367557260a00d4cd",
+     "triangles": 1084
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/damaged-light/gunship-drone.glb",
+     "sha256": "fd5589779ff61401b7b7cc2ee0cea03f5b1857bcd50a58d77fa9b9fa864f26a6",
+     "triangles": 1012
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/damaged/gunship-drone.glb",
+     "sha256": "86be7ba9b2214c2e28b9ad30e7594b73642f4e4eab63fe865b881d710f581f50",
+     "triangles": 832
+    }
+   },
+   "size": {
+    "width": 5.399,
+    "height": 1.485,
+    "length": 3.94
+   },
+   "bounds": {
+    "min": [
+     -2.699,
+     0,
+     -2.02
+    ],
+    "max": [
+     2.699,
+     1.485,
+     1.92
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Duct_FL",
+     "parent": "Hull",
+     "pivot": [
+      1.1,
+      1.2,
+      1.1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Fan_FL",
+     "parent": "Duct_FL",
+     "pivot": [
+      1.9,
+      1.2,
+      1.1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Duct_BL",
+     "parent": "Hull",
+     "pivot": [
+      1.1,
+      1.2,
+      -1.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Fan_BL",
+     "parent": "Duct_BL",
+     "pivot": [
+      1.9,
+      1.2,
+      -1.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Duct_FR",
+     "parent": "Hull",
+     "pivot": [
+      -1.1,
+      1.2,
+      1.1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Fan_FR",
+     "parent": "Duct_FR",
+     "pivot": [
+      -1.9,
+      1.2,
+      1.1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Duct_BR",
+     "parent": "Hull",
+     "pivot": [
+      -1.1,
+      1.2,
+      -1.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Fan_BR",
+     "parent": "Duct_BR",
+     "pivot": [
+      -1.9,
+      1.2,
+      -1.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Turret",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.75,
+      0.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Barrel",
+     "parent": "Turret",
+     "pivot": [
+      0,
+      0.55,
+      0.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Muzzle",
+     "parent": "Barrel",
+     "pivot": [
+      0,
+      0.5,
+      1.75
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Leg_FL",
+     "parent": "Hull",
+     "pivot": [
+      0.7,
+      0.75,
+      0.9
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Leg_BL",
+     "parent": "Hull",
+     "pivot": [
+      0.7,
+      0.75,
+      -1.1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Leg_FR",
+     "parent": "Hull",
+     "pivot": [
+      -0.7,
+      0.75,
+      0.9
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Leg_BR",
+     "parent": "Hull",
+     "pivot": [
+      -0.7,
+      0.75,
+      -1.1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Thruster",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.1,
+      -1.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Thruster",
+     "parent": "Thruster",
+     "pivot": [
+      0,
+      1.1,
+      -1.75
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Sensor",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.05,
+      1.82
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Payload",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.72,
+      -0.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.1,
+      1.7
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "FansSpin",
+     "duration": 0.3,
+     "loop": true,
+     "nodes": [
+      "Fan_FL",
+      "Fan_BL",
+      "Fan_FR",
+      "Fan_BR"
+     ]
+    },
+    {
+     "name": "DuctsTilt",
+     "duration": 1.5,
+     "loop": false,
+     "nodes": [
+      "Duct_FL",
+      "Duct_BL",
+      "Duct_FR",
+      "Duct_BR"
+     ]
+    },
+    {
+     "name": "TurretSweep",
+     "duration": 5,
+     "loop": true,
+     "nodes": [
+      "Turret"
+     ]
+    },
+    {
+     "name": "GunDepress",
+     "duration": 1.2,
+     "loop": false,
+     "nodes": [
+      "Barrel"
+     ]
+    },
+    {
+     "name": "LegsFold",
+     "duration": 1.2,
+     "loop": false,
+     "nodes": [
+      "Leg_FL",
+      "Leg_BL",
+      "Leg_FR",
+      "Leg_BR"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#4a525a"
+    },
+    {
+     "name": "Carbon",
+     "color": "#1b1c1e"
+    },
+    {
+     "name": "Paint2",
+     "color": "#c2461e"
+    },
+    {
+     "name": "Paint3",
+     "color": "#23262a"
+    },
+    {
+     "name": "Alloy",
+     "color": "#9aa0a6"
+    },
+    {
+     "name": "Canopy",
+     "color": "#1d3b4a"
+    },
+    {
+     "name": "Glow",
+     "color": "#3fd0e8"
+    },
+    {
+     "name": "GlowHot",
+     "color": "#ff8a2a"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-gunship-drone",
+   "pack": "warlike-scifi-vehicles",
+   "packName": "WarLike Originals · Science-fiction",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "scifi",
+    "tactical",
+    "openworld"
+   ],
+   "tags": [
+    "véhicule",
+    "science-fiction",
+    "gunship-drone",
+    "drone",
+    "appui"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-frontier"
+    ],
+    "universe": "science-fiction",
+    "family": "sci-fi-vehicles",
+    "lot": "VEH.12",
+    "role": "gunship-drone"
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/side/gunship-drone.png",
+     "width": 127,
+     "height": 53,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/sci-fi-vehicles/masks/side/gunship-drone.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/top/gunship-drone.png",
+     "width": 173,
+     "height": 125,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/sci-fi-vehicles/masks/top/gunship-drone.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/iso/gunship-drone.png",
+     "width": 191,
+     "height": 108,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/sci-fi-vehicles/masks/iso/gunship-drone.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-scifi-dropship",
+   "name": "Navette de débarquement",
+   "category": "Vehicles",
+   "role": "dropship",
+   "glb": {
+    "url": "./assets/free/warlike/sci-fi-vehicles/dropship.glb",
+    "bytes": 82120,
+    "sha256": "834348fe0c4cd5d442bc08309d8cd6d3947c94756296b85c69a79431f26e0f22",
+    "triangles": 1044
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/sci-fi-vehicles/lod1/dropship.glb",
+     "bytes": 69720,
+     "sha256": "b66caae9960b6040f44402d68cf644c669b78683719e9af3a826a1c945e855a7",
+     "triangles": 744
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/sci-fi-vehicles/lod2/dropship.glb",
+     "bytes": 56036,
+     "sha256": "04fbd1a81e01a89a37ff3b3d68ea732b00f97c36959c6c5efd778a41c84f6e05",
+     "triangles": 526
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/sci-fi-vehicles/damaged/dropship.glb",
+    "bytes": 51188,
+    "sha256": "0fb916acd4324ae487cf4496d496df3bfefcae6bb1768858f9f8d8f83842c5e7"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/sci-fi-vehicles/damaged-light/dropship.glb",
+    "bytes": 67912,
+    "sha256": "0118ed363a4e5eb3dbcd81a48bafcdf33f3a19f9536b8def0caf8a60573639ef",
+    "triangles": 756
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/dropship.glb",
+     "sha256": "834348fe0c4cd5d442bc08309d8cd6d3947c94756296b85c69a79431f26e0f22",
+     "triangles": 1044
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/damaged-light/dropship.glb",
+     "sha256": "0118ed363a4e5eb3dbcd81a48bafcdf33f3a19f9536b8def0caf8a60573639ef",
+     "triangles": 756
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/damaged/dropship.glb",
+     "sha256": "0fb916acd4324ae487cf4496d496df3bfefcae6bb1768858f9f8d8f83842c5e7",
+     "triangles": 672
+    }
+   },
+   "size": {
+    "width": 9.6,
+    "height": 3.7,
+    "length": 11.663
+   },
+   "bounds": {
+    "min": [
+     -4.8,
+     0,
+     -5.761
+    ],
+    "max": [
+     4.8,
+     3.7,
+     5.902
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Pod_FL",
+     "parent": "Hull",
+     "pivot": [
+      4.1,
+      2.7,
+      2.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Pod_FL",
+     "parent": "Pod_FL",
+     "pivot": [
+      4.1,
+      1.75,
+      2.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Gear_FL",
+     "parent": "Hull",
+     "pivot": [
+      1.5,
+      1.2,
+      1.76
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Pod_BL",
+     "parent": "Hull",
+     "pivot": [
+      4.1,
+      2.7,
+      -3.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Pod_BL",
+     "parent": "Pod_BL",
+     "pivot": [
+      4.1,
+      1.75,
+      -3.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Gear_BL",
+     "parent": "Hull",
+     "pivot": [
+      1.5,
+      1.2,
+      -2.88
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Pod_FR",
+     "parent": "Hull",
+     "pivot": [
+      -4.1,
+      2.7,
+      2.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Pod_FR",
+     "parent": "Pod_FR",
+     "pivot": [
+      -4.1,
+      1.75,
+      2.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Gear_FR",
+     "parent": "Hull",
+     "pivot": [
+      -1.5,
+      1.2,
+      1.76
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Pod_BR",
+     "parent": "Hull",
+     "pivot": [
+      -4.1,
+      2.7,
+      -3.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Pod_BR",
+     "parent": "Pod_BR",
+     "pivot": [
+      -4.1,
+      1.75,
+      -3.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Gear_BR",
+     "parent": "Hull",
+     "pivot": [
+      -1.5,
+      1.2,
+      -2.88
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Ramp",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.25,
+      -5.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_L",
+     "parent": "Hull",
+     "pivot": [
+      1.98,
+      1.4,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.98,
+      1.4,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "ChinGun",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.2,
+      4.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Pilot",
+     "parent": "Hull",
+     "pivot": [
+      0.5,
+      2.4,
+      4.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.5,
+      2.9,
+      4.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passengers",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.3,
+      -1.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.3,
+      -3.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Interior",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.3,
+      -1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Copilot",
+     "parent": "Hull",
+     "pivot": [
+      -0.5,
+      2.4,
+      4.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Ramp_Foot",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0,
+      -7.6
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "PodsToFlight",
+     "duration": 3,
+     "loop": false,
+     "nodes": [
+      "Pod_FL",
+      "Pod_BL",
+      "Pod_FR",
+      "Pod_BR"
+     ]
+    },
+    {
+     "name": "PodsTrim",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Pod_FL",
+      "Pod_BL",
+      "Pod_FR",
+      "Pod_BR"
+     ]
+    },
+    {
+     "name": "RampLower",
+     "duration": 2.5,
+     "loop": false,
+     "nodes": [
+      "Ramp"
+     ]
+    },
+    {
+     "name": "DoorsOpen",
+     "duration": 1.5,
+     "loop": false,
+     "nodes": [
+      "Door_L",
+      "Door_R"
+     ]
+    },
+    {
+     "name": "GearUp",
+     "duration": 2,
+     "loop": false,
+     "nodes": [
+      "Gear_FL",
+      "Gear_BL",
+      "Gear_FR",
+      "Gear_BR"
+     ]
+    },
+    {
+     "name": "ChinGunSweep",
+     "duration": 5,
+     "loop": true,
+     "nodes": [
+      "ChinGun"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#6f7780"
+    },
+    {
+     "name": "Paint3",
+     "color": "#23262a"
+    },
+    {
+     "name": "Canopy",
+     "color": "#1d3b4a"
+    },
+    {
+     "name": "Paint2",
+     "color": "#4a525a"
+    },
+    {
+     "name": "GlowHot",
+     "color": "#ff8a2a"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "Alloy",
+     "color": "#9aa0a6"
+    },
+    {
+     "name": "Carbon",
+     "color": "#1b1c1e"
+    },
+    {
+     "name": "Glow",
+     "color": "#3fd0e8"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-dropship",
+   "pack": "warlike-scifi-vehicles",
+   "packName": "WarLike Originals · Science-fiction",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "scifi",
+    "tactical",
+    "openworld"
+   ],
+   "tags": [
+    "véhicule",
+    "science-fiction",
+    "dropship",
+    "navette",
+    "débarquement"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-frontier"
+    ],
+    "universe": "science-fiction",
+    "family": "sci-fi-vehicles",
+    "lot": "VEH.12",
+    "role": "dropship"
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/side/dropship.png",
+     "width": 374,
+     "height": 130,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/sci-fi-vehicles/masks/side/dropship.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/top/dropship.png",
+     "width": 308,
+     "height": 374,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/sci-fi-vehicles/masks/top/dropship.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/iso/dropship.png",
+     "width": 361,
+     "height": 245,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/sci-fi-vehicles/masks/iso/dropship.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-scifi-starfighter",
+   "name": "Chasseur spatial",
+   "category": "Vehicles",
+   "role": "starfighter",
+   "glb": {
+    "url": "./assets/free/warlike/sci-fi-vehicles/starfighter.glb",
+    "bytes": 61308,
+    "sha256": "a983695c09e395342e1d867ae174256aaa1481bbf4da182a75c05cbee9e82bbe",
+    "triangles": 802
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/sci-fi-vehicles/lod1/starfighter.glb",
+     "bytes": 54408,
+     "sha256": "900015b10f356a0804cb1289a2be06211b977c5b0f94b6dc67d09fd016c690de",
+     "triangles": 626
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/sci-fi-vehicles/lod2/starfighter.glb",
+     "bytes": 36048,
+     "sha256": "b45fa99cbb0252e9d40e62f1b8ca85918a6b1ee219c0b5f7e07d8a34f4b5204d",
+     "triangles": 390
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/sci-fi-vehicles/damaged/starfighter.glb",
+    "bytes": 43872,
+    "sha256": "fcb5e1740efb8445f502039cc2882ebcdfdf59e2bd7080e8e6088feae7b8bd81"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/sci-fi-vehicles/damaged-light/starfighter.glb",
+    "bytes": 55884,
+    "sha256": "96ff5b2c980b0bf272c6e340d70b4dbed3be281e2e565a9955af0053e3e1b3d2",
+    "triangles": 742
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/starfighter.glb",
+     "sha256": "a983695c09e395342e1d867ae174256aaa1481bbf4da182a75c05cbee9e82bbe",
+     "triangles": 802
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/damaged-light/starfighter.glb",
+     "sha256": "96ff5b2c980b0bf272c6e340d70b4dbed3be281e2e565a9955af0053e3e1b3d2",
+     "triangles": 742
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/damaged/starfighter.glb",
+     "sha256": "fcb5e1740efb8445f502039cc2882ebcdfdf59e2bd7080e8e6088feae7b8bd81",
+     "triangles": 618
+    }
+   },
+   "size": {
+    "width": 9.95,
+    "height": 3.04,
+    "length": 9.205
+   },
+   "bounds": {
+    "min": [
+     -4.975,
+     0.01,
+     -4
+    ],
+    "max": [
+     4.975,
+     3.05,
+     5.205
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Canopy",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.95,
+      1.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wing_L",
+     "parent": "Hull",
+     "pivot": [
+      2.6,
+      1.35,
+      -2.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Weapon_L",
+     "parent": "Wing_L",
+     "pivot": [
+      4.9,
+      1.35,
+      -1.35
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Engine_L",
+     "parent": "Hull",
+     "pivot": [
+      0.75,
+      1.45,
+      -3.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Engine_L",
+     "parent": "Engine_L",
+     "pivot": [
+      0.75,
+      1.45,
+      -4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Wing_R",
+     "parent": "Hull",
+     "pivot": [
+      -2.6,
+      1.35,
+      -2.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Weapon_R",
+     "parent": "Wing_R",
+     "pivot": [
+      -4.9,
+      1.35,
+      -1.35
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Engine_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.75,
+      1.45,
+      -3.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Engine_R",
+     "parent": "Engine_R",
+     "pivot": [
+      -0.75,
+      1.45,
+      -4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Gear_N",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.05,
+      3.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Gear_L",
+     "parent": "Hull",
+     "pivot": [
+      1.3,
+      1.05,
+      -1.8
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Gear_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.3,
+      1.05,
+      -1.8
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Pilot",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.6,
+      1.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.1,
+      1.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Muzzle",
+     "parent": "Hull",
+     "pivot": [
+      0.3,
+      1.1,
+      4.65
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "CanopyOpen",
+     "duration": 1.4,
+     "loop": false,
+     "nodes": [
+      "Canopy"
+     ]
+    },
+    {
+     "name": "WingsFold",
+     "duration": 2.5,
+     "loop": false,
+     "nodes": [
+      "Wing_L",
+      "Wing_R"
+     ]
+    },
+    {
+     "name": "GearUp",
+     "duration": 2,
+     "loop": false,
+     "nodes": [
+      "Gear_N",
+      "Gear_L",
+      "Gear_R"
+     ]
+    },
+    {
+     "name": "EnginesGimbal",
+     "duration": 2,
+     "loop": true,
+     "nodes": [
+      "Engine_L",
+      "Engine_R"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "Canopy",
+     "color": "#1d3b4a"
+    },
+    {
+     "name": "Paint2",
+     "color": "#3f6a8f"
+    },
+    {
+     "name": "Carbon",
+     "color": "#1b1c1e"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Alloy",
+     "color": "#9aa0a6"
+    },
+    {
+     "name": "GlowHot",
+     "color": "#ff8a2a"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "Paint3",
+     "color": "#2a2d31"
+    },
+    {
+     "name": "Glow",
+     "color": "#3fd0e8"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-starfighter",
+   "pack": "warlike-scifi-vehicles",
+   "packName": "WarLike Originals · Science-fiction",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "scifi",
+    "tactical",
+    "openworld"
+   ],
+   "tags": [
+    "véhicule",
+    "science-fiction",
+    "starfighter",
+    "chasseur",
+    "spatial"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-frontier"
+    ],
+    "universe": "science-fiction",
+    "family": "sci-fi-vehicles",
+    "lot": "VEH.12",
+    "role": "starfighter"
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/side/starfighter.png",
+     "width": 295,
+     "height": 104,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/sci-fi-vehicles/masks/side/starfighter.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/top/starfighter.png",
+     "width": 319,
+     "height": 295,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/sci-fi-vehicles/masks/top/starfighter.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/iso/starfighter.png",
+     "width": 314,
+     "height": 183,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/sci-fi-vehicles/masks/iso/starfighter.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-scifi-orbital-shuttle",
+   "name": "Navette orbitale",
+   "category": "Vehicles",
+   "role": "shuttle",
+   "glb": {
+    "url": "./assets/free/warlike/sci-fi-vehicles/orbital-shuttle.glb",
+    "bytes": 78904,
+    "sha256": "6d9a933d5fc84df76e6bc3ee3c77e2a65d548c5d54edd4196acd1ce980cf2201",
+    "triangles": 1084
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/sci-fi-vehicles/lod1/orbital-shuttle.glb",
+     "bytes": 69092,
+     "sha256": "0fc65254d1cc319d8c7b693b835f5c9cccc5d3966f6c515a91257d36ecbf4987",
+     "triangles": 838
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/sci-fi-vehicles/lod2/orbital-shuttle.glb",
+     "bytes": 48944,
+     "sha256": "9bddf823382b2d6ab2adf22d01659b56b58505ce4eceff90a97e2774ba341a28",
+     "triangles": 474
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/sci-fi-vehicles/damaged/orbital-shuttle.glb",
+    "bytes": 62860,
+    "sha256": "386bfb1df0a7ca621384656340f867b2a9bb794053817f1d9cd1dc4a6a0b7908"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/sci-fi-vehicles/damaged-light/orbital-shuttle.glb",
+    "bytes": 80712,
+    "sha256": "25966971586e663b9411d5913a17352aa3e7fa82079979ede7c3342486c30d40",
+    "triangles": 1084
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/orbital-shuttle.glb",
+     "sha256": "6d9a933d5fc84df76e6bc3ee3c77e2a65d548c5d54edd4196acd1ce980cf2201",
+     "triangles": 1084
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/damaged-light/orbital-shuttle.glb",
+     "sha256": "25966971586e663b9411d5913a17352aa3e7fa82079979ede7c3342486c30d40",
+     "triangles": 1084
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/damaged/orbital-shuttle.glb",
+     "sha256": "386bfb1df0a7ca621384656340f867b2a9bb794053817f1d9cd1dc4a6a0b7908",
+     "triangles": 916
+    }
+   },
+   "size": {
+    "width": 12.53,
+    "height": 6.183,
+    "length": 17.911
+   },
+   "bounds": {
+    "min": [
+     -6.265,
+     0.017,
+     -8.828
+    ],
+    "max": [
+     6.265,
+     6.2,
+     9.083
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Elevon_L",
+     "parent": "Hull",
+     "pivot": [
+      3.9,
+      1.32,
+      -7.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "BayDoor_L",
+     "parent": "Hull",
+     "pivot": [
+      1.3,
+      3.85,
+      -1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Elevon_R",
+     "parent": "Hull",
+     "pivot": [
+      -3.9,
+      1.32,
+      -7.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "BayDoor_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.3,
+      3.85,
+      -1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Payload",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.4,
+      -1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Rudder_L",
+     "parent": "Hull",
+     "pivot": [
+      2.15,
+      4.9,
+      -7.95
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Rudder_R",
+     "parent": "Hull",
+     "pivot": [
+      -2.15,
+      4.9,
+      -7.95
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Engine_L",
+     "parent": "Hull",
+     "pivot": [
+      0.8,
+      2.65,
+      -7.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Engine_L",
+     "parent": "Engine_L",
+     "pivot": [
+      0.8,
+      2.65,
+      -8.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Engine_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.8,
+      2.65,
+      -7.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Engine_R",
+     "parent": "Engine_R",
+     "pivot": [
+      -0.8,
+      2.65,
+      -8.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Hatch",
+     "parent": "Hull",
+     "pivot": [
+      1.75,
+      1.9,
+      5.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Gear_N",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1,
+      7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Gear_L",
+     "parent": "Hull",
+     "pivot": [
+      2.6,
+      1.1,
+      -4.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Gear_R",
+     "parent": "Hull",
+     "pivot": [
+      -2.6,
+      1.1,
+      -4.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Pilot",
+     "parent": "Hull",
+     "pivot": [
+      0.6,
+      2.7,
+      6.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.6,
+      3.2,
+      6.7
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passengers",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.7,
+      3.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.4,
+      -1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Interior",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.6,
+      3.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Copilot",
+     "parent": "Hull",
+     "pivot": [
+      -0.6,
+      2.7,
+      6.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Docking",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      4.4,
+      5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Hatch",
+     "parent": "Hull",
+     "pivot": [
+      2.4,
+      1.9,
+      5.1
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "BayDoorsOpen",
+     "duration": 4,
+     "loop": false,
+     "nodes": [
+      "BayDoor_L",
+      "BayDoor_R"
+     ]
+    },
+    {
+     "name": "ElevonsFlex",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Elevon_L",
+      "Elevon_R"
+     ]
+    },
+    {
+     "name": "RuddersTurn",
+     "duration": 4,
+     "loop": true,
+     "nodes": [
+      "Rudder_L",
+      "Rudder_R"
+     ]
+    },
+    {
+     "name": "HatchOpen",
+     "duration": 1.5,
+     "loop": false,
+     "nodes": [
+      "Hatch"
+     ]
+    },
+    {
+     "name": "GearUp",
+     "duration": 2.5,
+     "loop": false,
+     "nodes": [
+      "Gear_N",
+      "Gear_L",
+      "Gear_R"
+     ]
+    },
+    {
+     "name": "EnginesGimbal",
+     "duration": 2,
+     "loop": true,
+     "nodes": [
+      "Engine_L",
+      "Engine_R"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "Paint3",
+     "color": "#2a2d31"
+    },
+    {
+     "name": "Canopy",
+     "color": "#1d3b4a"
+    },
+    {
+     "name": "Paint2",
+     "color": "#1f2f5f"
+    },
+    {
+     "name": "Alloy",
+     "color": "#9aa0a6"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Glow",
+     "color": "#3fd0e8"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "GlowHot",
+     "color": "#ff8a2a"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-orbital-shuttle",
+   "pack": "warlike-scifi-vehicles",
+   "packName": "WarLike Originals · Science-fiction",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "scifi",
+    "tactical",
+    "openworld"
+   ],
+   "tags": [
+    "véhicule",
+    "science-fiction",
+    "shuttle",
+    "navette",
+    "orbital"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-frontier"
+    ],
+    "universe": "science-fiction",
+    "family": "sci-fi-vehicles",
+    "lot": "VEH.12",
+    "role": "shuttle"
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/side/orbital-shuttle.png",
+     "width": 574,
+     "height": 210,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/sci-fi-vehicles/masks/side/orbital-shuttle.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/top/orbital-shuttle.png",
+     "width": 402,
+     "height": 574,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/sci-fi-vehicles/masks/top/orbital-shuttle.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/iso/orbital-shuttle.png",
+     "width": 532,
+     "height": 381,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/sci-fi-vehicles/masks/iso/orbital-shuttle.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-scifi-orbital-lander",
+   "name": "Atterrisseur",
+   "category": "Vehicles",
+   "role": "lander",
+   "glb": {
+    "url": "./assets/free/warlike/sci-fi-vehicles/orbital-lander.glb",
+    "bytes": 71668,
+    "sha256": "0222189626d832fa75e3a3e4de3c7c5612e47fc21d6bc92f3383d8151b4010cc",
+    "triangles": 1104
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/sci-fi-vehicles/lod1/orbital-lander.glb",
+     "bytes": 65996,
+     "sha256": "4d3a00e1e4924db44f6db968721da66d7f1d06434b766ab75349d4b1ed2abde3",
+     "triangles": 968
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/sci-fi-vehicles/lod2/orbital-lander.glb",
+     "bytes": 35220,
+     "sha256": "218ba823eb918bb5ad46a43ccfdee0d60459006bb15b845c406aae95e2307ed2",
+     "triangles": 398
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/sci-fi-vehicles/damaged/orbital-lander.glb",
+    "bytes": 62908,
+    "sha256": "429a0d231781e297d40a0ca8ff478344594cdc7724b88dfe76099fb60369d94f"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/sci-fi-vehicles/damaged-light/orbital-lander.glb",
+    "bytes": 73080,
+    "sha256": "89b4cb521785e846322216337331181b4b0bb9045d763bd98f852b4b903c42ed",
+    "triangles": 1104
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/orbital-lander.glb",
+     "sha256": "0222189626d832fa75e3a3e4de3c7c5612e47fc21d6bc92f3383d8151b4010cc",
+     "triangles": 1104
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/damaged-light/orbital-lander.glb",
+     "sha256": "89b4cb521785e846322216337331181b4b0bb9045d763bd98f852b4b903c42ed",
+     "triangles": 1104
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/damaged/orbital-lander.glb",
+     "sha256": "429a0d231781e297d40a0ca8ff478344594cdc7724b88dfe76099fb60369d94f",
+     "triangles": 1016
+    }
+   },
+   "size": {
+    "width": 5.003,
+    "height": 4.65,
+    "length": 5.045
+   },
+   "bounds": {
+    "min": [
+     -2.502,
+     0,
+     -2.521
+    ],
+    "max": [
+     2.502,
+     4.65,
+     2.523
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Leg_1",
+     "parent": "Hull",
+     "pivot": [
+      1.2021,
+      2,
+      1.2021
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Foot_1",
+     "parent": "Leg_1",
+     "pivot": [
+      2.1213,
+      0,
+      2.1213
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Leg_2",
+     "parent": "Hull",
+     "pivot": [
+      1.2021,
+      2,
+      -1.2021
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Foot_2",
+     "parent": "Leg_2",
+     "pivot": [
+      2.1213,
+      0,
+      -2.1213
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Leg_3",
+     "parent": "Hull",
+     "pivot": [
+      -1.2021,
+      2,
+      -1.2021
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Foot_3",
+     "parent": "Leg_3",
+     "pivot": [
+      -2.1213,
+      0,
+      -2.1213
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Leg_4",
+     "parent": "Hull",
+     "pivot": [
+      -1.2021,
+      2,
+      1.2021
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Foot_4",
+     "parent": "Leg_4",
+     "pivot": [
+      -2.1213,
+      0,
+      2.1213
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Engine",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.1,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Engine",
+     "parent": "Engine",
+     "pivot": [
+      0,
+      0.35,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Hatch",
+     "parent": "Hull",
+     "pivot": [
+      0.45,
+      2.4,
+      1.22
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Dish",
+     "parent": "Hull",
+     "pivot": [
+      0.8,
+      4.2,
+      -0.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_RCS_1",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.7,
+      0.9
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_RCS_2",
+     "parent": "Hull",
+     "pivot": [
+      1.15,
+      3.7,
+      -0.1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_RCS_3",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.7,
+      -1.1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_RCS_4",
+     "parent": "Hull",
+     "pivot": [
+      -1.15,
+      3.7,
+      -0.1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Pilot",
+     "parent": "Hull",
+     "pivot": [
+      0.35,
+      2.9,
+      0.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.35,
+      3.4,
+      0.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.7,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Interior",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.4,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Copilot",
+     "parent": "Hull",
+     "pivot": [
+      -0.35,
+      2.9,
+      0.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Docking",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      4.25,
+      0.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Ladder_Foot",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0,
+      2.6
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "LegsFold",
+     "duration": 3,
+     "loop": false,
+     "nodes": [
+      "Leg_1",
+      "Leg_2",
+      "Leg_3",
+      "Leg_4"
+     ]
+    },
+    {
+     "name": "EngineGimbal",
+     "duration": 2,
+     "loop": true,
+     "nodes": [
+      "Engine"
+     ]
+    },
+    {
+     "name": "HatchOpen",
+     "duration": 1.5,
+     "loop": false,
+     "nodes": [
+      "Hatch"
+     ]
+    },
+    {
+     "name": "DishRaise",
+     "duration": 2,
+     "loop": false,
+     "nodes": [
+      "Dish"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Alloy",
+     "color": "#9aa0a6"
+    },
+    {
+     "name": "Paint2",
+     "color": "#c9a23a"
+    },
+    {
+     "name": "Paint1",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "Canopy",
+     "color": "#1d3b4a"
+    },
+    {
+     "name": "Paint3",
+     "color": "#2a2d31"
+    },
+    {
+     "name": "Carbon",
+     "color": "#1b1c1e"
+    },
+    {
+     "name": "GlowHot",
+     "color": "#ff8a2a"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Glow",
+     "color": "#3fd0e8"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-orbital-lander",
+   "pack": "warlike-scifi-vehicles",
+   "packName": "WarLike Originals · Science-fiction",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "scifi",
+    "tactical",
+    "openworld"
+   ],
+   "tags": [
+    "véhicule",
+    "science-fiction",
+    "lander",
+    "atterrisseur",
+    "spatial"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-frontier"
+    ],
+    "universe": "science-fiction",
+    "family": "sci-fi-vehicles",
+    "lot": "VEH.12",
+    "role": "lander"
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/side/orbital-lander.png",
+     "width": 163,
+     "height": 158,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/sci-fi-vehicles/masks/side/orbital-lander.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/top/orbital-lander.png",
+     "width": 161,
+     "height": 162,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/sci-fi-vehicles/masks/top/orbital-lander.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/sci-fi-vehicles/iso/orbital-lander.png",
+     "width": 217,
+     "height": 206,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/sci-fi-vehicles/masks/iso/orbital-lander.png"
+    }
+   }
+  }
+ ]
+}

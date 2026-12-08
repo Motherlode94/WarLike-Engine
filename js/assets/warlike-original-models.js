@@ -6259,6 +6259,11 @@ warlikeOriginalModels3d.push(...[
   ],
   "rebuiltFrom": "medium-tank",
   "formerRecipe": "./assets/procedural/warlike/tank.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/tank.glb",
+   "bytes": 129840,
+   "sha256": "3599fa28497aac981c592eeb45173303fc0192b371ba216408983dbcb06f307e"
+  },
   "bytes": 487172,
   "sha256": "a4fa5f236c5db2495cb3dde9de865ef844eb5de10f07566781cc5151b655e62a"
  },
@@ -6348,6 +6353,11 @@ warlikeOriginalModels3d.push(...[
   ],
   "rebuiltFrom": "apc-wheeled",
   "formerRecipe": "./assets/procedural/warlike/apc.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/apc.glb",
+   "bytes": 79764,
+   "sha256": "2be4baf3c05bac065d1c3dea3f7dff0441e6d499546f0c86f2e14938cfba3a46"
+  },
   "bytes": 277784,
   "sha256": "10326aa3e9e8efd4c7ae2b6b07150583a8e417d4cf882c328b1a0e61e495ddd5"
  },
@@ -6404,6 +6414,11 @@ warlikeOriginalModels3d.push(...[
   ],
   "rebuiltFrom": "towed-howitzer",
   "formerRecipe": "./assets/procedural/warlike/artillery-gun.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/artillery-gun.glb",
+   "bytes": 29316,
+   "sha256": "626a47726cde8789c753d2c2aacf5c9ead827e2763879de5f8d3ea3aff56f87f"
+  },
   "bytes": 139240,
   "sha256": "f43bb079be6ad9a9fcd674220583031c680d47612546195dfdf2e36273a10cbe"
  },
@@ -6456,6 +6471,11 @@ warlikeOriginalModels3d.push(...[
   ],
   "rebuiltFrom": "military-jeep",
   "formerRecipe": "./assets/procedural/warlike/scout-jeep.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/scout-jeep.glb",
+   "bytes": 54280,
+   "sha256": "f898d38b55a449d648f9eb877aa8934176d381c603580081d6cdfdb1cfc5dc2b"
+  },
   "bytes": 361724,
   "sha256": "6467ce11e120c7dbc2924179868f4ce0c5b34d0044227e089428369f48445a69"
  },
@@ -6510,6 +6530,11 @@ warlikeOriginalModels3d.push(...[
   ],
   "rebuiltFrom": "transport-helicopter",
   "formerRecipe": "./assets/procedural/warlike/helicopter.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/helicopter.glb",
+   "bytes": 53060,
+   "sha256": "7e2e4f7d3e7ab35202d734645d493a3b4ad85529daa1b21e53fd83ddfccec37a"
+  },
   "bytes": 247908,
   "sha256": "40117dc0853fb8874ca563d0cfff07f9652786ff7d5634218ff11c2de44eb057"
  },
@@ -6558,6 +6583,11 @@ warlikeOriginalModels3d.push(...[
   ],
   "rebuiltFrom": "military-motorbike",
   "formerRecipe": "./assets/procedural/warlike/motorbike.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/motorbike.glb",
+   "bytes": 42392,
+   "sha256": "8a29fd3dccde9de310f517e0925ae7a5e677848cc911c48334a45a20db8fa9a7"
+  },
   "bytes": 237528,
   "sha256": "136389bb0c05e37610f744fae591a015342e22e488ffaa2673acda85b788c7c1"
  },
@@ -6618,6 +6648,11 @@ warlikeOriginalModels3d.push(...[
   ],
   "rebuiltFrom": "coupe",
   "formerRecipe": "./assets/procedural/warlike/sports-car.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/sports-car.glb",
+   "bytes": 45360,
+   "sha256": "654501e45a651ebd50c772b8b4efad9a2c5c148bb3148e27662b1c21bd915a04"
+  },
   "bytes": 248604,
   "sha256": "20b2a4c49d4e908c5f66de6caaa1a8ce7bf977137dc2c63eb7d85b7eed3997a2"
  },
@@ -6691,22 +6726,60 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "simulation",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.3619,
-   0.3945,
+   0.42,
    1
   ],
   "placeSize": [
    135,
-   147,
+   157,
    373
   ],
-  "triangles": 528,
+  "triangles": 3264,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/delivery-van.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/delivery-van.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Drive",
+   "Reverse",
+   "Steer",
+   "DoorsOpen",
+   "SideDoorOpen",
+   "RearDoorsOpen"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Door_L",
+   "Door_R",
+   "SteeringWheel",
+   "Wheel_L1",
+   "Wheel_R1",
+   "Wheel_L2",
+   "Wheel_R2",
+   "Door_Slide",
+   "RearDoor_L",
+   "RearDoor_R"
+  ],
+  "sockets": [
+   "Socket_Light_L",
+   "Socket_Light_R",
+   "Socket_Driver",
+   "Socket_Passenger",
+   "Socket_Camera_Cockpit",
+   "Socket_Cargo",
+   "Socket_Exhaust",
+   "Socket_Tow"
+  ],
+  "rebuiltFrom": "delivery-van",
+  "formerRecipe": "./assets/procedural/warlike/delivery-van.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/delivery-van.glb",
+   "bytes": 44944,
+   "sha256": "c00ba5bb417340b95a348ec1d6db30c42688b3b1c33b75ca5298eadff2db1edd"
+  },
+  "bytes": 212968,
+  "sha256": "b7101b4988cbe6cd32930c877452f0793f48cb95747eaa482aa78626840e2123"
  },
  {
   "id": "warlike-kit2-forklift",
@@ -6720,22 +6793,53 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "simulation",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.4089,
-   0.7407,
+   0.6693,
    1
   ],
   "placeSize": [
    88,
-   160,
+   145,
    216
   ],
-  "triangles": 632,
+  "triangles": 1524,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/forklift.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/forklift.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Drive",
+   "Reverse",
+   "Steer",
+   "ForksRaise",
+   "MastTilt"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Wheel_L1",
+   "Wheel_L2",
+   "Wheel_R1",
+   "Wheel_R2",
+   "SteeringWheel",
+   "Mast",
+   "Forks"
+  ],
+  "sockets": [
+   "Socket_Driver",
+   "Socket_Cargo",
+   "Socket_Camera_Cockpit",
+   "Socket_Light_L",
+   "Socket_Light_R"
+  ],
+  "rebuiltFrom": "forklift",
+  "formerRecipe": "./assets/procedural/warlike/forklift.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/forklift.glb",
+   "bytes": 52056,
+   "sha256": "aa13018734b6d3519652146413de7aabdc8b3ac76a0b19602ebe2e263f74e594"
+  },
+  "bytes": 100208,
+  "sha256": "b2f3064d289fb6cdfc29e6d1366f64a9aaa238a2bb7106fa7116a56e5825164b"
  },
  {
   "id": "warlike-kit2-quad-bike",
@@ -6784,6 +6888,11 @@ warlikeOriginalModels3d.push(...[
   ],
   "rebuiltFrom": "military-quad",
   "formerRecipe": "./assets/procedural/warlike/quad-bike.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/quad-bike.glb",
+   "bytes": 48952,
+   "sha256": "1ccee0b5827f07cbfd73d6657ac4f1e5623338785e8f6dcfc765dc328baaa25a"
+  },
   "bytes": 268676,
   "sha256": "48ebf58b47079817599b1e5d3fc9577016b6b936606afd7f5342101147e03e49"
  },
@@ -6844,6 +6953,11 @@ warlikeOriginalModels3d.push(...[
   ],
   "rebuiltFrom": "pickup-single",
   "formerRecipe": "./assets/procedural/warlike/rusty-pickup.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/rusty-pickup.glb",
+   "bytes": 43604,
+   "sha256": "d339dfe30021c2763f36f83d72eabb34ce53a247e7fbb6b5cfa1a2f75425d8e2"
+  },
   "bytes": 237436,
   "sha256": "c905980cfa49a5bf94c5690173b75ed8a25e216b099dd08a50d73b94049e1a48"
  },
@@ -7429,6 +7543,11 @@ warlikeOriginalModels3d.push(...[
   ],
   "rebuiltFrom": "city-car",
   "formerRecipe": "./assets/procedural/warlike/compact-car.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/compact-car.glb",
+   "bytes": 22388,
+   "sha256": "a3f39da95522e182f666ac4d4e4676fb38e84519f47f0000c77077a7c2514e37"
+  },
   "bytes": 258468,
   "sha256": "b87fba2af2f6892cd9317dc02e3da9705743deb27cf6afa50de7088ebcef3c38"
  },
@@ -7486,6 +7605,11 @@ warlikeOriginalModels3d.push(...[
   ],
   "rebuiltFrom": "transport-truck",
   "formerRecipe": "./assets/procedural/warlike/military-truck.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/military-truck.glb",
+   "bytes": 69648,
+   "sha256": "86ba5e1a031230269c9da79bcebcc096f7296091a002386954f94390d354f417"
+  },
   "bytes": 597896,
   "sha256": "595a89b6992474ddc1d1bb26b0b625161e0f77d998e7d9965341fd7c4b992bf4"
  },
@@ -7544,6 +7668,11 @@ warlikeOriginalModels3d.push(...[
   ],
   "rebuiltFrom": "light-tactical-vehicle",
   "formerRecipe": "./assets/procedural/warlike/patrol-4x4.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/patrol-4x4.glb",
+   "bytes": 51256,
+   "sha256": "ea78b4bf1b3130641b1fcfe0d35ea309a549780d814b27e7da581cf41a31a632"
+  },
   "bytes": 441028,
   "sha256": "f7d240752bc89f354463ec383d9ad259a571a9d6a68e39c8bdbb5c657a0aaef8"
  },
@@ -7604,6 +7733,11 @@ warlikeOriginalModels3d.push(...[
   ],
   "rebuiltFrom": "rocket-launcher-truck",
   "formerRecipe": "./assets/procedural/warlike/rocket-launcher.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/rocket-launcher.glb",
+   "bytes": 76268,
+   "sha256": "c190a6918db74fe85e25a6d4e395192af8e05606f88b9cbe2475ee66ad180d23"
+  },
   "bytes": 532020,
   "sha256": "8d6d62e7804d28803756d9c32d5d46f814a84a1a63aef56a44262fa29edba3bf"
  },
@@ -7665,6 +7799,11 @@ warlikeOriginalModels3d.push(...[
   ],
   "rebuiltFrom": "tanker-truck",
   "formerRecipe": "./assets/procedural/warlike/fuel-tanker.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/fuel-tanker.glb",
+   "bytes": 76256,
+   "sha256": "eb9f5142cb9df7ddb594a33ff04e984afca923f08b37b463ee7b5a2b99cc19e8"
+  },
   "bytes": 561176,
   "sha256": "8e90f7d000583265f44a5992e0f1ab4ac9f655eca6ee91902c26e2e9cc80df47"
  },
@@ -7729,6 +7868,11 @@ warlikeOriginalModels3d.push(...[
   ],
   "rebuiltFrom": "recon-armor",
   "formerRecipe": "./assets/procedural/warlike/armored-car.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/armored-car.glb",
+   "bytes": 44172,
+   "sha256": "21f132afce290074c84596163485a573d60c8902a7ee8962c06edea15248fb08"
+  },
   "bytes": 306076,
   "sha256": "142d263467cee5195a9c1413ed36f8d283dd44505bbefa95410e92b1e3821738"
  },
@@ -7779,6 +7923,11 @@ warlikeOriginalModels3d.push(...[
   ],
   "rebuiltFrom": "attack-helicopter",
   "formerRecipe": "./assets/procedural/warlike/attack-helicopter.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/attack-helicopter.glb",
+   "bytes": 75264,
+   "sha256": "6545845c83295129e22392a5c12b9f78f8976e525dd5c2213932611a87587864"
+  },
   "bytes": 215036,
   "sha256": "857e4f8fcb2ce999a051869572976f09f9b05b17132b6d9eb7448ef1325c7653"
  },
@@ -7831,6 +7980,11 @@ warlikeOriginalModels3d.push(...[
   ],
   "rebuiltFrom": "fighter-jet",
   "formerRecipe": "./assets/procedural/warlike/fighter-jet.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/fighter-jet.glb",
+   "bytes": 47060,
+   "sha256": "505f994f153ea9af2f020a862f748f87dc423507ab541a65aff327beea3d79eb"
+  },
   "bytes": 270188,
   "sha256": "02860258833659b1538083390c8e0910cfbab9574e05f83bba4e974ea9ab4db2"
  },
@@ -7891,6 +8045,11 @@ warlikeOriginalModels3d.push(...[
   ],
   "rebuiltFrom": "patrol-boat",
   "formerRecipe": "./assets/procedural/warlike/patrol-boat.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/patrol-boat.glb",
+   "bytes": 24768,
+   "sha256": "022a9ec424bac1ff1d5c38347d86a08cadb0adebf3ba943fabcce7cade34afd5"
+  },
   "bytes": 197024,
   "sha256": "5eaa47201847a374ebf518b79ec7ee362260034483e6c9830cc009696060dcd2"
  },
@@ -7954,6 +8113,11 @@ warlikeOriginalModels3d.push(...[
   ],
   "rebuiltFrom": "compact-sedan",
   "formerRecipe": "./assets/procedural/warlike/taxi.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/taxi.glb",
+   "bytes": 48932,
+   "sha256": "aec85b0c19a83ec650a71dac4b4d9b5380816940b8600e2ef8f685da74bada9b"
+  },
   "bytes": 262064,
   "sha256": "b5ce5ff8fb7de0e27caf3aa56f2945c04c606f8035f853e7d169d0c41593be90"
  },
@@ -8017,6 +8181,11 @@ warlikeOriginalModels3d.push(...[
   ],
   "rebuiltFrom": "family-sedan",
   "formerRecipe": "./assets/procedural/warlike/police-car.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/police-car.glb",
+   "bytes": 45316,
+   "sha256": "8862c76b04743eab79f939334d8c7e07ea8a261b713fe08b521ec71dba768b3c"
+  },
   "bytes": 272608,
   "sha256": "39815b781c418a9910c1ba92d9dc727592bf9871169492046f8027dfda8a92f9"
  },
@@ -8074,6 +8243,11 @@ warlikeOriginalModels3d.push(...[
   ],
   "rebuiltFrom": "military-ambulance",
   "formerRecipe": "./assets/procedural/warlike/ambulance.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/ambulance.glb",
+   "bytes": 51152,
+   "sha256": "a077ac124b0dcfcc47b22115052c7d6642dfffbb77d608d85147c52b5159b208"
+  },
   "bytes": 472948,
   "sha256": "94aa7fe0a459a1247e0e2c7e956ad2499a6a6781285fbc2095d28ffdb5e159b4"
  },
@@ -8166,6 +8340,11 @@ warlikeOriginalModels3d.push(...[
   ],
   "rebuiltFrom": "family-suv",
   "formerRecipe": "./assets/procedural/warlike/suv.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/suv.glb",
+   "bytes": 43772,
+   "sha256": "fa9135694ca51a1658670252c468e7e495d2564c4307644104070f1b0403a43e"
+  },
   "bytes": 267432,
   "sha256": "9c02d30f8ef0ffeb16c5e0825e01abdf7e59d3aa1d2f9c1214b234b70315af39"
  },
@@ -8181,22 +8360,60 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "city",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.3462,
-   0.4841,
+   0.4606,
    1
   ],
   "placeSize": [
    167,
-   234,
+   222,
    483
   ],
-  "triangles": 720,
+  "triangles": 4728,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/box-truck.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/box-truck.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Drive",
+   "Reverse",
+   "Steer",
+   "DoorsOpen",
+   "RearDoorsOpen",
+   "LiftgateDown"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Door_L",
+   "Door_R",
+   "SteeringWheel",
+   "Wheel_L1",
+   "Wheel_R1",
+   "Wheel_L2",
+   "Wheel_R2",
+   "RearDoor_L",
+   "RearDoor_R",
+   "Liftgate"
+  ],
+  "sockets": [
+   "Socket_Light_L",
+   "Socket_Light_R",
+   "Socket_Driver",
+   "Socket_Passenger",
+   "Socket_Camera_Cockpit",
+   "Socket_Tow",
+   "Socket_Cargo",
+   "Socket_Exhaust"
+  ],
+  "rebuiltFrom": "box-truck",
+  "formerRecipe": "./assets/procedural/warlike/box-truck.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/box-truck.glb",
+   "bytes": 60432,
+   "sha256": "fbf4d3ac97ed9524cf5e3c0e62e2f3e0af4dfa380fd0bcfe7c93baaff12513ea"
+  },
+  "bytes": 298448,
+  "sha256": "dff44eb8a48de35c7ef570f3a1a979d9e14d22869ab75c55d4dacc4023f294fd"
  },
  {
   "id": "warlike-kit2-garbage-truck",
@@ -8309,6 +8526,11 @@ warlikeOriginalModels3d.push(...[
   ],
   "rebuiltFrom": "scooter",
   "formerRecipe": "./assets/procedural/warlike/scooter.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/scooter.glb",
+   "bytes": 28972,
+   "sha256": "b297adbb39eea85f6fbf7989fb29204e51d34e880811951da3903ee8a74361e3"
+  },
   "bytes": 283804,
   "sha256": "3ad9de601b9b03c2f88a85a5d5c71da9a00a8682f3de1772088e6e9f7a7893d6"
  },
@@ -8419,6 +8641,11 @@ warlikeOriginalModels3d.push(...[
   ],
   "rebuiltFrom": "assault-rib",
   "formerRecipe": "./assets/procedural/warlike/speedboat.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/speedboat.glb",
+   "bytes": 18400,
+   "sha256": "a7a5780bbf3d3dbbc83d66b6e01e201b25b98a46806713ea99b13618ef5546a2"
+  },
   "bytes": 109040,
   "sha256": "1827d4034b5e3fc77e8cdde83e953cd140adc0ec1d92200318966e45ba4d4ca9"
  },

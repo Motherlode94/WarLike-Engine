@@ -217,12 +217,12 @@
  },
  "box-truck": {
   "iso": {
-   "height": 208,
-   "pixelsPerMetre": 31.7661,
+   "height": 200,
+   "pixelsPerMetre": 32.148,
    "width": 230
   },
   "side": {
-   "height": 130,
+   "height": 122,
    "pixelsPerMetre": 29.2692,
    "width": 230
   }
@@ -433,12 +433,12 @@
  },
  "delivery-van": {
   "iso": {
-   "height": 184,
-   "pixelsPerMetre": 40.5328,
+   "height": 198,
+   "pixelsPerMetre": 42.298,
    "width": 230
   },
   "side": {
-   "height": 110,
+   "height": 112,
    "pixelsPerMetre": 37.8541,
    "width": 230
   }
@@ -589,12 +589,12 @@
  },
  "forklift": {
   "iso": {
-   "height": 230,
-   "pixelsPerMetre": 68.5982,
-   "width": 224
+   "height": 226,
+   "pixelsPerMetre": 72.9833,
+   "width": 230
   },
   "side": {
-   "height": 184,
+   "height": 170,
    "pixelsPerMetre": 65.3895,
    "width": 230
   }

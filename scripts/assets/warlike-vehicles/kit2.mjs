@@ -9,6 +9,7 @@ import {AIRCRAFT,SHIPS} from './airnaval.mjs';
 import {ARTILLERY} from './drones.mjs';
 import {CIVIL_CARS,CAR_MATERIALS} from './cars.mjs';
 import {MOTORCYCLES,MOTO_MATERIALS} from './motorcycles.mjs';
+import {LOGISTICS,LOGISTICS_MATERIALS} from './logistics.mjs';
 const of=(list,id)=>{const s=list.find(x=>x.id===id);if(!s)throw Error('Recette absente : '+id);return s};
 const car=(a,b='#1c1c1e',c='#2a2c2e')=>({Paint1:{color:a,roughness:.35,metallic:.3},Paint2:{color:b,roughness:.45},Paint3:{color:c,roughness:.8}});
 const paint=(a,b=a,c=a)=>({Paint1:{color:a,roughness:.8},Paint2:{color:b,roughness:.8},Paint3:{color:c,roughness:.8}});
@@ -39,6 +40,10 @@ export const KIT2_UPGRADES={
  'taxi':{base:of(CIVIL_CARS,'compact-sedan'),more:CAR_MATERIALS,materials:car('#e0b020','#1c1c1e'),extra:(v,y)=>{v.box('Hull','Insignia',[0,y+.07,-.2],[.5,.13,.2],{bevel:.3});v.box('Hull','Paint2',[0,y+.012,-.2],[.56,.03,.26],{bevel:.3})}},
  'police-car':{base:of(CIVIL_CARS,'family-sedan'),more:CAR_MATERIALS,materials:car('#1c1c1e','#e8e6df'),extra:(v,y,x)=>{v.box('Hull','DarkMetal',[0,y+.03,-.2],[1.1,.05,.24],{bevel:.3});v.box('Hull','TailLight',[.32,y+.08,-.2],[.42,.08,.18],{bevel:.35});v.box('Hull','Glass',[-.32,y+.08,-.2],[.42,.08,.18],{bevel:.35});for(const k of [-1,1])v.box('Hull','Paint2',[k*(x+.012),.6,-.35],[.016,.36,1.7],{bevel:.1})}},
  'scooter':{base:of(MOTORCYCLES,'scooter'),more:MOTO_MATERIALS,materials:{}},
+ // Third wave: the van, the box truck and the forklift of lot VEH.04.
+ 'delivery-van':{base:of(LOGISTICS,'delivery-van'),more:LOGISTICS_MATERIALS,materials:{}},
+ 'box-truck':{base:of(LOGISTICS,'box-truck'),more:LOGISTICS_MATERIALS,materials:{}},
+ 'forklift':{base:of(LOGISTICS,'forklift'),more:LOGISTICS_MATERIALS,materials:{}},
 };
 /**
  * Builds the replacement of one Kit 2 vehicle and fits it into the old model's bounds: `bounds` is {min, size} of

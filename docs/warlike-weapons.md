@@ -66,3 +66,14 @@ Le standard des collections est 32 px = 1 m. À cette échelle un pistolet ferai
   les soldats vivent sur une autre lignée de branches (`special-units`). Tant que ce n'est pas fait, un jeu peut masquer le
   mesh `Weapon` du soldat et attacher une arme de ce lot au socket de main.
 - Aucun rendu navigateur, aucune mesure en jeu, aucune vérification R2/CDN.
+
+## Dépendances exactes de la branche `art-3d-wpn01`
+
+- Base : `airport` (`588d74b`) + `main` fusionné. Ne contient ni VEH.01, ni VEH.02, ni VEH.03, ni la lignée soldats. La branche `art-3d-soldier-weapons` embarque une copie identique de `warlike-vehicles/weapons.mjs`.
+- Code requis, déjà dans la base : `warlike-vehicles/kit.mjs`, `armor.mjs`, `build-warlike-vehicles.mjs`,
+  `render-warlike-vehicles.py`, `warlike-characters/mesh.mjs`.
+- Fichiers communs modifiés (mêmes lignes que les autres lots, conflit d'ajout attendu) : `js/assets/catalog.js`,
+  `js/assets/real-models-3d.js`, `js/ui/visual-asset-packs.js`, `scripts/assets/build-warlike-structures.mjs`, `scripts/assets/build-warlike-vehicles.mjs` (déclencheurs `Reload`, `Pump`, `PullPin`, `LeverRelease`), `scripts/assets/render-warlike-vehicles.py` (256 px/m pour les armes).
+- Fichiers régénérés : `js/core/player-modules.js`, `runtime-files.json`, et les catalogues `js/assets/warlike-*.js` de la base
+  (champ `author` uniformisé, identique sur toutes mes branches).
+- Aucun registre refondu, aucune interface du moteur modifiée.

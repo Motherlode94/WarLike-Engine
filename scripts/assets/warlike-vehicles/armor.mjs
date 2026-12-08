@@ -174,3 +174,4 @@ export const ARMOR=[
 void PI;
 // Shared with the other families (land.mjs).
 export {SIDES,cupola,aerials,drive,turretClips,hatchClip};
+export {tracks,axles,trackedHull,driverHatch,turret};

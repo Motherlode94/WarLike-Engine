@@ -125,3 +125,4 @@ export const SHIPS=[
 // Ensign staff.
 function pole2(v,p,h){v.tube('Hull','DarkMetal',p,[p[0],p[1]+h,p[2]-.3],.02,.015,{sides:4});if(!v.damaged)v.box('Hull','Insignia',[p[0],p[1]+h-.25,p[2]-.75],[.02,.4,.7],{bevel:.05})}
 void spin;
+export {body,slab,prop,shipHull,whirl,turn,missile};

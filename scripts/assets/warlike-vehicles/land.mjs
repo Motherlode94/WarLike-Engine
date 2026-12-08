@@ -256,3 +256,4 @@ export const LAND=[
 ];
 // Shared with the structures (structures.mjs).
 export {pintle,jerrycan,crate,drum,roll};
+export {cabOverTruck,bonnetTruck,running,steerClip,openClip,fender};

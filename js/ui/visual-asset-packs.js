@@ -33,6 +33,8 @@ import {warlikeStructureSprites2d} from '../assets/warlike-structures-2d.js';
 import {warlikeAircraftSprites2d} from '../assets/warlike-aircraft-2d.js';
 import {warlikeShipSprites2d} from '../assets/warlike-ships-2d.js';
 import {warlikeRailSprites2d} from '../assets/warlike-rail-2d.js';
+import {warlikeDroneSprites2d} from '../assets/warlike-drones-2d.js';
+import {warlikeArtillerySprites2d} from '../assets/warlike-artillery-2d.js';
 const universal=()=>quaterniusModels3d.find(a=>a.id==='quaternius-ual1-mannequin');
 const includedModels=[...freeModels3d,...quaterniusModels3d,...kaykitModels3d,...warlikeOriginalModels3d];
 const categoryNames={Characters:'Personnages',Weapons:'Armes et munitions',Vehicles:'Véhicules',Monsters:'Monstres',Animals:'Animaux',Nature:'Nature',Buildings:'Bâtiments et modules',Food:'Nourriture',Props:'Accessoires'};
@@ -86,6 +88,12 @@ const PACKS=[
  {id:'warlike-rail-side',mode:'2d',name:'WarLike · Transport ferroviaire · 2D (profil)',type:'2d',assets:()=>warlikeRailSprites2d.filter(a=>a.view==='side')},
  {id:'warlike-rail-top',mode:'2d',name:'WarLike · Transport ferroviaire · 2D (dessus)',type:'2d',assets:()=>warlikeRailSprites2d.filter(a=>a.view==='top')},
  {id:'warlike-rail-iso',mode:'2d',name:'WarLike · Transport ferroviaire · 2.5D isométrique',type:'2d',assets:()=>warlikeRailSprites2d.filter(a=>a.view==='iso')},
+ {id:'warlike-drones-side',mode:'2d',name:'WarLike · Drones et robots · 2D (profil)',type:'2d',assets:()=>warlikeDroneSprites2d.filter(a=>a.view==='side')},
+ {id:'warlike-drones-top',mode:'2d',name:'WarLike · Drones et robots · 2D (dessus)',type:'2d',assets:()=>warlikeDroneSprites2d.filter(a=>a.view==='top')},
+ {id:'warlike-drones-iso',mode:'2d',name:'WarLike · Drones et robots · 2.5D isométrique',type:'2d',assets:()=>warlikeDroneSprites2d.filter(a=>a.view==='iso')},
+ {id:'warlike-artillery-side',mode:'2d',name:'WarLike · Artillerie · 2D (profil)',type:'2d',assets:()=>warlikeArtillerySprites2d.filter(a=>a.view==='side')},
+ {id:'warlike-artillery-top',mode:'2d',name:'WarLike · Artillerie · 2D (dessus)',type:'2d',assets:()=>warlikeArtillerySprites2d.filter(a=>a.view==='top')},
+ {id:'warlike-artillery-iso',mode:'2d',name:'WarLike · Artillerie · 2.5D isométrique',type:'2d',assets:()=>warlikeArtillerySprites2d.filter(a=>a.view==='iso')},
  {id:'external-3d',mode:'3d',name:'Modèles GLB externes · réseau requis',type:'3d',assets:()=>allAssets3d().filter(a=>a.shape==='glb'&&/^https:/.test(a.url||'')&&!['Kenney inclus','Quaternius inclus','KayKit inclus'].includes(a.collection)&&!/test|reference|morph|variant|transmission|texture coordinate|specular|clear coat|normal map/i.test(a.name))},
  {id:'prototype-3d',mode:'3d',name:'Prototypage · Primitives 3D',type:'3d',assets:()=>allAssets3d().filter(a=>a.shape!=='glb')}
 ];

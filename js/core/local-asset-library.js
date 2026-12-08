@@ -1,6 +1,6 @@
 import {packageGlb} from '../assets/glb-package.js';
 // Durable local GLB library: IndexedDB stores model files, never raw filesystem paths.
-import {importedModels3d,parseGlb,embeddedGlbImage} from '../assets/real-models-3d.js';
+import {importedModels3d,parseGlbAsync,embeddedGlbImage} from '../assets/real-models-3d.js';
 const DB='warlike-local-assets-v1',STORE='glb';
 const open=()=>new Promise((resolve,reject)=>{
  if(typeof indexedDB==='undefined'){reject(Error('IndexedDB indisponible'));return}
@@ -21,7 +21,7 @@ export async function persistLocalModels(assets,{resolve}={}){
    if(resolve)return resolve(uri);
    throw Error('Texture externe manquante : '+uri+'. Importe le dossier complet.');
   });
-  parseGlb(buffer);prepared.push({...asset,file:new File([buffer],asset.file.name,{type:'model/gltf-binary'})});
+  await parseGlbAsync(buffer,{validateOnly:true});prepared.push({...asset,file:new File([buffer],asset.file.name,{type:'model/gltf-binary'})});
  }
  const db=await open();
  try{await new Promise((resolve,reject)=>{

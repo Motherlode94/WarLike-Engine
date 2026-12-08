@@ -1,4 +1,5 @@
 import {durableStorage} from './durable-storage.js';
+import {spriteImportScale2d} from './scene-contract.js';
 // WarLike Library -> Engine: explicit file-based GLB import, checked before registration.
 // Nothing is executed from the transferred JSON. Assets are persisted in IndexedDB.
 const DB='warlike-engine-library-assets',STORE='models',LIMIT=25*1024*1024;
@@ -84,8 +85,13 @@ export async function parseLibraryTransfer(pack){
 export function nativePrefabFromTransfer(record){
  const c=record.metadata.config,scale=c.transform.scale;
  if(record.metadata.mode==='2d'){
+  const atlas=record.metadata.spriteAtlas,pivot=atlas?.pivot;
+  const factor=spriteImportScale2d(record.metadata.width,record.metadata.height,atlas?.pixelsPerMeter);
+  const extent=(pixels,multiplier)=>factor===null?Math.max(1,Math.round(pixels*multiplier)):Math.max(.001,pixels*factor*multiplier);
+  // Only an unambiguous normalized pivot is applied; legacy out-of-range values remain metadata.
+  const normalized=pivot&&Number.isFinite(pivot.x)&&Number.isFinite(pivot.y)&&pivot.x>=0&&pivot.x<=1&&pivot.y>=0&&pivot.y<=1?{pivotX:pivot.x,pivotY:pivot.y}:{};
   const sourceId=record.metadata.sourcePrefabId.replace(/[^a-zA-Z0-9_-]/g,'').slice(0,100);
-  return {id:'library-prefab-'+record.id.slice(8)+'-'+sourceId,name:record.metadata.name,mode:'2d',components:{type:'object',assetId:record.id,w:Math.max(1,Math.round(record.metadata.width*scale[0])),h:Math.max(1,Math.round(record.metadata.height*scale[1])),spriteUrl:record.metadata.spriteData,spriteDataUrl:record.metadata.spriteData,sourceType:'png',spriteRenderer2d:{enabled:true,opacity:1,sortingOrder:0},...(record.metadata.spriteAtlas?{spriteAnimation2d:structuredClone(record.metadata.spriteAtlas.animation),librarySpriteMetadata:{pivot:record.metadata.spriteAtlas.pivot,pixelsPerMeter:record.metadata.spriteAtlas.pixelsPerMeter}}:{}),collidable:c.collider?.enabled===true,rotation:c.transform.rotation[2]||0,visible:true,libraryConfig:c},origin:{store:'WarLike Library',license:record.metadata.license,sourceUrl:record.metadata.sourceUrl,sourcePrefabId:record.metadata.sourcePrefabId,parentId:record.metadata.parentId,sha256:record.sha256,identity:record.identity??record.sha256}};
+  return {id:'library-prefab-'+record.id.slice(8)+'-'+sourceId,name:record.metadata.name,mode:'2d',components:{type:'object',assetId:record.id,w:extent(record.metadata.width,scale[0]),h:extent(record.metadata.height,scale[1]),spriteUrl:record.metadata.spriteData,spriteDataUrl:record.metadata.spriteData,sourceType:'png',spriteRenderer2d:{enabled:true,opacity:1,sortingOrder:0,...normalized},...(record.metadata.spriteAtlas?{spriteAnimation2d:structuredClone(record.metadata.spriteAtlas.animation),librarySpriteMetadata:{pivot:record.metadata.spriteAtlas.pivot,pixelsPerMeter:record.metadata.spriteAtlas.pixelsPerMeter}}:{}),collidable:c.collider?.enabled===true,rotation:c.transform.rotation[2]||0,visible:true,libraryConfig:c},origin:{store:'WarLike Library',license:record.metadata.license,sourceUrl:record.metadata.sourceUrl,sourcePrefabId:record.metadata.sourcePrefabId,parentId:record.metadata.parentId,sha256:record.sha256,identity:record.identity??record.sha256}};
  }
  const w=Math.max(1,Math.round(80*scale[0])),h=Math.max(1,Math.round(80*scale[1])),depth=Math.max(1,Math.round(80*scale[2]));
  const sourceId=record.metadata.sourcePrefabId.replace(/[^a-zA-Z0-9_-]/g,'').slice(0,100);

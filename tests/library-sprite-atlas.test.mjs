@@ -25,3 +25,17 @@ test('invalid grids, duplicate clip names and out-of-range indices are refused',
   const p=make();Object.assign(p.spriteAtlas,patch);await assert.rejects(parseLibraryTransfer(p),/planche/i);
  }
 });
+
+test('Library atlas physical scale is applied once, with normalized pivot and legacy fallback',async()=>{
+ for(const ppm of [8,16,32,64,256]){
+  const p=make();p.spriteAtlas.pixelsPerMeter=ppm;p.prefab.components.transform={scale:[2,3,1]};
+  const r=await parseLibraryTransfer(p),o=instantiatePrefab(nativePrefabFromTransfer(r),12);
+  assert.deepEqual([o.w,o.h],[128/ppm,192/ppm]);
+  assert.deepEqual([o.spriteRenderer2d.pivotX,o.spriteRenderer2d.pivotY],[0,1]);
+  assert.equal(o.librarySpriteMetadata.pixelsPerMeter,ppm);
+ }
+ const p=make();delete p.spriteAtlas.pixelsPerMeter;p.spriteAtlas.pivot={x:2,y:3};
+ const o=instantiatePrefab(nativePrefabFromTransfer(await parseLibraryTransfer(p)),12);
+ assert.deepEqual([o.w,o.h],[1,1]);assert.equal(o.spriteRenderer2d.pivotX,undefined);
+ assert.deepEqual(o.librarySpriteMetadata.pivot,{x:2,y:3});
+});

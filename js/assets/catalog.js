@@ -1,17 +1,7 @@
 import {demoMaps} from './demo-maps.js';
 import {lifeTownSprites} from './life-sprites-2d.js';
 import {survivalSprites2d} from './survival-sprites-2d.js';
-import {warlikeOriginalSprites2d} from './warlike-originals-2d.js';
-import {warlikeCreatureSprites2d} from './warlike-creatures-2d.js';
-import {warlikeVehicleSprites2d} from './warlike-vehicles-2d.js';
-import {warlikeStructureSprites2d} from './warlike-structures-2d.js';
-import {warlikeAircraftSprites2d} from './warlike-aircraft-2d.js';
-import {warlikeShipSprites2d} from './warlike-ships-2d.js';
-import {warlikeRailSprites2d} from './warlike-rail-2d.js';
-import {warlikeDroneSprites2d} from './warlike-drones-2d.js';
-import {warlikeArtillerySprites2d} from './warlike-artillery-2d.js';
-import {warlikeAirportSprites2d} from './warlike-airport-2d.js';
-import {warlikeCivilianVehicleSprites2d} from './warlike-civilian-vehicles-2d.js';
+import {warlikeRegistrySprites2d} from './warlike-collection-index.js';
 import {freeSprites2d,freeUiAssets} from './free-2d-assets.js';
 import {newWeaponEntries,newVehicleEntries,armoryGarageSvg,weaponStats,vehicleStats} from './armory-garage.js';
 import {genrePack,genreSvg} from './genre-essentials.js';
@@ -32,7 +22,7 @@ defs.Buildings=buildings.map(([id,name])=>[id,name]);
 defs.Elements=elements.map(([id,name])=>[id,name]);
 for(const [category,items] of Object.entries(genrePack))defs[category].push(...items);
 defs.Weapons.push(...newWeaponEntries);defs.Vehicles.push(...newVehicleEntries);
-export const catalog=[...demoMaps,...lifeTownSprites,...survivalSprites2d,...warlikeOriginalSprites2d,...warlikeCreatureSprites2d,...warlikeVehicleSprites2d,...warlikeStructureSprites2d,...warlikeAircraftSprites2d,...warlikeShipSprites2d,...warlikeRailSprites2d,...warlikeDroneSprites2d,...warlikeArtillerySprites2d,...warlikeAirportSprites2d,...warlikeCivilianVehicleSprites2d,...freeSprites2d,...freeUiAssets,...Object.entries(defs).flatMap(([category,items])=>items.map(([id,name],index)=>({id,category,name,index,kind:category==='Elements'?'element':category==='Buildings'?'building':category==='Characters'||category==='Monsters'?'actor':category==='Vehicles'?'vehicle':category==='Weapons'?'weapon':category==='VFX'?'effect':'prop',width:category==='Elements'?48:category==='Buildings'?128:category==='Vehicles'?110:category==='Weapons'?76:category==='Props'?64:category==='VFX'?90:56,height:category==='Elements'?48:category==='Buildings'?112:category==='Vehicles'?66:category==='Weapons'?40:category==='Props'?64:category==='VFX'?90:80,hp:category==='Buildings'?600:category==='Monsters'?65:category==='Vehicles'?180:100,animation:'idle',...(category==='Weapons'?weaponStats(id)||{}:{}),...(category==='Vehicles'?vehicleStats(id)||{}:{})})))];
+export const catalog=[...demoMaps,...lifeTownSprites,...survivalSprites2d,...warlikeRegistrySprites2d,...freeSprites2d,...freeUiAssets,...Object.entries(defs).flatMap(([category,items])=>items.map(([id,name],index)=>({id,category,name,index,kind:category==='Elements'?'element':category==='Buildings'?'building':category==='Characters'||category==='Monsters'?'actor':category==='Vehicles'?'vehicle':category==='Weapons'?'weapon':category==='VFX'?'effect':'prop',width:category==='Elements'?48:category==='Buildings'?128:category==='Vehicles'?110:category==='Weapons'?76:category==='Props'?64:category==='VFX'?90:56,height:category==='Elements'?48:category==='Buildings'?112:category==='Vehicles'?66:category==='Weapons'?40:category==='Props'?64:category==='VFX'?90:80,hp:category==='Buildings'?600:category==='Monsters'?65:category==='Vehicles'?180:100,animation:'idle',...(category==='Weapons'?weaponStats(id)||{}:{}),...(category==='Vehicles'?vehicleStats(id)||{}:{})})))];
 export const categories=['All',...new Set(catalog.map(asset=>asset.category))];
 /** @type {(id:any)=>(import('../../types/scene-object').CatalogAsset|undefined)} */
 export const getAsset=id=>catalog.find(a=>a.id===id);

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile,readdir} from 'node:fs/promises';
 import {renderRegistry,buildCollectionIndex} from '../scripts/build-warlike-collection-index.mjs';
-import {warlikeRegistryModels3d,warlikeRegistrySprites2d} from '../js/assets/warlike-collection-index.js';
+import {expandAssetStates,warlikeRegistryModels3d,warlikeRegistrySprites2d} from '../js/assets/warlike-collection-index.js';
 import {catalog,getAsset} from '../js/assets/catalog.js';
 import {model3dById} from '../js/assets/real-models-3d.js';
 import {collectionPacks,filterAssetRecords} from '../js/core/asset-browser.js';
@@ -28,4 +28,14 @@ test('all registered models and sprites retain their lookup identity and are rea
   assert.ok(packs.every(p=>p.id.startsWith('warlike-collection-'+mode+'-')));
  }
  assert.equal(filterAssetRecords([{id:'a',author:'WarLike Originals'},{id:'b',author:'WarLike'},{id:'c',author:'Kenney'}],{author:'WarLike'}).length,2);
+});
+
+test('declared local variants receive stable IDs without inheriting intact LODs or prefab references',()=>{
+ const master={id:'warlike-test',author:'WarLike',shape:'glb',name:'Test',url:'./assets/master.glb',lods:[{url:'./assets/lod.glb'}],nativePrefab:{components:{assetId:'warlike-test',model3dId:'warlike-test'}},states:{damagedLight:{url:'./assets/light.glb'},damaged:{url:'./assets/wreck.glb'}}};
+ const legacy={id:'warlike-test-damaged',url:'./assets/wreck.glb'};
+ const result=expandAssetStates([master,legacy]);
+ assert.equal(result.length,3);assert.equal(result[1],legacy);
+ const light=result[2];assert.equal(light.id,'warlike-test-damaged-light');assert.equal(light.url,'./assets/light.glb');assert.equal(light.nativePrefab.components.model3dId,light.id);assert.equal(light.lods,undefined);assert.equal(master.nativePrefab.components.model3dId,master.id);
+ assert.deepEqual(expandAssetStates(result),result);
+ assert.equal(expandAssetStates([{...master,states:{damagedLight:{url:'https://example.com/a.glb'}}}]).length,1);
 });

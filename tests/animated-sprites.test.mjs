@@ -43,3 +43,20 @@ test('native animated sheet import applies a normalized noncentral pivot, retain
  }
  assert.deepEqual([create({x:1,y:0}).spriteRenderer2d.pivotX,create({x:1,y:0}).spriteRenderer2d.pivotY],[1,0]);
 });
+
+test('source resolution does not change physical size or raw socket coordinates',async()=>{
+ const {json}=await fixture();
+ const create=source=>animatedSpriteObject({json:source,dataUrl:'data:image/png;base64,AAAA',id:7});
+ for(const ppm of [8,16,32,64,256]){
+  const source={...json,cell:{width:2*ppm,height:ppm},pivot:{x:.25,y:.75},warlikeOriginals:{pixelsPerMeter:ppm},sockets:{mount:{clips:{idle:[{x:ppm,y:ppm/2},{x:ppm,y:ppm/2}]}}}};
+  const o=create(source);
+  assert.deepEqual([o.w,o.h],[128,64]);
+  assert.deepEqual([o.spriteRenderer2d.pivotX,o.spriteRenderer2d.pivotY],[.25,.75]);
+  assert.deepEqual(o.spriteAnimation2d.socketCell,{width:2*ppm,height:ppm});
+  assert.equal(o.spriteAnimation2d.sockets.mount.idle[0].x,ppm);
+ }
+ assert.deepEqual([create({...json,pixelsPerMeter:32}).w,create({...json,pixelsPerMeter:32}).h],[16,16]);
+ for(const ppm of [undefined,0,-1,'32',Infinity,1e-300,65537]){
+  const o=create({...json,pixelsPerMeter:ppm});assert.deepEqual([o.w,o.h],[8,8]);
+ }
+});

@@ -3,6 +3,7 @@
 // against the limits drawSpriteSheet2d accepts, and turned into a sprite object. No gameplay: the clips are data.
 // Optional `sockets` (named animated points, one per frame of each clip) are kept for the Socket 2D component.
 import {normalizeSpriteSockets2d} from './sprite-sockets-2d.js';
+import {spriteImportScale2d} from './scene-contract.js';
 export const ANIMATED_SPRITES_SCHEMA='warlike.animated.sprites.v1';
 const finite=v=>Number.isFinite(Number(v));
 const clip=(c,i)=>{
@@ -38,7 +39,10 @@ function importedSpriteRenderer(json){
 /** A scene object showing the sheet with its animations. */
 export function animatedSpriteObject({json,dataUrl,id,x=120,y=100,name}){
  if(typeof dataUrl!=='string'||!dataUrl.startsWith('data:image/png;base64,'))throw Error('Feuille de sprites : image PNG manquante.');
- const {w,h}=animatedSpriteCell(json),component=animatedSpriteComponent(json);
+ const cell=animatedSpriteCell(json),component=animatedSpriteComponent(json);
+ const factor=spriteImportScale2d(cell.w,cell.h,json.pixelsPerMeter??json.warlikeOriginals?.pixelsPerMeter)??1;
+ // Only the scene rectangle is scaled; atlas cells and socket coordinates stay in source pixels.
+ const w=Math.max(.001,cell.w*factor),h=Math.max(.001,cell.h*factor);
  return {id,name:String(name||String(json.image||'Sprites').replace(/\.png$/i,'')).slice(0,80),type:'object',x,y,w,h,color:'#96a5b8',spriteDataUrl:dataUrl,spriteAnimation2d:component,animation:component.activeClip,...importedSpriteRenderer(json)};
 }
 /** Files of a zip written without compression (as WarLike ANIMATED writes its sprite zips). */

@@ -2,6 +2,14 @@ import {validateScene,reparent,worldTransformMatrices,decomposeTransformMatrix,l
 
 export const SCENE_SCHEMA='warlike.scene.v2';
 export const UNITS_PER_METRE=64;
+// Asset resolution is independent of scene scale. Missing or unusable optional
+// metadata retains legacy pixel-sized imports. Bound pathological extents.
+/** @param {number} width @param {number} height @param {unknown} pixelsPerMeter */
+export function spriteImportScale2d(width,height,pixelsPerMeter){
+ if(typeof pixelsPerMeter!=='number'||!Number.isFinite(pixelsPerMeter)||pixelsPerMeter<=0||pixelsPerMeter>65536)return null;
+ const scale=UNITS_PER_METRE/pixelsPerMeter;
+ return Number.isFinite(scale)&&Math.max(width,height)*scale<=1e6?scale:null;
+}
 const clone=value=>structuredClone(value);
 const finite=(value,fallback=0)=>Number.isFinite(value)?value:fallback;
 const validId=id=>Number.isSafeInteger(id)&&id>0;

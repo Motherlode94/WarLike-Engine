@@ -34,13 +34,13 @@ try{
  await page.goto(origin+'/library-import.html',{waitUntil:'load'});
  const data=await page.evaluate(()=>{const canvas=document.createElement('canvas');canvas.width=32;canvas.height=32;const ctx=canvas.getContext('2d');for(const [i,color] of ['#ff0000','#00ff00','#0000ff','#ffffff'].entries()){ctx.fillStyle=color;ctx.fillRect(i%2*16,Math.floor(i/2)*16,16,16)}return canvas.toDataURL('image/png').split(',')[1]});
  const png=Buffer.from(data,'base64');
- const pack={schema:'warlike.library.transfer.v1',version:1,asset:{id:'atlas-acceptance',name:'Atlas Acceptance',kind:'image',filename:'atlas.png'},prefab:{schema:'warlike.prefab.v1',id:'atlas-acceptance',assetId:'atlas-acceptance',name:'Atlas Acceptance',mode:'2d',components:{}},binary:{encoding:'base64',data,byteLength:png.length,sha256:createHash('sha256').update(png).digest('hex')},spriteAtlas:{version:1,columns:2,rows:2,activeClip:'idle',pivot:{x:.5,y:1},pixelsPerMeter:64,clips:[{name:'idle',fps:8,sequence:[0,0,1]},{name:'walk',fps:8,sequence:[2,3],loop:true}]}};
+ const pack={schema:'warlike.library.transfer.v1',version:1,asset:{id:'atlas-acceptance',name:'Atlas Acceptance',kind:'image',filename:'atlas.png'},prefab:{schema:'warlike.prefab.v1',id:'atlas-acceptance',assetId:'atlas-acceptance',name:'Atlas Acceptance',mode:'2d',components:{}},binary:{encoding:'base64',data,byteLength:png.length,sha256:createHash('sha256').update(png).digest('hex')},spriteAtlas:{version:1,columns:2,rows:2,activeClip:'idle',pivot:{x:.5,y:1},pixelsPerMeter:32,clips:[{name:'idle',fps:8,sequence:[0,0,1]},{name:'walk',fps:8,sequence:[2,3],loop:true}]}};
  await page.locator('#file').setInputFiles({name:'atlas.wlpkg.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(pack))});
  await page.locator('#install').click();
  await page.locator('#result').getByText(/prefab installé/).waitFor();
  const installed=await page.evaluate(()=>JSON.parse(localStorage.getItem('warlike.prefabs.library.v1')||'[]').find(p=>p.origin?.sourcePrefabId==='atlas-acceptance'));
  assert.ok(installed,'actual import page installs the prefab');
- assert.deepEqual(installed.components.librarySpriteMetadata,{pivot:{x:.5,y:1},pixelsPerMeter:64});
+ assert.deepEqual(installed.components.librarySpriteMetadata,{pivot:{x:.5,y:1},pixelsPerMeter:32});
  assert.deepEqual(installed.components.spriteAnimation2d.clips.map(c=>c.grid.sequence),[[0,0,1],[2,3]]);
  assert.equal(installed.components.spriteDataUrl,'data:image/png;base64,'+data);
  checks.push('Library package: verified SHA-256, native clips and local PNG, metadata preserved');
@@ -59,7 +59,8 @@ try{
  await page.evaluate(new Function('prefabId',`return (async()=>{const {state,notify}=await ${load('core/state.js')};const {readPrefabs,instantiatePrefab}=await ${load('core/prefab-library.js')};const p=readPrefabs().find(p=>p.id===prefabId);if(!p)throw Error('Installed Library prefab not found');const o=instantiatePrefab(p,state.nextId++,300,200);state.entities.push(o);state.selected=[o.id];notify()})()`),installed.id);
  const imported=await until(page,sprite);
  assert.deepEqual(imported.clips,['idle:0/0/1:','walk:2/3:']);assert.match(imported.name,/^Atlas Acceptance/);
- assert.equal(imported.w,16);assert.equal(imported.h,16);
+ assert.equal(imported.w,32);assert.equal(imported.h,32);
+ assert.deepEqual([installed.components.spriteRenderer2d.pivotX,installed.components.spriteRenderer2d.pivotY],[.5,1]);
  checks.push('native prefab: instantiated with two clips and cell dimensions');
  // ---- 2. Inspector and SpriteFrames ----------------------------------------------------------------------------
  await page.evaluate(new Function('id',`return (async()=>{const {state,notify}=await ${load('core/state.js')};const o=state.entities.find(e=>e.id===id);o.w=96;o.h=96;o.x=300;o.y=200;state.selected=[id];notify()})()`),imported.id);

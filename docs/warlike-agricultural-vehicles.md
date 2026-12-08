@@ -47,7 +47,18 @@ Outils et remorques : `Socket_Hitch`, à l'avant, sur l'axe, à hauteur compatib
 | Lointain | LOD 2 | 370 à 2 700 |
 
 Mêmes principes que VEH.04 et VEH.05, acceptés provisoirement ; la qualité en usage jouable reste à juger en navigateur.
-Le pulvérisateur fait 18 m de large rampes dépliées : son collider et ses sprites sont larges d'autant.
+## Collider selon la position des pièces
+
+Le `collider` d'une entrée décrit la pose de repos. Quand une pièce mobile change l'encombrement, l'entrée et
+`metadata.json` portent en plus `colliderStates`, une boîte par état, mesurée à la fin du clip correspondant :
+
+| Machine | Repos (`collider`) | État | Boîte de l'état |
+| --- | --- | --- | --- |
+| sprayer | 18,6 m de large (rampes dépliées) | `boomsFolded` (fin de `BoomsFold`) | 3,0 m de large, 8,2 m de long |
+| cultivator | 7,0 m de large | `wingsFolded` (fin de `WingsFold`) | 4,4 m de large, 3,1 m de haut |
+
+Un jeu prend la boîte de l'état dans lequel se trouve son Animator ; le moteur n'applique aucun collider de lui-même.
+Un test re-mesure chaque boîte sur le fichier GLB, à la fin du clip. Les sprites restent ceux de la pose de repos.
 
 ## Inventaire par rapport à l'existant
 

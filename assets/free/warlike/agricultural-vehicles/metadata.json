@@ -3219,6 +3219,23 @@
     }
    ],
    "animatorController": "warlike-vehicle-controller-sprayer",
+   "colliderStates": {
+    "boomsFolded": {
+     "clip": "BoomsFold",
+     "at": "end",
+     "shape": "box",
+     "size": [
+      3.02,
+      3.9,
+      8.18
+     ],
+     "center": [
+      0,
+      1.95,
+      1.01
+     ]
+    }
+   },
    "pack": "warlike-agricultural-vehicles",
    "packName": "WarLike Originals · Agricole",
    "author": "WarLike Originals",
@@ -4375,6 +4392,23 @@
     }
    ],
    "animatorController": "warlike-vehicle-controller-cultivator",
+   "colliderStates": {
+    "wingsFolded": {
+     "clip": "WingsFold",
+     "at": "end",
+     "shape": "box",
+     "size": [
+      4.37,
+      3.11,
+      2.52
+     ],
+     "center": [
+      0,
+      1.56,
+      -0.24
+     ]
+    }
+   },
    "pack": "warlike-agricultural-vehicles",
    "packName": "WarLike Originals · Agricole",
    "author": "WarLike Originals",

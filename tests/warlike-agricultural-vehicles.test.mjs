@@ -52,3 +52,16 @@ test('filters, prefabs, Animator Controllers, sprites, masks and metadata for th
  const meta=JSON.parse(readFileSync(file('assets/free/warlike/agricultural-vehicles/metadata.json'),'utf8'));assert.equal(meta.schema,'warlike.master-models.v1');assert.equal(meta.models.length,15);
  for(const m of meta.models){assert.equal(m.glb.sha256,list.find(c=>c.id===m.id).sha256);assert.ok(m.lods.length===2&&m.destroyed.sha256&&m.damagedLight.sha256&&m.states.damaged.sha256&&m.genres.length&&m.usage.traffic.lod===1);for(const view of ['side','top','iso']){const s=m.sprites[view],png=readFileSync(file(s.mask));assert.equal(png.readUInt32BE(16),s.width,m.id+' '+view);assert.equal(png.readUInt32BE(20),s.height)}}
 });
+
+test('the collider follows the booms and the wings: a folded machine is not given the box of the unfolded one',async()=>{
+ const sp=of('sprayer'),cu=of('cultivator');
+ // Rest pose (booms out): eighteen metres wide. Booms folded along the machine: hardly wider than its wheels.
+ assert.ok(sp.collider.size[0]>17,String(sp.collider.size));const f=sp.colliderStates.boomsFolded;assert.equal(f.clip,'BoomsFold');assert.equal(f.at,'end');assert.ok(f.size[0]<3.3&&f.size[0]>2.4,'folded width '+f.size[0]);assert.ok(f.size[2]>sp.collider.size[2],'the folded booms lie along the machine');assert.ok(Math.abs(f.size[1]-sp.collider.size[1])<.05);
+ const w=cu.colliderStates.wingsFolded;assert.equal(w.clip,'WingsFold');assert.ok(w.size[0]<cu.collider.size[0]*.7&&w.size[1]>cu.collider.size[1]*1.8,'wings up: narrower and taller '+w.size);
+ // The box is the one the clip really produces: measured again here on the file, at the end of the clip.
+ for(const [e,state] of [[sp,f],[cu,w]]){const g=await load(e.url),c=g.rig.animations.find(a=>a.name===state.clip),lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(const v of deformGlbParts(g,sampleRigPose(g.rig,c,c.duration,{loop:false})))for(let i=0;i<v.length;i+=6)for(let k=0;k<3;k++){const p=v[i+k]*g.normalizationScale+g.normalizationCenter[k];lo[k]=Math.min(lo[k],p);hi[k]=Math.max(hi[k],p)}
+  for(let k=0;k<3;k++)assert.ok(Math.abs(hi[k]-lo[k]-state.size[k])<.06,e.id+' '+'xyz'[k]+' '+(hi[k]-lo[k]).toFixed(2)+' / '+state.size[k])}
+ // Only machines whose parts change their box declare states; wrecks have none; the manifest carries the same boxes.
+ assert.deepEqual(list.filter(e=>e.colliderStates).map(e=>e.id).sort(),[cu.id,sp.id].sort());assert.ok(all.filter(e=>e.variantOf).every(e=>!e.colliderStates));
+ const meta=JSON.parse(readFileSync(file('assets/free/warlike/agricultural-vehicles/metadata.json'),'utf8'));assert.deepEqual(meta.models.find(m=>m.id===sp.id).colliderStates,sp.colliderStates);
+});

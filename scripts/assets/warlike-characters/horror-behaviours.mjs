@@ -22,7 +22,7 @@ function profile(id){
   strike:shot(R,[[.25,{armDown:36,swing:40,elbow:60,lean:2}],[.5,{armDown:10,swing:88,elbow:8,grip:70,lean:30,dz:.1,dy:-.08,Lleg:30,Lknee:36,Rleg:-18}],[.72,{armDown:26,swing:60,elbow:80,grip:80,lean:34,nod:34,dz:.1,dy:-.08,Lleg:30,Lknee:36,Rleg:-18}]]),
   recoil:shot(R,[[.3,{lean:-4,twist:-20,dz:-.04,Rswing:40}]]),fall:fall(R,[[.35,{dy:-.5,leg:20,knee:110,lean:20,armDown:40,swing:50}],[1,FRONT]])}}
  case 'zombie-nurse':{const R={...B,armDown:68,elbow:6,grip:10,look:24,nod:10,hipsRoll:-4,Lshrug:10,lean:4};return {temperament:'nerveuse, saccadée : bras ballants, puis griffe d\'un coup sec',d:[1.6,.9,.6,.7,.45,1.4],
-  stance:p=>({...R,look:24+(s(p*3)>.92?-30:0),twist:3*s(p),LarmDown:68+3*s(p*2),Rwrist:10*s(p*4)}),
+  stance:p=>({...R,look:24-30*Math.min(1,up(s(p*3)-.6)*5),twist:3*s(p),LarmDown:68+3*s(p*2),Rwrist:10*s(p*4)}),
   prowl:p=>({...R,Lleg:16*s(p),Rleg:-16*s(p),Lknee:8+22*up(s(p,.25)),Rknee:8+22*up(-s(p,.25)),twist:8*s(p),dy:-.02,look:24-10*s(p*2),Lswing:6*s(p),Rswing:-6*s(p)}),
   alert:shot(R,[[.2,{look:-38,nod:-8,hipsRoll:6}],[.6,{look:-38,nod:-12,lean:10,Rshrug:14}]]),
   strike:shot(R,[[.2,{RarmDown:20,Rswing:-30,Relbow:70,twist:-24,lean:4}],[.42,{RarmDown:30,Rswing:96,Relbow:10,Rgrip:0,twist:34,lean:24,dz:.06,Lleg:18,Lknee:20}],[.6,{RarmDown:70,Rswing:60,Relbow:30,twist:40,lean:22,dz:.06}]]),
@@ -70,11 +70,15 @@ function profile(id){
   recoil:shot(R,[[.35,{twist:10,look:-24,nod:18,shrug:14}]]),
   fall:fall(R,[[.25,{dy:-.5,legOut:9,Lleg:10,Lknee:112,Rleg:70,Rknee:80,lean:10,RarmDown:60,Rswing:60,Relbow:10}],[.6,{dy:-.5,Lleg:10,Lknee:112,Rleg:70,Rknee:80,lean:26,nod:40,armDown:70}],[1,{...FRONT,look:50,RarmDown:60,Rswing:20}]])}}
  // --- The thing that should not move: stiff, broken, thrown about.
- case 'scarecrow':{const R={...B,armDown:4,elbow:6,grip:0,wrist:24,nod:44,look:22,hipsRoll:-3,lean:-2};return {temperament:'pantin : immobile bras en croix, puis saccadé, fauche à la volée',d:[5,1,.5,.9,.4,1],
+ case 'scarecrow':{const R={...B,armDown:4,elbow:6,grip:0,wrist:24,nod:44,look:22,hipsRoll:-3,lean:-2};return {temperament:'pantin : immobile bras en croix, puis saccadé, fauche à la volée',d:[5,1.6,.6,1.6,.5,1.2],
   stance:p=>({...R,hipsRoll:-3+1.5*s(p),LarmDown:4+2*s(p,.3),RarmDown:4+2*s(p,.6),Lwrist:24+6*s(p*2)}),
-  prowl:p=>{const q=Math.round(p*8)/8;return {...R,nod:10,look:22*Math.sign(s(q)),Lleg:26*s(q),Rleg:-26*s(q),knee:2,hipsRoll:10*s(q),twist:-16*s(q),LarmDown:4+14*s(q),RarmDown:4-14*s(q),dy:.02*Math.abs(s(q)),lean:8}},
+  prowl:p=>{const u=p*8,f=u-Math.floor(u),e=Math.min(1,f/.6),q=(Math.floor(u)+e*e*(3-2*e))/8;return {...R,nod:10,look:22*s(q),Lleg:26*s(q),Rleg:-26*s(q),knee:2,hipsRoll:10*s(q),twist:-16*s(q),LarmDown:4+14*s(q),RarmDown:4-14*s(q),dy:.02*Math.abs(s(q)),lean:8}},
   alert:shot(R,[[.3,{nod:-10,look:0}],[.5,{nod:-10,look:-60}],[.8,{nod:-6,look:0,hipsRoll:6}]]),
-  strike:shot(R,[[.3,{twist:-80,LarmDown:-10,RarmDown:14,nod:0,look:40,hipsRoll:8}],[.5,{twist:90,LarmDown:10,Lswing:40,RarmDown:-14,Rswing:-20,nod:0,look:-40,lean:14,dz:.08,hipsRoll:-10}],[.7,{twist:-50,RarmDown:0,Rswing:50,LarmDown:20,lean:16,dz:.1,nod:10}]]),
+  // Anticipation (winds up far back, weight on the back leg), sweep (the whole trunk throws the arm across), recovery (overshoots, hangs, comes back up).
+  strike:shot(R,[[.14,{twist:-30,lean:-6,nod:6,look:40,RarmDown:-6,Rswing:-20,hipsRoll:6}],[.34,{twist:-78,lean:-14,nod:0,look:60,RarmDown:-24,Rswing:-46,Relbow:20,LarmDown:34,Lswing:36,Lelbow:30,hipsRoll:10,Rleg:-16,Rknee:20,Lknee:14,dy:-.05,dz:-.05}],
+   [.46,{twist:10,lean:20,nod:-4,look:-10,RarmDown:14,Rswing:62,Relbow:0,Rwrist:0,LarmDown:46,Lswing:-24,Lelbow:10,hipsRoll:-6,Lleg:30,Lknee:34,Rleg:-22,Rknee:8,dy:-.09,dz:.14}],
+   [.56,{twist:84,lean:30,nod:6,look:-56,RarmDown:26,Rswing:112,Relbow:14,LarmDown:40,Lswing:-56,Lelbow:6,hipsRoll:-12,Lleg:32,Lknee:40,Rleg:-24,Rknee:10,dy:-.11,dz:.17}],
+   [.76,{twist:46,lean:40,nod:54,look:-20,armDown:66,swing:24,elbow:4,hipsRoll:-4,Lleg:24,Lknee:36,Rleg:-14,Rknee:16,dy:-.1,dz:.12}],[.9,{twist:8,lean:10,nod:50,look:10,armDown:30,dy:-.02,dz:.03}]]),
   recoil:shot(R,[[.3,{lean:-24,nod:-30,armDown:-20,swing:-20,knee:10}],[.6,{lean:10,nod:50,armDown:20}]]),
   fall:fall(R,[[.3,{dy:-.3,knee:90,leg:50,lean:30,nod:60,armDown:70,elbow:0}],[1,{dy:-.8,leg:96,knee:20,Lleg:80,legOut:20,lean:70,nod:60,look:40,armDown:80,swing:30,elbow:0,dz:-.1}]])}}
  // --- The victim: pain, panic, throws itself on its prey.
@@ -89,5 +93,8 @@ function profile(id){
 export const BEHAVIOUR_CLIPS=['Stance','Prowl','Alert','Strike','Recoil','Fall'];
 /** Events of a game and the clip that answers each of them: the same map for every creature. */
 export const BEHAVIOUR_EVENTS={idle:'Stance',move:'Prowl',alert:'Alert',attack:'Strike',hurt:'Recoil',death:'Fall'};
-export function behaviour(id){const b=profile(id),at=[b.stance,b.prowl,b.alert,b.strike,b.recoil,b.fall];
- return {temperament:b.temperament,clips:BEHAVIOUR_CLIPS.map((name,i)=>({name,duration:b.d[i],loop:i<2,frames:Math.max(12,Math.min(40,Math.round(b.d[i]*16))),at:at[i]}))}}
+/** One-shot clips leave from and (except Fall) come back to the first frame of Stance, so they chain without a jump. */
+const anchored=(at,from,back)=>p=>{const o=at(p),w=Math.max(p<.12?1-p/.12:0,back&&p>.88?(p-.88)/.12:0);if(!w)return o;const e=w*w*(3-2*w),out={...o};
+ for(const k of new Set([...Object.keys(o),...Object.keys(from)])){const side=/^[LR][a-z]/.test(k)?k.slice(1):null,v=x=>x[k]??(side?x[side]:undefined)??0;out[k]=v(o)+(v(from)-v(o))*e}return out};
+export function behaviour(id){const b=profile(id),from=b.stance(0),at=[b.stance,b.prowl,anchored(b.alert,from,true),anchored(b.strike,from,true),anchored(b.recoil,from,true),anchored(b.fall,from,false)];
+ return {temperament:b.temperament,clips:BEHAVIOUR_CLIPS.map((name,i)=>({name,duration:b.d[i],loop:i<2,frames:Math.max(16,Math.min(72,Math.round(b.d[i]*30))),at:at[i]}))}}

@@ -46,6 +46,14 @@ format) : ils n'ont pas été écoutés.
 | burned-one | souffrance : recroquevillé, tremble, se jette pour étreindre |
 
   Les expressions `Face_*` sont présentes sauf sur l'épouvantail.
+- Transitions : `Alert`, `Strike`, `Recoil` partent de la première image de `Stance` et y reviennent ; `Fall` en part et reste au sol.
+  `Prowl` ne part pas de `Stance` : le moteur fait le fondu. Échantillonnage à 30 images/s ; un test borne le saut de chaque os
+  entre deux images (< 45°) et celui du bassin (< 20 cm).
+- Attaque de l'épouvantail en trois temps : anticipation (torsion arrière, poids sur la jambe arrière), fauchage (le tronc lance
+  le bras en travers), récupération (dépasse, s'affaisse, se redresse). 1,6 s.
+- Hachoir du boucher : lame large dans le plan du coup, visible de profil au repos, en marche et à l'impact.
+- Contrôle visuel des six clips des dix modèles sous trois angles (face, profil, trois quarts arrière) sur rendus hors ligne :
+  aucune déformation anormale relevée. Ce n'est pas une vérification en navigateur.
 - Un seul état visuel : les blessures font partie du modèle. Pas de LOD séparé.
 - Les braises du Calciné sont des matériaux de couleur vive, sans émission (le format des personnages n'en a pas).
 

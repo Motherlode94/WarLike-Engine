@@ -40,8 +40,8 @@
    "silhouette": "chemise déchirée, côtes à nu, avant-bras rongé, jambe de pantalon arrachée",
    "glb": {
     "url": "./assets/free/warlike/horror/zombie-walker.glb",
-    "bytes": 610508,
-    "sha256": "e62d3920c596f1cc30215732da05318ff0eb52a69481b797644745da316476d2",
+    "bytes": 659128,
+    "sha256": "944e5cd55e322e7087fe50caa87956d0c072b206976ae4b03199c76fb5624595",
     "triangles": 4306
    },
    "size": {
@@ -1006,8 +1006,8 @@
    "silhouette": "blouse claire tachée, coiffe, bas de jambe à nu, plaie au cou",
    "glb": {
     "url": "./assets/free/warlike/horror/zombie-nurse.glb",
-    "bytes": 585414,
-    "sha256": "57214cce3976b9c3de0bfae7167929f064e64abe1df49811d25b6904021fa10a",
+    "bytes": 612646,
+    "sha256": "bc9221f87db40be70792f70cfa97543493bd9fb178db40871dcc8da50ae40d95",
     "triangles": 4446
    },
    "size": {
@@ -1986,8 +1986,8 @@
    "silhouette": "gilet de chantier en lambeaux, casque fendu, gants, bottes",
    "glb": {
     "url": "./assets/free/warlike/horror/zombie-worker.glb",
-    "bytes": 614949,
-    "sha256": "70ad4f494b540d4c04272f3810e6e18abdddd1d776a5c81b3bdaf6d834c21a67",
+    "bytes": 668357,
+    "sha256": "ae81aeef0e0d4384b7774748bb1e52779bf27e3271cf03cd7cf7707c62b1d14d",
     "triangles": 4564
    },
    "size": {
@@ -2994,8 +2994,8 @@
    "silhouette": "treillis déchiré, gilet porte-plaques ouvert, casque, jambe rongée",
    "glb": {
     "url": "./assets/free/warlike/horror/zombie-soldier.glb",
-    "bytes": 613373,
-    "sha256": "4af0cf9755569882cd3622448d6dbd3313adc7f76993fc366af60559175680b2",
+    "bytes": 653509,
+    "sha256": "b3660e5476fcd5e0d060ffb3943faf2ce6650a7c6aaa76dfa8ea2ea6a46b6035",
     "triangles": 4642
    },
    "size": {
@@ -3988,8 +3988,8 @@
    "silhouette": "chemise d'uniforme tachée, ceinturon, casquette, manche arrachée",
    "glb": {
     "url": "./assets/free/warlike/horror/zombie-police.glb",
-    "bytes": 619621,
-    "sha256": "e2d311b57f0b41ba4dd230a75ae9cbb7b3cf82e4df4b6096b5248d7b21d3f64b",
+    "bytes": 665645,
+    "sha256": "584d9d49c6d23a33ecf3a6a48d87bea0465bddfb8e5c271bc3f16e80eac450ea",
     "triangles": 4564
    },
    "size": {
@@ -4982,8 +4982,8 @@
    "silhouette": "corps gris décharné, pagne en loques, longues griffes, crâne nu, épines dorsales",
    "glb": {
     "url": "./assets/free/warlike/horror/ghoul.glb",
-    "bytes": 532756,
-    "sha256": "734b242f58d93b9e3f275f8245dad4db8fc0983edb799c84187853838d10e4a1",
+    "bytes": 560728,
+    "sha256": "c4d7e7d864d9b25c97416bf978e1bb529b5cd7ec972c440d66f6fa91ac5972aa",
     "triangles": 3524
    },
    "size": {
@@ -5902,8 +5902,8 @@
    "silhouette": "tunique sombre à capuche, masque d'os, corde à la taille, mains bandées, poignard",
    "glb": {
     "url": "./assets/free/warlike/horror/cultist.glb",
-    "bytes": 592560,
-    "sha256": "9a9bd903b348987502af49546d57bad76aa50cb4f704f971b38d49212dcad087",
+    "bytes": 643020,
+    "sha256": "30473ef208f144abdd5a50892e23c56128fb552cdf54aae9920b06d6f7b3ffb0",
     "triangles": 4885
    },
    "size": {
@@ -6898,25 +6898,25 @@
    "silhouette": "colosse chauve, tablier de cuir maculé, gants longs, hachoir, bottes",
    "glb": {
     "url": "./assets/free/warlike/horror/butcher.glb",
-    "bytes": 608364,
-    "sha256": "7edef99efa17b10d05e25a349b83ece55242342b10edef016d7e8bd7cde833ad",
-    "triangles": 4804
+    "bytes": 674368,
+    "sha256": "76525553736197bc7577c71bacc30763a3cff89c0f32b5d16527ffb645fa8e64",
+    "triangles": 4932
    },
    "size": {
-    "width": 1.79,
+    "width": 1.865,
     "height": 1.826,
-    "length": 0.441
+    "length": 0.506
    },
    "bounds": {
     "min": [
-     -0.895,
+     -0.97,
      0,
      -0.141
     ],
     "max": [
      0.895,
      1.826,
-     0.3
+     0.365
     ]
    },
    "bodyHeight": 1.83,
@@ -7903,8 +7903,8 @@
    "silhouette": "tête en toile de sac cousue, chapeau à large bord, manteau rapiécé, paille aux manches",
    "glb": {
     "url": "./assets/free/warlike/horror/scarecrow.glb",
-    "bytes": 435061,
-    "sha256": "c511f68189a06b4ef2f42b58b7efb8006fb5bb22552d4b385a9d8e0e8eb94a6f",
+    "bytes": 482197,
+    "sha256": "907d09aeafec990f70053e53483e0373aa11810753add8f93f777b045a80f06e",
     "triangles": 3124
    },
    "size": {
@@ -8543,35 +8543,35 @@
     },
     {
      "name": "Prowl",
-     "duration": 1,
+     "duration": 1.6,
      "loop": true,
      "layer": "body",
      "nodes": 22
     },
     {
      "name": "Alert",
-     "duration": 0.5,
+     "duration": 0.6,
      "loop": false,
      "layer": "body",
      "nodes": 22
     },
     {
      "name": "Strike",
-     "duration": 0.9,
+     "duration": 1.6,
      "loop": false,
      "layer": "body",
      "nodes": 22
     },
     {
      "name": "Recoil",
-     "duration": 0.4,
+     "duration": 0.5,
      "loop": false,
      "layer": "body",
      "nodes": 22
     },
     {
      "name": "Fall",
-     "duration": 1,
+     "duration": 1.2,
      "loop": false,
      "layer": "body",
      "nodes": 22
@@ -8716,8 +8716,8 @@
    "silhouette": "peau carbonisée fendue de braises, lambeaux de vêtements, crâne nu",
    "glb": {
     "url": "./assets/free/warlike/horror/burned-one.glb",
-    "bytes": 619937,
-    "sha256": "b67c479b41901b34790ff021512132f4d99ce8ea4f14b11c8ecf7da29862fbba",
+    "bytes": 655269,
+    "sha256": "cd4abe9aab37877f76b1d8bf2990b0eb86da38c813c34a08ee7c5e34bcf2afc4",
     "triangles": 4352
    },
    "size": {

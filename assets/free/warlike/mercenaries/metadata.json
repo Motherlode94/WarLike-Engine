@@ -1,0 +1,1455 @@
+{
+ "schema": "warlike.master-models.v1",
+ "collection": "WarLike Originals",
+ "family": "mercenaries",
+ "lot": "MRC.01",
+ "units": "metres",
+ "facing": "+Z",
+ "up": "+Y",
+ "origin": "on the ground, between the feet",
+ "restPose": "t-pose",
+ "rig": "humanoid, Mixamo bone names (mixamorig:*): the rig of the characters collection",
+ "bodyMotion": "in place: no clip moves the root",
+ "states": "one state",
+ "fictional": "two invented factions; no real group, emblem, flag or person",
+ "factions": {
+  "pmc": {
+   "name": "Société militaire privée (fictive)",
+   "note": "mercenaires : équipement moderne dépareillé, tons sable, olive et gris"
+  },
+  "cell": {
+   "name": "Cellule armée (fictive)",
+   "note": "combattants irréguliers masqués : vêtements civils sombres, équipement de fortune"
+  }
+ },
+ "counts": {
+  "models": 10,
+  "pmc": 5,
+  "cell": 5
+ },
+ "models": [
+  {
+   "id": "warlike-merc-contractor",
+   "name": "Mercenaire — opérateur",
+   "faction": "pmc",
+   "role": "rifleman",
+   "weapon": "carbine",
+   "base": "male",
+   "silhouette": "casquette, lunettes noires, barbe, porte-plaques sable sur chemise grise, carabine à viseur",
+   "glb": {
+    "url": "./assets/free/warlike/mercenaries/merc-contractor.glb",
+    "bytes": 576395,
+    "sha256": "1234693ff4d6c3be7280e28ba6d74013bf87eacb00784f317535e9a673053d60",
+    "triangles": 5254
+   },
+   "size": {
+    "width": 2.195,
+    "height": 1.844,
+    "length": 0.386
+   },
+   "bounds": {
+    "min": [
+     -1.3,
+     0,
+     -0.195
+    ],
+    "max": [
+     0.895,
+     1.844,
+     0.191
+    ]
+   },
+   "bodyHeight": 1.83,
+   "sockets": [
+    {
+     "name": "Socket_RightHand",
+     "local": [
+      -0.075,
+      -0.03,
+      0.02
+     ]
+    },
+    {
+     "name": "Socket_LeftHand",
+     "local": [
+      0.075,
+      -0.03,
+      0.02
+     ]
+    },
+    {
+     "name": "Socket_Back",
+     "local": [
+      0,
+      0,
+      -0.16
+     ]
+    },
+    {
+     "name": "Socket_Head",
+     "local": [
+      0,
+      0.25,
+      0
+     ]
+    },
+    {
+     "name": "Socket_RightHip",
+     "local": [
+      -0.19,
+      -0.02,
+      0
+     ]
+    },
+    {
+     "name": "Socket_LeftHip",
+     "local": [
+      0.19,
+      -0.02,
+      0
+     ]
+    }
+   ],
+   "clips": [
+    "Idle",
+    "Walk",
+    "Run",
+    "Sprint",
+    "Jump",
+    "Crouch",
+    "Sit",
+    "Attack",
+    "Aim",
+    "Carry",
+    "Interact",
+    "Death",
+    "Face_Neutral",
+    "Face_Happy",
+    "Face_Angry",
+    "Face_Sad",
+    "Face_Surprised",
+    "Face_Fear",
+    "Face_Pain",
+    "Face_Blink",
+    "Face_EyesClosed",
+    "Face_Talk"
+   ],
+   "garments": [
+    "Bottom",
+    "Top",
+    "Body",
+    "Gloves",
+    "Shoes",
+    "Hair",
+    "Gear",
+    "Hat",
+    "Weapon"
+   ],
+   "materials": [
+    "Sole",
+    "Strap",
+    "Metal",
+    "Radio",
+    "Shades",
+    "Skin",
+    "Shirt",
+    "Pants",
+    "Carrier",
+    "Pouch",
+    "Boots",
+    "Gloves",
+    "Cap",
+    "Eye",
+    "Iris",
+    "Lips",
+    "Brows",
+    "MouthInside",
+    "Hair",
+    "Gun",
+    "GunWood",
+    "GunPoly",
+    "Lens"
+   ],
+   "grip": "rifle"
+  },
+  {
+   "id": "warlike-merc-gunner",
+   "name": "Mercenaire — mitrailleur",
+   "faction": "pmc",
+   "role": "machine-gunner",
+   "weapon": "mg",
+   "base": "male",
+   "silhouette": "casque, lunettes relevées, barbe, gilet lourd olive, genouillères, bandes de munitions, mitrailleuse",
+   "glb": {
+    "url": "./assets/free/warlike/mercenaries/merc-gunner.glb",
+    "bytes": 568066,
+    "sha256": "ed13a259d2ce26381127eafd6b5d9f763a5571ef23ae175e5fdc177fdff8532b",
+    "triangles": 5264
+   },
+   "size": {
+    "width": 2.375,
+    "height": 1.856,
+    "length": 0.38
+   },
+   "bounds": {
+    "min": [
+     -1.48,
+     0,
+     -0.195
+    ],
+    "max": [
+     0.895,
+     1.856,
+     0.185
+    ]
+   },
+   "bodyHeight": 1.83,
+   "sockets": [
+    {
+     "name": "Socket_RightHand",
+     "local": [
+      -0.075,
+      -0.03,
+      0.02
+     ]
+    },
+    {
+     "name": "Socket_LeftHand",
+     "local": [
+      0.075,
+      -0.03,
+      0.02
+     ]
+    },
+    {
+     "name": "Socket_Back",
+     "local": [
+      0,
+      0,
+      -0.16
+     ]
+    },
+    {
+     "name": "Socket_Head",
+     "local": [
+      0,
+      0.25,
+      0
+     ]
+    },
+    {
+     "name": "Socket_RightHip",
+     "local": [
+      -0.19,
+      -0.02,
+      0
+     ]
+    },
+    {
+     "name": "Socket_LeftHip",
+     "local": [
+      0.19,
+      -0.02,
+      0
+     ]
+    }
+   ],
+   "clips": [
+    "Idle",
+    "Walk",
+    "Run",
+    "Sprint",
+    "Jump",
+    "Crouch",
+    "Sit",
+    "Attack",
+    "Aim",
+    "Carry",
+    "Interact",
+    "Death",
+    "Face_Neutral",
+    "Face_Happy",
+    "Face_Angry",
+    "Face_Sad",
+    "Face_Surprised",
+    "Face_Fear",
+    "Face_Pain",
+    "Face_Blink",
+    "Face_EyesClosed",
+    "Face_Talk"
+   ],
+   "garments": [
+    "Bottom",
+    "Top",
+    "Body",
+    "Gloves",
+    "Shoes",
+    "Hair",
+    "Gear",
+    "Hat",
+    "Weapon"
+   ],
+   "materials": [
+    "Sole",
+    "Strap",
+    "Metal",
+    "Radio",
+    "Shades",
+    "Skin",
+    "Shirt",
+    "Pants",
+    "Carrier",
+    "Pouch",
+    "Boots",
+    "Gloves",
+    "Helmet",
+    "Brass",
+    "Eye",
+    "Iris",
+    "Lips",
+    "Brows",
+    "MouthInside",
+    "Hair",
+    "Gun",
+    "GunWood",
+    "GunPoly",
+    "Lens"
+   ],
+   "grip": "rifle"
+  },
+  {
+   "id": "warlike-merc-marksman",
+   "name": "Mercenaire — tireur de précision",
+   "faction": "pmc",
+   "role": "marksman",
+   "weapon": "sniper",
+   "base": "female",
+   "silhouette": "chapeau de brousse, foulard, veste olive, harnais léger, tapis de tir roulé, fusil à lunette sur bipied",
+   "glb": {
+    "url": "./assets/free/warlike/mercenaries/merc-marksman.glb",
+    "bytes": 544243,
+    "sha256": "c139e0836afd38eb31e93626a9a3890fc6cf530fc39faac89296b52fd10668e8",
+    "triangles": 4812
+   },
+   "size": {
+    "width": 2.378,
+    "height": 1.723,
+    "length": 0.435
+   },
+   "bounds": {
+    "min": [
+     -1.57,
+     0,
+     -0.255
+    ],
+    "max": [
+     0.808,
+     1.723,
+     0.18
+    ]
+   },
+   "bodyHeight": 1.69,
+   "sockets": [
+    {
+     "name": "Socket_RightHand",
+     "local": [
+      -0.0701,
+      -0.028,
+      0.0187
+     ]
+    },
+    {
+     "name": "Socket_LeftHand",
+     "local": [
+      0.0701,
+      -0.028,
+      0.0187
+     ]
+    },
+    {
+     "name": "Socket_Back",
+     "local": [
+      0,
+      0,
+      -0.1496
+     ]
+    },
+    {
+     "name": "Socket_Head",
+     "local": [
+      0,
+      0.2338,
+      0
+     ]
+    },
+    {
+     "name": "Socket_RightHip",
+     "local": [
+      -0.1777,
+      -0.0187,
+      0
+     ]
+    },
+    {
+     "name": "Socket_LeftHip",
+     "local": [
+      0.1777,
+      -0.0187,
+      0
+     ]
+    }
+   ],
+   "clips": [
+    "Idle",
+    "Walk",
+    "Run",
+    "Sprint",
+    "Jump",
+    "Crouch",
+    "Sit",
+    "Attack",
+    "Aim",
+    "Carry",
+    "Interact",
+    "Death",
+    "Face_Neutral",
+    "Face_Happy",
+    "Face_Angry",
+    "Face_Sad",
+    "Face_Surprised",
+    "Face_Fear",
+    "Face_Pain",
+    "Face_Blink",
+    "Face_EyesClosed",
+    "Face_Talk"
+   ],
+   "garments": [
+    "Bottom",
+    "Top",
+    "Body",
+    "Gloves",
+    "Shoes",
+    "Hair",
+    "Gear",
+    "Hat",
+    "Weapon"
+   ],
+   "materials": [
+    "Sole",
+    "Strap",
+    "Metal",
+    "Radio",
+    "Shades",
+    "Skin",
+    "Shirt",
+    "Pants",
+    "Rig",
+    "Pouch",
+    "Boots",
+    "Gloves",
+    "Hat",
+    "Scarf",
+    "Mat",
+    "Eye",
+    "Iris",
+    "Lips",
+    "Brows",
+    "MouthInside",
+    "Hair",
+    "Gun",
+    "GunWood",
+    "GunPoly",
+    "Lens"
+   ],
+   "grip": "rifle"
+  },
+  {
+   "id": "warlike-merc-breacher",
+   "name": "Mercenaire — effraction",
+   "faction": "pmc",
+   "role": "breacher",
+   "weapon": "shotgun",
+   "base": "male",
+   "silhouette": "cagoule grise, casque, gilet gris à plaques, genouillères, charge en sacoche, fusil à pompe",
+   "glb": {
+    "url": "./assets/free/warlike/mercenaries/merc-breacher.glb",
+    "bytes": 550142,
+    "sha256": "ccb2f1347c3cd13a527cf6cc543b323a90e5448c6acccc57b1e9e4bc4d941686",
+    "triangles": 5148
+   },
+   "size": {
+    "width": 2.175,
+    "height": 1.862,
+    "length": 0.38
+   },
+   "bounds": {
+    "min": [
+     -1.28,
+     0,
+     -0.195
+    ],
+    "max": [
+     0.895,
+     1.862,
+     0.185
+    ]
+   },
+   "bodyHeight": 1.83,
+   "sockets": [
+    {
+     "name": "Socket_RightHand",
+     "local": [
+      -0.075,
+      -0.03,
+      0.02
+     ]
+    },
+    {
+     "name": "Socket_LeftHand",
+     "local": [
+      0.075,
+      -0.03,
+      0.02
+     ]
+    },
+    {
+     "name": "Socket_Back",
+     "local": [
+      0,
+      0,
+      -0.16
+     ]
+    },
+    {
+     "name": "Socket_Head",
+     "local": [
+      0,
+      0.25,
+      0
+     ]
+    },
+    {
+     "name": "Socket_RightHip",
+     "local": [
+      -0.19,
+      -0.02,
+      0
+     ]
+    },
+    {
+     "name": "Socket_LeftHip",
+     "local": [
+      0.19,
+      -0.02,
+      0
+     ]
+    }
+   ],
+   "clips": [
+    "Idle",
+    "Walk",
+    "Run",
+    "Sprint",
+    "Jump",
+    "Crouch",
+    "Sit",
+    "Attack",
+    "Aim",
+    "Carry",
+    "Interact",
+    "Death",
+    "Face_Neutral",
+    "Face_Happy",
+    "Face_Angry",
+    "Face_Sad",
+    "Face_Surprised",
+    "Face_Fear",
+    "Face_Pain",
+    "Face_Blink",
+    "Face_EyesClosed",
+    "Face_Talk"
+   ],
+   "garments": [
+    "Bottom",
+    "Top",
+    "Body",
+    "Gloves",
+    "Shoes",
+    "Gear",
+    "Hat",
+    "Weapon"
+   ],
+   "materials": [
+    "Sole",
+    "Strap",
+    "Metal",
+    "Radio",
+    "Shades",
+    "Skin",
+    "Shirt",
+    "Pants",
+    "Carrier",
+    "Pouch",
+    "Boots",
+    "Gloves",
+    "Helmet",
+    "Mask",
+    "Satchel",
+    "Eye",
+    "Iris",
+    "Lips",
+    "Brows",
+    "MouthInside",
+    "Gun",
+    "GunWood",
+    "GunPoly",
+    "Lens"
+   ],
+   "grip": "rifle"
+  },
+  {
+   "id": "warlike-merc-commander",
+   "name": "Mercenaire — chef d'équipe",
+   "faction": "pmc",
+   "role": "commander",
+   "weapon": "none",
+   "base": "male",
+   "silhouette": "béret sombre, lunettes noires, chemise aux manches roulées, harnais léger, radio, étui à la cuisse, sans arme longue",
+   "glb": {
+    "url": "./assets/free/warlike/mercenaries/merc-commander.glb",
+    "bytes": 514147,
+    "sha256": "adc815e3e0cb983f6e0f34b4bf93a40fed05d8ed1f91a3e3897a7cf7ac587218",
+    "triangles": 4648
+   },
+   "size": {
+    "width": 1.79,
+    "height": 1.854,
+    "length": 0.312
+   },
+   "bounds": {
+    "min": [
+     -0.895,
+     0,
+     -0.127
+    ],
+    "max": [
+     0.895,
+     1.854,
+     0.185
+    ]
+   },
+   "bodyHeight": 1.83,
+   "sockets": [
+    {
+     "name": "Socket_RightHand",
+     "local": [
+      -0.075,
+      -0.03,
+      0.02
+     ]
+    },
+    {
+     "name": "Socket_LeftHand",
+     "local": [
+      0.075,
+      -0.03,
+      0.02
+     ]
+    },
+    {
+     "name": "Socket_Back",
+     "local": [
+      0,
+      0,
+      -0.16
+     ]
+    },
+    {
+     "name": "Socket_Head",
+     "local": [
+      0,
+      0.25,
+      0
+     ]
+    },
+    {
+     "name": "Socket_RightHip",
+     "local": [
+      -0.19,
+      -0.02,
+      0
+     ]
+    },
+    {
+     "name": "Socket_LeftHip",
+     "local": [
+      0.19,
+      -0.02,
+      0
+     ]
+    }
+   ],
+   "clips": [
+    "Idle",
+    "Walk",
+    "Run",
+    "Sprint",
+    "Jump",
+    "Crouch",
+    "Sit",
+    "Attack",
+    "Aim",
+    "Carry",
+    "Interact",
+    "Death",
+    "Face_Neutral",
+    "Face_Happy",
+    "Face_Angry",
+    "Face_Sad",
+    "Face_Surprised",
+    "Face_Fear",
+    "Face_Pain",
+    "Face_Blink",
+    "Face_EyesClosed",
+    "Face_Talk"
+   ],
+   "garments": [
+    "Bottom",
+    "Top",
+    "Body",
+    "Shoes",
+    "Hair",
+    "Gear",
+    "Hat"
+   ],
+   "materials": [
+    "Sole",
+    "Strap",
+    "Metal",
+    "Radio",
+    "Shades",
+    "Skin",
+    "Shirt",
+    "Pants",
+    "Rig",
+    "Pouch",
+    "Boots",
+    "Beret",
+    "Badge",
+    "Watch",
+    "Eye",
+    "Iris",
+    "Lips",
+    "Brows",
+    "MouthInside",
+    "Hair"
+   ],
+   "grip": "none"
+  },
+  {
+   "id": "warlike-terrorist-gunman",
+   "name": "Cellule armée — tireur",
+   "faction": "cell",
+   "role": "rifleman",
+   "weapon": "rifle",
+   "base": "male",
+   "silhouette": "cagoule noire, sweat à capuche sombre, harnais de poitrine, jean, baskets, fusil à crosse bois",
+   "glb": {
+    "url": "./assets/free/warlike/mercenaries/terrorist-gunman.glb",
+    "bytes": 524159,
+    "sha256": "374369501f3cb39c933d7c789d01dd616d6ea1fdd9c8dd7555634c835a74886a",
+    "triangles": 4800
+   },
+   "size": {
+    "width": 2.295,
+    "height": 1.838,
+    "length": 0.357
+   },
+   "bounds": {
+    "min": [
+     -1.4,
+     0,
+     -0.172
+    ],
+    "max": [
+     0.895,
+     1.838,
+     0.185
+    ]
+   },
+   "bodyHeight": 1.83,
+   "sockets": [
+    {
+     "name": "Socket_RightHand",
+     "local": [
+      -0.075,
+      -0.03,
+      0.02
+     ]
+    },
+    {
+     "name": "Socket_LeftHand",
+     "local": [
+      0.075,
+      -0.03,
+      0.02
+     ]
+    },
+    {
+     "name": "Socket_Back",
+     "local": [
+      0,
+      0,
+      -0.16
+     ]
+    },
+    {
+     "name": "Socket_Head",
+     "local": [
+      0,
+      0.25,
+      0
+     ]
+    },
+    {
+     "name": "Socket_RightHip",
+     "local": [
+      -0.19,
+      -0.02,
+      0
+     ]
+    },
+    {
+     "name": "Socket_LeftHip",
+     "local": [
+      0.19,
+      -0.02,
+      0
+     ]
+    }
+   ],
+   "clips": [
+    "Idle",
+    "Walk",
+    "Run",
+    "Sprint",
+    "Jump",
+    "Crouch",
+    "Sit",
+    "Attack",
+    "Aim",
+    "Carry",
+    "Interact",
+    "Death",
+    "Face_Neutral",
+    "Face_Happy",
+    "Face_Angry",
+    "Face_Sad",
+    "Face_Surprised",
+    "Face_Fear",
+    "Face_Pain",
+    "Face_Blink",
+    "Face_EyesClosed",
+    "Face_Talk"
+   ],
+   "garments": [
+    "Bottom",
+    "Top",
+    "Body",
+    "Gloves",
+    "Shoes",
+    "Gear",
+    "Hat",
+    "Weapon"
+   ],
+   "materials": [
+    "Sole",
+    "Strap",
+    "Metal",
+    "Radio",
+    "Shades",
+    "Skin",
+    "Hoodie",
+    "Pants",
+    "Rig",
+    "Pouch",
+    "Shoes",
+    "Gloves",
+    "Mask",
+    "Eye",
+    "Iris",
+    "Lips",
+    "Brows",
+    "MouthInside",
+    "Gun",
+    "GunWood",
+    "GunPoly",
+    "Lens"
+   ],
+   "grip": "rifle"
+  },
+  {
+   "id": "warlike-terrorist-enforcer",
+   "name": "Cellule armée — homme de main",
+   "faction": "cell",
+   "role": "machine-gunner",
+   "weapon": "mg",
+   "base": "male",
+   "silhouette": "colosse, masque de tissu, bonnet, gilet dépareillé sur t-shirt, treillis usé, mitrailleuse",
+   "glb": {
+    "url": "./assets/free/warlike/mercenaries/terrorist-enforcer.glb",
+    "bytes": 527683,
+    "sha256": "6a1952fbf15b6d47e0516e2f4884b8a8e3b095db853b89495d6bc70d6c2fc535",
+    "triangles": 4840
+   },
+   "size": {
+    "width": 2.375,
+    "height": 1.842,
+    "length": 0.38
+   },
+   "bounds": {
+    "min": [
+     -1.48,
+     0,
+     -0.195
+    ],
+    "max": [
+     0.895,
+     1.842,
+     0.185
+    ]
+   },
+   "bodyHeight": 1.83,
+   "sockets": [
+    {
+     "name": "Socket_RightHand",
+     "local": [
+      -0.075,
+      -0.03,
+      0.02
+     ]
+    },
+    {
+     "name": "Socket_LeftHand",
+     "local": [
+      0.075,
+      -0.03,
+      0.02
+     ]
+    },
+    {
+     "name": "Socket_Back",
+     "local": [
+      0,
+      0,
+      -0.16
+     ]
+    },
+    {
+     "name": "Socket_Head",
+     "local": [
+      0,
+      0.25,
+      0
+     ]
+    },
+    {
+     "name": "Socket_RightHip",
+     "local": [
+      -0.19,
+      -0.02,
+      0
+     ]
+    },
+    {
+     "name": "Socket_LeftHip",
+     "local": [
+      0.19,
+      -0.02,
+      0
+     ]
+    }
+   ],
+   "clips": [
+    "Idle",
+    "Walk",
+    "Run",
+    "Sprint",
+    "Jump",
+    "Crouch",
+    "Sit",
+    "Attack",
+    "Aim",
+    "Carry",
+    "Interact",
+    "Death",
+    "Face_Neutral",
+    "Face_Happy",
+    "Face_Angry",
+    "Face_Sad",
+    "Face_Surprised",
+    "Face_Fear",
+    "Face_Pain",
+    "Face_Blink",
+    "Face_EyesClosed",
+    "Face_Talk"
+   ],
+   "garments": [
+    "Bottom",
+    "Top",
+    "Body",
+    "Shoes",
+    "Gear",
+    "Hat",
+    "Weapon"
+   ],
+   "materials": [
+    "Sole",
+    "Strap",
+    "Metal",
+    "Radio",
+    "Shades",
+    "Skin",
+    "Shirt",
+    "Pants",
+    "Carrier",
+    "Pouch",
+    "Boots",
+    "Mask",
+    "Beanie",
+    "Brass",
+    "Eye",
+    "Iris",
+    "Lips",
+    "Brows",
+    "MouthInside",
+    "Gun",
+    "GunWood",
+    "GunPoly",
+    "Lens"
+   ],
+   "grip": "rifle"
+  },
+  {
+   "id": "warlike-terrorist-lookout",
+   "name": "Cellule armée — guetteur",
+   "faction": "cell",
+   "role": "lookout",
+   "weapon": "rifle",
+   "base": "female",
+   "silhouette": "foulard sur le bas du visage, casquette à l'envers, veste de survêtement, jumelles au cou, talkie, fusil",
+   "glb": {
+    "url": "./assets/free/warlike/mercenaries/terrorist-lookout.glb",
+    "bytes": 533635,
+    "sha256": "ac43c89111aad233e73af3d7ed41ca5929761d46f93ad57400129c667b31ec75",
+    "triangles": 4896
+   },
+   "size": {
+    "width": 2.138,
+    "height": 1.716,
+    "length": 0.372
+   },
+   "bounds": {
+    "min": [
+     -1.33,
+     0,
+     -0.196
+    ],
+    "max": [
+     0.808,
+     1.716,
+     0.176
+    ]
+   },
+   "bodyHeight": 1.69,
+   "sockets": [
+    {
+     "name": "Socket_RightHand",
+     "local": [
+      -0.0701,
+      -0.028,
+      0.0187
+     ]
+    },
+    {
+     "name": "Socket_LeftHand",
+     "local": [
+      0.0701,
+      -0.028,
+      0.0187
+     ]
+    },
+    {
+     "name": "Socket_Back",
+     "local": [
+      0,
+      0,
+      -0.1496
+     ]
+    },
+    {
+     "name": "Socket_Head",
+     "local": [
+      0,
+      0.2338,
+      0
+     ]
+    },
+    {
+     "name": "Socket_RightHip",
+     "local": [
+      -0.1777,
+      -0.0187,
+      0
+     ]
+    },
+    {
+     "name": "Socket_LeftHip",
+     "local": [
+      0.1777,
+      -0.0187,
+      0
+     ]
+    }
+   ],
+   "clips": [
+    "Idle",
+    "Walk",
+    "Run",
+    "Sprint",
+    "Jump",
+    "Crouch",
+    "Sit",
+    "Attack",
+    "Aim",
+    "Carry",
+    "Interact",
+    "Death",
+    "Face_Neutral",
+    "Face_Happy",
+    "Face_Angry",
+    "Face_Sad",
+    "Face_Surprised",
+    "Face_Fear",
+    "Face_Pain",
+    "Face_Blink",
+    "Face_EyesClosed",
+    "Face_Talk"
+   ],
+   "garments": [
+    "Bottom",
+    "Top",
+    "Body",
+    "Shoes",
+    "Hair",
+    "Hat",
+    "Gear",
+    "Weapon"
+   ],
+   "materials": [
+    "Sole",
+    "Strap",
+    "Metal",
+    "Radio",
+    "Shades",
+    "Skin",
+    "Jacket",
+    "Stripe",
+    "Pants",
+    "Shoes",
+    "Wrap",
+    "Cap",
+    "Optic",
+    "Eye",
+    "Iris",
+    "Lips",
+    "Brows",
+    "MouthInside",
+    "Hair",
+    "Gun",
+    "GunWood",
+    "GunPoly",
+    "Lens"
+   ],
+   "grip": "rifle"
+  },
+  {
+   "id": "warlike-terrorist-technician",
+   "name": "Cellule armée — technicien",
+   "faction": "cell",
+   "role": "technician",
+   "weapon": "none",
+   "base": "male",
+   "silhouette": "cagoule, bleu de travail, gants, gros sac à dos, ceinture d'outils, boîtier à antenne, sans arme",
+   "glb": {
+    "url": "./assets/free/warlike/mercenaries/terrorist-technician.glb",
+    "bytes": 491027,
+    "sha256": "ea986a8c5d91db1a5eb729cbbaa9f1a0c92b11e5a65af120ab8211714ed4e8ec",
+    "triangles": 4264
+   },
+   "size": {
+    "width": 1.79,
+    "height": 1.838,
+    "length": 0.52
+   },
+   "bounds": {
+    "min": [
+     -0.895,
+     0,
+     -0.335
+    ],
+    "max": [
+     0.895,
+     1.838,
+     0.185
+    ]
+   },
+   "bodyHeight": 1.83,
+   "sockets": [
+    {
+     "name": "Socket_RightHand",
+     "local": [
+      -0.075,
+      -0.03,
+      0.02
+     ]
+    },
+    {
+     "name": "Socket_LeftHand",
+     "local": [
+      0.075,
+      -0.03,
+      0.02
+     ]
+    },
+    {
+     "name": "Socket_Back",
+     "local": [
+      0,
+      0,
+      -0.16
+     ]
+    },
+    {
+     "name": "Socket_Head",
+     "local": [
+      0,
+      0.25,
+      0
+     ]
+    },
+    {
+     "name": "Socket_RightHip",
+     "local": [
+      -0.19,
+      -0.02,
+      0
+     ]
+    },
+    {
+     "name": "Socket_LeftHip",
+     "local": [
+      0.19,
+      -0.02,
+      0
+     ]
+    }
+   ],
+   "clips": [
+    "Idle",
+    "Walk",
+    "Run",
+    "Sprint",
+    "Jump",
+    "Crouch",
+    "Sit",
+    "Attack",
+    "Aim",
+    "Carry",
+    "Interact",
+    "Death",
+    "Face_Neutral",
+    "Face_Happy",
+    "Face_Angry",
+    "Face_Sad",
+    "Face_Surprised",
+    "Face_Fear",
+    "Face_Pain",
+    "Face_Blink",
+    "Face_EyesClosed",
+    "Face_Talk"
+   ],
+   "garments": [
+    "Bottom",
+    "Top",
+    "Body",
+    "Gloves",
+    "Shoes",
+    "Gear",
+    "Hat"
+   ],
+   "materials": [
+    "Sole",
+    "Strap",
+    "Metal",
+    "Radio",
+    "Shades",
+    "Skin",
+    "Overall",
+    "Pants",
+    "Boots",
+    "Gloves",
+    "Mask",
+    "Pack",
+    "Tool",
+    "Box",
+    "Lamp",
+    "Eye",
+    "Iris",
+    "Lips",
+    "Brows",
+    "MouthInside"
+   ],
+   "grip": "none"
+  },
+  {
+   "id": "warlike-terrorist-leader",
+   "name": "Cellule armée — meneur",
+   "faction": "cell",
+   "role": "leader",
+   "weapon": "none",
+   "base": "male",
+   "silhouette": "long manteau sombre, écharpe remontée sur le visage, gants, téléphone à antenne, étui à la cuisse, sans arme longue",
+   "glb": {
+    "url": "./assets/free/warlike/mercenaries/terrorist-leader.glb",
+    "bytes": 492987,
+    "sha256": "3c50367f5f0353d75da8e591e2c1a0e64fd959846210a08fc61bca5fbe611c58",
+    "triangles": 4886
+   },
+   "size": {
+    "width": 1.79,
+    "height": 1.838,
+    "length": 0.328
+   },
+   "bounds": {
+    "min": [
+     -0.895,
+     0,
+     -0.143
+    ],
+    "max": [
+     0.895,
+     1.838,
+     0.185
+    ]
+   },
+   "bodyHeight": 1.83,
+   "sockets": [
+    {
+     "name": "Socket_RightHand",
+     "local": [
+      -0.075,
+      -0.03,
+      0.02
+     ]
+    },
+    {
+     "name": "Socket_LeftHand",
+     "local": [
+      0.075,
+      -0.03,
+      0.02
+     ]
+    },
+    {
+     "name": "Socket_Back",
+     "local": [
+      0,
+      0,
+      -0.16
+     ]
+    },
+    {
+     "name": "Socket_Head",
+     "local": [
+      0,
+      0.25,
+      0
+     ]
+    },
+    {
+     "name": "Socket_RightHip",
+     "local": [
+      -0.19,
+      -0.02,
+      0
+     ]
+    },
+    {
+     "name": "Socket_LeftHip",
+     "local": [
+      0.19,
+      -0.02,
+      0
+     ]
+    }
+   ],
+   "clips": [
+    "Idle",
+    "Walk",
+    "Run",
+    "Sprint",
+    "Jump",
+    "Crouch",
+    "Sit",
+    "Attack",
+    "Aim",
+    "Carry",
+    "Interact",
+    "Death",
+    "Face_Neutral",
+    "Face_Happy",
+    "Face_Angry",
+    "Face_Sad",
+    "Face_Surprised",
+    "Face_Fear",
+    "Face_Pain",
+    "Face_Blink",
+    "Face_EyesClosed",
+    "Face_Talk"
+   ],
+   "garments": [
+    "Bottom",
+    "Top",
+    "Body",
+    "Gloves",
+    "Shoes",
+    "Hair",
+    "Gear",
+    "Hat"
+   ],
+   "materials": [
+    "Sole",
+    "Strap",
+    "Metal",
+    "Radio",
+    "Shades",
+    "Skin",
+    "Coat",
+    "CoatTrim",
+    "Shirt",
+    "Pants",
+    "Shoes",
+    "Gloves",
+    "Scarf",
+    "Eye",
+    "Iris",
+    "Lips",
+    "Brows",
+    "MouthInside",
+    "Hair"
+   ],
+   "grip": "none"
+  }
+ ]
+}

@@ -15,7 +15,7 @@
  },
  "attack-submarine": {
   "iso": [
-   900,
+   899,
    514
   ],
   "side": [
@@ -44,7 +44,7 @@
  "landing-craft": {
   "iso": [
    582,
-   396
+   420
   ],
   "side": [
    672,
@@ -58,7 +58,7 @@
  "patrol-boat": {
   "iso": [
    389,
-   243
+   251
   ],
   "side": [
    512,

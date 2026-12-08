@@ -105,7 +105,8 @@
     "Idle",
     "RotorSpin",
     "TailRotorSpin",
-    "DoorsOpen"
+    "DoorsOpen",
+    "GearUp"
    ],
    "parameters": [
     {
@@ -120,6 +121,11 @@
     },
     {
      "name": "doorsOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "gearUp",
      "type": "bool",
      "default": false
     }
@@ -156,7 +162,8 @@
    "states": [
     "Idle",
     "CanopyOpen",
-    "GearUp"
+    "GearUp",
+    "ElevatorsTilt"
    ],
    "parameters": [
     {
@@ -168,6 +175,11 @@
      "name": "gearUp",
      "type": "bool",
      "default": false
+    },
+    {
+     "name": "elevatorsTilt",
+     "type": "bool",
+     "default": false
     }
    ]
   },
@@ -176,7 +188,10 @@
    "states": [
     "Idle",
     "PropSpin",
-    "RampOpen"
+    "RampOpen",
+    "FlapsDown",
+    "RudderTurn",
+    "GearUp"
    ],
    "parameters": [
     {
@@ -186,6 +201,21 @@
     },
     {
      "name": "rampOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "flapsDown",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "rudderTurn",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "gearUp",
      "type": "bool",
      "default": false
     }
@@ -220,30 +250,30 @@
    "role": "transport-helicopter",
    "glb": {
     "url": "./assets/free/warlike/military-aircraft/transport-helicopter.glb",
-    "bytes": 136764,
-    "sha256": "42afdeea31b5d120e1e6d7ce1b6d17fe2553dfa8372e39236a0bc6744f18683e",
-    "triangles": 2344
+    "bytes": 247860,
+    "sha256": "c5a7dd3988cee999eeb9b2bf5e881f434b980d374d1bea552d8aba41e275a9c6",
+    "triangles": 4360
    },
    "lods": [
     {
      "level": 1,
      "url": "./assets/free/warlike/military-aircraft/lod1/transport-helicopter.glb",
-     "bytes": 114220,
-     "sha256": "b450ed91280b44725f9d68a76a0b84d64a67cccbdd875b9addd05dbdf1a4d98b",
-     "triangles": 1918
+     "bytes": 141068,
+     "sha256": "8beee86cdef2edc557a5e11b35b3259be3a2a9ecdc2079d894ad8f0dadce3ddd",
+     "triangles": 2390
     },
     {
      "level": 2,
      "url": "./assets/free/warlike/military-aircraft/lod2/transport-helicopter.glb",
-     "bytes": 72832,
-     "sha256": "886955adb51e88f1fa427a1c7aa3f7a89f7d8e9af5999aaf48c4390e974e31d5",
+     "bytes": 74040,
+     "sha256": "d9ed1d50566779b9944574001bfb3b2cb395a94a36194a911673e0a2ba77fcfc",
      "triangles": 1136
     }
    ],
    "destroyed": {
     "url": "./assets/free/warlike/military-aircraft/damaged/transport-helicopter.glb",
-    "bytes": 110808,
-    "sha256": "a5ac5d085ebfe420bb8412ec05a10e4cd827371e1602704471b1111e0fa1f8fe"
+    "bytes": 220708,
+    "sha256": "c1465b2f974d81a78bf3d6cd202b01b70f29adb8c443a0c310af887aac066c36"
    },
    "size": {
     "width": 14.4,
@@ -427,6 +457,16 @@
       "Door_L",
       "Door_R"
      ]
+    },
+    {
+     "name": "GearUp",
+     "duration": 2,
+     "loop": false,
+     "nodes": [
+      "Gear_N",
+      "Gear_L",
+      "Gear_R"
+     ]
     }
    ],
    "materials": [
@@ -504,17 +544,17 @@
    "role": "attack-helicopter",
    "glb": {
     "url": "./assets/free/warlike/military-aircraft/attack-helicopter.glb",
-    "bytes": 127268,
-    "sha256": "20283bbfe1472b0a75523e5581449b0186bd578bf3e824c70936ae8fe4a56ede",
-    "triangles": 2360
+    "bytes": 215180,
+    "sha256": "733a204ce12cee0940f2f4207938285c99c5485745857e047a99587751659212",
+    "triangles": 4008
    },
    "lods": [
     {
      "level": 1,
      "url": "./assets/free/warlike/military-aircraft/lod1/attack-helicopter.glb",
-     "bytes": 107972,
-     "sha256": "cc7a5845727a36ab577f115ff078639ba38650a68c71158b5608d7f1933ac571",
-     "triangles": 1952
+     "bytes": 137292,
+     "sha256": "73abb80465f5b83facdd87afd06a0ad9ee1bdf4a13ebcd2e440bffdf9f448525",
+     "triangles": 2500
     },
     {
      "level": 2,
@@ -526,8 +566,8 @@
    ],
    "destroyed": {
     "url": "./assets/free/warlike/military-aircraft/damaged/attack-helicopter.glb",
-    "bytes": 78880,
-    "sha256": "8159da07032d6c73f20b6bb12dff81ff3c659748ffefc92fee50c66cc3af3579"
+    "bytes": 166124,
+    "sha256": "70aa35f7281e709cd7f3c69119ad4c120e25dc57cd5cf36c7f5c52ad04ed8930"
    },
    "size": {
     "width": 13,
@@ -714,6 +754,10 @@
     {
      "name": "TailLight",
      "color": "#b3261e"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
     }
    ],
    "animatorController": "warlike-vehicle-controller-attack-helicopter",
@@ -745,34 +789,34 @@
    "role": "fighter",
    "glb": {
     "url": "./assets/free/warlike/military-aircraft/fighter-jet.glb",
-    "bytes": 162444,
-    "sha256": "714d5447b729a08b0249f9416bf5f31255db11374e45baf8d4a29693e672a666",
-    "triangles": 2884
+    "bytes": 270172,
+    "sha256": "765fdb51f31c933241aacc6ef7a11d257e3e7a9cae183d6ac5c1ff76dd6034da",
+    "triangles": 4768
    },
    "lods": [
     {
      "level": 1,
      "url": "./assets/free/warlike/military-aircraft/lod1/fighter-jet.glb",
-     "bytes": 140136,
-     "sha256": "4b0a5b5cb82fc8e2f8302853aae0ca4fc45e4f24181ee8fffa99dae14a8ab07b",
-     "triangles": 2434
+     "bytes": 189372,
+     "sha256": "b147ddf7512d241099a925cc7b77469476c56f1089027d9e6875cdf8fd600c76",
+     "triangles": 3266
     },
     {
      "level": 2,
      "url": "./assets/free/warlike/military-aircraft/lod2/fighter-jet.glb",
-     "bytes": 50852,
-     "sha256": "1f78a2a39c7629afc0d46a3af760c2e9f110855ff5119bc94be5a7a6f6117b8a",
+     "bytes": 54512,
+     "sha256": "11199fb94894fe11083204e8c37ab76f89d8f2e4a311c3b595e63796244ba369",
      "triangles": 772
     }
    ],
    "destroyed": {
     "url": "./assets/free/warlike/military-aircraft/damaged/fighter-jet.glb",
-    "bytes": 108892,
-    "sha256": "8dbf7a1abb2c75496dcdcd1c797a8b8361c45224ecb1d2ff20f538b62f678f33"
+    "bytes": 215000,
+    "sha256": "f53391d34d634d9afebcfaa3a735ae24684b44d2ab20e8b52a2ec22e9eb22a1d"
    },
    "size": {
     "width": 10.68,
-    "height": 4.7,
+    "height": 4.8,
     "length": 15.82
    },
    "bounds": {
@@ -783,7 +827,7 @@
     ],
     "max": [
      5.34,
-     4.7,
+     4.8,
      8.3
     ]
    },
@@ -809,6 +853,16 @@
      "kind": "part"
     },
     {
+     "name": "Elevator_L",
+     "parent": "Hull",
+     "pivot": [
+      0.7,
+      2,
+      -5.7
+     ],
+     "kind": "part"
+    },
+    {
      "name": "Gear_L",
      "parent": "Hull",
      "pivot": [
@@ -827,6 +881,16 @@
       -0.4
      ],
      "kind": "socket"
+    },
+    {
+     "name": "Elevator_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.7,
+      2,
+      -5.7
+     ],
+     "kind": "part"
     },
     {
      "name": "Gear_R",
@@ -915,6 +979,15 @@
       "Gear_L",
       "Gear_R"
      ]
+    },
+    {
+     "name": "ElevatorsTilt",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Elevator_L",
+      "Elevator_R"
+     ]
     }
    ],
    "materials": [
@@ -957,6 +1030,10 @@
     {
      "name": "TailLight",
      "color": "#b3261e"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
     }
    ],
    "animatorController": "warlike-vehicle-controller-fighter-jet",
@@ -964,7 +1041,7 @@
     "side": {
      "url": "./assets/free/warlike/military-aircraft/side/fighter-jet.png",
      "width": 507,
-     "height": 156,
+     "height": 160,
      "mask": "./assets/free/warlike/military-aircraft/masks/side/fighter-jet.png"
     },
     "top": {
@@ -976,7 +1053,7 @@
     "iso": {
      "url": "./assets/free/warlike/military-aircraft/iso/fighter-jet.png",
      "width": 413,
-     "height": 277,
+     "height": 278,
      "mask": "./assets/free/warlike/military-aircraft/masks/iso/fighter-jet.png"
     }
    }
@@ -988,46 +1065,46 @@
    "role": "cargo-plane",
    "glb": {
     "url": "./assets/free/warlike/military-aircraft/cargo-plane.glb",
-    "bytes": 157644,
-    "sha256": "1d9697383d5290f48f32da9eef03b8555a2e62d2dce06fb88480b970be3f47e2",
-    "triangles": 2864
+    "bytes": 260732,
+    "sha256": "28776d747e00e83cee37728064a014d811d66a2225f2469ebe649ccf36a6b157",
+    "triangles": 4632
    },
    "lods": [
     {
      "level": 1,
      "url": "./assets/free/warlike/military-aircraft/lod1/cargo-plane.glb",
-     "bytes": 129760,
-     "sha256": "56f77d9229352192fa07505713e32f0442bb6894b4fcb1b173bba15fd0443ac7",
-     "triangles": 2304
+     "bytes": 165004,
+     "sha256": "afbb71210b61d3cd51a266a799540fc5887dce913a5b9e2955804f5d86c2802e",
+     "triangles": 2828
     },
     {
      "level": 2,
      "url": "./assets/free/warlike/military-aircraft/lod2/cargo-plane.glb",
-     "bytes": 98256,
-     "sha256": "a0ec45e04ba9a918747e45063d1ec78810631a57ef81bc193a71892f7f02a3d8",
-     "triangles": 1648
+     "bytes": 106616,
+     "sha256": "71ec45b148c50a19f27e4f64a7016f33dd7cb46955395e089a454af9141d50f6",
+     "triangles": 1684
     }
    ],
    "destroyed": {
     "url": "./assets/free/warlike/military-aircraft/damaged/cargo-plane.glb",
-    "bytes": 123000,
-    "sha256": "128e5b808c39d1a57b5eb8328d278333a14beab910f4e1dbfadd9401d5670f5b"
+    "bytes": 224648,
+    "sha256": "0f993820a25b066eff4faff5ddba273c4d8e7fa25c7a26234ff068fce9f554ef"
    },
    "size": {
     "width": 26.9,
-    "height": 8.58,
-    "length": 22.842
+    "height": 8.67,
+    "length": 23.9
    },
    "bounds": {
     "min": [
      -13.45,
      0,
-     -11.6
+     -12.4
     ],
     "max": [
      13.45,
-     8.58,
-     11.242
+     8.67,
+     11.5
     ]
    },
    "nodes": [
@@ -1038,6 +1115,16 @@
       0,
       0,
       0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Flap_L",
+     "parent": "Hull",
+     "pivot": [
+      5,
+      4.7,
+      -0.45
      ],
      "kind": "part"
     },
@@ -1062,6 +1149,16 @@
      "kind": "part"
     },
     {
+     "name": "Flap_R",
+     "parent": "Hull",
+     "pivot": [
+      -5,
+      4.7,
+      -0.45
+     ],
+     "kind": "part"
+    },
+    {
      "name": "Prop_3",
      "parent": "Hull",
      "pivot": [
@@ -1078,6 +1175,16 @@
       -8.6,
       4.35,
       3.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Rudder",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      6.6,
+      -11.45
      ],
      "kind": "part"
     },
@@ -1169,6 +1276,31 @@
      "nodes": [
       "Ramp"
      ]
+    },
+    {
+     "name": "FlapsDown",
+     "duration": 2,
+     "loop": false,
+     "nodes": [
+      "Flap_L",
+      "Flap_R"
+     ]
+    },
+    {
+     "name": "RudderTurn",
+     "duration": 4,
+     "loop": true,
+     "nodes": [
+      "Rudder"
+     ]
+    },
+    {
+     "name": "GearUp",
+     "duration": 2,
+     "loop": false,
+     "nodes": [
+      "Gear_N"
+     ]
     }
    ],
    "materials": [
@@ -1207,26 +1339,30 @@
     {
      "name": "TailLight",
      "color": "#b3261e"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
     }
    ],
    "animatorController": "warlike-vehicle-controller-cargo-plane",
    "sprites": {
     "side": {
      "url": "./assets/free/warlike/military-aircraft/side/cargo-plane.png",
-     "width": 731,
-     "height": 290,
+     "width": 765,
+     "height": 291,
      "mask": "./assets/free/warlike/military-aircraft/masks/side/cargo-plane.png"
     },
     "top": {
      "url": "./assets/free/warlike/military-aircraft/top/cargo-plane.png",
      "width": 861,
-     "height": 732,
+     "height": 766,
      "mask": "./assets/free/warlike/military-aircraft/masks/top/cargo-plane.png"
     },
     "iso": {
      "url": "./assets/free/warlike/military-aircraft/iso/cargo-plane.png",
      "width": 715,
-     "height": 524,
+     "height": 525,
      "mask": "./assets/free/warlike/military-aircraft/masks/iso/cargo-plane.png"
     }
    }

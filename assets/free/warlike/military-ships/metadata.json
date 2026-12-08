@@ -108,7 +108,8 @@
     "RadarSpin",
     "TurretSweep",
     "GunElevate",
-    "Fire"
+    "Fire",
+    "SearchlightSweep"
    ],
    "parameters": [
     {
@@ -139,6 +140,11 @@
     {
      "name": "fire",
      "type": "trigger",
+     "default": false
+    },
+    {
+     "name": "searchlightSweep",
+     "type": "bool",
      "default": false
     }
    ]
@@ -208,6 +214,56 @@
    ]
   },
   {
+   "id": "warlike-vehicle-controller-corvette",
+   "states": [
+    "Idle",
+    "PropSpin",
+    "RudderTurn",
+    "RadarSpin",
+    "TurretSweep",
+    "GunElevate",
+    "Fire",
+    "CiwsSweep"
+   ],
+   "parameters": [
+    {
+     "name": "propSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "rudderTurn",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "radarSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "turretSweep",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "gunElevate",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "fire",
+     "type": "trigger",
+     "default": false
+    },
+    {
+     "name": "ciwsSweep",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
    "id": "warlike-vehicle-controller-attack-submarine",
    "states": [
     "Idle",
@@ -248,30 +304,30 @@
    "role": "patrol-boat",
    "glb": {
     "url": "./assets/free/warlike/military-ships/patrol-boat.glb",
-    "bytes": 152572,
-    "sha256": "154caaf6b00fe79e1b3fb9ea0107d005273727acf9de49418ba4c14b4a9d45b0",
-    "triangles": 2610
+    "bytes": 197000,
+    "sha256": "e6a9daf3808b1029da18ec7471977c4d7e344681222c756640ad050796b27418",
+    "triangles": 3394
    },
    "lods": [
     {
      "level": 1,
      "url": "./assets/free/warlike/military-ships/lod1/patrol-boat.glb",
-     "bytes": 131340,
-     "sha256": "43695cc07ad067c319f31a0ca9bde98d988015c24d22b3b477cc70517b8c7cd0",
-     "triangles": 2198
+     "bytes": 163076,
+     "sha256": "ced17c16c32c938ee28d1f6b0117091dcdab4c996f0c345c69c5375eb361e5a5",
+     "triangles": 2766
     },
     {
      "level": 2,
      "url": "./assets/free/warlike/military-ships/lod2/patrol-boat.glb",
-     "bytes": 78380,
-     "sha256": "88f6040d96f73f247846add308a039d2ccdce6f4a8a24c7dd96ec230499ebf60",
-     "triangles": 1184
+     "bytes": 82952,
+     "sha256": "00ac163a9adc328a78cd3324b9573ca5521c33d490615be13737c081299762f2",
+     "triangles": 1244
     }
    ],
    "destroyed": {
     "url": "./assets/free/warlike/military-ships/damaged/patrol-boat.glb",
-    "bytes": 130552,
-    "sha256": "f84dba09bde55af30ed67057e522e63cd5507d80e0ffb8e4dc94ff7e5a29cba2"
+    "bytes": 171696,
+    "sha256": "fcf5c5775ddde5062d8ee1159326974fc954c9b2e1d9748675b7de8fac480db4"
    },
    "size": {
     "width": 4.822,
@@ -348,6 +404,26 @@
       0,
       2.28,
       4.05
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Searchlight",
+     "parent": "Hull",
+     "pivot": [
+      0.9,
+      4.1,
+      1.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light",
+     "parent": "Searchlight",
+     "pivot": [
+      0.9,
+      4.3,
+      1.9
      ],
      "kind": "socket"
     },
@@ -490,6 +566,14 @@
      "nodes": [
       "Barrel"
      ]
+    },
+    {
+     "name": "SearchlightSweep",
+     "duration": 6,
+     "loop": true,
+     "nodes": [
+      "Searchlight"
+     ]
     }
    ],
    "materials": [
@@ -528,6 +612,14 @@
     {
      "name": "Metal",
      "color": "#4a4d50"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Wood",
+     "color": "#6b4a2a"
     }
    ],
    "animatorController": "warlike-vehicle-controller-patrol-boat",
@@ -547,7 +639,7 @@
     "iso": {
      "url": "./assets/free/warlike/military-ships/iso/patrol-boat.png",
      "width": 389,
-     "height": 243,
+     "height": 251,
      "mask": "./assets/free/warlike/military-ships/masks/iso/patrol-boat.png"
     }
    }
@@ -818,17 +910,17 @@
    "role": "landing-craft",
    "glb": {
     "url": "./assets/free/warlike/military-ships/landing-craft.glb",
-    "bytes": 186268,
-    "sha256": "adf1e3f974e68ddd39ed0c0c8d921567d722f6478d789a4427a55fd7fc764bb0",
-    "triangles": 3138
+    "bytes": 273120,
+    "sha256": "ec37fa048d4e2311dc8de74004b4707560aa5b0273136b728e25ac638c6089ac",
+    "triangles": 4738
    },
    "lods": [
     {
      "level": 1,
      "url": "./assets/free/warlike/military-ships/lod1/landing-craft.glb",
-     "bytes": 149400,
-     "sha256": "b1d98c9b2a056dd36ba55638523d2eddb9978d0fc226a97f31b509347a03f629",
-     "triangles": 2462
+     "bytes": 186212,
+     "sha256": "f937130bdd710d6edab408563d9db98f869a4759aee633c0ca716cbb00f58b05",
+     "triangles": 3142
     },
     {
      "level": 2,
@@ -840,8 +932,8 @@
    ],
    "destroyed": {
     "url": "./assets/free/warlike/military-ships/damaged/landing-craft.glb",
-    "bytes": 166504,
-    "sha256": "23f8abaf44aa9f81f11dd4980656ff3dc2480eabe4c719cefbce2fe9cbdb800d"
+    "bytes": 252664,
+    "sha256": "4b5c28df00b912fab8eca0f01bf0ac59c38d1709c272af22cb806f97168654e1"
    },
    "size": {
     "width": 6.28,
@@ -1068,6 +1160,10 @@
     {
      "name": "Metal",
      "color": "#4a4d50"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
     }
    ],
    "animatorController": "warlike-vehicle-controller-landing-craft",
@@ -1087,7 +1183,7 @@
     "iso": {
      "url": "./assets/free/warlike/military-ships/iso/landing-craft.png",
      "width": 582,
-     "height": 396,
+     "height": 420,
      "mask": "./assets/free/warlike/military-ships/masks/iso/landing-craft.png"
     }
    }
@@ -1099,30 +1195,30 @@
    "role": "corvette",
    "glb": {
     "url": "./assets/free/warlike/military-ships/corvette.glb",
-    "bytes": 222332,
-    "sha256": "b2460501772cb43edb24018f53aeea7889ea0a9a749aa48e36fd1265165d05a4",
-    "triangles": 3832
+    "bytes": 358552,
+    "sha256": "1f23b3feaea4e8c0e1e176037f78134a2f7011462ae445c4137fc5615bebd74f",
+    "triangles": 6312
    },
    "lods": [
     {
      "level": 1,
      "url": "./assets/free/warlike/military-ships/lod1/corvette.glb",
-     "bytes": 198912,
-     "sha256": "ec82fcd7f56b6d08ad0d7ee27a4d2f2abbdc5a2c45f43dd74cd2b3f39904c49e",
-     "triangles": 3362
+     "bytes": 265488,
+     "sha256": "94c859ce2f2b5e080234fd2f34c75e432456e41e65b11457b5a8cc15e4505d17",
+     "triangles": 4570
     },
     {
      "level": 2,
      "url": "./assets/free/warlike/military-ships/lod2/corvette.glb",
-     "bytes": 97608,
-     "sha256": "12b91e1dad58463c3747eb950faea737ef89e783b8e8b309a99347c9448f55b4",
-     "triangles": 1454
+     "bytes": 100200,
+     "sha256": "f7a199df60fe54a5aaea9922c28342dccb2655463da69f56940f83a6ce6abe4f",
+     "triangles": 1474
     }
    ],
    "destroyed": {
     "url": "./assets/free/warlike/military-ships/damaged/corvette.glb",
-    "bytes": 197684,
-    "sha256": "a9a1110a712df3e04cfb7ecec0669c82931432b70caa7c863ee4bfcbbe6b1bc1"
+    "bytes": 332712,
+    "sha256": "739966b65585043448b50e8b73496941407d7879685619d21c865f471ffedf71"
    },
    "size": {
     "width": 8.05,
@@ -1189,6 +1285,26 @@
       0,
       5.6,
       18.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Ciws",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      5.2,
+      -12
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Ciws",
+     "parent": "Ciws",
+     "pivot": [
+      0,
+      5.6,
+      -10.6
      ],
      "kind": "socket"
     },
@@ -1351,6 +1467,14 @@
      "nodes": [
       "Barrel"
      ]
+    },
+    {
+     "name": "CiwsSweep",
+     "duration": 4,
+     "loop": true,
+     "nodes": [
+      "Ciws"
+     ]
     }
    ],
    "materials": [
@@ -1393,9 +1517,13 @@
     {
      "name": "Rubber",
      "color": "#1c1c1d"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
     }
    ],
-   "animatorController": "warlike-vehicle-controller-patrol-boat",
+   "animatorController": "warlike-vehicle-controller-corvette",
    "sprites": {
     "side": {
      "url": "./assets/free/warlike/military-ships/side/corvette.png",
@@ -1424,17 +1552,17 @@
    "role": "submarine",
    "glb": {
     "url": "./assets/free/warlike/military-ships/attack-submarine.glb",
-    "bytes": 108760,
-    "sha256": "207d0eed484b7cbb08b60eba4790077b1304bc64c8de7accded35271312b1c90",
-    "triangles": 1846
+    "bytes": 226192,
+    "sha256": "6250dc9cc5aa2d060e26571479d6cff71b01d9dbf2f2031321893274eb640534",
+    "triangles": 3974
    },
    "lods": [
     {
      "level": 1,
      "url": "./assets/free/warlike/military-ships/lod1/attack-submarine.glb",
-     "bytes": 66860,
-     "sha256": "bf3063fd4818fd4962e25fcbc26736d34ec2f18cda6ff12f2073a772cf89ce3c",
-     "triangles": 1058
+     "bytes": 76680,
+     "sha256": "86e0fd36890aff71fcd8f16a9ce1c8f6980f9f187820ced634e72304c6aa73af",
+     "triangles": 1240
     },
     {
      "level": 2,
@@ -1446,8 +1574,8 @@
    ],
    "destroyed": {
     "url": "./assets/free/warlike/military-ships/damaged/attack-submarine.glb",
-    "bytes": 93512,
-    "sha256": "18f284660f33c76f79d2845fd23b0e000d5ac249ded82cb8129516dfd6dd50d8"
+    "bytes": 210212,
+    "sha256": "ec78ffbc67f52054a6c37a9750d03e97bdc21f6e32003df5176cc6a8d2e1b0e4"
    },
    "size": {
     "width": 5.2,
@@ -1638,12 +1766,16 @@
      "color": "#26282a"
     },
     {
-     "name": "Hole",
-     "color": "#070707"
-    },
-    {
      "name": "Insignia",
      "color": "#c9c4b0"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
     },
     {
      "name": "Metal",
@@ -1666,7 +1798,7 @@
     },
     "iso": {
      "url": "./assets/free/warlike/military-ships/iso/attack-submarine.png",
-     "width": 900,
+     "width": 899,
      "height": 514,
      "mask": "./assets/free/warlike/military-ships/masks/iso/attack-submarine.png"
     }

@@ -27,7 +27,7 @@ const IDLE={name:'Idle',duration:1,loop:true,tracks:[{node:'Hull',rotation:[[0,[
 const make=(spec,o)=>{const v=new Vehicle(spec,o),clips=spec.build(v)||[];return {v,clips:o.damaged?[]:[IDLE,...clips]}};
 export const sha=buffer=>createHash('sha256').update(buffer).digest('hex');
 // ---------------------------------------------------------------- Animator Controllers (the engine's own graph format)
-const LOOPING=new Set(['CameraTilt','MastScan','JetTurn','LauncherTraverse','RotorSpin','TailRotorSpin','PropSpin','RudderTurn','PlanesTilt','OutboardTurn','GunSweep','GantryMove','FlagWave','WindsockSwing','HoistTurn','SearchlightSweep','RadarSpin','Steer','TurretSweep','GunElevate','GunTraverse','SensorScan','DishScan','CraneTurn','ArmTurn','ArmDig','LampSweep','HoseUnreel']),ONE_SHOT=new Set(['Fire']);
+const LOOPING=new Set(['ElevatorsTilt','CiwsSweep','CameraTilt','MastScan','JetTurn','LauncherTraverse','RotorSpin','TailRotorSpin','PropSpin','RudderTurn','PlanesTilt','OutboardTurn','GunSweep','GantryMove','FlagWave','WindsockSwing','HoistTurn','SearchlightSweep','RadarSpin','Steer','TurretSweep','GunElevate','GunTraverse','SensorScan','DishScan','CraneTurn','ArmTurn','ArmDig','LampSweep','HoseUnreel']),ONE_SHOT=new Set(['Fire']);
 const parameterOf=clip=>clip[0].toLowerCase()+clip.slice(1);
 /**
  * Default Animator Controller of a vehicle, from its real clips: Idle is the entry; Drive and Reverse follow the

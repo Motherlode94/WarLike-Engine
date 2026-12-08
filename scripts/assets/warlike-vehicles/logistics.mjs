@@ -169,3 +169,6 @@ export const LOGISTICS=[
  G('pallet-truck','Transpalette électrique','pallet-truck','transpalette à conducteur porté, timon, fourches basses',palletTruck,['#c2261e','#2a2c2e'],1,['entrepôt','manutention']),
 ];
 
+// Shared with the lots that carry bodies on the same cabs and chassis (construction, emergency…): they take an
+// identical copy of this file, without registering this collection.
+export {P,metal,cube,setup,T,wheels,cab,chassis,boxBody,flatBody,tankBody,drive,steer,open,G};

@@ -1,0 +1,3701 @@
+{
+ "schema": "warlike.master-models.v1",
+ "collection": "WarLike Originals",
+ "units": "metres",
+ "facing": "+Z",
+ "up": "+Y",
+ "origin": "on the ground; rolling stock stands on its wheels, the track gives the rail height in Socket_RailTop",
+ "spritePixelsPerMetre": 32,
+ "bodyMotion": "in place: no clip moves Hull; the engine moves the train along the track",
+ "recolourable": [
+  "Paint1",
+  "Paint2",
+  "Paint3",
+  "Insignia"
+ ],
+ "maskEncoding": "masks/<view>/<id>.png has the size of the sprite: R, G, B = coverage of Paint1, Paint2, Paint3; Insignia = white (min of R, G, B)",
+ "palettes": {
+  "livrée · rouge": {
+   "Paint1": "#b3261e",
+   "Paint2": "#e8e2d0",
+   "Paint3": "#2b2d30"
+  },
+  "livrée · bleu": {
+   "Paint1": "#1f4f8f",
+   "Paint2": "#e8e6df",
+   "Paint3": "#3a3d42"
+  },
+  "livrée · vert": {
+   "Paint1": "#2f6b4f",
+   "Paint2": "#e0b020",
+   "Paint3": "#2b2d30"
+  },
+  "livrée · jaune": {
+   "Paint1": "#e0b020",
+   "Paint2": "#2b2d30",
+   "Paint3": "#4a4d50"
+  },
+  "livrée · blanc": {
+   "Paint1": "#e8e6df",
+   "Paint2": "#1f8f7a",
+   "Paint3": "#4a4d50"
+  },
+  "livrée · gris": {
+   "Paint1": "#6f7780",
+   "Paint2": "#c2462a",
+   "Paint3": "#2b2d30"
+  }
+ },
+ "controllers": [
+  {
+   "id": "warlike-structure-controller-diesel-locomotive",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse",
+    "DoorsOpen"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "doorsOpen",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-structure-controller-passenger-coach",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse",
+    "DoorsOpen"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "doorsOpen",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-structure-controller-boxcar",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse",
+    "DoorsOpen"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "doorsOpen",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-structure-controller-tank-wagon",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-structure-controller-tram",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse",
+    "DoorsOpen",
+    "PantographRaise"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "doorsOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "pantographRaise",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-structure-controller-barracks-tent",
+   "states": [
+    "Idle"
+   ],
+   "parameters": []
+  },
+  {
+   "id": "warlike-structure-controller-rail-signal",
+   "states": [
+    "Idle",
+    "SignalClear"
+   ],
+   "parameters": [
+    {
+     "name": "signalClear",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-structure-controller-level-crossing",
+   "states": [
+    "Idle",
+    "BarriersClose"
+   ],
+   "parameters": [
+    {
+     "name": "barriersClose",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  }
+ ],
+ "models": [
+  {
+   "id": "warlike-rail-diesel-locomotive",
+   "name": "Locomotive diesel",
+   "category": "Vehicles",
+   "role": "locomotive",
+   "glb": {
+    "url": "./assets/free/warlike/rail/diesel-locomotive.glb",
+    "bytes": 339632,
+    "sha256": "97930c7403e8f78e43c02247778bdf1c6a69555164d58439785ce02dd4274cdd",
+    "triangles": 6184
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/rail/lod1/diesel-locomotive.glb",
+     "bytes": 312352,
+     "sha256": "980994a216aa667ab47ec0185d274f9f4ec96e51f6df49c4291fd084bfce16fb",
+     "triangles": 5588
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/rail/lod2/diesel-locomotive.glb",
+     "bytes": 133424,
+     "sha256": "05c512c567816a8479a89ac20149aa15b06c436d109d9b3a557433b6a891856c",
+     "triangles": 2148
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/rail/damaged/diesel-locomotive.glb",
+    "bytes": 320220,
+    "sha256": "d71583fb0562eb442fad4ca5f1d31a78727a088aa96af77fce8b98d7b519955f"
+   },
+   "size": {
+    "width": 2.905,
+    "height": 4.608,
+    "length": 18.9
+   },
+   "bounds": {
+    "min": [
+     -1.45,
+     -0.027,
+     -9.45
+    ],
+    "max": [
+     1.455,
+     4.58,
+     9.45
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_L",
+     "parent": "Hull",
+     "pivot": [
+      1.41,
+      1.3,
+      4.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Bogie_F",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.46,
+      5.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Bogie_F_Axle1",
+     "parent": "Bogie_F",
+     "pivot": [
+      0,
+      0.46,
+      3.475
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Bogie_F_Axle2",
+     "parent": "Bogie_F",
+     "pivot": [
+      0,
+      0.46,
+      5.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Bogie_F_Axle3",
+     "parent": "Bogie_F",
+     "pivot": [
+      0,
+      0.46,
+      6.925
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Bogie_B",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.46,
+      -5.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Bogie_B_Axle1",
+     "parent": "Bogie_B",
+     "pivot": [
+      0,
+      0.46,
+      -6.925
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Bogie_B_Axle2",
+     "parent": "Bogie_B",
+     "pivot": [
+      0,
+      0.46,
+      -5.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Bogie_B_Axle3",
+     "parent": "Bogie_B",
+     "pivot": [
+      0,
+      0.46,
+      -3.475
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_CouplerBack",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.95,
+      -9.45
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_CouplerFront",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.95,
+      9.45
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0.6,
+      1.5,
+      5.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      4.3,
+      -2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Horn",
+     "parent": "Hull",
+     "pivot": [
+      0.5,
+      4.5,
+      5.6
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1.2,
+     "loop": true,
+     "nodes": [
+      "Bogie_F_Axle1",
+      "Bogie_F_Axle2",
+      "Bogie_F_Axle3",
+      "Bogie_B_Axle1",
+      "Bogie_B_Axle2",
+      "Bogie_B_Axle3"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.6,
+     "loop": true,
+     "nodes": [
+      "Bogie_F_Axle1",
+      "Bogie_F_Axle2",
+      "Bogie_F_Axle3",
+      "Bogie_B_Axle1",
+      "Bogie_B_Axle2",
+      "Bogie_B_Axle3"
+     ]
+    },
+    {
+     "name": "DoorsOpen",
+     "duration": 1,
+     "loop": false,
+     "nodes": [
+      "Door_L"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Paint1",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Paint3",
+     "color": "#2b2d30"
+    },
+    {
+     "name": "Paint2",
+     "color": "#e8e2d0"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    },
+    {
+     "name": "Insignia",
+     "color": "#c9c4b0"
+    }
+   ],
+   "animatorController": "warlike-structure-controller-diesel-locomotive",
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/rail/side/diesel-locomotive.png",
+     "width": 605,
+     "height": 150,
+     "mask": "./assets/free/warlike/rail/masks/side/diesel-locomotive.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/rail/top/diesel-locomotive.png",
+     "width": 93,
+     "height": 605,
+     "mask": "./assets/free/warlike/rail/masks/top/diesel-locomotive.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/rail/iso/diesel-locomotive.png",
+     "width": 475,
+     "height": 314,
+     "mask": "./assets/free/warlike/rail/masks/iso/diesel-locomotive.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-rail-passenger-coach",
+   "name": "Voiture voyageurs",
+   "category": "Vehicles",
+   "role": "coach",
+   "glb": {
+    "url": "./assets/free/warlike/rail/passenger-coach.glb",
+    "bytes": 347332,
+    "sha256": "58f79db66883bbaaead841c3eca72ec6813111fb1ab6102aba3aa20e64a19114",
+    "triangles": 6016
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/rail/lod1/passenger-coach.glb",
+     "bytes": 320060,
+     "sha256": "9694db42bc99a1f116c70ea95400d11f96615b3f8532b464ae76c9e45538c5fe",
+     "triangles": 5456
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/rail/lod2/passenger-coach.glb",
+     "bytes": 188136,
+     "sha256": "fd61c41fa2482f8890c0f3c87a80847fbe1bc36888291bc3d6b19fc2a6839909",
+     "triangles": 3060
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/rail/damaged/passenger-coach.glb",
+    "bytes": 306668,
+    "sha256": "16943824d8145fa9e4a4b8caad6fb593fd70fed9428212cc863b78f434c00d32"
+   },
+   "size": {
+    "width": 3.22,
+    "height": 4.207,
+    "length": 22.9
+   },
+   "bounds": {
+    "min": [
+     -1.61,
+     -0.027,
+     -11.45
+    ],
+    "max": [
+     1.61,
+     4.18,
+     11.45
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_L1a",
+     "parent": "Hull",
+     "pivot": [
+      1.48,
+      1.15,
+      -9.675
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_L1b",
+     "parent": "Hull",
+     "pivot": [
+      1.48,
+      1.15,
+      -9.125
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_R1a",
+     "parent": "Hull",
+     "pivot": [
+      -1.48,
+      1.15,
+      -9.675
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_R1b",
+     "parent": "Hull",
+     "pivot": [
+      -1.48,
+      1.15,
+      -9.125
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_L2a",
+     "parent": "Hull",
+     "pivot": [
+      1.48,
+      1.15,
+      9.125
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_L2b",
+     "parent": "Hull",
+     "pivot": [
+      1.48,
+      1.15,
+      9.675
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_R2a",
+     "parent": "Hull",
+     "pivot": [
+      -1.48,
+      1.15,
+      9.125
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_R2b",
+     "parent": "Hull",
+     "pivot": [
+      -1.48,
+      1.15,
+      9.675
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Bogie_F",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.46,
+      7.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Bogie_F_Axle1",
+     "parent": "Bogie_F",
+     "pivot": [
+      0,
+      0.46,
+      6.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Bogie_F_Axle2",
+     "parent": "Bogie_F",
+     "pivot": [
+      0,
+      0.46,
+      8.8
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Bogie_B",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.46,
+      -7.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Bogie_B_Axle1",
+     "parent": "Bogie_B",
+     "pivot": [
+      0,
+      0.46,
+      -8.8
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Bogie_B_Axle2",
+     "parent": "Bogie_B",
+     "pivot": [
+      0,
+      0.46,
+      -6.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_CouplerBack",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.95,
+      -11.45
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_CouplerFront",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.95,
+      11.45
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passengers",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.2,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Gangway",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.2,
+      11.3
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1.2,
+     "loop": true,
+     "nodes": [
+      "Bogie_F_Axle1",
+      "Bogie_F_Axle2",
+      "Bogie_B_Axle1",
+      "Bogie_B_Axle2"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.6,
+     "loop": true,
+     "nodes": [
+      "Bogie_F_Axle1",
+      "Bogie_F_Axle2",
+      "Bogie_B_Axle1",
+      "Bogie_B_Axle2"
+     ]
+    },
+    {
+     "name": "DoorsOpen",
+     "duration": 1.4,
+     "loop": false,
+     "nodes": [
+      "Door_L1a",
+      "Door_L1b",
+      "Door_R1a",
+      "Door_R1b",
+      "Door_L2a",
+      "Door_L2b",
+      "Door_R2a",
+      "Door_R2b"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#e8e2d0"
+    },
+    {
+     "name": "Paint3",
+     "color": "#3a3d42"
+    },
+    {
+     "name": "Paint2",
+     "color": "#1f4f8f"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    }
+   ],
+   "animatorController": "warlike-structure-controller-passenger-coach",
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/rail/side/passenger-coach.png",
+     "width": 733,
+     "height": 138,
+     "mask": "./assets/free/warlike/rail/masks/side/passenger-coach.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/rail/top/passenger-coach.png",
+     "width": 103,
+     "height": 733,
+     "mask": "./assets/free/warlike/rail/masks/top/passenger-coach.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/rail/iso/passenger-coach.png",
+     "width": 563,
+     "height": 363,
+     "mask": "./assets/free/warlike/rail/masks/iso/passenger-coach.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-rail-boxcar",
+   "name": "Wagon couvert",
+   "category": "Vehicles",
+   "role": "freight-wagon",
+   "glb": {
+    "url": "./assets/free/warlike/rail/boxcar.glb",
+    "bytes": 286776,
+    "sha256": "9c2407e83be37cfc3b7f509fcb8082053fc23b232545f042a5ceedcea8499896",
+    "triangles": 5104
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/rail/lod1/boxcar.glb",
+     "bytes": 263932,
+     "sha256": "bba66b74d416482de31521834696b65cb9d3b9c423a12348c6bc173f15557bb2",
+     "triangles": 4616
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/rail/lod2/boxcar.glb",
+     "bytes": 74556,
+     "sha256": "606aa040dffb944b4023d89fc4314c35034a681a8ed615d4e982bbad8f575b89",
+     "triangles": 1136
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/rail/damaged/boxcar.glb",
+    "bytes": 270532,
+    "sha256": "3563b7202efb642ad87e147a5fdb1e90d55cdc9df52f8ff0c4495dfbac71bc47"
+   },
+   "size": {
+    "width": 3.16,
+    "height": 4.197,
+    "length": 14.95
+   },
+   "bounds": {
+    "min": [
+     -1.58,
+     -0.027,
+     -7.5
+    ],
+    "max": [
+     1.58,
+     4.17,
+     7.45
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_L",
+     "parent": "Hull",
+     "pivot": [
+      1.5,
+      1.15,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.5,
+      1.15,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Bogie_F",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.46,
+      4.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Bogie_F_Axle1",
+     "parent": "Bogie_F",
+     "pivot": [
+      0,
+      0.46,
+      3.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Bogie_F_Axle2",
+     "parent": "Bogie_F",
+     "pivot": [
+      0,
+      0.46,
+      5.8
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Bogie_B",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.46,
+      -4.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Bogie_B_Axle1",
+     "parent": "Bogie_B",
+     "pivot": [
+      0,
+      0.46,
+      -5.8
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Bogie_B_Axle2",
+     "parent": "Bogie_B",
+     "pivot": [
+      0,
+      0.46,
+      -3.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_CouplerBack",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.95,
+      -7.45
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_CouplerFront",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.95,
+      7.45
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.2,
+      0
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1.2,
+     "loop": true,
+     "nodes": [
+      "Bogie_F_Axle1",
+      "Bogie_F_Axle2",
+      "Bogie_B_Axle1",
+      "Bogie_B_Axle2"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.6,
+     "loop": true,
+     "nodes": [
+      "Bogie_F_Axle1",
+      "Bogie_F_Axle2",
+      "Bogie_B_Axle1",
+      "Bogie_B_Axle2"
+     ]
+    },
+    {
+     "name": "DoorsOpen",
+     "duration": 1.6,
+     "loop": false,
+     "nodes": [
+      "Door_L",
+      "Door_R"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#7a3b22"
+    },
+    {
+     "name": "Paint3",
+     "color": "#3a3d42"
+    },
+    {
+     "name": "Paint2",
+     "color": "#5c2c1a"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Insignia",
+     "color": "#c9c4b0"
+    }
+   ],
+   "animatorController": "warlike-structure-controller-boxcar",
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/rail/side/boxcar.png",
+     "width": 479,
+     "height": 138,
+     "mask": "./assets/free/warlike/rail/masks/side/boxcar.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/rail/top/boxcar.png",
+     "width": 101,
+     "height": 479,
+     "mask": "./assets/free/warlike/rail/masks/top/boxcar.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/rail/iso/boxcar.png",
+     "width": 383,
+     "height": 282,
+     "mask": "./assets/free/warlike/rail/masks/iso/boxcar.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-rail-tank-wagon",
+   "name": "Wagon-citerne",
+   "category": "Vehicles",
+   "role": "freight-wagon",
+   "glb": {
+    "url": "./assets/free/warlike/rail/tank-wagon.glb",
+    "bytes": 178520,
+    "sha256": "ae7c8faa15986759485e429a01588950be2e7f56b5287f241fa272e78540a12c",
+    "triangles": 3380
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/rail/lod1/tank-wagon.glb",
+     "bytes": 154216,
+     "sha256": "f9b6c0c527612889154870939dce872a2109615565fc908033fcf505115a1166",
+     "triangles": 2832
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/rail/lod2/tank-wagon.glb",
+     "bytes": 60344,
+     "sha256": "ce4ab7619ed8fc9ccaf71b3aa80502ced5336669f3efcb3ce41c722c011154b9",
+     "triangles": 980
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/rail/damaged/tank-wagon.glb",
+    "bytes": 174264,
+    "sha256": "574a77b6fce2222ec18c672f84e337cae26018975e8920a47df15659e2539735"
+   },
+   "size": {
+    "width": 2.732,
+    "height": 4.495,
+    "length": 14.9
+   },
+   "bounds": {
+    "min": [
+     -1.366,
+     -0.027,
+     -7.45
+    ],
+    "max": [
+     1.366,
+     4.467,
+     7.45
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Bogie_F",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.46,
+      4.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Bogie_F_Axle1",
+     "parent": "Bogie_F",
+     "pivot": [
+      0,
+      0.46,
+      3.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Bogie_F_Axle2",
+     "parent": "Bogie_F",
+     "pivot": [
+      0,
+      0.46,
+      5.8
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Bogie_B",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.46,
+      -4.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Bogie_B_Axle1",
+     "parent": "Bogie_B",
+     "pivot": [
+      0,
+      0.46,
+      -5.8
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Bogie_B_Axle2",
+     "parent": "Bogie_B",
+     "pivot": [
+      0,
+      0.46,
+      -3.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_CouplerBack",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.95,
+      -7.45
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_CouplerFront",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.95,
+      7.45
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Hose",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.65,
+      -1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.6,
+      0
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1.2,
+     "loop": true,
+     "nodes": [
+      "Bogie_F_Axle1",
+      "Bogie_F_Axle2",
+      "Bogie_B_Axle1",
+      "Bogie_B_Axle2"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.6,
+     "loop": true,
+     "nodes": [
+      "Bogie_F_Axle1",
+      "Bogie_F_Axle2",
+      "Bogie_B_Axle1",
+      "Bogie_B_Axle2"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Paint1",
+     "color": "#4a4d50"
+    },
+    {
+     "name": "Paint3",
+     "color": "#2b2d30"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    },
+    {
+     "name": "Paint2",
+     "color": "#e0b020"
+    },
+    {
+     "name": "Insignia",
+     "color": "#c9c4b0"
+    }
+   ],
+   "animatorController": "warlike-structure-controller-tank-wagon",
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/rail/side/tank-wagon.png",
+     "width": 478,
+     "height": 147,
+     "mask": "./assets/free/warlike/rail/masks/side/tank-wagon.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/rail/top/tank-wagon.png",
+     "width": 88,
+     "height": 478,
+     "mask": "./assets/free/warlike/rail/masks/top/tank-wagon.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/rail/iso/tank-wagon.png",
+     "width": 382,
+     "height": 259,
+     "mask": "./assets/free/warlike/rail/masks/iso/tank-wagon.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-rail-container-wagon",
+   "name": "Wagon porte-conteneurs",
+   "category": "Vehicles",
+   "role": "freight-wagon",
+   "glb": {
+    "url": "./assets/free/warlike/rail/container-wagon.glb",
+    "bytes": 326660,
+    "sha256": "8b066ada36e2302b1609852bee02c252ecc0b113ae0ef25755312d7c7ddd3add",
+    "triangles": 5904
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/rail/lod1/container-wagon.glb",
+     "bytes": 313920,
+     "sha256": "4200e8407a8c8fa8aef0730590c55f48d28dba532fb7a753a3e02fbf7ab15add",
+     "triangles": 5600
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/rail/lod2/container-wagon.glb",
+     "bytes": 62504,
+     "sha256": "4c05626b65fc5fd74ca73bc7bafa5afcf44466f5edda562665d6a673a30726d8",
+     "triangles": 976
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/rail/damaged/container-wagon.glb",
+    "bytes": 310036,
+    "sha256": "e7e7368f7c3ba88ff2ca62f321a916012969d362f6af374d46643248ee928927"
+   },
+   "size": {
+    "width": 2.7,
+    "height": 3.848,
+    "length": 14.9
+   },
+   "bounds": {
+    "min": [
+     -1.35,
+     -0.027,
+     -7.45
+    ],
+    "max": [
+     1.35,
+     3.82,
+     7.45
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Container1",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.22,
+      3.15
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Container2",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.22,
+      -3.15
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Bogie_F",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.46,
+      4.8
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Bogie_F_Axle1",
+     "parent": "Bogie_F",
+     "pivot": [
+      0,
+      0.46,
+      3.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Bogie_F_Axle2",
+     "parent": "Bogie_F",
+     "pivot": [
+      0,
+      0.46,
+      6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Bogie_B",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.46,
+      -4.8
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Bogie_B_Axle1",
+     "parent": "Bogie_B",
+     "pivot": [
+      0,
+      0.46,
+      -6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Bogie_B_Axle2",
+     "parent": "Bogie_B",
+     "pivot": [
+      0,
+      0.46,
+      -3.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_CouplerBack",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.95,
+      -7.45
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_CouplerFront",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.95,
+      7.45
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.22,
+      0
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1.2,
+     "loop": true,
+     "nodes": [
+      "Bogie_F_Axle1",
+      "Bogie_F_Axle2",
+      "Bogie_B_Axle1",
+      "Bogie_B_Axle2"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.6,
+     "loop": true,
+     "nodes": [
+      "Bogie_F_Axle1",
+      "Bogie_F_Axle2",
+      "Bogie_B_Axle1",
+      "Bogie_B_Axle2"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    },
+    {
+     "name": "Paint2",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Insignia",
+     "color": "#c9c4b0"
+    },
+    {
+     "name": "Paint3",
+     "color": "#1f4f8f"
+    }
+   ],
+   "animatorController": "warlike-structure-controller-tank-wagon",
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/rail/side/container-wagon.png",
+     "width": 478,
+     "height": 127,
+     "mask": "./assets/free/warlike/rail/masks/side/container-wagon.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/rail/top/container-wagon.png",
+     "width": 86,
+     "height": 478,
+     "mask": "./assets/free/warlike/rail/masks/top/container-wagon.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/rail/iso/container-wagon.png",
+     "width": 382,
+     "height": 267,
+     "mask": "./assets/free/warlike/rail/masks/iso/container-wagon.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-rail-metro-car",
+   "name": "Rame de métro (motrice)",
+   "category": "Vehicles",
+   "role": "metro",
+   "glb": {
+    "url": "./assets/free/warlike/rail/metro-car.glb",
+    "bytes": 410768,
+    "sha256": "50a63469e9f78ba646bd3d873ec90e2123b858ea274a58abe2e64b00c406fba9",
+    "triangles": 7036
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/rail/lod1/metro-car.glb",
+     "bytes": 386864,
+     "sha256": "847b83ee7b094ae1bf62b7e7694b5be1114b8411f51d6cce12051fe47758124f",
+     "triangles": 6540
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/rail/lod2/metro-car.glb",
+     "bytes": 210164,
+     "sha256": "c7f99b91ec9e1794f4f3251f6f6817a5def3ca2836f44eb805d1163ed195f9ab",
+     "triangles": 3376
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/rail/damaged/metro-car.glb",
+    "bytes": 355372,
+    "sha256": "910ea875bec916e2dc9e084da48b318124937babf1029a6b31092d8ebbe56b8f"
+   },
+   "size": {
+    "width": 2.95,
+    "height": 3.858,
+    "length": 18.9
+   },
+   "bounds": {
+    "min": [
+     -1.475,
+     -0.028,
+     -9.45
+    ],
+    "max": [
+     1.475,
+     3.83,
+     9.45
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_L1a",
+     "parent": "Hull",
+     "pivot": [
+      1.43,
+      1.05,
+      -5.825
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_L1b",
+     "parent": "Hull",
+     "pivot": [
+      1.43,
+      1.05,
+      -5.175
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_R1a",
+     "parent": "Hull",
+     "pivot": [
+      -1.43,
+      1.05,
+      -5.825
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_R1b",
+     "parent": "Hull",
+     "pivot": [
+      -1.43,
+      1.05,
+      -5.175
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_L2a",
+     "parent": "Hull",
+     "pivot": [
+      1.43,
+      1.05,
+      -0.325
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_L2b",
+     "parent": "Hull",
+     "pivot": [
+      1.43,
+      1.05,
+      0.325
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_R2a",
+     "parent": "Hull",
+     "pivot": [
+      -1.43,
+      1.05,
+      -0.325
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_R2b",
+     "parent": "Hull",
+     "pivot": [
+      -1.43,
+      1.05,
+      0.325
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_L3a",
+     "parent": "Hull",
+     "pivot": [
+      1.43,
+      1.05,
+      5.175
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_L3b",
+     "parent": "Hull",
+     "pivot": [
+      1.43,
+      1.05,
+      5.825
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_R3a",
+     "parent": "Hull",
+     "pivot": [
+      -1.43,
+      1.05,
+      5.175
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_R3b",
+     "parent": "Hull",
+     "pivot": [
+      -1.43,
+      1.05,
+      5.825
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Bogie_F",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.42,
+      6.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Bogie_F_Axle1",
+     "parent": "Bogie_F",
+     "pivot": [
+      0,
+      0.42,
+      5.15
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Bogie_F_Axle2",
+     "parent": "Bogie_F",
+     "pivot": [
+      0,
+      0.42,
+      7.25
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Bogie_B",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.42,
+      -6.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Bogie_B_Axle1",
+     "parent": "Bogie_B",
+     "pivot": [
+      0,
+      0.42,
+      -7.25
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Bogie_B_Axle2",
+     "parent": "Bogie_B",
+     "pivot": [
+      0,
+      0.42,
+      -5.15
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_CouplerBack",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.8,
+      -9.45
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_CouplerFront",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.8,
+      9.45
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.1,
+      8
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passengers",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.05,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_ThirdRail",
+     "parent": "Hull",
+     "pivot": [
+      1.2375,
+      0.25,
+      5.8
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1.2,
+     "loop": true,
+     "nodes": [
+      "Bogie_F_Axle1",
+      "Bogie_F_Axle2",
+      "Bogie_B_Axle1",
+      "Bogie_B_Axle2"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.6,
+     "loop": true,
+     "nodes": [
+      "Bogie_F_Axle1",
+      "Bogie_F_Axle2",
+      "Bogie_B_Axle1",
+      "Bogie_B_Axle2"
+     ]
+    },
+    {
+     "name": "DoorsOpen",
+     "duration": 1.4,
+     "loop": false,
+     "nodes": [
+      "Door_L1a",
+      "Door_L1b",
+      "Door_R1a",
+      "Door_R1b",
+      "Door_L2a",
+      "Door_L2b",
+      "Door_R2a",
+      "Door_R2b",
+      "Door_L3a",
+      "Door_L3b",
+      "Door_R3a",
+      "Door_R3b"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "Paint3",
+     "color": "#4a4d50"
+    },
+    {
+     "name": "Paint2",
+     "color": "#1f8f7a"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "SafetyYellow",
+     "color": "#e0b020"
+    },
+    {
+     "name": "Insignia",
+     "color": "#c9c4b0"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    }
+   ],
+   "animatorController": "warlike-structure-controller-passenger-coach",
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/rail/side/metro-car.png",
+     "width": 605,
+     "height": 127,
+     "mask": "./assets/free/warlike/rail/masks/side/metro-car.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/rail/top/metro-car.png",
+     "width": 95,
+     "height": 605,
+     "mask": "./assets/free/warlike/rail/masks/top/metro-car.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/rail/iso/metro-car.png",
+     "width": 473,
+     "height": 309,
+     "mask": "./assets/free/warlike/rail/masks/iso/metro-car.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-rail-tram",
+   "name": "Tramway",
+   "category": "Vehicles",
+   "role": "tram",
+   "glb": {
+    "url": "./assets/free/warlike/rail/tram.glb",
+    "bytes": 464188,
+    "sha256": "259d9ecef2c627043e69634d705f2c52952cfce2d43f2941936aff5b9c44fae7",
+    "triangles": 7960
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/rail/lod1/tram.glb",
+     "bytes": 437680,
+     "sha256": "bd0cc2187575bd37c8224f90d6d39a4027f70cf4fc91390b960be403b7c29424",
+     "triangles": 7396
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/rail/lod2/tram.glb",
+     "bytes": 247732,
+     "sha256": "27dbe16de55fc901a449841bcda8950d19053e6e0ed352510c394c13deeed1d6",
+     "triangles": 3976
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/rail/damaged/tram.glb",
+    "bytes": 402372,
+    "sha256": "3674f71d4fcb7a1e99b8f334d450bd97d3b6e07545f33f9cb2a81505de9290b6"
+   },
+   "size": {
+    "width": 2.55,
+    "height": 4.216,
+    "length": 21.81
+   },
+   "bounds": {
+    "min": [
+     -1.275,
+     -0.031,
+     -10.905
+    ],
+    "max": [
+     1.275,
+     4.185,
+     10.905
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_L1a",
+     "parent": "Hull",
+     "pivot": [
+      1.23,
+      0.5,
+      -5.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_L1b",
+     "parent": "Hull",
+     "pivot": [
+      1.23,
+      0.5,
+      -4.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_R1a",
+     "parent": "Hull",
+     "pivot": [
+      -1.23,
+      0.5,
+      -5.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_R1b",
+     "parent": "Hull",
+     "pivot": [
+      -1.23,
+      0.5,
+      -4.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_L2a",
+     "parent": "Hull",
+     "pivot": [
+      1.23,
+      0.5,
+      -0.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_L2b",
+     "parent": "Hull",
+     "pivot": [
+      1.23,
+      0.5,
+      0.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_R2a",
+     "parent": "Hull",
+     "pivot": [
+      -1.23,
+      0.5,
+      -0.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_R2b",
+     "parent": "Hull",
+     "pivot": [
+      -1.23,
+      0.5,
+      0.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_L3a",
+     "parent": "Hull",
+     "pivot": [
+      1.23,
+      0.5,
+      4.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_L3b",
+     "parent": "Hull",
+     "pivot": [
+      1.23,
+      0.5,
+      5.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_R3a",
+     "parent": "Hull",
+     "pivot": [
+      -1.23,
+      0.5,
+      4.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_R3b",
+     "parent": "Hull",
+     "pivot": [
+      -1.23,
+      0.5,
+      5.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Pantograph",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.5,
+      -0.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Wire",
+     "parent": "Pantograph",
+     "pivot": [
+      0,
+      4.2,
+      -0.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Bogie_F",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.3,
+      7.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Bogie_F_Axle1",
+     "parent": "Bogie_F",
+     "pivot": [
+      0,
+      0.3,
+      6.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Bogie_F_Axle2",
+     "parent": "Bogie_F",
+     "pivot": [
+      0,
+      0.3,
+      8.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Bogie_M",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.3,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Bogie_M_Axle1",
+     "parent": "Bogie_M",
+     "pivot": [
+      0,
+      0.3,
+      -0.9
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Bogie_M_Axle2",
+     "parent": "Bogie_M",
+     "pivot": [
+      0,
+      0.3,
+      0.9
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Bogie_B",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.3,
+      -7.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Bogie_B_Axle1",
+     "parent": "Bogie_B",
+     "pivot": [
+      0,
+      0.3,
+      -8.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Bogie_B_Axle2",
+     "parent": "Bogie_B",
+     "pivot": [
+      0,
+      0.3,
+      -6.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.6,
+      9.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passengers",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.5,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_CouplerFront",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.6,
+      11.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_CouplerBack",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.6,
+      -11.2
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1.2,
+     "loop": true,
+     "nodes": [
+      "Bogie_F_Axle1",
+      "Bogie_F_Axle2",
+      "Bogie_M_Axle1",
+      "Bogie_M_Axle2",
+      "Bogie_B_Axle1",
+      "Bogie_B_Axle2"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.6,
+     "loop": true,
+     "nodes": [
+      "Bogie_F_Axle1",
+      "Bogie_F_Axle2",
+      "Bogie_M_Axle1",
+      "Bogie_M_Axle2",
+      "Bogie_B_Axle1",
+      "Bogie_B_Axle2"
+     ]
+    },
+    {
+     "name": "DoorsOpen",
+     "duration": 1.4,
+     "loop": false,
+     "nodes": [
+      "Door_L1a",
+      "Door_L1b",
+      "Door_R1a",
+      "Door_R1b",
+      "Door_L2a",
+      "Door_L2b",
+      "Door_R2a",
+      "Door_R2b",
+      "Door_L3a",
+      "Door_L3b",
+      "Door_R3a",
+      "Door_R3b"
+     ]
+    },
+    {
+     "name": "PantographRaise",
+     "duration": 1.5,
+     "loop": false,
+     "nodes": [
+      "Pantograph"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "Paint3",
+     "color": "#3a3d42"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Paint2",
+     "color": "#c2462a"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    },
+    {
+     "name": "SafetyYellow",
+     "color": "#e0b020"
+    },
+    {
+     "name": "Insignia",
+     "color": "#c9c4b0"
+    }
+   ],
+   "animatorController": "warlike-structure-controller-tram",
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/rail/side/tram.png",
+     "width": 698,
+     "height": 138,
+     "mask": "./assets/free/warlike/rail/masks/side/tram.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/rail/top/tram.png",
+     "width": 82,
+     "height": 698,
+     "mask": "./assets/free/warlike/rail/masks/top/tram.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/rail/iso/tram.png",
+     "width": 548,
+     "height": 338,
+     "mask": "./assets/free/warlike/rail/masks/iso/tram.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-rail-track-straight",
+   "name": "Voie droite (10 m)",
+   "category": "Props",
+   "role": "track",
+   "glb": {
+    "url": "./assets/free/warlike/rail/track-straight.glb",
+    "bytes": 310228,
+    "sha256": "14ca77a4a8208074d9b269c784a3691b2e96c38e42dfe35ddb98a87aa825f16d",
+    "triangles": 5548
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/rail/lod1/track-straight.glb",
+     "bytes": 85976,
+     "sha256": "c6782aa8f7a0fbdf2bf50d66583d2923add5b434f7e872ef8071df54670b2aa1",
+     "triangles": 1452
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/rail/lod2/track-straight.glb",
+     "bytes": 36344,
+     "sha256": "322fea3b6ee7155d8c1428d55fc235be7ca405fe6dde5fa39020944b54c0767f",
+     "triangles": 576
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/rail/damaged/track-straight.glb",
+    "bytes": 309816,
+    "sha256": "17d3f0384edd62dfbc6a987605888bc163b3e95fe1702b65e1e5d72e7d39a10f"
+   },
+   "size": {
+    "width": 4.6,
+    "height": 0.32,
+    "length": 10
+   },
+   "bounds": {
+    "min": [
+     -2.3,
+     0,
+     -5
+    ],
+    "max": [
+     2.3,
+     0.32,
+     5
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_RailTop",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.32,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_TrackStart",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.32,
+      -5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_TrackEnd",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.32,
+      5
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Ballast",
+     "color": "#6f6a62"
+    },
+    {
+     "name": "Wood",
+     "color": "#6b4a2a"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    }
+   ],
+   "animatorController": "warlike-structure-controller-barracks-tent",
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/rail/side/track-straight.png",
+     "width": 320,
+     "height": 18,
+     "mask": "./assets/free/warlike/rail/masks/side/track-straight.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/rail/top/track-straight.png",
+     "width": 148,
+     "height": 320,
+     "mask": "./assets/free/warlike/rail/masks/top/track-straight.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/rail/iso/track-straight.png",
+     "width": 330,
+     "height": 171,
+     "mask": "./assets/free/warlike/rail/masks/iso/track-straight.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-rail-buffer-stop",
+   "name": "Heurtoir",
+   "category": "Props",
+   "role": "track",
+   "glb": {
+    "url": "./assets/free/warlike/rail/buffer-stop.glb",
+    "bytes": 81644,
+    "sha256": "4bdb15c20b267dbe00e67da29dfe6e93f2520bad500acc7eee383f73f3705fd8",
+    "triangles": 1416
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/rail/lod1/buffer-stop.glb",
+     "bytes": 81664,
+     "sha256": "fc84e9322cb7b7389f2eaef5950302ca96a0b14390fd8050c709749ce6f6f168",
+     "triangles": 1416
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/rail/lod2/buffer-stop.glb",
+     "bytes": 47892,
+     "sha256": "1f79339a86a33ec6932b484974db2a087b11fb3903fd4dc4f8d0fae7e892ca64",
+     "triangles": 800
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/rail/damaged/buffer-stop.glb",
+    "bytes": 81824,
+    "sha256": "5c66de381ce8f11043003edbd81f24b534cbf984a0fcbcb81173af8054acfc35"
+   },
+   "size": {
+    "width": 3.8,
+    "height": 2.1,
+    "length": 5
+   },
+   "bounds": {
+    "min": [
+     -1.9,
+     0,
+     -2.5
+    ],
+    "max": [
+     1.9,
+     2.1,
+     2.5
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_RailTop",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.32,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_TrackEnd",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.32,
+      -2.5
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Ballast",
+     "color": "#6f6a62"
+    },
+    {
+     "name": "Wood",
+     "color": "#6b4a2a"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Insignia",
+     "color": "#c9c4b0"
+    }
+   ],
+   "animatorController": "warlike-structure-controller-barracks-tent",
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/rail/side/buffer-stop.png",
+     "width": 160,
+     "height": 72,
+     "mask": "./assets/free/warlike/rail/masks/side/buffer-stop.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/rail/top/buffer-stop.png",
+     "width": 122,
+     "height": 160,
+     "mask": "./assets/free/warlike/rail/masks/top/buffer-stop.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/rail/iso/buffer-stop.png",
+     "width": 200,
+     "height": 106,
+     "mask": "./assets/free/warlike/rail/masks/iso/buffer-stop.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-rail-rail-signal",
+   "name": "Signal ferroviaire",
+   "category": "Props",
+   "role": "signal",
+   "glb": {
+    "url": "./assets/free/warlike/rail/rail-signal.glb",
+    "bytes": 72320,
+    "sha256": "517a031345496f9caa7f1fca7f699746c7319d5efa8638a6a68746a43af05081",
+    "triangles": 1240
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/rail/lod1/rail-signal.glb",
+     "bytes": 70836,
+     "sha256": "a0b035c7f71517b159bd26ab75ef6e225f233aa0ed79280045e781850c23617e",
+     "triangles": 1204
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/rail/lod2/rail-signal.glb",
+     "bytes": 20528,
+     "sha256": "65eaa30100ac82a370c8d69a38953d2e83241baa241c91f329004cf3189969aa",
+     "triangles": 292
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/rail/damaged/rail-signal.glb",
+    "bytes": 70716,
+    "sha256": "818466dae789b3f084e9488b3211096ab6977a5dfb1c595b3b9ba72748ab6aab"
+   },
+   "size": {
+    "width": 1.9,
+    "height": 6.1,
+    "length": 0.83
+   },
+   "bounds": {
+    "min": [
+     -0.4,
+     0,
+     -0.4
+    ],
+    "max": [
+     1.5,
+     6.1,
+     0.43
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Arm",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      5.9,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      4.6,
+      0.3
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "SignalClear",
+     "duration": 1,
+     "loop": false,
+     "nodes": [
+      "Arm"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Concrete",
+     "color": "#8a8d8f"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "SafetyYellow",
+     "color": "#e0b020"
+    },
+    {
+     "name": "SignalGreen",
+     "color": "#2fb060"
+    },
+    {
+     "name": "Insignia",
+     "color": "#c9c4b0"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    }
+   ],
+   "animatorController": "warlike-structure-controller-rail-signal",
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/rail/side/rail-signal.png",
+     "width": 27,
+     "height": 196,
+     "mask": "./assets/free/warlike/rail/masks/side/rail-signal.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/rail/top/rail-signal.png",
+     "width": 61,
+     "height": 27,
+     "mask": "./assets/free/warlike/rail/masks/top/rail-signal.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/rail/iso/rail-signal.png",
+     "width": 54,
+     "height": 192,
+     "mask": "./assets/free/warlike/rail/masks/iso/rail-signal.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-rail-level-crossing",
+   "name": "Passage à niveau",
+   "category": "Props",
+   "role": "crossing",
+   "glb": {
+    "url": "./assets/free/warlike/rail/level-crossing.glb",
+    "bytes": 200828,
+    "sha256": "82f2a72595867471d1ed89d43cdf90138fcf5e075eb4206fc2005b97a2a9da9e",
+    "triangles": 3504
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/rail/lod1/level-crossing.glb",
+     "bytes": 198832,
+     "sha256": "4c5d8b924a41fc82fcd1cf0aaf395ec7c5b529e79f7608f40e3977c340dec648",
+     "triangles": 3456
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/rail/lod2/level-crossing.glb",
+     "bytes": 124456,
+     "sha256": "a35a2d9343ce3a957da72b1c643ebeac64fe56556c53bf8a864f0fcaf1167665",
+     "triangles": 2108
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/rail/damaged/level-crossing.glb",
+    "bytes": 200184,
+    "sha256": "1d92f54e838579a8da672b598f26ab9498912438d6345c753f9a13952e1b23f2"
+   },
+   "size": {
+    "width": 9,
+    "height": 3.656,
+    "length": 10
+   },
+   "bounds": {
+    "min": [
+     -4.5,
+     -0.019,
+     -5
+    ],
+    "max": [
+     4.5,
+     3.637,
+     5
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Barrier_L",
+     "parent": "Hull",
+     "pivot": [
+      3.4,
+      1.2,
+      -2.8
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Barrier_R",
+     "parent": "Hull",
+     "pivot": [
+      -3.4,
+      1.2,
+      2.8
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_RailTop",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.32,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Road",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.32,
+      0
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "BarriersClose",
+     "duration": 2.4,
+     "loop": false,
+     "nodes": [
+      "Barrier_L",
+      "Barrier_R"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Ballast",
+     "color": "#6f6a62"
+    },
+    {
+     "name": "Wood",
+     "color": "#6b4a2a"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "ConcreteDark",
+     "color": "#6d7073"
+    },
+    {
+     "name": "Insignia",
+     "color": "#c9c4b0"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    }
+   ],
+   "animatorController": "warlike-structure-controller-level-crossing",
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/rail/side/level-crossing.png",
+     "width": 320,
+     "height": 135,
+     "mask": "./assets/free/warlike/rail/masks/side/level-crossing.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/rail/top/level-crossing.png",
+     "width": 288,
+     "height": 320,
+     "mask": "./assets/free/warlike/rail/masks/top/level-crossing.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/rail/iso/level-crossing.png",
+     "width": 348,
+     "height": 193,
+     "mask": "./assets/free/warlike/rail/masks/iso/level-crossing.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-rail-catenary-mast",
+   "name": "Poteau caténaire",
+   "category": "Props",
+   "role": "catenary",
+   "glb": {
+    "url": "./assets/free/warlike/rail/catenary-mast.glb",
+    "bytes": 28124,
+    "sha256": "de7224c64373f865cc029149282aa3328dbb07fb40b007ea711313a0b9dab866",
+    "triangles": 552
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/rail/lod1/catenary-mast.glb",
+     "bytes": 27804,
+     "sha256": "0e2e4fee9a54af98727b2f021da638d5951132e46acba7d18b8fcbb7765bf98e",
+     "triangles": 544
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/rail/lod2/catenary-mast.glb",
+     "bytes": 9576,
+     "sha256": "8f5dbdfb63c3c49ae87ecb2344d84100275be52d2cc3d7ee87826dd0ec00eaa7",
+     "triangles": 144
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/rail/damaged/catenary-mast.glb",
+    "bytes": 27708,
+    "sha256": "3080be148101344c15d3003b77ee30868004327f71207e737bcebd31fc7fcf4b"
+   },
+   "size": {
+    "width": 3.32,
+    "height": 7.415,
+    "length": 10.011
+   },
+   "bounds": {
+    "min": [
+     -0.02,
+     0,
+     -5.008
+    ],
+    "max": [
+     3.3,
+     7.415,
+     5.003
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Wire",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      5.7,
+      0
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Concrete",
+     "color": "#8a8d8f"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    },
+    {
+     "name": "Insignia",
+     "color": "#c9c4b0"
+    }
+   ],
+   "animatorController": "warlike-structure-controller-barracks-tent",
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/rail/side/catenary-mast.png",
+     "width": 321,
+     "height": 237,
+     "mask": "./assets/free/warlike/rail/masks/side/catenary-mast.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/rail/top/catenary-mast.png",
+     "width": 107,
+     "height": 321,
+     "mask": "./assets/free/warlike/rail/masks/top/catenary-mast.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/rail/iso/catenary-mast.png",
+     "width": 227,
+     "height": 238,
+     "mask": "./assets/free/warlike/rail/masks/iso/catenary-mast.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-rail-station-platform",
+   "name": "Quai de gare",
+   "category": "Buildings",
+   "role": "station",
+   "glb": {
+    "url": "./assets/free/warlike/rail/station-platform.glb",
+    "bytes": 252948,
+    "sha256": "25e71a73706735ac7cce624640ec55e7af4ddc068d3f8b2ea9f4018665e49416",
+    "triangles": 4436
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/rail/lod1/station-platform.glb",
+     "bytes": 252304,
+     "sha256": "a4bc76c9a0596593df8653f31f7460ab6d627855a506dc7d09ebee761ead5b40",
+     "triangles": 4420
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/rail/lod2/station-platform.glb",
+     "bytes": 94676,
+     "sha256": "e5ffc5d8b8ed1f12783dc16bc42b1e3d7eac33201daca1878f9c46615b9f81a0",
+     "triangles": 1584
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/rail/damaged/station-platform.glb",
+    "bytes": 248968,
+    "sha256": "d3b049bcd627d69729de4f2016436578c93779cbca0d1f93d07386b4eb262af4"
+   },
+   "size": {
+    "width": 8.8,
+    "height": 5.5,
+    "length": 20
+   },
+   "bounds": {
+    "min": [
+     -1.9,
+     0,
+     -10
+    ],
+    "max": [
+     6.9,
+     5.5,
+     10
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_RailTop",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.32,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passengers",
+     "parent": "Hull",
+     "pivot": [
+      3.6,
+      1,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Doors",
+     "parent": "Hull",
+     "pivot": [
+      1.75,
+      1,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Entrance",
+     "parent": "Hull",
+     "pivot": [
+      6.9,
+      0,
+      -9
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Concrete",
+     "color": "#8a8d8f"
+    },
+    {
+     "name": "SafetyYellow",
+     "color": "#e0b020"
+    },
+    {
+     "name": "ConcreteDark",
+     "color": "#6d7073"
+    },
+    {
+     "name": "Paint2",
+     "color": "#1f4f8f"
+    },
+    {
+     "name": "Paint3",
+     "color": "#3a3d42"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Wood",
+     "color": "#6b4a2a"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Insignia",
+     "color": "#c9c4b0"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Ballast",
+     "color": "#6f6a62"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    }
+   ],
+   "animatorController": "warlike-structure-controller-barracks-tent",
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/rail/side/station-platform.png",
+     "width": 640,
+     "height": 194,
+     "mask": "./assets/free/warlike/rail/masks/side/station-platform.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/rail/top/station-platform.png",
+     "width": 282,
+     "height": 640,
+     "mask": "./assets/free/warlike/rail/masks/top/station-platform.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/rail/iso/station-platform.png",
+     "width": 625,
+     "height": 463,
+     "mask": "./assets/free/warlike/rail/masks/iso/station-platform.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-rail-metro-entrance",
+   "name": "Bouche de métro",
+   "category": "Buildings",
+   "role": "station",
+   "glb": {
+    "url": "./assets/free/warlike/rail/metro-entrance.glb",
+    "bytes": 89176,
+    "sha256": "94850a7fabe0e6733d779db0c567edb93820249c926fe2ac1413c90e39e45752",
+    "triangles": 1584
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/rail/lod1/metro-entrance.glb",
+     "bytes": 89200,
+     "sha256": "176b74963467a24c9f58efc4a959a3b476ac0de99372a14f1f53df0676d77dc4",
+     "triangles": 1584
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/rail/lod2/metro-entrance.glb",
+     "bytes": 34544,
+     "sha256": "7c693b920d3c6236425c50c399f50d86130a8f0acf3e0eb6ca4d63e36e76d732",
+     "triangles": 616
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/rail/damaged/metro-entrance.glb",
+    "bytes": 84580,
+    "sha256": "f09f15bc04141ee86ea3d71814040a2520cf821cfe5033e87572845984620f12"
+   },
+   "size": {
+    "width": 5,
+    "height": 3.88,
+    "length": 7.4
+   },
+   "bounds": {
+    "min": [
+     -2.5,
+     0,
+     -3.7
+    ],
+    "max": [
+     2.5,
+     3.88,
+     3.7
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Entrance",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.08,
+      2.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Stairs",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.08,
+      -2.6
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "ConcreteDark",
+     "color": "#6d7073"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "Concrete",
+     "color": "#8a8d8f"
+    },
+    {
+     "name": "Paint2",
+     "color": "#1f4f8f"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Insignia",
+     "color": "#c9c4b0"
+    },
+    {
+     "name": "Paint3",
+     "color": "#3a3d42"
+    }
+   ],
+   "animatorController": "warlike-structure-controller-barracks-tent",
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/rail/side/metro-entrance.png",
+     "width": 238,
+     "height": 134,
+     "mask": "./assets/free/warlike/rail/masks/side/metro-entrance.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/rail/top/metro-entrance.png",
+     "width": 160,
+     "height": 238,
+     "mask": "./assets/free/warlike/rail/masks/top/metro-entrance.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/rail/iso/metro-entrance.png",
+     "width": 280,
+     "height": 220,
+     "mask": "./assets/free/warlike/rail/masks/iso/metro-entrance.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-rail-tram-stop",
+   "name": "Arrêt de tramway",
+   "category": "Buildings",
+   "role": "station",
+   "glb": {
+    "url": "./assets/free/warlike/rail/tram-stop.glb",
+    "bytes": 85684,
+    "sha256": "4b6cf9f8ccee67b4ea0c0c2cf2435aac2c47fe9d1afb507f86091dab0c61b775",
+    "triangles": 1416
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/rail/lod1/tram-stop.glb",
+     "bytes": 85704,
+     "sha256": "38c5637892b90c59163c1dcfda06844710caf6f09953346807167b35f106d94b",
+     "triangles": 1416
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/rail/lod2/tram-stop.glb",
+     "bytes": 44320,
+     "sha256": "3e7b68cab3fb0b29cabceb0f76b36507cb030aa7a86594d41d3897134ef3943a",
+     "triangles": 700
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/rail/damaged/tram-stop.glb",
+    "bytes": 66424,
+    "sha256": "4a32a37c42fd59113e036141a7190263f78d11ebce5bdccf93efced0c20efe8d"
+   },
+   "size": {
+    "width": 6.25,
+    "height": 4.3,
+    "length": 12
+   },
+   "bounds": {
+    "min": [
+     -1.45,
+     0,
+     -6
+    ],
+    "max": [
+     4.8,
+     4.3,
+     6
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_RailTop",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.3,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passengers",
+     "parent": "Hull",
+     "pivot": [
+      2.8,
+      0.3,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Doors",
+     "parent": "Hull",
+     "pivot": [
+      1.5,
+      0.3,
+      0
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Concrete",
+     "color": "#8a8d8f"
+    },
+    {
+     "name": "SafetyYellow",
+     "color": "#e0b020"
+    },
+    {
+     "name": "ConcreteDark",
+     "color": "#6d7073"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    },
+    {
+     "name": "Paint2",
+     "color": "#1f4f8f"
+    },
+    {
+     "name": "Paint3",
+     "color": "#3a3d42"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Wood",
+     "color": "#6b4a2a"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Insignia",
+     "color": "#c9c4b0"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    }
+   ],
+   "animatorController": "warlike-structure-controller-barracks-tent",
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/rail/side/tram-stop.png",
+     "width": 385,
+     "height": 151,
+     "mask": "./assets/free/warlike/rail/masks/side/tram-stop.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/rail/top/tram-stop.png",
+     "width": 201,
+     "height": 385,
+     "mask": "./assets/free/warlike/rail/masks/top/tram-stop.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/rail/iso/tram-stop.png",
+     "width": 404,
+     "height": 283,
+     "mask": "./assets/free/warlike/rail/masks/iso/tram-stop.png"
+    }
+   }
+  }
+ ]
+}

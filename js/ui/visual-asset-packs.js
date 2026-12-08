@@ -32,6 +32,7 @@ import {warlikeVehicleSprites2d} from '../assets/warlike-vehicles-2d.js';
 import {warlikeStructureSprites2d} from '../assets/warlike-structures-2d.js';
 import {warlikeAircraftSprites2d} from '../assets/warlike-aircraft-2d.js';
 import {warlikeShipSprites2d} from '../assets/warlike-ships-2d.js';
+import {warlikeRailSprites2d} from '../assets/warlike-rail-2d.js';
 const universal=()=>quaterniusModels3d.find(a=>a.id==='quaternius-ual1-mannequin');
 const includedModels=[...freeModels3d,...quaterniusModels3d,...kaykitModels3d,...warlikeOriginalModels3d];
 const categoryNames={Characters:'Personnages',Weapons:'Armes et munitions',Vehicles:'Véhicules',Monsters:'Monstres',Animals:'Animaux',Nature:'Nature',Buildings:'Bâtiments et modules',Food:'Nourriture',Props:'Accessoires'};
@@ -82,6 +83,9 @@ const PACKS=[
  {id:'warlike-ships-side',mode:'2d',name:'WarLike · Navires militaires · 2D (profil)',type:'2d',assets:()=>warlikeShipSprites2d.filter(a=>a.view==='side')},
  {id:'warlike-ships-top',mode:'2d',name:'WarLike · Navires militaires · 2D (dessus)',type:'2d',assets:()=>warlikeShipSprites2d.filter(a=>a.view==='top')},
  {id:'warlike-ships-iso',mode:'2d',name:'WarLike · Navires militaires · 2.5D isométrique',type:'2d',assets:()=>warlikeShipSprites2d.filter(a=>a.view==='iso')},
+ {id:'warlike-rail-side',mode:'2d',name:'WarLike · Transport ferroviaire · 2D (profil)',type:'2d',assets:()=>warlikeRailSprites2d.filter(a=>a.view==='side')},
+ {id:'warlike-rail-top',mode:'2d',name:'WarLike · Transport ferroviaire · 2D (dessus)',type:'2d',assets:()=>warlikeRailSprites2d.filter(a=>a.view==='top')},
+ {id:'warlike-rail-iso',mode:'2d',name:'WarLike · Transport ferroviaire · 2.5D isométrique',type:'2d',assets:()=>warlikeRailSprites2d.filter(a=>a.view==='iso')},
  {id:'external-3d',mode:'3d',name:'Modèles GLB externes · réseau requis',type:'3d',assets:()=>allAssets3d().filter(a=>a.shape==='glb'&&/^https:/.test(a.url||'')&&!['Kenney inclus','Quaternius inclus','KayKit inclus'].includes(a.collection)&&!/test|reference|morph|variant|transmission|texture coordinate|specular|clear coat|normal map/i.test(a.name))},
  {id:'prototype-3d',mode:'3d',name:'Prototypage · Primitives 3D',type:'3d',assets:()=>allAssets3d().filter(a=>a.shape!=='glb')}
 ];

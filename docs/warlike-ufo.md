@@ -31,13 +31,34 @@ aucune interface et aucun modèle existant n'est modifié. Aucun design de film,
 | alien-warrior | Guerrier écailleux | crête d'épines, plastron, épaulières, griffes |
 | alien-overseer | Superviseur | robe à col haut, crâne allongé, sceptre à orbe |
 
-- Squelette, sockets et clips des personnages WarLike (os `mixamorig:*`, T-pose, face +Z), expressions `Face_*`.
-- Pas de clips propres à chaque espèce dans ce lot : ils partagent les clips communs. Pas de sons.
-- La visière du pilote est opaque (le format des personnages n'a pas de transparence).
+- Squelette, sockets et clips communs des personnages WarLike (os `mixamorig:*`, T-pose, face +Z), expressions `Face_*`.
+- **Un langage corporel par espèce** (`scripts/assets/warlike-characters/alien-behaviours.mjs`), adapté à sa morphologie : chaque
+  modèle a ses propres `Stance` (boucle), `Prowl` (boucle), `Alert`, `Strike`, `Recoil`, `Fall`, sous les mêmes noms que HOR.01.
+  `behaviour.events` associe les événements de jeu aux clips ; l'asset ne déclenche rien.
+
+| id | tempérament | contrainte de morphologie |
+|---|---|---|
+| alien-grey | frêle, flottant : glisse sur la pointe des pieds, repousse à distance sans toucher | grand crâne, corps mince : tout passe par la tête et les mains |
+| alien-pilot | engoncé : bondit comme en faible pesanteur, pousse de tout son scaphandre, tombe d'un bloc | casque rigide : la tête ne tourne pas, le buste pivote |
+| alien-warrior | prédateur : bas et large, lacère des deux griffes, ne recule pas | griffes et crête : appuis larges, bras écartés |
+| alien-overseer | hautain, lent : sceptre planté, incline l'orbe vers sa cible et la désigne | robe et sceptre le long du bras droit : petits pas, bras droit tendu |
+
+- Transitions : `Alert`, `Strike`, `Recoil` partent de la première image de `Stance` et y reviennent ; `Fall` en part et reste au sol.
+- **LOD** : `crew/lod1/` et `crew/lod2/` (regroupement de sommets, mêmes nœuds, sockets et clips ; 18 m et 45 m).
+- **Colliders recommandés** : capsule de déplacement et onze volumes de touche attachés aux os ; la tête est élargie pour le
+  casque du pilote et décalée vers l'arrière pour le crâne du superviseur.
+- Le sceptre du superviseur est solidaire de la main droite : dans `Fall`, il traverse légèrement le sol.
+- Les sons restent à la charge de WarLike Studio. La visière du pilote est opaque (pas de transparence dans le format).
+
+## Vérifications faites
+
+- Vaisseaux : LOD décroissants, trois états aux nœuds identiques, sockets à l'intérieur ou juste sous la coque (les sockets
+  d'embarquement sont au sol), collider boîte égal aux bornes, prefab aux dimensions du modèle.
+- Équipage : six clips sous deux angles sur rendus hors ligne, sauts entre images bornés par test. Pas de vérification en navigateur.
 
 ## Prefabs
 
-`js/assets/warlike-ufo.pending.js` exporte `warlikeUfoModels3d` (10 modèles) et `warlikeUfoPrefabs` (10 prefabs natifs au format
+`js/assets/warlike-ufo.pending.js` exporte `warlikeUfoModels3d` (10 modèles, avec LOD, colliders et comportements) et `warlikeUfoPrefabs` (10 prefabs natifs au format
 de `prefab()` de `build-warlike-vehicles.mjs`). Le suffixe `.pending` le tient hors de la découverte par convention : pour
 intégrer, renommer en `warlike-ufo.js`, lancer `npm run build:runtime` et déclarer le pack.
 
@@ -53,6 +74,6 @@ Les aperçus de l'équipage sont rendus avec `render-warlike-characters.py` (cad
 
 - Base : `main` 2b7c6f18. Lit sans les modifier `scripts/assets/warlike-vehicles/kit.mjs`, `scripts/assets/build-warlike-vehicles.mjs`
   (`buildVehicle`, `prefab`, `sha`, `LOD_DISTANCES`) et `scripts/assets/warlike-characters/*`.
-- Fichiers ajoutés uniquement : `scripts/assets/warlike-vehicles/ufo.mjs`, `scripts/assets/warlike-characters/aliens.mjs`,
+- Fichiers ajoutés uniquement : `scripts/assets/warlike-vehicles/ufo.mjs`, `scripts/assets/warlike-characters/aliens.mjs`, `scripts/assets/warlike-characters/alien-behaviours.mjs`,
   `scripts/assets/build-warlike-ufo.mjs`, `js/assets/warlike-ufo.pending.js`, `assets/free/warlike/ufo/**`, `tests/warlike-ufo.test.mjs`, ce document.
 - Indépendant de `art-3d-horror01` et de `art-3d-veh12`.

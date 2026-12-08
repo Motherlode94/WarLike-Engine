@@ -11,14 +11,30 @@
  "states": "ships: master, damaged-light, damaged under one catalogue reference; crew: one state",
  "counts": {
   "ships": 6,
-  "crew": 4
+  "crew": 4,
+  "glb": 42
  },
+ "behaviour": "every crew member has its own Stance, Prowl, Alert, Strike, Recoil and Fall under the same names; behaviour.events maps a game event to its clip",
  "ships": [
   {
    "id": "warlike-ufo-scout-saucer",
    "name": "Soucoupe éclaireur",
    "role": "scout",
    "silhouette": "disque de 8 m, dôme vitré, anneau moteur sous la coque, trois pieds télescopiques",
+   "collider": {
+    "shape": "box",
+    "size": [
+     8.12,
+     3.01,
+     8.12
+    ],
+    "center": [
+     0,
+     1.5,
+     0
+    ]
+   },
+   "preview": "./assets/free/warlike/ufo/previews/scout-saucer.webp",
    "glb": {
     "url": "./assets/free/warlike/ufo/scout-saucer.glb",
     "bytes": 155452,
@@ -271,6 +287,20 @@
    "name": "Soucoupe d'enlèvement",
    "role": "abductor",
    "silhouette": "disque de 12 m à deux étages, iris d'émetteur sous le ventre, rampe ventrale, quatre pieds",
+   "collider": {
+    "shape": "box",
+    "size": [
+     12.16,
+     4.62,
+     12.16
+    ],
+    "center": [
+     0,
+     2.31,
+     0
+    ]
+   },
+   "preview": "./assets/free/warlike/ufo/previews/abductor-saucer.webp",
    "glb": {
     "url": "./assets/free/warlike/ufo/abductor-saucer.glb",
     "bytes": 252944,
@@ -646,6 +676,20 @@
    "name": "Vaisseau-mère",
    "role": "mothership",
    "silhouette": "disque de 44 m, tour centrale, flèche ventrale, grand anneau tournant, six portes de hangar, huit pieds",
+   "collider": {
+    "shape": "box",
+    "size": [
+     44.4,
+     16.42,
+     44.4
+    ],
+    "center": [
+     0,
+     8.21,
+     0
+    ]
+   },
+   "preview": "./assets/free/warlike/ufo/previews/mothership.webp",
    "glb": {
     "url": "./assets/free/warlike/ufo/mothership.glb",
     "bytes": 409772,
@@ -1135,6 +1179,20 @@
    "name": "Aile triangulaire",
    "role": "interceptor",
    "silhouette": "triangle sombre de 16 m, trois feux d'angle et un feu central sous le ventre, deux dérives, trois pieds",
+   "collider": {
+    "shape": "box",
+    "size": [
+     15.2,
+     3.37,
+     15.08
+    ],
+    "center": [
+     0,
+     1.69,
+     1.06
+    ]
+   },
+   "preview": "./assets/free/warlike/ufo/previews/delta-craft.webp",
    "glb": {
     "url": "./assets/free/warlike/ufo/delta-craft.glb",
     "bytes": 94044,
@@ -1393,6 +1451,20 @@
    "name": "Vaisseau cylindre",
    "role": "carrier",
    "silhouette": "cylindre de 30 m aux bouts arrondis, rangée de hublots, anneau tournant au milieu, trappe ventrale, quatre pieds",
+   "collider": {
+    "shape": "box",
+    "size": [
+     6.54,
+     7.17,
+     30.15
+    ],
+    "center": [
+     0,
+     3.58,
+     -0.08
+    ]
+   },
+   "preview": "./assets/free/warlike/ufo/previews/cylinder-ship.webp",
    "glb": {
     "url": "./assets/free/warlike/ufo/cylinder-ship.glb",
     "bytes": 132132,
@@ -1695,6 +1767,20 @@
    "name": "Sonde orbe",
    "role": "probe",
    "silhouette": "sphère de 1,4 m en suspension, œil orientable, deux anneaux croisés qui tournent, trois palpes",
+   "collider": {
+    "shape": "box",
+    "size": [
+     2.33,
+     2.42,
+     2.08
+    ],
+    "center": [
+     0,
+     1.21,
+     0
+    ]
+   },
+   "preview": "./assets/free/warlike/ufo/previews/probe-orb.webp",
    "glb": {
     "url": "./assets/free/warlike/ufo/probe-orb.glb",
     "bytes": 92248,
@@ -1912,8 +1998,8 @@
    "silhouette": "corps frêle, grand crâne lisse, yeux noirs en amande, combinaison fine",
    "glb": {
     "url": "./assets/free/warlike/ufo/crew/alien-grey.glb",
-    "bytes": 419780,
-    "sha256": "7ec7c5826bc76aaef3a71769324a1aaa4af21a0d34f026b4bbfb5360cbfd2584",
+    "bytes": 562257,
+    "sha256": "667ed75caff6025ff9aef119f8887b8835cfc75e9a8f00bbbd3493a0c331eb7d",
     "triangles": 3420
    },
    "size": {
@@ -1921,40 +2007,292 @@
     "height": 1.722,
     "length": 0.316
    },
+   "bounds": {
+    "min": [
+     -0.808,
+     0,
+     -0.141
+    ],
+    "max": [
+     0.808,
+     1.722,
+     0.175
+    ]
+   },
    "bodyHeight": 1.69,
    "rig": "characters collection (mixamorig:*)",
+   "meshNodes": [
+    "Bottom",
+    "Top",
+    "Body",
+    "Shoes"
+   ],
    "sockets": [
-    "Socket_RightHand",
-    "Socket_LeftHand",
-    "Socket_Back",
-    "Socket_Head",
-    "Socket_RightHip",
-    "Socket_LeftHip"
+    {
+     "name": "Socket_RightHand",
+     "parent": "mixamorig:RightHand",
+     "position": [
+      -0.7201,
+      1.307,
+      -0.0013
+     ]
+    },
+    {
+     "name": "Socket_LeftHand",
+     "parent": "mixamorig:LeftHand",
+     "position": [
+      0.7201,
+      1.307,
+      -0.0013
+     ]
+    },
+    {
+     "name": "Socket_Back",
+     "parent": "mixamorig:Spine2",
+     "position": [
+      0,
+      1.22,
+      -0.1596
+     ]
+    },
+    {
+     "name": "Socket_Head",
+     "parent": "mixamorig:Head",
+     "position": [
+      0,
+      1.7088,
+      -0.005
+     ]
+    },
+    {
+     "name": "Socket_RightHip",
+     "parent": "mixamorig:Hips",
+     "position": [
+      -0.1777,
+      0.8963,
+      0
+     ]
+    },
+    {
+     "name": "Socket_LeftHip",
+     "parent": "mixamorig:Hips",
+     "position": [
+      0.1777,
+      0.8963,
+      0
+     ]
+    }
    ],
    "clips": [
-    "Idle",
-    "Walk",
-    "Run",
-    "Sprint",
-    "Jump",
-    "Crouch",
-    "Sit",
-    "Attack",
-    "Aim",
-    "Carry",
-    "Interact",
-    "Death",
-    "Face_Neutral",
-    "Face_Happy",
-    "Face_Angry",
-    "Face_Sad",
-    "Face_Surprised",
-    "Face_Fear",
-    "Face_Pain",
-    "Face_Blink",
-    "Face_EyesClosed",
-    "Face_Talk"
+    {
+     "name": "Idle",
+     "duration": 2.4,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Walk",
+     "duration": 1.05,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Run",
+     "duration": 0.72,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Sprint",
+     "duration": 0.56,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Jump",
+     "duration": 1.1,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Crouch",
+     "duration": 2.4,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Sit",
+     "duration": 3,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Attack",
+     "duration": 0.9,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Aim",
+     "duration": 2,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Carry",
+     "duration": 2,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Interact",
+     "duration": 1.3,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Death",
+     "duration": 1.6,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Stance",
+     "duration": 4,
+     "loop": true,
+     "layer": "body",
+     "set": "species"
+    },
+    {
+     "name": "Prowl",
+     "duration": 1.4,
+     "loop": true,
+     "layer": "body",
+     "set": "species"
+    },
+    {
+     "name": "Alert",
+     "duration": 1.6,
+     "loop": false,
+     "layer": "body",
+     "set": "species"
+    },
+    {
+     "name": "Strike",
+     "duration": 1.4,
+     "loop": false,
+     "layer": "body",
+     "set": "species"
+    },
+    {
+     "name": "Recoil",
+     "duration": 0.8,
+     "loop": false,
+     "layer": "body",
+     "set": "species"
+    },
+    {
+     "name": "Fall",
+     "duration": 2.2,
+     "loop": false,
+     "layer": "body",
+     "set": "species"
+    },
+    {
+     "name": "Face_Neutral",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Happy",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Angry",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Sad",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Surprised",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Fear",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Pain",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Blink",
+     "duration": 0.3,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_EyesClosed",
+     "duration": 0.3,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Talk",
+     "duration": 1.6,
+     "loop": true,
+     "layer": "face",
+     "set": "face"
+    }
    ],
+   "behaviour": {
+    "temperament": "frêle, flottant : glisse sur la pointe des pieds, penche la tête, repousse à distance sans toucher",
+    "morphology": "corps mince, grand crâne : peu de mouvement des bras, tout passe par la tête et les mains",
+    "events": {
+     "idle": "Stance",
+     "move": "Prowl",
+     "alert": "Alert",
+     "attack": "Strike",
+     "hurt": "Recoil",
+     "death": "Fall"
+    }
+   },
    "materials": [
     "Skin",
     "SkinDark",
@@ -1966,7 +2304,204 @@
     "Lips",
     "Brows",
     "MouthInside"
-   ]
+   ],
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/ufo/crew/lod1/alien-grey.glb",
+     "sha256": "d1a64d8e61e7c72f3f6712b78900611f6d2b2da23f7effd5a2b0bdc6b6e16ba9",
+     "triangles": 1721,
+     "distance": 18
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/ufo/crew/lod2/alien-grey.glb",
+     "sha256": "f51bc6e56be05e8dc413c3aabc19322c1cd5ff04446704f26314da00335ce8d8",
+     "triangles": 869,
+     "distance": 45
+    }
+   ],
+   "colliders": {
+    "movement": {
+     "shape": "capsule",
+     "radius": 0.26,
+     "height": 1.69,
+     "centerY": 0.845
+    },
+    "hit": [
+     {
+      "name": "Head",
+      "shape": "sphere",
+      "bone": "mixamorig:Head",
+      "center": [
+       0,
+       1.565,
+       -0.005
+      ],
+      "radius": 0.13
+     },
+     {
+      "name": "Chest",
+      "shape": "box",
+      "bone": "mixamorig:Spine2",
+      "center": [
+       0,
+       1.252,
+       0
+      ],
+      "size": [
+       0.35,
+       0.325,
+       0.239
+      ]
+     },
+     {
+      "name": "Pelvis",
+      "shape": "box",
+      "bone": "mixamorig:Hips",
+      "center": [
+       0,
+       0.983,
+       0
+      ],
+      "size": [
+       0.313,
+       0.335,
+       0.221
+      ]
+     },
+     {
+      "name": "LeftUpperArm",
+      "shape": "capsule",
+      "bone": "mixamorig:LeftArm",
+      "from": [
+       0.16,
+       1.335,
+       -0.02
+      ],
+      "to": [
+       0.415,
+       1.335,
+       -0.02
+      ],
+      "radius": 0.051
+     },
+     {
+      "name": "LeftForeArm",
+      "shape": "capsule",
+      "bone": "mixamorig:LeftForeArm",
+      "from": [
+       0.415,
+       1.335,
+       -0.02
+      ],
+      "to": [
+       0.65,
+       1.335,
+       -0.02
+      ],
+      "radius": 0.041
+     },
+     {
+      "name": "LeftThigh",
+      "shape": "capsule",
+      "bone": "mixamorig:LeftUpLeg",
+      "from": [
+       0.092,
+       0.86,
+       0
+      ],
+      "to": [
+       0.09,
+       0.475,
+       0.005
+      ],
+      "radius": 0.078
+     },
+     {
+      "name": "LeftShin",
+      "shape": "capsule",
+      "bone": "mixamorig:LeftLeg",
+      "from": [
+       0.09,
+       0.475,
+       0.005
+      ],
+      "to": [
+       0.09,
+       0.08,
+       -0.028
+      ],
+      "radius": 0.055
+     },
+     {
+      "name": "RightUpperArm",
+      "shape": "capsule",
+      "bone": "mixamorig:RightArm",
+      "from": [
+       -0.16,
+       1.335,
+       -0.02
+      ],
+      "to": [
+       -0.415,
+       1.335,
+       -0.02
+      ],
+      "radius": 0.051
+     },
+     {
+      "name": "RightForeArm",
+      "shape": "capsule",
+      "bone": "mixamorig:RightForeArm",
+      "from": [
+       -0.415,
+       1.335,
+       -0.02
+      ],
+      "to": [
+       -0.65,
+       1.335,
+       -0.02
+      ],
+      "radius": 0.041
+     },
+     {
+      "name": "RightThigh",
+      "shape": "capsule",
+      "bone": "mixamorig:RightUpLeg",
+      "from": [
+       -0.092,
+       0.86,
+       0
+      ],
+      "to": [
+       -0.09,
+       0.475,
+       0.005
+      ],
+      "radius": 0.078
+     },
+     {
+      "name": "RightShin",
+      "shape": "capsule",
+      "bone": "mixamorig:RightLeg",
+      "from": [
+       -0.09,
+       0.475,
+       0.005
+      ],
+      "to": [
+       -0.09,
+       0.08,
+       -0.028
+      ],
+      "radius": 0.055
+     }
+    ],
+    "note": "recommended volumes in the rest pose; a game attaches each hit volume to its bone"
+   },
+   "preview": "./assets/free/warlike/ufo/previews/alien-grey.webp"
   },
   {
    "id": "warlike-ufo-alien-pilot",
@@ -1975,8 +2510,8 @@
    "silhouette": "scaphandre renforcé, casque bulle, collerette, sac dorsal, tuyau, bottes",
    "glb": {
     "url": "./assets/free/warlike/ufo/crew/alien-pilot.glb",
-    "bytes": 474868,
-    "sha256": "50568a73e4916867bbf990381b609ee43b2d03bbd009c011f4538d209f559805",
+    "bytes": 609583,
+    "sha256": "ecc46f417a397e68c244d701cf849472cbda4892f4fd328366c388a4edf19027",
     "triangles": 4340
    },
    "size": {
@@ -1984,40 +2519,295 @@
     "height": 1.886,
     "length": 0.428
    },
+   "bounds": {
+    "min": [
+     -0.895,
+     0,
+     -0.243
+    ],
+    "max": [
+     0.895,
+     1.886,
+     0.185
+    ]
+   },
    "bodyHeight": 1.83,
    "rig": "characters collection (mixamorig:*)",
+   "meshNodes": [
+    "Bottom",
+    "Top",
+    "Body",
+    "Gloves",
+    "Shoes",
+    "Gear",
+    "Hat"
+   ],
    "sockets": [
-    "Socket_RightHand",
-    "Socket_LeftHand",
-    "Socket_Back",
-    "Socket_Head",
-    "Socket_RightHip",
-    "Socket_LeftHip"
+    {
+     "name": "Socket_RightHand",
+     "parent": "mixamorig:RightHand",
+     "position": [
+      -0.795,
+      1.41,
+      0
+     ]
+    },
+    {
+     "name": "Socket_LeftHand",
+     "parent": "mixamorig:LeftHand",
+     "position": [
+      0.795,
+      1.41,
+      0
+     ]
+    },
+    {
+     "name": "Socket_Back",
+     "parent": "mixamorig:Spine2",
+     "position": [
+      0,
+      1.32,
+      -0.17
+     ]
+    },
+    {
+     "name": "Socket_Head",
+     "parent": "mixamorig:Head",
+     "position": [
+      0,
+      1.84,
+      -0.005
+     ]
+    },
+    {
+     "name": "Socket_RightHip",
+     "parent": "mixamorig:Hips",
+     "position": [
+      -0.19,
+      0.96,
+      0
+     ]
+    },
+    {
+     "name": "Socket_LeftHip",
+     "parent": "mixamorig:Hips",
+     "position": [
+      0.19,
+      0.96,
+      0
+     ]
+    }
    ],
    "clips": [
-    "Idle",
-    "Walk",
-    "Run",
-    "Sprint",
-    "Jump",
-    "Crouch",
-    "Sit",
-    "Attack",
-    "Aim",
-    "Carry",
-    "Interact",
-    "Death",
-    "Face_Neutral",
-    "Face_Happy",
-    "Face_Angry",
-    "Face_Sad",
-    "Face_Surprised",
-    "Face_Fear",
-    "Face_Pain",
-    "Face_Blink",
-    "Face_EyesClosed",
-    "Face_Talk"
+    {
+     "name": "Idle",
+     "duration": 2.4,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Walk",
+     "duration": 1.05,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Run",
+     "duration": 0.72,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Sprint",
+     "duration": 0.56,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Jump",
+     "duration": 1.1,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Crouch",
+     "duration": 2.4,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Sit",
+     "duration": 3,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Attack",
+     "duration": 0.9,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Aim",
+     "duration": 2,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Carry",
+     "duration": 2,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Interact",
+     "duration": 1.3,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Death",
+     "duration": 1.6,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Stance",
+     "duration": 3.2,
+     "loop": true,
+     "layer": "body",
+     "set": "species"
+    },
+    {
+     "name": "Prowl",
+     "duration": 1.3,
+     "loop": true,
+     "layer": "body",
+     "set": "species"
+    },
+    {
+     "name": "Alert",
+     "duration": 1.4,
+     "loop": false,
+     "layer": "body",
+     "set": "species"
+    },
+    {
+     "name": "Strike",
+     "duration": 1.2,
+     "loop": false,
+     "layer": "body",
+     "set": "species"
+    },
+    {
+     "name": "Recoil",
+     "duration": 1,
+     "loop": false,
+     "layer": "body",
+     "set": "species"
+    },
+    {
+     "name": "Fall",
+     "duration": 1.8,
+     "loop": false,
+     "layer": "body",
+     "set": "species"
+    },
+    {
+     "name": "Face_Neutral",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Happy",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Angry",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Sad",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Surprised",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Fear",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Pain",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Blink",
+     "duration": 0.3,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_EyesClosed",
+     "duration": 0.3,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Talk",
+     "duration": 1.6,
+     "loop": true,
+     "layer": "face",
+     "set": "face"
+    }
    ],
+   "behaviour": {
+    "temperament": "engoncé, lourd : bondit comme en faible pesanteur, pivote d'un bloc, pousse de tout son scaphandre",
+    "morphology": "scaphandre rigide et casque : la tête ne tourne pas, le buste pivote à sa place",
+    "events": {
+     "idle": "Stance",
+     "move": "Prowl",
+     "alert": "Alert",
+     "attack": "Strike",
+     "hurt": "Recoil",
+     "death": "Fall"
+    }
+   },
    "materials": [
     "Skin",
     "Suit",
@@ -2034,7 +2824,204 @@
     "Lips",
     "Brows",
     "MouthInside"
-   ]
+   ],
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/ufo/crew/lod1/alien-pilot.glb",
+     "sha256": "9ee8582ca3554ffb2e5e12fb80ce0e162faaffb67e37cc2b27af187d38d9ddb6",
+     "triangles": 2503,
+     "distance": 18
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/ufo/crew/lod2/alien-pilot.glb",
+     "sha256": "17abb589b88300d74f34bb7aa66b33c15c9441f4baabfb18aa6a1b46ed12bfa8",
+     "triangles": 1296,
+     "distance": 45
+    }
+   ],
+   "colliders": {
+    "movement": {
+     "shape": "capsule",
+     "radius": 0.3,
+     "height": 1.83,
+     "centerY": 0.915
+    },
+    "hit": [
+     {
+      "name": "Head",
+      "shape": "sphere",
+      "bone": "mixamorig:Head",
+      "center": [
+       0,
+       1.68,
+       -0.005
+      ],
+      "radius": 0.175
+     },
+     {
+      "name": "Chest",
+      "shape": "box",
+      "bone": "mixamorig:Spine2",
+      "center": [
+       0,
+       1.35,
+       0
+      ],
+      "size": [
+       0.38,
+       0.34,
+       0.26
+      ]
+     },
+     {
+      "name": "Pelvis",
+      "shape": "box",
+      "bone": "mixamorig:Hips",
+      "center": [
+       0,
+       1.06,
+       0
+      ],
+      "size": [
+       0.34,
+       0.36,
+       0.24
+      ]
+     },
+     {
+      "name": "LeftUpperArm",
+      "shape": "capsule",
+      "bone": "mixamorig:LeftArm",
+      "from": [
+       0.18,
+       1.44,
+       -0.02
+      ],
+      "to": [
+       0.46,
+       1.44,
+       -0.02
+      ],
+      "radius": 0.055
+     },
+     {
+      "name": "LeftForeArm",
+      "shape": "capsule",
+      "bone": "mixamorig:LeftForeArm",
+      "from": [
+       0.46,
+       1.44,
+       -0.02
+      ],
+      "to": [
+       0.72,
+       1.44,
+       -0.02
+      ],
+      "radius": 0.045
+     },
+     {
+      "name": "LeftThigh",
+      "shape": "capsule",
+      "bone": "mixamorig:LeftUpLeg",
+      "from": [
+       0.095,
+       0.92,
+       0
+      ],
+      "to": [
+       0.095,
+       0.51,
+       0.005
+      ],
+      "radius": 0.085
+     },
+     {
+      "name": "LeftShin",
+      "shape": "capsule",
+      "bone": "mixamorig:LeftLeg",
+      "from": [
+       0.095,
+       0.51,
+       0.005
+      ],
+      "to": [
+       0.095,
+       0.085,
+       -0.03
+      ],
+      "radius": 0.06
+     },
+     {
+      "name": "RightUpperArm",
+      "shape": "capsule",
+      "bone": "mixamorig:RightArm",
+      "from": [
+       -0.18,
+       1.44,
+       -0.02
+      ],
+      "to": [
+       -0.46,
+       1.44,
+       -0.02
+      ],
+      "radius": 0.055
+     },
+     {
+      "name": "RightForeArm",
+      "shape": "capsule",
+      "bone": "mixamorig:RightForeArm",
+      "from": [
+       -0.46,
+       1.44,
+       -0.02
+      ],
+      "to": [
+       -0.72,
+       1.44,
+       -0.02
+      ],
+      "radius": 0.045
+     },
+     {
+      "name": "RightThigh",
+      "shape": "capsule",
+      "bone": "mixamorig:RightUpLeg",
+      "from": [
+       -0.095,
+       0.92,
+       0
+      ],
+      "to": [
+       -0.095,
+       0.51,
+       0.005
+      ],
+      "radius": 0.085
+     },
+     {
+      "name": "RightShin",
+      "shape": "capsule",
+      "bone": "mixamorig:RightLeg",
+      "from": [
+       -0.095,
+       0.51,
+       0.005
+      ],
+      "to": [
+       -0.095,
+       0.085,
+       -0.03
+      ],
+      "radius": 0.06
+     }
+    ],
+    "note": "recommended volumes in the rest pose; a game attaches each hit volume to its bone"
+   },
+   "preview": "./assets/free/warlike/ufo/previews/alien-pilot.webp"
   },
   {
    "id": "warlike-ufo-alien-warrior",
@@ -2043,8 +3030,8 @@
    "silhouette": "peau écailleuse verte, crête d'épines, plastron et épaulières, griffes, jambières",
    "glb": {
     "url": "./assets/free/warlike/ufo/crew/alien-warrior.glb",
-    "bytes": 466209,
-    "sha256": "d2259446df9db7ab2c4eb832112d7e88e5a0513a95a17cb68d06ae2ba70218a7",
+    "bytes": 586569,
+    "sha256": "6a0b0a5d24c0c74e9c4498eeea8db332e9dc45d714fef6c4b403f649057bb2e7",
     "triangles": 4348
    },
    "size": {
@@ -2052,40 +3039,291 @@
     "height": 1.883,
     "length": 0.377
    },
+   "bounds": {
+    "min": [
+     -0.895,
+     0.005,
+     -0.192
+    ],
+    "max": [
+     0.895,
+     1.888,
+     0.185
+    ]
+   },
    "bodyHeight": 1.83,
    "rig": "characters collection (mixamorig:*)",
+   "meshNodes": [
+    "Bottom",
+    "Body",
+    "Gear"
+   ],
    "sockets": [
-    "Socket_RightHand",
-    "Socket_LeftHand",
-    "Socket_Back",
-    "Socket_Head",
-    "Socket_RightHip",
-    "Socket_LeftHip"
+    {
+     "name": "Socket_RightHand",
+     "parent": "mixamorig:RightHand",
+     "position": [
+      -0.795,
+      1.41,
+      0
+     ]
+    },
+    {
+     "name": "Socket_LeftHand",
+     "parent": "mixamorig:LeftHand",
+     "position": [
+      0.795,
+      1.41,
+      0
+     ]
+    },
+    {
+     "name": "Socket_Back",
+     "parent": "mixamorig:Spine2",
+     "position": [
+      0,
+      1.32,
+      -0.17
+     ]
+    },
+    {
+     "name": "Socket_Head",
+     "parent": "mixamorig:Head",
+     "position": [
+      0,
+      1.84,
+      -0.005
+     ]
+    },
+    {
+     "name": "Socket_RightHip",
+     "parent": "mixamorig:Hips",
+     "position": [
+      -0.19,
+      0.96,
+      0
+     ]
+    },
+    {
+     "name": "Socket_LeftHip",
+     "parent": "mixamorig:Hips",
+     "position": [
+      0.19,
+      0.96,
+      0
+     ]
+    }
    ],
    "clips": [
-    "Idle",
-    "Walk",
-    "Run",
-    "Sprint",
-    "Jump",
-    "Crouch",
-    "Sit",
-    "Attack",
-    "Aim",
-    "Carry",
-    "Interact",
-    "Death",
-    "Face_Neutral",
-    "Face_Happy",
-    "Face_Angry",
-    "Face_Sad",
-    "Face_Surprised",
-    "Face_Fear",
-    "Face_Pain",
-    "Face_Blink",
-    "Face_EyesClosed",
-    "Face_Talk"
+    {
+     "name": "Idle",
+     "duration": 2.4,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Walk",
+     "duration": 1.05,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Run",
+     "duration": 0.72,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Sprint",
+     "duration": 0.56,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Jump",
+     "duration": 1.1,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Crouch",
+     "duration": 2.4,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Sit",
+     "duration": 3,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Attack",
+     "duration": 0.9,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Aim",
+     "duration": 2,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Carry",
+     "duration": 2,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Interact",
+     "duration": 1.3,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Death",
+     "duration": 1.6,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Stance",
+     "duration": 2.4,
+     "loop": true,
+     "layer": "body",
+     "set": "species"
+    },
+    {
+     "name": "Prowl",
+     "duration": 0.9,
+     "loop": true,
+     "layer": "body",
+     "set": "species"
+    },
+    {
+     "name": "Alert",
+     "duration": 1.2,
+     "loop": false,
+     "layer": "body",
+     "set": "species"
+    },
+    {
+     "name": "Strike",
+     "duration": 0.9,
+     "loop": false,
+     "layer": "body",
+     "set": "species"
+    },
+    {
+     "name": "Recoil",
+     "duration": 0.6,
+     "loop": false,
+     "layer": "body",
+     "set": "species"
+    },
+    {
+     "name": "Fall",
+     "duration": 1.8,
+     "loop": false,
+     "layer": "body",
+     "set": "species"
+    },
+    {
+     "name": "Face_Neutral",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Happy",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Angry",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Sad",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Surprised",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Fear",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Pain",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Blink",
+     "duration": 0.3,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_EyesClosed",
+     "duration": 0.3,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Talk",
+     "duration": 1.6,
+     "loop": true,
+     "layer": "face",
+     "set": "face"
+    }
    ],
+   "behaviour": {
+    "temperament": "prédateur : bas et large, la tête en avant, lacère des deux griffes, ne recule pas",
+    "morphology": "massif, griffes et crête : appuis larges, bras écartés pour garder les griffes dégagées",
+    "events": {
+     "idle": "Stance",
+     "move": "Prowl",
+     "alert": "Alert",
+     "attack": "Strike",
+     "hurt": "Recoil",
+     "death": "Fall"
+    }
+   },
    "materials": [
     "Skin",
     "SkinDark",
@@ -2100,7 +3338,204 @@
     "Lips",
     "Brows",
     "MouthInside"
-   ]
+   ],
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/ufo/crew/lod1/alien-warrior.glb",
+     "sha256": "ee3f45253306845ba93c699ca2ba49484cb0704fa09e3cede3a56d6f492eec30",
+     "triangles": 2244,
+     "distance": 18
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/ufo/crew/lod2/alien-warrior.glb",
+     "sha256": "873be0cca1de8f802f007d1155b4e2859f97690665d8a8d5bc8fdbb6ee7cc316",
+     "triangles": 1219,
+     "distance": 45
+    }
+   ],
+   "colliders": {
+    "movement": {
+     "shape": "capsule",
+     "radius": 0.3,
+     "height": 1.83,
+     "centerY": 0.915
+    },
+    "hit": [
+     {
+      "name": "Head",
+      "shape": "sphere",
+      "bone": "mixamorig:Head",
+      "center": [
+       0,
+       1.68,
+       -0.005
+      ],
+      "radius": 0.12
+     },
+     {
+      "name": "Chest",
+      "shape": "box",
+      "bone": "mixamorig:Spine2",
+      "center": [
+       0,
+       1.35,
+       0
+      ],
+      "size": [
+       0.38,
+       0.34,
+       0.26
+      ]
+     },
+     {
+      "name": "Pelvis",
+      "shape": "box",
+      "bone": "mixamorig:Hips",
+      "center": [
+       0,
+       1.06,
+       0
+      ],
+      "size": [
+       0.34,
+       0.36,
+       0.24
+      ]
+     },
+     {
+      "name": "LeftUpperArm",
+      "shape": "capsule",
+      "bone": "mixamorig:LeftArm",
+      "from": [
+       0.18,
+       1.44,
+       -0.02
+      ],
+      "to": [
+       0.46,
+       1.44,
+       -0.02
+      ],
+      "radius": 0.055
+     },
+     {
+      "name": "LeftForeArm",
+      "shape": "capsule",
+      "bone": "mixamorig:LeftForeArm",
+      "from": [
+       0.46,
+       1.44,
+       -0.02
+      ],
+      "to": [
+       0.72,
+       1.44,
+       -0.02
+      ],
+      "radius": 0.045
+     },
+     {
+      "name": "LeftThigh",
+      "shape": "capsule",
+      "bone": "mixamorig:LeftUpLeg",
+      "from": [
+       0.095,
+       0.92,
+       0
+      ],
+      "to": [
+       0.095,
+       0.51,
+       0.005
+      ],
+      "radius": 0.085
+     },
+     {
+      "name": "LeftShin",
+      "shape": "capsule",
+      "bone": "mixamorig:LeftLeg",
+      "from": [
+       0.095,
+       0.51,
+       0.005
+      ],
+      "to": [
+       0.095,
+       0.085,
+       -0.03
+      ],
+      "radius": 0.06
+     },
+     {
+      "name": "RightUpperArm",
+      "shape": "capsule",
+      "bone": "mixamorig:RightArm",
+      "from": [
+       -0.18,
+       1.44,
+       -0.02
+      ],
+      "to": [
+       -0.46,
+       1.44,
+       -0.02
+      ],
+      "radius": 0.055
+     },
+     {
+      "name": "RightForeArm",
+      "shape": "capsule",
+      "bone": "mixamorig:RightForeArm",
+      "from": [
+       -0.46,
+       1.44,
+       -0.02
+      ],
+      "to": [
+       -0.72,
+       1.44,
+       -0.02
+      ],
+      "radius": 0.045
+     },
+     {
+      "name": "RightThigh",
+      "shape": "capsule",
+      "bone": "mixamorig:RightUpLeg",
+      "from": [
+       -0.095,
+       0.92,
+       0
+      ],
+      "to": [
+       -0.095,
+       0.51,
+       0.005
+      ],
+      "radius": 0.085
+     },
+     {
+      "name": "RightShin",
+      "shape": "capsule",
+      "bone": "mixamorig:RightLeg",
+      "from": [
+       -0.095,
+       0.51,
+       0.005
+      ],
+      "to": [
+       -0.095,
+       0.085,
+       -0.03
+      ],
+      "radius": 0.06
+     }
+    ],
+    "note": "recommended volumes in the rest pose; a game attaches each hit volume to its bone"
+   },
+   "preview": "./assets/free/warlike/ufo/previews/alien-warrior.webp"
   },
   {
    "id": "warlike-ufo-alien-overseer",
@@ -2109,8 +3544,8 @@
    "silhouette": "grande robe à col haut, crâne allongé vers l'arrière, yeux sombres, sceptre à orbe",
    "glb": {
     "url": "./assets/free/warlike/ufo/crew/alien-overseer.glb",
-    "bytes": 481624,
-    "sha256": "fd51fc9e5f6f76356dec980fec20538e82c04f7541afbd9bd9498d88fa214288",
+    "bytes": 638515,
+    "sha256": "894bb36c1a6dd11dbea91491ac8ba885ca5731db34323de7620a4ae46657a9d5",
     "triangles": 4808
    },
    "size": {
@@ -2118,40 +3553,294 @@
     "height": 1.877,
     "length": 0.407
    },
+   "bounds": {
+    "min": [
+     -1.51,
+     0,
+     -0.222
+    ],
+    "max": [
+     0.895,
+     1.877,
+     0.185
+    ]
+   },
    "bodyHeight": 1.83,
    "rig": "characters collection (mixamorig:*)",
+   "meshNodes": [
+    "Top",
+    "Body",
+    "Bottom",
+    "Shoes",
+    "Gear",
+    "Tool"
+   ],
    "sockets": [
-    "Socket_RightHand",
-    "Socket_LeftHand",
-    "Socket_Back",
-    "Socket_Head",
-    "Socket_RightHip",
-    "Socket_LeftHip"
+    {
+     "name": "Socket_RightHand",
+     "parent": "mixamorig:RightHand",
+     "position": [
+      -0.795,
+      1.41,
+      0
+     ]
+    },
+    {
+     "name": "Socket_LeftHand",
+     "parent": "mixamorig:LeftHand",
+     "position": [
+      0.795,
+      1.41,
+      0
+     ]
+    },
+    {
+     "name": "Socket_Back",
+     "parent": "mixamorig:Spine2",
+     "position": [
+      0,
+      1.32,
+      -0.17
+     ]
+    },
+    {
+     "name": "Socket_Head",
+     "parent": "mixamorig:Head",
+     "position": [
+      0,
+      1.84,
+      -0.005
+     ]
+    },
+    {
+     "name": "Socket_RightHip",
+     "parent": "mixamorig:Hips",
+     "position": [
+      -0.19,
+      0.96,
+      0
+     ]
+    },
+    {
+     "name": "Socket_LeftHip",
+     "parent": "mixamorig:Hips",
+     "position": [
+      0.19,
+      0.96,
+      0
+     ]
+    }
    ],
    "clips": [
-    "Idle",
-    "Walk",
-    "Run",
-    "Sprint",
-    "Jump",
-    "Crouch",
-    "Sit",
-    "Attack",
-    "Aim",
-    "Carry",
-    "Interact",
-    "Death",
-    "Face_Neutral",
-    "Face_Happy",
-    "Face_Angry",
-    "Face_Sad",
-    "Face_Surprised",
-    "Face_Fear",
-    "Face_Pain",
-    "Face_Blink",
-    "Face_EyesClosed",
-    "Face_Talk"
+    {
+     "name": "Idle",
+     "duration": 2.4,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Walk",
+     "duration": 1.05,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Run",
+     "duration": 0.72,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Sprint",
+     "duration": 0.56,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Jump",
+     "duration": 1.1,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Crouch",
+     "duration": 2.4,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Sit",
+     "duration": 3,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Attack",
+     "duration": 0.9,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Aim",
+     "duration": 2,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Carry",
+     "duration": 2,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Interact",
+     "duration": 1.3,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Death",
+     "duration": 1.6,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Stance",
+     "duration": 5,
+     "loop": true,
+     "layer": "body",
+     "set": "species"
+    },
+    {
+     "name": "Prowl",
+     "duration": 1.8,
+     "loop": true,
+     "layer": "body",
+     "set": "species"
+    },
+    {
+     "name": "Alert",
+     "duration": 2,
+     "loop": false,
+     "layer": "body",
+     "set": "species"
+    },
+    {
+     "name": "Strike",
+     "duration": 1.6,
+     "loop": false,
+     "layer": "body",
+     "set": "species"
+    },
+    {
+     "name": "Recoil",
+     "duration": 0.9,
+     "loop": false,
+     "layer": "body",
+     "set": "species"
+    },
+    {
+     "name": "Fall",
+     "duration": 2.6,
+     "loop": false,
+     "layer": "body",
+     "set": "species"
+    },
+    {
+     "name": "Face_Neutral",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Happy",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Angry",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Sad",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Surprised",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Fear",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Pain",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Blink",
+     "duration": 0.3,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_EyesClosed",
+     "duration": 0.3,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Talk",
+     "duration": 1.6,
+     "loop": true,
+     "layer": "face",
+     "set": "face"
+    }
    ],
+   "behaviour": {
+    "temperament": "hautain, lent : sceptre planté à la verticale, une main dans le dos, incline l'orbe vers sa cible et la désigne du doigt",
+    "morphology": "longue robe et sceptre tenu le long du bras droit : petits pas, buste droit, le bras droit reste tendu pour garder le sceptre debout",
+    "events": {
+     "idle": "Stance",
+     "move": "Prowl",
+     "alert": "Alert",
+     "attack": "Strike",
+     "hurt": "Recoil",
+     "death": "Fall"
+    }
+   },
    "materials": [
     "Skin",
     "SkinDark",
@@ -2167,6 +3856,295 @@
     "Lips",
     "Brows",
     "MouthInside"
+   ],
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/ufo/crew/lod1/alien-overseer.glb",
+     "sha256": "b4f56fe5ba95832642edda325b6b3299420358ecb049b305d84f59cee7dd47da",
+     "triangles": 2979,
+     "distance": 18
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/ufo/crew/lod2/alien-overseer.glb",
+     "sha256": "137bc3a0443dea480342e76899a802aff45f0d0176b8425dee85bfaf9d1cb696",
+     "triangles": 1678,
+     "distance": 45
+    }
+   ],
+   "colliders": {
+    "movement": {
+     "shape": "capsule",
+     "radius": 0.3,
+     "height": 1.83,
+     "centerY": 0.915
+    },
+    "hit": [
+     {
+      "name": "Head",
+      "shape": "sphere",
+      "bone": "mixamorig:Head",
+      "center": [
+       0,
+       1.68,
+       -0.055
+      ],
+      "radius": 0.12
+     },
+     {
+      "name": "Chest",
+      "shape": "box",
+      "bone": "mixamorig:Spine2",
+      "center": [
+       0,
+       1.35,
+       0
+      ],
+      "size": [
+       0.38,
+       0.34,
+       0.26
+      ]
+     },
+     {
+      "name": "Pelvis",
+      "shape": "box",
+      "bone": "mixamorig:Hips",
+      "center": [
+       0,
+       1.06,
+       0
+      ],
+      "size": [
+       0.34,
+       0.36,
+       0.24
+      ]
+     },
+     {
+      "name": "LeftUpperArm",
+      "shape": "capsule",
+      "bone": "mixamorig:LeftArm",
+      "from": [
+       0.18,
+       1.44,
+       -0.02
+      ],
+      "to": [
+       0.46,
+       1.44,
+       -0.02
+      ],
+      "radius": 0.055
+     },
+     {
+      "name": "LeftForeArm",
+      "shape": "capsule",
+      "bone": "mixamorig:LeftForeArm",
+      "from": [
+       0.46,
+       1.44,
+       -0.02
+      ],
+      "to": [
+       0.72,
+       1.44,
+       -0.02
+      ],
+      "radius": 0.045
+     },
+     {
+      "name": "LeftThigh",
+      "shape": "capsule",
+      "bone": "mixamorig:LeftUpLeg",
+      "from": [
+       0.095,
+       0.92,
+       0
+      ],
+      "to": [
+       0.095,
+       0.51,
+       0.005
+      ],
+      "radius": 0.085
+     },
+     {
+      "name": "LeftShin",
+      "shape": "capsule",
+      "bone": "mixamorig:LeftLeg",
+      "from": [
+       0.095,
+       0.51,
+       0.005
+      ],
+      "to": [
+       0.095,
+       0.085,
+       -0.03
+      ],
+      "radius": 0.06
+     },
+     {
+      "name": "RightUpperArm",
+      "shape": "capsule",
+      "bone": "mixamorig:RightArm",
+      "from": [
+       -0.18,
+       1.44,
+       -0.02
+      ],
+      "to": [
+       -0.46,
+       1.44,
+       -0.02
+      ],
+      "radius": 0.055
+     },
+     {
+      "name": "RightForeArm",
+      "shape": "capsule",
+      "bone": "mixamorig:RightForeArm",
+      "from": [
+       -0.46,
+       1.44,
+       -0.02
+      ],
+      "to": [
+       -0.72,
+       1.44,
+       -0.02
+      ],
+      "radius": 0.045
+     },
+     {
+      "name": "RightThigh",
+      "shape": "capsule",
+      "bone": "mixamorig:RightUpLeg",
+      "from": [
+       -0.095,
+       0.92,
+       0
+      ],
+      "to": [
+       -0.095,
+       0.51,
+       0.005
+      ],
+      "radius": 0.085
+     },
+     {
+      "name": "RightShin",
+      "shape": "capsule",
+      "bone": "mixamorig:RightLeg",
+      "from": [
+       -0.095,
+       0.51,
+       0.005
+      ],
+      "to": [
+       -0.095,
+       0.085,
+       -0.03
+      ],
+      "radius": 0.06
+     }
+    ],
+    "note": "recommended volumes in the rest pose; a game attaches each hit volume to its bone"
+   },
+   "preview": "./assets/free/warlike/ufo/previews/alien-overseer.webp"
+  }
+ ],
+ "prefabs": [
+  {
+   "id": "warlike-ufo-scout-saucer-prefab",
+   "assetId": "warlike-ufo-scout-saucer",
+   "size": [
+    520,
+    192,
+    520
+   ]
+  },
+  {
+   "id": "warlike-ufo-abductor-saucer-prefab",
+   "assetId": "warlike-ufo-abductor-saucer",
+   "size": [
+    778,
+    296,
+    778
+   ]
+  },
+  {
+   "id": "warlike-ufo-mothership-prefab",
+   "assetId": "warlike-ufo-mothership",
+   "size": [
+    2842,
+    1051,
+    2842
+   ]
+  },
+  {
+   "id": "warlike-ufo-delta-craft-prefab",
+   "assetId": "warlike-ufo-delta-craft",
+   "size": [
+    973,
+    216,
+    965
+   ]
+  },
+  {
+   "id": "warlike-ufo-cylinder-ship-prefab",
+   "assetId": "warlike-ufo-cylinder-ship",
+   "size": [
+    419,
+    459,
+    1930
+   ]
+  },
+  {
+   "id": "warlike-ufo-probe-orb-prefab",
+   "assetId": "warlike-ufo-probe-orb",
+   "size": [
+    149,
+    155,
+    133
+   ]
+  },
+  {
+   "id": "warlike-ufo-alien-grey-prefab",
+   "assetId": "warlike-ufo-alien-grey",
+   "size": [
+    103,
+    110,
+    20
+   ]
+  },
+  {
+   "id": "warlike-ufo-alien-pilot-prefab",
+   "assetId": "warlike-ufo-alien-pilot",
+   "size": [
+    115,
+    121,
+    27
+   ]
+  },
+  {
+   "id": "warlike-ufo-alien-warrior-prefab",
+   "assetId": "warlike-ufo-alien-warrior",
+   "size": [
+    115,
+    120,
+    24
+   ]
+  },
+  {
+   "id": "warlike-ufo-alien-overseer-prefab",
+   "assetId": "warlike-ufo-alien-overseer",
+   "size": [
+    154,
+    120,
+    26
    ]
   }
  ]

@@ -44,3 +44,14 @@ Taxi, police et sport ne sont pas refaits ici : ils relèvent des lots urgence e
 ## Non certifié
 
 Aucun rendu navigateur, aucune mesure de performance en jeu, aucune vérification R2/CDN.
+
+## Dépendances exactes de la branche `art-3d-veh01`
+
+- Base : `airport` (`588d74b`) + `main` fusionné. Ne contient ni VEH.02, ni VEH.03, ni WPN.01, ni la lignée soldats.
+- Code requis, déjà dans la base : `warlike-vehicles/kit.mjs`, `armor.mjs`, `build-warlike-vehicles.mjs`,
+  `render-warlike-vehicles.py`, `warlike-characters/mesh.mjs`.
+- Fichiers communs modifiés (mêmes lignes que les autres lots, conflit d'ajout attendu) : `js/assets/catalog.js`,
+  `js/assets/real-models-3d.js`, `js/ui/visual-asset-packs.js`, `scripts/assets/build-warlike-structures.mjs`.
+- Fichiers régénérés : `js/core/player-modules.js`, `runtime-files.json`, et les catalogues `js/assets/warlike-*.js` de la base
+  (champ `author` uniformisé, identique sur toutes mes branches).
+- Aucun registre refondu, aucune interface du moteur modifiée.

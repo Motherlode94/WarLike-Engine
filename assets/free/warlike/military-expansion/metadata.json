@@ -1,0 +1,8128 @@
+{
+ "schema": "warlike.master-models.v1",
+ "collection": "WarLike Originals",
+ "units": "metres",
+ "facing": "+Z",
+ "up": "+Y",
+ "origin": "on the ground, at the centre of the vehicle",
+ "spritePixelsPerMetre": 32,
+ "bodyMotion": "in place: no clip moves Hull; the engine drives, flies or hovers the vehicle",
+ "recolourable": [
+  "Paint1",
+  "Paint2",
+  "Paint3",
+  "Insignia"
+ ],
+ "maskEncoding": "masks/<view>/<id>.png has the size of the sprite: R, G, B = coverage of Paint1, Paint2, Paint3; Insignia = white (min of R, G, B)",
+ "palettes": {
+  "faction · RDC (Garde de Fluvia)": {
+   "Paint1": "#566a3c",
+   "Paint2": "#3d512e",
+   "Paint3": "#767648",
+   "Insignia": "#2a8fd0"
+  },
+  "faction · France (Brigade Hexa)": {
+   "Paint1": "#5c663b",
+   "Paint2": "#434e2d",
+   "Paint3": "#7c7247",
+   "Insignia": "#27408b"
+  },
+  "faction · États-Unis (Coalition Atlas)": {
+   "Paint1": "#baa273",
+   "Paint2": "#997e55",
+   "Paint3": "#d2c196",
+   "Insignia": "#b5412f"
+  },
+  "faction · Russie (Front Boréal)": {
+   "Paint1": "#dbdfdc",
+   "Paint2": "#b0b9b9",
+   "Paint3": "#eceeeb",
+   "Insignia": "#c0392b"
+  },
+  "faction · Chine (Armée du Jade)": {
+   "Paint1": "#6b767b",
+   "Paint2": "#4e595f",
+   "Paint3": "#889399",
+   "Insignia": "#d4a017"
+  },
+  "faction · Ukraine (Garde des Steppes)": {
+   "Paint1": "#656f3c",
+   "Paint2": "#4f5830",
+   "Paint3": "#827947",
+   "Insignia": "#e0b21c"
+  },
+  "faction · Japon (Force Akatsu)": {
+   "Paint1": "#5c6a3a",
+   "Paint2": "#43512c",
+   "Paint3": "#7c7646",
+   "Insignia": "#c8102e"
+  },
+  "terrain · forêt": {
+   "Paint1": "#5d6a3f",
+   "Paint2": "#404d2e",
+   "Paint3": "#84784c"
+  },
+  "terrain · désert": {
+   "Paint1": "#b9a274",
+   "Paint2": "#977d55",
+   "Paint3": "#d3c399"
+  },
+  "terrain · urbain": {
+   "Paint1": "#767b7c",
+   "Paint2": "#54595b",
+   "Paint3": "#999e9f"
+  },
+  "terrain · hiver": {
+   "Paint1": "#dde0dd",
+   "Paint2": "#b2baba",
+   "Paint3": "#eeefec"
+  },
+  "état · usé": {
+   "Paint1": "#6b6a57",
+   "Paint2": "#55564a",
+   "Paint3": "#7d7a66"
+  },
+  "état · boue": {
+   "Paint1": "#5c5138",
+   "Paint2": "#4a4130",
+   "Paint3": "#6b5d42"
+  },
+  "teinte · noir": {
+   "Paint1": "#2a2c2f",
+   "Paint2": "#1a1b1d",
+   "Paint3": "#3b3e42"
+  },
+  "teinte · bleu": {
+   "Paint1": "#2f4a6b",
+   "Paint2": "#1f3550",
+   "Paint3": "#4a6a8c"
+  }
+ },
+ "controllers": [
+  {
+   "id": "warlike-vehicle-controller-bridge-layer",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse",
+    "BridgeUnfold",
+    "BladeLower",
+    "HatchOpen"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "bridgeUnfold",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "bladeLower",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "hatchOpen",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-mine-clearing-vehicle",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse",
+    "PloughRaise",
+    "LauncherElevate",
+    "HatchOpen"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "ploughRaise",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "launcherElevate",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "hatchOpen",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-mortar-carrier",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse",
+    "RoofOpen",
+    "MortarTraverse",
+    "MortarElevate",
+    "RampOpen",
+    "HatchOpen"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "roofOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "mortarTraverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "mortarElevate",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "rampOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "hatchOpen",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-air-defence-launcher",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse",
+    "Steer",
+    "DoorsOpen",
+    "LauncherTraverse",
+    "CanistersElevate",
+    "RadarSpin",
+    "JacksDown"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "steer",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "doorsOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "launcherTraverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "canistersElevate",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "radarSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "jacksDown",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-tracked-rocket-launcher",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse",
+    "LauncherTraverse",
+    "PodElevate",
+    "ShuttersClose",
+    "HatchOpen"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "launcherTraverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "podElevate",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "shuttersClose",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "hatchOpen",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-anti-tank-carrier",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse",
+    "Steer",
+    "DoorsOpen",
+    "MastRaise",
+    "LauncherTraverse"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "steer",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "doorsOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "mastRaise",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "launcherTraverse",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-ballistic-launcher",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse",
+    "Steer",
+    "DoorsOpen",
+    "MissileErect",
+    "JacksDown"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "steer",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "doorsOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "missileErect",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "jacksDown",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-radar-truck",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse",
+    "Steer",
+    "DoorsOpen",
+    "MastRaise",
+    "AntennaSpin",
+    "ArrayFold"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "steer",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "doorsOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "mastRaise",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "antennaSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "arrayFold",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-command-post-truck",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse",
+    "Steer",
+    "DoorsOpen",
+    "AwningRaise",
+    "MastRaise",
+    "DishRaise"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "steer",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "doorsOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "awningRaise",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "mastRaise",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "dishRaise",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-tank-transporter",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse",
+    "Steer",
+    "DoorsOpen",
+    "RampsLower",
+    "WinchSpin"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "steer",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "doorsOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "rampsLower",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "winchSpin",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-fast-attack-buggy",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse",
+    "Steer",
+    "GunTraverse",
+    "GunElevate"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "steer",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "gunTraverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "gunElevate",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-articulated-carrier",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse",
+    "Articulate",
+    "RearPitch",
+    "DoorsOpen"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "articulate",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "rearPitch",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "doorsOpen",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-assault-hovercraft",
+   "states": [
+    "Idle",
+    "FansSpin",
+    "LiftFanSpin",
+    "RuddersTurn",
+    "RampLower",
+    "RadarSpin",
+    "GunTraverse"
+   ],
+   "parameters": [
+    {
+     "name": "fansSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "liftFanSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "ruddersTurn",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "rampLower",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "radarSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "gunTraverse",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-scout-helicopter",
+   "states": [
+    "Idle",
+    "RotorSpin",
+    "TailRotorSpin",
+    "SightScan",
+    "DoorsOpen"
+   ],
+   "parameters": [
+    {
+     "name": "rotorSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "tailRotorSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "sightScan",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "doorsOpen",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-tiltrotor-transport",
+   "states": [
+    "Idle",
+    "RotorsSpin",
+    "NacellesTilt",
+    "RampOpen",
+    "GearUp",
+    "FlapsDown",
+    "RuddersTurn"
+   ],
+   "parameters": [
+    {
+     "name": "rotorsSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "nacellesTilt",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "rampOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "gearUp",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "flapsDown",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "ruddersTurn",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  }
+ ],
+ "models": [
+  {
+   "id": "warlike-military-expansion-bridge-layer",
+   "name": "Char poseur de pont",
+   "category": "Vehicles",
+   "role": "bridge-layer",
+   "glb": {
+    "url": "./assets/free/warlike/military-expansion/bridge-layer.glb",
+    "bytes": 495860,
+    "sha256": "13bbd16cb3343fdfcd7263fff2ff63544edbb0c15c0580bee781085a037f35b1",
+    "triangles": 8030
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/military-expansion/lod1/bridge-layer.glb",
+     "bytes": 352576,
+     "sha256": "e251dbcccf10cddf3b5b9e6107a28f2d3f47c1d22c6d6cd3d4f36849acc3bc35",
+     "triangles": 5222
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/military-expansion/lod2/bridge-layer.glb",
+     "bytes": 193560,
+     "sha256": "0bafc017f463188ec7a2189064d169dde63af3ded2ec429738d4616d089b38f9",
+     "triangles": 2636
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/military-expansion/damaged/bridge-layer.glb",
+    "bytes": 424184,
+    "sha256": "561f4beb7a8c743f8be0913656be1eeb3fc1db2fdef2599ebaa2f0f414c5da52"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-expansion/damaged-light/bridge-layer.glb",
+    "bytes": 473492,
+    "sha256": "90bd8d7c98229ec6634654ff57f4c663485eb81fd341e92f6d2609b78e74c49c",
+    "triangles": 7518
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-expansion/bridge-layer.glb",
+     "sha256": "13bbd16cb3343fdfcd7263fff2ff63544edbb0c15c0580bee781085a037f35b1",
+     "triangles": 8030
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-expansion/damaged-light/bridge-layer.glb",
+     "sha256": "90bd8d7c98229ec6634654ff57f4c663485eb81fd341e92f6d2609b78e74c49c",
+     "triangles": 7518
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-expansion/damaged/bridge-layer.glb",
+     "sha256": "561f4beb7a8c743f8be0913656be1eeb3fc1db2fdef2599ebaa2f0f414c5da52",
+     "triangles": 7062
+    }
+   },
+   "size": {
+    "width": 4.7,
+    "height": 3.15,
+    "length": 7.972
+   },
+   "bounds": {
+    "min": [
+     -2.35,
+     0,
+     -3.9
+    ],
+    "max": [
+     2.35,
+     3.15,
+     4.072
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Track_L",
+     "parent": "Hull",
+     "pivot": [
+      1.425,
+      0.4,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L1",
+     "parent": "Hull",
+     "pivot": [
+      1.425,
+      0.35,
+      -2.85
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L2",
+     "parent": "Hull",
+     "pivot": [
+      1.425,
+      0.35,
+      -1.71
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L3",
+     "parent": "Hull",
+     "pivot": [
+      1.425,
+      0.35,
+      -0.57
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L4",
+     "parent": "Hull",
+     "pivot": [
+      1.425,
+      0.35,
+      0.57
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L5",
+     "parent": "Hull",
+     "pivot": [
+      1.425,
+      0.35,
+      1.71
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L6",
+     "parent": "Hull",
+     "pivot": [
+      1.425,
+      0.35,
+      2.85
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Sprocket_L",
+     "parent": "Hull",
+     "pivot": [
+      1.425,
+      0.5,
+      3.54
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Idler_L",
+     "parent": "Hull",
+     "pivot": [
+      1.425,
+      0.44,
+      -3.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Roller_L1",
+     "parent": "Hull",
+     "pivot": [
+      1.425,
+      0.7,
+      -1.9
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Roller_L2",
+     "parent": "Hull",
+     "pivot": [
+      1.425,
+      0.7,
+      -0.019
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Roller_L3",
+     "parent": "Hull",
+     "pivot": [
+      1.425,
+      0.7,
+      1.862
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Track_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.425,
+      0.4,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R1",
+     "parent": "Hull",
+     "pivot": [
+      -1.425,
+      0.35,
+      -2.85
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R2",
+     "parent": "Hull",
+     "pivot": [
+      -1.425,
+      0.35,
+      -1.71
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R3",
+     "parent": "Hull",
+     "pivot": [
+      -1.425,
+      0.35,
+      -0.57
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R4",
+     "parent": "Hull",
+     "pivot": [
+      -1.425,
+      0.35,
+      0.57
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R5",
+     "parent": "Hull",
+     "pivot": [
+      -1.425,
+      0.35,
+      1.71
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R6",
+     "parent": "Hull",
+     "pivot": [
+      -1.425,
+      0.35,
+      2.85
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Sprocket_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.425,
+      0.5,
+      3.54
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Idler_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.425,
+      0.44,
+      -3.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Roller_R1",
+     "parent": "Hull",
+     "pivot": [
+      -1.425,
+      0.7,
+      -1.9
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Roller_R2",
+     "parent": "Hull",
+     "pivot": [
+      -1.425,
+      0.7,
+      -0.019
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Roller_R3",
+     "parent": "Hull",
+     "pivot": [
+      -1.425,
+      0.7,
+      1.862
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      1.42,
+      1.45,
+      -3.9
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Hatch_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0.748,
+      1.58,
+      1.54
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0.748,
+      1.05,
+      1.85
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Bridge",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.25,
+      3.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "BridgeUpper",
+     "parent": "Bridge",
+     "pivot": [
+      0,
+      2.51,
+      3.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "LaunchArm",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.3,
+      3.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Blade",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.75,
+      3.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Cupola",
+     "parent": "Hull",
+     "pivot": [
+      -0.5,
+      1.55,
+      0.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Hatch_Commander",
+     "parent": "Cupola",
+     "pivot": [
+      -0.5,
+      1.79,
+      0.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Barrel",
+     "parent": "Cupola",
+     "pivot": [
+      -0.5,
+      1.95,
+      0.8
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Muzzle",
+     "parent": "Barrel",
+     "pivot": [
+      -0.5,
+      1.99,
+      1.9
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Commander",
+     "parent": "Cupola",
+     "pivot": [
+      -0.5,
+      1.15,
+      0.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Bridge_Far_End",
+     "parent": "BridgeUpper",
+     "pivot": [
+      0,
+      2.52,
+      -3.9
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Bridge_Near_End",
+     "parent": "Bridge",
+     "pivot": [
+      0,
+      2.25,
+      -3.9
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1.2,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_L2",
+      "Wheel_L3",
+      "Wheel_L4",
+      "Wheel_L5",
+      "Wheel_L6",
+      "Sprocket_L",
+      "Idler_L",
+      "Wheel_R1",
+      "Wheel_R2",
+      "Wheel_R3",
+      "Wheel_R4",
+      "Wheel_R5",
+      "Wheel_R6",
+      "Sprocket_R",
+      "Idler_R"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.6,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_L2",
+      "Wheel_L3",
+      "Wheel_L4",
+      "Wheel_L5",
+      "Wheel_L6",
+      "Sprocket_L",
+      "Idler_L",
+      "Wheel_R1",
+      "Wheel_R2",
+      "Wheel_R3",
+      "Wheel_R4",
+      "Wheel_R5",
+      "Wheel_R6",
+      "Sprocket_R",
+      "Idler_R"
+     ]
+    },
+    {
+     "name": "BridgeUnfold",
+     "duration": 6,
+     "loop": false,
+     "nodes": [
+      "BridgeUpper"
+     ]
+    },
+    {
+     "name": "BladeLower",
+     "duration": 1.5,
+     "loop": false,
+     "nodes": [
+      "Blade"
+     ]
+    },
+    {
+     "name": "HatchOpen",
+     "duration": 1,
+     "loop": false,
+     "nodes": [
+      "Hatch_Commander",
+      "Hatch_Driver"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Track",
+     "color": "#2b2c2c"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Paint1",
+     "color": "#5a6240"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Paint3",
+     "color": "#7a7450"
+    },
+    {
+     "name": "Paint2",
+     "color": "#3d452c"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    },
+    {
+     "name": "Wood",
+     "color": "#6b4a2a"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-bridge-layer",
+   "pack": "warlike-military-expansion",
+   "packName": "WarLike Originals · Extension militaire",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "tactical",
+    "battlefield",
+    "simulation"
+   ],
+   "tags": [
+    "véhicule",
+    "militaire",
+    "bridge-layer",
+    "génie",
+    "pont"
+   ],
+   "taxonomy": {
+    "games": [
+     "iron-defiance",
+     "broken-front"
+    ],
+    "universe": "modern-military",
+    "family": "military-expansion",
+    "lot": "VEH.11",
+    "role": "bridge-layer"
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/military-expansion/side/bridge-layer.png",
+     "width": 255,
+     "height": 108,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/military-expansion/masks/side/bridge-layer.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/military-expansion/top/bridge-layer.png",
+     "width": 151,
+     "height": 255,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/military-expansion/masks/top/bridge-layer.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/military-expansion/iso/bridge-layer.png",
+     "width": 280,
+     "height": 204,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/military-expansion/masks/iso/bridge-layer.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-military-expansion-mine-clearing-vehicle",
+   "name": "Engin de déminage",
+   "category": "Vehicles",
+   "role": "mine-clearer",
+   "glb": {
+    "url": "./assets/free/warlike/military-expansion/mine-clearing-vehicle.glb",
+    "bytes": 487516,
+    "sha256": "9a897feeee4e12aacb3604f49734a4ff59ba92b41e424ee136cac1bfbd2ccce7",
+    "triangles": 8014
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/military-expansion/lod1/mine-clearing-vehicle.glb",
+     "bytes": 341236,
+     "sha256": "052ad3863abe8650186ad35ae28557a97389f12265797b4997d3956a321f62f8",
+     "triangles": 5154
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/military-expansion/lod2/mine-clearing-vehicle.glb",
+     "bytes": 188828,
+     "sha256": "d4a73dbf28585edecba7614be232b26ea66ca9136a91729f7f3f0fcf9172c19a",
+     "triangles": 2582
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/military-expansion/damaged/mine-clearing-vehicle.glb",
+    "bytes": 379240,
+    "sha256": "29f4a321817860de0b706522ca80df91aaed273ee1b0bc722fc0f5e2ba97186e"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-expansion/damaged-light/mine-clearing-vehicle.glb",
+    "bytes": 433664,
+    "sha256": "0aedfcbf29981277c902cd10da64244021f9f5e41762d5d8178afd0b40201c9d",
+    "triangles": 6978
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-expansion/mine-clearing-vehicle.glb",
+     "sha256": "9a897feeee4e12aacb3604f49734a4ff59ba92b41e424ee136cac1bfbd2ccce7",
+     "triangles": 8014
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-expansion/damaged-light/mine-clearing-vehicle.glb",
+     "sha256": "0aedfcbf29981277c902cd10da64244021f9f5e41762d5d8178afd0b40201c9d",
+     "triangles": 6978
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-expansion/damaged/mine-clearing-vehicle.glb",
+     "sha256": "29f4a321817860de0b706522ca80df91aaed273ee1b0bc722fc0f5e2ba97186e",
+     "triangles": 6434
+    }
+   },
+   "size": {
+    "width": 3.8,
+    "height": 3.5,
+    "length": 9.207
+   },
+   "bounds": {
+    "min": [
+     -1.9,
+     0,
+     -3.68
+    ],
+    "max": [
+     1.9,
+     3.5,
+     5.527
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Track_L",
+     "parent": "Hull",
+     "pivot": [
+      1.375,
+      0.4,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L1",
+     "parent": "Hull",
+     "pivot": [
+      1.375,
+      0.35,
+      -2.65
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L2",
+     "parent": "Hull",
+     "pivot": [
+      1.375,
+      0.35,
+      -1.59
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L3",
+     "parent": "Hull",
+     "pivot": [
+      1.375,
+      0.35,
+      -0.53
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L4",
+     "parent": "Hull",
+     "pivot": [
+      1.375,
+      0.35,
+      0.53
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L5",
+     "parent": "Hull",
+     "pivot": [
+      1.375,
+      0.35,
+      1.59
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L6",
+     "parent": "Hull",
+     "pivot": [
+      1.375,
+      0.35,
+      2.65
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Sprocket_L",
+     "parent": "Hull",
+     "pivot": [
+      1.375,
+      0.5,
+      3.34
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Idler_L",
+     "parent": "Hull",
+     "pivot": [
+      1.375,
+      0.44,
+      -3.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Roller_L1",
+     "parent": "Hull",
+     "pivot": [
+      1.375,
+      0.7,
+      -1.7667
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Roller_L2",
+     "parent": "Hull",
+     "pivot": [
+      1.375,
+      0.7,
+      -0.0177
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Roller_L3",
+     "parent": "Hull",
+     "pivot": [
+      1.375,
+      0.7,
+      1.7313
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Track_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.375,
+      0.4,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R1",
+     "parent": "Hull",
+     "pivot": [
+      -1.375,
+      0.35,
+      -2.65
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R2",
+     "parent": "Hull",
+     "pivot": [
+      -1.375,
+      0.35,
+      -1.59
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R3",
+     "parent": "Hull",
+     "pivot": [
+      -1.375,
+      0.35,
+      -0.53
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R4",
+     "parent": "Hull",
+     "pivot": [
+      -1.375,
+      0.35,
+      0.53
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R5",
+     "parent": "Hull",
+     "pivot": [
+      -1.375,
+      0.35,
+      1.59
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R6",
+     "parent": "Hull",
+     "pivot": [
+      -1.375,
+      0.35,
+      2.65
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Sprocket_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.375,
+      0.5,
+      3.34
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Idler_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.375,
+      0.44,
+      -3.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Roller_R1",
+     "parent": "Hull",
+     "pivot": [
+      -1.375,
+      0.7,
+      -1.7667
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Roller_R2",
+     "parent": "Hull",
+     "pivot": [
+      -1.375,
+      0.7,
+      -0.0177
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Roller_R3",
+     "parent": "Hull",
+     "pivot": [
+      -1.375,
+      0.7,
+      1.7313
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      1.37,
+      1.6,
+      -3.7
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Hatch_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0.726,
+      1.73,
+      1.44
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0.726,
+      1.2,
+      1.75
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Plough",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1,
+      3.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Launcher",
+     "parent": "Hull",
+     "pivot": [
+      0.5,
+      1.95,
+      -2.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Line_Charge",
+     "parent": "Launcher",
+     "pivot": [
+      0.5,
+      2.6,
+      -0.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Cupola",
+     "parent": "Hull",
+     "pivot": [
+      -0.6,
+      1.7,
+      0.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Hatch_Commander",
+     "parent": "Cupola",
+     "pivot": [
+      -0.6,
+      1.94,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Barrel",
+     "parent": "Cupola",
+     "pivot": [
+      -0.6,
+      2.1,
+      0.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Muzzle",
+     "parent": "Barrel",
+     "pivot": [
+      -0.6,
+      2.14,
+      1.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Commander",
+     "parent": "Cupola",
+     "pivot": [
+      -0.6,
+      1.3,
+      0.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Plough_Edge",
+     "parent": "Plough",
+     "pivot": [
+      0,
+      0.25,
+      5.5
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1.2,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_L2",
+      "Wheel_L3",
+      "Wheel_L4",
+      "Wheel_L5",
+      "Wheel_L6",
+      "Sprocket_L",
+      "Idler_L",
+      "Wheel_R1",
+      "Wheel_R2",
+      "Wheel_R3",
+      "Wheel_R4",
+      "Wheel_R5",
+      "Wheel_R6",
+      "Sprocket_R",
+      "Idler_R"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.6,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_L2",
+      "Wheel_L3",
+      "Wheel_L4",
+      "Wheel_L5",
+      "Wheel_L6",
+      "Sprocket_L",
+      "Idler_L",
+      "Wheel_R1",
+      "Wheel_R2",
+      "Wheel_R3",
+      "Wheel_R4",
+      "Wheel_R5",
+      "Wheel_R6",
+      "Sprocket_R",
+      "Idler_R"
+     ]
+    },
+    {
+     "name": "PloughRaise",
+     "duration": 2,
+     "loop": false,
+     "nodes": [
+      "Plough"
+     ]
+    },
+    {
+     "name": "LauncherElevate",
+     "duration": 2,
+     "loop": false,
+     "nodes": [
+      "Launcher"
+     ]
+    },
+    {
+     "name": "HatchOpen",
+     "duration": 1,
+     "loop": false,
+     "nodes": [
+      "Hatch_Commander",
+      "Hatch_Driver"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Track",
+     "color": "#2b2c2c"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Paint2",
+     "color": "#3d452c"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Paint1",
+     "color": "#5a6240"
+    },
+    {
+     "name": "Paint3",
+     "color": "#7a7450"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    },
+    {
+     "name": "Wood",
+     "color": "#6b4a2a"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "Insignia",
+     "color": "#c9c4b0"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-mine-clearing-vehicle",
+   "pack": "warlike-military-expansion",
+   "packName": "WarLike Originals · Extension militaire",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "tactical",
+    "battlefield",
+    "simulation"
+   ],
+   "tags": [
+    "véhicule",
+    "militaire",
+    "mine-clearer",
+    "génie",
+    "déminage"
+   ],
+   "taxonomy": {
+    "games": [
+     "iron-defiance",
+     "broken-front"
+    ],
+    "universe": "modern-military",
+    "family": "military-expansion",
+    "lot": "VEH.11",
+    "role": "mine-clearer"
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/military-expansion/side/mine-clearing-vehicle.png",
+     "width": 294,
+     "height": 116,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/military-expansion/masks/side/mine-clearing-vehicle.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/military-expansion/top/mine-clearing-vehicle.png",
+     "width": 122,
+     "height": 295,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/military-expansion/masks/top/mine-clearing-vehicle.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/military-expansion/iso/mine-clearing-vehicle.png",
+     "width": 286,
+     "height": 208,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/military-expansion/masks/iso/mine-clearing-vehicle.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-military-expansion-mortar-carrier",
+   "name": "Porte-mortier",
+   "category": "Vehicles",
+   "role": "mortar-carrier",
+   "glb": {
+    "url": "./assets/free/warlike/military-expansion/mortar-carrier.glb",
+    "bytes": 435592,
+    "sha256": "edd6c5acb0cdf1509ea0f510cde494b77a6c87a8948e60a728da5415b082df83",
+    "triangles": 7190
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/military-expansion/lod1/mortar-carrier.glb",
+     "bytes": 295164,
+     "sha256": "0ab9bcc2db3a8b3056058d608b245a7636935b1ac58d885f67666a7458524d67",
+     "triangles": 4450
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/military-expansion/lod2/mortar-carrier.glb",
+     "bytes": 170832,
+     "sha256": "2f2d8b989190e43db01a984f8be5845dcc7b3aa56ad02194ab3fc1430281ed4a",
+     "triangles": 2288
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/military-expansion/damaged/mortar-carrier.glb",
+    "bytes": 358984,
+    "sha256": "73a48507d507eeb9cbcf63cd6094f7c47c637b47c1fd990e4c489a5603f3498d"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-expansion/damaged-light/mortar-carrier.glb",
+    "bytes": 415200,
+    "sha256": "b5d3b94c1f39195e9728f6d9a0473433b7294d86cb26870d13e2fdf9c6e3fac8",
+    "triangles": 6782
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-expansion/mortar-carrier.glb",
+     "sha256": "edd6c5acb0cdf1509ea0f510cde494b77a6c87a8948e60a728da5415b082df83",
+     "triangles": 7190
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-expansion/damaged-light/mortar-carrier.glb",
+     "sha256": "b5d3b94c1f39195e9728f6d9a0473433b7294d86cb26870d13e2fdf9c6e3fac8",
+     "triangles": 6782
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-expansion/damaged/mortar-carrier.glb",
+     "sha256": "73a48507d507eeb9cbcf63cd6094f7c47c637b47c1fd990e4c489a5603f3498d",
+     "triangles": 6186
+    }
+   },
+   "size": {
+    "width": 3.134,
+    "height": 3.55,
+    "length": 6.32
+   },
+   "bounds": {
+    "min": [
+     -1.567,
+     0,
+     -3.18
+    ],
+    "max": [
+     1.567,
+     3.55,
+     3.14
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Track_L",
+     "parent": "Hull",
+     "pivot": [
+      1.225,
+      0.4,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L1",
+     "parent": "Hull",
+     "pivot": [
+      1.225,
+      0.35,
+      -2.15
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L2",
+     "parent": "Hull",
+     "pivot": [
+      1.225,
+      0.35,
+      -1.075
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L3",
+     "parent": "Hull",
+     "pivot": [
+      1.225,
+      0.35,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L4",
+     "parent": "Hull",
+     "pivot": [
+      1.225,
+      0.35,
+      1.075
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L5",
+     "parent": "Hull",
+     "pivot": [
+      1.225,
+      0.35,
+      2.15
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Sprocket_L",
+     "parent": "Hull",
+     "pivot": [
+      1.225,
+      0.5,
+      2.84
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Idler_L",
+     "parent": "Hull",
+     "pivot": [
+      1.225,
+      0.44,
+      -2.8
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Roller_L1",
+     "parent": "Hull",
+     "pivot": [
+      1.225,
+      0.7,
+      -1.4333
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Roller_L2",
+     "parent": "Hull",
+     "pivot": [
+      1.225,
+      0.7,
+      -0.0143
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Roller_L3",
+     "parent": "Hull",
+     "pivot": [
+      1.225,
+      0.7,
+      1.4047
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Track_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.225,
+      0.4,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R1",
+     "parent": "Hull",
+     "pivot": [
+      -1.225,
+      0.35,
+      -2.15
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R2",
+     "parent": "Hull",
+     "pivot": [
+      -1.225,
+      0.35,
+      -1.075
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R3",
+     "parent": "Hull",
+     "pivot": [
+      -1.225,
+      0.35,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R4",
+     "parent": "Hull",
+     "pivot": [
+      -1.225,
+      0.35,
+      1.075
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R5",
+     "parent": "Hull",
+     "pivot": [
+      -1.225,
+      0.35,
+      2.15
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Sprocket_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.225,
+      0.5,
+      2.84
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Idler_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.225,
+      0.44,
+      -2.8
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Roller_R1",
+     "parent": "Hull",
+     "pivot": [
+      -1.225,
+      0.7,
+      -1.4333
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Roller_R2",
+     "parent": "Hull",
+     "pivot": [
+      -1.225,
+      0.7,
+      -0.0143
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Roller_R3",
+     "parent": "Hull",
+     "pivot": [
+      -1.225,
+      0.7,
+      1.4047
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      1.22,
+      1.85,
+      -3.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Hatch_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0.66,
+      1.98,
+      1.04
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0.66,
+      1.45,
+      1.35
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "RoofDoor_L",
+     "parent": "Hull",
+     "pivot": [
+      0.96,
+      1.98,
+      -1.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "RoofDoor_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.96,
+      1.98,
+      -1.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Mortar",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.1,
+      -1.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Tube",
+     "parent": "Mortar",
+     "pivot": [
+      0,
+      1.3,
+      -1.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Muzzle",
+     "parent": "Tube",
+     "pivot": [
+      0,
+      2.2,
+      -0.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Ramp",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.75,
+      -3.02
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Cupola",
+     "parent": "Hull",
+     "pivot": [
+      0.55,
+      1.95,
+      0.9
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Hatch_Commander",
+     "parent": "Cupola",
+     "pivot": [
+      0.55,
+      2.19,
+      0.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Barrel",
+     "parent": "Cupola",
+     "pivot": [
+      0.55,
+      2.35,
+      1.1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Commander",
+     "parent": "Cupola",
+     "pivot": [
+      0.55,
+      1.55,
+      0.9
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Loader",
+     "parent": "Hull",
+     "pivot": [
+      0.6,
+      0.8,
+      -1.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Ammunition",
+     "parent": "Hull",
+     "pivot": [
+      -0.5,
+      1.05,
+      -2.1
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1.2,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_L2",
+      "Wheel_L3",
+      "Wheel_L4",
+      "Wheel_L5",
+      "Sprocket_L",
+      "Idler_L",
+      "Wheel_R1",
+      "Wheel_R2",
+      "Wheel_R3",
+      "Wheel_R4",
+      "Wheel_R5",
+      "Sprocket_R",
+      "Idler_R"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.6,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_L2",
+      "Wheel_L3",
+      "Wheel_L4",
+      "Wheel_L5",
+      "Sprocket_L",
+      "Idler_L",
+      "Wheel_R1",
+      "Wheel_R2",
+      "Wheel_R3",
+      "Wheel_R4",
+      "Wheel_R5",
+      "Sprocket_R",
+      "Idler_R"
+     ]
+    },
+    {
+     "name": "RoofOpen",
+     "duration": 1.6,
+     "loop": false,
+     "nodes": [
+      "RoofDoor_L",
+      "RoofDoor_R"
+     ]
+    },
+    {
+     "name": "MortarTraverse",
+     "duration": 6,
+     "loop": true,
+     "nodes": [
+      "Mortar"
+     ]
+    },
+    {
+     "name": "MortarElevate",
+     "duration": 2,
+     "loop": false,
+     "nodes": [
+      "Tube"
+     ]
+    },
+    {
+     "name": "RampOpen",
+     "duration": 1.6,
+     "loop": false,
+     "nodes": [
+      "Ramp"
+     ]
+    },
+    {
+     "name": "HatchOpen",
+     "duration": 1,
+     "loop": false,
+     "nodes": [
+      "Hatch_Commander",
+      "Hatch_Driver"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Track",
+     "color": "#2b2c2c"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Paint2",
+     "color": "#3d452c"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Paint1",
+     "color": "#5a6240"
+    },
+    {
+     "name": "Paint3",
+     "color": "#7a7450"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    },
+    {
+     "name": "Wood",
+     "color": "#6b4a2a"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "Insignia",
+     "color": "#c9c4b0"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-mortar-carrier",
+   "pack": "warlike-military-expansion",
+   "packName": "WarLike Originals · Extension militaire",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "tactical",
+    "battlefield",
+    "simulation"
+   ],
+   "tags": [
+    "véhicule",
+    "militaire",
+    "mortar-carrier",
+    "appui-feu",
+    "mortier"
+   ],
+   "taxonomy": {
+    "games": [
+     "iron-defiance",
+     "broken-front"
+    ],
+    "universe": "modern-military",
+    "family": "military-expansion",
+    "lot": "VEH.11",
+    "role": "mortar-carrier"
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/military-expansion/side/mortar-carrier.png",
+     "width": 202,
+     "height": 113,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/military-expansion/masks/side/mortar-carrier.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/military-expansion/top/mortar-carrier.png",
+     "width": 102,
+     "height": 202,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/military-expansion/masks/top/mortar-carrier.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/military-expansion/iso/mortar-carrier.png",
+     "width": 209,
+     "height": 150,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/military-expansion/masks/iso/mortar-carrier.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-military-expansion-air-defence-launcher",
+   "name": "Lanceur antiaérien",
+   "category": "Vehicles",
+   "role": "air-defence-launcher",
+   "glb": {
+    "url": "./assets/free/warlike/military-expansion/air-defence-launcher.glb",
+    "bytes": 490052,
+    "sha256": "17d6ea74a75304c9d1e688fde1c81604944fc930a0096482cf3d622fba661952",
+    "triangles": 8536
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/military-expansion/lod1/air-defence-launcher.glb",
+     "bytes": 289900,
+     "sha256": "65dc2b57b1947f08727b792a6fe262a75cc76273a029f7eccde38163b06ffebd",
+     "triangles": 4728
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/military-expansion/lod2/air-defence-launcher.glb",
+     "bytes": 138744,
+     "sha256": "b5513e252a333686af38446543da528616584bf14974ea18c2338908db21c91c",
+     "triangles": 1946
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/military-expansion/damaged/air-defence-launcher.glb",
+    "bytes": 444280,
+    "sha256": "e5144a487db94132bb32246aecd4b45a50c08069aa8f14accfe8f550d184e0fe"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-expansion/damaged-light/air-defence-launcher.glb",
+    "bytes": 464592,
+    "sha256": "f922a810622ef8e43b1b7424f096d30f2ff4a283aa1b924719a14e318574e802",
+    "triangles": 8008
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-expansion/air-defence-launcher.glb",
+     "sha256": "17d6ea74a75304c9d1e688fde1c81604944fc930a0096482cf3d622fba661952",
+     "triangles": 8536
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-expansion/damaged-light/air-defence-launcher.glb",
+     "sha256": "f922a810622ef8e43b1b7424f096d30f2ff4a283aa1b924719a14e318574e802",
+     "triangles": 8008
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-expansion/damaged/air-defence-launcher.glb",
+     "sha256": "e5144a487db94132bb32246aecd4b45a50c08069aa8f14accfe8f550d184e0fe",
+     "triangles": 7920
+    }
+   },
+   "size": {
+    "width": 3.04,
+    "height": 4.3,
+    "length": 8.18
+   },
+   "bounds": {
+    "min": [
+     -1.52,
+     0,
+     -4.15
+    ],
+    "max": [
+     1.52,
+     4.3,
+     4.03
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_L",
+     "parent": "Hull",
+     "pivot": [
+      1.07,
+      0.55,
+      2.75
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_L1",
+     "parent": "Steer_L",
+     "pivot": [
+      1.07,
+      0.55,
+      2.75
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L2",
+     "parent": "Hull",
+     "pivot": [
+      1.07,
+      0.55,
+      -1.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L3",
+     "parent": "Hull",
+     "pivot": [
+      1.07,
+      0.55,
+      -2.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.07,
+      0.55,
+      2.75
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_R1",
+     "parent": "Steer_R",
+     "pivot": [
+      -1.07,
+      0.55,
+      2.75
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R2",
+     "parent": "Hull",
+     "pivot": [
+      -1.07,
+      0.55,
+      -1.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R3",
+     "parent": "Hull",
+     "pivot": [
+      -1.07,
+      0.55,
+      -2.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_L",
+     "parent": "Hull",
+     "pivot": [
+      1.22,
+      1.28,
+      3.75
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.22,
+      1.28,
+      3.75
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0.61,
+      1.78,
+      3.15
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Commander",
+     "parent": "Hull",
+     "pivot": [
+      -0.61,
+      1.78,
+      3.15
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      -0.95,
+      3.12,
+      1.85
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Launcher",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.56,
+      -1.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Canisters",
+     "parent": "Launcher",
+     "pivot": [
+      0,
+      2.56,
+      -2.1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Missile",
+     "parent": "Canisters",
+     "pivot": [
+      0,
+      2.61,
+      1.1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Radar",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.1,
+      1.55
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Jack_L1",
+     "parent": "Hull",
+     "pivot": [
+      1.2,
+      0.9,
+      0.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Jack_L2",
+     "parent": "Hull",
+     "pivot": [
+      1.2,
+      0.9,
+      -3.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Jack_R1",
+     "parent": "Hull",
+     "pivot": [
+      -1.2,
+      0.9,
+      0.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Jack_R2",
+     "parent": "Hull",
+     "pivot": [
+      -1.2,
+      0.9,
+      -3.5
+     ],
+     "kind": "part"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1.2,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_L2",
+      "Wheel_L3",
+      "Wheel_R1",
+      "Wheel_R2",
+      "Wheel_R3"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.6,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_L2",
+      "Wheel_L3",
+      "Wheel_R1",
+      "Wheel_R2",
+      "Wheel_R3"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer_L",
+      "Steer_R"
+     ]
+    },
+    {
+     "name": "DoorsOpen",
+     "duration": 1,
+     "loop": false,
+     "nodes": [
+      "Door_L",
+      "Door_R"
+     ]
+    },
+    {
+     "name": "LauncherTraverse",
+     "duration": 8,
+     "loop": true,
+     "nodes": [
+      "Launcher"
+     ]
+    },
+    {
+     "name": "CanistersElevate",
+     "duration": 3,
+     "loop": false,
+     "nodes": [
+      "Canisters"
+     ]
+    },
+    {
+     "name": "RadarSpin",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Radar"
+     ]
+    },
+    {
+     "name": "JacksDown",
+     "duration": 2,
+     "loop": false,
+     "nodes": [
+      "Jack_L1",
+      "Jack_L2",
+      "Jack_R1",
+      "Jack_R2"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Paint3",
+     "color": "#7a7450"
+    },
+    {
+     "name": "Paint2",
+     "color": "#3d452c"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Paint1",
+     "color": "#5a6240"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Insignia",
+     "color": "#c9c4b0"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-air-defence-launcher",
+   "pack": "warlike-military-expansion",
+   "packName": "WarLike Originals · Extension militaire",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "tactical",
+    "battlefield",
+    "simulation"
+   ],
+   "tags": [
+    "véhicule",
+    "militaire",
+    "air-defence-launcher",
+    "antiaérien",
+    "missile"
+   ],
+   "taxonomy": {
+    "games": [
+     "iron-defiance",
+     "broken-front"
+    ],
+    "universe": "modern-military",
+    "family": "military-expansion",
+    "lot": "VEH.11",
+    "role": "air-defence-launcher"
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/military-expansion/side/air-defence-launcher.png",
+     "width": 263,
+     "height": 144,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/military-expansion/masks/side/air-defence-launcher.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/military-expansion/top/air-defence-launcher.png",
+     "width": 97,
+     "height": 263,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/military-expansion/masks/top/air-defence-launcher.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/military-expansion/iso/air-defence-launcher.png",
+     "width": 237,
+     "height": 175,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/military-expansion/masks/iso/air-defence-launcher.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-military-expansion-tracked-rocket-launcher",
+   "name": "Lance-roquettes chenillé",
+   "category": "Vehicles",
+   "role": "rocket-launcher",
+   "glb": {
+    "url": "./assets/free/warlike/military-expansion/tracked-rocket-launcher.glb",
+    "bytes": 476920,
+    "sha256": "9c9e49bcfaafc8c7a2bfcbd86179860f80cc6fe9fb0e0e211e8854e97d37ae2e",
+    "triangles": 8038
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/military-expansion/lod1/tracked-rocket-launcher.glb",
+     "bytes": 322628,
+     "sha256": "03cf5cf52c5abbbcffe832753a7dd1d6c5b63848a8c2f349b7612afdc7417742",
+     "triangles": 4990
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/military-expansion/lod2/tracked-rocket-launcher.glb",
+     "bytes": 194096,
+     "sha256": "8961fbf6cb83cb9ba518e7f3c086789f398d12e17b7a3a30292344b15b6f962a",
+     "triangles": 2692
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/military-expansion/damaged/tracked-rocket-launcher.glb",
+    "bytes": 372832,
+    "sha256": "879cde08f9c5f8c300a8563d3f5c34305c03725a9726b03df0a5f2376f508dab"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-expansion/damaged-light/tracked-rocket-launcher.glb",
+    "bytes": 463436,
+    "sha256": "e31ccea691ba39f030e1e7cc1ca21168d615cd0082943e846da8b1e82a074746",
+    "triangles": 7718
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-expansion/tracked-rocket-launcher.glb",
+     "sha256": "9c9e49bcfaafc8c7a2bfcbd86179860f80cc6fe9fb0e0e211e8854e97d37ae2e",
+     "triangles": 8038
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-expansion/damaged-light/tracked-rocket-launcher.glb",
+     "sha256": "e31ccea691ba39f030e1e7cc1ca21168d615cd0082943e846da8b1e82a074746",
+     "triangles": 7718
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-expansion/damaged/tracked-rocket-launcher.glb",
+     "sha256": "879cde08f9c5f8c300a8563d3f5c34305c03725a9726b03df0a5f2376f508dab",
+     "triangles": 6394
+    }
+   },
+   "size": {
+    "width": 3.234,
+    "height": 4,
+    "length": 7.52
+   },
+   "bounds": {
+    "min": [
+     -1.617,
+     0,
+     -3.78
+    ],
+    "max": [
+     1.617,
+     4,
+     3.74
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Track_L",
+     "parent": "Hull",
+     "pivot": [
+      1.275,
+      0.4,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L1",
+     "parent": "Hull",
+     "pivot": [
+      1.275,
+      0.35,
+      -2.75
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L2",
+     "parent": "Hull",
+     "pivot": [
+      1.275,
+      0.35,
+      -1.65
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L3",
+     "parent": "Hull",
+     "pivot": [
+      1.275,
+      0.35,
+      -0.55
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L4",
+     "parent": "Hull",
+     "pivot": [
+      1.275,
+      0.35,
+      0.55
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L5",
+     "parent": "Hull",
+     "pivot": [
+      1.275,
+      0.35,
+      1.65
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L6",
+     "parent": "Hull",
+     "pivot": [
+      1.275,
+      0.35,
+      2.75
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Sprocket_L",
+     "parent": "Hull",
+     "pivot": [
+      1.275,
+      0.5,
+      3.44
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Idler_L",
+     "parent": "Hull",
+     "pivot": [
+      1.275,
+      0.44,
+      -3.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Roller_L1",
+     "parent": "Hull",
+     "pivot": [
+      1.275,
+      0.7,
+      -1.8333
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Roller_L2",
+     "parent": "Hull",
+     "pivot": [
+      1.275,
+      0.7,
+      -0.0183
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Roller_L3",
+     "parent": "Hull",
+     "pivot": [
+      1.275,
+      0.7,
+      1.7967
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Track_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.275,
+      0.4,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R1",
+     "parent": "Hull",
+     "pivot": [
+      -1.275,
+      0.35,
+      -2.75
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R2",
+     "parent": "Hull",
+     "pivot": [
+      -1.275,
+      0.35,
+      -1.65
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R3",
+     "parent": "Hull",
+     "pivot": [
+      -1.275,
+      0.35,
+      -0.55
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R4",
+     "parent": "Hull",
+     "pivot": [
+      -1.275,
+      0.35,
+      0.55
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R5",
+     "parent": "Hull",
+     "pivot": [
+      -1.275,
+      0.35,
+      1.65
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R6",
+     "parent": "Hull",
+     "pivot": [
+      -1.275,
+      0.35,
+      2.75
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Sprocket_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.275,
+      0.5,
+      3.44
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Idler_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.275,
+      0.44,
+      -3.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Roller_R1",
+     "parent": "Hull",
+     "pivot": [
+      -1.275,
+      0.7,
+      -1.8333
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Roller_R2",
+     "parent": "Hull",
+     "pivot": [
+      -1.275,
+      0.7,
+      -0.0183
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Roller_R3",
+     "parent": "Hull",
+     "pivot": [
+      -1.275,
+      0.7,
+      1.7967
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      1.27,
+      1.4,
+      -3.8
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Hatch_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0.682,
+      1.53,
+      1.54
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0.682,
+      1,
+      1.85
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Shutter_L",
+     "parent": "Hull",
+     "pivot": [
+      0.65,
+      2.35,
+      2.44
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Shutter_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.65,
+      2.35,
+      2.44
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Launcher",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.55,
+      -1.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Pod",
+     "parent": "Launcher",
+     "pivot": [
+      0,
+      2.45,
+      -2.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Rocket",
+     "parent": "Pod",
+     "pivot": [
+      0,
+      2.5,
+      1.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Backblast",
+     "parent": "Pod",
+     "pivot": [
+      0,
+      2.5,
+      -3
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1.2,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_L2",
+      "Wheel_L3",
+      "Wheel_L4",
+      "Wheel_L5",
+      "Wheel_L6",
+      "Sprocket_L",
+      "Idler_L",
+      "Wheel_R1",
+      "Wheel_R2",
+      "Wheel_R3",
+      "Wheel_R4",
+      "Wheel_R5",
+      "Wheel_R6",
+      "Sprocket_R",
+      "Idler_R"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.6,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_L2",
+      "Wheel_L3",
+      "Wheel_L4",
+      "Wheel_L5",
+      "Wheel_L6",
+      "Sprocket_L",
+      "Idler_L",
+      "Wheel_R1",
+      "Wheel_R2",
+      "Wheel_R3",
+      "Wheel_R4",
+      "Wheel_R5",
+      "Wheel_R6",
+      "Sprocket_R",
+      "Idler_R"
+     ]
+    },
+    {
+     "name": "LauncherTraverse",
+     "duration": 8,
+     "loop": true,
+     "nodes": [
+      "Launcher"
+     ]
+    },
+    {
+     "name": "PodElevate",
+     "duration": 3,
+     "loop": false,
+     "nodes": [
+      "Pod"
+     ]
+    },
+    {
+     "name": "ShuttersClose",
+     "duration": 1,
+     "loop": false,
+     "nodes": [
+      "Shutter_L",
+      "Shutter_R"
+     ]
+    },
+    {
+     "name": "HatchOpen",
+     "duration": 1,
+     "loop": false,
+     "nodes": [
+      "Hatch_Driver"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Track",
+     "color": "#2b2c2c"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Paint3",
+     "color": "#7a7450"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Paint1",
+     "color": "#5a6240"
+    },
+    {
+     "name": "Paint2",
+     "color": "#3d452c"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    },
+    {
+     "name": "Wood",
+     "color": "#6b4a2a"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Insignia",
+     "color": "#c9c4b0"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-tracked-rocket-launcher",
+   "pack": "warlike-military-expansion",
+   "packName": "WarLike Originals · Extension militaire",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "tactical",
+    "battlefield",
+    "simulation"
+   ],
+   "tags": [
+    "véhicule",
+    "militaire",
+    "rocket-launcher",
+    "artillerie",
+    "roquettes"
+   ],
+   "taxonomy": {
+    "games": [
+     "iron-defiance",
+     "broken-front"
+    ],
+    "universe": "modern-military",
+    "family": "military-expansion",
+    "lot": "VEH.11",
+    "role": "rocket-launcher"
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/military-expansion/side/tracked-rocket-launcher.png",
+     "width": 241,
+     "height": 129,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/military-expansion/masks/side/tracked-rocket-launcher.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/military-expansion/top/tracked-rocket-launcher.png",
+     "width": 105,
+     "height": 241,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/military-expansion/masks/top/tracked-rocket-launcher.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/military-expansion/iso/tracked-rocket-launcher.png",
+     "width": 240,
+     "height": 181,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/military-expansion/masks/iso/tracked-rocket-launcher.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-military-expansion-anti-tank-carrier",
+   "name": "Chasseur de chars léger",
+   "category": "Vehicles",
+   "role": "anti-tank-carrier",
+   "glb": {
+    "url": "./assets/free/warlike/military-expansion/anti-tank-carrier.glb",
+    "bytes": 227396,
+    "sha256": "ea537fa3eb39b3754bb7086de82ba5f073094b50789167fdcddd6468de44a559",
+    "triangles": 3890
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/military-expansion/lod1/anti-tank-carrier.glb",
+     "bytes": 112736,
+     "sha256": "e704e3756624336639327f9496ee0d7a5aa57b4d03b5063e2d124bc0ef6c0d52",
+     "triangles": 1718
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/military-expansion/lod2/anti-tank-carrier.glb",
+     "bytes": 78124,
+     "sha256": "4db67b3e0b5c7f3d96a57fabf03282e19d0fdbd9dcb551fc61b11324ca83e739",
+     "triangles": 1056
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/military-expansion/damaged/anti-tank-carrier.glb",
+    "bytes": 148280,
+    "sha256": "03c30f1eee3f1de66152b4accd115f654950dab60fbd01d0f1b30dcfa41d2fca"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-expansion/damaged-light/anti-tank-carrier.glb",
+    "bytes": 219604,
+    "sha256": "800f73b92a11bd34592e3e42ee7d7da1ccfc5c4383f3e7bf52d78bef55f3907b",
+    "triangles": 3674
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-expansion/anti-tank-carrier.glb",
+     "sha256": "ea537fa3eb39b3754bb7086de82ba5f073094b50789167fdcddd6468de44a559",
+     "triangles": 3890
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-expansion/damaged-light/anti-tank-carrier.glb",
+     "sha256": "800f73b92a11bd34592e3e42ee7d7da1ccfc5c4383f3e7bf52d78bef55f3907b",
+     "triangles": 3674
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-expansion/damaged/anti-tank-carrier.glb",
+     "sha256": "03c30f1eee3f1de66152b4accd115f654950dab60fbd01d0f1b30dcfa41d2fca",
+     "triangles": 2594
+    }
+   },
+   "size": {
+    "width": 2.5,
+    "height": 3.4,
+    "length": 5.225
+   },
+   "bounds": {
+    "min": [
+     -1.25,
+     0,
+     -2.625
+    ],
+    "max": [
+     1.25,
+     3.4,
+     2.6
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_L",
+     "parent": "Hull",
+     "pivot": [
+      1.03,
+      0.5,
+      1.6
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_L1",
+     "parent": "Steer_L",
+     "pivot": [
+      1.03,
+      0.5,
+      1.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L2",
+     "parent": "Hull",
+     "pivot": [
+      1.03,
+      0.5,
+      -1.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.03,
+      0.5,
+      1.6
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_R1",
+     "parent": "Steer_R",
+     "pivot": [
+      -1.03,
+      0.5,
+      1.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R2",
+     "parent": "Hull",
+     "pivot": [
+      -1.03,
+      0.5,
+      -1.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_L",
+     "parent": "Hull",
+     "pivot": [
+      1.01,
+      0.8,
+      0.75
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.01,
+      0.8,
+      0.75
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Mast",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.9,
+      -1.1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Launcher",
+     "parent": "Mast",
+     "pivot": [
+      0,
+      2.2,
+      -1.1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Missile",
+     "parent": "Launcher",
+     "pivot": [
+      0.62,
+      2.4,
+      -0.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Sight",
+     "parent": "Launcher",
+     "pivot": [
+      0,
+      2.4,
+      -0.7
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0.45,
+      1.2,
+      0.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Gunner",
+     "parent": "Hull",
+     "pivot": [
+      -0.45,
+      1.2,
+      0.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0.9,
+      0.8,
+      -2.6
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1.2,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_L2",
+      "Wheel_R1",
+      "Wheel_R2"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.6,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_L2",
+      "Wheel_R1",
+      "Wheel_R2"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer_L",
+      "Steer_R"
+     ]
+    },
+    {
+     "name": "DoorsOpen",
+     "duration": 1,
+     "loop": false,
+     "nodes": [
+      "Door_L",
+      "Door_R"
+     ]
+    },
+    {
+     "name": "MastRaise",
+     "duration": 2,
+     "loop": false,
+     "nodes": [
+      "Mast"
+     ]
+    },
+    {
+     "name": "LauncherTraverse",
+     "duration": 6,
+     "loop": true,
+     "nodes": [
+      "Launcher"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Paint3",
+     "color": "#7a7450"
+    },
+    {
+     "name": "Paint2",
+     "color": "#3d452c"
+    },
+    {
+     "name": "Paint1",
+     "color": "#5a6240"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Insignia",
+     "color": "#c9c4b0"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-anti-tank-carrier",
+   "pack": "warlike-military-expansion",
+   "packName": "WarLike Originals · Extension militaire",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "tactical",
+    "battlefield",
+    "simulation"
+   ],
+   "tags": [
+    "véhicule",
+    "militaire",
+    "anti-tank-carrier",
+    "antichar",
+    "missile"
+   ],
+   "taxonomy": {
+    "games": [
+     "iron-defiance",
+     "broken-front"
+    ],
+    "universe": "modern-military",
+    "family": "military-expansion",
+    "lot": "VEH.11",
+    "role": "anti-tank-carrier"
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/military-expansion/side/anti-tank-carrier.png",
+     "width": 167,
+     "height": 114,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/military-expansion/masks/side/anti-tank-carrier.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/military-expansion/top/anti-tank-carrier.png",
+     "width": 81,
+     "height": 167,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/military-expansion/masks/top/anti-tank-carrier.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/military-expansion/iso/anti-tank-carrier.png",
+     "width": 163,
+     "height": 163,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/military-expansion/masks/iso/anti-tank-carrier.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-military-expansion-ballistic-launcher",
+   "name": "Lanceur de missile lourd",
+   "category": "Vehicles",
+   "role": "ballistic-launcher",
+   "glb": {
+    "url": "./assets/free/warlike/military-expansion/ballistic-launcher.glb",
+    "bytes": 500828,
+    "sha256": "2ab5ab8ee8613aeb0bd4b7983766e05f7d285456eff199867d06609075fdffcb",
+    "triangles": 8744
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/military-expansion/lod1/ballistic-launcher.glb",
+     "bytes": 281520,
+     "sha256": "b33d0820cb1e187ec4f564cd82e1e98fd659d770c3f0e5ee2214fad04c630beb",
+     "triangles": 4572
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/military-expansion/lod2/ballistic-launcher.glb",
+     "bytes": 147612,
+     "sha256": "51843b6e446e72cb5f7526df43c4f72f779ea13156e75f3f0c7804037b78de71",
+     "triangles": 2082
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/military-expansion/damaged/ballistic-launcher.glb",
+    "bytes": 458696,
+    "sha256": "bd0f88de24108344904e851a1f086700c12a122a48512e2608d0b6febf59c676"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-expansion/damaged-light/ballistic-launcher.glb",
+    "bytes": 504368,
+    "sha256": "ca8f65802420b84c292836340e94dfc3d2c914bc519984a45c1a93ae8f94c489",
+    "triangles": 8744
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-expansion/ballistic-launcher.glb",
+     "sha256": "2ab5ab8ee8613aeb0bd4b7983766e05f7d285456eff199867d06609075fdffcb",
+     "triangles": 8744
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-expansion/damaged-light/ballistic-launcher.glb",
+     "sha256": "ca8f65802420b84c292836340e94dfc3d2c914bc519984a45c1a93ae8f94c489",
+     "triangles": 8744
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-expansion/damaged/ballistic-launcher.glb",
+     "sha256": "bd0f88de24108344904e851a1f086700c12a122a48512e2608d0b6febf59c676",
+     "triangles": 8216
+    }
+   },
+   "size": {
+    "width": 3.04,
+    "height": 4.3,
+    "length": 12.83
+   },
+   "bounds": {
+    "min": [
+     -1.52,
+     0,
+     -6.6
+    ],
+    "max": [
+     1.52,
+     4.3,
+     6.23
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_L",
+     "parent": "Hull",
+     "pivot": [
+      1.07,
+      0.55,
+      4.9
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_L1",
+     "parent": "Steer_L",
+     "pivot": [
+      1.07,
+      0.55,
+      4.9
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L2",
+     "parent": "Hull",
+     "pivot": [
+      1.07,
+      0.55,
+      3.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L3",
+     "parent": "Hull",
+     "pivot": [
+      1.07,
+      0.55,
+      -2.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L4",
+     "parent": "Hull",
+     "pivot": [
+      1.07,
+      0.55,
+      -3.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.07,
+      0.55,
+      4.9
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_R1",
+     "parent": "Steer_R",
+     "pivot": [
+      -1.07,
+      0.55,
+      4.9
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R2",
+     "parent": "Hull",
+     "pivot": [
+      -1.07,
+      0.55,
+      3.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R3",
+     "parent": "Hull",
+     "pivot": [
+      -1.07,
+      0.55,
+      -2.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R4",
+     "parent": "Hull",
+     "pivot": [
+      -1.07,
+      0.55,
+      -3.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_L",
+     "parent": "Hull",
+     "pivot": [
+      1.22,
+      1.28,
+      5.95
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.22,
+      1.28,
+      5.95
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0.61,
+      1.78,
+      5.35
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Commander",
+     "parent": "Hull",
+     "pivot": [
+      -0.61,
+      1.78,
+      5.35
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      -0.95,
+      3.12,
+      4.05
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Erector",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.11,
+      -5.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Missile",
+     "parent": "Erector",
+     "pivot": [
+      0,
+      2.91,
+      4.1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Blast",
+     "parent": "Erector",
+     "pivot": [
+      0,
+      2.91,
+      -5.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Jack_L1",
+     "parent": "Hull",
+     "pivot": [
+      1.2,
+      0.9,
+      2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Jack_L2",
+     "parent": "Hull",
+     "pivot": [
+      1.2,
+      0.9,
+      -5.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Jack_R1",
+     "parent": "Hull",
+     "pivot": [
+      -1.2,
+      0.9,
+      2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Jack_R2",
+     "parent": "Hull",
+     "pivot": [
+      -1.2,
+      0.9,
+      -5.2
+     ],
+     "kind": "part"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1.2,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_L2",
+      "Wheel_L3",
+      "Wheel_L4",
+      "Wheel_R1",
+      "Wheel_R2",
+      "Wheel_R3",
+      "Wheel_R4"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.6,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_L2",
+      "Wheel_L3",
+      "Wheel_L4",
+      "Wheel_R1",
+      "Wheel_R2",
+      "Wheel_R3",
+      "Wheel_R4"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer_L",
+      "Steer_R"
+     ]
+    },
+    {
+     "name": "DoorsOpen",
+     "duration": 1,
+     "loop": false,
+     "nodes": [
+      "Door_L",
+      "Door_R"
+     ]
+    },
+    {
+     "name": "MissileErect",
+     "duration": 8,
+     "loop": false,
+     "nodes": [
+      "Erector"
+     ]
+    },
+    {
+     "name": "JacksDown",
+     "duration": 2,
+     "loop": false,
+     "nodes": [
+      "Jack_L1",
+      "Jack_L2",
+      "Jack_R1",
+      "Jack_R2"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Paint3",
+     "color": "#7a7450"
+    },
+    {
+     "name": "Paint2",
+     "color": "#3d452c"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Paint1",
+     "color": "#5a6240"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Insignia",
+     "color": "#c9c4b0"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-ballistic-launcher",
+   "pack": "warlike-military-expansion",
+   "packName": "WarLike Originals · Extension militaire",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "tactical",
+    "battlefield",
+    "simulation"
+   ],
+   "tags": [
+    "véhicule",
+    "militaire",
+    "ballistic-launcher",
+    "missile",
+    "lanceur"
+   ],
+   "taxonomy": {
+    "games": [
+     "iron-defiance",
+     "broken-front"
+    ],
+    "universe": "modern-military",
+    "family": "military-expansion",
+    "lot": "VEH.11",
+    "role": "ballistic-launcher"
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/military-expansion/side/ballistic-launcher.png",
+     "width": 411,
+     "height": 143,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/military-expansion/masks/side/ballistic-launcher.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/military-expansion/top/ballistic-launcher.png",
+     "width": 97,
+     "height": 411,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/military-expansion/masks/top/ballistic-launcher.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/military-expansion/iso/ballistic-launcher.png",
+     "width": 341,
+     "height": 237,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/military-expansion/masks/iso/ballistic-launcher.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-military-expansion-radar-truck",
+   "name": "Camion radar",
+   "category": "Vehicles",
+   "role": "radar-truck",
+   "glb": {
+    "url": "./assets/free/warlike/military-expansion/radar-truck.glb",
+    "bytes": 483372,
+    "sha256": "ce116f1e4a1dc07a084ea9e52ae6739b7cd1957c959bff77776489980f161ae9",
+    "triangles": 8432
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/military-expansion/lod1/radar-truck.glb",
+     "bytes": 285900,
+     "sha256": "f362f3fb712c6d99373e79f44840ee7fbccbcb8885ecafe51815cc4d576c72fd",
+     "triangles": 4688
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/military-expansion/lod2/radar-truck.glb",
+     "bytes": 123900,
+     "sha256": "a3c8bddbf2bc7723bf9a54d04b05cede51642594a4e1cb56b38061ae3f274ef5",
+     "triangles": 1774
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/military-expansion/damaged/radar-truck.glb",
+    "bytes": 432536,
+    "sha256": "d0e78de4f544b5c659fcb11772543776957a184da674a5eb358ceef65cc42f75"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-expansion/damaged-light/radar-truck.glb",
+    "bytes": 475832,
+    "sha256": "d22b810868316a5a315dbf17603c45ce6d9976f82a4adc79d28e938f3e474b50",
+    "triangles": 8224
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-expansion/radar-truck.glb",
+     "sha256": "ce116f1e4a1dc07a084ea9e52ae6739b7cd1957c959bff77776489980f161ae9",
+     "triangles": 8432
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-expansion/damaged-light/radar-truck.glb",
+     "sha256": "d22b810868316a5a315dbf17603c45ce6d9976f82a4adc79d28e938f3e474b50",
+     "triangles": 8224
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-expansion/damaged/radar-truck.glb",
+     "sha256": "d0e78de4f544b5c659fcb11772543776957a184da674a5eb358ceef65cc42f75",
+     "triangles": 7696
+    }
+   },
+   "size": {
+    "width": 3.4,
+    "height": 6.11,
+    "length": 8.18
+   },
+   "bounds": {
+    "min": [
+     -1.7,
+     0,
+     -4.15
+    ],
+    "max": [
+     1.7,
+     6.11,
+     4.03
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_L",
+     "parent": "Hull",
+     "pivot": [
+      1.07,
+      0.55,
+      2.75
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_L1",
+     "parent": "Steer_L",
+     "pivot": [
+      1.07,
+      0.55,
+      2.75
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L2",
+     "parent": "Hull",
+     "pivot": [
+      1.07,
+      0.55,
+      -1.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L3",
+     "parent": "Hull",
+     "pivot": [
+      1.07,
+      0.55,
+      -2.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.07,
+      0.55,
+      2.75
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_R1",
+     "parent": "Steer_R",
+     "pivot": [
+      -1.07,
+      0.55,
+      2.75
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R2",
+     "parent": "Hull",
+     "pivot": [
+      -1.07,
+      0.55,
+      -1.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R3",
+     "parent": "Hull",
+     "pivot": [
+      -1.07,
+      0.55,
+      -2.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_L",
+     "parent": "Hull",
+     "pivot": [
+      1.22,
+      1.28,
+      3.75
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.22,
+      1.28,
+      3.75
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0.61,
+      1.78,
+      3.15
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Commander",
+     "parent": "Hull",
+     "pivot": [
+      -0.61,
+      1.78,
+      3.15
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      -0.95,
+      3.12,
+      1.85
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "RearDoor",
+     "parent": "Hull",
+     "pivot": [
+      0.45,
+      1.46,
+      -1.62
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Shelter",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.41,
+      -0.035
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Mast",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.66,
+      -2.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Antenna",
+     "parent": "Mast",
+     "pivot": [
+      0,
+      3.86,
+      -2.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Array",
+     "parent": "Antenna",
+     "pivot": [
+      0,
+      4.06,
+      -2.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Antenna",
+     "parent": "Array",
+     "pivot": [
+      0,
+      5.11,
+      -2.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Operator",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.46,
+      0.43
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1.2,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_L2",
+      "Wheel_L3",
+      "Wheel_R1",
+      "Wheel_R2",
+      "Wheel_R3"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.6,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_L2",
+      "Wheel_L3",
+      "Wheel_R1",
+      "Wheel_R2",
+      "Wheel_R3"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer_L",
+      "Steer_R"
+     ]
+    },
+    {
+     "name": "DoorsOpen",
+     "duration": 1,
+     "loop": false,
+     "nodes": [
+      "Door_L",
+      "Door_R",
+      "RearDoor"
+     ]
+    },
+    {
+     "name": "MastRaise",
+     "duration": 3,
+     "loop": false,
+     "nodes": [
+      "Mast"
+     ]
+    },
+    {
+     "name": "AntennaSpin",
+     "duration": 4,
+     "loop": true,
+     "nodes": [
+      "Antenna"
+     ]
+    },
+    {
+     "name": "ArrayFold",
+     "duration": 3,
+     "loop": false,
+     "nodes": [
+      "Array"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Paint3",
+     "color": "#7a7450"
+    },
+    {
+     "name": "Paint1",
+     "color": "#5a6240"
+    },
+    {
+     "name": "Paint2",
+     "color": "#3d452c"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-radar-truck",
+   "pack": "warlike-military-expansion",
+   "packName": "WarLike Originals · Extension militaire",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "tactical",
+    "battlefield",
+    "simulation"
+   ],
+   "tags": [
+    "véhicule",
+    "militaire",
+    "radar-truck",
+    "radar",
+    "détection"
+   ],
+   "taxonomy": {
+    "games": [
+     "iron-defiance",
+     "broken-front"
+    ],
+    "universe": "modern-military",
+    "family": "military-expansion",
+    "lot": "VEH.11",
+    "role": "radar-truck"
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/military-expansion/side/radar-truck.png",
+     "width": 263,
+     "height": 203,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/military-expansion/masks/side/radar-truck.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/military-expansion/top/radar-truck.png",
+     "width": 109,
+     "height": 263,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/military-expansion/masks/top/radar-truck.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/military-expansion/iso/radar-truck.png",
+     "width": 237,
+     "height": 267,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/military-expansion/masks/iso/radar-truck.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-military-expansion-command-post-truck",
+   "name": "Poste de commandement mobile",
+   "category": "Vehicles",
+   "role": "command-post",
+   "glb": {
+    "url": "./assets/free/warlike/military-expansion/command-post-truck.glb",
+    "bytes": 505108,
+    "sha256": "edab81bc1115957c586653987b8285c401c7ba0f6fa18a06fa0c54d751a15fd6",
+    "triangles": 8796
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/military-expansion/lod1/command-post-truck.glb",
+     "bytes": 288832,
+     "sha256": "ecb23622094ca2cd7008089e1be07a2c925037798d89ccbbda28673a66f758db",
+     "triangles": 4712
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/military-expansion/lod2/command-post-truck.glb",
+     "bytes": 139800,
+     "sha256": "b6537815c1ab9d12a84d4767e354f8661533c4c308c6f7accd870aadfb0585fd",
+     "triangles": 2006
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/military-expansion/damaged/command-post-truck.glb",
+    "bytes": 454608,
+    "sha256": "788592d1f4a078ea340b47273921f79fae1616d03dc4ed5d23d6c79b898d391a"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-expansion/damaged-light/command-post-truck.glb",
+    "bytes": 471784,
+    "sha256": "feda5e3ecab72f6245866541d71d0ae274d65e7869b2e9173133b4aea6f14ed9",
+    "triangles": 8132
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-expansion/command-post-truck.glb",
+     "sha256": "edab81bc1115957c586653987b8285c401c7ba0f6fa18a06fa0c54d751a15fd6",
+     "triangles": 8796
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-expansion/damaged-light/command-post-truck.glb",
+     "sha256": "feda5e3ecab72f6245866541d71d0ae274d65e7869b2e9173133b4aea6f14ed9",
+     "triangles": 8132
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-expansion/damaged/command-post-truck.glb",
+     "sha256": "788592d1f4a078ea340b47273921f79fae1616d03dc4ed5d23d6c79b898d391a",
+     "triangles": 8132
+    }
+   },
+   "size": {
+    "width": 3.04,
+    "height": 5.61,
+    "length": 8.53
+   },
+   "bounds": {
+    "min": [
+     -1.52,
+     0,
+     -4.25
+    ],
+    "max": [
+     1.52,
+     5.61,
+     4.28
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_L",
+     "parent": "Hull",
+     "pivot": [
+      1.07,
+      0.55,
+      3.05
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_L1",
+     "parent": "Steer_L",
+     "pivot": [
+      1.07,
+      0.55,
+      3.05
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L2",
+     "parent": "Hull",
+     "pivot": [
+      1.07,
+      0.55,
+      1.8
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L3",
+     "parent": "Hull",
+     "pivot": [
+      1.07,
+      0.55,
+      -1.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L4",
+     "parent": "Hull",
+     "pivot": [
+      1.07,
+      0.55,
+      -2.75
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.07,
+      0.55,
+      3.05
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_R1",
+     "parent": "Steer_R",
+     "pivot": [
+      -1.07,
+      0.55,
+      3.05
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R2",
+     "parent": "Hull",
+     "pivot": [
+      -1.07,
+      0.55,
+      1.8
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R3",
+     "parent": "Hull",
+     "pivot": [
+      -1.07,
+      0.55,
+      -1.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R4",
+     "parent": "Hull",
+     "pivot": [
+      -1.07,
+      0.55,
+      -2.75
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_L",
+     "parent": "Hull",
+     "pivot": [
+      1.22,
+      1.28,
+      4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.22,
+      1.28,
+      4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0.61,
+      1.78,
+      3.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Commander",
+     "parent": "Hull",
+     "pivot": [
+      -0.61,
+      1.78,
+      3.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      -0.95,
+      3.12,
+      2.1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "RearDoor",
+     "parent": "Hull",
+     "pivot": [
+      0.45,
+      1.46,
+      -3.82
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Shelter",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.41,
+      -1.01
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Awning",
+     "parent": "Hull",
+     "pivot": [
+      1.24,
+      3.36,
+      -1.01
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Mast",
+     "parent": "Hull",
+     "pivot": [
+      -1,
+      3.46,
+      -3.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Dish",
+     "parent": "Hull",
+     "pivot": [
+      0.3,
+      3.56,
+      1.08
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Briefing",
+     "parent": "Hull",
+     "pivot": [
+      2.2,
+      0,
+      -1.01
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Operator",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.46,
+      -1.01
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1.2,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_L2",
+      "Wheel_L3",
+      "Wheel_L4",
+      "Wheel_R1",
+      "Wheel_R2",
+      "Wheel_R3",
+      "Wheel_R4"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.6,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_L2",
+      "Wheel_L3",
+      "Wheel_L4",
+      "Wheel_R1",
+      "Wheel_R2",
+      "Wheel_R3",
+      "Wheel_R4"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer_L",
+      "Steer_R"
+     ]
+    },
+    {
+     "name": "DoorsOpen",
+     "duration": 1,
+     "loop": false,
+     "nodes": [
+      "Door_L",
+      "Door_R",
+      "RearDoor"
+     ]
+    },
+    {
+     "name": "AwningRaise",
+     "duration": 2,
+     "loop": false,
+     "nodes": [
+      "Awning"
+     ]
+    },
+    {
+     "name": "MastRaise",
+     "duration": 3,
+     "loop": false,
+     "nodes": [
+      "Mast"
+     ]
+    },
+    {
+     "name": "DishRaise",
+     "duration": 2,
+     "loop": false,
+     "nodes": [
+      "Dish"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Paint3",
+     "color": "#7a7450"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Paint1",
+     "color": "#5a6240"
+    },
+    {
+     "name": "Paint2",
+     "color": "#3d452c"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Canvas",
+     "color": "#6a6a4a"
+    },
+    {
+     "name": "Insignia",
+     "color": "#c9c4b0"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-command-post-truck",
+   "pack": "warlike-military-expansion",
+   "packName": "WarLike Originals · Extension militaire",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "tactical",
+    "battlefield",
+    "simulation"
+   ],
+   "tags": [
+    "véhicule",
+    "militaire",
+    "command-post",
+    "commandement",
+    "transmissions"
+   ],
+   "taxonomy": {
+    "games": [
+     "iron-defiance",
+     "broken-front"
+    ],
+    "universe": "modern-military",
+    "family": "military-expansion",
+    "lot": "VEH.11",
+    "role": "command-post"
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/military-expansion/side/command-post-truck.png",
+     "width": 273,
+     "height": 185,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/military-expansion/masks/side/command-post-truck.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/military-expansion/top/command-post-truck.png",
+     "width": 97,
+     "height": 274,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/military-expansion/masks/top/command-post-truck.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/military-expansion/iso/command-post-truck.png",
+     "width": 245,
+     "height": 257,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/military-expansion/masks/iso/command-post-truck.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-military-expansion-tank-transporter",
+   "name": "Porte-char",
+   "category": "Vehicles",
+   "role": "tank-transporter",
+   "glb": {
+    "url": "./assets/free/warlike/military-expansion/tank-transporter.glb",
+    "bytes": 635584,
+    "sha256": "7de26664ff1a23565cffd112df45b27f2b87f8875aee9c1a564e02939dd03cd0",
+    "triangles": 11088
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/military-expansion/lod1/tank-transporter.glb",
+     "bytes": 327652,
+     "sha256": "c122d4fa28427889964ecd7993363363129ecfb8d70c6db79d0914cd8137feef",
+     "triangles": 5284
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/military-expansion/lod2/tank-transporter.glb",
+     "bytes": 164844,
+     "sha256": "8efe288f28e067c7e0dd6aaa3f41b3f10c6f55764274003c193925184a70f728",
+     "triangles": 2342
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/military-expansion/damaged/tank-transporter.glb",
+    "bytes": 553224,
+    "sha256": "4efd4f5c3f7ffa55a7d5f05ff2f3b55de1c07a3340bc17017b14d7219375841b"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-expansion/damaged-light/tank-transporter.glb",
+    "bytes": 574376,
+    "sha256": "3b3631a680467e5f00227d7374415d0a4be78940d046e525d545a67a5b1a4832",
+    "triangles": 9948
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-expansion/tank-transporter.glb",
+     "sha256": "7de26664ff1a23565cffd112df45b27f2b87f8875aee9c1a564e02939dd03cd0",
+     "triangles": 11088
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-expansion/damaged-light/tank-transporter.glb",
+     "sha256": "3b3631a680467e5f00227d7374415d0a4be78940d046e525d545a67a5b1a4832",
+     "triangles": 9948
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-expansion/damaged/tank-transporter.glb",
+     "sha256": "4efd4f5c3f7ffa55a7d5f05ff2f3b55de1c07a3340bc17017b14d7219375841b",
+     "triangles": 9948
+    }
+   },
+   "size": {
+    "width": 3.04,
+    "height": 4.3,
+    "length": 14.54
+   },
+   "bounds": {
+    "min": [
+     -1.52,
+     0,
+     -7.51
+    ],
+    "max": [
+     1.52,
+     4.3,
+     7.03
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_L",
+     "parent": "Hull",
+     "pivot": [
+      1.07,
+      0.55,
+      5.6
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_L1",
+     "parent": "Steer_L",
+     "pivot": [
+      1.07,
+      0.55,
+      5.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L2",
+     "parent": "Hull",
+     "pivot": [
+      1.07,
+      0.55,
+      4.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L3",
+     "parent": "Hull",
+     "pivot": [
+      1.07,
+      0.55,
+      -1.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L4",
+     "parent": "Hull",
+     "pivot": [
+      1.07,
+      0.55,
+      -2.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L5",
+     "parent": "Hull",
+     "pivot": [
+      1.07,
+      0.55,
+      -4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L6",
+     "parent": "Hull",
+     "pivot": [
+      1.07,
+      0.55,
+      -5.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.07,
+      0.55,
+      5.6
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_R1",
+     "parent": "Steer_R",
+     "pivot": [
+      -1.07,
+      0.55,
+      5.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R2",
+     "parent": "Hull",
+     "pivot": [
+      -1.07,
+      0.55,
+      4.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R3",
+     "parent": "Hull",
+     "pivot": [
+      -1.07,
+      0.55,
+      -1.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R4",
+     "parent": "Hull",
+     "pivot": [
+      -1.07,
+      0.55,
+      -2.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R5",
+     "parent": "Hull",
+     "pivot": [
+      -1.07,
+      0.55,
+      -4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R6",
+     "parent": "Hull",
+     "pivot": [
+      -1.07,
+      0.55,
+      -5.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_L",
+     "parent": "Hull",
+     "pivot": [
+      1.22,
+      1.28,
+      6.75
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.22,
+      1.28,
+      6.75
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0.61,
+      1.78,
+      6.15
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Commander",
+     "parent": "Hull",
+     "pivot": [
+      -0.61,
+      1.78,
+      6.15
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      -0.95,
+      3.12,
+      4.85
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Winch",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.7,
+      4.13
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Ramp_L",
+     "parent": "Hull",
+     "pivot": [
+      0.9,
+      1.2,
+      -7.35
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Ramp_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.9,
+      1.2,
+      -7.35
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.22,
+      -1.61
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Winch_Cable",
+     "parent": "Winch",
+     "pivot": [
+      0,
+      1.8,
+      3.73
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Ramp_Foot",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0,
+      -9.45
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1.2,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_L2",
+      "Wheel_L3",
+      "Wheel_L4",
+      "Wheel_L5",
+      "Wheel_L6",
+      "Wheel_R1",
+      "Wheel_R2",
+      "Wheel_R3",
+      "Wheel_R4",
+      "Wheel_R5",
+      "Wheel_R6"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.6,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_L2",
+      "Wheel_L3",
+      "Wheel_L4",
+      "Wheel_L5",
+      "Wheel_L6",
+      "Wheel_R1",
+      "Wheel_R2",
+      "Wheel_R3",
+      "Wheel_R4",
+      "Wheel_R5",
+      "Wheel_R6"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer_L",
+      "Steer_R"
+     ]
+    },
+    {
+     "name": "DoorsOpen",
+     "duration": 1,
+     "loop": false,
+     "nodes": [
+      "Door_L",
+      "Door_R"
+     ]
+    },
+    {
+     "name": "RampsLower",
+     "duration": 3,
+     "loop": false,
+     "nodes": [
+      "Ramp_L",
+      "Ramp_R"
+     ]
+    },
+    {
+     "name": "WinchSpin",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Winch"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Paint2",
+     "color": "#3d452c"
+    },
+    {
+     "name": "Paint3",
+     "color": "#7a7450"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Paint1",
+     "color": "#5a6240"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-tank-transporter",
+   "pack": "warlike-military-expansion",
+   "packName": "WarLike Originals · Extension militaire",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "tactical",
+    "battlefield",
+    "simulation"
+   ],
+   "tags": [
+    "véhicule",
+    "militaire",
+    "tank-transporter",
+    "transport",
+    "porte-char"
+   ],
+   "taxonomy": {
+    "games": [
+     "iron-defiance",
+     "broken-front"
+    ],
+    "universe": "modern-military",
+    "family": "military-expansion",
+    "lot": "VEH.11",
+    "role": "tank-transporter"
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/military-expansion/side/tank-transporter.png",
+     "width": 466,
+     "height": 143,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/military-expansion/masks/side/tank-transporter.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/military-expansion/top/tank-transporter.png",
+     "width": 98,
+     "height": 466,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/military-expansion/masks/top/tank-transporter.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/military-expansion/iso/tank-transporter.png",
+     "width": 387,
+     "height": 273,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/military-expansion/masks/iso/tank-transporter.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-military-expansion-fast-attack-buggy",
+   "name": "Véhicule d'attaque rapide",
+   "category": "Vehicles",
+   "role": "fast-attack-vehicle",
+   "glb": {
+    "url": "./assets/free/warlike/military-expansion/fast-attack-buggy.glb",
+    "bytes": 196244,
+    "sha256": "d7d89c5faf37a12202235d3d1aa48cbc07a59afb8756a6a539a14c3377033e66",
+    "triangles": 3408
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/military-expansion/lod1/fast-attack-buggy.glb",
+     "bytes": 97012,
+     "sha256": "469e140079452d626f2847ab5c04b7dc661acb51bbfabad628aefcd8e4cc8fbe",
+     "triangles": 1548
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/military-expansion/lod2/fast-attack-buggy.glb",
+     "bytes": 60476,
+     "sha256": "9737df76d31f1c7323c0410721a03d82ddecc28848d44734a1e217c8df1a1e9b",
+     "triangles": 834
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/military-expansion/damaged/fast-attack-buggy.glb",
+    "bytes": 176744,
+    "sha256": "4de8f08898fbda49526e9a2e7a229fe2f9a98c05ed55130ea2369438f0443c99"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-expansion/damaged-light/fast-attack-buggy.glb",
+    "bytes": 198600,
+    "sha256": "5f0796de0b86a5802570f311e7451ece49fa37633bd392821e269ebedabdc053",
+    "triangles": 3408
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-expansion/fast-attack-buggy.glb",
+     "sha256": "d7d89c5faf37a12202235d3d1aa48cbc07a59afb8756a6a539a14c3377033e66",
+     "triangles": 3408
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-expansion/damaged-light/fast-attack-buggy.glb",
+     "sha256": "5f0796de0b86a5802570f311e7451ece49fa37633bd392821e269ebedabdc053",
+     "triangles": 3408
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-expansion/damaged/fast-attack-buggy.glb",
+     "sha256": "4de8f08898fbda49526e9a2e7a229fe2f9a98c05ed55130ea2369438f0443c99",
+     "triangles": 3192
+    }
+   },
+   "size": {
+    "width": 2.084,
+    "height": 3.45,
+    "length": 4.158
+   },
+   "bounds": {
+    "min": [
+     -1.042,
+     0,
+     -1.928
+    ],
+    "max": [
+     1.042,
+     3.45,
+     2.23
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_L",
+     "parent": "Hull",
+     "pivot": [
+      0.85,
+      0.42,
+      1.45
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_L1",
+     "parent": "Steer_L",
+     "pivot": [
+      0.85,
+      0.42,
+      1.45
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L2",
+     "parent": "Hull",
+     "pivot": [
+      0.85,
+      0.42,
+      -1.35
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.85,
+      0.42,
+      1.45
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_R1",
+     "parent": "Steer_R",
+     "pivot": [
+      -0.85,
+      0.42,
+      1.45
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R2",
+     "parent": "Hull",
+     "pivot": [
+      -0.85,
+      0.42,
+      -1.35
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0.36,
+      1.05,
+      0.1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passenger",
+     "parent": "Hull",
+     "pivot": [
+      -0.36,
+      1.05,
+      0.1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "SteeringWheel",
+     "parent": "Hull",
+     "pivot": [
+      0.36,
+      1.15,
+      0.55
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Ring",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.9,
+      -0.75
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Gun",
+     "parent": "Ring",
+     "pivot": [
+      0,
+      2.05,
+      -0.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Gunner",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.7,
+      -0.75
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Muzzle",
+     "parent": "Gun",
+     "pivot": [
+      0,
+      2.1,
+      0.95
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0.4,
+      0.8,
+      -2
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1.2,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_L2",
+      "Wheel_R1",
+      "Wheel_R2"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.6,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_L2",
+      "Wheel_R1",
+      "Wheel_R2"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer_L",
+      "Steer_R",
+      "SteeringWheel"
+     ]
+    },
+    {
+     "name": "GunTraverse",
+     "duration": 6,
+     "loop": true,
+     "nodes": [
+      "Ring"
+     ]
+    },
+    {
+     "name": "GunElevate",
+     "duration": 1.5,
+     "loop": false,
+     "nodes": [
+      "Gun"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Paint3",
+     "color": "#7a7450"
+    },
+    {
+     "name": "Paint1",
+     "color": "#5a6240"
+    },
+    {
+     "name": "Paint2",
+     "color": "#3d452c"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-fast-attack-buggy",
+   "pack": "warlike-military-expansion",
+   "packName": "WarLike Originals · Extension militaire",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "tactical",
+    "battlefield",
+    "simulation"
+   ],
+   "tags": [
+    "véhicule",
+    "militaire",
+    "fast-attack-vehicle",
+    "reconnaissance",
+    "léger"
+   ],
+   "taxonomy": {
+    "games": [
+     "iron-defiance",
+     "broken-front"
+    ],
+    "universe": "modern-military",
+    "family": "military-expansion",
+    "lot": "VEH.11",
+    "role": "fast-attack-vehicle"
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/military-expansion/side/fast-attack-buggy.png",
+     "width": 134,
+     "height": 112,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/military-expansion/masks/side/fast-attack-buggy.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/military-expansion/top/fast-attack-buggy.png",
+     "width": 68,
+     "height": 134,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/military-expansion/masks/top/fast-attack-buggy.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/military-expansion/iso/fast-attack-buggy.png",
+     "width": 128,
+     "height": 135,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/military-expansion/masks/iso/fast-attack-buggy.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-military-expansion-articulated-carrier",
+   "name": "Chenillé articulé tout-terrain",
+   "category": "Vehicles",
+   "role": "articulated-carrier",
+   "glb": {
+    "url": "./assets/free/warlike/military-expansion/articulated-carrier.glb",
+    "bytes": 113664,
+    "sha256": "5083765a206b43eebcb1ec869d74d995676120c0b3bbb6eae6e9513b712e88f0",
+    "triangles": 1320
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/military-expansion/lod1/articulated-carrier.glb",
+     "bytes": 102212,
+     "sha256": "8f414a3f7bdec5a3e5b443f327e469369396d8ee06084d835c4e50f801ddd3b4",
+     "triangles": 1044
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/military-expansion/lod2/articulated-carrier.glb",
+     "bytes": 85816,
+     "sha256": "6dbedb0044cec3d5baccf184bd0791328b0885e1d24db3d9cd7bab67c4044238",
+     "triangles": 768
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/military-expansion/damaged/articulated-carrier.glb",
+    "bytes": 77124,
+    "sha256": "dc0f61541f008d38276acd19fe48f5d7667702f6602f0b499a6921cc8a269f43"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-expansion/damaged-light/articulated-carrier.glb",
+    "bytes": 112852,
+    "sha256": "a9d18039d495b25c65826f1f8000a635cd7574e52468d12f4855d75485c3947c",
+    "triangles": 1268
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-expansion/articulated-carrier.glb",
+     "sha256": "5083765a206b43eebcb1ec869d74d995676120c0b3bbb6eae6e9513b712e88f0",
+     "triangles": 1320
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-expansion/damaged-light/articulated-carrier.glb",
+     "sha256": "a9d18039d495b25c65826f1f8000a635cd7574e52468d12f4855d75485c3947c",
+     "triangles": 1268
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-expansion/damaged/articulated-carrier.glb",
+     "sha256": "dc0f61541f008d38276acd19fe48f5d7667702f6602f0b499a6921cc8a269f43",
+     "triangles": 1096
+    }
+   },
+   "size": {
+    "width": 2.04,
+    "height": 3.55,
+    "length": 7.64
+   },
+   "bounds": {
+    "min": [
+     -1.02,
+     0,
+     -3.96
+    ],
+    "max": [
+     1.02,
+     3.55,
+     3.68
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_FL1",
+     "parent": "Hull",
+     "pivot": [
+      0.7,
+      0.3,
+      0.85
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_FL2",
+     "parent": "Hull",
+     "pivot": [
+      0.7,
+      0.3,
+      1.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_FL3",
+     "parent": "Hull",
+     "pivot": [
+      0.7,
+      0.3,
+      2.35
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_FL4",
+     "parent": "Hull",
+     "pivot": [
+      0.7,
+      0.3,
+      3.1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_FR1",
+     "parent": "Hull",
+     "pivot": [
+      -0.7,
+      0.3,
+      0.85
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_FR2",
+     "parent": "Hull",
+     "pivot": [
+      -0.7,
+      0.3,
+      1.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_FR3",
+     "parent": "Hull",
+     "pivot": [
+      -0.7,
+      0.3,
+      2.35
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_FR4",
+     "parent": "Hull",
+     "pivot": [
+      -0.7,
+      0.3,
+      3.1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Rear",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.75,
+      0.05
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_RL1",
+     "parent": "Rear",
+     "pivot": [
+      0.7,
+      0.3,
+      -3.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_RL2",
+     "parent": "Rear",
+     "pivot": [
+      0.7,
+      0.3,
+      -2.55
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_RL3",
+     "parent": "Rear",
+     "pivot": [
+      0.7,
+      0.3,
+      -1.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_RL4",
+     "parent": "Rear",
+     "pivot": [
+      0.7,
+      0.3,
+      -0.85
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_RR1",
+     "parent": "Rear",
+     "pivot": [
+      -0.7,
+      0.3,
+      -3.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_RR2",
+     "parent": "Rear",
+     "pivot": [
+      -0.7,
+      0.3,
+      -2.55
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_RR3",
+     "parent": "Rear",
+     "pivot": [
+      -0.7,
+      0.3,
+      -1.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_RR4",
+     "parent": "Rear",
+     "pivot": [
+      -0.7,
+      0.3,
+      -0.85
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_L",
+     "parent": "Hull",
+     "pivot": [
+      0.96,
+      0.8,
+      2.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.96,
+      0.8,
+      2.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "RearDoor",
+     "parent": "Rear",
+     "pivot": [
+      0.4,
+      0.8,
+      -3.92
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0.45,
+      1.1,
+      2.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passengers",
+     "parent": "Rear",
+     "pivot": [
+      0,
+      0.9,
+      -2.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Articulation",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.75,
+      0.05
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0.8,
+      2,
+      0.6
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1.2,
+     "loop": true,
+     "nodes": [
+      "Wheel_FL1",
+      "Wheel_FL2",
+      "Wheel_FL3",
+      "Wheel_FL4",
+      "Wheel_FR1",
+      "Wheel_FR2",
+      "Wheel_FR3",
+      "Wheel_FR4",
+      "Wheel_RL1",
+      "Wheel_RL2",
+      "Wheel_RL3",
+      "Wheel_RL4",
+      "Wheel_RR1",
+      "Wheel_RR2",
+      "Wheel_RR3",
+      "Wheel_RR4"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.6,
+     "loop": true,
+     "nodes": [
+      "Wheel_FL1",
+      "Wheel_FL2",
+      "Wheel_FL3",
+      "Wheel_FL4",
+      "Wheel_FR1",
+      "Wheel_FR2",
+      "Wheel_FR3",
+      "Wheel_FR4",
+      "Wheel_RL1",
+      "Wheel_RL2",
+      "Wheel_RL3",
+      "Wheel_RL4",
+      "Wheel_RR1",
+      "Wheel_RR2",
+      "Wheel_RR3",
+      "Wheel_RR4"
+     ]
+    },
+    {
+     "name": "Articulate",
+     "duration": 4,
+     "loop": true,
+     "nodes": [
+      "Rear"
+     ]
+    },
+    {
+     "name": "RearPitch",
+     "duration": 4,
+     "loop": true,
+     "nodes": [
+      "Rear"
+     ]
+    },
+    {
+     "name": "DoorsOpen",
+     "duration": 1,
+     "loop": false,
+     "nodes": [
+      "Door_L",
+      "Door_R",
+      "RearDoor"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Track",
+     "color": "#2b2c2c"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Paint1",
+     "color": "#5a6240"
+    },
+    {
+     "name": "Paint3",
+     "color": "#7a7450"
+    },
+    {
+     "name": "Paint2",
+     "color": "#3d452c"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Canvas",
+     "color": "#6a6a4a"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-articulated-carrier",
+   "pack": "warlike-military-expansion",
+   "packName": "WarLike Originals · Extension militaire",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "tactical",
+    "battlefield",
+    "simulation"
+   ],
+   "tags": [
+    "véhicule",
+    "militaire",
+    "articulated-carrier",
+    "tout-terrain",
+    "neige"
+   ],
+   "taxonomy": {
+    "games": [
+     "iron-defiance",
+     "broken-front"
+    ],
+    "universe": "modern-military",
+    "family": "military-expansion",
+    "lot": "VEH.11",
+    "role": "articulated-carrier"
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/military-expansion/side/articulated-carrier.png",
+     "width": 244,
+     "height": 118,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/military-expansion/masks/side/articulated-carrier.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/military-expansion/top/articulated-carrier.png",
+     "width": 66,
+     "height": 244,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/military-expansion/masks/top/articulated-carrier.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/military-expansion/iso/articulated-carrier.png",
+     "width": 218,
+     "height": 157,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/military-expansion/masks/iso/articulated-carrier.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-military-expansion-assault-hovercraft",
+   "name": "Aéroglisseur d'assaut",
+   "category": "Vehicles",
+   "role": "hovercraft",
+   "glb": {
+    "url": "./assets/free/warlike/military-expansion/assault-hovercraft.glb",
+    "bytes": 105184,
+    "sha256": "e49b6a1f8de4b4960463d1fa980777847ed2e3676103a1eb11499f0d9f11b553",
+    "triangles": 1430
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/military-expansion/lod1/assault-hovercraft.glb",
+     "bytes": 97724,
+     "sha256": "251f400ec860e060ee8acc8d696e394de8b6b4947582564f3944e9f0c806424d",
+     "triangles": 1244
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/military-expansion/lod2/assault-hovercraft.glb",
+     "bytes": 64988,
+     "sha256": "b48c4f5985364b67b9703d47fe983d4bc8ec0598cd2aab9c3bffb02c8dcc4661",
+     "triangles": 712
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/military-expansion/damaged/assault-hovercraft.glb",
+    "bytes": 89408,
+    "sha256": "538114a0c1805d1284984324a0b7e9cb2cfd845e1d32fcca3e49a5d8452b29d0"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-expansion/damaged-light/assault-hovercraft.glb",
+    "bytes": 106652,
+    "sha256": "291bed9f5fd88c5f8130c11b18b24350368dc5b87bf737a674f0da618d0d5560",
+    "triangles": 1418
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-expansion/assault-hovercraft.glb",
+     "sha256": "e49b6a1f8de4b4960463d1fa980777847ed2e3676103a1eb11499f0d9f11b553",
+     "triangles": 1430
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-expansion/damaged-light/assault-hovercraft.glb",
+     "sha256": "291bed9f5fd88c5f8130c11b18b24350368dc5b87bf737a674f0da618d0d5560",
+     "triangles": 1418
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-expansion/damaged/assault-hovercraft.glb",
+     "sha256": "538114a0c1805d1284984324a0b7e9cb2cfd845e1d32fcca3e49a5d8452b29d0",
+     "triangles": 1234
+    }
+   },
+   "size": {
+    "width": 6.1,
+    "height": 5.35,
+    "length": 12
+   },
+   "bounds": {
+    "min": [
+     -3.05,
+     0,
+     -6
+    ],
+    "max": [
+     3.05,
+     5.35,
+     6
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Ramp",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.55,
+      5.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Fan_L",
+     "parent": "Hull",
+     "pivot": [
+      1.7,
+      3.85,
+      -4.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Rudder_Lb",
+     "parent": "Hull",
+     "pivot": [
+      1.2,
+      3.85,
+      -5.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Rudder_La",
+     "parent": "Hull",
+     "pivot": [
+      2.2,
+      3.85,
+      -5.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Thrust_L",
+     "parent": "Hull",
+     "pivot": [
+      1.7,
+      3.85,
+      -5.9
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Fan_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.7,
+      3.85,
+      -4.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Rudder_Rb",
+     "parent": "Hull",
+     "pivot": [
+      -2.2,
+      3.85,
+      -5.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Rudder_Ra",
+     "parent": "Hull",
+     "pivot": [
+      -1.2,
+      3.85,
+      -5.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Thrust_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.7,
+      3.85,
+      -5.9
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "LiftFan",
+     "parent": "Hull",
+     "pivot": [
+      -0.4,
+      1.6,
+      -2.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Radar",
+     "parent": "Hull",
+     "pivot": [
+      2.1,
+      3.75,
+      2.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Mount",
+     "parent": "Hull",
+     "pivot": [
+      -1.6,
+      2.05,
+      3.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Barrel",
+     "parent": "Mount",
+     "pivot": [
+      -1.6,
+      3.05,
+      3.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Muzzle",
+     "parent": "Barrel",
+     "pivot": [
+      -1.6,
+      3.1,
+      4.84
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Gunner",
+     "parent": "Hull",
+     "pivot": [
+      -1.6,
+      2.05,
+      3.05
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.55,
+      0.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Vehicles",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.55,
+      0.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Helm",
+     "parent": "Hull",
+     "pivot": [
+      2.1,
+      2.45,
+      3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Ramp_Foot",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0,
+      7.7
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cushion",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1,
+      0
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "FansSpin",
+     "duration": 0.4,
+     "loop": true,
+     "nodes": [
+      "Fan_L",
+      "Fan_R"
+     ]
+    },
+    {
+     "name": "LiftFanSpin",
+     "duration": 0.5,
+     "loop": true,
+     "nodes": [
+      "LiftFan"
+     ]
+    },
+    {
+     "name": "RuddersTurn",
+     "duration": 4,
+     "loop": true,
+     "nodes": [
+      "Rudder_Lb",
+      "Rudder_La",
+      "Rudder_Rb",
+      "Rudder_Ra"
+     ]
+    },
+    {
+     "name": "RampLower",
+     "duration": 3,
+     "loop": false,
+     "nodes": [
+      "Ramp"
+     ]
+    },
+    {
+     "name": "RadarSpin",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Radar"
+     ]
+    },
+    {
+     "name": "GunTraverse",
+     "duration": 6,
+     "loop": true,
+     "nodes": [
+      "Mount"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Paint3",
+     "color": "#7a7450"
+    },
+    {
+     "name": "Paint1",
+     "color": "#5a6240"
+    },
+    {
+     "name": "Paint2",
+     "color": "#3d452c"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    },
+    {
+     "name": "Insignia",
+     "color": "#c9c4b0"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-assault-hovercraft",
+   "cushion": {
+    "skirtHeight": 1,
+    "note": "the craft stands on its deflated skirt at y = 0; the game lifts it on its cushion"
+   },
+   "pack": "warlike-military-expansion",
+   "packName": "WarLike Originals · Extension militaire",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "tactical",
+    "battlefield",
+    "simulation"
+   ],
+   "tags": [
+    "véhicule",
+    "militaire",
+    "hovercraft",
+    "amphibie",
+    "débarquement"
+   ],
+   "taxonomy": {
+    "games": [
+     "iron-defiance",
+     "broken-front"
+    ],
+    "universe": "modern-military",
+    "family": "military-expansion",
+    "lot": "VEH.11",
+    "role": "hovercraft"
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/military-expansion/side/assault-hovercraft.png",
+     "width": 385,
+     "height": 181,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/military-expansion/masks/side/assault-hovercraft.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/military-expansion/top/assault-hovercraft.png",
+     "width": 195,
+     "height": 385,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/military-expansion/masks/top/assault-hovercraft.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/military-expansion/iso/assault-hovercraft.png",
+     "width": 363,
+     "height": 316,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/military-expansion/masks/iso/assault-hovercraft.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-military-expansion-scout-helicopter",
+   "name": "Hélicoptère de reconnaissance",
+   "category": "Vehicles",
+   "role": "scout-helicopter",
+   "glb": {
+    "url": "./assets/free/warlike/military-expansion/scout-helicopter.glb",
+    "bytes": 61912,
+    "sha256": "4e74070a2566a60bfb74a5c6da7c858b5e8b8ee31aca3bee977b1cbb7e237e29",
+    "triangles": 956
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/military-expansion/lod1/scout-helicopter.glb",
+     "bytes": 57344,
+     "sha256": "216e20db8d677937a3792d57eed34d9bbe558b2f50c1e4559a34e646a17094a8",
+     "triangles": 834
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/military-expansion/lod2/scout-helicopter.glb",
+     "bytes": 45272,
+     "sha256": "3fce11174e0fe4f0c7df9dd993a8e9df66f5d26b2fbd2c413de74aaf2b56c130",
+     "triangles": 610
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/military-expansion/damaged/scout-helicopter.glb",
+    "bytes": 52140,
+    "sha256": "c2f2ebe7118b8a36c063a762ffbc52df576d4f2abd7cb55f8400f1424020a86f"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-expansion/damaged-light/scout-helicopter.glb",
+    "bytes": 60120,
+    "sha256": "8d7062a4a7beded105a890d82f4575b342892e04cc2c84b3d1cdfc17e46274ae",
+    "triangles": 932
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-expansion/scout-helicopter.glb",
+     "sha256": "4e74070a2566a60bfb74a5c6da7c858b5e8b8ee31aca3bee977b1cbb7e237e29",
+     "triangles": 956
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-expansion/damaged-light/scout-helicopter.glb",
+     "sha256": "8d7062a4a7beded105a890d82f4575b342892e04cc2c84b3d1cdfc17e46274ae",
+     "triangles": 932
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-expansion/damaged/scout-helicopter.glb",
+     "sha256": "c2f2ebe7118b8a36c063a762ffbc52df576d4f2abd7cb55f8400f1424020a86f",
+     "triangles": 908
+    }
+   },
+   "size": {
+    "width": 3.05,
+    "height": 3.673,
+    "length": 10.2
+   },
+   "bounds": {
+    "min": [
+     -1.525,
+     0.011,
+     -6.2
+    ],
+    "max": [
+     1.525,
+     3.684,
+     4
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Rotor",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.95,
+      -0.1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Sight",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.3,
+      -0.1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Sight",
+     "parent": "Sight",
+     "pivot": [
+      0,
+      3.5,
+      0.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "TailRotor",
+     "parent": "Hull",
+     "pivot": [
+      0.22,
+      2.1,
+      -5.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Weapon_L",
+     "parent": "Hull",
+     "pivot": [
+      1.3,
+      1,
+      1.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Door_L",
+     "parent": "Hull",
+     "pivot": [
+      0.74,
+      1.1,
+      1.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Weapon_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.3,
+      1,
+      1.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Door_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.74,
+      1.1,
+      1.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Pilot",
+     "parent": "Hull",
+     "pivot": [
+      0.3,
+      1.25,
+      1.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Copilot",
+     "parent": "Hull",
+     "pivot": [
+      -0.3,
+      1.25,
+      1.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0.3,
+      2.35,
+      -1.1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Hook",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.75,
+      0.3
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "RotorSpin",
+     "duration": 0.45,
+     "loop": true,
+     "nodes": [
+      "Rotor"
+     ]
+    },
+    {
+     "name": "TailRotorSpin",
+     "duration": 0.28,
+     "loop": true,
+     "nodes": [
+      "TailRotor"
+     ]
+    },
+    {
+     "name": "SightScan",
+     "duration": 6,
+     "loop": true,
+     "nodes": [
+      "Sight"
+     ]
+    },
+    {
+     "name": "DoorsOpen",
+     "duration": 1,
+     "loop": false,
+     "nodes": [
+      "Door_L",
+      "Door_R"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint2",
+     "color": "#3d452c"
+    },
+    {
+     "name": "Paint1",
+     "color": "#5a6240"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Paint3",
+     "color": "#7a7450"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-scout-helicopter",
+   "pack": "warlike-military-expansion",
+   "packName": "WarLike Originals · Extension militaire",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "tactical",
+    "battlefield",
+    "simulation"
+   ],
+   "tags": [
+    "véhicule",
+    "militaire",
+    "scout-helicopter",
+    "hélicoptère",
+    "reconnaissance"
+   ],
+   "taxonomy": {
+    "games": [
+     "iron-defiance",
+     "broken-front"
+    ],
+    "universe": "modern-military",
+    "family": "military-expansion",
+    "lot": "VEH.11",
+    "role": "scout-helicopter"
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/military-expansion/side/scout-helicopter.png",
+     "width": 328,
+     "height": 120,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/military-expansion/masks/side/scout-helicopter.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/military-expansion/top/scout-helicopter.png",
+     "width": 98,
+     "height": 327,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/military-expansion/masks/top/scout-helicopter.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/military-expansion/iso/scout-helicopter.png",
+     "width": 235,
+     "height": 181,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/military-expansion/masks/iso/scout-helicopter.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-military-expansion-tiltrotor-transport",
+   "name": "Convertible de transport",
+   "category": "Vehicles",
+   "role": "tiltrotor",
+   "glb": {
+    "url": "./assets/free/warlike/military-expansion/tiltrotor-transport.glb",
+    "bytes": 86328,
+    "sha256": "113250cc39d0ee6972798882d48679e1f2960d3b03efe77b6fc9adaf8452f9cc",
+    "triangles": 1300
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/military-expansion/lod1/tiltrotor-transport.glb",
+     "bytes": 75380,
+     "sha256": "f4a7b694dcd0f0f4bd7441bf84a5edd2892f8ccbfcf8743a2d5427e8dcd0f6b5",
+     "triangles": 1020
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/military-expansion/lod2/tiltrotor-transport.glb",
+     "bytes": 54260,
+     "sha256": "59b9240ab3c390134caf3e1920c28f5f8166bd7f701b0be2135321d1c445abfb",
+     "triangles": 600
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/military-expansion/damaged/tiltrotor-transport.glb",
+    "bytes": 63260,
+    "sha256": "03049a99223d8693d2ad3b854d0998148686042ccc39f312587983592be8ecbc"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-expansion/damaged-light/tiltrotor-transport.glb",
+    "bytes": 86788,
+    "sha256": "509f5ababf145fabb48031698c24baf9e84a3713d86f9c766e7a094fd207e183",
+    "triangles": 1288
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-expansion/tiltrotor-transport.glb",
+     "sha256": "113250cc39d0ee6972798882d48679e1f2960d3b03efe77b6fc9adaf8452f9cc",
+     "triangles": 1300
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-expansion/damaged-light/tiltrotor-transport.glb",
+     "sha256": "509f5ababf145fabb48031698c24baf9e84a3713d86f9c766e7a094fd207e183",
+     "triangles": 1288
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-expansion/damaged/tiltrotor-transport.glb",
+     "sha256": "03049a99223d8693d2ad3b854d0998148686042ccc39f312587983592be8ecbc",
+     "triangles": 1076
+    }
+   },
+   "size": {
+    "width": 23.403,
+    "height": 6.553,
+    "length": 17.902
+   },
+   "bounds": {
+    "min": [
+     -11.702,
+     0.015,
+     -8.5
+    ],
+    "max": [
+     11.702,
+     6.568,
+     9.402
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Flap_L",
+     "parent": "Hull",
+     "pivot": [
+      3.6,
+      3.95,
+      0.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Nacelle_L",
+     "parent": "Hull",
+     "pivot": [
+      6.9,
+      4,
+      1.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Prop_L",
+     "parent": "Nacelle_L",
+     "pivot": [
+      6.9,
+      6.3,
+      1.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Exhaust_L",
+     "parent": "Nacelle_L",
+     "pivot": [
+      7.2,
+      2.2,
+      1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Flap_R",
+     "parent": "Hull",
+     "pivot": [
+      -3.6,
+      3.95,
+      0.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Nacelle_R",
+     "parent": "Hull",
+     "pivot": [
+      -6.9,
+      4,
+      1.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Prop_R",
+     "parent": "Nacelle_R",
+     "pivot": [
+      -6.9,
+      6.3,
+      1.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Exhaust_R",
+     "parent": "Nacelle_R",
+     "pivot": [
+      -7.2,
+      2.2,
+      1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Rudder_L",
+     "parent": "Hull",
+     "pivot": [
+      2.55,
+      4.45,
+      -7.95
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Gear_L",
+     "parent": "Hull",
+     "pivot": [
+      1.5,
+      1,
+      -0.9
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Rudder_R",
+     "parent": "Hull",
+     "pivot": [
+      -2.55,
+      4.45,
+      -7.95
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Gear_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.5,
+      1,
+      -0.9
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Gear_N",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.15,
+      6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Ramp",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.25,
+      -2.9
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Pilot",
+     "parent": "Hull",
+     "pivot": [
+      0.5,
+      2.45,
+      6.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Copilot",
+     "parent": "Hull",
+     "pivot": [
+      -0.5,
+      2.45,
+      6.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passengers",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.35,
+      1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.35,
+      -1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Hook",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.05,
+      1.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Refuel_Probe",
+     "parent": "Hull",
+     "pivot": [
+      0.5,
+      1.65,
+      9.5
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "RotorsSpin",
+     "duration": 0.45,
+     "loop": true,
+     "nodes": [
+      "Prop_L",
+      "Prop_R"
+     ]
+    },
+    {
+     "name": "NacellesTilt",
+     "duration": 6,
+     "loop": false,
+     "nodes": [
+      "Nacelle_L",
+      "Nacelle_R"
+     ]
+    },
+    {
+     "name": "RampOpen",
+     "duration": 2.5,
+     "loop": false,
+     "nodes": [
+      "Ramp"
+     ]
+    },
+    {
+     "name": "GearUp",
+     "duration": 2,
+     "loop": false,
+     "nodes": [
+      "Gear_N",
+      "Gear_L",
+      "Gear_R"
+     ]
+    },
+    {
+     "name": "FlapsDown",
+     "duration": 2,
+     "loop": false,
+     "nodes": [
+      "Flap_L",
+      "Flap_R"
+     ]
+    },
+    {
+     "name": "RuddersTurn",
+     "duration": 4,
+     "loop": true,
+     "nodes": [
+      "Rudder_L",
+      "Rudder_R"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint3",
+     "color": "#7a7450"
+    },
+    {
+     "name": "Paint2",
+     "color": "#3d452c"
+    },
+    {
+     "name": "Paint1",
+     "color": "#5a6240"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-tiltrotor-transport",
+   "pack": "warlike-military-expansion",
+   "packName": "WarLike Originals · Extension militaire",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "tactical",
+    "battlefield",
+    "simulation"
+   ],
+   "tags": [
+    "véhicule",
+    "militaire",
+    "tiltrotor",
+    "convertible",
+    "transport"
+   ],
+   "taxonomy": {
+    "games": [
+     "iron-defiance",
+     "broken-front"
+    ],
+    "universe": "modern-military",
+    "family": "military-expansion",
+    "lot": "VEH.11",
+    "role": "tiltrotor"
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/military-expansion/side/tiltrotor-transport.png",
+     "width": 574,
+     "height": 232,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/military-expansion/masks/side/tiltrotor-transport.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/military-expansion/top/tiltrotor-transport.png",
+     "width": 750,
+     "height": 574,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/military-expansion/masks/top/tiltrotor-transport.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/military-expansion/iso/tiltrotor-transport.png",
+     "width": 609,
+     "height": 395,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/military-expansion/masks/iso/tiltrotor-transport.png"
+    }
+   }
+  }
+ ]
+}

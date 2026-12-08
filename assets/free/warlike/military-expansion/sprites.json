@@ -1,0 +1,212 @@
+{
+ "air-defence-launcher": {
+  "iso": [
+   237,
+   175
+  ],
+  "side": [
+   263,
+   144
+  ],
+  "top": [
+   97,
+   263
+  ]
+ },
+ "anti-tank-carrier": {
+  "iso": [
+   163,
+   163
+  ],
+  "side": [
+   167,
+   114
+  ],
+  "top": [
+   81,
+   167
+  ]
+ },
+ "articulated-carrier": {
+  "iso": [
+   218,
+   157
+  ],
+  "side": [
+   244,
+   118
+  ],
+  "top": [
+   66,
+   244
+  ]
+ },
+ "assault-hovercraft": {
+  "iso": [
+   363,
+   316
+  ],
+  "side": [
+   385,
+   181
+  ],
+  "top": [
+   195,
+   385
+  ]
+ },
+ "ballistic-launcher": {
+  "iso": [
+   341,
+   237
+  ],
+  "side": [
+   411,
+   143
+  ],
+  "top": [
+   97,
+   411
+  ]
+ },
+ "bridge-layer": {
+  "iso": [
+   280,
+   204
+  ],
+  "side": [
+   255,
+   108
+  ],
+  "top": [
+   151,
+   255
+  ]
+ },
+ "command-post-truck": {
+  "iso": [
+   245,
+   257
+  ],
+  "side": [
+   273,
+   185
+  ],
+  "top": [
+   97,
+   274
+  ]
+ },
+ "fast-attack-buggy": {
+  "iso": [
+   128,
+   135
+  ],
+  "side": [
+   134,
+   112
+  ],
+  "top": [
+   68,
+   134
+  ]
+ },
+ "mine-clearing-vehicle": {
+  "iso": [
+   286,
+   208
+  ],
+  "side": [
+   294,
+   116
+  ],
+  "top": [
+   122,
+   295
+  ]
+ },
+ "mortar-carrier": {
+  "iso": [
+   209,
+   150
+  ],
+  "side": [
+   202,
+   113
+  ],
+  "top": [
+   102,
+   202
+  ]
+ },
+ "radar-truck": {
+  "iso": [
+   237,
+   267
+  ],
+  "side": [
+   263,
+   203
+  ],
+  "top": [
+   109,
+   263
+  ]
+ },
+ "scout-helicopter": {
+  "iso": [
+   235,
+   181
+  ],
+  "side": [
+   328,
+   120
+  ],
+  "top": [
+   98,
+   327
+  ]
+ },
+ "tank-transporter": {
+  "iso": [
+   387,
+   273
+  ],
+  "side": [
+   466,
+   143
+  ],
+  "top": [
+   98,
+   466
+  ]
+ },
+ "tiltrotor-transport": {
+  "iso": [
+   609,
+   395
+  ],
+  "side": [
+   574,
+   232
+  ],
+  "top": [
+   750,
+   574
+  ]
+ },
+ "tracked-rocket-launcher": {
+  "iso": [
+   240,
+   181
+  ],
+  "side": [
+   241,
+   129
+  ],
+  "top": [
+   105,
+   241
+  ]
+ }
+}

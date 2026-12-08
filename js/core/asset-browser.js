@@ -19,3 +19,23 @@ export function paginateAssets(records,{page=1,size=48}={}){
  const total=records.length,perPage=Math.max(1,Math.min(192,Math.floor(Number(size)||48))),pages=Math.max(1,Math.ceil(total/perPage)),current=Math.max(1,Math.min(pages,Math.floor(Number(page)||1))),offset=(current-1)*perPage,items=records.slice(offset,offset+perPage);
  return {items,total,page:current,pages,size:perPage,start:total?offset+1:0,end:offset+items.length,visible:items.length};
 }
+
+const stateLabels={master:'Intact',damagedLight:'Endommagé',damaged:'Détruit'};
+// Presentation only: never remove or rewrite a runtime asset identifier.
+export function assetStateGroups(records){
+ const rows=uniqueAssets(records),byId=new Map(rows.map(a=>[a.id,a])),hidden=new Set(),groups=new Map();
+ for(const master of rows){
+  if(!['WarLike','WarLike Originals'].includes(master.author)||/-damaged(?:-light)?$/.test(master.id))continue;
+  const variants=[{key:'master',label:stateLabels.master,asset:master}];
+  for(const [key,suffix] of [['damagedLight','-damaged-light'],['damaged','-damaged']]){
+   const declared=master.states?.[key]||master[key];
+   const candidate=byId.get(declared?.id||master.id+suffix);
+   if(!candidate||candidate===master||candidate.author!==master.author||candidate.pack!==master.pack||candidate.view!==master.view)continue;
+   if(declared?.url&&declared.url!==(candidate.url||candidate.spriteUrl))continue;
+   variants.push({key,label:stateLabels[key],asset:candidate});hidden.add(candidate.id);
+  }
+  if(variants.length>1)groups.set(master.id,variants);
+ }
+ return rows.filter(a=>!hidden.has(a.id)).map(asset=>({asset,variants:groups.get(asset.id)||[]}));
+}
+export const visibleAssetRecords=records=>assetStateGroups(records).map(group=>group.asset);

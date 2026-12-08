@@ -2411,8 +2411,8 @@
    "role": "assault-rifle",
    "glb": {
     "url": "./assets/free/warlike/weapons/assault-rifle-k.glb",
-    "bytes": 88828,
-    "sha256": "af1168a0ee6b7203f680ed9cfe2552658ba02e662d46a042e5845fcb49340522",
+    "bytes": 88832,
+    "sha256": "14c4b149ed9bea523663846207766c042a9ce28f2de3aafe87cefa6f4311c30b",
     "triangles": 1476
    },
    "lods": [
@@ -2420,32 +2420,32 @@
      "level": 1,
      "url": "./assets/free/warlike/weapons/lod1/assault-rifle-k.glb",
      "bytes": 69072,
-     "sha256": "8ae0d0b86088142ad74e10a116ed7dbe664291ac057c1d9fa8555c2823bc3c13",
+     "sha256": "3e3e2130248f8d4bbda2ddcd2a4553305b346d9b03d544a29a83e51fba90800a",
      "triangles": 1116
     },
     {
      "level": 2,
      "url": "./assets/free/warlike/weapons/lod2/assault-rifle-k.glb",
      "bytes": 41864,
-     "sha256": "b1eb0f2c46f04f5b264b4783f9c784337d4e611277c220b2b2fdbd224ea6e934",
+     "sha256": "55409bf29b487425ce50c910c454487801c53f7daa78066c80c12531dc6b5dc3",
      "triangles": 636
     }
    ],
    "destroyed": {
     "url": "./assets/free/warlike/weapons/damaged/assault-rifle-k.glb",
     "bytes": 72444,
-    "sha256": "815ec450d00b78e13ac47347f67acdf67980373a4fc1ec5763a5f377837ccf67"
+    "sha256": "05cf3b06c86f2fafe8a3ba08a132f412deda7622186916a6c68c8670aa7863be"
    },
    "size": {
     "width": 0.058,
     "height": 0.297,
-    "length": 1.008
+    "length": 0.973
    },
    "bounds": {
     "min": [
      -0.021,
      -0.157,
-     -0.382
+     -0.347
     ],
     "max": [
      0.037,
@@ -2480,7 +2480,7 @@
      "pivot": [
       0,
       0.05,
-      -0.382
+      -0.347
      ],
      "kind": "socket"
     },
@@ -2648,7 +2648,7 @@
    "sprites": {
     "side": {
      "url": "./assets/free/warlike/weapons/side/assault-rifle-k.png",
-     "width": 258,
+     "width": 250,
      "height": 76,
      "perspective": "side",
      "dimension": "2d",
@@ -2657,15 +2657,15 @@
     "top": {
      "url": "./assets/free/warlike/weapons/top/assault-rifle-k.png",
      "width": 16,
-     "height": 258,
+     "height": 250,
      "perspective": "top",
      "dimension": "2d",
      "mask": "./assets/free/warlike/weapons/masks/top/assault-rifle-k.png"
     },
     "iso": {
      "url": "./assets/free/warlike/weapons/iso/assault-rifle-k.png",
-     "width": 187,
-     "height": 99,
+     "width": 181,
+     "height": 95,
      "perspective": "isometric",
      "dimension": "2.5d",
      "mask": "./assets/free/warlike/weapons/masks/iso/assault-rifle-k.png"
@@ -2679,46 +2679,46 @@
    "role": "assault-rifle",
    "glb": {
     "url": "./assets/free/warlike/weapons/assault-rifle-b.glb",
-    "bytes": 114176,
-    "sha256": "2767f9a5ead4425e9a294f70e5efad18e4059a595add47fb8ceb88b2f57ca491",
-    "triangles": 1976
+    "bytes": 124696,
+    "sha256": "2b08f255d3139a82d8f6aeea5d41750e7054d475412fa7f9068861b8ecd344f8",
+    "triangles": 2168
    },
    "lods": [
     {
      "level": 1,
      "url": "./assets/free/warlike/weapons/lod1/assault-rifle-b.glb",
-     "bytes": 82104,
-     "sha256": "bf217747a8ab15dfcc3fbd2d5bf9a54e6d5da954bbc118aaebe7740e826e6e56",
+     "bytes": 82112,
+     "sha256": "f62fd1b35b4baee42dbafc4c949c5332fa2cf0154f944752553d168d0ab8d786",
      "triangles": 1364
     },
     {
      "level": 2,
      "url": "./assets/free/warlike/weapons/lod2/assault-rifle-b.glb",
-     "bytes": 41332,
-     "sha256": "975d4e7bd597eed8887ac5b17df00b6267cf24e6d89e5ec9368837320765be14",
+     "bytes": 41340,
+     "sha256": "b54abe4d9baaa92eb76fd691df66bd2986ec368acf3c18aa198d4d2d987d70c4",
      "triangles": 636
     }
    ],
    "destroyed": {
     "url": "./assets/free/warlike/weapons/damaged/assault-rifle-b.glb",
-    "bytes": 97644,
-    "sha256": "b51dbf1be3b1839073526faf361d788dfe9aeb194c9fc81fed8d8b3791b35efa"
+    "bytes": 108168,
+    "sha256": "7bd37e716263fb1b4c6836d75b2eca62d971f8079bda361e90518a2e94de7b01"
    },
    "size": {
     "width": 0.064,
     "height": 0.311,
-    "length": 0.858
+    "length": 0.883
    },
    "bounds": {
     "min": [
      -0.025,
      -0.133,
-     -0.412
+     -0.337
     ],
     "max": [
      0.039,
      0.179,
-     0.446
+     0.546
     ]
    },
    "nodes": [
@@ -2748,7 +2748,7 @@
      "pivot": [
       0,
       0.03,
-      0.21
+      0.2705
      ],
      "kind": "socket"
     },
@@ -2758,7 +2758,7 @@
      "pivot": [
       0,
       0.07,
-      0.446
+      0.546
      ],
      "kind": "socket"
     },
@@ -2768,7 +2768,7 @@
      "pivot": [
       0,
       0.03,
-      -0.2
+      -0.17
      ],
      "kind": "part"
     },
@@ -2778,7 +2778,7 @@
      "pivot": [
       0,
       0.03,
-      -0.2
+      -0.17
      ],
      "kind": "socket"
     },
@@ -2788,7 +2788,7 @@
      "pivot": [
       0.022,
       0.074,
-      -0.16
+      -0.12
      ],
      "kind": "part"
     },
@@ -2798,7 +2798,7 @@
      "pivot": [
       0.032,
       0.074,
-      -0.18
+      -0.14
      ],
      "kind": "socket"
     },
@@ -2828,7 +2828,7 @@
      "pivot": [
       0,
       0.05,
-      -0.412
+      -0.337
      ],
      "kind": "socket"
     },
@@ -2926,7 +2926,7 @@
    "sprites": {
     "side": {
      "url": "./assets/free/warlike/weapons/side/assault-rifle-b.png",
-     "width": 219,
+     "width": 227,
      "height": 81,
      "perspective": "side",
      "dimension": "2d",
@@ -2935,15 +2935,15 @@
     "top": {
      "url": "./assets/free/warlike/weapons/top/assault-rifle-b.png",
      "width": 17,
-     "height": 220,
+     "height": 227,
      "perspective": "top",
      "dimension": "2d",
      "mask": "./assets/free/warlike/weapons/masks/top/assault-rifle-b.png"
     },
     "iso": {
      "url": "./assets/free/warlike/weapons/iso/assault-rifle-b.png",
-     "width": 160,
-     "height": 86,
+     "width": 165,
+     "height": 88,
      "perspective": "isometric",
      "dimension": "2.5d",
      "mask": "./assets/free/warlike/weapons/masks/iso/assault-rifle-b.png"
@@ -3807,41 +3807,41 @@
    "role": "marksman-rifle",
    "glb": {
     "url": "./assets/free/warlike/weapons/marksman-rifle.glb",
-    "bytes": 163552,
-    "sha256": "e9197facaf2f734df5c8abc78938680ca4a2385301c29436f923a06c6ce4df07",
+    "bytes": 163556,
+    "sha256": "561ef9a2ca8131e2624e194b0b492b1ef0d549197a8fbb6e9717c1f1ef737d52",
     "triangles": 2832
    },
    "lods": [
     {
      "level": 1,
      "url": "./assets/free/warlike/weapons/lod1/marksman-rifle.glb",
-     "bytes": 92900,
-     "sha256": "0bcbd1ec00627067fefe448f6467a147931dc817393a6e48f04ebd3c5c00b86c",
+     "bytes": 92904,
+     "sha256": "116615e434d679c602358b0f14533e7a76eaab4c2ec43c39139c4278010ab74e",
      "triangles": 1516
     },
     {
      "level": 2,
      "url": "./assets/free/warlike/weapons/lod2/marksman-rifle.glb",
      "bytes": 47440,
-     "sha256": "03505aa4aa79c6ea1a8ff53f9e5daa8134c32ab7ad3179ddda34c2cfe1bf7417",
+     "sha256": "ed7cfe455cef9eb087ead595085a70401e4daecb78fb43d26fa52a1564f8568b",
      "triangles": 720
     }
    ],
    "destroyed": {
     "url": "./assets/free/warlike/weapons/damaged/marksman-rifle.glb",
-    "bytes": 149688,
-    "sha256": "6f37db016923934ebb454ccd7c144065b8c37f91dfeef9cc564505628cb0df1e"
+    "bytes": 149692,
+    "sha256": "1be6c0bf9d8d418b05a87cd9f613da9692b0cc3a5be49f64da7c8c78914a149f"
    },
    "size": {
     "width": 0.22,
     "height": 0.359,
-    "length": 1.272
+    "length": 1.197
    },
    "bounds": {
     "min": [
      -0.11,
      -0.186,
-     -0.432
+     -0.357
     ],
     "max": [
      0.11,
@@ -3876,7 +3876,7 @@
      "pivot": [
       0,
       0.05,
-      -0.432
+      -0.357
      ],
      "kind": "socket"
     },
@@ -4076,7 +4076,7 @@
    "sprites": {
     "side": {
      "url": "./assets/free/warlike/weapons/side/marksman-rifle.png",
-     "width": 326,
+     "width": 308,
      "height": 94,
      "perspective": "side",
      "dimension": "2d",
@@ -4085,15 +4085,15 @@
     "top": {
      "url": "./assets/free/warlike/weapons/top/marksman-rifle.png",
      "width": 56,
-     "height": 326,
+     "height": 308,
      "perspective": "top",
      "dimension": "2d",
      "mask": "./assets/free/warlike/weapons/masks/top/marksman-rifle.png"
     },
     "iso": {
      "url": "./assets/free/warlike/weapons/iso/marksman-rifle.png",
-     "width": 236,
-     "height": 156,
+     "width": 223,
+     "height": 149,
      "perspective": "isometric",
      "dimension": "2.5d",
      "mask": "./assets/free/warlike/weapons/masks/iso/marksman-rifle.png"
@@ -5248,7 +5248,7 @@
    "glb": {
     "url": "./assets/free/warlike/weapons/light-machine-gun.glb",
     "bytes": 138760,
-    "sha256": "5aea0ea771760b0951397743d2f03bb66bbe8295b7d15935ebbf573e2105b7f7",
+    "sha256": "cdcda6d962b3363a35eddb565048bd2a35313a417bce67b844f6d0779bcff6d0",
     "triangles": 2332
    },
    "lods": [
@@ -5256,32 +5256,32 @@
      "level": 1,
      "url": "./assets/free/warlike/weapons/lod1/light-machine-gun.glb",
      "bytes": 101988,
-     "sha256": "70389186b8328617ead8aabe85d6798146b8c3e457db4253a931183f462dd236",
+     "sha256": "bb1d2d174d9f797dd00780a49cb60368cb2f9bc188ba015790263e566083cf34",
      "triangles": 1652
     },
     {
      "level": 2,
      "url": "./assets/free/warlike/weapons/lod2/light-machine-gun.glb",
      "bytes": 42280,
-     "sha256": "444ebb34672b49b79755e4ef2be07c8fa3e68d3639244207963ec5292076324c",
+     "sha256": "72e5557fc296fee5f4062c7d0359245d468f15083cc600256fbd127f2d8050b4",
      "triangles": 612
     }
    ],
    "destroyed": {
     "url": "./assets/free/warlike/weapons/damaged/light-machine-gun.glb",
     "bytes": 136700,
-    "sha256": "ac2546bee60ff0cbf77d2ebfe2c93aa9d2d327fa1b6ae2d604d831fc40018937"
+    "sha256": "45e48f341976df742feb30ff8d25dc57e376e26258f47c68d1e69bc196c52dbe"
    },
    "size": {
     "width": 0.22,
     "height": 0.328,
-    "length": 1.178
+    "length": 1.118
    },
    "bounds": {
     "min": [
      -0.11,
      -0.186,
-     -0.412
+     -0.352
     ],
     "max": [
      0.11,
@@ -5326,7 +5326,7 @@
      "pivot": [
       0,
       0.05,
-      -0.412
+      -0.352
      ],
      "kind": "socket"
     },
@@ -5524,7 +5524,7 @@
    "sprites": {
     "side": {
      "url": "./assets/free/warlike/weapons/side/light-machine-gun.png",
-     "width": 303,
+     "width": 287,
      "height": 87,
      "perspective": "side",
      "dimension": "2d",
@@ -5533,15 +5533,15 @@
     "top": {
      "url": "./assets/free/warlike/weapons/top/light-machine-gun.png",
      "width": 57,
-     "height": 303,
+     "height": 287,
      "perspective": "top",
      "dimension": "2d",
      "mask": "./assets/free/warlike/weapons/masks/top/light-machine-gun.png"
     },
     "iso": {
      "url": "./assets/free/warlike/weapons/iso/light-machine-gun.png",
-     "width": 219,
-     "height": 154,
+     "width": 207,
+     "height": 148,
      "perspective": "isometric",
      "dimension": "2.5d",
      "mask": "./assets/free/warlike/weapons/masks/iso/light-machine-gun.png"
@@ -5556,7 +5556,7 @@
    "glb": {
     "url": "./assets/free/warlike/weapons/heavy-machine-gun.glb",
     "bytes": 123968,
-    "sha256": "6fbf290289b289e09bce8b682fa0f29149f5f9dcf5071162e4339f74cf935112",
+    "sha256": "1ce68348e083b2173496b9c077fcce97156895cf6852b290baf3598f9a7f851f",
     "triangles": 2108
    },
    "lods": [
@@ -5564,32 +5564,32 @@
      "level": 1,
      "url": "./assets/free/warlike/weapons/lod1/heavy-machine-gun.glb",
      "bytes": 105876,
-     "sha256": "915a87d0c371d31cf4fd581468836539bd4e8b197512af67d5064d5c7de72dda",
+     "sha256": "58a0fe46821a411dafbc19ec1ebd5548f8b3bdc193ad4d6964d09838c02b2312",
      "triangles": 1756
     },
     {
      "level": 2,
      "url": "./assets/free/warlike/weapons/lod2/heavy-machine-gun.glb",
      "bytes": 38776,
-     "sha256": "8c463ac82cc1eb4c9f9d82d6f07118e418721695d32e7a0c6bd849b35b67b307",
+     "sha256": "ebb840916f645910e38158783440fb4036dd8a43afcd640dbab94c5288387dda",
      "triangles": 548
     }
    ],
    "destroyed": {
     "url": "./assets/free/warlike/weapons/damaged/heavy-machine-gun.glb",
-    "bytes": 104052,
-    "sha256": "33abd17a9819ef3b5cd39301543b7ade10a50acee5797339d3c7814bacb149be"
+    "bytes": 104056,
+    "sha256": "76b424e79d676ff2982f3109af1d687dca1866c7611a9dae11d22e2b76147ac0"
    },
    "size": {
     "width": 0.22,
     "height": 0.372,
-    "length": 1.378
+    "length": 1.303
    },
    "bounds": {
     "min": [
      -0.11,
      -0.226,
-     -0.432
+     -0.357
     ],
     "max": [
      0.11,
@@ -5634,7 +5634,7 @@
      "pivot": [
       0,
       0.05,
-      -0.432
+      -0.357
      ],
      "kind": "socket"
     },
@@ -5832,24 +5832,24 @@
    "sprites": {
     "side": {
      "url": "./assets/free/warlike/weapons/side/heavy-machine-gun.png",
-     "width": 353,
-     "height": 97,
+     "width": 334,
+     "height": 98,
      "perspective": "side",
      "dimension": "2d",
      "mask": "./assets/free/warlike/weapons/masks/side/heavy-machine-gun.png"
     },
     "top": {
      "url": "./assets/free/warlike/weapons/top/heavy-machine-gun.png",
-     "width": 57,
-     "height": 353,
+     "width": 56,
+     "height": 334,
      "perspective": "top",
      "dimension": "2d",
      "mask": "./assets/free/warlike/weapons/masks/top/heavy-machine-gun.png"
     },
     "iso": {
      "url": "./assets/free/warlike/weapons/iso/heavy-machine-gun.png",
-     "width": 255,
-     "height": 176,
+     "width": 242,
+     "height": 169,
      "perspective": "isometric",
      "dimension": "2.5d",
      "mask": "./assets/free/warlike/weapons/masks/iso/heavy-machine-gun.png"

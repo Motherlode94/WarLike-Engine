@@ -57,3 +57,9 @@ test('filters: every weapon is a weapon with genres and tags; every sprite names
  const side=sprites.find(s=>s.model3dId==='warlike-weapon-assault-rifle-k'&&s.view==='side');assert.ok(Math.abs(side.width/256-of('assault-rifle-k').collider.size[2])<.03,String(side.width));
  const meta=JSON.parse(readFileSync(file('assets/free/warlike/weapons/metadata.json'),'utf8'));for(const m of meta.models){assert.equal(m.category,'Weapons');assert.ok(m.genres.length&&m.tags.length&&m.pack&&m.packName&&m.author&&m.license&&m.taxonomy.role);assert.equal(m.sprites.iso.perspective,'isometric')}
 });
+
+test('the long guns the soldiers hold fit their existing two-handed holds: butt in the shoulder, handguard under the support hand',async()=>{
+ // Holds of rifle-grip.mjs, in the weapon frame: butt about .32 m behind the palm, support hand .21 to .39 m ahead of it.
+ for(const id of ['assault-rifle-k','assault-rifle-b','carbine-m','carbine-m-suppressed','marksman-rifle','light-machine-gun','heavy-machine-gun','grenade-launcher']){const g=await load(of(id).url),butt=world(g,null,0,'Socket_Stock')[14],hand=world(g,null,0,'Socket_Support');
+  assert.ok(butt<-.3&&butt>-.365,id+' butt '+butt.toFixed(3));assert.ok(hand[14]>=.2&&hand[14]<=.42,id+' support hand '+hand[14].toFixed(3));assert.ok(hand[13]>0&&hand[13]<.06,id+' under the handguard '+hand[13].toFixed(3))}
+});

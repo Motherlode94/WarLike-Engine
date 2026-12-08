@@ -171,4 +171,4 @@ export const LOGISTICS=[
 
 // Shared with the lots that carry bodies on the same cabs and chassis (construction, emergency…): they take an
 // identical copy of this file, without registering this collection.
-export {P,metal,cube,setup,T,wheels,cab,chassis,boxBody,flatBody,tankBody,drive,steer,open,G};
+export {P,metal,cube,setup,T,wheels,cab,chassis,boxBody,flatBody,tankBody,drive,steer,open,G,van};

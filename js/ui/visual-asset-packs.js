@@ -1,4 +1,5 @@
 import {warlikeOriginalModels3d} from '../assets/warlike-original-models.js';
+import {warlikeRegistryModels3d,warlikeRegistrySprites2d} from '../assets/warlike-collection-index.js';
 import {slimeQuestScripts} from '../../script-editor/slime-quest-scripts.js';
 import {applyScriptSave,newId} from '../../script-editor/core.js';
 import {bindPrefabDrag} from './prefab-drag-drop.js';
@@ -7,7 +8,7 @@ import {bindBehaviorDrag} from './editor-behavior-drag-drop.js';
 import {listProjectDocuments,projectCreateTypes,removeProjectDocument} from './project-create-browser.js';
 import {kaykitModels3d} from '../assets/kaykit-game-assets.js';
 import {lifeTownSprites} from '../assets/life-sprites-2d.js';
-import {uniqueAssets,filterAssetRecords,paginateAssets} from '../core/asset-browser.js';
+import {uniqueAssets,filterAssetRecords,paginateAssets,collectionPacks} from '../core/asset-browser.js';
 import {survivalSprites2d} from '../assets/survival-sprites-2d.js';
 import {warlikeOriginalSprites2d} from '../assets/warlike-originals-2d.js';
 import {warlikeCreatureSprites2d} from '../assets/warlike-creatures-2d.js';
@@ -30,7 +31,7 @@ import {assetCredits} from './asset-credits.js';
 import {makeWindowResizable} from './resizable-window.js';
 import {warlikeVehicleSprites2d} from '../assets/warlike-vehicles-2d.js';
 const universal=()=>quaterniusModels3d.find(a=>a.id==='quaternius-ual1-mannequin');
-const includedModels=[...freeModels3d,...quaterniusModels3d,...kaykitModels3d,...warlikeOriginalModels3d];
+const includedModels=[...freeModels3d,...quaterniusModels3d,...kaykitModels3d,...warlikeRegistryModels3d];
 const categoryNames={Characters:'Personnages',Weapons:'Armes et munitions',Vehicles:'Véhicules',Monsters:'Monstres',Animals:'Animaux',Nature:'Nature',Buildings:'Bâtiments et modules',Food:'Nourriture',Props:'Accessoires'};
 const groupedPacks=new Map();for(const asset of includedModels){if(asset.collection==='WarLike Originals')continue;const key=asset.author+' / '+asset.pack;if(!groupedPacks.has(key))groupedPacks.set(key,[]);groupedPacks.get(key).push(asset)}
 const packGroups=[...groupedPacks.values()];
@@ -47,6 +48,10 @@ const PACKS=[
  {id:'warlike-creature-props-3d',mode:'3d',name:'WarLike · Armes des créatures · 3D',type:'3d',assets:()=>warlikeCreatureModels3d.filter(a=>a.pack==='warlike-creatures-props')},
  {id:'warlike-tactical-pack',mode:'3d',name:'WarLike · Tactical Pack',type:'3d',assets:()=>warlikeOriginalModels3d.filter(a=>a.pack==='tactical-pack')},
  ...[['Characters','Personnages'],['Ground','Véhicules terrestres'],['Aircraft','Aéronefs'],['Mechas','Mecha']].map(([family,label])=>({id:'warlike-tactical-'+family,mode:'3d',name:'WarLike · Tactical Pack · '+label,type:'3d',assets:()=>warlikeOriginalModels3d.filter(a=>a.pack==='tactical-pack'&&a.tacticalFamily===family)})),
+ {id:'warlike-registry-all-3d',mode:'3d',name:'WarLike · Toutes les collections 3D',type:'3d',assets:()=>warlikeRegistryModels3d},
+ {id:'warlike-registry-all-2d',mode:'2d',name:'WarLike · Toutes les collections 2D / 2.5D',type:'2d',assets:()=>warlikeRegistrySprites2d},
+ ...collectionPacks(warlikeRegistryModels3d,'3d'),
+ ...collectionPacks(warlikeRegistrySprites2d,'2d'),
  {id:'project-scenes',mode:'any',name:'Projet · Scènes',type:'scene',assets:()=>gameProject.scenes.length?gameProject.scenes.map(a=>({...a,sceneId:a.id,id:'scene-file-'+a.id,filename:a.id+'.scene.json'})):[{id:'scene-file-'+gameProject.activeSceneId,sceneId:gameProject.activeSceneId,name:'Scène actuelle',filename:gameProject.activeSceneId+'.scene.json'}]},
  {id:'project-scripts',mode:'any',name:'Projet · Scripts',type:'script',assets:()=>[...(gameProject.scripts||[]).map(s=>({id:s.id,scriptId:s.id,name:s.name,filename:s.name,ownerId:state.entities.find(o=>o.scripts?.includes(s.id))?.id})),...state.entities.filter(o=>o.csharpScript&&!o.csharpScript.scriptId).map(o=>({id:'script-file-'+o.id,name:o.csharpScript.name||o.name+'.cs',filename:o.csharpScript.name||o.name+'.cs',ownerId:o.id}))]},
  {id:'project-blueprints',mode:'any',name:'Projet · Blueprints',type:'blueprint',assets:()=>state.entities.flatMap(owner=>[[-1,owner.sequence],...(owner.sequences||[]).map((sequence,index)=>[index,sequence])].filter(([,sequence])=>sequence).map(([index,sequence])=>({id:'blueprint-'+owner.id+'-'+index,name:(sequence.name||sequence.event)+' · '+owner.name,ownerId:owner.id,sequenceIndex:index})))},

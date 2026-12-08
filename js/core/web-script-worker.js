@@ -47,6 +47,21 @@ export function scriptWorkerMain(){
   b.Particles=Object.fromEntries(['Play','Stop','Emit'].map(method=>[method,(...args)=>{command(entry,'call','Particles.'+method,args);return null}]));
   // Colours per material of this object's model: commands, checked again by the engine.
   b.Materials=Object.fromEntries(['SetColor','Clear','ApplyPalette'].map(method=>[method,(...args)=>{if(args.length>2||args.some(a=>typeof a!=='string'||a.length>80))throw Error('Materials.'+method+' attend des textes courts (nom de matériau, couleur "#rrggbb").');command(entry,'call','Materials.'+method,args);return null}]));
+  // Sprite Sockets 2D: poses read from this frame's snapshot (ctx.sockets), Attach / Detach sent as commands
+  // (the engine checks them again) and mirrored on the snapshot. Same calls and errors as WarScript.
+  {const id=v=>{if(!Number.isSafeInteger(v)||v<1)throw Error('Identifiant d’objet attendu (entier positif).');return v};
+   const nm=v=>{if(typeof v!=='string'||!v.trim()||v.length>40)throw Error('Nom de socket attendu (texte, 40 caractères au plus).');return v.trim()};
+   const obj=v=>{const o=ctx.entities.find(x=>x.id===id(v));if(!o||o.destroyed)throw Error('Objet '+v+' introuvable ou détruit.');return o};
+   const two=(m,a)=>{if(ctx.mode!=='2d')throw Error('Les sockets de sprite sont un outil 2D (pour la 3D : Bone Socket).');if(a.length!==2)throw Error('Socket.'+m+' attend (targetId, nom).');obj(a[0]);return ctx.sockets?.[a[0]]?.[nm(a[1])]??null};
+   const pose=(m,a)=>{const p=two(m,a);if(!p)throw Error('Socket « '+a[1]+' » absent de l’image affichée de l’objet '+a[0]+' (Socket.Exists le vérifie).');return p};
+   const attached=new Map();
+   b.Socket={Exists:(...a)=>two('Exists',a)!==null,Position:(...a)=>{const p=pose('Position',a);return {x:p.x/64,y:p.y/64,z:0}},X:(...a)=>pose('X',a).x/64,Y:(...a)=>pose('Y',a).y/64,Rotation:(...a)=>pose('Rotation',a).angle,
+    Names:(...a)=>{if(a.length!==1)throw Error('Socket.Names attend (targetId).');obj(a[0]);return Object.keys(ctx.sockets?.[a[0]]||{})},
+    Attach:(...a)=>{if(a.length!==3&&a.length!==4)throw Error('Socket.Attach attend (objectId, targetId, nom) ou (objectId, targetId, nom, rotationOffset).');obj(a[0]);obj(a[1]);const n=nm(a[2]);
+     if(a[0]===a[1])throw Error('Un objet ne peut pas suivre son propre socket.');if(!Object.hasOwn(ctx.sockets?.[a[1]]||{},n))throw Error('La feuille de sprites de l’objet '+a[1]+' n’a pas de socket « '+n+' ».');
+     if(a.length===4&&!Number.isFinite(a[3]))throw Error('rotationOffset : nombre attendu.');attached.set(a[0],a[1]);command(entry,'call','Socket.Attach',a.map(v=>typeof v==='string'?n:v));return null},
+    Detach:(...a)=>{if(a.length!==1)throw Error('Socket.Detach attend (objectId).');obj(a[0]);attached.set(a[0],0);command(entry,'call','Socket.Detach',[a[0]]);return null},
+    AttachedTo:(...a)=>{if(a.length!==1)throw Error('Socket.AttachedTo attend (objectId).');const o=obj(a[0]);if(attached.has(a[0]))return attached.get(a[0]);const c=o.socket2d;return c&&c.enabled!==false&&Number.isSafeInteger(c.targetId)?c.targetId:0}};}
   b.gameObject={get name(){return String(e.name||'')},get activeSelf(){return e.enabled!==false||e._inactiveByParent===true},get activeInHierarchy(){return e.enabled!==false},SetActive:value=>{e.enabled=value;command(entry,'call','gameObject.SetActive',[value])}};
   b.transform={get position(){return position()},set position(value){writePosition(value)},Translate:b.Move,Rotate:b.Rotate};
   entry.binding=b;

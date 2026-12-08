@@ -105,3 +105,25 @@ Deux pull requests ouvertes en même temps ne doivent jamais entrer en conflit �
 3. `runtime-files.json` et `js/core/player-modules.js` restent commités (`npm run build:runtime`) : ce sont des listes ligne par ligne qui se fusionnent sans conflit.
 
 `tests/ci-generated-files.test.mjs` fait respecter ces trois points.
+
+
+## Règle WL-PR-005 : maximum cinq pull requests ouvertes par dépôt
+
+**Tous les agents (ChatGPT, Codex, Claude 2D/2.5D, Claude 3D et autres contributeurs automatisés) doivent respecter une limite stricte de cinq PR ouvertes simultanément dans le dépôt concerné. Ne jamais ouvrir ni rouvrir une sixième PR.**
+
+1. Avant de commencer un nouveau chantier destiné à une PR, consulter GitHub et compter toutes les PR dans l'état `open`, toutes branches et tous auteurs confondus. Les brouillons, PR en attente de CI, PR en conflit et PR bloquées comptent également.
+2. Si le nombre est inférieur à cinq, coordonner la réservation du créneau entre agents. Vérifier de nouveau le nombre réel immédiatement avant toute création ou réouverture de PR. Les agents doivent sérialiser ces opérations via le coordinateur commun ; sans coordination fiable, s'abstenir d'ouvrir une PR en parallèle.
+3. Si le nombre est supérieur ou égal à cinq, ne créer aucune nouvelle PR. Donner la priorité aux corrections, aux tests, aux conflits et à la validation des PR déjà ouvertes. Le prochain chantier reste en backlog.
+4. Un créneau ne se libère qu'après confirmation par GitHub qu'une PR est fusionnée ou fermée. Ne jamais fusionner une CI rouge, fermer arbitrairement une PR utile, ni contourner la limite par un autre auteur, un brouillon ou une branche de destination différente.
+5. Si GitHub est inaccessible, si le comptage est incomplet ou si l'état est incertain, ne pas ouvrir de PR. Rapporter le blocage et le nombre connu.
+6. Si le dépôt dépasse déjà cinq PR, appliquer immédiatement le gel des nouvelles PR jusqu'au retour sous le plafond. Ne pas supprimer le travail existant pour réduire le compteur.
+
+Contrôle avant chaque PR (exemple CLI) :
+
+```sh
+gh pr list --repo Motherlode94/WarLike-Engine --state open --limit 5 --json number,title,isDraft
+```
+
+Si cinq résultats sont renvoyés, le dépôt est saturé (cinq ou davantage). Une demande « go », « next » ou un enchaînement automatique ne dispense jamais du contrôle. La règle s'applique par dépôt, non par agent. Toute extension de cette règle à un autre dépôt conserve ce même plafond collectif.
+
+Cette consigne est une règle de coordination obligatoire ; elle ne constitue pas un verrou atomique imposé par GitHub. Une simple CI lancée après l'ouverture ne peut pas empêcher la création simultanée de deux PR.

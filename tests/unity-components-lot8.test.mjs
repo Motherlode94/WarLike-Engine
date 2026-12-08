@@ -105,7 +105,7 @@ test('Editor: creation entries and renderer wiring',()=>{
  assert.ok(sceneCreateItems.flatMap(g=>g.items.map(i=>i[0])).includes('text-mesh'));
  const menu=read('js/ui/unity-menubar.js');assert.match(menu,/componentObject\('Halo','halo','Halo'\)/);assert.match(menu,/createItem\('Text Mesh','text-mesh','3d'\)/);assert.match(menu,/createItem\('Text Mesh','text-mesh','2d'\)/);
  const view=viewport3dSource();assert.match(view,/if\(textMeshActive\(o\)\)\{/);assert.match(view,/&&!textMeshActive\(o\)\)\{/,'never frustum-culled on the carrier bounds');assert.match(view,/alphaMode:'BLEND',unlit:true/);assert.match(view,/gl\.deleteTexture\(entry\.mesh\.texture\)/,'unused text textures are freed');
- assert.match(read('js/core/renderer.js'),/drawEffectRenderers2d\(ctx,state\.entities\);drawTextMeshes2d\(ctx,state\.entities\);/);
+ assert.match(read('js/core/renderer.js'),/byLightLayer2d\(drawEffectRenderers2d\);byLightLayer2d\(drawTextMeshes2d\);/);assert.match(read('js/core/renderer.js'),/const byLightLayer2d=draw=>\{if\(!light2dLayers\)\{draw\(ctx,state\.entities\);return\}/,'without Light 2D: one call with every object, as before');
  assert.match(read('js/core/ui-game-overlay.js'),/uiEffectStyle\(effectOwners\.get\(item\.id\),e\.kind,/);
  assert.match(read('js/core/effect-renderers.js'),/Halos: camera-facing additive discs/);
 });

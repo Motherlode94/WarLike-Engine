@@ -144,6 +144,8 @@ jobs:
       - run: bash .github/scripts/install-chromium.sh
       - name: Production GGX shader pixel checks
         run: node scripts/test-3d-pbr-browser.mjs
+      - name: Sprite Baker — native alpha, clip sampling and physical scale
+        run: node scripts/test-sprite-baker-browser.mjs
       - name: Upload complete 3D route and material evidence
         if: always()
         uses: actions/upload-artifact@v4

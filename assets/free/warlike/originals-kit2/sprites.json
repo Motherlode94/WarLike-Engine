@@ -85,24 +85,24 @@
  },
  "artillery-gun": {
   "iso": {
-   "height": 122,
-   "pixelsPerMetre": 50.8981,
+   "height": 94,
+   "pixelsPerMetre": 47.411,
    "width": 230
   },
   "side": {
-   "height": 106,
+   "height": 72,
    "pixelsPerMetre": 39.8246,
    "width": 230
   }
  },
  "attack-helicopter": {
   "iso": {
-   "height": 123,
-   "pixelsPerMetre": 16.5887,
+   "height": 162,
+   "pixelsPerMetre": 17.9701,
    "width": 230
   },
   "side": {
-   "height": 72,
+   "height": 86,
    "pixelsPerMetre": 13.2901,
    "width": 230
   }
@@ -349,12 +349,12 @@
  },
  "compact-car": {
   "iso": {
-   "height": 156,
-   "pixelsPerMetre": 55.7326,
+   "height": 174,
+   "pixelsPerMetre": 59.8968,
    "width": 230
   },
   "side": {
-   "height": 104,
+   "height": 108,
    "pixelsPerMetre": 55.5893,
    "width": 230
   }
@@ -529,14 +529,14 @@
  },
  "fighter-jet": {
   "iso": {
-   "height": 161,
-   "pixelsPerMetre": 17.6929,
+   "height": 158,
+   "pixelsPerMetre": 18.4164,
    "width": 230
   },
   "side": {
-   "height": 88,
+   "height": 84,
    "pixelsPerMetre": 15.0129,
-   "width": 230
+   "width": 229
   }
  },
  "fire-hydrant": {
@@ -673,12 +673,12 @@
  },
  "helicopter": {
   "iso": {
-   "height": 152,
-   "pixelsPerMetre": 19.7347,
+   "height": 150,
+   "pixelsPerMetre": 22.3325,
    "width": 230
   },
   "side": {
-   "height": 96,
+   "height": 88,
    "pixelsPerMetre": 16.8879,
    "width": 230
   }
@@ -877,12 +877,12 @@
  },
  "patrol-boat": {
   "iso": {
-   "height": 174,
-   "pixelsPerMetre": 27.9662,
+   "height": 149,
+   "pixelsPerMetre": 29.3999,
    "width": 230
   },
   "side": {
-   "height": 119,
+   "height": 100,
    "pixelsPerMetre": 22.5194,
    "width": 230
   }
@@ -901,12 +901,12 @@
  },
  "police-car": {
   "iso": {
-   "height": 147,
-   "pixelsPerMetre": 46.7219,
+   "height": 144,
+   "pixelsPerMetre": 49.7049,
    "width": 230
   },
   "side": {
-   "height": 98,
+   "height": 94,
    "pixelsPerMetre": 44.8101,
    "width": 230
   }
@@ -973,12 +973,12 @@
  },
  "rocket-launcher": {
   "iso": {
-   "height": 166,
-   "pixelsPerMetre": 33.4694,
+   "height": 186,
+   "pixelsPerMetre": 34.5682,
    "width": 230
   },
   "side": {
-   "height": 132,
+   "height": 108,
    "pixelsPerMetre": 31.7997,
    "width": 230
   }
@@ -1021,13 +1021,13 @@
  },
  "rusty-pickup": {
   "iso": {
-   "height": 162,
-   "pixelsPerMetre": 44.585,
+   "height": 148,
+   "pixelsPerMetre": 47.285,
    "width": 230
   },
   "side": {
-   "height": 102,
-   "pixelsPerMetre": 42.6706,
+   "height": 94,
+   "pixelsPerMetre": 42.6707,
    "width": 230
   }
  },
@@ -1057,13 +1057,13 @@
  },
  "scooter": {
   "iso": {
-   "height": 228,
-   "pixelsPerMetre": 150.4605,
-   "width": 230
+   "height": 230,
+   "pixelsPerMetre": 139.9798,
+   "width": 208
   },
   "side": {
-   "height": 182,
-   "pixelsPerMetre": 118.2642,
+   "height": 186,
+   "pixelsPerMetre": 118.2644,
    "width": 230
   }
  },
@@ -1105,12 +1105,12 @@
  },
  "speedboat": {
   "iso": {
-   "height": 134,
-   "pixelsPerMetre": 46.1485,
+   "height": 158,
+   "pixelsPerMetre": 44.2049,
    "width": 230
   },
   "side": {
-   "height": 58,
+   "height": 80,
    "pixelsPerMetre": 35.4522,
    "width": 230
   }
@@ -1129,12 +1129,12 @@
  },
  "sports-car": {
   "iso": {
-   "height": 154,
-   "pixelsPerMetre": 50.3391,
+   "height": 150,
+   "pixelsPerMetre": 54.7847,
    "width": 230
   },
   "side": {
-   "height": 84,
+   "height": 88,
    "pixelsPerMetre": 50.9676,
    "width": 230
   }
@@ -1249,12 +1249,12 @@
  },
  "suv": {
   "iso": {
-   "height": 176,
-   "pixelsPerMetre": 45.7628,
+   "height": 170,
+   "pixelsPerMetre": 49.162,
    "width": 230
   },
   "side": {
-   "height": 114,
+   "height": 102,
    "pixelsPerMetre": 44.8556,
    "width": 230
   }
@@ -1285,12 +1285,12 @@
  },
  "taxi": {
   "iso": {
-   "height": 150,
-   "pixelsPerMetre": 48.388,
+   "height": 146,
+   "pixelsPerMetre": 51.9384,
    "width": 230
   },
   "side": {
-   "height": 100,
+   "height": 98,
    "pixelsPerMetre": 47.3075,
    "width": 230
   }

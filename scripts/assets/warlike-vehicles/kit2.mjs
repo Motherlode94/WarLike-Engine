@@ -5,7 +5,12 @@
 import {Vehicle,writeVehicleGlb,V} from './kit.mjs';
 import {ARMOR} from './armor.mjs';
 import {LAND} from './land.mjs';
+import {AIRCRAFT,SHIPS} from './airnaval.mjs';
+import {ARTILLERY} from './drones.mjs';
+import {CIVIL_CARS,CAR_MATERIALS} from './cars.mjs';
+import {MOTORCYCLES,MOTO_MATERIALS} from './motorcycles.mjs';
 const of=(list,id)=>{const s=list.find(x=>x.id===id);if(!s)throw Error('Recette absente : '+id);return s};
+const car=(a,b='#1c1c1e',c='#2a2c2e')=>({Paint1:{color:a,roughness:.35,metallic:.3},Paint2:{color:b,roughness:.45},Paint3:{color:c,roughness:.8}});
 const paint=(a,b=a,c=a)=>({Paint1:{color:a,roughness:.8},Paint2:{color:b,roughness:.8},Paint3:{color:c,roughness:.8}});
 // Kit 2 id → the recipe it is rebuilt from, and the paint that keeps the old model's colours.
 export const KIT2_UPGRADES={
@@ -19,18 +24,39 @@ export const KIT2_UPGRADES={
  'motorbike':{base:of(LAND,'military-motorbike'),materials:paint('#6f7780','#c23b2a','#4c535b')},
  'quad-bike':{base:of(LAND,'military-quad'),materials:paint('#5e6b3c','#5b6337','#c23b2a')},
  'ambulance':{base:of(LAND,'military-ambulance'),materials:{...paint('#e8e6df'),Insignia:{color:'#e8e6df',roughness:.7}},noAerials:true},
+ // Second wave: artillery, aircraft, boats, and the civil cars of lot VEH.01 and the scooter of lot VEH.03.
+ 'artillery-gun':{base:of(ARTILLERY,'towed-howitzer'),materials:paint('#5b6337','#424a2a','#6a7242')},
+ 'rocket-launcher':{base:of(ARTILLERY,'rocket-launcher-truck'),materials:paint('#5b6337','#424a2a','#6a7242'),noAerials:true},
+ 'helicopter':{base:of(AIRCRAFT,'transport-helicopter'),materials:paint('#5b6337','#424a2a','#6a7242')},
+ 'attack-helicopter':{base:of(AIRCRAFT,'attack-helicopter'),materials:paint('#4c535b','#3a4046','#5e666f')},
+ 'fighter-jet':{base:of(AIRCRAFT,'fighter-jet'),materials:paint('#6f7780','#5a626b','#868e97')},
+ 'patrol-boat':{base:of(SHIPS,'patrol-boat'),materials:paint('#6f7780','#5a626b','#868e97')},
+ 'speedboat':{base:of(SHIPS,'assault-rib'),materials:paint('#e8e6df','#c2462a','#2a2c2e')},
+ 'compact-car':{base:of(CIVIL_CARS,'city-car'),more:CAR_MATERIALS,materials:car('#1f4f8f')},
+ 'suv':{base:of(CIVIL_CARS,'family-suv'),more:CAR_MATERIALS,materials:car('#2f6b4f')},
+ 'sports-car':{base:of(CIVIL_CARS,'coupe'),more:CAR_MATERIALS,materials:car('#c2261e')},
+ 'rusty-pickup':{base:of(CIVIL_CARS,'pickup-single'),more:CAR_MATERIALS,materials:{...car('#8a4b2a','#6b3a22','#4f3222'),Rim:{color:'#6b5a4a',metallic:.4,roughness:.8}}},
+ 'taxi':{base:of(CIVIL_CARS,'compact-sedan'),more:CAR_MATERIALS,materials:car('#e0b020','#1c1c1e'),extra:(v,y)=>{v.box('Hull','Insignia',[0,y+.07,-.2],[.5,.13,.2],{bevel:.3});v.box('Hull','Paint2',[0,y+.012,-.2],[.56,.03,.26],{bevel:.3})}},
+ 'police-car':{base:of(CIVIL_CARS,'family-sedan'),more:CAR_MATERIALS,materials:car('#1c1c1e','#e8e6df'),extra:(v,y,x)=>{v.box('Hull','DarkMetal',[0,y+.03,-.2],[1.1,.05,.24],{bevel:.3});v.box('Hull','TailLight',[.32,y+.08,-.2],[.42,.08,.18],{bevel:.35});v.box('Hull','Glass',[-.32,y+.08,-.2],[.42,.08,.18],{bevel:.35});for(const k of [-1,1])v.box('Hull','Paint2',[k*(x+.012),.6,-.35],[.016,.36,1.7],{bevel:.1})}},
+ 'scooter':{base:of(MOTORCYCLES,'scooter'),more:MOTO_MATERIALS,materials:{}},
 };
 /**
  * Builds the replacement of one Kit 2 vehicle and fits it into the old model's bounds: `bounds` is {min, size} of
  * the old model in metres. Length and width match exactly; height follows the length scale so wheels stay round.
  */
 export function buildKit2Vehicle(id,name,bounds){const up=KIT2_UPGRADES[id];if(!up)return null;
- const spec={...up.base,id:'kit2-'+id,name,materials:{...(up.base.materials||{}),...up.materials},noAerials:!!up.noAerials},v=new Vehicle(spec,{detail:1}),clips=spec.build(v)||[];
- const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(const g of v.m.groups.values())if(g.indices.length)for(const p of g.positions)for(let a=0;a<3;a++){lo[a]=Math.min(lo[a],p[a]);hi[a]=Math.max(hi[a],p[a])}
- const s=bounds.size[2]/(hi[2]-lo[2]),sx=bounds.size[0]/(hi[0]-lo[0]),cx=(lo[0]+hi[0])/2,ox=bounds.min[0]+bounds.size[0]/2;
- const fit=p=>[+((p[0]-cx)*sx+ox).toFixed(5),+((p[1]-lo[1])*s+bounds.min[1]).toFixed(5),+((p[2]-lo[2])*s+bounds.min[2]).toFixed(5)];
- for(const g of v.m.groups.values()){g.positions=g.positions.map(fit);g.normals=g.normals.map(n=>V.norm([n[0]/sx,n[1]/s,n[2]/s]))}
- for(const n of v.nodes.values())n.pivot=fit(n.pivot);
+ const spec={...up.base,id:'kit2-'+id,name,materials:{...(up.more||{}),...(up.base.materials||{}),...up.materials},noAerials:!!up.noAerials},v=new Vehicle(spec,{detail:1}),clips=spec.build(v)||[];
+ // Roof equipment (taxi sign, light bar): placed on the highest point of the roof, behind the windscreen.
+ if(up.extra){let top=0,side=0;for(const g of v.m.groups.values())for(const p of g.positions){if(Math.abs(p[0])<.25&&Math.abs(p[2]+.2)<.3)top=Math.max(top,p[1]);if(Math.abs(p[2]+.3)<.3&&p[1]>.45&&p[1]<.75)side=Math.max(side,p[0])}up.extra(v,top,side)}
+ // Bounds of the model as it rests: parts on a node with a rest rotation (trails, barrels) are measured where they really are.
+ const qrot=(q,p)=>{const [x,y,z,w]=q,u=[x,y,z],c=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],t=c(u,p).map(k=>2*k),t2=c(u,t);return p.map((k,i)=>k+w*t[i]+t2[i])};
+ const posed=(name,p)=>{for(let n=v.nodes.get(name);n;n=n.parent?v.nodes.get(n.parent):null)if(n.rest)p=qrot(n.rest,p.map((k,i)=>k-n.pivot[i])).map((k,i)=>k+n.pivot[i]);return p};
+ // Fitted in a few passes: a rest rotation and a non-uniform scale do not commute, so the first fit is refined.
+ let sx=1,s=1;for(let pass=0;pass<4;pass++){const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(const g of v.m.groups.values())if(g.indices.length)for(const q of g.positions){const p=posed(g.garment,q);for(let a=0;a<3;a++){lo[a]=Math.min(lo[a],p[a]);hi[a]=Math.max(hi[a],p[a])}}
+  const ks=bounds.size[2]/(hi[2]-lo[2]),kx=bounds.size[0]/(hi[0]-lo[0]),cx=(lo[0]+hi[0])/2,ox=bounds.min[0]+bounds.size[0]/2;sx*=kx;s*=ks;
+  const fit=p=>[+((p[0]-cx)*kx+ox).toFixed(5),+((p[1]-lo[1])*ks+bounds.min[1]).toFixed(5),+((p[2]-lo[2])*ks+bounds.min[2]).toFixed(5)];
+  for(const g of v.m.groups.values()){g.positions=g.positions.map(fit);g.normals=g.normals.map(n=>V.norm([n[0]/kx,n[1]/ks,n[2]/ks]))}
+  for(const n of v.nodes.values())n.pivot=fit(n.pivot)}
  const scaled=clips.map(c=>({...c,tracks:c.tracks.map(t=>t.translation?{...t,translation:t.translation.map(([time,o])=>[time,[o[0]*sx,o[1]*s,o[2]*s]])}:t)}));
  const nodes=[...v.nodes.values()],meshNodes=new Set([...v.m.groups.values()].filter(g=>g.indices.length).map(g=>g.garment));
  const info={schema:'warlike.vehicle.v1',id:'warlike-kit2-'+id,name,rebuiltFrom:up.base.id,replaces:'assets/procedural/warlike/'+id+'.json',fictional:true,units:'metres',facing:'+Z',

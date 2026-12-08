@@ -6260,7 +6260,7 @@ warlikeOriginalModels3d.push(...[
   "rebuiltFrom": "medium-tank",
   "formerRecipe": "./assets/procedural/warlike/tank.json",
   "bytes": 487172,
-  "sha256": "9738938e56ed605f4a52a23f14b706724ab697331c63718276d2d8e4163ca805"
+  "sha256": "a4fa5f236c5db2495cb3dde9de865ef844eb5de10f07566781cc5151b655e62a"
  },
  {
   "id": "warlike-kit2-harvester-truck",
@@ -6363,22 +6363,49 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "rts",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
-   0.4024,
-   0.4103,
+   0.3988,
+   0.2202,
    1
   ],
   "placeSize": [
    143,
-   146,
-   355
+   79,
+   358
   ],
-  "triangles": 352,
+  "triangles": 2320,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/artillery-gun.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/artillery-gun.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Drive",
+   "Reverse",
+   "GunTraverse",
+   "GunElevate",
+   "Fire",
+   "TrailsClose"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Wheel_L1",
+   "Wheel_R1",
+   "Trail_L",
+   "Trail_R",
+   "Mount",
+   "Barrel"
+  ],
+  "sockets": [
+   "Socket_Muzzle",
+   "Socket_Gunner",
+   "Socket_Loader",
+   "Socket_Hitch",
+   "Socket_Driver",
+   "Socket_Exhaust"
+  ],
+  "rebuiltFrom": "towed-howitzer",
+  "formerRecipe": "./assets/procedural/warlike/artillery-gun.json",
+  "bytes": 139240,
+  "sha256": "f43bb079be6ad9a9fcd674220583031c680d47612546195dfdf2e36273a10cbe"
  },
  {
   "id": "warlike-kit2-scout-jeep",
@@ -6430,7 +6457,7 @@ warlikeOriginalModels3d.push(...[
   "rebuiltFrom": "military-jeep",
   "formerRecipe": "./assets/procedural/warlike/scout-jeep.json",
   "bytes": 361724,
-  "sha256": "505d75af1ac2dd70d860f2e3cd632580641305ac29c4a906572ddf605620ae55"
+  "sha256": "6467ce11e120c7dbc2924179868f4ce0c5b34d0044227e089428369f48445a69"
  },
  {
   "id": "warlike-kit2-helicopter",
@@ -6444,22 +6471,47 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "action",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.8843,
-   0.2917,
+   0.2563,
    1
   ],
   "placeSize": [
    740,
-   244,
+   214,
    836
   ],
-  "triangles": 648,
+  "triangles": 4360,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/helicopter.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/helicopter.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "RotorSpin",
+   "TailRotorSpin",
+   "DoorsOpen",
+   "GearUp"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Rotor",
+   "TailRotor",
+   "Door_L",
+   "Gear_L",
+   "Door_R",
+   "Gear_R",
+   "Gear_N"
+  ],
+  "sockets": [
+   "Socket_Pilot",
+   "Socket_Copilot",
+   "Socket_Passengers",
+   "Socket_Hoist",
+   "Socket_Exhaust"
+  ],
+  "rebuiltFrom": "transport-helicopter",
+  "formerRecipe": "./assets/procedural/warlike/helicopter.json",
+  "bytes": 247908,
+  "sha256": "40117dc0853fb8874ca563d0cfff07f9652786ff7d5634218ff11c2de44eb057"
  },
  {
   "id": "warlike-kit2-motorbike",
@@ -6507,7 +6559,7 @@ warlikeOriginalModels3d.push(...[
   "rebuiltFrom": "military-motorbike",
   "formerRecipe": "./assets/procedural/warlike/motorbike.json",
   "bytes": 237528,
-  "sha256": "aacc5c70f901fe88b47ae8ae7294601acdf17a7cc0107a63dbef2ec19f52fd23"
+  "sha256": "136389bb0c05e37610f744fae591a015342e22e488ffaa2673acda85b788c7c1"
  },
  {
   "id": "warlike-kit2-sports-car",
@@ -6521,22 +6573,53 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "action",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.4688,
-   0.2714,
+   0.2983,
    1
   ],
   "placeSize": [
    130,
-   75,
+   83,
    277
   ],
-  "triangles": 532,
+  "triangles": 4128,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/sports-car.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/sports-car.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Drive",
+   "Reverse",
+   "Steer",
+   "DoorsOpen",
+   "HoodOpen",
+   "TrunkOpen"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Wheel_FL",
+   "Wheel_RL",
+   "Wheel_FR",
+   "Wheel_RR",
+   "Door_FL",
+   "Door_FR",
+   "Hood",
+   "Trunk",
+   "SteeringWheel"
+  ],
+  "sockets": [
+   "Socket_Driver",
+   "Socket_Passenger",
+   "Socket_Exhaust",
+   "Socket_Cargo",
+   "Socket_Tow",
+   "Socket_Light_L",
+   "Socket_Light_R"
+  ],
+  "rebuiltFrom": "coupe",
+  "formerRecipe": "./assets/procedural/warlike/sports-car.json",
+  "bytes": 248604,
+  "sha256": "20b2a4c49d4e908c5f66de6caaa1a8ce7bf977137dc2c63eb7d85b7eed3997a2"
  },
  {
   "id": "warlike-kit2-farm-tractor",
@@ -6702,7 +6785,7 @@ warlikeOriginalModels3d.push(...[
   "rebuiltFrom": "military-quad",
   "formerRecipe": "./assets/procedural/warlike/quad-bike.json",
   "bytes": 268676,
-  "sha256": "9b7b11be080bda278d046edf6ed7b071bb0de35ee85768de76cf0e7725cdecb6"
+  "sha256": "48ebf58b47079817599b1e5d3fc9577016b6b936606afd7f5342101147e03e49"
  },
  {
   "id": "warlike-kit2-rusty-pickup",
@@ -6716,22 +6799,53 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "survival",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.4002,
-   0.3647,
+   0.3259,
    1
   ],
   "placeSize": [
    132,
-   121,
+   108,
    331
   ],
-  "triangles": 516,
+  "triangles": 3934,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/rusty-pickup.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/rusty-pickup.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Drive",
+   "Reverse",
+   "Steer",
+   "DoorsOpen",
+   "HoodOpen",
+   "TrunkOpen"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Wheel_FL",
+   "Wheel_RL",
+   "Wheel_FR",
+   "Wheel_RR",
+   "Door_FL",
+   "Door_FR",
+   "Hood",
+   "Trunk",
+   "SteeringWheel"
+  ],
+  "sockets": [
+   "Socket_Driver",
+   "Socket_Passenger",
+   "Socket_Exhaust",
+   "Socket_Cargo",
+   "Socket_Tow",
+   "Socket_Light_L",
+   "Socket_Light_R"
+  ],
+  "rebuiltFrom": "pickup-single",
+  "formerRecipe": "./assets/procedural/warlike/rusty-pickup.json",
+  "bytes": 237436,
+  "sha256": "c905980cfa49a5bf94c5690173b75ed8a25e216b099dd08a50d73b94049e1a48"
  },
  {
   "id": "warlike-kit2-rowboat",
@@ -7267,22 +7381,56 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "city",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.4635,
-   0.3526,
+   0.3954,
    1
   ],
   "placeSize": [
    118,
-   90,
+   100,
    254
   ],
-  "triangles": 256,
+  "triangles": 4240,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/compact-car.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/compact-car.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Drive",
+   "Reverse",
+   "Steer",
+   "DoorsOpen",
+   "HoodOpen",
+   "TrunkOpen"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Wheel_FL",
+   "Wheel_RL",
+   "Wheel_FR",
+   "Wheel_RR",
+   "Door_FL",
+   "Door_FR",
+   "Door_RL",
+   "Door_RR",
+   "Hood",
+   "Trunk",
+   "SteeringWheel"
+  ],
+  "sockets": [
+   "Socket_Driver",
+   "Socket_Passenger",
+   "Socket_Passengers",
+   "Socket_Exhaust",
+   "Socket_Cargo",
+   "Socket_Tow",
+   "Socket_Light_L",
+   "Socket_Light_R"
+  ],
+  "rebuiltFrom": "city-car",
+  "formerRecipe": "./assets/procedural/warlike/compact-car.json",
+  "bytes": 258468,
+  "sha256": "b87fba2af2f6892cd9317dc02e3da9705743deb27cf6afa50de7088ebcef3c38"
  },
  {
   "id": "warlike-kit2-military-truck",
@@ -7339,7 +7487,7 @@ warlikeOriginalModels3d.push(...[
   "rebuiltFrom": "transport-truck",
   "formerRecipe": "./assets/procedural/warlike/military-truck.json",
   "bytes": 597896,
-  "sha256": "c28672d72ac66a3440b60e2c3ec0c8516006778f9246f6666cc2e87e5c39d069"
+  "sha256": "595a89b6992474ddc1d1bb26b0b625161e0f77d998e7d9965341fd7c4b992bf4"
  },
  {
   "id": "warlike-kit2-patrol-4x4",
@@ -7397,7 +7545,7 @@ warlikeOriginalModels3d.push(...[
   "rebuiltFrom": "light-tactical-vehicle",
   "formerRecipe": "./assets/procedural/warlike/patrol-4x4.json",
   "bytes": 441028,
-  "sha256": "2c8e096ed742a86c92a07e83f837c5061966369abf9d071627eb6e1e971b1b06"
+  "sha256": "f7d240752bc89f354463ec383d9ad259a571a9d6a68e39c8bdbb5c657a0aaef8"
  },
  {
   "id": "warlike-kit2-rocket-launcher",
@@ -7411,22 +7559,53 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "military",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.3934,
-   0.4945,
+   0.401,
    1
   ],
   "placeSize": [
    175,
-   220,
+   178,
    444
   ],
-  "triangles": 968,
+  "triangles": 9620,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/rocket-launcher.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/rocket-launcher.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Drive",
+   "Reverse",
+   "Steer",
+   "DoorsOpen",
+   "LauncherTraverse",
+   "LauncherElevate",
+   "Fire"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Wheel_L1",
+   "Wheel_L2",
+   "Wheel_L3",
+   "Wheel_R1",
+   "Wheel_R2",
+   "Wheel_R3",
+   "Door_L",
+   "Door_R",
+   "Launcher",
+   "Pod"
+  ],
+  "sockets": [
+   "Socket_Driver",
+   "Socket_Commander",
+   "Socket_Exhaust",
+   "Socket_Muzzle",
+   "Socket_Backblast"
+  ],
+  "rebuiltFrom": "rocket-launcher-truck",
+  "formerRecipe": "./assets/procedural/warlike/rocket-launcher.json",
+  "bytes": 532020,
+  "sha256": "8d6d62e7804d28803756d9c32d5d46f814a84a1a63aef56a44262fa29edba3bf"
  },
  {
   "id": "warlike-kit2-fuel-tanker",
@@ -7565,22 +7744,43 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "military",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.8558,
-   0.2035,
+   0.2858,
    1
   ],
   "placeSize": [
    910,
-   216,
+   304,
    1063
   ],
-  "triangles": 960,
+  "triangles": 4008,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/attack-helicopter.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/attack-helicopter.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "RotorSpin",
+   "TailRotorSpin",
+   "GunSweep"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Rotor",
+   "TailRotor",
+   "Gun"
+  ],
+  "sockets": [
+   "Socket_Missile_L",
+   "Socket_Missile_R",
+   "Socket_Muzzle",
+   "Socket_Pilot",
+   "Socket_Gunner",
+   "Socket_Exhaust"
+  ],
+  "rebuiltFrom": "attack-helicopter",
+  "formerRecipe": "./assets/procedural/warlike/attack-helicopter.json",
+  "bytes": 215036,
+  "sha256": "857e4f8fcb2ce999a051869572976f09f9b05b17132b6d9eb7448ef1325c7653"
  },
  {
   "id": "warlike-kit2-fighter-jet",
@@ -7594,22 +7794,45 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "military",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.6816,
-   0.3401,
+   0.3034,
    1
   ],
   "placeSize": [
    641,
-   320,
+   285,
    941
   ],
-  "triangles": 564,
+  "triangles": 4768,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/fighter-jet.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/fighter-jet.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "CanopyOpen",
+   "GearUp",
+   "ElevatorsTilt"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Canopy",
+   "Elevator_L",
+   "Gear_L",
+   "Elevator_R",
+   "Gear_R",
+   "Gear_N"
+  ],
+  "sockets": [
+   "Socket_Missile_L",
+   "Socket_Missile_R",
+   "Socket_Pilot",
+   "Socket_Exhaust",
+   "Socket_Muzzle"
+  ],
+  "rebuiltFrom": "fighter-jet",
+  "formerRecipe": "./assets/procedural/warlike/fighter-jet.json",
+  "bytes": 270188,
+  "sha256": "02860258833659b1538083390c8e0910cfbab9574e05f83bba4e974ea9ab4db2"
  },
  {
   "id": "warlike-kit2-patrol-boat",
@@ -7623,22 +7846,53 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "military",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.3265,
-   0.4918,
+   0.4063,
    1
   ],
   "placeSize": [
    205,
-   308,
+   255,
    627
   ],
-  "triangles": 272,
+  "triangles": 3394,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/patrol-boat.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/patrol-boat.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "PropSpin",
+   "RudderTurn",
+   "RadarSpin",
+   "TurretSweep",
+   "GunElevate",
+   "Fire",
+   "SearchlightSweep"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Radar",
+   "Mount",
+   "Barrel",
+   "Searchlight",
+   "Prop_L",
+   "Rudder_L",
+   "Prop_R",
+   "Rudder_R"
+  ],
+  "sockets": [
+   "Socket_Muzzle",
+   "Socket_Gunner",
+   "Socket_Light",
+   "Socket_Helm",
+   "Socket_Waterline",
+   "Socket_Wake",
+   "Socket_Exhaust"
+  ],
+  "rebuiltFrom": "patrol-boat",
+  "formerRecipe": "./assets/procedural/warlike/patrol-boat.json",
+  "bytes": 197024,
+  "sha256": "5eaa47201847a374ebf518b79ec7ee362260034483e6c9830cc009696060dcd2"
  },
  {
   "id": "warlike-kit2-taxi",
@@ -7652,22 +7906,56 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "city",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.4223,
-   0.3687,
+   0.3602,
    1
   ],
   "placeSize": [
    126,
-   110,
+   108,
    299
   ],
-  "triangles": 592,
+  "triangles": 4312,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/taxi.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/taxi.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Drive",
+   "Reverse",
+   "Steer",
+   "DoorsOpen",
+   "HoodOpen",
+   "TrunkOpen"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Wheel_FL",
+   "Wheel_RL",
+   "Wheel_FR",
+   "Wheel_RR",
+   "Door_FL",
+   "Door_FR",
+   "Door_RL",
+   "Door_RR",
+   "Hood",
+   "Trunk",
+   "SteeringWheel"
+  ],
+  "sockets": [
+   "Socket_Driver",
+   "Socket_Passenger",
+   "Socket_Passengers",
+   "Socket_Exhaust",
+   "Socket_Cargo",
+   "Socket_Tow",
+   "Socket_Light_L",
+   "Socket_Light_R"
+  ],
+  "rebuiltFrom": "compact-sedan",
+  "formerRecipe": "./assets/procedural/warlike/taxi.json",
+  "bytes": 262064,
+  "sha256": "b5ce5ff8fb7de0e27caf3aa56f2945c04c606f8035f853e7d169d0c41593be90"
  },
  {
   "id": "warlike-kit2-police-car",
@@ -7681,22 +7969,56 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "city",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.4,
-   0.3431,
+   0.3311,
    1
   ],
   "placeSize": [
    126,
-   108,
+   104,
    315
   ],
-  "triangles": 532,
+  "triangles": 4504,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/police-car.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/police-car.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Drive",
+   "Reverse",
+   "Steer",
+   "DoorsOpen",
+   "HoodOpen",
+   "TrunkOpen"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Wheel_FL",
+   "Wheel_RL",
+   "Wheel_FR",
+   "Wheel_RR",
+   "Door_FL",
+   "Door_FR",
+   "Door_RL",
+   "Door_RR",
+   "Hood",
+   "Trunk",
+   "SteeringWheel"
+  ],
+  "sockets": [
+   "Socket_Driver",
+   "Socket_Passenger",
+   "Socket_Passengers",
+   "Socket_Exhaust",
+   "Socket_Cargo",
+   "Socket_Tow",
+   "Socket_Light_L",
+   "Socket_Light_R"
+  ],
+  "rebuiltFrom": "family-sedan",
+  "formerRecipe": "./assets/procedural/warlike/police-car.json",
+  "bytes": 272608,
+  "sha256": "39815b781c418a9910c1ba92d9dc727592bf9871169492046f8027dfda8a92f9"
  },
  {
   "id": "warlike-kit2-ambulance",
@@ -7753,7 +8075,7 @@ warlikeOriginalModels3d.push(...[
   "rebuiltFrom": "military-ambulance",
   "formerRecipe": "./assets/procedural/warlike/ambulance.json",
   "bytes": 472948,
-  "sha256": "d727933e96814729849275ad877c84f4255f25451debbeace206e989e32bd9a9"
+  "sha256": "94aa7fe0a459a1247e0e2c7e956ad2499a6a6781285fbc2095d28ffdb5e159b4"
  },
  {
   "id": "warlike-kit2-fire-truck",
@@ -7796,22 +8118,56 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "city",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.4187,
-   0.4075,
+   0.3618,
    1
   ],
   "placeSize": [
    132,
-   128,
+   114,
    315
   ],
-  "triangles": 520,
+  "triangles": 4432,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/suv.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/suv.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Drive",
+   "Reverse",
+   "Steer",
+   "DoorsOpen",
+   "HoodOpen",
+   "TrunkOpen"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Wheel_FL",
+   "Wheel_RL",
+   "Wheel_FR",
+   "Wheel_RR",
+   "Door_FL",
+   "Door_FR",
+   "Door_RL",
+   "Door_RR",
+   "Hood",
+   "Trunk",
+   "SteeringWheel"
+  ],
+  "sockets": [
+   "Socket_Driver",
+   "Socket_Passenger",
+   "Socket_Passengers",
+   "Socket_Exhaust",
+   "Socket_Cargo",
+   "Socket_Tow",
+   "Socket_Light_L",
+   "Socket_Light_R"
+  ],
+  "rebuiltFrom": "family-suv",
+  "formerRecipe": "./assets/procedural/warlike/suv.json",
+  "bytes": 267432,
+  "sha256": "9c02d30f8ef0ffeb16c5e0825e01abdf7e59d3aa1d2f9c1214b234b70315af39"
  },
  {
   "id": "warlike-kit2-box-truck",
@@ -7912,22 +8268,49 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "city",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.3322,
-   0.761,
+   0.7834,
    1
   ],
   "placeSize": [
    40,
-   91,
+   94,
    119
   ],
-  "triangles": 352,
+  "triangles": 6064,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/scooter.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/scooter.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Drive",
+   "Reverse",
+   "Steer",
+   "KickstandDown"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Steer",
+   "Wheel_F",
+   "Wheel_R",
+   "Kickstand"
+  ],
+  "sockets": [
+   "Socket_Hand_R",
+   "Socket_Hand_L",
+   "Socket_Light",
+   "Socket_Exhaust",
+   "Socket_Foot_R",
+   "Socket_Foot_L",
+   "Socket_Rider",
+   "Socket_Pillion",
+   "Socket_Camera_Chase",
+   "Socket_Camera_Cockpit"
+  ],
+  "rebuiltFrom": "scooter",
+  "formerRecipe": "./assets/procedural/warlike/scooter.json",
+  "bytes": 283804,
+  "sha256": "3ad9de601b9b03c2f88a85a5d5c71da9a00a8682f3de1772088e6e9f7a7893d6"
  },
  {
   "id": "warlike-kit2-excavator",
@@ -7999,22 +8382,45 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "city",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.3438,
-   0.1968,
+   0.312,
    1
   ],
   "placeSize": [
    137,
-   78,
+   124,
    398
   ],
-  "triangles": 180,
+  "triangles": 1842,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/speedboat.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/speedboat.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "OutboardTurn",
+   "TurretSweep",
+   "GunElevate",
+   "Fire"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Outboard",
+   "Mount",
+   "Barrel"
+  ],
+  "sockets": [
+   "Socket_Muzzle",
+   "Socket_Gunner",
+   "Socket_Helm",
+   "Socket_Passengers",
+   "Socket_Waterline",
+   "Socket_Wake",
+   "Socket_Exhaust"
+  ],
+  "rebuiltFrom": "assault-rib",
+  "formerRecipe": "./assets/procedural/warlike/speedboat.json",
+  "bytes": 109040,
+  "sha256": "1827d4034b5e3fc77e8cdde83e953cd140adc0ec1d92200318966e45ba4d4ca9"
  },
  {
   "id": "warlike-kit2-stone-wall",

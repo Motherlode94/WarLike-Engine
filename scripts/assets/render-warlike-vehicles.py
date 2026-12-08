@@ -14,6 +14,7 @@ argv = sys.argv[:]; COLLECTION = argv[argv.index('--collection') + 1] if '--coll
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, '..', '..')); DIR = os.path.join(ROOT, 'assets/free/warlike', COLLECTION)
 sys.argv = ['x', '--dir', 'assets/free/warlike/' + COLLECTION]
 # Half-size of the square frame, in longest dimensions of the model: wide, tall installations need more room than vehicles.
+PPM = 256 if COLLECTION == 'weapons' else 32
 FRAME = .62 if COLLECTION == 'military-vehicles' else .9
 # Supersampling of sprites and masks: large installations are rendered at 2x to keep memory reasonable.
 SS = 4 if COLLECTION == 'military-vehicles' else 2
@@ -61,7 +62,7 @@ if __name__ == '__main__':
             return R.load(out), [p.get('name') for p in json.load(open(out + '.json'))['index']]
         for v in ('side', 'top', 'iso'): os.makedirs(os.path.join(DIR, 'masks', v), exist_ok=True)
         for cid in ids:
-            rest, names = named(cid); ext = centred(rest)[1]; px = int(round(ext * 2 * FRAME * 32))
+            rest, names = named(cid); ext = centred(rest)[1]; px = int(round(ext * 2 * FRAME * PPM))
             for v, yaw, pitch in (('side', 90, 4), ('top', 0, 89.9), ('iso', 45, 30)):
                 box = view(rest, yaw, pitch, px, ext, transparent=True, ss=max(1, min(SS, 4096 // px))).getbbox(); chans = []
                 for target in ('Paint1', 'Paint2', 'Paint3', 'Insignia'):
@@ -76,7 +77,7 @@ if __name__ == '__main__':
         meta_file = os.path.join(DIR, 'sprites.json'); sizes = json.load(open(meta_file)) if os.path.exists(meta_file) else {}
         for v in ('side', 'top', 'iso'): os.makedirs(os.path.join(DIR, v), exist_ok=True)
         for cid in ids:
-            rest = posed(cid); ext = centred(rest)[1]; px = int(round(ext * 2 * FRAME * 32))
+            rest = posed(cid); ext = centred(rest)[1]; px = int(round(ext * 2 * FRAME * PPM))
             for v, yaw, pitch in (('side', 90, 4), ('top', 0, 89.9), ('iso', 45, 30)):
                 im = view(rest, yaw, pitch, px, ext, transparent=True, ss=max(1, min(SS, 4096 // px))); im = im.crop(im.getbbox()); im.save(os.path.join(DIR, v, cid + '.png'), optimize=True); sizes.setdefault(cid, {})[v] = [im.width, im.height]
         json.dump(dict(sorted(sizes.items())), open(meta_file, 'w'), indent=1, sort_keys=True); open(meta_file, 'a').write('\n')

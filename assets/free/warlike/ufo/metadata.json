@@ -1,0 +1,2173 @@
+{
+ "schema": "warlike.master-models.v1",
+ "collection": "WarLike Originals",
+ "family": "ufo",
+ "lot": "UFO.01",
+ "units": "metres",
+ "facing": "+Z",
+ "up": "+Y",
+ "origin": "on the ground under the centre",
+ "bodyMotion": "the hull never moves in a clip; flight is the game's business (see hover)",
+ "states": "ships: master, damaged-light, damaged under one catalogue reference; crew: one state",
+ "counts": {
+  "ships": 6,
+  "crew": 4
+ },
+ "ships": [
+  {
+   "id": "warlike-ufo-scout-saucer",
+   "name": "Soucoupe éclaireur",
+   "role": "scout",
+   "silhouette": "disque de 8 m, dôme vitré, anneau moteur sous la coque, trois pieds télescopiques",
+   "glb": {
+    "url": "./assets/free/warlike/ufo/scout-saucer.glb",
+    "bytes": 155452,
+    "sha256": "550ad7444900f293e75b918daaf4ddec7cc6743e30cc7088ef36e24f9ffba99a",
+    "triangles": 2824
+   },
+   "size": {
+    "width": 8.12,
+    "height": 3.008,
+    "length": 8.12
+   },
+   "bounds": {
+    "min": [
+     -4.06,
+     0,
+     -4.06
+    ],
+    "max": [
+     4.06,
+     3.008,
+     4.06
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Ring",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.36,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Leg_1",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.3,
+      1.9
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Leg_2",
+     "parent": "Hull",
+     "pivot": [
+      1.6454,
+      1.3,
+      -0.95
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Leg_3",
+     "parent": "Hull",
+     "pivot": [
+      -1.6454,
+      1.3,
+      -0.95
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Pilot",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.1,
+      0.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Beam",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.15,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Hatch",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.3,
+      -1.4
+     ],
+     "kind": "socket"
+    }
+   ],
+   "sockets": [
+    {
+     "name": "Socket_Pilot",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.1,
+      0.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Beam",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.15,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Hatch",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.3,
+      -1.4
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "RotorSpin",
+     "duration": 2,
+     "loop": true,
+     "nodes": [
+      "Ring"
+     ]
+    },
+    {
+     "name": "GearUp",
+     "duration": 1.2,
+     "loop": false,
+     "nodes": [
+      "Leg_1",
+      "Leg_2",
+      "Leg_3"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint2",
+     "color": "#6f7882"
+    },
+    {
+     "name": "Paint1",
+     "color": "#9aa3ad"
+    },
+    {
+     "name": "Paint3",
+     "color": "#b9c0c7"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Glass",
+     "color": "#1d3b46"
+    },
+    {
+     "name": "Glow",
+     "color": "#7ef2d0"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Insignia",
+     "color": "#2f3a44"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    }
+   ],
+   "hover": {
+    "restsOn": "landing gear",
+    "cruiseHeight": 6,
+    "liftPoint": [
+     0,
+     3,
+     0
+    ]
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/ufo/scout-saucer.glb",
+     "sha256": "550ad7444900f293e75b918daaf4ddec7cc6743e30cc7088ef36e24f9ffba99a",
+     "triangles": 2824
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/ufo/damaged-light/scout-saucer.glb",
+     "sha256": "5d72aed24a7f454caee3bda4c6696d93dacdd8c728270b22e7fb19d2a3830c68",
+     "triangles": 2824
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/ufo/damaged/scout-saucer.glb",
+     "sha256": "2b2e8f2f9eaa0f7837963165b334082ac6bc2446785a7be64dcb118214669411",
+     "triangles": 2712
+    }
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/ufo/lod1/scout-saucer.glb",
+     "sha256": "50741a3e50c7e87f8c3cbd3951a8224734dd6ae1084db12cf207a3061f199262",
+     "triangles": 1788,
+     "distance": 40
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/ufo/lod2/scout-saucer.glb",
+     "sha256": "6cde2945b47ff18cf4cfe3a4ff0ae09e98c930e4a05d9a4718aaa3747f36c1d2",
+     "triangles": 660,
+     "distance": 110
+    }
+   ],
+   "crew": 2
+  },
+  {
+   "id": "warlike-ufo-abductor-saucer",
+   "name": "Soucoupe d'enlèvement",
+   "role": "abductor",
+   "silhouette": "disque de 12 m à deux étages, iris d'émetteur sous le ventre, rampe ventrale, quatre pieds",
+   "glb": {
+    "url": "./assets/free/warlike/ufo/abductor-saucer.glb",
+    "bytes": 252944,
+    "sha256": "1c6c4bc2462facb3d4846561bbad6d4e0faf6d91253ffda338d7c11b37ed56fc",
+    "triangles": 4472
+   },
+   "size": {
+    "width": 12.16,
+    "height": 4.62,
+    "length": 12.16
+   },
+   "bounds": {
+    "min": [
+     -6.08,
+     0,
+     -6.08
+    ],
+    "max": [
+     6.08,
+     4.62,
+     6.08
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Iris_1",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.76,
+      0.62
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Iris_2",
+     "parent": "Hull",
+     "pivot": [
+      0.5369,
+      1.76,
+      0.31
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Iris_3",
+     "parent": "Hull",
+     "pivot": [
+      0.5369,
+      1.76,
+      -0.31
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Iris_4",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.76,
+      -0.62
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Iris_5",
+     "parent": "Hull",
+     "pivot": [
+      -0.5369,
+      1.76,
+      -0.31
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Iris_6",
+     "parent": "Hull",
+     "pivot": [
+      -0.5369,
+      1.76,
+      0.31
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Ramp",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2,
+      -3.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Ring",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.12,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Leg_1",
+     "parent": "Hull",
+     "pivot": [
+      2.5456,
+      2.05,
+      2.5456
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Leg_2",
+     "parent": "Hull",
+     "pivot": [
+      2.5456,
+      2.05,
+      -2.5456
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Leg_3",
+     "parent": "Hull",
+     "pivot": [
+      -2.5456,
+      2.05,
+      -2.5456
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Leg_4",
+     "parent": "Hull",
+     "pivot": [
+      -2.5456,
+      2.05,
+      2.5456
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Beam",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.78,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Ramp",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0,
+      -6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Pilot",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.9,
+      0.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.3,
+      0
+     ],
+     "kind": "socket"
+    }
+   ],
+   "sockets": [
+    {
+     "name": "Socket_Beam",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.78,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Ramp",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0,
+      -6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Pilot",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.9,
+      0.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.3,
+      0
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "RotorSpin",
+     "duration": 2.6,
+     "loop": true,
+     "nodes": [
+      "Ring"
+     ]
+    },
+    {
+     "name": "GearUp",
+     "duration": 1.4,
+     "loop": false,
+     "nodes": [
+      "Leg_1",
+      "Leg_2",
+      "Leg_3",
+      "Leg_4"
+     ]
+    },
+    {
+     "name": "BeamOpen",
+     "duration": 1,
+     "loop": false,
+     "nodes": [
+      "Iris_1",
+      "Iris_2",
+      "Iris_3",
+      "Iris_4",
+      "Iris_5",
+      "Iris_6"
+     ]
+    },
+    {
+     "name": "RampOpen",
+     "duration": 1.6,
+     "loop": false,
+     "nodes": [
+      "Ramp"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint3",
+     "color": "#b9c0c7"
+    },
+    {
+     "name": "Paint1",
+     "color": "#9aa3ad"
+    },
+    {
+     "name": "Paint2",
+     "color": "#6f7882"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Glass",
+     "color": "#1d3b46"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Beam",
+     "color": "#c8fff0"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    },
+    {
+     "name": "Glow",
+     "color": "#7ef2d0"
+    }
+   ],
+   "hover": {
+    "restsOn": "landing gear",
+    "cruiseHeight": 10,
+    "liftPoint": [
+     0,
+     5,
+     0
+    ]
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/ufo/abductor-saucer.glb",
+     "sha256": "1c6c4bc2462facb3d4846561bbad6d4e0faf6d91253ffda338d7c11b37ed56fc",
+     "triangles": 4472
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/ufo/damaged-light/abductor-saucer.glb",
+     "sha256": "37963d77e9b161817076c84299f8fd9963abb1e0e7a8484ad7438d82c096f0c0",
+     "triangles": 4344
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/ufo/damaged/abductor-saucer.glb",
+     "sha256": "d4d6db22e57a0199acd9ea7b36cf40fc4d73a9494962894c5d83d5403f3c5138",
+     "triangles": 4224
+    }
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/ufo/lod1/abductor-saucer.glb",
+     "sha256": "7fbe2299e9ddbba03a87f5340cd6122638e738a29f98df2dd0066c0095a0416d",
+     "triangles": 3160,
+     "distance": 40
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/ufo/lod2/abductor-saucer.glb",
+     "sha256": "90976bfebe232ddb37c00f19f550c0518dc04e4756499f37956de9ceaeb7cee8",
+     "triangles": 1356,
+     "distance": 110
+    }
+   ],
+   "crew": 3,
+   "passengers": 6
+  },
+  {
+   "id": "warlike-ufo-mothership",
+   "name": "Vaisseau-mère",
+   "role": "mothership",
+   "silhouette": "disque de 44 m, tour centrale, flèche ventrale, grand anneau tournant, six portes de hangar, huit pieds",
+   "glb": {
+    "url": "./assets/free/warlike/ufo/mothership.glb",
+    "bytes": 409772,
+    "sha256": "2c534effb1a8a88ffdb6a85c1364ccd8f0443224c5d69518b63ae216f4cec635",
+    "triangles": 7352
+   },
+   "size": {
+    "width": 44.4,
+    "height": 16.419,
+    "length": 44.4
+   },
+   "bounds": {
+    "min": [
+     -22.2,
+     0,
+     -22.2
+    ],
+    "max": [
+     22.2,
+     16.419,
+     22.2
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "HangarDoor_1",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      6.56,
+      13.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "HangarDoor_2",
+     "parent": "Hull",
+     "pivot": [
+      11.6913,
+      6.56,
+      6.75
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "HangarDoor_3",
+     "parent": "Hull",
+     "pivot": [
+      11.6913,
+      6.56,
+      -6.75
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "HangarDoor_4",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      6.56,
+      -13.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "HangarDoor_5",
+     "parent": "Hull",
+     "pivot": [
+      -11.6913,
+      6.56,
+      -6.75
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "HangarDoor_6",
+     "parent": "Hull",
+     "pivot": [
+      -11.6913,
+      6.56,
+      6.75
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Ring",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      6.9,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Leg_1",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      6.4,
+      9.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Leg_2",
+     "parent": "Hull",
+     "pivot": [
+      6.7175,
+      6.4,
+      6.7175
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Leg_3",
+     "parent": "Hull",
+     "pivot": [
+      9.5,
+      6.4,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Leg_4",
+     "parent": "Hull",
+     "pivot": [
+      6.7175,
+      6.4,
+      -6.7175
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Leg_5",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      6.4,
+      -9.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Leg_6",
+     "parent": "Hull",
+     "pivot": [
+      -6.7175,
+      6.4,
+      -6.7175
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Leg_7",
+     "parent": "Hull",
+     "pivot": [
+      -9.5,
+      6.4,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Leg_8",
+     "parent": "Hull",
+     "pivot": [
+      -6.7175,
+      6.4,
+      6.7175
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Beam",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.2,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Bridge",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      15,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Hangar_1",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      6.4,
+      13.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Hangar_2",
+     "parent": "Hull",
+     "pivot": [
+      11.6913,
+      6.4,
+      6.75
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Hangar_3",
+     "parent": "Hull",
+     "pivot": [
+      11.6913,
+      6.4,
+      -6.75
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Hangar_4",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      6.4,
+      -13.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Hangar_5",
+     "parent": "Hull",
+     "pivot": [
+      -11.6913,
+      6.4,
+      -6.75
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Hangar_6",
+     "parent": "Hull",
+     "pivot": [
+      -11.6913,
+      6.4,
+      6.75
+     ],
+     "kind": "socket"
+    }
+   ],
+   "sockets": [
+    {
+     "name": "Socket_Beam",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.2,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Bridge",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      15,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Hangar_1",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      6.4,
+      13.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Hangar_2",
+     "parent": "Hull",
+     "pivot": [
+      11.6913,
+      6.4,
+      6.75
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Hangar_3",
+     "parent": "Hull",
+     "pivot": [
+      11.6913,
+      6.4,
+      -6.75
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Hangar_4",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      6.4,
+      -13.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Hangar_5",
+     "parent": "Hull",
+     "pivot": [
+      -11.6913,
+      6.4,
+      -6.75
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Hangar_6",
+     "parent": "Hull",
+     "pivot": [
+      -11.6913,
+      6.4,
+      6.75
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "RotorSpin",
+     "duration": 8,
+     "loop": true,
+     "nodes": [
+      "Ring"
+     ]
+    },
+    {
+     "name": "GearUp",
+     "duration": 3,
+     "loop": false,
+     "nodes": [
+      "Leg_1",
+      "Leg_2",
+      "Leg_3",
+      "Leg_4",
+      "Leg_5",
+      "Leg_6",
+      "Leg_7",
+      "Leg_8"
+     ]
+    },
+    {
+     "name": "BayOpen",
+     "duration": 2.4,
+     "loop": false,
+     "nodes": [
+      "HangarDoor_1",
+      "HangarDoor_2",
+      "HangarDoor_3",
+      "HangarDoor_4",
+      "HangarDoor_5",
+      "HangarDoor_6"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint3",
+     "color": "#b9c0c7"
+    },
+    {
+     "name": "Paint1",
+     "color": "#9aa3ad"
+    },
+    {
+     "name": "Paint2",
+     "color": "#6f7882"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Glass",
+     "color": "#1d3b46"
+    },
+    {
+     "name": "Beam",
+     "color": "#c8fff0"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Insignia",
+     "color": "#2f3a44"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    },
+    {
+     "name": "Glow",
+     "color": "#7ef2d0"
+    }
+   ],
+   "hover": {
+    "restsOn": "landing gear",
+    "cruiseHeight": 60,
+    "liftPoint": [
+     0,
+     30,
+     0
+    ]
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/ufo/mothership.glb",
+     "sha256": "2c534effb1a8a88ffdb6a85c1364ccd8f0443224c5d69518b63ae216f4cec635",
+     "triangles": 7352
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/ufo/damaged-light/mothership.glb",
+     "sha256": "8066af2e78d47e572e908bda30ff6443e86f1654192360600e91d5abb3e4590d",
+     "triangles": 5632
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/ufo/damaged/mothership.glb",
+     "sha256": "f3161969d18cb249bf81364d1cf54d0761e2719df42baf2b31d5628ba9cef284",
+     "triangles": 5264
+    }
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/ufo/lod1/mothership.glb",
+     "sha256": "f864620faa7fb48c630689302f5abe0594f3d9edf7b0cff145417f08d8861abf",
+     "triangles": 4962,
+     "distance": 40
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/ufo/lod2/mothership.glb",
+     "sha256": "592f8d66f1b2f719b08ffd6e4fc24e0849631a3b625bc14156886843023552be",
+     "triangles": 2106,
+     "distance": 110
+    }
+   ],
+   "crew": 40,
+   "passengers": 200
+  },
+  {
+   "id": "warlike-ufo-delta-craft",
+   "name": "Aile triangulaire",
+   "role": "interceptor",
+   "silhouette": "triangle sombre de 16 m, trois feux d'angle et un feu central sous le ventre, deux dérives, trois pieds",
+   "glb": {
+    "url": "./assets/free/warlike/ufo/delta-craft.glb",
+    "bytes": 94044,
+    "sha256": "4225611ea67b151b8d52d2edc0598abe873dba2c108ad35cf72e1a0e3474c6ff",
+    "triangles": 1484
+   },
+   "size": {
+    "width": 15.2,
+    "height": 3.37,
+    "length": 15.08
+   },
+   "bounds": {
+    "min": [
+     -7.6,
+     0,
+     -6.48
+    ],
+    "max": [
+     7.6,
+     3.37,
+     8.6
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Leg_1",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.3,
+      4.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Leg_2",
+     "parent": "Hull",
+     "pivot": [
+      3.9837,
+      1.3,
+      -2.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Leg_3",
+     "parent": "Hull",
+     "pivot": [
+      -3.9837,
+      1.3,
+      -2.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Pilot",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.1,
+      1.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Beam",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.12,
+      -1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Weapon_L",
+     "parent": "Hull",
+     "pivot": [
+      4.6,
+      1.4,
+      1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Weapon_R",
+     "parent": "Hull",
+     "pivot": [
+      -4.6,
+      1.4,
+      1
+     ],
+     "kind": "socket"
+    }
+   ],
+   "sockets": [
+    {
+     "name": "Socket_Pilot",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.1,
+      1.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Beam",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.12,
+      -1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Weapon_L",
+     "parent": "Hull",
+     "pivot": [
+      4.6,
+      1.4,
+      1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Weapon_R",
+     "parent": "Hull",
+     "pivot": [
+      -4.6,
+      1.4,
+      1
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "GearUp",
+     "duration": 1.2,
+     "loop": false,
+     "nodes": [
+      "Leg_1",
+      "Leg_2",
+      "Leg_3"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint3",
+     "color": "#3b424b"
+    },
+    {
+     "name": "Paint2",
+     "color": "#1c2026"
+    },
+    {
+     "name": "Paint1",
+     "color": "#2a2f36"
+    },
+    {
+     "name": "Glass",
+     "color": "#1d3b46"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Glow",
+     "color": "#ff8a3c"
+    },
+    {
+     "name": "Beam",
+     "color": "#c8fff0"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Insignia",
+     "color": "#2f3a44"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    }
+   ],
+   "hover": {
+    "restsOn": "landing gear",
+    "cruiseHeight": 30,
+    "liftPoint": [
+     0,
+     15,
+     0
+    ]
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/ufo/delta-craft.glb",
+     "sha256": "4225611ea67b151b8d52d2edc0598abe873dba2c108ad35cf72e1a0e3474c6ff",
+     "triangles": 1484
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/ufo/damaged-light/delta-craft.glb",
+     "sha256": "9cd36efef115261fa72bc88389626fc9ed65b387333f0772300f43067aad567e",
+     "triangles": 1484
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/ufo/damaged/delta-craft.glb",
+     "sha256": "9cf689dda42eaa2c074e63f1e9d809dbed5cf15c6c3d2b963f891d20f518a726",
+     "triangles": 1484
+    }
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/ufo/lod1/delta-craft.glb",
+     "sha256": "2ee4a12e15f759b53e58b8c7003378cdcebfa48d716d0e131493116999a81db5",
+     "triangles": 1074,
+     "distance": 40
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/ufo/lod2/delta-craft.glb",
+     "sha256": "bfa5593a5428761a8befc7b2f31d7711ba4fc8e1004ee9d27ca28fb202874e5b",
+     "triangles": 598,
+     "distance": 110
+    }
+   ],
+   "crew": 1
+  },
+  {
+   "id": "warlike-ufo-cylinder-ship",
+   "name": "Vaisseau cylindre",
+   "role": "carrier",
+   "silhouette": "cylindre de 30 m aux bouts arrondis, rangée de hublots, anneau tournant au milieu, trappe ventrale, quatre pieds",
+   "glb": {
+    "url": "./assets/free/warlike/ufo/cylinder-ship.glb",
+    "bytes": 132132,
+    "sha256": "6cba4a2a9ead4925939a70ef3a27ecf039917b2a896b06c580dc8a20e7fbc9ed",
+    "triangles": 2348
+   },
+   "size": {
+    "width": 6.54,
+    "height": 7.17,
+    "length": 30.15
+   },
+   "bounds": {
+    "min": [
+     -3.27,
+     0,
+     -15.15
+    ],
+    "max": [
+     3.27,
+     7.17,
+     15
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Ring",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.9,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "BayDoor",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.4,
+      5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Leg_1",
+     "parent": "Hull",
+     "pivot": [
+      1.2,
+      1.8,
+      9
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Leg_2",
+     "parent": "Hull",
+     "pivot": [
+      -1.2,
+      1.8,
+      9
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Leg_3",
+     "parent": "Hull",
+     "pivot": [
+      1.2,
+      1.8,
+      -9
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Leg_4",
+     "parent": "Hull",
+     "pivot": [
+      -1.2,
+      1.8,
+      -9
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Bay",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.2,
+      5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Bridge",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      4.3,
+      13
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Dock_L",
+     "parent": "Hull",
+     "pivot": [
+      2.5,
+      3.9,
+      -4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Dock_R",
+     "parent": "Hull",
+     "pivot": [
+      -2.5,
+      3.9,
+      -4
+     ],
+     "kind": "socket"
+    }
+   ],
+   "sockets": [
+    {
+     "name": "Socket_Bay",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.2,
+      5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Bridge",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      4.3,
+      13
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Dock_L",
+     "parent": "Hull",
+     "pivot": [
+      2.5,
+      3.9,
+      -4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Dock_R",
+     "parent": "Hull",
+     "pivot": [
+      -2.5,
+      3.9,
+      -4
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "RotorSpin",
+     "duration": 4,
+     "loop": true,
+     "nodes": [
+      "Ring"
+     ]
+    },
+    {
+     "name": "GearUp",
+     "duration": 1.6,
+     "loop": false,
+     "nodes": [
+      "Leg_1",
+      "Leg_2",
+      "Leg_3",
+      "Leg_4"
+     ]
+    },
+    {
+     "name": "BayOpen",
+     "duration": 1.6,
+     "loop": false,
+     "nodes": [
+      "BayDoor"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint3",
+     "color": "#b9c0c7"
+    },
+    {
+     "name": "Paint2",
+     "color": "#6f7882"
+    },
+    {
+     "name": "Paint1",
+     "color": "#9aa3ad"
+    },
+    {
+     "name": "Glow",
+     "color": "#7ef2d0"
+    },
+    {
+     "name": "Glass",
+     "color": "#1d3b46"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    }
+   ],
+   "hover": {
+    "restsOn": "landing gear",
+    "cruiseHeight": 40,
+    "liftPoint": [
+     0,
+     20,
+     0
+    ]
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/ufo/cylinder-ship.glb",
+     "sha256": "6cba4a2a9ead4925939a70ef3a27ecf039917b2a896b06c580dc8a20e7fbc9ed",
+     "triangles": 2348
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/ufo/damaged-light/cylinder-ship.glb",
+     "sha256": "2bb0404c481734d19a887a85f5fafe3af542623f248979dbae3e994376b9a56c",
+     "triangles": 2348
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/ufo/damaged/cylinder-ship.glb",
+     "sha256": "764d80bf92efd88c4e64037d6a4098723c7fd706f5e509263c8701bc9fa737a9",
+     "triangles": 2292
+    }
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/ufo/lod1/cylinder-ship.glb",
+     "sha256": "a7d3f3d39a64d73a601c4c84c6823938fd55e76e24845ba82b8eb1b15026f625",
+     "triangles": 1666,
+     "distance": 40
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/ufo/lod2/cylinder-ship.glb",
+     "sha256": "989962382cb58e73eee1d203d0d197eaa7689472708566e8d53d448166b1e9a0",
+     "triangles": 1002,
+     "distance": 110
+    }
+   ],
+   "crew": 12,
+   "passengers": 40
+  },
+  {
+   "id": "warlike-ufo-probe-orb",
+   "name": "Sonde orbe",
+   "role": "probe",
+   "silhouette": "sphère de 1,4 m en suspension, œil orientable, deux anneaux croisés qui tournent, trois palpes",
+   "glb": {
+    "url": "./assets/free/warlike/ufo/probe-orb.glb",
+    "bytes": 92248,
+    "sha256": "69d7f64ca2384ad3462d6f1cea2422becb90ecfb34e2f6e377fb0c3edafd1262",
+    "triangles": 1660
+   },
+   "size": {
+    "width": 2.327,
+    "height": 2.423,
+    "length": 2.08
+   },
+   "bounds": {
+    "min": [
+     -1.164,
+     0.247,
+     -1.04
+    ],
+    "max": [
+     1.164,
+     2.67,
+     1.04
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Eye",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.5,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Ring",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.5,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Ring2",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.5,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Sensor",
+     "parent": "Eye",
+     "pivot": [
+      0,
+      1.5,
+      0.76
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Beam",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.72,
+      0
+     ],
+     "kind": "socket"
+    }
+   ],
+   "sockets": [
+    {
+     "name": "Socket_Sensor",
+     "parent": "Eye",
+     "pivot": [
+      0,
+      1.5,
+      0.76
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Beam",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.72,
+      0
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "RotorSpin",
+     "duration": 1.6,
+     "loop": true,
+     "nodes": [
+      "Ring",
+      "Ring2"
+     ]
+    },
+    {
+     "name": "SensorScan",
+     "duration": 4,
+     "loop": true,
+     "nodes": [
+      "Eye"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint2",
+     "color": "#6f7882"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Glow",
+     "color": "#7ef2d0"
+    },
+    {
+     "name": "Beam",
+     "color": "#c8fff0"
+    },
+    {
+     "name": "Paint1",
+     "color": "#9aa3ad"
+    },
+    {
+     "name": "Paint3",
+     "color": "#b9c0c7"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    }
+   ],
+   "hover": {
+    "restsOn": "nothing: it floats",
+    "cruiseHeight": 1.5,
+    "liftPoint": [
+     0,
+     1.5,
+     0
+    ]
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/ufo/probe-orb.glb",
+     "sha256": "69d7f64ca2384ad3462d6f1cea2422becb90ecfb34e2f6e377fb0c3edafd1262",
+     "triangles": 1660
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/ufo/damaged-light/probe-orb.glb",
+     "sha256": "2e3fc1b20a7e9cd30deb3d0cd11d45f7fde76ae6f4d714464c719d48c2072fda",
+     "triangles": 1660
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/ufo/damaged/probe-orb.glb",
+     "sha256": "1fc37cf7edc836b43eb8ddfed3425a7ccc7023250086ae6ca0e71bbad416ce2a",
+     "triangles": 284
+    }
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/ufo/lod1/probe-orb.glb",
+     "sha256": "6f8a59f81da6a632920c1c6538da6725d567486c288990576898aebfe879b9a2",
+     "triangles": 1526,
+     "distance": 40
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/ufo/lod2/probe-orb.glb",
+     "sha256": "c70e21c3cf6913a71ee4bb79eaa680e3e5705e8949ca38d9631b729dbdca4abd",
+     "triangles": 866,
+     "distance": 110
+    }
+   ],
+   "crew": 0
+  }
+ ],
+ "crew": [
+  {
+   "id": "warlike-ufo-alien-grey",
+   "name": "Visiteur gris",
+   "role": "grey",
+   "silhouette": "corps frêle, grand crâne lisse, yeux noirs en amande, combinaison fine",
+   "glb": {
+    "url": "./assets/free/warlike/ufo/crew/alien-grey.glb",
+    "bytes": 419780,
+    "sha256": "7ec7c5826bc76aaef3a71769324a1aaa4af21a0d34f026b4bbfb5360cbfd2584",
+    "triangles": 3420
+   },
+   "size": {
+    "width": 1.616,
+    "height": 1.722,
+    "length": 0.316
+   },
+   "bodyHeight": 1.69,
+   "rig": "characters collection (mixamorig:*)",
+   "sockets": [
+    "Socket_RightHand",
+    "Socket_LeftHand",
+    "Socket_Back",
+    "Socket_Head",
+    "Socket_RightHip",
+    "Socket_LeftHip"
+   ],
+   "clips": [
+    "Idle",
+    "Walk",
+    "Run",
+    "Sprint",
+    "Jump",
+    "Crouch",
+    "Sit",
+    "Attack",
+    "Aim",
+    "Carry",
+    "Interact",
+    "Death",
+    "Face_Neutral",
+    "Face_Happy",
+    "Face_Angry",
+    "Face_Sad",
+    "Face_Surprised",
+    "Face_Fear",
+    "Face_Pain",
+    "Face_Blink",
+    "Face_EyesClosed",
+    "Face_Talk"
+   ],
+   "materials": [
+    "Skin",
+    "SkinDark",
+    "Eye",
+    "Suit",
+    "Trim",
+    "Sole",
+    "Iris",
+    "Lips",
+    "Brows",
+    "MouthInside"
+   ]
+  },
+  {
+   "id": "warlike-ufo-alien-pilot",
+   "name": "Pilote en scaphandre",
+   "role": "pilot",
+   "silhouette": "scaphandre renforcé, casque bulle, collerette, sac dorsal, tuyau, bottes",
+   "glb": {
+    "url": "./assets/free/warlike/ufo/crew/alien-pilot.glb",
+    "bytes": 474868,
+    "sha256": "50568a73e4916867bbf990381b609ee43b2d03bbd009c011f4538d209f559805",
+    "triangles": 4340
+   },
+   "size": {
+    "width": 1.79,
+    "height": 1.886,
+    "length": 0.428
+   },
+   "bodyHeight": 1.83,
+   "rig": "characters collection (mixamorig:*)",
+   "sockets": [
+    "Socket_RightHand",
+    "Socket_LeftHand",
+    "Socket_Back",
+    "Socket_Head",
+    "Socket_RightHip",
+    "Socket_LeftHip"
+   ],
+   "clips": [
+    "Idle",
+    "Walk",
+    "Run",
+    "Sprint",
+    "Jump",
+    "Crouch",
+    "Sit",
+    "Attack",
+    "Aim",
+    "Carry",
+    "Interact",
+    "Death",
+    "Face_Neutral",
+    "Face_Happy",
+    "Face_Angry",
+    "Face_Sad",
+    "Face_Surprised",
+    "Face_Fear",
+    "Face_Pain",
+    "Face_Blink",
+    "Face_EyesClosed",
+    "Face_Talk"
+   ],
+   "materials": [
+    "Skin",
+    "Suit",
+    "SuitDark",
+    "Ring",
+    "Visor",
+    "Pack",
+    "Hose",
+    "Glow",
+    "Boots",
+    "Sole",
+    "Eye",
+    "Iris",
+    "Lips",
+    "Brows",
+    "MouthInside"
+   ]
+  },
+  {
+   "id": "warlike-ufo-alien-warrior",
+   "name": "Guerrier écailleux",
+   "role": "warrior",
+   "silhouette": "peau écailleuse verte, crête d'épines, plastron et épaulières, griffes, jambières",
+   "glb": {
+    "url": "./assets/free/warlike/ufo/crew/alien-warrior.glb",
+    "bytes": 466209,
+    "sha256": "d2259446df9db7ab2c4eb832112d7e88e5a0513a95a17cb68d06ae2ba70218a7",
+    "triangles": 4348
+   },
+   "size": {
+    "width": 1.79,
+    "height": 1.883,
+    "length": 0.377
+   },
+   "bodyHeight": 1.83,
+   "rig": "characters collection (mixamorig:*)",
+   "sockets": [
+    "Socket_RightHand",
+    "Socket_LeftHand",
+    "Socket_Back",
+    "Socket_Head",
+    "Socket_RightHip",
+    "Socket_LeftHip"
+   ],
+   "clips": [
+    "Idle",
+    "Walk",
+    "Run",
+    "Sprint",
+    "Jump",
+    "Crouch",
+    "Sit",
+    "Attack",
+    "Aim",
+    "Carry",
+    "Interact",
+    "Death",
+    "Face_Neutral",
+    "Face_Happy",
+    "Face_Angry",
+    "Face_Sad",
+    "Face_Surprised",
+    "Face_Fear",
+    "Face_Pain",
+    "Face_Blink",
+    "Face_EyesClosed",
+    "Face_Talk"
+   ],
+   "materials": [
+    "Skin",
+    "SkinDark",
+    "Belly",
+    "Armor",
+    "ArmorTrim",
+    "Spine",
+    "Cloth",
+    "Sole",
+    "Eye",
+    "Iris",
+    "Lips",
+    "Brows",
+    "MouthInside"
+   ]
+  },
+  {
+   "id": "warlike-ufo-alien-overseer",
+   "name": "Superviseur",
+   "role": "overseer",
+   "silhouette": "grande robe à col haut, crâne allongé vers l'arrière, yeux sombres, sceptre à orbe",
+   "glb": {
+    "url": "./assets/free/warlike/ufo/crew/alien-overseer.glb",
+    "bytes": 481624,
+    "sha256": "fd51fc9e5f6f76356dec980fec20538e82c04f7541afbd9bd9498d88fa214288",
+    "triangles": 4808
+   },
+   "size": {
+    "width": 2.405,
+    "height": 1.877,
+    "length": 0.407
+   },
+   "bodyHeight": 1.83,
+   "rig": "characters collection (mixamorig:*)",
+   "sockets": [
+    "Socket_RightHand",
+    "Socket_LeftHand",
+    "Socket_Back",
+    "Socket_Head",
+    "Socket_RightHip",
+    "Socket_LeftHip"
+   ],
+   "clips": [
+    "Idle",
+    "Walk",
+    "Run",
+    "Sprint",
+    "Jump",
+    "Crouch",
+    "Sit",
+    "Attack",
+    "Aim",
+    "Carry",
+    "Interact",
+    "Death",
+    "Face_Neutral",
+    "Face_Happy",
+    "Face_Angry",
+    "Face_Sad",
+    "Face_Surprised",
+    "Face_Fear",
+    "Face_Pain",
+    "Face_Blink",
+    "Face_EyesClosed",
+    "Face_Talk"
+   ],
+   "materials": [
+    "Skin",
+    "SkinDark",
+    "Eye",
+    "Robe",
+    "RobeDark",
+    "Trim",
+    "Orb",
+    "Staff",
+    "Shoes",
+    "Sole",
+    "Iris",
+    "Lips",
+    "Brows",
+    "MouthInside"
+   ]
+  }
+ ]
+}

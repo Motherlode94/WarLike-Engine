@@ -47,7 +47,8 @@ Aucun rendu navigateur, aucune mesure de performance en jeu, aucune vérificatio
 
 ## Dépendances exactes de la branche `art-3d-veh01`
 
-- Base : `airport` (`588d74b`) + `main` fusionné. Ne contient ni VEH.02, ni VEH.03, ni WPN.01, ni la lignée soldats.
+- Base : `airport` (`588d74b`) + `main` fusionné + **`art-3d-damaged-light` fusionnée** (constructeur à trois états, variantes
+  `damaged-light/` des collections de la base). Cette branche ne peut donc pas être intégrée avant `art-3d-damaged-light`. Ne contient ni VEH.02, ni VEH.03, ni WPN.01, ni la lignée soldats.
 - Code requis, déjà dans la base : `warlike-vehicles/kit.mjs`, `armor.mjs`, `build-warlike-vehicles.mjs`,
   `render-warlike-vehicles.py`, `warlike-characters/mesh.mjs`.
 - Fichiers communs modifiés (mêmes lignes que les autres lots, conflit d'ajout attendu) : `js/assets/catalog.js`,
@@ -55,3 +56,8 @@ Aucun rendu navigateur, aucune mesure de performance en jeu, aucune vérificatio
 - Fichiers régénérés : `js/core/player-modules.js`, `runtime-files.json`, et les catalogues `js/assets/warlike-*.js` de la base
   (champ `author` uniformisé, identique sur toutes mes branches).
 - Aucun registre refondu, aucune interface du moteur modifiée.
+
+## Trois états visuels
+
+Master, `damaged-light/<id>.glb` et `damaged/<id>.glb`, regroupés sous `states` dans le catalogue et dans `metadata.json`.
+Mêmes nœuds, pivots, sockets, clips et matériaux recolorables entre le master et la variante intermédiaire (vérifié par test).

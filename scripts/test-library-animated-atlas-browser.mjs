@@ -19,7 +19,7 @@ const editorServer=createServer(async(req,res)=>{
 await new Promise(done=>editorServer.listen(0,'127.0.0.1',done));
 const load=module=>`(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/${module}'):import('/js/${module}'))`;
 const sprite=new Function(`return (async()=>{const {state}=await ${load('core/state.js')};const o=state.entities.find(e=>e.spriteAnimation2d?.clips);if(!o)return null;
- return {id:o.id,name:o.name,x:o.x,y:o.y,w:o.w,h:o.h,clips:o.spriteAnimation2d.clips.map(c=>c.name+':'+c.grid.sequence.join('/')+':'+(c.grid.durations||[]).join('/')),png:o.spriteDataUrl.length,playing:state.playing}})()`);
+ return {id:o.id,name:o.name,x:o.x,y:o.y,w:o.w,h:o.h,clips:o.spriteAnimation2d.clips.map(c=>c.name+':'+c.grid.sequence.join('/')+':'+(c.grid.durations||[]).join('/')),png:o.spriteDataUrl.length,pivot:[o.spriteRenderer2d?.pivotX,o.spriteRenderer2d?.pivotY],playing:state.playing}})()`);
 // The colour drawn at the sprite's centre on the editor canvas.
 const centre=new Function(`return (async()=>{const {state}=await ${load('core/state.js')};const o=state.entities.find(e=>e.spriteAnimation2d?.clips),canvas=document.getElementById('canvas'),c=state.camera,dpr=canvas.width/canvas.clientWidth;
  return [...canvas.getContext('2d').getImageData(Math.round(((o.x+o.w/2)*c.zoom+c.x)*dpr),Math.round(((o.y+o.h/2)*c.zoom+c.y)*dpr),1,1).data].slice(0,3)})()`);
@@ -60,6 +60,7 @@ try{
  const imported=await until(page,sprite);
  assert.deepEqual(imported.clips,['idle:0/0/1:','walk:2/3:']);assert.match(imported.name,/^Atlas Acceptance/);
  assert.equal(imported.w,32);assert.equal(imported.h,32);
+ assert.deepEqual(imported.pivot,[.5,1],'instantiated sprite preserves the imported pivot');
  assert.deepEqual([installed.components.spriteRenderer2d.pivotX,installed.components.spriteRenderer2d.pivotY],[.5,1]);
  checks.push('native prefab: instantiated with two clips and cell dimensions');
  // ---- 2. Inspector and SpriteFrames ----------------------------------------------------------------------------
@@ -71,8 +72,13 @@ try{
  assert.ok(frames.join(' ').includes('idle')&&frames.join(' ').includes('walk'),'SpriteFrames lists the animations: '+frames.join(' | '));
  checks.push('Inspector: Sprite Animation 2D; SpriteFrames: idle, walk');
  // ---- 3. Moved with the mouse --------------------------------------------------------------------------------
- const box=await page.locator('#canvas').boundingBox(),k=box.width/await page.evaluate(()=>document.getElementById('canvas').clientWidth);
- await page.mouse.move(box.x+348*k,box.y+248*k);await page.mouse.down();await page.mouse.move(box.x+408*k,box.y+268*k,{steps:8});await page.mouse.up();
+ // A bottom pivot moves the gizmo away from the rectangle centre. The old
+ // centre click hits its vertical axis, correctly constraining the movement.
+ // Drag the actual free handle, retaining the two-axis movement assertion.
+ const handle=await page.evaluate(new Function('id',`return (async()=>{const {state,notify}=await ${load('core/state.js')};const {toolsState,setToolHandlePosition}=await ${load('core/view-options.js')};const {gizmoCenter,hitGizmo2d}=await ${load('core/gizmos-2d.js')};const o=state.entities.find(e=>e.id===id);toolsState.tool='move';toolsState.snap=false;setToolHandlePosition('pivot');state.selected=[id];notify();const p=gizmoCenter([o]),c=state.camera,canvas=document.getElementById('canvas'),r=canvas.getBoundingClientRect();return {x:r.left+(p.x*c.zoom+c.x)*r.width/canvas.clientWidth,y:r.top+(p.y*c.zoom+c.y)*r.height/canvas.clientHeight,dx:60*c.zoom*r.width/canvas.clientWidth,dy:20*c.zoom*r.height/canvas.clientHeight,hit:hitGizmo2d(p,[o],toolsState.tool,c.zoom),pivot:p}})()`),imported.id);
+ assert.deepEqual(handle.pivot,{x:348,y:296},'move handle follows the bottom pivot');
+ assert.equal(handle.hit,'free');
+ await page.mouse.move(handle.x,handle.y);await page.mouse.down();await page.mouse.move(handle.x+handle.dx,handle.y+handle.dy,{steps:8});await page.mouse.up();
  const moved=await page.evaluate(sprite);assert.ok(Math.abs(moved.x-360)<3&&Math.abs(moved.y-220)<3,'moved with the mouse: '+moved.x+','+moved.y);
  checks.push('scene: dragged to '+moved.x+', '+moved.y);
  // ---- 4. Play / Stop -------------------------------------------------------------------------------------------
@@ -98,6 +104,8 @@ try{
  const gameErrors=[],gamePage=await play(context,game.origin,{errors:gameErrors});
  const inGame=await until(gamePage,async()=>{const {state}=await globalThis.__WARLIKE_IMPORT__('js/core/state.js');const o=state.entities.find(e=>e.spriteAnimation2d?.clips);return o?o.spriteAnimation2d.clips.map(c=>c.name).join(','):null});
  assert.equal(inGame,'idle,walk');
+ const exportedPivot=await gamePage.evaluate(async()=>{const {state}=await globalThis.__WARLIKE_IMPORT__('js/core/state.js');const o=state.entities.find(e=>e.spriteAnimation2d?.clips);return [o.spriteRenderer2d?.pivotX,o.spriteRenderer2d?.pivotY]});
+ assert.deepEqual(exportedPivot,[.5,1],'exported player preserves the Library pivot');
  const gameSeen=new Set();for(let n=0;n<24;n++){gameSeen.add(colour(await gamePage.evaluate(async()=>{const {state}=await globalThis.__WARLIKE_IMPORT__('js/core/state.js');const o=state.entities.find(e=>e.spriteAnimation2d?.clips),canvas=document.getElementById('canvas'),c=state.camera,dpr=canvas.width/canvas.clientWidth;
   return [...canvas.getContext('2d').getImageData(Math.round(((o.x+o.w/2)*c.zoom+c.x)*dpr),Math.round(((o.y+o.h/2)*c.zoom+c.y)*dpr),1,1).data].slice(0,3)})));await gamePage.waitForTimeout(45)}
  await gamePage.screenshot({path:path.join(output,'exported-game.png')});

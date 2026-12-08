@@ -31,7 +31,7 @@ function catalogEntry({spec,triangles,json,primitives}){
  const size=max.map((v,i)=>v-min[i]),longest=Math.max(...size),info=json.asset.extras.warlikeCharacter,m=spec.military;
  const atlasFile=join(root,DIR,'previews/atlas.json'),atlas=existsSync(atlasFile)?JSON.parse(readFileSync(atlasFile,'utf8')).items||{}:{};
  const preview=Object.hasOwn(atlas,spec.id+'.webp')||existsSync(join(root,DIR,'previews',spec.id+'.webp'));
- return {id:'warlike-military-'+spec.id,name:spec.name,category:'Characters',shape:'glb',url:'./'+DIR+'/'+spec.id+'.glb',license:'CC0-1.0',author:'WarLike',
+ return {id:'warlike-military-'+spec.id,name:spec.name,category:'Characters',shape:'glb',url:'./'+DIR+'/'+spec.id+'.glb',license:'CC0-1.0',author:'WarLike Originals',
   collection:'WarLike Originals',pack:'warlike-military-'+m.army,packName:'WarLike Originals · '+m.armyName,theme:spec.theme,
   sourceUrl:'https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-characters',
   normalizedSize:size.map(v=>+(v/longest).toFixed(4)),placeSize:size.map(v=>Math.round(v*64)),triangles,
@@ -54,7 +54,7 @@ export function buildWeapons(){
 function weaponEntry({wp,triangles,json}){
  const min=[1e9,1e9,1e9],max=[-1e9,-1e9,-1e9];for(const a of json.accessors.filter(a=>a.min))for(let i=0;i<3;i++){min[i]=Math.min(min[i],a.min[i]);max[i]=Math.max(max[i],a.max[i])}
  const size=max.map((v,i)=>v-min[i]),longest=Math.max(...size),has=existsSync(join(root,DIR,'previews/atlas.json'))&&Object.hasOwn(JSON.parse(readFileSync(join(root,DIR,'previews/atlas.json'),'utf8')).items||{},'weapon-'+wp.id+'.webp')||existsSync(join(root,DIR,'previews','weapon-'+wp.id+'.webp'));
- return {id:'warlike-military-weapon-'+wp.id,name:wp.name,category:'Weapons',genres:['tactical','battlefield','survival','horror'],tags:['arme','militaire',wp.style],masterModel3dId:'warlike-weapon-'+heldWeaponId(wp.style)+(wp.suppressed&&wp.style==='carbine'?'-suppressed':''),shape:'glb',url:'./'+DIR+'/weapons/'+wp.id+'.glb',license:'CC0-1.0',author:'WarLike',collection:'WarLike Originals',pack:'warlike-military-weapons',packName:'WarLike Originals · Armes fictives',theme:'military',
+ return {id:'warlike-military-weapon-'+wp.id,name:wp.name,category:'Weapons',genres:['tactical','battlefield','survival','horror'],tags:['arme','militaire',wp.style],masterModel3dId:'warlike-weapon-'+heldWeaponId(wp.style)+(wp.suppressed&&wp.style==='carbine'?'-suppressed':''),shape:'glb',url:'./'+DIR+'/weapons/'+wp.id+'.glb',license:'CC0-1.0',author:'WarLike Originals',collection:'WarLike Originals',pack:'warlike-military-weapons',packName:'WarLike Originals · Armes fictives',theme:'military',
   sourceUrl:'https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-characters',normalizedSize:size.map(v=>+(v/longest).toFixed(4)),placeSize:size.map(v=>Math.round(v*64)),triangles,
   ...(has?{thumbnailUrl:'./'+DIR+'/previews/weapon-'+wp.id+'.webp'}:{}),animationClips:[],textureFiles:[],attach:json.asset.extras.warlikeProp.attach,
   taxonomy:{games:['iron-defiance','broken-front'],universe:'modern-military',family:'weapon',variant:wp.style,lod:0}};
@@ -85,7 +85,7 @@ export function buildGear(built){const out=new Map(),donors=new Map();
 function gearEntry({id,name,kind,army,from,socket,triangles,json},atlas){
  const min=[1e9,1e9,1e9],max=[-1e9,-1e9,-1e9];for(const a of json.accessors.filter(a=>a.min))for(let i=0;i<3;i++){min[i]=Math.min(min[i],a.min[i]);max[i]=Math.max(max[i],a.max[i])}
  const size=max.map((v,i)=>v-min[i]),longest=Math.max(...size),has=Object.hasOwn(atlas,'gear-'+id+'.webp')||existsSync(join(root,DIR,'previews','gear-'+id+'.webp'));
- return {id:'warlike-military-gear-'+id,name,category:'Props',shape:'glb',url:'./'+DIR+'/gear/'+id+'.glb',license:'CC0-1.0',author:'WarLike',collection:'WarLike Originals',pack:'warlike-military-gear',packName:'WarLike Originals · Équipement militaire',theme:'military',
+ return {id:'warlike-military-gear-'+id,name,category:'Props',shape:'glb',url:'./'+DIR+'/gear/'+id+'.glb',license:'CC0-1.0',author:'WarLike Originals',collection:'WarLike Originals',pack:'warlike-military-gear',packName:'WarLike Originals · Équipement militaire',theme:'military',
   sourceUrl:'https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-characters',normalizedSize:size.map(v=>+(v/longest).toFixed(4)),placeSize:size.map(v=>Math.max(1,Math.round(v*64))),triangles,
   ...(has?{thumbnailUrl:'./'+DIR+'/previews/gear-'+id+'.webp'}:{}),...(Object.hasOwn(atlas,'gear-'+id+'-worn.webp')||existsSync(join(root,DIR,'previews','gear-'+id+'-worn.webp'))?{wornPreviewUrl:'./'+DIR+'/previews/gear-'+id+'-worn.webp'}:{}),animationClips:[],textureFiles:[],attach:{socket,pivot:'socket'},madeFor:'warlike-military-'+from,
   taxonomy:{games:['iron-defiance','broken-front'],universe:'modern-military',family:kind==='head'?'headgear':kind,faction:army,lod:0}};
@@ -114,7 +114,7 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
   // 2D (side view) and 2.5D (isometric) sprites of the soldiers, rendered from the same models by render-warlike-characters.py --sprites.
   const spritesFile=join(root,DIR,'sprites.json'),sizes=existsSync(spritesFile)?JSON.parse(readFileSync(spritesFile,'utf8')):{},sprites=[];
   for(const {spec} of built)for(const [view,label] of [['side','2D'],['iso','2.5D isométrique']]){const size=sizes[spec.id]?.[view];if(!size)continue;const m=spec.military;
-   sprites.push({id:'warlike-military-'+view+'-'+spec.id,name:spec.name+' · '+label,category:'Characters',kind:'prop',view,theme:'military',width:size[0],height:size[1],sourceType:'png',spriteUrl:'./'+DIR+'/'+view+'/'+spec.id+'.png',license:'CC0-1.0',author:'WarLike',collection:'WarLike Originals',
+   sprites.push({id:'warlike-military-'+view+'-'+spec.id,name:spec.name+' · '+label,category:'Characters',kind:'prop',view,theme:'military',width:size[0],height:size[1],sourceType:'png',spriteUrl:'./'+DIR+'/'+view+'/'+spec.id+'.png',license:'CC0-1.0',author:'WarLike Originals',collection:'WarLike Originals',
     pack:'warlike-military-'+view,packName:'WarLike Originals · Forces armées · '+label,model3dId:'warlike-military-'+spec.id,faction:m.army,role:m.role})}
   const sprites2d='// Generated by scripts/assets/build-warlike-military.mjs: do not edit by hand.\n// WarLike Originals · Forces armées as 2D sprites: side view (2D) and isometric (2.5D), rendered from the 3D models (model3dId). 64 px = 1 m.\n'+
    'export const warlikeMilitarySprites2d=[\n'+sprites.map(e=>JSON.stringify(e)).join(',\n')+'\n];\n',spritesJs=join(root,'js/assets/warlike-military-2d.js');

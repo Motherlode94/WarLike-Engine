@@ -9,6 +9,7 @@ const groups={
  'WarScript':['setScriptField','callScriptMethod'],
  'Logique':['branch','wait','waitRandom','restartSequence','stopSequence','emitSignal','enableObject','toggleActive'],
  'Transform':['lookAtObject','rotateBy','translateBy'],
+ 'Sockets 2D':['socketAttach','socketDetach','socketRead'],
  'Physique':['addForce','setVelocity'],
  'Timeline':['playDirector','pauseDirector','stopDirector','skipDirector'],
  'Vidéo':['playVideo','pauseVideo','stopVideo'],
@@ -22,6 +23,7 @@ const groups={
  'Monde & objets':['spawnObject','destroyObject','moveObject','teleportObject','setPosition','setRotation','setScale','setColor','setVisibility','toggleVisibility','setCollision','setTag','removeTag','setLight','setAudio'],
 };
 export const instructionLabels={
+ socketAttach:'Socket 2D · Attacher à un point animé',socketDetach:'Socket 2D · Détacher',socketRead:'Socket 2D · Lire position et rotation',
  sequenceFlow:'Sequence · plusieurs sorties dans l’ordre',forLoop:'For Loop · répéter de First à Last',whileLoop:'While Loop · tant que la condition est vraie',forEachWithTag:'For Each · chaque objet avec un tag',doOnce:'Do Once · une seule fois',flipFlop:'Flip Flop · alterner A et B',
  gate:'Gate · laisser passer ou bloquer',forEachArray:'For Each Loop · chaque élément d’un array',castTo:'Cast To · tag, script ou composant',callCustomEvent:'Appeler un événement · Custom Event',
  arrayAdd:'Array · Add (ajouter à la fin)',arrayRemoveAt:'Array · Remove Index',arraySetAt:'Array · Set Array Elem',arrayClear:'Array · Clear',
@@ -61,6 +63,9 @@ const texts=new Set(['message','openLink','playSound','setVariable','setLocal','
 const noValue=new Set(['branch','destroyObject','stopTimer','saveGame','loadGame','pauseGame','resumeGame']);
 export const targetable=type=>!['sequenceFlow','forLoop','whileLoop','forEachWithTag','doOnce','flipFlop','gate','forEachArray','castTo','arrayAdd','arrayRemoveAt','arraySetAt','arrayClear','debugLog','waitRandom','restartSequence','stopSequence','callFunction','returnFunction','branch','wait','message','openLink','playSound','emitSignal','setVariable','addVariable','setLocal','addLocal','startTimer','stopTimer','saveGame','loadGame','loadScene','pauseGame','resumeGame','spawnObject'].includes(type);
 export function actionFields(type){
+ if(type==='socketAttach')return [{key:'otherId',label:'ID de l’objet animé (sprite avec sockets)',type:'number',default:0},{key:'value',label:'Nom du socket',type:'text',default:'hand'},{key:'rotationOffset',label:'Rotation offset · degrés (90 pour une Light 2D)',type:'number',default:0}];
+ if(type==='socketDetach')return [];
+ if(type==='socketRead')return [{key:'otherId',label:'ID de l’objet animé · 0 = cet objet',type:'number',default:0},{key:'value',label:'Nom du socket',type:'text',default:'hand'},{key:'resultKey',label:'Préfixe des variables locales (_x, _y, _rotation, _exists)',type:'text',default:'socket'}];
  if(type==='sequenceFlow')return [{key:'value',label:'Nombre de sorties (2 à 6)',type:'number',default:2}];
  if(type==='forLoop')return [{key:'first',label:'First Index',type:'number',default:0},{key:'last',label:'Last Index (inclus)',type:'number',default:3}];
  if(type==='whileLoop')return [{key:'condition',label:'Condition · relie un booléen',type:'boolean',default:false}];

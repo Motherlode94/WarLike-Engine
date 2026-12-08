@@ -1,4 +1,5 @@
 import {IsolatedWebScripts} from './web-script-sandbox.js';
+import {SOCKET2D_SCRIPT_CALLS} from './script-api-sockets-2d.js';
 import {ScriptLifecycle} from './script-lifecycle.js';
 import {createScriptApi} from './war-script-runtime.js';
 import {tagScriptMethods} from './object-tags.js';
@@ -60,6 +61,8 @@ export class WebScriptRuntime {
    binding.Tags=Object.fromEntries(tagScriptMethods.map(method=>[method,(...args)=>api.call('Tags.'+method,args)]));
    // Colours per material of this object's model: the same API as WarScript.
    binding.Materials=Object.fromEntries(materialScriptMethods.map(method=>[method,(...args)=>api.call('Materials.'+method,args)]));
+   // Sprite Sockets 2D: the same calls as WarScript (Socket.Exists, Position, X, Y, Rotation, Names, Attach, Detach, AttachedTo).
+   binding.Socket=Object.fromEntries(SOCKET2D_SCRIPT_CALLS.map(call=>[call.slice(7),(...args)=>api.call(call,args)]));
    binding.gameObject={get name(){return String(entity.name||'')},get activeSelf(){return entity.enabled!==false||entity._inactiveByParent===true},get activeInHierarchy(){return entity.enabled!==false},SetActive:value=>api.call('gameObject.SetActive',[value])};
    binding.transform={get position(){return api.read('transform.position')},set position(value){api.write('transform.position',value)},Translate:binding.Move,Rotate:binding.Rotate};
    const entry={entity,component,module,clock,context,binding,failed:false,attached:()=>context.entities.includes(entity)&&entity.webScripts?.includes(component)};entry.lifecycle=new ScriptLifecycle(entry,(hook,cleanup)=>this.invoke(entry,hook,cleanup));entries.push(entry);

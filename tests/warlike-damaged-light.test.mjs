@@ -7,13 +7,13 @@ import {parseGlb} from '../js/assets/real-models-3d.js';
 import {modelMaterials} from '../js/core/model-material-colors.js';
 const file=p=>new URL('../'+p.replace(/^\.\//,''),import.meta.url),load=url=>{const b=readFileSync(file(url));return parseGlb(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength))};
 const sha=url=>createHash('sha256').update(readFileSync(file(url))).digest('hex');
-// Priority lots first: aircraft, drones, ships.
-import * as catalogue from '../js/assets/real-models-3d.js';
-const FOLDERS=['military-aircraft','military-drones','military-ships','military-artillery','military-structures','military-vehicles','rail','airport'];
+// Masters per collection. A collection that is not on the branch under test is skipped, so the same test serves every lot.
+const EXPECTED={'military-aircraft':5,'military-drones':8,'military-ships':5,'military-artillery':4,'military-structures':30,'military-vehicles':26,rail:15,airport:8,'civilian-vehicles':15,'racing-vehicles':15,motorcycles:15,'logistics-vehicles':15};
+const FOLDERS=Object.keys(EXPECTED).filter(f=>existsSync(file('assets/free/warlike/'+f+'/metadata.json'))),TOTAL=FOLDERS.reduce((s,f)=>s+EXPECTED[f],0);
 
 test('damaged-light: same nodes, pivots, sockets and clips as the master; impacts and missing parts; no fire',async()=>{
  let total=0,lighter=0;
- for(const folder of FOLDERS){const meta=JSON.parse(readFileSync(file('assets/free/warlike/'+folder+'/metadata.json'),'utf8')),models=meta.models||meta.vehicles;assert.ok(models?.length,folder);
+ for(const folder of FOLDERS){const meta=JSON.parse(readFileSync(file('assets/free/warlike/'+folder+'/metadata.json'),'utf8')),models=meta.models||meta.vehicles;assert.equal(models?.length,EXPECTED[folder],folder);
   for(const m of models){total++;const light=m.damagedLight,masterUrl=(m.glb||m.file).url,wreckUrl=(m.destroyed||m.wreck).url;assert.ok(light,m.id+' damagedLight');assert.match(light.url,new RegExp('/'+folder+'/damaged-light/[a-z0-9-]+\\.glb$'));assert.ok(existsSync(file(light.url)),light.url);
    assert.equal(light.sha256,sha(light.url),m.id+' sha256');assert.notEqual(light.sha256,sha(masterUrl),m.id+' differs from the master');assert.notEqual(light.sha256,sha(wreckUrl),m.id+' differs from the wreck');
    const a=load(masterUrl),b=load(light.url),nodes=g=>g.rig.nodes.map(n=>[n.name,n.parent??-1,(n.translation||[0,0,0]).map(v=>+v.toFixed(4)).join(',')].join('|'));
@@ -25,12 +25,12 @@ test('damaged-light: same nodes, pivots, sockets and clips as the master; impact
    assert.equal(m.states.master.sha256,sha(masterUrl));assert.equal(m.states.damagedLight.sha256,light.sha256);assert.equal(m.states.damaged.sha256,sha(wreckUrl));
    const mats=modelMaterials(b).map(x=>x.name);assert.ok(mats.some(x=>['Burnt','Rust','Hole'].includes(x)),m.id+' shows impacts');assert.ok(!mats.some(x=>/fire|smoke|flame/i.test(x)),m.id+' no fire, no smoke');
    assert.ok(light.triangles<=m.glb?.triangles||!m.glb,m.id+' never heavier than the master');if(m.glb&&light.triangles<m.glb.triangles)lighter++}}
- // Exactly 101 masters in the eight collections of this branch: 5 + 8 + 5 + 4 + 30 + 26 + 15 + 8.
- assert.equal(total,101);assert.ok(lighter>=total*.4,'parts are torn off on a good share of the models ('+lighter+' of '+total+')');
+ // Exactly the masters of the collections present: 101 for the eight collections of the base (5 + 8 + 5 + 4 + 30 + 26 + 15 + 8).
+ assert.equal(total,TOTAL);assert.ok(TOTAL>=101);assert.ok(lighter>=total*.4,'parts are torn off on a good share of the models ('+lighter+' of '+total+')');
 });
 
 test('the three visual states share the catalogue reference of the master: no new catalogue entry for damaged-light',()=>{
- const all=catalogue.realModels3d.filter(e=>e.states);assert.equal(all.length,101);
+ const all=catalogue.realModels3d.filter(e=>e.states);assert.equal(all.length,TOTAL);
  for(const e of all){assert.equal(e.states.master.url,e.url);assert.equal(e.states.master.sha256,e.sha256);assert.equal(e.states.damagedLight.url,e.damagedLight.url);assert.equal(e.states.damaged.url,e.damaged.url);assert.ok(!e.variantOf,e.id)}
  assert.equal(catalogue.realModels3d.filter(e=>/damaged-light/.test(e.url)).length,0,'damaged-light is not a catalogue entry of its own');
  // The wreck entries that already existed keep their identifiers (older projects may reference them).

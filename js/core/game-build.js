@@ -10,6 +10,7 @@ import {resolveGameGenre,genreCompatible} from './game-genres.js';
 import {gameProject,validEntities} from './game-project.js';
 import {inspectBlueprintGame} from './blueprint-validation.js';
 import {get3dAsset,prefab3d} from '../assets/catalog-3d.js';
+import {sharedAnimationSource} from './shared-animation-source.js';
 import {survivalSprites2d} from '../assets/survival-sprites-2d.js';
 import {lifeArt,lifeTownSprites} from '../assets/life-sprites-2d.js';
 const encoder=new TextEncoder();
@@ -68,11 +69,12 @@ export function gameBuildHtml(template,data){
 // runtime resources. Do not fetch thousands of unused meshes and thumbnails.
 export function gameRuntimeModels(data){
  const models=new Map();
+ const add=asset=>{if(models.has(asset.id))return;const source=sharedAnimationSource(asset,get3dAsset);models.set(asset.id,asset);if(source)models.set(source.id,source);};
  const visit=value=>{
   if(typeof value==='string'){
    const asset=get3dAsset(value);
-   if(asset?.shape==='glb')models.set(asset.id,asset);
-   else if(asset){const model=get3dAsset(prefab3d(value)?.model3dId);if(model?.shape==='glb')models.set(model.id,model)}
+   if(asset?.shape==='glb')add(asset);
+   else if(asset){const model=get3dAsset(prefab3d(value)?.model3dId);if(model?.shape==='glb')add(model)}
   }else if(Array.isArray(value))value.forEach(visit);
   else if(value&&typeof value==='object')Object.values(value).forEach(visit);
  };

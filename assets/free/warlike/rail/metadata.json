@@ -1354,30 +1354,30 @@
    "role": "freight-wagon",
    "glb": {
     "url": "./assets/free/warlike/rail/container-wagon.glb",
-    "bytes": 326660,
-    "sha256": "8b066ada36e2302b1609852bee02c252ecc0b113ae0ef25755312d7c7ddd3add",
+    "bytes": 327288,
+    "sha256": "7799ad192a015ddb2aab505e56039c07fc1f90138171727861827e18983f6848",
     "triangles": 5904
    },
    "lods": [
     {
      "level": 1,
      "url": "./assets/free/warlike/rail/lod1/container-wagon.glb",
-     "bytes": 313920,
-     "sha256": "4200e8407a8c8fa8aef0730590c55f48d28dba532fb7a753a3e02fbf7ab15add",
+     "bytes": 314548,
+     "sha256": "a65ba6e507f51b738f7fdb9243d810716c4926d6543dec6262003f5805a136b2",
      "triangles": 5600
     },
     {
      "level": 2,
      "url": "./assets/free/warlike/rail/lod2/container-wagon.glb",
-     "bytes": 62504,
-     "sha256": "4c05626b65fc5fd74ca73bc7bafa5afcf44466f5edda562665d6a673a30726d8",
+     "bytes": 63132,
+     "sha256": "003434f018753bfc825a18bdfce147b7e98649598bcb045707bc2acedf3c7535",
      "triangles": 976
     }
    ],
    "destroyed": {
     "url": "./assets/free/warlike/rail/damaged/container-wagon.glb",
-    "bytes": 310036,
-    "sha256": "e7e7368f7c3ba88ff2ca62f321a916012969d362f6af374d46643248ee928927"
+    "bytes": 310536,
+    "sha256": "456b92edd3df60fb9ad861e688c64b8053592ffc485b679ab49f0ca9736fc543"
    },
    "size": {
     "width": 2.7,
@@ -1551,6 +1551,10 @@
     }
    ],
    "materials": [
+    {
+     "name": "Paint1",
+     "color": "#2f6b4f"
+    },
     {
      "name": "DarkMetal",
      "color": "#26282a"

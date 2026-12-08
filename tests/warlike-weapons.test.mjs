@@ -1,0 +1,50 @@
+// WarLike Originals · WPN.01 — standalone weapons.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {parseGlb,realModels3d} from '../js/assets/real-models-3d.js';
+import {sampleRigPose} from '../js/core/gltf-animation.js';
+import {modelMaterials} from '../js/core/model-material-colors.js';
+import {warlikeWeaponModels3d as all,warlikeWeaponAnimatorControllers as controllers} from '../js/assets/warlike-weapons.js';
+import {warlikeWeaponSprites2d as sprites} from '../js/assets/warlike-weapons-2d.js';
+import {catalog} from '../js/assets/catalog.js';
+import {inspectAnimatorGraph,stepAnimator,resetAnimators,setAnimatorParameter,animatorStateInfo} from '../js/core/animator-graph.js';
+import {validateAnimatorControllerAsset} from '../js/core/animator-controller-assets.js';
+const file=p=>new URL('../'+p.replace(/^\.\//,''),import.meta.url),load=async url=>{const b=readFileSync(file(url));return parseGlb(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength))};
+const weapons=all.filter(e=>!e.variantOf),of=id=>weapons.find(e=>e.id==='warlike-weapon-'+id),node=(g,n)=>g.rig.nodes.findIndex(x=>x.name===n);
+const world=(g,clip,phase,n)=>{const c=clip?g.rig.animations.find(a=>a.name===clip):null;assert.ok(node(g,n)>=0,n);return sampleRigPose(g.rig,c,c?c.duration*phase:0,{loop:false}).world[node(g,n)]};
+const moved=(g,clip,phase,n)=>{const a=world(g,null,0,n),b=world(g,clip,phase,n);return Math.max(...a.map((v,k)=>Math.abs(v-b[k])))};
+
+test('WPN.01: thirty-two standalone weapons, real sizes, light enough to be held by every soldier',async()=>{
+ assert.equal(weapons.length,32);assert.equal(new Set(weapons.map(e=>e.sha256)).size,32);
+ for(const role of ['pistol','revolver','smg','assault-rifle','carbine','marksman-rifle','sniper-rifle','shotgun','machine-gun','grenade-launcher','rocket-launcher','missile-launcher','grenade','blade'])assert.ok(weapons.some(e=>e.taxonomy.role===role),role);
+ const L=id=>of(id).collider.size[2];assert.ok(L('pistol-service')>.15&&L('pistol-service')<.25,'pistol '+L('pistol-service'));assert.ok(L('carbine-m')>.75&&L('carbine-m')<1,'carbine '+L('carbine-m'));assert.ok(L('assault-rifle-k')>.85&&L('assault-rifle-k')<1.05);
+ assert.ok(L('anti-materiel-rifle')>1.35&&L('anti-materiel-rifle')<1.6);assert.ok(L('launcher-antiair')>1.4&&L('launcher-antiair')<1.7);assert.ok(L('grenade-frag')<.09&&L('machete')>.5);
+ for(const e of all){assert.ok(realModels3d.includes(e),e.id);const b=readFileSync(file(e.url));assert.equal(e.bytes,b.length);assert.equal(e.sha256,createHash('sha256').update(b).digest('hex'),e.id);assert.ok(e.thumbnailUrl,e.id);assert.equal(e.category,'Weapons')}
+ for(const e of weapons){const g=await load(e.url);assert.deepEqual(g.materialWarnings,[],e.id);assert.ok(e.triangles>=250&&e.triangles<=3000,e.id+' '+e.triangles+' triangles');assert.deepEqual(g.rig.animations.map(a=>a.name),e.animationClips);
+  assert.ok(e.sockets.includes('Socket_Grip'),e.id+' grip socket');const grip=world(g,null,0,'Socket_Grip');assert.ok(Math.hypot(grip[12],grip[13],grip[14])<1e-6,e.id+' the origin is the palm');
+  assert.equal(e.lods.length,2);assert.ok(e.lods[0].triangles<=e.triangles&&e.lods[1].triangles<.75*e.triangles,e.id+' levels of detail');assert.equal(Object.keys(e.materialPalettes).length,8);assert.ok(all.some(w=>w.variantOf===e.id),e.id+' damaged variant');
+  const mats=modelMaterials(g).map(m=>m.name);assert.ok(mats.some(m=>/^Paint[123]$/.test(m)),e.id+' recolourable')}
+});
+
+test('the muzzle is forward of the grip; magazines, bolts, slides, cylinders and pumps are parts that really move',async()=>{
+ for(const e of weapons.filter(e=>!['grenade','blade'].includes(e.taxonomy.role))){const g=await load(e.url);assert.ok(e.sockets.includes('Socket_Muzzle'),e.id);const m=world(g,null,0,'Socket_Muzzle');assert.ok(m[14]>.1&&Math.abs(m[12])<1e-6,e.id+' muzzle on +Z ('+m[14]+')');
+  assert.ok(e.animationClips.includes('Fire'),e.id);assert.ok(moved(g,'Fire',.3,'Trigger')>.01,e.id+' the trigger moves');const h=moved(g,'Fire',.4,'Hull');assert.ok(h<1e-9,e.id+' the weapon itself does not move')}
+ for(const id of ['pistol-service','pistol-compact','pistol-suppressed','machine-pistol']){const g=await load(of(id).url);assert.ok(moved(g,'Fire',.4,'Slide')>.02,id+' slide');assert.ok(moved(g,'Reload',.4,'Magazine')>.1,id+' magazine')}
+ for(const id of ['smg-compact','assault-rifle-k','assault-rifle-b','carbine-m','battle-rifle','marksman-rifle','sniper-rifle','anti-materiel-rifle','shotgun-tactical','light-machine-gun','heavy-machine-gun']){const g=await load(of(id).url);assert.ok(of(id).parts.includes('Magazine')&&of(id).parts.includes('Bolt'),id);assert.ok(moved(g,'Fire',.4,'Bolt')>.03,id+' bolt');assert.ok(moved(g,'Reload',.4,'Magazine')>.1,id+' magazine drops');assert.ok(of(id).sockets.includes('Socket_Eject')&&of(id).sockets.includes('Socket_Support'),id)}
+ for(const id of ['revolver','revolver-long','grenade-launcher']){const g=await load(of(id).url);assert.ok(moved(g,'Fire',.6,'Cylinder')>.3,id+' cylinder turns')}
+ {const g=await load(of('shotgun-pump').url);assert.ok(moved(g,'Pump',.45,'Pump')>.08)}{const g=await load(of('rocket-launcher').url);assert.ok(moved(g,'Fire',1,'Rocket')>1&&of('rocket-launcher').sockets.includes('Socket_Backblast'))}
+ for(const id of ['marksman-rifle','sniper-rifle','anti-materiel-rifle','light-machine-gun','heavy-machine-gun']){const g=await load(of(id).url);assert.ok(of(id).parts.includes('Bipod')&&moved(g,'BipodFold',1,'Bipod')>.5,id+' bipod folds')}
+ for(const id of ['grenade-frag','grenade-smoke','grenade-flash']){const g=await load(of(id).url);assert.ok(moved(g,'PullPin',1,'Pin')>.08&&moved(g,'LeverRelease',1,'Lever')>.02,id)}
+ for(const id of ['smg-tactical','carbine-m','marksman-rifle','sniper-rifle'])assert.ok(of(id).parts.includes('Optic')&&of(id).sockets.includes('Socket_Optic'),id+' optic is its own part');
+});
+
+test('prefabs, Animator Controllers, sprites, masks and metadata for the 2D production',()=>{
+ for(const c of controllers)assert.deepEqual(validateAnimatorControllerAsset(c),[],c.id);
+ for(const e of weapons){const g=e.nativePrefab.components.animatorGraph;assert.deepEqual(inspectAnimatorGraph(g),[],e.id);assert.equal(e.nativePrefab.components.model3dId,e.id);assert.equal(g.states.length,e.animationClips.length)}
+ const e=of('carbine-m'),owner={id:1,x:0,y:0,elevation3d:0,rotation:0,grounded3d:true,animatorGraph:structuredClone(e.nativePrefab.components.animatorGraph)};resetAnimators();const run=n=>{for(let i=0;i<n;i++)stepAnimator(owner,1/60,{mode:'3d'});return animatorStateInfo(owner)?.name};
+ assert.equal(run(5),'Idle');setAnimatorParameter(owner,'fire',true);assert.equal(run(2),'Fire');assert.equal(run(40),'Idle','Fire returns to Idle by itself');setAnimatorParameter(owner,'reload',true);assert.equal(run(3),'Reload');assert.equal(run(200),'Idle');
+ assert.equal(sprites.length,weapons.length*3);for(const s of sprites)assert.ok(catalog.includes(s));const meta=JSON.parse(readFileSync(file('assets/free/warlike/weapons/metadata.json'),'utf8'));assert.equal(meta.schema,'warlike.master-models.v1');assert.equal(meta.spritePixelsPerMetre,256);assert.equal(meta.models.length,weapons.length);
+ for(const m of meta.models){assert.equal(m.glb.sha256,weapons.find(c=>c.id===m.id).sha256);assert.ok(m.lods.length===2&&m.destroyed.sha256);for(const view of ['side','top','iso']){const s=m.sprites[view],png=readFileSync(file(s.mask));assert.equal(png.readUInt32BE(16),s.width,m.id+' '+view);assert.equal(png.readUInt32BE(20),s.height)}}
+});

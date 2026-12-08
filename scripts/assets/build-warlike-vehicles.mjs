@@ -27,7 +27,7 @@ const IDLE={name:'Idle',duration:1,loop:true,tracks:[{node:'Hull',rotation:[[0,[
 const make=(spec,o)=>{const v=new Vehicle(spec,o),clips=spec.build(v)||[];return {v,clips:o.damaged?[]:[IDLE,...clips]}};
 export const sha=buffer=>createHash('sha256').update(buffer).digest('hex');
 // ---------------------------------------------------------------- Animator Controllers (the engine's own graph format)
-const LOOPING=new Set(['FanSpin','BridgeSwing','ElevatorsTilt','CiwsSweep','CameraTilt','MastScan','JetTurn','LauncherTraverse','RotorSpin','TailRotorSpin','PropSpin','RudderTurn','PlanesTilt','OutboardTurn','GunSweep','GantryMove','FlagWave','WindsockSwing','HoistTurn','SearchlightSweep','RadarSpin','Steer','TurretSweep','GunElevate','GunTraverse','SensorScan','DishScan','CraneTurn','ArmTurn','ArmDig','LampSweep','HoseUnreel']),ONE_SHOT=new Set(['Fire']);
+const LOOPING=new Set(['FanSpin','BridgeSwing','ElevatorsTilt','CiwsSweep','CameraTilt','MastScan','JetTurn','LauncherTraverse','RotorSpin','TailRotorSpin','PropSpin','RudderTurn','PlanesTilt','OutboardTurn','GunSweep','GantryMove','FlagWave','WindsockSwing','HoistTurn','SearchlightSweep','RadarSpin','Steer','TurretSweep','GunElevate','GunTraverse','SensorScan','DishScan','CraneTurn','ArmTurn','ArmDig','LampSweep','HoseUnreel']),ONE_SHOT=new Set(['Fire','Reload','Pump','PullPin','LeverRelease']);
 const parameterOf=clip=>clip[0].toLowerCase()+clip.slice(1);
 /**
  * Default Animator Controller of a vehicle, from its real clips: Idle is the entry; Drive and Reverse follow the
@@ -49,7 +49,7 @@ function controllerFor(spec,clips,kind='vehicle'){const key=JSON.stringify(clips
 export function buildVehicle(family,spec){const full=make(spec,{detail:1}),nodes=[...full.v.nodes.values()],meshNodes=new Set([...full.v.m.groups.values()].filter(g=>g.indices.length).map(g=>g.garment));
  const kind=family.kind||'vehicle',info={schema:'warlike.'+kind+'.v1',id:spec.id,name:spec.name,lot:family.lot,family:family.id,role:spec.role,fictional:true,units:'metres',facing:'+Z',crew:spec.crew,...(spec.passengers?{passengers:spec.passengers}:{}),
   parts:nodes.filter(n=>meshNodes.has(n.name)).map(n=>n.name),sockets:nodes.filter(n=>n.name.startsWith('Socket_')).map(n=>n.name),clips:full.clips.map(c=>c.name),recipe:'scripts/assets/warlike-vehicles',license:'CC0-1.0',author:'WarLike Originals'};
- const write=(made,extra)=>writeVehicleGlb({name:spec.id,vehicle:made.v,clips:made.clips,extras:{[kind==='vehicle'?'warlikeVehicle':'warlikeStructure']:{...info,...extra}}});
+ const write=(made,extra)=>writeVehicleGlb({name:spec.id,vehicle:made.v,clips:made.clips,extras:{[kind==='vehicle'?'warlikeVehicle':kind==='weapon'?'warlikeWeapon':'warlikeStructure']:{...info,...extra}}});
  const controller=controllerFor(spec,full.clips,kind),clipMeta=full.clips.map(c=>({name:c.name,duration:c.duration,loop:!!c.loop,nodes:[...new Set(c.tracks.map(t=>t.node))]})),r3=p=>p.map(x=>+x.toFixed(4));
  const nodeMeta=nodes.map(n=>({name:n.name,parent:n.parent||null,pivot:r3(n.pivot),kind:n.name.startsWith('Socket_')?'socket':meshNodes.has(n.name)?'part':'pivot'})),materials=[...new Set([...full.v.m.groups.values()].filter(g=>g.indices.length).map(g=>g.material))].map(name=>({name,color:full.v.matInfo[name].color}));
  const main=write(full,{lod:0}),lods=LOD_DETAILS.map((detail,i)=>write(make(spec,{detail}),{lod:i+1,lodOf:spec.id})),damaged=write(make(spec,{detail:1,damaged:true}),{damaged:true,variantOf:spec.id,clips:[]});

@@ -1,0 +1,55 @@
+# WarLike Originals — lot WPN.01 : armes seules
+
+Trente-deux armes fictives autonomes, sans marque ni marquage. Statut : **brouillon, non vérifié en navigateur**.
+
+- Dossier : `assets/free/warlike/weapons/` · identifiants `warlike-weapon-<id>` · catégorie `Weapons`
+- Générateur : `scripts/assets/warlike-vehicles/weapons.mjs` (collection `weapons` de `build-warlike-structures.mjs`)
+- Métadonnées : `metadata.json`, schéma `warlike.master-models.v1`, sprites à **256 px/m** (32 px/m serait illisible pour une arme)
+
+## Convention de prise en main
+
+Mètres, +Y haut, **bouche du canon vers +Z**, **origine = paume de la main qui tire** (`Socket_Grip`).
+Une arme parentée à un socket de main est donc en place sans décalage. Aucun clip ne déplace `Hull`.
+
+Sockets : `Socket_Grip`, `Socket_Muzzle`, `Socket_Support` (main d'appui), `Socket_Eject`, `Socket_Magazine`,
+`Socket_Optic`, `Socket_Stock`, et pour les lanceurs `Socket_Backblast`, `Socket_Shoulder`.
+
+## Pièces et clips
+
+| Pièce (nœud) | Clip | Paramètre de l'Animator |
+| --- | --- | --- |
+| `Bolt` / `Slide` / `Cylinder` + `Trigger` | `Fire` | Trigger `fire`, retour automatique à `Idle` |
+| `Magazine` (ou `Cylinder`, `Barrel` basculant) | `Reload` | Trigger `reload` |
+| `Pump` | `Pump` | Trigger `pump` |
+| `Bipod` | `BipodFold` | Bool `bipodFold` |
+| `FeedCover` | `FeedCoverOpen` | Bool `feedCoverOpen` |
+| `Sight` (lanceurs) | `SightFold` | Bool `sightFold` |
+| `Rocket` | part avec `Fire` | — le jeu masque la roquette et crée le projectile |
+| `Pin`, `Lever` (grenades) | `PullPin`, `LeverRelease` | Triggers |
+| `Optic` | pièce séparée, masquable | — |
+
+Les clips ne font que bouger les pièces : cadence, recul, munitions et dégâts restent au créateur du jeu.
+
+## Modèles
+
+Armes de poing : pistol-service, pistol-compact, pistol-suppressed, machine-pistol, revolver, revolver-long.
+Pistolets-mitrailleurs : smg-compact, smg-tactical.
+Fusils : assault-rifle-k, assault-rifle-b, carbine-m, carbine-m-suppressed, battle-rifle, marksman-rifle, sniper-rifle, anti-materiel-rifle.
+Fusils à pompe : shotgun-pump, shotgun-tactical.
+Mitrailleuses : light-machine-gun, heavy-machine-gun.
+Lanceurs : grenade-launcher, grenade-launcher-single, rocket-launcher, launcher-disposable, launcher-guided, launcher-antiair.
+Grenades : grenade-frag, grenade-smoke, grenade-flash.
+Lames : combat-knife, bayonet, machete.
+
+Chaque arme : GLB maître (300 à 2 800 triangles), `lod1/`, `lod2/`, variante endommagée, aperçu, sprites côté / dessus / iso,
+masques de matériaux, Prefab natif, Animator Controller, SHA-256.
+
+Matériaux recolorables : `Paint1` garnitures (crosse, garde-main, poignée), `Paint2` carcasse, `Paint3` chargeur et petites pièces.
+Huit finitions : noir, bois, sable, olive, gris, neige, bleu, usé.
+
+## Ce qui n'est pas fait
+
+- Le fusil **tenu par les soldats** (mesh `Weapon` skinné dans chaque GLB de soldat) n'est pas encore remplacé par ces modèles :
+  les soldats vivent sur une autre lignée de branches (`special-units`). Tant que ce n'est pas fait, un jeu peut masquer le
+  mesh `Weapon` du soldat et attacher une arme de ce lot au socket de main.
+- Aucun rendu navigateur, aucune mesure en jeu, aucune vérification R2/CDN.

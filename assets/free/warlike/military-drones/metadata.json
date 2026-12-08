@@ -1,0 +1,2495 @@
+{
+ "schema": "warlike.master-models.v1",
+ "collection": "WarLike Originals",
+ "units": "metres",
+ "facing": "+Z",
+ "up": "+Y",
+ "origin": "on the ground (on the keel for the sea drone)",
+ "spritePixelsPerMetre": 32,
+ "bodyMotion": "in place: no clip moves Hull; the engine flies, drives or sails the drone",
+ "recolourable": [
+  "Paint1",
+  "Paint2",
+  "Paint3",
+  "Insignia"
+ ],
+ "maskEncoding": "masks/<view>/<id>.png has the size of the sprite: R, G, B = coverage of Paint1, Paint2, Paint3; Insignia = white (min of R, G, B)",
+ "palettes": {
+  "faction · RDC (Garde de Fluvia)": {
+   "Paint1": "#566a3c",
+   "Paint2": "#3d512e",
+   "Paint3": "#767648",
+   "Insignia": "#2a8fd0"
+  },
+  "faction · France (Brigade Hexa)": {
+   "Paint1": "#5c663b",
+   "Paint2": "#434e2d",
+   "Paint3": "#7c7247",
+   "Insignia": "#27408b"
+  },
+  "faction · États-Unis (Coalition Atlas)": {
+   "Paint1": "#baa273",
+   "Paint2": "#997e55",
+   "Paint3": "#d2c196",
+   "Insignia": "#b5412f"
+  },
+  "faction · Russie (Front Boréal)": {
+   "Paint1": "#dbdfdc",
+   "Paint2": "#b0b9b9",
+   "Paint3": "#eceeeb",
+   "Insignia": "#c0392b"
+  },
+  "faction · Chine (Armée du Jade)": {
+   "Paint1": "#6b767b",
+   "Paint2": "#4e595f",
+   "Paint3": "#889399",
+   "Insignia": "#d4a017"
+  },
+  "faction · Ukraine (Garde des Steppes)": {
+   "Paint1": "#656f3c",
+   "Paint2": "#4f5830",
+   "Paint3": "#827947",
+   "Insignia": "#e0b21c"
+  },
+  "faction · Japon (Force Akatsu)": {
+   "Paint1": "#5c6a3a",
+   "Paint2": "#43512c",
+   "Paint3": "#7c7646",
+   "Insignia": "#c8102e"
+  },
+  "terrain · forêt": {
+   "Paint1": "#5d6a3f",
+   "Paint2": "#404d2e",
+   "Paint3": "#84784c"
+  },
+  "terrain · désert": {
+   "Paint1": "#b9a274",
+   "Paint2": "#977d55",
+   "Paint3": "#d3c399"
+  },
+  "terrain · urbain": {
+   "Paint1": "#767b7c",
+   "Paint2": "#54595b",
+   "Paint3": "#999e9f"
+  },
+  "terrain · hiver": {
+   "Paint1": "#dde0dd",
+   "Paint2": "#b2baba",
+   "Paint3": "#eeefec"
+  },
+  "état · usé": {
+   "Paint1": "#6b6a57",
+   "Paint2": "#55564a",
+   "Paint3": "#7d7a66"
+  },
+  "état · boue": {
+   "Paint1": "#5c5138",
+   "Paint2": "#4a4130",
+   "Paint3": "#6b5d42"
+  },
+  "teinte · noir": {
+   "Paint1": "#2a2c2f",
+   "Paint2": "#1a1b1d",
+   "Paint3": "#3b3e42"
+  },
+  "teinte · bleu": {
+   "Paint1": "#2f4a6b",
+   "Paint2": "#1f3550",
+   "Paint3": "#4a6a8c"
+  }
+ },
+ "controllers": [
+  {
+   "id": "warlike-vehicle-controller-quadcopter",
+   "states": [
+    "Idle",
+    "RotorSpin",
+    "CameraTilt"
+   ],
+   "parameters": [
+    {
+     "name": "rotorSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "cameraTilt",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-fpv-drone",
+   "states": [
+    "Idle",
+    "RotorSpin",
+    "PayloadDrop"
+   ],
+   "parameters": [
+    {
+     "name": "rotorSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "payloadDrop",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-cargo-hexacopter",
+   "states": [
+    "Idle",
+    "RotorSpin",
+    "PayloadLower",
+    "CameraTilt"
+   ],
+   "parameters": [
+    {
+     "name": "rotorSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "payloadLower",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "cameraTilt",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-loitering-munition",
+   "states": [
+    "Idle",
+    "PropSpin"
+   ],
+   "parameters": [
+    {
+     "name": "propSpin",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-vtol-drone",
+   "states": [
+    "Idle",
+    "RotorSpin",
+    "PropSpin",
+    "CameraTilt"
+   ],
+   "parameters": [
+    {
+     "name": "rotorSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "propSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "cameraTilt",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-combat-robot",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse",
+    "TurretSweep",
+    "GunElevate",
+    "Fire",
+    "MastScan"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "turretSweep",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "gunElevate",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "fire",
+     "type": "trigger",
+     "default": false
+    },
+    {
+     "name": "mastScan",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-mule-robot",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse",
+    "MastScan"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "mastScan",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-sea-drone",
+   "states": [
+    "Idle",
+    "JetTurn",
+    "MastScan"
+   ],
+   "parameters": [
+    {
+     "name": "jetTurn",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "mastScan",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  }
+ ],
+ "models": [
+  {
+   "id": "warlike-drone-quadcopter",
+   "name": "Drone quadricoptère",
+   "category": "Vehicles",
+   "role": "quadcopter",
+   "glb": {
+    "url": "./assets/free/warlike/military-drones/quadcopter.glb",
+    "bytes": 93212,
+    "sha256": "18befc396445dceb9b1f19da6a9edfb4010680e505141b8a18d6c27e067f6620",
+    "triangles": 1598
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/military-drones/lod1/quadcopter.glb",
+     "bytes": 80460,
+     "sha256": "5086c43b6ad13daf76915c46fa23098cc259202787547650aa1996d8648b6339",
+     "triangles": 1364
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/military-drones/lod2/quadcopter.glb",
+     "bytes": 59232,
+     "sha256": "0ab2bf73b2bed92ebd958d9cdbcd48848f81ce0a2b0723771b5cdc99fa8cf1b9",
+     "triangles": 980
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/military-drones/damaged/quadcopter.glb",
+    "bytes": 82212,
+    "sha256": "5e0995f748be60cad1d01aa1eb3aae7f023051a266d814265cd5749e32df97ac"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-drones/damaged-light/quadcopter.glb",
+    "bytes": 87400,
+    "sha256": "1ad909aefa96907719db75c242af1792af3aa73092b021ba6175df049b3977b4",
+    "triangles": 1470
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-drones/quadcopter.glb",
+     "sha256": "18befc396445dceb9b1f19da6a9edfb4010680e505141b8a18d6c27e067f6620",
+     "triangles": 1598
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-drones/damaged-light/quadcopter.glb",
+     "sha256": "1ad909aefa96907719db75c242af1792af3aa73092b021ba6175df049b3977b4",
+     "triangles": 1470
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-drones/damaged/quadcopter.glb",
+     "sha256": "5e0995f748be60cad1d01aa1eb3aae7f023051a266d814265cd5749e32df97ac",
+     "triangles": 1470
+    }
+   },
+   "size": {
+    "width": 1.06,
+    "height": 0.553,
+    "length": 1.06
+   },
+   "bounds": {
+    "min": [
+     -0.53,
+     0.007,
+     -0.53
+    ],
+    "max": [
+     0.53,
+     0.56,
+     0.53
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Rotor_1",
+     "parent": "Hull",
+     "pivot": [
+      0.34,
+      0.35,
+      0.34
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Rotor_2",
+     "parent": "Hull",
+     "pivot": [
+      -0.34,
+      0.35,
+      0.34
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Rotor_3",
+     "parent": "Hull",
+     "pivot": [
+      -0.34,
+      0.35,
+      -0.34
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Rotor_4",
+     "parent": "Hull",
+     "pivot": [
+      0.34,
+      0.35,
+      -0.34
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Camera",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.21,
+      0.16
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Camera",
+     "parent": "Camera",
+     "pivot": [
+      0,
+      0.155,
+      0.2205
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Payload",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.2,
+      0
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "RotorSpin",
+     "duration": 0.2,
+     "loop": true,
+     "nodes": [
+      "Rotor_1",
+      "Rotor_2",
+      "Rotor_3",
+      "Rotor_4"
+     ]
+    },
+    {
+     "name": "CameraTilt",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Camera"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint3",
+     "color": "#7a7450"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Paint1",
+     "color": "#5a6240"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Insignia",
+     "color": "#c9c4b0"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-quadcopter",
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/military-drones/side/quadcopter.png",
+     "width": 35,
+     "height": 19,
+     "mask": "./assets/free/warlike/military-drones/masks/side/quadcopter.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/military-drones/top/quadcopter.png",
+     "width": 35,
+     "height": 35,
+     "mask": "./assets/free/warlike/military-drones/masks/top/quadcopter.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/military-drones/iso/quadcopter.png",
+     "width": 43,
+     "height": 24,
+     "mask": "./assets/free/warlike/military-drones/masks/iso/quadcopter.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-drone-fpv-drone",
+   "name": "Drone FPV d'attaque",
+   "category": "Vehicles",
+   "role": "fpv",
+   "glb": {
+    "url": "./assets/free/warlike/military-drones/fpv-drone.glb",
+    "bytes": 88924,
+    "sha256": "b222fc71a062d8f8c6e4315a0af212360e5ebd4e9bd1e12838954baf33ce34ac",
+    "triangles": 1540
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/military-drones/lod1/fpv-drone.glb",
+     "bytes": 87092,
+     "sha256": "4bb6ed12fb16110109749e7060b8cb683f1ec7472d223f929a5eb68f10a2815b",
+     "triangles": 1496
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/military-drones/lod2/fpv-drone.glb",
+     "bytes": 73936,
+     "sha256": "93dcb9efa2cff062472be2fbfe9e6640bdde4f21b081c289386f1674dfcc584e",
+     "triangles": 1240
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/military-drones/damaged/fpv-drone.glb",
+    "bytes": 67596,
+    "sha256": "664eba3c77327da96b73dddca30ccb7d007c94cf2ee6772fd5e2528886f80f0b"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-drones/damaged-light/fpv-drone.glb",
+    "bytes": 71404,
+    "sha256": "a985301690ef690ca860410efb2f5ae92cf1404c71409456b82ac84b9c20347f",
+    "triangles": 1212
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-drones/fpv-drone.glb",
+     "sha256": "b222fc71a062d8f8c6e4315a0af212360e5ebd4e9bd1e12838954baf33ce34ac",
+     "triangles": 1540
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-drones/damaged-light/fpv-drone.glb",
+     "sha256": "a985301690ef690ca860410efb2f5ae92cf1404c71409456b82ac84b9c20347f",
+     "triangles": 1212
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-drones/damaged/fpv-drone.glb",
+     "sha256": "664eba3c77327da96b73dddca30ccb7d007c94cf2ee6772fd5e2528886f80f0b",
+     "triangles": 1212
+    }
+   },
+   "size": {
+    "width": 0.55,
+    "height": 0.406,
+    "length": 0.55
+   },
+   "bounds": {
+    "min": [
+     -0.275,
+     0.009,
+     -0.275
+    ],
+    "max": [
+     0.275,
+     0.415,
+     0.275
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Rotor_1",
+     "parent": "Hull",
+     "pivot": [
+      0.17,
+      0.25,
+      0.17
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Rotor_2",
+     "parent": "Hull",
+     "pivot": [
+      -0.17,
+      0.25,
+      0.17
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Rotor_3",
+     "parent": "Hull",
+     "pivot": [
+      -0.17,
+      0.25,
+      -0.17
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Rotor_4",
+     "parent": "Hull",
+     "pivot": [
+      0.17,
+      0.25,
+      -0.17
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Warhead",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.14,
+      0.02
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Camera",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.245,
+      0.17
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Payload",
+     "parent": "Warhead",
+     "pivot": [
+      0,
+      0.135,
+      0.25
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "RotorSpin",
+     "duration": 0.15,
+     "loop": true,
+     "nodes": [
+      "Rotor_1",
+      "Rotor_2",
+      "Rotor_3",
+      "Rotor_4"
+     ]
+    },
+    {
+     "name": "PayloadDrop",
+     "duration": 0.6,
+     "loop": false,
+     "nodes": [
+      "Warhead"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Paint3",
+     "color": "#7a7450"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-fpv-drone",
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/military-drones/side/fpv-drone.png",
+     "width": 17,
+     "height": 14,
+     "mask": "./assets/free/warlike/military-drones/masks/side/fpv-drone.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/military-drones/top/fpv-drone.png",
+     "width": 17,
+     "height": 16,
+     "mask": "./assets/free/warlike/military-drones/masks/top/fpv-drone.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/military-drones/iso/fpv-drone.png",
+     "width": 22,
+     "height": 16,
+     "mask": "./assets/free/warlike/military-drones/masks/iso/fpv-drone.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-drone-cargo-hexacopter",
+   "name": "Hexacoptère de ravitaillement",
+   "category": "Vehicles",
+   "role": "cargo-drone",
+   "glb": {
+    "url": "./assets/free/warlike/military-drones/cargo-hexacopter.glb",
+    "bytes": 129776,
+    "sha256": "cf86b9393c3f39bcc9b82cb900dc48f833b49b48ac753d773dc831875225e466",
+    "triangles": 2230
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/military-drones/lod1/cargo-hexacopter.glb",
+     "bytes": 127844,
+     "sha256": "ae0f3dddc4cf0a115462c37cb158cdaafed6143a871dc002f093783b011cfc3c",
+     "triangles": 2180
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/military-drones/lod2/cargo-hexacopter.glb",
+     "bytes": 86248,
+     "sha256": "e2032a5a3921e85d6a4045493102097229c6b8763e8a9cfe4b9264c19020104f",
+     "triangles": 1436
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/military-drones/damaged/cargo-hexacopter.glb",
+    "bytes": 79840,
+    "sha256": "402ad2d61d3f8103a4701a9cde47f9ac396208a407bf703ddb09bdad616b21a3"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-drones/damaged-light/cargo-hexacopter.glb",
+    "bytes": 125776,
+    "sha256": "0b52f3cc3de0996798353894155a004fd42e64734e8b16bd5abe0e9ecfac04e1",
+    "triangles": 2102
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-drones/cargo-hexacopter.glb",
+     "sha256": "cf86b9393c3f39bcc9b82cb900dc48f833b49b48ac753d773dc831875225e466",
+     "triangles": 2230
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-drones/damaged-light/cargo-hexacopter.glb",
+     "sha256": "0b52f3cc3de0996798353894155a004fd42e64734e8b16bd5abe0e9ecfac04e1",
+     "triangles": 2102
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-drones/damaged/cargo-hexacopter.glb",
+     "sha256": "402ad2d61d3f8103a4701a9cde47f9ac396208a407bf703ddb09bdad616b21a3",
+     "triangles": 1462
+    }
+   },
+   "size": {
+    "width": 2.766,
+    "height": 1.378,
+    "length": 2.579
+   },
+   "bounds": {
+    "min": [
+     -1.336,
+     0.003,
+     -1.289
+    ],
+    "max": [
+     1.43,
+     1.38,
+     1.289
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Rotor_1",
+     "parent": "Hull",
+     "pivot": [
+      0.525,
+      0.98,
+      0.9093
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Rotor_2",
+     "parent": "Hull",
+     "pivot": [
+      1.05,
+      0.98,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Rotor_3",
+     "parent": "Hull",
+     "pivot": [
+      0.525,
+      0.98,
+      -0.9093
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Rotor_4",
+     "parent": "Hull",
+     "pivot": [
+      -0.525,
+      0.98,
+      -0.9093
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Rotor_5",
+     "parent": "Hull",
+     "pivot": [
+      -1.05,
+      0.98,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Rotor_6",
+     "parent": "Hull",
+     "pivot": [
+      -0.525,
+      0.98,
+      0.9093
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Payload",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.66,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Camera",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.68,
+      0.34
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Camera",
+     "parent": "Camera",
+     "pivot": [
+      0,
+      0.61,
+      0.417
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Payload",
+     "parent": "Payload",
+     "pivot": [
+      0,
+      0.12,
+      0
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "RotorSpin",
+     "duration": 0.25,
+     "loop": true,
+     "nodes": [
+      "Rotor_1",
+      "Rotor_2",
+      "Rotor_3",
+      "Rotor_4",
+      "Rotor_5",
+      "Rotor_6"
+     ]
+    },
+    {
+     "name": "PayloadLower",
+     "duration": 2,
+     "loop": false,
+     "nodes": [
+      "Payload"
+     ]
+    },
+    {
+     "name": "CameraTilt",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Camera"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint2",
+     "color": "#3d452c"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Paint1",
+     "color": "#5a6240"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    },
+    {
+     "name": "Paint3",
+     "color": "#7a7450"
+    },
+    {
+     "name": "Insignia",
+     "color": "#c9c4b0"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-cargo-hexacopter",
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/military-drones/side/cargo-hexacopter.png",
+     "width": 83,
+     "height": 43,
+     "mask": "./assets/free/warlike/military-drones/masks/side/cargo-hexacopter.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/military-drones/top/cargo-hexacopter.png",
+     "width": 89,
+     "height": 83,
+     "mask": "./assets/free/warlike/military-drones/masks/top/cargo-hexacopter.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/military-drones/iso/cargo-hexacopter.png",
+     "width": 86,
+     "height": 63,
+     "mask": "./assets/free/warlike/military-drones/masks/iso/cargo-hexacopter.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-drone-loitering-munition",
+   "name": "Munition rôdeuse",
+   "category": "Vehicles",
+   "role": "loitering-munition",
+   "glb": {
+    "url": "./assets/free/warlike/military-drones/loitering-munition.glb",
+    "bytes": 43992,
+    "sha256": "ead1b9baaf1a366cc99a2371b4a311d5ab0720e33a47182a1184a7d7669ef8b3",
+    "triangles": 688
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/military-drones/lod1/loitering-munition.glb",
+     "bytes": 42420,
+     "sha256": "2a0821d3d99681b23e586769b099be32794d64166e0d7579d55af2fb580eacd4",
+     "triangles": 644
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/military-drones/lod2/loitering-munition.glb",
+     "bytes": 28028,
+     "sha256": "e8b47592ad69b4a13ac935b49f18fad86248d164d04e23d4dd026cf5901af698",
+     "triangles": 408
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/military-drones/damaged/loitering-munition.glb",
+    "bytes": 40736,
+    "sha256": "55b21145b36b5bfd0c40ed210440cb90f8b4c002102a9d9f9e26b956dc765278"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-drones/damaged-light/loitering-munition.glb",
+    "bytes": 41800,
+    "sha256": "af689cf0b13981a96abe6b13078e8640803a83885aaa6071de65e7ca72384aa8",
+    "triangles": 624
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-drones/loitering-munition.glb",
+     "sha256": "ead1b9baaf1a366cc99a2371b4a311d5ab0720e33a47182a1184a7d7669ef8b3",
+     "triangles": 688
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-drones/damaged-light/loitering-munition.glb",
+     "sha256": "af689cf0b13981a96abe6b13078e8640803a83885aaa6071de65e7ca72384aa8",
+     "triangles": 624
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-drones/damaged/loitering-munition.glb",
+     "sha256": "55b21145b36b5bfd0c40ed210440cb90f8b4c002102a9d9f9e26b956dc765278",
+     "triangles": 624
+    }
+   },
+   "size": {
+    "width": 1.24,
+    "height": 0.78,
+    "length": 1.856
+   },
+   "bounds": {
+    "min": [
+     -0.62,
+     0,
+     -1.026
+    ],
+    "max": [
+     0.62,
+     0.78,
+     0.83
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Prop",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.42,
+      -0.77
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Camera",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.42,
+      0.85
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.42,
+      -0.8
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "PropSpin",
+     "duration": 0.2,
+     "loop": true,
+     "nodes": [
+      "Prop"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#5a6240"
+    },
+    {
+     "name": "Paint2",
+     "color": "#3d452c"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Insignia",
+     "color": "#c9c4b0"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-loitering-munition",
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/military-drones/side/loitering-munition.png",
+     "width": 59,
+     "height": 26,
+     "mask": "./assets/free/warlike/military-drones/masks/side/loitering-munition.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/military-drones/top/loitering-munition.png",
+     "width": 41,
+     "height": 59,
+     "mask": "./assets/free/warlike/military-drones/masks/top/loitering-munition.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/military-drones/iso/loitering-munition.png",
+     "width": 47,
+     "height": 35,
+     "mask": "./assets/free/warlike/military-drones/masks/iso/loitering-munition.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-drone-vtol-drone",
+   "name": "Drone VTOL de surveillance",
+   "category": "Vehicles",
+   "role": "vtol",
+   "glb": {
+    "url": "./assets/free/warlike/military-drones/vtol-drone.glb",
+    "bytes": 96932,
+    "sha256": "a49b0b52d73560a7d266e3cff49bd1fe5fce4ebe65ff8ca5c2318aba2ce89bb1",
+    "triangles": 1626
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/military-drones/lod1/vtol-drone.glb",
+     "bytes": 89744,
+     "sha256": "eb4e0b8aede0c1d76391da360f0cec9e6d8e2e8aa0d182ab5e89f42e1125998a",
+     "triangles": 1478
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/military-drones/lod2/vtol-drone.glb",
+     "bytes": 70100,
+     "sha256": "3f13ca2c00e8cbaf586e3823dc3370d90b1cb280faed03d50fbe590c3e2a8cf3",
+     "triangles": 1134
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/military-drones/damaged/vtol-drone.glb",
+    "bytes": 74172,
+    "sha256": "8f02d330b79a67a49b06e86c049d8573dcdf88d08fc62167587422e285e3d330"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-drones/damaged-light/vtol-drone.glb",
+    "bytes": 92860,
+    "sha256": "586fb56bbf5dd643ec5ccd8588e543e4e8238cd11ce22f6b161d66d23d17e739",
+    "triangles": 1498
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-drones/vtol-drone.glb",
+     "sha256": "a49b0b52d73560a7d266e3cff49bd1fe5fce4ebe65ff8ca5c2318aba2ce89bb1",
+     "triangles": 1626
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-drones/damaged-light/vtol-drone.glb",
+     "sha256": "586fb56bbf5dd643ec5ccd8588e543e4e8238cd11ce22f6b161d66d23d17e739",
+     "triangles": 1498
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-drones/damaged/vtol-drone.glb",
+     "sha256": "8f02d330b79a67a49b06e86c049d8573dcdf88d08fc62167587422e285e3d330",
+     "triangles": 1306
+    }
+   },
+   "size": {
+    "width": 4.13,
+    "height": 1.234,
+    "length": 2.95
+   },
+   "bounds": {
+    "min": [
+     -2.065,
+     0.016,
+     -1.7
+    ],
+    "max": [
+     2.065,
+     1.25,
+     1.25
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Rotor_1",
+     "parent": "Hull",
+     "pivot": [
+      0.7,
+      0.84,
+      0.95
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Rotor_2",
+     "parent": "Hull",
+     "pivot": [
+      -0.7,
+      0.84,
+      0.95
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Rotor_3",
+     "parent": "Hull",
+     "pivot": [
+      -0.7,
+      0.84,
+      -0.95
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Rotor_4",
+     "parent": "Hull",
+     "pivot": [
+      0.7,
+      0.84,
+      -0.95
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Prop",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.62,
+      -1.14
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Camera",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.46,
+      0.75
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Camera",
+     "parent": "Camera",
+     "pivot": [
+      0,
+      0.37,
+      0.849
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Payload",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.42,
+      0
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "RotorSpin",
+     "duration": 0.2,
+     "loop": true,
+     "nodes": [
+      "Rotor_1",
+      "Rotor_2",
+      "Rotor_3",
+      "Rotor_4"
+     ]
+    },
+    {
+     "name": "PropSpin",
+     "duration": 0.25,
+     "loop": true,
+     "nodes": [
+      "Prop"
+     ]
+    },
+    {
+     "name": "CameraTilt",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Camera"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint3",
+     "color": "#7a7450"
+    },
+    {
+     "name": "Paint1",
+     "color": "#5a6240"
+    },
+    {
+     "name": "Paint2",
+     "color": "#3d452c"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Insignia",
+     "color": "#c9c4b0"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-vtol-drone",
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/military-drones/side/vtol-drone.png",
+     "width": 94,
+     "height": 42,
+     "mask": "./assets/free/warlike/military-drones/masks/side/vtol-drone.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/military-drones/top/vtol-drone.png",
+     "width": 132,
+     "height": 95,
+     "mask": "./assets/free/warlike/military-drones/masks/top/vtol-drone.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/military-drones/iso/vtol-drone.png",
+     "width": 106,
+     "height": 71,
+     "mask": "./assets/free/warlike/military-drones/masks/iso/vtol-drone.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-drone-combat-robot",
+   "name": "Robot de combat chenillé",
+   "category": "Vehicles",
+   "role": "ugv",
+   "glb": {
+    "url": "./assets/free/warlike/military-drones/combat-robot.glb",
+    "bytes": 288636,
+    "sha256": "58567ec622be357c6ea503a3c36795223c2c93c05b88d062eace18347817ec80",
+    "triangles": 4736
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/military-drones/lod1/combat-robot.glb",
+     "bytes": 183632,
+     "sha256": "ab0042430a5c3d8d2256a1525d412cddcbbb5da2f19bbd041188b0c22daf1b5c",
+     "triangles": 2664
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/military-drones/lod2/combat-robot.glb",
+     "bytes": 86924,
+     "sha256": "e3be1dfc5f575ce4ec81679f6f1e964884f44fda276617bd5cc9f1f873f7f051",
+     "triangles": 1000
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/military-drones/damaged/combat-robot.glb",
+    "bytes": 238524,
+    "sha256": "dc11ed70c029c6fceb8863fced44793edbe2958708c2aee38986dbca01fe388b"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-drones/damaged-light/combat-robot.glb",
+    "bytes": 291040,
+    "sha256": "24878339212389953021b75c76a6be554a4dfbb809ffda6c30c412cd26e19efb",
+    "triangles": 4736
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-drones/combat-robot.glb",
+     "sha256": "58567ec622be357c6ea503a3c36795223c2c93c05b88d062eace18347817ec80",
+     "triangles": 4736
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-drones/damaged-light/combat-robot.glb",
+     "sha256": "24878339212389953021b75c76a6be554a4dfbb809ffda6c30c412cd26e19efb",
+     "triangles": 4736
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-drones/damaged/combat-robot.glb",
+     "sha256": "dc11ed70c029c6fceb8863fced44793edbe2958708c2aee38986dbca01fe388b",
+     "triangles": 4128
+    }
+   },
+   "size": {
+    "width": 1.634,
+    "height": 2.091,
+    "length": 2.72
+   },
+   "bounds": {
+    "min": [
+     -0.817,
+     0,
+     -1.33
+    ],
+    "max": [
+     0.817,
+     2.09,
+     1.39
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Track_L",
+     "parent": "Hull",
+     "pivot": [
+      0.61,
+      0.39,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L1",
+     "parent": "Hull",
+     "pivot": [
+      0.61,
+      0.34,
+      -0.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L2",
+     "parent": "Hull",
+     "pivot": [
+      0.61,
+      0.34,
+      -0.1333
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L3",
+     "parent": "Hull",
+     "pivot": [
+      0.61,
+      0.34,
+      0.1333
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L4",
+     "parent": "Hull",
+     "pivot": [
+      0.61,
+      0.34,
+      0.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Sprocket_L",
+     "parent": "Hull",
+     "pivot": [
+      0.61,
+      0.31,
+      1.09
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Idler_L",
+     "parent": "Hull",
+     "pivot": [
+      0.61,
+      0.25,
+      -1.05
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Roller_L1",
+     "parent": "Hull",
+     "pivot": [
+      0.61,
+      0.51,
+      -0.2667
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Roller_L2",
+     "parent": "Hull",
+     "pivot": [
+      0.61,
+      0.51,
+      0.2613
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Track_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.61,
+      0.39,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R1",
+     "parent": "Hull",
+     "pivot": [
+      -0.61,
+      0.34,
+      -0.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R2",
+     "parent": "Hull",
+     "pivot": [
+      -0.61,
+      0.34,
+      -0.1333
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R3",
+     "parent": "Hull",
+     "pivot": [
+      -0.61,
+      0.34,
+      0.1333
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R4",
+     "parent": "Hull",
+     "pivot": [
+      -0.61,
+      0.34,
+      0.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Sprocket_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.61,
+      0.31,
+      1.09
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Idler_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.61,
+      0.25,
+      -1.05
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Roller_R1",
+     "parent": "Hull",
+     "pivot": [
+      -0.61,
+      0.51,
+      -0.2667
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Roller_R2",
+     "parent": "Hull",
+     "pivot": [
+      -0.61,
+      0.51,
+      0.2613
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Mount",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.89,
+      -0.1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Barrel",
+     "parent": "Mount",
+     "pivot": [
+      0,
+      1.31,
+      -0.1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Muzzle",
+     "parent": "Barrel",
+     "pivot": [
+      0,
+      1.36,
+      0.94
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Gunner",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.89,
+      -0.65
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Mast",
+     "parent": "Hull",
+     "pivot": [
+      0.28,
+      0.89,
+      -0.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Camera",
+     "parent": "Mast",
+     "pivot": [
+      0.28,
+      1.65,
+      -0.58
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.89,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      -0.4,
+      0.67,
+      -1.2
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1.2,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_L2",
+      "Wheel_L3",
+      "Wheel_L4",
+      "Sprocket_L",
+      "Idler_L",
+      "Wheel_R1",
+      "Wheel_R2",
+      "Wheel_R3",
+      "Wheel_R4",
+      "Sprocket_R",
+      "Idler_R"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.6,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_L2",
+      "Wheel_L3",
+      "Wheel_L4",
+      "Sprocket_L",
+      "Idler_L",
+      "Wheel_R1",
+      "Wheel_R2",
+      "Wheel_R3",
+      "Wheel_R4",
+      "Sprocket_R",
+      "Idler_R"
+     ]
+    },
+    {
+     "name": "TurretSweep",
+     "duration": 6,
+     "loop": true,
+     "nodes": [
+      "Mount"
+     ]
+    },
+    {
+     "name": "GunElevate",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Barrel"
+     ]
+    },
+    {
+     "name": "Fire",
+     "duration": 0.8,
+     "loop": false,
+     "nodes": [
+      "Barrel"
+     ]
+    },
+    {
+     "name": "MastScan",
+     "duration": 6,
+     "loop": true,
+     "nodes": [
+      "Mast"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Track",
+     "color": "#2b2c2c"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Paint2",
+     "color": "#3d452c"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Paint1",
+     "color": "#5a6240"
+    },
+    {
+     "name": "Paint3",
+     "color": "#7a7450"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Insignia",
+     "color": "#c9c4b0"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-combat-robot",
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/military-drones/side/combat-robot.png",
+     "width": 87,
+     "height": 70,
+     "mask": "./assets/free/warlike/military-drones/masks/side/combat-robot.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/military-drones/top/combat-robot.png",
+     "width": 53,
+     "height": 88,
+     "mask": "./assets/free/warlike/military-drones/masks/top/combat-robot.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/military-drones/iso/combat-robot.png",
+     "width": 96,
+     "height": 97,
+     "mask": "./assets/free/warlike/military-drones/masks/iso/combat-robot.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-drone-mule-robot",
+   "name": "Robot mule 6×6",
+   "category": "Vehicles",
+   "role": "ugv",
+   "glb": {
+    "url": "./assets/free/warlike/military-drones/mule-robot.glb",
+    "bytes": 249928,
+    "sha256": "540eaa5e3cb0669a1b961ebaac7388025e8895e6a8a0961eab75a11e37d5748c",
+    "triangles": 4314
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/military-drones/lod1/mule-robot.glb",
+     "bytes": 105452,
+     "sha256": "3849980700424f5157c51ec2f48cd6ee5b7f3134d0be85ce9489d9ea53d4fdea",
+     "triangles": 1614
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/military-drones/lod2/mule-robot.glb",
+     "bytes": 53392,
+     "sha256": "dfa10c02e77048bd16879ba977025218662c3f4b48f377d5218cb18283955fa8",
+     "triangles": 656
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/military-drones/damaged/mule-robot.glb",
+    "bytes": 201176,
+    "sha256": "49a7992cb90db9bbbe8bf2bb920d4bf84ce774cc214ff0b7c5281c7b21690634"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-drones/damaged-light/mule-robot.glb",
+    "bytes": 217172,
+    "sha256": "81eefb162b62120cc91d27d4f3320cd2dc73b65a18e06f86e2b00138f42a6801",
+    "triangles": 3674
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-drones/mule-robot.glb",
+     "sha256": "540eaa5e3cb0669a1b961ebaac7388025e8895e6a8a0961eab75a11e37d5748c",
+     "triangles": 4314
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-drones/damaged-light/mule-robot.glb",
+     "sha256": "81eefb162b62120cc91d27d4f3320cd2dc73b65a18e06f86e2b00138f42a6801",
+     "triangles": 3674
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-drones/damaged/mule-robot.glb",
+     "sha256": "49a7992cb90db9bbbe8bf2bb920d4bf84ce774cc214ff0b7c5281c7b21690634",
+     "triangles": 3586
+    }
+   },
+   "size": {
+    "width": 1.564,
+    "height": 1.691,
+    "length": 2.875
+   },
+   "bounds": {
+    "min": [
+     -0.782,
+     0,
+     -1.425
+    ],
+    "max": [
+     0.782,
+     1.691,
+     1.45
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L1",
+     "parent": "Hull",
+     "pivot": [
+      0.62,
+      0.26,
+      1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L2",
+     "parent": "Hull",
+     "pivot": [
+      0.62,
+      0.26,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L3",
+     "parent": "Hull",
+     "pivot": [
+      0.62,
+      0.26,
+      -1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R1",
+     "parent": "Hull",
+     "pivot": [
+      -0.62,
+      0.26,
+      1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R2",
+     "parent": "Hull",
+     "pivot": [
+      -0.62,
+      0.26,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R3",
+     "parent": "Hull",
+     "pivot": [
+      -0.62,
+      0.26,
+      -1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Mast",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.69,
+      1.1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Camera",
+     "parent": "Mast",
+     "pivot": [
+      0,
+      1.36,
+      1.22
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.7,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.72,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Stretcher",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.8,
+      -0.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.5,
+      -1.45
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1.2,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_L2",
+      "Wheel_L3",
+      "Wheel_R1",
+      "Wheel_R2",
+      "Wheel_R3"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.6,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_L2",
+      "Wheel_L3",
+      "Wheel_R1",
+      "Wheel_R2",
+      "Wheel_R3"
+     ]
+    },
+    {
+     "name": "MastScan",
+     "duration": 6,
+     "loop": true,
+     "nodes": [
+      "Mast"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Paint3",
+     "color": "#7a7450"
+    },
+    {
+     "name": "Paint1",
+     "color": "#5a6240"
+    },
+    {
+     "name": "Paint2",
+     "color": "#3d452c"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Wood",
+     "color": "#6b4a2a"
+    },
+    {
+     "name": "Canvas",
+     "color": "#6a6a4a"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-mule-robot",
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/military-drones/side/mule-robot.png",
+     "width": 92,
+     "height": 55,
+     "mask": "./assets/free/warlike/military-drones/masks/side/mule-robot.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/military-drones/top/mule-robot.png",
+     "width": 52,
+     "height": 92,
+     "mask": "./assets/free/warlike/military-drones/masks/top/mule-robot.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/military-drones/iso/mule-robot.png",
+     "width": 91,
+     "height": 78,
+     "mask": "./assets/free/warlike/military-drones/masks/iso/mule-robot.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-drone-sea-drone",
+   "name": "Drone naval de surface",
+   "category": "Vehicles",
+   "role": "usv",
+   "glb": {
+    "url": "./assets/free/warlike/military-drones/sea-drone.glb",
+    "bytes": 31772,
+    "sha256": "2732b8c23df991f50920d5309950aea86aad4479456e8f9d5bbc784d965873cd",
+    "triangles": 452
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/military-drones/lod1/sea-drone.glb",
+     "bytes": 30488,
+     "sha256": "466489e2017c7c90a2dcdeffcc3cb0a87032d563ab8f18f7cf947baf26b70a20",
+     "triangles": 416
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/military-drones/lod2/sea-drone.glb",
+     "bytes": 14436,
+     "sha256": "462024202e6612706a8998033ca1d6f3c61d14ba651fbce80d16afb786b6ab5f",
+     "triangles": 132
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/military-drones/damaged/sea-drone.glb",
+    "bytes": 28864,
+    "sha256": "65690facc027eb4cfc95eb42ebfb3117d0d1a096d59674f1afee4e3cda5beb4e"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-drones/damaged-light/sea-drone.glb",
+    "bytes": 32392,
+    "sha256": "e125a64f52e8cf45bcd2b11587aea6781f742883631d3df1694b897db5c071d0",
+    "triangles": 452
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-drones/sea-drone.glb",
+     "sha256": "2732b8c23df991f50920d5309950aea86aad4479456e8f9d5bbc784d965873cd",
+     "triangles": 452
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-drones/damaged-light/sea-drone.glb",
+     "sha256": "e125a64f52e8cf45bcd2b11587aea6781f742883631d3df1694b897db5c071d0",
+     "triangles": 452
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-drones/damaged/sea-drone.glb",
+     "sha256": "65690facc027eb4cfc95eb42ebfb3117d0d1a096d59674f1afee4e3cda5beb4e",
+     "triangles": 452
+    }
+   },
+   "size": {
+    "width": 1.44,
+    "height": 1.68,
+    "length": 5.65
+   },
+   "bounds": {
+    "min": [
+     -0.72,
+     0,
+     -2.85
+    ],
+    "max": [
+     0.72,
+     1.68,
+     2.8
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Mast",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.78,
+      -0.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Camera",
+     "parent": "Mast",
+     "pivot": [
+      0,
+      1.6,
+      -0.46
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Jet",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.3,
+      -2.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Payload",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.55,
+      1.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Waterline",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.3,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Wake",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.3,
+      -2.9
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "JetTurn",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Jet"
+     ]
+    },
+    {
+     "name": "MastScan",
+     "duration": 6,
+     "loop": true,
+     "nodes": [
+      "Mast"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Paint1",
+     "color": "#5a6240"
+    },
+    {
+     "name": "Paint2",
+     "color": "#3d452c"
+    },
+    {
+     "name": "Paint3",
+     "color": "#7a7450"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Insignia",
+     "color": "#c9c4b0"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-sea-drone",
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/military-drones/side/sea-drone.png",
+     "width": 181,
+     "height": 55,
+     "mask": "./assets/free/warlike/military-drones/masks/side/sea-drone.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/military-drones/top/sea-drone.png",
+     "width": 47,
+     "height": 181,
+     "mask": "./assets/free/warlike/military-drones/masks/top/sea-drone.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/military-drones/iso/sea-drone.png",
+     "width": 138,
+     "height": 90,
+     "mask": "./assets/free/warlike/military-drones/masks/iso/sea-drone.png"
+    }
+   }
+  }
+ ]
+}

@@ -4,9 +4,25 @@ import {warlikeCharacterModels3d} from './warlike-characters.js';
 import {warlikeMilitaryModels3d} from './warlike-military.js';
 import {warlikeVehicleModels3d} from './warlike-vehicles.js';
 import {warlikeCreatureModels3d} from './warlike-creatures.js';
+import {warlikeAircraftModels3d} from './warlike-aircraft.js';
+import {warlikeAirportModels3d} from './warlike-airport.js';
+import {warlikeArtilleryModels3d} from './warlike-artillery.js';
+import {warlikeCivilianVehicleModels3d} from './warlike-civilian-vehicles.js';
+import {warlikeDroneModels3d} from './warlike-drones.js';
+import {warlikeRailModels3d} from './warlike-rail.js';
+import {warlikeShipModels3d} from './warlike-ships.js';
+import {warlikeStructureModels3d} from './warlike-structures.js';
 import {warlikeOriginalSprites2d} from './warlike-originals-2d.js';
 import {warlikeCreatureSprites2d} from './warlike-creatures-2d.js';
 import {warlikeVehicleSprites2d} from './warlike-vehicles-2d.js';
+import {warlikeAircraftSprites2d} from './warlike-aircraft-2d.js';
+import {warlikeAirportSprites2d} from './warlike-airport-2d.js';
+import {warlikeArtillerySprites2d} from './warlike-artillery-2d.js';
+import {warlikeCivilianVehicleSprites2d} from './warlike-civilian-vehicles-2d.js';
+import {warlikeDroneSprites2d} from './warlike-drones-2d.js';
+import {warlikeRailSprites2d} from './warlike-rail-2d.js';
+import {warlikeShipSprites2d} from './warlike-ships-2d.js';
+import {warlikeStructureSprites2d} from './warlike-structures-2d.js';
 // Expand only explicitly declared local state resources; existing IDs always win.
 export function expandAssetStates(records){
  const ids=new Set(records.map(a=>a.id)),out=[...records];
@@ -27,5 +43,5 @@ export function expandAssetStates(records){
  }
  return out;
 }
-export const warlikeRegistryModels3d=expandAssetStates([...warlikeOriginalModels3d,...warlikeCharacterModels3d,...warlikeMilitaryModels3d,...warlikeVehicleModels3d,...warlikeCreatureModels3d]);
-export const warlikeRegistrySprites2d=expandAssetStates([...warlikeOriginalSprites2d,...warlikeCreatureSprites2d,...warlikeVehicleSprites2d]);
+export const warlikeRegistryModels3d=expandAssetStates([...warlikeOriginalModels3d,...warlikeCharacterModels3d,...warlikeMilitaryModels3d,...warlikeVehicleModels3d,...warlikeCreatureModels3d,...warlikeAircraftModels3d,...warlikeAirportModels3d,...warlikeArtilleryModels3d,...warlikeCivilianVehicleModels3d,...warlikeDroneModels3d,...warlikeRailModels3d,...warlikeShipModels3d,...warlikeStructureModels3d]);
+export const warlikeRegistrySprites2d=expandAssetStates([...warlikeOriginalSprites2d,...warlikeCreatureSprites2d,...warlikeVehicleSprites2d,...warlikeAircraftSprites2d,...warlikeAirportSprites2d,...warlikeArtillerySprites2d,...warlikeCivilianVehicleSprites2d,...warlikeDroneSprites2d,...warlikeRailSprites2d,...warlikeShipSprites2d,...warlikeStructureSprites2d]);

@@ -58,3 +58,42 @@ Sources dans `scripts/assets/warlike-vehicles/` : `kit.mjs` (nœuds, peinture, c
 - **Pas de textures** : couleurs de matériaux seulement, comme le reste de la collection militaire.
 - 30 à 105 appels de dessin par véhicule au LOD 0 (un par pièce et par matériau) : c'est le prix des pièces indépendantes.
 - Les épaves ne sont pas animées et n'ont pas de LOD.
+
+## Lot MIL.03 — Véhicules terrestres (12)
+
+Recette : `scripts/assets/warlike-vehicles/land.mjs`, même kit et mêmes sorties que le lot MIL.02 (GLB, LOD 1 et 2, épave, profil / dessus / isométrie à 32 px par mètre). Pack `warlike-military-land`.
+
+| Identifiant | Véhicule | Pièces mobiles propres | Clips en plus de `Drive`, `Reverse`, `Steer` |
+|---|---|---|---|
+| `military-jeep` | Jeep militaire | `Windshield` | `WindshieldFold` |
+| `light-tactical-vehicle` | Véhicule tactique léger | quatre portes, `Hatch_Commander` | `DoorsOpen`, `HatchOpen` |
+| `military-motorbike` | Moto militaire | `Fork`, `Wheel_F`, `Wheel_B` | — |
+| `military-quad` | Quad militaire | `Handlebar` | — |
+| `transport-truck` | Camion de transport 6×6 bâché | `Door_L/R`, `Tailgate` | `DoorsOpen`, `TailgateOpen` |
+| `tanker-truck` | Camion-citerne 6×6 | `HoseReel`, `Manhole1…3` | `DoorsOpen`, `HoseUnreel`, `ManholesOpen` |
+| `military-ambulance` | Ambulance militaire | `RearDoor_L/R` | `DoorsOpen`, `RearDoorsOpen` |
+| `armored-jeep` | Jeep blindée | `Cupola`, `Barrel`, quatre portes | `DoorsOpen`, `TurretSweep`, `GunElevate`, `Fire`, `HatchOpen` |
+| `military-pickup` | Pickup militaire armé | `Mount`, `Barrel`, `Tailgate` | `DoorsOpen`, `TailgateOpen`, `TurretSweep`, `GunElevate`, `Fire` |
+| `mrap` | MRAP à coque en V | `Cupola`, `Barrel`, `RearDoor` | `DoorsOpen`, `TurretSweep`, `GunElevate`, `Fire`, `HatchOpen` |
+| `supply-truck` | Camion de ravitaillement 8×8 | `CraneBase`, `CraneBoom`, `Tailgate` | `DoorsOpen`, `TailgateOpen`, `CraneTurn`, `CraneLift` |
+| `workshop-truck` | Camion-atelier 6×6 | `Shutter_L/R`, `RearDoor`, `LampMast` | `DoorsOpen`, `ShuttersOpen`, `LampSweep` |
+
+- Direction : les roues avant pendent d'un nœud `Steer_L` / `Steer_R` (la fourche `Fork` sur la moto) qui tourne autour de Y ; `Drive` fait tourner les roues, `Steer` les braque. Le jeu déplace le véhicule.
+- Sockets communs : `Socket_Driver`, `Socket_Exhaust` ; selon le rôle `Socket_Commander`, `Socket_Passengers`, `Socket_Cargo`, `Socket_Gunner`, `Socket_Muzzle`, `Socket_Hose`, `Socket_Hook`, `Socket_Stretcher`, `Socket_Workbench`, `Socket_Lamp`.
+- L'ambulance porte un marquage médical fictif (croix verte sur fond blanc, matériau `MedicMark`), pas un emblème protégé.
+- Les modèles Kit 2 correspondants (`scout-jeep`, `patrol-4x4`, `motorbike`, `quad-bike`, `military-truck`, `fuel-tanker`, `ambulance`) restent en place, identifiants et chemins inchangés.
+- Non vérifié en navigateur : rendu, lecture des clips et échange de palettes dans l'éditeur.
+
+## Empreintes, Prefabs, Animator Controllers et données pour la 2D
+
+- **SHA-256** : chaque entrée du catalogue (`js/assets/warlike-vehicles.js`) porte `bytes` et `sha256` pour le modèle, ses deux LOD et son épave.
+- **Clip `Idle`** : chaque véhicule a un vrai clip `Idle` qui tient la pose de repos ; c'est l'état par défaut de son Controller.
+- **Prefab natif** : `nativePrefab` au format déjà lu par Engine (`mesh3d`, `model3dId`, `animatorGraph`). Glissé dans une scène, le véhicule arrive avec son Animator configuré.
+- **Animator Controllers** : `warlikeVehicleAnimatorControllers`, au format des Controllers de projet (`{id, name, revision, graph}`). Les véhicules qui ont les mêmes clips partagent un Controller ; chaque Prefab en reçoit une copie modifiable.
+  - Un état par clip réel, aucun clip inventé. `Idle` en entrée.
+  - `Drive` et `Reverse` suivent la vitesse mesurée par le moteur (`speed`) et le Bool `reverse`.
+  - Boucles et poses tenues (`steer`, `turretSweep`, `doorsOpen`, `hatchOpen`…) : un Bool par clip. `fire` : un Trigger, retour automatique à `Idle`.
+  - In-Place (`rootMotion: false`) : aucun clip ne déplace `Hull`.
+  - Limite connue : une seule machine à états, donc un seul clip à la fois (rouler et tourner la tourelle en même temps demande des couches Animator par pièce — besoin transmis à ChatGPT).
+- **Métadonnées communes** : `assets/free/warlike/military-vehicles/metadata.json` (`warlike.master-models.v1`) décrit chaque modèle maître : fichiers et empreintes, dimensions, nœuds avec parent et pivot, clips avec les nœuds animés, matériaux, sprites, Controller, et les 15 palettes une seule fois (7 factions, 4 terrains, usé, boue, noir, bleu).
+- **Masques de matériaux** : `masks/<vue>/<id>.png`, même taille que le sprite. Rouge, vert, bleu = Paint1, Paint2, Paint3 ; blanc = Insignia. Une palette se pose par-dessus le sprite sans dupliquer d'image. `python3 scripts/assets/render-warlike-vehicles.py --masks`.

@@ -13,5 +13,5 @@ if(clipName!=='rest'&&!clip)throw Error('clip '+clipName);
 // A static prop (no rig) is dumped as it is.
 const parts=g.rig?deformGlbParts(g,sampleRigPose(g.rig,clip,clip?Number(timeArg)*clip.duration:0,{loop:false})):g.parts.map(p=>p.vertices);
 const index=[];const chunks=[];
-parts.forEach((v,i)=>{index.push({color:g.parts[i].color,count:v.length/6});chunks.push(Buffer.from(new Float32Array(v).buffer))});
+parts.forEach((v,i)=>{index.push({name:g.parts[i].materialName,color:g.parts[i].color,count:v.length/6});chunks.push(Buffer.from(new Float32Array(v).buffer))});
 writeFileSync(out+'.bin',Buffer.concat(chunks));writeFileSync(out+'.json',JSON.stringify({index,scale:g.normalizationScale,center:g.normalizationCenter}));

@@ -68,7 +68,7 @@ Il leur manque : LOD 1 et LOD 2, collider recommandé dans le catalogue.
 |---|---|---|---|---|
 | 01 Infanterie | 20 | 12 | 2 | 6 |
 | 02 Chars et blindés | 14 | 0 | 3 | 11 |
-| 03 Véhicules terrestres | 12 | 0 | 7 | 5 |
+| 03 Véhicules terrestres | 12 | 12 (lot MIL.03, `warlike-military-land`) | 0 | 0 |
 | 04 Artillerie | 8 | 0 | 2 | 6 |
 | 05 Défense antiaérienne et surveillance | 8 | 0 | 0 | 8 |
 | 06 Hélicoptères | 8 | 0 | 2 | 6 |

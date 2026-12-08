@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {parseGlb,realModels3d} from '../js/assets/real-models-3d.js';
-import {sampleRigPose} from '../js/core/gltf-animation.js';
+import {sampleRigPose,deformGlbParts} from '../js/core/gltf-animation.js';
 import {modelMaterials} from '../js/core/model-material-colors.js';
 import {warlikeWeaponModels3d as all,warlikeWeaponAnimatorControllers as controllers} from '../js/assets/warlike-weapons.js';
 import {warlikeWeaponSprites2d as sprites} from '../js/assets/warlike-weapons-2d.js';
@@ -62,4 +62,12 @@ test('the long guns the soldiers hold fit their existing two-handed holds: butt 
  // Holds of rifle-grip.mjs, in the weapon frame: butt about .32 m behind the palm, support hand .21 to .39 m ahead of it.
  for(const id of ['assault-rifle-k','assault-rifle-b','carbine-m','carbine-m-suppressed','marksman-rifle','light-machine-gun','heavy-machine-gun','grenade-launcher']){const g=await load(of(id).url),butt=world(g,null,0,'Socket_Stock')[14],hand=world(g,null,0,'Socket_Support');
   assert.ok(butt<-.3&&butt>-.365,id+' butt '+butt.toFixed(3));assert.ok(hand[14]>=.2&&hand[14]<=.42,id+' support hand '+hand[14].toFixed(3));assert.ok(hand[13]>0&&hand[13]<.06,id+' under the handguard '+hand[13].toFixed(3))}
+});
+
+test('a bipod hangs from a mount that touches the weapon: no hinge floating under the barrel',async()=>{
+ for(const id of ['marksman-rifle','sniper-rifle','anti-materiel-rifle','light-machine-gun','heavy-machine-gun']){const g=await load(of(id).url),n=node(g,'Bipod'),pose=deformGlbParts(g,sampleRigPose(g.rig,null,0,{loop:false})),S=g.normalizationScale,C=g.normalizationCenter,zb=world(g,null,0,'Bipod')[14];
+  let top=-9,hull=[];g.parts.forEach((p,i)=>{const v=pose[i];for(let k=0;k<v.length;k+=6){const x=v[k]*S+C[0],y=v[k+1]*S+C[1],z=v[k+2]*S+C[2];if(p.motion?.nodeIndex===n)top=Math.max(top,y);else if(Math.abs(z-zb)<.02&&Math.abs(x)<.03)hull.push(y)}});
+  assert.ok(hull.length>8,id+' has a mount at the bipod');assert.ok(Math.min(...hull)<=top+.002,id+' the mount reaches the hinge ('+Math.min(...hull).toFixed(3)+' / '+top.toFixed(3)+')');
+  // The mount is continuous up to the bore: no gap larger than 12 mm between consecutive heights.
+  const ys=[...new Set(hull.map(y=>+y.toFixed(3)))].sort((a,b)=>a-b).filter(y=>y>=top-.002&&y<=.07);for(let i=1;i<ys.length;i++)assert.ok(ys[i]-ys[i-1]<.02,id+' gap in the mount between '+ys[i-1]+' and '+ys[i])}
 });

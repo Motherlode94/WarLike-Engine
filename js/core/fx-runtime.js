@@ -64,17 +64,22 @@ export function tickFxRuntime(entities,dt,mode='2d'){
  // Simulation Space = Local: the particles travel with their emitter.
  if(shifts.size)for(const p of fxRuntime.particles){const shift=p.anchorId!=null&&shifts.get(p.anchorId);if(shift){p.x+=shift[0];p.y+=shift[1];p.z=Math.max(0,p.z+shift[2])}}
 }
-export function drawFx2d(ctx,camera,width,height,entities=[]){
+/**
+ * `only` (selective 2D lighting): draw the particles that pass `only.particle(p)`, and the rings, shields and
+ * screen shake only when `only.extras` is true. Without it everything is drawn, as before.
+ */
+export function drawFx2d(ctx,camera,width,height,entities=[],only=null){
  ctx.save();ctx.translate(camera.x,camera.y);ctx.scale(camera.zoom,camera.zoom);
- for(const p of fxRuntime.particles){if(p.mode!=='2d')continue;const fade=p.renderAlpha??1-p.age/p.life,r=Math.max(.01,p.renderSize??p.size*(.65+fade*.6)),color=p.renderColor||p.color;ctx.globalCompositeOperation=p.kind==='smoke'?'source-over':'lighter';ctx.globalAlpha=fade*.8;
+ const extras=!only||only.extras!==false;
+ for(const p of fxRuntime.particles){if(p.mode!=='2d'||only?.particle&&!only.particle(p))continue;const fade=p.renderAlpha??1-p.age/p.life,r=Math.max(.01,p.renderSize??p.size*(.65+fade*.6)),color=p.renderColor||p.color;ctx.globalCompositeOperation=p.kind==='smoke'?'source-over':'lighter';ctx.globalAlpha=fade*.8;
   const glow=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,r*2.5);glow.addColorStop(0,color);glow.addColorStop(.25,color+'bb');glow.addColorStop(1,color+'00');ctx.fillStyle=glow;ctx.beginPath();ctx.arc(p.x,p.y,r*2.5,0,Math.PI*2);ctx.fill();
   if(p.trail?.length){ctx.strokeStyle=color;ctx.lineWidth=Math.max(1,r*.4);ctx.beginPath();ctx.moveTo(p.trail[0].x,p.trail[0].y);for(const point of p.trail)ctx.lineTo(point.x,point.y);ctx.lineTo(p.x,p.y);ctx.stroke()}
   if(p.kind==='electric'){ctx.strokeStyle='#e2f8ff';ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(p.x-p.vx*.025,p.y-p.vy*.025);ctx.lineTo(p.x,p.y);ctx.stroke()}
  }
- ctx.globalCompositeOperation='lighter';for(const ring of fxRuntime.rings){if(ring.mode!=='2d')continue;const t=ring.age/ring.life;ctx.globalAlpha=(1-t)*.8;ctx.strokeStyle=ring.color;ctx.shadowColor=ring.color;ctx.shadowBlur=12;ctx.lineWidth=2+3*(1-t);ctx.beginPath();ctx.arc(ring.x,ring.y,Math.max(1,ring.radius*t),0,Math.PI*2);ctx.stroke()}
- for(const o of entities){if(!(o.heroState?.shield>0)||o.visible===false)continue;ctx.globalAlpha=.5;ctx.strokeStyle=fxColor(o.superhero?.color);ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=12;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(o.x+o.w/2,o.y+o.h/2,o.w*.72,o.h*.66,0,0,Math.PI*2);ctx.stroke()}
+ ctx.globalCompositeOperation='lighter';for(const ring of extras?fxRuntime.rings:[]){if(ring.mode!=='2d')continue;const t=ring.age/ring.life;ctx.globalAlpha=(1-t)*.8;ctx.strokeStyle=ring.color;ctx.shadowColor=ring.color;ctx.shadowBlur=12;ctx.lineWidth=2+3*(1-t);ctx.beginPath();ctx.arc(ring.x,ring.y,Math.max(1,ring.radius*t),0,Math.PI*2);ctx.stroke()}
+ for(const o of extras?entities:[]){if(!(o.heroState?.shield>0)||o.visible===false)continue;ctx.globalAlpha=.5;ctx.strokeStyle=fxColor(o.superhero?.color);ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=12;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(o.x+o.w/2,o.y+o.h/2,o.w*.72,o.h*.66,0,0,Math.PI*2);ctx.stroke()}
  ctx.restore();
- if(fxRuntime.shake>0){ctx.save();ctx.globalAlpha=fxRuntime.shake*.075;ctx.fillStyle='#b3efff';ctx.fillRect(0,0,width,height);ctx.restore()}
+ if(extras&&fxRuntime.shake>0){ctx.save();ctx.globalAlpha=fxRuntime.shake*.075;ctx.fillStyle='#b3efff';ctx.fillRect(0,0,width,height);ctx.restore()}
 }
 
 export function sampleFxCurve(points,time,fallback=1){

@@ -1,0 +1,35 @@
+name: Selection and Manipulation Browser Certification
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  selection-manipulation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock
+      - run: bash .github/scripts/install-chromium.sh
+      - run: npm run build:runtime
+      - name: Selection, subtree rollback, history and compatibility regressions
+        run: node --test tests/editor-transform-snapshot.test.mjs tests/mouse-selection.test.mjs tests/entity-selection.test.mjs tests/hierarchy-selection.test.mjs tests/transform-selection-roots.test.mjs tests/history-empty-selection.test.mjs tests/local-transform-editor.test.mjs tests/ci-generated-files.test.mjs
+      - name: Real mouse selection, manipulation, cancellation, history and persistence
+        run: node scripts/test-selection-manipulation-browser.mjs
+      - name: Legacy and current 2D and 3D projects
+        run: node scripts/test-authoring-integrity-browser.mjs
+      - name: Gizmo regression from CERT.04
+        run: node scripts/test-gizmos-transform-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: selection-manipulation-browser
+          path: |
+            .validation-tools/selection-manipulation/
+            .validation-tools/authoring-integrity/
+            .validation-tools/gizmos-transform/
+          if-no-files-found: warn

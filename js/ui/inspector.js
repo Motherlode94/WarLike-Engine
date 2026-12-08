@@ -45,7 +45,7 @@ import {defaultRigidbody3d,applyImpulse3d} from '../core/physics-3d.js';
 import {renderSequenceEditor} from './logic-sequence-editor.js';
 import {workspace} from '../core/workspaces.js';
 import {lightTypes,validColor,lightShadowType,lightShadowStrength} from '../core/lighting.js';
-import {light2dSettings} from '../core/light-2d.js';
+import {light2dSettings,LIGHT2D_LAYERS,LIGHT2D_OBJECT_LAYERS,lightLayerOf2d,lights2dActive} from '../core/light-2d.js';
 import {tagsOf,setTags,sceneTags} from '../core/object-tags.js';
 import {soundChoices,importSoundFile,previewSound,audioClips} from '../core/audio-sources.js';
 import {isProceduralLoop,proceduralLoopLabel} from '../core/procedural-loops.js';
@@ -186,6 +186,15 @@ function renderLight3d(body,o){
   :'8 lumières proches rendues à la fois. Ombres : 8 cases par image (Spot = 1, Point = 6), lumières les plus proches d’abord ; « Ombres 3D » doit être actif dans la qualité.';
  body.append(tip);
 }
+const LIGHT2D_LAYER_LABELS={auto:'Auto',background:'Arrière-plan',tilemaps:'Tilemaps',sprites:'Sprites',props:'Décors',effects:'Effets',hud:'HUD',unlit:'Non éclairé'};
+// LIGHT.2D.01: which light layer a renderer is drawn in (shown when the 2D scene has a Light 2D).
+function renderLightLayer2d(body,o){
+ const line=document.createElement('div');line.className='property-row';const title=document.createElement('label');title.textContent='Light Layer';const select=document.createElement('select');select.id='inspector-light-layer-'+(++inspectorFieldSerial);title.htmlFor=select.id;select.disabled=state.playing;select.setAttribute('aria-label','Couche d’éclairage 2D');
+ for(const v of LIGHT2D_OBJECT_LAYERS){const option=document.createElement('option');option.value=v;option.textContent=v==='auto'?'Auto ('+LIGHT2D_LAYER_LABELS[lightLayerOf2d({...o,lightLayer2d:'auto'})]+')':LIGHT2D_LAYER_LABELS[v];select.append(option)}
+ select.value=LIGHT2D_OBJECT_LAYERS.includes(o.lightLayer2d)?o.lightLayer2d:'auto';
+ select.onchange=()=>{if(select.value==='auto')delete o.lightLayer2d;else o.lightLayer2d=select.value;record('Light Layer 2D');notify()};
+ line.append(title,select);body.append(line);
+}
 // URP Light 2D: radii in metres (64 px = 1 m) as Unity shows them, angles in degrees.
 function renderLight2d(body,o){
  const c=o.light2d,row=(label,control)=>{const line=document.createElement('div');line.className='property-row';const title=document.createElement('label');title.textContent=label;control.id='inspector-light2d-'+(++inspectorFieldSerial);title.htmlFor=control.id;line.append(title,control);body.append(line);return control};
@@ -203,6 +212,12 @@ function renderLight2d(body,o){
  const tip=document.createElement('p');tip.className='inspector-note';
  tip.textContent=c.lightType==='global'?'Global : couleur ambiante de toute la scène 2D. Sans Global Light 2D, ce qui n’est pas éclairé par un Spot reste noir (comme URP). Une intensité 1 laisse les sprites inchangés.':'Spot : part du pivot de l’objet, le cône suit sa rotation (vers le haut à 0°). 360° = tout autour. La lumière ne peut pas rendre un sprite plus clair que sa couleur d’origine : baisse la Global Light 2D pour voir les Spots.';
  body.append(tip);
+ // LIGHT.2D.01: the light layers this light lights (Unity's Target Sorting Layers). HUD off by default.
+ const targets=document.createElement('fieldset');targets.className='light2d-targets';targets.disabled=state.playing;const legend=document.createElement('legend');legend.textContent='Target Layers';targets.append(legend);
+ const on=light2dSettings(c).targets;
+ for(const layer of LIGHT2D_LAYERS){const label=document.createElement('label'),box=document.createElement('input');box.type='checkbox';box.checked=on.includes(layer);box.dataset.light2dTarget=layer;box.setAttribute('aria-label','La lumière 2D éclaire : '+LIGHT2D_LAYER_LABELS[layer]);
+  box.onchange=()=>{const now=light2dSettings(c).targets.filter(v=>v!==layer);c.targets=box.checked?[...now,layer]:now;commit('Target Layers')};label.append(box,' '+LIGHT2D_LAYER_LABELS[layer]);targets.append(label)}
+ body.append(targets);
  const remove=document.createElement('button');remove.type='button';remove.textContent='Retirer Light 2D';remove.disabled=state.playing;remove.onclick=()=>{delete o.light2d;record('Retirer Light 2D');notify()};body.append(remove);
 }
 function component(parent,title,build){
@@ -855,6 +870,7 @@ if(o.audioEnabled!==undefined||o.audioClip)component(root,'Audio Source',body=>{
  const preview=document.createElement('button');preview.textContent='▶ Écouter';preview.onclick=()=>previewSound(o);body.append(preview);
 });
 if(o.light2d&&typeof o.light2d==='object')component(root,'Light 2D',body=>renderLight2d(body,o));
+else if(workspace.mode==='2d'&&lights2dActive(state.entities)&&!o.audioEnabled&&!o.lightType)component(root,'Éclairage 2D',body=>renderLightLayer2d(body,o));
 if(workspace.mode==='3d'){
 if(o.lightType&&o.lightType!=='none')component(root,'Light',body=>renderLight3d(body,o));
 if(!o.collider3d&&o.collision3d!==false&&(o.assetId||!o.audioEnabled&&!o.lightType&&!o.light2d))component(root,'Box Collider 3D',body=>{

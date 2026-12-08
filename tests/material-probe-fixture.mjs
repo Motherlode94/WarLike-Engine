@@ -10,7 +10,7 @@ function png(rgba){
 export function materialProbeGlb({maps=true,normalScale=1}={}){
  const positions=[],normals=[],uv=[],indices=[],rows=16,cols=24;
  for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){const p=j/rows*Math.PI,t=i/cols*Math.PI*2,v=[Math.sin(p)*Math.cos(t),Math.cos(p),Math.sin(p)*Math.sin(t)];positions.push(...v);normals.push(...v);uv.push(i/cols,j/rows);}
- for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const a=j*(cols+1)+i,b=a+cols+1;indices.push(a,b,a+1,a+1,b,b+1);}
+ for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const a=j*(cols+1)+i,b=a+cols+1;/* glTF CCW winding, consistent with outward normals. */indices.push(a,a+1,b,a+1,b+1,b);}
  const chunks=[],views=[],accessors=[];let length=0;
  const add=(array,type,componentType)=>{const data=Buffer.from(array.buffer);views.push({buffer:0,byteOffset:length,byteLength:data.length});chunks.push(data);length+=data.length;accessors.push({bufferView:views.length-1,componentType,type,count:array.length/({VEC3:3,VEC2:2,SCALAR:1}[type])});return accessors.length-1;};
  const pos=add(new Float32Array(positions),'VEC3',5126),normal=add(new Float32Array(normals),'VEC3',5126),texcoord=add(new Float32Array(uv),'VEC2',5126),index=add(new Uint16Array(indices),'SCALAR',5123);

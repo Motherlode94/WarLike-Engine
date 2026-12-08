@@ -30,3 +30,16 @@ test('WarLike ANIMATED sprite sheet: wrong or unsafe data refused or cleaned', a
  assert.throws(()=>animatedSpriteObject({json,dataUrl:'javascript:1',id:1}),/PNG/);assert.throws(()=>animatedSpriteCell({cell:{width:0,height:5}}),/case/);
  assert.throws(()=>storedZipFiles(new Uint8Array(30)),/zip/);
 });
+
+test('native animated sheet import applies a normalized noncentral pivot, retaining legacy dimensions and placement',async()=>{
+ const {json}=await fixture();
+ const create=pivot=>animatedSpriteObject({json:{...json,pivot},dataUrl:'data:image/png;base64,AAAA',id:7,x:10,y:20});
+ const o=create({x:0,y:.75});
+ assert.deepEqual([o.x,o.y,o.w,o.h],[10,20,8,8]);
+ assert.equal(o.spriteRenderer2d.enabled,true);
+ assert.deepEqual([o.spriteRenderer2d.pivotX,o.spriteRenderer2d.pivotY],[0,.75]);
+ for(const pivot of [null,undefined,{x:-.1,y:.5},{x:.5,y:1.1},{x:'0',y:1},{x:NaN,y:0},{x:0}]){
+  assert.equal(create(pivot).spriteRenderer2d,undefined,'invalid or absent pivot preserves legacy default');
+ }
+ assert.deepEqual([create({x:1,y:0}).spriteRenderer2d.pivotX,create({x:1,y:0}).spriteRenderer2d.pivotY],[1,0]);
+});

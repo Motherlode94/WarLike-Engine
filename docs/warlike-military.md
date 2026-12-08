@@ -183,3 +183,14 @@ Position des mains : les prises existantes (`rifle-grip.mjs`) placent la crosse 
 d'appui entre 21 et 39 cm devant, sous le garde-main. Les modèles maîtres ont été ajustés pour s'y conformer (crosses
 raccourcies, garde-main du bullpup allongé) et un test de WPN.01 le vérifie ; aucune animation n'a été modifiée.
 Contrôle visuel fait hors moteur (poses Idle et Aim), pas en navigateur.
+
+## Dépendances exactes de la branche `art-3d-soldier-weapons`
+
+- Base : `special-units`, qui contient `character-prefabs`, qui contient `warlike-military-infantry` (7 commits hors `main`).
+  Ne contient pas la pile `airport`, ni VEH.01, VEH.02, VEH.03.
+- Code requis : `warlike-vehicles/kit.mjs` (déjà sur `main`) et `warlike-vehicles/weapons.mjs`, **copie identique** de celui
+  de `art-3d-wpn01` : toute correction d'arme doit être reportée dans les deux branches (c'est le cas à chaque commit).
+- Fichiers communs modifiés par la lignée : `js/assets/catalog.js`, `js/ui/visual-asset-packs.js` (conflit d'ajout attendu
+  avec la pile `airport`).
+- Fichiers régénérés : `js/assets/warlike-military.js`, `warlike-military-2d.js`, `warlike-prefabs.js`, `js/core/player-modules.js`, `runtime-files.json`.
+- Aucun registre refondu, aucune interface du moteur modifiée.

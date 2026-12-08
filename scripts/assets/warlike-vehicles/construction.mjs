@@ -187,3 +187,6 @@ export const CONSTRUCTION=[
  G('asphalt-paver','Finisseur','paver','chenilles, trémie avant à volets, table lissante arrière, poste de conduite ouvert',paver,green,1,['route','enrobé']),
  G('site-dumper','Dumper de chantier','site-dumper','petit engin à benne avant basculante, poste ouvert, arceau',siteDumper,orange,1,['transport','compact']),
 ];
+// Shared with the lots that use the same tyres, booths, beams and rams (agriculture…): they take an identical copy
+// of this file, without registering this collection.
+export {tyre,booth,beam,ram,bucket,furniture,rubberTracks,bed,roll,loop,once};

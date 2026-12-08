@@ -28,11 +28,18 @@ export function animatedSpriteComponent(json){
 }
 /** Size of one cell (the sprite's size in the scene). */
 export function animatedSpriteCell(json){const w=Math.round(Number(json?.cell?.width)),h=Math.round(Number(json?.cell?.height));if(!(w>=1&&w<=4096&&h>=1&&h<=4096))throw Error('Feuille de sprites : taille de case invalide.');return {w,h}}
+// The ANIMATED sheet pivot is normalized in cell coordinates (top-left origin).
+// Ignore malformed optional metadata rather than changing the legacy centre pivot.
+function importedSpriteRenderer(json){
+ const pivot=json?.pivot;
+ if(!pivot||typeof pivot.x!=='number'||typeof pivot.y!=='number'||!Number.isFinite(pivot.x)||!Number.isFinite(pivot.y)||pivot.x<0||pivot.x>1||pivot.y<0||pivot.y>1)return {};
+ return {spriteRenderer2d:{enabled:true,opacity:1,sortingOrder:0,pivotX:pivot.x,pivotY:pivot.y}};
+}
 /** A scene object showing the sheet with its animations. */
 export function animatedSpriteObject({json,dataUrl,id,x=120,y=100,name}){
  if(typeof dataUrl!=='string'||!dataUrl.startsWith('data:image/png;base64,'))throw Error('Feuille de sprites : image PNG manquante.');
  const {w,h}=animatedSpriteCell(json),component=animatedSpriteComponent(json);
- return {id,name:String(name||String(json.image||'Sprites').replace(/\.png$/i,'')).slice(0,80),type:'object',x,y,w,h,color:'#96a5b8',spriteDataUrl:dataUrl,spriteAnimation2d:component,animation:component.activeClip};
+ return {id,name:String(name||String(json.image||'Sprites').replace(/\.png$/i,'')).slice(0,80),type:'object',x,y,w,h,color:'#96a5b8',spriteDataUrl:dataUrl,spriteAnimation2d:component,animation:component.activeClip,...importedSpriteRenderer(json)};
 }
 /** Files of a zip written without compression (as WarLike ANIMATED writes its sprite zips). */
 export function storedZipFiles(bytes){

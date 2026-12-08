@@ -1,7 +1,7 @@
 // Discover only explicitly exported WarLike collection arrays, never arbitrary modules.
 import {readdir,readFile,writeFile} from 'node:fs/promises';
 import path from 'node:path';
-import {fileURLToPath,pathToFileURL} from 'node:url';
+import {pathToFileURL} from 'node:url';
 const root=path.resolve(import.meta.dirname,'..');
 const order3d=['warlikeOriginalModels3d','warlikeCharacterModels3d','warlikeMilitaryModels3d','warlikeVehicleModels3d','warlikeCreatureModels3d'];
 const order2d=['warlikeOriginalSprites2d','warlikeCreatureSprites2d','warlikeVehicleSprites2d'];

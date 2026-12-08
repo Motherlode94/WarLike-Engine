@@ -36,10 +36,6 @@ const categoryNames={Characters:'Personnages',Weapons:'Armes et munitions',Vehic
 const groupedPacks=new Map();for(const asset of includedModels){if(asset.collection==='WarLike Originals')continue;const key=asset.author+' / '+asset.pack;if(!groupedPacks.has(key))groupedPacks.set(key,[]);groupedPacks.get(key).push(asset)}
 const packGroups=[...groupedPacks.values()];
 const PACKS=[
- {id:'warlike-registry-all-3d',mode:'3d',name:'WarLike · Toutes les collections 3D',type:'3d',assets:()=>warlikeRegistryModels3d},
- {id:'warlike-registry-all-2d',mode:'2d',name:'WarLike · Toutes les collections 2D / 2.5D',type:'2d',assets:()=>warlikeRegistrySprites2d},
- ...collectionPacks(warlikeRegistryModels3d,'3d'),
- ...collectionPacks(warlikeRegistrySprites2d,'2d'),
  {id:'warlike-all-3d',mode:'3d',name:'WarLike',type:'3d',assets:()=>warlikeOriginalModels3d},
  {id:'warlike-kit2-3d',mode:'3d',name:'WarLike · Kit 2 · 3D',type:'3d',assets:()=>warlikeOriginalModels3d.filter(a=>a.pack==='originals-kit2')},
  ...[['nature','Nature'],['survival','Survie'],['rpg','RPG'],['adventure','Aventure'],['action','Action'],['rts','Stratégie (RTS)'],['simulation','Simulation'],['military','Militaire'],['city','Ville moderne'],['medieval','Médiéval']].map(([theme,label])=>({id:'warlike-kit2-3d-'+theme,mode:'3d',name:'WarLike · Kit 2 · 3D · '+label,type:'3d',assets:()=>warlikeOriginalModels3d.filter(a=>a.pack==='originals-kit2'&&a.theme===theme)})),
@@ -52,6 +48,10 @@ const PACKS=[
  {id:'warlike-creature-props-3d',mode:'3d',name:'WarLike · Armes des créatures · 3D',type:'3d',assets:()=>warlikeCreatureModels3d.filter(a=>a.pack==='warlike-creatures-props')},
  {id:'warlike-tactical-pack',mode:'3d',name:'WarLike · Tactical Pack',type:'3d',assets:()=>warlikeOriginalModels3d.filter(a=>a.pack==='tactical-pack')},
  ...[['Characters','Personnages'],['Ground','Véhicules terrestres'],['Aircraft','Aéronefs'],['Mechas','Mecha']].map(([family,label])=>({id:'warlike-tactical-'+family,mode:'3d',name:'WarLike · Tactical Pack · '+label,type:'3d',assets:()=>warlikeOriginalModels3d.filter(a=>a.pack==='tactical-pack'&&a.tacticalFamily===family)})),
+ {id:'warlike-registry-all-3d',mode:'3d',name:'WarLike · Toutes les collections 3D',type:'3d',assets:()=>warlikeRegistryModels3d},
+ {id:'warlike-registry-all-2d',mode:'2d',name:'WarLike · Toutes les collections 2D / 2.5D',type:'2d',assets:()=>warlikeRegistrySprites2d},
+ ...collectionPacks(warlikeRegistryModels3d,'3d'),
+ ...collectionPacks(warlikeRegistrySprites2d,'2d'),
  {id:'project-scenes',mode:'any',name:'Projet · Scènes',type:'scene',assets:()=>gameProject.scenes.length?gameProject.scenes.map(a=>({...a,sceneId:a.id,id:'scene-file-'+a.id,filename:a.id+'.scene.json'})):[{id:'scene-file-'+gameProject.activeSceneId,sceneId:gameProject.activeSceneId,name:'Scène actuelle',filename:gameProject.activeSceneId+'.scene.json'}]},
  {id:'project-scripts',mode:'any',name:'Projet · Scripts',type:'script',assets:()=>[...(gameProject.scripts||[]).map(s=>({id:s.id,scriptId:s.id,name:s.name,filename:s.name,ownerId:state.entities.find(o=>o.scripts?.includes(s.id))?.id})),...state.entities.filter(o=>o.csharpScript&&!o.csharpScript.scriptId).map(o=>({id:'script-file-'+o.id,name:o.csharpScript.name||o.name+'.cs',filename:o.csharpScript.name||o.name+'.cs',ownerId:o.id}))]},
  {id:'project-blueprints',mode:'any',name:'Projet · Blueprints',type:'blueprint',assets:()=>state.entities.flatMap(owner=>[[-1,owner.sequence],...(owner.sequences||[]).map((sequence,index)=>[index,sequence])].filter(([,sequence])=>sequence).map(([index,sequence])=>({id:'blueprint-'+owner.id+'-'+index,name:(sequence.name||sequence.event)+' · '+owner.name,ownerId:owner.id,sequenceIndex:index})))},

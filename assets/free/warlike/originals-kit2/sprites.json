@@ -506,11 +506,11 @@
  "farm-tractor": {
   "iso": {
    "height": 224,
-   "pixelsPerMetre": 57.3332,
+   "pixelsPerMetre": 56.0083,
    "width": 230
   },
   "side": {
-   "height": 184,
+   "height": 182,
    "pixelsPerMetre": 59.0869,
    "width": 230
   }

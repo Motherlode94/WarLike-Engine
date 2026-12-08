@@ -6668,10 +6668,10 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "simulation",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.6426,
-   0.7229,
+   0.7247,
    1
   ],
   "placeSize": [
@@ -6679,11 +6679,44 @@ warlikeOriginalModels3d.push(...[
    173,
    239
   ],
-  "triangles": 664,
+  "triangles": 2948,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/farm-tractor.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/farm-tractor.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Drive",
+   "Reverse",
+   "Steer",
+   "LinkageRaise"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "SteeringWheel",
+   "Wheel_L1",
+   "Wheel_L2",
+   "Wheel_R1",
+   "Wheel_R2",
+   "Linkage"
+  ],
+  "sockets": [
+   "Socket_Exhaust",
+   "Socket_Light_L",
+   "Socket_Light_R",
+   "Socket_ThreePoint",
+   "Socket_Drawbar",
+   "Socket_PTO",
+   "Socket_Driver",
+   "Socket_Camera_Cockpit",
+   "Socket_Tow"
+  ],
+  "rebuiltFrom": "farm-tractor",
+  "formerRecipe": "./assets/procedural/warlike/farm-tractor.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/farm-tractor.glb",
+   "bytes": 54612,
+   "sha256": "5ad5f8411c8b085ae8e8a5d6fe7e8c22343b8ed45ebd99643258d12991d19da2"
+  },
+  "bytes": 197644,
+  "sha256": "ab013b9d410d95f2ab14d5f072b2991f092afd56afbecbbeb175a4b9504cf928"
  },
  {
   "id": "warlike-kit2-city-bus",

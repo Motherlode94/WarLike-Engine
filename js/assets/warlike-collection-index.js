@@ -7,5 +7,25 @@ import {warlikeCreatureModels3d} from './warlike-creatures.js';
 import {warlikeOriginalSprites2d} from './warlike-originals-2d.js';
 import {warlikeCreatureSprites2d} from './warlike-creatures-2d.js';
 import {warlikeVehicleSprites2d} from './warlike-vehicles-2d.js';
-export const warlikeRegistryModels3d=[...warlikeOriginalModels3d,...warlikeCharacterModels3d,...warlikeMilitaryModels3d,...warlikeVehicleModels3d,...warlikeCreatureModels3d];
-export const warlikeRegistrySprites2d=[...warlikeOriginalSprites2d,...warlikeCreatureSprites2d,...warlikeVehicleSprites2d];
+// Expand only explicitly declared local state resources; existing IDs always win.
+export function expandAssetStates(records){
+ const ids=new Set(records.map(a=>a.id)),out=[...records];
+ for(const master of records){
+  if(!['WarLike','WarLike Originals'].includes(master.author)||/-damaged(?:-light)?$/.test(master.id))continue;
+  const isModel=master.shape==='glb',field=isModel?'url':'spriteUrl';
+  if(!master[field])continue;
+  for(const [key,suffix,label] of [['damagedLight','-damaged-light','Endommagé'],['damaged','-damaged','Détruit']]){
+   const state=master.states?.[key],legacy=master[key],id=state?.id||legacy?.id||master.id+suffix,url=state?.[field]||state?.url||legacy?.[field]||legacy?.url;
+   if(!state||ids.has(id)||typeof url!=='string'||!url.startsWith('./assets/')||url.includes('..')||url===master[field]||!(isModel?/\.glb$/i:/\.(png|webp|jpg|jpeg)$/i).test(url))continue;
+   const variant={...master,id,name:master.name+' · '+label,[field]:url,stateOf:master.id,assetState:key};
+   delete variant.states;delete variant.damaged;delete variant.damagedLight;delete variant.lods;delete variant.sha256;delete variant.bytes;delete variant.triangles;
+   for(const prop of ['sha256','bytes','triangles'])if(state[prop]!==undefined)variant[prop]=state[prop];
+   if(variant.nativePrefab?.components)variant.nativePrefab={...variant.nativePrefab,id:id+'-prefab',name:variant.name,components:{...variant.nativePrefab.components,assetId:id,model3dId:id}};
+   if(!isModel)delete variant.frames;
+   ids.add(id);out.push(variant);
+  }
+ }
+ return out;
+}
+export const warlikeRegistryModels3d=expandAssetStates([...warlikeOriginalModels3d,...warlikeCharacterModels3d,...warlikeMilitaryModels3d,...warlikeVehicleModels3d,...warlikeCreatureModels3d]);
+export const warlikeRegistrySprites2d=expandAssetStates([...warlikeOriginalSprites2d,...warlikeCreatureSprites2d,...warlikeVehicleSprites2d]);

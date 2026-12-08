@@ -70,3 +70,18 @@ test('an attached object carries its children with it (position and rotation)',a
  // the bulb centre was (17, −3) from the lamp centre; the lamp turned 90°: it is now (3, 17) from it
  assert.deepEqual([Math.round(bulb.x+2),Math.round(bulb.y+2),bulb.rotation],[51,49,90]);
 });
+
+test('imported noncentral pivot aligns an animated layer to its mount socket and survives scene serialization',()=>{
+ const base=animatedSpriteObject({json:{...json,pivot:{x:.5,y:1}},dataUrl:'data:image/png;base64,AAAA',id:1,x:100,y:200});
+ const layer=animatedSpriteObject({json:{...json,pivot:{x:.2,y:.8}},dataUrl:'data:image/png;base64,AAAA',id:2,x:0,y:0});
+ layer.socket2d={enabled:true,targetId:1,socket:'hand'};
+ base.rotation=90;layer.w=30;layer.h=40;
+ const entities=[base,layer];
+ assert.equal(applySpriteSockets2d(entities,0,true),1);
+ const mount=spriteSocketWorld2d(base,'hand',0,true);
+ assert.ok(Math.abs(layer.x+layer.w*.2-mount.x)<1e-8);
+ assert.ok(Math.abs(layer.y+layer.h*.8-mount.y)<1e-8);
+ assert.equal(layer.rotation,mount.angle);
+ const restored=runtimeEntities(canonicalScene(entities)).find(e=>e.id===2);
+ assert.deepEqual([restored.spriteRenderer2d.pivotX,restored.spriteRenderer2d.pivotY],[.2,.8]);
+});

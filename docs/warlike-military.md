@@ -194,3 +194,18 @@ Contrôle visuel fait hors moteur (poses Idle et Aim), pas en navigateur.
   avec la pile `airport`).
 - Fichiers régénérés : `js/assets/warlike-military.js`, `warlike-military-2d.js`, `warlike-prefabs.js`, `js/core/player-modules.js`, `runtime-files.json`.
 - Aucun registre refondu, aucune interface du moteur modifiée.
+
+## Métadonnées master pour Claude 2D (`metadata.json`)
+
+`assets/free/warlike/military/metadata.json`, schéma `warlike.master-models.v1`, décrit les **231 soldats** de la branche
+(dont 175 armés) : identifiant de catalogue, SHA-256 et taille du GLB, triangles, dimensions et boîte au repos, nœuds
+(os, os du visage, `Prop_Weapon`, sockets, maillages) avec parent et pivot monde, sockets avec position, rotation et
+décalage local, clips avec durée, boucle et couche (`body` / `face`), matériaux, arme tenue, collider, sprites.
+
+- Écrit par `node scripts/assets/build-warlike-military-metadata.mjs` (`--check` pour vérifier), à partir des mêmes GLB
+  que `build-warlike-military.mjs`. Aucun GLB, aucun catalogue, aucun identifiant modifié.
+- Pivots et dimensions sont ceux de la **pose de repos (T-pose)** : la largeur comprend les bras écartés et l'arme au bout
+  du bras. Les sprites existants sont rendus en pose `Idle`, à 64 px/m.
+- Un seul état : les soldats n'ont pas de variante `damaged-light` ni `damaged` ; l'usure est une palette.
+- Les armes seules et l'équipement (`weapons/`, `gear/`) ne sont pas dans ce fichier.
+- Vérifié par `tests/warlike-military-metadata.test.mjs`. Non vérifié en navigateur.

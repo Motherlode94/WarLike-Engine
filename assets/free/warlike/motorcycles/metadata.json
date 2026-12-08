@@ -128,6 +128,29 @@
     "bytes": 281772,
     "sha256": "503222d014ce344f8b985726f938c5775b032cab7fe6bab9d7bb07ff51041361"
    },
+   "damagedLight": {
+    "url": "./assets/free/warlike/motorcycles/damaged-light/moped.glb",
+    "bytes": 290376,
+    "sha256": "6843d872e5d4df68524b0a87ba21a86ac5b13558d86f69d676878b1621e1c001",
+    "triangles": 6232
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/motorcycles/moped.glb",
+     "sha256": "60910ac0d6daae543f876c67bde2595a541ef674c042c274ac250c58e3fe5333",
+     "triangles": 7360
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/motorcycles/damaged-light/moped.glb",
+     "sha256": "6843d872e5d4df68524b0a87ba21a86ac5b13558d86f69d676878b1621e1c001",
+     "triangles": 6232
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/motorcycles/damaged/moped.glb",
+     "sha256": "503222d014ce344f8b985726f938c5775b032cab7fe6bab9d7bb07ff51041361",
+     "triangles": 6232
+    }
+   },
    "size": {
     "width": 0.622,
     "height": 1.126,
@@ -480,6 +503,29 @@
     "url": "./assets/free/warlike/motorcycles/damaged/scooter.glb",
     "bytes": 271428,
     "sha256": "b36b345e92ea82e05e4bba3b3fe9e3d2e5b1e72046681dabc48bfc2d2acadff0"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/motorcycles/damaged-light/scooter.glb",
+    "bytes": 282132,
+    "sha256": "5fdbf59e50c32a261e090a009e54cca0149e7b4539c0103a18d56890acebfd52",
+    "triangles": 5976
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/motorcycles/scooter.glb",
+     "sha256": "2ff010db582b4339929cd202b5103334d8d19bc521087680d167cc9554e5e19a",
+     "triangles": 6064
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/motorcycles/damaged-light/scooter.glb",
+     "sha256": "5fdbf59e50c32a261e090a009e54cca0149e7b4539c0103a18d56890acebfd52",
+     "triangles": 5976
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/motorcycles/damaged/scooter.glb",
+     "sha256": "b36b345e92ea82e05e4bba3b3fe9e3d2e5b1e72046681dabc48bfc2d2acadff0",
+     "triangles": 5976
+    }
    },
    "size": {
     "width": 0.64,
@@ -847,6 +893,29 @@
     "bytes": 246436,
     "sha256": "ff502c4b340989d38c62f5289631f27cc66b40d155db244e1cf2bad539a43a89"
    },
+   "damagedLight": {
+    "url": "./assets/free/warlike/motorcycles/damaged-light/maxi-scooter.glb",
+    "bytes": 303696,
+    "sha256": "bbac758a03f9f72f05d9d66ee70c58a7aa3294a17484bd7115778c54eba1057f",
+    "triangles": 6498
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/motorcycles/maxi-scooter.glb",
+     "sha256": "7dca1348b51cc98d67bd538fc695253953afb8c82995adab1630eeaa6f9d1870",
+     "triangles": 6498
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/motorcycles/damaged-light/maxi-scooter.glb",
+     "sha256": "bbac758a03f9f72f05d9d66ee70c58a7aa3294a17484bd7115778c54eba1057f",
+     "triangles": 6498
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/motorcycles/damaged/maxi-scooter.glb",
+     "sha256": "ff502c4b340989d38c62f5289631f27cc66b40d155db244e1cf2bad539a43a89",
+     "triangles": 5426
+    }
+   },
    "size": {
     "width": 0.7,
     "height": 1.473,
@@ -1213,6 +1282,29 @@
     "bytes": 324156,
     "sha256": "02f57e8653ce984aa67197a823fc2fd2fbb83f41237acae0294f143e3d230b66"
    },
+   "damagedLight": {
+    "url": "./assets/free/warlike/motorcycles/damaged-light/commuter.glb",
+    "bytes": 341876,
+    "sha256": "24e732b0ecf9750ba37db753dfb4017f8aeb816aa4c79fb57ce17ead7c148b6a",
+    "triangles": 7680
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/motorcycles/commuter.glb",
+     "sha256": "5480a13ccc44ac9362a30376b9e72f960ef5f3839b1fc8bc95dc3f633c7c0111",
+     "triangles": 7680
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/motorcycles/damaged-light/commuter.glb",
+     "sha256": "24e732b0ecf9750ba37db753dfb4017f8aeb816aa4c79fb57ce17ead7c148b6a",
+     "triangles": 7680
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/motorcycles/damaged/commuter.glb",
+     "sha256": "02f57e8653ce984aa67197a823fc2fd2fbb83f41237acae0294f143e3d230b66",
+     "triangles": 7592
+    }
+   },
    "size": {
     "width": 0.72,
     "height": 1.368,
@@ -1575,6 +1667,29 @@
     "url": "./assets/free/warlike/motorcycles/damaged/naked-roadster.glb",
     "bytes": 304648,
     "sha256": "8a189505251590e448fad8d60a531047c05f12202afdb2f5106178dca08c1476"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/motorcycles/damaged-light/naked-roadster.glb",
+    "bytes": 321556,
+    "sha256": "8fd0d8b7be692b14fef81a6a78559648402f67ef0531d4c2852dd2b7ac2bc62d",
+    "triangles": 6708
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/motorcycles/naked-roadster.glb",
+     "sha256": "20e2df04bb86d769501389aabfdc8f2a824b2fdfe32d6bc30a4fcf7196b2c2e1",
+     "triangles": 6708
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/motorcycles/damaged-light/naked-roadster.glb",
+     "sha256": "8fd0d8b7be692b14fef81a6a78559648402f67ef0531d4c2852dd2b7ac2bc62d",
+     "triangles": 6708
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/motorcycles/damaged/naked-roadster.glb",
+     "sha256": "8a189505251590e448fad8d60a531047c05f12202afdb2f5106178dca08c1476",
+     "triangles": 6620
+    }
    },
    "size": {
     "width": 0.8,
@@ -1942,6 +2057,29 @@
     "bytes": 262480,
     "sha256": "e01a11a013b3405d72e50f60e886c828bd9cb6badf9bf0dc1d1885b5ad137590"
    },
+   "damagedLight": {
+    "url": "./assets/free/warlike/motorcycles/damaged-light/cafe-racer.glb",
+    "bytes": 320816,
+    "sha256": "2873c0c16643cd79f1f7f50b7e8200923dcfeb391afd7bfa5c4d447f29fc9b71",
+    "triangles": 7496
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/motorcycles/cafe-racer.glb",
+     "sha256": "44dc953355d9b188b0cd8458057d91ebcca5627fe0caf1d74b7aac511426e0bb",
+     "triangles": 7496
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/motorcycles/damaged-light/cafe-racer.glb",
+     "sha256": "2873c0c16643cd79f1f7f50b7e8200923dcfeb391afd7bfa5c4d447f29fc9b71",
+     "triangles": 7496
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/motorcycles/damaged/cafe-racer.glb",
+     "sha256": "e01a11a013b3405d72e50f60e886c828bd9cb6badf9bf0dc1d1885b5ad137590",
+     "triangles": 6072
+    }
+   },
    "size": {
     "width": 0.622,
     "height": 1.147,
@@ -2293,6 +2431,29 @@
     "url": "./assets/free/warlike/motorcycles/damaged/sport-bike.glb",
     "bytes": 312076,
     "sha256": "5715a751c28399eedb5c5409b83271c6f6966c90d16c5bb843f1e0afadaba4a0"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/motorcycles/damaged-light/sport-bike.glb",
+    "bytes": 322724,
+    "sha256": "9f3dfe70817fac90f462c004582cfd1d4bec713a6daca52f94177908bbf1a971",
+    "triangles": 7326
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/motorcycles/sport-bike.glb",
+     "sha256": "53ed12b081f0a3ad62c4fb796cd6ab9c1e34856513f467f4b150e61dd9a19af8",
+     "triangles": 7326
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/motorcycles/damaged-light/sport-bike.glb",
+     "sha256": "9f3dfe70817fac90f462c004582cfd1d4bec713a6daca52f94177908bbf1a971",
+     "triangles": 7326
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/motorcycles/damaged/sport-bike.glb",
+     "sha256": "5715a751c28399eedb5c5409b83271c6f6966c90d16c5bb843f1e0afadaba4a0",
+     "triangles": 7326
+    }
    },
    "size": {
     "width": 0.76,
@@ -2656,6 +2817,29 @@
     "bytes": 293916,
     "sha256": "e2e54683dcf6467f60e727ad31525c0c8bbc1946ac85310c8a7b1b29649378ae"
    },
+   "damagedLight": {
+    "url": "./assets/free/warlike/motorcycles/damaged-light/superbike.glb",
+    "bytes": 299888,
+    "sha256": "3125d59aad073001d305b3919b9e04f0d57747256615c25aa1e94d76956f89e1",
+    "triangles": 6918
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/motorcycles/superbike.glb",
+     "sha256": "1a85084ea2701866a1588c408418a153e610c52dbf65f22ca9ba814bd62bd311",
+     "triangles": 7006
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/motorcycles/damaged-light/superbike.glb",
+     "sha256": "3125d59aad073001d305b3919b9e04f0d57747256615c25aa1e94d76956f89e1",
+     "triangles": 6918
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/motorcycles/damaged/superbike.glb",
+     "sha256": "e2e54683dcf6467f60e727ad31525c0c8bbc1946ac85310c8a7b1b29649378ae",
+     "triangles": 6918
+    }
+   },
    "size": {
     "width": 0.76,
     "height": 1.193,
@@ -3004,6 +3188,29 @@
     "url": "./assets/free/warlike/motorcycles/damaged/cruiser.glb",
     "bytes": 324156,
     "sha256": "48cf7b9f8f2f07daaccf08cde95e1a92da2ca7a635937ba0fe33c3a0aa75690f"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/motorcycles/damaged-light/cruiser.glb",
+    "bytes": 336332,
+    "sha256": "056cbb3bfca49c734f042ab1de1b2064448ef2a7e6ddbae925c10609de247740",
+    "triangles": 7812
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/motorcycles/cruiser.glb",
+     "sha256": "708d192523fca52f13169de438cfc9644a668d5b6fee4719285b9cd43422421d",
+     "triangles": 7900
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/motorcycles/damaged-light/cruiser.glb",
+     "sha256": "056cbb3bfca49c734f042ab1de1b2064448ef2a7e6ddbae925c10609de247740",
+     "triangles": 7812
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/motorcycles/damaged/cruiser.glb",
+     "sha256": "48cf7b9f8f2f07daaccf08cde95e1a92da2ca7a635937ba0fe33c3a0aa75690f",
+     "triangles": 7812
+    }
    },
    "size": {
     "width": 0.84,
@@ -3368,6 +3575,29 @@
     "bytes": 228388,
     "sha256": "b7a6a9d3dd4aa0a166bd0416dd40c0d4f1e28521cd40ff5b9fb4dfd2597ec7a1"
    },
+   "damagedLight": {
+    "url": "./assets/free/warlike/motorcycles/damaged-light/chopper.glb",
+    "bytes": 297364,
+    "sha256": "3b57b8dc2c815d7082160fa37a7c7cbad0992d3255f1605b615fbfc8305c5085",
+    "triangles": 7100
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/motorcycles/chopper.glb",
+     "sha256": "564585091a6bc8029d7c6c1e287c7b7c5ce5b09f84b8da635bea013683b5b364",
+     "triangles": 7100
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/motorcycles/damaged-light/chopper.glb",
+     "sha256": "3b57b8dc2c815d7082160fa37a7c7cbad0992d3255f1605b615fbfc8305c5085",
+     "triangles": 7100
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/motorcycles/damaged/chopper.glb",
+     "sha256": "b7a6a9d3dd4aa0a166bd0416dd40c0d4f1e28521cd40ff5b9fb4dfd2597ec7a1",
+     "triangles": 5436
+    }
+   },
    "size": {
     "width": 0.702,
     "height": 1.489,
@@ -3719,6 +3949,29 @@
     "url": "./assets/free/warlike/motorcycles/damaged/touring-bagger.glb",
     "bytes": 373020,
     "sha256": "9e77e55bb06bdd16a40d04fd8b05afd3ed5c4c8deeeef78af10ac8d2d112f0c1"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/motorcycles/damaged-light/touring-bagger.glb",
+    "bytes": 388200,
+    "sha256": "c2d7df00cbec5ce1553d9ea3157d8d4efd70d629b0334a094965e008611b88d9",
+    "triangles": 8526
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/motorcycles/touring-bagger.glb",
+     "sha256": "9b6b71595adde6e306291971719eb9d59de6567007f6d3b1842a938128f8fc16",
+     "triangles": 8526
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/motorcycles/damaged-light/touring-bagger.glb",
+     "sha256": "c2d7df00cbec5ce1553d9ea3157d8d4efd70d629b0334a094965e008611b88d9",
+     "triangles": 8526
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/motorcycles/damaged/touring-bagger.glb",
+     "sha256": "9e77e55bb06bdd16a40d04fd8b05afd3ed5c4c8deeeef78af10ac8d2d112f0c1",
+     "triangles": 8526
+    }
    },
    "size": {
     "width": 0.84,
@@ -4083,6 +4336,29 @@
     "bytes": 443440,
     "sha256": "d539509fd192cd6ec9987d6267d6ece53f161102513b0cd7f475cce8288853f6"
    },
+   "damagedLight": {
+    "url": "./assets/free/warlike/motorcycles/damaged-light/adventure-bike.glb",
+    "bytes": 455756,
+    "sha256": "680ac408cd224f07609206f49632f1fd6e76ea86c2a5d11053f8a4fd591d2ee4",
+    "triangles": 9826
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/motorcycles/adventure-bike.glb",
+     "sha256": "a9b9da2e331f2d096f664a57c3da683146db3f0cba97d4eb86eebe5a7ba21375",
+     "triangles": 9914
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/motorcycles/damaged-light/adventure-bike.glb",
+     "sha256": "680ac408cd224f07609206f49632f1fd6e76ea86c2a5d11053f8a4fd591d2ee4",
+     "triangles": 9826
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/motorcycles/damaged/adventure-bike.glb",
+     "sha256": "d539509fd192cd6ec9987d6267d6ece53f161102513b0cd7f475cce8288853f6",
+     "triangles": 9826
+    }
+   },
    "size": {
     "width": 0.88,
     "height": 1.616,
@@ -4446,6 +4722,29 @@
     "bytes": 342464,
     "sha256": "1b59fdb73bd082fda96cd5cd05948346ab34160bf0a042e855dfb022b53c8f8b"
    },
+   "damagedLight": {
+    "url": "./assets/free/warlike/motorcycles/damaged-light/motocross.glb",
+    "bytes": 353132,
+    "sha256": "5dc1e6e1827a07cc858e1d33067b3b4f303d39bd00ad67162e8fa6d458786019",
+    "triangles": 7754
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/motorcycles/motocross.glb",
+     "sha256": "79061e4341ffa7673635fc6926f62db02643f61d84e279aaf5af41dd8b6adf5c",
+     "triangles": 7754
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/motorcycles/damaged-light/motocross.glb",
+     "sha256": "5dc1e6e1827a07cc858e1d33067b3b4f303d39bd00ad67162e8fa6d458786019",
+     "triangles": 7754
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/motorcycles/damaged/motocross.glb",
+     "sha256": "1b59fdb73bd082fda96cd5cd05948346ab34160bf0a042e855dfb022b53c8f8b",
+     "triangles": 7754
+    }
+   },
    "size": {
     "width": 0.822,
     "height": 1.491,
@@ -4794,6 +5093,29 @@
     "url": "./assets/free/warlike/motorcycles/damaged/sidecar.glb",
     "bytes": 375596,
     "sha256": "3f80eb7aaca28e265e6cb2c650f732f7309d69ba0e22d0809bcfae41b9171778"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/motorcycles/damaged-light/sidecar.glb",
+    "bytes": 439376,
+    "sha256": "489a46fdc9cee8fdb8729f27b7440ea3f7c2c00793e032e3b015ad7ebef1d8a9",
+    "triangles": 10470
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/motorcycles/sidecar.glb",
+     "sha256": "e6ed019cf75a8d72a60abd092ff08916569c5dae9b4f23dd42ffd018cfd040b5",
+     "triangles": 10470
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/motorcycles/damaged-light/sidecar.glb",
+     "sha256": "489a46fdc9cee8fdb8729f27b7440ea3f7c2c00793e032e3b015ad7ebef1d8a9",
+     "triangles": 10470
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/motorcycles/damaged/sidecar.glb",
+     "sha256": "3f80eb7aaca28e265e6cb2c650f732f7309d69ba0e22d0809bcfae41b9171778",
+     "triangles": 9062
+    }
    },
    "size": {
     "width": 1.595,
@@ -5183,6 +5505,29 @@
     "url": "./assets/free/warlike/motorcycles/damaged/trike.glb",
     "bytes": 385232,
     "sha256": "e70e8fe467e19a5304cdc69afe82fcc84178cd657bfefa6e4dbd21f8cf6356ea"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/motorcycles/damaged-light/trike.glb",
+    "bytes": 404576,
+    "sha256": "cf61173ff40524bb4e1bebc871db5290771004b1a991e6c6b73451ce4c6c47eb",
+    "triangles": 8544
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/motorcycles/trike.glb",
+     "sha256": "9922a641601499aba25842aa96eb300f4902506168d4547ee4f7e8ca47c815dc",
+     "triangles": 8544
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/motorcycles/damaged-light/trike.glb",
+     "sha256": "cf61173ff40524bb4e1bebc871db5290771004b1a991e6c6b73451ce4c6c47eb",
+     "triangles": 8544
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/motorcycles/damaged/trike.glb",
+     "sha256": "e70e8fe467e19a5304cdc69afe82fcc84178cd657bfefa6e4dbd21f8cf6356ea",
+     "triangles": 8456
+    }
    },
    "size": {
     "width": 1.309,

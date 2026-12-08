@@ -301,6 +301,29 @@
     "bytes": 97168,
     "sha256": "9c681a6bd88513bbf21d85b26b973cbd827ddf1478dc92d7f7c5c4959a973b2c"
    },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-artillery/damaged-light/towed-howitzer.glb",
+    "bytes": 141636,
+    "sha256": "07be2ac9ff1e5e2daed2aad4259455545d37a165ea9a3bab4b868cc480b9fff1",
+    "triangles": 2320
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-artillery/towed-howitzer.glb",
+     "sha256": "474c9fce4f550cc6c02168b15a3de6a5b7a2fdebce1e7d4b284880175e780367",
+     "triangles": 2320
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-artillery/damaged-light/towed-howitzer.glb",
+     "sha256": "07be2ac9ff1e5e2daed2aad4259455545d37a165ea9a3bab4b868cc480b9fff1",
+     "triangles": 2320
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-artillery/damaged/towed-howitzer.glb",
+     "sha256": "9c681a6bd88513bbf21d85b26b973cbd827ddf1478dc92d7f7c5c4959a973b2c",
+     "triangles": 1664
+    }
+   },
    "size": {
     "width": 3.62,
     "height": 2.26,
@@ -594,6 +617,29 @@
     "url": "./assets/free/warlike/military-artillery/damaged/self-propelled-howitzer.glb",
     "bytes": 381312,
     "sha256": "79579d7777e91431ed57cf1a71484da9e1c4ee94667548ff35f3e9b1fc418378"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-artillery/damaged-light/self-propelled-howitzer.glb",
+    "bytes": 457584,
+    "sha256": "09f166eb0fb9f5c90bae43c5951a3f0ddffa06d97819b3c409e6c424e44472df",
+    "triangles": 7520
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-artillery/self-propelled-howitzer.glb",
+     "sha256": "0f8a584d9769ba2fe3523bf1d08fd3ef8eb8b94daa5ebf58e31ee6f8eaaeae96",
+     "triangles": 8160
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-artillery/damaged-light/self-propelled-howitzer.glb",
+     "sha256": "09f166eb0fb9f5c90bae43c5951a3f0ddffa06d97819b3c409e6c424e44472df",
+     "triangles": 7520
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-artillery/damaged/self-propelled-howitzer.glb",
+     "sha256": "79579d7777e91431ed57cf1a71484da9e1c4ee94667548ff35f3e9b1fc418378",
+     "triangles": 6552
+    }
    },
    "size": {
     "width": 3.434,
@@ -1162,6 +1208,29 @@
     "url": "./assets/free/warlike/military-artillery/damaged/anti-aircraft-vehicle.glb",
     "bytes": 377328,
     "sha256": "f68c39e93c31253fff09565ca0910da372318e90c47a527f4603fb52f400c8f3"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-artillery/damaged-light/anti-aircraft-vehicle.glb",
+    "bytes": 465940,
+    "sha256": "52278ccbd4c5178b7193c7330f5f83986b5e280effa2bab40f8b2aec90ed1524",
+    "triangles": 7720
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-artillery/anti-aircraft-vehicle.glb",
+     "sha256": "233972a349170b5efd75757d6e83475396463c9e1c60cea5562ff166d002f5aa",
+     "triangles": 8128
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-artillery/damaged-light/anti-aircraft-vehicle.glb",
+     "sha256": "52278ccbd4c5178b7193c7330f5f83986b5e280effa2bab40f8b2aec90ed1524",
+     "triangles": 7720
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-artillery/damaged/anti-aircraft-vehicle.glb",
+     "sha256": "f68c39e93c31253fff09565ca0910da372318e90c47a527f4603fb52f400c8f3",
+     "triangles": 6576
+    }
    },
    "size": {
     "width": 3.334,
@@ -1748,6 +1817,29 @@
     "url": "./assets/free/warlike/military-artillery/damaged/rocket-launcher-truck.glb",
     "bytes": 491796,
     "sha256": "5a679dcb698d93b03a7cacc9161e08a8592bdd9b82d9e36ceca855183a8952fb"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-artillery/damaged-light/rocket-launcher-truck.glb",
+    "bytes": 534640,
+    "sha256": "105485626113a693a4551509ac267427c18f7c86e6a894ce575df22099ab396f",
+    "triangles": 9620
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-artillery/rocket-launcher-truck.glb",
+     "sha256": "90c9c3f1612370c1238a080b74ea1cdfb900b1d3042e46d93987537f4dac319c",
+     "triangles": 9620
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-artillery/damaged-light/rocket-launcher-truck.glb",
+     "sha256": "105485626113a693a4551509ac267427c18f7c86e6a894ce575df22099ab396f",
+     "triangles": 9620
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-artillery/damaged/rocket-launcher-truck.glb",
+     "sha256": "5a679dcb698d93b03a7cacc9161e08a8592bdd9b82d9e36ceca855183a8952fb",
+     "triangles": 9092
+    }
    },
    "size": {
     "width": 3.04,

@@ -9894,6 +9894,7 @@
     "js/core/editor-prefab-placement.js",
     "js/core/editor-services.js",
     "js/core/editor-sibling-order.js",
+    "js/core/editor-transform-snapshot.js",
     "js/core/effect-renderers.js",
     "js/core/engine-diagnostics.js",
     "js/core/engine-version.js",

@@ -8,9 +8,8 @@
  "up": "+Y",
  "origin": "on the ground, between the feet",
  "restPose": "t-pose",
- "rig": "humanoid, Mixamo bone names (mixamorig:*): the rig of the characters collection",
+ "rig": "humanoid, Mixamo bone names (mixamorig:*): the rig of the soldiers, with Prop_Weapon for the armed models",
  "bodyMotion": "in place: no clip moves the root",
- "states": "one state",
  "fictional": "two invented factions; no real group, emblem, flag or person",
  "factions": {
   "pmc": {
@@ -22,10 +21,65 @@
    "note": "combattants irréguliers masqués : vêtements civils sombres, équipement de fortune"
   }
  },
+ "states": {
+  "list": [
+   "clean",
+   "worn",
+   "muddy",
+   "burnt"
+  ],
+  "note": "clean is the master; worn, muddy and burnt are full GLB files with the same nodes, skin, sockets and clips"
+ },
+ "lod": {
+  "levels": 3,
+  "distances": [
+   18,
+   45
+  ],
+  "note": "lod1 and lod2 keep the skeleton, the sockets and every clip: they swap in place"
+ },
+ "behaviour": {
+  "clips": {
+   "armed": [
+    "Rest",
+    "Patrol",
+    "Use",
+    "Reload",
+    "Hit",
+    "Down"
+   ],
+   "unarmed": [
+    "Rest",
+    "Patrol",
+    "Use",
+    "Signal",
+    "Hit",
+    "Down"
+   ]
+  },
+  "note": "same clip names for both factions, different motion; the shared clips of the soldiers stay available; the asset triggers nothing"
+ },
+ "wpn01Mount": {
+  "socket": "Socket_Weapon",
+  "rotation": [
+   0.5,
+   -0.5,
+   -0.5,
+   0.5
+  ],
+  "translation": [
+   0.003,
+   -0.01,
+   -0.015
+  ],
+  "convention": "weapon +Z (muzzle) -> socket -X, weapon +Y (top) -> socket +Z; then hide the Weapon mesh node"
+ },
  "counts": {
   "models": 10,
   "pmc": 5,
-  "cell": 5
+  "cell": 5,
+  "weapons": 5,
+  "glb": 65
  },
  "models": [
   {
@@ -33,13 +87,12 @@
    "name": "Mercenaire — opérateur",
    "faction": "pmc",
    "role": "rifleman",
-   "weapon": "carbine",
    "base": "male",
    "silhouette": "casquette, lunettes noires, barbe, porte-plaques sable sur chemise grise, carabine à viseur",
    "glb": {
     "url": "./assets/free/warlike/mercenaries/merc-contractor.glb",
-    "bytes": 576395,
-    "sha256": "1234693ff4d6c3be7280e28ba6d74013bf87eacb00784f317535e9a673053d60",
+    "bytes": 791623,
+    "sha256": "f0ec8abf7ba3fe298c216b807414eaed0c7af8cbb19212a1ed895a427b3cf251",
     "triangles": 5254
    },
    "size": {
@@ -60,91 +113,322 @@
     ]
    },
    "bodyHeight": 1.83,
-   "sockets": [
-    {
-     "name": "Socket_RightHand",
-     "local": [
-      -0.075,
-      -0.03,
-      0.02
-     ]
-    },
-    {
-     "name": "Socket_LeftHand",
-     "local": [
-      0.075,
-      -0.03,
-      0.02
-     ]
-    },
-    {
-     "name": "Socket_Back",
-     "local": [
-      0,
-      0,
-      -0.16
-     ]
-    },
-    {
-     "name": "Socket_Head",
-     "local": [
-      0,
-      0.25,
-      0
-     ]
-    },
-    {
-     "name": "Socket_RightHip",
-     "local": [
-      -0.19,
-      -0.02,
-      0
-     ]
-    },
-    {
-     "name": "Socket_LeftHip",
-     "local": [
-      0.19,
-      -0.02,
-      0
-     ]
-    }
-   ],
-   "clips": [
-    "Idle",
-    "Walk",
-    "Run",
-    "Sprint",
-    "Jump",
-    "Crouch",
-    "Sit",
-    "Attack",
-    "Aim",
-    "Carry",
-    "Interact",
-    "Death",
-    "Face_Neutral",
-    "Face_Happy",
-    "Face_Angry",
-    "Face_Sad",
-    "Face_Surprised",
-    "Face_Fear",
-    "Face_Pain",
-    "Face_Blink",
-    "Face_EyesClosed",
-    "Face_Talk"
-   ],
-   "garments": [
+   "meshNodes": [
     "Bottom",
     "Top",
     "Body",
     "Gloves",
     "Shoes",
     "Hair",
-    "Gear",
+    "Belt",
+    "Vest",
+    "Radio",
+    "Holster",
     "Hat",
+    "Eyewear",
     "Weapon"
    ],
+   "sockets": [
+    {
+     "name": "Socket_RightHand",
+     "parent": "mixamorig:RightHand",
+     "position": [
+      -0.795,
+      1.41,
+      0
+     ]
+    },
+    {
+     "name": "Socket_LeftHand",
+     "parent": "mixamorig:LeftHand",
+     "position": [
+      0.795,
+      1.41,
+      0
+     ]
+    },
+    {
+     "name": "Socket_Back",
+     "parent": "mixamorig:Spine2",
+     "position": [
+      0,
+      1.32,
+      -0.17
+     ]
+    },
+    {
+     "name": "Socket_Head",
+     "parent": "mixamorig:Head",
+     "position": [
+      0,
+      1.84,
+      -0.005
+     ]
+    },
+    {
+     "name": "Socket_RightHip",
+     "parent": "mixamorig:Hips",
+     "position": [
+      -0.19,
+      0.96,
+      0
+     ]
+    },
+    {
+     "name": "Socket_LeftHip",
+     "parent": "mixamorig:Hips",
+     "position": [
+      0.19,
+      0.96,
+      0
+     ]
+    },
+    {
+     "name": "Socket_Weapon",
+     "parent": "Prop_Weapon",
+     "position": [
+      -0.795,
+      1.41,
+      0
+     ]
+    },
+    {
+     "name": "Socket_Sling",
+     "parent": "mixamorig:Spine2",
+     "position": [
+      0,
+      1.25,
+      -0.21
+     ]
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 2.4,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Walk",
+     "duration": 1.05,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Run",
+     "duration": 0.72,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Sprint",
+     "duration": 0.56,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Jump",
+     "duration": 1.1,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Crouch",
+     "duration": 2.4,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Sit",
+     "duration": 3,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Attack",
+     "duration": 0.9,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Aim",
+     "duration": 2,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Carry",
+     "duration": 2,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Interact",
+     "duration": 1.5,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Death",
+     "duration": 1.6,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Climb",
+     "duration": 1.2,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Sling",
+     "duration": 1.1,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Unsling",
+     "duration": 1.1,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Rest",
+     "duration": 4,
+     "loop": true,
+     "layer": "body",
+     "set": "faction"
+    },
+    {
+     "name": "Patrol",
+     "duration": 1.1,
+     "loop": true,
+     "layer": "body",
+     "set": "faction"
+    },
+    {
+     "name": "Use",
+     "duration": 1.4,
+     "loop": false,
+     "layer": "body",
+     "set": "faction"
+    },
+    {
+     "name": "Reload",
+     "duration": 2,
+     "loop": false,
+     "layer": "body",
+     "set": "faction"
+    },
+    {
+     "name": "Hit",
+     "duration": 0.6,
+     "loop": false,
+     "layer": "body",
+     "set": "faction"
+    },
+    {
+     "name": "Down",
+     "duration": 1.9,
+     "loop": false,
+     "layer": "body",
+     "set": "faction"
+    },
+    {
+     "name": "Face_Neutral",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Happy",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Angry",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Sad",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Surprised",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Fear",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Pain",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Blink",
+     "duration": 0.3,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_EyesClosed",
+     "duration": 0.3,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Talk",
+     "duration": 1.6,
+     "loop": true,
+     "layer": "face",
+     "set": "face"
+    }
+   ],
+   "events": {
+    "idle": "Rest",
+    "move": "Patrol",
+    "interact": "Use",
+    "reload": "Reload",
+    "hurt": "Hit",
+    "death": "Down"
+   },
    "materials": [
     "Sole",
     "Strap",
@@ -170,20 +454,419 @@
     "GunPoly",
     "Lens"
    ],
-   "grip": "rifle"
+   "weapon": {
+    "node": "Weapon",
+    "bone": "Prop_Weapon",
+    "socket": "Socket_Weapon",
+    "slingSocket": "Socket_Sling",
+    "detachable": true,
+    "prop": "warlike-mercenary-weapon-carbine-optic",
+    "propUrl": "./assets/free/warlike/mercenaries/weapons/carbine-optic.glb",
+    "compatible": {
+     "military": "warlike-military-weapon-carbine-m",
+     "wpn01": "warlike-weapon-carbine-m",
+     "wpn01Mount": {
+      "socket": "Socket_Weapon",
+      "rotation": [
+       0.5,
+       -0.5,
+       -0.5,
+       0.5
+      ],
+      "translation": [
+       0.003,
+       -0.01,
+       -0.015
+      ],
+      "convention": "weapon +Z (muzzle) -> socket -X, weapon +Y (top) -> socket +Z; then hide the Weapon mesh node"
+     }
+    },
+    "clips": {
+     "inHand": [
+      "Idle",
+      "Walk",
+      "Run",
+      "Sprint",
+      "Jump",
+      "Crouch",
+      "Sit",
+      "Attack",
+      "Aim"
+     ],
+     "slung": [
+      "Interact",
+      "Carry",
+      "Climb"
+     ],
+     "dropped": [
+      "Death"
+     ],
+     "transitions": [
+      "Sling",
+      "Unsling"
+     ]
+    }
+   },
+   "equipment": [
+    {
+     "node": "Belt",
+     "slot": "waist",
+     "socket": "Socket_RightHip",
+     "detachable": true
+    },
+    {
+     "node": "Vest",
+     "slot": "torso",
+     "socket": "Socket_Back",
+     "detachable": true
+    },
+    {
+     "node": "Radio",
+     "slot": "chest",
+     "socket": "Socket_Back",
+     "detachable": true
+    },
+    {
+     "node": "Holster",
+     "slot": "right thigh",
+     "socket": "Socket_RightHip",
+     "detachable": true
+    },
+    {
+     "node": "Hat",
+     "slot": "head",
+     "socket": "Socket_Head",
+     "detachable": true
+    },
+    {
+     "node": "Eyewear",
+     "slot": "eyes",
+     "socket": "Socket_Head",
+     "detachable": true
+    },
+    {
+     "node": "Weapon",
+     "slot": "right hand",
+     "socket": "Socket_Weapon",
+     "detachable": true
+    }
+   ],
+   "variants": {
+    "equipment": [
+     {
+      "id": "full",
+      "name": "complet",
+      "hide": []
+     },
+     {
+      "id": "light",
+      "name": "allégé",
+      "hide": [
+       "Radio",
+       "Eyewear"
+      ]
+     },
+     {
+      "id": "unarmed",
+      "name": "sans arme",
+      "hide": [
+       "Weapon"
+      ]
+     },
+     {
+      "id": "bare",
+      "name": "sans équipement",
+      "hide": [
+       "Belt",
+       "Vest",
+       "Radio",
+       "Holster",
+       "Hat",
+       "Eyewear",
+       "Weapon"
+      ]
+     }
+    ],
+    "colourways": [
+     {
+      "id": "default",
+      "name": "d'origine",
+      "materials": {}
+     },
+     {
+      "id": "desert",
+      "name": "desert",
+      "materials": {
+       "Shirt": "#8f8468",
+       "Pants": "#a8946a",
+       "Carrier": "#b5a27a",
+       "Pouch": "#9a8862",
+       "Cap": "#8a7a5a",
+       "Boots": "#6a5238"
+      }
+     },
+     {
+      "id": "woodland",
+      "name": "woodland",
+      "materials": {
+       "Shirt": "#4f5a38",
+       "Pants": "#3f4a30",
+       "Carrier": "#5a5f3e",
+       "Pouch": "#4a5034",
+       "Cap": "#3f4a30",
+       "Boots": "#3a3029"
+      }
+     },
+     {
+      "id": "urban",
+      "name": "urban",
+      "materials": {
+       "Shirt": "#4a4e54",
+       "Pants": "#3a3d42",
+       "Carrier": "#5a5f66",
+       "Pouch": "#4c5157",
+       "Cap": "#2f3236",
+       "Boots": "#232527"
+      }
+     }
+    ]
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/mercenaries/lod1/merc-contractor.glb",
+     "sha256": "b577eae2662328da5437c2133279ea9c8949b60a039c0b89f753e816df274595",
+     "bytes": 550035,
+     "triangles": 2782,
+     "distance": 18
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/mercenaries/lod2/merc-contractor.glb",
+     "sha256": "881b388ede2bb5fc2dccbacacabc24cbd5463ef5a47ad524e9a78b3ecdfd83be",
+     "bytes": 512955,
+     "triangles": 1707,
+     "distance": 45
+    }
+   ],
+   "states": {
+    "clean": {
+     "url": "./assets/free/warlike/mercenaries/merc-contractor.glb",
+     "sha256": "f0ec8abf7ba3fe298c216b807414eaed0c7af8cbb19212a1ed895a427b3cf251",
+     "triangles": 5254
+    },
+    "worn": {
+     "url": "./assets/free/warlike/mercenaries/states/worn/merc-contractor.glb",
+     "sha256": "6a3141af187f510aa9cc671ce103ebaf53cf4225c89ddd4eb81acd420da9a9ca",
+     "bytes": 843251,
+     "triangles": 5254
+    },
+    "muddy": {
+     "url": "./assets/free/warlike/mercenaries/states/muddy/merc-contractor.glb",
+     "sha256": "f379c8fad83d89bde874c48173d2b6a82e4c3e4cb2bf2e2e8dd26c4fbb3b006e",
+     "bytes": 813079,
+     "triangles": 5254
+    },
+    "burnt": {
+     "url": "./assets/free/warlike/mercenaries/states/burnt/merc-contractor.glb",
+     "sha256": "352f77d68ff9968f4c127fc73f0496dbd2f7c72cbc85650d5e472b088fde06b3",
+     "bytes": 865707,
+     "triangles": 5254
+    }
+   },
+   "colliders": {
+    "movement": {
+     "shape": "capsule",
+     "radius": 0.3,
+     "height": 1.83,
+     "centerY": 0.915
+    },
+    "hit": [
+     {
+      "name": "Head",
+      "shape": "sphere",
+      "bone": "mixamorig:Head",
+      "center": [
+       0,
+       1.68,
+       0.005
+      ],
+      "radius": 0.115
+     },
+     {
+      "name": "Chest",
+      "shape": "box",
+      "bone": "mixamorig:Spine2",
+      "center": [
+       0,
+       1.35,
+       0
+      ],
+      "size": [
+       0.38,
+       0.34,
+       0.26
+      ]
+     },
+     {
+      "name": "Pelvis",
+      "shape": "box",
+      "bone": "mixamorig:Hips",
+      "center": [
+       0,
+       1.06,
+       0
+      ],
+      "size": [
+       0.34,
+       0.36,
+       0.24
+      ]
+     },
+     {
+      "name": "LeftUpperArm",
+      "shape": "capsule",
+      "bone": "mixamorig:LeftArm",
+      "from": [
+       0.18,
+       1.44,
+       -0.02
+      ],
+      "to": [
+       0.46,
+       1.44,
+       -0.02
+      ],
+      "radius": 0.055
+     },
+     {
+      "name": "LeftForeArm",
+      "shape": "capsule",
+      "bone": "mixamorig:LeftForeArm",
+      "from": [
+       0.46,
+       1.44,
+       -0.02
+      ],
+      "to": [
+       0.72,
+       1.44,
+       -0.02
+      ],
+      "radius": 0.045
+     },
+     {
+      "name": "LeftThigh",
+      "shape": "capsule",
+      "bone": "mixamorig:LeftUpLeg",
+      "from": [
+       0.095,
+       0.92,
+       0
+      ],
+      "to": [
+       0.095,
+       0.51,
+       0.005
+      ],
+      "radius": 0.085
+     },
+     {
+      "name": "LeftShin",
+      "shape": "capsule",
+      "bone": "mixamorig:LeftLeg",
+      "from": [
+       0.095,
+       0.51,
+       0.005
+      ],
+      "to": [
+       0.095,
+       0.085,
+       -0.03
+      ],
+      "radius": 0.06
+     },
+     {
+      "name": "RightUpperArm",
+      "shape": "capsule",
+      "bone": "mixamorig:RightArm",
+      "from": [
+       -0.18,
+       1.44,
+       -0.02
+      ],
+      "to": [
+       -0.46,
+       1.44,
+       -0.02
+      ],
+      "radius": 0.055
+     },
+     {
+      "name": "RightForeArm",
+      "shape": "capsule",
+      "bone": "mixamorig:RightForeArm",
+      "from": [
+       -0.46,
+       1.44,
+       -0.02
+      ],
+      "to": [
+       -0.72,
+       1.44,
+       -0.02
+      ],
+      "radius": 0.045
+     },
+     {
+      "name": "RightThigh",
+      "shape": "capsule",
+      "bone": "mixamorig:RightUpLeg",
+      "from": [
+       -0.095,
+       0.92,
+       0
+      ],
+      "to": [
+       -0.095,
+       0.51,
+       0.005
+      ],
+      "radius": 0.085
+     },
+     {
+      "name": "RightShin",
+      "shape": "capsule",
+      "bone": "mixamorig:RightLeg",
+      "from": [
+       -0.095,
+       0.51,
+       0.005
+      ],
+      "to": [
+       -0.095,
+       0.085,
+       -0.03
+      ],
+      "radius": 0.06
+     }
+    ],
+    "note": "recommended volumes in the rest pose; a game attaches each hit volume to its bone. No physics is set in the asset."
+   },
+   "preview": "./assets/free/warlike/mercenaries/previews/merc-contractor.webp"
   },
   {
    "id": "warlike-merc-gunner",
    "name": "Mercenaire — mitrailleur",
    "faction": "pmc",
    "role": "machine-gunner",
-   "weapon": "mg",
    "base": "male",
    "silhouette": "casque, lunettes relevées, barbe, gilet lourd olive, genouillères, bandes de munitions, mitrailleuse",
    "glb": {
     "url": "./assets/free/warlike/mercenaries/merc-gunner.glb",
-    "bytes": 568066,
-    "sha256": "ed13a259d2ce26381127eafd6b5d9f763a5571ef23ae175e5fdc177fdff8532b",
+    "bytes": 783282,
+    "sha256": "66255028ed4d491b58d3b623d2452398c136c7a604a179abc8abf6549c50b801",
     "triangles": 5264
    },
    "size": {
@@ -204,91 +887,322 @@
     ]
    },
    "bodyHeight": 1.83,
-   "sockets": [
-    {
-     "name": "Socket_RightHand",
-     "local": [
-      -0.075,
-      -0.03,
-      0.02
-     ]
-    },
-    {
-     "name": "Socket_LeftHand",
-     "local": [
-      0.075,
-      -0.03,
-      0.02
-     ]
-    },
-    {
-     "name": "Socket_Back",
-     "local": [
-      0,
-      0,
-      -0.16
-     ]
-    },
-    {
-     "name": "Socket_Head",
-     "local": [
-      0,
-      0.25,
-      0
-     ]
-    },
-    {
-     "name": "Socket_RightHip",
-     "local": [
-      -0.19,
-      -0.02,
-      0
-     ]
-    },
-    {
-     "name": "Socket_LeftHip",
-     "local": [
-      0.19,
-      -0.02,
-      0
-     ]
-    }
-   ],
-   "clips": [
-    "Idle",
-    "Walk",
-    "Run",
-    "Sprint",
-    "Jump",
-    "Crouch",
-    "Sit",
-    "Attack",
-    "Aim",
-    "Carry",
-    "Interact",
-    "Death",
-    "Face_Neutral",
-    "Face_Happy",
-    "Face_Angry",
-    "Face_Sad",
-    "Face_Surprised",
-    "Face_Fear",
-    "Face_Pain",
-    "Face_Blink",
-    "Face_EyesClosed",
-    "Face_Talk"
-   ],
-   "garments": [
+   "meshNodes": [
     "Bottom",
     "Top",
     "Body",
     "Gloves",
     "Shoes",
     "Hair",
-    "Gear",
+    "Belt",
+    "Vest",
+    "KneePads",
     "Hat",
+    "Eyewear",
+    "Ammo",
     "Weapon"
    ],
+   "sockets": [
+    {
+     "name": "Socket_RightHand",
+     "parent": "mixamorig:RightHand",
+     "position": [
+      -0.795,
+      1.41,
+      0
+     ]
+    },
+    {
+     "name": "Socket_LeftHand",
+     "parent": "mixamorig:LeftHand",
+     "position": [
+      0.795,
+      1.41,
+      0
+     ]
+    },
+    {
+     "name": "Socket_Back",
+     "parent": "mixamorig:Spine2",
+     "position": [
+      0,
+      1.32,
+      -0.17
+     ]
+    },
+    {
+     "name": "Socket_Head",
+     "parent": "mixamorig:Head",
+     "position": [
+      0,
+      1.84,
+      -0.005
+     ]
+    },
+    {
+     "name": "Socket_RightHip",
+     "parent": "mixamorig:Hips",
+     "position": [
+      -0.19,
+      0.96,
+      0
+     ]
+    },
+    {
+     "name": "Socket_LeftHip",
+     "parent": "mixamorig:Hips",
+     "position": [
+      0.19,
+      0.96,
+      0
+     ]
+    },
+    {
+     "name": "Socket_Weapon",
+     "parent": "Prop_Weapon",
+     "position": [
+      -0.795,
+      1.41,
+      0
+     ]
+    },
+    {
+     "name": "Socket_Sling",
+     "parent": "mixamorig:Spine2",
+     "position": [
+      0,
+      1.25,
+      -0.21
+     ]
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 2.4,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Walk",
+     "duration": 1.05,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Run",
+     "duration": 0.72,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Sprint",
+     "duration": 0.56,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Jump",
+     "duration": 1.1,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Crouch",
+     "duration": 2.4,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Sit",
+     "duration": 3,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Attack",
+     "duration": 0.9,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Aim",
+     "duration": 2,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Carry",
+     "duration": 2,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Interact",
+     "duration": 1.5,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Death",
+     "duration": 1.6,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Climb",
+     "duration": 1.2,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Sling",
+     "duration": 1.1,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Unsling",
+     "duration": 1.1,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Rest",
+     "duration": 4,
+     "loop": true,
+     "layer": "body",
+     "set": "faction"
+    },
+    {
+     "name": "Patrol",
+     "duration": 1.1,
+     "loop": true,
+     "layer": "body",
+     "set": "faction"
+    },
+    {
+     "name": "Use",
+     "duration": 1.4,
+     "loop": false,
+     "layer": "body",
+     "set": "faction"
+    },
+    {
+     "name": "Reload",
+     "duration": 2,
+     "loop": false,
+     "layer": "body",
+     "set": "faction"
+    },
+    {
+     "name": "Hit",
+     "duration": 0.6,
+     "loop": false,
+     "layer": "body",
+     "set": "faction"
+    },
+    {
+     "name": "Down",
+     "duration": 1.9,
+     "loop": false,
+     "layer": "body",
+     "set": "faction"
+    },
+    {
+     "name": "Face_Neutral",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Happy",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Angry",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Sad",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Surprised",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Fear",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Pain",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Blink",
+     "duration": 0.3,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_EyesClosed",
+     "duration": 0.3,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Talk",
+     "duration": 1.6,
+     "loop": true,
+     "layer": "face",
+     "set": "face"
+    }
+   ],
+   "events": {
+    "idle": "Rest",
+    "move": "Patrol",
+    "interact": "Use",
+    "reload": "Reload",
+    "hurt": "Hit",
+    "death": "Down"
+   },
    "materials": [
     "Sole",
     "Strap",
@@ -315,20 +1229,420 @@
     "GunPoly",
     "Lens"
    ],
-   "grip": "rifle"
+   "weapon": {
+    "node": "Weapon",
+    "bone": "Prop_Weapon",
+    "socket": "Socket_Weapon",
+    "slingSocket": "Socket_Sling",
+    "detachable": true,
+    "prop": "warlike-mercenary-weapon-machine-gun",
+    "propUrl": "./assets/free/warlike/mercenaries/weapons/machine-gun.glb",
+    "compatible": {
+     "military": "warlike-military-weapon-light-machine-gun",
+     "wpn01": "warlike-weapon-light-machine-gun",
+     "wpn01Mount": {
+      "socket": "Socket_Weapon",
+      "rotation": [
+       0.5,
+       -0.5,
+       -0.5,
+       0.5
+      ],
+      "translation": [
+       0.003,
+       -0.01,
+       -0.015
+      ],
+      "convention": "weapon +Z (muzzle) -> socket -X, weapon +Y (top) -> socket +Z; then hide the Weapon mesh node"
+     }
+    },
+    "clips": {
+     "inHand": [
+      "Idle",
+      "Walk",
+      "Run",
+      "Sprint",
+      "Jump",
+      "Crouch",
+      "Sit",
+      "Attack",
+      "Aim"
+     ],
+     "slung": [
+      "Interact",
+      "Carry",
+      "Climb"
+     ],
+     "dropped": [
+      "Death"
+     ],
+     "transitions": [
+      "Sling",
+      "Unsling"
+     ]
+    }
+   },
+   "equipment": [
+    {
+     "node": "Belt",
+     "slot": "waist",
+     "socket": "Socket_RightHip",
+     "detachable": true
+    },
+    {
+     "node": "Vest",
+     "slot": "torso",
+     "socket": "Socket_Back",
+     "detachable": true
+    },
+    {
+     "node": "KneePads",
+     "slot": "knees",
+     "socket": null,
+     "detachable": true
+    },
+    {
+     "node": "Hat",
+     "slot": "head",
+     "socket": "Socket_Head",
+     "detachable": true
+    },
+    {
+     "node": "Eyewear",
+     "slot": "eyes",
+     "socket": "Socket_Head",
+     "detachable": true
+    },
+    {
+     "node": "Ammo",
+     "slot": "torso",
+     "socket": "Socket_Back",
+     "detachable": true
+    },
+    {
+     "node": "Weapon",
+     "slot": "right hand",
+     "socket": "Socket_Weapon",
+     "detachable": true
+    }
+   ],
+   "variants": {
+    "equipment": [
+     {
+      "id": "full",
+      "name": "complet",
+      "hide": []
+     },
+     {
+      "id": "light",
+      "name": "allégé",
+      "hide": [
+       "KneePads",
+       "Eyewear",
+       "Ammo"
+      ]
+     },
+     {
+      "id": "unarmed",
+      "name": "sans arme",
+      "hide": [
+       "Weapon"
+      ]
+     },
+     {
+      "id": "bare",
+      "name": "sans équipement",
+      "hide": [
+       "Belt",
+       "Vest",
+       "KneePads",
+       "Hat",
+       "Eyewear",
+       "Ammo",
+       "Weapon"
+      ]
+     }
+    ],
+    "colourways": [
+     {
+      "id": "default",
+      "name": "d'origine",
+      "materials": {}
+     },
+     {
+      "id": "desert",
+      "name": "desert",
+      "materials": {
+       "Shirt": "#8f8468",
+       "Pants": "#a8946a",
+       "Carrier": "#b5a27a",
+       "Pouch": "#9a8862",
+       "Helmet": "#a8946a",
+       "Boots": "#6a5238"
+      }
+     },
+     {
+      "id": "woodland",
+      "name": "woodland",
+      "materials": {
+       "Shirt": "#4f5a38",
+       "Pants": "#3f4a30",
+       "Carrier": "#5a5f3e",
+       "Pouch": "#4a5034",
+       "Helmet": "#4f5a38",
+       "Boots": "#3a3029"
+      }
+     },
+     {
+      "id": "urban",
+      "name": "urban",
+      "materials": {
+       "Shirt": "#4a4e54",
+       "Pants": "#3a3d42",
+       "Carrier": "#5a5f66",
+       "Pouch": "#4c5157",
+       "Helmet": "#4a4e54",
+       "Boots": "#232527"
+      }
+     }
+    ]
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/mercenaries/lod1/merc-gunner.glb",
+     "sha256": "573d43107c33b18b9d1bdf5c738eb6c4d34bde07562ef2afe99beb63a2e35fae",
+     "bytes": 551730,
+     "triangles": 2860,
+     "distance": 18
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/mercenaries/lod2/merc-gunner.glb",
+     "sha256": "9ab909fc353c1fa9fe1099f9dd4bd22364013cb587730ab2631efae3b7f14f20",
+     "bytes": 512390,
+     "triangles": 1690,
+     "distance": 45
+    }
+   ],
+   "states": {
+    "clean": {
+     "url": "./assets/free/warlike/mercenaries/merc-gunner.glb",
+     "sha256": "66255028ed4d491b58d3b623d2452398c136c7a604a179abc8abf6549c50b801",
+     "triangles": 5264
+    },
+    "worn": {
+     "url": "./assets/free/warlike/mercenaries/states/worn/merc-gunner.glb",
+     "sha256": "6f5d422e1e6fecda00b4a008dba89d36598b8974e61008c6e74bc0bf6581d0ba",
+     "bytes": 841942,
+     "triangles": 5264
+    },
+    "muddy": {
+     "url": "./assets/free/warlike/mercenaries/states/muddy/merc-gunner.glb",
+     "sha256": "a1f0aa1341c3f4a52f92ad58bca9688293aa40ddb2d8f91582fcd6af51fc0252",
+     "bytes": 808754,
+     "triangles": 5264
+    },
+    "burnt": {
+     "url": "./assets/free/warlike/mercenaries/states/burnt/merc-gunner.glb",
+     "sha256": "d7c2df85420b662310f88653828883ca89db12a77d9ce96705f493fc28e11f0e",
+     "bytes": 862482,
+     "triangles": 5264
+    }
+   },
+   "colliders": {
+    "movement": {
+     "shape": "capsule",
+     "radius": 0.3,
+     "height": 1.83,
+     "centerY": 0.915
+    },
+    "hit": [
+     {
+      "name": "Head",
+      "shape": "sphere",
+      "bone": "mixamorig:Head",
+      "center": [
+       0,
+       1.68,
+       0.005
+      ],
+      "radius": 0.115
+     },
+     {
+      "name": "Chest",
+      "shape": "box",
+      "bone": "mixamorig:Spine2",
+      "center": [
+       0,
+       1.35,
+       0
+      ],
+      "size": [
+       0.38,
+       0.34,
+       0.26
+      ]
+     },
+     {
+      "name": "Pelvis",
+      "shape": "box",
+      "bone": "mixamorig:Hips",
+      "center": [
+       0,
+       1.06,
+       0
+      ],
+      "size": [
+       0.34,
+       0.36,
+       0.24
+      ]
+     },
+     {
+      "name": "LeftUpperArm",
+      "shape": "capsule",
+      "bone": "mixamorig:LeftArm",
+      "from": [
+       0.18,
+       1.44,
+       -0.02
+      ],
+      "to": [
+       0.46,
+       1.44,
+       -0.02
+      ],
+      "radius": 0.055
+     },
+     {
+      "name": "LeftForeArm",
+      "shape": "capsule",
+      "bone": "mixamorig:LeftForeArm",
+      "from": [
+       0.46,
+       1.44,
+       -0.02
+      ],
+      "to": [
+       0.72,
+       1.44,
+       -0.02
+      ],
+      "radius": 0.045
+     },
+     {
+      "name": "LeftThigh",
+      "shape": "capsule",
+      "bone": "mixamorig:LeftUpLeg",
+      "from": [
+       0.095,
+       0.92,
+       0
+      ],
+      "to": [
+       0.095,
+       0.51,
+       0.005
+      ],
+      "radius": 0.085
+     },
+     {
+      "name": "LeftShin",
+      "shape": "capsule",
+      "bone": "mixamorig:LeftLeg",
+      "from": [
+       0.095,
+       0.51,
+       0.005
+      ],
+      "to": [
+       0.095,
+       0.085,
+       -0.03
+      ],
+      "radius": 0.06
+     },
+     {
+      "name": "RightUpperArm",
+      "shape": "capsule",
+      "bone": "mixamorig:RightArm",
+      "from": [
+       -0.18,
+       1.44,
+       -0.02
+      ],
+      "to": [
+       -0.46,
+       1.44,
+       -0.02
+      ],
+      "radius": 0.055
+     },
+     {
+      "name": "RightForeArm",
+      "shape": "capsule",
+      "bone": "mixamorig:RightForeArm",
+      "from": [
+       -0.46,
+       1.44,
+       -0.02
+      ],
+      "to": [
+       -0.72,
+       1.44,
+       -0.02
+      ],
+      "radius": 0.045
+     },
+     {
+      "name": "RightThigh",
+      "shape": "capsule",
+      "bone": "mixamorig:RightUpLeg",
+      "from": [
+       -0.095,
+       0.92,
+       0
+      ],
+      "to": [
+       -0.095,
+       0.51,
+       0.005
+      ],
+      "radius": 0.085
+     },
+     {
+      "name": "RightShin",
+      "shape": "capsule",
+      "bone": "mixamorig:RightLeg",
+      "from": [
+       -0.095,
+       0.51,
+       0.005
+      ],
+      "to": [
+       -0.095,
+       0.085,
+       -0.03
+      ],
+      "radius": 0.06
+     }
+    ],
+    "note": "recommended volumes in the rest pose; a game attaches each hit volume to its bone. No physics is set in the asset."
+   },
+   "preview": "./assets/free/warlike/mercenaries/previews/merc-gunner.webp"
   },
   {
    "id": "warlike-merc-marksman",
    "name": "Mercenaire — tireur de précision",
    "faction": "pmc",
    "role": "marksman",
-   "weapon": "sniper",
    "base": "female",
    "silhouette": "chapeau de brousse, foulard, veste olive, harnais léger, tapis de tir roulé, fusil à lunette sur bipied",
    "glb": {
     "url": "./assets/free/warlike/mercenaries/merc-marksman.glb",
-    "bytes": 544243,
-    "sha256": "c139e0836afd38eb31e93626a9a3890fc6cf530fc39faac89296b52fd10668e8",
+    "bytes": 759303,
+    "sha256": "96daa9764974a90aacbbfc3d707c0836c1dda2bcc256c672227ae10e47ba0e52",
     "triangles": 4812
    },
    "size": {
@@ -349,91 +1663,321 @@
     ]
    },
    "bodyHeight": 1.69,
-   "sockets": [
-    {
-     "name": "Socket_RightHand",
-     "local": [
-      -0.0701,
-      -0.028,
-      0.0187
-     ]
-    },
-    {
-     "name": "Socket_LeftHand",
-     "local": [
-      0.0701,
-      -0.028,
-      0.0187
-     ]
-    },
-    {
-     "name": "Socket_Back",
-     "local": [
-      0,
-      0,
-      -0.1496
-     ]
-    },
-    {
-     "name": "Socket_Head",
-     "local": [
-      0,
-      0.2338,
-      0
-     ]
-    },
-    {
-     "name": "Socket_RightHip",
-     "local": [
-      -0.1777,
-      -0.0187,
-      0
-     ]
-    },
-    {
-     "name": "Socket_LeftHip",
-     "local": [
-      0.1777,
-      -0.0187,
-      0
-     ]
-    }
-   ],
-   "clips": [
-    "Idle",
-    "Walk",
-    "Run",
-    "Sprint",
-    "Jump",
-    "Crouch",
-    "Sit",
-    "Attack",
-    "Aim",
-    "Carry",
-    "Interact",
-    "Death",
-    "Face_Neutral",
-    "Face_Happy",
-    "Face_Angry",
-    "Face_Sad",
-    "Face_Surprised",
-    "Face_Fear",
-    "Face_Pain",
-    "Face_Blink",
-    "Face_EyesClosed",
-    "Face_Talk"
-   ],
-   "garments": [
+   "meshNodes": [
     "Bottom",
     "Top",
     "Body",
     "Gloves",
     "Shoes",
     "Hair",
-    "Gear",
+    "Belt",
+    "Vest",
     "Hat",
+    "Scarf",
+    "Mat",
     "Weapon"
    ],
+   "sockets": [
+    {
+     "name": "Socket_RightHand",
+     "parent": "mixamorig:RightHand",
+     "position": [
+      -0.7201,
+      1.307,
+      -0.0013
+     ]
+    },
+    {
+     "name": "Socket_LeftHand",
+     "parent": "mixamorig:LeftHand",
+     "position": [
+      0.7201,
+      1.307,
+      -0.0013
+     ]
+    },
+    {
+     "name": "Socket_Back",
+     "parent": "mixamorig:Spine2",
+     "position": [
+      0,
+      1.22,
+      -0.1596
+     ]
+    },
+    {
+     "name": "Socket_Head",
+     "parent": "mixamorig:Head",
+     "position": [
+      0,
+      1.7088,
+      -0.005
+     ]
+    },
+    {
+     "name": "Socket_RightHip",
+     "parent": "mixamorig:Hips",
+     "position": [
+      -0.1777,
+      0.8963,
+      0
+     ]
+    },
+    {
+     "name": "Socket_LeftHip",
+     "parent": "mixamorig:Hips",
+     "position": [
+      0.1777,
+      0.8963,
+      0
+     ]
+    },
+    {
+     "name": "Socket_Weapon",
+     "parent": "Prop_Weapon",
+     "position": [
+      -0.7201,
+      1.307,
+      -0.0013
+     ]
+    },
+    {
+     "name": "Socket_Sling",
+     "parent": "mixamorig:Spine2",
+     "position": [
+      0,
+      1.15,
+      -0.21
+     ]
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 2.4,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Walk",
+     "duration": 1.05,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Run",
+     "duration": 0.72,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Sprint",
+     "duration": 0.56,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Jump",
+     "duration": 1.1,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Crouch",
+     "duration": 2.4,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Sit",
+     "duration": 3,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Attack",
+     "duration": 0.9,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Aim",
+     "duration": 2,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Carry",
+     "duration": 2,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Interact",
+     "duration": 1.5,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Death",
+     "duration": 1.6,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Climb",
+     "duration": 1.2,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Sling",
+     "duration": 1.1,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Unsling",
+     "duration": 1.1,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Rest",
+     "duration": 4,
+     "loop": true,
+     "layer": "body",
+     "set": "faction"
+    },
+    {
+     "name": "Patrol",
+     "duration": 1.1,
+     "loop": true,
+     "layer": "body",
+     "set": "faction"
+    },
+    {
+     "name": "Use",
+     "duration": 1.4,
+     "loop": false,
+     "layer": "body",
+     "set": "faction"
+    },
+    {
+     "name": "Reload",
+     "duration": 2,
+     "loop": false,
+     "layer": "body",
+     "set": "faction"
+    },
+    {
+     "name": "Hit",
+     "duration": 0.6,
+     "loop": false,
+     "layer": "body",
+     "set": "faction"
+    },
+    {
+     "name": "Down",
+     "duration": 1.9,
+     "loop": false,
+     "layer": "body",
+     "set": "faction"
+    },
+    {
+     "name": "Face_Neutral",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Happy",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Angry",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Sad",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Surprised",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Fear",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Pain",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Blink",
+     "duration": 0.3,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_EyesClosed",
+     "duration": 0.3,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Talk",
+     "duration": 1.6,
+     "loop": true,
+     "layer": "face",
+     "set": "face"
+    }
+   ],
+   "events": {
+    "idle": "Rest",
+    "move": "Patrol",
+    "interact": "Use",
+    "reload": "Reload",
+    "hurt": "Hit",
+    "death": "Down"
+   },
    "materials": [
     "Sole",
     "Strap",
@@ -461,20 +2005,412 @@
     "GunPoly",
     "Lens"
    ],
-   "grip": "rifle"
+   "weapon": {
+    "node": "Weapon",
+    "bone": "Prop_Weapon",
+    "socket": "Socket_Weapon",
+    "slingSocket": "Socket_Sling",
+    "detachable": true,
+    "prop": "warlike-mercenary-weapon-scoped-rifle",
+    "propUrl": "./assets/free/warlike/mercenaries/weapons/scoped-rifle.glb",
+    "compatible": {
+     "military": "warlike-military-weapon-marksman-rifle",
+     "wpn01": "warlike-weapon-sniper-rifle",
+     "wpn01Mount": {
+      "socket": "Socket_Weapon",
+      "rotation": [
+       0.5,
+       -0.5,
+       -0.5,
+       0.5
+      ],
+      "translation": [
+       0.003,
+       -0.01,
+       -0.015
+      ],
+      "convention": "weapon +Z (muzzle) -> socket -X, weapon +Y (top) -> socket +Z; then hide the Weapon mesh node"
+     }
+    },
+    "clips": {
+     "inHand": [
+      "Idle",
+      "Walk",
+      "Run",
+      "Sprint",
+      "Jump",
+      "Crouch",
+      "Sit",
+      "Attack",
+      "Aim"
+     ],
+     "slung": [
+      "Interact",
+      "Carry",
+      "Climb"
+     ],
+     "dropped": [
+      "Death"
+     ],
+     "transitions": [
+      "Sling",
+      "Unsling"
+     ]
+    }
+   },
+   "equipment": [
+    {
+     "node": "Belt",
+     "slot": "waist",
+     "socket": "Socket_RightHip",
+     "detachable": true
+    },
+    {
+     "node": "Vest",
+     "slot": "torso",
+     "socket": "Socket_Back",
+     "detachable": true
+    },
+    {
+     "node": "Hat",
+     "slot": "head",
+     "socket": "Socket_Head",
+     "detachable": true
+    },
+    {
+     "node": "Scarf",
+     "slot": "neck",
+     "socket": "Socket_Head",
+     "detachable": true
+    },
+    {
+     "node": "Mat",
+     "slot": "back",
+     "socket": "Socket_Back",
+     "detachable": true
+    },
+    {
+     "node": "Weapon",
+     "slot": "right hand",
+     "socket": "Socket_Weapon",
+     "detachable": true
+    }
+   ],
+   "variants": {
+    "equipment": [
+     {
+      "id": "full",
+      "name": "complet",
+      "hide": []
+     },
+     {
+      "id": "light",
+      "name": "allégé",
+      "hide": [
+       "Scarf",
+       "Mat"
+      ]
+     },
+     {
+      "id": "unarmed",
+      "name": "sans arme",
+      "hide": [
+       "Weapon"
+      ]
+     },
+     {
+      "id": "bare",
+      "name": "sans équipement",
+      "hide": [
+       "Belt",
+       "Vest",
+       "Hat",
+       "Scarf",
+       "Mat",
+       "Weapon"
+      ]
+     }
+    ],
+    "colourways": [
+     {
+      "id": "default",
+      "name": "d'origine",
+      "materials": {}
+     },
+     {
+      "id": "desert",
+      "name": "desert",
+      "materials": {
+       "Shirt": "#8f8468",
+       "Pants": "#a8946a",
+       "Rig": "#8a7a5a",
+       "Pouch": "#9a8862",
+       "Hat": "#a8946a",
+       "Boots": "#6a5238"
+      }
+     },
+     {
+      "id": "woodland",
+      "name": "woodland",
+      "materials": {
+       "Shirt": "#4f5a38",
+       "Pants": "#3f4a30",
+       "Rig": "#454a30",
+       "Pouch": "#4a5034",
+       "Hat": "#4f5a38",
+       "Boots": "#3a3029"
+      }
+     },
+     {
+      "id": "urban",
+      "name": "urban",
+      "materials": {
+       "Shirt": "#4a4e54",
+       "Pants": "#3a3d42",
+       "Rig": "#45494f",
+       "Pouch": "#4c5157",
+       "Hat": "#4a4e54",
+       "Boots": "#232527"
+      }
+     }
+    ]
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/mercenaries/lod1/merc-marksman.glb",
+     "sha256": "68545af6837a431aa751037125840b8b2be42a44ebeedec40f3ebee2ba0ee8eb",
+     "bytes": 547351,
+     "triangles": 2697,
+     "distance": 18
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/mercenaries/lod2/merc-marksman.glb",
+     "sha256": "df9834c2e656e9c362d00f752d36bc4c40468e7fda1d36213ebdc6097cecb208",
+     "bytes": 508983,
+     "triangles": 1595,
+     "distance": 45
+    }
+   ],
+   "states": {
+    "clean": {
+     "url": "./assets/free/warlike/mercenaries/merc-marksman.glb",
+     "sha256": "96daa9764974a90aacbbfc3d707c0836c1dda2bcc256c672227ae10e47ba0e52",
+     "triangles": 4812
+    },
+    "worn": {
+     "url": "./assets/free/warlike/mercenaries/states/worn/merc-marksman.glb",
+     "sha256": "f238e61fb695a23253c67309e39e02759fc5f672b37fbb1182ca6956b8d2faa0",
+     "bytes": 816827,
+     "triangles": 4812
+    },
+    "muddy": {
+     "url": "./assets/free/warlike/mercenaries/states/muddy/merc-marksman.glb",
+     "sha256": "34044cb15e1e985d4011f921660a3e50da6daf6c73c0eccbdb39e47f5563a08c",
+     "bytes": 779963,
+     "triangles": 4812
+    },
+    "burnt": {
+     "url": "./assets/free/warlike/mercenaries/states/burnt/merc-marksman.glb",
+     "sha256": "b3317caeca3747671e1e875af9d6d8888a08917510b16432cb072de9baa87ddf",
+     "bytes": 827355,
+     "triangles": 4812
+    }
+   },
+   "colliders": {
+    "movement": {
+     "shape": "capsule",
+     "radius": 0.26,
+     "height": 1.69,
+     "centerY": 0.845
+    },
+    "hit": [
+     {
+      "name": "Head",
+      "shape": "sphere",
+      "bone": "mixamorig:Head",
+      "center": [
+       0,
+       1.565,
+       0.005
+      ],
+      "radius": 0.106
+     },
+     {
+      "name": "Chest",
+      "shape": "box",
+      "bone": "mixamorig:Spine2",
+      "center": [
+       0,
+       1.252,
+       0
+      ],
+      "size": [
+       0.35,
+       0.325,
+       0.239
+      ]
+     },
+     {
+      "name": "Pelvis",
+      "shape": "box",
+      "bone": "mixamorig:Hips",
+      "center": [
+       0,
+       0.983,
+       0
+      ],
+      "size": [
+       0.313,
+       0.335,
+       0.221
+      ]
+     },
+     {
+      "name": "LeftUpperArm",
+      "shape": "capsule",
+      "bone": "mixamorig:LeftArm",
+      "from": [
+       0.16,
+       1.335,
+       -0.02
+      ],
+      "to": [
+       0.415,
+       1.335,
+       -0.02
+      ],
+      "radius": 0.051
+     },
+     {
+      "name": "LeftForeArm",
+      "shape": "capsule",
+      "bone": "mixamorig:LeftForeArm",
+      "from": [
+       0.415,
+       1.335,
+       -0.02
+      ],
+      "to": [
+       0.65,
+       1.335,
+       -0.02
+      ],
+      "radius": 0.041
+     },
+     {
+      "name": "LeftThigh",
+      "shape": "capsule",
+      "bone": "mixamorig:LeftUpLeg",
+      "from": [
+       0.092,
+       0.86,
+       0
+      ],
+      "to": [
+       0.09,
+       0.475,
+       0.005
+      ],
+      "radius": 0.078
+     },
+     {
+      "name": "LeftShin",
+      "shape": "capsule",
+      "bone": "mixamorig:LeftLeg",
+      "from": [
+       0.09,
+       0.475,
+       0.005
+      ],
+      "to": [
+       0.09,
+       0.08,
+       -0.028
+      ],
+      "radius": 0.055
+     },
+     {
+      "name": "RightUpperArm",
+      "shape": "capsule",
+      "bone": "mixamorig:RightArm",
+      "from": [
+       -0.16,
+       1.335,
+       -0.02
+      ],
+      "to": [
+       -0.415,
+       1.335,
+       -0.02
+      ],
+      "radius": 0.051
+     },
+     {
+      "name": "RightForeArm",
+      "shape": "capsule",
+      "bone": "mixamorig:RightForeArm",
+      "from": [
+       -0.415,
+       1.335,
+       -0.02
+      ],
+      "to": [
+       -0.65,
+       1.335,
+       -0.02
+      ],
+      "radius": 0.041
+     },
+     {
+      "name": "RightThigh",
+      "shape": "capsule",
+      "bone": "mixamorig:RightUpLeg",
+      "from": [
+       -0.092,
+       0.86,
+       0
+      ],
+      "to": [
+       -0.09,
+       0.475,
+       0.005
+      ],
+      "radius": 0.078
+     },
+     {
+      "name": "RightShin",
+      "shape": "capsule",
+      "bone": "mixamorig:RightLeg",
+      "from": [
+       -0.09,
+       0.475,
+       0.005
+      ],
+      "to": [
+       -0.09,
+       0.08,
+       -0.028
+      ],
+      "radius": 0.055
+     }
+    ],
+    "note": "recommended volumes in the rest pose; a game attaches each hit volume to its bone. No physics is set in the asset."
+   },
+   "preview": "./assets/free/warlike/mercenaries/previews/merc-marksman.webp"
   },
   {
    "id": "warlike-merc-breacher",
    "name": "Mercenaire — effraction",
    "faction": "pmc",
    "role": "breacher",
-   "weapon": "shotgun",
    "base": "male",
    "silhouette": "cagoule grise, casque, gilet gris à plaques, genouillères, charge en sacoche, fusil à pompe",
    "glb": {
     "url": "./assets/free/warlike/mercenaries/merc-breacher.glb",
-    "bytes": 550142,
-    "sha256": "ccb2f1347c3cd13a527cf6cc543b323a90e5448c6acccc57b1e9e4bc4d941686",
+    "bytes": 766226,
+    "sha256": "0321af40d2b40de0b82536c6a1d7d841163d49a2d3c515f00ad4767dcfd2fec1",
     "triangles": 5148
    },
    "size": {
@@ -495,90 +2431,321 @@
     ]
    },
    "bodyHeight": 1.83,
-   "sockets": [
-    {
-     "name": "Socket_RightHand",
-     "local": [
-      -0.075,
-      -0.03,
-      0.02
-     ]
-    },
-    {
-     "name": "Socket_LeftHand",
-     "local": [
-      0.075,
-      -0.03,
-      0.02
-     ]
-    },
-    {
-     "name": "Socket_Back",
-     "local": [
-      0,
-      0,
-      -0.16
-     ]
-    },
-    {
-     "name": "Socket_Head",
-     "local": [
-      0,
-      0.25,
-      0
-     ]
-    },
-    {
-     "name": "Socket_RightHip",
-     "local": [
-      -0.19,
-      -0.02,
-      0
-     ]
-    },
-    {
-     "name": "Socket_LeftHip",
-     "local": [
-      0.19,
-      -0.02,
-      0
-     ]
-    }
-   ],
-   "clips": [
-    "Idle",
-    "Walk",
-    "Run",
-    "Sprint",
-    "Jump",
-    "Crouch",
-    "Sit",
-    "Attack",
-    "Aim",
-    "Carry",
-    "Interact",
-    "Death",
-    "Face_Neutral",
-    "Face_Happy",
-    "Face_Angry",
-    "Face_Sad",
-    "Face_Surprised",
-    "Face_Fear",
-    "Face_Pain",
-    "Face_Blink",
-    "Face_EyesClosed",
-    "Face_Talk"
-   ],
-   "garments": [
+   "meshNodes": [
     "Bottom",
     "Top",
     "Body",
     "Gloves",
     "Shoes",
-    "Gear",
+    "Belt",
+    "Vest",
+    "KneePads",
+    "Mask",
     "Hat",
+    "Satchel",
     "Weapon"
    ],
+   "sockets": [
+    {
+     "name": "Socket_RightHand",
+     "parent": "mixamorig:RightHand",
+     "position": [
+      -0.795,
+      1.41,
+      0
+     ]
+    },
+    {
+     "name": "Socket_LeftHand",
+     "parent": "mixamorig:LeftHand",
+     "position": [
+      0.795,
+      1.41,
+      0
+     ]
+    },
+    {
+     "name": "Socket_Back",
+     "parent": "mixamorig:Spine2",
+     "position": [
+      0,
+      1.32,
+      -0.17
+     ]
+    },
+    {
+     "name": "Socket_Head",
+     "parent": "mixamorig:Head",
+     "position": [
+      0,
+      1.84,
+      -0.005
+     ]
+    },
+    {
+     "name": "Socket_RightHip",
+     "parent": "mixamorig:Hips",
+     "position": [
+      -0.19,
+      0.96,
+      0
+     ]
+    },
+    {
+     "name": "Socket_LeftHip",
+     "parent": "mixamorig:Hips",
+     "position": [
+      0.19,
+      0.96,
+      0
+     ]
+    },
+    {
+     "name": "Socket_Weapon",
+     "parent": "Prop_Weapon",
+     "position": [
+      -0.795,
+      1.41,
+      0
+     ]
+    },
+    {
+     "name": "Socket_Sling",
+     "parent": "mixamorig:Spine2",
+     "position": [
+      0,
+      1.25,
+      -0.21
+     ]
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 2.4,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Walk",
+     "duration": 1.05,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Run",
+     "duration": 0.72,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Sprint",
+     "duration": 0.56,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Jump",
+     "duration": 1.1,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Crouch",
+     "duration": 2.4,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Sit",
+     "duration": 3,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Attack",
+     "duration": 0.9,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Aim",
+     "duration": 2,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Carry",
+     "duration": 2,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Interact",
+     "duration": 1.5,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Death",
+     "duration": 1.6,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Climb",
+     "duration": 1.2,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Sling",
+     "duration": 1.1,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Unsling",
+     "duration": 1.1,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Rest",
+     "duration": 4,
+     "loop": true,
+     "layer": "body",
+     "set": "faction"
+    },
+    {
+     "name": "Patrol",
+     "duration": 1.1,
+     "loop": true,
+     "layer": "body",
+     "set": "faction"
+    },
+    {
+     "name": "Use",
+     "duration": 1.4,
+     "loop": false,
+     "layer": "body",
+     "set": "faction"
+    },
+    {
+     "name": "Reload",
+     "duration": 2,
+     "loop": false,
+     "layer": "body",
+     "set": "faction"
+    },
+    {
+     "name": "Hit",
+     "duration": 0.6,
+     "loop": false,
+     "layer": "body",
+     "set": "faction"
+    },
+    {
+     "name": "Down",
+     "duration": 1.9,
+     "loop": false,
+     "layer": "body",
+     "set": "faction"
+    },
+    {
+     "name": "Face_Neutral",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Happy",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Angry",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Sad",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Surprised",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Fear",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Pain",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Blink",
+     "duration": 0.3,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_EyesClosed",
+     "duration": 0.3,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Talk",
+     "duration": 1.6,
+     "loop": true,
+     "layer": "face",
+     "set": "face"
+    }
+   ],
+   "events": {
+    "idle": "Rest",
+    "move": "Patrol",
+    "interact": "Use",
+    "reload": "Reload",
+    "hurt": "Hit",
+    "death": "Down"
+   },
    "materials": [
     "Sole",
     "Strap",
@@ -605,20 +2772,426 @@
     "GunPoly",
     "Lens"
    ],
-   "grip": "rifle"
+   "weapon": {
+    "node": "Weapon",
+    "bone": "Prop_Weapon",
+    "socket": "Socket_Weapon",
+    "slingSocket": "Socket_Sling",
+    "detachable": true,
+    "prop": "warlike-mercenary-weapon-pump-shotgun",
+    "propUrl": "./assets/free/warlike/mercenaries/weapons/pump-shotgun.glb",
+    "compatible": {
+     "military": null,
+     "wpn01": "warlike-weapon-shotgun-pump",
+     "wpn01Mount": {
+      "socket": "Socket_Weapon",
+      "rotation": [
+       0.5,
+       -0.5,
+       -0.5,
+       0.5
+      ],
+      "translation": [
+       0.003,
+       -0.01,
+       -0.015
+      ],
+      "convention": "weapon +Z (muzzle) -> socket -X, weapon +Y (top) -> socket +Z; then hide the Weapon mesh node"
+     }
+    },
+    "clips": {
+     "inHand": [
+      "Idle",
+      "Walk",
+      "Run",
+      "Sprint",
+      "Jump",
+      "Crouch",
+      "Sit",
+      "Attack",
+      "Aim"
+     ],
+     "slung": [
+      "Interact",
+      "Carry",
+      "Climb"
+     ],
+     "dropped": [
+      "Death"
+     ],
+     "transitions": [
+      "Sling",
+      "Unsling"
+     ]
+    }
+   },
+   "equipment": [
+    {
+     "node": "Belt",
+     "slot": "waist",
+     "socket": "Socket_RightHip",
+     "detachable": true
+    },
+    {
+     "node": "Vest",
+     "slot": "torso",
+     "socket": "Socket_Back",
+     "detachable": true
+    },
+    {
+     "node": "KneePads",
+     "slot": "knees",
+     "socket": null,
+     "detachable": true
+    },
+    {
+     "node": "Mask",
+     "slot": "face",
+     "socket": "Socket_Head",
+     "detachable": true
+    },
+    {
+     "node": "Hat",
+     "slot": "head",
+     "socket": "Socket_Head",
+     "detachable": true
+    },
+    {
+     "node": "Satchel",
+     "slot": "left hip",
+     "socket": "Socket_LeftHip",
+     "detachable": true
+    },
+    {
+     "node": "Weapon",
+     "slot": "right hand",
+     "socket": "Socket_Weapon",
+     "detachable": true
+    }
+   ],
+   "variants": {
+    "equipment": [
+     {
+      "id": "full",
+      "name": "complet",
+      "hide": []
+     },
+     {
+      "id": "light",
+      "name": "allégé",
+      "hide": [
+       "KneePads",
+       "Satchel"
+      ]
+     },
+     {
+      "id": "unmasked",
+      "name": "visage découvert",
+      "hide": [
+       "Mask"
+      ]
+     },
+     {
+      "id": "unarmed",
+      "name": "sans arme",
+      "hide": [
+       "Weapon"
+      ]
+     },
+     {
+      "id": "bare",
+      "name": "sans équipement",
+      "hide": [
+       "Belt",
+       "Vest",
+       "KneePads",
+       "Mask",
+       "Hat",
+       "Satchel",
+       "Weapon"
+      ]
+     }
+    ],
+    "colourways": [
+     {
+      "id": "default",
+      "name": "d'origine",
+      "materials": {}
+     },
+     {
+      "id": "desert",
+      "name": "desert",
+      "materials": {
+       "Shirt": "#8f8468",
+       "Pants": "#a8946a",
+       "Carrier": "#b5a27a",
+       "Pouch": "#9a8862",
+       "Helmet": "#a8946a",
+       "Boots": "#6a5238"
+      }
+     },
+     {
+      "id": "woodland",
+      "name": "woodland",
+      "materials": {
+       "Shirt": "#4f5a38",
+       "Pants": "#3f4a30",
+       "Carrier": "#5a5f3e",
+       "Pouch": "#4a5034",
+       "Helmet": "#4f5a38",
+       "Boots": "#3a3029"
+      }
+     },
+     {
+      "id": "urban",
+      "name": "urban",
+      "materials": {
+       "Shirt": "#4a4e54",
+       "Pants": "#3a3d42",
+       "Carrier": "#5a5f66",
+       "Pouch": "#4c5157",
+       "Helmet": "#4a4e54",
+       "Boots": "#232527"
+      }
+     }
+    ]
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/mercenaries/lod1/merc-breacher.glb",
+     "sha256": "fd7b1a100e78d381f30936da951839ca0eb2cf9f1b5cbb59c5ab52c59fccc5ba",
+     "bytes": 550914,
+     "triangles": 2916,
+     "distance": 18
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/mercenaries/lod2/merc-breacher.glb",
+     "sha256": "63a5ed10b61be9cca96a74d754e7033fe5ebb2ed3a7203f0833bb3a23dd73913",
+     "bytes": 506766,
+     "triangles": 1606,
+     "distance": 45
+    }
+   ],
+   "states": {
+    "clean": {
+     "url": "./assets/free/warlike/mercenaries/merc-breacher.glb",
+     "sha256": "0321af40d2b40de0b82536c6a1d7d841163d49a2d3c515f00ad4767dcfd2fec1",
+     "triangles": 5148
+    },
+    "worn": {
+     "url": "./assets/free/warlike/mercenaries/states/worn/merc-breacher.glb",
+     "sha256": "7131c5ae844eb930cf32a3643f4823b72bfd9bcc3720359e0c8fde9d09fd139a",
+     "bytes": 830250,
+     "triangles": 5148
+    },
+    "muddy": {
+     "url": "./assets/free/warlike/mercenaries/states/muddy/merc-breacher.glb",
+     "sha256": "aa127b1e2b97c468d6a2ad6923dc1955c6ab8b703f0d8fdc7561bb08e7976e14",
+     "bytes": 788530,
+     "triangles": 5148
+    },
+    "burnt": {
+     "url": "./assets/free/warlike/mercenaries/states/burnt/merc-breacher.glb",
+     "sha256": "083cd4f47edc2c5c22c6896d3a08aeca887c8aa75eccd6ab11bc8f51be5a7746",
+     "bytes": 856674,
+     "triangles": 5148
+    }
+   },
+   "colliders": {
+    "movement": {
+     "shape": "capsule",
+     "radius": 0.3,
+     "height": 1.83,
+     "centerY": 0.915
+    },
+    "hit": [
+     {
+      "name": "Head",
+      "shape": "sphere",
+      "bone": "mixamorig:Head",
+      "center": [
+       0,
+       1.68,
+       0.005
+      ],
+      "radius": 0.115
+     },
+     {
+      "name": "Chest",
+      "shape": "box",
+      "bone": "mixamorig:Spine2",
+      "center": [
+       0,
+       1.35,
+       0
+      ],
+      "size": [
+       0.38,
+       0.34,
+       0.26
+      ]
+     },
+     {
+      "name": "Pelvis",
+      "shape": "box",
+      "bone": "mixamorig:Hips",
+      "center": [
+       0,
+       1.06,
+       0
+      ],
+      "size": [
+       0.34,
+       0.36,
+       0.24
+      ]
+     },
+     {
+      "name": "LeftUpperArm",
+      "shape": "capsule",
+      "bone": "mixamorig:LeftArm",
+      "from": [
+       0.18,
+       1.44,
+       -0.02
+      ],
+      "to": [
+       0.46,
+       1.44,
+       -0.02
+      ],
+      "radius": 0.055
+     },
+     {
+      "name": "LeftForeArm",
+      "shape": "capsule",
+      "bone": "mixamorig:LeftForeArm",
+      "from": [
+       0.46,
+       1.44,
+       -0.02
+      ],
+      "to": [
+       0.72,
+       1.44,
+       -0.02
+      ],
+      "radius": 0.045
+     },
+     {
+      "name": "LeftThigh",
+      "shape": "capsule",
+      "bone": "mixamorig:LeftUpLeg",
+      "from": [
+       0.095,
+       0.92,
+       0
+      ],
+      "to": [
+       0.095,
+       0.51,
+       0.005
+      ],
+      "radius": 0.085
+     },
+     {
+      "name": "LeftShin",
+      "shape": "capsule",
+      "bone": "mixamorig:LeftLeg",
+      "from": [
+       0.095,
+       0.51,
+       0.005
+      ],
+      "to": [
+       0.095,
+       0.085,
+       -0.03
+      ],
+      "radius": 0.06
+     },
+     {
+      "name": "RightUpperArm",
+      "shape": "capsule",
+      "bone": "mixamorig:RightArm",
+      "from": [
+       -0.18,
+       1.44,
+       -0.02
+      ],
+      "to": [
+       -0.46,
+       1.44,
+       -0.02
+      ],
+      "radius": 0.055
+     },
+     {
+      "name": "RightForeArm",
+      "shape": "capsule",
+      "bone": "mixamorig:RightForeArm",
+      "from": [
+       -0.46,
+       1.44,
+       -0.02
+      ],
+      "to": [
+       -0.72,
+       1.44,
+       -0.02
+      ],
+      "radius": 0.045
+     },
+     {
+      "name": "RightThigh",
+      "shape": "capsule",
+      "bone": "mixamorig:RightUpLeg",
+      "from": [
+       -0.095,
+       0.92,
+       0
+      ],
+      "to": [
+       -0.095,
+       0.51,
+       0.005
+      ],
+      "radius": 0.085
+     },
+     {
+      "name": "RightShin",
+      "shape": "capsule",
+      "bone": "mixamorig:RightLeg",
+      "from": [
+       -0.095,
+       0.51,
+       0.005
+      ],
+      "to": [
+       -0.095,
+       0.085,
+       -0.03
+      ],
+      "radius": 0.06
+     }
+    ],
+    "note": "recommended volumes in the rest pose; a game attaches each hit volume to its bone. No physics is set in the asset."
+   },
+   "preview": "./assets/free/warlike/mercenaries/previews/merc-breacher.webp"
   },
   {
    "id": "warlike-merc-commander",
    "name": "Mercenaire — chef d'équipe",
    "faction": "pmc",
    "role": "commander",
-   "weapon": "none",
    "base": "male",
    "silhouette": "béret sombre, lunettes noires, chemise aux manches roulées, harnais léger, radio, étui à la cuisse, sans arme longue",
    "glb": {
     "url": "./assets/free/warlike/mercenaries/merc-commander.glb",
-    "bytes": 514147,
-    "sha256": "adc815e3e0cb983f6e0f34b4bf93a40fed05d8ed1f91a3e3897a7cf7ac587218",
+    "bytes": 669339,
+    "sha256": "af3e267cb8c5c53d18a6c1d6a2f178d4f0b0c9ba52243e843ab164eac7a8a588",
     "triangles": 4648
    },
    "size": {
@@ -639,89 +3212,289 @@
     ]
    },
    "bodyHeight": 1.83,
-   "sockets": [
-    {
-     "name": "Socket_RightHand",
-     "local": [
-      -0.075,
-      -0.03,
-      0.02
-     ]
-    },
-    {
-     "name": "Socket_LeftHand",
-     "local": [
-      0.075,
-      -0.03,
-      0.02
-     ]
-    },
-    {
-     "name": "Socket_Back",
-     "local": [
-      0,
-      0,
-      -0.16
-     ]
-    },
-    {
-     "name": "Socket_Head",
-     "local": [
-      0,
-      0.25,
-      0
-     ]
-    },
-    {
-     "name": "Socket_RightHip",
-     "local": [
-      -0.19,
-      -0.02,
-      0
-     ]
-    },
-    {
-     "name": "Socket_LeftHip",
-     "local": [
-      0.19,
-      -0.02,
-      0
-     ]
-    }
-   ],
-   "clips": [
-    "Idle",
-    "Walk",
-    "Run",
-    "Sprint",
-    "Jump",
-    "Crouch",
-    "Sit",
-    "Attack",
-    "Aim",
-    "Carry",
-    "Interact",
-    "Death",
-    "Face_Neutral",
-    "Face_Happy",
-    "Face_Angry",
-    "Face_Sad",
-    "Face_Surprised",
-    "Face_Fear",
-    "Face_Pain",
-    "Face_Blink",
-    "Face_EyesClosed",
-    "Face_Talk"
-   ],
-   "garments": [
+   "meshNodes": [
     "Bottom",
     "Top",
     "Body",
     "Shoes",
     "Hair",
-    "Gear",
-    "Hat"
+    "Belt",
+    "Vest",
+    "Radio",
+    "Holster",
+    "Hat",
+    "Eyewear",
+    "Watch"
    ],
+   "sockets": [
+    {
+     "name": "Socket_RightHand",
+     "parent": "mixamorig:RightHand",
+     "position": [
+      -0.795,
+      1.41,
+      0
+     ]
+    },
+    {
+     "name": "Socket_LeftHand",
+     "parent": "mixamorig:LeftHand",
+     "position": [
+      0.795,
+      1.41,
+      0
+     ]
+    },
+    {
+     "name": "Socket_Back",
+     "parent": "mixamorig:Spine2",
+     "position": [
+      0,
+      1.32,
+      -0.17
+     ]
+    },
+    {
+     "name": "Socket_Head",
+     "parent": "mixamorig:Head",
+     "position": [
+      0,
+      1.84,
+      -0.005
+     ]
+    },
+    {
+     "name": "Socket_RightHip",
+     "parent": "mixamorig:Hips",
+     "position": [
+      -0.19,
+      0.96,
+      0
+     ]
+    },
+    {
+     "name": "Socket_LeftHip",
+     "parent": "mixamorig:Hips",
+     "position": [
+      0.19,
+      0.96,
+      0
+     ]
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 2.4,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Walk",
+     "duration": 1.05,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Run",
+     "duration": 0.72,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Sprint",
+     "duration": 0.56,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Jump",
+     "duration": 1.1,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Crouch",
+     "duration": 2.4,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Sit",
+     "duration": 3,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Attack",
+     "duration": 0.9,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Aim",
+     "duration": 2,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Carry",
+     "duration": 2,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Interact",
+     "duration": 1.5,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Death",
+     "duration": 1.6,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Climb",
+     "duration": 1.2,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Rest",
+     "duration": 4,
+     "loop": true,
+     "layer": "body",
+     "set": "faction"
+    },
+    {
+     "name": "Patrol",
+     "duration": 1.1,
+     "loop": true,
+     "layer": "body",
+     "set": "faction"
+    },
+    {
+     "name": "Use",
+     "duration": 1.4,
+     "loop": false,
+     "layer": "body",
+     "set": "faction"
+    },
+    {
+     "name": "Signal",
+     "duration": 1.6,
+     "loop": false,
+     "layer": "body",
+     "set": "faction"
+    },
+    {
+     "name": "Hit",
+     "duration": 0.6,
+     "loop": false,
+     "layer": "body",
+     "set": "faction"
+    },
+    {
+     "name": "Down",
+     "duration": 1.9,
+     "loop": false,
+     "layer": "body",
+     "set": "faction"
+    },
+    {
+     "name": "Face_Neutral",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Happy",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Angry",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Sad",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Surprised",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Fear",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Pain",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Blink",
+     "duration": 0.3,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_EyesClosed",
+     "duration": 0.3,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Talk",
+     "duration": 1.6,
+     "loop": true,
+     "layer": "face",
+     "set": "face"
+    }
+   ],
+   "events": {
+    "idle": "Rest",
+    "move": "Patrol",
+    "interact": "Use",
+    "signal": "Signal",
+    "hurt": "Hit",
+    "death": "Down"
+   },
    "materials": [
     "Sole",
     "Strap",
@@ -744,20 +3517,358 @@
     "MouthInside",
     "Hair"
    ],
-   "grip": "none"
+   "weapon": null,
+   "equipment": [
+    {
+     "node": "Belt",
+     "slot": "waist",
+     "socket": "Socket_RightHip",
+     "detachable": true
+    },
+    {
+     "node": "Vest",
+     "slot": "torso",
+     "socket": "Socket_Back",
+     "detachable": true
+    },
+    {
+     "node": "Radio",
+     "slot": "chest",
+     "socket": "Socket_Back",
+     "detachable": true
+    },
+    {
+     "node": "Holster",
+     "slot": "right thigh",
+     "socket": "Socket_RightHip",
+     "detachable": true
+    },
+    {
+     "node": "Hat",
+     "slot": "head",
+     "socket": "Socket_Head",
+     "detachable": true
+    },
+    {
+     "node": "Eyewear",
+     "slot": "eyes",
+     "socket": "Socket_Head",
+     "detachable": true
+    },
+    {
+     "node": "Watch",
+     "slot": "left wrist",
+     "socket": "Socket_LeftHand",
+     "detachable": true
+    }
+   ],
+   "variants": {
+    "equipment": [
+     {
+      "id": "full",
+      "name": "complet",
+      "hide": []
+     },
+     {
+      "id": "light",
+      "name": "allégé",
+      "hide": [
+       "Radio",
+       "Eyewear",
+       "Watch"
+      ]
+     },
+     {
+      "id": "bare",
+      "name": "sans équipement",
+      "hide": [
+       "Belt",
+       "Vest",
+       "Radio",
+       "Holster",
+       "Hat",
+       "Eyewear",
+       "Watch"
+      ]
+     }
+    ],
+    "colourways": [
+     {
+      "id": "default",
+      "name": "d'origine",
+      "materials": {}
+     },
+     {
+      "id": "desert",
+      "name": "desert",
+      "materials": {
+       "Shirt": "#8f8468",
+       "Pants": "#a8946a",
+       "Rig": "#8a7a5a",
+       "Pouch": "#9a8862",
+       "Boots": "#6a5238"
+      }
+     },
+     {
+      "id": "woodland",
+      "name": "woodland",
+      "materials": {
+       "Shirt": "#4f5a38",
+       "Pants": "#3f4a30",
+       "Rig": "#454a30",
+       "Pouch": "#4a5034",
+       "Boots": "#3a3029"
+      }
+     },
+     {
+      "id": "urban",
+      "name": "urban",
+      "materials": {
+       "Shirt": "#4a4e54",
+       "Pants": "#3a3d42",
+       "Rig": "#45494f",
+       "Pouch": "#4c5157",
+       "Boots": "#232527"
+      }
+     }
+    ]
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/mercenaries/lod1/merc-commander.glb",
+     "sha256": "3692b73a3824c791165d2035bf9a542578c666f7890f5492b92230a4f44c06e7",
+     "bytes": 469867,
+     "triangles": 2267,
+     "distance": 18
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/mercenaries/lod2/merc-commander.glb",
+     "sha256": "d66a0552ec79b5cf6369be0804e663631276639b20706ab4ace92841fd9d5771",
+     "bytes": 430743,
+     "triangles": 1143,
+     "distance": 45
+    }
+   ],
+   "states": {
+    "clean": {
+     "url": "./assets/free/warlike/mercenaries/merc-commander.glb",
+     "sha256": "af3e267cb8c5c53d18a6c1d6a2f178d4f0b0c9ba52243e843ab164eac7a8a588",
+     "triangles": 4648
+    },
+    "worn": {
+     "url": "./assets/free/warlike/mercenaries/states/worn/merc-commander.glb",
+     "sha256": "a715484b3ed541832e52c48e38d97880348577f929ff0b1fed33f1df4659cc74",
+     "bytes": 716843,
+     "triangles": 4648
+    },
+    "muddy": {
+     "url": "./assets/free/warlike/mercenaries/states/muddy/merc-commander.glb",
+     "sha256": "7f23f8ee59e00142d352557e7fa9e019049500632a072d40baa60b92e499b992",
+     "bytes": 687255,
+     "triangles": 4648
+    },
+    "burnt": {
+     "url": "./assets/free/warlike/mercenaries/states/burnt/merc-commander.glb",
+     "sha256": "37186e7ede0972a6eaac11eae99ac2a2e74616c66be0b91670679e7531efe34b",
+     "bytes": 740619,
+     "triangles": 4648
+    }
+   },
+   "colliders": {
+    "movement": {
+     "shape": "capsule",
+     "radius": 0.3,
+     "height": 1.83,
+     "centerY": 0.915
+    },
+    "hit": [
+     {
+      "name": "Head",
+      "shape": "sphere",
+      "bone": "mixamorig:Head",
+      "center": [
+       0,
+       1.68,
+       0.005
+      ],
+      "radius": 0.115
+     },
+     {
+      "name": "Chest",
+      "shape": "box",
+      "bone": "mixamorig:Spine2",
+      "center": [
+       0,
+       1.35,
+       0
+      ],
+      "size": [
+       0.38,
+       0.34,
+       0.26
+      ]
+     },
+     {
+      "name": "Pelvis",
+      "shape": "box",
+      "bone": "mixamorig:Hips",
+      "center": [
+       0,
+       1.06,
+       0
+      ],
+      "size": [
+       0.34,
+       0.36,
+       0.24
+      ]
+     },
+     {
+      "name": "LeftUpperArm",
+      "shape": "capsule",
+      "bone": "mixamorig:LeftArm",
+      "from": [
+       0.18,
+       1.44,
+       -0.02
+      ],
+      "to": [
+       0.46,
+       1.44,
+       -0.02
+      ],
+      "radius": 0.055
+     },
+     {
+      "name": "LeftForeArm",
+      "shape": "capsule",
+      "bone": "mixamorig:LeftForeArm",
+      "from": [
+       0.46,
+       1.44,
+       -0.02
+      ],
+      "to": [
+       0.72,
+       1.44,
+       -0.02
+      ],
+      "radius": 0.045
+     },
+     {
+      "name": "LeftThigh",
+      "shape": "capsule",
+      "bone": "mixamorig:LeftUpLeg",
+      "from": [
+       0.095,
+       0.92,
+       0
+      ],
+      "to": [
+       0.095,
+       0.51,
+       0.005
+      ],
+      "radius": 0.085
+     },
+     {
+      "name": "LeftShin",
+      "shape": "capsule",
+      "bone": "mixamorig:LeftLeg",
+      "from": [
+       0.095,
+       0.51,
+       0.005
+      ],
+      "to": [
+       0.095,
+       0.085,
+       -0.03
+      ],
+      "radius": 0.06
+     },
+     {
+      "name": "RightUpperArm",
+      "shape": "capsule",
+      "bone": "mixamorig:RightArm",
+      "from": [
+       -0.18,
+       1.44,
+       -0.02
+      ],
+      "to": [
+       -0.46,
+       1.44,
+       -0.02
+      ],
+      "radius": 0.055
+     },
+     {
+      "name": "RightForeArm",
+      "shape": "capsule",
+      "bone": "mixamorig:RightForeArm",
+      "from": [
+       -0.46,
+       1.44,
+       -0.02
+      ],
+      "to": [
+       -0.72,
+       1.44,
+       -0.02
+      ],
+      "radius": 0.045
+     },
+     {
+      "name": "RightThigh",
+      "shape": "capsule",
+      "bone": "mixamorig:RightUpLeg",
+      "from": [
+       -0.095,
+       0.92,
+       0
+      ],
+      "to": [
+       -0.095,
+       0.51,
+       0.005
+      ],
+      "radius": 0.085
+     },
+     {
+      "name": "RightShin",
+      "shape": "capsule",
+      "bone": "mixamorig:RightLeg",
+      "from": [
+       -0.095,
+       0.51,
+       0.005
+      ],
+      "to": [
+       -0.095,
+       0.085,
+       -0.03
+      ],
+      "radius": 0.06
+     }
+    ],
+    "note": "recommended volumes in the rest pose; a game attaches each hit volume to its bone. No physics is set in the asset."
+   },
+   "preview": "./assets/free/warlike/mercenaries/previews/merc-commander.webp"
   },
   {
    "id": "warlike-terrorist-gunman",
    "name": "Cellule armée — tireur",
    "faction": "cell",
    "role": "rifleman",
-   "weapon": "rifle",
    "base": "male",
    "silhouette": "cagoule noire, sweat à capuche sombre, harnais de poitrine, jean, baskets, fusil à crosse bois",
    "glb": {
     "url": "./assets/free/warlike/mercenaries/terrorist-gunman.glb",
-    "bytes": 524159,
-    "sha256": "374369501f3cb39c933d7c789d01dd616d6ea1fdd9c8dd7555634c835a74886a",
+    "bytes": 750047,
+    "sha256": "0a5f9b7542fe7bd19a4e3d96f0764b616bb6d8599724a1a1a0cf5d6457ab7e51",
     "triangles": 4800
    },
    "size": {
@@ -778,90 +3889,317 @@
     ]
    },
    "bodyHeight": 1.83,
-   "sockets": [
-    {
-     "name": "Socket_RightHand",
-     "local": [
-      -0.075,
-      -0.03,
-      0.02
-     ]
-    },
-    {
-     "name": "Socket_LeftHand",
-     "local": [
-      0.075,
-      -0.03,
-      0.02
-     ]
-    },
-    {
-     "name": "Socket_Back",
-     "local": [
-      0,
-      0,
-      -0.16
-     ]
-    },
-    {
-     "name": "Socket_Head",
-     "local": [
-      0,
-      0.25,
-      0
-     ]
-    },
-    {
-     "name": "Socket_RightHip",
-     "local": [
-      -0.19,
-      -0.02,
-      0
-     ]
-    },
-    {
-     "name": "Socket_LeftHip",
-     "local": [
-      0.19,
-      -0.02,
-      0
-     ]
-    }
-   ],
-   "clips": [
-    "Idle",
-    "Walk",
-    "Run",
-    "Sprint",
-    "Jump",
-    "Crouch",
-    "Sit",
-    "Attack",
-    "Aim",
-    "Carry",
-    "Interact",
-    "Death",
-    "Face_Neutral",
-    "Face_Happy",
-    "Face_Angry",
-    "Face_Sad",
-    "Face_Surprised",
-    "Face_Fear",
-    "Face_Pain",
-    "Face_Blink",
-    "Face_EyesClosed",
-    "Face_Talk"
-   ],
-   "garments": [
+   "meshNodes": [
     "Bottom",
     "Top",
     "Body",
     "Gloves",
     "Shoes",
-    "Gear",
-    "Hat",
+    "Vest",
+    "Mask",
     "Weapon"
    ],
+   "sockets": [
+    {
+     "name": "Socket_RightHand",
+     "parent": "mixamorig:RightHand",
+     "position": [
+      -0.795,
+      1.41,
+      0
+     ]
+    },
+    {
+     "name": "Socket_LeftHand",
+     "parent": "mixamorig:LeftHand",
+     "position": [
+      0.795,
+      1.41,
+      0
+     ]
+    },
+    {
+     "name": "Socket_Back",
+     "parent": "mixamorig:Spine2",
+     "position": [
+      0,
+      1.32,
+      -0.17
+     ]
+    },
+    {
+     "name": "Socket_Head",
+     "parent": "mixamorig:Head",
+     "position": [
+      0,
+      1.84,
+      -0.005
+     ]
+    },
+    {
+     "name": "Socket_RightHip",
+     "parent": "mixamorig:Hips",
+     "position": [
+      -0.19,
+      0.96,
+      0
+     ]
+    },
+    {
+     "name": "Socket_LeftHip",
+     "parent": "mixamorig:Hips",
+     "position": [
+      0.19,
+      0.96,
+      0
+     ]
+    },
+    {
+     "name": "Socket_Weapon",
+     "parent": "Prop_Weapon",
+     "position": [
+      -0.795,
+      1.41,
+      0
+     ]
+    },
+    {
+     "name": "Socket_Sling",
+     "parent": "mixamorig:Spine2",
+     "position": [
+      0,
+      1.25,
+      -0.21
+     ]
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 2.4,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Walk",
+     "duration": 1.05,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Run",
+     "duration": 0.72,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Sprint",
+     "duration": 0.56,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Jump",
+     "duration": 1.1,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Crouch",
+     "duration": 2.4,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Sit",
+     "duration": 3,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Attack",
+     "duration": 0.9,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Aim",
+     "duration": 2,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Carry",
+     "duration": 2,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Interact",
+     "duration": 1.5,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Death",
+     "duration": 1.6,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Climb",
+     "duration": 1.2,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Sling",
+     "duration": 1.1,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Unsling",
+     "duration": 1.1,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Rest",
+     "duration": 2.6,
+     "loop": true,
+     "layer": "body",
+     "set": "faction"
+    },
+    {
+     "name": "Patrol",
+     "duration": 0.9,
+     "loop": true,
+     "layer": "body",
+     "set": "faction"
+    },
+    {
+     "name": "Use",
+     "duration": 2,
+     "loop": false,
+     "layer": "body",
+     "set": "faction"
+    },
+    {
+     "name": "Reload",
+     "duration": 2.8,
+     "loop": false,
+     "layer": "body",
+     "set": "faction"
+    },
+    {
+     "name": "Hit",
+     "duration": 1.1,
+     "loop": false,
+     "layer": "body",
+     "set": "faction"
+    },
+    {
+     "name": "Down",
+     "duration": 1.4,
+     "loop": false,
+     "layer": "body",
+     "set": "faction"
+    },
+    {
+     "name": "Face_Neutral",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Happy",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Angry",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Sad",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Surprised",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Fear",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Pain",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Blink",
+     "duration": 0.3,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_EyesClosed",
+     "duration": 0.3,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Talk",
+     "duration": 1.6,
+     "loop": true,
+     "layer": "face",
+     "set": "face"
+    }
+   ],
+   "events": {
+    "idle": "Rest",
+    "move": "Patrol",
+    "interact": "Use",
+    "reload": "Reload",
+    "hurt": "Hit",
+    "death": "Down"
+   },
    "materials": [
     "Sole",
     "Strap",
@@ -886,20 +4224,381 @@
     "GunPoly",
     "Lens"
    ],
-   "grip": "rifle"
+   "weapon": {
+    "node": "Weapon",
+    "bone": "Prop_Weapon",
+    "socket": "Socket_Weapon",
+    "slingSocket": "Socket_Sling",
+    "detachable": true,
+    "prop": "warlike-mercenary-weapon-wood-rifle",
+    "propUrl": "./assets/free/warlike/mercenaries/weapons/wood-rifle.glb",
+    "compatible": {
+     "military": "warlike-military-weapon-assault-rifle-k",
+     "wpn01": "warlike-weapon-assault-rifle-k",
+     "wpn01Mount": {
+      "socket": "Socket_Weapon",
+      "rotation": [
+       0.5,
+       -0.5,
+       -0.5,
+       0.5
+      ],
+      "translation": [
+       0.003,
+       -0.01,
+       -0.015
+      ],
+      "convention": "weapon +Z (muzzle) -> socket -X, weapon +Y (top) -> socket +Z; then hide the Weapon mesh node"
+     }
+    },
+    "clips": {
+     "inHand": [
+      "Idle",
+      "Walk",
+      "Run",
+      "Sprint",
+      "Jump",
+      "Crouch",
+      "Sit",
+      "Attack",
+      "Aim"
+     ],
+     "slung": [
+      "Interact",
+      "Carry",
+      "Climb"
+     ],
+     "dropped": [
+      "Death"
+     ],
+     "transitions": [
+      "Sling",
+      "Unsling"
+     ]
+    }
+   },
+   "equipment": [
+    {
+     "node": "Vest",
+     "slot": "torso",
+     "socket": "Socket_Back",
+     "detachable": true
+    },
+    {
+     "node": "Mask",
+     "slot": "face",
+     "socket": "Socket_Head",
+     "detachable": true
+    },
+    {
+     "node": "Weapon",
+     "slot": "right hand",
+     "socket": "Socket_Weapon",
+     "detachable": true
+    }
+   ],
+   "variants": {
+    "equipment": [
+     {
+      "id": "full",
+      "name": "complet",
+      "hide": []
+     },
+     {
+      "id": "unmasked",
+      "name": "visage découvert",
+      "hide": [
+       "Mask"
+      ]
+     },
+     {
+      "id": "unarmed",
+      "name": "sans arme",
+      "hide": [
+       "Weapon"
+      ]
+     },
+     {
+      "id": "bare",
+      "name": "sans équipement",
+      "hide": [
+       "Vest",
+       "Mask",
+       "Weapon"
+      ]
+     }
+    ],
+    "colourways": [
+     {
+      "id": "default",
+      "name": "d'origine",
+      "materials": {}
+     },
+     {
+      "id": "ash",
+      "name": "ash",
+      "materials": {
+       "Hoodie": "#55585c",
+       "Pants": "#2c2d30",
+       "Mask": "#202124"
+      }
+     },
+     {
+      "id": "earth",
+      "name": "earth",
+      "materials": {
+       "Hoodie": "#5a4a38",
+       "Pants": "#3f372a",
+       "Mask": "#2a241c"
+      }
+     },
+     {
+      "id": "night",
+      "name": "night",
+      "materials": {
+       "Hoodie": "#1c1e22",
+       "Pants": "#15161a",
+       "Mask": "#0c0c0e"
+      }
+     }
+    ]
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/mercenaries/lod1/terrorist-gunman.glb",
+     "sha256": "ae565e09aaec398b88fac93adfd61799a2fb956bf8a8fd86f141ef4fa243ed42",
+     "bytes": 553951,
+     "triangles": 2843,
+     "distance": 18
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/mercenaries/lod2/terrorist-gunman.glb",
+     "sha256": "d3e43f72a36aa5ff1d971c0d3446953eb6c0a2b0971165e7e6288c1aff68c79b",
+     "bytes": 513523,
+     "triangles": 1605,
+     "distance": 45
+    }
+   ],
+   "states": {
+    "clean": {
+     "url": "./assets/free/warlike/mercenaries/terrorist-gunman.glb",
+     "sha256": "0a5f9b7542fe7bd19a4e3d96f0764b616bb6d8599724a1a1a0cf5d6457ab7e51",
+     "triangles": 4800
+    },
+    "worn": {
+     "url": "./assets/free/warlike/mercenaries/states/worn/terrorist-gunman.glb",
+     "sha256": "f79e68ced30ae2025ca27ac423486ba1572e329b946ad95c738829d6ac19f411",
+     "bytes": 801631,
+     "triangles": 4800
+    },
+    "muddy": {
+     "url": "./assets/free/warlike/mercenaries/states/muddy/terrorist-gunman.glb",
+     "sha256": "7fcb6b449cf288facdd76e94c91021da778581b28572cb197146b32755393338",
+     "bytes": 767339,
+     "triangles": 4800
+    },
+    "burnt": {
+     "url": "./assets/free/warlike/mercenaries/states/burnt/terrorist-gunman.glb",
+     "sha256": "7375098a36577a875beb6512bc80ffcaff26946665155ac0cc67ab5d67c1c804",
+     "bytes": 828219,
+     "triangles": 4800
+    }
+   },
+   "colliders": {
+    "movement": {
+     "shape": "capsule",
+     "radius": 0.3,
+     "height": 1.83,
+     "centerY": 0.915
+    },
+    "hit": [
+     {
+      "name": "Head",
+      "shape": "sphere",
+      "bone": "mixamorig:Head",
+      "center": [
+       0,
+       1.68,
+       0.005
+      ],
+      "radius": 0.115
+     },
+     {
+      "name": "Chest",
+      "shape": "box",
+      "bone": "mixamorig:Spine2",
+      "center": [
+       0,
+       1.35,
+       0
+      ],
+      "size": [
+       0.38,
+       0.34,
+       0.26
+      ]
+     },
+     {
+      "name": "Pelvis",
+      "shape": "box",
+      "bone": "mixamorig:Hips",
+      "center": [
+       0,
+       1.06,
+       0
+      ],
+      "size": [
+       0.34,
+       0.36,
+       0.24
+      ]
+     },
+     {
+      "name": "LeftUpperArm",
+      "shape": "capsule",
+      "bone": "mixamorig:LeftArm",
+      "from": [
+       0.18,
+       1.44,
+       -0.02
+      ],
+      "to": [
+       0.46,
+       1.44,
+       -0.02
+      ],
+      "radius": 0.055
+     },
+     {
+      "name": "LeftForeArm",
+      "shape": "capsule",
+      "bone": "mixamorig:LeftForeArm",
+      "from": [
+       0.46,
+       1.44,
+       -0.02
+      ],
+      "to": [
+       0.72,
+       1.44,
+       -0.02
+      ],
+      "radius": 0.045
+     },
+     {
+      "name": "LeftThigh",
+      "shape": "capsule",
+      "bone": "mixamorig:LeftUpLeg",
+      "from": [
+       0.095,
+       0.92,
+       0
+      ],
+      "to": [
+       0.095,
+       0.51,
+       0.005
+      ],
+      "radius": 0.085
+     },
+     {
+      "name": "LeftShin",
+      "shape": "capsule",
+      "bone": "mixamorig:LeftLeg",
+      "from": [
+       0.095,
+       0.51,
+       0.005
+      ],
+      "to": [
+       0.095,
+       0.085,
+       -0.03
+      ],
+      "radius": 0.06
+     },
+     {
+      "name": "RightUpperArm",
+      "shape": "capsule",
+      "bone": "mixamorig:RightArm",
+      "from": [
+       -0.18,
+       1.44,
+       -0.02
+      ],
+      "to": [
+       -0.46,
+       1.44,
+       -0.02
+      ],
+      "radius": 0.055
+     },
+     {
+      "name": "RightForeArm",
+      "shape": "capsule",
+      "bone": "mixamorig:RightForeArm",
+      "from": [
+       -0.46,
+       1.44,
+       -0.02
+      ],
+      "to": [
+       -0.72,
+       1.44,
+       -0.02
+      ],
+      "radius": 0.045
+     },
+     {
+      "name": "RightThigh",
+      "shape": "capsule",
+      "bone": "mixamorig:RightUpLeg",
+      "from": [
+       -0.095,
+       0.92,
+       0
+      ],
+      "to": [
+       -0.095,
+       0.51,
+       0.005
+      ],
+      "radius": 0.085
+     },
+     {
+      "name": "RightShin",
+      "shape": "capsule",
+      "bone": "mixamorig:RightLeg",
+      "from": [
+       -0.095,
+       0.51,
+       0.005
+      ],
+      "to": [
+       -0.095,
+       0.085,
+       -0.03
+      ],
+      "radius": 0.06
+     }
+    ],
+    "note": "recommended volumes in the rest pose; a game attaches each hit volume to its bone. No physics is set in the asset."
+   },
+   "preview": "./assets/free/warlike/mercenaries/previews/terrorist-gunman.webp"
   },
   {
    "id": "warlike-terrorist-enforcer",
    "name": "Cellule armée — homme de main",
    "faction": "cell",
    "role": "machine-gunner",
-   "weapon": "mg",
    "base": "male",
    "silhouette": "colosse, masque de tissu, bonnet, gilet dépareillé sur t-shirt, treillis usé, mitrailleuse",
    "glb": {
     "url": "./assets/free/warlike/mercenaries/terrorist-enforcer.glb",
-    "bytes": 527683,
-    "sha256": "6a1952fbf15b6d47e0516e2f4884b8a8e3b095db853b89495d6bc70d6c2fc535",
+    "bytes": 754711,
+    "sha256": "f22693968db130848f48ff257a231a264cf393d38ce0e3bd9cb31ec6fdcfb388",
     "triangles": 4840
    },
    "size": {
@@ -920,89 +4619,319 @@
     ]
    },
    "bodyHeight": 1.83,
+   "meshNodes": [
+    "Bottom",
+    "Top",
+    "Body",
+    "Shoes",
+    "Belt",
+    "Vest",
+    "Mask",
+    "Hat",
+    "Ammo",
+    "Weapon"
+   ],
    "sockets": [
     {
      "name": "Socket_RightHand",
-     "local": [
-      -0.075,
-      -0.03,
-      0.02
-     ]
-    },
-    {
-     "name": "Socket_LeftHand",
-     "local": [
-      0.075,
-      -0.03,
-      0.02
-     ]
-    },
-    {
-     "name": "Socket_Back",
-     "local": [
-      0,
-      0,
-      -0.16
-     ]
-    },
-    {
-     "name": "Socket_Head",
-     "local": [
-      0,
-      0.25,
+     "parent": "mixamorig:RightHand",
+     "position": [
+      -0.795,
+      1.41,
       0
      ]
     },
     {
+     "name": "Socket_LeftHand",
+     "parent": "mixamorig:LeftHand",
+     "position": [
+      0.795,
+      1.41,
+      0
+     ]
+    },
+    {
+     "name": "Socket_Back",
+     "parent": "mixamorig:Spine2",
+     "position": [
+      0,
+      1.32,
+      -0.17
+     ]
+    },
+    {
+     "name": "Socket_Head",
+     "parent": "mixamorig:Head",
+     "position": [
+      0,
+      1.84,
+      -0.005
+     ]
+    },
+    {
      "name": "Socket_RightHip",
-     "local": [
+     "parent": "mixamorig:Hips",
+     "position": [
       -0.19,
-      -0.02,
+      0.96,
       0
      ]
     },
     {
      "name": "Socket_LeftHip",
-     "local": [
+     "parent": "mixamorig:Hips",
+     "position": [
       0.19,
-      -0.02,
+      0.96,
       0
+     ]
+    },
+    {
+     "name": "Socket_Weapon",
+     "parent": "Prop_Weapon",
+     "position": [
+      -0.795,
+      1.41,
+      0
+     ]
+    },
+    {
+     "name": "Socket_Sling",
+     "parent": "mixamorig:Spine2",
+     "position": [
+      0,
+      1.25,
+      -0.21
      ]
     }
    ],
    "clips": [
-    "Idle",
-    "Walk",
-    "Run",
-    "Sprint",
-    "Jump",
-    "Crouch",
-    "Sit",
-    "Attack",
-    "Aim",
-    "Carry",
-    "Interact",
-    "Death",
-    "Face_Neutral",
-    "Face_Happy",
-    "Face_Angry",
-    "Face_Sad",
-    "Face_Surprised",
-    "Face_Fear",
-    "Face_Pain",
-    "Face_Blink",
-    "Face_EyesClosed",
-    "Face_Talk"
+    {
+     "name": "Idle",
+     "duration": 2.4,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Walk",
+     "duration": 1.05,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Run",
+     "duration": 0.72,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Sprint",
+     "duration": 0.56,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Jump",
+     "duration": 1.1,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Crouch",
+     "duration": 2.4,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Sit",
+     "duration": 3,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Attack",
+     "duration": 0.9,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Aim",
+     "duration": 2,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Carry",
+     "duration": 2,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Interact",
+     "duration": 1.5,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Death",
+     "duration": 1.6,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Climb",
+     "duration": 1.2,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Sling",
+     "duration": 1.1,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Unsling",
+     "duration": 1.1,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Rest",
+     "duration": 2.6,
+     "loop": true,
+     "layer": "body",
+     "set": "faction"
+    },
+    {
+     "name": "Patrol",
+     "duration": 0.9,
+     "loop": true,
+     "layer": "body",
+     "set": "faction"
+    },
+    {
+     "name": "Use",
+     "duration": 2,
+     "loop": false,
+     "layer": "body",
+     "set": "faction"
+    },
+    {
+     "name": "Reload",
+     "duration": 2.8,
+     "loop": false,
+     "layer": "body",
+     "set": "faction"
+    },
+    {
+     "name": "Hit",
+     "duration": 1.1,
+     "loop": false,
+     "layer": "body",
+     "set": "faction"
+    },
+    {
+     "name": "Down",
+     "duration": 1.4,
+     "loop": false,
+     "layer": "body",
+     "set": "faction"
+    },
+    {
+     "name": "Face_Neutral",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Happy",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Angry",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Sad",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Surprised",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Fear",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Pain",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Blink",
+     "duration": 0.3,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_EyesClosed",
+     "duration": 0.3,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Talk",
+     "duration": 1.6,
+     "loop": true,
+     "layer": "face",
+     "set": "face"
+    }
    ],
-   "garments": [
-    "Bottom",
-    "Top",
-    "Body",
-    "Shoes",
-    "Gear",
-    "Hat",
-    "Weapon"
-   ],
+   "events": {
+    "idle": "Rest",
+    "move": "Patrol",
+    "interact": "Use",
+    "reload": "Reload",
+    "hurt": "Hit",
+    "death": "Down"
+   },
    "materials": [
     "Sole",
     "Strap",
@@ -1028,20 +4957,409 @@
     "GunPoly",
     "Lens"
    ],
-   "grip": "rifle"
+   "weapon": {
+    "node": "Weapon",
+    "bone": "Prop_Weapon",
+    "socket": "Socket_Weapon",
+    "slingSocket": "Socket_Sling",
+    "detachable": true,
+    "prop": "warlike-mercenary-weapon-machine-gun",
+    "propUrl": "./assets/free/warlike/mercenaries/weapons/machine-gun.glb",
+    "compatible": {
+     "military": "warlike-military-weapon-light-machine-gun",
+     "wpn01": "warlike-weapon-light-machine-gun",
+     "wpn01Mount": {
+      "socket": "Socket_Weapon",
+      "rotation": [
+       0.5,
+       -0.5,
+       -0.5,
+       0.5
+      ],
+      "translation": [
+       0.003,
+       -0.01,
+       -0.015
+      ],
+      "convention": "weapon +Z (muzzle) -> socket -X, weapon +Y (top) -> socket +Z; then hide the Weapon mesh node"
+     }
+    },
+    "clips": {
+     "inHand": [
+      "Idle",
+      "Walk",
+      "Run",
+      "Sprint",
+      "Jump",
+      "Crouch",
+      "Sit",
+      "Attack",
+      "Aim"
+     ],
+     "slung": [
+      "Interact",
+      "Carry",
+      "Climb"
+     ],
+     "dropped": [
+      "Death"
+     ],
+     "transitions": [
+      "Sling",
+      "Unsling"
+     ]
+    }
+   },
+   "equipment": [
+    {
+     "node": "Belt",
+     "slot": "waist",
+     "socket": "Socket_RightHip",
+     "detachable": true
+    },
+    {
+     "node": "Vest",
+     "slot": "torso",
+     "socket": "Socket_Back",
+     "detachable": true
+    },
+    {
+     "node": "Mask",
+     "slot": "face",
+     "socket": "Socket_Head",
+     "detachable": true
+    },
+    {
+     "node": "Hat",
+     "slot": "head",
+     "socket": "Socket_Head",
+     "detachable": true
+    },
+    {
+     "node": "Ammo",
+     "slot": "torso",
+     "socket": "Socket_Back",
+     "detachable": true
+    },
+    {
+     "node": "Weapon",
+     "slot": "right hand",
+     "socket": "Socket_Weapon",
+     "detachable": true
+    }
+   ],
+   "variants": {
+    "equipment": [
+     {
+      "id": "full",
+      "name": "complet",
+      "hide": []
+     },
+     {
+      "id": "light",
+      "name": "allégé",
+      "hide": [
+       "Ammo"
+      ]
+     },
+     {
+      "id": "unmasked",
+      "name": "visage découvert",
+      "hide": [
+       "Mask"
+      ]
+     },
+     {
+      "id": "unarmed",
+      "name": "sans arme",
+      "hide": [
+       "Weapon"
+      ]
+     },
+     {
+      "id": "bare",
+      "name": "sans équipement",
+      "hide": [
+       "Belt",
+       "Vest",
+       "Mask",
+       "Hat",
+       "Ammo",
+       "Weapon"
+      ]
+     }
+    ],
+    "colourways": [
+     {
+      "id": "default",
+      "name": "d'origine",
+      "materials": {}
+     },
+     {
+      "id": "ash",
+      "name": "ash",
+      "materials": {
+       "Shirt": "#5a5c60",
+       "Pants": "#2c2d30",
+       "Mask": "#202124"
+      }
+     },
+     {
+      "id": "earth",
+      "name": "earth",
+      "materials": {
+       "Shirt": "#6a5f48",
+       "Pants": "#3f372a",
+       "Mask": "#2a241c"
+      }
+     },
+     {
+      "id": "night",
+      "name": "night",
+      "materials": {
+       "Shirt": "#22242a",
+       "Pants": "#15161a",
+       "Mask": "#0c0c0e"
+      }
+     }
+    ]
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/mercenaries/lod1/terrorist-enforcer.glb",
+     "sha256": "d7896be72f1b7bec2f089b19ce2d69af6a653974a5f07185723a6991b6af2dd3",
+     "bytes": 557663,
+     "triangles": 2773,
+     "distance": 18
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/mercenaries/lod2/terrorist-enforcer.glb",
+     "sha256": "4bfa05045557f32ceaa3684f1b71d3ea29a9d586a5f36a25f2c952008c4f2488",
+     "bytes": 517543,
+     "triangles": 1637,
+     "distance": 45
+    }
+   ],
+   "states": {
+    "clean": {
+     "url": "./assets/free/warlike/mercenaries/terrorist-enforcer.glb",
+     "sha256": "f22693968db130848f48ff257a231a264cf393d38ce0e3bd9cb31ec6fdcfb388",
+     "triangles": 4840
+    },
+    "worn": {
+     "url": "./assets/free/warlike/mercenaries/states/worn/terrorist-enforcer.glb",
+     "sha256": "627bd7822ceb737994775044ce6dc5d71a92953112427feb3129859bb5345b7c",
+     "bytes": 799911,
+     "triangles": 4840
+    },
+    "muddy": {
+     "url": "./assets/free/warlike/mercenaries/states/muddy/terrorist-enforcer.glb",
+     "sha256": "517a4edd7df1a47f108852a78507489bf42aafca48ea0d074a625cee90f89938",
+     "bytes": 771079,
+     "triangles": 4840
+    },
+    "burnt": {
+     "url": "./assets/free/warlike/mercenaries/states/burnt/terrorist-enforcer.glb",
+     "sha256": "9ea701f93ed1e317639d5b96abeaf10c3260232d1b5659163244c9ce2dd30f3c",
+     "bytes": 832443,
+     "triangles": 4840
+    }
+   },
+   "colliders": {
+    "movement": {
+     "shape": "capsule",
+     "radius": 0.3,
+     "height": 1.83,
+     "centerY": 0.915
+    },
+    "hit": [
+     {
+      "name": "Head",
+      "shape": "sphere",
+      "bone": "mixamorig:Head",
+      "center": [
+       0,
+       1.68,
+       0.005
+      ],
+      "radius": 0.115
+     },
+     {
+      "name": "Chest",
+      "shape": "box",
+      "bone": "mixamorig:Spine2",
+      "center": [
+       0,
+       1.35,
+       0
+      ],
+      "size": [
+       0.38,
+       0.34,
+       0.26
+      ]
+     },
+     {
+      "name": "Pelvis",
+      "shape": "box",
+      "bone": "mixamorig:Hips",
+      "center": [
+       0,
+       1.06,
+       0
+      ],
+      "size": [
+       0.34,
+       0.36,
+       0.24
+      ]
+     },
+     {
+      "name": "LeftUpperArm",
+      "shape": "capsule",
+      "bone": "mixamorig:LeftArm",
+      "from": [
+       0.18,
+       1.44,
+       -0.02
+      ],
+      "to": [
+       0.46,
+       1.44,
+       -0.02
+      ],
+      "radius": 0.055
+     },
+     {
+      "name": "LeftForeArm",
+      "shape": "capsule",
+      "bone": "mixamorig:LeftForeArm",
+      "from": [
+       0.46,
+       1.44,
+       -0.02
+      ],
+      "to": [
+       0.72,
+       1.44,
+       -0.02
+      ],
+      "radius": 0.045
+     },
+     {
+      "name": "LeftThigh",
+      "shape": "capsule",
+      "bone": "mixamorig:LeftUpLeg",
+      "from": [
+       0.095,
+       0.92,
+       0
+      ],
+      "to": [
+       0.095,
+       0.51,
+       0.005
+      ],
+      "radius": 0.085
+     },
+     {
+      "name": "LeftShin",
+      "shape": "capsule",
+      "bone": "mixamorig:LeftLeg",
+      "from": [
+       0.095,
+       0.51,
+       0.005
+      ],
+      "to": [
+       0.095,
+       0.085,
+       -0.03
+      ],
+      "radius": 0.06
+     },
+     {
+      "name": "RightUpperArm",
+      "shape": "capsule",
+      "bone": "mixamorig:RightArm",
+      "from": [
+       -0.18,
+       1.44,
+       -0.02
+      ],
+      "to": [
+       -0.46,
+       1.44,
+       -0.02
+      ],
+      "radius": 0.055
+     },
+     {
+      "name": "RightForeArm",
+      "shape": "capsule",
+      "bone": "mixamorig:RightForeArm",
+      "from": [
+       -0.46,
+       1.44,
+       -0.02
+      ],
+      "to": [
+       -0.72,
+       1.44,
+       -0.02
+      ],
+      "radius": 0.045
+     },
+     {
+      "name": "RightThigh",
+      "shape": "capsule",
+      "bone": "mixamorig:RightUpLeg",
+      "from": [
+       -0.095,
+       0.92,
+       0
+      ],
+      "to": [
+       -0.095,
+       0.51,
+       0.005
+      ],
+      "radius": 0.085
+     },
+     {
+      "name": "RightShin",
+      "shape": "capsule",
+      "bone": "mixamorig:RightLeg",
+      "from": [
+       -0.095,
+       0.51,
+       0.005
+      ],
+      "to": [
+       -0.095,
+       0.085,
+       -0.03
+      ],
+      "radius": 0.06
+     }
+    ],
+    "note": "recommended volumes in the rest pose; a game attaches each hit volume to its bone. No physics is set in the asset."
+   },
+   "preview": "./assets/free/warlike/mercenaries/previews/terrorist-enforcer.webp"
   },
   {
    "id": "warlike-terrorist-lookout",
    "name": "Cellule armée — guetteur",
    "faction": "cell",
    "role": "lookout",
-   "weapon": "rifle",
    "base": "female",
    "silhouette": "foulard sur le bas du visage, casquette à l'envers, veste de survêtement, jumelles au cou, talkie, fusil",
    "glb": {
     "url": "./assets/free/warlike/mercenaries/terrorist-lookout.glb",
-    "bytes": 533635,
-    "sha256": "ac43c89111aad233e73af3d7ed41ca5929761d46f93ad57400129c667b31ec75",
+    "bytes": 759711,
+    "sha256": "55cccb96de42f7d7de8ac57d128d4df08d6a8b7e470d62738a13bcf196d59000",
     "triangles": 4896
    },
    "size": {
@@ -1062,90 +5380,319 @@
     ]
    },
    "bodyHeight": 1.69,
-   "sockets": [
-    {
-     "name": "Socket_RightHand",
-     "local": [
-      -0.0701,
-      -0.028,
-      0.0187
-     ]
-    },
-    {
-     "name": "Socket_LeftHand",
-     "local": [
-      0.0701,
-      -0.028,
-      0.0187
-     ]
-    },
-    {
-     "name": "Socket_Back",
-     "local": [
-      0,
-      0,
-      -0.1496
-     ]
-    },
-    {
-     "name": "Socket_Head",
-     "local": [
-      0,
-      0.2338,
-      0
-     ]
-    },
-    {
-     "name": "Socket_RightHip",
-     "local": [
-      -0.1777,
-      -0.0187,
-      0
-     ]
-    },
-    {
-     "name": "Socket_LeftHip",
-     "local": [
-      0.1777,
-      -0.0187,
-      0
-     ]
-    }
-   ],
-   "clips": [
-    "Idle",
-    "Walk",
-    "Run",
-    "Sprint",
-    "Jump",
-    "Crouch",
-    "Sit",
-    "Attack",
-    "Aim",
-    "Carry",
-    "Interact",
-    "Death",
-    "Face_Neutral",
-    "Face_Happy",
-    "Face_Angry",
-    "Face_Sad",
-    "Face_Surprised",
-    "Face_Fear",
-    "Face_Pain",
-    "Face_Blink",
-    "Face_EyesClosed",
-    "Face_Talk"
-   ],
-   "garments": [
+   "meshNodes": [
     "Bottom",
     "Top",
     "Body",
     "Shoes",
     "Hair",
+    "Mask",
     "Hat",
-    "Gear",
+    "Radio",
+    "Binoculars",
     "Weapon"
    ],
+   "sockets": [
+    {
+     "name": "Socket_RightHand",
+     "parent": "mixamorig:RightHand",
+     "position": [
+      -0.7201,
+      1.307,
+      -0.0013
+     ]
+    },
+    {
+     "name": "Socket_LeftHand",
+     "parent": "mixamorig:LeftHand",
+     "position": [
+      0.7201,
+      1.307,
+      -0.0013
+     ]
+    },
+    {
+     "name": "Socket_Back",
+     "parent": "mixamorig:Spine2",
+     "position": [
+      0,
+      1.22,
+      -0.1596
+     ]
+    },
+    {
+     "name": "Socket_Head",
+     "parent": "mixamorig:Head",
+     "position": [
+      0,
+      1.7088,
+      -0.005
+     ]
+    },
+    {
+     "name": "Socket_RightHip",
+     "parent": "mixamorig:Hips",
+     "position": [
+      -0.1777,
+      0.8963,
+      0
+     ]
+    },
+    {
+     "name": "Socket_LeftHip",
+     "parent": "mixamorig:Hips",
+     "position": [
+      0.1777,
+      0.8963,
+      0
+     ]
+    },
+    {
+     "name": "Socket_Weapon",
+     "parent": "Prop_Weapon",
+     "position": [
+      -0.7201,
+      1.307,
+      -0.0013
+     ]
+    },
+    {
+     "name": "Socket_Sling",
+     "parent": "mixamorig:Spine2",
+     "position": [
+      0,
+      1.15,
+      -0.21
+     ]
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 2.4,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Walk",
+     "duration": 1.05,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Run",
+     "duration": 0.72,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Sprint",
+     "duration": 0.56,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Jump",
+     "duration": 1.1,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Crouch",
+     "duration": 2.4,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Sit",
+     "duration": 3,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Attack",
+     "duration": 0.9,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Aim",
+     "duration": 2,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Carry",
+     "duration": 2,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Interact",
+     "duration": 1.5,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Death",
+     "duration": 1.6,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Climb",
+     "duration": 1.2,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Sling",
+     "duration": 1.1,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Unsling",
+     "duration": 1.1,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Rest",
+     "duration": 2.6,
+     "loop": true,
+     "layer": "body",
+     "set": "faction"
+    },
+    {
+     "name": "Patrol",
+     "duration": 0.9,
+     "loop": true,
+     "layer": "body",
+     "set": "faction"
+    },
+    {
+     "name": "Use",
+     "duration": 2,
+     "loop": false,
+     "layer": "body",
+     "set": "faction"
+    },
+    {
+     "name": "Reload",
+     "duration": 2.8,
+     "loop": false,
+     "layer": "body",
+     "set": "faction"
+    },
+    {
+     "name": "Hit",
+     "duration": 1.1,
+     "loop": false,
+     "layer": "body",
+     "set": "faction"
+    },
+    {
+     "name": "Down",
+     "duration": 1.4,
+     "loop": false,
+     "layer": "body",
+     "set": "faction"
+    },
+    {
+     "name": "Face_Neutral",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Happy",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Angry",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Sad",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Surprised",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Fear",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Pain",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Blink",
+     "duration": 0.3,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_EyesClosed",
+     "duration": 0.3,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Talk",
+     "duration": 1.6,
+     "loop": true,
+     "layer": "face",
+     "set": "face"
+    }
+   ],
+   "events": {
+    "idle": "Rest",
+    "move": "Patrol",
+    "interact": "Use",
+    "reload": "Reload",
+    "hurt": "Hit",
+    "death": "Down"
+   },
    "materials": [
     "Sole",
     "Strap",
@@ -1171,20 +5718,403 @@
     "GunPoly",
     "Lens"
    ],
-   "grip": "rifle"
+   "weapon": {
+    "node": "Weapon",
+    "bone": "Prop_Weapon",
+    "socket": "Socket_Weapon",
+    "slingSocket": "Socket_Sling",
+    "detachable": true,
+    "prop": "warlike-mercenary-weapon-wood-rifle",
+    "propUrl": "./assets/free/warlike/mercenaries/weapons/wood-rifle.glb",
+    "compatible": {
+     "military": "warlike-military-weapon-assault-rifle-k",
+     "wpn01": "warlike-weapon-assault-rifle-k",
+     "wpn01Mount": {
+      "socket": "Socket_Weapon",
+      "rotation": [
+       0.5,
+       -0.5,
+       -0.5,
+       0.5
+      ],
+      "translation": [
+       0.003,
+       -0.01,
+       -0.015
+      ],
+      "convention": "weapon +Z (muzzle) -> socket -X, weapon +Y (top) -> socket +Z; then hide the Weapon mesh node"
+     }
+    },
+    "clips": {
+     "inHand": [
+      "Idle",
+      "Walk",
+      "Run",
+      "Sprint",
+      "Jump",
+      "Crouch",
+      "Sit",
+      "Attack",
+      "Aim"
+     ],
+     "slung": [
+      "Interact",
+      "Carry",
+      "Climb"
+     ],
+     "dropped": [
+      "Death"
+     ],
+     "transitions": [
+      "Sling",
+      "Unsling"
+     ]
+    }
+   },
+   "equipment": [
+    {
+     "node": "Mask",
+     "slot": "face",
+     "socket": "Socket_Head",
+     "detachable": true
+    },
+    {
+     "node": "Hat",
+     "slot": "head",
+     "socket": "Socket_Head",
+     "detachable": true
+    },
+    {
+     "node": "Radio",
+     "slot": "chest",
+     "socket": "Socket_Back",
+     "detachable": true
+    },
+    {
+     "node": "Binoculars",
+     "slot": "chest",
+     "socket": "Socket_Back",
+     "detachable": true
+    },
+    {
+     "node": "Weapon",
+     "slot": "right hand",
+     "socket": "Socket_Weapon",
+     "detachable": true
+    }
+   ],
+   "variants": {
+    "equipment": [
+     {
+      "id": "full",
+      "name": "complet",
+      "hide": []
+     },
+     {
+      "id": "light",
+      "name": "allégé",
+      "hide": [
+       "Radio",
+       "Binoculars"
+      ]
+     },
+     {
+      "id": "unmasked",
+      "name": "visage découvert",
+      "hide": [
+       "Mask"
+      ]
+     },
+     {
+      "id": "unarmed",
+      "name": "sans arme",
+      "hide": [
+       "Weapon"
+      ]
+     },
+     {
+      "id": "bare",
+      "name": "sans équipement",
+      "hide": [
+       "Mask",
+       "Hat",
+       "Radio",
+       "Binoculars",
+       "Weapon"
+      ]
+     }
+    ],
+    "colourways": [
+     {
+      "id": "default",
+      "name": "d'origine",
+      "materials": {}
+     },
+     {
+      "id": "ash",
+      "name": "ash",
+      "materials": {
+       "Jacket": "#4a4d52",
+       "Pants": "#2c2d30",
+       "Wrap": "#3a3b3e"
+      }
+     },
+     {
+      "id": "earth",
+      "name": "earth",
+      "materials": {
+       "Jacket": "#6a5a40",
+       "Pants": "#3f372a",
+       "Wrap": "#5a4a34"
+      }
+     },
+     {
+      "id": "night",
+      "name": "night",
+      "materials": {
+       "Jacket": "#181a1e",
+       "Pants": "#15161a",
+       "Wrap": "#1a1b1f"
+      }
+     }
+    ]
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/mercenaries/lod1/terrorist-lookout.glb",
+     "sha256": "6b6ec701d6782bf4df3011b614a0727da5bc476695da503f4013bb97a3c02fb1",
+     "bytes": 555259,
+     "triangles": 2656,
+     "distance": 18
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/mercenaries/lod2/terrorist-lookout.glb",
+     "sha256": "77434d4368f8e086e739e7ef052255798b0a8473cfa298c3481ee49558a17c49",
+     "bytes": 512947,
+     "triangles": 1486,
+     "distance": 45
+    }
+   ],
+   "states": {
+    "clean": {
+     "url": "./assets/free/warlike/mercenaries/terrorist-lookout.glb",
+     "sha256": "55cccb96de42f7d7de8ac57d128d4df08d6a8b7e470d62738a13bcf196d59000",
+     "triangles": 4896
+    },
+    "worn": {
+     "url": "./assets/free/warlike/mercenaries/states/worn/terrorist-lookout.glb",
+     "sha256": "2b7deca456050140f2edea182efc24dbb4e2a2691bcf6c619914fd13ef0ee1f0",
+     "bytes": 803675,
+     "triangles": 4896
+    },
+    "muddy": {
+     "url": "./assets/free/warlike/mercenaries/states/muddy/terrorist-lookout.glb",
+     "sha256": "43108eb02843992dc2f89a9111dd3254e025e1cbed61bc02d19b5aa3f318382c",
+     "bytes": 774575,
+     "triangles": 4896
+    },
+    "burnt": {
+     "url": "./assets/free/warlike/mercenaries/states/burnt/terrorist-lookout.glb",
+     "sha256": "a51a72d3b9d62e1e00671dd0e293b8d8eea8d92d5673c4d5b23e546d41cd40a1",
+     "bytes": 831035,
+     "triangles": 4896
+    }
+   },
+   "colliders": {
+    "movement": {
+     "shape": "capsule",
+     "radius": 0.26,
+     "height": 1.69,
+     "centerY": 0.845
+    },
+    "hit": [
+     {
+      "name": "Head",
+      "shape": "sphere",
+      "bone": "mixamorig:Head",
+      "center": [
+       0,
+       1.565,
+       0.005
+      ],
+      "radius": 0.106
+     },
+     {
+      "name": "Chest",
+      "shape": "box",
+      "bone": "mixamorig:Spine2",
+      "center": [
+       0,
+       1.252,
+       0
+      ],
+      "size": [
+       0.35,
+       0.325,
+       0.239
+      ]
+     },
+     {
+      "name": "Pelvis",
+      "shape": "box",
+      "bone": "mixamorig:Hips",
+      "center": [
+       0,
+       0.983,
+       0
+      ],
+      "size": [
+       0.313,
+       0.335,
+       0.221
+      ]
+     },
+     {
+      "name": "LeftUpperArm",
+      "shape": "capsule",
+      "bone": "mixamorig:LeftArm",
+      "from": [
+       0.16,
+       1.335,
+       -0.02
+      ],
+      "to": [
+       0.415,
+       1.335,
+       -0.02
+      ],
+      "radius": 0.051
+     },
+     {
+      "name": "LeftForeArm",
+      "shape": "capsule",
+      "bone": "mixamorig:LeftForeArm",
+      "from": [
+       0.415,
+       1.335,
+       -0.02
+      ],
+      "to": [
+       0.65,
+       1.335,
+       -0.02
+      ],
+      "radius": 0.041
+     },
+     {
+      "name": "LeftThigh",
+      "shape": "capsule",
+      "bone": "mixamorig:LeftUpLeg",
+      "from": [
+       0.092,
+       0.86,
+       0
+      ],
+      "to": [
+       0.09,
+       0.475,
+       0.005
+      ],
+      "radius": 0.078
+     },
+     {
+      "name": "LeftShin",
+      "shape": "capsule",
+      "bone": "mixamorig:LeftLeg",
+      "from": [
+       0.09,
+       0.475,
+       0.005
+      ],
+      "to": [
+       0.09,
+       0.08,
+       -0.028
+      ],
+      "radius": 0.055
+     },
+     {
+      "name": "RightUpperArm",
+      "shape": "capsule",
+      "bone": "mixamorig:RightArm",
+      "from": [
+       -0.16,
+       1.335,
+       -0.02
+      ],
+      "to": [
+       -0.415,
+       1.335,
+       -0.02
+      ],
+      "radius": 0.051
+     },
+     {
+      "name": "RightForeArm",
+      "shape": "capsule",
+      "bone": "mixamorig:RightForeArm",
+      "from": [
+       -0.415,
+       1.335,
+       -0.02
+      ],
+      "to": [
+       -0.65,
+       1.335,
+       -0.02
+      ],
+      "radius": 0.041
+     },
+     {
+      "name": "RightThigh",
+      "shape": "capsule",
+      "bone": "mixamorig:RightUpLeg",
+      "from": [
+       -0.092,
+       0.86,
+       0
+      ],
+      "to": [
+       -0.09,
+       0.475,
+       0.005
+      ],
+      "radius": 0.078
+     },
+     {
+      "name": "RightShin",
+      "shape": "capsule",
+      "bone": "mixamorig:RightLeg",
+      "from": [
+       -0.09,
+       0.475,
+       0.005
+      ],
+      "to": [
+       -0.09,
+       0.08,
+       -0.028
+      ],
+      "radius": 0.055
+     }
+    ],
+    "note": "recommended volumes in the rest pose; a game attaches each hit volume to its bone. No physics is set in the asset."
+   },
+   "preview": "./assets/free/warlike/mercenaries/previews/terrorist-lookout.webp"
   },
   {
    "id": "warlike-terrorist-technician",
    "name": "Cellule armée — technicien",
    "faction": "cell",
    "role": "technician",
-   "weapon": "none",
    "base": "male",
    "silhouette": "cagoule, bleu de travail, gants, gros sac à dos, ceinture d'outils, boîtier à antenne, sans arme",
    "glb": {
     "url": "./assets/free/warlike/mercenaries/terrorist-technician.glb",
-    "bytes": 491027,
-    "sha256": "ea986a8c5d91db1a5eb729cbbaa9f1a0c92b11e5a65af120ab8211714ed4e8ec",
+    "bytes": 656659,
+    "sha256": "e009351595e0b47b0855d219394cc063fe5e7c9e518f45f978982cb575c39678",
     "triangles": 4264
    },
    "size": {
@@ -1205,89 +6135,287 @@
     ]
    },
    "bodyHeight": 1.83,
-   "sockets": [
-    {
-     "name": "Socket_RightHand",
-     "local": [
-      -0.075,
-      -0.03,
-      0.02
-     ]
-    },
-    {
-     "name": "Socket_LeftHand",
-     "local": [
-      0.075,
-      -0.03,
-      0.02
-     ]
-    },
-    {
-     "name": "Socket_Back",
-     "local": [
-      0,
-      0,
-      -0.16
-     ]
-    },
-    {
-     "name": "Socket_Head",
-     "local": [
-      0,
-      0.25,
-      0
-     ]
-    },
-    {
-     "name": "Socket_RightHip",
-     "local": [
-      -0.19,
-      -0.02,
-      0
-     ]
-    },
-    {
-     "name": "Socket_LeftHip",
-     "local": [
-      0.19,
-      -0.02,
-      0
-     ]
-    }
-   ],
-   "clips": [
-    "Idle",
-    "Walk",
-    "Run",
-    "Sprint",
-    "Jump",
-    "Crouch",
-    "Sit",
-    "Attack",
-    "Aim",
-    "Carry",
-    "Interact",
-    "Death",
-    "Face_Neutral",
-    "Face_Happy",
-    "Face_Angry",
-    "Face_Sad",
-    "Face_Surprised",
-    "Face_Fear",
-    "Face_Pain",
-    "Face_Blink",
-    "Face_EyesClosed",
-    "Face_Talk"
-   ],
-   "garments": [
+   "meshNodes": [
     "Bottom",
     "Top",
     "Body",
     "Gloves",
     "Shoes",
-    "Gear",
-    "Hat"
+    "Belt",
+    "Mask",
+    "Pack",
+    "Tools",
+    "Device"
    ],
+   "sockets": [
+    {
+     "name": "Socket_RightHand",
+     "parent": "mixamorig:RightHand",
+     "position": [
+      -0.795,
+      1.41,
+      0
+     ]
+    },
+    {
+     "name": "Socket_LeftHand",
+     "parent": "mixamorig:LeftHand",
+     "position": [
+      0.795,
+      1.41,
+      0
+     ]
+    },
+    {
+     "name": "Socket_Back",
+     "parent": "mixamorig:Spine2",
+     "position": [
+      0,
+      1.32,
+      -0.17
+     ]
+    },
+    {
+     "name": "Socket_Head",
+     "parent": "mixamorig:Head",
+     "position": [
+      0,
+      1.84,
+      -0.005
+     ]
+    },
+    {
+     "name": "Socket_RightHip",
+     "parent": "mixamorig:Hips",
+     "position": [
+      -0.19,
+      0.96,
+      0
+     ]
+    },
+    {
+     "name": "Socket_LeftHip",
+     "parent": "mixamorig:Hips",
+     "position": [
+      0.19,
+      0.96,
+      0
+     ]
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 2.4,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Walk",
+     "duration": 1.05,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Run",
+     "duration": 0.72,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Sprint",
+     "duration": 0.56,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Jump",
+     "duration": 1.1,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Crouch",
+     "duration": 2.4,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Sit",
+     "duration": 3,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Attack",
+     "duration": 0.9,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Aim",
+     "duration": 2,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Carry",
+     "duration": 2,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Interact",
+     "duration": 1.5,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Death",
+     "duration": 1.6,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Climb",
+     "duration": 1.2,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Rest",
+     "duration": 2.6,
+     "loop": true,
+     "layer": "body",
+     "set": "faction"
+    },
+    {
+     "name": "Patrol",
+     "duration": 0.9,
+     "loop": true,
+     "layer": "body",
+     "set": "faction"
+    },
+    {
+     "name": "Use",
+     "duration": 2,
+     "loop": false,
+     "layer": "body",
+     "set": "faction"
+    },
+    {
+     "name": "Signal",
+     "duration": 2.2,
+     "loop": false,
+     "layer": "body",
+     "set": "faction"
+    },
+    {
+     "name": "Hit",
+     "duration": 1.1,
+     "loop": false,
+     "layer": "body",
+     "set": "faction"
+    },
+    {
+     "name": "Down",
+     "duration": 1.4,
+     "loop": false,
+     "layer": "body",
+     "set": "faction"
+    },
+    {
+     "name": "Face_Neutral",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Happy",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Angry",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Sad",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Surprised",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Fear",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Pain",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Blink",
+     "duration": 0.3,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_EyesClosed",
+     "duration": 0.3,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Talk",
+     "duration": 1.6,
+     "loop": true,
+     "layer": "face",
+     "set": "face"
+    }
+   ],
+   "events": {
+    "idle": "Rest",
+    "move": "Patrol",
+    "interact": "Use",
+    "signal": "Signal",
+    "hurt": "Hit",
+    "death": "Down"
+   },
    "materials": [
     "Sole",
     "Strap",
@@ -1310,20 +6438,344 @@
     "Brows",
     "MouthInside"
    ],
-   "grip": "none"
+   "weapon": null,
+   "equipment": [
+    {
+     "node": "Belt",
+     "slot": "waist",
+     "socket": "Socket_RightHip",
+     "detachable": true
+    },
+    {
+     "node": "Mask",
+     "slot": "face",
+     "socket": "Socket_Head",
+     "detachable": true
+    },
+    {
+     "node": "Pack",
+     "slot": "back",
+     "socket": "Socket_Back",
+     "detachable": true
+    },
+    {
+     "node": "Tools",
+     "slot": "waist",
+     "socket": "Socket_LeftHip",
+     "detachable": true
+    },
+    {
+     "node": "Device",
+     "slot": "left hand",
+     "socket": "Socket_LeftHand",
+     "detachable": true
+    }
+   ],
+   "variants": {
+    "equipment": [
+     {
+      "id": "full",
+      "name": "complet",
+      "hide": []
+     },
+     {
+      "id": "light",
+      "name": "allégé",
+      "hide": [
+       "Pack",
+       "Tools"
+      ]
+     },
+     {
+      "id": "unmasked",
+      "name": "visage découvert",
+      "hide": [
+       "Mask"
+      ]
+     },
+     {
+      "id": "bare",
+      "name": "sans équipement",
+      "hide": [
+       "Belt",
+       "Mask",
+       "Pack",
+       "Tools",
+       "Device"
+      ]
+     }
+    ],
+    "colourways": [
+     {
+      "id": "default",
+      "name": "d'origine",
+      "materials": {}
+     },
+     {
+      "id": "ash",
+      "name": "ash",
+      "materials": {
+       "Overall": "#5a5c60",
+       "Pants": "#2c2d30",
+       "Mask": "#202124"
+      }
+     },
+     {
+      "id": "earth",
+      "name": "earth",
+      "materials": {
+       "Overall": "#5f5540",
+       "Pants": "#3f372a",
+       "Mask": "#2a241c"
+      }
+     },
+     {
+      "id": "night",
+      "name": "night",
+      "materials": {
+       "Overall": "#1e2026",
+       "Pants": "#15161a",
+       "Mask": "#0c0c0e"
+      }
+     }
+    ]
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/mercenaries/lod1/terrorist-technician.glb",
+     "sha256": "023aba849366f7be94f6516ee0f2d868bd5537a926275600a0b21ad3fbfa25e3",
+     "bytes": 471183,
+     "triangles": 2125,
+     "distance": 18
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/mercenaries/lod2/terrorist-technician.glb",
+     "sha256": "c5d4056e348ab2912fa1903a12b21b9ca09e4c520e80f9df98a02c5873e80fe1",
+     "bytes": 434839,
+     "triangles": 1049,
+     "distance": 45
+    }
+   ],
+   "states": {
+    "clean": {
+     "url": "./assets/free/warlike/mercenaries/terrorist-technician.glb",
+     "sha256": "e009351595e0b47b0855d219394cc063fe5e7c9e518f45f978982cb575c39678",
+     "triangles": 4264
+    },
+    "worn": {
+     "url": "./assets/free/warlike/mercenaries/states/worn/terrorist-technician.glb",
+     "sha256": "1d60ec2cd6b786738dd6f69404fab55ccdc7f4a6f254efd084dbd2987e4dbea3",
+     "bytes": 706083,
+     "triangles": 4264
+    },
+    "muddy": {
+     "url": "./assets/free/warlike/mercenaries/states/muddy/terrorist-technician.glb",
+     "sha256": "ca6f3ecdfc76b646409204ad77861529bf18d14806062033da65170442d023c2",
+     "bytes": 676319,
+     "triangles": 4264
+    },
+    "burnt": {
+     "url": "./assets/free/warlike/mercenaries/states/burnt/terrorist-technician.glb",
+     "sha256": "a2f3dcee61929be997ff530f7e581be2de186bd8e1ae1abc4278ca0a01a889d1",
+     "bytes": 733855,
+     "triangles": 4264
+    }
+   },
+   "colliders": {
+    "movement": {
+     "shape": "capsule",
+     "radius": 0.3,
+     "height": 1.83,
+     "centerY": 0.915
+    },
+    "hit": [
+     {
+      "name": "Head",
+      "shape": "sphere",
+      "bone": "mixamorig:Head",
+      "center": [
+       0,
+       1.68,
+       0.005
+      ],
+      "radius": 0.115
+     },
+     {
+      "name": "Chest",
+      "shape": "box",
+      "bone": "mixamorig:Spine2",
+      "center": [
+       0,
+       1.35,
+       0
+      ],
+      "size": [
+       0.38,
+       0.34,
+       0.26
+      ]
+     },
+     {
+      "name": "Pelvis",
+      "shape": "box",
+      "bone": "mixamorig:Hips",
+      "center": [
+       0,
+       1.06,
+       0
+      ],
+      "size": [
+       0.34,
+       0.36,
+       0.24
+      ]
+     },
+     {
+      "name": "LeftUpperArm",
+      "shape": "capsule",
+      "bone": "mixamorig:LeftArm",
+      "from": [
+       0.18,
+       1.44,
+       -0.02
+      ],
+      "to": [
+       0.46,
+       1.44,
+       -0.02
+      ],
+      "radius": 0.055
+     },
+     {
+      "name": "LeftForeArm",
+      "shape": "capsule",
+      "bone": "mixamorig:LeftForeArm",
+      "from": [
+       0.46,
+       1.44,
+       -0.02
+      ],
+      "to": [
+       0.72,
+       1.44,
+       -0.02
+      ],
+      "radius": 0.045
+     },
+     {
+      "name": "LeftThigh",
+      "shape": "capsule",
+      "bone": "mixamorig:LeftUpLeg",
+      "from": [
+       0.095,
+       0.92,
+       0
+      ],
+      "to": [
+       0.095,
+       0.51,
+       0.005
+      ],
+      "radius": 0.085
+     },
+     {
+      "name": "LeftShin",
+      "shape": "capsule",
+      "bone": "mixamorig:LeftLeg",
+      "from": [
+       0.095,
+       0.51,
+       0.005
+      ],
+      "to": [
+       0.095,
+       0.085,
+       -0.03
+      ],
+      "radius": 0.06
+     },
+     {
+      "name": "RightUpperArm",
+      "shape": "capsule",
+      "bone": "mixamorig:RightArm",
+      "from": [
+       -0.18,
+       1.44,
+       -0.02
+      ],
+      "to": [
+       -0.46,
+       1.44,
+       -0.02
+      ],
+      "radius": 0.055
+     },
+     {
+      "name": "RightForeArm",
+      "shape": "capsule",
+      "bone": "mixamorig:RightForeArm",
+      "from": [
+       -0.46,
+       1.44,
+       -0.02
+      ],
+      "to": [
+       -0.72,
+       1.44,
+       -0.02
+      ],
+      "radius": 0.045
+     },
+     {
+      "name": "RightThigh",
+      "shape": "capsule",
+      "bone": "mixamorig:RightUpLeg",
+      "from": [
+       -0.095,
+       0.92,
+       0
+      ],
+      "to": [
+       -0.095,
+       0.51,
+       0.005
+      ],
+      "radius": 0.085
+     },
+     {
+      "name": "RightShin",
+      "shape": "capsule",
+      "bone": "mixamorig:RightLeg",
+      "from": [
+       -0.095,
+       0.51,
+       0.005
+      ],
+      "to": [
+       -0.095,
+       0.085,
+       -0.03
+      ],
+      "radius": 0.06
+     }
+    ],
+    "note": "recommended volumes in the rest pose; a game attaches each hit volume to its bone. No physics is set in the asset."
+   },
+   "preview": "./assets/free/warlike/mercenaries/previews/terrorist-technician.webp"
   },
   {
    "id": "warlike-terrorist-leader",
    "name": "Cellule armée — meneur",
    "faction": "cell",
    "role": "leader",
-   "weapon": "none",
    "base": "male",
    "silhouette": "long manteau sombre, écharpe remontée sur le visage, gants, téléphone à antenne, étui à la cuisse, sans arme longue",
    "glb": {
     "url": "./assets/free/warlike/mercenaries/terrorist-leader.glb",
-    "bytes": 492987,
-    "sha256": "3c50367f5f0353d75da8e591e2c1a0e64fd959846210a08fc61bca5fbe611c58",
+    "bytes": 656775,
+    "sha256": "a45ed509740a475679e0324166d2c24cff2622994be15ff266ba8b4217a5d07c",
     "triangles": 4886
    },
    "size": {
@@ -1344,90 +6796,287 @@
     ]
    },
    "bodyHeight": 1.83,
-   "sockets": [
-    {
-     "name": "Socket_RightHand",
-     "local": [
-      -0.075,
-      -0.03,
-      0.02
-     ]
-    },
-    {
-     "name": "Socket_LeftHand",
-     "local": [
-      0.075,
-      -0.03,
-      0.02
-     ]
-    },
-    {
-     "name": "Socket_Back",
-     "local": [
-      0,
-      0,
-      -0.16
-     ]
-    },
-    {
-     "name": "Socket_Head",
-     "local": [
-      0,
-      0.25,
-      0
-     ]
-    },
-    {
-     "name": "Socket_RightHip",
-     "local": [
-      -0.19,
-      -0.02,
-      0
-     ]
-    },
-    {
-     "name": "Socket_LeftHip",
-     "local": [
-      0.19,
-      -0.02,
-      0
-     ]
-    }
-   ],
-   "clips": [
-    "Idle",
-    "Walk",
-    "Run",
-    "Sprint",
-    "Jump",
-    "Crouch",
-    "Sit",
-    "Attack",
-    "Aim",
-    "Carry",
-    "Interact",
-    "Death",
-    "Face_Neutral",
-    "Face_Happy",
-    "Face_Angry",
-    "Face_Sad",
-    "Face_Surprised",
-    "Face_Fear",
-    "Face_Pain",
-    "Face_Blink",
-    "Face_EyesClosed",
-    "Face_Talk"
-   ],
-   "garments": [
+   "meshNodes": [
     "Bottom",
     "Top",
     "Body",
     "Gloves",
     "Shoes",
     "Hair",
-    "Gear",
-    "Hat"
+    "Belt",
+    "Mask",
+    "Holster",
+    "Device"
    ],
+   "sockets": [
+    {
+     "name": "Socket_RightHand",
+     "parent": "mixamorig:RightHand",
+     "position": [
+      -0.795,
+      1.41,
+      0
+     ]
+    },
+    {
+     "name": "Socket_LeftHand",
+     "parent": "mixamorig:LeftHand",
+     "position": [
+      0.795,
+      1.41,
+      0
+     ]
+    },
+    {
+     "name": "Socket_Back",
+     "parent": "mixamorig:Spine2",
+     "position": [
+      0,
+      1.32,
+      -0.17
+     ]
+    },
+    {
+     "name": "Socket_Head",
+     "parent": "mixamorig:Head",
+     "position": [
+      0,
+      1.84,
+      -0.005
+     ]
+    },
+    {
+     "name": "Socket_RightHip",
+     "parent": "mixamorig:Hips",
+     "position": [
+      -0.19,
+      0.96,
+      0
+     ]
+    },
+    {
+     "name": "Socket_LeftHip",
+     "parent": "mixamorig:Hips",
+     "position": [
+      0.19,
+      0.96,
+      0
+     ]
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 2.4,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Walk",
+     "duration": 1.05,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Run",
+     "duration": 0.72,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Sprint",
+     "duration": 0.56,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Jump",
+     "duration": 1.1,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Crouch",
+     "duration": 2.4,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Sit",
+     "duration": 3,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Attack",
+     "duration": 0.9,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Aim",
+     "duration": 2,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Carry",
+     "duration": 2,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Interact",
+     "duration": 1.5,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Death",
+     "duration": 1.6,
+     "loop": false,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Climb",
+     "duration": 1.2,
+     "loop": true,
+     "layer": "body",
+     "set": "shared"
+    },
+    {
+     "name": "Rest",
+     "duration": 2.6,
+     "loop": true,
+     "layer": "body",
+     "set": "faction"
+    },
+    {
+     "name": "Patrol",
+     "duration": 0.9,
+     "loop": true,
+     "layer": "body",
+     "set": "faction"
+    },
+    {
+     "name": "Use",
+     "duration": 2,
+     "loop": false,
+     "layer": "body",
+     "set": "faction"
+    },
+    {
+     "name": "Signal",
+     "duration": 2.2,
+     "loop": false,
+     "layer": "body",
+     "set": "faction"
+    },
+    {
+     "name": "Hit",
+     "duration": 1.1,
+     "loop": false,
+     "layer": "body",
+     "set": "faction"
+    },
+    {
+     "name": "Down",
+     "duration": 1.4,
+     "loop": false,
+     "layer": "body",
+     "set": "faction"
+    },
+    {
+     "name": "Face_Neutral",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Happy",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Angry",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Sad",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Surprised",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Fear",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Pain",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Blink",
+     "duration": 0.3,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_EyesClosed",
+     "duration": 0.3,
+     "loop": false,
+     "layer": "face",
+     "set": "face"
+    },
+    {
+     "name": "Face_Talk",
+     "duration": 1.6,
+     "loop": true,
+     "layer": "face",
+     "set": "face"
+    }
+   ],
+   "events": {
+    "idle": "Rest",
+    "move": "Patrol",
+    "interact": "Use",
+    "signal": "Signal",
+    "hurt": "Hit",
+    "death": "Down"
+   },
    "materials": [
     "Sole",
     "Strap",
@@ -1449,7 +7098,482 @@
     "MouthInside",
     "Hair"
    ],
-   "grip": "none"
+   "weapon": null,
+   "equipment": [
+    {
+     "node": "Belt",
+     "slot": "waist",
+     "socket": "Socket_RightHip",
+     "detachable": true
+    },
+    {
+     "node": "Mask",
+     "slot": "face",
+     "socket": "Socket_Head",
+     "detachable": true
+    },
+    {
+     "node": "Holster",
+     "slot": "right thigh",
+     "socket": "Socket_RightHip",
+     "detachable": true
+    },
+    {
+     "node": "Device",
+     "slot": "left hand",
+     "socket": "Socket_LeftHand",
+     "detachable": true
+    }
+   ],
+   "variants": {
+    "equipment": [
+     {
+      "id": "full",
+      "name": "complet",
+      "hide": []
+     },
+     {
+      "id": "unmasked",
+      "name": "visage découvert",
+      "hide": [
+       "Mask"
+      ]
+     },
+     {
+      "id": "bare",
+      "name": "sans équipement",
+      "hide": [
+       "Belt",
+       "Mask",
+       "Holster",
+       "Device"
+      ]
+     }
+    ],
+    "colourways": [
+     {
+      "id": "default",
+      "name": "d'origine",
+      "materials": {}
+     },
+     {
+      "id": "ash",
+      "name": "ash",
+      "materials": {
+       "Coat": "#3d3f43",
+       "Shirt": "#5a5c60",
+       "Pants": "#2c2d30",
+       "Scarf": "#3a3b3e"
+      }
+     },
+     {
+      "id": "earth",
+      "name": "earth",
+      "materials": {
+       "Coat": "#4a3f30",
+       "Shirt": "#6a5f48",
+       "Pants": "#3f372a",
+       "Scarf": "#5a4a34"
+      }
+     },
+     {
+      "id": "night",
+      "name": "night",
+      "materials": {
+       "Coat": "#141518",
+       "Shirt": "#22242a",
+       "Pants": "#15161a",
+       "Scarf": "#1a1b1f"
+      }
+     }
+    ]
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/mercenaries/lod1/terrorist-leader.glb",
+     "sha256": "0741ef1b7487eb4a12cc633635d9132aeb519d13dccf56ba331ee0b77da469f8",
+     "bytes": 489239,
+     "triangles": 2787,
+     "distance": 18
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/mercenaries/lod2/terrorist-leader.glb",
+     "sha256": "0899e52de0dcffe6d501672fb26fda52d79071b2fd55899775f4ad4f34eb5095",
+     "bytes": 444307,
+     "triangles": 1471,
+     "distance": 45
+    }
+   ],
+   "states": {
+    "clean": {
+     "url": "./assets/free/warlike/mercenaries/terrorist-leader.glb",
+     "sha256": "a45ed509740a475679e0324166d2c24cff2622994be15ff266ba8b4217a5d07c",
+     "triangles": 4886
+    },
+    "worn": {
+     "url": "./assets/free/warlike/mercenaries/states/worn/terrorist-leader.glb",
+     "sha256": "857cd04685a502bf60cdad6a6b5e0f17b3bd6048c61541eee013bd8aaa1b1f6c",
+     "bytes": 716255,
+     "triangles": 4886
+    },
+    "muddy": {
+     "url": "./assets/free/warlike/mercenaries/states/muddy/terrorist-leader.glb",
+     "sha256": "2e2feab4955e8232a8211db64847ba294f85de25fb586a4d0858565ec260d59e",
+     "bytes": 678859,
+     "triangles": 4886
+    },
+    "burnt": {
+     "url": "./assets/free/warlike/mercenaries/states/burnt/terrorist-leader.glb",
+     "sha256": "b132a10bced79335642c7aeb6c854676ff5751e188640700d56c3558fdc69db9",
+     "bytes": 738191,
+     "triangles": 4886
+    }
+   },
+   "colliders": {
+    "movement": {
+     "shape": "capsule",
+     "radius": 0.3,
+     "height": 1.83,
+     "centerY": 0.915
+    },
+    "hit": [
+     {
+      "name": "Head",
+      "shape": "sphere",
+      "bone": "mixamorig:Head",
+      "center": [
+       0,
+       1.68,
+       0.005
+      ],
+      "radius": 0.115
+     },
+     {
+      "name": "Chest",
+      "shape": "box",
+      "bone": "mixamorig:Spine2",
+      "center": [
+       0,
+       1.35,
+       0
+      ],
+      "size": [
+       0.38,
+       0.34,
+       0.26
+      ]
+     },
+     {
+      "name": "Pelvis",
+      "shape": "box",
+      "bone": "mixamorig:Hips",
+      "center": [
+       0,
+       1.06,
+       0
+      ],
+      "size": [
+       0.34,
+       0.36,
+       0.24
+      ]
+     },
+     {
+      "name": "LeftUpperArm",
+      "shape": "capsule",
+      "bone": "mixamorig:LeftArm",
+      "from": [
+       0.18,
+       1.44,
+       -0.02
+      ],
+      "to": [
+       0.46,
+       1.44,
+       -0.02
+      ],
+      "radius": 0.055
+     },
+     {
+      "name": "LeftForeArm",
+      "shape": "capsule",
+      "bone": "mixamorig:LeftForeArm",
+      "from": [
+       0.46,
+       1.44,
+       -0.02
+      ],
+      "to": [
+       0.72,
+       1.44,
+       -0.02
+      ],
+      "radius": 0.045
+     },
+     {
+      "name": "LeftThigh",
+      "shape": "capsule",
+      "bone": "mixamorig:LeftUpLeg",
+      "from": [
+       0.095,
+       0.92,
+       0
+      ],
+      "to": [
+       0.095,
+       0.51,
+       0.005
+      ],
+      "radius": 0.085
+     },
+     {
+      "name": "LeftShin",
+      "shape": "capsule",
+      "bone": "mixamorig:LeftLeg",
+      "from": [
+       0.095,
+       0.51,
+       0.005
+      ],
+      "to": [
+       0.095,
+       0.085,
+       -0.03
+      ],
+      "radius": 0.06
+     },
+     {
+      "name": "RightUpperArm",
+      "shape": "capsule",
+      "bone": "mixamorig:RightArm",
+      "from": [
+       -0.18,
+       1.44,
+       -0.02
+      ],
+      "to": [
+       -0.46,
+       1.44,
+       -0.02
+      ],
+      "radius": 0.055
+     },
+     {
+      "name": "RightForeArm",
+      "shape": "capsule",
+      "bone": "mixamorig:RightForeArm",
+      "from": [
+       -0.46,
+       1.44,
+       -0.02
+      ],
+      "to": [
+       -0.72,
+       1.44,
+       -0.02
+      ],
+      "radius": 0.045
+     },
+     {
+      "name": "RightThigh",
+      "shape": "capsule",
+      "bone": "mixamorig:RightUpLeg",
+      "from": [
+       -0.095,
+       0.92,
+       0
+      ],
+      "to": [
+       -0.095,
+       0.51,
+       0.005
+      ],
+      "radius": 0.085
+     },
+     {
+      "name": "RightShin",
+      "shape": "capsule",
+      "bone": "mixamorig:RightLeg",
+      "from": [
+       -0.095,
+       0.51,
+       0.005
+      ],
+      "to": [
+       -0.095,
+       0.085,
+       -0.03
+      ],
+      "radius": 0.06
+     }
+    ],
+    "note": "recommended volumes in the rest pose; a game attaches each hit volume to its bone. No physics is set in the asset."
+   },
+   "preview": "./assets/free/warlike/mercenaries/previews/terrorist-leader.webp"
+  }
+ ],
+ "weapons": [
+  {
+   "id": "warlike-mercenary-weapon-carbine-optic",
+   "name": "Carabine à viseur",
+   "glb": {
+    "url": "./assets/free/warlike/mercenaries/weapons/carbine-optic.glb",
+    "bytes": 30889,
+    "sha256": "c61707dfb2f508e2ba9eeb6649a6637c46e8e4f389b42386b84c2def3f1918f3",
+    "triangles": 520
+   },
+   "size": {
+    "width": 0.82,
+    "height": 0.048,
+    "length": 0.204
+   },
+   "origin": "the socket of the hand (Socket_RightHand / Socket_Weapon)",
+   "axes": {
+    "barrel": "-X",
+    "top": "+Z"
+   },
+   "attach": {
+    "socket": "Socket_RightHand",
+    "alsoFits": [
+     "Socket_Weapon",
+     "Socket_Sling",
+     "Socket_Back"
+    ]
+   },
+   "equivalents": {
+    "military": "warlike-military-weapon-carbine-m",
+    "wpn01": "warlike-weapon-carbine-m"
+   }
+  },
+  {
+   "id": "warlike-mercenary-weapon-machine-gun",
+   "name": "Mitrailleuse",
+   "glb": {
+    "url": "./assets/free/warlike/mercenaries/weapons/machine-gun.glb",
+    "bytes": 27196,
+    "sha256": "e40504010bef934b7219379a1a8b74209653aad201651ab93e176152c6a5b064",
+    "triangles": 464
+   },
+   "size": {
+    "width": 1,
+    "height": 0.117,
+    "length": 0.2
+   },
+   "origin": "the socket of the hand (Socket_RightHand / Socket_Weapon)",
+   "axes": {
+    "barrel": "-X",
+    "top": "+Z"
+   },
+   "attach": {
+    "socket": "Socket_RightHand",
+    "alsoFits": [
+     "Socket_Weapon",
+     "Socket_Sling",
+     "Socket_Back"
+    ]
+   },
+   "equivalents": {
+    "military": "warlike-military-weapon-light-machine-gun",
+    "wpn01": "warlike-weapon-light-machine-gun"
+   }
+  },
+  {
+   "id": "warlike-mercenary-weapon-scoped-rifle",
+   "name": "Fusil à lunette sur bipied",
+   "glb": {
+    "url": "./assets/free/warlike/mercenaries/weapons/scoped-rifle.glb",
+    "bytes": 30565,
+    "sha256": "2fb4862420b043bd582da2444f5f634a541096fd09bc7c3325cf18dc390f5a17",
+    "triangles": 528
+   },
+   "size": {
+    "width": 1.16,
+    "height": 0.112,
+    "length": 0.235
+   },
+   "origin": "the socket of the hand (Socket_RightHand / Socket_Weapon)",
+   "axes": {
+    "barrel": "-X",
+    "top": "+Z"
+   },
+   "attach": {
+    "socket": "Socket_RightHand",
+    "alsoFits": [
+     "Socket_Weapon",
+     "Socket_Sling",
+     "Socket_Back"
+    ]
+   },
+   "equivalents": {
+    "military": "warlike-military-weapon-marksman-rifle",
+    "wpn01": "warlike-weapon-sniper-rifle"
+   }
+  },
+  {
+   "id": "warlike-mercenary-weapon-pump-shotgun",
+   "name": "Fusil à pompe",
+   "glb": {
+    "url": "./assets/free/warlike/mercenaries/weapons/pump-shotgun.glb",
+    "bytes": 22225,
+    "sha256": "f6dbe0dbddd366e297300264fe4008d0759b53085813b7a4fa8c55e19b5878d6",
+    "triangles": 368
+   },
+   "size": {
+    "width": 0.8,
+    "height": 0.048,
+    "length": 0.17
+   },
+   "origin": "the socket of the hand (Socket_RightHand / Socket_Weapon)",
+   "axes": {
+    "barrel": "-X",
+    "top": "+Z"
+   },
+   "attach": {
+    "socket": "Socket_RightHand",
+    "alsoFits": [
+     "Socket_Weapon",
+     "Socket_Sling",
+     "Socket_Back"
+    ]
+   },
+   "equivalents": {
+    "military": null,
+    "wpn01": "warlike-weapon-shotgun-pump"
+   }
+  },
+  {
+   "id": "warlike-mercenary-weapon-wood-rifle",
+   "name": "Fusil à crosse bois",
+   "glb": {
+    "url": "./assets/free/warlike/mercenaries/weapons/wood-rifle.glb",
+    "bytes": 32797,
+    "sha256": "b70bf9f5288be4cfcf2a79f0dfb60019e28420704cfb4c68e744232591cf39d8",
+    "triangles": 560
+   },
+   "size": {
+    "width": 0.92,
+    "height": 0.048,
+    "length": 0.217
+   },
+   "origin": "the socket of the hand (Socket_RightHand / Socket_Weapon)",
+   "axes": {
+    "barrel": "-X",
+    "top": "+Z"
+   },
+   "attach": {
+    "socket": "Socket_RightHand",
+    "alsoFits": [
+     "Socket_Weapon",
+     "Socket_Sling",
+     "Socket_Back"
+    ]
+   },
+   "equivalents": {
+    "military": "warlike-military-weapon-assault-rifle-k",
+    "wpn01": "warlike-weapon-assault-rifle-k"
+   }
   }
  ]
 }

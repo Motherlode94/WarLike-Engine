@@ -14,6 +14,7 @@ import {CONSTRUCTION,CONSTRUCTION_MATERIALS} from './construction.mjs';
 import {AGRICULTURE,AGRICULTURE_MATERIALS} from './agriculture.mjs';
 import {EMERGENCY,EMERGENCY_MATERIALS} from './emergency.mjs';
 import {KIT2_CIVIL,KIT2_CIVIL_MATERIALS} from './kit2-civil.mjs';
+import {KIT2_WORLD,WORLD_MATERIALS} from './kit2-world.mjs';
 const of=(list,id)=>{const s=list.find(x=>x.id===id);if(!s)throw Error('Recette absente : '+id);return s};
 const car=(a,b='#1c1c1e',c='#2a2c2e')=>({Paint1:{color:a,roughness:.35,metallic:.3},Paint2:{color:b,roughness:.45},Paint3:{color:c,roughness:.8}});
 const paint=(a,b=a,c=a)=>({Paint1:{color:a,roughness:.8},Paint2:{color:b,roughness:.8},Paint3:{color:c,roughness:.8}});
@@ -62,24 +63,27 @@ export const KIT2_UPGRADES={
  'rowboat':{base:of(KIT2_CIVIL,'rowboat'),more:KIT2_CIVIL_MATERIALS,materials:{}},
  'survival-raft':{base:of(KIT2_CIVIL,'survival-raft'),more:KIT2_CIVIL_MATERIALS,materials:{}},
 };
+// The elements that are not vehicles, and the last two vehicles: each recipe is written to the size of the model it replaces.
+for(const w of KIT2_WORLD)KIT2_UPGRADES[w.id]={base:w,more:WORLD_MATERIALS,materials:{}};
 /**
  * Builds the replacement of one Kit 2 vehicle and fits it into the old model's bounds: `bounds` is {min, size} of
  * the old model in metres. Length and width match exactly; height follows the length scale so wheels stay round.
  */
 export function buildKit2Vehicle(id,name,bounds){const up=KIT2_UPGRADES[id];if(!up)return null;
- const spec={...up.base,id:'kit2-'+id,name,materials:{...(up.more||{}),...(up.base.materials||{}),...up.materials},noAerials:!!up.noAerials},v=new Vehicle(spec,{detail:1}),clips=spec.build(v)||[];
+ const spec={...up.base,id:'kit2-'+id,name,materials:{...(up.more||{}),...(up.base.materials||{}),...up.materials},noAerials:!!up.noAerials,dim:bounds.size},v=new Vehicle(spec,{detail:1}),clips=spec.build(v)||[];
  // Roof equipment (taxi sign, light bar): placed on the highest point of the roof, behind the windscreen.
  if(up.extra){let top=0,side=0;for(const g of v.m.groups.values())for(const p of g.positions){if(Math.abs(p[0])<.25&&Math.abs(p[2]+.2)<.3)top=Math.max(top,p[1]);if(Math.abs(p[2]+.3)<.3&&p[1]>.45&&p[1]<.75)side=Math.max(side,p[0])}up.extra(v,top,side)}
  // Bounds of the model as it rests: parts on a node with a rest rotation (trails, barrels) are measured where they really are.
  const qrot=(q,p)=>{const [x,y,z,w]=q,u=[x,y,z],c=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],t=c(u,p).map(k=>2*k),t2=c(u,t);return p.map((k,i)=>k+w*t[i]+t2[i])};
  const posed=(name,p)=>{for(let n=v.nodes.get(name);n;n=n.parent?v.nodes.get(n.parent):null)if(n.rest)p=qrot(n.rest,p.map((k,i)=>k-n.pivot[i])).map((k,i)=>k+n.pivot[i]);return p};
  // Fitted in a few passes: a rest rotation and a non-uniform scale do not commute, so the first fit is refined.
- let sx=1,s=1;for(let pass=0;pass<4;pass++){const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(const g of v.m.groups.values())if(g.indices.length)for(const q of g.positions){const p=posed(g.garment,q);for(let a=0;a<3;a++){lo[a]=Math.min(lo[a],p[a]);hi[a]=Math.max(hi[a],p[a])}}
-  const ks=bounds.size[2]/(hi[2]-lo[2]),kx=bounds.size[0]/(hi[0]-lo[0]),cx=(lo[0]+hi[0])/2,ox=bounds.min[0]+bounds.size[0]/2;sx*=kx;s*=ks;
-  const fit=p=>[+((p[0]-cx)*kx+ox).toFixed(5),+((p[1]-lo[1])*ks+bounds.min[1]).toFixed(5),+((p[2]-lo[2])*ks+bounds.min[2]).toFixed(5)];
-  for(const g of v.m.groups.values()){g.positions=g.positions.map(fit);g.normals=g.normals.map(n=>V.norm([n[0]/kx,n[1]/ks,n[2]/ks]))}
+ // Props and buildings (fitHeight) also keep the height of the old model; vehicles let it follow the length so wheels stay round.
+ let sx=1,s=1,sy=1;for(let pass=0;pass<4;pass++){const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(const g of v.m.groups.values())if(g.indices.length)for(const q of g.positions){const p=posed(g.garment,q);for(let a=0;a<3;a++){lo[a]=Math.min(lo[a],p[a]);hi[a]=Math.max(hi[a],p[a])}}
+  const ks=bounds.size[2]/(hi[2]-lo[2]),kx=bounds.size[0]/(hi[0]-lo[0]),ky=spec.fitHeight?bounds.size[1]/(hi[1]-lo[1]):ks,cx=(lo[0]+hi[0])/2,ox=bounds.min[0]+bounds.size[0]/2;sx*=kx;s*=ks;sy*=ky;
+  const fit=p=>[+((p[0]-cx)*kx+ox).toFixed(5),+((p[1]-lo[1])*ky+bounds.min[1]).toFixed(5),+((p[2]-lo[2])*ks+bounds.min[2]).toFixed(5)];
+  for(const g of v.m.groups.values()){g.positions=g.positions.map(fit);g.normals=g.normals.map(n=>V.norm([n[0]/kx,n[1]/ky,n[2]/ks]))}
   for(const n of v.nodes.values())n.pivot=fit(n.pivot)}
- const scaled=clips.map(c=>({...c,tracks:c.tracks.map(t=>t.translation?{...t,translation:t.translation.map(([time,o])=>[time,[o[0]*sx,o[1]*s,o[2]*s]])}:t)}));
+ const scaled=clips.map(c=>({...c,tracks:c.tracks.map(t=>t.translation?{...t,translation:t.translation.map(([time,o])=>[time,[o[0]*sx,o[1]*sy,o[2]*s]])}:t)}));
  const nodes=[...v.nodes.values()],meshNodes=new Set([...v.m.groups.values()].filter(g=>g.indices.length).map(g=>g.garment));
  const info={schema:'warlike.vehicle.v1',id:'warlike-kit2-'+id,name,rebuiltFrom:up.base.id,replaces:'assets/procedural/warlike/'+id+'.json',fictional:true,units:'metres',facing:'+Z',
   parts:nodes.filter(n=>meshNodes.has(n.name)).map(n=>n.name),sockets:nodes.filter(n=>n.name.startsWith('Socket_')).map(n=>n.name),clips:scaled.map(c=>c.name),scale:[+sx.toFixed(4),+s.toFixed(4),+s.toFixed(4)],license:'CC0-1.0',author:'WarLike Originals'};

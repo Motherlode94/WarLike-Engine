@@ -17,7 +17,7 @@ centimètre** (longueur et largeur de l'ancien modèle ; un test le vérifie). L
 Ce qui change : le modèle lui-même (pièces indépendantes, clips, sockets, peinture par matériaux), sa hauteur (de 0,5 à
 1,6 fois l'ancienne selon le modèle) et, pour chaque fichier, `bytes` et `sha256` dans le catalogue.
 
-## Véhicules : 36 sur 38
+## Véhicules : 38 sur 38
 
 | Vague | Modèles | Reconstruits à partir de |
 | --- | --- | --- |
@@ -33,9 +33,10 @@ Ce qui change : le modèle lui-même (pièces indépendantes, clips, sockets, pe
 | 6 (1) | fire-truck | urgence VEH.07 (`fire-engine`) |
 | 7 (5) | city-bus, garbage-truck, bicycle, rowboat, survival-raft | recettes propres au Kit 2 (`kit2-civil.mjs`) |
 
-## Restent dans l'ancien style : 2 véhicules
+| 8 (2) | harvester-truck, wooden-cart | recettes propres au Kit 2 (`kit2-world.mjs`) |
 
-`harvester-truck` et `wooden-cart`, conservés tels quels jusqu'à la production d'équivalents exacts.
+Le camion collecteur (benne basculante, bras, foreuse) et la charrette (ridelle arrière, chargement amovible) n'ont pas
+d'équivalent dans VEH.01–12 : ce ne sont pas des doublons.
 
 ### Vague 7 : les cinq véhicules sans lot
 
@@ -55,15 +56,24 @@ Aucun lot de la collection ne couvre ces cinq véhicules ; ils ont leur propre r
   fusionner `art-3d-damaged-light` et vérifier que les 36 GLB master ne changent pas d'un octet avant de produire
   `damaged-light/` et `damaged/`.
 
-## Autres éléments du Kit 2 : pas commencés
+## Autres éléments du Kit 2 : 87 sur 87
 
-51 objets, 32 bâtiments, 12 éléments de nature (87 modèles hors véhicules et hors pack tactique) sont toujours dans
-l'ancien style. Les bâtiments militaires ont déjà un équivalent nouveau style (MIL.12) mais sous d'autres identifiants.
+Les 87 éléments qui ne sont pas des véhicules (objets, bâtiments, nature) sont reconstruits sur place avec le kit, dans
+`scripts/assets/warlike-vehicles/kit2-world.mjs`. **Les 125 modèles du Kit 2 sont désormais dans le nouveau style.**
+
+- Chaque recette est écrite aux dimensions du modèle qu'elle remplace : longueur, largeur **et hauteur** de l'ancien modèle
+  (option `fitHeight` ; les véhicules gardent la règle « la hauteur suit la longueur » pour des roues rondes).
+- Identifiant, chemin, pack, catégorie, orientation et origine inchangés ; ancien fichier conservé dans `legacy/`.
+- Pièces indépendantes, clip `Idle` statique partout, clips là où quelque chose bouge (portes, couvercles, drapeaux,
+  manivelles, tourelles, herses, flammes, plateforme, pointes), au moins un socket par modèle, matériaux unis.
+- Aucun doublon avec VEH.01–12 (objets, bâtiments, nature). Les bâtiments militaires MIL.12 existent sous d'autres
+  identifiants ; ceux du Kit 2 gardent les leurs.
+- Contrôle : planche isométrique des 89 modèles sur rendus hors ligne. Pas de vérification en navigateur.
 
 ## Dépendances exactes de la branche `art-3d-kit2-style`
 
 - Base : `airport` (`588d74b`) + `main` fusionné, plus le commit `41ec6ea` repris de `kit2-vehicles-new-style` (conservée).
-- Copies **identiques** de `warlike-vehicles/cars.mjs` (VEH.01), `motorcycles.mjs` (VEH.03), `logistics.mjs` (VEH.04), `construction.mjs` (VEH.05), `agriculture.mjs` (VEH.06) et `emergency.mjs` (VEH.07) ; `kit2-civil.mjs` n'existe que sur cette branche : aucune collection de ces
+- Copies **identiques** de `warlike-vehicles/cars.mjs` (VEH.01), `motorcycles.mjs` (VEH.03), `logistics.mjs` (VEH.04), `construction.mjs` (VEH.05), `agriculture.mjs` (VEH.06) et `emergency.mjs` (VEH.07) ; `kit2-civil.mjs` et `kit2-world.mjs` n'existent que sur cette branche : aucune collection de ces
   lots n'est enregistrée ici, seuls leurs générateurs servent.
 - Fichiers modifiés : `scripts/assets/build-warlike-originals.mjs`, `render-warlike-sprites.py`, `warlike-vehicles/kit2.mjs`,
   `warlike-vehicles/armor.mjs` (option `noAerials`), `js/assets/warlike-original-models.js`, `warlike-originals-2d.js`.

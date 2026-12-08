@@ -51,3 +51,14 @@ aucun détail visible. Le test du lot l'autorise entre 6 000 et 12 000.
 
 Aucun rendu navigateur, aucune mesure de performance en jeu, aucune vérification R2/CDN. Les largeurs de boîte incluent
 les rétroviseurs.
+
+## Dépendances exactes de la branche `art-3d-veh02`
+
+- Base : `airport` (`588d74b`) + `main` fusionné. Ne contient ni VEH.01 (n'utilise pas `cars.mjs`), ni VEH.03, ni WPN.01, ni la lignée soldats.
+- Code requis, déjà dans la base : `warlike-vehicles/kit.mjs`, `armor.mjs`, `build-warlike-vehicles.mjs`,
+  `render-warlike-vehicles.py`, `warlike-characters/mesh.mjs`.
+- Fichiers communs modifiés (mêmes lignes que les autres lots, conflit d'ajout attendu) : `js/assets/catalog.js`,
+  `js/assets/real-models-3d.js`, `js/ui/visual-asset-packs.js`, `scripts/assets/build-warlike-structures.mjs`.
+- Fichiers régénérés : `js/core/player-modules.js`, `runtime-files.json`, et les catalogues `js/assets/warlike-*.js` de la base
+  (champ `author` uniformisé, identique sur toutes mes branches).
+- Aucun registre refondu, aucune interface du moteur modifiée.

@@ -152,3 +152,34 @@ Six opérateurs dans les sept factions (42 soldats), construits à partir de la 
 - Identifiants `warlike-military-<armée>-<rôle>`, mêmes clips, sockets, expressions, palettes et collider que les autres soldats ; Prefab et Animator Controller générés (`build-warlike-prefabs.mjs`).
 - Aucun fichier existant n'est modifié : les équipements indépendants gardent leur soldat d'origine.
 - Pas encore faits, car ils demandent de nouvelles pièces : nageur de combat, maître-chien.
+
+## Armes tenues : modèles du lot WPN.01 (préparation, non vérifié en navigateur)
+
+Le mesh `Weapon` des soldats armés est désormais construit à partir des armes autonomes de
+`scripts/assets/warlike-vehicles/weapons.mjs` (lot WPN.01), à leur niveau de détail intermédiaire.
+
+| Ancien style | Modèle maître |
+| --- | --- |
+| `ak` | `warlike-weapon-assault-rifle-k` |
+| `bullpup` (± silencieux) | `warlike-weapon-assault-rifle-b` |
+| `carbine` (± silencieux) | `warlike-weapon-carbine-m` |
+| `dmr` | `warlike-weapon-marksman-rifle` |
+| `lmg` | `warlike-weapon-light-machine-gun` |
+| `gl` | `warlike-weapon-grenade-launcher` |
+| `hmg` | `warlike-weapon-heavy-machine-gun` |
+
+Inchangé : identifiants et chemins des soldats, squelette, os `Prop_Weapon`, sockets (`Socket_Weapon`, `Socket_Sling`,
+`Socket_RightHand`), clips, nom du mesh (`Weapon`) et de ses matériaux (`Gun`, `GunFurniture`, `Lens`), couleur des
+garnitures par armée. La poignée, la crosse et le garde-main sont aux mêmes positions que l'ancien fusil : les prises à
+deux mains des clips existants tombent au même endroit. Aucun changement dans le moteur.
+
+Changé : le soldat gagne 500 à 1 100 triangles (toujours sous le budget de 9 000) ; la mitrailleuse lourde mesure 1,38 m
+au lieu de 1,20 m ; le bipied est replié le long du canon quand l'arme est tenue.
+
+Les neuf props `warlike-military-weapon-*` gardent leurs identifiants et chemins ; ils passent en catégorie `Weapons`
+et pointent leur modèle maître par `masterModel3dId`.
+
+Position des mains : les prises existantes (`rifle-grip.mjs`) placent la crosse à 32 cm derrière la paume et la main
+d'appui entre 21 et 39 cm devant, sous le garde-main. Les modèles maîtres ont été ajustés pour s'y conformer (crosses
+raccourcies, garde-main du bullpup allongé) et un test de WPN.01 le vérifie ; aucune animation n'a été modifiée.
+Contrôle visuel fait hors moteur (poses Idle et Aim), pas en navigateur.

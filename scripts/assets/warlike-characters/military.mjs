@@ -4,6 +4,8 @@
 // A role is a loadout on top of the kit. Everything is fictional video-game equipment.
 import {V} from './mesh.mjs';
 import {headFrac} from './builder.mjs';
+import {Vehicle} from '../warlike-vehicles/kit.mjs';
+import {WEAPONS as STANDALONE,WEAPON_MATERIALS} from '../warlike-vehicles/weapons.mjs';
 const HALF=Math.PI/2,PI=Math.PI;
 // Extra detail for the standalone equipment props (buckles, knobs, straps on the pack itself). It is only built
 // when the build asks for it, on a second pass used for the props: the soldiers' own files never contain it.
@@ -36,34 +38,17 @@ function units(c){const fem=c.sk.base==='female';
 // ---------------------------------------------------------------- Long guns (right hand, pistol grip)
 // Same layout as the rifle of characters.mjs, so the two-handed holds of rifle-grip.mjs fit: butt at
 // x=+.24, grip at -.07, handguard from -.29 to -.47 (hand frame: fingers -X, palm -Y, thumb +Z).
+// The soldiers hold the standalone weapons of warlike-vehicles/weapons.mjs (lot WPN.01), at their middle level of
+// detail, skinned to Prop_Weapon. Weapon frame (muzzle +Z, top +Y, origin at the palm) → hand frame (muzzle -X, top +Z).
+// Materials keep the soldiers' names: GunFurniture (recoloured per army), Gun, Lens.
+const HELD={ak:'assault-rifle-k',bullpup:'assault-rifle-b',carbine:'carbine-m',dmr:'marksman-rifle',lmg:'light-machine-gun',gl:'grenade-launcher',hmg:'heavy-machine-gun'},HELD_MATERIAL={Paint1:'GunFurniture',Glass:'Lens',Light:'Lens'};
+export const heldWeaponId=style=>HELD[style];
 export function gun(c,style,{suppressed=false}={}){
  // The gun is skinned to Prop_Weapon (a bone resting on the right hand) so clips can sling or drop it.
- const h=c.sk.pos('RightHand'),w=c.sk.byShort.Prop_Weapon?{Prop_Weapon:1}:c.W({RightHand:1}),G='Weapon',R=(x,y,z)=>[h[0]+x,h[1]+y,h[2]+z],y=-.035;
- const B=(m,x,z,size,o={})=>c.box(G,m,R(x,y+(o.dy||0),z),size,w,{bevel:o.bevel??.22,rotate:o.rotate});
- const T=(m,x0,x1,z,r,o={})=>c.tube(G,m,R(x0,y+(o.dy||0),z),R(x1,y+(o.dy||0),z),r,o.r1??r,w,{sides:o.sides??6});
- c.box(G,'Gun',R(-.072,-.04,.005),[.032,.032,.11],w,{bevel:.25,rotate:[0,-14,0]});
- let muzzle=-.66,barrel=.011;
- if(style==='ak'){B('Gun',-.12,.085,[.36,.046,.066]);B('GunFurniture',-.38,.08,[.17,.05,.058],{bevel:.3});B('GunFurniture',.14,.068,[.2,.04,.082],{bevel:.25});
-  B('Gun',-.2,.022,[.05,.03,.09],{rotate:[0,-14,0]});B('Gun',-.228,-.045,[.046,.03,.075],{rotate:[0,-34,0]});
-  T('Gun',-.3,-.52,.118,.009);B('Gun',-.6,.115,[.018,.014,.04]);B('Gun',-.2,.124,[.05,.02,.016])}
- if(style==='bullpup'){B('Gun',.03,.085,[.46,.05,.085]);B('GunFurniture',.252,.08,[.03,.052,.1],{bevel:.3});B('Gun',.09,.012,[.05,.032,.11],{rotate:[0,-8,0]});
-  B('GunFurniture',-.33,.082,[.26,.05,.064],{bevel:.3});B('Gun',-.14,.158,[.24,.018,.018],{bevel:.3});for(const x of [-.04,-.24])B('Gun',x,.138,[.02,.018,.04]);muzzle=-.6}
- if(style==='carbine'||style==='dmr'){B('Gun',-.12,.088,[.34,.046,.07]);B('GunFurniture',-.38,.088,[.2,.05,.056],{bevel:.18});B('Gun',-.27,.128,[.44,.02,.012],{bevel:.3});
-  B('Gun',-.2,.008,[.05,.03,style==='dmr'?.085:.12],{rotate:[0,-6,0]});
-  if(style==='carbine'){T('Gun',.04,.2,.09,.014);B('GunFurniture',.218,.072,[.05,.04,.1],{bevel:.3});B('Gun',-.14,.156,[.07,.034,.042],{bevel:.3});c.tube(G,'Lens',R(-.176,y,.158),R(-.18,y,.158),.014,.014,w,{sides:6})}
-  else{B('GunFurniture',.14,.07,[.2,.042,.085],{bevel:.25});B('GunFurniture',.13,.122,[.1,.03,.03],{bevel:.4});T('Gun',-.02,-.3,.162,.021,{sides:8});T('Gun',-.3,-.34,.162,.027,{sides:8});c.tube(G,'Lens',R(-.34,y,.162),R(-.345,y,.162),.025,.025,w,{sides:8});
-   for(const x of [-.08,-.24])B('Gun',x,.14,[.022,.02,.022]);for(const s of [-1,1])c.tube(G,'Gun',R(-.5,y+s*.014,.07),R(-.34,y+s*.026,.058),.006,.006,w,{sides:4});muzzle=-.86}}
- if(style==='lmg'){B('Gun',-.12,.085,[.36,.066,.085]);B('Gun',-.15,-.01,[.12,.075,.1],{dy:-.02});B('Gun',-.17,.14,[.16,.05,.02],{bevel:.3});B('GunFurniture',-.38,.082,[.18,.062,.066],{bevel:.3});
-  B('GunFurniture',.14,.07,[.2,.042,.09],{bevel:.25});T('Gun',-.22,-.3,.165,.008);for(const s of [-1,1])c.tube(G,'Gun',R(-.52,y+s*.012,.065),R(-.35,y+s*.032,.05),.007,.007,w,{sides:4});muzzle=-.76;barrel=.016}
- // Revolving grenade launcher: fat barrel, six-chamber drum, folding sight.
- if(style==='gl'){B('Gun',-.1,.085,[.3,.05,.07]);T('Gun',-.17,-.31,.062,.05,{sides:10});for(const x of [-.19,-.24,-.29])T('GunFurniture',x,x-.012,.062,.052,{sides:10});B('GunFurniture',.14,.072,[.2,.04,.085],{bevel:.25});
-  B('GunFurniture',-.4,.03,[.04,.036,.1],{bevel:.3});B('Gun',-.12,.142,[.07,.02,.045],{bevel:.3,rotate:[0,-20,0]});B('Gun',-.4,.09,[.16,.05,.05],{bevel:.3});muzzle=-.54;barrel=.026}
- // Heavy machine gun: long receiver, feed cover, ammunition box, finned barrel, bipod.
- if(style==='hmg'){B('Gun',-.14,.09,[.44,.075,.1]);B('Gun',-.16,.152,[.22,.06,.022],{bevel:.3});B('GunFurniture',-.16,-.005,[.15,.1,.13],{dy:-.055,bevel:.2});B('GunFurniture',.17,.075,[.18,.046,.1],{bevel:.25});
-  T('Gun',-.2,-.36,.185,.008);for(const x of [-.2,-.36])B('Gun',x,.165,[.014,.014,.04]);T('Gun',-.36,-.62,.092,.03,{sides:8});for(const x of [-.4,-.46,-.52,-.58])T('GunFurniture',x,x-.012,.092,.036,{sides:8});
-  for(const s of [-1,1])c.tube(G,'Gun',R(-.66,y+s*.014,.06),R(-.46,y+s*.04,.042),.008,.008,w,{sides:4});muzzle=-.94;barrel=.018}
- T('Gun',-.47,muzzle,.092,barrel);T('Gun',muzzle+.02,muzzle-.025,.092,barrel+.007);
- if(suppressed)T('Gun',muzzle+.06,muzzle-.11,.092,.022,{sides:8});
+ const h=c.sk.pos('RightHand'),w=c.sk.byShort.Prop_Weapon?{Prop_Weapon:1}:c.W({RightHand:1}),base=STANDALONE.find(x=>x.id===HELD[style]);if(!base)throw Error('arme inconnue : '+style);
+ const spec={...base,held:true,suppressed,materials:{...WEAPON_MATERIALS,...(base.materials||{})}},v=new Vehicle(spec,{detail:GEAR_DETAIL?1:.55});spec.build(v);
+ const P=p=>[h[0]-p[2]-.08,h[1]-.035-p[0],h[2]+p[1]+.02],N=n=>[-n[2],-n[0],n[1]];
+ for(const g of v.m.groups.values()){if(!g.indices.length)continue;const out=c.mesh.group('Weapon',HELD_MATERIAL[g.material]||'Gun'),map=g.positions.map((p,k)=>c.mesh.vertex(out,P(p),N(g.normals[k]),w));for(const k of g.indices)out.indices.push(map[k])}
 }
 // A shoulder-fired tube slung across the back (fictional, non functional): anti-tank or anti-air.
 function launcher(c,u,kind){const w=c.W({Spine2:.6,Spine1:.4}),z=u.back(1.3,.05)-.12,at=kind==='at';

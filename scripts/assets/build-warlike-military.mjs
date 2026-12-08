@@ -6,7 +6,7 @@ import {mkdirSync,writeFileSync,readFileSync,existsSync} from 'node:fs';
 import {join,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {buildCharacter} from './warlike-characters/builder.mjs';
-import {MILITARY,WEAPONS,gun,setGearDetail,ROLES_SPECIAL} from './warlike-characters/military.mjs';
+import {MILITARY,WEAPONS,gun,heldWeaponId,setGearDetail,ROLES_SPECIAL} from './warlike-characters/military.mjs';
 import {sampleMilitaryClips,MILITARY_CLIP_NAMES,WEAPON_CLIPS} from './warlike-characters/military-clips.mjs';
 import {writeCharacterGlb,writeStaticGlb} from './warlike-characters/gltf.mjs';
 import {SkinnedMesh} from './warlike-characters/mesh.mjs';
@@ -54,7 +54,7 @@ export function buildWeapons(){
 function weaponEntry({wp,triangles,json}){
  const min=[1e9,1e9,1e9],max=[-1e9,-1e9,-1e9];for(const a of json.accessors.filter(a=>a.min))for(let i=0;i<3;i++){min[i]=Math.min(min[i],a.min[i]);max[i]=Math.max(max[i],a.max[i])}
  const size=max.map((v,i)=>v-min[i]),longest=Math.max(...size),has=existsSync(join(root,DIR,'previews/atlas.json'))&&Object.hasOwn(JSON.parse(readFileSync(join(root,DIR,'previews/atlas.json'),'utf8')).items||{},'weapon-'+wp.id+'.webp')||existsSync(join(root,DIR,'previews','weapon-'+wp.id+'.webp'));
- return {id:'warlike-military-weapon-'+wp.id,name:wp.name,category:'Props',shape:'glb',url:'./'+DIR+'/weapons/'+wp.id+'.glb',license:'CC0-1.0',author:'WarLike',collection:'WarLike Originals',pack:'warlike-military-weapons',packName:'WarLike Originals · Armes fictives',theme:'military',
+ return {id:'warlike-military-weapon-'+wp.id,name:wp.name,category:'Weapons',genres:['tactical','battlefield','survival','horror'],tags:['arme','militaire',wp.style],masterModel3dId:'warlike-weapon-'+heldWeaponId(wp.style)+(wp.suppressed&&wp.style==='carbine'?'-suppressed':''),shape:'glb',url:'./'+DIR+'/weapons/'+wp.id+'.glb',license:'CC0-1.0',author:'WarLike',collection:'WarLike Originals',pack:'warlike-military-weapons',packName:'WarLike Originals · Armes fictives',theme:'military',
   sourceUrl:'https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-characters',normalizedSize:size.map(v=>+(v/longest).toFixed(4)),placeSize:size.map(v=>Math.round(v*64)),triangles,
   ...(has?{thumbnailUrl:'./'+DIR+'/previews/weapon-'+wp.id+'.webp'}:{}),animationClips:[],textureFiles:[],attach:json.asset.extras.warlikeProp.attach,
   taxonomy:{games:['iron-defiance','broken-front'],universe:'modern-military',family:'weapon',variant:wp.style,lod:0}};

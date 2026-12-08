@@ -13,7 +13,7 @@ import {catalog} from '../js/assets/catalog.js';
 import {MILITARY_CLIP_NAMES} from '../scripts/assets/warlike-characters/military-clips.mjs';
 import {TRIANGLE_BUDGET} from '../scripts/assets/build-warlike-military.mjs';
 
-const soldiers=warlikeMilitaryModels3d.filter(e=>e.category==='Characters'),props=warlikeMilitaryModels3d.filter(e=>e.category==='Props'&&e.taxonomy.family==='weapon'),gear=warlikeMilitaryModels3d.filter(e=>e.category==='Props'&&e.taxonomy.family!=='weapon');
+const soldiers=warlikeMilitaryModels3d.filter(e=>e.category==='Characters'),props=warlikeMilitaryModels3d.filter(e=>e.taxonomy.family==='weapon'),gear=warlikeMilitaryModels3d.filter(e=>e.category==='Props'&&e.taxonomy.family!=='weapon');
 const cache=new Map(),load=async entry=>{if(!cache.has(entry.id)){const b=readFileSync(new URL('../'+entry.url.slice(2),import.meta.url));cache.set(entry.id,await parseGlb(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength)))}return cache.get(entry.id)};
 const clipOf=(g,name)=>g.rig.animations.find(c=>c.name===name);
 const boneAt=(g,clip,phase,name)=>{const pose=sampleRigPose(g.rig,clip,clip.duration*phase,{loop:false}),i=g.rig.nodes.findIndex(n=>n.name===name);assert.ok(i>=0,name);return [pose.world[i][12],pose.world[i][13],pose.world[i][14]]};
@@ -94,8 +94,8 @@ test('uniform palettes: Camo1..Camo4 exist on every camouflaged soldier and each
 });
 
 test('weapon props are static, light, in metres, with the grip at the origin (they attach to Socket_RightHand)',async()=>{
- for(const entry of props){const g=await load(entry);assert.ok(!g.rig?.animations?.length,entry.id);assert.ok(entry.triangles<1000,entry.id);
-  const longest=g.normalizationScale;assert.ok(longest>.7&&longest<1.3,entry.id+' length '+longest);
+ for(const entry of props){const g=await load(entry);assert.ok(!g.rig?.animations?.length,entry.id);assert.ok(entry.triangles<1800,entry.id+' (middle level of detail of the WPN.01 master)');assert.equal(entry.category,'Weapons');assert.ok(entry.masterModel3dId.startsWith('warlike-weapon-')&&entry.genres.length&&entry.tags.includes('arme'));
+  const longest=g.normalizationScale;assert.ok(longest>.7&&longest<1.45,entry.id+' length '+longest);
   assert.equal(entry.attach.socket,'Socket_RightHand');
   const c=g.normalizationCenter;assert.ok(Math.abs(c[0])<.35&&Math.abs(c[1])<.1&&Math.abs(c[2])<.15,entry.id+' origin near the grip');}
 });

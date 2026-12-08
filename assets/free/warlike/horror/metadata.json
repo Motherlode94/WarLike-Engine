@@ -1,0 +1,9362 @@
+{
+ "schema": "warlike.master-models.v1",
+ "collection": "WarLike Originals",
+ "family": "horror-creatures",
+ "lot": "HOR.01",
+ "units": "metres",
+ "facing": "+Z",
+ "up": "+Y",
+ "origin": "on the ground, between the feet",
+ "restPose": "t-pose",
+ "rig": "humanoid, Mixamo bone names (mixamorig:*), one skin for every mesh: the rig of the characters collection",
+ "bodyMotion": "in place: no clip moves the root; Hips moves inside a clip (crouch, lunge, death) and comes back for looping clips",
+ "pivots": "pivot = world position of the node in the rest pose (T-pose)",
+ "states": "one state: the wounds are part of the model",
+ "ownClips": [
+  {
+   "name": "Shamble",
+   "duration": 2.2,
+   "loop": true
+  },
+  {
+   "name": "Lunge",
+   "duration": 1.1,
+   "loop": false
+  },
+  {
+   "name": "Scream",
+   "duration": 1.8,
+   "loop": false
+  },
+  {
+   "name": "Feed",
+   "duration": 2.4,
+   "loop": true
+  }
+ ],
+ "audio": {
+  "registry": "./assets/free/warlike/horror/audio.json",
+  "sounds": 36,
+  "note": "voice lists the sound ids for each event; the assets play nothing by themselves: the game decides when"
+ },
+ "counts": {
+  "models": 10
+ },
+ "models": [
+  {
+   "id": "warlike-horror-zombie-walker",
+   "name": "Mort-vivant errant",
+   "category": "Characters",
+   "role": "walker",
+   "base": "male",
+   "silhouette": "chemise déchirée, côtes à nu, avant-bras rongé, jambe de pantalon arrachée",
+   "glb": {
+    "url": "./assets/free/warlike/horror/zombie-walker.glb",
+    "bytes": 569280,
+    "sha256": "138de0299962990385ad09cbeb1500820f7850dbce921728f76e97a4fc87e623",
+    "triangles": 4306
+   },
+   "size": {
+    "width": 1.79,
+    "height": 1.833,
+    "length": 0.302
+   },
+   "bounds": {
+    "min": [
+     -0.895,
+     0,
+     -0.117
+    ],
+    "max": [
+     0.895,
+     1.833,
+     0.185
+    ]
+   },
+   "bodyHeight": 1.83,
+   "nodes": [
+    {
+     "name": "mixamorig:Hips",
+     "parent": null,
+     "pivot": [
+      0,
+      0.98,
+      0
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:Spine",
+     "parent": "mixamorig:Hips",
+     "pivot": [
+      0,
+      1.08,
+      -0.005
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:Spine1",
+     "parent": "mixamorig:Spine",
+     "pivot": [
+      0,
+      1.2,
+      -0.01
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:Spine2",
+     "parent": "mixamorig:Spine1",
+     "pivot": [
+      0,
+      1.32,
+      -0.01
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:Neck",
+     "parent": "mixamorig:Spine2",
+     "pivot": [
+      0,
+      1.5,
+      -0.012
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:Head",
+     "parent": "mixamorig:Neck",
+     "pivot": [
+      0,
+      1.59,
+      -0.005
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:HeadTop_End",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      0,
+      1.83,
+      -0.005
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftShoulder",
+     "parent": "mixamorig:Spine2",
+     "pivot": [
+      0.05,
+      1.44,
+      -0.015
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftArm",
+     "parent": "mixamorig:LeftShoulder",
+     "pivot": [
+      0.18,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftForeArm",
+     "parent": "mixamorig:LeftArm",
+     "pivot": [
+      0.46,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftHand",
+     "parent": "mixamorig:LeftForeArm",
+     "pivot": [
+      0.72,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftHandIndex1",
+     "parent": "mixamorig:LeftHand",
+     "pivot": [
+      0.82,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftHandIndex4",
+     "parent": "mixamorig:LeftHandIndex1",
+     "pivot": [
+      0.885,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftUpLeg",
+     "parent": "mixamorig:Hips",
+     "pivot": [
+      0.095,
+      0.92,
+      0
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftLeg",
+     "parent": "mixamorig:LeftUpLeg",
+     "pivot": [
+      0.095,
+      0.51,
+      0.005
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftFoot",
+     "parent": "mixamorig:LeftLeg",
+     "pivot": [
+      0.095,
+      0.085,
+      -0.03
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftToeBase",
+     "parent": "mixamorig:LeftFoot",
+     "pivot": [
+      0.095,
+      0.02,
+      0.1
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftToe_End",
+     "parent": "mixamorig:LeftToeBase",
+     "pivot": [
+      0.095,
+      0.02,
+      0.185
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightShoulder",
+     "parent": "mixamorig:Spine2",
+     "pivot": [
+      -0.05,
+      1.44,
+      -0.015
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightArm",
+     "parent": "mixamorig:RightShoulder",
+     "pivot": [
+      -0.18,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightForeArm",
+     "parent": "mixamorig:RightArm",
+     "pivot": [
+      -0.46,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightHand",
+     "parent": "mixamorig:RightForeArm",
+     "pivot": [
+      -0.72,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightHandIndex1",
+     "parent": "mixamorig:RightHand",
+     "pivot": [
+      -0.82,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightHandIndex4",
+     "parent": "mixamorig:RightHandIndex1",
+     "pivot": [
+      -0.885,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightUpLeg",
+     "parent": "mixamorig:Hips",
+     "pivot": [
+      -0.095,
+      0.92,
+      0
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightLeg",
+     "parent": "mixamorig:RightUpLeg",
+     "pivot": [
+      -0.095,
+      0.51,
+      0.005
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightFoot",
+     "parent": "mixamorig:RightLeg",
+     "pivot": [
+      -0.095,
+      0.085,
+      -0.03
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightToeBase",
+     "parent": "mixamorig:RightFoot",
+     "pivot": [
+      -0.095,
+      0.02,
+      0.1
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightToe_End",
+     "parent": "mixamorig:RightToeBase",
+     "pivot": [
+      -0.095,
+      0.02,
+      0.185
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "Face_BrowL",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      0.035,
+      1.713,
+      0.089
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Face_LidL",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      0.035,
+      1.685,
+      0.089
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Face_MouthL",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      0.019,
+      1.622,
+      0.096
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Face_BrowR",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      -0.035,
+      1.713,
+      0.089
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Face_LidR",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      -0.035,
+      1.685,
+      0.089
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Face_MouthR",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      -0.019,
+      1.622,
+      0.096
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Face_Jaw",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      0,
+      1.618,
+      0.096
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Socket_RightHand",
+     "parent": "mixamorig:RightHand",
+     "pivot": [
+      -0.795,
+      1.41,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_LeftHand",
+     "parent": "mixamorig:LeftHand",
+     "pivot": [
+      0.795,
+      1.41,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Back",
+     "parent": "mixamorig:Spine2",
+     "pivot": [
+      0,
+      1.32,
+      -0.17
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Head",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      0,
+      1.84,
+      -0.005
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_RightHip",
+     "parent": "mixamorig:Hips",
+     "pivot": [
+      -0.19,
+      0.96,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_LeftHip",
+     "parent": "mixamorig:Hips",
+     "pivot": [
+      0.19,
+      0.96,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Bottom",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "mesh"
+    },
+    {
+     "name": "Top",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "mesh"
+    },
+    {
+     "name": "Body",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "mesh"
+    },
+    {
+     "name": "Shoes",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "mesh"
+    },
+    {
+     "name": "Hair",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "mesh"
+    }
+   ],
+   "sockets": [
+    {
+     "name": "Socket_RightHand",
+     "parent": "mixamorig:RightHand",
+     "position": [
+      -0.795,
+      1.41,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "local": [
+      -0.075,
+      -0.03,
+      0.02
+     ]
+    },
+    {
+     "name": "Socket_LeftHand",
+     "parent": "mixamorig:LeftHand",
+     "position": [
+      0.795,
+      1.41,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "local": [
+      0.075,
+      -0.03,
+      0.02
+     ]
+    },
+    {
+     "name": "Socket_Back",
+     "parent": "mixamorig:Spine2",
+     "position": [
+      0,
+      1.32,
+      -0.17
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "local": [
+      0,
+      0,
+      -0.16
+     ]
+    },
+    {
+     "name": "Socket_Head",
+     "parent": "mixamorig:Head",
+     "position": [
+      0,
+      1.84,
+      -0.005
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "local": [
+      0,
+      0.25,
+      0
+     ]
+    },
+    {
+     "name": "Socket_RightHip",
+     "parent": "mixamorig:Hips",
+     "position": [
+      -0.19,
+      0.96,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "local": [
+      -0.19,
+      -0.02,
+      0
+     ]
+    },
+    {
+     "name": "Socket_LeftHip",
+     "parent": "mixamorig:Hips",
+     "position": [
+      0.19,
+      0.96,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "local": [
+      0.19,
+      -0.02,
+      0
+     ]
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 2.4,
+     "loop": true,
+     "layer": "body",
+     "nodes": 29
+    },
+    {
+     "name": "Walk",
+     "duration": 1.05,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Run",
+     "duration": 0.72,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Sprint",
+     "duration": 0.56,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Jump",
+     "duration": 1.1,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Crouch",
+     "duration": 2.4,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Sit",
+     "duration": 3,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Attack",
+     "duration": 0.9,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Aim",
+     "duration": 2,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Carry",
+     "duration": 2,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Interact",
+     "duration": 1.3,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Death",
+     "duration": 1.6,
+     "loop": false,
+     "layer": "body",
+     "nodes": 29
+    },
+    {
+     "name": "Shamble",
+     "duration": 2.2,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Lunge",
+     "duration": 1.1,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Scream",
+     "duration": 1.8,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Feed",
+     "duration": 2.4,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Face_Neutral",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Happy",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Angry",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Sad",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Surprised",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Fear",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Pain",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Blink",
+     "duration": 0.3,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_EyesClosed",
+     "duration": 0.3,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Talk",
+     "duration": 1.6,
+     "loop": true,
+     "layer": "face",
+     "nodes": 7
+    }
+   ],
+   "materials": [
+    {
+     "name": "Skin",
+     "color": "#8fa77a"
+    },
+    {
+     "name": "SkinDark",
+     "color": "#6e8560"
+    },
+    {
+     "name": "Blood",
+     "color": "#5a1e1c"
+    },
+    {
+     "name": "BloodFresh",
+     "color": "#7a1512"
+    },
+    {
+     "name": "Bone",
+     "color": "#d8d0b8"
+    },
+    {
+     "name": "Flesh",
+     "color": "#7a3a36"
+    },
+    {
+     "name": "Sole",
+     "color": "#262220"
+    },
+    {
+     "name": "Shirt",
+     "color": "#7d6b55"
+    },
+    {
+     "name": "ShirtDark",
+     "color": "#5e4e3e"
+    },
+    {
+     "name": "Pants",
+     "color": "#4b5160"
+    },
+    {
+     "name": "Shoes",
+     "color": "#3b3530"
+    },
+    {
+     "name": "Eye",
+     "color": "#f1eee6"
+    },
+    {
+     "name": "Iris",
+     "color": "#c9c27a"
+    },
+    {
+     "name": "Lips",
+     "color": "#4a2e2a"
+    },
+    {
+     "name": "Brows",
+     "color": "#3d3a2e"
+    },
+    {
+     "name": "MouthInside",
+     "color": "#3a1418"
+    },
+    {
+     "name": "Hair",
+     "color": "#3d3a2e"
+    }
+   ],
+   "collider": {
+    "shape": "capsule",
+    "radius": 0.3,
+    "height": 1.83,
+    "centerY": 0.915
+   },
+   "voice": {
+    "idle": [
+     "warlike-horror-sound-groan-low-1",
+     "warlike-horror-sound-groan-low-2"
+    ],
+    "alert": [
+     "warlike-horror-sound-snarl-1"
+    ],
+    "attack": [
+     "warlike-horror-sound-snarl-2",
+     "warlike-horror-sound-bite"
+    ],
+    "hurt": [
+     "warlike-horror-sound-grunt-hit"
+    ],
+    "death": [
+     "warlike-horror-sound-death-rattle"
+    ],
+    "step": [
+     "warlike-horror-sound-step-drag-1",
+     "warlike-horror-sound-step-drag-2"
+    ]
+   },
+   "pack": "warlike-horror",
+   "packName": "WarLike Originals · Horreur",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "horror",
+    "survival",
+    "action"
+   ],
+   "tags": [
+    "personnage",
+    "horreur",
+    "créature",
+    "walker"
+   ],
+   "taxonomy": {
+    "games": [
+     "survival-horror"
+    ],
+    "universe": "horror",
+    "family": "horror-creatures",
+    "lot": "HOR.01",
+    "role": "walker",
+    "lod": 0
+   }
+  },
+  {
+   "id": "warlike-horror-zombie-nurse",
+   "name": "Infirmière contaminée",
+   "category": "Characters",
+   "role": "nurse",
+   "base": "female",
+   "silhouette": "blouse claire tachée, coiffe, bas de jambe à nu, plaie au cou",
+   "glb": {
+    "url": "./assets/free/warlike/horror/zombie-nurse.glb",
+    "bytes": 565530,
+    "sha256": "663038cb9973d4b05db5c2dfd76ac0aaab354c0a3a491c299853c3ab75fe171e",
+    "triangles": 4446
+   },
+   "size": {
+    "width": 1.616,
+    "height": 1.711,
+    "length": 0.33
+   },
+   "bounds": {
+    "min": [
+     -0.808,
+     0,
+     -0.165
+    ],
+    "max": [
+     0.808,
+     1.711,
+     0.165
+    ]
+   },
+   "bodyHeight": 1.69,
+   "nodes": [
+    {
+     "name": "mixamorig:Hips",
+     "parent": null,
+     "pivot": [
+      0,
+      0.915,
+      0
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:Spine",
+     "parent": "mixamorig:Hips",
+     "pivot": [
+      0,
+      1,
+      -0.005
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:Spine1",
+     "parent": "mixamorig:Spine",
+     "pivot": [
+      0,
+      1.11,
+      -0.01
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:Spine2",
+     "parent": "mixamorig:Spine1",
+     "pivot": [
+      0,
+      1.22,
+      -0.01
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:Neck",
+     "parent": "mixamorig:Spine2",
+     "pivot": [
+      0,
+      1.395,
+      -0.012
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:Head",
+     "parent": "mixamorig:Neck",
+     "pivot": [
+      0,
+      1.475,
+      -0.005
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:HeadTop_End",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      0,
+      1.69,
+      -0.005
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftShoulder",
+     "parent": "mixamorig:Spine2",
+     "pivot": [
+      0.045,
+      1.335,
+      -0.015
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftArm",
+     "parent": "mixamorig:LeftShoulder",
+     "pivot": [
+      0.16,
+      1.335,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftForeArm",
+     "parent": "mixamorig:LeftArm",
+     "pivot": [
+      0.415,
+      1.335,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftHand",
+     "parent": "mixamorig:LeftForeArm",
+     "pivot": [
+      0.65,
+      1.335,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftHandIndex1",
+     "parent": "mixamorig:LeftHand",
+     "pivot": [
+      0.74,
+      1.335,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftHandIndex4",
+     "parent": "mixamorig:LeftHandIndex1",
+     "pivot": [
+      0.8,
+      1.335,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftUpLeg",
+     "parent": "mixamorig:Hips",
+     "pivot": [
+      0.092,
+      0.86,
+      0
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftLeg",
+     "parent": "mixamorig:LeftUpLeg",
+     "pivot": [
+      0.09,
+      0.475,
+      0.005
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftFoot",
+     "parent": "mixamorig:LeftLeg",
+     "pivot": [
+      0.09,
+      0.08,
+      -0.028
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftToeBase",
+     "parent": "mixamorig:LeftFoot",
+     "pivot": [
+      0.09,
+      0.018,
+      0.09
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftToe_End",
+     "parent": "mixamorig:LeftToeBase",
+     "pivot": [
+      0.09,
+      0.018,
+      0.165
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightShoulder",
+     "parent": "mixamorig:Spine2",
+     "pivot": [
+      -0.045,
+      1.335,
+      -0.015
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightArm",
+     "parent": "mixamorig:RightShoulder",
+     "pivot": [
+      -0.16,
+      1.335,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightForeArm",
+     "parent": "mixamorig:RightArm",
+     "pivot": [
+      -0.415,
+      1.335,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightHand",
+     "parent": "mixamorig:RightForeArm",
+     "pivot": [
+      -0.65,
+      1.335,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightHandIndex1",
+     "parent": "mixamorig:RightHand",
+     "pivot": [
+      -0.74,
+      1.335,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightHandIndex4",
+     "parent": "mixamorig:RightHandIndex1",
+     "pivot": [
+      -0.8,
+      1.335,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightUpLeg",
+     "parent": "mixamorig:Hips",
+     "pivot": [
+      -0.092,
+      0.86,
+      0
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightLeg",
+     "parent": "mixamorig:RightUpLeg",
+     "pivot": [
+      -0.09,
+      0.475,
+      0.005
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightFoot",
+     "parent": "mixamorig:RightLeg",
+     "pivot": [
+      -0.09,
+      0.08,
+      -0.028
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightToeBase",
+     "parent": "mixamorig:RightFoot",
+     "pivot": [
+      -0.09,
+      0.018,
+      0.09
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightToe_End",
+     "parent": "mixamorig:RightToeBase",
+     "pivot": [
+      -0.09,
+      0.018,
+      0.165
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "Face_BrowL",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      0.033,
+      1.6,
+      0.085
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Face_LidL",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      0.033,
+      1.574,
+      0.085
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Face_MouthL",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      0.019,
+      1.513,
+      0.086
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Face_BrowR",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      -0.033,
+      1.6,
+      0.085
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Face_LidR",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      -0.033,
+      1.574,
+      0.085
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Face_MouthR",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      -0.019,
+      1.513,
+      0.086
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Face_Jaw",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      0,
+      1.509,
+      0.086
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Socket_RightHand",
+     "parent": "mixamorig:RightHand",
+     "pivot": [
+      -0.7201,
+      1.307,
+      -0.0013
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_LeftHand",
+     "parent": "mixamorig:LeftHand",
+     "pivot": [
+      0.7201,
+      1.307,
+      -0.0013
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Back",
+     "parent": "mixamorig:Spine2",
+     "pivot": [
+      0,
+      1.22,
+      -0.1596
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Head",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      0,
+      1.7088,
+      -0.005
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_RightHip",
+     "parent": "mixamorig:Hips",
+     "pivot": [
+      -0.1777,
+      0.8963,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_LeftHip",
+     "parent": "mixamorig:Hips",
+     "pivot": [
+      0.1777,
+      0.8963,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Bottom",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "mesh"
+    },
+    {
+     "name": "Top",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "mesh"
+    },
+    {
+     "name": "Body",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "mesh"
+    },
+    {
+     "name": "Shoes",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "mesh"
+    },
+    {
+     "name": "Hair",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "mesh"
+    },
+    {
+     "name": "Hat",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "mesh"
+    }
+   ],
+   "sockets": [
+    {
+     "name": "Socket_RightHand",
+     "parent": "mixamorig:RightHand",
+     "position": [
+      -0.7201,
+      1.307,
+      -0.0013
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "local": [
+      -0.0701,
+      -0.028,
+      0.0187
+     ]
+    },
+    {
+     "name": "Socket_LeftHand",
+     "parent": "mixamorig:LeftHand",
+     "position": [
+      0.7201,
+      1.307,
+      -0.0013
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "local": [
+      0.0701,
+      -0.028,
+      0.0187
+     ]
+    },
+    {
+     "name": "Socket_Back",
+     "parent": "mixamorig:Spine2",
+     "position": [
+      0,
+      1.22,
+      -0.1596
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "local": [
+      0,
+      0,
+      -0.1496
+     ]
+    },
+    {
+     "name": "Socket_Head",
+     "parent": "mixamorig:Head",
+     "position": [
+      0,
+      1.7088,
+      -0.005
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "local": [
+      0,
+      0.2338,
+      0
+     ]
+    },
+    {
+     "name": "Socket_RightHip",
+     "parent": "mixamorig:Hips",
+     "position": [
+      -0.1777,
+      0.8963,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "local": [
+      -0.1777,
+      -0.0187,
+      0
+     ]
+    },
+    {
+     "name": "Socket_LeftHip",
+     "parent": "mixamorig:Hips",
+     "position": [
+      0.1777,
+      0.8963,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "local": [
+      0.1777,
+      -0.0187,
+      0
+     ]
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 2.4,
+     "loop": true,
+     "layer": "body",
+     "nodes": 29
+    },
+    {
+     "name": "Walk",
+     "duration": 1.05,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Run",
+     "duration": 0.72,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Sprint",
+     "duration": 0.56,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Jump",
+     "duration": 1.1,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Crouch",
+     "duration": 2.4,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Sit",
+     "duration": 3,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Attack",
+     "duration": 0.9,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Aim",
+     "duration": 2,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Carry",
+     "duration": 2,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Interact",
+     "duration": 1.3,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Death",
+     "duration": 1.6,
+     "loop": false,
+     "layer": "body",
+     "nodes": 29
+    },
+    {
+     "name": "Shamble",
+     "duration": 2.2,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Lunge",
+     "duration": 1.1,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Scream",
+     "duration": 1.8,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Feed",
+     "duration": 2.4,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Face_Neutral",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Happy",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Angry",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Sad",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Surprised",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Fear",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Pain",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Blink",
+     "duration": 0.3,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_EyesClosed",
+     "duration": 0.3,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Talk",
+     "duration": 1.6,
+     "loop": true,
+     "layer": "face",
+     "nodes": 7
+    }
+   ],
+   "materials": [
+    {
+     "name": "Skin",
+     "color": "#8fa77a"
+    },
+    {
+     "name": "SkinDark",
+     "color": "#6e8560"
+    },
+    {
+     "name": "Blood",
+     "color": "#5a1e1c"
+    },
+    {
+     "name": "BloodFresh",
+     "color": "#7a1512"
+    },
+    {
+     "name": "Bone",
+     "color": "#d8d0b8"
+    },
+    {
+     "name": "Flesh",
+     "color": "#7a3a36"
+    },
+    {
+     "name": "Sole",
+     "color": "#262220"
+    },
+    {
+     "name": "Scrubs",
+     "color": "#9fc4c0"
+    },
+    {
+     "name": "ScrubsDark",
+     "color": "#6e9793"
+    },
+    {
+     "name": "Pants",
+     "color": "#8fb5b0"
+    },
+    {
+     "name": "Shoes",
+     "color": "#d8d4c8"
+    },
+    {
+     "name": "Cap",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "Eye",
+     "color": "#f1eee6"
+    },
+    {
+     "name": "Iris",
+     "color": "#c9c27a"
+    },
+    {
+     "name": "Lips",
+     "color": "#4a2e2a"
+    },
+    {
+     "name": "Brows",
+     "color": "#4a3a2a"
+    },
+    {
+     "name": "MouthInside",
+     "color": "#3a1418"
+    },
+    {
+     "name": "Hair",
+     "color": "#4a3a2a"
+    }
+   ],
+   "collider": {
+    "shape": "capsule",
+    "radius": 0.26,
+    "height": 1.69,
+    "centerY": 0.845
+   },
+   "voice": {
+    "idle": [
+     "warlike-horror-sound-groan-high-1",
+     "warlike-horror-sound-wheeze"
+    ],
+    "alert": [
+     "warlike-horror-sound-shriek-short"
+    ],
+    "attack": [
+     "warlike-horror-sound-shriek-short",
+     "warlike-horror-sound-bite"
+    ],
+    "hurt": [
+     "warlike-horror-sound-grunt-hit"
+    ],
+    "death": [
+     "warlike-horror-sound-death-rattle"
+    ],
+    "step": [
+     "warlike-horror-sound-step-drag-1",
+     "warlike-horror-sound-step-drag-2"
+    ]
+   },
+   "pack": "warlike-horror",
+   "packName": "WarLike Originals · Horreur",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "horror",
+    "survival",
+    "action"
+   ],
+   "tags": [
+    "personnage",
+    "horreur",
+    "créature",
+    "nurse"
+   ],
+   "taxonomy": {
+    "games": [
+     "survival-horror"
+    ],
+    "universe": "horror",
+    "family": "horror-creatures",
+    "lot": "HOR.01",
+    "role": "nurse",
+    "lod": 0
+   }
+  },
+  {
+   "id": "warlike-horror-zombie-worker",
+   "name": "Ouvrier contaminé",
+   "category": "Characters",
+   "role": "worker",
+   "base": "male",
+   "silhouette": "gilet de chantier en lambeaux, casque fendu, gants, bottes",
+   "glb": {
+    "url": "./assets/free/warlike/horror/zombie-worker.glb",
+    "bytes": 567469,
+    "sha256": "44561d2e7bffe2f00bdda1d19b9d363798366c31975dc1a32d75e55a4ff645cc",
+    "triangles": 4564
+   },
+   "size": {
+    "width": 1.79,
+    "height": 1.856,
+    "length": 0.335
+   },
+   "bounds": {
+    "min": [
+     -0.895,
+     0,
+     -0.14
+    ],
+    "max": [
+     0.895,
+     1.856,
+     0.194
+    ]
+   },
+   "bodyHeight": 1.83,
+   "nodes": [
+    {
+     "name": "mixamorig:Hips",
+     "parent": null,
+     "pivot": [
+      0,
+      0.98,
+      0
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:Spine",
+     "parent": "mixamorig:Hips",
+     "pivot": [
+      0,
+      1.08,
+      -0.005
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:Spine1",
+     "parent": "mixamorig:Spine",
+     "pivot": [
+      0,
+      1.2,
+      -0.01
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:Spine2",
+     "parent": "mixamorig:Spine1",
+     "pivot": [
+      0,
+      1.32,
+      -0.01
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:Neck",
+     "parent": "mixamorig:Spine2",
+     "pivot": [
+      0,
+      1.5,
+      -0.012
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:Head",
+     "parent": "mixamorig:Neck",
+     "pivot": [
+      0,
+      1.59,
+      -0.005
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:HeadTop_End",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      0,
+      1.83,
+      -0.005
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftShoulder",
+     "parent": "mixamorig:Spine2",
+     "pivot": [
+      0.05,
+      1.44,
+      -0.015
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftArm",
+     "parent": "mixamorig:LeftShoulder",
+     "pivot": [
+      0.18,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftForeArm",
+     "parent": "mixamorig:LeftArm",
+     "pivot": [
+      0.46,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftHand",
+     "parent": "mixamorig:LeftForeArm",
+     "pivot": [
+      0.72,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftHandIndex1",
+     "parent": "mixamorig:LeftHand",
+     "pivot": [
+      0.82,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftHandIndex4",
+     "parent": "mixamorig:LeftHandIndex1",
+     "pivot": [
+      0.885,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftUpLeg",
+     "parent": "mixamorig:Hips",
+     "pivot": [
+      0.095,
+      0.92,
+      0
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftLeg",
+     "parent": "mixamorig:LeftUpLeg",
+     "pivot": [
+      0.095,
+      0.51,
+      0.005
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftFoot",
+     "parent": "mixamorig:LeftLeg",
+     "pivot": [
+      0.095,
+      0.085,
+      -0.03
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftToeBase",
+     "parent": "mixamorig:LeftFoot",
+     "pivot": [
+      0.095,
+      0.02,
+      0.1
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftToe_End",
+     "parent": "mixamorig:LeftToeBase",
+     "pivot": [
+      0.095,
+      0.02,
+      0.185
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightShoulder",
+     "parent": "mixamorig:Spine2",
+     "pivot": [
+      -0.05,
+      1.44,
+      -0.015
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightArm",
+     "parent": "mixamorig:RightShoulder",
+     "pivot": [
+      -0.18,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightForeArm",
+     "parent": "mixamorig:RightArm",
+     "pivot": [
+      -0.46,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightHand",
+     "parent": "mixamorig:RightForeArm",
+     "pivot": [
+      -0.72,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightHandIndex1",
+     "parent": "mixamorig:RightHand",
+     "pivot": [
+      -0.82,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightHandIndex4",
+     "parent": "mixamorig:RightHandIndex1",
+     "pivot": [
+      -0.885,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightUpLeg",
+     "parent": "mixamorig:Hips",
+     "pivot": [
+      -0.095,
+      0.92,
+      0
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightLeg",
+     "parent": "mixamorig:RightUpLeg",
+     "pivot": [
+      -0.095,
+      0.51,
+      0.005
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightFoot",
+     "parent": "mixamorig:RightLeg",
+     "pivot": [
+      -0.095,
+      0.085,
+      -0.03
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightToeBase",
+     "parent": "mixamorig:RightFoot",
+     "pivot": [
+      -0.095,
+      0.02,
+      0.1
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightToe_End",
+     "parent": "mixamorig:RightToeBase",
+     "pivot": [
+      -0.095,
+      0.02,
+      0.185
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "Face_BrowL",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      0.035,
+      1.713,
+      0.089
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Face_LidL",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      0.035,
+      1.685,
+      0.089
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Face_MouthL",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      0.019,
+      1.622,
+      0.096
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Face_BrowR",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      -0.035,
+      1.713,
+      0.089
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Face_LidR",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      -0.035,
+      1.685,
+      0.089
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Face_MouthR",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      -0.019,
+      1.622,
+      0.096
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Face_Jaw",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      0,
+      1.618,
+      0.096
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Socket_RightHand",
+     "parent": "mixamorig:RightHand",
+     "pivot": [
+      -0.795,
+      1.41,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_LeftHand",
+     "parent": "mixamorig:LeftHand",
+     "pivot": [
+      0.795,
+      1.41,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Back",
+     "parent": "mixamorig:Spine2",
+     "pivot": [
+      0,
+      1.32,
+      -0.17
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Head",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      0,
+      1.84,
+      -0.005
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_RightHip",
+     "parent": "mixamorig:Hips",
+     "pivot": [
+      -0.19,
+      0.96,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_LeftHip",
+     "parent": "mixamorig:Hips",
+     "pivot": [
+      0.19,
+      0.96,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Bottom",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "mesh"
+    },
+    {
+     "name": "Top",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "mesh"
+    },
+    {
+     "name": "Body",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "mesh"
+    },
+    {
+     "name": "Gloves",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "mesh"
+    },
+    {
+     "name": "Shoes",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "mesh"
+    },
+    {
+     "name": "Hair",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "mesh"
+    },
+    {
+     "name": "Gear",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "mesh"
+    },
+    {
+     "name": "Hat",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "mesh"
+    }
+   ],
+   "sockets": [
+    {
+     "name": "Socket_RightHand",
+     "parent": "mixamorig:RightHand",
+     "position": [
+      -0.795,
+      1.41,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "local": [
+      -0.075,
+      -0.03,
+      0.02
+     ]
+    },
+    {
+     "name": "Socket_LeftHand",
+     "parent": "mixamorig:LeftHand",
+     "position": [
+      0.795,
+      1.41,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "local": [
+      0.075,
+      -0.03,
+      0.02
+     ]
+    },
+    {
+     "name": "Socket_Back",
+     "parent": "mixamorig:Spine2",
+     "position": [
+      0,
+      1.32,
+      -0.17
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "local": [
+      0,
+      0,
+      -0.16
+     ]
+    },
+    {
+     "name": "Socket_Head",
+     "parent": "mixamorig:Head",
+     "position": [
+      0,
+      1.84,
+      -0.005
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "local": [
+      0,
+      0.25,
+      0
+     ]
+    },
+    {
+     "name": "Socket_RightHip",
+     "parent": "mixamorig:Hips",
+     "position": [
+      -0.19,
+      0.96,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "local": [
+      -0.19,
+      -0.02,
+      0
+     ]
+    },
+    {
+     "name": "Socket_LeftHip",
+     "parent": "mixamorig:Hips",
+     "position": [
+      0.19,
+      0.96,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "local": [
+      0.19,
+      -0.02,
+      0
+     ]
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 2.4,
+     "loop": true,
+     "layer": "body",
+     "nodes": 29
+    },
+    {
+     "name": "Walk",
+     "duration": 1.05,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Run",
+     "duration": 0.72,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Sprint",
+     "duration": 0.56,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Jump",
+     "duration": 1.1,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Crouch",
+     "duration": 2.4,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Sit",
+     "duration": 3,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Attack",
+     "duration": 0.9,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Aim",
+     "duration": 2,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Carry",
+     "duration": 2,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Interact",
+     "duration": 1.3,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Death",
+     "duration": 1.6,
+     "loop": false,
+     "layer": "body",
+     "nodes": 29
+    },
+    {
+     "name": "Shamble",
+     "duration": 2.2,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Lunge",
+     "duration": 1.1,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Scream",
+     "duration": 1.8,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Feed",
+     "duration": 2.4,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Face_Neutral",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Happy",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Angry",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Sad",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Surprised",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Fear",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Pain",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Blink",
+     "duration": 0.3,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_EyesClosed",
+     "duration": 0.3,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Talk",
+     "duration": 1.6,
+     "loop": true,
+     "layer": "face",
+     "nodes": 7
+    }
+   ],
+   "materials": [
+    {
+     "name": "Skin",
+     "color": "#8fa77a"
+    },
+    {
+     "name": "SkinDark",
+     "color": "#6e8560"
+    },
+    {
+     "name": "Blood",
+     "color": "#5a1e1c"
+    },
+    {
+     "name": "BloodFresh",
+     "color": "#7a1512"
+    },
+    {
+     "name": "Bone",
+     "color": "#d8d0b8"
+    },
+    {
+     "name": "Flesh",
+     "color": "#7a3a36"
+    },
+    {
+     "name": "Sole",
+     "color": "#262220"
+    },
+    {
+     "name": "Shirt",
+     "color": "#5f6d7a"
+    },
+    {
+     "name": "Pants",
+     "color": "#3d4654"
+    },
+    {
+     "name": "Vest",
+     "color": "#d98a1f"
+    },
+    {
+     "name": "Stripe",
+     "color": "#c9c8c0"
+    },
+    {
+     "name": "Helmet",
+     "color": "#d9b21f"
+    },
+    {
+     "name": "Boots",
+     "color": "#3a2f26"
+    },
+    {
+     "name": "Gloves",
+     "color": "#6b5a3a"
+    },
+    {
+     "name": "Eye",
+     "color": "#f1eee6"
+    },
+    {
+     "name": "Iris",
+     "color": "#c9c27a"
+    },
+    {
+     "name": "Lips",
+     "color": "#4a2e2a"
+    },
+    {
+     "name": "Brows",
+     "color": "#2e2a22"
+    },
+    {
+     "name": "MouthInside",
+     "color": "#3a1418"
+    },
+    {
+     "name": "Hair",
+     "color": "#2e2a22"
+    }
+   ],
+   "collider": {
+    "shape": "capsule",
+    "radius": 0.3,
+    "height": 1.83,
+    "centerY": 0.915
+   },
+   "voice": {
+    "idle": [
+     "warlike-horror-sound-groan-low-1",
+     "warlike-horror-sound-groan-low-2"
+    ],
+    "alert": [
+     "warlike-horror-sound-snarl-1"
+    ],
+    "attack": [
+     "warlike-horror-sound-snarl-2",
+     "warlike-horror-sound-bite"
+    ],
+    "hurt": [
+     "warlike-horror-sound-grunt-hit"
+    ],
+    "death": [
+     "warlike-horror-sound-death-rattle"
+    ],
+    "step": [
+     "warlike-horror-sound-step-drag-1",
+     "warlike-horror-sound-step-drag-2"
+    ]
+   },
+   "pack": "warlike-horror",
+   "packName": "WarLike Originals · Horreur",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "horror",
+    "survival",
+    "action"
+   ],
+   "tags": [
+    "personnage",
+    "horreur",
+    "créature",
+    "worker"
+   ],
+   "taxonomy": {
+    "games": [
+     "survival-horror"
+    ],
+    "universe": "horror",
+    "family": "horror-creatures",
+    "lot": "HOR.01",
+    "role": "worker",
+    "lod": 0
+   }
+  },
+  {
+   "id": "warlike-horror-zombie-soldier",
+   "name": "Soldat contaminé",
+   "category": "Characters",
+   "role": "soldier",
+   "base": "male",
+   "silhouette": "treillis déchiré, gilet porte-plaques ouvert, casque, jambe rongée",
+   "glb": {
+    "url": "./assets/free/warlike/horror/zombie-soldier.glb",
+    "bytes": 581349,
+    "sha256": "8b3598041a6a9340652c4e5ad53a3c59b2006dfedbef351e8f51b014e780f098",
+    "triangles": 4642
+   },
+   "size": {
+    "width": 1.79,
+    "height": 1.858,
+    "length": 0.339
+   },
+   "bounds": {
+    "min": [
+     -0.895,
+     0,
+     -0.154
+    ],
+    "max": [
+     0.895,
+     1.858,
+     0.185
+    ]
+   },
+   "bodyHeight": 1.83,
+   "nodes": [
+    {
+     "name": "mixamorig:Hips",
+     "parent": null,
+     "pivot": [
+      0,
+      0.98,
+      0
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:Spine",
+     "parent": "mixamorig:Hips",
+     "pivot": [
+      0,
+      1.08,
+      -0.005
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:Spine1",
+     "parent": "mixamorig:Spine",
+     "pivot": [
+      0,
+      1.2,
+      -0.01
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:Spine2",
+     "parent": "mixamorig:Spine1",
+     "pivot": [
+      0,
+      1.32,
+      -0.01
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:Neck",
+     "parent": "mixamorig:Spine2",
+     "pivot": [
+      0,
+      1.5,
+      -0.012
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:Head",
+     "parent": "mixamorig:Neck",
+     "pivot": [
+      0,
+      1.59,
+      -0.005
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:HeadTop_End",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      0,
+      1.83,
+      -0.005
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftShoulder",
+     "parent": "mixamorig:Spine2",
+     "pivot": [
+      0.05,
+      1.44,
+      -0.015
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftArm",
+     "parent": "mixamorig:LeftShoulder",
+     "pivot": [
+      0.18,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftForeArm",
+     "parent": "mixamorig:LeftArm",
+     "pivot": [
+      0.46,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftHand",
+     "parent": "mixamorig:LeftForeArm",
+     "pivot": [
+      0.72,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftHandIndex1",
+     "parent": "mixamorig:LeftHand",
+     "pivot": [
+      0.82,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftHandIndex4",
+     "parent": "mixamorig:LeftHandIndex1",
+     "pivot": [
+      0.885,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftUpLeg",
+     "parent": "mixamorig:Hips",
+     "pivot": [
+      0.095,
+      0.92,
+      0
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftLeg",
+     "parent": "mixamorig:LeftUpLeg",
+     "pivot": [
+      0.095,
+      0.51,
+      0.005
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftFoot",
+     "parent": "mixamorig:LeftLeg",
+     "pivot": [
+      0.095,
+      0.085,
+      -0.03
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftToeBase",
+     "parent": "mixamorig:LeftFoot",
+     "pivot": [
+      0.095,
+      0.02,
+      0.1
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftToe_End",
+     "parent": "mixamorig:LeftToeBase",
+     "pivot": [
+      0.095,
+      0.02,
+      0.185
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightShoulder",
+     "parent": "mixamorig:Spine2",
+     "pivot": [
+      -0.05,
+      1.44,
+      -0.015
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightArm",
+     "parent": "mixamorig:RightShoulder",
+     "pivot": [
+      -0.18,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightForeArm",
+     "parent": "mixamorig:RightArm",
+     "pivot": [
+      -0.46,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightHand",
+     "parent": "mixamorig:RightForeArm",
+     "pivot": [
+      -0.72,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightHandIndex1",
+     "parent": "mixamorig:RightHand",
+     "pivot": [
+      -0.82,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightHandIndex4",
+     "parent": "mixamorig:RightHandIndex1",
+     "pivot": [
+      -0.885,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightUpLeg",
+     "parent": "mixamorig:Hips",
+     "pivot": [
+      -0.095,
+      0.92,
+      0
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightLeg",
+     "parent": "mixamorig:RightUpLeg",
+     "pivot": [
+      -0.095,
+      0.51,
+      0.005
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightFoot",
+     "parent": "mixamorig:RightLeg",
+     "pivot": [
+      -0.095,
+      0.085,
+      -0.03
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightToeBase",
+     "parent": "mixamorig:RightFoot",
+     "pivot": [
+      -0.095,
+      0.02,
+      0.1
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightToe_End",
+     "parent": "mixamorig:RightToeBase",
+     "pivot": [
+      -0.095,
+      0.02,
+      0.185
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "Face_BrowL",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      0.035,
+      1.713,
+      0.089
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Face_LidL",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      0.035,
+      1.685,
+      0.089
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Face_MouthL",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      0.019,
+      1.622,
+      0.096
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Face_BrowR",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      -0.035,
+      1.713,
+      0.089
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Face_LidR",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      -0.035,
+      1.685,
+      0.089
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Face_MouthR",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      -0.019,
+      1.622,
+      0.096
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Face_Jaw",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      0,
+      1.618,
+      0.096
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Socket_RightHand",
+     "parent": "mixamorig:RightHand",
+     "pivot": [
+      -0.795,
+      1.41,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_LeftHand",
+     "parent": "mixamorig:LeftHand",
+     "pivot": [
+      0.795,
+      1.41,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Back",
+     "parent": "mixamorig:Spine2",
+     "pivot": [
+      0,
+      1.32,
+      -0.17
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Head",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      0,
+      1.84,
+      -0.005
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_RightHip",
+     "parent": "mixamorig:Hips",
+     "pivot": [
+      -0.19,
+      0.96,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_LeftHip",
+     "parent": "mixamorig:Hips",
+     "pivot": [
+      0.19,
+      0.96,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Bottom",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "mesh"
+    },
+    {
+     "name": "Top",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "mesh"
+    },
+    {
+     "name": "Body",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "mesh"
+    },
+    {
+     "name": "Shoes",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "mesh"
+    },
+    {
+     "name": "Hair",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "mesh"
+    },
+    {
+     "name": "Gear",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "mesh"
+    },
+    {
+     "name": "Hat",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "mesh"
+    }
+   ],
+   "sockets": [
+    {
+     "name": "Socket_RightHand",
+     "parent": "mixamorig:RightHand",
+     "position": [
+      -0.795,
+      1.41,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "local": [
+      -0.075,
+      -0.03,
+      0.02
+     ]
+    },
+    {
+     "name": "Socket_LeftHand",
+     "parent": "mixamorig:LeftHand",
+     "position": [
+      0.795,
+      1.41,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "local": [
+      0.075,
+      -0.03,
+      0.02
+     ]
+    },
+    {
+     "name": "Socket_Back",
+     "parent": "mixamorig:Spine2",
+     "position": [
+      0,
+      1.32,
+      -0.17
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "local": [
+      0,
+      0,
+      -0.16
+     ]
+    },
+    {
+     "name": "Socket_Head",
+     "parent": "mixamorig:Head",
+     "position": [
+      0,
+      1.84,
+      -0.005
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "local": [
+      0,
+      0.25,
+      0
+     ]
+    },
+    {
+     "name": "Socket_RightHip",
+     "parent": "mixamorig:Hips",
+     "position": [
+      -0.19,
+      0.96,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "local": [
+      -0.19,
+      -0.02,
+      0
+     ]
+    },
+    {
+     "name": "Socket_LeftHip",
+     "parent": "mixamorig:Hips",
+     "position": [
+      0.19,
+      0.96,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "local": [
+      0.19,
+      -0.02,
+      0
+     ]
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 2.4,
+     "loop": true,
+     "layer": "body",
+     "nodes": 29
+    },
+    {
+     "name": "Walk",
+     "duration": 1.05,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Run",
+     "duration": 0.72,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Sprint",
+     "duration": 0.56,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Jump",
+     "duration": 1.1,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Crouch",
+     "duration": 2.4,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Sit",
+     "duration": 3,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Attack",
+     "duration": 0.9,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Aim",
+     "duration": 2,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Carry",
+     "duration": 2,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Interact",
+     "duration": 1.3,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Death",
+     "duration": 1.6,
+     "loop": false,
+     "layer": "body",
+     "nodes": 29
+    },
+    {
+     "name": "Shamble",
+     "duration": 2.2,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Lunge",
+     "duration": 1.1,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Scream",
+     "duration": 1.8,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Feed",
+     "duration": 2.4,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Face_Neutral",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Happy",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Angry",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Sad",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Surprised",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Fear",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Pain",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Blink",
+     "duration": 0.3,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_EyesClosed",
+     "duration": 0.3,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Talk",
+     "duration": 1.6,
+     "loop": true,
+     "layer": "face",
+     "nodes": 7
+    }
+   ],
+   "materials": [
+    {
+     "name": "Skin",
+     "color": "#8fa77a"
+    },
+    {
+     "name": "SkinDark",
+     "color": "#6e8560"
+    },
+    {
+     "name": "Blood",
+     "color": "#5a1e1c"
+    },
+    {
+     "name": "BloodFresh",
+     "color": "#7a1512"
+    },
+    {
+     "name": "Bone",
+     "color": "#d8d0b8"
+    },
+    {
+     "name": "Flesh",
+     "color": "#7a3a36"
+    },
+    {
+     "name": "Sole",
+     "color": "#262220"
+    },
+    {
+     "name": "Uniform",
+     "color": "#5c6a3a"
+    },
+    {
+     "name": "UniformDark",
+     "color": "#43512c"
+    },
+    {
+     "name": "Vest",
+     "color": "#4a4f3a"
+    },
+    {
+     "name": "Helmet",
+     "color": "#4f5a34"
+    },
+    {
+     "name": "Boots",
+     "color": "#2c2620"
+    },
+    {
+     "name": "Strap",
+     "color": "#35382a"
+    },
+    {
+     "name": "Eye",
+     "color": "#f1eee6"
+    },
+    {
+     "name": "Iris",
+     "color": "#c9c27a"
+    },
+    {
+     "name": "Lips",
+     "color": "#4a2e2a"
+    },
+    {
+     "name": "Brows",
+     "color": "#2a2620"
+    },
+    {
+     "name": "MouthInside",
+     "color": "#3a1418"
+    },
+    {
+     "name": "Hair",
+     "color": "#2a2620"
+    }
+   ],
+   "collider": {
+    "shape": "capsule",
+    "radius": 0.3,
+    "height": 1.83,
+    "centerY": 0.915
+   },
+   "voice": {
+    "idle": [
+     "warlike-horror-sound-groan-low-1",
+     "warlike-horror-sound-groan-low-2"
+    ],
+    "alert": [
+     "warlike-horror-sound-snarl-1"
+    ],
+    "attack": [
+     "warlike-horror-sound-snarl-2",
+     "warlike-horror-sound-bite"
+    ],
+    "hurt": [
+     "warlike-horror-sound-grunt-hit"
+    ],
+    "death": [
+     "warlike-horror-sound-death-rattle"
+    ],
+    "step": [
+     "warlike-horror-sound-step-drag-1",
+     "warlike-horror-sound-step-drag-2"
+    ]
+   },
+   "pack": "warlike-horror",
+   "packName": "WarLike Originals · Horreur",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "horror",
+    "survival",
+    "action"
+   ],
+   "tags": [
+    "personnage",
+    "horreur",
+    "créature",
+    "soldier"
+   ],
+   "taxonomy": {
+    "games": [
+     "survival-horror"
+    ],
+    "universe": "horror",
+    "family": "horror-creatures",
+    "lot": "HOR.01",
+    "role": "soldier",
+    "lod": 0
+   }
+  },
+  {
+   "id": "warlike-horror-zombie-police",
+   "name": "Agent contaminé",
+   "category": "Characters",
+   "role": "police",
+   "base": "male",
+   "silhouette": "chemise d'uniforme tachée, ceinturon, casquette, manche arrachée",
+   "glb": {
+    "url": "./assets/free/warlike/horror/zombie-police.glb",
+    "bytes": 582445,
+    "sha256": "122326d5a4095325ce090c945ab5441c39e9e03414563f0f4d85d1dbd27ee96a",
+    "triangles": 4564
+   },
+   "size": {
+    "width": 1.79,
+    "height": 1.844,
+    "length": 0.317
+   },
+   "bounds": {
+    "min": [
+     -0.895,
+     0,
+     -0.127
+    ],
+    "max": [
+     0.895,
+     1.844,
+     0.19
+    ]
+   },
+   "bodyHeight": 1.83,
+   "nodes": [
+    {
+     "name": "mixamorig:Hips",
+     "parent": null,
+     "pivot": [
+      0,
+      0.98,
+      0
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:Spine",
+     "parent": "mixamorig:Hips",
+     "pivot": [
+      0,
+      1.08,
+      -0.005
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:Spine1",
+     "parent": "mixamorig:Spine",
+     "pivot": [
+      0,
+      1.2,
+      -0.01
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:Spine2",
+     "parent": "mixamorig:Spine1",
+     "pivot": [
+      0,
+      1.32,
+      -0.01
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:Neck",
+     "parent": "mixamorig:Spine2",
+     "pivot": [
+      0,
+      1.5,
+      -0.012
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:Head",
+     "parent": "mixamorig:Neck",
+     "pivot": [
+      0,
+      1.59,
+      -0.005
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:HeadTop_End",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      0,
+      1.83,
+      -0.005
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftShoulder",
+     "parent": "mixamorig:Spine2",
+     "pivot": [
+      0.05,
+      1.44,
+      -0.015
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftArm",
+     "parent": "mixamorig:LeftShoulder",
+     "pivot": [
+      0.18,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftForeArm",
+     "parent": "mixamorig:LeftArm",
+     "pivot": [
+      0.46,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftHand",
+     "parent": "mixamorig:LeftForeArm",
+     "pivot": [
+      0.72,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftHandIndex1",
+     "parent": "mixamorig:LeftHand",
+     "pivot": [
+      0.82,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftHandIndex4",
+     "parent": "mixamorig:LeftHandIndex1",
+     "pivot": [
+      0.885,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftUpLeg",
+     "parent": "mixamorig:Hips",
+     "pivot": [
+      0.095,
+      0.92,
+      0
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftLeg",
+     "parent": "mixamorig:LeftUpLeg",
+     "pivot": [
+      0.095,
+      0.51,
+      0.005
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftFoot",
+     "parent": "mixamorig:LeftLeg",
+     "pivot": [
+      0.095,
+      0.085,
+      -0.03
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftToeBase",
+     "parent": "mixamorig:LeftFoot",
+     "pivot": [
+      0.095,
+      0.02,
+      0.1
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftToe_End",
+     "parent": "mixamorig:LeftToeBase",
+     "pivot": [
+      0.095,
+      0.02,
+      0.185
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightShoulder",
+     "parent": "mixamorig:Spine2",
+     "pivot": [
+      -0.05,
+      1.44,
+      -0.015
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightArm",
+     "parent": "mixamorig:RightShoulder",
+     "pivot": [
+      -0.18,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightForeArm",
+     "parent": "mixamorig:RightArm",
+     "pivot": [
+      -0.46,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightHand",
+     "parent": "mixamorig:RightForeArm",
+     "pivot": [
+      -0.72,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightHandIndex1",
+     "parent": "mixamorig:RightHand",
+     "pivot": [
+      -0.82,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightHandIndex4",
+     "parent": "mixamorig:RightHandIndex1",
+     "pivot": [
+      -0.885,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightUpLeg",
+     "parent": "mixamorig:Hips",
+     "pivot": [
+      -0.095,
+      0.92,
+      0
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightLeg",
+     "parent": "mixamorig:RightUpLeg",
+     "pivot": [
+      -0.095,
+      0.51,
+      0.005
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightFoot",
+     "parent": "mixamorig:RightLeg",
+     "pivot": [
+      -0.095,
+      0.085,
+      -0.03
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightToeBase",
+     "parent": "mixamorig:RightFoot",
+     "pivot": [
+      -0.095,
+      0.02,
+      0.1
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightToe_End",
+     "parent": "mixamorig:RightToeBase",
+     "pivot": [
+      -0.095,
+      0.02,
+      0.185
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "Face_BrowL",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      0.035,
+      1.713,
+      0.089
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Face_LidL",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      0.035,
+      1.685,
+      0.089
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Face_MouthL",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      0.019,
+      1.622,
+      0.096
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Face_BrowR",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      -0.035,
+      1.713,
+      0.089
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Face_LidR",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      -0.035,
+      1.685,
+      0.089
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Face_MouthR",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      -0.019,
+      1.622,
+      0.096
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Face_Jaw",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      0,
+      1.618,
+      0.096
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Socket_RightHand",
+     "parent": "mixamorig:RightHand",
+     "pivot": [
+      -0.795,
+      1.41,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_LeftHand",
+     "parent": "mixamorig:LeftHand",
+     "pivot": [
+      0.795,
+      1.41,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Back",
+     "parent": "mixamorig:Spine2",
+     "pivot": [
+      0,
+      1.32,
+      -0.17
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Head",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      0,
+      1.84,
+      -0.005
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_RightHip",
+     "parent": "mixamorig:Hips",
+     "pivot": [
+      -0.19,
+      0.96,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_LeftHip",
+     "parent": "mixamorig:Hips",
+     "pivot": [
+      0.19,
+      0.96,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Bottom",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "mesh"
+    },
+    {
+     "name": "Top",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "mesh"
+    },
+    {
+     "name": "Body",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "mesh"
+    },
+    {
+     "name": "Shoes",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "mesh"
+    },
+    {
+     "name": "Hair",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "mesh"
+    },
+    {
+     "name": "Gear",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "mesh"
+    },
+    {
+     "name": "Hat",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "mesh"
+    }
+   ],
+   "sockets": [
+    {
+     "name": "Socket_RightHand",
+     "parent": "mixamorig:RightHand",
+     "position": [
+      -0.795,
+      1.41,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "local": [
+      -0.075,
+      -0.03,
+      0.02
+     ]
+    },
+    {
+     "name": "Socket_LeftHand",
+     "parent": "mixamorig:LeftHand",
+     "position": [
+      0.795,
+      1.41,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "local": [
+      0.075,
+      -0.03,
+      0.02
+     ]
+    },
+    {
+     "name": "Socket_Back",
+     "parent": "mixamorig:Spine2",
+     "position": [
+      0,
+      1.32,
+      -0.17
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "local": [
+      0,
+      0,
+      -0.16
+     ]
+    },
+    {
+     "name": "Socket_Head",
+     "parent": "mixamorig:Head",
+     "position": [
+      0,
+      1.84,
+      -0.005
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "local": [
+      0,
+      0.25,
+      0
+     ]
+    },
+    {
+     "name": "Socket_RightHip",
+     "parent": "mixamorig:Hips",
+     "position": [
+      -0.19,
+      0.96,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "local": [
+      -0.19,
+      -0.02,
+      0
+     ]
+    },
+    {
+     "name": "Socket_LeftHip",
+     "parent": "mixamorig:Hips",
+     "position": [
+      0.19,
+      0.96,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "local": [
+      0.19,
+      -0.02,
+      0
+     ]
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 2.4,
+     "loop": true,
+     "layer": "body",
+     "nodes": 29
+    },
+    {
+     "name": "Walk",
+     "duration": 1.05,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Run",
+     "duration": 0.72,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Sprint",
+     "duration": 0.56,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Jump",
+     "duration": 1.1,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Crouch",
+     "duration": 2.4,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Sit",
+     "duration": 3,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Attack",
+     "duration": 0.9,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Aim",
+     "duration": 2,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Carry",
+     "duration": 2,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Interact",
+     "duration": 1.3,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Death",
+     "duration": 1.6,
+     "loop": false,
+     "layer": "body",
+     "nodes": 29
+    },
+    {
+     "name": "Shamble",
+     "duration": 2.2,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Lunge",
+     "duration": 1.1,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Scream",
+     "duration": 1.8,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Feed",
+     "duration": 2.4,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Face_Neutral",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Happy",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Angry",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Sad",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Surprised",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Fear",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Pain",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Blink",
+     "duration": 0.3,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_EyesClosed",
+     "duration": 0.3,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Talk",
+     "duration": 1.6,
+     "loop": true,
+     "layer": "face",
+     "nodes": 7
+    }
+   ],
+   "materials": [
+    {
+     "name": "Skin",
+     "color": "#8fa77a"
+    },
+    {
+     "name": "SkinDark",
+     "color": "#6e8560"
+    },
+    {
+     "name": "Blood",
+     "color": "#5a1e1c"
+    },
+    {
+     "name": "BloodFresh",
+     "color": "#7a1512"
+    },
+    {
+     "name": "Bone",
+     "color": "#d8d0b8"
+    },
+    {
+     "name": "Flesh",
+     "color": "#7a3a36"
+    },
+    {
+     "name": "Sole",
+     "color": "#262220"
+    },
+    {
+     "name": "Uniform",
+     "color": "#2a3550"
+    },
+    {
+     "name": "UniformDark",
+     "color": "#1e2740"
+    },
+    {
+     "name": "Belt",
+     "color": "#1c1c1e"
+    },
+    {
+     "name": "Cap",
+     "color": "#1e2740"
+    },
+    {
+     "name": "Badge",
+     "color": "#b9a04a"
+    },
+    {
+     "name": "Shoes",
+     "color": "#1c1c1e"
+    },
+    {
+     "name": "Eye",
+     "color": "#f1eee6"
+    },
+    {
+     "name": "Iris",
+     "color": "#c9c27a"
+    },
+    {
+     "name": "Lips",
+     "color": "#4a2e2a"
+    },
+    {
+     "name": "Brows",
+     "color": "#3a3026"
+    },
+    {
+     "name": "MouthInside",
+     "color": "#3a1418"
+    },
+    {
+     "name": "Hair",
+     "color": "#3a3026"
+    }
+   ],
+   "collider": {
+    "shape": "capsule",
+    "radius": 0.3,
+    "height": 1.83,
+    "centerY": 0.915
+   },
+   "voice": {
+    "idle": [
+     "warlike-horror-sound-groan-low-1",
+     "warlike-horror-sound-groan-low-2"
+    ],
+    "alert": [
+     "warlike-horror-sound-snarl-1"
+    ],
+    "attack": [
+     "warlike-horror-sound-snarl-2",
+     "warlike-horror-sound-bite"
+    ],
+    "hurt": [
+     "warlike-horror-sound-grunt-hit"
+    ],
+    "death": [
+     "warlike-horror-sound-death-rattle"
+    ],
+    "step": [
+     "warlike-horror-sound-step-drag-1",
+     "warlike-horror-sound-step-drag-2"
+    ]
+   },
+   "pack": "warlike-horror",
+   "packName": "WarLike Originals · Horreur",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "horror",
+    "survival",
+    "action"
+   ],
+   "tags": [
+    "personnage",
+    "horreur",
+    "créature",
+    "police"
+   ],
+   "taxonomy": {
+    "games": [
+     "survival-horror"
+    ],
+    "universe": "horror",
+    "family": "horror-creatures",
+    "lot": "HOR.01",
+    "role": "police",
+    "lod": 0
+   }
+  },
+  {
+   "id": "warlike-horror-ghoul",
+   "name": "Goule",
+   "category": "Characters",
+   "role": "ghoul",
+   "base": "male",
+   "silhouette": "corps gris décharné, pagne en loques, longues griffes, crâne nu, épines dorsales",
+   "glb": {
+    "url": "./assets/free/warlike/horror/ghoul.glb",
+    "bytes": 512508,
+    "sha256": "91019fd781bca52cb6052a65e73e170169c229c9fcd9d23885cdc9855cbfd23c",
+    "triangles": 3524
+   },
+   "size": {
+    "width": 1.821,
+    "height": 1.821,
+    "length": 0.364
+   },
+   "bounds": {
+    "min": [
+     -0.91,
+     0.005,
+     -0.164
+    ],
+    "max": [
+     0.91,
+     1.826,
+     0.2
+    ]
+   },
+   "bodyHeight": 1.83,
+   "nodes": [
+    {
+     "name": "mixamorig:Hips",
+     "parent": null,
+     "pivot": [
+      0,
+      0.98,
+      0
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:Spine",
+     "parent": "mixamorig:Hips",
+     "pivot": [
+      0,
+      1.08,
+      -0.005
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:Spine1",
+     "parent": "mixamorig:Spine",
+     "pivot": [
+      0,
+      1.2,
+      -0.01
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:Spine2",
+     "parent": "mixamorig:Spine1",
+     "pivot": [
+      0,
+      1.32,
+      -0.01
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:Neck",
+     "parent": "mixamorig:Spine2",
+     "pivot": [
+      0,
+      1.5,
+      -0.012
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:Head",
+     "parent": "mixamorig:Neck",
+     "pivot": [
+      0,
+      1.59,
+      -0.005
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:HeadTop_End",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      0,
+      1.83,
+      -0.005
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftShoulder",
+     "parent": "mixamorig:Spine2",
+     "pivot": [
+      0.05,
+      1.44,
+      -0.015
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftArm",
+     "parent": "mixamorig:LeftShoulder",
+     "pivot": [
+      0.18,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftForeArm",
+     "parent": "mixamorig:LeftArm",
+     "pivot": [
+      0.46,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftHand",
+     "parent": "mixamorig:LeftForeArm",
+     "pivot": [
+      0.72,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftHandIndex1",
+     "parent": "mixamorig:LeftHand",
+     "pivot": [
+      0.82,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftHandIndex4",
+     "parent": "mixamorig:LeftHandIndex1",
+     "pivot": [
+      0.885,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftUpLeg",
+     "parent": "mixamorig:Hips",
+     "pivot": [
+      0.095,
+      0.92,
+      0
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftLeg",
+     "parent": "mixamorig:LeftUpLeg",
+     "pivot": [
+      0.095,
+      0.51,
+      0.005
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftFoot",
+     "parent": "mixamorig:LeftLeg",
+     "pivot": [
+      0.095,
+      0.085,
+      -0.03
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftToeBase",
+     "parent": "mixamorig:LeftFoot",
+     "pivot": [
+      0.095,
+      0.02,
+      0.1
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftToe_End",
+     "parent": "mixamorig:LeftToeBase",
+     "pivot": [
+      0.095,
+      0.02,
+      0.185
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightShoulder",
+     "parent": "mixamorig:Spine2",
+     "pivot": [
+      -0.05,
+      1.44,
+      -0.015
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightArm",
+     "parent": "mixamorig:RightShoulder",
+     "pivot": [
+      -0.18,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightForeArm",
+     "parent": "mixamorig:RightArm",
+     "pivot": [
+      -0.46,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightHand",
+     "parent": "mixamorig:RightForeArm",
+     "pivot": [
+      -0.72,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightHandIndex1",
+     "parent": "mixamorig:RightHand",
+     "pivot": [
+      -0.82,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightHandIndex4",
+     "parent": "mixamorig:RightHandIndex1",
+     "pivot": [
+      -0.885,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightUpLeg",
+     "parent": "mixamorig:Hips",
+     "pivot": [
+      -0.095,
+      0.92,
+      0
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightLeg",
+     "parent": "mixamorig:RightUpLeg",
+     "pivot": [
+      -0.095,
+      0.51,
+      0.005
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightFoot",
+     "parent": "mixamorig:RightLeg",
+     "pivot": [
+      -0.095,
+      0.085,
+      -0.03
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightToeBase",
+     "parent": "mixamorig:RightFoot",
+     "pivot": [
+      -0.095,
+      0.02,
+      0.1
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightToe_End",
+     "parent": "mixamorig:RightToeBase",
+     "pivot": [
+      -0.095,
+      0.02,
+      0.185
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "Face_BrowL",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      0.035,
+      1.713,
+      0.089
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Face_LidL",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      0.035,
+      1.685,
+      0.089
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Face_MouthL",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      0.019,
+      1.622,
+      0.096
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Face_BrowR",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      -0.035,
+      1.713,
+      0.089
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Face_LidR",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      -0.035,
+      1.685,
+      0.089
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Face_MouthR",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      -0.019,
+      1.622,
+      0.096
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Face_Jaw",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      0,
+      1.618,
+      0.096
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Socket_RightHand",
+     "parent": "mixamorig:RightHand",
+     "pivot": [
+      -0.795,
+      1.41,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_LeftHand",
+     "parent": "mixamorig:LeftHand",
+     "pivot": [
+      0.795,
+      1.41,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Back",
+     "parent": "mixamorig:Spine2",
+     "pivot": [
+      0,
+      1.32,
+      -0.17
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Head",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      0,
+      1.84,
+      -0.005
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_RightHip",
+     "parent": "mixamorig:Hips",
+     "pivot": [
+      -0.19,
+      0.96,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_LeftHip",
+     "parent": "mixamorig:Hips",
+     "pivot": [
+      0.19,
+      0.96,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Bottom",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "mesh"
+    },
+    {
+     "name": "Body",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "mesh"
+    }
+   ],
+   "sockets": [
+    {
+     "name": "Socket_RightHand",
+     "parent": "mixamorig:RightHand",
+     "position": [
+      -0.795,
+      1.41,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "local": [
+      -0.075,
+      -0.03,
+      0.02
+     ]
+    },
+    {
+     "name": "Socket_LeftHand",
+     "parent": "mixamorig:LeftHand",
+     "position": [
+      0.795,
+      1.41,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "local": [
+      0.075,
+      -0.03,
+      0.02
+     ]
+    },
+    {
+     "name": "Socket_Back",
+     "parent": "mixamorig:Spine2",
+     "position": [
+      0,
+      1.32,
+      -0.17
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "local": [
+      0,
+      0,
+      -0.16
+     ]
+    },
+    {
+     "name": "Socket_Head",
+     "parent": "mixamorig:Head",
+     "position": [
+      0,
+      1.84,
+      -0.005
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "local": [
+      0,
+      0.25,
+      0
+     ]
+    },
+    {
+     "name": "Socket_RightHip",
+     "parent": "mixamorig:Hips",
+     "position": [
+      -0.19,
+      0.96,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "local": [
+      -0.19,
+      -0.02,
+      0
+     ]
+    },
+    {
+     "name": "Socket_LeftHip",
+     "parent": "mixamorig:Hips",
+     "position": [
+      0.19,
+      0.96,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "local": [
+      0.19,
+      -0.02,
+      0
+     ]
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 2.4,
+     "loop": true,
+     "layer": "body",
+     "nodes": 29
+    },
+    {
+     "name": "Walk",
+     "duration": 1.05,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Run",
+     "duration": 0.72,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Sprint",
+     "duration": 0.56,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Jump",
+     "duration": 1.1,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Crouch",
+     "duration": 2.4,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Sit",
+     "duration": 3,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Attack",
+     "duration": 0.9,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Aim",
+     "duration": 2,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Carry",
+     "duration": 2,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Interact",
+     "duration": 1.3,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Death",
+     "duration": 1.6,
+     "loop": false,
+     "layer": "body",
+     "nodes": 29
+    },
+    {
+     "name": "Shamble",
+     "duration": 2.2,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Lunge",
+     "duration": 1.1,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Scream",
+     "duration": 1.8,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Feed",
+     "duration": 2.4,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Face_Neutral",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Happy",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Angry",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Sad",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Surprised",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Fear",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Pain",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Blink",
+     "duration": 0.3,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_EyesClosed",
+     "duration": 0.3,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Talk",
+     "duration": 1.6,
+     "loop": true,
+     "layer": "face",
+     "nodes": 7
+    }
+   ],
+   "materials": [
+    {
+     "name": "Skin",
+     "color": "#8a8f94"
+    },
+    {
+     "name": "SkinDark",
+     "color": "#5e6368"
+    },
+    {
+     "name": "Blood",
+     "color": "#4a1614"
+    },
+    {
+     "name": "BloodFresh",
+     "color": "#7a1512"
+    },
+    {
+     "name": "Bone",
+     "color": "#cfc7ae"
+    },
+    {
+     "name": "Flesh",
+     "color": "#7a3a36"
+    },
+    {
+     "name": "Sole",
+     "color": "#262220"
+    },
+    {
+     "name": "Rag",
+     "color": "#4a3f36"
+    },
+    {
+     "name": "Eye",
+     "color": "#f1eee6"
+    },
+    {
+     "name": "Iris",
+     "color": "#d83a2a"
+    },
+    {
+     "name": "Lips",
+     "color": "#2e2a2a"
+    },
+    {
+     "name": "Brows",
+     "color": "#3a2c22"
+    },
+    {
+     "name": "MouthInside",
+     "color": "#3a1418"
+    }
+   ],
+   "collider": {
+    "shape": "capsule",
+    "radius": 0.3,
+    "height": 1.83,
+    "centerY": 0.915
+   },
+   "voice": {
+    "idle": [
+     "warlike-horror-sound-growl-deep",
+     "warlike-horror-sound-wheeze"
+    ],
+    "alert": [
+     "warlike-horror-sound-screech"
+    ],
+    "attack": [
+     "warlike-horror-sound-screech",
+     "warlike-horror-sound-claw-swipe"
+    ],
+    "hurt": [
+     "warlike-horror-sound-grunt-hit"
+    ],
+    "death": [
+     "warlike-horror-sound-death-rattle"
+    ],
+    "step": [
+     "warlike-horror-sound-step-bare-1",
+     "warlike-horror-sound-step-bare-2"
+    ]
+   },
+   "pack": "warlike-horror",
+   "packName": "WarLike Originals · Horreur",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "horror",
+    "survival",
+    "action"
+   ],
+   "tags": [
+    "personnage",
+    "horreur",
+    "créature",
+    "ghoul"
+   ],
+   "taxonomy": {
+    "games": [
+     "survival-horror"
+    ],
+    "universe": "horror",
+    "family": "horror-creatures",
+    "lot": "HOR.01",
+    "role": "ghoul",
+    "lod": 0
+   }
+  },
+  {
+   "id": "warlike-horror-cultist",
+   "name": "Adepte",
+   "category": "Characters",
+   "role": "cultist",
+   "base": "male",
+   "silhouette": "tunique sombre à capuche, masque d'os, corde à la taille, mains bandées, poignard",
+   "glb": {
+    "url": "./assets/free/warlike/horror/cultist.glb",
+    "bytes": 563240,
+    "sha256": "e0d0c3c05ba339bbe842f3d28098b02b3f9c9786e35a1f979c7253314f2d7c95",
+    "triangles": 4885
+   },
+   "size": {
+    "width": 1.79,
+    "height": 1.858,
+    "length": 0.393
+   },
+   "bounds": {
+    "min": [
+     -0.895,
+     0,
+     -0.143
+    ],
+    "max": [
+     0.895,
+     1.858,
+     0.25
+    ]
+   },
+   "bodyHeight": 1.83,
+   "nodes": [
+    {
+     "name": "mixamorig:Hips",
+     "parent": null,
+     "pivot": [
+      0,
+      0.98,
+      0
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:Spine",
+     "parent": "mixamorig:Hips",
+     "pivot": [
+      0,
+      1.08,
+      -0.005
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:Spine1",
+     "parent": "mixamorig:Spine",
+     "pivot": [
+      0,
+      1.2,
+      -0.01
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:Spine2",
+     "parent": "mixamorig:Spine1",
+     "pivot": [
+      0,
+      1.32,
+      -0.01
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:Neck",
+     "parent": "mixamorig:Spine2",
+     "pivot": [
+      0,
+      1.5,
+      -0.012
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:Head",
+     "parent": "mixamorig:Neck",
+     "pivot": [
+      0,
+      1.59,
+      -0.005
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:HeadTop_End",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      0,
+      1.83,
+      -0.005
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftShoulder",
+     "parent": "mixamorig:Spine2",
+     "pivot": [
+      0.05,
+      1.44,
+      -0.015
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftArm",
+     "parent": "mixamorig:LeftShoulder",
+     "pivot": [
+      0.18,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftForeArm",
+     "parent": "mixamorig:LeftArm",
+     "pivot": [
+      0.46,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftHand",
+     "parent": "mixamorig:LeftForeArm",
+     "pivot": [
+      0.72,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftHandIndex1",
+     "parent": "mixamorig:LeftHand",
+     "pivot": [
+      0.82,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftHandIndex4",
+     "parent": "mixamorig:LeftHandIndex1",
+     "pivot": [
+      0.885,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftUpLeg",
+     "parent": "mixamorig:Hips",
+     "pivot": [
+      0.095,
+      0.92,
+      0
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftLeg",
+     "parent": "mixamorig:LeftUpLeg",
+     "pivot": [
+      0.095,
+      0.51,
+      0.005
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftFoot",
+     "parent": "mixamorig:LeftLeg",
+     "pivot": [
+      0.095,
+      0.085,
+      -0.03
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftToeBase",
+     "parent": "mixamorig:LeftFoot",
+     "pivot": [
+      0.095,
+      0.02,
+      0.1
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftToe_End",
+     "parent": "mixamorig:LeftToeBase",
+     "pivot": [
+      0.095,
+      0.02,
+      0.185
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightShoulder",
+     "parent": "mixamorig:Spine2",
+     "pivot": [
+      -0.05,
+      1.44,
+      -0.015
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightArm",
+     "parent": "mixamorig:RightShoulder",
+     "pivot": [
+      -0.18,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightForeArm",
+     "parent": "mixamorig:RightArm",
+     "pivot": [
+      -0.46,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightHand",
+     "parent": "mixamorig:RightForeArm",
+     "pivot": [
+      -0.72,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightHandIndex1",
+     "parent": "mixamorig:RightHand",
+     "pivot": [
+      -0.82,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightHandIndex4",
+     "parent": "mixamorig:RightHandIndex1",
+     "pivot": [
+      -0.885,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightUpLeg",
+     "parent": "mixamorig:Hips",
+     "pivot": [
+      -0.095,
+      0.92,
+      0
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightLeg",
+     "parent": "mixamorig:RightUpLeg",
+     "pivot": [
+      -0.095,
+      0.51,
+      0.005
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightFoot",
+     "parent": "mixamorig:RightLeg",
+     "pivot": [
+      -0.095,
+      0.085,
+      -0.03
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightToeBase",
+     "parent": "mixamorig:RightFoot",
+     "pivot": [
+      -0.095,
+      0.02,
+      0.1
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightToe_End",
+     "parent": "mixamorig:RightToeBase",
+     "pivot": [
+      -0.095,
+      0.02,
+      0.185
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "Face_BrowL",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      0.035,
+      1.713,
+      0.089
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Face_LidL",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      0.035,
+      1.685,
+      0.089
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Face_MouthL",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      0.019,
+      1.622,
+      0.096
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Face_BrowR",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      -0.035,
+      1.713,
+      0.089
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Face_LidR",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      -0.035,
+      1.685,
+      0.089
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Face_MouthR",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      -0.019,
+      1.622,
+      0.096
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Face_Jaw",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      0,
+      1.618,
+      0.096
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Socket_RightHand",
+     "parent": "mixamorig:RightHand",
+     "pivot": [
+      -0.795,
+      1.41,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_LeftHand",
+     "parent": "mixamorig:LeftHand",
+     "pivot": [
+      0.795,
+      1.41,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Back",
+     "parent": "mixamorig:Spine2",
+     "pivot": [
+      0,
+      1.32,
+      -0.17
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Head",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      0,
+      1.84,
+      -0.005
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_RightHip",
+     "parent": "mixamorig:Hips",
+     "pivot": [
+      -0.19,
+      0.96,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_LeftHip",
+     "parent": "mixamorig:Hips",
+     "pivot": [
+      0.19,
+      0.96,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Top",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "mesh"
+    },
+    {
+     "name": "Body",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "mesh"
+    },
+    {
+     "name": "Gloves",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "mesh"
+    },
+    {
+     "name": "Bottom",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "mesh"
+    },
+    {
+     "name": "Shoes",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "mesh"
+    },
+    {
+     "name": "Gear",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "mesh"
+    },
+    {
+     "name": "Hat",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "mesh"
+    },
+    {
+     "name": "Tool",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "mesh"
+    }
+   ],
+   "sockets": [
+    {
+     "name": "Socket_RightHand",
+     "parent": "mixamorig:RightHand",
+     "position": [
+      -0.795,
+      1.41,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "local": [
+      -0.075,
+      -0.03,
+      0.02
+     ]
+    },
+    {
+     "name": "Socket_LeftHand",
+     "parent": "mixamorig:LeftHand",
+     "position": [
+      0.795,
+      1.41,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "local": [
+      0.075,
+      -0.03,
+      0.02
+     ]
+    },
+    {
+     "name": "Socket_Back",
+     "parent": "mixamorig:Spine2",
+     "position": [
+      0,
+      1.32,
+      -0.17
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "local": [
+      0,
+      0,
+      -0.16
+     ]
+    },
+    {
+     "name": "Socket_Head",
+     "parent": "mixamorig:Head",
+     "position": [
+      0,
+      1.84,
+      -0.005
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "local": [
+      0,
+      0.25,
+      0
+     ]
+    },
+    {
+     "name": "Socket_RightHip",
+     "parent": "mixamorig:Hips",
+     "position": [
+      -0.19,
+      0.96,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "local": [
+      -0.19,
+      -0.02,
+      0
+     ]
+    },
+    {
+     "name": "Socket_LeftHip",
+     "parent": "mixamorig:Hips",
+     "position": [
+      0.19,
+      0.96,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "local": [
+      0.19,
+      -0.02,
+      0
+     ]
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 2.4,
+     "loop": true,
+     "layer": "body",
+     "nodes": 29
+    },
+    {
+     "name": "Walk",
+     "duration": 1.05,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Run",
+     "duration": 0.72,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Sprint",
+     "duration": 0.56,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Jump",
+     "duration": 1.1,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Crouch",
+     "duration": 2.4,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Sit",
+     "duration": 3,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Attack",
+     "duration": 0.9,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Aim",
+     "duration": 2,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Carry",
+     "duration": 2,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Interact",
+     "duration": 1.3,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Death",
+     "duration": 1.6,
+     "loop": false,
+     "layer": "body",
+     "nodes": 29
+    },
+    {
+     "name": "Shamble",
+     "duration": 2.2,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Lunge",
+     "duration": 1.1,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Scream",
+     "duration": 1.8,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Feed",
+     "duration": 2.4,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Face_Neutral",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Happy",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Angry",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Sad",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Surprised",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Fear",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Pain",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Blink",
+     "duration": 0.3,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_EyesClosed",
+     "duration": 0.3,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Talk",
+     "duration": 1.6,
+     "loop": true,
+     "layer": "face",
+     "nodes": 7
+    }
+   ],
+   "materials": [
+    {
+     "name": "Skin",
+     "color": "#b9a58c"
+    },
+    {
+     "name": "SkinDark",
+     "color": "#6e8560"
+    },
+    {
+     "name": "Blood",
+     "color": "#5a1e1c"
+    },
+    {
+     "name": "BloodFresh",
+     "color": "#7a1512"
+    },
+    {
+     "name": "Bone",
+     "color": "#d8d0b8"
+    },
+    {
+     "name": "Flesh",
+     "color": "#7a3a36"
+    },
+    {
+     "name": "Sole",
+     "color": "#262220"
+    },
+    {
+     "name": "Robe",
+     "color": "#3a1f24"
+    },
+    {
+     "name": "RobeDark",
+     "color": "#28141a"
+    },
+    {
+     "name": "Rope",
+     "color": "#a89a6a"
+    },
+    {
+     "name": "Mask",
+     "color": "#d8d0b8"
+    },
+    {
+     "name": "Wrap",
+     "color": "#8a8272"
+    },
+    {
+     "name": "Blade",
+     "color": "#a9adb2"
+    },
+    {
+     "name": "Shoes",
+     "color": "#2a2220"
+    },
+    {
+     "name": "Eye",
+     "color": "#f1eee6"
+    },
+    {
+     "name": "Iris",
+     "color": "#1a1a1a"
+    },
+    {
+     "name": "Lips",
+     "color": "#4a2e2a"
+    },
+    {
+     "name": "Brows",
+     "color": "#3a2c22"
+    },
+    {
+     "name": "MouthInside",
+     "color": "#3a1418"
+    }
+   ],
+   "collider": {
+    "shape": "capsule",
+    "radius": 0.3,
+    "height": 1.83,
+    "centerY": 0.915
+   },
+   "voice": {
+    "idle": [
+     "warlike-horror-sound-chant-drone",
+     "warlike-horror-sound-whisper"
+    ],
+    "alert": [
+     "warlike-horror-sound-whisper"
+    ],
+    "attack": [
+     "warlike-horror-sound-blade-swing"
+    ],
+    "hurt": [
+     "warlike-horror-sound-grunt-hit"
+    ],
+    "death": [
+     "warlike-horror-sound-death-rattle"
+    ],
+    "step": [
+     "warlike-horror-sound-step-bare-1",
+     "warlike-horror-sound-step-bare-2"
+    ]
+   },
+   "pack": "warlike-horror",
+   "packName": "WarLike Originals · Horreur",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "horror",
+    "survival",
+    "action"
+   ],
+   "tags": [
+    "personnage",
+    "horreur",
+    "créature",
+    "cultist"
+   ],
+   "taxonomy": {
+    "games": [
+     "survival-horror"
+    ],
+    "universe": "horror",
+    "family": "horror-creatures",
+    "lot": "HOR.01",
+    "role": "cultist",
+    "lod": 0
+   }
+  },
+  {
+   "id": "warlike-horror-butcher",
+   "name": "Boucher",
+   "category": "Characters",
+   "role": "butcher",
+   "base": "male",
+   "silhouette": "colosse chauve, tablier de cuir maculé, gants longs, hachoir, bottes",
+   "glb": {
+    "url": "./assets/free/warlike/horror/butcher.glb",
+    "bytes": 577200,
+    "sha256": "e5a9ec15ef15a9d332df28e9c4c1789be461d88ce2c4b2fde70dd1fd269bc89f",
+    "triangles": 4804
+   },
+   "size": {
+    "width": 1.79,
+    "height": 1.826,
+    "length": 0.441
+   },
+   "bounds": {
+    "min": [
+     -0.895,
+     0,
+     -0.141
+    ],
+    "max": [
+     0.895,
+     1.826,
+     0.3
+    ]
+   },
+   "bodyHeight": 1.83,
+   "nodes": [
+    {
+     "name": "mixamorig:Hips",
+     "parent": null,
+     "pivot": [
+      0,
+      0.98,
+      0
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:Spine",
+     "parent": "mixamorig:Hips",
+     "pivot": [
+      0,
+      1.08,
+      -0.005
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:Spine1",
+     "parent": "mixamorig:Spine",
+     "pivot": [
+      0,
+      1.2,
+      -0.01
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:Spine2",
+     "parent": "mixamorig:Spine1",
+     "pivot": [
+      0,
+      1.32,
+      -0.01
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:Neck",
+     "parent": "mixamorig:Spine2",
+     "pivot": [
+      0,
+      1.5,
+      -0.012
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:Head",
+     "parent": "mixamorig:Neck",
+     "pivot": [
+      0,
+      1.59,
+      -0.005
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:HeadTop_End",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      0,
+      1.83,
+      -0.005
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftShoulder",
+     "parent": "mixamorig:Spine2",
+     "pivot": [
+      0.05,
+      1.44,
+      -0.015
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftArm",
+     "parent": "mixamorig:LeftShoulder",
+     "pivot": [
+      0.18,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftForeArm",
+     "parent": "mixamorig:LeftArm",
+     "pivot": [
+      0.46,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftHand",
+     "parent": "mixamorig:LeftForeArm",
+     "pivot": [
+      0.72,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftHandIndex1",
+     "parent": "mixamorig:LeftHand",
+     "pivot": [
+      0.82,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftHandIndex4",
+     "parent": "mixamorig:LeftHandIndex1",
+     "pivot": [
+      0.885,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftUpLeg",
+     "parent": "mixamorig:Hips",
+     "pivot": [
+      0.095,
+      0.92,
+      0
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftLeg",
+     "parent": "mixamorig:LeftUpLeg",
+     "pivot": [
+      0.095,
+      0.51,
+      0.005
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftFoot",
+     "parent": "mixamorig:LeftLeg",
+     "pivot": [
+      0.095,
+      0.085,
+      -0.03
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftToeBase",
+     "parent": "mixamorig:LeftFoot",
+     "pivot": [
+      0.095,
+      0.02,
+      0.1
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftToe_End",
+     "parent": "mixamorig:LeftToeBase",
+     "pivot": [
+      0.095,
+      0.02,
+      0.185
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightShoulder",
+     "parent": "mixamorig:Spine2",
+     "pivot": [
+      -0.05,
+      1.44,
+      -0.015
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightArm",
+     "parent": "mixamorig:RightShoulder",
+     "pivot": [
+      -0.18,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightForeArm",
+     "parent": "mixamorig:RightArm",
+     "pivot": [
+      -0.46,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightHand",
+     "parent": "mixamorig:RightForeArm",
+     "pivot": [
+      -0.72,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightHandIndex1",
+     "parent": "mixamorig:RightHand",
+     "pivot": [
+      -0.82,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightHandIndex4",
+     "parent": "mixamorig:RightHandIndex1",
+     "pivot": [
+      -0.885,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightUpLeg",
+     "parent": "mixamorig:Hips",
+     "pivot": [
+      -0.095,
+      0.92,
+      0
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightLeg",
+     "parent": "mixamorig:RightUpLeg",
+     "pivot": [
+      -0.095,
+      0.51,
+      0.005
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightFoot",
+     "parent": "mixamorig:RightLeg",
+     "pivot": [
+      -0.095,
+      0.085,
+      -0.03
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightToeBase",
+     "parent": "mixamorig:RightFoot",
+     "pivot": [
+      -0.095,
+      0.02,
+      0.1
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightToe_End",
+     "parent": "mixamorig:RightToeBase",
+     "pivot": [
+      -0.095,
+      0.02,
+      0.185
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "Face_BrowL",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      0.035,
+      1.713,
+      0.089
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Face_LidL",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      0.035,
+      1.685,
+      0.089
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Face_MouthL",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      0.019,
+      1.622,
+      0.096
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Face_BrowR",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      -0.035,
+      1.713,
+      0.089
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Face_LidR",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      -0.035,
+      1.685,
+      0.089
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Face_MouthR",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      -0.019,
+      1.622,
+      0.096
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Face_Jaw",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      0,
+      1.618,
+      0.096
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Socket_RightHand",
+     "parent": "mixamorig:RightHand",
+     "pivot": [
+      -0.795,
+      1.41,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_LeftHand",
+     "parent": "mixamorig:LeftHand",
+     "pivot": [
+      0.795,
+      1.41,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Back",
+     "parent": "mixamorig:Spine2",
+     "pivot": [
+      0,
+      1.32,
+      -0.17
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Head",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      0,
+      1.84,
+      -0.005
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_RightHip",
+     "parent": "mixamorig:Hips",
+     "pivot": [
+      -0.19,
+      0.96,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_LeftHip",
+     "parent": "mixamorig:Hips",
+     "pivot": [
+      0.19,
+      0.96,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Bottom",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "mesh"
+    },
+    {
+     "name": "Top",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "mesh"
+    },
+    {
+     "name": "Body",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "mesh"
+    },
+    {
+     "name": "Gloves",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "mesh"
+    },
+    {
+     "name": "Shoes",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "mesh"
+    },
+    {
+     "name": "Gear",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "mesh"
+    },
+    {
+     "name": "Hat",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "mesh"
+    },
+    {
+     "name": "Tool",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "mesh"
+    }
+   ],
+   "sockets": [
+    {
+     "name": "Socket_RightHand",
+     "parent": "mixamorig:RightHand",
+     "position": [
+      -0.795,
+      1.41,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "local": [
+      -0.075,
+      -0.03,
+      0.02
+     ]
+    },
+    {
+     "name": "Socket_LeftHand",
+     "parent": "mixamorig:LeftHand",
+     "position": [
+      0.795,
+      1.41,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "local": [
+      0.075,
+      -0.03,
+      0.02
+     ]
+    },
+    {
+     "name": "Socket_Back",
+     "parent": "mixamorig:Spine2",
+     "position": [
+      0,
+      1.32,
+      -0.17
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "local": [
+      0,
+      0,
+      -0.16
+     ]
+    },
+    {
+     "name": "Socket_Head",
+     "parent": "mixamorig:Head",
+     "position": [
+      0,
+      1.84,
+      -0.005
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "local": [
+      0,
+      0.25,
+      0
+     ]
+    },
+    {
+     "name": "Socket_RightHip",
+     "parent": "mixamorig:Hips",
+     "position": [
+      -0.19,
+      0.96,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "local": [
+      -0.19,
+      -0.02,
+      0
+     ]
+    },
+    {
+     "name": "Socket_LeftHip",
+     "parent": "mixamorig:Hips",
+     "position": [
+      0.19,
+      0.96,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "local": [
+      0.19,
+      -0.02,
+      0
+     ]
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 2.4,
+     "loop": true,
+     "layer": "body",
+     "nodes": 29
+    },
+    {
+     "name": "Walk",
+     "duration": 1.05,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Run",
+     "duration": 0.72,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Sprint",
+     "duration": 0.56,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Jump",
+     "duration": 1.1,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Crouch",
+     "duration": 2.4,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Sit",
+     "duration": 3,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Attack",
+     "duration": 0.9,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Aim",
+     "duration": 2,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Carry",
+     "duration": 2,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Interact",
+     "duration": 1.3,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Death",
+     "duration": 1.6,
+     "loop": false,
+     "layer": "body",
+     "nodes": 29
+    },
+    {
+     "name": "Shamble",
+     "duration": 2.2,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Lunge",
+     "duration": 1.1,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Scream",
+     "duration": 1.8,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Feed",
+     "duration": 2.4,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Face_Neutral",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Happy",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Angry",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Sad",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Surprised",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Fear",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Pain",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Blink",
+     "duration": 0.3,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_EyesClosed",
+     "duration": 0.3,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Talk",
+     "duration": 1.6,
+     "loop": true,
+     "layer": "face",
+     "nodes": 7
+    }
+   ],
+   "materials": [
+    {
+     "name": "Skin",
+     "color": "#c2a58e"
+    },
+    {
+     "name": "SkinDark",
+     "color": "#6e8560"
+    },
+    {
+     "name": "Blood",
+     "color": "#5a1e1c"
+    },
+    {
+     "name": "BloodFresh",
+     "color": "#7a1512"
+    },
+    {
+     "name": "Bone",
+     "color": "#d8d0b8"
+    },
+    {
+     "name": "Flesh",
+     "color": "#7a3a36"
+    },
+    {
+     "name": "Sole",
+     "color": "#262220"
+    },
+    {
+     "name": "Shirt",
+     "color": "#8a8478"
+    },
+    {
+     "name": "Pants",
+     "color": "#3a3d42"
+    },
+    {
+     "name": "Apron",
+     "color": "#5a4030"
+    },
+    {
+     "name": "ApronDark",
+     "color": "#3f2c20"
+    },
+    {
+     "name": "Gloves",
+     "color": "#2a2620"
+    },
+    {
+     "name": "Boots",
+     "color": "#1e1c1a"
+    },
+    {
+     "name": "Blade",
+     "color": "#a9adb2"
+    },
+    {
+     "name": "Wood",
+     "color": "#5b3d26"
+    },
+    {
+     "name": "Sack",
+     "color": "#9a8a66"
+    },
+    {
+     "name": "Eye",
+     "color": "#f1eee6"
+    },
+    {
+     "name": "Iris",
+     "color": "#3a2a1c"
+    },
+    {
+     "name": "Lips",
+     "color": "#6a3a34"
+    },
+    {
+     "name": "Brows",
+     "color": "#3a2c22"
+    },
+    {
+     "name": "MouthInside",
+     "color": "#3a1418"
+    }
+   ],
+   "collider": {
+    "shape": "capsule",
+    "radius": 0.3,
+    "height": 1.83,
+    "centerY": 0.915
+   },
+   "voice": {
+    "idle": [
+     "warlike-horror-sound-breath-heavy",
+     "warlike-horror-sound-growl-deep"
+    ],
+    "alert": [
+     "warlike-horror-sound-growl-deep"
+    ],
+    "attack": [
+     "warlike-horror-sound-blade-swing",
+     "warlike-horror-sound-cleaver-chop"
+    ],
+    "hurt": [
+     "warlike-horror-sound-grunt-hit"
+    ],
+    "death": [
+     "warlike-horror-sound-death-rattle"
+    ],
+    "step": [
+     "warlike-horror-sound-step-heavy-1",
+     "warlike-horror-sound-step-heavy-2"
+    ]
+   },
+   "pack": "warlike-horror",
+   "packName": "WarLike Originals · Horreur",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "horror",
+    "survival",
+    "action"
+   ],
+   "tags": [
+    "personnage",
+    "horreur",
+    "créature",
+    "butcher"
+   ],
+   "taxonomy": {
+    "games": [
+     "survival-horror"
+    ],
+    "universe": "horror",
+    "family": "horror-creatures",
+    "lot": "HOR.01",
+    "role": "butcher",
+    "lod": 0
+   }
+  },
+  {
+   "id": "warlike-horror-scarecrow",
+   "name": "Épouvantail",
+   "category": "Characters",
+   "role": "scarecrow",
+   "base": "male",
+   "silhouette": "tête en toile de sac cousue, chapeau à large bord, manteau rapiécé, paille aux manches",
+   "glb": {
+    "url": "./assets/free/warlike/horror/scarecrow.glb",
+    "bytes": 425249,
+    "sha256": "28d81af6d828e98f8525d3632f6b7ac82ee4d7e8c596cbf723c7a64c6e320c86",
+    "triangles": 3124
+   },
+   "size": {
+    "width": 1.79,
+    "height": 1.928,
+    "length": 0.48
+   },
+   "bounds": {
+    "min": [
+     -0.895,
+     0.005,
+     -0.25
+    ],
+    "max": [
+     0.895,
+     1.933,
+     0.23
+    ]
+   },
+   "bodyHeight": 1.83,
+   "nodes": [
+    {
+     "name": "mixamorig:Hips",
+     "parent": null,
+     "pivot": [
+      0,
+      0.98,
+      0
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:Spine",
+     "parent": "mixamorig:Hips",
+     "pivot": [
+      0,
+      1.08,
+      -0.005
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:Spine1",
+     "parent": "mixamorig:Spine",
+     "pivot": [
+      0,
+      1.2,
+      -0.01
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:Spine2",
+     "parent": "mixamorig:Spine1",
+     "pivot": [
+      0,
+      1.32,
+      -0.01
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:Neck",
+     "parent": "mixamorig:Spine2",
+     "pivot": [
+      0,
+      1.5,
+      -0.012
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:Head",
+     "parent": "mixamorig:Neck",
+     "pivot": [
+      0,
+      1.59,
+      -0.005
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:HeadTop_End",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      0,
+      1.83,
+      -0.005
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftShoulder",
+     "parent": "mixamorig:Spine2",
+     "pivot": [
+      0.05,
+      1.44,
+      -0.015
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftArm",
+     "parent": "mixamorig:LeftShoulder",
+     "pivot": [
+      0.18,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftForeArm",
+     "parent": "mixamorig:LeftArm",
+     "pivot": [
+      0.46,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftHand",
+     "parent": "mixamorig:LeftForeArm",
+     "pivot": [
+      0.72,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftHandIndex1",
+     "parent": "mixamorig:LeftHand",
+     "pivot": [
+      0.82,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftHandIndex4",
+     "parent": "mixamorig:LeftHandIndex1",
+     "pivot": [
+      0.885,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftUpLeg",
+     "parent": "mixamorig:Hips",
+     "pivot": [
+      0.095,
+      0.92,
+      0
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftLeg",
+     "parent": "mixamorig:LeftUpLeg",
+     "pivot": [
+      0.095,
+      0.51,
+      0.005
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftFoot",
+     "parent": "mixamorig:LeftLeg",
+     "pivot": [
+      0.095,
+      0.085,
+      -0.03
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftToeBase",
+     "parent": "mixamorig:LeftFoot",
+     "pivot": [
+      0.095,
+      0.02,
+      0.1
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftToe_End",
+     "parent": "mixamorig:LeftToeBase",
+     "pivot": [
+      0.095,
+      0.02,
+      0.185
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightShoulder",
+     "parent": "mixamorig:Spine2",
+     "pivot": [
+      -0.05,
+      1.44,
+      -0.015
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightArm",
+     "parent": "mixamorig:RightShoulder",
+     "pivot": [
+      -0.18,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightForeArm",
+     "parent": "mixamorig:RightArm",
+     "pivot": [
+      -0.46,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightHand",
+     "parent": "mixamorig:RightForeArm",
+     "pivot": [
+      -0.72,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightHandIndex1",
+     "parent": "mixamorig:RightHand",
+     "pivot": [
+      -0.82,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightHandIndex4",
+     "parent": "mixamorig:RightHandIndex1",
+     "pivot": [
+      -0.885,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightUpLeg",
+     "parent": "mixamorig:Hips",
+     "pivot": [
+      -0.095,
+      0.92,
+      0
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightLeg",
+     "parent": "mixamorig:RightUpLeg",
+     "pivot": [
+      -0.095,
+      0.51,
+      0.005
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightFoot",
+     "parent": "mixamorig:RightLeg",
+     "pivot": [
+      -0.095,
+      0.085,
+      -0.03
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightToeBase",
+     "parent": "mixamorig:RightFoot",
+     "pivot": [
+      -0.095,
+      0.02,
+      0.1
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightToe_End",
+     "parent": "mixamorig:RightToeBase",
+     "pivot": [
+      -0.095,
+      0.02,
+      0.185
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "Socket_RightHand",
+     "parent": "mixamorig:RightHand",
+     "pivot": [
+      -0.795,
+      1.41,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_LeftHand",
+     "parent": "mixamorig:LeftHand",
+     "pivot": [
+      0.795,
+      1.41,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Back",
+     "parent": "mixamorig:Spine2",
+     "pivot": [
+      0,
+      1.32,
+      -0.17
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Head",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      0,
+      1.84,
+      -0.005
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_RightHip",
+     "parent": "mixamorig:Hips",
+     "pivot": [
+      -0.19,
+      0.96,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_LeftHip",
+     "parent": "mixamorig:Hips",
+     "pivot": [
+      0.19,
+      0.96,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Bottom",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "mesh"
+    },
+    {
+     "name": "Top",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "mesh"
+    },
+    {
+     "name": "Hat",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "mesh"
+    },
+    {
+     "name": "Body",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "mesh"
+    },
+    {
+     "name": "Gear",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "mesh"
+    }
+   ],
+   "sockets": [
+    {
+     "name": "Socket_RightHand",
+     "parent": "mixamorig:RightHand",
+     "position": [
+      -0.795,
+      1.41,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "local": [
+      -0.075,
+      -0.03,
+      0.02
+     ]
+    },
+    {
+     "name": "Socket_LeftHand",
+     "parent": "mixamorig:LeftHand",
+     "position": [
+      0.795,
+      1.41,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "local": [
+      0.075,
+      -0.03,
+      0.02
+     ]
+    },
+    {
+     "name": "Socket_Back",
+     "parent": "mixamorig:Spine2",
+     "position": [
+      0,
+      1.32,
+      -0.17
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "local": [
+      0,
+      0,
+      -0.16
+     ]
+    },
+    {
+     "name": "Socket_Head",
+     "parent": "mixamorig:Head",
+     "position": [
+      0,
+      1.84,
+      -0.005
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "local": [
+      0,
+      0.25,
+      0
+     ]
+    },
+    {
+     "name": "Socket_RightHip",
+     "parent": "mixamorig:Hips",
+     "position": [
+      -0.19,
+      0.96,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "local": [
+      -0.19,
+      -0.02,
+      0
+     ]
+    },
+    {
+     "name": "Socket_LeftHip",
+     "parent": "mixamorig:Hips",
+     "position": [
+      0.19,
+      0.96,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "local": [
+      0.19,
+      -0.02,
+      0
+     ]
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 2.4,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Walk",
+     "duration": 1.05,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Run",
+     "duration": 0.72,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Sprint",
+     "duration": 0.56,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Jump",
+     "duration": 1.1,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Crouch",
+     "duration": 2.4,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Sit",
+     "duration": 3,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Attack",
+     "duration": 0.9,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Aim",
+     "duration": 2,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Carry",
+     "duration": 2,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Interact",
+     "duration": 1.3,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Death",
+     "duration": 1.6,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Shamble",
+     "duration": 2.2,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Lunge",
+     "duration": 1.1,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Scream",
+     "duration": 1.8,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Feed",
+     "duration": 2.4,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    }
+   ],
+   "materials": [
+    {
+     "name": "Skin",
+     "color": "#8fa77a"
+    },
+    {
+     "name": "SkinDark",
+     "color": "#6e8560"
+    },
+    {
+     "name": "Blood",
+     "color": "#5a1e1c"
+    },
+    {
+     "name": "BloodFresh",
+     "color": "#7a1512"
+    },
+    {
+     "name": "Bone",
+     "color": "#d8d0b8"
+    },
+    {
+     "name": "Flesh",
+     "color": "#7a3a36"
+    },
+    {
+     "name": "Sole",
+     "color": "#262220"
+    },
+    {
+     "name": "Burlap",
+     "color": "#a8946a"
+    },
+    {
+     "name": "BurlapDark",
+     "color": "#7a6a48"
+    },
+    {
+     "name": "Coat",
+     "color": "#4a4436"
+    },
+    {
+     "name": "Patch",
+     "color": "#6a4a3a"
+    },
+    {
+     "name": "Pants",
+     "color": "#3a3d36"
+    },
+    {
+     "name": "Straw",
+     "color": "#d0b45a"
+    },
+    {
+     "name": "Hat",
+     "color": "#3a3026"
+    },
+    {
+     "name": "Stitch",
+     "color": "#1e1a16"
+    },
+    {
+     "name": "Rope",
+     "color": "#8a7a52"
+    }
+   ],
+   "collider": {
+    "shape": "capsule",
+    "radius": 0.3,
+    "height": 1.83,
+    "centerY": 0.915
+   },
+   "voice": {
+    "idle": [
+     "warlike-horror-sound-straw-rustle",
+     "warlike-horror-sound-creak-wood"
+    ],
+    "alert": [
+     "warlike-horror-sound-creak-wood"
+    ],
+    "attack": [
+     "warlike-horror-sound-claw-swipe"
+    ],
+    "hurt": [
+     "warlike-horror-sound-straw-rustle"
+    ],
+    "death": [
+     "warlike-horror-sound-creak-wood"
+    ],
+    "step": [
+     "warlike-horror-sound-straw-rustle"
+    ]
+   },
+   "pack": "warlike-horror",
+   "packName": "WarLike Originals · Horreur",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "horror",
+    "survival",
+    "action"
+   ],
+   "tags": [
+    "personnage",
+    "horreur",
+    "créature",
+    "scarecrow"
+   ],
+   "taxonomy": {
+    "games": [
+     "survival-horror"
+    ],
+    "universe": "horror",
+    "family": "horror-creatures",
+    "lot": "HOR.01",
+    "role": "scarecrow",
+    "lod": 0
+   }
+  },
+  {
+   "id": "warlike-horror-burned-one",
+   "name": "Calciné",
+   "category": "Characters",
+   "role": "burned",
+   "base": "male",
+   "silhouette": "peau carbonisée fendue de braises, lambeaux de vêtements, crâne nu",
+   "glb": {
+    "url": "./assets/free/warlike/horror/burned-one.glb",
+    "bytes": 608653,
+    "sha256": "5690a9d3f9df509b9252d1b2b448dd95a94173468b57ebb8c190ef4b69900abe",
+    "triangles": 4352
+   },
+   "size": {
+    "width": 1.79,
+    "height": 1.821,
+    "length": 0.309
+   },
+   "bounds": {
+    "min": [
+     -0.895,
+     0.005,
+     -0.124
+    ],
+    "max": [
+     0.895,
+     1.826,
+     0.185
+    ]
+   },
+   "bodyHeight": 1.83,
+   "nodes": [
+    {
+     "name": "mixamorig:Hips",
+     "parent": null,
+     "pivot": [
+      0,
+      0.98,
+      0
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:Spine",
+     "parent": "mixamorig:Hips",
+     "pivot": [
+      0,
+      1.08,
+      -0.005
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:Spine1",
+     "parent": "mixamorig:Spine",
+     "pivot": [
+      0,
+      1.2,
+      -0.01
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:Spine2",
+     "parent": "mixamorig:Spine1",
+     "pivot": [
+      0,
+      1.32,
+      -0.01
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:Neck",
+     "parent": "mixamorig:Spine2",
+     "pivot": [
+      0,
+      1.5,
+      -0.012
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:Head",
+     "parent": "mixamorig:Neck",
+     "pivot": [
+      0,
+      1.59,
+      -0.005
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:HeadTop_End",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      0,
+      1.83,
+      -0.005
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftShoulder",
+     "parent": "mixamorig:Spine2",
+     "pivot": [
+      0.05,
+      1.44,
+      -0.015
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftArm",
+     "parent": "mixamorig:LeftShoulder",
+     "pivot": [
+      0.18,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftForeArm",
+     "parent": "mixamorig:LeftArm",
+     "pivot": [
+      0.46,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftHand",
+     "parent": "mixamorig:LeftForeArm",
+     "pivot": [
+      0.72,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftHandIndex1",
+     "parent": "mixamorig:LeftHand",
+     "pivot": [
+      0.82,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftHandIndex4",
+     "parent": "mixamorig:LeftHandIndex1",
+     "pivot": [
+      0.885,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftUpLeg",
+     "parent": "mixamorig:Hips",
+     "pivot": [
+      0.095,
+      0.92,
+      0
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftLeg",
+     "parent": "mixamorig:LeftUpLeg",
+     "pivot": [
+      0.095,
+      0.51,
+      0.005
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftFoot",
+     "parent": "mixamorig:LeftLeg",
+     "pivot": [
+      0.095,
+      0.085,
+      -0.03
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftToeBase",
+     "parent": "mixamorig:LeftFoot",
+     "pivot": [
+      0.095,
+      0.02,
+      0.1
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:LeftToe_End",
+     "parent": "mixamorig:LeftToeBase",
+     "pivot": [
+      0.095,
+      0.02,
+      0.185
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightShoulder",
+     "parent": "mixamorig:Spine2",
+     "pivot": [
+      -0.05,
+      1.44,
+      -0.015
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightArm",
+     "parent": "mixamorig:RightShoulder",
+     "pivot": [
+      -0.18,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightForeArm",
+     "parent": "mixamorig:RightArm",
+     "pivot": [
+      -0.46,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightHand",
+     "parent": "mixamorig:RightForeArm",
+     "pivot": [
+      -0.72,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightHandIndex1",
+     "parent": "mixamorig:RightHand",
+     "pivot": [
+      -0.82,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightHandIndex4",
+     "parent": "mixamorig:RightHandIndex1",
+     "pivot": [
+      -0.885,
+      1.44,
+      -0.02
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightUpLeg",
+     "parent": "mixamorig:Hips",
+     "pivot": [
+      -0.095,
+      0.92,
+      0
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightLeg",
+     "parent": "mixamorig:RightUpLeg",
+     "pivot": [
+      -0.095,
+      0.51,
+      0.005
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightFoot",
+     "parent": "mixamorig:RightLeg",
+     "pivot": [
+      -0.095,
+      0.085,
+      -0.03
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightToeBase",
+     "parent": "mixamorig:RightFoot",
+     "pivot": [
+      -0.095,
+      0.02,
+      0.1
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "mixamorig:RightToe_End",
+     "parent": "mixamorig:RightToeBase",
+     "pivot": [
+      -0.095,
+      0.02,
+      0.185
+     ],
+     "kind": "bone"
+    },
+    {
+     "name": "Face_BrowL",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      0.035,
+      1.713,
+      0.089
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Face_LidL",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      0.035,
+      1.685,
+      0.089
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Face_MouthL",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      0.019,
+      1.622,
+      0.096
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Face_BrowR",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      -0.035,
+      1.713,
+      0.089
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Face_LidR",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      -0.035,
+      1.685,
+      0.089
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Face_MouthR",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      -0.019,
+      1.622,
+      0.096
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Face_Jaw",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      0,
+      1.618,
+      0.096
+     ],
+     "kind": "face-bone"
+    },
+    {
+     "name": "Socket_RightHand",
+     "parent": "mixamorig:RightHand",
+     "pivot": [
+      -0.795,
+      1.41,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_LeftHand",
+     "parent": "mixamorig:LeftHand",
+     "pivot": [
+      0.795,
+      1.41,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Back",
+     "parent": "mixamorig:Spine2",
+     "pivot": [
+      0,
+      1.32,
+      -0.17
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Head",
+     "parent": "mixamorig:Head",
+     "pivot": [
+      0,
+      1.84,
+      -0.005
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_RightHip",
+     "parent": "mixamorig:Hips",
+     "pivot": [
+      -0.19,
+      0.96,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_LeftHip",
+     "parent": "mixamorig:Hips",
+     "pivot": [
+      0.19,
+      0.96,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Bottom",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "mesh"
+    },
+    {
+     "name": "Body",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "mesh"
+    },
+    {
+     "name": "Top",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "mesh"
+    }
+   ],
+   "sockets": [
+    {
+     "name": "Socket_RightHand",
+     "parent": "mixamorig:RightHand",
+     "position": [
+      -0.795,
+      1.41,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "local": [
+      -0.075,
+      -0.03,
+      0.02
+     ]
+    },
+    {
+     "name": "Socket_LeftHand",
+     "parent": "mixamorig:LeftHand",
+     "position": [
+      0.795,
+      1.41,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "local": [
+      0.075,
+      -0.03,
+      0.02
+     ]
+    },
+    {
+     "name": "Socket_Back",
+     "parent": "mixamorig:Spine2",
+     "position": [
+      0,
+      1.32,
+      -0.17
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "local": [
+      0,
+      0,
+      -0.16
+     ]
+    },
+    {
+     "name": "Socket_Head",
+     "parent": "mixamorig:Head",
+     "position": [
+      0,
+      1.84,
+      -0.005
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "local": [
+      0,
+      0.25,
+      0
+     ]
+    },
+    {
+     "name": "Socket_RightHip",
+     "parent": "mixamorig:Hips",
+     "position": [
+      -0.19,
+      0.96,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "local": [
+      -0.19,
+      -0.02,
+      0
+     ]
+    },
+    {
+     "name": "Socket_LeftHip",
+     "parent": "mixamorig:Hips",
+     "position": [
+      0.19,
+      0.96,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "local": [
+      0.19,
+      -0.02,
+      0
+     ]
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 2.4,
+     "loop": true,
+     "layer": "body",
+     "nodes": 29
+    },
+    {
+     "name": "Walk",
+     "duration": 1.05,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Run",
+     "duration": 0.72,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Sprint",
+     "duration": 0.56,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Jump",
+     "duration": 1.1,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Crouch",
+     "duration": 2.4,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Sit",
+     "duration": 3,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Attack",
+     "duration": 0.9,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Aim",
+     "duration": 2,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Carry",
+     "duration": 2,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Interact",
+     "duration": 1.3,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Death",
+     "duration": 1.6,
+     "loop": false,
+     "layer": "body",
+     "nodes": 29
+    },
+    {
+     "name": "Shamble",
+     "duration": 2.2,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Lunge",
+     "duration": 1.1,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Scream",
+     "duration": 1.8,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Feed",
+     "duration": 2.4,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Face_Neutral",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Happy",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Angry",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Sad",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Surprised",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Fear",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Pain",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Blink",
+     "duration": 0.3,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_EyesClosed",
+     "duration": 0.3,
+     "loop": false,
+     "layer": "face",
+     "nodes": 7
+    },
+    {
+     "name": "Face_Talk",
+     "duration": 1.6,
+     "loop": true,
+     "layer": "face",
+     "nodes": 7
+    }
+   ],
+   "materials": [
+    {
+     "name": "Skin",
+     "color": "#2a2422"
+    },
+    {
+     "name": "SkinDark",
+     "color": "#171413"
+    },
+    {
+     "name": "Blood",
+     "color": "#3a1412"
+    },
+    {
+     "name": "BloodFresh",
+     "color": "#7a1512"
+    },
+    {
+     "name": "Bone",
+     "color": "#8a8274"
+    },
+    {
+     "name": "Flesh",
+     "color": "#7a3a36"
+    },
+    {
+     "name": "Sole",
+     "color": "#262220"
+    },
+    {
+     "name": "Ember",
+     "color": "#ff7a1a"
+    },
+    {
+     "name": "EmberDeep",
+     "color": "#b83a12"
+    },
+    {
+     "name": "Rag",
+     "color": "#3a332e"
+    },
+    {
+     "name": "Eye",
+     "color": "#f1eee6"
+    },
+    {
+     "name": "Iris",
+     "color": "#ffb347"
+    },
+    {
+     "name": "Lips",
+     "color": "#1a1210"
+    },
+    {
+     "name": "Brows",
+     "color": "#3a2c22"
+    },
+    {
+     "name": "MouthInside",
+     "color": "#3a1418"
+    }
+   ],
+   "collider": {
+    "shape": "capsule",
+    "radius": 0.3,
+    "height": 1.83,
+    "centerY": 0.915
+   },
+   "voice": {
+    "idle": [
+     "warlike-horror-sound-ember-crackle",
+     "warlike-horror-sound-wheeze"
+    ],
+    "alert": [
+     "warlike-horror-sound-screech"
+    ],
+    "attack": [
+     "warlike-horror-sound-claw-swipe",
+     "warlike-horror-sound-ember-crackle"
+    ],
+    "hurt": [
+     "warlike-horror-sound-grunt-hit"
+    ],
+    "death": [
+     "warlike-horror-sound-death-rattle"
+    ],
+    "step": [
+     "warlike-horror-sound-step-bare-1",
+     "warlike-horror-sound-step-bare-2"
+    ]
+   },
+   "pack": "warlike-horror",
+   "packName": "WarLike Originals · Horreur",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "horror",
+    "survival",
+    "action"
+   ],
+   "tags": [
+    "personnage",
+    "horreur",
+    "créature",
+    "burned"
+   ],
+   "taxonomy": {
+    "games": [
+     "survival-horror"
+    ],
+    "universe": "horror",
+    "family": "horror-creatures",
+    "lot": "HOR.01",
+    "role": "burned",
+    "lod": 0
+   }
+  }
+ ]
+}

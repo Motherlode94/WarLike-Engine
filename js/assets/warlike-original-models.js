@@ -6730,22 +6730,56 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "simulation",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.241,
-   0.3013,
+   0.2887,
    1
   ],
   "placeSize": [
    172,
-   214,
+   205,
    712
   ],
-  "triangles": 564,
+  "triangles": 3648,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/city-bus.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/city-bus.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Drive",
+   "Reverse",
+   "Steer",
+   "DoorsOpen"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Door_1A",
+   "Door_1B",
+   "Door_2A",
+   "Door_2B",
+   "SteeringWheel",
+   "Wheel_L1",
+   "Wheel_R1",
+   "Wheel_L2",
+   "Wheel_R2"
+  ],
+  "sockets": [
+   "Socket_Light_L",
+   "Socket_Light_R",
+   "Socket_Driver",
+   "Socket_Camera_Cockpit",
+   "Socket_Passengers",
+   "Socket_Exhaust",
+   "Socket_Tow"
+  ],
+  "rebuiltFrom": "city-bus",
+  "formerRecipe": "./assets/procedural/warlike/city-bus.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/city-bus.glb",
+   "bytes": 48188,
+   "sha256": "6fb4589def27f5a8edc756b6e9216c62f2260a9f50778a2e5ce2e9e4cd1399bc"
+  },
+  "bytes": 238460,
+  "sha256": "cf924a6646a0c183f0fa4f66e2d308638a005d6c443a1cf0e342b436db59565b"
  },
  {
   "id": "warlike-kit2-delivery-van",
@@ -7006,22 +7040,47 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "survival",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
-   0.4429,
-   0.2263,
+   0.7433,
+   0.2401,
    1
   ],
   "placeSize": [
-   79,
-   41,
+   133,
+   43,
    179
   ],
-  "triangles": 152,
+  "triangles": 1121,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/rowboat.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/rowboat.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "OarsOut",
+   "Row"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Oar_L",
+   "Oar_R"
+  ],
+  "sockets": [
+   "Socket_Hand_L",
+   "Socket_Hand_R",
+   "Socket_Rower",
+   "Socket_Passenger",
+   "Socket_Passenger_Stern",
+   "Socket_Mooring",
+   "Socket_Waterline"
+  ],
+  "rebuiltFrom": "rowboat",
+  "formerRecipe": "./assets/procedural/warlike/rowboat.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/rowboat.glb",
+   "bytes": 14284,
+   "sha256": "aaf6af19cabdd730195c2e44ebac9b2c234220b52e4a97f0d7432d3b44f4cde6"
+  },
+  "bytes": 64588,
+  "sha256": "65bbe67b87eed43ca7a4aa65272e2015af625346a51638756062d68a44773361"
  },
  {
   "id": "warlike-kit2-survival-raft",
@@ -7035,22 +7094,47 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "survival",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
-   0.8622,
-   0.9446,
+   0.8623,
+   0.903,
    1
   ],
   "placeSize": [
    173,
-   189,
+   181,
    200
   ],
-  "triangles": 368,
+  "triangles": 1780,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/survival-raft.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/survival-raft.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle",
+   "Steer",
+   "SailTrim"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Sail",
+   "Rudder"
+  ],
+  "sockets": [
+   "Socket_Helm",
+   "Socket_Hand",
+   "Socket_Passenger",
+   "Socket_Cargo",
+   "Socket_Waterline",
+   "Socket_Masthead"
+  ],
+  "rebuiltFrom": "survival-raft",
+  "formerRecipe": "./assets/procedural/warlike/survival-raft.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/survival-raft.glb",
+   "bytes": 31296,
+   "sha256": "f8571f330884ebe2c029c461b8c4ab4c132313ec53f513823e379f84e86fadb3"
+  },
+  "bytes": 88308,
+  "sha256": "027aad9d6c1acba35506dcaede049a56003f466786aa09ef564eac87f6dfe667"
  },
  {
   "id": "warlike-kit2-sandbag-wall",
@@ -8501,22 +8585,63 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "city",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.3508,
-   0.4385,
+   0.418,
    1
   ],
   "placeSize": [
    172,
-   214,
+   204,
    489
   ],
-  "triangles": 724,
+  "triangles": 6032,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/garbage-truck.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/garbage-truck.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Drive",
+   "Reverse",
+   "Steer",
+   "DoorsOpen",
+   "TailgateRaise",
+   "BinLift"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Door_L",
+   "Door_R",
+   "SteeringWheel",
+   "Tailgate",
+   "Lifter",
+   "Wheel_L1",
+   "Wheel_R1",
+   "Wheel_L2",
+   "Wheel_R2",
+   "Wheel_L3",
+   "Wheel_R3"
+  ],
+  "sockets": [
+   "Socket_Light_L",
+   "Socket_Light_R",
+   "Socket_Driver",
+   "Socket_Passenger",
+   "Socket_Camera_Cockpit",
+   "Socket_Beacon",
+   "Socket_Hopper",
+   "Socket_Bin",
+   "Socket_Exhaust",
+   "Socket_Tow"
+  ],
+  "rebuiltFrom": "garbage-truck",
+  "formerRecipe": "./assets/procedural/warlike/garbage-truck.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/garbage-truck.glb",
+   "bytes": 60220,
+   "sha256": "8527caae6a67e51adbccc7ce48a9cb6c29101d055b4e7c2a39fde902c1425c2f"
+  },
+  "bytes": 366508,
+  "sha256": "611dcb10ce84001f472e98b5ade7ac3086e60a77a311f97b19240be2a477f15e"
  },
  {
   "id": "warlike-kit2-bicycle",
@@ -8530,22 +8655,52 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "city",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.3179,
-   0.5988,
+   0.5886,
    1
   ],
   "placeSize": [
    35,
-   66,
+   65,
    111
   ],
-  "triangles": 356,
+  "triangles": 2264,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/bicycle.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/bicycle.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Drive",
+   "Reverse",
+   "Steer"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Steer",
+   "Wheel_F",
+   "Wheel_R",
+   "Crank",
+   "Pedal_R",
+   "Pedal_L"
+  ],
+  "sockets": [
+   "Socket_Rider",
+   "Socket_Hand_L",
+   "Socket_Hand_R",
+   "Socket_Foot_L",
+   "Socket_Foot_R",
+   "Socket_Light",
+   "Socket_Cargo"
+  ],
+  "rebuiltFrom": "bicycle",
+  "formerRecipe": "./assets/procedural/warlike/bicycle.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/bicycle.glb",
+   "bytes": 29644,
+   "sha256": "b4db4d74656f87b36901d833fcb832b067c77c2bbabbe47fe6c6c5ba89856253"
+  },
+  "bytes": 108936,
+  "sha256": "45703e2296c582cb27cef3ce59aa6569b84364243e5b9315fc1bbee57f9b41d9"
  },
  {
   "id": "warlike-kit2-scooter",

@@ -85,3 +85,17 @@ test('Kit 2 vehicles rebuilt in place keep their identifier, path, origin, orien
   const wheel=a.parts.find(p=>p.startsWith('Wheel_')),w0=at(wheel),c=g.rig.animations.find(x=>x.name==='Drive'),i=g.rig.nodes.findIndex(n=>n.name===wheel),m1=sampleRigPose(g.rig,c,c.duration*.125,{loop:false}).world[i];
   assert.ok(Math.hypot(m1[12]-w0[0],m1[13]-w0[1],m1[14]-w0[2])<1e-5,a.id+' the wheel spins on its axle')}
 });
+
+test('the five civil vehicles drawn for the Kit 2 have their moving parts, clips and sockets',()=>{
+ const want={'city-bus':[['Door_1A','Door_1B','Door_2A','Door_2B','Wheel_L1','Wheel_R2','SteeringWheel'],['Drive','Steer','DoorsOpen'],['Socket_Driver','Socket_Passengers']],
+  'garbage-truck':[['Tailgate','Lifter','Door_L','Wheel_L3'],['Drive','TailgateRaise','BinLift'],['Socket_Hopper','Socket_Bin']],
+  bicycle:[['Wheel_F','Wheel_R','Crank','Pedal_L','Pedal_R','Steer'],['Drive','Steer'],['Socket_Rider','Socket_Foot_L']],
+  rowboat:[['Oar_L','Oar_R'],['OarsOut','Row'],['Socket_Rower','Socket_Waterline']],
+  'survival-raft':[['Sail','Rudder'],['Steer','SailTrim'],['Socket_Helm','Socket_Masthead']]};
+ for(const [id,[parts,clips,sockets]] of Object.entries(want)){const a=warlikeOriginalModels3d.find(x=>x.id==='warlike-kit2-'+id);assert.equal(a.rebuiltFrom,id,id);
+  for(const p of parts)assert.ok(a.parts.includes(p),id+' part '+p);for(const c of clips)assert.ok(a.animationClips.includes(c),id+' clip '+c);for(const s of sockets)assert.ok(a.sockets.includes(s),id+' socket '+s);
+  // No clip moves the body: Hull has no channel.
+  const b=readFileSync(new URL('../'+a.url.slice(2),import.meta.url)),json=JSON.parse(b.subarray(20,20+b.readUInt32LE(12)).toString()),hull=json.nodes.findIndex(n=>n.name==='Hull');
+  for(const an of json.animations)assert.ok(an.channels.every(c=>c.target.node!==hull),id+' '+an.name+' leaves Hull still');
+  assert.ok(a.triangles>=900&&a.triangles<=6500,id+' '+a.triangles)}
+});

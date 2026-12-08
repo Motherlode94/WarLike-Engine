@@ -13,6 +13,7 @@ import {LOGISTICS,LOGISTICS_MATERIALS} from './logistics.mjs';
 import {CONSTRUCTION,CONSTRUCTION_MATERIALS} from './construction.mjs';
 import {AGRICULTURE,AGRICULTURE_MATERIALS} from './agriculture.mjs';
 import {EMERGENCY,EMERGENCY_MATERIALS} from './emergency.mjs';
+import {KIT2_CIVIL,KIT2_CIVIL_MATERIALS} from './kit2-civil.mjs';
 const of=(list,id)=>{const s=list.find(x=>x.id===id);if(!s)throw Error('Recette absente : '+id);return s};
 const car=(a,b='#1c1c1e',c='#2a2c2e')=>({Paint1:{color:a,roughness:.35,metallic:.3},Paint2:{color:b,roughness:.45},Paint3:{color:c,roughness:.8}});
 const paint=(a,b=a,c=a)=>({Paint1:{color:a,roughness:.8},Paint2:{color:b,roughness:.8},Paint3:{color:c,roughness:.8}});
@@ -54,6 +55,12 @@ export const KIT2_UPGRADES={
  'farm-tractor':{base:of(AGRICULTURE,'farm-tractor'),more:AGRICULTURE_MATERIALS,materials:{}},
  // Sixth wave: the fire engine of lot VEH.07.
  'fire-truck':{base:of(EMERGENCY,'fire-engine'),more:EMERGENCY_MATERIALS,materials:{}},
+ // Seventh wave: the five civil vehicles drawn for the Kit 2 itself (kit2-civil.mjs).
+ 'city-bus':{base:of(KIT2_CIVIL,'city-bus'),more:KIT2_CIVIL_MATERIALS,materials:{}},
+ 'garbage-truck':{base:of(KIT2_CIVIL,'garbage-truck'),more:KIT2_CIVIL_MATERIALS,materials:{}},
+ 'bicycle':{base:of(KIT2_CIVIL,'bicycle'),more:KIT2_CIVIL_MATERIALS,materials:{}},
+ 'rowboat':{base:of(KIT2_CIVIL,'rowboat'),more:KIT2_CIVIL_MATERIALS,materials:{}},
+ 'survival-raft':{base:of(KIT2_CIVIL,'survival-raft'),more:KIT2_CIVIL_MATERIALS,materials:{}},
 };
 /**
  * Builds the replacement of one Kit 2 vehicle and fits it into the old model's bounds: `bounds` is {min, size} of

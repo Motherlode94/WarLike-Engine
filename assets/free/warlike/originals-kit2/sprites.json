@@ -169,12 +169,12 @@
  },
  "bicycle": {
   "iso": {
-   "height": 230,
-   "pixelsPerMetre": 175.1436,
-   "width": 228
+   "height": 224,
+   "pixelsPerMetre": 174.8472,
+   "width": 230
   },
   "side": {
-   "height": 146,
+   "height": 140,
    "pixelsPerMetre": 127.5663,
    "width": 230
   }
@@ -325,12 +325,12 @@
  },
  "city-bus": {
   "iso": {
-   "height": 170,
-   "pixelsPerMetre": 22.915,
+   "height": 172,
+   "pixelsPerMetre": 23.7468,
    "width": 230
   },
   "side": {
-   "height": 84,
+   "height": 78,
    "pixelsPerMetre": 19.8462,
    "width": 230
   }
@@ -625,12 +625,12 @@
  },
  "garbage-truck": {
   "iso": {
-   "height": 190,
-   "pixelsPerMetre": 31.2102,
+   "height": 184,
+   "pixelsPerMetre": 32.2698,
    "width": 230
   },
   "side": {
-   "height": 120,
+   "height": 112,
    "pixelsPerMetre": 28.8861,
    "width": 230
   }
@@ -997,8 +997,8 @@
  },
  "rowboat": {
   "iso": {
-   "height": 126,
-   "pixelsPerMetre": 99.7578,
+   "height": 148,
+   "pixelsPerMetre": 98.1262,
    "width": 230
   },
   "side": {
@@ -1225,13 +1225,13 @@
  },
  "survival-raft": {
   "iso": {
-   "height": 208,
-   "pixelsPerMetre": 56.2241,
+   "height": 210,
+   "pixelsPerMetre": 60.0505,
    "width": 230
   },
   "side": {
-   "height": 230,
-   "pixelsPerMetre": 70.4776,
+   "height": 220,
+   "pixelsPerMetre": 70.4777,
    "width": 230
   }
  },

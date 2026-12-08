@@ -23,6 +23,7 @@ export const playerModules=[
   "js/assets/remote-asset-cache.js",
   "js/assets/survival-sprites-2d.js",
   "js/assets/warlike-characters.js",
+  "js/assets/warlike-collection-index.js",
   "js/assets/warlike-creatures-2d.js",
   "js/assets/warlike-creatures.js",
   "js/assets/warlike-military.js",

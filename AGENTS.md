@@ -127,3 +127,7 @@ gh pr list --repo Motherlode94/WarLike-Engine --state open --limit 5 --json numb
 Si cinq résultats sont renvoyés, le dépôt est saturé (cinq ou davantage). Une demande « go », « next » ou un enchaînement automatique ne dispense jamais du contrôle. La règle s'applique par dépôt, non par agent. Toute extension de cette règle à un autre dépôt conserve ce même plafond collectif.
 
 Cette consigne est une règle de coordination obligatoire ; elle ne constitue pas un verrou atomique imposé par GitHub. Une simple CI lancée après l'ouverture ne peut pas empêcher la création simultanée de deux PR.
+
+## WL-ASSET-REGISTRY-001 — Collections WarLike modulaires
+
+Chaque collection artistique exporte ses tableaux `warlike<Collection>Models3d` et/ou `warlike<Collection>Sprites2d` dans des fichiers `js/assets/warlike-*.js` distincts. Ne pas ajouter d'import ou de spread dans `catalog.js`, `real-models-3d.js` ou `visual-asset-packs.js` pour enregistrer une collection. `npm run build:runtime` régénère l'index statique et les manifestes. En cas de conflit sur les fichiers générés, régénérer depuis l'arbre fusionné, ne jamais choisir arbitrairement un côté. Les identifiants, fichiers et formats historiques restent inchangés.

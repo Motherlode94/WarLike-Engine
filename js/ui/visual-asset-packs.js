@@ -1,4 +1,5 @@
 import {warlikeOriginalModels3d} from '../assets/warlike-original-models.js';
+import {warlikeRegistryModels3d,warlikeRegistrySprites2d} from '../assets/warlike-collection-index.js';
 import {slimeQuestScripts} from '../../script-editor/slime-quest-scripts.js';
 import {applyScriptSave,newId} from '../../script-editor/core.js';
 import {bindPrefabDrag} from './prefab-drag-drop.js';
@@ -7,7 +8,7 @@ import {bindBehaviorDrag} from './editor-behavior-drag-drop.js';
 import {listProjectDocuments,projectCreateTypes,removeProjectDocument} from './project-create-browser.js';
 import {kaykitModels3d} from '../assets/kaykit-game-assets.js';
 import {lifeTownSprites} from '../assets/life-sprites-2d.js';
-import {uniqueAssets,filterAssetRecords,paginateAssets} from '../core/asset-browser.js';
+import {uniqueAssets,filterAssetRecords,paginateAssets,collectionPacks} from '../core/asset-browser.js';
 import {survivalSprites2d} from '../assets/survival-sprites-2d.js';
 import {warlikeOriginalSprites2d} from '../assets/warlike-originals-2d.js';
 import {warlikeCreatureSprites2d} from '../assets/warlike-creatures-2d.js';
@@ -30,11 +31,15 @@ import {assetCredits} from './asset-credits.js';
 import {makeWindowResizable} from './resizable-window.js';
 import {warlikeVehicleSprites2d} from '../assets/warlike-vehicles-2d.js';
 const universal=()=>quaterniusModels3d.find(a=>a.id==='quaternius-ual1-mannequin');
-const includedModels=[...freeModels3d,...quaterniusModels3d,...kaykitModels3d,...warlikeOriginalModels3d];
+const includedModels=[...freeModels3d,...quaterniusModels3d,...kaykitModels3d,...warlikeRegistryModels3d];
 const categoryNames={Characters:'Personnages',Weapons:'Armes et munitions',Vehicles:'Véhicules',Monsters:'Monstres',Animals:'Animaux',Nature:'Nature',Buildings:'Bâtiments et modules',Food:'Nourriture',Props:'Accessoires'};
 const groupedPacks=new Map();for(const asset of includedModels){if(asset.collection==='WarLike Originals')continue;const key=asset.author+' / '+asset.pack;if(!groupedPacks.has(key))groupedPacks.set(key,[]);groupedPacks.get(key).push(asset)}
 const packGroups=[...groupedPacks.values()];
 const PACKS=[
+ {id:'warlike-registry-all-3d',mode:'3d',name:'WarLike · Toutes les collections 3D',type:'3d',assets:()=>warlikeRegistryModels3d},
+ {id:'warlike-registry-all-2d',mode:'2d',name:'WarLike · Toutes les collections 2D / 2.5D',type:'2d',assets:()=>warlikeRegistrySprites2d},
+ ...collectionPacks(warlikeRegistryModels3d,'3d'),
+ ...collectionPacks(warlikeRegistrySprites2d,'2d'),
  {id:'warlike-all-3d',mode:'3d',name:'WarLike',type:'3d',assets:()=>warlikeOriginalModels3d},
  {id:'warlike-kit2-3d',mode:'3d',name:'WarLike · Kit 2 · 3D',type:'3d',assets:()=>warlikeOriginalModels3d.filter(a=>a.pack==='originals-kit2')},
  ...[['nature','Nature'],['survival','Survie'],['rpg','RPG'],['adventure','Aventure'],['action','Action'],['rts','Stratégie (RTS)'],['simulation','Simulation'],['military','Militaire'],['city','Ville moderne'],['medieval','Médiéval']].map(([theme,label])=>({id:'warlike-kit2-3d-'+theme,mode:'3d',name:'WarLike · Kit 2 · 3D · '+label,type:'3d',assets:()=>warlikeOriginalModels3d.filter(a=>a.pack==='originals-kit2'&&a.theme===theme)})),

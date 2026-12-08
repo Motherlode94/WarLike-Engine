@@ -13,27 +13,15 @@
  "pivots": "pivot = world position of the node in the rest pose (T-pose)",
  "states": "one state: the wounds are part of the model",
  "ownClips": [
-  {
-   "name": "Shamble",
-   "duration": 2.2,
-   "loop": true
-  },
-  {
-   "name": "Lunge",
-   "duration": 1.1,
-   "loop": false
-  },
-  {
-   "name": "Scream",
-   "duration": 1.8,
-   "loop": false
-  },
-  {
-   "name": "Feed",
-   "duration": 2.4,
-   "loop": true
-  }
+  "Stance",
+  "Prowl",
+  "Alert",
+  "Strike",
+  "Recoil",
+  "Fall",
+  "Feed"
  ],
+ "behaviour": "each model has its own Stance, Prowl, Alert, Strike, Recoil and Fall under the same names: behaviour.events maps a game event to its clip; the asset triggers nothing",
  "audio": {
   "registry": "./assets/free/warlike/horror/audio.json",
   "sounds": 36,
@@ -52,8 +40,8 @@
    "silhouette": "chemise déchirée, côtes à nu, avant-bras rongé, jambe de pantalon arrachée",
    "glb": {
     "url": "./assets/free/warlike/horror/zombie-walker.glb",
-    "bytes": 569280,
-    "sha256": "138de0299962990385ad09cbeb1500820f7850dbce921728f76e97a4fc87e623",
+    "bytes": 610508,
+    "sha256": "e62d3920c596f1cc30215732da05318ff0eb52a69481b797644745da316476d2",
     "triangles": 4306
    },
    "size": {
@@ -754,21 +742,42 @@
      "nodes": 29
     },
     {
-     "name": "Shamble",
+     "name": "Stance",
+     "duration": 2.6,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Prowl",
      "duration": 2.2,
      "loop": true,
      "layer": "body",
      "nodes": 22
     },
     {
-     "name": "Lunge",
-     "duration": 1.1,
+     "name": "Alert",
+     "duration": 1.2,
      "loop": false,
      "layer": "body",
      "nodes": 22
     },
     {
-     "name": "Scream",
+     "name": "Strike",
+     "duration": 1.3,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Recoil",
+     "duration": 0.7,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Fall",
      "duration": 1.8,
      "loop": false,
      "layer": "body",
@@ -951,6 +960,17 @@
      "warlike-horror-sound-step-drag-2"
     ]
    },
+   "behaviour": {
+    "temperament": "lent, obstiné : tend les deux bras, agrippe et mord",
+    "events": {
+     "idle": "Stance",
+     "move": "Prowl",
+     "alert": "Alert",
+     "attack": "Strike",
+     "hurt": "Recoil",
+     "death": "Fall"
+    }
+   },
    "pack": "warlike-horror",
    "packName": "WarLike Originals · Horreur",
    "author": "WarLike Originals",
@@ -986,8 +1006,8 @@
    "silhouette": "blouse claire tachée, coiffe, bas de jambe à nu, plaie au cou",
    "glb": {
     "url": "./assets/free/warlike/horror/zombie-nurse.glb",
-    "bytes": 565530,
-    "sha256": "663038cb9973d4b05db5c2dfd76ac0aaab354c0a3a491c299853c3ab75fe171e",
+    "bytes": 585414,
+    "sha256": "57214cce3976b9c3de0bfae7167929f064e64abe1df49811d25b6904021fa10a",
     "triangles": 4446
    },
    "size": {
@@ -1698,22 +1718,43 @@
      "nodes": 29
     },
     {
-     "name": "Shamble",
-     "duration": 2.2,
+     "name": "Stance",
+     "duration": 1.6,
      "loop": true,
      "layer": "body",
      "nodes": 22
     },
     {
-     "name": "Lunge",
-     "duration": 1.1,
+     "name": "Prowl",
+     "duration": 0.9,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Alert",
+     "duration": 0.6,
      "loop": false,
      "layer": "body",
      "nodes": 22
     },
     {
-     "name": "Scream",
-     "duration": 1.8,
+     "name": "Strike",
+     "duration": 0.7,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Recoil",
+     "duration": 0.45,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Fall",
+     "duration": 1.4,
      "loop": false,
      "layer": "body",
      "nodes": 22
@@ -1899,6 +1940,17 @@
      "warlike-horror-sound-step-drag-2"
     ]
    },
+   "behaviour": {
+    "temperament": "nerveuse, saccadée : bras ballants, puis griffe d'un coup sec",
+    "events": {
+     "idle": "Stance",
+     "move": "Prowl",
+     "alert": "Alert",
+     "attack": "Strike",
+     "hurt": "Recoil",
+     "death": "Fall"
+    }
+   },
    "pack": "warlike-horror",
    "packName": "WarLike Originals · Horreur",
    "author": "WarLike Originals",
@@ -1934,8 +1986,8 @@
    "silhouette": "gilet de chantier en lambeaux, casque fendu, gants, bottes",
    "glb": {
     "url": "./assets/free/warlike/horror/zombie-worker.glb",
-    "bytes": 567469,
-    "sha256": "44561d2e7bffe2f00bdda1d19b9d363798366c31975dc1a32d75e55a4ff645cc",
+    "bytes": 614949,
+    "sha256": "70ad4f494b540d4c04272f3810e6e18abdddd1d776a5c81b3bdaf6d834c21a67",
     "triangles": 4564
    },
    "size": {
@@ -2666,22 +2718,43 @@
      "nodes": 29
     },
     {
-     "name": "Shamble",
-     "duration": 2.2,
+     "name": "Stance",
+     "duration": 3,
      "loop": true,
      "layer": "body",
      "nodes": 22
     },
     {
-     "name": "Lunge",
-     "duration": 1.1,
+     "name": "Prowl",
+     "duration": 2.6,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Alert",
+     "duration": 1.5,
      "loop": false,
      "layer": "body",
      "nodes": 22
     },
     {
-     "name": "Scream",
-     "duration": 1.8,
+     "name": "Strike",
+     "duration": 1.5,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Recoil",
+     "duration": 0.8,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Fall",
+     "duration": 2,
      "loop": false,
      "layer": "body",
      "nodes": 22
@@ -2875,6 +2948,17 @@
      "warlike-horror-sound-step-drag-2"
     ]
    },
+   "behaviour": {
+    "temperament": "lourd, épuisé : traîne un bras, écrase des deux poings",
+    "events": {
+     "idle": "Stance",
+     "move": "Prowl",
+     "alert": "Alert",
+     "attack": "Strike",
+     "hurt": "Recoil",
+     "death": "Fall"
+    }
+   },
    "pack": "warlike-horror",
    "packName": "WarLike Originals · Horreur",
    "author": "WarLike Originals",
@@ -2910,8 +2994,8 @@
    "silhouette": "treillis déchiré, gilet porte-plaques ouvert, casque, jambe rongée",
    "glb": {
     "url": "./assets/free/warlike/horror/zombie-soldier.glb",
-    "bytes": 581349,
-    "sha256": "8b3598041a6a9340652c4e5ad53a3c59b2006dfedbef351e8f51b014e780f098",
+    "bytes": 613373,
+    "sha256": "4af0cf9755569882cd3622448d6dbd3313adc7f76993fc366af60559175680b2",
     "triangles": 4642
    },
    "size": {
@@ -3632,22 +3716,43 @@
      "nodes": 29
     },
     {
-     "name": "Shamble",
-     "duration": 2.2,
+     "name": "Stance",
+     "duration": 2.4,
      "loop": true,
      "layer": "body",
      "nodes": 22
     },
     {
-     "name": "Lunge",
-     "duration": 1.1,
+     "name": "Prowl",
+     "duration": 1.6,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Alert",
+     "duration": 0.8,
      "loop": false,
      "layer": "body",
      "nodes": 22
     },
     {
-     "name": "Scream",
-     "duration": 1.8,
+     "name": "Strike",
+     "duration": 1,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Recoil",
+     "duration": 0.6,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Fall",
+     "duration": 1.6,
      "loop": false,
      "layer": "body",
      "nodes": 22
@@ -3837,6 +3942,17 @@
      "warlike-horror-sound-step-drag-2"
     ]
    },
+   "behaviour": {
+    "temperament": "raide, encore au garde-à-vous : boite, charge de l'épaule",
+    "events": {
+     "idle": "Stance",
+     "move": "Prowl",
+     "alert": "Alert",
+     "attack": "Strike",
+     "hurt": "Recoil",
+     "death": "Fall"
+    }
+   },
    "pack": "warlike-horror",
    "packName": "WarLike Originals · Horreur",
    "author": "WarLike Originals",
@@ -3872,8 +3988,8 @@
    "silhouette": "chemise d'uniforme tachée, ceinturon, casquette, manche arrachée",
    "glb": {
     "url": "./assets/free/warlike/horror/zombie-police.glb",
-    "bytes": 582445,
-    "sha256": "122326d5a4095325ce090c945ab5441c39e9e03414563f0f4d85d1dbd27ee96a",
+    "bytes": 619621,
+    "sha256": "e2d311b57f0b41ba4dd230a75ae9cbb7b3cf82e4df4b6096b5248d7b21d3f64b",
     "triangles": 4564
    },
    "size": {
@@ -4594,21 +4710,42 @@
      "nodes": 29
     },
     {
-     "name": "Shamble",
-     "duration": 2.2,
+     "name": "Stance",
+     "duration": 2.4,
      "loop": true,
      "layer": "body",
      "nodes": 22
     },
     {
-     "name": "Lunge",
-     "duration": 1.1,
+     "name": "Prowl",
+     "duration": 1.8,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Alert",
+     "duration": 1,
      "loop": false,
      "layer": "body",
      "nodes": 22
     },
     {
-     "name": "Scream",
+     "name": "Strike",
+     "duration": 1.3,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Recoil",
+     "duration": 0.7,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Fall",
      "duration": 1.8,
      "loop": false,
      "layer": "body",
@@ -4799,6 +4936,17 @@
      "warlike-horror-sound-step-drag-2"
     ]
    },
+   "behaviour": {
+    "temperament": "tenace : un bras tendu, attrape et tire vers lui",
+    "events": {
+     "idle": "Stance",
+     "move": "Prowl",
+     "alert": "Alert",
+     "attack": "Strike",
+     "hurt": "Recoil",
+     "death": "Fall"
+    }
+   },
    "pack": "warlike-horror",
    "packName": "WarLike Originals · Horreur",
    "author": "WarLike Originals",
@@ -4834,8 +4982,8 @@
    "silhouette": "corps gris décharné, pagne en loques, longues griffes, crâne nu, épines dorsales",
    "glb": {
     "url": "./assets/free/warlike/horror/ghoul.glb",
-    "bytes": 512508,
-    "sha256": "91019fd781bca52cb6052a65e73e170169c229c9fcd9d23885cdc9855cbfd23c",
+    "bytes": 532756,
+    "sha256": "734b242f58d93b9e3f275f8245dad4db8fc0983edb799c84187853838d10e4a1",
     "triangles": 3524
    },
    "size": {
@@ -5506,22 +5654,43 @@
      "nodes": 29
     },
     {
-     "name": "Shamble",
-     "duration": 2.2,
+     "name": "Stance",
+     "duration": 1.8,
      "loop": true,
      "layer": "body",
      "nodes": 22
     },
     {
-     "name": "Lunge",
-     "duration": 1.1,
+     "name": "Prowl",
+     "duration": 0.6,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Alert",
+     "duration": 0.9,
      "loop": false,
      "layer": "body",
      "nodes": 22
     },
     {
-     "name": "Scream",
-     "duration": 1.8,
+     "name": "Strike",
+     "duration": 0.8,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Recoil",
+     "duration": 0.5,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Fall",
+     "duration": 1.2,
      "loop": false,
      "layer": "body",
      "nodes": 22
@@ -5687,6 +5856,17 @@
      "warlike-horror-sound-step-bare-2"
     ]
    },
+   "behaviour": {
+    "temperament": "bête : accroupie, rapide, bondit toutes griffes dehors",
+    "events": {
+     "idle": "Stance",
+     "move": "Prowl",
+     "alert": "Alert",
+     "attack": "Strike",
+     "hurt": "Recoil",
+     "death": "Fall"
+    }
+   },
    "pack": "warlike-horror",
    "packName": "WarLike Originals · Horreur",
    "author": "WarLike Originals",
@@ -5722,8 +5902,8 @@
    "silhouette": "tunique sombre à capuche, masque d'os, corde à la taille, mains bandées, poignard",
    "glb": {
     "url": "./assets/free/warlike/horror/cultist.glb",
-    "bytes": 563240,
-    "sha256": "e0d0c3c05ba339bbe842f3d28098b02b3f9c9786e35a1f979c7253314f2d7c95",
+    "bytes": 592560,
+    "sha256": "9a9bd903b348987502af49546d57bad76aa50cb4f704f971b38d49212dcad087",
     "triangles": 4885
    },
    "size": {
@@ -6454,30 +6634,44 @@
      "nodes": 29
     },
     {
-     "name": "Shamble",
-     "duration": 2.2,
+     "name": "Stance",
+     "duration": 4,
      "loop": true,
      "layer": "body",
      "nodes": 22
     },
     {
-     "name": "Lunge",
+     "name": "Prowl",
+     "duration": 1.6,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Alert",
+     "duration": 2,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Strike",
      "duration": 1.1,
      "loop": false,
      "layer": "body",
      "nodes": 22
     },
     {
-     "name": "Scream",
-     "duration": 1.8,
+     "name": "Recoil",
+     "duration": 0.7,
      "loop": false,
      "layer": "body",
      "nodes": 22
     },
     {
-     "name": "Feed",
-     "duration": 2.4,
-     "loop": true,
+     "name": "Fall",
+     "duration": 2.2,
+     "loop": false,
      "layer": "body",
      "nodes": 22
     },
@@ -6658,6 +6852,17 @@
      "warlike-horror-sound-step-bare-2"
     ]
    },
+   "behaviour": {
+    "temperament": "calme, rituel : mains jointes, invoque, poignarde de haut en bas",
+    "events": {
+     "idle": "Stance",
+     "move": "Prowl",
+     "alert": "Alert",
+     "attack": "Strike",
+     "hurt": "Recoil",
+     "death": "Fall"
+    }
+   },
    "pack": "warlike-horror",
    "packName": "WarLike Originals · Horreur",
    "author": "WarLike Originals",
@@ -6693,8 +6898,8 @@
    "silhouette": "colosse chauve, tablier de cuir maculé, gants longs, hachoir, bottes",
    "glb": {
     "url": "./assets/free/warlike/horror/butcher.glb",
-    "bytes": 577200,
-    "sha256": "e5a9ec15ef15a9d332df28e9c4c1789be461d88ce2c4b2fde70dd1fd269bc89f",
+    "bytes": 608364,
+    "sha256": "7edef99efa17b10d05e25a349b83ece55242342b10edef016d7e8bd7cde833ad",
     "triangles": 4804
    },
    "size": {
@@ -7425,30 +7630,44 @@
      "nodes": 29
     },
     {
-     "name": "Shamble",
-     "duration": 2.2,
+     "name": "Stance",
+     "duration": 3.4,
      "loop": true,
      "layer": "body",
      "nodes": 22
     },
     {
-     "name": "Lunge",
-     "duration": 1.1,
+     "name": "Prowl",
+     "duration": 1.9,
+     "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Alert",
+     "duration": 1.6,
      "loop": false,
      "layer": "body",
      "nodes": 22
     },
     {
-     "name": "Scream",
-     "duration": 1.8,
+     "name": "Strike",
+     "duration": 1.4,
      "loop": false,
      "layer": "body",
      "nodes": 22
     },
     {
-     "name": "Feed",
+     "name": "Recoil",
+     "duration": 0.6,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Fall",
      "duration": 2.4,
-     "loop": true,
+     "loop": false,
      "layer": "body",
      "nodes": 22
     },
@@ -7638,6 +7857,17 @@
      "warlike-horror-sound-step-heavy-2"
     ]
    },
+   "behaviour": {
+    "temperament": "humain, sûr de lui : marche sans hâte, abat le hachoir, encaisse",
+    "events": {
+     "idle": "Stance",
+     "move": "Prowl",
+     "alert": "Alert",
+     "attack": "Strike",
+     "hurt": "Recoil",
+     "death": "Fall"
+    }
+   },
    "pack": "warlike-horror",
    "packName": "WarLike Originals · Horreur",
    "author": "WarLike Originals",
@@ -7673,8 +7903,8 @@
    "silhouette": "tête en toile de sac cousue, chapeau à large bord, manteau rapiécé, paille aux manches",
    "glb": {
     "url": "./assets/free/warlike/horror/scarecrow.glb",
-    "bytes": 425249,
-    "sha256": "28d81af6d828e98f8525d3632f6b7ac82ee4d7e8c596cbf723c7a64c6e320c86",
+    "bytes": 435061,
+    "sha256": "c511f68189a06b4ef2f42b58b7efb8006fb5bb22552d4b385a9d8e0e8eb94a6f",
     "triangles": 3124
    },
    "size": {
@@ -8305,30 +8535,44 @@
      "nodes": 22
     },
     {
-     "name": "Shamble",
-     "duration": 2.2,
+     "name": "Stance",
+     "duration": 5,
      "loop": true,
      "layer": "body",
      "nodes": 22
     },
     {
-     "name": "Lunge",
-     "duration": 1.1,
-     "loop": false,
-     "layer": "body",
-     "nodes": 22
-    },
-    {
-     "name": "Scream",
-     "duration": 1.8,
-     "loop": false,
-     "layer": "body",
-     "nodes": 22
-    },
-    {
-     "name": "Feed",
-     "duration": 2.4,
+     "name": "Prowl",
+     "duration": 1,
      "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Alert",
+     "duration": 0.5,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Strike",
+     "duration": 0.9,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Recoil",
+     "duration": 0.4,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Fall",
+     "duration": 1,
+     "loop": false,
      "layer": "body",
      "nodes": 22
     }
@@ -8426,6 +8670,17 @@
      "warlike-horror-sound-straw-rustle"
     ]
    },
+   "behaviour": {
+    "temperament": "pantin : immobile bras en croix, puis saccadé, fauche à la volée",
+    "events": {
+     "idle": "Stance",
+     "move": "Prowl",
+     "alert": "Alert",
+     "attack": "Strike",
+     "hurt": "Recoil",
+     "death": "Fall"
+    }
+   },
    "pack": "warlike-horror",
    "packName": "WarLike Originals · Horreur",
    "author": "WarLike Originals",
@@ -8461,8 +8716,8 @@
    "silhouette": "peau carbonisée fendue de braises, lambeaux de vêtements, crâne nu",
    "glb": {
     "url": "./assets/free/warlike/horror/burned-one.glb",
-    "bytes": 608653,
-    "sha256": "5690a9d3f9df509b9252d1b2b448dd95a94173468b57ebb8c190ef4b69900abe",
+    "bytes": 619937,
+    "sha256": "b67c479b41901b34790ff021512132f4d99ce8ea4f14b11c8ecf7da29862fbba",
     "triangles": 4352
    },
    "size": {
@@ -9143,30 +9398,44 @@
      "nodes": 29
     },
     {
-     "name": "Shamble",
-     "duration": 2.2,
+     "name": "Stance",
+     "duration": 1.2,
      "loop": true,
      "layer": "body",
      "nodes": 22
     },
     {
-     "name": "Lunge",
-     "duration": 1.1,
-     "loop": false,
-     "layer": "body",
-     "nodes": 22
-    },
-    {
-     "name": "Scream",
-     "duration": 1.8,
-     "loop": false,
-     "layer": "body",
-     "nodes": 22
-    },
-    {
-     "name": "Feed",
-     "duration": 2.4,
+     "name": "Prowl",
+     "duration": 0.8,
      "loop": true,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Alert",
+     "duration": 1.4,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Strike",
+     "duration": 1,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Recoil",
+     "duration": 0.6,
+     "loop": false,
+     "layer": "body",
+     "nodes": 22
+    },
+    {
+     "name": "Fall",
+     "duration": 2,
+     "loop": false,
      "layer": "body",
      "nodes": 22
     },
@@ -9331,6 +9600,17 @@
      "warlike-horror-sound-step-bare-1",
      "warlike-horror-sound-step-bare-2"
     ]
+   },
+   "behaviour": {
+    "temperament": "souffrance : recroquevillé, tremble, se jette pour étreindre",
+    "events": {
+     "idle": "Stance",
+     "move": "Prowl",
+     "alert": "Alert",
+     "attack": "Strike",
+     "hurt": "Recoil",
+     "death": "Fall"
+    }
    },
    "pack": "warlike-horror",
    "packName": "WarLike Originals · Horreur",

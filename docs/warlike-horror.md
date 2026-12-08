@@ -25,8 +25,27 @@ format) : ils n'ont pas été écoutés.
 
 - Squelette, skin, sockets et conventions des personnages WarLike (os `mixamorig:*`, T-pose, face +Z, origine au sol).
 - 3 100 à 4 900 triangles ; matériaux unis recolorables ; un nœud de maillage par vêtement (Body, Top, Bottom, Shoes, Gloves, Hat, Gear, Tool).
-- Clips des personnages (Idle, Walk, Run, Attack, Death…) plus quatre clips propres : `Shamble` (boucle), `Lunge`, `Scream`, `Feed` (boucle).
-  Aucun clip ne déplace la racine. Les expressions `Face_*` sont présentes sauf sur l'épouvantail.
+- Clips communs des personnages (Idle, Walk, Run, Attack, Death…) conservés pour la compatibilité. Seuls les cinq contaminés y
+  gardent les bras tendus ; les cinq autres n'ont plus la posture de zombie.
+- **Un langage corporel par créature** (`scripts/assets/warlike-characters/horror-behaviours.mjs`) : chaque modèle a ses propres
+  `Stance` (boucle), `Prowl` (boucle), `Alert`, `Strike`, `Recoil`, `Fall`, sous les mêmes noms. Le champ `behaviour.events`
+  associe un événement de jeu à son clip (`idle`, `move`, `alert`, `attack`, `hurt`, `death`) ; l'asset ne déclenche rien.
+  `Feed` (boucle) n'existe que sur les contaminés et la goule. Aucun clip ne déplace la racine.
+
+| id | tempérament |
+|---|---|
+| zombie-walker | lent, obstiné : tend les deux bras, agrippe et mord |
+| zombie-nurse | nerveuse, saccadée : bras ballants, griffe d'un coup sec |
+| zombie-worker | lourd, épuisé : traîne un bras, écrase des deux poings |
+| zombie-soldier | raide : boite, charge de l'épaule, tombe à la renverse |
+| zombie-police | tenace : un bras tendu, attrape et tire vers lui |
+| ghoul | bête : accroupie, rapide, bondit toutes griffes dehors |
+| cultist | calme, rituel : mains jointes, invoque, poignarde de haut en bas |
+| butcher | humain, sûr de lui : marche sans hâte, abat le hachoir, encaisse |
+| scarecrow | pantin : immobile bras en croix, saccadé, fauche à la volée |
+| burned-one | souffrance : recroquevillé, tremble, se jette pour étreindre |
+
+  Les expressions `Face_*` sont présentes sauf sur l'épouvantail.
 - Un seul état visuel : les blessures font partie du modèle. Pas de LOD séparé.
 - Les braises du Calciné sont des matériaux de couleur vive, sans émission (le format des personnages n'en a pas).
 
@@ -52,7 +71,7 @@ Chaque modèle porte un champ `voice` : la liste des identifiants de sons par é
 ## Dépendances exactes
 
 - Base : `main` 2b7c6f18. Lit sans les modifier `scripts/assets/warlike-characters/{builder,mesh,animations,face,gltf}.mjs`.
-- Fichiers ajoutés uniquement : `scripts/assets/warlike-characters/horror.mjs`, `scripts/assets/build-warlike-horror.mjs`,
+- Fichiers ajoutés uniquement : `scripts/assets/warlike-characters/horror.mjs`, `scripts/assets/warlike-characters/horror-behaviours.mjs`, `scripts/assets/build-warlike-horror.mjs`,
   `scripts/assets/build-warlike-horror-sounds.py`, `js/assets/warlike-horror.pending.js`, `assets/free/warlike/horror/**`,
   `tests/warlike-horror.test.mjs`, ce document.
 - `js/assets/warlike-horror.pending.js` (exports `warlikeHorrorModels3d`, `warlikeHorrorSounds`) n'est branché nulle part. Le suffixe `.pending` le tient hors de la découverte par convention de `scripts/build-warlike-collection-index.mjs` : pour l'intégrer, le renommer en `warlike-horror.js`, lancer `npm run build:runtime` et déclarer le pack. L'intégration

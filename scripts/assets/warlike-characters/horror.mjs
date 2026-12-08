@@ -26,7 +26,7 @@ const claws=(c,material='Bone',len=.07)=>{for(const s of SIDES){const h=c.sk.pos
 // Body paint of a region by height or reach: a torn garment shows skin beyond its edge.
 const worn=o=>(tag,t,side)=>({torso:t<.975?['Bottom',o.pants]:t>(o.collar??9)?['Body','Skin']:['Top',o.shirt],neck:['Body','Skin'],head:['Body','Skin'],arm:t<(side==='Left'?o.sleeveL:o.sleeveR)?['Top',o.shirt]:['Body','Skin'],hand:[o.gloves?'Gloves':'Body',o.gloves||'Skin'],
  leg:t<.11?['Shoes',o.shoes]:t<(side==='Left'?(o.legL??0):(o.legR??0))?['Body','Skin']:['Bottom',o.pants],foot:[o.barefoot?'Body':'Shoes',o.barefoot?'Skin':o.shoes]})[tag];
-const H=(id,name,role,silhouette,o)=>({id,name,role,silhouette,theme:'horror',grip:'zombie',eyes:'#c9c27a',lips:'#4a2e2a',...o,materials:{...ROT,...o.materials}});
+const H=(id,name,role,silhouette,o)=>({id,name,role,silhouette,theme:'horror',grip:id.startsWith('zombie-')?'zombie':null,eyes:'#c9c27a',lips:'#4a2e2a',...o,materials:{...ROT,...o.materials}});
 
 export const HORROR=[
  H('zombie-walker','Mort-vivant errant','walker','chemise déchirée, côtes à nu, avant-bras rongé, jambe de pantalon arrachée',{base:'male',hair:{style:'crop',color:'#3d3a2e'},materials:{Shirt:'#7d6b55',ShirtDark:'#5e4e3e',Pants:'#4b5160',Shoes:'#3b3530'},

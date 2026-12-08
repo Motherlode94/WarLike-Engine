@@ -467,23 +467,65 @@
     }
    ],
    "animatorController": "warlike-vehicle-controller-microcar",
+   "pack": "warlike-civilian-vehicles",
+   "packName": "WarLike Originals · Automobile civile",
+   "author": "WarLike",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld",
+    "racing"
+   ],
+   "tags": [
+    "véhicule",
+    "voiture",
+    "civil",
+    "routier",
+    "trafic",
+    "microcar"
+   ],
+   "taxonomy": {
+    "games": [
+     "redline",
+     "warlike-civilization"
+    ],
+    "universe": "warlike-civilization",
+    "family": "civilian-vehicles",
+    "lot": "VEH.01",
+    "role": "microcar"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 2180
+    }
+   },
    "sprites": {
     "side": {
      "url": "./assets/free/warlike/civilian-vehicles/side/microcar.png",
      "width": 93,
      "height": 55,
+     "perspective": "side",
+     "dimension": "2d",
      "mask": "./assets/free/warlike/civilian-vehicles/masks/side/microcar.png"
     },
     "top": {
      "url": "./assets/free/warlike/civilian-vehicles/top/microcar.png",
      "width": 59,
      "height": 93,
+     "perspective": "top",
+     "dimension": "2d",
      "mask": "./assets/free/warlike/civilian-vehicles/masks/top/microcar.png"
     },
     "iso": {
      "url": "./assets/free/warlike/civilian-vehicles/iso/microcar.png",
      "width": 96,
      "height": 83,
+     "perspective": "isometric",
+     "dimension": "2.5d",
      "mask": "./assets/free/warlike/civilian-vehicles/masks/iso/microcar.png"
     }
    }
@@ -879,23 +921,65 @@
     }
    ],
    "animatorController": "warlike-vehicle-controller-microcar",
+   "pack": "warlike-civilian-vehicles",
+   "packName": "WarLike Originals · Automobile civile",
+   "author": "WarLike",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld",
+    "racing"
+   ],
+   "tags": [
+    "véhicule",
+    "voiture",
+    "civil",
+    "routier",
+    "trafic",
+    "city-car"
+   ],
+   "taxonomy": {
+    "games": [
+     "redline",
+     "warlike-civilization"
+    ],
+    "universe": "warlike-civilization",
+    "family": "civilian-vehicles",
+    "lot": "VEH.01",
+    "role": "city-car"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 2364
+    }
+   },
    "sprites": {
     "side": {
      "url": "./assets/free/warlike/civilian-vehicles/side/city-car.png",
      "width": 128,
      "height": 52,
+     "perspective": "side",
+     "dimension": "2d",
      "mask": "./assets/free/warlike/civilian-vehicles/masks/side/city-car.png"
     },
     "top": {
      "url": "./assets/free/warlike/civilian-vehicles/top/city-car.png",
      "width": 64,
      "height": 128,
+     "perspective": "top",
+     "dimension": "2d",
      "mask": "./assets/free/warlike/civilian-vehicles/masks/top/city-car.png"
     },
     "iso": {
      "url": "./assets/free/warlike/civilian-vehicles/iso/city-car.png",
      "width": 121,
      "height": 90,
+     "perspective": "isometric",
+     "dimension": "2.5d",
      "mask": "./assets/free/warlike/civilian-vehicles/masks/iso/city-car.png"
     }
    }
@@ -1291,23 +1375,65 @@
     }
    ],
    "animatorController": "warlike-vehicle-controller-microcar",
+   "pack": "warlike-civilian-vehicles",
+   "packName": "WarLike Originals · Automobile civile",
+   "author": "WarLike",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld",
+    "racing"
+   ],
+   "tags": [
+    "véhicule",
+    "voiture",
+    "civil",
+    "routier",
+    "trafic",
+    "sedan"
+   ],
+   "taxonomy": {
+    "games": [
+     "redline",
+     "warlike-civilization"
+    ],
+    "universe": "warlike-civilization",
+    "family": "civilian-vehicles",
+    "lot": "VEH.01",
+    "role": "sedan"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 2308
+    }
+   },
    "sprites": {
     "side": {
      "url": "./assets/free/warlike/civilian-vehicles/side/compact-sedan.png",
      "width": 147,
      "height": 52,
+     "perspective": "side",
+     "dimension": "2d",
      "mask": "./assets/free/warlike/civilian-vehicles/masks/side/compact-sedan.png"
     },
     "top": {
      "url": "./assets/free/warlike/civilian-vehicles/top/compact-sedan.png",
      "width": 67,
      "height": 147,
+     "perspective": "top",
+     "dimension": "2d",
      "mask": "./assets/free/warlike/civilian-vehicles/masks/top/compact-sedan.png"
     },
     "iso": {
      "url": "./assets/free/warlike/civilian-vehicles/iso/compact-sedan.png",
      "width": 137,
      "height": 86,
+     "perspective": "isometric",
+     "dimension": "2.5d",
      "mask": "./assets/free/warlike/civilian-vehicles/masks/iso/compact-sedan.png"
     }
    }
@@ -1703,23 +1829,65 @@
     }
    ],
    "animatorController": "warlike-vehicle-controller-microcar",
+   "pack": "warlike-civilian-vehicles",
+   "packName": "WarLike Originals · Automobile civile",
+   "author": "WarLike",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld",
+    "racing"
+   ],
+   "tags": [
+    "véhicule",
+    "voiture",
+    "civil",
+    "routier",
+    "trafic",
+    "sedan"
+   ],
+   "taxonomy": {
+    "games": [
+     "redline",
+     "warlike-civilization"
+    ],
+    "universe": "warlike-civilization",
+    "family": "civilian-vehicles",
+    "lot": "VEH.01",
+    "role": "sedan"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 2308
+    }
+   },
    "sprites": {
     "side": {
      "url": "./assets/free/warlike/civilian-vehicles/side/family-sedan.png",
      "width": 161,
      "height": 52,
+     "perspective": "side",
+     "dimension": "2d",
      "mask": "./assets/free/warlike/civilian-vehicles/masks/side/family-sedan.png"
     },
     "top": {
      "url": "./assets/free/warlike/civilian-vehicles/top/family-sedan.png",
      "width": 69,
      "height": 161,
+     "perspective": "top",
+     "dimension": "2d",
      "mask": "./assets/free/warlike/civilian-vehicles/masks/top/family-sedan.png"
     },
     "iso": {
      "url": "./assets/free/warlike/civilian-vehicles/iso/family-sedan.png",
      "width": 148,
      "height": 91,
+     "perspective": "isometric",
+     "dimension": "2.5d",
      "mask": "./assets/free/warlike/civilian-vehicles/masks/iso/family-sedan.png"
     }
    }
@@ -2115,23 +2283,65 @@
     }
    ],
    "animatorController": "warlike-vehicle-controller-microcar",
+   "pack": "warlike-civilian-vehicles",
+   "packName": "WarLike Originals · Automobile civile",
+   "author": "WarLike",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld",
+    "racing"
+   ],
+   "tags": [
+    "véhicule",
+    "voiture",
+    "civil",
+    "routier",
+    "trafic",
+    "sedan"
+   ],
+   "taxonomy": {
+    "games": [
+     "redline",
+     "warlike-civilization"
+    ],
+    "universe": "warlike-civilization",
+    "family": "civilian-vehicles",
+    "lot": "VEH.01",
+    "role": "sedan"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 2308
+    }
+   },
    "sprites": {
     "side": {
      "url": "./assets/free/warlike/civilian-vehicles/side/luxury-sedan.png",
      "width": 174,
      "height": 52,
+     "perspective": "side",
+     "dimension": "2d",
      "mask": "./assets/free/warlike/civilian-vehicles/masks/side/luxury-sedan.png"
     },
     "top": {
      "url": "./assets/free/warlike/civilian-vehicles/top/luxury-sedan.png",
      "width": 72,
      "height": 174,
+     "perspective": "top",
+     "dimension": "2d",
      "mask": "./assets/free/warlike/civilian-vehicles/masks/top/luxury-sedan.png"
     },
     "iso": {
      "url": "./assets/free/warlike/civilian-vehicles/iso/luxury-sedan.png",
      "width": 161,
      "height": 98,
+     "perspective": "isometric",
+     "dimension": "2.5d",
      "mask": "./assets/free/warlike/civilian-vehicles/masks/iso/luxury-sedan.png"
     }
    }
@@ -2527,23 +2737,65 @@
     }
    ],
    "animatorController": "warlike-vehicle-controller-microcar",
+   "pack": "warlike-civilian-vehicles",
+   "packName": "WarLike Originals · Automobile civile",
+   "author": "WarLike",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld",
+    "racing"
+   ],
+   "tags": [
+    "véhicule",
+    "voiture",
+    "civil",
+    "routier",
+    "trafic",
+    "estate"
+   ],
+   "taxonomy": {
+    "games": [
+     "redline",
+     "warlike-civilization"
+    ],
+    "universe": "warlike-civilization",
+    "family": "civilian-vehicles",
+    "lot": "VEH.01",
+    "role": "estate"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 2556
+    }
+   },
    "sprites": {
     "side": {
      "url": "./assets/free/warlike/civilian-vehicles/side/estate.png",
      "width": 163,
      "height": 54,
+     "perspective": "side",
+     "dimension": "2d",
      "mask": "./assets/free/warlike/civilian-vehicles/masks/side/estate.png"
     },
     "top": {
      "url": "./assets/free/warlike/civilian-vehicles/top/estate.png",
      "width": 69,
      "height": 163,
+     "perspective": "top",
+     "dimension": "2d",
      "mask": "./assets/free/warlike/civilian-vehicles/masks/top/estate.png"
     },
     "iso": {
      "url": "./assets/free/warlike/civilian-vehicles/iso/estate.png",
      "width": 148,
      "height": 102,
+     "perspective": "isometric",
+     "dimension": "2.5d",
      "mask": "./assets/free/warlike/civilian-vehicles/masks/iso/estate.png"
     }
    }
@@ -2907,23 +3159,65 @@
     }
    ],
    "animatorController": "warlike-vehicle-controller-microcar",
+   "pack": "warlike-civilian-vehicles",
+   "packName": "WarLike Originals · Automobile civile",
+   "author": "WarLike",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld",
+    "racing"
+   ],
+   "tags": [
+    "véhicule",
+    "voiture",
+    "civil",
+    "routier",
+    "trafic",
+    "coupe"
+   ],
+   "taxonomy": {
+    "games": [
+     "redline",
+     "warlike-civilization"
+    ],
+    "universe": "warlike-civilization",
+    "family": "civilian-vehicles",
+    "lot": "VEH.01",
+    "role": "coupe"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 2380
+    }
+   },
    "sprites": {
     "side": {
      "url": "./assets/free/warlike/civilian-vehicles/side/coupe.png",
      "width": 151,
      "height": 47,
+     "perspective": "side",
+     "dimension": "2d",
      "mask": "./assets/free/warlike/civilian-vehicles/masks/side/coupe.png"
     },
     "top": {
      "url": "./assets/free/warlike/civilian-vehicles/top/coupe.png",
      "width": 71,
      "height": 151,
+     "perspective": "top",
+     "dimension": "2d",
      "mask": "./assets/free/warlike/civilian-vehicles/masks/top/coupe.png"
     },
     "iso": {
      "url": "./assets/free/warlike/civilian-vehicles/iso/coupe.png",
      "width": 141,
      "height": 89,
+     "perspective": "isometric",
+     "dimension": "2.5d",
      "mask": "./assets/free/warlike/civilian-vehicles/masks/iso/coupe.png"
     }
    }
@@ -3291,23 +3585,65 @@
     }
    ],
    "animatorController": "warlike-vehicle-controller-microcar",
+   "pack": "warlike-civilian-vehicles",
+   "packName": "WarLike Originals · Automobile civile",
+   "author": "WarLike",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld",
+    "racing"
+   ],
+   "tags": [
+    "véhicule",
+    "voiture",
+    "civil",
+    "routier",
+    "trafic",
+    "convertible"
+   ],
+   "taxonomy": {
+    "games": [
+     "redline",
+     "warlike-civilization"
+    ],
+    "universe": "warlike-civilization",
+    "family": "civilian-vehicles",
+    "lot": "VEH.01",
+    "role": "convertible"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 2474
+    }
+   },
    "sprites": {
     "side": {
      "url": "./assets/free/warlike/civilian-vehicles/side/convertible.png",
      "width": 145,
      "height": 47,
+     "perspective": "side",
+     "dimension": "2d",
      "mask": "./assets/free/warlike/civilian-vehicles/masks/side/convertible.png"
     },
     "top": {
      "url": "./assets/free/warlike/civilian-vehicles/top/convertible.png",
      "width": 69,
      "height": 145,
+     "perspective": "top",
+     "dimension": "2d",
      "mask": "./assets/free/warlike/civilian-vehicles/masks/top/convertible.png"
     },
     "iso": {
      "url": "./assets/free/warlike/civilian-vehicles/iso/convertible.png",
      "width": 135,
      "height": 84,
+     "perspective": "isometric",
+     "dimension": "2.5d",
      "mask": "./assets/free/warlike/civilian-vehicles/masks/iso/convertible.png"
     }
    }
@@ -3703,23 +4039,65 @@
     }
    ],
    "animatorController": "warlike-vehicle-controller-microcar",
+   "pack": "warlike-civilian-vehicles",
+   "packName": "WarLike Originals · Automobile civile",
+   "author": "WarLike",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld",
+    "racing"
+   ],
+   "tags": [
+    "véhicule",
+    "voiture",
+    "civil",
+    "routier",
+    "trafic",
+    "minivan"
+   ],
+   "taxonomy": {
+    "games": [
+     "redline",
+     "warlike-civilization"
+    ],
+    "universe": "warlike-civilization",
+    "family": "civilian-vehicles",
+    "lot": "VEH.01",
+    "role": "minivan"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 2412
+    }
+   },
    "sprites": {
     "side": {
      "url": "./assets/free/warlike/civilian-vehicles/side/minivan.png",
      "width": 158,
      "height": 60,
+     "perspective": "side",
+     "dimension": "2d",
      "mask": "./assets/free/warlike/civilian-vehicles/masks/side/minivan.png"
     },
     "top": {
      "url": "./assets/free/warlike/civilian-vehicles/top/minivan.png",
      "width": 70,
      "height": 158,
+     "perspective": "top",
+     "dimension": "2d",
      "mask": "./assets/free/warlike/civilian-vehicles/masks/top/minivan.png"
     },
     "iso": {
      "url": "./assets/free/warlike/civilian-vehicles/iso/minivan.png",
      "width": 145,
      "height": 107,
+     "perspective": "isometric",
+     "dimension": "2.5d",
      "mask": "./assets/free/warlike/civilian-vehicles/masks/iso/minivan.png"
     }
    }
@@ -4115,23 +4493,65 @@
     }
    ],
    "animatorController": "warlike-vehicle-controller-microcar",
+   "pack": "warlike-civilian-vehicles",
+   "packName": "WarLike Originals · Automobile civile",
+   "author": "WarLike",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld",
+    "racing"
+   ],
+   "tags": [
+    "véhicule",
+    "voiture",
+    "civil",
+    "routier",
+    "trafic",
+    "suv"
+   ],
+   "taxonomy": {
+    "games": [
+     "redline",
+     "warlike-civilization"
+    ],
+    "universe": "warlike-civilization",
+    "family": "civilian-vehicles",
+    "lot": "VEH.01",
+    "role": "suv"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 2556
+    }
+   },
    "sprites": {
     "side": {
      "url": "./assets/free/warlike/civilian-vehicles/side/compact-suv.png",
      "width": 144,
      "height": 58,
+     "perspective": "side",
+     "dimension": "2d",
      "mask": "./assets/free/warlike/civilian-vehicles/masks/side/compact-suv.png"
     },
     "top": {
      "url": "./assets/free/warlike/civilian-vehicles/top/compact-suv.png",
      "width": 70,
      "height": 145,
+     "perspective": "top",
+     "dimension": "2d",
      "mask": "./assets/free/warlike/civilian-vehicles/masks/top/compact-suv.png"
     },
     "iso": {
      "url": "./assets/free/warlike/civilian-vehicles/iso/compact-suv.png",
      "width": 137,
      "height": 100,
+     "perspective": "isometric",
+     "dimension": "2.5d",
      "mask": "./assets/free/warlike/civilian-vehicles/masks/iso/compact-suv.png"
     }
    }
@@ -4527,23 +4947,65 @@
     }
    ],
    "animatorController": "warlike-vehicle-controller-microcar",
+   "pack": "warlike-civilian-vehicles",
+   "packName": "WarLike Originals · Automobile civile",
+   "author": "WarLike",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld",
+    "racing"
+   ],
+   "tags": [
+    "véhicule",
+    "voiture",
+    "civil",
+    "routier",
+    "trafic",
+    "suv"
+   ],
+   "taxonomy": {
+    "games": [
+     "redline",
+     "warlike-civilization"
+    ],
+    "universe": "warlike-civilization",
+    "family": "civilian-vehicles",
+    "lot": "VEH.01",
+    "role": "suv"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 2556
+    }
+   },
    "sprites": {
     "side": {
      "url": "./assets/free/warlike/civilian-vehicles/side/family-suv.png",
      "width": 159,
      "height": 62,
+     "perspective": "side",
+     "dimension": "2d",
      "mask": "./assets/free/warlike/civilian-vehicles/masks/side/family-suv.png"
     },
     "top": {
      "url": "./assets/free/warlike/civilian-vehicles/top/family-suv.png",
      "width": 73,
      "height": 160,
+     "perspective": "top",
+     "dimension": "2d",
      "mask": "./assets/free/warlike/civilian-vehicles/masks/top/family-suv.png"
     },
     "iso": {
      "url": "./assets/free/warlike/civilian-vehicles/iso/family-suv.png",
      "width": 148,
      "height": 109,
+     "perspective": "isometric",
+     "dimension": "2.5d",
      "mask": "./assets/free/warlike/civilian-vehicles/masks/iso/family-suv.png"
     }
    }
@@ -4939,23 +5401,65 @@
     }
    ],
    "animatorController": "warlike-vehicle-controller-microcar",
+   "pack": "warlike-civilian-vehicles",
+   "packName": "WarLike Originals · Automobile civile",
+   "author": "WarLike",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld",
+    "racing"
+   ],
+   "tags": [
+    "véhicule",
+    "voiture",
+    "civil",
+    "routier",
+    "trafic",
+    "suv"
+   ],
+   "taxonomy": {
+    "games": [
+     "redline",
+     "warlike-civilization"
+    ],
+    "universe": "warlike-civilization",
+    "family": "civilian-vehicles",
+    "lot": "VEH.01",
+    "role": "suv"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 2412
+    }
+   },
    "sprites": {
     "side": {
      "url": "./assets/free/warlike/civilian-vehicles/side/luxury-suv.png",
      "width": 170,
      "height": 63,
+     "perspective": "side",
+     "dimension": "2d",
      "mask": "./assets/free/warlike/civilian-vehicles/masks/side/luxury-suv.png"
     },
     "top": {
      "url": "./assets/free/warlike/civilian-vehicles/top/luxury-suv.png",
      "width": 76,
      "height": 170,
+     "perspective": "top",
+     "dimension": "2d",
      "mask": "./assets/free/warlike/civilian-vehicles/masks/top/luxury-suv.png"
     },
     "iso": {
      "url": "./assets/free/warlike/civilian-vehicles/iso/luxury-suv.png",
      "width": 159,
      "height": 116,
+     "perspective": "isometric",
+     "dimension": "2.5d",
      "mask": "./assets/free/warlike/civilian-vehicles/masks/iso/luxury-suv.png"
     }
    }
@@ -5319,23 +5823,65 @@
     }
    ],
    "animatorController": "warlike-vehicle-controller-microcar",
+   "pack": "warlike-civilian-vehicles",
+   "packName": "WarLike Originals · Automobile civile",
+   "author": "WarLike",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld",
+    "racing"
+   ],
+   "tags": [
+    "véhicule",
+    "voiture",
+    "civil",
+    "routier",
+    "trafic",
+    "pickup"
+   ],
+   "taxonomy": {
+    "games": [
+     "redline",
+     "warlike-civilization"
+    ],
+    "universe": "warlike-civilization",
+    "family": "civilian-vehicles",
+    "lot": "VEH.01",
+    "role": "pickup"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 2250
+    }
+   },
    "sprites": {
     "side": {
      "url": "./assets/free/warlike/civilian-vehicles/side/pickup-single.png",
      "width": 174,
      "height": 61,
+     "perspective": "side",
+     "dimension": "2d",
      "mask": "./assets/free/warlike/civilian-vehicles/masks/side/pickup-single.png"
     },
     "top": {
      "url": "./assets/free/warlike/civilian-vehicles/top/pickup-single.png",
      "width": 70,
      "height": 175,
+     "perspective": "top",
+     "dimension": "2d",
      "mask": "./assets/free/warlike/civilian-vehicles/masks/top/pickup-single.png"
     },
     "iso": {
      "url": "./assets/free/warlike/civilian-vehicles/iso/pickup-single.png",
      "width": 159,
      "height": 100,
+     "perspective": "isometric",
+     "dimension": "2.5d",
      "mask": "./assets/free/warlike/civilian-vehicles/masks/iso/pickup-single.png"
     }
    }
@@ -5731,23 +6277,65 @@
     }
    ],
    "animatorController": "warlike-vehicle-controller-microcar",
+   "pack": "warlike-civilian-vehicles",
+   "packName": "WarLike Originals · Automobile civile",
+   "author": "WarLike",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld",
+    "racing"
+   ],
+   "tags": [
+    "véhicule",
+    "voiture",
+    "civil",
+    "routier",
+    "trafic",
+    "pickup"
+   ],
+   "taxonomy": {
+    "games": [
+     "redline",
+     "warlike-civilization"
+    ],
+    "universe": "warlike-civilization",
+    "family": "civilian-vehicles",
+    "lot": "VEH.01",
+    "role": "pickup"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 2506
+    }
+   },
    "sprites": {
     "side": {
      "url": "./assets/free/warlike/civilian-vehicles/side/pickup-double.png",
      "width": 181,
      "height": 63,
+     "perspective": "side",
+     "dimension": "2d",
      "mask": "./assets/free/warlike/civilian-vehicles/masks/side/pickup-double.png"
     },
     "top": {
      "url": "./assets/free/warlike/civilian-vehicles/top/pickup-double.png",
      "width": 73,
      "height": 181,
+     "perspective": "top",
+     "dimension": "2d",
      "mask": "./assets/free/warlike/civilian-vehicles/masks/top/pickup-double.png"
     },
     "iso": {
      "url": "./assets/free/warlike/civilian-vehicles/iso/pickup-double.png",
      "width": 163,
      "height": 102,
+     "perspective": "isometric",
+     "dimension": "2.5d",
      "mask": "./assets/free/warlike/civilian-vehicles/masks/iso/pickup-double.png"
     }
    }
@@ -6143,23 +6731,65 @@
     }
    ],
    "animatorController": "warlike-vehicle-controller-microcar",
+   "pack": "warlike-civilian-vehicles",
+   "packName": "WarLike Originals · Automobile civile",
+   "author": "WarLike",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld",
+    "racing"
+   ],
+   "tags": [
+    "véhicule",
+    "voiture",
+    "civil",
+    "routier",
+    "trafic",
+    "off-roader"
+   ],
+   "taxonomy": {
+    "games": [
+     "redline",
+     "warlike-civilization"
+    ],
+    "universe": "warlike-civilization",
+    "family": "civilian-vehicles",
+    "lot": "VEH.01",
+    "role": "off-roader"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 2696
+    }
+   },
    "sprites": {
     "side": {
      "url": "./assets/free/warlike/civilian-vehicles/side/off-roader.png",
      "width": 153,
      "height": 68,
+     "perspective": "side",
+     "dimension": "2d",
      "mask": "./assets/free/warlike/civilian-vehicles/masks/side/off-roader.png"
     },
     "top": {
      "url": "./assets/free/warlike/civilian-vehicles/top/off-roader.png",
      "width": 71,
      "height": 153,
+     "perspective": "top",
+     "dimension": "2d",
      "mask": "./assets/free/warlike/civilian-vehicles/masks/top/off-roader.png"
     },
     "iso": {
      "url": "./assets/free/warlike/civilian-vehicles/iso/off-roader.png",
      "width": 144,
      "height": 113,
+     "perspective": "isometric",
+     "dimension": "2.5d",
      "mask": "./assets/free/warlike/civilian-vehicles/masks/iso/off-roader.png"
     }
    }

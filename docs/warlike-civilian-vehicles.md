@@ -22,8 +22,15 @@ masques de matériaux, Prefab natif et Animator Controller.
 
 ## Budget
 
-LOD 0 : 3 900 à 4 600 triangles — légèrement au-dessus du budget trafic (2 000 – 4 000) pour douze modèles.
-LOD 1 (≈ 2 100 triangles) est dans le budget : c'est le niveau à utiliser pour le trafic dense.
+Le modèle maître (LOD 0, 3 900 à 4 600 triangles) reste détaillé : c'est le niveau d'une voiture jouable.
+Douze maîtres dépassent le budget trafic (2 000 – 4 000) ; le trafic utilise donc le LOD 1 (2 250 à 2 700 triangles).
+Chaque entrée du catalogue le déclare : `usage.playable` (LOD 0) et `usage.traffic` (LOD 1, URL et triangles) ; un test le vérifie.
+
+## Filtres
+
+Entrées 3D, sprites et `metadata.json` portent : `category` (`Vehicles`), `genres` (identifiants du Store : `simulation`,
+`openworld`, `racing`), `pack`, `packName`, `taxonomy`, `tags`, `author`, `license`. Les sprites portent en plus
+`perspective` (`side`, `top`, `isometric`), `perspectiveLabel`, `dimension` (`2d` ou `2.5d`) et `pixelsPerMetre`.
 
 ## Inventaire par rapport à l'existant
 

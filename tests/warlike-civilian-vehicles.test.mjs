@@ -48,3 +48,13 @@ test('prefabs, Animator Controllers, sprites, masks and metadata for the 2D prod
  assert.equal(sprites.length,cars.length*3);for(const s of sprites)assert.ok(catalog.includes(s));const meta=JSON.parse(readFileSync(file('assets/free/warlike/civilian-vehicles/metadata.json'),'utf8'));assert.equal(meta.schema,'warlike.master-models.v1');assert.equal(meta.models.length,cars.length);
  for(const m of meta.models){assert.equal(m.glb.sha256,cars.find(c=>c.id===m.id).sha256);assert.ok(m.nodes.length>12&&m.clips.length===7&&m.lods.length===2&&m.destroyed.sha256);for(const view of ['side','top','iso']){const s=m.sprites[view],png=readFileSync(file(s.mask));assert.equal(png.readUInt32BE(16),s.width,m.id+' '+view);assert.equal(png.readUInt32BE(20),s.height)}}
 });
+
+test('filters: every car is a vehicle with genres, tags and a traffic level of detail; every sprite names its perspective',()=>{
+ for(const e of all){assert.equal(e.category,'Vehicles',e.id);assert.deepEqual(e.genres,['simulation','openworld','racing']);for(const t of ['véhicule','voiture',e.taxonomy.role])assert.ok(e.tags.includes(t),e.id+' '+t);
+  assert.equal(e.author,'WarLike');assert.equal(e.license,'CC0-1.0');assert.equal(e.pack,'warlike-civilian-vehicles');assert.ok(e.packName&&e.taxonomy.family==='civilian-vehicles'&&e.taxonomy.lot==='VEH.01')}
+ // The master stays detailed for a playable car; dense traffic uses level 1, inside 2,000 to 4,000 triangles.
+ for(const e of cars){assert.equal(e.usage.playable.lod,0);assert.equal(e.usage.playable.triangles,e.triangles);assert.equal(e.usage.traffic.lod,1);assert.equal(e.usage.traffic.url,e.lods[0].url);assert.ok(e.usage.traffic.triangles>=2000&&e.usage.traffic.triangles<=4000,e.id+' traffic '+e.usage.traffic.triangles)}
+ assert.ok(all.filter(e=>e.variantOf).every(e=>!e.usage));
+ for(const s of sprites){assert.equal(s.category,'Vehicles',s.id);assert.equal(s.perspective,{side:'side',top:'top',iso:'isometric'}[s.view]);assert.equal(s.dimension,s.view==='iso'?'2.5d':'2d');assert.ok(s.perspectiveLabel&&s.genres.length&&s.tags.includes('voiture')&&s.author==='WarLike'&&s.license==='CC0-1.0'&&s.taxonomy.lot==='VEH.01'&&s.pixelsPerMetre===32)}
+ const meta=JSON.parse(readFileSync(file('assets/free/warlike/civilian-vehicles/metadata.json'),'utf8'));for(const m of meta.models){assert.equal(m.category,'Vehicles');assert.ok(m.genres.length&&m.tags.length&&m.pack&&m.packName&&m.author&&m.license&&m.taxonomy.role&&m.usage.traffic.lod===1);assert.equal(m.sprites.iso.perspective,'isometric')}
+});

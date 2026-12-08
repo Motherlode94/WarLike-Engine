@@ -36,6 +36,7 @@ import {warlikeRailSprites2d} from '../assets/warlike-rail-2d.js';
 import {warlikeDroneSprites2d} from '../assets/warlike-drones-2d.js';
 import {warlikeArtillerySprites2d} from '../assets/warlike-artillery-2d.js';
 import {warlikeAirportSprites2d} from '../assets/warlike-airport-2d.js';
+import {warlikeConstructionVehicleSprites2d} from '../assets/warlike-construction-vehicles-2d.js';
 const universal=()=>quaterniusModels3d.find(a=>a.id==='quaternius-ual1-mannequin');
 const includedModels=[...freeModels3d,...quaterniusModels3d,...kaykitModels3d,...warlikeOriginalModels3d];
 const categoryNames={Characters:'Personnages',Weapons:'Armes et munitions',Vehicles:'Véhicules',Monsters:'Monstres',Animals:'Animaux',Nature:'Nature',Buildings:'Bâtiments et modules',Food:'Nourriture',Props:'Accessoires'};
@@ -98,6 +99,9 @@ const PACKS=[
  {id:'warlike-airport-side',mode:'2d',name:'WarLike · Aéroport · 2D (profil)',type:'2d',assets:()=>warlikeAirportSprites2d.filter(a=>a.view==='side')},
  {id:'warlike-airport-top',mode:'2d',name:'WarLike · Aéroport · 2D (dessus)',type:'2d',assets:()=>warlikeAirportSprites2d.filter(a=>a.view==='top')},
  {id:'warlike-airport-iso',mode:'2d',name:'WarLike · Aéroport · 2.5D isométrique',type:'2d',assets:()=>warlikeAirportSprites2d.filter(a=>a.view==='iso')},
+ {id:'warlike-construction-vehicles-side',mode:'2d',name:'WarLike · Chantier · 2D (profil)',type:'2d',assets:()=>warlikeConstructionVehicleSprites2d.filter(a=>a.view==='side')},
+ {id:'warlike-construction-vehicles-top',mode:'2d',name:'WarLike · Chantier · 2D (dessus)',type:'2d',assets:()=>warlikeConstructionVehicleSprites2d.filter(a=>a.view==='top')},
+ {id:'warlike-construction-vehicles-iso',mode:'2d',name:'WarLike · Chantier · 2.5D isométrique',type:'2d',assets:()=>warlikeConstructionVehicleSprites2d.filter(a=>a.view==='iso')},
  {id:'external-3d',mode:'3d',name:'Modèles GLB externes · réseau requis',type:'3d',assets:()=>allAssets3d().filter(a=>a.shape==='glb'&&/^https:/.test(a.url||'')&&!['Kenney inclus','Quaternius inclus','KayKit inclus'].includes(a.collection)&&!/test|reference|morph|variant|transmission|texture coordinate|specular|clear coat|normal map/i.test(a.name))},
  {id:'prototype-3d',mode:'3d',name:'Prototypage · Primitives 3D',type:'3d',assets:()=>allAssets3d().filter(a=>a.shape!=='glb')}
 ];

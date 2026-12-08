@@ -6,7 +6,7 @@ import {mkdirSync,writeFileSync,readFileSync,existsSync} from 'node:fs';
 import {join,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {buildCharacter} from './warlike-characters/builder.mjs';
-import {MILITARY,WEAPONS,gun,setGearDetail} from './warlike-characters/military.mjs';
+import {MILITARY,WEAPONS,gun,setGearDetail,ROLES_SPECIAL} from './warlike-characters/military.mjs';
 import {sampleMilitaryClips,MILITARY_CLIP_NAMES,WEAPON_CLIPS} from './warlike-characters/military-clips.mjs';
 import {writeCharacterGlb,writeStaticGlb} from './warlike-characters/gltf.mjs';
 import {SkinnedMesh} from './warlike-characters/mesh.mjs';
@@ -65,10 +65,13 @@ const GEAR_LABEL={head:{helmet:'Casque',soft:'Coiffure souple',command:'Coiffure
  pack:{small:'Petit sac',assault:'Sac d\'assaut',ruck:'Sac de marche',radio:'Poste radio',medic:'Sac médical',engineer:'Sac du génie',frame:'Claie de portage',ammo:'Sac de munitions et trépied',mortar:'Mortier porté',radioLong:'Poste radio longue portée',drone:'Sac et quadricoptère',parachute:'Parachute'},
  launcher:{at:'Lance-roquettes antichar',aa:'Lance-missile antiaérien'},tool:{'drone-controller':'Télécommande de drone','mine-detector':'Détecteur de mines'}};
 const slug=s=>s.replace(/[A-Z]/g,c=>'-'+c.toLowerCase());
+const SPECIAL=new Set(ROLES_SPECIAL.map(r=>r.id));
 export function buildGear(built){const out=new Map(),donors=new Map();
  // The props come from a second build of the soldiers that wear them, with the extra detail switched on.
  const detailed=spec=>{if(!donors.has(spec.id)){setGearDetail(true);try{donors.set(spec.id,buildCharacter(spec))}finally{setGearDetail(false)}}return donors.get(spec.id)};
- for(const b0 of [...built].sort((x,y)=>(x.spec.base==='male'?0:1)-(y.spec.base==='male'?0:1))){if(!b0.spec.military.home||!(b0.mesh.pieces||[]).some(pc=>!out.has(b0.spec.military.army+'-'+pc.kind+'-'+slug(pc.name))&&GEAR_LABEL[pc.kind]?.[pc.name]))continue;const d=detailed(b0.spec),b={...b0,mesh:d.mesh,sk:d.sk};
+ // Donors: men first, and the special units last, so that a new role never replaces the soldier an existing prop was taken from.
+ const rank=b=>(SPECIAL.has(b.spec.military.role)?2:0)+(b.spec.base==='male'?0:1);
+ for(const b0 of [...built].sort((x,y)=>rank(x)-rank(y))){if(!b0.spec.military.home||!(b0.mesh.pieces||[]).some(pc=>!out.has(b0.spec.military.army+'-'+pc.kind+'-'+slug(pc.name))&&GEAR_LABEL[pc.kind]?.[pc.name]))continue;const d=detailed(b0.spec),b={...b0,mesh:d.mesh,sk:d.sk};
   for(const pc of b.mesh.pieces||[]){const army=b.spec.military.army,id=army+'-'+pc.kind+'-'+slug(pc.name);if(out.has(id)||!GEAR_LABEL[pc.kind]?.[pc.name])continue;
    const mesh=new SkinnedMesh(),groups=[...b.mesh.groups],used=new Set();
    for(const [key,a,z] of pc.ranges){const src=b.mesh.groups.get(key),dst=mesh.group(src.garment,src.material),remap=new Map();used.add(src.material);

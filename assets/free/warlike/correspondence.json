@@ -41,7 +41,7 @@
  },
  "counts": {
   "paired": 129,
-  "3d-only": 97,
+  "3d-only": 139,
   "2d-only": 14
  },
  "rows": [
@@ -2538,6 +2538,384 @@
    "key": "military/akatsu/para",
    "name": "Force Akatsu · Parachutiste",
    "model3d": "warlike-military-akatsu-para",
+   "sprite2d": [],
+   "note": "Rôle absent de la collection 2D (infanterie légère, soutien).",
+   "status": "3d-only"
+  },
+  {
+   "collection": "military",
+   "key": "military/fluvia/commando",
+   "name": "Garde de Fluvia · Commando",
+   "model3d": "warlike-military-fluvia-commando",
+   "sprite2d": [],
+   "note": "Rôle absent de la collection 2D (infanterie légère, soutien).",
+   "status": "3d-only"
+  },
+  {
+   "collection": "military",
+   "key": "military/fluvia/sniper",
+   "name": "Garde de Fluvia · Tireur d'élite",
+   "model3d": "warlike-military-fluvia-sniper",
+   "sprite2d": [],
+   "note": "Rôle absent de la collection 2D (infanterie légère, soutien).",
+   "status": "3d-only"
+  },
+  {
+   "collection": "military",
+   "key": "military/fluvia/recon",
+   "name": "Garde de Fluvia · Reconnaissance spéciale",
+   "model3d": "warlike-military-fluvia-recon",
+   "sprite2d": [],
+   "note": "Rôle absent de la collection 2D (infanterie légère, soutien).",
+   "status": "3d-only"
+  },
+  {
+   "collection": "military",
+   "key": "military/fluvia/breacher",
+   "name": "Garde de Fluvia · Assaut · Effraction",
+   "model3d": "warlike-military-fluvia-breacher",
+   "sprite2d": [],
+   "note": "Rôle absent de la collection 2D (infanterie légère, soutien).",
+   "status": "3d-only"
+  },
+  {
+   "collection": "military",
+   "key": "military/fluvia/freefall",
+   "name": "Garde de Fluvia · Chuteur opérationnel",
+   "model3d": "warlike-military-fluvia-freefall",
+   "sprite2d": [],
+   "note": "Rôle absent de la collection 2D (infanterie légère, soutien).",
+   "status": "3d-only"
+  },
+  {
+   "collection": "military",
+   "key": "military/fluvia/jtac",
+   "name": "Garde de Fluvia · Contrôleur aérien avancé",
+   "model3d": "warlike-military-fluvia-jtac",
+   "sprite2d": [],
+   "note": "Rôle absent de la collection 2D (infanterie légère, soutien).",
+   "status": "3d-only"
+  },
+  {
+   "collection": "military",
+   "key": "military/hexa/commando",
+   "name": "Brigade Hexa · Commando",
+   "model3d": "warlike-military-hexa-commando",
+   "sprite2d": [],
+   "note": "Rôle absent de la collection 2D (infanterie légère, soutien).",
+   "status": "3d-only"
+  },
+  {
+   "collection": "military",
+   "key": "military/hexa/sniper",
+   "name": "Brigade Hexa · Tireur d'élite",
+   "model3d": "warlike-military-hexa-sniper",
+   "sprite2d": [],
+   "note": "Rôle absent de la collection 2D (infanterie légère, soutien).",
+   "status": "3d-only"
+  },
+  {
+   "collection": "military",
+   "key": "military/hexa/recon",
+   "name": "Brigade Hexa · Reconnaissance spéciale",
+   "model3d": "warlike-military-hexa-recon",
+   "sprite2d": [],
+   "note": "Rôle absent de la collection 2D (infanterie légère, soutien).",
+   "status": "3d-only"
+  },
+  {
+   "collection": "military",
+   "key": "military/hexa/breacher",
+   "name": "Brigade Hexa · Assaut · Effraction",
+   "model3d": "warlike-military-hexa-breacher",
+   "sprite2d": [],
+   "note": "Rôle absent de la collection 2D (infanterie légère, soutien).",
+   "status": "3d-only"
+  },
+  {
+   "collection": "military",
+   "key": "military/hexa/freefall",
+   "name": "Brigade Hexa · Chuteur opérationnel",
+   "model3d": "warlike-military-hexa-freefall",
+   "sprite2d": [],
+   "note": "Rôle absent de la collection 2D (infanterie légère, soutien).",
+   "status": "3d-only"
+  },
+  {
+   "collection": "military",
+   "key": "military/hexa/jtac",
+   "name": "Brigade Hexa · Contrôleur aérien avancé",
+   "model3d": "warlike-military-hexa-jtac",
+   "sprite2d": [],
+   "note": "Rôle absent de la collection 2D (infanterie légère, soutien).",
+   "status": "3d-only"
+  },
+  {
+   "collection": "military",
+   "key": "military/coalition/commando",
+   "name": "Coalition Atlas · Commando",
+   "model3d": "warlike-military-coalition-commando",
+   "sprite2d": [],
+   "note": "Rôle absent de la collection 2D (infanterie légère, soutien).",
+   "status": "3d-only"
+  },
+  {
+   "collection": "military",
+   "key": "military/coalition/sniper",
+   "name": "Coalition Atlas · Tireur d'élite",
+   "model3d": "warlike-military-coalition-sniper",
+   "sprite2d": [],
+   "note": "Rôle absent de la collection 2D (infanterie légère, soutien).",
+   "status": "3d-only"
+  },
+  {
+   "collection": "military",
+   "key": "military/coalition/recon",
+   "name": "Coalition Atlas · Reconnaissance spéciale",
+   "model3d": "warlike-military-coalition-recon",
+   "sprite2d": [],
+   "note": "Rôle absent de la collection 2D (infanterie légère, soutien).",
+   "status": "3d-only"
+  },
+  {
+   "collection": "military",
+   "key": "military/coalition/breacher",
+   "name": "Coalition Atlas · Assaut · Effraction",
+   "model3d": "warlike-military-coalition-breacher",
+   "sprite2d": [],
+   "note": "Rôle absent de la collection 2D (infanterie légère, soutien).",
+   "status": "3d-only"
+  },
+  {
+   "collection": "military",
+   "key": "military/coalition/freefall",
+   "name": "Coalition Atlas · Chuteur opérationnel",
+   "model3d": "warlike-military-coalition-freefall",
+   "sprite2d": [],
+   "note": "Rôle absent de la collection 2D (infanterie légère, soutien).",
+   "status": "3d-only"
+  },
+  {
+   "collection": "military",
+   "key": "military/coalition/jtac",
+   "name": "Coalition Atlas · Contrôleur aérien avancé",
+   "model3d": "warlike-military-coalition-jtac",
+   "sprite2d": [],
+   "note": "Rôle absent de la collection 2D (infanterie légère, soutien).",
+   "status": "3d-only"
+  },
+  {
+   "collection": "military",
+   "key": "military/boreal/commando",
+   "name": "Front Boréal · Commando",
+   "model3d": "warlike-military-boreal-commando",
+   "sprite2d": [],
+   "note": "Rôle absent de la collection 2D (infanterie légère, soutien).",
+   "status": "3d-only"
+  },
+  {
+   "collection": "military",
+   "key": "military/boreal/sniper",
+   "name": "Front Boréal · Tireur d'élite",
+   "model3d": "warlike-military-boreal-sniper",
+   "sprite2d": [],
+   "note": "Rôle absent de la collection 2D (infanterie légère, soutien).",
+   "status": "3d-only"
+  },
+  {
+   "collection": "military",
+   "key": "military/boreal/recon",
+   "name": "Front Boréal · Reconnaissance spéciale",
+   "model3d": "warlike-military-boreal-recon",
+   "sprite2d": [],
+   "note": "Rôle absent de la collection 2D (infanterie légère, soutien).",
+   "status": "3d-only"
+  },
+  {
+   "collection": "military",
+   "key": "military/boreal/breacher",
+   "name": "Front Boréal · Assaut · Effraction",
+   "model3d": "warlike-military-boreal-breacher",
+   "sprite2d": [],
+   "note": "Rôle absent de la collection 2D (infanterie légère, soutien).",
+   "status": "3d-only"
+  },
+  {
+   "collection": "military",
+   "key": "military/boreal/freefall",
+   "name": "Front Boréal · Chuteur opérationnel",
+   "model3d": "warlike-military-boreal-freefall",
+   "sprite2d": [],
+   "note": "Rôle absent de la collection 2D (infanterie légère, soutien).",
+   "status": "3d-only"
+  },
+  {
+   "collection": "military",
+   "key": "military/boreal/jtac",
+   "name": "Front Boréal · Contrôleur aérien avancé",
+   "model3d": "warlike-military-boreal-jtac",
+   "sprite2d": [],
+   "note": "Rôle absent de la collection 2D (infanterie légère, soutien).",
+   "status": "3d-only"
+  },
+  {
+   "collection": "military",
+   "key": "military/jade/commando",
+   "name": "Armée du Jade · Commando",
+   "model3d": "warlike-military-jade-commando",
+   "sprite2d": [],
+   "note": "Rôle absent de la collection 2D (infanterie légère, soutien).",
+   "status": "3d-only"
+  },
+  {
+   "collection": "military",
+   "key": "military/jade/sniper",
+   "name": "Armée du Jade · Tireur d'élite",
+   "model3d": "warlike-military-jade-sniper",
+   "sprite2d": [],
+   "note": "Rôle absent de la collection 2D (infanterie légère, soutien).",
+   "status": "3d-only"
+  },
+  {
+   "collection": "military",
+   "key": "military/jade/recon",
+   "name": "Armée du Jade · Reconnaissance spéciale",
+   "model3d": "warlike-military-jade-recon",
+   "sprite2d": [],
+   "note": "Rôle absent de la collection 2D (infanterie légère, soutien).",
+   "status": "3d-only"
+  },
+  {
+   "collection": "military",
+   "key": "military/jade/breacher",
+   "name": "Armée du Jade · Assaut · Effraction",
+   "model3d": "warlike-military-jade-breacher",
+   "sprite2d": [],
+   "note": "Rôle absent de la collection 2D (infanterie légère, soutien).",
+   "status": "3d-only"
+  },
+  {
+   "collection": "military",
+   "key": "military/jade/freefall",
+   "name": "Armée du Jade · Chuteur opérationnel",
+   "model3d": "warlike-military-jade-freefall",
+   "sprite2d": [],
+   "note": "Rôle absent de la collection 2D (infanterie légère, soutien).",
+   "status": "3d-only"
+  },
+  {
+   "collection": "military",
+   "key": "military/jade/jtac",
+   "name": "Armée du Jade · Contrôleur aérien avancé",
+   "model3d": "warlike-military-jade-jtac",
+   "sprite2d": [],
+   "note": "Rôle absent de la collection 2D (infanterie légère, soutien).",
+   "status": "3d-only"
+  },
+  {
+   "collection": "military",
+   "key": "military/steppe/commando",
+   "name": "Garde des Steppes · Commando",
+   "model3d": "warlike-military-steppe-commando",
+   "sprite2d": [],
+   "note": "Rôle absent de la collection 2D (infanterie légère, soutien).",
+   "status": "3d-only"
+  },
+  {
+   "collection": "military",
+   "key": "military/steppe/sniper",
+   "name": "Garde des Steppes · Tireur d'élite",
+   "model3d": "warlike-military-steppe-sniper",
+   "sprite2d": [],
+   "note": "Rôle absent de la collection 2D (infanterie légère, soutien).",
+   "status": "3d-only"
+  },
+  {
+   "collection": "military",
+   "key": "military/steppe/recon",
+   "name": "Garde des Steppes · Reconnaissance spéciale",
+   "model3d": "warlike-military-steppe-recon",
+   "sprite2d": [],
+   "note": "Rôle absent de la collection 2D (infanterie légère, soutien).",
+   "status": "3d-only"
+  },
+  {
+   "collection": "military",
+   "key": "military/steppe/breacher",
+   "name": "Garde des Steppes · Assaut · Effraction",
+   "model3d": "warlike-military-steppe-breacher",
+   "sprite2d": [],
+   "note": "Rôle absent de la collection 2D (infanterie légère, soutien).",
+   "status": "3d-only"
+  },
+  {
+   "collection": "military",
+   "key": "military/steppe/freefall",
+   "name": "Garde des Steppes · Chuteur opérationnel",
+   "model3d": "warlike-military-steppe-freefall",
+   "sprite2d": [],
+   "note": "Rôle absent de la collection 2D (infanterie légère, soutien).",
+   "status": "3d-only"
+  },
+  {
+   "collection": "military",
+   "key": "military/steppe/jtac",
+   "name": "Garde des Steppes · Contrôleur aérien avancé",
+   "model3d": "warlike-military-steppe-jtac",
+   "sprite2d": [],
+   "note": "Rôle absent de la collection 2D (infanterie légère, soutien).",
+   "status": "3d-only"
+  },
+  {
+   "collection": "military",
+   "key": "military/akatsu/commando",
+   "name": "Force Akatsu · Commando",
+   "model3d": "warlike-military-akatsu-commando",
+   "sprite2d": [],
+   "note": "Rôle absent de la collection 2D (infanterie légère, soutien).",
+   "status": "3d-only"
+  },
+  {
+   "collection": "military",
+   "key": "military/akatsu/sniper",
+   "name": "Force Akatsu · Tireur d'élite",
+   "model3d": "warlike-military-akatsu-sniper",
+   "sprite2d": [],
+   "note": "Rôle absent de la collection 2D (infanterie légère, soutien).",
+   "status": "3d-only"
+  },
+  {
+   "collection": "military",
+   "key": "military/akatsu/recon",
+   "name": "Force Akatsu · Reconnaissance spéciale",
+   "model3d": "warlike-military-akatsu-recon",
+   "sprite2d": [],
+   "note": "Rôle absent de la collection 2D (infanterie légère, soutien).",
+   "status": "3d-only"
+  },
+  {
+   "collection": "military",
+   "key": "military/akatsu/breacher",
+   "name": "Force Akatsu · Assaut · Effraction",
+   "model3d": "warlike-military-akatsu-breacher",
+   "sprite2d": [],
+   "note": "Rôle absent de la collection 2D (infanterie légère, soutien).",
+   "status": "3d-only"
+  },
+  {
+   "collection": "military",
+   "key": "military/akatsu/freefall",
+   "name": "Force Akatsu · Chuteur opérationnel",
+   "model3d": "warlike-military-akatsu-freefall",
+   "sprite2d": [],
+   "note": "Rôle absent de la collection 2D (infanterie légère, soutien).",
+   "status": "3d-only"
+  },
+  {
+   "collection": "military",
+   "key": "military/akatsu/jtac",
+   "name": "Force Akatsu · Contrôleur aérien avancé",
+   "model3d": "warlike-military-akatsu-jtac",
    "sprite2d": [],
    "note": "Rôle absent de la collection 2D (infanterie légère, soutien).",
    "status": "3d-only"

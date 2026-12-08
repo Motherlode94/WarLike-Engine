@@ -320,7 +320,7 @@ function soldier(army,role,env,index){
   Mask:'#23262a',Scarf:mix(pal[2],'#8a7a55',.4),Radio:mix(pal[1],'#2c3a2c',.5),MedBag:mix(pal[0],'#7a7f6a',.3),MedBand:'#f1efe8',MedCross:'#1f8a4c',Launcher:mix(pal[1],'#3c4a34',.6),LauncherDark:'#2a2d2b',
   Visor:{color:'#1b2a33',roughness:.15,metallic:.4},Coverall:mix(pal[1],'#2f3a33',.6),FlightSuit:mix('#5d6a4a',army.tint,.3),Coat:mix(pal[1],'#3a3f33',.5),Crate:'#7a6a44',Jerrycan:mix('#4a5a3a',army.tint,.4),Paint:mix(pal[1],'#1f251a',.5),
   // Materials of the later lots are only declared on their own soldiers: the files of the first set do not change.
-  ...(ROLES_MIL01.includes(role)?{BombSuit:mix(pal[1],'#4a5240',.55),Drone:metal('#2a2d30',.6,.2),Canopy:mix(pal[0],'#5a5f48',.45)}:{})};
+  ...(ROLES_MIL01.includes(role)||role.pack==='parachute'?{BombSuit:mix(pal[1],'#4a5240',.55),Drone:metal('#2a2d30',.6,.2),Canopy:mix(pal[0],'#5a5f48',.45)}:{})};
  const spec={id,name:army.name+' · '+role.name+(env===army.home?'':' ('+ENVIRONMENT_NAMES[env]+')'),base:fem?'female':'male',theme:'military',grip:role.gun?'rifle':null,weaponBone:!!role.gun,weapon:role.gun?gunStyle+(role.gun==='short'?'-suppressed':''):null,
   slingDepth:({none:.05,small:.13,assault:.16,ruck:.2,radio:.15,medic:.18,engineer:.16,frame:.2,ammo:.2,mortar:.21,radioLong:.17,drone:.18,parachute:.18})[role.pack==='kit'?army.packs:role.pack]+(has('launcherAT')?.1:0),face:masked?'eyes':undefined,
   eyes:['#4a3524','#3b2a1c','#3b4a5a','#3f5a2e','#2b1d14'][index%5],lips:mix(skin,'#8a4a3a',.45),materials,
@@ -389,9 +389,18 @@ export const ROLES_MIL01=[
  {id:'para',name:'Parachutiste',head:'jump',vest:true,pack:'parachute',gun:'std',pads:{knee:true,elbow:true}},
 ];
 // Every army × every role in the army's home camouflage, plus the rifleman in the three other environments.
+// Special units: operators built from the same wardrobe, in the seven factions. No new garment: only new combinations.
+export const ROLES_SPECIAL=[
+ {id:'commando',name:'Commando',head:'special',vest:'heavy',pack:'small',gun:'short',holster:true,extra:['balaclava','goggles','beltPouches'],pads:{knee:true,elbow:true}},
+ {id:'sniper',name:'Tireur d\'élite',head:'ghillie',vest:'slim',pack:'small',gun:'dmr',extra:['facepaint','scarf','binoculars']},
+ {id:'recon',name:'Reconnaissance spéciale',head:'boonie',vest:'slim',pack:'radioLong',gun:'short',extra:['facepaint','binoculars','scarf'],sleeves:.5},
+ {id:'breacher',name:'Assaut · Effraction',head:'helmet',vest:'heavy',pack:'engineer',gun:'short',extra:['mandible','goggles','beltPouches'],pads:{knee:true,elbow:true}},
+ {id:'freefall',name:'Chuteur opérationnel',head:'jump',vest:'slim',pack:'parachute',gun:'short',holster:true,extra:['goggles','balaclava'],pads:{knee:true,elbow:true}},
+ {id:'jtac',name:'Contrôleur aérien avancé',head:'special',vest:'rig',pack:'radioLong',gun:'std',extra:['binoculars','beltPouches'],pads:{knee:true,elbow:false}},
+];
 export const MILITARY=ARMIES.flatMap((army,a)=>[
  ...ROLES.map((role,r)=>soldier(army,role,army.home,a*5+r)),
- ...Object.keys(ENVIRONMENTS).filter(e=>e!==army.home).map((env,i)=>soldier(army,ROLES[0],env,a*5+i+1))]).concat(ARMIES.flatMap((army,a)=>ROLES_MIL01.map((role,r)=>soldier(army,role,army.home,a*7+r+3))));
+ ...Object.keys(ENVIRONMENTS).filter(e=>e!==army.home).map((env,i)=>soldier(army,ROLES[0],env,a*5+i+1))]).concat(ARMIES.flatMap((army,a)=>ROLES_MIL01.map((role,r)=>soldier(army,role,army.home,a*7+r+3)))).concat(ARMIES.flatMap((army,a)=>ROLES_SPECIAL.map((role,r)=>soldier(army,role,army.home,a*11+r+5))));
 
 // The same long guns as standalone props (origin at the palm, like Socket_RightHand and Socket_Weapon): a game
 // hides the soldier's Weapon mesh and spawns one of these when a weapon must really leave its owner.

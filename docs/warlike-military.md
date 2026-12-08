@@ -144,3 +144,11 @@ Un identifiant d'armée ne doit pas commencer par `atlas-` : l'outil de vignette
 - **Sacs et tubes dans le dos** : ils peuvent traverser le sol dans Death et le dossier dans Sit.
 - **Identifiants communs avec Opus** : aucune convention Opus trouvée dans les trois dépôts. Les identifiants `warlike-military-<armée>-<rôle>[-<environnement>]` sont stables ; la correspondance 2D/2.5D reste à définir.
 - **Asset Store et Library** : pas encore synchronisés.
+
+## Unités spéciales
+
+Six opérateurs dans les sept factions (42 soldats), construits à partir de la garde-robe existante, sans nouvelle pièce : `commando`, `sniper` (tireur d'élite), `recon` (reconnaissance spéciale), `breacher` (assaut · effraction), `freefall` (chuteur opérationnel), `jtac` (contrôleur aérien avancé).
+
+- Identifiants `warlike-military-<armée>-<rôle>`, mêmes clips, sockets, expressions, palettes et collider que les autres soldats ; Prefab et Animator Controller générés (`build-warlike-prefabs.mjs`).
+- Aucun fichier existant n'est modifié : les équipements indépendants gardent leur soldat d'origine.
+- Pas encore faits, car ils demandent de nouvelles pièces : nageur de combat, maître-chien.

@@ -7,7 +7,7 @@ import {createHumanoidAvatar,inspectHumanoidRestPose} from '../js/core/humanoid-
 import {sampleRigPose,deformGlbParts,resolveAnimationClip} from '../js/core/gltf-animation.js';
 import {warlikeMilitaryModels3d,warlikeMilitaryPalettes,warlikeMilitaryWeaponClips} from '../js/assets/warlike-military.js';
 import {warlikeCharacterModels3d} from '../js/assets/warlike-characters.js';
-import {MILITARY,ARMIES,ROLES,ROLES_MIL01,WEAPONS} from '../scripts/assets/warlike-characters/military.mjs';
+import {MILITARY,ARMIES,ROLES,ROLES_MIL01,ROLES_SPECIAL,WEAPONS} from '../scripts/assets/warlike-characters/military.mjs';
 import {warlikeMilitarySprites2d} from '../js/assets/warlike-military-2d.js';
 import {catalog} from '../js/assets/catalog.js';
 import {MILITARY_CLIP_NAMES} from '../scripts/assets/warlike-characters/military-clips.mjs';
@@ -23,7 +23,7 @@ const width=(g,clip,phase)=>{const parts=deformGlbParts(g,sampleRigPose(g.rig,cl
 
 test('the military GLB files, their weapons and the catalogue are up to date with their recipes',()=>{
  execFileSync(process.execPath,['scripts/assets/build-warlike-military.mjs','--check'],{cwd:new URL('..',import.meta.url),stdio:'pipe'});
- assert.equal(MILITARY.length,ARMIES.length*(ROLES.length+3+ROLES_MIL01.length));
+ assert.equal(MILITARY.length,ARMIES.length*(ROLES.length+3+ROLES_MIL01.length+ROLES_SPECIAL.length));
  assert.deepEqual(soldiers.map(e=>e.id),MILITARY.map(c=>'warlike-military-'+c.id));
  assert.deepEqual(props.map(e=>e.id),WEAPONS.map(w=>'warlike-military-weapon-'+w.id));
  assert.equal(new Set(warlikeMilitaryModels3d.map(e=>e.id)).size,warlikeMilitaryModels3d.length,'stable, unique ids');
@@ -33,7 +33,7 @@ test('the military GLB files, their weapons and the catalogue are up to date wit
 
 test('every army has the sixteen roles and the eight of lot MIL.01, and its rifleman in the four environments',()=>{
  for(const army of ARMIES){const mine=soldiers.filter(e=>e.taxonomy.faction===army.id);
-  assert.deepEqual([...new Set(mine.map(e=>e.taxonomy.role))].sort(),[...ROLES,...ROLES_MIL01].map(r=>r.id).sort(),army.id);
+  assert.deepEqual([...new Set(mine.map(e=>e.taxonomy.role))].sort(),[...ROLES,...ROLES_MIL01,...ROLES_SPECIAL].map(r=>r.id).sort(),army.id);
   assert.deepEqual(mine.filter(e=>e.taxonomy.role==='rifleman').map(e=>e.taxonomy.variant).sort(),['desert','forest','urban','winter'],army.id);
   assert.equal(mine[0].pack,'warlike-military-'+army.id);assert.deepEqual(mine[0].taxonomy.games,['iron-defiance','broken-front'])}
 });
@@ -117,7 +117,7 @@ test('lot MIL.01: the eight new roles carry their own equipment, and every soldi
  for(const army of ARMIES){const size=role=>of(role).find(e=>e.taxonomy.faction===army.id).placeSize;for(const role of ['heavygunner','mortar','radio','droneop','para'])assert.ok(size(role)[2]>size('recruit')[2]+3,army.id+' '+role+' has a pack');
   assert.ok(size('radio')[1]>size('recruit')[1]+40,army.id+' radio aerial rises above the head')}
  // The materials of the lot are declared on its own soldiers only: the first set is untouched.
- for(const e of soldiers.filter(e=>!ROLES_MIL01.some(r=>r.id===e.taxonomy.role)))for(const m of ['BombSuit','Drone','Canopy'])assert.ok(!e.rig.materials.includes(m),e.id+' '+m);
+ for(const e of soldiers.filter(e=>!ROLES_MIL01.some(r=>r.id===e.taxonomy.role)&&e.taxonomy.role!=='freefall'))for(const m of ['BombSuit','Drone','Canopy'])assert.ok(!e.rig.materials.includes(m),e.id+' '+m);
  for(const e of soldiers){const c=e.collider;assert.equal(c.shape,'capsule',e.id);assert.ok(c.radius>.2&&c.radius<.35&&c.height>1.5&&c.height<2&&Math.abs(c.centerY-c.height/2)<1e-3,e.id+' collider')}
  const g=await load(of('eod')[0]);assert.ok(g.rig.animations.some(c=>c.name==='Walk')&&g.rig.animations.some(c=>c.name==='Face_Talk'));
 });
@@ -142,4 +142,11 @@ test('lot MIL.01 sprites: every soldier has a 2D side sprite and a 2.5D isometri
  for(const e of soldiers)for(const view of ['side','iso']){const s=warlikeMilitarySprites2d.find(x=>x.model3dId===e.id&&x.view===view);assert.ok(s,e.id+' '+view);
   const png=readFileSync(new URL('../'+s.spriteUrl.slice(2),import.meta.url));assert.equal(png.readUInt32BE(0),0x89504e47);assert.equal(png.readUInt32BE(16),s.width);assert.equal(png.readUInt32BE(20),s.height);
   assert.ok(s.height>100&&s.height<190,e.id+' '+view+' height '+s.height);assert.ok(catalog.includes(s),s.id+' is in the 2D catalogue')}
+});
+
+test('special units: six operators in the seven factions, built from the existing wardrobe without touching it',()=>{
+ assert.deepEqual(ROLES_SPECIAL.map(r=>r.id),['commando','sniper','recon','breacher','freefall','jtac']);
+ const soldiers=warlikeMilitaryModels3d.filter(e=>e.rig&&!e.variantOf);
+ for(const role of ROLES_SPECIAL){const mine=soldiers.filter(e=>e.taxonomy.role===role.id);assert.equal(mine.length,ARMIES.length,role.id);for(const e of mine){assert.ok(e.animationClips.includes('Idle')&&e.animationClips.includes('Aim')&&e.animationClips.includes('Death'),e.id);assert.ok(e.thumbnailUrl,e.id+' thumbnail');assert.ok(e.triangles>3000,e.id)}}
+ assert.ok(soldiers.find(e=>e.taxonomy.role==='sniper').weapon,'the sniper carries a rifle');
 });

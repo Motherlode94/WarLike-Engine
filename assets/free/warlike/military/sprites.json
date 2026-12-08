@@ -19,6 +19,16 @@
    125
   ]
  },
+ "akatsu-breacher": {
+  "iso": [
+   66,
+   112
+  ],
+  "side": [
+   91,
+   125
+  ]
+ },
  "akatsu-commander": {
   "iso": [
    43,
@@ -27,6 +37,16 @@
   "side": [
    29,
    125
+  ]
+ },
+ "akatsu-commando": {
+  "iso": [
+   66,
+   112
+  ],
+  "side": [
+   88,
+   127
   ]
  },
  "akatsu-crew": {
@@ -69,6 +89,16 @@
    126
   ]
  },
+ "akatsu-freefall": {
+  "iso": [
+   66,
+   112
+  ],
+  "side": [
+   92,
+   125
+  ]
+ },
  "akatsu-grenadier": {
   "iso": [
    58,
@@ -97,6 +127,16 @@
   "side": [
    105,
    125
+  ]
+ },
+ "akatsu-jtac": {
+  "iso": [
+   62,
+   158
+  ],
+  "side": [
+   86,
+   170
   ]
  },
  "akatsu-light": {
@@ -189,6 +229,16 @@
    170
   ]
  },
+ "akatsu-recon": {
+  "iso": [
+   66,
+   158
+  ],
+  "side": [
+   91,
+   170
+  ]
+ },
  "akatsu-recruit": {
   "iso": [
    62,
@@ -249,6 +299,16 @@
    139
   ]
  },
+ "akatsu-sniper": {
+  "iso": [
+   71,
+   115
+  ],
+  "side": [
+   95,
+   125
+  ]
+ },
  "akatsu-special": {
   "iso": [
    66,
@@ -289,6 +349,16 @@
    125
   ]
  },
+ "boreal-breacher": {
+  "iso": [
+   66,
+   112
+  ],
+  "side": [
+   91,
+   125
+  ]
+ },
  "boreal-commander": {
   "iso": [
    43,
@@ -297,6 +367,16 @@
   "side": [
    29,
    125
+  ]
+ },
+ "boreal-commando": {
+  "iso": [
+   66,
+   112
+  ],
+  "side": [
+   88,
+   127
   ]
  },
  "boreal-crew": {
@@ -339,6 +419,16 @@
    126
   ]
  },
+ "boreal-freefall": {
+  "iso": [
+   66,
+   112
+  ],
+  "side": [
+   92,
+   125
+  ]
+ },
  "boreal-grenadier": {
   "iso": [
    58,
@@ -367,6 +457,16 @@
   "side": [
    105,
    125
+  ]
+ },
+ "boreal-jtac": {
+  "iso": [
+   62,
+   158
+  ],
+  "side": [
+   86,
+   170
   ]
  },
  "boreal-light": {
@@ -459,6 +559,16 @@
    170
   ]
  },
+ "boreal-recon": {
+  "iso": [
+   66,
+   158
+  ],
+  "side": [
+   91,
+   170
+  ]
+ },
  "boreal-recruit": {
   "iso": [
    62,
@@ -519,6 +629,16 @@
    139
   ]
  },
+ "boreal-sniper": {
+  "iso": [
+   71,
+   115
+  ],
+  "side": [
+   95,
+   125
+  ]
+ },
  "boreal-special": {
   "iso": [
    66,
@@ -559,6 +679,16 @@
    125
   ]
  },
+ "coalition-breacher": {
+  "iso": [
+   66,
+   112
+  ],
+  "side": [
+   91,
+   125
+  ]
+ },
  "coalition-commander": {
   "iso": [
    44,
@@ -567,6 +697,16 @@
   "side": [
    29,
    125
+  ]
+ },
+ "coalition-commando": {
+  "iso": [
+   66,
+   112
+  ],
+  "side": [
+   88,
+   127
   ]
  },
  "coalition-crew": {
@@ -609,6 +749,16 @@
    126
   ]
  },
+ "coalition-freefall": {
+  "iso": [
+   66,
+   112
+  ],
+  "side": [
+   92,
+   125
+  ]
+ },
  "coalition-grenadier": {
   "iso": [
    58,
@@ -637,6 +787,16 @@
   "side": [
    105,
    125
+  ]
+ },
+ "coalition-jtac": {
+  "iso": [
+   62,
+   158
+  ],
+  "side": [
+   86,
+   170
   ]
  },
  "coalition-light": {
@@ -729,6 +889,16 @@
    170
   ]
  },
+ "coalition-recon": {
+  "iso": [
+   66,
+   158
+  ],
+  "side": [
+   91,
+   170
+  ]
+ },
  "coalition-recruit": {
   "iso": [
    62,
@@ -789,6 +959,16 @@
    139
   ]
  },
+ "coalition-sniper": {
+  "iso": [
+   71,
+   115
+  ],
+  "side": [
+   95,
+   125
+  ]
+ },
  "coalition-special": {
   "iso": [
    66,
@@ -829,6 +1009,16 @@
    125
   ]
  },
+ "fluvia-breacher": {
+  "iso": [
+   66,
+   112
+  ],
+  "side": [
+   91,
+   125
+  ]
+ },
  "fluvia-commander": {
   "iso": [
    43,
@@ -837,6 +1027,16 @@
   "side": [
    29,
    124
+  ]
+ },
+ "fluvia-commando": {
+  "iso": [
+   66,
+   112
+  ],
+  "side": [
+   88,
+   127
   ]
  },
  "fluvia-crew": {
@@ -879,6 +1079,16 @@
    126
   ]
  },
+ "fluvia-freefall": {
+  "iso": [
+   66,
+   112
+  ],
+  "side": [
+   92,
+   125
+  ]
+ },
  "fluvia-grenadier": {
   "iso": [
    58,
@@ -907,6 +1117,16 @@
   "side": [
    105,
    125
+  ]
+ },
+ "fluvia-jtac": {
+  "iso": [
+   62,
+   158
+  ],
+  "side": [
+   86,
+   170
   ]
  },
  "fluvia-light": {
@@ -999,6 +1219,16 @@
    170
   ]
  },
+ "fluvia-recon": {
+  "iso": [
+   66,
+   158
+  ],
+  "side": [
+   91,
+   170
+  ]
+ },
  "fluvia-recruit": {
   "iso": [
    62,
@@ -1059,6 +1289,16 @@
    132
   ]
  },
+ "fluvia-sniper": {
+  "iso": [
+   71,
+   115
+  ],
+  "side": [
+   95,
+   125
+  ]
+ },
  "fluvia-special": {
   "iso": [
    66,
@@ -1099,6 +1339,16 @@
    125
   ]
  },
+ "hexa-breacher": {
+  "iso": [
+   64,
+   112
+  ],
+  "side": [
+   87,
+   125
+  ]
+ },
  "hexa-commander": {
   "iso": [
    43,
@@ -1107,6 +1357,16 @@
   "side": [
    29,
    124
+  ]
+ },
+ "hexa-commando": {
+  "iso": [
+   64,
+   112
+  ],
+  "side": [
+   84,
+   127
   ]
  },
  "hexa-crew": {
@@ -1149,6 +1409,16 @@
    126
   ]
  },
+ "hexa-freefall": {
+  "iso": [
+   64,
+   112
+  ],
+  "side": [
+   88,
+   125
+  ]
+ },
  "hexa-grenadier": {
   "iso": [
    58,
@@ -1177,6 +1447,16 @@
   "side": [
    105,
    125
+  ]
+ },
+ "hexa-jtac": {
+  "iso": [
+   60,
+   158
+  ],
+  "side": [
+   82,
+   170
   ]
  },
  "hexa-light": {
@@ -1269,6 +1549,16 @@
    170
   ]
  },
+ "hexa-recon": {
+  "iso": [
+   64,
+   158
+  ],
+  "side": [
+   87,
+   170
+  ]
+ },
  "hexa-recruit": {
   "iso": [
    60,
@@ -1329,6 +1619,16 @@
    139
   ]
  },
+ "hexa-sniper": {
+  "iso": [
+   71,
+   115
+  ],
+  "side": [
+   95,
+   125
+  ]
+ },
  "hexa-special": {
   "iso": [
    64,
@@ -1369,6 +1669,16 @@
    125
   ]
  },
+ "jade-breacher": {
+  "iso": [
+   64,
+   112
+  ],
+  "side": [
+   87,
+   125
+  ]
+ },
  "jade-commander": {
   "iso": [
    44,
@@ -1377,6 +1687,16 @@
   "side": [
    29,
    125
+  ]
+ },
+ "jade-commando": {
+  "iso": [
+   64,
+   112
+  ],
+  "side": [
+   84,
+   127
   ]
  },
  "jade-crew": {
@@ -1419,6 +1739,16 @@
    126
   ]
  },
+ "jade-freefall": {
+  "iso": [
+   64,
+   112
+  ],
+  "side": [
+   88,
+   125
+  ]
+ },
  "jade-grenadier": {
   "iso": [
    58,
@@ -1447,6 +1777,16 @@
   "side": [
    105,
    125
+  ]
+ },
+ "jade-jtac": {
+  "iso": [
+   60,
+   158
+  ],
+  "side": [
+   82,
+   170
   ]
  },
  "jade-light": {
@@ -1539,6 +1879,16 @@
    170
   ]
  },
+ "jade-recon": {
+  "iso": [
+   64,
+   158
+  ],
+  "side": [
+   87,
+   170
+  ]
+ },
  "jade-recruit": {
   "iso": [
    60,
@@ -1599,6 +1949,16 @@
    139
   ]
  },
+ "jade-sniper": {
+  "iso": [
+   71,
+   115
+  ],
+  "side": [
+   95,
+   125
+  ]
+ },
  "jade-special": {
   "iso": [
    64,
@@ -1639,6 +1999,16 @@
    125
   ]
  },
+ "steppe-breacher": {
+  "iso": [
+   66,
+   112
+  ],
+  "side": [
+   91,
+   125
+  ]
+ },
  "steppe-commander": {
   "iso": [
    40,
@@ -1647,6 +2017,16 @@
   "side": [
    29,
    117
+  ]
+ },
+ "steppe-commando": {
+  "iso": [
+   66,
+   112
+  ],
+  "side": [
+   88,
+   127
   ]
  },
  "steppe-crew": {
@@ -1689,6 +2069,16 @@
    126
   ]
  },
+ "steppe-freefall": {
+  "iso": [
+   66,
+   112
+  ],
+  "side": [
+   92,
+   125
+  ]
+ },
  "steppe-grenadier": {
   "iso": [
    58,
@@ -1717,6 +2107,16 @@
   "side": [
    105,
    125
+  ]
+ },
+ "steppe-jtac": {
+  "iso": [
+   62,
+   158
+  ],
+  "side": [
+   86,
+   170
   ]
  },
  "steppe-light": {
@@ -1809,6 +2209,16 @@
    170
   ]
  },
+ "steppe-recon": {
+  "iso": [
+   66,
+   158
+  ],
+  "side": [
+   91,
+   170
+  ]
+ },
  "steppe-recruit": {
   "iso": [
    62,
@@ -1867,6 +2277,16 @@
   "side": [
    82,
    132
+  ]
+ },
+ "steppe-sniper": {
+  "iso": [
+   71,
+   115
+  ],
+  "side": [
+   95,
+   125
   ]
  },
  "steppe-special": {

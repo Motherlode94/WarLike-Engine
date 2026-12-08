@@ -9,7 +9,7 @@ Référence 2D : Motherlode94/WarLike-Asset-Stores, assets/free/warlike-original
 | Collection | Appariés | 3D seulement | 2D seulement |
 |---|---|---|---|
 | Slime Adventure (slimes, gobelins, squelettes) | 10 | 27 | 0 |
-| Militaire | 119 | 70 | 14 |
+| Militaire | 119 | 112 | 14 |
 
 ## Règles de correspondance
 

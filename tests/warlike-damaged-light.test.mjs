@@ -7,6 +7,7 @@ import {parseGlb} from '../js/assets/real-models-3d.js';
 import {modelMaterials} from '../js/core/model-material-colors.js';
 const file=p=>new URL('../'+p.replace(/^\.\//,''),import.meta.url),load=url=>{const b=readFileSync(file(url));return parseGlb(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength))};
 const sha=url=>createHash('sha256').update(readFileSync(file(url))).digest('hex');
+import * as catalogue from '../js/assets/real-models-3d.js';
 // Masters per collection. A collection that is not on the branch under test is skipped, so the same test serves every lot.
 const EXPECTED={'military-aircraft':5,'military-drones':8,'military-ships':5,'military-artillery':4,'military-structures':30,'military-vehicles':26,rail:15,airport:8,'civilian-vehicles':15,'racing-vehicles':15,motorcycles:15,'logistics-vehicles':15};
 const FOLDERS=Object.keys(EXPECTED).filter(f=>existsSync(file('assets/free/warlike/'+f+'/metadata.json'))),TOTAL=FOLDERS.reduce((s,f)=>s+EXPECTED[f],0);

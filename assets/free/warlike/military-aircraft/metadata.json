@@ -278,8 +278,25 @@
    "damagedLight": {
     "url": "./assets/free/warlike/military-aircraft/damaged-light/transport-helicopter.glb",
     "bytes": 238104,
-    "sha256": "0a43796c771edf529bcd090aa71dd08f8a5936fd94af9a9c7143b49be2ceb2a9",
+    "sha256": "e24e3e82aa890ccb64987c17d35471ef213fec9a91c9e5419904b231ed86674d",
     "triangles": 4168
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-aircraft/transport-helicopter.glb",
+     "sha256": "c5a7dd3988cee999eeb9b2bf5e881f434b980d374d1bea552d8aba41e275a9c6",
+     "triangles": 4360
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-aircraft/damaged-light/transport-helicopter.glb",
+     "sha256": "e24e3e82aa890ccb64987c17d35471ef213fec9a91c9e5419904b231ed86674d",
+     "triangles": 4168
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-aircraft/damaged/transport-helicopter.glb",
+     "sha256": "c1465b2f974d81a78bf3d6cd202b01b70f29adb8c443a0c310af887aac066c36",
+     "triangles": 3976
+    }
    },
    "size": {
     "width": 14.4,
@@ -578,8 +595,25 @@
    "damagedLight": {
     "url": "./assets/free/warlike/military-aircraft/damaged-light/attack-helicopter.glb",
     "bytes": 199864,
-    "sha256": "a1fe9c9fd19c3eb9a45f01f95916eb8adfa7c2e875edb7e6392dbf0f9b3ee6f5",
+    "sha256": "3f1aa05efbad6ae8aca5bfdeef9271c49d278db4997fac9089053a23b56a496c",
     "triangles": 3680
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-aircraft/attack-helicopter.glb",
+     "sha256": "733a204ce12cee0940f2f4207938285c99c5485745857e047a99587751659212",
+     "triangles": 4008
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-aircraft/damaged-light/attack-helicopter.glb",
+     "sha256": "3f1aa05efbad6ae8aca5bfdeef9271c49d278db4997fac9089053a23b56a496c",
+     "triangles": 3680
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-aircraft/damaged/attack-helicopter.glb",
+     "sha256": "70aa35f7281e709cd7f3c69119ad4c120e25dc57cd5cf36c7f5c52ad04ed8930",
+     "triangles": 3112
+    }
    },
    "size": {
     "width": 13,
@@ -828,9 +862,26 @@
    },
    "damagedLight": {
     "url": "./assets/free/warlike/military-aircraft/damaged-light/fighter-jet.glb",
-    "bytes": 259508,
-    "sha256": "849f6cc092c401699f36536c35b7d8d0f4cc007a399137f16d1e3618099accf6",
+    "bytes": 259500,
+    "sha256": "a735c7cb56b4940c46d338bc59447c4daa3a69f1a1ed72cea2d71d90c6a43109",
     "triangles": 4520
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-aircraft/fighter-jet.glb",
+     "sha256": "765fdb51f31c933241aacc6ef7a11d257e3e7a9cae183d6ac5c1ff76dd6034da",
+     "triangles": 4768
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-aircraft/damaged-light/fighter-jet.glb",
+     "sha256": "a735c7cb56b4940c46d338bc59447c4daa3a69f1a1ed72cea2d71d90c6a43109",
+     "triangles": 4520
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-aircraft/damaged/fighter-jet.glb",
+     "sha256": "f53391d34d634d9afebcfaa3a735ae24684b44d2ab20e8b52a2ec22e9eb22a1d",
+     "triangles": 3776
+    }
    },
    "size": {
     "width": 10.68,
@@ -1110,9 +1161,26 @@
    },
    "damagedLight": {
     "url": "./assets/free/warlike/military-aircraft/damaged-light/cargo-plane.glb",
-    "bytes": 246092,
-    "sha256": "be3798b654c7b376316547878dcbff7203ba83b1927d6d5cd6804969a0e14065",
+    "bytes": 246076,
+    "sha256": "2e6694da03bd474b6d53412495c7b77bffcdd76709097fd8492a80bf0d05a2c5",
     "triangles": 4312
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-aircraft/cargo-plane.glb",
+     "sha256": "28776d747e00e83cee37728064a014d811d66a2225f2469ebe649ccf36a6b157",
+     "triangles": 4632
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-aircraft/damaged-light/cargo-plane.glb",
+     "sha256": "2e6694da03bd474b6d53412495c7b77bffcdd76709097fd8492a80bf0d05a2c5",
+     "triangles": 4312
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-aircraft/damaged/cargo-plane.glb",
+     "sha256": "0f993820a25b066eff4faff5ddba273c4d8e7fa25c7a26234ff068fce9f554ef",
+     "triangles": 4056
+    }
    },
    "size": {
     "width": 26.9,
@@ -1425,9 +1493,26 @@
    },
    "damagedLight": {
     "url": "./assets/free/warlike/military-aircraft/damaged-light/recon-drone.glb",
-    "bytes": 71808,
-    "sha256": "57998a0830354a10b01ff237010dbe51496e3e884ba03304b9bdcb4127e38edf",
+    "bytes": 71796,
+    "sha256": "dcf8eb351794d8fdce3d6c059fcdb026d96cd9bdeafbbf49c28bddfddbf7109c",
     "triangles": 1244
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-aircraft/recon-drone.glb",
+     "sha256": "f49f1693bcdfd6eae04cb5e1832400cadd7fcad0f250a0d98dd200d40ded942d",
+     "triangles": 1492
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-aircraft/damaged-light/recon-drone.glb",
+     "sha256": "dcf8eb351794d8fdce3d6c059fcdb026d96cd9bdeafbbf49c28bddfddbf7109c",
+     "triangles": 1244
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-aircraft/damaged/recon-drone.glb",
+     "sha256": "8bb732a6c7cbc994aec3223d5b167e08801c3fa221994fe09cc8ba51cff43792",
+     "triangles": 1244
+    }
    },
    "size": {
     "width": 13.26,

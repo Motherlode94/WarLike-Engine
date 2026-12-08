@@ -331,9 +331,26 @@
    },
    "damagedLight": {
     "url": "./assets/free/warlike/military-ships/damaged-light/patrol-boat.glb",
-    "bytes": 193328,
-    "sha256": "0aff82fd3cb2dd7c84af3436a09c964fd612f956244897896abecf986cc10045",
+    "bytes": 193348,
+    "sha256": "196c662fec1667f96c968087591fe5abc8ec80bbe1ad631e8cd080cd50247586",
     "triangles": 3294
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-ships/patrol-boat.glb",
+     "sha256": "e6a9daf3808b1029da18ec7471977c4d7e344681222c756640ad050796b27418",
+     "triangles": 3394
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-ships/damaged-light/patrol-boat.glb",
+     "sha256": "196c662fec1667f96c968087591fe5abc8ec80bbe1ad631e8cd080cd50247586",
+     "triangles": 3294
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-ships/damaged/patrol-boat.glb",
+     "sha256": "fcf5c5775ddde5062d8ee1159326974fc954c9b2e1d9748675b7de8fac480db4",
+     "triangles": 3038
+    }
    },
    "size": {
     "width": 4.822,
@@ -684,9 +701,26 @@
    },
    "damagedLight": {
     "url": "./assets/free/warlike/military-ships/damaged-light/assault-rib.glb",
-    "bytes": 111532,
-    "sha256": "3152deed79b0975db306ae5768e07884a8f269dcf2ad6344d19a71f3da4488cd",
+    "bytes": 110912,
+    "sha256": "a66d14220bb099965fd830475b51c94b30cc64d0cf0b553c05c0fe1e0e89b6c2",
     "triangles": 1842
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-ships/assault-rib.glb",
+     "sha256": "79068a8102d36ff65dd88cbd0cd93b1f9651e9d25bae5f5586c0064b874c9aba",
+     "triangles": 1842
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-ships/damaged-light/assault-rib.glb",
+     "sha256": "a66d14220bb099965fd830475b51c94b30cc64d0cf0b553c05c0fe1e0e89b6c2",
+     "triangles": 1842
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-ships/damaged/assault-rib.glb",
+     "sha256": "c7de45a59ee9c153c02e04ff8e07935ea546f57b08067a49c03c34b534cdf0ea",
+     "triangles": 1714
+    }
    },
    "size": {
     "width": 2.84,
@@ -949,9 +983,26 @@
    },
    "damagedLight": {
     "url": "./assets/free/warlike/military-ships/damaged-light/landing-craft.glb",
-    "bytes": 276080,
-    "sha256": "1fd72a2e628db44946fd28c9e62f37ce7ad38326f67be2ad61d3641912b5e5c1",
+    "bytes": 276076,
+    "sha256": "b4b5154a1de8a3fb3ef75d4f6b53749be01000a0971b5f458cfbca9751b12f35",
     "triangles": 4738
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-ships/landing-craft.glb",
+     "sha256": "ec37fa048d4e2311dc8de74004b4707560aa5b0273136b728e25ac638c6089ac",
+     "triangles": 4738
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-ships/damaged-light/landing-craft.glb",
+     "sha256": "b4b5154a1de8a3fb3ef75d4f6b53749be01000a0971b5f458cfbca9751b12f35",
+     "triangles": 4738
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-ships/damaged/landing-craft.glb",
+     "sha256": "4b5c28df00b912fab8eca0f01bf0ac59c38d1709c272af22cb806f97168654e1",
+     "triangles": 4418
+    }
    },
    "size": {
     "width": 6.28,
@@ -1240,9 +1291,26 @@
    },
    "damagedLight": {
     "url": "./assets/free/warlike/military-ships/damaged-light/corvette.glb",
-    "bytes": 356856,
-    "sha256": "722509c7f67e2983356312f28bd5a15339522f73e1d1993d1d0f0d9719d76130",
+    "bytes": 357360,
+    "sha256": "abbdd6f52bbee3e5257b64f26ce8d4be5c3783423fa0dd00ecfc70276eaadbab",
     "triangles": 6248
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-ships/corvette.glb",
+     "sha256": "1f23b3feaea4e8c0e1e176037f78134a2f7011462ae445c4137fc5615bebd74f",
+     "triangles": 6312
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-ships/damaged-light/corvette.glb",
+     "sha256": "abbdd6f52bbee3e5257b64f26ce8d4be5c3783423fa0dd00ecfc70276eaadbab",
+     "triangles": 6248
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-ships/damaged/corvette.glb",
+     "sha256": "739966b65585043448b50e8b73496941407d7879685619d21c865f471ffedf71",
+     "triangles": 5928
+    }
    },
    "size": {
     "width": 8.05,
@@ -1603,9 +1671,26 @@
    },
    "damagedLight": {
     "url": "./assets/free/warlike/military-ships/damaged-light/attack-submarine.glb",
-    "bytes": 218440,
-    "sha256": "32bb07b2d30268abdc6c8019ff1524d2759cf4e38dd10e8788176bed6ac648e8",
+    "bytes": 218436,
+    "sha256": "5fcc6c4c79731bb265492341f5733abe5a155f2693439a6a5b918071ff6ead75",
     "triangles": 3782
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-ships/attack-submarine.glb",
+     "sha256": "6250dc9cc5aa2d060e26571479d6cff71b01d9dbf2f2031321893274eb640534",
+     "triangles": 3974
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-ships/damaged-light/attack-submarine.glb",
+     "sha256": "5fcc6c4c79731bb265492341f5733abe5a155f2693439a6a5b918071ff6ead75",
+     "triangles": 3782
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-ships/damaged/attack-submarine.glb",
+     "sha256": "ec78ffbc67f52054a6c37a9750d03e97bdc21f6e32003df5176cc6a8d2e1b0e4",
+     "triangles": 3718
+    }
    },
    "size": {
     "width": 5.2,

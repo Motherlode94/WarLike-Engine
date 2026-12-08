@@ -54,7 +54,11 @@ export function buildVehicle(family,spec){const full=make(spec,{detail:1}),nodes
  const nodeMeta=nodes.map(n=>({name:n.name,parent:n.parent||null,pivot:r3(n.pivot),kind:n.name.startsWith('Socket_')?'socket':meshNodes.has(n.name)?'part':'pivot'})),materials=[...new Set([...full.v.m.groups.values()].filter(g=>g.indices.length).map(g=>g.material))].map(name=>({name,color:full.v.matInfo[name].color}));
  const main=write(full,{lod:0}),lods=LOD_DETAILS.map((detail,i)=>write(make(spec,{detail}),{lod:i+1,lodOf:spec.id})),damaged=write(make(spec,{detail:1,damaged:true}),{damaged:true,variantOf:spec.id,clips:[]});
  // Intermediate state between the master and the wreck: same nodes, pivots, sockets and clips.
- const damagedLight=write(make(spec,{detail:1,light:true}),{damagedLight:true,variantOf:spec.id});
+ // It must keep every recolourable material of the master: if a torn-off part carried the only patch of one, the next
+ // attempt moves the impacts, and the fifth tears nothing off.
+ const paints=made=>[...new Set([...made.v.m.groups.values()].filter(g=>g.indices.length&&/^Paint[123]$|^Insignia$/.test(g.material)).map(g=>g.material))].sort().join();
+ let lightMade;for(let attempt=1;attempt<=6;attempt++){lightMade=make(spec,{detail:1,light:attempt});if(paints(lightMade)===paints(full))break;if(attempt===6)throw Error(spec.id+' : la variante damaged-light perd un matériau recolorable')}
+ const damagedLight=write(lightMade,{damagedLight:true,variantOf:spec.id});
  return {family,spec,info,main,lods,damaged,damagedLight,controller,clipMeta,nodeMeta,materials}}
 const atlasOf=()=>{const f=join(root,DIR,'previews/atlas.json');return existsSync(f)?JSON.parse(readFileSync(f,'utf8')).items||{}:{}};
 function entry({family,spec,info,main,lods,damaged,damagedLight,controller},atlas){const size=main.size,longest=Math.max(...size),has=n=>Object.hasOwn(atlas,n)||existsSync(join(root,DIR,'previews',n));
@@ -69,13 +73,15 @@ function entry({family,spec,info,main,lods,damaged,damagedLight,controller},atla
   lods:lods.map((l,i)=>({level:i+1,url:'./'+DIR+'/lod'+(i+1)+'/'+spec.id+'.glb',triangles:l.triangles,distance:LOD_DISTANCES[i],bytes:l.glb.length,sha256:sha(l.glb)})),
   damaged:{id:'warlike-vehicle-'+spec.id+'-damaged',url:'./'+DIR+'/damaged/'+spec.id+'.glb',triangles:damaged.triangles},
   damagedLight:{url:'./'+DIR+'/damaged-light/'+spec.id+'.glb',triangles:damagedLight.triangles,bytes:damagedLight.glb.length,sha256:sha(damagedLight.glb)},
+  // The three visual states of one model, under its single catalogue reference: intact, damaged, destroyed.
+  states:{master:{url:'./'+DIR+'/'+spec.id+'.glb',sha256:sha(main.glb),triangles:main.triangles},damagedLight:{url:'./'+DIR+'/damaged-light/'+spec.id+'.glb',sha256:sha(damagedLight.glb),triangles:damagedLight.triangles},damaged:{url:'./'+DIR+'/damaged/'+spec.id+'.glb',sha256:sha(damaged.glb),triangles:damaged.triangles}},
   // Exact file a loader must receive at this path, and the default Animator Controller (shared when clips match).
   bytes:main.glb.length,sha256:sha(main.glb),animatorController:controller.id,nativePrefab:prefab('warlike-vehicle-'+spec.id,spec.name,size)}}
 // Prefab in the engine's native format: dropped in a scene, it is the model with its Animator Controller in place.
 export const prefab=(id,name,size)=>({id:id+'-prefab',name,mode:'3d',version:1,components:{type:'mesh3d',assetId:id,model3dId:id,meshShape:'glb',x:0,y:0,w:Math.round(size[0]*64),h:Math.round(size[1]*64),depth3d:Math.round(size[2]*64),elevation3d:0,rotation:0,color:'#ffffff',
   animationAuto:false,animationPreview:false,collision3d:false,collider3d:{enabled:false,shape:'box',width:+size[0].toFixed(2),height:+size[1].toFixed(2),depth:+size[2].toFixed(2),offsetX:0,offsetY:0,offsetZ:0}},validation:{nativeFormat:true,visual:false,physics:false,scaleCalibrated:true}});
 // The wreck is a model of its own in the catalogue (static, same pack).
-const wreckEntry=(b,atlas)=>{const e=entry(b,atlas),size=b.damaged.size,longest=Math.max(...size),name=b.spec.id+'-damaged.webp',has=Object.hasOwn(atlas,name)||existsSync(join(root,DIR,'previews',name));const {lods,damaged,damagedLight,thumbnailUrl,animatorController,nativePrefab,...rest}=e;void lods;void damaged;void damagedLight;void thumbnailUrl;void animatorController;void nativePrefab;
+const wreckEntry=(b,atlas)=>{const e=entry(b,atlas),size=b.damaged.size,longest=Math.max(...size),name=b.spec.id+'-damaged.webp',has=Object.hasOwn(atlas,name)||existsSync(join(root,DIR,'previews',name));const {lods,damaged,damagedLight,states,thumbnailUrl,animatorController,nativePrefab,...rest}=e;void lods;void damaged;void damagedLight;void states;void thumbnailUrl;void animatorController;void nativePrefab;
  return {...rest,id:e.id+'-damaged',name:b.spec.name+' (épave)',url:'./'+DIR+'/damaged/'+b.spec.id+'.glb',triangles:b.damaged.triangles,normalizedSize:size.map(v=>+(v/longest).toFixed(4)),placeSize:size.map(v=>Math.round(v*64)),...(has?{thumbnailUrl:'./'+DIR+'/previews/'+name}:{}),animationClips:[],variantOf:e.id,primitives:b.damaged.primitives,bytes:b.damaged.glb.length,sha256:sha(b.damaged.glb),
   taxonomy:{...e.taxonomy,variant:'damaged'}}};
 if(process.argv[1]===fileURLToPath(import.meta.url)){const stale=[],built=[],out=join(root,DIR);
@@ -97,7 +103,7 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){const stale=[],built=[],out
    maskEncoding:'masks/<view>/<id>.png has the size of the sprite: R, G, B = coverage of Paint1, Paint2, Paint3; Insignia = white (min of R, G, B)',palettes:PALETTES,
    controllers:[...controllers.values()].map(c=>({id:c.id,states:c.graph.states.map(s=>s.name),parameters:c.graph.parameters})),
    models:built.map(b=>({id:'warlike-vehicle-'+b.spec.id,name:b.spec.name,family:b.family.id,lot:b.family.lot,role:b.spec.role,glb:{url:'./'+DIR+'/'+b.spec.id+'.glb',bytes:b.main.glb.length,sha256:sha(b.main.glb),triangles:b.main.triangles},
-    lods:b.lods.map((l,i)=>({level:i+1,url:'./'+DIR+'/lod'+(i+1)+'/'+b.spec.id+'.glb',bytes:l.glb.length,sha256:sha(l.glb),triangles:l.triangles})),wreck:{url:'./'+DIR+'/damaged/'+b.spec.id+'.glb',bytes:b.damaged.glb.length,sha256:sha(b.damaged.glb)},damagedLight:{url:'./'+DIR+'/damaged-light/'+b.spec.id+'.glb',bytes:b.damagedLight.glb.length,sha256:sha(b.damagedLight.glb),triangles:b.damagedLight.triangles},
+    lods:b.lods.map((l,i)=>({level:i+1,url:'./'+DIR+'/lod'+(i+1)+'/'+b.spec.id+'.glb',bytes:l.glb.length,sha256:sha(l.glb),triangles:l.triangles})),wreck:{url:'./'+DIR+'/damaged/'+b.spec.id+'.glb',bytes:b.damaged.glb.length,sha256:sha(b.damaged.glb)},damagedLight:{url:'./'+DIR+'/damaged-light/'+b.spec.id+'.glb',bytes:b.damagedLight.glb.length,sha256:sha(b.damagedLight.glb),triangles:b.damagedLight.triangles},states:{master:{url:'./'+DIR+'/'+b.spec.id+'.glb',sha256:sha(b.main.glb)},damagedLight:{url:'./'+DIR+'/damaged-light/'+b.spec.id+'.glb',sha256:sha(b.damagedLight.glb)},damaged:{url:'./'+DIR+'/damaged/'+b.spec.id+'.glb',sha256:sha(b.damaged.glb)}},
     size:{width:+b.main.size[0].toFixed(3),height:+b.main.size[1].toFixed(3),length:+b.main.size[2].toFixed(3)},bounds:{min:b.main.min.map(v=>+v.toFixed(3)),max:b.main.max.map(v=>+v.toFixed(3))},
     nodes:b.nodeMeta,clips:b.clipMeta,materials:b.materials,animatorController:b.controller.id,
     sprites:Object.fromEntries(['side','top','iso'].filter(v=>sizes[b.spec.id]?.[v]).map(v=>[v,{url:'./'+DIR+'/'+v+'/'+b.spec.id+'.png',width:sizes[b.spec.id][v][0],height:sizes[b.spec.id][v][1],...(masks&&existsSync(join(root,DIR,'masks',v,b.spec.id+'.png'))?{mask:'./'+DIR+'/masks/'+v+'/'+b.spec.id+'.png'}:{})}]))}))},null,1)+'\n','metadata.json');

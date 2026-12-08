@@ -850,9 +850,23 @@
    },
    "damagedLight": {
     "url": "./assets/free/warlike/military-vehicles/damaged-light/light-tank.glb",
-    "bytes": 411244,
-    "sha256": "2d0a570f4c1c38e67d64f8a9c1bc5138ed1f4438f2d139f1c4bc36e485a136df",
+    "bytes": 410184,
+    "sha256": "3b3c5a6218af67d2bf3cf30d583ddb50159f8f5ff31c3313899d3bcc115d45c9",
     "triangles": 6760
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-vehicles/light-tank.glb",
+     "sha256": "b5a37a32427d3327c9a907a012f0c9ac22937f28988b9d8005942dd53e005675"
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-vehicles/damaged-light/light-tank.glb",
+     "sha256": "3b3c5a6218af67d2bf3cf30d583ddb50159f8f5ff31c3313899d3bcc115d45c9"
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-vehicles/damaged/light-tank.glb",
+     "sha256": "6773b405b1525798f3d54084e1705a57d8e605ab1362e8126da8182036a37a9b"
+    }
    },
    "size": {
     "width": 3.134,
@@ -1391,9 +1405,23 @@
    },
    "damagedLight": {
     "url": "./assets/free/warlike/military-vehicles/damaged-light/medium-tank.glb",
-    "bytes": 456804,
-    "sha256": "b71ba90f5503dbc460d0b83df26c3456308926b9fdb1178ce60fdae1472eb637",
+    "bytes": 456812,
+    "sha256": "870eab69600a0b877c7d623040f2a5820664138512915dd54c2c4e972db597c1",
     "triangles": 7522
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-vehicles/medium-tank.glb",
+     "sha256": "f0dcfb5e1ec430a2e2f458c8492f5b68d015c7aea760f2ef772ab17513465c2a"
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-vehicles/damaged-light/medium-tank.glb",
+     "sha256": "870eab69600a0b877c7d623040f2a5820664138512915dd54c2c4e972db597c1"
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-vehicles/damaged/medium-tank.glb",
+     "sha256": "27cfd18ff0c08ae7332db06ed00eada7a6ab0a32f5f395ebde92cf66adeff3e4"
+    }
    },
    "size": {
     "width": 3.434,
@@ -1966,9 +1994,23 @@
    },
    "damagedLight": {
     "url": "./assets/free/warlike/military-vehicles/damaged-light/heavy-tank.glb",
-    "bytes": 502140,
-    "sha256": "7f555957d262959196206226c92a0cbdf722653b3d340606df8e639ef69e1f8d",
+    "bytes": 503668,
+    "sha256": "444ddcbffabadea3ec9e79d5478f5e488f32a32aa822093228ffe8f1e881022d",
     "triangles": 8292
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-vehicles/heavy-tank.glb",
+     "sha256": "eb174b1077af375002d6d52a9070fce446c7b28a8a541dc0b047d668cc350cc2"
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-vehicles/damaged-light/heavy-tank.glb",
+     "sha256": "444ddcbffabadea3ec9e79d5478f5e488f32a32aa822093228ffe8f1e881022d"
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-vehicles/damaged/heavy-tank.glb",
+     "sha256": "2098e05cd0f22336f1be8f28790e71053c4f12f65e4f15a6376d72212951162f"
+    }
    },
    "size": {
     "width": 4.034,
@@ -2585,9 +2627,23 @@
    },
    "damagedLight": {
     "url": "./assets/free/warlike/military-vehicles/damaged-light/main-battle-tank.glb",
-    "bytes": 540180,
-    "sha256": "838396403f28e00aa3f0a0b9e88fea17a26b5331cb1b6c53606d6964463ffdf0",
+    "bytes": 540704,
+    "sha256": "5b3064255a333d5e25a4638b0f3a4a426c128e341e83609ea4efd563edba5dd2",
     "triangles": 8990
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-vehicles/main-battle-tank.glb",
+     "sha256": "1558949a36fa7f7e289f9af399d531e09a82720453ccde954ecba8567384f5bc"
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-vehicles/damaged-light/main-battle-tank.glb",
+     "sha256": "5b3064255a333d5e25a4638b0f3a4a426c128e341e83609ea4efd563edba5dd2"
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-vehicles/damaged/main-battle-tank.glb",
+     "sha256": "7141e7bca4a8a4684a4b5cf5d82b2a84c35d40dad813fdd90cf9361d2a7c766b"
+    }
    },
    "size": {
     "width": 3.834,
@@ -3204,9 +3260,23 @@
    },
    "damagedLight": {
     "url": "./assets/free/warlike/military-vehicles/damaged-light/tank-destroyer.glb",
-    "bytes": 391312,
-    "sha256": "d6a8b8e61a7a714a9dfd4590544c110c5d790e629cde9041cb5c1f917ca00d77",
+    "bytes": 391308,
+    "sha256": "a508d3c1e012504e71f644cff3399c9c5c99405a39bec8bab6bb61f0258d178a",
     "triangles": 6386
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-vehicles/tank-destroyer.glb",
+     "sha256": "962cca6452a3c507265dda431d5bcf047e15407c557b579174b907dfc6b959da"
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-vehicles/damaged-light/tank-destroyer.glb",
+     "sha256": "a508d3c1e012504e71f644cff3399c9c5c99405a39bec8bab6bb61f0258d178a"
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-vehicles/damaged/tank-destroyer.glb",
+     "sha256": "df9f1b8972a4fff8d5ac47fae9972ec400b25405f48a32e5db4838d8fbe1b497"
+    }
    },
    "size": {
     "width": 3.434,
@@ -3759,9 +3829,23 @@
    },
    "damagedLight": {
     "url": "./assets/free/warlike/military-vehicles/damaged-light/ifv-tracked.glb",
-    "bytes": 499832,
-    "sha256": "0c338e827615f21836afc1a8c3dce7282c006e070da6f0b39b4f8f87b94a3b3f",
+    "bytes": 499836,
+    "sha256": "0c275382c4cd268a385028f8986601d34d88603489daaf7b2cdd6d27caadacbb",
     "triangles": 8300
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-vehicles/ifv-tracked.glb",
+     "sha256": "24eeaaff386929a09930d7e7d9f8f9d684b8675e4c9bdb7dad9b70f64aca978e"
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-vehicles/damaged-light/ifv-tracked.glb",
+     "sha256": "0c275382c4cd268a385028f8986601d34d88603489daaf7b2cdd6d27caadacbb"
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-vehicles/damaged/ifv-tracked.glb",
+     "sha256": "fa0cb02b71734cf91bbd9f2af42c86a8300dac45b9b680617d6c879daee72417"
+    }
    },
    "size": {
     "width": 3.434,
@@ -4351,9 +4435,23 @@
    },
    "damagedLight": {
     "url": "./assets/free/warlike/military-vehicles/damaged-light/ifv-wheeled.glb",
-    "bytes": 356776,
-    "sha256": "72faa1cad3c9065d4a7ea7cebd40e50acb7f4c3875dbb8d080813ae6cb2023fd",
+    "bytes": 357288,
+    "sha256": "0fdddae98dabdadd91eac5769344e86db3cede8ef7d4441e409bcf593d5b6194",
     "triangles": 6066
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-vehicles/ifv-wheeled.glb",
+     "sha256": "f91036ae8d88d769e25c1dfaebe53bad4339de7d0efdcef7a2792f9ba72ccc7a"
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-vehicles/damaged-light/ifv-wheeled.glb",
+     "sha256": "0fdddae98dabdadd91eac5769344e86db3cede8ef7d4441e409bcf593d5b6194"
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-vehicles/damaged/ifv-wheeled.glb",
+     "sha256": "f23a4ac70051d23330e87d32247a473033574f36f67560bb530a192f09f0d51a"
+    }
    },
    "size": {
     "width": 3.084,
@@ -4749,9 +4847,23 @@
    },
    "damagedLight": {
     "url": "./assets/free/warlike/military-vehicles/damaged-light/apc-tracked.glb",
-    "bytes": 395252,
-    "sha256": "a9874b4a840743efbbc02a7b5a2de1706567d2a9cd8b7322ef8387423b0116a5",
+    "bytes": 396784,
+    "sha256": "7b528dec19b6dc42dbcdea2df29d9392fe142dbcb305cac5278c9b051ddc1a79",
     "triangles": 6480
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-vehicles/apc-tracked.glb",
+     "sha256": "cd57383fd36b8fb27913d4e7a7b2342063017beae9b1a4e3d9972da51d852c16"
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-vehicles/damaged-light/apc-tracked.glb",
+     "sha256": "7b528dec19b6dc42dbcdea2df29d9392fe142dbcb305cac5278c9b051ddc1a79"
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-vehicles/damaged/apc-tracked.glb",
+     "sha256": "e78be662de1fe0d1ad87ee23c6a7a0dd0c76a2574c08ce019ce9d8c9b66a5b9f"
+    }
    },
    "size": {
     "width": 3.034,
@@ -5297,9 +5409,23 @@
    },
    "damagedLight": {
     "url": "./assets/free/warlike/military-vehicles/damaged-light/apc-wheeled.glb",
-    "bytes": 281236,
-    "sha256": "41374afd9f13d4870057b80b01813dbd016ff334c9ba1ce7a59cb84cb5c46a73",
+    "bytes": 281232,
+    "sha256": "406edc42f6d46140d6da411bd47a60ec62ee3254894565845b9c5907d1990d8f",
     "triangles": 4732
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-vehicles/apc-wheeled.glb",
+     "sha256": "262298d950833aa5f166638fbfee5b11c50ccd684c1b8e85e90f4ef7e6ca82d1"
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-vehicles/damaged-light/apc-wheeled.glb",
+     "sha256": "406edc42f6d46140d6da411bd47a60ec62ee3254894565845b9c5907d1990d8f"
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-vehicles/damaged/apc-wheeled.glb",
+     "sha256": "0258540080dc56b464eb4f480d6b20187ed223453e7ba081fc7f130950a7dc7a"
+    }
    },
    "size": {
     "width": 2.884,
@@ -5651,9 +5777,23 @@
    },
    "damagedLight": {
     "url": "./assets/free/warlike/military-vehicles/damaged-light/amphibious-armor.glb",
-    "bytes": 445016,
-    "sha256": "18c95c838fdb31c7ce504f3b57b2662d9a020dc5762b82bde6eade67ceb7ed34",
+    "bytes": 444500,
+    "sha256": "46c4d0d772688471fc0f4df0e675240b47ef99864f0b6eb7d965a45955771a6d",
     "triangles": 7268
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-vehicles/amphibious-armor.glb",
+     "sha256": "394b4957987a7cf87ac38229ab18447afdeb550a7d84271eb51084ee8d5fb88d"
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-vehicles/damaged-light/amphibious-armor.glb",
+     "sha256": "46c4d0d772688471fc0f4df0e675240b47ef99864f0b6eb7d965a45955771a6d"
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-vehicles/damaged/amphibious-armor.glb",
+     "sha256": "6570a60d0c3593957c317cc64eb7174cc6087a7dab9931f58e8cde80903d517d"
+    }
    },
    "size": {
     "width": 3.434,
@@ -6281,9 +6421,23 @@
    },
    "damagedLight": {
     "url": "./assets/free/warlike/military-vehicles/damaged-light/recon-armor.glb",
-    "bytes": 279536,
-    "sha256": "9f99b65496d3c607f49ac727586fad998241e5404655a15ebb6fec749ed242ca",
+    "bytes": 279532,
+    "sha256": "f255e5c5296cf3766bb1984639018c288039bb643542e43b307e8dbde5a58f98",
     "triangles": 4718
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-vehicles/recon-armor.glb",
+     "sha256": "cb1797b48dd49d7f3936f5c921f76d9365dbeb46bf35097e38ea0e4f13f98ad0"
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-vehicles/damaged-light/recon-armor.glb",
+     "sha256": "f255e5c5296cf3766bb1984639018c288039bb643542e43b307e8dbde5a58f98"
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-vehicles/damaged/recon-armor.glb",
+     "sha256": "46865f18abf1c2fd3c4e87e4dce6ffdd0039001967922629cfeb95cae17da9f5"
+    }
    },
    "size": {
     "width": 2.684,
@@ -6673,9 +6827,23 @@
    },
    "damagedLight": {
     "url": "./assets/free/warlike/military-vehicles/damaged-light/command-armor.glb",
-    "bytes": 397632,
-    "sha256": "6d5fde249a80c5c26b2c7fbbb544ff610a8a665a47f296519d1579d28515a448",
+    "bytes": 397108,
+    "sha256": "7a51f48dec8c6eea95b239741d991fcaac7b8a2166f5fbb199344771dacf561f",
     "triangles": 6572
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-vehicles/command-armor.glb",
+     "sha256": "bc2659001e1c88985388514c1734d236e33347f201c7b274baa7661f1b2d4f1e"
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-vehicles/damaged-light/command-armor.glb",
+     "sha256": "7a51f48dec8c6eea95b239741d991fcaac7b8a2166f5fbb199344771dacf561f"
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-vehicles/damaged/command-armor.glb",
+     "sha256": "ea518387a681020ff4c9bf4d953aa8d99ed4d468bdd4c89b963fd46727b69028"
+    }
    },
    "size": {
     "width": 3.134,
@@ -7213,9 +7381,23 @@
    },
    "damagedLight": {
     "url": "./assets/free/warlike/military-vehicles/damaged-light/recovery-armor.glb",
-    "bytes": 421264,
-    "sha256": "e3eabdcae0be054c125b63599204ff72b39fa6fdff1e68c0da07e936131306d9",
+    "bytes": 420740,
+    "sha256": "942be371eb0ab891f6da459328ac07c6687c1d8760009c676bdd22c1f184ad13",
     "triangles": 6878
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-vehicles/recovery-armor.glb",
+     "sha256": "52a91e81e7e9765347d0cd378da2e40dc335f255661676d4b21e822766beb981"
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-vehicles/damaged-light/recovery-armor.glb",
+     "sha256": "942be371eb0ab891f6da459328ac07c6687c1d8760009c676bdd22c1f184ad13"
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-vehicles/damaged/recovery-armor.glb",
+     "sha256": "56f023e4d5f0a0ab33dbb0b45fffe71cc68da31a8447cf267f9d9655819f80e0"
+    }
    },
    "size": {
     "width": 3.634,
@@ -7768,9 +7950,23 @@
    },
    "damagedLight": {
     "url": "./assets/free/warlike/military-vehicles/damaged-light/engineer-armor.glb",
-    "bytes": 417568,
-    "sha256": "b151b36df4b32f7499164ab5658a56fe9df0a14db88efd847e83ef53ff89e7a7",
+    "bytes": 418600,
+    "sha256": "56172629bcfc393228d001cbfa24e4150c89ebaf93dfda28f0589010432af9aa",
     "triangles": 6716
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-vehicles/engineer-armor.glb",
+     "sha256": "356ece1eb04b612b23c4e15157a08708da924791f63d6c926c36216682b1bfd6"
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-vehicles/damaged-light/engineer-armor.glb",
+     "sha256": "56172629bcfc393228d001cbfa24e4150c89ebaf93dfda28f0589010432af9aa"
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-vehicles/damaged/engineer-armor.glb",
+     "sha256": "ae427d9cc2f557361c0800502634a47dfbf3f56f697a63c2a5dc1754520faecf"
+    }
    },
    "size": {
     "width": 4,
@@ -8335,9 +8531,23 @@
    },
    "damagedLight": {
     "url": "./assets/free/warlike/military-vehicles/damaged-light/military-jeep.glb",
-    "bytes": 365196,
-    "sha256": "a3f073c258f65742b406b837d256aa98832a00caed9f6559070df4292fb4f82c",
+    "bytes": 364564,
+    "sha256": "b752b9b5acfbedc66354a4cd454a08cd2b63a3b9fb761d65187d3f432debcb95",
     "triangles": 6486
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-vehicles/military-jeep.glb",
+     "sha256": "ed417930fcb24dd35f079f7e38e2d549dbf2110492b8510e9bf72ab997b1c061"
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-vehicles/damaged-light/military-jeep.glb",
+     "sha256": "b752b9b5acfbedc66354a4cd454a08cd2b63a3b9fb761d65187d3f432debcb95"
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-vehicles/damaged/military-jeep.glb",
+     "sha256": "df2befaea9f4a142835511b4df2159dfc73c1f0a50405e4f033780532ff0dfa5"
+    }
    },
    "size": {
     "width": 1.95,
@@ -8644,9 +8854,23 @@
    },
    "damagedLight": {
     "url": "./assets/free/warlike/military-vehicles/damaged-light/light-tactical-vehicle.glb",
-    "bytes": 444420,
-    "sha256": "31730a2f93ad03db75aea1dd680f69c95ee0df91f80ef5dd9d03fc5be215eb3e",
+    "bytes": 443904,
+    "sha256": "094013952814027b19970daffdb799aef2348ac563ef1c2df7fc9dbc32982e15",
     "triangles": 7780
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-vehicles/light-tactical-vehicle.glb",
+     "sha256": "89d5faf389be0cf6b0ca53fdaf9d34161234fdbecd90d788cdf0899afe18aff4"
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-vehicles/damaged-light/light-tactical-vehicle.glb",
+     "sha256": "094013952814027b19970daffdb799aef2348ac563ef1c2df7fc9dbc32982e15"
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-vehicles/damaged/light-tactical-vehicle.glb",
+     "sha256": "971ff73ee4157f9a51f73dc51e32e38af24e721613faacfe94e39ec632042849"
+    }
    },
    "size": {
     "width": 2.77,
@@ -9014,9 +9238,23 @@
    },
    "damagedLight": {
     "url": "./assets/free/warlike/military-vehicles/damaged-light/military-motorbike.glb",
-    "bytes": 239344,
-    "sha256": "7bec0aca58c4b3f0117e27be7f871316ed277dff035d5d167380e5576bbbb890",
+    "bytes": 240616,
+    "sha256": "600f1b7921af4978b7af416209615a0800db15a2c79fc7baaec78e570b5f982a",
     "triangles": 4296
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-vehicles/military-motorbike.glb",
+     "sha256": "d5a3328209a0a19631059b33614eda615f0619cd87d7b21fd3a2b280061f423c"
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-vehicles/damaged-light/military-motorbike.glb",
+     "sha256": "600f1b7921af4978b7af416209615a0800db15a2c79fc7baaec78e570b5f982a"
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-vehicles/damaged/military-motorbike.glb",
+     "sha256": "02c2cb5ff8443e990ca05af687cc3c2e45915839617bc536dff01523335234c5"
+    }
    },
    "size": {
     "width": 0.77,
@@ -9248,9 +9486,23 @@
    },
    "damagedLight": {
     "url": "./assets/free/warlike/military-vehicles/damaged-light/military-quad.glb",
-    "bytes": 242272,
-    "sha256": "be7f2c4b8279812c79ee96bf6c2d95ab012ebd103874543ad2721d17cf278594",
+    "bytes": 242268,
+    "sha256": "7772125fdd68fb152d6c07fd7ff37b542a3387c95820c2cc658756710a792e9d",
     "triangles": 4264
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-vehicles/military-quad.glb",
+     "sha256": "2218a6f5d9e45ab7f1ecf793fea81c5d75e39b4255a600510c9a2245cac06674"
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-vehicles/damaged-light/military-quad.glb",
+     "sha256": "7772125fdd68fb152d6c07fd7ff37b542a3387c95820c2cc658756710a792e9d"
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-vehicles/damaged/military-quad.glb",
+     "sha256": "4b06f4c812a4f7bcee8b9b589afa28f97340c1b75de025333ca996f5b6118cd1"
+    }
    },
    "size": {
     "width": 1.34,
@@ -9532,9 +9784,23 @@
    },
    "damagedLight": {
     "url": "./assets/free/warlike/military-vehicles/damaged-light/transport-truck.glb",
-    "bytes": 527484,
-    "sha256": "c643f065bb2bb96e68471e388969ecfe4e4eab1bcb98ea722d0416ab92014803",
+    "bytes": 527480,
+    "sha256": "1494d13d012f2134bfb70b0b85eb486446b7d830d824ecb2ad00ecd8377589b8",
     "triangles": 9290
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-vehicles/transport-truck.glb",
+     "sha256": "ec557667c0944ec1527b693177bf9557e3d184d92a51166169b9d7930c240796"
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-vehicles/damaged-light/transport-truck.glb",
+     "sha256": "1494d13d012f2134bfb70b0b85eb486446b7d830d824ecb2ad00ecd8377589b8"
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-vehicles/damaged/transport-truck.glb",
+     "sha256": "a32bbb487b27479cce10c3686722485fe67900c11af6482238ddf6f68c966d3f"
+    }
    },
    "size": {
     "width": 3,
@@ -9898,9 +10164,23 @@
    },
    "damagedLight": {
     "url": "./assets/free/warlike/military-vehicles/damaged-light/tanker-truck.glb",
-    "bytes": 535644,
-    "sha256": "0af8984b712de8bd8199864173dfc9831cadd4849dfb71222c29e710880e2107",
+    "bytes": 535640,
+    "sha256": "2dba5c67e4378d4363f4086a002426739fc94b6e60fd2fca70b19aa8916844bc",
     "triangles": 9804
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-vehicles/tanker-truck.glb",
+     "sha256": "a2e9bea8a63f7f4703d975f0762ab1d63011e70540f11238c20abf54648ed492"
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-vehicles/damaged-light/tanker-truck.glb",
+     "sha256": "2dba5c67e4378d4363f4086a002426739fc94b6e60fd2fca70b19aa8916844bc"
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-vehicles/damaged/tanker-truck.glb",
+     "sha256": "f523b9b1150f1a5febc44d98f588498e3e6635bd9909f157f3b2e04f9cccfc4f"
+    }
    },
    "size": {
     "width": 3.04,
@@ -10292,9 +10572,23 @@
    },
    "damagedLight": {
     "url": "./assets/free/warlike/military-vehicles/damaged-light/military-ambulance.glb",
-    "bytes": 451572,
-    "sha256": "414295e04ee310359c70c46165ca81235666b36eb120ccbfbc5c4c1e6b2ebfb4",
+    "bytes": 451568,
+    "sha256": "484ff3e3cc93bd17d59c55a6f952b258352b80c9129d885e26bbf99b8976571d",
     "triangles": 7794
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-vehicles/military-ambulance.glb",
+     "sha256": "979d9923dc4a03fd81615e68d9e02b6392ae9574acb253a7aa18a89436bf80d9"
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-vehicles/damaged-light/military-ambulance.glb",
+     "sha256": "484ff3e3cc93bd17d59c55a6f952b258352b80c9129d885e26bbf99b8976571d"
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-vehicles/damaged/military-ambulance.glb",
+     "sha256": "fae667e69a9aa272c870169a1ae2f781f16305a8f74de0258877514870bd68da"
+    }
    },
    "size": {
     "width": 2.76,
@@ -10647,9 +10941,23 @@
    },
    "damagedLight": {
     "url": "./assets/free/warlike/military-vehicles/damaged-light/armored-jeep.glb",
-    "bytes": 511728,
-    "sha256": "f26fffc31fcb2a514333a71463c98acb0743ceeb629f0256feb75f234c9f9724",
+    "bytes": 511720,
+    "sha256": "f1c824d9598f5d21c472c357b1b475a5ac4cfc61bbdc2dacd8d049ea6974159b",
     "triangles": 8934
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-vehicles/armored-jeep.glb",
+     "sha256": "792571e3605c1dfb80c0d6fc8124faae1b99e7f1f6881ffe2747b5e8beab1437"
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-vehicles/damaged-light/armored-jeep.glb",
+     "sha256": "f1c824d9598f5d21c472c357b1b475a5ac4cfc61bbdc2dacd8d049ea6974159b"
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-vehicles/damaged/armored-jeep.glb",
+     "sha256": "fb7931ff99c7c2645f910b48aeb56c15dd3a28448dd255b347045c00885d59a5"
+    }
    },
    "size": {
     "width": 2.75,
@@ -11061,9 +11369,23 @@
    },
    "damagedLight": {
     "url": "./assets/free/warlike/military-vehicles/damaged-light/military-pickup.glb",
-    "bytes": 480024,
-    "sha256": "fa0ef03a70d6bb2543c44a743a1bbfcc3b851a2f587bcdaf02440f2bf1199073",
+    "bytes": 480028,
+    "sha256": "80f369bdf8a61896a7625951ff5b34ee2563444a9b5bf32dc91b47e93a9d4f9f",
     "triangles": 8370
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-vehicles/military-pickup.glb",
+     "sha256": "199bd3767e0c6ad6032c7018195885862eec2e5f7c7ad58de70861b53c13b46a"
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-vehicles/damaged-light/military-pickup.glb",
+     "sha256": "80f369bdf8a61896a7625951ff5b34ee2563444a9b5bf32dc91b47e93a9d4f9f"
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-vehicles/damaged/military-pickup.glb",
+     "sha256": "4a179fffd4eebd558e8370b9c98bae412d79afafae94f464b731f25dd1c61f5e"
+    }
    },
    "size": {
     "width": 2.49,
@@ -11485,9 +11807,23 @@
    },
    "damagedLight": {
     "url": "./assets/free/warlike/military-vehicles/damaged-light/mrap.glb",
-    "bytes": 542556,
-    "sha256": "dc42f7442a27c2e16d1c7047374930079654631c1cf56cc5501e2a9757830351",
+    "bytes": 542548,
+    "sha256": "2a795294092d461b6fd80cc655c14f95c1efff9dbde6a7e57d5f034002f0c70d",
     "triangles": 9464
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-vehicles/mrap.glb",
+     "sha256": "43bdbb87b11a5142dd14194103659a5a1a8ca29d273789c75868a56fa3432e29"
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-vehicles/damaged-light/mrap.glb",
+     "sha256": "2a795294092d461b6fd80cc655c14f95c1efff9dbde6a7e57d5f034002f0c70d"
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-vehicles/damaged/mrap.glb",
+     "sha256": "9b96e13cf3b081ea68c15e909cedca8dd47ff816306f48710889a3ba3f34c8f3"
+    }
    },
    "size": {
     "width": 3.2,
@@ -11880,9 +12216,23 @@
    },
    "damagedLight": {
     "url": "./assets/free/warlike/military-vehicles/damaged-light/supply-truck.glb",
-    "bytes": 631388,
-    "sha256": "0a3a742877ef3a5b6e431916f508b25bfc842e8f61aaeef0143f84a559fe414c",
+    "bytes": 631384,
+    "sha256": "118afd97220d3e06531e760daa4ce9a688f8db595aa02bbbbdb4b9838f3502cb",
     "triangles": 11144
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-vehicles/supply-truck.glb",
+     "sha256": "e7a5716f3fd350a87f5a44650d434ebc81481d136b1eda75b1de4d155a485636"
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-vehicles/damaged-light/supply-truck.glb",
+     "sha256": "118afd97220d3e06531e760daa4ce9a688f8db595aa02bbbbdb4b9838f3502cb"
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-vehicles/damaged/supply-truck.glb",
+     "sha256": "d991755aa636d3ab521da51b885e394f566eb30467b0f28b0a6df1700f3cebc4"
+    }
    },
    "size": {
     "width": 3.04,
@@ -12298,9 +12648,23 @@
    },
    "damagedLight": {
     "url": "./assets/free/warlike/military-vehicles/damaged-light/workshop-truck.glb",
-    "bytes": 652404,
-    "sha256": "e99fe75d18179e275db71b4bf2080cc487e48cc616ff0c2aa190e968b120e8b9",
+    "bytes": 652388,
+    "sha256": "672caaedd376576eea69efc9075735e5258a8452a8e6cd4971705e94184d0317",
     "triangles": 11522
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-vehicles/workshop-truck.glb",
+     "sha256": "8dbf42bdf65e561b19a879e021266a5db8466613c84cfecd976683a4b63e923d"
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-vehicles/damaged-light/workshop-truck.glb",
+     "sha256": "672caaedd376576eea69efc9075735e5258a8452a8e6cd4971705e94184d0317"
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-vehicles/damaged/workshop-truck.glb",
+     "sha256": "56dc51efdee4fc9c5ec336df412589c8700dbd9eb0f66f5dcede03624bef0bbc"
+    }
    },
    "size": {
     "width": 3,

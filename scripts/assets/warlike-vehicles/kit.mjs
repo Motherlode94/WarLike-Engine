@@ -22,14 +22,15 @@ export class Vehicle{
  // detail: 1 (LOD 0), about .55 (LOD 1), about .3 (LOD 2). damaged: a burnt-out wreck of the same vehicle.
  // light: the same vehicle hit but still in service: impacts in the paint, some glass gone, a few small parts torn off
  // (a subset of those the wreck loses), no fire. Recipes that test `damaged` treat it as intact.
- constructor(spec,{detail=1,damaged=false,light=false}={}){this.spec=spec;this.detail=detail;this.damaged=damaged;this.light=light&&!damaged;this.lod=detail<1?(detail<.45?2:1):0;this.m=new SkinnedMesh();this.nodes=new Map();this.seed=[...spec.id].reduce((s,c)=>s*31+c.charCodeAt(0)|0,7);
+ constructor(spec,{detail=1,damaged=false,light=false}={}){this.spec=spec;this.detail=detail;this.damaged=damaged;this.light=damaged?0:+light||0;this.seen=new Set();this.lod=detail<1?(detail<.45?2:1):0;this.m=new SkinnedMesh();this.nodes=new Map();this.seed=[...spec.id].reduce((s,c)=>s*31+c.charCodeAt(0)|0,7);
   for(const [name,m] of Object.entries({...MATERIALS,...(spec.materials||{})}))this.m.material(name,m.color,m);this.matInfo={...MATERIALS,...(spec.materials||{})};this.node('Hull',null,[0,0,0])}
  n(sides){return Math.max(this.lod===2?5:6,Math.round(sides*(this.lod===2?.45:this.lod===1?.7:1)))}
  // Runs only at LOD 0 (fine) or at LOD 0 and 1 (mid): small parts leave first.
  fine(fn){if(this.lod===0)fn()} mid(fn){if(this.lod<2)fn()}
  rnd(key){return hash(this.seed,[...String(key)].reduce((s,c)=>s*33+c.charCodeAt(0)|0,5),3,11)}
  // A wreck loses some of its small parts.
- lost(key,chance=.5){return this.damaged?this.rnd(key)<chance:this.light&&this.rnd(key)<chance*.4}
+ // light counts the attempts of the builder (see buildVehicle): from the fifth on, nothing is torn off.
+ lost(key,chance=.5){return this.damaged?this.rnd(key)<chance:this.light>0&&this.light<5&&this.rnd(key)<chance*.4}
  node(name,parent,pivot,rest=null){if(!this.nodes.has(name))this.nodes.set(name,{name,parent,pivot,rest});return name}
  // Camouflage: a material for a point of the vehicle. On a wreck the fire has eaten most of the paint.
  paint(p){const f=this.spec.camo??.9,a=noise(p,f,this.seed&255);if(this.damaged){const b=noise(p,.7,91);if(b>.38)return noise(p,2.3,17)>.66?'Rust':'Burnt'}
@@ -37,9 +38,11 @@ export class Vehicle{
  // An impact: a small patch of bare, scorched or pierced metal where the noise peaks.
  // Small machines (a quadcopter is thirty centimetres) fall between the peaks: among their first painted parts, the
  // third and the eighth are hit whatever their size, so every model shows at least one impact.
- impact(p){const k=this.painted=(this.painted||0)+1,n=noise(p,2.9,this.seed>>3&255);return k===3?'Burnt':k===8?'Hole':n>.8?(n>.87?'Hole':'Burnt'):noise(p,1.7,61)>.83?'Rust':null}
+ impact(p){const k=this.painted=(this.painted||0)+1,n=noise(p,2.9,(this.seed>>3)+this.light*17&255);return k===3?'Burnt':k===8?'Hole':n>.8?(n>.87?'Hole':'Burnt'):noise(p,1.7,61)>.83?'Rust':null}
  mat(material,p){if(this.damaged&&(material==='Glass'||material==='Light'||material==='TailLight'))return 'Hole';
-  if(this.light&&p){if(material==='Glass'||material==='Light'||material==='TailLight'){if(noise(p,1.3,this.seed>>5&255)>.66)return 'Hole'}else if(material==='paint'||/^Paint[123]$/.test(material)){const hit=this.impact(p);if(hit)return hit}
+  if(this.light&&p){if(material==='Glass'||material==='Light'||material==='TailLight'){if(noise(p,1.3,this.seed>>5&255)>.66)return 'Hole'}else if(material==='paint'||/^Paint[123]$/.test(material)){
+    // The first part of each paint is never hit, so the variant keeps every recolourable material of the master.
+    const paint=material==='paint'?this.paint(p):material;if(!this.seen.has(paint)){this.seen.add(paint);return paint}const hit=this.impact(p);if(hit)return hit}
    // Bare metal is hit too (a machine with hardly any paint still shows its damage): scorched or bent to rust.
    else if(material==='Metal'||material==='DarkMetal'){const k=this.struck=(this.struck||0)+1;if(k===4||k===15||noise(p,2.4,this.seed>>2&255)>.86)return material==='Metal'?'Rust':'Burnt'}}
   return material==='paint'?this.paint(p):material}

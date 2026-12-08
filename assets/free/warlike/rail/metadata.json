@@ -223,9 +223,26 @@
    },
    "damagedLight": {
     "url": "./assets/free/warlike/rail/damaged-light/diesel-locomotive.glb",
-    "bytes": 341600,
-    "sha256": "6d81579c0d53b6880ac2b2a68f6658b791191c7f48af1dfb297d9cd37505cac0",
+    "bytes": 341604,
+    "sha256": "d965dc5b8f050faa6f6306e170df2f029e53cad396799ddd67a37a249b67fd0d",
     "triangles": 6184
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/rail/diesel-locomotive.glb",
+     "sha256": "97930c7403e8f78e43c02247778bdf1c6a69555164d58439785ce02dd4274cdd",
+     "triangles": 6184
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/rail/damaged-light/diesel-locomotive.glb",
+     "sha256": "d965dc5b8f050faa6f6306e170df2f029e53cad396799ddd67a37a249b67fd0d",
+     "triangles": 6184
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/rail/damaged/diesel-locomotive.glb",
+     "sha256": "d71583fb0562eb442fad4ca5f1d31a78727a088aa96af77fce8b98d7b519955f",
+     "triangles": 5936
+    }
    },
    "size": {
     "width": 2.905,
@@ -535,8 +552,25 @@
    "damagedLight": {
     "url": "./assets/free/warlike/rail/damaged-light/passenger-coach.glb",
     "bytes": 341104,
-    "sha256": "ed78e4653a55fc63e60c9c36cefbb587d3043d087c08c89ec6f3af99f3683482",
+    "sha256": "f1b7ad64289a8a0c5cb95f2cba2293aac18b08788cbe98696e1b1a9fbf4c55eb",
     "triangles": 5888
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/rail/passenger-coach.glb",
+     "sha256": "58f79db66883bbaaead841c3eca72ec6813111fb1ab6102aba3aa20e64a19114",
+     "triangles": 6016
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/rail/damaged-light/passenger-coach.glb",
+     "sha256": "f1b7ad64289a8a0c5cb95f2cba2293aac18b08788cbe98696e1b1a9fbf4c55eb",
+     "triangles": 5888
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/rail/damaged/passenger-coach.glb",
+     "sha256": "16943824d8145fa9e4a4b8caad6fb593fd70fed9428212cc863b78f434c00d32",
+     "triangles": 5504
+    }
    },
    "size": {
     "width": 3.22,
@@ -889,8 +923,25 @@
    "damagedLight": {
     "url": "./assets/free/warlike/rail/damaged-light/boxcar.glb",
     "bytes": 288084,
-    "sha256": "78569c4fc544521346a5775541fcc8f72a9a70728b9ebe4253ce81c4cd52c64b",
+    "sha256": "74b4492926c2087a435bfbf93de0f21ae561ce930a92d6fde9b99909b21c9991",
     "triangles": 5104
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/rail/boxcar.glb",
+     "sha256": "9c2407e83be37cfc3b7f509fcb8082053fc23b232545f042a5ceedcea8499896",
+     "triangles": 5104
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/rail/damaged-light/boxcar.glb",
+     "sha256": "74b4492926c2087a435bfbf93de0f21ae561ce930a92d6fde9b99909b21c9991",
+     "triangles": 5104
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/rail/damaged/boxcar.glb",
+     "sha256": "3563b7202efb642ad87e147a5fdb1e90d55cdc9df52f8ff0c4495dfbac71bc47",
+     "triangles": 4856
+    }
    },
    "size": {
     "width": 3.16,
@@ -1159,8 +1210,25 @@
    "damagedLight": {
     "url": "./assets/free/warlike/rail/damaged-light/tank-wagon.glb",
     "bytes": 179832,
-    "sha256": "5ae95695490d33d5c82f0768833f0b3b93cc6ba12fec6227b7278d687c50ea96",
+    "sha256": "703ccdbd38153b270200f2b070d861832a5d62f9e1e1d246e94e669e22e8c8dc",
     "triangles": 3380
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/rail/tank-wagon.glb",
+     "sha256": "ae7c8faa15986759485e429a01588950be2e7f56b5287f241fa272e78540a12c",
+     "triangles": 3380
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/rail/damaged-light/tank-wagon.glb",
+     "sha256": "703ccdbd38153b270200f2b070d861832a5d62f9e1e1d246e94e669e22e8c8dc",
+     "triangles": 3380
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/rail/damaged/tank-wagon.glb",
+     "sha256": "574a77b6fce2222ec18c672f84e337cae26018975e8920a47df15659e2539735",
+     "triangles": 3380
+    }
    },
    "size": {
     "width": 2.732,
@@ -1405,9 +1473,26 @@
    },
    "damagedLight": {
     "url": "./assets/free/warlike/rail/damaged-light/container-wagon.glb",
-    "bytes": 328340,
-    "sha256": "ffc3a94ba45a7b41c1655e41c04861787c0ae70176de3f4d10299943dac0a4d9",
+    "bytes": 328596,
+    "sha256": "5cdca224af03510dac2567d6fa476b6c8c0de5b4644325e52a2440c108ec8ff5",
     "triangles": 5904
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/rail/container-wagon.glb",
+     "sha256": "7799ad192a015ddb2aab505e56039c07fc1f90138171727861827e18983f6848",
+     "triangles": 5904
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/rail/damaged-light/container-wagon.glb",
+     "sha256": "5cdca224af03510dac2567d6fa476b6c8c0de5b4644325e52a2440c108ec8ff5",
+     "triangles": 5904
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/rail/damaged/container-wagon.glb",
+     "sha256": "456b92edd3df60fb9ad861e688c64b8053592ffc485b679ab49f0ca9736fc543",
+     "triangles": 5656
+    }
    },
    "size": {
     "width": 2.7,
@@ -1662,9 +1747,26 @@
    },
    "damagedLight": {
     "url": "./assets/free/warlike/rail/damaged-light/metro-car.glb",
-    "bytes": 384128,
-    "sha256": "8d075d7633ccfda6d8fe9bc7554f86e05ae878a445e3f642234869e092338508",
+    "bytes": 384652,
+    "sha256": "6ff7cc02fc90c3959455ad7a2092466562b6ae28ba055ebc08227746bdda48d1",
     "triangles": 6532
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/rail/metro-car.glb",
+     "sha256": "50a63469e9f78ba646bd3d873ec90e2123b858ea274a58abe2e64b00c406fba9",
+     "triangles": 7036
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/rail/damaged-light/metro-car.glb",
+     "sha256": "6ff7cc02fc90c3959455ad7a2092466562b6ae28ba055ebc08227746bdda48d1",
+     "triangles": 6532
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/rail/damaged/metro-car.glb",
+     "sha256": "910ea875bec916e2dc9e084da48b318124937babf1029a6b31092d8ebbe56b8f",
+     "triangles": 6276
+    }
    },
    "size": {
     "width": 2.95,
@@ -2082,9 +2184,26 @@
    },
    "damagedLight": {
     "url": "./assets/free/warlike/rail/damaged-light/tram.glb",
-    "bytes": 457948,
-    "sha256": "b1829d0544785a3b497f68a32d9d4d4ce7c8196edd1ed29596bd980365838af8",
+    "bytes": 457956,
+    "sha256": "99b5bd33278acfee8df5c77b60dc997b11487a2f2c0cb362eecd2e709c89f7c6",
     "triangles": 7832
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/rail/tram.glb",
+     "sha256": "259d9ecef2c627043e69634d705f2c52952cfce2d43f2941936aff5b9c44fae7",
+     "triangles": 7960
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/rail/damaged-light/tram.glb",
+     "sha256": "99b5bd33278acfee8df5c77b60dc997b11487a2f2c0cb362eecd2e709c89f7c6",
+     "triangles": 7832
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/rail/damaged/tram.glb",
+     "sha256": "3674f71d4fcb7a1e99b8f334d450bd97d3b6e07545f33f9cb2a81505de9290b6",
+     "triangles": 7192
+    }
    },
    "size": {
     "width": 2.55,
@@ -2558,6 +2677,23 @@
     "sha256": "0a5e0e36a037de032296a6e3b1bafdef7d94da86b86817cea6278596c3630956",
     "triangles": 5548
    },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/rail/track-straight.glb",
+     "sha256": "14ca77a4a8208074d9b269c784a3691b2e96c38e42dfe35ddb98a87aa825f16d",
+     "triangles": 5548
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/rail/damaged-light/track-straight.glb",
+     "sha256": "0a5e0e36a037de032296a6e3b1bafdef7d94da86b86817cea6278596c3630956",
+     "triangles": 5548
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/rail/damaged/track-straight.glb",
+     "sha256": "17d3f0384edd62dfbc6a987605888bc163b3e95fe1702b65e1e5d72e7d39a10f",
+     "triangles": 5548
+    }
+   },
    "size": {
     "width": 4.6,
     "height": 0.32,
@@ -2705,6 +2841,23 @@
     "sha256": "ae9c5852c62fbfc39dad2f7629322c5a94fc6641c0b4ad1fced6902578625efd",
     "triangles": 1416
    },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/rail/buffer-stop.glb",
+     "sha256": "4bdb15c20b267dbe00e67da29dfe6e93f2520bad500acc7eee383f73f3705fd8",
+     "triangles": 1416
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/rail/damaged-light/buffer-stop.glb",
+     "sha256": "ae9c5852c62fbfc39dad2f7629322c5a94fc6641c0b4ad1fced6902578625efd",
+     "triangles": 1416
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/rail/damaged/buffer-stop.glb",
+     "sha256": "5c66de381ce8f11043003edbd81f24b534cbf984a0fcbcb81173af8054acfc35",
+     "triangles": 1416
+    }
+   },
    "size": {
     "width": 3.8,
     "height": 2.1,
@@ -2849,6 +3002,23 @@
     "bytes": 73636,
     "sha256": "db79768094e5d21e64f3488482b060b23f7b0baba44afcdef76678466309dec4",
     "triangles": 1240
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/rail/rail-signal.glb",
+     "sha256": "517a031345496f9caa7f1fca7f699746c7319d5efa8638a6a68746a43af05081",
+     "triangles": 1240
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/rail/damaged-light/rail-signal.glb",
+     "sha256": "db79768094e5d21e64f3488482b060b23f7b0baba44afcdef76678466309dec4",
+     "triangles": 1240
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/rail/damaged/rail-signal.glb",
+     "sha256": "818466dae789b3f084e9488b3211096ab6977a5dfb1c595b3b9ba72748ab6aab",
+     "triangles": 1240
+    }
    },
    "size": {
     "width": 1.9,
@@ -3006,6 +3176,23 @@
     "bytes": 202664,
     "sha256": "f80bfafac9ac14b579cd1b604bf58a410a5adcaad65f06a40500b4d632c09212",
     "triangles": 3504
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/rail/level-crossing.glb",
+     "sha256": "82f2a72595867471d1ed89d43cdf90138fcf5e075eb4206fc2005b97a2a9da9e",
+     "triangles": 3504
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/rail/damaged-light/level-crossing.glb",
+     "sha256": "f80bfafac9ac14b579cd1b604bf58a410a5adcaad65f06a40500b4d632c09212",
+     "triangles": 3504
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/rail/damaged/level-crossing.glb",
+     "sha256": "1d92f54e838579a8da672b598f26ab9498912438d6345c753f9a13952e1b23f2",
+     "triangles": 3504
+    }
    },
    "size": {
     "width": 9,
@@ -3185,6 +3372,23 @@
     "sha256": "a9df82cc336c3d3125bef63a2fb139ce7304b94c4ef6cc2d7291edb7ab87f545",
     "triangles": 552
    },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/rail/catenary-mast.glb",
+     "sha256": "de7224c64373f865cc029149282aa3328dbb07fb40b007ea711313a0b9dab866",
+     "triangles": 552
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/rail/damaged-light/catenary-mast.glb",
+     "sha256": "a9df82cc336c3d3125bef63a2fb139ce7304b94c4ef6cc2d7291edb7ab87f545",
+     "triangles": 552
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/rail/damaged/catenary-mast.glb",
+     "sha256": "3080be148101344c15d3003b77ee30868004327f71207e737bcebd31fc7fcf4b",
+     "triangles": 552
+    }
+   },
    "size": {
     "width": 3.32,
     "height": 7.415,
@@ -3304,9 +3508,26 @@
    },
    "damagedLight": {
     "url": "./assets/free/warlike/rail/damaged-light/station-platform.glb",
-    "bytes": 254268,
-    "sha256": "a5fc59861848a39c199fb90f1bc4e036fbe9706c56a10470eabc0d67225189b0",
+    "bytes": 254264,
+    "sha256": "dca93a5a7961ce1ab716264930d3dc410ce3a778bb2398faf91413d818d2b732",
     "triangles": 4436
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/rail/station-platform.glb",
+     "sha256": "25e71a73706735ac7cce624640ec55e7af4ddc068d3f8b2ea9f4018665e49416",
+     "triangles": 4436
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/rail/damaged-light/station-platform.glb",
+     "sha256": "dca93a5a7961ce1ab716264930d3dc410ce3a778bb2398faf91413d818d2b732",
+     "triangles": 4436
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/rail/damaged/station-platform.glb",
+     "sha256": "d3b049bcd627d69729de4f2016436578c93779cbca0d1f93d07386b4eb262af4",
+     "triangles": 4372
+    }
    },
    "size": {
     "width": 8.8,
@@ -3493,9 +3714,26 @@
    },
    "damagedLight": {
     "url": "./assets/free/warlike/rail/damaged-light/metro-entrance.glb",
-    "bytes": 90496,
-    "sha256": "1dc3291700a0c9e9abbbc6bcf7849987b32d67a9fbddf9be9abfcda9698f8274",
+    "bytes": 90492,
+    "sha256": "80f3667c43acca829db5d5e3709391fdd6b725afb184aee26e8439e1093bcc11",
     "triangles": 1584
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/rail/metro-entrance.glb",
+     "sha256": "94850a7fabe0e6733d779db0c567edb93820249c926fe2ac1413c90e39e45752",
+     "triangles": 1584
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/rail/damaged-light/metro-entrance.glb",
+     "sha256": "80f3667c43acca829db5d5e3709391fdd6b725afb184aee26e8439e1093bcc11",
+     "triangles": 1584
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/rail/damaged/metro-entrance.glb",
+     "sha256": "f09f15bc04141ee86ea3d71814040a2520cf821cfe5033e87572845984620f12",
+     "triangles": 1520
+    }
    },
    "size": {
     "width": 5,
@@ -3650,9 +3888,26 @@
    },
    "damagedLight": {
     "url": "./assets/free/warlike/rail/damaged-light/tram-stop.glb",
-    "bytes": 86984,
-    "sha256": "954b08c9aff02c93e34e8b7dd0e87ffa1bd8e30c25db0363d3562db7a1fcd424",
+    "bytes": 86988,
+    "sha256": "2ddee881fce16a3da0ab93a3af7b239d51925f7a750b2b2f08f37e6c902a2bd5",
     "triangles": 1416
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/rail/tram-stop.glb",
+     "sha256": "4b6cf9f8ccee67b4ea0c0c2cf2435aac2c47fe9d1afb507f86091dab0c61b775",
+     "triangles": 1416
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/rail/damaged-light/tram-stop.glb",
+     "sha256": "2ddee881fce16a3da0ab93a3af7b239d51925f7a750b2b2f08f37e6c902a2bd5",
+     "triangles": 1416
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/rail/damaged/tram-stop.glb",
+     "sha256": "4a32a37c42fd59113e036141a7190263f78d11ebce5bdccf93efced0c20efe8d",
+     "triangles": 1096
+    }
    },
    "size": {
     "width": 6.25,

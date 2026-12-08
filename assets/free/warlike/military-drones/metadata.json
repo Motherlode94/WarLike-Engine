@@ -322,8 +322,25 @@
    "damagedLight": {
     "url": "./assets/free/warlike/military-drones/damaged-light/quadcopter.glb",
     "bytes": 87400,
-    "sha256": "dca26e6a4da8625b2e4e924ec54903dce8c3193a769be58a3c6bc530ac8763a1",
+    "sha256": "1ad909aefa96907719db75c242af1792af3aa73092b021ba6175df049b3977b4",
     "triangles": 1470
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-drones/quadcopter.glb",
+     "sha256": "18befc396445dceb9b1f19da6a9edfb4010680e505141b8a18d6c27e067f6620",
+     "triangles": 1598
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-drones/damaged-light/quadcopter.glb",
+     "sha256": "1ad909aefa96907719db75c242af1792af3aa73092b021ba6175df049b3977b4",
+     "triangles": 1470
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-drones/damaged/quadcopter.glb",
+     "sha256": "5e0995f748be60cad1d01aa1eb3aae7f023051a266d814265cd5749e32df97ac",
+     "triangles": 1470
+    }
    },
    "size": {
     "width": 1.06,
@@ -543,6 +560,23 @@
     "sha256": "a985301690ef690ca860410efb2f5ae92cf1404c71409456b82ac84b9c20347f",
     "triangles": 1212
    },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-drones/fpv-drone.glb",
+     "sha256": "b222fc71a062d8f8c6e4315a0af212360e5ebd4e9bd1e12838954baf33ce34ac",
+     "triangles": 1540
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-drones/damaged-light/fpv-drone.glb",
+     "sha256": "a985301690ef690ca860410efb2f5ae92cf1404c71409456b82ac84b9c20347f",
+     "triangles": 1212
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-drones/damaged/fpv-drone.glb",
+     "sha256": "664eba3c77327da96b73dddca30ccb7d007c94cf2ee6772fd5e2528886f80f0b",
+     "triangles": 1212
+    }
+   },
    "size": {
     "width": 0.55,
     "height": 0.406,
@@ -741,9 +775,26 @@
    },
    "damagedLight": {
     "url": "./assets/free/warlike/military-drones/damaged-light/cargo-hexacopter.glb",
-    "bytes": 125008,
-    "sha256": "022b040669ec1c3d7f7f3070cfdcbeb7ae2326220356074107b26865c825c691",
+    "bytes": 125776,
+    "sha256": "0b52f3cc3de0996798353894155a004fd42e64734e8b16bd5abe0e9ecfac04e1",
     "triangles": 2102
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-drones/cargo-hexacopter.glb",
+     "sha256": "cf86b9393c3f39bcc9b82cb900dc48f833b49b48ac753d773dc831875225e466",
+     "triangles": 2230
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-drones/damaged-light/cargo-hexacopter.glb",
+     "sha256": "0b52f3cc3de0996798353894155a004fd42e64734e8b16bd5abe0e9ecfac04e1",
+     "triangles": 2102
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-drones/damaged/cargo-hexacopter.glb",
+     "sha256": "402ad2d61d3f8103a4701a9cde47f9ac396208a407bf703ddb09bdad616b21a3",
+     "triangles": 1462
+    }
    },
    "size": {
     "width": 2.766,
@@ -1008,8 +1059,25 @@
    "damagedLight": {
     "url": "./assets/free/warlike/military-drones/damaged-light/loitering-munition.glb",
     "bytes": 41800,
-    "sha256": "32f846d149889c9b1c34b4523fc618a3dbe29c953cca2b2ca358534eeb783476",
+    "sha256": "af689cf0b13981a96abe6b13078e8640803a83885aaa6071de65e7ca72384aa8",
     "triangles": 624
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-drones/loitering-munition.glb",
+     "sha256": "ead1b9baaf1a366cc99a2371b4a311d5ab0720e33a47182a1184a7d7669ef8b3",
+     "triangles": 688
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-drones/damaged-light/loitering-munition.glb",
+     "sha256": "af689cf0b13981a96abe6b13078e8640803a83885aaa6071de65e7ca72384aa8",
+     "triangles": 624
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-drones/damaged/loitering-munition.glb",
+     "sha256": "55b21145b36b5bfd0c40ed210440cb90f8b4c002102a9d9f9e26b956dc765278",
+     "triangles": 624
+    }
    },
    "size": {
     "width": 1.24,
@@ -1166,9 +1234,26 @@
    },
    "damagedLight": {
     "url": "./assets/free/warlike/military-drones/damaged-light/vtol-drone.glb",
-    "bytes": 92872,
-    "sha256": "11c806d4a1b636a511f0ec0dc341ba84aada684872dd497148983572b22e3718",
+    "bytes": 92860,
+    "sha256": "586fb56bbf5dd643ec5ccd8588e543e4e8238cd11ce22f6b161d66d23d17e739",
     "triangles": 1498
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-drones/vtol-drone.glb",
+     "sha256": "a49b0b52d73560a7d266e3cff49bd1fe5fce4ebe65ff8ca5c2318aba2ce89bb1",
+     "triangles": 1626
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-drones/damaged-light/vtol-drone.glb",
+     "sha256": "586fb56bbf5dd643ec5ccd8588e543e4e8238cd11ce22f6b161d66d23d17e739",
+     "triangles": 1498
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-drones/damaged/vtol-drone.glb",
+     "sha256": "8f02d330b79a67a49b06e86c049d8573dcdf88d08fc62167587422e285e3d330",
+     "triangles": 1306
+    }
    },
    "size": {
     "width": 4.13,
@@ -1406,9 +1491,26 @@
    },
    "damagedLight": {
     "url": "./assets/free/warlike/military-drones/damaged-light/combat-robot.glb",
-    "bytes": 292052,
-    "sha256": "137093a8754b8954dd452e286413c366f910de19cc5f387dfd560b5154e17e12",
+    "bytes": 291040,
+    "sha256": "24878339212389953021b75c76a6be554a4dfbb809ffda6c30c412cd26e19efb",
     "triangles": 4736
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-drones/combat-robot.glb",
+     "sha256": "58567ec622be357c6ea503a3c36795223c2c93c05b88d062eace18347817ec80",
+     "triangles": 4736
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-drones/damaged-light/combat-robot.glb",
+     "sha256": "24878339212389953021b75c76a6be554a4dfbb809ffda6c30c412cd26e19efb",
+     "triangles": 4736
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-drones/damaged/combat-robot.glb",
+     "sha256": "dc11ed70c029c6fceb8863fced44793edbe2958708c2aee38986dbca01fe388b",
+     "triangles": 4128
+    }
    },
    "size": {
     "width": 1.634,
@@ -1882,8 +1984,25 @@
    "damagedLight": {
     "url": "./assets/free/warlike/military-drones/damaged-light/mule-robot.glb",
     "bytes": 217172,
-    "sha256": "33a59d9a2fff6986df187aa1e526e33eb8e507de01448cecdf58542e5fb972e8",
+    "sha256": "81eefb162b62120cc91d27d4f3320cd2dc73b65a18e06f86e2b00138f42a6801",
     "triangles": 3674
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-drones/mule-robot.glb",
+     "sha256": "540eaa5e3cb0669a1b961ebaac7388025e8895e6a8a0961eab75a11e37d5748c",
+     "triangles": 4314
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-drones/damaged-light/mule-robot.glb",
+     "sha256": "81eefb162b62120cc91d27d4f3320cd2dc73b65a18e06f86e2b00138f42a6801",
+     "triangles": 3674
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-drones/damaged/mule-robot.glb",
+     "sha256": "49a7992cb90db9bbbe8bf2bb920d4bf84ce774cc214ff0b7c5281c7b21690634",
+     "triangles": 3586
+    }
    },
    "size": {
     "width": 1.564,
@@ -2181,8 +2300,25 @@
    "damagedLight": {
     "url": "./assets/free/warlike/military-drones/damaged-light/sea-drone.glb",
     "bytes": 32392,
-    "sha256": "a4c20b030ca5d906d3006a7d2222381ea34350cc778a344f448b0fd2fd01c6f8",
+    "sha256": "e125a64f52e8cf45bcd2b11587aea6781f742883631d3df1694b897db5c071d0",
     "triangles": 452
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-drones/sea-drone.glb",
+     "sha256": "2732b8c23df991f50920d5309950aea86aad4479456e8f9d5bbc784d965873cd",
+     "triangles": 452
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-drones/damaged-light/sea-drone.glb",
+     "sha256": "e125a64f52e8cf45bcd2b11587aea6781f742883631d3df1694b897db5c071d0",
+     "triangles": 452
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-drones/damaged/sea-drone.glb",
+     "sha256": "65690facc027eb4cfc95eb42ebfb3117d0d1a096d59674f1afee4e3cda5beb4e",
+     "triangles": 452
+    }
    },
    "size": {
     "width": 1.44,

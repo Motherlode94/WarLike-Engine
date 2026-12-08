@@ -5,7 +5,11 @@ Demande de Claude 2D. Statut : **brouillon, non vérifié en navigateur**.
 Chaque master construit avec le kit véhicules a trois états : le master, `damaged-light/<id>.glb` (touché, encore en
 service) et `damaged/<id>.glb` (épave brûlée, sans clip).
 
-## Garanties (vérifiées par `tests/warlike-damaged-light.test.mjs` sur les 104 modèles)
+## Garanties (vérifiées par `tests/warlike-damaged-light.test.mjs` sur les 101 modèles)
+
+Décompte exact : 5 aéronefs, 8 drones, 5 navires, 4 artilleries, 30 structures, 26 véhicules terrestres, 15 rail,
+8 aéroport = **101**. Le chiffre de 104 annoncé à la livraison était faux : je l'avais estimé au lieu de le compter.
+Le test impose désormais 101 exactement.
 
 - même hiérarchie de nœuds, mêmes pivots, mêmes sockets, mêmes clips et mêmes durées que le master ;
 - impacts visibles : matériaux `Burnt`, `Rust`, `Hole` sur la peinture et le métal nu, vitres et feux percés par endroits ;
@@ -16,8 +20,15 @@ service) et `damaged/<id>.glb` (épave brûlée, sans clip).
 
 ## Références
 
-`metadata.json` : `damagedLight {url, sha256, bytes, triangles}` sur chaque modèle. Catalogue JS : champ `damagedLight` sur
-l'entrée du master (pas d'entrée de catalogue séparée, donc pas de nouvelle carte dans les interfaces).
+`metadata.json` : `damagedLight {url, sha256, bytes, triangles}` sur chaque modèle, et `states {master, damagedLight, damaged}`
+qui regroupe les trois états sous la référence du master.
+
+Catalogue JS : mêmes champs `damagedLight` et `states` sur l'entrée du master. **Aucune entrée de catalogue n'est créée
+pour `damaged-light`.** Les entrées `…-damaged` des épaves existaient déjà ; elles sont conservées telles quelles pour ne
+casser aucun identifiant référencé par d'anciens projets. Les masquer dans les interfaces relève de ChatGPT.
+
+Matériaux : la variante porte les mêmes matériaux recolorables (`Paint1`, `Paint2`, `Paint3`, `Insignia`) que le master ;
+une palette faite pour le master s'applique telle quelle.
 
 ## Collections couvertes sur cette branche
 

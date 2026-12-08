@@ -48,6 +48,9 @@ async function pixels(page,actors){
   for(const node of [host,surface]){
    for(const [key,value] of Object.entries({width:'800px',height:'600px','min-width':'800px','min-height':'600px','max-width':'800px','max-height':'600px','box-sizing':'border-box',padding:'0',border:'0',flex:'none'}))node.style.setProperty(key,value,'important');
   }
+  // The runtime's adaptive resolution controller otherwise overrides renderScale every frame.
+  // Freeze it only in this browser test; normal games retain adaptive resolution.
+  view3d.dynamicResolution=false;
   view3d.renderScale=1;
   const points=[[0,0],[.15,0],[-.15,0],[0,.15],[0,-.15]],result={};
   const rows=arg.map(a=>state.entities.find(o=>o.model3dId===a.modelId));

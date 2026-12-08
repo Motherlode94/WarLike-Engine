@@ -23,6 +23,8 @@ export const playerModules=[
   "js/assets/survival-sprites-2d.js",
   "js/assets/warlike-aircraft-2d.js",
   "js/assets/warlike-aircraft.js",
+  "js/assets/warlike-airport-2d.js",
+  "js/assets/warlike-airport.js",
   "js/assets/warlike-artillery-2d.js",
   "js/assets/warlike-artillery.js",
   "js/assets/warlike-characters.js",

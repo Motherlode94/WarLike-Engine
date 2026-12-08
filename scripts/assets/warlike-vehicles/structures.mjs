@@ -247,3 +247,4 @@ export const STRUCTURES=[
    const coil=(y,z,r)=>{const n=v.lod===2?10:v.lod===1?18:30;for(let i=0;i<n;i++){const t0=i/n,t1=(i+1)/n,p=t=>[-3+6*t,y+Math.sin(t*n*PI*.66)*r,z+Math.cos(t*n*PI*.66)*r];v.tube('Hull',v.damaged?'Rust':'Metal',p(t0),p(t1),.012,.012,{sides:4,capStart:false,capEnd:false})}};coil(.42,-.38,.38);coil(.42,.38,.38);coil(1.0,0,.34);
    v.mid(()=>{v.tube('Hull','Metal',[-3,.6,0],[3,.6,0],.01,.01,{sides:4});sign(v,[3.4,.9,0],90)});v.socket('Socket_Cover','Hull',[0,0,-1.2]);return []}},
 ];
+export {block,hall,slidingDoors,lamp,mast,pole,sign,bags};

@@ -1,0 +1,2013 @@
+{
+ "schema": "warlike.master-models.v1",
+ "collection": "WarLike Originals",
+ "units": "metres",
+ "facing": "+Z",
+ "up": "+Y",
+ "origin": "on the ground",
+ "spritePixelsPerMetre": 32,
+ "bodyMotion": "in place: no clip moves Hull; the engine flies and taxis the aircraft and drives the service vehicles",
+ "recolourable": [
+  "Paint1",
+  "Paint2",
+  "Paint3",
+  "Insignia"
+ ],
+ "maskEncoding": "masks/<view>/<id>.png has the size of the sprite: R, G, B = coverage of Paint1, Paint2, Paint3; Insignia = white (min of R, G, B)",
+ "palettes": {
+  "livrée · rouge": {
+   "Paint1": "#b3261e",
+   "Paint2": "#e8e2d0",
+   "Paint3": "#2b2d30"
+  },
+  "livrée · bleu": {
+   "Paint1": "#1f4f8f",
+   "Paint2": "#e8e6df",
+   "Paint3": "#3a3d42"
+  },
+  "livrée · vert": {
+   "Paint1": "#2f6b4f",
+   "Paint2": "#e0b020",
+   "Paint3": "#2b2d30"
+  },
+  "livrée · jaune": {
+   "Paint1": "#e0b020",
+   "Paint2": "#2b2d30",
+   "Paint3": "#4a4d50"
+  },
+  "livrée · blanc": {
+   "Paint1": "#e8e6df",
+   "Paint2": "#1f8f7a",
+   "Paint3": "#4a4d50"
+  },
+  "livrée · gris": {
+   "Paint1": "#6f7780",
+   "Paint2": "#c2462a",
+   "Paint3": "#2b2d30"
+  }
+ },
+ "controllers": [
+  {
+   "id": "warlike-structure-controller-airliner",
+   "states": [
+    "Idle",
+    "FanSpin",
+    "GearUp",
+    "FlapsDown",
+    "RudderTurn",
+    "DoorsOpen"
+   ],
+   "parameters": [
+    {
+     "name": "fanSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "gearUp",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "flapsDown",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "rudderTurn",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "doorsOpen",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-structure-controller-terminal",
+   "states": [
+    "Idle",
+    "DoorsOpen"
+   ],
+   "parameters": [
+    {
+     "name": "doorsOpen",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-structure-controller-jet-bridge",
+   "states": [
+    "Idle",
+    "BridgeExtend",
+    "BridgeSwing"
+   ],
+   "parameters": [
+    {
+     "name": "bridgeExtend",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "bridgeSwing",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-structure-controller-barracks-tent",
+   "states": [
+    "Idle"
+   ],
+   "parameters": []
+  },
+  {
+   "id": "warlike-structure-controller-pushback-tug",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse",
+    "Steer",
+    "TowBarLower"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "steer",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "towBarLower",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-structure-controller-baggage-cart",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse",
+    "Steer"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "steer",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-structure-controller-apron-light-mast",
+   "states": [
+    "Idle",
+    "CrownLower"
+   ],
+   "parameters": [
+    {
+     "name": "crownLower",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  }
+ ],
+ "models": [
+  {
+   "id": "warlike-airport-airliner",
+   "name": "Avion de ligne",
+   "category": "Vehicles",
+   "role": "airliner",
+   "glb": {
+    "url": "./assets/free/warlike/airport/airliner.glb",
+    "bytes": 320812,
+    "sha256": "4adec4a2d08fbc79f27bc00d02491b73de62b1fb2fde4a8e2a7fca7a98e0640c",
+    "triangles": 5560
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/airport/lod1/airliner.glb",
+     "bytes": 290944,
+     "sha256": "7b96d05fc7280edb13ed5989cba1f126c5d81bdcccd95de888db4d4d4fbfe6e8",
+     "triangles": 4980
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/airport/lod2/airliner.glb",
+     "bytes": 46928,
+     "sha256": "8cd2c45163a4be1fe55e55a7886e84e8aa6315ea02014d68f589cfd551869229",
+     "triangles": 592
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/airport/damaged/airliner.glb",
+    "bytes": 318084,
+    "sha256": "ba9a2690e40a24c9062523c6e3702115504363dea38e9e19ed8226a5f16a515f"
+   },
+   "size": {
+    "width": 34.52,
+    "height": 11,
+    "length": 37.837
+   },
+   "bounds": {
+    "min": [
+     -17.26,
+     0,
+     -19.8
+    ],
+    "max": [
+     17.26,
+     11,
+     18.037
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Flap_L",
+     "parent": "Hull",
+     "pivot": [
+      6,
+      2.85,
+      -3.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Fan_L",
+     "parent": "Hull",
+     "pivot": [
+      5.6,
+      1.6,
+      3.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Gear_L",
+     "parent": "Hull",
+     "pivot": [
+      2.9,
+      2.4,
+      -1.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_L",
+     "parent": "Hull",
+     "pivot": [
+      1.95,
+      3,
+      13.9
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Flap_R",
+     "parent": "Hull",
+     "pivot": [
+      -6,
+      2.85,
+      -3.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Fan_R",
+     "parent": "Hull",
+     "pivot": [
+      -5.6,
+      1.6,
+      3.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Gear_R",
+     "parent": "Hull",
+     "pivot": [
+      -2.9,
+      2.4,
+      -1.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.95,
+      3,
+      13.9
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Rudder",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      8.1,
+      -17.9
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Gear_N",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2,
+      14.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Pilot",
+     "parent": "Hull",
+     "pivot": [
+      0.55,
+      3.8,
+      16
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passengers",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.1,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Door",
+     "parent": "Hull",
+     "pivot": [
+      2.25,
+      3,
+      13.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      1.4,
+      2,
+      6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.4,
+      14.9
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust_L",
+     "parent": "Hull",
+     "pivot": [
+      5.6,
+      1.6,
+      0.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust_R",
+     "parent": "Hull",
+     "pivot": [
+      -5.6,
+      1.6,
+      0.3
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "FanSpin",
+     "duration": 0.4,
+     "loop": true,
+     "nodes": [
+      "Fan_L",
+      "Fan_R"
+     ]
+    },
+    {
+     "name": "GearUp",
+     "duration": 3,
+     "loop": false,
+     "nodes": [
+      "Gear_N",
+      "Gear_L",
+      "Gear_R"
+     ]
+    },
+    {
+     "name": "FlapsDown",
+     "duration": 2.5,
+     "loop": false,
+     "nodes": [
+      "Flap_L",
+      "Flap_R"
+     ]
+    },
+    {
+     "name": "RudderTurn",
+     "duration": 4,
+     "loop": true,
+     "nodes": [
+      "Rudder"
+     ]
+    },
+    {
+     "name": "DoorsOpen",
+     "duration": 1,
+     "loop": false,
+     "nodes": [
+      "Door_L",
+      "Door_R"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Paint2",
+     "color": "#1f4f8f"
+    },
+    {
+     "name": "Paint3",
+     "color": "#8a8d8f"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    }
+   ],
+   "animatorController": "warlike-structure-controller-airliner",
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/airport/side/airliner.png",
+     "width": 1213,
+     "height": 361,
+     "mask": "./assets/free/warlike/airport/masks/side/airliner.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/airport/top/airliner.png",
+     "width": 1107,
+     "height": 1213,
+     "mask": "./assets/free/warlike/airport/masks/top/airliner.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/airport/iso/airliner.png",
+     "width": 968,
+     "height": 696,
+     "mask": "./assets/free/warlike/airport/masks/iso/airliner.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-airport-terminal",
+   "name": "Terminal passagers",
+   "category": "Buildings",
+   "role": "terminal",
+   "glb": {
+    "url": "./assets/free/warlike/airport/terminal.glb",
+    "bytes": 478548,
+    "sha256": "3f4c1eedb0b5e08356e1053fc65b53802159935707d15da8828acda633b7d504",
+    "triangles": 8152
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/airport/lod1/terminal.glb",
+     "bytes": 452720,
+     "sha256": "942d722d44fe1d660fffe0d5bfa0e4f9e09617e8d1cb447211e88fd94669eeb1",
+     "triangles": 7688
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/airport/lod2/terminal.glb",
+     "bytes": 58568,
+     "sha256": "c46f23e53d963ceb009772225e26b3c3bf9d9c2205b3aa855def8e438d8a332e",
+     "triangles": 788
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/airport/damaged/terminal.glb",
+    "bytes": 477872,
+    "sha256": "fa98ed7923f4f8b1039d27810d74abad18dce8de2445a2091ee8023d2e0d9ced"
+   },
+   "size": {
+    "width": 36,
+    "height": 12.72,
+    "length": 26
+   },
+   "bounds": {
+    "min": [
+     -18,
+     0,
+     -11
+    ],
+    "max": [
+     18,
+     12.72,
+     15
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_L",
+     "parent": "Hull",
+     "pivot": [
+      0.8,
+      0,
+      7.1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.8,
+      0,
+      7.1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Entrance",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0,
+      11.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Gate",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.8,
+      -7.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passengers",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "DoorsOpen",
+     "duration": 1,
+     "loop": false,
+     "nodes": [
+      "Door_L",
+      "Door_R"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#d9d6cc"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Paint2",
+     "color": "#1f4f8f"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    },
+    {
+     "name": "Insignia",
+     "color": "#c9c4b0"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "ConcreteDark",
+     "color": "#55585c"
+    },
+    {
+     "name": "Wood",
+     "color": "#6b4a2a"
+    }
+   ],
+   "animatorController": "warlike-structure-controller-terminal",
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/airport/side/terminal.png",
+     "width": 834,
+     "height": 478,
+     "mask": "./assets/free/warlike/airport/masks/side/terminal.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/airport/top/terminal.png",
+     "width": 1154,
+     "height": 834,
+     "mask": "./assets/free/warlike/airport/masks/top/terminal.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/airport/iso/terminal.png",
+     "width": 1406,
+     "height": 910,
+     "mask": "./assets/free/warlike/airport/masks/iso/terminal.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-airport-jet-bridge",
+   "name": "Passerelle d'embarquement",
+   "category": "Buildings",
+   "role": "jet-bridge",
+   "glb": {
+    "url": "./assets/free/warlike/airport/jet-bridge.glb",
+    "bytes": 60184,
+    "sha256": "ac253788fee74121e42c9671903642301ba091ccdc71fe7a71f3e46d41c15133",
+    "triangles": 940
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/airport/lod1/jet-bridge.glb",
+     "bytes": 49404,
+     "sha256": "20865ab8ab3f013356a9bd0ee3b15375c210f83cdf4a6840fea7f49f11e76675",
+     "triangles": 752
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/airport/lod2/jet-bridge.glb",
+     "bytes": 30852,
+     "sha256": "4579276a0ac82912e40e1f3f52d2e0e585b9be5b74396667d161b91a6b96cc1c",
+     "triangles": 440
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/airport/damaged/jet-bridge.glb",
+    "bytes": 62012,
+    "sha256": "ec9a1029746270bdf81ef812a82943eda7ace42093c089a006bfebad45d08cb2"
+   },
+   "size": {
+    "width": 4,
+    "height": 6,
+    "length": 20.44
+   },
+   "bounds": {
+    "min": [
+     -2,
+     0,
+     -2
+    ],
+    "max": [
+     2,
+     6,
+     18.44
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Tunnel",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.4,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Extension",
+     "parent": "Tunnel",
+     "pivot": [
+      0,
+      3.4,
+      10
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Gate",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.6,
+      -2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Door",
+     "parent": "Extension",
+     "pivot": [
+      -1.9,
+      3.7,
+      17.6
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "BridgeExtend",
+     "duration": 4,
+     "loop": false,
+     "nodes": [
+      "Extension"
+     ]
+    },
+    {
+     "name": "BridgeSwing",
+     "duration": 6,
+     "loop": true,
+     "nodes": [
+      "Tunnel"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Concrete",
+     "color": "#8a8d8f"
+    },
+    {
+     "name": "Paint1",
+     "color": "#d9d6cc"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Paint2",
+     "color": "#1f4f8f"
+    },
+    {
+     "name": "Paint3",
+     "color": "#55585c"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "SafetyYellow",
+     "color": "#e0b020"
+    },
+    {
+     "name": "Insignia",
+     "color": "#c9c4b0"
+    }
+   ],
+   "animatorController": "warlike-structure-controller-jet-bridge",
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/airport/side/jet-bridge.png",
+     "width": 655,
+     "height": 199,
+     "mask": "./assets/free/warlike/airport/masks/side/jet-bridge.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/airport/top/jet-bridge.png",
+     "width": 129,
+     "height": 654,
+     "mask": "./assets/free/warlike/airport/masks/top/jet-bridge.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/airport/iso/jet-bridge.png",
+     "width": 516,
+     "height": 375,
+     "mask": "./assets/free/warlike/airport/masks/iso/jet-bridge.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-airport-runway-segment",
+   "name": "Piste (tronçon de 40 m)",
+   "category": "Props",
+   "role": "runway",
+   "glb": {
+    "url": "./assets/free/warlike/airport/runway-segment.glb",
+    "bytes": 69948,
+    "sha256": "1b1f048867232b8fb3316ca768a73edcc47627b907c638cbaae73e304ffa99ac",
+    "triangles": 1244
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/airport/lod1/runway-segment.glb",
+     "bytes": 40256,
+     "sha256": "64fcd7ef019368ac34fba3d201dc988149af9e84e790507616c2048f08b8e39d",
+     "triangles": 692
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/airport/lod2/runway-segment.glb",
+     "bytes": 26200,
+     "sha256": "6966637c3b6263dd305a85853a89cc5ae098f4054995d1dfb9e1cc89e7645dd4",
+     "triangles": 416
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/airport/damaged/runway-segment.glb",
+    "bytes": 69496,
+    "sha256": "c77218b9e52cb3179495ce058689d57831d16a82bf379179d098e458b63735f7"
+   },
+   "size": {
+    "width": 30,
+    "height": 0.34,
+    "length": 40
+   },
+   "bounds": {
+    "min": [
+     -15,
+     0,
+     -20
+    ],
+    "max": [
+     15,
+     0.34,
+     20
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Start",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.12,
+      -20
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_End",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.12,
+      20
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Centre",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.12,
+      0
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "ConcreteDark",
+     "color": "#55585c"
+    },
+    {
+     "name": "Insignia",
+     "color": "#c9c4b0"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    }
+   ],
+   "animatorController": "warlike-structure-controller-barracks-tent",
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/airport/side/runway-segment.png",
+     "width": 1282,
+     "height": 79,
+     "mask": "./assets/free/warlike/airport/masks/side/runway-segment.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/airport/top/runway-segment.png",
+     "width": 962,
+     "height": 1282,
+     "mask": "./assets/free/warlike/airport/masks/top/runway-segment.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/airport/iso/runway-segment.png",
+     "width": 1586,
+     "height": 797,
+     "mask": "./assets/free/warlike/airport/masks/iso/runway-segment.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-airport-pushback-tug",
+   "name": "Tracteur de repoussage",
+   "category": "Vehicles",
+   "role": "tug",
+   "glb": {
+    "url": "./assets/free/warlike/airport/pushback-tug.glb",
+    "bytes": 212188,
+    "sha256": "c4b6f644b134f18fa2cee87388e289414e34f745050caabc10784003b882b3df",
+    "triangles": 3650
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/airport/lod1/pushback-tug.glb",
+     "bytes": 84068,
+     "sha256": "6a8f9f9a28efbc5e3990f1e2227a5f534924425b36cd43e163aef6fe740ba221",
+     "triangles": 1262
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/airport/lod2/pushback-tug.glb",
+     "bytes": 28268,
+     "sha256": "8e1ee06e6395f494675fdc63fc9e72673caf9fc10f6e74c16328d7871cf55018",
+     "triangles": 300
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/airport/damaged/pushback-tug.glb",
+    "bytes": 118748,
+    "sha256": "e42a86cf7aa7a8ab5ae89c3bd54900896002ded34f3e12dff9c2559617267355"
+   },
+   "size": {
+    "width": 2.684,
+    "height": 2.62,
+    "length": 9.45
+   },
+   "bounds": {
+    "min": [
+     -1.342,
+     0,
+     -3
+    ],
+    "max": [
+     1.342,
+     2.62,
+     6.45
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_L",
+     "parent": "Hull",
+     "pivot": [
+      1.09,
+      0.55,
+      1.5
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_L1",
+     "parent": "Steer_L",
+     "pivot": [
+      1.09,
+      0.55,
+      1.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L2",
+     "parent": "Hull",
+     "pivot": [
+      1.09,
+      0.55,
+      -1.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.09,
+      0.55,
+      1.5
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_R1",
+     "parent": "Steer_R",
+     "pivot": [
+      -1.09,
+      0.55,
+      1.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R2",
+     "parent": "Hull",
+     "pivot": [
+      -1.09,
+      0.55,
+      -1.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "TowBar",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.5,
+      2.9
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "TowBar",
+     "pivot": [
+      0,
+      0.4,
+      6.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0.55,
+      1.5,
+      0.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      -0.8,
+      1.4,
+      -2.6
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1.2,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_L2",
+      "Wheel_R1",
+      "Wheel_R2"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.6,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_L2",
+      "Wheel_R1",
+      "Wheel_R2"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer_L",
+      "Steer_R"
+     ]
+    },
+    {
+     "name": "TowBarLower",
+     "duration": 1.5,
+     "loop": false,
+     "nodes": [
+      "TowBar"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Paint1",
+     "color": "#e0b020"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "SafetyYellow",
+     "color": "#e0b020"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Paint2",
+     "color": "#2b2d30"
+    }
+   ],
+   "animatorController": "warlike-structure-controller-pushback-tug",
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/airport/side/pushback-tug.png",
+     "width": 302,
+     "height": 88,
+     "mask": "./assets/free/warlike/airport/masks/side/pushback-tug.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/airport/top/pushback-tug.png",
+     "width": 86,
+     "height": 302,
+     "mask": "./assets/free/warlike/airport/masks/top/pushback-tug.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/airport/iso/pushback-tug.png",
+     "width": 248,
+     "height": 151,
+     "mask": "./assets/free/warlike/airport/masks/iso/pushback-tug.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-airport-baggage-cart",
+   "name": "Chariot à bagages",
+   "category": "Vehicles",
+   "role": "baggage-cart",
+   "glb": {
+    "url": "./assets/free/warlike/airport/baggage-cart.glb",
+    "bytes": 185516,
+    "sha256": "fbbccae13cf5208acd1cf71755171a0ebc1dbcf3e06d967a9ff6caf23b66889e",
+    "triangles": 3228
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/airport/lod1/baggage-cart.glb",
+     "bytes": 72796,
+     "sha256": "17335e10f820de6d9bee01e48c4118f7d094ebb95150d0533231534aeefbc1da",
+     "triangles": 1128
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/airport/lod2/baggage-cart.glb",
+     "bytes": 56444,
+     "sha256": "ccba157bc8a575128328361be72b27777e0099b847003a9c059e524ba3e8a30b",
+     "triangles": 804
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/airport/damaged/baggage-cart.glb",
+    "bytes": 124540,
+    "sha256": "9421c4ca5e929ddb500869debf4b182fd6eca7291ea0fe00a76347ad0ea78a04"
+   },
+   "size": {
+    "width": 1.6,
+    "height": 1.99,
+    "length": 4.15
+   },
+   "bounds": {
+    "min": [
+     -0.8,
+     0,
+     -1.55
+    ],
+    "max": [
+     0.8,
+     1.99,
+     2.6
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_L",
+     "parent": "Hull",
+     "pivot": [
+      0.68,
+      0.22,
+      1
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_L1",
+     "parent": "Steer_L",
+     "pivot": [
+      0.68,
+      0.22,
+      1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L2",
+     "parent": "Hull",
+     "pivot": [
+      0.68,
+      0.22,
+      -1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.68,
+      0.22,
+      1
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_R1",
+     "parent": "Steer_R",
+     "pivot": [
+      -0.68,
+      0.22,
+      1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R2",
+     "parent": "Hull",
+     "pivot": [
+      -0.68,
+      0.22,
+      -1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Drawbar",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.4,
+      1.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Drawbar",
+     "pivot": [
+      0,
+      0.4,
+      2.65
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Hitch",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.4,
+      -1.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.56,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.56,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.4,
+      -1.5
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1.2,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_L2",
+      "Wheel_R1",
+      "Wheel_R2"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.6,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_L2",
+      "Wheel_R1",
+      "Wheel_R2"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer_L",
+      "Steer_R"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Paint1",
+     "color": "#55585c"
+    },
+    {
+     "name": "Paint2",
+     "color": "#1f4f8f"
+    },
+    {
+     "name": "Wood",
+     "color": "#6b4a2a"
+    },
+    {
+     "name": "Paint3",
+     "color": "#e8e6df"
+    }
+   ],
+   "animatorController": "warlike-structure-controller-baggage-cart",
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/airport/side/baggage-cart.png",
+     "width": 133,
+     "height": 67,
+     "mask": "./assets/free/warlike/airport/masks/side/baggage-cart.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/airport/top/baggage-cart.png",
+     "width": 51,
+     "height": 133,
+     "mask": "./assets/free/warlike/airport/masks/top/baggage-cart.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/airport/iso/baggage-cart.png",
+     "width": 113,
+     "height": 102,
+     "mask": "./assets/free/warlike/airport/masks/iso/baggage-cart.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-airport-stairs-truck",
+   "name": "Escalier d'embarquement automoteur",
+   "category": "Vehicles",
+   "role": "stairs",
+   "glb": {
+    "url": "./assets/free/warlike/airport/stairs-truck.glb",
+    "bytes": 237168,
+    "sha256": "7867547e514f8e0f56bcdafaadec4466039c5368a57eef3a12533f3802d294cf",
+    "triangles": 4216
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/airport/lod1/stairs-truck.glb",
+     "bytes": 145676,
+     "sha256": "249f6d0e55d5a4bdb2e70f6111c0d5d468170d36e92e9af094e549329035fc03",
+     "triangles": 2504
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/airport/lod2/stairs-truck.glb",
+     "bytes": 97572,
+     "sha256": "7ac1a2ff8a5a819fec92a4e8289ea2065a304f024c57d873623d6f33d528c87f",
+     "triangles": 1552
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/airport/damaged/stairs-truck.glb",
+    "bytes": 227672,
+    "sha256": "1b6827afa1b823e5f62ee871cb5e64e2c3e168b930367590510dbacbfc59e845"
+   },
+   "size": {
+    "width": 2.284,
+    "height": 6.44,
+    "length": 8.34
+   },
+   "bounds": {
+    "min": [
+     -1.142,
+     0,
+     -5.1
+    ],
+    "max": [
+     1.142,
+     6.44,
+     3.24
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_L",
+     "parent": "Hull",
+     "pivot": [
+      0.97,
+      0.4,
+      2.2
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_L1",
+     "parent": "Steer_L",
+     "pivot": [
+      0.97,
+      0.4,
+      2.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L2",
+     "parent": "Hull",
+     "pivot": [
+      0.97,
+      0.4,
+      -1.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.97,
+      0.4,
+      2.2
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_R1",
+     "parent": "Steer_R",
+     "pivot": [
+      -0.97,
+      0.4,
+      2.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R2",
+     "parent": "Hull",
+     "pivot": [
+      -0.97,
+      0.4,
+      -1.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Stairs",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1,
+      1.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.2,
+      2.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Door",
+     "parent": "Stairs",
+     "pivot": [
+      0,
+      4.34,
+      -5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passengers",
+     "parent": "Stairs",
+     "pivot": [
+      0,
+      1.1,
+      1.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      -0.8,
+      0.7,
+      -3.1
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1.2,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_L2",
+      "Wheel_R1",
+      "Wheel_R2"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.6,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_L2",
+      "Wheel_R1",
+      "Wheel_R2"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer_L",
+      "Steer_R"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Paint3",
+     "color": "#55585c"
+    },
+    {
+     "name": "Paint1",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Paint2",
+     "color": "#1f4f8f"
+    }
+   ],
+   "animatorController": "warlike-structure-controller-baggage-cart",
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/airport/side/stairs-truck.png",
+     "width": 268,
+     "height": 211,
+     "mask": "./assets/free/warlike/airport/masks/side/stairs-truck.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/airport/top/stairs-truck.png",
+     "width": 74,
+     "height": 268,
+     "mask": "./assets/free/warlike/airport/masks/top/stairs-truck.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/airport/iso/stairs-truck.png",
+     "width": 230,
+     "height": 285,
+     "mask": "./assets/free/warlike/airport/masks/iso/stairs-truck.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-airport-apron-light-mast",
+   "name": "Mât d'éclairage de piste",
+   "category": "Props",
+   "role": "lighting",
+   "glb": {
+    "url": "./assets/free/warlike/airport/apron-light-mast.glb",
+    "bytes": 182232,
+    "sha256": "7a5a70873bbc3dbc6a1062b5fc9306eab6e600f9274b4c295f7fb7bf05146c34",
+    "triangles": 3248
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/airport/lod1/apron-light-mast.glb",
+     "bytes": 181760,
+     "sha256": "7d8381effc71decfecf84a4e850bab1a9b4e46335ad8c2b28ebdc03785190817",
+     "triangles": 3236
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/airport/lod2/apron-light-mast.glb",
+     "bytes": 54380,
+     "sha256": "0904d50131386517d33a8eeca7143127338b596ea0e677df7dc66479f2320d4f",
+     "triangles": 916
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/airport/damaged/apron-light-mast.glb",
+    "bytes": 167140,
+    "sha256": "4e57744e048e842cc202c50243252e616417e7323f6ecb465f2cf3069ac90574"
+   },
+   "size": {
+    "width": 3.2,
+    "height": 18.4,
+    "length": 1.6
+   },
+   "bounds": {
+    "min": [
+     -1.6,
+     0,
+     -0.8
+    ],
+    "max": [
+     1.6,
+     18.4,
+     0.8
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Crown",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      18,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light",
+     "parent": "Crown",
+     "pivot": [
+      0,
+      17.6,
+      0.5
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "CrownLower",
+     "duration": 6,
+     "loop": false,
+     "nodes": [
+      "Crown"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Concrete",
+     "color": "#8a8d8f"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    }
+   ],
+   "animatorController": "warlike-structure-controller-apron-light-mast",
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/airport/side/apron-light-mast.png",
+     "width": 52,
+     "height": 589,
+     "mask": "./assets/free/warlike/airport/masks/side/apron-light-mast.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/airport/top/apron-light-mast.png",
+     "width": 102,
+     "height": 52,
+     "mask": "./assets/free/warlike/airport/masks/top/apron-light-mast.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/airport/iso/apron-light-mast.png",
+     "width": 90,
+     "height": 544,
+     "mask": "./assets/free/warlike/airport/masks/iso/apron-light-mast.png"
+    }
+   }
+  }
+ ]
+}

@@ -12,6 +12,7 @@ import {STRUCTURES,STRUCTURE_MATERIALS} from './warlike-vehicles/structures.mjs'
 import {AIRCRAFT,SHIPS} from './warlike-vehicles/airnaval.mjs';
 import {ROLLING_STOCK,RAIL_ACCESSORIES,RAIL_MATERIALS} from './warlike-vehicles/rail.mjs';
 import {DRONES,ARTILLERY} from './warlike-vehicles/drones.mjs';
+import {AIRPORT,AIRPORT_MATERIALS} from './warlike-vehicles/airport.mjs';
 // Civil liveries: body, band and doors, roof and ends.
 export const LIVERIES={'livrée · rouge':{Paint1:'#b3261e',Paint2:'#e8e2d0',Paint3:'#2b2d30'},'livrée · bleu':{Paint1:'#1f4f8f',Paint2:'#e8e6df',Paint3:'#3a3d42'},'livrée · vert':{Paint1:'#2f6b4f',Paint2:'#e0b020',Paint3:'#2b2d30'},'livrée · jaune':{Paint1:'#e0b020',Paint2:'#2b2d30',Paint3:'#4a4d50'},'livrée · blanc':{Paint1:'#e8e6df',Paint2:'#1f8f7a',Paint3:'#4a4d50'},'livrée · gris':{Paint1:'#6f7780',Paint2:'#c2462a',Paint3:'#2b2d30'}};
 const root=join(dirname(fileURLToPath(import.meta.url)),'..','..'),check=process.argv.includes('--check');
@@ -28,9 +29,11 @@ export const COLLECTIONS=[
  {folder:'military-drones',family:{id:'drones',lot:'MIL.08',name:'Drones et robots',vehicles:DRONES.map(s=>({...s,category:'Vehicles'}))},prefix:'warlike-drone-',module:'warlike-drones',symbol:'warlikeDrone',pack:'warlike-military-drones',label:'Drones et robots',ruin:'épave',origin:'on the ground (on the keel for the sea drone)',
   motion:'in place: no clip moves Hull; the engine flies, drives or sails the drone',lodFar:1,about:'aerial, ground and sea drones in independent parts (rotors, gimbals, payloads, masts), three levels of detail, a wreck'},
  {folder:'military-artillery',family:{id:'artillery',lot:'MIL.04',name:'Artillerie',vehicles:ARTILLERY.map(s=>({...s,category:'Vehicles'}))},prefix:'warlike-artillery-',module:'warlike-artillery',symbol:'warlikeArtillery',pack:'warlike-military-artillery',label:'Artillerie',ruin:'épave',origin:'on the ground, at the centre of the vehicle',
-  motion:'in place: no clip moves Hull; the engine moves the vehicle',lodFar:1,about:'towed and self-propelled guns, air defence and rocket launcher in independent parts, three levels of detail, a wreck'}];
+  motion:'in place: no clip moves Hull; the engine moves the vehicle',lodFar:1,about:'towed and self-propelled guns, air defence and rocket launcher in independent parts, three levels of detail, a wreck'},
+ {folder:'airport',family:{id:'airport',lot:'AIR.01',name:'Aéroport',kind:'structure',vehicles:AIRPORT.map(s=>({crew:0,...s,materials:{...AIRPORT_MATERIALS,Paint1:{color:'#d9d6cc'},Paint2:{color:'#1f4f8f'},Paint3:{color:'#55585c'},...(s.materials||{})}}))},prefix:'warlike-airport-',module:'warlike-airport',symbol:'warlikeAirport',pack:'warlike-airport',label:'Aéroport',ruin:'épave',origin:'on the ground',
+  motion:'in place: no clip moves Hull; the engine flies and taxis the aircraft and drives the service vehicles',lodFar:4,theme:'city',universe:'civil-transport',games:['city-builder','simulation'],palettes:LIVERIES,about:'an airliner, a terminal, a jet bridge, a runway and apron vehicles in independent parts, three levels of detail, a wreck'}];
 if(process.argv[1]===fileURLToPath(import.meta.url)){const stale=[],write=(file,content,label)=>{if(check){if(!existsSync(file)||Buffer.compare(readFileSync(file),Buffer.from(content)))stale.push(label)}else{mkdirSync(dirname(file),{recursive:true});writeFileSync(file,content)}};
- for(const C of COLLECTIONS){const DIR='assets/free/warlike/'+C.folder,out=join(root,DIR),structures=C.family.kind==='structure'&&C.folder!=='rail';
+ for(const C of COLLECTIONS){const DIR='assets/free/warlike/'+C.folder,out=join(root,DIR),structures=C.family.kind==='structure'&&!['rail','airport'].includes(C.folder);
  const read=(f,d)=>existsSync(join(out,f))?JSON.parse(readFileSync(join(out,f),'utf8')):d,atlas=read('previews/atlas.json',{}).items||{},sizes=read('sprites.json',{}),has=n=>Object.hasOwn(atlas,n)||existsSync(join(out,'previews',n));
  const built=C.family.vehicles.map(spec=>{const b=buildVehicle(C.family,spec);if(b.main.triangles>TRIANGLE_BUDGET)throw Error(spec.id+' dépasse son budget : '+b.main.triangles);
   write(join(out,spec.id+'.glb'),b.main.glb,spec.id);b.lods.forEach((l,i)=>write(join(out,'lod'+(i+1),spec.id+'.glb'),l.glb,'lod'+(i+1)+'/'+spec.id));write(join(out,'damaged',spec.id+'.glb'),b.damaged.glb,'damaged/'+spec.id);

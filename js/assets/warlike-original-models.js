@@ -8546,22 +8546,75 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "simulation",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.3824,
-   0.5921,
+   0.4841,
    1
   ],
   "placeSize": [
    172,
-   266,
+   217,
    449
   ],
-  "triangles": 1228,
+  "triangles": 5836,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/excavator.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/excavator.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Drive",
+   "Reverse",
+   "Slew",
+   "Dig"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Track_L",
+   "Wheel_L1",
+   "Wheel_L2",
+   "Wheel_L3",
+   "Wheel_L4",
+   "Wheel_L5",
+   "Wheel_L6",
+   "Sprocket_L",
+   "Idler_L",
+   "Roller_L1",
+   "Roller_L2",
+   "Roller_L3",
+   "Track_R",
+   "Wheel_R1",
+   "Wheel_R2",
+   "Wheel_R3",
+   "Wheel_R4",
+   "Wheel_R5",
+   "Wheel_R6",
+   "Sprocket_R",
+   "Idler_R",
+   "Roller_R1",
+   "Roller_R2",
+   "Roller_R3",
+   "Upper",
+   "Boom",
+   "Stick",
+   "Bucket"
+  ],
+  "sockets": [
+   "Socket_Exhaust",
+   "Socket_Light_L",
+   "Socket_Light_R",
+   "Socket_Driver",
+   "Socket_Camera_Cockpit",
+   "Socket_Tool",
+   "Socket_Tow"
+  ],
+  "rebuiltFrom": "excavator",
+  "formerRecipe": "./assets/procedural/warlike/excavator.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/excavator.glb",
+   "bytes": 96240,
+   "sha256": "d6554f21e7b40a2e1b040c67bb3b9641e7783edc4065bf328d20ef03d848596e"
+  },
+  "bytes": 361632,
+  "sha256": "2a3a7fdfb5978c1f457c77e61abfea86004a74d6e1b0116f21e005fb52c73b6f"
  },
  {
   "id": "warlike-kit2-cement-mixer",
@@ -8575,22 +8628,61 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "simulation",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.3373,
-   0.4672,
+   0.4072,
    1
   ],
   "placeSize": [
    172,
-   238,
+   207,
    509
   ],
-  "triangles": 772,
+  "triangles": 6092,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/cement-mixer.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/cement-mixer.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Drive",
+   "Reverse",
+   "Steer",
+   "DoorsOpen",
+   "DrumSpin",
+   "ChuteSwing"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Door_L",
+   "Door_R",
+   "SteeringWheel",
+   "Wheel_L1",
+   "Wheel_R1",
+   "Wheel_L2",
+   "Wheel_R2",
+   "Wheel_L3",
+   "Wheel_R3",
+   "Drum",
+   "Chute"
+  ],
+  "sockets": [
+   "Socket_Light_L",
+   "Socket_Light_R",
+   "Socket_Exhaust",
+   "Socket_Driver",
+   "Socket_Passenger",
+   "Socket_Camera_Cockpit",
+   "Socket_Tow",
+   "Socket_Cargo"
+  ],
+  "rebuiltFrom": "cement-mixer",
+  "formerRecipe": "./assets/procedural/warlike/cement-mixer.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/cement-mixer.glb",
+   "bytes": 63032,
+   "sha256": "bad8a6579a87eee7696436db934eaad0a6251c4d7debffb7e31c0a84f02f3c48"
+  },
+  "bytes": 354332,
+  "sha256": "05c7430f6536d80a0e6273832015e2f8739c135daa621fee7321d757f22ea71f"
  },
  {
   "id": "warlike-kit2-speedboat",

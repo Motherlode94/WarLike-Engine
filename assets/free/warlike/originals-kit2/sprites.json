@@ -301,12 +301,12 @@
  },
  "cement-mixer": {
   "iso": {
-   "height": 186,
-   "pixelsPerMetre": 32.5107,
+   "height": 180,
+   "pixelsPerMetre": 33.4044,
    "width": 230
   },
   "side": {
-   "height": 118,
+   "height": 108,
    "pixelsPerMetre": 27.7753,
    "width": 230
   }
@@ -445,12 +445,12 @@
  },
  "excavator": {
   "iso": {
-   "height": 152,
-   "pixelsPerMetre": 34.8368,
+   "height": 142,
+   "pixelsPerMetre": 35.0736,
    "width": 230
   },
   "side": {
-   "height": 146,
+   "height": 120,
    "pixelsPerMetre": 31.4867,
    "width": 230
   }

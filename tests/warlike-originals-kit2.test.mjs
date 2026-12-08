@@ -65,7 +65,7 @@ test('vehicles have real-world sizes next to a 1.83 m character',async()=>{
 });
 
 test('Kit 2 vehicles rebuilt in place keep their identifier, path, origin, orientation and footprint',()=>{
- const rebuilt=kit.filter(a=>a.rebuiltFrom);assert.deepEqual(rebuilt.map(a=>a.id.replace('warlike-kit2-','')).sort(),Object.keys(KIT2_UPGRADES).sort());assert.ok(rebuilt.length>=27);
+ const rebuilt=kit.filter(a=>a.rebuiltFrom);assert.deepEqual(rebuilt.map(a=>a.id.replace('warlike-kit2-','')).sort(),Object.keys(KIT2_UPGRADES).sort());assert.ok(rebuilt.length>=29);
  for(const a of rebuilt){const id=a.id.replace('warlike-kit2-','');assert.equal(a.url,'./assets/free/warlike/originals-kit2/'+id+'.glb');assert.equal(a.pack,'originals-kit2');assert.equal(a.category,'Vehicles');
   const b=readFileSync(file(a.url)),g=parseGlb(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength)),old=buildProceduralMesh(warlikeOriginals.find(x=>x.id===id).recipe).bounds;
   // The historical model is kept, byte for byte the file main had at this path before the replacement.

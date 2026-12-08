@@ -60,3 +60,11 @@ aucune logique de tir ni de dégâts.
 ## Non certifié
 
 Aucun rendu navigateur, aucune mesure de performance en jeu, aucune vérification R2/CDN.
+
+## Contraste pour la caméra RTS
+
+Retour pris en compte après la première livraison du lot : taches de camouflage plus grandes (`camo` 0,62 au lieu de 0,9),
+deuxième peinture plus sombre et troisième plus claire, train de roulement et chenilles plus sombres, métal nu plus clair,
+vitrages plus bleus (`CONTRAST` dans le générateur). Les palettes d'armées recolorent toujours `Paint1` à `Paint3` comme
+sur les premiers véhicules. Les GLB de ce lot ont donc changé entre le commit `1b37f62` et le commit suivant ; aucun
+autre lot n'est touché.

@@ -16,12 +16,13 @@ import {warlikeRailModels3d} from './warlike-rail.js';
 import {warlikeDroneModels3d} from './warlike-drones.js';
 import {warlikeArtilleryModels3d} from './warlike-artillery.js';
 import {warlikeAirportModels3d} from './warlike-airport.js';
+import {warlikeMotorcycleModels3d} from './warlike-motorcycles.js';
 import {warlikeCreatureModels3d} from './warlike-creatures.js';
 // WarLike static glTF 2.0 GLB mesh loader. No eval, scripts or external binary executables.
 // Supports embedded GLB, node hierarchy/TRS, material baseColorFactor, triangle indices.
 // The three bundled CC0 libraries (about 5 MB of catalog) are inserted at the front by
 // ensureBundledModels(); the WarLike and Khronos reference models are always present.
-export const realModels3d=[...warlikeOriginalModels3d,...warlikeCharacterModels3d,...warlikeMilitaryModels3d,...warlikeVehicleModels3d,...warlikeStructureModels3d,...warlikeAircraftModels3d,...warlikeShipModels3d,...warlikeRailModels3d,...warlikeDroneModels3d,...warlikeArtilleryModels3d,...warlikeAirportModels3d,...warlikeCreatureModels3d,
+export const realModels3d=[...warlikeOriginalModels3d,...warlikeCharacterModels3d,...warlikeMilitaryModels3d,...warlikeVehicleModels3d,...warlikeStructureModels3d,...warlikeAircraftModels3d,...warlikeShipModels3d,...warlikeRailModels3d,...warlikeDroneModels3d,...warlikeArtilleryModels3d,...warlikeAirportModels3d,...warlikeMotorcycleModels3d,...warlikeCreatureModels3d,
  {id:'real-specular-test',name:'Specular Material Test',category:'Props',shape:'glb',scale:1,url:'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/SpecularTest/glTF-Binary/SpecularTest.glb',license:'CC-BY-4.0 • Ed Mackey'},
  {id:'real-normal-tangent-test',name:'Normal Map Geometry Reference',category:'Props',shape:'glb',scale:1,url:'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/NormalTangentTest/glTF-Binary/NormalTangentTest.glb',license:'CC0 • Ed Mackey'},
  {id:'real-texture-coordinate-test',name:'Textured Geometry Reference',category:'Props',shape:'glb',scale:1,url:'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/TextureCoordinateTest/glTF-Binary/TextureCoordinateTest.glb',license:'CC0 • Ed Mackey'},

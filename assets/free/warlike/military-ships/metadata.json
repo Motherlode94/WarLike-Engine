@@ -329,6 +329,12 @@
     "bytes": 171696,
     "sha256": "fcf5c5775ddde5062d8ee1159326974fc954c9b2e1d9748675b7de8fac480db4"
    },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-ships/damaged-light/patrol-boat.glb",
+    "bytes": 193328,
+    "sha256": "0aff82fd3cb2dd7c84af3436a09c964fd612f956244897896abecf986cc10045",
+    "triangles": 3294
+   },
    "size": {
     "width": 4.822,
     "height": 6.5,
@@ -676,6 +682,12 @@
     "bytes": 98572,
     "sha256": "c7de45a59ee9c153c02e04ff8e07935ea546f57b08067a49c03c34b534cdf0ea"
    },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-ships/damaged-light/assault-rib.glb",
+    "bytes": 111532,
+    "sha256": "3152deed79b0975db306ae5768e07884a8f269dcf2ad6344d19a71f3da4488cd",
+    "triangles": 1842
+   },
    "size": {
     "width": 2.84,
     "height": 2.43,
@@ -934,6 +946,12 @@
     "url": "./assets/free/warlike/military-ships/damaged/landing-craft.glb",
     "bytes": 252664,
     "sha256": "4b5c28df00b912fab8eca0f01bf0ac59c38d1709c272af22cb806f97168654e1"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-ships/damaged-light/landing-craft.glb",
+    "bytes": 276080,
+    "sha256": "1fd72a2e628db44946fd28c9e62f37ce7ad38326f67be2ad61d3641912b5e5c1",
+    "triangles": 4738
    },
    "size": {
     "width": 6.28,
@@ -1219,6 +1237,12 @@
     "url": "./assets/free/warlike/military-ships/damaged/corvette.glb",
     "bytes": 332712,
     "sha256": "739966b65585043448b50e8b73496941407d7879685619d21c865f471ffedf71"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-ships/damaged-light/corvette.glb",
+    "bytes": 356856,
+    "sha256": "722509c7f67e2983356312f28bd5a15339522f73e1d1993d1d0f0d9719d76130",
+    "triangles": 6248
    },
    "size": {
     "width": 8.05,
@@ -1576,6 +1600,12 @@
     "url": "./assets/free/warlike/military-ships/damaged/attack-submarine.glb",
     "bytes": 210212,
     "sha256": "ec78ffbc67f52054a6c37a9750d03e97bdc21f6e32003df5176cc6a8d2e1b0e4"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-ships/damaged-light/attack-submarine.glb",
+    "bytes": 218440,
+    "sha256": "32bb07b2d30268abdc6c8019ff1524d2759cf4e38dd10e8788176bed6ac648e8",
+    "triangles": 3782
    },
    "size": {
     "width": 5.2,

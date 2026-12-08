@@ -53,9 +53,11 @@ export function buildVehicle(family,spec){const full=make(spec,{detail:1}),nodes
  const controller=controllerFor(spec,full.clips,kind),clipMeta=full.clips.map(c=>({name:c.name,duration:c.duration,loop:!!c.loop,nodes:[...new Set(c.tracks.map(t=>t.node))]})),r3=p=>p.map(x=>+x.toFixed(4));
  const nodeMeta=nodes.map(n=>({name:n.name,parent:n.parent||null,pivot:r3(n.pivot),kind:n.name.startsWith('Socket_')?'socket':meshNodes.has(n.name)?'part':'pivot'})),materials=[...new Set([...full.v.m.groups.values()].filter(g=>g.indices.length).map(g=>g.material))].map(name=>({name,color:full.v.matInfo[name].color}));
  const main=write(full,{lod:0}),lods=LOD_DETAILS.map((detail,i)=>write(make(spec,{detail}),{lod:i+1,lodOf:spec.id})),damaged=write(make(spec,{detail:1,damaged:true}),{damaged:true,variantOf:spec.id,clips:[]});
- return {family,spec,info,main,lods,damaged,controller,clipMeta,nodeMeta,materials}}
+ // Intermediate state between the master and the wreck: same nodes, pivots, sockets and clips.
+ const damagedLight=write(make(spec,{detail:1,light:true}),{damagedLight:true,variantOf:spec.id});
+ return {family,spec,info,main,lods,damaged,damagedLight,controller,clipMeta,nodeMeta,materials}}
 const atlasOf=()=>{const f=join(root,DIR,'previews/atlas.json');return existsSync(f)?JSON.parse(readFileSync(f,'utf8')).items||{}:{}};
-function entry({family,spec,info,main,lods,damaged,controller},atlas){const size=main.size,longest=Math.max(...size),has=n=>Object.hasOwn(atlas,n)||existsSync(join(root,DIR,'previews',n));
+function entry({family,spec,info,main,lods,damaged,damagedLight,controller},atlas){const size=main.size,longest=Math.max(...size),has=n=>Object.hasOwn(atlas,n)||existsSync(join(root,DIR,'previews',n));
  return {id:'warlike-vehicle-'+spec.id,name:spec.name,category:'Vehicles',shape:'glb',url:'./'+DIR+'/'+spec.id+'.glb',license:'CC0-1.0',author:'WarLike',collection:'WarLike Originals',pack:'warlike-military-'+family.id,packName:'WarLike Originals · '+family.name,theme:'military',
   sourceUrl:'https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles',normalizedSize:size.map(v=>+(v/longest).toFixed(4)),placeSize:size.map(v=>Math.round(v*64)),triangles:main.triangles,
   ...(has(spec.id+'.webp')?{thumbnailUrl:'./'+DIR+'/previews/'+spec.id+'.webp'}:{}),animationClips:info.clips,textureFiles:[],materialPalettes:PALETTES,
@@ -66,20 +68,21 @@ function entry({family,spec,info,main,lods,damaged,controller},atlas){const size
   collider:{shape:'box',size:size.map(v=>+v.toFixed(2)),center:[0,+(size[1]/2).toFixed(2),+((main.min[2]+main.max[2])/2).toFixed(2)]},
   lods:lods.map((l,i)=>({level:i+1,url:'./'+DIR+'/lod'+(i+1)+'/'+spec.id+'.glb',triangles:l.triangles,distance:LOD_DISTANCES[i],bytes:l.glb.length,sha256:sha(l.glb)})),
   damaged:{id:'warlike-vehicle-'+spec.id+'-damaged',url:'./'+DIR+'/damaged/'+spec.id+'.glb',triangles:damaged.triangles},
+  damagedLight:{url:'./'+DIR+'/damaged-light/'+spec.id+'.glb',triangles:damagedLight.triangles,bytes:damagedLight.glb.length,sha256:sha(damagedLight.glb)},
   // Exact file a loader must receive at this path, and the default Animator Controller (shared when clips match).
   bytes:main.glb.length,sha256:sha(main.glb),animatorController:controller.id,nativePrefab:prefab('warlike-vehicle-'+spec.id,spec.name,size)}}
 // Prefab in the engine's native format: dropped in a scene, it is the model with its Animator Controller in place.
 export const prefab=(id,name,size)=>({id:id+'-prefab',name,mode:'3d',version:1,components:{type:'mesh3d',assetId:id,model3dId:id,meshShape:'glb',x:0,y:0,w:Math.round(size[0]*64),h:Math.round(size[1]*64),depth3d:Math.round(size[2]*64),elevation3d:0,rotation:0,color:'#ffffff',
   animationAuto:false,animationPreview:false,collision3d:false,collider3d:{enabled:false,shape:'box',width:+size[0].toFixed(2),height:+size[1].toFixed(2),depth:+size[2].toFixed(2),offsetX:0,offsetY:0,offsetZ:0}},validation:{nativeFormat:true,visual:false,physics:false,scaleCalibrated:true}});
 // The wreck is a model of its own in the catalogue (static, same pack).
-const wreckEntry=(b,atlas)=>{const e=entry(b,atlas),size=b.damaged.size,longest=Math.max(...size),name=b.spec.id+'-damaged.webp',has=Object.hasOwn(atlas,name)||existsSync(join(root,DIR,'previews',name));const {lods,damaged,thumbnailUrl,animatorController,nativePrefab,...rest}=e;void lods;void damaged;void thumbnailUrl;void animatorController;void nativePrefab;
+const wreckEntry=(b,atlas)=>{const e=entry(b,atlas),size=b.damaged.size,longest=Math.max(...size),name=b.spec.id+'-damaged.webp',has=Object.hasOwn(atlas,name)||existsSync(join(root,DIR,'previews',name));const {lods,damaged,damagedLight,thumbnailUrl,animatorController,nativePrefab,...rest}=e;void lods;void damaged;void damagedLight;void thumbnailUrl;void animatorController;void nativePrefab;
  return {...rest,id:e.id+'-damaged',name:b.spec.name+' (épave)',url:'./'+DIR+'/damaged/'+b.spec.id+'.glb',triangles:b.damaged.triangles,normalizedSize:size.map(v=>+(v/longest).toFixed(4)),placeSize:size.map(v=>Math.round(v*64)),...(has?{thumbnailUrl:'./'+DIR+'/previews/'+name}:{}),animationClips:[],variantOf:e.id,primitives:b.damaged.primitives,bytes:b.damaged.glb.length,sha256:sha(b.damaged.glb),
   taxonomy:{...e.taxonomy,variant:'damaged'}}};
 if(process.argv[1]===fileURLToPath(import.meta.url)){const stale=[],built=[],out=join(root,DIR);
  const write=(file,content,label)=>{if(check){if(!existsSync(file)||Buffer.compare(readFileSync(file),Buffer.from(content)))stale.push(label)}else{mkdirSync(dirname(file),{recursive:true});writeFileSync(file,content)}};
  for(const family of FAMILIES)for(const spec of family.vehicles.filter(s=>!only||s.id.startsWith(only))){const b=buildVehicle(family,spec);built.push(b);
   if(b.main.triangles>TRIANGLE_BUDGET)throw Error(spec.id+' dépasse son budget : '+b.main.triangles);
-  write(join(out,spec.id+'.glb'),b.main.glb,spec.id);b.lods.forEach((l,i)=>write(join(out,'lod'+(i+1),spec.id+'.glb'),l.glb,'lod'+(i+1)+'/'+spec.id));write(join(out,'damaged',spec.id+'.glb'),b.damaged.glb,'damaged/'+spec.id);
+  write(join(out,spec.id+'.glb'),b.main.glb,spec.id);b.lods.forEach((l,i)=>write(join(out,'lod'+(i+1),spec.id+'.glb'),l.glb,'lod'+(i+1)+'/'+spec.id));write(join(out,'damaged',spec.id+'.glb'),b.damaged.glb,'damaged/'+spec.id);write(join(out,'damaged-light',spec.id+'.glb'),b.damagedLight.glb,'damaged-light/'+spec.id);
   console.log(spec.id.padEnd(20),String(b.main.triangles).padStart(5),'triangles (LOD :',b.lods.map(l=>l.triangles).join(', ')+' ; épave :',b.damaged.triangles+')',String(b.info.parts.length).padStart(3),'pièces',String(b.info.clips.length).padStart(2),'clips',(b.main.glb.length/1024).toFixed(0)+' Ko')}
  if(!only){const atlas=atlasOf(),spritesFile=join(root,DIR,'sprites.json'),sizes=existsSync(spritesFile)?JSON.parse(readFileSync(spritesFile,'utf8')):{},sprites=[];
   write(join(root,'js/assets/warlike-vehicles.js'),'// Generated by scripts/assets/build-warlike-vehicles.mjs: do not edit by hand.\n// WarLike Originals · Véhicules militaires: rigid vehicles made of independent nodes, with clips, three levels of detail and a wreck.\n'+
@@ -94,7 +97,7 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){const stale=[],built=[],out
    maskEncoding:'masks/<view>/<id>.png has the size of the sprite: R, G, B = coverage of Paint1, Paint2, Paint3; Insignia = white (min of R, G, B)',palettes:PALETTES,
    controllers:[...controllers.values()].map(c=>({id:c.id,states:c.graph.states.map(s=>s.name),parameters:c.graph.parameters})),
    models:built.map(b=>({id:'warlike-vehicle-'+b.spec.id,name:b.spec.name,family:b.family.id,lot:b.family.lot,role:b.spec.role,glb:{url:'./'+DIR+'/'+b.spec.id+'.glb',bytes:b.main.glb.length,sha256:sha(b.main.glb),triangles:b.main.triangles},
-    lods:b.lods.map((l,i)=>({level:i+1,url:'./'+DIR+'/lod'+(i+1)+'/'+b.spec.id+'.glb',bytes:l.glb.length,sha256:sha(l.glb),triangles:l.triangles})),wreck:{url:'./'+DIR+'/damaged/'+b.spec.id+'.glb',bytes:b.damaged.glb.length,sha256:sha(b.damaged.glb)},
+    lods:b.lods.map((l,i)=>({level:i+1,url:'./'+DIR+'/lod'+(i+1)+'/'+b.spec.id+'.glb',bytes:l.glb.length,sha256:sha(l.glb),triangles:l.triangles})),wreck:{url:'./'+DIR+'/damaged/'+b.spec.id+'.glb',bytes:b.damaged.glb.length,sha256:sha(b.damaged.glb)},damagedLight:{url:'./'+DIR+'/damaged-light/'+b.spec.id+'.glb',bytes:b.damagedLight.glb.length,sha256:sha(b.damagedLight.glb),triangles:b.damagedLight.triangles},
     size:{width:+b.main.size[0].toFixed(3),height:+b.main.size[1].toFixed(3),length:+b.main.size[2].toFixed(3)},bounds:{min:b.main.min.map(v=>+v.toFixed(3)),max:b.main.max.map(v=>+v.toFixed(3))},
     nodes:b.nodeMeta,clips:b.clipMeta,materials:b.materials,animatorController:b.controller.id,
     sprites:Object.fromEntries(['side','top','iso'].filter(v=>sizes[b.spec.id]?.[v]).map(v=>[v,{url:'./'+DIR+'/'+v+'/'+b.spec.id+'.png',width:sizes[b.spec.id][v][0],height:sizes[b.spec.id][v][1],...(masks&&existsSync(join(root,DIR,'masks',v,b.spec.id+'.png'))?{mask:'./'+DIR+'/masks/'+v+'/'+b.spec.id+'.png'}:{})}]))}))},null,1)+'\n','metadata.json');

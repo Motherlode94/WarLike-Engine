@@ -472,6 +472,12 @@
     "bytes": 140068,
     "sha256": "7d0969615f420dea39ff8ef14a9c81975dfbafcb367ad943b87bbab80d2f6602"
    },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-structures/damaged-light/watchtower.glb",
+    "bytes": 149324,
+    "sha256": "7b2351b7a9bbf468c205eb7d16ba95f750e4f8df70f910a0393c7e7188879fdb",
+    "triangles": 2684
+   },
    "size": {
     "width": 4.25,
     "height": 9.607,
@@ -654,6 +660,12 @@
     "url": "./assets/free/warlike/military-structures/damaged/bunker.glb",
     "bytes": 136484,
     "sha256": "b72c58df601d02d09bed4df72d8717bed8207ee113515a5043a1ac7392c5d780"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-structures/damaged-light/bunker.glb",
+    "bytes": 168124,
+    "sha256": "9d080a10f20c7cf0032939d5c64f95af42502ffd7488909cbf1119fc5d03ba6d",
+    "triangles": 2860
    },
    "size": {
     "width": 9.2,
@@ -839,6 +851,12 @@
     "url": "./assets/free/warlike/military-structures/damaged/checkpoint.glb",
     "bytes": 129684,
     "sha256": "1cc3847665c5e8671fa08caafb2a15a00ba93a77adb38805d99f0a72d94e7919"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-structures/damaged-light/checkpoint.glb",
+    "bytes": 137056,
+    "sha256": "eff5ee6ef3e987f4189fe3c3e199bc6094956d7ca06ccc9cb0bbff9b2a572153",
+    "triangles": 2236
    },
    "size": {
     "width": 10.8,
@@ -1044,6 +1062,12 @@
     "url": "./assets/free/warlike/military-structures/damaged/sandbag-nest.glb",
     "bytes": 261276,
     "sha256": "deea2fbe6df8e03bce7d866b24efb7bfb50e7f98493c84a824bab60395b3df56"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-structures/damaged-light/sandbag-nest.glb",
+    "bytes": 291184,
+    "sha256": "9ad22ddd734c068b05532f4f81b27b2896df321920d79ca509637addce8ba55d",
+    "triangles": 5164
    },
    "size": {
     "width": 4.011,
@@ -1256,6 +1280,12 @@
     "bytes": 102036,
     "sha256": "2b022829e9a2c1cff376a65d4ce884817600200bcecd6b54958011e4b5f491b1"
    },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-structures/damaged-light/barracks-tent.glb",
+    "bytes": 114800,
+    "sha256": "8e779dcca6353c6fe03d69332e37170609338e318bca2dc4e9e4b6c2934fae77",
+    "triangles": 2034
+   },
    "size": {
     "width": 11.71,
     "height": 4.61,
@@ -1420,6 +1450,12 @@
     "url": "./assets/free/warlike/military-structures/damaged/command-post.glb",
     "bytes": 113428,
     "sha256": "e0138b01e771d80170f0499594410af6326da49f41167d65709e885ec6176859"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-structures/damaged-light/command-post.glb",
+    "bytes": 119892,
+    "sha256": "a946606cc8c43828be84f98777e0ef49d926ba03d7b9f1aab8a48030b6cf8d9d",
+    "triangles": 2114
    },
    "size": {
     "width": 10.636,
@@ -1603,6 +1639,12 @@
     "url": "./assets/free/warlike/military-structures/damaged/radar-station.glb",
     "bytes": 115336,
     "sha256": "ebc274dcf86d26b0015aec1f1dd7de0d905f672c01734d54e31a6ccbe1da1a4a"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-structures/damaged-light/radar-station.glb",
+    "bytes": 119272,
+    "sha256": "9fbf0246f45abf27cce42d3a5e04861b87d370f83bb8d2614ff82a104e966998",
+    "triangles": 1936
    },
    "size": {
     "width": 9.8,
@@ -1815,6 +1857,12 @@
     "bytes": 115860,
     "sha256": "2d4592275e51b78f4a1b5e29f27d8fc40f5911ca27f8fd38835dbee3da6f4b8b"
    },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-structures/damaged-light/fuel-depot.glb",
+    "bytes": 121812,
+    "sha256": "088d8d8633842061678d7c5cb65f639f8cde95400961e77d4caafff5fdddef44",
+    "triangles": 2428
+   },
    "size": {
     "width": 9.3,
     "height": 3.4,
@@ -2002,6 +2050,12 @@
     "bytes": 270708,
     "sha256": "d98a79237c563c07c48b2831aca4601dd5deaaf469e23756d5312145ec2caff4"
    },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-structures/damaged-light/ammo-depot.glb",
+    "bytes": 326456,
+    "sha256": "ff39ca2de8f391b8d8ed5850f2c3f24414afc6afe92cc9a15d7dad6fff56e7ab",
+    "triangles": 5832
+   },
    "size": {
     "width": 7.74,
     "height": 2.96,
@@ -2162,6 +2216,12 @@
     "url": "./assets/free/warlike/military-structures/damaged/vehicle-hangar.glb",
     "bytes": 162452,
     "sha256": "06e50e5d774475a70f78993c68d22822ff355debd39c13c71447bf451ecb2b22"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-structures/damaged-light/vehicle-hangar.glb",
+    "bytes": 168748,
+    "sha256": "9bddc435fb775f4468f8ada02f913186589894a3dc671fb4e45ba5a0f1ad88c1",
+    "triangles": 2788
    },
    "size": {
     "width": 17,
@@ -2374,6 +2434,12 @@
     "url": "./assets/free/warlike/military-structures/damaged/headquarters.glb",
     "bytes": 335512,
     "sha256": "6602bd709b426db561120413a156942c78c9397f9212227f1e660f39454119a5"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-structures/damaged-light/headquarters.glb",
+    "bytes": 350708,
+    "sha256": "be76f61705f6ef3ef9e2ae4aeb938d7c308d154080f9fa9ae8ad4588ff08e2db",
+    "triangles": 6028
    },
    "size": {
     "width": 19,
@@ -2588,6 +2654,12 @@
     "bytes": 123944,
     "sha256": "a4be04d4363e956f74a9b0cbf603bff36db9bd01b4ce2d553c851d7fa47fa735"
    },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-structures/damaged-light/comms-center.glb",
+    "bytes": 126920,
+    "sha256": "3df6fd1f28c627991314d3d64de00ce46265c12ed05a1952fb6a6ddecd3ac691",
+    "triangles": 2212
+   },
    "size": {
     "width": 12,
     "height": 14.124,
@@ -2778,6 +2850,12 @@
     "url": "./assets/free/warlike/military-structures/damaged/light-vehicle-factory.glb",
     "bytes": 209644,
     "sha256": "d6be41e3944a2f8547365c050c15c99fc7364bc8707281edf16c6ae22728d413"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-structures/damaged-light/light-vehicle-factory.glb",
+    "bytes": 239792,
+    "sha256": "27e2e5eae50fa1fd606f12606baa0904de1925f01051ee54a73e2d3c0c573bcd",
+    "triangles": 3992
    },
    "size": {
     "width": 21,
@@ -2990,6 +3068,12 @@
     "url": "./assets/free/warlike/military-structures/damaged/armor-factory.glb",
     "bytes": 293780,
     "sha256": "a1a460246ee0ed6d7f399170d7d2c3e063282d2e1f772631fce5bb91d9329ca5"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-structures/damaged-light/armor-factory.glb",
+    "bytes": 312752,
+    "sha256": "666d6570d57b3fb0c3d252520d14463967fbb5acc4356534d4d333bb43e7331b",
+    "triangles": 5208
    },
    "size": {
     "width": 31.5,
@@ -3225,6 +3309,12 @@
     "bytes": 134108,
     "sha256": "89ab1b20112cedf0df0dcf829830343c65aee668e3d145870855a105ff824490"
    },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-structures/damaged-light/repair-workshop.glb",
+    "bytes": 136872,
+    "sha256": "dfad2cb743796a92015eca835bea024a418811209931b89c31972c897271e966",
+    "triangles": 2224
+   },
    "size": {
     "width": 15.126,
     "height": 5,
@@ -3444,6 +3534,12 @@
     "bytes": 179024,
     "sha256": "e6a8a06c417c35e8ad0170571ad387925092fbd847e077dd2c7f3df854b9d456"
    },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-structures/damaged-light/drone-production-center.glb",
+    "bytes": 182972,
+    "sha256": "1c1b92133e02f298348215f89a9bcf73488125b4ece12fb5ade0b83f35599925",
+    "triangles": 3068
+   },
    "size": {
     "width": 14,
     "height": 10.53,
@@ -3657,6 +3753,12 @@
     "bytes": 124120,
     "sha256": "1e2b95b5e7c978abae33f93ed33c282ebf5465ed94e632b74a17ed67b37ba817"
    },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-structures/damaged-light/aircraft-hangar.glb",
+    "bytes": 132036,
+    "sha256": "0fad74faf8ec355c526c324360fe521958a5cc8eec0f2bdc8228b434fa6042e0",
+    "triangles": 2098
+   },
    "size": {
     "width": 27,
     "height": 8.21,
@@ -3869,6 +3971,12 @@
     "bytes": 155836,
     "sha256": "b42286748004553af2f6d9cba2e88b1834a5c4fbe138ed143875acea05f416e0"
    },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-structures/damaged-light/airfield-tower.glb",
+    "bytes": 158220,
+    "sha256": "82b5e26a37cd66fd4b75419acc6dee22ee6b89015d33dc744e7fc3a339e8f2d5",
+    "triangles": 2564
+   },
    "size": {
     "width": 16,
     "height": 16.82,
@@ -4060,6 +4168,12 @@
     "bytes": 182364,
     "sha256": "ac49c7cbee7981a5763c619d76afec6710394d19fc164f17bde56290b88db126"
    },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-structures/damaged-light/helipad.glb",
+    "bytes": 186492,
+    "sha256": "d2dedfc8172e7fce72797c545d4e789c9598eb677789b1b2b1f3601adaa94431",
+    "triangles": 3364
+   },
    "size": {
     "width": 18.7,
     "height": 5.094,
@@ -4238,6 +4352,12 @@
     "url": "./assets/free/warlike/military-structures/damaged/shipyard.glb",
     "bytes": 327764,
     "sha256": "efb673df29850fdea054ab34820d2f65f070367b874d6888c1c577a161026ee5"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-structures/damaged-light/shipyard.glb",
+    "bytes": 339180,
+    "sha256": "1dac61bdf04ea26c29ffe421c925cb8e1e5060df56cc0f27f2534d886b50ef03",
+    "triangles": 5832
    },
    "size": {
     "width": 28.49,
@@ -4457,6 +4577,12 @@
     "url": "./assets/free/warlike/military-structures/damaged/military-port.glb",
     "bytes": 132636,
     "sha256": "c2868f6e9821972061a499adc15461f37b46645a6bb15620d0c479cf950d53f0"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-structures/damaged-light/military-port.glb",
+    "bytes": 153192,
+    "sha256": "ebb773377283d0abb70c94efc39e6890883d92951fb03fb369c46514ed90938f",
+    "triangles": 2792
    },
    "size": {
     "width": 24,
@@ -4691,6 +4817,12 @@
     "bytes": 237676,
     "sha256": "1d190e813070dd71b62ec7399ddc8004027d976ba7cc85b0613e00dc8ca84df6"
    },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-structures/damaged-light/field-hospital.glb",
+    "bytes": 288472,
+    "sha256": "54061ee434fb098b30ff7d843965a8a76e2acc36c8295d4e69ae335165430969",
+    "triangles": 5124
+   },
    "size": {
     "width": 16.9,
     "height": 4.01,
@@ -4877,6 +5009,12 @@
     "url": "./assets/free/warlike/military-structures/damaged/logistics-warehouse.glb",
     "bytes": 176864,
     "sha256": "2ff1deae6e7be22ab7f05faa4a7b993a0894779c813cb339944eb72d7813730e"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-structures/damaged-light/logistics-warehouse.glb",
+    "bytes": 219968,
+    "sha256": "cd92f03c529cc7e08f406a9b820b1a0055e315f2deb6c8cc07ffc6d05cd131c0",
+    "triangles": 3710
    },
    "size": {
     "width": 22,
@@ -5095,6 +5233,12 @@
     "bytes": 61812,
     "sha256": "f7f44c79ff6bb9be55ecc04d588cec24d82d5483dc84848257e32732f089d8b0"
    },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-structures/damaged-light/modular-fortification.glb",
+    "bytes": 65772,
+    "sha256": "9bdda84f5c58fb37cc9c61d75871635c58d1c2046d77eb717d549050bb39c284",
+    "triangles": 1216
+   },
    "size": {
     "width": 6.24,
     "height": 3.617,
@@ -5233,6 +5377,12 @@
     "url": "./assets/free/warlike/military-structures/damaged/trench-section.glb",
     "bytes": 319632,
     "sha256": "f97d8d4b5f6ceded99e4664f5c182e28acd490edc974587ae493348a3a85e183"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-structures/damaged-light/trench-section.glb",
+    "bytes": 345236,
+    "sha256": "95968f2a93f6b7b1938c8a244e0ca639624fa74f5d39b38a46dd5472136f28c7",
+    "triangles": 6152
    },
    "size": {
     "width": 8.1,
@@ -5382,6 +5532,12 @@
     "url": "./assets/free/warlike/military-structures/damaged/mobile-bridge.glb",
     "bytes": 153732,
     "sha256": "b774c280a17ceaed6b5f90039b9e56a559a2c21726e5c6f343c61d4dc1118ea4"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-structures/damaged-light/mobile-bridge.glb",
+    "bytes": 156196,
+    "sha256": "028690e1eca6d8d1ab49c705a17ab3de6f54fa55effecfca9f26d09428db1e09",
+    "triangles": 2702
    },
    "size": {
     "width": 22.648,
@@ -5565,6 +5721,12 @@
     "bytes": 168072,
     "sha256": "99f97904d23ad078ca0725d2506a4258dee8cc616aa7fa7de04a90d54949aa24"
    },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-structures/damaged-light/hesco-wall.glb",
+    "bytes": 168524,
+    "sha256": "6f3cfa719e44c220680a4787c906f7341b1c41389ecb4df0d15b2c3e8f4fe0eb",
+    "triangles": 3008
+   },
    "size": {
     "width": 1.52,
     "height": 2.6,
@@ -5681,6 +5843,12 @@
     "url": "./assets/free/warlike/military-structures/damaged/concrete-barrier.glb",
     "bytes": 54664,
     "sha256": "2fe8b25a92340f4e9ec1c47f339bbc40ee3bfd162aafc3c336af58538def697a"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-structures/damaged-light/concrete-barrier.glb",
+    "bytes": 56428,
+    "sha256": "18117333cfa58310ba7e69d83eb98e17153a07b73cb0cead88eff5e3fed523ab",
+    "triangles": 928
    },
    "size": {
     "width": 6.1,
@@ -5807,6 +5975,12 @@
     "bytes": 59604,
     "sha256": "e31276b61d3a19cdc651d502341fed3cfcc728c2159bd2292a647b461fa69a6a"
    },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-structures/damaged-light/tank-trap.glb",
+    "bytes": 60052,
+    "sha256": "6b14da037a3fdbe9f2db444ccf4e63b7228fb20865152d428b7196df897f7b11",
+    "triangles": 1104
+   },
    "size": {
     "width": 5.83,
     "height": 1.416,
@@ -5923,6 +6097,12 @@
     "url": "./assets/free/warlike/military-structures/damaged/barbed-wire.glb",
     "bytes": 53348,
     "sha256": "2ecaa81d3a114864b5f43a5956efb1e8862bd58a7e9f63d6c9126d0b514ae7b4"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-structures/damaged-light/barbed-wire.glb",
+    "bytes": 55168,
+    "sha256": "b8dd8e62be1cb7237af01cf98edecefe0ceb363c77b09a1f929620afb6da1bdb",
+    "triangles": 1448
    },
    "size": {
     "width": 6.801,

@@ -275,6 +275,12 @@
     "bytes": 220708,
     "sha256": "c1465b2f974d81a78bf3d6cd202b01b70f29adb8c443a0c310af887aac066c36"
    },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-aircraft/damaged-light/transport-helicopter.glb",
+    "bytes": 238104,
+    "sha256": "0a43796c771edf529bcd090aa71dd08f8a5936fd94af9a9c7143b49be2ceb2a9",
+    "triangles": 4168
+   },
    "size": {
     "width": 14.4,
     "height": 4.55,
@@ -569,6 +575,12 @@
     "bytes": 166124,
     "sha256": "70aa35f7281e709cd7f3c69119ad4c120e25dc57cd5cf36c7f5c52ad04ed8930"
    },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-aircraft/damaged-light/attack-helicopter.glb",
+    "bytes": 199864,
+    "sha256": "a1fe9c9fd19c3eb9a45f01f95916eb8adfa7c2e875edb7e6392dbf0f9b3ee6f5",
+    "triangles": 3680
+   },
    "size": {
     "width": 13,
     "height": 4.473,
@@ -813,6 +825,12 @@
     "url": "./assets/free/warlike/military-aircraft/damaged/fighter-jet.glb",
     "bytes": 215000,
     "sha256": "f53391d34d634d9afebcfaa3a735ae24684b44d2ab20e8b52a2ec22e9eb22a1d"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-aircraft/damaged-light/fighter-jet.glb",
+    "bytes": 259508,
+    "sha256": "849f6cc092c401699f36536c35b7d8d0f4cc007a399137f16d1e3618099accf6",
+    "triangles": 4520
    },
    "size": {
     "width": 10.68,
@@ -1089,6 +1107,12 @@
     "url": "./assets/free/warlike/military-aircraft/damaged/cargo-plane.glb",
     "bytes": 224648,
     "sha256": "0f993820a25b066eff4faff5ddba273c4d8e7fa25c7a26234ff068fce9f554ef"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-aircraft/damaged-light/cargo-plane.glb",
+    "bytes": 246092,
+    "sha256": "be3798b654c7b376316547878dcbff7203ba83b1927d6d5cd6804969a0e14065",
+    "triangles": 4312
    },
    "size": {
     "width": 26.9,
@@ -1398,6 +1422,12 @@
     "url": "./assets/free/warlike/military-aircraft/damaged/recon-drone.glb",
     "bytes": 70840,
     "sha256": "8bb732a6c7cbc994aec3223d5b167e08801c3fa221994fe09cc8ba51cff43792"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-aircraft/damaged-light/recon-drone.glb",
+    "bytes": 71808,
+    "sha256": "57998a0830354a10b01ff237010dbe51496e3e884ba03304b9bdcb4127e38edf",
+    "triangles": 1244
    },
    "size": {
     "width": 13.26,

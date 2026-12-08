@@ -222,6 +222,12 @@
     "bytes": 318084,
     "sha256": "ba9a2690e40a24c9062523c6e3702115504363dea38e9e19ed8226a5f16a515f"
    },
+   "damagedLight": {
+    "url": "./assets/free/warlike/airport/damaged-light/airliner.glb",
+    "bytes": 324732,
+    "sha256": "496f4aa15c9c8b7e3f3cf4e74cb6c8831dccf7b891311368772e3985fdfc7648",
+    "triangles": 5560
+   },
    "size": {
     "width": 34.52,
     "height": 11,
@@ -572,6 +578,12 @@
     "bytes": 477872,
     "sha256": "fa98ed7923f4f8b1039d27810d74abad18dce8de2445a2091ee8023d2e0d9ced"
    },
+   "damagedLight": {
+    "url": "./assets/free/warlike/airport/damaged-light/terminal.glb",
+    "bytes": 479864,
+    "sha256": "9368c87123130fd36bbfb7207c049fe63a8124751d2b05b8ebe90edf6aaa3226",
+    "triangles": 8152
+   },
    "size": {
     "width": 36,
     "height": 12.72,
@@ -762,6 +774,12 @@
     "bytes": 62012,
     "sha256": "ec9a1029746270bdf81ef812a82943eda7ace42093c089a006bfebad45d08cb2"
    },
+   "damagedLight": {
+    "url": "./assets/free/warlike/airport/damaged-light/jet-bridge.glb",
+    "bytes": 62564,
+    "sha256": "7147b03b01b1c8fe2274831af26fe60288ab0abbfad2f1e846877444e71f1ffd",
+    "triangles": 940
+   },
    "size": {
     "width": 4,
     "height": 6,
@@ -949,6 +967,12 @@
     "bytes": 69496,
     "sha256": "c77218b9e52cb3179495ce058689d57831d16a82bf379179d098e458b63735f7"
    },
+   "damagedLight": {
+    "url": "./assets/free/warlike/airport/damaged-light/runway-segment.glb",
+    "bytes": 70636,
+    "sha256": "c618e5666df5e9ace0aeaa6d6dacfba95981cc41724edd1990f003fa28038507",
+    "triangles": 1244
+   },
    "size": {
     "width": 30,
     "height": 0.34,
@@ -1085,6 +1109,12 @@
     "url": "./assets/free/warlike/airport/damaged/pushback-tug.glb",
     "bytes": 118748,
     "sha256": "e42a86cf7aa7a8ab5ae89c3bd54900896002ded34f3e12dff9c2559617267355"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/airport/damaged-light/pushback-tug.glb",
+    "bytes": 186344,
+    "sha256": "c5c78990fde81cc940b23272965e559179d354cc8db078dfe8b68d3345bc6bba",
+    "triangles": 3122
    },
    "size": {
     "width": 2.684,
@@ -1355,6 +1385,12 @@
     "url": "./assets/free/warlike/airport/damaged/baggage-cart.glb",
     "bytes": 124540,
     "sha256": "9421c4ca5e929ddb500869debf4b182fd6eca7291ea0fe00a76347ad0ea78a04"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/airport/damaged-light/baggage-cart.glb",
+    "bytes": 145008,
+    "sha256": "c506dc7880498f13ec760b6bd5b85d7fba1a6e923888861e6d1bdea54a5964c6",
+    "triangles": 2444
    },
    "size": {
     "width": 1.6,
@@ -1630,6 +1666,12 @@
     "bytes": 227672,
     "sha256": "1b6827afa1b823e5f62ee871cb5e64e2c3e168b930367590510dbacbfc59e845"
    },
+   "damagedLight": {
+    "url": "./assets/free/warlike/airport/damaged-light/stairs-truck.glb",
+    "bytes": 240500,
+    "sha256": "602a81514f7444c5b79854e425a3bb7ab58f6d6cb8a8d2158b135cf8af4d37b4",
+    "triangles": 4216
+   },
    "size": {
     "width": 2.284,
     "height": 6.44,
@@ -1897,6 +1939,12 @@
     "url": "./assets/free/warlike/airport/damaged/apron-light-mast.glb",
     "bytes": 167140,
     "sha256": "4e57744e048e842cc202c50243252e616417e7323f6ecb465f2cf3069ac90574"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/airport/damaged-light/apron-light-mast.glb",
+    "bytes": 183572,
+    "sha256": "e34e5b61c525c6276c0d903791f178d2236dbd8b3387d7e205368cd9f77f7a81",
+    "triangles": 3248
    },
    "size": {
     "width": 3.2,

@@ -8296,22 +8296,63 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "city",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.306,
-   0.3368,
+   0.3945,
    1
   ],
   "placeSize": [
    172,
-   189,
+   221,
    561
   ],
-  "triangles": 1144,
+  "triangles": 6056,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/fire-truck.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/fire-truck.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Drive",
+   "Reverse",
+   "Steer",
+   "DoorsOpen",
+   "MonitorSweep",
+   "BeaconSpin"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Door_L",
+   "Door_R",
+   "SteeringWheel",
+   "Wheel_L1",
+   "Wheel_R1",
+   "Wheel_L2",
+   "Wheel_R2",
+   "Beacon",
+   "Monitor"
+  ],
+  "sockets": [
+   "Socket_Light_L",
+   "Socket_Light_R",
+   "Socket_Driver",
+   "Socket_Passenger",
+   "Socket_Camera_Cockpit",
+   "Socket_Tow",
+   "Socket_Beacon_L",
+   "Socket_Beacon_R",
+   "Socket_Siren",
+   "Socket_Nozzle",
+   "Socket_Exhaust",
+   "Socket_Cargo"
+  ],
+  "rebuiltFrom": "fire-engine",
+  "formerRecipe": "./assets/procedural/warlike/fire-truck.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/fire-truck.glb",
+   "bytes": 90996,
+   "sha256": "dd41489ab170a28f649e997d2f7a87903bd6503a68ea05a8044e51d8bba37875"
+  },
+  "bytes": 368052,
+  "sha256": "83f5aafdb12d479783808c3556247e416305feb0310c44664da78ef7b5aca70d"
  },
  {
   "id": "warlike-kit2-suv",

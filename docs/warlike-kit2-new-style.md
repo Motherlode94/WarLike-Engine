@@ -17,7 +17,7 @@ centimètre** (longueur et largeur de l'ancien modèle ; un test le vérifie). L
 Ce qui change : le modèle lui-même (pièces indépendantes, clips, sockets, peinture par matériaux), sa hauteur (de 0,5 à
 1,6 fois l'ancienne selon le modèle) et, pour chaque fichier, `bytes` et `sha256` dans le catalogue.
 
-## Véhicules : 30 sur 38
+## Véhicules : 31 sur 38
 
 | Vague | Modèles | Reconstruits à partir de |
 | --- | --- | --- |
@@ -30,10 +30,12 @@ Ce qui change : le modèle lui-même (pièces indépendantes, clips, sockets, pe
 | 3 (3) | delivery-van, box-truck, forklift | logistique VEH.04 |
 | 4 (2) | excavator, cement-mixer | chantier VEH.05 |
 | 5 (1) | farm-tractor | agricole VEH.06 |
+| 6 (1) | fire-truck | urgence VEH.07 (`fire-engine`) |
 
-## Restent dans l'ancien style : 8 véhicules
+## Restent dans l'ancien style : 7 véhicules
 
-city-bus, fire-truck, garbage-truck, harvester-truck, bicycle, rowboat, survival-raft, wooden-cart.
+city-bus, garbage-truck, harvester-truck, bicycle, rowboat, survival-raft, wooden-cart.
+`harvester-truck` et `wooden-cart` sont conservés tels quels jusqu'à la production d'équivalents exacts.
 Ils n'ont pas encore de recette dans le nouveau style ; ils seront remplacés avec les lots logistique, chantier,
 agricole, urgence et bateaux civils, pour ne pas dessiner deux fois le même véhicule.
 
@@ -45,7 +47,7 @@ l'ancien style. Les bâtiments militaires ont déjà un équivalent nouveau styl
 ## Dépendances exactes de la branche `art-3d-kit2-style`
 
 - Base : `airport` (`588d74b`) + `main` fusionné, plus le commit `41ec6ea` repris de `kit2-vehicles-new-style` (conservée).
-- Copies **identiques** de `warlike-vehicles/cars.mjs` (VEH.01), `motorcycles.mjs` (VEH.03), `logistics.mjs` (VEH.04), `construction.mjs` (VEH.05) et `agriculture.mjs` (VEH.06) : aucune collection de ces
+- Copies **identiques** de `warlike-vehicles/cars.mjs` (VEH.01), `motorcycles.mjs` (VEH.03), `logistics.mjs` (VEH.04), `construction.mjs` (VEH.05), `agriculture.mjs` (VEH.06) et `emergency.mjs` (VEH.07) : aucune collection de ces
   lots n'est enregistrée ici, seuls leurs générateurs servent.
 - Fichiers modifiés : `scripts/assets/build-warlike-originals.mjs`, `render-warlike-sprites.py`, `warlike-vehicles/kit2.mjs`,
   `warlike-vehicles/armor.mjs` (option `noAerials`), `js/assets/warlike-original-models.js`, `warlike-originals-2d.js`.

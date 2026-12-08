@@ -553,12 +553,12 @@
  },
  "fire-truck": {
   "iso": {
-   "height": 172,
-   "pixelsPerMetre": 28.1554,
+   "height": 178,
+   "pixelsPerMetre": 28.9451,
    "width": 230
   },
   "side": {
-   "height": 90,
+   "height": 100,
    "pixelsPerMetre": 25.199,
    "width": 230
   }

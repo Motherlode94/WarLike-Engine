@@ -40,6 +40,18 @@ async function pixels(page,actors){
  return run(page,`const [{view3d},{project3d},{state}]=await Promise.all([${L('core/viewport-3d-shared.js')},${L('core/viewport-3d-picking.js')},${L('core/state.js')}]);
   const capture=()=>new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('No material frame')),30000);
    document.dispatchEvent(new CustomEvent('warlike:capture-frame',{detail:{resolve:v=>{clearTimeout(timer);resolve(v);}}}));});
+  // Keep the actual WebGL pixel grid identical in Editor Play and the offline player.
+  // A specular highlight on the probe can otherwise occupy a different subset of
+  // pixels despite identical material inputs and world-space sampling coordinates.
+  const host=document.getElementById('viewport'),surface=view3d.gl?.canvas;
+  if(!host||!surface)throw Error('Missing 3D viewport for material certification');
+  for(const node of [host,surface]){
+   for(const [key,value] of Object.entries({width:'800px',height:'600px','min-width':'800px','min-height':'600px','max-width':'800px','max-height':'600px','box-sizing':'border-box',padding:'0',border:'0',flex:'none'}))node.style.setProperty(key,value,'important');
+  }
+  // The runtime's adaptive resolution controller otherwise overrides renderScale every frame.
+  // Freeze it only in this browser test; normal games retain adaptive resolution.
+  view3d.dynamicResolution=false;
+  view3d.renderScale=1;
   const points=[[0,0],[.15,0],[-.15,0],[0,.15],[0,-.15]],result={};
   const rows=arg.map(a=>state.entities.find(o=>o.model3dId===a.modelId));
   if(rows.some(o=>!o))throw Error('Missing material actor');
@@ -48,7 +60,9 @@ async function pixels(page,actors){
    // Each control occupies exactly the same world location. Otherwise its
    // view vector/specular response could differ even if a map were ignored.
    rows.forEach(o=>{o.visible=false;});Object.assign(rows[index],{x:-64,y:-64,elevation3d:3,visible:true});
+   await capture(); // Complete a frame with the new visibility and raster dimensions.
    const image=new Image();image.src=await capture();await image.decode();
+   if(image.width!==800||image.height!==600)throw Error('Material certification raster differs: '+image.width+'×'+image.height);
    const c=document.createElement('canvas');c.width=image.width;c.height=image.height;const ctx=c.getContext('2d');ctx.drawImage(image,0,0);
    result[arg[index].name]=points.map(([dx,dy])=>{const p=project3d([dx,4+dy,0],view3d.lastCamera,c.width,c.height);
    if(!p||p.x<2||p.y<2||p.x>=c.width-2||p.y>=c.height-2)throw Error('Material probe outside the viewport: '+arg[index].name);
@@ -78,7 +92,7 @@ async function quality(page){await run(page,`const {setRenderQuality}=await ${L(
 
 try{
  editorServer=await serve(root);browser=await launch();
- const context=await browser.newContext({viewport:{width:1440,height:960},acceptDownloads:true});
+ const context=await browser.newContext({viewport:{width:1440,height:960},deviceScaleFactor:1,acceptDownloads:true});
  const page=await context.newPage();page.setDefaultTimeout(90000);
  page.on('pageerror',e=>report.errors.push('Editor: '+e.message));
  page.on('console',m=>{if(m.type()==='error')report.errors.push('Editor console: '+m.text());});
@@ -94,12 +108,12 @@ try{
   const center=[(i%3-1)*3.5,7-Math.floor(i/3)*3];
   actors.push({name:f.name,modelId:model,center});
  }
- await run(page,`const [{state,notify},{gameProject},{defaultSceneCamera}]=await Promise.all([${L('core/state.js')},${L('core/game-project.js')},${L('core/scene-camera-3d.js')}]);
+ await run(page,`const [{state,notify},{gameProject},{defaultSceneCamera},{defaultRenderSettings}]=await Promise.all([${L('core/state.js')},${L('core/game-project.js')},${L('core/scene-camera-3d.js')},${L('core/render-settings.js')}]);
   state.entities=[{id:1,name:'Material Camera',type:'object',x:0,y:768,w:32,h:32,depth3d:32,elevation3d:4,rotation:180,visible:false,
    sceneCamera3d:{...defaultSceneCamera(),mode:'free',projection:'orthographic',orthographicSize:6,clearFlags:'solidColor',backgroundColor:'#102030'}},
    {id:2,name:'Material Sun',type:'object',x:0,y:0,w:32,h:32,visible:false,rotation:180,rotationX3d:25,lightType:'directional',lightDirectionMode:'transform',lightEnabled:true,lightIntensity:1.25,lightColor:'#ffffff'},
    ...arg.map((a,i)=>({id:i+10,name:a.name,type:'mesh3d',shape:'glb',meshShape:'glb',model3dId:a.modelId,assetId:a.modelId,x:a.center[0]*64-64,y:-64,elevation3d:a.center[1]-1,w:128,h:128,depth3d:128,visible:true,collision3d:false,color:'#ffffff'}))];
-  state.nextId=30;state.selected=[];gameProject.lighting={version:1,ambientSource:'color',ambientColor:'#ffffff',ambientIntensity:1,fog:false};notify();
+  state.nextId=30;state.selected=[];gameProject.lighting={...defaultRenderSettings(),ambientSource:'color',ambientColor:'#ffffff',ambientIntensity:1,fog:false};notify();
   if(!(await ${L('core/project-hub.js')}).saveProject())throw Error('Cannot save material project');`,actors);
  await quality(page);
  const baseline=await materials(page,actors);

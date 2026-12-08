@@ -1,7 +1,7 @@
 // @ts-check
 // Unity URP « Light 2D » (component light2d): Global and Spot (the old Point) lights that really light the
 // sprites. When a scene has at least one enabled Light 2D, the 2D renderer multiplies what it drew of the
-// world (sprites, tiles, shapes — not the camera background nor the editor's gizmos) by a light map:
+// world by a light map (which layers each light lights: see LIGHT.2D.01 below; never the editor's gizmos):
 // the Global Light 2D colour × intensity (black without one, as in Unity), plus every Spot light.
 // Scenes without a Light 2D are drawn exactly as before (the older halos of `lightType` stay as they were).
 import {spritePivot2d} from './sprite-pivot-2d.js';
@@ -16,7 +16,67 @@ export function light2dSettings(c){
  const d=defaultLight2d(c?.lightType==='global'?'global':'spot'),outer=clamp(c?.outerRadius,0,100000,d.outerRadius),outerAngle=clamp(c?.outerAngle,0,360,d.outerAngle);
  return {enabled:c?.enabled!==false,lightType:d.lightType,color:hex(c?.color,d.color),intensity:clamp(c?.intensity,0,20,d.intensity),
   innerRadius:clamp(c?.innerRadius,0,outer,d.innerRadius),outerRadius:outer,innerAngle:clamp(c?.innerAngle,0,outerAngle,Math.min(outerAngle,d.innerAngle)),outerAngle,
-  falloffIntensity:clamp(c?.falloffIntensity,0,1,d.falloffIntensity)};
+  falloffIntensity:clamp(c?.falloffIntensity,0,1,d.falloffIntensity),targets:light2dTargets(c?.targets)};
+}
+/**
+ * LIGHT.2D.01 — selective lighting. Every 2D renderer belongs to one light layer (Unity's Target Sorting
+ * Layers, with fixed names); each Light 2D lists the layers it lights. A layer no light targets is drawn
+ * unlit (full colour), so the HUD stays readable: it is excluded by default, as are the camera background
+ * and the effects, which a light lights only when its targets say so.
+ */
+export const LIGHT2D_LAYERS=Object.freeze(['background','tilemaps','sprites','props','effects','hud']);
+export const DEFAULT_LIGHT2D_TARGETS=Object.freeze(['tilemaps','sprites','props']);
+/** Validated target list (known layers, no duplicates, layer order); the default when absent. @param {any} v @returns {string[]} */
+export function light2dTargets(v){
+ if(!Array.isArray(v))return [...DEFAULT_LIGHT2D_TARGETS];
+ return LIGHT2D_LAYERS.filter(layer=>v.includes(layer));
+}
+/** Choices of a renderer's « Light Layer » field: auto (from what the object is), a layer, or unlit. */
+export const LIGHT2D_OBJECT_LAYERS=Object.freeze(['auto',...LIGHT2D_LAYERS,'unlit']);
+/**
+ * The light layer an object is drawn in. `lightLayer2d` on the object wins; « auto » reads what it is:
+ * a Tilemap → tilemaps, a World Space Canvas, UI or a camera marker → hud, a particle emitter → effects,
+ * anything else → sprites. « unlit » is never lit.
+ * @param {any} o @param {{hud?:boolean}} [hint] @returns {string}
+ */
+export function lightLayerOf2d(o,hint={}){
+ const own=o?.lightLayer2d;if(typeof own==='string'&&own!=='auto'&&LIGHT2D_OBJECT_LAYERS.includes(own))return own;
+ if(o?.tilemap2d)return 'tilemaps';
+ if(hint.hud||o?.uiCanvas||o?.uiRect||o?.uiElement||o?.camera2d)return 'hud';
+ if(o?.particleSystem||o?.fxEmitter)return 'effects';
+ return 'sprites';
+}
+/** Lights that light a layer (none for « unlit »). @param {any[]} entities @param {string} layer */
+export const lightsForLayer2d=(entities,layer)=>layer==='unlit'?[]:activeLights2d(entities).filter(o=>light2dSettings(o.light2d).targets.includes(layer));
+/** Does any enabled light light this layer? @param {any[]} entities @param {string} layer */
+export const layerLit2d=(entities,layer)=>lightsForLayer2d(entities,layer).length>0;
+/**
+ * Draws the 2D scene in light segments: consecutive renderers lit by the same set of lights share one
+ * offscreen layer, multiplied by that set's light map and put on the screen when the set changes. The
+ * draw order is kept exactly; renderers no light targets go straight to the screen, unlit.
+ * @param {{entities:any[],screen:CanvasRenderingContext2D,layer:()=>CanvasRenderingContext2D,light:()=>CanvasRenderingContext2D,scratch:()=>CanvasRenderingContext2D,view:{x:number,y:number,zoom:number,scale:number,width:number,height:number}}} o
+ */
+export function lightSegments2d({entities,screen,layer,light,scratch,view}){
+ /** @type {Map<string,any[]>} */const sets=new Map();
+ const lightsOf=(/** @type {string} */name)=>{let v=sets.get(name);if(!v){v=lightsForLayer2d(entities,name);sets.set(name,v)}return v};
+ let key='',lights=/** @type {any[]} */([]),current=screen,flushes=0;
+ const flush=()=>{
+  if(current!==screen){const map=light();drawLightmap2d(map,lights,{...view,scratch});lightWorldLayer2d(current,map,scratch());
+   screen.save();screen.setTransform(1,0,0,1,0,0);screen.globalCompositeOperation='source-over';screen.globalAlpha=1;screen.drawImage(current.canvas,0,0);screen.restore();flushes++}
+  current=screen;key='';lights=[];
+ };
+ return {
+  /** The context to draw a renderer of this light layer into. @param {string} name */
+  use(name){
+   const set=lightsOf(name),k=set.map(o=>o.id).join(',');
+   if(k===key)return current;
+   flush();if(!set.length)return screen;
+   const l=layer();l.setTransform(1,0,0,1,0,0);l.globalCompositeOperation='source-over';l.globalAlpha=1;l.clearRect(0,0,l.canvas.width,l.canvas.height);
+   l.setTransform(screen.getTransform());l.lineWidth=screen.lineWidth;key=k;lights=set;current=l;return l;
+  },
+  flush,
+  get flushes(){return flushes}
+ };
 }
 const live=(/** @type {any} */o)=>!!o&&o.enabled!==false&&o.sequenceEnabled!==false&&!o._sequenceDestroyed&&o.light2d&&typeof o.light2d==='object'&&o.light2d.enabled!==false;
 /** Lights 2D in use (enabled objects with an enabled component). @param {any[]} entities */

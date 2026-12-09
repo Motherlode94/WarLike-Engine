@@ -44,7 +44,10 @@ Chaque pièce accepte `at` (position), `rotate` (degrés), `scale` et `color` (`
 | `sphere` | `radius`, `segments`, `rings`, `noise` (bosses aléatoires), `squash` | Rochers, boules, buissons |
 | `revolve` | `profile` [[rayon, hauteur]…], `segments` | Colonnes, bouteilles, vases (révolution autour de Y) |
 | `extrude` | `shape` (`rect`, `circle`, `points`), `path` (points, `line` + `axis`, `arc` / `circle` + `radius`), `taper` [début, fin] | Rails, lames, moulures, tuyaux (forme balayée le long d'un chemin) |
+| `loft` | `sections` (anneaux de points XYZ ordonnés, même nombre de points), `closed` et `caps` (vrais par défaut) | Enveloppes et carrosseries définies par sections |
 | `repeat` | `count`, `path` (copies réparties, `align`) ou `step`, `jitter` {`rotate`, `scale`, `offset`}, `part` | Poteaux d'une clôture, barreaux, étages |
+
+Le loft accepte 2 à 256 sections de 3 à 256 points chacune. Les coordonnées acceptent des expressions. L'ordre des points doit être cohérent et orienté vers l'extérieur ; les bouchons utilisent un éventail de triangles, adapté aux sections terminales planes convexes. Avec `closed:false`, les extrémités ne sont pas bouchées. Le budget global de sommets s'applique également aux lofts répétés.
 
 Le hasard (`jitter`, `noise`) dépend de `seed` : une recette donne toujours le même modèle.
 
@@ -85,6 +88,7 @@ Modules :
 
 ## Limites connues
 
+- La régénération produit une géométrie statique. Elle ne reconstruit pas les nœuds, armatures, animations, sockets, LOD, états ni matériaux avancés du GLB d'origine ; conserver celui-ci séparément.
 - 3D seulement ; les sprites 2D / iso viendront plus tard.
 - Couleurs unies par pièce : pas encore de textures ni d'UV.
 - Un modèle reconstruit par un script pendant le jeu existe le temps de la partie. Vérifié dans le Play de l'éditeur ; pas encore vérifié dans un paquet de jeu exporté.

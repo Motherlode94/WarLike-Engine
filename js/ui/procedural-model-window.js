@@ -89,6 +89,7 @@ function render(){
  open.onchange=async()=>{try{setRecipe(JSON.parse(await open.files[0].text()))}catch(e){error=e.message;render()}};
  source.append(pick,fromSelection,open);body.append(source);
  if(!recipe){body.append(el('p','procedural-hint','Choisis un exemple, ouvre une recette .json, ou reprends la recette d’un modèle déjà généré.'));return}
+ body.append(el('p','procedural-hint','La régénération crée une forme statique : elle ne reproduit pas les animations, sockets, LOD ni autres données du GLB original. Conserve le modèle original.'));
  const params=el('div','procedural-params');
  for(const p of recipe.params){const row=el('label','procedural-param'),title=el('span','',p.label||p.id),range=el('input'),number=el('input');
   for(const input of [range,number]){input.type=input===range?'range':'number';input.min=String(p.min??0);input.max=String(p.max??Math.max(10,p.value*4));input.step=String(p.step??'any');input.value=String(values[p.id]);input.setAttribute('aria-label',p.label||p.id)}

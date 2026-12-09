@@ -46,7 +46,22 @@ const vec3=(/** @type {any} */v,/** @type {Record<string,number>} */p,/** @type 
 // ---- Recipes --------------------------------------------------------------------------------------------------
 /** @typedef {{id:string,label?:string,value:number,min?:number,max?:number,step?:number}} ProceduralParam */
 /** @typedef {{schema:string,name:string,category?:string,seed?:number,params:ProceduralParam[],parts:any[]}} ProceduralRecipe */
-const PART_TYPES=new Set(['box','cylinder','sphere','revolve','extrude','repeat']);
+const PART_TYPES=new Set(['box','cylinder','sphere','revolve','extrude','loft','repeat']);
+/** Validate loft topology before allocating geometry. @param {any} part */
+function validateLoft(part){
+ const sections=part.sections;
+ if(!Array.isArray(sections)||sections.length<2||sections.length>MAX_POINTS)throw Error('Loft : 2 à '+MAX_POINTS+' sections requises.');
+ const n=sections[0]?.length;
+ if(!Array.isArray(sections[0])||n<3||n>MAX_POINTS)throw Error('Loft : 3 à '+MAX_POINTS+' points par section.');
+ for(const section of sections){
+  if(!Array.isArray(section)||section.length!==n)throw Error('Loft : les sections doivent avoir le même nombre de points.');
+  for(const point of section){
+   if(!Array.isArray(point)||point.length!==3)throw Error('Loft : chaque point doit avoir trois coordonnées.');
+   for(const coordinate of point)if(!(typeof coordinate==='number'&&Number.isFinite(coordinate))&&!(typeof coordinate==='string'&&coordinate.trim()&&coordinate.length<=200))throw Error('Loft : coordonnée invalide.');
+  }
+ }
+ for(const key of ['closed','caps'])if(part[key]!==undefined&&typeof part[key]!=='boolean')throw Error('Loft : '+key+' doit être booléen.');
+}
 /** Checks a recipe (structure and limits). Throws a readable error. @param {any} recipe @returns {ProceduralRecipe} */
 export function validateRecipe(recipe){
  if(!recipe||typeof recipe!=='object'||recipe.schema!==PROCEDURAL_SCHEMA)throw Error('Recette procédurale invalide (schema '+PROCEDURAL_SCHEMA+' attendu).');
@@ -54,7 +69,7 @@ export function validateRecipe(recipe){
  if(!Array.isArray(recipe.params)||recipe.params.length>32)throw Error('Paramètres invalides (32 au plus).');
  const ids=new Set();
  for(const p of recipe.params){if(!p||typeof p.id!=='string'||!/^[A-Za-z_][A-Za-z0-9_]{0,31}$/.test(p.id)||ids.has(p.id)||Object.hasOwn(FUNCTIONS,p.id)||!Number.isFinite(p.value))throw Error('Paramètre invalide : '+JSON.stringify(p));ids.add(p.id)}
- let count=0;const visit=(/** @type {any[]} */parts)=>{if(!Array.isArray(parts))throw Error('Pièces invalides.');for(const part of parts){if(!part||!PART_TYPES.has(part.type))throw Error('Type de pièce inconnu : '+part?.type);if(++count>MAX_PARTS)throw Error('Trop de pièces ('+MAX_PARTS+' au plus).');if(part.type==='repeat')visit([part.part])}};
+ let count=0;const visit=(/** @type {any[]} */parts)=>{if(!Array.isArray(parts))throw Error('Pièces invalides.');for(const part of parts){if(!part||!PART_TYPES.has(part.type))throw Error('Type de pièce inconnu : '+part?.type);if(++count>MAX_PARTS)throw Error('Trop de pièces ('+MAX_PARTS+' au plus).');if(part.type==='loft')validateLoft(part);if(part.type==='repeat')visit([part.part])}};
  visit(recipe.parts);return recipe;
 }
 /** Parameter values: the recipe's, replaced by the overrides that are valid numbers, clamped to min / max. @param {ProceduralRecipe} recipe @param {Record<string,any>} [overrides] */
@@ -135,6 +150,12 @@ function addPart(/** @type {MeshBuilder} */b,/** @type {any} */part,/** @type {R
    let up=null;const list=pts.map((point,i)=>{const t=norm(sub(pts[Math.min(pts.length-1,i+1)],pts[Math.max(0,i-1)]));const f=frame(t,up);up=f.up;const s=taper[0]+(taper[1]-taper[0])*(total?lengths[i]/total:0);
     return shape.map((/** @type {number[]} */[x,y])=>[point[0]+(f.side[0]*x+f.up[0]*y)*s,point[1]+(f.side[1]*x+f.up[1]*y)*s,point[2]+(f.side[2]*x+f.up[2]*y)*s])});
    rings(b,color,m,list,true,part.caps!==false);break}
+  case 'loft':{
+   const closed=part.closed!==false,caps=part.caps!==false,n=part.sections[0].length;
+   const vertices=6*(part.sections.length-1)*(closed?n:n-1)+(closed&&caps?6*n:0);
+   if(b.count+vertices>MAX_VERTICES)throw Error('Modèle trop détaillé ('+MAX_VERTICES+' sommets au plus) : réduis les sections du loft.');
+   const list=part.sections.map((/** @type {any[]} */section)=>section.map(point=>vec3(point,p)));
+   rings(b,color,m,list,closed,caps);break}
   case 'repeat':{const n=clamp(Math.round(num(part.count,p,2)),0,MAX_REPEAT);if(!n)break;
    const jitterRotate=num(part.jitter?.rotate,p,0),jitterScale=num(part.jitter?.scale,p,0),jitterOffset=num(part.jitter?.offset,p,0);
    if(part.path!==undefined){

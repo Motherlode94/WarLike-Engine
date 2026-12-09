@@ -4,6 +4,7 @@ import {warlikeCharacterModels3d} from './warlike-characters.js';
 import {warlikeMilitaryModels3d} from './warlike-military.js';
 import {warlikeVehicleModels3d} from './warlike-vehicles.js';
 import {warlikeCreatureModels3d} from './warlike-creatures.js';
+import {warlikeAgriculturalVehicleModels3d} from './warlike-agricultural-vehicles.js';
 import {warlikeAircraftModels3d} from './warlike-aircraft.js';
 import {warlikeAirportModels3d} from './warlike-airport.js';
 import {warlikeArtilleryModels3d} from './warlike-artillery.js';
@@ -19,6 +20,7 @@ import {warlikeStructureModels3d} from './warlike-structures.js';
 import {warlikeOriginalSprites2d} from './warlike-originals-2d.js';
 import {warlikeCreatureSprites2d} from './warlike-creatures-2d.js';
 import {warlikeVehicleSprites2d} from './warlike-vehicles-2d.js';
+import {warlikeAgriculturalVehicleSprites2d} from './warlike-agricultural-vehicles-2d.js';
 import {warlikeAircraftSprites2d} from './warlike-aircraft-2d.js';
 import {warlikeAirportSprites2d} from './warlike-airport-2d.js';
 import {warlikeArtillerySprites2d} from './warlike-artillery-2d.js';
@@ -51,5 +53,5 @@ export function expandAssetStates(records){
  }
  return out;
 }
-export const warlikeRegistryModels3d=expandAssetStates([...warlikeOriginalModels3d,...warlikeCharacterModels3d,...warlikeMilitaryModels3d,...warlikeVehicleModels3d,...warlikeCreatureModels3d,...warlikeAircraftModels3d,...warlikeAirportModels3d,...warlikeArtilleryModels3d,...warlikeCivilianVehicleModels3d,...warlikeConstructionVehicleModels3d,...warlikeDroneModels3d,...warlikeLogisticsVehicleModels3d,...warlikeMotorcycleModels3d,...warlikeRacingVehicleModels3d,...warlikeRailModels3d,...warlikeShipModels3d,...warlikeStructureModels3d]);
-export const warlikeRegistrySprites2d=expandAssetStates([...warlikeOriginalSprites2d,...warlikeCreatureSprites2d,...warlikeVehicleSprites2d,...warlikeAircraftSprites2d,...warlikeAirportSprites2d,...warlikeArtillerySprites2d,...warlikeCivilianVehicleSprites2d,...warlikeConstructionVehicleSprites2d,...warlikeDroneSprites2d,...warlikeLogisticsVehicleSprites2d,...warlikeMotorcycleSprites2d,...warlikeRacingVehicleSprites2d,...warlikeRailSprites2d,...warlikeShipSprites2d,...warlikeStructureSprites2d]);
+export const warlikeRegistryModels3d=expandAssetStates([...warlikeOriginalModels3d,...warlikeCharacterModels3d,...warlikeMilitaryModels3d,...warlikeVehicleModels3d,...warlikeCreatureModels3d,...warlikeAgriculturalVehicleModels3d,...warlikeAircraftModels3d,...warlikeAirportModels3d,...warlikeArtilleryModels3d,...warlikeCivilianVehicleModels3d,...warlikeConstructionVehicleModels3d,...warlikeDroneModels3d,...warlikeLogisticsVehicleModels3d,...warlikeMotorcycleModels3d,...warlikeRacingVehicleModels3d,...warlikeRailModels3d,...warlikeShipModels3d,...warlikeStructureModels3d]);
+export const warlikeRegistrySprites2d=expandAssetStates([...warlikeOriginalSprites2d,...warlikeCreatureSprites2d,...warlikeVehicleSprites2d,...warlikeAgriculturalVehicleSprites2d,...warlikeAircraftSprites2d,...warlikeAirportSprites2d,...warlikeArtillerySprites2d,...warlikeCivilianVehicleSprites2d,...warlikeConstructionVehicleSprites2d,...warlikeDroneSprites2d,...warlikeLogisticsVehicleSprites2d,...warlikeMotorcycleSprites2d,...warlikeRacingVehicleSprites2d,...warlikeRailSprites2d,...warlikeShipSprites2d,...warlikeStructureSprites2d]);

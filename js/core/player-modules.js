@@ -22,6 +22,8 @@ export const playerModules=[
   "js/assets/real-models-3d.js",
   "js/assets/remote-asset-cache.js",
   "js/assets/survival-sprites-2d.js",
+  "js/assets/warlike-agricultural-vehicles-2d.js",
+  "js/assets/warlike-agricultural-vehicles.js",
   "js/assets/warlike-aircraft-2d.js",
   "js/assets/warlike-aircraft.js",
   "js/assets/warlike-airport-2d.js",

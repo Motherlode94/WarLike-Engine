@@ -36,7 +36,12 @@ async function selectedRecipe(){
  const owner=state.entities.find(e=>state.selected.includes(e.id)&&e.proceduralModel?.recipe);
  if(owner)return {recipe:owner.proceduralModel.recipe,values:owner.proceduralModel.values||{}};
  const o=state.entities.find(e=>state.selected.includes(e.id)&&e.model3dId);const asset=o&&model3dById(o.model3dId);
- if(!asset?.file)return null;return proceduralRecipeOfGlb(await asset.file.arrayBuffer());
+ if(!asset)return null;
+ if(asset.file)return proceduralRecipeOfGlb(await asset.file.arrayBuffer());
+ if(!asset.url)return null;
+ const response=await fetch(asset.url);
+ if(!response.ok)throw new Error(`Impossible de charger le modèle (${response.status})`);
+ return proceduralRecipeOfGlb(await response.arrayBuffer());
 }
 function setRecipe(next,nextValues={}){recipe=validateRecipe(structuredClone(next));values=recipeValues(recipe,nextValues);render()}
 

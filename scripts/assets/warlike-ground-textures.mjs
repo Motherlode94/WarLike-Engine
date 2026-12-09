@@ -47,3 +47,36 @@ export function groundTexturePixels(biome,surface,size=512,seed=1){
  for(let y=0;y<size;y++)for(let x=0;x<size;x++)data.set(sample((x+.5)/size,(y+.5)/size),(y*size+x)*3);
  return data;
 }
+
+// TERR.04: synthetic dielectric surface parameters, not measured physical materials.
+// Height is a periodic scalar field; normal derivatives use the same field.
+export const GROUND_PBR=Object.freeze({
+ ground:[.025,.88],soil:[.035,.85],dry:[.025,.93],gravel:[.06,.86],
+ rock:[.08,.75],sand:[.012,.94],mud:[.025,.42],path:[.018,.82]
+});
+export function groundPbrSampler(biome,surface,seed=1){
+ const albedo=groundTextureSampler(biome,surface,seed);
+ const [amplitude,roughness]=GROUND_PBR[surface],f=GROUND_SURFACES[surface].frequency;
+ const height=(u,v)=>{u=wrap(u,1);v=wrap(v,1);return clamp(.5+(noise(u,v,f,seed+31)-.5)*.65+(noise(u,v,f*4,seed+71)-.5)*.25+(noise(u,v,4,seed)-.5)*.1,0,1)};
+ const e=1/2048,byte=v=>Math.round(clamp(v,0,1)*255);
+ return (u,v)=>{
+  const h=height(u,v),dx=(height(u+e,v)-height(u-e,v))/(2*e),dy=(height(u,v+e)-height(u,v-e))/(2*e);
+  // PNG row direction is down; tangent-space Y is up (OpenGL convention).
+  const x=-dx*amplitude,y=dy*amplitude,len=Math.hypot(x,y,1);
+  const rough=clamp(roughness+(h-.5)*.18,.15,1);
+  // Local cavity proxy, not baked or ray-traced ambient occlusion.
+  const d=1/(f*4),mean=(height(u+d,v)+height(u-d,v)+height(u,v+d)+height(u,v-d))*.25;
+  const ao=clamp(1-Math.max(0,mean-h)*.8,.65,1);
+  return {albedo:albedo(u,v),normal:[byte(x/len*.5+.5),byte(y/len*.5+.5),byte(1/len*.5+.5)],
+   height:[byte(h),byte(h),byte(h)],orm:[byte(ao),byte(rough),0]};
+ };
+}
+export function groundPbrPixels(biome,surface,size=512,seed=1){
+ if(![32,64,512,1024,2048].includes(size))throw Error('Unsupported texture resolution');
+ const sample=groundPbrSampler(biome,surface,seed),maps=Object.fromEntries(['albedo','normal','height','orm'].map(k=>[k,new Uint8Array(size*size*3)]));
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+  const p=sample((x+.5)/size,(y+.5)/size),i=(y*size+x)*3;
+  for(const k of Object.keys(maps))maps[k].set(p[k],i);
+ }
+ return maps;
+}

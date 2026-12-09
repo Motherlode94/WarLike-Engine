@@ -71,3 +71,12 @@ test('a bipod hangs from a mount that touches the weapon: no hinge floating unde
   // The mount is continuous up to the bore: no gap larger than 12 mm between consecutive heights.
   const ys=[...new Set(hull.map(y=>+y.toFixed(3)))].sort((a,b)=>a-b).filter(y=>y>=top-.002&&y<=.07);for(let i=1;i<ys.length;i++)assert.ok(ys[i]-ys[i-1]<.02,id+' gap in the mount between '+ys[i-1]+' and '+ys[i])}
 });
+
+test('three visual states under one reference: master, damaged-light, damaged',()=>{
+ const json=f=>{const b=readFileSync(f),n=b.readUInt32LE(12);return JSON.parse(b.subarray(20,20+n).toString('utf8'))},sha=f=>createHash('sha256').update(readFileSync(f)).digest('hex'),masters=all.filter(a=>a.states);assert.equal(masters.length,32);
+ for(const a of masters){assert.deepEqual(Object.keys(a.states),['master','damagedLight','damaged']);assert.equal(a.states.master.url,a.url);const m=json(a.url.slice(2)),names=j=>j.nodes.map(n=>n.name).sort();
+  for(const k of Object.keys(a.states))assert.equal(sha(a.states[k].url.slice(2)),a.states[k].sha256,a.id+' '+k);assert.notEqual(a.states.damagedLight.sha256,a.states.master.sha256,a.id);
+  const light=json(a.states.damagedLight.url.slice(2));assert.deepEqual(names(light),names(m),a.id+' nodes');assert.deepEqual(light.animations.map(c=>c.name),m.animations.map(c=>c.name),a.id+' clips');
+  for(const p of ['Paint1','Paint2','Paint3'])if(m.materials.some(x=>x.name===p))assert.ok(light.materials.some(x=>x.name===p),a.id+' keeps '+p);
+  assert.ok(light.materials.some(x=>['Burnt','Rust','Hole'].includes(x.name)),a.id+' shows wear')}
+ assert.ok(!all.some(a=>/-damaged-light$/.test(a.id)),'no extra catalogue card for the intermediate state')});

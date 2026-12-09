@@ -77,3 +77,11 @@ Le standard des collections est 32 px = 1 m. À cette échelle un pistolet ferai
 - Fichiers régénérés : `js/core/player-modules.js`, `runtime-files.json`, et les catalogues `js/assets/warlike-*.js` de la base
   (champ `author` uniformisé, identique sur toutes mes branches).
 - Aucun registre refondu, aucune interface du moteur modifiée.
+
+## Trois états visuels
+
+Chaque arme a ses trois états sous **une seule référence maître** (champ `states` de l'entrée de catalogue : `master`,
+`damagedLight`, `damaged`) : le fichier maître, `damaged-light/<id>.glb` (impacts, métal marqué, mêmes nœuds, sockets, clips
+et peintures recolorables que le maître) et `damaged/<id>.glb` (l'arme endommagée déjà livrée). Aucune carte supplémentaire
+pour l'état intermédiaire. `kit.mjs` est la copie identique de celle de `art-3d-damaged-light` ; aucun GLB déjà livré sur
+cette branche ne change d'un octet. Pas de sprites ni d'aperçus pour `damaged-light` dans cette passe.

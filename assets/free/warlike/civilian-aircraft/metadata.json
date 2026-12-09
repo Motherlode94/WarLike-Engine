@@ -1,0 +1,7384 @@
+{
+ "schema": "warlike.master-models.v1",
+ "collection": "WarLike Originals",
+ "units": "metres",
+ "facing": "+Z",
+ "up": "+Y",
+ "origin": "on the ground, at the centre of the aircraft, standing on its landing gear",
+ "spritePixelsPerMetre": 32,
+ "bodyMotion": "in place: no clip moves Hull; the engine flies and taxis the aircraft",
+ "recolourable": [
+  "Paint1",
+  "Paint2",
+  "Paint3",
+  "Insignia"
+ ],
+ "maskEncoding": "masks/<view>/<id>.png has the size of the sprite: R, G, B = coverage of Paint1, Paint2, Paint3; Insignia = white (min of R, G, B)",
+ "palettes": {
+  "livrée · blanc et bleu": {
+   "Paint1": "#e8e6df",
+   "Paint2": "#1f4f8f",
+   "Paint3": "#8d9298"
+  },
+  "livrée · blanc et rouge": {
+   "Paint1": "#e8e6df",
+   "Paint2": "#c2261e",
+   "Paint3": "#8d9298"
+  },
+  "livrée · blanc et vert": {
+   "Paint1": "#e8e6df",
+   "Paint2": "#2f6b4f",
+   "Paint3": "#8d9298"
+  },
+  "livrée · blanc et orange": {
+   "Paint1": "#e8e6df",
+   "Paint2": "#e07a1f",
+   "Paint3": "#2a2c2e"
+  },
+  "livrée · jaune": {
+   "Paint1": "#e0b020",
+   "Paint2": "#2a2c2e",
+   "Paint3": "#8d9298"
+  },
+  "livrée · rouge": {
+   "Paint1": "#c2261e",
+   "Paint2": "#e8e6df",
+   "Paint3": "#2a2c2e"
+  },
+  "livrée · bleu nuit": {
+   "Paint1": "#1f2f5f",
+   "Paint2": "#b98a2f",
+   "Paint3": "#8d9298"
+  },
+  "livrée · gris": {
+   "Paint1": "#b9bcc0",
+   "Paint2": "#2a2c2e",
+   "Paint3": "#6f7780"
+  },
+  "livrée · turquoise": {
+   "Paint1": "#e8e6df",
+   "Paint2": "#3f8f8a",
+   "Paint3": "#2a2c2e"
+  },
+  "livrée · noir et or": {
+   "Paint1": "#1c1c1e",
+   "Paint2": "#b98a2f",
+   "Paint3": "#4a4d50"
+  }
+ },
+ "controllers": [
+  {
+   "id": "warlike-vehicle-controller-light-trainer",
+   "states": [
+    "Idle",
+    "RudderTurn",
+    "ElevatorTilt",
+    "AileronsRoll",
+    "FlapsDown",
+    "PropSpin",
+    "DoorOpen"
+   ],
+   "parameters": [
+    {
+     "name": "rudderTurn",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "elevatorTilt",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "aileronsRoll",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "flapsDown",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "propSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "doorOpen",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-touring-plane",
+   "states": [
+    "Idle",
+    "CanopyOpen",
+    "RudderTurn",
+    "ElevatorTilt",
+    "AileronsRoll",
+    "FlapsDown",
+    "PropSpin",
+    "GearUp"
+   ],
+   "parameters": [
+    {
+     "name": "canopyOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "rudderTurn",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "elevatorTilt",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "aileronsRoll",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "flapsDown",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "propSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "gearUp",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-crop-duster",
+   "states": [
+    "Idle",
+    "RudderTurn",
+    "ElevatorTilt",
+    "AileronsRoll",
+    "FlapsDown",
+    "PropSpin"
+   ],
+   "parameters": [
+    {
+     "name": "rudderTurn",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "elevatorTilt",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "aileronsRoll",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "flapsDown",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "propSpin",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-aerobatic-biplane",
+   "states": [
+    "Idle",
+    "CanopyOpen",
+    "RudderTurn",
+    "ElevatorTilt",
+    "AileronsRoll",
+    "PropSpin"
+   ],
+   "parameters": [
+    {
+     "name": "canopyOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "rudderTurn",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "elevatorTilt",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "aileronsRoll",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "propSpin",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-glider",
+   "states": [
+    "Idle",
+    "CanopyOpen",
+    "RudderTurn",
+    "ElevatorTilt",
+    "AileronsRoll",
+    "AirbrakesOpen"
+   ],
+   "parameters": [
+    {
+     "name": "canopyOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "rudderTurn",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "elevatorTilt",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "aileronsRoll",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "airbrakesOpen",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-business-jet",
+   "states": [
+    "Idle",
+    "RudderTurn",
+    "ElevatorTilt",
+    "AileronsRoll",
+    "FlapsDown",
+    "FanSpin",
+    "GearUp",
+    "DoorOpen"
+   ],
+   "parameters": [
+    {
+     "name": "rudderTurn",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "elevatorTilt",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "aileronsRoll",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "flapsDown",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "fanSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "gearUp",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "doorOpen",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-regional-turboprop",
+   "states": [
+    "Idle",
+    "RudderTurn",
+    "ElevatorTilt",
+    "AileronsRoll",
+    "FlapsDown",
+    "PropSpin",
+    "GearUp",
+    "DoorOpen"
+   ],
+   "parameters": [
+    {
+     "name": "rudderTurn",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "elevatorTilt",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "aileronsRoll",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "flapsDown",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "propSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "gearUp",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "doorOpen",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-cargo-freighter",
+   "states": [
+    "Idle",
+    "ElevatorTilt",
+    "AileronsRoll",
+    "FlapsDown",
+    "PropSpin",
+    "DoorOpen",
+    "RudderTurn",
+    "RampOpen"
+   ],
+   "parameters": [
+    {
+     "name": "elevatorTilt",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "aileronsRoll",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "flapsDown",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "propSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "doorOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "rudderTurn",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "rampOpen",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-light-helicopter",
+   "states": [
+    "Idle",
+    "RotorSpin",
+    "TailRotorSpin",
+    "DoorsOpen"
+   ],
+   "parameters": [
+    {
+     "name": "rotorSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "tailRotorSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "doorsOpen",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  }
+ ],
+ "models": [
+  {
+   "id": "warlike-civil-aircraft-light-trainer",
+   "name": "Avion école",
+   "category": "Vehicles",
+   "role": "trainer",
+   "glb": {
+    "url": "./assets/free/warlike/civilian-aircraft/light-trainer.glb",
+    "bytes": 95852,
+    "sha256": "8e28db6a3ec56e925079126c3a09b7c007b666c0ea97bf3b470c0275c78753d1",
+    "triangles": 1372
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/civilian-aircraft/lod1/light-trainer.glb",
+     "bytes": 87432,
+     "sha256": "66e8fb4be7e9bb86ba02357fd49d16d94bece246e7c29d9caed28f1e7dc8a1f8",
+     "triangles": 1150
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/civilian-aircraft/lod2/light-trainer.glb",
+     "bytes": 61268,
+     "sha256": "b82ee9c30df848b9be010361de45a011b13ea9039c77e20d92a2bf45b0a9df74",
+     "triangles": 718
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/civilian-aircraft/damaged/light-trainer.glb",
+    "bytes": 70024,
+    "sha256": "124d056c59bca02194540aacc12ed6afc3528c878e0ef5783f058170da60cd02"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/civilian-aircraft/damaged-light/light-trainer.glb",
+    "bytes": 97856,
+    "sha256": "dae2d8922b6f420b97841e2bb8916132e1fc0e9657d6acb37399429e08835ff6",
+    "triangles": 1360
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/civilian-aircraft/light-trainer.glb",
+     "sha256": "8e28db6a3ec56e925079126c3a09b7c007b666c0ea97bf3b470c0275c78753d1",
+     "triangles": 1372
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/civilian-aircraft/damaged-light/light-trainer.glb",
+     "sha256": "dae2d8922b6f420b97841e2bb8916132e1fc0e9657d6acb37399429e08835ff6",
+     "triangles": 1360
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/civilian-aircraft/damaged/light-trainer.glb",
+     "sha256": "124d056c59bca02194540aacc12ed6afc3528c878e0ef5783f058170da60cd02",
+     "triangles": 1088
+    }
+   },
+   "size": {
+    "width": 10.5,
+    "height": 3.156,
+    "length": 7.518
+   },
+   "bounds": {
+    "min": [
+     -5.25,
+     0.004,
+     -3.766
+    ],
+    "max": [
+     5.25,
+     3.16,
+     3.752
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Flap_L",
+     "parent": "Hull",
+     "pivot": [
+      1.612,
+      2.1572,
+      0.2859
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Aileron_L",
+     "parent": "Hull",
+     "pivot": [
+      3.874,
+      2.2094,
+      0.3503
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_Nav_L",
+     "parent": "Hull",
+     "pivot": [
+      5.2,
+      2.24,
+      0.96
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Flap_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.612,
+      2.1572,
+      0.2859
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Aileron_R",
+     "parent": "Hull",
+     "pivot": [
+      -3.874,
+      2.2094,
+      0.3503
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_Nav_R",
+     "parent": "Hull",
+     "pivot": [
+      -5.2,
+      2.24,
+      0.96
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Rudder",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.425,
+      -3.371
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Elevator_L",
+     "parent": "Hull",
+     "pivot": [
+      0.9075,
+      1.6,
+      -3.1949
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Elevator_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.9075,
+      1.6,
+      -3.1949
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_Beacon",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.16,
+      -3.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Prop",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.3,
+      3.48
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Gear_L",
+     "parent": "Hull",
+     "pivot": [
+      1.15,
+      1,
+      0.35
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Gear_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.15,
+      1,
+      0.35
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Gear_N",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1,
+      2.55
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door",
+     "parent": "Hull",
+     "pivot": [
+      0.625,
+      0.95,
+      1.125
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Door",
+     "parent": "Hull",
+     "pivot": [
+      1.225,
+      0.95,
+      0.7
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Pilot",
+     "parent": "Hull",
+     "pivot": [
+      0.26,
+      1.25,
+      0.75
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Copilot",
+     "parent": "Hull",
+     "pivot": [
+      -0.26,
+      1.25,
+      0.75
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.26,
+      1.7,
+      0.85
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "RudderTurn",
+     "duration": 4,
+     "loop": true,
+     "nodes": [
+      "Rudder"
+     ]
+    },
+    {
+     "name": "ElevatorTilt",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Elevator_L",
+      "Elevator_R"
+     ]
+    },
+    {
+     "name": "AileronsRoll",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Aileron_L",
+      "Aileron_R"
+     ]
+    },
+    {
+     "name": "FlapsDown",
+     "duration": 2,
+     "loop": false,
+     "nodes": [
+      "Flap_L",
+      "Flap_R"
+     ]
+    },
+    {
+     "name": "PropSpin",
+     "duration": 0.4,
+     "loop": true,
+     "nodes": [
+      "Prop"
+     ]
+    },
+    {
+     "name": "DoorOpen",
+     "duration": 1.6,
+     "loop": false,
+     "nodes": [
+      "Door"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "Paint2",
+     "color": "#1f4f8f"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Alu",
+     "color": "#c3c7cb"
+    },
+    {
+     "name": "NavGreen",
+     "color": "#2fae5a"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-light-trainer",
+   "pack": "warlike-civil-aircraft",
+   "packName": "WarLike Originals · Aviation civile",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld",
+    "city-builder"
+   ],
+   "tags": [
+    "véhicule",
+    "avion",
+    "aviation civile",
+    "trainer",
+    "école",
+    "monomoteur"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization",
+     "redline"
+    ],
+    "universe": "warlike-civilization",
+    "family": "civilian-aircraft",
+    "lot": "VEH.08",
+    "role": "trainer"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 1150
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/civilian-aircraft/side/light-trainer.png",
+     "width": 239,
+     "height": 104,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/civilian-aircraft/masks/side/light-trainer.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/civilian-aircraft/top/light-trainer.png",
+     "width": 337,
+     "height": 239,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/civilian-aircraft/masks/top/light-trainer.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/civilian-aircraft/iso/light-trainer.png",
+     "width": 265,
+     "height": 159,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/civilian-aircraft/masks/iso/light-trainer.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-civil-aircraft-touring-plane",
+   "name": "Avion de tourisme",
+   "category": "Vehicles",
+   "role": "touring",
+   "glb": {
+    "url": "./assets/free/warlike/civilian-aircraft/touring-plane.glb",
+    "bytes": 91736,
+    "sha256": "8970dce16152a1fcd513a9e2335822a7eb67604a508faec69a39196011df5a8c",
+    "triangles": 1268
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/civilian-aircraft/lod1/touring-plane.glb",
+     "bytes": 84136,
+     "sha256": "601d3f3e373c7a7ae14529afdd7504d63ed1718fe4dc3c05eefa0e4016fb6837",
+     "triangles": 1070
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/civilian-aircraft/lod2/touring-plane.glb",
+     "bytes": 62296,
+     "sha256": "564254551c2e4c4b35c303fc9f7bdfe490ca12cf84b98cff55ac8cedd1fc086a",
+     "triangles": 730
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/civilian-aircraft/damaged/touring-plane.glb",
+    "bytes": 66948,
+    "sha256": "bf1a7b497522b13d98311de5a381f01cbb199355ceb762eccbace249e32238c9"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/civilian-aircraft/damaged-light/touring-plane.glb",
+    "bytes": 82424,
+    "sha256": "fa4b4b11f9b10aa6118a189d80709db3d522a2ed22e96465a3783d573495608c",
+    "triangles": 1056
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/civilian-aircraft/touring-plane.glb",
+     "sha256": "8970dce16152a1fcd513a9e2335822a7eb67604a508faec69a39196011df5a8c",
+     "triangles": 1268
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/civilian-aircraft/damaged-light/touring-plane.glb",
+     "sha256": "fa4b4b11f9b10aa6118a189d80709db3d522a2ed22e96465a3783d573495608c",
+     "triangles": 1056
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/civilian-aircraft/damaged/touring-plane.glb",
+     "sha256": "bf1a7b497522b13d98311de5a381f01cbb199355ceb762eccbace249e32238c9",
+     "triangles": 960
+    }
+   },
+   "size": {
+    "width": 11.1,
+    "height": 3.156,
+    "length": 8.458
+   },
+   "bounds": {
+    "min": [
+     -5.55,
+     0.004,
+     -4.266
+    ],
+    "max": [
+     5.55,
+     3.16,
+     4.192
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Canopy",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.7,
+      0.55
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Flap_L",
+     "parent": "Hull",
+     "pivot": [
+      2.0238,
+      1.0565,
+      0.3041
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Aileron_L",
+     "parent": "Hull",
+     "pivot": [
+      4.3155,
+      1.2434,
+      0.4399
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_Nav_L",
+     "parent": "Hull",
+     "pivot": [
+      5.5,
+      1.34,
+      0.95
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Flap_R",
+     "parent": "Hull",
+     "pivot": [
+      -2.0238,
+      1.0565,
+      0.3041
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Aileron_R",
+     "parent": "Hull",
+     "pivot": [
+      -4.3155,
+      1.2434,
+      0.4399
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_Nav_R",
+     "parent": "Hull",
+     "pivot": [
+      -5.5,
+      1.34,
+      0.95
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Rudder",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.375,
+      -3.863
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Elevator_L",
+     "parent": "Hull",
+     "pivot": [
+      1.0085,
+      1.42,
+      -3.5607
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Elevator_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.0085,
+      1.42,
+      -3.5607
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_Beacon",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.16,
+      -3.95
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Prop",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.26,
+      3.92
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Gear_L",
+     "parent": "Hull",
+     "pivot": [
+      1.45,
+      0.95,
+      0.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Gear_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.45,
+      0.95,
+      0.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Gear_N",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.95,
+      2.95
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Pilot",
+     "parent": "Hull",
+     "pivot": [
+      0.27,
+      1.2,
+      0.75
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Copilot",
+     "parent": "Hull",
+     "pivot": [
+      -0.27,
+      1.2,
+      0.75
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passengers",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.2,
+      -0.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.27,
+      1.65,
+      0.85
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "CanopyOpen",
+     "duration": 1.4,
+     "loop": false,
+     "nodes": [
+      "Canopy"
+     ]
+    },
+    {
+     "name": "RudderTurn",
+     "duration": 4,
+     "loop": true,
+     "nodes": [
+      "Rudder"
+     ]
+    },
+    {
+     "name": "ElevatorTilt",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Elevator_L",
+      "Elevator_R"
+     ]
+    },
+    {
+     "name": "AileronsRoll",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Aileron_L",
+      "Aileron_R"
+     ]
+    },
+    {
+     "name": "FlapsDown",
+     "duration": 2,
+     "loop": false,
+     "nodes": [
+      "Flap_L",
+      "Flap_R"
+     ]
+    },
+    {
+     "name": "PropSpin",
+     "duration": 0.4,
+     "loop": true,
+     "nodes": [
+      "Prop"
+     ]
+    },
+    {
+     "name": "GearUp",
+     "duration": 2,
+     "loop": false,
+     "nodes": [
+      "Gear_L",
+      "Gear_R",
+      "Gear_N"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "Paint2",
+     "color": "#c2261e"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "NavGreen",
+     "color": "#2fae5a"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Alu",
+     "color": "#c3c7cb"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-touring-plane",
+   "pack": "warlike-civil-aircraft",
+   "packName": "WarLike Originals · Aviation civile",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld",
+    "city-builder"
+   ],
+   "tags": [
+    "véhicule",
+    "avion",
+    "aviation civile",
+    "touring",
+    "tourisme",
+    "monomoteur"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization",
+     "redline"
+    ],
+    "universe": "warlike-civilization",
+    "family": "civilian-aircraft",
+    "lot": "VEH.08",
+    "role": "touring"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 1070
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/civilian-aircraft/side/touring-plane.png",
+     "width": 271,
+     "height": 105,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/civilian-aircraft/masks/side/touring-plane.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/civilian-aircraft/top/touring-plane.png",
+     "width": 355,
+     "height": 270,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/civilian-aircraft/masks/top/touring-plane.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/civilian-aircraft/iso/touring-plane.png",
+     "width": 277,
+     "height": 176,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/civilian-aircraft/masks/iso/touring-plane.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-civil-aircraft-bush-plane",
+   "name": "Avion de brousse",
+   "category": "Vehicles",
+   "role": "bush",
+   "glb": {
+    "url": "./assets/free/warlike/civilian-aircraft/bush-plane.glb",
+    "bytes": 105348,
+    "sha256": "c836dcab1ea50f637d8411200bdd40b8b45b3b9a6212bb7fc7cbe291ab6f287b",
+    "triangles": 1452
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/civilian-aircraft/lod1/bush-plane.glb",
+     "bytes": 99536,
+     "sha256": "38556c6c4ea0e6eb30c1f7775ae0d05a045c1fd44fb3e24d296a2cdf49f9b769",
+     "triangles": 1300
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/civilian-aircraft/lod2/bush-plane.glb",
+     "bytes": 69548,
+     "sha256": "cf11bb8e6935af41263136c7aaa25ee42b98095c64b90d76f82c9bf02e21f058",
+     "triangles": 850
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/civilian-aircraft/damaged/bush-plane.glb",
+    "bytes": 92000,
+    "sha256": "febdda768370dc5318627588510ca8f7bc0140b91508bf05a5112c7232f01405"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/civilian-aircraft/damaged-light/bush-plane.glb",
+    "bytes": 105356,
+    "sha256": "3ef244ce7cde085fe70b2ef412875d24c312af482b72a35ad003e536265baaab",
+    "triangles": 1388
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/civilian-aircraft/bush-plane.glb",
+     "sha256": "c836dcab1ea50f637d8411200bdd40b8b45b3b9a6212bb7fc7cbe291ab6f287b",
+     "triangles": 1452
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/civilian-aircraft/damaged-light/bush-plane.glb",
+     "sha256": "3ef244ce7cde085fe70b2ef412875d24c312af482b72a35ad003e536265baaab",
+     "triangles": 1388
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/civilian-aircraft/damaged/bush-plane.glb",
+     "sha256": "febdda768370dc5318627588510ca8f7bc0140b91508bf05a5112c7232f01405",
+     "triangles": 1340
+    }
+   },
+   "size": {
+    "width": 13.3,
+    "height": 3.96,
+    "length": 9.519
+   },
+   "bounds": {
+    "min": [
+     -6.65,
+     0,
+     -4.779
+    ],
+    "max": [
+     6.65,
+     3.96,
+     4.74
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Flap_L",
+     "parent": "Hull",
+     "pivot": [
+      2.046,
+      3.0934,
+      0.8154
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Aileron_L",
+     "parent": "Hull",
+     "pivot": [
+      4.983,
+      3.1557,
+      0.8648
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_Nav_L",
+     "parent": "Hull",
+     "pivot": [
+      6.6,
+      3.19,
+      1.64
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Flap_R",
+     "parent": "Hull",
+     "pivot": [
+      -2.046,
+      3.0934,
+      0.8154
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Aileron_R",
+     "parent": "Hull",
+     "pivot": [
+      -4.983,
+      3.1557,
+      0.8648
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_Nav_R",
+     "parent": "Hull",
+     "pivot": [
+      -6.6,
+      3.19,
+      1.64
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Rudder",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.075,
+      -4.291
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Elevator_L",
+     "parent": "Hull",
+     "pivot": [
+      1.1853,
+      2,
+      -4.0546
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Elevator_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.1853,
+      2,
+      -4.0546
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_Beacon",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.96,
+      -4.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Prop",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.32,
+      4.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Gear_L",
+     "parent": "Hull",
+     "pivot": [
+      1.35,
+      1.5,
+      1.75
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Gear_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.35,
+      1.5,
+      1.75
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Gear_T",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.4,
+      -3.9
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door",
+     "parent": "Hull",
+     "pivot": [
+      0.758,
+      1.35,
+      0.35
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Door",
+     "parent": "Hull",
+     "pivot": [
+      1.358,
+      1.35,
+      -0.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Pilot",
+     "parent": "Hull",
+     "pivot": [
+      0.3,
+      1.95,
+      1.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Copilot",
+     "parent": "Hull",
+     "pivot": [
+      -0.3,
+      1.95,
+      1.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passengers",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.75,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.5,
+      -0.9
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.3,
+      2.4,
+      1.7
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "RudderTurn",
+     "duration": 4,
+     "loop": true,
+     "nodes": [
+      "Rudder"
+     ]
+    },
+    {
+     "name": "ElevatorTilt",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Elevator_L",
+      "Elevator_R"
+     ]
+    },
+    {
+     "name": "AileronsRoll",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Aileron_L",
+      "Aileron_R"
+     ]
+    },
+    {
+     "name": "FlapsDown",
+     "duration": 2,
+     "loop": false,
+     "nodes": [
+      "Flap_L",
+      "Flap_R"
+     ]
+    },
+    {
+     "name": "PropSpin",
+     "duration": 0.4,
+     "loop": true,
+     "nodes": [
+      "Prop"
+     ]
+    },
+    {
+     "name": "DoorOpen",
+     "duration": 1.6,
+     "loop": false,
+     "nodes": [
+      "Door"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#e0b020"
+    },
+    {
+     "name": "Paint2",
+     "color": "#2a2c2e"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Alu",
+     "color": "#c3c7cb"
+    },
+    {
+     "name": "NavGreen",
+     "color": "#2fae5a"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-light-trainer",
+   "pack": "warlike-civil-aircraft",
+   "packName": "WarLike Originals · Aviation civile",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld",
+    "city-builder"
+   ],
+   "tags": [
+    "véhicule",
+    "avion",
+    "aviation civile",
+    "bush",
+    "brousse",
+    "monomoteur"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization",
+     "redline"
+    ],
+    "universe": "warlike-civilization",
+    "family": "civilian-aircraft",
+    "lot": "VEH.08",
+    "role": "bush"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 1300
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/civilian-aircraft/side/bush-plane.png",
+     "width": 302,
+     "height": 130,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/civilian-aircraft/masks/side/bush-plane.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/civilian-aircraft/top/bush-plane.png",
+     "width": 426,
+     "height": 302,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/civilian-aircraft/masks/top/bush-plane.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/civilian-aircraft/iso/bush-plane.png",
+     "width": 344,
+     "height": 200,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/civilian-aircraft/masks/iso/bush-plane.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-civil-aircraft-seaplane",
+   "name": "Hydravion à flotteurs",
+   "category": "Vehicles",
+   "role": "seaplane",
+   "glb": {
+    "url": "./assets/free/warlike/civilian-aircraft/seaplane.glb",
+    "bytes": 97292,
+    "sha256": "671b5cfd46656de3d3a66a4ac084f580faa394373671754637e20290d8921f27",
+    "triangles": 1404
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/civilian-aircraft/lod1/seaplane.glb",
+     "bytes": 93096,
+     "sha256": "6d0e2c924f650c55b7f4bbe914833ffe47d60d418cae44890395659af90454b0",
+     "triangles": 1284
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/civilian-aircraft/lod2/seaplane.glb",
+     "bytes": 71524,
+     "sha256": "50e7bc0ffdb2dbb1e4354d5c68cb76a51bd7ab6b516cb5ec969150eda2c568d0",
+     "triangles": 970
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/civilian-aircraft/damaged/seaplane.glb",
+    "bytes": 81844,
+    "sha256": "58afc2dd87f28bf5cf69c852419d770e4e0ee0e92b38aee9ad80ddf72e539428"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/civilian-aircraft/damaged-light/seaplane.glb",
+    "bytes": 93128,
+    "sha256": "210bf19144d352e6b599240f64102c4d4b49622089d8599d4dd4509d5a4aee71",
+    "triangles": 1316
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/civilian-aircraft/seaplane.glb",
+     "sha256": "671b5cfd46656de3d3a66a4ac084f580faa394373671754637e20290d8921f27",
+     "triangles": 1404
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/civilian-aircraft/damaged-light/seaplane.glb",
+     "sha256": "210bf19144d352e6b599240f64102c4d4b49622089d8599d4dd4509d5a4aee71",
+     "triangles": 1316
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/civilian-aircraft/damaged/seaplane.glb",
+     "sha256": "58afc2dd87f28bf5cf69c852419d770e4e0ee0e92b38aee9ad80ddf72e539428",
+     "triangles": 1240
+    }
+   },
+   "size": {
+    "width": 13.7,
+    "height": 4.535,
+    "length": 9.653
+   },
+   "bounds": {
+    "min": [
+     -6.85,
+     0.025,
+     -4.813
+    ],
+    "max": [
+     6.85,
+     4.56,
+     4.84
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Flap_L",
+     "parent": "Hull",
+     "pivot": [
+      2.108,
+      3.3934,
+      0.8884
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Aileron_L",
+     "parent": "Hull",
+     "pivot": [
+      5.134,
+      3.4557,
+      0.9707
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_Nav_L",
+     "parent": "Hull",
+     "pivot": [
+      6.8,
+      3.49,
+      1.72
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Flap_R",
+     "parent": "Hull",
+     "pivot": [
+      -2.108,
+      3.3934,
+      0.8884
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Aileron_R",
+     "parent": "Hull",
+     "pivot": [
+      -5.134,
+      3.4557,
+      0.9707
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_Nav_R",
+     "parent": "Hull",
+     "pivot": [
+      -6.8,
+      3.49,
+      1.72
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Rudder",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.7,
+      -4.324
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Elevator_L",
+     "parent": "Hull",
+     "pivot": [
+      1.1853,
+      2.65,
+      -4.0726
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Elevator_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.1853,
+      2.65,
+      -4.0726
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_Beacon",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      4.56,
+      -4.325
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Prop",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.37,
+      4.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Float_L",
+     "parent": "Hull",
+     "pivot": [
+      1.45,
+      0,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Float_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.45,
+      0,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Waterline",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.36,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Door",
+     "parent": "Hull",
+     "pivot": [
+      0.7317,
+      1.85,
+      0.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Door",
+     "parent": "Hull",
+     "pivot": [
+      1.3317,
+      1.85,
+      -0.1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Pilot",
+     "parent": "Hull",
+     "pivot": [
+      0.3,
+      2.4,
+      1.7
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Copilot",
+     "parent": "Hull",
+     "pivot": [
+      -0.3,
+      2.4,
+      1.7
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passengers",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.25,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.95,
+      -0.9
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.3,
+      2.85,
+      1.8
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "RudderTurn",
+     "duration": 4,
+     "loop": true,
+     "nodes": [
+      "Rudder"
+     ]
+    },
+    {
+     "name": "ElevatorTilt",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Elevator_L",
+      "Elevator_R"
+     ]
+    },
+    {
+     "name": "AileronsRoll",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Aileron_L",
+      "Aileron_R"
+     ]
+    },
+    {
+     "name": "FlapsDown",
+     "duration": 2,
+     "loop": false,
+     "nodes": [
+      "Flap_L",
+      "Flap_R"
+     ]
+    },
+    {
+     "name": "PropSpin",
+     "duration": 0.4,
+     "loop": true,
+     "nodes": [
+      "Prop"
+     ]
+    },
+    {
+     "name": "DoorOpen",
+     "duration": 1.6,
+     "loop": false,
+     "nodes": [
+      "Door"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "Paint2",
+     "color": "#c2261e"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Alu",
+     "color": "#c3c7cb"
+    },
+    {
+     "name": "NavGreen",
+     "color": "#2fae5a"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Float",
+     "color": "#b9bcc0"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-light-trainer",
+   "pack": "warlike-civil-aircraft",
+   "packName": "WarLike Originals · Aviation civile",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld",
+    "city-builder"
+   ],
+   "tags": [
+    "véhicule",
+    "avion",
+    "aviation civile",
+    "seaplane",
+    "hydravion",
+    "flotteurs"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization",
+     "redline"
+    ],
+    "universe": "warlike-civilization",
+    "family": "civilian-aircraft",
+    "lot": "VEH.08",
+    "role": "seaplane"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 1284
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/civilian-aircraft/side/seaplane.png",
+     "width": 305,
+     "height": 149,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/civilian-aircraft/masks/side/seaplane.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/civilian-aircraft/top/seaplane.png",
+     "width": 439,
+     "height": 307,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/civilian-aircraft/masks/top/seaplane.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/civilian-aircraft/iso/seaplane.png",
+     "width": 349,
+     "height": 233,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/civilian-aircraft/masks/iso/seaplane.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-civil-aircraft-crop-duster",
+   "name": "Avion d'épandage agricole",
+   "category": "Vehicles",
+   "role": "crop-duster",
+   "glb": {
+    "url": "./assets/free/warlike/civilian-aircraft/crop-duster.glb",
+    "bytes": 117260,
+    "sha256": "2355efaf6a0f130cd75579a38c1c89cc47edbdab0e446ac042fc8cee53261850",
+    "triangles": 1696
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/civilian-aircraft/lod1/crop-duster.glb",
+     "bytes": 97084,
+     "sha256": "53ae38128a5c2264a74258a44eeeb37ce0a375944e8a5f8e2b10c81c7090ac0d",
+     "triangles": 1306
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/civilian-aircraft/lod2/crop-duster.glb",
+     "bytes": 65764,
+     "sha256": "22cc2d5166bbf7939e53ff63658907b15a21e9ef95860387d6fea8bc2b1d6c0f",
+     "triangles": 806
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/civilian-aircraft/damaged/crop-duster.glb",
+    "bytes": 102316,
+    "sha256": "b568291ef48c3b2a93570c9cb33c2f08c2984095b7b7cfcf7adfedb94fbaa385"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/civilian-aircraft/damaged-light/crop-duster.glb",
+    "bytes": 121268,
+    "sha256": "694597aea4857c551acdbd556cfcc667f33c3325d66476059683ec9425e29ca2",
+    "triangles": 1696
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/civilian-aircraft/crop-duster.glb",
+     "sha256": "2355efaf6a0f130cd75579a38c1c89cc47edbdab0e446ac042fc8cee53261850",
+     "triangles": 1696
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/civilian-aircraft/damaged-light/crop-duster.glb",
+     "sha256": "694597aea4857c551acdbd556cfcc667f33c3325d66476059683ec9425e29ca2",
+     "triangles": 1696
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/civilian-aircraft/damaged/crop-duster.glb",
+     "sha256": "b568291ef48c3b2a93570c9cb33c2f08c2984095b7b7cfcf7adfedb94fbaa385",
+     "triangles": 1472
+    }
+   },
+   "size": {
+    "width": 15.5,
+    "height": 3.51,
+    "length": 10.227
+   },
+   "bounds": {
+    "min": [
+     -7.75,
+     0,
+     -5.107
+    ],
+    "max": [
+     7.75,
+     3.51,
+     5.12
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Canopy",
+     "parent": "Hull",
+     "pivot": [
+      0.4,
+      2.3,
+      -0.35
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Flap_L",
+     "parent": "Hull",
+     "pivot": [
+      2.668,
+      1.4775,
+      0.0433
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Aileron_L",
+     "parent": "Hull",
+     "pivot": [
+      5.944,
+      1.705,
+      0.077
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_Nav_L",
+     "parent": "Hull",
+     "pivot": [
+      7.6,
+      1.82,
+      0.93
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Flap_R",
+     "parent": "Hull",
+     "pivot": [
+      -2.668,
+      1.4775,
+      0.0433
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Aileron_R",
+     "parent": "Hull",
+     "pivot": [
+      -5.944,
+      1.705,
+      0.077
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_Nav_R",
+     "parent": "Hull",
+     "pivot": [
+      -7.6,
+      1.82,
+      0.93
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Rudder",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.6,
+      -4.616
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Elevator_L",
+     "parent": "Hull",
+     "pivot": [
+      1.2862,
+      1.65,
+      -4.3027
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Elevator_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.2862,
+      1.65,
+      -4.3027
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_Beacon",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.51,
+      -4.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Prop",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.76,
+      4.78
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Gear_L",
+     "parent": "Hull",
+     "pivot": [
+      1.5,
+      1.25,
+      1.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Gear_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.5,
+      1.25,
+      1.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Gear_T",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.2,
+      -4.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Spray_L",
+     "parent": "Hull",
+     "pivot": [
+      3.8,
+      1.35,
+      -0.65
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Spray_R",
+     "parent": "Hull",
+     "pivot": [
+      -3.8,
+      1.35,
+      -0.65
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Pilot",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.05,
+      -0.35
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.9,
+      1.8
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.5,
+      -0.25
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "RudderTurn",
+     "duration": 4,
+     "loop": true,
+     "nodes": [
+      "Rudder"
+     ]
+    },
+    {
+     "name": "ElevatorTilt",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Elevator_L",
+      "Elevator_R"
+     ]
+    },
+    {
+     "name": "AileronsRoll",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Aileron_L",
+      "Aileron_R"
+     ]
+    },
+    {
+     "name": "FlapsDown",
+     "duration": 2,
+     "loop": false,
+     "nodes": [
+      "Flap_L",
+      "Flap_R"
+     ]
+    },
+    {
+     "name": "PropSpin",
+     "duration": 0.4,
+     "loop": true,
+     "nodes": [
+      "Prop"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#e0b020"
+    },
+    {
+     "name": "Paint2",
+     "color": "#1f4f8f"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "NavGreen",
+     "color": "#2fae5a"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Alu",
+     "color": "#c3c7cb"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Hazard",
+     "color": "#e0b020"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-crop-duster",
+   "pack": "warlike-civil-aircraft",
+   "packName": "WarLike Originals · Aviation civile",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld",
+    "city-builder"
+   ],
+   "tags": [
+    "véhicule",
+    "avion",
+    "aviation civile",
+    "crop-duster",
+    "épandage",
+    "agricole"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization",
+     "redline"
+    ],
+    "universe": "warlike-civilization",
+    "family": "civilian-aircraft",
+    "lot": "VEH.08",
+    "role": "crop-duster"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 1306
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/civilian-aircraft/side/crop-duster.png",
+     "width": 325,
+     "height": 116,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/civilian-aircraft/masks/side/crop-duster.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/civilian-aircraft/top/crop-duster.png",
+     "width": 497,
+     "height": 324,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/civilian-aircraft/masks/top/crop-duster.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/civilian-aircraft/iso/crop-duster.png",
+     "width": 402,
+     "height": 217,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/civilian-aircraft/masks/iso/crop-duster.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-civil-aircraft-aerobatic-biplane",
+   "name": "Biplan de voltige",
+   "category": "Vehicles",
+   "role": "biplane",
+   "glb": {
+    "url": "./assets/free/warlike/civilian-aircraft/aerobatic-biplane.glb",
+    "bytes": 107288,
+    "sha256": "1b1c0a2230ab04b3cd8baf499578401fd94fe9dca1868b9c2f4c6612dcaa0f22",
+    "triangles": 1688
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/civilian-aircraft/lod1/aerobatic-biplane.glb",
+     "bytes": 97952,
+     "sha256": "0821dc5cb60c8c6626d68c8cb5d1e73fcd4366d93ed7c476c0d2898913e00881",
+     "triangles": 1446
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/civilian-aircraft/lod2/aerobatic-biplane.glb",
+     "bytes": 68852,
+     "sha256": "33a79f9e42a8213eaefd7898521fc4764f89eeaaeb39784f49c07708625349c5",
+     "triangles": 874
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/civilian-aircraft/damaged/aerobatic-biplane.glb",
+    "bytes": 99000,
+    "sha256": "47f142a10c631be4ab3d98e58bb694ec0e8b4806f5dd205abd057f9c183eb188"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/civilian-aircraft/damaged-light/aerobatic-biplane.glb",
+    "bytes": 108516,
+    "sha256": "873a9f35540edbb0668c936aac4498361ae93a38597cc10208b214f795607b18",
+    "triangles": 1628
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/civilian-aircraft/aerobatic-biplane.glb",
+     "sha256": "1b1c0a2230ab04b3cd8baf499578401fd94fe9dca1868b9c2f4c6612dcaa0f22",
+     "triangles": 1688
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/civilian-aircraft/damaged-light/aerobatic-biplane.glb",
+     "sha256": "873a9f35540edbb0668c936aac4498361ae93a38597cc10208b214f795607b18",
+     "triangles": 1628
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/civilian-aircraft/damaged/aerobatic-biplane.glb",
+     "sha256": "47f142a10c631be4ab3d98e58bb694ec0e8b4806f5dd205abd057f9c183eb188",
+     "triangles": 1564
+    }
+   },
+   "size": {
+    "width": 7.2,
+    "height": 2.71,
+    "length": 6.612
+   },
+   "bounds": {
+    "min": [
+     -3.6,
+     0,
+     -3.294
+    ],
+    "max": [
+     3.6,
+     2.71,
+     3.318
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Canopy",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.9,
+      -0.55
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Aileron_L",
+     "parent": "Hull",
+     "pivot": [
+      2.175,
+      1.275,
+      0.4961
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_Nav_L",
+     "parent": "Hull",
+     "pivot": [
+      3.3,
+      1.32,
+      0.95
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Aileron_R",
+     "parent": "Hull",
+     "pivot": [
+      -2.175,
+      1.275,
+      0.4961
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_Nav_R",
+     "parent": "Hull",
+     "pivot": [
+      -3.3,
+      1.32,
+      0.95
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Aileron_L2",
+     "parent": "Hull",
+     "pivot": [
+      2.34,
+      2.42,
+      0.8216
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Aileron_R2",
+     "parent": "Hull",
+     "pivot": [
+      -2.34,
+      2.42,
+      0.8216
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Rudder",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.125,
+      -2.969
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Elevator_L",
+     "parent": "Hull",
+     "pivot": [
+      0.7308,
+      1.5,
+      -2.747
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Elevator_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.7308,
+      1.5,
+      -2.747
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_Beacon",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.71,
+      -2.925
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Prop",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.5,
+      3.08
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Gear_L",
+     "parent": "Hull",
+     "pivot": [
+      0.85,
+      1.05,
+      1.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Gear_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.85,
+      1.05,
+      1.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Gear_T",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.2,
+      -2.85
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Pilot",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.5,
+      -0.55
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.95,
+      -0.45
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "CanopyOpen",
+     "duration": 1.4,
+     "loop": false,
+     "nodes": [
+      "Canopy"
+     ]
+    },
+    {
+     "name": "RudderTurn",
+     "duration": 4,
+     "loop": true,
+     "nodes": [
+      "Rudder"
+     ]
+    },
+    {
+     "name": "ElevatorTilt",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Elevator_L",
+      "Elevator_R"
+     ]
+    },
+    {
+     "name": "AileronsRoll",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Aileron_L",
+      "Aileron_R",
+      "Aileron_L2",
+      "Aileron_R2"
+     ]
+    },
+    {
+     "name": "PropSpin",
+     "duration": 0.4,
+     "loop": true,
+     "nodes": [
+      "Prop"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#c2261e"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "NavGreen",
+     "color": "#2fae5a"
+    },
+    {
+     "name": "Paint2",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Alu",
+     "color": "#c3c7cb"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-aerobatic-biplane",
+   "pack": "warlike-civil-aircraft",
+   "packName": "WarLike Originals · Aviation civile",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld",
+    "city-builder"
+   ],
+   "tags": [
+    "véhicule",
+    "avion",
+    "aviation civile",
+    "biplane",
+    "voltige",
+    "biplan"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization",
+     "redline"
+    ],
+    "universe": "warlike-civilization",
+    "family": "civilian-aircraft",
+    "lot": "VEH.08",
+    "role": "biplane"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 1446
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/civilian-aircraft/side/aerobatic-biplane.png",
+     "width": 211,
+     "height": 90,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/civilian-aircraft/masks/side/aerobatic-biplane.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/civilian-aircraft/top/aerobatic-biplane.png",
+     "width": 231,
+     "height": 211,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/civilian-aircraft/masks/top/aerobatic-biplane.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/civilian-aircraft/iso/aerobatic-biplane.png",
+     "width": 209,
+     "height": 136,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/civilian-aircraft/masks/iso/aerobatic-biplane.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-civil-aircraft-glider",
+   "name": "Planeur",
+   "category": "Vehicles",
+   "role": "glider",
+   "glb": {
+    "url": "./assets/free/warlike/civilian-aircraft/glider.glb",
+    "bytes": 67276,
+    "sha256": "b082ebd490018f865d2409987c53fd8fe849c88fd8f738254863431aea2f641e",
+    "triangles": 880
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/civilian-aircraft/lod1/glider.glb",
+     "bytes": 61704,
+     "sha256": "fe61778643f2f130a4ebc2485fbd447372e76c9a6b0934a97f27fd7af5576715",
+     "triangles": 734
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/civilian-aircraft/lod2/glider.glb",
+     "bytes": 44644,
+     "sha256": "61cb0d6f049d7c46db68cb47638387c03dd7633fd830b1bdf4eff8a1b5d4bd2e",
+     "triangles": 464
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/civilian-aircraft/damaged/glider.glb",
+    "bytes": 47392,
+    "sha256": "1f6b14ffd93ee68c1d7bbe833bc8d482bd7f5a18d4fd9382013662cdd997230b"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/civilian-aircraft/damaged-light/glider.glb",
+    "bytes": 65416,
+    "sha256": "a9df6f8d4e3d29960f995b4d92af25f853c62450205357e4a82a52ecbc30f379",
+    "triangles": 856
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/civilian-aircraft/glider.glb",
+     "sha256": "b082ebd490018f865d2409987c53fd8fe849c88fd8f738254863431aea2f641e",
+     "triangles": 880
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/civilian-aircraft/damaged-light/glider.glb",
+     "sha256": "a9df6f8d4e3d29960f995b4d92af25f853c62450205357e4a82a52ecbc30f379",
+     "triangles": 856
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/civilian-aircraft/damaged/glider.glb",
+     "sha256": "1f6b14ffd93ee68c1d7bbe833bc8d482bd7f5a18d4fd9382013662cdd997230b",
+     "triangles": 684
+    }
+   },
+   "size": {
+    "width": 17.7,
+    "height": 2.21,
+    "length": 7.78
+   },
+   "bounds": {
+    "min": [
+     -8.85,
+     0,
+     -4.074
+    ],
+    "max": [
+     8.85,
+     2.21,
+     3.706
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Canopy",
+     "parent": "Hull",
+     "pivot": [
+      -0.28,
+      0.8,
+      1.85
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Aileron_L",
+     "parent": "Hull",
+     "pivot": [
+      6.748,
+      1.398,
+      0.4732
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_Nav_L",
+     "parent": "Hull",
+     "pivot": [
+      8.8,
+      1.53,
+      0.722
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Aileron_R",
+     "parent": "Hull",
+     "pivot": [
+      -6.748,
+      1.398,
+      0.4732
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_Nav_R",
+     "parent": "Hull",
+     "pivot": [
+      -8.8,
+      1.53,
+      0.722
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Rudder",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.525,
+      -3.777
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Elevator_L",
+     "parent": "Hull",
+     "pivot": [
+      0.7421,
+      2.15,
+      -3.6032
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Elevator_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.7421,
+      2.15,
+      -3.6032
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_Beacon",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.21,
+      -3.7
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Gear_L",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.5,
+      0.55
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Gear_R",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.5,
+      0.55
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Gear_T",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.82,
+      -3.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Airbrake_L",
+     "parent": "Hull",
+     "pivot": [
+      2.7,
+      1.1,
+      0.45
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Airbrake_R",
+     "parent": "Hull",
+     "pivot": [
+      -2.7,
+      1.1,
+      0.45
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.5,
+      3.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Pilot",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.62,
+      1.75
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.07,
+      1.85
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "CanopyOpen",
+     "duration": 1.4,
+     "loop": false,
+     "nodes": [
+      "Canopy"
+     ]
+    },
+    {
+     "name": "RudderTurn",
+     "duration": 4,
+     "loop": true,
+     "nodes": [
+      "Rudder"
+     ]
+    },
+    {
+     "name": "ElevatorTilt",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Elevator_L",
+      "Elevator_R"
+     ]
+    },
+    {
+     "name": "AileronsRoll",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Aileron_L",
+      "Aileron_R"
+     ]
+    },
+    {
+     "name": "AirbrakesOpen",
+     "duration": 0.8,
+     "loop": false,
+     "nodes": [
+      "Airbrake_L",
+      "Airbrake_R"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "NavGreen",
+     "color": "#2fae5a"
+    },
+    {
+     "name": "Paint2",
+     "color": "#c2261e"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Alu",
+     "color": "#c3c7cb"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-glider",
+   "pack": "warlike-civil-aircraft",
+   "packName": "WarLike Originals · Aviation civile",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld",
+    "city-builder"
+   ],
+   "tags": [
+    "véhicule",
+    "avion",
+    "aviation civile",
+    "glider",
+    "planeur",
+    "vol à voile"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization",
+     "redline"
+    ],
+    "universe": "warlike-civilization",
+    "family": "civilian-aircraft",
+    "lot": "VEH.08",
+    "role": "glider"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 734
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/civilian-aircraft/side/glider.png",
+     "width": 248,
+     "height": 74,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/civilian-aircraft/masks/side/glider.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/civilian-aircraft/top/glider.png",
+     "width": 568,
+     "height": 248,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/civilian-aircraft/masks/top/glider.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/civilian-aircraft/iso/glider.png",
+     "width": 407,
+     "height": 206,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/civilian-aircraft/masks/iso/glider.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-civil-aircraft-business-jet",
+   "name": "Jet d'affaires",
+   "category": "Vehicles",
+   "role": "business-jet",
+   "glb": {
+    "url": "./assets/free/warlike/civilian-aircraft/business-jet.glb",
+    "bytes": 161468,
+    "sha256": "0f5a8be723063b0141445306a133e0b63562dda00cc9f2428edc83e943bddbf9",
+    "triangles": 2400
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/civilian-aircraft/lod1/business-jet.glb",
+     "bytes": 132588,
+     "sha256": "bf875cce567b02ec6a5af0561d0ee4890802a520580f9fd2f6bf77c13040f450",
+     "triangles": 1776
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/civilian-aircraft/lod2/business-jet.glb",
+     "bytes": 76716,
+     "sha256": "aa6158d7d41c0c92f820c1c1730f78058b6fd66163e82b065ed9200feaf0f9e9",
+     "triangles": 944
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/civilian-aircraft/damaged/business-jet.glb",
+    "bytes": 132980,
+    "sha256": "52333f7143be85f952730388d228921a2d79f196d315150a946b50e62ea48837"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/civilian-aircraft/damaged-light/business-jet.glb",
+    "bytes": 159700,
+    "sha256": "a234b65fa8eb51cae42450956834363ea7375274b31cc1713646e5eb98fd4016",
+    "triangles": 2364
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/civilian-aircraft/business-jet.glb",
+     "sha256": "0f5a8be723063b0141445306a133e0b63562dda00cc9f2428edc83e943bddbf9",
+     "triangles": 2400
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/civilian-aircraft/damaged-light/business-jet.glb",
+     "sha256": "a234b65fa8eb51cae42450956834363ea7375274b31cc1713646e5eb98fd4016",
+     "triangles": 2364
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/civilian-aircraft/damaged/business-jet.glb",
+     "sha256": "52333f7143be85f952730388d228921a2d79f196d315150a946b50e62ea48837",
+     "triangles": 2128
+    }
+   },
+   "size": {
+    "width": 16.75,
+    "height": 6.252,
+    "length": 18.716
+   },
+   "bounds": {
+    "min": [
+     -8.375,
+     0.006,
+     -10.1
+    ],
+    "max": [
+     8.375,
+     6.258,
+     8.616
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Flap_L",
+     "parent": "Hull",
+     "pivot": [
+      3.216,
+      1.55,
+      -1.2411
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Aileron_L",
+     "parent": "Hull",
+     "pivot": [
+      6.583,
+      1.7775,
+      -1.9732
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_Nav_L",
+     "parent": "Hull",
+     "pivot": [
+      8.1,
+      1.88,
+      -1.885
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Flap_R",
+     "parent": "Hull",
+     "pivot": [
+      -3.216,
+      1.55,
+      -1.2411
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Aileron_R",
+     "parent": "Hull",
+     "pivot": [
+      -6.583,
+      1.7775,
+      -1.9732
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_Nav_R",
+     "parent": "Hull",
+     "pivot": [
+      -8.1,
+      1.88,
+      -1.885
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Rudder",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      4.4,
+      -8.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Elevator_L",
+     "parent": "Hull",
+     "pivot": [
+      1.6764,
+      5.9,
+      -9.1219
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Elevator_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.6764,
+      5.9,
+      -9.1219
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_Beacon",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      5.96,
+      -9.15
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Fan_1",
+     "parent": "Hull",
+     "pivot": [
+      1.72,
+      2.55,
+      -3.1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Exhaust_1",
+     "parent": "Hull",
+     "pivot": [
+      1.72,
+      2.55,
+      -6.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Fan_2",
+     "parent": "Hull",
+     "pivot": [
+      -1.72,
+      2.55,
+      -3.1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Exhaust_2",
+     "parent": "Hull",
+     "pivot": [
+      -1.72,
+      2.55,
+      -6.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Gear_L",
+     "parent": "Hull",
+     "pivot": [
+      1.5,
+      1.35,
+      -0.35
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Gear_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.5,
+      1.35,
+      -0.35
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Gear_N",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.3,
+      6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door",
+     "parent": "Hull",
+     "pivot": [
+      1.0292,
+      1.25,
+      5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Door",
+     "parent": "Hull",
+     "pivot": [
+      1.6292,
+      1.25,
+      5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Pilot",
+     "parent": "Hull",
+     "pivot": [
+      0.36,
+      1.9,
+      6.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Copilot",
+     "parent": "Hull",
+     "pivot": [
+      -0.36,
+      1.9,
+      6.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passengers",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.5,
+      1.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.36,
+      2.35,
+      6.4
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "RudderTurn",
+     "duration": 4,
+     "loop": true,
+     "nodes": [
+      "Rudder"
+     ]
+    },
+    {
+     "name": "ElevatorTilt",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Elevator_L",
+      "Elevator_R"
+     ]
+    },
+    {
+     "name": "AileronsRoll",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Aileron_L",
+      "Aileron_R"
+     ]
+    },
+    {
+     "name": "FlapsDown",
+     "duration": 2,
+     "loop": false,
+     "nodes": [
+      "Flap_L",
+      "Flap_R"
+     ]
+    },
+    {
+     "name": "FanSpin",
+     "duration": 0.3,
+     "loop": true,
+     "nodes": [
+      "Fan_1",
+      "Fan_2"
+     ]
+    },
+    {
+     "name": "GearUp",
+     "duration": 2,
+     "loop": false,
+     "nodes": [
+      "Gear_L",
+      "Gear_R",
+      "Gear_N"
+     ]
+    },
+    {
+     "name": "DoorOpen",
+     "duration": 1.6,
+     "loop": false,
+     "nodes": [
+      "Door"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "Paint2",
+     "color": "#2a2c2e"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "NavGreen",
+     "color": "#2fae5a"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Alu",
+     "color": "#c3c7cb"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-business-jet",
+   "pack": "warlike-civil-aircraft",
+   "packName": "WarLike Originals · Aviation civile",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld",
+    "city-builder"
+   ],
+   "tags": [
+    "véhicule",
+    "avion",
+    "aviation civile",
+    "business-jet",
+    "jet",
+    "affaires"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization",
+     "redline"
+    ],
+    "universe": "warlike-civilization",
+    "family": "civilian-aircraft",
+    "lot": "VEH.08",
+    "role": "business-jet"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 1776
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/civilian-aircraft/side/business-jet.png",
+     "width": 600,
+     "height": 201,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/civilian-aircraft/masks/side/business-jet.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/civilian-aircraft/top/business-jet.png",
+     "width": 536,
+     "height": 600,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/civilian-aircraft/masks/top/business-jet.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/civilian-aircraft/iso/business-jet.png",
+     "width": 494,
+     "height": 384,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/civilian-aircraft/masks/iso/business-jet.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-civil-aircraft-regional-turboprop",
+   "name": "Avion régional à turbopropulseurs",
+   "category": "Vehicles",
+   "role": "regional-turboprop",
+   "glb": {
+    "url": "./assets/free/warlike/civilian-aircraft/regional-turboprop.glb",
+    "bytes": 183664,
+    "sha256": "c57a28598199094501369fc7a2e25ff40f68fd9608d07ea20831df3e0d25926f",
+    "triangles": 2840
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/civilian-aircraft/lod1/regional-turboprop.glb",
+     "bytes": 156116,
+     "sha256": "0de16f89b076ef13fddc0b5a5894794c6ae5719655c54c471bd9b67323884382",
+     "triangles": 2304
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/civilian-aircraft/lod2/regional-turboprop.glb",
+     "bytes": 113392,
+     "sha256": "505c80eb2ff9767674de79cfe4499a06696d8c1e59892d150332415ca325ffa4",
+     "triangles": 1624
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/civilian-aircraft/damaged/regional-turboprop.glb",
+    "bytes": 125660,
+    "sha256": "faec43dbe023bfa3af6085578eda23630fa9063fadaf184ffa374b16b41addb6"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/civilian-aircraft/damaged-light/regional-turboprop.glb",
+    "bytes": 150868,
+    "sha256": "ceff3ca0834d0fc7d5a8b56a7c8124bd94bc6c36a3da3448f91043ade6e35892",
+    "triangles": 2236
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/civilian-aircraft/regional-turboprop.glb",
+     "sha256": "c57a28598199094501369fc7a2e25ff40f68fd9608d07ea20831df3e0d25926f",
+     "triangles": 2840
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/civilian-aircraft/damaged-light/regional-turboprop.glb",
+     "sha256": "ceff3ca0834d0fc7d5a8b56a7c8124bd94bc6c36a3da3448f91043ade6e35892",
+     "triangles": 2236
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/civilian-aircraft/damaged/regional-turboprop.glb",
+     "sha256": "faec43dbe023bfa3af6085578eda23630fa9063fadaf184ffa374b16b41addb6",
+     "triangles": 1860
+    }
+   },
+   "size": {
+    "width": 25.1,
+    "height": 7.785,
+    "length": 23.924
+   },
+   "bounds": {
+    "min": [
+     -12.55,
+     0.008,
+     -12.4
+    ],
+    "max": [
+     12.55,
+     7.793,
+     11.524
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Flap_L",
+     "parent": "Hull",
+     "pivot": [
+      4.25,
+      3.784,
+      0.4465
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Aileron_L",
+     "parent": "Hull",
+     "pivot": [
+      10.125,
+      3.831,
+      0.6462
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_Nav_L",
+     "parent": "Hull",
+     "pivot": [
+      12.5,
+      3.85,
+      1.365
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Flap_R",
+     "parent": "Hull",
+     "pivot": [
+      -4.25,
+      3.784,
+      0.4465
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Aileron_R",
+     "parent": "Hull",
+     "pivot": [
+      -10.125,
+      3.831,
+      0.6462
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_Nav_R",
+     "parent": "Hull",
+     "pivot": [
+      -12.5,
+      3.85,
+      1.365
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Rudder",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      5.6,
+      -10.972
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Elevator_L",
+     "parent": "Hull",
+     "pivot": [
+      1.9289,
+      7.7,
+      -10.7964
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Elevator_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.9289,
+      7.7,
+      -10.7964
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_Beacon",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      7.76,
+      -11.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust_1",
+     "parent": "Hull",
+     "pivot": [
+      4.1,
+      3.19,
+      1.72
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Prop_1",
+     "parent": "Hull",
+     "pivot": [
+      4.1,
+      3.45,
+      4.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Exhaust_2",
+     "parent": "Hull",
+     "pivot": [
+      -4.1,
+      3.19,
+      1.72
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Prop_2",
+     "parent": "Hull",
+     "pivot": [
+      -4.1,
+      3.45,
+      4.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Gear_L",
+     "parent": "Hull",
+     "pivot": [
+      1.95,
+      1.3,
+      0.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Gear_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.95,
+      1.3,
+      0.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Gear_N",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.3,
+      8.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door",
+     "parent": "Hull",
+     "pivot": [
+      1.0937,
+      1.4,
+      -5.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Door",
+     "parent": "Hull",
+     "pivot": [
+      1.6937,
+      1.4,
+      -6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Pilot",
+     "parent": "Hull",
+     "pivot": [
+      0.45,
+      2.2,
+      9.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Copilot",
+     "parent": "Hull",
+     "pivot": [
+      -0.45,
+      2.2,
+      9.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passengers",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.75,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.75,
+      7.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.45,
+      2.65,
+      9.4
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "RudderTurn",
+     "duration": 4,
+     "loop": true,
+     "nodes": [
+      "Rudder"
+     ]
+    },
+    {
+     "name": "ElevatorTilt",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Elevator_L",
+      "Elevator_R"
+     ]
+    },
+    {
+     "name": "AileronsRoll",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Aileron_L",
+      "Aileron_R"
+     ]
+    },
+    {
+     "name": "FlapsDown",
+     "duration": 2,
+     "loop": false,
+     "nodes": [
+      "Flap_L",
+      "Flap_R"
+     ]
+    },
+    {
+     "name": "PropSpin",
+     "duration": 0.4,
+     "loop": true,
+     "nodes": [
+      "Prop_1",
+      "Prop_2"
+     ]
+    },
+    {
+     "name": "GearUp",
+     "duration": 2,
+     "loop": false,
+     "nodes": [
+      "Gear_L",
+      "Gear_R",
+      "Gear_N"
+     ]
+    },
+    {
+     "name": "DoorOpen",
+     "duration": 1.6,
+     "loop": false,
+     "nodes": [
+      "Door"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "Paint2",
+     "color": "#2f6b4f"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "NavGreen",
+     "color": "#2fae5a"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Paint3",
+     "color": "#8d9298"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Alu",
+     "color": "#c3c7cb"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-regional-turboprop",
+   "pack": "warlike-civil-aircraft",
+   "packName": "WarLike Originals · Aviation civile",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld",
+    "city-builder"
+   ],
+   "tags": [
+    "véhicule",
+    "avion",
+    "aviation civile",
+    "regional-turboprop",
+    "régional",
+    "turbopropulseur"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization",
+     "redline"
+    ],
+    "universe": "warlike-civilization",
+    "family": "civilian-aircraft",
+    "lot": "VEH.08",
+    "role": "regional-turboprop"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 2304
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/civilian-aircraft/side/regional-turboprop.png",
+     "width": 766,
+     "height": 261,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/civilian-aircraft/masks/side/regional-turboprop.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/civilian-aircraft/top/regional-turboprop.png",
+     "width": 804,
+     "height": 767,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/civilian-aircraft/masks/top/regional-turboprop.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/civilian-aircraft/iso/regional-turboprop.png",
+     "width": 664,
+     "height": 485,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/civilian-aircraft/masks/iso/regional-turboprop.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-civil-aircraft-regional-jet",
+   "name": "Jet régional",
+   "category": "Vehicles",
+   "role": "regional-jet",
+   "glb": {
+    "url": "./assets/free/warlike/civilian-aircraft/regional-jet.glb",
+    "bytes": 186588,
+    "sha256": "1a598b500028021e35fba6188830b91ae81626c631b1ba1f7b1f9c81a1226f16",
+    "triangles": 2712
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/civilian-aircraft/lod1/regional-jet.glb",
+     "bytes": 138972,
+     "sha256": "05feb80ddf1de9cf282c92128920040ef5f32793b8a2fd5b8f82c4cad6e6d129",
+     "triangles": 1848
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/civilian-aircraft/lod2/regional-jet.glb",
+     "bytes": 77440,
+     "sha256": "8338dfd9557e77826164e36c1c03014f9f8daf21f0adbabef576075852856e14",
+     "triangles": 944
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/civilian-aircraft/damaged/regional-jet.glb",
+    "bytes": 178936,
+    "sha256": "a7e54d2e2eff0b7826ba714f376f328a47266fdcd4d394f7a32889e875931289"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/civilian-aircraft/damaged-light/regional-jet.glb",
+    "bytes": 188244,
+    "sha256": "3e85555ae4ec6af66efc8dac8071b76b6f56f83603483cae46580d8ca02df9fb",
+    "triangles": 2712
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/civilian-aircraft/regional-jet.glb",
+     "sha256": "1a598b500028021e35fba6188830b91ae81626c631b1ba1f7b1f9c81a1226f16",
+     "triangles": 2712
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/civilian-aircraft/damaged-light/regional-jet.glb",
+     "sha256": "3e85555ae4ec6af66efc8dac8071b76b6f56f83603483cae46580d8ca02df9fb",
+     "triangles": 2712
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/civilian-aircraft/damaged/regional-jet.glb",
+     "sha256": "a7e54d2e2eff0b7826ba714f376f328a47266fdcd4d394f7a32889e875931289",
+     "triangles": 2712
+    }
+   },
+   "size": {
+    "width": 26.8,
+    "height": 9.733,
+    "length": 29.826
+   },
+   "bounds": {
+    "min": [
+     -13.4,
+     0.01,
+     -15.3
+    ],
+    "max": [
+     13.4,
+     9.743,
+     14.526
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Flap_L",
+     "parent": "Hull",
+     "pivot": [
+      5.32,
+      2.418,
+      -1.1303
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Aileron_L",
+     "parent": "Hull",
+     "pivot": [
+      10.78,
+      3.0095,
+      -2.4325
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_Nav_L",
+     "parent": "Hull",
+     "pivot": [
+      13,
+      3.25,
+      -2.39
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Flap_R",
+     "parent": "Hull",
+     "pivot": [
+      -5.32,
+      2.418,
+      -1.1303
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Aileron_R",
+     "parent": "Hull",
+     "pivot": [
+      -10.78,
+      3.0095,
+      -2.4325
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_Nav_R",
+     "parent": "Hull",
+     "pivot": [
+      -13,
+      3.25,
+      -2.39
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Rudder",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      6.9,
+      -13.41
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Elevator_L",
+     "parent": "Hull",
+     "pivot": [
+      2.7725,
+      3.7525,
+      -12.9367
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Elevator_R",
+     "parent": "Hull",
+     "pivot": [
+      -2.7725,
+      3.7525,
+      -12.9367
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_Beacon",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      9.56,
+      -14.35
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Fan_1",
+     "parent": "Hull",
+     "pivot": [
+      4.3,
+      1.4,
+      3.388
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Exhaust_1",
+     "parent": "Hull",
+     "pivot": [
+      4.3,
+      1.4,
+      -1.1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Fan_2",
+     "parent": "Hull",
+     "pivot": [
+      -4.3,
+      1.4,
+      3.388
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Exhaust_2",
+     "parent": "Hull",
+     "pivot": [
+      -4.3,
+      1.4,
+      -1.1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Gear_L",
+     "parent": "Hull",
+     "pivot": [
+      2.6,
+      1.75,
+      -0.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Gear_R",
+     "parent": "Hull",
+     "pivot": [
+      -2.6,
+      1.75,
+      -0.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Gear_N",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.6,
+      10.8
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door",
+     "parent": "Hull",
+     "pivot": [
+      1.5101,
+      1.9,
+      11.025
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Door",
+     "parent": "Hull",
+     "pivot": [
+      2.1101,
+      1.9,
+      10.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Pilot",
+     "parent": "Hull",
+     "pivot": [
+      0.5,
+      2.7,
+      12
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Copilot",
+     "parent": "Hull",
+     "pivot": [
+      -0.5,
+      2.7,
+      12
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passengers",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.2,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.6,
+      4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.5,
+      3.15,
+      12.1
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "RudderTurn",
+     "duration": 4,
+     "loop": true,
+     "nodes": [
+      "Rudder"
+     ]
+    },
+    {
+     "name": "ElevatorTilt",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Elevator_L",
+      "Elevator_R"
+     ]
+    },
+    {
+     "name": "AileronsRoll",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Aileron_L",
+      "Aileron_R"
+     ]
+    },
+    {
+     "name": "FlapsDown",
+     "duration": 2,
+     "loop": false,
+     "nodes": [
+      "Flap_L",
+      "Flap_R"
+     ]
+    },
+    {
+     "name": "FanSpin",
+     "duration": 0.3,
+     "loop": true,
+     "nodes": [
+      "Fan_1",
+      "Fan_2"
+     ]
+    },
+    {
+     "name": "GearUp",
+     "duration": 2,
+     "loop": false,
+     "nodes": [
+      "Gear_L",
+      "Gear_R",
+      "Gear_N"
+     ]
+    },
+    {
+     "name": "DoorOpen",
+     "duration": 1.6,
+     "loop": false,
+     "nodes": [
+      "Door"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "Paint2",
+     "color": "#1f4f8f"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "NavGreen",
+     "color": "#2fae5a"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Paint3",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Alu",
+     "color": "#c3c7cb"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-business-jet",
+   "pack": "warlike-civil-aircraft",
+   "packName": "WarLike Originals · Aviation civile",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld",
+    "city-builder"
+   ],
+   "tags": [
+    "véhicule",
+    "avion",
+    "aviation civile",
+    "regional-jet",
+    "régional",
+    "biréacteur"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization",
+     "redline"
+    ],
+    "universe": "warlike-civilization",
+    "family": "civilian-aircraft",
+    "lot": "VEH.08",
+    "role": "regional-jet"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 1848
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/civilian-aircraft/side/regional-jet.png",
+     "width": 954,
+     "height": 312,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/civilian-aircraft/masks/side/regional-jet.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/civilian-aircraft/top/regional-jet.png",
+     "width": 858,
+     "height": 955,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/civilian-aircraft/masks/top/regional-jet.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/civilian-aircraft/iso/regional-jet.png",
+     "width": 762,
+     "height": 565,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/civilian-aircraft/masks/iso/regional-jet.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-civil-aircraft-airliner",
+   "name": "Avion de ligne moyen-courrier",
+   "category": "Vehicles",
+   "role": "narrow-body",
+   "glb": {
+    "url": "./assets/free/warlike/civilian-aircraft/airliner.glb",
+    "bytes": 206192,
+    "sha256": "a6899624112089c69b7fb72b6860b1ae317b916ce271c410644559d597b49846",
+    "triangles": 2976
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/civilian-aircraft/lod1/airliner.glb",
+     "bytes": 148776,
+     "sha256": "06d3001ef1b5e357f59c06bfd56c3d5697e72e899e255f6d14d886aef89bb483",
+     "triangles": 1980
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/civilian-aircraft/lod2/airliner.glb",
+     "bytes": 77864,
+     "sha256": "b6da9bf1d3c563e3ee8f73ae602931c0e443d8120344a171992bdbc023499d1f",
+     "triangles": 956
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/civilian-aircraft/damaged/airliner.glb",
+    "bytes": 163472,
+    "sha256": "b6c05c403b48d4b4e6e8a16f3c88509602620b70f44c2e4a3e3650fc41202c27"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/civilian-aircraft/damaged-light/airliner.glb",
+    "bytes": 205884,
+    "sha256": "0d967dee2d615158225921b25fc6bc5ff55b0b1d04a3910da11e530cb0e45d9e",
+    "triangles": 2952
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/civilian-aircraft/airliner.glb",
+     "sha256": "a6899624112089c69b7fb72b6860b1ae317b916ce271c410644559d597b49846",
+     "triangles": 2976
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/civilian-aircraft/damaged-light/airliner.glb",
+     "sha256": "0d967dee2d615158225921b25fc6bc5ff55b0b1d04a3910da11e530cb0e45d9e",
+     "triangles": 2952
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/civilian-aircraft/damaged/airliner.glb",
+     "sha256": "b6c05c403b48d4b4e6e8a16f3c88509602620b70f44c2e4a3e3650fc41202c27",
+     "triangles": 2396
+    }
+   },
+   "size": {
+    "width": 36.25,
+    "height": 12.259,
+    "length": 38.39
+   },
+   "bounds": {
+    "min": [
+     -18.125,
+     0.012,
+     -19.6
+    ],
+    "max": [
+     18.125,
+     12.271,
+     18.79
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Flap_L",
+     "parent": "Hull",
+     "pivot": [
+      7.357,
+      3.04,
+      -2.2095
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Aileron_L",
+     "parent": "Hull",
+     "pivot": [
+      14.6825,
+      3.95,
+      -4.2133
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_Nav_L",
+     "parent": "Hull",
+     "pivot": [
+      17.5,
+      4.3,
+      -4.28
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Flap_R",
+     "parent": "Hull",
+     "pivot": [
+      -7.357,
+      3.04,
+      -2.2095
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Aileron_R",
+     "parent": "Hull",
+     "pivot": [
+      -14.6825,
+      3.95,
+      -4.2133
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_Nav_R",
+     "parent": "Hull",
+     "pivot": [
+      -17.5,
+      4.3,
+      -4.28
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Rudder",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      8.7,
+      -17.288
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Elevator_L",
+     "parent": "Hull",
+     "pivot": [
+      3.528,
+      4.6535,
+      -16.741
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Elevator_R",
+     "parent": "Hull",
+     "pivot": [
+      -3.528,
+      4.6535,
+      -16.741
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_Beacon",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      12.06,
+      -18.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Fan_1",
+     "parent": "Hull",
+     "pivot": [
+      5.7,
+      1.55,
+      4.784
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Exhaust_1",
+     "parent": "Hull",
+     "pivot": [
+      5.7,
+      1.55,
+      -1.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Fan_2",
+     "parent": "Hull",
+     "pivot": [
+      -5.7,
+      1.55,
+      4.784
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Exhaust_2",
+     "parent": "Hull",
+     "pivot": [
+      -5.7,
+      1.55,
+      -1.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Gear_L",
+     "parent": "Hull",
+     "pivot": [
+      3.7,
+      2.1,
+      -1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Gear_R",
+     "parent": "Hull",
+     "pivot": [
+      -3.7,
+      2.1,
+      -1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Gear_N",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2,
+      14.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door",
+     "parent": "Hull",
+     "pivot": [
+      1.9594,
+      2.6,
+      14.85
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Door",
+     "parent": "Hull",
+     "pivot": [
+      2.5594,
+      2.6,
+      14.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Pilot",
+     "parent": "Hull",
+     "pivot": [
+      0.55,
+      3.4,
+      16.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Copilot",
+     "parent": "Hull",
+     "pivot": [
+      -0.55,
+      3.4,
+      16.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passengers",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.9,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2,
+      6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.55,
+      3.85,
+      16.4
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "RudderTurn",
+     "duration": 4,
+     "loop": true,
+     "nodes": [
+      "Rudder"
+     ]
+    },
+    {
+     "name": "ElevatorTilt",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Elevator_L",
+      "Elevator_R"
+     ]
+    },
+    {
+     "name": "AileronsRoll",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Aileron_L",
+      "Aileron_R"
+     ]
+    },
+    {
+     "name": "FlapsDown",
+     "duration": 2,
+     "loop": false,
+     "nodes": [
+      "Flap_L",
+      "Flap_R"
+     ]
+    },
+    {
+     "name": "FanSpin",
+     "duration": 0.3,
+     "loop": true,
+     "nodes": [
+      "Fan_1",
+      "Fan_2"
+     ]
+    },
+    {
+     "name": "GearUp",
+     "duration": 2,
+     "loop": false,
+     "nodes": [
+      "Gear_L",
+      "Gear_R",
+      "Gear_N"
+     ]
+    },
+    {
+     "name": "DoorOpen",
+     "duration": 1.6,
+     "loop": false,
+     "nodes": [
+      "Door"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "Paint2",
+     "color": "#c2261e"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "NavGreen",
+     "color": "#2fae5a"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Paint3",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Alu",
+     "color": "#c3c7cb"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-business-jet",
+   "pack": "warlike-civil-aircraft",
+   "packName": "WarLike Originals · Aviation civile",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld",
+    "city-builder"
+   ],
+   "tags": [
+    "véhicule",
+    "avion",
+    "aviation civile",
+    "narrow-body",
+    "ligne",
+    "monocouloir"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization",
+     "redline"
+    ],
+    "universe": "warlike-civilization",
+    "family": "civilian-aircraft",
+    "lot": "VEH.08",
+    "role": "narrow-body"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 1980
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/civilian-aircraft/side/airliner.png",
+     "width": 1231,
+     "height": 395,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/civilian-aircraft/masks/side/airliner.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/civilian-aircraft/top/airliner.png",
+     "width": 1161,
+     "height": 1230,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/civilian-aircraft/masks/top/airliner.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/civilian-aircraft/iso/airliner.png",
+     "width": 983,
+     "height": 727,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/civilian-aircraft/masks/iso/airliner.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-civil-aircraft-widebody-airliner",
+   "name": "Avion de ligne long-courrier",
+   "category": "Vehicles",
+   "role": "wide-body",
+   "glb": {
+    "url": "./assets/free/warlike/civilian-aircraft/widebody-airliner.glb",
+    "bytes": 235772,
+    "sha256": "9bec558a61a5ae594e8261c56bb1ef0f4cdab0c2da2149498a67d120e463d18b",
+    "triangles": 3524
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/civilian-aircraft/lod1/widebody-airliner.glb",
+     "bytes": 165580,
+     "sha256": "891112b2f3d6320460f9b36b4a49979012f6d09892ba3b798cd0c6b9cf0faa49",
+     "triangles": 2302
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/civilian-aircraft/lod2/widebody-airliner.glb",
+     "bytes": 83600,
+     "sha256": "1828bf04e378e599892e466039af1b2cb50c399ea32fe52a915bd8a8d1cf7089",
+     "triangles": 1088
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/civilian-aircraft/damaged/widebody-airliner.glb",
+    "bytes": 224320,
+    "sha256": "5029e24b7626c831eb66a5a70e3c18ff9c447ff085a3756a17ed9e3d39e277e2"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/civilian-aircraft/damaged-light/widebody-airliner.glb",
+    "bytes": 238140,
+    "sha256": "eae022dbd0a2d6fd468680d04bc1832c87b0445f993707f029da799a28425792",
+    "triangles": 3524
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/civilian-aircraft/widebody-airliner.glb",
+     "sha256": "9bec558a61a5ae594e8261c56bb1ef0f4cdab0c2da2149498a67d120e463d18b",
+     "triangles": 3524
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/civilian-aircraft/damaged-light/widebody-airliner.glb",
+     "sha256": "eae022dbd0a2d6fd468680d04bc1832c87b0445f993707f029da799a28425792",
+     "triangles": 3524
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/civilian-aircraft/damaged/widebody-airliner.glb",
+     "sha256": "5029e24b7626c831eb66a5a70e3c18ff9c447ff085a3756a17ed9e3d39e277e2",
+     "triangles": 3476
+    }
+   },
+   "size": {
+    "width": 46.85,
+    "height": 16.087,
+    "length": 48.167
+   },
+   "bounds": {
+    "min": [
+     -23.425,
+     0.014,
+     -24.6
+    ],
+    "max": [
+     23.425,
+     16.101,
+     23.567
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Flap_L",
+     "parent": "Hull",
+     "pivot": [
+      9.665,
+      4.418,
+      -3.1502
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Aileron_L",
+     "parent": "Hull",
+     "pivot": [
+      19.22,
+      5.874,
+      -6.1996
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_Nav_L",
+     "parent": "Hull",
+     "pivot": [
+      23,
+      6.45,
+      -6.57
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Flap_R",
+     "parent": "Hull",
+     "pivot": [
+      -9.665,
+      4.418,
+      -3.1502
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Aileron_R",
+     "parent": "Hull",
+     "pivot": [
+      -19.22,
+      5.874,
+      -6.1996
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_Nav_R",
+     "parent": "Hull",
+     "pivot": [
+      -23,
+      6.45,
+      -6.57
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Rudder",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      11.6,
+      -21.736
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Elevator_L",
+     "parent": "Hull",
+     "pivot": [
+      4.7875,
+      6.405,
+      -21.5574
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Elevator_R",
+     "parent": "Hull",
+     "pivot": [
+      -4.7875,
+      6.405,
+      -21.5574
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_Beacon",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      15.86,
+      -23.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Fan_1",
+     "parent": "Hull",
+     "pivot": [
+      7.6,
+      2,
+      6.76
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Exhaust_1",
+     "parent": "Hull",
+     "pivot": [
+      7.6,
+      2,
+      -1.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Fan_2",
+     "parent": "Hull",
+     "pivot": [
+      -7.6,
+      2,
+      6.76
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Exhaust_2",
+     "parent": "Hull",
+     "pivot": [
+      -7.6,
+      2,
+      -1.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Gear_L",
+     "parent": "Hull",
+     "pivot": [
+      4.9,
+      2.8,
+      -1.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Gear_R",
+     "parent": "Hull",
+     "pivot": [
+      -4.9,
+      2.8,
+      -1.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Gear_N",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.6,
+      18.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door",
+     "parent": "Hull",
+     "pivot": [
+      2.7496,
+      3.7,
+      19.1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Door",
+     "parent": "Hull",
+     "pivot": [
+      3.3496,
+      3.7,
+      18.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Pilot",
+     "parent": "Hull",
+     "pivot": [
+      0.6,
+      4.9,
+      20.9
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Copilot",
+     "parent": "Hull",
+     "pivot": [
+      -0.6,
+      4.9,
+      20.9
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passengers",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      4.1,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.6,
+      8
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.6,
+      5.35,
+      21
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "RudderTurn",
+     "duration": 4,
+     "loop": true,
+     "nodes": [
+      "Rudder"
+     ]
+    },
+    {
+     "name": "ElevatorTilt",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Elevator_L",
+      "Elevator_R"
+     ]
+    },
+    {
+     "name": "AileronsRoll",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Aileron_L",
+      "Aileron_R"
+     ]
+    },
+    {
+     "name": "FlapsDown",
+     "duration": 2,
+     "loop": false,
+     "nodes": [
+      "Flap_L",
+      "Flap_R"
+     ]
+    },
+    {
+     "name": "FanSpin",
+     "duration": 0.3,
+     "loop": true,
+     "nodes": [
+      "Fan_1",
+      "Fan_2"
+     ]
+    },
+    {
+     "name": "GearUp",
+     "duration": 2,
+     "loop": false,
+     "nodes": [
+      "Gear_L",
+      "Gear_R",
+      "Gear_N"
+     ]
+    },
+    {
+     "name": "DoorOpen",
+     "duration": 1.6,
+     "loop": false,
+     "nodes": [
+      "Door"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "Paint2",
+     "color": "#1f3f8f"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "NavGreen",
+     "color": "#2fae5a"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Paint3",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Alu",
+     "color": "#c3c7cb"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-business-jet",
+   "pack": "warlike-civil-aircraft",
+   "packName": "WarLike Originals · Aviation civile",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld",
+    "city-builder"
+   ],
+   "tags": [
+    "véhicule",
+    "avion",
+    "aviation civile",
+    "wide-body",
+    "ligne",
+    "gros-porteur"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization",
+     "redline"
+    ],
+    "universe": "warlike-civilization",
+    "family": "civilian-aircraft",
+    "lot": "VEH.08",
+    "role": "wide-body"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 2302
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/civilian-aircraft/side/widebody-airliner.png",
+     "width": 1543,
+     "height": 520,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/civilian-aircraft/masks/side/widebody-airliner.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/civilian-aircraft/top/widebody-airliner.png",
+     "width": 1500,
+     "height": 1543,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/civilian-aircraft/masks/top/widebody-airliner.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/civilian-aircraft/iso/widebody-airliner.png",
+     "width": 1265,
+     "height": 933,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/civilian-aircraft/masks/iso/widebody-airliner.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-civil-aircraft-cargo-freighter",
+   "name": "Avion cargo de desserte",
+   "category": "Vehicles",
+   "role": "feeder-freighter",
+   "glb": {
+    "url": "./assets/free/warlike/civilian-aircraft/cargo-freighter.glb",
+    "bytes": 145416,
+    "sha256": "b0f68bf76daf9091fc8aa8044d379512603e5b4180fe8d402120163d34e293ab",
+    "triangles": 2008
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/civilian-aircraft/lod1/cargo-freighter.glb",
+     "bytes": 137956,
+     "sha256": "d65a22ae41848517f416059b7bbe1bc2e65cd50d968d3dc27dc060ab6ec0dc88",
+     "triangles": 1820
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/civilian-aircraft/lod2/cargo-freighter.glb",
+     "bytes": 99132,
+     "sha256": "d7d2da6e535ca28cdb6de18609aaf696c1c591becac0117573db79610d74b896",
+     "triangles": 1236
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/civilian-aircraft/damaged/cargo-freighter.glb",
+    "bytes": 127928,
+    "sha256": "ec9e6c0af2807b12ce2b2d864fc40f6cc87a9f71f06f7a4baad98cafaa164858"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/civilian-aircraft/damaged-light/cargo-freighter.glb",
+    "bytes": 146912,
+    "sha256": "7c22b5b8f0f839d9ae6b8e39957190b8c3d46c622528d033a9ad6ea4e7b30d4d",
+    "triangles": 1996
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/civilian-aircraft/cargo-freighter.glb",
+     "sha256": "b0f68bf76daf9091fc8aa8044d379512603e5b4180fe8d402120163d34e293ab",
+     "triangles": 2008
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/civilian-aircraft/damaged-light/cargo-freighter.glb",
+     "sha256": "7c22b5b8f0f839d9ae6b8e39957190b8c3d46c622528d033a9ad6ea4e7b30d4d",
+     "triangles": 1996
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/civilian-aircraft/damaged/cargo-freighter.glb",
+     "sha256": "ec9e6c0af2807b12ce2b2d864fc40f6cc87a9f71f06f7a4baad98cafaa164858",
+     "triangles": 1832
+    }
+   },
+   "size": {
+    "width": 20.5,
+    "height": 4.942,
+    "length": 17.221
+   },
+   "bounds": {
+    "min": [
+     -10.25,
+     0.008,
+     -8.621
+    ],
+    "max": [
+     10.25,
+     4.95,
+     8.6
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Flap_L",
+     "parent": "Hull",
+     "pivot": [
+      3.468,
+      3.34,
+      0.3475
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Aileron_L",
+     "parent": "Hull",
+     "pivot": [
+      8.16,
+      3.34,
+      0.4496
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_Nav_L",
+     "parent": "Hull",
+     "pivot": [
+      10.2,
+      3.34,
+      1.33
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Flap_R",
+     "parent": "Hull",
+     "pivot": [
+      -3.468,
+      3.34,
+      0.3475
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Aileron_R",
+     "parent": "Hull",
+     "pivot": [
+      -8.16,
+      3.34,
+      0.4496
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_Nav_R",
+     "parent": "Hull",
+     "pivot": [
+      -10.2,
+      3.34,
+      1.33
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Elevator_L",
+     "parent": "Hull",
+     "pivot": [
+      1.616,
+      3.25,
+      -7.888
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Elevator_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.616,
+      3.25,
+      -7.888
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_Beacon",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.36,
+      -7.45
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust_1",
+     "parent": "Hull",
+     "pivot": [
+      3.3,
+      2.88,
+      1.76
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Prop_1",
+     "parent": "Hull",
+     "pivot": [
+      3.3,
+      3.1,
+      4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Exhaust_2",
+     "parent": "Hull",
+     "pivot": [
+      -3.3,
+      2.88,
+      1.76
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Prop_2",
+     "parent": "Hull",
+     "pivot": [
+      -3.3,
+      3.1,
+      4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Gear_L",
+     "parent": "Hull",
+     "pivot": [
+      1.5,
+      1.2,
+      0.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Gear_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.5,
+      1.2,
+      0.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Gear_N",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.2,
+      6.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door",
+     "parent": "Hull",
+     "pivot": [
+      1.162,
+      1.15,
+      5.375
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Door",
+     "parent": "Hull",
+     "pivot": [
+      1.762,
+      1.15,
+      5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Rudder_L",
+     "parent": "Hull",
+     "pivot": [
+      3.2,
+      3.872,
+      -7.9063
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Rudder_R",
+     "parent": "Hull",
+     "pivot": [
+      -3.2,
+      3.872,
+      -7.9063
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Ramp",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.05,
+      -2.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Ramp",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.05,
+      -5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Pilot",
+     "parent": "Hull",
+     "pivot": [
+      0.5,
+      2.1,
+      6.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Copilot",
+     "parent": "Hull",
+     "pivot": [
+      -0.5,
+      2.1,
+      6.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.15,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.5,
+      2.55,
+      6.4
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "ElevatorTilt",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Elevator_L",
+      "Elevator_R"
+     ]
+    },
+    {
+     "name": "AileronsRoll",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Aileron_L",
+      "Aileron_R"
+     ]
+    },
+    {
+     "name": "FlapsDown",
+     "duration": 2,
+     "loop": false,
+     "nodes": [
+      "Flap_L",
+      "Flap_R"
+     ]
+    },
+    {
+     "name": "PropSpin",
+     "duration": 0.4,
+     "loop": true,
+     "nodes": [
+      "Prop_1",
+      "Prop_2"
+     ]
+    },
+    {
+     "name": "DoorOpen",
+     "duration": 1.6,
+     "loop": false,
+     "nodes": [
+      "Door"
+     ]
+    },
+    {
+     "name": "RudderTurn",
+     "duration": 4,
+     "loop": true,
+     "nodes": [
+      "Rudder_L",
+      "Rudder_R"
+     ]
+    },
+    {
+     "name": "RampOpen",
+     "duration": 2.5,
+     "loop": false,
+     "nodes": [
+      "Ramp"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "Paint2",
+     "color": "#e07a1f"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Alu",
+     "color": "#c3c7cb"
+    },
+    {
+     "name": "NavGreen",
+     "color": "#2fae5a"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Paint3",
+     "color": "#8d9298"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-cargo-freighter",
+   "pack": "warlike-civil-aircraft",
+   "packName": "WarLike Originals · Aviation civile",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld",
+    "city-builder"
+   ],
+   "tags": [
+    "véhicule",
+    "avion",
+    "aviation civile",
+    "feeder-freighter",
+    "cargo",
+    "desserte"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization",
+     "redline"
+    ],
+    "universe": "warlike-civilization",
+    "family": "civilian-aircraft",
+    "lot": "VEH.08",
+    "role": "feeder-freighter"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 1820
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/civilian-aircraft/side/cargo-freighter.png",
+     "width": 551,
+     "height": 169,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/civilian-aircraft/masks/side/cargo-freighter.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/civilian-aircraft/top/cargo-freighter.png",
+     "width": 657,
+     "height": 552,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/civilian-aircraft/masks/top/cargo-freighter.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/civilian-aircraft/iso/cargo-freighter.png",
+     "width": 540,
+     "height": 345,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/civilian-aircraft/masks/iso/cargo-freighter.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-civil-aircraft-light-helicopter",
+   "name": "Hélicoptère léger",
+   "category": "Vehicles",
+   "role": "light-helicopter",
+   "glb": {
+    "url": "./assets/free/warlike/civilian-aircraft/light-helicopter.glb",
+    "bytes": 67548,
+    "sha256": "17a4ef4a3ab0e2c9074bc409e9af5e99731c5114c421ace58ed8a6400861bc7d",
+    "triangles": 1068
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/civilian-aircraft/lod1/light-helicopter.glb",
+     "bytes": 64572,
+     "sha256": "86b8f7538fb4ccee227de96efa656d43b335e6c638b6a2d7db1b2990ab84e3d2",
+     "triangles": 986
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/civilian-aircraft/lod2/light-helicopter.glb",
+     "bytes": 54196,
+     "sha256": "2b3a8bc944b5734e190805c49dee989761d99606bdc7beab1444f5827eec8aad",
+     "triangles": 806
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/civilian-aircraft/damaged/light-helicopter.glb",
+    "bytes": 61300,
+    "sha256": "d9930b7db7ee0e25e43f252e6470f2116dfe2da3fab7980cfc8a6139fe421d85"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/civilian-aircraft/damaged-light/light-helicopter.glb",
+    "bytes": 68856,
+    "sha256": "bc10e833c10ca26045f2cb9dfaf1e29e11fa66d073af5a66e2aad46af8355ba6",
+    "triangles": 1068
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/civilian-aircraft/light-helicopter.glb",
+     "sha256": "17a4ef4a3ab0e2c9074bc409e9af5e99731c5114c421ace58ed8a6400861bc7d",
+     "triangles": 1068
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/civilian-aircraft/damaged-light/light-helicopter.glb",
+     "sha256": "bc10e833c10ca26045f2cb9dfaf1e29e11fa66d073af5a66e2aad46af8355ba6",
+     "triangles": 1068
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/civilian-aircraft/damaged/light-helicopter.glb",
+     "sha256": "d9930b7db7ee0e25e43f252e6470f2116dfe2da3fab7980cfc8a6139fe421d85",
+     "triangles": 1004
+    }
+   },
+   "size": {
+    "width": 1.99,
+    "height": 3.079,
+    "length": 9.55
+   },
+   "bounds": {
+    "min": [
+     -0.995,
+     0.011,
+     -5.9
+    ],
+    "max": [
+     0.995,
+     3.09,
+     3.65
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "TailRotor",
+     "parent": "Hull",
+     "pivot": [
+      0.27,
+      2.1,
+      -5.05
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0.238,
+      2.33,
+      -1.55
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Rotor",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.95,
+      -0.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Skid_L",
+     "parent": "Hull",
+     "pivot": [
+      0.95,
+      0,
+      0.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Skid_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.95,
+      0,
+      0.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Door_L",
+     "parent": "Hull",
+     "pivot": [
+      0.86,
+      1,
+      1.225
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.86,
+      1,
+      1.225
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_Nav_L",
+     "parent": "Hull",
+     "pivot": [
+      0.84,
+      1.3,
+      -0.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_Nav_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.84,
+      1.3,
+      -0.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.86,
+      2.06
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Pilot",
+     "parent": "Hull",
+     "pivot": [
+      0.3,
+      1.25,
+      0.85
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Copilot",
+     "parent": "Hull",
+     "pivot": [
+      -0.3,
+      1.25,
+      0.85
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.3,
+      1.7,
+      0.95
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Hook",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.7,
+      0
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "RotorSpin",
+     "duration": 0.5,
+     "loop": true,
+     "nodes": [
+      "Rotor"
+     ]
+    },
+    {
+     "name": "TailRotorSpin",
+     "duration": 0.3,
+     "loop": true,
+     "nodes": [
+      "TailRotor"
+     ]
+    },
+    {
+     "name": "DoorsOpen",
+     "duration": 1.2,
+     "loop": false,
+     "nodes": [
+      "Door_L",
+      "Door_R"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#c2261e"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Paint2",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Alu",
+     "color": "#c3c7cb"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "NavGreen",
+     "color": "#2fae5a"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-light-helicopter",
+   "pack": "warlike-civil-aircraft",
+   "packName": "WarLike Originals · Aviation civile",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld",
+    "city-builder"
+   ],
+   "tags": [
+    "véhicule",
+    "avion",
+    "aviation civile",
+    "light-helicopter",
+    "hélicoptère",
+    "léger"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization",
+     "redline"
+    ],
+    "universe": "warlike-civilization",
+    "family": "civilian-aircraft",
+    "lot": "VEH.08",
+    "role": "light-helicopter"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 986
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/civilian-aircraft/side/light-helicopter.png",
+     "width": 306,
+     "height": 102,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/civilian-aircraft/masks/side/light-helicopter.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/civilian-aircraft/top/light-helicopter.png",
+     "width": 64,
+     "height": 306,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/civilian-aircraft/masks/top/light-helicopter.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/civilian-aircraft/iso/light-helicopter.png",
+     "width": 219,
+     "height": 171,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/civilian-aircraft/masks/iso/light-helicopter.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-civil-aircraft-utility-helicopter",
+   "name": "Hélicoptère utilitaire",
+   "category": "Vehicles",
+   "role": "utility-helicopter",
+   "glb": {
+    "url": "./assets/free/warlike/civilian-aircraft/utility-helicopter.glb",
+    "bytes": 119448,
+    "sha256": "3c04c5823d3b62e86b537404c394b7f54864b8c0a898e93048e596a0200590aa",
+    "triangles": 1856
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/civilian-aircraft/lod1/utility-helicopter.glb",
+     "bytes": 110424,
+     "sha256": "9605f11c0eef852cd677ee506e9fa0aedfa12aff76b76cd457b6ceab9cd5555b",
+     "triangles": 1630
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/civilian-aircraft/lod2/utility-helicopter.glb",
+     "bytes": 77440,
+     "sha256": "8d565f0fe1d4cf6d5b86771a088f0f760e6c6cb980492bf1dcfd77c1565c8b29",
+     "triangles": 1110
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/civilian-aircraft/damaged/utility-helicopter.glb",
+    "bytes": 72088,
+    "sha256": "3caf816fc422317b1f8ee6d82d71e631cb604021702fb69b0bc60611168a5249"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/civilian-aircraft/damaged-light/utility-helicopter.glb",
+    "bytes": 114720,
+    "sha256": "21a1b9a44156b3a233bb4e2c353b02dfd5c0090bcd69b9199ccc485cf3e1381e",
+    "triangles": 1768
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/civilian-aircraft/utility-helicopter.glb",
+     "sha256": "3c04c5823d3b62e86b537404c394b7f54864b8c0a898e93048e596a0200590aa",
+     "triangles": 1856
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/civilian-aircraft/damaged-light/utility-helicopter.glb",
+     "sha256": "21a1b9a44156b3a233bb4e2c353b02dfd5c0090bcd69b9199ccc485cf3e1381e",
+     "triangles": 1768
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/civilian-aircraft/damaged/utility-helicopter.glb",
+     "sha256": "3caf816fc422317b1f8ee6d82d71e631cb604021702fb69b0bc60611168a5249",
+     "triangles": 1180
+    }
+   },
+   "size": {
+    "width": 11.2,
+    "height": 4.084,
+    "length": 14.4
+   },
+   "bounds": {
+    "min": [
+     -5.6,
+     0.006,
+     -8.3
+    ],
+    "max": [
+     5.6,
+     4.09,
+     6.1
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "TailRotor",
+     "parent": "Hull",
+     "pivot": [
+      0.32,
+      3.35,
+      -7.45
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0.51,
+      3.35,
+      -1.85
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Rotor",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.95,
+      0.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Gear_L",
+     "parent": "Hull",
+     "pivot": [
+      1.25,
+      0.95,
+      -0.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Gear_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.25,
+      0.95,
+      -0.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Gear_N",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1,
+      3.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_L",
+     "parent": "Hull",
+     "pivot": [
+      1,
+      1.35,
+      3.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_Slide_L",
+     "parent": "Hull",
+     "pivot": [
+      1.2,
+      1.3,
+      0.85
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_R",
+     "parent": "Hull",
+     "pivot": [
+      -1,
+      1.35,
+      3.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_Slide_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.2,
+      1.3,
+      0.85
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_Nav_L",
+     "parent": "Hull",
+     "pivot": [
+      1.2,
+      1.2,
+      -0.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_Nav_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.2,
+      1.2,
+      -0.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.02,
+      4.26
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Hoist",
+     "parent": "Hull",
+     "pivot": [
+      1.7,
+      2.9,
+      1.9
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Pilot",
+     "parent": "Hull",
+     "pivot": [
+      0.45,
+      1.75,
+      3.1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Copilot",
+     "parent": "Hull",
+     "pivot": [
+      -0.45,
+      1.75,
+      3.1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passengers",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.3,
+      0.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.45,
+      2.2,
+      3.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Hook",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.75,
+      0
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "RotorSpin",
+     "duration": 0.5,
+     "loop": true,
+     "nodes": [
+      "Rotor"
+     ]
+    },
+    {
+     "name": "TailRotorSpin",
+     "duration": 0.3,
+     "loop": true,
+     "nodes": [
+      "TailRotor"
+     ]
+    },
+    {
+     "name": "DoorsOpen",
+     "duration": 1.2,
+     "loop": false,
+     "nodes": [
+      "Door_L",
+      "Door_Slide_L",
+      "Door_R",
+      "Door_Slide_R"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Paint2",
+     "color": "#e07a1f"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Alu",
+     "color": "#c3c7cb"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "NavGreen",
+     "color": "#2fae5a"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-light-helicopter",
+   "pack": "warlike-civil-aircraft",
+   "packName": "WarLike Originals · Aviation civile",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld",
+    "city-builder"
+   ],
+   "tags": [
+    "véhicule",
+    "avion",
+    "aviation civile",
+    "utility-helicopter",
+    "hélicoptère",
+    "utilitaire"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization",
+     "redline"
+    ],
+    "universe": "warlike-civilization",
+    "family": "civilian-aircraft",
+    "lot": "VEH.08",
+    "role": "utility-helicopter"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 1630
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/civilian-aircraft/side/utility-helicopter.png",
+     "width": 461,
+     "height": 145,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/civilian-aircraft/masks/side/utility-helicopter.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/civilian-aircraft/top/utility-helicopter.png",
+     "width": 359,
+     "height": 461,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/civilian-aircraft/masks/top/utility-helicopter.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/civilian-aircraft/iso/utility-helicopter.png",
+     "width": 330,
+     "height": 245,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/civilian-aircraft/masks/iso/utility-helicopter.png"
+    }
+   }
+  }
+ ]
+}

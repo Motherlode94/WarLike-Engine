@@ -1,0 +1,8869 @@
+{
+ "schema": "warlike.master-models.v1",
+ "collection": "WarLike Originals",
+ "units": "metres",
+ "facing": "+Z",
+ "up": "+Y",
+ "origin": "under the keel, at the centre of the craft: Socket_Waterline gives the draught",
+ "spritePixelsPerMetre": 32,
+ "bodyMotion": "in place: no clip moves Hull; the engine sails, rolls and pitches the craft",
+ "recolourable": [
+  "Paint1",
+  "Paint2",
+  "Paint3",
+  "Insignia"
+ ],
+ "maskEncoding": "masks/<view>/<id>.png has the size of the sprite: R, G, B = coverage of Paint1, Paint2, Paint3; Insignia = white (min of R, G, B)",
+ "palettes": {
+  "coque · bleu marine": {
+   "Paint1": "#1f2f5f",
+   "Paint2": "#e8e6df",
+   "Paint3": "#7a2a22"
+  },
+  "coque · noire": {
+   "Paint1": "#1c1c1e",
+   "Paint2": "#e8e6df",
+   "Paint3": "#7a2a22"
+  },
+  "coque · blanche": {
+   "Paint1": "#e8e6df",
+   "Paint2": "#e8e6df",
+   "Paint3": "#1f4f8f"
+  },
+  "coque · rouge": {
+   "Paint1": "#a33a2a",
+   "Paint2": "#e8e6df",
+   "Paint3": "#2a2c2e"
+  },
+  "coque · verte": {
+   "Paint1": "#2f6b4f",
+   "Paint2": "#e8e6df",
+   "Paint3": "#7a2a22"
+  },
+  "coque · grise": {
+   "Paint1": "#6f7780",
+   "Paint2": "#c3c7cb",
+   "Paint3": "#2a2c2e"
+  },
+  "coque · orange": {
+   "Paint1": "#e07a1f",
+   "Paint2": "#e8e6df",
+   "Paint3": "#2a2c2e"
+  },
+  "coque · bleu clair": {
+   "Paint1": "#3f6a8f",
+   "Paint2": "#e8e6df",
+   "Paint3": "#7a2a22"
+  },
+  "coque · jaune": {
+   "Paint1": "#c9a23a",
+   "Paint2": "#1c1c1e",
+   "Paint3": "#7a2a22"
+  },
+  "coque · turquoise": {
+   "Paint1": "#3f8f8a",
+   "Paint2": "#e8e6df",
+   "Paint3": "#2a2c2e"
+  }
+ },
+ "controllers": [
+  {
+   "id": "warlike-vehicle-controller-inflatable-dinghy",
+   "states": [
+    "Idle",
+    "PropSpin",
+    "Steer",
+    "EngineTilt"
+   ],
+   "parameters": [
+    {
+     "name": "propSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "steer",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "engineTilt",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-jet-ski",
+   "states": [
+    "Idle",
+    "Steer"
+   ],
+   "parameters": [
+    {
+     "name": "steer",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-speedboat",
+   "states": [
+    "Idle",
+    "PropSpin",
+    "Steer",
+    "EngineTilt",
+    "WheelTurn"
+   ],
+   "parameters": [
+    {
+     "name": "propSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "steer",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "engineTilt",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "wheelTurn",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-sailing-yacht",
+   "states": [
+    "Idle",
+    "BoomSwing",
+    "JibSwing",
+    "RudderTurn",
+    "PropSpin",
+    "AnchorDrop"
+   ],
+   "parameters": [
+    {
+     "name": "boomSwing",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "jibSwing",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "rudderTurn",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "propSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "anchorDrop",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-motor-yacht",
+   "states": [
+    "Idle",
+    "PropSpin",
+    "RudderTurn",
+    "RadarSpin",
+    "WheelTurn",
+    "DoorOpen",
+    "AnchorDrop"
+   ],
+   "parameters": [
+    {
+     "name": "propSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "rudderTurn",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "radarSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "wheelTurn",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "doorOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "anchorDrop",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-pilot-boat",
+   "states": [
+    "Idle",
+    "PropSpin",
+    "RudderTurn",
+    "RadarSpin",
+    "SearchlightSweep",
+    "DoorOpen",
+    "AnchorDrop"
+   ],
+   "parameters": [
+    {
+     "name": "propSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "rudderTurn",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "radarSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "searchlightSweep",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "doorOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "anchorDrop",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-rescue-lifeboat",
+   "states": [
+    "Idle",
+    "PropSpin",
+    "RudderTurn",
+    "HatchOpen"
+   ],
+   "parameters": [
+    {
+     "name": "propSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "rudderTurn",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "hatchOpen",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-fishing-trawler",
+   "states": [
+    "Idle",
+    "PropSpin",
+    "RudderTurn",
+    "RadarSpin",
+    "NetDrumSpin",
+    "WinchSpin",
+    "OutriggersLower",
+    "HatchOpen",
+    "DoorOpen",
+    "AnchorDrop"
+   ],
+   "parameters": [
+    {
+     "name": "propSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "rudderTurn",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "radarSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "netDrumSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "winchSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "outriggersLower",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "hatchOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "doorOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "anchorDrop",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-tugboat",
+   "states": [
+    "Idle",
+    "PropSpin",
+    "RudderTurn",
+    "RadarSpin",
+    "WinchSpin",
+    "MonitorSweep",
+    "TowHookSwing",
+    "DoorOpen",
+    "AnchorDrop"
+   ],
+   "parameters": [
+    {
+     "name": "propSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "rudderTurn",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "radarSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "winchSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "monitorSweep",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "towHookSwing",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "doorOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "anchorDrop",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-river-barge",
+   "states": [
+    "Idle",
+    "PropSpin",
+    "RudderTurn",
+    "RadarSpin",
+    "HatchesOpen",
+    "AnchorWinchSpin",
+    "DoorOpen",
+    "AnchorDrop"
+   ],
+   "parameters": [
+    {
+     "name": "propSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "rudderTurn",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "radarSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "hatchesOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "anchorWinchSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "doorOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "anchorDrop",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-car-ferry",
+   "states": [
+    "Idle",
+    "PropSpin",
+    "RudderTurn",
+    "RadarSpin",
+    "RampsLower",
+    "DoorOpen",
+    "AnchorDrop"
+   ],
+   "parameters": [
+    {
+     "name": "propSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "rudderTurn",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "radarSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "rampsLower",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "doorOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "anchorDrop",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-coastal-freighter",
+   "states": [
+    "Idle",
+    "PropSpin",
+    "RudderTurn",
+    "RadarSpin",
+    "CraneSlew",
+    "JibRaise",
+    "HatchCoversLift",
+    "DoorOpen",
+    "AnchorDrop"
+   ],
+   "parameters": [
+    {
+     "name": "propSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "rudderTurn",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "radarSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "craneSlew",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "jibRaise",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "hatchCoversLift",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "doorOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "anchorDrop",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-container-feeder",
+   "states": [
+    "Idle",
+    "PropSpin",
+    "RudderTurn",
+    "RadarSpin",
+    "DoorOpen",
+    "AnchorDrop"
+   ],
+   "parameters": [
+    {
+     "name": "propSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "rudderTurn",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "radarSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "doorOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "anchorDrop",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-coastal-tanker",
+   "states": [
+    "Idle",
+    "PropSpin",
+    "RudderTurn",
+    "RadarSpin",
+    "HoseCraneSlew",
+    "DoorOpen",
+    "AnchorDrop"
+   ],
+   "parameters": [
+    {
+     "name": "propSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "rudderTurn",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "radarSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "hoseCraneSlew",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "doorOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "anchorDrop",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  }
+ ],
+ "models": [
+  {
+   "id": "warlike-civil-ship-inflatable-dinghy",
+   "name": "Annexe pneumatique",
+   "category": "Vehicles",
+   "role": "dinghy",
+   "glb": {
+    "url": "./assets/free/warlike/civilian-ships/inflatable-dinghy.glb",
+    "bytes": 63684,
+    "sha256": "7b6af07d08441e078033544e3e15a6554a2ff1ecb07cecec7a8fc7c2fe53fa97",
+    "triangles": 1176
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/civilian-ships/lod1/inflatable-dinghy.glb",
+     "bytes": 56984,
+     "sha256": "d7cde39d2688ce7d2d52e39395bf21a8bb8f9b5e4ca8171ecc1a79e704cb7e14",
+     "triangles": 978
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/civilian-ships/lod2/inflatable-dinghy.glb",
+     "bytes": 41948,
+     "sha256": "fb38229367cac8c1bf88ad4d942d904a3014869505d0521b0650246863f96aef",
+     "triangles": 628
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/civilian-ships/damaged/inflatable-dinghy.glb",
+    "bytes": 60072,
+    "sha256": "f8cd90566e0c202211c5fcfc51525426412745b82242a11e9db451240d438702"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/civilian-ships/damaged-light/inflatable-dinghy.glb",
+    "bytes": 66164,
+    "sha256": "5f8eb077de947efb8a32b53423008bcf100765a0cdc7d176cf35eab77322019f",
+    "triangles": 1176
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/civilian-ships/inflatable-dinghy.glb",
+     "sha256": "7b6af07d08441e078033544e3e15a6554a2ff1ecb07cecec7a8fc7c2fe53fa97",
+     "triangles": 1176
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/civilian-ships/damaged-light/inflatable-dinghy.glb",
+     "sha256": "5f8eb077de947efb8a32b53423008bcf100765a0cdc7d176cf35eab77322019f",
+     "triangles": 1176
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/civilian-ships/damaged/inflatable-dinghy.glb",
+     "sha256": "f8cd90566e0c202211c5fcfc51525426412745b82242a11e9db451240d438702",
+     "triangles": 1164
+    }
+   },
+   "size": {
+    "width": 1.8,
+    "height": 1.121,
+    "length": 3.998
+   },
+   "bounds": {
+    "min": [
+     -0.9,
+     0,
+     -2.07
+    ],
+    "max": [
+     0.9,
+     1.121,
+     1.928
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Outboard",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.78,
+      -1.76
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Prop",
+     "parent": "Outboard",
+     "pivot": [
+      0,
+      0.129,
+      -1.946
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0.25,
+      0.17,
+      -1.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Waterline",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.14,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Buoyancy",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.08,
+      -0.1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Helm",
+     "parent": "Hull",
+     "pivot": [
+      0.3,
+      0.5,
+      -1.25
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.3,
+      1.1,
+      -1.15
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Mooring_Bow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.64,
+      1.75
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Mooring_Stern",
+     "parent": "Hull",
+     "pivot": [
+      0.5,
+      0.7,
+      -1.72
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Towed",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.64,
+      1.75
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.7,
+      -1.72
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Boarding_L",
+     "parent": "Hull",
+     "pivot": [
+      0.9,
+      0.6,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Boarding_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.9,
+      0.6,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passengers",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.45,
+      -0.25
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "PropSpin",
+     "duration": 0.4,
+     "loop": true,
+     "nodes": [
+      "Prop"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Outboard"
+     ]
+    },
+    {
+     "name": "EngineTilt",
+     "duration": 1.6,
+     "loop": false,
+     "nodes": [
+      "Outboard"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#6f7780"
+    },
+    {
+     "name": "Paint2",
+     "color": "#2a2c2e"
+    },
+    {
+     "name": "Rope",
+     "color": "#c9b98a"
+    },
+    {
+     "name": "Paint3",
+     "color": "#2a2c2e"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "DeckWood",
+     "color": "#a9814f"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Hazard",
+     "color": "#e07a1f"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-inflatable-dinghy",
+   "flotation": {
+    "draught": 0.14,
+    "centreOfBuoyancy": [
+     0,
+     0.08,
+     -0.1
+    ],
+    "displacedVolume": 0.42,
+    "waterlineLength": 3.5,
+    "waterlineBeam": 1.6,
+    "freeboard": 0.46
+   },
+   "colliders": [
+    {
+     "name": "hull",
+     "shape": "box",
+     "size": [
+      1.8,
+      0.6,
+      4
+     ],
+     "center": [
+      0,
+      0.3,
+      -0.05
+     ]
+    }
+   ],
+   "pack": "warlike-civil-ships",
+   "packName": "WarLike Originals · Navires civils",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld",
+    "city-builder"
+   ],
+   "tags": [
+    "véhicule",
+    "bateau",
+    "navire civil",
+    "dinghy",
+    "annexe",
+    "pneumatique"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization",
+     "redline"
+    ],
+    "universe": "warlike-civilization",
+    "family": "civilian-ships",
+    "lot": "VEH.09",
+    "role": "dinghy"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 978
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/civilian-ships/side/inflatable-dinghy.png",
+     "width": 128,
+     "height": 37,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/civilian-ships/masks/side/inflatable-dinghy.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/civilian-ships/top/inflatable-dinghy.png",
+     "width": 58,
+     "height": 128,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/civilian-ships/masks/top/inflatable-dinghy.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/civilian-ships/iso/inflatable-dinghy.png",
+     "width": 110,
+     "height": 72,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/civilian-ships/masks/iso/inflatable-dinghy.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-civil-ship-fishing-skiff",
+   "name": "Barque de pêche à moteur",
+   "category": "Vehicles",
+   "role": "skiff",
+   "glb": {
+    "url": "./assets/free/warlike/civilian-ships/fishing-skiff.glb",
+    "bytes": 71232,
+    "sha256": "6732b550438d606717b11d610599b97b3c0f97d9e5e40dbb1a470d666198a89a",
+    "triangles": 885
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/civilian-ships/lod1/fishing-skiff.glb",
+     "bytes": 68732,
+     "sha256": "c0aaa8cd4d2abba12398ce8f4d83864a1ddcc3d6fb698d33dc225506185ec2cd",
+     "triangles": 861
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/civilian-ships/lod2/fishing-skiff.glb",
+     "bytes": 62248,
+     "sha256": "88e1b9bd9d1d6608e2730fce7197926c6196b449ac1ee19e4bb0b75126255671",
+     "triangles": 749
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/civilian-ships/damaged/fishing-skiff.glb",
+    "bytes": 46588,
+    "sha256": "4286e7fb852b668136d743d385dee5abce50b0347412d2037e5b4e0b1b17d778"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/civilian-ships/damaged-light/fishing-skiff.glb",
+    "bytes": 52480,
+    "sha256": "d1aa57abb9690f154fec302019d308991f59d9ed6e6420219549ec0ec4d9978c",
+    "triangles": 545
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/civilian-ships/fishing-skiff.glb",
+     "sha256": "6732b550438d606717b11d610599b97b3c0f97d9e5e40dbb1a470d666198a89a",
+     "triangles": 885
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/civilian-ships/damaged-light/fishing-skiff.glb",
+     "sha256": "d1aa57abb9690f154fec302019d308991f59d9ed6e6420219549ec0ec4d9978c",
+     "triangles": 545
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/civilian-ships/damaged/fishing-skiff.glb",
+     "sha256": "4286e7fb852b668136d743d385dee5abce50b0347412d2037e5b4e0b1b17d778",
+     "triangles": 545
+    }
+   },
+   "size": {
+    "width": 1.966,
+    "height": 1.505,
+    "length": 5.62
+   },
+   "bounds": {
+    "min": [
+     -0.983,
+     0,
+     -3.02
+    ],
+    "max": [
+     0.983,
+     1.505,
+     2.6
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Outboard",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1,
+      -2.62
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Prop",
+     "parent": "Outboard",
+     "pivot": [
+      0,
+      0.16,
+      -2.86
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0.4,
+      0.21,
+      0.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Waterline",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.22,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Buoyancy",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.14,
+      -0.7
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Helm",
+     "parent": "Hull",
+     "pivot": [
+      0.3,
+      0.6,
+      -1.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.3,
+      1.2,
+      -1.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Mooring_Bow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1,
+      2.45
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Mooring_Stern",
+     "parent": "Hull",
+     "pivot": [
+      0.7,
+      0.78,
+      -2.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Towed",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1,
+      2.45
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.78,
+      -2.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Boarding_L",
+     "parent": "Hull",
+     "pivot": [
+      1.3357,
+      0.7745,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Boarding_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.3357,
+      0.7745,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passengers",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.6,
+      -0.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.24,
+      0.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Rod_L",
+     "parent": "Hull",
+     "pivot": [
+      0.9,
+      1.5,
+      -1.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Rod_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.9,
+      1.5,
+      -1.3
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "PropSpin",
+     "duration": 0.4,
+     "loop": true,
+     "nodes": [
+      "Prop"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Outboard"
+     ]
+    },
+    {
+     "name": "EngineTilt",
+     "duration": 1.6,
+     "loop": false,
+     "nodes": [
+      "Outboard"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Alu",
+     "color": "#c3c7cb"
+    },
+    {
+     "name": "Paint1",
+     "color": "#3f6a8f"
+    },
+    {
+     "name": "DeckWood",
+     "color": "#a9814f"
+    },
+    {
+     "name": "Paint2",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "BoxA",
+     "color": "#2f5f8f"
+    },
+    {
+     "name": "Hazard",
+     "color": "#e07a1f"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Paint3",
+     "color": "#2a2c2e"
+    },
+    {
+     "name": "BootTop",
+     "color": "#e8e6df"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-inflatable-dinghy",
+   "flotation": {
+    "draught": 0.22,
+    "centreOfBuoyancy": [
+     0,
+     0.14,
+     -0.7
+    ],
+    "displacedVolume": 0.55,
+    "waterlineLength": 4.8,
+    "waterlineBeam": 1,
+    "freeboard": 0.54
+   },
+   "colliders": [
+    {
+     "name": "hull",
+     "shape": "box",
+     "size": [
+      1.92,
+      0.92,
+      5.2
+     ],
+     "center": [
+      0,
+      0.46,
+      0
+     ]
+    }
+   ],
+   "pack": "warlike-civil-ships",
+   "packName": "WarLike Originals · Navires civils",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld",
+    "city-builder"
+   ],
+   "tags": [
+    "véhicule",
+    "bateau",
+    "navire civil",
+    "skiff",
+    "pêche",
+    "hors-bord"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization",
+     "redline"
+    ],
+    "universe": "warlike-civilization",
+    "family": "civilian-ships",
+    "lot": "VEH.09",
+    "role": "skiff"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 861
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/civilian-ships/side/fishing-skiff.png",
+     "width": 180,
+     "height": 50,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/civilian-ships/masks/side/fishing-skiff.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/civilian-ships/top/fishing-skiff.png",
+     "width": 64,
+     "height": 180,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/civilian-ships/masks/top/fishing-skiff.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/civilian-ships/iso/fishing-skiff.png",
+     "width": 144,
+     "height": 98,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/civilian-ships/masks/iso/fishing-skiff.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-civil-ship-jet-ski",
+   "name": "Motomarine",
+   "category": "Vehicles",
+   "role": "personal-watercraft",
+   "glb": {
+    "url": "./assets/free/warlike/civilian-ships/jet-ski.glb",
+    "bytes": 58552,
+    "sha256": "2c1c6de036f3fbb7d33adc593d3a3de51bb193643c125c492c3417e740257981",
+    "triangles": 835
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/civilian-ships/lod1/jet-ski.glb",
+     "bytes": 58240,
+     "sha256": "fa08d680a36c5b9eaf030898100368aff4883d229a8673485dcd6be22fd92bf0",
+     "triangles": 827
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/civilian-ships/lod2/jet-ski.glb",
+     "bytes": 34016,
+     "sha256": "8ce4ca980285d103f18cf1618b8df73a9e02fb64c1609ee0ecb63e1932711064",
+     "triangles": 363
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/civilian-ships/damaged/jet-ski.glb",
+    "bytes": 55752,
+    "sha256": "5ef8afe0aa38df1c25ceceaac6263b0a74e53d13ff4da1f41c50713c0a1f773e"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/civilian-ships/damaged-light/jet-ski.glb",
+    "bytes": 60492,
+    "sha256": "afc9d0c40ebb0b66001d35aba933f720be08b7a7bd025072fd8e418420c663cc",
+    "triangles": 835
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/civilian-ships/jet-ski.glb",
+     "sha256": "2c1c6de036f3fbb7d33adc593d3a3de51bb193643c125c492c3417e740257981",
+     "triangles": 835
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/civilian-ships/damaged-light/jet-ski.glb",
+     "sha256": "afc9d0c40ebb0b66001d35aba933f720be08b7a7bd025072fd8e418420c663cc",
+     "triangles": 835
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/civilian-ships/damaged/jet-ski.glb",
+     "sha256": "5ef8afe0aa38df1c25ceceaac6263b0a74e53d13ff4da1f41c50713c0a1f773e",
+     "triangles": 835
+    }
+   },
+   "size": {
+    "width": 1.195,
+    "height": 1.259,
+    "length": 3.48
+   },
+   "bounds": {
+    "min": [
+     -0.597,
+     0,
+     -1.82
+    ],
+    "max": [
+     0.597,
+     1.259,
+     1.66
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Handlebar",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.03,
+      0.36
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Nozzle",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.18,
+      -1.62
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Jet",
+     "parent": "Nozzle",
+     "pivot": [
+      0,
+      0.18,
+      -1.85
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Waterline",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.2,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Buoyancy",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.13,
+      -0.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Helm",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.9,
+      -0.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.5,
+      -0.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Mooring_Bow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.62,
+      1.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Mooring_Stern",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.52,
+      -1.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Towed",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.62,
+      1.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.52,
+      -1.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Boarding_L",
+     "parent": "Hull",
+     "pivot": [
+      0.9617,
+      0.6125,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Boarding_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.9617,
+      0.6125,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passengers",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.86,
+      -0.85
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Hand_L",
+     "parent": "Handlebar",
+     "pivot": [
+      0.3,
+      1.14,
+      0.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Hand_R",
+     "parent": "Handlebar",
+     "pivot": [
+      -0.3,
+      1.14,
+      0.3
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Handlebar",
+      "Nozzle"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#c2261e"
+    },
+    {
+     "name": "Paint2",
+     "color": "#1c1c1e"
+    },
+    {
+     "name": "Seat",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Paint3",
+     "color": "#2a2c2e"
+    },
+    {
+     "name": "BootTop",
+     "color": "#e8e6df"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-jet-ski",
+   "flotation": {
+    "draught": 0.2,
+    "centreOfBuoyancy": [
+     0,
+     0.13,
+     -0.6
+    ],
+    "displacedVolume": 0.21,
+    "waterlineLength": 2.97,
+    "waterlineBeam": 0.78,
+    "freeboard": 0.32
+   },
+   "colliders": [
+    {
+     "name": "hull",
+     "shape": "box",
+     "size": [
+      1.17,
+      0.66,
+      3.3
+     ],
+     "center": [
+      0,
+      0.33,
+      0
+     ]
+    }
+   ],
+   "pack": "warlike-civil-ships",
+   "packName": "WarLike Originals · Navires civils",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld",
+    "city-builder"
+   ],
+   "tags": [
+    "véhicule",
+    "bateau",
+    "navire civil",
+    "personal-watercraft",
+    "motomarine",
+    "loisir"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization",
+     "redline"
+    ],
+    "universe": "warlike-civilization",
+    "family": "civilian-ships",
+    "lot": "VEH.09",
+    "role": "personal-watercraft"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 827
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/civilian-ships/side/jet-ski.png",
+     "width": 112,
+     "height": 41,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/civilian-ships/masks/side/jet-ski.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/civilian-ships/top/jet-ski.png",
+     "width": 38,
+     "height": 112,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/civilian-ships/masks/top/jet-ski.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/civilian-ships/iso/jet-ski.png",
+     "width": 88,
+     "height": 47,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/civilian-ships/masks/iso/jet-ski.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-civil-ship-speedboat",
+   "name": "Vedette rapide",
+   "category": "Vehicles",
+   "role": "runabout",
+   "glb": {
+    "url": "./assets/free/warlike/civilian-ships/speedboat.glb",
+    "bytes": 100484,
+    "sha256": "97c8c885fb38bd25d075d804c402c9c632c15ac23c9ea1d29450f5aa10116678",
+    "triangles": 1455
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/civilian-ships/lod1/speedboat.glb",
+     "bytes": 97484,
+     "sha256": "6bef084714860e611f27fdd9a249a0503044d07240951be6ad31db2394e95129",
+     "triangles": 1419
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/civilian-ships/lod2/speedboat.glb",
+     "bytes": 70644,
+     "sha256": "f8e8589a3cff992d7d38c02f45f02d9c00cb065046b3a6218a1bee103f09bde6",
+     "triangles": 891
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/civilian-ships/damaged/speedboat.glb",
+    "bytes": 74792,
+    "sha256": "e031e7158582ce7a7ba98be1d82a148bdf1f89e61d433157a83115ebbd9d3047"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/civilian-ships/damaged-light/speedboat.glb",
+    "bytes": 102252,
+    "sha256": "8fd8e11addd45fc12a0b61193ec898b093ec76de43623c97a83c6caa166bbe9c",
+    "triangles": 1455
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/civilian-ships/speedboat.glb",
+     "sha256": "97c8c885fb38bd25d075d804c402c9c632c15ac23c9ea1d29450f5aa10116678",
+     "triangles": 1455
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/civilian-ships/damaged-light/speedboat.glb",
+     "sha256": "8fd8e11addd45fc12a0b61193ec898b093ec76de43623c97a83c6caa166bbe9c",
+     "triangles": 1455
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/civilian-ships/damaged/speedboat.glb",
+     "sha256": "e031e7158582ce7a7ba98be1d82a148bdf1f89e61d433157a83115ebbd9d3047",
+     "triangles": 1115
+    }
+   },
+   "size": {
+    "width": 2.494,
+    "height": 1.8,
+    "length": 7.63
+   },
+   "bounds": {
+    "min": [
+     -1.247,
+     0,
+     -4.02
+    ],
+    "max": [
+     1.247,
+     1.8,
+     3.61
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel",
+     "parent": "Hull",
+     "pivot": [
+      0.48,
+      1.42,
+      0.32
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Outboard",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.25,
+      -3.52
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Prop",
+     "parent": "Outboard",
+     "pivot": [
+      0,
+      0.2,
+      -3.82
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_Nav_L",
+     "parent": "Hull",
+     "pivot": [
+      0.9,
+      1.2,
+      2.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_Nav_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.9,
+      1.2,
+      2.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Waterline",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.36,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Buoyancy",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.22,
+      -1.12
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Helm",
+     "parent": "Hull",
+     "pivot": [
+      0.48,
+      1.3,
+      -0.25
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.48,
+      1.9,
+      -0.15
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Mooring_Bow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.34,
+      3.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Mooring_Stern",
+     "parent": "Hull",
+     "pivot": [
+      0.9,
+      1,
+      -3.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Towed",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.34,
+      3.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1,
+      -3.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Boarding_L",
+     "parent": "Hull",
+     "pivot": [
+      1.5945,
+      1.0594,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Boarding_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.5945,
+      1.0594,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passengers",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.3,
+      -1.9
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "PropSpin",
+     "duration": 0.4,
+     "loop": true,
+     "nodes": [
+      "Prop"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Outboard"
+     ]
+    },
+    {
+     "name": "EngineTilt",
+     "duration": 1.6,
+     "loop": false,
+     "nodes": [
+      "Outboard"
+     ]
+    },
+    {
+     "name": "WheelTurn",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Wheel"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "Paint2",
+     "color": "#1f4f8f"
+    },
+    {
+     "name": "DeckWood",
+     "color": "#a9814f"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Seat",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "NavGreen",
+     "color": "#2fae5a"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Paint3",
+     "color": "#1f4f8f"
+    },
+    {
+     "name": "BootTop",
+     "color": "#e8e6df"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-speedboat",
+   "flotation": {
+    "draught": 0.36,
+    "centreOfBuoyancy": [
+     0,
+     0.22,
+     -1.12
+    ],
+    "displacedVolume": 1.8,
+    "waterlineLength": 6.5,
+    "waterlineBeam": 1.61,
+    "freeboard": 0.61
+   },
+   "colliders": [
+    {
+     "name": "hull",
+     "shape": "box",
+     "size": [
+      2.44,
+      1.2,
+      7.1
+     ],
+     "center": [
+      0,
+      0.6,
+      0.05
+     ]
+    }
+   ],
+   "pack": "warlike-civil-ships",
+   "packName": "WarLike Originals · Navires civils",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld",
+    "city-builder"
+   ],
+   "tags": [
+    "véhicule",
+    "bateau",
+    "navire civil",
+    "runabout",
+    "vedette",
+    "loisir"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization",
+     "redline"
+    ],
+    "universe": "warlike-civilization",
+    "family": "civilian-ships",
+    "lot": "VEH.09",
+    "role": "runabout"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 1419
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/civilian-ships/side/speedboat.png",
+     "width": 244,
+     "height": 59,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/civilian-ships/masks/side/speedboat.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/civilian-ships/top/speedboat.png",
+     "width": 80,
+     "height": 244,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/civilian-ships/masks/top/speedboat.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/civilian-ships/iso/speedboat.png",
+     "width": 188,
+     "height": 115,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/civilian-ships/masks/iso/speedboat.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-civil-ship-sailing-yacht",
+   "name": "Voilier de croisière",
+   "category": "Vehicles",
+   "role": "sailing-yacht",
+   "glb": {
+    "url": "./assets/free/warlike/civilian-ships/sailing-yacht.glb",
+    "bytes": 146296,
+    "sha256": "83e725ef31cdfb2ca87278309d89c85d10c4e6b48327e86f8e85746d1be268a0",
+    "triangles": 2485
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/civilian-ships/lod1/sailing-yacht.glb",
+     "bytes": 116352,
+     "sha256": "0bdfcc755f1daad72ec0acbb45122d2b01c6388e3f2255364f86c9b421d13270",
+     "triangles": 1881
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/civilian-ships/lod2/sailing-yacht.glb",
+     "bytes": 47296,
+     "sha256": "58649f112f213de8f73587eff7cc5ea15ef70d60c10cf24936507af1e244ab70",
+     "triangles": 473
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/civilian-ships/damaged/sailing-yacht.glb",
+    "bytes": 129084,
+    "sha256": "2a51e63eb626c4c9068e21a358876b79de1ffa04ac6307990fc6491a78c0ecbb"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/civilian-ships/damaged-light/sailing-yacht.glb",
+    "bytes": 148644,
+    "sha256": "09250f6705d3ab6a2443e37ba405a19a9bff93e32c0be0d04f2a6bf0318c2226",
+    "triangles": 2485
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/civilian-ships/sailing-yacht.glb",
+     "sha256": "83e725ef31cdfb2ca87278309d89c85d10c4e6b48327e86f8e85746d1be268a0",
+     "triangles": 2485
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/civilian-ships/damaged-light/sailing-yacht.glb",
+     "sha256": "09250f6705d3ab6a2443e37ba405a19a9bff93e32c0be0d04f2a6bf0318c2226",
+     "triangles": 2485
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/civilian-ships/damaged/sailing-yacht.glb",
+     "sha256": "2a51e63eb626c4c9068e21a358876b79de1ffa04ac6307990fc6491a78c0ecbb",
+     "triangles": 2355
+    }
+   },
+   "size": {
+    "width": 3.315,
+    "height": 16.308,
+    "length": 10.604
+   },
+   "bounds": {
+    "min": [
+     -1.657,
+     0.027,
+     -5.204
+    ],
+    "max": [
+     1.657,
+     16.335,
+     5.4
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Rudder",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.05,
+      -4.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.05,
+      -3.9
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Boom",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      4.33,
+      1.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Jib",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.85,
+      5.25
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Jib_Sheet",
+     "parent": "Jib",
+     "pivot": [
+      0,
+      3.55,
+      1.7
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Main_Sheet",
+     "parent": "Boom",
+     "pivot": [
+      0,
+      4.33,
+      -3.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Prop",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.45,
+      -3.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Anchor",
+     "parent": "Hull",
+     "pivot": [
+      0.5614,
+      2.6281,
+      4.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Anchor",
+     "parent": "Hull",
+     "pivot": [
+      0.5614,
+      2.6281,
+      4.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_Nav_L",
+     "parent": "Hull",
+     "pivot": [
+      0.7,
+      2.85,
+      4.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_Nav_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.7,
+      2.85,
+      4.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Waterline",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.1,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Buoyancy",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.91,
+      -0.36
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Helm",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.65,
+      -4.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.25,
+      -4.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Mooring_Bow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.85,
+      5.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Mooring_Stern",
+     "parent": "Hull",
+     "pivot": [
+      0.8,
+      2.67,
+      -5.1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Towed",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.85,
+      5.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.67,
+      -5.1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Boarding_L",
+     "parent": "Hull",
+     "pivot": [
+      2.0424,
+      2.6657,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Boarding_R",
+     "parent": "Hull",
+     "pivot": [
+      -2.0424,
+      2.6657,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passengers",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.4,
+      -3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Interior",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.85,
+      0.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Masthead",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      16.33,
+      1.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cabin",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.95,
+      0.6
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "BoomSwing",
+     "duration": 6,
+     "loop": true,
+     "nodes": [
+      "Boom"
+     ]
+    },
+    {
+     "name": "JibSwing",
+     "duration": 6,
+     "loop": true,
+     "nodes": [
+      "Jib"
+     ]
+    },
+    {
+     "name": "RudderTurn",
+     "duration": 4,
+     "loop": true,
+     "nodes": [
+      "Rudder",
+      "Wheel"
+     ]
+    },
+    {
+     "name": "PropSpin",
+     "duration": 0.5,
+     "loop": true,
+     "nodes": [
+      "Prop"
+     ]
+    },
+    {
+     "name": "AnchorDrop",
+     "duration": 3,
+     "loop": false,
+     "nodes": [
+      "Anchor"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "DeckWood",
+     "color": "#a9814f"
+    },
+    {
+     "name": "Paint3",
+     "color": "#7a2a22"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Paint2",
+     "color": "#1f4f8f"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Alu",
+     "color": "#c3c7cb"
+    },
+    {
+     "name": "Sail",
+     "color": "#ecead9"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "NavGreen",
+     "color": "#2fae5a"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Paint1",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "BootTop",
+     "color": "#e8e6df"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-sailing-yacht",
+   "flotation": {
+    "draught": 2.1,
+    "centreOfBuoyancy": [
+     0,
+     1.91,
+     -0.36
+    ],
+    "displacedVolume": 5.95,
+    "waterlineLength": 9.65,
+    "waterlineBeam": 2.57,
+    "freeboard": 0.55
+   },
+   "colliders": [
+    {
+     "name": "hull",
+     "shape": "box",
+     "size": [
+      3.3,
+      1.3,
+      10.5
+     ],
+     "center": [
+      0,
+      2.2,
+      0.05
+     ]
+    },
+    {
+     "name": "upperworks",
+     "shape": "box",
+     "size": [
+      2.1,
+      0.46,
+      4
+     ],
+     "center": [
+      0,
+      2.9,
+      0.6
+     ]
+    }
+   ],
+   "pack": "warlike-civil-ships",
+   "packName": "WarLike Originals · Navires civils",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld",
+    "city-builder"
+   ],
+   "tags": [
+    "véhicule",
+    "bateau",
+    "navire civil",
+    "sailing-yacht",
+    "voilier",
+    "croisière"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization",
+     "redline"
+    ],
+    "universe": "warlike-civilization",
+    "family": "civilian-ships",
+    "lot": "VEH.09",
+    "role": "sailing-yacht"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 1881
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/civilian-ships/side/sailing-yacht.png",
+     "width": 339,
+     "height": 521,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/civilian-ships/masks/side/sailing-yacht.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/civilian-ships/top/sailing-yacht.png",
+     "width": 107,
+     "height": 339,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/civilian-ships/masks/top/sailing-yacht.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/civilian-ships/iso/sailing-yacht.png",
+     "width": 267,
+     "height": 448,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/civilian-ships/masks/iso/sailing-yacht.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-civil-ship-motor-yacht",
+   "name": "Yacht à moteur",
+   "category": "Vehicles",
+   "role": "motor-yacht",
+   "glb": {
+    "url": "./assets/free/warlike/civilian-ships/motor-yacht.glb",
+    "bytes": 208152,
+    "sha256": "3d48a0b544c3e071fc5f45900454cdcbc11d03941f42448d881a1d26eb2d9ae4",
+    "triangles": 3311
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/civilian-ships/lod1/motor-yacht.glb",
+     "bytes": 180728,
+     "sha256": "a201a357771e046aa8fc0c77e7c49c8fbb57c9d2f45a0625e85bdf690faa6577",
+     "triangles": 2807
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/civilian-ships/lod2/motor-yacht.glb",
+     "bytes": 111152,
+     "sha256": "a94877ce0bb3fbfd39413b03f87f3822b58bf35a5cb99d77f59a93200a169735",
+     "triangles": 1447
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/civilian-ships/damaged/motor-yacht.glb",
+    "bytes": 200980,
+    "sha256": "bf11d6e08a16767604a4a8caa9738a8d0c36fcfb5e0ef322443b8e0e859a4a0c"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/civilian-ships/damaged-light/motor-yacht.glb",
+    "bytes": 208812,
+    "sha256": "4d8687b73a66bfa922c72467415a4abc2e245b89fad76cdc322f84b143387cc9",
+    "triangles": 3311
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/civilian-ships/motor-yacht.glb",
+     "sha256": "3d48a0b544c3e071fc5f45900454cdcbc11d03941f42448d881a1d26eb2d9ae4",
+     "triangles": 3311
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/civilian-ships/damaged-light/motor-yacht.glb",
+     "sha256": "4d8687b73a66bfa922c72467415a4abc2e245b89fad76cdc322f84b143387cc9",
+     "triangles": 3311
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/civilian-ships/damaged/motor-yacht.glb",
+     "sha256": "bf11d6e08a16767604a4a8caa9738a8d0c36fcfb5e0ef322443b8e0e859a4a0c",
+     "triangles": 3311
+    }
+   },
+   "size": {
+    "width": 4.778,
+    "height": 7.25,
+    "length": 16.917
+   },
+   "bounds": {
+    "min": [
+     -2.389,
+     0,
+     -8.7
+    ],
+    "max": [
+     2.389,
+     7.25,
+     8.217
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door",
+     "parent": "Hull",
+     "pivot": [
+      1.74,
+      2.35,
+      -2.25
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Anchor",
+     "parent": "Hull",
+     "pivot": [
+      1.104,
+      2.4094,
+      6.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Anchor",
+     "parent": "Hull",
+     "pivot": [
+      1.104,
+      2.4094,
+      6.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_Mast",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      7.25,
+      -3.572
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Radar",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      6.55,
+      -3.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel",
+     "parent": "Hull",
+     "pivot": [
+      0.7,
+      4.95,
+      1.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Tender",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      4.4,
+      -2.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_Nav_L",
+     "parent": "Hull",
+     "pivot": [
+      1.95,
+      3.6,
+      3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_Nav_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.95,
+      3.6,
+      3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Waterline",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.95,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Buoyancy",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.6,
+      -1.86
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Helm",
+     "parent": "Hull",
+     "pivot": [
+      0.7,
+      4.6,
+      0.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.7,
+      5.2,
+      0.7
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Mooring_Bow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.75,
+      7.9
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Mooring_Stern",
+     "parent": "Hull",
+     "pivot": [
+      1.6,
+      2.2,
+      -7.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Towed",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.75,
+      7.9
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.2,
+      -7.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Boarding_L",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.3,
+      -8.9
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Boarding_R",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.3,
+      -8.9
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passengers",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.4,
+      -6.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Interior",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.35,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Saloon",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.4,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Swim_Platform",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.25,
+      -8.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Prop_L",
+     "parent": "Hull",
+     "pivot": [
+      -1.1,
+      0.42,
+      -6.65
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Rudder_L",
+     "parent": "Hull",
+     "pivot": [
+      -1.1,
+      0.84,
+      -7.02
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Prop_R",
+     "parent": "Hull",
+     "pivot": [
+      1.1,
+      0.42,
+      -6.65
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Rudder_R",
+     "parent": "Hull",
+     "pivot": [
+      1.1,
+      0.84,
+      -7.02
+     ],
+     "kind": "part"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "PropSpin",
+     "duration": 0.5,
+     "loop": true,
+     "nodes": [
+      "Prop_L",
+      "Prop_R"
+     ]
+    },
+    {
+     "name": "RudderTurn",
+     "duration": 4,
+     "loop": true,
+     "nodes": [
+      "Rudder_L",
+      "Rudder_R"
+     ]
+    },
+    {
+     "name": "RadarSpin",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Radar"
+     ]
+    },
+    {
+     "name": "WheelTurn",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Wheel"
+     ]
+    },
+    {
+     "name": "DoorOpen",
+     "duration": 1.4,
+     "loop": false,
+     "nodes": [
+      "Door"
+     ]
+    },
+    {
+     "name": "AnchorDrop",
+     "duration": 3,
+     "loop": false,
+     "nodes": [
+      "Anchor"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "DeckWood",
+     "color": "#a9814f"
+    },
+    {
+     "name": "Paint1",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "Paint2",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Seat",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Hazard",
+     "color": "#e07a1f"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "NavGreen",
+     "color": "#2fae5a"
+    },
+    {
+     "name": "Paint3",
+     "color": "#1f2f5f"
+    },
+    {
+     "name": "BootTop",
+     "color": "#e8e6df"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-motor-yacht",
+   "flotation": {
+    "draught": 0.95,
+    "centreOfBuoyancy": [
+     0,
+     0.6,
+     -1.86
+    ],
+    "displacedVolume": 25.5,
+    "waterlineLength": 14.9,
+    "waterlineBeam": 3.62,
+    "freeboard": 1.24
+   },
+   "colliders": [
+    {
+     "name": "hull",
+     "shape": "box",
+     "size": [
+      4.72,
+      2.75,
+      16
+     ],
+     "center": [
+      0,
+      1.38,
+      0.2
+     ]
+    },
+    {
+     "name": "upperworks",
+     "shape": "box",
+     "size": [
+      3.8,
+      2.65,
+      7.2
+     ],
+     "center": [
+      0,
+      3.63,
+      0
+     ]
+    }
+   ],
+   "pack": "warlike-civil-ships",
+   "packName": "WarLike Originals · Navires civils",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld",
+    "city-builder"
+   ],
+   "tags": [
+    "véhicule",
+    "bateau",
+    "navire civil",
+    "motor-yacht",
+    "yacht",
+    "plaisance"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization",
+     "redline"
+    ],
+    "universe": "warlike-civilization",
+    "family": "civilian-ships",
+    "lot": "VEH.09",
+    "role": "motor-yacht"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 2807
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/civilian-ships/side/motor-yacht.png",
+     "width": 542,
+     "height": 235,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/civilian-ships/masks/side/motor-yacht.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/civilian-ships/top/motor-yacht.png",
+     "width": 154,
+     "height": 542,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/civilian-ships/masks/top/motor-yacht.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/civilian-ships/iso/motor-yacht.png",
+     "width": 425,
+     "height": 294,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/civilian-ships/masks/iso/motor-yacht.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-civil-ship-pilot-boat",
+   "name": "Pilotine",
+   "category": "Vehicles",
+   "role": "pilot-boat",
+   "glb": {
+    "url": "./assets/free/warlike/civilian-ships/pilot-boat.glb",
+    "bytes": 188644,
+    "sha256": "196d8862fe82ccb31ac5a84fd82e2989d9db082d096d7c96aeb859f66f9ffbf9",
+    "triangles": 3055
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/civilian-ships/lod1/pilot-boat.glb",
+     "bytes": 172472,
+     "sha256": "cd15221ca8bd5189a4bec7425d691f2013596d98d0494fae8af1aa69c4778284",
+     "triangles": 2763
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/civilian-ships/lod2/pilot-boat.glb",
+     "bytes": 98864,
+     "sha256": "2dd48b1d119e88bd8e95e8a914826c502b335843bbd7c2149c2821c1ec1098f7",
+     "triangles": 1267
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/civilian-ships/damaged/pilot-boat.glb",
+    "bytes": 133084,
+    "sha256": "dda9414a787ca971d880891d8270fde18b2e54aa00f8e5c692a84dac3c1a17f8"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/civilian-ships/damaged-light/pilot-boat.glb",
+    "bytes": 152316,
+    "sha256": "8fb0d9cabfe93704ef59e6331b229cc1497e4879fd09ccacbe0e9a12bdf46ec1",
+    "triangles": 2399
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/civilian-ships/pilot-boat.glb",
+     "sha256": "196d8862fe82ccb31ac5a84fd82e2989d9db082d096d7c96aeb859f66f9ffbf9",
+     "triangles": 3055
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/civilian-ships/damaged-light/pilot-boat.glb",
+     "sha256": "8fb0d9cabfe93704ef59e6331b229cc1497e4879fd09ccacbe0e9a12bdf46ec1",
+     "triangles": 2399
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/civilian-ships/damaged/pilot-boat.glb",
+     "sha256": "dda9414a787ca971d880891d8270fde18b2e54aa00f8e5c692a84dac3c1a17f8",
+     "triangles": 2283
+    }
+   },
+   "size": {
+    "width": 4.46,
+    "height": 6.615,
+    "length": 13.019
+   },
+   "bounds": {
+    "min": [
+     -2.23,
+     -0.015,
+     -6.402
+    ],
+    "max": [
+     2.23,
+     6.6,
+     6.616
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.1,
+      -1.47
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Anchor",
+     "parent": "Hull",
+     "pivot": [
+      1.0256,
+      2.2203,
+      5.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Anchor",
+     "parent": "Hull",
+     "pivot": [
+      1.0256,
+      2.2203,
+      5.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_Mast",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      6.6,
+      -0.732
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Radar",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      5.4,
+      -0.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Searchlight",
+     "parent": "Hull",
+     "pivot": [
+      0.8,
+      4.3,
+      1.8
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light",
+     "parent": "Searchlight",
+     "pivot": [
+      0.8,
+      4.6,
+      2.1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_Nav_L",
+     "parent": "Hull",
+     "pivot": [
+      1.5,
+      4.1,
+      1.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_Nav_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.5,
+      4.1,
+      1.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Waterline",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.85,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Buoyancy",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.53,
+      -1.63
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Helm",
+     "parent": "Hull",
+     "pivot": [
+      0.5,
+      3,
+      1.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.5,
+      3.6,
+      1.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Mooring_Bow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.6,
+      6.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Mooring_Stern",
+     "parent": "Hull",
+     "pivot": [
+      1.5,
+      2.05,
+      -6.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Towed",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.6,
+      6.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.05,
+      -6.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Boarding_L",
+     "parent": "Hull",
+     "pivot": [
+      2.4906,
+      2.1047,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Boarding_R",
+     "parent": "Hull",
+     "pivot": [
+      -2.4906,
+      2.1047,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passengers",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.5,
+      4.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Interior",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.15,
+      0.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Boarding",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.5,
+      4.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Prop_L",
+     "parent": "Hull",
+     "pivot": [
+      -1,
+      0.4,
+      -5.45
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Rudder_L",
+     "parent": "Hull",
+     "pivot": [
+      -1,
+      0.82,
+      -5.82
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Prop_R",
+     "parent": "Hull",
+     "pivot": [
+      1,
+      0.4,
+      -5.45
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Rudder_R",
+     "parent": "Hull",
+     "pivot": [
+      1,
+      0.82,
+      -5.82
+     ],
+     "kind": "part"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "PropSpin",
+     "duration": 0.5,
+     "loop": true,
+     "nodes": [
+      "Prop_L",
+      "Prop_R"
+     ]
+    },
+    {
+     "name": "RudderTurn",
+     "duration": 4,
+     "loop": true,
+     "nodes": [
+      "Rudder_L",
+      "Rudder_R"
+     ]
+    },
+    {
+     "name": "RadarSpin",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Radar"
+     ]
+    },
+    {
+     "name": "SearchlightSweep",
+     "duration": 6,
+     "loop": true,
+     "nodes": [
+      "Searchlight"
+     ]
+    },
+    {
+     "name": "DoorOpen",
+     "duration": 1.4,
+     "loop": false,
+     "nodes": [
+      "Door"
+     ]
+    },
+    {
+     "name": "AnchorDrop",
+     "duration": 3,
+     "loop": false,
+     "nodes": [
+      "Anchor"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "DeckGrey",
+     "color": "#6f7780"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Paint2",
+     "color": "#e07a1f"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Hazard",
+     "color": "#e07a1f"
+    },
+    {
+     "name": "Alu",
+     "color": "#c3c7cb"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "NavGreen",
+     "color": "#2fae5a"
+    },
+    {
+     "name": "Paint1",
+     "color": "#1c1c1e"
+    },
+    {
+     "name": "Paint3",
+     "color": "#7a2a22"
+    },
+    {
+     "name": "BootTop",
+     "color": "#e8e6df"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-pilot-boat",
+   "flotation": {
+    "draught": 0.85,
+    "centreOfBuoyancy": [
+     0,
+     0.53,
+     -1.63
+    ],
+    "displacedVolume": 16.8,
+    "waterlineLength": 12.1,
+    "waterlineBeam": 3.25,
+    "freeboard": 1.14
+   },
+   "colliders": [
+    {
+     "name": "hull",
+     "shape": "box",
+     "size": [
+      4.26,
+      2.55,
+      13
+     ],
+     "center": [
+      0,
+      1.27,
+      0.1
+     ]
+    },
+    {
+     "name": "upperworks",
+     "shape": "box",
+     "size": [
+      3,
+      2.1,
+      4.2
+     ],
+     "center": [
+      0,
+      3.15,
+      0.3
+     ]
+    }
+   ],
+   "pack": "warlike-civil-ships",
+   "packName": "WarLike Originals · Navires civils",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld",
+    "city-builder"
+   ],
+   "tags": [
+    "véhicule",
+    "bateau",
+    "navire civil",
+    "pilot-boat",
+    "pilotage",
+    "port"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization",
+     "redline"
+    ],
+    "universe": "warlike-civilization",
+    "family": "civilian-ships",
+    "lot": "VEH.09",
+    "role": "pilot-boat"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 2763
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/civilian-ships/side/pilot-boat.png",
+     "width": 418,
+     "height": 214,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/civilian-ships/masks/side/pilot-boat.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/civilian-ships/top/pilot-boat.png",
+     "width": 144,
+     "height": 418,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/civilian-ships/masks/top/pilot-boat.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/civilian-ships/iso/pilot-boat.png",
+     "width": 343,
+     "height": 231,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/civilian-ships/masks/iso/pilot-boat.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-civil-ship-rescue-lifeboat",
+   "name": "Canot de sauvetage fermé",
+   "category": "Vehicles",
+   "role": "lifeboat",
+   "glb": {
+    "url": "./assets/free/warlike/civilian-ships/rescue-lifeboat.glb",
+    "bytes": 93944,
+    "sha256": "f513353eb48371301d9f15249bfd5d1577b11764b8fdb1c15a75d56dcdc1ecc3",
+    "triangles": 1451
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/civilian-ships/lod1/rescue-lifeboat.glb",
+     "bytes": 92544,
+     "sha256": "ab98822e100f190509e93df59e832c12846b0ac40f0ff8d34e06df626250fa62",
+     "triangles": 1409
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/civilian-ships/lod2/rescue-lifeboat.glb",
+     "bytes": 54932,
+     "sha256": "3492057b01c8a6af04afe1a57c3b2e8970e3c04aab4fafb554be791d20105700",
+     "triangles": 679
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/civilian-ships/damaged/rescue-lifeboat.glb",
+    "bytes": 88344,
+    "sha256": "8f7ba64772cca4903aeced1994415fe2570d51b2d87b274d67943e09b1544b88"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/civilian-ships/damaged-light/rescue-lifeboat.glb",
+    "bytes": 95908,
+    "sha256": "286bc1267b85f4f395579ce6ca97b2ed37cd4ea091a2d91f4c1ee140504ed089",
+    "triangles": 1451
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/civilian-ships/rescue-lifeboat.glb",
+     "sha256": "f513353eb48371301d9f15249bfd5d1577b11764b8fdb1c15a75d56dcdc1ecc3",
+     "triangles": 1451
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/civilian-ships/damaged-light/rescue-lifeboat.glb",
+     "sha256": "286bc1267b85f4f395579ce6ca97b2ed37cd4ea091a2d91f4c1ee140504ed089",
+     "triangles": 1451
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/civilian-ships/damaged/rescue-lifeboat.glb",
+     "sha256": "8f7ba64772cca4903aeced1994415fe2570d51b2d87b274d67943e09b1544b88",
+     "triangles": 1427
+    }
+   },
+   "size": {
+    "width": 2.996,
+    "height": 2.854,
+    "length": 8.731
+   },
+   "bounds": {
+    "min": [
+     -1.498,
+     0,
+     -4.319
+    ],
+    "max": [
+     1.498,
+     2.854,
+     4.412
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Hatch",
+     "parent": "Hull",
+     "pivot": [
+      1.3,
+      2,
+      -1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Waterline",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.7,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Buoyancy",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.43,
+      -0.81
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Helm",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2,
+      -2.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.6,
+      -2.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Mooring_Bow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.8,
+      4.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Mooring_Stern",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.7,
+      -4.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Towed",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.8,
+      4.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.7,
+      -4.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Boarding_L",
+     "parent": "Hull",
+     "pivot": [
+      1.6,
+      1.7,
+      -0.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Boarding_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.6,
+      1.7,
+      -0.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passengers",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1,
+      0.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Interior",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.6,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Hook_Bow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.65,
+      3.1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Hook_Stern",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.65,
+      -3.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Hatch",
+     "parent": "Hull",
+     "pivot": [
+      1.5,
+      1.7,
+      -0.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Prop",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.42,
+      -3.75
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Rudder",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.75,
+      -4.03
+     ],
+     "kind": "part"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "PropSpin",
+     "duration": 0.5,
+     "loop": true,
+     "nodes": [
+      "Prop"
+     ]
+    },
+    {
+     "name": "RudderTurn",
+     "duration": 4,
+     "loop": true,
+     "nodes": [
+      "Rudder"
+     ]
+    },
+    {
+     "name": "HatchOpen",
+     "duration": 1.4,
+     "loop": false,
+     "nodes": [
+      "Hatch"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#e07a1f"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Paint2",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Rope",
+     "color": "#c9b98a"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Paint3",
+     "color": "#e07a1f"
+    },
+    {
+     "name": "BootTop",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-rescue-lifeboat",
+   "flotation": {
+    "draught": 0.7,
+    "centreOfBuoyancy": [
+     0,
+     0.43,
+     -0.81
+    ],
+    "displacedVolume": 7.06,
+    "waterlineLength": 8.7,
+    "waterlineBeam": 2.36,
+    "freeboard": 0.89
+   },
+   "colliders": [
+    {
+     "name": "hull",
+     "shape": "box",
+     "size": [
+      2.94,
+      1.75,
+      8.7
+     ],
+     "center": [
+      0,
+      0.88,
+      0.05
+     ]
+    }
+   ],
+   "pack": "warlike-civil-ships",
+   "packName": "WarLike Originals · Navires civils",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld",
+    "city-builder"
+   ],
+   "tags": [
+    "véhicule",
+    "bateau",
+    "navire civil",
+    "lifeboat",
+    "sauvetage",
+    "canot"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization",
+     "redline"
+    ],
+    "universe": "warlike-civilization",
+    "family": "civilian-ships",
+    "lot": "VEH.09",
+    "role": "lifeboat"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 1409
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/civilian-ships/side/rescue-lifeboat.png",
+     "width": 279,
+     "height": 92,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/civilian-ships/masks/side/rescue-lifeboat.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/civilian-ships/top/rescue-lifeboat.png",
+     "width": 97,
+     "height": 280,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/civilian-ships/masks/top/rescue-lifeboat.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/civilian-ships/iso/rescue-lifeboat.png",
+     "width": 224,
+     "height": 140,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/civilian-ships/masks/iso/rescue-lifeboat.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-civil-ship-fishing-trawler",
+   "name": "Chalutier",
+   "category": "Vehicles",
+   "role": "trawler",
+   "glb": {
+    "url": "./assets/free/warlike/civilian-ships/fishing-trawler.glb",
+    "bytes": 218924,
+    "sha256": "fc4f166bf135b12135719e6c2be63f1eec49fd34dedaf4a7ad6eae5651438820",
+    "triangles": 3463
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/civilian-ships/lod1/fishing-trawler.glb",
+     "bytes": 202792,
+     "sha256": "3dd0949028540581ba721c56f9e3f39759638073eeba094c492b8eb5b7fd09b4",
+     "triangles": 3179
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/civilian-ships/lod2/fishing-trawler.glb",
+     "bytes": 102748,
+     "sha256": "56145ec0bca205c6ccc2008bb4fb4749fb5fc5c8ebdfec221e8f28801ff1da6a",
+     "triangles": 1251
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/civilian-ships/damaged/fishing-trawler.glb",
+    "bytes": 188920,
+    "sha256": "6539ad9b5f0facbfe283f24123151dd4e4643ee35f48dce9a0ba1d85367f7ff5"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/civilian-ships/damaged-light/fishing-trawler.glb",
+    "bytes": 215124,
+    "sha256": "6e1ad7d7a80bf8e05cd9d93cae9c796aa3fc2e38c9db5ef3665bdda90ec3340b",
+    "triangles": 3359
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/civilian-ships/fishing-trawler.glb",
+     "sha256": "fc4f166bf135b12135719e6c2be63f1eec49fd34dedaf4a7ad6eae5651438820",
+     "triangles": 3463
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/civilian-ships/damaged-light/fishing-trawler.glb",
+     "sha256": "6e1ad7d7a80bf8e05cd9d93cae9c796aa3fc2e38c9db5ef3665bdda90ec3340b",
+     "triangles": 3359
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/civilian-ships/damaged/fishing-trawler.glb",
+     "sha256": "6539ad9b5f0facbfe283f24123151dd4e4643ee35f48dce9a0ba1d85367f7ff5",
+     "triangles": 3119
+    }
+   },
+   "size": {
+    "width": 7.2,
+    "height": 13.406,
+    "length": 23.845
+   },
+   "bounds": {
+    "min": [
+     -3.6,
+     0,
+     -11.807
+    ],
+    "max": [
+     3.6,
+     13.406,
+     12.038
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door",
+     "parent": "Hull",
+     "pivot": [
+      2.2,
+      3.9,
+      2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Anchor",
+     "parent": "Hull",
+     "pivot": [
+      2.1452,
+      4.4605,
+      9.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Anchor",
+     "parent": "Hull",
+     "pivot": [
+      2.1452,
+      4.4605,
+      9.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      8.6,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_Mast",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      11.8,
+      2.396
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Radar",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      10,
+      2.8
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Outrigger_R",
+     "parent": "Hull",
+     "pivot": [
+      -2.3,
+      6.2,
+      0.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Outrigger_R",
+     "parent": "Outrigger_R",
+     "pivot": [
+      -3.1,
+      13.4,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Outrigger_L",
+     "parent": "Hull",
+     "pivot": [
+      2.3,
+      6.2,
+      0.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Outrigger_L",
+     "parent": "Outrigger_L",
+     "pivot": [
+      3.1,
+      13.4,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "NetDrum",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      4.6,
+      -6.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Hatch",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.9,
+      -2.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Winch",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      4.2,
+      -0.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Cargo_R",
+     "parent": "Hull",
+     "pivot": [
+      -2.5,
+      3.55,
+      -4.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Cargo_L",
+     "parent": "Hull",
+     "pivot": [
+      2.5,
+      3.55,
+      -3.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_Nav_L",
+     "parent": "Hull",
+     "pivot": [
+      2,
+      7.6,
+      4.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_Nav_R",
+     "parent": "Hull",
+     "pivot": [
+      -2,
+      7.6,
+      4.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Waterline",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.2,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Buoyancy",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.36,
+      -1.9
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Helm",
+     "parent": "Hull",
+     "pivot": [
+      0.6,
+      6.3,
+      3.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.6,
+      6.9,
+      3.7
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Mooring_Bow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      5.3,
+      11.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Mooring_Stern",
+     "parent": "Hull",
+     "pivot": [
+      2.6,
+      3.6,
+      -11.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Towed",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      5.3,
+      11.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.6,
+      -11.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Boarding_L",
+     "parent": "Hull",
+     "pivot": [
+      3.9,
+      3.725,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Boarding_R",
+     "parent": "Hull",
+     "pivot": [
+      -3.9,
+      3.725,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passengers",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.6,
+      -4.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2,
+      -2.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Interior",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.9,
+      2.8
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Net",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.7,
+      -11.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Prop",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.15,
+      -9.65
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Rudder",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.17,
+      -10.62
+     ],
+     "kind": "part"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "PropSpin",
+     "duration": 0.5,
+     "loop": true,
+     "nodes": [
+      "Prop"
+     ]
+    },
+    {
+     "name": "RudderTurn",
+     "duration": 4,
+     "loop": true,
+     "nodes": [
+      "Rudder"
+     ]
+    },
+    {
+     "name": "RadarSpin",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Radar"
+     ]
+    },
+    {
+     "name": "NetDrumSpin",
+     "duration": 4,
+     "loop": true,
+     "nodes": [
+      "NetDrum"
+     ]
+    },
+    {
+     "name": "WinchSpin",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Winch"
+     ]
+    },
+    {
+     "name": "OutriggersLower",
+     "duration": 4,
+     "loop": false,
+     "nodes": [
+      "Outrigger_L",
+      "Outrigger_R"
+     ]
+    },
+    {
+     "name": "HatchOpen",
+     "duration": 2.5,
+     "loop": false,
+     "nodes": [
+      "Hatch"
+     ]
+    },
+    {
+     "name": "DoorOpen",
+     "duration": 1.4,
+     "loop": false,
+     "nodes": [
+      "Door"
+     ]
+    },
+    {
+     "name": "AnchorDrop",
+     "duration": 3,
+     "loop": false,
+     "nodes": [
+      "Anchor"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "DeckGrey",
+     "color": "#6f7780"
+    },
+    {
+     "name": "Paint1",
+     "color": "#1f4f8f"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Paint2",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Alu",
+     "color": "#c3c7cb"
+    },
+    {
+     "name": "Hazard",
+     "color": "#e07a1f"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "Paint3",
+     "color": "#7a2a22"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "BoxC",
+     "color": "#3f7a55"
+    },
+    {
+     "name": "BoxA",
+     "color": "#2f5f8f"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "NavGreen",
+     "color": "#2fae5a"
+    },
+    {
+     "name": "BootTop",
+     "color": "#e8e6df"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-fishing-trawler",
+   "flotation": {
+    "draught": 2.2,
+    "centreOfBuoyancy": [
+     0,
+     1.36,
+     -1.9
+    ],
+    "displacedVolume": 176.3,
+    "waterlineLength": 23.8,
+    "waterlineBeam": 6.18,
+    "freeboard": 1.3
+   },
+   "colliders": [
+    {
+     "name": "hull",
+     "shape": "box",
+     "size": [
+      7.1,
+      5.2,
+      23.8
+     ],
+     "center": [
+      0,
+      2.6,
+      0.1
+     ]
+    },
+    {
+     "name": "upperworks",
+     "shape": "box",
+     "size": [
+      4.6,
+      4.35,
+      8.9
+     ],
+     "center": [
+      0,
+      6.02,
+      4.95
+     ]
+    }
+   ],
+   "pack": "warlike-civil-ships",
+   "packName": "WarLike Originals · Navires civils",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld",
+    "city-builder"
+   ],
+   "tags": [
+    "véhicule",
+    "bateau",
+    "navire civil",
+    "trawler",
+    "pêche",
+    "chalut"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization",
+     "redline"
+    ],
+    "universe": "warlike-civilization",
+    "family": "civilian-ships",
+    "lot": "VEH.09",
+    "role": "trawler"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 3179
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/civilian-ships/side/fishing-trawler.png",
+     "width": 763,
+     "height": 435,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/civilian-ships/masks/side/fishing-trawler.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/civilian-ships/top/fishing-trawler.png",
+     "width": 231,
+     "height": 763,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/civilian-ships/masks/top/fishing-trawler.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/civilian-ships/iso/fishing-trawler.png",
+     "width": 616,
+     "height": 482,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/civilian-ships/masks/iso/fishing-trawler.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-civil-ship-tugboat",
+   "name": "Remorqueur",
+   "category": "Vehicles",
+   "role": "tug",
+   "glb": {
+    "url": "./assets/free/warlike/civilian-ships/tugboat.glb",
+    "bytes": 279352,
+    "sha256": "84e5d27e48fb3ffebe77c55eb2633795b2cebdc87b09d4a252e5c7c8e263efa5",
+    "triangles": 4643
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/civilian-ships/lod1/tugboat.glb",
+     "bytes": 251276,
+     "sha256": "9a502463786cf7e5273c7ec837916f7019ad3f0bfee0f836a9ff437a83c6bcec",
+     "triangles": 4103
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/civilian-ships/lod2/tugboat.glb",
+     "bytes": 134896,
+     "sha256": "d7c715d9fd1c29eb925ce2bc17a6768d8405901e21bcd1cee6f22a2ce90c4592",
+     "triangles": 1743
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/civilian-ships/damaged/tugboat.glb",
+    "bytes": 239144,
+    "sha256": "519d9711dccf3fba8482851c221a7644bb4f4b928e8b9b4fe7c687dbc763cda0"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/civilian-ships/damaged-light/tugboat.glb",
+    "bytes": 255340,
+    "sha256": "7c885f7d84920b77c5169abbfaf26887d7c100e67b7be355a7a74e987a919cb7",
+    "triangles": 4155
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/civilian-ships/tugboat.glb",
+     "sha256": "84e5d27e48fb3ffebe77c55eb2633795b2cebdc87b09d4a252e5c7c8e263efa5",
+     "triangles": 4643
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/civilian-ships/damaged-light/tugboat.glb",
+     "sha256": "7c885f7d84920b77c5169abbfaf26887d7c100e67b7be355a7a74e987a919cb7",
+     "triangles": 4155
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/civilian-ships/damaged/tugboat.glb",
+     "sha256": "519d9711dccf3fba8482851c221a7644bb4f4b928e8b9b4fe7c687dbc763cda0",
+     "triangles": 4031
+    }
+   },
+   "size": {
+    "width": 9.514,
+    "height": 14.1,
+    "length": 26.412
+   },
+   "bounds": {
+    "min": [
+     -4.757,
+     0,
+     -12.812
+    ],
+    "max": [
+     4.757,
+     14.1,
+     13.6
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door",
+     "parent": "Hull",
+     "pivot": [
+      2.84,
+      4.35,
+      1.625
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Anchor",
+     "parent": "Hull",
+     "pivot": [
+      2.3475,
+      5.0475,
+      10.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Anchor",
+     "parent": "Hull",
+     "pivot": [
+      2.3475,
+      5.0475,
+      10.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      11.3,
+      0.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_Mast",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      14.1,
+      4.124
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Radar",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      11.7,
+      4.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Monitor",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      9.4,
+      6.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Nozzle",
+     "parent": "Monitor",
+     "pivot": [
+      0,
+      10.27,
+      7.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Winch",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      4.9,
+      -3.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "TowHook",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      4.3,
+      -6.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_Nav_L",
+     "parent": "Hull",
+     "pivot": [
+      2.3,
+      9.1,
+      5.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_Nav_R",
+     "parent": "Hull",
+     "pivot": [
+      -2.3,
+      9.1,
+      5.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "TowHook",
+     "pivot": [
+      0,
+      4.3,
+      -7.1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Waterline",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.6,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Buoyancy",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.62,
+      -2.01
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Helm",
+     "parent": "Hull",
+     "pivot": [
+      0.7,
+      7,
+      5.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.7,
+      7.6,
+      5.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Mooring_Bow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      6,
+      12.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Mooring_Stern",
+     "parent": "Hull",
+     "pivot": [
+      3.2,
+      3.8,
+      -12
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Towed",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      6,
+      12.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Boarding_L",
+     "parent": "Hull",
+     "pivot": [
+      4.6734,
+      4.0375,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Boarding_R",
+     "parent": "Hull",
+     "pivot": [
+      -4.6734,
+      4.0375,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passengers",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.8,
+      -10
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Interior",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      4.35,
+      3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Prop_L",
+     "parent": "Hull",
+     "pivot": [
+      -1.9,
+      1.3,
+      -10.45
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Rudder_L",
+     "parent": "Hull",
+     "pivot": [
+      -1.9,
+      2.5,
+      -11.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Prop_R",
+     "parent": "Hull",
+     "pivot": [
+      1.9,
+      1.3,
+      -10.45
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Rudder_R",
+     "parent": "Hull",
+     "pivot": [
+      1.9,
+      2.5,
+      -11.6
+     ],
+     "kind": "part"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "PropSpin",
+     "duration": 0.5,
+     "loop": true,
+     "nodes": [
+      "Prop_L",
+      "Prop_R"
+     ]
+    },
+    {
+     "name": "RudderTurn",
+     "duration": 4,
+     "loop": true,
+     "nodes": [
+      "Rudder_L",
+      "Rudder_R"
+     ]
+    },
+    {
+     "name": "RadarSpin",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Radar"
+     ]
+    },
+    {
+     "name": "WinchSpin",
+     "duration": 4,
+     "loop": true,
+     "nodes": [
+      "Winch"
+     ]
+    },
+    {
+     "name": "MonitorSweep",
+     "duration": 6,
+     "loop": true,
+     "nodes": [
+      "Monitor"
+     ]
+    },
+    {
+     "name": "TowHookSwing",
+     "duration": 5,
+     "loop": true,
+     "nodes": [
+      "TowHook"
+     ]
+    },
+    {
+     "name": "DoorOpen",
+     "duration": 1.4,
+     "loop": false,
+     "nodes": [
+      "Door"
+     ]
+    },
+    {
+     "name": "AnchorDrop",
+     "duration": 3,
+     "loop": false,
+     "nodes": [
+      "Anchor"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "DeckGrey",
+     "color": "#6f7780"
+    },
+    {
+     "name": "Paint1",
+     "color": "#1c1c1e"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Paint2",
+     "color": "#c9a23a"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Alu",
+     "color": "#c3c7cb"
+    },
+    {
+     "name": "Hazard",
+     "color": "#e07a1f"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "Paint3",
+     "color": "#7a2a22"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Rope",
+     "color": "#c9b98a"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "NavGreen",
+     "color": "#2fae5a"
+    },
+    {
+     "name": "BootTop",
+     "color": "#e8e6df"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-tugboat",
+   "flotation": {
+    "draught": 2.6,
+    "centreOfBuoyancy": [
+     0,
+     1.62,
+     -2.01
+    ],
+    "displacedVolume": 280.5,
+    "waterlineLength": 25.8,
+    "waterlineBeam": 7.76,
+    "freeboard": 1.1
+   },
+   "colliders": [
+    {
+     "name": "hull",
+     "shape": "box",
+     "size": [
+      8.69,
+      5.9,
+      25.8
+     ],
+     "center": [
+      0,
+      2.95,
+      0.1
+     ]
+    },
+    {
+     "name": "upperworks",
+     "shape": "box",
+     "size": [
+      5.8,
+      5,
+      9
+     ],
+     "center": [
+      0,
+      6.8,
+      3
+     ]
+    }
+   ],
+   "pack": "warlike-civil-ships",
+   "packName": "WarLike Originals · Navires civils",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld",
+    "city-builder"
+   ],
+   "tags": [
+    "véhicule",
+    "bateau",
+    "navire civil",
+    "tug",
+    "remorqueur",
+    "port"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization",
+     "redline"
+    ],
+    "universe": "warlike-civilization",
+    "family": "civilian-ships",
+    "lot": "VEH.09",
+    "role": "tug"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 4103
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/civilian-ships/side/tugboat.png",
+     "width": 845,
+     "height": 450,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/civilian-ships/masks/side/tugboat.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/civilian-ships/top/tugboat.png",
+     "width": 305,
+     "height": 845,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/civilian-ships/masks/top/tugboat.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/civilian-ships/iso/tugboat.png",
+     "width": 694,
+     "height": 426,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/civilian-ships/masks/iso/tugboat.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-civil-ship-river-barge",
+   "name": "Automoteur fluvial",
+   "category": "Vehicles",
+   "role": "river-barge",
+   "glb": {
+    "url": "./assets/free/warlike/civilian-ships/river-barge.glb",
+    "bytes": 250908,
+    "sha256": "bbe08e8a23b2f840d1dd95cf24c7597446b2420389be91314d7d3c0eb0e804f1",
+    "triangles": 4307
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/civilian-ships/lod1/river-barge.glb",
+     "bytes": 209384,
+     "sha256": "2c46e6204c996a0b730a4cd57729c5d8f33d3e410e58cac5be8008f3eeb714ad",
+     "triangles": 3451
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/civilian-ships/lod2/river-barge.glb",
+     "bytes": 74608,
+     "sha256": "6527ae9f1f370fea7fe40b3d162a8f070067060a9eca8669b841ab26817e9517",
+     "triangles": 847
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/civilian-ships/damaged/river-barge.glb",
+    "bytes": 208496,
+    "sha256": "a1bbdd100a2d8c9b0ee4aac1beb723a826bc03aab8f94c284b9c6961ff88d12e"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/civilian-ships/damaged-light/river-barge.glb",
+    "bytes": 245096,
+    "sha256": "4bef8f3e6a2bad068e2a3300e51efe9ee1ca9f886bde54b6be8c7afa85f77a09",
+    "triangles": 4207
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/civilian-ships/river-barge.glb",
+     "sha256": "bbe08e8a23b2f840d1dd95cf24c7597446b2420389be91314d7d3c0eb0e804f1",
+     "triangles": 4307
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/civilian-ships/damaged-light/river-barge.glb",
+     "sha256": "4bef8f3e6a2bad068e2a3300e51efe9ee1ca9f886bde54b6be8c7afa85f77a09",
+     "triangles": 4207
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/civilian-ships/damaged/river-barge.glb",
+     "sha256": "a1bbdd100a2d8c9b0ee4aac1beb723a826bc03aab8f94c284b9c6961ff88d12e",
+     "triangles": 3791
+    }
+   },
+   "size": {
+    "width": 8.155,
+    "height": 10.4,
+    "length": 39.025
+   },
+   "bounds": {
+    "min": [
+     -4.077,
+     0,
+     -19.503
+    ],
+    "max": [
+     4.077,
+     10.4,
+     19.521
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Hatch_1",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.85,
+      12.1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Hatch_2",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.85,
+      5.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Hatch_3",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.85,
+      -1.1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Hatch_4",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.85,
+      -7.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door",
+     "parent": "Hull",
+     "pivot": [
+      2.4,
+      3.05,
+      -14.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Anchor",
+     "parent": "Hull",
+     "pivot": [
+      3.4766,
+      2.8144,
+      18.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Anchor",
+     "parent": "Hull",
+     "pivot": [
+      3.4766,
+      2.8144,
+      18.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      1.2,
+      8.1,
+      -18
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_Mast",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      10.4,
+      -15.356
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Radar",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      9,
+      -15
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "AnchorWinch",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.65,
+      18.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_Nav_L",
+     "parent": "Hull",
+     "pivot": [
+      2.4,
+      7.3,
+      -14.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_Nav_R",
+     "parent": "Hull",
+     "pivot": [
+      -2.4,
+      7.3,
+      -14.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Waterline",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.1,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Buoyancy",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.25,
+      -0.1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Helm",
+     "parent": "Hull",
+     "pivot": [
+      0.6,
+      5.6,
+      -15.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.6,
+      6.2,
+      -15.1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Mooring_Bow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.3,
+      19.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Mooring_Stern",
+     "parent": "Hull",
+     "pivot": [
+      3.2,
+      3.1,
+      -19
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Towed",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.3,
+      19.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.1,
+      -19
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Boarding_L",
+     "parent": "Hull",
+     "pivot": [
+      4.425,
+      2.99,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Boarding_R",
+     "parent": "Hull",
+     "pivot": [
+      -4.425,
+      2.99,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.4,
+      2.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Interior",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.05,
+      -15.7
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Hold",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.4,
+      2.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Prop",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1,
+      -17.65
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Rudder",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.9,
+      -18.5
+     ],
+     "kind": "part"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "PropSpin",
+     "duration": 0.5,
+     "loop": true,
+     "nodes": [
+      "Prop"
+     ]
+    },
+    {
+     "name": "RudderTurn",
+     "duration": 4,
+     "loop": true,
+     "nodes": [
+      "Rudder"
+     ]
+    },
+    {
+     "name": "RadarSpin",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Radar"
+     ]
+    },
+    {
+     "name": "HatchesOpen",
+     "duration": 6,
+     "loop": false,
+     "nodes": [
+      "Hatch_1",
+      "Hatch_2",
+      "Hatch_3",
+      "Hatch_4"
+     ]
+    },
+    {
+     "name": "AnchorWinchSpin",
+     "duration": 4,
+     "loop": true,
+     "nodes": [
+      "AnchorWinch"
+     ]
+    },
+    {
+     "name": "DoorOpen",
+     "duration": 1.4,
+     "loop": false,
+     "nodes": [
+      "Door"
+     ]
+    },
+    {
+     "name": "AnchorDrop",
+     "duration": 3,
+     "loop": false,
+     "nodes": [
+      "Anchor"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "DeckGrey",
+     "color": "#6f7780"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Paint2",
+     "color": "#3f7a55"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Alu",
+     "color": "#c3c7cb"
+    },
+    {
+     "name": "Hazard",
+     "color": "#e07a1f"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "Paint3",
+     "color": "#7a2a22"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "NavGreen",
+     "color": "#2fae5a"
+    },
+    {
+     "name": "BootTop",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "Paint1",
+     "color": "#2a2c2e"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-river-barge",
+   "flotation": {
+    "draught": 2.1,
+    "centreOfBuoyancy": [
+     0,
+     1.25,
+     -0.1
+    ],
+    "displacedVolume": 410.4,
+    "waterlineLength": 39,
+    "waterlineBeam": 7.28,
+    "freeboard": 0.89
+   },
+   "colliders": [
+    {
+     "name": "hull",
+     "shape": "box",
+     "size": [
+      8.06,
+      3.3,
+      39
+     ],
+     "center": [
+      0,
+      1.65,
+      0
+     ]
+    },
+    {
+     "name": "upperworks",
+     "shape": "box",
+     "size": [
+      4.8,
+      4.6,
+      5
+     ],
+     "center": [
+      0,
+      5.3,
+      -15.7
+     ]
+    }
+   ],
+   "pack": "warlike-civil-ships",
+   "packName": "WarLike Originals · Navires civils",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld",
+    "city-builder"
+   ],
+   "tags": [
+    "véhicule",
+    "bateau",
+    "navire civil",
+    "river-barge",
+    "fluvial",
+    "vrac"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization",
+     "redline"
+    ],
+    "universe": "warlike-civilization",
+    "family": "civilian-ships",
+    "lot": "VEH.09",
+    "role": "river-barge"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 3451
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/civilian-ships/side/river-barge.png",
+     "width": 1250,
+     "height": 334,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/civilian-ships/masks/side/river-barge.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/civilian-ships/top/river-barge.png",
+     "width": 262,
+     "height": 1251,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/civilian-ships/masks/top/river-barge.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/civilian-ships/iso/river-barge.png",
+     "width": 1025,
+     "height": 656,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/civilian-ships/masks/iso/river-barge.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-civil-ship-car-ferry",
+   "name": "Bac à véhicules",
+   "category": "Vehicles",
+   "role": "car-ferry",
+   "glb": {
+    "url": "./assets/free/warlike/civilian-ships/car-ferry.glb",
+    "bytes": 382872,
+    "sha256": "1a7793ad55da4d266b6fcff5f92c8bc078e37dacafd979fb53f2ddfb0d9f0956",
+    "triangles": 6171
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/civilian-ships/lod1/car-ferry.glb",
+     "bytes": 306480,
+     "sha256": "f11ce131e5357134aba8e4effea6b16e41eb4611acc45f816f7d8132b35b0cba",
+     "triangles": 4879
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/civilian-ships/lod2/car-ferry.glb",
+     "bytes": 110984,
+     "sha256": "88ddc0fbac6ad219236349a1cafe54375ca4ab9482617d50e754364985fab065",
+     "triangles": 1407
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/civilian-ships/damaged/car-ferry.glb",
+    "bytes": 371100,
+    "sha256": "4f33ce3b89bb8e1798a795ef1e5a217d375917f214ffe0d9970a7063a20de880"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/civilian-ships/damaged-light/car-ferry.glb",
+    "bytes": 383512,
+    "sha256": "5eec7c1c9452e185416acfd2ae5341ccdb2eb0a5cf1f923f9b92f56d6e3d31fd",
+    "triangles": 6171
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/civilian-ships/car-ferry.glb",
+     "sha256": "1a7793ad55da4d266b6fcff5f92c8bc078e37dacafd979fb53f2ddfb0d9f0956",
+     "triangles": 6171
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/civilian-ships/damaged-light/car-ferry.glb",
+     "sha256": "5eec7c1c9452e185416acfd2ae5341ccdb2eb0a5cf1f923f9b92f56d6e3d31fd",
+     "triangles": 6171
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/civilian-ships/damaged/car-ferry.glb",
+     "sha256": "4f33ce3b89bb8e1798a795ef1e5a217d375917f214ffe0d9970a7063a20de880",
+     "triangles": 6135
+    }
+   },
+   "size": {
+    "width": 14.2,
+    "height": 18.6,
+    "length": 45.612
+   },
+   "bounds": {
+    "min": [
+     -7.1,
+     0,
+     -22.582
+    ],
+    "max": [
+     7.1,
+     18.6,
+     23.03
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door",
+     "parent": "Hull",
+     "pivot": [
+      5.6,
+      9.55,
+      -5.55
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Anchor",
+     "parent": "Hull",
+     "pivot": [
+      5.029,
+      4.0025,
+      20.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Anchor",
+     "parent": "Hull",
+     "pivot": [
+      5.029,
+      4.0025,
+      20.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      -4.4,
+      15.8,
+      -7
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Lifeboat_R",
+     "parent": "Hull",
+     "pivot": [
+      -5.9,
+      10.6,
+      -0.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Lifeboat_L",
+     "parent": "Hull",
+     "pivot": [
+      5.9,
+      10.6,
+      -0.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_Mast",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      18.6,
+      10.36
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Radar",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      16.5,
+      10.8
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Ramp_Bow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      4.45,
+      21.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Ramp_Stern",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      4.45,
+      -21.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_Nav_L",
+     "parent": "Hull",
+     "pivot": [
+      6.3,
+      13.6,
+      12.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_Nav_R",
+     "parent": "Hull",
+     "pivot": [
+      -6.3,
+      13.6,
+      12.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Waterline",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.6,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Buoyancy",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.57,
+      -0.35
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Helm",
+     "parent": "Hull",
+     "pivot": [
+      1,
+      12.3,
+      11.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      1,
+      12.9,
+      11.7
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Mooring_Bow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      4.6,
+      22.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Mooring_Stern",
+     "parent": "Hull",
+     "pivot": [
+      4.6,
+      4.4,
+      -22
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Towed",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      4.6,
+      22.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      4.4,
+      -22
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Boarding_L",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      4.35,
+      24
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Boarding_R",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      4.35,
+      24
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passengers",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      9.7,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      4.35,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Interior",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      9.55,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Vehicles",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      4.35,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Ramp_Bow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      4.35,
+      24
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Ramp_Stern",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      4.35,
+      -24
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Prop_L",
+     "parent": "Hull",
+     "pivot": [
+      -2.6,
+      1.3,
+      -19.65
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Rudder_L",
+     "parent": "Hull",
+     "pivot": [
+      -2.6,
+      2.5,
+      -20.8
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Prop_R",
+     "parent": "Hull",
+     "pivot": [
+      2.6,
+      1.3,
+      -19.65
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Rudder_R",
+     "parent": "Hull",
+     "pivot": [
+      2.6,
+      2.5,
+      -20.8
+     ],
+     "kind": "part"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "PropSpin",
+     "duration": 0.5,
+     "loop": true,
+     "nodes": [
+      "Prop_L",
+      "Prop_R"
+     ]
+    },
+    {
+     "name": "RudderTurn",
+     "duration": 4,
+     "loop": true,
+     "nodes": [
+      "Rudder_L",
+      "Rudder_R"
+     ]
+    },
+    {
+     "name": "RadarSpin",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Radar"
+     ]
+    },
+    {
+     "name": "RampsLower",
+     "duration": 5,
+     "loop": false,
+     "nodes": [
+      "Ramp_Bow",
+      "Ramp_Stern"
+     ]
+    },
+    {
+     "name": "DoorOpen",
+     "duration": 1.4,
+     "loop": false,
+     "nodes": [
+      "Door"
+     ]
+    },
+    {
+     "name": "AnchorDrop",
+     "duration": 3,
+     "loop": false,
+     "nodes": [
+      "Anchor"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "DeckGrey",
+     "color": "#6f7780"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Paint2",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Alu",
+     "color": "#c3c7cb"
+    },
+    {
+     "name": "Hazard",
+     "color": "#e07a1f"
+    },
+    {
+     "name": "Paint3",
+     "color": "#1f4f8f"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Paint1",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "NavGreen",
+     "color": "#2fae5a"
+    },
+    {
+     "name": "BootTop",
+     "color": "#e8e6df"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-car-ferry",
+   "flotation": {
+    "draught": 2.6,
+    "centreOfBuoyancy": [
+     0,
+     1.57,
+     -0.35
+    ],
+    "displacedVolume": 817,
+    "waterlineLength": 45.5,
+    "waterlineBeam": 10.61,
+    "freeboard": 1.69
+   },
+   "colliders": [
+    {
+     "name": "hull",
+     "shape": "box",
+     "size": [
+      12.17,
+      4.6,
+      45.5
+     ],
+     "center": [
+      0,
+      2.3,
+      0.25
+     ]
+    },
+    {
+     "name": "upperworks",
+     "shape": "box",
+     "size": [
+      12.4,
+      10.05,
+      35
+     ],
+     "center": [
+      0,
+      9.38,
+      -0.5
+     ]
+    }
+   ],
+   "pack": "warlike-civil-ships",
+   "packName": "WarLike Originals · Navires civils",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld",
+    "city-builder"
+   ],
+   "tags": [
+    "véhicule",
+    "bateau",
+    "navire civil",
+    "car-ferry",
+    "bac",
+    "passagers"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization",
+     "redline"
+    ],
+    "universe": "warlike-civilization",
+    "family": "civilian-ships",
+    "lot": "VEH.09",
+    "role": "car-ferry"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 4879
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/civilian-ships/side/car-ferry.png",
+     "width": 1461,
+     "height": 596,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/civilian-ships/masks/side/car-ferry.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/civilian-ships/top/car-ferry.png",
+     "width": 457,
+     "height": 1461,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/civilian-ships/masks/top/car-ferry.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/civilian-ships/iso/car-ferry.png",
+     "width": 1240,
+     "height": 797,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/civilian-ships/masks/iso/car-ferry.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-civil-ship-coastal-freighter",
+   "name": "Caboteur",
+   "category": "Vehicles",
+   "role": "general-cargo",
+   "glb": {
+    "url": "./assets/free/warlike/civilian-ships/coastal-freighter.glb",
+    "bytes": 402360,
+    "sha256": "0223a61384ddb9117b98389025dfc0a866ad4a84e6d7e0abd25e73af2ffa1bc6",
+    "triangles": 6537
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/civilian-ships/lod1/coastal-freighter.glb",
+     "bytes": 301984,
+     "sha256": "88cc0570e130c21c44a6b0254d8f38360616973c521377a60b0f895de894a240",
+     "triangles": 4913
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/civilian-ships/lod2/coastal-freighter.glb",
+     "bytes": 103680,
+     "sha256": "f0a5d95d57015340e45e7cfec43044760c2f2c5ec7f96a3da3a1214310beb65a",
+     "triangles": 1249
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/civilian-ships/damaged/coastal-freighter.glb",
+    "bytes": 376924,
+    "sha256": "38af57ad876179230ed7d49925a3c222e05a2abbb7c4b155d9166adabd675ef5"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/civilian-ships/damaged-light/coastal-freighter.glb",
+    "bytes": 405236,
+    "sha256": "ac102039f0d863b8d647b1145dd7940a5052c1746e0e749bc2c02cbf3f3abc89",
+    "triangles": 6537
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/civilian-ships/coastal-freighter.glb",
+     "sha256": "0223a61384ddb9117b98389025dfc0a866ad4a84e6d7e0abd25e73af2ffa1bc6",
+     "triangles": 6537
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/civilian-ships/damaged-light/coastal-freighter.glb",
+     "sha256": "ac102039f0d863b8d647b1145dd7940a5052c1746e0e749bc2c02cbf3f3abc89",
+     "triangles": 6537
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/civilian-ships/damaged/coastal-freighter.glb",
+     "sha256": "38af57ad876179230ed7d49925a3c222e05a2abbb7c4b155d9166adabd675ef5",
+     "triangles": 6289
+    }
+   },
+   "size": {
+    "width": 11.4,
+    "height": 21.8,
+    "length": 58.84
+   },
+   "bounds": {
+    "min": [
+     -5.7,
+     0,
+     -29.775
+    ],
+    "max": [
+     5.7,
+     21.8,
+     29.065
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "HatchCover_1",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      7.45,
+      11.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Hold_1",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1,
+      11.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "HatchCover_2",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      7.45,
+      -6.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Hold_2",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1,
+      -6.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Anchor",
+     "parent": "Hull",
+     "pivot": [
+      3.1957,
+      7.58,
+      25.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Anchor",
+     "parent": "Hull",
+     "pivot": [
+      3.1957,
+      7.58,
+      25.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Crane",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      6.3,
+      2.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Jib",
+     "parent": "Crane",
+     "pivot": [
+      0,
+      12.2,
+      3.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Crane_Hook",
+     "parent": "Jib",
+     "pivot": [
+      0,
+      9.7,
+      15.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Door",
+     "parent": "Hull",
+     "pivot": [
+      4.4,
+      6.25,
+      -17.55
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Interior",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      6.25,
+      -21
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      18.7,
+      -24.8
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_Nav_L",
+     "parent": "Hull",
+     "pivot": [
+      5.016,
+      15.2,
+      -17
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_Nav_R",
+     "parent": "Hull",
+     "pivot": [
+      -5.016,
+      15.2,
+      -17
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Lifeboat_R",
+     "parent": "Hull",
+     "pivot": [
+      -4.4,
+      10,
+      -24
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Lifeboat_L",
+     "parent": "Hull",
+     "pivot": [
+      4.4,
+      10,
+      -24
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Helm",
+     "parent": "Hull",
+     "pivot": [
+      0.8,
+      14.3,
+      -17.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.8,
+      15.6,
+      -17.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_Mast",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      21.8,
+      -18.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Radar",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      19.2,
+      -17.8
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Waterline",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      4.2,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Buoyancy",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.52,
+      -1.71
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Mooring_Bow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      8.7,
+      28.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Mooring_Stern",
+     "parent": "Hull",
+     "pivot": [
+      4,
+      6.6,
+      -28.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Towed",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      8.7,
+      28.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      6.6,
+      -28.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Boarding_L",
+     "parent": "Hull",
+     "pivot": [
+      5.75,
+      6.2105,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Boarding_R",
+     "parent": "Hull",
+     "pivot": [
+      -5.75,
+      6.2105,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1,
+      2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Prop",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.9,
+      -26.45
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Rudder",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.7,
+      -28.2
+     ],
+     "kind": "part"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "PropSpin",
+     "duration": 0.5,
+     "loop": true,
+     "nodes": [
+      "Prop"
+     ]
+    },
+    {
+     "name": "RudderTurn",
+     "duration": 4,
+     "loop": true,
+     "nodes": [
+      "Rudder"
+     ]
+    },
+    {
+     "name": "RadarSpin",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Radar"
+     ]
+    },
+    {
+     "name": "CraneSlew",
+     "duration": 10,
+     "loop": true,
+     "nodes": [
+      "Crane"
+     ]
+    },
+    {
+     "name": "JibRaise",
+     "duration": 5,
+     "loop": false,
+     "nodes": [
+      "Jib"
+     ]
+    },
+    {
+     "name": "HatchCoversLift",
+     "duration": 4,
+     "loop": false,
+     "nodes": [
+      "HatchCover_1",
+      "HatchCover_2"
+     ]
+    },
+    {
+     "name": "DoorOpen",
+     "duration": 1.4,
+     "loop": false,
+     "nodes": [
+      "Door"
+     ]
+    },
+    {
+     "name": "AnchorDrop",
+     "duration": 3,
+     "loop": false,
+     "nodes": [
+      "Anchor"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "DeckGrey",
+     "color": "#6f7780"
+    },
+    {
+     "name": "Paint1",
+     "color": "#2f5f8f"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Paint2",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "Hazard",
+     "color": "#e07a1f"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Alu",
+     "color": "#c3c7cb"
+    },
+    {
+     "name": "Paint3",
+     "color": "#7a2a22"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "NavGreen",
+     "color": "#2fae5a"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "BootTop",
+     "color": "#e8e6df"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-coastal-freighter",
+   "flotation": {
+    "draught": 4.2,
+    "centreOfBuoyancy": [
+     0,
+     2.52,
+     -1.71
+    ],
+    "displacedVolume": 1469.6,
+    "waterlineLength": 58,
+    "waterlineBeam": 9.63,
+    "freeboard": 1.98
+   },
+   "colliders": [
+    {
+     "name": "hull",
+     "shape": "box",
+     "size": [
+      10.76,
+      8.6,
+      58
+     ],
+     "center": [
+      0,
+      4.3,
+      0
+     ]
+    },
+    {
+     "name": "upperworks",
+     "shape": "box",
+     "size": [
+      9.86,
+      10.4,
+      12
+     ],
+     "center": [
+      0,
+      11.4,
+      -21
+     ]
+    }
+   ],
+   "pack": "warlike-civil-ships",
+   "packName": "WarLike Originals · Navires civils",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld",
+    "city-builder"
+   ],
+   "tags": [
+    "véhicule",
+    "bateau",
+    "navire civil",
+    "general-cargo",
+    "cargo",
+    "cabotage"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization",
+     "redline"
+    ],
+    "universe": "warlike-civilization",
+    "family": "civilian-ships",
+    "lot": "VEH.09",
+    "role": "general-cargo"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 4913
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/civilian-ships/side/coastal-freighter.png",
+     "width": 1885,
+     "height": 698,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/civilian-ships/masks/side/coastal-freighter.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/civilian-ships/top/coastal-freighter.png",
+     "width": 367,
+     "height": 1884,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/civilian-ships/masks/top/coastal-freighter.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/civilian-ships/iso/coastal-freighter.png",
+     "width": 1439,
+     "height": 1071,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/civilian-ships/masks/iso/coastal-freighter.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-civil-ship-container-feeder",
+   "name": "Porte-conteneurs de desserte",
+   "category": "Vehicles",
+   "role": "container-ship",
+   "glb": {
+    "url": "./assets/free/warlike/civilian-ships/container-feeder.glb",
+    "bytes": 685320,
+    "sha256": "cd099bfb4a4c483e1eeb854d8ddeb53f524fea71f77a4e15ed20ba2e104e664c",
+    "triangles": 10201
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/civilian-ships/lod1/container-feeder.glb",
+     "bytes": 358452,
+     "sha256": "d92461176570e90ecf47a58e178d676d1341e3654814ffd54561463d402da5e1",
+     "triangles": 5693
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/civilian-ships/lod2/container-feeder.glb",
+     "bytes": 143376,
+     "sha256": "2df5fcaade0bf57c72de44a9e5048d73b6e683b7a624e13751983580a667f448",
+     "triangles": 1661
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/civilian-ships/damaged/container-feeder.glb",
+    "bytes": 540796,
+    "sha256": "af47a89317890d3ff92c6fda60504ab896bb5296a45acb8f80bbdfc9d82a72cc"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/civilian-ships/damaged-light/container-feeder.glb",
+    "bytes": 620068,
+    "sha256": "aed97b0ed6212ce7a21041cbfbc419127e844061fde5226ab3d01e30d8431e5e",
+    "triangles": 9385
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/civilian-ships/container-feeder.glb",
+     "sha256": "cd099bfb4a4c483e1eeb854d8ddeb53f524fea71f77a4e15ed20ba2e104e664c",
+     "triangles": 10201
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/civilian-ships/damaged-light/container-feeder.glb",
+     "sha256": "aed97b0ed6212ce7a21041cbfbc419127e844061fde5226ab3d01e30d8431e5e",
+     "triangles": 9385
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/civilian-ships/damaged/container-feeder.glb",
+     "sha256": "af47a89317890d3ff92c6fda60504ab896bb5296a45acb8f80bbdfc9d82a72cc",
+     "triangles": 8513
+    }
+   },
+   "size": {
+    "width": 14,
+    "height": 26.6,
+    "length": 78.958
+   },
+   "bounds": {
+    "min": [
+     -7,
+     0,
+     -39.875
+    ],
+    "max": [
+     7,
+     26.6,
+     39.083
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Containers_1",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      8.75,
+      22.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Container_Bay_1",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      8.75,
+      22.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Containers_2",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      8.75,
+      15.9
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Container_Bay_2",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      8.75,
+      15.9
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Containers_3",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      8.75,
+      9.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Container_Bay_3",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      8.75,
+      9.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Containers_4",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      8.75,
+      2.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Container_Bay_4",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      8.75,
+      2.7
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Containers_5",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      8.75,
+      -3.9
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Container_Bay_5",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      8.75,
+      -3.9
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Containers_6",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      8.75,
+      -10.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Container_Bay_6",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      8.75,
+      -10.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Door",
+     "parent": "Hull",
+     "pivot": [
+      5.6,
+      8.45,
+      -19.55
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Interior",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      8.45,
+      -26.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      23.5,
+      -33.8
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_Nav_L",
+     "parent": "Hull",
+     "pivot": [
+      6.384,
+      20,
+      -19
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_Nav_R",
+     "parent": "Hull",
+     "pivot": [
+      -6.384,
+      20,
+      -19
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Lifeboat_R",
+     "parent": "Hull",
+     "pivot": [
+      -5.6,
+      12.2,
+      -33
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Lifeboat_L",
+     "parent": "Hull",
+     "pivot": [
+      5.6,
+      12.2,
+      -33
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Helm",
+     "parent": "Hull",
+     "pivot": [
+      0.8,
+      19.1,
+      -19.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.8,
+      20.4,
+      -19.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_Mast",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      26.6,
+      -20.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Radar",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      24,
+      -19.8
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Anchor",
+     "parent": "Hull",
+     "pivot": [
+      3.9285,
+      9.883,
+      34.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Anchor",
+     "parent": "Hull",
+     "pivot": [
+      3.9285,
+      9.883,
+      34.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Waterline",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      5.6,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Buoyancy",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.35,
+      -1.82
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Mooring_Bow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      11.3,
+      38.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Mooring_Stern",
+     "parent": "Hull",
+     "pivot": [
+      5,
+      8.8,
+      -38.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Towed",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      11.3,
+      38.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      8.8,
+      -38.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Boarding_L",
+     "parent": "Hull",
+     "pivot": [
+      7.0667,
+      8.3889,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Boarding_R",
+     "parent": "Hull",
+     "pivot": [
+      -7.0667,
+      8.3889,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      8.8,
+      6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Containers",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      8.8,
+      6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Prop",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.4,
+      -35.65
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Rudder",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      4.68,
+      -37.88
+     ],
+     "kind": "part"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "PropSpin",
+     "duration": 0.5,
+     "loop": true,
+     "nodes": [
+      "Prop"
+     ]
+    },
+    {
+     "name": "RudderTurn",
+     "duration": 4,
+     "loop": true,
+     "nodes": [
+      "Rudder"
+     ]
+    },
+    {
+     "name": "RadarSpin",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Radar"
+     ]
+    },
+    {
+     "name": "DoorOpen",
+     "duration": 1.4,
+     "loop": false,
+     "nodes": [
+      "Door"
+     ]
+    },
+    {
+     "name": "AnchorDrop",
+     "duration": 3,
+     "loop": false,
+     "nodes": [
+      "Anchor"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "DeckGrey",
+     "color": "#6f7780"
+    },
+    {
+     "name": "Paint1",
+     "color": "#1f2f5f"
+    },
+    {
+     "name": "Paint3",
+     "color": "#7a2a22"
+    },
+    {
+     "name": "Alu",
+     "color": "#c3c7cb"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "BoxC",
+     "color": "#3f7a55"
+    },
+    {
+     "name": "BoxA",
+     "color": "#2f5f8f"
+    },
+    {
+     "name": "BoxB",
+     "color": "#a33a2a"
+    },
+    {
+     "name": "BoxD",
+     "color": "#c9a23a"
+    },
+    {
+     "name": "Paint2",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Hazard",
+     "color": "#e07a1f"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "NavGreen",
+     "color": "#2fae5a"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "BootTop",
+     "color": "#e8e6df"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-container-feeder",
+   "flotation": {
+    "draught": 5.6,
+    "centreOfBuoyancy": [
+     0,
+     3.35,
+     -1.82
+    ],
+    "displacedVolume": 3337.3,
+    "waterlineLength": 78,
+    "waterlineBeam": 11.93,
+    "freeboard": 2.76
+   },
+   "colliders": [
+    {
+     "name": "hull",
+     "shape": "box",
+     "size": [
+      13.38,
+      11.2,
+      78
+     ],
+     "center": [
+      0,
+      5.6,
+      0
+     ]
+    },
+    {
+     "name": "upperworks",
+     "shape": "box",
+     "size": [
+      12.54,
+      13,
+      19
+     ],
+     "center": [
+      0,
+      14.9,
+      -26.5
+     ]
+    }
+   ],
+   "pack": "warlike-civil-ships",
+   "packName": "WarLike Originals · Navires civils",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld",
+    "city-builder"
+   ],
+   "tags": [
+    "véhicule",
+    "bateau",
+    "navire civil",
+    "container-ship",
+    "conteneurs",
+    "cargo"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization",
+     "redline"
+    ],
+    "universe": "warlike-civilization",
+    "family": "civilian-ships",
+    "lot": "VEH.09",
+    "role": "container-ship"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 5693
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/civilian-ships/side/container-feeder.png",
+     "width": 2528,
+     "height": 852,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/civilian-ships/masks/side/container-feeder.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/civilian-ships/top/container-feeder.png",
+     "width": 450,
+     "height": 2529,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/civilian-ships/masks/top/container-feeder.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/civilian-ships/iso/container-feeder.png",
+     "width": 1921,
+     "height": 1474,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/civilian-ships/masks/iso/container-feeder.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-civil-ship-coastal-tanker",
+   "name": "Pétrolier caboteur",
+   "category": "Vehicles",
+   "role": "tanker",
+   "glb": {
+    "url": "./assets/free/warlike/civilian-ships/coastal-tanker.glb",
+    "bytes": 421472,
+    "sha256": "3cec465cf80e5fd05d34308cf5c4a0b773d98cab3404430840bd3d65acf937cf",
+    "triangles": 7317
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/civilian-ships/lod1/coastal-tanker.glb",
+     "bytes": 321848,
+     "sha256": "19e7072fad79cdf030861ad9792d433acb26b492f5e3d829fc5c0fe823294a2e",
+     "triangles": 5633
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/civilian-ships/lod2/coastal-tanker.glb",
+     "bytes": 102684,
+     "sha256": "98326c3570bb3cb91512a5931ea68b4d2e4f2cc1610f667c68e702aeb8ae47d3",
+     "triangles": 1361
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/civilian-ships/damaged/coastal-tanker.glb",
+    "bytes": 402028,
+    "sha256": "e1712b405d1bb6bc814e5d510b5d42adc7bdbec27465223df79b57f52aa598a8"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/civilian-ships/damaged-light/coastal-tanker.glb",
+    "bytes": 418328,
+    "sha256": "d3501827618a7f87a38b9c0312605270d57757e9a59bbfbe790c3da488b40a63",
+    "triangles": 7221
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/civilian-ships/coastal-tanker.glb",
+     "sha256": "3cec465cf80e5fd05d34308cf5c4a0b773d98cab3404430840bd3d65acf937cf",
+     "triangles": 7317
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/civilian-ships/damaged-light/coastal-tanker.glb",
+     "sha256": "d3501827618a7f87a38b9c0312605270d57757e9a59bbfbe790c3da488b40a63",
+     "triangles": 7221
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/civilian-ships/damaged/coastal-tanker.glb",
+     "sha256": "e1712b405d1bb6bc814e5d510b5d42adc7bdbec27465223df79b57f52aa598a8",
+     "triangles": 7125
+    }
+   },
+   "size": {
+    "width": 12.2,
+    "height": 22.6,
+    "length": 68.982
+   },
+   "bounds": {
+    "min": [
+     -6.1,
+     0,
+     -34.912
+    ],
+    "max": [
+     6.1,
+     22.6,
+     34.07
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Manifold_R",
+     "parent": "Hull",
+     "pivot": [
+      -5.6,
+      8.35,
+      -1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Manifold_L",
+     "parent": "Hull",
+     "pivot": [
+      5.6,
+      8.35,
+      -1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "HoseCrane",
+     "parent": "Hull",
+     "pivot": [
+      -1.9,
+      7.95,
+      -1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Hose",
+     "parent": "HoseCrane",
+     "pivot": [
+      -1.9,
+      9.2,
+      5.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Door",
+     "parent": "Hull",
+     "pivot": [
+      4.8,
+      7.05,
+      -24.55
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Interior",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      7.05,
+      -27
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      19.5,
+      -29.8
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_Nav_L",
+     "parent": "Hull",
+     "pivot": [
+      5.472,
+      16,
+      -24
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_Nav_R",
+     "parent": "Hull",
+     "pivot": [
+      -5.472,
+      16,
+      -24
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Lifeboat_R",
+     "parent": "Hull",
+     "pivot": [
+      -4.8,
+      10.8,
+      -29
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Lifeboat_L",
+     "parent": "Hull",
+     "pivot": [
+      4.8,
+      10.8,
+      -29
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Helm",
+     "parent": "Hull",
+     "pivot": [
+      0.8,
+      15.1,
+      -24.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.8,
+      16.4,
+      -24.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_Mast",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      22.6,
+      -25.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Radar",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      20,
+      -24.8
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Anchor",
+     "parent": "Hull",
+     "pivot": [
+      3.6102,
+      8.3289,
+      30
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Anchor",
+     "parent": "Hull",
+     "pivot": [
+      3.6102,
+      8.3289,
+      30
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Waterline",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      4.8,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Buoyancy",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.88,
+      -1.72
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Mooring_Bow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      9.5,
+      33.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Mooring_Stern",
+     "parent": "Hull",
+     "pivot": [
+      4.2,
+      7.4,
+      -33.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Towed",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      9.5,
+      33.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      7.4,
+      -33.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Boarding_L",
+     "parent": "Hull",
+     "pivot": [
+      6.2658,
+      7.0043,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Boarding_R",
+     "parent": "Hull",
+     "pivot": [
+      -6.2658,
+      7.0043,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2,
+      -1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Tanks",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2,
+      -1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Prop",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.1,
+      -31.25
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Rudder",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      4.08,
+      -33.18
+     ],
+     "kind": "part"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "PropSpin",
+     "duration": 0.5,
+     "loop": true,
+     "nodes": [
+      "Prop"
+     ]
+    },
+    {
+     "name": "RudderTurn",
+     "duration": 4,
+     "loop": true,
+     "nodes": [
+      "Rudder"
+     ]
+    },
+    {
+     "name": "RadarSpin",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Radar"
+     ]
+    },
+    {
+     "name": "HoseCraneSlew",
+     "duration": 10,
+     "loop": true,
+     "nodes": [
+      "HoseCrane"
+     ]
+    },
+    {
+     "name": "DoorOpen",
+     "duration": 1.4,
+     "loop": false,
+     "nodes": [
+      "Door"
+     ]
+    },
+    {
+     "name": "AnchorDrop",
+     "duration": 3,
+     "loop": false,
+     "nodes": [
+      "Anchor"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "DeckGrey",
+     "color": "#6f7780"
+    },
+    {
+     "name": "Paint1",
+     "color": "#a33a2a"
+    },
+    {
+     "name": "Paint2",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Hazard",
+     "color": "#e07a1f"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Alu",
+     "color": "#c3c7cb"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "Paint3",
+     "color": "#2a2c2e"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "NavGreen",
+     "color": "#2fae5a"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "BootTop",
+     "color": "#e8e6df"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-coastal-tanker",
+   "flotation": {
+    "draught": 4.8,
+    "centreOfBuoyancy": [
+     0,
+     2.88,
+     -1.72
+    ],
+    "displacedVolume": 2191.1,
+    "waterlineLength": 68,
+    "waterlineBeam": 10.58,
+    "freeboard": 2.17
+   },
+   "colliders": [
+    {
+     "name": "hull",
+     "shape": "box",
+     "size": [
+      11.78,
+      9.4,
+      68
+     ],
+     "center": [
+      0,
+      4.7,
+      0
+     ]
+    },
+    {
+     "name": "upperworks",
+     "shape": "box",
+     "size": [
+      10.75,
+      10.4,
+      10
+     ],
+     "center": [
+      0,
+      12.2,
+      -27
+     ]
+    }
+   ],
+   "pack": "warlike-civil-ships",
+   "packName": "WarLike Originals · Navires civils",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld",
+    "city-builder"
+   ],
+   "tags": [
+    "véhicule",
+    "bateau",
+    "navire civil",
+    "tanker",
+    "pétrolier",
+    "vrac liquide"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization",
+     "redline"
+    ],
+    "universe": "warlike-civilization",
+    "family": "civilian-ships",
+    "lot": "VEH.09",
+    "role": "tanker"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 5633
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/civilian-ships/side/coastal-tanker.png",
+     "width": 2209,
+     "height": 723,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/civilian-ships/masks/side/coastal-tanker.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/civilian-ships/top/coastal-tanker.png",
+     "width": 393,
+     "height": 2209,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/civilian-ships/masks/top/coastal-tanker.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/civilian-ships/iso/coastal-tanker.png",
+     "width": 1677,
+     "height": 1214,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/civilian-ships/masks/iso/coastal-tanker.png"
+    }
+   }
+  }
+ ]
+}

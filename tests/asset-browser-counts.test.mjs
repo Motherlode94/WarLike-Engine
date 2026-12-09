@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {uniqueAssets,filterAssetRecords,paginateAssets} from '../js/core/asset-browser.js';
+import {uniqueAssets,filterAssetRecords,paginateAssets,assetStateGroups,visibleAssetRecords} from '../js/core/asset-browser.js';
 import {freeModels3d} from '../js/assets/free-game-assets.js';
 import {quaterniusModels3d} from '../js/assets/quaternius-game-assets.js';
 import {prefabsForMode,savePrefab,readPrefabs,updatePrefab} from '../js/core/prefab-library.js';
@@ -23,4 +23,17 @@ test('empty filters, changed page sizes, stale pages and duplicate IDs remain co
 test('saved prefab counters and lists share 2D/3D compatibility and update notifications',()=>{
  const values=new Map(),storage={getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)};let changes=0;globalThis.document={dispatchEvent:e=>{assert.equal(e.type,'warlike:prefabs');changes++}};
  try{const two=savePrefab({id:1,name:'Sprite',type:'prefab',x:0,y:0},storage,{mode:'2d'});const three=savePrefab({id:2,name:'Lampe',type:'object',x:0,y:0},storage,{mode:'3d'});assert.deepEqual(prefabsForMode(readPrefabs(storage),'2d').map(p=>p.id),[two.id]);assert.deepEqual(prefabsForMode(readPrefabs(storage),'3d').map(p=>p.id),[three.id]);updatePrefab({...three,name:'Lampe modifiée'},storage);assert.equal(changes,3);assert.equal(prefabsForMode(readPrefabs(storage),'3d')[0].name,'Lampe modifiée');assert.equal(prefabsForMode([{id:'old',components:{type:'mesh3d'}}],'3d').length,1)}finally{delete globalThis.document}
+});
+
+test('WarLike damage variants group without mutating historical IDs or mixing views',()=>{
+ const master={id:'warlike-car',author:'WarLike',pack:'cars',view:'iso',states:{damaged:{url:'wreck.png'},damagedLight:{url:'light.png'}}};
+ const wreck={id:master.id+'-damaged',author:master.author,pack:master.pack,view:master.view,spriteUrl:'wreck.png'};
+ const other={...wreck,id:master.id+'-damaged-light',view:'side',spriteUrl:'light.png'};
+ const rows=[wreck,master,other];
+ const groups=assetStateGroups(rows);
+ assert.deepEqual(groups.map(g=>g.asset.id),[master.id,other.id]);
+ assert.deepEqual(groups[0].variants.map(v=>v.asset.id),[master.id,wreck.id]);
+ assert.deepEqual(uniqueAssets(rows),rows);
+ assert.deepEqual(visibleAssetRecords([wreck]),[wreck]);
+ assert.equal(assetStateGroups([{id:'car',author:'Other'},{id:'car-damaged',author:'Other'}]).length,2);
 });

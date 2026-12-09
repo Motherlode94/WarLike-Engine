@@ -27,6 +27,7 @@ export const TERRAIN_NATURE_SCHEMA='warlike.terrain.nature.v1';
 export function terrainNatureLook(raw){
  if(!raw||typeof raw!=='object'||raw.enabled===false)return null;
  return {schema:TERRAIN_NATURE_SCHEMA,enabled:true,smooth:raw.smooth!==false,
+  blendRadius:clamp(Math.round(finite(raw.blendRadius,0)),0,4),
   variation:clamp(finite(raw.variation,.6),0,1),strata:clamp(finite(raw.strata,.7),0,1),
   strataHeight:clamp(finite(raw.strataHeight,5),.3,40),seed:Math.round(clamp(finite(raw.seed,1),1,999999))};
 }
@@ -52,4 +53,30 @@ export function natureVertexColor(layer,height,normalY,x,z,look,noise,minBand=0)
  else if(layer==='snow')c=palette.snow.map((value,i)=>value-(1-normalY)*(i===2?.02:.12));
  else c=palette.grassA;
  return [clamp(c[0],0,1),clamp(c[1],0,1),clamp(c[2],0,1),1];
+}
+
+// TERR.03: five normalized, deterministic weights from the existing categorical paint grid.
+// Channels: R grass, G soil, B rock, A sand; snow is 1 minus their sum.
+// No new persistent grid: derive on demand so sculpt, auto paint, undo and imports stay authoritative.
+export const TERRAIN_BLEND_LAYERS=Object.freeze(['grass','soil','rock','sand','snow']);
+export function terrainBlendWeights(paint,n,x,z,radius=0){
+ if(!Number.isInteger(n)||n<2||n>257||!Number.isInteger(x)||!Number.isInteger(z)||x<0||z<0||x>=n||z>=n)throw Error('Invalid terrain blend sample');
+ const r=clamp(Math.round(finite(radius,0)),0,4),w=[0,0,0,0,0];let total=0;
+ for(let dz=-r;dz<=r;dz++)for(let dx=-r;dx<=r;dx++){
+  const xx=x+dx,zz=z+dz;if(xx<0||zz<0||xx>=n||zz>=n)continue;
+  const k=(r+1-Math.abs(dx))*(r+1-Math.abs(dz)),i=TERRAIN_BLEND_LAYERS.indexOf(paint?.[zz*n+xx]);
+  w[i<0?0:i]+=k;total+=k;
+ }
+ return w.map(v=>v/total);
+}
+export function terrainSplatMap(paint,n,radius=0){
+ if(!Number.isInteger(n)||n<2||n>257)throw Error('Invalid terrain splat resolution');
+ const data=new Float32Array(n*n*4);
+ for(let z=0;z<n;z++)for(let x=0;x<n;x++)data.set(terrainBlendWeights(paint,n,x,z,radius).slice(0,4),(z*n+x)*4);
+ return {width:n,height:n,channels:['grass','soil','rock','sand'],implicit:'snow',data};
+}
+export function blendedNatureVertexColor(weights,height,normalY,x,z,look,noise,minBand=0){
+ const color=[0,0,0,1];
+ for(let i=0;i<5;i++){if(!(weights[i]>0))continue;const c=natureVertexColor(TERRAIN_BLEND_LAYERS[i],height,normalY,x,z,look,noise,minBand);for(let j=0;j<3;j++)color[j]+=c[j]*weights[i]}
+ return color;
 }

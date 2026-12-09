@@ -1,0 +1,5875 @@
+{
+ "schema": "warlike.master-models.v1",
+ "collection": "WarLike Originals",
+ "units": "metres",
+ "facing": "+Z",
+ "up": "+Y",
+ "origin": "on the ground, between the wheels; the machine stands upright",
+ "spritePixelsPerMetre": 32,
+ "bodyMotion": "in place: no clip moves Hull; the engine rides, leans and moves the motorcycle",
+ "recolourable": [
+  "Paint1",
+  "Paint2",
+  "Paint3",
+  "Insignia"
+ ],
+ "maskEncoding": "masks/<view>/<id>.png has the size of the sprite: R, G, B = coverage of Paint1, Paint2, Paint3; Insignia = white (min of R, G, B)",
+ "palettes": {
+  "couleur · rouge": {
+   "Paint1": "#c2261e",
+   "Paint2": "#e8e6df",
+   "Paint3": "#1b1c1e"
+  },
+  "couleur · noir": {
+   "Paint1": "#1c1c1e",
+   "Paint2": "#b9bcc0",
+   "Paint3": "#1b1c1e"
+  },
+  "couleur · bleu": {
+   "Paint1": "#1f3f8f",
+   "Paint2": "#f2f0e8",
+   "Paint3": "#1b1c1e"
+  },
+  "couleur · vert": {
+   "Paint1": "#1f5f3f",
+   "Paint2": "#e8e6df",
+   "Paint3": "#1b1c1e"
+  },
+  "couleur · jaune": {
+   "Paint1": "#e0b020",
+   "Paint2": "#1b1c1e",
+   "Paint3": "#1b1c1e"
+  },
+  "couleur · orange": {
+   "Paint1": "#d9661f",
+   "Paint2": "#1b1c1e",
+   "Paint3": "#3a3d42"
+  },
+  "couleur · blanc": {
+   "Paint1": "#e8e6df",
+   "Paint2": "#c2261e",
+   "Paint3": "#3a3d42"
+  },
+  "couleur · argent": {
+   "Paint1": "#b9bcc0",
+   "Paint2": "#1c1c1e",
+   "Paint3": "#3a3d42"
+  },
+  "couleur · bordeaux": {
+   "Paint1": "#7a1f24",
+   "Paint2": "#e0b020",
+   "Paint3": "#1b1c1e"
+  },
+  "couleur · sable": {
+   "Paint1": "#a39468",
+   "Paint2": "#1c1c1e",
+   "Paint3": "#4a4d50"
+  }
+ },
+ "controllers": [
+  {
+   "id": "warlike-vehicle-controller-moped",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse",
+    "Steer",
+    "KickstandDown"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "steer",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "kickstandDown",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  }
+ ],
+ "models": [
+  {
+   "id": "warlike-moto-moped",
+   "name": "Cyclomoteur",
+   "category": "Vehicles",
+   "role": "moped",
+   "glb": {
+    "url": "./assets/free/warlike/motorcycles/moped.glb",
+    "bytes": 326228,
+    "sha256": "60910ac0d6daae543f876c67bde2595a541ef674c042c274ac250c58e3fe5333",
+    "triangles": 7360
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/motorcycles/lod1/moped.glb",
+     "bytes": 151696,
+     "sha256": "299622d1a4b53df92f218012ae4486f70552ee40383a97a2ce632fe65c19bf8c",
+     "triangles": 2960
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/motorcycles/lod2/moped.glb",
+     "bytes": 72616,
+     "sha256": "ac6f693bd455178b7a71541992fb41fae42693f88bd90b5f788df359fcf9952b",
+     "triangles": 1288
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/motorcycles/damaged/moped.glb",
+    "bytes": 281772,
+    "sha256": "503222d014ce344f8b985726f938c5775b032cab7fe6bab9d7bb07ff51041361"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/motorcycles/damaged-light/moped.glb",
+    "bytes": 290376,
+    "sha256": "6843d872e5d4df68524b0a87ba21a86ac5b13558d86f69d676878b1621e1c001",
+    "triangles": 6232
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/motorcycles/moped.glb",
+     "sha256": "60910ac0d6daae543f876c67bde2595a541ef674c042c274ac250c58e3fe5333",
+     "triangles": 7360
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/motorcycles/damaged-light/moped.glb",
+     "sha256": "6843d872e5d4df68524b0a87ba21a86ac5b13558d86f69d676878b1621e1c001",
+     "triangles": 6232
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/motorcycles/damaged/moped.glb",
+     "sha256": "503222d014ce344f8b985726f938c5775b032cab7fe6bab9d7bb07ff51041361",
+     "triangles": 6232
+    }
+   },
+   "size": {
+    "width": 0.622,
+    "height": 1.126,
+    "length": 1.816
+   },
+   "bounds": {
+    "min": [
+     -0.311,
+     0.002,
+     -0.923
+    ],
+    "max": [
+     0.311,
+     1.128,
+     0.893
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.92,
+      0.2951
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_F",
+     "parent": "Steer",
+     "pivot": [
+      0,
+      0.28,
+      0.58
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Hand_R",
+     "parent": "Steer",
+     "pivot": [
+      -0.3,
+      1.1114,
+      0.1544
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Hand_L",
+     "parent": "Steer",
+     "pivot": [
+      0.3,
+      1.1114,
+      0.1544
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light",
+     "parent": "Steer",
+     "pivot": [
+      0,
+      0.86,
+      0.5551
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Wheel_R",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.28,
+      -0.58
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0.2,
+      0.36,
+      -0.68
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Foot_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.2,
+      0.32,
+      -0.22
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Foot_L",
+     "parent": "Hull",
+     "pivot": [
+      0.2,
+      0.32,
+      -0.22
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Kickstand",
+     "parent": "Hull",
+     "pivot": [
+      -0.13,
+      0.21,
+      -0.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Rider",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.86,
+      -0.1568
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Chase",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.72,
+      -3.18
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.44,
+      -0.1
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 0.6,
+     "loop": true,
+     "nodes": [
+      "Wheel_F",
+      "Wheel_R"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.4,
+     "loop": true,
+     "nodes": [
+      "Wheel_F",
+      "Wheel_R"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer"
+     ]
+    },
+    {
+     "name": "KickstandDown",
+     "duration": 0.3,
+     "loop": false,
+     "nodes": [
+      "Kickstand"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Rim",
+     "color": "#b9bcc0"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Chrome",
+     "color": "#d4d7da"
+    },
+    {
+     "name": "Carbon",
+     "color": "#1b1c1e"
+    },
+    {
+     "name": "Paint1",
+     "color": "#3f7f9f"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Paint2",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "Engine",
+     "color": "#5a5d61"
+    },
+    {
+     "name": "Seat",
+     "color": "#232325"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-moped",
+   "pack": "warlike-motorcycles",
+   "packName": "WarLike Originals · Motos",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "racing",
+    "simulation",
+    "openworld"
+   ],
+   "tags": [
+    "véhicule",
+    "moto",
+    "deux-roues",
+    "moped",
+    "cyclomoteur",
+    "urbain"
+   ],
+   "taxonomy": {
+    "games": [
+     "redline",
+     "warlike-civilization"
+    ],
+    "universe": "warlike-civilization",
+    "family": "motorcycles",
+    "lot": "VEH.03",
+    "role": "moped"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 2960
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/motorcycles/side/moped.png",
+     "width": 59,
+     "height": 37,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/motorcycles/masks/side/moped.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/motorcycles/top/moped.png",
+     "width": 21,
+     "height": 59,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/motorcycles/masks/top/moped.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/motorcycles/iso/moped.png",
+     "width": 45,
+     "height": 42,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/motorcycles/masks/iso/moped.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-moto-scooter",
+   "name": "Scooter urbain",
+   "category": "Vehicles",
+   "role": "scooter",
+   "glb": {
+    "url": "./assets/free/warlike/motorcycles/scooter.glb",
+    "bytes": 283936,
+    "sha256": "2ff010db582b4339929cd202b5103334d8d19bc521087680d167cc9554e5e19a",
+    "triangles": 6064
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/motorcycles/lod1/scooter.glb",
+     "bytes": 125204,
+     "sha256": "9d1711a3951058255c773323a9245ee1c239895dce3bd17fd56d998159f90d1d",
+     "triangles": 2174
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/motorcycles/lod2/scooter.glb",
+     "bytes": 66216,
+     "sha256": "f5dcb730d83d1fc1318fde9264d10dd8d55903decdcf1bed9e13144d13909d76",
+     "triangles": 1042
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/motorcycles/damaged/scooter.glb",
+    "bytes": 271428,
+    "sha256": "b36b345e92ea82e05e4bba3b3fe9e3d2e5b1e72046681dabc48bfc2d2acadff0"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/motorcycles/damaged-light/scooter.glb",
+    "bytes": 282132,
+    "sha256": "5fdbf59e50c32a261e090a009e54cca0149e7b4539c0103a18d56890acebfd52",
+    "triangles": 5976
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/motorcycles/scooter.glb",
+     "sha256": "2ff010db582b4339929cd202b5103334d8d19bc521087680d167cc9554e5e19a",
+     "triangles": 6064
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/motorcycles/damaged-light/scooter.glb",
+     "sha256": "5fdbf59e50c32a261e090a009e54cca0149e7b4539c0103a18d56890acebfd52",
+     "triangles": 5976
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/motorcycles/damaged/scooter.glb",
+     "sha256": "b36b345e92ea82e05e4bba3b3fe9e3d2e5b1e72046681dabc48bfc2d2acadff0",
+     "triangles": 5976
+    }
+   },
+   "size": {
+    "width": 0.64,
+    "height": 1.408,
+    "length": 1.798
+   },
+   "bounds": {
+    "min": [
+     -0.32,
+     0.002,
+     -0.938
+    ],
+    "max": [
+     0.32,
+     1.41,
+     0.86
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.98,
+      0.2693
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_F",
+     "parent": "Steer",
+     "pivot": [
+      0,
+      0.22,
+      0.64
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Hand_R",
+     "parent": "Steer",
+     "pivot": [
+      -0.3,
+      1.1899,
+      0.1255
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Hand_L",
+     "parent": "Steer",
+     "pivot": [
+      0.3,
+      1.1899,
+      0.1255
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Wheel_R",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.22,
+      -0.64
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.82,
+      0.4093
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      -0.17,
+      0.26,
+      -0.78
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Foot_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.2,
+      0.27,
+      0.01
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Foot_L",
+     "parent": "Hull",
+     "pivot": [
+      0.2,
+      0.27,
+      0.01
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Kickstand",
+     "parent": "Hull",
+     "pivot": [
+      -0.13,
+      0.165,
+      -0.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Rider",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.82,
+      -0.1408
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Pillion",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.82,
+      -0.418
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Chase",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.68,
+      -3.24
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.4,
+      -0.12
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 0.6,
+     "loop": true,
+     "nodes": [
+      "Wheel_F",
+      "Wheel_R"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.4,
+     "loop": true,
+     "nodes": [
+      "Wheel_F",
+      "Wheel_R"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer"
+     ]
+    },
+    {
+     "name": "KickstandDown",
+     "duration": 0.3,
+     "loop": false,
+     "nodes": [
+      "Kickstand"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Rim",
+     "color": "#b9bcc0"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Carbon",
+     "color": "#1b1c1e"
+    },
+    {
+     "name": "Chrome",
+     "color": "#d4d7da"
+    },
+    {
+     "name": "Paint2",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "Paint1",
+     "color": "#c2462a"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Engine",
+     "color": "#5a5d61"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Paint3",
+     "color": "#1b1c1e"
+    },
+    {
+     "name": "Seat",
+     "color": "#232325"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-moped",
+   "pack": "warlike-motorcycles",
+   "packName": "WarLike Originals · Motos",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "racing",
+    "simulation",
+    "openworld"
+   ],
+   "tags": [
+    "véhicule",
+    "moto",
+    "deux-roues",
+    "scooter",
+    "urbain"
+   ],
+   "taxonomy": {
+    "games": [
+     "redline",
+     "warlike-civilization"
+    ],
+    "universe": "warlike-civilization",
+    "family": "motorcycles",
+    "lot": "VEH.03",
+    "role": "scooter"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 2174
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/motorcycles/side/scooter.png",
+     "width": 58,
+     "height": 46,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/motorcycles/masks/side/scooter.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/motorcycles/top/scooter.png",
+     "width": 20,
+     "height": 58,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/motorcycles/masks/top/scooter.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/motorcycles/iso/scooter.png",
+     "width": 45,
+     "height": 50,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/motorcycles/masks/iso/scooter.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-moto-maxi-scooter",
+   "name": "Maxi-scooter",
+   "category": "Vehicles",
+   "role": "scooter",
+   "glb": {
+    "url": "./assets/free/warlike/motorcycles/maxi-scooter.glb",
+    "bytes": 301420,
+    "sha256": "7dca1348b51cc98d67bd538fc695253953afb8c82995adab1630eeaa6f9d1870",
+    "triangles": 6498
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/motorcycles/lod1/maxi-scooter.glb",
+     "bytes": 133028,
+     "sha256": "2f606e0c2ed4e96e8039585ab40169e79cb51c104b30198bec46fb0a16b715a9",
+     "triangles": 2326
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/motorcycles/lod2/maxi-scooter.glb",
+     "bytes": 67948,
+     "sha256": "f03af084416bf7a1fda6306c6b76b6d08e68601b54b6673bfaae0190d9c52a49",
+     "triangles": 1072
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/motorcycles/damaged/maxi-scooter.glb",
+    "bytes": 246436,
+    "sha256": "ff502c4b340989d38c62f5289631f27cc66b40d155db244e1cf2bad539a43a89"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/motorcycles/damaged-light/maxi-scooter.glb",
+    "bytes": 303696,
+    "sha256": "bbac758a03f9f72f05d9d66ee70c58a7aa3294a17484bd7115778c54eba1057f",
+    "triangles": 6498
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/motorcycles/maxi-scooter.glb",
+     "sha256": "7dca1348b51cc98d67bd538fc695253953afb8c82995adab1630eeaa6f9d1870",
+     "triangles": 6498
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/motorcycles/damaged-light/maxi-scooter.glb",
+     "sha256": "bbac758a03f9f72f05d9d66ee70c58a7aa3294a17484bd7115778c54eba1057f",
+     "triangles": 6498
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/motorcycles/damaged/maxi-scooter.glb",
+     "sha256": "ff502c4b340989d38c62f5289631f27cc66b40d155db244e1cf2bad539a43a89",
+     "triangles": 5426
+    }
+   },
+   "size": {
+    "width": 0.7,
+    "height": 1.473,
+    "length": 2.203
+   },
+   "bounds": {
+    "min": [
+     -0.35,
+     0.002,
+     -1.133
+    ],
+    "max": [
+     0.35,
+     1.475,
+     1.07
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.04,
+      0.3859
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_F",
+     "parent": "Steer",
+     "pivot": [
+      0,
+      0.28,
+      0.79
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Hand_R",
+     "parent": "Steer",
+     "pivot": [
+      -0.33,
+      1.2483,
+      0.239
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Hand_L",
+     "parent": "Steer",
+     "pivot": [
+      0.33,
+      1.2483,
+      0.239
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Wheel_R",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.28,
+      -0.79
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.88,
+      0.5259
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      -0.17,
+      0.32,
+      -0.93
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Foot_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.2,
+      0.33,
+      0.03
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Foot_L",
+     "parent": "Hull",
+     "pivot": [
+      0.2,
+      0.33,
+      0.03
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Kickstand",
+     "parent": "Hull",
+     "pivot": [
+      -0.13,
+      0.21,
+      -0.54
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Rider",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.8,
+      -0.0968
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Pillion",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.88,
+      -0.458
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Chase",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.66,
+      -3.39
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.38,
+      -0.1
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 0.6,
+     "loop": true,
+     "nodes": [
+      "Wheel_F",
+      "Wheel_R"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.4,
+     "loop": true,
+     "nodes": [
+      "Wheel_F",
+      "Wheel_R"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer"
+     ]
+    },
+    {
+     "name": "KickstandDown",
+     "duration": 0.3,
+     "loop": false,
+     "nodes": [
+      "Kickstand"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Rim",
+     "color": "#b9bcc0"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Carbon",
+     "color": "#1b1c1e"
+    },
+    {
+     "name": "Chrome",
+     "color": "#d4d7da"
+    },
+    {
+     "name": "Paint2",
+     "color": "#b9bcc0"
+    },
+    {
+     "name": "Paint1",
+     "color": "#3a3d42"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Engine",
+     "color": "#5a5d61"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Paint3",
+     "color": "#1b1c1e"
+    },
+    {
+     "name": "Seat",
+     "color": "#232325"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-moped",
+   "pack": "warlike-motorcycles",
+   "packName": "WarLike Originals · Motos",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "racing",
+    "simulation",
+    "openworld"
+   ],
+   "tags": [
+    "véhicule",
+    "moto",
+    "deux-roues",
+    "scooter",
+    "route"
+   ],
+   "taxonomy": {
+    "games": [
+     "redline",
+     "warlike-civilization"
+    ],
+    "universe": "warlike-civilization",
+    "family": "motorcycles",
+    "lot": "VEH.03",
+    "role": "scooter"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 2326
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/motorcycles/side/maxi-scooter.png",
+     "width": 71,
+     "height": 48,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/motorcycles/masks/side/maxi-scooter.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/motorcycles/top/maxi-scooter.png",
+     "width": 23,
+     "height": 72,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/motorcycles/masks/top/maxi-scooter.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/motorcycles/iso/maxi-scooter.png",
+     "width": 54,
+     "height": 55,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/motorcycles/masks/iso/maxi-scooter.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-moto-commuter",
+   "name": "Moto utilitaire",
+   "category": "Vehicles",
+   "role": "standard",
+   "glb": {
+    "url": "./assets/free/warlike/motorcycles/commuter.glb",
+    "bytes": 339460,
+    "sha256": "5480a13ccc44ac9362a30376b9e72f960ef5f3839b1fc8bc95dc3f633c7c0111",
+    "triangles": 7680
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/motorcycles/lod1/commuter.glb",
+     "bytes": 162012,
+     "sha256": "653fcc17c8be8eb8e1c4386374e9abcdd7e69ec13a00b74fbe91baaafe392691",
+     "triangles": 3164
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/motorcycles/lod2/commuter.glb",
+     "bytes": 80316,
+     "sha256": "b58f9f0af60b0a8492bfcd50c63d2be4dd55a2c99175d9453ddab02f7bff2270",
+     "triangles": 1436
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/motorcycles/damaged/commuter.glb",
+    "bytes": 324156,
+    "sha256": "02f57e8653ce984aa67197a823fc2fd2fbb83f41237acae0294f143e3d230b66"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/motorcycles/damaged-light/commuter.glb",
+    "bytes": 341876,
+    "sha256": "24e732b0ecf9750ba37db753dfb4017f8aeb816aa4c79fb57ce17ead7c148b6a",
+    "triangles": 7680
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/motorcycles/commuter.glb",
+     "sha256": "5480a13ccc44ac9362a30376b9e72f960ef5f3839b1fc8bc95dc3f633c7c0111",
+     "triangles": 7680
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/motorcycles/damaged-light/commuter.glb",
+     "sha256": "24e732b0ecf9750ba37db753dfb4017f8aeb816aa4c79fb57ce17ead7c148b6a",
+     "triangles": 7680
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/motorcycles/damaged/commuter.glb",
+     "sha256": "02f57e8653ce984aa67197a823fc2fd2fbb83f41237acae0294f143e3d230b66",
+     "triangles": 7592
+    }
+   },
+   "size": {
+    "width": 0.72,
+    "height": 1.368,
+    "length": 1.991
+   },
+   "bounds": {
+    "min": [
+     -0.36,
+     0.002,
+     -1.008
+    ],
+    "max": [
+     0.36,
+     1.37,
+     0.983
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1,
+      0.3086
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_F",
+     "parent": "Steer",
+     "pivot": [
+      0,
+      0.3,
+      0.65
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Hand_R",
+     "parent": "Steer",
+     "pivot": [
+      -0.34,
+      1.1499,
+      0.1648
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Hand_L",
+     "parent": "Steer",
+     "pivot": [
+      0.34,
+      1.1499,
+      0.1648
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light",
+     "parent": "Steer",
+     "pivot": [
+      0,
+      0.94,
+      0.5686
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Wheel_R",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.3,
+      -0.65
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0.2,
+      0.38,
+      -0.75
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Foot_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.2,
+      0.34,
+      -0.14
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Foot_L",
+     "parent": "Hull",
+     "pivot": [
+      0.2,
+      0.34,
+      -0.14
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Kickstand",
+     "parent": "Hull",
+     "pivot": [
+      -0.13,
+      0.225,
+      -0.15
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Rider",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.84,
+      -0.036
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Pillion",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.84,
+      -0.33
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Chase",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.7,
+      -3.25
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.42,
+      -0.02
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 0.6,
+     "loop": true,
+     "nodes": [
+      "Wheel_F",
+      "Wheel_R"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.4,
+     "loop": true,
+     "nodes": [
+      "Wheel_F",
+      "Wheel_R"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer"
+     ]
+    },
+    {
+     "name": "KickstandDown",
+     "duration": 0.3,
+     "loop": false,
+     "nodes": [
+      "Kickstand"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Rim",
+     "color": "#b9bcc0"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Chrome",
+     "color": "#d4d7da"
+    },
+    {
+     "name": "Carbon",
+     "color": "#1b1c1e"
+    },
+    {
+     "name": "Paint2",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "Paint1",
+     "color": "#c2261e"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Engine",
+     "color": "#5a5d61"
+    },
+    {
+     "name": "Seat",
+     "color": "#232325"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-moped",
+   "pack": "warlike-motorcycles",
+   "packName": "WarLike Originals · Motos",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "racing",
+    "simulation",
+    "openworld"
+   ],
+   "tags": [
+    "véhicule",
+    "moto",
+    "deux-roues",
+    "standard",
+    "utilitaire",
+    "urbain"
+   ],
+   "taxonomy": {
+    "games": [
+     "redline",
+     "warlike-civilization"
+    ],
+    "universe": "warlike-civilization",
+    "family": "motorcycles",
+    "lot": "VEH.03",
+    "role": "standard"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 3164
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/motorcycles/side/commuter.png",
+     "width": 65,
+     "height": 45,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/motorcycles/masks/side/commuter.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/motorcycles/top/commuter.png",
+     "width": 23,
+     "height": 65,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/motorcycles/masks/top/commuter.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/motorcycles/iso/commuter.png",
+     "width": 49,
+     "height": 48,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/motorcycles/masks/iso/commuter.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-moto-naked-roadster",
+   "name": "Roadster",
+   "category": "Vehicles",
+   "role": "naked",
+   "glb": {
+    "url": "./assets/free/warlike/motorcycles/naked-roadster.glb",
+    "bytes": 320192,
+    "sha256": "20e2df04bb86d769501389aabfdc8f2a824b2fdfe32d6bc30a4fcf7196b2c2e1",
+    "triangles": 6708
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/motorcycles/lod1/naked-roadster.glb",
+     "bytes": 141324,
+     "sha256": "a8f6df56e97ee9f39a44d6eaf301e056e3dda684dd1d716456b8f489903aeaee",
+     "triangles": 2596
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/motorcycles/lod2/naked-roadster.glb",
+     "bytes": 74624,
+     "sha256": "70adf7b083351955eb44672fc1206df5d9a12107c82ceb4bd388e439ac702489",
+     "triangles": 1276
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/motorcycles/damaged/naked-roadster.glb",
+    "bytes": 304648,
+    "sha256": "8a189505251590e448fad8d60a531047c05f12202afdb2f5106178dca08c1476"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/motorcycles/damaged-light/naked-roadster.glb",
+    "bytes": 321556,
+    "sha256": "8fd0d8b7be692b14fef81a6a78559648402f67ef0531d4c2852dd2b7ac2bc62d",
+    "triangles": 6708
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/motorcycles/naked-roadster.glb",
+     "sha256": "20e2df04bb86d769501389aabfdc8f2a824b2fdfe32d6bc30a4fcf7196b2c2e1",
+     "triangles": 6708
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/motorcycles/damaged-light/naked-roadster.glb",
+     "sha256": "8fd0d8b7be692b14fef81a6a78559648402f67ef0531d4c2852dd2b7ac2bc62d",
+     "triangles": 6708
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/motorcycles/damaged/naked-roadster.glb",
+     "sha256": "8a189505251590e448fad8d60a531047c05f12202afdb2f5106178dca08c1476",
+     "triangles": 6620
+    }
+   },
+   "size": {
+    "width": 0.8,
+    "height": 1.429,
+    "length": 2.05
+   },
+   "bounds": {
+    "min": [
+     -0.4,
+     0.002,
+     -1.03
+    ],
+    "max": [
+     0.4,
+     1.431,
+     1.02
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.02,
+      0.3994
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_F",
+     "parent": "Steer",
+     "pivot": [
+      0,
+      0.3,
+      0.72
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Hand_R",
+     "parent": "Steer",
+     "pivot": [
+      -0.38,
+      1.2114,
+      0.2588
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Hand_L",
+     "parent": "Steer",
+     "pivot": [
+      0.38,
+      1.2114,
+      0.2588
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light",
+     "parent": "Steer",
+     "pivot": [
+      0,
+      0.96,
+      0.6594
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Wheel_R",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.31,
+      -0.72
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0.2,
+      0.39,
+      -0.82
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Foot_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.2,
+      0.35,
+      -0.14
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Foot_L",
+     "parent": "Hull",
+     "pivot": [
+      0.2,
+      0.35,
+      -0.14
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Kickstand",
+     "parent": "Hull",
+     "pivot": [
+      -0.13,
+      0.2325,
+      -0.15
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Rider",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.86,
+      -0.048
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Pillion",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.93,
+      -0.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Chase",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.72,
+      -3.32
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.44,
+      -0.02
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 0.6,
+     "loop": true,
+     "nodes": [
+      "Wheel_F",
+      "Wheel_R"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.4,
+     "loop": true,
+     "nodes": [
+      "Wheel_F",
+      "Wheel_R"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer"
+     ]
+    },
+    {
+     "name": "KickstandDown",
+     "duration": 0.3,
+     "loop": false,
+     "nodes": [
+      "Kickstand"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Rim",
+     "color": "#b9bcc0"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Carbon",
+     "color": "#1b1c1e"
+    },
+    {
+     "name": "Paint2",
+     "color": "#1b1c1e"
+    },
+    {
+     "name": "Chrome",
+     "color": "#d4d7da"
+    },
+    {
+     "name": "Paint3",
+     "color": "#c2261e"
+    },
+    {
+     "name": "Paint1",
+     "color": "#e0a020"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Engine",
+     "color": "#5a5d61"
+    },
+    {
+     "name": "Seat",
+     "color": "#232325"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-moped",
+   "pack": "warlike-motorcycles",
+   "packName": "WarLike Originals · Motos",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "racing",
+    "simulation",
+    "openworld"
+   ],
+   "tags": [
+    "véhicule",
+    "moto",
+    "deux-roues",
+    "naked",
+    "roadster"
+   ],
+   "taxonomy": {
+    "games": [
+     "redline",
+     "warlike-civilization"
+    ],
+    "universe": "warlike-civilization",
+    "family": "motorcycles",
+    "lot": "VEH.03",
+    "role": "naked"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 2596
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/motorcycles/side/naked-roadster.png",
+     "width": 66,
+     "height": 48,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/motorcycles/masks/side/naked-roadster.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/motorcycles/top/naked-roadster.png",
+     "width": 26,
+     "height": 66,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/motorcycles/masks/top/naked-roadster.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/motorcycles/iso/naked-roadster.png",
+     "width": 49,
+     "height": 51,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/motorcycles/masks/iso/naked-roadster.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-moto-cafe-racer",
+   "name": "Café racer",
+   "category": "Vehicles",
+   "role": "cafe-racer",
+   "glb": {
+    "url": "./assets/free/warlike/motorcycles/cafe-racer.glb",
+    "bytes": 318852,
+    "sha256": "44dc953355d9b188b0cd8458057d91ebcca5627fe0caf1d74b7aac511426e0bb",
+    "triangles": 7496
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/motorcycles/lod1/cafe-racer.glb",
+     "bytes": 148592,
+     "sha256": "c1600ba9f311346a69528958bfed4bd7a237853b6c9992aaea79f597eca31718",
+     "triangles": 2978
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/motorcycles/lod2/cafe-racer.glb",
+     "bytes": 84332,
+     "sha256": "16a950bac0d802149272c80c7addb84200124f10dc1d087feb627c6e1f05110d",
+     "triangles": 1530
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/motorcycles/damaged/cafe-racer.glb",
+    "bytes": 262480,
+    "sha256": "e01a11a013b3405d72e50f60e886c828bd9cb6badf9bf0dc1d1885b5ad137590"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/motorcycles/damaged-light/cafe-racer.glb",
+    "bytes": 320816,
+    "sha256": "2873c0c16643cd79f1f7f50b7e8200923dcfeb391afd7bfa5c4d447f29fc9b71",
+    "triangles": 7496
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/motorcycles/cafe-racer.glb",
+     "sha256": "44dc953355d9b188b0cd8458057d91ebcca5627fe0caf1d74b7aac511426e0bb",
+     "triangles": 7496
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/motorcycles/damaged-light/cafe-racer.glb",
+     "sha256": "2873c0c16643cd79f1f7f50b7e8200923dcfeb391afd7bfa5c4d447f29fc9b71",
+     "triangles": 7496
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/motorcycles/damaged/cafe-racer.glb",
+     "sha256": "e01a11a013b3405d72e50f60e886c828bd9cb6badf9bf0dc1d1885b5ad137590",
+     "triangles": 6072
+    }
+   },
+   "size": {
+    "width": 0.622,
+    "height": 1.147,
+    "length": 2.075
+   },
+   "bounds": {
+    "min": [
+     -0.311,
+     0.002,
+     -1.065
+    ],
+    "max": [
+     0.311,
+     1.15,
+     1.01
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.96,
+      0.3969
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_F",
+     "parent": "Steer",
+     "pivot": [
+      0,
+      0.31,
+      0.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Hand_R",
+     "parent": "Steer",
+     "pivot": [
+      -0.3,
+      0.9906,
+      0.2946
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Hand_L",
+     "parent": "Steer",
+     "pivot": [
+      0.3,
+      0.9906,
+      0.2946
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light",
+     "parent": "Steer",
+     "pivot": [
+      0,
+      0.9,
+      0.6569
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Wheel_R",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.31,
+      -0.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0.22,
+      0.31,
+      -1.04
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Foot_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.2,
+      0.35,
+      -0.22
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Foot_L",
+     "parent": "Hull",
+     "pivot": [
+      0.2,
+      0.35,
+      -0.22
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Kickstand",
+     "parent": "Hull",
+     "pivot": [
+      -0.13,
+      0.2325,
+      -0.15
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Rider",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.82,
+      -0.14
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Chase",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.68,
+      -3.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.4,
+      -0.1
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 0.6,
+     "loop": true,
+     "nodes": [
+      "Wheel_F",
+      "Wheel_R"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.4,
+     "loop": true,
+     "nodes": [
+      "Wheel_F",
+      "Wheel_R"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer"
+     ]
+    },
+    {
+     "name": "KickstandDown",
+     "duration": 0.3,
+     "loop": false,
+     "nodes": [
+      "Kickstand"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Rim",
+     "color": "#b9bcc0"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Chrome",
+     "color": "#d4d7da"
+    },
+    {
+     "name": "Carbon",
+     "color": "#1b1c1e"
+    },
+    {
+     "name": "Paint2",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "Paint1",
+     "color": "#1f5f3f"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Engine",
+     "color": "#5a5d61"
+    },
+    {
+     "name": "Seat",
+     "color": "#232325"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-moped",
+   "pack": "warlike-motorcycles",
+   "packName": "WarLike Originals · Motos",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "racing",
+    "simulation",
+    "openworld"
+   ],
+   "tags": [
+    "véhicule",
+    "moto",
+    "deux-roues",
+    "cafe-racer",
+    "classique"
+   ],
+   "taxonomy": {
+    "games": [
+     "redline",
+     "warlike-civilization"
+    ],
+    "universe": "warlike-civilization",
+    "family": "motorcycles",
+    "lot": "VEH.03",
+    "role": "cafe-racer"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 2978
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/motorcycles/side/cafe-racer.png",
+     "width": 68,
+     "height": 38,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/motorcycles/masks/side/cafe-racer.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/motorcycles/top/cafe-racer.png",
+     "width": 20,
+     "height": 68,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/motorcycles/masks/top/cafe-racer.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/motorcycles/iso/cafe-racer.png",
+     "width": 53,
+     "height": 40,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/motorcycles/masks/iso/cafe-racer.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-moto-sport-bike",
+   "name": "Sportive",
+   "category": "Vehicles",
+   "role": "sport",
+   "glb": {
+    "url": "./assets/free/warlike/motorcycles/sport-bike.glb",
+    "bytes": 319440,
+    "sha256": "53ed12b081f0a3ad62c4fb796cd6ab9c1e34856513f467f4b150e61dd9a19af8",
+    "triangles": 7326
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/motorcycles/lod1/sport-bike.glb",
+     "bytes": 147028,
+     "sha256": "b76aab9e472714dae520cbe49baac4989460a8f301e9ad0a390a4b74e13eef63",
+     "triangles": 2816
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/motorcycles/lod2/sport-bike.glb",
+     "bytes": 80668,
+     "sha256": "1d5197b89bb770aab22378103fb860067d0610405f2a0d1e122faaca5c58366b",
+     "triangles": 1450
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/motorcycles/damaged/sport-bike.glb",
+    "bytes": 312076,
+    "sha256": "5715a751c28399eedb5c5409b83271c6f6966c90d16c5bb843f1e0afadaba4a0"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/motorcycles/damaged-light/sport-bike.glb",
+    "bytes": 322724,
+    "sha256": "9f3dfe70817fac90f462c004582cfd1d4bec713a6daca52f94177908bbf1a971",
+    "triangles": 7326
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/motorcycles/sport-bike.glb",
+     "sha256": "53ed12b081f0a3ad62c4fb796cd6ab9c1e34856513f467f4b150e61dd9a19af8",
+     "triangles": 7326
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/motorcycles/damaged-light/sport-bike.glb",
+     "sha256": "9f3dfe70817fac90f462c004582cfd1d4bec713a6daca52f94177908bbf1a971",
+     "triangles": 7326
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/motorcycles/damaged/sport-bike.glb",
+     "sha256": "5715a751c28399eedb5c5409b83271c6f6966c90d16c5bb843f1e0afadaba4a0",
+     "triangles": 7326
+    }
+   },
+   "size": {
+    "width": 0.76,
+    "height": 1.25,
+    "length": 2.01
+   },
+   "bounds": {
+    "min": [
+     -0.38,
+     0.002,
+     -1.01
+    ],
+    "max": [
+     0.38,
+     1.252,
+     1
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1,
+      0.4029
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_F",
+     "parent": "Steer",
+     "pivot": [
+      0,
+      0.3,
+      0.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Hand_R",
+     "parent": "Steer",
+     "pivot": [
+      -0.3,
+      1.0321,
+      0.3038
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Hand_L",
+     "parent": "Steer",
+     "pivot": [
+      0.3,
+      1.0321,
+      0.3038
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Wheel_R",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.31,
+      -0.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.86,
+      0.9229
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.91,
+      -0.78
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Foot_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.2,
+      0.46,
+      -0.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Foot_L",
+     "parent": "Hull",
+     "pivot": [
+      0.2,
+      0.46,
+      -0.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Kickstand",
+     "parent": "Hull",
+     "pivot": [
+      -0.13,
+      0.2325,
+      -0.15
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Rider",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.87,
+      -0.1128
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Pillion",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.97,
+      -0.348
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Chase",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.73,
+      -3.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.45,
+      -0.08
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 0.6,
+     "loop": true,
+     "nodes": [
+      "Wheel_F",
+      "Wheel_R"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.4,
+     "loop": true,
+     "nodes": [
+      "Wheel_F",
+      "Wheel_R"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer"
+     ]
+    },
+    {
+     "name": "KickstandDown",
+     "duration": 0.3,
+     "loop": false,
+     "nodes": [
+      "Kickstand"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Rim",
+     "color": "#b9bcc0"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Carbon",
+     "color": "#1b1c1e"
+    },
+    {
+     "name": "Paint2",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Chrome",
+     "color": "#d4d7da"
+    },
+    {
+     "name": "Paint1",
+     "color": "#1f3f8f"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Engine",
+     "color": "#5a5d61"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Seat",
+     "color": "#232325"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-moped",
+   "pack": "warlike-motorcycles",
+   "packName": "WarLike Originals · Motos",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "racing",
+    "simulation",
+    "openworld"
+   ],
+   "tags": [
+    "véhicule",
+    "moto",
+    "deux-roues",
+    "sport",
+    "sportive"
+   ],
+   "taxonomy": {
+    "games": [
+     "redline",
+     "warlike-civilization"
+    ],
+    "universe": "warlike-civilization",
+    "family": "motorcycles",
+    "lot": "VEH.03",
+    "role": "sport"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 2816
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/motorcycles/side/sport-bike.png",
+     "width": 64,
+     "height": 41,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/motorcycles/masks/side/sport-bike.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/motorcycles/top/sport-bike.png",
+     "width": 24,
+     "height": 64,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/motorcycles/masks/top/sport-bike.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/motorcycles/iso/sport-bike.png",
+     "width": 48,
+     "height": 49,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/motorcycles/masks/iso/sport-bike.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-moto-superbike",
+   "name": "Superbike de course",
+   "category": "Vehicles",
+   "role": "superbike",
+   "glb": {
+    "url": "./assets/free/warlike/motorcycles/superbike.glb",
+    "bytes": 303488,
+    "sha256": "1a85084ea2701866a1588c408418a153e610c52dbf65f22ca9ba814bd62bd311",
+    "triangles": 7006
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/motorcycles/lod1/superbike.glb",
+     "bytes": 134128,
+     "sha256": "6523f68b11736fc19e4e5cac1a8dbdd46401f5afb10f1f48b75b898d4ee75c7e",
+     "triangles": 2560
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/motorcycles/lod2/superbike.glb",
+     "bytes": 82216,
+     "sha256": "1654d5c57017d8cb988bdfd867cee52d3e8268aba6d9ee9e4af860d5e73f23ed",
+     "triangles": 1454
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/motorcycles/damaged/superbike.glb",
+    "bytes": 293916,
+    "sha256": "e2e54683dcf6467f60e727ad31525c0c8bbc1946ac85310c8a7b1b29649378ae"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/motorcycles/damaged-light/superbike.glb",
+    "bytes": 299888,
+    "sha256": "3125d59aad073001d305b3919b9e04f0d57747256615c25aa1e94d76956f89e1",
+    "triangles": 6918
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/motorcycles/superbike.glb",
+     "sha256": "1a85084ea2701866a1588c408418a153e610c52dbf65f22ca9ba814bd62bd311",
+     "triangles": 7006
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/motorcycles/damaged-light/superbike.glb",
+     "sha256": "3125d59aad073001d305b3919b9e04f0d57747256615c25aa1e94d76956f89e1",
+     "triangles": 6918
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/motorcycles/damaged/superbike.glb",
+     "sha256": "e2e54683dcf6467f60e727ad31525c0c8bbc1946ac85310c8a7b1b29649378ae",
+     "triangles": 6918
+    }
+   },
+   "size": {
+    "width": 0.76,
+    "height": 1.193,
+    "length": 2.05
+   },
+   "bounds": {
+    "min": [
+     -0.38,
+     0.002,
+     -1.035
+    ],
+    "max": [
+     0.38,
+     1.195,
+     1.015
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1,
+      0.4179
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_F",
+     "parent": "Steer",
+     "pivot": [
+      0,
+      0.3,
+      0.715
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Hand_R",
+     "parent": "Steer",
+     "pivot": [
+      -0.3,
+      1.0321,
+      0.3188
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Hand_L",
+     "parent": "Steer",
+     "pivot": [
+      0.3,
+      1.0321,
+      0.3188
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Wheel_R",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.32,
+      -0.715
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.86,
+      0.9379
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0.22,
+      0.32,
+      -1.055
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Foot_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.2,
+      0.48,
+      -0.32
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Foot_L",
+     "parent": "Hull",
+     "pivot": [
+      0.2,
+      0.48,
+      -0.32
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Kickstand",
+     "parent": "Hull",
+     "pivot": [
+      -0.13,
+      0.24,
+      -0.15
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Rider",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.89,
+      -0.1472
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Chase",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.75,
+      -3.315
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.47,
+      -0.1
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 0.6,
+     "loop": true,
+     "nodes": [
+      "Wheel_F",
+      "Wheel_R"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.4,
+     "loop": true,
+     "nodes": [
+      "Wheel_F",
+      "Wheel_R"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer"
+     ]
+    },
+    {
+     "name": "KickstandDown",
+     "duration": 0.3,
+     "loop": false,
+     "nodes": [
+      "Kickstand"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Carbon",
+     "color": "#1b1c1e"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Paint2",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Chrome",
+     "color": "#d4d7da"
+    },
+    {
+     "name": "Paint1",
+     "color": "#c2261e"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Engine",
+     "color": "#5a5d61"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Seat",
+     "color": "#232325"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-moped",
+   "pack": "warlike-motorcycles",
+   "packName": "WarLike Originals · Motos",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "racing",
+    "simulation",
+    "openworld"
+   ],
+   "tags": [
+    "véhicule",
+    "moto",
+    "deux-roues",
+    "superbike",
+    "course",
+    "piste"
+   ],
+   "taxonomy": {
+    "games": [
+     "redline",
+     "warlike-civilization"
+    ],
+    "universe": "warlike-civilization",
+    "family": "motorcycles",
+    "lot": "VEH.03",
+    "role": "superbike"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 2560
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/motorcycles/side/superbike.png",
+     "width": 66,
+     "height": 39,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/motorcycles/masks/side/superbike.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/motorcycles/top/superbike.png",
+     "width": 26,
+     "height": 66,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/motorcycles/masks/top/superbike.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/motorcycles/iso/superbike.png",
+     "width": 49,
+     "height": 47,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/motorcycles/masks/iso/superbike.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-moto-cruiser",
+   "name": "Cruiser",
+   "category": "Vehicles",
+   "role": "cruiser",
+   "glb": {
+    "url": "./assets/free/warlike/motorcycles/cruiser.glb",
+    "bytes": 340108,
+    "sha256": "708d192523fca52f13169de438cfc9644a668d5b6fee4719285b9cd43422421d",
+    "triangles": 7900
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/motorcycles/lod1/cruiser.glb",
+     "bytes": 152040,
+     "sha256": "f7548afe79dfa9582532bb2474e0ed3211a1276781f3d57576d17ff705610a55",
+     "triangles": 3028
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/motorcycles/lod2/cruiser.glb",
+     "bytes": 83184,
+     "sha256": "7d4fc200ccf3e1f2837e2533325b0d05111f0b916d4a15cc6e3e4c162dea4475",
+     "triangles": 1532
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/motorcycles/damaged/cruiser.glb",
+    "bytes": 324156,
+    "sha256": "48cf7b9f8f2f07daaccf08cde95e1a92da2ca7a635937ba0fe33c3a0aa75690f"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/motorcycles/damaged-light/cruiser.glb",
+    "bytes": 336332,
+    "sha256": "056cbb3bfca49c734f042ab1de1b2064448ef2a7e6ddbae925c10609de247740",
+    "triangles": 7812
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/motorcycles/cruiser.glb",
+     "sha256": "708d192523fca52f13169de438cfc9644a668d5b6fee4719285b9cd43422421d",
+     "triangles": 7900
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/motorcycles/damaged-light/cruiser.glb",
+     "sha256": "056cbb3bfca49c734f042ab1de1b2064448ef2a7e6ddbae925c10609de247740",
+     "triangles": 7812
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/motorcycles/damaged/cruiser.glb",
+     "sha256": "48cf7b9f8f2f07daaccf08cde95e1a92da2ca7a635937ba0fe33c3a0aa75690f",
+     "triangles": 7812
+    }
+   },
+   "size": {
+    "width": 0.84,
+    "height": 1.362,
+    "length": 2.381
+   },
+   "bounds": {
+    "min": [
+     -0.42,
+     0.002,
+     -1.198
+    ],
+    "max": [
+     0.42,
+     1.364,
+     1.184
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1,
+      0.3919
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_F",
+     "parent": "Steer",
+     "pivot": [
+      0,
+      0.31,
+      0.84
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Hand_R",
+     "parent": "Steer",
+     "pivot": [
+      -0.4,
+      1.1439,
+      0.0374
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Hand_L",
+     "parent": "Steer",
+     "pivot": [
+      0.4,
+      1.1439,
+      0.0374
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light",
+     "parent": "Steer",
+     "pivot": [
+      0,
+      0.94,
+      0.6519
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Wheel_R",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.3,
+      -0.84
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0.22,
+      0.3,
+      -1.18
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Foot_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.2,
+      0.32,
+      0.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Foot_L",
+     "parent": "Hull",
+     "pivot": [
+      0.2,
+      0.32,
+      0.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Kickstand",
+     "parent": "Hull",
+     "pivot": [
+      -0.13,
+      0.225,
+      -0.18
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Rider",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.72,
+      -0.2608
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Pillion",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.79,
+      -0.538
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Chase",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.58,
+      -3.44
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.3,
+      -0.24
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 0.6,
+     "loop": true,
+     "nodes": [
+      "Wheel_F",
+      "Wheel_R"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.4,
+     "loop": true,
+     "nodes": [
+      "Wheel_F",
+      "Wheel_R"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer"
+     ]
+    },
+    {
+     "name": "KickstandDown",
+     "duration": 0.3,
+     "loop": false,
+     "nodes": [
+      "Kickstand"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Rim",
+     "color": "#b9bcc0"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Chrome",
+     "color": "#d4d7da"
+    },
+    {
+     "name": "Carbon",
+     "color": "#1b1c1e"
+    },
+    {
+     "name": "Paint2",
+     "color": "#b9bcc0"
+    },
+    {
+     "name": "Paint1",
+     "color": "#1c1c1e"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Engine",
+     "color": "#5a5d61"
+    },
+    {
+     "name": "Seat",
+     "color": "#232325"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-moped",
+   "pack": "warlike-motorcycles",
+   "packName": "WarLike Originals · Motos",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "racing",
+    "simulation",
+    "openworld"
+   ],
+   "tags": [
+    "véhicule",
+    "moto",
+    "deux-roues",
+    "cruiser",
+    "custom",
+    "route"
+   ],
+   "taxonomy": {
+    "games": [
+     "redline",
+     "warlike-civilization"
+    ],
+    "universe": "warlike-civilization",
+    "family": "motorcycles",
+    "lot": "VEH.03",
+    "role": "cruiser"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 3028
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/motorcycles/side/cruiser.png",
+     "width": 77,
+     "height": 45,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/motorcycles/masks/side/cruiser.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/motorcycles/top/cruiser.png",
+     "width": 27,
+     "height": 77,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/motorcycles/masks/top/cruiser.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/motorcycles/iso/cruiser.png",
+     "width": 60,
+     "height": 53,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/motorcycles/masks/iso/cruiser.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-moto-chopper",
+   "name": "Chopper",
+   "category": "Vehicles",
+   "role": "chopper",
+   "glb": {
+    "url": "./assets/free/warlike/motorcycles/chopper.glb",
+    "bytes": 295280,
+    "sha256": "564585091a6bc8029d7c6c1e287c7b7c5ce5b09f84b8da635bea013683b5b364",
+    "triangles": 7100
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/motorcycles/lod1/chopper.glb",
+     "bytes": 145076,
+     "sha256": "cb575def9b1a122d1030b11bd1e36b6b6234bfd91d7ca907749f6919f937795b",
+     "triangles": 2992
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/motorcycles/lod2/chopper.glb",
+     "bytes": 76960,
+     "sha256": "261ed56836ca8e28a05002615a8e3a98c2f68c98edb8b095e69fca398e87baa8",
+     "triangles": 1460
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/motorcycles/damaged/chopper.glb",
+    "bytes": 228388,
+    "sha256": "b7a6a9d3dd4aa0a166bd0416dd40c0d4f1e28521cd40ff5b9fb4dfd2597ec7a1"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/motorcycles/damaged-light/chopper.glb",
+    "bytes": 297364,
+    "sha256": "3b57b8dc2c815d7082160fa37a7c7cbad0992d3255f1605b615fbfc8305c5085",
+    "triangles": 7100
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/motorcycles/chopper.glb",
+     "sha256": "564585091a6bc8029d7c6c1e287c7b7c5ce5b09f84b8da635bea013683b5b364",
+     "triangles": 7100
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/motorcycles/damaged-light/chopper.glb",
+     "sha256": "3b57b8dc2c815d7082160fa37a7c7cbad0992d3255f1605b615fbfc8305c5085",
+     "triangles": 7100
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/motorcycles/damaged/chopper.glb",
+     "sha256": "b7a6a9d3dd4aa0a166bd0416dd40c0d4f1e28521cd40ff5b9fb4dfd2597ec7a1",
+     "triangles": 5436
+    }
+   },
+   "size": {
+    "width": 0.702,
+    "height": 1.489,
+    "length": 2.588
+   },
+   "bounds": {
+    "min": [
+     -0.351,
+     0.002,
+     -1.308
+    ],
+    "max": [
+     0.351,
+     1.491,
+     1.28
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.06,
+      0.2927
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_F",
+     "parent": "Steer",
+     "pivot": [
+      0,
+      0.33,
+      0.95
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Hand_R",
+     "parent": "Steer",
+     "pivot": [
+      -0.34,
+      1.4743,
+      0.2058
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Hand_L",
+     "parent": "Steer",
+     "pivot": [
+      0.34,
+      1.4743,
+      0.2058
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light",
+     "parent": "Steer",
+     "pivot": [
+      0,
+      1,
+      0.5527
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Wheel_R",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.3,
+      -0.95
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0.22,
+      0.3,
+      -1.29
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Foot_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.2,
+      0.32,
+      0.26
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Foot_L",
+     "parent": "Hull",
+     "pivot": [
+      0.2,
+      0.32,
+      0.26
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Kickstand",
+     "parent": "Hull",
+     "pivot": [
+      -0.13,
+      0.225,
+      -0.32
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Rider",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.66,
+      -0.4496
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Chase",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.52,
+      -3.55
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.24,
+      -0.4
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 0.6,
+     "loop": true,
+     "nodes": [
+      "Wheel_F",
+      "Wheel_R"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.4,
+     "loop": true,
+     "nodes": [
+      "Wheel_F",
+      "Wheel_R"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer"
+     ]
+    },
+    {
+     "name": "KickstandDown",
+     "duration": 0.3,
+     "loop": false,
+     "nodes": [
+      "Kickstand"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Rim",
+     "color": "#b9bcc0"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Chrome",
+     "color": "#d4d7da"
+    },
+    {
+     "name": "Carbon",
+     "color": "#1b1c1e"
+    },
+    {
+     "name": "Paint2",
+     "color": "#e0b020"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Engine",
+     "color": "#5a5d61"
+    },
+    {
+     "name": "Paint1",
+     "color": "#7a1f24"
+    },
+    {
+     "name": "Seat",
+     "color": "#232325"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-moped",
+   "pack": "warlike-motorcycles",
+   "packName": "WarLike Originals · Motos",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "racing",
+    "simulation",
+    "openworld"
+   ],
+   "tags": [
+    "véhicule",
+    "moto",
+    "deux-roues",
+    "chopper",
+    "custom"
+   ],
+   "taxonomy": {
+    "games": [
+     "redline",
+     "warlike-civilization"
+    ],
+    "universe": "warlike-civilization",
+    "family": "motorcycles",
+    "lot": "VEH.03",
+    "role": "chopper"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 2992
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/motorcycles/side/chopper.png",
+     "width": 83,
+     "height": 49,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/motorcycles/masks/side/chopper.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/motorcycles/top/chopper.png",
+     "width": 23,
+     "height": 84,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/motorcycles/masks/top/chopper.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/motorcycles/iso/chopper.png",
+     "width": 64,
+     "height": 58,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/motorcycles/masks/iso/chopper.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-moto-touring-bagger",
+   "name": "Routière",
+   "category": "Vehicles",
+   "role": "touring",
+   "glb": {
+    "url": "./assets/free/warlike/motorcycles/touring-bagger.glb",
+    "bytes": 383312,
+    "sha256": "9b6b71595adde6e306291971719eb9d59de6567007f6d3b1842a938128f8fc16",
+    "triangles": 8526
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/motorcycles/lod1/touring-bagger.glb",
+     "bytes": 169164,
+     "sha256": "d7588023e275fbc50cce9431d153cf5c1be99a9e307ed49d12501077322de38b",
+     "triangles": 3176
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/motorcycles/lod2/touring-bagger.glb",
+     "bytes": 87552,
+     "sha256": "eb1efe7125de150d2ee44c8c739f609836a4adbb6b38e2dc198be7ff0b326943",
+     "triangles": 1554
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/motorcycles/damaged/touring-bagger.glb",
+    "bytes": 373020,
+    "sha256": "9e77e55bb06bdd16a40d04fd8b05afd3ed5c4c8deeeef78af10ac8d2d112f0c1"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/motorcycles/damaged-light/touring-bagger.glb",
+    "bytes": 388200,
+    "sha256": "c2d7df00cbec5ce1553d9ea3157d8d4efd70d629b0334a094965e008611b88d9",
+    "triangles": 8526
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/motorcycles/touring-bagger.glb",
+     "sha256": "9b6b71595adde6e306291971719eb9d59de6567007f6d3b1842a938128f8fc16",
+     "triangles": 8526
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/motorcycles/damaged-light/touring-bagger.glb",
+     "sha256": "c2d7df00cbec5ce1553d9ea3157d8d4efd70d629b0334a094965e008611b88d9",
+     "triangles": 8526
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/motorcycles/damaged/touring-bagger.glb",
+     "sha256": "9e77e55bb06bdd16a40d04fd8b05afd3ed5c4c8deeeef78af10ac8d2d112f0c1",
+     "triangles": 8526
+    }
+   },
+   "size": {
+    "width": 0.84,
+    "height": 1.493,
+    "length": 2.379
+   },
+   "bounds": {
+    "min": [
+     -0.42,
+     0.002,
+     -1.195
+    ],
+    "max": [
+     0.42,
+     1.495,
+     1.184
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.04,
+      0.4309
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_F",
+     "parent": "Steer",
+     "pivot": [
+      0,
+      0.32,
+      0.83
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Hand_R",
+     "parent": "Steer",
+     "pivot": [
+      -0.4,
+      1.1875,
+      0.0824
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Hand_L",
+     "parent": "Steer",
+     "pivot": [
+      0.4,
+      1.1875,
+      0.0824
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Wheel_R",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.31,
+      -0.83
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.98,
+      0.9309
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0.22,
+      0.31,
+      -1.17
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Foot_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.2,
+      0.35,
+      0.16
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Foot_L",
+     "parent": "Hull",
+     "pivot": [
+      0.2,
+      0.35,
+      0.16
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Kickstand",
+     "parent": "Hull",
+     "pivot": [
+      -0.13,
+      0.2325,
+      -0.14
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Rider",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.76,
+      -0.1968
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Pillion",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.84,
+      -0.558
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Chase",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.62,
+      -3.43
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.34,
+      -0.2
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 0.6,
+     "loop": true,
+     "nodes": [
+      "Wheel_F",
+      "Wheel_R"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.4,
+     "loop": true,
+     "nodes": [
+      "Wheel_F",
+      "Wheel_R"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer"
+     ]
+    },
+    {
+     "name": "KickstandDown",
+     "duration": 0.3,
+     "loop": false,
+     "nodes": [
+      "Kickstand"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Rim",
+     "color": "#b9bcc0"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Carbon",
+     "color": "#1b1c1e"
+    },
+    {
+     "name": "Chrome",
+     "color": "#d4d7da"
+    },
+    {
+     "name": "Paint2",
+     "color": "#b9bcc0"
+    },
+    {
+     "name": "Paint1",
+     "color": "#5a6f8f"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Engine",
+     "color": "#5a5d61"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Seat",
+     "color": "#232325"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-moped",
+   "pack": "warlike-motorcycles",
+   "packName": "WarLike Originals · Motos",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "racing",
+    "simulation",
+    "openworld"
+   ],
+   "tags": [
+    "véhicule",
+    "moto",
+    "deux-roues",
+    "touring",
+    "tourisme",
+    "route"
+   ],
+   "taxonomy": {
+    "games": [
+     "redline",
+     "warlike-civilization"
+    ],
+    "universe": "warlike-civilization",
+    "family": "motorcycles",
+    "lot": "VEH.03",
+    "role": "touring"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 3176
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/motorcycles/side/touring-bagger.png",
+     "width": 77,
+     "height": 48,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/motorcycles/masks/side/touring-bagger.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/motorcycles/top/touring-bagger.png",
+     "width": 27,
+     "height": 77,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/motorcycles/masks/top/touring-bagger.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/motorcycles/iso/touring-bagger.png",
+     "width": 62,
+     "height": 56,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/motorcycles/masks/iso/touring-bagger.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-moto-adventure-bike",
+   "name": "Trail aventure",
+   "category": "Vehicles",
+   "role": "adventure",
+   "glb": {
+    "url": "./assets/free/warlike/motorcycles/adventure-bike.glb",
+    "bytes": 458868,
+    "sha256": "a9b9da2e331f2d096f664a57c3da683146db3f0cba97d4eb86eebe5a7ba21375",
+    "triangles": 9914
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/motorcycles/lod1/adventure-bike.glb",
+     "bytes": 169088,
+     "sha256": "c6b8e5d9a555f8819fc03d464961aaa69010735ed546863c5d89cb25ac73364d",
+     "triangles": 3364
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/motorcycles/lod2/adventure-bike.glb",
+     "bytes": 85252,
+     "sha256": "feac2b9e95e02ee5b1ac3cafd054eb4a00123c6b6aca67a49e2535c7e89f57f1",
+     "triangles": 1578
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/motorcycles/damaged/adventure-bike.glb",
+    "bytes": 443440,
+    "sha256": "d539509fd192cd6ec9987d6267d6ece53f161102513b0cd7f475cce8288853f6"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/motorcycles/damaged-light/adventure-bike.glb",
+    "bytes": 455756,
+    "sha256": "680ac408cd224f07609206f49632f1fd6e76ea86c2a5d11053f8a4fd591d2ee4",
+    "triangles": 9826
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/motorcycles/adventure-bike.glb",
+     "sha256": "a9b9da2e331f2d096f664a57c3da683146db3f0cba97d4eb86eebe5a7ba21375",
+     "triangles": 9914
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/motorcycles/damaged-light/adventure-bike.glb",
+     "sha256": "680ac408cd224f07609206f49632f1fd6e76ea86c2a5d11053f8a4fd591d2ee4",
+     "triangles": 9826
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/motorcycles/damaged/adventure-bike.glb",
+     "sha256": "d539509fd192cd6ec9987d6267d6ece53f161102513b0cd7f475cce8288853f6",
+     "triangles": 9826
+    }
+   },
+   "size": {
+    "width": 0.88,
+    "height": 1.616,
+    "length": 2.268
+   },
+   "bounds": {
+    "min": [
+     -0.44,
+     -0.007,
+     -1.119
+    ],
+    "max": [
+     0.44,
+     1.609,
+     1.149
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.2,
+      0.352
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_F",
+     "parent": "Steer",
+     "pivot": [
+      0,
+      0.36,
+      0.78
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Hand_R",
+     "parent": "Steer",
+     "pivot": [
+      -0.42,
+      1.3891,
+      0.2066
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Hand_L",
+     "parent": "Steer",
+     "pivot": [
+      0.42,
+      1.3891,
+      0.2066
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light",
+     "parent": "Steer",
+     "pivot": [
+      0,
+      1.14,
+      0.612
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Wheel_R",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.33,
+      -0.78
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0.18,
+      0.87,
+      -0.76
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Foot_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.2,
+      0.44,
+      -0.18
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Foot_L",
+     "parent": "Hull",
+     "pivot": [
+      0.2,
+      0.44,
+      -0.18
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Kickstand",
+     "parent": "Hull",
+     "pivot": [
+      -0.13,
+      0.2475,
+      -0.15
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Rider",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.94,
+      -0.0736
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Pillion",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.99,
+      -0.376
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Chase",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.8,
+      -3.38
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.52,
+      -0.06
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 0.6,
+     "loop": true,
+     "nodes": [
+      "Wheel_F",
+      "Wheel_R"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.4,
+     "loop": true,
+     "nodes": [
+      "Wheel_F",
+      "Wheel_R"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer"
+     ]
+    },
+    {
+     "name": "KickstandDown",
+     "duration": 0.3,
+     "loop": false,
+     "nodes": [
+      "Kickstand"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Rim",
+     "color": "#b9bcc0"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Chrome",
+     "color": "#d4d7da"
+    },
+    {
+     "name": "Carbon",
+     "color": "#1b1c1e"
+    },
+    {
+     "name": "Paint2",
+     "color": "#1b1c1e"
+    },
+    {
+     "name": "Paint1",
+     "color": "#d9661f"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Engine",
+     "color": "#5a5d61"
+    },
+    {
+     "name": "Seat",
+     "color": "#232325"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-moped",
+   "pack": "warlike-motorcycles",
+   "packName": "WarLike Originals · Motos",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "racing",
+    "simulation",
+    "openworld"
+   ],
+   "tags": [
+    "véhicule",
+    "moto",
+    "deux-roues",
+    "adventure",
+    "trail",
+    "aventure"
+   ],
+   "taxonomy": {
+    "games": [
+     "redline",
+     "warlike-civilization"
+    ],
+    "universe": "warlike-civilization",
+    "family": "motorcycles",
+    "lot": "VEH.03",
+    "role": "adventure"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 3364
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/motorcycles/side/adventure-bike.png",
+     "width": 73,
+     "height": 54,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/motorcycles/masks/side/adventure-bike.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/motorcycles/top/adventure-bike.png",
+     "width": 29,
+     "height": 74,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/motorcycles/masks/top/adventure-bike.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/motorcycles/iso/adventure-bike.png",
+     "width": 57,
+     "height": 59,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/motorcycles/masks/iso/adventure-bike.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-moto-motocross",
+   "name": "Moto de cross",
+   "category": "Vehicles",
+   "role": "motocross",
+   "glb": {
+    "url": "./assets/free/warlike/motorcycles/motocross.glb",
+    "bytes": 351088,
+    "sha256": "79061e4341ffa7673635fc6926f62db02643f61d84e279aaf5af41dd8b6adf5c",
+    "triangles": 7754
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/motorcycles/lod1/motocross.glb",
+     "bytes": 128220,
+     "sha256": "d158567edf5e6426250a7d55a69633a0df8a9dafc65edb225cff2fb16932e4ce",
+     "triangles": 2624
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/motorcycles/lod2/motocross.glb",
+     "bytes": 77236,
+     "sha256": "f533a9f0463b4239034255a18f012fbdf52d777bc7089ed3bbc8bf55f2879383",
+     "triangles": 1442
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/motorcycles/damaged/motocross.glb",
+    "bytes": 342464,
+    "sha256": "1b59fdb73bd082fda96cd5cd05948346ab34160bf0a042e855dfb022b53c8f8b"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/motorcycles/damaged-light/motocross.glb",
+    "bytes": 353132,
+    "sha256": "5dc1e6e1827a07cc858e1d33067b3b4f303d39bd00ad67162e8fa6d458786019",
+    "triangles": 7754
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/motorcycles/motocross.glb",
+     "sha256": "79061e4341ffa7673635fc6926f62db02643f61d84e279aaf5af41dd8b6adf5c",
+     "triangles": 7754
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/motorcycles/damaged-light/motocross.glb",
+     "sha256": "5dc1e6e1827a07cc858e1d33067b3b4f303d39bd00ad67162e8fa6d458786019",
+     "triangles": 7754
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/motorcycles/damaged/motocross.glb",
+     "sha256": "1b59fdb73bd082fda96cd5cd05948346ab34160bf0a042e855dfb022b53c8f8b",
+     "triangles": 7754
+    }
+   },
+   "size": {
+    "width": 0.822,
+    "height": 1.491,
+    "length": 2.188
+   },
+   "bounds": {
+    "min": [
+     -0.411,
+     -0.007,
+     -1.079
+    ],
+    "max": [
+     0.411,
+     1.484,
+     1.109
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.26,
+      0.2814
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_F",
+     "parent": "Steer",
+     "pivot": [
+      0,
+      0.36,
+      0.74
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Hand_R",
+     "parent": "Steer",
+     "pivot": [
+      -0.4,
+      1.4491,
+      0.136
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Hand_L",
+     "parent": "Steer",
+     "pivot": [
+      0.4,
+      1.4491,
+      0.136
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light",
+     "parent": "Steer",
+     "pivot": [
+      0,
+      1.2,
+      0.5414
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Wheel_R",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.33,
+      -0.74
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0.18,
+      0.93,
+      -0.79
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Foot_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.2,
+      0.44,
+      -0.12
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Foot_L",
+     "parent": "Hull",
+     "pivot": [
+      0.2,
+      0.44,
+      -0.12
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Kickstand",
+     "parent": "Hull",
+     "pivot": [
+      -0.13,
+      0.2475,
+      -0.15
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Rider",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1,
+      0.008
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Chase",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.86,
+      -3.34
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.58,
+      0
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 0.6,
+     "loop": true,
+     "nodes": [
+      "Wheel_F",
+      "Wheel_R"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.4,
+     "loop": true,
+     "nodes": [
+      "Wheel_F",
+      "Wheel_R"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer"
+     ]
+    },
+    {
+     "name": "KickstandDown",
+     "duration": 0.3,
+     "loop": false,
+     "nodes": [
+      "Kickstand"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Carbon",
+     "color": "#1b1c1e"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Chrome",
+     "color": "#d4d7da"
+    },
+    {
+     "name": "Paint2",
+     "color": "#1b1c1e"
+    },
+    {
+     "name": "Paint1",
+     "color": "#e0b020"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Engine",
+     "color": "#5a5d61"
+    },
+    {
+     "name": "Seat",
+     "color": "#232325"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-moped",
+   "pack": "warlike-motorcycles",
+   "packName": "WarLike Originals · Motos",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "racing",
+    "simulation",
+    "openworld"
+   ],
+   "tags": [
+    "véhicule",
+    "moto",
+    "deux-roues",
+    "motocross",
+    "cross",
+    "terre"
+   ],
+   "taxonomy": {
+    "games": [
+     "redline",
+     "warlike-civilization"
+    ],
+    "universe": "warlike-civilization",
+    "family": "motorcycles",
+    "lot": "VEH.03",
+    "role": "motocross"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 2624
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/motorcycles/side/motocross.png",
+     "width": 70,
+     "height": 50,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/motorcycles/masks/side/motocross.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/motorcycles/top/motocross.png",
+     "width": 26,
+     "height": 70,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/motorcycles/masks/top/motocross.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/motorcycles/iso/motocross.png",
+     "width": 51,
+     "height": 54,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/motorcycles/masks/iso/motocross.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-moto-sidecar",
+   "name": "Side-car",
+   "category": "Vehicles",
+   "role": "sidecar",
+   "glb": {
+    "url": "./assets/free/warlike/motorcycles/sidecar.glb",
+    "bytes": 434964,
+    "sha256": "e6ed019cf75a8d72a60abd092ff08916569c5dae9b4f23dd42ffd018cfd040b5",
+    "triangles": 10470
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/motorcycles/lod1/sidecar.glb",
+     "bytes": 190896,
+     "sha256": "79596429ee387d47dcb6cc6a09ddf0bd4427bcf81805d134e059e0296758a92f",
+     "triangles": 3872
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/motorcycles/lod2/sidecar.glb",
+     "bytes": 107900,
+     "sha256": "13c73bb32ad784bfc9fb1fbfe0b2f14f669f509ce93bf99815c7481e44599c29",
+     "triangles": 2020
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/motorcycles/damaged/sidecar.glb",
+    "bytes": 375596,
+    "sha256": "3f80eb7aaca28e265e6cb2c650f732f7309d69ba0e22d0809bcfae41b9171778"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/motorcycles/damaged-light/sidecar.glb",
+    "bytes": 439376,
+    "sha256": "489a46fdc9cee8fdb8729f27b7440ea3f7c2c00793e032e3b015ad7ebef1d8a9",
+    "triangles": 10470
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/motorcycles/sidecar.glb",
+     "sha256": "e6ed019cf75a8d72a60abd092ff08916569c5dae9b4f23dd42ffd018cfd040b5",
+     "triangles": 10470
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/motorcycles/damaged-light/sidecar.glb",
+     "sha256": "489a46fdc9cee8fdb8729f27b7440ea3f7c2c00793e032e3b015ad7ebef1d8a9",
+     "triangles": 10470
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/motorcycles/damaged/sidecar.glb",
+     "sha256": "3f80eb7aaca28e265e6cb2c650f732f7309d69ba0e22d0809bcfae41b9171778",
+     "triangles": 9062
+    }
+   },
+   "size": {
+    "width": 1.595,
+    "height": 1.367,
+    "length": 2.186
+   },
+   "bounds": {
+    "min": [
+     -1.205,
+     0.002,
+     -1.103
+    ],
+    "max": [
+     0.39,
+     1.369,
+     1.084
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1,
+      0.3835
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_F",
+     "parent": "Steer",
+     "pivot": [
+      0,
+      0.32,
+      0.73
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Hand_R",
+     "parent": "Steer",
+     "pivot": [
+      -0.36,
+      1.1491,
+      0.2381
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Hand_L",
+     "parent": "Steer",
+     "pivot": [
+      0.36,
+      1.1491,
+      0.2381
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light",
+     "parent": "Steer",
+     "pivot": [
+      0,
+      0.94,
+      0.6435
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Wheel_R",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.32,
+      -0.73
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0.22,
+      0.32,
+      -1.07
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Foot_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.2,
+      0.36,
+      -0.14
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Foot_L",
+     "parent": "Hull",
+     "pivot": [
+      0.2,
+      0.36,
+      -0.14
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Kickstand",
+     "parent": "Hull",
+     "pivot": [
+      -0.13,
+      0.24,
+      -0.15
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_S",
+     "parent": "Hull",
+     "pivot": [
+      -1.12,
+      0.304,
+      -0.57
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Passenger",
+     "parent": "Hull",
+     "pivot": [
+      -0.72,
+      0.68,
+      -0.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Rider",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.84,
+      -0.0408
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Pillion",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.84,
+      -0.318
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Chase",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.7,
+      -3.33
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.42,
+      -0.02
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 0.6,
+     "loop": true,
+     "nodes": [
+      "Wheel_F",
+      "Wheel_R",
+      "Wheel_S"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.4,
+     "loop": true,
+     "nodes": [
+      "Wheel_F",
+      "Wheel_R",
+      "Wheel_S"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer"
+     ]
+    },
+    {
+     "name": "KickstandDown",
+     "duration": 0.3,
+     "loop": false,
+     "nodes": [
+      "Kickstand"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Rim",
+     "color": "#b9bcc0"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Chrome",
+     "color": "#d4d7da"
+    },
+    {
+     "name": "Carbon",
+     "color": "#1b1c1e"
+    },
+    {
+     "name": "Paint2",
+     "color": "#b9bcc0"
+    },
+    {
+     "name": "Paint1",
+     "color": "#2f4f3f"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Engine",
+     "color": "#5a5d61"
+    },
+    {
+     "name": "Seat",
+     "color": "#232325"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Interior",
+     "color": "#2a2a2c"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-moped",
+   "pack": "warlike-motorcycles",
+   "packName": "WarLike Originals · Motos",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "racing",
+    "simulation",
+    "openworld"
+   ],
+   "tags": [
+    "véhicule",
+    "moto",
+    "deux-roues",
+    "sidecar",
+    "attelage",
+    "classique"
+   ],
+   "taxonomy": {
+    "games": [
+     "redline",
+     "warlike-civilization"
+    ],
+    "universe": "warlike-civilization",
+    "family": "motorcycles",
+    "lot": "VEH.03",
+    "role": "sidecar"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 3872
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/motorcycles/side/sidecar.png",
+     "width": 70,
+     "height": 48,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/motorcycles/masks/side/sidecar.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/motorcycles/top/sidecar.png",
+     "width": 52,
+     "height": 70,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/motorcycles/masks/top/sidecar.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/motorcycles/iso/sidecar.png",
+     "width": 75,
+     "height": 49,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/motorcycles/masks/iso/sidecar.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-moto-trike",
+   "name": "Trike",
+   "category": "Vehicles",
+   "role": "trike",
+   "glb": {
+    "url": "./assets/free/warlike/motorcycles/trike.glb",
+    "bytes": 401044,
+    "sha256": "9922a641601499aba25842aa96eb300f4902506168d4547ee4f7e8ca47c815dc",
+    "triangles": 8544
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/motorcycles/lod1/trike.glb",
+     "bytes": 169764,
+     "sha256": "986c6030f29a8cca00d3840c87396330679f4d3502777f2f19d5a4b1fc5430f5",
+     "triangles": 3124
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/motorcycles/lod2/trike.glb",
+     "bytes": 92336,
+     "sha256": "de80ce715f16a5b84873618b6a7118edf2e000ec9fe6c2fdb4b1d0078a3d1853",
+     "triangles": 1596
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/motorcycles/damaged/trike.glb",
+    "bytes": 385232,
+    "sha256": "e70e8fe467e19a5304cdc69afe82fcc84178cd657bfefa6e4dbd21f8cf6356ea"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/motorcycles/damaged-light/trike.glb",
+    "bytes": 404576,
+    "sha256": "cf61173ff40524bb4e1bebc871db5290771004b1a991e6c6b73451ce4c6c47eb",
+    "triangles": 8544
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/motorcycles/trike.glb",
+     "sha256": "9922a641601499aba25842aa96eb300f4902506168d4547ee4f7e8ca47c815dc",
+     "triangles": 8544
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/motorcycles/damaged-light/trike.glb",
+     "sha256": "cf61173ff40524bb4e1bebc871db5290771004b1a991e6c6b73451ce4c6c47eb",
+     "triangles": 8544
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/motorcycles/damaged/trike.glb",
+     "sha256": "e70e8fe467e19a5304cdc69afe82fcc84178cd657bfefa6e4dbd21f8cf6356ea",
+     "triangles": 8456
+    }
+   },
+   "size": {
+    "width": 1.309,
+    "height": 1.361,
+    "length": 2.604
+   },
+   "bounds": {
+    "min": [
+     -0.654,
+     0.002,
+     -1.37
+    ],
+    "max": [
+     0.655,
+     1.363,
+     1.234
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1,
+      0.4246
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_F",
+     "parent": "Steer",
+     "pivot": [
+      0,
+      0.31,
+      0.89
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Hand_R",
+     "parent": "Steer",
+     "pivot": [
+      -0.4,
+      1.1429,
+      0.0687
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Hand_L",
+     "parent": "Steer",
+     "pivot": [
+      0.4,
+      1.1429,
+      0.0687
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light",
+     "parent": "Steer",
+     "pivot": [
+      0,
+      0.94,
+      0.6846
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0.22,
+      0.3,
+      -1.23
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Foot_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.2,
+      0.32,
+      0.28
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Foot_L",
+     "parent": "Hull",
+     "pivot": [
+      0.2,
+      0.32,
+      0.28
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Kickstand",
+     "parent": "Hull",
+     "pivot": [
+      -0.13,
+      0.225,
+      -0.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_RL",
+     "parent": "Hull",
+     "pivot": [
+      0.52,
+      0.3,
+      -0.89
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_RR",
+     "parent": "Hull",
+     "pivot": [
+      -0.52,
+      0.3,
+      -0.89
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Rider",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.74,
+      -0.2712
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Pillion",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.81,
+      -0.582
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Chase",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.6,
+      -3.49
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.32,
+      -0.26
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 0.6,
+     "loop": true,
+     "nodes": [
+      "Wheel_F",
+      "Wheel_RL",
+      "Wheel_RR"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.4,
+     "loop": true,
+     "nodes": [
+      "Wheel_F",
+      "Wheel_RL",
+      "Wheel_RR"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer"
+     ]
+    },
+    {
+     "name": "KickstandDown",
+     "duration": 0.3,
+     "loop": false,
+     "nodes": [
+      "Kickstand"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Rim",
+     "color": "#b9bcc0"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Carbon",
+     "color": "#1b1c1e"
+    },
+    {
+     "name": "Chrome",
+     "color": "#d4d7da"
+    },
+    {
+     "name": "Paint2",
+     "color": "#c2261e"
+    },
+    {
+     "name": "Paint1",
+     "color": "#3a3d42"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Engine",
+     "color": "#5a5d61"
+    },
+    {
+     "name": "Seat",
+     "color": "#232325"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-moped",
+   "pack": "warlike-motorcycles",
+   "packName": "WarLike Originals · Motos",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "racing",
+    "simulation",
+    "openworld"
+   ],
+   "tags": [
+    "véhicule",
+    "moto",
+    "deux-roues",
+    "trike",
+    "custom"
+   ],
+   "taxonomy": {
+    "games": [
+     "redline",
+     "warlike-civilization"
+    ],
+    "universe": "warlike-civilization",
+    "family": "motorcycles",
+    "lot": "VEH.03",
+    "role": "trike"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 3124
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/motorcycles/side/trike.png",
+     "width": 84,
+     "height": 46,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/motorcycles/masks/side/trike.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/motorcycles/top/trike.png",
+     "width": 42,
+     "height": 84,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/motorcycles/masks/top/trike.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/motorcycles/iso/trike.png",
+     "width": 73,
+     "height": 55,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/motorcycles/masks/iso/trike.png"
+    }
+   }
+  }
+ ]
+}

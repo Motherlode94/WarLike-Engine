@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import path from 'node:path';
+import {storedZipFiles} from '../js/core/animated-sprites.js';
 import {exportScene,serve,launch,play,until} from './ws-export-browser.mjs';
 
 const root=path.resolve(import.meta.dirname,'..'),output=path.join(root,'.validation-tools/animated-sprites');
@@ -24,7 +25,7 @@ const editorServer=createServer(async(req,res)=>{
 await new Promise(done=>editorServer.listen(0,'127.0.0.1',done));
 const load=module=>`(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/${module}'):import('/js/${module}'))`;
 const sprite=new Function(`return (async()=>{const {state}=await ${load('core/state.js')};const o=state.entities.find(e=>e.spriteAnimation2d?.clips);if(!o)return null;
- return {id:o.id,name:o.name,x:o.x,y:o.y,w:o.w,h:o.h,clips:o.spriteAnimation2d.clips.map(c=>c.name+':'+c.grid.sequence.join('/')+':'+c.grid.durations.join('/')),png:o.spriteDataUrl.length,playing:state.playing}})()`);
+ return {id:o.id,name:o.name,x:o.x,y:o.y,w:o.w,h:o.h,clips:o.spriteAnimation2d.clips.map(c=>c.name+':'+c.grid.sequence.join('/')+':'+c.grid.durations.join('/')),png:o.spriteDataUrl.length,pivot:o.spriteRenderer2d?[o.spriteRenderer2d.pivotX??.5,o.spriteRenderer2d.pivotY??.5]:[.5,.5],playing:state.playing}})()`);
 // The colour drawn at the sprite's centre on the editor canvas.
 const centre=new Function(`return (async()=>{const {state}=await ${load('core/state.js')};const o=state.entities.find(e=>e.spriteAnimation2d?.clips),canvas=document.getElementById('canvas'),c=state.camera,dpr=canvas.width/canvas.clientWidth;
  return [...canvas.getContext('2d').getImageData(Math.round(((o.x+o.w/2)*c.zoom+c.x)*dpr),Math.round(((o.y+o.h/2)*c.zoom+c.y)*dpr),1,1).data].slice(0,3)})()`);
@@ -43,10 +44,26 @@ try{
  // ---- 1. Import ------------------------------------------------------------------------------------------------
  const input=page.locator('.free-sprite-import input[type=file]');
  await input.setInputFiles(path.join(root,'tests/fixtures/warlike-animated-sprites.zip'));
- const imported=await until(page,sprite);
+ let imported=await until(page,sprite);
  assert.deepEqual(imported.clips,['idle:0/1:2/1','walk:2/3:1/1']);assert.equal(imported.name,'heros');
  assert.match(await page.locator('.free-sprite-import small').textContent(),/1 feuille\(s\) animée\(s\) WarLike ANIMATED/);
  checks.push('import: zip → « '+imported.name+' » with '+imported.clips.join(', '));
+ // The same native importer also accepts PNG + JSON. Use a deliberately
+ // noncentral pivot to catch a regression to the legacy centre default.
+ const zip=storedZipFiles(await readFile(path.join(root,'tests/fixtures/warlike-animated-sprites.zip')));
+ const json=JSON.parse(new TextDecoder().decode(zip.get('heros.sprites.json')));
+ const png=Buffer.from(zip.get('heros.png'));
+ json.image='pivot-heros.png';json.pivot={x:.25,y:.75};json.warlikeOriginals={pixelsPerMeter:32};
+ await page.evaluate(new Function(`return (async()=>{const {state,notify}=await ${load('core/state.js')};state.entities.splice(0);state.selected=[];notify()})()`));
+ await page.locator('.free-sprite-import input[type=file]').setInputFiles([
+  {name:'pivot-heros.png',mimeType:'image/png',buffer:png},
+  {name:'pivot-heros.sprites.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(json))}
+ ]);
+ imported=await until(page,sprite);
+ assert.equal(imported.name,'pivot-heros');
+ assert.deepEqual(imported.pivot,[.25,.75],'native PNG + JSON import keeps pivot');
+ assert.deepEqual([imported.w,imported.h],[16,16],'8px cell at 32 px/m is 16 scene units');
+ checks.push('native import: pivot (0.25, 0.75) applied to Sprite Renderer');
  // ---- 2. Inspector and SpriteFrames ----------------------------------------------------------------------------
  await page.evaluate(new Function('id',`return (async()=>{const {state,notify}=await ${load('core/state.js')};const o=state.entities.find(e=>e.id===id);o.w=96;o.h=96;o.x=300;o.y=200;state.selected=[id];notify()})()`),imported.id);
  await page.waitForTimeout(300);
@@ -83,6 +100,8 @@ try{
  const gameErrors=[],gamePage=await play(context,game.origin,{errors:gameErrors});
  const inGame=await until(gamePage,async()=>{const {state}=await globalThis.__WARLIKE_IMPORT__('js/core/state.js');const o=state.entities.find(e=>e.spriteAnimation2d?.clips);return o?o.spriteAnimation2d.clips.map(c=>c.name).join(','):null});
  assert.equal(inGame,'idle,walk');
+ const exportedPivot=await gamePage.evaluate(async()=>{const {state}=await globalThis.__WARLIKE_IMPORT__('js/core/state.js');const o=state.entities.find(e=>e.spriteAnimation2d?.clips);return [o.spriteRenderer2d?.pivotX,o.spriteRenderer2d?.pivotY]});
+ assert.deepEqual(exportedPivot,[.25,.75],'exported player preserves imported pivot');
  const gameSeen=new Set();for(let n=0;n<24;n++){gameSeen.add(colour(await gamePage.evaluate(async()=>{const {state}=await globalThis.__WARLIKE_IMPORT__('js/core/state.js');const o=state.entities.find(e=>e.spriteAnimation2d?.clips),canvas=document.getElementById('canvas'),c=state.camera,dpr=canvas.width/canvas.clientWidth;
   return [...canvas.getContext('2d').getImageData(Math.round(((o.x+o.w/2)*c.zoom+c.x)*dpr),Math.round(((o.y+o.h/2)*c.zoom+c.y)*dpr),1,1).data].slice(0,3)})));await gamePage.waitForTimeout(45)}
  await gamePage.screenshot({path:path.join(output,'exported-game.png')});

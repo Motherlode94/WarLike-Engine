@@ -128,6 +128,10 @@ Si cinq résultats sont renvoyés, le dépôt est saturé (cinq ou davantage). U
 
 Cette consigne est une règle de coordination obligatoire ; elle ne constitue pas un verrou atomique imposé par GitHub. Une simple CI lancée après l'ouverture ne peut pas empêcher la création simultanée de deux PR.
 
+## WL-ASSET-REGISTRY-001 — Collections WarLike modulaires
+
+Chaque collection artistique exporte ses tableaux `warlike<Collection>Models3d` et/ou `warlike<Collection>Sprites2d` dans des fichiers `js/assets/warlike-*.js` distincts. Ne pas ajouter d'import ou de spread dans `catalog.js`, `real-models-3d.js` ou `visual-asset-packs.js` pour enregistrer une collection. `npm run build:runtime` régénère l'index statique et les manifestes. En cas de conflit sur les fichiers générés, régénérer depuis l'arbre fusionné, ne jamais choisir arbitrairement un côté. Les identifiants, fichiers et formats historiques restent inchangés.
+
 ## Règle WL-QUALITY-001 : la stabilité passe avant l'évolution
 
 Les corrections d'erreurs, de régressions, de conflits et de CI rouges sont prioritaires sur tout nouveau chantier.

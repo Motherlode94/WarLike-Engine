@@ -55,3 +55,15 @@ test('WarLike folders use canonical packs once and nest legacy subsets',()=>{
  const sprites=[{id:'side',pack:'originals-kit2-side',packName:'WarLike Originals · Kit 2 · Profil',category:'Nature'},{id:'iso',pack:'originals-kit2-iso',packName:'WarLike Originals · Kit 2 · Isométrique',category:'Nature'}];
  assert.equal(warlikeFolderGroups(collectionPacks(sprites,'2d'))[0].items.length,2);
 });
+
+test('mixed category collections retain explicit VEH, weapons and infrastructure families in both modes',()=>{
+ const vehicles=["warlike-civilian-vehicles","warlike-racing-vehicles","warlike-motorcycles","warlike-logistics-vehicles","warlike-construction-vehicles","warlike-agricultural-vehicles","warlike-emergency-vehicles","warlike-civil-aircraft","warlike-civil-ships","warlike-rail-expansion","warlike-military-expansion","warlike-scifi-vehicles","warlike-rail","warlike-airport","warlike-military-armor","warlike-military-land","warlike-military-aircraft","warlike-military-ships","warlike-military-drones","warlike-military-artillery"];
+ const cases=[...vehicles.map(key=>[key,'vehicles']),['warlike-military-weapons','weapons'],['warlike-creatures-props','weapons'],['warlike-military-structures','environment']];
+ for(const mode of ['3d','2d']){
+  const records=cases.flatMap(([key],i)=>['Props','Buildings'].map((category,j)=>({id:mode+'-'+i+'-'+j,pack:key+(mode==='2d'?'-iso':''),packName:key==='warlike-military-land'?'WarLike Originals · Véhicules terrestres':key,category})));
+  const groups=warlikeFolderGroups(collectionPacks(records,mode));
+  for(const [key,family] of cases)assert.ok(groups.find(g=>g.id===family).items.some(item=>item.pack.assets()[0].pack===key+(mode==='2d'?'-iso':'')),key);
+  assert.equal(groups.flatMap(g=>g.items.flatMap(item=>item.pack.assets())).length,records.length);
+  assert.equal(groups.find(g=>g.id==='vehicles').items.find(i=>i.pack.assets()[0].pack.startsWith('warlike-military-land')).label,'Véhicules terrestres militaires');
+ }
+});

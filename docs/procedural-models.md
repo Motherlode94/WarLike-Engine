@@ -39,13 +39,15 @@ Chaque pièce accepte `at` (position), `rotate` (degrés), `scale` et `color` (`
 
 | Pièce | Champs | Usage |
 |---|---|---|
-| `box` | `size` | Planches, socles, poutres |
+| `box` | `size`, `bevel` (0 à 0,5, défaut 0) | Planches, socles, poutres |
 | `cylinder` | `radius`, `radiusTop` (0 = cône), `height`, `segments`, `caps` | Poteaux, troncs, cônes de feuillage |
 | `sphere` | `radius`, `segments`, `rings`, `noise` (bosses aléatoires), `squash` | Rochers, boules, buissons |
 | `revolve` | `profile` [[rayon, hauteur]…], `segments` | Colonnes, bouteilles, vases (révolution autour de Y) |
 | `extrude` | `shape` (`rect`, `circle`, `points`), `path` (points, `line` + `axis`, `arc` / `circle` + `radius`), `taper` [début, fin] | Rails, lames, moulures, tuyaux (forme balayée le long d'un chemin) |
 | `loft` | `sections` (anneaux de points XYZ ordonnés, même nombre de points), `closed` et `caps` (vrais par défaut) | Enveloppes et carrosseries définies par sections |
 | `repeat` | `count`, `path` (copies réparties, `align`) ou `step`, `jitter` {`rotate`, `scale`, `offset`}, `part` | Poteaux d'une clôture, barreaux, étages |
+
+Le chanfrein `bevel` est une fraction de la plus petite dimension entière de la boîte, avant `scale`. La valeur est bornée à [0, 0,5] et accepte une expression. Zéro conserve exactement la boîte historique. Les anneaux terminaux limitent leur découpe aux dimensions restantes, notamment aux valeurs extrêmes ; le maximum peut produire des faces d'aire nulle.
 
 Le loft accepte 2 à 256 sections de 3 à 256 points chacune. Les coordonnées acceptent des expressions. L'ordre des points doit être cohérent et orienté vers l'extérieur ; les bouchons utilisent un éventail de triangles, adapté aux sections terminales planes convexes. Avec `closed:false`, les extrémités ne sont pas bouchées. Le budget global de sommets s'applique également aux lofts répétés.
 

@@ -162,3 +162,21 @@ test('loft: malformed topology, invalid expressions and cumulative mesh limits a
  assert.throws(()=>buildProceduralMesh(recipe([{type:'loft',sections:large}])),/trop détaillé/);
  assert.throws(()=>buildProceduralMesh(recipe([{type:'repeat',count:512,part:{type:'loft',sections:Array.from({length:30},(_,y)=>ring.map(([x,_,z])=>[x,y,z]))}}])),/trop détaillé/);
 });
+
+test('box bevel: optional, parametric, bounded and compatible with the original sharp box',()=>{
+ const sharp={type:'box',size:[2,3,4]};
+ const plain=buildProceduralMesh(recipe([sharp]));
+ assert.deepEqual(buildProceduralMesh(recipe([{...sharp,bevel:0}])),plain);
+ const r=recipe([{...sharp,bevel:'edge'}],[{id:'edge',value:.12,min:0,max:.5}]);
+ for(const size of [[2,3,4],[4,2,3],[4,3,2],[2,2,2]])for(const edge of [.01,.12,.25,.4,.5]){
+  const mesh=buildProceduralMesh(recipe([{...sharp,size,bevel:edge}]));
+  assert.deepEqual(mesh.bounds.size,size);assert.equal(outward(mesh,[0,0,0]),0);
+  assert.ok(mesh.batches.every(b=>b.positions.every(Number.isFinite)));
+ }
+ assert.ok(buildProceduralMesh(r).vertexCount>plain.vertexCount);
+ const mesh=buildProceduralMesh(r);
+ assert.ok(mesh.batches[0].positions.some((v,i,a)=>i%3===0&&Math.abs(v-(1-.24))<1e-12&&a[i+1]===1.5));
+ assert.deepEqual(proceduralRecipeOfGlb(proceduralMeshToGlb(mesh,{recipe:r})).recipe,r);
+ assert.deepEqual(buildProceduralMesh(recipe([{...sharp,bevel:-1}])),plain);
+ assert.deepEqual(buildProceduralMesh(recipe([{...sharp,bevel:1}])).batches,buildProceduralMesh(recipe([{...sharp,bevel:.5}])).batches);
+});

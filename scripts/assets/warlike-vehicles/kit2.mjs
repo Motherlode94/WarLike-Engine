@@ -2,7 +2,8 @@
 // same orientation (+Z forward), same origin (on the ground, where the old model had it) and the same footprint
 // (length and width of the old model, to the centimetre). What changes is the model itself: independent parts on
 // their own pivots, clips, sockets, camouflage paint. The old procedural recipe stays in assets/procedural/warlike/.
-import {Vehicle,writeVehicleGlb,V} from './kit.mjs';
+import {Vehicle,writeVehicleGlb,posedBounds,V} from './kit.mjs';
+import {recipeFromTrace} from './procedural-bridge.mjs';
 import {ARMOR} from './armor.mjs';
 import {LAND} from './land.mjs';
 import {AIRCRAFT,SHIPS} from './airnaval.mjs';
@@ -69,11 +70,40 @@ for(const w of KIT2_WORLD)KIT2_UPGRADES[w.id]={base:w,more:WORLD_MATERIALS,mater
  * Builds the replacement of one Kit 2 vehicle and fits it into the old model's bounds: `bounds` is {min, size} of
  * the old model in metres. Length and width match exactly; height follows the length scale so wheels stay round.
  */
-export function buildKit2Vehicle(id,name,bounds,state=null){const up=KIT2_UPGRADES[id];if(!up)return null;
+// Tracer for the procedural bridge: records the primitives of the master build in their own units, before the fit.
+// Wrappers (prism, frustum) record one part and hide the calls they make; a wheel is not a part of its own, so its
+// tube and box calls are recorded as they come. Loose triangles are recorded too, so the bridge can report them.
+function tap(v,trace){let depth=0;const at=(kind,rec)=>{const f=v[kind].bind(v);v[kind]=(...a)=>{if(!depth)trace.push({kind,node:a[0],...rec(...a)});depth++;try{return f(...a)}finally{depth--}}};
+ at('box',(node,material,center,size,o={})=>({material:v.mat(material,center),center,size,rotate:o.rotate||null,bevel:v.lod===2?0:(o.bevel??.12)}));
+ at('tube',(node,material,a,b,r0,r1=r0,o={})=>({material:v.mat(material,[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2]),a,b,r0,r1,sides:v.n(o.sides??10),caps:[o.capStart??true,o.capEnd??true]}));
+ at('ball',(node,material,center,radii,o={})=>({material:v.mat(material,center),center,radii,rotate:o.rotate||null,segments:v.n(o.segments??10),rings:Math.max(3,v.n(o.rings??6)-2)}));
+ // A quad is one part of a recipe, where the kit paints it patch by patch: it takes the material of most of its patches.
+ at('quad',(node,material,a,b,c,d,inside,{nu=1,nv=1}={})=>{const L=(p,q,t)=>p.map((k,i)=>k+(q[i]-k)*t),P=(u,w)=>L(L(a,b,u),L(d,c,u),w),count=new Map();
+  for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const m=v.mat(material,P((i+.5)/nu,(j+.5)/nv));count.set(m,(count.get(m)||0)+1)}
+  return {material:[...count.entries()].sort((x,y)=>y[1]-x[1])[0][0],points:[a,b,c,d],inside}});
+ at('prism',(node,material,profile,x0,x1,o={})=>({material:v.mat(material,[(x0+x1)/2,0,0]),profile,x0,x1,capMaterial:v.mat(o.capMaterial||material,[(x0+x1)/2,0,0])}));
+ at('frustum',(node,material,outline,y0,y1,o={})=>({material:v.mat(material,[0,(y0+y1)/2,0]),outline,y0,y1,top:o.top??.8,shift:o.shift||[0,0],roof:v.mat(o.roof||material,[0,y1,0])}));
+ // Some models reach the mesh straight through: those calls are recorded too, or whole bodies would be missing.
+ const mtube=v.m.tube.bind(v.m);
+ v.m.tube=(garment,material,from,to,r0,r1,w,o={})=>{if(!depth)trace.push({kind:'tube',node:garment,material,a:from,b:to,r0,r1,sides:o.sides??8,caps:[o.capStart??true,o.capEnd??true]});
+  depth++;try{return mtube(garment,material,from,to,r0,r1,w,o)}finally{depth--}};
+ const mloft=v.m.loft.bind(v.m);
+ v.m.loft=(rings,o={})=>{if(!depth&&o.pick&&rings.length>1){const N=rings[0].length,mats=[];
+   for(let i=0;i<rings.length-1;i++){const row=[];for(let j=0;j<N;j++){const k=(j+1)%N;
+     const c=[0,1,2].map(a=>(rings[i][j].p[a]+rings[i][k].p[a]+rings[i+1][k].p[a]+rings[i+1][j].p[a])/4);
+     row.push(o.pick(i,j,c))}mats.push(row)}
+   trace.push({kind:'rings',node:mats[0][0][0],mats:mats.map(r=>r.map(m=>m[1])),rings:rings.map(r=>r.map(q=>q.p)),caps:[o.capStart??false,o.capEnd??false]})}
+  depth++;try{return mloft(rings,o)}finally{depth--}};
+ const mid=pts=>[0,1,2].map(i=>pts.reduce((s,p)=>s+p[i],0)/pts.length);
+ const tri=v.m.tri.bind(v.m);v.m.tri=(garment,material,a,b,c,...rest)=>{if(!depth)trace.push({kind:'tri',node:garment,material:v.mat(material,mid([a,b,c])),points:[a,b,c]});return tri(garment,material,a,b,c,...rest)};
+ const hull=v.m.hull.bind(v.m);v.m.hull=(garment,material,faces,...rest)=>{if(!depth)trace.push({kind:'hull',node:garment,material:v.mat(material,mid(faces.flat())),faces});depth++;try{return hull(garment,material,faces,...rest)}finally{depth--}};
+}
+export function buildKit2Vehicle(id,name,bounds,state=null,trace=null){const up=KIT2_UPGRADES[id];if(!up)return null;
+ const own=trace||[];
  const spec={...up.base,id:'kit2-'+id,name,materials:{...(up.more||{}),...(up.base.materials||{}),...up.materials},noAerials:!!up.noAerials,dim:bounds.size};
  // Bounds of the model as it rests: parts on a node with a rest rotation (trails, barrels) are measured where they really are.
  const qrot=(q,p)=>{const [x,y,z,w]=q,u=[x,y,z],c=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],t=c(u,p).map(k=>2*k),t2=c(u,t);return p.map((k,i)=>k+w*t[i]+t2[i])};
- const make=options=>{const v=new Vehicle(spec,{detail:1,...options}),clips=spec.build(v)||[];
+ const make=options=>{const v=new Vehicle(spec,{detail:1,...options});if(!options.damaged&&!options.light)tap(v,own);const clips=spec.build(v)||[];
   // Roof equipment (taxi sign, light bar): placed on the highest point of the roof, behind the windscreen.
   if(up.extra){let top=0,side=0;for(const g of v.m.groups.values())for(const p of g.positions){if(Math.abs(p[0])<.25&&Math.abs(p[2]+.2)<.3)top=Math.max(top,p[1]);if(Math.abs(p[2]+.3)<.3&&p[1]>.45&&p[1]<.75)side=Math.max(side,p[0])}up.extra(v,top,side)}return {v,clips}};
  // The fit is measured on the intact model and applied as it is to its damaged states: a state that lost parts keeps the place and the scale of its master.
@@ -93,4 +123,10 @@ export function buildKit2Vehicle(id,name,bounds,state=null){const up=KIT2_UPGRAD
  const nodes=[...v.nodes.values()],meshNodes=new Set([...v.m.groups.values()].filter(g=>g.indices.length).map(g=>g.garment));
  const info={schema:'warlike.vehicle.v1',id:'warlike-kit2-'+id,name,...(state?{state,variantOf:'warlike-kit2-'+id}:{}),rebuiltFrom:up.base.id,replaces:'assets/procedural/warlike/'+id+'.json',fictional:true,units:'metres',facing:'+Z',
   parts:nodes.filter(n=>meshNodes.has(n.name)).map(n=>n.name),sockets:nodes.filter(n=>n.name.startsWith('Socket_')).map(n=>n.name),clips:scaled.map(c=>c.name),scale:[+sx.toFixed(4),+s.toFixed(4),+s.toFixed(4)],license:'CC0-1.0',author:'WarLike Originals'};
- return {...writeVehicleGlb({name,vehicle:v,clips:scaled,extras:{warlikeVehicle:info}}),info}}
+ // A static regeneration of the model is carried with it, so it opens again in the procedural editor.
+ let proc=null;
+ if(!state)try{const {recipe}=recipeFromTrace({trace:own,fits,nodes:[...master.v.nodes.values()],matInfo:master.v.matInfo,bounds,name,category:up.base.category||'Props',size:posedBounds(v).size});
+  proc={schema:'warlike.procedural.v1',kind:'regeneration-statique',of:info.id,
+   note:"Régénération statique de la géométrie au repos. Le modèle livré garde ses nœuds, ses animations, ses sockets et ses états ; la recette, elle, n'en produit aucun.",
+   recipe,values:{}}}catch{proc=null}
+ return {...writeVehicleGlb({name,vehicle:v,clips:scaled,extras:{warlikeVehicle:info,...(proc?{warlikeProcedural:proc}:{})}}),info,recipe:proc&&proc.recipe,...(trace?{fits,nodes:[...master.v.nodes.values()],matInfo:master.v.matInfo,spec}:{})}}

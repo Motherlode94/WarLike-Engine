@@ -134,3 +134,31 @@ test('a script animating a parameter keeps a bounded number of models (older one
  assert.ok(session()-before<=65,'models kept: '+(session()-before));
  assert.ok(model3dById(o.model3dId),'the model in use is never released');
 });
+
+test('loft: ordered sections, parameter expressions, caps, transforms and GLB recipe roundtrip',()=>{
+ const ring=y=>[[-1,y,-1],[-1,y,1],[1,y,1],[1,y,-1]];
+ const part={type:'loft',sections:[ring(0),ring('height')],color:'#abcdef'};
+ const r=recipe([part],[{id:'height',value:2,min:1,max:4}]);
+ const mesh=buildProceduralMesh(r);
+ assert.deepEqual(mesh.bounds.size,[2,2,2]);assert.equal(mesh.vertexCount,48);
+ assert.equal(outward(mesh,[0,1,0]),0);
+ assert.deepEqual(buildProceduralMesh(r,{height:4}).bounds.size,[2,4,2]);
+ assert.equal(buildProceduralMesh(recipe([{...part,sections:[ring(0),ring(2)],caps:false}])).vertexCount,24);
+ assert.equal(buildProceduralMesh(recipe([{...part,sections:[ring(0),ring(2)],closed:false}])).vertexCount,18);
+ assert.deepEqual(buildProceduralMesh(recipe([{...part,sections:[ring(0),ring(2)],at:[3,0,0],scale:[2,1,1]}])).bounds.min,[1,0,-1]);
+ const glb=proceduralMeshToGlb(mesh,{recipe:r});
+ assert.deepEqual(proceduralRecipeOfGlb(glb).recipe,r);
+ assert.ok(parseGlb(glb).parts.length);
+});
+test('loft: malformed topology, invalid expressions and cumulative mesh limits are rejected',()=>{
+ const ring=[[0,0,0],[1,0,0],[0,0,1]],top=ring.map(([x,y,z])=>[x,y+1,z]);
+ const valid={type:'loft',sections:[ring,top]};
+ for(const sections of [[],[ring],[ring,top.slice(1)],[ring,[[0,0,0],[1,0,0],[0,1]]],[ring,[[0,0,0],[1,0,0],[0,0,null]]],Array(257).fill(ring),Array(2).fill(Array(257).fill([0,0,0]))]){
+  assert.throws(()=>validateRecipe(recipe([{...valid,sections}])),/Loft/);
+ }
+ assert.throws(()=>validateRecipe(recipe([{...valid,closed:'false'}])),/Loft/);
+ assert.throws(()=>buildProceduralMesh(recipe([{...valid,sections:[ring,[[0,0,0],[1,0,0],[0,'1/0',1]]]}])),/non fini/);
+ const large=Array.from({length:256},(_,j)=>Array.from({length:256},(_,i)=>[Math.cos(i*Math.PI/128),j,Math.sin(i*Math.PI/128)]));
+ assert.throws(()=>buildProceduralMesh(recipe([{type:'loft',sections:large}])),/trop détaillé/);
+ assert.throws(()=>buildProceduralMesh(recipe([{type:'repeat',count:512,part:{type:'loft',sections:Array.from({length:30},(_,y)=>ring.map(([x,_,z])=>[x,y,z]))}}])),/trop détaillé/);
+});

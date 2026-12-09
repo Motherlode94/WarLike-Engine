@@ -1,0 +1,63 @@
+{
+ "schema": "warlike.procedural.v1",
+ "name": "Anvil",
+ "category": "Props",
+ "seed": 1,
+ "params": [],
+ "parts": [
+  {
+   "type": "cylinder",
+   "radius": 0.25,
+   "radiusTop": 0.2,
+   "height": 0.45,
+   "segments": 8,
+   "color": "#4f3720"
+  },
+  {
+   "type": "box",
+   "size": [
+    0.22,
+    0.2,
+    0.18
+   ],
+   "at": [
+    0,
+    0.55,
+    0
+   ],
+   "color": "#3f4247"
+  },
+  {
+   "type": "box",
+   "size": [
+    0.6,
+    0.14,
+    0.22
+   ],
+   "at": [
+    0,
+    0.71,
+    0
+   ],
+   "color": "#3f4247"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.1,
+   "radiusTop": 0,
+   "height": 0.25,
+   "segments": 6,
+   "rotate": [
+    0,
+    0,
+    -90
+   ],
+   "at": [
+    0.3,
+    0.71,
+    0
+   ],
+   "color": "#3f4247"
+  }
+ ]
+}

@@ -1,0 +1,84 @@
+{
+ "schema": "warlike.procedural.v1",
+ "name": "Magic Crystal",
+ "category": "Props",
+ "seed": 1,
+ "params": [],
+ "parts": [
+  {
+   "type": "cylinder",
+   "radius": 0.45,
+   "radiusTop": 0,
+   "height": 1.6,
+   "segments": 6,
+   "at": [
+    0,
+    0.5,
+    0
+   ],
+   "color": "#5fc6d9"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.45,
+   "radiusTop": 0,
+   "height": 0.5,
+   "segments": 6,
+   "rotate": [
+    180,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0.5,
+    0
+   ],
+   "color": "#2f8ea3"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.18,
+   "radiusTop": 0,
+   "height": 0.8,
+   "segments": 5,
+   "rotate": [
+    0,
+    0,
+    25
+   ],
+   "at": [
+    0.4,
+    0,
+    0.1
+   ],
+   "color": "#5fc6d9"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.15,
+   "radiusTop": 0,
+   "height": 0.6,
+   "segments": 5,
+   "rotate": [
+    20,
+    0,
+    -25
+   ],
+   "at": [
+    -0.35,
+    0,
+    0.15
+   ],
+   "color": "#2f8ea3"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.7,
+   "radiusTop": 0.6,
+   "height": 0.15,
+   "segments": 8,
+   "color": "#77736a"
+  }
+ ]
+}

@@ -1,0 +1,370 @@
+{
+ "schema": "warlike.procedural.v1",
+ "name": "Scout Jeep",
+ "category": "Vehicles",
+ "seed": 1,
+ "params": [],
+ "parts": [
+  {
+   "type": "cylinder",
+   "radius": 0.42,
+   "height": 0.32,
+   "segments": 14,
+   "rotate": [
+    0,
+    0,
+    90
+   ],
+   "at": [
+    -0.69,
+    0.42,
+    -1.3
+   ],
+   "color": "#2c2e31"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.231,
+   "height": 0.35,
+   "segments": 10,
+   "rotate": [
+    0,
+    0,
+    90
+   ],
+   "at": [
+    -0.6749999999999999,
+    0.42,
+    -1.3
+   ],
+   "color": "#424a2a"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.42,
+   "height": 0.32,
+   "segments": 14,
+   "rotate": [
+    0,
+    0,
+    90
+   ],
+   "at": [
+    1.01,
+    0.42,
+    -1.3
+   ],
+   "color": "#2c2e31"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.231,
+   "height": 0.35,
+   "segments": 10,
+   "rotate": [
+    0,
+    0,
+    90
+   ],
+   "at": [
+    1.025,
+    0.42,
+    -1.3
+   ],
+   "color": "#424a2a"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.42,
+   "height": 0.32,
+   "segments": 14,
+   "rotate": [
+    0,
+    0,
+    90
+   ],
+   "at": [
+    -0.69,
+    0.42,
+    1.3
+   ],
+   "color": "#2c2e31"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.231,
+   "height": 0.35,
+   "segments": 10,
+   "rotate": [
+    0,
+    0,
+    90
+   ],
+   "at": [
+    -0.6749999999999999,
+    0.42,
+    1.3
+   ],
+   "color": "#424a2a"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.42,
+   "height": 0.32,
+   "segments": 14,
+   "rotate": [
+    0,
+    0,
+    90
+   ],
+   "at": [
+    1.01,
+    0.42,
+    1.3
+   ],
+   "color": "#2c2e31"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.231,
+   "height": 0.35,
+   "segments": 10,
+   "rotate": [
+    0,
+    0,
+    90
+   ],
+   "at": [
+    1.025,
+    0.42,
+    1.3
+   ],
+   "color": "#424a2a"
+  },
+  {
+   "type": "box",
+   "size": [
+    1.6,
+    0.55,
+    3.6
+   ],
+   "at": [
+    0,
+    0.8,
+    0
+   ],
+   "color": "#5b6337"
+  },
+  {
+   "type": "box",
+   "size": [
+    1.4,
+    0.22,
+    1.1
+   ],
+   "at": [
+    0,
+    1.18,
+    1.25
+   ],
+   "color": "#5b6337"
+  },
+  {
+   "type": "repeat",
+   "count": 2,
+   "step": [
+    0,
+    0,
+    2.6
+   ],
+   "at": [
+    0,
+    0.93,
+    -1.3
+   ],
+   "part": {
+    "type": "box",
+    "size": [
+     1.95,
+     0.08,
+     0.95
+    ],
+    "color": "#424a2a"
+   }
+  },
+  {
+   "type": "box",
+   "size": [
+    1.5,
+    0.5,
+    0.05
+   ],
+   "rotate": [
+    -12,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    1.55,
+    0.66
+   ],
+   "color": "#7fa6c2"
+  },
+  {
+   "type": "box",
+   "size": [
+    1.56,
+    0.06,
+    0.08
+   ],
+   "at": [
+    0,
+    1.8,
+    0.62
+   ],
+   "color": "#424a2a"
+  },
+  {
+   "type": "repeat",
+   "count": 2,
+   "step": [
+    0.7,
+    0,
+    0
+   ],
+   "at": [
+    -0.35,
+    1.2,
+    -0.1
+   ],
+   "part": {
+    "type": "box",
+    "size": [
+     0.5,
+     0.4,
+     0.45
+    ],
+    "color": "#a39468"
+   }
+  },
+  {
+   "type": "repeat",
+   "count": 2,
+   "step": [
+    1.4,
+    0,
+    0
+   ],
+   "at": [
+    -0.7,
+    1.07,
+    -0.75
+   ],
+   "part": {
+    "type": "cylinder",
+    "radius": 0.04,
+    "height": 0.75,
+    "segments": 5,
+    "color": "#3f4247"
+   }
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.04,
+   "height": 1.4,
+   "segments": 5,
+   "rotate": [
+    0,
+    0,
+    90
+   ],
+   "at": [
+    0.7,
+    1.82,
+    -0.75
+   ],
+   "color": "#3f4247"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.38,
+   "height": 0.24,
+   "segments": 12,
+   "rotate": [
+    90,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0.95,
+    -2.04
+   ],
+   "color": "#2c2e31"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.06,
+   "height": 0.6,
+   "segments": 6,
+   "at": [
+    0,
+    1.07,
+    -1.2
+   ],
+   "color": "#3f4247"
+  },
+  {
+   "type": "box",
+   "size": [
+    0.12,
+    0.14,
+    0.85
+   ],
+   "at": [
+    0,
+    1.72,
+    -1
+   ],
+   "color": "#3f4247"
+  },
+  {
+   "type": "box",
+   "size": [
+    1.1,
+    0.3,
+    0.03
+   ],
+   "at": [
+    0,
+    1,
+    1.81
+   ],
+   "color": "#3f4247"
+  },
+  {
+   "type": "repeat",
+   "count": 2,
+   "step": [
+    1.2,
+    0,
+    0
+   ],
+   "at": [
+    -0.6,
+    1.15,
+    1.82
+   ],
+   "part": {
+    "type": "box",
+    "size": [
+     0.16,
+     0.16,
+     0.04
+    ],
+    "color": "#efe3c6"
+   }
+  }
+ ]
+}

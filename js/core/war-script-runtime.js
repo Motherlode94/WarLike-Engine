@@ -11,6 +11,8 @@
 import {selectObjectInteraction} from './object-interaction-targeting.js';
 import {activeSelf,setActiveSelf} from './active-hierarchy.js';
 import {callTagsScript} from './object-tags.js';
+import {callMaterialsScript} from './model-material-colors.js';
+import {get3dAsset as materialAsset3d} from '../assets/catalog-3d.js';
 import {inputActionDefaults,inputActionPressed} from './input-actions.js';
 import {setAnimatorParameter,setAnimatorTrigger,resetAnimatorTrigger,playAnimatorState,crossFadeAnimator,getAnimatorParameter,animatorIsName,animatorStateInfo,setAnimatorSpeed} from './animator-graph.js';
 import {compileGDScript,compileWarScript,createWarScriptInstance,warScriptBuiltin,warScriptValue} from '../../script-editor/warscript.js';
@@ -31,7 +33,8 @@ import {setBlueprintScriptApi} from './blueprint-script-bridge.js';
 import {snapshotWarScriptFields,snapshotScriptValue,restoreScriptValue} from './script-api-oop.js';
 import {EVENT_SCRIPT_CALLS,callEventsScript,deliverScriptEvents,beginEventFrame} from './script-api-events.js';
 import {PHYSICS3D_SCRIPT_CALLS,PHYSICS3D_SCRIPT_READS,callPhysics3dScript,readPhysics3dScript} from './script-api-physics-3d.js';
-const physicsCalls=new Set(PHYSICS3D_SCRIPT_CALLS),physicsReads=new Set(PHYSICS3D_SCRIPT_READS);
+import {SOCKET2D_SCRIPT_CALLS,callSocket2dScript} from './script-api-sockets-2d.js';
+const physicsCalls=new Set(PHYSICS3D_SCRIPT_CALLS),physicsReads=new Set(PHYSICS3D_SCRIPT_READS),socket2dCalls=new Set(SOCKET2D_SCRIPT_CALLS);
 const eventCalls=new Set(EVENT_SCRIPT_CALLS);
 /**
  * @param {SceneObject} entity
@@ -142,6 +145,9 @@ export function createScriptApi(entity,ctx,clock,component,scripts=null){
  const cameraConfig=()=>three?(entity.sceneCamera3d||entity.cameraRig):entity.camera2d;
  /** @type {Record<string,[number,number,number]>} */
  const cameraFields={zoom:[.04,5,1],orthographicSize:[.5,100000,360],fieldOfView:[1,179,60],targetId:[0,Number.MAX_SAFE_INTEGER,0]};
+ // Camera 2D follow framing (scene-camera-2d.js): dead zone, look-ahead and world bounds, in world units.
+ /** @type {Record<string,[number,number,number]>} */
+ const cameraFraming2d={deadZoneWidth:[0,100000,0],deadZoneHeight:[0,100000,0],lookAheadX:[-100000,100000,0],lookAheadY:[-100000,100000,0],boundsMinX:[-1e9,1e9,0],boundsMinY:[-1e9,1e9,0],boundsMaxX:[-1e9,1e9,1920],boundsMaxY:[-1e9,1e9,1080]};
  /**
   * @param {string} name
   * @returns {any}
@@ -164,6 +170,8 @@ export function createScriptApi(entity,ctx,clock,component,scripts=null){
   if(name==='sprite.opacity')return Number(entity.spriteRenderer2d?.opacity??1);
   if(name==='sprite.enabled')return entity.spriteRenderer2d?.enabled!==false;
   if(name==='mesh.visible')return entity.visible!==false;
+  if(name.startsWith('camera.')&&Object.hasOwn(cameraFraming2d,name.slice(7))){const field=name.slice(7);return Number(cameraConfig()?.[field]??cameraFraming2d[field][2]);}
+  if(name==='camera.boundsEnabled')return cameraConfig()?.boundsEnabled===true;
   if(name.startsWith('camera.')&&Object.hasOwn(cameraFields,name.slice(7))){const field=name.slice(7);return Number(cameraConfig()?.[field]??cameraFields[field][2]);}
   if(name==='camera.mode')return String(cameraConfig()?.mode||(three?'thirdPerson':'follow'));
   if(name==='camera.distance'||name==='camera.height')return Number(cameraConfig()?.[name.slice(7)]??(name==='camera.distance'?4:.75));
@@ -199,6 +207,11 @@ export function createScriptApi(entity,ctx,clock,component,scripts=null){
    const camera=cameraConfig(),field=name.slice(7);if(!camera)throw Error('Composant caméra absent.');
    if(field==='mode'){if(!(three?['firstPerson','thirdPerson',...(entity.sceneCamera3d?['fixed','follow','isometric','strategy']:[])]:['fixed','follow',...(entity.camera2d?['strategy']:[])]).includes(value))throw Error('Mode caméra invalide.');camera.mode=value;return;}
    if(field==='distance'||field==='height'){if(!three)throw Error('Propriété caméra 3D requise.');camera[field]=bounded(value,field==='height'?-10:.1,100);return;}
+   if(Object.hasOwn(cameraFraming2d,field)||field==='boundsEnabled'){
+    if(three)throw Error('Propriété de la Camera 2D : '+field+'.');
+    if(field==='boundsEnabled'){warScriptValue('bool',value);camera.boundsEnabled=value;return;}
+    camera[field]=bounded(value,cameraFraming2d[field][0],cameraFraming2d[field][1]);return;
+   }
    if(Object.hasOwn(cameraFields,field)){
     if(three&&field==='zoom'||!three&&field==='fieldOfView')throw Error('Propriété caméra incompatible avec la dimension.');
     if(field==='targetId'){if(!Number.isSafeInteger(value)||value<0||value!==0&&!ctx.entities.some(o=>o!==entity&&o.id===value))throw Error('Cible caméra absente.');camera.targetId=value;return;}
@@ -246,6 +259,7 @@ export function createScriptApi(entity,ctx,clock,component,scripts=null){
   if(prefabCalls.has(name))return callPrefabScript(entity,ctx,name,args);
   if(eventCalls.has(name))return callEventsScript(entity,ctx,component,name,args);
   if(physicsCalls.has(name))return callPhysics3dScript(entity,ctx,name,args,clock.delta);
+  if(socket2dCalls.has(name))return callSocket2dScript(entity,ctx,name,args);
   if(name==='Scene.Load'||name==='Scene.Restart'){
    if(name==='Scene.Load'&&(args.length!==1||typeof args[0]!=='string')||name==='Scene.Restart'&&args.length)throw Error('Arguments scène invalides.');
    const id=name==='Scene.Load'?args[0]:ctx.project?.activeSceneId;
@@ -285,6 +299,8 @@ export function createScriptApi(entity,ctx,clock,component,scripts=null){
    if(['SetTrigger','ResetTrigger'].includes(method)){if(args.length!==1)throw Error(method+' attend un nom de paramètre.');const accepted=(method==='SetTrigger'?setAnimatorTrigger:resetAnimatorTrigger)(entity,key(args[0]));if(!accepted)throw Error('Trigger Animator invalide.');return null;}const valid=method==='SetBool'?typeof args[1]==='boolean':method==='SetInteger'?Number.isInteger(args[1]):method==='SetFloat'&&typeof args[1]==='number'&&Number.isFinite(args[1]);if(args.length!==2||!valid||!setAnimatorParameter(entity,key(args[0]),args[1]))throw Error('Paramètre Animator ou type incompatible.');return null;}
   // Particle System, same calls from WarScript, JavaScript and TypeScript.
   if(name.startsWith('Tags.'))return callTagsScript(entity,ctx,name.slice(5),args,{setActive:setActiveSelf});
+  // Colours per material name of this object's 3D model (a faction, a team, a paint job).
+  if(name.startsWith('Materials.'))return callMaterialsScript(entity,name.slice(10),args,e=>materialAsset3d(e.model3dId||e.assetId));
   if(name.startsWith('Particles.')){const method=name.slice(10);if(!entity.particleSystem)throw Error('Composant Particle System absent.');if(method==='Play'){if(args.length)throw Error('Particles.Play n’attend aucun argument.');playParticleSystem(entity);return null}if(method==='Stop'){if(args.length)throw Error('Particles.Stop n’attend aucun argument.');stopParticleSystem(entity);return null}if(method==='Emit'){if(args.length!==1||!Number.isFinite(args[0])||args[0]<1||args[0]>1600)throw Error('Particles.Emit attend un nombre de 1 à 1600.');emitParticles(entity,args[0]);return null}throw Error('Méthode Particles inconnue : '+method)}
   if(name==='gameObject.SetActive'){if(args.length!==1)throw Error('SetActive attend un booléen.');write('gameObject.active',args[0]);return null}
   if(name==='Log'||name==='Debug.Log'){if(args.length!==1)throw Error('Log attend une valeur.');ctx.log?.(String(args[0]),'info',entity);return null}

@@ -1,0 +1,67 @@
+{
+ "schema": "warlike.procedural.v1",
+ "name": "Cave Entrance",
+ "category": "Nature",
+ "seed": 31,
+ "params": [],
+ "parts": [
+  {
+   "type": "sphere",
+   "radius": 3,
+   "segments": 10,
+   "rings": 6,
+   "noise": 0.15,
+   "squash": [
+    1.2,
+    0.8,
+    0.8
+   ],
+   "at": [
+    0,
+    0.8,
+    -1
+   ],
+   "color": "#6d7073"
+  },
+  {
+   "type": "box",
+   "size": [
+    2,
+    2.4,
+    1.6
+   ],
+   "at": [
+    0,
+    1.2,
+    1
+   ],
+   "color": "#1e1c1a"
+  },
+  {
+   "type": "sphere",
+   "radius": 1.2,
+   "segments": 8,
+   "rings": 5,
+   "noise": 0.2,
+   "at": [
+    -2.2,
+    0.4,
+    1.2
+   ],
+   "color": "#8a8d8f"
+  },
+  {
+   "type": "sphere",
+   "radius": 0.9,
+   "segments": 7,
+   "rings": 5,
+   "noise": 0.2,
+   "at": [
+    2,
+    0.3,
+    1.4
+   ],
+   "color": "#8a8d8f"
+  }
+ ]
+}

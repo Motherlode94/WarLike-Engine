@@ -23,8 +23,6 @@ La licence indiquée correspond aux **archives précises incluses**, pas à tout
 
 | Projet | Rôle | Licence / source |
 | --- | --- | --- |
-| Phaser | `Clamp` 3.90.0 adapté en module ES ; dépendance également déclarée pour les vues expérimentales | [MIT, notice vendue](vendor/phaser/LICENSE.md) · [Phaser officiel](https://github.com/phaserjs/phaser) |
-| Three.js | Dépendance des vues 3D expérimentales ; le viewport principal utilise le renderer WebGL WarLike | [MIT](https://github.com/mrdoob/three.js/blob/dev/LICENSE) |
 | Rapier | Physique 3D optionnelle | [Apache-2.0](https://github.com/dimforge/rapier.js) |
 | Blender | Conversion FBX / OBJ / glTF pendant l’import, avec scripts Python du projet | [GPL, projet officiel](https://www.blender.org/about/license/) ; Blender n’est pas distribué avec le jeu |
 | Pillow | Traitement des textures pendant l’import | [HPND](https://github.com/python-pillow/Pillow) |

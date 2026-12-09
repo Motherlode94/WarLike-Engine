@@ -1,0 +1,26 @@
+name: Prototype Script Runtime Acceptance
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  prototype-scripts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock
+      - run: npm run build:runtime
+      - run: bash .github/scripts/install-chromium.sh
+      - run: node --test tests/gp13-platformer-runtime.test.mjs
+      - run: node scripts/test-gp13-prototype-export.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prototype-script-runtime
+          path: .validation-tools/gp13-prototypes/
+          if-no-files-found: warn

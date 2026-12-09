@@ -1,0 +1,1693 @@
+{
+ "schema": "warlike.master-models.v1",
+ "collection": "WarLike Originals",
+ "units": "metres",
+ "facing": "+Z",
+ "up": "+Y",
+ "origin": "on the ground, on the landing gear",
+ "spritePixelsPerMetre": 32,
+ "bodyMotion": "in place: no clip moves Hull; the engine flies the aircraft",
+ "recolourable": [
+  "Paint1",
+  "Paint2",
+  "Paint3",
+  "Insignia"
+ ],
+ "maskEncoding": "masks/<view>/<id>.png has the size of the sprite: R, G, B = coverage of Paint1, Paint2, Paint3; Insignia = white (min of R, G, B)",
+ "palettes": {
+  "faction · RDC (Garde de Fluvia)": {
+   "Paint1": "#566a3c",
+   "Paint2": "#3d512e",
+   "Paint3": "#767648",
+   "Insignia": "#2a8fd0"
+  },
+  "faction · France (Brigade Hexa)": {
+   "Paint1": "#5c663b",
+   "Paint2": "#434e2d",
+   "Paint3": "#7c7247",
+   "Insignia": "#27408b"
+  },
+  "faction · États-Unis (Coalition Atlas)": {
+   "Paint1": "#baa273",
+   "Paint2": "#997e55",
+   "Paint3": "#d2c196",
+   "Insignia": "#b5412f"
+  },
+  "faction · Russie (Front Boréal)": {
+   "Paint1": "#dbdfdc",
+   "Paint2": "#b0b9b9",
+   "Paint3": "#eceeeb",
+   "Insignia": "#c0392b"
+  },
+  "faction · Chine (Armée du Jade)": {
+   "Paint1": "#6b767b",
+   "Paint2": "#4e595f",
+   "Paint3": "#889399",
+   "Insignia": "#d4a017"
+  },
+  "faction · Ukraine (Garde des Steppes)": {
+   "Paint1": "#656f3c",
+   "Paint2": "#4f5830",
+   "Paint3": "#827947",
+   "Insignia": "#e0b21c"
+  },
+  "faction · Japon (Force Akatsu)": {
+   "Paint1": "#5c6a3a",
+   "Paint2": "#43512c",
+   "Paint3": "#7c7646",
+   "Insignia": "#c8102e"
+  },
+  "terrain · forêt": {
+   "Paint1": "#5d6a3f",
+   "Paint2": "#404d2e",
+   "Paint3": "#84784c"
+  },
+  "terrain · désert": {
+   "Paint1": "#b9a274",
+   "Paint2": "#977d55",
+   "Paint3": "#d3c399"
+  },
+  "terrain · urbain": {
+   "Paint1": "#767b7c",
+   "Paint2": "#54595b",
+   "Paint3": "#999e9f"
+  },
+  "terrain · hiver": {
+   "Paint1": "#dde0dd",
+   "Paint2": "#b2baba",
+   "Paint3": "#eeefec"
+  },
+  "état · usé": {
+   "Paint1": "#6b6a57",
+   "Paint2": "#55564a",
+   "Paint3": "#7d7a66"
+  },
+  "état · boue": {
+   "Paint1": "#5c5138",
+   "Paint2": "#4a4130",
+   "Paint3": "#6b5d42"
+  },
+  "teinte · noir": {
+   "Paint1": "#2a2c2f",
+   "Paint2": "#1a1b1d",
+   "Paint3": "#3b3e42"
+  },
+  "teinte · bleu": {
+   "Paint1": "#2f4a6b",
+   "Paint2": "#1f3550",
+   "Paint3": "#4a6a8c"
+  }
+ },
+ "controllers": [
+  {
+   "id": "warlike-vehicle-controller-transport-helicopter",
+   "states": [
+    "Idle",
+    "RotorSpin",
+    "TailRotorSpin",
+    "DoorsOpen",
+    "GearUp"
+   ],
+   "parameters": [
+    {
+     "name": "rotorSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "tailRotorSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "doorsOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "gearUp",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-attack-helicopter",
+   "states": [
+    "Idle",
+    "RotorSpin",
+    "TailRotorSpin",
+    "GunSweep"
+   ],
+   "parameters": [
+    {
+     "name": "rotorSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "tailRotorSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "gunSweep",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-fighter-jet",
+   "states": [
+    "Idle",
+    "CanopyOpen",
+    "GearUp",
+    "ElevatorsTilt"
+   ],
+   "parameters": [
+    {
+     "name": "canopyOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "gearUp",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "elevatorsTilt",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-cargo-plane",
+   "states": [
+    "Idle",
+    "PropSpin",
+    "RampOpen",
+    "FlapsDown",
+    "RudderTurn",
+    "GearUp"
+   ],
+   "parameters": [
+    {
+     "name": "propSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "rampOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "flapsDown",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "rudderTurn",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "gearUp",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-recon-drone",
+   "states": [
+    "Idle",
+    "PropSpin",
+    "SensorScan"
+   ],
+   "parameters": [
+    {
+     "name": "propSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "sensorScan",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  }
+ ],
+ "models": [
+  {
+   "id": "warlike-aircraft-transport-helicopter",
+   "name": "Hélicoptère de transport",
+   "category": "Vehicles",
+   "role": "transport-helicopter",
+   "glb": {
+    "url": "./assets/free/warlike/military-aircraft/transport-helicopter.glb",
+    "bytes": 247860,
+    "sha256": "c5a7dd3988cee999eeb9b2bf5e881f434b980d374d1bea552d8aba41e275a9c6",
+    "triangles": 4360
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/military-aircraft/lod1/transport-helicopter.glb",
+     "bytes": 141068,
+     "sha256": "8beee86cdef2edc557a5e11b35b3259be3a2a9ecdc2079d894ad8f0dadce3ddd",
+     "triangles": 2390
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/military-aircraft/lod2/transport-helicopter.glb",
+     "bytes": 74040,
+     "sha256": "d9ed1d50566779b9944574001bfb3b2cb395a94a36194a911673e0a2ba77fcfc",
+     "triangles": 1136
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/military-aircraft/damaged/transport-helicopter.glb",
+    "bytes": 220708,
+    "sha256": "c1465b2f974d81a78bf3d6cd202b01b70f29adb8c443a0c310af887aac066c36"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-aircraft/damaged-light/transport-helicopter.glb",
+    "bytes": 238104,
+    "sha256": "e24e3e82aa890ccb64987c17d35471ef213fec9a91c9e5419904b231ed86674d",
+    "triangles": 4168
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-aircraft/transport-helicopter.glb",
+     "sha256": "c5a7dd3988cee999eeb9b2bf5e881f434b980d374d1bea552d8aba41e275a9c6",
+     "triangles": 4360
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-aircraft/damaged-light/transport-helicopter.glb",
+     "sha256": "e24e3e82aa890ccb64987c17d35471ef213fec9a91c9e5419904b231ed86674d",
+     "triangles": 4168
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-aircraft/damaged/transport-helicopter.glb",
+     "sha256": "c1465b2f974d81a78bf3d6cd202b01b70f29adb8c443a0c310af887aac066c36",
+     "triangles": 3976
+    }
+   },
+   "size": {
+    "width": 14.4,
+    "height": 4.55,
+    "length": 17.75
+   },
+   "bounds": {
+    "min": [
+     -7.2,
+     0,
+     -9.65
+    ],
+    "max": [
+     7.2,
+     4.55,
+     8.1
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Rotor",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      4.35,
+      0.9
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "TailRotor",
+     "parent": "Hull",
+     "pivot": [
+      0.34,
+      3.3,
+      -8.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_L",
+     "parent": "Hull",
+     "pivot": [
+      1.42,
+      2.1,
+      1.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Gear_L",
+     "parent": "Hull",
+     "pivot": [
+      1.5,
+      1,
+      -0.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.42,
+      2.1,
+      1.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Gear_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.5,
+      1,
+      -0.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Gear_N",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.2,
+      3.9
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Pilot",
+     "parent": "Hull",
+     "pivot": [
+      0.5,
+      2,
+      4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Copilot",
+     "parent": "Hull",
+     "pivot": [
+      -0.5,
+      2,
+      4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passengers",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.4,
+      0.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Hoist",
+     "parent": "Hull",
+     "pivot": [
+      1.9,
+      3,
+      2.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0.9,
+      3.7,
+      -2
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "RotorSpin",
+     "duration": 0.5,
+     "loop": true,
+     "nodes": [
+      "Rotor"
+     ]
+    },
+    {
+     "name": "TailRotorSpin",
+     "duration": 0.3,
+     "loop": true,
+     "nodes": [
+      "TailRotor"
+     ]
+    },
+    {
+     "name": "DoorsOpen",
+     "duration": 1.2,
+     "loop": false,
+     "nodes": [
+      "Door_L",
+      "Door_R"
+     ]
+    },
+    {
+     "name": "GearUp",
+     "duration": 2,
+     "loop": false,
+     "nodes": [
+      "Gear_N",
+      "Gear_L",
+      "Gear_R"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint3",
+     "color": "#7a7450"
+    },
+    {
+     "name": "Paint2",
+     "color": "#3d452c"
+    },
+    {
+     "name": "Paint1",
+     "color": "#5a6240"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Insignia",
+     "color": "#c9c4b0"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-transport-helicopter",
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/military-aircraft/side/transport-helicopter.png",
+     "width": 568,
+     "height": 163,
+     "mask": "./assets/free/warlike/military-aircraft/masks/side/transport-helicopter.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/military-aircraft/top/transport-helicopter.png",
+     "width": 462,
+     "height": 568,
+     "mask": "./assets/free/warlike/military-aircraft/masks/top/transport-helicopter.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/military-aircraft/iso/transport-helicopter.png",
+     "width": 406,
+     "height": 275,
+     "mask": "./assets/free/warlike/military-aircraft/masks/iso/transport-helicopter.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-aircraft-attack-helicopter",
+   "name": "Hélicoptère d'attaque",
+   "category": "Vehicles",
+   "role": "attack-helicopter",
+   "glb": {
+    "url": "./assets/free/warlike/military-aircraft/attack-helicopter.glb",
+    "bytes": 215180,
+    "sha256": "733a204ce12cee0940f2f4207938285c99c5485745857e047a99587751659212",
+    "triangles": 4008
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/military-aircraft/lod1/attack-helicopter.glb",
+     "bytes": 137292,
+     "sha256": "73abb80465f5b83facdd87afd06a0ad9ee1bdf4a13ebcd2e440bffdf9f448525",
+     "triangles": 2500
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/military-aircraft/lod2/attack-helicopter.glb",
+     "bytes": 59756,
+     "sha256": "dfd3b2e3696c9417466525ae2f4a3d08222abe520c9c6c9ae3074ff871c0a796",
+     "triangles": 984
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/military-aircraft/damaged/attack-helicopter.glb",
+    "bytes": 166124,
+    "sha256": "70aa35f7281e709cd7f3c69119ad4c120e25dc57cd5cf36c7f5c52ad04ed8930"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-aircraft/damaged-light/attack-helicopter.glb",
+    "bytes": 199864,
+    "sha256": "3f1aa05efbad6ae8aca5bfdeef9271c49d278db4997fac9089053a23b56a496c",
+    "triangles": 3680
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-aircraft/attack-helicopter.glb",
+     "sha256": "733a204ce12cee0940f2f4207938285c99c5485745857e047a99587751659212",
+     "triangles": 4008
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-aircraft/damaged-light/attack-helicopter.glb",
+     "sha256": "3f1aa05efbad6ae8aca5bfdeef9271c49d278db4997fac9089053a23b56a496c",
+     "triangles": 3680
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-aircraft/damaged/attack-helicopter.glb",
+     "sha256": "70aa35f7281e709cd7f3c69119ad4c120e25dc57cd5cf36c7f5c52ad04ed8930",
+     "triangles": 3112
+    }
+   },
+   "size": {
+    "width": 13,
+    "height": 4.473,
+    "length": 15.65
+   },
+   "bounds": {
+    "min": [
+     -6.5,
+     0.017,
+     -8.55
+    ],
+    "max": [
+     6.5,
+     4.49,
+     7.1
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Rotor",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.85,
+      0.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "TailRotor",
+     "parent": "Hull",
+     "pivot": [
+      0.3,
+      3.3,
+      -7.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Missile_L",
+     "parent": "Hull",
+     "pivot": [
+      2.5,
+      1.5,
+      1.9
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Missile_R",
+     "parent": "Hull",
+     "pivot": [
+      -2.5,
+      1.5,
+      1.9
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Gun",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.25,
+      5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Muzzle",
+     "parent": "Gun",
+     "pivot": [
+      0,
+      1.08,
+      6.45
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Pilot",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.3,
+      2.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Gunner",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.9,
+      3.7
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      1,
+      3.05,
+      -1.9
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "RotorSpin",
+     "duration": 0.45,
+     "loop": true,
+     "nodes": [
+      "Rotor"
+     ]
+    },
+    {
+     "name": "TailRotorSpin",
+     "duration": 0.28,
+     "loop": true,
+     "nodes": [
+      "TailRotor"
+     ]
+    },
+    {
+     "name": "GunSweep",
+     "duration": 4,
+     "loop": true,
+     "nodes": [
+      "Gun"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint3",
+     "color": "#7a7450"
+    },
+    {
+     "name": "Paint2",
+     "color": "#3d452c"
+    },
+    {
+     "name": "Paint1",
+     "color": "#5a6240"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "Insignia",
+     "color": "#c9c4b0"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-attack-helicopter",
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/military-aircraft/side/attack-helicopter.png",
+     "width": 501,
+     "height": 146,
+     "mask": "./assets/free/warlike/military-aircraft/masks/side/attack-helicopter.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/military-aircraft/top/attack-helicopter.png",
+     "width": 417,
+     "height": 501,
+     "mask": "./assets/free/warlike/military-aircraft/masks/top/attack-helicopter.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/military-aircraft/iso/attack-helicopter.png",
+     "width": 352,
+     "height": 259,
+     "mask": "./assets/free/warlike/military-aircraft/masks/iso/attack-helicopter.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-aircraft-fighter-jet",
+   "name": "Avion de chasse",
+   "category": "Vehicles",
+   "role": "fighter",
+   "glb": {
+    "url": "./assets/free/warlike/military-aircraft/fighter-jet.glb",
+    "bytes": 270172,
+    "sha256": "765fdb51f31c933241aacc6ef7a11d257e3e7a9cae183d6ac5c1ff76dd6034da",
+    "triangles": 4768
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/military-aircraft/lod1/fighter-jet.glb",
+     "bytes": 189372,
+     "sha256": "b147ddf7512d241099a925cc7b77469476c56f1089027d9e6875cdf8fd600c76",
+     "triangles": 3266
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/military-aircraft/lod2/fighter-jet.glb",
+     "bytes": 54512,
+     "sha256": "11199fb94894fe11083204e8c37ab76f89d8f2e4a311c3b595e63796244ba369",
+     "triangles": 772
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/military-aircraft/damaged/fighter-jet.glb",
+    "bytes": 215000,
+    "sha256": "f53391d34d634d9afebcfaa3a735ae24684b44d2ab20e8b52a2ec22e9eb22a1d"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-aircraft/damaged-light/fighter-jet.glb",
+    "bytes": 259500,
+    "sha256": "a735c7cb56b4940c46d338bc59447c4daa3a69f1a1ed72cea2d71d90c6a43109",
+    "triangles": 4520
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-aircraft/fighter-jet.glb",
+     "sha256": "765fdb51f31c933241aacc6ef7a11d257e3e7a9cae183d6ac5c1ff76dd6034da",
+     "triangles": 4768
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-aircraft/damaged-light/fighter-jet.glb",
+     "sha256": "a735c7cb56b4940c46d338bc59447c4daa3a69f1a1ed72cea2d71d90c6a43109",
+     "triangles": 4520
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-aircraft/damaged/fighter-jet.glb",
+     "sha256": "f53391d34d634d9afebcfaa3a735ae24684b44d2ab20e8b52a2ec22e9eb22a1d",
+     "triangles": 3776
+    }
+   },
+   "size": {
+    "width": 10.68,
+    "height": 4.8,
+    "length": 15.82
+   },
+   "bounds": {
+    "min": [
+     -5.34,
+     0,
+     -7.52
+    ],
+    "max": [
+     5.34,
+     4.8,
+     8.3
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Canopy",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.62,
+      2.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Elevator_L",
+     "parent": "Hull",
+     "pivot": [
+      0.7,
+      2,
+      -5.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Gear_L",
+     "parent": "Hull",
+     "pivot": [
+      1.5,
+      1.5,
+      -1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Missile_L",
+     "parent": "Hull",
+     "pivot": [
+      2.4,
+      1.6,
+      -0.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Elevator_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.7,
+      2,
+      -5.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Gear_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.5,
+      1.5,
+      -1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Missile_R",
+     "parent": "Hull",
+     "pivot": [
+      -2.4,
+      1.6,
+      -0.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Gear_N",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.4,
+      4.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Pilot",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.2,
+      3.7
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2,
+      -7.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Muzzle",
+     "parent": "Hull",
+     "pivot": [
+      0.5,
+      2.2,
+      5.6
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "CanopyOpen",
+     "duration": 1.4,
+     "loop": false,
+     "nodes": [
+      "Canopy"
+     ]
+    },
+    {
+     "name": "GearUp",
+     "duration": 2,
+     "loop": false,
+     "nodes": [
+      "Gear_N",
+      "Gear_L",
+      "Gear_R"
+     ]
+    },
+    {
+     "name": "ElevatorsTilt",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Elevator_L",
+      "Elevator_R"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint2",
+     "color": "#3d452c"
+    },
+    {
+     "name": "Paint1",
+     "color": "#5a6240"
+    },
+    {
+     "name": "Paint3",
+     "color": "#7a7450"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Insignia",
+     "color": "#c9c4b0"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-fighter-jet",
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/military-aircraft/side/fighter-jet.png",
+     "width": 507,
+     "height": 160,
+     "mask": "./assets/free/warlike/military-aircraft/masks/side/fighter-jet.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/military-aircraft/top/fighter-jet.png",
+     "width": 343,
+     "height": 507,
+     "mask": "./assets/free/warlike/military-aircraft/masks/top/fighter-jet.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/military-aircraft/iso/fighter-jet.png",
+     "width": 413,
+     "height": 278,
+     "mask": "./assets/free/warlike/military-aircraft/masks/iso/fighter-jet.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-aircraft-cargo-plane",
+   "name": "Avion de transport",
+   "category": "Vehicles",
+   "role": "cargo-plane",
+   "glb": {
+    "url": "./assets/free/warlike/military-aircraft/cargo-plane.glb",
+    "bytes": 260732,
+    "sha256": "28776d747e00e83cee37728064a014d811d66a2225f2469ebe649ccf36a6b157",
+    "triangles": 4632
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/military-aircraft/lod1/cargo-plane.glb",
+     "bytes": 165004,
+     "sha256": "afbb71210b61d3cd51a266a799540fc5887dce913a5b9e2955804f5d86c2802e",
+     "triangles": 2828
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/military-aircraft/lod2/cargo-plane.glb",
+     "bytes": 106616,
+     "sha256": "71ec45b148c50a19f27e4f64a7016f33dd7cb46955395e089a454af9141d50f6",
+     "triangles": 1684
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/military-aircraft/damaged/cargo-plane.glb",
+    "bytes": 224648,
+    "sha256": "0f993820a25b066eff4faff5ddba273c4d8e7fa25c7a26234ff068fce9f554ef"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-aircraft/damaged-light/cargo-plane.glb",
+    "bytes": 246076,
+    "sha256": "2e6694da03bd474b6d53412495c7b77bffcdd76709097fd8492a80bf0d05a2c5",
+    "triangles": 4312
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-aircraft/cargo-plane.glb",
+     "sha256": "28776d747e00e83cee37728064a014d811d66a2225f2469ebe649ccf36a6b157",
+     "triangles": 4632
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-aircraft/damaged-light/cargo-plane.glb",
+     "sha256": "2e6694da03bd474b6d53412495c7b77bffcdd76709097fd8492a80bf0d05a2c5",
+     "triangles": 4312
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-aircraft/damaged/cargo-plane.glb",
+     "sha256": "0f993820a25b066eff4faff5ddba273c4d8e7fa25c7a26234ff068fce9f554ef",
+     "triangles": 4056
+    }
+   },
+   "size": {
+    "width": 26.9,
+    "height": 8.67,
+    "length": 23.9
+   },
+   "bounds": {
+    "min": [
+     -13.45,
+     0,
+     -12.4
+    ],
+    "max": [
+     13.45,
+     8.67,
+     11.5
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Flap_L",
+     "parent": "Hull",
+     "pivot": [
+      5,
+      4.7,
+      -0.45
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Prop_1",
+     "parent": "Hull",
+     "pivot": [
+      4.6,
+      4.35,
+      3.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Prop_2",
+     "parent": "Hull",
+     "pivot": [
+      8.6,
+      4.35,
+      3.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Flap_R",
+     "parent": "Hull",
+     "pivot": [
+      -5,
+      4.7,
+      -0.45
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Prop_3",
+     "parent": "Hull",
+     "pivot": [
+      -4.6,
+      4.35,
+      3.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Prop_4",
+     "parent": "Hull",
+     "pivot": [
+      -8.6,
+      4.35,
+      3.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Rudder",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      6.6,
+      -11.45
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Gear_N",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.4,
+      8.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Ramp",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.55,
+      -3.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Pilot",
+     "parent": "Hull",
+     "pivot": [
+      0.6,
+      3.6,
+      9
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.6,
+      2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passengers",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.6,
+      0
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Drop",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.6,
+      -6
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "PropSpin",
+     "duration": 0.4,
+     "loop": true,
+     "nodes": [
+      "Prop_1",
+      "Prop_2",
+      "Prop_3",
+      "Prop_4"
+     ]
+    },
+    {
+     "name": "RampOpen",
+     "duration": 2.5,
+     "loop": false,
+     "nodes": [
+      "Ramp"
+     ]
+    },
+    {
+     "name": "FlapsDown",
+     "duration": 2,
+     "loop": false,
+     "nodes": [
+      "Flap_L",
+      "Flap_R"
+     ]
+    },
+    {
+     "name": "RudderTurn",
+     "duration": 4,
+     "loop": true,
+     "nodes": [
+      "Rudder"
+     ]
+    },
+    {
+     "name": "GearUp",
+     "duration": 2,
+     "loop": false,
+     "nodes": [
+      "Gear_N"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#5a6240"
+    },
+    {
+     "name": "Paint2",
+     "color": "#3d452c"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Paint3",
+     "color": "#7a7450"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    },
+    {
+     "name": "Insignia",
+     "color": "#c9c4b0"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-cargo-plane",
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/military-aircraft/side/cargo-plane.png",
+     "width": 765,
+     "height": 291,
+     "mask": "./assets/free/warlike/military-aircraft/masks/side/cargo-plane.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/military-aircraft/top/cargo-plane.png",
+     "width": 861,
+     "height": 766,
+     "mask": "./assets/free/warlike/military-aircraft/masks/top/cargo-plane.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/military-aircraft/iso/cargo-plane.png",
+     "width": 715,
+     "height": 525,
+     "mask": "./assets/free/warlike/military-aircraft/masks/iso/cargo-plane.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-aircraft-recon-drone",
+   "name": "Drone de reconnaissance",
+   "category": "Vehicles",
+   "role": "drone",
+   "glb": {
+    "url": "./assets/free/warlike/military-aircraft/recon-drone.glb",
+    "bytes": 84264,
+    "sha256": "f49f1693bcdfd6eae04cb5e1832400cadd7fcad0f250a0d98dd200d40ded942d",
+    "triangles": 1492
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/military-aircraft/lod1/recon-drone.glb",
+     "bytes": 74532,
+     "sha256": "9ffc5aca5bb4a07be82fda31fab00abf62eafc78437bf34aabcdf0306f750462",
+     "triangles": 1266
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/military-aircraft/lod2/recon-drone.glb",
+     "bytes": 35928,
+     "sha256": "becd12bfec52429748643b69b49bc85d3d6d55390cda44bfd4504d387d297438",
+     "triangles": 550
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/military-aircraft/damaged/recon-drone.glb",
+    "bytes": 70840,
+    "sha256": "8bb732a6c7cbc994aec3223d5b167e08801c3fa221994fe09cc8ba51cff43792"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/military-aircraft/damaged-light/recon-drone.glb",
+    "bytes": 71796,
+    "sha256": "dcf8eb351794d8fdce3d6c059fcdb026d96cd9bdeafbbf49c28bddfddbf7109c",
+    "triangles": 1244
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/military-aircraft/recon-drone.glb",
+     "sha256": "f49f1693bcdfd6eae04cb5e1832400cadd7fcad0f250a0d98dd200d40ded942d",
+     "triangles": 1492
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/military-aircraft/damaged-light/recon-drone.glb",
+     "sha256": "dcf8eb351794d8fdce3d6c059fcdb026d96cd9bdeafbbf49c28bddfddbf7109c",
+     "triangles": 1244
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/military-aircraft/damaged/recon-drone.glb",
+     "sha256": "8bb732a6c7cbc994aec3223d5b167e08801c3fa221994fe09cc8ba51cff43792",
+     "triangles": 1244
+    }
+   },
+   "size": {
+    "width": 13.26,
+    "height": 2.518,
+    "length": 7.613
+   },
+   "bounds": {
+    "min": [
+     -6.63,
+     0.007,
+     -3.806
+    ],
+    "max": [
+     6.63,
+     2.525,
+     3.807
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Sensor",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.85,
+      2.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Camera",
+     "parent": "Sensor",
+     "pivot": [
+      0,
+      0.7,
+      2.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Missile_L",
+     "parent": "Hull",
+     "pivot": [
+      2.2,
+      1.18,
+      0.9
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Missile_R",
+     "parent": "Hull",
+     "pivot": [
+      -2.2,
+      1.18,
+      0.9
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Prop",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.25,
+      -3.55
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.25,
+      -3.4
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "PropSpin",
+     "duration": 0.3,
+     "loop": true,
+     "nodes": [
+      "Prop"
+     ]
+    },
+    {
+     "name": "SensorScan",
+     "duration": 6,
+     "loop": true,
+     "nodes": [
+      "Sensor"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint2",
+     "color": "#3d452c"
+    },
+    {
+     "name": "Paint1",
+     "color": "#5a6240"
+    },
+    {
+     "name": "Paint3",
+     "color": "#7a7450"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Insignia",
+     "color": "#c9c4b0"
+    },
+    {
+     "name": "Metal",
+     "color": "#4a4d50"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-recon-drone",
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/military-aircraft/side/recon-drone.png",
+     "width": 244,
+     "height": 87,
+     "mask": "./assets/free/warlike/military-aircraft/masks/side/recon-drone.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/military-aircraft/top/recon-drone.png",
+     "width": 424,
+     "height": 244,
+     "mask": "./assets/free/warlike/military-aircraft/masks/top/recon-drone.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/military-aircraft/iso/recon-drone.png",
+     "width": 311,
+     "height": 163,
+     "mask": "./assets/free/warlike/military-aircraft/masks/iso/recon-drone.png"
+    }
+   }
+  }
+ ]
+}

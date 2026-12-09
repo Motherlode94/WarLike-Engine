@@ -2,6 +2,7 @@ import {configureHumanoidTwoHandGrip,inspectAnimationRig} from '../core/skeletal
 import {renderModelCalibration} from './model-calibration-inspector.js';
 import {visiblePivot2d,setSpritePivot2d} from '../core/sprite-pivot-2d.js';
 import {spriteFrameFor} from '../assets/catalog.js';
+import {normalizeSpriteMaterials2d,setSpriteMaterialColor2d} from '../core/sprite-animation-2d.js';
 import {setHierarchySize3d,inspectorLocalScale,sizeForLocalScale,localInspectorPose,setLocalInspectorPose,snapshotPose2d,propagatePose2d} from '../core/local-transform-editor.js';
 import {bindObjectReferenceDrop,objectReferenceKeys} from './object-reference-drag-drop.js';
 import {insertInspectorAnimationKey} from '../core/animation-studio.js';
@@ -36,6 +37,7 @@ import {finishInspector as finishComponentInspector,openComponentBrowser} from '
 import {get3dAsset} from '../assets/catalog-3d.js';
 import {scaleOf,sizeOf,sizeForScale} from '../core/transform-scale.js';
 import {getModelGeometry} from '../assets/real-models-3d.js';
+import {applyMaterialPalette,assetMaterialPalettes,clearMaterialColors,modelMaterials,normalizeMaterialColors,setMaterialColor} from '../core/model-material-colors.js';
 import {inspectGameObjectAuthoring,configureRealHumanoidOnObject} from '../core/authoring-readiness.js';
 import {inspectHumanoidRestPose} from '../core/humanoid-avatar.js';
 import {listRealGlbAnimationClips,retargetImportedHumanoidClip,retargetImportedHumanoidBatch,registerLocalAnimationSource} from '../core/humanoid-glb-transfer.js';
@@ -43,7 +45,7 @@ import {defaultRigidbody3d,applyImpulse3d} from '../core/physics-3d.js';
 import {renderSequenceEditor} from './logic-sequence-editor.js';
 import {workspace} from '../core/workspaces.js';
 import {lightTypes,validColor,lightShadowType,lightShadowStrength} from '../core/lighting.js';
-import {light2dSettings} from '../core/light-2d.js';
+import {light2dSettings,LIGHT2D_LAYERS,LIGHT2D_OBJECT_LAYERS,lightLayerOf2d,lights2dActive} from '../core/light-2d.js';
 import {tagsOf,setTags,sceneTags} from '../core/object-tags.js';
 import {soundChoices,importSoundFile,previewSound,audioClips} from '../core/audio-sources.js';
 import {isProceduralLoop,proceduralLoopLabel} from '../core/procedural-loops.js';
@@ -51,9 +53,46 @@ import {availableClips} from '../assets/animation-vfx.js';
 import {getAsset} from '../assets/catalog.js';
 import {state,active,notify,replaceEntities} from '../core/state.js';
 import {record} from '../core/history.js';
+import {spriteSocketNames2d,validSocket2dTarget} from '../core/sprite-sockets-2d.js';
 import {removedComponentsOf,dropRemovedComponent} from '../core/removed-components.js';
 import {keepPlayChanges,keptPlayChanges,forgetPlayChanges,canKeepPlayChanges} from '../core/play-view.js';
 import {updateAffineEditorPose3d,updateEditorEntityHierarchy3d,deleteEntitySubtrees,validateBoneSocketTarget3d} from '../core/scene-graph-v2.js';
+
+function spriteMaterialMaskEditor(body,o){
+ if(!o.spriteDataUrl)return;
+ const root=document.createElement('div');root.dataset.spriteMaterialMask='';
+ const heading=document.createElement('strong');heading.textContent='Matériaux du sprite';root.append(heading);
+ const hint=document.createElement('p');hint.textContent='Importer le masque PNG et le manifeste JSON associé (mêmes dimensions que le sprite).';root.append(hint);
+ const picker=document.createElement('input');picker.type='file';picker.accept='.png,.json';picker.multiple=true;picker.disabled=state.playing;root.append(picker);
+ const canEdit=()=>!state.playing&&state.entities.includes(o);
+ picker.onchange=async()=>{
+  try{
+   const files=[...picker.files],png=files.find(f=>/\.png$/i.test(f.name)),json=files.find(f=>/\.json$/i.test(f.name));
+   if(!png||!json||png.size>4*1024*1024||json.size>512*1024)throw Error('Sélectionner un PNG (4 Mio maximum) et son JSON.');
+   const doc=JSON.parse(await json.text()),raw=doc.warlikeOriginals?.materials??doc.materials??doc,config=normalizeSpriteMaterials2d(raw);
+   if(!config)throw Error('Métadonnées rgb-slot-weights invalides.');
+   if(raw.mask&&raw.mask.split('/').at(-1)!==png.name)throw Error('Nom du masque différent du manifeste.');
+   const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(png)});
+   const src=new Image(),mask=new Image();src.src=o.spriteDataUrl;mask.src=dataUrl;await Promise.all([src.decode(),mask.decode()]);
+   if(src.naturalWidth!==mask.naturalWidth||src.naturalHeight!==mask.naturalHeight||src.naturalWidth*src.naturalHeight>8*1024*1024)throw Error('Dimensions du masque incompatibles.');
+   if(!canEdit())return;
+   o.spriteRenderer2d??={enabled:true,opacity:1,sortingOrder:0};o.spriteRenderer2d.materialMask={...config,dataUrl,colors:{}};record('Matériaux du sprite : importer');notify();
+  }catch(error){alert(error.message)}finally{picker.value=''}
+ };
+ const material=o.spriteRenderer2d?.materialMask,config=normalizeSpriteMaterials2d(material);
+ for(const slot of config?.slots||[]){
+  const label=document.createElement('label');label.textContent=slot.label;
+  const color=document.createElement('input');color.type='color';color.value=material.colors?.[slot.id]||slot.default;color.disabled=state.playing;
+  color.onchange=()=>{if(canEdit()&&setSpriteMaterialColor2d(o,slot.id,color.value)){record('Matériau sprite : '+slot.label);notify()}};
+  label.append(color);root.append(label);
+ }
+ if(config){
+  const reset=document.createElement('button');reset.type='button';reset.textContent='Rétablir les couleurs';reset.disabled=state.playing;reset.onclick=()=>{if(canEdit()){material.colors={};record('Matériaux sprite : réinitialiser');notify()}};root.append(reset);
+  const remove=document.createElement('button');remove.type='button';remove.textContent='Retirer le masque';remove.disabled=state.playing;remove.onclick=()=>{if(canEdit()){delete o.spriteRenderer2d.materialMask;record('Matériaux sprite : retirer');notify()}};root.append(remove);
+ }
+ body.append(root);
+}
+
 let inspectorFieldSerial=0;
 // Play: changes are undone at Stop, as in Unity, unless the user keeps them for this object (« Garder après Stop »).
 // The values are taken when the button is clicked; clicking again takes the newer values.
@@ -73,6 +112,38 @@ function deleteInspectedObject(object){if(state.playing)return;const result=dele
 function field(parent,o,key,label,type='number'){const line=document.createElement('div');line.className='property-row';const name=document.createElement('label');name.textContent=label;const input=document.createElement('input');input.id='inspector-field-'+(++inspectorFieldSerial);name.htmlFor=input.id;input.type=type==='number'?'text':type;if(type==='number')input.inputMode='decimal';input.value=o[key]??(type==='number'?0:'');input.onchange=()=>{let v;try{v=type==='number'?inspectorNumber(input.value):input.value;if(['w','h'].includes(key)&&v<=0)throw Error('La dimension doit être positive.');input.setCustomValidity('')}catch(error){input.setCustomValidity(error.message);input.reportValidity();return}o[key]=v;record('Inspector : '+label);notify()};input.oninput=()=>input.setCustomValidity('');line.append(name,input);if(type==='number'&&animationFields.includes(key)){const k=document.createElement('button');k.type='button';k.textContent='◆';k.title='Insérer une image clé dans le clip actif';k.setAttribute('aria-label','Image clé '+label);k.onclick=()=>insertInspectorAnimationKey(o,key);line.append(k);line.style.gridTemplateColumns='minmax(0,1fr) minmax(0,1fr) 26px';}parent.append(line)}
 const colorsPreset=['#41cdb5','#ffffff','#1b2535','#ef5350','#ff9f43','#ffd166','#74c96c','#4f9ce9','#9b78ef','#e667b4','#926b4c','#9daab5'];
 const normalizedHex=value=>/^#[0-9a-f]{6}$/i.test(String(value||''))?String(value).toLowerCase():'#8195ef';
+// Colours per material of a GLB model (uniform, car body, team stripe…): one row per material name of the
+// model, a named palette when the catalogue offers some, and a way back to the model's own colours.
+// Stored as o.materialColors = {name:'#rrggbb'}; a model without it is drawn as before.
+function materialColorsEditor(parent,o,asset){
+ const root=document.createElement('div');root.className='model-material-colors';root.dataset.materialColors='';
+ const title=document.createElement('label');title.textContent='Couleurs par matériau';root.append(title);
+ const palettes=assetMaterialPalettes(asset),names=Object.keys(palettes);
+ if(names.length){const line=document.createElement('div');line.className='property-row';const label=document.createElement('label');label.textContent='Palette';
+  const select=document.createElement('select');select.id='inspector-material-palette-'+(++inspectorFieldSerial);label.htmlFor=select.id;select.dataset.materialPalette='';
+  select.append(new Option('Choisir…',''),...names.map(name=>new Option(name,name)));
+  select.onchange=()=>{const palette=palettes[select.value];if(!palette)return;applyMaterialPalette(o,palette);record('Palette de matériaux : '+select.value);notify()};
+  line.append(label,select);root.append(line)}
+ const list=document.createElement('div');list.className='model-material-list';list.textContent='Lecture des matériaux du modèle…';root.append(list);
+ const reset=document.createElement('button');reset.type='button';reset.textContent='Rétablir les couleurs du modèle';reset.dataset.materialReset='';reset.hidden=!normalizeMaterialColors(o.materialColors);
+ reset.onclick=()=>{clearMaterialColors(o);record('Couleurs du modèle rétablies');notify()};root.append(reset);
+ parent.append(root);
+ getModelGeometry(o.model3dId||o.assetId).then(geometry=>{
+  const materials=modelMaterials(geometry);list.textContent='';
+  if(!materials.length){list.textContent='Ce modèle ne nomme pas ses matériaux.';return}
+  for(const material of materials.slice(0,64)){const line=document.createElement('div');line.className='property-row';
+   const label=document.createElement('label');label.textContent=material.name;label.title=material.name;
+   const own=normalizeMaterialColors(o.materialColors)?.[material.name],picker=document.createElement('input');picker.type='color';picker.id='inspector-material-color-'+(++inspectorFieldSerial);label.htmlFor=picker.id;
+   picker.value=own||material.color;picker.dataset.materialName=material.name;picker.title=own?'Couleur choisie':'Couleur du modèle';
+   // While dragging in the colour dialog the model follows; the change is recorded once, on close.
+   picker.addEventListener('input',()=>{setMaterialColor(o,material.name,picker.value)});
+   picker.addEventListener('change',()=>{if(setMaterialColor(o,material.name,picker.value)){record('Couleur du matériau '+material.name);notify()}});
+   line.append(label,picker);
+   if(own){const undo=document.createElement('button');undo.type='button';undo.textContent='↺';undo.title='Rétablir la couleur du modèle';undo.setAttribute('aria-label','Rétablir la couleur de '+material.name);undo.dataset.materialClear=material.name;
+    undo.onclick=()=>{clearMaterialColors(o,material.name);record('Couleur du modèle rétablie : '+material.name);notify()};line.append(undo)}
+   list.append(line)}
+ }).catch(()=>{list.textContent='Matériaux du modèle indisponibles.'});
+}
 function colorPalette(parent,o,key,label='Couleur'){
  const root=document.createElement('div');root.className='warlike-color-editor';
  const title=document.createElement('label');title.textContent=label;root.append(title);
@@ -115,6 +186,15 @@ function renderLight3d(body,o){
   :'8 lumières proches rendues à la fois. Ombres : 8 cases par image (Spot = 1, Point = 6), lumières les plus proches d’abord ; « Ombres 3D » doit être actif dans la qualité.';
  body.append(tip);
 }
+const LIGHT2D_LAYER_LABELS={auto:'Auto',background:'Arrière-plan',tilemaps:'Tilemaps',sprites:'Sprites',props:'Décors',effects:'Effets',hud:'HUD',unlit:'Non éclairé'};
+// LIGHT.2D.01: which light layer a renderer is drawn in (shown when the 2D scene has a Light 2D).
+function renderLightLayer2d(body,o){
+ const line=document.createElement('div');line.className='property-row';const title=document.createElement('label');title.textContent='Light Layer';const select=document.createElement('select');select.id='inspector-light-layer-'+(++inspectorFieldSerial);title.htmlFor=select.id;select.disabled=state.playing;select.setAttribute('aria-label','Couche d’éclairage 2D');
+ for(const v of LIGHT2D_OBJECT_LAYERS){const option=document.createElement('option');option.value=v;option.textContent=v==='auto'?'Auto ('+LIGHT2D_LAYER_LABELS[lightLayerOf2d({...o,lightLayer2d:'auto'})]+')':LIGHT2D_LAYER_LABELS[v];select.append(option)}
+ select.value=LIGHT2D_OBJECT_LAYERS.includes(o.lightLayer2d)?o.lightLayer2d:'auto';
+ select.onchange=()=>{if(select.value==='auto')delete o.lightLayer2d;else o.lightLayer2d=select.value;record('Light Layer 2D');notify()};
+ line.append(title,select);body.append(line);
+}
 // URP Light 2D: radii in metres (64 px = 1 m) as Unity shows them, angles in degrees.
 function renderLight2d(body,o){
  const c=o.light2d,row=(label,control)=>{const line=document.createElement('div');line.className='property-row';const title=document.createElement('label');title.textContent=label;control.id='inspector-light2d-'+(++inspectorFieldSerial);title.htmlFor=control.id;line.append(title,control);body.append(line);return control};
@@ -132,6 +212,12 @@ function renderLight2d(body,o){
  const tip=document.createElement('p');tip.className='inspector-note';
  tip.textContent=c.lightType==='global'?'Global : couleur ambiante de toute la scène 2D. Sans Global Light 2D, ce qui n’est pas éclairé par un Spot reste noir (comme URP). Une intensité 1 laisse les sprites inchangés.':'Spot : part du pivot de l’objet, le cône suit sa rotation (vers le haut à 0°). 360° = tout autour. La lumière ne peut pas rendre un sprite plus clair que sa couleur d’origine : baisse la Global Light 2D pour voir les Spots.';
  body.append(tip);
+ // LIGHT.2D.01: the light layers this light lights (Unity's Target Sorting Layers). HUD off by default.
+ const targets=document.createElement('fieldset');targets.className='light2d-targets';targets.disabled=state.playing;const legend=document.createElement('legend');legend.textContent='Target Layers';targets.append(legend);
+ const on=light2dSettings(c).targets;
+ for(const layer of LIGHT2D_LAYERS){const label=document.createElement('label'),box=document.createElement('input');box.type='checkbox';box.checked=on.includes(layer);box.dataset.light2dTarget=layer;box.setAttribute('aria-label','La lumière 2D éclaire : '+LIGHT2D_LAYER_LABELS[layer]);
+  box.onchange=()=>{const now=light2dSettings(c).targets.filter(v=>v!==layer);c.targets=box.checked?[...now,layer]:now;commit('Target Layers')};label.append(box,' '+LIGHT2D_LAYER_LABELS[layer]);targets.append(label)}
+ body.append(targets);
  const remove=document.createElement('button');remove.type='button';remove.textContent='Retirer Light 2D';remove.disabled=state.playing;remove.onclick=()=>{delete o.light2d;record('Retirer Light 2D');notify()};body.append(remove);
 }
 function component(parent,title,build){
@@ -262,6 +348,50 @@ function renderObjectBehaviors(root,owner){
  }
 }
 export function renderHierarchy(){renderSceneHierarchy()}
+// Sprite Socket 2D: attaches this object (a Light 2D, a weapon, an effect…) to an animated point of another
+// object's sprite sheet. The point moves with the frame that is drawn, in Scene and in Play.
+function renderSpriteSocketInspector(root,object){
+ if(workspace.mode!=='2d')return;
+ const details=document.createElement('details');details.className='inspector-component';details.open=Boolean(object.socket2d);
+ const heading=document.createElement('summary');heading.textContent='Sprite Socket 2D · Attachement animé';details.append(heading);
+ const help=document.createElement('p');help.className='notice';help.textContent='Attache cet objet à un point animé (main, tête, buste…) de la feuille de sprites d’un autre objet. Pour une Light 2D, mettez Rotation offset à 90 : la lumière éclaire le long de son axe haut.';details.append(help);
+ if(!object.socket2d){
+  const btn=document.createElement('button');btn.type='button';btn.textContent='+ Ajouter Sprite Socket 2D';btn.disabled=state.playing;
+  btn.onclick=()=>{object.socket2d={enabled:true,targetId:null,socket:'',offset:[0,0],rotationOffset:object.light2d?90:0,followRotation:true};record('Ajouter Sprite Socket 2D');notify()};
+  details.append(btn);root.append(details);return;
+ }
+ const socket=object.socket2d;
+ const source=document.createElement('select');source.setAttribute('aria-label','GameObject animé du socket 2D');
+ source.append(new Option('Choisir un sprite animé avec sockets',''));
+ for(const e of state.entities.filter(e=>e.id!==object.id&&spriteSocketNames2d(e).length))source.append(new Option(e.name,String(e.id)));
+ source.value=socket.targetId===null||socket.targetId===undefined?'':String(socket.targetId);bindObjectReferenceDrop(source);
+ const label=document.createElement('label');label.textContent='GameObject animé';label.append(source);details.append(label);
+ const point=document.createElement('select');point.setAttribute('aria-label','Socket du sprite');
+ const target=state.entities.find(e=>e.id===socket.targetId),names=spriteSocketNames2d(target);
+ point.append(new Option(names.length?'Choisir un socket':'Ce sprite n’a pas de socket',''));for(const n of names)point.append(new Option(n,n));point.value=names.includes(socket.socket)?socket.socket:'';
+ const pointLabel=document.createElement('label');pointLabel.textContent='Socket';pointLabel.append(point);details.append(pointLabel);
+ source.onchange=()=>{const id=source.value?Number(source.value):null;if(!validSocket2dTarget(state.entities,object.id,id)){window.alert('Ce choix créerait une boucle d’attachements.');source.value=socket.targetId===null?'':String(socket.targetId);return}socket.targetId=id;socket.socket='';record('Sprite Socket 2D : objet');notify()};
+ point.onchange=()=>{socket.socket=point.value;record('Sprite Socket 2D : socket');notify()};
+ const offsets=document.createElement('div');offsets.className='property-row';offsets.textContent='Offset (px)';
+ for(const [i,axis] of ['X','Y'].entries()){
+  const input=document.createElement('input');input.type='number';input.step='1';input.value=String(socket.offset?.[i]??0);input.style.width='40%';input.setAttribute('aria-label','Sprite socket offset '+axis);
+  input.onchange=()=>{const value=Number(input.value);if(!Number.isFinite(value))return;socket.offset??=[0,0];socket.offset[i]=value;record('Sprite Socket 2D : offset '+axis);notify()};
+  offsets.append(input);
+ }
+ details.append(offsets);
+ const followLabel=document.createElement('label');followLabel.className='property-row';
+ const follow=document.createElement('input');follow.type='checkbox';follow.checked=socket.followRotation!==false;follow.setAttribute('aria-label','Suivre la direction du socket');
+ follow.onchange=()=>{socket.followRotation=follow.checked;record('Sprite Socket 2D : suivre rotation');notify()};
+ followLabel.append(follow,document.createTextNode(' Suivre la direction du socket'));details.append(followLabel);
+ const rot=document.createElement('label');rot.className='property-row';rot.textContent='Rotation offset (degrés)';
+ const rotInput=document.createElement('input');rotInput.type='number';rotInput.step='1';rotInput.value=String(socket.rotationOffset??0);rotInput.setAttribute('aria-label','Sprite socket rotation offset');
+ rotInput.onchange=()=>{const value=Number(rotInput.value);if(!Number.isFinite(value))return;socket.rotationOffset=value;record('Sprite Socket 2D : rotation');notify()};
+ rot.append(rotInput);details.append(rot);
+ const enabledLabel=document.createElement('label');enabledLabel.className='property-row';const enabled=document.createElement('input');enabled.type='checkbox';enabled.checked=socket.enabled!==false;enabled.setAttribute('aria-label','Sprite socket actif');
+ enabled.onchange=()=>{socket.enabled=enabled.checked;record('Sprite Socket 2D : actif');notify()};enabledLabel.append(enabled,document.createTextNode(' Actif'));details.append(enabledLabel);
+ const remove=document.createElement('button');remove.type='button';remove.textContent='Retirer Sprite Socket 2D';remove.disabled=state.playing;
+ remove.onclick=()=>{delete object.socket2d;record('Retirer Sprite Socket 2D');notify()};details.append(remove);root.append(details);
+}
 function renderBoneSocketInspector(root,object){
  if(workspace.mode!=='3d')return;
  const details=document.createElement('details');details.className='inspector-component';details.open=Boolean(object.socket3d);
@@ -740,6 +870,7 @@ if(o.audioEnabled!==undefined||o.audioClip)component(root,'Audio Source',body=>{
  const preview=document.createElement('button');preview.textContent='▶ Écouter';preview.onclick=()=>previewSound(o);body.append(preview);
 });
 if(o.light2d&&typeof o.light2d==='object')component(root,'Light 2D',body=>renderLight2d(body,o));
+else if(workspace.mode==='2d'&&lights2dActive(state.entities)&&!o.audioEnabled&&!o.lightType)component(root,'Éclairage 2D',body=>renderLightLayer2d(body,o));
 if(workspace.mode==='3d'){
 if(o.lightType&&o.lightType!=='none')component(root,'Light',body=>renderLight3d(body,o));
 if(!o.collider3d&&o.collision3d!==false&&(o.assetId||!o.audioEnabled&&!o.lightType&&!o.light2d))component(root,'Box Collider 3D',body=>{
@@ -747,17 +878,18 @@ if(!o.collider3d&&o.collision3d!==false&&(o.assetId||!o.audioEnabled&&!o.lightTy
  const note=document.createElement('small');note.textContent='Volume de collision AABB, calculé à partir des dimensions de l’objet.';body.append(note);
 });
 if(o.animatorGraph||o.animationRig||o.animationStudio)renderAnimator3d(root,o);
-if(o.assetId||!o.audioEnabled&&!o.lightType&&!o.light2d)component(root,'Mesh Renderer · Matériau',body=>{const isGlb=!!o.model3dId||get3dAsset(o.assetId)?.shape==='glb';if(isGlb){const label=document.createElement('label'),check=document.createElement('input');label.className='logic-flag';check.type='checkbox';check.checked=o.colorCustomized===true;check.onchange=()=>{o.colorCustomized=check.checked;o.color??='#ffffff';record('Teinte personnalisée');notify()};label.append(check,document.createTextNode('Teinte personnalisée'));body.append(label)}if(!isGlb||o.colorCustomized)colorPalette(body,o,'color','Couleur du matériau');field(body,o,'materialRoughness','Rugosité 0–1');field(body,o,'materialMetallic','Métal 0–1');const hint=document.createElement('p');hint.textContent='Les GLB conservent leurs textures et couleurs. Une couleur personnalisée teinte le matériau.';body.append(hint);const asset=get3dAsset(o.model3dId||o.assetId);if(asset?.author)body.append(assetCredits(asset));for(const [i,key] of ['materialRoughness','materialMetallic'].entries()){const input=body.querySelectorAll('.property-row input')[i];if(o[key]===undefined){input.value='';input.placeholder='Matériau du GLB'}input.addEventListener('change',()=>{if(!input.value.trim()){delete o[key];record('Matériau d’origine');notify()}})}});
+if(o.assetId||!o.audioEnabled&&!o.lightType&&!o.light2d)component(root,'Mesh Renderer · Matériau',body=>{const isGlb=!!o.model3dId||get3dAsset(o.assetId)?.shape==='glb';if(isGlb){const label=document.createElement('label'),check=document.createElement('input');label.className='logic-flag';check.type='checkbox';check.checked=o.colorCustomized===true;check.onchange=()=>{o.colorCustomized=check.checked;o.color??='#ffffff';record('Teinte personnalisée');notify()};label.append(check,document.createTextNode('Teinte personnalisée'));body.append(label)}if(!isGlb||o.colorCustomized)colorPalette(body,o,'color','Couleur du matériau');field(body,o,'materialRoughness','Rugosité 0–1');field(body,o,'materialMetallic','Métal 0–1');const hint=document.createElement('p');hint.textContent='Les GLB conservent leurs textures et couleurs. Une couleur personnalisée teinte le matériau ; une couleur par matériau ne change que ce matériau.';body.append(hint);const asset=get3dAsset(o.model3dId||o.assetId);if(asset?.author)body.append(assetCredits(asset));for(const [i,key] of ['materialRoughness','materialMetallic'].entries()){const input=body.querySelectorAll('.property-row input')[i];if(o[key]===undefined){input.value='';input.placeholder='Matériau du GLB'}input.addEventListener('change',()=>{if(!input.value.trim()){delete o[key];record('Matériau d’origine');notify()}})}if(isGlb)materialColorsEditor(body,o,get3dAsset(o.model3dId||o.assetId))});
 // Bone Socket (weapon, prop on a hand…): a 3D tool, it was only reached after the 3D branch had returned.
 renderBoneSocketInspector(root,o);
 const del3d=document.createElement('button');del3d.className='delete-object';del3d.textContent='Supprimer objet 3D';del3d.disabled=state.playing;del3d.onclick=()=>deleteInspectedObject(o);root.append(del3d);mountAuthoringAudit(root,o);finishInspector(root,o);
 return;
 }
-if(o.assetId||!o.audioEnabled&&!o.lightType&&!o.light2d)component(root,'Sprite Renderer',body=>{const config=o.spriteRenderer2d||{};const row=document.createElement('div');row.className='property-row';const label=document.createElement('label');label.textContent='Pivot';const select=document.createElement('select');select.disabled=state.playing;for(const [v,t] of [['custom','Custom'],['center','Center'],['bottom','Bottom Center'],['visible','Visible Center']]){const opt=document.createElement('option');opt.value=v;opt.textContent=t;select.append(opt)}select.value='custom';const apply=(x,y)=>{if(state.playing||!state.entities.includes(o))return;setSpritePivot2d(o,x,y);record('Sprite Renderer : Pivot');notify()};select.onchange=async()=>{if(select.value==='center')apply(.5,.5);else if(select.value==='bottom')apply(.5,1);else if(select.value==='visible'){try{let img;if(o.spriteDataUrl){img=new Image();img.src=o.spriteDataUrl;await img.decode()}else{img=spriteFrameFor(o.assetId,o.animation,0,false);if(img&&!img.complete)await img.decode()}if(!img?.naturalWidth||!img.naturalHeight)throw Error('Sprite indisponible');const c=document.createElement('canvas');c.width=Math.min(2048,img.naturalWidth);c.height=Math.min(2048,img.naturalHeight);const ctx=c.getContext('2d');ctx.drawImage(img,0,0,c.width,c.height);const p=visiblePivot2d(ctx.getImageData(0,0,c.width,c.height).data,c.width,c.height);if(p)apply(p.x,p.y)}catch(error){alert(error.message)}}};row.append(label,select);body.append(row);for(const [key,title] of [['pivotX','Pivot X'],['pivotY','Pivot Y']]){const input=document.createElement('input');input.type='number';input.min='0';input.max='1';input.step='.01';input.value=String(config[key]??.5);input.disabled=state.playing;const l=document.createElement('label');l.textContent=title;input.onchange=()=>{const v=Math.max(0,Math.min(1,Number(input.value)));if(Number.isFinite(v))apply(key==='pivotX'?v:config.pivotX??.5,key==='pivotY'?v:config.pivotY??.5)};l.append(input);body.append(l)};if(!getAsset(o.assetId)?.spriteUrl)colorPalette(body,o,'color','Couleur de l’objet');if(o.type==='prefab'){const label=document.createElement('p');label.textContent='Source : '+(getAsset(o.assetId)?.name||o.assetId);body.append(label);const asset=getAsset(o.assetId);if(asset?.author)body.append(assetCredits(asset))}if(o.type==='character')selectField(body,o,'skin','Character',['scout','soldier'])});
+if(o.assetId||!o.audioEnabled&&!o.lightType&&!o.light2d)component(root,'Sprite Renderer',body=>{const config=o.spriteRenderer2d||{};const row=document.createElement('div');row.className='property-row';const label=document.createElement('label');label.textContent='Pivot';const select=document.createElement('select');select.disabled=state.playing;for(const [v,t] of [['custom','Custom'],['center','Center'],['bottom','Bottom Center'],['visible','Visible Center']]){const opt=document.createElement('option');opt.value=v;opt.textContent=t;select.append(opt)}select.value='custom';const apply=(x,y)=>{if(state.playing||!state.entities.includes(o))return;setSpritePivot2d(o,x,y);record('Sprite Renderer : Pivot');notify()};select.onchange=async()=>{if(select.value==='center')apply(.5,.5);else if(select.value==='bottom')apply(.5,1);else if(select.value==='visible'){try{let img;if(o.spriteDataUrl){img=new Image();img.src=o.spriteDataUrl;await img.decode()}else{img=spriteFrameFor(o.assetId,o.animation,0,false);if(img&&!img.complete)await img.decode()}if(!img?.naturalWidth||!img.naturalHeight)throw Error('Sprite indisponible');const c=document.createElement('canvas');c.width=Math.min(2048,img.naturalWidth);c.height=Math.min(2048,img.naturalHeight);const ctx=c.getContext('2d');ctx.drawImage(img,0,0,c.width,c.height);const p=visiblePivot2d(ctx.getImageData(0,0,c.width,c.height).data,c.width,c.height);if(p)apply(p.x,p.y)}catch(error){alert(error.message)}}};row.append(label,select);body.append(row);for(const [key,title] of [['pivotX','Pivot X'],['pivotY','Pivot Y']]){const input=document.createElement('input');input.type='number';input.min='0';input.max='1';input.step='.01';input.value=String(config[key]??.5);input.disabled=state.playing;const l=document.createElement('label');l.textContent=title;input.onchange=()=>{const v=Math.max(0,Math.min(1,Number(input.value)));if(Number.isFinite(v))apply(key==='pivotX'?v:config.pivotX??.5,key==='pivotY'?v:config.pivotY??.5)};l.append(input);body.append(l)};if(!getAsset(o.assetId)?.spriteUrl)colorPalette(body,o,'color','Couleur de l’objet');if(o.type==='prefab'){const label=document.createElement('p');label.textContent='Source : '+(getAsset(o.assetId)?.name||o.assetId);body.append(label);const asset=getAsset(o.assetId);if(asset?.author)body.append(assetCredits(asset))}if(o.type==='character')selectField(body,o,'skin','Character',['scout','soldier']);spriteMaterialMaskEditor(body,o)});
 if(o.animatorGraph||o.animationStudio||o.animationRig)component(root,'Animator 2D',body=>{const kind=o.type==='character'?'actor':getAsset(o.assetId)?.kind||'prop';selectField(body,o,'animation','Clip',getAsset(o.assetId)?.sourceType==='png'?['idle',...Object.keys(getAsset(o.assetId).frames||{}).filter(key=>key!=='idle')]:availableClips(kind,o.assetId));if(o.animationSpeed===undefined)o.animationSpeed=1;field(body,o,'animationSpeed','Playback Speed');const line=document.createElement('label');line.className='logic-flag';const check=document.createElement('input');check.type='checkbox';check.checked=!!o.animationPreview;check.disabled=state.playing;check.onchange=()=>{o.animationPreview=check.checked;record('Prévisualisation animation');notify()};line.append(check,document.createTextNode('Preview animation in Scene'));body.append(line)});
 
 for(const instance of (o.editorComponents||o.components||[]))renderTypedComponent(root,instance,o);
 renderBoneSocketInspector(root,o);
+renderSpriteSocketInspector(root,o);
 renderPhysics2d(root,o,{component,field,selectField});
 const del=document.createElement('button');del.className='delete-object';del.textContent='Supprimer GameObject';del.disabled=state.playing;del.onclick=()=>deleteInspectedObject(o);root.append(del);mountAuthoringAudit(root,o);finishInspector(root,o)}
 export function renderUI(){renderHierarchy();renderInspector()}

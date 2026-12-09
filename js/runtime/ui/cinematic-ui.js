@@ -36,7 +36,7 @@ export function initCinematicUi(){
 .cinematic-overlay.is-on.can-skip .cinematic-skip-hint:hover{opacity:1;background:#ffffff1f}
 @media (pointer:coarse){.cinematic-skip-hint{font-size:14px;padding:12px 16px}}
 /* Gameplay HUD stays hidden while a cinematic plays (shown again at hand-over). */
-body.cinematic-playing :is(.game-objective-hud,.game-session-notice,#gameHint,#warlikeVehicle3dHud,.warlike-objective-hud,.company-hud,.company-world-markers){visibility:hidden}
+body.cinematic-playing :is(.game-objective-hud,.game-session-notice,#gameHint){visibility:hidden}
 /* The controls reminder would sit under a subtitle line: it steps aside while one is shown. */
 body.cinematic-subtitled #gameHint{visibility:hidden}
 @media (prefers-reduced-motion:reduce){.cinematic-bar,.cinematic-fade{transition:none}}`;

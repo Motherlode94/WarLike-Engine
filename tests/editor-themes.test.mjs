@@ -45,9 +45,9 @@ test('theme tokens style panel chrome and the customization menu',()=>{
  for(const token of ['menu','toolbar','panel','header','button','border','muted','scene','footer','text'])assert.ok(css.includes('--warlike-palette-'+token),token);
 });
 
-test('Unity Graphite is the default and can be restored explicitly',()=>{
+test('Unity 6 Sombre (graphite) is the default and can be restored explicitly',()=>{
  const html=source('index.html'),js=source('js/ui/editor-palette.js');
- assert.equal(defaultPalette.name,'Unity Graphite');
+ assert.equal(defaultPalette.name,'Unity 6 · Sombre');
  assert.match(html,/id="editorThemeDefault"/);
  assert.match(js,/getElementById\('editorThemeDefault'\)/);
  assert.match(js,/theme='graphite';\s*design='classic';[^]*?palette=sanitizePalette\(editorThemePresets\.graphite\);\s*save\(\)/);
@@ -91,13 +91,13 @@ test('nested editor dialogs and popovers follow tokens including selected states
  assert.match(css,/color-mix\(in srgb,var\(--editor-accent\)/);
 });
 
-test('new editor installations use Unity Graphite while preserving explicitly saved themes',()=>{
+test('new editor installations use Unity 6 Sombre while preserving explicitly saved themes',()=>{
  const sourceCode=source('js/ui/editor-palette.js');
  assert.match(sourceCode,/saved\.theme\)\?saved\.theme:'graphite'/);
  assert.match(sourceCode,/saved\?\.palette&&saved\.theme===theme/);
  assert.doesNotMatch(sourceCode,/OLD_PALETTE_KEY|OLD_ADVANCED_KEY/);
  assert.match(sourceCode,/theme='graphite';/);
- assert.equal(defaultPalette.name,'Unity Graphite');
+ assert.equal(defaultPalette.name,'Unity 6 · Sombre');
 });
 
 test('readable text preserves a legible requested color and corrects an unreadable one',()=>{

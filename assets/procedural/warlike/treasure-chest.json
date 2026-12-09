@@ -1,0 +1,82 @@
+{
+ "schema": "warlike.procedural.v1",
+ "name": "Treasure Chest",
+ "category": "Props",
+ "seed": 1,
+ "params": [],
+ "parts": [
+  {
+   "type": "box",
+   "size": [
+    1,
+    0.55,
+    0.6
+   ],
+   "at": [
+    0,
+    0.275,
+    0
+   ],
+   "color": "#a0703f"
+  },
+  {
+   "type": "extrude",
+   "shape": {
+    "circle": 0.3,
+    "segments": 8
+   },
+   "path": {
+    "line": 1,
+    "axis": "x"
+   },
+   "scale": [
+    1,
+    0.6,
+    1
+   ],
+   "at": [
+    -0.5,
+    0.55,
+    0
+   ],
+   "color": "#7a5230"
+  },
+  {
+   "type": "repeat",
+   "count": 2,
+   "step": [
+    0.7,
+    0,
+    0
+   ],
+   "at": [
+    -0.35,
+    0.4,
+    0
+   ],
+   "part": {
+    "type": "box",
+    "size": [
+     0.08,
+     0.82,
+     0.64
+    ],
+    "color": "#a87b1c"
+   }
+  },
+  {
+   "type": "box",
+   "size": [
+    0.16,
+    0.18,
+    0.04
+   ],
+   "at": [
+    0,
+    0.5,
+    0.31
+   ],
+   "color": "#d9a72e"
+  }
+ ]
+}

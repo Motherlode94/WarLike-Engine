@@ -1,0 +1,100 @@
+{
+ "schema": "warlike.procedural.v1",
+ "name": "Command Center",
+ "category": "Buildings",
+ "seed": 1,
+ "params": [],
+ "parts": [
+  {
+   "type": "box",
+   "size": [
+    8,
+    0.5,
+    8
+   ],
+   "at": [
+    0,
+    0.25,
+    0
+   ],
+   "color": "#85837c"
+  },
+  {
+   "type": "box",
+   "size": [
+    6,
+    3,
+    6
+   ],
+   "at": [
+    0,
+    2,
+    0
+   ],
+   "color": "#55606b"
+  },
+  {
+   "type": "cylinder",
+   "radius": 2,
+   "radiusTop": 1.6,
+   "height": 1.5,
+   "segments": 8,
+   "at": [
+    0,
+    3.5,
+    0
+   ],
+   "color": "#6f7780"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.08,
+   "height": 3,
+   "segments": 5,
+   "at": [
+    1.2,
+    5,
+    1.2
+   ],
+   "color": "#4c535b"
+  },
+  {
+   "type": "repeat",
+   "count": 4,
+   "path": {
+    "circle": 1,
+    "radius": 3.4,
+    "segments": 4
+   },
+   "align": true,
+   "part": {
+    "type": "box",
+    "size": [
+     1,
+     1,
+     1
+    ],
+    "at": [
+     0,
+     0.75,
+     0
+    ],
+    "color": "#3d6fa3"
+   }
+  },
+  {
+   "type": "box",
+   "size": [
+    2,
+    2,
+    0.1
+   ],
+   "at": [
+    0,
+    1.5,
+    3.01
+   ],
+   "color": "#7fa6c2"
+  }
+ ]
+}

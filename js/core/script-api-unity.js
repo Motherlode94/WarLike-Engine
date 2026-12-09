@@ -1,3 +1,4 @@
+// @ts-check
 import {applyGripCommand} from './skeletal-animation.js';
 import {animatorStateInfo} from './animator-graph.js';
 import {inputActionPressed} from './input-actions.js';
@@ -11,6 +12,7 @@ import {tileSolid2d} from './tilemap-2d.js';
 import {scaleBase,sizeOf} from './transform-scale.js';
 import {snapshotPose2d,propagatePose2d,setHierarchySize3d,inspectorLocalScale,sizeForLocalScale} from './local-transform-editor.js';
 import {spritePivotUnit2d} from './sprite-pivot-2d.js';
+import {spriteTint2d,multiplySpriteColor2d} from './sprite-animation-2d.js';
 import {lightShadowType,lightShadowStrength} from './lighting.js';
 import {calculateAgentPath,agentState,setAgentDestination,remainingDistance,warpAgent,resetAgentPath,defaultNavMeshAgent,setGroupDestination} from './nav-mesh-agent.js';
 // @ts-check
@@ -358,7 +360,7 @@ export function createUnityApi(env){
  const solid2d=(/** @type {any} */o)=>o.enabled!==false&&!o._sequenceDestroyed&&o.collision2d!==false&&(COLLIDERS_2D.some(k=>o[k]&&o[k].enabled!==false)||o.solid2d===true);
  const isTrigger=(/** @type {any} */o)=>[...COLLIDERS_3D,...COLLIDERS_2D].some(k=>o[k]&&o[k].isTrigger===true)&&![...COLLIDERS_3D,...COLLIDERS_2D].some(k=>o[k]&&o[k].enabled!==false&&o[k].isTrigger!==true);
  /** Ray against boxes: nearest hit {o, distance, normal}. @param {Vec} origin @param {Vec} dir @param {number} max @param {boolean} two @param {number} mask */
- function rayBoxes(origin,dir,max,two,mask,{inflate=0,all=null}={}){
+ function rayBoxes(origin,dir,max,two,mask,{inflate=0,all=/** @type {any[]|null} */(null)}={}){
   const d=normalize(dir);if(len(d)<1e-9)return null;let best=null;
   for(const o of entities()){
    if(o===self()&&!includeSelf||!activeInHierarchy(o)||!(two?solid2d(o):solid3d(o))||isTrigger(o)||!layerAllowed(o,mask))continue;
@@ -577,7 +579,7 @@ export function createUnityApi(env){
    if(name==='autoBraking'||name==='updateRotation')return c[name]!==false;if(name==='updatePosition')return true}
   if(t==='Light'){if(name==='type')return {$enum:'LightType',value:o.lightType==='directional'?'Directional':o.lightType==='spot'?'Spot':'Point'};if(name==='shadows'){const k=lightShadowType(o);return {$enum:'LightShadows',value:k==='hard'?'Hard':k==='soft'?'Soft':'None'}}if(name==='shadowStrength')return lightShadowStrength(o);if(name==='innerSpotAngle')return Number.isFinite(Number(o.lightInnerAngle))&&o.lightInnerAngle!==null?Number(o.lightInnerAngle):n(o.lightAngle,45)*.7;if(name==='intensity')return n(o.lightIntensity,1);if(name==='range')return n(o.lightRange,10);if(name==='color')return hexColor(o.lightColor);if(name==='spotAngle')return n(o.lightAngle,45)}
   if(t==='Camera'){const c=three()?o.sceneCamera3d:o.camera2d;if(name==='orthographicSize')return n(c?.orthographicSize,5);if(name==='fieldOfView')return n(c?.fieldOfView,60);if(name==='orthographic')return !three()||c?.projection==='orthographic'}
-  if(t==='SpriteRenderer'){if(name==='flipX'||name==='flipY')return o[name]===true;if(name==='color')return {...hexColor(o.color),a:n(o.spriteRenderer2d?.opacity,1)};if(name==='sortingOrder')return n(o.spriteRenderer2d?.sortingOrder)}
+  if(t==='SpriteRenderer'){if(name==='flipX'||name==='flipY')return o[name]===true;if(name==='color')return {...hexColor(o.spriteDataUrl||o.assetId||o.type==='character'?spriteTint2d(o):multiplySpriteColor2d(o.color,spriteTint2d(o))),a:n(o.spriteRenderer2d?.opacity,1)};if(name==='sortingOrder')return n(o.spriteRenderer2d?.sortingOrder)}
   if(t==='ParticleSystem'){if(name==='isPlaying')return o.particleSystem?.playing!==false;if(name==='isStopped')return o.particleSystem?.playing===false}
   throw Error(t+' n’a pas de propriété '+name+'.');
  }
@@ -626,7 +628,7 @@ export function createUnityApi(env){
    if(name==='autoBraking'||name==='updateRotation'){c[name]=value===true;return}if(name==='updatePosition')return}
   if(t==='Light'){if(name==='type'){if(!isEnum(value)||value.$enum!=='LightType')throw Error('LightType attendu.');o.lightType=value.value.toLowerCase();return}if(name==='shadows'){if(!isEnum(value)||value.$enum!=='LightShadows')throw Error('LightShadows attendu.');o.lightShadows=value.value.toLowerCase();return}if(name==='shadowStrength'){o.lightShadowStrength=clamp(num(value),0,1);return}if(name==='innerSpotAngle'){o.lightInnerAngle=clamp(num(value),0,179);return}if(name==='intensity'){o.lightIntensity=clamp(num(value),0,50);return}if(name==='range'){o.lightRange=clamp(num(value),0,1000);return}if(name==='color'){if(!isColor(value))throw Error('Color attendue.');o.lightColor=toHex(value);return}if(name==='spotAngle'){o.lightAngle=clamp(num(value),1,179);return}}
   if(t==='Camera'){const c=three()?o.sceneCamera3d:o.camera2d;if(!c)throw Error('Camera absente.');if(name==='orthographicSize'){c.orthographicSize=clamp(num(value),.01,100000);if(!three())c.sizeMode='orthographic';return}if(name==='fieldOfView'){c.fieldOfView=clamp(num(value),1,179);return}}
-  if(t==='SpriteRenderer'){if(name==='flipX'||name==='flipY'){o[name]=value===true;return}if(name==='color'){if(!isColor(value))throw Error('Color attendue.');o.color=toHex(value);o.spriteRenderer2d??={enabled:true};o.spriteRenderer2d.opacity=clamp(n(value.a,1),0,1);return}if(name==='sortingOrder'){o.spriteRenderer2d??={enabled:true};o.spriteRenderer2d.sortingOrder=Math.trunc(num(value));return}}
+  if(t==='SpriteRenderer'){if(name==='flipX'||name==='flipY'){o[name]=value===true;return}if(name==='color'){if(!isColor(value))throw Error('Color attendue.');o.spriteRenderer2d??={enabled:true};if(o.spriteDataUrl||o.assetId||o.type==='character')o.spriteRenderer2d.tint=toHex(value);else{o.color=toHex(value);o.spriteRenderer2d.tint='#ffffff'}o.spriteRenderer2d.opacity=clamp(n(value.a,1),0,1);return}if(name==='sortingOrder'){o.spriteRenderer2d??={enabled:true};o.spriteRenderer2d.sortingOrder=Math.trunc(num(value));return}}
   throw Error(t+'.'+name+' n’est pas modifiable.');
  }
  /** @param {any} obj @param {string} name @param {any[]} args @param {string} [generic] @param {any[]} [outs] */
@@ -851,7 +853,7 @@ export function createUnityApi(env){
     break}
    case 'IsoGrid':{
     // Script axes ↔ scene pixels (Unity axes: y up; WarLike axes: y down), 64 px per unit.
-    const toPx=p=>({x:num(p.x)*64,y:(unity()?-1:1)*num(p.y)*64}),fromPx=p=>v2(p.x/64,(unity()?-1:1)*p.y/64);
+    const toPx=(/** @type {{x:number,y:number}} */p)=>({x:num(p.x)*64,y:(unity()?-1:1)*num(p.y)*64}),fromPx=(/** @type {{x:number,y:number}} */p)=>v2(p.x/64,(unity()?-1:1)*p.y/64);
     const list=entities(),solid=(/** @type {any} */map)=>(/** @type {string} */k)=>tileSolid2d(map,k);
     if(m==='Direction'||m==='DirectionIndex'||m==='Move'){
      const input=vec(a[0]),d=isoDirection2d({x:input.x,y:input.y},num(a[1]??8)===4?4:8);
@@ -862,7 +864,7 @@ export function createUnityApi(env){
     if(m==='CellToWorld'){const map=isoTilemaps2d(list)[0];if(!map)throw Error('IsoGrid : aucun Tilemap isométrique dans la scène.');const c=vec(a[0]);return fromPx(cellCenter2d(map.tilemap2d,n(map.x),n(map.y),Math.trunc(c.x),Math.trunc(c.y)))}
     // ISO.09: height (levels, fractional on a stair) of the ground under a point; can a walker step from a cell to the next one?
     if(m==='HeightAt'){const p=toPx(vec(a[0]));return isoHeightAt2d(list,p.x,p.y)}
-    if(m==='CanStep'){const p=toPx(vec(a[0])),q=toPx(vec(a[1])),h=isoCellAt2d(list,p.x,p.y),k=isoCellAt2d(list,q.x,q.y);if(!h||!k||h.tilemap!==k.tilemap)return false;const dc=k.col-h.col,dr=k.row-h.row;if(Math.abs(dc)>1||Math.abs(dr)>1)return false;const ok=(c,r)=>isoWalkable2d(k.tilemap,c,r,solid(k.tilemap.tilemap2d));return ok(k.col,k.row)&&(!dc||!dr||ok(h.col+dc,h.row)&&ok(h.col,h.row+dr))&&isoStepAllowed2d(k.tilemap.tilemap2d,h.col,h.row,dc,dr)}
+    if(m==='CanStep'){const p=toPx(vec(a[0])),q=toPx(vec(a[1])),h=isoCellAt2d(list,p.x,p.y),k=isoCellAt2d(list,q.x,q.y);if(!h||!k||h.tilemap!==k.tilemap)return false;const dc=k.col-h.col,dr=k.row-h.row;if(Math.abs(dc)>1||Math.abs(dr)>1)return false;const ok=(/** @type {number} */c,/** @type {number} */r)=>isoWalkable2d(k.tilemap,c,r,solid(k.tilemap.tilemap2d));return ok(k.col,k.row)&&(!dc||!dr||ok(h.col+dc,h.row)&&ok(h.col,h.row+dr))&&isoStepAllowed2d(k.tilemap.tilemap2d,h.col,h.row,dc,dr)}
     if(m==='IsWalkable'){const p=toPx(vec(a[0])),hit=isoCellAt2d(list,p.x,p.y);return !!hit&&isoWalkable2d(hit.tilemap,hit.col,hit.row,solid(hit.tilemap.tilemap2d))}
     if(m==='FindPath'){const from=toPx(vec(a[0])),to=toPx(vec(a[1])),hit=isoCellAt2d(list,from.x,from.y);if(!hit)return {$array:'Vector2',items:[]};
      const path=isoFindPath2d(hit.tilemap,from,to,{diagonal:a[2]===undefined?true:!!a[2],solid:solid(hit.tilemap.tilemap2d)})||[];return {$array:'Vector2',items:path.map(fromPx)}}

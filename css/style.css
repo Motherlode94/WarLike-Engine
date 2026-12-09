@@ -1,10 +1,9 @@
-:root{color-scheme:dark;font-family:Inter,Segoe UI,system-ui,sans-serif;font-size:13px;background:#171b22;color:#dde3ed}*{box-sizing:border-box}body{margin:0;overflow:hidden}button,input{font:inherit}button{cursor:pointer;background:#303844;color:#d9e3f1;border:1px solid #465262;border-radius:4px;padding:6px 9px}button:hover{background:#405069}button:disabled{opacity:.36;cursor:default}button.active,.tab.active{background:#375b72;border-color:#5b94af;color:white}header.topbar{height:56px;background:#222831;border-bottom:1px solid #424a56;display:flex;gap:12px;align-items:center;padding:0 14px;overflow-x:auto;white-space:nowrap}.brand{display:flex;flex-direction:column;gap:2px;margin-right:12px}.brand strong{font-size:13px;letter-spacing:.07em}.brand strong span{color:#5fdfc0}.brand small{font-size:10px;color:#9aaabf}.brand small b{color:#80dbc5}.toolbar-group{display:flex;align-items:center;gap:4px;padding-right:12px;border-right:1px solid #454d59}.transport button{background:#31564d;border-color:#427a69}.status{margin-left:auto;color:#9eb5c1;font-size:11px}.workspace{display:grid;grid-template-columns:220px minmax(320px,1fr)275px;height:calc(100dvh - 56px);min-height:400px}.panel{background:#232932;overflow:auto;scrollbar-width:thin}.hierarchy{border-right:1px solid #434c57}.inspector{border-left:1px solid #434c57}.panel-title{background:#2b323d;color:#c8d8e9;min-height:37px;padding:11px 13px;border-bottom:1px solid #424b58;font-weight:650;font-size:11px;text-transform:uppercase;letter-spacing:.04em;display:flex;align-items:center;justify-content:space-between}.panel-title span{color:#8c9daf;text-transform:none;font-size:10px;font-weight:400}#objects{padding:8px 10px}#objects button,#history button{display:block;width:100%;margin-bottom:4px;text-align:left;background:transparent;border:1px solid transparent;padding:7px 9px}#objects button:hover,#history button:hover{background:#36404e}#objects button.selected,#history button.selected{background:#244452;border-color:#4eaaac}.hierarchy small{display:block;color:#879cad;font-size:10px;padding:0 12px 10px}.history-title{margin-top:8px}#history{padding:8px 10px;max-height:40vh;overflow-y:auto}#history button{font-size:11px}.center-stack{display:grid;grid-template-rows:38px minmax(120px,1fr)180px;min-width:0;min-height:0}.scene-header{display:flex;background:#282f39;border-bottom:1px solid #434c57;justify-content:space-between;align-items:stretch}.scene-tabs{display:flex}.scene-tabs .tab{border:0;border-right:1px solid #424c59;border-radius:0;padding:0 18px;background:transparent}.scene-tabs .tab.active{background:#151e29;border-top:2px solid #65c5ad}.scene-actions{display:flex;align-items:center;gap:4px;padding:4px 9px}.scene-actions button{padding:4px 8px}.scene-actions span{min-width:44px;text-align:center;color:#a9b8c9;font-size:11px}#viewport{background:#101720;position:relative;overflow:hidden;min-height:0}canvas{display:block;width:100%;height:100%;touch-action:none}#viewport footer{position:absolute;bottom:10px;left:10px;background:#111c27bb;color:#91a6b8;padding:5px 9px;border-radius:4px;font-size:10px;pointer-events:none}.scene-axis{position:absolute;right:14px;top:12px;background:#1d2b37cc;border:1px solid #3f5868;border-radius:4px;padding:9px;display:flex;gap:9px;font-size:11px;pointer-events:none}.axis-x{color:#ef8181}.axis-y{color:#8bd7a4}.project-panel{border-top:4px solid #394453;display:flex;flex-direction:column}.asset-grid{display:flex;gap:12px;padding:16px;flex:1;align-items:flex-start}.asset{width:102px;height:93px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:9px;background:#303a46;border:1px solid #455364;font-size:11px}.asset-preview{width:36px;height:36px;display:block;background:#8393ef;border:1px solid #b8c3ff}.asset-preview.character{background:#43cbb5;width:28px}.asset-preview.obstacle{background:#e4a05d;width:42px;height:30px}.project-footer{font-size:10px;color:#8899aa;padding:6px 14px;border-top:1px solid #3a4553}#properties{padding:12px}#properties label{display:block;color:#acbacb;text-transform:uppercase;letter-spacing:.04em;font-size:11px;margin:6px 0 3px}#properties input{width:100%;background:#192331;color:#e2e8f0;border:1px solid #465265;border-radius:4px;padding:2px 6px}#properties input:focus{outline:1px solid #6ecfb9}#properties button{margin-top:15px}#properties small{color:#8fa6b9}@media(max-width:900px){.workspace{grid-template-columns:160px minmax(230px,1fr)200px}.center-stack{grid-template-rows:38px minmax(120px,1fr)150px}.asset{width:80px}}@media(max-width:650px){body{overflow:auto}.workspace{grid-template-columns:125px minmax(180px,1fr);height:auto}.center-stack{min-height:72vh}.inspector{grid-column:1/-1;max-height:450px}.project-panel{overflow-x:auto}.asset-grid{gap:6px;padding:8px}.asset{min-width:74px}}
+:root{color-scheme:dark;font-family:Inter,Segoe UI,system-ui,sans-serif;font-size:13px;background:#171b22;color:#dde3ed}*{box-sizing:border-box}body{margin:0;overflow:hidden}button,input{font:inherit}button{cursor:pointer;background:#303844;color:#d9e3f1;border:1px solid #465262;border-radius:4px;padding:6px 9px}button:hover{background:#405069}button:disabled{opacity:.36;cursor:default}button.active,.tab.active{background:#375b72;border-color:#5b94af;color:white}header.topbar{height:56px;background:#222831;border-bottom:1px solid #424a56;display:flex;gap:12px;align-items:center;padding:0 14px;overflow-x:auto;white-space:nowrap}.brand{display:flex;flex-direction:column;gap:2px;margin-right:12px}.brand strong{font-size:13px;letter-spacing:.07em}.brand strong span{color:#5fdfc0}.brand small{font-size:10px;color:#9aaabf}.brand small b{color:#80dbc5}.toolbar-group{display:flex;align-items:center;gap:4px;padding-right:12px;border-right:1px solid #454d59}.transport button{background:#31564d;border-color:#427a69}.status{margin-left:auto;color:#9eb5c1;font-size:11px}.workspace{display:grid;grid-template-columns:220px minmax(320px,1fr)275px;height:calc(100dvh - 56px);min-height:400px}.panel{background:#232932;overflow:auto;scrollbar-width:thin}.hierarchy{border-right:1px solid #434c57}.inspector{border-left:1px solid #434c57}.panel-title{background:#2b323d;color:#c8d8e9;min-height:37px;padding:11px 13px;border-bottom:1px solid #424b58;font-weight:650;font-size:11px;text-transform:uppercase;letter-spacing:.04em;display:flex;align-items:center;justify-content:space-between}.panel-title span{color:#8c9daf;text-transform:none;font-size:10px;font-weight:400}#objects{padding:8px 10px}#objects button,#history button{display:block;width:100%;margin-bottom:4px;text-align:left;background:transparent;border:1px solid transparent;padding:7px 9px}#objects button:hover,#history button:hover{background:#36404e}#objects button.selected,#history button.selected{background:#244452;border-color:#4eaaac}.hierarchy small{display:block;color:#879cad;font-size:10px;padding:0 12px 10px}#history{padding:8px 10px;max-height:40vh;overflow-y:auto}#history button{font-size:11px}.center-stack{display:grid;grid-template-rows:38px minmax(120px,1fr)180px;min-width:0;min-height:0}.scene-header{display:flex;background:#282f39;border-bottom:1px solid #434c57;justify-content:space-between;align-items:stretch}.scene-tabs{display:flex}.scene-tabs .tab{border:0;border-right:1px solid #424c59;border-radius:0;padding:0 18px;background:transparent}.scene-tabs .tab.active{background:#151e29;border-top:2px solid #65c5ad}.scene-actions{display:flex;align-items:center;gap:4px;padding:4px 9px}.scene-actions button{padding:4px 8px}.scene-actions span{min-width:44px;text-align:center;color:#a9b8c9;font-size:11px}#viewport{background:#101720;position:relative;overflow:hidden;min-height:0}canvas{display:block;width:100%;height:100%;touch-action:none}#viewport footer{position:absolute;bottom:10px;left:10px;background:#111c27bb;color:#91a6b8;padding:5px 9px;border-radius:4px;font-size:10px;pointer-events:none}.scene-axis{position:absolute;right:14px;top:12px;background:#1d2b37cc;border:1px solid #3f5868;border-radius:4px;padding:9px;display:flex;gap:9px;font-size:11px;pointer-events:none}.axis-x{color:#ef8181}.axis-y{color:#8bd7a4}.project-panel{border-top:4px solid #394453;display:flex;flex-direction:column}.asset-grid{display:flex;gap:12px;padding:16px;flex:1;align-items:flex-start}.asset{width:102px;height:93px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:9px;background:#303a46;border:1px solid #455364;font-size:11px}.asset-preview{width:36px;height:36px;display:block;background:#8393ef;border:1px solid #b8c3ff}.asset-preview.character{background:#43cbb5;width:28px}.asset-preview.obstacle{background:#e4a05d;width:42px;height:30px}.project-footer{font-size:10px;color:#8899aa;padding:6px 14px;border-top:1px solid #3a4553}#properties{padding:12px}#properties label{display:block;color:#acbacb;text-transform:uppercase;letter-spacing:.04em;font-size:11px;margin:6px 0 3px}#properties input{width:100%;background:#192331;color:#e2e8f0;border:1px solid #465265;border-radius:4px;padding:2px 6px}#properties input:focus{outline:1px solid #6ecfb9}#properties button{margin-top:15px}#properties small{color:#8fa6b9}@media(max-width:900px){.workspace{grid-template-columns:160px minmax(230px,1fr)200px}.center-stack{grid-template-rows:38px minmax(120px,1fr)150px}.asset{width:80px}}@media(max-width:650px){body{overflow:auto}.workspace{grid-template-columns:125px minmax(180px,1fr);height:auto}.center-stack{min-height:72vh}.inspector{grid-column:1/-1;max-height:450px}.project-panel{overflow-x:auto}.asset-grid{gap:6px;padding:8px}.asset{min-width:74px}}
 /* V0.4 Characters / cloud */
 .asset-grid{flex-wrap:wrap;overflow-y:auto;align-content:flex-start}
 .asset img{width:48px;height:48px;object-fit:contain;object-position:left center;image-rendering:pixelated;filter:drop-shadow(0 4px 5px #1116)}
 .asset:focus-visible,.toolbar-group button:focus-visible{outline:2px solid #66dfc1;outline-offset:2px}
 .save-status{font-size:11px;color:#74d0af;white-space:nowrap}
-#properties .character-select{width:100%;background:#192331;color:#e2e8f0;border:1px solid #465265;padding:8px;border-radius:4px}
 @media(max-width:900px){.save-status{display:none}}
 
 /* V0.5 asset library */
@@ -73,8 +72,6 @@
 
 /* WarLike Studio application menu bar — V0.8 */
 .studio-menubar{height:38px;display:flex;align-items:center;gap:15px;position:relative;z-index:50;padding:0 14px;border-bottom:1px solid #3c4652;background:#171e28;color:#dee6ef}
-.studio-logo{display:flex;align-items:center;gap:6px;white-space:nowrap;color:#66dec1;font-size:12px;letter-spacing:.055em}
-.studio-logo span{color:#8398a9;font-size:9px;letter-spacing:.06em;margin-left:3px}
 .studio-menus{display:flex;align-items:center;gap:1px;height:100%}
 .studio-menus details{position:relative;height:100%;display:flex;align-items:center}
 .studio-menus summary{list-style:none;padding:9px 11px;font-size:12px;cursor:pointer;color:#c2cedc;white-space:nowrap}
@@ -87,8 +84,8 @@
 .studio-project-name{margin-left:auto;color:#91a5b7;font-size:11px;white-space:nowrap}
 .studio-project-name strong{color:#d3dfeb;font-weight:500}
 .workspace{height:calc(100dvh - 94px)}
-@media(max-width:1000px){.studio-logo span,.studio-project-name{display:none}.studio-menus summary{padding:9px 7px}}
-@media(max-width:600px){.studio-menubar{overflow:visible;gap:5px;padding:0 5px}.studio-logo{font-size:10px}.studio-menus summary{padding:9px 4px;font-size:10px}}
+@media(max-width:1000px){.studio-project-name{display:none}.studio-menus summary{padding:9px 7px}}
+@media(max-width:600px){.studio-menubar{overflow:visible;gap:5px;padding:0 5px}.studio-menus summary{padding:9px 4px;font-size:10px}}
 
 
 /* V1.0 - production-style Unity-inspired Project Browser */
@@ -176,15 +173,6 @@ body.project-floating #projectPanel{min-height:210px!important}
 
 
 /* Game Creator-inspired visual scripting Inspector */
-.logic-editor{display:flex;flex-direction:column;gap:8px}
-.logic-editor .logic-heading{border-bottom:1px solid #567080;color:#8df2d1;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:10px 4px 5px}
-.logic-editor .logic-step{padding:9px;background:#1c2a37;border:1px solid #475a6d;border-left:3px solid #74d5c4;border-radius:4px}
-.logic-editor .logic-step:has(select option[value=message]:checked){border-left-color:#eeb565}
-.logic-editor .property-row{grid-template-columns:90px minmax(0,1fr)}
-.logic-editor .property-row input,.logic-editor .property-row select{width:100%;min-width:0}
-.logic-editor button{font-size:11px;min-height:28px;white-space:normal}
-.logic-editor .logic-flag{display:flex;align-items:center;gap:8px;font-size:11px;color:#bacee0}
-.logic-editor .logic-flag input{accent-color:#54d4a4}
 #logicDemo{background:#3a5260;color:#d6fff2;border-color:#508879}
 
 /* WarLike RPG / dialogue layer v1.3 */
@@ -196,25 +184,12 @@ body.project-floating #projectPanel{min-height:210px!important}
 .rpg-overlay{right:12px;top:50px;width:min(265px,45%);max-height:65%;overflow-y:auto}
 #rpgJournal{right:auto;left:12px;top:113px}
 .rpg-overlay h3,.rpg-dialogue h3{font-size:13px;color:#75dec6;margin:0 0 12px}
-.rpg-item,.rpg-quest{padding:8px 10px;margin-bottom:6px;background:#273747;border:1px solid #465a6c;border-radius:5px}
-.rpg-quest{display:flex;flex-direction:column;gap:5px}
-.rpg-quest small,.rpg-quest span{color:#bbcad9;font-size:11px}
 .rpg-dialogue{left:50%;bottom:34px;transform:translateX(-50%);width:min(620px,calc(100% - 24px));max-height:65%;overflow-y:auto}
 .rpg-dialogue p{line-height:1.6;margin:9px 0 16px;font-size:13px}
 .rpg-dialogue button{display:block;width:100%;margin:6px 0;text-align:left;background:#2b4553;border-color:#4f7e82;padding:10px}
 .rpg-dialogue button:hover{background:#396875}
-.rpg-dialogue .rpg-close{width:auto;position:absolute;right:12px;top:8px;font-size:11px}
-
-.rpg-slot-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-.rpg-slot{min-width:0;min-height:70px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:7px 4px!important;text-align:center;font-size:10px!important}
-.rpg-slot .rpg-glyph{font-weight:800;color:#c6f5e6;font-size:17px;line-height:1.2}
-.rpg-slot span:last-child{overflow-wrap:anywhere;font-size:10px}
-.rpg-slot.equipped{border-color:#63e4bf;background:#28574f}
 
 /* V1.7 modular game mode controls */
-.game-mode-menu{padding:7px 10px;border-top:1px solid #435466;display:flex;flex-direction:column;gap:6px}
-.game-mode-menu select{width:100%;min-height:31px;padding:6px;background:#182d3c;color:#d5f5e9;border:1px solid #62877e;border-radius:4px}
-.game-mode-menu button{width:100%;text-align:left!important;background:#315851!important;border-color:#5b9e8a!important}
 #properties .inspector-component:has(.component-content select option[value="battleRoyale"]){border-left:3px solid #57a6a4}
 
 /* V2.1 — movable editor windows */
@@ -253,7 +228,6 @@ body.dragging-window,body.dragging-window *{user-select:none!important}
 /* Dedicated 2D and 3D workspaces: never expose mixed scene-editing toolbars. */
 #view3dToggle{display:none}
 .workspace-mode.active{background:#285e65;border-color:#71d6c5;color:#ecfffb}
-body[data-workspace="2d"] .three-d-tools,
 body[data-workspace="2d"] #view3dFocus,
 body[data-workspace="2d"] .lighting-control{display:none!important}
 body[data-workspace="3d"] .scene-tools .tools-left button[data-tool],
@@ -274,7 +248,6 @@ body[data-workspace="3d"] [data-studio-action="ninjaZombieDemo"],
 body[data-workspace="3d"] [data-studio-action="buildingDemo"],
 body[data-workspace="3d"] [data-studio-action="elementsDemo"],
 body[data-workspace="3d"] [data-studio-action="gameModeAdd"],
-body[data-workspace="3d"] .game-mode-menu,
 body[data-workspace="3d"] [data-studio-action="logicDemo"]{display:none!important}
 body[data-workspace="2d"] [data-studio-action="threeDDemo"],body[data-workspace="2d"] [data-studio-action="threeDNatureDemo"],body[data-workspace="2d"] [data-studio-action="threeDGarageDemo"]{display:none!important}
 
@@ -335,16 +308,7 @@ body[data-workspace="3d"] #viewport>.rpg-shortcuts{display:none!important}
 
 /* WarLike visual sequence editor for both 2D and 3D. */
 .sequence-editor .component-content{display:grid;gap:9px}
-.sequence-field{display:flex;align-items:center;gap:8px;font-size:11px;color:#c6d8e2}
-.sequence-field input,.sequence-field select{min-width:0;flex:1;width:100%;padding:6px;background:#142431;border:1px solid #4f6677;color:#eef6fc;border-radius:4px}
-.sequence-field{flex-direction:column;align-items:stretch}
-.sequence-toggle{display:flex;align-items:center;gap:8px;color:#c0d7de;font-size:11px}
-.sequence-step,.sequence-branch{display:grid;gap:7px;padding:9px;background:#1d2d3a;border:1px solid #435e72;border-radius:6px}
-.sequence-step small{font-family:monospace;color:#8ab9bb}
-.sequence-step button{justify-self:start}
-.sequence-buttons{display:flex;gap:5px}
-.sequence-branch>summary{cursor:pointer;font-weight:600;color:#95ead5;margin-bottom:7px}
-.sequence-editor .component-content>strong,.sequence-branch>strong{font-size:12px;color:#cde8d7}
+.sequence-editor .component-content>strong{font-size:12px;color:#cde8d7}
 
 /* Named project accent: matches the project tile in Hub and the active editor. */
 body{--project-accent:#48cba9}
@@ -556,10 +520,6 @@ body:not(.hub-open) .hierarchy,body:not(.hub-open) .inspector{border-color:#4848
 #blueprintTarget{color:#bbb;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .blueprint-content{flex:1;overflow:auto;padding:18px;scrollbar-width:thin;scrollbar-color:#777 #292929}
 .blueprint-content>.sequence-editor{max-width:none;background:#303030;border:1px solid #545454;border-radius:8px}
-.blueprint-content .sequence-graph{background:#252525!important;max-width:100%;overflow:auto}
-.blueprint-content .sequence-graph>div[data-kind]{background:#353535!important;border-color:#777!important;color:#eee!important}
-.blueprint-content .sequence-graph>div:not([data-kind]){color:#bbb!important}
-.blueprint-content .sequence-step,.blueprint-content .sequence-branch{border-color:#555;background:#292929}
 .blueprint-content input,.blueprint-content select{background:#202020;border-color:#606060;color:#eee}
 .blueprint-note{color:#bbb;margin:0 0 14px;line-height:1.5}
 @media(max-width:760px){.blueprint-window{left:3vw;top:9vh;width:94vw;height:83vh}.blueprint-heading{flex-wrap:wrap}}
@@ -613,19 +573,10 @@ body:not(.hub-open) .hierarchy,body:not(.hub-open) .inspector{border-color:#4848
 .blueprint-graph-tip{font-size:11px;color:#bbb;line-height:1.5;margin:10px 3px}
 
 /* WarLike Blueprint graph canvas: draggable nodes and explicit executable wiring. */
-.bp-toolbar{display:flex;gap:7px;flex-wrap:wrap;padding:10px}
-.bp-validation{padding:4px 12px;color:#afcbbb;font-size:12px}
-.bp-board{height:420px;max-width:100%;overflow:auto;position:relative;background-color:#202124;background-image:radial-gradient(#484848 1px,transparent 1px);background-size:18px 18px;border:1px solid #535353;border-radius:8px}
-.bp-board::before{content:'';display:block;width:1600px;height:900px;pointer-events:none}
-.bp-wires{position:absolute;left:0;top:0;pointer-events:none}
 .bp-node{position:absolute;width:176px;min-height:100px;z-index:1;background:#35383e;border:1px solid #707985;border-radius:7px;padding:0 10px 10px;box-shadow:0 4px 13px #0008}
 .bp-node[data-kind=event]{border-color:#ae7a53}.bp-node[data-kind=action]{border-color:#659f8b}
-.bp-node-title{margin:0 -10px 9px;padding:10px;border-radius:6px 6px 0 0;background:#454a51;color:white;cursor:grab;touch-action:none;user-select:none;font-size:11px;font-weight:bold}
 .bp-node input,.bp-node select{display:block;width:100%;margin-top:5px;padding:5px;background:#22272d;border:1px solid #59616c;color:#eee}
-.bp-port{position:absolute;top:40px;border:0!important;padding:0!important;background:none!important;color:#9ee6c5!important;font-size:20px;line-height:1}
-.bp-in{left:-10px}.bp-out{right:-10px}.bp-port:disabled{opacity:.3}
-.bp-remove{position:absolute;right:4px;top:3px;padding:0 4px!important;font-size:15px;color:#f3aaaa}
-.bp-variables{display:grid;gap:7px;padding:12px}.bp-variable{display:grid;grid-template-columns:1fr 100px 1fr;gap:7px}
+.bp-in{left:-10px}.bp-out{right:-10px}.bp-variable{display:grid;grid-template-columns:1fr 100px 1fr;gap:7px}
 .bp-variable input,.bp-variable select{min-width:0;padding:7px}
 @media(max-width:650px){.bp-variable{grid-template-columns:1fr}}
 
@@ -640,14 +591,6 @@ body:not(.hub-open) .hierarchy,body:not(.hub-open) .inspector{border-color:#4848
 .render-quality-panel small{white-space:normal;color:#aaa;line-height:1.45}
 
 /* Searchable Blueprint library for existing 2D/3D workspace */
-.bp-library-filters{display:grid;grid-template-columns:minmax(0,1fr) 155px;gap:8px}
-.bp-library-search,.bp-library-category{background:#202020;color:#eee;border:1px solid #606060;border-radius:6px;padding:10px;min-width:0}
-.bp-library-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:9px}
-.bp-library-grid .bp-library-card{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:7px;padding:12px;border:1px solid #646464;background:#393939;border-radius:8px;min-height:88px}
-.bp-library-card strong{color:#f1f1f1;font-size:12px}
-.bp-library-card small{color:#bfbfbf;line-height:1.35;font-size:11px}
-.bp-library-card:hover:not(:disabled){border-color:#b4c6bd;background:#484848}
-@media(max-width:650px){.bp-library-filters{grid-template-columns:1fr}}
 
 #horror3dHud:not([hidden]){position:absolute;z-index:25;top:12px;left:14px;padding:10px 14px;color:#eee0c9;background:#1b1019e8;border:1px solid #725b6c;border-radius:7px;font:600 12px system-ui;pointer-events:none;max-width:calc(100% - 30px)}
 
@@ -666,7 +609,6 @@ body:not(.hub-open) .hierarchy,body:not(.hub-open) .inspector{border-color:#4848
 *,*::before,*::after{box-sizing:border-box}
 .studio-menubar{min-width:0;max-width:100%;gap:8px}
 .studio-menus{min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;flex:1 1 auto}
-.studio-logo{flex:0 0 auto}
 .topbar{height:auto;min-height:54px;max-width:100%;padding:7px 10px;gap:7px;overflow-x:auto;overflow-y:visible;scrollbar-width:thin;align-content:center}
 .topbar .brand{flex:0 0 auto;margin-right:3px}
 .topbar .toolbar-group{flex:0 0 auto;padding-right:8px}
@@ -678,7 +620,7 @@ body:not(.hub-open) .hierarchy,body:not(.hub-open) .inspector{border-color:#4848
 .inspector .property-row{min-width:0;gap:6px}
 .inspector .property-row input,.inspector .property-row select{min-width:0;max-width:100%}
 .inspector .inspector-component{max-width:100%}
-.inspector .component-content,.inspector .logic-editor{min-width:0;max-width:100%}
+.inspector .component-content{min-width:0;max-width:100%}
 .inspector summary{overflow-wrap:anywhere}
 .scene-header,.scene-tools{min-width:0;overflow-x:auto;overflow-y:hidden}
 .scene-actions{flex:0 0 auto;white-space:nowrap}
@@ -693,8 +635,8 @@ body:not(.hub-open) .hierarchy,body:not(.hub-open) .inspector{border-color:#4848
 .editor-appearance-menu{position:fixed;top:44px;right:12px;left:auto;width:min(290px,calc(100vw - 24px));max-height:calc(100dvh - 58px);overflow-y:auto;z-index:2100}
 .render-quality-menu{position:static}
 .render-quality-panel{position:fixed;z-index:2100;right:14px;top:105px;max-height:calc(100dvh - 122px);overflow-y:auto}
-.inspector .sequence-branch,.inspector .inspector-component{margin-bottom:6px}
-@media(max-width:980px){.studio-logo span{display:none}.topbar{gap:5px}.topbar .brand small{display:none}.asset-toolbar select{flex-basis:90px}}
+.inspector .inspector-component{margin-bottom:6px}
+@media(max-width:980px){.topbar{gap:5px}.topbar .brand small{display:none}.asset-toolbar select{flex-basis:90px}}
 @media(max-width:720px){.editor-appearance-menu{top:42px;right:8px}.render-quality-panel{right:8px;top:93px}.asset-grid{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}}
 
 /* Match workspace height to the actual two editor header rows at every UI scale. */
@@ -778,14 +720,8 @@ body:not(.hub-open) .inspector{background:var(--warlike-custom-surface,#20252d);
 .inspector .warlike-component-actions button{flex:1 1 auto;font-size:11px}
 
 /* Inspector deployment diagnostic: visible only on the current editor build */
-.warlike-inspector-edition{margin:4px 0 8px;padding:9px 10px;border:1px solid var(--editor-accent,#48cba9);border-radius:7px;color:var(--warlike-custom-text,#e7eaf0);background:color-mix(in srgb,var(--editor-accent,#48cba9) 16%,transparent);font-size:10px;font-weight:800;letter-spacing:.5px;text-align:center}
 
 /* Inspector v2: Unity-style component editing */
-#properties .warlike-component-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0}
-#properties .warlike-component-toolbar strong{font-size:12px}
-#properties .warlike-component-toolbar button{width:auto;padding:7px 10px}
-#properties .warlike-component-hint{font-size:11px;line-height:1.45;opacity:.72}
-#properties .csharp-component-list{display:flex;flex-direction:column;gap:8px}
 #properties .warlike-component-card{border:1px solid color-mix(in srgb,var(--warlike-custom-text,#eee) 22%,transparent);border-radius:7px;overflow:hidden;background:color-mix(in srgb,var(--warlike-custom-surface,#20252d) 82%,#000 18%)}
 #properties .warlike-component-card>summary{cursor:pointer;list-style:revert;padding:10px 12px;font-size:12px;font-weight:750;background:color-mix(in srgb,var(--warlike-custom-text,#eee) 8%,transparent)}
 #properties .warlike-component-fields{display:flex;flex-direction:column;gap:8px;padding:12px 10px}
@@ -794,8 +730,6 @@ body:not(.hub-open) .inspector{background:var(--warlike-custom-surface,#20252d);
 #properties .warlike-component-field input[type=checkbox]{justify-self:start;width:17px;height:17px;accent-color:#48cba9}
 #properties .warlike-component-actions{display:flex;gap:5px;padding:8px 10px;border-top:1px solid color-mix(in srgb,var(--warlike-custom-text,#eee) 15%,transparent)}
 #properties .warlike-component-actions button{flex:1;min-width:0;font-size:10px;padding:6px 3px}
-#properties .warlike-add-component{display:flex;flex-direction:column;gap:8px;margin-top:12px;padding:12px;border:1px dashed color-mix(in srgb,var(--warlike-custom-text,#eee) 32%,transparent);border-radius:8px}
-#properties .warlike-add-component input,#properties .warlike-add-component select,#properties .warlike-add-component button{width:100%;min-width:0;box-sizing:border-box}
 
 /* WarLike 3.1 — Unity-inspired docked editor workspace */
 :root{--left-pane-width:245px;--right-pane-width:350px}
@@ -812,12 +746,9 @@ body:not(.hub-open) .panel-search{border-radius:3px}
 .warlike-create-bar button{font-size:11px;padding:7px 3px;white-space:nowrap;background:#353b43;border:1px solid #505963}
 .warlike-create-bar button:hover{background:#42556a;border-color:#76a3cf}
 #properties .warlike-component-card>summary{background:#373d45;border-bottom:1px solid #515963}
-#properties .warlike-add-component>button{background:#355f84;border-color:#4e86b1;color:#f3f8ff;font-weight:700}
-#properties .warlike-add-component>button:hover{background:#477ba6}
 @media(max-width:1100px){.warlike-create-bar{grid-template-columns:1fr}.warlike-create-bar button{padding:5px}}
 
 /* Unity-like focused workspace: keep essential scene manipulation and play visible */
-.studio-compact-toggle{flex:0 0 auto;white-space:nowrap;background:#343b44;border-color:#53616e;font-size:11px;padding:6px 10px}
 body.warlike-compact-editor .topbar .toolbar-group:first-of-type{display:none}
 body.warlike-compact-editor .topbar .audio-tools{display:none}
 body.warlike-compact-editor .topbar .render-quality-menu{display:none}
@@ -833,7 +764,6 @@ body.warlike-compact-editor .center-stack{grid-template-rows:36px minmax(120px,1
 body.warlike-compact-editor #objects button{border-radius:2px;padding:5px 8px;margin-bottom:1px;font-size:12px}
 body.warlike-compact-editor #objects button.selected{background:#35536a;border-left:3px solid #7aaed6}
 body.warlike-compact-editor #properties .property-row{margin-bottom:6px}
-body.warlike-compact-editor .studio-logo span{display:none}
 body.warlike-compact-editor .studio-menubar{min-height:35px}
 @media(max-width:1250px){body.warlike-compact-editor .scene-actions #sunHour,body.warlike-compact-editor .scene-actions #sunClock{display:none}}
 
@@ -860,7 +790,6 @@ body:not(.hub-open) .studio-menubar{height:36px;min-height:36px;padding:0 10px;g
 body:not(.hub-open) .studio-menus{gap:1px}
 body:not(.hub-open) .studio-menus>details>summary,body:not(.hub-open) .studio-menus>button{font-size:11px;padding:6px 8px}
 body:not(.hub-open) .topbar{height:42px;min-height:42px;background:#33363b;border-bottom:1px solid #1c1e21}
-body:not(.hub-open) .studio-compact-toggle{font-size:11px}
 body:not(.hub-open) .workspace{background:#222428}
 body:not(.hub-open) .hierarchy,body:not(.hub-open) .inspector,body:not(.hub-open) .project-panel{background:#292b2f}
 body:not(.hub-open) .panel-title,body:not(.hub-open) .bottom-tabs{background:#303237;color:#d1d5da;border-bottom:1px solid #1b1d20}
@@ -873,7 +802,6 @@ body:not(.hub-open) #objects button{background:transparent;border-radius:0;borde
 body:not(.hub-open) #objects button:hover{background:#393e46}
 body:not(.hub-open) #objects button.selected{background:#385b78;border-left:2px solid #8cbce7;color:#fff}
 body:not(.hub-open) #properties{padding:8px}
-body:not(.hub-open) #properties .warlike-inspector-edition{font-size:10px;letter-spacing:.02em}
 body:not(.hub-open) #properties details>summary{cursor:pointer}
 body:not(.hub-open) #viewport{border:0}
 body:not(.hub-open) .warlike-tool-library-content{top:78px}
@@ -899,7 +827,6 @@ body:not(.hub-open) .side-splitter,body:not(.hub-open) .project-splitter{backgro
 body:not(.hub-open) .side-splitter:hover,body:not(.hub-open) .project-splitter:hover{background:#5189ba}
 body:not(.hub-open) .warlike-component-card{background:#292c30}
 body:not(.hub-open) .warlike-component-card>summary{background:#373a40}
-body:not(.hub-open) .warlike-add-component{background:#2c3036}
 /* Hub uses a project-manager shell, not an editor popover */
 #hubOverlay{background:#15171bed;backdrop-filter:blur(3px);padding:clamp(10px,2vw,26px)}
 #hubOverlay .hub-window{width:min(1280px,98vw);max-height:96dvh;background:#25282d;border:1px solid #4a4e55;border-radius:7px;box-shadow:0 25px 70px #000b}
@@ -1048,8 +975,6 @@ body:not(.hub-open) header.topbar .toolbar-group.transport{margin-left:8px}
 body:not(.hub-open) header.topbar .status{margin-left:auto}
 @media(max-width:1150px){
  body:not(.hub-open) .studio-menubar .studio-menus>details>summary{padding-inline:5px;font-size:10px}
- body:not(.hub-open) header.topbar .studio-compact-toggle{font-size:0;min-width:32px}
- body:not(.hub-open) header.topbar .studio-compact-toggle::first-letter{font-size:15px}
  body:not(.hub-open) header.topbar .warlike-tool-library>summary{font-size:10px}
 }
 
@@ -1080,14 +1005,6 @@ body:not(.hub-open) .studio-primary-actions .studio-quick-create-menu{top:calc(1
 @media(max-width:900px){body:not(.hub-open) .studio-primary-actions .warlike-tool-library>summary{font-size:0}body:not(.hub-open) .studio-primary-actions .warlike-tool-library>summary::after{content:'▦ Outils';font-size:11px}body:not(.hub-open) .studio-project-name{max-width:165px;overflow:hidden}}
 
 /* Unity-style Inspector: optional recipes stay behind Add Behaviors, not in the property stack */
-#properties>.inspector-advanced-tools{margin:10px 8px 14px;border:1px solid var(--warlike-palette-border,#455363);border-radius:5px;background:var(--warlike-palette-panel,#252b34);overflow:hidden}
-#properties>.inspector-advanced-tools>summary{display:flex;align-items:center;justify-content:center;min-height:34px;padding:8px 10px;cursor:pointer;list-style:none;font-size:12px;font-weight:700;background:var(--warlike-palette-button,#354251);color:var(--warlike-custom-text,#e7eaf0)}
-#properties>.inspector-advanced-tools>summary::-webkit-details-marker{display:none}
-#properties>.inspector-advanced-tools>summary:hover{filter:brightness(1.15)}
-#properties>.inspector-advanced-tools[open]>summary{border-bottom:1px solid var(--warlike-palette-border,#455363)}
-#properties .inspector-advanced-content{padding:8px}
-#properties .inspector-advanced-content>.inspector-component{margin:5px 0}
-#properties .inspector-advanced-content>.inspector-component:not([open]) .component-content{display:none}
 
 /* Unity-inspired Inspector: flat component headers, restrained density, one Add Component */
 body:not(.hub-open) .inspector #properties{gap:3px!important;padding:6px!important;background:var(--warlike-palette-panel,#252b34)}
@@ -1101,9 +1018,6 @@ body:not(.hub-open) .inspector #properties>.inspector-component[open]>summary::b
 body:not(.hub-open) .inspector #properties>.inspector-component>.component-content{padding:8px!important;gap:5px!important;background:transparent!important}
 body:not(.hub-open) .inspector #properties>.inspector-component .property-row{min-height:26px!important;gap:7px!important}
 body:not(.hub-open) .inspector #properties>.inspector-component .property-row input{min-height:24px!important}
-body:not(.hub-open) .inspector #properties>.inspector-advanced-tools{margin:12px 4px 6px!important;border:0!important;background:transparent!important;overflow:visible!important}
-body:not(.hub-open) .inspector #properties>.inspector-advanced-tools>summary{min-height:31px!important;border:1px solid var(--warlike-palette-border,#455363)!important;border-radius:4px!important;background:var(--warlike-palette-button,#354251)!important;font-size:12px!important;font-weight:600!important}
-body:not(.hub-open) .inspector #properties>.inspector-advanced-tools>.inspector-advanced-content{margin-top:7px;padding:4px!important;border:1px solid var(--warlike-palette-border,#455363);border-radius:3px}
 body:not(.hub-open) .inspector #properties>.delete-object{margin:10px 4px 6px!important;opacity:.8}
 
 /* Unified workbench panels: Hierarchy, Scene, Game, Project, Console and Inspector */
@@ -1137,9 +1051,6 @@ body:not(.hub-open) .project-panel .project-footer{background:var(--warlike-pale
 body:not(.hub-open) .workspace :is(.side-splitter,.project-splitter){background:var(--warlike-palette-border,#455363)!important}
 
 /* Compact race + RTS runtime HUD; pointer events pass through to gameplay */
-#viewport>.warlike-genre-hud{position:absolute;z-index:21;top:12px;left:50%;transform:translateX(-50%);max-width:calc(100% - 28px);padding:7px 12px;border:1px solid #607783;border-radius:5px;background:#12202de8;color:#f2f5fc;font:600 12px/1.4 system-ui,sans-serif;box-shadow:0 4px 12px #0007;white-space:nowrap;text-align:center;pointer-events:none}
-#viewport>.warlike-genre-hud[hidden]{display:none!important}
-@media(max-width:660px){#viewport>.warlike-genre-hud{font-size:10px;white-space:normal;min-width:0}}
 
 /* C# Runtime — intentional separate utility window, not part of Scene viewport */
 .csharp-runtime-panel{position:fixed;z-index:2100;right:16px;top:90px;width:min(440px,calc(100vw / var(--editor-ui-scale,1) - 32px));max-height:calc(100dvh / var(--editor-ui-scale,1) - 106px);box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--warlike-palette-border,#455363);border-radius:7px;background:var(--warlike-palette-panel,#252b34);box-shadow:0 18px 50px #0009;color:var(--warlike-custom-text,#e7eaf0);font:12px/1.5 system-ui,sans-serif}
@@ -1168,20 +1079,6 @@ body:not(.hub-open) .workspace :is(.side-splitter,.project-splitter){background:
 .csharp-native-field input{flex:1 1 50px;width:50px}
 .csharp-native-field input[type=checkbox]{flex:0 0 22px}
 .csharp-native-readonly{padding:5px 0;font-variant-numeric:tabular-nums}
-.csharp-squad-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;border-top:1px solid var(--wl-theme-border,#535a62);padding-top:12px}
-.csharp-squad-controls :is(strong,small){grid-column:1/-1}
-.csharp-squad-controls small{line-height:1.6}
-.warlike-battlefield-hud{position:absolute;z-index:12;top:12px;left:50%;transform:translateX(-50%);width:min(690px,calc(100% - 24px));box-sizing:border-box;padding:12px;background:#0c1424ed;border:1px solid #61768c;border-radius:6px;color:#fff;font:600 12px/1.6 system-ui;pointer-events:none;box-shadow:0 7px 28px #0006}
-.warlike-battlefield-hud[hidden],.warlike-battlefield-markers[hidden]{display:none}
-.battlefield-score{display:flex;align-items:center;justify-content:space-between;gap:10px;font-variant-numeric:tabular-nums}
-.battlefield-score strong{font-size:17px}.battlefield-score>span{font-size:11px;letter-spacing:.08em}
-.battlefield-sectors{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:7px 0}
-.battlefield-sectors span{padding:3px 7px;border:1px solid #53627a;border-radius:4px;font-size:10px}
-.battlefield-status{text-align:center;font-size:13px}.warlike-battlefield-hud small{display:block;text-align:center;color:#d4deed;font-size:10px}
-.warlike-battlefield-hud .blue,.warlike-battlefield-markers .blue{color:#81d0ff}.warlike-battlefield-hud .orange,.warlike-battlefield-markers .orange{color:#ffb088}
-.warlike-battlefield-markers{position:absolute;inset:0;pointer-events:none;z-index:10;overflow:hidden}
-.battlefield-marker{position:absolute;transform:translate(-50%,-100%);padding:4px 7px;background:#0c1424db;border:1px solid currentColor;border-radius:4px;color:#fff;font:700 12px system-ui;white-space:nowrap}
-@media(max-width:600px){.warlike-battlefield-hud{top:5px;padding:7px;font-size:10px}.battlefield-score strong{font-size:13px}.battlefield-score>span{font-size:9px}.battlefield-sectors span{font-size:9px;padding:2px 4px}.warlike-battlefield-hud small{display:none}}
 #csharpRuntimeStatus{padding:9px;border-left:3px solid #a7adba;background:#111b2633}
 #csharpRuntimeStatus[data-ok="true"]{border-left-color:#48cba9}
 .csharp-runtime-content small{opacity:.75}
@@ -1215,7 +1112,7 @@ body:not(.hub-open) .editor-appearance-menu{max-height:min(78dvh,720px)!importan
 body:not(.hub-open) .editor-theme-preview{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:6px 0}
 body:not(.hub-open) .editor-theme-preview span{height:25px;min-width:0;border:1px solid var(--warlike-palette-border,#535a62);border-radius:3px}
 body:not(.hub-open) .editor-theme-preview span:last-child{box-shadow:inset 0 0 0 1px #80808055}
-body:not(.hub-open) .inspector #properties>.inspector-component,.inspector #properties>.inspector-advanced-tools{border-color:var(--warlike-palette-border,#535a62)!important}
+body:not(.hub-open) .inspector #properties>.inspector-component{border-color:var(--warlike-palette-border,#535a62)!important}
 body:not(.hub-open) .inspector #properties>.inspector-component>summary{background:var(--warlike-palette-header,#454950)!important;color:var(--warlike-palette-text,#e5e7eb)!important}
 body:not(.hub-open) .project-panel #assetGrid{background-color:var(--warlike-palette-panel,#323438)!important}
 body:not(.hub-open) .warlike-status-footer{background-color:var(--warlike-palette-footer,#252629)!important;border-color:var(--warlike-palette-border,#535a62)!important}
@@ -1257,7 +1154,6 @@ body:not(.hub-open) :is(.inspector,.project-panel,.hierarchy,.blueprint-window,.
 body:not(.hub-open) :is(.inspector,.project-panel,.hierarchy,.blueprint-window,.warlike-animation-studio,.render-quality-panel,.editor-appearance-menu) :is(small,.hint,.muted){color:var(--wl-theme-muted)!important}
 body:not(.hub-open) .warlike-status-footer{background:var(--warlike-palette-footer,#252629)!important;color:var(--wl-theme-fg)!important}
 body:not(.hub-open) .warlike-animation-studio :is(button,select){border-color:var(--wl-theme-border)!important;background:var(--wl-theme-button)!important;color:var(--wl-theme-fg)!important}
-body:not(.hub-open) .warlike-genre-hud{border-color:var(--wl-theme-border)!important}
 body:not(.hub-open) :is(.studio-menubar,.topbar,.workspace,.hierarchy,.inspector,.project-panel,.warlike-animation-studio,.blueprint-window,.editor-appearance-menu,.render-quality-panel,.csharp-runtime-panel) :focus-visible{outline:2px solid var(--editor-accent,#6c9dc8);outline-offset:1px}
 html[data-warlike-theme="light"] body:not(.hub-open) :is(.hierarchy,.inspector,.project-panel,.blueprint-window,.warlike-animation-studio,.editor-appearance-menu) :is(input,textarea,select){color-scheme:light}
 html:not([data-warlike-theme="light"]) body:not(.hub-open) :is(.hierarchy,.inspector,.project-panel,.blueprint-window,.warlike-animation-studio,.editor-appearance-menu) :is(input,textarea,select){color-scheme:dark}
@@ -1326,12 +1222,6 @@ html[data-warlike-contrast="light"] body:not(.hub-open) :is(.studio-dropdown,.bl
 @media(max-width:680px){#warlikeVehicle3dHud:not([hidden]){font-size:11px;bottom:8px;padding:8px;white-space:normal}}
 
 /* Native .NET genre test controls — use the selected WarLike editor palette. */
-.csharp-runtime-panel .csharp-genre-controls{margin:10px 0;border:1px solid var(--warlike-palette-border,#535a62);border-radius:5px;padding:10px}
-.csharp-runtime-panel .csharp-genre-controls>legend{color:var(--editor-accent,#6c9dc8);font-size:12px;font-weight:650;padding:0 6px}
-.csharp-runtime-panel .csharp-genre-controls p{margin:6px 0 10px;font-size:11px;line-height:1.4}
-.csharp-runtime-panel .csharp-genre-form{display:flex;flex-wrap:wrap;gap:6px}
-.csharp-runtime-panel .csharp-genre-form select{flex:1 1 175px;min-width:0;max-width:100%;padding:8px;border:1px solid var(--warlike-palette-border,#535a62);background:var(--warlike-palette-surface,#252629);color:var(--warlike-palette-text,#eee)}
-.csharp-runtime-panel .csharp-genre-form button{flex:0 1 auto;padding:8px 10px;border:1px solid var(--editor-accent,#6c9dc8);border-radius:4px;background:var(--warlike-palette-button,#454950);color:var(--warlike-palette-text,#eee);cursor:pointer}
 .csharp-runtime-panel #csharpGenreResult{padding:9px;max-height:120px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.45 Consolas,monospace;background:var(--warlike-palette-surface,#252629);color:var(--warlike-palette-text,#eee)}
 
 /* WarLike Engine Diagnostics — compact runtime telemetry on F8, theme-aware. */
@@ -1356,20 +1246,7 @@ html[data-warlike-contrast="light"] body:not(.hub-open) :is(.studio-dropdown,.bl
  border:1px solid var(--warlike-palette-border,#60666d);border-radius:8px;
  color:var(--warlike-palette-text,#e5e7eb);box-shadow:0 12px 35px #0009;font:12px/1.5 system-ui,sans-serif}
 #warlikeThreatScanner[hidden]{display:none!important}
-.warlike-threat-header{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.warlike-threat-header strong{font-size:12px;letter-spacing:.05em;color:var(--editor-accent,#6c9dc8)}
-.warlike-threat-header button{border:1px solid var(--warlike-palette-border,#60666d);border-radius:4px;
- background:var(--warlike-palette-button,#454950);color:inherit;padding:3px 10px;cursor:pointer}
 #warlikeThreatScanner p{font-size:11px;opacity:.8}
-.warlike-threat-results{display:grid;gap:8px}
-.warlike-threat-item{padding:9px;border:1px solid var(--warlike-palette-border,#60666d);border-radius:5px;
- background:var(--warlike-palette-surface,#252629);display:grid;gap:4px}
-.warlike-threat-item strong{font-size:12px}
-.warlike-threat-item small{opacity:.85;overflow-wrap:anywhere}
-.warlike-threat-relation{font-size:10px;font-weight:700;letter-spacing:.06em}
-.warlike-threat-relation[data-relation="hostile"]{color:#ff8e87}
-.warlike-threat-relation[data-relation="suspicious"]{color:#f0c87d}
-.warlike-threat-relation[data-relation="friendly"]{color:#7de8bd}
 
 /* WarLike Open Ecosystem — local, data-only community packs */
 #warlikeCommunityManager{border:1px solid var(--warlike-palette-border,#535a62);border-radius:10px;
@@ -1415,38 +1292,7 @@ body:not(.hub-open) #studioPrimaryActions #play:hover{filter:brightness(1.16)}
 .inspector-animator-open{width:100%;padding:6px;font-size:12px}
 
 /* FPS combat HUD (js/runtime/ui/fps-hud.js) */
-.warlike-fps-hud{position:absolute;inset:0;pointer-events:none;z-index:6;font:600 13px/1.2 system-ui,sans-serif;color:#f2f4f7;text-shadow:0 1px 2px #000a}
-.warlike-fps-hud[hidden]{display:none}
-.fps-crosshair{--gap:6px;position:absolute;left:50%;top:50%;width:0;height:0}
-.fps-crosshair i{position:absolute;background:#e8fff0;box-shadow:0 0 0 1px #0008;transition:transform .05s linear}
-.fps-cross-t,.fps-cross-b{width:2px;height:7px;left:-1px}
-.fps-cross-l,.fps-cross-r{width:7px;height:2px;top:-1px}
-.fps-cross-t{bottom:var(--gap)}.fps-cross-b{top:var(--gap)}.fps-cross-l{right:var(--gap)}.fps-cross-r{left:var(--gap)}
-.fps-crosshair.ads i{opacity:.35}
-.fps-hitmarker{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;opacity:0;transition:opacity .08s}
-.fps-hitmarker::before,.fps-hitmarker::after{content:"";position:absolute;left:10px;top:0;width:2px;height:22px;background:#fff;transform:rotate(45deg);clip-path:polygon(0 0,100% 0,100% 30%,0 30%,0 70%,100% 70%,100% 100%,0 100%)}
-.fps-hitmarker::after{transform:rotate(-45deg)}
-.fps-hitmarker.on{opacity:1}.fps-hitmarker.head::before,.fps-hitmarker.head::after{background:#ff4d4d}
-.fps-ammo{position:absolute;right:22px;bottom:22px;text-align:right;background:#0007;padding:8px 12px;border-radius:6px}
-.fps-ammo b{font-size:28px;font-variant-numeric:tabular-nums}.fps-ammo span{opacity:.7;font-variant-numeric:tabular-nums}
-.fps-ammo small{display:block;opacity:.65;font-size:11px;margin-top:2px}
-.fps-ammo.low b{color:#ff6b5b}
-.fps-reload{position:absolute;left:50%;top:calc(50% + 34px);width:90px;height:4px;margin-left:-45px;background:#0009;border-radius:2px;overflow:hidden}
-.fps-reload[hidden]{display:none}.fps-reload i{display:block;height:100%;background:#f2f4f7}
-.fps-killfeed{position:absolute;right:18px;top:60px;margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;align-items:flex-end}
-.fps-killfeed li{background:#000a;padding:4px 9px;border-radius:4px;font-size:12px}
 /* FPS extension: weapons carried, wave counter, pickup message */
-.fps-slots{position:absolute;right:22px;bottom:104px;margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:3px;align-items:flex-end}
-.fps-slots[hidden],.fps-wave[hidden],.fps-notice[hidden]{display:none}
-.fps-slots li{background:#0007;padding:3px 9px;border-radius:4px;font-size:12px;opacity:.6}
-.fps-slots li.active{opacity:1;background:#000b;box-shadow:inset 3px 0 0 #f2c94c}
-.fps-crosshair.switching i{opacity:.25}
-.fps-wave{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#0008;padding:6px 14px;border-radius:6px;font-size:14px;white-space:nowrap}
-.fps-viewmodel{position:absolute;inset:0;width:100%;height:100%}
-.fps-viewmodel[hidden],.fps-grenades[hidden]{display:none}
-.fps-grenades{position:absolute;right:150px;bottom:22px;background:#0007;padding:8px 12px;border-radius:6px;font-size:15px;font-variant-numeric:tabular-nums}
-.fps-grenades.empty{opacity:.45}
-.fps-notice{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);background:#0008;padding:5px 12px;border-radius:5px;color:#f2c94c;white-space:nowrap}
 .tool-handle-position{margin-left:6px;min-width:74px}.tool-handle-position[aria-pressed="true"]{border-color:#71d6c5}
 .editor-shortcuts-window{width:min(760px,92vw);max-height:82vh;padding:0;border:1px solid #455363;border-radius:8px;background:#1f252d;color:#e5eaf1;font:13px system-ui,sans-serif}
 .editor-shortcuts-window::backdrop{background:#0008}

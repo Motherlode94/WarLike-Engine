@@ -1,0 +1,61 @@
+{
+ "schema": "warlike.procedural.v1",
+ "name": "Jump Pad",
+ "category": "Props",
+ "seed": 1,
+ "params": [],
+ "parts": [
+  {
+   "type": "cylinder",
+   "radius": 1,
+   "radiusTop": 0.95,
+   "height": 0.15,
+   "segments": 12,
+   "color": "#4c535b"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.75,
+   "height": 0.04,
+   "segments": 12,
+   "at": [
+    0,
+    0.15,
+    0
+   ],
+   "color": "#5fc6d9"
+  },
+  {
+   "type": "repeat",
+   "count": 3,
+   "step": [
+    0,
+    0,
+    0.3
+   ],
+   "at": [
+    0,
+    0.2,
+    -0.3
+   ],
+   "part": {
+    "type": "cylinder",
+    "radius": 0.18,
+    "radiusTop": 0,
+    "height": 0.02,
+    "segments": 3,
+    "rotate": [
+     0,
+     -90,
+     0
+    ],
+    "scale": [
+     1,
+     1,
+     1.6
+    ],
+    "color": "#e0b832"
+   }
+  }
+ ]
+}

@@ -73,7 +73,7 @@ try{
  assert.equal(await page.locator('#editorAccentColor').inputValue(),'#ef709e');
  await page.locator('#editorThemeDefault').click();
  assert.equal(await page.locator('#editorThemePreset').inputValue(),'graphite');
- assert.equal(await page.locator('#editorAccentColor').inputValue(),'#c5c5a9');
+ assert.equal(await page.locator('#editorAccentColor').inputValue(),'#4a8ad8','« Unity 6 · Sombre » accent');
  assert.equal(await page.locator('html').getAttribute('data-warlike-design'),'classic');
  await page.locator('#editorAppearance > summary').click();
  const dimensions=await page.evaluate(()=>{const r=s=>{const x=document.querySelector(s).getBoundingClientRect();return {x:x.x,y:x.y,width:x.width,height:x.height};};return {scene:r('#viewport'),hierarchy:r('#hierarchyPanel'),inspector:r('#inspectorPanel'),project:r('#projectPanel'),assets:r('#visualPackItems'),play:r('#play'),vw:innerWidth,vh:innerHeight};});assert.equal(dimensions.hierarchy.width,230);assert.equal(dimensions.inspector.width,310);assert.equal(dimensions.project.height,180);assert.ok(dimensions.assets.height>=70,'Project should show assets, not just toolbars');assert.ok(dimensions.scene.height>dimensions.vh*.55);assert.ok(Math.abs(dimensions.play.x+dimensions.play.width/2-dimensions.vw/2)<50);await page.screenshot({path:path.join(output,'editor-legacy-2d.png')});

@@ -1,0 +1,65 @@
+{
+ "schema": "warlike.procedural.v1",
+ "name": "Rune Stone",
+ "category": "Props",
+ "seed": 1,
+ "params": [],
+ "parts": [
+  {
+   "type": "box",
+   "size": [
+    0.8,
+    2.2,
+    0.4
+   ],
+   "rotate": [
+    0,
+    0,
+    3
+   ],
+   "at": [
+    0,
+    1.1,
+    0
+   ],
+   "color": "#9a958a"
+  },
+  {
+   "type": "repeat",
+   "count": 4,
+   "step": [
+    0,
+    0.42,
+    0
+   ],
+   "at": [
+    0,
+    0.5,
+    0.205
+   ],
+   "part": {
+    "type": "box",
+    "size": [
+     0.35,
+     0.06,
+     0.02
+    ],
+    "color": "#5fc6d9"
+   }
+  },
+  {
+   "type": "box",
+   "size": [
+    0.06,
+    1.4,
+    0.02
+   ],
+   "at": [
+    0,
+    1.15,
+    0.205
+   ],
+   "color": "#5fc6d9"
+  }
+ ]
+}

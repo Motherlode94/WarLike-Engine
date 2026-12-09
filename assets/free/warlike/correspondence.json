@@ -1,0 +1,2196 @@
+{
+ "schema": "warlike.originals-correspondence.v1",
+ "note": "Aucun identifiant n'est renommé ni supprimé. « paired » : même sujet en 2D et en 3D. rendered2d : sprites rendus depuis le modèle 3D (ce dépôt). sprite2d : sprites dessinés de l'Asset Store.",
+ "source2d": "Motherlode94/WarLike-Asset-Stores, assets/free/warlike-originals-2d (commit b76293e1, 2026-12-07)",
+ "elements": {
+  "fire": "feu",
+  "water": "eau",
+  "earth": "terre",
+  "wind": "vent",
+  "lightning": "foudre",
+  "ice": "glace",
+  "poison": "poison",
+  "light": "lumiere",
+  "dark": "ombre",
+  "nature": "nature"
+ },
+ "armies": {
+  "fluvia": "congo",
+  "hexa": "france",
+  "coalition": "usa",
+  "boreal": "russie",
+  "jade": "chine",
+  "steppe": "ukraine",
+  "akatsu": "japon"
+ },
+ "roles": {
+  "rifleman": "fusilier",
+  "heavy": "fusilier-lourd",
+  "officer": "officier",
+  "commander": "commandant",
+  "scout": "eclaireur",
+  "marksman": "tireur-elite",
+  "medic": "medecin",
+  "engineer": "sapeur",
+  "special": "forces-speciales",
+  "crew": "tankiste",
+  "pilot": "pilote",
+  "antitank": "antichar",
+  "antiair": "antiaerien",
+  "logistics": "logisticien"
+ },
+ "counts": {
+  "paired": 129,
+  "3d-only": 41,
+  "2d-only": 14
+ },
+ "rows": [
+  {
+   "collection": "slime-adventure",
+   "family": "slime",
+   "key": "slime/slime",
+   "name": "Slime",
+   "model3d": "warlike-creature-slime",
+   "rendered2d": [
+    "warlike-creature-side-slime",
+    "warlike-creature-iso-slime"
+   ],
+   "sprite2d": [],
+   "note": "Espèce sans équivalent dans la collection 2D dessinée.",
+   "status": "3d-only"
+  },
+  {
+   "collection": "slime-adventure",
+   "family": "slime",
+   "key": "slime/slimelet",
+   "name": "Slimelet",
+   "model3d": "warlike-creature-slimelet",
+   "rendered2d": [
+    "warlike-creature-side-slimelet",
+    "warlike-creature-iso-slimelet"
+   ],
+   "sprite2d": [],
+   "note": "Espèce sans équivalent dans la collection 2D dessinée.",
+   "status": "3d-only"
+  },
+  {
+   "collection": "slime-adventure",
+   "family": "slime",
+   "key": "slime/fire-slime",
+   "name": "Slime de feu",
+   "model3d": "warlike-creature-fire-slime",
+   "rendered2d": [
+    "warlike-creature-side-fire-slime",
+    "warlike-creature-iso-fire-slime"
+   ],
+   "sprite2d": [
+    "free-wlo2d-slime-adventure-slime-feu-2",
+    "free-wlo2d-slime-adventure-slime-feu-1",
+    "free-wlo2d-slime-adventure-slime-feu-3"
+   ],
+   "note": "Le modèle 3D correspond au stade 2 (adulte) ; les stades 1 (bébé) et 3 (ancien) n'existent qu'en 2D.",
+   "status": "paired"
+  },
+  {
+   "collection": "slime-adventure",
+   "family": "slime",
+   "key": "slime/water-slime",
+   "name": "Slime d'eau",
+   "model3d": "warlike-creature-water-slime",
+   "rendered2d": [
+    "warlike-creature-side-water-slime",
+    "warlike-creature-iso-water-slime"
+   ],
+   "sprite2d": [
+    "free-wlo2d-slime-adventure-slime-eau-2",
+    "free-wlo2d-slime-adventure-slime-eau-1",
+    "free-wlo2d-slime-adventure-slime-eau-3"
+   ],
+   "note": "Le modèle 3D correspond au stade 2 (adulte) ; les stades 1 (bébé) et 3 (ancien) n'existent qu'en 2D.",
+   "status": "paired"
+  },
+  {
+   "collection": "slime-adventure",
+   "family": "slime",
+   "key": "slime/ice-slime",
+   "name": "Slime de glace",
+   "model3d": "warlike-creature-ice-slime",
+   "rendered2d": [
+    "warlike-creature-side-ice-slime",
+    "warlike-creature-iso-ice-slime"
+   ],
+   "sprite2d": [
+    "free-wlo2d-slime-adventure-slime-glace-2",
+    "free-wlo2d-slime-adventure-slime-glace-1",
+    "free-wlo2d-slime-adventure-slime-glace-3"
+   ],
+   "note": "Le modèle 3D correspond au stade 2 (adulte) ; les stades 1 (bébé) et 3 (ancien) n'existent qu'en 2D.",
+   "status": "paired"
+  },
+  {
+   "collection": "slime-adventure",
+   "family": "slime",
+   "key": "slime/earth-slime",
+   "name": "Slime de terre",
+   "model3d": "warlike-creature-earth-slime",
+   "rendered2d": [
+    "warlike-creature-side-earth-slime",
+    "warlike-creature-iso-earth-slime"
+   ],
+   "sprite2d": [
+    "free-wlo2d-slime-adventure-slime-terre-2",
+    "free-wlo2d-slime-adventure-slime-terre-1",
+    "free-wlo2d-slime-adventure-slime-terre-3"
+   ],
+   "note": "Le modèle 3D correspond au stade 2 (adulte) ; les stades 1 (bébé) et 3 (ancien) n'existent qu'en 2D.",
+   "status": "paired"
+  },
+  {
+   "collection": "slime-adventure",
+   "family": "slime",
+   "key": "slime/lightning-slime",
+   "name": "Slime de foudre",
+   "model3d": "warlike-creature-lightning-slime",
+   "rendered2d": [
+    "warlike-creature-side-lightning-slime",
+    "warlike-creature-iso-lightning-slime"
+   ],
+   "sprite2d": [
+    "free-wlo2d-slime-adventure-slime-foudre-2",
+    "free-wlo2d-slime-adventure-slime-foudre-1",
+    "free-wlo2d-slime-adventure-slime-foudre-3"
+   ],
+   "note": "Le modèle 3D correspond au stade 2 (adulte) ; les stades 1 (bébé) et 3 (ancien) n'existent qu'en 2D.",
+   "status": "paired"
+  },
+  {
+   "collection": "slime-adventure",
+   "family": "slime",
+   "key": "slime/poison-slime",
+   "name": "Slime de poison",
+   "model3d": "warlike-creature-poison-slime",
+   "rendered2d": [
+    "warlike-creature-side-poison-slime",
+    "warlike-creature-iso-poison-slime"
+   ],
+   "sprite2d": [
+    "free-wlo2d-slime-adventure-slime-poison-2",
+    "free-wlo2d-slime-adventure-slime-poison-1",
+    "free-wlo2d-slime-adventure-slime-poison-3"
+   ],
+   "note": "Le modèle 3D correspond au stade 2 (adulte) ; les stades 1 (bébé) et 3 (ancien) n'existent qu'en 2D.",
+   "status": "paired"
+  },
+  {
+   "collection": "slime-adventure",
+   "family": "slime",
+   "key": "slime/light-slime",
+   "name": "Slime de lumière",
+   "model3d": "warlike-creature-light-slime",
+   "rendered2d": [
+    "warlike-creature-side-light-slime",
+    "warlike-creature-iso-light-slime"
+   ],
+   "sprite2d": [
+    "free-wlo2d-slime-adventure-slime-lumiere-2",
+    "free-wlo2d-slime-adventure-slime-lumiere-1",
+    "free-wlo2d-slime-adventure-slime-lumiere-3"
+   ],
+   "note": "Le modèle 3D correspond au stade 2 (adulte) ; les stades 1 (bébé) et 3 (ancien) n'existent qu'en 2D.",
+   "status": "paired"
+  },
+  {
+   "collection": "slime-adventure",
+   "family": "slime",
+   "key": "slime/dark-slime",
+   "name": "Slime des ténèbres",
+   "model3d": "warlike-creature-dark-slime",
+   "rendered2d": [
+    "warlike-creature-side-dark-slime",
+    "warlike-creature-iso-dark-slime"
+   ],
+   "sprite2d": [
+    "free-wlo2d-slime-adventure-slime-ombre-2",
+    "free-wlo2d-slime-adventure-slime-ombre-1",
+    "free-wlo2d-slime-adventure-slime-ombre-3"
+   ],
+   "note": "Le modèle 3D correspond au stade 2 (adulte) ; les stades 1 (bébé) et 3 (ancien) n'existent qu'en 2D.",
+   "status": "paired"
+  },
+  {
+   "collection": "slime-adventure",
+   "family": "slime",
+   "key": "slime/wind-slime",
+   "name": "Slime de vent",
+   "model3d": "warlike-creature-wind-slime",
+   "rendered2d": [
+    "warlike-creature-side-wind-slime",
+    "warlike-creature-iso-wind-slime"
+   ],
+   "sprite2d": [
+    "free-wlo2d-slime-adventure-slime-vent-2",
+    "free-wlo2d-slime-adventure-slime-vent-1",
+    "free-wlo2d-slime-adventure-slime-vent-3"
+   ],
+   "note": "Le modèle 3D correspond au stade 2 (adulte) ; les stades 1 (bébé) et 3 (ancien) n'existent qu'en 2D.",
+   "status": "paired"
+  },
+  {
+   "collection": "slime-adventure",
+   "family": "slime",
+   "key": "slime/nature-slime",
+   "name": "Slime de nature",
+   "model3d": "warlike-creature-nature-slime",
+   "rendered2d": [
+    "warlike-creature-side-nature-slime",
+    "warlike-creature-iso-nature-slime"
+   ],
+   "sprite2d": [
+    "free-wlo2d-slime-adventure-slime-nature-2",
+    "free-wlo2d-slime-adventure-slime-nature-1",
+    "free-wlo2d-slime-adventure-slime-nature-3"
+   ],
+   "note": "Le modèle 3D correspond au stade 2 (adulte) ; les stades 1 (bébé) et 3 (ancien) n'existent qu'en 2D.",
+   "status": "paired"
+  },
+  {
+   "collection": "slime-adventure",
+   "family": "slime",
+   "key": "slime/metal-slime",
+   "name": "Slime de mercure",
+   "model3d": "warlike-creature-metal-slime",
+   "rendered2d": [
+    "warlike-creature-side-metal-slime",
+    "warlike-creature-iso-metal-slime"
+   ],
+   "sprite2d": [],
+   "note": "Espèce sans équivalent dans la collection 2D dessinée.",
+   "status": "3d-only"
+  },
+  {
+   "collection": "slime-adventure",
+   "family": "slime",
+   "key": "slime/crystal-slime",
+   "name": "Slime de cristal",
+   "model3d": "warlike-creature-crystal-slime",
+   "rendered2d": [
+    "warlike-creature-side-crystal-slime",
+    "warlike-creature-iso-crystal-slime"
+   ],
+   "sprite2d": [],
+   "note": "Espèce sans équivalent dans la collection 2D dessinée.",
+   "status": "3d-only"
+  },
+  {
+   "collection": "slime-adventure",
+   "family": "slime",
+   "key": "slime/knight-slime",
+   "name": "Slime chevalier",
+   "model3d": "warlike-creature-knight-slime",
+   "rendered2d": [
+    "warlike-creature-side-knight-slime",
+    "warlike-creature-iso-knight-slime"
+   ],
+   "sprite2d": [],
+   "note": "Espèce sans équivalent dans la collection 2D dessinée.",
+   "status": "3d-only"
+  },
+  {
+   "collection": "slime-adventure",
+   "family": "slime",
+   "key": "slime/mage-slime",
+   "name": "Slime mage",
+   "model3d": "warlike-creature-mage-slime",
+   "rendered2d": [
+    "warlike-creature-side-mage-slime",
+    "warlike-creature-iso-mage-slime"
+   ],
+   "sprite2d": [],
+   "note": "Espèce sans équivalent dans la collection 2D dessinée.",
+   "status": "3d-only"
+  },
+  {
+   "collection": "slime-adventure",
+   "family": "slime",
+   "key": "slime/giant-slime",
+   "name": "Slime colossal",
+   "model3d": "warlike-creature-giant-slime",
+   "rendered2d": [
+    "warlike-creature-side-giant-slime",
+    "warlike-creature-iso-giant-slime"
+   ],
+   "sprite2d": [],
+   "note": "Espèce sans équivalent dans la collection 2D dessinée.",
+   "status": "3d-only"
+  },
+  {
+   "collection": "slime-adventure",
+   "family": "slime",
+   "key": "slime/king-slime",
+   "name": "Roi slime",
+   "model3d": "warlike-creature-king-slime",
+   "rendered2d": [
+    "warlike-creature-side-king-slime",
+    "warlike-creature-iso-king-slime"
+   ],
+   "sprite2d": [],
+   "note": "Espèce sans équivalent dans la collection 2D dessinée.",
+   "status": "3d-only"
+  },
+  {
+   "collection": "slime-adventure",
+   "family": "slime",
+   "key": "slime/dragon-slime",
+   "name": "Slime draconique",
+   "model3d": "warlike-creature-dragon-slime",
+   "rendered2d": [
+    "warlike-creature-side-dragon-slime",
+    "warlike-creature-iso-dragon-slime"
+   ],
+   "sprite2d": [],
+   "note": "Espèce sans équivalent dans la collection 2D dessinée.",
+   "status": "3d-only"
+  },
+  {
+   "collection": "slime-adventure",
+   "family": "goblin",
+   "key": "goblin/goblin-scout",
+   "name": "Gobelin éclaireur",
+   "model3d": "warlike-creature-goblin-scout",
+   "rendered2d": [
+    "warlike-creature-side-goblin-scout",
+    "warlike-creature-iso-goblin-scout"
+   ],
+   "sprite2d": [],
+   "note": "Famille sans collection 2D dessinée à ce jour : la fiche identity.json sert de référence.",
+   "status": "3d-only"
+  },
+  {
+   "collection": "slime-adventure",
+   "family": "goblin",
+   "key": "goblin/goblin-archer",
+   "name": "Gobelin archer",
+   "model3d": "warlike-creature-goblin-archer",
+   "rendered2d": [
+    "warlike-creature-side-goblin-archer",
+    "warlike-creature-iso-goblin-archer"
+   ],
+   "sprite2d": [],
+   "note": "Famille sans collection 2D dessinée à ce jour : la fiche identity.json sert de référence.",
+   "status": "3d-only"
+  },
+  {
+   "collection": "slime-adventure",
+   "family": "goblin",
+   "key": "goblin/goblin-shaman",
+   "name": "Gobelin chaman",
+   "model3d": "warlike-creature-goblin-shaman",
+   "rendered2d": [
+    "warlike-creature-side-goblin-shaman",
+    "warlike-creature-iso-goblin-shaman"
+   ],
+   "sprite2d": [],
+   "note": "Famille sans collection 2D dessinée à ce jour : la fiche identity.json sert de référence.",
+   "status": "3d-only"
+  },
+  {
+   "collection": "slime-adventure",
+   "family": "goblin",
+   "key": "goblin/goblin-bomber",
+   "name": "Gobelin artificier",
+   "model3d": "warlike-creature-goblin-bomber",
+   "rendered2d": [
+    "warlike-creature-side-goblin-bomber",
+    "warlike-creature-iso-goblin-bomber"
+   ],
+   "sprite2d": [],
+   "note": "Famille sans collection 2D dessinée à ce jour : la fiche identity.json sert de référence.",
+   "status": "3d-only"
+  },
+  {
+   "collection": "slime-adventure",
+   "family": "goblin",
+   "key": "goblin/goblin-brute",
+   "name": "Gobelin brute",
+   "model3d": "warlike-creature-goblin-brute",
+   "rendered2d": [
+    "warlike-creature-side-goblin-brute",
+    "warlike-creature-iso-goblin-brute"
+   ],
+   "sprite2d": [],
+   "note": "Famille sans collection 2D dessinée à ce jour : la fiche identity.json sert de référence.",
+   "status": "3d-only"
+  },
+  {
+   "collection": "slime-adventure",
+   "family": "goblin",
+   "key": "goblin/goblin-chief",
+   "name": "Chef gobelin",
+   "model3d": "warlike-creature-goblin-chief",
+   "rendered2d": [
+    "warlike-creature-side-goblin-chief",
+    "warlike-creature-iso-goblin-chief"
+   ],
+   "sprite2d": [],
+   "note": "Famille sans collection 2D dessinée à ce jour : la fiche identity.json sert de référence.",
+   "status": "3d-only"
+  },
+  {
+   "collection": "slime-adventure",
+   "family": "goblin",
+   "key": "goblin/goblin-scout-base",
+   "name": "Gobelin éclaireur (corps nu)",
+   "model3d": "warlike-creature-goblin-scout-base",
+   "rendered2d": [
+    "warlike-creature-side-goblin-scout-base",
+    "warlike-creature-iso-goblin-scout-base"
+   ],
+   "sprite2d": [],
+   "note": "Famille sans collection 2D dessinée à ce jour : la fiche identity.json sert de référence.",
+   "status": "3d-only"
+  },
+  {
+   "collection": "slime-adventure",
+   "family": "goblin",
+   "key": "goblin/goblin-archer-base",
+   "name": "Gobelin archer (corps nu)",
+   "model3d": "warlike-creature-goblin-archer-base",
+   "rendered2d": [
+    "warlike-creature-side-goblin-archer-base",
+    "warlike-creature-iso-goblin-archer-base"
+   ],
+   "sprite2d": [],
+   "note": "Famille sans collection 2D dessinée à ce jour : la fiche identity.json sert de référence.",
+   "status": "3d-only"
+  },
+  {
+   "collection": "slime-adventure",
+   "family": "goblin",
+   "key": "goblin/goblin-shaman-base",
+   "name": "Gobelin chaman (corps nu)",
+   "model3d": "warlike-creature-goblin-shaman-base",
+   "rendered2d": [
+    "warlike-creature-side-goblin-shaman-base",
+    "warlike-creature-iso-goblin-shaman-base"
+   ],
+   "sprite2d": [],
+   "note": "Famille sans collection 2D dessinée à ce jour : la fiche identity.json sert de référence.",
+   "status": "3d-only"
+  },
+  {
+   "collection": "slime-adventure",
+   "family": "goblin",
+   "key": "goblin/goblin-bomber-base",
+   "name": "Gobelin artificier (corps nu)",
+   "model3d": "warlike-creature-goblin-bomber-base",
+   "rendered2d": [
+    "warlike-creature-side-goblin-bomber-base",
+    "warlike-creature-iso-goblin-bomber-base"
+   ],
+   "sprite2d": [],
+   "note": "Famille sans collection 2D dessinée à ce jour : la fiche identity.json sert de référence.",
+   "status": "3d-only"
+  },
+  {
+   "collection": "slime-adventure",
+   "family": "goblin",
+   "key": "goblin/goblin-brute-base",
+   "name": "Gobelin brute (corps nu)",
+   "model3d": "warlike-creature-goblin-brute-base",
+   "rendered2d": [
+    "warlike-creature-side-goblin-brute-base",
+    "warlike-creature-iso-goblin-brute-base"
+   ],
+   "sprite2d": [],
+   "note": "Famille sans collection 2D dessinée à ce jour : la fiche identity.json sert de référence.",
+   "status": "3d-only"
+  },
+  {
+   "collection": "slime-adventure",
+   "family": "goblin",
+   "key": "goblin/goblin-chief-base",
+   "name": "Chef gobelin (corps nu)",
+   "model3d": "warlike-creature-goblin-chief-base",
+   "rendered2d": [
+    "warlike-creature-side-goblin-chief-base",
+    "warlike-creature-iso-goblin-chief-base"
+   ],
+   "sprite2d": [],
+   "note": "Famille sans collection 2D dessinée à ce jour : la fiche identity.json sert de référence.",
+   "status": "3d-only"
+  },
+  {
+   "collection": "slime-adventure",
+   "family": "skeleton",
+   "key": "skeleton/skeleton-warrior",
+   "name": "Squelette guerrier",
+   "model3d": "warlike-creature-skeleton-warrior",
+   "rendered2d": [
+    "warlike-creature-side-skeleton-warrior",
+    "warlike-creature-iso-skeleton-warrior"
+   ],
+   "sprite2d": [],
+   "note": "Famille sans collection 2D dessinée à ce jour : la fiche identity.json sert de référence.",
+   "status": "3d-only"
+  },
+  {
+   "collection": "slime-adventure",
+   "family": "skeleton",
+   "key": "skeleton/skeleton-archer",
+   "name": "Squelette archer",
+   "model3d": "warlike-creature-skeleton-archer",
+   "rendered2d": [
+    "warlike-creature-side-skeleton-archer",
+    "warlike-creature-iso-skeleton-archer"
+   ],
+   "sprite2d": [],
+   "note": "Famille sans collection 2D dessinée à ce jour : la fiche identity.json sert de référence.",
+   "status": "3d-only"
+  },
+  {
+   "collection": "slime-adventure",
+   "family": "skeleton",
+   "key": "skeleton/skeleton-mage",
+   "name": "Squelette mage",
+   "model3d": "warlike-creature-skeleton-mage",
+   "rendered2d": [
+    "warlike-creature-side-skeleton-mage",
+    "warlike-creature-iso-skeleton-mage"
+   ],
+   "sprite2d": [],
+   "note": "Famille sans collection 2D dessinée à ce jour : la fiche identity.json sert de référence.",
+   "status": "3d-only"
+  },
+  {
+   "collection": "slime-adventure",
+   "family": "skeleton",
+   "key": "skeleton/skeleton-brute",
+   "name": "Squelette colosse",
+   "model3d": "warlike-creature-skeleton-brute",
+   "rendered2d": [
+    "warlike-creature-side-skeleton-brute",
+    "warlike-creature-iso-skeleton-brute"
+   ],
+   "sprite2d": [],
+   "note": "Famille sans collection 2D dessinée à ce jour : la fiche identity.json sert de référence.",
+   "status": "3d-only"
+  },
+  {
+   "collection": "slime-adventure",
+   "family": "skeleton",
+   "key": "skeleton/skeleton-crawler",
+   "name": "Squelette rampant",
+   "model3d": "warlike-creature-skeleton-crawler",
+   "rendered2d": [
+    "warlike-creature-side-skeleton-crawler",
+    "warlike-creature-iso-skeleton-crawler"
+   ],
+   "sprite2d": [],
+   "note": "Famille sans collection 2D dessinée à ce jour : la fiche identity.json sert de référence.",
+   "status": "3d-only"
+  },
+  {
+   "collection": "slime-adventure",
+   "family": "skeleton",
+   "key": "skeleton/bone-lord",
+   "name": "Seigneur des os",
+   "model3d": "warlike-creature-bone-lord",
+   "rendered2d": [
+    "warlike-creature-side-bone-lord",
+    "warlike-creature-iso-bone-lord"
+   ],
+   "sprite2d": [],
+   "note": "Famille sans collection 2D dessinée à ce jour : la fiche identity.json sert de référence.",
+   "status": "3d-only"
+  },
+  {
+   "collection": "military",
+   "key": "military/fluvia/rifleman",
+   "name": "Garde de Fluvia · Fantassin",
+   "model3d": "warlike-military-fluvia-rifleman",
+   "sprite2d": [
+    "free-wlo2d-military-congo-fusilier"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/fluvia/light",
+   "name": "Garde de Fluvia · Infanterie légère",
+   "model3d": "warlike-military-fluvia-light",
+   "sprite2d": [],
+   "note": "Rôle absent de la collection 2D (infanterie légère, soutien).",
+   "status": "3d-only"
+  },
+  {
+   "collection": "military",
+   "key": "military/fluvia/heavy",
+   "name": "Garde de Fluvia · Infanterie lourde",
+   "model3d": "warlike-military-fluvia-heavy",
+   "sprite2d": [
+    "free-wlo2d-military-congo-fusilier-lourd"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/fluvia/officer",
+   "name": "Garde de Fluvia · Officier",
+   "model3d": "warlike-military-fluvia-officer",
+   "sprite2d": [
+    "free-wlo2d-military-congo-officier"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/fluvia/commander",
+   "name": "Garde de Fluvia · Commandant",
+   "model3d": "warlike-military-fluvia-commander",
+   "sprite2d": [
+    "free-wlo2d-military-congo-commandant"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/fluvia/scout",
+   "name": "Garde de Fluvia · Éclaireur",
+   "model3d": "warlike-military-fluvia-scout",
+   "sprite2d": [
+    "free-wlo2d-military-congo-eclaireur"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/fluvia/marksman",
+   "name": "Garde de Fluvia · Tireur de précision",
+   "model3d": "warlike-military-fluvia-marksman",
+   "sprite2d": [
+    "free-wlo2d-military-congo-tireur-elite"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/fluvia/support",
+   "name": "Garde de Fluvia · Soutien · Mitrailleur",
+   "model3d": "warlike-military-fluvia-support",
+   "sprite2d": [],
+   "note": "Rôle absent de la collection 2D (infanterie légère, soutien).",
+   "status": "3d-only"
+  },
+  {
+   "collection": "military",
+   "key": "military/fluvia/medic",
+   "name": "Garde de Fluvia · Infirmier militaire",
+   "model3d": "warlike-military-fluvia-medic",
+   "sprite2d": [
+    "free-wlo2d-military-congo-medecin"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/fluvia/engineer",
+   "name": "Garde de Fluvia · Sapeur · Ingénieur",
+   "model3d": "warlike-military-fluvia-engineer",
+   "sprite2d": [
+    "free-wlo2d-military-congo-sapeur"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/fluvia/special",
+   "name": "Garde de Fluvia · Forces spéciales",
+   "model3d": "warlike-military-fluvia-special",
+   "sprite2d": [
+    "free-wlo2d-military-congo-forces-speciales"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/fluvia/crew",
+   "name": "Garde de Fluvia · Équipage de blindé",
+   "model3d": "warlike-military-fluvia-crew",
+   "sprite2d": [
+    "free-wlo2d-military-congo-tankiste"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/fluvia/pilot",
+   "name": "Garde de Fluvia · Pilote",
+   "model3d": "warlike-military-fluvia-pilot",
+   "sprite2d": [
+    "free-wlo2d-military-congo-pilote"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/fluvia/antitank",
+   "name": "Garde de Fluvia · Antichar",
+   "model3d": "warlike-military-fluvia-antitank",
+   "sprite2d": [
+    "free-wlo2d-military-congo-antichar"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/fluvia/antiair",
+   "name": "Garde de Fluvia · Antiaérien",
+   "model3d": "warlike-military-fluvia-antiair",
+   "sprite2d": [
+    "free-wlo2d-military-congo-antiaerien"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/fluvia/logistics",
+   "name": "Garde de Fluvia · Logistique",
+   "model3d": "warlike-military-fluvia-logistics",
+   "sprite2d": [
+    "free-wlo2d-military-congo-logisticien"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/fluvia/rifleman/desert",
+   "name": "Garde de Fluvia · Fantassin (désert)",
+   "model3d": "warlike-military-fluvia-rifleman-desert",
+   "sprite2d": [
+    "free-wlo2d-military-congo-fusilier-desert"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/fluvia/rifleman/urban",
+   "name": "Garde de Fluvia · Fantassin (urbain)",
+   "model3d": "warlike-military-fluvia-rifleman-urban",
+   "sprite2d": [
+    "free-wlo2d-military-congo-fusilier-urbain"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/fluvia/rifleman/winter",
+   "name": "Garde de Fluvia · Fantassin (hiver)",
+   "model3d": "warlike-military-fluvia-rifleman-winter",
+   "sprite2d": [
+    "free-wlo2d-military-congo-fusilier-hiver"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/hexa/rifleman",
+   "name": "Brigade Hexa · Fantassin",
+   "model3d": "warlike-military-hexa-rifleman",
+   "sprite2d": [
+    "free-wlo2d-military-france-fusilier"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/hexa/light",
+   "name": "Brigade Hexa · Infanterie légère",
+   "model3d": "warlike-military-hexa-light",
+   "sprite2d": [],
+   "note": "Rôle absent de la collection 2D (infanterie légère, soutien).",
+   "status": "3d-only"
+  },
+  {
+   "collection": "military",
+   "key": "military/hexa/heavy",
+   "name": "Brigade Hexa · Infanterie lourde",
+   "model3d": "warlike-military-hexa-heavy",
+   "sprite2d": [
+    "free-wlo2d-military-france-fusilier-lourd"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/hexa/officer",
+   "name": "Brigade Hexa · Officier",
+   "model3d": "warlike-military-hexa-officer",
+   "sprite2d": [
+    "free-wlo2d-military-france-officier"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/hexa/commander",
+   "name": "Brigade Hexa · Commandant",
+   "model3d": "warlike-military-hexa-commander",
+   "sprite2d": [
+    "free-wlo2d-military-france-commandant"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/hexa/scout",
+   "name": "Brigade Hexa · Éclaireur",
+   "model3d": "warlike-military-hexa-scout",
+   "sprite2d": [
+    "free-wlo2d-military-france-eclaireur"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/hexa/marksman",
+   "name": "Brigade Hexa · Tireur de précision",
+   "model3d": "warlike-military-hexa-marksman",
+   "sprite2d": [
+    "free-wlo2d-military-france-tireur-elite"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/hexa/support",
+   "name": "Brigade Hexa · Soutien · Mitrailleur",
+   "model3d": "warlike-military-hexa-support",
+   "sprite2d": [],
+   "note": "Rôle absent de la collection 2D (infanterie légère, soutien).",
+   "status": "3d-only"
+  },
+  {
+   "collection": "military",
+   "key": "military/hexa/medic",
+   "name": "Brigade Hexa · Infirmier militaire",
+   "model3d": "warlike-military-hexa-medic",
+   "sprite2d": [
+    "free-wlo2d-military-france-medecin"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/hexa/engineer",
+   "name": "Brigade Hexa · Sapeur · Ingénieur",
+   "model3d": "warlike-military-hexa-engineer",
+   "sprite2d": [
+    "free-wlo2d-military-france-sapeur"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/hexa/special",
+   "name": "Brigade Hexa · Forces spéciales",
+   "model3d": "warlike-military-hexa-special",
+   "sprite2d": [
+    "free-wlo2d-military-france-forces-speciales"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/hexa/crew",
+   "name": "Brigade Hexa · Équipage de blindé",
+   "model3d": "warlike-military-hexa-crew",
+   "sprite2d": [
+    "free-wlo2d-military-france-tankiste"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/hexa/pilot",
+   "name": "Brigade Hexa · Pilote",
+   "model3d": "warlike-military-hexa-pilot",
+   "sprite2d": [
+    "free-wlo2d-military-france-pilote"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/hexa/antitank",
+   "name": "Brigade Hexa · Antichar",
+   "model3d": "warlike-military-hexa-antitank",
+   "sprite2d": [
+    "free-wlo2d-military-france-antichar"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/hexa/antiair",
+   "name": "Brigade Hexa · Antiaérien",
+   "model3d": "warlike-military-hexa-antiair",
+   "sprite2d": [
+    "free-wlo2d-military-france-antiaerien"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/hexa/logistics",
+   "name": "Brigade Hexa · Logistique",
+   "model3d": "warlike-military-hexa-logistics",
+   "sprite2d": [
+    "free-wlo2d-military-france-logisticien"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/hexa/rifleman/desert",
+   "name": "Brigade Hexa · Fantassin (désert)",
+   "model3d": "warlike-military-hexa-rifleman-desert",
+   "sprite2d": [
+    "free-wlo2d-military-france-fusilier-desert"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/hexa/rifleman/urban",
+   "name": "Brigade Hexa · Fantassin (urbain)",
+   "model3d": "warlike-military-hexa-rifleman-urban",
+   "sprite2d": [
+    "free-wlo2d-military-france-fusilier-urbain"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/hexa/rifleman/winter",
+   "name": "Brigade Hexa · Fantassin (hiver)",
+   "model3d": "warlike-military-hexa-rifleman-winter",
+   "sprite2d": [
+    "free-wlo2d-military-france-fusilier-hiver"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/coalition/rifleman",
+   "name": "Coalition Atlas · Fantassin",
+   "model3d": "warlike-military-coalition-rifleman",
+   "sprite2d": [
+    "free-wlo2d-military-usa-fusilier"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/coalition/light",
+   "name": "Coalition Atlas · Infanterie légère",
+   "model3d": "warlike-military-coalition-light",
+   "sprite2d": [],
+   "note": "Rôle absent de la collection 2D (infanterie légère, soutien).",
+   "status": "3d-only"
+  },
+  {
+   "collection": "military",
+   "key": "military/coalition/heavy",
+   "name": "Coalition Atlas · Infanterie lourde",
+   "model3d": "warlike-military-coalition-heavy",
+   "sprite2d": [
+    "free-wlo2d-military-usa-fusilier-lourd"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/coalition/officer",
+   "name": "Coalition Atlas · Officier",
+   "model3d": "warlike-military-coalition-officer",
+   "sprite2d": [
+    "free-wlo2d-military-usa-officier"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/coalition/commander",
+   "name": "Coalition Atlas · Commandant",
+   "model3d": "warlike-military-coalition-commander",
+   "sprite2d": [
+    "free-wlo2d-military-usa-commandant"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/coalition/scout",
+   "name": "Coalition Atlas · Éclaireur",
+   "model3d": "warlike-military-coalition-scout",
+   "sprite2d": [
+    "free-wlo2d-military-usa-eclaireur"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/coalition/marksman",
+   "name": "Coalition Atlas · Tireur de précision",
+   "model3d": "warlike-military-coalition-marksman",
+   "sprite2d": [
+    "free-wlo2d-military-usa-tireur-elite"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/coalition/support",
+   "name": "Coalition Atlas · Soutien · Mitrailleur",
+   "model3d": "warlike-military-coalition-support",
+   "sprite2d": [],
+   "note": "Rôle absent de la collection 2D (infanterie légère, soutien).",
+   "status": "3d-only"
+  },
+  {
+   "collection": "military",
+   "key": "military/coalition/medic",
+   "name": "Coalition Atlas · Infirmier militaire",
+   "model3d": "warlike-military-coalition-medic",
+   "sprite2d": [
+    "free-wlo2d-military-usa-medecin"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/coalition/engineer",
+   "name": "Coalition Atlas · Sapeur · Ingénieur",
+   "model3d": "warlike-military-coalition-engineer",
+   "sprite2d": [
+    "free-wlo2d-military-usa-sapeur"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/coalition/special",
+   "name": "Coalition Atlas · Forces spéciales",
+   "model3d": "warlike-military-coalition-special",
+   "sprite2d": [
+    "free-wlo2d-military-usa-forces-speciales"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/coalition/crew",
+   "name": "Coalition Atlas · Équipage de blindé",
+   "model3d": "warlike-military-coalition-crew",
+   "sprite2d": [
+    "free-wlo2d-military-usa-tankiste"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/coalition/pilot",
+   "name": "Coalition Atlas · Pilote",
+   "model3d": "warlike-military-coalition-pilot",
+   "sprite2d": [
+    "free-wlo2d-military-usa-pilote"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/coalition/antitank",
+   "name": "Coalition Atlas · Antichar",
+   "model3d": "warlike-military-coalition-antitank",
+   "sprite2d": [
+    "free-wlo2d-military-usa-antichar"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/coalition/antiair",
+   "name": "Coalition Atlas · Antiaérien",
+   "model3d": "warlike-military-coalition-antiair",
+   "sprite2d": [
+    "free-wlo2d-military-usa-antiaerien"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/coalition/logistics",
+   "name": "Coalition Atlas · Logistique",
+   "model3d": "warlike-military-coalition-logistics",
+   "sprite2d": [
+    "free-wlo2d-military-usa-logisticien"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/coalition/rifleman/forest",
+   "name": "Coalition Atlas · Fantassin (forêt)",
+   "model3d": "warlike-military-coalition-rifleman-forest",
+   "sprite2d": [
+    "free-wlo2d-military-usa-fusilier-foret"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/coalition/rifleman/urban",
+   "name": "Coalition Atlas · Fantassin (urbain)",
+   "model3d": "warlike-military-coalition-rifleman-urban",
+   "sprite2d": [
+    "free-wlo2d-military-usa-fusilier-urbain"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/coalition/rifleman/winter",
+   "name": "Coalition Atlas · Fantassin (hiver)",
+   "model3d": "warlike-military-coalition-rifleman-winter",
+   "sprite2d": [
+    "free-wlo2d-military-usa-fusilier-hiver"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/boreal/rifleman",
+   "name": "Front Boréal · Fantassin",
+   "model3d": "warlike-military-boreal-rifleman",
+   "sprite2d": [
+    "free-wlo2d-military-russie-fusilier"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/boreal/light",
+   "name": "Front Boréal · Infanterie légère",
+   "model3d": "warlike-military-boreal-light",
+   "sprite2d": [],
+   "note": "Rôle absent de la collection 2D (infanterie légère, soutien).",
+   "status": "3d-only"
+  },
+  {
+   "collection": "military",
+   "key": "military/boreal/heavy",
+   "name": "Front Boréal · Infanterie lourde",
+   "model3d": "warlike-military-boreal-heavy",
+   "sprite2d": [
+    "free-wlo2d-military-russie-fusilier-lourd"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/boreal/officer",
+   "name": "Front Boréal · Officier",
+   "model3d": "warlike-military-boreal-officer",
+   "sprite2d": [
+    "free-wlo2d-military-russie-officier"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/boreal/commander",
+   "name": "Front Boréal · Commandant",
+   "model3d": "warlike-military-boreal-commander",
+   "sprite2d": [
+    "free-wlo2d-military-russie-commandant"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/boreal/scout",
+   "name": "Front Boréal · Éclaireur",
+   "model3d": "warlike-military-boreal-scout",
+   "sprite2d": [
+    "free-wlo2d-military-russie-eclaireur"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/boreal/marksman",
+   "name": "Front Boréal · Tireur de précision",
+   "model3d": "warlike-military-boreal-marksman",
+   "sprite2d": [
+    "free-wlo2d-military-russie-tireur-elite"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/boreal/support",
+   "name": "Front Boréal · Soutien · Mitrailleur",
+   "model3d": "warlike-military-boreal-support",
+   "sprite2d": [],
+   "note": "Rôle absent de la collection 2D (infanterie légère, soutien).",
+   "status": "3d-only"
+  },
+  {
+   "collection": "military",
+   "key": "military/boreal/medic",
+   "name": "Front Boréal · Infirmier militaire",
+   "model3d": "warlike-military-boreal-medic",
+   "sprite2d": [
+    "free-wlo2d-military-russie-medecin"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/boreal/engineer",
+   "name": "Front Boréal · Sapeur · Ingénieur",
+   "model3d": "warlike-military-boreal-engineer",
+   "sprite2d": [
+    "free-wlo2d-military-russie-sapeur"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/boreal/special",
+   "name": "Front Boréal · Forces spéciales",
+   "model3d": "warlike-military-boreal-special",
+   "sprite2d": [
+    "free-wlo2d-military-russie-forces-speciales"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/boreal/crew",
+   "name": "Front Boréal · Équipage de blindé",
+   "model3d": "warlike-military-boreal-crew",
+   "sprite2d": [
+    "free-wlo2d-military-russie-tankiste"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/boreal/pilot",
+   "name": "Front Boréal · Pilote",
+   "model3d": "warlike-military-boreal-pilot",
+   "sprite2d": [
+    "free-wlo2d-military-russie-pilote"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/boreal/antitank",
+   "name": "Front Boréal · Antichar",
+   "model3d": "warlike-military-boreal-antitank",
+   "sprite2d": [
+    "free-wlo2d-military-russie-antichar"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/boreal/antiair",
+   "name": "Front Boréal · Antiaérien",
+   "model3d": "warlike-military-boreal-antiair",
+   "sprite2d": [
+    "free-wlo2d-military-russie-antiaerien"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/boreal/logistics",
+   "name": "Front Boréal · Logistique",
+   "model3d": "warlike-military-boreal-logistics",
+   "sprite2d": [
+    "free-wlo2d-military-russie-logisticien"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/boreal/rifleman/forest",
+   "name": "Front Boréal · Fantassin (forêt)",
+   "model3d": "warlike-military-boreal-rifleman-forest",
+   "sprite2d": [
+    "free-wlo2d-military-russie-fusilier-foret"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/boreal/rifleman/desert",
+   "name": "Front Boréal · Fantassin (désert)",
+   "model3d": "warlike-military-boreal-rifleman-desert",
+   "sprite2d": [
+    "free-wlo2d-military-russie-fusilier-desert"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/boreal/rifleman/urban",
+   "name": "Front Boréal · Fantassin (urbain)",
+   "model3d": "warlike-military-boreal-rifleman-urban",
+   "sprite2d": [
+    "free-wlo2d-military-russie-fusilier-urbain"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/jade/rifleman",
+   "name": "Armée du Jade · Fantassin",
+   "model3d": "warlike-military-jade-rifleman",
+   "sprite2d": [
+    "free-wlo2d-military-chine-fusilier"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/jade/light",
+   "name": "Armée du Jade · Infanterie légère",
+   "model3d": "warlike-military-jade-light",
+   "sprite2d": [],
+   "note": "Rôle absent de la collection 2D (infanterie légère, soutien).",
+   "status": "3d-only"
+  },
+  {
+   "collection": "military",
+   "key": "military/jade/heavy",
+   "name": "Armée du Jade · Infanterie lourde",
+   "model3d": "warlike-military-jade-heavy",
+   "sprite2d": [
+    "free-wlo2d-military-chine-fusilier-lourd"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/jade/officer",
+   "name": "Armée du Jade · Officier",
+   "model3d": "warlike-military-jade-officer",
+   "sprite2d": [
+    "free-wlo2d-military-chine-officier"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/jade/commander",
+   "name": "Armée du Jade · Commandant",
+   "model3d": "warlike-military-jade-commander",
+   "sprite2d": [
+    "free-wlo2d-military-chine-commandant"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/jade/scout",
+   "name": "Armée du Jade · Éclaireur",
+   "model3d": "warlike-military-jade-scout",
+   "sprite2d": [
+    "free-wlo2d-military-chine-eclaireur"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/jade/marksman",
+   "name": "Armée du Jade · Tireur de précision",
+   "model3d": "warlike-military-jade-marksman",
+   "sprite2d": [
+    "free-wlo2d-military-chine-tireur-elite"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/jade/support",
+   "name": "Armée du Jade · Soutien · Mitrailleur",
+   "model3d": "warlike-military-jade-support",
+   "sprite2d": [],
+   "note": "Rôle absent de la collection 2D (infanterie légère, soutien).",
+   "status": "3d-only"
+  },
+  {
+   "collection": "military",
+   "key": "military/jade/medic",
+   "name": "Armée du Jade · Infirmier militaire",
+   "model3d": "warlike-military-jade-medic",
+   "sprite2d": [
+    "free-wlo2d-military-chine-medecin"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/jade/engineer",
+   "name": "Armée du Jade · Sapeur · Ingénieur",
+   "model3d": "warlike-military-jade-engineer",
+   "sprite2d": [
+    "free-wlo2d-military-chine-sapeur"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/jade/special",
+   "name": "Armée du Jade · Forces spéciales",
+   "model3d": "warlike-military-jade-special",
+   "sprite2d": [
+    "free-wlo2d-military-chine-forces-speciales"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/jade/crew",
+   "name": "Armée du Jade · Équipage de blindé",
+   "model3d": "warlike-military-jade-crew",
+   "sprite2d": [
+    "free-wlo2d-military-chine-tankiste"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/jade/pilot",
+   "name": "Armée du Jade · Pilote",
+   "model3d": "warlike-military-jade-pilot",
+   "sprite2d": [
+    "free-wlo2d-military-chine-pilote"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/jade/antitank",
+   "name": "Armée du Jade · Antichar",
+   "model3d": "warlike-military-jade-antitank",
+   "sprite2d": [
+    "free-wlo2d-military-chine-antichar"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/jade/antiair",
+   "name": "Armée du Jade · Antiaérien",
+   "model3d": "warlike-military-jade-antiair",
+   "sprite2d": [
+    "free-wlo2d-military-chine-antiaerien"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/jade/logistics",
+   "name": "Armée du Jade · Logistique",
+   "model3d": "warlike-military-jade-logistics",
+   "sprite2d": [
+    "free-wlo2d-military-chine-logisticien"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/jade/rifleman/forest",
+   "name": "Armée du Jade · Fantassin (forêt)",
+   "model3d": "warlike-military-jade-rifleman-forest",
+   "sprite2d": [
+    "free-wlo2d-military-chine-fusilier-foret"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/jade/rifleman/desert",
+   "name": "Armée du Jade · Fantassin (désert)",
+   "model3d": "warlike-military-jade-rifleman-desert",
+   "sprite2d": [
+    "free-wlo2d-military-chine-fusilier-desert"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/jade/rifleman/winter",
+   "name": "Armée du Jade · Fantassin (hiver)",
+   "model3d": "warlike-military-jade-rifleman-winter",
+   "sprite2d": [
+    "free-wlo2d-military-chine-fusilier-hiver"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/steppe/rifleman",
+   "name": "Garde des Steppes · Fantassin",
+   "model3d": "warlike-military-steppe-rifleman",
+   "sprite2d": [
+    "free-wlo2d-military-ukraine-fusilier"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/steppe/light",
+   "name": "Garde des Steppes · Infanterie légère",
+   "model3d": "warlike-military-steppe-light",
+   "sprite2d": [],
+   "note": "Rôle absent de la collection 2D (infanterie légère, soutien).",
+   "status": "3d-only"
+  },
+  {
+   "collection": "military",
+   "key": "military/steppe/heavy",
+   "name": "Garde des Steppes · Infanterie lourde",
+   "model3d": "warlike-military-steppe-heavy",
+   "sprite2d": [
+    "free-wlo2d-military-ukraine-fusilier-lourd"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/steppe/officer",
+   "name": "Garde des Steppes · Officier",
+   "model3d": "warlike-military-steppe-officer",
+   "sprite2d": [
+    "free-wlo2d-military-ukraine-officier"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/steppe/commander",
+   "name": "Garde des Steppes · Commandant",
+   "model3d": "warlike-military-steppe-commander",
+   "sprite2d": [
+    "free-wlo2d-military-ukraine-commandant"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/steppe/scout",
+   "name": "Garde des Steppes · Éclaireur",
+   "model3d": "warlike-military-steppe-scout",
+   "sprite2d": [
+    "free-wlo2d-military-ukraine-eclaireur"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/steppe/marksman",
+   "name": "Garde des Steppes · Tireur de précision",
+   "model3d": "warlike-military-steppe-marksman",
+   "sprite2d": [
+    "free-wlo2d-military-ukraine-tireur-elite"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/steppe/support",
+   "name": "Garde des Steppes · Soutien · Mitrailleur",
+   "model3d": "warlike-military-steppe-support",
+   "sprite2d": [],
+   "note": "Rôle absent de la collection 2D (infanterie légère, soutien).",
+   "status": "3d-only"
+  },
+  {
+   "collection": "military",
+   "key": "military/steppe/medic",
+   "name": "Garde des Steppes · Infirmier militaire",
+   "model3d": "warlike-military-steppe-medic",
+   "sprite2d": [
+    "free-wlo2d-military-ukraine-medecin"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/steppe/engineer",
+   "name": "Garde des Steppes · Sapeur · Ingénieur",
+   "model3d": "warlike-military-steppe-engineer",
+   "sprite2d": [
+    "free-wlo2d-military-ukraine-sapeur"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/steppe/special",
+   "name": "Garde des Steppes · Forces spéciales",
+   "model3d": "warlike-military-steppe-special",
+   "sprite2d": [
+    "free-wlo2d-military-ukraine-forces-speciales"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/steppe/crew",
+   "name": "Garde des Steppes · Équipage de blindé",
+   "model3d": "warlike-military-steppe-crew",
+   "sprite2d": [
+    "free-wlo2d-military-ukraine-tankiste"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/steppe/pilot",
+   "name": "Garde des Steppes · Pilote",
+   "model3d": "warlike-military-steppe-pilot",
+   "sprite2d": [
+    "free-wlo2d-military-ukraine-pilote"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/steppe/antitank",
+   "name": "Garde des Steppes · Antichar",
+   "model3d": "warlike-military-steppe-antitank",
+   "sprite2d": [
+    "free-wlo2d-military-ukraine-antichar"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/steppe/antiair",
+   "name": "Garde des Steppes · Antiaérien",
+   "model3d": "warlike-military-steppe-antiair",
+   "sprite2d": [
+    "free-wlo2d-military-ukraine-antiaerien"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/steppe/logistics",
+   "name": "Garde des Steppes · Logistique",
+   "model3d": "warlike-military-steppe-logistics",
+   "sprite2d": [
+    "free-wlo2d-military-ukraine-logisticien"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/steppe/rifleman/desert",
+   "name": "Garde des Steppes · Fantassin (désert)",
+   "model3d": "warlike-military-steppe-rifleman-desert",
+   "sprite2d": [
+    "free-wlo2d-military-ukraine-fusilier-desert"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/steppe/rifleman/urban",
+   "name": "Garde des Steppes · Fantassin (urbain)",
+   "model3d": "warlike-military-steppe-rifleman-urban",
+   "sprite2d": [
+    "free-wlo2d-military-ukraine-fusilier-urbain"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/steppe/rifleman/winter",
+   "name": "Garde des Steppes · Fantassin (hiver)",
+   "model3d": "warlike-military-steppe-rifleman-winter",
+   "sprite2d": [
+    "free-wlo2d-military-ukraine-fusilier-hiver"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/akatsu/rifleman",
+   "name": "Force Akatsu · Fantassin",
+   "model3d": "warlike-military-akatsu-rifleman",
+   "sprite2d": [
+    "free-wlo2d-military-japon-fusilier"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/akatsu/light",
+   "name": "Force Akatsu · Infanterie légère",
+   "model3d": "warlike-military-akatsu-light",
+   "sprite2d": [],
+   "note": "Rôle absent de la collection 2D (infanterie légère, soutien).",
+   "status": "3d-only"
+  },
+  {
+   "collection": "military",
+   "key": "military/akatsu/heavy",
+   "name": "Force Akatsu · Infanterie lourde",
+   "model3d": "warlike-military-akatsu-heavy",
+   "sprite2d": [
+    "free-wlo2d-military-japon-fusilier-lourd"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/akatsu/officer",
+   "name": "Force Akatsu · Officier",
+   "model3d": "warlike-military-akatsu-officer",
+   "sprite2d": [
+    "free-wlo2d-military-japon-officier"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/akatsu/commander",
+   "name": "Force Akatsu · Commandant",
+   "model3d": "warlike-military-akatsu-commander",
+   "sprite2d": [
+    "free-wlo2d-military-japon-commandant"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/akatsu/scout",
+   "name": "Force Akatsu · Éclaireur",
+   "model3d": "warlike-military-akatsu-scout",
+   "sprite2d": [
+    "free-wlo2d-military-japon-eclaireur"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/akatsu/marksman",
+   "name": "Force Akatsu · Tireur de précision",
+   "model3d": "warlike-military-akatsu-marksman",
+   "sprite2d": [
+    "free-wlo2d-military-japon-tireur-elite"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/akatsu/support",
+   "name": "Force Akatsu · Soutien · Mitrailleur",
+   "model3d": "warlike-military-akatsu-support",
+   "sprite2d": [],
+   "note": "Rôle absent de la collection 2D (infanterie légère, soutien).",
+   "status": "3d-only"
+  },
+  {
+   "collection": "military",
+   "key": "military/akatsu/medic",
+   "name": "Force Akatsu · Infirmier militaire",
+   "model3d": "warlike-military-akatsu-medic",
+   "sprite2d": [
+    "free-wlo2d-military-japon-medecin"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/akatsu/engineer",
+   "name": "Force Akatsu · Sapeur · Ingénieur",
+   "model3d": "warlike-military-akatsu-engineer",
+   "sprite2d": [
+    "free-wlo2d-military-japon-sapeur"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/akatsu/special",
+   "name": "Force Akatsu · Forces spéciales",
+   "model3d": "warlike-military-akatsu-special",
+   "sprite2d": [
+    "free-wlo2d-military-japon-forces-speciales"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/akatsu/crew",
+   "name": "Force Akatsu · Équipage de blindé",
+   "model3d": "warlike-military-akatsu-crew",
+   "sprite2d": [
+    "free-wlo2d-military-japon-tankiste"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/akatsu/pilot",
+   "name": "Force Akatsu · Pilote",
+   "model3d": "warlike-military-akatsu-pilot",
+   "sprite2d": [
+    "free-wlo2d-military-japon-pilote"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/akatsu/antitank",
+   "name": "Force Akatsu · Antichar",
+   "model3d": "warlike-military-akatsu-antitank",
+   "sprite2d": [
+    "free-wlo2d-military-japon-antichar"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/akatsu/antiair",
+   "name": "Force Akatsu · Antiaérien",
+   "model3d": "warlike-military-akatsu-antiair",
+   "sprite2d": [
+    "free-wlo2d-military-japon-antiaerien"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/akatsu/logistics",
+   "name": "Force Akatsu · Logistique",
+   "model3d": "warlike-military-akatsu-logistics",
+   "sprite2d": [
+    "free-wlo2d-military-japon-logisticien"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/akatsu/rifleman/desert",
+   "name": "Force Akatsu · Fantassin (désert)",
+   "model3d": "warlike-military-akatsu-rifleman-desert",
+   "sprite2d": [
+    "free-wlo2d-military-japon-fusilier-desert"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/akatsu/rifleman/urban",
+   "name": "Force Akatsu · Fantassin (urbain)",
+   "model3d": "warlike-military-akatsu-rifleman-urban",
+   "sprite2d": [
+    "free-wlo2d-military-japon-fusilier-urbain"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "military/akatsu/rifleman/winter",
+   "name": "Force Akatsu · Fantassin (hiver)",
+   "model3d": "warlike-military-akatsu-rifleman-winter",
+   "sprite2d": [
+    "free-wlo2d-military-japon-fusilier-hiver"
+   ],
+   "note": "",
+   "status": "paired"
+  },
+  {
+   "collection": "military",
+   "key": "2d/military-chine-fusilier-urbain",
+   "name": "free-wlo2d-military-chine-fusilier-urbain",
+   "model3d": null,
+   "sprite2d": [
+    "free-wlo2d-military-chine-fusilier-urbain"
+   ],
+   "note": "Tenue d'environnement sans modèle 3D : la tenue d'origine de cette armée est celle-ci en 3D, ou la palette s'applique par materialPalettes.",
+   "status": "2d-only"
+  },
+  {
+   "collection": "military",
+   "key": "2d/military-chine-radio",
+   "name": "free-wlo2d-military-chine-radio",
+   "model3d": null,
+   "sprite2d": [
+    "free-wlo2d-military-chine-radio"
+   ],
+   "note": "Opérateur radio : pas de modèle 3D dédié (en 3D, l'éclaireur porte la radio).",
+   "status": "2d-only"
+  },
+  {
+   "collection": "military",
+   "key": "2d/military-congo-fusilier-foret",
+   "name": "free-wlo2d-military-congo-fusilier-foret",
+   "model3d": null,
+   "sprite2d": [
+    "free-wlo2d-military-congo-fusilier-foret"
+   ],
+   "note": "Tenue d'environnement sans modèle 3D : la tenue d'origine de cette armée est celle-ci en 3D, ou la palette s'applique par materialPalettes.",
+   "status": "2d-only"
+  },
+  {
+   "collection": "military",
+   "key": "2d/military-congo-radio",
+   "name": "free-wlo2d-military-congo-radio",
+   "model3d": null,
+   "sprite2d": [
+    "free-wlo2d-military-congo-radio"
+   ],
+   "note": "Opérateur radio : pas de modèle 3D dédié (en 3D, l'éclaireur porte la radio).",
+   "status": "2d-only"
+  },
+  {
+   "collection": "military",
+   "key": "2d/military-france-fusilier-foret",
+   "name": "free-wlo2d-military-france-fusilier-foret",
+   "model3d": null,
+   "sprite2d": [
+    "free-wlo2d-military-france-fusilier-foret"
+   ],
+   "note": "Tenue d'environnement sans modèle 3D : la tenue d'origine de cette armée est celle-ci en 3D, ou la palette s'applique par materialPalettes.",
+   "status": "2d-only"
+  },
+  {
+   "collection": "military",
+   "key": "2d/military-france-radio",
+   "name": "free-wlo2d-military-france-radio",
+   "model3d": null,
+   "sprite2d": [
+    "free-wlo2d-military-france-radio"
+   ],
+   "note": "Opérateur radio : pas de modèle 3D dédié (en 3D, l'éclaireur porte la radio).",
+   "status": "2d-only"
+  },
+  {
+   "collection": "military",
+   "key": "2d/military-japon-fusilier-foret",
+   "name": "free-wlo2d-military-japon-fusilier-foret",
+   "model3d": null,
+   "sprite2d": [
+    "free-wlo2d-military-japon-fusilier-foret"
+   ],
+   "note": "Tenue d'environnement sans modèle 3D : la tenue d'origine de cette armée est celle-ci en 3D, ou la palette s'applique par materialPalettes.",
+   "status": "2d-only"
+  },
+  {
+   "collection": "military",
+   "key": "2d/military-japon-radio",
+   "name": "free-wlo2d-military-japon-radio",
+   "model3d": null,
+   "sprite2d": [
+    "free-wlo2d-military-japon-radio"
+   ],
+   "note": "Opérateur radio : pas de modèle 3D dédié (en 3D, l'éclaireur porte la radio).",
+   "status": "2d-only"
+  },
+  {
+   "collection": "military",
+   "key": "2d/military-russie-fusilier-hiver",
+   "name": "free-wlo2d-military-russie-fusilier-hiver",
+   "model3d": null,
+   "sprite2d": [
+    "free-wlo2d-military-russie-fusilier-hiver"
+   ],
+   "note": "Tenue d'environnement sans modèle 3D : la tenue d'origine de cette armée est celle-ci en 3D, ou la palette s'applique par materialPalettes.",
+   "status": "2d-only"
+  },
+  {
+   "collection": "military",
+   "key": "2d/military-russie-radio",
+   "name": "free-wlo2d-military-russie-radio",
+   "model3d": null,
+   "sprite2d": [
+    "free-wlo2d-military-russie-radio"
+   ],
+   "note": "Opérateur radio : pas de modèle 3D dédié (en 3D, l'éclaireur porte la radio).",
+   "status": "2d-only"
+  },
+  {
+   "collection": "military",
+   "key": "2d/military-ukraine-fusilier-foret",
+   "name": "free-wlo2d-military-ukraine-fusilier-foret",
+   "model3d": null,
+   "sprite2d": [
+    "free-wlo2d-military-ukraine-fusilier-foret"
+   ],
+   "note": "Tenue d'environnement sans modèle 3D : la tenue d'origine de cette armée est celle-ci en 3D, ou la palette s'applique par materialPalettes.",
+   "status": "2d-only"
+  },
+  {
+   "collection": "military",
+   "key": "2d/military-ukraine-radio",
+   "name": "free-wlo2d-military-ukraine-radio",
+   "model3d": null,
+   "sprite2d": [
+    "free-wlo2d-military-ukraine-radio"
+   ],
+   "note": "Opérateur radio : pas de modèle 3D dédié (en 3D, l'éclaireur porte la radio).",
+   "status": "2d-only"
+  },
+  {
+   "collection": "military",
+   "key": "2d/military-usa-fusilier-desert",
+   "name": "free-wlo2d-military-usa-fusilier-desert",
+   "model3d": null,
+   "sprite2d": [
+    "free-wlo2d-military-usa-fusilier-desert"
+   ],
+   "note": "Tenue d'environnement sans modèle 3D : la tenue d'origine de cette armée est celle-ci en 3D, ou la palette s'applique par materialPalettes.",
+   "status": "2d-only"
+  },
+  {
+   "collection": "military",
+   "key": "2d/military-usa-radio",
+   "name": "free-wlo2d-military-usa-radio",
+   "model3d": null,
+   "sprite2d": [
+    "free-wlo2d-military-usa-radio"
+   ],
+   "note": "Opérateur radio : pas de modèle 3D dédié (en 3D, l'éclaireur porte la radio).",
+   "status": "2d-only"
+  }
+ ]
+}

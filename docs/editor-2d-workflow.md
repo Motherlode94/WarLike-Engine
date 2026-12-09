@@ -65,3 +65,7 @@ Règles : *Order in Layer* reste prioritaire (un nuage à 5 reste au-dessus, une
 Limite : la profondeur est le bord bas du rectangle de l'objet, sans pivot réglable. Un grand décor posé au sol (tapis, flaque) doit recevoir un *Order in Layer* négatif.
 
 Code : `sortRenderers2d(list,{ySort})` dans `js/core/sprite-2d-unity.js`, `ySortActive2d` dans `js/core/scene-camera-2d.js`. Tests : `tests/sprite-y-sort-2d.test.mjs`.
+
+### Teinte non destructive du Sprite Renderer 2D
+
+`Teinte (Color)` dans l'Inspector multiplie le RGB de la texture, séparément de `Opacité`. Blanc (`#ffffff`) = rendu original, y compris les anciennes sauvegardes sans champ `tint`. Chaque instance peut avoir une couleur différente ; les PNG, SVG et spritesheets ne sont pas modifiés. WarScript `GetComponent<SpriteRenderer>().color = new Color(1f,0.5f,0f,1f);` agit sur la teinte et l'opacité d'un sprite texturé. Les rectangles historiques gardent leur couleur de base ; la teinte Inspector multiplie cette couleur. Le cache est borné (64 images, 8 Mio-pixels) ; les images non lisibles ou trop grandes conservent leur rendu original. Le rendu procédural (puppets, eau, VFX), les TileMaps, et les masques de palette sélectifs sont hors périmètre. Aucun gameplay de faction n'est ajouté au moteur. L'export utilise le même renderer ; tests navigateur et projet réel à confirmer avant certification.

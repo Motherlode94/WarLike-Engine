@@ -51,6 +51,9 @@ export const categories3d=['All',...new Set(allAssets3d().map(a=>a.category)),'W
 export const dimensions3d=a=>{
  const kind=typeof a==='string'?get3dAsset(a):a;
  const shape=kind?.shape||'cube';
+ // Bundled GLB: its measured size (scripts/assets/measure-model-sizes.mjs), true to the other models of its
+ // pack — a flower stays smaller than a tree. Models without a measurement keep the category size.
+ if(shape==='glb'&&Array.isArray(kind.placeSize)&&kind.placeSize.length===3&&kind.placeSize.every(v=>Number.isFinite(v)&&v>0)){const [w,h,d]=kind.placeSize.map(v=>Math.max(4,Math.round(v)));return {w,h,d}}
  if(shape==='glb'&&kind.normalizedSize){const size=['Characters','Monsters'].includes(kind.category)?135:kind.category==='Vehicles'?190:kind.category==='Nature'?180:kind.category==='Buildings'?210:90;const [w,h,d]=kind.normalizedSize.map(value=>Math.max(8,Math.round(size*value)));return {w,h,d}}
  if(shape==='ground'||shape==='road'||shape==='water')return {w:460,h:5,d:360};
  if(shape==='wall'||shape==='fence')return {w:210,h:130,d:28};

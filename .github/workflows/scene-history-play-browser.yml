@@ -1,0 +1,27 @@
+name: Scene document, history and Play/Stop (browser)
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  scene-history-play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock
+      - run: bash .github/scripts/install-chromium.sh
+      - run: npm run build:runtime
+      - name: Inspector edit, Ctrl+Z / Ctrl+Shift+Z / Ctrl+Y, Play, Stop, save and reopen — 2D and 3D
+        run: node scripts/test-scene-history-play-browser.mjs
+      - name: Upload screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scene-history-play-browser
+          path: .validation-tools/scene-history-play/
+          if-no-files-found: warn

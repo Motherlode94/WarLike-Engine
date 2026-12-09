@@ -1,0 +1,71 @@
+{
+ "schema": "warlike.procedural.v1",
+ "name": "Dead Tree",
+ "category": "Nature",
+ "seed": 1,
+ "params": [],
+ "parts": [
+  {
+   "type": "cylinder",
+   "radius": 0.25,
+   "radiusTop": 0.12,
+   "height": 3.2,
+   "segments": 7,
+   "color": "#4f3720"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.09,
+   "radiusTop": 0.03,
+   "height": 1.4,
+   "segments": 5,
+   "rotate": [
+    0,
+    0,
+    -50
+   ],
+   "at": [
+    0,
+    2.2,
+    0
+   ],
+   "color": "#4f3720"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.08,
+   "radiusTop": 0.02,
+   "height": 1.2,
+   "segments": 5,
+   "rotate": [
+    35,
+    0,
+    40
+   ],
+   "at": [
+    0,
+    2.6,
+    0
+   ],
+   "color": "#6b4a2b"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.07,
+   "radiusTop": 0.02,
+   "height": 1,
+   "segments": 5,
+   "rotate": [
+    -40,
+    0,
+    10
+   ],
+   "at": [
+    0,
+    1.7,
+    0
+   ],
+   "color": "#6b4a2b"
+  }
+ ]
+}

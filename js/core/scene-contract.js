@@ -2,10 +2,18 @@ import {validateScene,reparent,worldTransformMatrices,decomposeTransformMatrix,l
 
 export const SCENE_SCHEMA='warlike.scene.v2';
 export const UNITS_PER_METRE=64;
+// Asset resolution is independent of scene scale. Missing or unusable optional
+// metadata retains legacy pixel-sized imports. Bound pathological extents.
+/** @param {number} width @param {number} height @param {unknown} pixelsPerMeter */
+export function spriteImportScale2d(width,height,pixelsPerMeter){
+ if(typeof pixelsPerMeter!=='number'||!Number.isFinite(pixelsPerMeter)||pixelsPerMeter<=0||pixelsPerMeter>65536)return null;
+ const scale=UNITS_PER_METRE/pixelsPerMeter;
+ return Number.isFinite(scale)&&Math.max(width,height)*scale<=1e6?scale:null;
+}
 const clone=value=>structuredClone(value);
 const finite=(value,fallback=0)=>Number.isFinite(value)?value:fallback;
 const validId=id=>Number.isSafeInteger(id)&&id>0;
-const webKeys=['webScripts','warScripts','stats','inventory','ai','controller2d','controller3d','inputActions','animalController','navigationAgent','vehicleController','groundVehiclePhysics','aircraftPhysics','aircraftSystems','aircraftLandingGear','aircraftGearInput','aircraftInput','aircraftWind','aircraftCamera','socket3d','collider2d','collider3d','rigidbody2d','joint2d','effector2d','rigidbody3d','joint3d','environmentProbe3d','sequence','animatorGraph','animationStudio','animationRig','superhero','rpgProgression','survival','simulationNode'];
+const webKeys=['webScripts','warScripts','stats','inventory','ai','controller2d','controller3d','inputActions','animalController','navigationAgent','vehicleController','groundVehiclePhysics','aircraftPhysics','aircraftSystems','aircraftLandingGear','aircraftGearInput','aircraftInput','aircraftWind','aircraftCamera','socket3d','socket2d','collider2d','collider3d','rigidbody2d','joint2d','effector2d','rigidbody3d','joint3d','environmentProbe3d','sequence','animatorGraph','animationStudio','animationRig','superhero','rpgProgression','survival','simulationNode'];
 
 // Canonical transforms use metres, degrees and X/Y/Z. Legacy x/y are the
 // ground-plane X/Z in pixels; elevation3d is vertical Y in metres.

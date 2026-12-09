@@ -1,0 +1,91 @@
+{
+ "schema": "warlike.procedural.v1",
+ "name": "Mushroom Cluster",
+ "category": "Nature",
+ "seed": 1,
+ "params": [],
+ "parts": [
+  {
+   "type": "cylinder",
+   "radius": 0.06,
+   "height": 0.35,
+   "segments": 6,
+   "color": "#e6dcc3"
+  },
+  {
+   "type": "sphere",
+   "radius": 0.18,
+   "segments": 8,
+   "rings": 4,
+   "squash": [
+    1,
+    0.5,
+    1
+   ],
+   "at": [
+    0,
+    0.35,
+    0
+   ],
+   "color": "#c23b2a"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.04,
+   "height": 0.22,
+   "segments": 6,
+   "at": [
+    0.25,
+    0,
+    0.1
+   ],
+   "color": "#e6dcc3"
+  },
+  {
+   "type": "sphere",
+   "radius": 0.12,
+   "segments": 7,
+   "rings": 4,
+   "squash": [
+    1,
+    0.5,
+    1
+   ],
+   "at": [
+    0.25,
+    0.22,
+    0.1
+   ],
+   "color": "#c23b2a"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.04,
+   "height": 0.18,
+   "segments": 6,
+   "at": [
+    -0.2,
+    0,
+    0.15
+   ],
+   "color": "#e6dcc3"
+  },
+  {
+   "type": "sphere",
+   "radius": 0.1,
+   "segments": 7,
+   "rings": 4,
+   "squash": [
+    1,
+    0.5,
+    1
+   ],
+   "at": [
+    -0.2,
+    0.18,
+    0.15
+   ],
+   "color": "#d8bf6a"
+  }
+ ]
+}

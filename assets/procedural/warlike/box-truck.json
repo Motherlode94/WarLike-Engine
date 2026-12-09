@@ -1,0 +1,366 @@
+{
+ "schema": "warlike.procedural.v1",
+ "name": "Box Truck",
+ "category": "Vehicles",
+ "seed": 1,
+ "params": [],
+ "parts": [
+  {
+   "type": "cylinder",
+   "radius": 0.5,
+   "height": 0.38,
+   "segments": 14,
+   "rotate": [
+    0,
+    0,
+    90
+   ],
+   "at": [
+    -0.9100000000000001,
+    0.5,
+    -2.6
+   ],
+   "color": "#2c2e31"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.275,
+   "height": 0.41000000000000003,
+   "segments": 10,
+   "rotate": [
+    0,
+    0,
+    90
+   ],
+   "at": [
+    -0.8950000000000001,
+    0.5,
+    -2.6
+   ],
+   "color": "#6f7780"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.5,
+   "height": 0.38,
+   "segments": 14,
+   "rotate": [
+    0,
+    0,
+    90
+   ],
+   "at": [
+    1.29,
+    0.5,
+    -2.6
+   ],
+   "color": "#2c2e31"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.275,
+   "height": 0.41000000000000003,
+   "segments": 10,
+   "rotate": [
+    0,
+    0,
+    90
+   ],
+   "at": [
+    1.305,
+    0.5,
+    -2.6
+   ],
+   "color": "#6f7780"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.5,
+   "height": 0.38,
+   "segments": 14,
+   "rotate": [
+    0,
+    0,
+    90
+   ],
+   "at": [
+    -0.9100000000000001,
+    0.5,
+    -1.4
+   ],
+   "color": "#2c2e31"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.275,
+   "height": 0.41000000000000003,
+   "segments": 10,
+   "rotate": [
+    0,
+    0,
+    90
+   ],
+   "at": [
+    -0.8950000000000001,
+    0.5,
+    -1.4
+   ],
+   "color": "#6f7780"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.5,
+   "height": 0.38,
+   "segments": 14,
+   "rotate": [
+    0,
+    0,
+    90
+   ],
+   "at": [
+    1.29,
+    0.5,
+    -1.4
+   ],
+   "color": "#2c2e31"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.275,
+   "height": 0.41000000000000003,
+   "segments": 10,
+   "rotate": [
+    0,
+    0,
+    90
+   ],
+   "at": [
+    1.305,
+    0.5,
+    -1.4
+   ],
+   "color": "#6f7780"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.5,
+   "height": 0.38,
+   "segments": 14,
+   "rotate": [
+    0,
+    0,
+    90
+   ],
+   "at": [
+    -0.9100000000000001,
+    0.5,
+    2.4
+   ],
+   "color": "#2c2e31"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.275,
+   "height": 0.41000000000000003,
+   "segments": 10,
+   "rotate": [
+    0,
+    0,
+    90
+   ],
+   "at": [
+    -0.8950000000000001,
+    0.5,
+    2.4
+   ],
+   "color": "#6f7780"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.5,
+   "height": 0.38,
+   "segments": 14,
+   "rotate": [
+    0,
+    0,
+    90
+   ],
+   "at": [
+    1.29,
+    0.5,
+    2.4
+   ],
+   "color": "#2c2e31"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.275,
+   "height": 0.41000000000000003,
+   "segments": 10,
+   "rotate": [
+    0,
+    0,
+    90
+   ],
+   "at": [
+    1.305,
+    0.5,
+    2.4
+   ],
+   "color": "#6f7780"
+  },
+  {
+   "type": "box",
+   "size": [
+    1.9,
+    0.35,
+    7.4
+   ],
+   "at": [
+    0,
+    0.75,
+    -0.1
+   ],
+   "color": "#3f4247"
+  },
+  {
+   "type": "box",
+   "size": [
+    2.35,
+    1.75,
+    1.9
+   ],
+   "at": [
+    0,
+    1.65,
+    2.75
+   ],
+   "color": "#3d6fa3"
+  },
+  {
+   "type": "box",
+   "size": [
+    2.15,
+    0.75,
+    0.04
+   ],
+   "at": [
+    0,
+    2.05,
+    3.71
+   ],
+   "color": "#7fa6c2"
+  },
+  {
+   "type": "repeat",
+   "count": 2,
+   "step": [
+    2.37,
+    0,
+    0
+   ],
+   "at": [
+    -1.185,
+    2.05,
+    2.8
+   ],
+   "part": {
+    "type": "box",
+    "size": [
+     0.02,
+     0.55,
+     1.1
+    ],
+    "color": "#7fa6c2"
+   }
+  },
+  {
+   "type": "box",
+   "size": [
+    2.5,
+    2.6,
+    5.4
+   ],
+   "at": [
+    0,
+    2.35,
+    -1
+   ],
+   "color": "#e8e6df"
+  },
+  {
+   "type": "box",
+   "size": [
+    2.52,
+    0.6,
+    4.6
+   ],
+   "at": [
+    0,
+    2.4,
+    -1
+   ],
+   "color": "#e07b2e"
+  },
+  {
+   "type": "box",
+   "size": [
+    0.03,
+    2.4,
+    0.05
+   ],
+   "at": [
+    0,
+    2.3,
+    -3.71
+   ],
+   "color": "#4c535b"
+  },
+  {
+   "type": "repeat",
+   "count": 2,
+   "step": [
+    1.7,
+    0,
+    0
+   ],
+   "at": [
+    -0.85,
+    1.05,
+    3.72
+   ],
+   "part": {
+    "type": "box",
+    "size": [
+     0.25,
+     0.14,
+     0.04
+    ],
+    "color": "#efe3c6"
+   }
+  },
+  {
+   "type": "repeat",
+   "count": 2,
+   "step": [
+    2,
+    0,
+    0
+   ],
+   "at": [
+    -1,
+    1.2,
+    -3.71
+   ],
+   "part": {
+    "type": "box",
+    "size": [
+     0.15,
+     0.3,
+     0.03
+    ],
+    "color": "#b3402f"
+   }
+  }
+ ]
+}

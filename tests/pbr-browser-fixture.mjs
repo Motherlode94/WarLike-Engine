@@ -25,7 +25,7 @@ export function checkPbrPixels(){
  gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_CUBE_MAP,environment.sharp);
  gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_CUBE_MAP,environment.diffuse);
  // Default ambient of the renderer (no Lighting window settings): sky / ground colours, × 1, from the sky.
- vector('uAmbientSky',[.60,.73,.91]);vector('uAmbientGround',[.24,.27,.32]);uniform('uAmbientScale','uniform1f',1);uniform('uAmbientCustom','uniform1i',0);uniform('uSunShadowStrength','uniform1f',1);
+ vector('uAmbientSky',[.60,.73,.91]);vector('uAmbientGround',[.24,.27,.32]);uniform('uAmbientScale','uniform1f',1);uniform('uAmbientNeutral','uniform1f',0);uniform('uAmbientBoost','uniform1f',1);uniform('uAmbientCustom','uniform1i',0);uniform('uSunShadowStrength','uniform1f',1);
  uniform('uEnvironmentSharp','uniform1i',6);
  uniform('uEnvironmentDiffuse','uniform1i',7);
  gl.activeTexture(gl.TEXTURE0);

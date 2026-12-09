@@ -4324,3 +4324,3633 @@ warlikeOriginalModels3d.push(...[
   }
 ]);
 // END TP10 GENERATED
+
+// BEGIN KIT2 GENERATED (scripts/assets/build-warlike-originals.mjs)
+warlikeOriginalModels3d.push(...[
+ {
+  "id": "warlike-kit2-pine-tree",
+  "name": "Pine Tree",
+  "category": "Nature",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/pine-tree.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "nature",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.4883,
+   1,
+   0.4883
+  ],
+  "placeSize": [
+   201,
+   412,
+   201
+  ],
+  "triangles": 124,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/pine-tree.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/pine-tree.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-oak-tree",
+  "name": "Oak Tree",
+  "category": "Nature",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/oak-tree.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "nature",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.9462,
+   1,
+   0.7721
+  ],
+  "placeSize": [
+   305,
+   322,
+   248
+  ],
+  "triangles": 300,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/oak-tree.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/oak-tree.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-bush",
+  "name": "Bush",
+  "category": "Nature",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/bush.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "nature",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   1,
+   0.6152,
+   0.7796
+  ],
+  "placeSize": [
+   112,
+   69,
+   87
+  ],
+  "triangles": 220,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/bush.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/bush.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-boulder",
+  "name": "Boulder",
+  "category": "Nature",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/boulder.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "nature",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   1,
+   0.533,
+   0.5982
+  ],
+  "placeSize": [
+   158,
+   84,
+   95
+  ],
+  "triangles": 178,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/boulder.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/boulder.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-fallen-log",
+  "name": "Fallen Log",
+  "category": "Nature",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/fallen-log.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "nature",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   1,
+   0.3187,
+   0.2117
+  ],
+  "placeSize": [
+   167,
+   53,
+   35
+  ],
+  "triangles": 96,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/fallen-log.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/fallen-log.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-campfire",
+  "name": "Campfire",
+  "category": "Props",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/campfire.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "nature",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.9915,
+   0.4699,
+   1
+  ],
+  "placeSize": [
+   100,
+   47,
+   101
+  ],
+  "triangles": 532,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/campfire.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/campfire.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-survival-tent",
+  "name": "Survival Tent",
+  "category": "Buildings",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/survival-tent.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "nature",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.8244,
+   0.6183,
+   1
+  ],
+  "placeSize": [
+   141,
+   106,
+   171
+  ],
+  "triangles": 44,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/survival-tent.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/survival-tent.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-wooden-crate",
+  "name": "Wooden Crate",
+  "category": "Props",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/wooden-crate.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "nature",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   1,
+   1,
+   1
+  ],
+  "placeSize": [
+   59,
+   59,
+   59
+  ],
+  "triangles": 60,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/wooden-crate.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/wooden-crate.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-lean-to-shelter",
+  "name": "Lean-to Shelter",
+  "category": "Buildings",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/lean-to-shelter.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "survival",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   1,
+   0.6713,
+   0.7179
+  ],
+  "placeSize": [
+   175,
+   117,
+   125
+  ],
+  "triangles": 364,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/lean-to-shelter.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/lean-to-shelter.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-crafting-bench",
+  "name": "Crafting Bench",
+  "category": "Props",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/crafting-bench.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "survival",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   1,
+   0.6875,
+   0.5
+  ],
+  "placeSize": [
+   102,
+   70,
+   51
+  ],
+  "triangles": 116,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/crafting-bench.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/crafting-bench.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-stone-furnace",
+  "name": "Stone Furnace",
+  "category": "Props",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/stone-furnace.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "survival",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.75,
+   1,
+   0.7291
+  ],
+  "placeSize": [
+   96,
+   128,
+   93
+  ],
+  "triangles": 164,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/stone-furnace.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/stone-furnace.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-water-well-bucket",
+  "name": "Rain Collector",
+  "category": "Props",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/water-well-bucket.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "survival",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.9426,
+   1,
+   0.9426
+  ],
+  "placeSize": [
+   107,
+   114,
+   107
+  ],
+  "triangles": 192,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/water-well-bucket.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/water-well-bucket.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-log-pile",
+  "name": "Log Pile",
+  "category": "Props",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/log-pile.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "survival",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.8,
+   0.5444,
+   1
+  ],
+  "placeSize": [
+   92,
+   63,
+   115
+  ],
+  "triangles": 288,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/log-pile.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/log-pile.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-stone-pile",
+  "name": "Stone Resource",
+  "category": "Nature",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/stone-pile.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "survival",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   1,
+   0.5371,
+   0.6846
+  ],
+  "placeSize": [
+   107,
+   58,
+   74
+  ],
+  "triangles": 246,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/stone-pile.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/stone-pile.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-berry-bush",
+  "name": "Berry Bush",
+  "category": "Nature",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/berry-bush.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "survival",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.9526,
+   0.7971,
+   1
+  ],
+  "placeSize": [
+   77,
+   64,
+   80
+  ],
+  "triangles": 290,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/berry-bush.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/berry-bush.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-dead-tree",
+  "name": "Dead Tree",
+  "category": "Nature",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/dead-tree.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "survival",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.557,
+   1,
+   0.3544
+  ],
+  "placeSize": [
+   120,
+   215,
+   76
+  ],
+  "triangles": 88,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/dead-tree.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/dead-tree.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-mushroom-cluster",
+  "name": "Mushroom Cluster",
+  "category": "Nature",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/mushroom-cluster.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "survival",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   1,
+   0.6666,
+   0.6476
+  ],
+  "placeSize": [
+   42,
+   28,
+   27
+  ],
+  "triangles": 248,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/mushroom-cluster.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/mushroom-cluster.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-sleeping-bag",
+  "name": "Bedroll",
+  "category": "Props",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/sleeping-bag.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "survival",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.398,
+   0.1592,
+   1
+  ],
+  "placeSize": [
+   51,
+   20,
+   129
+  ],
+  "triangles": 56,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/sleeping-bag.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/sleeping-bag.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-stump-axe",
+  "name": "Stump with Axe",
+  "category": "Props",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/stump-axe.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "survival",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.7118,
+   1,
+   0.6782
+  ],
+  "placeSize": [
+   53,
+   74,
+   50
+  ],
+  "triangles": 104,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/stump-axe.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/stump-axe.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-fishing-dock",
+  "name": "Fishing Dock",
+  "category": "Buildings",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/fishing-dock.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "survival",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.4095,
+   0.6131,
+   1
+  ],
+  "placeSize": [
+   102,
+   153,
+   250
+  ],
+  "triangles": 256,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/fishing-dock.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/fishing-dock.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-palisade-wall",
+  "name": "Palisade Wall",
+  "category": "Buildings",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/palisade-wall.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "survival",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   1,
+   0.9167,
+   0.1154
+  ],
+  "placeSize": [
+   192,
+   176,
+   22
+  ],
+  "triangles": 492,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/palisade-wall.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/palisade-wall.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-treasure-chest",
+  "name": "Treasure Chest",
+  "category": "Props",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/treasure-chest.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "rpg",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   1,
+   0.82,
+   0.65
+  ],
+  "placeSize": [
+   64,
+   52,
+   42
+  ],
+  "triangles": 80,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/treasure-chest.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/treasure-chest.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-tavern",
+  "name": "Tavern",
+  "category": "Buildings",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/tavern.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "rpg",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   1,
+   0.913,
+   0.837
+  ],
+  "placeSize": [
+   589,
+   538,
+   493
+  ],
+  "triangles": 176,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/tavern.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/tavern.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-blacksmith-forge",
+  "name": "Blacksmith Forge",
+  "category": "Buildings",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/blacksmith-forge.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "rpg",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.8962,
+   1,
+   0.8278
+  ],
+  "placeSize": [
+   235,
+   262,
+   217
+  ],
+  "triangles": 148,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/blacksmith-forge.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/blacksmith-forge.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-anvil",
+  "name": "Anvil",
+  "category": "Props",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/anvil.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "rpg",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   1,
+   0.9529,
+   0.5882
+  ],
+  "placeSize": [
+   54,
+   52,
+   32
+  ],
+  "triangles": 80,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/anvil.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/anvil.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-weapon-rack",
+  "name": "Weapon Rack",
+  "category": "Props",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/weapon-rack.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "rpg",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.7813,
+   1,
+   0.1563
+  ],
+  "placeSize": [
+   96,
+   123,
+   19
+  ],
+  "triangles": 192,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/weapon-rack.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/weapon-rack.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-magic-crystal",
+  "name": "Magic Crystal",
+  "category": "Props",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/magic-crystal.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "rpg",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.646,
+   1,
+   0.646
+  ],
+  "placeSize": [
+   90,
+   139,
+   90
+  ],
+  "triangles": 120,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/magic-crystal.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/magic-crystal.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-rune-stone",
+  "name": "Rune Stone",
+  "category": "Props",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/rune-stone.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "rpg",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.4083,
+   1,
+   0.1854
+  ],
+  "placeSize": [
+   58,
+   143,
+   27
+  ],
+  "triangles": 72,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/rune-stone.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/rune-stone.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-bookshelf",
+  "name": "Bookshelf",
+  "category": "Props",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/bookshelf.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "rpg",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.7,
+   1,
+   0.2087
+  ],
+  "placeSize": [
+   90,
+   128,
+   27
+  ],
+  "triangles": 348,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/bookshelf.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/bookshelf.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-alchemy-table",
+  "name": "Alchemy Table",
+  "category": "Props",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/alchemy-table.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "rpg",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   1,
+   0.7625,
+   0.5
+  ],
+  "placeSize": [
+   102,
+   78,
+   51
+  ],
+  "triangles": 244,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/alchemy-table.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/alchemy-table.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-throne",
+  "name": "Throne",
+  "category": "Props",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/throne.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "rpg",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.6054,
+   1,
+   0.5297
+  ],
+  "placeSize": [
+   102,
+   169,
+   90
+  ],
+  "triangles": 72,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/throne.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/throne.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-stone-bridge",
+  "name": "Stone Bridge",
+  "category": "Buildings",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/stone-bridge.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "rpg",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   1,
+   0.188,
+   0.3649
+  ],
+  "placeSize": [
+   474,
+   89,
+   173
+  ],
+  "triangles": 384,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/stone-bridge.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/stone-bridge.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-banner-pole",
+  "name": "Banner",
+  "category": "Props",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/banner-pole.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "rpg",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.3,
+   1,
+   0.0289
+  ],
+  "placeSize": [
+   58,
+   192,
+   6
+  ],
+  "triangles": 72,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/banner-pole.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/banner-pole.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-temple-ruins",
+  "name": "Temple Ruins",
+  "category": "Buildings",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/temple-ruins.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "adventure",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   1,
+   0.6145,
+   0.7229
+  ],
+  "placeSize": [
+   531,
+   326,
+   384
+  ],
+  "triangles": 292,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/temple-ruins.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/temple-ruins.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-broken-pillar",
+  "name": "Broken Pillar",
+  "category": "Props",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/broken-pillar.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "adventure",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.5994,
+   1,
+   0.553
+  ],
+  "placeSize": [
+   101,
+   168,
+   93
+  ],
+  "triangles": 108,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/broken-pillar.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/broken-pillar.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-cave-entrance",
+  "name": "Cave Entrance",
+  "category": "Nature",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/cave-entrance.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "adventure",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   1,
+   0.6926,
+   0.7975
+  ],
+  "placeSize": [
+   472,
+   327,
+   376
+  ],
+  "triangles": 282,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/cave-entrance.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/cave-entrance.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-rope-bridge",
+  "name": "Rope Bridge",
+  "category": "Buildings",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/rope-bridge.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "adventure",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.208,
+   0.1958,
+   1
+  ],
+  "placeSize": [
+   109,
+   102,
+   523
+  ],
+  "triangles": 404,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/rope-bridge.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/rope-bridge.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-idol-statue",
+  "name": "Idol Statue",
+  "category": "Props",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/idol-statue.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "adventure",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.4615,
+   1,
+   0.4615
+  ],
+  "placeSize": [
+   77,
+   166,
+   77
+  ],
+  "triangles": 72,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/idol-statue.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/idol-statue.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-treasure-pile",
+  "name": "Treasure Pile",
+  "category": "Props",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/treasure-pile.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "adventure",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   1,
+   0.4843,
+   0.9116
+  ],
+  "placeSize": [
+   112,
+   54,
+   102
+  ],
+  "triangles": 474,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/treasure-pile.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/treasure-pile.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-ancient-gate",
+  "name": "Ancient Gate",
+  "category": "Buildings",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/ancient-gate.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "adventure",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.7826,
+   1,
+   0.1739
+  ],
+  "placeSize": [
+   346,
+   442,
+   77
+  ],
+  "triangles": 96,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/ancient-gate.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/ancient-gate.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-quicksand-sign",
+  "name": "Warning Sign",
+  "category": "Props",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/quicksand-sign.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "adventure",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.4646,
+   1,
+   0.0603
+  ],
+  "placeSize": [
+   47,
+   101,
+   6
+  ],
+  "triangles": 56,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/quicksand-sign.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/quicksand-sign.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-skeleton-remains",
+  "name": "Skeleton Remains",
+  "category": "Props",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/skeleton-remains.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "adventure",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.367,
+   0.232,
+   1
+  ],
+  "placeSize": [
+   22,
+   14,
+   60
+  ],
+  "triangles": 222,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/skeleton-remains.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/skeleton-remains.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-explorer-tent",
+  "name": "Explorer Camp",
+  "category": "Buildings",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/explorer-tent.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "adventure",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   1,
+   0.4872,
+   0.7692
+  ],
+  "placeSize": [
+   250,
+   122,
+   192
+  ],
+  "triangles": 68,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/explorer-tent.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/explorer-tent.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-waterfall-rock",
+  "name": "Waterfall Rock",
+  "category": "Nature",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/waterfall-rock.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "adventure",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.8446,
+   1,
+   0.8879
+  ],
+  "placeSize": [
+   302,
+   357,
+   317
+  ],
+  "triangles": 460,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/waterfall-rock.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/waterfall-rock.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-cover-wall",
+  "name": "Cover Wall",
+  "category": "Props",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/cover-wall.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "action",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   1,
+   0.36,
+   0.1692
+  ],
+  "placeSize": [
+   208,
+   75,
+   35
+  ],
+  "triangles": 60,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/cover-wall.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/cover-wall.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-explosive-barrel",
+  "name": "Explosive Barrel",
+  "category": "Props",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/explosive-barrel.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "action",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.6596,
+   1,
+   0.6596
+  ],
+  "placeSize": [
+   40,
+   60,
+   40
+  ],
+  "triangles": 180,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/explosive-barrel.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/explosive-barrel.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-jump-pad",
+  "name": "Jump Pad",
+  "category": "Props",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/jump-pad.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "action",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   1,
+   0.11,
+   1
+  ],
+  "placeSize": [
+   128,
+   14,
+   128
+  ],
+  "triangles": 132,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/jump-pad.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/jump-pad.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-metal-crate",
+  "name": "Metal Crate",
+  "category": "Props",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/metal-crate.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "action",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   1,
+   0.9709,
+   1
+  ],
+  "placeSize": [
+   66,
+   64,
+   66
+  ],
+  "triangles": 48,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/metal-crate.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/metal-crate.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-ladder",
+  "name": "Ladder",
+  "category": "Props",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/ladder.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "action",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.1867,
+   1,
+   0.02
+  ],
+  "placeSize": [
+   36,
+   192,
+   4
+  ],
+  "triangles": 224,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/ladder.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/ladder.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-moving-platform",
+  "name": "Platform Block",
+  "category": "Props",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/moving-platform.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "action",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   1,
+   0.1503,
+   1
+  ],
+  "placeSize": [
+   196,
+   29,
+   196
+  ],
+  "triangles": 72,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/moving-platform.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/moving-platform.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-spike-trap",
+  "name": "Spike Trap",
+  "category": "Props",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/spike-trap.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "action",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   1,
+   0.325,
+   1
+  ],
+  "placeSize": [
+   102,
+   33,
+   102
+  ],
+  "triangles": 268,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/spike-trap.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/spike-trap.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-turret-base",
+  "name": "Turret",
+  "category": "Props",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/turret-base.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "action",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.6667,
+   0.7381,
+   1
+  ],
+  "placeSize": [
+   90,
+   99,
+   134
+  ],
+  "triangles": 116,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/turret-base.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/turret-base.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-health-station",
+  "name": "Health Station",
+  "category": "Props",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/health-station.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "action",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.5385,
+   1,
+   0.3269
+  ],
+  "placeSize": [
+   45,
+   83,
+   27
+  ],
+  "triangles": 48,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/health-station.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/health-station.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-checkpoint-flag",
+  "name": "Checkpoint Flag",
+  "category": "Props",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/checkpoint-flag.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "action",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.5455,
+   1,
+   0.3636
+  ],
+  "placeSize": [
+   77,
+   141,
+   51
+  ],
+  "triangles": 68,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/checkpoint-flag.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/checkpoint-flag.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-scaffold-tower",
+  "name": "Scaffolding",
+  "category": "Buildings",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/scaffold-tower.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "action",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.3,
+   1,
+   0.3
+  ],
+  "placeSize": [
+   134,
+   448,
+   134
+  ],
+  "triangles": 164,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/scaffold-tower.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/scaffold-tower.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-command-center",
+  "name": "Command Center",
+  "category": "Buildings",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/command-center.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "rts",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   1,
+   0.9868,
+   0.9868
+  ],
+  "placeSize": [
+   519,
+   512,
+   512
+  ],
+  "triangles": 136,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/command-center.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/command-center.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-barracks",
+  "name": "Barracks",
+  "category": "Buildings",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/barracks.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "rts",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   1,
+   0.4859,
+   0.5833
+  ],
+  "placeSize": [
+   461,
+   224,
+   269
+  ],
+  "triangles": 112,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/barracks.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/barracks.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-resource-depot",
+  "name": "Resource Depot",
+  "category": "Buildings",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/resource-depot.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "rts",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   1,
+   0.55,
+   0.55
+  ],
+  "placeSize": [
+   512,
+   282,
+   282
+  ],
+  "triangles": 72,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/resource-depot.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/resource-depot.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-farm-field",
+  "name": "Farm Field",
+  "category": "Nature",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/farm-field.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "rts",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   1,
+   0.1314,
+   1
+  ],
+  "placeSize": [
+   384,
+   50,
+   384
+  ],
+  "triangles": 1036,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/farm-field.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/farm-field.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-gold-mine",
+  "name": "Gold Mine",
+  "category": "Buildings",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/gold-mine.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "rts",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   1,
+   0.6923,
+   0.9472
+  ],
+  "placeSize": [
+   412,
+   286,
+   391
+  ],
+  "triangles": 348,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/gold-mine.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/gold-mine.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-defense-tower",
+  "name": "Defense Tower",
+  "category": "Buildings",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/defense-tower.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "rts",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.3928,
+   1,
+   0.3813
+  ],
+  "placeSize": [
+   201,
+   512,
+   195
+  ],
+  "triangles": 192,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/defense-tower.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/defense-tower.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-wall-segment",
+  "name": "Wall Segment",
+  "category": "Buildings",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/wall-segment.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "rts",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   1,
+   0.6,
+   0.2
+  ],
+  "placeSize": [
+   384,
+   230,
+   77
+  ],
+  "triangles": 84,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/wall-segment.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/wall-segment.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-wall-gate",
+  "name": "Wall Gate",
+  "category": "Buildings",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/wall-gate.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "rts",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   1,
+   0.75,
+   0.2667
+  ],
+  "placeSize": [
+   384,
+   288,
+   102
+  ],
+  "triangles": 96,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/wall-gate.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/wall-gate.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-rally-flag",
+  "name": "Rally Flag",
+  "category": "Props",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/rally-flag.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "rts",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.48,
+   1,
+   0.2165
+  ],
+  "placeSize": [
+   61,
+   128,
+   28
+  ],
+  "triangles": 56,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/rally-flag.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/rally-flag.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-tank",
+  "name": "Battle Tank",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/tank.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "rts",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.3829,
+   0.5002,
+   1
+  ],
+  "placeSize": [
+   229,
+   299,
+   598
+  ],
+  "triangles": 1660,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/tank.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/tank.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-harvester-truck",
+  "name": "Harvester",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/harvester-truck.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "rts",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.4438,
+   0.5188,
+   1
+  ],
+  "placeSize": [
+   178,
+   208,
+   401
+  ],
+  "triangles": 1072,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/harvester-truck.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/harvester-truck.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-apc",
+  "name": "Armored Carrier",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/apc.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "rts",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.4348,
+   0.5674,
+   1
+  ],
+  "placeSize": [
+   189,
+   246,
+   434
+  ],
+  "triangles": 1000,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/apc.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/apc.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-artillery-gun",
+  "name": "Field Artillery",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/artillery-gun.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "rts",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.4024,
+   0.4103,
+   1
+  ],
+  "placeSize": [
+   143,
+   146,
+   355
+  ],
+  "triangles": 352,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/artillery-gun.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/artillery-gun.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-scout-jeep",
+  "name": "Scout Jeep",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/scout-jeep.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "action",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.5284,
+   0.4794,
+   1
+  ],
+  "placeSize": [
+   131,
+   119,
+   248
+  ],
+  "triangles": 660,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/scout-jeep.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/scout-jeep.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-helicopter",
+  "name": "Helicopter",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/helicopter.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "action",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.8843,
+   0.2917,
+   1
+  ],
+  "placeSize": [
+   740,
+   244,
+   836
+  ],
+  "triangles": 648,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/helicopter.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/helicopter.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-motorbike",
+  "name": "Motorbike",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/motorbike.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "action",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.3266,
+   0.4908,
+   1
+  ],
+  "placeSize": [
+   45,
+   67,
+   137
+  ],
+  "triangles": 514,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/motorbike.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/motorbike.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-sports-car",
+  "name": "Sports Car",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/sports-car.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "action",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.4688,
+   0.2714,
+   1
+  ],
+  "placeSize": [
+   130,
+   75,
+   277
+  ],
+  "triangles": 532,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/sports-car.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/sports-car.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-farm-tractor",
+  "name": "Farm Tractor",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/farm-tractor.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "simulation",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.6426,
+   0.7229,
+   1
+  ],
+  "placeSize": [
+   154,
+   173,
+   239
+  ],
+  "triangles": 664,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/farm-tractor.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/farm-tractor.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-city-bus",
+  "name": "City Bus",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/city-bus.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "simulation",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.241,
+   0.3013,
+   1
+  ],
+  "placeSize": [
+   172,
+   214,
+   712
+  ],
+  "triangles": 564,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/city-bus.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/city-bus.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-delivery-van",
+  "name": "Delivery Van",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/delivery-van.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "simulation",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.3619,
+   0.3945,
+   1
+  ],
+  "placeSize": [
+   135,
+   147,
+   373
+  ],
+  "triangles": 528,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/delivery-van.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/delivery-van.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-forklift",
+  "name": "Forklift",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/forklift.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "simulation",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.4089,
+   0.7407,
+   1
+  ],
+  "placeSize": [
+   88,
+   160,
+   216
+  ],
+  "triangles": 632,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/forklift.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/forklift.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-quad-bike",
+  "name": "Quad Bike",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/quad-bike.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "survival",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.6701,
+   0.6218,
+   1
+  ],
+  "placeSize": [
+   84,
+   78,
+   126
+  ],
+  "triangles": 588,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/quad-bike.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/quad-bike.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-rusty-pickup",
+  "name": "Rusty Pickup",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/rusty-pickup.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "survival",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.4002,
+   0.3647,
+   1
+  ],
+  "placeSize": [
+   132,
+   121,
+   331
+  ],
+  "triangles": 516,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/rusty-pickup.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/rusty-pickup.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-rowboat",
+  "name": "Rowboat",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/rowboat.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "survival",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.4429,
+   0.2263,
+   1
+  ],
+  "placeSize": [
+   79,
+   41,
+   179
+  ],
+  "triangles": 152,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/rowboat.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/rowboat.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-survival-raft",
+  "name": "Survival Raft",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/survival-raft.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "survival",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.8622,
+   0.9446,
+   1
+  ],
+  "placeSize": [
+   173,
+   189,
+   200
+  ],
+  "triangles": 368,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/survival-raft.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/survival-raft.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-sandbag-wall",
+  "name": "Sandbag Wall",
+  "category": "Props",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/sandbag-wall.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "military",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   1,
+   0.2776,
+   0.177
+  ],
+  "placeSize": [
+   151,
+   42,
+   27
+  ],
+  "triangles": 1152,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/sandbag-wall.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/sandbag-wall.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-concrete-barrier",
+  "name": "Concrete Barrier",
+  "category": "Props",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/concrete-barrier.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "military",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   1,
+   0.41,
+   0.3
+  ],
+  "placeSize": [
+   128,
+   52,
+   38
+  ],
+  "triangles": 36,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/concrete-barrier.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/concrete-barrier.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-watchtower",
+  "name": "Watchtower",
+  "category": "Buildings",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/watchtower.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "military",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.3247,
+   1,
+   0.3247
+  ],
+  "placeSize": [
+   140,
+   432,
+   140
+  ],
+  "triangles": 268,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/watchtower.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/watchtower.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-ammo-box",
+  "name": "Ammo Box",
+  "category": "Props",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/ammo-box.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "military",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   1,
+   0.5972,
+   0.4444
+  ],
+  "placeSize": [
+   46,
+   28,
+   20
+  ],
+  "triangles": 48,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/ammo-box.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/ammo-box.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-barbed-wire-fence",
+  "name": "Barbed Wire Fence",
+  "category": "Props",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/barbed-wire-fence.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "military",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   1,
+   0.4919,
+   0.1622
+  ],
+  "placeSize": [
+   197,
+   97,
+   32
+  ],
+  "triangles": 196,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/barbed-wire-fence.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/barbed-wire-fence.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-field-bunker",
+  "name": "Field Bunker",
+  "category": "Buildings",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/field-bunker.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "military",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   1,
+   0.4291,
+   0.8473
+  ],
+  "placeSize": [
+   275,
+   118,
+   233
+  ],
+  "triangles": 372,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/field-bunker.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/field-bunker.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-flag-pole",
+  "name": "Flag Pole",
+  "category": "Props",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/flag-pole.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "military",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.2992,
+   1,
+   0.1181
+  ],
+  "placeSize": [
+   97,
+   325,
+   38
+  ],
+  "triangles": 116,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/flag-pole.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/flag-pole.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-fuel-drum",
+  "name": "Fuel Drum",
+  "category": "Props",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/fuel-drum.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "military",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.6593,
+   1,
+   0.6593
+  ],
+  "placeSize": [
+   38,
+   58,
+   38
+  ],
+  "triangles": 168,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/fuel-drum.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/fuel-drum.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-radio-antenna",
+  "name": "Radio Antenna",
+  "category": "Props",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/radio-antenna.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "military",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.1923,
+   1,
+   0.1404
+  ],
+  "placeSize": [
+   32,
+   166,
+   23
+  ],
+  "triangles": 40,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/radio-antenna.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/radio-antenna.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-town-house",
+  "name": "Town House",
+  "category": "Buildings",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/town-house.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "city",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.9048,
+   0.9524,
+   1
+  ],
+  "placeSize": [
+   486,
+   512,
+   538
+  ],
+  "triangles": 96,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/town-house.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/town-house.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-street-lamp",
+  "name": "Street Lamp",
+  "category": "Props",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/street-lamp.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "city",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.2642,
+   1,
+   0.0715
+  ],
+  "placeSize": [
+   85,
+   322,
+   23
+  ],
+  "triangles": 100,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/street-lamp.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/street-lamp.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-park-bench",
+  "name": "Park Bench",
+  "category": "Props",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/park-bench.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "city",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   1,
+   0.5,
+   0.2917
+  ],
+  "placeSize": [
+   115,
+   58,
+   34
+  ],
+  "triangles": 96,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/park-bench.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/park-bench.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-trash-bin",
+  "name": "Trash Bin",
+  "category": "Props",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/trash-bin.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "city",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.66,
+   1,
+   0.66
+  ],
+  "placeSize": [
+   42,
+   64,
+   42
+  ],
+  "triangles": 128,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/trash-bin.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/trash-bin.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-fire-hydrant",
+  "name": "Fire Hydrant",
+  "category": "Props",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/fire-hydrant.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "city",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.4444,
+   1,
+   0.4444
+  ],
+  "placeSize": [
+   20,
+   46,
+   20
+  ],
+  "triangles": 240,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/fire-hydrant.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/fire-hydrant.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-traffic-cone",
+  "name": "Traffic Cone",
+  "category": "Props",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/traffic-cone.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "city",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.5676,
+   1,
+   0.5676
+  ],
+  "placeSize": [
+   27,
+   47,
+   27
+  ],
+  "triangles": 92,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/traffic-cone.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/traffic-cone.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-bus-stop",
+  "name": "Bus Stop",
+  "category": "Buildings",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/bus-stop.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "city",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   1,
+   0.8467,
+   0.4667
+  ],
+  "placeSize": [
+   192,
+   163,
+   90
+  ],
+  "triangles": 96,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/bus-stop.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/bus-stop.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-compact-car",
+  "name": "Compact Car",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/compact-car.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "city",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.4635,
+   0.3526,
+   1
+  ],
+  "placeSize": [
+   118,
+   90,
+   254
+  ],
+  "triangles": 256,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/compact-car.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/compact-car.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-military-truck",
+  "name": "Military Truck",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/military-truck.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "military",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.3581,
+   0.3846,
+   1
+  ],
+  "placeSize": [
+   173,
+   186,
+   483
+  ],
+  "triangles": 864,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/military-truck.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/military-truck.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-patrol-4x4",
+  "name": "Patrol 4x4",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/patrol-4x4.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "military",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.4449,
+   0.512,
+   1
+  ],
+  "placeSize": [
+   142,
+   164,
+   319
+  ],
+  "triangles": 628,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/patrol-4x4.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/patrol-4x4.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-rocket-launcher",
+  "name": "Rocket Launcher",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/rocket-launcher.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "military",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.3934,
+   0.4945,
+   1
+  ],
+  "placeSize": [
+   175,
+   220,
+   444
+  ],
+  "triangles": 968,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/rocket-launcher.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/rocket-launcher.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-fuel-tanker",
+  "name": "Fuel Tanker",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/fuel-tanker.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "military",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.3418,
+   0.398,
+   1
+  ],
+  "placeSize": [
+   172,
+   200,
+   502
+  ],
+  "triangles": 960,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/fuel-tanker.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/fuel-tanker.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-armored-car",
+  "name": "Armored Car",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/armored-car.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "military",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.5228,
+   0.7186,
+   1
+  ],
+  "placeSize": [
+   176,
+   242,
+   337
+  ],
+  "triangles": 532,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/armored-car.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/armored-car.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-attack-helicopter",
+  "name": "Attack Helicopter",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/attack-helicopter.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "military",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.8558,
+   0.2035,
+   1
+  ],
+  "placeSize": [
+   910,
+   216,
+   1063
+  ],
+  "triangles": 960,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/attack-helicopter.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/attack-helicopter.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-fighter-jet",
+  "name": "Fighter Jet",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/fighter-jet.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "military",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.6816,
+   0.3401,
+   1
+  ],
+  "placeSize": [
+   641,
+   320,
+   941
+  ],
+  "triangles": 564,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/fighter-jet.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/fighter-jet.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-patrol-boat",
+  "name": "Patrol Boat",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/patrol-boat.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "military",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.3265,
+   0.4918,
+   1
+  ],
+  "placeSize": [
+   205,
+   308,
+   627
+  ],
+  "triangles": 272,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/patrol-boat.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/patrol-boat.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-taxi",
+  "name": "Taxi",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/taxi.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "city",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.4223,
+   0.3687,
+   1
+  ],
+  "placeSize": [
+   126,
+   110,
+   299
+  ],
+  "triangles": 592,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/taxi.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/taxi.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-police-car",
+  "name": "Police Car",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/police-car.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "city",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.4,
+   0.3431,
+   1
+  ],
+  "placeSize": [
+   126,
+   108,
+   315
+  ],
+  "triangles": 532,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/police-car.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/police-car.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-ambulance",
+  "name": "Ambulance",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/ambulance.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "city",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.382,
+   0.5022,
+   1
+  ],
+  "placeSize": [
+   138,
+   182,
+   362
+  ],
+  "triangles": 600,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/ambulance.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/ambulance.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-fire-truck",
+  "name": "Fire Truck",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/fire-truck.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "city",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.306,
+   0.3368,
+   1
+  ],
+  "placeSize": [
+   172,
+   189,
+   561
+  ],
+  "triangles": 1144,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/fire-truck.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/fire-truck.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-suv",
+  "name": "SUV",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/suv.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "city",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.4187,
+   0.4075,
+   1
+  ],
+  "placeSize": [
+   132,
+   128,
+   315
+  ],
+  "triangles": 520,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/suv.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/suv.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-box-truck",
+  "name": "Box Truck",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/box-truck.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "city",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.3462,
+   0.4841,
+   1
+  ],
+  "placeSize": [
+   167,
+   234,
+   483
+  ],
+  "triangles": 720,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/box-truck.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/box-truck.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-garbage-truck",
+  "name": "Garbage Truck",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/garbage-truck.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "city",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.3508,
+   0.4385,
+   1
+  ],
+  "placeSize": [
+   172,
+   214,
+   489
+  ],
+  "triangles": 724,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/garbage-truck.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/garbage-truck.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-bicycle",
+  "name": "Bicycle",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/bicycle.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "city",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.3179,
+   0.5988,
+   1
+  ],
+  "placeSize": [
+   35,
+   66,
+   111
+  ],
+  "triangles": 356,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/bicycle.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/bicycle.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-scooter",
+  "name": "Scooter",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/scooter.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "city",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.3322,
+   0.761,
+   1
+  ],
+  "placeSize": [
+   40,
+   91,
+   119
+  ],
+  "triangles": 352,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/scooter.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/scooter.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-excavator",
+  "name": "Excavator",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/excavator.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "simulation",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.3824,
+   0.5921,
+   1
+  ],
+  "placeSize": [
+   172,
+   266,
+   449
+  ],
+  "triangles": 1228,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/excavator.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/excavator.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-cement-mixer",
+  "name": "Cement Mixer",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/cement-mixer.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "simulation",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.3373,
+   0.4672,
+   1
+  ],
+  "placeSize": [
+   172,
+   238,
+   509
+  ],
+  "triangles": 772,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/cement-mixer.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/cement-mixer.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-speedboat",
+  "name": "Speedboat",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/speedboat.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "city",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.3438,
+   0.1968,
+   1
+  ],
+  "placeSize": [
+   137,
+   78,
+   398
+  ],
+  "triangles": 180,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/speedboat.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/speedboat.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-stone-wall",
+  "name": "Stone Wall",
+  "category": "Buildings",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/stone-wall.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "medieval",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   1,
+   0.875,
+   0.205
+  ],
+  "placeSize": [
+   256,
+   224,
+   52
+  ],
+  "triangles": 96,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/stone-wall.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/stone-wall.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-castle-tower",
+  "name": "Castle Tower",
+  "category": "Buildings",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/castle-tower.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "medieval",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.3704,
+   1,
+   0.3592
+  ],
+  "placeSize": [
+   325,
+   878,
+   315
+  ],
+  "triangles": 252,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/castle-tower.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/castle-tower.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-stone-well",
+  "name": "Stone Well",
+  "category": "Props",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/stone-well.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "medieval",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.7857,
+   1,
+   0.5714
+  ],
+  "placeSize": [
+   141,
+   179,
+   102
+  ],
+  "triangles": 188,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/stone-well.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/stone-well.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-wooden-cart",
+  "name": "Wooden Cart",
+  "category": "Vehicles",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/wooden-cart.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "medieval",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.4389,
+   0.3278,
+   1
+  ],
+  "placeSize": [
+   101,
+   76,
+   230
+  ],
+  "triangles": 180,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/wooden-cart.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/wooden-cart.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-barrel",
+  "name": "Barrel",
+  "category": "Props",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/barrel.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "medieval",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.8444,
+   1,
+   0.8444
+  ],
+  "placeSize": [
+   49,
+   58,
+   49
+  ],
+  "triangles": 264,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/barrel.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/barrel.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-market-stall",
+  "name": "Market Stall",
+  "category": "Buildings",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/market-stall.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "medieval",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.9884,
+   1,
+   0.5617
+  ],
+  "placeSize": [
+   166,
+   168,
+   95
+  ],
+  "triangles": 252,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/market-stall.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/market-stall.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-torch-post",
+  "name": "Torch Post",
+  "category": "Props",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/torch-post.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "medieval",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   0.1061,
+   1,
+   0.1088
+  ],
+  "placeSize": [
+   16,
+   149,
+   16
+  ],
+  "triangles": 76,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/torch-post.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/torch-post.json",
+  "animationClips": [],
+  "textureFiles": []
+ },
+ {
+  "id": "warlike-kit2-cottage",
+  "name": "Cottage",
+  "category": "Buildings",
+  "shape": "glb",
+  "url": "./assets/free/warlike/originals-kit2/cottage.glb",
+  "license": "CC0-1.0",
+  "author": "WarLike",
+  "collection": "WarLike Originals",
+  "pack": "originals-kit2",
+  "packName": "WarLike Originals · Kit 2",
+  "theme": "medieval",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "normalizedSize": [
+   1,
+   0.7931,
+   0.8621
+  ],
+  "placeSize": [
+   371,
+   294,
+   320
+  ],
+  "triangles": 96,
+  "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/cottage.webp",
+  "proceduralRecipe": "./assets/procedural/warlike/cottage.json",
+  "animationClips": [],
+  "textureFiles": []
+ }
+]);
+// END KIT2 GENERATED

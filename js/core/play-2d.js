@@ -27,9 +27,9 @@ import {workspace} from './workspaces.js';
 import {state,notify} from './state.js';
 
 /** Camera follow without a Camera 2D object: on by default in Play (C toggles it in the editor). */
-export const motion={cameraFollow:true,cameraInitialized:false,lastCameraId:null};
+export const motion={cameraFollow:true,cameraInitialized:false,lastCameraId:null,cameraFraming:null};
 const playerEntity=()=>findPlayerActor(state.entities,{mode:'2d'});
-export function resetGame(){motion.cameraInitialized=false;motion.lastCameraId=null;stopPhysics2d()}
+export function resetGame(){motion.cameraInitialized=false;motion.lastCameraId=null;motion.cameraFraming=null;stopPhysics2d()}
 
 // The strategy camera stays over the tilemaps (their drawn rectangles), or is free when there is none.
 function strategyBounds2d(entities){let b=null;for(const t of entities){if(!t?.tilemap2d||t.enabled===false)continue;const m=mapBounds2d(t.tilemap2d),x=Number(t.x)||0,y=Number(t.y)||0;b=b?{minX:Math.min(b.minX,x),maxX:Math.max(b.maxX,x+m.w),minY:Math.min(b.minY,y),maxY:Math.max(b.maxY,y+m.h)}:{minX:x,maxX:x+m.w,minY:y,maxY:y+m.h}}return b}
@@ -44,8 +44,9 @@ export function followPlayer(player,canvas,dt){
   if(cam.camera2d?.mode==='strategy'&&state.playing)updateStrategyCamera2d(cam,{keys:gameplayInputBlocked()?new Set():state.keys,dt,bounds:strategyBounds2d(state.entities),zoom:layout?.zoom||1});
   // In the Scene view during Play the game camera keeps moving, hidden; the editor camera is drawn.
   const gameCamera=gameCamera2d();
-  const target=cameraView2d(cam,state.entities,viewport,dt,{snap:!motion.cameraInitialized||motion.lastCameraId!==cam.id,previous:gameCamera});
-  if(target)Object.assign(gameCamera,target);
+  // The follow framing state (dead zone, look-ahead) lives in motion, never on the camera that the project saves.
+  const target=cameraView2d(cam,state.entities,viewport,dt,{snap:!motion.cameraInitialized||motion.lastCameraId!==cam.id,previous:{...gameCamera,framing:motion.cameraFraming}});
+  if(target){const {framing,...view}=target;motion.cameraFraming=framing||null;Object.assign(gameCamera,view)}
   motion.lastCameraId=cam.id;motion.cameraInitialized=true;
   return;
  }

@@ -1,0 +1,58 @@
+{
+ "anti-aircraft-vehicle": {
+  "iso": [
+   225,
+   185
+  ],
+  "side": [
+   239,
+   128
+  ],
+  "top": [
+   107,
+   240
+  ]
+ },
+ "rocket-launcher-truck": {
+  "iso": [
+   238,
+   193
+  ],
+  "side": [
+   263,
+   110
+  ],
+  "top": [
+   97,
+   263
+  ]
+ },
+ "self-propelled-howitzer": {
+  "iso": [
+   291,
+   226
+  ],
+  "side": [
+   362,
+   146
+  ],
+  "top": [
+   110,
+   362
+  ]
+ },
+ "towed-howitzer": {
+  "iso": [
+   272,
+   105
+  ],
+  "side": [
+   326,
+   80
+  ],
+  "top": [
+   118,
+   326
+  ]
+ }
+}

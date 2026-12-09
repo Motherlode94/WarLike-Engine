@@ -1,0 +1,94 @@
+{
+ "schema": "warlike.procedural.v1",
+ "name": "Resource Depot",
+ "category": "Buildings",
+ "seed": 1,
+ "params": [],
+ "parts": [
+  {
+   "type": "box",
+   "size": [
+    5,
+    3,
+    4
+   ],
+   "at": [
+    0,
+    1.5,
+    0
+   ],
+   "color": "#a39468"
+  },
+  {
+   "type": "extrude",
+   "shape": {
+    "points": [
+     [
+      -2.8,
+      0
+     ],
+     [
+      2.8,
+      0
+     ],
+     [
+      0,
+      1.4
+     ]
+    ]
+   },
+   "path": {
+    "line": 4.4,
+    "axis": "z"
+   },
+   "at": [
+    0,
+    3,
+    -2.2
+   ],
+   "color": "#5d6168"
+  },
+  {
+   "type": "box",
+   "size": [
+    2.6,
+    2.4,
+    0.1
+   ],
+   "at": [
+    0,
+    1.2,
+    2.02
+   ],
+   "color": "#4c535b"
+  },
+  {
+   "type": "repeat",
+   "count": 3,
+   "step": [
+    0.9,
+    0,
+    0
+   ],
+   "at": [
+    3,
+    0,
+    1
+   ],
+   "part": {
+    "type": "box",
+    "size": [
+     0.8,
+     0.8,
+     0.8
+    ],
+    "at": [
+     0,
+     0.4,
+     0
+    ],
+    "color": "#b98a52"
+   }
+  }
+ ]
+}

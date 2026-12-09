@@ -1,0 +1,41 @@
+{
+ "schema": "warlike.procedural.v1",
+ "name": "Trash Bin",
+ "category": "Props",
+ "seed": 1,
+ "params": [],
+ "parts": [
+  {
+   "type": "cylinder",
+   "radius": 0.28,
+   "radiusTop": 0.31,
+   "height": 0.9,
+   "segments": 12,
+   "color": "#2f6b35"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.33,
+   "height": 0.08,
+   "segments": 12,
+   "at": [
+    0,
+    0.9,
+    0
+   ],
+   "color": "#3f4247"
+  },
+  {
+   "type": "cylinder",
+   "radius": 0.12,
+   "height": 0.02,
+   "segments": 8,
+   "at": [
+    0,
+    0.98,
+    0
+   ],
+   "color": "#2c2e31"
+  }
+ ]
+}

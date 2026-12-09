@@ -29,16 +29,27 @@ La réorganisation future éventuelle en `packages/runtime`, `packages/editor` e
 
 ## Priorités structurelles
 
-1. Corriger le mouvement des gizmos et le lien Transform / géométrie / Collider / hiérarchie.
-2. Unifier document de scène, Play/Stop, Inspector, historique et sérialisation.
-3. Séparer sans ambiguïté les dépendances Editor des dépendances Engine au build.
-4. Renforcer le rendu des GLB, Animator, physique et WarNode contre les vrais projets.
-5. Fournir des diagnostics clairs pour les fonctions non exportables, notamment C# natif.
-6. Conserver les anciens projets et appliquer les règles de `AGENTS.md`.
+Une priorité est cochée quand les tests navigateur qui la valident existent, tournent en CI (workflow indiqué) et couvrent tout son énoncé. Chaque case non cochée dit ce qui manque. Le gel WL-SCOPE-001 est levé quand les six sont cochées ; `tests/structural-priorities.test.mjs` vérifie ce format et les fichiers cités.
+
+- [ ] **1. Corriger le mouvement des gizmos et le lien Transform / géométrie / Collider / hiérarchie.**
+  - Couvert : `tests/scene-graph-transforms.test.mjs`, `tests/local-transform-editor.test.mjs`, `tests/transform-selection-roots.test.mjs` ; en navigateur, `scripts/test-editor-shortcuts-browser.mjs` (déplacement au clavier, les enfants suivent, Ctrl+Z), lancé par aucun workflow.
+  - Manque : un test navigateur en CI qui fait glisser les gizmos (déplacer, tourner, échelle) en 2D et en 3D et vérifie Transform, géométrie, Collider et enfants, puis Ctrl+Z.
+- [x] **2. Unifier document de scène, Play/Stop, Inspector, historique et sérialisation.**
+  - `scripts/test-scene-history-play-browser.mjs` (`scene-history-play-browser.yml`), en 2D et en 3D : une valeur saisie dans l'Inspector fait un pas d'historique ; Ctrl+Z, Ctrl+Shift+Z et Ctrl+Y l'annulent et la rétablissent ; Play fait tomber l'objet, Stop rend exactement la scène modifiée avec le même historique et Ctrl+Z annule toujours la saisie ; sauvegardé, rechargé et rouvert, le projet contient la scène modifiée.
+  - Aussi : `scripts/test-real-project-3d-browser.mjs` (`real-project-3d-browser.yml`) et `scripts/test-real-project-2d-browser.mjs` (`real-project-2d-browser.yml`), `scripts/test-scene-view-in-play-browser.mjs` (`scene-view-in-play-browser.yml`), `scripts/test-removed-components-browser.mjs` (`legacy-project-validation.yml`), `tests/play-edit-isolation.test.mjs`.
+- [x] **3. Séparer sans ambiguïté les dépendances Editor des dépendances Engine au build.**
+  - `tests/player-runtime-boundary.test.mjs` ; `npm run build:runtime` refuse un lecteur qui franchit `js/core/player-boundary.js` ; en navigateur, `scripts/test-runtime-acceptance-browser.mjs` (`engine-integrity.yml`) joue un export qui ne contient pas `js/editor.js`.
+- [x] **4. Renforcer le rendu des GLB, Animator, physique et WarNode contre les vrais projets.**
+  - `scripts/test-real-project-3d-browser.mjs` (`real-project-3d-browser.yml`), `scripts/test-real-project-imported-glb-browser.mjs` (`real-project-imported-glb-browser.yml`), `scripts/test-real-project-2d-browser.mjs` (`real-project-2d-browser.yml`).
+- [ ] **5. Fournir des diagnostics clairs pour les fonctions non exportables, notamment C# natif.**
+  - Couvert : `scripts/test-web-diagnostics-browser.mjs` (`web-diagnostics-browser.yml`) pour Play refusé et les WarScript qui appellent .NET ; `scripts/test-csharp-web-conversion-browser.mjs` (`csharp-web-conversion-browser.yml`) pour le C# natif.
+  - Manque : aucun test navigateur ne montre le diagnostic des autres fonctions locales non exportables (outils Python, modules C++ / WASM natifs, LAN) quand un projet les utilise et qu'on joue ou exporte pour le Web.
+- [x] **6. Conserver les anciens projets et appliquer les règles de `AGENTS.md`.**
+  - `scripts/test-legacy-scene-reopen-browser.mjs` et `scripts/test-removed-components-browser.mjs` (`legacy-project-validation.yml`, 2D et 3D), `scripts/test-authoring-integrity-browser.mjs` (`engine-integrity.yml`, anciens et nouveaux projets 2D et 3D), `tests/legacy-editor-layout-migration.test.mjs`. La règle reste à appliquer à chaque PR.
 
 ### Gel des nouveaux genres (règle WL-SCOPE-001, 1er décembre 2026)
 
-Tant que les six priorités ci-dessus ne sont pas terminées et validées, **aucun nouveau genre, kit de genre ou système de gameplay spécifique** (nouveau module `js/core/<genre>-*.js`, nouvelle démo, nouveau HUD de genre) n'est ajouté. Sont autorisés : corrections de bugs dans les genres existants, tests, réduction de code, et travaux qui servent directement une priorité structurelle. Le détail et la procédure de levée du gel sont dans `AGENTS.md`.
+Tant que les six priorités ci-dessus ne sont pas toutes cochées, **aucun nouveau genre, kit de genre ou système de gameplay spécifique** (nouveau module `js/core/<genre>-*.js`, nouvelle démo, nouveau HUD de genre) n'est ajouté. Sont autorisés : corrections de bugs dans les genres existants, tests, réduction de code, et travaux qui servent directement une priorité structurelle. Le détail et la procédure de levée du gel sont dans `AGENTS.md`.
 
 ### État du découpage (1er décembre 2026)
 
@@ -48,7 +59,7 @@ Tant que les six priorités ci-dessus ne sont pas terminées et validées, **auc
 - **Vrais projets (priorité 4)** : des projets montés avec les outils du moteur, joués dans l'éditeur, arrêtés, sauvegardés, rechargés, rouverts puis exportés et rejoués dans Chromium : 3D avec GLB animé du catalogue, Animator généré, Rigidbody, WarNode et Character Controller + WarScript (`scripts/test-real-project-3d-browser.mjs`) ; 3D avec le GLB importé par l'utilisateur, IndexedDB et le bouton d'export de l'éditeur (`scripts/test-real-project-imported-glb-browser.mjs`) ; 2D avec sprite animé, Animator 2D, Rigidbody 2D, WarScript et déclencheur WarNode (`scripts/test-real-project-2d-browser.mjs`).
 - **Diagnostics Web (priorité 5, premier lot)** : quand Play est refusé, chaque problème bloquant devient une ligne d'erreur de la Console (plus de boîte d'alerte limitée au premier) ; une ligne qui concerne un objet le sélectionne au clic, de même que les problèmes de « Projet & export ». Un WarScript qui nomme une API .NET (`System.IO.File…`) est une erreur avec sa ligne ; une classe qu'aucun script du projet ne définit est un avertissement, visible aussi pendant Play (`tests/web-script-diagnostics.test.mjs`, `scripts/test-web-diagnostics-browser.mjs`).
 - **C# natif et jeu Web (priorité 5)** : un script C# sur un objet bloque Play Web et l'export avec une raison et une issue. Dans l'éditeur, le diagnostic dit si « Convertir et utiliser WarScript Web » (Inspector › Script C#) fonctionne ou quelle ligne l'empêche. Le C# façon Unity (`using UnityEngine;`) est vérifié par le compilateur WarScript lui-même ; le dialecte `WarLike.Runtime` garde ses règles. Le convertisseur reste hors du lecteur (`editorServices.csharpConversionHint`). Tests : `tests/csharp-web-diagnostics.test.mjs`, `scripts/test-csharp-web-conversion-browser.mjs`.
-- **Typage** : `// @ts-check` sur `state.js`, `scene.js`, `physics-*.js` et `war-script-runtime.js` ; `npm run typecheck` les vérifie. Ajouter un fichier à la liste `include` de `tsconfig.json` lorsqu'il passe sans erreur.
+- **Typage** : `// @ts-check` sur `state.js`, `scene.js`, `physics-*.js`, `war-script-runtime.js` et `script-api-*.js` (mode strict, `tsconfig.json`) ; `viewport-3d-renderer.js` est vérifié en mode progressif (`tsconfig.progressive.json` : types et propriétés, sans `noImplicitAny` ni `strictNullChecks`, environ 300 points restants avant le mode strict). `npm run typecheck` lance les deux. Ajouter un fichier à la liste `include` de `tsconfig.json` lorsqu'il passe sans erreur.
 
 ## Validation
 
@@ -72,7 +83,6 @@ L'ancienne description **V0.3** ci-dessous est conservée comme référence hist
 - `js/core/renderer.js` : rendu 2D Canvas et jeu de démonstration
 - `js/ui/inspector.js` : hiérarchie et édition des propriétés
 - `types/engine.ts` : interfaces TS préparatoires (non exécutées)
-- `vendor/phaser/` : code source original Phaser et licence MIT (un utilitaire uniquement pour le moment)
 
 ## Tester
 Cloudflare Pages sert le dossier racine sans compilation. Le serveur doit gérer les modules ES (`type="module"`). Lors du déploiement, vérifier que `js/editor.js` et les imports relatifs renvoient HTTP 200.

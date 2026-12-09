@@ -1,0 +1,65 @@
+{
+ "schema": "warlike.procedural.v1",
+ "name": "Health Station",
+ "category": "Props",
+ "seed": 1,
+ "params": [],
+ "parts": [
+  {
+   "type": "box",
+   "size": [
+    0.7,
+    1.3,
+    0.4
+   ],
+   "at": [
+    0,
+    0.65,
+    0
+   ],
+   "color": "#e8e6df"
+  },
+  {
+   "type": "box",
+   "size": [
+    0.32,
+    0.1,
+    0.02
+   ],
+   "at": [
+    0,
+    0.95,
+    0.21
+   ],
+   "color": "#c23b2a"
+  },
+  {
+   "type": "box",
+   "size": [
+    0.1,
+    0.32,
+    0.02
+   ],
+   "at": [
+    0,
+    0.95,
+    0.21
+   ],
+   "color": "#c23b2a"
+  },
+  {
+   "type": "box",
+   "size": [
+    0.5,
+    0.3,
+    0.05
+   ],
+   "at": [
+    0,
+    0.4,
+    0.2
+   ],
+   "color": "#7fa6c2"
+  }
+ ]
+}

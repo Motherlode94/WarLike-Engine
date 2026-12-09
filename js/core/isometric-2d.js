@@ -56,7 +56,7 @@ export function isoWalkable2d(tilemap,col,row,solid){
 }
 // A* over the cells (8 neighbours, no corner cutting). Returns the cell centres from start to goal,
 // [] when the goal cannot be reached, null when a point is off the map.
-export function isoFindPath2d(tilemap,from,to,{diagonal=true,solid=()=>false,maxNodes=20000}={}){
+export function isoFindPath2d(tilemap,from,to,{diagonal=true,solid=/** @type {(cell:string)=>boolean} */(()=>false),maxNodes=20000}={}){
  const map=tilemap?.tilemap2d;if(!map||!isIsometric2d(map))return null;
  const ox=n(tilemap.x),oy=n(tilemap.y),a=cellAtPoint2d(map,ox,oy,from.x,from.y),b=cellAtPoint2d(map,ox,oy,to.x,to.y);
  const inside=c=>c.col>=0&&c.row>=0&&c.col<map.columns&&c.row<map.rows;if(!inside(a)||!inside(b))return null;

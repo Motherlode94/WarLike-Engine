@@ -1,0 +1,30 @@
+name: Imported GLB Materials Browser Certification
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  imported-materials:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock
+      - run: bash .github/scripts/install-chromium.sh
+      - run: npm run build:runtime
+      - name: Material parser, texture packaging and export regressions
+        run: node --test tests/gltf-material-maps.test.mjs tests/glb-package-hardening.test.mjs tests/glb-shared-textures.test.mjs tests/model-material-colors.test.mjs tests/render-3d-materials.test.mjs tests/imported-assets-export.test.mjs tests/ci-generated-files.test.mjs
+      - name: Import nine material variants, render, reopen and play the offline export
+        run: node scripts/test-imported-materials-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: imported-materials-browser
+          path: |
+            .validation-tools/imported-materials/report.json
+            .validation-tools/imported-materials/*.png
+          if-no-files-found: warn

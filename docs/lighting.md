@@ -28,6 +28,20 @@
 - **Limite** : une lumière ne rend pas un sprite plus clair que sa couleur d’origine (pas de HDR en 2D). Pour voir les Spots, baisse la Global Light 2D.
 - **Scènes sans Light 2D** : elles s’affichent exactement comme avant.
 
+### Éclairage sélectif (LIGHT.2D.01)
+
+Chaque rendu 2D appartient à une **couche d’éclairage**, et chaque Light 2D choisit les couches qu’elle éclaire (équivalent des *Target Sorting Layers* d’URP, avec des noms fixes).
+
+- **Couches** : Arrière-plan (fond de caméra et parallaxe), Tilemaps, Sprites, Décors, Effets (particules), HUD.
+- **Light 2D › Target Layers** : par défaut Tilemaps, Sprites et Décors. L’arrière-plan, les effets et le **HUD sont exclus par défaut**. Les anciennes lumières sans réglage gardent ce comportement.
+- **Objet › Éclairage 2D › Light Layer** (visible quand la scène a une Light 2D) :
+  - *Auto* : Tilemap → Tilemaps, World Space Canvas, UI et caméra → HUD, émetteur de particules → Effets, le reste → Sprites. Les décors isométriques des Tilemaps vont dans Décors ;
+  - une couche choisie à la main ;
+  - *Non éclairé* : jamais éclairé.
+- **Couche qu’aucune lumière ne vise** : dessinée en pleine couleur, sans assombrissement (le HUD reste lisible).
+- **Ordre d’affichage** : conservé. Les rendus consécutifs éclairés par le même groupe de lumières partagent une seule passe. Quand des couches ciblées différemment s’alternent (tri en Y), il y a une passe de plus à chaque changement.
+- **HUD écran** (interface du jeu, barres de caméra) : jamais éclairé.
+
 ## Fenêtre Lighting (Window › Rendering › Lighting)
 
 Les réglages sont enregistrés dans le projet (`gameProject.lighting`) et dans le jeu exporté. Un projet antérieur n’en a pas : il garde son rendu historique tant qu’aucune valeur n’est modifiée. **Rétablir le rendu historique** retire les réglages du projet.

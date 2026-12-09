@@ -129,6 +129,8 @@ Le passage explicite C# → copie WarScript Web, les masques et les prefabs sont
 
 Sur un GameObject 2D portant Camera2D, utiliser `camera.mode = "follow";`, `camera.targetId = 2;` (remplacer 2 par l’identifiant réel de la cible), puis `camera.zoom = 2;` pour le mode zoom historique ou `camera.orthographicSize = 180;` pour le cadrage orthographique en unités de scène. Sur une caméra 3D, `camera.fieldOfView = 75;` règle la lentille native.
 
+Cadrage du suivi 2D (zone morte, anticipation, limites du monde) : `camera.deadZoneWidth`, `camera.deadZoneHeight`, `camera.lookAheadX`, `camera.lookAheadY`, `camera.boundsEnabled`, `camera.boundsMinX`, `camera.boundsMinY`, `camera.boundsMaxX`, `camera.boundsMaxY` — voir [camera-2d-framing.md](camera-2d-framing.md).
+
 Sur un personnage avec Sprite Renderer 2D, essayer :
 
 ```csharp

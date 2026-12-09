@@ -1,0 +1,77 @@
+{
+ "schema": "warlike.procedural.v1",
+ "name": "Ladder",
+ "category": "Props",
+ "seed": 1,
+ "params": [
+  {
+   "id": "height",
+   "label": "Hauteur (m)",
+   "value": 3,
+   "min": 1,
+   "max": 10,
+   "step": 0.1
+  }
+ ],
+ "parts": [
+  {
+   "type": "repeat",
+   "count": 2,
+   "step": [
+    0.5,
+    0,
+    0
+   ],
+   "at": [
+    -0.25,
+    0,
+    0
+   ],
+   "part": {
+    "type": "box",
+    "size": [
+     0.06,
+     "height",
+     0.06
+    ],
+    "at": [
+     0,
+     "height/2",
+     0
+    ],
+    "color": "#6f7780"
+   }
+  },
+  {
+   "type": "repeat",
+   "count": "height/0.3",
+   "step": [
+    0,
+    0.3,
+    0
+   ],
+   "at": [
+    0,
+    0.2,
+    0
+   ],
+   "part": {
+    "type": "cylinder",
+    "radius": 0.02,
+    "height": 0.5,
+    "segments": 5,
+    "rotate": [
+     0,
+     0,
+     90
+    ],
+    "at": [
+     0.25,
+     0,
+     0
+    ],
+    "color": "#4c535b"
+   }
+  }
+ ]
+}

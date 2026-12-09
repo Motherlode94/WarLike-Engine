@@ -13,12 +13,9 @@ To use the adapter, the npm package must be installed and your application must 
 
 Apache-2.0 obligations: preserve applicable copyright and license notices if redistributing library binaries and include a copy of the Apache 2.0 license and relevant NOTICE file, if any. The upstream library is not authored by WarLike.
 
-## three.js (3D) and Phaser (2D) — shipped with the Engine
-- three.js: https://github.com/mrdoob/three.js — MIT — `three@0.186.1`, vendored in `vendor/three/` (core module, `OrbitControls`, `GLTFLoader`, `BufferGeometryUtils`, `SkeletonUtils`).
-- Phaser: https://github.com/phaserjs/phaser — MIT — `phaser@4.2.1`, vendored in `vendor/phaser/` (`phaser.min.js` classic script, `phaser.esm.min.js` ES module).
-- Since 29 Nov 2026 no Engine page loads them from a CDN: `v2-three.html`, `v2-phaser.html`, `examples/iron-defiance` and `examples/operation-relay-3d` resolve them from `vendor/` (Rapier in `v2-three.html` too). The pages work offline and on a self-hosted copy.
-- `npm run vendor:engines` copies the builds from `node_modules`; `npm run check:vendor` and `tests/vendored-web-engines.test.mjs` fail when `vendor/` is missing or differs from the pinned versions.
-- Scope, stated plainly: the main editor and its Play / Web export keep WarLike's own WebGL 3D renderer and Canvas 2D renderer. three.js and Phaser power the `v2-*` pages and the examples; they are not a second renderer for existing projects.
+## Monaco and model-viewer (still from a CDN)
+- The main editor and its Play / Web export use WarLike's own WebGL 3D renderer and Canvas 2D renderer; physics comes from the vendored Rapier builds (`vendor/rapier2d`, `vendor/rapier3d`).
+- three.js and Phaser are no longer shipped: they only served the `v2-*` prototype pages, removed on 6 Dec 2026.
 - Still loaded from a CDN: Monaco in the Script Studio (`script-editor/app.js`) and `<model-viewer>` in the asset store preview.
 
 ## Jolt Physics (future native candidate)

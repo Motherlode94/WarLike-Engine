@@ -17,6 +17,9 @@ export const defaultSceneCamera2d=()=>({
  enabled:true,priority:0,mode:'follow',targetId:0,
  sizeMode:'orthographic',orthographicSize:360,zoom:1,
  followSharpness:9,offsetX:0,offsetY:0,pixelPerfect:false,
+ // Follow framing (Cinemachine-like, all genres): 0 / off keeps the plain follow of older scenes.
+ deadZoneWidth:0,deadZoneHeight:0,lookAheadX:0,lookAheadY:0,lookAheadSharpness:4,
+ boundsEnabled:false,boundsMinX:0,boundsMinY:0,boundsMaxX:1920,boundsMaxY:1080,
  backgroundMode:'legacy',backgroundImage:'',backgroundFit:'cover',backgroundLayers:[],backgroundColor:'#87bce8',backgroundBottomColor:'#dcefff',
  sortMode:'default',
  // ISO.08: only read in mode 'strategy'.
@@ -95,21 +98,52 @@ export function cameraView2d(camera,entities,viewport,dt,{snap=false,previous=nu
   const player=targetForCamera2d(camera,entities);
   if(player){cx=num(player.x)+num(player.w)/2;cy=num(player.y)+num(player.h)/2;}
  }
- cx+=num(settings.offsetX);cy+=num(settings.offsetY);
  const centerX=layout.rect.x+layout.rect.width/2,centerY=layout.rect.y+layout.rect.height/2;
+ // A zoom change (window resize, size edit) re-centres immediately.
+ const sameZoom=previous&&Math.abs(num(previous.zoom)-zoom)<1e-9;
+ // Follow framing: dead zone, look-ahead (world units, relative to the previous frame) and world
+ // bounds. Every setting at 0 / off gives exactly the plain follow.
+ let framing=null;
+ if(settings.mode==='follow'){
+  const targetX=cx,targetY=cy,prev=sameZoom&&!snap?previous?.framing:null;
+  const dzw=Math.max(0,num(settings.deadZoneWidth)),dzh=Math.max(0,num(settings.deadZoneHeight));
+  let fx=targetX,fy=targetY;
+  if(prev){if(dzw>0)fx=clamp(num(prev.focusX,targetX),targetX-dzw/2,targetX+dzw/2);if(dzh>0)fy=clamp(num(prev.focusY,targetY),targetY-dzh/2,targetY+dzh/2);}
+  const ax=num(settings.lookAheadX),ay=num(settings.lookAheadY);let lookX=0,lookY=0;
+  if((ax||ay)&&prev&&dt>0){
+   const vx=(targetX-num(prev.targetX,targetX))/dt,vy=(targetY-num(prev.targetY,targetY))/dt,moving=12;
+   const wantX=Math.abs(vx)>moving?Math.sign(vx)*ax:num(prev.lookX),wantY=Math.abs(vy)>moving?Math.sign(vy)*ay:num(prev.lookY);
+   const t=1-Math.exp(-clamp(num(settings.lookAheadSharpness,4),0,60)*dt);
+   lookX=num(prev.lookX)+(wantX-num(prev.lookX))*t;lookY=num(prev.lookY)+(wantY-num(prev.lookY))*t;
+  }
+  // The state carried to the next frame exists only when a framing setting is on: views of older
+  // scenes keep their {x,y,zoom} shape.
+  if(dzw||dzh||ax||ay)framing={targetX,targetY,focusX:fx,focusY:fy,lookX,lookY};
+  cx=fx+lookX;cy=fy+lookY;
+ }
+ cx+=num(settings.offsetX);cy+=num(settings.offsetY);
+ // World bounds (Cinemachine Confiner): the visible rectangle stays inside; a smaller area is centred.
+ const confine=(x,y)=>{
+  if(settings.mode!=='follow'||!settings.boundsEnabled)return [x,y];
+  const minX=num(settings.boundsMinX),minY=num(settings.boundsMinY),maxX=num(settings.boundsMaxX),maxY=num(settings.boundsMaxY);
+  if(!(maxX>minX&&maxY>minY))return [x,y];
+  const halfW=layout.rect.width/zoom/2,halfH=layout.rect.height/zoom/2;
+  return [maxX-minX<=halfW*2?(minX+maxX)/2:clamp(x,minX+halfW,maxX-halfW),maxY-minY<=halfH*2?(minY+maxY)/2:clamp(y,minY+halfH,maxY-halfH)];
+ };
+ [cx,cy]=confine(cx,cy);
  const desiredX=centerX-cx*zoom,desiredY=centerY-cy*zoom;
  const sharpness=clamp(num(settings.followSharpness,9),0,60);
  const factor=snap||!previous||settings.mode!=='follow'?1:1-Math.exp(-sharpness*Math.max(0,dt));
- // A zoom change (window resize, size edit) re-centres immediately.
- const sameZoom=previous&&Math.abs(num(previous.zoom)-zoom)<1e-9;
  let x=previous&&sameZoom?num(previous.x)+(desiredX-num(previous.x))*factor:desiredX;
  let y=previous&&sameZoom?num(previous.y)+(desiredY-num(previous.y))*factor:desiredY;
+ // The damping must not carry the view outside the bounds either.
+ if(settings.mode==='follow'&&settings.boundsEnabled){const [bx,by]=confine((centerX-x)/zoom,(centerY-y)/zoom);x=centerX-bx*zoom;y=centerY-by*zoom;}
  const pp=layout.pixelPerfect,dpr=clamp(num(viewport.pixelRatio,1),.25,8);
  if(pp&&pp.gridSnapping!=='none'&&pp.cropFrame!=='stretchFill'){
   // Snap the camera to the art-pixel grid: whole art pixels on screen.
   const step=layout.pixelRatio/dpr;x=Math.round(x/step)*step;y=Math.round(y/step)*step;
  }else if(settings.pixelPerfect){x=Math.round(x);y=Math.round(y);}
- return {x,y,zoom};
+ return framing?{x,y,zoom,framing}:{x,y,zoom};
 }
 // Last layout used by Play, read by the renderer for crop bars and upscaling.
 export const cameraOutput2d={layout:null,cameraId:null};

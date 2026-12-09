@@ -1,0 +1,87 @@
+{
+ "schema": "warlike.procedural.v1",
+ "name": "Ancient Gate",
+ "category": "Buildings",
+ "seed": 1,
+ "params": [],
+ "parts": [
+  {
+   "type": "repeat",
+   "count": 2,
+   "step": [
+    4,
+    0,
+    0
+   ],
+   "at": [
+    -2,
+    0,
+    0
+   ],
+   "part": {
+    "type": "box",
+    "size": [
+     1,
+     5,
+     1
+    ],
+    "at": [
+     0,
+     2.5,
+     0
+    ],
+    "color": "#9a958a"
+   }
+  },
+  {
+   "type": "box",
+   "size": [
+    5.4,
+    1,
+    1.2
+   ],
+   "at": [
+    0,
+    5.5,
+    0
+   ],
+   "color": "#77736a"
+  },
+  {
+   "type": "box",
+   "size": [
+    3,
+    4,
+    0.2
+   ],
+   "at": [
+    0,
+    2,
+    0
+   ],
+   "color": "#3a2a1c"
+  },
+  {
+   "type": "repeat",
+   "count": 3,
+   "step": [
+    1,
+    0,
+    0
+   ],
+   "at": [
+    -1,
+    6.3,
+    0
+   ],
+   "part": {
+    "type": "cylinder",
+    "radius": 0.3,
+    "radiusTop": 0,
+    "height": 0.6,
+    "segments": 4,
+    "color": "#9a958a"
+   }
+  }
+ ]
+}

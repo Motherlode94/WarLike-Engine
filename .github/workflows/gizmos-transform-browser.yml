@@ -1,0 +1,32 @@
+name: Gizmos and Transform Browser Certification
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  gizmos-transform:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock
+      - run: bash .github/scripts/install-chromium.sh
+      - run: npm run build:runtime
+      - name: Transform, active selection, hierarchy, scale and compatibility regressions
+        run: node --test tests/gizmo-active-selection.test.mjs tests/scene-graph-transforms.test.mjs tests/local-transform-editor.test.mjs tests/transform-selection-roots.test.mjs tests/scene-editor-visual-scale.test.mjs tests/gaia-road-gizmo.test.mjs tests/rust-gizmo-fallback.test.mjs tests/legacy-editor-layout-migration.test.mjs tests/ci-generated-files.test.mjs
+      - name: Mouse gizmos, nested hierarchy, history, snapping, cancellation and offline export
+        run: node scripts/test-gizmos-transform-browser.mjs
+      - name: Legacy and current 2D and 3D projects, save and Play integrity
+        run: node scripts/test-authoring-integrity-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gizmos-transform-browser
+          path: |
+            .validation-tools/gizmos-transform/
+            .validation-tools/authoring-integrity/
+          if-no-files-found: warn

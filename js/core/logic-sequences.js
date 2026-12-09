@@ -1,3 +1,4 @@
+import {callSocket2dScript,socketPose2d} from './script-api-sockets-2d.js';
 import {applyGripCommand} from './skeletal-animation.js';
 import {setProceduralValue} from './procedural-runtime.js';
 import {playSound,knownSound} from './audio.js';
@@ -42,7 +43,7 @@ sequenceConditions.push('hasComponent','isVisible','isPlayer','keyHeld','distanc
 export const sequenceInstructions=['skipDirector','callFunction','returnFunction','playAnimatorState','setAnimatorParameter','gripEnabled','gripOffset','gripRotation','gripWeight','gripRotationWeight','emitOwnedFx','emitFx','message','setVariable','addVariable','setLocal','addLocal','wait','moveObject','teleportObject','setColor','enableObject','setAnimation','emitSignal','destroyObject','setTag','removeTag','setPosition','setRotation','setScale','setVisibility','setCollision','setLight','setAudio','branch','startTimer','stopTimer','saveGame','loadGame','loadScene','pauseGame','resumeGame','spawnObject'];
 // Game Creator–style instructions (Transform, Physics, Debug, Flow) and Timeline control.
 sequenceInstructions.push('environmentSet','environmentSwitch','hazeColorSet','proceduralSet');
-sequenceInstructions.push('openLink','playSound','playVideo','pauseVideo','stopVideo','lookAtObject','rotateBy','translateBy','toggleVisibility','toggleActive','addForce','setVelocity','debugLog','waitRandom','restartSequence','stopSequence','playDirector','pauseDirector','stopDirector','playParticles','stopParticles','emitParticles','volumeWeight','weatherSet','timeSet');
+sequenceInstructions.push('socketAttach','socketDetach','socketRead','openLink','playSound','playVideo','pauseVideo','stopVideo','lookAtObject','rotateBy','translateBy','toggleVisibility','toggleActive','addForce','setVelocity','debugLog','waitRandom','restartSequence','stopSequence','playDirector','pauseDirector','stopDirector','playParticles','stopParticles','emitParticles','volumeWeight','weatherSet','timeSet');
 // Unreal-style flow control (blueprint-flow.js) and the bridge to WarScript (blueprint-script-bridge.js).
 sequenceInstructions.push(...FLOW_TYPES,'setScriptField','callScriptMethod','callCustomEvent','arrayAdd','arrayRemoveAt','arraySetAt','arrayClear');
 // Compiled forms of Gate Open / Close / Toggle and Do Once Reset (never placed by hand).
@@ -284,6 +285,9 @@ function execute(job,ctx,actionsLeft){
   case 'pauseGame':setGamePhase('paused');return count;
   case 'resumeGame':setGamePhase('playing');break;
   case 'spawnObject':{const template=ctx.entities.find(o=>o.id===number(val));if(!template)throw Error('Objet modèle introuvable');if(ctx.entities.length>=10000)throw Error('Limite de 10000 objets atteinte');const copy=structuredClone(template);copy.id=ctx.allocateId?ctx.allocateId():Math.max(0,...ctx.entities.map(o=>o.id))+1;copy.name=String(a.name||template.name+' · instance');copy.x=number(a.x,template.x+40);copy.y=number(a.y,template.y);copy.playable3d=false;delete copy._sequenceDestroyed;delete copy.sequenceLocal;delete copy.sequenceLocalTypes;ctx.entities.push(copy);break}
+ case 'socketAttach':callSocket2dScript(entity,ctx,'Socket.Attach',[targetObject.id,number(a.otherId)>0?number(a.otherId):entity.id,String(val??''),...(a.rotationOffset===undefined||a.rotationOffset===''?[]:[number(a.rotationOffset)])]);break;
+ case 'socketDetach':callSocket2dScript(entity,ctx,'Socket.Detach',[targetObject.id]);break;
+ case 'socketRead':{const prefix=String(a.resultKey||'socket').trim();if(!safeKey(prefix))throw Error('Nom de résultat invalide.');const pose=socketPose2d(ctx.entities,number(a.otherId)>0?number(a.otherId):targetObject.id,String(val??''));const locals=job.frames?.at(-1)?.locals||(entity.sequenceLocal??={});locals[prefix+'_exists']=!!pose;locals[prefix+'_x']=pose?pose.x/64:0;locals[prefix+'_y']=pose?pose.y/64:0;locals[prefix+'_rotation']=pose?pose.angle:0;break}
  case 'lookAtObject':{const other=a.otherRole==='player'||!(number(a.otherId)>0)?ctx.player:ctx.entities.find(o=>o.id===number(a.otherId));if(!other||other===targetObject)throw Error('Cible du regard introuvable');const dx=(number(other.x)+number(other.w)/2)-(number(targetObject.x)+number(targetObject.w)/2),dy=(number(other.y)+number(other.h)/2)-(number(targetObject.y)+number(targetObject.h)/2);if(Math.hypot(dx,dy)>1e-6)targetObject.rotation=Math.atan2(dx,-dy)*180/Math.PI+number(val);break}
  case 'rotateBy':targetObject.rotation=number(targetObject.rotation)+number(val,90);break;
  case 'translateBy':{const r=number(targetObject.rotation)*Math.PI/180,forward=number(a.y),right=number(a.x);targetObject.x=number(targetObject.x)+Math.sin(r)*forward+Math.cos(r)*right;targetObject.y=number(targetObject.y)-Math.cos(r)*forward+Math.sin(r)*right;break}

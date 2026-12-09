@@ -1,3 +1,4 @@
+// @ts-check
 // WarLike 3D viewport — WebGL renderer: shaders, meshes, GLB buffers, HDRI/IBL, shadows, post-processing
 // and the drawing of one image (renderFrame3d). Used by the editor and by the game player.
 import {editorViewActive,scenePlayView} from './play-view.js';
@@ -19,7 +20,7 @@ import {createFxRenderer3d} from './fx-renderer-3d.js';
 import {createGpuProfiler,profileDraw,profileStart} from './runtime-profiler.js';
 import {createInstanceBatches3d,instanceStride3d} from './instancing-3d.js';
 import {createPostStack3d} from './post-process-3d.js';
-import {createSkyPass3d} from './sky-pass-3d.js';
+import {createSkyPass3d,editorBackdropSky} from './sky-pass-3d.js';
 import {createSunShadowMap3d,sunShadowFrame3d,planLocalShadows3d,localShadowViews3d,LOCAL_SHADOW_COLUMNS,LOCAL_SHADOW_ROWS} from './shadow-map-3d.js';
 import {ambientColors3d,renderSettingsFog,sunSourceId} from './render-settings.js';
 import {cullSphere3d,cullState3d,sphereInShadowFrame3d} from './frustum-culling-3d.js';
@@ -39,6 +40,7 @@ import {graphicsProfile3d,isSoftwareRendererName,renderQuality,setSoftwareRender
 import {inputActionHint} from './input-actions.js';
 import {installContextRecovery} from './webgl-context-recovery.js';
 import {lighting,sunAt,visibleLights} from './lighting.js';
+import {materialColorOverride} from './model-material-colors.js';
 import {prefilterHdriFace3d} from './ibl-prefilter-3d.js';
 import {project3d} from './viewport-3d-picking.js';
 import {quaternionEuler3d,rotationQuaternion3d} from './collider-3d.js';
@@ -161,7 +163,7 @@ export const program3d=gl=>{
  // Shadow of each light: x = first atlas tile (−1: none), y = Strength, z = 1 soft / 0 hard, w = 1/tan(half angle) of a spot.
  uniform vec4 uLightShadow[8];uniform sampler2D uLocalShadowAtlas;uniform float uLocalShadowTexel;uniform bool uLocalShadows;
  // Ambient of the Lighting window (sky / ground blended by the normal); historical values by default.
- uniform vec3 uAmbientSky,uAmbientGround;uniform bool uAmbientCustom;uniform float uAmbientScale;uniform float uSunShadowStrength;
+ uniform vec3 uAmbientSky,uAmbientGround;uniform bool uAmbientCustom;uniform float uAmbientScale;uniform float uAmbientNeutral,uAmbientBoost;uniform float uSunShadowStrength;
  varying float vShadowDepth;
  varying vec3 vNormal,vWorld;
  // glTF metallic-roughness: GGX specular distribution, correlated Smith visibility,
@@ -249,6 +251,10 @@ export const program3d=gl=>{
   else visible=depth-bias<=unpackShadowDepth(texture2D(uLocalShadowAtlas,(cell+inner)/vec2(4.,2.)))?1.:0.;
   return mix(1.,visible,info.y);
  }
+ // Graphics level « Élevé » / « Ultra »: the sky's light on shaded faces is less saturated and a little
+ // stronger (like Unity's neutral skybox ambient), so a blue sky no longer turns every shadow blue-green.
+ // « Classique » and « Bas » pass 0 and 1: the historical light, unchanged.
+ vec3 neutralAmbient(vec3 light){return mix(light,vec3(dot(light,vec3(.2126,.7152,.0722))),uAmbientNeutral)*uAmbientBoost;}
  void main(){
  vec4 baseColor=uColor*vVertexColor;if(uUseTexture){vec4 texel=texture2D(uBaseColorTexture,vTexcoord);baseColor*=vec4(pow(texel.rgb,vec3(2.2)),texel.a);}if(uAlphaCutoff<0.)baseColor.a=1.;else if(baseColor.a<uAlphaCutoff)discard;if(uShadowPass){gl_FragColor=vec4(packShadowDepth(clamp(vShadowDepth,0.,1.)),1.);return;}
  // Game UI drawn in the scene (World Space canvas): its own colours, depth-tested but not lit, fogged nor tone mapped.
@@ -268,7 +274,7 @@ export const program3d=gl=>{
  }`:''}
  vec3 skyLight=uAmbientSky,groundLight=uAmbientGround;
  float ao=uHasOcclusionMap?mix(1.,texture2D(uOcclusionMap,vMaterialUV1.xy).r,uOcclusionStrength):1.;
- vec3 ambientLight=mix(groundLight,skyLight,clamp(normal.y*.5+.5,0.,1.))*uAmbient*ao;
+ vec3 ambientLight=neutralAmbient(mix(groundLight,skyLight,clamp(normal.y*.5+.5,0.,1.)))*uAmbient*ao;
  vec3 viewDir=(uEye-vWorld)/max(length(uEye-vWorld),.00001);
  vec3 F0=mix(vec3(.04),baseColor.rgb,metallic);
  // Cheap hemispherical reflection for glTF metals. This is *not* prefiltered
@@ -296,7 +302,7 @@ export const program3d=gl=>{
    float influence=clamp(1.-distanceToProbe/max(uProbeRadius[probeIndex],.01),0.,1.);
    probeTint=mix(probeTint,uProbeTints[probeIndex],clamp(influence*uProbeStrength[probeIndex],0.,1.));
   }
-  vec3 environmentDiffuse=rgbmEnvironment(textureCube(uEnvironmentDiffuse,normal))*probeTint;
+  vec3 environmentDiffuse=neutralAmbient(rgbmEnvironment(textureCube(uEnvironmentDiffuse,normal)))*probeTint;
   float environmentLod=roughness*uEnvironmentMaxLod;
   vec3 environmentSpecular=rgbmEnvironment(${explicitLod?'textureCubeLodEXT(uEnvironmentSharp,reflected,environmentLod)':'textureCube(uEnvironmentSharp,reflected,environmentLod)'})*probeTint;
   // Lighting window: Ambient Source Gradient / Color replaces the sky's diffuse light; Skybox keeps it, × Intensity Multiplier.
@@ -435,18 +441,8 @@ export const assetColor=o=>{
 export function createRenderer3d(vp){
  const {canvas,host,buttons}=vp;
  vp.renderFrame3d=renderFrame3d;
- const aircraftHud=document.createElement('div');
- aircraftHud.id='warlikeAircraft3dHud';aircraftHud.hidden=true;
- aircraftHud.setAttribute('aria-live','off');
- aircraftHud.style.cssText='position:absolute;left:16px;bottom:58px;z-index:11;pointer-events:none;white-space:pre-line;padding:10px 14px;max-width:min(420px,90vw);border-radius:10px;background:rgba(10,20,34,.83);border:1px solid rgba(180,220,255,.32);color:#e2f4ff;font:600 13px/1.65 ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums;box-shadow:0 4px 18px rgba(0,0,0,.26)';
- host.append(aircraftHud);
- vp.aircraftViewMode=null;vp.aircraftViewFor=null;vp.aircraftCameraKeyHeld=false;
- const drivingHud=document.createElement('div');
- drivingHud.id='warlikeVehicle3dHud';drivingHud.hidden=true;
- drivingHud.setAttribute('aria-live','off');
- host.append(drivingHud);
 
- let gl=null;try{gl=canvas.getContext('webgl',{antialias:true,alpha:false})}catch(err){view3d.error=String(err.message||err)}
+ let context=null;try{context=canvas.getContext('webgl',{antialias:true,alpha:false})}catch(/** @type {any} */err){view3d.error=String(err.message||err)}
  const renderFailure=message=>{
   view3d.error=message;
   const show=workspace.mode==='3d';
@@ -458,17 +454,18 @@ export function createRenderer3d(vp){
   document.querySelector('#viewport')?.classList.toggle('view-3d-active',show);
   canvas.style.background='#182534';
   const host=document.getElementById('viewport');
-  let warning=host.querySelector('#webglFailure');
+  let warning=/** @type {HTMLElement|null} */(host.querySelector('#webglFailure'));
   if(!warning){warning=document.createElement('div');warning.id='webglFailure';warning.setAttribute('role','alert');warning.style.cssText='position:absolute;inset:15% 12%;z-index:8;padding:22px;background:#2d1e2a;color:#ffe5e5;border:2px solid #ff7a7a;border-radius:10px;overflow:auto;font:14px system-ui';host.append(warning)}
   warning.hidden=!show;
   warning.textContent='Le rendu 3D WebGL ne peut pas démarrer : '+message+'. Ouvre la console F12 et vérifie l’accélération graphique / WebGL.';
  };
- if(!gl){renderFailure(view3d.error||'WebGL indisponible');{vp.failureApi={setEnabled:()=>false,focus:()=>{},syncToWorkspace:()=>renderFailure(view3d.error)};return false}}
- view3d.gl=gl;
+ if(!context){renderFailure(view3d.error||'WebGL indisponible');{vp.failureApi={setEnabled:()=>false,focus:()=>{},syncToWorkspace:()=>renderFailure(view3d.error)};return false}}
+ const gl=context;view3d.gl=gl;
+ /** @type {WebGLProgram} */
  let program;
- try{program=program3d(gl)}catch(err){renderFailure('Compilation shader : '+String(err.message||err));{vp.failureApi={setEnabled:()=>false,focus:()=>{},syncToWorkspace:()=>renderFailure(view3d.error)};return false}}
+ try{program=program3d(gl)}catch(/** @type {any} */err){renderFailure('Compilation shader : '+String(err.message||err));{vp.failureApi={setEnabled:()=>false,focus:()=>{},syncToWorkspace:()=>renderFailure(view3d.error)};return false}}
  const loc=n=>gl.getUniformLocation(program,n);
- const u={hazeColor:loc('uHazeColor'),hazeDensity:loc('uHazeDensity'),hazeStart:loc('uHazeStart'),hazeHeight:loc('uHazeHeight'),clouds:loc('uClouds'),cloudDrift:loc('uCloudDrift'),fogColor:loc('uFogColor'),fogStart:loc('uFogStart'),fogEnd:loc('uFogEnd'),fogBlend:loc('uFogBlend'),fogVolumeDensity:loc('uFogVolumeDensity'),fogMode:loc('uFogMode'),fogBase:loc('uFogBase'),fogFalloff:loc('uFogFalloff'),fogSun:loc('uFogSun'),toneMapping:loc('uToneMapping'),softShadows:loc('uSoftShadows'),eye:loc('uEye'),right:loc('uRight'),up:loc('uUp'),forward:loc('uForward'),pos:loc('uPosition'),scale:loc('uScale'),rotation:loc('uRotation'),aspect:loc('uAspect'),projectionFactor:loc('uProjectionFactor'),nearClip:loc('uNearClip'),farClip:loc('uFarClip'),orthographic:loc('uOrthographic'),orthoSize:loc('uOrthoSize'),color:loc('uColor'),roughness:loc('uRoughness'),metallic:loc('uMetallic'),exposure:loc('uExposure'),fogDensity:loc('uFogDensity'),flashPos:loc('uFlashPos'),flashDir:loc('uFlashDir'),flashPower:loc('uFlashPower'),sunDir:loc('uSunDir'),sunColor:loc('uSunColor'),sunIntensity:loc('uSunIntensity'),ambient:loc('uAmbient'),lightCount:loc('uLightCount'),lightPos:loc('uLightPos[0]'),lightColor:loc('uLightColor[0]'),lightDir:loc('uLightDir[0]'),lightPower:loc('uLightPower[0]'),lightRange:loc('uLightRange[0]'),lightCone:loc('uLightCone[0]'),lightSpot:loc('uLightSpot[0]'),lightInner:loc('uLightInner[0]'),lightShadow:loc('uLightShadow[0]'),localShadowAtlas:loc('uLocalShadowAtlas'),localShadowTexel:loc('uLocalShadowTexel'),localShadows:loc('uLocalShadows'),ambientSky:loc('uAmbientSky'),ambientCustom:loc('uAmbientCustom'),ambientScale:loc('uAmbientScale'),ambientGround:loc('uAmbientGround'),sunShadowStrength:loc('uSunShadowStrength'),shadowPerspective:loc('uShadowPerspective'),shadowFactor:loc('uShadowFactor'),shadowPass:loc('uShadowPass'),shadowEnabled:loc('uShadowsEnabled'),shadowMap:loc('uShadowMap'),shadowTexel:loc('uShadowTexelSize'),shadowBias:loc('uShadowBias'),shadowEye:loc('uShadowEye'),shadowRight:loc('uShadowRight'),shadowUp:loc('uShadowUp'),shadowForward:loc('uShadowForward'),shadowExtent:loc('uShadowExtent'),shadowNear:loc('uShadowNear'),shadowFar:loc('uShadowFar'),environmentMaxLod:loc('uEnvironmentMaxLod'),environmentEnabled:loc('uEnvironmentEnabled'),environmentSharp:loc('uEnvironmentSharp'),environmentDiffuse:loc('uEnvironmentDiffuse'),probeCount:loc('uProbeCount'),probePositions:loc('uProbePositions[0]'),probeTints:loc('uProbeTints[0]'),probeRadius:loc('uProbeRadius[0]'),probeStrength:loc('uProbeStrength[0]'),wind:loc('uWind'),foliage:loc('uFoliage')};
+ const u={hazeColor:loc('uHazeColor'),hazeDensity:loc('uHazeDensity'),hazeStart:loc('uHazeStart'),hazeHeight:loc('uHazeHeight'),clouds:loc('uClouds'),cloudDrift:loc('uCloudDrift'),fogColor:loc('uFogColor'),fogStart:loc('uFogStart'),fogEnd:loc('uFogEnd'),fogBlend:loc('uFogBlend'),fogVolumeDensity:loc('uFogVolumeDensity'),fogMode:loc('uFogMode'),fogBase:loc('uFogBase'),fogFalloff:loc('uFogFalloff'),fogSun:loc('uFogSun'),toneMapping:loc('uToneMapping'),ambientNeutral:loc('uAmbientNeutral'),ambientBoost:loc('uAmbientBoost'),softShadows:loc('uSoftShadows'),eye:loc('uEye'),right:loc('uRight'),up:loc('uUp'),forward:loc('uForward'),pos:loc('uPosition'),scale:loc('uScale'),rotation:loc('uRotation'),aspect:loc('uAspect'),projectionFactor:loc('uProjectionFactor'),nearClip:loc('uNearClip'),farClip:loc('uFarClip'),orthographic:loc('uOrthographic'),orthoSize:loc('uOrthoSize'),color:loc('uColor'),roughness:loc('uRoughness'),metallic:loc('uMetallic'),exposure:loc('uExposure'),fogDensity:loc('uFogDensity'),flashPos:loc('uFlashPos'),flashDir:loc('uFlashDir'),flashPower:loc('uFlashPower'),sunDir:loc('uSunDir'),sunColor:loc('uSunColor'),sunIntensity:loc('uSunIntensity'),ambient:loc('uAmbient'),lightCount:loc('uLightCount'),lightPos:loc('uLightPos[0]'),lightColor:loc('uLightColor[0]'),lightDir:loc('uLightDir[0]'),lightPower:loc('uLightPower[0]'),lightRange:loc('uLightRange[0]'),lightCone:loc('uLightCone[0]'),lightSpot:loc('uLightSpot[0]'),lightInner:loc('uLightInner[0]'),lightShadow:loc('uLightShadow[0]'),localShadowAtlas:loc('uLocalShadowAtlas'),localShadowTexel:loc('uLocalShadowTexel'),localShadows:loc('uLocalShadows'),ambientSky:loc('uAmbientSky'),ambientCustom:loc('uAmbientCustom'),ambientScale:loc('uAmbientScale'),ambientGround:loc('uAmbientGround'),sunShadowStrength:loc('uSunShadowStrength'),shadowPerspective:loc('uShadowPerspective'),shadowFactor:loc('uShadowFactor'),shadowPass:loc('uShadowPass'),shadowEnabled:loc('uShadowsEnabled'),shadowMap:loc('uShadowMap'),shadowTexel:loc('uShadowTexelSize'),shadowBias:loc('uShadowBias'),shadowEye:loc('uShadowEye'),shadowRight:loc('uShadowRight'),shadowUp:loc('uShadowUp'),shadowForward:loc('uShadowForward'),shadowExtent:loc('uShadowExtent'),shadowNear:loc('uShadowNear'),shadowFar:loc('uShadowFar'),environmentMaxLod:loc('uEnvironmentMaxLod'),environmentEnabled:loc('uEnvironmentEnabled'),environmentSharp:loc('uEnvironmentSharp'),environmentDiffuse:loc('uEnvironmentDiffuse'),probeCount:loc('uProbeCount'),probePositions:loc('uProbePositions[0]'),probeTints:loc('uProbeTints[0]'),probeRadius:loc('uProbeRadius[0]'),probeStrength:loc('uProbeStrength[0]'),wind:loc('uWind'),foliage:loc('uFoliage')};
  let environmentIbl=null,lastIblSignature='',importedHdr=null;
  let hdrOperation=0;
  const announceHdri=(event,detail)=>globalThis.window?.dispatchEvent(new CustomEvent(event,{detail}));
@@ -501,7 +498,7 @@ export function createRenderer3d(vp){
   return true;
  };
  globalThis.window?.addEventListener('warlike:hdri-import',event=>{
-  const operation=++hdrOperation,projectId=gameProject.id,file=event.detail;
+  const operation=++hdrOperation,projectId=gameProject.id,file=/** @type {CustomEvent} */(event).detail;
   Promise.resolve(file?.arrayBuffer()).then(data=>applyHdrBytes(new Uint8Array(data),{name:file.name,persist:true,projectId}))
    .then(detail=>{if(operation===hdrOperation&&detail)announceHdri('warlike:hdri-ready',detail)})
    .catch(error=>announceHdri('warlike:hdri-error',{message:error.message}));
@@ -512,12 +509,12 @@ export function createRenderer3d(vp){
    .catch(error=>announceHdri('warlike:hdri-error',{message:error.message}));
  });
  globalThis.window?.addEventListener('warlike:hdri-project',event=>{
-  restoreHdr(event.detail?.projectId||gameProject.id).catch(error=>announceHdri('warlike:hdri-error',{message:error.message}));
+  restoreHdr(/** @type {CustomEvent} */(event).detail?.projectId||gameProject.id).catch(error=>announceHdri('warlike:hdri-error',{message:error.message}));
  });
  Promise.resolve().then(async()=>{if(!await loadBundledHdr())await restoreHdr()})
   .catch(error=>announceHdri('warlike:hdri-error',{message:error.message}));
  if((gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS)||0)>=8)try{environmentIbl=createEnvironmentIbl3d(gl)}
- catch(error){console.warn('[WarLike IBL]',error)}
+ catch(/** @type {any} */error){console.warn('[WarLike IBL]',error)}
  let shadowMap=null;
  // Shadow resolution follows the 3D graphics level (fallback to 1024 if the GPU refuses).
  try{const info=gl.getExtension('WEBGL_debug_renderer_info');setSoftwareRenderer3d(isSoftwareRendererName(info?gl.getParameter(info.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)));}catch{}
@@ -525,9 +522,9 @@ export function createRenderer3d(vp){
  // Point / Spot shadows: one 4 × 2 atlas, on texture unit 8 (needs 9 units; else these lights cast no shadow).
  let localShadowAtlas=null;
  try{if(gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS)>=9){const tile=graphicsProfile3d().shadowSize>=2048?512:256;localShadowAtlas=createSunShadowMap3d(gl,{width:tile*LOCAL_SHADOW_COLUMNS,height:tile*LOCAL_SHADOW_ROWS});localShadowAtlas.tile=tile}}catch{localShadowAtlas=null}
- let postStack=null;try{postStack=createPostStack3d(gl);}catch(error){console.warn('Post-processing 3D indisponible :',error.message);}
- let skyPass=null;try{skyPass=createSkyPass3d(gl);}catch(error){console.warn('Ciel 3D indisponible :',error.message);}
- let waterPass=null;try{waterPass=createWaterPass3d(gl);}catch(error){console.warn('Eau Gaia indisponible :',error.message);}
+ let postStack=null;try{postStack=createPostStack3d(gl);}catch(/** @type {any} */error){console.warn('Post-processing 3D indisponible :',error.message);}
+ let skyPass=null;try{skyPass=createSkyPass3d(gl);}catch(/** @type {any} */error){console.warn('Ciel 3D indisponible :',error.message);}
+ let waterPass=null;try{waterPass=createWaterPass3d(gl);}catch(/** @type {any} */error){console.warn('Eau Gaia indisponible :',error.message);}
  const waterMeshes=new Map();
  // Where the Gaia water is, rebuilt when a river, a lake or a terrain changes.
  let waterQueryCache={signature:null,query:null};
@@ -558,7 +555,7 @@ export function createRenderer3d(vp){
  const aPos=gl.getAttribLocation(program,'aPosition'),aNormal=gl.getAttribLocation(program,'aNormal'),aTexcoord=gl.getAttribLocation(program,'aTexcoord');
  // GPU instancing (ANGLE_instanced_arrays): identical static meshes are drawn in one call.
  const instancedArrays=gl.getExtension('ANGLE_instanced_arrays'),instancedUniform=loc('uInstanced'),instanceBuffer=gl.createBuffer();
- const instanceAttributes=[['aInstPosition',3,0],['aInstScale',3,12],['aInstRotation',4,24],['aInstColor',4,40]].map(([name,size,offset])=>({location:gl.getAttribLocation(program,name),size,offset}));
+ const instanceAttributes=/** @type {[string,number,number][]} */([['aInstPosition',3,0],['aInstScale',3,12],['aInstRotation',4,24],['aInstColor',4,40]]).map(([name,size,offset])=>({location:gl.getAttribLocation(program,name),size,offset}));
  const instancingReady=!!instancedArrays&&!!instancedUniform&&instanceAttributes.every(a=>a.location>=0);
  const drawInstances=(mesh,data,count,roughness,metallic)=>{
   gl.uniform1f(u.roughness,roughness);gl.uniform1f(u.metallic,metallic);bind(mesh);
@@ -591,8 +588,24 @@ export function createRenderer3d(vp){
  const normalScaleUniform=loc('uNormalScale'),occlusionStrengthUniform=loc('uOcclusionStrength');
  const mapSlots=[['metallicRoughness','uMetallicRoughnessMap','uHasMetallicRoughnessMap'],['normal','uNormalMap','uHasNormalMap'],['occlusion','uOcclusionMap','uHasOcclusionMap'],['emissive','uEmissiveMap','uHasEmissiveMap']].map(([key,sampler,enabled],index)=>({key,unit:index+1,sampler:loc(sampler),enabled:loc(enabled)}));
  const materialUVAttributes=[gl.getAttribLocation(program,'aMaterialUV0'),gl.getAttribLocation(program,'aMaterialUV1')];
- const uploadTexture=async descriptor=>{
-  const image=await getTextureImage(descriptor),texture=gl.createTexture();
+ // A renderer-local queue limits both decode pressure and GPU uploads. One
+ // upload per scheduled turn, base colour before secondary material maps.
+ const textureJobs=[];let activeTextures=0,texturePumpScheduled=false;
+ const pumpTextures=()=>{
+  if(texturePumpScheduled||activeTextures>=2||!textureJobs.length)return;
+  texturePumpScheduled=true;
+  setTimeout(()=>{
+   texturePumpScheduled=false;
+   textureJobs.sort((a,b)=>a.priority-b.priority);
+   const job=textureJobs.shift();if(!job)return;
+   activeTextures++;
+   Promise.resolve().then(job.run).then(job.resolve,job.reject).finally(()=>{activeTextures--;pumpTextures()});
+   pumpTextures();
+  },0);
+ };
+ const queueTexture=(priority,run)=>new Promise((resolve,reject)=>{textureJobs.push({priority,run,resolve,reject});pumpTextures()});
+ const uploadTexture=(descriptor,image)=>{
+  const texture=gl.createTexture();
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texture);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);
   const pot=value=>(value&(value-1))===0,repeat=pot(image.width)&&pot(image.height);
@@ -628,7 +641,7 @@ export function createRenderer3d(vp){
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
     gl.bindBuffer(gl.ARRAY_BUFFER,uvBuffer);gl.bufferData(gl.ARRAY_BUFFER,quad.uvs,gl.STATIC_DRAW);
     entry={mesh:{...mesh,texture,uvBuffer,alphaMode:'BLEND',unlit:true},widthEm:raster.widthEm,heightEm:raster.heightEm};
-   }catch(error){console.warn('[WarLike Text Mesh]',error);entry={mesh:null}}
+   }catch(/** @type {any} */error){console.warn('[WarLike Text Mesh]',error);entry={mesh:null}}
    textMeshes.set(key,entry);
   }
   entry.frame=textMeshFrame;return entry;
@@ -641,30 +654,37 @@ export function createRenderer3d(vp){
  const waterMesh=makeBuffer(new Float32Array(0),true);
  const terrainMeshes=new Map();
  const realGlbBuffers=vp.realGlbBuffers=new Map();const animationStates=new WeakMap();const animatedHitVertices=vp.animatedHitVertices=new WeakMap();const animationModels=new WeakMap();
- view3d.modelDiagnostics=()=>[...realGlbBuffers].map(([id,value])=>({id,status:value.status,triangles:value.triangles||0,warnings:value.materialWarnings||[],message:value.message||null,maps:value.parts?.map(p=>Object.keys(p.mesh.materialMaps||{}))||[]}));
- // A model forgotten by its owner (procedural models rebuilt by a script) frees its GPU buffers and textures.
- onModelForgotten(id=>{const entry=realGlbBuffers.get(id);realGlbBuffers.delete(id);if(entry?.status!=='ready')return;
-  for(const {mesh} of entry.parts){for(const b of [mesh.buffer,mesh.colorBuffer,mesh.uvBuffer,...(mesh.materialUVBuffers||[])])if(b)gl.deleteBuffer(b);for(const t of [mesh.texture,...Object.values(mesh.materialMaps||{})])if(t)gl.deleteTexture(t)}});
+ view3d.modelDiagnostics=()=>[...realGlbBuffers].map(([id,value])=>({id,status:value.textureStatus==='streaming'?'loading':value.status,geometryReady:value.status==='ready',textureStatus:value.textureStatus||null,texturesLoaded:value.texturesLoaded||0,texturesTotal:value.texturesTotal||0,triangles:value.triangles||0,warnings:value.materialWarnings||[],message:value.message||null,maps:value.parts?.map(p=>Object.keys(p.mesh.materialMaps||{}))||[]}));
+ // Free each shared texture exactly once, including assets removed mid-stream.
+ const disposeModel=entry=>{
+  if(!entry)return;
+  const textures=new Set(entry.uploadedTextures||[]);
+  for(const {mesh} of entry.parts||[]){
+   for(const b of [mesh.buffer,mesh.colorBuffer,mesh.uvBuffer,...(mesh.materialUVBuffers||[])])if(b)gl.deleteBuffer(b);
+   for(const t of [mesh.texture,...Object.values(mesh.materialMaps||{})])if(t)textures.add(t);
+  }
+  for(const texture of textures)gl.deleteTexture(texture);
+  entry.uploadedTextures?.clear();
+ };
+ onModelForgotten(id=>{const entry=realGlbBuffers.get(id);realGlbBuffers.delete(id);disposeModel(entry)});
  const ensureModel=vp.ensureModel=id=>{
   if(realGlbBuffers.has(id))return;
-  realGlbBuffers.set(id,{status:'loading'});
+  const entry={status:'loading',textureStatus:'waiting',parts:[],geometry:null,normalizedSize:null,triangles:0,materialWarnings:[],texturesLoaded:0,texturesTotal:0,uploadedTextures:new Set()};
+  realGlbBuffers.set(id,entry);
+  const alive=()=>realGlbBuffers.get(id)===entry&&!gl.isContextLost();
   getModelGeometry(id).then(async data=>{
-   const textureWarnings=[...(data.materialWarnings||[])];
+   if(!alive())return;
+   const textureWarnings=entry.materialWarnings;textureWarnings.push(...(data.materialWarnings||[]));
    if(!gl.getExtension('OES_standard_derivatives')&&data.parts.some(part=>part.materialMaps?.normal))textureWarnings.push('Normal maps indisponibles : extension WebGL OES_standard_derivatives absente.');
-   const parts=await Promise.all(data.parts.map(async part=>{
+   const jobs=[];
+   for(const part of data.parts){
     const mesh=makeBuffer(part.vertices,!!data.rig);
     mesh.materialMaps={};
+    entry.parts.push({mesh,color:part.color,roughness:part.roughness,metallic:part.metallic,exportDefaultMetal:part.exportDefaultMetal===true});
     const maps={base:part.texture?{texture:part.texture,texcoords:part.texcoords}:null,...part.materialMaps};
-    for(const [key,map] of Object.entries(maps))if(map){
-     try{
-      const texture=await uploadTexture(map.texture);
-      if(key==='base'){
-       const uvBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,uvBuffer);gl.bufferData(gl.ARRAY_BUFFER,map.texcoords,gl.STATIC_DRAW);Object.assign(mesh,{texture,uvBuffer});
-      }else mesh.materialMaps[key]=texture;
-     }catch(error){textureWarnings.push('Texture '+key+' : '+String(error?.message||error));}
-    }
+    if(maps.base){const uvBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,uvBuffer);gl.bufferData(gl.ARRAY_BUFFER,maps.base.texcoords,gl.STATIC_DRAW);mesh.uvBuffer=uvBuffer}
     mesh.materialUVBuffers=[['metallicRoughness','normal'],['occlusion','emissive']].map(keys=>{
-     if(!keys.some(key=>mesh.materialMaps[key]))return null;
+     if(!keys.some(key=>maps[key]))return null;
      const values=new Float32Array(mesh.count*4);
      for(let i=0;i<mesh.count;i++)for(let j=0;j<2;j++){
       const uv=part.materialMaps?.[keys[j]]?.texcoords;values[i*4+j*2]=uv?.[i*2]||0;values[i*4+j*2+1]=uv?.[i*2+1]||0;
@@ -674,19 +694,47 @@ export function createRenderer3d(vp){
     mesh.normalScale=part.normalScale??1;mesh.occlusionStrength=part.occlusionStrength??1;
     if(part.vertexColors){mesh.colorBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,mesh.colorBuffer);gl.bufferData(gl.ARRAY_BUFFER,part.vertexColors,gl.STATIC_DRAW);}
     Object.assign(mesh,{alphaMode:part.alphaMode,alphaCutoff:part.alphaCutoff,unlit:part.unlit,emissive:part.emissive});
-    return {mesh,color:part.color,roughness:part.roughness,metallic:part.metallic};
+    for(const [key,map] of Object.entries(maps))if(map)jobs.push({mesh,key,descriptor:map.texture});
+   }
+   Object.assign(entry,{status:'ready',geometry:data,normalizedSize:data.normalizedSize,triangles:data.triangleCount,textureStatus:'streaming',texturesTotal:jobs.length});
+   // The mesh is already drawable with its material factors. UV buffers are
+   // ready before any texture becomes visible. Share uploads within this model.
+   const shared=new Map();
+   const textureFor=(descriptor,priority)=>{
+    if(!shared.has(descriptor))shared.set(descriptor,queueTexture(priority,async()=>{
+     if(!alive())return null;
+     const image=await getTextureImage(descriptor);
+     if(!alive())return null;
+     // Yield to the renderer before expensive texImage2D work.
+     await new Promise(resolve=>setTimeout(resolve,0));
+     if(!alive())return null;
+     const texture=uploadTexture(descriptor,image);entry.uploadedTextures.add(texture);return texture;
+    }));
+    return shared.get(descriptor);
+   };
+   jobs.sort((a,b)=>Number(a.key!=='base')-Number(b.key!=='base'));
+   await Promise.all(jobs.map(async({mesh,key,descriptor})=>{
+    try{
+     const texture=await textureFor(descriptor,key==='base'?0:1);
+     if(!alive()||!texture)return;
+     if(key==='base')mesh.texture=texture;else mesh.materialMaps[key]=texture;
+     entry.texturesLoaded++;
+    }catch(/** @type {any} */error){if(alive())textureWarnings.push('Texture '+key+' : '+String(error?.message||error))}
    }));
+   if(!alive())return;
+   entry.textureStatus=entry.texturesLoaded===entry.texturesTotal?'complete':'partial';
    if(textureWarnings.length){
     console.warn('[WarLike GLB] Matériaux incomplets :',id,textureWarnings.join(' ; '));
-    const status=document.querySelector('#view3dStatus');
+    const status=/** @type {HTMLElement|null} */(document.querySelector('#view3dStatus'));
     if(status&&workspace.mode==='3d'){status.textContent='GLB : textures manquantes — '+id;status.title=textureWarnings.join('\n')}
    }
-   realGlbBuffers.set(id,{status:'ready',parts,geometry:data,normalizedSize:data.normalizedSize,triangles:data.triangleCount,materialWarnings:textureWarnings});
   }).catch(error=>{
+   if(!alive())return;
+   disposeModel(entry);
    const message=String(error.message||error);
    realGlbBuffers.set(id,{status:'error',message});
    console.warn('[WarLike GLB]',id,error);
-   const status=document.querySelector('#view3dStatus');
+   const status=/** @type {HTMLElement|null} */(document.querySelector('#view3dStatus'));
    if(status&&workspace.mode==='3d'){status.textContent='GLB indisponible : '+id+' — '+message;status.title=message}
   });
  };
@@ -713,7 +761,7 @@ export function createRenderer3d(vp){
   gl.depthMask(mesh.alphaMode!=='BLEND');
   if(mesh.alphaMode==='BLEND'){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)}else gl.disable(gl.BLEND);
  };
- const model=(pos,scale,color,angle=0,object=null)=>{gl.uniform1i(viewModelUniform,0);let correction=null;try{if(object)correction=affineCorrection3d(object)}catch(error){if(!object._affineWarning){console.warn('[WarLike] Affine 3D '+object.name,error);object._affineWarning=true}}gl.uniform1i(useAffineUniform,!!correction);if(correction){gl.uniformMatrix4fv(affineMatrixUniform,false,new Float32Array(correction));gl.uniformMatrix3fv(affineNormalUniform,false,new Float32Array(normalMatrix3d(correction)))}const q=object?rotationQuaternion3d(object):{x:0,y:-Math.sin(angle/2),z:0,w:Math.cos(angle/2)};gl.uniform3fv(u.pos,pos);gl.uniform3fv(u.scale,scale);gl.uniform4fv(u.rotation,[q.x,q.y,q.z,q.w]);gl.uniform4fv(u.color,color)};
+ const model=(pos,scale,color,angle=0,object=null)=>{gl.uniform1i(viewModelUniform,0);let correction=null;try{if(object)correction=affineCorrection3d(object)}catch(/** @type {any} */error){if(!object._affineWarning){console.warn('[WarLike] Affine 3D '+object.name,error);object._affineWarning=true}}gl.uniform1i(useAffineUniform,correction?1:0);if(correction){gl.uniformMatrix4fv(affineMatrixUniform,false,new Float32Array(correction));gl.uniformMatrix3fv(affineNormalUniform,false,new Float32Array(normalMatrix3d(correction)))}const q=object?rotationQuaternion3d(object):{x:0,y:-Math.sin(angle/2),z:0,w:Math.cos(angle/2)};gl.uniform3fv(u.pos,pos);gl.uniform3fv(u.scale,scale);gl.uniform4fv(u.rotation,[q.x,q.y,q.z,q.w]);gl.uniform4fv(u.color,color)};
  view3d.enabled=workspace.mode==='3d';
  installContextRecovery(canvas,{build:!!globalThis.__WARLIKE_BUILD__,onLost(){view3d.contextLost=true;document.dispatchEvent(new Event('warlike:webgl-context-lost'))}});
  const dynamicResolution=vp.dynamicResolution=createDynamicResolution();view3d.renderScale=1;view3d.dynamicResolutionStats=()=>dynamicResolution.stats();
@@ -721,7 +769,7 @@ export function createRenderer3d(vp){
  const fxRenderer=createFxRenderer3d(gl);view3d.fxStats=fxRenderer.stats;
  // Line / Trail Renderer ribbons and Lens Flares (Unity Effects).
  const effectRenderer=createEffectRenderer3d(gl);
- let captureFrame=null;document.addEventListener('warlike:capture-frame',event=>{captureFrame=event.detail?.resolve});
+ let captureFrame=null;document.addEventListener('warlike:capture-frame',event=>{captureFrame=/** @type {CustomEvent} */(event).detail?.resolve});
  const gpuProfiler=createGpuProfiler(gl);vp.previousTime=performance.now();
  // Frame render: HUD and WebGL drawing of one image.
  function renderFrame3d({now,dt,finishProfile}){
@@ -747,6 +795,8 @@ export function createRenderer3d(vp){
   gl.disable(gl.SCISSOR_TEST);gl.depthMask(true);
   if(liveOutput&&!isFullViewport3d(liveOutput.rect)){gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)}
   clearCameraAreaWith(gl,liveOutput,mainRect,mainRect,clearSolar,true);
+  // « Classique » (and software rendering, which resolves to it) keeps the historical flat Scene background.
+  if(!atmosphere.sky&&!liveOutput&&(!state.playing||scenePlayView())&&viewCamera.projection!=='orthographic'&&graphicsProfile3d().sceneBackdrop)skyPass?.draw(editorBackdropSky(clearSolar.sky),viewCamera,mainRect.width/Math.max(1,mainRect.height));
   if(atmosphere.sky&&(liveOutput?.clearFlags||'skybox')==='skybox'&&viewCamera.projection!=='orthographic')skyPass?.draw(atmosphere.sky,viewCamera,mainRect.width/Math.max(1,mainRect.height),{color:sceneFog.color,amount:skyHaze,top:sceneFog.falloff>0?.9:.25},atmosphere.effects?.clouds||null,cloudDrift3d(atmosphere.effects?.clouds,now/1000));
   if(!liveOutput||isFullViewport3d(liveOutput.rect))gl.disable(gl.SCISSOR_TEST);
   if(state.playing&&!scenePlayView()&&!activeSceneCamera(state.entities)&&!vp.isFps()&&playableActor(state.entities)){const actor=playableActor(state.entities),rig=cameraRigFor(actor),desired=sceneCamera3d(view3d.target,view3d.yaw,view3d.pitch,view3d.radius);vp.boomDistance=rig.collision?resolveCameraBoom(view3d.target,desired.eye,state.entities.filter(o=>o!==actor&&solidBody3d(o)).map(cameraObstacleForEntity),{previousDistance:vp.boomDistance,dt:vp.cameraFrame}).distance:view3d.radius}
@@ -762,7 +812,7 @@ export function createRenderer3d(vp){
    gl.uniform3fv(u.hazeColor,hz.color);gl.uniform1f(u.hazeDensity,hz.density);gl.uniform1f(u.hazeStart,hz.start);gl.uniform1f(u.hazeHeight,hz.height);
    gl.uniform4f(u.clouds,cl?cl.cover:0,cl?cl.scale:1,cl&&cl.shadows?1:0,0);gl.uniform2f(u.cloudDrift,drift[0],drift[1]);}
   gl.uniform1f(u.fogBlend,sceneFog.blend);if(sceneFog.blend>0){gl.uniform1i(u.fogMode,sceneFog.mode);gl.uniform3fv(u.fogColor,sceneFog.color);gl.uniform1f(u.fogVolumeDensity,sceneFog.density);gl.uniform1f(u.fogStart,sceneFog.start);gl.uniform1f(u.fogEnd,sceneFog.end);gl.uniform1f(u.fogBase,sceneFog.base);gl.uniform1f(u.fogFalloff,sceneFog.falloff);gl.uniform1f(u.fogSun,sceneFog.sun)}
-  {const level=graphicsProfile3d();gl.uniform1i(u.toneMapping,level.toneMapping);gl.uniform1i(u.softShadows,level.softShadows&&solar.shadows!=='hard'?1:0);}
+  {const level=graphicsProfile3d();gl.uniform1i(u.toneMapping,level.toneMapping);gl.uniform1f(u.ambientNeutral,level.ambientNeutral||0);gl.uniform1f(u.ambientBoost,level.ambientBoost||1);gl.uniform1i(u.softShadows,level.softShadows&&solar.shadows!=='hard'?1:0);}
   gl.uniform1f(u.sunIntensity,solar.intensity);gl.uniform1f(u.ambient,solar.ambient);
   if(environmentIbl){
    const signature=[...solar.direction,...solar.color,solar.intensity].map(v=>Math.round(v*12)/12).join(',');
@@ -803,7 +853,7 @@ export function createRenderer3d(vp){
   gl.disable(gl.CULL_FACE);
   if(editorViewActive()&&!globalThis.__WARLIKE_BUILD__&&view3d.showGrid!==false){bind(grid);model([0,-.02,0],[1,1,1],[.22,.34,.42,1]);profileDraw(grid.count,'lines');gl.drawArrays(gl.LINES,0,grid.count)}
   // Update attached child world matrices after gizmos, scripts and physics.
-  if(state.entities.some(o=>o.parentId!==null&&o.parentId!==undefined||Array.isArray(o.worldMatrix3d)))try{updateEditorEntityHierarchy3d(state.entities,{physicsOwnsDynamics:state.playing})}catch(error){if(!view3d._hierarchyWarned){console.warn('[WarLike] Hiérarchie 3D',error);view3d._hierarchyWarned=true}}
+  if(state.entities.some(o=>o.parentId!==null&&o.parentId!==undefined||Array.isArray(o.worldMatrix3d)))try{updateEditorEntityHierarchy3d(state.entities,{physicsOwnsDynamics:state.playing})}catch(/** @type {any} */error){if(!view3d._hierarchyWarned){console.warn('[WarLike] Hiérarchie 3D',error);view3d._hierarchyWarned=true}}
   // Scene view: inactive GameObjects (and their children) are not drawn, unless selected.
   const inactiveHidden=state.playing?null:editorHiddenInactiveIds(state.entities,state.selected);
   const objects=[...state.entities].filter(o=>(state.playing||!o.editorHidden&&!inactiveHidden.has(o.id))&&(!state.playing||!((o.audioEnabled||o.lightType)&&!o.assetId)&&o.enabled!==false&&o.visible!==false&&o.sequenceEnabled!==false&&!o._hiddenInVehicle&&!o._hiddenInHouse&&!o._modeEliminated&&!o._fogHidden)&&(!vp.isFps()||o!==playableActor(state.entities)));
@@ -815,7 +865,10 @@ export function createRenderer3d(vp){
   if(!state.playing&&view3d.assetPlacementPreview)objects.push(view3d.assetPlacementPreview);
   // Draw opaque surfaces first, then alpha surfaces across ALL entities.
   // Camera-space depth (not radial distance) keeps side-on surfaces ordered.
-  const opaqueDraws=[],transparentDraws=[];
+  /** @type {{draw:()=>void,object?:any,shadowOnly?:any,inShadow?:boolean,[key:string]:any}[]} */
+  const opaqueDraws=[];
+  /** @type {any[]} */
+  const transparentDraws=[];
   // Gaia scatter (vegetation and rocks): instances rebuilt only when the terrain, the
   // painted density or the roads and objects they avoid change; frozen while playing.
   // Gaia water: the mesh follows the river or lake data and the terrain revisions.
@@ -826,7 +879,7 @@ export function createRenderer3d(vp){
    if(!cached||cached.signature!==signature){
     if(cached?.mesh.buffer)waterPass.release(cached.mesh.buffer);
     let built={data:new Float32Array(0),count:0};
-    try{built=validRiver(o.gaiaRiver3d)?riverMesh(o.gaiaRiver3d,tiles):lakeMesh(o.gaiaLake3d,tiles)}catch(error){if(!o._waterWarning){console.warn('[WarLike] Eau '+o.name+' :',error.message);o._waterWarning=true}}
+    try{built=validRiver(o.gaiaRiver3d)?riverMesh(o.gaiaRiver3d,tiles):lakeMesh(o.gaiaLake3d,tiles)}catch(/** @type {any} */error){if(!o._waterWarning){console.warn('[WarLike] Eau '+o.name+' :',error.message);o._waterWarning=true}}
     cached={signature,mesh:{buffer:built.count?waterPass.upload(built.data):null,count:built.count},info:built,center:[(Number(o.x)+(Number(o.w)||0)/2)/64,Number(o.elevation3d)||0,(Number(o.y)+(Number(o.depth3d??o.h)||0)/2)/64]};
     waterMeshes.set(o.id,cached);
    }
@@ -939,7 +992,7 @@ export function createRenderer3d(vp){
     if(!cached||cached.signature!==signature){
      if(cached){gl.deleteBuffer(cached.mesh.buffer);if(cached.mesh.colorBuffer)gl.deleteBuffer(cached.mesh.colorBuffer)}
      try{const patch=roadJunctionBuffers3d(o.roadJunction3d,roads,tiles);cached={mesh:makeBuffer(patch.renderVertices),surfaceY:patch.positions[1],signature};terrainMeshes.set(o.id,cached)}
-     catch(error){console.warn('[WarLike Junction]',o.name,error.message);continue}
+     catch(/** @type {any} */error){console.warn('[WarLike Junction]',o.name,error.message);continue}
     }
     submit([0,0,0],()=>{
      gl.uniform1f(u.roughness,.92);gl.uniform1f(u.metallic,0);
@@ -985,14 +1038,14 @@ export function createRenderer3d(vp){
        makeBuffer(street.sidewalks.renderVertices),makeBuffer(street.curbs.renderVertices),
        makeBuffer(street.crosswalks.renderVertices)]};
       terrainMeshes.set(o.id,cached);
-     }catch(error){console.warn('[WarLike Road Editor]',o.name,error.message);continue}
+     }catch(/** @type {any} */error){console.warn('[WarLike Road Editor]',o.name,error.message);continue}
     }
     submit([0,0,0],()=>{
      gl.uniform1f(u.roughness,.92);gl.uniform1f(u.metallic,0);
      bind(cached.mesh);model([0,0,0],[1,1,1],[.21,.24,.28,1]);
      profileDraw(cached.mesh.count,'triangles');gl.drawArrays(gl.TRIANGLES,0,cached.mesh.count);
     },false,o);
-    for(const [index,color] of [[0,[.44,.46,.47,1]],[1,[.35,.36,.38,1]],[2,[.9,.86,.68,1]]]){
+    for(const [index,color] of /** @type {[number,number[]][]} */([[0,[.44,.46,.47,1]],[1,[.35,.36,.38,1]],[2,[.9,.86,.68,1]]])){
      const mesh=cached.streetMeshes[index];if(!mesh?.count)continue;
      submit([0,0,0],()=>{
       gl.uniform1f(u.roughness,.86);gl.uniform1f(u.metallic,0);
@@ -1157,16 +1210,17 @@ export function createRenderer3d(vp){
          child.rotationZ3d=euler.rotationZ3d;
         }
         if(previous&&reference)updateAffineEditorPose3d(child,previous,reference);
-       }catch(error){if(!child._socketWarning){console.warn('[WarLike Socket]',child.name,error);child._socketWarning=true}}
+       }catch(/** @type {any} */error){if(!child._socketWarning){console.warn('[WarLike Socket]',child.name,error);child._socketWarning=true}}
       }
      }
      if(posed){animatedHitVertices.set(o,posed);vp.meshSnapCache.delete(o)}else animatedHitVertices.delete(o);
      for(const [partIndex,part] of cached.parts.entries()){
       const vertices=posed?.[partIndex]||(rig?cached.geometry.parts[partIndex].vertices:null);
-      const material=o.colorCustomized?color:part.color;
+      // A colour set for this material name wins; otherwise the whole-model tint, otherwise the model's own colour.
+      const material=materialColorOverride(o,cached.geometry.parts[partIndex])||(o.colorCustomized?color:part.color);
       const {position,scale}=glbVisualPlacement3d(b,Number(o.elevation3d)||0,cached.normalizedSize||[1,1,1]);
       drawShape(part.mesh,position,scale,material,{
-       roughness:o.materialRoughness??part.roughness??1,metallic:o.materialMetallic??part.metallic??0,vertices
+       roughness:o.materialRoughness??part.roughness??1,metallic:o.materialMetallic??(part.exportDefaultMetal&&graphicsProfile3d().exportMetalAsPlastic?0:part.metallic)??0,vertices
       });
      }
     }else{
@@ -1404,7 +1458,7 @@ export function createRenderer3d(vp){
   // Throttled so large authored scenes remain responsive.
   if(!state.playing&&now-(view3d._cameraPreviewAt||0)>300){
    const selectedCamera=(timelinePreview.cameraId&&state.entities.find(o=>o.id===timelinePreview.cameraId&&o.sceneCamera3d))||state.entities.find(o=>state.selected.includes(o.id)&&o.sceneCamera3d);
-   const preview=document.querySelector('.warlike-camera-frame-preview');
+   const preview=/** @type {HTMLCanvasElement|null} */(document.querySelector('.warlike-camera-frame-preview'));
    if(preview&&!preview.hidden&&selectedCamera?.sceneCamera3d?.showPreview!==false){
     const previewCam=sceneCameraView(selectedCamera,state.entities,{yaw:view3d.yaw,pitch:view3d.pitch});
     if(previewCam){
@@ -1432,7 +1486,7 @@ export function createRenderer3d(vp){
       gl.disable(gl.SCISSOR_TEST);
       gl.viewport(0,0,pw,ph);
       gl.depthMask(true);gl.disable(gl.BLEND);
-      gl.clearColor(...solar.sky,1);
+      gl.clearColor(solar.sky[0],solar.sky[1],solar.sky[2],1);
       gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
       gl.useProgram(program);
       gl.uniform1i(u.shadowPass,0);
@@ -1471,7 +1525,7 @@ export function createRenderer3d(vp){
       gl.uniform1f(u.aspect,w/h);
       setProjectionUniforms(gl,u,cam);
       gl.uniform3fv(u.flashPos,cam.eye);gl.uniform3fv(u.flashDir,cam.forward);
-     }catch(error){
+     }catch(/** @type {any} */error){
       cam=vp.camera();
       gl.bindFramebuffer(gl.FRAMEBUFFER,null);
       gl.viewport(0,0,canvas.width,canvas.height);

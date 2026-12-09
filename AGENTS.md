@@ -105,3 +105,55 @@ Deux pull requests ouvertes en même temps ne doivent jamais entrer en conflit �
 3. `runtime-files.json` et `js/core/player-modules.js` restent commités (`npm run build:runtime`) : ce sont des listes ligne par ligne qui se fusionnent sans conflit.
 
 `tests/ci-generated-files.test.mjs` fait respecter ces trois points.
+
+
+## Règle WL-PR-005 : maximum cinq pull requests ouvertes par dépôt
+
+**Tous les agents (ChatGPT, Codex, Claude 2D/2.5D, Claude 3D et autres contributeurs automatisés) doivent respecter une limite stricte de cinq PR ouvertes simultanément dans le dépôt concerné. Ne jamais ouvrir ni rouvrir une sixième PR.**
+
+1. Avant de commencer un nouveau chantier destiné à une PR, consulter GitHub et compter toutes les PR dans l'état `open`, toutes branches et tous auteurs confondus. Les brouillons, PR en attente de CI, PR en conflit et PR bloquées comptent également.
+2. Si le nombre est inférieur à cinq, coordonner la réservation du créneau entre agents. Vérifier de nouveau le nombre réel immédiatement avant toute création ou réouverture de PR. Les agents doivent sérialiser ces opérations via le coordinateur commun ; sans coordination fiable, s'abstenir d'ouvrir une PR en parallèle.
+3. Si le nombre est supérieur ou égal à cinq, ne créer aucune nouvelle PR. Donner la priorité aux corrections, aux tests, aux conflits et à la validation des PR déjà ouvertes. Le prochain chantier reste en backlog.
+4. Un créneau ne se libère qu'après confirmation par GitHub qu'une PR est fusionnée ou fermée. Ne jamais fusionner une CI rouge, fermer arbitrairement une PR utile, ni contourner la limite par un autre auteur, un brouillon ou une branche de destination différente.
+5. Si GitHub est inaccessible, si le comptage est incomplet ou si l'état est incertain, ne pas ouvrir de PR. Rapporter le blocage et le nombre connu.
+6. Si le dépôt dépasse déjà cinq PR, appliquer immédiatement le gel des nouvelles PR jusqu'au retour sous le plafond. Ne pas supprimer le travail existant pour réduire le compteur.
+
+Contrôle avant chaque PR (exemple CLI) :
+
+```sh
+gh pr list --repo Motherlode94/WarLike-Engine --state open --limit 5 --json number,title,isDraft
+```
+
+Si cinq résultats sont renvoyés, le dépôt est saturé (cinq ou davantage). Une demande « go », « next » ou un enchaînement automatique ne dispense jamais du contrôle. La règle s'applique par dépôt, non par agent. Toute extension de cette règle à un autre dépôt conserve ce même plafond collectif.
+
+Cette consigne est une règle de coordination obligatoire ; elle ne constitue pas un verrou atomique imposé par GitHub. Une simple CI lancée après l'ouverture ne peut pas empêcher la création simultanée de deux PR.
+
+## WL-ASSET-REGISTRY-001 — Collections WarLike modulaires
+
+Chaque collection artistique exporte ses tableaux `warlike<Collection>Models3d` et/ou `warlike<Collection>Sprites2d` dans des fichiers `js/assets/warlike-*.js` distincts. Ne pas ajouter d'import ou de spread dans `catalog.js`, `real-models-3d.js` ou `visual-asset-packs.js` pour enregistrer une collection. `npm run build:runtime` régénère l'index statique et les manifestes. En cas de conflit sur les fichiers générés, régénérer depuis l'arbre fusionné, ne jamais choisir arbitrairement un côté. Les identifiants, fichiers et formats historiques restent inchangés.
+
+## Règle WL-QUALITY-001 : la stabilité passe avant l'évolution
+
+Les corrections d'erreurs, de régressions, de conflits et de CI rouges sont prioritaires sur tout nouveau chantier.
+
+La production artistique peut continuer en parallèle, à condition de rester isolée des branches de correction : une branche dédiée par lot, aucun fichier du moteur modifié pour contourner une anomalie. Un problème qui relève du moteur fait l'objet d'un rapport reproductible transmis à son responsable.
+
+## Règle WL-PR-006 : autorisation du propriétaire avant toute publication
+
+Un agent peut librement analyser les assets, produire des modèles, créer des branches dédiées, y faire des commits, les envoyer sur GitHub, exécuter des tests locaux, transmettre les références des fichiers aux autres agents, préparer la description d'une future PR et enchaîner sur le lot suivant.
+
+Sans autorisation explicite du propriétaire, un agent ne peut pas :
+
+- ouvrir une PR, même en brouillon ;
+- fusionner une PR ;
+- modifier directement `main` ;
+- modifier la branche d'un autre agent ;
+- déclencher volontairement une série de workflows CI lourds ;
+- modifier Cloudflare ou R2 ;
+- modifier le renderer ou les systèmes du moteur pour contourner une anomalie.
+
+Avant toute ouverture de PR, l'agent pose cette question et attend une réponse affirmative explicite :
+
+> Le lot [nom du lot] est terminé et disponible sur la branche [nom]. Les tests locaux donnent [résultat]. Le dépôt comporte actuellement [nombre] PR ouvertes. M'autorises-tu à ouvrir cette PR ou dois-je continuer la production sur une autre branche ?
+
+Cette autorisation reste obligatoire même si le dépôt ne compte aucune PR ouverte. Un « go » ou un « next » ne vaut pas autorisation d'ouvrir une PR. En attendant, la production continue sur une autre branche.

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {assetInProjectFolder,projectAssetFolders} from '../js/core/project-asset-folders.js';
 import {warlikeOriginalModels3d} from '../js/assets/warlike-original-models.js';
+import {warlikeRegistryModels3d} from '../js/assets/warlike-collection-index.js';
 import {get3dAsset,prefab3d} from '../js/assets/catalog-3d.js';
 import {gameRuntimeFiles,gameRuntimeModels} from '../js/core/game-build.js';
 import {readFileSync} from 'node:fs';
@@ -35,7 +36,11 @@ test('folder list, counters and cards in the Project dock use the same matcher',
 
 test('the visible Project browser exposes WarLike as included assets with their actual licenses',()=>{
  const source=readFileSync(new URL('../js/ui/visual-asset-packs.js',import.meta.url),'utf8');
- assert.ok(source.includes("section('warlike','WarLike',true)"));assert.ok(source.includes('...warlikeOriginalModels3d]'));
+ assert.ok(source.includes("section('warlike','WarLike',true)"));assert.ok(source.includes('...warlikeRegistryModels3d]'));
+ const registered=new Map(warlikeRegistryModels3d.map(a=>[a.id,a]));
+ for(const asset of warlikeOriginalModels3d)assert.equal(registered.get(asset.id),asset,'historical asset retained: '+asset.id);
+ assert.ok(source.includes("id:'warlike-registry-all-3d'"));
+ assert.ok(source.includes("collectionPacks(warlikeRegistryModels3d,'3d')"));
  assert.ok(source.includes("id:'warlike-tactical-pack'"));assert.ok(source.includes("asset.license||'Licence à vérifier'"));
  assert.ok(!source.includes("asset.author+' · CC0'"));
 });

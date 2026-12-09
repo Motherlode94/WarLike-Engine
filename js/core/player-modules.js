@@ -31,6 +31,8 @@ export const playerModules=[
   "js/assets/warlike-artillery-2d.js",
   "js/assets/warlike-artillery.js",
   "js/assets/warlike-characters.js",
+  "js/assets/warlike-civil-aircraft-2d.js",
+  "js/assets/warlike-civil-aircraft.js",
   "js/assets/warlike-civilian-vehicles-2d.js",
   "js/assets/warlike-civilian-vehicles.js",
   "js/assets/warlike-collection-index.js",

@@ -8,7 +8,7 @@ import {bindBehaviorDrag} from './editor-behavior-drag-drop.js';
 import {listProjectDocuments,projectCreateTypes,removeProjectDocument} from './project-create-browser.js';
 import {kaykitModels3d} from '../assets/kaykit-game-assets.js';
 import {lifeTownSprites} from '../assets/life-sprites-2d.js';
-import {uniqueAssets,filterAssetRecords,paginateAssets,collectionPacks,assetStateGroups,visibleAssetRecords} from '../core/asset-browser.js';
+import {uniqueAssets,filterAssetRecords,paginateAssets,collectionPacks,assetStateGroups,visibleAssetRecords,warlikeFolderGroups} from '../core/asset-browser.js';
 import {survivalSprites2d} from '../assets/survival-sprites-2d.js';
 import {warlikeOriginalSprites2d} from '../assets/warlike-originals-2d.js';
 import {warlikeCreatureSprites2d} from '../assets/warlike-creatures-2d.js';
@@ -111,7 +111,10 @@ export function initVisualAssetPacks(){
  const projectSignature=()=>JSON.stringify([gameProject.id,gameProject.activeSceneId,state.playing,(gameProject.scripts||[]).map(s=>[s.id,s.name,s.revision]),state.entities.filter(o=>o.sequence||o.sequences?.length).map(o=>[o.id,o.name,o.sequence?.name,o.sequence?.event,(o.sequences||[]).map(s=>[s.name,s.event])]),gameProject.scenes.map(s=>[s.id,s.name]),state.entities.filter(o=>o.csharpScript).map(o=>[o.id,o.name,o.csharpScript.name]),[...importedModels3d.keys()],readPrefabs().map(p=>[p.id,p.name,p.mode,p.components?.type])]);
  function render(){
   observer?.disconnect();const packs=PACKS.filter(p=>p.mode===workspace.mode||p.mode==='any').sort((a,b)=>Number(a.id.startsWith('project-'))-Number(b.id.startsWith('project-'))),previous=select.value;
-  select.replaceChildren(...packs.map(p=>{const o=element('option','',p.name+' · '+visiblePack(p).length);o.value=p.id;return o}));select.value=packs.some(p=>p.id===previous)?previous:packs[0].id;
+  const warlikeGroups=warlikeFolderGroups(packs),overview=packs.find(p=>p.id==='warlike-registry-all-'+workspace.mode);
+  const visibleWarlikeIds=new Set([overview?.id,...warlikeGroups.flatMap(g=>g.items.flatMap(item=>[item.pack.id,...item.children.map(p=>p.id)]))]);
+  const shownPacks=packs.filter(p=>!p.id.startsWith('warlike-')||visibleWarlikeIds.has(p.id));
+  select.replaceChildren(...shownPacks.map(p=>{const o=element('option','',p.name+' · '+visiblePack(p).length);o.value=p.id;return o}));select.value=shownPacks.some(p=>p.id===previous)?previous:(overview?.id||shownPacks[0].id);
   const pack=packs.find(p=>p.id===select.value),modelPack=pack.type==='3d';
   filters.hidden=!modelPack;
   const groups=new Map((['2d','3d'].includes(pack.type)?assetStateGroups(pack.assets()):[]).map(g=>[g.asset.id,g.variants]));
@@ -128,9 +131,23 @@ export function initVisualAssetPacks(){
   const section=(id,label,open=false)=>{const group=element('details','project-folder-group'),heading=element('summary','',label);heading.dataset.folderId='group-'+id;group.open=folderFolds[id]??open;group.append(heading);group.addEventListener('toggle',()=>{if(!group.isConnected)return;folderFolds[id]=group.open;savePreferences()});return group};
   const project=section('project','Assets',true);
   for(const [id,label] of [['project-scenes','Scènes'],['project-scripts','Scripts'],['project-blueprints','Blueprints'],['project-prefabs','Prefabs'],['project-documents','Documents'],['project-imports','Imports']]){const filePack=packs.find(p=>p.id===id);if(filePack)project.append(folderButton(id,label,()=>choose(id),pack.id===id,uniqueAssets(filePack.assets()).length))}
-  if(workspace.mode==='3d'){
+  if(overview){
    const group=section('warlike','WarLike',true);
-   for(const p of packs.filter(p=>p.id.startsWith('warlike-')))group.append(folderButton(p.id,p.name.replace('WarLike · ',''),()=>choose(p.id),pack.id===p.id,visiblePack(p).length));
+   const appendPack=(parent,p,label)=>parent.append(folderButton(p.id,label,()=>choose(p.id),pack.id===p.id,visiblePack(p).length));
+   appendPack(group,overview,workspace.mode==='3d'?'Tous les assets 3D':'Tous les assets 2D / 2.5D');
+   for(const family of warlikeGroups){
+    const active=family.items.some(item=>item.pack.id===pack.id||item.children.some(p=>p.id===pack.id));
+    const sub=section('warlike-family-'+workspace.mode+'-'+family.id,family.label,active);
+    for(const item of family.items){
+     if(!item.children.length){appendPack(sub,item.pack,item.label);continue;}
+     const selected=item.pack.id===pack.id||item.children.some(p=>p.id===pack.id);
+     const collection=section('warlike-pack-'+item.pack.id,item.label,selected);
+     appendPack(collection,item.pack,'Tous les assets');
+     for(const p of item.children)appendPack(collection,p,p.name.split(' · ').at(-1));
+     sub.append(collection);
+    }
+    group.append(sub);
+   }
    project.append(group);
   }
   folders.append(project);

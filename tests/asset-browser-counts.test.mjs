@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {uniqueAssets,filterAssetRecords,paginateAssets,assetStateGroups,visibleAssetRecords} from '../js/core/asset-browser.js';
+import {uniqueAssets,filterAssetRecords,paginateAssets,assetStateGroups,visibleAssetRecords,collectionPacks,warlikeFolderGroups} from '../js/core/asset-browser.js';
 import {freeModels3d} from '../js/assets/free-game-assets.js';
 import {quaterniusModels3d} from '../js/assets/quaternius-game-assets.js';
 import {prefabsForMode,savePrefab,readPrefabs,updatePrefab} from '../js/core/prefab-library.js';
@@ -36,4 +36,22 @@ test('WarLike damage variants group without mutating historical IDs or mixing vi
  assert.deepEqual(uniqueAssets(rows),rows);
  assert.deepEqual(visibleAssetRecords([wreck]),[wreck]);
  assert.equal(assetStateGroups([{id:'car',author:'Other'},{id:'car-damaged',author:'Other'}]).length,2);
+});
+
+test('WarLike folders use canonical packs once and nest legacy subsets',()=>{
+ const kit=[{id:'house',pack:'originals-kit2',packName:'WarLike Originals · Kit 2',category:'Buildings'},{id:'tree',pack:'originals-kit2',packName:'WarLike Originals · Kit 2',category:'Nature'}];
+ const tactical=[{id:'tank',pack:'tactical-pack',packName:'WarLike Tactical Pack',category:'Vehicles'}];
+ const vehicles=[{id:'car',pack:'warlike-civilian-vehicles',packName:'WarLike Originals · Voitures civiles',category:'Vehicles'}];
+ const rows=[...kit,...tactical,...vehicles];
+ const aliases=[{id:'warlike-kit2-3d',mode:'3d',assets:()=>kit},{id:'warlike-kit2-3d-nature',mode:'3d',assets:()=>[kit[1]]},{id:'warlike-tactical-pack',mode:'3d',assets:()=>tactical},{id:'warlike-tactical-Ground',mode:'3d',assets:()=>tactical},{id:'warlike-registry-all-3d',mode:'3d',assets:()=>rows}];
+ const groups=warlikeFolderGroups([...aliases,...collectionPacks(rows,'3d')]);
+ const items=groups.flatMap(g=>g.items);
+ assert.equal(items.length,3);
+ assert.equal(new Set(items.map(i=>i.pack.id)).size,3);
+ assert.deepEqual(items.flatMap(i=>i.pack.assets()).map(a=>a.id).sort(),rows.map(a=>a.id).sort());
+ assert.deepEqual(items.find(i=>i.label==='Kit 2').children.map(p=>p.id),['warlike-kit2-3d-nature']);
+ assert.deepEqual(items.find(i=>i.label==='Tactical Pack').children.map(p=>p.id),['warlike-tactical-Ground']);
+ assert.equal(groups.find(g=>g.id==='vehicles').items[0].label,'Voitures civiles');
+ const sprites=[{id:'side',pack:'originals-kit2-side',packName:'WarLike Originals · Kit 2 · Profil',category:'Nature'},{id:'iso',pack:'originals-kit2-iso',packName:'WarLike Originals · Kit 2 · Isométrique',category:'Nature'}];
+ assert.equal(warlikeFolderGroups(collectionPacks(sprites,'2d'))[0].items.length,2);
 });

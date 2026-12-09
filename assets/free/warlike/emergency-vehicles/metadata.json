@@ -1,0 +1,8412 @@
+{
+ "schema": "warlike.master-models.v1",
+ "collection": "WarLike Originals",
+ "units": "metres",
+ "facing": "+Z",
+ "up": "+Y",
+ "origin": "on the ground, at the centre of the vehicle",
+ "spritePixelsPerMetre": 32,
+ "bodyMotion": "in place: no clip moves Hull; the engine drives the vehicle, lights its beacons and sounds its siren",
+ "recolourable": [
+  "Paint1",
+  "Paint2",
+  "Paint3",
+  "Insignia"
+ ],
+ "maskEncoding": "masks/<view>/<id>.png has the size of the sprite: R, G, B = coverage of Paint1, Paint2, Paint3; Insignia = white (min of R, G, B)",
+ "palettes": {
+  "service · noir et blanc": {
+   "Paint1": "#1c1c1e",
+   "Paint2": "#e8e6df",
+   "Paint3": "#2a2c2e"
+  },
+  "service · bleu": {
+   "Paint1": "#1f3f8f",
+   "Paint2": "#e8e6df",
+   "Paint3": "#2a2c2e"
+  },
+  "service · blanc et bleu": {
+   "Paint1": "#e8e6df",
+   "Paint2": "#1f3f8f",
+   "Paint3": "#2a2c2e"
+  },
+  "service · rouge": {
+   "Paint1": "#c2261e",
+   "Paint2": "#e8e6df",
+   "Paint3": "#2a2c2e"
+  },
+  "service · jaune citron": {
+   "Paint1": "#b8d030",
+   "Paint2": "#c2261e",
+   "Paint3": "#2a2c2e"
+  },
+  "service · blanc et orange": {
+   "Paint1": "#e8e6df",
+   "Paint2": "#d9661f",
+   "Paint3": "#2a2c2e"
+  },
+  "service · blanc et rouge": {
+   "Paint1": "#e8e6df",
+   "Paint2": "#c2261e",
+   "Paint3": "#2a2c2e"
+  },
+  "service · vert": {
+   "Paint1": "#2f6b4f",
+   "Paint2": "#e0b020",
+   "Paint3": "#2a2c2e"
+  },
+  "service · jaune": {
+   "Paint1": "#e0a020",
+   "Paint2": "#2a2c2e",
+   "Paint3": "#3a3d42"
+  },
+  "service · gris": {
+   "Paint1": "#4a4d50",
+   "Paint2": "#e8e6df",
+   "Paint3": "#2a2c2e"
+  }
+ },
+ "controllers": [
+  {
+   "id": "warlike-vehicle-controller-patrol-car",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse",
+    "Steer",
+    "DoorsOpen",
+    "HoodOpen",
+    "TrunkOpen",
+    "BeaconSpin"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "steer",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "doorsOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "hoodOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "trunkOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "beaconSpin",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-police-van",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse",
+    "Steer",
+    "DoorsOpen",
+    "SideDoorOpen",
+    "RearDoorsOpen",
+    "BeaconSpin"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "steer",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "doorsOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "sideDoorOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "rearDoorsOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "beaconSpin",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-police-motorcycle",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse",
+    "Steer",
+    "KickstandDown",
+    "BeaconSpin"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "steer",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "kickstandDown",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "beaconSpin",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-rescue-ambulance",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse",
+    "Steer",
+    "DoorsOpen",
+    "RearDoorsOpen",
+    "BeaconSpin"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "steer",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "doorsOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "rearDoorsOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "beaconSpin",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-fire-engine",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse",
+    "Steer",
+    "DoorsOpen",
+    "MonitorSweep",
+    "BeaconSpin"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "steer",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "doorsOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "monitorSweep",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "beaconSpin",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-ladder-truck",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse",
+    "Steer",
+    "DoorsOpen",
+    "OutriggersDeploy",
+    "TurntableSlew",
+    "LadderRaise",
+    "LadderExtend",
+    "BeaconSpin"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "steer",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "doorsOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "outriggersDeploy",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "turntableSlew",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "ladderRaise",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "ladderExtend",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "beaconSpin",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-rescue-truck",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse",
+    "Steer",
+    "DoorsOpen",
+    "MastRaise",
+    "BeaconSpin"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "steer",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "doorsOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "mastRaise",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "beaconSpin",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-tow-truck",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse",
+    "Steer",
+    "DoorsOpen",
+    "BoomRaise",
+    "LiftLower",
+    "BeaconSpin"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "steer",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "doorsOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "boomRaise",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "liftLower",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "beaconSpin",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-crash-tender",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse",
+    "Steer",
+    "DoorsOpen",
+    "MonitorSweep",
+    "BeaconSpin"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "steer",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "doorsOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "monitorSweep",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "beaconSpin",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-riot-truck",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse",
+    "Steer",
+    "DoorsOpen",
+    "RearDoorsOpen",
+    "MonitorSweep",
+    "BeaconSpin"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "steer",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "doorsOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "rearDoorsOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "monitorSweep",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "beaconSpin",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  }
+ ],
+ "models": [
+  {
+   "id": "warlike-emergency-patrol-car",
+   "name": "Voiture de patrouille",
+   "category": "Vehicles",
+   "role": "police-car",
+   "glb": {
+    "url": "./assets/free/warlike/emergency-vehicles/patrol-car.glb",
+    "bytes": 302888,
+    "sha256": "de2abb5a3376846d27bce10b89a790723e88657eaf9c2018028e46dac02bc6de",
+    "triangles": 4920
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/emergency-vehicles/lod1/patrol-car.glb",
+     "bytes": 137644,
+     "sha256": "b0e54d1e67efd06d106c31a00b5acb84a96eb6c826d7389615bdede17ac29b55",
+     "triangles": 1752
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/emergency-vehicles/lod2/patrol-car.glb",
+     "bytes": 85240,
+     "sha256": "b341071260e6c22afefa24523d64beb6d26c82964f3e4d8bdb773cef624c5793",
+     "triangles": 936
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/emergency-vehicles/damaged/patrol-car.glb",
+    "bytes": 268684,
+    "sha256": "478f029d05e0b7b56f2f04cd0b1af50fb8b114c7907ba8dd77fc28fcb9150abd"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/emergency-vehicles/damaged-light/patrol-car.glb",
+    "bytes": 286996,
+    "sha256": "25a2b457bbb7deaac7ccb3988fea0a37a07b465f4180a923e8f5370657da6709",
+    "triangles": 4656
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/emergency-vehicles/patrol-car.glb",
+     "sha256": "de2abb5a3376846d27bce10b89a790723e88657eaf9c2018028e46dac02bc6de",
+     "triangles": 4920
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/emergency-vehicles/damaged-light/patrol-car.glb",
+     "sha256": "25a2b457bbb7deaac7ccb3988fea0a37a07b465f4180a923e8f5370657da6709",
+     "triangles": 4656
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/emergency-vehicles/damaged/patrol-car.glb",
+     "sha256": "478f029d05e0b7b56f2f04cd0b1af50fb8b114c7907ba8dd77fc28fcb9150abd",
+     "triangles": 4644
+    }
+   },
+   "size": {
+    "width": 2.19,
+    "height": 2.143,
+    "length": 5.187
+   },
+   "bounds": {
+    "min": [
+     -1.085,
+     0,
+     -2.51
+    ],
+    "max": [
+     1.105,
+     2.143,
+     2.677
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_L",
+     "parent": "Hull",
+     "pivot": [
+      0.8458,
+      0.32,
+      1.4808
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_FL",
+     "parent": "Steer_L",
+     "pivot": [
+      0.8458,
+      0.32,
+      1.4808
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_RL",
+     "parent": "Hull",
+     "pivot": [
+      0.8458,
+      0.32,
+      -1.3192
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.8458,
+      0.32,
+      1.4808
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_FR",
+     "parent": "Steer_R",
+     "pivot": [
+      -0.8458,
+      0.32,
+      1.4808
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_RR",
+     "parent": "Hull",
+     "pivot": [
+      -0.8458,
+      0.32,
+      -1.3192
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_FL",
+     "parent": "Hull",
+     "pivot": [
+      0.915,
+      0.1984,
+      1.0408
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_FR",
+     "parent": "Hull",
+     "pivot": [
+      -0.915,
+      0.1984,
+      1.0408
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_RL",
+     "parent": "Hull",
+     "pivot": [
+      0.915,
+      0.1984,
+      -0.33
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_RR",
+     "parent": "Hull",
+     "pivot": [
+      -0.915,
+      0.1984,
+      -0.33
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Hood",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.92,
+      1.1208
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Trunk",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.95,
+      -1.3822
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "SteeringWheel",
+     "parent": "Hull",
+     "pivot": [
+      0.4118,
+      0.86,
+      0.5808
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0.4118,
+      0.4984,
+      0.1308
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passenger",
+     "parent": "Hull",
+     "pivot": [
+      -0.4118,
+      0.4984,
+      0.1308
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passengers",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.4984,
+      -0.8192
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0.4575,
+      0.2584,
+      -2.49
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.5984,
+      -1.81
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.2984,
+      -2.51
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_L",
+     "parent": "Hull",
+     "pivot": [
+      0.5673,
+      0.62,
+      2.46
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.5673,
+      0.62,
+      2.46
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Beacon_L",
+     "parent": "Hull",
+     "pivot": [
+      0.3298,
+      1.6919,
+      -0.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Beacon_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.3298,
+      1.6919,
+      -0.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Beacon",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.6919,
+      -0.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Siren",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.5819,
+      -0.06
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Wheel_FL",
+      "Wheel_RL",
+      "Wheel_FR",
+      "Wheel_RR"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.4,
+     "loop": true,
+     "nodes": [
+      "Wheel_FL",
+      "Wheel_RL",
+      "Wheel_FR",
+      "Wheel_RR"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer_L",
+      "Steer_R",
+      "SteeringWheel"
+     ]
+    },
+    {
+     "name": "DoorsOpen",
+     "duration": 1,
+     "loop": false,
+     "nodes": [
+      "Door_FL",
+      "Door_FR",
+      "Door_RL",
+      "Door_RR"
+     ]
+    },
+    {
+     "name": "HoodOpen",
+     "duration": 1.2,
+     "loop": false,
+     "nodes": [
+      "Hood"
+     ]
+    },
+    {
+     "name": "TrunkOpen",
+     "duration": 1.2,
+     "loop": false,
+     "nodes": [
+      "Trunk"
+     ]
+    },
+    {
+     "name": "BeaconSpin",
+     "duration": 0.9,
+     "loop": true,
+     "nodes": [
+      "Beacon"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#1c1c1e"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Rim",
+     "color": "#b9bcc0"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "Paint3",
+     "color": "#2a2c2e"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Paint2",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Interior",
+     "color": "#2a2a2c"
+    },
+    {
+     "name": "BeaconBlue",
+     "color": "#2f6fd8"
+    },
+    {
+     "name": "Chrome",
+     "color": "#d4d7da"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-patrol-car",
+   "pack": "warlike-emergency-vehicles",
+   "packName": "WarLike Originals · Urgence",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld",
+    "detective"
+   ],
+   "tags": [
+    "véhicule",
+    "urgence",
+    "secours",
+    "gyrophare",
+    "police-car",
+    "police",
+    "patrouille"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization",
+     "redline"
+    ],
+    "universe": "warlike-civilization",
+    "family": "emergency-vehicles",
+    "lot": "VEH.07",
+    "role": "police-car"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 1752
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/emergency-vehicles/side/patrol-car.png",
+     "width": 167,
+     "height": 72,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/emergency-vehicles/masks/side/patrol-car.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/emergency-vehicles/top/patrol-car.png",
+     "width": 71,
+     "height": 167,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/emergency-vehicles/masks/top/patrol-car.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/emergency-vehicles/iso/patrol-car.png",
+     "width": 154,
+     "height": 105,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/emergency-vehicles/masks/iso/patrol-car.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-emergency-interceptor",
+   "name": "Voiture d'interception",
+   "category": "Vehicles",
+   "role": "police-car",
+   "glb": {
+    "url": "./assets/free/warlike/emergency-vehicles/interceptor.glb",
+    "bytes": 277708,
+    "sha256": "0ec1d83dd85ce3028f8dafbe590587cbb701fa0f7c351ebd9a893b4f5302b474",
+    "triangles": 4564
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/emergency-vehicles/lod1/interceptor.glb",
+     "bytes": 119484,
+     "sha256": "5c7afd19be9bb2a9b079b574a8c789e66a4664c8395d5b0ce717445ca17f015d",
+     "triangles": 1524
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/emergency-vehicles/lod2/interceptor.glb",
+     "bytes": 86612,
+     "sha256": "39d79f45c260603d5b31c910f305a5513cc1405aee2e2d282b61528098ada2df",
+     "triangles": 1032
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/emergency-vehicles/damaged/interceptor.glb",
+    "bytes": 236672,
+    "sha256": "d5924741f6e0eb50b9e969dba07701abaf61b54aad452a60e3f3ca3d8e326f96"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/emergency-vehicles/damaged-light/interceptor.glb",
+    "bytes": 257600,
+    "sha256": "2f545212bce8b862232ef57ccd810234df55ff70c86fe0599051226417f3d2a7",
+    "triangles": 4234
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/emergency-vehicles/interceptor.glb",
+     "sha256": "0ec1d83dd85ce3028f8dafbe590587cbb701fa0f7c351ebd9a893b4f5302b474",
+     "triangles": 4564
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/emergency-vehicles/damaged-light/interceptor.glb",
+     "sha256": "2f545212bce8b862232ef57ccd810234df55ff70c86fe0599051226417f3d2a7",
+     "triangles": 4234
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/emergency-vehicles/damaged/interceptor.glb",
+     "sha256": "d5924741f6e0eb50b9e969dba07701abaf61b54aad452a60e3f3ca3d8e326f96",
+     "triangles": 4168
+    }
+   },
+   "size": {
+    "width": 2.22,
+    "height": 2.002,
+    "length": 4.7
+   },
+   "bounds": {
+    "min": [
+     -1.1,
+     0,
+     -2.35
+    ],
+    "max": [
+     1.12,
+     2.003,
+     2.35
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_L",
+     "parent": "Hull",
+     "pivot": [
+      0.8577,
+      0.33,
+      1.4036
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_FL",
+     "parent": "Steer_L",
+     "pivot": [
+      0.8577,
+      0.33,
+      1.4036
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_RL",
+     "parent": "Hull",
+     "pivot": [
+      0.8577,
+      0.33,
+      -1.2564
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.8577,
+      0.33,
+      1.4036
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_FR",
+     "parent": "Steer_R",
+     "pivot": [
+      -0.8577,
+      0.33,
+      1.4036
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_RR",
+     "parent": "Hull",
+     "pivot": [
+      -0.8577,
+      0.33,
+      -1.2564
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_FL",
+     "parent": "Hull",
+     "pivot": [
+      0.93,
+      0.2046,
+      0.9511
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_FR",
+     "parent": "Hull",
+     "pivot": [
+      -0.93,
+      0.2046,
+      0.9511
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Hood",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.86,
+      1.0311
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Trunk",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.29,
+      -0.75
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "SteeringWheel",
+     "parent": "Hull",
+     "pivot": [
+      0.4185,
+      0.8,
+      0.4911
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0.4185,
+      0.5046,
+      0.0411
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passenger",
+     "parent": "Hull",
+     "pivot": [
+      -0.4185,
+      0.5046,
+      0.0411
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0.465,
+      0.2646,
+      -2.33
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.6046,
+      -1.65
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.3046,
+      -2.35
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_L",
+     "parent": "Hull",
+     "pivot": [
+      0.5766,
+      0.56,
+      2.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.5766,
+      0.56,
+      2.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Beacon_L",
+     "parent": "Hull",
+     "pivot": [
+      0.2702,
+      1.5019,
+      -0.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Beacon_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.2702,
+      1.5019,
+      -0.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Beacon",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.5019,
+      -0.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Siren",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.4419,
+      -0.06
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Wheel_FL",
+      "Wheel_RL",
+      "Wheel_FR",
+      "Wheel_RR"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.4,
+     "loop": true,
+     "nodes": [
+      "Wheel_FL",
+      "Wheel_RL",
+      "Wheel_FR",
+      "Wheel_RR"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer_L",
+      "Steer_R",
+      "SteeringWheel"
+     ]
+    },
+    {
+     "name": "DoorsOpen",
+     "duration": 1,
+     "loop": false,
+     "nodes": [
+      "Door_FL",
+      "Door_FR"
+     ]
+    },
+    {
+     "name": "HoodOpen",
+     "duration": 1.2,
+     "loop": false,
+     "nodes": [
+      "Hood"
+     ]
+    },
+    {
+     "name": "TrunkOpen",
+     "duration": 1.2,
+     "loop": false,
+     "nodes": [
+      "Trunk"
+     ]
+    },
+    {
+     "name": "BeaconSpin",
+     "duration": 0.9,
+     "loop": true,
+     "nodes": [
+      "Beacon"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#1f3f8f"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Rim",
+     "color": "#b9bcc0"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "Paint3",
+     "color": "#2a2c2e"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Paint2",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Interior",
+     "color": "#2a2a2c"
+    },
+    {
+     "name": "BeaconBlue",
+     "color": "#2f6fd8"
+    },
+    {
+     "name": "Chrome",
+     "color": "#d4d7da"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-patrol-car",
+   "pack": "warlike-emergency-vehicles",
+   "packName": "WarLike Originals · Urgence",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld",
+    "detective"
+   ],
+   "tags": [
+    "véhicule",
+    "urgence",
+    "secours",
+    "gyrophare",
+    "police-car",
+    "police",
+    "autoroute"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization",
+     "redline"
+    ],
+    "universe": "warlike-civilization",
+    "family": "emergency-vehicles",
+    "lot": "VEH.07",
+    "role": "police-car"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 1524
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/emergency-vehicles/side/interceptor.png",
+     "width": 151,
+     "height": 68,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/emergency-vehicles/masks/side/interceptor.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/emergency-vehicles/top/interceptor.png",
+     "width": 71,
+     "height": 151,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/emergency-vehicles/masks/top/interceptor.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/emergency-vehicles/iso/interceptor.png",
+     "width": 141,
+     "height": 99,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/emergency-vehicles/masks/iso/interceptor.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-emergency-police-suv",
+   "name": "SUV de police",
+   "category": "Vehicles",
+   "role": "police-suv",
+   "glb": {
+    "url": "./assets/free/warlike/emergency-vehicles/police-suv.glb",
+    "bytes": 316212,
+    "sha256": "4d252ab6e897cfd76177a791c720e21af5ca884094f7647534a824b514d36cf0",
+    "triangles": 5192
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/emergency-vehicles/lod1/police-suv.glb",
+     "bytes": 170568,
+     "sha256": "c1b20826f15f909201662706180d7ef6301773afb2d3389e3a3c30a82b58dead",
+     "triangles": 2416
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/emergency-vehicles/lod2/police-suv.glb",
+     "bytes": 98812,
+     "sha256": "856b219b9189f355ae6248c8766c8b99a38e681518b23a403c894423f2d63437",
+     "triangles": 1200
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/emergency-vehicles/damaged/police-suv.glb",
+    "bytes": 284520,
+    "sha256": "3847df81ba74ffeafc95078963235e34c77a40fbef1e4f0b802efe7ba518d3bb"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/emergency-vehicles/damaged-light/police-suv.glb",
+    "bytes": 301052,
+    "sha256": "68f7cd66e287448d4329946830f1fb62df429c5bf4082ea71b3965c27366c931",
+    "triangles": 4970
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/emergency-vehicles/police-suv.glb",
+     "sha256": "4d252ab6e897cfd76177a791c720e21af5ca884094f7647534a824b514d36cf0",
+     "triangles": 5192
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/emergency-vehicles/damaged-light/police-suv.glb",
+     "sha256": "68f7cd66e287448d4329946830f1fb62df429c5bf4082ea71b3965c27366c931",
+     "triangles": 4970
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/emergency-vehicles/damaged/police-suv.glb",
+     "sha256": "3847df81ba74ffeafc95078963235e34c77a40fbef1e4f0b802efe7ba518d3bb",
+     "triangles": 4968
+    }
+   },
+   "size": {
+    "width": 2.295,
+    "height": 2.401,
+    "length": 5.147
+   },
+   "bounds": {
+    "min": [
+     -1.13,
+     0,
+     -2.49
+    ],
+    "max": [
+     1.165,
+     2.401,
+     2.657
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_L",
+     "parent": "Hull",
+     "pivot": [
+      0.8753,
+      0.37,
+      1.4884
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_FL",
+     "parent": "Steer_L",
+     "pivot": [
+      0.8753,
+      0.37,
+      1.4884
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_RL",
+     "parent": "Hull",
+     "pivot": [
+      0.8753,
+      0.37,
+      -1.3316
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.8753,
+      0.37,
+      1.4884
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_FR",
+     "parent": "Steer_R",
+     "pivot": [
+      -0.8753,
+      0.37,
+      1.4884
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_RR",
+     "parent": "Hull",
+     "pivot": [
+      -0.8753,
+      0.37,
+      -1.3316
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_FL",
+     "parent": "Hull",
+     "pivot": [
+      0.96,
+      0.28,
+      0.9859
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_FR",
+     "parent": "Hull",
+     "pivot": [
+      -0.96,
+      0.28,
+      0.9859
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_RL",
+     "parent": "Hull",
+     "pivot": [
+      0.96,
+      0.28,
+      -0.18
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_RR",
+     "parent": "Hull",
+     "pivot": [
+      -0.96,
+      0.28,
+      -0.18
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Hood",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.1,
+      1.0659
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Trunk",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.69,
+      -1.97
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "SteeringWheel",
+     "parent": "Hull",
+     "pivot": [
+      0.432,
+      1.04,
+      0.5259
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0.432,
+      0.58,
+      0.0759
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passenger",
+     "parent": "Hull",
+     "pivot": [
+      -0.432,
+      0.58,
+      0.0759
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passengers",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.58,
+      -0.8741
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0.48,
+      0.34,
+      -2.47
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.68,
+      -1.79
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.38,
+      -2.49
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_L",
+     "parent": "Hull",
+     "pivot": [
+      0.5952,
+      0.84,
+      2.44
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.5952,
+      0.84,
+      2.44
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Beacon_L",
+     "parent": "Hull",
+     "pivot": [
+      0.3507,
+      1.9373,
+      -0.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Beacon_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.3507,
+      1.9373,
+      -0.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Beacon",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.9373,
+      -0.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Siren",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.8273,
+      -0.36
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Wheel_FL",
+      "Wheel_RL",
+      "Wheel_FR",
+      "Wheel_RR"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.4,
+     "loop": true,
+     "nodes": [
+      "Wheel_FL",
+      "Wheel_RL",
+      "Wheel_FR",
+      "Wheel_RR"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer_L",
+      "Steer_R",
+      "SteeringWheel"
+     ]
+    },
+    {
+     "name": "DoorsOpen",
+     "duration": 1,
+     "loop": false,
+     "nodes": [
+      "Door_FL",
+      "Door_FR",
+      "Door_RL",
+      "Door_RR"
+     ]
+    },
+    {
+     "name": "HoodOpen",
+     "duration": 1.2,
+     "loop": false,
+     "nodes": [
+      "Hood"
+     ]
+    },
+    {
+     "name": "TrunkOpen",
+     "duration": 1.2,
+     "loop": false,
+     "nodes": [
+      "Trunk"
+     ]
+    },
+    {
+     "name": "BeaconSpin",
+     "duration": 0.9,
+     "loop": true,
+     "nodes": [
+      "Beacon"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Rim",
+     "color": "#b9bcc0"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "Paint3",
+     "color": "#2a2c2e"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Paint2",
+     "color": "#1f3f8f"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Interior",
+     "color": "#2a2a2c"
+    },
+    {
+     "name": "BeaconBlue",
+     "color": "#2f6fd8"
+    },
+    {
+     "name": "Chrome",
+     "color": "#d4d7da"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-patrol-car",
+   "pack": "warlike-emergency-vehicles",
+   "packName": "WarLike Originals · Urgence",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld",
+    "detective"
+   ],
+   "tags": [
+    "véhicule",
+    "urgence",
+    "secours",
+    "gyrophare",
+    "police-suv",
+    "police",
+    "tout-terrain"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization",
+     "redline"
+    ],
+    "universe": "warlike-civilization",
+    "family": "emergency-vehicles",
+    "lot": "VEH.07",
+    "role": "police-suv"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 2416
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/emergency-vehicles/side/police-suv.png",
+     "width": 164,
+     "height": 80,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/emergency-vehicles/masks/side/police-suv.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/emergency-vehicles/top/police-suv.png",
+     "width": 74,
+     "height": 165,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/emergency-vehicles/masks/top/police-suv.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/emergency-vehicles/iso/police-suv.png",
+     "width": 156,
+     "height": 111,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/emergency-vehicles/masks/iso/police-suv.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-emergency-command-car",
+   "name": "Véhicule de commandement",
+   "category": "Vehicles",
+   "role": "command-car",
+   "glb": {
+    "url": "./assets/free/warlike/emergency-vehicles/command-car.glb",
+    "bytes": 309620,
+    "sha256": "505b6eaee91698ba03f2805189658840065a1b3e09edced86460759d916fce90",
+    "triangles": 5094
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/emergency-vehicles/lod1/command-car.glb",
+     "bytes": 165336,
+     "sha256": "e62e7e9a6065bdf200ccc73bbe7caa79672e14a964fe8b985df73dc7e7d0e19b",
+     "triangles": 2334
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/emergency-vehicles/lod2/command-car.glb",
+     "bytes": 106896,
+     "sha256": "62214987c8e93b6f7e535d586c387ca66f595ed0dd13d4aed27da9becd63d409",
+     "triangles": 1334
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/emergency-vehicles/damaged/command-car.glb",
+    "bytes": 252920,
+    "sha256": "84c5091363393ebf6909addab5af5c1a9978863d1e5b961b8be1005a00123c64"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/emergency-vehicles/damaged-light/command-car.glb",
+    "bytes": 305040,
+    "sha256": "975a91f23621cbddd1ae2b301865365a5529529b3a931b77746f7122bb2df4b9",
+    "triangles": 5006
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/emergency-vehicles/command-car.glb",
+     "sha256": "505b6eaee91698ba03f2805189658840065a1b3e09edced86460759d916fce90",
+     "triangles": 5094
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/emergency-vehicles/damaged-light/command-car.glb",
+     "sha256": "975a91f23621cbddd1ae2b301865365a5529529b3a931b77746f7122bb2df4b9",
+     "triangles": 5006
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/emergency-vehicles/damaged/command-car.glb",
+     "sha256": "84c5091363393ebf6909addab5af5c1a9978863d1e5b961b8be1005a00123c64",
+     "triangles": 4432
+    }
+   },
+   "size": {
+    "width": 2.26,
+    "height": 2.431,
+    "length": 5.767
+   },
+   "bounds": {
+    "min": [
+     -1.12,
+     0,
+     -2.8
+    ],
+    "max": [
+     1.14,
+     2.431,
+     2.967
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_L",
+     "parent": "Hull",
+     "pivot": [
+      0.8622,
+      0.38,
+      1.711
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_FL",
+     "parent": "Steer_L",
+     "pivot": [
+      0.8622,
+      0.38,
+      1.711
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_RL",
+     "parent": "Hull",
+     "pivot": [
+      0.8622,
+      0.38,
+      -1.539
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.8622,
+      0.38,
+      1.711
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_FR",
+     "parent": "Steer_R",
+     "pivot": [
+      -0.8622,
+      0.38,
+      1.711
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_RR",
+     "parent": "Hull",
+     "pivot": [
+      -0.8622,
+      0.38,
+      -1.539
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_FL",
+     "parent": "Hull",
+     "pivot": [
+      0.95,
+      0.32,
+      1.196
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_FR",
+     "parent": "Hull",
+     "pivot": [
+      -0.95,
+      0.32,
+      1.196
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_RL",
+     "parent": "Hull",
+     "pivot": [
+      0.95,
+      0.32,
+      0.02
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_RR",
+     "parent": "Hull",
+     "pivot": [
+      -0.95,
+      0.32,
+      0.02
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Hood",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.1,
+      1.276
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Trunk",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.68,
+      -2.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "SteeringWheel",
+     "parent": "Hull",
+     "pivot": [
+      0.4275,
+      1.04,
+      0.736
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0.4275,
+      0.62,
+      0.286
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passenger",
+     "parent": "Hull",
+     "pivot": [
+      -0.4275,
+      0.62,
+      0.286
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passengers",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.62,
+      -0.664
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0.475,
+      0.38,
+      -2.78
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.08,
+      -2.1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.42,
+      -2.8
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_L",
+     "parent": "Hull",
+     "pivot": [
+      0.589,
+      0.84,
+      2.75
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.589,
+      0.84,
+      2.75
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Beacon_L",
+     "parent": "Hull",
+     "pivot": [
+      0.342,
+      1.976,
+      -0.1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Beacon_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.342,
+      1.976,
+      -0.1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Beacon",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.976,
+      -0.1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Siren",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.866,
+      0.04
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Wheel_FL",
+      "Wheel_RL",
+      "Wheel_FR",
+      "Wheel_RR"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.4,
+     "loop": true,
+     "nodes": [
+      "Wheel_FL",
+      "Wheel_RL",
+      "Wheel_FR",
+      "Wheel_RR"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer_L",
+      "Steer_R",
+      "SteeringWheel"
+     ]
+    },
+    {
+     "name": "DoorsOpen",
+     "duration": 1,
+     "loop": false,
+     "nodes": [
+      "Door_FL",
+      "Door_FR",
+      "Door_RL",
+      "Door_RR"
+     ]
+    },
+    {
+     "name": "HoodOpen",
+     "duration": 1.2,
+     "loop": false,
+     "nodes": [
+      "Hood"
+     ]
+    },
+    {
+     "name": "TrunkOpen",
+     "duration": 1.2,
+     "loop": false,
+     "nodes": [
+      "Trunk"
+     ]
+    },
+    {
+     "name": "BeaconSpin",
+     "duration": 0.9,
+     "loop": true,
+     "nodes": [
+      "Beacon"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#c2261e"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Interior",
+     "color": "#2a2a2c"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Rim",
+     "color": "#b9bcc0"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "Paint3",
+     "color": "#2a2c2e"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Paint2",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Hazard",
+     "color": "#e0b020"
+    },
+    {
+     "name": "BeaconBlue",
+     "color": "#2f6fd8"
+    },
+    {
+     "name": "Chrome",
+     "color": "#d4d7da"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-patrol-car",
+   "pack": "warlike-emergency-vehicles",
+   "packName": "WarLike Originals · Urgence",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld",
+    "detective"
+   ],
+   "tags": [
+    "véhicule",
+    "urgence",
+    "secours",
+    "gyrophare",
+    "command-car",
+    "commandement"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization",
+     "redline"
+    ],
+    "universe": "warlike-civilization",
+    "family": "emergency-vehicles",
+    "lot": "VEH.07",
+    "role": "command-car"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 2334
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/emergency-vehicles/side/command-car.png",
+     "width": 184,
+     "height": 81,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/emergency-vehicles/masks/side/command-car.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/emergency-vehicles/top/command-car.png",
+     "width": 72,
+     "height": 185,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/emergency-vehicles/masks/top/command-car.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/emergency-vehicles/iso/command-car.png",
+     "width": 169,
+     "height": 114,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/emergency-vehicles/masks/iso/command-car.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-emergency-police-van",
+   "name": "Fourgon cellulaire",
+   "category": "Vehicles",
+   "role": "police-van",
+   "glb": {
+    "url": "./assets/free/warlike/emergency-vehicles/police-van.glb",
+    "bytes": 271384,
+    "sha256": "d61304b8c5732aa2263293d87bc96df7f40f9cbd5ea83b170f1ab29091a5dd29",
+    "triangles": 4180
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/emergency-vehicles/lod1/police-van.glb",
+     "bytes": 149328,
+     "sha256": "b7a423e4689c8b0fe4602c92936f95e59b6965915af881da0b08e09d079bf360",
+     "triangles": 1848
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/emergency-vehicles/lod2/police-van.glb",
+     "bytes": 85952,
+     "sha256": "197960e1976fb72e86de6772c2a9049a8a3eea7bdc8d32ac114bfa2d89c5264c",
+     "triangles": 952
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/emergency-vehicles/damaged/police-van.glb",
+    "bytes": 242480,
+    "sha256": "e9ba72854ffbbb3c493c5b14ae599d860e0df0bc08e6cc656cb0a5010fc37cd6"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/emergency-vehicles/damaged-light/police-van.glb",
+    "bytes": 268812,
+    "sha256": "31d673126f90b18e89d9c72801a2f11b96e68a3de274679c86961b21935a0565",
+    "triangles": 4144
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/emergency-vehicles/police-van.glb",
+     "sha256": "d61304b8c5732aa2263293d87bc96df7f40f9cbd5ea83b170f1ab29091a5dd29",
+     "triangles": 4180
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/emergency-vehicles/damaged-light/police-van.glb",
+     "sha256": "31d673126f90b18e89d9c72801a2f11b96e68a3de274679c86961b21935a0565",
+     "triangles": 4144
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/emergency-vehicles/damaged/police-van.glb",
+     "sha256": "e9ba72854ffbbb3c493c5b14ae599d860e0df0bc08e6cc656cb0a5010fc37cd6",
+     "triangles": 3992
+    }
+   },
+   "size": {
+    "width": 2.53,
+    "height": 2.921,
+    "length": 5.701
+   },
+   "bounds": {
+    "min": [
+     -1.265,
+     -0.02,
+     -2.84
+    ],
+    "max": [
+     1.265,
+     2.901,
+     2.861
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_L",
+     "parent": "Hull",
+     "pivot": [
+      0.97,
+      0.34,
+      1.37
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.97,
+      0.34,
+      1.37
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_L",
+     "parent": "Hull",
+     "pivot": [
+      0.72,
+      0.64,
+      2.9
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.72,
+      0.64,
+      2.9
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "SteeringWheel",
+     "parent": "Hull",
+     "pivot": [
+      0.485,
+      1.27,
+      1.26
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0.485,
+      0.94,
+      0.84
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passenger",
+     "parent": "Hull",
+     "pivot": [
+      -0.485,
+      0.94,
+      0.84
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.485,
+      1.65,
+      0.79
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Steer_L",
+     "parent": "Hull",
+     "pivot": [
+      0.88,
+      0.35,
+      1.7
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_L1",
+     "parent": "Steer_L",
+     "pivot": [
+      0.88,
+      0.35,
+      1.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.88,
+      0.35,
+      1.7
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_R1",
+     "parent": "Steer_R",
+     "pivot": [
+      -0.88,
+      0.35,
+      1.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L2",
+     "parent": "Hull",
+     "pivot": [
+      0.88,
+      0.35,
+      -1.55
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R2",
+     "parent": "Hull",
+     "pivot": [
+      -0.88,
+      0.35,
+      -1.55
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_Slide",
+     "parent": "Hull",
+     "pivot": [
+      -0.97,
+      0.34,
+      0.22
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "RearDoor_L",
+     "parent": "Hull",
+     "pivot": [
+      0.97,
+      0.34,
+      -2.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "RearDoor_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.97,
+      0.34,
+      -2.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.44,
+      -1.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0.582,
+      0.3,
+      -2.76
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.34,
+      -2.84
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Beacon_L",
+     "parent": "Hull",
+     "pivot": [
+      0.4408,
+      2.45,
+      1.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Beacon_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.4408,
+      2.45,
+      1.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Beacon",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.45,
+      1.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Siren",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.34,
+      1.34
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_R1",
+      "Wheel_L2",
+      "Wheel_R2"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.4,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_R1",
+      "Wheel_L2",
+      "Wheel_R2"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer_L",
+      "Steer_R",
+      "SteeringWheel"
+     ]
+    },
+    {
+     "name": "DoorsOpen",
+     "duration": 1,
+     "loop": false,
+     "nodes": [
+      "Door_L",
+      "Door_R"
+     ]
+    },
+    {
+     "name": "SideDoorOpen",
+     "duration": 1.2,
+     "loop": false,
+     "nodes": [
+      "Door_Slide"
+     ]
+    },
+    {
+     "name": "RearDoorsOpen",
+     "duration": 1.2,
+     "loop": false,
+     "nodes": [
+      "RearDoor_L",
+      "RearDoor_R"
+     ]
+    },
+    {
+     "name": "BeaconSpin",
+     "duration": 0.9,
+     "loop": true,
+     "nodes": [
+      "Beacon"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#1f3f8f"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Paint3",
+     "color": "#2a2c2e"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Hazard",
+     "color": "#e0b020"
+    },
+    {
+     "name": "Interior",
+     "color": "#2a2a2c"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Rim",
+     "color": "#b9bcc0"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Paint2",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "BeaconBlue",
+     "color": "#2f6fd8"
+    },
+    {
+     "name": "Chrome",
+     "color": "#d4d7da"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-police-van",
+   "pack": "warlike-emergency-vehicles",
+   "packName": "WarLike Originals · Urgence",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld",
+    "detective"
+   ],
+   "tags": [
+    "véhicule",
+    "urgence",
+    "secours",
+    "gyrophare",
+    "police-van",
+    "police",
+    "transport"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization",
+     "redline"
+    ],
+    "universe": "warlike-civilization",
+    "family": "emergency-vehicles",
+    "lot": "VEH.07",
+    "role": "police-van"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 1848
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/emergency-vehicles/side/police-van.png",
+     "width": 182,
+     "height": 96,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/emergency-vehicles/masks/side/police-van.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/emergency-vehicles/top/police-van.png",
+     "width": 82,
+     "height": 182,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/emergency-vehicles/masks/top/police-van.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/emergency-vehicles/iso/police-van.png",
+     "width": 172,
+     "height": 141,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/emergency-vehicles/masks/iso/police-van.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-emergency-police-motorcycle",
+   "name": "Moto de police",
+   "category": "Vehicles",
+   "role": "police-motorcycle",
+   "glb": {
+    "url": "./assets/free/warlike/emergency-vehicles/police-motorcycle.glb",
+    "bytes": 402200,
+    "sha256": "89bb2d40db4f628f562d5b3b572085da7a8f4631560425cede30930562ed0468",
+    "triangles": 8830
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/emergency-vehicles/lod1/police-motorcycle.glb",
+     "bytes": 173636,
+     "sha256": "4d531c37b010b8bcdd16b4ece48e4be8e70bfe2bfa3db4740c4fdd04859422b6",
+     "triangles": 3184
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/emergency-vehicles/lod2/police-motorcycle.glb",
+     "bytes": 88204,
+     "sha256": "fa059249da1160774bf1cf81e5a2e62c6ec6cc74ce1b4ddc94c1aafbf2a92028",
+     "triangles": 1514
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/emergency-vehicles/damaged/police-motorcycle.glb",
+    "bytes": 386156,
+    "sha256": "ebb161dc709e791088dfd6950d74cdcdf2cf87ebd300944deb90ea123fece3b7"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/emergency-vehicles/damaged-light/police-motorcycle.glb",
+    "bytes": 406672,
+    "sha256": "d458a8d04a2e77f5f52f88642026ed59a68a1d5be66aed0f5c40ba0e2f1482a2",
+    "triangles": 8830
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/emergency-vehicles/police-motorcycle.glb",
+     "sha256": "89bb2d40db4f628f562d5b3b572085da7a8f4631560425cede30930562ed0468",
+     "triangles": 8830
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/emergency-vehicles/damaged-light/police-motorcycle.glb",
+     "sha256": "d458a8d04a2e77f5f52f88642026ed59a68a1d5be66aed0f5c40ba0e2f1482a2",
+     "triangles": 8830
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/emergency-vehicles/damaged/police-motorcycle.glb",
+     "sha256": "ebb161dc709e791088dfd6950d74cdcdf2cf87ebd300944deb90ea123fece3b7",
+     "triangles": 8742
+    }
+   },
+   "size": {
+    "width": 0.84,
+    "height": 2.058,
+    "length": 2.379
+   },
+   "bounds": {
+    "min": [
+     -0.42,
+     0.002,
+     -1.195
+    ],
+    "max": [
+     0.42,
+     2.061,
+     1.184
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.04,
+      0.4309
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_F",
+     "parent": "Steer",
+     "pivot": [
+      0,
+      0.32,
+      0.83
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Hand_R",
+     "parent": "Steer",
+     "pivot": [
+      -0.4,
+      1.1875,
+      0.0824
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Hand_L",
+     "parent": "Steer",
+     "pivot": [
+      0.4,
+      1.1875,
+      0.0824
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Wheel_R",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.31,
+      -0.83
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.98,
+      0.9309
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0.22,
+      0.31,
+      -1.17
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Foot_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.2,
+      0.35,
+      0.16
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Foot_L",
+     "parent": "Hull",
+     "pivot": [
+      0.2,
+      0.35,
+      0.16
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Kickstand",
+     "parent": "Hull",
+     "pivot": [
+      -0.13,
+      0.2325,
+      -0.14
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Rider",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.76,
+      -0.1968
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Pillion",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.84,
+      -0.558
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Chase",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.62,
+      -3.43
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.34,
+      -0.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Beacon",
+     "parent": "Hull",
+     "pivot": [
+      0.24,
+      1.75,
+      -1.02
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Beacon_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.3,
+      1,
+      1.04
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Beacon_L",
+     "parent": "Hull",
+     "pivot": [
+      0.3,
+      1,
+      1.04
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Siren",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.9,
+      1.1
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 0.6,
+     "loop": true,
+     "nodes": [
+      "Wheel_F",
+      "Wheel_R"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.4,
+     "loop": true,
+     "nodes": [
+      "Wheel_F",
+      "Wheel_R"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer"
+     ]
+    },
+    {
+     "name": "KickstandDown",
+     "duration": 0.3,
+     "loop": false,
+     "nodes": [
+      "Kickstand"
+     ]
+    },
+    {
+     "name": "BeaconSpin",
+     "duration": 0.9,
+     "loop": true,
+     "nodes": [
+      "Beacon"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Rim",
+     "color": "#b9bcc0"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Carbon",
+     "color": "#1b1c1e"
+    },
+    {
+     "name": "Chrome",
+     "color": "#d4d7da"
+    },
+    {
+     "name": "Paint2",
+     "color": "#1f3f8f"
+    },
+    {
+     "name": "Paint1",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Engine",
+     "color": "#5a5d61"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Seat",
+     "color": "#232325"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "BeaconBlue",
+     "color": "#2f6fd8"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-police-motorcycle",
+   "pack": "warlike-emergency-vehicles",
+   "packName": "WarLike Originals · Urgence",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld",
+    "detective"
+   ],
+   "tags": [
+    "véhicule",
+    "urgence",
+    "secours",
+    "gyrophare",
+    "police-motorcycle",
+    "police",
+    "moto"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization",
+     "redline"
+    ],
+    "universe": "warlike-civilization",
+    "family": "emergency-vehicles",
+    "lot": "VEH.07",
+    "role": "police-motorcycle"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 3184
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/emergency-vehicles/side/police-motorcycle.png",
+     "width": 77,
+     "height": 66,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/emergency-vehicles/masks/side/police-motorcycle.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/emergency-vehicles/top/police-motorcycle.png",
+     "width": 27,
+     "height": 77,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/emergency-vehicles/masks/top/police-motorcycle.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/emergency-vehicles/iso/police-motorcycle.png",
+     "width": 64,
+     "height": 81,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/emergency-vehicles/masks/iso/police-motorcycle.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-emergency-ambulance",
+   "name": "Ambulance fourgon",
+   "category": "Vehicles",
+   "role": "ambulance",
+   "glb": {
+    "url": "./assets/free/warlike/emergency-vehicles/ambulance.glb",
+    "bytes": 264064,
+    "sha256": "40cc1b111b12a852c0b81a3a3318705a1f955888e3a0e84bb82dfcf957e78be5",
+    "triangles": 4116
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/emergency-vehicles/lod1/ambulance.glb",
+     "bytes": 139412,
+     "sha256": "ad86a4a8d5b1351bb068a7b5fde372e9b3a9f9ce4a1eaad2dbd77a3f0a3714b0",
+     "triangles": 1732
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/emergency-vehicles/lod2/ambulance.glb",
+     "bytes": 85260,
+     "sha256": "afc9a7257d799b4edd44711f676f9c33dfff2a53b2553283b18cc06a338fe860",
+     "triangles": 952
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/emergency-vehicles/damaged/ambulance.glb",
+    "bytes": 190964,
+    "sha256": "c281e9b4d7c1fb25ac7d28b6d10ff047db148ffd8d981dd322711a834b54869d"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/emergency-vehicles/damaged-light/ambulance.glb",
+    "bytes": 255976,
+    "sha256": "55db328e08ad1f0cd16dd8c27d2e9e1e96a7e9658ff77d9ca06e87b76e86d16a",
+    "triangles": 4004
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/emergency-vehicles/ambulance.glb",
+     "sha256": "40cc1b111b12a852c0b81a3a3318705a1f955888e3a0e84bb82dfcf957e78be5",
+     "triangles": 4116
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/emergency-vehicles/damaged-light/ambulance.glb",
+     "sha256": "55db328e08ad1f0cd16dd8c27d2e9e1e96a7e9658ff77d9ca06e87b76e86d16a",
+     "triangles": 4004
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/emergency-vehicles/damaged/ambulance.glb",
+     "sha256": "c281e9b4d7c1fb25ac7d28b6d10ff047db148ffd8d981dd322711a834b54869d",
+     "triangles": 3148
+    }
+   },
+   "size": {
+    "width": 2.53,
+    "height": 3.371,
+    "length": 6.181
+   },
+   "bounds": {
+    "min": [
+     -1.265,
+     -0.02,
+     -3.07
+    ],
+    "max": [
+     1.265,
+     3.351,
+     3.111
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_L",
+     "parent": "Hull",
+     "pivot": [
+      0.97,
+      0.34,
+      1.62
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.97,
+      0.34,
+      1.62
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_L",
+     "parent": "Hull",
+     "pivot": [
+      0.72,
+      0.64,
+      3.15
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.72,
+      0.64,
+      3.15
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "SteeringWheel",
+     "parent": "Hull",
+     "pivot": [
+      0.485,
+      1.27,
+      1.51
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0.485,
+      0.94,
+      1.09
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passenger",
+     "parent": "Hull",
+     "pivot": [
+      -0.485,
+      0.94,
+      1.09
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.485,
+      1.65,
+      1.04
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Steer_L",
+     "parent": "Hull",
+     "pivot": [
+      0.88,
+      0.35,
+      1.95
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_L1",
+     "parent": "Steer_L",
+     "pivot": [
+      0.88,
+      0.35,
+      1.95
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.88,
+      0.35,
+      1.95
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_R1",
+     "parent": "Steer_R",
+     "pivot": [
+      -0.88,
+      0.35,
+      1.95
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L2",
+     "parent": "Hull",
+     "pivot": [
+      0.88,
+      0.35,
+      -1.8
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R2",
+     "parent": "Hull",
+     "pivot": [
+      -0.88,
+      0.35,
+      -1.8
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_Slide",
+     "parent": "Hull",
+     "pivot": [
+      -0.97,
+      0.34,
+      0.47
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "RearDoor_L",
+     "parent": "Hull",
+     "pivot": [
+      0.97,
+      0.34,
+      -2.95
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "RearDoor_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.97,
+      0.34,
+      -2.95
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.44,
+      -1.55
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0.582,
+      0.3,
+      -3.01
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.34,
+      -3.09
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Beacon_L",
+     "parent": "Hull",
+     "pivot": [
+      0.3293,
+      2.9,
+      1.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Beacon_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.3293,
+      2.9,
+      1.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Beacon",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.9,
+      1.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Siren",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.79,
+      1.34
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_R1",
+      "Wheel_L2",
+      "Wheel_R2"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.4,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_R1",
+      "Wheel_L2",
+      "Wheel_R2"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer_L",
+      "Steer_R",
+      "SteeringWheel"
+     ]
+    },
+    {
+     "name": "DoorsOpen",
+     "duration": 1,
+     "loop": false,
+     "nodes": [
+      "Door_L",
+      "Door_R"
+     ]
+    },
+    {
+     "name": "SideDoorOpen",
+     "duration": 1.2,
+     "loop": false,
+     "nodes": [
+      "Door_Slide"
+     ]
+    },
+    {
+     "name": "RearDoorsOpen",
+     "duration": 1.2,
+     "loop": false,
+     "nodes": [
+      "RearDoor_L",
+      "RearDoor_R"
+     ]
+    },
+    {
+     "name": "BeaconSpin",
+     "duration": 0.9,
+     "loop": true,
+     "nodes": [
+      "Beacon"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Paint3",
+     "color": "#2a2c2e"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Hazard",
+     "color": "#e0b020"
+    },
+    {
+     "name": "Interior",
+     "color": "#2a2a2c"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Rim",
+     "color": "#b9bcc0"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Paint2",
+     "color": "#d9661f"
+    },
+    {
+     "name": "BeaconBlue",
+     "color": "#2f6fd8"
+    },
+    {
+     "name": "Chrome",
+     "color": "#d4d7da"
+    },
+    {
+     "name": "Alu",
+     "color": "#c3c7cb"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-police-van",
+   "pack": "warlike-emergency-vehicles",
+   "packName": "WarLike Originals · Urgence",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld",
+    "detective"
+   ],
+   "tags": [
+    "véhicule",
+    "urgence",
+    "secours",
+    "gyrophare",
+    "ambulance",
+    "médical"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization",
+     "redline"
+    ],
+    "universe": "warlike-civilization",
+    "family": "emergency-vehicles",
+    "lot": "VEH.07",
+    "role": "ambulance"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 1732
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/emergency-vehicles/side/ambulance.png",
+     "width": 198,
+     "height": 111,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/emergency-vehicles/masks/side/ambulance.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/emergency-vehicles/top/ambulance.png",
+     "width": 82,
+     "height": 198,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/emergency-vehicles/masks/top/ambulance.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/emergency-vehicles/iso/ambulance.png",
+     "width": 182,
+     "height": 160,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/emergency-vehicles/masks/iso/ambulance.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-emergency-rescue-ambulance",
+   "name": "Ambulance à cellule",
+   "category": "Vehicles",
+   "role": "ambulance",
+   "glb": {
+    "url": "./assets/free/warlike/emergency-vehicles/rescue-ambulance.glb",
+    "bytes": 271980,
+    "sha256": "3f48209a597b92d8005bc6f9a49f966bc61d4046fb90f204eb2932159cec8f2b",
+    "triangles": 4324
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/emergency-vehicles/lod1/rescue-ambulance.glb",
+     "bytes": 157696,
+     "sha256": "3376cf98f8954630785fee544ccebf32cee71a5f19a5f205a373a0c5036e4320",
+     "triangles": 2064
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/emergency-vehicles/lod2/rescue-ambulance.glb",
+     "bytes": 83832,
+     "sha256": "a556ea8fc9013f265bed3db775afa079e2a8462bfbd0ffe0b0c4035ac5ef98cf",
+     "triangles": 968
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/emergency-vehicles/damaged/rescue-ambulance.glb",
+    "bytes": 216744,
+    "sha256": "27fb2493ab9f23be80cd0f78e79ea8032e6825e498f782723084226a981e2f05"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/emergency-vehicles/damaged-light/rescue-ambulance.glb",
+    "bytes": 230820,
+    "sha256": "fe05839b0beee8d16d3e545fdd6a5240b373deb79047aba6f89494baaae30879",
+    "triangles": 3568
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/emergency-vehicles/rescue-ambulance.glb",
+     "sha256": "3f48209a597b92d8005bc6f9a49f966bc61d4046fb90f204eb2932159cec8f2b",
+     "triangles": 4324
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/emergency-vehicles/damaged-light/rescue-ambulance.glb",
+     "sha256": "fe05839b0beee8d16d3e545fdd6a5240b373deb79047aba6f89494baaae30879",
+     "triangles": 3568
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/emergency-vehicles/damaged/rescue-ambulance.glb",
+     "sha256": "27fb2493ab9f23be80cd0f78e79ea8032e6825e498f782723084226a981e2f05",
+     "triangles": 3568
+    }
+   },
+   "size": {
+    "width": 2.627,
+    "height": 3.602,
+    "length": 7.011
+   },
+   "bounds": {
+    "min": [
+     -1.313,
+     -0.001,
+     -3.55
+    ],
+    "max": [
+     1.313,
+     3.601,
+     3.461
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_L",
+     "parent": "Hull",
+     "pivot": [
+      1.0185,
+      0.36,
+      1.97
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.0185,
+      0.36,
+      1.97
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_L",
+     "parent": "Hull",
+     "pivot": [
+      0.756,
+      0.66,
+      3.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.756,
+      0.66,
+      3.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "SteeringWheel",
+     "parent": "Hull",
+     "pivot": [
+      0.5092,
+      1.27,
+      1.86
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0.5092,
+      0.96,
+      1.44
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passenger",
+     "parent": "Hull",
+     "pivot": [
+      -0.5092,
+      0.96,
+      1.44
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.5092,
+      1.65,
+      1.39
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Steer_L",
+     "parent": "Hull",
+     "pivot": [
+      1.02,
+      0.36,
+      2.3
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_L1",
+     "parent": "Steer_L",
+     "pivot": [
+      1.02,
+      0.36,
+      2.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.02,
+      0.36,
+      2.3
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_R1",
+     "parent": "Steer_R",
+     "pivot": [
+      -1.02,
+      0.36,
+      2.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L2",
+     "parent": "Hull",
+     "pivot": [
+      1.02,
+      0.36,
+      -1.8
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R2",
+     "parent": "Hull",
+     "pivot": [
+      -1.02,
+      0.36,
+      -1.8
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "RearDoor_L",
+     "parent": "Hull",
+     "pivot": [
+      1.15,
+      0.75,
+      -3.28
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "RearDoor_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.15,
+      0.75,
+      -3.28
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.81,
+      -1.19
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Beacon_L",
+     "parent": "Hull",
+     "pivot": [
+      0.42,
+      2.35,
+      1.8
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Beacon_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.42,
+      2.35,
+      1.8
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Beacon",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.35,
+      1.8
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Siren",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.24,
+      1.94
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Patient",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.25,
+      -1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0.8,
+      0.3,
+      -3.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.4,
+      -3.4
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_R1",
+      "Wheel_L2",
+      "Wheel_R2"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.4,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_R1",
+      "Wheel_L2",
+      "Wheel_R2"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer_L",
+      "Steer_R",
+      "SteeringWheel"
+     ]
+    },
+    {
+     "name": "DoorsOpen",
+     "duration": 1,
+     "loop": false,
+     "nodes": [
+      "Door_L",
+      "Door_R"
+     ]
+    },
+    {
+     "name": "RearDoorsOpen",
+     "duration": 1.2,
+     "loop": false,
+     "nodes": [
+      "RearDoor_L",
+      "RearDoor_R"
+     ]
+    },
+    {
+     "name": "BeaconSpin",
+     "duration": 0.9,
+     "loop": true,
+     "nodes": [
+      "Beacon"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Paint3",
+     "color": "#2a2c2e"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Hazard",
+     "color": "#e0b020"
+    },
+    {
+     "name": "Interior",
+     "color": "#2a2a2c"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Rim",
+     "color": "#b9bcc0"
+    },
+    {
+     "name": "Alu",
+     "color": "#c3c7cb"
+    },
+    {
+     "name": "Paint2",
+     "color": "#c2261e"
+    },
+    {
+     "name": "BeaconBlue",
+     "color": "#2f6fd8"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Chrome",
+     "color": "#d4d7da"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-rescue-ambulance",
+   "pack": "warlike-emergency-vehicles",
+   "packName": "WarLike Originals · Urgence",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld",
+    "detective"
+   ],
+   "tags": [
+    "véhicule",
+    "urgence",
+    "secours",
+    "gyrophare",
+    "ambulance",
+    "médical"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization",
+     "redline"
+    ],
+    "universe": "warlike-civilization",
+    "family": "emergency-vehicles",
+    "lot": "VEH.07",
+    "role": "ambulance"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 2064
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/emergency-vehicles/side/rescue-ambulance.png",
+     "width": 224,
+     "height": 119,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/emergency-vehicles/masks/side/rescue-ambulance.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/emergency-vehicles/top/rescue-ambulance.png",
+     "width": 84,
+     "height": 224,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/emergency-vehicles/masks/top/rescue-ambulance.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/emergency-vehicles/iso/rescue-ambulance.png",
+     "width": 204,
+     "height": 175,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/emergency-vehicles/masks/iso/rescue-ambulance.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-emergency-fire-engine",
+   "name": "Fourgon-pompe",
+   "category": "Vehicles",
+   "role": "fire-engine",
+   "glb": {
+    "url": "./assets/free/warlike/emergency-vehicles/fire-engine.glb",
+    "bytes": 367820,
+    "sha256": "2e6fade06805a0718650742f26ebe9b80b374e966e58173ae8c8a581d2b68162",
+    "triangles": 6056
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/emergency-vehicles/lod1/fire-engine.glb",
+     "bytes": 205304,
+     "sha256": "2a417e62d0c400d01f72fb5504b4908030fc51823fb50fc40863ccc965de3ed7",
+     "triangles": 2820
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/emergency-vehicles/lod2/fire-engine.glb",
+     "bytes": 89088,
+     "sha256": "4fb23f3b40c728960792338da41b7e6c03f18d983df3b4c8daf7ce15d6b2286c",
+     "triangles": 1032
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/emergency-vehicles/damaged/fire-engine.glb",
+    "bytes": 299280,
+    "sha256": "8e3bd89c5c5b8689f88716b9352dfca21d9b099f4193cd7ac06734eaa9eac8ee"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/emergency-vehicles/damaged-light/fire-engine.glb",
+    "bytes": 359184,
+    "sha256": "34dcf0542c29454cf95b9a9286711c32b302a21b52ab5b527ba501999336cd95",
+    "triangles": 5904
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/emergency-vehicles/fire-engine.glb",
+     "sha256": "2e6fade06805a0718650742f26ebe9b80b374e966e58173ae8c8a581d2b68162",
+     "triangles": 6056
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/emergency-vehicles/damaged-light/fire-engine.glb",
+     "sha256": "34dcf0542c29454cf95b9a9286711c32b302a21b52ab5b527ba501999336cd95",
+     "triangles": 5904
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/emergency-vehicles/damaged/fire-engine.glb",
+     "sha256": "8e3bd89c5c5b8689f88716b9352dfca21d9b099f4193cd7ac06734eaa9eac8ee",
+     "triangles": 5040
+    }
+   },
+   "size": {
+    "width": 3.015,
+    "height": 3.371,
+    "length": 8.545
+   },
+   "bounds": {
+    "min": [
+     -1.507,
+     -0.002,
+     -4.27
+    ],
+    "max": [
+     1.507,
+     3.369,
+     4.275
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_L",
+     "parent": "Hull",
+     "pivot": [
+      1.2125,
+      0.95,
+      3.82
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.2125,
+      0.95,
+      3.82
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_L",
+     "parent": "Hull",
+     "pivot": [
+      0.9,
+      1.25,
+      4.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.9,
+      1.25,
+      4.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "SteeringWheel",
+     "parent": "Hull",
+     "pivot": [
+      0.6062,
+      1.995,
+      3.71
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0.6062,
+      1.55,
+      3.29
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passenger",
+     "parent": "Hull",
+     "pivot": [
+      -0.6062,
+      1.55,
+      3.29
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.6062,
+      2.375,
+      3.24
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Steer_L",
+     "parent": "Hull",
+     "pivot": [
+      1.1,
+      0.52,
+      2.7
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_L1",
+     "parent": "Steer_L",
+     "pivot": [
+      1.1,
+      0.52,
+      2.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.1,
+      0.52,
+      2.7
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_R1",
+     "parent": "Steer_R",
+     "pivot": [
+      -1.1,
+      0.52,
+      2.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L2",
+     "parent": "Hull",
+     "pivot": [
+      1.1,
+      0.52,
+      -2.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R2",
+     "parent": "Hull",
+     "pivot": [
+      -1.1,
+      0.52,
+      -2.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.65,
+      -4.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Beacon_L",
+     "parent": "Hull",
+     "pivot": [
+      0.56,
+      3.15,
+      3.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Beacon_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.56,
+      3.15,
+      3.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Beacon",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.15,
+      3.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Siren",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.04,
+      3.34
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Monitor",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.9,
+      0.24
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Nozzle",
+     "parent": "Monitor",
+     "pivot": [
+      0,
+      3.32,
+      1.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0.95,
+      0.75,
+      -2.1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.35,
+      -1.605
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_R1",
+      "Wheel_L2",
+      "Wheel_R2"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.4,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_R1",
+      "Wheel_L2",
+      "Wheel_R2"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer_L",
+      "Steer_R",
+      "SteeringWheel"
+     ]
+    },
+    {
+     "name": "DoorsOpen",
+     "duration": 1,
+     "loop": false,
+     "nodes": [
+      "Door_L",
+      "Door_R"
+     ]
+    },
+    {
+     "name": "MonitorSweep",
+     "duration": 6,
+     "loop": true,
+     "nodes": [
+      "Monitor"
+     ]
+    },
+    {
+     "name": "BeaconSpin",
+     "duration": 0.9,
+     "loop": true,
+     "nodes": [
+      "Beacon"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#c2261e"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Paint3",
+     "color": "#2a2c2e"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Hazard",
+     "color": "#e0b020"
+    },
+    {
+     "name": "Interior",
+     "color": "#2a2a2c"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Rim",
+     "color": "#b9bcc0"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "BeaconBlue",
+     "color": "#2f6fd8"
+    },
+    {
+     "name": "Chrome",
+     "color": "#d4d7da"
+    },
+    {
+     "name": "Paint2",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "Alu",
+     "color": "#c3c7cb"
+    },
+    {
+     "name": "Canvas",
+     "color": "#6a6a4a"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-fire-engine",
+   "pack": "warlike-emergency-vehicles",
+   "packName": "WarLike Originals · Urgence",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld",
+    "detective"
+   ],
+   "tags": [
+    "véhicule",
+    "urgence",
+    "secours",
+    "gyrophare",
+    "fire-engine",
+    "pompiers",
+    "incendie"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization",
+     "redline"
+    ],
+    "universe": "warlike-civilization",
+    "family": "emergency-vehicles",
+    "lot": "VEH.07",
+    "role": "fire-engine"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 2820
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/emergency-vehicles/side/fire-engine.png",
+     "width": 274,
+     "height": 111,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/emergency-vehicles/masks/side/fire-engine.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/emergency-vehicles/top/fire-engine.png",
+     "width": 96,
+     "height": 274,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/emergency-vehicles/masks/top/fire-engine.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/emergency-vehicles/iso/fire-engine.png",
+     "width": 247,
+     "height": 187,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/emergency-vehicles/masks/iso/fire-engine.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-emergency-ladder-truck",
+   "name": "Échelle aérienne",
+   "category": "Vehicles",
+   "role": "ladder-truck",
+   "glb": {
+    "url": "./assets/free/warlike/emergency-vehicles/ladder-truck.glb",
+    "bytes": 532976,
+    "sha256": "296aa57fe2dec9290a0272f0d4b2f6e433ae61523312bb85b0a6d37e4495fdcd",
+    "triangles": 9492
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/emergency-vehicles/lod1/ladder-truck.glb",
+     "bytes": 254480,
+     "sha256": "4f2d3c4be72ead4e453931c6444c08d97adf13a3dcdfc794819c3503ecdc037c",
+     "triangles": 3692
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/emergency-vehicles/lod2/ladder-truck.glb",
+     "bytes": 147240,
+     "sha256": "2537859100983192874029fba9f4b4119262ac7bff64a11414a96e848faba6d4",
+     "triangles": 1860
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/emergency-vehicles/damaged/ladder-truck.glb",
+    "bytes": 501500,
+    "sha256": "4e33b6458425311b82e74cf862e932168b8b6520e4219ccf489957da7ef0204f"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/emergency-vehicles/damaged-light/ladder-truck.glb",
+    "bytes": 530620,
+    "sha256": "a90273639b0a83cf5424fd9d24cb3a22e50772cf5c9839f1b5e7a67550a70ab3",
+    "triangles": 9436
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/emergency-vehicles/ladder-truck.glb",
+     "sha256": "296aa57fe2dec9290a0272f0d4b2f6e433ae61523312bb85b0a6d37e4495fdcd",
+     "triangles": 9492
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/emergency-vehicles/damaged-light/ladder-truck.glb",
+     "sha256": "a90273639b0a83cf5424fd9d24cb3a22e50772cf5c9839f1b5e7a67550a70ab3",
+     "triangles": 9436
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/emergency-vehicles/damaged/ladder-truck.glb",
+     "sha256": "4e33b6458425311b82e74cf862e932168b8b6520e4219ccf489957da7ef0204f",
+     "triangles": 9380
+    }
+   },
+   "size": {
+    "width": 3.015,
+    "height": 3.602,
+    "length": 10.955
+   },
+   "bounds": {
+    "min": [
+     -1.507,
+     -0.002,
+     -5.25
+    ],
+    "max": [
+     1.507,
+     3.6,
+     5.705
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_L",
+     "parent": "Hull",
+     "pivot": [
+      1.2125,
+      0.95,
+      4.92
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.2125,
+      0.95,
+      4.92
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_L",
+     "parent": "Hull",
+     "pivot": [
+      0.9,
+      1.25,
+      5.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.9,
+      1.25,
+      5.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "SteeringWheel",
+     "parent": "Hull",
+     "pivot": [
+      0.6062,
+      1.995,
+      4.81
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0.6062,
+      1.55,
+      4.39
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passenger",
+     "parent": "Hull",
+     "pivot": [
+      -0.6062,
+      1.55,
+      4.39
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.6062,
+      2.375,
+      4.34
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Steer_L",
+     "parent": "Hull",
+     "pivot": [
+      1.1,
+      0.52,
+      3.8
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_L1",
+     "parent": "Steer_L",
+     "pivot": [
+      1.1,
+      0.52,
+      3.8
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.1,
+      0.52,
+      3.8
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_R1",
+     "parent": "Steer_R",
+     "pivot": [
+      -1.1,
+      0.52,
+      3.8
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L2",
+     "parent": "Hull",
+     "pivot": [
+      1.1,
+      0.52,
+      -2.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R2",
+     "parent": "Hull",
+     "pivot": [
+      -1.1,
+      0.52,
+      -2.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L3",
+     "parent": "Hull",
+     "pivot": [
+      1.1,
+      0.52,
+      -3.9
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R3",
+     "parent": "Hull",
+     "pivot": [
+      -1.1,
+      0.52,
+      -3.9
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.65,
+      -5.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Beacon_L",
+     "parent": "Hull",
+     "pivot": [
+      0.56,
+      3.15,
+      4.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Beacon_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.56,
+      3.15,
+      4.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Beacon",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.15,
+      4.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Siren",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.04,
+      4.44
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Outrigger_L1",
+     "parent": "Hull",
+     "pivot": [
+      1.25,
+      0.85,
+      2.84
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Outrigger_L2",
+     "parent": "Hull",
+     "pivot": [
+      1.25,
+      0.85,
+      -4.85
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Outrigger_R1",
+     "parent": "Hull",
+     "pivot": [
+      -1.25,
+      0.85,
+      2.84
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Outrigger_R2",
+     "parent": "Hull",
+     "pivot": [
+      -1.25,
+      0.85,
+      -4.85
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Turntable",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.85,
+      -3.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Ladder",
+     "parent": "Turntable",
+     "pivot": [
+      0,
+      2.6,
+      -3.8
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "LadderExt",
+     "parent": "Ladder",
+     "pivot": [
+      0,
+      2.6,
+      3.9
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Basket",
+     "parent": "LadderExt",
+     "pivot": [
+      0,
+      2.6,
+      4.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Basket",
+     "parent": "Basket",
+     "pivot": [
+      0,
+      2.6,
+      5.25
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0.95,
+      0.75,
+      -3.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.35,
+      -1.055
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_R1",
+      "Wheel_L2",
+      "Wheel_R2",
+      "Wheel_L3",
+      "Wheel_R3"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.4,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_R1",
+      "Wheel_L2",
+      "Wheel_R2",
+      "Wheel_L3",
+      "Wheel_R3"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer_L",
+      "Steer_R",
+      "SteeringWheel"
+     ]
+    },
+    {
+     "name": "DoorsOpen",
+     "duration": 1,
+     "loop": false,
+     "nodes": [
+      "Door_L",
+      "Door_R"
+     ]
+    },
+    {
+     "name": "OutriggersDeploy",
+     "duration": 2,
+     "loop": false,
+     "nodes": [
+      "Outrigger_L1",
+      "Outrigger_L2",
+      "Outrigger_R1",
+      "Outrigger_R2"
+     ]
+    },
+    {
+     "name": "TurntableSlew",
+     "duration": 10,
+     "loop": true,
+     "nodes": [
+      "Turntable"
+     ]
+    },
+    {
+     "name": "LadderRaise",
+     "duration": 4,
+     "loop": false,
+     "nodes": [
+      "Ladder",
+      "Basket"
+     ]
+    },
+    {
+     "name": "LadderExtend",
+     "duration": 4,
+     "loop": false,
+     "nodes": [
+      "LadderExt"
+     ]
+    },
+    {
+     "name": "BeaconSpin",
+     "duration": 0.9,
+     "loop": true,
+     "nodes": [
+      "Beacon"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#c2261e"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Paint3",
+     "color": "#2a2c2e"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Hazard",
+     "color": "#e0b020"
+    },
+    {
+     "name": "Interior",
+     "color": "#2a2a2c"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Rim",
+     "color": "#b9bcc0"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "BeaconBlue",
+     "color": "#2f6fd8"
+    },
+    {
+     "name": "Chrome",
+     "color": "#d4d7da"
+    },
+    {
+     "name": "Paint2",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "Alu",
+     "color": "#c3c7cb"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-ladder-truck",
+   "pack": "warlike-emergency-vehicles",
+   "packName": "WarLike Originals · Urgence",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld",
+    "detective"
+   ],
+   "tags": [
+    "véhicule",
+    "urgence",
+    "secours",
+    "gyrophare",
+    "ladder-truck",
+    "pompiers",
+    "échelle"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization",
+     "redline"
+    ],
+    "universe": "warlike-civilization",
+    "family": "emergency-vehicles",
+    "lot": "VEH.07",
+    "role": "ladder-truck"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 3692
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/emergency-vehicles/side/ladder-truck.png",
+     "width": 351,
+     "height": 119,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/emergency-vehicles/masks/side/ladder-truck.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/emergency-vehicles/top/ladder-truck.png",
+     "width": 97,
+     "height": 351,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/emergency-vehicles/masks/top/ladder-truck.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/emergency-vehicles/iso/ladder-truck.png",
+     "width": 298,
+     "height": 196,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/emergency-vehicles/masks/iso/ladder-truck.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-emergency-water-tanker",
+   "name": "Camion-citerne incendie",
+   "category": "Vehicles",
+   "role": "fire-tanker",
+   "glb": {
+    "url": "./assets/free/warlike/emergency-vehicles/water-tanker.glb",
+    "bytes": 340684,
+    "sha256": "46bb7d44c33a2e452435007aaa5fc85bf788f48521d807054b5f3c57dffe443c",
+    "triangles": 5708
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/emergency-vehicles/lod1/water-tanker.glb",
+     "bytes": 192884,
+     "sha256": "82cb9c5064ebb31f70e96c2732407f6c867ef24a1233dc72d3ba1140ba288eaa",
+     "triangles": 2804
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/emergency-vehicles/lod2/water-tanker.glb",
+     "bytes": 90624,
+     "sha256": "3c3c541db9b7e8c699bf0ff3e9e34c38f447b9437573d2304b5baf459e238690",
+     "triangles": 1112
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/emergency-vehicles/damaged/water-tanker.glb",
+    "bytes": 320268,
+    "sha256": "f1e659a87d7e076aa939af429b4a7f46a78e06b05685b36f052c4e2c7bd7de60"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/emergency-vehicles/damaged-light/water-tanker.glb",
+    "bytes": 343168,
+    "sha256": "ecd822429ba6c21189c95f6276ee093ef045902799be1b395043223c5d7ef149",
+    "triangles": 5708
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/emergency-vehicles/water-tanker.glb",
+     "sha256": "46bb7d44c33a2e452435007aaa5fc85bf788f48521d807054b5f3c57dffe443c",
+     "triangles": 5708
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/emergency-vehicles/damaged-light/water-tanker.glb",
+     "sha256": "ecd822429ba6c21189c95f6276ee093ef045902799be1b395043223c5d7ef149",
+     "triangles": 5708
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/emergency-vehicles/damaged/water-tanker.glb",
+     "sha256": "f1e659a87d7e076aa939af429b4a7f46a78e06b05685b36f052c4e2c7bd7de60",
+     "triangles": 5608
+    }
+   },
+   "size": {
+    "width": 3.015,
+    "height": 3.604,
+    "length": 8.825
+   },
+   "bounds": {
+    "min": [
+     -1.507,
+     -0.002,
+     -4.35
+    ],
+    "max": [
+     1.507,
+     3.602,
+     4.475
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_L",
+     "parent": "Hull",
+     "pivot": [
+      1.2125,
+      0.95,
+      4.02
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.2125,
+      0.95,
+      4.02
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_L",
+     "parent": "Hull",
+     "pivot": [
+      0.9,
+      1.25,
+      4.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.9,
+      1.25,
+      4.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "SteeringWheel",
+     "parent": "Hull",
+     "pivot": [
+      0.6062,
+      1.995,
+      3.91
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0.6062,
+      1.55,
+      3.49
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passenger",
+     "parent": "Hull",
+     "pivot": [
+      -0.6062,
+      1.55,
+      3.49
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.6062,
+      2.375,
+      3.44
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Steer_L",
+     "parent": "Hull",
+     "pivot": [
+      1.1,
+      0.52,
+      2.9
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_L1",
+     "parent": "Steer_L",
+     "pivot": [
+      1.1,
+      0.52,
+      2.9
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.1,
+      0.52,
+      2.9
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_R1",
+     "parent": "Steer_R",
+     "pivot": [
+      -1.1,
+      0.52,
+      2.9
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L2",
+     "parent": "Hull",
+     "pivot": [
+      1.1,
+      0.52,
+      -2.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R2",
+     "parent": "Hull",
+     "pivot": [
+      -1.1,
+      0.52,
+      -2.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.65,
+      -4.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Beacon_L",
+     "parent": "Hull",
+     "pivot": [
+      0.56,
+      3.15,
+      3.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Beacon_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.56,
+      3.15,
+      3.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Beacon",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.15,
+      3.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Siren",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.04,
+      3.54
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.29,
+      -0.655
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Monitor",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.55,
+      -3.65
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Nozzle",
+     "parent": "Monitor",
+     "pivot": [
+      0,
+      2.97,
+      -2.89
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0.95,
+      0.75,
+      -2.3
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_R1",
+      "Wheel_L2",
+      "Wheel_R2"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.4,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_R1",
+      "Wheel_L2",
+      "Wheel_R2"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer_L",
+      "Steer_R",
+      "SteeringWheel"
+     ]
+    },
+    {
+     "name": "DoorsOpen",
+     "duration": 1,
+     "loop": false,
+     "nodes": [
+      "Door_L",
+      "Door_R"
+     ]
+    },
+    {
+     "name": "MonitorSweep",
+     "duration": 6,
+     "loop": true,
+     "nodes": [
+      "Monitor"
+     ]
+    },
+    {
+     "name": "BeaconSpin",
+     "duration": 0.9,
+     "loop": true,
+     "nodes": [
+      "Beacon"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#c2261e"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Paint3",
+     "color": "#2a2c2e"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Hazard",
+     "color": "#e0b020"
+    },
+    {
+     "name": "Interior",
+     "color": "#2a2a2c"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Rim",
+     "color": "#b9bcc0"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "BeaconBlue",
+     "color": "#2f6fd8"
+    },
+    {
+     "name": "Chrome",
+     "color": "#d4d7da"
+    },
+    {
+     "name": "Paint2",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "Alu",
+     "color": "#c3c7cb"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-fire-engine",
+   "pack": "warlike-emergency-vehicles",
+   "packName": "WarLike Originals · Urgence",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld",
+    "detective"
+   ],
+   "tags": [
+    "véhicule",
+    "urgence",
+    "secours",
+    "gyrophare",
+    "fire-tanker",
+    "pompiers",
+    "citerne"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization",
+     "redline"
+    ],
+    "universe": "warlike-civilization",
+    "family": "emergency-vehicles",
+    "lot": "VEH.07",
+    "role": "fire-tanker"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 2804
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/emergency-vehicles/side/water-tanker.png",
+     "width": 282,
+     "height": 119,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/emergency-vehicles/masks/side/water-tanker.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/emergency-vehicles/top/water-tanker.png",
+     "width": 96,
+     "height": 282,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/emergency-vehicles/masks/top/water-tanker.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/emergency-vehicles/iso/water-tanker.png",
+     "width": 255,
+     "height": 184,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/emergency-vehicles/masks/iso/water-tanker.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-emergency-rescue-truck",
+   "name": "Véhicule de secours routier",
+   "category": "Vehicles",
+   "role": "rescue-truck",
+   "glb": {
+    "url": "./assets/free/warlike/emergency-vehicles/rescue-truck.glb",
+    "bytes": 383772,
+    "sha256": "f23d66bff42c6fd61ee0da034e0e5a1c89b38a5b0be87da6cf86b933ff695635",
+    "triangles": 6112
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/emergency-vehicles/lod1/rescue-truck.glb",
+     "bytes": 221600,
+     "sha256": "7eaf3debccb35b361dc36811b11abcb2623a93c0dcb89797a1f93962ee5dba69",
+     "triangles": 2896
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/emergency-vehicles/lod2/rescue-truck.glb",
+     "bytes": 87676,
+     "sha256": "dad9cce79d76edabb55ea102e653ec87eb5d2f22e8ee11cf1afeda42b5db64e4",
+     "triangles": 1024
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/emergency-vehicles/damaged/rescue-truck.glb",
+    "bytes": 359052,
+    "sha256": "a55e1f2da2daa404d7731b132eaa754b4bc23c295c7070bb1b95f1d6b50e6c1a"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/emergency-vehicles/damaged-light/rescue-truck.glb",
+    "bytes": 382908,
+    "sha256": "0a95ecaddcdc77ac00748d2625faedf5e22bc7e9ab3e4679372e9be22d3aedec",
+    "triangles": 6060
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/emergency-vehicles/rescue-truck.glb",
+     "sha256": "f23d66bff42c6fd61ee0da034e0e5a1c89b38a5b0be87da6cf86b933ff695635",
+     "triangles": 6112
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/emergency-vehicles/damaged-light/rescue-truck.glb",
+     "sha256": "0a95ecaddcdc77ac00748d2625faedf5e22bc7e9ab3e4679372e9be22d3aedec",
+     "triangles": 6060
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/emergency-vehicles/damaged/rescue-truck.glb",
+     "sha256": "a55e1f2da2daa404d7731b132eaa754b4bc23c295c7070bb1b95f1d6b50e6c1a",
+     "triangles": 5960
+    }
+   },
+   "size": {
+    "width": 3.015,
+    "height": 3.802,
+    "length": 8.505
+   },
+   "bounds": {
+    "min": [
+     -1.507,
+     -0.002,
+     -4.095
+    ],
+    "max": [
+     1.507,
+     3.8,
+     4.41
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_L",
+     "parent": "Hull",
+     "pivot": [
+      1.2125,
+      0.95,
+      3.72
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.2125,
+      0.95,
+      3.72
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_L",
+     "parent": "Hull",
+     "pivot": [
+      0.9,
+      1.25,
+      4.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.9,
+      1.25,
+      4.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "SteeringWheel",
+     "parent": "Hull",
+     "pivot": [
+      0.6062,
+      1.995,
+      3.61
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0.6062,
+      1.55,
+      3.19
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passenger",
+     "parent": "Hull",
+     "pivot": [
+      -0.6062,
+      1.55,
+      3.19
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.6062,
+      2.375,
+      3.14
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Steer_L",
+     "parent": "Hull",
+     "pivot": [
+      1.1,
+      0.52,
+      2.6
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_L1",
+     "parent": "Steer_L",
+     "pivot": [
+      1.1,
+      0.52,
+      2.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.1,
+      0.52,
+      2.6
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_R1",
+     "parent": "Steer_R",
+     "pivot": [
+      -1.1,
+      0.52,
+      2.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L2",
+     "parent": "Hull",
+     "pivot": [
+      1.1,
+      0.52,
+      -2.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R2",
+     "parent": "Hull",
+     "pivot": [
+      -1.1,
+      0.52,
+      -2.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.65,
+      -4.1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Beacon_L",
+     "parent": "Hull",
+     "pivot": [
+      0.56,
+      3.15,
+      3.1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Beacon_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.56,
+      3.15,
+      3.1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Beacon",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.15,
+      3.1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Siren",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.04,
+      3.24
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Mast",
+     "parent": "Hull",
+     "pivot": [
+      0.8,
+      3.1,
+      1.34
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0.95,
+      0.75,
+      -2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.35,
+      -1.055
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_R1",
+      "Wheel_L2",
+      "Wheel_R2"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.4,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_R1",
+      "Wheel_L2",
+      "Wheel_R2"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer_L",
+      "Steer_R",
+      "SteeringWheel"
+     ]
+    },
+    {
+     "name": "DoorsOpen",
+     "duration": 1,
+     "loop": false,
+     "nodes": [
+      "Door_L",
+      "Door_R"
+     ]
+    },
+    {
+     "name": "MastRaise",
+     "duration": 2.5,
+     "loop": false,
+     "nodes": [
+      "Mast"
+     ]
+    },
+    {
+     "name": "BeaconSpin",
+     "duration": 0.9,
+     "loop": true,
+     "nodes": [
+      "Beacon"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#b8d030"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Paint3",
+     "color": "#2a2c2e"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Hazard",
+     "color": "#e0b020"
+    },
+    {
+     "name": "Interior",
+     "color": "#2a2a2c"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Rim",
+     "color": "#b9bcc0"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "BeaconBlue",
+     "color": "#2f6fd8"
+    },
+    {
+     "name": "Chrome",
+     "color": "#d4d7da"
+    },
+    {
+     "name": "Paint2",
+     "color": "#c2261e"
+    },
+    {
+     "name": "Alu",
+     "color": "#c3c7cb"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-rescue-truck",
+   "pack": "warlike-emergency-vehicles",
+   "packName": "WarLike Originals · Urgence",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld",
+    "detective"
+   ],
+   "tags": [
+    "véhicule",
+    "urgence",
+    "secours",
+    "gyrophare",
+    "rescue-truck",
+    "pompiers",
+    "désincarcération"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization",
+     "redline"
+    ],
+    "universe": "warlike-civilization",
+    "family": "emergency-vehicles",
+    "lot": "VEH.07",
+    "role": "rescue-truck"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 2896
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/emergency-vehicles/side/rescue-truck.png",
+     "width": 272,
+     "height": 127,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/emergency-vehicles/masks/side/rescue-truck.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/emergency-vehicles/top/rescue-truck.png",
+     "width": 98,
+     "height": 273,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/emergency-vehicles/masks/top/rescue-truck.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/emergency-vehicles/iso/rescue-truck.png",
+     "width": 245,
+     "height": 190,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/emergency-vehicles/masks/iso/rescue-truck.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-emergency-tow-truck",
+   "name": "Dépanneuse",
+   "category": "Vehicles",
+   "role": "tow-truck",
+   "glb": {
+    "url": "./assets/free/warlike/emergency-vehicles/tow-truck.glb",
+    "bytes": 319904,
+    "sha256": "75fb3f36b8cfc12796c6ab74ee71eeeeed76f7484eac40903cca772044cabb1b",
+    "triangles": 5184
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/emergency-vehicles/lod1/tow-truck.glb",
+     "bytes": 171224,
+     "sha256": "93c77a7967a69a73e4507c101abb155bdc09b10c3a6c8903bed6202865c8f9fd",
+     "triangles": 2288
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/emergency-vehicles/lod2/tow-truck.glb",
+     "bytes": 102404,
+     "sha256": "dba92b7db4f6a03982bd062977502f85078d73060187bbc941c22bd19a698e16",
+     "triangles": 1252
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/emergency-vehicles/damaged/tow-truck.glb",
+    "bytes": 253540,
+    "sha256": "b37af5f1998e57a6f30a6f3f60fbe8b7c76d6f125085330d5162e8ddbd40835a"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/emergency-vehicles/damaged-light/tow-truck.glb",
+    "bytes": 302804,
+    "sha256": "b2e2026f109cee8a13c758dded92318f6abb0849008e28d98591fc58a7f00e0e",
+    "triangles": 4832
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/emergency-vehicles/tow-truck.glb",
+     "sha256": "75fb3f36b8cfc12796c6ab74ee71eeeeed76f7484eac40903cca772044cabb1b",
+     "triangles": 5184
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/emergency-vehicles/damaged-light/tow-truck.glb",
+     "sha256": "b2e2026f109cee8a13c758dded92318f6abb0849008e28d98591fc58a7f00e0e",
+     "triangles": 4832
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/emergency-vehicles/damaged/tow-truck.glb",
+     "sha256": "b37af5f1998e57a6f30a6f3f60fbe8b7c76d6f125085330d5162e8ddbd40835a",
+     "triangles": 4220
+    }
+   },
+   "size": {
+    "width": 2.918,
+    "height": 3.072,
+    "length": 8.725
+   },
+   "bounds": {
+    "min": [
+     -1.459,
+     -0.002,
+     -5.05
+    ],
+    "max": [
+     1.459,
+     3.07,
+     3.675
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_L",
+     "parent": "Hull",
+     "pivot": [
+      1.164,
+      0.9,
+      3.22
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.164,
+      0.9,
+      3.22
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_L",
+     "parent": "Hull",
+     "pivot": [
+      0.864,
+      1.2,
+      3.7
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.864,
+      1.2,
+      3.7
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "SteeringWheel",
+     "parent": "Hull",
+     "pivot": [
+      0.582,
+      1.87,
+      3.11
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0.582,
+      1.5,
+      2.69
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passenger",
+     "parent": "Hull",
+     "pivot": [
+      -0.582,
+      1.5,
+      2.69
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.582,
+      2.25,
+      2.64
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Steer_L",
+     "parent": "Hull",
+     "pivot": [
+      1.06,
+      0.46,
+      2.2
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_L1",
+     "parent": "Steer_L",
+     "pivot": [
+      1.06,
+      0.46,
+      2.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.06,
+      0.46,
+      2.2
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_R1",
+     "parent": "Steer_R",
+     "pivot": [
+      -1.06,
+      0.46,
+      2.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L2",
+     "parent": "Hull",
+     "pivot": [
+      1.06,
+      0.46,
+      -1.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R2",
+     "parent": "Hull",
+     "pivot": [
+      -1.06,
+      0.46,
+      -1.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.55,
+      -3.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Beacon_L",
+     "parent": "Hull",
+     "pivot": [
+      0.5376,
+      2.95,
+      2.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Beacon_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.5376,
+      2.95,
+      2.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Beacon",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.95,
+      2.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Siren",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.84,
+      2.64
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Boom",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.65,
+      0.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Hook",
+     "parent": "Boom",
+     "pivot": [
+      0,
+      2.95,
+      -3.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Lift",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.65,
+      -2.9
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Hook",
+     "parent": "Hook",
+     "pivot": [
+      0,
+      1.99,
+      -3.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Lift",
+     "parent": "Lift",
+     "pivot": [
+      0,
+      0.65,
+      -4.8
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0.9,
+      0.65,
+      -1.5
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_R1",
+      "Wheel_L2",
+      "Wheel_R2"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.4,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_R1",
+      "Wheel_L2",
+      "Wheel_R2"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer_L",
+      "Steer_R",
+      "SteeringWheel"
+     ]
+    },
+    {
+     "name": "DoorsOpen",
+     "duration": 1,
+     "loop": false,
+     "nodes": [
+      "Door_L",
+      "Door_R"
+     ]
+    },
+    {
+     "name": "BoomRaise",
+     "duration": 2,
+     "loop": false,
+     "nodes": [
+      "Boom",
+      "Hook"
+     ]
+    },
+    {
+     "name": "LiftLower",
+     "duration": 2,
+     "loop": false,
+     "nodes": [
+      "Lift"
+     ]
+    },
+    {
+     "name": "BeaconSpin",
+     "duration": 0.9,
+     "loop": true,
+     "nodes": [
+      "Beacon"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#e0a020"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Paint3",
+     "color": "#2a2c2e"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Hazard",
+     "color": "#e0b020"
+    },
+    {
+     "name": "Interior",
+     "color": "#2a2a2c"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Rim",
+     "color": "#b9bcc0"
+    },
+    {
+     "name": "Alu",
+     "color": "#c3c7cb"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Chrome",
+     "color": "#d4d7da"
+    },
+    {
+     "name": "Paint2",
+     "color": "#2a2c2e"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-tow-truck",
+   "pack": "warlike-emergency-vehicles",
+   "packName": "WarLike Originals · Urgence",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld",
+    "detective"
+   ],
+   "tags": [
+    "véhicule",
+    "urgence",
+    "secours",
+    "gyrophare",
+    "tow-truck",
+    "dépannage"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization",
+     "redline"
+    ],
+    "universe": "warlike-civilization",
+    "family": "emergency-vehicles",
+    "lot": "VEH.07",
+    "role": "tow-truck"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 2288
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/emergency-vehicles/side/tow-truck.png",
+     "width": 279,
+     "height": 102,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/emergency-vehicles/masks/side/tow-truck.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/emergency-vehicles/top/tow-truck.png",
+     "width": 93,
+     "height": 280,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/emergency-vehicles/masks/top/tow-truck.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/emergency-vehicles/iso/tow-truck.png",
+     "width": 251,
+     "height": 165,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/emergency-vehicles/masks/iso/tow-truck.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-emergency-crash-tender",
+   "name": "Véhicule incendie d'aéroport",
+   "category": "Vehicles",
+   "role": "crash-tender",
+   "glb": {
+    "url": "./assets/free/warlike/emergency-vehicles/crash-tender.glb",
+    "bytes": 328840,
+    "sha256": "6e5cc47bc6dba5415a0fea58fa4b2ee7d41bc7d7638bfc30a038cfc046e5dc1d",
+    "triangles": 4692
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/emergency-vehicles/lod1/crash-tender.glb",
+     "bytes": 213096,
+     "sha256": "d3d9c737b5ddfddff85afb7cb2e80eed4cf1d9b6ef5bf26e960f4fb0e378da0f",
+     "triangles": 2864
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/emergency-vehicles/lod2/crash-tender.glb",
+     "bytes": 120828,
+     "sha256": "ff9324f33742a044aa8a23350b4a3dfc01e1c8501ceb636ff404351e8fe1039b",
+     "triangles": 1576
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/emergency-vehicles/damaged/crash-tender.glb",
+    "bytes": 262792,
+    "sha256": "5b5116cb56de94af339715ac14a54bc25568695adb720a0177ccb12fa31ffcdb"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/emergency-vehicles/damaged-light/crash-tender.glb",
+    "bytes": 330148,
+    "sha256": "a295cdcd66717a08c0f2ffeabd5a57d936ce9b0684d2339839f9b194b23b59f3",
+    "triangles": 4692
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/emergency-vehicles/crash-tender.glb",
+     "sha256": "6e5cc47bc6dba5415a0fea58fa4b2ee7d41bc7d7638bfc30a038cfc046e5dc1d",
+     "triangles": 4692
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/emergency-vehicles/damaged-light/crash-tender.glb",
+     "sha256": "a295cdcd66717a08c0f2ffeabd5a57d936ce9b0684d2339839f9b194b23b59f3",
+     "triangles": 4692
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/emergency-vehicles/damaged/crash-tender.glb",
+     "sha256": "5b5116cb56de94af339715ac14a54bc25568695adb720a0177ccb12fa31ffcdb",
+     "triangles": 3940
+    }
+   },
+   "size": {
+    "width": 3.088,
+    "height": 3.941,
+    "length": 11.78
+   },
+   "bounds": {
+    "min": [
+     -1.544,
+     -0.022,
+     -5.535
+    ],
+    "max": [
+     1.544,
+     3.92,
+     6.245
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_L",
+     "parent": "Hull",
+     "pivot": [
+      1.24,
+      0.72,
+      3.5
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_L1",
+     "parent": "Steer_L",
+     "pivot": [
+      1.24,
+      0.72,
+      3.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L2",
+     "parent": "Hull",
+     "pivot": [
+      1.24,
+      0.72,
+      -2.1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L3",
+     "parent": "Hull",
+     "pivot": [
+      1.24,
+      0.72,
+      -3.8
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_L",
+     "parent": "Hull",
+     "pivot": [
+      1.2,
+      0.9,
+      4.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.24,
+      0.72,
+      3.5
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_R1",
+     "parent": "Steer_R",
+     "pivot": [
+      -1.24,
+      0.72,
+      3.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R2",
+     "parent": "Hull",
+     "pivot": [
+      -1.24,
+      0.72,
+      -2.1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R3",
+     "parent": "Hull",
+     "pivot": [
+      -1.24,
+      0.72,
+      -3.8
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.2,
+      0.9,
+      4.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.1,
+      1.5,
+      5.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_L",
+     "parent": "Hull",
+     "pivot": [
+      1.1,
+      1.5,
+      5.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Beacon_L",
+     "parent": "Hull",
+     "pivot": [
+      0.616,
+      3.6,
+      3.1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Beacon_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.616,
+      3.6,
+      3.1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Beacon",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.6,
+      3.1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Siren",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.49,
+      3.24
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Monitor",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.45,
+      1.9
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Nozzle",
+     "parent": "Monitor",
+     "pivot": [
+      0,
+      3.87,
+      3.46
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "BumperNozzle",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1,
+      5.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "SteeringWheel",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.3,
+      3.9
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2,
+      3.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.9,
+      3.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      1.2,
+      0.8,
+      -5.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.9,
+      -5.6
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1.6,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_L2",
+      "Wheel_L3",
+      "Wheel_R1",
+      "Wheel_R2",
+      "Wheel_R3"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 2.2399999999999998,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_L2",
+      "Wheel_L3",
+      "Wheel_R1",
+      "Wheel_R2",
+      "Wheel_R3"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer_L",
+      "Steer_R",
+      "SteeringWheel"
+     ]
+    },
+    {
+     "name": "DoorsOpen",
+     "duration": 1,
+     "loop": false,
+     "nodes": [
+      "Door_L",
+      "Door_R"
+     ]
+    },
+    {
+     "name": "MonitorSweep",
+     "duration": 6,
+     "loop": true,
+     "nodes": [
+      "Monitor",
+      "BumperNozzle"
+     ]
+    },
+    {
+     "name": "BeaconSpin",
+     "duration": 0.9,
+     "loop": true,
+     "nodes": [
+      "Beacon"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#b8d030"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Rim",
+     "color": "#b9bcc0"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "Alu",
+     "color": "#c3c7cb"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Paint2",
+     "color": "#c2261e"
+    },
+    {
+     "name": "Paint3",
+     "color": "#2a2c2e"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "BeaconBlue",
+     "color": "#2f6fd8"
+    },
+    {
+     "name": "Chrome",
+     "color": "#d4d7da"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Interior",
+     "color": "#2a2a2c"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-crash-tender",
+   "pack": "warlike-emergency-vehicles",
+   "packName": "WarLike Originals · Urgence",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld",
+    "detective"
+   ],
+   "tags": [
+    "véhicule",
+    "urgence",
+    "secours",
+    "gyrophare",
+    "crash-tender",
+    "pompiers",
+    "aéroport"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization",
+     "redline"
+    ],
+    "universe": "warlike-civilization",
+    "family": "emergency-vehicles",
+    "lot": "VEH.07",
+    "role": "crash-tender"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 2864
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/emergency-vehicles/side/crash-tender.png",
+     "width": 377,
+     "height": 131,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/emergency-vehicles/masks/side/crash-tender.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/emergency-vehicles/top/crash-tender.png",
+     "width": 99,
+     "height": 377,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/emergency-vehicles/masks/top/crash-tender.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/emergency-vehicles/iso/crash-tender.png",
+     "width": 316,
+     "height": 231,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/emergency-vehicles/masks/iso/crash-tender.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-emergency-riot-truck",
+   "name": "Camion anti-émeute",
+   "category": "Vehicles",
+   "role": "riot-truck",
+   "glb": {
+    "url": "./assets/free/warlike/emergency-vehicles/riot-truck.glb",
+    "bytes": 330436,
+    "sha256": "7bd132dc481ecef2cfb2c5bb5c9163dc5c3cf4c840aafabfa17f2545e2f4684b",
+    "triangles": 5220
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/emergency-vehicles/lod1/riot-truck.glb",
+     "bytes": 187724,
+     "sha256": "fa699288d4cb7714572f9d61f83fb176c48d5a591e21e73160e68d58f1a170dc",
+     "triangles": 2440
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/emergency-vehicles/lod2/riot-truck.glb",
+     "bytes": 97132,
+     "sha256": "c276bf5338463d2df171af159e8f49799a67a713b7b4a9ae939c5e7492f5fbaa",
+     "triangles": 1160
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/emergency-vehicles/damaged/riot-truck.glb",
+    "bytes": 294980,
+    "sha256": "b8fcd689ff5dc219d568d72bc1a385bd472ae27939500bf5f6175e7a8b5a1573"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/emergency-vehicles/damaged-light/riot-truck.glb",
+    "bytes": 331948,
+    "sha256": "61fef3731856ce6d4033856afbd3e4572b504ce717e94073c0cfa32365ad23d2",
+    "triangles": 5208
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/emergency-vehicles/riot-truck.glb",
+     "sha256": "7bd132dc481ecef2cfb2c5bb5c9163dc5c3cf4c840aafabfa17f2545e2f4684b",
+     "triangles": 5220
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/emergency-vehicles/damaged-light/riot-truck.glb",
+     "sha256": "61fef3731856ce6d4033856afbd3e4572b504ce717e94073c0cfa32365ad23d2",
+     "triangles": 5208
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/emergency-vehicles/damaged/riot-truck.glb",
+     "sha256": "b8fcd689ff5dc219d568d72bc1a385bd472ae27939500bf5f6175e7a8b5a1573",
+     "triangles": 4844
+    }
+   },
+   "size": {
+    "width": 3.015,
+    "height": 4.003,
+    "length": 7.979
+   },
+   "bounds": {
+    "min": [
+     -1.507,
+     -0.002,
+     -3.85
+    ],
+    "max": [
+     1.507,
+     4.001,
+     4.129
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_L",
+     "parent": "Hull",
+     "pivot": [
+      1.2125,
+      0.95,
+      3.52
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.2125,
+      0.95,
+      3.52
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_L",
+     "parent": "Hull",
+     "pivot": [
+      0.9,
+      1.25,
+      4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.9,
+      1.25,
+      4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "SteeringWheel",
+     "parent": "Hull",
+     "pivot": [
+      0.6062,
+      1.995,
+      3.41
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0.6062,
+      1.55,
+      2.99
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passenger",
+     "parent": "Hull",
+     "pivot": [
+      -0.6062,
+      1.55,
+      2.99
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.6062,
+      2.375,
+      2.94
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Steer_L",
+     "parent": "Hull",
+     "pivot": [
+      1.09,
+      0.54,
+      2.4
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_L1",
+     "parent": "Steer_L",
+     "pivot": [
+      1.09,
+      0.54,
+      2.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.09,
+      0.54,
+      2.4
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_R1",
+     "parent": "Steer_R",
+     "pivot": [
+      -1.09,
+      0.54,
+      2.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L2",
+     "parent": "Hull",
+     "pivot": [
+      1.09,
+      0.54,
+      -2.1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R2",
+     "parent": "Hull",
+     "pivot": [
+      -1.09,
+      0.54,
+      -2.1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.65,
+      -3.9
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "RearDoor_L",
+     "parent": "Hull",
+     "pivot": [
+      1.25,
+      1.15,
+      -3.75
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "RearDoor_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.25,
+      1.15,
+      -3.75
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Beacon_L",
+     "parent": "Hull",
+     "pivot": [
+      0.56,
+      3.15,
+      2.9
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Beacon_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.56,
+      3.15,
+      2.9
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Beacon",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.15,
+      2.9
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Siren",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.04,
+      3.04
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Monitor",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.1,
+      0.74
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Nozzle",
+     "parent": "Monitor",
+     "pivot": [
+      0,
+      3.52,
+      2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0.95,
+      0.75,
+      -1.8
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.35,
+      -1.055
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_R1",
+      "Wheel_L2",
+      "Wheel_R2"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.4,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_R1",
+      "Wheel_L2",
+      "Wheel_R2"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer_L",
+      "Steer_R",
+      "SteeringWheel"
+     ]
+    },
+    {
+     "name": "DoorsOpen",
+     "duration": 1,
+     "loop": false,
+     "nodes": [
+      "Door_L",
+      "Door_R"
+     ]
+    },
+    {
+     "name": "RearDoorsOpen",
+     "duration": 1.2,
+     "loop": false,
+     "nodes": [
+      "RearDoor_L",
+      "RearDoor_R"
+     ]
+    },
+    {
+     "name": "MonitorSweep",
+     "duration": 6,
+     "loop": true,
+     "nodes": [
+      "Monitor"
+     ]
+    },
+    {
+     "name": "BeaconSpin",
+     "duration": 0.9,
+     "loop": true,
+     "nodes": [
+      "Beacon"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#2a3550"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Paint3",
+     "color": "#2a2c2e"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Hazard",
+     "color": "#e0b020"
+    },
+    {
+     "name": "Interior",
+     "color": "#2a2a2c"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Rim",
+     "color": "#b9bcc0"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Paint2",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "BeaconBlue",
+     "color": "#2f6fd8"
+    },
+    {
+     "name": "Chrome",
+     "color": "#d4d7da"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-riot-truck",
+   "pack": "warlike-emergency-vehicles",
+   "packName": "WarLike Originals · Urgence",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld",
+    "detective"
+   ],
+   "tags": [
+    "véhicule",
+    "urgence",
+    "secours",
+    "gyrophare",
+    "riot-truck",
+    "police",
+    "maintien de l'ordre"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization",
+     "redline"
+    ],
+    "universe": "warlike-civilization",
+    "family": "emergency-vehicles",
+    "lot": "VEH.07",
+    "role": "riot-truck"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 2440
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/emergency-vehicles/side/riot-truck.png",
+     "width": 256,
+     "height": 134,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/emergency-vehicles/masks/side/riot-truck.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/emergency-vehicles/top/riot-truck.png",
+     "width": 98,
+     "height": 256,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/emergency-vehicles/masks/top/riot-truck.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/emergency-vehicles/iso/riot-truck.png",
+     "width": 238,
+     "height": 202,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/emergency-vehicles/masks/iso/riot-truck.png"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,5677 @@
+{
+ "schema": "warlike.master-models.v1",
+ "collection": "WarLike Originals",
+ "units": "metres",
+ "facing": "+Z",
+ "up": "+Y",
+ "origin": "on the ground, at the centre of the machine",
+ "spritePixelsPerMetre": 32,
+ "bodyMotion": "in place: no clip moves Hull; the engine drives the machine and couples tractors, implements and trailers",
+ "recolourable": [
+  "Paint1",
+  "Paint2",
+  "Paint3",
+  "Insignia"
+ ],
+ "maskEncoding": "masks/<view>/<id>.png has the size of the sprite: R, G, B = coverage of Paint1, Paint2, Paint3; Insignia = white (min of R, G, B)",
+ "palettes": {
+  "ferme · vert": {
+   "Paint1": "#2f7f3f",
+   "Paint2": "#e0b020",
+   "Paint3": "#2a2c2e"
+  },
+  "ferme · rouge": {
+   "Paint1": "#c2261e",
+   "Paint2": "#e8e6df",
+   "Paint3": "#2a2c2e"
+  },
+  "ferme · bleu": {
+   "Paint1": "#1f5f9f",
+   "Paint2": "#e8e6df",
+   "Paint3": "#2a2c2e"
+  },
+  "ferme · orange": {
+   "Paint1": "#d9661f",
+   "Paint2": "#3a3d42",
+   "Paint3": "#2a2c2e"
+  },
+  "ferme · jaune": {
+   "Paint1": "#e0a020",
+   "Paint2": "#2a2c2e",
+   "Paint3": "#3a3d42"
+  },
+  "ferme · gris": {
+   "Paint1": "#6f7780",
+   "Paint2": "#c2261e",
+   "Paint3": "#2a2c2e"
+  },
+  "ferme · blanc": {
+   "Paint1": "#e8e6df",
+   "Paint2": "#2f7f3f",
+   "Paint3": "#2a2c2e"
+  },
+  "ferme · bordeaux": {
+   "Paint1": "#7a1f24",
+   "Paint2": "#e8e2d0",
+   "Paint3": "#2a2c2e"
+  },
+  "ferme · turquoise": {
+   "Paint1": "#1f8f7a",
+   "Paint2": "#e8e6df",
+   "Paint3": "#2a2c2e"
+  },
+  "ferme · noir": {
+   "Paint1": "#1c1c1e",
+   "Paint2": "#e0b020",
+   "Paint3": "#3a3d42"
+  }
+ },
+ "controllers": [
+  {
+   "id": "warlike-vehicle-controller-farm-tractor",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse",
+    "Steer",
+    "LinkageRaise"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "steer",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "linkageRaise",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-articulated-tractor",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse",
+    "Steer",
+    "LinkageRaise"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "steer",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "linkageRaise",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-tracked-tractor",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse",
+    "LinkageRaise"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "linkageRaise",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-combine-harvester",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse",
+    "Steer",
+    "HeaderRaise",
+    "ReelSpin",
+    "AugerSwing"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "steer",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "headerRaise",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "reelSpin",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "augerSwing",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-sprayer",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse",
+    "Steer",
+    "BoomsFold"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "steer",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "boomsFold",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-utility-vehicle",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse",
+    "Steer",
+    "BedRaise"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "steer",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "bedRaise",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-plough",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-seed-drill",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse",
+    "LidOpen"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "lidOpen",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-cultivator",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse",
+    "WingsFold"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "wingsFold",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-round-baler",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse",
+    "BaleEject"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "baleEject",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-tipping-trailer",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse",
+    "BedRaise"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "bedRaise",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-livestock-trailer",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse",
+    "RampDown"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "rampDown",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-hay-trailer",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  }
+ ],
+ "models": [
+  {
+   "id": "warlike-farm-farm-tractor",
+   "name": "Tracteur agricole",
+   "category": "Vehicles",
+   "role": "tractor",
+   "glb": {
+    "url": "./assets/free/warlike/agricultural-vehicles/farm-tractor.glb",
+    "bytes": 197716,
+    "sha256": "57a675b514cd737720488a76f8640fbc85f066ba1dd3b3eff613c7ea35e8e876",
+    "triangles": 2948
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/agricultural-vehicles/lod1/farm-tractor.glb",
+     "bytes": 108940,
+     "sha256": "37e68794086451a0fec78cb6d7171e19e587b44cf223f3ca4b6907b73a8d8263",
+     "triangles": 1504
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/agricultural-vehicles/lod2/farm-tractor.glb",
+     "bytes": 56596,
+     "sha256": "129b0529a3bce569b035042f805d45e77e036f903fb1e119c5ba08eb4ff76b22",
+     "triangles": 736
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/agricultural-vehicles/damaged/farm-tractor.glb",
+    "bytes": 173768,
+    "sha256": "103d727e733b286d89d52aa39964e587d4a3d23b8eae26b8bb9a797cf88cc4a9"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/agricultural-vehicles/damaged-light/farm-tractor.glb",
+    "bytes": 198408,
+    "sha256": "aa70edba85df951f4609e6c4e590ac1c3c9e6326d093222aad6eb91da3d04b1e",
+    "triangles": 2948
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/agricultural-vehicles/farm-tractor.glb",
+     "sha256": "57a675b514cd737720488a76f8640fbc85f066ba1dd3b3eff613c7ea35e8e876",
+     "triangles": 2948
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/agricultural-vehicles/damaged-light/farm-tractor.glb",
+     "sha256": "aa70edba85df951f4609e6c4e590ac1c3c9e6326d093222aad6eb91da3d04b1e",
+     "triangles": 2948
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/agricultural-vehicles/damaged/farm-tractor.glb",
+     "sha256": "103d727e733b286d89d52aa39964e587d4a3d23b8eae26b8bb9a797cf88cc4a9",
+     "triangles": 2708
+    }
+   },
+   "size": {
+    "width": 2.44,
+    "height": 3.256,
+    "length": 4.493
+   },
+   "bounds": {
+    "min": [
+     -1.22,
+     -0.026,
+     -2.293
+    ],
+    "max": [
+     1.22,
+     3.23,
+     2.2
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0.3,
+      2.4,
+      0.05
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_L",
+     "parent": "Hull",
+     "pivot": [
+      0.24,
+      1.6,
+      1.98
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.24,
+      1.6,
+      1.98
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "SteeringWheel",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.9,
+      -0.43
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_L",
+     "parent": "Hull",
+     "pivot": [
+      0.9128,
+      0.55,
+      1.5
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_L1",
+     "parent": "Steer_L",
+     "pivot": [
+      0.9128,
+      0.55,
+      1.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L2",
+     "parent": "Hull",
+     "pivot": [
+      0.8865,
+      0.85,
+      -1.1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.9128,
+      0.55,
+      1.5
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_R1",
+     "parent": "Steer_R",
+     "pivot": [
+      -0.9128,
+      0.55,
+      1.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R2",
+     "parent": "Hull",
+     "pivot": [
+      -0.8865,
+      0.85,
+      -1.1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Linkage",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.8075,
+      -1.3675
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_ThreePoint",
+     "parent": "Linkage",
+     "pivot": [
+      0,
+      0.4675,
+      -2.2675
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Drawbar",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.425,
+      -2.0675
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_PTO",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.68,
+      -1.6675
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.6,
+      -1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.35,
+      -0.85
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.425,
+      -2.0675
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1.6,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_L2",
+      "Wheel_R1",
+      "Wheel_R2"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 2.2399999999999998,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_L2",
+      "Wheel_R1",
+      "Wheel_R2"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer_L",
+      "Steer_R",
+      "SteeringWheel"
+     ]
+    },
+    {
+     "name": "LinkageRaise",
+     "duration": 1.2,
+     "loop": false,
+     "nodes": [
+      "Linkage"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#2f7f3f"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Interior",
+     "color": "#2a2a2c"
+    },
+    {
+     "name": "Hazard",
+     "color": "#e0b020"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Paint2",
+     "color": "#e0b020"
+    },
+    {
+     "name": "Paint3",
+     "color": "#2a2c2e"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-farm-tractor",
+   "pack": "warlike-agricultural-vehicles",
+   "packName": "WarLike Originals · Agricole",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "farm",
+    "simulation",
+    "openworld"
+   ],
+   "tags": [
+    "véhicule",
+    "agricole",
+    "ferme",
+    "tracteur",
+    "tractor"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization"
+    ],
+    "universe": "warlike-civilization",
+    "family": "agricultural-vehicles",
+    "lot": "VEH.06",
+    "role": "tractor"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 1504
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/agricultural-vehicles/side/farm-tractor.png",
+     "width": 145,
+     "height": 107,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/agricultural-vehicles/masks/side/farm-tractor.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/agricultural-vehicles/top/farm-tractor.png",
+     "width": 79,
+     "height": 145,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/agricultural-vehicles/masks/top/farm-tractor.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/agricultural-vehicles/iso/farm-tractor.png",
+     "width": 142,
+     "height": 145,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/agricultural-vehicles/masks/iso/farm-tractor.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-farm-compact-tractor",
+   "name": "Micro-tracteur",
+   "category": "Vehicles",
+   "role": "compact-tractor",
+   "glb": {
+    "url": "./assets/free/warlike/agricultural-vehicles/compact-tractor.glb",
+    "bytes": 172436,
+    "sha256": "8707486a38b10dec530affb55ed58b4a8e2d43339c9ab16b7dfa95abcf3d5891",
+    "triangles": 2548
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/agricultural-vehicles/lod1/compact-tractor.glb",
+     "bytes": 94880,
+     "sha256": "22a05559165ad0e21e82aa7f0191aff2efea8c0866267f93fae93ddf5a741b65",
+     "triangles": 1324
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/agricultural-vehicles/lod2/compact-tractor.glb",
+     "bytes": 49984,
+     "sha256": "d9d7ca3c5d174cc53eab13c3855c624b6b27d7c3ae77442edca25cb07d307c85",
+     "triangles": 636
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/agricultural-vehicles/damaged/compact-tractor.glb",
+    "bytes": 149740,
+    "sha256": "2fdaa727329576a5ea852f33f8f6e98f404978d6bf5ed30afec3435029f2fb88"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/agricultural-vehicles/damaged-light/compact-tractor.glb",
+    "bytes": 160684,
+    "sha256": "1f77e2c2d90367d20b50ed96c3210a785d49c57ea04f25d977b50292f20c9d2e",
+    "triangles": 2308
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/agricultural-vehicles/compact-tractor.glb",
+     "sha256": "8707486a38b10dec530affb55ed58b4a8e2d43339c9ab16b7dfa95abcf3d5891",
+     "triangles": 2548
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/agricultural-vehicles/damaged-light/compact-tractor.glb",
+     "sha256": "1f77e2c2d90367d20b50ed96c3210a785d49c57ea04f25d977b50292f20c9d2e",
+     "triangles": 2308
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/agricultural-vehicles/damaged/compact-tractor.glb",
+     "sha256": "2fdaa727329576a5ea852f33f8f6e98f404978d6bf5ed30afec3435029f2fb88",
+     "triangles": 2308
+    }
+   },
+   "size": {
+    "width": 1.54,
+    "height": 2.761,
+    "length": 3.16
+   },
+   "bounds": {
+    "min": [
+     -0.77,
+     -0.031,
+     -1.675
+    ],
+    "max": [
+     0.77,
+     2.73,
+     1.485
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0.216,
+      2.1,
+      0.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_L",
+     "parent": "Hull",
+     "pivot": [
+      0.1728,
+      1.3,
+      1.53
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.1728,
+      1.3,
+      1.53
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "SteeringWheel",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.6,
+      0.02
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_L",
+     "parent": "Hull",
+     "pivot": [
+      0.5465,
+      0.34,
+      1.05
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_L1",
+     "parent": "Steer_L",
+     "pivot": [
+      0.5465,
+      0.34,
+      1.05
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L2",
+     "parent": "Hull",
+     "pivot": [
+      0.5295,
+      0.55,
+      -0.65
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.5465,
+      0.34,
+      1.05
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_R1",
+     "parent": "Steer_R",
+     "pivot": [
+      -0.5465,
+      0.34,
+      1.05
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R2",
+     "parent": "Hull",
+     "pivot": [
+      -0.5295,
+      0.55,
+      -0.65
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Linkage",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.5225,
+      -0.7525
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_ThreePoint",
+     "parent": "Linkage",
+     "pivot": [
+      0,
+      0.3025,
+      -1.6525
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Drawbar",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.275,
+      -1.4525
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_PTO",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.44,
+      -1.0525
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.3,
+      -0.55
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.05,
+      -0.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.275,
+      -1.4525
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1.6,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_L2",
+      "Wheel_R1",
+      "Wheel_R2"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 2.2399999999999998,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_L2",
+      "Wheel_R1",
+      "Wheel_R2"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer_L",
+      "Steer_R",
+      "SteeringWheel"
+     ]
+    },
+    {
+     "name": "LinkageRaise",
+     "duration": 1.2,
+     "loop": false,
+     "nodes": [
+      "Linkage"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#d9661f"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Interior",
+     "color": "#2a2a2c"
+    },
+    {
+     "name": "Hazard",
+     "color": "#e0b020"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Paint2",
+     "color": "#3a3d42"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-farm-tractor",
+   "pack": "warlike-agricultural-vehicles",
+   "packName": "WarLike Originals · Agricole",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "farm",
+    "simulation",
+    "openworld"
+   ],
+   "tags": [
+    "véhicule",
+    "agricole",
+    "ferme",
+    "tracteur",
+    "compact-tractor",
+    "compact"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization"
+    ],
+    "universe": "warlike-civilization",
+    "family": "agricultural-vehicles",
+    "lot": "VEH.06",
+    "role": "compact-tractor"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 1324
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/agricultural-vehicles/side/compact-tractor.png",
+     "width": 102,
+     "height": 90,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/agricultural-vehicles/masks/side/compact-tractor.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/agricultural-vehicles/top/compact-tractor.png",
+     "width": 50,
+     "height": 102,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/agricultural-vehicles/masks/top/compact-tractor.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/agricultural-vehicles/iso/compact-tractor.png",
+     "width": 95,
+     "height": 110,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/agricultural-vehicles/masks/iso/compact-tractor.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-farm-row-crop-tractor",
+   "name": "Tracteur de grande culture",
+   "category": "Vehicles",
+   "role": "tractor",
+   "glb": {
+    "url": "./assets/free/warlike/agricultural-vehicles/row-crop-tractor.glb",
+    "bytes": 243176,
+    "sha256": "f50e6fb2e3b029d9d37066cf14822bf6214d7e50e5e4d8f01b90b6797d5b297e",
+    "triangles": 3604
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/agricultural-vehicles/lod1/row-crop-tractor.glb",
+     "bytes": 122764,
+     "sha256": "081f8f98571d6cd01d4d5350f0bea999b10d595c4fcd3f3d0e2c64ffa8398323",
+     "triangles": 1696
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/agricultural-vehicles/lod2/row-crop-tractor.glb",
+     "bytes": 64592,
+     "sha256": "f4f2acbe8243404c54ef0f094e4fcc95c8435fe8a50b6cdfd4e9471ba74ceb30",
+     "triangles": 816
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/agricultural-vehicles/damaged/row-crop-tractor.glb",
+    "bytes": 195584,
+    "sha256": "695234e47e860f2c3c827a7754bdd90e517a1df2d0d11b8ea79352dc8769f436"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/agricultural-vehicles/damaged-light/row-crop-tractor.glb",
+    "bytes": 243868,
+    "sha256": "c6ef9ae7e24c8408d33cb7381fae72b74e52bbbb10cb57f690a005530570b4ef",
+    "triangles": 3604
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/agricultural-vehicles/row-crop-tractor.glb",
+     "sha256": "f50e6fb2e3b029d9d37066cf14822bf6214d7e50e5e4d8f01b90b6797d5b297e",
+     "triangles": 3604
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/agricultural-vehicles/damaged-light/row-crop-tractor.glb",
+     "sha256": "c6ef9ae7e24c8408d33cb7381fae72b74e52bbbb10cb57f690a005530570b4ef",
+     "triangles": 3604
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/agricultural-vehicles/damaged/row-crop-tractor.glb",
+     "sha256": "695234e47e860f2c3c827a7754bdd90e517a1df2d0d11b8ea79352dc8769f436",
+     "triangles": 3036
+    }
+   },
+   "size": {
+    "width": 3.832,
+    "height": 3.657,
+    "length": 5.131
+   },
+   "bounds": {
+    "min": [
+     -1.916,
+     -0.022,
+     -2.626
+    ],
+    "max": [
+     1.916,
+     3.635,
+     2.505
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0.345,
+      2.55,
+      -0.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_L",
+     "parent": "Hull",
+     "pivot": [
+      0.276,
+      1.75,
+      2.23
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.276,
+      1.75,
+      2.23
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "SteeringWheel",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.05,
+      -0.68
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_L",
+     "parent": "Hull",
+     "pivot": [
+      1.066,
+      0.72,
+      1.75
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_L1",
+     "parent": "Steer_L",
+     "pivot": [
+      1.066,
+      0.72,
+      1.75
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L2",
+     "parent": "Hull",
+     "pivot": [
+      1.04,
+      1,
+      -1.35
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L3",
+     "parent": "Hull",
+     "pivot": [
+      1.612,
+      1,
+      -1.35
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.066,
+      0.72,
+      1.75
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_R1",
+     "parent": "Steer_R",
+     "pivot": [
+      -1.066,
+      0.72,
+      1.75
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R2",
+     "parent": "Hull",
+     "pivot": [
+      -1.04,
+      1,
+      -1.35
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R3",
+     "parent": "Hull",
+     "pivot": [
+      -1.612,
+      1,
+      -1.35
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Linkage",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.95,
+      -1.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_ThreePoint",
+     "parent": "Linkage",
+     "pivot": [
+      0,
+      0.55,
+      -2.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Drawbar",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.5,
+      -2.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_PTO",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.8,
+      -2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.75,
+      -1.25
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.5,
+      -1.1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.5,
+      -2.4
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1.6,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_L2",
+      "Wheel_L3",
+      "Wheel_R1",
+      "Wheel_R2",
+      "Wheel_R3"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 2.2399999999999998,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_L2",
+      "Wheel_L3",
+      "Wheel_R1",
+      "Wheel_R2",
+      "Wheel_R3"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer_L",
+      "Steer_R",
+      "SteeringWheel"
+     ]
+    },
+    {
+     "name": "LinkageRaise",
+     "duration": 1.2,
+     "loop": false,
+     "nodes": [
+      "Linkage"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#c2261e"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Interior",
+     "color": "#2a2a2c"
+    },
+    {
+     "name": "Hazard",
+     "color": "#e0b020"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Paint2",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "Paint3",
+     "color": "#2a2c2e"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-farm-tractor",
+   "pack": "warlike-agricultural-vehicles",
+   "packName": "WarLike Originals · Agricole",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "farm",
+    "simulation",
+    "openworld"
+   ],
+   "tags": [
+    "véhicule",
+    "agricole",
+    "ferme",
+    "tracteur",
+    "tractor",
+    "grande culture"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization"
+    ],
+    "universe": "warlike-civilization",
+    "family": "agricultural-vehicles",
+    "lot": "VEH.06",
+    "role": "tractor"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 1696
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/agricultural-vehicles/side/row-crop-tractor.png",
+     "width": 164,
+     "height": 122,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/agricultural-vehicles/masks/side/row-crop-tractor.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/agricultural-vehicles/top/row-crop-tractor.png",
+     "width": 124,
+     "height": 166,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/agricultural-vehicles/masks/top/row-crop-tractor.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/agricultural-vehicles/iso/row-crop-tractor.png",
+     "width": 181,
+     "height": 166,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/agricultural-vehicles/masks/iso/row-crop-tractor.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-farm-articulated-tractor",
+   "name": "Tracteur articulé",
+   "category": "Vehicles",
+   "role": "articulated-tractor",
+   "glb": {
+    "url": "./assets/free/warlike/agricultural-vehicles/articulated-tractor.glb",
+    "bytes": 255700,
+    "sha256": "07ae4de5a866826e7d881f2476b88f52832bf5e6ed19de4983d5304e0c162820",
+    "triangles": 3716
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/agricultural-vehicles/lod1/articulated-tractor.glb",
+     "bytes": 122524,
+     "sha256": "ff7611995556a0831348d3088ac586b5506562317a6ddb2f11e9fab97a65086d",
+     "triangles": 1728
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/agricultural-vehicles/lod2/articulated-tractor.glb",
+     "bytes": 79664,
+     "sha256": "aa6f3262d5e8c0a0e461aa4b8411f3d6673ff8ed2869b2bddc556ff613c82700",
+     "triangles": 1036
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/agricultural-vehicles/damaged/articulated-tractor.glb",
+    "bytes": 149504,
+    "sha256": "c445026ff2cb2096f49e0c89bebe99fa57f47ff3320596e2a895313b1204760c"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/agricultural-vehicles/damaged-light/articulated-tractor.glb",
+    "bytes": 235956,
+    "sha256": "a607318d79b728e20a7fa2d6f4d94145363b92bcc391feb20cec28de583e9c22",
+    "triangles": 3388
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/agricultural-vehicles/articulated-tractor.glb",
+     "sha256": "07ae4de5a866826e7d881f2476b88f52832bf5e6ed19de4983d5304e0c162820",
+     "triangles": 3716
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/agricultural-vehicles/damaged-light/articulated-tractor.glb",
+     "sha256": "a607318d79b728e20a7fa2d6f4d94145363b92bcc391feb20cec28de583e9c22",
+     "triangles": 3388
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/agricultural-vehicles/damaged/articulated-tractor.glb",
+     "sha256": "c445026ff2cb2096f49e0c89bebe99fa57f47ff3320596e2a895313b1204760c",
+     "triangles": 2276
+    }
+   },
+   "size": {
+    "width": 3.688,
+    "height": 4.296,
+    "length": 7.528
+   },
+   "bounds": {
+    "min": [
+     -1.844,
+     -0.016,
+     -4.033
+    ],
+    "max": [
+     1.844,
+     4.28,
+     3.495
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "FrontFrame",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.3,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "FrontFrame",
+     "pivot": [
+      0.45,
+      2.95,
+      1.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_L",
+     "parent": "FrontFrame",
+     "pivot": [
+      0.4,
+      2.05,
+      3.54
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_R",
+     "parent": "FrontFrame",
+     "pivot": [
+      -0.4,
+      2.05,
+      3.54
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Wheel_L1",
+     "parent": "FrontFrame",
+     "pivot": [
+      1.55,
+      0.95,
+      2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L1b",
+     "parent": "FrontFrame",
+     "pivot": [
+      1.01,
+      0.95,
+      2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L2",
+     "parent": "Hull",
+     "pivot": [
+      1.55,
+      0.95,
+      -2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L2b",
+     "parent": "Hull",
+     "pivot": [
+      1.01,
+      0.95,
+      -2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R1",
+     "parent": "FrontFrame",
+     "pivot": [
+      -1.55,
+      0.95,
+      2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R1b",
+     "parent": "FrontFrame",
+     "pivot": [
+      -1.01,
+      0.95,
+      2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R2",
+     "parent": "Hull",
+     "pivot": [
+      -1.55,
+      0.95,
+      -2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R2b",
+     "parent": "Hull",
+     "pivot": [
+      -1.01,
+      0.95,
+      -2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Linkage",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1,
+      -3.1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_ThreePoint",
+     "parent": "Linkage",
+     "pivot": [
+      0,
+      0.6,
+      -4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Drawbar",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.6,
+      -3.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.9,
+      -1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.6,
+      -0.9
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.6,
+      -3.6
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 2,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_L1b",
+      "Wheel_L2",
+      "Wheel_L2b",
+      "Wheel_R1",
+      "Wheel_R1b",
+      "Wheel_R2",
+      "Wheel_R2b"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 2.8,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_L1b",
+      "Wheel_L2",
+      "Wheel_L2b",
+      "Wheel_R1",
+      "Wheel_R1b",
+      "Wheel_R2",
+      "Wheel_R2b"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 4,
+     "loop": true,
+     "nodes": [
+      "FrontFrame"
+     ]
+    },
+    {
+     "name": "LinkageRaise",
+     "duration": 1.2,
+     "loop": false,
+     "nodes": [
+      "Linkage"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#1f5f9f"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Interior",
+     "color": "#2a2a2c"
+    },
+    {
+     "name": "Hazard",
+     "color": "#e0b020"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Paint2",
+     "color": "#e8e6df"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-articulated-tractor",
+   "pack": "warlike-agricultural-vehicles",
+   "packName": "WarLike Originals · Agricole",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "farm",
+    "simulation",
+    "openworld"
+   ],
+   "tags": [
+    "véhicule",
+    "agricole",
+    "ferme",
+    "tracteur",
+    "articulated-tractor",
+    "articulé"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization"
+    ],
+    "universe": "warlike-civilization",
+    "family": "agricultural-vehicles",
+    "lot": "VEH.06",
+    "role": "articulated-tractor"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 1728
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/agricultural-vehicles/side/articulated-tractor.png",
+     "width": 242,
+     "height": 143,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/agricultural-vehicles/masks/side/articulated-tractor.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/agricultural-vehicles/top/articulated-tractor.png",
+     "width": 118,
+     "height": 242,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/agricultural-vehicles/masks/top/articulated-tractor.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/agricultural-vehicles/iso/articulated-tractor.png",
+     "width": 216,
+     "height": 191,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/agricultural-vehicles/masks/iso/articulated-tractor.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-farm-tracked-tractor",
+   "name": "Tracteur à chenilles",
+   "category": "Vehicles",
+   "role": "tracked-tractor",
+   "glb": {
+    "url": "./assets/free/warlike/agricultural-vehicles/tracked-tractor.glb",
+    "bytes": 114336,
+    "sha256": "9f237c027a783425d9fb7e52ee2812b59988fcc8f6905d457457850bdc66a8f3",
+    "triangles": 1640
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/agricultural-vehicles/lod1/tracked-tractor.glb",
+     "bytes": 83044,
+     "sha256": "e7feda1610b31d8e22fdd76ebc5628370f60f2aed70f624c185c8085634c43df",
+     "triangles": 996
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/agricultural-vehicles/lod2/tracked-tractor.glb",
+     "bytes": 54124,
+     "sha256": "d1e49286e6c1a7a423f0234bc654bdb0a7094dba9613f21b1ce0af06a9c13915",
+     "triangles": 604
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/agricultural-vehicles/damaged/tracked-tractor.glb",
+    "bytes": 103444,
+    "sha256": "b9914ffdb8b0c4591fba226a4dc19bb7c9d84d10f4cd9c4eb54a385609e73de6"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/agricultural-vehicles/damaged-light/tracked-tractor.glb",
+    "bytes": 114996,
+    "sha256": "6b3d7cb1f155dc10b98fb0d56bbd79f32e13ebf891fe799618e3a5bc76a7bc71",
+    "triangles": 1640
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/agricultural-vehicles/tracked-tractor.glb",
+     "sha256": "9f237c027a783425d9fb7e52ee2812b59988fcc8f6905d457457850bdc66a8f3",
+     "triangles": 1640
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/agricultural-vehicles/damaged-light/tracked-tractor.glb",
+     "sha256": "6b3d7cb1f155dc10b98fb0d56bbd79f32e13ebf891fe799618e3a5bc76a7bc71",
+     "triangles": 1640
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/agricultural-vehicles/damaged/tracked-tractor.glb",
+     "sha256": "b9914ffdb8b0c4591fba226a4dc19bb7c9d84d10f4cd9c4eb54a385609e73de6",
+     "triangles": 1640
+    }
+   },
+   "size": {
+    "width": 2.56,
+    "height": 3.33,
+    "length": 5.34
+   },
+   "bounds": {
+    "min": [
+     -1.28,
+     0,
+     -2.629
+    ],
+    "max": [
+     1.28,
+     3.33,
+     2.71
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Track_L",
+     "parent": "Hull",
+     "pivot": [
+      0.975,
+      0.5,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L1",
+     "parent": "Hull",
+     "pivot": [
+      0.975,
+      0.5,
+      -1.25
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L2",
+     "parent": "Hull",
+     "pivot": [
+      0.975,
+      0.5,
+      -0.4167
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L3",
+     "parent": "Hull",
+     "pivot": [
+      0.975,
+      0.5,
+      0.4167
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L4",
+     "parent": "Hull",
+     "pivot": [
+      0.975,
+      0.5,
+      1.25
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Track_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.975,
+      0.5,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R1",
+     "parent": "Hull",
+     "pivot": [
+      -0.975,
+      0.5,
+      -1.25
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R2",
+     "parent": "Hull",
+     "pivot": [
+      -0.975,
+      0.5,
+      -0.4167
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R3",
+     "parent": "Hull",
+     "pivot": [
+      -0.975,
+      0.5,
+      0.4167
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R4",
+     "parent": "Hull",
+     "pivot": [
+      -0.975,
+      0.5,
+      1.25
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0.4,
+      2.35,
+      0.9
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_L",
+     "parent": "Hull",
+     "pivot": [
+      0.36,
+      1.5,
+      2.44
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.36,
+      1.5,
+      2.44
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Linkage",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.9,
+      -1.8
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_ThreePoint",
+     "parent": "Linkage",
+     "pivot": [
+      0,
+      0.55,
+      -2.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Drawbar",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.55,
+      -2.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.9,
+      -1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.7,
+      -0.9
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.55,
+      -2.2
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 2,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_L2",
+      "Wheel_L3",
+      "Wheel_L4",
+      "Wheel_R1",
+      "Wheel_R2",
+      "Wheel_R3",
+      "Wheel_R4"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 2.8,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_L2",
+      "Wheel_L3",
+      "Wheel_L4",
+      "Wheel_R1",
+      "Wheel_R2",
+      "Wheel_R3",
+      "Wheel_R4"
+     ]
+    },
+    {
+     "name": "LinkageRaise",
+     "duration": 1.2,
+     "loop": false,
+     "nodes": [
+      "Linkage"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Track",
+     "color": "#2b2c2c"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Paint1",
+     "color": "#e0a020"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Interior",
+     "color": "#2a2a2c"
+    },
+    {
+     "name": "Hazard",
+     "color": "#e0b020"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Paint3",
+     "color": "#3a3d42"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-tracked-tractor",
+   "pack": "warlike-agricultural-vehicles",
+   "packName": "WarLike Originals · Agricole",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "farm",
+    "simulation",
+    "openworld"
+   ],
+   "tags": [
+    "véhicule",
+    "agricole",
+    "ferme",
+    "tracteur",
+    "tracked-tractor",
+    "chenilles"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization"
+    ],
+    "universe": "warlike-civilization",
+    "family": "agricultural-vehicles",
+    "lot": "VEH.06",
+    "role": "tracked-tractor"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 996
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/agricultural-vehicles/side/tracked-tractor.png",
+     "width": 172,
+     "height": 109,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/agricultural-vehicles/masks/side/tracked-tractor.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/agricultural-vehicles/top/tracked-tractor.png",
+     "width": 82,
+     "height": 172,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/agricultural-vehicles/masks/top/tracked-tractor.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/agricultural-vehicles/iso/tracked-tractor.png",
+     "width": 142,
+     "height": 151,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/agricultural-vehicles/masks/iso/tracked-tractor.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-farm-combine-harvester",
+   "name": "Moissonneuse-batteuse",
+   "category": "Vehicles",
+   "role": "combine",
+   "glb": {
+    "url": "./assets/free/warlike/agricultural-vehicles/combine-harvester.glb",
+    "bytes": 203756,
+    "sha256": "b9f668d6cf3cfda8afe223a9291b7c86d42620189413d68fc6760efb1136d40f",
+    "triangles": 3004
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/agricultural-vehicles/lod1/combine-harvester.glb",
+     "bytes": 132480,
+     "sha256": "ad2da82745ef58bbe367979389d820fe84854f80bab1f50e494fbe313d0bb3af",
+     "triangles": 1912
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/agricultural-vehicles/lod2/combine-harvester.glb",
+     "bytes": 64868,
+     "sha256": "5225c0d2ee596b544a020fcf70e8d2d3b888aaf67d2449c0937eaa930023449c",
+     "triangles": 844
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/agricultural-vehicles/damaged/combine-harvester.glb",
+    "bytes": 191240,
+    "sha256": "4aac5dea1389f5ff2902aab5f198a8b455fd016b050579b66c914bfdbbe3ab8a"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/agricultural-vehicles/damaged-light/combine-harvester.glb",
+    "bytes": 204080,
+    "sha256": "5f085aa726463d76ba3c0fa3929d6f028505e47a7889da9ae9cc49cd4b0a7af5",
+    "triangles": 2932
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/agricultural-vehicles/combine-harvester.glb",
+     "sha256": "b9f668d6cf3cfda8afe223a9291b7c86d42620189413d68fc6760efb1136d40f",
+     "triangles": 3004
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/agricultural-vehicles/damaged-light/combine-harvester.glb",
+     "sha256": "5f085aa726463d76ba3c0fa3929d6f028505e47a7889da9ae9cc49cd4b0a7af5",
+     "triangles": 2932
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/agricultural-vehicles/damaged/combine-harvester.glb",
+     "sha256": "4aac5dea1389f5ff2902aab5f198a8b455fd016b050579b66c914bfdbbe3ab8a",
+     "triangles": 2932
+    }
+   },
+   "size": {
+    "width": 6.48,
+    "height": 4.305,
+    "length": 10.212
+   },
+   "bounds": {
+    "min": [
+     -3.24,
+     -0.025,
+     -4.312
+    ],
+    "max": [
+     3.24,
+     4.28,
+     5.9
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      1,
+      4.3,
+      -2.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_L",
+     "parent": "Hull",
+     "pivot": [
+      0.8,
+      3.86,
+      3.38
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.8,
+      3.86,
+      3.38
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Wheel_L1",
+     "parent": "Hull",
+     "pivot": [
+      1.35,
+      0.95,
+      1.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_L",
+     "parent": "Hull",
+     "pivot": [
+      1.2,
+      0.6,
+      -3
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_L2",
+     "parent": "Steer_L",
+     "pivot": [
+      1.2,
+      0.6,
+      -3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R1",
+     "parent": "Hull",
+     "pivot": [
+      -1.35,
+      0.95,
+      1.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.2,
+      0.6,
+      -3
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_R2",
+     "parent": "Steer_R",
+     "pivot": [
+      -1.2,
+      0.6,
+      -3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Header",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.9,
+      2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Reel",
+     "parent": "Header",
+     "pivot": [
+      0,
+      1.25,
+      5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Auger",
+     "parent": "Hull",
+     "pivot": [
+      1.3,
+      3.6,
+      -1.8
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.9,
+      2.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.7,
+      2.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.8,
+      -0.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Unload",
+     "parent": "Auger",
+     "pivot": [
+      1.3,
+      3.5,
+      2.9
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1,
+      -3.7
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 2.2,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_L2",
+      "Wheel_R1",
+      "Wheel_R2"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 3.08,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_L2",
+      "Wheel_R1",
+      "Wheel_R2"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer_L",
+      "Steer_R"
+     ]
+    },
+    {
+     "name": "HeaderRaise",
+     "duration": 1.5,
+     "loop": false,
+     "nodes": [
+      "Header"
+     ]
+    },
+    {
+     "name": "ReelSpin",
+     "duration": 1.6,
+     "loop": true,
+     "nodes": [
+      "Reel"
+     ]
+    },
+    {
+     "name": "AugerSwing",
+     "duration": 2,
+     "loop": false,
+     "nodes": [
+      "Auger"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#2f7f3f"
+    },
+    {
+     "name": "Paint2",
+     "color": "#e0b020"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Interior",
+     "color": "#2a2a2c"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Hazard",
+     "color": "#e0b020"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-combine-harvester",
+   "pack": "warlike-agricultural-vehicles",
+   "packName": "WarLike Originals · Agricole",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "farm",
+    "simulation",
+    "openworld"
+   ],
+   "tags": [
+    "véhicule",
+    "agricole",
+    "ferme",
+    "tracteur",
+    "combine",
+    "récolte"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization"
+    ],
+    "universe": "warlike-civilization",
+    "family": "agricultural-vehicles",
+    "lot": "VEH.06",
+    "role": "combine"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 1912
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/agricultural-vehicles/side/combine-harvester.png",
+     "width": 328,
+     "height": 143,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/agricultural-vehicles/masks/side/combine-harvester.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/agricultural-vehicles/top/combine-harvester.png",
+     "width": 208,
+     "height": 328,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/agricultural-vehicles/masks/top/combine-harvester.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/agricultural-vehicles/iso/combine-harvester.png",
+     "width": 327,
+     "height": 260,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/agricultural-vehicles/masks/iso/combine-harvester.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-farm-sprayer",
+   "name": "Pulvérisateur automoteur",
+   "category": "Vehicles",
+   "role": "sprayer",
+   "glb": {
+    "url": "./assets/free/warlike/agricultural-vehicles/sprayer.glb",
+    "bytes": 193780,
+    "sha256": "051d41869a4dd5ed8b61fe6e79a7b5ca2260235eb959d59968ebcd1397cc533a",
+    "triangles": 3148
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/agricultural-vehicles/lod1/sprayer.glb",
+     "bytes": 121288,
+     "sha256": "d6f04d5c2da0259a657f41182c477ff5c89db5aea2648ed8e4bb73ea4226d42f",
+     "triangles": 2028
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/agricultural-vehicles/lod2/sprayer.glb",
+     "bytes": 54592,
+     "sha256": "3a86e65cde7f3b31f21cb518bd47871bc2934becd4a6c6ca30a1da9f7fb4474d",
+     "triangles": 720
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/agricultural-vehicles/damaged/sprayer.glb",
+    "bytes": 183380,
+    "sha256": "7e505dd0efc5ab930e14945a3e639aac355e8578a588201c85ed3215958c18dc"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/agricultural-vehicles/damaged-light/sprayer.glb",
+    "bytes": 195252,
+    "sha256": "960f3888a4a914d125dd5df7a2c0b657aa4a562d40a6ccf632be4f645eee3dbd",
+    "triangles": 3148
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/agricultural-vehicles/sprayer.glb",
+     "sha256": "051d41869a4dd5ed8b61fe6e79a7b5ca2260235eb959d59968ebcd1397cc533a",
+     "triangles": 3148
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/agricultural-vehicles/damaged-light/sprayer.glb",
+     "sha256": "960f3888a4a914d125dd5df7a2c0b657aa4a562d40a6ccf632be4f645eee3dbd",
+     "triangles": 3148
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/agricultural-vehicles/damaged/sprayer.glb",
+     "sha256": "7e505dd0efc5ab930e14945a3e639aac355e8578a588201c85ed3215958c18dc",
+     "triangles": 3148
+    }
+   },
+   "size": {
+    "width": 18.606,
+    "height": 3.898,
+    "length": 6.24
+   },
+   "bounds": {
+    "min": [
+     -9.303,
+     -0.018,
+     -3.085
+    ],
+    "max": [
+     9.303,
+     3.88,
+     3.155
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0.6,
+      3.35,
+      2.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_L",
+     "parent": "Hull",
+     "pivot": [
+      0.5,
+      2.4,
+      3.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.5,
+      2.4,
+      3.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Steer_L",
+     "parent": "Hull",
+     "pivot": [
+      1.16,
+      0.85,
+      2.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L1",
+     "parent": "Steer_L",
+     "pivot": [
+      1.16,
+      0.85,
+      2.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L2",
+     "parent": "Hull",
+     "pivot": [
+      1.16,
+      0.85,
+      -2.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.16,
+      0.85,
+      2.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R1",
+     "parent": "Steer_R",
+     "pivot": [
+      -1.16,
+      0.85,
+      2.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R2",
+     "parent": "Hull",
+     "pivot": [
+      -1.16,
+      0.85,
+      -2.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Boom_L",
+     "parent": "Hull",
+     "pivot": [
+      1.2,
+      1.5,
+      -3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Boom_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.2,
+      1.5,
+      -3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.5,
+      0.9
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      3.3,
+      1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.6,
+      -3
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 2,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_L2",
+      "Wheel_R1",
+      "Wheel_R2"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 2.8,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_L2",
+      "Wheel_R1",
+      "Wheel_R2"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer_L",
+      "Steer_R"
+     ]
+    },
+    {
+     "name": "BoomsFold",
+     "duration": 3,
+     "loop": false,
+     "nodes": [
+      "Boom_L",
+      "Boom_R"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Paint2",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "Paint1",
+     "color": "#c2261e"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "Interior",
+     "color": "#2a2a2c"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Hazard",
+     "color": "#e0b020"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-sprayer",
+   "colliderStates": {
+    "boomsFolded": {
+     "clip": "BoomsFold",
+     "at": "end",
+     "shape": "box",
+     "size": [
+      3.02,
+      3.9,
+      8.18
+     ],
+     "center": [
+      0,
+      1.95,
+      1.01
+     ]
+    }
+   },
+   "pack": "warlike-agricultural-vehicles",
+   "packName": "WarLike Originals · Agricole",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "farm",
+    "simulation",
+    "openworld"
+   ],
+   "tags": [
+    "véhicule",
+    "agricole",
+    "ferme",
+    "tracteur",
+    "sprayer",
+    "traitement"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization"
+    ],
+    "universe": "warlike-civilization",
+    "family": "agricultural-vehicles",
+    "lot": "VEH.06",
+    "role": "sprayer"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 2028
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/agricultural-vehicles/side/sprayer.png",
+     "width": 200,
+     "height": 128,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/agricultural-vehicles/masks/side/sprayer.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/agricultural-vehicles/top/sprayer.png",
+     "width": 596,
+     "height": 200,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/agricultural-vehicles/masks/top/sprayer.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/agricultural-vehicles/iso/sprayer.png",
+     "width": 422,
+     "height": 223,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/agricultural-vehicles/masks/iso/sprayer.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-farm-utility-vehicle",
+   "name": "Véhicule utilitaire tout-terrain",
+   "category": "Vehicles",
+   "role": "utv",
+   "glb": {
+    "url": "./assets/free/warlike/agricultural-vehicles/utility-vehicle.glb",
+    "bytes": 140936,
+    "sha256": "4e76e6d11aeb2954af88c7d90acf53e73db9ff289c87a94a40c30d6d1c132e13",
+    "triangles": 2004
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/agricultural-vehicles/lod1/utility-vehicle.glb",
+     "bytes": 72100,
+     "sha256": "7d8e7d304979475afb91b44f8af85d6112b46de1d8eaa764f41106294776ba9a",
+     "triangles": 960
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/agricultural-vehicles/lod2/utility-vehicle.glb",
+     "bytes": 46564,
+     "sha256": "95749c3bf96f374a606ffb3d0a46279a8a7d65e8475e76708f47003968c26c2a",
+     "triangles": 540
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/agricultural-vehicles/damaged/utility-vehicle.glb",
+    "bytes": 89804,
+    "sha256": "1b9b84d3f447e53d3698ab871b45140c780eeb85e0c446e300dd2b3523fc314d"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/agricultural-vehicles/damaged-light/utility-vehicle.glb",
+    "bytes": 121316,
+    "sha256": "2f023a9e65e98b8abade79249062bb733e6d896208817533e759220f17d7551f",
+    "triangles": 1676
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/agricultural-vehicles/utility-vehicle.glb",
+     "sha256": "4e76e6d11aeb2954af88c7d90acf53e73db9ff289c87a94a40c30d6d1c132e13",
+     "triangles": 2004
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/agricultural-vehicles/damaged-light/utility-vehicle.glb",
+     "sha256": "2f023a9e65e98b8abade79249062bb733e6d896208817533e759220f17d7551f",
+     "triangles": 1676
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/agricultural-vehicles/damaged/utility-vehicle.glb",
+     "sha256": "1b9b84d3f447e53d3698ab871b45140c780eeb85e0c446e300dd2b3523fc314d",
+     "triangles": 1348
+    }
+   },
+   "size": {
+    "width": 1.608,
+    "height": 1.991,
+    "length": 3.236
+   },
+   "bounds": {
+    "min": [
+     -0.804,
+     -0.031,
+     -1.586
+    ],
+    "max": [
+     0.804,
+     1.96,
+     1.65
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "SteeringWheel",
+     "parent": "Hull",
+     "pivot": [
+      0.3,
+      1.2,
+      0.42
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_L",
+     "parent": "Hull",
+     "pivot": [
+      0.63,
+      0.33,
+      1
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_L1",
+     "parent": "Steer_L",
+     "pivot": [
+      0.63,
+      0.33,
+      1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L2",
+     "parent": "Hull",
+     "pivot": [
+      0.63,
+      0.33,
+      -0.95
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.63,
+      0.33,
+      1
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_R1",
+     "parent": "Steer_R",
+     "pivot": [
+      -0.63,
+      0.33,
+      1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R2",
+     "parent": "Hull",
+     "pivot": [
+      -0.63,
+      0.33,
+      -0.95
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Bed",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.72,
+      -1.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_L",
+     "parent": "Hull",
+     "pivot": [
+      0.4,
+      0.82,
+      1.58
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.4,
+      0.82,
+      1.58
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0.3,
+      0.9,
+      -0.1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passenger",
+     "parent": "Hull",
+     "pivot": [
+      -0.3,
+      0.9,
+      -0.1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.3,
+      1.6,
+      -0.05
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Bed",
+     "pivot": [
+      0,
+      0.78,
+      -1.05
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Drawbar",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.45,
+      -1.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.45,
+      -1.6
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_L2",
+      "Wheel_R1",
+      "Wheel_R2"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.4,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_L2",
+      "Wheel_R1",
+      "Wheel_R2"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer_L",
+      "Steer_R",
+      "SteeringWheel"
+     ]
+    },
+    {
+     "name": "BedRaise",
+     "duration": 1.5,
+     "loop": false,
+     "nodes": [
+      "Bed"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Paint1",
+     "color": "#2f7f3f"
+    },
+    {
+     "name": "Interior",
+     "color": "#2a2a2c"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Paint2",
+     "color": "#e0b020"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Paint3",
+     "color": "#2a2c2e"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-utility-vehicle",
+   "pack": "warlike-agricultural-vehicles",
+   "packName": "WarLike Originals · Agricole",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "farm",
+    "simulation",
+    "openworld"
+   ],
+   "tags": [
+    "véhicule",
+    "agricole",
+    "ferme",
+    "tracteur",
+    "utv",
+    "utilitaire",
+    "compact"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization"
+    ],
+    "universe": "warlike-civilization",
+    "family": "agricultural-vehicles",
+    "lot": "VEH.06",
+    "role": "utv"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 960
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/agricultural-vehicles/side/utility-vehicle.png",
+     "width": 103,
+     "height": 67,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/agricultural-vehicles/masks/side/utility-vehicle.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/agricultural-vehicles/top/utility-vehicle.png",
+     "width": 52,
+     "height": 103,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/agricultural-vehicles/masks/top/utility-vehicle.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/agricultural-vehicles/iso/utility-vehicle.png",
+     "width": 101,
+     "height": 92,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/agricultural-vehicles/masks/iso/utility-vehicle.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-farm-plough",
+   "name": "Charrue portée",
+   "category": "Vehicles",
+   "role": "plough",
+   "glb": {
+    "url": "./assets/free/warlike/agricultural-vehicles/plough.glb",
+    "bytes": 47164,
+    "sha256": "5f371ee5ec5063720457d53cb85655a6bda6989589be9969d291910731b97f17",
+    "triangles": 760
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/agricultural-vehicles/lod1/plough.glb",
+     "bytes": 31656,
+     "sha256": "0a04509e022299591f367dc9e38ed2671ff96f5152ab048dc3b3c072b6d48436",
+     "triangles": 436
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/agricultural-vehicles/lod2/plough.glb",
+     "bytes": 28240,
+     "sha256": "a6efd28703d3e715a3b26509d6bd48b7bb0e2953108670f9f694c5ed061be9f1",
+     "triangles": 368
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/agricultural-vehicles/damaged/plough.glb",
+    "bytes": 39196,
+    "sha256": "a1b6fc4c986e8c901be386962231c8779a1001d98b29f9c922a81722e1fca099"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/agricultural-vehicles/damaged-light/plough.glb",
+    "bytes": 47848,
+    "sha256": "7b17e918e07188ddd672516ad870a826b397993d2095ee83d96c5eaf49dc48de",
+    "triangles": 760
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/agricultural-vehicles/plough.glb",
+     "sha256": "5f371ee5ec5063720457d53cb85655a6bda6989589be9969d291910731b97f17",
+     "triangles": 760
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/agricultural-vehicles/damaged-light/plough.glb",
+     "sha256": "7b17e918e07188ddd672516ad870a826b397993d2095ee83d96c5eaf49dc48de",
+     "triangles": 760
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/agricultural-vehicles/damaged/plough.glb",
+     "sha256": "a1b6fc4c986e8c901be386962231c8779a1001d98b29f9c922a81722e1fca099",
+     "triangles": 676
+    }
+   },
+   "size": {
+    "width": 1.644,
+    "height": 1.458,
+    "length": 4.734
+   },
+   "bounds": {
+    "min": [
+     -0.6,
+     0,
+     -3.2
+    ],
+    "max": [
+     1.044,
+     1.458,
+     1.534
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "DepthWheel",
+     "parent": "Hull",
+     "pivot": [
+      0.9,
+      0.36,
+      -2.4
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_L1",
+     "parent": "DepthWheel",
+     "pivot": [
+      0.9,
+      0.36,
+      -2.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Hitch",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.5,
+      1.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1,
+      -2.6
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1.2,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.68,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#1f5f9f"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Paint2",
+     "color": "#e8e6df"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-plough",
+   "pack": "warlike-agricultural-vehicles",
+   "packName": "WarLike Originals · Agricole",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "farm",
+    "simulation",
+    "openworld"
+   ],
+   "tags": [
+    "véhicule",
+    "agricole",
+    "ferme",
+    "tracteur",
+    "plough",
+    "outil",
+    "travail du sol"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization"
+    ],
+    "universe": "warlike-civilization",
+    "family": "agricultural-vehicles",
+    "lot": "VEH.06",
+    "role": "plough"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 436
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/agricultural-vehicles/side/plough.png",
+     "width": 152,
+     "height": 48,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/agricultural-vehicles/masks/side/plough.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/agricultural-vehicles/top/plough.png",
+     "width": 53,
+     "height": 153,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/agricultural-vehicles/masks/top/plough.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/agricultural-vehicles/iso/plough.png",
+     "width": 108,
+     "height": 76,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/agricultural-vehicles/masks/iso/plough.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-farm-seed-drill",
+   "name": "Semoir",
+   "category": "Vehicles",
+   "role": "seed-drill",
+   "glb": {
+    "url": "./assets/free/warlike/agricultural-vehicles/seed-drill.glb",
+    "bytes": 94080,
+    "sha256": "f1591338ad285fd98a719693aca7a67f0cf7d4c5f7c9c844ff89f39521c7342b",
+    "triangles": 1740
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/agricultural-vehicles/lod1/seed-drill.glb",
+     "bytes": 78564,
+     "sha256": "cfa232285bf17fbdf901cebf9d4e258ac52da70ed2752eae2619b305485048e5",
+     "triangles": 1388
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/agricultural-vehicles/lod2/seed-drill.glb",
+     "bytes": 32004,
+     "sha256": "e1a5fa79e1493f2db502c455f2bbf43f60f60023550862548df7dbe4b4a63c04",
+     "triangles": 440
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/agricultural-vehicles/damaged/seed-drill.glb",
+    "bytes": 88472,
+    "sha256": "1e557ca680708aa395ef70e94a9c04ef299f19edf6e980c15cb93e32fa793dc9"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/agricultural-vehicles/damaged-light/seed-drill.glb",
+    "bytes": 94768,
+    "sha256": "3db31230fac6c3b5bb4e53d3241b3447056c5814af8a81806ada1f91cd29e361",
+    "triangles": 1740
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/agricultural-vehicles/seed-drill.glb",
+     "sha256": "f1591338ad285fd98a719693aca7a67f0cf7d4c5f7c9c844ff89f39521c7342b",
+     "triangles": 1740
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/agricultural-vehicles/damaged-light/seed-drill.glb",
+     "sha256": "3db31230fac6c3b5bb4e53d3241b3447056c5814af8a81806ada1f91cd29e361",
+     "triangles": 1740
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/agricultural-vehicles/damaged/seed-drill.glb",
+     "sha256": "1e557ca680708aa395ef70e94a9c04ef299f19edf6e980c15cb93e32fa793dc9",
+     "triangles": 1740
+    }
+   },
+   "size": {
+    "width": 3.988,
+    "height": 1.905,
+    "length": 3.68
+   },
+   "bounds": {
+    "min": [
+     -1.994,
+     0,
+     -1.35
+    ],
+    "max": [
+     1.994,
+     1.905,
+     2.33
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Lid",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.86,
+      -0.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L1",
+     "parent": "Hull",
+     "pivot": [
+      1.82,
+      0.5,
+      -0.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R1",
+     "parent": "Hull",
+     "pivot": [
+      -1.82,
+      0.5,
+      -0.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Hitch",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.6,
+      2.26
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.5,
+      -0.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.85,
+      -1.35
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1.4,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_R1"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.9599999999999997,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_R1"
+     ]
+    },
+    {
+     "name": "LidOpen",
+     "duration": 1,
+     "loop": false,
+     "nodes": [
+      "Lid"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#c2261e"
+    },
+    {
+     "name": "Paint2",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Alu",
+     "color": "#c3c7cb"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-seed-drill",
+   "pack": "warlike-agricultural-vehicles",
+   "packName": "WarLike Originals · Agricole",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "farm",
+    "simulation",
+    "openworld"
+   ],
+   "tags": [
+    "véhicule",
+    "agricole",
+    "ferme",
+    "tracteur",
+    "seed-drill",
+    "outil",
+    "semis"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization"
+    ],
+    "universe": "warlike-civilization",
+    "family": "agricultural-vehicles",
+    "lot": "VEH.06",
+    "role": "seed-drill"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 1388
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/agricultural-vehicles/side/seed-drill.png",
+     "width": 118,
+     "height": 69,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/agricultural-vehicles/masks/side/seed-drill.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/agricultural-vehicles/top/seed-drill.png",
+     "width": 128,
+     "height": 118,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/agricultural-vehicles/masks/top/seed-drill.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/agricultural-vehicles/iso/seed-drill.png",
+     "width": 122,
+     "height": 100,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/agricultural-vehicles/masks/iso/seed-drill.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-farm-cultivator",
+   "name": "Déchaumeur",
+   "category": "Vehicles",
+   "role": "cultivator",
+   "glb": {
+    "url": "./assets/free/warlike/agricultural-vehicles/cultivator.glb",
+    "bytes": 168588,
+    "sha256": "4686b4bc157c2cd87f391c68e86151f699e13b35c19a3206aeef73b54805b4a6",
+    "triangles": 3408
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/agricultural-vehicles/lod1/cultivator.glb",
+     "bytes": 154756,
+     "sha256": "77805ca7ff29f32c9e33f5db485da5cceda8951d163e607b1dd9b112de0f66b9",
+     "triangles": 3124
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/agricultural-vehicles/lod2/cultivator.glb",
+     "bytes": 136616,
+     "sha256": "8d1116ad825979e7d6a9f8c28d45fd6fb60284db03ee19c0c988811973c30616",
+     "triangles": 2692
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/agricultural-vehicles/damaged/cultivator.glb",
+    "bytes": 122748,
+    "sha256": "677b46d8a94c8e624f9b552497b11da95084916741d43ba0ebbc891bb9ebc875"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/agricultural-vehicles/damaged-light/cultivator.glb",
+    "bytes": 128716,
+    "sha256": "694d94dfcbeb5fef7de2f3178fa42cc87835fcc4794049897193d1467bbe1d6b",
+    "triangles": 2544
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/agricultural-vehicles/cultivator.glb",
+     "sha256": "4686b4bc157c2cd87f391c68e86151f699e13b35c19a3206aeef73b54805b4a6",
+     "triangles": 3408
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/agricultural-vehicles/damaged-light/cultivator.glb",
+     "sha256": "694d94dfcbeb5fef7de2f3178fa42cc87835fcc4794049897193d1467bbe1d6b",
+     "triangles": 2544
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/agricultural-vehicles/damaged/cultivator.glb",
+     "sha256": "677b46d8a94c8e624f9b552497b11da95084916741d43ba0ebbc891bb9ebc875",
+     "triangles": 2544
+    }
+   },
+   "size": {
+    "width": 7.032,
+    "height": 1.415,
+    "length": 2.515
+   },
+   "bounds": {
+    "min": [
+     -3.46,
+     0.006,
+     -1.5
+    ],
+    "max": [
+     3.572,
+     1.421,
+     1.015
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wing_L",
+     "parent": "Hull",
+     "pivot": [
+      1.3,
+      0.85,
+      0.05
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wing_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.3,
+      0.85,
+      0.05
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Roller",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.3,
+      -1.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Hitch",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.5,
+      1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.6,
+      -1.4
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1.2,
+     "loop": true,
+     "nodes": [
+      "Roller"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.68,
+     "loop": true,
+     "nodes": [
+      "Roller"
+     ]
+    },
+    {
+     "name": "WingsFold",
+     "duration": 2,
+     "loop": false,
+     "nodes": [
+      "Wing_L",
+      "Wing_R"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#d9661f"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-cultivator",
+   "colliderStates": {
+    "wingsFolded": {
+     "clip": "WingsFold",
+     "at": "end",
+     "shape": "box",
+     "size": [
+      4.37,
+      3.11,
+      2.52
+     ],
+     "center": [
+      0,
+      1.56,
+      -0.24
+     ]
+    }
+   },
+   "pack": "warlike-agricultural-vehicles",
+   "packName": "WarLike Originals · Agricole",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "farm",
+    "simulation",
+    "openworld"
+   ],
+   "tags": [
+    "véhicule",
+    "agricole",
+    "ferme",
+    "tracteur",
+    "cultivator",
+    "outil",
+    "travail du sol"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization"
+    ],
+    "universe": "warlike-civilization",
+    "family": "agricultural-vehicles",
+    "lot": "VEH.06",
+    "role": "cultivator"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 3124
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/agricultural-vehicles/side/cultivator.png",
+     "width": 81,
+     "height": 52,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/agricultural-vehicles/masks/side/cultivator.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/agricultural-vehicles/top/cultivator.png",
+     "width": 225,
+     "height": 81,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/agricultural-vehicles/masks/top/cultivator.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/agricultural-vehicles/iso/cultivator.png",
+     "width": 174,
+     "height": 110,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/agricultural-vehicles/masks/iso/cultivator.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-farm-round-baler",
+   "name": "Presse à balles rondes",
+   "category": "Vehicles",
+   "role": "baler",
+   "glb": {
+    "url": "./assets/free/warlike/agricultural-vehicles/round-baler.glb",
+    "bytes": 102152,
+    "sha256": "4d25c2c5bdd626792ec715616acf4c587a79741976a07cc27f89d97b1c234d35",
+    "triangles": 1856
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/agricultural-vehicles/lod1/round-baler.glb",
+     "bytes": 87332,
+     "sha256": "d0cfe02c33d8201990b16af30642add99ef967dcc2853f428c2d739ed9844540",
+     "triangles": 1516
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/agricultural-vehicles/lod2/round-baler.glb",
+     "bytes": 31988,
+     "sha256": "0f23103d23036759260d901543543efb57ef1dfe9cdbad03efc7439c5f6a55de",
+     "triangles": 404
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/agricultural-vehicles/damaged/round-baler.glb",
+    "bytes": 89724,
+    "sha256": "d5ddc6d14455c641bdf5bc1852fb6565e2ec4712a08899b0d4a329acc26ac413"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/agricultural-vehicles/damaged-light/round-baler.glb",
+    "bytes": 103968,
+    "sha256": "32cd050d17c8b322691c2ae13b9c26d27917ec0248d4379e407c0a5064e93624",
+    "triangles": 1856
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/agricultural-vehicles/round-baler.glb",
+     "sha256": "4d25c2c5bdd626792ec715616acf4c587a79741976a07cc27f89d97b1c234d35",
+     "triangles": 1856
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/agricultural-vehicles/damaged-light/round-baler.glb",
+     "sha256": "32cd050d17c8b322691c2ae13b9c26d27917ec0248d4379e407c0a5064e93624",
+     "triangles": 1856
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/agricultural-vehicles/damaged/round-baler.glb",
+     "sha256": "d5ddc6d14455c641bdf5bc1852fb6565e2ec4712a08899b0d4a329acc26ac413",
+     "triangles": 1744
+    }
+   },
+   "size": {
+    "width": 2.988,
+    "height": 2.276,
+    "length": 4.4
+   },
+   "bounds": {
+    "min": [
+     -1.494,
+     0,
+     -1.27
+    ],
+    "max": [
+     1.494,
+     2.276,
+     3.13
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Pickup",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.45,
+      1.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Tailgate",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.3,
+      -0.1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Bale",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.35,
+      -0.15
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L1",
+     "parent": "Hull",
+     "pivot": [
+      1.28,
+      0.5,
+      -0.1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R1",
+     "parent": "Hull",
+     "pivot": [
+      -1.28,
+      0.5,
+      -0.1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Hitch",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.6,
+      3.06
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Bale",
+     "pivot": [
+      0,
+      1.35,
+      -0.15
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.6,
+      -1.3
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1.2,
+     "loop": true,
+     "nodes": [
+      "Pickup",
+      "Wheel_L1",
+      "Wheel_R1"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.68,
+     "loop": true,
+     "nodes": [
+      "Pickup",
+      "Wheel_L1",
+      "Wheel_R1"
+     ]
+    },
+    {
+     "name": "BaleEject",
+     "duration": 3,
+     "loop": false,
+     "nodes": [
+      "Tailgate",
+      "Bale"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#2f7f3f"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Paint2",
+     "color": "#e0b020"
+    },
+    {
+     "name": "Straw",
+     "color": "#c9a84a"
+    },
+    {
+     "name": "Canvas",
+     "color": "#6a6a4a"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-round-baler",
+   "pack": "warlike-agricultural-vehicles",
+   "packName": "WarLike Originals · Agricole",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "farm",
+    "simulation",
+    "openworld"
+   ],
+   "tags": [
+    "véhicule",
+    "agricole",
+    "ferme",
+    "tracteur",
+    "baler",
+    "outil",
+    "récolte"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization"
+    ],
+    "universe": "warlike-civilization",
+    "family": "agricultural-vehicles",
+    "lot": "VEH.06",
+    "role": "baler"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 1516
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/agricultural-vehicles/side/round-baler.png",
+     "width": 141,
+     "height": 78,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/agricultural-vehicles/masks/side/round-baler.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/agricultural-vehicles/top/round-baler.png",
+     "width": 95,
+     "height": 141,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/agricultural-vehicles/masks/top/round-baler.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/agricultural-vehicles/iso/round-baler.png",
+     "width": 130,
+     "height": 103,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/agricultural-vehicles/masks/iso/round-baler.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-farm-tipping-trailer",
+   "name": "Benne agricole",
+   "category": "Vehicles",
+   "role": "trailer",
+   "glb": {
+    "url": "./assets/free/warlike/agricultural-vehicles/tipping-trailer.glb",
+    "bytes": 92456,
+    "sha256": "0ac7715ed1ecca4948837d4c337ffbfc55337e64b703f5744787bded91b6115a",
+    "triangles": 1428
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/agricultural-vehicles/lod1/tipping-trailer.glb",
+     "bytes": 75944,
+     "sha256": "f159250ee734a3fbbf49c35161c79df16a6cbeaed58f979aa962deefc753726d",
+     "triangles": 1052
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/agricultural-vehicles/lod2/tipping-trailer.glb",
+     "bytes": 44452,
+     "sha256": "3db8d291829e75b8a2cf51030796623f0d4e8cd3d739acf89a67e4147daa7a54",
+     "triangles": 556
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/agricultural-vehicles/damaged/tipping-trailer.glb",
+    "bytes": 76980,
+    "sha256": "e3b19d8d4c2650467108fa22d80882b9949d4c0179f4813d8bf1a810891eadbb"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/agricultural-vehicles/damaged-light/tipping-trailer.glb",
+    "bytes": 85952,
+    "sha256": "547b3573c87d7347bb4182da234b9e9dd3ac1d7b817868541f11f2309fe02047",
+    "triangles": 1268
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/agricultural-vehicles/tipping-trailer.glb",
+     "sha256": "0ac7715ed1ecca4948837d4c337ffbfc55337e64b703f5744787bded91b6115a",
+     "triangles": 1428
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/agricultural-vehicles/damaged-light/tipping-trailer.glb",
+     "sha256": "547b3573c87d7347bb4182da234b9e9dd3ac1d7b817868541f11f2309fe02047",
+     "triangles": 1268
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/agricultural-vehicles/damaged/tipping-trailer.glb",
+     "sha256": "e3b19d8d4c2650467108fa22d80882b9949d4c0179f4813d8bf1a810891eadbb",
+     "triangles": 1268
+    }
+   },
+   "size": {
+    "width": 2.688,
+    "height": 2.53,
+    "length": 8.037
+   },
+   "bounds": {
+    "min": [
+     -1.344,
+     0,
+     -3.207
+    ],
+    "max": [
+     1.344,
+     2.53,
+     4.83
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L1",
+     "parent": "Hull",
+     "pivot": [
+      1.1,
+      0.55,
+      -1.1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R1",
+     "parent": "Hull",
+     "pivot": [
+      -1.1,
+      0.55,
+      -1.1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L2",
+     "parent": "Hull",
+     "pivot": [
+      1.1,
+      0.55,
+      -2.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R2",
+     "parent": "Hull",
+     "pivot": [
+      -1.1,
+      0.55,
+      -2.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Hitch",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.6,
+      4.76
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.6,
+      -3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Bed",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.15,
+      -2.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Bed",
+     "pivot": [
+      0,
+      1.4,
+      0
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1.4,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_R1",
+      "Wheel_L2",
+      "Wheel_R2"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.9599999999999997,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_R1",
+      "Wheel_L2",
+      "Wheel_R2"
+     ]
+    },
+    {
+     "name": "BedRaise",
+     "duration": 3,
+     "loop": false,
+     "nodes": [
+      "Bed"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Paint2",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Paint1",
+     "color": "#c2261e"
+    },
+    {
+     "name": "Chrome",
+     "color": "#d4d7da"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-tipping-trailer",
+   "pack": "warlike-agricultural-vehicles",
+   "packName": "WarLike Originals · Agricole",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "farm",
+    "simulation",
+    "openworld"
+   ],
+   "tags": [
+    "véhicule",
+    "agricole",
+    "ferme",
+    "tracteur",
+    "trailer",
+    "remorque",
+    "benne"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization"
+    ],
+    "universe": "warlike-civilization",
+    "family": "agricultural-vehicles",
+    "lot": "VEH.06",
+    "role": "trailer"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 1052
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/agricultural-vehicles/side/tipping-trailer.png",
+     "width": 257,
+     "height": 87,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/agricultural-vehicles/masks/side/tipping-trailer.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/agricultural-vehicles/top/tipping-trailer.png",
+     "width": 87,
+     "height": 257,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/agricultural-vehicles/masks/top/tipping-trailer.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/agricultural-vehicles/iso/tipping-trailer.png",
+     "width": 217,
+     "height": 153,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/agricultural-vehicles/masks/iso/tipping-trailer.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-farm-livestock-trailer",
+   "name": "Bétaillère",
+   "category": "Vehicles",
+   "role": "trailer",
+   "glb": {
+    "url": "./assets/free/warlike/agricultural-vehicles/livestock-trailer.glb",
+    "bytes": 100604,
+    "sha256": "4f0090b38b3afb40e4ddd129022d36e6d273c8f362d41bccfdad245c56e5fd0f",
+    "triangles": 1500
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/agricultural-vehicles/lod1/livestock-trailer.glb",
+     "bytes": 84432,
+     "sha256": "271bab0c37e4ce8c323b5d2d1637b4801a7d88cf804a677a65984eed0b52aada",
+     "triangles": 1132
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/agricultural-vehicles/lod2/livestock-trailer.glb",
+     "bytes": 52584,
+     "sha256": "52fa908db187b65665b74babaa3fbe1a7d9fe02f0731b3aa526cf87a9fef0e63",
+     "triangles": 656
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/agricultural-vehicles/damaged/livestock-trailer.glb",
+    "bytes": 82892,
+    "sha256": "a3d851cba535555836c4bdbd1a809819826ad835ee78a825421d1fc8f8ad404b"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/agricultural-vehicles/damaged-light/livestock-trailer.glb",
+    "bytes": 101420,
+    "sha256": "f22bc643de3326ecc07384aef99cb09a0ef237a450f8e3770ae30c21e00cc59d",
+    "triangles": 1500
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/agricultural-vehicles/livestock-trailer.glb",
+     "sha256": "4f0090b38b3afb40e4ddd129022d36e6d273c8f362d41bccfdad245c56e5fd0f",
+     "triangles": 1500
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/agricultural-vehicles/damaged-light/livestock-trailer.glb",
+     "sha256": "f22bc643de3326ecc07384aef99cb09a0ef237a450f8e3770ae30c21e00cc59d",
+     "triangles": 1500
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/agricultural-vehicles/damaged/livestock-trailer.glb",
+     "sha256": "a3d851cba535555836c4bdbd1a809819826ad835ee78a825421d1fc8f8ad404b",
+     "triangles": 1340
+    }
+   },
+   "size": {
+    "width": 2.588,
+    "height": 3.1,
+    "length": 8.29
+   },
+   "bounds": {
+    "min": [
+     -1.294,
+     0,
+     -3.26
+    ],
+    "max": [
+     1.294,
+     3.1,
+     5.03
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L1",
+     "parent": "Hull",
+     "pivot": [
+      1.05,
+      0.55,
+      -1.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R1",
+     "parent": "Hull",
+     "pivot": [
+      -1.05,
+      0.55,
+      -1.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L2",
+     "parent": "Hull",
+     "pivot": [
+      1.05,
+      0.55,
+      -2.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R2",
+     "parent": "Hull",
+     "pivot": [
+      -1.05,
+      0.55,
+      -2.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Hitch",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.6,
+      4.96
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.6,
+      -3.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Ramp",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1,
+      -3.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.1,
+      0
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1.4,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_R1",
+      "Wheel_L2",
+      "Wheel_R2"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.9599999999999997,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_R1",
+      "Wheel_L2",
+      "Wheel_R2"
+     ]
+    },
+    {
+     "name": "RampDown",
+     "duration": 1.5,
+     "loop": false,
+     "nodes": [
+      "Ramp"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Paint2",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Alu",
+     "color": "#c3c7cb"
+    },
+    {
+     "name": "Paint1",
+     "color": "#1f5f9f"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-livestock-trailer",
+   "pack": "warlike-agricultural-vehicles",
+   "packName": "WarLike Originals · Agricole",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "farm",
+    "simulation",
+    "openworld"
+   ],
+   "tags": [
+    "véhicule",
+    "agricole",
+    "ferme",
+    "tracteur",
+    "trailer",
+    "remorque",
+    "élevage"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization"
+    ],
+    "universe": "warlike-civilization",
+    "family": "agricultural-vehicles",
+    "lot": "VEH.06",
+    "role": "trailer"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 1132
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/agricultural-vehicles/side/livestock-trailer.png",
+     "width": 266,
+     "height": 105,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/agricultural-vehicles/masks/side/livestock-trailer.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/agricultural-vehicles/top/livestock-trailer.png",
+     "width": 84,
+     "height": 266,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/agricultural-vehicles/masks/top/livestock-trailer.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/agricultural-vehicles/iso/livestock-trailer.png",
+     "width": 220,
+     "height": 180,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/agricultural-vehicles/masks/iso/livestock-trailer.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-farm-hay-trailer",
+   "name": "Plateau à paille",
+   "category": "Vehicles",
+   "role": "trailer",
+   "glb": {
+    "url": "./assets/free/warlike/agricultural-vehicles/hay-trailer.glb",
+    "bytes": 115260,
+    "sha256": "a75ae37dc93555c788b1b9cba91539e381da50262deee0f58fb701f8fe26be21",
+    "triangles": 2264
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/agricultural-vehicles/lod1/hay-trailer.glb",
+     "bytes": 88716,
+     "sha256": "deca2f49231bbd07a6fcae046120f694486330c252c5e5dd5aa0b23c7786f1c8",
+     "triangles": 1608
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/agricultural-vehicles/lod2/hay-trailer.glb",
+     "bytes": 54656,
+     "sha256": "62aff26276fb8a7bdc401b5e0b815d4e405571babca2d15c43763a11985ac45b",
+     "triangles": 856
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/agricultural-vehicles/damaged/hay-trailer.glb",
+    "bytes": 93528,
+    "sha256": "04ef4a6fadef3d1539aa7dc72223b9332e90b6d49141e3735193c80dd40f5a6d"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/agricultural-vehicles/damaged-light/hay-trailer.glb",
+    "bytes": 110220,
+    "sha256": "98b3096f744a772d7003380d0273fb2293895cb973e9cb5ed368b3a02822acf8",
+    "triangles": 2072
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/agricultural-vehicles/hay-trailer.glb",
+     "sha256": "a75ae37dc93555c788b1b9cba91539e381da50262deee0f58fb701f8fe26be21",
+     "triangles": 2264
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/agricultural-vehicles/damaged-light/hay-trailer.glb",
+     "sha256": "98b3096f744a772d7003380d0273fb2293895cb973e9cb5ed368b3a02822acf8",
+     "triangles": 2072
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/agricultural-vehicles/damaged/hay-trailer.glb",
+     "sha256": "04ef4a6fadef3d1539aa7dc72223b9332e90b6d49141e3735193c80dd40f5a6d",
+     "triangles": 1880
+    }
+   },
+   "size": {
+    "width": 2.688,
+    "height": 3.58,
+    "length": 9.27
+   },
+   "bounds": {
+    "min": [
+     -1.344,
+     0,
+     -3.74
+    ],
+    "max": [
+     1.344,
+     3.58,
+     5.53
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L1",
+     "parent": "Hull",
+     "pivot": [
+      1.1,
+      0.55,
+      -1.8
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R1",
+     "parent": "Hull",
+     "pivot": [
+      -1.1,
+      0.55,
+      -1.8
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L2",
+     "parent": "Hull",
+     "pivot": [
+      1.1,
+      0.55,
+      -2.9
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R2",
+     "parent": "Hull",
+     "pivot": [
+      -1.1,
+      0.55,
+      -2.9
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Hitch",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.6,
+      5.46
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.6,
+      -3.7
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.25,
+      0
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1.4,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_R1",
+      "Wheel_L2",
+      "Wheel_R2"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.9599999999999997,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_R1",
+      "Wheel_L2",
+      "Wheel_R2"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Paint2",
+     "color": "#e0b020"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Deck",
+     "color": "#6b4a2a"
+    },
+    {
+     "name": "Paint1",
+     "color": "#2f7f3f"
+    },
+    {
+     "name": "Straw",
+     "color": "#c9a84a"
+    },
+    {
+     "name": "Canvas",
+     "color": "#6a6a4a"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-hay-trailer",
+   "pack": "warlike-agricultural-vehicles",
+   "packName": "WarLike Originals · Agricole",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "farm",
+    "simulation",
+    "openworld"
+   ],
+   "tags": [
+    "véhicule",
+    "agricole",
+    "ferme",
+    "tracteur",
+    "trailer",
+    "remorque",
+    "fourrage"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization"
+    ],
+    "universe": "warlike-civilization",
+    "family": "agricultural-vehicles",
+    "lot": "VEH.06",
+    "role": "trailer"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 1608
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/agricultural-vehicles/side/hay-trailer.png",
+     "width": 298,
+     "height": 120,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/agricultural-vehicles/masks/side/hay-trailer.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/agricultural-vehicles/top/hay-trailer.png",
+     "width": 86,
+     "height": 297,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/agricultural-vehicles/masks/top/hay-trailer.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/agricultural-vehicles/iso/hay-trailer.png",
+     "width": 243,
+     "height": 203,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/agricultural-vehicles/masks/iso/hay-trailer.png"
+    }
+   }
+  }
+ ]
+}

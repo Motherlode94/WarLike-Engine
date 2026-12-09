@@ -1,0 +1,6549 @@
+{
+ "schema": "warlike.master-models.v1",
+ "collection": "WarLike Originals",
+ "units": "metres",
+ "facing": "+Z",
+ "up": "+Y",
+ "origin": "on the ground, at the centre of the vehicle",
+ "spritePixelsPerMetre": 32,
+ "bodyMotion": "in place: no clip moves Hull; the engine drives the vehicle and couples tractors and trailers",
+ "recolourable": [
+  "Paint1",
+  "Paint2",
+  "Paint3",
+  "Insignia"
+ ],
+ "maskEncoding": "masks/<view>/<id>.png has the size of the sprite: R, G, B = coverage of Paint1, Paint2, Paint3; Insignia = white (min of R, G, B)",
+ "palettes": {
+  "flotte · blanc": {
+   "Paint1": "#e8e6df",
+   "Paint2": "#e8e6df",
+   "Paint3": "#2a2c2e"
+  },
+  "flotte · bleu": {
+   "Paint1": "#1f4f8f",
+   "Paint2": "#e8e6df",
+   "Paint3": "#2a2c2e"
+  },
+  "flotte · rouge": {
+   "Paint1": "#c2261e",
+   "Paint2": "#b9bcc0",
+   "Paint3": "#2a2c2e"
+  },
+  "flotte · vert": {
+   "Paint1": "#2f6b4f",
+   "Paint2": "#e8e6df",
+   "Paint3": "#2a2c2e"
+  },
+  "flotte · jaune": {
+   "Paint1": "#e0b020",
+   "Paint2": "#3a3d42",
+   "Paint3": "#2a2c2e"
+  },
+  "flotte · orange": {
+   "Paint1": "#d9661f",
+   "Paint2": "#e8e6df",
+   "Paint3": "#3a3d42"
+  },
+  "flotte · noir": {
+   "Paint1": "#1c1c1e",
+   "Paint2": "#b9bcc0",
+   "Paint3": "#3a3d42"
+  },
+  "flotte · gris": {
+   "Paint1": "#6f7780",
+   "Paint2": "#b9bcc0",
+   "Paint3": "#2a2c2e"
+  },
+  "flotte · bordeaux": {
+   "Paint1": "#7a1f24",
+   "Paint2": "#e8e2d0",
+   "Paint3": "#2a2c2e"
+  },
+  "flotte · turquoise": {
+   "Paint1": "#1f8f7a",
+   "Paint2": "#e8e6df",
+   "Paint3": "#2a2c2e"
+  }
+ },
+ "controllers": [
+  {
+   "id": "warlike-vehicle-controller-delivery-van",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse",
+    "Steer",
+    "DoorsOpen",
+    "SideDoorOpen",
+    "RearDoorsOpen"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "steer",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "doorsOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "sideDoorOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "rearDoorsOpen",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-box-truck",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse",
+    "Steer",
+    "DoorsOpen",
+    "RearDoorsOpen",
+    "LiftgateDown"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "steer",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "doorsOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "rearDoorsOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "liftgateDown",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-refrigerated-truck",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse",
+    "Steer",
+    "DoorsOpen",
+    "RearDoorsOpen"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "steer",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "doorsOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "rearDoorsOpen",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-flatbed-truck",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse",
+    "Steer",
+    "DoorsOpen"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "steer",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "doorsOpen",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-terminal-tractor",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse",
+    "Steer",
+    "DoorsOpen",
+    "FifthWheelLift"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "steer",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "doorsOpen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "fifthWheelLift",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-box-trailer",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse",
+    "LandingGearUp",
+    "RearDoorsOpen"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "landingGearUp",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "rearDoorsOpen",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-tanker-trailer",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse",
+    "LandingGearUp"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "landingGearUp",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-forklift",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse",
+    "Steer",
+    "ForksRaise",
+    "MastTilt"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "steer",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "forksRaise",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "mastTilt",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "warlike-vehicle-controller-pallet-truck",
+   "states": [
+    "Idle",
+    "Drive",
+    "Reverse",
+    "Steer",
+    "ForksRaise"
+   ],
+   "parameters": [
+    {
+     "name": "reverse",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "steer",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "forksRaise",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  }
+ ],
+ "models": [
+  {
+   "id": "warlike-logistics-delivery-van",
+   "name": "Fourgon de livraison",
+   "category": "Vehicles",
+   "role": "van",
+   "glb": {
+    "url": "./assets/free/warlike/logistics-vehicles/delivery-van.glb",
+    "bytes": 212676,
+    "sha256": "31eefa0ac8786399b9cbb003713784abebae22dfe37363fe1914811421152478",
+    "triangles": 3264
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/logistics-vehicles/lod1/delivery-van.glb",
+     "bytes": 110124,
+     "sha256": "fda730ed0c1ea697eb580ae890818a518208cdb044557c3cdab62a09f0419039",
+     "triangles": 1332
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/logistics-vehicles/lod2/delivery-van.glb",
+     "bytes": 68944,
+     "sha256": "938d36026032d8a1f2ab18e7bee8999555c3d51a3ee08a8764f9729f3fa1c5de",
+     "triangles": 732
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/logistics-vehicles/damaged/delivery-van.glb",
+    "bytes": 173148,
+    "sha256": "72e14d41a83de9e1c4ffcba46f7115a9314f9b09d51bbcef98902198c6ad5b40"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/logistics-vehicles/damaged-light/delivery-van.glb",
+    "bytes": 215024,
+    "sha256": "1d62067b779969576735f74baf2b7768407f1030e04ddc5eae0a2c4b531ee8a2",
+    "triangles": 3264
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/logistics-vehicles/delivery-van.glb",
+     "sha256": "31eefa0ac8786399b9cbb003713784abebae22dfe37363fe1914811421152478",
+     "triangles": 3264
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/logistics-vehicles/damaged-light/delivery-van.glb",
+     "sha256": "1d62067b779969576735f74baf2b7768407f1030e04ddc5eae0a2c4b531ee8a2",
+     "triangles": 3264
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/logistics-vehicles/damaged/delivery-van.glb",
+     "sha256": "72e14d41a83de9e1c4ffcba46f7115a9314f9b09d51bbcef98902198c6ad5b40",
+     "triangles": 2812
+    }
+   },
+   "size": {
+    "width": 2.53,
+    "height": 2.47,
+    "length": 5.881
+   },
+   "bounds": {
+    "min": [
+     -1.265,
+     -0.02,
+     -2.92
+    ],
+    "max": [
+     1.265,
+     2.45,
+     2.961
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_L",
+     "parent": "Hull",
+     "pivot": [
+      0.97,
+      0.34,
+      1.47
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.97,
+      0.34,
+      1.47
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_L",
+     "parent": "Hull",
+     "pivot": [
+      0.72,
+      0.64,
+      3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.72,
+      0.64,
+      3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "SteeringWheel",
+     "parent": "Hull",
+     "pivot": [
+      0.485,
+      1.27,
+      1.36
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0.485,
+      0.94,
+      0.94
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passenger",
+     "parent": "Hull",
+     "pivot": [
+      -0.485,
+      0.94,
+      0.94
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.485,
+      1.65,
+      0.89
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Steer_L",
+     "parent": "Hull",
+     "pivot": [
+      0.88,
+      0.35,
+      1.8
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_L1",
+     "parent": "Steer_L",
+     "pivot": [
+      0.88,
+      0.35,
+      1.8
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.88,
+      0.35,
+      1.8
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_R1",
+     "parent": "Steer_R",
+     "pivot": [
+      -0.88,
+      0.35,
+      1.8
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L2",
+     "parent": "Hull",
+     "pivot": [
+      0.88,
+      0.35,
+      -1.65
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R2",
+     "parent": "Hull",
+     "pivot": [
+      -0.88,
+      0.35,
+      -1.65
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_Slide",
+     "parent": "Hull",
+     "pivot": [
+      -0.97,
+      0.34,
+      0.32
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "RearDoor_L",
+     "parent": "Hull",
+     "pivot": [
+      0.97,
+      0.34,
+      -2.8
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "RearDoor_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.97,
+      0.34,
+      -2.8
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.44,
+      -1.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0.582,
+      0.3,
+      -2.86
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.34,
+      -2.94
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_R1",
+      "Wheel_L2",
+      "Wheel_R2"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.4,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_R1",
+      "Wheel_L2",
+      "Wheel_R2"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer_L",
+      "Steer_R",
+      "SteeringWheel"
+     ]
+    },
+    {
+     "name": "DoorsOpen",
+     "duration": 1,
+     "loop": false,
+     "nodes": [
+      "Door_L",
+      "Door_R"
+     ]
+    },
+    {
+     "name": "SideDoorOpen",
+     "duration": 1.2,
+     "loop": false,
+     "nodes": [
+      "Door_Slide"
+     ]
+    },
+    {
+     "name": "RearDoorsOpen",
+     "duration": 1.2,
+     "loop": false,
+     "nodes": [
+      "RearDoor_L",
+      "RearDoor_R"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Paint3",
+     "color": "#2a2c2e"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Hazard",
+     "color": "#e0b020"
+    },
+    {
+     "name": "Interior",
+     "color": "#2a2a2c"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Rim",
+     "color": "#b9bcc0"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Paint2",
+     "color": "#1f4f8f"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-delivery-van",
+   "pack": "warlike-logistics-vehicles",
+   "packName": "WarLike Originals · Logistique",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld"
+   ],
+   "tags": [
+    "véhicule",
+    "logistique",
+    "transport",
+    "utilitaire",
+    "van",
+    "fourgon",
+    "livraison"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization",
+     "redline"
+    ],
+    "universe": "warlike-civilization",
+    "family": "logistics-vehicles",
+    "lot": "VEH.04",
+    "role": "van"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 1332
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/logistics-vehicles/side/delivery-van.png",
+     "width": 189,
+     "height": 83,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/logistics-vehicles/masks/side/delivery-van.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/logistics-vehicles/top/delivery-van.png",
+     "width": 81,
+     "height": 189,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/logistics-vehicles/masks/top/delivery-van.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/logistics-vehicles/iso/delivery-van.png",
+     "width": 176,
+     "height": 149,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/logistics-vehicles/masks/iso/delivery-van.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-logistics-box-truck",
+   "name": "Camion fourgon",
+   "category": "Vehicles",
+   "role": "box-truck",
+   "glb": {
+    "url": "./assets/free/warlike/logistics-vehicles/box-truck.glb",
+    "bytes": 298292,
+    "sha256": "59e53ddb4f1e2bffeb4af9dbceef8b55a6f8ce3bb17e304608b1338e64502fc3",
+    "triangles": 4728
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/logistics-vehicles/lod1/box-truck.glb",
+     "bytes": 161056,
+     "sha256": "21c689546aecd9a65810f51cc18b8ce476257151b7b61bc4bc549c7a2c53c49b",
+     "triangles": 2068
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/logistics-vehicles/lod2/box-truck.glb",
+     "bytes": 75672,
+     "sha256": "ac87910aa4203b79ca59c2896537a7deba836e17607c14702a10fa243c6f22f4",
+     "triangles": 840
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/logistics-vehicles/damaged/box-truck.glb",
+    "bytes": 277228,
+    "sha256": "1d612121041fec0c47c6762aec95d4557987d0411329689bcd2bec66775d4d18"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/logistics-vehicles/damaged-light/box-truck.glb",
+    "bytes": 293920,
+    "sha256": "3945324327fec77dd3a49114e7bd44ea424e2a8962ffd20302c5a2462025dc67",
+    "triangles": 4628
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/logistics-vehicles/box-truck.glb",
+     "sha256": "59e53ddb4f1e2bffeb4af9dbceef8b55a6f8ce3bb17e304608b1338e64502fc3",
+     "triangles": 4728
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/logistics-vehicles/damaged-light/box-truck.glb",
+     "sha256": "3945324327fec77dd3a49114e7bd44ea424e2a8962ffd20302c5a2462025dc67",
+     "triangles": 4628
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/logistics-vehicles/damaged/box-truck.glb",
+     "sha256": "1d612121041fec0c47c6762aec95d4557987d0411329689bcd2bec66775d4d18",
+     "triangles": 4628
+    }
+   },
+   "size": {
+    "width": 2.966,
+    "height": 3.517,
+    "length": 7.635
+   },
+   "bounds": {
+    "min": [
+     -1.483,
+     -0.002,
+     -3.76
+    ],
+    "max": [
+     1.483,
+     3.515,
+     3.875
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_L",
+     "parent": "Hull",
+     "pivot": [
+      1.1883,
+      0.95,
+      3.42
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.1883,
+      0.95,
+      3.42
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_L",
+     "parent": "Hull",
+     "pivot": [
+      0.882,
+      1.25,
+      3.9
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.882,
+      1.25,
+      3.9
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "SteeringWheel",
+     "parent": "Hull",
+     "pivot": [
+      0.5941,
+      1.945,
+      3.31
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0.5941,
+      1.55,
+      2.89
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passenger",
+     "parent": "Hull",
+     "pivot": [
+      -0.5941,
+      1.55,
+      2.89
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.5941,
+      2.325,
+      2.84
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Steer_L",
+     "parent": "Hull",
+     "pivot": [
+      1.085,
+      0.48,
+      2.35
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_L1",
+     "parent": "Steer_L",
+     "pivot": [
+      1.085,
+      0.48,
+      2.35
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.085,
+      0.48,
+      2.35
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_R1",
+     "parent": "Steer_R",
+     "pivot": [
+      -1.085,
+      0.48,
+      2.35
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L2",
+     "parent": "Hull",
+     "pivot": [
+      1.085,
+      0.48,
+      -2.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R2",
+     "parent": "Hull",
+     "pivot": [
+      -1.085,
+      0.48,
+      -2.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.62,
+      -3.8
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "RearDoor_L",
+     "parent": "Hull",
+     "pivot": [
+      1.25,
+      1.12,
+      -3.68
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "RearDoor_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.25,
+      1.12,
+      -3.68
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.18,
+      -1.1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Liftgate",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.12,
+      -3.68
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0.925,
+      0.72,
+      -1.7
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_R1",
+      "Wheel_L2",
+      "Wheel_R2"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.4,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_R1",
+      "Wheel_L2",
+      "Wheel_R2"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer_L",
+      "Steer_R",
+      "SteeringWheel"
+     ]
+    },
+    {
+     "name": "DoorsOpen",
+     "duration": 1,
+     "loop": false,
+     "nodes": [
+      "Door_L",
+      "Door_R"
+     ]
+    },
+    {
+     "name": "RearDoorsOpen",
+     "duration": 1.2,
+     "loop": false,
+     "nodes": [
+      "RearDoor_L",
+      "RearDoor_R"
+     ]
+    },
+    {
+     "name": "LiftgateDown",
+     "duration": 1.5,
+     "loop": false,
+     "nodes": [
+      "Liftgate"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#1f4f8f"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Paint3",
+     "color": "#2a2c2e"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Hazard",
+     "color": "#e0b020"
+    },
+    {
+     "name": "Interior",
+     "color": "#2a2a2c"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Rim",
+     "color": "#b9bcc0"
+    },
+    {
+     "name": "Alu",
+     "color": "#c3c7cb"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Paint2",
+     "color": "#e8e6df"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-box-truck",
+   "pack": "warlike-logistics-vehicles",
+   "packName": "WarLike Originals · Logistique",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld"
+   ],
+   "tags": [
+    "véhicule",
+    "logistique",
+    "transport",
+    "utilitaire",
+    "box-truck",
+    "porteur",
+    "livraison"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization",
+     "redline"
+    ],
+    "universe": "warlike-civilization",
+    "family": "logistics-vehicles",
+    "lot": "VEH.04",
+    "role": "box-truck"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 2068
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/logistics-vehicles/side/box-truck.png",
+     "width": 244,
+     "height": 118,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/logistics-vehicles/masks/side/box-truck.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/logistics-vehicles/top/box-truck.png",
+     "width": 96,
+     "height": 245,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/logistics-vehicles/masks/top/box-truck.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/logistics-vehicles/iso/box-truck.png",
+     "width": 230,
+     "height": 196,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/logistics-vehicles/masks/iso/box-truck.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-logistics-refrigerated-truck",
+   "name": "Camion frigorifique",
+   "category": "Vehicles",
+   "role": "reefer-truck",
+   "glb": {
+    "url": "./assets/free/warlike/logistics-vehicles/refrigerated-truck.glb",
+    "bytes": 295116,
+    "sha256": "7da7500b059ac27c40c5f6d5f9f113f08f096ef06a36c50f60623be284bad78b",
+    "triangles": 4728
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/logistics-vehicles/lod1/refrigerated-truck.glb",
+     "bytes": 152260,
+     "sha256": "9af448c2c8964345bc5d2b9d7f8d61ac3eba9aa27a09228b93e2bf2feff6b355",
+     "triangles": 1996
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/logistics-vehicles/lod2/refrigerated-truck.glb",
+     "bytes": 75964,
+     "sha256": "02693f4240b4c424bb661f819709a135e526cafa6780b502c9ffd9fd04b05ddd",
+     "triangles": 876
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/logistics-vehicles/damaged/refrigerated-truck.glb",
+    "bytes": 267312,
+    "sha256": "f64dc85c20136aa55f416a7a1d76eb78591c58bebc75b9380de6577dfa75129c"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/logistics-vehicles/damaged-light/refrigerated-truck.glb",
+    "bytes": 289540,
+    "sha256": "4a79efeabd6cba0ab7562c67df48cefdfe3d080a31c108ea5e1502d6b596e6bc",
+    "triangles": 4628
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/logistics-vehicles/refrigerated-truck.glb",
+     "sha256": "7da7500b059ac27c40c5f6d5f9f113f08f096ef06a36c50f60623be284bad78b",
+     "triangles": 4728
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/logistics-vehicles/damaged-light/refrigerated-truck.glb",
+     "sha256": "4a79efeabd6cba0ab7562c67df48cefdfe3d080a31c108ea5e1502d6b596e6bc",
+     "triangles": 4628
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/logistics-vehicles/damaged/refrigerated-truck.glb",
+     "sha256": "f64dc85c20136aa55f416a7a1d76eb78591c58bebc75b9380de6577dfa75129c",
+     "triangles": 4528
+    }
+   },
+   "size": {
+    "width": 2.966,
+    "height": 3.717,
+    "length": 8.425
+   },
+   "bounds": {
+    "min": [
+     -1.483,
+     -0.002,
+     -4.15
+    ],
+    "max": [
+     1.483,
+     3.715,
+     4.275
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_L",
+     "parent": "Hull",
+     "pivot": [
+      1.1883,
+      0.95,
+      3.82
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.1883,
+      0.95,
+      3.82
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_L",
+     "parent": "Hull",
+     "pivot": [
+      0.882,
+      1.25,
+      4.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.882,
+      1.25,
+      4.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "SteeringWheel",
+     "parent": "Hull",
+     "pivot": [
+      0.5941,
+      1.945,
+      3.71
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0.5941,
+      1.55,
+      3.29
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passenger",
+     "parent": "Hull",
+     "pivot": [
+      -0.5941,
+      1.55,
+      3.29
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.5941,
+      2.325,
+      3.24
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Steer_L",
+     "parent": "Hull",
+     "pivot": [
+      1.085,
+      0.48,
+      2.75
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_L1",
+     "parent": "Steer_L",
+     "pivot": [
+      1.085,
+      0.48,
+      2.75
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.085,
+      0.48,
+      2.75
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_R1",
+     "parent": "Steer_R",
+     "pivot": [
+      -1.085,
+      0.48,
+      2.75
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L2",
+     "parent": "Hull",
+     "pivot": [
+      1.085,
+      0.48,
+      -2.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R2",
+     "parent": "Hull",
+     "pivot": [
+      -1.085,
+      0.48,
+      -2.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.62,
+      -4.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "RearDoor_L",
+     "parent": "Hull",
+     "pivot": [
+      1.25,
+      1.12,
+      -4.08
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "RearDoor_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.25,
+      1.12,
+      -4.08
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.18,
+      -1.1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0.925,
+      0.72,
+      -2.1
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_R1",
+      "Wheel_L2",
+      "Wheel_R2"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.4,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_R1",
+      "Wheel_L2",
+      "Wheel_R2"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer_L",
+      "Steer_R",
+      "SteeringWheel"
+     ]
+    },
+    {
+     "name": "DoorsOpen",
+     "duration": 1,
+     "loop": false,
+     "nodes": [
+      "Door_L",
+      "Door_R"
+     ]
+    },
+    {
+     "name": "RearDoorsOpen",
+     "duration": 1.2,
+     "loop": false,
+     "nodes": [
+      "RearDoor_L",
+      "RearDoor_R"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#3f8f7a"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Paint3",
+     "color": "#2a2c2e"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Hazard",
+     "color": "#e0b020"
+    },
+    {
+     "name": "Interior",
+     "color": "#2a2a2c"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Rim",
+     "color": "#b9bcc0"
+    },
+    {
+     "name": "Alu",
+     "color": "#c3c7cb"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-refrigerated-truck",
+   "pack": "warlike-logistics-vehicles",
+   "packName": "WarLike Originals · Logistique",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld"
+   ],
+   "tags": [
+    "véhicule",
+    "logistique",
+    "transport",
+    "utilitaire",
+    "reefer-truck",
+    "porteur",
+    "frigorifique"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization",
+     "redline"
+    ],
+    "universe": "warlike-civilization",
+    "family": "logistics-vehicles",
+    "lot": "VEH.04",
+    "role": "reefer-truck"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 1996
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/logistics-vehicles/side/refrigerated-truck.png",
+     "width": 269,
+     "height": 124,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/logistics-vehicles/masks/side/refrigerated-truck.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/logistics-vehicles/top/refrigerated-truck.png",
+     "width": 95,
+     "height": 271,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/logistics-vehicles/masks/top/refrigerated-truck.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/logistics-vehicles/iso/refrigerated-truck.png",
+     "width": 248,
+     "height": 210,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/logistics-vehicles/masks/iso/refrigerated-truck.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-logistics-curtain-truck",
+   "name": "Camion à rideaux coulissants",
+   "category": "Vehicles",
+   "role": "curtain-truck",
+   "glb": {
+    "url": "./assets/free/warlike/logistics-vehicles/curtain-truck.glb",
+    "bytes": 365824,
+    "sha256": "12c28241fdf4697feb81dfcb44018e7cf490b467803360965a3a6c7e012239e7",
+    "triangles": 5972
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/logistics-vehicles/lod1/curtain-truck.glb",
+     "bytes": 191332,
+     "sha256": "34be511c0b4e560995fcf57e2ca3e428102145abb87b8420d1ffcbced342541c",
+     "triangles": 2532
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/logistics-vehicles/lod2/curtain-truck.glb",
+     "bytes": 86592,
+     "sha256": "477e4e23b075d52097cab61fc60ce944f8c1cd891de4090eb8ac4d7aeb2156a4",
+     "triangles": 1000
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/logistics-vehicles/damaged/curtain-truck.glb",
+    "bytes": 316028,
+    "sha256": "1c4d41c87f4e22a37fbe3a65ddc222457ddd37bc1a3fa3d98ca6ecde38115277"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/logistics-vehicles/damaged-light/curtain-truck.glb",
+    "bytes": 334376,
+    "sha256": "77ee3520ca3740f6dba43b2ff8da91f648ee42850ccf9654af3c2e0825187868",
+    "triangles": 5352
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/logistics-vehicles/curtain-truck.glb",
+     "sha256": "12c28241fdf4697feb81dfcb44018e7cf490b467803360965a3a6c7e012239e7",
+     "triangles": 5972
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/logistics-vehicles/damaged-light/curtain-truck.glb",
+     "sha256": "77ee3520ca3740f6dba43b2ff8da91f648ee42850ccf9654af3c2e0825187868",
+     "triangles": 5352
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/logistics-vehicles/damaged/curtain-truck.glb",
+     "sha256": "1c4d41c87f4e22a37fbe3a65ddc222457ddd37bc1a3fa3d98ca6ecde38115277",
+     "triangles": 5352
+    }
+   },
+   "size": {
+    "width": 2.966,
+    "height": 3.817,
+    "length": 9.825
+   },
+   "bounds": {
+    "min": [
+     -1.483,
+     -0.002,
+     -4.85
+    ],
+    "max": [
+     1.483,
+     3.815,
+     4.975
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_L",
+     "parent": "Hull",
+     "pivot": [
+      1.1883,
+      0.95,
+      4.52
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.1883,
+      0.95,
+      4.52
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_L",
+     "parent": "Hull",
+     "pivot": [
+      0.882,
+      1.25,
+      5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.882,
+      1.25,
+      5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "SteeringWheel",
+     "parent": "Hull",
+     "pivot": [
+      0.5941,
+      1.945,
+      4.41
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0.5941,
+      1.55,
+      3.99
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passenger",
+     "parent": "Hull",
+     "pivot": [
+      -0.5941,
+      1.55,
+      3.99
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.5941,
+      2.325,
+      3.94
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Steer_L",
+     "parent": "Hull",
+     "pivot": [
+      1.085,
+      0.48,
+      3.45
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_L1",
+     "parent": "Steer_L",
+     "pivot": [
+      1.085,
+      0.48,
+      3.45
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.085,
+      0.48,
+      3.45
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_R1",
+     "parent": "Steer_R",
+     "pivot": [
+      -1.085,
+      0.48,
+      3.45
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L2",
+     "parent": "Hull",
+     "pivot": [
+      1.085,
+      0.48,
+      -2.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R2",
+     "parent": "Hull",
+     "pivot": [
+      -1.085,
+      0.48,
+      -2.4
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L3",
+     "parent": "Hull",
+     "pivot": [
+      1.085,
+      0.48,
+      -3.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R3",
+     "parent": "Hull",
+     "pivot": [
+      -1.085,
+      0.48,
+      -3.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.62,
+      -4.9
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "RearDoor_L",
+     "parent": "Hull",
+     "pivot": [
+      1.25,
+      1.12,
+      -4.78
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "RearDoor_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.25,
+      1.12,
+      -4.78
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.18,
+      -1.1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0.925,
+      0.72,
+      -2.8
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_R1",
+      "Wheel_L2",
+      "Wheel_R2",
+      "Wheel_L3",
+      "Wheel_R3"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.4,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_R1",
+      "Wheel_L2",
+      "Wheel_R2",
+      "Wheel_L3",
+      "Wheel_R3"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer_L",
+      "Steer_R",
+      "SteeringWheel"
+     ]
+    },
+    {
+     "name": "DoorsOpen",
+     "duration": 1,
+     "loop": false,
+     "nodes": [
+      "Door_L",
+      "Door_R"
+     ]
+    },
+    {
+     "name": "RearDoorsOpen",
+     "duration": 1.2,
+     "loop": false,
+     "nodes": [
+      "RearDoor_L",
+      "RearDoor_R"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#c2261e"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Paint3",
+     "color": "#2a2c2e"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Hazard",
+     "color": "#e0b020"
+    },
+    {
+     "name": "Interior",
+     "color": "#2a2a2c"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Rim",
+     "color": "#b9bcc0"
+    },
+    {
+     "name": "Alu",
+     "color": "#c3c7cb"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Paint2",
+     "color": "#b9bcc0"
+    },
+    {
+     "name": "Canvas",
+     "color": "#6a6a4a"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-refrigerated-truck",
+   "pack": "warlike-logistics-vehicles",
+   "packName": "WarLike Originals · Logistique",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld"
+   ],
+   "tags": [
+    "véhicule",
+    "logistique",
+    "transport",
+    "utilitaire",
+    "curtain-truck",
+    "porteur",
+    "bâché"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization",
+     "redline"
+    ],
+    "universe": "warlike-civilization",
+    "family": "logistics-vehicles",
+    "lot": "VEH.04",
+    "role": "curtain-truck"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 2532
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/logistics-vehicles/side/curtain-truck.png",
+     "width": 314,
+     "height": 128,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/logistics-vehicles/masks/side/curtain-truck.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/logistics-vehicles/top/curtain-truck.png",
+     "width": 96,
+     "height": 315,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/logistics-vehicles/masks/top/curtain-truck.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/logistics-vehicles/iso/curtain-truck.png",
+     "width": 279,
+     "height": 228,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/logistics-vehicles/masks/iso/curtain-truck.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-logistics-flatbed-truck",
+   "name": "Camion plateau",
+   "category": "Vehicles",
+   "role": "flatbed-truck",
+   "glb": {
+    "url": "./assets/free/warlike/logistics-vehicles/flatbed-truck.glb",
+    "bytes": 311116,
+    "sha256": "75a6ace79dd564f4c01f510a24d835a49825d3af9a931c82269187a123a9219e",
+    "triangles": 5052
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/logistics-vehicles/lod1/flatbed-truck.glb",
+     "bytes": 172908,
+     "sha256": "731e4a1a14fe918b99672b2a81f4f8c9b02ceb0fa3a673540b83af2a5464a1be",
+     "triangles": 2368
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/logistics-vehicles/lod2/flatbed-truck.glb",
+     "bytes": 97876,
+     "sha256": "12fd12dbc47f4ab7c1eed758765ec3efc1c7a09e97be6455489be009731a3616",
+     "triangles": 1272
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/logistics-vehicles/damaged/flatbed-truck.glb",
+    "bytes": 265208,
+    "sha256": "0bc3c14b2a832b516aac464e80b0900f114e46a452f249e7e3c0fb45b5a28e6b"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/logistics-vehicles/damaged-light/flatbed-truck.glb",
+    "bytes": 297992,
+    "sha256": "0c29547c85e3f3ba79be36e3a28396d27743a54f07fc02921d0cc3b53356fbd4",
+    "triangles": 4788
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/logistics-vehicles/flatbed-truck.glb",
+     "sha256": "75a6ace79dd564f4c01f510a24d835a49825d3af9a931c82269187a123a9219e",
+     "triangles": 5052
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/logistics-vehicles/damaged-light/flatbed-truck.glb",
+     "sha256": "0c29547c85e3f3ba79be36e3a28396d27743a54f07fc02921d0cc3b53356fbd4",
+     "triangles": 4788
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/logistics-vehicles/damaged/flatbed-truck.glb",
+     "sha256": "0bc3c14b2a832b516aac464e80b0900f114e46a452f249e7e3c0fb45b5a28e6b",
+     "triangles": 4436
+    }
+   },
+   "size": {
+    "width": 2.966,
+    "height": 3.002,
+    "length": 8.625
+   },
+   "bounds": {
+    "min": [
+     -1.483,
+     -0.002,
+     -4.25
+    ],
+    "max": [
+     1.483,
+     3,
+     4.375
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_L",
+     "parent": "Hull",
+     "pivot": [
+      1.1883,
+      0.95,
+      2.54
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.1883,
+      0.95,
+      2.54
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_L",
+     "parent": "Hull",
+     "pivot": [
+      0.882,
+      1.25,
+      4.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.882,
+      1.25,
+      4.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      1.0882,
+      3.05,
+      0.84
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "SteeringWheel",
+     "parent": "Hull",
+     "pivot": [
+      0.5941,
+      1.87,
+      2.43
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0.5941,
+      1.55,
+      2.01
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passenger",
+     "parent": "Hull",
+     "pivot": [
+      -0.5941,
+      1.55,
+      2.01
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.5941,
+      2.25,
+      1.96
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Steer_L",
+     "parent": "Hull",
+     "pivot": [
+      1.085,
+      0.48,
+      2.85
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_L1",
+     "parent": "Steer_L",
+     "pivot": [
+      1.085,
+      0.48,
+      2.85
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.085,
+      0.48,
+      2.85
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_R1",
+     "parent": "Steer_R",
+     "pivot": [
+      -1.085,
+      0.48,
+      2.85
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L2",
+     "parent": "Hull",
+     "pivot": [
+      1.085,
+      0.48,
+      -2.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R2",
+     "parent": "Hull",
+     "pivot": [
+      -1.085,
+      0.48,
+      -2.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.62,
+      -4.3
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.22,
+      -1.65
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_R1",
+      "Wheel_L2",
+      "Wheel_R2"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.4,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_R1",
+      "Wheel_L2",
+      "Wheel_R2"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer_L",
+      "Steer_R",
+      "SteeringWheel"
+     ]
+    },
+    {
+     "name": "DoorsOpen",
+     "duration": 1,
+     "loop": false,
+     "nodes": [
+      "Door_L",
+      "Door_R"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#2f6b4f"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Paint3",
+     "color": "#2a2c2e"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Hazard",
+     "color": "#e0b020"
+    },
+    {
+     "name": "Alu",
+     "color": "#c3c7cb"
+    },
+    {
+     "name": "Interior",
+     "color": "#2a2a2c"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Rim",
+     "color": "#b9bcc0"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Deck",
+     "color": "#6b4a2a"
+    },
+    {
+     "name": "Paint2",
+     "color": "#b9bcc0"
+    },
+    {
+     "name": "Canvas",
+     "color": "#6a6a4a"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-flatbed-truck",
+   "pack": "warlike-logistics-vehicles",
+   "packName": "WarLike Originals · Logistique",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld"
+   ],
+   "tags": [
+    "véhicule",
+    "logistique",
+    "transport",
+    "utilitaire",
+    "flatbed-truck",
+    "porteur",
+    "plateau"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization",
+     "redline"
+    ],
+    "universe": "warlike-civilization",
+    "family": "logistics-vehicles",
+    "lot": "VEH.04",
+    "role": "flatbed-truck"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 2368
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/logistics-vehicles/side/flatbed-truck.png",
+     "width": 277,
+     "height": 102,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/logistics-vehicles/masks/side/flatbed-truck.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/logistics-vehicles/top/flatbed-truck.png",
+     "width": 95,
+     "height": 277,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/logistics-vehicles/masks/top/flatbed-truck.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/logistics-vehicles/iso/flatbed-truck.png",
+     "width": 249,
+     "height": 163,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/logistics-vehicles/masks/iso/flatbed-truck.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-logistics-fuel-truck",
+   "name": "Camion-citerne de distribution",
+   "category": "Vehicles",
+   "role": "tank-truck",
+   "glb": {
+    "url": "./assets/free/warlike/logistics-vehicles/fuel-truck.glb",
+    "bytes": 359564,
+    "sha256": "ec1c506a1843cb085cdb7334b69c9a9d671b54cdab94ff4fae4c85ac5d291bc6",
+    "triangles": 6256
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/logistics-vehicles/lod1/fuel-truck.glb",
+     "bytes": 178876,
+     "sha256": "94d12fabf2bdb8f7db087df71f2c696ddbc207148810bda58fd4a5aae9918bb5",
+     "triangles": 2668
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/logistics-vehicles/lod2/fuel-truck.glb",
+     "bytes": 81852,
+     "sha256": "86dd883fc524971a78e7a2050336af3c5f8864e201ea0906e8ef18804e207089",
+     "triangles": 1000
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/logistics-vehicles/damaged/fuel-truck.glb",
+    "bytes": 293188,
+    "sha256": "880e6f32b6ec8ab95dc7979889f79c746f59d08207d419d8085c849eb3d3eb3a"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/logistics-vehicles/damaged-light/fuel-truck.glb",
+    "bytes": 355044,
+    "sha256": "176ade7ea082fa60d87064c2dd1da91be2286a82347bf8cdaff7c8019bb507b5",
+    "triangles": 6156
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/logistics-vehicles/fuel-truck.glb",
+     "sha256": "ec1c506a1843cb085cdb7334b69c9a9d671b54cdab94ff4fae4c85ac5d291bc6",
+     "triangles": 6256
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/logistics-vehicles/damaged-light/fuel-truck.glb",
+     "sha256": "176ade7ea082fa60d87064c2dd1da91be2286a82347bf8cdaff7c8019bb507b5",
+     "triangles": 6156
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/logistics-vehicles/damaged/fuel-truck.glb",
+     "sha256": "880e6f32b6ec8ab95dc7979889f79c746f59d08207d419d8085c849eb3d3eb3a",
+     "triangles": 5292
+    }
+   },
+   "size": {
+    "width": 2.966,
+    "height": 3.474,
+    "length": 8.825
+   },
+   "bounds": {
+    "min": [
+     -1.483,
+     -0.002,
+     -4.35
+    ],
+    "max": [
+     1.483,
+     3.472,
+     4.475
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_L",
+     "parent": "Hull",
+     "pivot": [
+      1.1883,
+      0.95,
+      4.02
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.1883,
+      0.95,
+      4.02
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_L",
+     "parent": "Hull",
+     "pivot": [
+      0.882,
+      1.25,
+      4.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.882,
+      1.25,
+      4.5
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "SteeringWheel",
+     "parent": "Hull",
+     "pivot": [
+      0.5941,
+      1.945,
+      3.91
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0.5941,
+      1.55,
+      3.49
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passenger",
+     "parent": "Hull",
+     "pivot": [
+      -0.5941,
+      1.55,
+      3.49
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.5941,
+      2.325,
+      3.44
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Steer_L",
+     "parent": "Hull",
+     "pivot": [
+      1.085,
+      0.48,
+      2.95
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_L1",
+     "parent": "Steer_L",
+     "pivot": [
+      1.085,
+      0.48,
+      2.95
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.085,
+      0.48,
+      2.95
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_R1",
+     "parent": "Steer_R",
+     "pivot": [
+      -1.085,
+      0.48,
+      2.95
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L2",
+     "parent": "Hull",
+     "pivot": [
+      1.085,
+      0.48,
+      -2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R2",
+     "parent": "Hull",
+     "pivot": [
+      -1.085,
+      0.48,
+      -2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L3",
+     "parent": "Hull",
+     "pivot": [
+      1.085,
+      0.48,
+      -3.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R3",
+     "parent": "Hull",
+     "pivot": [
+      -1.085,
+      0.48,
+      -3.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.62,
+      -4.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.21,
+      -1.1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      0.925,
+      0.72,
+      -2.3
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_R1",
+      "Wheel_L2",
+      "Wheel_R2",
+      "Wheel_L3",
+      "Wheel_R3"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.4,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_R1",
+      "Wheel_L2",
+      "Wheel_R2",
+      "Wheel_L3",
+      "Wheel_R3"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer_L",
+      "Steer_R",
+      "SteeringWheel"
+     ]
+    },
+    {
+     "name": "DoorsOpen",
+     "duration": 1,
+     "loop": false,
+     "nodes": [
+      "Door_L",
+      "Door_R"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#e8e6df"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Paint3",
+     "color": "#2a2c2e"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Hazard",
+     "color": "#e0b020"
+    },
+    {
+     "name": "Interior",
+     "color": "#2a2a2c"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Rim",
+     "color": "#b9bcc0"
+    },
+    {
+     "name": "Alu",
+     "color": "#c3c7cb"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Paint2",
+     "color": "#c2261e"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-flatbed-truck",
+   "pack": "warlike-logistics-vehicles",
+   "packName": "WarLike Originals · Logistique",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld"
+   ],
+   "tags": [
+    "véhicule",
+    "logistique",
+    "transport",
+    "utilitaire",
+    "tank-truck",
+    "citerne",
+    "carburant"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization",
+     "redline"
+    ],
+    "universe": "warlike-civilization",
+    "family": "logistics-vehicles",
+    "lot": "VEH.04",
+    "role": "tank-truck"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 2668
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/logistics-vehicles/side/fuel-truck.png",
+     "width": 282,
+     "height": 115,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/logistics-vehicles/masks/side/fuel-truck.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/logistics-vehicles/top/fuel-truck.png",
+     "width": 96,
+     "height": 282,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/logistics-vehicles/masks/top/fuel-truck.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/logistics-vehicles/iso/fuel-truck.png",
+     "width": 255,
+     "height": 191,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/logistics-vehicles/masks/iso/fuel-truck.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-logistics-semi-tractor",
+   "name": "Tracteur routier",
+   "category": "Vehicles",
+   "role": "tractor",
+   "glb": {
+    "url": "./assets/free/warlike/logistics-vehicles/semi-tractor.glb",
+    "bytes": 277156,
+    "sha256": "b695b5243ce13cff564682c151650c43a9d65f9d696a43fad522139955fccfc9",
+    "triangles": 4624
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/logistics-vehicles/lod1/semi-tractor.glb",
+     "bytes": 132428,
+     "sha256": "c83cd3286bdd1ab2fdf47459c86befd751ad2ffd62c1dc34145f407faa15fc5f",
+     "triangles": 1804
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/logistics-vehicles/lod2/semi-tractor.glb",
+     "bytes": 69488,
+     "sha256": "fcb1468ec984b2122c2c9c269f60fcf6538c0a3c530d754631f1d5b4918615be",
+     "triangles": 828
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/logistics-vehicles/damaged/semi-tractor.glb",
+    "bytes": 228364,
+    "sha256": "0d8c677fba4c0990dc6444d028171ba0c1afd64d35c1f5c27a8ed212728034ad"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/logistics-vehicles/damaged-light/semi-tractor.glb",
+    "bytes": 279500,
+    "sha256": "c280557ae262be50bc5fb03ef1ab2eeb4457a30ac1f6227e014847a3d9af8a7c",
+    "triangles": 4624
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/logistics-vehicles/semi-tractor.glb",
+     "sha256": "b695b5243ce13cff564682c151650c43a9d65f9d696a43fad522139955fccfc9",
+     "triangles": 4624
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/logistics-vehicles/damaged-light/semi-tractor.glb",
+     "sha256": "c280557ae262be50bc5fb03ef1ab2eeb4457a30ac1f6227e014847a3d9af8a7c",
+     "triangles": 4624
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/logistics-vehicles/damaged/semi-tractor.glb",
+     "sha256": "0d8c677fba4c0990dc6444d028171ba0c1afd64d35c1f5c27a8ed212728034ad",
+     "triangles": 3920
+    }
+   },
+   "size": {
+    "width": 3.015,
+    "height": 4.002,
+    "length": 6.225
+   },
+   "bounds": {
+    "min": [
+     -1.507,
+     -0.002,
+     -3.05
+    ],
+    "max": [
+     1.507,
+     4,
+     3.175
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_L",
+     "parent": "Hull",
+     "pivot": [
+      1.2125,
+      0.98,
+      2.72
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.2125,
+      0.98,
+      2.72
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_L",
+     "parent": "Hull",
+     "pivot": [
+      0.9,
+      1.28,
+      3.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.9,
+      1.28,
+      3.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      1.1125,
+      3.8,
+      0.34
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "SteeringWheel",
+     "parent": "Hull",
+     "pivot": [
+      0.6062,
+      2.26,
+      2.61
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0.6062,
+      1.58,
+      2.19
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passenger",
+     "parent": "Hull",
+     "pivot": [
+      -0.6062,
+      1.58,
+      2.19
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.6062,
+      2.64,
+      2.14
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Steer_L",
+     "parent": "Hull",
+     "pivot": [
+      1.1,
+      0.52,
+      1.65
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_L1",
+     "parent": "Steer_L",
+     "pivot": [
+      1.1,
+      0.52,
+      1.65
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.1,
+      0.52,
+      1.65
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_R1",
+     "parent": "Steer_R",
+     "pivot": [
+      -1.1,
+      0.52,
+      1.65
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L2",
+     "parent": "Hull",
+     "pivot": [
+      1.1,
+      0.52,
+      -1.85
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R2",
+     "parent": "Hull",
+     "pivot": [
+      -1.1,
+      0.52,
+      -1.85
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.6,
+      -3.1
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "FifthWheel",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.22,
+      -1.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_FifthWheel",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.27,
+      -1.5
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_R1",
+      "Wheel_L2",
+      "Wheel_R2"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.4,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_R1",
+      "Wheel_L2",
+      "Wheel_R2"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer_L",
+      "Steer_R",
+      "SteeringWheel"
+     ]
+    },
+    {
+     "name": "DoorsOpen",
+     "duration": 1,
+     "loop": false,
+     "nodes": [
+      "Door_L",
+      "Door_R"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#1f3f8f"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Paint3",
+     "color": "#2a2c2e"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Hazard",
+     "color": "#e0b020"
+    },
+    {
+     "name": "Alu",
+     "color": "#c3c7cb"
+    },
+    {
+     "name": "Interior",
+     "color": "#2a2a2c"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Rim",
+     "color": "#b9bcc0"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-flatbed-truck",
+   "pack": "warlike-logistics-vehicles",
+   "packName": "WarLike Originals · Logistique",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld"
+   ],
+   "tags": [
+    "véhicule",
+    "logistique",
+    "transport",
+    "utilitaire",
+    "tractor",
+    "tracteur",
+    "longue distance"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization",
+     "redline"
+    ],
+    "universe": "warlike-civilization",
+    "family": "logistics-vehicles",
+    "lot": "VEH.04",
+    "role": "tractor"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 1804
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/logistics-vehicles/side/semi-tractor.png",
+     "width": 199,
+     "height": 134,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/logistics-vehicles/masks/side/semi-tractor.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/logistics-vehicles/top/semi-tractor.png",
+     "width": 97,
+     "height": 201,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/logistics-vehicles/masks/top/semi-tractor.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/logistics-vehicles/iso/semi-tractor.png",
+     "width": 197,
+     "height": 152,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/logistics-vehicles/masks/iso/semi-tractor.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-logistics-long-nose-tractor",
+   "name": "Tracteur à capot",
+   "category": "Vehicles",
+   "role": "tractor",
+   "glb": {
+    "url": "./assets/free/warlike/logistics-vehicles/long-nose-tractor.glb",
+    "bytes": 342300,
+    "sha256": "ed44eaaa97b090fb1768552a8aed9ad2462b83aadbbfd557ae041b1a724cead1",
+    "triangles": 5868
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/logistics-vehicles/lod1/long-nose-tractor.glb",
+     "bytes": 159304,
+     "sha256": "127cc3d51a0f4007658f8d2f9efaf602e23a986c4bdbb51394d15acb2b874a97",
+     "triangles": 2244
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/logistics-vehicles/lod2/long-nose-tractor.glb",
+     "bytes": 82640,
+     "sha256": "43f6d75daa5591056e4ed4f4897f897e302945e90bd4300daa0b470b9cfc9f6b",
+     "triangles": 1012
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/logistics-vehicles/damaged/long-nose-tractor.glb",
+    "bytes": 320964,
+    "sha256": "e36ded953eee0d52cce3487ed805e238d28c50dd188db3847bd8ba5482da8dc2"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/logistics-vehicles/damaged-light/long-nose-tractor.glb",
+    "bytes": 336440,
+    "sha256": "c1c3ccd4774fc77fc2b422fa9311a110c79ab660afbf537171c4e89705828a2e",
+    "triangles": 5768
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/logistics-vehicles/long-nose-tractor.glb",
+     "sha256": "ed44eaaa97b090fb1768552a8aed9ad2462b83aadbbfd557ae041b1a724cead1",
+     "triangles": 5868
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/logistics-vehicles/damaged-light/long-nose-tractor.glb",
+     "sha256": "c1c3ccd4774fc77fc2b422fa9311a110c79ab660afbf537171c4e89705828a2e",
+     "triangles": 5768
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/logistics-vehicles/damaged/long-nose-tractor.glb",
+     "sha256": "e36ded953eee0d52cce3487ed805e238d28c50dd188db3847bd8ba5482da8dc2",
+     "triangles": 5768
+    }
+   },
+   "size": {
+    "width": 3.015,
+    "height": 3.552,
+    "length": 7.825
+   },
+   "bounds": {
+    "min": [
+     -1.507,
+     -0.002,
+     -3.85
+    ],
+    "max": [
+     1.507,
+     3.55,
+     3.975
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_L",
+     "parent": "Hull",
+     "pivot": [
+      1.2125,
+      0.98,
+      1.54
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.2125,
+      0.98,
+      1.54
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_L",
+     "parent": "Hull",
+     "pivot": [
+      0.9,
+      1.28,
+      4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.9,
+      1.28,
+      4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      -1.1125,
+      3.6,
+      -0.76
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "SteeringWheel",
+     "parent": "Hull",
+     "pivot": [
+      0.6062,
+      2.16,
+      1.43
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0.6062,
+      1.58,
+      1.01
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passenger",
+     "parent": "Hull",
+     "pivot": [
+      -0.6062,
+      1.58,
+      1.01
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.6062,
+      2.54,
+      0.96
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Steer_L",
+     "parent": "Hull",
+     "pivot": [
+      1.1,
+      0.52,
+      2.6
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_L1",
+     "parent": "Steer_L",
+     "pivot": [
+      1.1,
+      0.52,
+      2.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.1,
+      0.52,
+      2.6
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_R1",
+     "parent": "Steer_R",
+     "pivot": [
+      -1.1,
+      0.52,
+      2.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L2",
+     "parent": "Hull",
+     "pivot": [
+      1.1,
+      0.52,
+      -1.9
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R2",
+     "parent": "Hull",
+     "pivot": [
+      -1.1,
+      0.52,
+      -1.9
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L3",
+     "parent": "Hull",
+     "pivot": [
+      1.1,
+      0.52,
+      -3.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R3",
+     "parent": "Hull",
+     "pivot": [
+      -1.1,
+      0.52,
+      -3.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.6,
+      -3.9
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "FifthWheel",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.22,
+      -2.55
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_FifthWheel",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.27,
+      -2.55
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_R1",
+      "Wheel_L2",
+      "Wheel_R2",
+      "Wheel_L3",
+      "Wheel_R3"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.4,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_R1",
+      "Wheel_L2",
+      "Wheel_R2",
+      "Wheel_L3",
+      "Wheel_R3"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer_L",
+      "Steer_R",
+      "SteeringWheel"
+     ]
+    },
+    {
+     "name": "DoorsOpen",
+     "duration": 1,
+     "loop": false,
+     "nodes": [
+      "Door_L",
+      "Door_R"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#7a1f24"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Paint3",
+     "color": "#2a2c2e"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Hazard",
+     "color": "#e0b020"
+    },
+    {
+     "name": "Alu",
+     "color": "#c3c7cb"
+    },
+    {
+     "name": "Interior",
+     "color": "#2a2a2c"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Rim",
+     "color": "#b9bcc0"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-flatbed-truck",
+   "pack": "warlike-logistics-vehicles",
+   "packName": "WarLike Originals · Logistique",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld"
+   ],
+   "tags": [
+    "véhicule",
+    "logistique",
+    "transport",
+    "utilitaire",
+    "tractor",
+    "tracteur",
+    "capot"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization",
+     "redline"
+    ],
+    "universe": "warlike-civilization",
+    "family": "logistics-vehicles",
+    "lot": "VEH.04",
+    "role": "tractor"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 2244
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/logistics-vehicles/side/long-nose-tractor.png",
+     "width": 251,
+     "height": 119,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/logistics-vehicles/masks/side/long-nose-tractor.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/logistics-vehicles/top/long-nose-tractor.png",
+     "width": 97,
+     "height": 251,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/logistics-vehicles/masks/top/long-nose-tractor.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/logistics-vehicles/iso/long-nose-tractor.png",
+     "width": 232,
+     "height": 166,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/logistics-vehicles/masks/iso/long-nose-tractor.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-logistics-terminal-tractor",
+   "name": "Tracteur de parc",
+   "category": "Vehicles",
+   "role": "terminal-tractor",
+   "glb": {
+    "url": "./assets/free/warlike/logistics-vehicles/terminal-tractor.glb",
+    "bytes": 278956,
+    "sha256": "dc5ea8a624885588107e4a0db0d0b1cbb5ae9d76823e135607e9c5b539aebce7",
+    "triangles": 4616
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/logistics-vehicles/lod1/terminal-tractor.glb",
+     "bytes": 137480,
+     "sha256": "3efc7629ed5c2dcd6caf8598ff3559d9341e86e27a22de9fb30262015c5a4cce",
+     "triangles": 1864
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/logistics-vehicles/lod2/terminal-tractor.glb",
+     "bytes": 77312,
+     "sha256": "e1446ac09c2f1422ff4513ce0629b4c20ef8dfa23a33e9d5b30851a724ebd1d9",
+     "triangles": 944
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/logistics-vehicles/damaged/terminal-tractor.glb",
+    "bytes": 222768,
+    "sha256": "136acbbc7c58c4bbaf5c05bbe4e1483d688a6f9b1680a44d86bcbad4d021f5de"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/logistics-vehicles/damaged-light/terminal-tractor.glb",
+    "bytes": 281464,
+    "sha256": "1ac46bd4da0585ab3afb7274574310fc6936ff0524d65f1aaa40dda3c6a91040",
+    "triangles": 4616
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/logistics-vehicles/terminal-tractor.glb",
+     "sha256": "dc5ea8a624885588107e4a0db0d0b1cbb5ae9d76823e135607e9c5b539aebce7",
+     "triangles": 4616
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/logistics-vehicles/damaged-light/terminal-tractor.glb",
+     "sha256": "1ac46bd4da0585ab3afb7274574310fc6936ff0524d65f1aaa40dda3c6a91040",
+     "triangles": 4616
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/logistics-vehicles/damaged/terminal-tractor.glb",
+     "sha256": "136acbbc7c58c4bbaf5c05bbe4e1483d688a6f9b1680a44d86bcbad4d021f5de",
+     "triangles": 3752
+    }
+   },
+   "size": {
+    "width": 2.608,
+    "height": 3.202,
+    "length": 5.35
+   },
+   "bounds": {
+    "min": [
+     -1.304,
+     -0.002,
+     -2.65
+    ],
+    "max": [
+     1.304,
+     3.2,
+     2.7
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_L",
+     "parent": "Hull",
+     "pivot": [
+      0.7275,
+      1,
+      2.22
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Door_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.7275,
+      1,
+      2.22
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Light_L",
+     "parent": "Hull",
+     "pivot": [
+      0.54,
+      1.3,
+      2.7
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.54,
+      1.3,
+      2.7
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "SteeringWheel",
+     "parent": "Hull",
+     "pivot": [
+      0.3638,
+      2.02,
+      2.11
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0.3638,
+      1.6,
+      1.69
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Passenger",
+     "parent": "Hull",
+     "pivot": [
+      -0.3638,
+      1.6,
+      1.69
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0.3638,
+      2.4,
+      1.64
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Steer_L",
+     "parent": "Hull",
+     "pivot": [
+      1.1,
+      0.52,
+      1.6
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_L1",
+     "parent": "Steer_L",
+     "pivot": [
+      1.1,
+      0.52,
+      1.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.1,
+      0.52,
+      1.6
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_R1",
+     "parent": "Steer_R",
+     "pivot": [
+      -1.1,
+      0.52,
+      1.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L2",
+     "parent": "Hull",
+     "pivot": [
+      1.1,
+      0.52,
+      -1.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R2",
+     "parent": "Hull",
+     "pivot": [
+      -1.1,
+      0.52,
+      -1.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.6,
+      -2.7
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "FifthWheel",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.1,
+      -0.3
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_FifthWheel",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.31,
+      -1.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Exhaust",
+     "parent": "Hull",
+     "pivot": [
+      -1,
+      3.25,
+      0.98
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_R1",
+      "Wheel_L2",
+      "Wheel_R2"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.4,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_R1",
+      "Wheel_L2",
+      "Wheel_R2"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer_L",
+      "Steer_R",
+      "SteeringWheel"
+     ]
+    },
+    {
+     "name": "DoorsOpen",
+     "duration": 1,
+     "loop": false,
+     "nodes": [
+      "Door_L",
+      "Door_R"
+     ]
+    },
+    {
+     "name": "FifthWheelLift",
+     "duration": 1.5,
+     "loop": false,
+     "nodes": [
+      "FifthWheel"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#e0b020"
+    },
+    {
+     "name": "Glass",
+     "color": "#2b4a5a"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Paint3",
+     "color": "#2a2c2e"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Hazard",
+     "color": "#e0b020"
+    },
+    {
+     "name": "Interior",
+     "color": "#2a2a2c"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Rim",
+     "color": "#b9bcc0"
+    },
+    {
+     "name": "Alu",
+     "color": "#c3c7cb"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-terminal-tractor",
+   "pack": "warlike-logistics-vehicles",
+   "packName": "WarLike Originals · Logistique",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld"
+   ],
+   "tags": [
+    "véhicule",
+    "logistique",
+    "transport",
+    "utilitaire",
+    "terminal-tractor",
+    "port",
+    "entrepôt"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization",
+     "redline"
+    ],
+    "universe": "warlike-civilization",
+    "family": "logistics-vehicles",
+    "lot": "VEH.04",
+    "role": "terminal-tractor"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 1864
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/logistics-vehicles/side/terminal-tractor.png",
+     "width": 172,
+     "height": 105,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/logistics-vehicles/masks/side/terminal-tractor.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/logistics-vehicles/top/terminal-tractor.png",
+     "width": 84,
+     "height": 172,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/logistics-vehicles/masks/top/terminal-tractor.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/logistics-vehicles/iso/terminal-tractor.png",
+     "width": 175,
+     "height": 113,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/logistics-vehicles/masks/iso/terminal-tractor.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-logistics-box-trailer",
+   "name": "Semi-remorque fourgon",
+   "category": "Vehicles",
+   "role": "trailer",
+   "glb": {
+    "url": "./assets/free/warlike/logistics-vehicles/box-trailer.glb",
+    "bytes": 293288,
+    "sha256": "d13303cb4ee5cf5887991ed8e92b7a435f52e189e68ba46ca74efa45f2102d93",
+    "triangles": 4844
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/logistics-vehicles/lod1/box-trailer.glb",
+     "bytes": 176064,
+     "sha256": "a324ae242e98a497daca927c7d7b373f87828a1c68ee46f9a7c8118bae89fd6c",
+     "triangles": 2392
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/logistics-vehicles/lod2/box-trailer.glb",
+     "bytes": 62472,
+     "sha256": "c695b5a9065cd409f3855c84cd3b427bb20583795e72d6d3aa3a1b74e27814cc",
+     "triangles": 736
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/logistics-vehicles/damaged/box-trailer.glb",
+    "bytes": 275144,
+    "sha256": "018cc644e5b56bcb0e87036f0ddd3fe0c864954cef371bb57016beedc44348b3"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/logistics-vehicles/damaged-light/box-trailer.glb",
+    "bytes": 296036,
+    "sha256": "7c350bef4a7c328c7355f4aa4cc3abb149e204244fc927c768b0fb48bfd52b96",
+    "triangles": 4844
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/logistics-vehicles/box-trailer.glb",
+     "sha256": "d13303cb4ee5cf5887991ed8e92b7a435f52e189e68ba46ca74efa45f2102d93",
+     "triangles": 4844
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/logistics-vehicles/damaged-light/box-trailer.glb",
+     "sha256": "7c350bef4a7c328c7355f4aa4cc3abb149e204244fc927c768b0fb48bfd52b96",
+     "triangles": 4844
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/logistics-vehicles/damaged/box-trailer.glb",
+     "sha256": "018cc644e5b56bcb0e87036f0ddd3fe0c864954cef371bb57016beedc44348b3",
+     "triangles": 4796
+    }
+   },
+   "size": {
+    "width": 2.59,
+    "height": 4.017,
+    "length": 13.66
+   },
+   "bounds": {
+    "min": [
+     -1.295,
+     -0.002,
+     -6.85
+    ],
+    "max": [
+     1.295,
+     4.015,
+     6.81
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L1",
+     "parent": "Hull",
+     "pivot": [
+      1.125,
+      0.5,
+      -2.9
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R1",
+     "parent": "Hull",
+     "pivot": [
+      -1.125,
+      0.5,
+      -2.9
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L2",
+     "parent": "Hull",
+     "pivot": [
+      1.125,
+      0.5,
+      -4.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R2",
+     "parent": "Hull",
+     "pivot": [
+      -1.125,
+      0.5,
+      -4.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L3",
+     "parent": "Hull",
+     "pivot": [
+      1.125,
+      0.5,
+      -5.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R3",
+     "parent": "Hull",
+     "pivot": [
+      -1.125,
+      0.5,
+      -5.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.7,
+      -6.9
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "LandingGear",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1,
+      4.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "RearDoor_L",
+     "parent": "Hull",
+     "pivot": [
+      1.275,
+      1.2,
+      -6.78
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "RearDoor_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.275,
+      1.2,
+      -6.78
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.26,
+      0.01
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Kingpin",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.9,
+      5.6
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_R1",
+      "Wheel_L2",
+      "Wheel_R2",
+      "Wheel_L3",
+      "Wheel_R3"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.4,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_R1",
+      "Wheel_L2",
+      "Wheel_R2",
+      "Wheel_L3",
+      "Wheel_R3"
+     ]
+    },
+    {
+     "name": "LandingGearUp",
+     "duration": 1.5,
+     "loop": false,
+     "nodes": [
+      "LandingGear"
+     ]
+    },
+    {
+     "name": "RearDoorsOpen",
+     "duration": 1.2,
+     "loop": false,
+     "nodes": [
+      "RearDoor_L",
+      "RearDoor_R"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Rim",
+     "color": "#b9bcc0"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Paint3",
+     "color": "#2a2c2e"
+    },
+    {
+     "name": "Alu",
+     "color": "#c3c7cb"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Hazard",
+     "color": "#e0b020"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Paint2",
+     "color": "#b9bcc0"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-box-trailer",
+   "pack": "warlike-logistics-vehicles",
+   "packName": "WarLike Originals · Logistique",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld"
+   ],
+   "tags": [
+    "véhicule",
+    "logistique",
+    "transport",
+    "utilitaire",
+    "trailer",
+    "remorque",
+    "fourgon"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization",
+     "redline"
+    ],
+    "universe": "warlike-civilization",
+    "family": "logistics-vehicles",
+    "lot": "VEH.04",
+    "role": "trailer"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 2392
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/logistics-vehicles/side/box-trailer.png",
+     "width": 437,
+     "height": 134,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/logistics-vehicles/masks/side/box-trailer.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/logistics-vehicles/top/box-trailer.png",
+     "width": 83,
+     "height": 437,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/logistics-vehicles/masks/top/box-trailer.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/logistics-vehicles/iso/box-trailer.png",
+     "width": 368,
+     "height": 261,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/logistics-vehicles/masks/iso/box-trailer.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-logistics-container-trailer",
+   "name": "Semi-remorque porte-conteneur",
+   "category": "Vehicles",
+   "role": "trailer",
+   "glb": {
+    "url": "./assets/free/warlike/logistics-vehicles/container-trailer.glb",
+    "bytes": 298016,
+    "sha256": "e6c741a1f218a36b6dec90cbb1afff0655d67a59839fe72c980e1053c1c8fe8c",
+    "triangles": 4904
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/logistics-vehicles/lod1/container-trailer.glb",
+     "bytes": 180804,
+     "sha256": "cee6f8863941ccb59535daa9107f170797cc9998954b1404dcdeca2a3d70b030",
+     "triangles": 2452
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/logistics-vehicles/lod2/container-trailer.glb",
+     "bytes": 63444,
+     "sha256": "76a83d70cb2475f1abc57920ebdad1a261f49504bb8534ce56846227c555e00d",
+     "triangles": 748
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/logistics-vehicles/damaged/container-trailer.glb",
+    "bytes": 277608,
+    "sha256": "25ea4988132eee0049e52231089ea4463ed5b6733d5b73e73f98638f9fea9366"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/logistics-vehicles/damaged-light/container-trailer.glb",
+    "bytes": 302084,
+    "sha256": "0c43ae92597cdd732009953f7963661f5730f609e6a81a239268ec5d6b1ac30d",
+    "triangles": 4904
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/logistics-vehicles/container-trailer.glb",
+     "sha256": "e6c741a1f218a36b6dec90cbb1afff0655d67a59839fe72c980e1053c1c8fe8c",
+     "triangles": 4904
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/logistics-vehicles/damaged-light/container-trailer.glb",
+     "sha256": "0c43ae92597cdd732009953f7963661f5730f609e6a81a239268ec5d6b1ac30d",
+     "triangles": 4904
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/logistics-vehicles/damaged/container-trailer.glb",
+     "sha256": "25ea4988132eee0049e52231089ea4463ed5b6733d5b73e73f98638f9fea9366",
+     "triangles": 4796
+    }
+   },
+   "size": {
+    "width": 2.584,
+    "height": 3.877,
+    "length": 13.01
+   },
+   "bounds": {
+    "min": [
+     -1.292,
+     -0.002,
+     -6.55
+    ],
+    "max": [
+     1.292,
+     3.875,
+     6.46
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L1",
+     "parent": "Hull",
+     "pivot": [
+      1.125,
+      0.5,
+      -2.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R1",
+     "parent": "Hull",
+     "pivot": [
+      -1.125,
+      0.5,
+      -2.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L2",
+     "parent": "Hull",
+     "pivot": [
+      1.125,
+      0.5,
+      -3.9
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R2",
+     "parent": "Hull",
+     "pivot": [
+      -1.125,
+      0.5,
+      -3.9
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L3",
+     "parent": "Hull",
+     "pivot": [
+      1.125,
+      0.5,
+      -5.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R3",
+     "parent": "Hull",
+     "pivot": [
+      -1.125,
+      0.5,
+      -5.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.7,
+      -6.6
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "LandingGear",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1,
+      3.9
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "RearDoor_L",
+     "parent": "Hull",
+     "pivot": [
+      1.17,
+      1.26,
+      -6.29
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "RearDoor_R",
+     "parent": "Hull",
+     "pivot": [
+      -1.17,
+      1.26,
+      -6.29
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.32,
+      -0.195
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Kingpin",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.9,
+      5.3
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_R1",
+      "Wheel_L2",
+      "Wheel_R2",
+      "Wheel_L3",
+      "Wheel_R3"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.4,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_R1",
+      "Wheel_L2",
+      "Wheel_R2",
+      "Wheel_L3",
+      "Wheel_R3"
+     ]
+    },
+    {
+     "name": "LandingGearUp",
+     "duration": 1.5,
+     "loop": false,
+     "nodes": [
+      "LandingGear"
+     ]
+    },
+    {
+     "name": "RearDoorsOpen",
+     "duration": 1.2,
+     "loop": false,
+     "nodes": [
+      "RearDoor_L",
+      "RearDoor_R"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Rim",
+     "color": "#b9bcc0"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Paint3",
+     "color": "#2a2c2e"
+    },
+    {
+     "name": "Alu",
+     "color": "#c3c7cb"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Hazard",
+     "color": "#e0b020"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Paint2",
+     "color": "#c2462a"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-box-trailer",
+   "pack": "warlike-logistics-vehicles",
+   "packName": "WarLike Originals · Logistique",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld"
+   ],
+   "tags": [
+    "véhicule",
+    "logistique",
+    "transport",
+    "utilitaire",
+    "trailer",
+    "remorque",
+    "conteneur"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization",
+     "redline"
+    ],
+    "universe": "warlike-civilization",
+    "family": "logistics-vehicles",
+    "lot": "VEH.04",
+    "role": "trailer"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 2452
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/logistics-vehicles/side/container-trailer.png",
+     "width": 417,
+     "height": 129,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/logistics-vehicles/masks/side/container-trailer.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/logistics-vehicles/top/container-trailer.png",
+     "width": 83,
+     "height": 417,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/logistics-vehicles/masks/top/container-trailer.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/logistics-vehicles/iso/container-trailer.png",
+     "width": 348,
+     "height": 247,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/logistics-vehicles/masks/iso/container-trailer.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-logistics-tanker-trailer",
+   "name": "Semi-remorque citerne",
+   "category": "Vehicles",
+   "role": "trailer",
+   "glb": {
+    "url": "./assets/free/warlike/logistics-vehicles/tanker-trailer.glb",
+    "bytes": 268376,
+    "sha256": "2d285b791b226a85dea2cc000a30a8af83dc214bfc9339a02087daa16daeedc9",
+    "triangles": 4880
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/logistics-vehicles/lod1/tanker-trailer.glb",
+     "bytes": 144940,
+     "sha256": "ffcc9e23a847260fa332fb123f1fa97b5b5c2c0b3b9d49210f7215d9ab0b4d48",
+     "triangles": 2280
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/logistics-vehicles/lod2/tanker-trailer.glb",
+     "bytes": 58404,
+     "sha256": "b94a38025f37ac02cb623975fccc20a79f3683dd9944899a811dfcb9dbdd15dd",
+     "triangles": 752
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/logistics-vehicles/damaged/tanker-trailer.glb",
+    "bytes": 206832,
+    "sha256": "7764d68f5fc674f6dd998271adf2a885d4111d5873a9808ea55cd9f828579639"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/logistics-vehicles/damaged-light/tanker-trailer.glb",
+    "bytes": 220152,
+    "sha256": "8e43f0c2b25fecdda9f9f25c551c590bb172a403fbd0e11c74f90dd44f15974e",
+    "triangles": 3856
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/logistics-vehicles/tanker-trailer.glb",
+     "sha256": "2d285b791b226a85dea2cc000a30a8af83dc214bfc9339a02087daa16daeedc9",
+     "triangles": 4880
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/logistics-vehicles/damaged-light/tanker-trailer.glb",
+     "sha256": "8e43f0c2b25fecdda9f9f25c551c590bb172a403fbd0e11c74f90dd44f15974e",
+     "triangles": 3856
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/logistics-vehicles/damaged/tanker-trailer.glb",
+     "sha256": "7764d68f5fc674f6dd998271adf2a885d4111d5873a9808ea55cd9f828579639",
+     "triangles": 3856
+    }
+   },
+   "size": {
+    "width": 2.584,
+    "height": 3.754,
+    "length": 12.31
+   },
+   "bounds": {
+    "min": [
+     -1.292,
+     -0.002,
+     -6.15
+    ],
+    "max": [
+     1.292,
+     3.752,
+     6.16
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L1",
+     "parent": "Hull",
+     "pivot": [
+      1.125,
+      0.5,
+      -2.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R1",
+     "parent": "Hull",
+     "pivot": [
+      -1.125,
+      0.5,
+      -2.2
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L2",
+     "parent": "Hull",
+     "pivot": [
+      1.125,
+      0.5,
+      -3.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R2",
+     "parent": "Hull",
+     "pivot": [
+      -1.125,
+      0.5,
+      -3.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L3",
+     "parent": "Hull",
+     "pivot": [
+      1.125,
+      0.5,
+      -4.8
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R3",
+     "parent": "Hull",
+     "pivot": [
+      -1.125,
+      0.5,
+      -4.8
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.7,
+      -6.2
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "LandingGear",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1,
+      3.5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      2.39,
+      0.01
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Kingpin",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.9,
+      4.9
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_R1",
+      "Wheel_L2",
+      "Wheel_R2",
+      "Wheel_L3",
+      "Wheel_R3"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.4,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_R1",
+      "Wheel_L2",
+      "Wheel_R2",
+      "Wheel_L3",
+      "Wheel_R3"
+     ]
+    },
+    {
+     "name": "LandingGearUp",
+     "duration": 1.5,
+     "loop": false,
+     "nodes": [
+      "LandingGear"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Rim",
+     "color": "#b9bcc0"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Paint3",
+     "color": "#2a2c2e"
+    },
+    {
+     "name": "Alu",
+     "color": "#c3c7cb"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Hazard",
+     "color": "#e0b020"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Paint2",
+     "color": "#b9bcc0"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-tanker-trailer",
+   "pack": "warlike-logistics-vehicles",
+   "packName": "WarLike Originals · Logistique",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld"
+   ],
+   "tags": [
+    "véhicule",
+    "logistique",
+    "transport",
+    "utilitaire",
+    "trailer",
+    "remorque",
+    "citerne"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization",
+     "redline"
+    ],
+    "universe": "warlike-civilization",
+    "family": "logistics-vehicles",
+    "lot": "VEH.04",
+    "role": "trailer"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 2280
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/logistics-vehicles/side/tanker-trailer.png",
+     "width": 395,
+     "height": 124,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/logistics-vehicles/masks/side/tanker-trailer.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/logistics-vehicles/top/tanker-trailer.png",
+     "width": 83,
+     "height": 394,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/logistics-vehicles/masks/top/tanker-trailer.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/logistics-vehicles/iso/tanker-trailer.png",
+     "width": 322,
+     "height": 219,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/logistics-vehicles/masks/iso/tanker-trailer.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-logistics-flatbed-trailer",
+   "name": "Semi-remorque plateau",
+   "category": "Vehicles",
+   "role": "trailer",
+   "glb": {
+    "url": "./assets/free/warlike/logistics-vehicles/flatbed-trailer.glb",
+    "bytes": 219232,
+    "sha256": "ea6c11d6e7ffc4b54842557e733c25d76560465653c8c526cd4c4ed197e99e49",
+    "triangles": 3732
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/logistics-vehicles/lod1/flatbed-trailer.glb",
+     "bytes": 132548,
+     "sha256": "d5c64e20c6dbac17b523a3e1a33aef97e979b4338027a87fb548d975ae032e7a",
+     "triangles": 1900
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/logistics-vehicles/lod2/flatbed-trailer.glb",
+     "bytes": 51248,
+     "sha256": "530699bfdeb43915b77f653827f8e16e3ae79531a32f516db04d57fbfb341b86",
+     "triangles": 640
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/logistics-vehicles/damaged/flatbed-trailer.glb",
+    "bytes": 196912,
+    "sha256": "953cfd617885e50f31f31d3644c39943d3a9854717691689bec4a1ed548ef910"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/logistics-vehicles/damaged-light/flatbed-trailer.glb",
+    "bytes": 221480,
+    "sha256": "c6a04000acc17a2c5f8986776402e1d55384fa769a6a66d820965c4e7432586d",
+    "triangles": 3732
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/logistics-vehicles/flatbed-trailer.glb",
+     "sha256": "ea6c11d6e7ffc4b54842557e733c25d76560465653c8c526cd4c4ed197e99e49",
+     "triangles": 3732
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/logistics-vehicles/damaged-light/flatbed-trailer.glb",
+     "sha256": "c6a04000acc17a2c5f8986776402e1d55384fa769a6a66d820965c4e7432586d",
+     "triangles": 3732
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/logistics-vehicles/damaged/flatbed-trailer.glb",
+     "sha256": "953cfd617885e50f31f31d3644c39943d3a9854717691689bec4a1ed548ef910",
+     "triangles": 3444
+    }
+   },
+   "size": {
+    "width": 2.59,
+    "height": 2.652,
+    "length": 12.67
+   },
+   "bounds": {
+    "min": [
+     -1.295,
+     -0.002,
+     -6.35
+    ],
+    "max": [
+     1.295,
+     2.65,
+     6.32
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L1",
+     "parent": "Hull",
+     "pivot": [
+      1.125,
+      0.5,
+      -3.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R1",
+     "parent": "Hull",
+     "pivot": [
+      -1.125,
+      0.5,
+      -3.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L2",
+     "parent": "Hull",
+     "pivot": [
+      1.125,
+      0.5,
+      -5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R2",
+     "parent": "Hull",
+     "pivot": [
+      -1.125,
+      0.5,
+      -5
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Tow",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.7,
+      -6.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "LandingGear",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1,
+      3.7
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.3,
+      0.01
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Kingpin",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.9,
+      5.1
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_R1",
+      "Wheel_L2",
+      "Wheel_R2"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.4,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_R1",
+      "Wheel_L2",
+      "Wheel_R2"
+     ]
+    },
+    {
+     "name": "LandingGearUp",
+     "duration": 1.5,
+     "loop": false,
+     "nodes": [
+      "LandingGear"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Rim",
+     "color": "#b9bcc0"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Paint3",
+     "color": "#2a2c2e"
+    },
+    {
+     "name": "Alu",
+     "color": "#c3c7cb"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    },
+    {
+     "name": "Hazard",
+     "color": "#e0b020"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Deck",
+     "color": "#6b4a2a"
+    },
+    {
+     "name": "Paint2",
+     "color": "#c2261e"
+    },
+    {
+     "name": "Hole",
+     "color": "#070707"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-tanker-trailer",
+   "pack": "warlike-logistics-vehicles",
+   "packName": "WarLike Originals · Logistique",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld"
+   ],
+   "tags": [
+    "véhicule",
+    "logistique",
+    "transport",
+    "utilitaire",
+    "trailer",
+    "remorque",
+    "plateau"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization",
+     "redline"
+    ],
+    "universe": "warlike-civilization",
+    "family": "logistics-vehicles",
+    "lot": "VEH.04",
+    "role": "trailer"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 1900
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/logistics-vehicles/side/flatbed-trailer.png",
+     "width": 406,
+     "height": 91,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/logistics-vehicles/masks/side/flatbed-trailer.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/logistics-vehicles/top/flatbed-trailer.png",
+     "width": 84,
+     "height": 407,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/logistics-vehicles/masks/top/flatbed-trailer.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/logistics-vehicles/iso/flatbed-trailer.png",
+     "width": 345,
+     "height": 194,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/logistics-vehicles/masks/iso/flatbed-trailer.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-logistics-forklift",
+   "name": "Chariot élévateur",
+   "category": "Vehicles",
+   "role": "forklift",
+   "glb": {
+    "url": "./assets/free/warlike/logistics-vehicles/forklift.glb",
+    "bytes": 100264,
+    "sha256": "2bf6c0913393727c089d6e5d63007ed0fee23d713bd65369d308deac9e3f7219",
+    "triangles": 1524
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/logistics-vehicles/lod1/forklift.glb",
+     "bytes": 78696,
+     "sha256": "5a0d4fc9c3fcd7eb6d917bb18dcbf7c75806629594cb8722e15ee9c45e64ad8d",
+     "triangles": 1064
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/logistics-vehicles/lod2/forklift.glb",
+     "bytes": 52480,
+     "sha256": "0baf8ba6f3309556be1225cc4a0abfe71a8effd30478449734217763cee9de20",
+     "triangles": 644
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/logistics-vehicles/damaged/forklift.glb",
+    "bytes": 74932,
+    "sha256": "b15a2fbaf103b1ca1755dc8b1d4d2385570e078004231daf880b83cd646f1440"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/logistics-vehicles/damaged-light/forklift.glb",
+    "bytes": 91348,
+    "sha256": "95d24f35dc6cc8657a5fe54fd40b61f1b579d3280a92663cff99dbb6f348ff0f",
+    "triangles": 1392
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/logistics-vehicles/forklift.glb",
+     "sha256": "2bf6c0913393727c089d6e5d63007ed0fee23d713bd65369d308deac9e3f7219",
+     "triangles": 1524
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/logistics-vehicles/damaged-light/forklift.glb",
+     "sha256": "95d24f35dc6cc8657a5fe54fd40b61f1b579d3280a92663cff99dbb6f348ff0f",
+     "triangles": 1392
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/logistics-vehicles/damaged/forklift.glb",
+     "sha256": "b15a2fbaf103b1ca1755dc8b1d4d2385570e078004231daf880b83cd646f1440",
+     "triangles": 1288
+    }
+   },
+   "size": {
+    "width": 1.212,
+    "height": 2.35,
+    "length": 3.511
+   },
+   "bounds": {
+    "min": [
+     -0.606,
+     0,
+     -1.331
+    ],
+    "max": [
+     0.606,
+     2.35,
+     2.18
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L1",
+     "parent": "Hull",
+     "pivot": [
+      0.5,
+      0.3,
+      0.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_L",
+     "parent": "Hull",
+     "pivot": [
+      0.44,
+      0.24,
+      -0.75
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_L2",
+     "parent": "Steer_L",
+     "pivot": [
+      0.44,
+      0.24,
+      -0.75
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R1",
+     "parent": "Hull",
+     "pivot": [
+      -0.5,
+      0.3,
+      0.6
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.44,
+      0.24,
+      -0.75
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_R2",
+     "parent": "Steer_R",
+     "pivot": [
+      -0.44,
+      0.24,
+      -0.75
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "SteeringWheel",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.34,
+      0.18
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Mast",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.3,
+      0.9
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Forks",
+     "parent": "Mast",
+     "pivot": [
+      0,
+      0.2,
+      1
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.16,
+      -0.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Forks",
+     "pivot": [
+      0,
+      0.2,
+      1.65
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Camera_Cockpit",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      1.8,
+      -0.45
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_L",
+     "parent": "Hull",
+     "pivot": [
+      0.5,
+      1.9,
+      0.4
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_R",
+     "parent": "Hull",
+     "pivot": [
+      -0.5,
+      1.9,
+      0.4
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1.4,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_L2",
+      "Wheel_R1",
+      "Wheel_R2"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 1.9599999999999997,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_L2",
+      "Wheel_R1",
+      "Wheel_R2"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer_L",
+      "Steer_R",
+      "SteeringWheel"
+     ]
+    },
+    {
+     "name": "ForksRaise",
+     "duration": 3,
+     "loop": false,
+     "nodes": [
+      "Forks"
+     ]
+    },
+    {
+     "name": "MastTilt",
+     "duration": 1.5,
+     "loop": false,
+     "nodes": [
+      "Mast"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#e0b020"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    },
+    {
+     "name": "Hazard",
+     "color": "#e0b020"
+    },
+    {
+     "name": "Interior",
+     "color": "#2a2a2c"
+    },
+    {
+     "name": "Steel",
+     "color": "#8d9298"
+    },
+    {
+     "name": "Light",
+     "color": "#f2e6b0"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "TailLight",
+     "color": "#b3261e"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-forklift",
+   "pack": "warlike-logistics-vehicles",
+   "packName": "WarLike Originals · Logistique",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld"
+   ],
+   "tags": [
+    "véhicule",
+    "logistique",
+    "transport",
+    "utilitaire",
+    "forklift",
+    "entrepôt",
+    "manutention"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization",
+     "redline"
+    ],
+    "universe": "warlike-civilization",
+    "family": "logistics-vehicles",
+    "lot": "VEH.04",
+    "role": "forklift"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 1064
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/logistics-vehicles/side/forklift.png",
+     "width": 112,
+     "height": 78,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/logistics-vehicles/masks/side/forklift.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/logistics-vehicles/top/forklift.png",
+     "width": 40,
+     "height": 112,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/logistics-vehicles/masks/top/forklift.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/logistics-vehicles/iso/forklift.png",
+     "width": 97,
+     "height": 98,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/logistics-vehicles/masks/iso/forklift.png"
+    }
+   }
+  },
+  {
+   "id": "warlike-logistics-pallet-truck",
+   "name": "Transpalette électrique",
+   "category": "Vehicles",
+   "role": "pallet-truck",
+   "glb": {
+    "url": "./assets/free/warlike/logistics-vehicles/pallet-truck.glb",
+    "bytes": 45060,
+    "sha256": "7aa895a3ad15c0d6d5c3f34bda9e4f31b59bbcbbda57d97dff29dd07d1316f9f",
+    "triangles": 628
+   },
+   "lods": [
+    {
+     "level": 1,
+     "url": "./assets/free/warlike/logistics-vehicles/lod1/pallet-truck.glb",
+     "bytes": 33100,
+     "sha256": "19095f0259fd659efd679f6bf4919940124662561e6d23a44d33f810eac3b15f",
+     "triangles": 380
+    },
+    {
+     "level": 2,
+     "url": "./assets/free/warlike/logistics-vehicles/lod2/pallet-truck.glb",
+     "bytes": 26456,
+     "sha256": "b0b853cd507b52477a2c6ab94cbe229898ff172e9fd6f3199ce2a254e6c17064",
+     "triangles": 272
+    }
+   ],
+   "destroyed": {
+    "url": "./assets/free/warlike/logistics-vehicles/damaged/pallet-truck.glb",
+    "bytes": 40964,
+    "sha256": "764a321a16b54de5808f76269c20ed5e46089656f998f6b090055a0a722998c1"
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/logistics-vehicles/damaged-light/pallet-truck.glb",
+    "bytes": 45732,
+    "sha256": "4db6b02aaf1d519f5dbc813be05c6359b90f2dbf06a1b43838fd026eb9e033e2",
+    "triangles": 628
+   },
+   "states": {
+    "master": {
+     "url": "./assets/free/warlike/logistics-vehicles/pallet-truck.glb",
+     "sha256": "7aa895a3ad15c0d6d5c3f34bda9e4f31b59bbcbbda57d97dff29dd07d1316f9f",
+     "triangles": 628
+    },
+    "damagedLight": {
+     "url": "./assets/free/warlike/logistics-vehicles/damaged-light/pallet-truck.glb",
+     "sha256": "4db6b02aaf1d519f5dbc813be05c6359b90f2dbf06a1b43838fd026eb9e033e2",
+     "triangles": 628
+    },
+    "damaged": {
+     "url": "./assets/free/warlike/logistics-vehicles/damaged/pallet-truck.glb",
+     "sha256": "764a321a16b54de5808f76269c20ed5e46089656f998f6b090055a0a722998c1",
+     "triangles": 628
+    }
+   },
+   "size": {
+    "width": 0.812,
+    "height": 1.348,
+    "length": 2.32
+   },
+   "bounds": {
+    "min": [
+     -0.4,
+     0.002,
+     -1.27
+    ],
+    "max": [
+     0.412,
+     1.35,
+     1.05
+    ]
+   },
+   "nodes": [
+    {
+     "name": "Hull",
+     "parent": null,
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Steer_L",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.13,
+      -0.62
+     ],
+     "kind": "pivot"
+    },
+    {
+     "name": "Wheel_L1",
+     "parent": "Steer_L",
+     "pivot": [
+      0,
+      0.13,
+      -0.62
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Tiller",
+     "parent": "Steer_L",
+     "pivot": [
+      0,
+      0.86,
+      -0.72
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Forks",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.09,
+      -0.14
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_L2",
+     "parent": "Forks",
+     "pivot": [
+      0.2,
+      0.045,
+      0.86
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Wheel_R2",
+     "parent": "Forks",
+     "pivot": [
+      -0.2,
+      0.045,
+      0.86
+     ],
+     "kind": "part"
+    },
+    {
+     "name": "Socket_Driver",
+     "parent": "Hull",
+     "pivot": [
+      0,
+      0.28,
+      -1.05
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Cargo",
+     "parent": "Forks",
+     "pivot": [
+      0,
+      0.13,
+      0.45
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Hand_L",
+     "parent": "Tiller",
+     "pivot": [
+      0.18,
+      1.3,
+      -1.02
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Hand_R",
+     "parent": "Tiller",
+     "pivot": [
+      -0.18,
+      1.3,
+      -1.02
+     ],
+     "kind": "socket"
+    },
+    {
+     "name": "Socket_Light_L",
+     "parent": "Hull",
+     "pivot": [
+      0.2,
+      0.5,
+      -0.14
+     ],
+     "kind": "socket"
+    }
+   ],
+   "clips": [
+    {
+     "name": "Idle",
+     "duration": 1,
+     "loop": true,
+     "nodes": [
+      "Hull"
+     ]
+    },
+    {
+     "name": "Drive",
+     "duration": 1.6,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_L2",
+      "Wheel_R2"
+     ]
+    },
+    {
+     "name": "Reverse",
+     "duration": 2.2399999999999998,
+     "loop": true,
+     "nodes": [
+      "Wheel_L1",
+      "Wheel_L2",
+      "Wheel_R2"
+     ]
+    },
+    {
+     "name": "Steer",
+     "duration": 3,
+     "loop": true,
+     "nodes": [
+      "Steer_L"
+     ]
+    },
+    {
+     "name": "ForksRaise",
+     "duration": 1.5,
+     "loop": false,
+     "nodes": [
+      "Forks"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paint1",
+     "color": "#c2261e"
+    },
+    {
+     "name": "DarkMetal",
+     "color": "#26282a"
+    },
+    {
+     "name": "Hazard",
+     "color": "#e0b020"
+    },
+    {
+     "name": "Insignia",
+     "color": "#f2f0e8"
+    },
+    {
+     "name": "Rubber",
+     "color": "#1c1c1d"
+    }
+   ],
+   "animatorController": "warlike-vehicle-controller-pallet-truck",
+   "pack": "warlike-logistics-vehicles",
+   "packName": "WarLike Originals · Logistique",
+   "author": "WarLike Originals",
+   "license": "CC0-1.0",
+   "genres": [
+    "simulation",
+    "openworld"
+   ],
+   "tags": [
+    "véhicule",
+    "logistique",
+    "transport",
+    "utilitaire",
+    "pallet-truck",
+    "entrepôt",
+    "manutention"
+   ],
+   "taxonomy": {
+    "games": [
+     "warlike-civilization",
+     "redline"
+    ],
+    "universe": "warlike-civilization",
+    "family": "logistics-vehicles",
+    "lot": "VEH.04",
+    "role": "pallet-truck"
+   },
+   "usage": {
+    "playable": {
+     "lod": 0
+    },
+    "traffic": {
+     "lod": 1,
+     "triangles": 380
+    }
+   },
+   "sprites": {
+    "side": {
+     "url": "./assets/free/warlike/logistics-vehicles/side/pallet-truck.png",
+     "width": 74,
+     "height": 44,
+     "perspective": "side",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/logistics-vehicles/masks/side/pallet-truck.png"
+    },
+    "top": {
+     "url": "./assets/free/warlike/logistics-vehicles/top/pallet-truck.png",
+     "width": 26,
+     "height": 75,
+     "perspective": "top",
+     "dimension": "2d",
+     "mask": "./assets/free/warlike/logistics-vehicles/masks/top/pallet-truck.png"
+    },
+    "iso": {
+     "url": "./assets/free/warlike/logistics-vehicles/iso/pallet-truck.png",
+     "width": 68,
+     "height": 65,
+     "perspective": "isometric",
+     "dimension": "2.5d",
+     "mask": "./assets/free/warlike/logistics-vehicles/masks/iso/pallet-truck.png"
+    }
+   }
+  }
+ ]
+}

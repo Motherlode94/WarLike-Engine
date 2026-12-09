@@ -35,7 +35,7 @@ axe. Les primitives réellement employées par les 125 modèles :
 
 | Primitive du kit | Appels | Pièce de recette | Fidélité |
 |---|---|---|---|
-| `v.box` | 2 512 | `box` (axes du monde) ou `loft` à quatre anneaux | exacte en place et en taille ; chanfrein rendu seulement par le `loft` |
+| `v.box` | 2 512 | `box` (axes du monde) ou `loft` à quatre anneaux | exacte en place et en taille ; chanfrein rendu dès 2 cm |
 | `v.tube` et `v.m.tube` | 2 154 | `cylinder`, ou `loft` de deux anneaux | exacte (cône et section elliptique compris) |
 | `v.ball` | 159 | `loft` des anneaux de l'ellipsoïde, ou `sphere` (`squash`) | exacte, calotte plate du kit comprise |
 | `v.quad` | 814 | `loft` plat de 4 mm | exacte, trapèzes compris |
@@ -76,16 +76,18 @@ produit sa recette, avec le `loft` du moteur (`fix/procedural-loft-kit2`) :
 | 1 à 5 cm | 0 |
 | plus de 5 cm | 0 |
 
-Le pire écart de la collection est de 4 mm (canon tracté). Recettes : 228 pièces au maximum (limite 256), 2,5 Mo de JSON
-pour les 125 modèles, soit 17 % du poids des GLB.
+Le pire écart de la collection est de 4 mm (canon tracté). Recettes : 228 pièces au maximum (limite 256), 3,1 Mo de JSON
+pour les 125 modèles, soit 19 % du poids des GLB.
 
 Fidélité visuelle : rendus comparés modèle par modèle sous plusieurs angles. Quatre défauts trouvés et corrigés en
 cours de route — panneaux de la camionnette rendus par une boîte rectangulaire au lieu du quadrilatère réel, faces
 éclairées à l'envers (sens d'enroulement), tyres et carrosseries des deux-roues absentes (appels directs à `v.m.tube` et
 `v.m.loft`, qui n'étaient pas tracés), ellipsoïdes tournés approchés au lieu d'être rendus anneau par anneau.
 
-Reste une seule différence visible, mesurée en millimètres : une boîte chanfreinée par le kit mais à arêtes vives dans
-la recette peut dépasser d'une surface courbe où le kit la cachait (orbites du squelette). Voir l'extension demandée.
+Les chanfreins : une boîte dont le chanfrein dépasse 2 cm est rendue par ses quatre anneaux, chanfrein compris (c'est
+ce qui rend ses épaules à l'idole et ses angles adoucis à la taverne) ; en dessous, la boîte reste une **boîte**,
+réglable à la taille dans l'éditeur, et ses arêtes sont vives. Reste donc, à l'échelle du millimètre, une arête vive
+là où le kit en adoucit une. Voir l'extension demandée.
 
 ### Métadonnées de taille
 
@@ -108,8 +110,8 @@ Demande qui reste, par ordre d'intérêt :
    (`bevelBox`, chanfrein = 12 % de la plus petite demi-dimension) ; une boîte à arêtes vives dépasse parfois d'une
    surface courbe. La passerelle sait déjà rendre le chanfrein exact, mais seulement en `loft` de quatre anneaux : le
    faire pour les 2 512 boîtes ferait passer les recettes de 2,5 à 6,2 Mo **et** transformerait des boîtes réglables au
-   curseur en nuages de points, ce qui va contre l'objectif de l'éditeur. Un champ `bevel` (0 à 0,5, défaut 0) réglerait
-   les deux à la fois.
+   curseur en nuages de points, ce qui va contre l'objectif de l'éditeur. Le compromis retenu : le `loft` au-dessus de
+   2 cm de chanfrein (3,1 Mo), la boîte en dessous. Un champ `bevel` (0 à 0,5, défaut 0) réglerait les deux à la fois.
 2. Une pièce `quad`/`polygon` (panneau plat) : éviterait un `loft` de huit points pour 814 panneaux.
 3. `shift` sur le dessus d'un `extrude` (sommet décalé) : trois modèles l'utilisent.
 4. Matériaux : une recette ne porte qu'une couleur, pas le métallique, la rugosité ni l'émission.

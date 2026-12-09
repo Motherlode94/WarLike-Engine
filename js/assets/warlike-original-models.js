@@ -4378,7 +4378,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/pine-tree.glb",
-    "sha256": "15f98d708307099757ae298e893604fc7c460aa4046ee8d40d5fd771ce40d6fb",
+    "sha256": "1bb3b31fc2f1431674c4dbf54a802c89636b36c8a87c00bf4e13fb0b15ce532b",
     "triangles": 260
    },
    "damagedLight": {
@@ -4401,8 +4401,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 11252,
    "sha256": "ff949a3a3d862b1f8199bb2493ddf4789d36439ae6757577d581e25bfba995c8"
   },
-  "bytes": 18192,
-  "sha256": "15f98d708307099757ae298e893604fc7c460aa4046ee8d40d5fd771ce40d6fb"
+  "bytes": 19940,
+  "sha256": "1bb3b31fc2f1431674c4dbf54a802c89636b36c8a87c00bf4e13fb0b15ce532b"
  },
  {
   "id": "warlike-kit2-oak-tree",
@@ -4924,7 +4924,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/wooden-crate.glb",
-    "sha256": "849b650ba29f9bc74d5bc505dd5c747e5e57c8bcee37e97fdd36ae921f50fcb0",
+    "sha256": "b3dd18928289a9f1019d17075cd863a67063dc38064c475e155b85a39c720215",
     "triangles": 896
    },
    "damagedLight": {
@@ -4947,8 +4947,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 6516,
    "sha256": "d44e645cd3577366dd57ce9d24742935d5b32a0e2d921a22d3abad6371558c35"
   },
-  "bytes": 56044,
-  "sha256": "849b650ba29f9bc74d5bc505dd5c747e5e57c8bcee37e97fdd36ae921f50fcb0"
+  "bytes": 57808,
+  "sha256": "b3dd18928289a9f1019d17075cd863a67063dc38064c475e155b85a39c720215"
  },
  {
   "id": "warlike-kit2-lean-to-shelter",
@@ -5001,7 +5001,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/lean-to-shelter.glb",
-    "sha256": "3c54e381bef3c9bec230017b300d9788e8a949e3a52f9a6725fee2b85ebfdaa4",
+    "sha256": "51f08f4fcfc8fe4fd0f39abd05be2b060f8777be21e8c1c1963d8bb79247399a",
     "triangles": 416
    },
    "damagedLight": {
@@ -5024,8 +5024,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 29224,
    "sha256": "2da45f43e138c6e398439e7746941a516d670af0630dd85d48cb4270147dc161"
   },
-  "bytes": 34272,
-  "sha256": "3c54e381bef3c9bec230017b300d9788e8a949e3a52f9a6725fee2b85ebfdaa4"
+  "bytes": 36072,
+  "sha256": "51f08f4fcfc8fe4fd0f39abd05be2b060f8777be21e8c1c1963d8bb79247399a"
  },
  {
   "id": "warlike-kit2-crafting-bench",
@@ -5157,7 +5157,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/stone-furnace.glb",
-    "sha256": "9fb4f235a0a3d1cccc541b94af9eb9af2f29297c4db4b1e17f0d86965f43526d",
+    "sha256": "60f45d07c5512a405fe1997023bab6a50cd329e394a1440e259cf824725a7d03",
     "triangles": 608
    },
    "damagedLight": {
@@ -5180,8 +5180,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 14156,
    "sha256": "76f9282fcf9b66e89d0e232b700ae39d54e64231b6aea7c5dfea8fd6e1765079"
   },
-  "bytes": 42680,
-  "sha256": "9fb4f235a0a3d1cccc541b94af9eb9af2f29297c4db4b1e17f0d86965f43526d"
+  "bytes": 54748,
+  "sha256": "60f45d07c5512a405fe1997023bab6a50cd329e394a1440e259cf824725a7d03"
  },
  {
   "id": "warlike-kit2-water-well-bucket",
@@ -5859,7 +5859,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/fishing-dock.glb",
-    "sha256": "6bcb971f01064a38d37d11a8feeb052ea967b03677076ff4413cb519f37522d1",
+    "sha256": "deec44b86abfc0c77813e560ebb469e204b7c6dbb6d73c18305842d04415d7c6",
     "triangles": 1008
    },
    "damagedLight": {
@@ -5882,8 +5882,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 21044,
    "sha256": "aa88714229b2749503224873c8884e8959b3ff6e14e7ac5d01a201b195723f08"
   },
-  "bytes": 63732,
-  "sha256": "6bcb971f01064a38d37d11a8feeb052ea967b03677076ff4413cb519f37522d1"
+  "bytes": 69108,
+  "sha256": "deec44b86abfc0c77813e560ebb469e204b7c6dbb6d73c18305842d04415d7c6"
  },
  {
   "id": "warlike-kit2-palisade-wall",
@@ -6015,7 +6015,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/treasure-chest.glb",
-    "sha256": "0c10347b1bb385c0d9ba3b9ba1383e4dbe3c95f73ece02a0d01cc6d1c646a20d",
+    "sha256": "b302de45959601c868eb74425de84a7210537dbef6ac2e4c36c8999364a62b89",
     "triangles": 616
    },
    "damagedLight": {
@@ -6038,8 +6038,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 8876,
    "sha256": "89338c441bf18e3f04dbf8dff6872fb1588e4b5c63b47d7031c20dbda5564cf4"
   },
-  "bytes": 42784,
-  "sha256": "0c10347b1bb385c0d9ba3b9ba1383e4dbe3c95f73ece02a0d01cc6d1c646a20d"
+  "bytes": 51728,
+  "sha256": "b302de45959601c868eb74425de84a7210537dbef6ac2e4c36c8999364a62b89"
  },
  {
   "id": "warlike-kit2-tavern",
@@ -6097,7 +6097,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/tavern.glb",
-    "sha256": "3401a7e80a00a1501a3f947da72fb923c8efc2fee18d2dcf3c54add1b8790c08",
+    "sha256": "23c2f500af57e4c929dfa643edefcd1f733276fc84505b88804a3bd154d1b8f7",
     "triangles": 1780
    },
    "damagedLight": {
@@ -6120,8 +6120,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 18332,
    "sha256": "30e4273ce998d217a04d8a56f3104d5f3b426d2471be2ad881e7cffd4e139630"
   },
-  "bytes": 115268,
-  "sha256": "3401a7e80a00a1501a3f947da72fb923c8efc2fee18d2dcf3c54add1b8790c08"
+  "bytes": 118724,
+  "sha256": "23c2f500af57e4c929dfa643edefcd1f733276fc84505b88804a3bd154d1b8f7"
  },
  {
   "id": "warlike-kit2-blacksmith-forge",
@@ -6177,7 +6177,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/blacksmith-forge.glb",
-    "sha256": "39964b110d2ad132d26f54ed190f99a1c31db317214f809560f4867ae93b4f68",
+    "sha256": "3f414cbf457643cc6f4b80869ac161a54c645d9766ff1c20dc9541c0edbd6e40",
     "triangles": 774
    },
    "damagedLight": {
@@ -6200,8 +6200,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 14412,
    "sha256": "4c08cbbf260f32bc6e00dc74e7b8bdeebacc929171c75843bf468446a21b74bf"
   },
-  "bytes": 54576,
-  "sha256": "39964b110d2ad132d26f54ed190f99a1c31db317214f809560f4867ae93b4f68"
+  "bytes": 61548,
+  "sha256": "3f414cbf457643cc6f4b80869ac161a54c645d9766ff1c20dc9541c0edbd6e40"
  },
  {
   "id": "warlike-kit2-anvil",
@@ -6254,7 +6254,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/anvil.glb",
-    "sha256": "60d9756bef7a537863349ecb9c32227d213700187bcceebdfc8e594c38b1b1bc",
+    "sha256": "a9a4c849c9190c4c542e229a41516d883ade5b0e2399d605a9177f24c23c0ba3",
     "triangles": 316
    },
    "damagedLight": {
@@ -6277,8 +6277,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 7656,
    "sha256": "0d62d5dcfc2449914d772ca317cfbb3fa7bbebbfe9c13341562664148c7b2be3"
   },
-  "bytes": 22188,
-  "sha256": "60d9756bef7a537863349ecb9c32227d213700187bcceebdfc8e594c38b1b1bc"
+  "bytes": 25536,
+  "sha256": "a9a4c849c9190c4c542e229a41516d883ade5b0e2399d605a9177f24c23c0ba3"
  },
  {
   "id": "warlike-kit2-weapon-rack",
@@ -6648,7 +6648,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/alchemy-table.glb",
-    "sha256": "15ac72a061dfc1b9c1aafef8e0a2f46b94de97a7feae095699088e8b679538f7",
+    "sha256": "2b7e23bcde556033c0fa44ecccfba20ca8268d60d43dbbc6055a99051a15023f",
     "triangles": 848
    },
    "damagedLight": {
@@ -6671,8 +6671,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 22084,
    "sha256": "3238347169ca905130569a513c27af7d85a5679683d3eb8495d234c4d9941741"
   },
-  "bytes": 55708,
-  "sha256": "15ac72a061dfc1b9c1aafef8e0a2f46b94de97a7feae095699088e8b679538f7"
+  "bytes": 57512,
+  "sha256": "2b7e23bcde556033c0fa44ecccfba20ca8268d60d43dbbc6055a99051a15023f"
  },
  {
   "id": "warlike-kit2-throne",
@@ -6725,7 +6725,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/throne.glb",
-    "sha256": "ea9d3a8581e1d2b860324da53483142f54b293f18b48a43b166fc1fc1077e985",
+    "sha256": "69744be5b42214b8e3d00061fa689a4f86190d68b077150a167b4865f8792636",
     "triangles": 708
    },
    "damagedLight": {
@@ -6748,8 +6748,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 8352,
    "sha256": "a0d5bce3636b4807051fd60a2989fcb0a7335ec4e29e793e20e39f3cff8e5d91"
   },
-  "bytes": 44124,
-  "sha256": "ea9d3a8581e1d2b860324da53483142f54b293f18b48a43b166fc1fc1077e985"
+  "bytes": 47488,
+  "sha256": "69744be5b42214b8e3d00061fa689a4f86190d68b077150a167b4865f8792636"
  },
  {
   "id": "warlike-kit2-stone-bridge",
@@ -6803,7 +6803,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/stone-bridge.glb",
-    "sha256": "e540c656654b476d2df66aeacce9d3e435f1013f689b5cf08b6ba384deec1acf",
+    "sha256": "6f4e600ab963db398ff7d06451d9d607acee913449613df9be4264caa10f3c56",
     "triangles": 1952
    },
    "damagedLight": {
@@ -6826,8 +6826,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 29992,
    "sha256": "8a2fc763e88174147804c687fc99e8f66c548910f5dbf7324a36113833cc6039"
   },
-  "bytes": 157376,
-  "sha256": "e540c656654b476d2df66aeacce9d3e435f1013f689b5cf08b6ba384deec1acf"
+  "bytes": 164316,
+  "sha256": "6f4e600ab963db398ff7d06451d9d607acee913449613df9be4264caa10f3c56"
  },
  {
   "id": "warlike-kit2-banner-pole",
@@ -6960,7 +6960,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/temple-ruins.glb",
-    "sha256": "b12bdb540b876e74b4e751f4d19825a068954438634998099d18dc0ceb9bd07a",
+    "sha256": "20cc01ca537d15e5088a2287fc58e463d406fff5151c1322f704f956f92fbfe9",
     "triangles": 1024
    },
    "damagedLight": {
@@ -6983,8 +6983,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 23212,
    "sha256": "043715c762ec28555456afb5432a75559f2779a11c3cdac02840d56931d41896"
   },
-  "bytes": 70228,
-  "sha256": "b12bdb540b876e74b4e751f4d19825a068954438634998099d18dc0ceb9bd07a"
+  "bytes": 79068,
+  "sha256": "20cc01ca537d15e5088a2287fc58e463d406fff5151c1322f704f956f92fbfe9"
  },
  {
   "id": "warlike-kit2-broken-pillar",
@@ -7269,7 +7269,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/idol-statue.glb",
-    "sha256": "b3cbab70697588950c32d87439aab155c7849be1d95ea4bb815904a06522efdf",
+    "sha256": "249fc7525dbf95f4820ea892183f1b54c6fd52c33a7aa9ac5497e9db06877eb3",
     "triangles": 864
    },
    "damagedLight": {
@@ -7292,8 +7292,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 7760,
    "sha256": "330ac677b4e2f073f1b7d5a6d577d26b25f89031ff4acc8fe2cf23c1444d9183"
   },
-  "bytes": 53444,
-  "sha256": "b3cbab70697588950c32d87439aab155c7849be1d95ea4bb815904a06522efdf"
+  "bytes": 67760,
+  "sha256": "249fc7525dbf95f4820ea892183f1b54c6fd52c33a7aa9ac5497e9db06877eb3"
  },
  {
   "id": "warlike-kit2-treasure-pile",
@@ -7426,7 +7426,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/ancient-gate.glb",
-    "sha256": "1faca70e35e711986142eb7433e177f340dd4938f2917d885be9a712924b86ad",
+    "sha256": "3f2dad97360561b6e85a3603a9444b80cee18bff1818317395dfad6921c6dc35",
     "triangles": 1344
    },
    "damagedLight": {
@@ -7449,8 +7449,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 9344,
    "sha256": "bc25f8d6d110e67360f2090d95f745eebecaddecbc3e303447f8717ee9f1497d"
   },
-  "bytes": 85636,
-  "sha256": "1faca70e35e711986142eb7433e177f340dd4938f2917d885be9a712924b86ad"
+  "bytes": 98456,
+  "sha256": "3f2dad97360561b6e85a3603a9444b80cee18bff1818317395dfad6921c6dc35"
  },
  {
   "id": "warlike-kit2-quicksand-sign",
@@ -7580,7 +7580,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/skeleton-remains.glb",
-    "sha256": "ae7be9ebb56334a7cbc4915961f2ba6307f19166dccb8fcecd345d5c4442a812",
+    "sha256": "dde4f989dcf14a477d74464833efa8c6db94a2975d4f65af4e1d7ba6a87419c8",
     "triangles": 536
    },
    "damagedLight": {
@@ -7603,8 +7603,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 17644,
    "sha256": "b11583601002cbcd9a8f29b1c42b9542578f3142dae69cc27ab03d77026e1102"
   },
-  "bytes": 39568,
-  "sha256": "ae7be9ebb56334a7cbc4915961f2ba6307f19166dccb8fcecd345d5c4442a812"
+  "bytes": 41356,
+  "sha256": "dde4f989dcf14a477d74464833efa8c6db94a2975d4f65af4e1d7ba6a87419c8"
  },
  {
   "id": "warlike-kit2-explorer-tent",
@@ -7660,7 +7660,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/explorer-tent.glb",
-    "sha256": "4d399d5058e9409a2f2d48f20d2a31d5289f96ed359fe5c0b042a9f118111ec6",
+    "sha256": "a934df1cb4dd6c844ca112ec51c3f56bfc6daaa4e3338b3ef54e672246a8b407",
     "triangles": 520
    },
    "damagedLight": {
@@ -7683,8 +7683,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 7892,
    "sha256": "2619280efdd7de0026476b64624169c0b63292c5c9cd96b7128174495dc6e2d8"
   },
-  "bytes": 41808,
-  "sha256": "4d399d5058e9409a2f2d48f20d2a31d5289f96ed359fe5c0b042a9f118111ec6"
+  "bytes": 45328,
+  "sha256": "a934df1cb4dd6c844ca112ec51c3f56bfc6daaa4e3338b3ef54e672246a8b407"
  },
  {
   "id": "warlike-kit2-waterfall-rock",
@@ -7739,7 +7739,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/waterfall-rock.glb",
-    "sha256": "a9e1537719ca5a9f857796ed324032453ac6f23bb88b94dd1c8e4a41b697035d",
+    "sha256": "e8f74ab0800ea2cda5f8d2693e87a492a50fc559a9976cf8a86740c68b2e8842",
     "triangles": 486
    },
    "damagedLight": {
@@ -7762,8 +7762,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 35896,
    "sha256": "92be7924fbe72841b3dce7d9d0ed6e4c5eda9ae0feec57112fe95b88dabd72fe"
   },
-  "bytes": 29672,
-  "sha256": "a9e1537719ca5a9f857796ed324032453ac6f23bb88b94dd1c8e4a41b697035d"
+  "bytes": 33224,
+  "sha256": "e8f74ab0800ea2cda5f8d2693e87a492a50fc559a9976cf8a86740c68b2e8842"
  },
  {
   "id": "warlike-kit2-cover-wall",
@@ -8051,7 +8051,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/metal-crate.glb",
-    "sha256": "673df925864b9e97f5588caa08384bc5ef1fc35903f6a1822790df8835fb1a65",
+    "sha256": "e924fa02e8dede8afaa47b25ecf9c729cf3fb294525f4887f11a422ddc6f8e90",
     "triangles": 704
    },
    "damagedLight": {
@@ -8074,8 +8074,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 5932,
    "sha256": "a88e705bc8618ade40e740330ea22df403430c5cae227d03dcb6c46f0690b618"
   },
-  "bytes": 45432,
-  "sha256": "673df925864b9e97f5588caa08384bc5ef1fc35903f6a1822790df8835fb1a65"
+  "bytes": 47192,
+  "sha256": "e924fa02e8dede8afaa47b25ecf9c729cf3fb294525f4887f11a422ddc6f8e90"
  },
  {
   "id": "warlike-kit2-ladder",
@@ -8368,7 +8368,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/turret-base.glb",
-    "sha256": "b652b0f08fe7b43e680148fbc486b0fe209b5cae444950dccd98f601c146def2",
+    "sha256": "e72362d2c8e43220429df9b1ca563ce716e75310ce029396d4bd751463c7d420",
     "triangles": 384
    },
    "damagedLight": {
@@ -8391,8 +8391,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 10904,
    "sha256": "9bc14e5fd9c7737c8b93669a1b173650378be37466bb7ff58bc4d04c84afe7f3"
   },
-  "bytes": 28188,
-  "sha256": "b652b0f08fe7b43e680148fbc486b0fe209b5cae444950dccd98f601c146def2"
+  "bytes": 31804,
+  "sha256": "e72362d2c8e43220429df9b1ca563ce716e75310ce029396d4bd751463c7d420"
  },
  {
   "id": "warlike-kit2-health-station",
@@ -8447,7 +8447,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/health-station.glb",
-    "sha256": "015a56b59cb7a467ea5f66cfd02aeede0c9bad95efd1b944040f93d2c651cb71",
+    "sha256": "a144b58d54797861acd934d197853f7bf8a7a84b737218d028fe200f83259518",
     "triangles": 412
    },
    "damagedLight": {
@@ -8470,8 +8470,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 5876,
    "sha256": "7c759253463c4eef6f83b9db1af633a0dea546e93f68ba17b12fe9395119fb8d"
   },
-  "bytes": 29264,
-  "sha256": "015a56b59cb7a467ea5f66cfd02aeede0c9bad95efd1b944040f93d2c651cb71"
+  "bytes": 31032,
+  "sha256": "a144b58d54797861acd934d197853f7bf8a7a84b737218d028fe200f83259518"
  },
  {
   "id": "warlike-kit2-checkpoint-flag",
@@ -8689,7 +8689,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/command-center.glb",
-    "sha256": "82c656cb474d7ee1ae18712bdadd24c250bbd7e0f9a16439b898aeb7ff687074",
+    "sha256": "6506f14af80875f1abe19ff992890d21b92d8ebaa2873e9682ff69a384a12e8f",
     "triangles": 1096
    },
    "damagedLight": {
@@ -8712,8 +8712,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 13832,
    "sha256": "fea619fa0093afca1d24f78b10461d28ceb247ab59d4396f4a2b143c36b1c12f"
   },
-  "bytes": 77056,
-  "sha256": "82c656cb474d7ee1ae18712bdadd24c250bbd7e0f9a16439b898aeb7ff687074"
+  "bytes": 85600,
+  "sha256": "6506f14af80875f1abe19ff992890d21b92d8ebaa2873e9682ff69a384a12e8f"
  },
  {
   "id": "warlike-kit2-barracks",
@@ -8769,7 +8769,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/barracks.glb",
-    "sha256": "a09f2ed03f7a40c906be6be80a06b6e1c01384c4b7d6886973a28e165ca1ed3d",
+    "sha256": "45386a8bb375926d3ca74833ef22e8fb7efe5b77e2347728835a8747d1c4183c",
     "triangles": 800
    },
    "damagedLight": {
@@ -8792,8 +8792,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 11732,
    "sha256": "67ae2729536a5e0e9b5e380068b29af1fc1a3094828dc3f212ca41eced09c785"
   },
-  "bytes": 55108,
-  "sha256": "a09f2ed03f7a40c906be6be80a06b6e1c01384c4b7d6886973a28e165ca1ed3d"
+  "bytes": 56844,
+  "sha256": "45386a8bb375926d3ca74833ef22e8fb7efe5b77e2347728835a8747d1c4183c"
  },
  {
   "id": "warlike-kit2-resource-depot",
@@ -8849,7 +8849,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/resource-depot.glb",
-    "sha256": "a617f486b91ea211ddfea97d7e1ec5bd70e85d3aae66f78b9d6533d3b7416def",
+    "sha256": "c67d26345b0d93b0350accc7b6b2cf8d4c63d850e86b7a65f8e2b6fb70da95e8",
     "triangles": 1088
    },
    "damagedLight": {
@@ -8872,8 +8872,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 8192,
    "sha256": "f978ff71aafd8a3b381e129a9721e865907646f378889c2b96d11f6c028463d8"
   },
-  "bytes": 73800,
-  "sha256": "a617f486b91ea211ddfea97d7e1ec5bd70e85d3aae66f78b9d6533d3b7416def"
+  "bytes": 89604,
+  "sha256": "c67d26345b0d93b0350accc7b6b2cf8d4c63d850e86b7a65f8e2b6fb70da95e8"
  },
  {
   "id": "warlike-kit2-farm-field",
@@ -8926,7 +8926,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/farm-field.glb",
-    "sha256": "18ebb1290d206780439b7dcf5407f90aac45e5cbcadb32127ef143a84d6fccc3",
+    "sha256": "c1cfb405d08c219fd2005f7b887979e9f383f76b1ffcd55e0e13f94e2c10218d",
     "triangles": 2216
    },
    "damagedLight": {
@@ -8949,8 +8949,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 76440,
    "sha256": "46fd7d43f41c3f055d5b48bee4b28d865d7a5fd84b7323d9627766ed99593a42"
   },
-  "bytes": 127720,
-  "sha256": "18ebb1290d206780439b7dcf5407f90aac45e5cbcadb32127ef143a84d6fccc3"
+  "bytes": 139364,
+  "sha256": "c1cfb405d08c219fd2005f7b887979e9f383f76b1ffcd55e0e13f94e2c10218d"
  },
  {
   "id": "warlike-kit2-gold-mine",
@@ -9006,7 +9006,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/gold-mine.glb",
-    "sha256": "374a7007fd81ca7a35b146f1722cd52ba4ae61cbb17c424fe7df9933b3eea2a7",
+    "sha256": "e19be9f31ff474a9bff98cfdd7a2bd4fceb17440b4e1b779b2b42d07f30fcb72",
     "triangles": 830
    },
    "damagedLight": {
@@ -9029,8 +9029,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 28320,
    "sha256": "d2bc92fb01b7906b75b011dd6dc51ffc6d75c329eb3ace78bcaa3089e17775a3"
   },
-  "bytes": 50064,
-  "sha256": "374a7007fd81ca7a35b146f1722cd52ba4ae61cbb17c424fe7df9933b3eea2a7"
+  "bytes": 51852,
+  "sha256": "e19be9f31ff474a9bff98cfdd7a2bd4fceb17440b4e1b779b2b42d07f30fcb72"
  },
  {
   "id": "warlike-kit2-defense-tower",
@@ -9088,7 +9088,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/defense-tower.glb",
-    "sha256": "2903312ca065b9febbe1a2ec07b0b9ac7fc4b30139872237773c5ec276a8f8e8",
+    "sha256": "9ae457c17ff6080f5c3d99ac0e7701493f06f62e3bfd527339b6075a216db086",
     "triangles": 1316
    },
    "damagedLight": {
@@ -9111,8 +9111,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 17012,
    "sha256": "fa8b5d44b3b214b53f047fe3126df2f16a949b2b742badf0a77b8c23da681115"
   },
-  "bytes": 85960,
-  "sha256": "2903312ca065b9febbe1a2ec07b0b9ac7fc4b30139872237773c5ec276a8f8e8"
+  "bytes": 112360,
+  "sha256": "9ae457c17ff6080f5c3d99ac0e7701493f06f62e3bfd527339b6075a216db086"
  },
  {
   "id": "warlike-kit2-wall-segment",
@@ -9165,7 +9165,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/wall-segment.glb",
-    "sha256": "3d2e6b9446a44550b8121be548be9c3f6f3ab341b658f2fe7ba56534ac65b12b",
+    "sha256": "d71c5ee5a08247cc2a6898afa46e5023762a8f010fea0c2657249f69e8c970fa",
     "triangles": 960
    },
    "damagedLight": {
@@ -9188,8 +9188,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 7860,
    "sha256": "921dd4f7d74699502197f2d58c2abf920dde2b1c91895a788b8663b6647d8a8c"
   },
-  "bytes": 59660,
-  "sha256": "3d2e6b9446a44550b8121be548be9c3f6f3ab341b658f2fe7ba56534ac65b12b"
+  "bytes": 72980,
+  "sha256": "d71c5ee5a08247cc2a6898afa46e5023762a8f010fea0c2657249f69e8c970fa"
  },
  {
   "id": "warlike-kit2-wall-gate",
@@ -9245,7 +9245,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/wall-gate.glb",
-    "sha256": "4901ad979c0c5dac43bcf15c6c3924a4975436cdaa201e8748a629ebef0b7dc3",
+    "sha256": "ed5c80cbfcd773dd7d6c9fe214fa4a5c26a152e5288c2b091d56576a9b2f2587",
     "triangles": 1536
    },
    "damagedLight": {
@@ -9268,8 +9268,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 9892,
    "sha256": "fb7ee01f0b393cb4a5f591184a95d659a4392dd08de1410c32e64843130f011a"
   },
-  "bytes": 94876,
-  "sha256": "4901ad979c0c5dac43bcf15c6c3924a4975436cdaa201e8748a629ebef0b7dc3"
+  "bytes": 115136,
+  "sha256": "ed5c80cbfcd773dd7d6c9fe214fa4a5c26a152e5288c2b091d56576a9b2f2587"
  },
  {
   "id": "warlike-kit2-rally-flag",
@@ -9440,7 +9440,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/tank.glb",
-    "sha256": "55000487e1917629ab5c19b78152a11263a5c8f55302b41e67663cf4eb91f58a",
+    "sha256": "f8e3feedba2e7e40125004f9fa62ca5e9bcade37970492535f718a7111434687",
     "triangles": 8146
    },
    "damagedLight": {
@@ -9463,8 +9463,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 129840,
    "sha256": "3599fa28497aac981c592eeb45173303fc0192b371ba216408983dbcb06f307e"
   },
-  "bytes": 543140,
-  "sha256": "55000487e1917629ab5c19b78152a11263a5c8f55302b41e67663cf4eb91f58a"
+  "bytes": 564780,
+  "sha256": "f8e3feedba2e7e40125004f9fa62ca5e9bcade37970492535f718a7111434687"
  },
  {
   "id": "warlike-kit2-harvester-truck",
@@ -9533,7 +9533,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/harvester-truck.glb",
-    "sha256": "169f01aa72badd02168f8c6b487a18c0fb95541122ed981f92c0e60822b596fb",
+    "sha256": "5a2f07d7cd38f6fed1015aa7ead7fd469974a35c695672eb1e1cc07696de96f6",
     "triangles": 4548
    },
    "damagedLight": {
@@ -9556,8 +9556,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 85800,
    "sha256": "edd017e0891a135f79f23596416e743c567cfdc54b0074098d9e33e7d20733be"
   },
-  "bytes": 285104,
-  "sha256": "169f01aa72badd02168f8c6b487a18c0fb95541122ed981f92c0e60822b596fb"
+  "bytes": 288656,
+  "sha256": "5a2f07d7cd38f6fed1015aa7ead7fd469974a35c695672eb1e1cc07696de96f6"
  },
  {
   "id": "warlike-kit2-apc",
@@ -9630,7 +9630,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/apc.glb",
-    "sha256": "1880db24c63c387530cb76972d659f6aeee9cdb2981e00999aeab8d0a89eed01",
+    "sha256": "379da167479e907f0c9778849951b3619cfb32fa37be5d52f74e65e46fe9e2d2",
     "triangles": 4732
    },
    "damagedLight": {
@@ -9653,8 +9653,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 79764,
    "sha256": "2be4baf3c05bac065d1c3dea3f7dff0441e6d499546f0c86f2e14938cfba3a46"
   },
-  "bytes": 298924,
-  "sha256": "1880db24c63c387530cb76972d659f6aeee9cdb2981e00999aeab8d0a89eed01"
+  "bytes": 307704,
+  "sha256": "379da167479e907f0c9778849951b3619cfb32fa37be5d52f74e65e46fe9e2d2"
  },
  {
   "id": "warlike-kit2-artillery-gun",
@@ -9723,7 +9723,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/artillery-gun.glb",
-    "sha256": "3f29d5077f07b29c7ab1a082cd45c78cf46fb17aed9856e5d6db6ea51dd11e30",
+    "sha256": "6e3b3b44a97d5c71a61ee46806f74ef99728e384f4b699a725b24859493c3deb",
     "triangles": 2320
    },
    "damagedLight": {
@@ -9746,8 +9746,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 29316,
    "sha256": "626a47726cde8789c753d2c2aacf5c9ead827e2763879de5f8d3ea3aff56f87f"
   },
-  "bytes": 158012,
-  "sha256": "3f29d5077f07b29c7ab1a082cd45c78cf46fb17aed9856e5d6db6ea51dd11e30"
+  "bytes": 163364,
+  "sha256": "6e3b3b44a97d5c71a61ee46806f74ef99728e384f4b699a725b24859493c3deb"
  },
  {
   "id": "warlike-kit2-scout-jeep",
@@ -9812,7 +9812,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/scout-jeep.glb",
-    "sha256": "4ab4684647d54d38c48056e15fcf3628ee2337bf4c04cd2961adb154eafd8b30",
+    "sha256": "7da2a23903d71d2b3709738165bdea7c16f69d686a91bb3784c7b9dd36273f2a",
     "triangles": 6494
    },
    "damagedLight": {
@@ -9835,8 +9835,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 54280,
    "sha256": "f898d38b55a449d648f9eb877aa8934176d381c603580081d6cdfdb1cfc5dc2b"
   },
-  "bytes": 394856,
-  "sha256": "4ab4684647d54d38c48056e15fcf3628ee2337bf4c04cd2961adb154eafd8b30"
+  "bytes": 414504,
+  "sha256": "7da2a23903d71d2b3709738165bdea7c16f69d686a91bb3784c7b9dd36273f2a"
  },
  {
   "id": "warlike-kit2-helicopter",
@@ -9903,7 +9903,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/helicopter.glb",
-    "sha256": "bdbbf66f5cce9101b039fdc6f934f6fdc3fb9c45de3ca513512d060ad2e77142",
+    "sha256": "4af82ae7663231b5a2ebd5922c78cb30b8762544f52b1337abfe70b9161fb038",
     "triangles": 4360
    },
    "damagedLight": {
@@ -9926,8 +9926,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 53060,
    "sha256": "7e2e4f7d3e7ab35202d734645d493a3b4ad85529daa1b21e53fd83ddfccec37a"
   },
-  "bytes": 284400,
-  "sha256": "bdbbf66f5cce9101b039fdc6f934f6fdc3fb9c45de3ca513512d060ad2e77142"
+  "bytes": 293364,
+  "sha256": "4af82ae7663231b5a2ebd5922c78cb30b8762544f52b1337abfe70b9161fb038"
  },
  {
   "id": "warlike-kit2-motorbike",
@@ -9988,7 +9988,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/motorbike.glb",
-    "sha256": "a7233092ed564a060c9068a95601081578dd7edce28f7b9fa648e16a18589bbf",
+    "sha256": "161d453388d6a9bfbc84ce661dee9dc480385ab3887c5314d7d6e87fcef44d23",
     "triangles": 4296
    },
    "damagedLight": {
@@ -10011,8 +10011,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 42392,
    "sha256": "8a29fd3dccde9de310f517e0925ae7a5e677848cc911c48334a45a20db8fa9a7"
   },
-  "bytes": 265284,
-  "sha256": "a7233092ed564a060c9068a95601081578dd7edce28f7b9fa648e16a18589bbf"
+  "bytes": 275996,
+  "sha256": "161d453388d6a9bfbc84ce661dee9dc480385ab3887c5314d7d6e87fcef44d23"
  },
  {
   "id": "warlike-kit2-sports-car",
@@ -10085,7 +10085,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/sports-car.glb",
-    "sha256": "1ac80e77ff6b5fbddb44f55975769b1c414915043e051f7979f243f5a67ae0ac",
+    "sha256": "154dd6b3c96603cdee15f12b772644cccbd5d6d7e018dc82886caec6ca9bacaa",
     "triangles": 4128
    },
    "damagedLight": {
@@ -10108,8 +10108,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 45360,
    "sha256": "654501e45a651ebd50c772b8b4efad9a2c5c148bb3148e27662b1c21bd915a04"
   },
-  "bytes": 307248,
-  "sha256": "1ac80e77ff6b5fbddb44f55975769b1c414915043e051f7979f243f5a67ae0ac"
+  "bytes": 314444,
+  "sha256": "154dd6b3c96603cdee15f12b772644cccbd5d6d7e018dc82886caec6ca9bacaa"
  },
  {
   "id": "warlike-kit2-farm-tractor",
@@ -10179,7 +10179,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/farm-tractor.glb",
-    "sha256": "da16449a7b8ae8a401e67474e277547e953d098a2a9df0ec86199bd67af4520e",
+    "sha256": "445062145df16177a8fe7b4045a405247046f4d61da5c2d48dfb56a3a99278d8",
     "triangles": 2948
    },
    "damagedLight": {
@@ -10202,8 +10202,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 54612,
    "sha256": "5ad5f8411c8b085ae8e8a5d6fe7e8c22343b8ed45ebd99643258d12991d19da2"
   },
-  "bytes": 260748,
-  "sha256": "da16449a7b8ae8a401e67474e277547e953d098a2a9df0ec86199bd67af4520e"
+  "bytes": 275040,
+  "sha256": "445062145df16177a8fe7b4045a405247046f4d61da5c2d48dfb56a3a99278d8"
  },
  {
   "id": "warlike-kit2-city-bus",
@@ -10274,7 +10274,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/city-bus.glb",
-    "sha256": "726f7b63a537b19d439af801072e2d52656cfe18b6f70b404b1d29a6f6570ca9",
+    "sha256": "bbc7844f3c5dde7742d6f45dcdae0f7e7d8893bd9530464d56fbe077eb01f85f",
     "triangles": 3648
    },
    "damagedLight": {
@@ -10297,8 +10297,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 48188,
    "sha256": "6fb4589def27f5a8edc756b6e9216c62f2260a9f50778a2e5ce2e9e4cd1399bc"
   },
-  "bytes": 305320,
-  "sha256": "726f7b63a537b19d439af801072e2d52656cfe18b6f70b404b1d29a6f6570ca9"
+  "bytes": 314348,
+  "sha256": "bbc7844f3c5dde7742d6f45dcdae0f7e7d8893bd9530464d56fbe077eb01f85f"
  },
  {
   "id": "warlike-kit2-delivery-van",
@@ -10373,7 +10373,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/delivery-van.glb",
-    "sha256": "118d6abc24729c72d532e004c0378db42ed66b59d93e9a836a9d5832c02b3492",
+    "sha256": "7810fc896555c382e62d4175d69cad7617cc7b42d2cb183ae5161d9728ecae74",
     "triangles": 3264
    },
    "damagedLight": {
@@ -10396,8 +10396,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 44944,
    "sha256": "c00ba5bb417340b95a348ec1d6db30c42688b3b1c33b75ca5298eadff2db1edd"
   },
-  "bytes": 261172,
-  "sha256": "118d6abc24729c72d532e004c0378db42ed66b59d93e9a836a9d5832c02b3492"
+  "bytes": 271968,
+  "sha256": "7810fc896555c382e62d4175d69cad7617cc7b42d2cb183ae5161d9728ecae74"
  },
  {
   "id": "warlike-kit2-forklift",
@@ -10465,7 +10465,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/forklift.glb",
-    "sha256": "ed70e0c417fe3e12343409cbf61905608314fc98d6a2e499d3f25108784d5ff8",
+    "sha256": "7b1dbdb94d123877a1317869505f811cda96cfb76d224adaefdc106052696d1d",
     "triangles": 1524
    },
    "damagedLight": {
@@ -10488,8 +10488,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 52056,
    "sha256": "aa13018734b6d3519652146413de7aabdc8b3ac76a0b19602ebe2e263f74e594"
   },
-  "bytes": 125128,
-  "sha256": "ed70e0c417fe3e12343409cbf61905608314fc98d6a2e499d3f25108784d5ff8"
+  "bytes": 128776,
+  "sha256": "7b1dbdb94d123877a1317869505f811cda96cfb76d224adaefdc106052696d1d"
  },
  {
   "id": "warlike-kit2-quad-bike",
@@ -10552,7 +10552,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/quad-bike.glb",
-    "sha256": "bb92cf1eda169bc41887563bff987010411965ab1b9581b89ed8009fd8585731",
+    "sha256": "aa10e13a376cc0c40dad55d4b932104bb8d76cbf025b3138936816ffd1fd581c",
     "triangles": 4792
    },
    "damagedLight": {
@@ -10575,8 +10575,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 48952,
    "sha256": "1ccee0b5827f07cbfd73d6657ac4f1e5623338785e8f6dcfc765dc328baaa25a"
   },
-  "bytes": 295688,
-  "sha256": "bb92cf1eda169bc41887563bff987010411965ab1b9581b89ed8009fd8585731"
+  "bytes": 302880,
+  "sha256": "aa10e13a376cc0c40dad55d4b932104bb8d76cbf025b3138936816ffd1fd581c"
  },
  {
   "id": "warlike-kit2-rusty-pickup",
@@ -10649,7 +10649,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/rusty-pickup.glb",
-    "sha256": "15372c8cc03f6eb050f818077d532019b6201a997b345cf33c19e0dae62abc9a",
+    "sha256": "49e976bee9ff68e2b27a5a4d22500748754921a5f4e3a9eac654e8ba13ee3b67",
     "triangles": 3934
    },
    "damagedLight": {
@@ -10672,8 +10672,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 43604,
    "sha256": "d339dfe30021c2763f36f83d72eabb34ce53a247e7fbb6b5cfa1a2f75425d8e2"
   },
-  "bytes": 293280,
-  "sha256": "15372c8cc03f6eb050f818077d532019b6201a997b345cf33c19e0dae62abc9a"
+  "bytes": 300476,
+  "sha256": "49e976bee9ff68e2b27a5a4d22500748754921a5f4e3a9eac654e8ba13ee3b67"
  },
  {
   "id": "warlike-kit2-rowboat",
@@ -10821,7 +10821,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/survival-raft.glb",
-    "sha256": "e6393756f507022a4439ca45512665b38bb3b7c4c8f2b11c81b14e2b23d343a3",
+    "sha256": "d4215307f6b37c4ad2aea20fdb180bfe2b15f2249a1dd294da4468211d628203",
     "triangles": 1780
    },
    "damagedLight": {
@@ -10844,8 +10844,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 31296,
    "sha256": "f8571f330884ebe2c029c461b8c4ab4c132313ec53f513823e379f84e86fadb3"
   },
-  "bytes": 113588,
-  "sha256": "e6393756f507022a4439ca45512665b38bb3b7c4c8f2b11c81b14e2b23d343a3"
+  "bytes": 115364,
+  "sha256": "d4215307f6b37c4ad2aea20fdb180bfe2b15f2249a1dd294da4468211d628203"
  },
  {
   "id": "warlike-kit2-sandbag-wall",
@@ -11055,7 +11055,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/watchtower.glb",
-    "sha256": "d0620e4ca5fafa717dda1df3a88ab62714990b8b33f8ca7603c5c643e02740a1",
+    "sha256": "22c0b6eb4afd934881ce39df91ea5c17755056f86a62787f39a8dad415ce4555",
     "triangles": 996
    },
    "damagedLight": {
@@ -11078,8 +11078,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 23132,
    "sha256": "b8af968a42dbff0c2868b879c6c285319b8ac36ace8132044e399c2df877dfa4"
   },
-  "bytes": 68828,
-  "sha256": "d0620e4ca5fafa717dda1df3a88ab62714990b8b33f8ca7603c5c643e02740a1"
+  "bytes": 70628,
+  "sha256": "22c0b6eb4afd934881ce39df91ea5c17755056f86a62787f39a8dad415ce4555"
  },
  {
   "id": "warlike-kit2-ammo-box",
@@ -11524,7 +11524,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/radio-antenna.glb",
-    "sha256": "8905e78dc9523bebc6d1e9793fe496a036e78fc079c572ebeb477ee00fe69aa7",
+    "sha256": "72d374044cbcf159cdb145900177719d1498185b03d1590ee53ea7523584388e",
     "triangles": 384
    },
    "damagedLight": {
@@ -11547,8 +11547,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 5400,
    "sha256": "20e78dd14a40eac1cfee7e4df0c86a8b1fba507dc39fa4494b79f5f89d2b916d"
   },
-  "bytes": 28908,
-  "sha256": "8905e78dc9523bebc6d1e9793fe496a036e78fc079c572ebeb477ee00fe69aa7"
+  "bytes": 30664,
+  "sha256": "72d374044cbcf159cdb145900177719d1498185b03d1590ee53ea7523584388e"
  },
  {
   "id": "warlike-kit2-town-house",
@@ -11604,7 +11604,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/town-house.glb",
-    "sha256": "865e0e54217d68dc7346b921c663480e3a0e2ce14cef3c1103427733dbf36853",
+    "sha256": "481d550834ff6b79e5c5ec31f0d726d0acb07d2d7447d1cfe762f5c972d5a084",
     "triangles": 1360
    },
    "damagedLight": {
@@ -11627,8 +11627,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 11008,
    "sha256": "c8edaaa055764ea46c150f59a91924efccfc7420aa211d727f12f92fcfef7e38"
   },
-  "bytes": 89192,
-  "sha256": "865e0e54217d68dc7346b921c663480e3a0e2ce14cef3c1103427733dbf36853"
+  "bytes": 101396,
+  "sha256": "481d550834ff6b79e5c5ec31f0d726d0acb07d2d7447d1cfe762f5c972d5a084"
  },
  {
   "id": "warlike-kit2-street-lamp",
@@ -11681,7 +11681,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/street-lamp.glb",
-    "sha256": "0ee73fa29464c87ae3ecbb7b541d2e821a0194fd24ece5fd40c54d71effaa6e5",
+    "sha256": "3e3d350277d66606b20ab702541272774f370ebb77d1864107688601a8324e5a",
     "triangles": 212
    },
    "damagedLight": {
@@ -11704,8 +11704,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 9868,
    "sha256": "10747c6c331fcdc7f76f533c0ab1578ae7822a79fc72e49031fe90e120274350"
   },
-  "bytes": 15564,
-  "sha256": "0ee73fa29464c87ae3ecbb7b541d2e821a0194fd24ece5fd40c54d71effaa6e5"
+  "bytes": 17360,
+  "sha256": "3e3d350277d66606b20ab702541272774f370ebb77d1864107688601a8324e5a"
  },
  {
   "id": "warlike-kit2-park-bench",
@@ -12169,7 +12169,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/compact-car.glb",
-    "sha256": "0f2da6b3786e0b9c2fad3359f065d52f2b332f71ab4f25acdeb327345edc7be9",
+    "sha256": "6374ebebd6969ebf75046c0fcf2ffc14dc409f0753a2de2461d3fc277ec23777",
     "triangles": 4240
    },
    "damagedLight": {
@@ -12192,8 +12192,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 22388,
    "sha256": "a3f39da95522e182f666ac4d4e4676fb38e84519f47f0000c77077a7c2514e37"
   },
-  "bytes": 317764,
-  "sha256": "0f2da6b3786e0b9c2fad3359f065d52f2b332f71ab4f25acdeb327345edc7be9"
+  "bytes": 324956,
+  "sha256": "6374ebebd6969ebf75046c0fcf2ffc14dc409f0753a2de2461d3fc277ec23777"
  },
  {
   "id": "warlike-kit2-military-truck",
@@ -12263,7 +12263,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/military-truck.glb",
-    "sha256": "6bb57129c721a2052e533f9bf0d18132aa37404e070c2ab2984d9bd7fb9c96a6",
+    "sha256": "0a2bee925a229ee799456bb39cbd5f618f724c3f289e276a4da58cbed31be721",
     "triangles": 10602
    },
    "damagedLight": {
@@ -12286,8 +12286,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 69648,
    "sha256": "86ba5e1a031230269c9da79bcebcc096f7296091a002386954f94390d354f417"
   },
-  "bytes": 643600,
-  "sha256": "6bb57129c721a2052e533f9bf0d18132aa37404e070c2ab2984d9bd7fb9c96a6"
+  "bytes": 655832,
+  "sha256": "0a2bee925a229ee799456bb39cbd5f618f724c3f289e276a4da58cbed31be721"
  },
  {
   "id": "warlike-kit2-patrol-4x4",
@@ -12358,7 +12358,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/patrol-4x4.glb",
-    "sha256": "f317300e3e79ad84ab71602a08b284b3798783ea617b941d09b3aa66b1d84a74",
+    "sha256": "964b43c1e352edff01e7eae07812ae0b96d760af2b9e4178eed5eb72d2980780",
     "triangles": 7788
    },
    "damagedLight": {
@@ -12381,8 +12381,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 51256,
    "sha256": "ea78b4bf1b3130641b1fcfe0d35ea309a549780d814b27e7da581cf41a31a632"
   },
-  "bytes": 480276,
-  "sha256": "f317300e3e79ad84ab71602a08b284b3798783ea617b941d09b3aa66b1d84a74"
+  "bytes": 490964,
+  "sha256": "964b43c1e352edff01e7eae07812ae0b96d760af2b9e4178eed5eb72d2980780"
  },
  {
   "id": "warlike-kit2-rocket-launcher",
@@ -12455,7 +12455,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/rocket-launcher.glb",
-    "sha256": "3376fcd222231c5a4b6fb24a9c69256d6e661b7307fbf5834fa57568ab92ad39",
+    "sha256": "2ef6009908adae37f8a31a1125161542d7446a21d36a3144fc20c98a4149f902",
     "triangles": 9620
    },
    "damagedLight": {
@@ -12478,8 +12478,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 76268,
    "sha256": "c190a6918db74fe85e25a6d4e395192af8e05606f88b9cbe2475ee66ad180d23"
   },
-  "bytes": 577232,
-  "sha256": "3376fcd222231c5a4b6fb24a9c69256d6e661b7307fbf5834fa57568ab92ad39"
+  "bytes": 598644,
+  "sha256": "2ef6009908adae37f8a31a1125161542d7446a21d36a3144fc20c98a4149f902"
  },
  {
   "id": "warlike-kit2-fuel-tanker",
@@ -12553,7 +12553,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/fuel-tanker.glb",
-    "sha256": "aa6ec37a87a70e346d306dad11af03ca9d84db72ee82f5dd867fdc9e4dd59c3d",
+    "sha256": "b8d5ccc22af1a90ea22119b509d7af9a79e8c1ed68ece1644606608661e8b918",
     "triangles": 10332
    },
    "damagedLight": {
@@ -12576,8 +12576,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 76256,
    "sha256": "eb9f5142cb9df7ddb594a33ff04e984afca923f08b37b463ee7b5a2b99cc19e8"
   },
-  "bytes": 610476,
-  "sha256": "aa6ec37a87a70e346d306dad11af03ca9d84db72ee82f5dd867fdc9e4dd59c3d"
+  "bytes": 639152,
+  "sha256": "b8d5ccc22af1a90ea22119b509d7af9a79e8c1ed68ece1644606608661e8b918"
  },
  {
   "id": "warlike-kit2-armored-car",
@@ -12654,7 +12654,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/armored-car.glb",
-    "sha256": "3ab5ba2df15eea0d663a9a57c93f9736655215cf07d6848656c3942b4d53b355",
+    "sha256": "cf8ad245937a374447b789beaa8de8bfe33f450ccb2e6607b81c4c69b797bc8e",
     "triangles": 5270
    },
    "damagedLight": {
@@ -12677,8 +12677,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 44172,
    "sha256": "21f132afce290074c84596163485a573d60c8902a7ee8962c06edea15248fb08"
   },
-  "bytes": 342120,
-  "sha256": "3ab5ba2df15eea0d663a9a57c93f9736655215cf07d6848656c3942b4d53b355"
+  "bytes": 354640,
+  "sha256": "cf8ad245937a374447b789beaa8de8bfe33f450ccb2e6607b81c4c69b797bc8e"
  },
  {
   "id": "warlike-kit2-attack-helicopter",
@@ -12741,7 +12741,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/attack-helicopter.glb",
-    "sha256": "7c6f4b8f45210d6b91343588344ec112e239a9ae5030470332da7c2420ba83b2",
+    "sha256": "c910c9f4410cefee838c6bea7843a45cfcb9a043d81d572b40cb2eff9d0c5679",
     "triangles": 4008
    },
    "damagedLight": {
@@ -12764,8 +12764,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 75264,
    "sha256": "6545845c83295129e22392a5c12b9f78f8976e525dd5c2213932611a87587864"
   },
-  "bytes": 260456,
-  "sha256": "7c6f4b8f45210d6b91343588344ec112e239a9ae5030470332da7c2420ba83b2"
+  "bytes": 271252,
+  "sha256": "c910c9f4410cefee838c6bea7843a45cfcb9a043d81d572b40cb2eff9d0c5679"
  },
  {
   "id": "warlike-kit2-fighter-jet",
@@ -12830,7 +12830,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/fighter-jet.glb",
-    "sha256": "e3b4e252b7bc978d67815d14ed0e9e119c3c8e2086f251f92367c05a1ccfbad8",
+    "sha256": "f3ee2e2f5cd359fe030cec7a193449f1b7ef4514ef60cc89b2da99d6a858f8ee",
     "triangles": 4768
    },
    "damagedLight": {
@@ -12853,8 +12853,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 47060,
    "sha256": "505f994f153ea9af2f020a862f748f87dc423507ab541a65aff327beea3d79eb"
   },
-  "bytes": 320808,
-  "sha256": "e3b4e252b7bc978d67815d14ed0e9e119c3c8e2086f251f92367c05a1ccfbad8"
+  "bytes": 329768,
+  "sha256": "f3ee2e2f5cd359fe030cec7a193449f1b7ef4514ef60cc89b2da99d6a858f8ee"
  },
  {
   "id": "warlike-kit2-patrol-boat",
@@ -12927,7 +12927,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/patrol-boat.glb",
-    "sha256": "e558d78f6ca1abd3db17b0d2cabe1d2568284f2c15678b4c0f216bddf56d40f7",
+    "sha256": "d25197f1015713510e80cbd01dc5fedbda17c0d494e1cc687c8c1030c44688e0",
     "triangles": 3394
    },
    "damagedLight": {
@@ -12950,8 +12950,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 24768,
    "sha256": "022a9ec424bac1ff1d5c38347d86a08cadb0adebf3ba943fabcce7cade34afd5"
   },
-  "bytes": 236112,
-  "sha256": "e558d78f6ca1abd3db17b0d2cabe1d2568284f2c15678b4c0f216bddf56d40f7"
+  "bytes": 237928,
+  "sha256": "d25197f1015713510e80cbd01dc5fedbda17c0d494e1cc687c8c1030c44688e0"
  },
  {
   "id": "warlike-kit2-taxi",
@@ -13027,7 +13027,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/taxi.glb",
-    "sha256": "c898eddcfb5b713711d5c649b4d86f8a28e60057e873922468917719d1410f3a",
+    "sha256": "72cafe79e5fc5f5cfc6b7a2554df0801a2eae29d645470113ec4d7e543dfd312",
     "triangles": 4312
    },
    "damagedLight": {
@@ -13050,8 +13050,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 48932,
    "sha256": "aec85b0c19a83ec650a71dac4b4d9b5380816940b8600e2ef8f685da74bada9b"
   },
-  "bytes": 324628,
-  "sha256": "c898eddcfb5b713711d5c649b4d86f8a28e60057e873922468917719d1410f3a"
+  "bytes": 333612,
+  "sha256": "72cafe79e5fc5f5cfc6b7a2554df0801a2eae29d645470113ec4d7e543dfd312"
  },
  {
   "id": "warlike-kit2-police-car",
@@ -13127,7 +13127,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/police-car.glb",
-    "sha256": "cffc24027ad2434b0d4cf9c236a3cbc41dc5ffed087c535652bcf5d06a70e9a9",
+    "sha256": "f7d71474c363e77f60be2cf3c361564d164a6637e2434e64b8cdbd832db871bb",
     "triangles": 4504
    },
    "damagedLight": {
@@ -13150,8 +13150,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 45316,
    "sha256": "8862c76b04743eab79f939334d8c7e07ea8a261b713fe08b521ec71dba768b3c"
   },
-  "bytes": 335984,
-  "sha256": "cffc24027ad2434b0d4cf9c236a3cbc41dc5ffed087c535652bcf5d06a70e9a9"
+  "bytes": 346788,
+  "sha256": "f7d71474c363e77f60be2cf3c361564d164a6637e2434e64b8cdbd832db871bb"
  },
  {
   "id": "warlike-kit2-ambulance",
@@ -13221,7 +13221,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/ambulance.glb",
-    "sha256": "6aad6858535297118009489c838023fb30e4f77a36d1c2b27a9eccdb0156d6e8",
+    "sha256": "0f58b1313521c8bcc38d668cf212ebd3983051d050102dc42caf7b62ed90d4ba",
     "triangles": 8234
    },
    "damagedLight": {
@@ -13244,8 +13244,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 51152,
    "sha256": "a077ac124b0dcfcc47b22115052c7d6642dfffbb77d608d85147c52b5159b208"
   },
-  "bytes": 507788,
-  "sha256": "6aad6858535297118009489c838023fb30e4f77a36d1c2b27a9eccdb0156d6e8"
+  "bytes": 516652,
+  "sha256": "0f58b1313521c8bcc38d668cf212ebd3983051d050102dc42caf7b62ed90d4ba"
  },
  {
   "id": "warlike-kit2-fire-truck",
@@ -13323,7 +13323,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/fire-truck.glb",
-    "sha256": "10aeb02f59c475692a4af68b8705089699d566bb318f24a46182dc09d2009930",
+    "sha256": "3f08e5921e922c3d52814751a70059917c6664130ad11884e84a92af79cd40ae",
     "triangles": 6056
    },
    "damagedLight": {
@@ -13346,8 +13346,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 90996,
    "sha256": "dd41489ab170a28f649e997d2f7a87903bd6503a68ea05a8044e51d8bba37875"
   },
-  "bytes": 468388,
-  "sha256": "10aeb02f59c475692a4af68b8705089699d566bb318f24a46182dc09d2009930"
+  "bytes": 484448,
+  "sha256": "3f08e5921e922c3d52814751a70059917c6664130ad11884e84a92af79cd40ae"
  },
  {
   "id": "warlike-kit2-suv",
@@ -13423,7 +13423,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/suv.glb",
-    "sha256": "4b98a10471862c837ad4e5becb08b6edf8b074c00255e5fc655fd8757b4ee852",
+    "sha256": "434f7d829e745d5bf861bfb2e25f7940bc2a6fc6b279c213bd04255f95926123",
     "triangles": 4432
    },
    "damagedLight": {
@@ -13446,8 +13446,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 43772,
    "sha256": "fa9135694ca51a1658670252c468e7e495d2564c4307644104070f1b0403a43e"
   },
-  "bytes": 330936,
-  "sha256": "4b98a10471862c837ad4e5becb08b6edf8b074c00255e5fc655fd8757b4ee852"
+  "bytes": 338112,
+  "sha256": "434f7d829e745d5bf861bfb2e25f7940bc2a6fc6b279c213bd04255f95926123"
  },
  {
   "id": "warlike-kit2-box-truck",
@@ -13522,7 +13522,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/box-truck.glb",
-    "sha256": "3458a4d8a4bfba42f6833fe0cedd8ba6c1826753117a330dd3c18d4a86b6f16d",
+    "sha256": "1da4e0d79e9686c02e379cece0f7cae75e6077e49699b4060b2f253bbfbff91f",
     "triangles": 4728
    },
    "damagedLight": {
@@ -13545,8 +13545,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 60432,
    "sha256": "fbf4d3ac97ed9524cf5e3c0e62e2f3e0af4dfa380fd0bcfe7c93baaff12513ea"
   },
-  "bytes": 377120,
-  "sha256": "3458a4d8a4bfba42f6833fe0cedd8ba6c1826753117a330dd3c18d4a86b6f16d"
+  "bytes": 386100,
+  "sha256": "1da4e0d79e9686c02e379cece0f7cae75e6077e49699b4060b2f253bbfbff91f"
  },
  {
   "id": "warlike-kit2-garbage-truck",
@@ -13624,7 +13624,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/garbage-truck.glb",
-    "sha256": "b3c62f34379b6cbd64b85801278b08ddb815dfcd404027cdcd6f139f6bacff9d",
+    "sha256": "afc71ba2d0329e997e38d66bf6018f76f96412044b5d9d8ca0271d78506b8363",
     "triangles": 6032
    },
    "damagedLight": {
@@ -13647,8 +13647,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 60220,
    "sha256": "8527caae6a67e51adbccc7ce48a9cb6c29101d055b4e7c2a39fde902c1425c2f"
   },
-  "bytes": 459732,
-  "sha256": "b3c62f34379b6cbd64b85801278b08ddb815dfcd404027cdcd6f139f6bacff9d"
+  "bytes": 477704,
+  "sha256": "afc71ba2d0329e997e38d66bf6018f76f96412044b5d9d8ca0271d78506b8363"
  },
  {
   "id": "warlike-kit2-bicycle",
@@ -13808,7 +13808,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/scooter.glb",
-    "sha256": "5ed73c8642498c94926176264af2d20649c9466175b9991d1bce7c654a8358fd",
+    "sha256": "93d8e7f56ef6d63f1beefb7d1d62a91babc99fd4e4220b436a7175d1d939b18b",
     "triangles": 6064
    },
    "damagedLight": {
@@ -13831,8 +13831,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 28972,
    "sha256": "b297adbb39eea85f6fbf7989fb29204e51d34e880811951da3903ee8a74361e3"
   },
-  "bytes": 408892,
-  "sha256": "5ed73c8642498c94926176264af2d20649c9466175b9991d1bce7c654a8358fd"
+  "bytes": 412548,
+  "sha256": "93d8e7f56ef6d63f1beefb7d1d62a91babc99fd4e4220b436a7175d1d939b18b"
  },
  {
   "id": "warlike-kit2-excavator",
@@ -13922,7 +13922,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/excavator.glb",
-    "sha256": "31d1174f8919d1363d4e5b94452c688dee317cab982423c526ae030e7c2ee30d",
+    "sha256": "173e9b8564febd8691853b054fe28a427072f74b82b7f345a791df593fa40353",
     "triangles": 5836
    },
    "damagedLight": {
@@ -13945,8 +13945,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 96240,
    "sha256": "d6554f21e7b40a2e1b040c67bb3b9641e7783edc4065bf328d20ef03d848596e"
   },
-  "bytes": 414748,
-  "sha256": "31d1174f8919d1363d4e5b94452c688dee317cab982423c526ae030e7c2ee30d"
+  "bytes": 423756,
+  "sha256": "173e9b8564febd8691853b054fe28a427072f74b82b7f345a791df593fa40353"
  },
  {
   "id": "warlike-kit2-cement-mixer",
@@ -14022,7 +14022,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/cement-mixer.glb",
-    "sha256": "e6ff712d03f3cb52116461fb3c2f36a69173e96c1eb81d009d86f58c6cb07dd2",
+    "sha256": "83573d8b42549bc85653db1a0089e2a9c9fe8cae72508131d82504409d496608",
     "triangles": 6092
    },
    "damagedLight": {
@@ -14045,8 +14045,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 63032,
    "sha256": "bad8a6579a87eee7696436db934eaad0a6251c4d7debffb7e31c0a84f02f3c48"
   },
-  "bytes": 444708,
-  "sha256": "e6ff712d03f3cb52116461fb3c2f36a69173e96c1eb81d009d86f58c6cb07dd2"
+  "bytes": 455572,
+  "sha256": "83573d8b42549bc85653db1a0089e2a9c9fe8cae72508131d82504409d496608"
  },
  {
   "id": "warlike-kit2-speedboat",
@@ -14111,7 +14111,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/speedboat.glb",
-    "sha256": "b8b06c1ea3996a94bbb4336b7e536af02ef8f6eccf8c849521673a3e7761528c",
+    "sha256": "abcc44d72087f0b32dbcff02fadf00d745ce1c87a0be5ccc74189e4aaa90c7c9",
     "triangles": 1842
    },
    "damagedLight": {
@@ -14134,8 +14134,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 18400,
    "sha256": "a7a5780bbf3d3dbbc83d66b6e01e201b25b98a46806713ea99b13618ef5546a2"
   },
-  "bytes": 133164,
-  "sha256": "b8b06c1ea3996a94bbb4336b7e536af02ef8f6eccf8c849521673a3e7761528c"
+  "bytes": 145684,
+  "sha256": "abcc44d72087f0b32dbcff02fadf00d745ce1c87a0be5ccc74189e4aaa90c7c9"
  },
  {
   "id": "warlike-kit2-stone-wall",
@@ -14270,7 +14270,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/castle-tower.glb",
-    "sha256": "9d545f4b5d31738ce126f058429f0e8b54c2e9c94a20df54db888bbab9e78e42",
+    "sha256": "0c3db2f318ef55421cf1db6f64454124c901d8336067751db455bbda7a15e4e5",
     "triangles": 984
    },
    "damagedLight": {
@@ -14293,8 +14293,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 21592,
    "sha256": "2f2096f236118644ba6fd913d796cb7920fad716bc2b57aa2386616ece48e6ed"
   },
-  "bytes": 76176,
-  "sha256": "9d545f4b5d31738ce126f058429f0e8b54c2e9c94a20df54db888bbab9e78e42"
+  "bytes": 79612,
+  "sha256": "0c3db2f318ef55421cf1db6f64454124c901d8336067751db455bbda7a15e4e5"
  },
  {
   "id": "warlike-kit2-stone-well",
@@ -14436,7 +14436,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/wooden-cart.glb",
-    "sha256": "e4934674968261cc512415ee21c6dca1a3a5d929d3edbe1314012e5cf154703d",
+    "sha256": "9e37d64fd78e3c87f5de1352c4418a9f303b1dda58cc2fed7e03bdf1297ca080",
     "triangles": 1408
    },
    "damagedLight": {
@@ -14459,8 +14459,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 15740,
    "sha256": "38bdda5d3c5531a2e7029b7d76b3cea1372015611a89ab4f7e4eb8d913d49601"
   },
-  "bytes": 99028,
-  "sha256": "e4934674968261cc512415ee21c6dca1a3a5d929d3edbe1314012e5cf154703d"
+  "bytes": 100788,
+  "sha256": "9e37d64fd78e3c87f5de1352c4418a9f303b1dda58cc2fed7e03bdf1297ca080"
  },
  {
   "id": "warlike-kit2-barrel",
@@ -14591,7 +14591,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/market-stall.glb",
-    "sha256": "5029cb5d5ac90e62f477ff5a008acc42312d1c30671435366d862ad5652b1420",
+    "sha256": "9ef3c4171c8e931044c883dfb15c81a782f2148397a6a2e28b299a2c58a749a5",
     "triangles": 1008
    },
    "damagedLight": {
@@ -14614,8 +14614,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 22160,
    "sha256": "ab4af591b04aab959fc95bef2163d62e69e733d2b5df06cc308dd28090834fe1"
   },
-  "bytes": 74032,
-  "sha256": "5029cb5d5ac90e62f477ff5a008acc42312d1c30671435366d862ad5652b1420"
+  "bytes": 81192,
+  "sha256": "9ef3c4171c8e931044c883dfb15c81a782f2148397a6a2e28b299a2c58a749a5"
  },
  {
   "id": "warlike-kit2-torch-post",
@@ -14750,7 +14750,7 @@ warlikeOriginalModels3d.push(...[
   "states": {
    "master": {
     "url": "./assets/free/warlike/originals-kit2/cottage.glb",
-    "sha256": "372cfb0f206b32635c00ffe6db368962b694952f45d48b9239fff42185daf379",
+    "sha256": "eb4d0e74a1b00ee835cb62249df73196b1542a91a78b1ef2761a9c2cd7a66d6f",
     "triangles": 1138
    },
    "damagedLight": {
@@ -14773,8 +14773,8 @@ warlikeOriginalModels3d.push(...[
    "bytes": 10908,
    "sha256": "3f65de0c5050f793559d6d9757143b6aca4d8a7628043d5dbcb548bd672459aa"
   },
-  "bytes": 75160,
-  "sha256": "372cfb0f206b32635c00ffe6db368962b694952f45d48b9239fff42185daf379"
+  "bytes": 76948,
+  "sha256": "eb4d0e74a1b00ee835cb62249df73196b1542a91a78b1ef2761a9c2cd7a66d6f"
  }
 ]);
 // END KIT2 GENERATED

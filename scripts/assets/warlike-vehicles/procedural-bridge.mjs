@@ -52,6 +52,8 @@ export function recipeFromTrace({trace,fits,nodes,matInfo,bounds,name,category='
  const P3=p=>[E(p[0],0),E(p[1],1),E(p[2],2)];
  const mean=(v,axes)=>axes.map(a=>r5(v/base[a]/axes.length)+'*'+unit[a]).join('+');
  const parts=[],skipped=[];
+ // A box keeps its chamfer when the chamfer is big enough to be seen; below that it stays a box, editable by its size.
+ const CHAMFER=.02;
  // The second ring of a loft is turned until each of its points faces the nearest point of the first.
  const same=(p,q)=>Math.abs(p[0]-q[0])<1e-6&&Math.abs(p[1]-q[1])<1e-6&&Math.abs(p[2]-q[2])<1e-6;
  const apart=(a,b)=>a.every(p=>!b.some(q=>same(p,q)));
@@ -101,7 +103,8 @@ export function recipeFromTrace({trace,fits,nodes,matInfo,bounds,name,category='
   if(rec.kind==='box'){const own=rec.rotate?basis(rec.rotate):ID,M=mat(RM,own),c=place(rec.node,rec.center),k=permuted(M);
    // A box whose axes still land on the world axes keeps the fit in `scale`; any other one is kept corner by corner,
    // because the fit turns it into a parallelepiped and its bevel would otherwise widen the silhouette.
-   if(k)parts.push({type:'box',size:rec.size.map(r5),scale:liveScale(k,M),at:P3(c),...(isId(M)?{}:{rotate:eulerOf(M)}),color:col});
+   const chamfer=Math.min(...rec.size)/2*(rec.bevel??0)*2*Math.min(...S);
+   if(k&&chamfer<CHAMFER)parts.push({type:'box',size:rec.size.map(r5),scale:liveScale(k,M),at:P3(c),...(isId(M)?{}:{rotate:eulerOf(M)}),color:col});
    else parts.push({...boxLoft(c,M,rec.size,rec.bevel??0),color:col});
    continue}
   if(rec.kind==='tube'){const a=place(rec.node,rec.a),b=place(rec.node,rec.b),d=sub(b,a),h=len(d);

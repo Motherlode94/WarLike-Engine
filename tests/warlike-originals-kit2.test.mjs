@@ -27,8 +27,14 @@ test('at least 100 models across ten themes, CC0, each GLB loads and keeps its e
   assert.equal(a.license,'CC0-1.0');assert.equal(a.collection,'WarLike Originals');
   const b=readFileSync(file(a.url)),buffer=b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength);
   const model=parseGlb(buffer);assert.ok(model.parts.length>0,a.id);
-  // Vehicles rebuilt with the vehicle kit are no longer a recipe: their old recipe stays on disk, unlinked.
-  if(a.rebuiltFrom){assert.equal(proceduralRecipeOfGlb(buffer),null,a.id+' is not a procedural recipe any more');assert.equal(a.proceduralRecipe,undefined);assert.ok(existsSync(file(a.formerRecipe)),a.formerRecipe);continue}
+  // Rebuilt vehicles carry a static regeneration of their own geometry, so the procedural editor opens them again;
+  // the recipe they were fitted into stays on disk under formerRecipe.
+  if(a.rebuiltFrom){const kept=proceduralRecipeOfGlb(buffer);
+   assert.ok(kept?.recipe?.parts?.length,a.id+' : la régénération procédurale manque dans le GLB');
+   assert.equal(a.proceduralRegeneration,true,a.id);
+   assert.ok(existsSync(file(a.proceduralRecipe)),a.proceduralRecipe);
+   assert.ok(existsSync(file(a.formerRecipe)),a.formerRecipe);
+   assert.notEqual(a.proceduralRecipe,a.formerRecipe,a.id);continue}
   assert.ok(model.parts.every(p=>p.metallic===0&&!p.exportDefaultMetal),a.id+' non-metal materials');
   assert.equal(proceduralRecipeOfGlb(buffer)?.recipe?.name,a.name,a.id+' recipe kept in the GLB');
   assert.ok(existsSync(file(a.proceduralRecipe)),a.proceduralRecipe);

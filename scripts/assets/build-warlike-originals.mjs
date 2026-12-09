@@ -32,6 +32,8 @@ for(const model of warlikeOriginals){
  // The historical model is not deleted: its file, byte for byte what it was before the replacement, stays in legacy/.
  const legacy=rebuilt?new Uint8Array(proceduralMeshToGlb(mesh,{recipe:model.recipe,name:model.name})):null;if(legacy)write(glbDir+'/legacy/'+model.id+'.glb',legacy);
  write(recipeDir+'/'+model.id+'.json',JSON.stringify(model.recipe,null,1)+'\n');
+ // The rebuilt models carry a static regeneration of their own geometry: the editor opens it, the original keeps its animations.
+ if(rebuilt&&rebuilt.recipe)write(recipeDir+'/kit2/'+model.id+'.json',JSON.stringify(rebuilt.recipe)+'\n');
  const size=rebuilt?rebuilt.size:mesh.bounds.size,max=Math.max(...size),triangles=rebuilt?rebuilt.triangles:mesh.batches.reduce((n,b)=>n+b.positions.length/9,0);
  // The three visual states of one model, under its single catalogue reference: intact (the file above), damaged-light, damaged.
  const states={};if(rebuilt){const h=b=>createHash('sha256').update(b).digest('hex');states.master={url:'./'+glbDir+'/'+model.id+'.glb',sha256:h(glb),triangles};
@@ -40,7 +42,7 @@ for(const model of warlikeOriginals){
   pack:'originals-kit2',packName:'WarLike Originals · Kit 2',theme:model.theme,sourceUrl:'https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles',
   normalizedSize:size.map(v=>+(v/max).toFixed(4)),placeSize:size.map(v=>Math.max(4,Math.round(v*64))),triangles,
   ...(hasPreview(model.id)?{thumbnailUrl:'./'+glbDir+'/previews/'+model.id+'.webp'}:{}),animationClips:rebuilt.info.clips,textureFiles:[],
-  parts:rebuilt.info.parts,sockets:rebuilt.info.sockets,damaged:{id:'warlike-kit2-'+model.id+'-damaged',url:states.damaged.url,triangles:states.damaged.triangles},damagedLight:{url:states.damagedLight.url,triangles:states.damagedLight.triangles,bytes:states.damagedLight.bytes,sha256:states.damagedLight.sha256},states,rebuiltFrom:rebuilt.info.rebuiltFrom,formerRecipe:'./'+recipeDir+'/'+model.id+'.json',legacy:{url:'./'+glbDir+'/legacy/'+model.id+'.glb',bytes:legacy.length,sha256:createHash('sha256').update(legacy).digest('hex')},bytes:glb.length,sha256:createHash('sha256').update(glb).digest('hex')});continue}
+  parts:rebuilt.info.parts,sockets:rebuilt.info.sockets,...(rebuilt.recipe?{proceduralRecipe:'./'+recipeDir+'/kit2/'+model.id+'.json',proceduralRegeneration:true}:{}),damaged:{id:'warlike-kit2-'+model.id+'-damaged',url:states.damaged.url,triangles:states.damaged.triangles},damagedLight:{url:states.damagedLight.url,triangles:states.damagedLight.triangles,bytes:states.damagedLight.bytes,sha256:states.damagedLight.sha256},states,rebuiltFrom:rebuilt.info.rebuiltFrom,formerRecipe:'./'+recipeDir+'/'+model.id+'.json',legacy:{url:'./'+glbDir+'/legacy/'+model.id+'.glb',bytes:legacy.length,sha256:createHash('sha256').update(legacy).digest('hex')},bytes:glb.length,sha256:createHash('sha256').update(glb).digest('hex')});continue}
  entries.push({id:'warlike-kit2-'+model.id,name:model.name,category:model.category,shape:'glb',url:'./'+glbDir+'/'+model.id+'.glb',license:'CC0-1.0',author:'WarLike',collection:'WarLike Originals',
   pack:'originals-kit2',packName:'WarLike Originals · Kit 2',theme:model.theme,sourceUrl:'https://github.com/Motherlode94/WarLike-Engine/tree/main/'+recipeDir,
   normalizedSize:size.map(v=>+(v/max).toFixed(4)),placeSize:size.map(v=>Math.max(4,Math.round(v*64))),triangles,

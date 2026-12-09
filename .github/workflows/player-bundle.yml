@@ -14,6 +14,7 @@ on:
       - js/runtime/player.bundle.js
       - runtime-files.json
       - js/core/player-modules.js
+      - js/assets/warlike-collection-index.js
 permissions:
   contents: write
 jobs:
@@ -40,8 +41,8 @@ jobs:
       - name: Pull request — the bundle builds, manifests are committed
         if: github.event_name == 'pull_request'
         run: |
-          if ! git diff --quiet -- runtime-files.json js/core/player-modules.js; then
-            git diff --stat -- runtime-files.json js/core/player-modules.js
+          if ! git diff --quiet -- runtime-files.json js/core/player-modules.js js/assets/warlike-collection-index.js; then
+            git diff --stat -- runtime-files.json js/core/player-modules.js js/assets/warlike-collection-index.js
             echo "::error::Run 'npm run build:runtime' and commit runtime-files.json and js/core/player-modules.js (not the bundle)."
             exit 1
           fi
@@ -50,7 +51,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- js/runtime/player.bundle.js runtime-files.json js/core/player-modules.js
+          git add -- js/runtime/player.bundle.js runtime-files.json js/core/player-modules.js js/assets/warlike-collection-index.js
           if ! git diff --cached --quiet; then
             git commit -m "build(runtime): rebuild player bundle and manifests"
             git push origin HEAD:main

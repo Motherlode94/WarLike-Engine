@@ -1,7 +1,7 @@
 // Scene View panel of Gaia nature: relief generator, automatic paint by slope and
 // altitude, the stylised look, and filling the vegetation and rock scatter.
 // Every action edits the selected terrain entity and is one Undo step.
-import {terrainReliefPresets,terrainReliefLabels,generateTerrainRelief,autoPaintTerrain,terrainNatureLook,keepObjectsOnTerrain} from './gaia-terrain-generator.js';
+import {terrainBiomePresets,terrainBiomeSettings,terrainReliefPresets,terrainReliefLabels,generateTerrainRelief,autoPaintTerrain,terrainNatureLook,keepObjectsOnTerrain} from './gaia-terrain-generator.js';
 import {scatterKinds,scatterKindIds,fillTerrainScatter,validTerrainScatter} from './gaia-scatter.js';
 import {validTerrainHeightfield} from './gaia-terrain-physics.js';
 
@@ -22,6 +22,9 @@ export function createGaiaNaturePanel({selectedTerrain,record,notify,isPlaying,e
  const status=make('div',{role:'status'});status.style.cssText='grid-column:1/-1;min-height:16px;color:#cfe9dc';
 
  heading('Relief');
+ const biome=row('Biome',make('select'),'biome');
+ biome.append(make('option',{value:'',textContent:'Personnalisé'}));
+ for(const [id,b] of Object.entries(terrainBiomePresets))biome.append(make('option',{value:id,textContent:b.label}));
  const preset=row('Type',make('select'),'preset');
  for(const id of terrainReliefPresets)preset.append(make('option',{value:id,textContent:terrainReliefLabels[id]}));
  const size=number('Taille (m)','size',10,1000,10,200);
@@ -40,6 +43,7 @@ export function createGaiaNaturePanel({selectedTerrain,record,notify,isPlaying,e
  const sand=number('Sable sous (m)','sandHeight',0,320,.5,0);
  const paint=button('Peindre automatiquement','autoPaint','Herbe, terre, roche, sable et neige selon la pente et la hauteur');
 
+ biome.onchange=()=>{if(!biome.value)return;const b=terrainBiomeSettings(biome.value,{size:Number(size.value)});preset.value=b.relief.preset;height.value=String(b.relief.height);rockSlope.value=String(b.paint.rockSlope);snow.checked=b.paint.snowLine<=1;sand.value=String(b.paint.sandHeight);};
  heading('Style');
  const look=row('Style nature',make('input',{type:'checkbox',checked:true}),'look');
  const variation=range('Variation des couleurs','variation',.6);
@@ -64,11 +68,11 @@ export function createGaiaNaturePanel({selectedTerrain,record,notify,isPlaying,e
  generate.onclick=()=>run('relief',terrain=>{
   const before=validTerrainHeightfield(terrain.terrainHeightfield)?structuredClone(terrain.terrainHeightfield):null;
   const result=generateTerrainRelief(terrain,{preset:preset.value,size:Number(size.value),height:Number(height.value),seed:Number(seed.value),detail:Number(detail.value),erosion:Number(erosion.value),terraces:Number(terraces.value)});
-  const painted=autoPaintTerrain(terrain,{rockSlope:Number(rockSlope.value),snowLine:snow.checked?.82:1.01,sandHeight:Number(sand.value)});
+  const painted=autoPaintTerrain(terrain,{...(biome.value?terrainBiomeSettings(biome.value).paint:{}),rockSlope:Number(rockSlope.value),snowLine:snow.checked?(biome.value?Math.min(.82,terrainBiomeSettings(biome.value).paint.snowLine):.82):1.01,sandHeight:Number(sand.value)});
   const moved=follow.checked?keepObjectsOnTerrain(terrain,entities(),before):0;
   return terrainReliefLabels[result.settings.preset]+' · '+result.size+' m · '+result.resolution+'² échantillons · '+painted+' couleurs'+(moved?' · '+moved+' objet(s) reposé(s)':'');
  });
- paint.onclick=()=>run('couleurs',terrain=>autoPaintTerrain(terrain,{rockSlope:Number(rockSlope.value),snowLine:snow.checked?.82:1.01,sandHeight:Number(sand.value)})+' échantillons repeints');
+ paint.onclick=()=>run('couleurs',terrain=>autoPaintTerrain(terrain,{...(biome.value?terrainBiomeSettings(biome.value).paint:{}),rockSlope:Number(rockSlope.value),snowLine:snow.checked?(biome.value?Math.min(.82,terrainBiomeSettings(biome.value).paint.snowLine):.82):1.01,sandHeight:Number(sand.value)})+' échantillons repeints');
  const applyLook=()=>run('style',terrain=>{
   if(!validTerrainHeightfield(terrain.terrainHeightfield))throw Error('sculpter ou générer le terrain d’abord');
   terrain.terrainNature3d=look.checked?terrainNatureLook({...(terrain.terrainNature3d||{}),enabled:true,variation:Number(variation.value),strata:Number(strata.value)}):{...(terrain.terrainNature3d||{}),enabled:false};

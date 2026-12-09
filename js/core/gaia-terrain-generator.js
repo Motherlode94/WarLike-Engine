@@ -16,6 +16,292 @@ const ridged=(noise,x,y,octaves,gain)=>{let sum=0,amp=1,freq=1,norm=0,weight=1;f
 
 export const terrainReliefPresets=Object.freeze(['hills','mountains','cliffs','valley','plateau','island']);
 export const terrainReliefLabels=Object.freeze({hills:'Collines',mountains:'Montagnes',cliffs:'Falaises en strates',valley:'Vallée (lit de rivière)',plateau:'Plateaux',island:'Île'});
+
+// TERR.01: reusable biome settings; no scene mutation, no baked objects.
+export const terrainBiomePresets=Object.freeze(Object.fromEntries([
+ [
+  "temperate",
+  {
+   "label": "Prairie tempérée",
+   "relief": {
+    "preset": "hills",
+    "heightRatio": 0.08
+   },
+   "paint": {
+    "rockSlope": 38,
+    "soilSlope": 27,
+    "snowLine": 1.01,
+    "sandHeight": 0
+   },
+   "world": {
+    "side": "hills",
+    "top": "continent",
+    "iso": "continent",
+    "water": 0.35,
+    "temperature": 15
+   }
+  }
+ ],
+ [
+  "savanna",
+  {
+   "label": "Savane",
+   "relief": {
+    "preset": "hills",
+    "heightRatio": 0.045
+   },
+   "paint": {
+    "rockSlope": 42,
+    "soilSlope": 20,
+    "snowLine": 1.01,
+    "sandHeight": 0
+   },
+   "world": {
+    "side": "hills",
+    "top": "continent",
+    "iso": "continent",
+    "water": 0.08,
+    "temperature": 32
+   }
+  }
+ ],
+ [
+  "tropical",
+  {
+   "label": "Forêt tropicale",
+   "relief": {
+    "preset": "valley",
+    "heightRatio": 0.18
+   },
+   "paint": {
+    "rockSlope": 42,
+    "soilSlope": 34,
+    "snowLine": 1.01,
+    "sandHeight": 0
+   },
+   "world": {
+    "side": "hills",
+    "top": "continent",
+    "iso": "continent",
+    "water": 0.25,
+    "temperature": 28
+   }
+  }
+ ],
+ [
+  "desert",
+  {
+   "label": "Désert",
+   "relief": {
+    "preset": "hills",
+    "heightRatio": 0.07
+   },
+   "paint": {
+    "rockSlope": 45,
+    "soilSlope": 32,
+    "snowLine": 1.01,
+    "sandHeight": 320
+   },
+   "world": {
+    "side": "hills",
+    "top": "continent",
+    "iso": "continent",
+    "water": 0.02,
+    "temperature": 40
+   }
+  }
+ ],
+ [
+  "canyon",
+  {
+   "label": "Canyon",
+   "relief": {
+    "preset": "cliffs",
+    "heightRatio": 0.22
+   },
+   "paint": {
+    "rockSlope": 28,
+    "soilSlope": 16,
+    "snowLine": 1.01,
+    "sandHeight": 0
+   },
+   "world": {
+    "side": "plateaus",
+    "top": "highlands",
+    "iso": "highlands",
+    "water": 0.04,
+    "temperature": 30
+   }
+  }
+ ],
+ [
+  "alpine",
+  {
+   "label": "Montagne alpine",
+   "relief": {
+    "preset": "mountains",
+    "heightRatio": 0.28
+   },
+   "paint": {
+    "rockSlope": 38,
+    "soilSlope": 27,
+    "snowLine": 0.65,
+    "sandHeight": 0
+   },
+   "world": {
+    "side": "mountains",
+    "top": "highlands",
+    "iso": "highlands",
+    "water": 0.13,
+    "temperature": -5
+   }
+  }
+ ],
+ [
+  "tundra",
+  {
+   "label": "Toundra",
+   "relief": {
+    "preset": "hills",
+    "heightRatio": 0.05
+   },
+   "paint": {
+    "rockSlope": 48,
+    "soilSlope": 35,
+    "snowLine": 0,
+    "sandHeight": 0
+   },
+   "world": {
+    "side": "hills",
+    "top": "continent",
+    "iso": "continent",
+    "water": 0.15,
+    "temperature": -18
+   }
+  }
+ ],
+ [
+  "wetland",
+  {
+   "label": "Marécage",
+   "relief": {
+    "preset": "hills",
+    "heightRatio": 0.025
+   },
+   "paint": {
+    "rockSlope": 60,
+    "soilSlope": 12,
+    "snowLine": 1.01,
+    "sandHeight": 0
+   },
+   "world": {
+    "side": "hills",
+    "top": "continent",
+    "iso": "continent",
+    "water": 0.48,
+    "temperature": 22
+   }
+  }
+ ],
+ [
+  "coast",
+  {
+   "label": "Littoral",
+   "relief": {
+    "preset": "island",
+    "heightRatio": 0.12
+   },
+   "paint": {
+    "rockSlope": 38,
+    "soilSlope": 27,
+    "snowLine": 1.01,
+    "sandHeight": 4
+   },
+   "world": {
+    "side": "islands",
+    "top": "islands",
+    "iso": "islands",
+    "water": 0.45,
+    "temperature": 20
+   }
+  }
+ ],
+ [
+  "volcanic",
+  {
+   "label": "Volcanique",
+   "relief": {
+    "preset": "mountains",
+    "heightRatio": 0.24
+   },
+   "paint": {
+    "rockSlope": 5,
+    "soilSlope": 3,
+    "snowLine": 1.01,
+    "sandHeight": 0
+   },
+   "world": {
+    "side": "mountains",
+    "top": "highlands",
+    "iso": "highlands",
+    "water": 0.05,
+    "temperature": 30
+   }
+  }
+ ],
+ [
+  "wasteland",
+  {
+   "label": "Terres désolées",
+   "relief": {
+    "preset": "plateau",
+    "heightRatio": 0.09
+   },
+   "paint": {
+    "rockSlope": 30,
+    "soilSlope": 8,
+    "snowLine": 1.01,
+    "sandHeight": 0
+   },
+   "world": {
+    "side": "plateaus",
+    "top": "highlands",
+    "iso": "highlands",
+    "water": 0.03,
+    "temperature": 25
+   }
+  }
+ ],
+ [
+  "farmland",
+  {
+   "label": "Plaine agricole",
+   "relief": {
+    "preset": "hills",
+    "heightRatio": 0.025
+   },
+   "paint": {
+    "rockSlope": 55,
+    "soilSlope": 35,
+    "snowLine": 1.01,
+    "sandHeight": 0
+   },
+   "world": {
+    "side": "hills",
+    "top": "continent",
+    "iso": "continent",
+    "water": 0.1,
+    "temperature": 18
+   }
+  }
+ ]
+].map(([id,b])=>[id,Object.freeze({...b,relief:Object.freeze(b.relief),paint:Object.freeze(b.paint),world:Object.freeze(b.world)})])));
+export function terrainBiomeSettings(id,{size=200,view='top'}={}){
+ if(!Object.hasOwn(terrainBiomePresets,id))throw Error('Biome inconnu : '+id);
+ const b=terrainBiomePresets[id],s=clamp(finite(size,200),10,1000),v=['side','top','iso'].includes(view)?view:'top';
+ return {relief:{preset:b.relief.preset,height:Math.round(clamp(s*b.relief.heightRatio,1,320))},paint:{...b.paint},world:{preset:b.world[v],water:b.world.water,temperature:b.world.temperature}};
+}
+
 export const reliefDefaults=Object.freeze({preset:'mountains',seed:1,size:null,height:40,features:3,detail:.4,erosion:.4,terraces:0});
 export function reliefSettings(input={}){
  const o={...reliefDefaults,...(input&&typeof input==='object'?input:{})};

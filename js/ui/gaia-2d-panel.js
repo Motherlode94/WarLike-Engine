@@ -4,6 +4,7 @@
 import {state,notify} from '../core/state.js';
 import {record} from '../core/history.js';
 import {WORLD_2D_VIEWS,WORLD_2D_PRESETS,generateWorld2d,SCATTER_KINDS_2D,SCATTER_KIND_IDS_2D,fillScatter2d,paintScatter2d,validScatter2d} from '../core/gaia-2d.js';
+import {terrainBiomePresets,terrainBiomeSettings} from '../core/gaia-terrain-generator.js';
 import {look2d,cellCenter2d} from '../core/gaia-2d-look.js';
 import {tileSizeFor} from '../core/tilemap-2d.js';
 
@@ -21,6 +22,7 @@ export function mountGaia2dPanel({container,bar,canvas,selected,pointerWorld,cre
 
  heading('Monde');
  const view=row('Vue',make('select'));for(const [id,label] of Object.entries(WORLD_2D_VIEWS))view.append(make('option',{value:id,textContent:label}));
+ const biome=row('Biome',make('select'));biome.append(make('option',{value:'',textContent:'Personnalisé'}));for(const [id,b] of Object.entries(terrainBiomePresets))biome.append(make('option',{value:id,textContent:b.label}));
  const preset=row('Type',make('select'));
  const columns=row('Colonnes',make('input',{type:'number',min:'16',max:'1024',value:'240'})),rows=row('Lignes',make('input',{type:'number',min:'12',max:'1024',value:'64'}));
  const seed=row('Graine',make('input',{type:'number',min:'1',max:'999999',value:'1'}));
@@ -42,7 +44,9 @@ export function mountGaia2dPanel({container,bar,canvas,selected,pointerWorld,cre
  bar.after(panel);
  const presetsFor=()=>{const current=preset.value;preset.replaceChildren(...Object.entries(WORLD_2D_PRESETS[view.value]).map(([id,label])=>make('option',{value:id,textContent:label})));if([...preset.options].some(o=>o.value===current))preset.value=current;
   caves.disabled=view.value!=='side';rivers.disabled=view.value==='side';parallax.disabled=view.value!=='side'};
- view.onchange=()=>{presetsFor();if(view.value==='top'){columns.value='128';rows.value='128'}else if(view.value==='iso'){columns.value='64';rows.value='64'}else{columns.value='240';rows.value='64'}};
+ const applyBiome=()=>{if(!biome.value)return;const b=terrainBiomeSettings(biome.value,{view:view.value}).world;preset.value=b.preset;water.value=String(b.water);temperature.value=String(b.temperature);};
+ biome.onchange=applyBiome;
+ view.onchange=()=>{presetsFor();applyBiome();if(view.value==='top'){columns.value='128';rows.value='128'}else if(view.value==='iso'){columns.value='64';rows.value='64'}else{columns.value='240';rows.value='64'}};
  presetsFor();
  const say=t=>{status.textContent=t};
  const run=(label,action)=>{

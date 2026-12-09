@@ -1,7 +1,7 @@
 // Authoring primitives for the existing Gaia heightfield schema.
 // All brush coordinates are world metres, and all samples are normalized 0..1.
 import {GAIA_TERRAIN_SCHEMA,validTerrainHeightfield} from './gaia-terrain-physics.js';
-import {createNoise2d,terrainNatureLook,natureVertexColor} from './gaia-terrain-look.js';
+import {createNoise2d,terrainNatureLook,natureVertexColor,terrainBlendWeights,blendedNatureVertexColor} from './gaia-terrain-look.js';
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 export const terrainLayers=Object.freeze(['grass','soil','rock','sand','snow']);
 export const terrainBrushModes=Object.freeze(['raise','lower','smooth','flatten','paint']);
@@ -80,7 +80,7 @@ export function terrainSurfaceMesh3d(t,lookInput=null){
    const normal=[-gx/len,1/len,-gz/len];normals[i]=normal;
    const wx=t.offsetX+t.size*(x/(n-1)-.5),wz=t.offsetZ+t.size*(z/(n-1)-.5);
    // Strata thinner than the vertical step between samples on a cliff would alias into noise.
-   vertexColors[i]=natureVertexColor(t.paint?.[i]||'grass',H(x,z),normal[1],wx,wz,look,noise,spacing*3.5);
+   vertexColors[i]=look.blendRadius>0?blendedNatureVertexColor(terrainBlendWeights(t.paint,n,x,z,look.blendRadius),H(x,z),normal[1],wx,wz,look,noise,spacing*3.5):natureVertexColor(t.paint?.[i]||'grass',H(x,z),normal[1],wx,wz,look,noise,spacing*3.5);
   }
  }
  const addTriangle=(a,b,c,ia,ib,ic)=>{

@@ -129,7 +129,18 @@ function frame(/** @type {number[]} */t,/** @type {number[]|null} */previousUp){
 function addPart(/** @type {MeshBuilder} */b,/** @type {any} */part,/** @type {Record<string,number>} */p,/** @type {number[]} */parent,/** @type {()=>number} */rnd){
  const m=multiply(parent,matrix(vec3(part.at,p),vec3(part.rotate,p),vec3(part.scale,p,[1,1,1]))),color=colorOf(part.color);
  switch(part.type){
-  case 'box':{const [x,y,z]=vec3(part.size,p,[1,1,1]).map(v=>Math.abs(v)/2);const c=(/** @type {number} */i,/** @type {number} */j,/** @type {number} */k)=>[i*x,j*y,k*z];
+  case 'box':{const [x,y,z]=vec3(part.size,p,[1,1,1]).map(v=>Math.abs(v)/2);
+   const bevel=clamp(num(part.bevel,p,0),0,.5),edge=Math.min(x,y,z)*2*bevel;
+   if(edge>0){
+    // Kit bevelBox convention: ratio of the shortest full dimension.
+    // Inset end rings cannot have crossing edges at large bevel values.
+    const oct=(/** @type {number} */zz,/** @type {number} */inset)=>{
+     const a=x-inset,d=y-inset,k=Math.min(edge,a,d);
+     return [[a-k,d,zz],[a,d-k,zz],[a,-d+k,zz],[a-k,-d,zz],[-a+k,-d,zz],[-a,-d+k,zz],[-a,d-k,zz],[-a+k,d,zz]].reverse();
+    };
+    rings(b,color,m,[oct(-z,edge),oct(-z+edge,0),oct(z-edge,0),oct(z,edge)],true,true);break;
+   }
+   const c=(/** @type {number} */i,/** @type {number} */j,/** @type {number} */k)=>[i*x,j*y,k*z];
    quad(b,color,m,c(-1,-1,1),c(1,-1,1),c(1,1,1),c(-1,1,1));quad(b,color,m,c(1,-1,-1),c(-1,-1,-1),c(-1,1,-1),c(1,1,-1));
    quad(b,color,m,c(1,-1,1),c(1,-1,-1),c(1,1,-1),c(1,1,1));quad(b,color,m,c(-1,-1,-1),c(-1,-1,1),c(-1,1,1),c(-1,1,-1));
    quad(b,color,m,c(-1,1,1),c(1,1,1),c(1,1,-1),c(-1,1,-1));quad(b,color,m,c(-1,-1,-1),c(1,-1,-1),c(1,-1,1),c(-1,-1,1));break}

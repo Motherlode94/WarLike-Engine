@@ -48,6 +48,7 @@ export function createGaiaNaturePanel({selectedTerrain,record,notify,isPlaying,e
  const look=row('Style nature',make('input',{type:'checkbox',checked:true}),'look');
  const variation=range('Variation des couleurs','variation',.6);
  const strata=range('Strates des falaises','strata',.7);
+ const blend=number('Transition (échantillons)','blendRadius',0,4,1,0);blend.title='0 : couleurs historiques ; 1 à 4 : mélange des couches voisines';
 
  heading('Végétation et rochers');
  const kind=row('Élément',make('select'),'kind');
@@ -75,10 +76,11 @@ export function createGaiaNaturePanel({selectedTerrain,record,notify,isPlaying,e
  paint.onclick=()=>run('couleurs',terrain=>autoPaintTerrain(terrain,{...(biome.value?terrainBiomeSettings(biome.value).paint:{}),rockSlope:Number(rockSlope.value),snowLine:snow.checked?(biome.value?Math.min(.82,terrainBiomeSettings(biome.value).paint.snowLine):.82):1.01,sandHeight:Number(sand.value)})+' échantillons repeints');
  const applyLook=()=>run('style',terrain=>{
   if(!validTerrainHeightfield(terrain.terrainHeightfield))throw Error('sculpter ou générer le terrain d’abord');
-  terrain.terrainNature3d=look.checked?terrainNatureLook({...(terrain.terrainNature3d||{}),enabled:true,variation:Number(variation.value),strata:Number(strata.value)}):{...(terrain.terrainNature3d||{}),enabled:false};
+  terrain.terrainNature3d=look.checked?terrainNatureLook({...(terrain.terrainNature3d||{}),enabled:true,variation:Number(variation.value),strata:Number(strata.value),blendRadius:Number(blend.value)}):{...(terrain.terrainNature3d||{}),enabled:false};
+  terrain.terrainRevision3d=(Number(terrain.terrainRevision3d)||0)+1;
   return look.checked?'Style nature actif':'Couleurs simples';
  });
- look.onchange=applyLook;variation.onchange=applyLook;strata.onchange=applyLook;
+ look.onchange=applyLook;variation.onchange=applyLook;strata.onchange=applyLook;blend.onchange=applyLook;
  fill.onclick=()=>run('remplir '+kind.value,terrain=>{
   if(!validTerrainHeightfield(terrain.terrainHeightfield))throw Error('sculpter ou générer le terrain d’abord');
   fillTerrainScatter(terrain,{kind:kind.value,density:Number(density.value)});return scatterKinds[kind.value].label+' : densité '+density.value+' partout';
@@ -98,6 +100,7 @@ export function createGaiaNaturePanel({selectedTerrain,record,notify,isPlaying,e
   else if(initial&&!t)size.value=String(Math.max(200,Math.round((Number(terrain.w)||1280)/64)));
   if(!initial)return;
   look.checked=!lookData||lookData.enabled!==false;
+  blend.value=String(terrainNatureLook(lookData)?.blendRadius??0);
   if(lookData&&lookData.enabled!==false){variation.value=String(lookData.variation??.6);strata.value=String(lookData.strata??.7)}
  }
  return {toggle,panel,sync,close:()=>open(false),scatterKind:()=>kind.value,scatterDensity:()=>Number(density.value)||6};

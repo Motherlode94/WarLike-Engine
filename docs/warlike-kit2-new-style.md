@@ -52,9 +52,22 @@ Aucun lot de la collection ne couvre ces cinq véhicules ; ils ont leur propre r
 
 - L'autobus a désormais ses portes à droite (−X), côté trottoir, comme le reste de la collection ; l'ancien modèle les avait à gauche.
 - Matériaux recolorables : `Paint1` (caisse, cadre, coque, voile), `Paint2` (bandeau, benne, garde-boue, liston, baril), `Paint3`.
-- **Trois états** : pas encore pour le Kit 2. Cette branche repose sur l'ancien kit, sans l'option `light` ; il faudra y
-  fusionner `art-3d-damaged-light` et vérifier que les 36 GLB master ne changent pas d'un octet avant de produire
-  `damaged-light/` et `damaged/`.
+
+## Trois états visuels : 125 sur 125
+
+Chaque modèle du Kit 2 a ses trois états sous **une seule référence de catalogue** (champ `states` : `master`,
+`damagedLight`, `damaged`) : le fichier maître, `damaged-light/<id>.glb` et `damaged/<id>.glb`. Aucune carte supplémentaire.
+
+- `kit.mjs` est désormais la copie identique de celle de `art-3d-damaged-light` (option `light`). Les 125 GLB maîtres ne
+  changent pas d'un octet avec ce kit ni avec la production des états (vérifié par `git status` après reconstruction).
+- Véhicules issus des lots : états du kit (impacts dans la peinture, vitres, pièces arrachées ; épave rouillée et brûlée).
+- Objets, bâtiments, nature : même principe étendu à tous les matériaux (`aged` dans `kit2-world.mjs`) : les grandes faces
+  sont découpées là où passe la limite d'une plage, puis des plages de triangles passent en `Burnt` et `Rust`. Feux et
+  lumières éteints et vitres percées dans l'état détruit.
+- `damaged-light` garde les nœuds, les sockets, les clips et les peintures recolorables du maître (testé). L'épave n'a pas de clip.
+- L'ajustement à l'empreinte est mesuré sur le modèle intact et appliqué tel quel à ses états : un état qui a perdu des
+  pièces reste à la place et à l'échelle de son maître.
+- Poids : 250 GLB de plus, environ 36 Mo (maîtres : 14,5 Mo). Pas de sprites ni d'aperçus pour les états dans cette passe.
 
 ## Autres éléments du Kit 2 : 87 sur 87
 

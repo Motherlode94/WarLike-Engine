@@ -4362,6 +4362,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Top"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/pine-tree.glb",
+    "sha256": "a8d21ae4519e4624d85591e5a5f63f2250e8bc281262d50d23a21c996e215f07",
+    "triangles": 260
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/pine-tree.glb",
+    "sha256": "cc1b93754e92c33dcf3fbab02bc7826efadd768f9eeecb3cadff0168896b3abf",
+    "bytes": 26176,
+    "triangles": 361
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/pine-tree.glb",
+    "sha256": "b2e8f98b9f8d2b47791f3fefdddbb34519e749ed2bfd7d748c9189dc35f55f9d",
+    "bytes": 70212,
+    "triangles": 881
+   }
+  },
   "rebuiltFrom": "pine-tree",
   "formerRecipe": "./assets/procedural/warlike/pine-tree.json",
   "legacy": {
@@ -4407,6 +4426,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Top"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/oak-tree.glb",
+    "sha256": "c55e72c72b9aeea277f1f613027a3556e9cf63844d76b28a35d526ff7d424d2e",
+    "triangles": 404
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/oak-tree.glb",
+    "sha256": "80df6597a86cfa94182e1c54dae16662b19b0ff515ff0199e5566eb3845420a5",
+    "bytes": 71688,
+    "triangles": 975
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/oak-tree.glb",
+    "sha256": "e8c5a5704d6e7b0bee04e5d879b6e6c00b21b74339fb1f7843e321c92ccdc145",
+    "bytes": 109676,
+    "triangles": 1422
+   }
+  },
   "rebuiltFrom": "oak-tree",
   "formerRecipe": "./assets/procedural/warlike/oak-tree.json",
   "legacy": {
@@ -4452,6 +4490,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Top"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/bush.glb",
+    "sha256": "2e786e4ded7d34672cede1b0272888d71e6ee7168e515b0e72f281fa6089d0ea",
+    "triangles": 264
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/bush.glb",
+    "sha256": "89dc6c3cd7cfc3c7234228507c5266c31a05f46f595ea407f215fd3f0a64f9c2",
+    "bytes": 30800,
+    "triangles": 427
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/bush.glb",
+    "sha256": "81f7f1274a6477afbeffa8b12a6e95ee189ec250295261b53046a245271bec85",
+    "bytes": 51672,
+    "triangles": 646
+   }
+  },
   "rebuiltFrom": "bush",
   "formerRecipe": "./assets/procedural/warlike/bush.json",
   "legacy": {
@@ -4497,6 +4554,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Top"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/boulder.glb",
+    "sha256": "a6124956ebfa1f2686a5f57c1b85af75b1910d24fa473cff272c830cb90c25f4",
+    "triangles": 168
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/boulder.glb",
+    "sha256": "186e947359b283e8cc7b1b7416384dcfd95c8b337b3f74d4e620487d3f1ee3c5",
+    "bytes": 29372,
+    "triangles": 372
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/boulder.glb",
+    "sha256": "537ccb11e6123e6e545a8436f00b62e2b8c06b7b0c2776b68c0d4d0aff039ff6",
+    "bytes": 71548,
+    "triangles": 874
+   }
+  },
   "rebuiltFrom": "boulder",
   "formerRecipe": "./assets/procedural/warlike/boulder.json",
   "legacy": {
@@ -4542,6 +4618,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Top"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/fallen-log.glb",
+    "sha256": "0ea3e2af62635df33e5ad4e494f28a84f35be955bc83d591f1fd8e4a1bd963d7",
+    "triangles": 252
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/fallen-log.glb",
+    "sha256": "502a02e91bc43dc0e0c1f4e9d5ad382a3ef6c64f341504040606eff1433baa90",
+    "bytes": 20804,
+    "triangles": 284
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/fallen-log.glb",
+    "sha256": "ae392e2178d41ee2b7418c05b14619a65ea861ae0a76f420c5d2c56aa4ba58cc",
+    "bytes": 30872,
+    "triangles": 430
+   }
+  },
   "rebuiltFrom": "fallen-log",
   "formerRecipe": "./assets/procedural/warlike/fallen-log.json",
   "legacy": {
@@ -4589,6 +4684,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Fire"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/campfire.glb",
+    "sha256": "f90ce6ced0bd4f7b408f3feda9a5f48015944a654ffda13b60740faaed9251b2",
+    "triangles": 616
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/campfire.glb",
+    "sha256": "fb99f50e2ea62c7d4eff5bd69358c18cd97f83a6056a29bfb3c772fc7b088e9d",
+    "bytes": 45684,
+    "triangles": 681
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/campfire.glb",
+    "sha256": "76c93cd8dad87fc1ddbe41a7899beecc299800c02035ae9e815f262b9666cf08",
+    "bytes": 63200,
+    "triangles": 924
+   }
+  },
   "rebuiltFrom": "campfire",
   "formerRecipe": "./assets/procedural/warlike/campfire.json",
   "legacy": {
@@ -4637,6 +4751,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Inside"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/survival-tent.glb",
+    "sha256": "9503ebcc1eda85af9995fdd34fbac56741282f320b6e25f642cfb14356f4f135",
+    "triangles": 378
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/survival-tent.glb",
+    "sha256": "ea23b855373430ed91a848351c3e187c8871d99eb4025b83bf88813a58e3156e",
+    "bytes": 30000,
+    "triangles": 426
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/survival-tent.glb",
+    "sha256": "131eaea2c95b5d813a6e028c8ba3ca79e2e4a388c8ef39b82671e2e1bd3be175",
+    "bytes": 95304,
+    "triangles": 1218
+   }
+  },
   "rebuiltFrom": "survival-tent",
   "formerRecipe": "./assets/procedural/warlike/survival-tent.json",
   "legacy": {
@@ -4684,6 +4817,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Content"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/wooden-crate.glb",
+    "sha256": "4c06f86b0b61de546baa604656e6677d9c79c5d5e7fdc98ac7827fe6fb5e0542",
+    "triangles": 896
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/wooden-crate.glb",
+    "sha256": "bb7f6fce38d06425b495be3288896daa94f3e0e0c0a37cdb4538f807df43e342",
+    "bytes": 125804,
+    "triangles": 1739
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/wooden-crate.glb",
+    "sha256": "d174a93119e8af5d6e2fb726c9b1a4c22e0c2731604ef7b466aed49ea5c522b5",
+    "bytes": 153076,
+    "triangles": 2092
+   }
+  },
   "rebuiltFrom": "wooden-crate",
   "formerRecipe": "./assets/procedural/warlike/wooden-crate.json",
   "legacy": {
@@ -4729,6 +4881,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Inside"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/lean-to-shelter.glb",
+    "sha256": "9015b12c14cb559e39c8870ebf7a9c712d39feb2d96151418bb4472b44ffece1",
+    "triangles": 416
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/lean-to-shelter.glb",
+    "sha256": "2d6fbf786ae5ec841e5f564d6e405088dd0aea50b7837f95515a8b6baea2a044",
+    "bytes": 69352,
+    "triangles": 951
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/lean-to-shelter.glb",
+    "sha256": "8039ef268a402acb6fc7122009a1aa0fd86572609c08b0719bef50fca301a6b9",
+    "bytes": 123368,
+    "triangles": 1601
+   }
+  },
   "rebuiltFrom": "lean-to-shelter",
   "formerRecipe": "./assets/procedural/warlike/lean-to-shelter.json",
   "legacy": {
@@ -4774,6 +4945,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Work"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/crafting-bench.glb",
+    "sha256": "8e731fd00d9d3402407c5218002e21be194a58c21a01b72d47ff732a5a87b8f4",
+    "triangles": 688
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/crafting-bench.glb",
+    "sha256": "a8955ae286760288da9bfee67a1f6de000cdb82f4cf6a4b1ca0c0bd6a79ebfb4",
+    "bytes": 65120,
+    "triangles": 953
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/crafting-bench.glb",
+    "sha256": "6073992c06a210335cff88b158d4189fa68097e2cbd4ddea9c0c5c71f0551367",
+    "bytes": 113896,
+    "triangles": 1541
+   }
+  },
   "rebuiltFrom": "crafting-bench",
   "formerRecipe": "./assets/procedural/warlike/crafting-bench.json",
   "legacy": {
@@ -4821,6 +5011,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Smoke"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/stone-furnace.glb",
+    "sha256": "fc3f2ea7470c3f8d90643e388d8a577b4b994e16496cb10fc9ae99fb4968d683",
+    "triangles": 608
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/stone-furnace.glb",
+    "sha256": "cfda6dd36d4a4fe3f43d6b88e0c4f434e49ca476568de801168d196d27e52f5b",
+    "bytes": 50188,
+    "triangles": 687
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/stone-furnace.glb",
+    "sha256": "bc9ee596bd6ccff8de24a903f816ce5cbf36500114a7890e593ca3448440ca94",
+    "bytes": 66580,
+    "triangles": 927
+   }
+  },
   "rebuiltFrom": "stone-furnace",
   "formerRecipe": "./assets/procedural/warlike/stone-furnace.json",
   "legacy": {
@@ -4870,6 +5079,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Bucket"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/water-well-bucket.glb",
+    "sha256": "84cf5de4a1eb3dfc469d25c9cb0b6f4d9e1b691b34198938ff9864ea64ed4fab",
+    "triangles": 400
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/water-well-bucket.glb",
+    "sha256": "b1a4df622cc484908073a2e92dacc1d097a6a71a7a6e443298571f878eeee3d8",
+    "bytes": 90088,
+    "triangles": 1109
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/water-well-bucket.glb",
+    "sha256": "a2c9f446ef961c3c94d671125b35c8ee5860b61c99776fe22179b756b213783f",
+    "bytes": 83636,
+    "triangles": 1084
+   }
+  },
   "rebuiltFrom": "water-well-bucket",
   "formerRecipe": "./assets/procedural/warlike/water-well-bucket.json",
   "legacy": {
@@ -4915,6 +5143,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Top"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/log-pile.glb",
+    "sha256": "d158ceb63edbf0935acb5217605df0d9b310a40e3c1e05385d9975ac93f041bf",
+    "triangles": 464
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/log-pile.glb",
+    "sha256": "430a951bef47192e37294e8cd040b0027ed3691de187b4e5e5200fbd0b864197",
+    "bytes": 41144,
+    "triangles": 620
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/log-pile.glb",
+    "sha256": "1a377bd3cbed4a84b20c02736d16dc4dc05a7c6eb2e41efe89c12d5b0e4b94c3",
+    "bytes": 92904,
+    "triangles": 1205
+   }
+  },
   "rebuiltFrom": "log-pile",
   "formerRecipe": "./assets/procedural/warlike/log-pile.json",
   "legacy": {
@@ -4960,6 +5207,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Top"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/stone-pile.glb",
+    "sha256": "31ee8274db37358302c40d55cdcdfecc1b47a4b55701c5132443d38fbdd6ef34",
+    "triangles": 294
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/stone-pile.glb",
+    "sha256": "6724e5126c84c768eee155af57e9111375054e89589dde6b000073ef5aeae429",
+    "bytes": 24068,
+    "triangles": 370
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/stone-pile.glb",
+    "sha256": "0973c735ac0457ccc42f4716de94d870e0ebcf48a3ba5c834095558a656db460",
+    "bytes": 37916,
+    "triangles": 482
+   }
+  },
   "rebuiltFrom": "stone-pile",
   "formerRecipe": "./assets/procedural/warlike/stone-pile.json",
   "legacy": {
@@ -5005,6 +5271,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Harvest"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/berry-bush.glb",
+    "sha256": "e6b92b13a360331ac278984b7e83d9af9a2a16cbd8f7057927b8de915a89a788",
+    "triangles": 492
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/berry-bush.glb",
+    "sha256": "73c98b96b70f5dd7f1c0d8c54f3fb6d7c4f32fcd4f67f81db0c112dbd54519b7",
+    "bytes": 36928,
+    "triangles": 572
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/berry-bush.glb",
+    "sha256": "b6edb99b55d8162821b44c9e24568bfd6338b827296c2a8215a6592e60d8031a",
+    "bytes": 52000,
+    "triangles": 740
+   }
+  },
   "rebuiltFrom": "berry-bush",
   "formerRecipe": "./assets/procedural/warlike/berry-bush.json",
   "legacy": {
@@ -5050,6 +5335,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Top"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/dead-tree.glb",
+    "sha256": "64f48d48a41d53cc277506434a2e8d7e886a7367338d0b542a5dcf794751a2b9",
+    "triangles": 420
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/dead-tree.glb",
+    "sha256": "8fc6e1e2b8c20d308297783364c00e097553f0bef645061d5cf9d0ec05cd1b4e",
+    "bytes": 30192,
+    "triangles": 505
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/dead-tree.glb",
+    "sha256": "5dbb98b22880ddb9b81a06d4c2dbb92180287b2b8a0b1e3e296a1b4100acf558",
+    "bytes": 52292,
+    "triangles": 765
+   }
+  },
   "rebuiltFrom": "dead-tree",
   "formerRecipe": "./assets/procedural/warlike/dead-tree.json",
   "legacy": {
@@ -5095,6 +5399,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Top"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/mushroom-cluster.glb",
+    "sha256": "8c35f9930b0e2a521aa2a205a81371aaa3e5a0108f5c20033581db4a97971b6d",
+    "triangles": 648
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/mushroom-cluster.glb",
+    "sha256": "57f3969b4fed56847e5c06c75ce2197585bc49e4273f864446128e9aa3d35092",
+    "bytes": 32520,
+    "triangles": 672
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/mushroom-cluster.glb",
+    "sha256": "353f45a7d1bf8124582a1c284825908ce6f39cbc603960b9c4c6efd3a4a5a422",
+    "bytes": 39956,
+    "triangles": 672
+   }
+  },
   "rebuiltFrom": "mushroom-cluster",
   "formerRecipe": "./assets/procedural/warlike/mushroom-cluster.json",
   "legacy": {
@@ -5140,6 +5463,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Sleeper"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/sleeping-bag.glb",
+    "sha256": "4dfc97fab550c5eabe80aa59c185493ed143bd1e2358e94e26bc77be6a3b46c3",
+    "triangles": 282
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/sleeping-bag.glb",
+    "sha256": "c96f6a4663a281bf04c282ef3931fd53b45d2b9bedcabacfd0f4c0671a89d328",
+    "bytes": 26944,
+    "triangles": 370
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/sleeping-bag.glb",
+    "sha256": "778c70d4414d4883a653a1549cd90e367a71cc24e4904137692188722a351292",
+    "bytes": 63104,
+    "triangles": 775
+   }
+  },
   "rebuiltFrom": "sleeping-bag",
   "formerRecipe": "./assets/procedural/warlike/sleeping-bag.json",
   "legacy": {
@@ -5187,6 +5529,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Axe"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/stump-axe.glb",
+    "sha256": "1e0ee319d9db0a085268fc20a6eb29d76d62bd0768456bfd5eef66754bdd9cc5",
+    "triangles": 416
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/stump-axe.glb",
+    "sha256": "63a9120df973f321d88d6aded7c2b0fdc2726623581244be0b881f42cbbf2139",
+    "bytes": 29164,
+    "triangles": 436
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/stump-axe.glb",
+    "sha256": "5114cff408ff2964914fbef241b7f58d5074fa729c8f55664264f1c5aee2580e",
+    "bytes": 49028,
+    "triangles": 619
+   }
+  },
   "rebuiltFrom": "stump-axe",
   "formerRecipe": "./assets/procedural/warlike/stump-axe.json",
   "legacy": {
@@ -5235,6 +5596,25 @@ warlikeOriginalModels3d.push(...[
    "Socket_Mooring",
    "Socket_Fisher"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/fishing-dock.glb",
+    "sha256": "e8e01e40a02cd3d5866b8773763bdb6ee3e41cacc659a7029a99dba63408e196",
+    "triangles": 1008
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/fishing-dock.glb",
+    "sha256": "02ef1f9e7e799e9eb9f7abacd0d94a12066d7ac1e2329c02d97ae3915dc2fcd5",
+    "bytes": 98424,
+    "triangles": 1457
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/fishing-dock.glb",
+    "sha256": "0e797b9cda5d61f6da513da778fd3da38327f75a8480e7260901617a14d570a2",
+    "bytes": 169264,
+    "triangles": 2280
+   }
+  },
   "rebuiltFrom": "fishing-dock",
   "formerRecipe": "./assets/procedural/warlike/fishing-dock.json",
   "legacy": {
@@ -5280,6 +5660,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Top"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/palisade-wall.glb",
+    "sha256": "c1c1db75fa517958ba72c6d3304af586b7c414f37535aa5f615091ed8c81de55",
+    "triangles": 680
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/palisade-wall.glb",
+    "sha256": "8399ba87c1179c6439be4b524bcdcc9a70cede13593719272f914ba9e4490a50",
+    "bytes": 60024,
+    "triangles": 933
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/palisade-wall.glb",
+    "sha256": "edad00e97fd1b839826b927f4e8cdf535473f14c5116397f944f288d4f4f6f4c",
+    "bytes": 137088,
+    "triangles": 1830
+   }
+  },
   "rebuiltFrom": "palisade-wall",
   "formerRecipe": "./assets/procedural/warlike/palisade-wall.json",
   "legacy": {
@@ -5327,6 +5726,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Loot"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/treasure-chest.glb",
+    "sha256": "a563002457f20567100ae25d282259ab026d2191191da58f248663a1a8e0f3c4",
+    "triangles": 616
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/treasure-chest.glb",
+    "sha256": "43ba80f07224ae240c3609dfda1dba9f4e47d6ae490ce0c23041c44700ef3ad3",
+    "bytes": 71624,
+    "triangles": 955
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/treasure-chest.glb",
+    "sha256": "131eba29f07cf345d1c2ee94a48f55699f3f657e8391e81f7cb211ca6e03e0d2",
+    "bytes": 124988,
+    "triangles": 1593
+   }
+  },
   "rebuiltFrom": "treasure-chest",
   "formerRecipe": "./assets/procedural/warlike/treasure-chest.json",
   "legacy": {
@@ -5377,6 +5795,25 @@ warlikeOriginalModels3d.push(...[
    "Socket_Door",
    "Socket_Smoke"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/tavern.glb",
+    "sha256": "2f747c777e406e06d5a9b64ca7744027f1f885b0c00d0db5a39fda38d422db53",
+    "triangles": 1780
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/tavern.glb",
+    "sha256": "1dd645c6f04517819161cdeba4a625639351387cfa4f534dff1894aa9d3838da",
+    "bytes": 231196,
+    "triangles": 3248
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/tavern.glb",
+    "sha256": "bf8cd604b8c150c0c91817a99f31e27e4f10b48f408e80ca006b24be0b8dba9b",
+    "bytes": 284792,
+    "triangles": 3933
+   }
+  },
   "rebuiltFrom": "tavern",
   "formerRecipe": "./assets/procedural/warlike/tavern.json",
   "legacy": {
@@ -5425,6 +5862,25 @@ warlikeOriginalModels3d.push(...[
    "Socket_Work",
    "Socket_Smoke"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/blacksmith-forge.glb",
+    "sha256": "feee44c66dd3d1cee91ca2dc654c8311724fdf45c7a87f6317f2f404c37e12b4",
+    "triangles": 774
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/blacksmith-forge.glb",
+    "sha256": "3a9c5bf931a424bf8e4dd96f4c555b77d2f26df1462ac3c7740c0afe4f07498c",
+    "bytes": 119652,
+    "triangles": 1575
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/blacksmith-forge.glb",
+    "sha256": "8a362e2a7862efbc57f0ea161c06b26f4ba87e355901c29b02a7551dc4eac2c3",
+    "bytes": 194528,
+    "triangles": 2540
+   }
+  },
   "rebuiltFrom": "blacksmith-forge",
   "formerRecipe": "./assets/procedural/warlike/blacksmith-forge.json",
   "legacy": {
@@ -5470,6 +5926,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Work"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/anvil.glb",
+    "sha256": "1cd5601c74358c80a027527f7df1b1d0903323e9c05578587be8e2f132786109",
+    "triangles": 316
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/anvil.glb",
+    "sha256": "ba5d91c20b391207c3b70aefd45610840172cdbe6c2133c7a78e9fdee8e4e9f9",
+    "bytes": 22136,
+    "triangles": 322
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/anvil.glb",
+    "sha256": "0411c2b1c743d164a00c0ef55952041922027cf9808bc3134de3f3f9b197fee8",
+    "bytes": 28252,
+    "triangles": 388
+   }
+  },
   "rebuiltFrom": "anvil",
   "formerRecipe": "./assets/procedural/warlike/anvil.json",
   "legacy": {
@@ -5522,6 +5997,25 @@ warlikeOriginalModels3d.push(...[
    "Socket_Weapon_3",
    "Socket_Weapon_4"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/weapon-rack.glb",
+    "sha256": "a276ff58313e3c5de6d8b895055a260cb9a197048a84747db98bb628c784dbce",
+    "triangles": 824
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/weapon-rack.glb",
+    "sha256": "3586aff12e8cdd5c255e2d85cbe319b6dd317e3fa560571a80ba9716cc7b5783",
+    "bytes": 68888,
+    "triangles": 924
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/weapon-rack.glb",
+    "sha256": "bf864cb80e9f1e92b0326959ee665e75a27a5e8913df23e7ac56d96ebf53c037",
+    "bytes": 132252,
+    "triangles": 1719
+   }
+  },
   "rebuiltFrom": "weapon-rack",
   "formerRecipe": "./assets/procedural/warlike/weapon-rack.json",
   "legacy": {
@@ -5569,6 +6063,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Glow"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/magic-crystal.glb",
+    "sha256": "659bb26d1c69156e03c95ec9e12da3e41dd11e3a372ea988c7d9e0083a278a09",
+    "triangles": 720
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/magic-crystal.glb",
+    "sha256": "689a2be9caf8b0dc37f107b6b6b610456a94f853327490b5853eb4b2a2c62976",
+    "bytes": 47472,
+    "triangles": 791
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/magic-crystal.glb",
+    "sha256": "f650d39e05ce4e6e63429ca625ea7e069a8915b3df288deb476e43d916850fed",
+    "bytes": 50800,
+    "triangles": 856
+   }
+  },
   "rebuiltFrom": "magic-crystal",
   "formerRecipe": "./assets/procedural/warlike/magic-crystal.json",
   "legacy": {
@@ -5614,6 +6127,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Glow"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/rune-stone.glb",
+    "sha256": "617af7a0de483794e9f4bd4d525eaf052d8cc18ba11869ff0a85f8ddb5862dc2",
+    "triangles": 1028
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/rune-stone.glb",
+    "sha256": "dc4eaa05630f55136f236732aed1b7361799afa068f81f6ee3fea642db31c383",
+    "bytes": 63076,
+    "triangles": 1051
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/rune-stone.glb",
+    "sha256": "4bb022b0ed1d9f231ca33ada054d3e60cd55ea9624cf8c77c78ebc0ece5489b2",
+    "bytes": 73960,
+    "triangles": 1184
+   }
+  },
   "rebuiltFrom": "rune-stone",
   "formerRecipe": "./assets/procedural/warlike/rune-stone.json",
   "legacy": {
@@ -5659,6 +6191,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Book"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/bookshelf.glb",
+    "sha256": "7e1537ada5e4b001334167c4c46a49fe54a48cfe1f637d995ebe0b6b1ff2bf93",
+    "triangles": 4608
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/bookshelf.glb",
+    "sha256": "a17fd9a34972d96c64b960aceef1f82eef3f689c2d05adb8c80de1b40d6906b1",
+    "bytes": 344208,
+    "triangles": 5396
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/bookshelf.glb",
+    "sha256": "b2550b3866a0c91083b8a223f12dd9f2615f35c36f4f011b7806ec2f581e5206",
+    "bytes": 480256,
+    "triangles": 7003
+   }
+  },
   "rebuiltFrom": "bookshelf",
   "formerRecipe": "./assets/procedural/warlike/bookshelf.json",
   "legacy": {
@@ -5704,6 +6255,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Work"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/alchemy-table.glb",
+    "sha256": "a5b25a8d5fd97f000a162a61a8f140efd50e33e3e2c8877f93c0b8c775d3532d",
+    "triangles": 848
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/alchemy-table.glb",
+    "sha256": "ad76dd52956edf43951e8f24572ce0b16967d99ff75a02c16aa3607ae9463d80",
+    "bytes": 63832,
+    "triangles": 990
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/alchemy-table.glb",
+    "sha256": "0c5a8c029b82a658b1112a6a9ee12205e29d8eedcd42329b90981ab99514c60b",
+    "bytes": 109324,
+    "triangles": 1556
+   }
+  },
   "rebuiltFrom": "alchemy-table",
   "formerRecipe": "./assets/procedural/warlike/alchemy-table.json",
   "legacy": {
@@ -5749,6 +6319,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Seat"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/throne.glb",
+    "sha256": "dfedd4474a233a701db3c66d97de8a93e3168597303e98a05caaf9760e4688af",
+    "triangles": 708
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/throne.glb",
+    "sha256": "a01e5cddd0244cb8aeb3890b65bff1ecc150788439331acf348dace5440ff36a",
+    "bytes": 45960,
+    "triangles": 753
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/throne.glb",
+    "sha256": "f26830d74ee1cba5c086beb9eba3560bb22e4c9bbc38aa22124c1deb6e6aea0f",
+    "bytes": 150328,
+    "triangles": 1982
+   }
+  },
   "rebuiltFrom": "throne",
   "formerRecipe": "./assets/procedural/warlike/throne.json",
   "legacy": {
@@ -5795,6 +6384,25 @@ warlikeOriginalModels3d.push(...[
    "Socket_Start",
    "Socket_End"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/stone-bridge.glb",
+    "sha256": "84f22223ef7dd66d7b1c3f5114dd9f6376fad1f95a6a4c8f5ffc58bed51d4c32",
+    "triangles": 1952
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/stone-bridge.glb",
+    "sha256": "883973f9c15db22199eacbfd53a8b472844a90fb6f2f6d5909ad104a622e1cb4",
+    "bytes": 179192,
+    "triangles": 2679
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/stone-bridge.glb",
+    "sha256": "97dc66a5c8a919eda952dba1254426779162e8c4a272f29af65a96a51e63dda6",
+    "bytes": 213252,
+    "triangles": 3067
+   }
+  },
   "rebuiltFrom": "stone-bridge",
   "formerRecipe": "./assets/procedural/warlike/stone-bridge.json",
   "legacy": {
@@ -5842,6 +6450,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Base"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/banner-pole.glb",
+    "sha256": "761ceaaa643fea17c3472677b36e473fc8767a2d7b01d240a1ca8dccb4262ff7",
+    "triangles": 228
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/banner-pole.glb",
+    "sha256": "ba5dc3e1d3418621d8a9a4053167d337ac4149790866843564934c53959dbb12",
+    "bytes": 20968,
+    "triangles": 252
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/banner-pole.glb",
+    "sha256": "2cf802664ab577ebccd66208d23fed2c2acbaddca5cc9bb684017d1c9065dcae",
+    "bytes": 23540,
+    "triangles": 290
+   }
+  },
   "rebuiltFrom": "banner-pole",
   "formerRecipe": "./assets/procedural/warlike/banner-pole.json",
   "legacy": {
@@ -5888,6 +6515,25 @@ warlikeOriginalModels3d.push(...[
    "Socket_Altar",
    "Socket_Entrance"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/temple-ruins.glb",
+    "sha256": "6dda8ca8e4df60fa733f7e700156560b6ba3674a1f6cbf7a32ae3f912d301a1f",
+    "triangles": 1024
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/temple-ruins.glb",
+    "sha256": "1ea48b949d38c9c815c1e6fcd36ddc3f9febf2701eb177120d6fe9d0b58980eb",
+    "bytes": 126636,
+    "triangles": 1818
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/temple-ruins.glb",
+    "sha256": "fd4d82115b2511c51ce31e35612b9a80757b6367e23c570718a46c86c72d0549",
+    "bytes": 188144,
+    "triangles": 2535
+   }
+  },
   "rebuiltFrom": "temple-ruins",
   "formerRecipe": "./assets/procedural/warlike/temple-ruins.json",
   "legacy": {
@@ -5933,6 +6579,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Top"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/broken-pillar.glb",
+    "sha256": "4780c8e21fe2f16078b7aaeaf6a0298e110a02c8e5be1cf95669175f453bf9f9",
+    "triangles": 908
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/broken-pillar.glb",
+    "sha256": "dfc3b7cf989423826364850695a2de9f050f9be7855bd90cf50f6c8e5d18cda4",
+    "bytes": 117764,
+    "triangles": 1702
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/broken-pillar.glb",
+    "sha256": "b5d49cfac75b5057b87da41155d4cdd455a337822a35ad1809cea4b863254236",
+    "bytes": 172544,
+    "triangles": 2344
+   }
+  },
   "rebuiltFrom": "broken-pillar",
   "formerRecipe": "./assets/procedural/warlike/broken-pillar.json",
   "legacy": {
@@ -5978,6 +6643,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Entrance"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/cave-entrance.glb",
+    "sha256": "194da80e38a9d9c96ba2851ef17f5283f6cbb6b0dbb2b5bed850ef28aa801540",
+    "triangles": 474
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/cave-entrance.glb",
+    "sha256": "c30682c4af275c47271a4ed34ec28c5ed9943108d0b342c85c6bf7ee8c40a3da",
+    "bytes": 61008,
+    "triangles": 892
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/cave-entrance.glb",
+    "sha256": "8bc30563867265607f37ee82463850b23440206be5b321a0c242b28f110e183f",
+    "bytes": 120160,
+    "triangles": 1609
+   }
+  },
   "rebuiltFrom": "cave-entrance",
   "formerRecipe": "./assets/procedural/warlike/cave-entrance.json",
   "legacy": {
@@ -6024,6 +6708,25 @@ warlikeOriginalModels3d.push(...[
    "Socket_Start",
    "Socket_End"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/rope-bridge.glb",
+    "sha256": "b6aed9f1d4bae1d2f78566982245edb10ce31930b29d10df61c60ad61ea18e64",
+    "triangles": 2672
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/rope-bridge.glb",
+    "sha256": "c155ee11758f592fc171a2266831360888ade7066bf2d85976a9e667d241d451",
+    "bytes": 140808,
+    "triangles": 2697
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/rope-bridge.glb",
+    "sha256": "f330397046d3c6eb4f62d1377ba67993ef2aa750b23be95b09dbda49af17b2fc",
+    "bytes": 169780,
+    "triangles": 2634
+   }
+  },
   "rebuiltFrom": "rope-bridge",
   "formerRecipe": "./assets/procedural/warlike/rope-bridge.json",
   "legacy": {
@@ -6069,6 +6772,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Offering"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/idol-statue.glb",
+    "sha256": "912af5df8b9f90c81526fe0e8668897cadf0d15de5d06bcc355fe18581fb0d10",
+    "triangles": 864
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/idol-statue.glb",
+    "sha256": "07159152887988ba1055396031fb034aa5ac52abc73191c6e08e9a80104084c6",
+    "bytes": 64184,
+    "triangles": 991
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/idol-statue.glb",
+    "sha256": "9fa0500c01b1534be30aac360b6755b14f9d9bc4ad1cfc186b28e389339917f0",
+    "bytes": 135344,
+    "triangles": 1850
+   }
+  },
   "rebuiltFrom": "idol-statue",
   "formerRecipe": "./assets/procedural/warlike/idol-statue.json",
   "legacy": {
@@ -6114,6 +6836,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Loot"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/treasure-pile.glb",
+    "sha256": "6c05986a3f73c022f07fcd3faa7d958c2c47b23b0e37d8084c148f84446cd4f3",
+    "triangles": 476
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/treasure-pile.glb",
+    "sha256": "776b0d7331744f13a874be54dc60adaf11a1e00f8b5572290a8a7d2dfca2d791",
+    "bytes": 33108,
+    "triangles": 561
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/treasure-pile.glb",
+    "sha256": "ba6986924a31487a06b2f6c08dba7f20cc2d285a75d46dac52f445b2db59f58c",
+    "bytes": 82464,
+    "triangles": 1113
+   }
+  },
   "rebuiltFrom": "treasure-pile",
   "formerRecipe": "./assets/procedural/warlike/treasure-pile.json",
   "legacy": {
@@ -6162,6 +6903,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Passage"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/ancient-gate.glb",
+    "sha256": "77bde6e6543a62810e7daf3d3da24d177013803cdba3c72fb177bb5a82b6c3d4",
+    "triangles": 1344
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/ancient-gate.glb",
+    "sha256": "507c30363c7d507df03cc64036f1c8dedab8671069c841c598f6a38c5a62dbec",
+    "bytes": 119328,
+    "triangles": 1759
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/ancient-gate.glb",
+    "sha256": "4dd04ad829c581fc41b255c1e10dbe9ac8a5f9d16378317a487d87b7475793f6",
+    "bytes": 151752,
+    "triangles": 2147
+   }
+  },
   "rebuiltFrom": "ancient-gate",
   "formerRecipe": "./assets/procedural/warlike/ancient-gate.json",
   "legacy": {
@@ -6207,6 +6967,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Top"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/quicksand-sign.glb",
+    "sha256": "c5054c52082f5648186e0ea18bf52b5c7d1907113aca25be75b101e7d0d3688c",
+    "triangles": 344
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/quicksand-sign.glb",
+    "sha256": "94a2396a148c23e919964687faab11f9af7df1cd98778896beff81808c2cc9db",
+    "bytes": 42504,
+    "triangles": 555
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/quicksand-sign.glb",
+    "sha256": "01263384d82d61dc274b81a302d83ee624016c23482de6781339e0d90c1f4e17",
+    "bytes": 52404,
+    "triangles": 662
+   }
+  },
   "rebuiltFrom": "quicksand-sign",
   "formerRecipe": "./assets/procedural/warlike/quicksand-sign.json",
   "legacy": {
@@ -6252,6 +7031,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Top"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/skeleton-remains.glb",
+    "sha256": "49c69731e4e019d7234afc5088cd8c36709fd80f934276a9990d6a362b9db781",
+    "triangles": 536
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/skeleton-remains.glb",
+    "sha256": "2ad25b0743d19460e4417f9057ba4501b155ca7cc2caa1869e67d348f2f2cd7d",
+    "bytes": 27180,
+    "triangles": 536
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/skeleton-remains.glb",
+    "sha256": "bc98b315a19501ef13a597df47aeb9bf570701588931c9f6e74533cd75900830",
+    "bytes": 38576,
+    "triangles": 584
+   }
+  },
   "rebuiltFrom": "skeleton-remains",
   "formerRecipe": "./assets/procedural/warlike/skeleton-remains.json",
   "legacy": {
@@ -6300,6 +7098,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Inside"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/explorer-tent.glb",
+    "sha256": "023ac133b835e93e0dcfbfc27574f16fb8a5340b5d4cfe351a3c2c67de6fa755",
+    "triangles": 520
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/explorer-tent.glb",
+    "sha256": "411a2eef6cc2b6d7f0f4564d4c8bb45335aa8fc1f442edb60c143a8d3edc87d5",
+    "bytes": 54684,
+    "triangles": 717
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/explorer-tent.glb",
+    "sha256": "e93d39828262522cfed720c8f628dcd9402469839760c195061db777b06ab2af",
+    "bytes": 115672,
+    "triangles": 1476
+   }
+  },
   "rebuiltFrom": "explorer-tent",
   "formerRecipe": "./assets/procedural/warlike/explorer-tent.json",
   "legacy": {
@@ -6347,6 +7164,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Pool"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/waterfall-rock.glb",
+    "sha256": "00a766e07b4a5e0c1b8e6fb10b9b18fa4c14de4c8eadd8406b31cdef70fd6ba5",
+    "triangles": 486
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/waterfall-rock.glb",
+    "sha256": "4a2d2e8b20ec3b3660eb7e32956c8e9bb67392aba6c80abb8d087a803227789b",
+    "bytes": 43336,
+    "triangles": 650
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/waterfall-rock.glb",
+    "sha256": "bab43639781cadabbc4bcb7b76e3424534f60db696856eb68c2dd4151880cedc",
+    "bytes": 95064,
+    "triangles": 1262
+   }
+  },
   "rebuiltFrom": "waterfall-rock",
   "formerRecipe": "./assets/procedural/warlike/waterfall-rock.json",
   "legacy": {
@@ -6392,6 +7228,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Cover"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/cover-wall.glb",
+    "sha256": "819b41075543b0f6529293233971a287b8f6df14c29938723e7ca3de740f21b8",
+    "triangles": 512
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/cover-wall.glb",
+    "sha256": "066f92de53aa5da90b8913dafa7b001d1d690076850ed754cbf32913a18a7fed",
+    "bytes": 64812,
+    "triangles": 885
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/cover-wall.glb",
+    "sha256": "381d58e7108bc10e5bddaa510cda0f00bcfc79602761dbae0df85f814499e5bf",
+    "bytes": 69984,
+    "triangles": 956
+   }
+  },
   "rebuiltFrom": "cover-wall",
   "formerRecipe": "./assets/procedural/warlike/cover-wall.json",
   "legacy": {
@@ -6437,6 +7292,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Blast"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/explosive-barrel.glb",
+    "sha256": "36529170a2989f8c28aeabb4ce05eea3aa575643848bbc53f9888253d87a4ace",
+    "triangles": 392
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/explosive-barrel.glb",
+    "sha256": "0dce8c399caafad70b358de24f0f85f63e51267c1ab9adb118594b84fecba6db",
+    "bytes": 29856,
+    "triangles": 459
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/explosive-barrel.glb",
+    "sha256": "6bdc5960636d08c337058b3ce2520f2020b091dc6de5fa1964a481643273ea32",
+    "bytes": 57876,
+    "triangles": 731
+   }
+  },
   "rebuiltFrom": "explosive-barrel",
   "formerRecipe": "./assets/procedural/warlike/explosive-barrel.json",
   "legacy": {
@@ -6484,6 +7358,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Launch"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/jump-pad.glb",
+    "sha256": "7f58af92996dca9ee55dc206c5e624367086d16bbccac4b3979eb0e756e50d50",
+    "triangles": 408
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/jump-pad.glb",
+    "sha256": "fbf28a211ac3d9846fe8c0132da83bae3911ef7ed344fc6185ba20eec9c125d1",
+    "bytes": 33088,
+    "triangles": 466
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/jump-pad.glb",
+    "sha256": "f03dbe4b993872e3b152b35f6d683efe2aed87b003c084c5b30a641b4fb9478b",
+    "bytes": 64220,
+    "triangles": 836
+   }
+  },
   "rebuiltFrom": "jump-pad",
   "formerRecipe": "./assets/procedural/warlike/jump-pad.json",
   "legacy": {
@@ -6531,6 +7424,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Content"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/metal-crate.glb",
+    "sha256": "59e34765581ce61119b6b7156f841e1de181159bde6218c5b9c844ee7bda57af",
+    "triangles": 704
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/metal-crate.glb",
+    "sha256": "a56088d724a5b2a92f54a439c6da475a6bfb9b4ca34f5e8435d793d2479ec56b",
+    "bytes": 89584,
+    "triangles": 1228
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/metal-crate.glb",
+    "sha256": "450f42dc6ef1f7ffcecf1dcd6f171cb84b9055f675278b4fce4947879974ff60",
+    "bytes": 91188,
+    "triangles": 1263
+   }
+  },
   "rebuiltFrom": "metal-crate",
   "formerRecipe": "./assets/procedural/warlike/metal-crate.json",
   "legacy": {
@@ -6577,6 +7489,25 @@ warlikeOriginalModels3d.push(...[
    "Socket_Bottom",
    "Socket_Top"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/ladder.glb",
+    "sha256": "1584c5352493e184f0bffbf00e37c073103ce51ba063c1adc9efe5ac86dc3b0d",
+    "triangles": 368
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/ladder.glb",
+    "sha256": "c7dee6bb57ec631e3d6f28ed3b465ec70df645149f86441b7057a55ed5b24ef0",
+    "bytes": 37452,
+    "triangles": 538
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/ladder.glb",
+    "sha256": "30437823f040c7566d4415ded067a348b4480cb2757fdf96129c185da61a653d",
+    "bytes": 68828,
+    "triangles": 920
+   }
+  },
   "rebuiltFrom": "ladder",
   "formerRecipe": "./assets/procedural/warlike/ladder.json",
   "legacy": {
@@ -6623,6 +7554,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Rider"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/moving-platform.glb",
+    "sha256": "32752db5c8095f70d349ac2524623f22d9ad2f00a968beeff93e5fbf6fbcbaf7",
+    "triangles": 624
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/moving-platform.glb",
+    "sha256": "d8b983b23c9ef515e084ce266a6ae7e0abdcee029ed8cac082de050a1cdeb34e",
+    "bytes": 68368,
+    "triangles": 973
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/moving-platform.glb",
+    "sha256": "a8482b9e99be8073e3891cfc622d4a7b6674e554878d24cc38a11a6c7ae257fd",
+    "bytes": 124584,
+    "triangles": 1694
+   }
+  },
   "rebuiltFrom": "moving-platform",
   "formerRecipe": "./assets/procedural/warlike/moving-platform.json",
   "legacy": {
@@ -6670,6 +7620,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Trigger"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/spike-trap.glb",
+    "sha256": "abfb7db8505eb6424e37308e36605360a8b576312a2c3d7d64b94322ae95063a",
+    "triangles": 1664
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/spike-trap.glb",
+    "sha256": "07a7c011782cdb56a63fd90280bb3cc547d42b9ce3c088e7cb8578743dc61c58",
+    "bytes": 101968,
+    "triangles": 1746
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/spike-trap.glb",
+    "sha256": "3cffe4c62952570375599d904914afd08793a198f7bb255ce2f4eddc4cb96891",
+    "bytes": 148396,
+    "triangles": 2259
+   }
+  },
   "rebuiltFrom": "spike-trap",
   "formerRecipe": "./assets/procedural/warlike/spike-trap.json",
   "legacy": {
@@ -6720,6 +7689,25 @@ warlikeOriginalModels3d.push(...[
    "Socket_Muzzle",
    "Socket_Sensor"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/turret-base.glb",
+    "sha256": "1bf018bba1616bd3a7a4e4e271aea9c7b039fe5626abf6d7e2895f0955f6d956",
+    "triangles": 384
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/turret-base.glb",
+    "sha256": "c039da0e97abc3a7befc54f2a21a8ca324b36709bb22bacfd162d70102b6ef4f",
+    "bytes": 40500,
+    "triangles": 544
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/turret-base.glb",
+    "sha256": "a690b7bedd28c5a594cfb9c92201115e39bd1283517742c983801a907ecb5426",
+    "bytes": 80784,
+    "triangles": 1004
+   }
+  },
   "rebuiltFrom": "turret-base",
   "formerRecipe": "./assets/procedural/warlike/turret-base.json",
   "legacy": {
@@ -6767,6 +7755,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Use"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/health-station.glb",
+    "sha256": "28467a2f54067b14ce05699179d0764adf8283cd5c28a50e5466494fdb8093b4",
+    "triangles": 412
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/health-station.glb",
+    "sha256": "31d93c5d9e95bae002c739b935808a04c91ab0fdaf249414c65821284712ecec",
+    "bytes": 35012,
+    "triangles": 489
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/health-station.glb",
+    "sha256": "d83923e330f75403e7516ab8662c4bc1f5d8d8147479fda0863b82caac0c5f4c",
+    "bytes": 61908,
+    "triangles": 792
+   }
+  },
   "rebuiltFrom": "health-station",
   "formerRecipe": "./assets/procedural/warlike/health-station.json",
   "legacy": {
@@ -6814,6 +7821,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Base"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/checkpoint-flag.glb",
+    "sha256": "5296838018533af7dc1bfa27c07777ca3675b8abf8ef8793cf294c927a30184e",
+    "triangles": 208
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/checkpoint-flag.glb",
+    "sha256": "f6a77946064790530a7c6cb82660d47b3a256c8f5099f6a85478017af800de20",
+    "bytes": 15108,
+    "triangles": 166
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/checkpoint-flag.glb",
+    "sha256": "d81fecdb0aefab8c89385be573a9ad3585a630e244d9167b5450443bec690218",
+    "bytes": 22216,
+    "triangles": 258
+   }
+  },
   "rebuiltFrom": "checkpoint-flag",
   "formerRecipe": "./assets/procedural/warlike/checkpoint-flag.json",
   "legacy": {
@@ -6860,6 +7886,25 @@ warlikeOriginalModels3d.push(...[
    "Socket_Top",
    "Socket_Ladder"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/scaffold-tower.glb",
+    "sha256": "aa4dd50d06b87e2d86f1dfbb4e5721f51f7927f5c8d5ad7e4b9c4078cd7711c4",
+    "triangles": 848
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/scaffold-tower.glb",
+    "sha256": "988dfca108440326f7202ad7d1ccbe94d82e73aa550458f962c34771f3c33248",
+    "bytes": 67448,
+    "triangles": 1096
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/scaffold-tower.glb",
+    "sha256": "2e5e2ab08b77e4f1d4e0ea0a27a7ca530d2b29ebbdcff2f49f5562cde1504652",
+    "bytes": 157872,
+    "triangles": 2172
+   }
+  },
   "rebuiltFrom": "scaffold-tower",
   "formerRecipe": "./assets/procedural/warlike/scaffold-tower.json",
   "legacy": {
@@ -6913,6 +7958,25 @@ warlikeOriginalModels3d.push(...[
    "Socket_Rally",
    "Socket_Roof"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/command-center.glb",
+    "sha256": "e03bb33e80a13e8c9fffc81cde5e4c663ad9080dd74b1a7ef671a48f8695f811",
+    "triangles": 1096
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/command-center.glb",
+    "sha256": "398068cd03f154e3c00aebf8f4e3bedfe6655a78f14a56a48a0f57714615bd9a",
+    "bytes": 138812,
+    "triangles": 1895
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/command-center.glb",
+    "sha256": "13d65fe440b638b058e79c4dead8163e1d6c0ab51bf349ed31e3872e49b7d5a2",
+    "bytes": 194740,
+    "triangles": 2598
+   }
+  },
   "rebuiltFrom": "command-center",
   "formerRecipe": "./assets/procedural/warlike/command-center.json",
   "legacy": {
@@ -6961,6 +8025,25 @@ warlikeOriginalModels3d.push(...[
    "Socket_Door",
    "Socket_Rally"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/barracks.glb",
+    "sha256": "980fa9597678236afcfeef22c201b9db444dd99e5e4ca05853922590a6210853",
+    "triangles": 800
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/barracks.glb",
+    "sha256": "ec6c1b744553672547682cd9c2ece5c7b43479aaee53246cc417dce37b32d02e",
+    "bytes": 111212,
+    "triangles": 1497
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/barracks.glb",
+    "sha256": "035f0dbc5e8921e16d79f94c5b39947deef4ccd2143f799a807a2e8995c8c335",
+    "bytes": 142152,
+    "triangles": 1921
+   }
+  },
   "rebuiltFrom": "barracks",
   "formerRecipe": "./assets/procedural/warlike/barracks.json",
   "legacy": {
@@ -7009,6 +8092,25 @@ warlikeOriginalModels3d.push(...[
    "Socket_Dropoff",
    "Socket_Hook"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/resource-depot.glb",
+    "sha256": "12806f9735f0087531107c6bcf828e3725c438be9d6e1769b4c36342f86c6278",
+    "triangles": 1088
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/resource-depot.glb",
+    "sha256": "9c9ff63ecd919bb23342e922fefa20d1f028f7c1b19976d9a6f7202f1aea6526",
+    "bytes": 114700,
+    "triangles": 1594
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/resource-depot.glb",
+    "sha256": "6833f742b9c09071f5e4fd065317fbc40fcdcdd1e42f5a6e765d52e43512e82b",
+    "bytes": 191072,
+    "triangles": 2500
+   }
+  },
   "rebuiltFrom": "resource-depot",
   "formerRecipe": "./assets/procedural/warlike/resource-depot.json",
   "legacy": {
@@ -7054,6 +8156,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Harvest"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/farm-field.glb",
+    "sha256": "f25bf6fda148fde943162c41e5d49db52ee42405b9616f3eeb454c283352b0bc",
+    "triangles": 2216
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/farm-field.glb",
+    "sha256": "d54d4d02770225ca3dbd4653091d9b6ab50b8f1ad9561d2e4a6bbca551a3e8fa",
+    "bytes": 188240,
+    "triangles": 3011
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/farm-field.glb",
+    "sha256": "54d5a585ef5ba43af537ab9c4bd970e3ea0af4bf3218648f5b77058d460a4808",
+    "bytes": 177872,
+    "triangles": 2838
+   }
+  },
   "rebuiltFrom": "farm-field",
   "formerRecipe": "./assets/procedural/warlike/farm-field.json",
   "legacy": {
@@ -7102,6 +8223,25 @@ warlikeOriginalModels3d.push(...[
    "Socket_Entrance",
    "Socket_Dropoff"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/gold-mine.glb",
+    "sha256": "31d3b3c1594aa21a321758b9d3102d9769296b78d7778ec1e1e2d762a4289788",
+    "triangles": 830
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/gold-mine.glb",
+    "sha256": "028642cde04c5bb8a454c434649388880c1142d08dd14822bec6ab31416f59e2",
+    "bytes": 71232,
+    "triangles": 1120
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/gold-mine.glb",
+    "sha256": "078d4e6d890e6b0b6a6cdd7702243796e759920addb920ef599c00da026f1239",
+    "bytes": 127588,
+    "triangles": 1778
+   }
+  },
   "rebuiltFrom": "gold-mine",
   "formerRecipe": "./assets/procedural/warlike/gold-mine.json",
   "legacy": {
@@ -7152,6 +8292,25 @@ warlikeOriginalModels3d.push(...[
    "Socket_Muzzle",
    "Socket_Door"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/defense-tower.glb",
+    "sha256": "60e80f0c8cb1ee69f4b18000df8cff8bbb3240fe55c53807b716df72c9c2a3bc",
+    "triangles": 1316
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/defense-tower.glb",
+    "sha256": "771c41629825573d2c0e2be62df68c4ffbd6382dfbccb0f63583896733d056a6",
+    "bytes": 91844,
+    "triangles": 1382
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/defense-tower.glb",
+    "sha256": "45e1dd014c59223f9561bb69095a8a24e312aafa6fc13dd0336f0d0d020c22c3",
+    "bytes": 135948,
+    "triangles": 1899
+   }
+  },
   "rebuiltFrom": "defense-tower",
   "formerRecipe": "./assets/procedural/warlike/defense-tower.json",
   "legacy": {
@@ -7197,6 +8356,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Walk"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/wall-segment.glb",
+    "sha256": "b3caa47310336d57f3baf6d462c0f2a6b65e216868327a7a2b2bc65e420508ec",
+    "triangles": 960
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/wall-segment.glb",
+    "sha256": "00167b5585effdd8dc5b3540ae3a4d24cc98705c1c352f862bb2c0566c2979db",
+    "bytes": 86608,
+    "triangles": 1275
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/wall-segment.glb",
+    "sha256": "d6c55fa61c6d08000292b932ecb2c27c7ddfac868885a479ba2b5c66c36cce7c",
+    "bytes": 153564,
+    "triangles": 2087
+   }
+  },
   "rebuiltFrom": "wall-segment",
   "formerRecipe": "./assets/procedural/warlike/wall-segment.json",
   "legacy": {
@@ -7245,6 +8423,25 @@ warlikeOriginalModels3d.push(...[
    "Socket_Passage",
    "Socket_Walk"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/wall-gate.glb",
+    "sha256": "31055f480645f66c501ee0749e31b7859de009e79c0bf883d2a52e77a0a2ea87",
+    "triangles": 1536
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/wall-gate.glb",
+    "sha256": "954429576418c00acad3a70b0a4f6e8267ba19c08a32992d86fec5d117f23ba1",
+    "bytes": 158808,
+    "triangles": 2328
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/wall-gate.glb",
+    "sha256": "0d738abb7da99493cd27765b328c99ee85a3e3899d9602ee9105e442dd32a908",
+    "bytes": 307468,
+    "triangles": 4133
+   }
+  },
   "rebuiltFrom": "wall-gate",
   "formerRecipe": "./assets/procedural/warlike/wall-gate.json",
   "legacy": {
@@ -7292,6 +8489,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Base"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/rally-flag.glb",
+    "sha256": "1ea6134d2ea31d9630584b778111a472a00805fc789108d51c129854db07ace2",
+    "triangles": 208
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/rally-flag.glb",
+    "sha256": "d68c3d57be12c407221a823045f952a5b235b300cf845b9881bc4ed3c12d8604",
+    "bytes": 43800,
+    "triangles": 497
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/rally-flag.glb",
+    "sha256": "d8e5dbb2510796ff81e82bc65fe9d761fa0affa5cbcd05463df89b90fae78c7d",
+    "bytes": 20272,
+    "triangles": 245
+   }
+  },
   "rebuiltFrom": "rally-flag",
   "formerRecipe": "./assets/procedural/warlike/rally-flag.json",
   "legacy": {
@@ -7376,6 +8592,25 @@ warlikeOriginalModels3d.push(...[
    "Socket_Gunner",
    "Socket_Smoke"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/tank.glb",
+    "sha256": "a4fa5f236c5db2495cb3dde9de865ef844eb5de10f07566781cc5151b655e62a",
+    "triangles": 8146
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/tank.glb",
+    "sha256": "faa6616b30bb2235a5b3c98bd5abc0a7c16edc20b1da5db1d1e7e23a056d19ce",
+    "bytes": 468524,
+    "triangles": 7738
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/tank.glb",
+    "sha256": "9c4f1ec844bb53c99e554d985135adde3b005caeace1413fa6f7440e32954279",
+    "bytes": 376748,
+    "triangles": 6506
+   }
+  },
   "rebuiltFrom": "medium-tank",
   "formerRecipe": "./assets/procedural/warlike/tank.json",
   "legacy": {
@@ -7437,6 +8672,25 @@ warlikeOriginalModels3d.push(...[
    "Socket_Cargo",
    "Socket_Tool"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/harvester-truck.glb",
+    "sha256": "3a6db91d5692adf0191cffffeb4b47712fe2d53dcf434cf12ccab227fcd77901",
+    "triangles": 4548
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/harvester-truck.glb",
+    "sha256": "e2c3b947d0bc5f91ee25b9b83a6afc51aff07bfc0cde3aaf0900a25036380105",
+    "bytes": 258416,
+    "triangles": 4167
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/harvester-truck.glb",
+    "sha256": "d4c0bf1afab7e1e41ec72f658650ee66f959f1556796f442b070d9d3307e5778",
+    "bytes": 324376,
+    "triangles": 4972
+   }
+  },
   "rebuiltFrom": "harvester-truck",
   "formerRecipe": "./assets/procedural/warlike/harvester-truck.json",
   "legacy": {
@@ -7502,6 +8756,25 @@ warlikeOriginalModels3d.push(...[
    "Socket_Muzzle",
    "Socket_Commander"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/apc.glb",
+    "sha256": "10326aa3e9e8efd4c7ae2b6b07150583a8e417d4cf882c328b1a0e61e495ddd5",
+    "triangles": 4732
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/apc.glb",
+    "sha256": "270843383fe519adfd849d5b388a84dac25f09fb0aee498ebed78474a55bc747",
+    "bytes": 281388,
+    "triangles": 4732
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/apc.glb",
+    "sha256": "c559d3f5484bb64bba0acdff02817f928e49e7cc05e15a25ebe670100e90fdde",
+    "bytes": 239724,
+    "triangles": 4204
+   }
+  },
   "rebuiltFrom": "apc-wheeled",
   "formerRecipe": "./assets/procedural/warlike/apc.json",
   "legacy": {
@@ -7563,6 +8836,25 @@ warlikeOriginalModels3d.push(...[
    "Socket_Driver",
    "Socket_Exhaust"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/artillery-gun.glb",
+    "sha256": "f43bb079be6ad9a9fcd674220583031c680d47612546195dfdf2e36273a10cbe",
+    "triangles": 2320
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/artillery-gun.glb",
+    "sha256": "e5d9a164403f45a76ce4bfffee2d5cc88a31626675a7c7d9287cbbe0c57ebcb7",
+    "bytes": 141660,
+    "triangles": 2320
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/artillery-gun.glb",
+    "sha256": "7af74b73d9600345313b6176c8d411019a3f44ff5f25a0647870c6aa1deced95",
+    "bytes": 126356,
+    "triangles": 2192
+   }
+  },
   "rebuiltFrom": "towed-howitzer",
   "formerRecipe": "./assets/procedural/warlike/artillery-gun.json",
   "legacy": {
@@ -7620,6 +8912,25 @@ warlikeOriginalModels3d.push(...[
    "Socket_Cargo",
    "Socket_Exhaust"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/scout-jeep.glb",
+    "sha256": "6467ce11e120c7dbc2924179868f4ce0c5b34d0044227e089428369f48445a69",
+    "triangles": 6494
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/scout-jeep.glb",
+    "sha256": "f24bd64c895adcedcd7bd329f1e3a17bf341e476a2ede3c6c5ae45c9f3f87442",
+    "bytes": 329480,
+    "triangles": 5838
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/scout-jeep.glb",
+    "sha256": "396edbe6092cc800f5d85deff7f58a52fd8dcc21dd4897e8ba4b9e39836e2301",
+    "bytes": 295672,
+    "triangles": 5422
+   }
+  },
   "rebuiltFrom": "military-jeep",
   "formerRecipe": "./assets/procedural/warlike/scout-jeep.json",
   "legacy": {
@@ -7679,6 +8990,25 @@ warlikeOriginalModels3d.push(...[
    "Socket_Hoist",
    "Socket_Exhaust"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/helicopter.glb",
+    "sha256": "40117dc0853fb8874ca563d0cfff07f9652786ff7d5634218ff11c2de44eb057",
+    "triangles": 4360
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/helicopter.glb",
+    "sha256": "571a8f0561422cc910c5b5da2f232bb64f7f72a654388f6af63edb653e0864d5",
+    "bytes": 234664,
+    "triangles": 4104
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/helicopter.glb",
+    "sha256": "524929da14d2a6bf13a8d553726246e0978c1a0d18e31fbd9a6174c3774ef888",
+    "bytes": 217628,
+    "triangles": 3912
+   }
+  },
   "rebuiltFrom": "transport-helicopter",
   "formerRecipe": "./assets/procedural/warlike/helicopter.json",
   "legacy": {
@@ -7732,6 +9062,25 @@ warlikeOriginalModels3d.push(...[
    "Socket_Passengers",
    "Socket_Cargo"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/motorbike.glb",
+    "sha256": "136389bb0c05e37610f744fae591a015342e22e488ffaa2673acda85b788c7c1",
+    "triangles": 4296
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/motorbike.glb",
+    "sha256": "6a4c9c895b25c0129787ca6253ade237e3141ebd13f38cce142e2ebf2ade2d61",
+    "bytes": 231360,
+    "triangles": 4144
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/motorbike.glb",
+    "sha256": "7fbfcaae3661abd911ed7a55ffc193e7b42b68fa2fb74a637f2a1cd8601b57cb",
+    "bytes": 170112,
+    "triangles": 3088
+   }
+  },
   "rebuiltFrom": "military-motorbike",
   "formerRecipe": "./assets/procedural/warlike/motorbike.json",
   "legacy": {
@@ -7797,6 +9146,25 @@ warlikeOriginalModels3d.push(...[
    "Socket_Light_L",
    "Socket_Light_R"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/sports-car.glb",
+    "sha256": "20b2a4c49d4e908c5f66de6caaa1a8ce7bf977137dc2c63eb7d85b7eed3997a2",
+    "triangles": 4128
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/sports-car.glb",
+    "sha256": "97b03965c8ee87a1dfcd98b06a07f469f7ace722a40409677b6a196661fe9811",
+    "bytes": 249780,
+    "triangles": 4126
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/sports-car.glb",
+    "sha256": "be850ec2b501e3a4faba6a1e4ec6767e171d7d89aeb17b8871617be5b6fad90a",
+    "bytes": 188892,
+    "triangles": 3270
+   }
+  },
   "rebuiltFrom": "coupe",
   "formerRecipe": "./assets/procedural/warlike/sports-car.json",
   "legacy": {
@@ -7859,6 +9227,25 @@ warlikeOriginalModels3d.push(...[
    "Socket_Camera_Cockpit",
    "Socket_Tow"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/farm-tractor.glb",
+    "sha256": "ab013b9d410d95f2ab14d5f072b2991f092afd56afbecbbeb175a4b9504cf928",
+    "triangles": 2948
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/farm-tractor.glb",
+    "sha256": "4f8b958a426a855364db447d51d7ae52428797cceb7e66535d47ba251bc7eb51",
+    "bytes": 199012,
+    "triangles": 2948
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/farm-tractor.glb",
+    "sha256": "9afce1828ad39a5e4c9247708d6ff38d7d7e45417ba9091cac3894d28e31daff",
+    "bytes": 145096,
+    "triangles": 2292
+   }
+  },
   "rebuiltFrom": "farm-tractor",
   "formerRecipe": "./assets/procedural/warlike/farm-tractor.json",
   "legacy": {
@@ -7922,6 +9309,25 @@ warlikeOriginalModels3d.push(...[
    "Socket_Exhaust",
    "Socket_Tow"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/city-bus.glb",
+    "sha256": "cf924a6646a0c183f0fa4f66e2d308638a005d6c443a1cf0e342b436db59565b",
+    "triangles": 3648
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/city-bus.glb",
+    "sha256": "1cf62ef7dc4b89efc4746b82a710d334fb9af2aa47cd8953c231fbe546c89c20",
+    "bytes": 235384,
+    "triangles": 3612
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/city-bus.glb",
+    "sha256": "066f4398e22cf5025dd0128c9a46262145aa7e05b2639a20d5afc6e544291758",
+    "bytes": 203616,
+    "triangles": 3260
+   }
+  },
   "rebuiltFrom": "city-bus",
   "formerRecipe": "./assets/procedural/warlike/city-bus.json",
   "legacy": {
@@ -7989,6 +9395,25 @@ warlikeOriginalModels3d.push(...[
    "Socket_Exhaust",
    "Socket_Tow"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/delivery-van.glb",
+    "sha256": "b7101b4988cbe6cd32930c877452f0793f48cb95747eaa482aa78626840e2123",
+    "triangles": 3264
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/delivery-van.glb",
+    "sha256": "22618d018482ecfc9767b502369e66d95e8a924df229ccee416b74aa9f445c47",
+    "bytes": 209296,
+    "triangles": 3188
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/delivery-van.glb",
+    "sha256": "ba5adf85c09a9f63adbfdf7c9b3367b76d83552f31ef27cec413d908ecc33fbc",
+    "bytes": 155692,
+    "triangles": 2600
+   }
+  },
   "rebuiltFrom": "delivery-van",
   "formerRecipe": "./assets/procedural/warlike/delivery-van.json",
   "legacy": {
@@ -8049,6 +9474,25 @@ warlikeOriginalModels3d.push(...[
    "Socket_Light_L",
    "Socket_Light_R"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/forklift.glb",
+    "sha256": "b2f3064d289fb6cdfc29e6d1366f64a9aaa238a2bb7106fa7116a56e5825164b",
+    "triangles": 1524
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/forklift.glb",
+    "sha256": "cb45c6607cdee717a8edb45a6af05ff02e1af12ec35827789fcf613621faa516",
+    "bytes": 91584,
+    "triangles": 1316
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/forklift.glb",
+    "sha256": "b418aca12ae190f13f7f2c824f62bb8a09f44652dd4cb76aede7bd954d40bce9",
+    "bytes": 73188,
+    "triangles": 1208
+   }
+  },
   "rebuiltFrom": "forklift",
   "formerRecipe": "./assets/procedural/warlike/forklift.json",
   "legacy": {
@@ -8104,6 +9548,25 @@ warlikeOriginalModels3d.push(...[
    "Socket_Passengers",
    "Socket_Cargo"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/quad-bike.glb",
+    "sha256": "48ebf58b47079817599b1e5d3fc9577016b6b936606afd7f5342101147e03e49",
+    "triangles": 4792
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/quad-bike.glb",
+    "sha256": "621dcf5bd6275194c42152bc9ac0e6335a3503a0e7254ce960a16d70f285ad28",
+    "bytes": 270400,
+    "triangles": 4792
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/quad-bike.glb",
+    "sha256": "fd52c91569b7d4daa2110d044ba32444273eb3f0ee1039605a804eb992ed6be6",
+    "bytes": 227772,
+    "triangles": 4168
+   }
+  },
   "rebuiltFrom": "military-quad",
   "formerRecipe": "./assets/procedural/warlike/quad-bike.json",
   "legacy": {
@@ -8169,6 +9632,25 @@ warlikeOriginalModels3d.push(...[
    "Socket_Light_L",
    "Socket_Light_R"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/rusty-pickup.glb",
+    "sha256": "c905980cfa49a5bf94c5690173b75ed8a25e216b099dd08a50d73b94049e1a48",
+    "triangles": 3934
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/rusty-pickup.glb",
+    "sha256": "afe66052afc6f5346b45517fe733af939f8f8d1398391b5e9746a83e033a82aa",
+    "bytes": 234724,
+    "triangles": 3870
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/rusty-pickup.glb",
+    "sha256": "67f32d0547a83d1a7e355c1c0f0bd81c17ace50bbd846bda6c5e9f48512b3017",
+    "bytes": 174816,
+    "triangles": 3012
+   }
+  },
   "rebuiltFrom": "pickup-single",
   "formerRecipe": "./assets/procedural/warlike/rusty-pickup.json",
   "legacy": {
@@ -8223,6 +9705,25 @@ warlikeOriginalModels3d.push(...[
    "Socket_Mooring",
    "Socket_Waterline"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/rowboat.glb",
+    "sha256": "65bbe67b87eed43ca7a4aa65272e2015af625346a51638756062d68a44773361",
+    "triangles": 1121
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/rowboat.glb",
+    "sha256": "6bd914f62095fce3801462388ddade265c30d2652ac86c50761526fa3335e861",
+    "bytes": 65916,
+    "triangles": 1121
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/rowboat.glb",
+    "sha256": "bfa20fafa43c884d5163786d5db51159c34d75942e97ce94745d44aaeea9fc51",
+    "bytes": 54476,
+    "triangles": 1001
+   }
+  },
   "rebuiltFrom": "rowboat",
   "formerRecipe": "./assets/procedural/warlike/rowboat.json",
   "legacy": {
@@ -8277,6 +9778,25 @@ warlikeOriginalModels3d.push(...[
    "Socket_Waterline",
    "Socket_Masthead"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/survival-raft.glb",
+    "sha256": "027aad9d6c1acba35506dcaede049a56003f466786aa09ef564eac87f6dfe667",
+    "triangles": 1780
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/survival-raft.glb",
+    "sha256": "5cccf3cb5165baf697c434a02712865734c59b97f836602e1520a2a30b8c05e8",
+    "bytes": 90296,
+    "triangles": 1780
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/survival-raft.glb",
+    "sha256": "1966902db39cba25c52c68fe84bea9f25a7204f714d31c43d2ed4b536ae5def5",
+    "bytes": 81752,
+    "triangles": 1708
+   }
+  },
   "rebuiltFrom": "survival-raft",
   "formerRecipe": "./assets/procedural/warlike/survival-raft.json",
   "legacy": {
@@ -8322,6 +9842,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Cover"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/sandbag-wall.glb",
+    "sha256": "4211822135a6c4bda1dc205bed1936d807f2b0aed084d001d1cad3c242caa12b",
+    "triangles": 588
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/sandbag-wall.glb",
+    "sha256": "42c2e264cae2cec9432bcfe5ab4bc2279e2ff91dc84a70d935d5bb27bd442387",
+    "bytes": 26616,
+    "triangles": 546
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/sandbag-wall.glb",
+    "sha256": "573b197fb7c4940830f14185265b8a97035ea4ff8aa1c36b622b88c60ed4237c",
+    "bytes": 35224,
+    "triangles": 504
+   }
+  },
   "rebuiltFrom": "sandbag-wall",
   "formerRecipe": "./assets/procedural/warlike/sandbag-wall.json",
   "legacy": {
@@ -8367,6 +9906,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Cover"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/concrete-barrier.glb",
+    "sha256": "3dda0f0edc3a0ae146c72178d6299dc578eb670b51709c19e4e3e687777002d3",
+    "triangles": 320
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/concrete-barrier.glb",
+    "sha256": "90d127b2c30a5b47fab6d42f8780a9bcf9031ee109e465baf4b48dd3f70cbb30",
+    "bytes": 25908,
+    "triangles": 347
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/concrete-barrier.glb",
+    "sha256": "60c324233b3c0da98b121682803e5631141af1039dab41633859dcc995df3922",
+    "bytes": 60812,
+    "triangles": 766
+   }
+  },
   "rebuiltFrom": "concrete-barrier",
   "formerRecipe": "./assets/procedural/warlike/concrete-barrier.json",
   "legacy": {
@@ -8415,6 +9973,25 @@ warlikeOriginalModels3d.push(...[
    "Socket_Guard",
    "Socket_Ladder"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/watchtower.glb",
+    "sha256": "0a57df2d308ea086d8a338b62b27a9e47a014553fdf25e7fd1bd31838929014a",
+    "triangles": 996
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/watchtower.glb",
+    "sha256": "765b5d641d726b2872e8cdf19c1f490c49fa9b6153be6bf1d04efe8b578157a7",
+    "bytes": 87900,
+    "triangles": 1346
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/watchtower.glb",
+    "sha256": "39a401de2c3da07290ed1fcafe4d8fc9bb1baf38604e3e34effc38c361d8cde0",
+    "bytes": 126404,
+    "triangles": 1810
+   }
+  },
   "rebuiltFrom": "watchtower",
   "formerRecipe": "./assets/procedural/warlike/watchtower.json",
   "legacy": {
@@ -8462,6 +10039,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Content"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/ammo-box.glb",
+    "sha256": "992947fb25649f3d6e82a366d9cb980abc420c5fb1fa98fc6dd8f8840ee09495",
+    "triangles": 464
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/ammo-box.glb",
+    "sha256": "65e9e4439000dd6f9ab34ea7b4c30c4fdaa6b784fbdac6d09dfa439dd09d3bc6",
+    "bytes": 42788,
+    "triangles": 585
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/ammo-box.glb",
+    "sha256": "b7ba4dea2e203d4d797f3114c581a3aec8444c03c907e0f9b2ad799bb261bbb3",
+    "bytes": 42072,
+    "triangles": 630
+   }
+  },
   "rebuiltFrom": "ammo-box",
   "formerRecipe": "./assets/procedural/warlike/ammo-box.json",
   "legacy": {
@@ -8507,6 +10103,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Top"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/barbed-wire-fence.glb",
+    "sha256": "c2fdcbfe166295648437bedcddb26a5875239c4c65e1123cdb62ce10ce460d07",
+    "triangles": 3064
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/barbed-wire-fence.glb",
+    "sha256": "97764473f9e492f7e62e255cb81b2ce1a379759f23850193dfd5d4928897220f",
+    "bytes": 193336,
+    "triangles": 3320
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/barbed-wire-fence.glb",
+    "sha256": "2328e03388d53bb49df56cad32aa9499d3a572dea7f4c888b590875f432ab706",
+    "bytes": 244284,
+    "triangles": 3894
+   }
+  },
   "rebuiltFrom": "barbed-wire-fence",
   "formerRecipe": "./assets/procedural/warlike/barbed-wire-fence.json",
   "legacy": {
@@ -8553,6 +10168,25 @@ warlikeOriginalModels3d.push(...[
    "Socket_Firing",
    "Socket_Door"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/field-bunker.glb",
+    "sha256": "96968d5f0bd2149964b6eda4e5c4c01c291f69f1d1cbb9c1090121d645ec54dc",
+    "triangles": 498
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/field-bunker.glb",
+    "sha256": "7fc70aae978abdf7edeba67e2edb0722c9f9fd039c2edfc1bda492ad3f724172",
+    "bytes": 36000,
+    "triangles": 569
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/field-bunker.glb",
+    "sha256": "492d842b9b5af150eb57ce5b96f8035dc816fe7e1b3968632b5c3208331d9de1",
+    "bytes": 80944,
+    "triangles": 1063
+   }
+  },
   "rebuiltFrom": "field-bunker",
   "formerRecipe": "./assets/procedural/warlike/field-bunker.json",
   "legacy": {
@@ -8600,6 +10234,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Base"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/flag-pole.glb",
+    "sha256": "374962a21c0e05f886063bf78be194bfa2f2b1f2cb5305ff5fbcd7ea6cfdcb07",
+    "triangles": 236
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/flag-pole.glb",
+    "sha256": "65cf5e320d1b152201797dc4bd8a06f45846be2062dc454e0fd091567d74fe71",
+    "bytes": 25444,
+    "triangles": 310
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/flag-pole.glb",
+    "sha256": "4b2422ccc81f847aac8fae2167e6a1ccc0e4b156ee1342c5d091fac47458afa2",
+    "bytes": 23176,
+    "triangles": 278
+   }
+  },
   "rebuiltFrom": "flag-pole",
   "formerRecipe": "./assets/procedural/warlike/flag-pole.json",
   "legacy": {
@@ -8645,6 +10298,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Blast"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/fuel-drum.glb",
+    "sha256": "8b89362b018c5ee5097ba38b184089296e098ef4feea7d3ce12a440aa39d2930",
+    "triangles": 328
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/fuel-drum.glb",
+    "sha256": "d2fbafc000fe536ccbe27965c0848f08c054c60c22d4addeadbf80137188dbc0",
+    "bytes": 31204,
+    "triangles": 429
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/fuel-drum.glb",
+    "sha256": "1648748876b08216d0cc3e10b09d0c7eefd2c6c91ef2a62061a98d88af416661",
+    "bytes": 47564,
+    "triangles": 597
+   }
+  },
   "rebuiltFrom": "fuel-drum",
   "formerRecipe": "./assets/procedural/warlike/fuel-drum.json",
   "legacy": {
@@ -8692,6 +10364,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Operator"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/radio-antenna.glb",
+    "sha256": "3fd72e97311dd84afdab838beda1f2d07e8700b1d918dc436b0292d7c010f28b",
+    "triangles": 384
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/radio-antenna.glb",
+    "sha256": "274730d27e62da397bae4db1d728c2087cf6d291388a50a7b7a39f7a5ee5756b",
+    "bytes": 44524,
+    "triangles": 600
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/radio-antenna.glb",
+    "sha256": "57a7e2878f1f2b8b74f544a44510781c7d3f7630c33db7962aeece7104d4700e",
+    "bytes": 68980,
+    "triangles": 873
+   }
+  },
   "rebuiltFrom": "radio-antenna",
   "formerRecipe": "./assets/procedural/warlike/radio-antenna.json",
   "legacy": {
@@ -8740,6 +10431,25 @@ warlikeOriginalModels3d.push(...[
    "Socket_Door",
    "Socket_Smoke"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/town-house.glb",
+    "sha256": "bb004f38017f78c9324596ecb5892fbd8600513ecb1e9e4711b473779ccf4249",
+    "triangles": 1360
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/town-house.glb",
+    "sha256": "9a34eac64d1bb4fe430eab9fc2d314f29fab1fdebbfbf01c4af8b7ca310f42cb",
+    "bytes": 92208,
+    "triangles": 1437
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/town-house.glb",
+    "sha256": "493afc990adc9ab9fd594d2373c9e077030e974c802b0f8ef6455eee07935c20",
+    "bytes": 239200,
+    "triangles": 3269
+   }
+  },
   "rebuiltFrom": "town-house",
   "formerRecipe": "./assets/procedural/warlike/town-house.json",
   "legacy": {
@@ -8785,6 +10495,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Light"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/street-lamp.glb",
+    "sha256": "1a288a47a8de720c4180977441e71260b7002541b5a634739bbee02250c229d6",
+    "triangles": 212
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/street-lamp.glb",
+    "sha256": "e73ac29c38e0cc9961af703d2c5eede956f29955bbad263b44dd444b6724404c",
+    "bytes": 13328,
+    "triangles": 212
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/street-lamp.glb",
+    "sha256": "2d107d266b2535ab1ccb19de128bf5ef11e1eab90146975ba5375c0074aafbb7",
+    "bytes": 17788,
+    "triangles": 234
+   }
+  },
   "rebuiltFrom": "street-lamp",
   "formerRecipe": "./assets/procedural/warlike/street-lamp.json",
   "legacy": {
@@ -8830,6 +10559,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Seat"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/park-bench.glb",
+    "sha256": "f000c84d41833bd8ee30a6f28be0ece818e3b7571eeeb1a706e313734016a5c2",
+    "triangles": 576
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/park-bench.glb",
+    "sha256": "dfb8ecb47f997bc8dc95e7a7ce37ce6efdb98e681f5c8c537158c1bb5608bfbf",
+    "bytes": 62508,
+    "triangles": 878
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/park-bench.glb",
+    "sha256": "2c4ea1f90609b6cfa99187f0bdf5280413f861cdb7095617abbefef72ffe6942",
+    "bytes": 128320,
+    "triangles": 1696
+   }
+  },
   "rebuiltFrom": "park-bench",
   "formerRecipe": "./assets/procedural/warlike/park-bench.json",
   "legacy": {
@@ -8877,6 +10625,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Content"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/trash-bin.glb",
+    "sha256": "e797b68a746303631b6efaaeafc5ef433eabf376639f8f3882c2ec8302f43b4f",
+    "triangles": 656
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/trash-bin.glb",
+    "sha256": "ffcaf33820bf558f32511412a1ce328fcd77c0bfc37f238a44278c50f1071b11",
+    "bytes": 74280,
+    "triangles": 1033
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/trash-bin.glb",
+    "sha256": "4bb4de941a8233eb864121cfe94376a12bbf536ea0740879b3b915b632797cae",
+    "bytes": 106424,
+    "triangles": 1433
+   }
+  },
   "rebuiltFrom": "trash-bin",
   "formerRecipe": "./assets/procedural/warlike/trash-bin.json",
   "legacy": {
@@ -8922,6 +10689,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Hose"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/fire-hydrant.glb",
+    "sha256": "4df06c3d7f16c5af92c140a91124ed190cc65319132cba84d7721baddab9649f",
+    "triangles": 240
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/fire-hydrant.glb",
+    "sha256": "ef09504a6b35f7aafe527aa32ffe9f8cdf864181cf082a51a842a5395a0ead42",
+    "bytes": 13108,
+    "triangles": 240
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/fire-hydrant.glb",
+    "sha256": "2bf2bcffc5c4433bd7fd59fbb6efaa45960f79af072a74459df487f7475ae386",
+    "bytes": 20656,
+    "triangles": 270
+   }
+  },
   "rebuiltFrom": "fire-hydrant",
   "formerRecipe": "./assets/procedural/warlike/fire-hydrant.json",
   "legacy": {
@@ -8967,6 +10753,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Top"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/traffic-cone.glb",
+    "sha256": "8d489a4dce1daf73c70012f8a9b52e051e0d69427f494992668a24e9bfa09868",
+    "triangles": 172
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/traffic-cone.glb",
+    "sha256": "3efca9c050a0472feaef67445280da4aef482538a6c160b3dd601ab69034f642",
+    "bytes": 25244,
+    "triangles": 313
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/traffic-cone.glb",
+    "sha256": "ff0ca791c08e9cd42dca32a740d86bd4ef15583140faf8eb44a2e376f79190b5",
+    "bytes": 26772,
+    "triangles": 327
+   }
+  },
   "rebuiltFrom": "traffic-cone",
   "formerRecipe": "./assets/procedural/warlike/traffic-cone.json",
   "legacy": {
@@ -9013,6 +10818,25 @@ warlikeOriginalModels3d.push(...[
    "Socket_Wait",
    "Socket_Bus"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/bus-stop.glb",
+    "sha256": "ced98d131c5a0f8a08791d856af9c89ff8071f1043533782813dfa3abb8081e4",
+    "triangles": 648
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/bus-stop.glb",
+    "sha256": "931ae6ceb86b1e7c493c6cebb59cb78dc40a9cf24fcf0e4885908a8b31ff6ad5",
+    "bytes": 46332,
+    "triangles": 703
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/bus-stop.glb",
+    "sha256": "67372745c819e67f22e222a69b5ffeb6a7a72852144488455d7e6e2d34dc4aae",
+    "bytes": 114836,
+    "triangles": 1516
+   }
+  },
   "rebuiltFrom": "bus-stop",
   "formerRecipe": "./assets/procedural/warlike/bus-stop.json",
   "legacy": {
@@ -9081,6 +10905,25 @@ warlikeOriginalModels3d.push(...[
    "Socket_Light_L",
    "Socket_Light_R"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/compact-car.glb",
+    "sha256": "b87fba2af2f6892cd9317dc02e3da9705743deb27cf6afa50de7088ebcef3c38",
+    "triangles": 4240
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/compact-car.glb",
+    "sha256": "237a5aaaa7ad8cabf8780f806a9ba99db1b1aa5f67c4b3af547f096a6e17879e",
+    "bytes": 222256,
+    "triangles": 3614
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/compact-car.glb",
+    "sha256": "b768dbc52c84960e32d7bedb6e09050a2de2f6efbf2954dc9f0c395a1d94d299",
+    "bytes": 183036,
+    "triangles": 3218
+   }
+  },
   "rebuiltFrom": "city-car",
   "formerRecipe": "./assets/procedural/warlike/compact-car.json",
   "legacy": {
@@ -9143,6 +10986,25 @@ warlikeOriginalModels3d.push(...[
    "Socket_Cargo",
    "Socket_Passengers"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/military-truck.glb",
+    "sha256": "595a89b6992474ddc1d1bb26b0b625161e0f77d998e7d9965341fd7c4b992bf4",
+    "triangles": 10602
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/military-truck.glb",
+    "sha256": "b7ab8e3ef1125a49a99b9374ec739ef0350c8601ce84e802f2df572d99355e52",
+    "bytes": 567332,
+    "triangles": 9978
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/military-truck.glb",
+    "sha256": "f3f56a542b8f5ad1bca3c08351088b5091cff13659694f8e3f5cd9922495b145",
+    "bytes": 471912,
+    "triangles": 8546
+   }
+  },
   "rebuiltFrom": "transport-truck",
   "formerRecipe": "./assets/procedural/warlike/military-truck.json",
   "legacy": {
@@ -9206,6 +11068,25 @@ warlikeOriginalModels3d.push(...[
    "Socket_Cargo",
    "Socket_Exhaust"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/patrol-4x4.glb",
+    "sha256": "f7d240752bc89f354463ec383d9ad259a571a9d6a68e39c8bdbb5c657a0aaef8",
+    "triangles": 7788
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/patrol-4x4.glb",
+    "sha256": "7d39b829bb3a8e844238fffbb6bd927d8d32b1c3d844b292ebb56fc97fa52054",
+    "bytes": 439284,
+    "triangles": 7692
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/patrol-4x4.glb",
+    "sha256": "1ec1c5636d1db225baef11484f870c1034cc64764756064ec8ce9413f00fabae",
+    "bytes": 408068,
+    "triangles": 7316
+   }
+  },
   "rebuiltFrom": "light-tactical-vehicle",
   "formerRecipe": "./assets/procedural/warlike/patrol-4x4.json",
   "legacy": {
@@ -9271,6 +11152,25 @@ warlikeOriginalModels3d.push(...[
    "Socket_Muzzle",
    "Socket_Backblast"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/rocket-launcher.glb",
+    "sha256": "8d6d62e7804d28803756d9c32d5d46f814a84a1a63aef56a44262fa29edba3bf",
+    "triangles": 9620
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/rocket-launcher.glb",
+    "sha256": "8ea1f162c8a84217a8dc4d421cb286aef4abcbdb83714253957389fd34bddd7e",
+    "bytes": 448376,
+    "triangles": 8036
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/rocket-launcher.glb",
+    "sha256": "01f96d0588df2859f07ef075fc75065280df21003387b46ae0ee8dc1f33e4df9",
+    "bytes": 434736,
+    "triangles": 8036
+   }
+  },
   "rebuiltFrom": "rocket-launcher-truck",
   "formerRecipe": "./assets/procedural/warlike/rocket-launcher.json",
   "legacy": {
@@ -9337,6 +11237,25 @@ warlikeOriginalModels3d.push(...[
    "Socket_Hose",
    "Socket_Cargo"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/fuel-tanker.glb",
+    "sha256": "8e90f7d000583265f44a5992e0f1ab4ac9f655eca6ee91902c26e2e9cc80df47",
+    "triangles": 10332
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/fuel-tanker.glb",
+    "sha256": "29a4f4106e4597a710b726f9284e0ebb7c7bf21b24dc92b6091466df0ef903d2",
+    "bytes": 535396,
+    "triangles": 9804
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/fuel-tanker.glb",
+    "sha256": "e10143141d99cd22b828737a8294085e53c1decff2bac9d836428593d0fbca98",
+    "bytes": 521876,
+    "triangles": 9804
+   }
+  },
   "rebuiltFrom": "tanker-truck",
   "formerRecipe": "./assets/procedural/warlike/fuel-tanker.json",
   "legacy": {
@@ -9406,6 +11325,25 @@ warlikeOriginalModels3d.push(...[
    "Socket_Smoke",
    "Socket_Sensor"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/armored-car.glb",
+    "sha256": "142d263467cee5195a9c1413ed36f8d283dd44505bbefa95410e92b1e3821738",
+    "triangles": 5270
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/armored-car.glb",
+    "sha256": "8d533df71aaa8ec39d8b1e37eeaaec8547feccf35df9b3f782f824e45b1ec1cb",
+    "bytes": 310240,
+    "triangles": 5270
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/armored-car.glb",
+    "sha256": "9ec0d993cc29d18c91141590489d4c849bc24b0c89714b6dfee663d35c984b57",
+    "bytes": 294332,
+    "triangles": 5222
+   }
+  },
   "rebuiltFrom": "recon-armor",
   "formerRecipe": "./assets/procedural/warlike/armored-car.json",
   "legacy": {
@@ -9461,6 +11399,25 @@ warlikeOriginalModels3d.push(...[
    "Socket_Gunner",
    "Socket_Exhaust"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/attack-helicopter.glb",
+    "sha256": "857e4f8fcb2ce999a051869572976f09f9b05b17132b6d9eb7448ef1325c7653",
+    "triangles": 4008
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/attack-helicopter.glb",
+    "sha256": "bf214860e49ee1f1b9f360c1d272411f6872e1858d0af294d912720f845ce359",
+    "bytes": 210308,
+    "triangles": 3872
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/attack-helicopter.glb",
+    "sha256": "dd18d1123580d06765c9a09c27c38a93d831d243e06203500b6f8082537ecc25",
+    "bytes": 178984,
+    "triangles": 3368
+   }
+  },
   "rebuiltFrom": "attack-helicopter",
   "formerRecipe": "./assets/procedural/warlike/attack-helicopter.json",
   "legacy": {
@@ -9518,6 +11475,25 @@ warlikeOriginalModels3d.push(...[
    "Socket_Exhaust",
    "Socket_Muzzle"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/fighter-jet.glb",
+    "sha256": "02860258833659b1538083390c8e0910cfbab9574e05f83bba4e974ea9ab4db2",
+    "triangles": 4768
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/fighter-jet.glb",
+    "sha256": "68d87969b80bb90e14c05eae79a90a7016ac1595607da5144eed647efe378350",
+    "bytes": 233172,
+    "triangles": 4024
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/fighter-jet.glb",
+    "sha256": "279f41072a2ce00609676ddc155d41b6e3d3d171029d6e7c7654ab33ea1e69fb",
+    "bytes": 202552,
+    "triangles": 3528
+   }
+  },
   "rebuiltFrom": "fighter-jet",
   "formerRecipe": "./assets/procedural/warlike/fighter-jet.json",
   "legacy": {
@@ -9583,6 +11559,25 @@ warlikeOriginalModels3d.push(...[
    "Socket_Wake",
    "Socket_Exhaust"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/patrol-boat.glb",
+    "sha256": "5eaa47201847a374ebf518b79ec7ee362260034483e6c9830cc009696060dcd2",
+    "triangles": 3394
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/patrol-boat.glb",
+    "sha256": "a59cc0806271b9fb839dca654af56354796d62867498cfcc03d00e88c1e9f2d6",
+    "bytes": 199556,
+    "triangles": 3394
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/patrol-boat.glb",
+    "sha256": "7cac45aba0d28b511c6e8c4e44741e383849851c85931ed692c1c4b0a38b3f34",
+    "bytes": 176216,
+    "triangles": 3102
+   }
+  },
   "rebuiltFrom": "patrol-boat",
   "formerRecipe": "./assets/procedural/warlike/patrol-boat.json",
   "legacy": {
@@ -9651,6 +11646,25 @@ warlikeOriginalModels3d.push(...[
    "Socket_Light_L",
    "Socket_Light_R"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/taxi.glb",
+    "sha256": "b5ce5ff8fb7de0e27caf3aa56f2945c04c606f8035f853e7d169d0c41593be90",
+    "triangles": 4312
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/taxi.glb",
+    "sha256": "c25838e71b5997500468c742a7c121c4f014c1ee763dd2aa542c14c5c521ec7f",
+    "bytes": 254808,
+    "triangles": 4178
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/taxi.glb",
+    "sha256": "af4a67cb7d18dd3037047b5b87592d0d890844067d0f9138c4b7da42be6c1525",
+    "bytes": 240404,
+    "triangles": 4178
+   }
+  },
   "rebuiltFrom": "compact-sedan",
   "formerRecipe": "./assets/procedural/warlike/taxi.json",
   "legacy": {
@@ -9719,6 +11733,25 @@ warlikeOriginalModels3d.push(...[
    "Socket_Light_L",
    "Socket_Light_R"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/police-car.glb",
+    "sha256": "39815b781c418a9910c1ba92d9dc727592bf9871169492046f8027dfda8a92f9",
+    "triangles": 4504
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/police-car.glb",
+    "sha256": "36a5a9baebe346bc807fa7aa14149651a824b996bf3262c99c52ee7418dc3ec8",
+    "bytes": 256588,
+    "triangles": 4240
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/police-car.glb",
+    "sha256": "e8450e800bf48702268297d236455a38ac6af9051ae4b29eca7388480b1b85ef",
+    "bytes": 195572,
+    "triangles": 3384
+   }
+  },
   "rebuiltFrom": "family-sedan",
   "formerRecipe": "./assets/procedural/warlike/police-car.json",
   "legacy": {
@@ -9781,6 +11814,25 @@ warlikeOriginalModels3d.push(...[
    "Socket_Cargo",
    "Socket_Exhaust"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/ambulance.glb",
+    "sha256": "94aa7fe0a459a1247e0e2c7e956ad2499a6a6781285fbc2095d28ffdb5e159b4",
+    "triangles": 8234
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/ambulance.glb",
+    "sha256": "4b58674f544624ecdef099361188972ba90524b6fda85b94e9e010c9e65c5bd9",
+    "bytes": 476052,
+    "triangles": 8234
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/ambulance.glb",
+    "sha256": "9869efb68fa8a87c8e8b7afca198483d27d7ec21a4083adb50a192487e590369",
+    "bytes": 397528,
+    "triangles": 7082
+   }
+  },
   "rebuiltFrom": "military-ambulance",
   "formerRecipe": "./assets/procedural/warlike/ambulance.json",
   "legacy": {
@@ -9851,6 +11903,25 @@ warlikeOriginalModels3d.push(...[
    "Socket_Exhaust",
    "Socket_Cargo"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/fire-truck.glb",
+    "sha256": "83f5aafdb12d479783808c3556247e416305feb0310c44664da78ef7b5aca70d",
+    "triangles": 6056
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/fire-truck.glb",
+    "sha256": "e6f1bbddd1ce6a99da7313f33bf5dc71781ef0718eb9798bfe4131e44b8e1d8c",
+    "bytes": 371660,
+    "triangles": 6056
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/fire-truck.glb",
+    "sha256": "6b49552e19151adaae1a5dabb05d0d36f79520d62d13bbb06295965eb0c0c3e5",
+    "bytes": 336284,
+    "triangles": 5704
+   }
+  },
   "rebuiltFrom": "fire-engine",
   "formerRecipe": "./assets/procedural/warlike/fire-truck.json",
   "legacy": {
@@ -9919,6 +11990,25 @@ warlikeOriginalModels3d.push(...[
    "Socket_Light_L",
    "Socket_Light_R"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/suv.glb",
+    "sha256": "9c02d30f8ef0ffeb16c5e0825e01abdf7e59d3aa1d2f9c1214b234b70315af39",
+    "triangles": 4432
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/suv.glb",
+    "sha256": "18a187c41a087d6236d1310460b77ae6b8f194ecfd29aa678e76b4ab2d46197c",
+    "bytes": 268596,
+    "triangles": 4430
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/suv.glb",
+    "sha256": "b816fb997f8745e10655980c8a2af074512355da3e1b6c603ef83d7ad0c76779",
+    "bytes": 236688,
+    "triangles": 4166
+   }
+  },
   "rebuiltFrom": "family-suv",
   "formerRecipe": "./assets/procedural/warlike/suv.json",
   "legacy": {
@@ -9986,6 +12076,25 @@ warlikeOriginalModels3d.push(...[
    "Socket_Cargo",
    "Socket_Exhaust"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/box-truck.glb",
+    "sha256": "dff44eb8a48de35c7ef570f3a1a979d9e14d22869ab75c55d4dacc4023f294fd",
+    "triangles": 4728
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/box-truck.glb",
+    "sha256": "b1bfc7ad4f9d62546a2bd2443728c85f9c5673092750fa2026e47e1f328403f8",
+    "bytes": 275584,
+    "triangles": 4216
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/box-truck.glb",
+    "sha256": "7de5e73f2209cd25a6986d421a0496c11dee9d3bef035b8345e7dd1f0caa89a4",
+    "bytes": 252864,
+    "triangles": 4116
+   }
+  },
   "rebuiltFrom": "box-truck",
   "formerRecipe": "./assets/procedural/warlike/box-truck.json",
   "legacy": {
@@ -10056,6 +12165,25 @@ warlikeOriginalModels3d.push(...[
    "Socket_Exhaust",
    "Socket_Tow"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/garbage-truck.glb",
+    "sha256": "611dcb10ce84001f472e98b5ade7ac3086e60a77a311f97b19240be2a477f15e",
+    "triangles": 6032
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/garbage-truck.glb",
+    "sha256": "b0f4cfaecfcc719b52e0993d987277a8ef1cf527c2dc2f6a92d97c549ac24375",
+    "bytes": 319132,
+    "triangles": 5008
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/garbage-truck.glb",
+    "sha256": "f4f4db44a3be606e21eeb2494274c2f0d961258713a72fb072b21edabe07de68",
+    "bytes": 283360,
+    "triangles": 4656
+   }
+  },
   "rebuiltFrom": "garbage-truck",
   "formerRecipe": "./assets/procedural/warlike/garbage-truck.json",
   "legacy": {
@@ -10115,6 +12243,25 @@ warlikeOriginalModels3d.push(...[
    "Socket_Light",
    "Socket_Cargo"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/bicycle.glb",
+    "sha256": "45703e2296c582cb27cef3ce59aa6569b84364243e5b9315fc1bbee57f9b41d9",
+    "triangles": 2264
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/bicycle.glb",
+    "sha256": "1ca90b189169f89e203c030e26a0826dd824c60e46635ee5a86f742f8c2b4769",
+    "bytes": 89232,
+    "triangles": 1616
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/bicycle.glb",
+    "sha256": "5e27aa04012a75ca1b551a1860dbaf4b3a29d31ad91fbddcc82ad58a246f595a",
+    "bytes": 80876,
+    "triangles": 1616
+   }
+  },
   "rebuiltFrom": "bicycle",
   "formerRecipe": "./assets/procedural/warlike/bicycle.json",
   "legacy": {
@@ -10176,6 +12323,25 @@ warlikeOriginalModels3d.push(...[
    "Socket_Camera_Chase",
    "Socket_Camera_Cockpit"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/scooter.glb",
+    "sha256": "3ad9de601b9b03c2f88a85a5d5c71da9a00a8682f3de1772088e6e9f7a7893d6",
+    "triangles": 6064
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/scooter.glb",
+    "sha256": "cdc670f1795c1c5891c157bd0b3240e5f0550198d00984174f3247c2cb1a3b39",
+    "bytes": 287752,
+    "triangles": 6064
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/scooter.glb",
+    "sha256": "a6d6db26e1eed0f65e7ff7e1e61df0146270c5b185affbf557ddf0b2a04b75e6",
+    "bytes": 238928,
+    "triangles": 5184
+   }
+  },
   "rebuiltFrom": "scooter",
   "formerRecipe": "./assets/procedural/warlike/scooter.json",
   "legacy": {
@@ -10258,6 +12424,25 @@ warlikeOriginalModels3d.push(...[
    "Socket_Tool",
    "Socket_Tow"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/excavator.glb",
+    "sha256": "2a3a7fdfb5978c1f457c77e61abfea86004a74d6e1b0116f21e005fb52c73b6f",
+    "triangles": 5836
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/excavator.glb",
+    "sha256": "0422c6e900d0e7994aef2eb8ff08e1b307a1d18bbb305642e7df1a034573bab3",
+    "bytes": 341504,
+    "triangles": 5452
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/excavator.glb",
+    "sha256": "4a12d1381e738f42326d883f97714bc5a5798320dea2ed4ec481efae326035f0",
+    "bytes": 293608,
+    "triangles": 5064
+   }
+  },
   "rebuiltFrom": "excavator",
   "formerRecipe": "./assets/procedural/warlike/excavator.json",
   "legacy": {
@@ -10326,6 +12511,25 @@ warlikeOriginalModels3d.push(...[
    "Socket_Tow",
    "Socket_Cargo"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/cement-mixer.glb",
+    "sha256": "05c7430f6536d80a0e6273832015e2f8739c135daa621fee7321d757f22ea71f",
+    "triangles": 6092
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/cement-mixer.glb",
+    "sha256": "7746c559aaed2656d2e6250d757b082b74744f6e8d7877a38f2c19a59c100448",
+    "bytes": 312904,
+    "triangles": 5228
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/cement-mixer.glb",
+    "sha256": "a20c7b43dba33b1696bd78592d11e60a3893f20a1fde24db7582962e4c4a7e83",
+    "bytes": 268752,
+    "triangles": 4776
+   }
+  },
   "rebuiltFrom": "cement-mixer",
   "formerRecipe": "./assets/procedural/warlike/cement-mixer.json",
   "legacy": {
@@ -10383,6 +12587,25 @@ warlikeOriginalModels3d.push(...[
    "Socket_Wake",
    "Socket_Exhaust"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/speedboat.glb",
+    "sha256": "1827d4034b5e3fc77e8cdde83e953cd140adc0ec1d92200318966e45ba4d4ca9",
+    "triangles": 1842
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/speedboat.glb",
+    "sha256": "00345e2432f6a4035ed0c4c8dce815f0b892cf562677be987aac230053b1b5f6",
+    "bytes": 109740,
+    "triangles": 1842
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/speedboat.glb",
+    "sha256": "744b44ecc96dac2de4ac08c357d3d5ad18df10e7c7dd4d2c971bd46c50e94146",
+    "bytes": 105824,
+    "triangles": 1842
+   }
+  },
   "rebuiltFrom": "assault-rib",
   "formerRecipe": "./assets/procedural/warlike/speedboat.json",
   "legacy": {
@@ -10428,6 +12651,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Walk"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/stone-wall.glb",
+    "sha256": "0b27ad57f76fc5babf032be8be2c2455081e994e7048d33a8530fbd35924e36f",
+    "triangles": 1280
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/stone-wall.glb",
+    "sha256": "557c2053c1a410d686ef27d9d831c83d6634901cddc2b0e390651ba38d4fe79d",
+    "bytes": 86700,
+    "triangles": 1397
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/stone-wall.glb",
+    "sha256": "f659c794567ba30565866f8621781fafce510cde5f731313a3a23f59c0bb368e",
+    "bytes": 152020,
+    "triangles": 2128
+   }
+  },
   "rebuiltFrom": "stone-wall",
   "formerRecipe": "./assets/procedural/warlike/stone-wall.json",
   "legacy": {
@@ -10478,6 +12720,25 @@ warlikeOriginalModels3d.push(...[
    "Socket_Door",
    "Socket_Top"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/castle-tower.glb",
+    "sha256": "d64f855ec77b753acade75473e0468cdb0f5166353f5cff621d04bd019997090",
+    "triangles": 984
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/castle-tower.glb",
+    "sha256": "0658ea8d9be4df45e443412a0a25b52f4d6d62c34f295daf77534f17fcee603d",
+    "bytes": 81172,
+    "triangles": 1188
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/castle-tower.glb",
+    "sha256": "6c4cad2ad4ad624016a60819a62590644d32a5d4187a6f214584520cb1c2a92b",
+    "bytes": 91576,
+    "triangles": 1313
+   }
+  },
   "rebuiltFrom": "castle-tower",
   "formerRecipe": "./assets/procedural/warlike/castle-tower.json",
   "legacy": {
@@ -10527,6 +12788,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Bucket"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/stone-well.glb",
+    "sha256": "ad078157ecf0a62ed974e3d0fb8fbb9f5ab9a613cf414fea3111b15b1cae773a",
+    "triangles": 406
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/stone-well.glb",
+    "sha256": "3253763a87b02e850c2e49a89a8410299392459754ef1c25e14aa8c9e84df687",
+    "bytes": 74716,
+    "triangles": 936
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/stone-well.glb",
+    "sha256": "60c252fae690d91c960a1412a53e13fd94e4da5cb4b953a1bc11dc8a074a04e3",
+    "bytes": 114668,
+    "triangles": 1467
+   }
+  },
   "rebuiltFrom": "stone-well",
   "formerRecipe": "./assets/procedural/warlike/stone-well.json",
   "legacy": {
@@ -10580,6 +12860,25 @@ warlikeOriginalModels3d.push(...[
    "Socket_Harness",
    "Socket_Cargo"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/wooden-cart.glb",
+    "sha256": "77a249586b0c235799de8d8f29b8f8f4b0d08913da08d39ddbf61c0159ef3c7d",
+    "triangles": 1408
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/wooden-cart.glb",
+    "sha256": "e0e6eb833f6eb430e5cc3c74dfd06ae095c8184e5dcfafdd8d7eb3937eef7e6f",
+    "bytes": 106396,
+    "triangles": 1628
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/wooden-cart.glb",
+    "sha256": "9a480aee488892b2fd0e72706c8996190eb49709762ed2758caaa3576ee2638e",
+    "bytes": 176052,
+    "triangles": 2307
+   }
+  },
   "rebuiltFrom": "wooden-cart",
   "formerRecipe": "./assets/procedural/warlike/wooden-cart.json",
   "legacy": {
@@ -10625,6 +12924,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Content"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/barrel.glb",
+    "sha256": "cd9f6e4317e5c760c2595436cfc7ae50962a5e92fbdb38274e78a1aa160b9209",
+    "triangles": 264
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/barrel.glb",
+    "sha256": "0f14db33def3eb463e4cfba537d8a8b82f93b9819fe931b6108eaaf5156c0965",
+    "bytes": 19576,
+    "triangles": 292
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/barrel.glb",
+    "sha256": "fd3519dbe4d50fd6c4c553d84bf9e4886aaa399626671a9526b4d86dc02bba23",
+    "bytes": 36936,
+    "triangles": 458
+   }
+  },
   "rebuiltFrom": "barrel",
   "formerRecipe": "./assets/procedural/warlike/barrel.json",
   "legacy": {
@@ -10671,6 +12989,25 @@ warlikeOriginalModels3d.push(...[
    "Socket_Vendor",
    "Socket_Customer"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/market-stall.glb",
+    "sha256": "3bde601eda4c12450dc7b3b7891a9f226bac43cc861c3ab73d357b558e55ad76",
+    "triangles": 1008
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/market-stall.glb",
+    "sha256": "73c61d96144254f80431c3fb344d86ecdf4b7cc48272e94bac781b4320f0547c",
+    "bytes": 77948,
+    "triangles": 1220
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/market-stall.glb",
+    "sha256": "14610dbee87c8d645d3e758e92fcb992ca9cb56c7745bfce47c6a3590e04a8c6",
+    "bytes": 187324,
+    "triangles": 2524
+   }
+  },
   "rebuiltFrom": "market-stall",
   "formerRecipe": "./assets/procedural/warlike/market-stall.json",
   "legacy": {
@@ -10718,6 +13055,25 @@ warlikeOriginalModels3d.push(...[
   "sockets": [
    "Socket_Fire"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/torch-post.glb",
+    "sha256": "b27c74159ff29461652a6820fb7df79a8ccd39ec9cfc5f5af3b7e23dd2b23e5c",
+    "triangles": 128
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/torch-post.glb",
+    "sha256": "7592f119ad48fb89ca9910b828e58945a20701a559fdc065e98e57963ae25630",
+    "bytes": 22980,
+    "triangles": 248
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/torch-post.glb",
+    "sha256": "1661696bd7a7b23f3398acd7323a577e1ce8a96e5bfe10edd5d07fbf724bc4a8",
+    "bytes": 10084,
+    "triangles": 128
+   }
+  },
   "rebuiltFrom": "torch-post",
   "formerRecipe": "./assets/procedural/warlike/torch-post.json",
   "legacy": {
@@ -10766,6 +13122,25 @@ warlikeOriginalModels3d.push(...[
    "Socket_Door",
    "Socket_Smoke"
   ],
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/cottage.glb",
+    "sha256": "425d45a1a4e5342464aa0afdf00e35a2e3473f606bec3e18bf488a3ae15f8cd7",
+    "triangles": 1138
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/cottage.glb",
+    "sha256": "547c1d43674420067b9c4e0e095f7712771b360624068041f600260cfc43a60e",
+    "bytes": 83400,
+    "triangles": 1269
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/cottage.glb",
+    "sha256": "b14a045dc7233d1c3f7fb2aa9071d493c2c25d9f75b1ac0c5dfc8301f87be754",
+    "bytes": 240652,
+    "triangles": 3195
+   }
+  },
   "rebuiltFrom": "cottage",
   "formerRecipe": "./assets/procedural/warlike/cottage.json",
   "legacy": {

@@ -69,22 +69,28 @@ for(const w of KIT2_WORLD)KIT2_UPGRADES[w.id]={base:w,more:WORLD_MATERIALS,mater
  * Builds the replacement of one Kit 2 vehicle and fits it into the old model's bounds: `bounds` is {min, size} of
  * the old model in metres. Length and width match exactly; height follows the length scale so wheels stay round.
  */
-export function buildKit2Vehicle(id,name,bounds){const up=KIT2_UPGRADES[id];if(!up)return null;
- const spec={...up.base,id:'kit2-'+id,name,materials:{...(up.more||{}),...(up.base.materials||{}),...up.materials},noAerials:!!up.noAerials,dim:bounds.size},v=new Vehicle(spec,{detail:1}),clips=spec.build(v)||[];
- // Roof equipment (taxi sign, light bar): placed on the highest point of the roof, behind the windscreen.
- if(up.extra){let top=0,side=0;for(const g of v.m.groups.values())for(const p of g.positions){if(Math.abs(p[0])<.25&&Math.abs(p[2]+.2)<.3)top=Math.max(top,p[1]);if(Math.abs(p[2]+.3)<.3&&p[1]>.45&&p[1]<.75)side=Math.max(side,p[0])}up.extra(v,top,side)}
+export function buildKit2Vehicle(id,name,bounds,state=null){const up=KIT2_UPGRADES[id];if(!up)return null;
+ const spec={...up.base,id:'kit2-'+id,name,materials:{...(up.more||{}),...(up.base.materials||{}),...up.materials},noAerials:!!up.noAerials,dim:bounds.size};
  // Bounds of the model as it rests: parts on a node with a rest rotation (trails, barrels) are measured where they really are.
  const qrot=(q,p)=>{const [x,y,z,w]=q,u=[x,y,z],c=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],t=c(u,p).map(k=>2*k),t2=c(u,t);return p.map((k,i)=>k+w*t[i]+t2[i])};
- const posed=(name,p)=>{for(let n=v.nodes.get(name);n;n=n.parent?v.nodes.get(n.parent):null)if(n.rest)p=qrot(n.rest,p.map((k,i)=>k-n.pivot[i])).map((k,i)=>k+n.pivot[i]);return p};
+ const make=options=>{const v=new Vehicle(spec,{detail:1,...options}),clips=spec.build(v)||[];
+  // Roof equipment (taxi sign, light bar): placed on the highest point of the roof, behind the windscreen.
+  if(up.extra){let top=0,side=0;for(const g of v.m.groups.values())for(const p of g.positions){if(Math.abs(p[0])<.25&&Math.abs(p[2]+.2)<.3)top=Math.max(top,p[1]);if(Math.abs(p[2]+.3)<.3&&p[1]>.45&&p[1]<.75)side=Math.max(side,p[0])}up.extra(v,top,side)}return {v,clips}};
+ // The fit is measured on the intact model and applied as it is to its damaged states: a state that lost parts keeps the place and the scale of its master.
+ const master=make({}),fits=[];let sx=1,s=1,sy=1;
+ const apply=(v,f)=>{const fit=p=>[+((p[0]-f.cx)*f.kx+f.ox).toFixed(5),+((p[1]-f.lo[1])*f.ky+bounds.min[1]).toFixed(5),+((p[2]-f.lo[2])*f.ks+bounds.min[2]).toFixed(5)];for(const g of v.m.groups.values()){g.positions=g.positions.map(fit);g.normals=g.normals.map(n=>V.norm([n[0]/f.kx,n[1]/f.ky,n[2]/f.ks]))}for(const n of v.nodes.values())n.pivot=fit(n.pivot)};
  // Fitted in a few passes: a rest rotation and a non-uniform scale do not commute, so the first fit is refined.
  // Props and buildings (fitHeight) also keep the height of the old model; vehicles let it follow the length so wheels stay round.
- let sx=1,s=1,sy=1;for(let pass=0;pass<4;pass++){const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(const g of v.m.groups.values())if(g.indices.length)for(const q of g.positions){const p=posed(g.garment,q);for(let a=0;a<3;a++){lo[a]=Math.min(lo[a],p[a]);hi[a]=Math.max(hi[a],p[a])}}
-  const ks=bounds.size[2]/(hi[2]-lo[2]),kx=bounds.size[0]/(hi[0]-lo[0]),ky=spec.fitHeight?bounds.size[1]/(hi[1]-lo[1]):ks,cx=(lo[0]+hi[0])/2,ox=bounds.min[0]+bounds.size[0]/2;sx*=kx;s*=ks;sy*=ky;
-  const fit=p=>[+((p[0]-cx)*kx+ox).toFixed(5),+((p[1]-lo[1])*ky+bounds.min[1]).toFixed(5),+((p[2]-lo[2])*ks+bounds.min[2]).toFixed(5)];
-  for(const g of v.m.groups.values()){g.positions=g.positions.map(fit);g.normals=g.normals.map(n=>V.norm([n[0]/kx,n[1]/ky,n[2]/ks]))}
-  for(const n of v.nodes.values())n.pivot=fit(n.pivot)}
+ {const v=master.v,posed=(name,p)=>{for(let n=v.nodes.get(name);n;n=n.parent?v.nodes.get(n.parent):null)if(n.rest)p=qrot(n.rest,p.map((k,i)=>k-n.pivot[i])).map((k,i)=>k+n.pivot[i]);return p};
+  for(let pass=0;pass<4;pass++){const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(const g of v.m.groups.values())if(g.indices.length)for(const q of g.positions){const p=posed(g.garment,q);for(let a=0;a<3;a++){lo[a]=Math.min(lo[a],p[a]);hi[a]=Math.max(hi[a],p[a])}}
+   const ks=bounds.size[2]/(hi[2]-lo[2]),kx=bounds.size[0]/(hi[0]-lo[0]),ky=spec.fitHeight?bounds.size[1]/(hi[1]-lo[1]):ks,f={lo,ks,kx,ky,cx:(lo[0]+hi[0])/2,ox:bounds.min[0]+bounds.size[0]/2};sx*=kx;s*=ks;sy*=ky;fits.push(f);apply(v,f)}}
+ let v=master.v,clips=master.clips;
+ // The damaged-light state must keep every recolourable paint of its master: if a torn-off part carried the only patch of one, the next attempt is taken (as in buildVehicle).
+ if(state){const paints=x=>[...new Set([...x.v.m.groups.values()].filter(g=>g.indices.length&&/^Paint[123]$/.test(g.material)).map(g=>g.material))].sort().join();let made;
+  if(state==='damaged')made=make({damaged:true});else for(let attempt=1;attempt<=6;attempt++){made=make({light:attempt});if(paints(made)===paints(master))break;if(attempt===6)throw Error(id+' : la variante damaged-light perd un matériau recolorable')}
+  for(const f of fits)apply(made.v,f);v=made.v;clips=state==='damaged'?[]:made.clips}
  const scaled=clips.map(c=>({...c,tracks:c.tracks.map(t=>t.translation?{...t,translation:t.translation.map(([time,o])=>[time,[o[0]*sx,o[1]*sy,o[2]*s]])}:t)}));
  const nodes=[...v.nodes.values()],meshNodes=new Set([...v.m.groups.values()].filter(g=>g.indices.length).map(g=>g.garment));
- const info={schema:'warlike.vehicle.v1',id:'warlike-kit2-'+id,name,rebuiltFrom:up.base.id,replaces:'assets/procedural/warlike/'+id+'.json',fictional:true,units:'metres',facing:'+Z',
+ const info={schema:'warlike.vehicle.v1',id:'warlike-kit2-'+id,name,...(state?{state,variantOf:'warlike-kit2-'+id}:{}),rebuiltFrom:up.base.id,replaces:'assets/procedural/warlike/'+id+'.json',fictional:true,units:'metres',facing:'+Z',
   parts:nodes.filter(n=>meshNodes.has(n.name)).map(n=>n.name),sockets:nodes.filter(n=>n.name.startsWith('Socket_')).map(n=>n.name),clips:scaled.map(c=>c.name),scale:[+sx.toFixed(4),+s.toFixed(4),+s.toFixed(4)],license:'CC0-1.0',author:'WarLike Originals'};
  return {...writeVehicleGlb({name,vehicle:v,clips:scaled,extras:{warlikeVehicle:info}}),info}}

@@ -99,3 +99,12 @@ test('the five civil vehicles drawn for the Kit 2 have their moving parts, clips
   for(const an of json.animations)assert.ok(an.channels.every(c=>c.target.node!==hull),id+' '+an.name+' leaves Hull still');
   assert.ok(a.triangles>=900&&a.triangles<=6500,id+' '+a.triangles)}
 });
+
+test('three visual states under one reference: every Kit 2 model has its damaged-light and damaged files',()=>{
+ const json=f=>{const b=readFileSync(f),n=b.readUInt32LE(12);return JSON.parse(b.subarray(20,20+n).toString('utf8'))},sha=f=>createHash('sha256').update(readFileSync(f)).digest('hex'),rebuilt=kit.filter(a=>a.rebuiltFrom);assert.equal(rebuilt.length,125);
+ for(const a of rebuilt){assert.deepEqual(Object.keys(a.states),['master','damagedLight','damaged']);assert.equal(a.states.master.url,a.url);assert.equal(a.states.master.sha256,a.sha256);const m=json(file(a.url)),names=j=>j.nodes.map(n=>n.name).sort();
+  for(const k of ['damagedLight','damaged']){const f=file(a.states[k].url);assert.equal(sha(f),a.states[k].sha256,a.id+' '+k);assert.notEqual(a.states[k].sha256,a.sha256,a.id+' '+k+' differs from the master')}
+  const light=json(file(a.states.damagedLight.url));assert.deepEqual(names(light),names(m),a.id+' damaged-light keeps the nodes');assert.deepEqual(light.animations.map(c=>c.name),m.animations.map(c=>c.name),a.id);
+  for(const p of ['Paint1','Paint2','Paint3'])if(m.materials.some(x=>x.name===p))assert.ok(light.materials.some(x=>x.name===p),a.id+' damaged-light keeps '+p);
+  assert.ok(json(file(a.states.damaged.url)).materials.some(x=>['Burnt','Rust','Hole'].includes(x.name)),a.id+' wreck shows damage')}
+ assert.equal(kit.filter(a=>/-damaged/.test(a.id)).length,0,'no extra catalogue card for a state')});

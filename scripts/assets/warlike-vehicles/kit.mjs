@@ -82,6 +82,20 @@ export const slide=(node,offsets)=>({node,translation:offsets});
 // ---------------------------------------------------------------- GLB
 const hex=h=>[1,3,5].map(i=>{const c=parseInt(h.slice(i,i+2),16)/255;return +(c<=.04045?c/12.92:((c+.055)/1.055)**2.4).toFixed(5)});
 // Writes the node tree: one mesh per node that has geometry, one primitive per material, clips on the nodes.
+// The declared size is measured on the posed model: a node turned at rest (a drum, an oar) must count where it really is.
+export const posedOf=(n,nodes)=>{const chain=[];for(let x=n;x;x=x.parent?nodes.get(x.parent):null)chain.unshift(x);
+ let R=[[1,0,0],[0,1,0],[0,0,1]],T=[0,0,0];
+ for(const x of chain){const up=x.parent?nodes.get(x.parent):null,t=up?V.sub(x.pivot,up.pivot):x.pivot;
+  T=V.add(T,[0,1,2].map(i=>R[i][0]*t[0]+R[i][1]*t[1]+R[i][2]*t[2]));
+  if(x.rest){const [qx,qy,qz,qw]=x.rest,L=[[1-2*(qy*qy+qz*qz),2*(qx*qy-qz*qw),2*(qx*qz+qy*qw)],[2*(qx*qy+qz*qw),1-2*(qx*qx+qz*qz),2*(qy*qz-qx*qw)],[2*(qx*qz-qy*qw),2*(qy*qz+qx*qw),1-2*(qx*qx+qy*qy)]];
+   R=R.map(row=>[0,1,2].map(c=>row[0]*L[0][c]+row[1]*L[1][c]+row[2]*L[2][c]))}}
+ return q=>[0,1,2].map(i=>T[i]+R[i][0]*q[0]+R[i][1]*q[1]+R[i][2]*q[2])};
+// Bounds of a vehicle as it rests, used both for the declared size and for the procedural recipe.
+export function posedBounds({m,nodes}){const min=[1e9,1e9,1e9],max=[-1e9,-1e9,-1e9];
+ for(const n of nodes.values()){const place=posedOf(n,nodes),mine=[...m.groups.values()].filter(g=>g.garment===n.name&&g.indices.length);
+  for(const g of mine)for(const p of g.positions){const w=place(V.sub(p,n.pivot));for(let a=0;a<3;a++){min[a]=Math.min(min[a],w[a]);max[a]=Math.max(max[a],w[a])}}}
+ return {min,max,size:max.map((v,i)=>+(v-min[i]).toFixed(4))}}
+
 export function writeVehicleGlb({name,vehicle,clips=[],extras}){
  const {m:mesh,nodes}=vehicle,chunks=[],views=[],accessors=[];let offset=0,triangles=0;
  const accessor=(typed,type,componentType,target,extra={})=>{const bytes=new Uint8Array(typed.buffer,typed.byteOffset,typed.byteLength),pad=(4-bytes.length%4)%4;chunks.push(bytes,new Uint8Array(pad));
@@ -90,9 +104,9 @@ export function writeVehicleGlb({name,vehicle,clips=[],extras}){
  const materials=order.map(k=>{const info=vehicle.matInfo[k];return {name:k,pbrMetallicRoughness:{baseColorFactor:[...hex(info.color),1],metallicFactor:info.metallic??0,roughnessFactor:info.roughness??.8},...(info.emissive?{emissiveFactor:hex(info.emissive)}:{})}});
  const list=[...nodes.values()],index=new Map(list.map((n,i)=>[n.name,i+1])),meshes=[],min=[1e9,1e9,1e9],max=[-1e9,-1e9,-1e9];
  const gltfNodes=[{name,children:list.filter(n=>!n.parent).map(n=>index.get(n.name))},...list.map(n=>{const parent=n.parent?nodes.get(n.parent):null,t=parent?V.sub(n.pivot,parent.pivot):n.pivot,kids=list.filter(c=>c.parent===n.name).map(c=>index.get(c.name));
-  const mine=groups.filter(g=>g.garment===n.name),out={name:n.name,translation:t.map(v=>+v.toFixed(5)),...(n.rest?{rotation:n.rest}:{}),...(kids.length?{children:kids}:{})};
+  const place=posedOf(n,nodes),mine=groups.filter(g=>g.garment===n.name),out={name:n.name,translation:t.map(v=>+v.toFixed(5)),...(n.rest?{rotation:n.rest}:{}),...(kids.length?{children:kids}:{})};
   if(mine.length){out.mesh=meshes.length;meshes.push({name:n.name,primitives:order.filter(k=>mine.some(g=>g.material===k)).map(k=>{const g=mine.find(x=>x.material===k),count=g.positions.length,pos=new Float32Array(count*3),nor=new Float32Array(count*3),lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];
-    g.positions.forEach((p,i)=>{const q=V.sub(p,n.pivot);pos.set(q,i*3);nor.set(g.normals[i],i*3);for(let a=0;a<3;a++){lo[a]=Math.min(lo[a],q[a]);hi[a]=Math.max(hi[a],q[a]);min[a]=Math.min(min[a],p[a]);max[a]=Math.max(max[a],p[a])}});triangles+=g.indices.length/3;
+    g.positions.forEach((p,i)=>{const q=V.sub(p,n.pivot),w=place(q);pos.set(q,i*3);nor.set(g.normals[i],i*3);for(let a=0;a<3;a++){lo[a]=Math.min(lo[a],q[a]);hi[a]=Math.max(hi[a],q[a]);min[a]=Math.min(min[a],w[a]);max[a]=Math.max(max[a],w[a])}});triangles+=g.indices.length/3;
     return {attributes:{POSITION:accessor(pos,'VEC3',5126,34962,{min:lo.map(v=>+v.toFixed(5)),max:hi.map(v=>+v.toFixed(5))}),NORMAL:accessor(nor,'VEC3',5126,34962)},indices:accessor(count>65535?new Uint32Array(g.indices):new Uint16Array(g.indices),'SCALAR',count>65535?5125:5123,34963),material:order.indexOf(k)}})})}
   return out})];
  const animations=clips.map(clip=>{const samplers=[],channels=[];for(const tr of clip.tracks){const node=nodes.get(tr.node);if(!node)continue;const parent=node.parent?nodes.get(node.parent):null,rest=parent?V.sub(node.pivot,parent.pivot):node.pivot;
